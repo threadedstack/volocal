@@ -61,6 +61,9 @@ actor LlamaContext {
         }
     }
 
+    /// `llama_model_size` captured at creation (weights bytes).
+    nonisolated let modelSizeBytes: UInt64
+
     /// Create a new LlamaContext by loading a GGUF model file.
     static func create(path: String, contextSize: UInt32 = 2048) throws -> LlamaContext {
         retainBackend()
@@ -92,6 +95,7 @@ actor LlamaContext {
     }
 
     private init(model: OpaquePointer, context: OpaquePointer) {
+        self.modelSizeBytes = UInt64(llama_model_size(model))
         self.model = model
         self.context = context
         self.tokensList = []

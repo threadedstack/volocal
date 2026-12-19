@@ -27,6 +27,9 @@ final class LLMManager: ObservableObject {
         llamaContext = try LlamaContext.create(path: path, contextSize: 2048)
     }
 
+    /// `llama_model_size` of the loaded model in bytes (0 when none is loaded).
+    var modelSizeBytes: UInt64 { llamaContext?.modelSizeBytes ?? 0 }
+
     /// Generate response from conversation history.
     /// History should already contain the latest user message.
     func generate(history: [ConversationMessage] = []) -> AsyncStream<String> {

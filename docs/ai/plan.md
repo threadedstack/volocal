@@ -856,3 +856,5 @@ Verdict key as before. All 26 findings are REAL except where noted; fixes live i
 Notes: none rejected; #20 merged into #2 and #23's mechanism claim is treated as unverified-but-safe-to-design-around. Spec updated to rev 3.2 (memory/thermal paragraph).
 
 **H01 implementation notes (done).** Evidence: `docs/ai/evidence/H01/README.md`. Deviations: LFM2.5 1.2B stands in for 2.6B; XCUITest probe fails (UI Automation off on the device, recorded); re-delivered command ids are ignored because `devicectl copy to` may report failure after delivery; app launch args need `--` in devicectl.
+
+> **A00 done (device-validated).** Measured ceilings: un-entitled 3072 MB, entitled 4096 MB (footprint+available, Debug, iPhone 13 Pro Max); `extended-virtual-addressing` not needed; per-component deltas stt ~113 / tts ~311 MB, llm delta small (mmap, lazy). Un-entitled cold constant 2.6 GB is conservative vs measured 3.07 GB. Evidence: `docs/ai/evidence/A00/`.

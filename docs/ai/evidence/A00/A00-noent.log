@@ -1,0 +1,19 @@
+2026-12-19T17:01:18.256Z [harness] [harness] started launch=20261219-100118-ce8c root=/var/mobile/Containers/Data/Application/FF8C8090-DC18-4454-B484-C5DEAFECF65E/Documents/harness
+2026-12-19T17:01:18.396Z [audio] SharedAudioEngine started (TTS ready)
+2026-12-19T17:01:18.396Z [metrics] [STT (Parakeet EOU)] loading... snapshot: 10.7 MB
+2026-12-19T17:01:18.414Z [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/FF8C8090-DC18-4454-B484-C5DEAFECF65E/Documents/models/parakeet-eou-streaming/320ms...
+2026-12-19T17:01:18.611Z [harness] [harness] cmd id=c17976996784256 cmd=wait_ready t=6886634.7
+2026-12-19T17:02:15.207Z [stt] Parakeet EOU ready
+2026-12-19T17:02:15.207Z [mem] [mem] component=stt delta_mb=112.5 footprint_mb=123.2
+2026-12-19T17:02:15.207Z [metrics] [STT (Parakeet EOU)] loaded. delta: 88.7 MB, total app: 123.2 MB
+2026-12-19T17:02:15.207Z [metrics] [LLM (llama.cpp)] loading... snapshot: 123.2 MB
+2026-12-19T17:02:16.319Z [mem] [mem] component=llm delta_mb=168.3 footprint_mb=291.5
+2026-12-19T17:02:16.320Z [metrics] [LLM (llama.cpp)] loaded. delta: 168.3 MB, total app: 291.5 MB
+2026-12-19T17:02:23.447Z [tts] TTS warmup: running dummy generation...
+2026-12-19T17:02:23.909Z [tts] TTS warmup done
+2026-12-19T17:02:23.909Z [mem] [mem] component=tts delta_mb=325.7 footprint_mb=617.3
+2026-12-19T17:02:23.910Z [pipeline] [mem] ceiling=3072.0 entitled=false boot_peak_mb=617.3 footprint_mb=617.3 available_mb=2454.7
+2026-12-19T17:02:24.168Z [harness] [harness] done id=c17976996784256 cmd=wait_ready ok=true ms=65557.1
+2026-12-19T17:02:24.912Z [harness] [harness] cmd id=c17976997441860 cmd=memory t=6952935.5
+2026-12-19T17:02:24.913Z [harness] [harness] done id=c17976997441860 cmd=memory ok=true ms=0.7
+2026-12-19T17:02:29.938Z [harness] [harness] cmd id=c179769974926818 cmd=logs t=6957961.4

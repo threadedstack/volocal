@@ -1,0 +1,48 @@
+2026-12-19T17:12:19.122Z [harness] [harness] started launch=20261219-101219-9e44 root=/var/mobile/Containers/Data/Application/977CBA98-2E6A-4203-9F4C-88ED2C5982C1/Documents/harness
+2026-12-19T17:12:19.261Z [audio] SharedAudioEngine started (TTS ready)
+2026-12-19T17:12:19.262Z [metrics] [STT (Parakeet EOU)] loading... snapshot: 10.7 MB
+2026-12-19T17:12:19.279Z [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/977CBA98-2E6A-4203-9F4C-88ED2C5982C1/Documents/models/parakeet-eou-streaming/320ms...
+2026-12-19T17:13:04.583Z [harness] [harness] cmd id=c179770038413618 cmd=state t=7592641.7
+2026-12-19T17:13:04.585Z [harness] [harness] done id=c179770038413618 cmd=state ok=true ms=1.5
+2026-12-19T17:13:14.363Z [stt] Parakeet EOU ready
+2026-12-19T17:13:14.363Z [mem] [mem] component=stt delta_mb=112.7 footprint_mb=123.4
+2026-12-19T17:13:14.363Z [metrics] [STT (Parakeet EOU)] loaded. delta: 91.7 MB, total app: 123.4 MB
+2026-12-19T17:13:14.363Z [metrics] [LLM (llama.cpp)] loading... snapshot: 123.4 MB
+2026-12-19T17:13:16.470Z [mem] [mem] component=llm delta_mb=163.3 footprint_mb=286.7
+2026-12-19T17:13:16.548Z [metrics] [LLM (llama.cpp)] loaded. delta: 163.3 MB, total app: 286.7 MB
+2026-12-19T17:13:26.229Z [tts] TTS warmup: running dummy generation...
+2026-12-19T17:13:26.734Z [tts] TTS warmup done
+2026-12-19T17:13:26.734Z [mem] [mem] component=tts delta_mb=307.4 footprint_mb=594.0
+2026-12-19T17:13:26.735Z [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1255.7
+2026-12-19T17:13:26.735Z [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=594.0 footprint_mb=594.0 available_mb=3502.0
+2026-12-19T17:13:27.937Z [harness] [harness] cmd id=c17977004079867 cmd=state t=7615995.1
+2026-12-19T17:13:27.938Z [harness] [harness] done id=c17977004079867 cmd=state ok=true ms=1.5
+2026-12-19T17:13:33.109Z [harness] [harness] cmd id=c17977004129809 cmd=memory t=7621167.9
+2026-12-19T17:13:36.209Z [harness] [harness] cmd id=c179770041522047 cmd=inject_transcript t=7624266.9
+2026-12-19T17:13:36.210Z [harness] [harness] done id=c179770041522047 cmd=inject_transcript ok=true ms=1.2
+2026-12-19T17:13:36.808Z [tts] speak start: "Oh hey there!"
+2026-12-19T17:13:36.808Z [metrics] [TTS (PocketTTS)] loading... snapshot: 592.4 MB
+2026-12-19T17:13:37.048Z [harness] [harness] cmd id=c179770041616537 cmd=wait_history t=7625106.2
+2026-12-19T17:13:37.548Z [metrics] [TTS (PocketTTS)] loaded. delta: 35.8 MB, total app: 628.1 MB
+2026-12-19T17:13:38.624Z [tts] speak generation done: 13 chunks
+2026-12-19T17:13:38.678Z [tts] speak end
+2026-12-19T17:13:38.680Z [tts] speak start: "You asked about those amazing octopuses, so here are three cool facts for you:"
+2026-12-19T17:13:44.355Z [tts] speak generation done: 56 chunks
+2026-12-19T17:13:44.724Z [tts] speak end
+2026-12-19T17:13:44.744Z [tts] speak start: "These creatures can change color like a magician using muscles in their skin."
+2026-12-19T17:13:47.972Z [tts] speak generation done: 55 chunks
+2026-12-19T17:13:49.789Z [tts] speak end
+2026-12-19T17:13:49.809Z [tts] speak start: "They're the only sea animals capable of juggling with eight legs and brains all at once."
+2026-12-19T17:13:53.578Z [tts] speak generation done: 67 chunks
+2026-12-19T17:13:55.914Z [tts] speak end
+2026-12-19T17:13:55.921Z [tts] speak start: "And guess what?"
+2026-12-19T17:13:56.944Z [tts] speak generation done: 14 chunks
+2026-12-19T17:13:57.477Z [tts] speak end
+2026-12-19T17:13:57.480Z [tts] speak start: "If you crush one to find out how many hearts they have, it's actually two that work around each other!"
+2026-12-19T17:14:01.390Z [tts] speak generation done: 67 chunks
+2026-12-19T17:14:03.696Z [tts] speak end
+2026-12-19T17:14:03.832Z [harness] [harness] done id=c179770041616537 cmd=wait_history ok=true ms=26784.5
+2026-12-19T17:14:13.113Z [harness] [harness] done id=c17977004129809 cmd=memory ok=true ms=40003.4
+2026-12-19T17:14:36.765Z [harness] [harness] cmd id=c179770047629219 cmd=memory t=7684823.6
+2026-12-19T17:14:36.766Z [harness] [harness] done id=c179770047629219 cmd=memory ok=true ms=0.7
+2026-12-19T17:14:37.504Z [harness] [harness] cmd id=c17977004772328 cmd=logs t=7685562.6

@@ -1,0 +1,102 @@
+{
+  "cmd" : "state",
+  "endMs" : 7849880.6526250001,
+  "id" : "c179770064120037",
+  "launch" : "20261219-101611-ebf4",
+  "ok" : true,
+  "result" : {
+    "fetch" : {
+      "active" : [
+
+      ]
+    },
+    "launch" : {
+      "config" : "Perf",
+      "id" : "20261219-101611-ebf4",
+      "inflight" : [
+        "state"
+      ],
+      "logSink" : {
+        "dropped" : 0,
+        "failedWrites" : 0,
+        "file" : "20261219-101611-ebf4.log",
+        "linesWritten" : 16,
+        "pending" : 0
+      },
+      "offline" : false,
+      "pendingOutbox" : 0,
+      "testHost" : false
+    },
+    "memory" : {
+      "availableMB" : 3514,
+      "bootCeilingMB" : 4096,
+      "bootPeakMB" : 593.79999999999995,
+      "bootPeakPass" : true,
+      "bootPeakPctOfCeiling" : 14.5,
+      "ceilingMB" : 4096,
+      "components" : {
+        "llm" : 164.90000000000001,
+        "stt" : 111.7,
+        "tts" : 306.5
+      },
+      "entitled" : true,
+      "footprintMB" : 582,
+      "llmModelSizeMB" : 1255.7,
+      "noLLMCeilingMB" : 4096,
+      "physicalMemoryMB" : 5639.8999999999996
+    },
+    "metrics" : {
+      "components" : {
+        "LLM (llama.cpp)" : 164.92292785644531,
+        "STT (Parakeet EOU)" : 110.46904754638672
+      },
+      "cpuPercent" : 10.099999999999998,
+      "gpuMemoryMB" : 2617.015625,
+      "memoryMB" : 581.95714569091797,
+      "thermal" : "Serious"
+    },
+    "models" : {
+      "allReady" : true,
+      "llm" : "downloaded",
+      "stt" : "downloaded",
+      "tts" : "downloaded"
+    },
+    "net" : {
+      "blockedAttempts" : 0,
+      "blockedHosts" : {
+
+      },
+      "offline" : false
+    },
+    "pipeline" : {
+      "currentResponse" : "",
+      "currentTranscript" : "",
+      "error" : "",
+      "history" : [
+
+      ],
+      "isReady" : true,
+      "loadingStatus" : "",
+      "partialTranscript" : "",
+      "state" : "idle"
+    },
+    "ui" : {
+      "controls" : [
+        {
+          "enabled" : true,
+          "id" : "pipeline.mic",
+          "invocations" : 0,
+          "kind" : "action"
+        },
+        {
+          "enabled" : true,
+          "id" : "pipeline.reset",
+          "invocations" : 0,
+          "kind" : "action"
+        }
+      ]
+    },
+    "uptime" : 70.183027982711792
+  },
+  "startMs" : 7849878.8184580002
+}

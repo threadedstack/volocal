@@ -42,6 +42,23 @@ enum HarnessCommands {
             ] as [String: Any]
         }
 
+        h.registerState("memory") { MemoryBudget.snapshot() }
+        // A00: footprint/available/ceiling/per-component deltas/boot peak. `peak:true` also samples
+        // phys_footprint every 100 ms for `seconds` (default 0) and reports the high-water mark.
+        h.register("memory") { args in
+            var out = MemoryBudget.snapshot()
+            if args["peak"] as? Bool == true {
+                let seconds = min(max((args["seconds"] as? Double) ?? 0, 0), 120)
+                let sampler = MemoryBudget.PeakSampler()
+                sampler.start()
+                defer { sampler.stop() }
+                if seconds > 0 { try await Task.sleep(for: .milliseconds(Int(seconds * 1000))) }
+                let p = sampler.stop()
+                out["windowPeakMB"] = MemoryBudget.mb(p)
+                out["windowSamples"] = sampler.sampleCount
+            }
+            return out
+        }
         h.register("download_models") { _ in
             Task { await modelManager.downloadAllModels() }
             return "started"

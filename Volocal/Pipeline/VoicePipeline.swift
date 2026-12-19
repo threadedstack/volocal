@@ -62,6 +62,14 @@ final class VoicePipeline: ObservableObject {
     var metrics: SystemMetrics?
 
     func configure(llmModelPath: String?) async {
+        MemoryBudget.bootSampler.start()
+        defer {
+            MemoryBudget.bootSampler.stop()
+            MemoryBudget.bootCeilingBytes = MemoryBudget.ceiling()
+            let pass = MemoryBudget.bootPeakPasses(peak: MemoryBudget.bootSampler.peak, ceiling: MemoryBudget.bootCeilingBytes)
+            logger.info("[mem] boot_peak_gate=\(pass ? "PASS" : "FAIL") limit=\(MemoryBudget.bootPeakLimitFraction) no_llm_ceiling_mb=\(MemoryBudget.mb(MemoryBudget.noLLMCeilingBytes)) llm_model_mb=\(MemoryBudget.mb(MemoryBudget.llmModelBytes))")
+            logger.info("[mem] ceiling=\(MemoryBudget.mb(MemoryBudget.bootCeilingBytes)) entitled=\(MemoryBudget.entitled) boot_peak_mb=\(MemoryBudget.mb(MemoryBudget.bootSampler.peak)) footprint_mb=\(MemoryBudget.mb(MemoryBudget.footprint())) available_mb=\(MemoryBudget.mb(MemoryBudget.available()))")
+        }
         // Start shared audio engine
         sharedAudio.start()
 
@@ -71,14 +79,16 @@ final class VoicePipeline: ObservableObject {
 
         loadingStatus = "Loading speech recognition..."
         metrics?.beginTracking("STT (Parakeet EOU)")
-        await sttManager.initialize()
+        await MemoryBudget.measure("stt") { await sttManager.initialize() }
         metrics?.endTracking("STT (Parakeet EOU)")
+        MemoryBudget.noLLMCeilingBytes = MemoryBudget.ceiling()
 
         loadingStatus = "Loading language model..."
         if let path = llmModelPath {
             metrics?.beginTracking("LLM (llama.cpp)")
             do {
-                try await llmManager.loadModel(path: path)
+                try await MemoryBudget.measure("llm") { try await llmManager.loadModel(path: path) }
+                MemoryBudget.llmModelBytes = llmManager.modelSizeBytes
             } catch {
                 logger.error("LLM load failed: \(error.localizedDescription)")
                 currentError = "LLM failed to load: \(error.localizedDescription)"
@@ -91,7 +101,7 @@ final class VoicePipeline: ObservableObject {
 
         loadingStatus = "Loading text-to-speech..."
         ttsManager.metrics = metrics
-        await ttsManager.initialize()
+        await MemoryBudget.measure("tts") { await ttsManager.initialize() }
 
         loadingStatus = nil
         isReady = true
