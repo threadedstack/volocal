@@ -1,0 +1,395 @@
+import XCTest
+@testable import Volocal
+
+/// A07: LLMBackend protocol, LocalLlamaProvider (events, prefix reuse, checkpoints, hot swap) and the
+/// pipeline's event handling. Real-model tests run ON the iPhone against the app container's models.
+@MainActor
+final class LocalProviderTests: XCTestCase {
+    private func modelPath() throws -> String {
+        try XCTUnwrap(ModelRegistry.llmModelPath, "Qwen3.5-2B GGUF missing from the app container")
+    }
+
+    private func devModel(_ file: String) throws -> String {
+        let p = ModelRegistry.modelsDirectory.appendingPathComponent("dev/\(file)").path
+        guard FileManager.default.fileExists(atPath: p) else { throw XCTSkip("dev model \(file) not fetched (scripts/fetch-dev-models.sh)") }
+        return p
+    }
+
+    private func provider(_ path: String, seed: UInt32? = 7) async throws -> LocalLlamaProvider {
+        let p = LocalLlamaProvider()
+        var o = LlamaLoadOptions(); o.seed = seed
+        try await p.loadModel(path: path, options: o)
+        var s = SamplingParams.voiceDefault
+        s.temperature = 0; s.topK = 1; s.maxTokens = 24
+        p.setSampling(s)
+        p.persona = "You are terse. Answer in one short sentence."
+        return p
+    }
+
+    private func reply(_ p: LocalLlamaProvider, _ history: inout [ChatMessage], _ user: String) async throws -> String {
+        history.append(ChatMessage(role: .user, content: user))
+        var out = ""
+        for try await e in p.streamResponse(messages: history, params: p.sampling) {
+            if case .token(let t) = e { out += t }
+        }
+        let clean = out.trimmingCharacters(in: .whitespacesAndNewlines)
+        history.append(ChatMessage(role: .assistant, content: clean))
+        return clean
+    }
+
+    private let prompts = ["Hi, my name is Sam.", "What is a good name for a goldfish?", "Tell me one fun fact about the moon.", "What was my name again?"]
+
+    // MARK: HistoryWindow (pure)
+
+    func testHistoryWindowKeepsEverythingUnderTheCaps() {
+        let roles: [ChatMessage.Role] = [.user, .assistant, .user]
+        XCTAssertEqual(HistoryWindow.start(roles: roles, tokens: [10, 10, 10], config: .init()), 0)
+    }
+
+    func testHistoryWindowDropsWholeTurnsWithSlackAndStaysPut() {
+        // 8 turns of 10 tokens, cap 6 turns: first violation drops to fit then 2 extra turns.
+        var roles: [ChatMessage.Role] = []
+        for _ in 0..<7 { roles += [.user, .assistant] }
+        roles.append(.user)   // 7 answered turns + the new user message = 8 turns
+        let tokens = [Int](repeating: 10, count: roles.count)
+        let cfg = HistoryWindow.Config(maxTurns: 6, maxTokens: 600, slackTurns: 2)
+        let s1 = HistoryWindow.start(roles: roles, tokens: tokens, config: cfg)
+        XCTAssertEqual(roles[s1], .user)
+        XCTAssertEqual(s1 % 2, 0, "whole turns only")
+        let turnsKept = roles[s1...].filter { $0 == .user }.count
+        XCTAssertEqual(turnsKept, 4, "6-turn cap exceeded: drop to 6 then 2 more of slack")
+        // Next turn (one more exchange) fits with the SAME start: the prefix did not move.
+        let roles2 = roles + [.assistant, .user]
+        let s2 = HistoryWindow.start(roles: roles2, tokens: [Int](repeating: 10, count: roles2.count), config: cfg, startHint: s1)
+        XCTAssertEqual(s2, s1)
+    }
+
+    func testHistoryWindowTokenCapAndNewestTurnAlwaysKept() {
+        let roles: [ChatMessage.Role] = [.user, .assistant, .user, .assistant, .user]
+        let cfg = HistoryWindow.Config(maxTurns: 6, maxTokens: 100, slackTurns: 0)
+        XCTAssertEqual(HistoryWindow.start(roles: roles, tokens: [50, 50, 50, 50, 50], config: cfg), 4)
+        // A single oversized newest message is still kept (the fitter truncates it).
+        XCTAssertEqual(HistoryWindow.start(roles: [.user], tokens: [5000], config: cfg), 0)
+        XCTAssertEqual(HistoryWindow.start(roles: [.user, .assistant, .user], tokens: [10, 10, 5000], config: cfg), 2)
+    }
+
+    func testHistoryWindowStaleHintAfterReset() {
+        XCTAssertEqual(HistoryWindow.start(roles: [.user], tokens: [5], config: .init(), startHint: 12), 0)
+    }
+
+    func testCheckpointHashIsPrefixSpecific() {
+        let t: [Int32] = [1, 2, 3, 4, 5]
+        XCTAssertEqual(StateCheckpoint.hash(t, count: 3), StateCheckpoint.hash([1, 2, 3, 9, 9], count: 3))
+        XCTAssertNotEqual(StateCheckpoint.hash(t, count: 3), StateCheckpoint.hash(t, count: 4))
+        XCTAssertNotEqual(StateCheckpoint.hash(t, count: 3), StateCheckpoint.hash([1, 2, 4], count: 3))
+    }
+
+    // MARK: pipeline event handling with a scripted backend
+
+    private func runTurn(_ pipeline: VoicePipeline, script: [String]) async throws -> (spoken: [String], history: [String]) {
+        let mock = ScriptedBackend(script: script)
+        pipeline.llmManager.backendOverride = mock
+        var spoken: [String] = []
+        pipeline.segmentObserver = { spoken.append($0) }
+        pipeline.debugInjectUtterance("hello")
+        let deadline = Date().addingTimeInterval(20)
+        try await Task.sleep(for: .milliseconds(200))
+        while Date() < deadline, pipeline.conversationHistory.count < 2 { try await Task.sleep(for: .milliseconds(50)) }
+        pipeline.segmentObserver = nil
+        pipeline.llmManager.backendOverride = nil
+        return (spoken, pipeline.conversationHistory.map(\.text))
+    }
+
+    func testReasoningEventReachesPipelineButIsNeverSpokenParsedOrKept() async throws {
+        let pipeline = VoicePipeline()
+        let r = try await runTurn(pipeline, script: ["tok:Hello there. ", "reasoning", "reasoning", "tok:How are you?"])
+        XCTAssertEqual(pipeline.reasoningSignals, 2)
+        XCTAssertEqual(r.spoken, ["Hello there.", "How are you?"])
+        XCTAssertEqual(r.history.last, "Hello there. How are you?")
+        XCTAssertFalse(r.spoken.joined().lowercased().contains("reason"))
+    }
+
+    func testRestartDropsEverythingContinueKeepsQueuedText() async throws {
+        let pipeline = VoicePipeline()
+        var resets: [ResetReason] = []
+        pipeline.onParserReset = { resets.append($0) }
+        let r = try await runTurn(pipeline, script: ["tok:Draft one. ", "tok:Draft two. ", "tok:partial", "reset:restart", "tok:Fresh start. ", "tok:Wait", "reset:continue", "tok: for me. ", "tok:Done."])
+        XCTAssertEqual(resets, [.restart, .continue])
+        XCTAssertEqual(pipeline.restartCount, 1)
+        XCTAssertEqual(pipeline.continueCount, 1)
+        XCTAssertFalse(r.history.last?.contains("Draft") ?? true, "restart discards the reply so far: \(r.history)")
+        XCTAssertEqual(r.history.last, "Fresh start. Wait for me. Done.", "continue keeps the text already received")
+        XCTAssertFalse(r.spoken.contains("partial"))
+    }
+
+    func testRouteChangedIsRecordedNotSpoken() async throws {
+        let pipeline = VoicePipeline()
+        let r = try await runTurn(pipeline, script: ["route:remote", "tok:Hi. ", "route:local", "tok:Bye."])
+        XCTAssertEqual(pipeline.routeLog, ["remote", "local"])
+        XCTAssertEqual(pipeline.activeRoute, "local")
+        XCTAssertEqual(r.spoken, ["Hi.", "Bye."])
+    }
+
+    func testStreamFailureSurfacesErrorAndEndsTurn() async throws {
+        let pipeline = VoicePipeline()
+        let mock = ScriptedBackend(script: ["tok:Partial reply. "])
+        mock.failWith = URLError(.timedOut)
+        pipeline.llmManager.backendOverride = mock
+        pipeline.debugInjectUtterance("hello")
+        let deadline = Date().addingTimeInterval(10)
+        while Date() < deadline, pipeline.currentError == nil { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertNotNil(pipeline.currentError)
+        pipeline.llmManager.backendOverride = nil
+    }
+
+    func testPipelineSendsConversationAsChatMessages() async throws {
+        let pipeline = VoicePipeline()
+        let mock = ScriptedBackend(script: ["tok:Ok."])
+        pipeline.llmManager.backendOverride = mock
+        pipeline.debugInjectUtterance("what time is it")
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertEqual(mock.received.first, [ChatMessage(role: .user, content: "what time is it")])
+        pipeline.llmManager.backendOverride = nil
+    }
+
+    // MARK: real provider
+
+    func testRealProviderStreamsTokenEventsOnly() async throws {
+        let p = try await provider(modelPath())
+        XCTAssertTrue(p.isReady)
+        XCTAssertEqual(p.backendID, "local")
+        var events: [LLMEvent] = []
+        for try await e in p.streamResponse(messages: [ChatMessage(role: .user, content: "Say hi.")], params: p.sampling) { events.append(e) }
+        XCTAssertFalse(events.isEmpty)
+        for e in events { if case .token = e {} else { XCTFail("local provider emitted \(e)") } }
+    }
+
+    func testLeadingSystemMessageOverridesPersona() async throws {
+        let p = try await provider(modelPath())
+        var out = ""
+        let msgs = [ChatMessage(role: .system, content: "You only ever answer with the single word PINEAPPLE."), ChatMessage(role: .user, content: "Hello")]
+        for try await e in p.streamResponse(messages: msgs, params: p.sampling) { if case .token(let t) = e { out += t } }
+        XCTAssertTrue(p.lastPrompt.contains("PINEAPPLE"))
+        XCTAssertFalse(p.lastPrompt.contains("You are terse"))
+        XCTAssertFalse(out.isEmpty)
+    }
+
+    func testCancelStopsAndNextTurnStillWorks() async throws {
+        let p = try await provider(modelPath())
+        var s = p.sampling; s.maxTokens = 200; p.setSampling(s)
+        let stream = p.streamResponse(messages: [ChatMessage(role: .user, content: "Write a long story about a dragon.")], params: p.sampling)
+        var n = 0
+        for try await _ in stream { n += 1; if n == 3 { p.cancel() } }
+        XCTAssertLessThan(p.lastTokenCount, 100)
+        var h: [ChatMessage] = []
+        s.maxTokens = 16; p.setSampling(s)
+        let r = try await reply(p, &h, "Say hi.")
+        XCTAssertFalse(r.isEmpty)
+    }
+
+    // MARK: prefix checkpoints on the hybrid default model (qwen35)
+
+    func testHybridModelUsesCheckpointsAndMatchesFullPrefillAtTemp0() async throws {
+        let p = try await provider(modelPath())
+        let ctx = try XCTUnwrap(p.context)
+        XCTAssertFalse(ctx.supportsPrefixReuse, "qwen35 is hybrid: seq_rm prefix reuse is unavailable")
+        XCTAssertTrue(ctx.isRecurrent)
+
+        var h1: [ChatMessage] = []
+        var withCheckpoint: [String] = []
+        var modes: [PrefixMode] = []
+        var reused: [Int] = []
+        for u in prompts {
+            withCheckpoint.append(try await reply(p, &h1, u))
+            modes.append(try XCTUnwrap(p.lastPrefix).mode)
+            reused.append(p.lastPrefix?.reused ?? 0)
+        }
+        XCTAssertEqual(modes[0], .full)
+        XCTAssertEqual(modes[1], .checkpoint, "turn 2 restores the system checkpoint: \(modes)")
+        XCTAssertEqual(modes[3], .checkpoint)
+        XCTAssertGreaterThan(reused[1], 0)
+        XCTAssertGreaterThan(reused[3], reused[1], "turn 4 restores the ROLLING history checkpoint, further than the system one: \(reused)")
+        let mb = Double(await ctx.checkpointBytes) / 1_048_576
+        XCTAssertGreaterThan(mb, 0)
+        print("A07 checkpoint_mb=\(mb) modes=\(modes.map(\.rawValue)) reused=\(reused)")
+
+        // Same conversation with reuse off = full re-prefill each turn. Temp-0 outputs must be identical.
+        p.prefixReuseEnabled = false
+        await ctx.discardCheckpoints()
+        var h2: [ChatMessage] = []
+        var full: [String] = []
+        for u in prompts {
+            full.append(try await reply(p, &h2, u))
+            XCTAssertEqual(p.lastPrefix?.mode, .full)
+        }
+        XCTAssertEqual(withCheckpoint, full, "checkpoint restore must reproduce the full re-prefill output")
+    }
+
+    // R3-14: an aborted turn leaves the KV dirty; the next normal temp-0 turn equals a fresh-context run.
+    func testAbortThenNormalTurnEqualsFreshContext() async throws {
+        let p = try await provider(modelPath())
+        var h0: [ChatMessage] = []
+        _ = try await reply(p, &h0, "Hi, my name is Sam.")   // seeds the checkpoints
+        var s = p.sampling; s.maxTokens = 200; p.setSampling(s)
+        var n = 0
+        for try await _ in p.streamResponse(messages: h0 + [ChatMessage(role: .user, content: "Write a long poem.")], params: p.sampling) { n += 1; if n == 2 { p.cancel() } }
+        s.maxTokens = 24; p.setSampling(s)
+        var h1 = h0
+        let afterAbort = try await reply(p, &h1, "What was my name?")
+        XCTAssertNotNil(p.lastPrefix)
+
+        let fresh = try await provider(modelPath())
+        var h2: [ChatMessage] = []
+        _ = try await reply(fresh, &h2, "Hi, my name is Sam.")
+        let freshAnswer = try await reply(fresh, &h2, "What was my name?")
+        XCTAssertEqual(afterAbort, freshAnswer)
+    }
+
+    func testHistoryWindowBoundsThePromptAndKeepsPrefixStable() async throws {
+        let p = try await provider(modelPath())
+        p.historyWindow = .init(maxTurns: 3, maxTokens: 600, slackTurns: 1)
+        var h: [ChatMessage] = []
+        var kept: [Int] = []
+        for i in 0..<6 {
+            _ = try await reply(p, &h, "Say the number \(i).")
+            kept.append(p.lastHistoryKept)
+        }
+        XCTAssertLessThanOrEqual(kept.max() ?? 99, 5, "3 turns cap = at most 5 messages with the new user message: \(kept)")
+        XCTAssertTrue(kept.contains { $0 < kept.count * 2 })
+        XCTAssertTrue(p.lastPrompt.contains("Say the number 5."))
+        XCTAssertFalse(p.lastPrompt.contains("Say the number 0."), "oldest turn dropped from the prompt")
+    }
+
+    // MARK: seq_rm prefix reuse on a non-recurrent model
+
+    func testSeqRmReuseOnGemmaHasReuseAndFasterTurn2AndMatchesFull() async throws {
+        let path = try devModel("gemma-3-1b-it-Q4_K_M.gguf")
+        let p = try await provider(path)
+        let ctx = try XCTUnwrap(p.context)
+        XCTAssertTrue(ctx.supportsPrefixReuse)
+        var h1: [ChatMessage] = []
+        var a: [String] = []
+        var modes: [PrefixMode] = []
+        var reused: [Int] = []
+        for u in prompts {
+            a.append(try await reply(p, &h1, u))
+            modes.append(p.lastPrefix!.mode); reused.append(p.lastPrefix!.reused)
+        }
+        XCTAssertEqual(modes[0], .full)
+        XCTAssertEqual(modes[1], .seqRm, "\(modes)")
+        XCTAssertGreaterThan(reused[1], 0)
+        print("A07 gemma modes=\(modes.map(\.rawValue)) reused=\(reused)")
+        p.prefixReuseEnabled = false
+        var h2: [ChatMessage] = []
+        var b: [String] = []
+        for u in prompts { b.append(try await reply(p, &h2, u)) }
+        XCTAssertEqual(a, b, "seq_rm reuse reproduces the full prefill at temp 0")
+    }
+
+    // MARK: swap ordering
+
+    func testSwapNeverHoldsTwoContextsAndLastRequestWins() async throws {
+        let base = LlamaContext.liveContexts
+        let p = LocalLlamaProvider()
+        try await p.loadModel(path: modelPath())
+        XCTAssertEqual(LlamaContext.liveContexts, base + 1)
+        let other = try devModel("gemma-3-1b-it-Q4_K_M.gguf")
+        try await p.loadModel(path: other)
+        XCTAssertEqual(p.liveContextsAtLastCreate, base + 1, "the old context is freed before the new one is created")
+        XCTAssertEqual(LlamaContext.liveContexts, base + 1)
+        XCTAssertEqual(p.swapCount, 1)
+        XCTAssertEqual(p.ggufMeta?.arch, "gemma3")
+        // Two loads racing: the first is superseded, the second wins.
+        let m1 = try modelPath()
+        let t1 = Task { @MainActor in do { try await p.loadModel(path: m1); return "loaded" } catch is CancellationError { return "superseded" } }
+        let t2 = Task { @MainActor in do { try await p.loadModel(path: other); return "loaded" } catch is CancellationError { return "superseded" } }
+        let r1 = try await t1.value, r2 = try await t2.value
+        XCTAssertEqual(r2, "loaded")
+        XCTAssertEqual(LlamaContext.liveContexts, base + 1)
+        XCTAssertEqual(p.ggufMeta?.arch, "gemma3", "newest request wins (r1=\(r1))")
+        p.unloadModel()
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(LlamaContext.liveContexts, base)
+    }
+
+    // Review fix: a load already inside LlamaContext.create is superseded, never two contexts, newest wins.
+    func testLateSwapRaceNeverHoldsTwoContextsAndNewestWins() async throws {
+        let base = LlamaContext.liveContexts
+        let p = LocalLlamaProvider()
+        let first = try modelPath()
+        let other = try devModel("gemma-3-1b-it-Q4_K_M.gguf")
+        var peak = 0
+        let watcher = Task { @MainActor in
+            while !Task.isCancelled { peak = max(peak, LlamaContext.liveContexts); try? await Task.sleep(for: .milliseconds(5)) }
+        }
+        let t1 = Task { @MainActor in do { try await p.loadModel(path: first); return "loaded" } catch is CancellationError { return "superseded" } }
+        try await Task.sleep(for: .milliseconds(300))   // t1 is now inside create
+        let t2 = Task { @MainActor in do { try await p.loadModel(path: other); return "loaded" } catch is CancellationError { return "superseded" } }
+        let r1 = try await t1.value, r2 = try await t2.value
+        watcher.cancel()
+        XCTAssertEqual(r1, "superseded")
+        XCTAssertEqual(r2, "loaded")
+        XCTAssertLessThanOrEqual(peak, base + 1, "never two weight sets resident")
+        XCTAssertEqual(p.ggufMeta?.arch, "gemma3")
+        // unload during a load is not undone when the load finishes
+        let t3 = Task { @MainActor in do { try await p.loadModel(path: first); return "loaded" } catch is CancellationError { return "superseded" } }
+        try await Task.sleep(for: .milliseconds(300))
+        p.unloadModel()
+        _ = try await t3.value
+        XCTAssertFalse(p.isModelLoaded)
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(LlamaContext.liveContexts, base)
+    }
+
+    // Review fix: the history-window hint does not leak into a new conversation.
+    func testResetConversationKeepsAllTurnsOfNewChat() async throws {
+        let p = try await provider(modelPath())
+        p.historyWindow = .init(maxTurns: 2, maxTokens: 600, slackTurns: 0)
+        var h: [ChatMessage] = []
+        for i in 0..<5 { _ = try await reply(p, &h, "Say the number \(i).") }
+        XCTAssertLessThan(p.lastHistoryKept, h.count)
+        p.resetConversationState()
+        var h2: [ChatMessage] = []
+        _ = try await reply(p, &h2, "Hello there.")
+        _ = try await reply(p, &h2, "What is two plus two?")
+        XCTAssertEqual(p.lastHistoryKept, 3, "both turns of the new chat are kept")
+        // without an explicit reset a stale anchor must not drop turns either
+        var h3: [ChatMessage] = []
+        for i in 0..<5 { _ = try await reply(p, &h3, "Count \(i).") }
+        var h4: [ChatMessage] = []
+        _ = try await reply(p, &h4, "Fresh start.")
+        _ = try await reply(p, &h4, "Second question.")
+        XCTAssertEqual(p.lastHistoryKept, 3)
+    }
+
+    // Review fix: invalid checkpoints fall back to a full prefill with the same temp-0 output.
+    func testInvalidatedCheckpointsFallBackToFullAndMatch() async throws {
+        let p = try await provider(modelPath())
+        let ctx = try XCTUnwrap(p.context)
+        var h: [ChatMessage] = []
+        var good: [String] = []
+        for u in prompts.prefix(3) {
+            good.append(try await reply(p, &h, u))
+            if good.count == 2 { await ctx.discardCheckpoints(); await ctx.invalidateKV() }
+        }
+        // After discarding, the next turn cannot restore anything.
+        await ctx.discardCheckpoints(); await ctx.invalidateKV()
+        h.append(ChatMessage(role: .user, content: prompts[3]))
+        for try await _ in p.streamResponse(messages: h, params: p.sampling) {}
+        XCTAssertEqual(p.lastPrefix?.mode, .full)
+        let fresh = try await provider(modelPath())
+        var hf: [ChatMessage] = []
+        var again: [String] = []
+        for u in prompts.prefix(3) { again.append(try await reply(fresh, &hf, u)) }
+        XCTAssertEqual(good, again)
+    }
+
+    func testPipelineExposesOnlyTheBackendProtocol() {
+        let pipeline = VoicePipeline()
+        XCTAssertEqual(pipeline.llmManager.backend.backendID, "local")
+        let mock = ScriptedBackend(script: [])
+        pipeline.llmManager.backendOverride = mock
+        XCTAssertEqual(pipeline.llmManager.backend.backendID, "scripted")
+        pipeline.llmManager.backendOverride = nil
+    }
+}

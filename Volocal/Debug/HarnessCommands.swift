@@ -14,6 +14,7 @@ enum HarnessCommands {
         HarnessCommandsCore.install(pipeline: pipeline)
         HarnessCommandsGGUF.install(pipeline: pipeline)
         HarnessCommandsSampling.install(pipeline: pipeline)
+        HarnessCommandsLLM.install(pipeline: pipeline)
 
         // A06: generic settings access.
         h.register("set_setting") { args in
@@ -67,8 +68,21 @@ enum HarnessCommands {
         }
 
         h.registerState("llm") {
-            let llm = pipeline.llmManager
+            let llm = pipeline.llmManager.local
+            var prefix: [String: Any] = [
+                "reuseEnabled": llm.prefixReuseEnabled, "supportsPrefixReuse": llm.context?.supportsPrefixReuse ?? false,
+                "recurrent": llm.context?.isRecurrent ?? false, "lastTTFTms": llm.lastTTFTms,
+                "historyKept": llm.lastHistoryKept, "turns": llm.prefixTurns,
+            ]
+            if let st = llm.lastPrefix { prefix["lastMode"] = st.mode.rawValue; prefix["lastReused"] = st.reused; prefix["lastTotal"] = st.tokens }
             return [
+                "backend": pipeline.llmManager.backend.backendID,
+                "backendReady": pipeline.llmManager.backend.isReady,
+                "activeRoute": pipeline.activeRoute,
+                "prefix": prefix,
+                "historyWindow": ["maxTurns": llm.historyWindow.maxTurns, "maxTokens": llm.historyWindow.maxTokens, "slackTurns": llm.historyWindow.slackTurns],
+                "swapCount": llm.swapCount, "liveContexts": LlamaContext.liveContexts, "peakLiveContexts": LlamaContext.peakLiveContexts,
+                "lastLoadMs": llm.lastLoadMs, "lastLoadFootprintMB": llm.lastLoadFootprintMB,
                 "isModelLoaded": llm.isModelLoaded,
                 "isGenerating": llm.isGenerating,
                 "contextSize": llm.context?.contextSize ?? 0,
@@ -141,7 +155,7 @@ enum HarnessCommands {
         // A01: LLM-layer overlap probe. Starts stream A, then (gapMs later) stream B on the same manager
         // without cancelling A first, and reports each stream's text and token count.
         h.register("llm_overlap") { args in
-            let llm = pipeline.llmManager
+            let llm = pipeline.llmManager.local
             guard llm.isModelLoaded else { throw HarnessError("llm not loaded") }
             let a = (args["a"] as? String) ?? "Tell me a long story about a dragon named ZORBLAX."
             let b = (args["b"] as? String) ?? "Say the word banana three times."
@@ -162,7 +176,7 @@ enum HarnessCommands {
         // A01 review: fires the real resign-active path (abort + wait for the in-flight decode) while a long
         // prefill is mid-chunk (`delayMs` after generate() starts), then simulates becoming active again.
         h.register("llm_resign_probe") { args in
-            let llm = pipeline.llmManager
+            let llm = pipeline.llmManager.local
             guard llm.isModelLoaded else { throw HarnessError("llm not loaded") }
             guard !llm.isGenerating else { throw HarnessError("llm busy") }
             let delayMs = (args["delayMs"] as? Double) ?? 250
@@ -194,7 +208,7 @@ enum HarnessCommands {
         }
         // A01: override persona / maxTokens on the live LLM manager (DEBUG; P01 / A05 later own these).
         h.register("llm_config") { args in
-            let llm = pipeline.llmManager
+            let llm = pipeline.llmManager.local
             if let p = args["persona"] as? String { llm.persona = p }
             if let m = args["maxTokens"] as? Int { llm.maxTokens = m }
             return ["maxTokens": llm.maxTokens, "personaChars": llm.persona.count]
@@ -297,12 +311,12 @@ enum HarnessCommands {
         }
         // A04: render a conversation with a template preset; with a loaded model also tokenizes the result
         // (parse_special=true) to prove the BOS count and that control markers are single tokens.
-        h.register("last_prompt") { _ in ["lastPrompt": pipeline.llmManager.lastPrompt] }
+        h.register("last_prompt") { _ in ["lastPrompt": pipeline.llmManager.local.lastPrompt] }
         h.register("render_prompt") { args in
             let id = (args["templateId"] as? String) ?? ChatTemplates.defaultID
             let t: ChatTemplate
             if id == ChatTemplates.ggufID || id == "auto" {   // A04b: the loaded model's GGUF-derived template
-                guard let sel = pipeline.llmManager.templateSelection else { throw HarnessError("no GGUF template selected (model not loaded)") }
+                guard let sel = pipeline.llmManager.local.templateSelection else { throw HarnessError("no GGUF template selected (model not loaded)") }
                 t = sel.template
             } else {
                 guard let p = ChatTemplates.preset(id) else { throw HarnessError("unknown template \(id)") }
@@ -325,7 +339,7 @@ enum HarnessCommands {
                 "addSpecial": addSpecial,
                 "emptyThinkCount": prompt.components(separatedBy: ThinkingPolicy.emptyThinkBlock).count - 1,
             ]
-            if let ctx = pipeline.llmManager.context {
+            if let ctx = pipeline.llmManager.local.context {
                 let ids = await ctx.tokenize(prompt, addSpecial: addSpecial)
                 let bos = await ctx.bosTokenID
                 out["tokenCount"] = ids.count
@@ -343,7 +357,7 @@ enum HarnessCommands {
         }
         // A04: switch the live template preset / thinking mode (A06/S02 replace this with real settings).
         h.register("set_template") { args in
-            let llm = pipeline.llmManager
+            let llm = pipeline.llmManager.local
             if let id = args["templateId"] as? String {
                 if id == "auto" || id == ChatTemplates.ggufID {
                     await llm.selectGGUFTemplate()   // back to the GGUF-derived template (A04b)

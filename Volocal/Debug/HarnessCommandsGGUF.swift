@@ -48,7 +48,7 @@ enum HarnessCommandsGGUF {
         let h = Harness.shared
 
         h.registerState("gguf") {
-            let llm = pipeline.llmManager
+            let llm = pipeline.llmManager.local
             var o: [String: Any] = ["sentinel": ModelSentinel.shared.snapshot, "metaReads": GGUFInfoStore.shared.readCount]
             if let m = llm.ggufMeta { o["loaded"] = metaJSON(m) }
             if let s = llm.templateSelection { o["selection"] = selectionJSON(s) }
@@ -143,7 +143,7 @@ enum HarnessCommandsGGUF {
         h.register("gguf_chat") { args in
             let path = try resolve(args["model"] as? String)
             let text = (args["text"] as? String) ?? "Say hello in one short sentence."
-            let llm = LLMManager()
+            let llm = LocalLlamaProvider()
             llm.maxTokens = (args["maxTokens"] as? Int) ?? 48
             llm.persona = (args["persona"] as? String) ?? "You are a friendly voice assistant. Answer in one short sentence."
             var o = LlamaLoadOptions()

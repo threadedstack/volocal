@@ -12,7 +12,7 @@ enum HarnessCommandsSampling {
 
         // Change SamplingParams on the live manager (any subset of keys; `reset: true` = model defaults).
         h.register("set_sampling") { args in
-            let llm = pipeline.llmManager
+            let llm = pipeline.llmManager.local
             let store = SettingsStore.shared
             if (args["reset"] as? Bool) == true {
                 llm.resetSamplingToModelDefaults()
@@ -24,13 +24,13 @@ enum HarnessCommandsSampling {
             return llm.sampling.json
         }
         h.register("get_sampling") { _ in
-            let llm = pipeline.llmManager
+            let llm = pipeline.llmManager.local
             return ["sampling": llm.sampling.json, "userSet": llm.samplingIsUserSet,
                     "recommended": llm.ggufMeta?.recommendedSampling ?? [:], "ranges": SamplingParams.ranges.mapValues { ["min": $0.min, "max": $0.max, "step": $0.step] }] as [String: Any]
         }
         // Context params for the NEXT model load (A06 persists them); returns the params now in force.
         h.register("set_context_params") { args in
-            let llm = pipeline.llmManager
+            let llm = pipeline.llmManager.local
             llm.contextParams = try llm.contextParams.applying(args)
             SettingsStore.shared.setContextParams(llm.contextParams, forModelID: SettingsStore.shared.activeModelID)
             return ["contextParams": llm.contextParams.json, "loaded": llm.loadReport?.json ?? NSNull()] as [String: Any]
@@ -146,7 +146,7 @@ enum HarnessCommandsSampling {
 
     /// Unloads the app's LLM (frees its memory), runs `body`, then reloads the same model.
     static func withActiveModelParked<T>(pipeline: VoicePipeline, _ body: () async throws -> T) async throws -> T {
-        let llm = pipeline.llmManager
+        let llm = pipeline.llmManager.local
         let path = ModelRegistry.llmModelPath
         let wasLoaded = llm.isModelLoaded
         if wasLoaded { llm.unloadModel() }

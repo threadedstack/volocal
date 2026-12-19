@@ -1,0 +1,131 @@
+{
+  "cmd" : "llm_parity",
+  "endMs" : 20399197.892875001,
+  "id" : "c179771318125760",
+  "launch" : "20261219-134425-336b",
+  "ok" : true,
+  "result" : {
+    "arch" : "gemma3",
+    "diffs" : [
+
+    ],
+    "equal" : true,
+    "fullPrefill" : {
+      "arch" : "gemma3",
+      "checkpointMB" : 0,
+      "footprintMB" : 545.5,
+      "recurrent" : false,
+      "reuse" : false,
+      "snapshots" : 0,
+      "supportsPrefixReuse" : true,
+      "turns" : [
+        {
+          "historyKept" : 1,
+          "mode" : "full",
+          "prefillMs" : 6.1139159999999997,
+          "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
+          "reason" : "eog",
+          "reply" : "Hey there! It’s great to meet you, I’m Sam, ready to help you out.",
+          "reused" : 0,
+          "total" : 76,
+          "ttftMs" : 184.38899517059326
+        },
+        {
+          "historyKept" : 3,
+          "mode" : "full",
+          "prefillMs" : 5.935791,
+          "prompt" : "What is a good name for a pet goldfish?",
+          "reason" : "eog",
+          "reply" : "Oh, that’s so fun! How about Finny, Bubbles, or Coral? Or maybe something silly like Captain Fishy?",
+          "reused" : 0,
+          "total" : 118,
+          "ttftMs" : 244.41003799438477
+        },
+        {
+          "historyKept" : 5,
+          "mode" : "full",
+          "prefillMs" : 225.513125,
+          "prompt" : "Tell me one fun fact about the moon.",
+          "reason" : "eog",
+          "reply" : "Did you know the moon is actually made of cheese?! It’s a surprisingly gooey rock!",
+          "reused" : 0,
+          "total" : 165,
+          "ttftMs" : 375.98693370819092
+        },
+        {
+          "historyKept" : 7,
+          "mode" : "full",
+          "prefillMs" : 236.273,
+          "prompt" : "Now give me a one line joke about cats.",
+          "reason" : "eog",
+          "reply" : "Why did the cat sit on the computer? Because it wanted to catch some pixels!",
+          "reused" : 0,
+          "total" : 204,
+          "ttftMs" : 451.27105712890625
+        }
+      ]
+    },
+    "modes" : [
+      "full",
+      "seq_rm",
+      "seq_rm",
+      "seq_rm"
+    ],
+    "withReuse" : {
+      "arch" : "gemma3",
+      "checkpointMB" : 0,
+      "footprintMB" : 544.70000000000005,
+      "recurrent" : false,
+      "reuse" : true,
+      "snapshots" : 0,
+      "supportsPrefixReuse" : true,
+      "turns" : [
+        {
+          "historyKept" : 1,
+          "mode" : "full",
+          "prefillMs" : 2.8229160000000002,
+          "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
+          "reason" : "eog",
+          "reply" : "Hey there! It’s great to meet you, I’m Sam, ready to help you out.",
+          "reused" : 0,
+          "total" : 76,
+          "ttftMs" : 202.22699642181396
+        },
+        {
+          "historyKept" : 3,
+          "mode" : "seq_rm",
+          "prefillMs" : 5.2046669999999997,
+          "prompt" : "What is a good name for a pet goldfish?",
+          "reason" : "eog",
+          "reply" : "Oh, that’s so fun! How about Finny, Bubbles, or Coral? Or maybe something silly like Captain Fishy?",
+          "reused" : 98,
+          "total" : 118,
+          "ttftMs" : 102.35202312469482
+        },
+        {
+          "historyKept" : 5,
+          "mode" : "seq_rm",
+          "prefillMs" : 6.4623330000000001,
+          "prompt" : "Tell me one fun fact about the moon.",
+          "reason" : "eog",
+          "reply" : "Did you know the moon is actually made of cheese?! It’s a surprisingly gooey rock!",
+          "reused" : 146,
+          "total" : 165,
+          "ttftMs" : 99.595069885253906
+        },
+        {
+          "historyKept" : 7,
+          "mode" : "seq_rm",
+          "prefillMs" : 3.1295000000000002,
+          "prompt" : "Now give me a one line joke about cats.",
+          "reason" : "eog",
+          "reply" : "Why did the cat sit on the computer? Because it wanted to catch some pixels!",
+          "reused" : 184,
+          "total" : 204,
+          "ttftMs" : 111.35900020599365
+        }
+      ]
+    }
+  },
+  "startMs" : 20390081.612
+}

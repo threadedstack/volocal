@@ -535,7 +535,7 @@ final class GGUFMetadataModelTests: XCTestCase {
     /// LLMManager: loading a model picks the GGUF template on its own and renders the Qwen3 golden.
     func testLLMManagerAutoSelectsGGUFTemplateOnLoad() async throws {
         let path = try XCTUnwrap(ModelRegistry.llmModelPath)
-        let llm = LLMManager()
+        let llm = LocalLlamaProvider()
         var o = LlamaLoadOptions(); o.contextSize = 1024
         try await llm.loadModel(path: path, options: o)
         XCTAssertEqual(llm.template.id, "gguf")

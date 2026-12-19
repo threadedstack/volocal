@@ -1,0 +1,136 @@
+{
+  "cmd" : "llm_conversation",
+  "endMs" : 20366397.958790999,
+  "id" : "c179771314114238",
+  "launch" : "20261219-134425-336b",
+  "ok" : true,
+  "result" : {
+    "arch" : "qwen35",
+    "checkpointMB" : 41.149967193603516,
+    "footprintMB" : 617.39999999999998,
+    "recurrent" : true,
+    "reuse" : true,
+    "snapshots" : 10,
+    "supportsPrefixReuse" : false,
+    "ttft" : {
+      "max" : 735.0229024887085,
+      "min" : 267.19605922698975,
+      "n" : 10,
+      "p50" : 345.77703475952148,
+      "p95" : 735.0229024887085
+    },
+    "turns" : [
+      {
+        "historyKept" : 1,
+        "mode" : "full",
+        "prefillMs" : 209.45637500000001,
+        "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
+        "reason" : "eog",
+        "reply" : "Hey there, Sam! It's great to meet you, and I'm happy to talk to you.",
+        "reused" : 0,
+        "total" : 82,
+        "ttftMs" : 364.24100399017334
+      },
+      {
+        "historyKept" : 3,
+        "mode" : "checkpoint",
+        "prefillMs" : 198.42695900000001,
+        "prompt" : "What is a good name for a pet goldfish?",
+        "reason" : "eog",
+        "reply" : "How about \"Sparkler\" or \"Dottie\"? Both are cute names that fit a goldfish's lively personality perfectly!",
+        "reused" : 60,
+        "total" : 124,
+        "ttftMs" : 345.77703475952148
+      },
+      {
+        "historyKept" : 5,
+        "mode" : "checkpoint",
+        "prefillMs" : 188.509208,
+        "prompt" : "Tell me one fun fact about the moon.",
+        "reason" : "eog",
+        "reply" : "Did you know the moon is about 2190 miles wide? That's almost as wide as the Earth!",
+        "reused" : 104,
+        "total" : 168,
+        "ttftMs" : 340.45195579528809
+      },
+      {
+        "historyKept" : 7,
+        "mode" : "checkpoint",
+        "prefillMs" : 189.338334,
+        "prompt" : "Now give me a one line joke about cats.",
+        "reason" : "eog",
+        "reply" : "Cats can't even open a jar, so why do they think they're the only ones with a brain?",
+        "reused" : 150,
+        "total" : 212,
+        "ttftMs" : 343.46199035644531
+      },
+      {
+        "historyKept" : 9,
+        "mode" : "checkpoint",
+        "prefillMs" : 188.72295800000001,
+        "prompt" : "What was my name again?",
+        "reason" : "eog",
+        "reply" : "You are Sam! Did I say that right? 😊",
+        "reused" : 193,
+        "total" : 251,
+        "ttftMs" : 353.62696647644043
+      },
+      {
+        "historyKept" : 11,
+        "mode" : "checkpoint",
+        "prefillMs" : 107.387708,
+        "prompt" : "Recommend one book in one sentence.",
+        "reason" : "eog",
+        "reply" : "You should try \"To Kill a Mockingbird\" for a deep and timeless story about kindness.",
+        "reused" : 236,
+        "total" : 280,
+        "ttftMs" : 267.19605922698975
+      },
+      {
+        "historyKept" : 7,
+        "mode" : "checkpoint",
+        "prefillMs" : 366.38412499999998,
+        "prompt" : "Why is the sky blue? Keep it short.",
+        "reason" : "eog",
+        "reply" : "Because tiny particles in the air are scattering sunlight, making blue light bounce off the sky.",
+        "reused" : 60,
+        "total" : 187,
+        "ttftMs" : 524.95896816253662
+      },
+      {
+        "historyKept" : 9,
+        "mode" : "checkpoint",
+        "prefillMs" : 221.993292,
+        "prompt" : "Name two colors that go well with green.",
+        "reason" : "eog",
+        "reply" : "Red and blue make a classic green, just like the sunset.",
+        "reused" : 168,
+        "total" : 224,
+        "ttftMs" : 395.98202705383301
+      },
+      {
+        "historyKept" : 11,
+        "mode" : "checkpoint",
+        "prefillMs" : 139.75295800000001,
+        "prompt" : "Say goodbye in a friendly way.",
+        "reason" : "eog",
+        "reply" : "Have a wonderful day ahead! You're in for some fun with me anytime.",
+        "reused" : 206,
+        "total" : 254,
+        "ttftMs" : 324.62310791015625
+      },
+      {
+        "historyKept" : 7,
+        "mode" : "checkpoint",
+        "prefillMs" : 525.32137499999999,
+        "prompt" : "Thanks, one last thing: what was the fun fact about?",
+        "reason" : "max",
+        "reply" : "I don't have a memory of our conversation, so I can't tell you a specific fun fact I learned during our chat! But I'd love to share a little one about how clouds look different on different days, if you'd like",
+        "reused" : 60,
+        "total" : 185,
+        "ttftMs" : 735.0229024887085
+      }
+    ]
+  },
+  "startMs" : 20350062.708625
+}

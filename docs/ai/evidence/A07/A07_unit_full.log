@@ -1,0 +1,82 @@
+lint-logging OK
+lint-controls OK
+Test Case '-[VolocalTests.SamplingParamsTests testDefaultsMatchPlan]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SamplingParamsTests testFixedSeed]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SamplingParamsTests testKVQuantizationRule]' passed (0.000 seconds).
+Test Case '-[VolocalTests.SamplingParamsTests testKVTypeFailureRetriesOnceWithF16]' passed (1.084 seconds).
+Test Case '-[VolocalTests.SamplingParamsTests testLoadReportDefaultsForQwen35]' passed (0.329 seconds).
+Test Case '-[VolocalTests.SamplingParamsTests testMaxTokensCountsOnlyAnswerTokens]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SamplingParamsTests testMaxTokensRespected]' passed (1.039 seconds).
+Test Case '-[VolocalTests.SamplingParamsTests testNUBatchDefaultFollowsVocab]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SamplingParamsTests testOldFixedPresentPenaltyIsGone]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SamplingParamsTests testQuantizedKVForcesFlashAttention]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SamplingParamsTests testRangesCoverEveryNumericKey]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SamplingParamsTests testRealChainNamesMatchStages]' passed (0.404 seconds).
+Test Case '-[VolocalTests.SamplingParamsTests testResidentMeasurementsPersist]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SamplingParamsTests testSeededFromGGUFRecommendation]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SamplingParamsTests testTempZeroIsDeterministicAndSeedIsReproducible]' passed (4.819 seconds).
+Test Case '-[VolocalTests.SamplingParamsTests testThinkBudgetForceClosesLiveModel]' passed (2.750 seconds).
+Test Case '-[VolocalTests.SamplingParamsTests testThinkBudgetForceClosesOnce]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SamplingParamsTests testThreadsWhenFullyOffloaded]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SamplingParamsTests testZeroThinkBudgetClosesImmediately]' passed (0.001 seconds).
+	 Executed 28 tests, with 0 failures (0 unexpected) in 15.599 (15.606) seconds
+Test Case '-[VolocalTests.SentenceQueueTests testAudioInterruptionHoldsInterruptedUntilRecovery]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testAudioInterruptionWhileIdleStaysIdle]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testBridgeContinuationAccessIsThreadSafe]' passed (0.005 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testConsecutiveUserMessagesMerge]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testFlushAfterGenerationEndCompletesWhenLastSegmentFinishes]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testInputCaptureIsIdempotent]' passed (1.299 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testInterruptBetweenAppendAndCallbackDropsStaleSentence]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testInterruptMidQueueDropsEverythingAndLateCompletionIsIgnored]' passed (0.000 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testLateCompletionOfOldTurnCannotCorruptNewTurn]' passed (0.000 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testPlaybackDurationScalesWithRate]' passed (0.000 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testRecoverEngineRestartsStoppedEngine]' passed (0.234 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testReplyWithNoSentencesCompletesAtGenerationEnd]' passed (0.000 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testResetAppliedImmediatelyAfterEouBeforeNextBuffer]' passed (0.005 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testSecondEouFiresAfterStreamOverflowWithPendingReset]' passed (0.003 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testSentenceCallbackIsSynchronousWithAppend]' passed (0.000 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testSingleSentenceReturnsToListening]' passed (0.000 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testStalePlaybackCompletionIsIgnored]' passed (0.739 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testStopPlaybackWithStoppedEngineDoesNotCrashAndBumpsEpoch]' passed (0.368 seconds).
+	 Executed 18 tests, with 0 failures (0 unexpected) in 2.658 (2.662) seconds
+Test Case '-[VolocalTests.SettingsStoreTests testAPIKeyGoesToKeychainNotFile]' passed (0.019 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testBadPerModelEntryDropsOnlyThatEntry]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testCorruptFileFallsBackToDefaultsAndKeepsAside]' passed (0.003 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testDefaults]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testDirectPropertyMutationPersists]' passed (0.003 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testEveryMutationIsOnDiskImmediately]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testFutureVersionIsReadBestEffort]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testKeychainRoundTripAndOverwrite]' passed (0.004 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testLoadingSentinelPersistsAndCountsStaleLaunches]' passed (0.006 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testMigrationFromV0]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testNumbersZeroAndOneAreNumbersNotBools]' passed (0.004 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testPerModelSamplingIsIndependent]' passed (0.003 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testPersistedContextParamsAreNormalized]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testRoundTrip]' passed (0.010 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testSavingOverFutureVersionBacksItUp]' passed (0.003 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testSleepAfterAcceptsOffAndNumber]' passed (0.003 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testUnreadableFileIsNotOverwritten]' passed (0.009 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testV1FileMissingNewFieldsKeepsExistingValues]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testValidationRejectsBadValuesAndKeepsState]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testWrongTypeInOneSectionOnlyResetsThatSection]' passed (0.001 seconds).
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.081 (0.085) seconds
+Test Case '-[VolocalTests.Utf8StreamDecoderTests testCJK]' passed (0.001 seconds).
+Test Case '-[VolocalTests.Utf8StreamDecoderTests testCurlyApostropheEmDashAccentsSurvive]' passed (0.001 seconds).
+Test Case '-[VolocalTests.Utf8StreamDecoderTests testEmojiSplitAcrossOneTwoThreeByteChunks]' passed (0.000 seconds).
+Test Case '-[VolocalTests.Utf8StreamDecoderTests testFlushOnTrailingPartial]' passed (0.000 seconds).
+Test Case '-[VolocalTests.Utf8StreamDecoderTests testFullHarnessString]' passed (0.000 seconds).
+Test Case '-[VolocalTests.Utf8StreamDecoderTests testInvalidByteYieldsSingleReplacement]' passed (0.000 seconds).
+Test Case '-[VolocalTests.Utf8StreamDecoderTests testMatchesStandardLibraryOnRandomBytes]' passed (0.006 seconds).
+Test Case '-[VolocalTests.Utf8StreamDecoderTests testNoReplacementForValidTextAnyChunking]' passed (0.001 seconds).
+Test Case '-[VolocalTests.Utf8StreamDecoderTests testNormalizeCurlyQuotesDashesAccents]' passed (0.001 seconds).
+Test Case '-[VolocalTests.Utf8StreamDecoderTests testNormalizeKeepsCJKAndDigits]' passed (0.000 seconds).
+Test Case '-[VolocalTests.Utf8StreamDecoderTests testNormalizeKeycapAndTrademark]' passed (0.000 seconds).
+Test Case '-[VolocalTests.Utf8StreamDecoderTests testNormalizeStripsEmojiAndMarkdown]' passed (0.000 seconds).
+Test Case '-[VolocalTests.Utf8StreamDecoderTests testOverlongAndSurrogateRejected]' passed (0.000 seconds).
+Test Case '-[VolocalTests.Utf8StreamDecoderTests testSentenceBufferCJKAndUnspaced]' passed (0.001 seconds).
+Test Case '-[VolocalTests.Utf8StreamDecoderTests testSingleByteChunksYieldNothingUntilScalarCompletes]' passed (0.000 seconds).
+Test Case '-[VolocalTests.Utf8StreamDecoderTests testTruncatedSequenceFollowedByAsciiIsOneReplacement]' passed (0.000 seconds).
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.014 (0.016) seconds
+	 Executed 230 tests, with 0 failures (0 unexpected) in 136.734 (136.816) seconds
+	 Executed 230 tests, with 0 failures (0 unexpected) in 136.734 (136.817) seconds
+** TEST SUCCEEDED **

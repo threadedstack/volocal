@@ -1,0 +1,136 @@
+{
+  "cmd" : "llm_conversation",
+  "endMs" : 22364944.571208,
+  "id" : "c17977151254465",
+  "launch" : "20261219-141721-cdb9",
+  "ok" : true,
+  "result" : {
+    "arch" : "qwen35",
+    "checkpointMB" : 41.279083251953125,
+    "footprintMB" : 613.70000000000005,
+    "recurrent" : true,
+    "reuse" : true,
+    "snapshots" : 10,
+    "supportsPrefixReuse" : false,
+    "ttft" : {
+      "max" : 1498.2709884643555,
+      "min" : 347.12696075439453,
+      "n" : 10,
+      "p50" : 820.62804698944092,
+      "p95" : 1498.2709884643555
+    },
+    "turns" : [
+      {
+        "historyKept" : 1,
+        "mode" : "full",
+        "prefillMs" : 219.96549999999999,
+        "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
+        "reason" : "eog",
+        "reply" : "Hi Sam! It's great to meet you.",
+        "reused" : 0,
+        "total" : 82,
+        "ttftMs" : 347.12696075439453
+      },
+      {
+        "historyKept" : 3,
+        "mode" : "checkpoint",
+        "prefillMs" : 511.02249999999998,
+        "prompt" : "What is a good name for a pet goldfish?",
+        "reason" : "max",
+        "reply" : "How about \"Bubbles\"? It's bubbly, cute, and sounds like a fun name for a goldfish.",
+        "reused" : 60,
+        "total" : 113,
+        "ttftMs" : 632.30609893798828
+      },
+      {
+        "historyKept" : 5,
+        "mode" : "checkpoint",
+        "prefillMs" : 218.48987500000001,
+        "prompt" : "Tell me one fun fact about the moon.",
+        "reason" : "max",
+        "reply" : "Did you know the moon is actually a rocky, airless sphere with no atmosphere, and it's the only celestial body",
+        "reused" : 93,
+        "total" : 156,
+        "ttftMs" : 409.04700756072998
+      },
+      {
+        "historyKept" : 7,
+        "mode" : "checkpoint",
+        "prefillMs" : 472.71662500000002,
+        "prompt" : "Now give me a one line joke about cats.",
+        "reason" : "eog",
+        "reply" : "Why don't cats play poker in the house? Because they see too many cheaters!",
+        "reused" : 138,
+        "total" : 200,
+        "ttftMs" : 1405.6240320205688
+      },
+      {
+        "historyKept" : 9,
+        "mode" : "checkpoint",
+        "prefillMs" : 514.00070800000003,
+        "prompt" : "What was my name again?",
+        "reason" : "eog",
+        "reply" : "You're Sam! I remember that name from our chat.",
+        "reused" : 181,
+        "total" : 234,
+        "ttftMs" : 820.62804698944092
+      },
+      {
+        "historyKept" : 11,
+        "mode" : "checkpoint",
+        "prefillMs" : 272.91924999999998,
+        "prompt" : "Recommend one book in one sentence.",
+        "reason" : "eog",
+        "reply" : "How about \"The Little Prince\"? It's a beautiful story about friendship and love that you'll love.",
+        "reused" : 219,
+        "total" : 263,
+        "ttftMs" : 566.10107421875
+      },
+      {
+        "historyKept" : 7,
+        "mode" : "checkpoint",
+        "prefillMs" : 1055.5530409999999,
+        "prompt" : "Why is the sky blue? Keep it short.",
+        "reason" : "eog",
+        "reply" : "It's blue because tiny particles in the air scatter the sun's light, just like a prism does!",
+        "reused" : 60,
+        "total" : 183,
+        "ttftMs" : 1473.6330509185791
+      },
+      {
+        "historyKept" : 9,
+        "mode" : "checkpoint",
+        "prefillMs" : 914.20933400000001,
+        "prompt" : "Name two colors that go well with green.",
+        "reason" : "eog",
+        "reply" : "Green pairs perfectly with yellow for a cheerful look, or with blue for a classic, calming vibe.",
+        "reused" : 164,
+        "total" : 223,
+        "ttftMs" : 1498.2709884643555
+      },
+      {
+        "historyKept" : 11,
+        "mode" : "checkpoint",
+        "prefillMs" : 599.74437499999999,
+        "prompt" : "Say goodbye in a friendly way.",
+        "reason" : "eog",
+        "reply" : "Goodbye! I hope you had a wonderful time chatting with me. Take care!",
+        "reused" : 205,
+        "total" : 260,
+        "ttftMs" : 965.41202068328857
+      },
+      {
+        "historyKept" : 7,
+        "mode" : "checkpoint",
+        "prefillMs" : 947.14766699999996,
+        "prompt" : "Thanks, one last thing: what was the fun fact about?",
+        "reason" : "max",
+        "reply" : "I don't have a personal life, so I don't have any fun facts to share! But I can tell you",
+        "reused" : 60,
+        "total" : 196,
+        "ttftMs" : 1261.6300582885742
+      }
+    ]
+  },
+  "startMs" : 22334504.459332999
+}

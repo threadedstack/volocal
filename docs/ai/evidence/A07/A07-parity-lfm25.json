@@ -1,0 +1,131 @@
+{
+  "cmd" : "llm_parity",
+  "endMs" : 20420773.241790999,
+  "id" : "c179771320310990",
+  "launch" : "20261219-134425-336b",
+  "ok" : true,
+  "result" : {
+    "arch" : "lfm2",
+    "diffs" : [
+
+    ],
+    "equal" : true,
+    "fullPrefill" : {
+      "arch" : "lfm2",
+      "checkpointMB" : 0,
+      "footprintMB" : 517.20000000000005,
+      "recurrent" : true,
+      "reuse" : false,
+      "snapshots" : 4,
+      "supportsPrefixReuse" : false,
+      "turns" : [
+        {
+          "historyKept" : 1,
+          "mode" : "full",
+          "prefillMs" : 27.238167000000001,
+          "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
+          "reason" : "eog",
+          "reply" : "Hi Sam, it's great to meet you! How can I help you today?",
+          "reused" : 0,
+          "total" : 81,
+          "ttftMs" : 262.50600814819336
+        },
+        {
+          "historyKept" : 3,
+          "mode" : "full",
+          "prefillMs" : 3.903041,
+          "prompt" : "What is a good name for a pet goldfish?",
+          "reason" : "eog",
+          "reply" : "A fun name for a pet goldfish could be \"Finley\" or \"Bubbles\"—they’re cute and easy to remember!",
+          "reused" : 0,
+          "total" : 119,
+          "ttftMs" : 328.61006259918213
+        },
+        {
+          "historyKept" : 5,
+          "mode" : "full",
+          "prefillMs" : 6.5558750000000003,
+          "prompt" : "Tell me one fun fact about the moon.",
+          "reason" : "eog",
+          "reply" : "Did you know the moon has no atmosphere, so it reflects sunlight and can appear different colors depending on the time of day?",
+          "reused" : 0,
+          "total" : 166,
+          "ttftMs" : 519.461989402771
+        },
+        {
+          "historyKept" : 7,
+          "mode" : "full",
+          "prefillMs" : 5.3558750000000002,
+          "prompt" : "Now give me a one line joke about cats.",
+          "reason" : "eog",
+          "reply" : "Why did the cat sit on the computer? To keep an eye on the mouse!",
+          "reused" : 0,
+          "total" : 211,
+          "ttftMs" : 716.70007705688477
+        }
+      ]
+    },
+    "modes" : [
+      "full",
+      "checkpoint",
+      "checkpoint",
+      "checkpoint"
+    ],
+    "withReuse" : {
+      "arch" : "lfm2",
+      "checkpointMB" : 3.3514366149902344,
+      "footprintMB" : 518.79999999999995,
+      "recurrent" : true,
+      "reuse" : true,
+      "snapshots" : 4,
+      "supportsPrefixReuse" : false,
+      "turns" : [
+        {
+          "historyKept" : 1,
+          "mode" : "full",
+          "prefillMs" : 362.09712500000001,
+          "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
+          "reason" : "eog",
+          "reply" : "Hi Sam, it's great to meet you! How can I help you today?",
+          "reused" : 0,
+          "total" : 81,
+          "ttftMs" : 466.67706966400146
+        },
+        {
+          "historyKept" : 3,
+          "mode" : "checkpoint",
+          "prefillMs" : 189.434167,
+          "prompt" : "What is a good name for a pet goldfish?",
+          "reason" : "eog",
+          "reply" : "A fun name for a pet goldfish could be \"Finley\" or \"Bubbles\"—they’re cute and easy to remember!",
+          "reused" : 63,
+          "total" : 119,
+          "ttftMs" : 297.21999168395996
+        },
+        {
+          "historyKept" : 5,
+          "mode" : "checkpoint",
+          "prefillMs" : 152.49041700000001,
+          "prompt" : "Tell me one fun fact about the moon.",
+          "reason" : "eog",
+          "reply" : "Did you know the moon has no atmosphere, so it reflects sunlight and can appear different colors depending on the time of day?",
+          "reused" : 103,
+          "total" : 166,
+          "ttftMs" : 252.30002403259277
+        },
+        {
+          "historyKept" : 7,
+          "mode" : "checkpoint",
+          "prefillMs" : 153.109083,
+          "prompt" : "Now give me a one line joke about cats.",
+          "reason" : "eog",
+          "reply" : "Why did the cat sit on the computer? To keep an eye on the mouse!",
+          "reused" : 152,
+          "total" : 211,
+          "ttftMs" : 259.43291187286377
+        }
+      ]
+    }
+  },
+  "startMs" : 20411736.296165999
+}

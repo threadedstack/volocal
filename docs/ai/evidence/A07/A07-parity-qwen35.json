@@ -1,0 +1,131 @@
+{
+  "cmd" : "llm_parity",
+  "endMs" : 20388487.978374999,
+  "id" : "c179771316619516",
+  "launch" : "20261219-134425-336b",
+  "ok" : true,
+  "result" : {
+    "arch" : "qwen35",
+    "diffs" : [
+
+    ],
+    "equal" : true,
+    "fullPrefill" : {
+      "arch" : "qwen35",
+      "checkpointMB" : 0,
+      "footprintMB" : 575.60000000000002,
+      "recurrent" : true,
+      "reuse" : false,
+      "snapshots" : 14,
+      "supportsPrefixReuse" : false,
+      "turns" : [
+        {
+          "historyKept" : 1,
+          "mode" : "full",
+          "prefillMs" : 6.7140829999999996,
+          "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
+          "reason" : "eog",
+          "reply" : "Hi Sam! It's great to meet you.",
+          "reused" : 0,
+          "total" : 82,
+          "ttftMs" : 313.08698654174805
+        },
+        {
+          "historyKept" : 3,
+          "mode" : "full",
+          "prefillMs" : 6.0456669999999999,
+          "prompt" : "What is a good name for a pet goldfish?",
+          "reason" : "eog",
+          "reply" : "How about \"Bubbles\"? It's bubbly, cute, and sounds like a fun name for a goldfish.",
+          "reused" : 0,
+          "total" : 113,
+          "ttftMs" : 406.99207782745361
+        },
+        {
+          "historyKept" : 5,
+          "mode" : "full",
+          "prefillMs" : 432.22500000000002,
+          "prompt" : "Tell me one fun fact about the moon.",
+          "reason" : "eog",
+          "reply" : "Did you know the moon is actually a rocky, airless sphere with no atmosphere, and it's the only celestial body in our solar system with a tidal locking effect?",
+          "reused" : 0,
+          "total" : 156,
+          "ttftMs" : 595.65210342407227
+        },
+        {
+          "historyKept" : 7,
+          "mode" : "full",
+          "prefillMs" : 521.40837499999998,
+          "prompt" : "Now give me a one line joke about cats.",
+          "reason" : "eog",
+          "reply" : "Why don't cats play poker in the house? Because they see too many cheaters!",
+          "reused" : 0,
+          "total" : 210,
+          "ttftMs" : 977.61702537536621
+        }
+      ]
+    },
+    "modes" : [
+      "full",
+      "checkpoint",
+      "checkpoint",
+      "checkpoint"
+    ],
+    "withReuse" : {
+      "arch" : "qwen35",
+      "checkpointMB" : 41.478626251220703,
+      "footprintMB" : 638.20000000000005,
+      "recurrent" : true,
+      "reuse" : true,
+      "snapshots" : 14,
+      "supportsPrefixReuse" : false,
+      "turns" : [
+        {
+          "historyKept" : 1,
+          "mode" : "full",
+          "prefillMs" : 205.979792,
+          "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
+          "reason" : "eog",
+          "reply" : "Hi Sam! It's great to meet you.",
+          "reused" : 0,
+          "total" : 82,
+          "ttftMs" : 343.77408027648926
+        },
+        {
+          "historyKept" : 3,
+          "mode" : "checkpoint",
+          "prefillMs" : 184.417125,
+          "prompt" : "What is a good name for a pet goldfish?",
+          "reason" : "eog",
+          "reply" : "How about \"Bubbles\"? It's bubbly, cute, and sounds like a fun name for a goldfish.",
+          "reused" : 60,
+          "total" : 113,
+          "ttftMs" : 331.36093616485596
+        },
+        {
+          "historyKept" : 5,
+          "mode" : "checkpoint",
+          "prefillMs" : 190.70333299999999,
+          "prompt" : "Tell me one fun fact about the moon.",
+          "reason" : "eog",
+          "reply" : "Did you know the moon is actually a rocky, airless sphere with no atmosphere, and it's the only celestial body in our solar system with a tidal locking effect?",
+          "reused" : 93,
+          "total" : 156,
+          "ttftMs" : 341.65394306182861
+        },
+        {
+          "historyKept" : 7,
+          "mode" : "checkpoint",
+          "prefillMs" : 192.026625,
+          "prompt" : "Now give me a one line joke about cats.",
+          "reason" : "eog",
+          "reply" : "Why don't cats play poker in the house? Because they see too many cheaters!",
+          "reused" : 138,
+          "total" : 210,
+          "ttftMs" : 343.07706356048584
+        }
+      ]
+    }
+  },
+  "startMs" : 20375527.358916
+}

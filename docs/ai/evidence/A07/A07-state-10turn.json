@@ -1,0 +1,603 @@
+{
+  "cmd" : "state",
+  "endMs" : 20643044.000624999,
+  "id" : "c17977134343724",
+  "launch" : "20261219-134425-336b",
+  "ok" : true,
+  "result" : {
+    "audio" : {
+      "aecActive" : false,
+      "engineRunning" : true,
+      "inputCaptureActive" : false,
+      "inputTapCount" : 0,
+      "inputTapInstalled" : false,
+      "isReconfiguring" : false,
+      "isSpeaking" : false,
+      "micPermission" : "granted",
+      "needsRestart" : false,
+      "playbackEpoch" : 3,
+      "queuedBuffers" : 0,
+      "restartCount" : 0
+    },
+    "fetch" : {
+      "active" : [
+
+      ]
+    },
+    "gguf" : {
+      "autoTemplate" : true,
+      "loaded" : {
+        "arch" : "qwen35",
+        "bosToken" : "",
+        "eosToken" : "<|im_end|>",
+        "hasTemplate" : true,
+        "name" : "Qwen3.5 2B",
+        "nCtxTrain" : 262144,
+        "nParams" : 1942653248,
+        "paramsLabel" : "1.9B",
+        "recommendedSampling" : {
+
+        },
+        "sizeBytes" : 1327696992,
+        "templateChars" : 7755,
+        "templateFingerprint" : "407bbcdeb62737b7",
+        "tensorCount" : 335,
+        "version" : 3
+      },
+      "metaReads" : 0,
+      "selection" : {
+        "markers" : {
+          "<|im_end|>" : 1,
+          "<|im_start|>" : 1
+        },
+        "mismatch" : false,
+        "mismatched" : [
+
+        ],
+        "ok" : true,
+        "rejected" : [
+
+        ],
+        "source" : "jinja",
+        "stops" : [
+          "<|im_end|>"
+        ],
+        "templateId" : "gguf",
+        "think" : {
+          "kwarg" : "enable_thinking",
+          "offEnd" : "|im_start|>assistant\n<think>\n\n<\/think>\n\n",
+          "offTail" : "\n<\/think>\n\n",
+          "onEnd" : "|im_end|>\n<|im_start|>assistant\n<think>\n",
+          "onTail" : ""
+        },
+        "thinkingPolicy" : "templateKwarg(\"enable_thinking\")"
+      },
+      "sentinel" : {
+        "bad" : [
+
+        ],
+        "consecutive" : {
+
+        },
+        "launches" : 26,
+        "pending" : {
+
+        },
+        "staleAtLaunch" : {
+
+        }
+      }
+    },
+    "launch" : {
+      "config" : "Debug",
+      "id" : "20261219-134425-336b",
+      "inflight" : [
+        "state"
+      ],
+      "logSink" : {
+        "dropped" : 0,
+        "failedWrites" : 0,
+        "file" : "20261219-134425-336b.log",
+        "linesWritten" : 777,
+        "pending" : 0
+      },
+      "offline" : false,
+      "pendingOutbox" : 0,
+      "testHost" : false
+    },
+    "llm" : {
+      "activeRoute" : "remote",
+      "autoTemplate" : true,
+      "backend" : "local",
+      "backendReady" : true,
+      "context" : {
+        "cacheTypeK" : "f16",
+        "cacheTypeV" : "f16",
+        "flashAttn" : "auto",
+        "measuredResidentMB" : 19.300000000000001,
+        "nBatch" : 512,
+        "nCtx" : 2048,
+        "nGpuLayers" : 99,
+        "nThreads" : 2,
+        "nThreadsBatch" : 2,
+        "nUBatch" : 128,
+        "retriedF16" : false,
+        "vocabSize" : 248320
+      },
+      "contextParams" : {
+        "cacheTypeK" : "f16",
+        "cacheTypeV" : "f16",
+        "flashAttn" : "auto",
+        "nBatch" : 512,
+        "nCtx" : 2048,
+        "nGpuLayers" : 99,
+        "nThreads" : null,
+        "nThreadsBatch" : null,
+        "nUBatch" : null,
+        "useMmap" : true
+      },
+      "contextSize" : 2048,
+      "error" : "",
+      "historyWindow" : {
+        "maxTokens" : 600,
+        "maxTurns" : 6,
+        "slackTurns" : 2
+      },
+      "isGenerating" : false,
+      "isInactive" : false,
+      "isModelLoaded" : true,
+      "lastLoadFootprintMB" : 567.39999999999998,
+      "lastLoadMs" : 602.59199142456055,
+      "lastPromptChars" : 978,
+      "lastPromptHash" : "2a22a596de498c95",
+      "lastPromptTail" : "s you forever, but I'll see you next time you're ready to say hello!<|im_end|>\n<|im_start|>user\nThanks, one last thing: what was the fun fact about?<|im_end|>\n<|im_start|>assistant\n<think>\n\n<\/think>\n\n",
+      "lastReason" : "eog",
+      "lastResignIdle" : true,
+      "lastResignWaitMs" : 0,
+      "lastStopMatched" : "",
+      "lastTemplateRenderFailure" : "",
+      "lastThinkStripped" : 0,
+      "lastTokenCount" : 28,
+      "lastTurnID" : 67,
+      "liveContexts" : 1,
+      "maxTokens" : 160,
+      "measuredResident" : {
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 53.700000000000003,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=true" : 40.5,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=4096|ub=128|k=f16|v=f16|fa=false" : 89.400000000000006,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=4096|ub=128|k=f16|v=f16|fa=true" : 105.5,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=4096|ub=128|k=q8_0|v=q8_0|fa=true" : 55.399999999999999,
+        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 0.59999999999999998,
+        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=q8_0|fa=true" : 0.20000000000000001,
+        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=f16|v=f16|fa=false" : 48.299999999999997,
+        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 25.600000000000001,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 64,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=q8_0|fa=true" : 49,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=f16|v=f16|fa=false" : 128,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=f16|v=f16|fa=true" : 128.09999999999999,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 66,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 0,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=64|k=f16|v=f16|fa=false" : 43.700000000000003,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 19.300000000000001,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=true" : 0.10000000000000001,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 0,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=512|k=f16|v=f16|fa=false" : 16.899999999999999,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=4096|ub=128|k=f16|v=f16|fa=false" : 48,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=4096|ub=128|k=q8_0|v=q8_0|fa=true" : 25.5
+      },
+      "peakLiveContexts" : 1,
+      "prefix" : {
+        "historyKept" : 7,
+        "lastMode" : "checkpoint",
+        "lastReused" : 60,
+        "lastTotal" : 203,
+        "lastTTFTms" : 552.79004573822021,
+        "recurrent" : true,
+        "reuseEnabled" : true,
+        "supportsPrefixReuse" : false,
+        "turns" : [
+          {
+            "historyKept" : 1,
+            "mode" : "full",
+            "prefillMs" : 201.51891699999999,
+            "reused" : 0,
+            "total" : 76,
+            "ttftMs" : 336.63308620452881,
+            "turn" : 50
+          },
+          {
+            "historyKept" : 3,
+            "mode" : "checkpoint",
+            "prefillMs" : 114.514,
+            "reused" : 60,
+            "total" : 111,
+            "ttftMs" : 251.44398212432861,
+            "turn" : 51
+          },
+          {
+            "historyKept" : 5,
+            "mode" : "checkpoint",
+            "prefillMs" : 197.82833400000001,
+            "reused" : 92,
+            "total" : 149,
+            "ttftMs" : 337.31198310852051,
+            "turn" : 52
+          },
+          {
+            "historyKept" : 1,
+            "mode" : "full",
+            "prefillMs" : 4.4039590000000004,
+            "reused" : 0,
+            "total" : 76,
+            "ttftMs" : 324.11301136016846,
+            "turn" : 54
+          },
+          {
+            "historyKept" : 3,
+            "mode" : "full",
+            "prefillMs" : 4.5438749999999999,
+            "reused" : 0,
+            "total" : 113,
+            "ttftMs" : 396.59297466278076,
+            "turn" : 55
+          },
+          {
+            "historyKept" : 5,
+            "mode" : "full",
+            "prefillMs" : 372.72958399999999,
+            "reused" : 0,
+            "total" : 159,
+            "ttftMs" : 512.21597194671631,
+            "turn" : 56
+          },
+          {
+            "historyKept" : 1,
+            "mode" : "checkpoint",
+            "prefillMs" : 4.5576670000000004,
+            "reused" : 60,
+            "total" : 82,
+            "ttftMs" : 147.94695377349854,
+            "turn" : 58
+          },
+          {
+            "historyKept" : 3,
+            "mode" : "checkpoint",
+            "prefillMs" : 196.188333,
+            "reused" : 60,
+            "total" : 126,
+            "ttftMs" : 332.87692070007324,
+            "turn" : 59
+          },
+          {
+            "historyKept" : 5,
+            "mode" : "checkpoint",
+            "prefillMs" : 293.09025000000003,
+            "reused" : 106,
+            "total" : 201,
+            "ttftMs" : 440.63198566436768,
+            "turn" : 60
+          },
+          {
+            "historyKept" : 7,
+            "mode" : "checkpoint",
+            "prefillMs" : 192.45458400000001,
+            "reused" : 183,
+            "total" : 252,
+            "ttftMs" : 331.79795742034912,
+            "turn" : 61
+          },
+          {
+            "historyKept" : 9,
+            "mode" : "checkpoint",
+            "prefillMs" : 199.300916,
+            "reused" : 233,
+            "total" : 287,
+            "ttftMs" : 340.16203880310059,
+            "turn" : 62
+          },
+          {
+            "historyKept" : 11,
+            "mode" : "checkpoint",
+            "prefillMs" : 126.833125,
+            "reused" : 272,
+            "total" : 320,
+            "ttftMs" : 275.68197250366211,
+            "turn" : 63
+          },
+          {
+            "historyKept" : 7,
+            "mode" : "checkpoint",
+            "prefillMs" : 395.12124999999997,
+            "reused" : 60,
+            "total" : 198,
+            "ttftMs" : 539.33393955230713,
+            "turn" : 64
+          },
+          {
+            "historyKept" : 9,
+            "mode" : "checkpoint",
+            "prefillMs" : 200.663208,
+            "reused" : 179,
+            "total" : 243,
+            "ttftMs" : 347.4200963973999,
+            "turn" : 65
+          },
+          {
+            "historyKept" : 11,
+            "mode" : "checkpoint",
+            "prefillMs" : 202.88874999999999,
+            "reused" : 225,
+            "total" : 279,
+            "ttftMs" : 347.08201885223389,
+            "turn" : 66
+          },
+          {
+            "historyKept" : 7,
+            "mode" : "checkpoint",
+            "prefillMs" : 410.21420799999999,
+            "reused" : 60,
+            "total" : 203,
+            "ttftMs" : 552.79004573822021,
+            "turn" : 67
+          }
+        ]
+      },
+      "resignCount" : 0,
+      "sampling" : {
+        "chain" : "penalties,top_k,top_p,min_p,temp,dist",
+        "eta" : 0.10000000000000001,
+        "maxTokens" : 160,
+        "minP" : 0.050000000000000003,
+        "mirostat" : 0,
+        "penaltyFreq" : 0,
+        "penaltyLastN" : 64,
+        "penaltyPresent" : 0,
+        "penaltyRepeat" : 1,
+        "seed" : -1,
+        "stop" : [
+
+        ],
+        "tau" : 5,
+        "temperature" : 0.69999999999999996,
+        "thinkBudget" : 512,
+        "topK" : 40,
+        "topP" : 0.94999999999999996,
+        "typicalP" : 1
+      },
+      "samplingIsUserSet" : true,
+      "stopWords" : [
+        "<|im_end|>"
+      ],
+      "supersededCount" : 0,
+      "swapCount" : 6,
+      "template" : "gguf",
+      "templateRenderFailures" : 0,
+      "templateSource" : "jinja",
+      "templateVerified" : true,
+      "thinking" : "off",
+      "tokensPerSecond" : 14.304244124052481
+    },
+    "memory" : {
+      "availableMB" : 3447.4000000000001,
+      "bootCeilingMB" : 4096,
+      "bootPeakMB" : 579.79999999999995,
+      "bootPeakPass" : true,
+      "bootPeakPctOfCeiling" : 14.199999999999999,
+      "ceilingMB" : 4096,
+      "components" : {
+        "llm" : 142.69999999999999,
+        "stt" : 112.2,
+        "tts" : 313.80000000000001
+      },
+      "entitled" : true,
+      "footprintMB" : 648.60000000000002,
+      "llmModelSizeMB" : 1255.7,
+      "noLLMCeilingMB" : 4096,
+      "physicalMemoryMB" : 5639.8999999999996
+    },
+    "metrics" : {
+      "components" : {
+        "LLM (llama.cpp)" : 142.68855285644531,
+        "STT (Parakeet EOU)" : 110.82839965820312,
+        "TTS (PocketTTS)" : 35.421875
+      },
+      "cpuPercent" : 39.700000000000003,
+      "gpuMemoryMB" : 2246.921875,
+      "memoryMB" : 648.56670379638672,
+      "thermal" : "Serious"
+    },
+    "models" : {
+      "allReady" : true,
+      "llm" : "downloaded",
+      "stt" : "downloaded",
+      "tts" : "downloaded"
+    },
+    "net" : {
+      "blockedAttempts" : 0,
+      "blockedHosts" : {
+
+      },
+      "offline" : false
+    },
+    "pipeline" : {
+      "currentResponse" : "",
+      "currentTranscript" : "Thanks, one last thing: what was the fun fact about?",
+      "error" : "",
+      "history" : [
+        {
+          "role" : "user",
+          "text" : "Hi, my name is Sam. Say hello in one sentence."
+        },
+        {
+          "role" : "assistant",
+          "text" : "Hey there, Sam! Great to meet you, and I'd love to hear what's on your mind today."
+        },
+        {
+          "role" : "user",
+          "text" : "What is a good name for a pet goldfish?"
+        },
+        {
+          "role" : "assistant",
+          "text" : "Here are some fun name ideas for your goldfish: Goldie, Charlie, or maybe even something like \"Bubble\" because they love to swim around. You could also just give it a nickname like \"Daddy\" or \"Mommy\" to make it cute for you."
+        },
+        {
+          "role" : "user",
+          "text" : "Tell me one fun fact about the moon."
+        },
+        {
+          "role" : "assistant",
+          "text" : "Did you know the moon doesn't actually orbit the Earth? It orbits our Sun, so technically, it's the Earth that's circling the moon!"
+        },
+        {
+          "role" : "user",
+          "text" : "Now give me a one line joke about cats."
+        },
+        {
+          "role" : "assistant",
+          "text" : "Why don't cats ever win the lottery? Because they're too lazy to pay the fees!"
+        },
+        {
+          "role" : "user",
+          "text" : "What was my name again?"
+        },
+        {
+          "role" : "assistant",
+          "text" : "You're Sam, remember? I can't share that name with anyone else!"
+        },
+        {
+          "role" : "user",
+          "text" : "Recommend one book in one sentence."
+        },
+        {
+          "role" : "assistant",
+          "text" : "Here's a great book recommendation for you: \"The Hobbit\" by J.R.R. Tolkien. You'll love its amazing storytelling and epic adventure!"
+        },
+        {
+          "role" : "user",
+          "text" : "Why is the sky blue? Keep it short."
+        },
+        {
+          "role" : "assistant",
+          "text" : "Because the sun is a giant bubble full of colorful bubbles, and those bubbles bounce off the ground and scatter blue light the most."
+        },
+        {
+          "role" : "user",
+          "text" : "Name two colors that go well with green."
+        },
+        {
+          "role" : "assistant",
+          "text" : "Blue and yellow are the perfect pair to make green pop, just like a classic traffic light!"
+        },
+        {
+          "role" : "user",
+          "text" : "Say goodbye in a friendly way."
+        },
+        {
+          "role" : "assistant",
+          "text" : "I'll miss you forever, but I'll see you next time you're ready to say hello!"
+        },
+        {
+          "role" : "user",
+          "text" : "Thanks, one last thing: what was the fun fact about?"
+        },
+        {
+          "role" : "assistant",
+          "text" : "The fun fact is that the sky looks blue not because it's full of blue, but because the air scatters blue light the most!"
+        }
+      ],
+      "isReady" : true,
+      "lastAssistant" : "The fun fact is that the sky looks blue not because it's full of blue, but because the air scatters blue light the most!",
+      "lastTTSInput" : "The fun fact is that the sky looks blue not because it's full of blue, but because the air scatters blue light the most!",
+      "loadingStatus" : "",
+      "partialTranscript" : "",
+      "replacementCharCount" : 0,
+      "state" : "listening"
+    },
+    "settings" : {
+      "activeModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+      "activePersonaID" : "",
+      "apiKeySet" : false,
+      "audio" : {
+        "preferredIOBufferMs" : 10
+      },
+      "ctxByModelID" : {
+
+      },
+      "debug" : {
+        "moodPrefill" : false,
+        "sleepScale" : 1
+      },
+      "face" : {
+        "accentHex" : "#4FC3F7",
+        "idleMotion" : true,
+        "metricsOverlay" : false,
+        "sleepAfterSec" : 120,
+        "transcript" : false
+      },
+      "file" : "settings.json",
+      "lastSaveError" : null,
+      "llm" : {
+        "localModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+        "mode" : "localOnly",
+        "remote" : {
+          "baseURL" : "http:\/\/100.119.72.125:8080\/v1",
+          "modelName" : "local",
+          "timeoutSeconds" : 2.5
+        },
+        "sampling" : {
+          "eta" : 0.10000000000000001,
+          "maxTokens" : 160,
+          "minP" : 0.050000000000000003,
+          "mirostat" : 0,
+          "penaltyFreq" : 0,
+          "penaltyLastN" : 64,
+          "penaltyPresent" : 0,
+          "penaltyRepeat" : 1,
+          "seed" : -1,
+          "stop" : [
+
+          ],
+          "tau" : 5,
+          "temperature" : 0.69999999999999996,
+          "thinkBudget" : 512,
+          "topK" : 40,
+          "topP" : 0.94999999999999996,
+          "typicalP" : 1
+        }
+      },
+      "loadedVersion" : 1,
+      "migratedFrom" : null,
+      "recoveredFromCorruption" : false,
+      "samplingByModelID" : {
+
+      },
+      "saveCount" : 2,
+      "schemaVersion" : 1,
+      "staleSentinelAtLaunch" : null,
+      "templateOverrideID" : "",
+      "voice" : {
+        "eouDebounceMs" : 640,
+        "speed" : 1,
+        "voiceName" : "alba"
+      }
+    },
+    "ui" : {
+      "controls" : [
+        {
+          "enabled" : true,
+          "id" : "pipeline.mic",
+          "invocations" : 0,
+          "kind" : "action"
+        },
+        {
+          "enabled" : true,
+          "id" : "pipeline.reset",
+          "invocations" : 0,
+          "kind" : "action"
+        }
+      ]
+    },
+    "uptime" : 369.76120901107788
+  },
+  "startMs" : 20643024.408957999
+}

@@ -1,0 +1,22 @@
+Test Case '-[VolocalTests.LocalProviderTests testAbortThenNormalTurnEqualsFreshContext]' passed (4.158 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testCancelStopsAndNextTurnStillWorks]' passed (1.156 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testCheckpointHashIsPrefixSpecific]' passed (0.001 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testHistoryWindowBoundsThePromptAndKeepsPrefixStable]' passed (3.085 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testHistoryWindowDropsWholeTurnsWithSlackAndStaysPut]' passed (0.001 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testHistoryWindowKeepsEverythingUnderTheCaps]' passed (0.001 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testHistoryWindowStaleHintAfterReset]' passed (0.001 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testHistoryWindowTokenCapAndNewestTurnAlwaysKept]' passed (0.001 seconds).
+A07 checkpoint_mb=40.23441696166992 modes=["full", "checkpoint", "checkpoint", "checkpoint"] reused=[0, 18, 44, 88]
+Test Case '-[VolocalTests.LocalProviderTests testHybridModelUsesCheckpointsAndMatchesFullPrefillAtTemp0]' passed (11.951 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testLeadingSystemMessageOverridesPersona]' passed (0.947 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testPipelineExposesOnlyTheBackendProtocol]' passed (0.002 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testPipelineSendsConversationAsChatMessages]' passed (0.523 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testRealProviderStreamsTokenEventsOnly]' passed (0.885 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testReasoningEventReachesPipelineButIsNeverSpokenParsedOrKept]' passed (0.210 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testRestartDropsEverythingContinueKeepsQueuedText]' passed (0.211 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testRouteChangedIsRecordedNotSpoken]' passed (0.210 seconds).
+A07 gemma modes=["full", "seq_rm", "seq_rm", "seq_rm"] reused=[0, 38, 66, 97]
+Test Case '-[VolocalTests.LocalProviderTests testSeqRmReuseOnGemmaHasReuseAndFasterTurn2AndMatchesFull]' passed (4.830 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testStreamFailureSurfacesErrorAndEndsTurn]' passed (0.056 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testSwapNeverHoldsTwoContextsAndLastRequestWins]' passed (1.250 seconds).
+Test Suite 'LocalProviderTests' passed at 2026-12-19 13:59:17.096.

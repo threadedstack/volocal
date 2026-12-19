@@ -35,9 +35,23 @@ final class VoicePipeline: ObservableObject {
     private var turnRevision: Int { tracker.revision }
     private var cancellables = Set<AnyCancellable>()
 
-    /// Maximum conversation history entries (system prompt excluded).
-    /// Each exchange is 2 entries (user + assistant). Keep last ~4 exchanges.
-    private let maxHistoryEntries = 8
+    /// Maximum conversation entries kept for the UI/session (system prompt excluded). The prompt itself is
+    /// bounded by the provider's `HistoryWindow` (A07, last 6 turns / ~600 tokens, hysteresis), so this cap is
+    /// only a memory guard and is large enough not to move the prompt's token prefix every turn.
+    private let maxHistoryEntries = 80
+
+    /// A07: what the last turn's event stream contained (harness `state.pipeline`, tests).
+    private(set) var reasoningSignals = 0
+    private(set) var restartCount = 0
+    private(set) var continueCount = 0
+    private(set) var routeLog: [String] = []
+    @Published private(set) var activeRoute = "local"
+    /// True from a `.reasoning` event until the next token (R02 shows a 'remote thinking' chip).
+    @Published private(set) var isReasoning = false
+    /// M03 hook: clear the ThinkFilter and MoodTagParser (`expectTag: false` for `.continue`, fully re-armed for `.restart`).
+    var onParserReset: ((ResetReason) -> Void)?
+    /// Called with every sentence queued for speech (tests and the harness assert what is spoken).
+    var segmentObserver: ((String) -> Void)?
 
     init() {
         setupCallbacks()
@@ -125,6 +139,8 @@ final class VoicePipeline: ObservableObject {
             stopListening()
         }
         conversationHistory.removeAll()
+        llmManager.local.resetConversationState()
+        reasoningSignals = 0; restartCount = 0; continueCount = 0; routeLog = []
         currentTranscript = ""
         currentResponse = ""
         currentError = nil
@@ -156,7 +172,7 @@ final class VoicePipeline: ObservableObject {
     /// Cancels everything a turn owns (LLM, TTS, queue). Does not touch the tracker.
     private func cancelTurnWork() {
         ttsManager.stop()
-        llmManager.stopGeneration()
+        llmManager.cancel()
         generationTask?.cancel()
         generationTask = nil
         speakingTask?.cancel()
@@ -255,10 +271,15 @@ final class VoicePipeline: ObservableObject {
         generationTask = Task {
             // History already includes the user message we just appended.
             // generate() should NOT re-append the prompt.
-            for await token in llmManager.generate(history: conversationHistory) {
-                guard !Task.isCancelled, myRevision == turnRevision else { break }
-                currentResponse += token
-                sentenceBuffer.append(token)
+            do {
+                for try await event in llmManager.streamResponse(messages: conversationHistory.chatMessages) {
+                    guard !Task.isCancelled, myRevision == turnRevision else { break }
+                    apply(event, revision: myRevision)
+                }
+            } catch {
+                guard !Task.isCancelled, myRevision == turnRevision else { return }
+                logger.error("[llm.gen] stream failed: \(error.localizedDescription)")
+                currentError = "The model failed: \(error.localizedDescription)"
             }
 
             guard !Task.isCancelled, myRevision == turnRevision else { return }
@@ -283,8 +304,51 @@ final class VoicePipeline: ObservableObject {
         }
     }
 
+    /// One backend event (decision 8). Tokens feed the reply and the sentence buffer; `.reasoning` is a signal
+    /// only (never spoken, parsed or kept in history); resets follow the restart/continue contract.
+    private func apply(_ event: LLMEvent, revision: Int) {
+        switch event {
+        case .token(let token):
+            isReasoning = false
+            currentResponse += token
+            sentenceBuffer.append(token)
+        case .reasoning:
+            reasoningSignals += 1
+            isReasoning = true
+        case .routeChanged(let to):
+            activeRoute = to
+            routeLog.append(to)
+            logger.info("[llm.route] to=\(to)")
+        case .reset(.restart):
+            // Everything the turn produced so far is void: reply, buffered text and ALL unplayed segments.
+            restartCount += 1
+            isReasoning = false
+            currentResponse = ""
+            sentenceBuffer.reset()
+            // The segment already handed to TTS is void too: stop it and release its tracker slot.
+            var dropped = sentenceQueue.count
+            if speakingTask != nil {
+                ttsManager.stop()
+                speakingTask?.cancel()
+                speakingTask = nil
+                dropped += 1
+            }
+            tracker.segmentsDropped(revision: revision, count: dropped)
+            sentenceQueue.removeAll()
+            onParserReset?(.restart)
+            logger.info("[llm.reset] restart rev=\(revision)")
+        case .reset(.continue):
+            // Same reply, new source: parsers re-arm; sentence buffer, queued segments and mood stay.
+            continueCount += 1
+            isReasoning = false
+            onParserReset?(.continue)
+            logger.info("[llm.reset] continue rev=\(revision)")
+        }
+    }
+
     private func handleSentence(_ sentence: String, revision: Int) {
         guard tracker.segmentQueued(revision: revision) else { return } // stale turn
+        segmentObserver?(sentence)
         sentenceQueue.append(sentence)
         processNextSentence(revision: revision)
     }

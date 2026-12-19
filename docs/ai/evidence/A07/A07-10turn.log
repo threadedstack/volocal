@@ -1,0 +1,235 @@
+2026-12-19T20:46:34.176Z [harness] [harness] duplicate delivery ignored id=c179771319119284 cmd=llm_parity
+2026-12-19T20:46:45.277Z [harness] [harness] duplicate delivery ignored id=c179771320310990 cmd=llm_parity
+2026-12-19T20:47:38.631Z [harness] [harness] duplicate delivery ignored id=c179771325627675 cmd=inject_transcript
+2026-12-19T20:48:22.179Z [harness] [harness] duplicate delivery ignored id=c179771329911591 cmd=memory
+2026-12-19T20:48:23.888Z [harness] [harness] cmd id=c179771330322920 cmd=state t=20511923.5
+2026-12-19T20:48:23.908Z [harness] [harness] done id=c179771330322920 cmd=state ok=true ms=20.3
+2026-12-19T20:48:25.489Z [harness] [harness] duplicate delivery ignored id=c179771330322920 cmd=state
+2026-12-19T20:48:27.297Z [harness] [harness] cmd id=c179771330618319 cmd=logs t=20515333.0
+2026-12-19T20:48:30.485Z [harness] [harness] done id=c179771330618319 cmd=logs ok=true ms=3188.0
+2026-12-19T20:48:41.549Z [harness] [harness] cmd id=c17977133209117 cmd=reset_chat t=20529585.1
+2026-12-19T20:48:41.550Z [harness] [harness] done id=c17977133209117 cmd=reset_chat ok=true ms=0.7
+2026-12-19T20:48:43.367Z [harness] [harness] cmd id=c179771332231832 cmd=llm_history_window t=20531402.5
+2026-12-19T20:48:43.367Z [harness] [harness] done id=c179771332231832 cmd=llm_history_window ok=true ms=0.5
+2026-12-19T20:48:45.199Z [harness] [harness] cmd id=c17977133246758 cmd=inject_transcript t=20533234.6
+2026-12-19T20:48:45.200Z [pipeline] [turn] begin rev=11
+2026-12-19T20:48:45.200Z [harness] [harness] done id=c17977133246758 cmd=inject_transcript ok=true ms=1.1
+2026-12-19T20:48:45.230Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-19T20:48:45.236Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-19T20:48:45.243Z [llm] [llm.prefill] chunks=1 tokens=82 ms=5 max_chunk_ms=4.5 n_ubatch=128 mode=checkpoint reused=60
+2026-12-19T20:48:45.640Z [tts] [tts.in] raw="Hey there, Sam!" normalized="Hey there, Sam!"
+2026-12-19T20:48:45.640Z [tts] speak start: "Hey there, Sam!"
+2026-12-19T20:48:46.889Z [harness] [harness] cmd id=c179771332629473 cmd=wait_turn t=20534925.4
+2026-12-19T20:48:47.146Z [llm] [think] stripped chars=0 blocks=0
+2026-12-19T20:48:47.147Z [llm] [llm.prefix] mode=checkpoint reused=60/82 ttft_ms=148 prefill_ms=5 history=1
+2026-12-19T20:48:47.147Z [llm] [llm.gen] done id=58 tokens=23 think_tokens=0 tps=12.04 reason=eog
+2026-12-19T20:48:47.487Z [tts] speak generation done: 15 chunks
+2026-12-19T20:48:47.827Z [tts] speak end
+2026-12-19T20:48:47.828Z [tts] [tts.in] raw="Great to meet you, and I'd love to hear what's on your mind today." normalized="Great to meet you, and I'd love to hear what's on your mind today."
+2026-12-19T20:48:47.828Z [tts] speak start: "Great to meet you, and I'd love to hear what's on your mind today."
+2026-12-19T20:48:48.468Z [harness] [harness] duplicate delivery ignored id=c179771332629473 cmd=wait_turn
+2026-12-19T20:48:50.246Z [tts] speak generation done: 39 chunks
+2026-12-19T20:48:51.594Z [tts] speak end
+2026-12-19T20:48:51.594Z [pipeline] [turn] end reason=complete rev=11
+2026-12-19T20:48:51.721Z [harness] [harness] done id=c179771332629473 cmd=wait_turn ok=true ms=4831.4
+2026-12-19T20:48:53.114Z [harness] [harness] cmd id=c179771333213486 cmd=inject_transcript t=20541149.9
+2026-12-19T20:48:53.115Z [pipeline] [turn] begin rev=12
+2026-12-19T20:48:53.115Z [harness] [harness] done id=c179771333213486 cmd=inject_transcript ok=true ms=0.8
+2026-12-19T20:48:53.149Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-19T20:48:53.155Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-19T20:48:53.349Z [llm] [llm.prefix] snapshot kind=rolling tokens=106 mb=20.5 ms=186.2
+2026-12-19T20:48:53.355Z [llm] [llm.prefill] chunks=2 tokens=126 ms=196 max_chunk_ms=5.8 n_ubatch=128 mode=checkpoint reused=60
+2026-12-19T20:48:54.053Z [tts] [tts.in] raw="Here are some fun name ideas for your goldfish:" normalized="Here are some fun name ideas for your goldfish:"
+2026-12-19T20:48:54.053Z [tts] speak start: "Here are some fun name ideas for your goldfish:"
+2026-12-19T20:48:54.695Z [harness] [harness] duplicate delivery ignored id=c179771333213486 cmd=inject_transcript
+2026-12-19T20:48:56.460Z [harness] [harness] cmd id=c17977133358885 cmd=wait_turn t=20544496.1
+2026-12-19T20:48:57.796Z [tts] speak generation done: 35 chunks
+2026-12-19T20:48:57.882Z [tts] speak end
+2026-12-19T20:48:57.883Z [tts] [tts.in] raw="Goldie, Charlie, or maybe even something like "Bubble" because they love to swim around." normalized="Goldie, Charlie, or maybe even something like "Bubble" because they love to swim around."
+2026-12-19T20:48:57.883Z [tts] speak start: "Goldie, Charlie, or maybe even something like "Bubble" because they love to swim around."
+2026-12-19T20:48:58.051Z [llm] [think] stripped chars=0 blocks=0
+2026-12-19T20:48:58.051Z [llm] [llm.prefix] mode=checkpoint reused=60/126 ttft_ms=333 prefill_ms=196 history=3
+2026-12-19T20:48:58.051Z [llm] [llm.gen] done id=59 tokens=56 think_tokens=0 tps=11.44 reason=eog
+2026-12-19T20:49:01.964Z [tts] speak generation done: 63 chunks
+2026-12-19T20:49:03.788Z [tts] speak end
+2026-12-19T20:49:03.789Z [tts] [tts.in] raw="You could also just give it a nickname like "Daddy" or "Mommy" to make it cute for you." normalized="You could also just give it a nickname like "Daddy" or "Mommy" to make it cute for you."
+2026-12-19T20:49:03.789Z [tts] speak start: "You could also just give it a nickname like "Daddy" or "Mommy" to make it cute for you."
+2026-12-19T20:49:07.879Z [tts] speak generation done: 68 chunks
+2026-12-19T20:49:10.171Z [tts] speak end
+2026-12-19T20:49:10.172Z [pipeline] [turn] end reason=complete rev=12
+2026-12-19T20:49:10.354Z [harness] [harness] done id=c17977133358885 cmd=wait_turn ok=true ms=13893.6
+2026-12-19T20:49:12.117Z [harness] [harness] cmd id=c179771335130150 cmd=inject_transcript t=20560152.7
+2026-12-19T20:49:12.117Z [pipeline] [turn] begin rev=13
+2026-12-19T20:49:12.118Z [harness] [harness] done id=c179771335130150 cmd=inject_transcript ok=true ms=0.8
+2026-12-19T20:49:12.153Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-19T20:49:12.160Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-19T20:49:12.450Z [llm] [llm.prefix] snapshot kind=rolling tokens=183 mb=21.4 ms=281.5
+2026-12-19T20:49:12.459Z [llm] [llm.prefill] chunks=2 tokens=201 ms=293 max_chunk_ms=8.0 n_ubatch=128 mode=checkpoint reused=106
+2026-12-19T20:49:13.258Z [tts] [tts.in] raw="Did you know the moon doesn't actually orbit the Earth?" normalized="Did you know the moon doesn't actually orbit the Earth?"
+2026-12-19T20:49:13.268Z [tts] speak start: "Did you know the moon doesn't actually orbit the Earth?"
+2026-12-19T20:49:13.799Z [harness] [harness] cmd id=c179771335321915 cmd=wait_turn t=20561834.4
+2026-12-19T20:49:14.962Z [llm] [think] stripped chars=0 blocks=0
+2026-12-19T20:49:14.962Z [llm] [llm.prefix] mode=checkpoint reused=106/201 ttft_ms=441 prefill_ms=293 history=5
+2026-12-19T20:49:14.962Z [llm] [llm.gen] done id=60 tokens=31 think_tokens=0 tps=11.06 reason=eog
+2026-12-19T20:49:15.363Z [harness] [harness] duplicate delivery ignored id=c179771335321915 cmd=wait_turn
+2026-12-19T20:49:16.463Z [tts] speak generation done: 42 chunks
+2026-12-19T20:49:17.571Z [tts] speak end
+2026-12-19T20:49:17.572Z [tts] [tts.in] raw="It orbits our Sun, so technically, it's the Earth that's circling the moon!" normalized="It orbits our Sun, so technically, it's the Earth that's circling the moon!"
+2026-12-19T20:49:17.572Z [tts] speak start: "It orbits our Sun, so technically, it's the Earth that's circling the moon!"
+2026-12-19T20:49:21.351Z [tts] speak generation done: 65 chunks
+2026-12-19T20:49:23.522Z [tts] speak end
+2026-12-19T20:49:23.522Z [pipeline] [turn] end reason=complete rev=13
+2026-12-19T20:49:23.582Z [harness] [harness] done id=c179771335321915 cmd=wait_turn ok=true ms=9783.2
+2026-12-19T20:49:25.025Z [harness] [harness] cmd id=c17977133649078 cmd=inject_transcript t=20573061.2
+2026-12-19T20:49:25.026Z [pipeline] [turn] begin rev=14
+2026-12-19T20:49:25.026Z [harness] [harness] done id=c17977133649078 cmd=inject_transcript ok=true ms=1.0
+2026-12-19T20:49:25.065Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-19T20:49:25.078Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-19T20:49:25.271Z [llm] [llm.prefix] snapshot kind=rolling tokens=233 mb=22.0 ms=186.5
+2026-12-19T20:49:25.274Z [llm] [llm.prefill] chunks=2 tokens=252 ms=192 max_chunk_ms=3.0 n_ubatch=128 mode=checkpoint reused=183
+2026-12-19T20:49:25.874Z [tts] [tts.in] raw="Why don't cats ever win the lottery?" normalized="Why don't cats ever win the lottery?"
+2026-12-19T20:49:25.888Z [tts] speak start: "Why don't cats ever win the lottery?"
+2026-12-19T20:49:26.702Z [harness] [harness] cmd id=c179771336631794 cmd=wait_turn t=20574738.0
+2026-12-19T20:49:26.762Z [llm] [think] stripped chars=0 blocks=0
+2026-12-19T20:49:26.762Z [llm] [llm.prefix] mode=checkpoint reused=183/252 ttft_ms=332 prefill_ms=192 history=7
+2026-12-19T20:49:26.762Z [llm] [llm.gen] done id=61 tokens=19 think_tokens=0 tps=11.28 reason=eog
+2026-12-19T20:49:28.221Z [tts] speak generation done: 33 chunks
+2026-12-19T20:49:28.254Z [harness] [harness] duplicate delivery ignored id=c179771336631794 cmd=wait_turn
+2026-12-19T20:49:29.324Z [tts] speak end
+2026-12-19T20:49:29.325Z [tts] [tts.in] raw="Because they're too lazy to pay the fees!" normalized="Because they're too lazy to pay the fees!"
+2026-12-19T20:49:29.325Z [tts] speak start: "Because they're too lazy to pay the fees!"
+2026-12-19T20:49:31.107Z [tts] speak generation done: 28 chunks
+2026-12-19T20:49:32.080Z [tts] speak end
+2026-12-19T20:49:32.080Z [pipeline] [turn] end reason=complete rev=14
+2026-12-19T20:49:32.152Z [harness] [harness] done id=c179771336631794 cmd=wait_turn ok=true ms=5449.5
+2026-12-19T20:49:34.083Z [harness] [harness] cmd id=c179771337321258 cmd=inject_transcript t=20582119.0
+2026-12-19T20:49:34.084Z [pipeline] [turn] begin rev=15
+2026-12-19T20:49:34.084Z [harness] [harness] done id=c179771337321258 cmd=inject_transcript ok=true ms=1.0
+2026-12-19T20:49:34.114Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-19T20:49:34.122Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-19T20:49:34.325Z [llm] [llm.prefix] snapshot kind=rolling tokens=272 mb=22.5 ms=192.1
+2026-12-19T20:49:34.329Z [llm] [llm.prefill] chunks=2 tokens=287 ms=199 max_chunk_ms=3.8 n_ubatch=128 mode=checkpoint reused=233
+2026-12-19T20:49:34.771Z [tts] [tts.in] raw="You're Sam, remember?" normalized="You're Sam, remember?"
+2026-12-19T20:49:34.783Z [tts] speak start: "You're Sam, remember?"
+2026-12-19T20:49:35.574Z [llm] [think] stripped chars=0 blocks=0
+2026-12-19T20:49:35.574Z [llm] [llm.prefix] mode=checkpoint reused=233/287 ttft_ms=340 prefill_ms=199 history=9
+2026-12-19T20:49:35.574Z [llm] [llm.gen] done id=62 tokens=16 think_tokens=0 tps=11.02 reason=eog
+2026-12-19T20:49:35.854Z [harness] [harness] cmd id=c179771337511205 cmd=wait_turn t=20583889.5
+2026-12-19T20:49:36.579Z [tts] speak generation done: 19 chunks
+2026-12-19T20:49:37.306Z [tts] speak end
+2026-12-19T20:49:37.306Z [tts] [tts.in] raw="I can't share that name with anyone else!" normalized="I can't share that name with anyone else!"
+2026-12-19T20:49:37.307Z [tts] speak start: "I can't share that name with anyone else!"
+2026-12-19T20:49:39.059Z [tts] speak generation done: 30 chunks
+2026-12-19T20:49:40.122Z [tts] speak end
+2026-12-19T20:49:40.122Z [pipeline] [turn] end reason=complete rev=15
+2026-12-19T20:49:40.282Z [harness] [harness] done id=c179771337511205 cmd=wait_turn ok=true ms=4428.3
+2026-12-19T20:49:41.551Z [harness] [harness] cmd id=c179771338027985 cmd=inject_transcript t=20589587.0
+2026-12-19T20:49:41.552Z [pipeline] [turn] begin rev=16
+2026-12-19T20:49:41.552Z [harness] [harness] done id=c179771338027985 cmd=inject_transcript ok=true ms=0.8
+2026-12-19T20:49:41.573Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-19T20:49:41.588Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-19T20:49:41.719Z [llm] [llm.prefix] snapshot kind=rolling tokens=304 mb=22.8 ms=121.0
+2026-12-19T20:49:41.722Z [llm] [llm.prefill] chunks=2 tokens=320 ms=127 max_chunk_ms=3.2 n_ubatch=128 mode=checkpoint reused=272
+2026-12-19T20:49:42.340Z [tts] [tts.in] raw="Here's a great book recommendation for you:" normalized="Here's a great book recommendation for you:"
+2026-12-19T20:49:42.340Z [tts] speak start: "Here's a great book recommendation for you:"
+2026-12-19T20:49:43.329Z [harness] [harness] cmd id=c179771338219750 cmd=wait_turn t=20591365.1
+2026-12-19T20:49:44.327Z [llm] [think] stripped chars=0 blocks=0
+2026-12-19T20:49:44.327Z [llm] [llm.prefix] mode=checkpoint reused=272/320 ttft_ms=276 prefill_ms=127 history=11
+2026-12-19T20:49:44.327Z [llm] [llm.gen] done id=63 tokens=31 think_tokens=0 tps=11.32 reason=eog
+2026-12-19T20:49:45.030Z [tts] speak generation done: 30 chunks
+2026-12-19T20:49:45.609Z [tts] speak end
+2026-12-19T20:49:45.609Z [tts] [tts.in] raw=""The Hobbit" by J.R.R." normalized=""The Hobbit" by J.R.R."
+2026-12-19T20:49:45.610Z [tts] speak start: ""The Hobbit" by J.R.R."
+2026-12-19T20:49:47.575Z [tts] speak generation done: 29 chunks
+2026-12-19T20:49:48.611Z [tts] speak end
+2026-12-19T20:49:48.611Z [tts] [tts.in] raw="Tolkien." normalized="Tolkien."
+2026-12-19T20:49:48.611Z [tts] speak start: "Tolkien."
+2026-12-19T20:49:49.511Z [tts] speak generation done: 11 chunks
+2026-12-19T20:49:49.941Z [tts] speak end
+2026-12-19T20:49:49.942Z [tts] [tts.in] raw="You'll love its amazing storytelling and epic adventure!" normalized="You'll love its amazing storytelling and epic adventure!"
+2026-12-19T20:49:49.942Z [tts] speak start: "You'll love its amazing storytelling and epic adventure!"
+2026-12-19T20:49:52.231Z [tts] speak generation done: 38 chunks
+2026-12-19T20:49:53.585Z [tts] speak end
+2026-12-19T20:49:53.587Z [pipeline] [turn] end reason=complete rev=16
+2026-12-19T20:49:53.747Z [harness] [harness] done id=c179771338219750 cmd=wait_turn ok=true ms=10417.8
+2026-12-19T20:49:55.906Z [harness] [harness] cmd id=c179771339529203 cmd=inject_transcript t=20603941.7
+2026-12-19T20:49:55.906Z [pipeline] [turn] begin rev=17
+2026-12-19T20:49:55.906Z [harness] [harness] done id=c179771339529203 cmd=inject_transcript ok=true ms=0.5
+2026-12-19T20:49:55.936Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-19T20:49:55.947Z [llm] [llm.history] window start=6 kept=7 of=13 max_turns=6 max_tokens=600
+2026-12-19T20:49:55.951Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-19T20:49:56.343Z [llm] [llm.prefix] snapshot kind=rolling tokens=179 mb=21.4 ms=385.7
+2026-12-19T20:49:56.349Z [llm] [llm.prefill] chunks=2 tokens=198 ms=395 max_chunk_ms=5.8 n_ubatch=128 mode=checkpoint reused=60
+2026-12-19T20:49:57.390Z [harness] [harness] duplicate delivery ignored id=c179771339529203 cmd=inject_transcript
+2026-12-19T20:49:57.839Z [llm] [think] stripped chars=0 blocks=0
+2026-12-19T20:49:57.839Z [llm] [llm.prefix] mode=checkpoint reused=60/198 ttft_ms=539 prefill_ms=395 history=7
+2026-12-19T20:49:57.839Z [llm] [llm.gen] done id=64 tokens=26 think_tokens=0 tps=13.77 reason=eog
+2026-12-19T20:49:57.848Z [tts] [tts.in] raw="Because the sun is a giant bubble full of colorful bubbles, and those bubbles bounce off the ground and scatter blue light the most." normalized="Because the sun is a giant bubble full of colorful bubbles, and those bubbles bounce off the ground and scatter blue light the most."
+2026-12-19T20:49:57.849Z [tts] speak start: "Because the sun is a giant bubble full of colorful bubbles, and those bubbles bounce off the ground and scatter blue light the most."
+2026-12-19T20:49:58.957Z [harness] [harness] duplicate delivery ignored id=c179771339529203 cmd=inject_transcript
+2026-12-19T20:50:00.634Z [harness] [harness] cmd id=c179771340028237 cmd=wait_turn t=20608670.1
+2026-12-19T20:50:02.208Z [harness] [harness] duplicate delivery ignored id=c179771340028237 cmd=wait_turn
+2026-12-19T20:50:03.350Z [tts] speak generation done: 95 chunks
+2026-12-19T20:50:06.495Z [tts] speak end
+2026-12-19T20:50:06.496Z [pipeline] [turn] end reason=complete rev=17
+2026-12-19T20:50:06.650Z [harness] [harness] done id=c179771340028237 cmd=wait_turn ok=true ms=6015.6
+2026-12-19T20:50:07.986Z [harness] [harness] cmd id=c179771340716792 cmd=inject_transcript t=20616022.3
+2026-12-19T20:50:07.987Z [pipeline] [turn] begin rev=18
+2026-12-19T20:50:07.987Z [harness] [harness] done id=c179771340716792 cmd=inject_transcript ok=true ms=1.1
+2026-12-19T20:50:08.025Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-19T20:50:08.028Z [llm] [llm.history] window start=6 kept=9 of=15 max_turns=6 max_tokens=600
+2026-12-19T20:50:08.039Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-19T20:50:08.241Z [llm] [llm.prefix] snapshot kind=rolling tokens=225 mb=21.9 ms=194.7
+2026-12-19T20:50:08.244Z [llm] [llm.prefill] chunks=2 tokens=243 ms=201 max_chunk_ms=2.9 n_ubatch=128 mode=checkpoint reused=179
+2026-12-19T20:50:09.373Z [llm] [think] stripped chars=0 blocks=0
+2026-12-19T20:50:09.373Z [llm] [llm.prefix] mode=checkpoint reused=179/243 ttft_ms=347 prefill_ms=201 history=9
+2026-12-19T20:50:09.373Z [llm] [llm.gen] done id=65 tokens=19 think_tokens=0 tps=14.24 reason=eog
+2026-12-19T20:50:09.374Z [tts] [tts.in] raw="Blue and yellow are the perfect pair to make green pop, just like a classic traffic light!" normalized="Blue and yellow are the perfect pair to make green pop, just like a classic traffic light!"
+2026-12-19T20:50:09.390Z [tts] speak start: "Blue and yellow are the perfect pair to make green pop, just like a classic traffic light!"
+2026-12-19T20:50:09.767Z [harness] [harness] cmd id=c17977134096740 cmd=wait_turn t=20617802.8
+2026-12-19T20:50:13.469Z [tts] speak generation done: 73 chunks
+2026-12-19T20:50:15.909Z [tts] speak end
+2026-12-19T20:50:15.910Z [pipeline] [turn] end reason=complete rev=18
+2026-12-19T20:50:16.018Z [harness] [harness] done id=c17977134096740 cmd=wait_turn ok=true ms=6251.5
+2026-12-19T20:50:17.472Z [harness] [harness] cmd id=c179771341631697 cmd=inject_transcript t=20625507.5
+2026-12-19T20:50:17.472Z [pipeline] [turn] begin rev=19
+2026-12-19T20:50:17.472Z [harness] [harness] done id=c179771341631697 cmd=inject_transcript ok=true ms=0.8
+2026-12-19T20:50:17.494Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-19T20:50:17.496Z [llm] [llm.history] window start=6 kept=11 of=17 max_turns=6 max_tokens=600
+2026-12-19T20:50:17.502Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-19T20:50:17.708Z [llm] [llm.prefix] snapshot kind=rolling tokens=263 mb=22.4 ms=195.7
+2026-12-19T20:50:17.712Z [llm] [llm.prefill] chunks=2 tokens=279 ms=203 max_chunk_ms=4.0 n_ubatch=128 mode=checkpoint reused=225
+2026-12-19T20:50:18.892Z [llm] [think] stripped chars=0 blocks=0
+2026-12-19T20:50:18.892Z [llm] [llm.prefix] mode=checkpoint reused=225/279 ttft_ms=347 prefill_ms=203 history=11
+2026-12-19T20:50:18.892Z [llm] [llm.gen] done id=66 tokens=20 think_tokens=0 tps=14.39 reason=eog
+2026-12-19T20:50:18.892Z [tts] [tts.in] raw="I'll miss you forever, but I'll see you next time you're ready to say hello!" normalized="I'll miss you forever, but I'll see you next time you're ready to say hello!"
+2026-12-19T20:50:18.909Z [tts] speak start: "I'll miss you forever, but I'll see you next time you're ready to say hello!"
+2026-12-19T20:50:19.279Z [harness] [harness] cmd id=c179771341821645 cmd=wait_turn t=20627315.3
+2026-12-19T20:50:21.723Z [tts] speak generation done: 46 chunks
+2026-12-19T20:50:23.341Z [tts] speak end
+2026-12-19T20:50:23.342Z [pipeline] [turn] end reason=complete rev=19
+2026-12-19T20:50:23.493Z [harness] [harness] done id=c179771341821645 cmd=wait_turn ok=true ms=4213.2
+2026-12-19T20:50:24.909Z [harness] [harness] cmd id=c179771342421587 cmd=inject_transcript t=20632944.6
+2026-12-19T20:50:24.909Z [pipeline] [turn] begin rev=20
+2026-12-19T20:50:24.909Z [harness] [harness] done id=c179771342421587 cmd=inject_transcript ok=true ms=0.7
+2026-12-19T20:50:24.944Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-19T20:50:24.953Z [llm] [llm.history] window start=12 kept=7 of=19 max_turns=6 max_tokens=600
+2026-12-19T20:50:24.957Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-19T20:50:25.360Z [llm] [llm.prefix] snapshot kind=rolling tokens=181 mb=21.4 ms=396.6
+2026-12-19T20:50:25.371Z [llm] [llm.prefill] chunks=2 tokens=203 ms=410 max_chunk_ms=9.5 n_ubatch=128 mode=checkpoint reused=60
+2026-12-19T20:50:26.403Z [harness] [harness] duplicate delivery ignored id=c179771342421587 cmd=inject_transcript
+2026-12-19T20:50:26.967Z [llm] [think] stripped chars=0 blocks=0
+2026-12-19T20:50:26.968Z [llm] [llm.prefix] mode=checkpoint reused=60/203 ttft_ms=553 prefill_ms=410 history=7
+2026-12-19T20:50:26.968Z [llm] [llm.gen] done id=67 tokens=28 think_tokens=0 tps=13.93 reason=eog
+2026-12-19T20:50:26.968Z [tts] [tts.in] raw="The fun fact is that the sky looks blue not because it's full of blue, but because the air scatters blue light the most!" normalized="The fun fact is that the sky looks blue not because it's full of blue, but because the air scatters blue light the most!"
+2026-12-19T20:50:26.985Z [tts] speak start: "The fun fact is that the sky looks blue not because it's full of blue, but because the air scatters blue light the most!"
+2026-12-19T20:50:28.204Z [harness] [harness] cmd id=c179771342716986 cmd=wait_turn t=20636239.8
+2026-12-19T20:50:31.139Z [tts] speak generation done: 70 chunks
+2026-12-19T20:50:33.501Z [tts] speak end
+2026-12-19T20:50:33.501Z [pipeline] [turn] end reason=complete rev=20
+2026-12-19T20:50:33.667Z [harness] [harness] done id=c179771342716986 cmd=wait_turn ok=true ms=5463.2
+2026-12-19T20:50:34.989Z [harness] [harness] cmd id=c17977134343724 cmd=state t=20643024.4
+2026-12-19T20:50:35.008Z [harness] [harness] done id=c17977134343724 cmd=state ok=true ms=19.6
+2026-12-19T20:50:36.802Z [harness] [harness] cmd id=c179771343628257 cmd=memory t=20644838.1
+2026-12-19T20:50:37.833Z [harness] [harness] done id=c179771343628257 cmd=memory ok=true ms=1030.5
+2026-12-19T20:50:39.589Z [harness] [harness] cmd id=c179771343819113 cmd=logs t=20647625.2

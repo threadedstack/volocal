@@ -66,6 +66,12 @@ struct TurnTracker: Equatable {
         return true
     }
 
+    /// Queued (not yet playing) segments were discarded by an LLM `reset(.restart)`.
+    mutating func segmentsDropped(revision rev: Int, count: Int) {
+        guard rev == revision, isTurnActive else { return }
+        pendingSegments = max(pendingSegments - max(count, 0), 0)
+    }
+
     /// TTS started speaking a queued segment.
     mutating func segmentStarted(revision rev: Int) -> Bool {
         guard rev == revision, isTurnActive else { return false }

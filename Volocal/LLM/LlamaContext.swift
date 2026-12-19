@@ -34,6 +34,25 @@ private func llama_batch_add(
 
 // MARK: - Cancellation / decode gate
 
+/// A `llama_state_seq_get_data` snapshot of sequence 0 after exactly `tokens` prompt tokens, keyed by the hash of
+/// that token prefix (A07).
+struct StateCheckpoint: Sendable {
+    let tokens: Int
+    let hash: UInt64
+    let data: [UInt8]
+    var megabytes: Double { Double(data.count) / 1_048_576 }
+
+    /// FNV-1a over the token ids of `tokens[0..<count]`.
+    static func hash(_ tokens: [Int32], count: Int) -> UInt64 {
+        var h: UInt64 = 0xcbf29ce484222325
+        for i in 0..<min(count, tokens.count) {
+            var v = UInt32(bitPattern: tokens[i])
+            for _ in 0..<4 { h = (h ^ UInt64(v & 0xff)) &* 0x100000001b3; v >>= 8 }
+        }
+        return h
+    }
+}
+
 /// Thread-safe state shared between the `LlamaContext` actor and the outside world. `cancel()` must work
 /// while the actor is busy inside `llama_decode`, so it cannot be an actor-isolated call. The abort flag is
 /// read by the llama.cpp abort callback (CPU path only; Metal graphs are not abortable mid-flight, so the
@@ -121,6 +140,24 @@ enum GenerationReason: String, Sendable {
     case stop
 }
 
+/// How a prompt's KV state was prepared (A07, `[llm.prefix] mode=`).
+enum PrefixMode: String, Sendable {
+    /// Restored a `llama_state_seq_*` snapshot (system-only or rolling history) and prefilled only the tail.
+    case checkpoint
+    /// Kept the live KV prefix and `llama_memory_seq_rm`'d the divergent tail (non-recurrent models only).
+    case seqRm = "seq_rm"
+    /// Cleared the KV and prefilled the whole prompt.
+    case full
+}
+
+/// Rendered-text prefixes the caller wants snapshotted while the prompt is prefilled (A07, R3-7). Each text
+/// must be a token-prefix of the final prompt or it is ignored. `systemText` ends where the first user turn
+/// begins (persona + mood instruction); `historyText` ends where the LAST user turn begins (clean history).
+struct PrefixHints: Sendable, Equatable {
+    var systemText: String?
+    var historyText: String?
+}
+
 struct PrefillStats: Sendable {
     let id: UInt64
     let tokens: Int
@@ -128,6 +165,9 @@ struct PrefillStats: Sendable {
     let ms: Double
     let maxChunkMs: Double
     let cancelled: Bool
+    var mode: PrefixMode = .full
+    /// Prompt tokens NOT prefilled because their state was reused (restored checkpoint or kept KV prefix).
+    var reused: Int = 0
 }
 
 /// What `LlamaContext.create` did (harness `state.llm.context`, logs, tests).
@@ -213,6 +253,19 @@ actor LlamaContext {
 
     nonisolated let cancelState = LlamaCancelState()
     nonisolated let contextSize: Int
+
+    /// Tokens whose K/V (or recurrent state) is resident now: the last prompt plus the accepted reply tokens.
+    private var kvTokens: [llama_token] = []
+    /// A07: true when the architecture can drop a KV tail with `llama_memory_seq_rm`. Recurrent and hybrid
+    /// models (qwen35, LFM2.5) cannot roll their state back, so they use checkpoints (the primary design).
+    nonisolated let supportsPrefixReuse: Bool
+    nonisolated let isRecurrent: Bool
+    /// System-only snapshot and the rolling clean-history snapshot (R3-7).
+    private(set) var systemCheckpoint: StateCheckpoint?
+    private(set) var rollingCheckpoint: StateCheckpoint?
+    /// Last prefill's prefix facts (harness/tests).
+    private(set) var lastPrefix: PrefillStats?
+    private(set) var snapshotCount = 0
 
     // Static ref-counted backend init/free — called once, not per instance
     private static var backendRefCount = 0
@@ -334,8 +387,21 @@ actor LlamaContext {
         return LlamaContext(model: model, context: context, options: options, report: report)
     }
 
+    /// Contexts (with weights) currently alive in the process. A07: a model swap must never see 2 (memory).
+    private static var liveCount = 0
+    private static let liveLock = NSLock()
+    static var liveContexts: Int { liveLock.withLock { liveCount } }
+    /// Highest `liveContexts` ever observed since launch (test/harness evidence for "never two resident").
+    private(set) static var peakLiveContexts = 0
+
     private init(model: OpaquePointer, context: OpaquePointer?, options: LlamaLoadOptions, report: ContextLoadReport) {
+        if context != nil {
+            Self.liveLock.withLock { Self.liveCount += 1; Self.peakLiveContexts = max(Self.peakLiveContexts, Self.liveCount) }
+        }
         self.modelSizeBytes = UInt64(llama_model_size(model))
+        let recurrent = llama_model_is_recurrent(model) || llama_model_is_hybrid(model)
+        self.isRecurrent = recurrent
+        self.supportsPrefixReuse = !recurrent
         self.model = model
         self.context = context
         self.tokensList = []
@@ -400,6 +466,7 @@ actor LlamaContext {
     }
 
     deinit {
+        if context != nil { Self.liveLock.withLock { Self.liveCount -= 1 } }
         if let sampling { llama_sampler_free(sampling) }
         llama_batch_free(batch)
         if let context {
@@ -498,7 +565,8 @@ actor LlamaContext {
     /// Cancel is honoured between every chunk. Returns stats; `cancelled` is true when aborted.
     /// The returned `id` must be passed to `completionLoop(id:)`.
     @discardableResult
-    func completionInit(text: String, maxTokens: Int = 512, addSpecial: Bool = true, sampling newSampling: SamplingParams? = nil) throws -> PrefillStats {
+    func completionInit(text: String, maxTokens: Int = 512, addSpecial: Bool = true, sampling newSampling: SamplingParams? = nil,
+                        reuse: Bool = false, hints: PrefixHints = PrefixHints()) throws -> PrefillStats {
         guard let context else { throw LlamaContextError.contextCreationFailed }
         generationID &+= 1
         let id = generationID
@@ -509,9 +577,10 @@ actor LlamaContext {
         nDecode = 0
         self.maxTokens = max(1, maxTokens)
 
-        // New turn: fresh KV and a freshly seeded sampler (random unless a fixed seed is configured).
-        if let memory = llama_get_memory(context) { llama_memory_clear(memory, false) }
-        prefixValid = true
+        // New turn: a freshly seeded sampler (random unless a fixed seed is configured).
+        let kvWasValid = prefixValid
+        let liveKV = kvTokens
+        kvTokens = []
         if let newSampling { samplingParams = newSampling.clamped() }
         if let sampling { llama_sampler_free(sampling) }
         sampling = Self.makeSampler(vocab: vocab, params: samplingParams, seed: seed)
@@ -520,10 +589,12 @@ actor LlamaContext {
         // `addSpecial` is false when the rendered template already starts with its BOS (no double BOS).
         tokensList = Self.tokenize(vocab, text, addSpecial: addSpecial)
         guard !tokensList.isEmpty else {
+            resetMemory(context)
             throw LlamaContextError.decodeFailed
         }
         let nCtx = Int(llama_n_ctx(context))
         guard tokensList.count < nCtx else {
+            resetMemory(context)
             throw LlamaContextError.promptTooLong
         }
         // Never let the reply overrun the window.
@@ -532,17 +603,70 @@ actor LlamaContext {
             logger.warning("[llm.prefill] reply_clamped requested=\(self.maxTokens) room=\(room) prompt_tokens=\(tokensList.count) n_ctx=\(nCtx)")
         }
         self.maxTokens = min(self.maxTokens, room)
+        let total = tokensList.count
+
+        // Choose how much of the prompt's state already exists (A07). Order: live KV prefix (`seq_rm`, only
+        // where the architecture allows it), then the longest matching snapshot, else a full prefill.
+        var mode = PrefixMode.full
+        var reused = 0
+        if reuse {
+            if supportsPrefixReuse, kvWasValid, !liveKV.isEmpty, let mem = llama_get_memory(context) {
+                var n = 0
+                let lim = min(liveKV.count, total - 1)
+                while n < lim, liveKV[n] == tokensList[n] { n += 1 }
+                if n > 0 {
+                    if llama_memory_seq_rm(mem, 0, Int32(n), -1) {
+                        mode = .seqRm; reused = n
+                    } else {
+                        logger.warning("[llm.prefix] seq_rm refused at pos=\(n): falling back")
+                    }
+                }
+            }
+            if mode == .full {
+                for ck in [rollingCheckpoint, systemCheckpoint].compactMap({ $0 }) where ck.tokens < total && ck.tokens > 0 {
+                    guard StateCheckpoint.hash(tokensList, count: ck.tokens) == ck.hash else { continue }
+                    resetMemory(context)
+                    let ok = ck.data.withUnsafeBufferPointer { llama_state_seq_set_data(context, $0.baseAddress, $0.count, 0) } > 0
+                    if ok { mode = .checkpoint; reused = ck.tokens; break }
+                    logger.warning("[llm.prefix] checkpoint restore failed tokens=\(ck.tokens): full re-prefill")
+                }
+            }
+        }
+        if mode == .full { resetMemory(context) }
+        prefixValid = true
+
+        // Boundaries to snapshot while prefilling (recurrent models only: elsewhere `seq_rm` serves).
+        var marks: [(pos: Int, rolling: Bool)] = []
+        if reuse, !supportsPrefixReuse {
+            func boundary(_ t: String?) -> Int? {
+                guard let t, !t.isEmpty else { return nil }
+                let p = Self.tokenize(vocab, t, addSpecial: addSpecial)
+                guard !p.isEmpty, p.count < total, Array(tokensList[0..<p.count]) == p else { return nil }
+                return p.count
+            }
+            let sys = boundary(hints.systemText)
+            let hist = boundary(hints.historyText)
+            if let sys, sys > reused { marks.append((sys, false)) }
+            if let hist, hist > reused, hist != sys { marks.append((hist, true)) }
+            marks.sort { $0.pos < $1.pos }
+        }
 
         let started = DispatchTime.now().uptimeNanoseconds
         var maxChunkMs = 0.0
         var chunks = 0
-        var pos = 0
-        let total = tokensList.count
+        var pos = reused
+        func stats(cancelled: Bool) -> PrefillStats {
+            var st = finishPrefill(id: id, total: total, chunks: chunks, started: started, maxChunkMs: maxChunkMs, cancelled: cancelled, mode: mode, reused: reused)
+            st.reused = reused
+            lastPrefix = st
+            return st
+        }
         while pos < total {
             if cancelState.isAborted || Task.isCancelled || id != generationID {
-                return finishPrefill(id: id, total: total, chunks: chunks, started: started, maxChunkMs: maxChunkMs, cancelled: true)
+                return stats(cancelled: true)
             }
-            let end = min(pos + chunkSize, total)
+            var end = min(pos + chunkSize, total)
+            if let m = marks.first(where: { $0.pos > pos }), m.pos < end { end = m.pos }
             llama_batch_clear(&batch)
             for i in pos..<end {
                 let ok = llama_batch_add(&batch, capacity: batchCapacity, tokensList[i], Int32(i), [0], i == total - 1)
@@ -550,14 +674,14 @@ actor LlamaContext {
             }
             let t0 = DispatchTime.now().uptimeNanoseconds
             guard cancelState.enterDecode() else {
-                return finishPrefill(id: id, total: total, chunks: chunks, started: started, maxChunkMs: maxChunkMs, cancelled: true)
+                return stats(cancelled: true)
             }
             let rc = llama_decode(context, batch)
             cancelState.exitDecode()
             maxChunkMs = max(maxChunkMs, Double(DispatchTime.now().uptimeNanoseconds - t0) / 1e6)
             chunks += 1
             if rc == 2 || (rc != 0 && cancelState.isAborted) {
-                return finishPrefill(id: id, total: total, chunks: chunks, started: started, maxChunkMs: maxChunkMs, cancelled: true)
+                return stats(cancelled: true)
             }
             guard rc >= 0 else {
                 prefixValid = false
@@ -565,23 +689,65 @@ actor LlamaContext {
                 throw LlamaContextError.decodeFailed
             }
             pos = end
+            if let m = marks.first(where: { $0.pos == pos }) { snapshot(context, at: pos, rolling: m.rolling) }
         }
 
         nCur = Int32(total)
-        return finishPrefill(id: id, total: total, chunks: chunks, started: started, maxChunkMs: maxChunkMs, cancelled: false)
+        kvTokens = tokensList
+        return stats(cancelled: false)
     }
 
-    private func finishPrefill(id: UInt64, total: Int, chunks: Int, started: UInt64, maxChunkMs: Double, cancelled: Bool) -> PrefillStats {
+    /// Clears the whole KV/recurrent memory (sequence 0) and forgets which tokens were resident.
+    private func resetMemory(_ context: OpaquePointer) {
+        if let memory = llama_get_memory(context) { llama_memory_clear(memory, false) }
+        kvTokens = []
+    }
+
+    /// Copies sequence 0's state after `pos` prompt tokens (the KV holds exactly `tokensList[0..<pos]` now).
+    private func snapshot(_ context: OpaquePointer, at pos: Int, rolling: Bool) {
+        let t0 = DispatchTime.now().uptimeNanoseconds
+        let size = llama_state_seq_get_size(context, 0)
+        guard size > 0 else { return }
+        var data = [UInt8](repeating: 0, count: size)
+        let wrote = data.withUnsafeMutableBufferPointer { llama_state_seq_get_data(context, $0.baseAddress, $0.count, 0) }
+        guard wrote == size else {
+            logger.warning("[llm.prefix] snapshot failed wrote=\(wrote) size=\(size)")
+            return
+        }
+        let ck = StateCheckpoint(tokens: pos, hash: StateCheckpoint.hash(tokensList, count: pos), data: data)
+        if rolling { rollingCheckpoint = ck } else { systemCheckpoint = ck }
+        snapshotCount += 1
+        let ms = Double(DispatchTime.now().uptimeNanoseconds - t0) / 1e6
+        logger.info("[llm.prefix] snapshot kind=\(rolling ? "rolling" : "system") tokens=\(pos) mb=\(String(format: "%.1f", ck.megabytes)) ms=\(String(format: "%.1f", ms))")
+    }
+
+    /// Total bytes held by the snapshots (counts toward phys_footprint and D05).
+    var checkpointBytes: Int { (systemCheckpoint?.data.count ?? 0) + (rollingCheckpoint?.data.count ?? 0) }
+
+    /// Drops the snapshots (a model swap frees the whole context anyway; tests use this to force a full prefill).
+    func discardCheckpoints() {
+        systemCheckpoint = nil
+        rollingCheckpoint = nil
+    }
+
+    /// Forces the next prefill to start from scratch without touching the snapshots (test/harness parity runs).
+    func invalidateKV() {
+        prefixValid = false
+        kvTokens = []
+    }
+
+    private func finishPrefill(id: UInt64, total: Int, chunks: Int, started: UInt64, maxChunkMs: Double, cancelled: Bool, mode: PrefixMode, reused: Int) -> PrefillStats {
         let ms = Double(DispatchTime.now().uptimeNanoseconds - started) / 1e6
         if cancelled {
             isDone = true
             prefixValid = false
+            kvTokens = []
             lastReason = .cancel
             logger.info("[llm.prefill] cancelled chunks=\(chunks) tokens=\(total) cancel_to_return_ms=\(String(format: "%.1f", cancelState.msSinceAbort)) max_chunk_ms=\(String(format: "%.1f", maxChunkMs))")
         } else {
-            logger.info("[llm.prefill] chunks=\(chunks) tokens=\(total) ms=\(String(format: "%.0f", ms)) max_chunk_ms=\(String(format: "%.1f", maxChunkMs)) n_ubatch=\(chunkSize)")
+            logger.info("[llm.prefill] chunks=\(chunks) tokens=\(total) ms=\(String(format: "%.0f", ms)) max_chunk_ms=\(String(format: "%.1f", maxChunkMs)) n_ubatch=\(chunkSize) mode=\(mode.rawValue) reused=\(reused)")
         }
-        return PrefillStats(id: id, tokens: total, chunks: chunks, ms: ms, maxChunkMs: maxChunkMs, cancelled: cancelled)
+        return PrefillStats(id: id, tokens: total, chunks: chunks, ms: ms, maxChunkMs: maxChunkMs, cancelled: cancelled, mode: mode, reused: reused)
     }
 
     /// Generate the next token for generation `id`. Returns the token's raw piece BYTES (a piece may be a
@@ -645,6 +811,7 @@ actor LlamaContext {
             }
             return nil
         }
+        kvTokens.append(newTokenId)
 
         return text
     }
@@ -672,6 +839,7 @@ actor LlamaContext {
         nCur += Int32(toks.count)
         // Keep tokensList and the sampler history in step with the KV (prefix reuse / penalties).
         tokensList.append(contentsOf: toks)
+        kvTokens.append(contentsOf: toks)
         if let sampling { for t in toks { llama_sampler_accept(sampling, t) } }
         return toks.count
     }
@@ -694,7 +862,7 @@ actor LlamaContext {
     private func stop(_ reason: GenerationReason) {
         isDone = true
         lastReason = reason
-        if reason == .cancel || reason == .error { prefixValid = false }
+        if reason == .cancel || reason == .error { prefixValid = false; kvTokens = [] }
         if reason == .cancel {
             logger.info("[llm.gen] cancel_to_return_ms=\(String(format: "%.1f", cancelState.msSinceAbort)) tokens=\(nDecode)")
         }
@@ -721,6 +889,7 @@ actor LlamaContext {
             llama_memory_clear(memory, false)
         }
         prefixValid = true
+        kvTokens = []
         nCur = 0
         nDecode = 0
         isDone = true

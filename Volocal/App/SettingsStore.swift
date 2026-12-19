@@ -453,8 +453,8 @@ final class SettingsStore: ObservableObject {
     func apply(to pipeline: VoicePipeline, modelID: String) {
         if activeModelID.isEmpty { activeModelID = modelID }
         let id = modelID
-        if let ctx = contextParams(forModelID: id) { pipeline.llmManager.contextParams = ctx.normalized() }
-        if let sampling = sampling(forModelID: id) { pipeline.llmManager.setSampling(sampling, userSet: true) }
+        if let ctx = contextParams(forModelID: id) { pipeline.llmManager.local.contextParams = ctx.normalized() }
+        if let sampling = sampling(forModelID: id) { pipeline.llmManager.local.setSampling(sampling, userSet: true) }
         pipeline.ttsManager.selectedVoice = voice.voiceName
         logger.info("[settings] applied model=\(id) ctx=\(contextParams(forModelID: id) != nil) sampling=\(sampling(forModelID: id) != nil) voice=\(voice.voiceName)")
     }

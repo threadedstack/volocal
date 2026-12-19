@@ -97,7 +97,7 @@ final class LlamaContextTests: XCTestCase {
     // (2) two overlapping generate calls: the second stream has no tokens from the first.
     // A fixed seed makes the second turn reproducible, so we compare it to a solo run of the same prompt.
     func testOverlappingGenerateSecondStreamHasNoTokensFromFirst() async throws {
-        let mgr = LLMManager()
+        let mgr = LocalLlamaProvider()
         var o = LlamaLoadOptions(); o.seed = 4242
         try await mgr.loadModel(path: modelPath(), options: o)
         mgr.maxTokens = 24
@@ -133,7 +133,7 @@ final class LlamaContextTests: XCTestCase {
 
     // (4) a stream dropped without stopGeneration terminates the producer
     func testDroppedStreamTerminatesProducer() async throws {
-        let mgr = LLMManager()
+        let mgr = LocalLlamaProvider()
         try await mgr.loadModel(path: modelPath())
         mgr.maxTokens = 400
         let ctx = try XCTUnwrap(mgr.context)
@@ -206,7 +206,7 @@ final class LlamaContextTests: XCTestCase {
     // Review: resign-active fired immediately after generate() (before fitPrompt/completionInit finish) must
     // not let the turn prefill; a generate while inactive does not start; becoming active restores service.
     func testResignBetweenGenerateAndPrefillBlocksTurn() async throws {
-        let llm = LLMManager()
+        let llm = LocalLlamaProvider()
         try await llm.loadModel(path: modelPath(), contextSize: 2048)
         let stream = llm.generate(history: [ConversationMessage(role: .user, text: "Name a fruit.")])
         llm.willResignActive()
@@ -226,7 +226,7 @@ final class LlamaContextTests: XCTestCase {
 
     // Review: stopGeneration() ends the stream with no further tokens and the old run cannot publish its outcome.
     func testStopGenerationPublishesNoStaleOutcome() async throws {
-        let llm = LLMManager()
+        let llm = LocalLlamaProvider()
         try await llm.loadModel(path: modelPath(), contextSize: 2048)
         llm.maxTokens = 256
         let stream = llm.generate(history: [ConversationMessage(role: .user, text: "Tell a long story.")])
@@ -293,7 +293,7 @@ final class LlamaContextTests: XCTestCase {
 
     // End to end through LLMManager: an oversized history is trimmed (oldest first), never decode-errors.
     func testManagerTruncatesOldHistoryInsteadOfFailing() async throws {
-        let mgr = LLMManager()
+        let mgr = LocalLlamaProvider()
         try await mgr.loadModel(path: modelPath(), contextSize: 1024)
         mgr.maxTokens = 8
         let ctx = try XCTUnwrap(mgr.context)

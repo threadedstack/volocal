@@ -1,0 +1,131 @@
+{
+  "cmd" : "llm_parity",
+  "endMs" : 20410175.549665999,
+  "id" : "c179771319119284",
+  "launch" : "20261219-134425-336b",
+  "ok" : true,
+  "result" : {
+    "arch" : "llama",
+    "diffs" : [
+
+    ],
+    "equal" : true,
+    "fullPrefill" : {
+      "arch" : "llama",
+      "checkpointMB" : 0,
+      "footprintMB" : 595,
+      "recurrent" : false,
+      "reuse" : false,
+      "snapshots" : 0,
+      "supportsPrefixReuse" : true,
+      "turns" : [
+        {
+          "historyKept" : 1,
+          "mode" : "full",
+          "prefillMs" : 3.8160409999999998,
+          "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
+          "reason" : "eog",
+          "reply" : "Hello Sam, it's nice to meet you, how can I help you today?",
+          "reused" : 0,
+          "total" : 100,
+          "ttftMs" : 295.11904716491699
+        },
+        {
+          "historyKept" : 3,
+          "mode" : "full",
+          "prefillMs" : 4.3564170000000004,
+          "prompt" : "What is a good name for a pet goldfish?",
+          "reason" : "eog",
+          "reply" : "You could consider names like Finley, Goldie, or Bubbles, they're all cute and fitting for a pet goldfish.",
+          "reused" : 0,
+          "total" : 138,
+          "ttftMs" : 384.51898097991943
+        },
+        {
+          "historyKept" : 5,
+          "mode" : "full",
+          "prefillMs" : 6.0433750000000002,
+          "prompt" : "Tell me one fun fact about the moon.",
+          "reason" : "eog",
+          "reply" : "The moon is actually moving away from Earth at a rate of about a mile per year, which is why it's slowly shrinking.",
+          "reused" : 0,
+          "total" : 184,
+          "ttftMs" : 532.14704990386963
+        },
+        {
+          "historyKept" : 7,
+          "mode" : "full",
+          "prefillMs" : 5.1808329999999998,
+          "prompt" : "Now give me a one line joke about cats.",
+          "reason" : "eog",
+          "reply" : "Why did the cat join a band? Because it wanted to be the purr-cussionist.",
+          "reused" : 0,
+          "total" : 230,
+          "ttftMs" : 830.44910430908203
+        }
+      ]
+    },
+    "modes" : [
+      "full",
+      "seq_rm",
+      "seq_rm",
+      "seq_rm"
+    ],
+    "withReuse" : {
+      "arch" : "llama",
+      "checkpointMB" : 0,
+      "footprintMB" : 593.89999999999998,
+      "recurrent" : false,
+      "reuse" : true,
+      "snapshots" : 0,
+      "supportsPrefixReuse" : true,
+      "turns" : [
+        {
+          "historyKept" : 1,
+          "mode" : "full",
+          "prefillMs" : 1.8046249999999999,
+          "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
+          "reason" : "eog",
+          "reply" : "Hello Sam, it's nice to meet you, how can I help you today?",
+          "reused" : 0,
+          "total" : 100,
+          "ttftMs" : 288.64800930023193
+        },
+        {
+          "historyKept" : 3,
+          "mode" : "seq_rm",
+          "prefillMs" : 3.5458750000000001,
+          "prompt" : "What is a good name for a pet goldfish?",
+          "reason" : "eog",
+          "reply" : "You could consider names like Finley, Goldie, or Bubbles, they're all cute and fitting for a pet goldfish.",
+          "reused" : 117,
+          "total" : 138,
+          "ttftMs" : 102.07498073577881
+        },
+        {
+          "historyKept" : 5,
+          "mode" : "seq_rm",
+          "prefillMs" : 3.5041660000000001,
+          "prompt" : "Tell me one fun fact about the moon.",
+          "reason" : "eog",
+          "reply" : "The moon is actually moving away from Earth at a rate of about a mile per year, which is why it's slowly shrinking.",
+          "reused" : 165,
+          "total" : 184,
+          "ttftMs" : 117.4389123916626
+        },
+        {
+          "historyKept" : 7,
+          "mode" : "seq_rm",
+          "prefillMs" : 1.9953339999999999,
+          "prompt" : "Now give me a one line joke about cats.",
+          "reason" : "eog",
+          "reply" : "Why did the cat join a band? Because it wanted to be the purr-cussionist.",
+          "reused" : 210,
+          "total" : 230,
+          "ttftMs" : 96.866011619567871
+        }
+      ]
+    }
+  },
+  "startMs" : 20400628.072000001
+}

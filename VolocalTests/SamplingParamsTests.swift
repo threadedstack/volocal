@@ -292,7 +292,7 @@ final class SamplingParamsTests: XCTestCase {
     /// Thinking on with a tiny think budget: the unterminated block is force-closed, an answer still follows
     /// and its length is bounded by maxTokens (reasoning does not eat the reply cap).
     func testThinkBudgetForceClosesLiveModel() async throws {
-        let mgr = LLMManager()
+        let mgr = LocalLlamaProvider()
         try await mgr.loadModel(path: modelPath())
         mgr.thinking = .on
         var p = SamplingParams(); p.temperature = 0; p.maxTokens = 12; p.thinkBudget = 6

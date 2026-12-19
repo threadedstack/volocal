@@ -1,0 +1,40 @@
+{
+  "cmd" : "llm_swap",
+  "endMs" : 21507360.479958002,
+  "id" : "c179771429520101",
+  "launch" : "20261219-140443-1766",
+  "ok" : true,
+  "result" : {
+    "liveContexts" : 1,
+    "overlap" : {
+      "contexts" : 1,
+      "first" : "superseded",
+      "peakContexts" : 1,
+      "second" : "loaded",
+      "template" : "gguf"
+    },
+    "peakContexts" : 1,
+    "steps" : [
+      {
+        "arch" : "gemma3",
+        "contexts" : 1,
+        "footprintMB" : 140.30000000000001,
+        "model" : "dev\/gemma-3-1b-it-Q4_K_M.gguf",
+        "ms" : 355.28208399936557,
+        "peakContexts" : 1,
+        "template" : "gguf"
+      },
+      {
+        "arch" : "qwen35",
+        "contexts" : 1,
+        "footprintMB" : 195.90000000000001,
+        "model" : "default",
+        "ms" : 2193.5951250009239,
+        "peakContexts" : 1,
+        "template" : "gguf"
+      }
+    ],
+    "swaps" : 2
+  },
+  "startMs" : 21504306.497083001
+}
