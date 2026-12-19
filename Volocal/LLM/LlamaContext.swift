@@ -282,6 +282,55 @@ actor LlamaContext {
         LlamaContext.releaseBackend()
     }
 
+    // MARK: Model metadata (A04b)
+
+    /// Raw facts read from a model loaded with `vocab_only` (no weights, no context).
+    struct RawModelMeta {
+        var name: String?
+        var nParams: UInt64
+        var nCtxTrain: Int
+        var chatTemplate: String?
+        var bosToken: String?
+        var eosToken: String?
+        var meta: [String: String]
+    }
+
+    /// Reads metadata through llama.cpp with a `vocab_only` load. Callers MUST have run `GGUFValidator` first
+    /// and wrap this in `ModelSentinel.guarded` (untrusted file).
+    static func readModelMeta(path: String, extraKeys: [String]) throws -> RawModelMeta {
+        retainBackend()
+        defer { releaseBackend() }
+        var p = llama_model_default_params()
+        p.vocab_only = true
+        p.n_gpu_layers = 0
+        guard let model = llama_model_load_from_file(path, p) else { throw GGUFError.llamaRejected }
+        defer { llama_model_free(model) }
+        func metaString(_ key: String) -> String? {
+            var buf = [CChar](repeating: 0, count: 256)
+            var n = llama_model_meta_val_str(model, key, &buf, buf.count)
+            if n < 0 { return nil }
+            if Int(n) >= buf.count {
+                buf = [CChar](repeating: 0, count: Int(n) + 1)
+                n = llama_model_meta_val_str(model, key, &buf, buf.count)
+                if n < 0 { return nil }
+            }
+            return String(cString: buf)
+        }
+        let vocab = llama_model_get_vocab(model)
+        func tokenText(_ t: llama_token) -> String? {
+            guard t >= 0, let c = llama_vocab_get_text(vocab, t) else { return nil }
+            return String(cString: c)
+        }
+        var meta: [String: String] = [:]
+        for k in extraKeys { if let v = metaString(k) { meta[k] = v } }
+        let template = llama_model_chat_template(model, nil).map { String(cString: $0) }
+        // A vocabulary that does not add a BOS (Qwen: llama.cpp still reports an id) has no BOS for templates.
+        let bos = llama_vocab_get_add_bos(vocab) ? tokenText(llama_vocab_bos(vocab)) : nil
+        return RawModelMeta(name: metaString("general.name"), nParams: llama_model_n_params(model),
+                            nCtxTrain: Int(llama_model_n_ctx_train(model)), chatTemplate: template,
+                            bosToken: bos, eosToken: tokenText(llama_vocab_eos(vocab)), meta: meta)
+    }
+
     // MARK: Tokenization
 
     /// Number of tokens `text` encodes to (special tokens parsed, no BOS), 0 for empty text.

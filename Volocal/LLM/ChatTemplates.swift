@@ -1,5 +1,7 @@
 import Foundation
 
+private let logger = VLog.logger("tmpl")
+
 struct ChatMessage: Equatable, Codable, Sendable {
     enum Role: String, Codable, Sendable { case system, user, assistant }
     var role: Role
@@ -11,7 +13,7 @@ struct ChatMessage: Equatable, Codable, Sendable {
 /// GGUF/Jinja templates arrive in A04b (`id == "gguf"`); until then the fallback chain is
 /// user-chosen preset -> ChatML.
 struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
-    enum Style: String, Codable, Sendable { case chatml, llama3, llama32, gemma, phi3, mistral }
+    enum Style: String, Codable, Sendable { case chatml, llama3, llama32, gemma, phi3, mistral, gguf }
 
     let id: String
     let displayName: String
@@ -23,6 +25,8 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
     var stopWords: [String]
     var defaultSystemPrompt: String
     var thinkingPolicy: ThinkingPolicy
+    /// The GGUF-embedded template this entry renders (A04b); non-nil exactly when `style == .gguf`.
+    var gguf: GGUFSource? = nil
 
     // MARK: Rendering
 
@@ -34,6 +38,15 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
         var msgs = messages.map { ChatMessage(role: $0.role, content: ChatTemplates.sanitize($0.content)) }
         var prefill = ""
         var generationPrompt = addGenerationPrompt
+        if style == .gguf, continueFinalAssistant, thinking == .off, let last = msgs.last, last.role == .assistant {
+            // R3-21: generic sentinel cut; a template that swallows the sentinel disables the prefill.
+            let head = Array(msgs.dropLast())
+            if let r = ChatTemplates.renderContinuation(head, prefill: last.content, render: { m in
+                renderBody(m, generationPrompt: false, thinking: thinking)
+            }) { return r }
+            logger.warning("[tmpl] prefill disabled reason=sentinel")
+            return renderBody(head, generationPrompt: true, thinking: thinking)
+        }
         if continueFinalAssistant, let last = msgs.last, last.role == .assistant {
             prefill = last.content
             msgs.removeLast()
@@ -54,6 +67,23 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
     private func renderBody(_ msgs: [ChatMessage], generationPrompt: Bool, thinking: ThinkingMode) -> String {
         let prefill = thinkingPolicy.generationPrefill(thinking)
         switch style {
+        case .gguf:
+            guard let g = gguf else { return ChatTemplates.chatml.render(msgs, addGenerationPrompt: generationPrompt, thinking: thinking) }
+            // Real history can trip a template's own checks (raise_exception on consecutive same-role turns or a
+            // misplaced system message): retry with normalised messages, then the model's own sniffed preset,
+            // and only then ChatML. Every failure is counted (`state.llm.templateRenderFailures`).
+            do {
+                return try GGUFTemplateRenderer.render(g, msgs, addGenerationPrompt: generationPrompt, thinking: thinking)
+            } catch {
+                GGUFTemplateRenderer.noteRenderFailure(error)
+                let norm = GGUFTemplateRenderer.normalise(msgs)
+                if norm != msgs, let r = try? GGUFTemplateRenderer.render(g, norm, addGenerationPrompt: generationPrompt, thinking: thinking) { return r }
+                let folded = GGUFTemplateRenderer.foldSystem(norm)
+                if folded != norm, let r = try? GGUFTemplateRenderer.render(g, folded, addGenerationPrompt: generationPrompt, thinking: thinking) { return r }
+                let preset = GGUFTemplateRenderer.sniffPreset(g.text)
+                logger.error("[tmpl] gguf render failed: \(error.localizedDescription); falling back to preset \(preset.id)")
+                return preset.render(msgs, addGenerationPrompt: generationPrompt, thinking: thinking)
+            }
         case .chatml:
             var s = ""
             for m in msgs { s += "<|im_start|>\(m.role.rawValue)\n\(m.content)<|im_end|>\n" }
@@ -119,20 +149,55 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
     /// conservative); the final string always comes from `render`.
     func fitInput(persona: String, protectedSuffix: String, history: [ChatMessage],
                   thinking: ThinkingMode) -> PromptFitter.Input {
+        let probe = style == .gguf ? ggufFrames(thinking: thinking) : nil
         func turn(_ m: ChatMessage) -> PromptFitter.Turn {
-            let f = frame(for: m.role)
+            let f = probe?.frame(m.role) ?? frame(for: m.role)
             return .init(head: f.head, body: ChatTemplates.sanitize(m.content), tail: f.tail)
         }
-        let sys = frame(for: .system)
+        let sys = probe?.frame(.system) ?? frame(for: .system)
         var turns = history.filter { $0.role != .system }.map(turn)
         if turns.isEmpty { turns = [turn(ChatMessage(role: .user, content: ""))] }
         return .init(systemHead: sys.head, persona: ChatTemplates.sanitize(persona),
                      protectedSuffix: ChatTemplates.sanitize(protectedSuffix), systemTail: sys.tail, turns: turns,
-                     generationPrefix: frame(for: .assistant).head + thinkingPolicy.generationPrefill(thinking))
+                     generationPrefix: probe?.generationPrefix ?? (frame(for: .assistant).head + thinkingPolicy.generationPrefill(thinking)))
+    }
+
+    /// Per-role framing of a GGUF template, found by rendering sentinel-bearing messages and slicing the text
+    /// between them. The text between two turns is attributed wholly to the earlier turn's tail (and the text
+    /// after the last user turn is the generation prefix), so sizes are a few tokens conservative.
+    private struct GGUFFrames {
+        var system: (head: String, tail: String)
+        var user: (head: String, tail: String)
+        var assistant: (head: String, tail: String)
+        var generationPrefix: String
+        func frame(_ r: ChatMessage.Role) -> (head: String, tail: String) {
+            switch r { case .system: return system; case .user: return user; case .assistant: return assistant }
+        }
+    }
+
+    private func ggufFrames(thinking: ThinkingMode) -> GGUFFrames {
+        let m = ["VLCSYS", "VLCUS1", "VLCAS1", "VLCUS2"]
+        let msgs = [ChatMessage(role: .system, content: m[0]), ChatMessage(role: .user, content: m[1]),
+                    ChatMessage(role: .assistant, content: m[2]), ChatMessage(role: .user, content: m[3])]
+        let r = renderBody(msgs, generationPrompt: true, thinking: thinking)
+        var cursor = r.startIndex
+        var parts: [String] = []   // text before m0, between m0-m1, m1-m2, m2-m3, after m3
+        for mark in m {
+            guard let hit = r.range(of: mark, range: cursor..<r.endIndex) else {
+                // Template swallowed a message: size conservatively as ChatML.
+                let f = frame(for: .user)
+                return GGUFFrames(system: f, user: f, assistant: f, generationPrefix: "")
+            }
+            parts.append(String(r[cursor..<hit.lowerBound]))
+            cursor = hit.upperBound
+        }
+        parts.append(String(r[cursor...]))
+        return GGUFFrames(system: (parts[0], parts[1]), user: ("", parts[2]), assistant: ("", parts[3]), generationPrefix: parts[4])
     }
 
     private func frame(for role: ChatMessage.Role) -> (head: String, tail: String) {
         switch style {
+        case .gguf: return ("", "")   // sized by `ggufFrames`
         case .chatml: return ("<|im_start|>\(role.rawValue)\n", "<|im_end|>\n")
         case .llama3, .llama32:
             let pre = role == .system ? bos + (style == .llama32 ? Self.llama32Preamble : "") : ""
@@ -196,6 +261,8 @@ enum ChatTemplates {
 
     /// Fallback chain: user-chosen preset -> (GGUF template, A04b) -> ChatML.
     static func resolve(_ id: String?) -> ChatTemplate { preset(id) ?? chatml }
+    /// Id of the GGUF-derived template (`ChatTemplate.gguf`); not in `all` (it only exists for a loaded model).
+    static let ggufID = "gguf"
 
     // MARK: Injection safety
 
@@ -248,6 +315,7 @@ enum StopWords {
 
     /// Template stops + EOS text + every known stop string the GGUF template mentions (deduplicated, in order).
     static func collect(template: ChatTemplate, ggufTemplate: String? = nil, eosToken: String? = nil) -> [String] {
+        let ggufTemplate = ggufTemplate ?? template.gguf?.text
         var out: [String] = []
         func add(_ s: String?) { if let s, !s.isEmpty, !out.contains(s) { out.append(s) } }
         template.stopWords.forEach { add($0) }

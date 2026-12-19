@@ -1,0 +1,220 @@
+{
+  "cmd" : "state",
+  "endMs" : 15439045.826583,
+  "id" : "c17977082307270",
+  "launch" : "20261219-122205-0b11",
+  "ok" : true,
+  "result" : {
+    "audio" : {
+      "aecActive" : false,
+      "engineRunning" : true,
+      "inputCaptureActive" : false,
+      "inputTapCount" : 0,
+      "inputTapInstalled" : false,
+      "isReconfiguring" : false,
+      "isSpeaking" : false,
+      "micPermission" : "granted",
+      "needsRestart" : false,
+      "playbackEpoch" : 0,
+      "queuedBuffers" : 0,
+      "restartCount" : 0
+    },
+    "fetch" : {
+      "active" : [
+
+      ]
+    },
+    "gguf" : {
+      "autoTemplate" : true,
+      "loaded" : {
+        "arch" : "qwen35",
+        "bosToken" : "",
+        "eosToken" : "<|im_end|>",
+        "hasTemplate" : true,
+        "name" : "Qwen3.5 2B",
+        "nCtxTrain" : 262144,
+        "nParams" : 1942653248,
+        "paramsLabel" : "1.9B",
+        "recommendedSampling" : {
+
+        },
+        "sizeBytes" : 1327696992,
+        "templateChars" : 7755,
+        "templateFingerprint" : "407bbcdeb62737b7",
+        "tensorCount" : 335,
+        "version" : 3
+      },
+      "metaReads" : 4,
+      "selection" : {
+        "markers" : {
+          "<|im_end|>" : 1,
+          "<|im_start|>" : 1
+        },
+        "mismatch" : false,
+        "mismatched" : [
+
+        ],
+        "ok" : true,
+        "rejected" : [
+
+        ],
+        "source" : "jinja",
+        "stops" : [
+          "<|im_end|>"
+        ],
+        "templateId" : "gguf",
+        "think" : {
+          "kwarg" : "enable_thinking",
+          "offEnd" : "|im_start|>assistant\n<think>\n\n<\/think>\n\n",
+          "offTail" : "\n<\/think>\n\n",
+          "onEnd" : "|im_end|>\n<|im_start|>assistant\n<think>\n",
+          "onTail" : ""
+        },
+        "thinkingPolicy" : "templateKwarg(\"enable_thinking\")"
+      },
+      "sentinel" : {
+        "bad" : [
+
+        ],
+        "consecutive" : {
+
+        },
+        "launches" : 6,
+        "pending" : {
+
+        },
+        "staleAtLaunch" : {
+
+        }
+      }
+    },
+    "launch" : {
+      "config" : "Debug",
+      "id" : "20261219-122205-0b11",
+      "inflight" : [
+        "state"
+      ],
+      "logSink" : {
+        "dropped" : 0,
+        "failedWrites" : 0,
+        "file" : "20261219-122205-0b11.log",
+        "linesWritten" : 91,
+        "pending" : 0
+      },
+      "offline" : false,
+      "pendingOutbox" : 0,
+      "testHost" : false
+    },
+    "llm" : {
+      "autoTemplate" : true,
+      "contextSize" : 2048,
+      "error" : "",
+      "isGenerating" : false,
+      "isInactive" : false,
+      "isModelLoaded" : true,
+      "lastPromptChars" : 361,
+      "lastPromptHash" : "d1490b82ede4591e",
+      "lastPromptTail" : "u're speaking out loud, so avoid markdown, code blocks, or lists. Be friendly, direct, and natural.<|im_end|>\n<|im_start|>user\nWhat is two plus two?<|im_end|>\n<|im_start|>assistant\n<think>\n\n<\/think>\n\n",
+      "lastReason" : "eog",
+      "lastResignIdle" : true,
+      "lastResignWaitMs" : 0,
+      "lastStopMatched" : "",
+      "lastThinkStripped" : 0,
+      "lastTokenCount" : 9,
+      "lastTurnID" : 1,
+      "maxTokens" : 512,
+      "resignCount" : 0,
+      "stopWords" : [
+        "<|im_end|>"
+      ],
+      "supersededCount" : 0,
+      "template" : "gguf",
+      "templateSource" : "jinja",
+      "templateVerified" : true,
+      "thinking" : "off",
+      "tokensPerSecond" : 12.262985027449703
+    },
+    "memory" : {
+      "availableMB" : 3514.5999999999999,
+      "bootCeilingMB" : 4096,
+      "bootPeakMB" : 608.60000000000002,
+      "bootPeakPass" : true,
+      "bootPeakPctOfCeiling" : 14.9,
+      "ceilingMB" : 4096,
+      "components" : {
+        "llm" : 100,
+        "stt" : 113.5,
+        "tts" : 384.19999999999999
+      },
+      "entitled" : true,
+      "footprintMB" : 581.39999999999998,
+      "llmModelSizeMB" : 1255.7,
+      "noLLMCeilingMB" : 4096,
+      "physicalMemoryMB" : 5639.8999999999996
+    },
+    "metrics" : {
+      "components" : {
+        "LLM (llama.cpp)" : 99.969779968261719,
+        "STT (Parakeet EOU)" : 112.15654754638672,
+        "TTS (PocketTTS)" : 34.28125
+      },
+      "cpuPercent" : 22.799999999999994,
+      "gpuMemoryMB" : 2246.921875,
+      "memoryMB" : 581.41031646728516,
+      "thermal" : "Serious"
+    },
+    "models" : {
+      "allReady" : true,
+      "llm" : "downloaded",
+      "stt" : "downloaded",
+      "tts" : "downloaded"
+    },
+    "net" : {
+      "blockedAttempts" : 0,
+      "blockedHosts" : {
+
+      },
+      "offline" : false
+    },
+    "pipeline" : {
+      "currentResponse" : "",
+      "currentTranscript" : "What is two plus two?",
+      "error" : "",
+      "history" : [
+        {
+          "role" : "user",
+          "text" : "What is two plus two?"
+        },
+        {
+          "role" : "assistant",
+          "text" : "Two plus two is four! 🌟"
+        }
+      ],
+      "isReady" : true,
+      "lastAssistant" : "Two plus two is four! 🌟",
+      "lastTTSInput" : "Two plus two is four!",
+      "loadingStatus" : "",
+      "partialTranscript" : "",
+      "replacementCharCount" : 0,
+      "state" : "listening"
+    },
+    "ui" : {
+      "controls" : [
+        {
+          "enabled" : true,
+          "id" : "pipeline.mic",
+          "invocations" : 0,
+          "kind" : "action"
+        },
+        {
+          "enabled" : true,
+          "id" : "pipeline.reset",
+          "invocations" : 0,
+          "kind" : "action"
+        }
+      ]
+    },
+    "uptime" : 105.40608704090118
+  },
+  "startMs" : 15439025.381541001
+}

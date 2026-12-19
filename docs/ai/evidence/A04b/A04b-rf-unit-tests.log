@@ -1,0 +1,55 @@
+lint-logging OK
+lint-controls OK
+Test Case '-[VolocalTests.GGUFMetadataModelTests testDefaultModelMetadataIsReadOnceAndCached]' passed (0.781 seconds).
+Test Case '-[VolocalTests.GGUFMetadataModelTests testDevModelsEachGetAWorkingTemplateWithoutUserChoice]' passed (1.627 seconds).
+Test Case '-[VolocalTests.GGUFMetadataModelTests testForcedWrongPresetIsDetected]' passed (0.191 seconds).
+Test Case '-[VolocalTests.GGUFMetadataModelTests testHostileFilesAreRejectedWithoutCrashing]' passed (0.011 seconds).
+Test Case '-[VolocalTests.GGUFMetadataModelTests testKnownExactTemplateAgreesWithJinjaAndOthersAreNotExact]' passed (1.001 seconds).
+Test Case '-[VolocalTests.GGUFMetadataModelTests testLLMManagerAutoSelectsGGUFTemplateOnLoad]' passed (1.187 seconds).
+Test Case '-[VolocalTests.GGUFMetadataModelTests testQwen35GGUFTemplateGolden]' passed (1.253 seconds).
+Test Case '-[VolocalTests.GGUFMetadataModelTests testSelectionPicksJinjaForQwen35AndVerifiesMarkers]' passed (1.218 seconds).
+	 Executed 8 tests, with 0 failures (0 unexpected) in 7.270 (7.273) seconds
+Test Case '-[VolocalTests.GGUFTemplateTests testBosTokenRendersIntoPromptAndSuppressesTokenizerBos]' passed (0.004 seconds).
+2026-12-19 12:36:57.647121-0700 Volocal[2307:198843] [tmpl] [tmpl] gguf render failed: Parser error: Unexpected token for primary expression: closeStatement; falling back to preset chatml
+Test Case '-[VolocalTests.GGUFTemplateTests testBrokenTemplateFallsBackToChatMLRender]' passed (0.003 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testEnableThinkingKwargIsDerivedAndRouted]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testFingerprintIsStableAndWhitespaceTrimmed]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testFitInputFramesForGGUFTemplateMatchPresetOverhead]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testJinjaChatMLEqualsPresetGolden]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testMarkerExtraction]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testNormaliseAndFoldSystem]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testNoTemplateYieldsNoGGUFTemplate]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testPrefillWithThinkingOnAppendsAfterGenerationPrompt]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testRaiseExceptionInTemplateFallsBack]' passed (0.004 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testSelectionPrefersJinjaThenFallsBackToPresetThenChatML]' passed (0.002 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testSentinelContinuationForGGUFTemplate]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testSniffPreset]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testStopWordsIncludeEosAndKnownTurnEnders]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testStoreKeyIsContainerRelative]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testStrictAlternationRetriesNormalisedNotChatML]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testTemplateWithoutKwargHasNoThinkPolicy]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testUserTextCannotInjectControlTokensIntoGGUFTemplates]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testVerifyFlagsMarkersThatAreNotSingleTokens]' passed (0.001 seconds).
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.021 (0.024) seconds
+Test Case '-[VolocalTests.GGUFValidatorTests testByteFlipsNeverCrash]' passed (0.022 seconds).
+Test Case '-[VolocalTests.GGUFValidatorTests testEveryTruncationOfARealHeaderIsRejectedWithoutCrashing]' passed (0.005 seconds).
+Test Case '-[VolocalTests.GGUFValidatorTests testRejectsBadMagicVersionAndSmallFiles]' passed (0.002 seconds).
+Test Case '-[VolocalTests.GGUFValidatorTests testRejectsHugeCounts]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFValidatorTests testRejectsHugeStringAndTruncatedString]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFValidatorTests testRejectsMissingArchitectureAndDuplicateKeys]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFValidatorTests testRejectsTensorOutsideFile]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFValidatorTests testStringArraysAreWalkedAndBounded]' passed (0.005 seconds).
+Test Case '-[VolocalTests.GGUFValidatorTests testTensorInsideFileIsAccepted]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFValidatorTests testValidMinimalFileIsAccepted]' passed (0.000 seconds).
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.037 (0.039) seconds
+Test Case '-[VolocalTests.ModelSentinelTests testCleanEndLeavesNothingPending]' passed (0.003 seconds).
+Test Case '-[VolocalTests.ModelSentinelTests testCompletedCallBetweenStaleLaunchesResetsTheCount]' passed (0.006 seconds).
+Test Case '-[VolocalTests.ModelSentinelTests testMetaReadBeforeLoadDoesNotWipeLoadCrashCount]' passed (0.005 seconds).
+Test Case '-[VolocalTests.ModelSentinelTests testOtherPathsAreIndependent]' passed (0.003 seconds).
+Test Case '-[VolocalTests.ModelSentinelTests testOverlappingPathsKeepSeparatePending]' passed (0.003 seconds).
+Test Case '-[VolocalTests.ModelSentinelTests testStaleSentinelIsCountedAndTwoConsecutiveMarkBad]' passed (0.004 seconds).
+Test Case '-[VolocalTests.ModelSentinelTests testTrustedGuardIgnoresBadVerdict]' passed (0.005 seconds).
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.028 (0.029) seconds
+	 Executed 45 tests, with 0 failures (0 unexpected) in 7.356 (7.367) seconds
+	 Executed 45 tests, with 0 failures (0 unexpected) in 7.356 (7.367) seconds
+** TEST SUCCEEDED **

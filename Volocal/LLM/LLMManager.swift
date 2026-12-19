@@ -53,6 +53,13 @@ final class LLMManager: ObservableObject {
     /// GGUF/Jinja). Default: the Qwen3 preset with thinking off (empty think block), the shipped model's mode.
     var template: ChatTemplate = ChatTemplates.qwen3
     var thinking: ThinkingMode = .off
+    /// True (default) = the template comes from the loaded GGUF (A04b) with no user choice; a user-chosen
+    /// preset (`set_template`, S02) turns it off.
+    var autoTemplate = true
+    /// Metadata and template choice for the loaded GGUF (nil until a model with metadata is loaded).
+    private(set) var ggufMeta: GGUFMetadata?
+    private(set) var templateSelection: TemplateSelection?
+    private var loadedPath: String?
     /// Stop strings in force (template + EOS), `[tmpl]` log and `state.llm`.
     var stopWords: [String] { StopWords.collect(template: template) }
     /// Think-block characters removed from the last turn (`[think] stripped chars=`).
@@ -78,16 +85,69 @@ final class LLMManager: ObservableObject {
     }
 
     func loadModel(path: String, contextSize: UInt32 = 2048) async throws {
-        llamaContext = try LlamaContext.create(path: path, contextSize: contextSize)
+        var o = LlamaLoadOptions()
+        o.contextSize = contextSize
+        try await loadModel(path: path, options: o)
     }
 
-    func loadModel(path: String, options: LlamaLoadOptions) async throws {
-        llamaContext = try LlamaContext.create(path: path, options: options)
+    /// `trusted` = the shipped default or a catalog model (R3-24): never permanently blocked by the sentinel.
+    /// A bad verdict or a stale load sentinel makes the load retry ONCE with a smaller n_ctx/n_ubatch; a
+    /// thrown error on the first trusted attempt is also retried once the same way. Untrusted files
+    /// (imports) stay hard-blocked after 2 consecutive stale launches.
+    func loadModel(path: String, options: LlamaLoadOptions, trusted: Bool = true) async throws {
+        // Untrusted-file rule (A04b): structural validation and the cached, sentinel-guarded metadata read come
+        // BEFORE the weights are loaded; a corrupt file never reaches the full llama load. Both run off the
+        // MainActor.
+        let meta = try await Task.detached { try GGUFInfoStore.shared.metadata(path: path, trusted: trusted) }.value
+        var opts = options
+        let sentinel = ModelSentinel.shared
+        if trusted, sentinel.isBad(path) || sentinel.consecutive(path, op: "loading") >= 1 {
+            opts = Self.reducedOptions(options)
+            sentinel.clearVerdict(path: path)
+            logger.warning("[llm.load] previous launch died loading this model: retry with n_ctx=\(opts.contextSize) n_ubatch=\(opts.nUBatch)")
+        }
+        func attempt(_ o: LlamaLoadOptions) async throws -> LlamaContext {
+            try await Task.detached { try sentinel.guarded(op: "loading", path: path, enforce: !trusted) { try LlamaContext.create(path: path, options: o) } }.value
+        }
+        do {
+            llamaContext = try await attempt(opts)
+        } catch where trusted && opts.contextSize == options.contextSize {
+            let r = Self.reducedOptions(options)
+            logger.warning("[llm.load] load failed (\(error.localizedDescription)): retry once with n_ctx=\(r.contextSize) n_ubatch=\(r.nUBatch)")
+            llamaContext = try await attempt(r)
+        }
+        if loadedPath != path { autoTemplate = true }   // a user-chosen preset belongs to the previous model
+        ggufMeta = meta
+        loadedPath = path
+        if autoTemplate { await selectGGUFTemplate() }
+    }
+
+    nonisolated static func reducedOptions(_ o: LlamaLoadOptions) -> LlamaLoadOptions {
+        var r = o
+        r.contextSize = max(512, min(o.contextSize, 1024))
+        r.nUBatch = min(o.nUBatch, 64)
+        r.nBatch = min(o.nBatch, 256)
+        return r
+    }
+
+    /// Picks the template for the loaded model from its GGUF (exact llama template, Jinja, sniffed preset,
+    /// ChatML), each checked against the model's own tokenizer (R3-22), and persists the verdict.
+    func selectGGUFTemplate() async {
+        guard let meta = ggufMeta, let ctx = llamaContext else { return }
+        let sel = await GGUFTemplateRenderer.select(meta: meta) { await ctx.tokenize($0, addSpecial: false).count }
+        template = sel.template
+        templateSelection = sel
+        autoTemplate = true
+        if let p = loadedPath { GGUFInfoStore.shared.saveVerdict(sel.verdict, path: p) }
+        logger.info("[tmpl] auto id=\(sel.template.id) source=\(sel.source) ok=\(sel.verdict.ok) thinking_policy=\(String(describing: sel.template.thinkingPolicy))")
     }
 
     func unloadModel() {
         stopGeneration()
         llamaContext = nil
+        ggufMeta = nil
+        templateSelection = nil
+        loadedPath = nil
     }
 
     /// `llama_model_size` of the loaded model in bytes (0 when none is loaded).

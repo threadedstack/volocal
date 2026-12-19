@@ -12,6 +12,7 @@ enum HarnessCommands {
         installed = true
         let h = Harness.shared
         HarnessCommandsCore.install(pipeline: pipeline)
+        HarnessCommandsGGUF.install(pipeline: pipeline)
 
         h.registerState("models") {
             var out: [String: Any] = ["allReady": modelManager.allModelsReady]
@@ -63,6 +64,11 @@ enum HarnessCommands {
                 "tokensPerSecond": llm.tokensPerSecond,
                 "error": llm.error ?? "",
                 "template": llm.template.id,
+                "autoTemplate": llm.autoTemplate,
+                "templateSource": llm.templateSelection?.source ?? "",
+                "templateRenderFailures": GGUFTemplateRenderer.renderFailures,
+                "lastTemplateRenderFailure": GGUFTemplateRenderer.lastRenderFailure,
+                "templateVerified": llm.templateSelection?.verdict.ok ?? false,
                 "thinking": llm.thinking.rawValue,
                 "stopWords": llm.stopWords,
                 "lastThinkStripped": llm.lastThinkStripped,
@@ -269,7 +275,14 @@ enum HarnessCommands {
         h.register("last_prompt") { _ in ["lastPrompt": pipeline.llmManager.lastPrompt] }
         h.register("render_prompt") { args in
             let id = (args["templateId"] as? String) ?? ChatTemplates.defaultID
-            guard let t = ChatTemplates.preset(id) else { throw HarnessError("unknown template \(id)") }
+            let t: ChatTemplate
+            if id == ChatTemplates.ggufID || id == "auto" {   // A04b: the loaded model's GGUF-derived template
+                guard let sel = pipeline.llmManager.templateSelection else { throw HarnessError("no GGUF template selected (model not loaded)") }
+                t = sel.template
+            } else {
+                guard let p = ChatTemplates.preset(id) else { throw HarnessError("unknown template \(id)") }
+                t = p
+            }
             let mode = ThinkingMode(rawValue: (args["thinking"] as? String) ?? "off") ?? .off
             let raw = (args["messages"] as? [[String: Any]]) ?? []
             let msgs: [ChatMessage] = try raw.map { m in
@@ -307,8 +320,13 @@ enum HarnessCommands {
         h.register("set_template") { args in
             let llm = pipeline.llmManager
             if let id = args["templateId"] as? String {
-                guard let t = ChatTemplates.preset(id) else { throw HarnessError("unknown template \(id)") }
-                llm.template = t
+                if id == "auto" || id == ChatTemplates.ggufID {
+                    await llm.selectGGUFTemplate()   // back to the GGUF-derived template (A04b)
+                } else {
+                    guard let t = ChatTemplates.preset(id) else { throw HarnessError("unknown template \(id)") }
+                    llm.template = t
+                    llm.autoTemplate = false
+                }
             }
             if let m = (args["thinking"] as? String).flatMap(ThinkingMode.init(rawValue:)) { llm.thinking = m }
             return ["templateId": llm.template.id, "thinking": llm.thinking.rawValue, "stops": llm.stopWords] as [String: Any]

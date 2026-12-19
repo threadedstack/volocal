@@ -30,6 +30,9 @@ packages:
   FluidAudio:
     url: https://github.com/fikrikarim/FluidAudio.git
     branch: main
+  swift-jinja:
+    url: https://github.com/huggingface/swift-jinja.git
+    from: "3.0.0"
 
 targets:
   Volocal:
@@ -54,6 +57,8 @@ targets:
         product: LlamaSwift
       - package: FluidAudio
         product: FluidAudio
+      - package: swift-jinja
+        product: Jinja
     info:
       path: Volocal/Info.plist
       properties:

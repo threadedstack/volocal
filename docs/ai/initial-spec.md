@@ -153,3 +153,5 @@ A lock-free or throttled (~30 Hz) RMS level (`Float`, normalized to `0.0...1.0`)
 - `-VolocalOffline 1` kills all URLSession traffic in-process (`blockedAttempts`/`blockedHosts` in `state.net`); a boot with models on disk must record 0.
 - Hosted unit tests never load models or start the harness (`Harness.isTestHost`).
 - Dev-only models for per-architecture checks: `scripts/dev-models.json` + `scripts/fetch-dev-models.sh` (on-device `fetch_model`, SHA-256 verified). `CONFIG=Perf` selects the optimised Debug-flavoured build.
+
+- A04b decision: the chat template is taken from the loaded GGUF automatically (swift-jinja first; `llama_chat_apply_template` only for exactly-known templates; then sniffed preset; then ChatML), verified by tokenizing its control markers with the model's own vocab; GGUFs are structurally validated in Swift and read under a crash-loop sentinel before llama sees them; metadata is cached and not re-read at launch. Qwen3.5 thinking is the template's `enable_thinking` kwarg (on opens `<think>` in the prompt).

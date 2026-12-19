@@ -1,0 +1,91 @@
+{
+  "cmd" : "gguf_probe",
+  "endMs" : 15490128.120457999,
+  "id" : "c17977082817657",
+  "launch" : "20261219-122205-0b11",
+  "ok" : true,
+  "result" : {
+    "alive" : true,
+    "results" : [
+      {
+        "accepted" : false,
+        "error" : "llamaRejected",
+        "kind" : "unknown-arch",
+        "message" : "The model could not be loaded (unsupported architecture or corrupt data)",
+        "ms" : 10.232374999672174
+      },
+      {
+        "accepted" : false,
+        "error" : "tooManyKeys(1152921504606846976)",
+        "kind" : "huge-kv-count",
+        "message" : "Implausible metadata count (1152921504606846976)",
+        "ms" : 1.0521249994635582
+      },
+      {
+        "accepted" : false,
+        "error" : "tooManyTensors(1152921504606846976)",
+        "kind" : "huge-tensor-count",
+        "message" : "Implausible tensor count (1152921504606846976)",
+        "ms" : 0.33920899964869022
+      },
+      {
+        "accepted" : false,
+        "error" : "stringTooLong(1099511627776)",
+        "kind" : "huge-string",
+        "message" : "Metadata string of 1099511627776 bytes exceeds the limit",
+        "ms" : 0.31241600029170513
+      },
+      {
+        "accepted" : false,
+        "error" : "tensorOutOfBounds(\"blk.0.attn_q.weight\")",
+        "kind" : "tensor-out-of-bounds",
+        "message" : "Tensor blk.0.attn_q.weight lies outside the file",
+        "ms" : 0.39266700111329556
+      },
+      {
+        "accepted" : false,
+        "error" : "badMagic",
+        "kind" : "bad-magic",
+        "message" : "Not a GGUF file (bad magic)",
+        "ms" : 0.38491700030863285
+      },
+      {
+        "accepted" : false,
+        "error" : "unsupportedVersion(99)",
+        "kind" : "bad-version",
+        "message" : "Unsupported GGUF version 99",
+        "ms" : 1.2695420011878014
+      },
+      {
+        "accepted" : false,
+        "error" : "truncated",
+        "kind" : "truncated-real",
+        "message" : "File is truncated or its header is corrupt",
+        "ms" : 0.49787499941885471
+      },
+      {
+        "accepted" : false,
+        "error" : "unsupportedVersion(4294967295)",
+        "kind" : "corrupt-header-real",
+        "message" : "Unsupported GGUF version 4294967295",
+        "ms" : 0.23970800079405308
+      },
+      {
+        "accepted" : false,
+        "error" : "tooSmall",
+        "kind" : "empty",
+        "message" : "File is too small to be a GGUF model",
+        "ms" : 0.18962500058114529
+      },
+      {
+        "accepted" : false,
+        "error" : "tooSmall",
+        "kind" : "tiny",
+        "message" : "File is too small to be a GGUF model",
+        "ms" : 0.19320799969136715
+      }
+    ],
+    "sentinelPending" : false
+  },
+  "startMs" : 15490084.644166
+}
