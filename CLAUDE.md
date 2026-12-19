@@ -7,10 +7,10 @@
 
 ## Project
 - Fork of `fikrikarim/volocal` → `origin` = `github.com/threadedstack/volocal`. Swift / SwiftUI / XcodeGen (`project.yml`), iOS 17+.
-- Base spec: `temp/initial-spec.md` (gitignored). Amendments below **override** it.
+- Base spec: `docs/ai/initial-spec.md`. Amendments below **override** it.
 - Reference implementation to borrow from: **PocketPal AI** (`a-ghorbani/pocketpal-ai`), cloned at `../pocketpal-ai` (React Native/TS). Port its ideas/features into native Swift — model management/downloads (HF), chat templates, completion params, persona/"pals" system prompts, remote-server support, etc.
 
-## Spec amendments (already merged into `temp/initial-spec.md` rev 2 — keep that file updated with every new decision)
+## Spec amendments (already merged into `docs/ai/initial-spec.md` rev 2 — keep that file updated with every new decision)
 0. **Core focus: ALL AI (STT, LLM, TTS) runs locally on the iPhone.** Remote LLM is optional/secondary with local fallback.
 1. **LAN = Tailscale, configurable.** Remote-LLM endpoint is fully user-configurable; default targets the Mac on the tailnet. Nodes: Mac `lances-macbook-pro` = `100.119.72.125`; iPhone `iphone-13-pro-max` = `100.94.211.17`.
 2. **Persona prompt is user-customizable** (editable in Settings, persisted, with reset-to-default; support multiple saved personas à la PocketPal pals). The mood-tag instruction must still be enforced/appended so the face keeps working.
