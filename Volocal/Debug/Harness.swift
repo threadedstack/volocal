@@ -51,6 +51,8 @@ final class Harness {
 
     func start() {
         guard pollTask == nil else { return }
+        // Unattended device sessions must never hit auto-lock (devicectl can't unlock).
+        UIApplication.shared.isIdleTimerDisabled = true
         logger.info("HARNESS started root=\(self.root.path, privacy: .public)")
         cleanOutbox()
         pollTask = Task { [weak self] in

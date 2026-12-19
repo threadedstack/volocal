@@ -1,6 +1,6 @@
 # Project Spec: Volocal Fork — On-Device Voice Companion with Expressive Robot Face
 
-> Revision 2 (2026-12-19). Supersedes revision 1. Fork: `threadedstack/volocal` (from `fikrikarim/volocal`).
+> Revision 3.2 (2026-12-19, plan review rounds 1-3). Supersedes revision 2. Fork: `threadedstack/volocal` (from `fikrikarim/volocal`).
 
 ## 1. Objective
 Turn Volocal (Swift, SwiftUI, XcodeGen, iOS 17+) into an offline-first conversational AI companion with an expressive robot face, running **all AI on the iPhone**.
@@ -16,7 +16,8 @@ Turn Volocal (Swift, SwiftUI, XcodeGen, iOS 17+) into an offline-first conversat
 ## 2. Constraints & Target Hardware
 * **Target device:** iPhone 13 Pro Max (A15 Bionic, **6 GB RAM**, iPhone14,3). It is connected and paired for development. A physical device is required because the Neural Engine isn't available in the Simulator. Budget model memory so STT, LLM and TTS can all stay loaded at once.
 * **Toolchain:** iOS 17+, Xcode 16+, XcodeGen (installed), fastlane via Bundler.
-* **No `WKWebView`:** Don't embed JavaScript or HTML face libraries. The face is pure SwiftUI `Canvas` / `TimelineView` with no heap allocations per frame, so it doesn't compete with the LLM's memory.
+* **No `WKWebView`:** Don't embed JavaScript or HTML face libraries. The face is pure SwiftUI `Canvas` / `TimelineView` with no heap growth and bounded transient allocation per frame (allocs/frame within a small measured budget over an empty-Canvas baseline), so it doesn't compete with the LLM's memory. The face view depends only on `FaceController` and `AudioLevels`, never on per-token published text.
+* **Memory (rev 3):** the app carries the `com.apple.developer.kernel.increased-memory-limit` entitlement; the usable ceiling is measured as `phys_footprint + os_proc_available_memory()` on the entitled build, models that would exceed 85% of it are `wontFit` with no override, and a load-in-progress sentinel guards against crash loops. `n_ubatch` is a memory parameter (128 for vocabularies over 150k tokens) because the logit buffer dominates hybrid-model overhead; quantized KV is used only with flash attention enabled and only where it saves meaningfully. A barge-in cancels the LLM and TTS but must not reset the speech recognizer mid-utterance, so the user's interrupting words are kept. Recurrent/hybrid models restore a saved system-prompt state each turn instead of re-prefilling. A ThermalGovernor reduces face frame rate and LLM limits under `.fair`/`.serious` thermal state. Rev 3.2: thermal levers are face frame rate, shorter replies, serialized TTS/LLM work, VAD-gated STT and screen dimming (never a runtime n_ctx change); the mood instruction lists ALL moods for every model (small models included); the saved prefix state is rolling per turn with a bounded voice-mode history; TTS must stay real-time (no underrun, inter-segment gap p95 <= 150 ms) while the LLM decodes on the GPU; a mid-stream remote stall is detected on token inter-arrival (about 1.5 s) and the local continuation is prefilled while queued audio plays; echo-sourced end-of-utterance text must never start a turn; a model is marked bad only after repeated load-crash evidence, never the default.
 * **Offline by default:** The app must boot and hold full conversations in Airplane Mode: no cloud keys and no required network calls. Network is used only for optional model downloads and the optional remote LLM.
 
 ## 3. Repository Additions & Modifications
@@ -71,9 +72,13 @@ struct LLMConfig: Codable {
     var remote: RemoteServerConfig = .init()
 }
 
+/// rev 3: typed events so the router can restart/continue a turn and the pipeline can reset downstream parser state.
+enum LLMEvent { case token(String); case reset(ResetReason); case routeChanged(to: String); case reasoning }
+enum ResetReason { case restart, continue }   // rev 3.1: restart clears everything; continue keeps queued text/SentenceBuffer and resets only ThinkFilter + MoodTagParser. `.reasoning` is a signal only: never spoken, parsed or stored in history.
+
 protocol LLMBackend: AnyObject {
     var isReady: Bool { get }
-    func streamResponse(messages: [ChatMessage], params: SamplingParams) -> AsyncThrowingStream<String, Error>
+    func streamResponse(messages: [ChatMessage], params: SamplingParams) -> AsyncThrowingStream<LLMEvent, Error>
     func cancel()
 }
 ```
@@ -82,7 +87,7 @@ protocol LLMBackend: AnyObject {
 * **Customizable thinking LLM.** Users choose the active on-device model from downloaded or imported GGUFs, and can tune sampling settings for each model or persona (PocketPal-style). For remote, users edit the endpoint and model name, and can fetch available models from `GET {baseURL}/models`.
 * **Remote server (optional, configurable).** Reached over **Tailscale**, not a `192.168.x.x` LAN. The default base URL is the Mac's tailnet IP `100.119.72.125` (MagicDNS `lances-macbook-pro`), and the user can fully edit it (host, port, path, key, model, timeout). Settings include a "Test connection" button.
 * **`RemoteOpenAIProvider`:** uses native `URLSession.bytes(for:)` to read Server-Sent Events (`POST {baseURL}/chat/completions`, `stream: true`). Cancels cleanly on barge-in.
-* **Fallback coordinator:** in `remotePreferredWithLocalFallback` mode, if connecting or the first token takes longer than `timeoutSeconds`, cancel the HTTP request immediately, show a subtle status indicator and retry the turn on `LocalLlamaProvider`. The on-device model stays loaded so fallback is instant.
+* **Fallback coordinator:** in `remotePreferredWithLocalFallback` mode, if connecting or the first token takes longer than `timeoutSeconds`, cancel the HTTP request immediately, show a subtle status indicator (always visible on the face, not only in the drawer) and retry the turn on `LocalLlamaProvider`. The budget is time to the first non-empty content delta (reasoning deltas use a longer budget); any pre-first-content failure including HTTP 4xx falls back; a stream that ends without `[DONE]`/`finish_reason` is a midstream failure; mid-turn failure continues locally from all emitted text via an open assistant turn, kept out of history. The on-device model stays loaded so fallback is instant.
 
 ### B. Personas (customizable system prompt)
 * Users can create, edit, duplicate, delete and select personas in Settings. Each persona has a name, a prompt and optional model and sampling overrides. Personas are persisted locally.
@@ -93,11 +98,12 @@ protocol LLMBackend: AnyObject {
 
 ### C. `MoodTagParser`
 Sits between the `LLMBackend` token stream and `SentenceBuffer`, so mood tags never reach `PocketTTS`:
-1. Buffer the start of each assistant turn, up to ~32 characters or until `]`.
-2. Match `^\s*\[mood:([a-z_]+)(?::([1-3]))?\]\s*`. Accept synonyms and aliases (for example `joyful`→`happy`, `mad`→`angry`); unknown words map to the closest mood or `.neutral`.
+1. Buffer the start of each assistant turn only while the text is whitespace or a prefix of `[mood`, up to ~32 characters or until `]`; release immediately on the first non-matching character. The local backend prefills the assistant turn with `[mood:` to force the tag.
+2. Match `^\s*\[mood:([a-z_]+)(?::([1-3]))?\]\s*`. Accept synonyms and aliases (for example `cheerful`→`happy`, `mad`→`angry`); unknown words map to the closest mood or `.neutral`.
 3. If it matches, send the `Mood` and intensity to `FaceController` and remove the tag before passing the rest to `SentenceBuffer`.
 4. If no valid tag appears within the buffer limit, flush the text unchanged with `.neutral`, so speech isn't delayed.
-5. Watch for `[mood:…]` tags in the middle of the stream too: remove them and trigger expression changes timed to where they fall in the spoken text.
+5. Watch for `[mood:…]` tags in the middle of the stream too: remove them and trigger expression changes timed to where they fall in the spoken text. Mood events share an ordered queue with spoken segments and fire when the segment's audio begins playing; a trailing tag fires after the preceding segment finishes.
+6. Malformed tag variants (`[happy]`, `**[mood: x]**`, `[mood:very happy]`) are swallowed (resolved to the closest mood or neutral) and never spoken; history keeps the tagged raw form for the LLM and the clean form for the UI.
 
 ### D. Audio Level Tap (`SharedAudioEngine`)
 A lock-free or throttled (~30 Hz) RMS level (`Float`, normalized to `0.0...1.0`) taken from:
@@ -123,7 +129,7 @@ A lock-free or throttled (~30 Hz) RMS level (`Float`, normalized to `0.0...1.0`)
 
   Each mood has a parametric `ExpressionParams` definition. Pipeline phase is layered on top of mood, and mood can go up or down with intensity 1–3.
 * **Expression parameters** (per eye where useful): eye width and height, roundness/corner radius, upper and lower lid curve, lid angle (tilt), brow position and angle, pupil/iris size, gaze offset, how fast and how often to blink, squash/stretch, wobble/tremble, glow strength, color tint, and a mouth or visor line (curve, openness, width). Optional extras per mood: tears, blush, sparkles/hearts, sweat drop, "Zzz", question mark, anger mark.
-* **Transitions:** blend smoothly between `ExpressionParams` with spring or ease-out curves (about 150–400 ms, varying by mood). Moods are layered as base mood, then pipeline phase, then short reactions (blink, double-take, wince). Idle micro-movements continue during every mood.
+* **Transitions:** blend smoothly between `ExpressionParams` with spring or ease-out curves (about 150–400 ms, varying by mood). Moods are layered as base mood, then pipeline phase, then short reactions (blink, double-take, wince). Reaction triggers: a mood change to surprised/amazed/scared fires a double-take, a barge-in fires a wince, a consumed end-of-utterance fires a small nod; blinks are periodic and on interruption. Idle micro-movements continue during every mood.
 * **Renderer (`RobotFaceView`):**
   * Pure black `#000000` background (saves power on the OLED screen and blends with the bezel).
   * High-contrast glowing shapes in a configurable accent color (default cyan/white), drawn inside `TimelineView(.animation)`.
