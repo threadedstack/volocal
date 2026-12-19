@@ -1,0 +1,144 @@
+{
+  "cmd" : "state",
+  "endMs" : 14209237.194375001,
+  "id" : "c179770700013291",
+  "launch" : "20261219-120304-6c85",
+  "ok" : true,
+  "result" : {
+    "audio" : {
+      "aecActive" : false,
+      "engineRunning" : true,
+      "inputCaptureActive" : false,
+      "inputTapCount" : 0,
+      "inputTapInstalled" : false,
+      "isReconfiguring" : false,
+      "isSpeaking" : false,
+      "micPermission" : "granted",
+      "needsRestart" : false,
+      "playbackEpoch" : 0,
+      "queuedBuffers" : 0,
+      "restartCount" : 0
+    },
+    "fetch" : {
+      "active" : [
+
+      ]
+    },
+    "launch" : {
+      "config" : "Debug",
+      "id" : "20261219-120304-6c85",
+      "inflight" : [
+        "state"
+      ],
+      "logSink" : {
+        "dropped" : 0,
+        "failedWrites" : 0,
+        "file" : "20261219-120304-6c85.log",
+        "linesWritten" : 20,
+        "pending" : 0
+      },
+      "offline" : true,
+      "pendingOutbox" : 0,
+      "testHost" : false
+    },
+    "llm" : {
+      "contextSize" : 2048,
+      "error" : "",
+      "isGenerating" : false,
+      "isInactive" : false,
+      "isModelLoaded" : true,
+      "lastPrompt" : "",
+      "lastReason" : "",
+      "lastResignIdle" : true,
+      "lastResignWaitMs" : 0,
+      "lastStopMatched" : "",
+      "lastThinkStripped" : 0,
+      "lastTokenCount" : 0,
+      "lastTurnID" : 0,
+      "maxTokens" : 512,
+      "resignCount" : 0,
+      "stopWords" : [
+        "<|im_end|>",
+        "<|endoftext|>"
+      ],
+      "supersededCount" : 0,
+      "template" : "qwen3",
+      "thinking" : "off",
+      "tokensPerSecond" : 0
+    },
+    "memory" : {
+      "availableMB" : 3518.6999999999998,
+      "bootCeilingMB" : 4096,
+      "bootPeakMB" : 577.39999999999998,
+      "bootPeakPass" : true,
+      "bootPeakPctOfCeiling" : 14.1,
+      "ceilingMB" : 4096,
+      "components" : {
+        "llm" : 134.90000000000001,
+        "stt" : 106.90000000000001,
+        "tts" : 324.80000000000001
+      },
+      "entitled" : true,
+      "footprintMB" : 577.29999999999995,
+      "llmModelSizeMB" : 1255.7,
+      "noLLMCeilingMB" : 4096,
+      "physicalMemoryMB" : 5639.8999999999996
+    },
+    "metrics" : {
+      "components" : {
+        "LLM (llama.cpp)" : 134.93855285644531,
+        "STT (Parakeet EOU)" : 105.53154754638672
+      },
+      "cpuPercent" : 23.299999999999994,
+      "gpuMemoryMB" : 2245.75,
+      "memoryMB" : 577.28527069091797,
+      "thermal" : "Serious"
+    },
+    "models" : {
+      "allReady" : true,
+      "llm" : "downloaded",
+      "stt" : "downloaded",
+      "tts" : "downloaded"
+    },
+    "net" : {
+      "blockedAttempts" : 0,
+      "blockedHosts" : {
+
+      },
+      "offline" : true
+    },
+    "pipeline" : {
+      "currentResponse" : "",
+      "currentTranscript" : "",
+      "error" : "",
+      "history" : [
+
+      ],
+      "isReady" : true,
+      "lastAssistant" : "",
+      "lastTTSInput" : "",
+      "loadingStatus" : "",
+      "partialTranscript" : "",
+      "replacementCharCount" : 0,
+      "state" : "idle"
+    },
+    "ui" : {
+      "controls" : [
+        {
+          "enabled" : true,
+          "id" : "pipeline.mic",
+          "invocations" : 0,
+          "kind" : "action"
+        },
+        {
+          "enabled" : true,
+          "id" : "pipeline.reset",
+          "invocations" : 0,
+          "kind" : "action"
+        }
+      ]
+    },
+    "uptime" : 16.804985046386719
+  },
+  "startMs" : 14209233.748082999
+}

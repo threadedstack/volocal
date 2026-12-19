@@ -31,6 +31,7 @@ Based on the existing `Volocal/` structure:
   * `LocalLlamaProvider.swift` (REFACTOR): wraps the existing `LlamaContext` / `LLMManager`. Swappable models, chat templates and sampling settings.
   * `RemoteOpenAIProvider.swift` (NEW): streaming client (Server-Sent Events) for OpenAI-compatible servers reached over Tailscale.
   * `ChatTemplates.swift` (NEW, from PocketPal): picks a template from GGUF metadata or a preset (ChatML, Llama 3, Gemma, Phi, Qwen, Mistral …).
+    * Decision (A04): presets are hard-coded; thinking is a per-model `ThinkingPolicy` (Qwen empty `<think>\n\n</think>\n\n` prefill when off). Output always passes a stop-string matcher and a streaming `ThinkFilter`, so reasoning never reaches TTS, the face or history. Control-token strings in persona/user/assistant text are neutralised before rendering; BOS is never doubled.
 * `Models/`:
   * `ModelRegistry.swift` / `UnifiedModelManager.swift` (EXTEND, from PocketPal): a list of recommended GGUF models sized for 6 GB, Hugging Face search and download with progress, resume and delete, importing a local GGUF, and an active-model setting.
 * `Persona/` (NEW, from PocketPal "pals"):

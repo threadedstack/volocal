@@ -1,0 +1,152 @@
+{
+  "cmd" : "state",
+  "endMs" : 14107984.902040999,
+  "id" : "c179770689926919",
+  "launch" : "20261219-120016-2253",
+  "ok" : true,
+  "result" : {
+    "audio" : {
+      "aecActive" : false,
+      "engineRunning" : true,
+      "inputCaptureActive" : false,
+      "inputTapCount" : 0,
+      "inputTapInstalled" : false,
+      "isReconfiguring" : false,
+      "isSpeaking" : false,
+      "micPermission" : "granted",
+      "needsRestart" : false,
+      "playbackEpoch" : 0,
+      "queuedBuffers" : 0,
+      "restartCount" : 0
+    },
+    "fetch" : {
+      "active" : [
+
+      ]
+    },
+    "launch" : {
+      "config" : "Debug",
+      "id" : "20261219-120016-2253",
+      "inflight" : [
+        "state"
+      ],
+      "logSink" : {
+        "dropped" : 0,
+        "failedWrites" : 0,
+        "file" : "20261219-120016-2253.log",
+        "linesWritten" : 42,
+        "pending" : 0
+      },
+      "offline" : false,
+      "pendingOutbox" : 0,
+      "testHost" : false
+    },
+    "llm" : {
+      "contextSize" : 2048,
+      "error" : "",
+      "isGenerating" : false,
+      "isInactive" : false,
+      "isModelLoaded" : true,
+      "lastPrompt" : "<|im_start|>system\nYou are Volocal, a helpful voice assistant running entirely on-device. Keep responses concise and conversational — typically 1-3 sentences. You're speaking out loud, so avoid markdown, code blocks, or lists. Be friendly, direct, and natural.<|im_end|>\n<|im_start|>user\nWhat is two plus two?<|im_end|>\n<|im_start|>assistant\n<think>\n\n<\/think>\n\n",
+      "lastReason" : "eog",
+      "lastResignIdle" : true,
+      "lastResignWaitMs" : 0,
+      "lastStopMatched" : "",
+      "lastThinkStripped" : 0,
+      "lastTokenCount" : 21,
+      "lastTurnID" : 1,
+      "maxTokens" : 512,
+      "resignCount" : 0,
+      "stopWords" : [
+        "<|im_end|>",
+        "<|endoftext|>"
+      ],
+      "supersededCount" : 0,
+      "template" : "qwen3",
+      "thinking" : "off",
+      "tokensPerSecond" : 11.20665189756493
+    },
+    "memory" : {
+      "availableMB" : 3516.0999999999999,
+      "bootCeilingMB" : 4096,
+      "bootPeakMB" : 581.70000000000005,
+      "bootPeakPass" : true,
+      "bootPeakPctOfCeiling" : 14.199999999999999,
+      "ceilingMB" : 4096,
+      "components" : {
+        "llm" : 123.2,
+        "stt" : 131.19999999999999,
+        "tts" : 316.5
+      },
+      "entitled" : true,
+      "footprintMB" : 579.89999999999998,
+      "llmModelSizeMB" : 1255.7,
+      "noLLMCeilingMB" : 4096,
+      "physicalMemoryMB" : 5639.8999999999996
+    },
+    "metrics" : {
+      "components" : {
+        "LLM (llama.cpp)" : 123.23540496826172,
+        "STT (Parakeet EOU)" : 129.75029754638672,
+        "TTS (PocketTTS)" : 34.21875
+      },
+      "cpuPercent" : 21.399999999999999,
+      "gpuMemoryMB" : 2246.40625,
+      "memoryMB" : 579.92591857910156,
+      "thermal" : "Serious"
+    },
+    "models" : {
+      "allReady" : true,
+      "llm" : "downloaded",
+      "stt" : "downloaded",
+      "tts" : "downloaded"
+    },
+    "net" : {
+      "blockedAttempts" : 0,
+      "blockedHosts" : {
+
+      },
+      "offline" : false
+    },
+    "pipeline" : {
+      "currentResponse" : "",
+      "currentTranscript" : "What is two plus two?",
+      "error" : "",
+      "history" : [
+        {
+          "role" : "user",
+          "text" : "What is two plus two?"
+        },
+        {
+          "role" : "assistant",
+          "text" : "Two plus two is four! That's always the answer so you don't get confused in your head."
+        }
+      ],
+      "isReady" : true,
+      "lastAssistant" : "Two plus two is four! That's always the answer so you don't get confused in your head.",
+      "lastTTSInput" : "That's always the answer so you don't get confused in your head.",
+      "loadingStatus" : "",
+      "partialTranscript" : "",
+      "replacementCharCount" : 0,
+      "state" : "listening"
+    },
+    "ui" : {
+      "controls" : [
+        {
+          "enabled" : true,
+          "id" : "pipeline.mic",
+          "invocations" : 0,
+          "kind" : "action"
+        },
+        {
+          "enabled" : true,
+          "id" : "pipeline.reset",
+          "invocations" : 0,
+          "kind" : "action"
+        }
+      ]
+    },
+    "uptime" : 83.597012996673584
+  },
+  "startMs" : 14107979.943125
+}

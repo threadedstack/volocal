@@ -1,0 +1,158 @@
+{
+  "cmd" : "state",
+  "endMs" : 14508661.763791,
+  "id" : "c179770730014240",
+  "launch" : "20261219-120615-f353",
+  "ok" : true,
+  "result" : {
+    "audio" : {
+      "aecActive" : false,
+      "engineRunning" : true,
+      "inputCaptureActive" : false,
+      "inputTapCount" : 0,
+      "inputTapInstalled" : false,
+      "isReconfiguring" : false,
+      "isSpeaking" : false,
+      "micPermission" : "granted",
+      "needsRestart" : false,
+      "playbackEpoch" : 0,
+      "queuedBuffers" : 0,
+      "restartCount" : 0
+    },
+    "fetch" : {
+      "active" : [
+
+      ]
+    },
+    "launch" : {
+      "config" : "Debug",
+      "id" : "20261219-120615-f353",
+      "inflight" : [
+        "state"
+      ],
+      "logSink" : {
+        "dropped" : 0,
+        "failedWrites" : 0,
+        "file" : "20261219-120615-f353.log",
+        "linesWritten" : 61,
+        "pending" : 0
+      },
+      "offline" : false,
+      "pendingOutbox" : 0,
+      "testHost" : false
+    },
+    "llm" : {
+      "contextSize" : 2048,
+      "error" : "",
+      "isGenerating" : false,
+      "isInactive" : false,
+      "isModelLoaded" : true,
+      "lastPromptChars" : 468,
+      "lastPromptHash" : "4bea46baa5eef4e5",
+      "lastPromptTail" : "|>\n<|im_start|>user\nWhat is two plus two?<|im_end|>\n<|im_start|>assistant\nTwo plus two is four! So far so good, right?<|im_end|>\n<|im_start|>user\nWhat is two plus two?<|im_end|>\n<|im_start|>assistant\n",
+      "lastReason" : "max",
+      "lastResignIdle" : true,
+      "lastResignWaitMs" : 0,
+      "lastStopMatched" : "",
+      "lastThinkStripped" : 1934,
+      "lastTokenCount" : 512,
+      "lastTurnID" : 2,
+      "maxTokens" : 512,
+      "resignCount" : 0,
+      "stopWords" : [
+        "<|im_end|>",
+        "<|endoftext|>"
+      ],
+      "supersededCount" : 0,
+      "template" : "qwen3",
+      "thinking" : "on",
+      "tokensPerSecond" : 14.464232939519507
+    },
+    "memory" : {
+      "availableMB" : 3513.6999999999998,
+      "bootCeilingMB" : 4096,
+      "bootPeakMB" : 580.20000000000005,
+      "bootPeakPass" : true,
+      "bootPeakPctOfCeiling" : 14.199999999999999,
+      "ceilingMB" : 4096,
+      "components" : {
+        "llm" : 126.5,
+        "stt" : 112.8,
+        "tts" : 330
+      },
+      "entitled" : true,
+      "footprintMB" : 582.29999999999995,
+      "llmModelSizeMB" : 1255.7,
+      "noLLMCeilingMB" : 4096,
+      "physicalMemoryMB" : 5639.8999999999996
+    },
+    "metrics" : {
+      "components" : {
+        "LLM (llama.cpp)" : 126.46977996826172,
+        "STT (Parakeet EOU)" : 88.984649658203125,
+        "TTS (PocketTTS)" : 32.250022888183594
+      },
+      "cpuPercent" : 22.000000000000004,
+      "gpuMemoryMB" : 2212.546875,
+      "memoryMB" : 582.34770202636719,
+      "thermal" : "Serious"
+    },
+    "models" : {
+      "allReady" : true,
+      "llm" : "downloaded",
+      "stt" : "downloaded",
+      "tts" : "downloaded"
+    },
+    "net" : {
+      "blockedAttempts" : 0,
+      "blockedHosts" : {
+
+      },
+      "offline" : false
+    },
+    "pipeline" : {
+      "currentResponse" : "",
+      "currentTranscript" : "What is two plus two?",
+      "error" : "",
+      "history" : [
+        {
+          "role" : "user",
+          "text" : "What is two plus two?"
+        },
+        {
+          "role" : "assistant",
+          "text" : "Two plus two is four! So far so good, right?"
+        },
+        {
+          "role" : "user",
+          "text" : "What is two plus two?"
+        }
+      ],
+      "isReady" : true,
+      "lastAssistant" : "Two plus two is four! So far so good, right?",
+      "lastTTSInput" : "So far so good, right?",
+      "loadingStatus" : "",
+      "partialTranscript" : "",
+      "replacementCharCount" : 0,
+      "state" : "listening"
+    },
+    "ui" : {
+      "controls" : [
+        {
+          "enabled" : true,
+          "id" : "pipeline.mic",
+          "invocations" : 0,
+          "kind" : "action"
+        },
+        {
+          "enabled" : true,
+          "id" : "pipeline.reset",
+          "invocations" : 0,
+          "kind" : "action"
+        }
+      ]
+    },
+    "uptime" : 125.07697510719299
+  },
+  "startMs" : 14508660.527833
+}

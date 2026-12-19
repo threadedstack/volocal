@@ -1,0 +1,148 @@
+{
+  "cmd" : "state",
+  "endMs" : 14162991.503125001,
+  "id" : "c179770695423130",
+  "launch" : "20261219-120016-2253",
+  "ok" : true,
+  "result" : {
+    "audio" : {
+      "aecActive" : false,
+      "engineRunning" : true,
+      "inputCaptureActive" : false,
+      "inputTapCount" : 0,
+      "inputTapInstalled" : false,
+      "isReconfiguring" : false,
+      "isSpeaking" : false,
+      "micPermission" : "granted",
+      "needsRestart" : false,
+      "playbackEpoch" : 1,
+      "queuedBuffers" : 0,
+      "restartCount" : 0
+    },
+    "fetch" : {
+      "active" : [
+
+      ]
+    },
+    "launch" : {
+      "config" : "Debug",
+      "id" : "20261219-120016-2253",
+      "inflight" : [
+        "state"
+      ],
+      "logSink" : {
+        "dropped" : 0,
+        "failedWrites" : 0,
+        "file" : "20261219-120016-2253.log",
+        "linesWritten" : 65,
+        "pending" : 0
+      },
+      "offline" : false,
+      "pendingOutbox" : 0,
+      "testHost" : false
+    },
+    "llm" : {
+      "contextSize" : 2048,
+      "error" : "",
+      "isGenerating" : false,
+      "isInactive" : false,
+      "isModelLoaded" : true,
+      "lastPrompt" : "<|im_start|>system\nYou are Volocal, a helpful voice assistant running entirely on-device. Keep responses concise and conversational — typically 1-3 sentences. You're speaking out loud, so avoid markdown, code blocks, or lists. Be friendly, direct, and natural.<|im_end|>\n<|im_start|>user\nWhat is two plus two?<|im_end|>\n<|im_start|>assistant\n",
+      "lastReason" : "max",
+      "lastResignIdle" : true,
+      "lastResignWaitMs" : 0,
+      "lastStopMatched" : "",
+      "lastThinkStripped" : 1970,
+      "lastTokenCount" : 512,
+      "lastTurnID" : 3,
+      "maxTokens" : 512,
+      "resignCount" : 0,
+      "stopWords" : [
+        "<|im_end|>",
+        "<|endoftext|>"
+      ],
+      "supersededCount" : 0,
+      "template" : "qwen3",
+      "thinking" : "on",
+      "tokensPerSecond" : 13.866265159417887
+    },
+    "memory" : {
+      "availableMB" : 3515.3000000000002,
+      "bootCeilingMB" : 4096,
+      "bootPeakMB" : 581.70000000000005,
+      "bootPeakPass" : true,
+      "bootPeakPctOfCeiling" : 14.199999999999999,
+      "ceilingMB" : 4096,
+      "components" : {
+        "llm" : 123.2,
+        "stt" : 131.19999999999999,
+        "tts" : 316.5
+      },
+      "entitled" : true,
+      "footprintMB" : 580.70000000000005,
+      "llmModelSizeMB" : 1255.7,
+      "noLLMCeilingMB" : 4096,
+      "physicalMemoryMB" : 5639.8999999999996
+    },
+    "metrics" : {
+      "components" : {
+        "LLM (llama.cpp)" : 123.23540496826172,
+        "STT (Parakeet EOU)" : 129.75029754638672,
+        "TTS (PocketTTS)" : 34.21875
+      },
+      "cpuPercent" : 23.600000000000001,
+      "gpuMemoryMB" : 2212.46875,
+      "memoryMB" : 580.66029357910156,
+      "thermal" : "Serious"
+    },
+    "models" : {
+      "allReady" : true,
+      "llm" : "downloaded",
+      "stt" : "downloaded",
+      "tts" : "downloaded"
+    },
+    "net" : {
+      "blockedAttempts" : 0,
+      "blockedHosts" : {
+
+      },
+      "offline" : false
+    },
+    "pipeline" : {
+      "currentResponse" : "",
+      "currentTranscript" : "What is two plus two?",
+      "error" : "",
+      "history" : [
+        {
+          "role" : "user",
+          "text" : "What is two plus two?"
+        }
+      ],
+      "isReady" : true,
+      "lastAssistant" : "",
+      "lastTTSInput" : "That's always the answer so you don't get confused in your head.",
+      "loadingStatus" : "",
+      "partialTranscript" : "",
+      "replacementCharCount" : 0,
+      "state" : "listening"
+    },
+    "ui" : {
+      "controls" : [
+        {
+          "enabled" : true,
+          "id" : "pipeline.mic",
+          "invocations" : 0,
+          "kind" : "action"
+        },
+        {
+          "enabled" : true,
+          "id" : "pipeline.reset",
+          "invocations" : 0,
+          "kind" : "action"
+        }
+      ]
+    },
+    "uptime" : 138.60705697536469
+  },
+  "startMs" : 14162989.760708001
+}

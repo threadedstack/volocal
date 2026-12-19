@@ -62,6 +62,14 @@ enum HarnessCommands {
                 "lastResignIdle": llm.lastResignIdle,
                 "tokensPerSecond": llm.tokensPerSecond,
                 "error": llm.error ?? "",
+                "template": llm.template.id,
+                "thinking": llm.thinking.rawValue,
+                "stopWords": llm.stopWords,
+                "lastThinkStripped": llm.lastThinkStripped,
+                "lastStopMatched": llm.lastStopMatched ?? "",
+                "lastPromptChars": llm.lastPrompt.count,
+                "lastPromptHash": String(llm.lastPrompt.utf8.reduce(UInt64(5381)) { ($0 &* 33) &+ UInt64($1) }, radix: 16),
+                "lastPromptTail": String(llm.lastPrompt.suffix(200)),
             ] as [String: Any]
         }
         // A02a: audio engine/session robustness state.
@@ -255,6 +263,71 @@ enum HarnessCommands {
                 "chunks": r.chunks, "bytes": text.utf8.count,
                 "normalized": TTSText.normalize(text),
             ] as [String: Any]
+        }
+        // A04: render a conversation with a template preset; with a loaded model also tokenizes the result
+        // (parse_special=true) to prove the BOS count and that control markers are single tokens.
+        h.register("last_prompt") { _ in ["lastPrompt": pipeline.llmManager.lastPrompt] }
+        h.register("render_prompt") { args in
+            let id = (args["templateId"] as? String) ?? ChatTemplates.defaultID
+            guard let t = ChatTemplates.preset(id) else { throw HarnessError("unknown template \(id)") }
+            let mode = ThinkingMode(rawValue: (args["thinking"] as? String) ?? "off") ?? .off
+            let raw = (args["messages"] as? [[String: Any]]) ?? []
+            let msgs: [ChatMessage] = try raw.map { m in
+                guard let r = (m["role"] as? String).flatMap(ChatMessage.Role.init(rawValue:)), let c = m["content"] as? String
+                else { throw HarnessError("bad message \(m)") }
+                return ChatMessage(role: r, content: c)
+            }
+            let prompt = t.render(msgs, addGenerationPrompt: (args["addGenerationPrompt"] as? Bool) ?? true,
+                                  thinking: mode, continueFinalAssistant: (args["continueFinalAssistant"] as? Bool) ?? false)
+            let stops = StopWords.collect(template: t)
+            let addSpecial = t.addSpecial(forRendered: prompt)
+            VLog.logger("tmpl").info("[tmpl] id=\(t.id) thinking=\(mode.rawValue) stops=[\(stops.joined(separator: ","))]")
+            var out: [String: Any] = [
+                "prompt": prompt, "templateId": t.id, "thinking": mode.rawValue, "stops": stops,
+                "addSpecial": addSpecial,
+                "emptyThinkCount": prompt.components(separatedBy: ThinkingPolicy.emptyThinkBlock).count - 1,
+            ]
+            if let ctx = pipeline.llmManager.context {
+                let ids = await ctx.tokenize(prompt, addSpecial: addSpecial)
+                let bos = await ctx.bosTokenID
+                out["tokenCount"] = ids.count
+                out["firstToken"] = ids.first ?? -1
+                out["bosTokenID"] = bos
+                out["bosCount"] = bos >= 0 ? ids.filter { $0 == bos }.count : 0
+                var markers: [String: Int] = [:]
+                for m in ["<|im_start|>", "<|im_end|>", "<|eot_id|>", "<start_of_turn>", "<end_of_turn>", "<|start_header_id|>"]
+                where prompt.contains(m) {
+                    markers[m] = await ctx.tokenize(m, addSpecial: false).count
+                }
+                out["controlMarkerTokenCounts"] = markers
+            }
+            return out
+        }
+        // A04: switch the live template preset / thinking mode (A06/S02 replace this with real settings).
+        h.register("set_template") { args in
+            let llm = pipeline.llmManager
+            if let id = args["templateId"] as? String {
+                guard let t = ChatTemplates.preset(id) else { throw HarnessError("unknown template \(id)") }
+                llm.template = t
+            }
+            if let m = (args["thinking"] as? String).flatMap(ThinkingMode.init(rawValue:)) { llm.thinking = m }
+            return ["templateId": llm.template.id, "thinking": llm.thinking.rawValue, "stops": llm.stopWords] as [String: Any]
+        }
+        // A04: ThinkFilter / StopWordMatcher over a text in odd chunk sizes.
+        h.register("think_filter_test") { args in
+            guard let text = args["text"] as? String else { throw HarnessError("missing text") }
+            let chunking = (args["chunking"] as? [Any])?.compactMap { ($0 as? NSNumber)?.intValue } ?? [1]
+            let r = ThinkFilter.run(text, chunking: chunking)
+            var out: [String: Any] = ["out": r.text, "stripped": r.stripped, "blocks": r.blocks]
+            if let stops = args["stops"] as? [String] {
+                var m = StopWordMatcher(stops)
+                var emitted = ""
+                for ch in text { emitted += m.feed(String(ch)) }
+                emitted += m.flush()
+                out["stopOut"] = emitted
+                out["stopMatched"] = m.matched ?? ""
+            }
+            return out
         }
         h.register("inject_transcript") { args in
             guard let text = args["text"] as? String else { throw HarnessError("missing text") }

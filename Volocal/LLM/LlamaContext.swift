@@ -117,6 +117,8 @@ final class LlamaCancelState: @unchecked Sendable {
 
 enum GenerationReason: String, Sendable {
     case eog, max, cancel, ctxFull = "ctx_full", error
+    /// A stop string matched (A04 `StopWordMatcher`); the EOG token itself is `.eog`.
+    case stop
 }
 
 struct PrefillStats: Sendable {
@@ -319,7 +321,7 @@ actor LlamaContext {
     /// Cancel is honoured between every chunk. Returns stats; `cancelled` is true when aborted.
     /// The returned `id` must be passed to `completionLoop(id:)`.
     @discardableResult
-    func completionInit(text: String, maxTokens: Int = 512) throws -> PrefillStats {
+    func completionInit(text: String, maxTokens: Int = 512, addSpecial: Bool = true) throws -> PrefillStats {
         guard let context else { throw LlamaContextError.contextCreationFailed }
         generationID &+= 1
         let id = generationID
@@ -336,7 +338,8 @@ actor LlamaContext {
         if let sampling { llama_sampler_free(sampling) }
         sampling = Self.makeSampler(vocab: vocab, seed: seed)
 
-        tokensList = Self.tokenize(vocab, text, addSpecial: true)
+        // `addSpecial` is false when the rendered template already starts with its BOS (no double BOS).
+        tokensList = Self.tokenize(vocab, text, addSpecial: addSpecial)
         guard !tokensList.isEmpty else {
             throw LlamaContextError.decodeFailed
         }
@@ -465,6 +468,21 @@ actor LlamaContext {
         }
 
         return text
+    }
+
+    /// The vocabulary's BOS token id (-1 when it has none).
+    var bosTokenID: Int32 { llama_vocab_bos(vocab) }
+
+    /// Ends generation `id` because the caller matched a stop string (no-op for a stale id).
+    func endGeneration(id: UInt64, reason: GenerationReason = .stop) {
+        guard id == generationID, !isDone else { return }
+        stop(reason)
+    }
+
+    /// Token ids `text` encodes to with special tokens parsed (`parse_special=true`); used by A04 tests/harness
+    /// to prove the BOS appears exactly once and control markers map to single tokens.
+    func tokenize(_ text: String, addSpecial: Bool) -> [Int32] {
+        Self.tokenize(vocab, text, addSpecial: addSpecial)
     }
 
     private func stop(_ reason: GenerationReason) {

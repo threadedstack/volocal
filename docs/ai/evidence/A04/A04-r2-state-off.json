@@ -1,0 +1,154 @@
+{
+  "cmd" : "state",
+  "endMs" : 14456395.594208,
+  "id" : "c179770724727598",
+  "launch" : "20261219-120615-f353",
+  "ok" : true,
+  "result" : {
+    "audio" : {
+      "aecActive" : false,
+      "engineRunning" : true,
+      "inputCaptureActive" : false,
+      "inputTapCount" : 0,
+      "inputTapInstalled" : false,
+      "isReconfiguring" : false,
+      "isSpeaking" : false,
+      "micPermission" : "granted",
+      "needsRestart" : false,
+      "playbackEpoch" : 0,
+      "queuedBuffers" : 0,
+      "restartCount" : 0
+    },
+    "fetch" : {
+      "active" : [
+
+      ]
+    },
+    "launch" : {
+      "config" : "Debug",
+      "id" : "20261219-120615-f353",
+      "inflight" : [
+        "state"
+      ],
+      "logSink" : {
+        "dropped" : 0,
+        "failedWrites" : 0,
+        "file" : "20261219-120615-f353.log",
+        "linesWritten" : 40,
+        "pending" : 0
+      },
+      "offline" : false,
+      "pendingOutbox" : 0,
+      "testHost" : false
+    },
+    "llm" : {
+      "contextSize" : 2048,
+      "error" : "",
+      "isGenerating" : false,
+      "isInactive" : false,
+      "isModelLoaded" : true,
+      "lastPromptChars" : 361,
+      "lastPromptHash" : "d1490b82ede4591e",
+      "lastPromptTail" : "u're speaking out loud, so avoid markdown, code blocks, or lists. Be friendly, direct, and natural.<|im_end|>\n<|im_start|>user\nWhat is two plus two?<|im_end|>\n<|im_start|>assistant\n<think>\n\n<\/think>\n\n",
+      "lastReason" : "eog",
+      "lastResignIdle" : true,
+      "lastResignWaitMs" : 0,
+      "lastStopMatched" : "",
+      "lastThinkStripped" : 0,
+      "lastTokenCount" : 13,
+      "lastTurnID" : 1,
+      "maxTokens" : 512,
+      "resignCount" : 0,
+      "stopWords" : [
+        "<|im_end|>",
+        "<|endoftext|>"
+      ],
+      "supersededCount" : 0,
+      "template" : "qwen3",
+      "thinking" : "off",
+      "tokensPerSecond" : 11.113999103761563
+    },
+    "memory" : {
+      "availableMB" : 3507.0999999999999,
+      "bootCeilingMB" : 4096,
+      "bootPeakMB" : 580.20000000000005,
+      "bootPeakPass" : true,
+      "bootPeakPctOfCeiling" : 14.199999999999999,
+      "ceilingMB" : 4096,
+      "components" : {
+        "llm" : 126.5,
+        "stt" : 112.8,
+        "tts" : 330
+      },
+      "entitled" : true,
+      "footprintMB" : 588.89999999999998,
+      "llmModelSizeMB" : 1255.7,
+      "noLLMCeilingMB" : 4096,
+      "physicalMemoryMB" : 5639.8999999999996
+    },
+    "metrics" : {
+      "components" : {
+        "LLM (llama.cpp)" : 126.46977996826172,
+        "STT (Parakeet EOU)" : 88.984649658203125,
+        "TTS (PocketTTS)" : 32.250022888183594
+      },
+      "cpuPercent" : 21.599999999999998,
+      "gpuMemoryMB" : 2246.40625,
+      "memoryMB" : 588.91020202636719,
+      "thermal" : "Serious"
+    },
+    "models" : {
+      "allReady" : true,
+      "llm" : "downloaded",
+      "stt" : "downloaded",
+      "tts" : "downloaded"
+    },
+    "net" : {
+      "blockedAttempts" : 0,
+      "blockedHosts" : {
+
+      },
+      "offline" : false
+    },
+    "pipeline" : {
+      "currentResponse" : "",
+      "currentTranscript" : "What is two plus two?",
+      "error" : "",
+      "history" : [
+        {
+          "role" : "user",
+          "text" : "What is two plus two?"
+        },
+        {
+          "role" : "assistant",
+          "text" : "Two plus two is four! So far so good, right?"
+        }
+      ],
+      "isReady" : true,
+      "lastAssistant" : "Two plus two is four! So far so good, right?",
+      "lastTTSInput" : "So far so good, right?",
+      "loadingStatus" : "",
+      "partialTranscript" : "",
+      "replacementCharCount" : 0,
+      "state" : "listening"
+    },
+    "ui" : {
+      "controls" : [
+        {
+          "enabled" : true,
+          "id" : "pipeline.mic",
+          "invocations" : 0,
+          "kind" : "action"
+        },
+        {
+          "enabled" : true,
+          "id" : "pipeline.reset",
+          "invocations" : 0,
+          "kind" : "action"
+        }
+      ]
+    },
+    "uptime" : 72.807567000389099
+  },
+  "startMs" : 14456391.132833
+}

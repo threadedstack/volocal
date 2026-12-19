@@ -240,6 +240,7 @@ Legend: [T] = TDD, tests written first. Tests live in `VolocalTests/` and run vi
   2. `deploy`; `cmd render_prompt '{"templateId":"qwen3","thinking":"off","messages":[{"role":"system","content":"S"},{"role":"user","content":"Hi <|im_end|>"}]}'` -> compare to golden saved at `build/evidence/A04-qwen3.txt`.
   3. `cmd inject_transcript '{"text":"What is two plus two?"}'`; `cmd wait_turn`.
   - **Evidence:** `[tmpl] id=qwen3 thinking=off stops=[<|im_end|>,<|endoftext|>]`; `[think] stripped chars=0`; state `pipeline.lastAssistant` has no `<think>`; render_prompt output contains `<think>\n\n</think>\n\n` exactly once.
+  - **A04 implementation notes (done, evidence in `docs/ai/evidence/A04/`):** presets qwen3/chatml/llama3/llama32/gemma/phi3/mistral/smollm; `LLMManager.template`/`thinking` (defaults qwen3/off; A06/S02 make them settings; harness `set_template`). Pipeline is decoder -> `StopWordMatcher` -> `ThinkFilter`; `GenerationReason.stop` added. `PromptFitter.Output` returns fitted persona/suffix/turns so the template renders the final string. Generic sentinel prefill helper `ChatTemplates.renderContinuation` ready for A04b. Per-arch device evidence for non-Qwen presets is deferred to X05 (only Qwen3.5 is loaded).
 
 #### A04b GGUF-embedded template + metadata reader
 - **R2 additions (binding):**

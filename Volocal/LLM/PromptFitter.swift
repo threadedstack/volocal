@@ -34,6 +34,11 @@ enum PromptFitter {
         var personaTruncated: Bool
         var newestTurnTruncated: Bool
         var suffixTruncated = false
+        /// What survived fitting, so a template can re-render the final prompt (A04): the (possibly cut)
+        /// persona and suffix, and the kept turns (oldest dropped, newest possibly cut).
+        var persona = ""
+        var suffix = ""
+        var turns: [Turn] = []
     }
 
     static func fit(_ input: Input, budget: Int, count: (String) -> Int) -> Output {
@@ -106,6 +111,6 @@ enum PromptFitter {
         let prompt = systemText + turns.map(\.text).joined() + input.generationPrefix
         return Output(prompt: prompt, tokens: total(), droppedTurns: dropped,
                       personaTruncated: personaTruncated, newestTurnTruncated: newestTruncated,
-                      suffixTruncated: suffixTruncated)
+                      suffixTruncated: suffixTruncated, persona: persona, suffix: suffix, turns: turns)
     }
 }

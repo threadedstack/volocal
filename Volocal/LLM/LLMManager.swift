@@ -49,6 +49,17 @@ final class LLMManager: ObservableObject {
     /// Always-kept tail of the system prompt (the mood instruction, M01). Never truncated.
     var protectedSuffix = ""
 
+    /// Chat template preset and thinking mode for this model (A04; A06/S02 make them settings, A04b adds
+    /// GGUF/Jinja). Default: the Qwen3 preset with thinking off (empty think block), the shipped model's mode.
+    var template: ChatTemplate = ChatTemplates.qwen3
+    var thinking: ThinkingMode = .off
+    /// Stop strings in force (template + EOS), `[tmpl]` log and `state.llm`.
+    var stopWords: [String] { StopWords.collect(template: template) }
+    /// Think-block characters removed from the last turn (`[think] stripped chars=`).
+    private(set) var lastThinkStripped = 0
+    private(set) var lastStopMatched: String?
+    private(set) var lastPrompt = ""
+
     init() {
         let nc = NotificationCenter.default
         observers.append(nc.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
@@ -169,21 +180,28 @@ final class LLMManager: ObservableObject {
         isGenerating = true
         response = ""
         tokensPerSecond = 0
+        lastStopMatched = nil
+        lastThinkStripped = 0
         error = nil
 
-        // Build multi-turn ChatML prompt from history, fitted to the window (oldest history dropped,
-        // persona tail truncated, never the protected suffix).
-        var turns = history.map { m in
-            PromptFitter.Turn(head: "<|im_start|>\(m.role == .user ? "user" : "assistant")\n", body: m.text, tail: "<|im_end|>\n")
-        }
-        if turns.isEmpty { turns = [PromptFitter.Turn(head: "<|im_start|>user\n", body: "", tail: "<|im_end|>\n")] }
+        // Fit the conversation to the window using the template's per-role framing (oldest history dropped,
+        // persona tail truncated, never the protected suffix), then render the final prompt with the template.
+        let template = self.template
+        let thinking = self.thinking
+        let stops = StopWords.collect(template: template)
+        logger.info("[tmpl] id=\(template.id) thinking=\(thinking.rawValue) stops=[\(stops.joined(separator: ","))]")
+        let chat = history.map { ChatMessage(role: $0.role == .user ? .user : .assistant, content: $0.text) }
         let fit = await ctx.fitPrompt(
-            PromptFitter.Input(
-                systemHead: "<|im_start|>system\n", persona: persona, protectedSuffix: protectedSuffix,
-                systemTail: "<|im_end|>\n", turns: turns,
-                // Pre-fill past <think> block to force non-thinking mode (removed by A04)
-                generationPrefix: "<|im_start|>assistant\n<think>\n</think>\n"),
+            template.fitInput(persona: persona, protectedSuffix: protectedSuffix, history: chat, thinking: thinking),
             maxTokens: maxTokens)
+        let keptRoles = chat.suffix(fit.turns.count).map(\.role)
+        var rendered: [ChatMessage] = [ChatMessage(role: .system, content: fit.persona + fit.suffix)]
+        for (i, t) in fit.turns.enumerated() {
+            rendered.append(ChatMessage(role: i < keptRoles.count ? keptRoles[i] : .user, content: t.body))
+        }
+        let prompt = template.render(rendered, addGenerationPrompt: true, thinking: thinking)
+        let addSpecial = template.addSpecial(forRendered: prompt)
+        lastPrompt = prompt
         if fit.droppedTurns > 0 || fit.personaTruncated || fit.newestTurnTruncated || fit.suffixTruncated {
             logger.warning("[llm.prefill] truncated dropped_turns=\(fit.droppedTurns) persona_truncated=\(fit.personaTruncated) newest_truncated=\(fit.newestTurnTruncated) suffix_truncated=\(fit.suffixTruncated) tokens=\(fit.tokens) n_ctx=\(ctx.contextSize)")
         }
@@ -197,11 +215,19 @@ final class LLMManager: ObservableObject {
         let startTime = CFAbsoluteTimeGetCurrent()
         var tokenCount = 0
         var reason: GenerationReason = .cancel
+        var stoppedByStopWord = false
         do {
             // The context clears the KV, seeds a fresh sampler and re-arms the abort flag for this turn.
-            let stats = try await ctx.completionInit(text: fit.prompt, maxTokens: maxTokens)
+            let stats = try await ctx.completionInit(text: prompt, maxTokens: maxTokens, addSpecial: addSpecial)
             if !stats.cancelled {
                 var decoder = Utf8StreamDecoder()
+                var pipe = OutputPipeline(stops: stops, startInsideThink: ThinkFilter.promptEndsInsideThink(prompt))
+                /// Decoder text -> stop matcher -> think filter -> consumer. Returns true when a stop string hit.
+                func emit(_ raw: String, flush: Bool = false) -> Bool {
+                    let out = pipe.feed(raw, flush: flush)
+                    if !out.isEmpty { continuation.yield(out); response += out }
+                    return pipe.stopped
+                }
                 while !Task.isCancelled, seq == turnSeq {
                     guard let token = await ctx.completionLoop(id: stats.id) else { break }
                     guard seq == turnSeq, !Task.isCancelled else { break }
@@ -215,17 +241,24 @@ final class LLMManager: ObservableObject {
                     tokensPerSecond = tps
                     let text = decoder.append(token)
                     guard !text.isEmpty else { continue }
-
-                    continuation.yield(text)
-                    response += text
+                    if emit(text) {
+                        stoppedByStopWord = true
+                        lastStopMatched = pipe.matched
+                        await ctx.endGeneration(id: stats.id)
+                        break
+                    }
                 }
                 // A trailing partial scalar (model stopped mid-sequence) becomes one U+FFFD, never silence.
                 if !Task.isCancelled, seq == turnSeq {
-                    let tail = decoder.flush()
-                    if !tail.isEmpty { continuation.yield(tail); response += tail }
+                    if !stoppedByStopWord { _ = emit(decoder.flush(), flush: true) }
+                }
+                if seq == turnSeq {
+                    lastThinkStripped = pipe.think.strippedChars
+                    logger.info("[think] stripped chars=\(pipe.think.strippedChars) blocks=\(pipe.think.blocks)")
+                    if let m = pipe.matched { logger.info("[tmpl] stop matched=\(m)") }
                 }
             }
-            reason = await ctx.lastReason ?? .cancel
+            reason = stoppedByStopWord ? .stop : (await ctx.lastReason ?? .cancel)
             if Task.isCancelled || seq != turnSeq { reason = .cancel }
         } catch {
             reason = .error
