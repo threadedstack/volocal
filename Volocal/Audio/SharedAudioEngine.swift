@@ -6,14 +6,23 @@ import os
 private let logger = VLog.logger("audio")
 
 /// Shared state between MainActor and the real-time audio thread.
-/// `inputContinuation` and `isSpeaking` are guarded by an unfair lock; the level fields are single-word
-/// diagnostics written by the audio thread and only read by the DEBUG harness.
+/// `inputContinuation`, `isSpeaking` and the buffer pool are guarded by an unfair lock; the level fields are
+/// single-word diagnostics written by the audio thread and only read by the DEBUG harness.
 final class AudioBridge: @unchecked Sendable {
     private struct Guarded {
         var isSpeaking = false
-        var inputContinuation: AsyncStream<AVAudioPCMBuffer>.Continuation?
+        var inputContinuation: AsyncStream<PooledAudio>.Continuation?
+        var pool: AudioBufferPool?
+        var drops = 0            // pool empty: newest buffer dropped, never overwritten
+        var streamDrops = 0      // consumer stalled: `.bufferingNewest` discarded the oldest
+        var poolRebuilds = 0     // pool (re)built for a new format/size
+        var unsupported = 0      // non-float / interleaved buffers we cannot pool
+        var accumulator: PooledAudio?   // partially filled STT chunk (audio thread only; cleared on pool reset)
     }
     private let guarded = OSAllocatedUnfairLock(initialState: Guarded())
+
+    /// Input/output level meter (AU01); published per sub-block, read by the UI/harness.
+    let levels = AudioLevels()
 
     /// Speaking gate: true while TTS is playing.
     var isSpeaking: Bool {
@@ -22,21 +31,30 @@ final class AudioBridge: @unchecked Sendable {
     }
 
     /// STT buffer continuation: set by STTManager on MainActor, yielded from the audio thread.
-    var inputContinuation: AsyncStream<AVAudioPCMBuffer>.Continuation? {
+    var inputContinuation: AsyncStream<PooledAudio>.Continuation? {
         get { guarded.withLock { $0.inputContinuation } }
         set { guarded.withLock { $0.inputContinuation = newValue } }
     }
 
     /// Yields to the STT stream (audio thread). Holds the lock only to read the continuation.
-    func yieldInput(_ buffer: AVAudioPCMBuffer) {
+    /// Returns false when nobody listens or the stream discarded an older buffer to make room.
+    @discardableResult
+    func yieldInput(_ item: PooledAudio) -> Bool {
         let c = guarded.withLock { $0.inputContinuation }
-        c?.yield(buffer)
+        guard let c else { return false }
+        if case .dropped = c.yield(item) {
+            guarded.withLock { $0.streamDrops += 1 }
+            return false
+        }
+        return true
     }
 
     /// DEBUG harness: when true the mic tap drops buffers so injected audio is the only STT input.
-    var micMuted: Bool = false
+    var micMuted: Bool = false {
+        didSet { if micMuted != oldValue { clearAccumulator() } }   // never splice stale audio across a mute
+    }
 
-    /// Last mic-tap buffer RMS, tap callback count and last output (TTS) buffer RMS.
+    /// Last mic-tap sub-block RMS, tap callback count and last output (TTS) buffer RMS.
     /// Written from the audio thread, read by the DEBUG harness `audio_levels` recorder.
     var inputRMS: Float = 0
     var inputTapCount: Int = 0
@@ -44,10 +62,130 @@ final class AudioBridge: @unchecked Sendable {
     var outputBuffersScheduled: Int = 0
 
     static func rms(_ samples: UnsafePointer<Float>, count: Int) -> Float {
-        guard count > 0 else { return 0 }
-        var out: Float = 0
-        vDSP_rmsqv(samples, 1, &out, vDSP_Length(count))
-        return out
+        AudioLevels.rms(samples, count: count)
+    }
+
+    // MARK: Pool (rebuilt on every tap install)
+
+    /// Seconds of audio per chunk handed to STT (4080 frames at 48 kHz). The old 4096-frame tap delivered ~85 ms
+    /// chunks, so `.bufferingNewest(8)` rode out ~680 ms of consumer stall; keeping the chunk size keeps that.
+    static let defaultSTTChunkSeconds = 0.085
+    var sttChunkSeconds = AudioBridge.defaultSTTChunkSeconds
+
+    /// Replaces the pool with a fresh one for `format`. Called on every tap (re)install: route change,
+    /// Bluetooth HFP 16 kHz mono and VP toggles all go through `restartEngine`. Old leases keep their own pool.
+    func resetPool(format: AVAudioFormat?, minFrames: Int = Int(AudioBufferPool.defaultFrameCapacity)) {
+        let pool = format.flatMap { AudioBufferPool(format: $0, frameCapacity: AVAudioFrameCount(max(minFrames, Int(AudioBufferPool.defaultFrameCapacity)))) }
+        guarded.withLock {
+            $0.pool = pool
+            $0.accumulator = nil
+            if pool != nil { $0.poolRebuilds += 1 }
+        }
+        levels.reset()
+    }
+
+    var poolFormat: String { guarded.withLock { $0.pool?.formatDescription ?? "none" } }
+    var poolFreeCount: Int { guarded.withLock { $0.pool?.freeCount ?? 0 } }
+    var drops: Int { guarded.withLock { $0.drops } }
+    var streamDrops: Int { guarded.withLock { $0.streamDrops } }
+    var poolRebuilds: Int { guarded.withLock { $0.poolRebuilds } }
+    var unsupportedBuffers: Int { guarded.withLock { $0.unsupported } }
+    func resetCounters() { guarded.withLock { $0.drops = 0; $0.streamDrops = 0; $0.unsupported = 0 } }
+
+    /// Drops any partially filled STT chunk (capture stopped, mic muted, pool reset).
+    func clearAccumulator() { guarded.withLock { $0.accumulator = nil } }
+
+    // MARK: Tap processing (audio thread)
+
+    /// Counts callbacks whose STT step was skipped because a MainActor reader held the lock (audio thread only).
+    private(set) var lockMisses = 0
+
+    /// Convenience for tests / non-RT callers: wraps the buffer's `AudioBufferList`.
+    func ingest(_ buffer: AVAudioPCMBuffer, sampleTime: Double? = nil, nowSec: Double = CFAbsoluteTimeGetCurrent()) {
+        ingest(abl: buffer.audioBufferList, frames: Int(buffer.frameLength), sampleRate: buffer.format.sampleRate,
+               sampleTime: sampleTime, nowSec: nowSec)
+    }
+
+    /// One mic callback (render thread). Allocation-free except once per ~85 ms chunk (`PooledAudio` + stream
+    /// yield). Computes RMS per sub-block (before any copy), publishes levels, then appends to the accumulator
+    /// under ONE try-lock acquisition: if a MainActor reader holds the lock the STT step of this 10 ms callback
+    /// is skipped and counted in `lockMisses`; the audio thread never blocks on `guarded`.
+    func ingest(abl: UnsafePointer<AudioBufferList>, frames: Int, sampleRate rate: Double,
+                sampleTime: Double? = nil, nowSec: Double = CFAbsoluteTimeGetCurrent()) {
+        let list = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: abl))
+        levels.noteCallback(atSec: nowSec)
+        inputTapCount &+= 1
+        guard list.count > 0, frames > 0 else { return }
+        // Non-interleaved float32 only: one AudioBuffer per channel, each with one channel.
+        let channels = list.count
+        let planar = list[0].mNumberChannels == 1
+        if planar, let ch0 = list[0].mData?.assumingMemoryBound(to: Float.self) {
+            let n = AudioLevels.subBlockCount(frames: frames, sampleRate: rate)
+            let per = frames / n
+            let base = (sampleTime ?? nowSec * rate) / rate
+            for i in 0..<n {
+                let start = i * per
+                let len = i == n - 1 ? frames - start : per
+                let r = AudioLevels.rms(ch0 + start, count: len)
+                levels.publishInput(rms: r, sampleTimeSec: base + Double(start) / rate)
+                inputRMS = r
+            }
+        }
+        guard !micMuted else { return }
+        guard planar else {
+            if guarded.withLockIfAvailable({ $0.unsupported += 1 }) == nil { lockMisses &+= 1 }
+            return
+        }
+        let chunkFrames = rate * sttChunkSeconds - 0.5
+
+        struct Outcome { var ship: PooledAudio?; var stale: PooledAudio?; var cont: AsyncStream<PooledAudio>.Continuation? }
+        let outcome: Outcome? = guarded.withLockIfAvailable { g in
+            var out = Outcome()
+            out.cont = g.inputContinuation
+            if g.pool?.fits(sampleRate: rate, channels: channels, frames: frames) != true {
+                // Different format/size than the pool was built for (rare; counted): rebuild and flush the partial.
+                guard let fmt = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: rate,
+                                              channels: AVAudioChannelCount(channels), interleaved: false),
+                      let fresh = AudioBufferPool(format: fmt, frameCapacity: AVAudioFrameCount(max(frames, Int(AudioBufferPool.defaultFrameCapacity)))) else {
+                    g.unsupported += 1
+                    return out
+                }
+                out.stale = g.accumulator
+                g.pool = fresh; g.poolRebuilds += 1; g.accumulator = nil
+            }
+            guard let pool = g.pool else { return out }
+            var acc = g.accumulator
+            if acc == nil {
+                guard let fresh = pool.leaseEmpty() else { g.drops += 1; return out }   // drop the NEWEST, never overwrite
+                acc = fresh
+            }
+            if let cur = acc, !cur.append(abl: list, frames: frames) {
+                // The slot cannot take this callback too: ship what it holds and start a fresh slot.
+                if cur.frames > 0 { out.stale = cur }
+                g.accumulator = nil
+                guard let fresh = pool.leaseEmpty() else { g.drops += 1; return out }
+                guard fresh.append(abl: list, frames: frames) else { g.unsupported += 1; return out }
+                acc = fresh
+            }
+            guard let lease = acc else { return out }
+            if Double(lease.frames) >= chunkFrames {
+                g.accumulator = nil
+                out.ship = lease
+            } else {
+                g.accumulator = lease
+            }
+            return out
+        }
+        guard let outcome else { lockMisses &+= 1; return }
+        guard let c = outcome.cont else { return }
+        if let stale = outcome.stale, stale.frames > 0 { yieldCounting(stale, c) }
+        if let ship = outcome.ship, ship.frames > 0 { yieldCounting(ship, c) }
+    }
+
+    private func yieldCounting(_ item: PooledAudio, _ c: AsyncStream<PooledAudio>.Continuation) {
+        if case .dropped = c.yield(item) {
+            _ = guarded.withLockIfAvailable { $0.streamDrops += 1 } ?? { lockMisses &+= 1 }()
+        }
     }
 }
 
@@ -72,6 +210,8 @@ final class SharedAudioEngine: ObservableObject {
 
     private var engine: AVAudioEngine?
     private var playerNode: AVAudioPlayerNode?
+    /// Sink node that receives the mic audio (see `installInputTap`).
+    private var inputSink: AVAudioSinkNode?
     private var queuedBuffers = 0
     private var inputCaptureActive = false
     private var inputTapInstalled = false
@@ -90,6 +230,7 @@ final class SharedAudioEngine: ObservableObject {
     private(set) var isReconfiguring = false
     private var ignoreConfigChangesUntil: CFAbsoluteTime = 0
     private var restartDebounce: Task<Void, Never>?
+    private var intervalLogTask: Task<Void, Never>?
     private var observers: [NSObjectProtocol] = []
     /// Engine restarts completed since launch (log `[audio] restart count=<n>`).
     private(set) var restartCount = 0
@@ -151,6 +292,7 @@ final class SharedAudioEngine: ObservableObject {
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker])
+            Self.applyPreferredIO(session)
             try session.setActive(true)
 
             let eng = AVAudioEngine()
@@ -176,11 +318,13 @@ final class SharedAudioEngine: ObservableObject {
 
     func stop() {
         endInputCapture()
+        intervalLogTask?.cancel()
         restartDebounce?.cancel()
         restartDebounce = nil
         playerNode?.stop()
         engine?.stop()
         engine = nil
+        inputSink = nil
         playerNode = nil
         isRunning = false
         aecActive = false
@@ -220,6 +364,7 @@ final class SharedAudioEngine: ObservableObject {
                 logger.warning("[audio] voice processing not available: \(error.localizedDescription)")
             }
         }
+        Self.applyPreferredIO(AVAudioSession.sharedInstance())
         // VP toggling can reset the graph: always reconnect while stopped.
         eng.connect(player, to: eng.mainMixerNode, format: ttsFormat)
         if inputCaptureActive { installInputTap(eng) }
@@ -242,38 +387,69 @@ final class SharedAudioEngine: ObservableObject {
         return running
     }
 
-    private func installInputTap(_ eng: AVAudioEngine) {
-        // Idempotent: never stack a second tap on bus 0 (installTap raises an NSException if one exists).
-        eng.inputNode.removeTap(onBus: 0)
-        let audioBridge = self.bridge
-        // format: nil lets VP choose the correct format; the engine is stopped so the graph can change.
-        eng.inputNode.installTap(onBus: 0, bufferSize: 4096, format: nil) { buffer, _ in
-            if let ch0 = buffer.floatChannelData?[0] {
-                audioBridge.inputRMS = AudioBridge.rms(ch0, count: Int(buffer.frameLength))
-            }
-            audioBridge.inputTapCount &+= 1
+    /// R3-16: ask for a short IO buffer (`audio.preferredIOBufferMs`) and the hardware rate, then log what the OS
+    /// actually granted (`[audio.in] io preferred_ms= actual_ms= rate=`). The OS may refuse; the achieved
+    /// callback interval is what `audio_levels` reports and what the face smoothing is designed around.
+    static func applyPreferredIO(_ session: AVAudioSession) {
+        let ms = SettingsStore.shared.audio.preferredIOBufferMs
+        do {
+            try session.setPreferredIOBufferDuration(ms / 1000)
+            try session.setPreferredSampleRate(48_000)
+        } catch {
+            logger.warning("[audio.in] preferred IO not applied: \(error.localizedDescription)")
+        }
+        logger.info("[audio.in] io preferred_ms=\(String(format: "%.1f", ms)) actual_ms=\(String(format: "%.1f", session.ioBufferDuration * 1000)) rate=\(Int(session.sampleRate))")
+    }
 
-            // Copy buffer: the original may be reused by the audio engine
-            guard let copy = AVAudioPCMBuffer(
-                pcmFormat: buffer.format,
-                frameCapacity: buffer.frameLength
-            ) else { return }
-            copy.frameLength = buffer.frameLength
-            if let src = buffer.floatChannelData, let dst = copy.floatChannelData {
-                for ch in 0..<Int(buffer.format.channelCount) {
-                    dst[ch].update(from: src[ch], count: Int(buffer.frameLength))
-                }
-            }
-
-            if !audioBridge.micMuted {
-                audioBridge.yieldInput(copy)
+    /// Periodic `[audio.in] interval_ms=` line (mean/p95/max wall-clock gap between tap callbacks), emitted off
+    /// the audio thread while capture is active.
+    private func startIntervalLogging() {
+        intervalLogTask?.cancel()
+        intervalLogTask = Task { [weak self] in
+            var wait = 1.5
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(wait))
+                guard let self, !Task.isCancelled, self.inputCaptureActive else { return }
+                let st = self.bridge.levels.callbackIntervals
+                let sp = self.bridge.levels.levelSpacingMs
+                let io = AVAudioSession.sharedInstance().ioBufferDuration * 1000
+                logger.info("[audio.in] interval_ms=\(String(format: "%.1f", st.meanMs)) p95=\(String(format: "%.1f", st.p95Ms)) max=\(String(format: "%.1f", st.maxMs)) level_step_ms=\(String(format: "%.1f", sp.mean)) io_ms=\(String(format: "%.1f", io)) pool=\(self.bridge.poolFormat) drops=\(self.bridge.drops) stream_drops=\(self.bridge.streamDrops)")
+                wait = 10
             }
         }
+    }
+
+    private func installInputTap(_ eng: AVAudioEngine) {
+        // Idempotent: never stack a second tap on bus 0 (installTap raises an NSException if one exists).
+        removeInputTap(eng)
+        let audioBridge = self.bridge
+        // The pool is keyed by format and rebuilt on every install (route change, HFP 16 kHz, VP toggle).
+        let inFormat = eng.inputNode.outputFormat(forBus: 0)
+        let valid = inFormat.sampleRate > 0 && inFormat.channelCount > 0
+        audioBridge.resetPool(format: valid ? inFormat : nil)
+        // With voice processing on, `installTap` on the input node (or on a mixer behind it) is delivered in
+        // 100 ms blocks whatever `bufferSize` says (measured on device: 4800 frames at 48 kHz, 10 callbacks/s),
+        // which is too coarse for the face. An `AVAudioSinkNode` is called once per render quantum instead.
+        let tapFormat = valid ? inFormat : nil
+        let tapRate = tapFormat?.sampleRate ?? 0
+        let sink = AVAudioSinkNode { timestamp, frameCount, abl in
+            guard tapRate > 0 else { return noErr }
+            let st: Double? = timestamp.pointee.mFlags.contains(.sampleTimeValid) ? timestamp.pointee.mSampleTime : nil
+            audioBridge.ingest(abl: abl, frames: Int(frameCount), sampleRate: tapRate, sampleTime: st)
+            return noErr
+        }
+        eng.attach(sink)
+        eng.connect(eng.inputNode, to: sink, format: tapFormat)
+        inputSink = sink
         inputTapInstalled = true
     }
 
     private func removeInputTap(_ eng: AVAudioEngine) {
-        eng.inputNode.removeTap(onBus: 0)
+        if let sink = inputSink {
+            eng.disconnectNodeInput(sink)
+            eng.detach(sink)
+            inputSink = nil
+        }
         inputTapInstalled = false
     }
 
@@ -442,6 +618,7 @@ final class SharedAudioEngine: ObservableObject {
         inputCaptureActive = true
         if restartEngine(reason: "begin-capture", countsAsRestart: true) {
             logger.info("[audio] input capture started aecActive=\(aecActive)")
+            startIntervalLogging()
         } else {
             inputCaptureActive = false
             self.error = "Mic capture failed: engine did not start"
@@ -454,7 +631,10 @@ final class SharedAudioEngine: ObservableObject {
         guard let eng = engine, inputCaptureActive else { return }
         removeInputTap(eng)
         inputCaptureActive = false
+        intervalLogTask?.cancel()
+        intervalLogTask = nil
         bridge.inputContinuation = nil
+        bridge.clearAccumulator()
         logger.info("[audio] input capture stopped")
     }
 
@@ -533,6 +713,13 @@ final class SharedAudioEngine: ObservableObject {
     }
 
     // MARK: - Test hooks
+
+    /// Format the input node currently delivers ("48000Hz/1ch"), for the harness.
+    var debugTapFormat: String? {
+        guard let eng = engine, inputCaptureActive else { return nil }
+        let f = eng.inputNode.outputFormat(forBus: 0)
+        return "\(Int(f.sampleRate))Hz/\(f.channelCount)ch"
+    }
 
     /// Harness: the next N `recoverEngine` calls fail without touching the engine.
     var debugFailRecoveries = 0

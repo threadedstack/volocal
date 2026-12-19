@@ -1,4 +1,5 @@
 #if DEBUG
+import AVFoundation
 import CryptoKit
 import Foundation
 import OSLog
@@ -89,7 +90,13 @@ enum HarnessCommandsCore {
         h.register("audio_levels") { args in
             let sampleMs = (args["sampleMs"] as? Double) ?? 3000
             let intervalMs = max((args["intervalMs"] as? Double) ?? 100, 1)
-            return try await recordAudioLevels(pipeline: pipeline, sampleMs: sampleMs, intervalMs: intervalMs)
+            var r = try await recordAudioLevels(pipeline: pipeline, sampleMs: sampleMs, intervalMs: intervalMs)
+            // `idleRMS` = the mean of a dedicated quiet recording (before/after speech): the headline ratio.
+            if let idle = args["idleRMS"] as? Double, idle > 0, let peak = r["inputPeak"] as? Float {
+                r["dedicatedIdleRMS"] = idle
+                r["inputPeakOverDedicatedIdle"] = Double(peak) / idle
+            }
+            return r
         }
         h.register("inject_burst") { args in
             guard let texts = args["texts"] as? [String], !texts.isEmpty else { throw HarnessError("missing texts") }
@@ -219,32 +226,63 @@ enum HarnessCommandsCore {
 
     static func recordAudioLevels(pipeline: VoicePipeline, sampleMs: Double, intervalMs: Double) async throws -> [String: Any] {
         let bridge = pipeline.sharedAudio.bridge
+        let levels = bridge.levels
         let start = FileLogSink.monotonicMs()
         var samples: [[String: Any]] = []
         var i = 0
         let startTaps = bridge.inputTapCount
-        var peakIn: Float = 0, peakOut: Float = 0, sumIn: Float = 0, sumOut: Float = 0
+        let startUpdates = levels.snapshot.inputUpdates
+        let drops0 = bridge.drops, streamDrops0 = bridge.streamDrops, rebuilds0 = bridge.poolRebuilds
+        var rawIn: [Float] = []
+        var peakOut: Float = 0, sumOut: Float = 0, sumNorm: Float = 0, peakNorm: Float = 0
         while samples.count < 20_000 {
             let target = start + Double(i) * intervalMs
             if target > start + sampleMs { break }
             let wait = target - FileLogSink.monotonicMs()
             if wait > 0 { try await Task.sleep(for: .milliseconds(wait)) }
             let t = FileLogSink.monotonicMs()
-            let inRMS = bridge.inputRMS
+            let snap = levels.snapshot
             let outRMS = bridge.isSpeaking ? bridge.outputRMS : 0
-            peakIn = max(peakIn, inRMS); peakOut = max(peakOut, outRMS)
-            sumIn += inRMS; sumOut += outRMS
-            samples.append(["tMs": t - start, "monoMs": t, "inRMS": inRMS, "outRMS": outRMS,
-                            "speaking": bridge.isSpeaking, "tapCount": bridge.inputTapCount])
+            rawIn.append(snap.inputRMS)
+            peakNorm = max(peakNorm, snap.input); sumNorm += snap.input
+            peakOut = max(peakOut, outRMS); sumOut += outRMS
+            samples.append(["tMs": t - start, "monoMs": t, "inRMS": snap.inputRMS, "inLevel": snap.input, "outRMS": outRMS,
+                            "outLevel": snap.output, "speaking": bridge.isSpeaking, "tapCount": bridge.inputTapCount])
             i += 1
         }
         let n = Float(max(samples.count, 1))
-        let elapsedS = (FileLogSink.monotonicMs() - start) / 1000
-        return seriesSummary(samples: samples, requestedIntervalMs: intervalMs, start: start, extra: [
-            "peakIn": peakIn, "peakOut": peakOut, "meanIn": sumIn / n, "meanOut": sumOut / n,
-            "tapsPerSecond": Double(bridge.inputTapCount - startTaps) / max(elapsedS, 0.001),
+        let elapsedS = max((FileLogSink.monotonicMs() - start) / 1000, 0.001)
+        // Idle = the quiet floor of this recording (20th percentile, floored away from 0); peak = max.
+        let sorted = rawIn.sorted()
+        let idle = sorted.isEmpty ? 0 : sorted[min(Int(Double(sorted.count - 1) * 0.2), sorted.count - 1)]
+        let peak = sorted.last ?? 0
+        let stats = levels.callbackIntervals
+        let spacing = levels.levelSpacingMs
+        let io = AVAudioSession.sharedInstance()
+        var extra: [String: Any] = [
+            "inputPeak": peak, "inputIdle": idle, "lockMisses": bridge.lockMisses,
+            "inputPeakOverIdle": idle > 0 ? peak / idle : NSNull(),
+            "inputPeakLevel": peakNorm, "inputMeanLevel": sumNorm / n,
+            "peakIn": peak, "peakOut": peakOut, "meanOut": sumOut / n,
+            "tapsPerSecond": Double(bridge.inputTapCount - startTaps) / elapsedS,
+            "levelUpdatesPerSecond": Double(levels.snapshot.inputUpdates - startUpdates) / elapsedS,
+            "inputUpdateIntervalMs": stats.p95Ms,
+            "callbackIntervalMs": ["count": stats.count, "mean": stats.meanMs, "p95": stats.p95Ms, "max": stats.maxMs],
+            "levelStepMs": ["mean": spacing.mean, "max": spacing.max],
+            "ioBufferMs": io.ioBufferDuration * 1000,
+            "preferredIOBufferMs": io.preferredIOBufferDuration * 1000,
+            "sessionSampleRate": io.sampleRate,
+            "tapKind": "AVAudioSinkNode", "sttChunkMs": bridge.sttChunkSeconds * 1000,
+            "poolFormat": bridge.poolFormat, "poolFree": bridge.poolFreeCount,
+            "drops": bridge.drops - drops0, "streamDrops": bridge.streamDrops - streamDrops0,
+            "dropsTotal": bridge.drops, "streamDropsTotal": bridge.streamDrops,
+            "poolRebuilds": bridge.poolRebuilds, "poolRebuildsDuring": bridge.poolRebuilds - rebuilds0,
+            "unsupportedBuffers": bridge.unsupportedBuffers,
+            "missedWrites": levels.snapshot.missedWrites,
             "outputBuffersScheduled": bridge.outputBuffersScheduled,
-        ])
+        ]
+        if let tap = pipeline.sharedAudio.debugTapFormat { extra["tapFormat"] = tap }
+        return seriesSummary(samples: samples, requestedIntervalMs: intervalMs, start: start, extra: extra)
     }
 
     private static func seriesSummary(samples: [[String: Any]], requestedIntervalMs: Double, start: Double,

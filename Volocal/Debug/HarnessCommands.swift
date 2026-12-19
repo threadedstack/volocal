@@ -133,6 +133,11 @@ enum HarnessCommands {
                 "isReconfiguring": a.isReconfiguring,
                 "isSpeaking": a.isSpeaking,
                 "inputTapCount": a.bridge.inputTapCount,
+                "input": a.bridge.levels.input,
+                "output": a.bridge.levels.output,
+                "poolFormat": a.bridge.poolFormat,
+                "drops": a.bridge.drops,
+                "streamDrops": a.bridge.streamDrops,
             ] as [String: Any]
         }
         h.registerState("memory") { MemoryBudget.snapshot() }
@@ -460,7 +465,7 @@ enum HarnessCommands {
                 try file.read(into: buf, frameCount: chunk)
                 if buf.frameLength == 0 { break }
                 frames += Int(buf.frameLength)
-                continuation.yield(buf)
+                continuation.yield(PooledAudio(buf))
                 try await Task.sleep(for: .seconds(Double(buf.frameLength) / format.sampleRate))
             }
             // Trailing silence so end-of-utterance fires.
@@ -470,7 +475,7 @@ enum HarnessCommands {
                     silence.floatChannelData?[ch].update(repeating: 0, count: Int(chunk))
                 }
                 for _ in 0..<Int(1.5 * format.sampleRate / Double(chunk)) {
-                    continuation.yield(silence)
+                    continuation.yield(PooledAudio(silence))
                     try await Task.sleep(for: .seconds(Double(chunk) / format.sampleRate))
                 }
             }
@@ -524,7 +529,9 @@ enum HarnessCommands {
                 "stateBefore": stateBefore, "stateDuring": stateDuring, "stateAfter": String(describing: pipeline.state),
                 "inputCaptureActive": capture, "tapsPerSecond": tps,
                 "tapRateRecovered": capture ? tps > 0 : NSNull(), "aecActive": a.aecActive,
-                "tapInstalled": a.isInputTapInstalled]
+                "tapInstalled": a.isInputTapInstalled,
+                "drops": a.bridge.drops, "streamDrops": a.bridge.streamDrops, "lockMisses": a.bridge.lockMisses,
+                "poolRebuilds": a.bridge.poolRebuilds, "poolFormat": a.bridge.poolFormat]
     }
 }
 #endif

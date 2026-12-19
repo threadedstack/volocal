@@ -169,9 +169,9 @@ final class SentenceQueueTests: XCTestCase {
     func testSecondEouFiresAfterStreamOverflowWithPendingReset() async {
         let control = ASRResetControl()
         let asr = FakeASR(control: control, eouEvery: 3)
-        let (stream, cont) = AsyncStream.makeStream(of: AVAudioPCMBuffer.self, bufferingPolicy: .bufferingNewest(8))
+        let (stream, cont) = AsyncStream.makeStream(of: PooledAudio.self, bufferingPolicy: .bufferingNewest(8))
         control.requestReset()                       // a reset is pending before any audio
-        for _ in 0..<500 { cont.yield(buf()) }       // overflow: the stream keeps only the newest 8
+        for _ in 0..<500 { cont.yield(PooledAudio(buf())) }       // overflow: the stream keeps only the newest 8
         cont.finish()
         await ASRLoop.run(stream: stream, asr: asr, control: control)
         XCTAssertLessThanOrEqual(asr.processed, 8)
@@ -179,9 +179,9 @@ final class SentenceQueueTests: XCTestCase {
         XCTAssertFalse(control.hasPendingReset)
 
         // A second utterance on the same engine: EOU must fire again (i.e. the latch was cleared).
-        let (s2, c2) = AsyncStream.makeStream(of: AVAudioPCMBuffer.self, bufferingPolicy: .bufferingNewest(8))
+        let (s2, c2) = AsyncStream.makeStream(of: PooledAudio.self, bufferingPolicy: .bufferingNewest(8))
         let before = asr.eouCount
-        for _ in 0..<6 { c2.yield(buf()) }
+        for _ in 0..<6 { c2.yield(PooledAudio(buf())) }
         c2.finish()
         await ASRLoop.run(stream: s2, asr: asr, control: control)
         XCTAssertGreaterThan(asr.eouCount, before, "second EOU must still fire")
@@ -190,8 +190,8 @@ final class SentenceQueueTests: XCTestCase {
     func testResetAppliedImmediatelyAfterEouBeforeNextBuffer() async {
         let control = ASRResetControl()
         let asr = FakeASR(control: control, eouEvery: 2)
-        let (stream, cont) = AsyncStream.makeStream(of: AVAudioPCMBuffer.self, bufferingPolicy: .bufferingNewest(8))
-        for _ in 0..<8 { cont.yield(buf()) }
+        let (stream, cont) = AsyncStream.makeStream(of: PooledAudio.self, bufferingPolicy: .bufferingNewest(8))
+        for _ in 0..<8 { cont.yield(PooledAudio(buf())) }
         cont.finish()
         await ASRLoop.run(stream: stream, asr: asr, control: control)
         XCTAssertEqual(asr.eouCount, 4, "every second buffer ends an utterance because each EOU was reset at once")
@@ -273,11 +273,11 @@ final class SentenceQueueTests: XCTestCase {
 
     func testBridgeContinuationAccessIsThreadSafe() {
         let bridge = AudioBridge()
-        let (_, cont) = AsyncStream.makeStream(of: AVAudioPCMBuffer.self, bufferingPolicy: .bufferingNewest(8))
+        let (_, cont) = AsyncStream.makeStream(of: PooledAudio.self, bufferingPolicy: .bufferingNewest(8))
         let b = buf()
         DispatchQueue.concurrentPerform(iterations: 2000) { i in
             if i % 7 == 0 { bridge.inputContinuation = (i % 2 == 0) ? cont : nil }
-            bridge.yieldInput(b)
+            bridge.yieldInput(PooledAudio(b))
             bridge.isSpeaking = (i % 2 == 0)
         }
         bridge.inputContinuation = nil

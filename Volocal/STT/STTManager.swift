@@ -30,7 +30,7 @@ final class STTManager: ObservableObject {
 
     /// Serial stream for backpressure — prevents unbounded Task spawning per audio buffer.
     /// Lossy (`.bufferingNewest(8)`): control markers never travel in it, see `ASRResetControl`.
-    private var bufferContinuation: AsyncStream<AVAudioPCMBuffer>.Continuation?
+    private var bufferContinuation: AsyncStream<PooledAudio>.Continuation?
     private var processingTask: Task<Void, Never>?
     /// EOU/reset flags owned by the processing task (R3-11): the reset is applied by the task itself right
     /// after the EOU, before the next buffer, never by a free-floating MainActor `Task`.
@@ -73,6 +73,7 @@ final class STTManager: ObservableObject {
                     guard let self, !self.isStopping else { return }
                     let finalText = text.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !finalText.isEmpty else { return }
+                    logger.info("[stt] eou text=\(finalText)")
                     self.transcript = finalText
                     self.partialResult = ""
                     self.hasFiredSpeechDetected = false
@@ -104,7 +105,7 @@ final class STTManager: ObservableObject {
 
         // Set up serial AsyncStream for backpressure
         let (stream, continuation) = AsyncStream.makeStream(
-            of: AVAudioPCMBuffer.self, bufferingPolicy: .bufferingNewest(8)
+            of: PooledAudio.self, bufferingPolicy: .bufferingNewest(8)
         )
         self.bufferContinuation = continuation
 

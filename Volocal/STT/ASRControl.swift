@@ -51,20 +51,20 @@ final class ASRResetControl: @unchecked Sendable {
 /// (immediately after the EOU, before the next buffer, with no MainActor hop).
 enum ASRLoop {
     static func run(
-        stream: AsyncStream<AVAudioPCMBuffer>,
+        stream: AsyncStream<PooledAudio>,
         asr: some AsrProcessing,
         control: ASRResetControl,
         onReset: @Sendable (Double) -> Void = { _ in },
         onError: @Sendable (Error) -> Void = { _ in }
     ) async {
-        for await buffer in stream {
+        for await item in stream {
             guard !Task.isCancelled else { break }
             if let lag = control.takePendingReset() {
                 await asr.reset()
                 onReset(lag)
             }
             do {
-                try await asr.process(buffer)
+                try await asr.process(item.buffer)
             } catch {
                 onError(error)
             }

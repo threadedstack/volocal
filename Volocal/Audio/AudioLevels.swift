@@ -1,0 +1,270 @@
+import Foundation
+import AVFoundation
+import Accelerate
+import os
+
+/// Input/output level meter shared between the real-time audio thread (writer) and the UI/harness (readers).
+///
+/// The audio thread only ever uses `withLockIfAvailable`: if a reader holds the lock the write is skipped
+/// (and counted in `missedWrites`) rather than blocking the render thread. Readers take the lock briefly.
+/// Levels are mapped from -60...-10 dBFS to 0...1 (`normalized(rms:)`).
+final class AudioLevels: @unchecked Sendable {
+    static let floorDB: Float = -60
+    static let ceilingDB: Float = -10
+    /// Target spacing of published input levels (sample time). Callbacks bigger than this are split into
+    /// sub-blocks so a slow format (16 kHz VP, 64 ms per 1024 frames) still yields <= 50 ms level steps.
+    static let subBlockSeconds = 0.02
+    static let intervalRingSize = 512
+
+    struct IntervalStats: Equatable {
+        var count = 0
+        var meanMs = 0.0
+        var p95Ms = 0.0
+        var maxMs = 0.0
+    }
+
+    struct Snapshot {
+        var input: Float = 0
+        var inputRMS: Float = 0
+        var output: Float = 0
+        var inputUpdates = 0
+        var outputUpdates = 0
+        var missedWrites = 0
+        var callbacks = 0
+    }
+
+    private struct State {
+        var snap = Snapshot()
+        var lastCallbackSec: Double = 0
+        var lastLevelSampleSec: Double = -1
+        var levelSpacingSumMs = 0.0
+        var levelSpacingMaxMs = 0.0
+        var levelSpacingCount = 0
+        var ring = [Float](repeating: 0, count: AudioLevels.intervalRingSize)
+        var ringCount = 0
+        var ringHead = 0
+    }
+    private let state = OSAllocatedUnfairLock(initialState: State())
+
+    // MARK: Math
+
+    /// RMS of `count` samples (`vDSP_rmsqv`).
+    static func rms(_ samples: UnsafePointer<Float>, count: Int) -> Float {
+        guard count > 0 else { return 0 }
+        var out: Float = 0
+        vDSP_rmsqv(samples, 1, &out, vDSP_Length(count))
+        return out
+    }
+
+    /// Linear RMS -> 0...1 via 20*log10, -60...-10 dB mapped linearly, clamped.
+    static func normalized(rms: Float) -> Float {
+        guard rms > 0, rms.isFinite else { return 0 }
+        let db = 20 * log10f(rms)
+        return min(max((db - floorDB) / (ceilingDB - floorDB), 0), 1)
+    }
+
+    /// Number of equal sub-blocks a callback of `frames` at `sampleRate` is split into.
+    static func subBlockCount(frames: Int, sampleRate: Double) -> Int {
+        guard frames > 0, sampleRate > 0 else { return 0 }
+        let target = max(sampleRate * subBlockSeconds, 1)
+        return max(Int((Double(frames) / target).rounded()), 1)
+    }
+
+    /// Effective spacing of published level values (sample time) for a callback of `frames` at `sampleRate`.
+    static func updateIntervalMs(frames: Int, sampleRate: Double) -> Double {
+        let n = subBlockCount(frames: frames, sampleRate: sampleRate)
+        guard n > 0 else { return 0 }
+        return Double(frames) / Double(n) / sampleRate * 1000
+    }
+
+    // MARK: Writers (audio thread)
+
+    /// Publishes one sub-block's RMS. `sampleTimeSec` is the sub-block's start in sample time.
+    func publishInput(rms: Float, sampleTimeSec: Double) {
+        let ok: Bool? = state.withLockIfAvailable { s in
+            s.snap.inputRMS = rms
+            s.snap.input = Self.normalized(rms: rms)
+            s.snap.inputUpdates &+= 1
+            if s.lastLevelSampleSec >= 0 {
+                let gap = (sampleTimeSec - s.lastLevelSampleSec) * 1000
+                if gap > 0, gap < 1000 {
+                    s.levelSpacingSumMs += gap
+                    s.levelSpacingMaxMs = max(s.levelSpacingMaxMs, gap)
+                    s.levelSpacingCount += 1
+                }
+            }
+            s.lastLevelSampleSec = sampleTimeSec
+            return true
+        }
+        if ok == nil { state.withLockIfAvailable { $0.snap.missedWrites &+= 1 } }
+    }
+
+    /// Records one tap callback arrival (wall clock) for the callback-interval statistics.
+    func noteCallback(atSec now: Double) {
+        _ = state.withLockIfAvailable { s in
+            s.snap.callbacks &+= 1
+            if s.lastCallbackSec > 0 {
+                let ms = Float((now - s.lastCallbackSec) * 1000)
+                s.ring[s.ringHead] = ms
+                s.ringHead = (s.ringHead + 1) % Self.intervalRingSize
+                s.ringCount = min(s.ringCount + 1, Self.intervalRingSize)
+            }
+            s.lastCallbackSec = now
+        }
+    }
+
+    /// Output (TTS) level; AU02 drives it playback-synchronously.
+    func publishOutput(rms: Float) {
+        _ = state.withLockIfAvailable { s in
+            s.snap.output = Self.normalized(rms: rms)
+            s.snap.outputUpdates &+= 1
+        }
+    }
+
+    // MARK: Readers
+
+    var input: Float { state.withLock { $0.snap.input } }
+    var output: Float { state.withLock { $0.snap.output } }
+    var snapshot: Snapshot { state.withLock { $0.snap } }
+
+    /// Wall-clock gap between consecutive tap callbacks.
+    var callbackIntervals: IntervalStats {
+        state.withLock { s in
+            guard s.ringCount > 0 else { return IntervalStats() }
+            let vals = Array(s.ring[0..<s.ringCount]).sorted()
+            let mean = vals.reduce(0, +) / Float(vals.count)
+            let p95 = vals[min(Int(Double(vals.count - 1) * 0.95), vals.count - 1)]
+            return IntervalStats(count: vals.count, meanMs: Double(mean), p95Ms: Double(p95), maxMs: Double(vals.last ?? 0))
+        }
+    }
+
+    /// Sample-time spacing of published level values: (mean, max) in ms.
+    var levelSpacingMs: (mean: Double, max: Double) {
+        state.withLock { s in
+            (s.levelSpacingCount > 0 ? s.levelSpacingSumMs / Double(s.levelSpacingCount) : 0, s.levelSpacingMaxMs)
+        }
+    }
+
+    /// Clears statistics (new tap install); keeps nothing but zeros.
+    func reset() {
+        state.withLock { $0 = State() }
+    }
+}
+
+/// A buffer on loan from an `AudioBufferPool`. The slot returns to the pool in `deinit`, i.e. when the last
+/// reference disappears: after the consumer finished it, or when `AsyncStream(.bufferingNewest)` dropped it.
+/// A slot can therefore never be overwritten while anything still references it.
+final class PooledAudio: @unchecked Sendable {
+    let buffer: AVAudioPCMBuffer
+    private let pool: AudioBufferPool?
+    private let slot: Int
+
+    /// Standalone (non-pooled) wrapper, e.g. harness-injected audio and tests.
+    init(_ buffer: AVAudioPCMBuffer) {
+        self.buffer = buffer; pool = nil; slot = -1
+    }
+
+    fileprivate init(buffer: AVAudioPCMBuffer, pool: AudioBufferPool, slot: Int) {
+        self.buffer = buffer; self.pool = pool; self.slot = slot
+    }
+
+    /// Appends `source` after the frames already present. False when it does not fit (nothing is written).
+    /// Only the producer that leased this slot may call it, before handing the lease to the consumer.
+    @discardableResult
+    func append(_ source: AVAudioPCMBuffer) -> Bool {
+        let have = Int(buffer.frameLength), add = Int(source.frameLength)
+        guard have + add <= Int(buffer.frameCapacity),
+              let s = source.floatChannelData, let d = buffer.floatChannelData else { return false }
+        for ch in 0..<min(Int(buffer.format.channelCount), Int(source.format.channelCount)) {
+            (d[ch] + have).update(from: s[ch], count: add)
+        }
+        buffer.frameLength = AVAudioFrameCount(have + add)
+        return true
+    }
+
+    /// Same as `append(_:)` but straight from a render-thread `AudioBufferList` (planar float32); no allocation.
+    @discardableResult
+    func append(abl: UnsafeMutableAudioBufferListPointer, frames add: Int) -> Bool {
+        let have = Int(buffer.frameLength)
+        guard have + add <= Int(buffer.frameCapacity), let d = buffer.floatChannelData else { return false }
+        for ch in 0..<min(Int(buffer.format.channelCount), abl.count) {
+            guard let src = abl[ch].mData?.assumingMemoryBound(to: Float.self) else { return false }
+            (d[ch] + have).update(from: src, count: add)
+        }
+        buffer.frameLength = AVAudioFrameCount(have + add)
+        return true
+    }
+
+    var frames: Int { Int(buffer.frameLength) }
+
+    deinit { pool?.release(slot) }
+}
+
+/// Preallocated pool of PCM buffers for ONE format with a free-list. Never an overwriting ring: when empty,
+/// `acquire()` returns nil and the caller drops the NEWEST buffer and counts it.
+final class AudioBufferPool: @unchecked Sendable {
+    static let defaultSlots = 12
+    static let defaultFrameCapacity: AVAudioFrameCount = 8192
+
+    let sampleRate: Double
+    let channelCount: Int
+    let frameCapacity: Int
+    let slotCount: Int
+    private let slots: [AVAudioPCMBuffer]
+    private let freeList: OSAllocatedUnfairLock<[Int]>
+
+    init?(format: AVAudioFormat, slotCount: Int = defaultSlots, frameCapacity: AVAudioFrameCount = defaultFrameCapacity) {
+        guard format.commonFormat == .pcmFormatFloat32, !format.isInterleaved else { return nil }
+        var made: [AVAudioPCMBuffer] = []
+        made.reserveCapacity(slotCount)
+        for _ in 0..<slotCount {
+            guard let b = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCapacity) else { return nil }
+            made.append(b)
+        }
+        slots = made
+        self.slotCount = slotCount
+        self.frameCapacity = Int(frameCapacity)
+        sampleRate = format.sampleRate
+        channelCount = Int(format.channelCount)
+        var free = [Int]()
+        free.reserveCapacity(slotCount)
+        free.append(contentsOf: (0..<slotCount).reversed())
+        freeList = OSAllocatedUnfairLock(initialState: free)
+    }
+
+    var freeCount: Int { freeList.withLock { $0.count } }
+
+    /// True when a buffer of `format`/`frames` fits this pool without reallocation.
+    func fits(sampleRate: Double, channels: Int, frames: Int) -> Bool {
+        self.sampleRate == sampleRate && channelCount == channels && frames <= frameCapacity
+    }
+
+    var formatDescription: String { "\(Int(sampleRate))Hz/\(channelCount)ch/f32 x\(slotCount)x\(frameCapacity)" }
+
+    /// Copies `source` into a free slot. Nil when the pool is empty (caller drops and counts).
+    func lease(copying source: AVAudioPCMBuffer) -> PooledAudio? {
+        let idx: Int? = freeList.withLock { $0.popLast() }
+        guard let i = idx else { return nil }
+        let dst = slots[i]
+        let frames = Int(source.frameLength)
+        dst.frameLength = AVAudioFrameCount(frames)
+        if let s = source.floatChannelData, let d = dst.floatChannelData {
+            for ch in 0..<min(channelCount, Int(source.format.channelCount)) {
+                d[ch].update(from: s[ch], count: frames)
+            }
+        }
+        return PooledAudio(buffer: dst, pool: self, slot: i)
+    }
+
+    /// An empty leased slot (`frameLength == 0`) to accumulate into with `PooledAudio.append`.
+    func leaseEmpty() -> PooledAudio? {
+        let idx: Int? = freeList.withLock { $0.popLast() }
+        guard let i = idx else { return nil }
+        slots[i].frameLength = 0
+        return PooledAudio(buffer: slots[i], pool: self, slot: i)
+    }
+
+    fileprivate func release(_ slot: Int) {
+        freeList.withLock { $0.append(slot) }
+    }
+}
