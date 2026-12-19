@@ -1,0 +1,84 @@
+{
+  "activeModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+  "activePersonaID" : "",
+  "audio" : {
+    "preferredIOBufferMs" : 10
+  },
+  "ctxByModelID" : {
+
+  },
+  "debug" : {
+    "moodPrefill" : false,
+    "sleepScale" : 1
+  },
+  "face" : {
+    "accentHex" : "#FF8800",
+    "idleMotion" : true,
+    "metricsOverlay" : false,
+    "sleepAfterSec" : 120,
+    "transcript" : false
+  },
+  "llm" : {
+    "localModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "mode" : "localOnly",
+    "remote" : {
+      "baseURL" : "http:\/\/100.119.72.125:8080\/v1",
+      "modelName" : "local",
+      "timeoutSeconds" : 2.5
+    },
+    "sampling" : {
+      "eta" : 0.1,
+      "maxTokens" : 160,
+      "minP" : 0.05,
+      "mirostat" : 0,
+      "penaltyFreq" : 0,
+      "penaltyLastN" : 64,
+      "penaltyPresent" : 0,
+      "penaltyRepeat" : 1,
+      "seed" : -1,
+      "stop" : [
+
+      ],
+      "tau" : 5,
+      "temperature" : 0.7,
+      "thinkBudget" : 512,
+      "topK" : 40,
+      "topP" : 0.95,
+      "typicalP" : 1
+    }
+  },
+  "loadingModelSentinel" : {
+    "modelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "staleLaunches" : 1,
+    "startedAt" : 1797711954.498924
+  },
+  "samplingByModelID" : {
+    "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : {
+      "eta" : 0.1,
+      "maxTokens" : 160,
+      "minP" : 0.05,
+      "mirostat" : 0,
+      "penaltyFreq" : 0,
+      "penaltyLastN" : 64,
+      "penaltyPresent" : 0,
+      "penaltyRepeat" : 1,
+      "seed" : -1,
+      "stop" : [
+
+      ],
+      "tau" : 5,
+      "temperature" : 0.33,
+      "thinkBudget" : 512,
+      "topK" : 40,
+      "topP" : 0.95,
+      "typicalP" : 1
+    }
+  },
+  "schemaVersion" : 1,
+  "templateOverrideID" : "",
+  "voice" : {
+    "eouDebounceMs" : 640,
+    "speed" : 1,
+    "voiceName" : "alba"
+  }
+}

@@ -277,6 +277,8 @@ Legend: [T] = TDD, tests written first. Tests live in `VolocalTests/` and run vi
 - **On-device validation:** `test -only-testing:VolocalTests/SettingsStoreTests`; `deploy`; `cmd set_setting '{"key":"face.accentHex","value":"#FF8800"}'`; `terminate`; `launch`; `cmd get_settings`; `pull Documents/../Library/Application\ Support/settings.json build/evidence/A06-settings.json`.
   - **Evidence:** value persisted across relaunch; JSON file has no `apiKey`; log `[settings] loaded v=1`.
 
+- **A06 implementation notes (done, evidence in `docs/ai/evidence/A06/`):** `SettingsStore` (+ `Keychain`) with `SettingsDocument` v1, lenient per-section decoding, v0->v1 migration chain, corrupt file moved to `settings.corrupt.json`, immediate atomic save on every mutation, `set(key:value:)` with validation (keys listed in `SettingsStore.keys`, incl. `samplingByModelID.<id>`, `ctxByModelID.<id>`, `debug.*`, `audio.*`), `LoadingSentinel` (`beginLoading/endLoading`, `staleSentinelAtLaunch`, consecutive `staleLaunches`) for D06. `settings.apply(to:)` runs before model load. Deviations: schema v1 is current so migration is exercised from v0; the Xcode UI-test runner failure is environmental.
+
 #### A07 LLMBackend protocol + LocalLlamaProvider + hot swap
 - **R2 additions (binding):**
   - **Event enum:** ship all four `LLMEvent` cases from the start (`token`, `reset(ResetReason)`, `routeChanged(to:)`, `reasoning`) with `ResetReason { restart, continue }` (decision 8). Unit test: a mock backend emitting `.reasoning` reaches the pipeline and is never spoken, never parsed and never added to history.

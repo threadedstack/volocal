@@ -1,0 +1,570 @@
+import Combine
+import Foundation
+
+private let logger = VLog.logger("settings")
+
+// MARK: - Value types
+
+enum LLMMode: String, Codable, CaseIterable, Sendable {
+    case localOnly                          // DEFAULT
+    case remotePreferredWithLocalFallback
+    case remoteOnly
+}
+
+/// Remote OpenAI-compatible endpoint (spec 4A). `apiKey` is held in memory but is NEVER encoded: the store
+/// keeps it in the Keychain (`CodingKeys` leaves it out).
+struct RemoteServerConfig: Codable, Equatable, Sendable {
+    var baseURL = "http://100.119.72.125:8080/v1"   // Mac on the tailnet; user-editable
+    var modelName = "local"
+    var apiKey = ""
+    var timeoutSeconds: TimeInterval = 2.5
+
+    private enum CodingKeys: String, CodingKey { case baseURL, modelName, timeoutSeconds }
+
+    init() {}
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = RemoteServerConfig()
+        baseURL = c.lenient(String.self, .baseURL, d.baseURL)
+        modelName = c.lenient(String.self, .modelName, d.modelName)
+        timeoutSeconds = c.lenient(TimeInterval.self, .timeoutSeconds, d.timeoutSeconds)
+    }
+}
+
+struct LLMConfig: Codable, Equatable, Sendable {
+    var mode: LLMMode = .localOnly
+    /// Mirror of `SettingsStore.activeModelID` (spec 4A shape).
+    var localModelID = ""
+    /// Global default sampling; per-model values live in `SettingsStore.samplingByModelID`.
+    var sampling = SamplingParams.voiceDefault
+    var remote = RemoteServerConfig()
+
+    private enum CodingKeys: String, CodingKey { case mode, localModelID, sampling, remote }
+
+    init() {}
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = LLMConfig()
+        mode = c.lenient(LLMMode.self, .mode, d.mode)
+        localModelID = c.lenient(String.self, .localModelID, d.localModelID)
+        sampling = c.lenient(SamplingParams.self, .sampling, d.sampling)
+        remote = c.lenient(RemoteServerConfig.self, .remote, d.remote)
+    }
+}
+
+struct VoiceSettings: Codable, Equatable, Sendable {
+    var voiceName = "alba"
+    var speed = 1.0
+    var eouDebounceMs = 640
+
+    static let speedRange = 0.5...2.0
+    static let eouRange = 100...3000
+
+    init() {}
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = VoiceSettings()
+        voiceName = c.lenient(String.self, .voiceName, d.voiceName)
+        speed = c.lenient(Double.self, .speed, d.speed)
+        eouDebounceMs = c.lenient(Int.self, .eouDebounceMs, d.eouDebounceMs)
+    }
+    private enum CodingKeys: String, CodingKey { case voiceName, speed, eouDebounceMs }
+}
+
+struct FaceSettings: Codable, Equatable, Sendable {
+    var accentHex = "#4FC3F7"
+    var transcript = false
+    var metricsOverlay = false
+    /// Seconds of silence before the face falls asleep; 0 = never ("off").
+    var sleepAfterSec = 120
+    var idleMotion = true
+
+    init() {}
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = FaceSettings()
+        accentHex = c.lenient(String.self, .accentHex, d.accentHex)
+        transcript = c.lenient(Bool.self, .transcript, d.transcript)
+        metricsOverlay = c.lenient(Bool.self, .metricsOverlay, d.metricsOverlay)
+        sleepAfterSec = c.lenient(Int.self, .sleepAfterSec, d.sleepAfterSec)
+        idleMotion = c.lenient(Bool.self, .idleMotion, d.idleMotion)
+    }
+    private enum CodingKeys: String, CodingKey { case accentHex, transcript, metricsOverlay, sleepAfterSec, idleMotion }
+}
+
+struct AudioSettings: Codable, Equatable, Sendable {
+    /// Requested `AVAudioSession` IO buffer (AU01, R3-16).
+    var preferredIOBufferMs = 10.0
+
+    init() {}
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        preferredIOBufferMs = c.lenient(Double.self, .preferredIOBufferMs, AudioSettings().preferredIOBufferMs)
+    }
+    private enum CodingKeys: String, CodingKey { case preferredIOBufferMs }
+}
+
+/// DEBUG-only knobs (harness). Persisted so a relaunch keeps them, ignored by Release code paths.
+struct DebugSettings: Codable, Equatable, Sendable {
+    /// M03: prefill the assistant turn with a mood tag stub (`debug.moodPrefill`).
+    var moodPrefill = false
+    /// S06: divides every sleep timer so the sleepy phase is testable (`debug.sleepScale`).
+    var sleepScale = 1.0
+
+    init() {}
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = DebugSettings()
+        moodPrefill = c.lenient(Bool.self, .moodPrefill, d.moodPrefill)
+        sleepScale = c.lenient(Double.self, .sleepScale, d.sleepScale)
+    }
+    private enum CodingKeys: String, CodingKey { case moodPrefill, sleepScale }
+}
+
+/// D06 crash-loop guard: written (and flushed) BEFORE a model load, cleared when the load returns. One found
+/// at launch means the previous process died mid-load; `staleLaunches` counts consecutive such launches.
+struct LoadingSentinel: Codable, Equatable, Sendable {
+    var modelID: String
+    var startedAt: Double
+    var staleLaunches = 0
+
+    init(modelID: String, startedAt: Double = Date().timeIntervalSince1970, staleLaunches: Int = 0) {
+        self.modelID = modelID; self.startedAt = startedAt; self.staleLaunches = staleLaunches
+    }
+}
+
+enum SettingsError: Error, Equatable, CustomStringConvertible {
+    case unknownKey(String)
+    case badValue(key: String, reason: String)
+
+    var description: String {
+        switch self {
+        case .unknownKey(let k): return "unknown setting '\(k)'"
+        case .badValue(let k, let r): return "bad value for '\(k)': \(r)"
+        }
+    }
+}
+
+extension KeyedDecodingContainer {
+    /// A missing or malformed value falls back to `d` so one bad field never discards the whole file.
+    func lenient<T: Decodable>(_ type: T.Type, _ key: Key, _ d: T) -> T {
+        (try? decodeIfPresent(type, forKey: key)) ?? d
+    }
+}
+
+/// Decodes a `[String: T]` entry by entry: a malformed or outdated entry is dropped, the others are kept.
+struct LenientDictionary<T: Decodable>: Decodable {
+    var values: [String: T] = [:]
+    private struct Box: Decodable {
+        let value: T?
+        init(from decoder: Decoder) throws { value = try? T(from: decoder) }
+    }
+    init(from decoder: Decoder) throws {
+        let boxes = try decoder.singleValueContainer().decode([String: Box].self)
+        values = boxes.compactMapValues(\.value)
+    }
+}
+
+extension KeyedDecodingContainer {
+    func lenientDict<T: Decodable>(_ type: T.Type, _ key: Key) -> [String: T] {
+        ((try? decodeIfPresent(LenientDictionary<T>.self, forKey: key))?.values) ?? [:]
+    }
+}
+
+// MARK: - Persisted document
+
+/// Exactly what `settings.json` holds. Secrets are not in here.
+struct SettingsDocument: Codable, Equatable, Sendable {
+    static let currentSchemaVersion = 1
+
+    var schemaVersion = SettingsDocument.currentSchemaVersion
+    var llm = LLMConfig()
+    var voice = VoiceSettings()
+    var face = FaceSettings()
+    var audio = AudioSettings()
+    var debug = DebugSettings()
+    var activeModelID = ""
+    var activePersonaID = ""
+    var templateOverrideID = ""
+    var samplingByModelID: [String: SamplingParams] = [:]
+    var ctxByModelID: [String: ContextInitParams] = [:]
+    var loadingModelSentinel: LoadingSentinel?
+
+    init() {}
+
+    private enum CodingKeys: String, CodingKey {
+        case schemaVersion, llm, voice, face, audio, debug, activeModelID, activePersonaID, templateOverrideID
+        case samplingByModelID, ctxByModelID, loadingModelSentinel
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = SettingsDocument()
+        schemaVersion = c.lenient(Int.self, .schemaVersion, d.schemaVersion)
+        llm = c.lenient(LLMConfig.self, .llm, d.llm)
+        voice = c.lenient(VoiceSettings.self, .voice, d.voice)
+        face = c.lenient(FaceSettings.self, .face, d.face)
+        audio = c.lenient(AudioSettings.self, .audio, d.audio)
+        debug = c.lenient(DebugSettings.self, .debug, d.debug)
+        activeModelID = c.lenient(String.self, .activeModelID, d.activeModelID)
+        activePersonaID = c.lenient(String.self, .activePersonaID, d.activePersonaID)
+        templateOverrideID = c.lenient(String.self, .templateOverrideID, d.templateOverrideID)
+        samplingByModelID = c.lenientDict(SamplingParams.self, .samplingByModelID)
+        ctxByModelID = c.lenientDict(ContextInitParams.self, .ctxByModelID).mapValues { $0.normalized() }
+        loadingModelSentinel = (try? c.decodeIfPresent(LoadingSentinel.self, forKey: .loadingModelSentinel)) ?? nil
+    }
+}
+
+/// Schema migration hook. `migrate` upgrades a decoded JSON object one version at a time up to
+/// `SettingsDocument.currentSchemaVersion`. Files written by a NEWER app are read best-effort (unknown keys
+/// are ignored) and are backed up to settings.v<N>.json before the first save overwrites them.
+enum SettingsMigration {
+    static func migrate(_ json: [String: Any]) -> (json: [String: Any], from: Int) {
+        var obj = json
+        let from = (obj["schemaVersion"] as? Int) ?? 0
+        var v = from
+        while v < SettingsDocument.currentSchemaVersion {
+            switch v {
+            case 0: obj = v0ToV1(obj)
+            default: break
+            }
+            v += 1
+            obj["schemaVersion"] = v
+        }
+        return (obj, from)
+    }
+
+    /// v0 (pre-versioned prototype): flat top-level keys `accent`, `voice`, `speed`, `model`, `persona`.
+    private static func v0ToV1(_ o: [String: Any]) -> [String: Any] {
+        var out = o
+        var face = (o["face"] as? [String: Any]) ?? [:]
+        var voice = (o["voice"] as? [String: Any]) ?? [:]
+        if let accent = o["accent"] as? String { face["accentHex"] = accent; out["accent"] = nil }
+        if let name = o["voice"] as? String { voice = ["voiceName": name] }
+        if let speed = o["speed"] as? Double { voice["speed"] = speed; out["speed"] = nil }
+        if let model = o["model"] as? String { out["activeModelID"] = model; out["model"] = nil }
+        if let persona = o["persona"] as? String { out["activePersonaID"] = persona; out["persona"] = nil }
+        out["face"] = face
+        out["voice"] = voice
+        return out
+    }
+}
+
+// MARK: - Store
+
+/// App settings (A06): one JSON document in `Application Support/settings.json` (atomic writes, schema
+/// version + migration hook), the API key in the Keychain. Every mutation persists immediately, so a
+/// terminate/crash right after never loses a change.
+@MainActor
+final class SettingsStore: ObservableObject {
+    static let shared = SettingsStore()
+    static let accountAPIKey = "remote.apiKey"
+
+    @Published var llm: LLMConfig { didSet { llmChanged(old: oldValue) } }
+    @Published var voice: VoiceSettings { didSet { save() } }
+    @Published var face: FaceSettings { didSet { save() } }
+    @Published var audio: AudioSettings { didSet { save() } }
+    @Published var debug: DebugSettings { didSet { save() } }
+    @Published var activeModelID: String { didSet { if llm.localModelID != activeModelID { llm.localModelID = activeModelID }; save() } }
+    @Published var activePersonaID: String { didSet { save() } }
+    @Published var templateOverrideID: String { didSet { save() } }
+    @Published private(set) var samplingByModelID: [String: SamplingParams] { didSet { save() } }
+    @Published private(set) var ctxByModelID: [String: ContextInitParams] { didSet { save() } }
+    @Published private(set) var loadingModelSentinel: LoadingSentinel? { didSet { save() } }
+
+    let fileURL: URL
+    let keychain: Keychain
+    /// Schema version the file had on disk when loaded (nil = no file).
+    private(set) var loadedVersion: Int?
+    private(set) var migratedFrom: Int?
+    /// True when the file existed but could not be parsed (defaults were used, the bad file kept aside).
+    private(set) var recoveredFromCorruption = false
+    /// The sentinel left by a previous process that died mid-load (D06).
+    private(set) var staleSentinelAtLaunch: LoadingSentinel?
+    private(set) var saveCount = 0
+    private(set) var lastSaveError: String?
+    private var keychainCache = ""
+    private var loading = true
+    /// Set when the file could not be read (not merely absent): never overwrite what we could not see.
+    private var saveDisabled = false
+    private var futureBackupDone = false
+
+    nonisolated static var defaultFileURL: URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return base.appendingPathComponent("settings.json")
+    }
+
+    init(fileURL: URL = SettingsStore.defaultFileURL, keychain: Keychain = .app) {
+        self.fileURL = fileURL
+        self.keychain = keychain
+        try? FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+
+        var doc = SettingsDocument()
+        var corrupt = false
+        var version: Int?
+        var from: Int?
+        var readFailed = false
+        var fileData: Data?
+        do { fileData = try Data(contentsOf: fileURL) } catch {
+            let ns = error as NSError
+            let missing = (ns.domain == NSCocoaErrorDomain && (ns.code == NSFileReadNoSuchFileError || ns.code == NSFileNoSuchFileError))
+                || (ns.domain == NSPOSIXErrorDomain && ns.code == Int(ENOENT))
+            if !missing {
+                readFailed = true
+                logger.error("[settings] read failed, running on defaults without saving: \(error)")
+            }
+        }
+        if let data = fileData {
+            if let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               case let migrated = SettingsMigration.migrate(obj),
+               let fixed = try? JSONSerialization.data(withJSONObject: migrated.json),
+               let decoded = try? JSONDecoder().decode(SettingsDocument.self, from: fixed) {
+                doc = decoded
+                version = migrated.json["schemaVersion"] as? Int
+                if migrated.from < SettingsDocument.currentSchemaVersion { from = migrated.from }
+            } else {
+                corrupt = true
+                let aside = fileURL.deletingLastPathComponent().appendingPathComponent("settings.corrupt.json")
+                try? FileManager.default.removeItem(at: aside)
+                try? FileManager.default.moveItem(at: fileURL, to: aside)
+                logger.error("[settings] corrupt file moved aside, using defaults path=\(aside.lastPathComponent)")
+            }
+        }
+        loadedVersion = version
+        migratedFrom = from
+        recoveredFromCorruption = corrupt
+
+        var sentinel = doc.loadingModelSentinel
+        if var s = sentinel {   // previous process died mid-load: count consecutive stale launches
+            s.staleLaunches += 1
+            sentinel = s
+            staleSentinelAtLaunch = s
+            logger.warning("[settings] stale loading sentinel model=\(s.modelID) staleLaunches=\(s.staleLaunches)")
+        }
+
+        llm = doc.llm
+        voice = doc.voice
+        face = doc.face
+        audio = doc.audio
+        debug = doc.debug
+        activeModelID = doc.activeModelID
+        activePersonaID = doc.activePersonaID
+        templateOverrideID = doc.templateOverrideID
+        samplingByModelID = doc.samplingByModelID
+        ctxByModelID = doc.ctxByModelID
+        loadingModelSentinel = sentinel
+
+        let key = keychain.get(account: Self.accountAPIKey) ?? ""
+        keychainCache = key
+        llm.remote.apiKey = key
+        if llm.localModelID.isEmpty && !activeModelID.isEmpty { llm.localModelID = activeModelID }
+
+        loading = false
+        if readFailed { saveDisabled = true }
+        if let version {
+            logger.info("[settings] loaded v=\(version) migratedFrom=\(from.map(String.init) ?? "none") path=\(fileURL.lastPathComponent) apiKeySet=\(!key.isEmpty)")
+        } else {
+            logger.info("[settings] loaded v=\(SettingsDocument.currentSchemaVersion) defaults=true corrupt=\(corrupt) path=\(fileURL.lastPathComponent)")
+        }
+        if !readFailed && (from != nil || version == nil || staleSentinelAtLaunch != nil) { save() }
+    }
+
+    // MARK: Persistence
+
+    var document: SettingsDocument {
+        var d = SettingsDocument()
+        d.llm = llm
+        d.voice = voice
+        d.face = face
+        d.audio = audio
+        d.debug = debug
+        d.activeModelID = activeModelID
+        d.activePersonaID = activePersonaID
+        d.templateOverrideID = templateOverrideID
+        d.samplingByModelID = samplingByModelID
+        d.ctxByModelID = ctxByModelID
+        d.loadingModelSentinel = loadingModelSentinel
+        return d
+    }
+
+    private func llmChanged(old: LLMConfig) {
+        if llm.remote.apiKey != keychainCache {
+            do {
+                try keychain.set(llm.remote.apiKey, account: Self.accountAPIKey)
+                keychainCache = llm.remote.apiKey
+                logger.info("[settings] apiKey stored in keychain set=\(!llm.remote.apiKey.isEmpty)")
+            } catch {
+                logger.error("[settings] keychain write failed \(error)")
+            }
+        }
+        if llm.localModelID != activeModelID && llm.localModelID != old.localModelID { activeModelID = llm.localModelID }
+        save()
+    }
+
+    /// Writes the document atomically (temp file + rename). Failures are logged and kept in `lastSaveError`.
+    func save() {
+        guard !loading, !saveDisabled else { return }
+        do {
+            // A file written by a newer app is backed up once before this (older) schema overwrites it.
+            if let v = loadedVersion, v > SettingsDocument.currentSchemaVersion, !futureBackupDone {
+                let backup = fileURL.deletingLastPathComponent().appendingPathComponent("settings.v\(v).json")
+                try? FileManager.default.removeItem(at: backup)
+                try FileManager.default.copyItem(at: fileURL, to: backup)
+                futureBackupDone = true
+                logger.warning("[settings] newer schema v\(v) backed up to \(backup.lastPathComponent) before downgrade save")
+            }
+            let enc = JSONEncoder()
+            enc.outputFormatting = [.prettyPrinted, .sortedKeys]
+            try enc.encode(document).write(to: fileURL, options: [.atomic])
+            saveCount += 1
+            lastSaveError = nil
+        } catch {
+            lastSaveError = "\(error)"
+            logger.error("[settings] save failed \(error)")
+        }
+    }
+
+    // MARK: Per-model parameters
+
+    func sampling(forModelID id: String) -> SamplingParams? { samplingByModelID[id] }
+    func setSampling(_ p: SamplingParams?, forModelID id: String) { samplingByModelID[id] = p?.clamped() }
+    func contextParams(forModelID id: String) -> ContextInitParams? { ctxByModelID[id] }
+    func setContextParams(_ p: ContextInitParams?, forModelID id: String) { ctxByModelID[id] = p?.normalized() }
+
+    // MARK: Crash-loop sentinel (D06)
+
+    func beginLoading(modelID: String) {
+        var s = LoadingSentinel(modelID: modelID)
+        if let old = loadingModelSentinel, old.modelID == modelID { s.staleLaunches = old.staleLaunches }
+        loadingModelSentinel = s
+        logger.info("[settings] sentinel begin model=\(modelID) staleLaunches=\(s.staleLaunches)")
+    }
+
+    func endLoading() {
+        guard loadingModelSentinel != nil else { return }
+        loadingModelSentinel = nil
+        logger.info("[settings] sentinel cleared")
+    }
+
+    // MARK: Applying to the pipeline
+
+    /// Pushes the persisted choices into the live pipeline BEFORE `configure` loads the model: the active
+    /// model's context/sampling parameters, the voice. Records the active model id on first run.
+    func apply(to pipeline: VoicePipeline, modelID: String) {
+        if activeModelID.isEmpty { activeModelID = modelID }
+        let id = modelID
+        if let ctx = contextParams(forModelID: id) { pipeline.llmManager.contextParams = ctx.normalized() }
+        if let sampling = sampling(forModelID: id) { pipeline.llmManager.setSampling(sampling, userSet: true) }
+        pipeline.ttsManager.selectedVoice = voice.voiceName
+        logger.info("[settings] applied model=\(id) ctx=\(contextParams(forModelID: id) != nil) sampling=\(sampling(forModelID: id) != nil) voice=\(voice.voiceName)")
+    }
+
+    // MARK: Generic access (harness `set_setting` / `get_settings`, S-items)
+
+    static let keys: [String] = [
+        "llm.mode", "llm.localModelID", "llm.remote.baseURL", "llm.remote.modelName", "llm.remote.apiKey", "llm.remote.timeoutSeconds",
+        "voice.voiceName", "voice.speed", "voice.eouDebounceMs",
+        "face.accentHex", "face.transcript", "face.metricsOverlay", "face.sleepAfterSec", "face.idleMotion",
+        "audio.preferredIOBufferMs", "debug.moodPrefill", "debug.sleepScale",
+        "activeModelID", "activePersonaID", "templateOverrideID",
+        "samplingByModelID.<id>", "ctxByModelID.<id>",
+    ]
+
+    /// Sets one setting by dotted key with validation. `face.sleepAfterSec` accepts a number or "off" (= 0).
+    func set(key: String, value: Any) throws {
+        func bad(_ r: String) -> SettingsError { .badValue(key: key, reason: r) }
+        func str() throws -> String { guard let s = value as? String else { throw bad("expected string") }; return s }
+        func num() throws -> Double {
+            guard let n = value as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID(), n.doubleValue.isFinite else { throw bad("expected number") }
+            return n.doubleValue
+        }
+        func bool() throws -> Bool {
+            if let n = value as? NSNumber, CFGetTypeID(n) == CFBooleanGetTypeID() { return n.boolValue }
+            if let s = value as? String, ["true", "false"].contains(s) { return s == "true" }
+            throw bad("expected bool")
+        }
+        switch key {
+        case "llm.mode":
+            guard let m = LLMMode(rawValue: try str()) else { throw bad("one of \(LLMMode.allCases.map(\.rawValue))") }
+            llm.mode = m
+        case "llm.localModelID": activeModelID = try str()
+        case "llm.remote.baseURL":
+            let s = try str().trimmingCharacters(in: .whitespacesAndNewlines)
+            guard let u = URL(string: s), ["http", "https"].contains(u.scheme?.lowercased() ?? ""), u.host?.isEmpty == false else { throw bad("http(s) URL with a host") }
+            llm.remote.baseURL = s
+        case "llm.remote.modelName": llm.remote.modelName = try str()
+        case "llm.remote.apiKey": llm.remote.apiKey = try str()
+        case "llm.remote.timeoutSeconds":
+            let n = try num(); guard n > 0, n <= 600 else { throw bad("0 < seconds <= 600") }
+            llm.remote.timeoutSeconds = n
+        case "voice.voiceName":
+            let s = try str()
+            guard TTSManager.voiceNames.contains(s) else { throw bad("one of \(TTSManager.voiceNames)") }
+            voice.voiceName = s
+        case "voice.speed":
+            let n = try num(); guard VoiceSettings.speedRange.contains(n) else { throw bad("0.5...2.0") }
+            voice.speed = n
+        case "voice.eouDebounceMs":
+            let n = Int(try num()); guard VoiceSettings.eouRange.contains(n) else { throw bad("100...3000") }
+            voice.eouDebounceMs = n
+        case "face.accentHex":
+            let s = try str()
+            guard Self.isValidHex(s) else { throw bad("#RRGGBB") }
+            face.accentHex = s.uppercased()
+        case "face.transcript": face.transcript = try bool()
+        case "face.metricsOverlay": face.metricsOverlay = try bool()
+        case "face.idleMotion": face.idleMotion = try bool()
+        case "face.sleepAfterSec":
+            if let s = value as? String, s.lowercased() == "off" { face.sleepAfterSec = 0 } else {
+                let n = Int(try num()); guard (0...86_400).contains(n) else { throw bad("0...86400 or \"off\"") }
+                face.sleepAfterSec = n
+            }
+        case "audio.preferredIOBufferMs":
+            let n = try num(); guard (2...100).contains(n) else { throw bad("2...100") }
+            audio.preferredIOBufferMs = n
+        case "debug.moodPrefill": debug.moodPrefill = try bool()
+        case "debug.sleepScale":
+            let n = try num(); guard (1...1000).contains(n) else { throw bad("1...1000") }
+            debug.sleepScale = n
+        case "activeModelID": activeModelID = try str()
+        case "activePersonaID": activePersonaID = try str()
+        case "templateOverrideID": activeTemplateOverride(try str())
+        default:
+            if key.hasPrefix("samplingByModelID.") {
+                let id = String(key.dropFirst("samplingByModelID.".count)); guard !id.isEmpty else { throw bad("model id") }
+                if value is NSNull { setSampling(nil, forModelID: id); return }
+                guard let o = value as? [String: Any] else { throw bad("object or null") }
+                setSampling(try (sampling(forModelID: id) ?? .voiceDefault).applying(o), forModelID: id)
+            } else if key.hasPrefix("ctxByModelID.") {
+                let id = String(key.dropFirst("ctxByModelID.".count)); guard !id.isEmpty else { throw bad("model id") }
+                if value is NSNull { setContextParams(nil, forModelID: id); return }
+                guard let o = value as? [String: Any] else { throw bad("object or null") }
+                setContextParams(try (contextParams(forModelID: id) ?? ContextInitParams()).applying(o), forModelID: id)
+            } else {
+                throw SettingsError.unknownKey(key)
+            }
+        }
+        logger.info("[settings] set key=\(key) saves=\(saveCount)")
+    }
+
+    private func activeTemplateOverride(_ id: String) { templateOverrideID = id }
+
+    static func isValidHex(_ s: String) -> Bool {
+        s.range(of: "^#[0-9A-Fa-f]{6}$", options: .regularExpression) != nil
+    }
+
+    /// The persisted document as JSON (what is on disk) plus store-only facts. The API key is never included.
+    func json() -> [String: Any] {
+        var out: [String: Any] = [:]
+        if let data = try? JSONEncoder().encode(document), let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any] { out = o }
+        out["apiKeySet"] = !llm.remote.apiKey.isEmpty
+        out["file"] = fileURL.lastPathComponent
+        out["loadedVersion"] = loadedVersion ?? NSNull()
+        out["migratedFrom"] = migratedFrom ?? NSNull()
+        out["recoveredFromCorruption"] = recoveredFromCorruption
+        out["staleSentinelAtLaunch"] = staleSentinelAtLaunch.map { ["modelID": $0.modelID, "staleLaunches": $0.staleLaunches] } ?? NSNull()
+        out["saveCount"] = saveCount
+        out["lastSaveError"] = lastSaveError ?? NSNull()
+        return out
+    }
+}

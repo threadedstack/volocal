@@ -26,6 +26,24 @@ struct ContextInitParams: Codable, Equatable, Sendable {
     var flashAttn: FlashAttnMode = .auto
     var useMmap = true
 
+    init() {}
+
+    /// Lenient: a missing or malformed field keeps its default, so adding a field never invalidates saved params.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = ContextInitParams()
+        nCtx = (try? c.decodeIfPresent(Int.self, forKey: .nCtx)) ?? d.nCtx
+        nBatch = (try? c.decodeIfPresent(Int.self, forKey: .nBatch)) ?? d.nBatch
+        nUBatch = (try? c.decodeIfPresent(Int.self, forKey: .nUBatch)) ?? nil
+        nThreads = (try? c.decodeIfPresent(Int.self, forKey: .nThreads)) ?? nil
+        nThreadsBatch = (try? c.decodeIfPresent(Int.self, forKey: .nThreadsBatch)) ?? nil
+        nGpuLayers = (try? c.decodeIfPresent(Int.self, forKey: .nGpuLayers)) ?? d.nGpuLayers
+        cacheTypeK = (try? c.decodeIfPresent(KVCacheType.self, forKey: .cacheTypeK)) ?? d.cacheTypeK
+        cacheTypeV = (try? c.decodeIfPresent(KVCacheType.self, forKey: .cacheTypeV)) ?? d.cacheTypeV
+        flashAttn = (try? c.decodeIfPresent(FlashAttnMode.self, forKey: .flashAttn)) ?? d.flashAttn
+        useMmap = (try? c.decodeIfPresent(Bool.self, forKey: .useMmap)) ?? d.useMmap
+    }
+
     static let nCtxSteps = [1024, 2048, 4096]
 
     /// 128 for very large vocabularies (Qwen3.5 ~248k: the logit reserve is ~254 MB at 256, ~508 MB at 512), else 256.

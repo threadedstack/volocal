@@ -13,8 +13,14 @@ enum HarnessCommandsSampling {
         // Change SamplingParams on the live manager (any subset of keys; `reset: true` = model defaults).
         h.register("set_sampling") { args in
             let llm = pipeline.llmManager
-            if (args["reset"] as? Bool) == true { llm.resetSamplingToModelDefaults(); return llm.sampling.json }
+            let store = SettingsStore.shared
+            if (args["reset"] as? Bool) == true {
+                llm.resetSamplingToModelDefaults()
+                store.setSampling(nil, forModelID: store.activeModelID)
+                return llm.sampling.json
+            }
             llm.setSampling(try llm.sampling.applying(args))
+            store.setSampling(llm.sampling, forModelID: store.activeModelID)   // A06: persisted per model
             return llm.sampling.json
         }
         h.register("get_sampling") { _ in
@@ -26,6 +32,7 @@ enum HarnessCommandsSampling {
         h.register("set_context_params") { args in
             let llm = pipeline.llmManager
             llm.contextParams = try llm.contextParams.applying(args)
+            SettingsStore.shared.setContextParams(llm.contextParams, forModelID: SettingsStore.shared.activeModelID)
             return ["contextParams": llm.contextParams.json, "loaded": llm.loadReport?.json ?? NSNull()] as [String: Any]
         }
 

@@ -84,6 +84,7 @@ protocol LLMBackend: AnyObject {
 }
 ```
 
+* **Settings persistence (A06):** `SettingsStore` keeps all settings in `Application Support/settings.json` (schema-versioned, atomic, saved on every change); the remote API key lives only in the Keychain. Sampling and context parameters are stored per model id; a `loadingModelSentinel` backs the crash-loop guard.
 * **On-device is the default and the main path.** `LocalLlamaProvider` runs the GGUF model the user picked, on the GPU via Metal. A default small model ships in the recommended list, and the app must work fully without any remote setup.
 * **Customizable thinking LLM.** Users choose the active on-device model from downloaded or imported GGUFs, and can tune sampling settings for each model or persona (PocketPal-style). For remote, users edit the endpoint and model name, and can fetch available models from `GET {baseURL}/models`.
 * **Remote server (optional, configurable).** Reached over **Tailscale**, not a `192.168.x.x` LAN. The default base URL is the Mac's tailnet IP `100.119.72.125` (MagicDNS `lances-macbook-pro`), and the user can fully edit it (host, port, path, key, model, timeout). Settings include a "Test connection" button.

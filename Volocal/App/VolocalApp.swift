@@ -37,9 +37,15 @@ struct VolocalApp: App {
                         .task {
                             pipeline.metrics = metrics
                             metrics.startMonitoring()
+                            let settings = SettingsStore.shared
+                            // One id for apply, the sentinel and the harness persistence.
+                            let modelID = settings.activeModelID.isEmpty ? ModelRegistry.llmFilename : settings.activeModelID
+                            settings.apply(to: pipeline, modelID: modelID)
+                            settings.beginLoading(modelID: modelID)
                             await pipeline.configure(
                                 llmModelPath: modelManager.llmModelPath
                             )
+                            settings.endLoading()
                         }
                 } else {
                     ContentView()

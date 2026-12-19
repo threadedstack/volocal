@@ -1,0 +1,904 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project /Users/lancetipton/keg-hub/external/apps/volocal/Volocal.xcodeproj -scheme Volocal -destination id=3D3E58F9-30DF-581B-8251-D89C9A52B24B -configuration Debug -derivedDataPath /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData -allowProvisioningUpdates "-only-testing:VolocalTests/SettingsStoreTests" test
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  yyjson: https://github.com/ibireme/yyjson.git @ 0.13.0
+  swift-asn1: https://github.com/apple/swift-asn1.git @ 1.8.1
+  swift-transformers: https://github.com/huggingface/swift-transformers @ 1.4.0
+  EventSource: https://github.com/mattt/EventSource.git @ 1.6.1
+  swift-crypto: https://github.com/apple/swift-crypto.git @ 4.5.2
+  Jinja: https://github.com/huggingface/swift-jinja.git @ 3.4.0
+  llama.swift: https://github.com/mattt/llama.swift.git @ 2.10549.0
+  swift-collections: https://github.com/apple/swift-collections.git @ 1.7.8
+  FluidAudio: https://github.com/fikrikarim/FluidAudio.git @ main (b0a3eee)
+  swift-huggingface: https://github.com/huggingface/swift-huggingface.git @ 1.0.2
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (27 targets)
+    Target 'VolocalUITests' in project 'Volocal'
+        ➜ Explicit dependency on target 'Volocal' in project 'Volocal'
+    Target 'VolocalTests' in project 'Volocal'
+        ➜ Explicit dependency on target 'Volocal' in project 'Volocal'
+    Target 'Volocal' in project 'Volocal'
+        ➜ Explicit dependency on target 'LlamaSwift' in project 'llama.swift'
+        ➜ Explicit dependency on target 'FluidAudio' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'Jinja' in project 'Jinja'
+    Target 'FluidAudio' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'FluidAudio' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'FastClusterWrapper' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'MachTaskSelfWrapper' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'Tokenizers' in project 'swift-transformers'
+    Target 'FluidAudio' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'FastClusterWrapper' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'MachTaskSelfWrapper' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'Tokenizers' in project 'swift-transformers'
+    Target 'Tokenizers' in project 'swift-transformers'
+        ➜ Explicit dependency on target 'Tokenizers' in project 'swift-transformers'
+        ➜ Explicit dependency on target 'Hub' in project 'swift-transformers'
+        ➜ Explicit dependency on target 'Jinja' in project 'Jinja'
+        ➜ Explicit dependency on target 'HuggingFace' in project 'swift-huggingface'
+        ➜ Explicit dependency on target 'OrderedCollections' in project 'swift-collections'
+        ➜ Explicit dependency on target 'Crypto' in project 'swift-crypto'
+        ➜ Explicit dependency on target 'yyjson' in project 'yyjson'
+    Target 'Tokenizers' in project 'swift-transformers'
+        ➜ Explicit dependency on target 'Hub' in project 'swift-transformers'
+        ➜ Explicit dependency on target 'Jinja' in project 'Jinja'
+        ➜ Explicit dependency on target 'HuggingFace' in project 'swift-huggingface'
+        ➜ Explicit dependency on target 'OrderedCollections' in project 'swift-collections'
+        ➜ Explicit dependency on target 'Crypto' in project 'swift-crypto'
+        ➜ Explicit dependency on target 'yyjson' in project 'yyjson'
+    Target 'Hub' in project 'swift-transformers'
+        ➜ Explicit dependency on target 'swift-transformers_Hub' in project 'swift-transformers'
+        ➜ Explicit dependency on target 'Jinja' in project 'Jinja'
+        ➜ Explicit dependency on target 'HuggingFace' in project 'swift-huggingface'
+        ➜ Explicit dependency on target 'OrderedCollections' in project 'swift-collections'
+        ➜ Explicit dependency on target 'Crypto' in project 'swift-crypto'
+        ➜ Explicit dependency on target 'yyjson' in project 'yyjson'
+    Target 'yyjson' in project 'yyjson'
+        ➜ Explicit dependency on target 'yyjson' in project 'yyjson'
+    Target 'yyjson' in project 'yyjson' (no dependencies)
+    Target 'HuggingFace' in project 'swift-huggingface'
+        ➜ Explicit dependency on target 'HuggingFace' in project 'swift-huggingface'
+        ➜ Explicit dependency on target 'EventSource' in project 'EventSource'
+        ➜ Explicit dependency on target 'Crypto' in project 'swift-crypto'
+    Target 'HuggingFace' in project 'swift-huggingface'
+        ➜ Explicit dependency on target 'EventSource' in project 'EventSource'
+        ➜ Explicit dependency on target 'Crypto' in project 'swift-crypto'
+    Target 'Crypto' in project 'swift-crypto'
+        ➜ Explicit dependency on target 'Crypto' in project 'swift-crypto'
+        ➜ Explicit dependency on target 'swift-crypto_Crypto' in project 'swift-crypto'
+    Target 'Crypto' in project 'swift-crypto'
+        ➜ Explicit dependency on target 'swift-crypto_Crypto' in project 'swift-crypto'
+    Target 'swift-crypto_Crypto' in project 'swift-crypto' (no dependencies)
+    Target 'EventSource' in project 'EventSource'
+        ➜ Explicit dependency on target 'EventSource' in project 'EventSource'
+    Target 'EventSource' in project 'EventSource' (no dependencies)
+    Target 'Jinja' in project 'Jinja'
+        ➜ Explicit dependency on target 'Jinja' in project 'Jinja'
+        ➜ Explicit dependency on target 'OrderedCollections' in project 'swift-collections'
+    Target 'Jinja' in project 'Jinja'
+        ➜ Explicit dependency on target 'OrderedCollections' in project 'swift-collections'
+    Target 'OrderedCollections' in project 'swift-collections'
+        ➜ Explicit dependency on target 'OrderedCollections' in project 'swift-collections'
+        ➜ Explicit dependency on target 'InternalCollectionsUtilities' in project 'swift-collections'
+    Target 'OrderedCollections' in project 'swift-collections'
+        ➜ Explicit dependency on target 'InternalCollectionsUtilities' in project 'swift-collections'
+    Target 'InternalCollectionsUtilities' in project 'swift-collections' (no dependencies)
+    Target 'swift-transformers_Hub' in project 'swift-transformers' (no dependencies)
+    Target 'MachTaskSelfWrapper' in project 'FluidAudio' (no dependencies)
+    Target 'FastClusterWrapper' in project 'FluidAudio' (no dependencies)
+    Target 'LlamaSwift' in project 'llama.swift'
+        ➜ Explicit dependency on target 'LlamaSwift' in project 'llama.swift'
+    Target 'LlamaSwift' in project 'llama.swift' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SDKStatCaches.noindex/iphoneos26.5-23F81a-32daed1954a7d5dd0789fcaf2a9bb78b.sdkstatcache
+    cd /Users/lancetipton/keg-hub/external/apps/volocal/Volocal.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -o /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SDKStatCaches.noindex/iphoneos26.5-23F81a-32daed1954a7d5dd0789fcaf2a9bb78b.sdkstatcache
+
+ProcessInfoPlistFile /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/swift-transformers_Hub.bundle/Info.plist /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/swift-transformers.build/Debug-iphoneos/swift-transformers_Hub.build/empty-swift-transformers_Hub.plist (in target 'swift-transformers_Hub' from project 'swift-transformers')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SourcePackages/checkouts/swift-transformers
+    builtin-infoPlistUtility /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/swift-transformers.build/Debug-iphoneos/swift-transformers_Hub.build/empty-swift-transformers_Hub.plist -producttype com.apple.product-type.bundle -expandbuildsettings -format binary -platform iphoneos -requiredArchitecture arm64 -o /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/swift-transformers_Hub.bundle/Info.plist
+
+ProcessInfoPlistFile /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/swift-crypto_Crypto.bundle/Info.plist /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/swift-crypto.build/Debug-iphoneos/swift-crypto_Crypto.build/empty-swift-crypto_Crypto.plist (in target 'swift-crypto_Crypto' from project 'swift-crypto')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SourcePackages/checkouts/swift-crypto
+    builtin-infoPlistUtility /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/swift-crypto.build/Debug-iphoneos/swift-crypto_Crypto.build/empty-swift-crypto_Crypto.plist -producttype com.apple.product-type.bundle -expandbuildsettings -format binary -platform iphoneos -requiredArchitecture arm64 -o /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/swift-crypto_Crypto.bundle/Info.plist
+
+MkDir /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    /bin/mkdir -p /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest
+
+MkDir /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    /bin/mkdir -p /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns
+
+ProcessProductPackaging /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Volocal.entitlements /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal.app.xcent (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+    Entitlements:
+    
+    {
+    "application-identifier" = "592V279XBW.com.threadedstack.volocal";
+    "com.apple.developer.kernel.increased-memory-limit" = 1;
+    "com.apple.developer.team-identifier" = 592V279XBW;
+    "get-task-allow" = 1;
+}
+    
+    builtin-productPackagingUtility /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Volocal.entitlements -entitlements -format xml -o /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal.app.xcent
+
+ProcessProductPackagingDER /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal.app.xcent /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal.app.xcent.der (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    /usr/bin/derq query -f xml -i /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal.app.xcent -o /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal.app.xcent.der --raw
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCTestCore.framework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCUnit.framework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/PrivateFrameworks/XCUnit.framework (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/PrivateFrameworks/XCUnit.framework /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCUIAutomation.framework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks/XCUIAutomation.framework (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks/XCUIAutomation.framework /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCTestSupport.framework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/libXCTestBundleInject.dylib /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/libXCTestBundleInject.dylib (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/libXCTestBundleInject.dylib /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCTAutomationSupport.framework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCTest.framework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks/XCTest.framework (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks/XCTest.framework /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/Testing.framework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks/Testing.framework (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks/Testing.framework /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/libXCTestSwiftSupport.dylib /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks
+
+SwiftDriver Volocal normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Volocal -Onone @/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal.SwiftFileList -DDEBUG -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/GeneratedModuleMaps-iphoneos/yyjson.modulemap -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -target arm64-apple-ios17.0 -g -module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SDKStatCaches.noindex/iphoneos26.5-23F81a-32daed1954a7d5dd0789fcaf2a9bb78b.sdkstatcache -output-file-map /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal_const_extract_protocols.json -Xcc -iquote -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal-generated-files.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal-own-target-headers.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal-a6edb42b044779e297e650ff93f09f89-VFS-iphoneos/all-product-headers.yaml -Xcc -iquote -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal-project-headers.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SourcePackages/checkouts/yyjson/src -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SourcePackages/checkouts/FluidAudio/Sources/MachTaskSelfWrapper/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SourcePackages/checkouts/FluidAudio/Sources/FastClusterWrapper/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/DerivedSources-normal/arm64 -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/DerivedSources/arm64 -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal-Swift.h -working-directory /Users/lancetipton/keg-hub/external/apps/volocal -experimental-emit-module-separately -disable-cmo
+
+ProcessInfoPlistFile /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Info.plist /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Info.plist (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-infoPlistUtility /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PkgInfo -expandbuildsettings -format binary -platform iphoneos -additionalcontentfile /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/assetcatalog_generated_info.plist -scanforprivacyfile /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/llama.framework -scanforprivacyfile /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/swift-crypto_Crypto.bundle -scanforprivacyfile /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/swift-transformers_Hub.bundle -requiredArchitecture arm64 -o /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Info.plist
+
+SwiftCompile normal arm64 Compiling\ VolocalApp.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/App/VolocalApp.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/App/VolocalApp.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Volocal (in target 'Volocal' from project 'Volocal')
+EmitSwiftModule normal arm64 (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 Compiling\ SettingsStore.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/App/SettingsStore.swift (in target 'Volocal' from project 'Volocal')
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/App/SettingsStore.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 Compiling\ ContextInitParams.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/LLM/ContextInitParams.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/LLM/ContextInitParams.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling VolocalApp.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftDriverJobDiscovery normal arm64 Compiling ContextInitParams.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 Compiling\ LLMManager.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/LLM/LLMManager.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/LLM/LLMManager.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 Compiling\ HarnessCommands.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/HarnessCommands.swift (in target 'Volocal' from project 'Volocal')
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/HarnessCommands.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 Compiling\ HarnessCommandsGGUF.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/HarnessCommandsGGUF.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/HarnessCommandsGGUF.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 Compiling\ VoicePipeline.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Pipeline/VoicePipeline.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Pipeline/VoicePipeline.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 Compiling\ LlamaContext.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/LLM/LlamaContext.swift (in target 'Volocal' from project 'Volocal')
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/LLM/LlamaContext.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 Compiling\ HarnessCommandsSampling.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/HarnessCommandsSampling.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/HarnessCommandsSampling.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling HarnessCommandsSampling.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftDriverJobDiscovery normal arm64 Compiling VoicePipeline.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for Volocal (in target 'Volocal' from project 'Volocal')
+
+SwiftDriver\ Compilation\ Requirements Volocal normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Volocal -Onone @/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal.SwiftFileList -DDEBUG -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/GeneratedModuleMaps-iphoneos/yyjson.modulemap -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -target arm64-apple-ios17.0 -g -module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SDKStatCaches.noindex/iphoneos26.5-23F81a-32daed1954a7d5dd0789fcaf2a9bb78b.sdkstatcache -output-file-map /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal_const_extract_protocols.json -Xcc -iquote -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal-generated-files.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal-own-target-headers.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal-a6edb42b044779e297e650ff93f09f89-VFS-iphoneos/all-product-headers.yaml -Xcc -iquote -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal-project-headers.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SourcePackages/checkouts/yyjson/src -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SourcePackages/checkouts/FluidAudio/Sources/MachTaskSelfWrapper/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SourcePackages/checkouts/FluidAudio/Sources/FastClusterWrapper/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/DerivedSources-normal/arm64 -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/DerivedSources/arm64 -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal-Swift.h -working-directory /Users/lancetipton/keg-hub/external/apps/volocal -experimental-emit-module-separately -disable-cmo
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.swiftmodule/arm64-apple-ios.swiftdoc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal.swiftdoc (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal.swiftdoc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.swiftmodule/arm64-apple-ios.swiftdoc
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.swiftmodule/arm64-apple-ios.swiftmodule /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal.swiftmodule (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal.swiftmodule /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.swiftmodule/arm64-apple-ios.swiftmodule
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal.swiftsourceinfo (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal.swiftsourceinfo /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.swiftmodule/arm64-apple-ios.abi.json /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal.abi.json (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal.abi.json /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.swiftmodule/arm64-apple-ios.abi.json
+
+SwiftDriverJobDiscovery normal arm64 Compiling HarnessCommandsGGUF.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftDriver VolocalTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name VolocalTests -Onone @/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests.SwiftFileList -DDEBUG -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/GeneratedModuleMaps-iphoneos/yyjson.modulemap -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -target arm64-apple-ios17.0 -g -module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/Developer/Library/Frameworks -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SDKStatCaches.noindex/iphoneos26.5-23F81a-32daed1954a7d5dd0789fcaf2a9bb78b.sdkstatcache -output-file-map /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/VolocalTests-generated-files.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/VolocalTests-own-target-headers.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/VolocalTests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal-a6edb42b044779e297e650ff93f09f89-VFS-iphoneos/all-product-headers.yaml -Xcc -iquote -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/VolocalTests-project-headers.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SourcePackages/checkouts/yyjson/src -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SourcePackages/checkouts/FluidAudio/Sources/MachTaskSelfWrapper/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SourcePackages/checkouts/FluidAudio/Sources/FastClusterWrapper/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/DerivedSources/arm64 -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests-Swift.h -working-directory /Users/lancetipton/keg-hub/external/apps/volocal -experimental-emit-module-separately -disable-cmo
+
+CodeSign /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCTestSupport.framework (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+    Signing Identity:     "Apple Development: Lance Tipton (86K8WQZ3Y3)"
+    Provisioning Profile: "iOS Team Provisioning Profile: com.threadedstack.volocal"
+                          (368474a4-b7f9-4811-9743-9cac31a844fb)
+    
+    /usr/bin/codesign --force --sign 8FF1733C46A3C491081D6598DBB1176AE22C0CFC --timestamp\=none --preserve-metadata\=identifier,entitlements,flags --generate-entitlement-der /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCTestSupport.framework
+/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCTestSupport.framework: replacing existing signature
+
+CodeSign /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/libXCTestSwiftSupport.dylib (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+    Signing Identity:     "Apple Development: Lance Tipton (86K8WQZ3Y3)"
+    Provisioning Profile: "iOS Team Provisioning Profile: com.threadedstack.volocal"
+                          (368474a4-b7f9-4811-9743-9cac31a844fb)
+    
+    /usr/bin/codesign --force --sign 8FF1733C46A3C491081D6598DBB1176AE22C0CFC --timestamp\=none --preserve-metadata\=identifier,entitlements,flags --generate-entitlement-der /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/libXCTestSwiftSupport.dylib
+/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/libXCTestSwiftSupport.dylib: replacing existing signature
+
+CodeSign /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/libXCTestBundleInject.dylib (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+    Signing Identity:     "Apple Development: Lance Tipton (86K8WQZ3Y3)"
+    Provisioning Profile: "iOS Team Provisioning Profile: com.threadedstack.volocal"
+                          (368474a4-b7f9-4811-9743-9cac31a844fb)
+    
+    /usr/bin/codesign --force --sign 8FF1733C46A3C491081D6598DBB1176AE22C0CFC --timestamp\=none --preserve-metadata\=identifier,entitlements,flags --generate-entitlement-der /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/libXCTestBundleInject.dylib
+/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/libXCTestBundleInject.dylib: replacing existing signature
+
+CodeSign /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCUnit.framework (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+    Signing Identity:     "Apple Development: Lance Tipton (86K8WQZ3Y3)"
+    Provisioning Profile: "iOS Team Provisioning Profile: com.threadedstack.volocal"
+                          (368474a4-b7f9-4811-9743-9cac31a844fb)
+    
+    /usr/bin/codesign --force --sign 8FF1733C46A3C491081D6598DBB1176AE22C0CFC --timestamp\=none --preserve-metadata\=identifier,entitlements,flags --generate-entitlement-der /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCUnit.framework
+/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCUnit.framework: replacing existing signature
+
+CodeSign /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCUIAutomation.framework (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+    Signing Identity:     "Apple Development: Lance Tipton (86K8WQZ3Y3)"
+    Provisioning Profile: "iOS Team Provisioning Profile: com.threadedstack.volocal"
+                          (368474a4-b7f9-4811-9743-9cac31a844fb)
+    
+    /usr/bin/codesign --force --sign 8FF1733C46A3C491081D6598DBB1176AE22C0CFC --timestamp\=none --preserve-metadata\=identifier,entitlements,flags --generate-entitlement-der /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCUIAutomation.framework
+/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCUIAutomation.framework: replacing existing signature
+
+CodeSign /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCTestCore.framework (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+    Signing Identity:     "Apple Development: Lance Tipton (86K8WQZ3Y3)"
+    Provisioning Profile: "iOS Team Provisioning Profile: com.threadedstack.volocal"
+                          (368474a4-b7f9-4811-9743-9cac31a844fb)
+    
+    /usr/bin/codesign --force --sign 8FF1733C46A3C491081D6598DBB1176AE22C0CFC --timestamp\=none --preserve-metadata\=identifier,entitlements,flags --generate-entitlement-der /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCTestCore.framework
+/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCTestCore.framework: replacing existing signature
+
+SwiftDriverJobDiscovery normal arm64 Compiling LLMManager.swift (in target 'Volocal' from project 'Volocal')
+
+CodeSign /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCTest.framework (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+    Signing Identity:     "Apple Development: Lance Tipton (86K8WQZ3Y3)"
+    Provisioning Profile: "iOS Team Provisioning Profile: com.threadedstack.volocal"
+                          (368474a4-b7f9-4811-9743-9cac31a844fb)
+    
+    /usr/bin/codesign --force --sign 8FF1733C46A3C491081D6598DBB1176AE22C0CFC --timestamp\=none --preserve-metadata\=identifier,entitlements,flags --generate-entitlement-der /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCTest.framework
+/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCTest.framework: replacing existing signature
+
+CodeSign /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCTAutomationSupport.framework (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+    Signing Identity:     "Apple Development: Lance Tipton (86K8WQZ3Y3)"
+    Provisioning Profile: "iOS Team Provisioning Profile: com.threadedstack.volocal"
+                          (368474a4-b7f9-4811-9743-9cac31a844fb)
+    
+    /usr/bin/codesign --force --sign 8FF1733C46A3C491081D6598DBB1176AE22C0CFC --timestamp\=none --preserve-metadata\=identifier,entitlements,flags --generate-entitlement-der /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCTAutomationSupport.framework
+/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/XCTAutomationSupport.framework: replacing existing signature
+
+CodeSign /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/Testing.framework (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+    Signing Identity:     "Apple Development: Lance Tipton (86K8WQZ3Y3)"
+    Provisioning Profile: "iOS Team Provisioning Profile: com.threadedstack.volocal"
+                          (368474a4-b7f9-4811-9743-9cac31a844fb)
+    
+    /usr/bin/codesign --force --sign 8FF1733C46A3C491081D6598DBB1176AE22C0CFC --timestamp\=none --preserve-metadata\=identifier,entitlements,flags --generate-entitlement-der /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/Testing.framework
+/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks/Testing.framework: replacing existing signature
+
+SwiftDriverJobDiscovery normal arm64 Compiling SettingsStore.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 Compiling\ ChatTemplates.swift,\ GGUFMetadata.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/LLM/ChatTemplates.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/LLM/GGUFMetadata.swift (in target 'Volocal' from project 'Volocal')
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/LLM/ChatTemplates.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/LLM/GGUFMetadata.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 Compiling\ VLog.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/VLog.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/VLog.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 Compiling\ UnifiedModelManager.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Models/UnifiedModelManager.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Models/UnifiedModelManager.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 Compiling\ ThinkingPolicy.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/LLM/ThinkingPolicy.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/LLM/ThinkingPolicy.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 Compiling\ GGUFTemplateRenderer.swift,\ GGUFValidator.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/LLM/GGUFTemplateRenderer.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/LLM/GGUFValidator.swift (in target 'Volocal' from project 'Volocal')
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/LLM/GGUFTemplateRenderer.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/LLM/GGUFValidator.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 Compiling\ SharedAudioEngine.swift,\ SystemMetrics.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Audio/SharedAudioEngine.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/SystemMetrics.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Audio/SharedAudioEngine.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/SystemMetrics.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 Compiling\ Harness.swift,\ HarnessCommandsCore.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/Harness.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/HarnessCommandsCore.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/Harness.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/HarnessCommandsCore.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+/Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/HarnessCommandsCore.swift:324:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+        lock.lock()
+             ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/HarnessCommandsCore.swift:326:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+        lock.unlock()
+             ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/HarnessCommandsCore.swift:328:22: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+        defer { lock.lock(); inFlight.remove(dest); lock.unlock() }
+                     ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/HarnessCommandsCore.swift:328:58: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+        defer { lock.lock(); inFlight.remove(dest); lock.unlock() }
+                                                         ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/HarnessCommandsCore.swift:364:18: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            lock.lock(); let st = active.removeValue(forKey: task.taskIdentifier); lock.unlock()
+                 ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/HarnessCommandsCore.swift:364:89: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            lock.lock(); let st = active.removeValue(forKey: task.taskIdentifier); lock.unlock()
+                                                                                        ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/HarnessCommandsCore.swift:369:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+        lock.lock()
+             ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/HarnessCommandsCore.swift:370:84: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+        guard let st = active.removeValue(forKey: task.taskIdentifier) else { lock.unlock(); throw HarnessError("fetch state lost") }
+                                                                                   ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Debug/HarnessCommandsCore.swift:371:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+        lock.unlock()
+             ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+
+SwiftDriverJobDiscovery normal arm64 Compiling HarnessCommands.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 Compiling\ STTManager.swift,\ SamplingParams.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/STT/STTManager.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/LLM/SamplingParams.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/STT/STTManager.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/LLM/SamplingParams.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 Compiling\ TTSManager.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/TTS/TTSManager.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/TTS/TTSManager.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 Compiling\ MemoryBudget.swift,\ ModelSentinel.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Models/MemoryBudget.swift /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/LLM/ModelSentinel.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/Models/MemoryBudget.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/Volocal/LLM/ModelSentinel.swift (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling ThinkingPolicy.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ VolocalTests (in target 'VolocalTests' from project 'Volocal')
+
+EmitSwiftModule normal arm64 (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling VLog.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 Compiling\ SettingsStoreTests.swift /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/SettingsStoreTests.swift (in target 'VolocalTests' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/SettingsStoreTests.swift (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling UnifiedModelManager.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 Compiling\ ChatTemplatesTests.swift,\ GGUFMetadataTests.swift /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/ChatTemplatesTests.swift /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/GGUFMetadataTests.swift (in target 'VolocalTests' from project 'Volocal')
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/ChatTemplatesTests.swift (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/GGUFMetadataTests.swift (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for VolocalTests (in target 'VolocalTests' from project 'Volocal')
+
+SwiftDriver\ Compilation\ Requirements VolocalTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name VolocalTests -Onone @/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests.SwiftFileList -DDEBUG -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/GeneratedModuleMaps-iphoneos/yyjson.modulemap -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -target arm64-apple-ios17.0 -g -module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/Developer/Library/Frameworks -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SDKStatCaches.noindex/iphoneos26.5-23F81a-32daed1954a7d5dd0789fcaf2a9bb78b.sdkstatcache -output-file-map /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/VolocalTests-generated-files.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/VolocalTests-own-target-headers.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/VolocalTests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal-a6edb42b044779e297e650ff93f09f89-VFS-iphoneos/all-product-headers.yaml -Xcc -iquote -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/VolocalTests-project-headers.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SourcePackages/checkouts/yyjson/src -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SourcePackages/checkouts/FluidAudio/Sources/MachTaskSelfWrapper/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SourcePackages/checkouts/FluidAudio/Sources/FastClusterWrapper/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/DerivedSources/arm64 -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests-Swift.h -working-directory /Users/lancetipton/keg-hub/external/apps/volocal -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling TTSManager.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 Compiling\ HarnessSmokeTests.swift /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/HarnessSmokeTests.swift (in target 'VolocalTests' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/HarnessSmokeTests.swift (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/VolocalTests.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests.swiftsourceinfo (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests.swiftsourceinfo /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/VolocalTests.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling STTManager.swift, SamplingParams.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 Compiling\ LlamaContextTests.swift /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/LlamaContextTests.swift (in target 'VolocalTests' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/LlamaContextTests.swift (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/VolocalTests.swiftmodule/arm64-apple-ios.swiftmodule /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests.swiftmodule (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests.swiftmodule /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/VolocalTests.swiftmodule/arm64-apple-ios.swiftmodule
+
+SwiftDriverJobDiscovery normal arm64 Compiling LlamaContext.swift (in target 'Volocal' from project 'Volocal')
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/VolocalTests.swiftmodule/arm64-apple-ios.abi.json /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests.abi.json (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests.abi.json /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/VolocalTests.swiftmodule/arm64-apple-ios.abi.json
+
+SwiftCompile normal arm64 Compiling\ PromptFitterTests.swift /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/PromptFitterTests.swift (in target 'VolocalTests' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/PromptFitterTests.swift (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling HarnessSmokeTests.swift (in target 'VolocalTests' from project 'Volocal')
+
+SwiftCompile normal arm64 Compiling\ MemoryBudgetTests.swift /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/MemoryBudgetTests.swift (in target 'VolocalTests' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/MemoryBudgetTests.swift (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftCompile normal arm64 Compiling\ Utf8StreamDecoderTests.swift /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/Utf8StreamDecoderTests.swift (in target 'VolocalTests' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/Utf8StreamDecoderTests.swift (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling ChatTemplates.swift, GGUFMetadata.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 Compiling\ SamplingParamsTests.swift /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/SamplingParamsTests.swift (in target 'VolocalTests' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/SamplingParamsTests.swift (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling MemoryBudget.swift, ModelSentinel.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 Compiling\ HarnessTests.swift /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/HarnessTests.swift (in target 'VolocalTests' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/HarnessTests.swift (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling SharedAudioEngine.swift, SystemMetrics.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftCompile normal arm64 Compiling\ SentenceQueueTests.swift /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/SentenceQueueTests.swift (in target 'VolocalTests' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/SentenceQueueTests.swift (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+/Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/SentenceQueueTests.swift:148:18: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            lock.lock(); defer { lock.unlock() }
+                 ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/SentenceQueueTests.swift:148:39: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            lock.lock(); defer { lock.unlock() }
+                                      ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+/Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/SentenceQueueTests.swift:157:18: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            lock.lock(); defer { lock.unlock() }
+                 ^
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+open func lock()}
+          ^
+/Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/SentenceQueueTests.swift:157:39: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+            lock.lock(); defer { lock.unlock() }
+                                      ^
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+open func unlock()}
+          ^
+
+SwiftDriverJobDiscovery normal arm64 Compiling PromptFitterTests.swift (in target 'VolocalTests' from project 'Volocal')
+
+SwiftDriverJobDiscovery normal arm64 Compiling SettingsStoreTests.swift (in target 'VolocalTests' from project 'Volocal')
+
+SwiftDriverJobDiscovery normal arm64 Compiling MemoryBudgetTests.swift (in target 'VolocalTests' from project 'Volocal')
+
+SwiftDriverJobDiscovery normal arm64 Compiling Harness.swift, HarnessCommandsCore.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftDriverJobDiscovery normal arm64 Compiling LlamaContextTests.swift (in target 'VolocalTests' from project 'Volocal')
+
+SwiftDriverJobDiscovery normal arm64 Compiling Utf8StreamDecoderTests.swift (in target 'VolocalTests' from project 'Volocal')
+
+SwiftDriverJobDiscovery normal arm64 Compiling GGUFTemplateRenderer.swift, GGUFValidator.swift (in target 'Volocal' from project 'Volocal')
+
+SwiftDriver\ Compilation Volocal normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Volocal -Onone @/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal.SwiftFileList -DDEBUG -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/GeneratedModuleMaps-iphoneos/yyjson.modulemap -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -target arm64-apple-ios17.0 -g -module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SDKStatCaches.noindex/iphoneos26.5-23F81a-32daed1954a7d5dd0789fcaf2a9bb78b.sdkstatcache -output-file-map /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal_const_extract_protocols.json -Xcc -iquote -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal-generated-files.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal-own-target-headers.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal-a6edb42b044779e297e650ff93f09f89-VFS-iphoneos/all-product-headers.yaml -Xcc -iquote -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal-project-headers.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SourcePackages/checkouts/yyjson/src -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SourcePackages/checkouts/FluidAudio/Sources/MachTaskSelfWrapper/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SourcePackages/checkouts/FluidAudio/Sources/FastClusterWrapper/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/DerivedSources-normal/arm64 -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/DerivedSources/arm64 -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal-Swift.h -working-directory /Users/lancetipton/keg-hub/external/apps/volocal -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Volocal.debug.dylib normal (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0 -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -O0 -L/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphoneos -L/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphoneos -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos -filelist /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal.LinkFileList -install_name @rpath/Volocal.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -dependency_info -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal.swiftmodule @/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal-linker-args.resp -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -lc++ -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -framework llama -Xlinker -no_adhoc_codesign -o /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Volocal.debug.dylib -Xlinker -add_ast_path -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/llama.swift.build/Debug-iphoneos/LlamaSwift.build/Objects-normal/arm64/LlamaSwift.swiftmodule @/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/llama.swift.build/Debug-iphoneos/LlamaSwift.build/Objects-normal/arm64/LlamaSwift-linker-args.resp -Xlinker -add_ast_path -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/FluidAudio.build/Debug-iphoneos/FluidAudio.build/Objects-normal/arm64/FluidAudio.swiftmodule @/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/FluidAudio.build/Debug-iphoneos/FluidAudio.build/Objects-normal/arm64/FluidAudio-linker-args.resp -Xlinker -add_ast_path -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/swift-transformers.build/Debug-iphoneos/Tokenizers.build/Objects-normal/arm64/Tokenizers.swiftmodule @/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/swift-transformers.build/Debug-iphoneos/Tokenizers.build/Objects-normal/arm64/Tokenizers-linker-args.resp -Xlinker -add_ast_path -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Jinja.build/Debug-iphoneos/Jinja.build/Objects-normal/arm64/Jinja.swiftmodule @/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Jinja.build/Debug-iphoneos/Jinja.build/Objects-normal/arm64/Jinja-linker-args.resp -Xlinker -add_ast_path -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/swift-collections.build/Debug-iphoneos/OrderedCollections.build/Objects-normal/arm64/OrderedCollections.swiftmodule @/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/swift-collections.build/Debug-iphoneos/OrderedCollections.build/Objects-normal/arm64/OrderedCollections-linker-args.resp -Xlinker -add_ast_path -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/swift-collections.build/Debug-iphoneos/InternalCollectionsUtilities.build/Objects-normal/arm64/InternalCollectionsUtilities.swiftmodule @/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/swift-collections.build/Debug-iphoneos/InternalCollectionsUtilities.build/Objects-normal/arm64/InternalCollectionsUtilities-linker-args.resp -Xlinker -add_ast_path -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/swift-huggingface.build/Debug-iphoneos/HuggingFace.build/Objects-normal/arm64/HuggingFace.swiftmodule @/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/swift-huggingface.build/Debug-iphoneos/HuggingFace.build/Objects-normal/arm64/HuggingFace-linker-args.resp -Xlinker -add_ast_path -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/EventSource.build/Debug-iphoneos/EventSource.build/Objects-normal/arm64/EventSource.swiftmodule @/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/EventSource.build/Debug-iphoneos/EventSource.build/Objects-normal/arm64/EventSource-linker-args.resp -Xlinker -add_ast_path -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/swift-crypto.build/Debug-iphoneos/Crypto.build/Objects-normal/arm64/Crypto.swiftmodule @/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/swift-crypto.build/Debug-iphoneos/Crypto.build/Objects-normal/arm64/Crypto-linker-args.resp -Xlinker -add_ast_path -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/swift-transformers.build/Debug-iphoneos/Hub.build/Objects-normal/arm64/Hub.swiftmodule @/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/swift-transformers.build/Debug-iphoneos/Hub.build/Objects-normal/arm64/Hub-linker-args.resp
+
+SwiftDriverJobDiscovery normal arm64 Compiling SentenceQueueTests.swift (in target 'VolocalTests' from project 'Volocal')
+
+SwiftDriverJobDiscovery normal arm64 Compiling SamplingParamsTests.swift (in target 'VolocalTests' from project 'Volocal')
+
+SwiftDriverJobDiscovery normal arm64 Compiling HarnessTests.swift (in target 'VolocalTests' from project 'Volocal')
+
+SwiftDriverJobDiscovery normal arm64 Compiling ChatTemplatesTests.swift, GGUFMetadataTests.swift (in target 'VolocalTests' from project 'Volocal')
+
+SwiftDriver\ Compilation VolocalTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name VolocalTests -Onone @/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests.SwiftFileList -DDEBUG -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/GeneratedModuleMaps-iphoneos/yyjson.modulemap -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -target arm64-apple-ios17.0 -g -module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/Developer/Library/Frameworks -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SDKStatCaches.noindex/iphoneos26.5-23F81a-32daed1954a7d5dd0789fcaf2a9bb78b.sdkstatcache -output-file-map /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/VolocalTests-generated-files.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/VolocalTests-own-target-headers.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/VolocalTests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal-a6edb42b044779e297e650ff93f09f89-VFS-iphoneos/all-product-headers.yaml -Xcc -iquote -Xcc /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/VolocalTests-project-headers.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SourcePackages/checkouts/yyjson/src -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SourcePackages/checkouts/FluidAudio/Sources/MachTaskSelfWrapper/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/SourcePackages/checkouts/FluidAudio/Sources/FastClusterWrapper/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/DerivedSources/arm64 -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests-Swift.h -working-directory /Users/lancetipton/keg-hub/external/apps/volocal -experimental-emit-module-separately -disable-cmo
+
+ConstructStubExecutorLinkFileList /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal-ExecutorLinkFileList-normal-arm64.txt (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    construct-stub-executor-link-file-list /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Volocal.debug.dylib /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'Volocal' from project 'Volocal')
+
+Ld /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Volocal normal (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0 -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -O0 -L/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal-ExecutorLinkFileList-normal-arm64.txt /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Volocal.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Volocal
+
+CopySwiftLibs /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-swiftStdLibTool --copy --verbose --sign 8FF1733C46A3C491081D6598DBB1176AE22C0CFC --scan-executable /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Volocal.debug.dylib --scan-folder /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks --scan-folder /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns --scan-folder /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/SystemExtensions --scan-folder /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Extensions --platform iphoneos --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+ExtractAppIntentsMetadata (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name Volocal --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 17.0 --bundle-identifier com.threadedstack.volocal --output /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app --target-triple arm64-apple-ios17.0 --binary-file /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Volocal --dependency-file /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal_dependency_info.dat --stringsdata-file /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal.SwiftFileList --metadata-file-list /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal.DependencyMetadataFileList --static-metadata-file-list /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal.DependencyStaticMetadataFileList --swift-const-vals-list /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Objects-normal/arm64/Volocal.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-19 13:25:16.230 appintentsmetadataprocessor[30058:551046] Starting appintentsmetadataprocessor export
+2026-12-19 13:25:16.232 appintentsmetadataprocessor[30058:551046] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest/swift-transformers_Hub.bundle /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/swift-transformers_Hub.bundle (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/swift-transformers_Hub.bundle /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest/swift-crypto_Crypto.bundle /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/swift-crypto_Crypto.bundle (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/swift-crypto_Crypto.bundle /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest
+
+Ld /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest/VolocalTests normal (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0 -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk -O0 -L/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphoneos -L/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphoneos -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/Developer/Library/Frameworks -filelist /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/PackageFrameworks -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -bundle_loader /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Volocal -Xlinker -object_path_lto -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -dependency_info -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests.swiftmodule @/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests-linker-args.resp -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -lc++ -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Volocal.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest/VolocalTests
+
+ProcessInfoPlistFile /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest/Info.plist /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/empty-VolocalTests.plist (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-infoPlistUtility /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/empty-VolocalTests.plist -producttype com.apple.product-type.bundle.unit-test -expandbuildsettings -format binary -platform iphoneos -scanforprivacyfile /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest/swift-crypto_Crypto.bundle -scanforprivacyfile /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest/swift-transformers_Hub.bundle -requiredArchitecture arm64 -o /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest/Info.plist
+
+ExtractAppIntentsMetadata (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name VolocalTests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 17.0 --bundle-identifier com.threadedstack.volocal.tests --output /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest --target-triple arm64-apple-ios17.0 --binary-file /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest/VolocalTests --dependency-file /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests_dependency_info.dat --stringsdata-file /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests.SwiftFileList --metadata-file-list /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/VolocalTests.DependencyMetadataFileList --static-metadata-file-list /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/VolocalTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/Objects-normal/arm64/VolocalTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-19 13:25:16.484 appintentsmetadataprocessor[30061:551059] Starting appintentsmetadataprocessor export
+2026-12-19 13:25:16.485 appintentsmetadataprocessor[30061:551059] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CopySwiftLibs /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-swiftStdLibTool --copy --verbose --sign 8FF1733C46A3C491081D6598DBB1176AE22C0CFC --scan-executable /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest/VolocalTests --scan-folder /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest/Frameworks --scan-folder /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest/PlugIns --scan-folder /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest/SystemExtensions --scan-folder /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest/Extensions --platform iphoneos --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+GenerateDSYMFile /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest.dSYM /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest/VolocalTests (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest/VolocalTests -o /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest.dSYM
+
+AppIntentsSSUTraining (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest/Info.plist --temp-dir-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/ssu --bundle-id com.threadedstack.volocal.tests --product-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest --extracted-metadata-path /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest/Metadata.appintents --metadata-file-list /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/VolocalTests.build/VolocalTests.DependencyMetadataFileList --source-file /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest/Info.plist --archive-ssu-assets
+2026-12-19 13:25:16.502 appintentsnltrainingprocessor[30063:551063] Parsing options for appintentsnltrainingprocessor
+2026-12-19 13:25:16.503 appintentsnltrainingprocessor[30063:551063] Starting AppIntents SSU YAML Generation
+2026-12-19 13:25:16.503 appintentsnltrainingprocessor[30063:551063] No AppShortcuts found - Skipping.
+
+CodeSign /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+    Signing Identity:     "Apple Development: Lance Tipton (86K8WQZ3Y3)"
+    
+    /usr/bin/codesign --force --sign 8FF1733C46A3C491081D6598DBB1176AE22C0CFC --timestamp\=none --generate-entitlement-der /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest
+
+RegisterExecutionPolicyException /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-RegisterExecutionPolicyException /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest
+
+Touch /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    /usr/bin/touch -c /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/PlugIns/VolocalTests.xctest
+
+CodeSign /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Volocal.debug.dylib (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+    Signing Identity:     "Apple Development: Lance Tipton (86K8WQZ3Y3)"
+    Provisioning Profile: "iOS Team Provisioning Profile: com.threadedstack.volocal"
+                          (368474a4-b7f9-4811-9743-9cac31a844fb)
+    
+    /usr/bin/codesign --force --sign 8FF1733C46A3C491081D6598DBB1176AE22C0CFC --timestamp\=none --generate-entitlement-der /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/Volocal.debug.dylib
+
+CodeSign /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/__preview.dylib (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+    Signing Identity:     "Apple Development: Lance Tipton (86K8WQZ3Y3)"
+    Provisioning Profile: "iOS Team Provisioning Profile: com.threadedstack.volocal"
+                          (368474a4-b7f9-4811-9743-9cac31a844fb)
+    
+    /usr/bin/codesign --force --sign 8FF1733C46A3C491081D6598DBB1176AE22C0CFC --timestamp\=none --generate-entitlement-der /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/__preview.dylib
+/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app/__preview.dylib: replacing existing signature
+
+CodeSign /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    
+    Signing Identity:     "Apple Development: Lance Tipton (86K8WQZ3Y3)"
+    Provisioning Profile: "iOS Team Provisioning Profile: com.threadedstack.volocal"
+                          (368474a4-b7f9-4811-9743-9cac31a844fb)
+    
+    /usr/bin/codesign --force --sign 8FF1733C46A3C491081D6598DBB1176AE22C0CFC --entitlements /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Intermediates.noindex/Volocal.build/Debug-iphoneos/Volocal.build/Volocal.app.xcent --timestamp\=none --generate-entitlement-der /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app
+
+Validate /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal
+    builtin-validationUtility /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Build/Products/Debug-iphoneos/Volocal.app -shallow-bundle -infoplist-subpath Info.plist
+
+Test Suite 'Selected tests' started at 2026-12-19 13:25:19.966.
+Test Suite 'VolocalTests.xctest' started at 2026-12-19 13:25:19.967.
+Test Suite 'SettingsStoreTests' started at 2026-12-19 13:25:19.967.
+Test Case '-[VolocalTests.SettingsStoreTests testAPIKeyGoesToKeychainNotFile]' started.
+2026-12-19 13:25:19.969059-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 defaults=true corrupt=false path=settings.json
+2026-12-19 13:25:19.974003-0700 Volocal[2595:231048] [settings] [settings] apiKey stored in keychain set=true
+2026-12-19 13:25:19.974727-0700 Volocal[2595:231048] [settings] [settings] set key=llm.remote.apiKey saves=2
+2026-12-19 13:25:19.976042-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 migratedFrom=none path=settings.json apiKeySet=true
+2026-12-19 13:25:19.976709-0700 Volocal[2595:231048] [settings] [settings] apiKey stored in keychain set=false
+2026-12-19 13:25:19.977340-0700 Volocal[2595:231048] [settings] [settings] set key=llm.remote.apiKey saves=3
+2026-12-19 13:25:19.977852-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 migratedFrom=none path=settings.json apiKeySet=false
+Test Case '-[VolocalTests.SettingsStoreTests testAPIKeyGoesToKeychainNotFile]' passed (0.012 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testBadPerModelEntryDropsOnlyThatEntry]' started.
+2026-12-19 13:25:19.979782-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 migratedFrom=none path=settings.json apiKeySet=false
+Test Case '-[VolocalTests.SettingsStoreTests testBadPerModelEntryDropsOnlyThatEntry]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testCorruptFileFallsBackToDefaultsAndKeepsAside]' started.
+2026-12-19 13:25:19.981754-0700 Volocal[2595:231048] [settings] [settings] corrupt file moved aside, using defaults path=settings.corrupt.json
+2026-12-19 13:25:19.981932-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 defaults=true corrupt=true path=settings.json
+2026-12-19 13:25:19.983195-0700 Volocal[2595:231048] [settings] [settings] set key=face.transcript saves=2
+2026-12-19 13:25:19.983532-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 migratedFrom=none path=settings.json apiKeySet=false
+Test Case '-[VolocalTests.SettingsStoreTests testCorruptFileFallsBackToDefaultsAndKeepsAside]' passed (0.004 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testDefaults]' started.
+2026-12-19 13:25:19.985040-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 defaults=true corrupt=false path=settings.json
+Test Case '-[VolocalTests.SettingsStoreTests testDefaults]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testDirectPropertyMutationPersists]' started.
+2026-12-19 13:25:19.987011-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 defaults=true corrupt=false path=settings.json
+2026-12-19 13:25:19.989035-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 migratedFrom=none path=settings.json apiKeySet=false
+Test Case '-[VolocalTests.SettingsStoreTests testDirectPropertyMutationPersists]' passed (0.003 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testEveryMutationIsOnDiskImmediately]' started.
+2026-12-19 13:25:19.990292-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 defaults=true corrupt=false path=settings.json
+2026-12-19 13:25:19.991416-0700 Volocal[2595:231048] [settings] [settings] set key=face.metricsOverlay saves=2
+Test Case '-[VolocalTests.SettingsStoreTests testEveryMutationIsOnDiskImmediately]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testFutureVersionIsReadBestEffort]' started.
+2026-12-19 13:25:19.993379-0700 Volocal[2595:231048] [settings] [settings] loaded v=99 migratedFrom=none path=settings.json apiKeySet=false
+Test Case '-[VolocalTests.SettingsStoreTests testFutureVersionIsReadBestEffort]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testKeychainRoundTripAndOverwrite]' started.
+Test Case '-[VolocalTests.SettingsStoreTests testKeychainRoundTripAndOverwrite]' passed (0.005 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testLoadingSentinelPersistsAndCountsStaleLaunches]' started.
+2026-12-19 13:25:19.999714-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 defaults=true corrupt=false path=settings.json
+2026-12-19 13:25:20.000922-0700 Volocal[2595:231048] [settings] [settings] sentinel begin model=m.gguf staleLaunches=0
+2026-12-19 13:25:20.001235-0700 Volocal[2595:231048] [settings] [settings] stale loading sentinel model=m.gguf staleLaunches=1
+2026-12-19 13:25:20.001362-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 migratedFrom=none path=settings.json apiKeySet=false
+2026-12-19 13:25:20.002162-0700 Volocal[2595:231048] [settings] [settings] stale loading sentinel model=m.gguf staleLaunches=2
+2026-12-19 13:25:20.002277-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 migratedFrom=none path=settings.json apiKeySet=false
+2026-12-19 13:25:20.003424-0700 Volocal[2595:231048] [settings] [settings] sentinel begin model=m.gguf staleLaunches=2
+2026-12-19 13:25:20.004057-0700 Volocal[2595:231048] [settings] [settings] sentinel cleared
+2026-12-19 13:25:20.004364-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 migratedFrom=none path=settings.json apiKeySet=false
+Test Case '-[VolocalTests.SettingsStoreTests testLoadingSentinelPersistsAndCountsStaleLaunches]' passed (0.006 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testMigrationFromV0]' started.
+2026-12-19 13:25:20.005860-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 migratedFrom=0 path=settings.json apiKeySet=false
+Test Case '-[VolocalTests.SettingsStoreTests testMigrationFromV0]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testNumbersZeroAndOneAreNumbersNotBools]' started.
+2026-12-19 13:25:20.007729-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 defaults=true corrupt=false path=settings.json
+2026-12-19 13:25:20.008841-0700 Volocal[2595:231048] [settings] [settings] set key=voice.speed saves=2
+2026-12-19 13:25:20.009385-0700 Volocal[2595:231048] [settings] [settings] set key=face.sleepAfterSec saves=3
+2026-12-19 13:25:20.009998-0700 Volocal[2595:231048] [settings] [settings] set key=face.sleepAfterSec saves=4
+2026-12-19 13:25:20.010587-0700 Volocal[2595:231048] [settings] [settings] set key=face.transcript saves=5
+Test Case '-[VolocalTests.SettingsStoreTests testNumbersZeroAndOneAreNumbersNotBools]' passed (0.004 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testPerModelSamplingIsIndependent]' started.
+2026-12-19 13:25:20.012025-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 defaults=true corrupt=false path=settings.json
+Test Case '-[VolocalTests.SettingsStoreTests testPerModelSamplingIsIndependent]' passed (0.003 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testPersistedContextParamsAreNormalized]' started.
+2026-12-19 13:25:20.015901-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 migratedFrom=none path=settings.json apiKeySet=false
+Test Case '-[VolocalTests.SettingsStoreTests testPersistedContextParamsAreNormalized]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testRoundTrip]' started.
+2026-12-19 13:25:20.017175-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 defaults=true corrupt=false path=settings.json
+2026-12-19 13:25:20.018484-0700 Volocal[2595:231048] [settings] [settings] set key=face.accentHex saves=2
+2026-12-19 13:25:20.019017-0700 Volocal[2595:231048] [settings] [settings] set key=voice.speed saves=3
+2026-12-19 13:25:20.019545-0700 Volocal[2595:231048] [settings] [settings] set key=voice.voiceName saves=4
+2026-12-19 13:25:20.020062-0700 Volocal[2595:231048] [settings] [settings] set key=llm.mode saves=5
+2026-12-19 13:25:20.020588-0700 Volocal[2595:231048] [settings] [settings] set key=llm.remote.baseURL saves=6
+2026-12-19 13:25:20.021363-0700 Volocal[2595:231048] [settings] [settings] set key=face.sleepAfterSec saves=7
+2026-12-19 13:25:20.022554-0700 Volocal[2595:231048] [settings] [settings] set key=activeModelID saves=9
+2026-12-19 13:25:20.023100-0700 Volocal[2595:231048] [settings] [settings] set key=activePersonaID saves=10
+2026-12-19 13:25:20.023716-0700 Volocal[2595:231048] [settings] [settings] set key=templateOverrideID saves=11
+2026-12-19 13:25:20.024287-0700 Volocal[2595:231048] [settings] [settings] set key=debug.moodPrefill saves=12
+2026-12-19 13:25:20.024852-0700 Volocal[2595:231048] [settings] [settings] set key=audio.preferredIOBufferMs saves=13
+2026-12-19 13:25:20.025483-0700 Volocal[2595:231048] [settings] [settings] set key=samplingByModelID.m1.gguf saves=14
+2026-12-19 13:25:20.026064-0700 Volocal[2595:231048] [settings] [settings] set key=ctxByModelID.m1.gguf saves=15
+2026-12-19 13:25:20.026449-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 migratedFrom=none path=settings.json apiKeySet=false
+Test Case '-[VolocalTests.SettingsStoreTests testRoundTrip]' passed (0.010 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testSavingOverFutureVersionBacksItUp]' started.
+2026-12-19 13:25:20.027971-0700 Volocal[2595:231048] [settings] [settings] loaded v=99 migratedFrom=none path=settings.json apiKeySet=false
+2026-12-19 13:25:20.028333-0700 Volocal[2595:231048] [settings] [settings] newer schema v99 backed up to settings.v99.json before downgrade save
+Test Case '-[VolocalTests.SettingsStoreTests testSavingOverFutureVersionBacksItUp]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testSleepAfterAcceptsOffAndNumber]' started.
+2026-12-19 13:25:20.030490-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 defaults=true corrupt=false path=settings.json
+2026-12-19 13:25:20.031609-0700 Volocal[2595:231048] [settings] [settings] set key=face.sleepAfterSec saves=2
+2026-12-19 13:25:20.032175-0700 Volocal[2595:231048] [settings] [settings] set key=face.sleepAfterSec saves=3
+Test Case '-[VolocalTests.SettingsStoreTests testSleepAfterAcceptsOffAndNumber]' passed (0.003 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testUnreadableFileIsNotOverwritten]' started.
+2026-12-19 13:25:20.040910-0700 Volocal[2595:231048] [settings] [settings] read failed, running on defaults without saving: Error Domain=NSCocoaErrorDomain Code=256 "The file “settings.json” couldn’t be opened." UserInfo={NSFilePath=/private/var/mobile/Containers/Data/Application/A8FDF54E-DAF7-436A-AE4F-14E31AF62D9B/tmp/settings-tests-FAE01FA0-39C7-4FBE-9972-A56A39CAA7CD/settings.json, NSURL=file:///private/var/mobile/Containers/Data/Application/A8FDF54E-DAF7-436A-AE4F-14E31AF62D9B/tmp/settings-tests-FAE01FA0-39C7-4FBE-9972-A56A39CAA7CD/settings.json, NSUnderlyingError=0x108852940 {Error Domain=NSPOSIXErrorDomain Code=21 "Is a directory"}}
+2026-12-19 13:25:20.041091-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 defaults=true corrupt=false path=settings.json
+Test Case '-[VolocalTests.SettingsStoreTests testUnreadableFileIsNotOverwritten]' passed (0.009 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testV1FileMissingNewFieldsKeepsExistingValues]' started.
+2026-12-19 13:25:20.042785-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 migratedFrom=none path=settings.json apiKeySet=false
+Test Case '-[VolocalTests.SettingsStoreTests testV1FileMissingNewFieldsKeepsExistingValues]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testValidationRejectsBadValuesAndKeepsState]' started.
+2026-12-19 13:25:20.044093-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 defaults=true corrupt=false path=settings.json
+Test Case '-[VolocalTests.SettingsStoreTests testValidationRejectsBadValuesAndKeepsState]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SettingsStoreTests testWrongTypeInOneSectionOnlyResetsThatSection]' started.
+2026-12-19 13:25:20.046211-0700 Volocal[2595:231048] [settings] [settings] loaded v=1 migratedFrom=none path=settings.json apiKeySet=false
+Test Case '-[VolocalTests.SettingsStoreTests testWrongTypeInOneSectionOnlyResetsThatSection]' passed (0.001 seconds).
+Test Suite 'SettingsStoreTests' passed at 2026-12-19 13:25:20.047.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.076 (0.080) seconds
+Test Suite 'VolocalTests.xctest' passed at 2026-12-19 13:25:20.047.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.076 (0.080) seconds
+Test Suite 'Selected tests' passed at 2026-12-19 13:25:20.047.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.076 (0.081) seconds
+2026-12-19 13:25:20.315 xcodebuild[29996:550678] [MT] IDETestOperationsObserverDebug: 3.389 elapsed -- Testing started completed.
+2026-12-19 13:25:20.315 xcodebuild[29996:550678] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-19 13:25:20.315 xcodebuild[29996:550678] [MT] IDETestOperationsObserverDebug: 3.389 sec, +3.389 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Logs/Test/Test-Volocal-2026.12.19_13-25-12--0700.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

@@ -15,6 +15,25 @@ enum HarnessCommands {
         HarnessCommandsGGUF.install(pipeline: pipeline)
         HarnessCommandsSampling.install(pipeline: pipeline)
 
+        // A06: generic settings access.
+        h.register("set_setting") { args in
+            guard let key = args["key"] as? String, let value = args["value"] else { throw SettingsError.badValue(key: "key", reason: "key and value are required") }
+            try SettingsStore.shared.set(key: key, value: value)
+            return SettingsStore.shared.json()
+        }
+        h.register("get_settings") { _ in SettingsStore.shared.json() }
+        // D06 sentinel plumbing (A06 owns the storage): simulate a load that never finished.
+        h.register("settings_sentinel") { args in
+            let store = SettingsStore.shared
+            switch args["op"] as? String {
+            case "begin": store.beginLoading(modelID: (args["modelID"] as? String) ?? store.activeModelID)
+            case "end": store.endLoading()
+            default: break
+            }
+            return ["sentinel": store.loadingModelSentinel.map { ["modelID": $0.modelID, "staleLaunches": $0.staleLaunches] } ?? [:]] as [String: Any]
+        }
+        h.registerState("settings") { SettingsStore.shared.json() }
+
         h.registerState("models") {
             var out: [String: Any] = ["allReady": modelManager.allModelsReady]
             for (type, state) in modelManager.modelStates {
