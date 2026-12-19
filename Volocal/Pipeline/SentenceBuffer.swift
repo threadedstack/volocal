@@ -35,8 +35,10 @@ final class SentenceBuffer {
         }
 
         // Force split if buffer exceeds max length
-        if buffer.count > maxChars {
+        while buffer.count > maxChars {
+            let before = buffer.count
             forceSplitAtWordBoundary()
+            if buffer.count >= before { break }
         }
     }
 
@@ -62,6 +64,11 @@ final class SentenceBuffer {
             let nextIndex = buffer.index(after: i)
             guard nextIndex < buffer.endIndex else { continue }
             let nextChar = buffer[nextIndex]
+
+            // CJK / fullwidth terminators end a sentence with no following space (CJK text has none).
+            if char == "\u{3002}" || char == "\u{FF01}" || char == "\u{FF1F}" || char == "\u{FF1B}" || char == "\u{FF1A}" || char == "\u{2026}" || char == "\u{FF61}" {
+                return i..<i
+            }
 
             // Primary boundaries: .!?
             if char == "!" || char == "?" {
@@ -106,6 +113,15 @@ final class SentenceBuffer {
             if buffer[i] == " " {
                 splitIndex = i
             }
+        }
+
+        // No space (CJK / unspaced text): split on a Character boundary at maxChars.
+        if splitIndex == buffer.startIndex {
+            let cut = buffer.index(buffer.startIndex, offsetBy: maxChars)
+            let sentence = String(buffer[buffer.startIndex..<cut]).trimmingCharacters(in: .whitespacesAndNewlines)
+            if !sentence.isEmpty { onSentenceReady?(sentence) }
+            buffer = String(buffer[cut...])
+            return
         }
 
         // If we found a space to split on

@@ -29,6 +29,9 @@ enum HarnessCommands {
                 "currentTranscript": pipeline.currentTranscript,
                 "partialTranscript": pipeline.partialTranscript,
                 "currentResponse": pipeline.currentResponse,
+                "lastAssistant": pipeline.conversationHistory.last(where: { $0.role == .assistant })?.text ?? "",
+                "lastTTSInput": pipeline.ttsManager.lastNormalized,
+                "replacementCharCount": pipeline.conversationHistory.reduce(0) { $0 + $1.text.unicodeScalars.filter { $0 == "\u{FFFD}" }.count },
                 "history": pipeline.conversationHistory.map { ["role": "\($0.role)", "text": $0.text] },
             ] as [String: Any]
         }
@@ -241,6 +244,17 @@ enum HarnessCommands {
         h.register("download_models") { _ in
             Task { await modelManager.downloadAllModels() }
             return "started"
+        }
+        // A03: feed text through the UTF-8 stream decoder in odd byte chunks (cycled).
+        h.register("token_stream_test") { args in
+            guard let text = args["text"] as? String else { throw HarnessError("missing text") }
+            let chunking = (args["chunking"] as? [Any])?.compactMap { ($0 as? NSNumber)?.intValue } ?? [1]
+            let r = Utf8StreamDecoder.decode(Array(text.utf8), chunking: chunking)
+            return [
+                "out": r.text, "equal": r.text == text, "replacements": r.replacements,
+                "chunks": r.chunks, "bytes": text.utf8.count,
+                "normalized": TTSText.normalize(text),
+            ] as [String: Any]
         }
         h.register("inject_transcript") { args in
             guard let text = args["text"] as? String else { throw HarnessError("missing text") }

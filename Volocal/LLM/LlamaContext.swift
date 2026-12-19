@@ -402,9 +402,10 @@ actor LlamaContext {
         return PrefillStats(id: id, tokens: total, chunks: chunks, ms: ms, maxChunkMs: maxChunkMs, cancelled: cancelled)
     }
 
-    /// Generate the next token for generation `id`. Returns the decoded text, or nil if generation is
+    /// Generate the next token for generation `id`. Returns the token's raw piece BYTES (a piece may be a
+    /// fragment of a UTF-8 scalar: feed them through `Utf8StreamDecoder`), or nil if generation is
     /// complete or `id` is stale (superseded by a newer `completionInit`/`clear`). See `lastReason`.
-    func completionLoop(id: UInt64) -> String? {
+    func completionLoop(id: UInt64) -> [UInt8]? {
         guard let context, let sampling else { return nil }
         guard id == generationID, !isDone else { return nil }
         if cancelState.isAborted || Task.isCancelled {
@@ -429,16 +430,17 @@ actor LlamaContext {
         }
 
         // Convert token to text
-        let bufSize = 128
-        var buf = [CChar](repeating: 0, count: bufSize)
-        let nChars = llama_token_to_piece(vocab, newTokenId, &buf, Int32(bufSize), 0, false)
-
+        var buf = [CChar](repeating: 0, count: 128)
+        var nChars = llama_token_to_piece(vocab, newTokenId, &buf, Int32(buf.count), 0, false)
+        if nChars < 0 {   // buffer too small: llama returns -(needed size)
+            buf = [CChar](repeating: 0, count: Int(-nChars))
+            nChars = llama_token_to_piece(vocab, newTokenId, &buf, Int32(buf.count), 0, false)
+        }
         guard nChars >= 0 else {
             stop(.error)
             return nil
         }
-
-        let text = String(cString: buf)
+        let text = buf[0..<Int(nChars)].map { UInt8(bitPattern: $0) }
 
         // Prepare next batch
         llama_batch_clear(&batch)

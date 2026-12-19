@@ -215,7 +215,8 @@ Legend: [T] = TDD, tests written first. Tests live in `VolocalTests/` and run vi
   1. `test -only-testing:VolocalTests/Utf8StreamDecoderTests`.
   2. `deploy`; `cmd token_stream_test '{"text":"don’t — café 😀 你好","chunking":[1,2,3]}'` -> `{"out":"don’t — café 😀 你好","equal":true}`.
   3. `cmd inject_transcript '{"text":"Reply with exactly: It’s a café — naïve."}'` then `cmd state`.
-  - **Evidence:** state `pipeline.lastAssistant` contains `’`, `é`, `—`; log `[tts.in] normalized="It's a café - naive."`; no U+FFFD.
+  - **Evidence:** state `pipeline.lastAssistant` contains `’`, `é`, `—`; log `[tts.in] normalized="It's a café - naïve."` (accents kept); no U+FFFD.
+  - **A03 implementation notes (done, evidence in `docs/ai/evidence/A03/`):** `TTSText.normalize` keeps all accents, so the log reads `normalized="It's a café - naïve."` (plan example dropped the diaeresis; design says keep accents). `completionLoop` returns `[UInt8]?`. New state keys `pipeline.lastAssistant`, `pipeline.lastTTSInput` (last sentence only), `pipeline.replacementCharCount` (U+FFFD in history). SentenceBuffer gained CJK/fullwidth terminators and a Character-boundary forced split.
 
 #### A04 ChatTemplates (presets + thinking policy + injection safety)
 - **R2 additions (binding):** A04 is **A04a**: presets plus goldens only, NO GGUF dependency (Deps: A03 only). The Qwen3.5 think-behaviour derivation from the GGUF template (and the 'source' evidence note) moves to A04b; A04's golden uses the Qwen3 preset only. Stop handling: `llama_vocab_is_eog` is an always-on stop; a `StopWordMatcher` holds back any output suffix that is a prefix of a stop string (so a split `<|im_` never reaches TTS); tests split every stop string at every byte boundary.

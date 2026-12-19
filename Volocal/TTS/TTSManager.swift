@@ -13,6 +13,8 @@ final class TTSManager: ObservableObject {
     @Published var selectedVoice: String = "alba"
     @Published var error: String?
 
+    /// Last text handed to PocketTTS (harness state).
+    private(set) var lastNormalized = ""
     private var engine: PocketTtsManager?
     private var speakTask: Task<Void, Never>?
     private var hasTrackedFirstInference = false
@@ -49,8 +51,19 @@ final class TTSManager: ObservableObject {
     }
 
     /// Synthesize text via streaming and play frames through shared audio engine.
-    func speak(_ text: String) async {
-        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+    func speak(_ rawText: String) async {
+        // PocketTTS gets simplified text (curly quotes, dashes, emoji, markdown); the transcript keeps the original.
+        let text = TTSText.normalize(rawText)
+        #if DEBUG
+        logger.info("[tts.in] raw=\"\(rawText)\" normalized=\"\(text)\"")
+        #else
+        logger.info("[tts.in] rawChars=\(rawText.count) normalizedChars=\(text.count)")
+        #endif
+        guard !text.isEmpty else {
+            logger.info("[tts.in] skipped (empty after normalization)")
+            return
+        }
+        lastNormalized = text
 
         speakTask?.cancel()
 

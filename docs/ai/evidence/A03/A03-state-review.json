@@ -1,0 +1,143 @@
+{
+  "cmd" : "state",
+  "endMs" : 13279899.823541,
+  "id" : "c179770607113401",
+  "launch" : "20261219-114623-38fe",
+  "ok" : true,
+  "result" : {
+    "audio" : {
+      "aecActive" : false,
+      "engineRunning" : true,
+      "inputCaptureActive" : false,
+      "inputTapCount" : 0,
+      "inputTapInstalled" : false,
+      "isReconfiguring" : false,
+      "isSpeaking" : false,
+      "micPermission" : "granted",
+      "needsRestart" : false,
+      "playbackEpoch" : 0,
+      "queuedBuffers" : 0,
+      "restartCount" : 0
+    },
+    "fetch" : {
+      "active" : [
+
+      ]
+    },
+    "launch" : {
+      "config" : "Debug",
+      "id" : "20261219-114623-38fe",
+      "inflight" : [
+        "state"
+      ],
+      "logSink" : {
+        "dropped" : 0,
+        "failedWrites" : 0,
+        "file" : "20261219-114623-38fe.log",
+        "linesWritten" : 46,
+        "pending" : 0
+      },
+      "offline" : false,
+      "pendingOutbox" : 0,
+      "testHost" : false
+    },
+    "llm" : {
+      "contextSize" : 2048,
+      "error" : "",
+      "isGenerating" : false,
+      "isInactive" : false,
+      "isModelLoaded" : true,
+      "lastReason" : "eog",
+      "lastResignIdle" : true,
+      "lastResignWaitMs" : 0,
+      "lastTokenCount" : 8,
+      "lastTurnID" : 1,
+      "maxTokens" : 512,
+      "resignCount" : 0,
+      "supersededCount" : 0,
+      "tokensPerSecond" : 11.559607831383618
+    },
+    "memory" : {
+      "availableMB" : 3519.6999999999998,
+      "bootCeilingMB" : 4096,
+      "bootPeakMB" : 581.70000000000005,
+      "bootPeakPass" : true,
+      "bootPeakPctOfCeiling" : 14.199999999999999,
+      "ceilingMB" : 4096,
+      "components" : {
+        "llm" : 143.40000000000001,
+        "stt" : 111.8,
+        "tts" : 315.60000000000002
+      },
+      "entitled" : true,
+      "footprintMB" : 576.29999999999995,
+      "llmModelSizeMB" : 1255.7,
+      "noLLMCeilingMB" : 4096,
+      "physicalMemoryMB" : 5639.8999999999996
+    },
+    "metrics" : {
+      "components" : {
+        "LLM (llama.cpp)" : 143.39167785644531,
+        "STT (Parakeet EOU)" : 103.35964965820312,
+        "TTS (PocketTTS)" : 35.125
+      },
+      "cpuPercent" : 22.199999999999999,
+      "gpuMemoryMB" : 2212.671875,
+      "memoryMB" : 576.34779357910156,
+      "thermal" : "Serious"
+    },
+    "models" : {
+      "allReady" : true,
+      "llm" : "downloaded",
+      "stt" : "downloaded",
+      "tts" : "downloaded"
+    },
+    "net" : {
+      "blockedAttempts" : 0,
+      "blockedHosts" : {
+
+      },
+      "offline" : false
+    },
+    "pipeline" : {
+      "currentResponse" : "",
+      "currentTranscript" : "Reply with exactly: It’s a café — naïve.",
+      "error" : "",
+      "history" : [
+        {
+          "role" : "user",
+          "text" : "Reply with exactly: It’s a café — naïve."
+        },
+        {
+          "role" : "assistant",
+          "text" : "It’s a café — naïve."
+        }
+      ],
+      "isReady" : true,
+      "lastAssistant" : "It’s a café — naïve.",
+      "lastTTSInput" : "It's a café - naïve.",
+      "loadingStatus" : "",
+      "partialTranscript" : "",
+      "replacementCharCount" : 0,
+      "state" : "listening"
+    },
+    "ui" : {
+      "controls" : [
+        {
+          "enabled" : true,
+          "id" : "pipeline.mic",
+          "invocations" : 0,
+          "kind" : "action"
+        },
+        {
+          "enabled" : true,
+          "id" : "pipeline.reset",
+          "invocations" : 0,
+          "kind" : "action"
+        }
+      ]
+    },
+    "uptime" : 88.497406005859375
+  },
+  "startMs" : 13279895.488041
+}

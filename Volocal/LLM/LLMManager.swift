@@ -181,7 +181,7 @@ final class LLMManager: ObservableObject {
             PromptFitter.Input(
                 systemHead: "<|im_start|>system\n", persona: persona, protectedSuffix: protectedSuffix,
                 systemTail: "<|im_end|>\n", turns: turns,
-                // Pre-fill past <think> block to force non-thinking mode (removed by A03/A04)
+                // Pre-fill past <think> block to force non-thinking mode (removed by A04)
                 generationPrefix: "<|im_start|>assistant\n<think>\n</think>\n"),
             maxTokens: maxTokens)
         if fit.droppedTurns > 0 || fit.personaTruncated || fit.newestTurnTruncated || fit.suffixTruncated {
@@ -201,6 +201,7 @@ final class LLMManager: ObservableObject {
             // The context clears the KV, seeds a fresh sampler and re-arms the abort flag for this turn.
             let stats = try await ctx.completionInit(text: fit.prompt, maxTokens: maxTokens)
             if !stats.cancelled {
+                var decoder = Utf8StreamDecoder()
                 while !Task.isCancelled, seq == turnSeq {
                     guard let token = await ctx.completionLoop(id: stats.id) else { break }
                     guard seq == turnSeq, !Task.isCancelled else { break }
@@ -209,18 +210,19 @@ final class LLMManager: ObservableObject {
                     let elapsed = CFAbsoluteTimeGetCurrent() - startTime
                     let tps = elapsed > 0 ? Double(tokenCount) / elapsed : 0
 
-                    #if DEBUG
-                    let hex = token.utf8.map { String(format: "%02x", $0) }.joined(separator: " ")
-                    logger.debug("token[\(tokenCount)]: \"\(token)\" hex=[\(hex)]")
-                    #endif
-
-                    // Strip non-ASCII characters
-                    let cleaned = String(token.unicodeScalars.filter { $0.isASCII })
-                    guard !cleaned.isEmpty else { continue }
-
-                    continuation.yield(cleaned)
-                    response += cleaned
+                    // Byte-accurate (A03): only complete UTF-8 scalars are emitted; a scalar split across
+                    // tokens waits in the decoder for its remaining bytes.
                     tokensPerSecond = tps
+                    let text = decoder.append(token)
+                    guard !text.isEmpty else { continue }
+
+                    continuation.yield(text)
+                    response += text
+                }
+                // A trailing partial scalar (model stopped mid-sequence) becomes one U+FFFD, never silence.
+                if !Task.isCancelled, seq == turnSeq {
+                    let tail = decoder.flush()
+                    if !tail.isEmpty { continuation.yield(tail); response += tail }
                 }
             }
             reason = await ctx.lastReason ?? .cancel

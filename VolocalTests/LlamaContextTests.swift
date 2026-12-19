@@ -28,10 +28,11 @@ final class LlamaContextTests: XCTestCase {
     }
 
     private func drain(_ ctx: LlamaContext, _ id: UInt64, limit: Int = 1000) async -> String {
+        var dec = Utf8StreamDecoder()
         var out = ""
         var n = 0
-        while n < limit, let t = await ctx.completionLoop(id: id) { out += t; n += 1 }
-        return out
+        while n < limit, let t = await ctx.completionLoop(id: id) { out += dec.append(t); n += 1 }
+        return out + dec.flush()
     }
 
     // (1) prompt of 1500 tokens does not crash and returns a first token (chunked prefill, n_batch = 512)
