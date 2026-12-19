@@ -1,0 +1,26 @@
+# Volocal (threadedstack fork) — Claude Operating Guide
+
+## Ownership & working rules (from the user — non-negotiable)
+- Claude **fully owns** this repo and makes all decisions. Do not ask the user questions, do not hand them tasks or manual steps.
+- The user's only role is saying *what* to build. Claude builds it end to end: install missing tools (brew, gems, SPM, etc.), build, deploy to the device, verify.
+- If something is missing, install or create it. Never block on the user.
+
+## Project
+- Fork of `fikrikarim/volocal` → `origin` = `github.com/threadedstack/volocal`. Swift / SwiftUI / XcodeGen (`project.yml`), iOS 17+.
+- Base spec: `temp/initial-spec.md` (gitignored). Amendments below **override** it.
+- Reference implementation to borrow from: **PocketPal AI** (`a-ghorbani/pocketpal-ai`), cloned at `../pocketpal-ai` (React Native/TS). Port its ideas/features into native Swift — model management/downloads (HF), chat templates, completion params, persona/"pals" system prompts, remote-server support, etc.
+
+## Spec amendments (override `temp/initial-spec.md`)
+1. **LAN = Tailscale.** All "local LAN" remote-LLM references use the tailnet, not 192.168.x.x. Nodes: Mac `lances-macbook-pro` = `100.119.72.125`; iPhone `iphone-13-pro-max` = `100.94.211.17`. Default remote base URL should target the Mac's tailnet address/MagicDNS name.
+2. **Persona prompt is user-customizable** (editable in Settings, persisted, with reset-to-default; support multiple saved personas à la PocketPal pals). The mood-tag instruction must still be enforced/appended so the face keeps working.
+3. **The thinking LLM is user-customizable** — choose/download local GGUF models and choose remote model name/endpoint; not hard-coded.
+4. **Mood & face are THE core feature.** Expand far beyond the 6 spec moods to a wide range of moods/expressions (e.g. sad, angry, confused, sleepy, excited, embarrassed, skeptical, love, scared, bored, proud, mischievous, …), with smooth interpolation between expressions, intensity, and richer eye/lid/brow/mouth parameters. Prompt + parser must support the full vocabulary.
+
+## Hardware / environment
+- Test device: **iPhone 13 Pro Max (iPhone14,3, 6 GB RAM)**, connected & paired (`xcrun devicectl list devices`). Physical device required (no ANE in Simulator).
+- Tools: Xcode, XcodeGen (`brew install xcodegen`), fastlane via Bundler, Tailscale CLI at `/usr/local/bin/tailscale`.
+- Regenerate project after changing `project.yml`: `xcodegen generate`.
+
+## Constraints carried from base spec
+- No WKWebView; face is pure SwiftUI `Canvas`/`TimelineView`, no per-frame heap allocations.
+- Offline-first: must boot and converse in Airplane Mode; remote LLM is optional with automatic local fallback.
