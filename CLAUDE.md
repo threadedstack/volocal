@@ -26,6 +26,12 @@
 - No WKWebView; face is pure SwiftUI `Canvas`/`TimelineView`, no per-frame heap allocations.
 - Offline-first: must boot and converse in Airplane Mode; remote LLM is optional with automatic local fallback.
 
+## No deferrals (non-negotiable, from the user)
+- Nothing in the spec or in a work item's scope may be deferred, skipped, descoped or left "for later". Every item is finished completely, inside that item, before it is committed.
+- "Remaining gaps" are not an acceptable outcome. If something seems hard or blocked, find a way to do it; never record it as deferred.
+- The only allowed hand-off is a plan dependency where a later plan item *explicitly owns* that exact behavior. Every such hand-off must be listed in `docs/ai/gaps.md` with its owner item, and the owner item must close it and check it off. Phase 4 fails if any row in `docs/ai/gaps.md` is open.
+- Only do what the user asked. Don't add scope and don't drop scope.
+
 ## Validation rule (non-negotiable)
 - Building to the device and validating there is **part of Claude's work and must be an explicit step in every plan and every work item** (build → install → exercise → evidence → done).
 - Every feature/function must be validated **directly on the connected iPhone** — build, install, launch, exercise, check logs/screenshots. No simulator, no "it compiles" substitutes. There is no alternative.

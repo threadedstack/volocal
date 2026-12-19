@@ -1,0 +1,35 @@
+# Open gaps ledger
+
+Rule (CLAUDE.md, "No deferrals"): nothing in the spec or a work item's scope may be deferred. Every row here must be closed, with device evidence, by its owner. **Phase 4 fails if any row is open.**
+
+- **Type: MISS** means work inside the origin item's own scope that wasn't finished. It is closed by the **G1 closure pass**, which runs immediately after batch 2 and before any new item starts.
+- **Type: HANDOFF** means behavior that a later plan item explicitly owns. It is closed by that owner item.
+
+| # | Origin | Gap | Type | Owner | Status |
+|---|---|---|---|---|---|
+| 1 | H01 | Registry-completeness unit test not written; `lint-controls.sh` is only a grep heuristic | MISS | G1 | open |
+| 2 | H01 | Harness jobs and `seenIDs` not pruned; a handler that blocks the main thread can stall the poll loop | MISS | G1 | open |
+| 3 | H01 | `OfflineGuard` misses background URLSessions, sessions created before the guard is configured, and Network.framework/sockets | MISS | G1 | open |
+| 4 | H01 | Lock preflight is tested only against captured fixtures, never a physically locked phone | MISS | G1 | open |
+| 5 | H01/A00+ | VolocalUITests (real-touch XCUITest) never ran: UI Automation is off on the phone. Find a way to enable it and run the UI smoke test | MISS | G1 | open |
+| 6 | A00 | No-entitlement baseline not re-measured after the fixes | MISS | G1 | open |
+| 7 | A00 | True no-LLM (STT+TTS) ceiling and CoreML-first boot load order (plan decision 5g) | MISS | G1 | open |
+| 8 | A01 | Backgrounding mid-speech produces TTS "speak failed" errors | MISS | G1 | open |
+| 9 | A01/A02a | Interruption, route change and resign-active are validated only by simulation; also do a real OS-driven background/foreground (launching another app via devicectl) mid-decode and mid-speech | MISS | G1 | open |
+| 10 | A03 | No test forces a multi-byte model reply or the 128-byte token-piece retry branch; emoji device run not repeated | MISS | G1 | open |
+| 11 | A04b | `[INST]`-style plain-text delimiters not in the control-token check; thinking-on `render_prompt` prefill not captured on device | MISS | G1 | open |
+| 12 | A05 | K=q8_0-only KV retry and FA=enabled failure cases not exercised; live think-budget force-close not re-run on device after fixes | MISS | G1 | open |
+| 13 | A06 | A failed Keychain read is treated as an empty API key (should surface an error) | MISS | G1 | open |
+| 14 | A07 | Checkpoint failure paths (tampered hash, `seq_set_data`=0, SWA `seq_rm` failure) not unit-tested; no 12+ turn device run across the history-window cut with per-turn thermal; TTFT p95 barely under gate when thermal Serious | MISS | G1 | open |
+| 15 | R04 | Ollama path of `mac-llm-server.sh` untested (install ollama and test it) | MISS | G1 | open |
+| 16 | H01 | `audio_levels` output RMS is the last scheduled buffer, not time-aligned with playback | HANDOFF | AU02 | open |
+| 17 | A02a | `playbackRate` not wired to the time-pitch node | HANDOFF | AU02 | open |
+| 18 | A02a | Barge-in gating thresholds and `[barge]` logs | HANDOFF | A02b | open |
+| 19 | A01 | No `.interrupted` pipeline phase yet (resign-active maps to `interrupt()`) | HANDOFF | F03/M03 | open |
+| 20 | A07 | `pendingMood` cleared on restart through the `onParserReset` hook | HANDOFF | M03 | open |
+| 21 | A00/A07 | Checkpoint bytes counted in MemoryBudget; reload-after-unload timing | HANDOFF | D05 | open |
+| 22 | A04b | GGML_ASSERT bad-model verdict, timed terminate-mid-load test, Retry UI, ModelRecord template verdict | HANDOFF | D06 | open |
+| 23 | A04/A05 | Per-architecture checks (gemma, llama3.2, lfm2 …) including KV-quant quality | HANDOFF | X05 | open |
+| 24 | R04 | Phone-side `test_remote` and SSE POST through server and proxy | HANDOFF | R03 | open |
+| 25 | R04 | On-device fallback-reason matrix (R3-5) | HANDOFF | R02 | open |
+| 26 | A06 | Stored settings that have no consumer yet get wired by their consumer items | HANDOFF | S02-S06 | open |
