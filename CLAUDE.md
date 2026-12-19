@@ -25,3 +25,9 @@
 ## Constraints carried from base spec
 - No WKWebView; face is pure SwiftUI `Canvas`/`TimelineView`, no per-frame heap allocations.
 - Offline-first: must boot and converse in Airplane Mode; remote LLM is optional with automatic local fallback.
+
+## Validation rule (non-negotiable)
+- Every feature/function must be validated **directly on the connected iPhone** — build, install, launch, exercise, check logs/screenshots. No simulator, no "it compiles" substitutes. There is no alternative.
+- Signing: team **Threaded Stack (`592V279XBW`)**, bundle id `com.threadedstack.volocal`, automatic signing with `-allowProvisioningUpdates`. No other configuration needed.
+- Device id: `3D3E58F9-30DF-581B-8251-D89C9A52B24B`. Build: `xcodebuild -project Volocal.xcodeproj -scheme Volocal -destination 'id=<device>' -derivedDataPath build/DerivedData -allowProvisioningUpdates build`; install/launch via `xcrun devicectl device install app` / `device process launch`.
+- Use every available resource and finish the task. Always complete it.
