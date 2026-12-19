@@ -2,7 +2,7 @@ import Foundation
 import AVFoundation
 import os
 
-private let logger = Logger(subsystem: "com.volocal.app", category: "audio")
+private let logger = Logger(subsystem: VLog.subsystem, category: "audio")
 
 /// Shared state between MainActor and the real-time audio thread.
 /// @unchecked Sendable because Bool load/store is atomic on ARM64
@@ -13,6 +13,9 @@ final class AudioBridge: @unchecked Sendable {
 
     /// STT buffer continuation — set by STTManager on MainActor, yielded from audio thread.
     var inputContinuation: AsyncStream<AVAudioPCMBuffer>.Continuation?
+
+    /// DEBUG harness: when true the mic tap drops buffers so injected audio is the only STT input.
+    var micMuted: Bool = false
 }
 
 /// Single shared AVAudioEngine for both STT input and TTS output.
@@ -133,7 +136,9 @@ final class SharedAudioEngine: ObservableObject {
                     }
                 }
 
-                audioBridge.inputContinuation?.yield(copy)
+                if !audioBridge.micMuted {
+                    audioBridge.inputContinuation?.yield(copy)
+                }
             }
 
             // Restart engine with VP + tap configured

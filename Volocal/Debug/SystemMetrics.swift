@@ -2,7 +2,7 @@ import Foundation
 import Metal
 import os
 
-private let logger = Logger(subsystem: "com.volocal.app", category: "metrics")
+private let logger = Logger(subsystem: VLog.subsystem, category: "metrics")
 
 /// Tracks app memory, GPU memory, CPU usage, and thermal state in real time.
 @MainActor

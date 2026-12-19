@@ -1,7 +1,7 @@
 import Foundation
 import os
 
-private let logger = Logger(subsystem: "com.volocal.app", category: "llm")
+private let logger = Logger(subsystem: VLog.subsystem, category: "llm")
 
 /// Manages LLM inference using llama.cpp via the LlamaContext actor.
 @MainActor

@@ -2,7 +2,7 @@ import Foundation
 import Combine
 import os
 
-private let logger = Logger(subsystem: "com.volocal.app", category: "pipeline")
+private let logger = Logger(subsystem: VLog.subsystem, category: "pipeline")
 
 /// Orchestrates the full voice pipeline: STT -> LLM -> TTS
 /// Listens for completed utterances from STT, generates LLM responses,
@@ -120,6 +120,14 @@ final class VoicePipeline: ObservableObject {
         currentResponse = ""
         currentError = nil
     }
+
+    #if DEBUG
+    /// Harness hook: run a full turn from injected text, bypassing STT.
+    func debugInjectUtterance(_ text: String) {
+        if state == .idle { state = .listening }
+        handleUtterance(text)
+    }
+    #endif
 
     // MARK: - Pipeline Control
 

@@ -9,26 +9,34 @@ struct VolocalApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if !modelManager.allModelsReady {
-                OnboardingView()
-                    .environmentObject(modelManager)
-            } else if !pipeline.isReady {
-                ModelLoadingView()
-                    .environmentObject(pipeline)
-                    .task {
-                        pipeline.metrics = metrics
-                        metrics.startMonitoring()
-                        await pipeline.configure(
-                            llmModelPath: modelManager.llmModelPath
-                        )
-                    }
-            } else {
-                ContentView()
-                    .environmentObject(modelManager)
-                    .environmentObject(metrics)
-                    .environmentObject(pipeline)
-                    .overlay { MetricsOverlay().environmentObject(metrics) }
+            Group {
+                if !modelManager.allModelsReady {
+                    OnboardingView()
+                        .environmentObject(modelManager)
+                } else if !pipeline.isReady {
+                    ModelLoadingView()
+                        .environmentObject(pipeline)
+                        .task {
+                            pipeline.metrics = metrics
+                            metrics.startMonitoring()
+                            await pipeline.configure(
+                                llmModelPath: modelManager.llmModelPath
+                            )
+                        }
+                } else {
+                    ContentView()
+                        .environmentObject(modelManager)
+                        .environmentObject(metrics)
+                        .environmentObject(pipeline)
+                        .overlay { MetricsOverlay().environmentObject(metrics) }
+                }
             }
+            #if DEBUG
+            .task {
+                HarnessCommands.install(modelManager: modelManager, pipeline: pipeline, metrics: metrics)
+                Harness.shared.start()
+            }
+            #endif
         }
         .onChange(of: scenePhase) { _, newPhase in
             switch newPhase {

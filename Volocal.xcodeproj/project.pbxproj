@@ -15,10 +15,14 @@
 		30DFFAC8BF2BD05FB1BEBF38 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AC3A8FAA5BDBC2036829D04 /* ContentView.swift */; };
 		35F51AE847027348D965C33B /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B6B189BB680EF1C79BCE706 /* OnboardingView.swift */; };
 		57CDC8721D4682FA2D0ED0B1 /* LlamaContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24B70B1FC8CE2B5CA8BEAF0 /* LlamaContext.swift */; };
+		67A7C89C2248DBA23C6D8A67 /* VLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB2ED61869F7E562A17B067 /* VLog.swift */; };
 		85AED4395C4EA5F9B3BC44C0 /* STTManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F42124AFAD76D1721B0F69AA /* STTManager.swift */; };
+		867A9FB6A34EDDBEB19D9497 /* Harness.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6374B2F21DCBED0FC0D7901C /* Harness.swift */; };
 		91304267999C29FCD88B2AE7 /* FluidAudio in Frameworks */ = {isa = PBXBuildFile; productRef = 85D4C9D7DD1C1EDD76869C82 /* FluidAudio */; };
 		95637663A2461440FAF22ABB /* PipelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0043CAD5AC8C2FE722C4C74C /* PipelineView.swift */; };
 		9595744258C2683897D17578 /* SharedAudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F47F3DB48C0E4495EEF5445E /* SharedAudioEngine.swift */; };
+		9B340A8893C6939273E949B4 /* HarnessSmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42764025F63B3B8F293AED07 /* HarnessSmokeTests.swift */; };
+		9F342F5585260837F1A2F949 /* HarnessCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71A4982EC13E333359B03740 /* HarnessCommands.swift */; };
 		A03EE7D67AD0A63FC7E16072 /* ModelRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 291266CACA92E5C922EAEAD6 /* ModelRegistry.swift */; };
 		A179951230D12A847DE8C46F /* UnifiedModelManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA2740080E7653F6B3AA1C63 /* UnifiedModelManager.swift */; };
 		A54624B24553C2B4D565D249 /* VolocalApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00A9006F1E3E1FB283DCE59 /* VolocalApp.swift */; };
@@ -30,6 +34,16 @@
 		F387267D1BD267D810C327BA /* SystemMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = C792F48B773B8AB7FB665186 /* SystemMetrics.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		FA6CC0EBCCD8C62270EDE22F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E7C974DE5134E65D4BD94D67 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4B0D3CFCE1420835E634B20E;
+			remoteInfo = Volocal;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		0043CAD5AC8C2FE722C4C74C /* PipelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PipelineView.swift; sourceTree = "<group>"; };
 		174A173A569CA4BF546109AC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -37,17 +51,22 @@
 		291266CACA92E5C922EAEAD6 /* ModelRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelRegistry.swift; sourceTree = "<group>"; };
 		2B6B189BB680EF1C79BCE706 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		2FCD459848B578953ED4DD1B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		42764025F63B3B8F293AED07 /* HarnessSmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessSmokeTests.swift; sourceTree = "<group>"; };
 		55BD8F6E3E50B75C4A76AC5C /* VoicePipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoicePipeline.swift; sourceTree = "<group>"; };
 		5E53B5479E5395EA7890B335 /* Volocal.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Volocal.entitlements; sourceTree = "<group>"; };
+		6374B2F21DCBED0FC0D7901C /* Harness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Harness.swift; sourceTree = "<group>"; };
 		63C4761BFF59B998E24EDE71 /* SentenceBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SentenceBuffer.swift; sourceTree = "<group>"; };
+		71A4982EC13E333359B03740 /* HarnessCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommands.swift; sourceTree = "<group>"; };
 		7AC3A8FAA5BDBC2036829D04 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		84AAB3650E87AF43D4BB88D6 /* TTSManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TTSManager.swift; sourceTree = "<group>"; };
 		9302DF6902D5B0BF3DBB94CC /* ModelLoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelLoadingView.swift; sourceTree = "<group>"; };
 		A24B70B1FC8CE2B5CA8BEAF0 /* LlamaContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LlamaContext.swift; sourceTree = "<group>"; };
+		B9673D2109409F44D9156E84 /* VolocalTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = VolocalTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C792F48B773B8AB7FB665186 /* SystemMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemMetrics.swift; sourceTree = "<group>"; };
 		C7C45CAC47FAC2077DBF09D6 /* ConversationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationModel.swift; sourceTree = "<group>"; };
 		CA2740080E7653F6B3AA1C63 /* UnifiedModelManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedModelManager.swift; sourceTree = "<group>"; };
 		CD55CD53C6E932FD238993AA /* MetricsOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricsOverlay.swift; sourceTree = "<group>"; };
+		CFB2ED61869F7E562A17B067 /* VLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VLog.swift; sourceTree = "<group>"; };
 		DFE622895A6CE2CE706ED4F1 /* Volocal.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Volocal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F00A9006F1E3E1FB283DCE59 /* VolocalApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VolocalApp.swift; sourceTree = "<group>"; };
 		F42124AFAD76D1721B0F69AA /* STTManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = STTManager.swift; sourceTree = "<group>"; };
@@ -82,10 +101,21 @@
 		2DA99BDC6A4A6C4056009B5D /* Debug */ = {
 			isa = PBXGroup;
 			children = (
+				6374B2F21DCBED0FC0D7901C /* Harness.swift */,
+				71A4982EC13E333359B03740 /* HarnessCommands.swift */,
 				CD55CD53C6E932FD238993AA /* MetricsOverlay.swift */,
 				C792F48B773B8AB7FB665186 /* SystemMetrics.swift */,
+				CFB2ED61869F7E562A17B067 /* VLog.swift */,
 			);
 			path = Debug;
+			sourceTree = "<group>";
+		};
+		3A4E495C432ACEBB322FC7BE /* VolocalTests */ = {
+			isa = PBXGroup;
+			children = (
+				42764025F63B3B8F293AED07 /* HarnessSmokeTests.swift */,
+			);
+			path = VolocalTests;
 			sourceTree = "<group>";
 		};
 		44A62F45AE2820BA006736A6 /* STT */ = {
@@ -110,6 +140,7 @@
 			isa = PBXGroup;
 			children = (
 				E0C0F140D85FD98F4070DD2E /* Volocal */,
+				3A4E495C432ACEBB322FC7BE /* VolocalTests */,
 				72B210265CD5ECF02C57DCCF /* Products */,
 			);
 			sourceTree = "<group>";
@@ -118,6 +149,7 @@
 			isa = PBXGroup;
 			children = (
 				DFE622895A6CE2CE706ED4F1 /* Volocal.app */,
+				B9673D2109409F44D9156E84 /* VolocalTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -179,6 +211,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		23BE96F60263467045089EE6 /* VolocalTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6F97DA516B0AE1F8C28C06FE /* Build configuration list for PBXNativeTarget "VolocalTests" */;
+			buildPhases = (
+				51B62099F167A51CA8FB6CDC /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				94290D3DDA0183068ABEE990 /* PBXTargetDependency */,
+			);
+			name = VolocalTests;
+			packageProductDependencies = (
+			);
+			productName = VolocalTests;
+			productReference = B9673D2109409F44D9156E84 /* VolocalTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		4B0D3CFCE1420835E634B20E /* Volocal */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = FFD2BFF46E63B923B976FB2B /* Build configuration list for PBXNativeTarget "Volocal" */;
@@ -209,8 +259,12 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
+					23BE96F60263467045089EE6 = {
+						DevelopmentTeam = 592V279XBW;
+						ProvisioningStyle = Automatic;
+					};
 					4B0D3CFCE1420835E634B20E = {
-						DevelopmentTeam = FBS8R927D4;
+						DevelopmentTeam = 592V279XBW;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -234,6 +288,7 @@
 			projectRoot = "";
 			targets = (
 				4B0D3CFCE1420835E634B20E /* Volocal */,
+				23BE96F60263467045089EE6 /* VolocalTests */,
 			);
 		};
 /* End PBXProject section */
@@ -251,12 +306,22 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		51B62099F167A51CA8FB6CDC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9B340A8893C6939273E949B4 /* HarnessSmokeTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C18B539337E49654FA5845F8 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				30DFFAC8BF2BD05FB1BEBF38 /* ContentView.swift in Sources */,
 				01354C469FA9D25F726E9E9B /* ConversationModel.swift in Sources */,
+				867A9FB6A34EDDBEB19D9497 /* Harness.swift in Sources */,
+				9F342F5585260837F1A2F949 /* HarnessCommands.swift in Sources */,
 				E3D279E7690E83F7E5B16D6C /* LLMManager.swift in Sources */,
 				57CDC8721D4682FA2D0ED0B1 /* LlamaContext.swift in Sources */,
 				2641CA1C31825ED3240FFBBF /* MetricsOverlay.swift in Sources */,
@@ -270,12 +335,21 @@
 				F387267D1BD267D810C327BA /* SystemMetrics.swift in Sources */,
 				C6C96C7B54DAB0D2F18C5C6D /* TTSManager.swift in Sources */,
 				A179951230D12A847DE8C46F /* UnifiedModelManager.swift in Sources */,
+				67A7C89C2248DBA23C6D8A67 /* VLog.swift in Sources */,
 				BDFBC5D0A5A65CCAB16D2A8F /* VoicePipeline.swift in Sources */,
 				A54624B24553C2B4D565D249 /* VolocalApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		94290D3DDA0183068ABEE990 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4B0D3CFCE1420835E634B20E /* Volocal */;
+			targetProxy = FA6CC0EBCCD8C62270EDE22F /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		14AE07956A3FE1A3E3510F76 /* Release */ = {
@@ -286,14 +360,14 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = FBS8R927D4;
+				DEVELOPMENT_TEAM = 592V279XBW;
 				INFOPLIST_FILE = Volocal/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.fikrikarim.volocal;
+				PRODUCT_BUNDLE_IDENTIFIER = com.threadedstack.volocal;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -307,16 +381,35 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = FBS8R927D4;
+				DEVELOPMENT_TEAM = 592V279XBW;
 				INFOPLIST_FILE = Volocal/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.fikrikarim.volocal;
+				PRODUCT_BUNDLE_IDENTIFIER = com.threadedstack.volocal;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		3F2B9DF191C347F47CA0A2DA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 592V279XBW;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.threadedstack.volocal.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Volocal.app/Volocal";
 			};
 			name = Debug;
 		};
@@ -375,6 +468,25 @@
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		A1542A5FD0CF1AE819F67FCA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 592V279XBW;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.threadedstack.volocal.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Volocal.app/Volocal";
 			};
 			name = Release;
 		};
@@ -446,6 +558,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		6F97DA516B0AE1F8C28C06FE /* Build configuration list for PBXNativeTarget "VolocalTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3F2B9DF191C347F47CA0A2DA /* Debug */,
+				A1542A5FD0CF1AE819F67FCA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		FCF1FE01F889D1C1087BC180 /* Build configuration list for PBXProject "Volocal" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
