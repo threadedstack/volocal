@@ -1,0 +1,41 @@
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 5.392 (5.402) seconds
+Test Case '-[VolocalTests.LlamaContextTests test1800TokenPromptDoesNotCrash]' started.
+Test Case '-[VolocalTests.LlamaContextTests test1800TokenPromptDoesNotCrash]' passed (6.685 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testCancelDuringPrefillReturnsWithinOneChunk]' started.
+Test Case '-[VolocalTests.LlamaContextTests testCancelDuringPrefillReturnsWithinOneChunk]' passed (1.797 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testCancelStateRefusesDecodeAfterAbortAndWaitIdleDrains]' started.
+Test Case '-[VolocalTests.LlamaContextTests testCancelStateRefusesDecodeAfterAbortAndWaitIdleDrains]' passed (0.158 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testDroppedStreamTerminatesProducer]' started.
+Test Case '-[VolocalTests.LlamaContextTests testDroppedStreamTerminatesProducer]' passed (0.895 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testLongPromptChunkedReturnsFirstToken]' started.
+Test Case '-[VolocalTests.LlamaContextTests testLongPromptChunkedReturnsFirstToken]' passed (5.465 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testManagerTruncatesOldHistoryInsteadOfFailing]' started.
+Test Case '-[VolocalTests.LlamaContextTests testManagerTruncatesOldHistoryInsteadOfFailing]' passed (3.441 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testMaxTokensStopsAtEight]' started.
+Test Case '-[VolocalTests.LlamaContextTests testMaxTokensStopsAtEight]' passed (0.969 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testOverlappingGenerateSecondStreamHasNoTokensFromFirst]' started.
+Test Case '-[VolocalTests.LlamaContextTests testOverlappingGenerateSecondStreamHasNoTokensFromFirst]' passed (2.826 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testPromptLargerThanContextThrowsInsteadOfCrashing]' started.
+Test Case '-[VolocalTests.LlamaContextTests testPromptLargerThanContextThrowsInsteadOfCrashing]' passed (0.570 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testStaleGenerationIDYieldsNothing]' started.
+Test Case '-[VolocalTests.LlamaContextTests testStaleGenerationIDYieldsNothing]' passed (0.764 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testTenKTokenPersonaAtCtx1024FailsSoft]' started.
+Test Case '-[VolocalTests.LlamaContextTests testTenKTokenPersonaAtCtx1024FailsSoft]' passed (14.994 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testTurnAfterAbortEqualsFreshRun]' started.
+Test Case '-[VolocalTests.LlamaContextTests testTurnAfterAbortEqualsFreshRun]' passed (4.786 seconds).
+	 Executed 12 tests, with 0 failures (0 unexpected) in 43.351 (43.357) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.299 (0.307) seconds
+Test Case '-[VolocalTests.PromptFitterTests testDropsOldestHistoryFirstAndKeepsNewest]' started.
+Test Case '-[VolocalTests.PromptFitterTests testDropsOldestHistoryFirstAndKeepsNewest]' passed (0.004 seconds).
+Test Case '-[VolocalTests.PromptFitterTests testFitsUnchangedWhenUnderBudget]' started.
+Test Case '-[VolocalTests.PromptFitterTests testFitsUnchangedWhenUnderBudget]' passed (0.001 seconds).
+Test Case '-[VolocalTests.PromptFitterTests testNeverDropsSystemPromptWhenHistoryDropped]' started.
+Test Case '-[VolocalTests.PromptFitterTests testNeverDropsSystemPromptWhenHistoryDropped]' passed (0.002 seconds).
+Test Case '-[VolocalTests.PromptFitterTests testNewestTurnCutFromFrontKeepsTail]' started.
+Test Case '-[VolocalTests.PromptFitterTests testNewestTurnCutFromFrontKeepsTail]' passed (0.003 seconds).
+Test Case '-[VolocalTests.PromptFitterTests testOversizedPersonaTruncatedButSuffixKeptLast]' started.
+Test Case '-[VolocalTests.PromptFitterTests testOversizedPersonaTruncatedButSuffixKeptLast]' passed (0.013 seconds).
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.024 (0.027) seconds
+	 Executed 47 tests, with 0 failures (0 unexpected) in 49.067 (49.096) seconds
+	 Executed 47 tests, with 0 failures (0 unexpected) in 49.067 (49.097) seconds

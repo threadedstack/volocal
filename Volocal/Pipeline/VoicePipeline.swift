@@ -171,6 +171,11 @@ final class VoicePipeline: ObservableObject {
     // MARK: - Callbacks
 
     private func setupCallbacks() {
+        // A01 (R2): the LLM has already aborted and waited for the in-flight decode; reset the turn.
+        llmManager.onInterrupted = { [weak self] in
+            guard let self, self.state == .processing || self.state == .speaking else { return }
+            self.interrupt()
+        }
         sttManager.onUtteranceCompleted = { [weak self] text in
             Task { @MainActor in
                 self?.handleUtterance(text)

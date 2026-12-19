@@ -1,0 +1,90 @@
+9585492.2 20261219-104617-d79e INFO [harness] [harness] started launch=20261219-104617-d79e root=/var/mobile/Containers/Data/Application/7399E07C-0CE4-42E5-86E6-82433E45DE94/Documents/harness
+9585625.1 20261219-104617-d79e INFO [audio] SharedAudioEngine started (TTS ready)
+9585625.4 20261219-104617-d79e INFO [metrics] [STT (Parakeet EOU)] loading... snapshot: 10.8 MB
+9585644.6 20261219-104617-d79e INFO [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/7399E07C-0CE4-42E5-86E6-82433E45DE94/Documents/models/parakeet-eou-streaming/320ms...
+9586058.4 20261219-104617-d79e INFO [harness] [harness] cmd id=c17977023774389 cmd=wait_ready t=9586058.4
+9656701.1 20261219-104617-d79e INFO [stt] Parakeet EOU ready
+9656701.3 20261219-104617-d79e INFO [mem] [mem] component=stt delta_mb=114.8 footprint_mb=125.6
+9656701.3 20261219-104617-d79e INFO [metrics] [STT (Parakeet EOU)] loaded. delta: 91.3 MB, total app: 125.6 MB
+9656701.4 20261219-104617-d79e INFO [metrics] [LLM (llama.cpp)] loading... snapshot: 125.6 MB
+9657593.3 20261219-104617-d79e INFO [mem] [mem] component=llm delta_mb=122.0 footprint_mb=247.6
+9657594.4 20261219-104617-d79e INFO [metrics] [LLM (llama.cpp)] loaded. delta: 122.0 MB, total app: 247.6 MB
+9666054.5 20261219-104617-d79e INFO [tts] TTS warmup: running dummy generation...
+9666504.0 20261219-104617-d79e INFO [tts] TTS warmup done
+9666504.1 20261219-104617-d79e INFO [mem] [mem] component=tts delta_mb=334.4 footprint_mb=582.0
+9666504.2 20261219-104617-d79e INFO [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1255.7
+9666504.7 20261219-104617-d79e INFO [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=582.0 footprint_mb=582.0 available_mb=3514.0
+9666751.2 20261219-104617-d79e INFO [harness] [harness] done id=c17977023774389 cmd=wait_ready ok=true ms=80692.8
+9668027.8 20261219-104617-d79e INFO [harness] [harness] cmd id=c179770245919198 cmd=inject_transcript t=9668027.8
+9668029.4 20261219-104617-d79e INFO [harness] [harness] done id=c179770245919198 cmd=inject_transcript ok=true ms=1.6
+9669409.0 20261219-104617-d79e WARN [harness] [harness] duplicate delivery ignored id=c179770245919198 cmd=inject_transcript
+9670298.7 20261219-104617-d79e INFO [harness] [harness] cmd id=c179770246115505 cmd=wait_turn t=9670298.6
+9680033.2 20261219-104617-d79e INFO [llm] [llm.prefill] chunks=12 tokens=1423 ms=11944 max_chunk_ms=4295.6 n_ubatch=128
+9680492.7 20261219-104617-d79e INFO [tts] speak start: "Welcome back!"
+9680492.8 20261219-104617-d79e INFO [metrics] [TTS (PocketTTS)] loading... snapshot: 606.1 MB
+9681300.5 20261219-104617-d79e INFO [metrics] [TTS (PocketTTS)] loaded. delta: 36.5 MB, total app: 642.6 MB
+9682135.9 20261219-104617-d79e INFO [llm] [llm.gen] done id=1 tokens=18 tps=1.28 reason=eog
+9682395.0 20261219-104617-d79e INFO [tts] speak generation done: 14 chunks
+9682555.8 20261219-104617-d79e INFO [tts] speak end
+9682575.3 20261219-104617-d79e INFO [tts] speak start: "I'm ready to help you on this journey of discovery."
+9685038.4 20261219-104617-d79e INFO [tts] speak generation done: 31 chunks
+9685564.1 20261219-104617-d79e INFO [tts] speak end
+9685659.5 20261219-104617-d79e INFO [harness] [harness] done id=c179770246115505 cmd=wait_turn ok=true ms=15360.9
+9686876.1 20261219-104617-d79e INFO [harness] [harness] cmd id=c179770247821267 cmd=state t=9686876.1
+9686878.4 20261219-104617-d79e INFO [harness] [harness] done id=c179770247821267 cmd=state ok=true ms=2.3
+9687876.2 20261219-104617-d79e INFO [harness] [harness] cmd id=c179770247927144 cmd=llm_overlap t=9687876.2
+9687883.9 20261219-104617-d79e INFO [llm] [llm.prefill] chunks=1 tokens=83 ms=5 max_chunk_ms=4.8 n_ubatch=128
+9689087.0 20261219-104617-d79e INFO [llm] [llm.gen] superseded id=2 by id=3
+9689136.6 20261219-104617-d79e INFO [llm] [llm.gen] cancel_to_return_ms=49.2 tokens=14
+9689137.0 20261219-104617-d79e INFO [llm] [llm.gen] done id=2 tokens=13 tps=10.33 reason=cancel
+9689151.1 20261219-104617-d79e INFO [llm] [llm.prefill] chunks=1 tokens=76 ms=8 max_chunk_ms=8.3 n_ubatch=128
+9692611.0 20261219-104617-d79e INFO [llm] [llm.gen] done id=3 tokens=36 tps=10.38 reason=eog
+9692611.7 20261219-104617-d79e INFO [harness] [harness] done id=c179770247927144 cmd=llm_overlap ok=true ms=4735.4
+9693764.1 20261219-104617-d79e INFO [harness] [harness] cmd id=c17977024856130 cmd=reset_chat t=9693764.0
+9693767.2 20261219-104617-d79e INFO [stt] STT listening stopped
+9693768.1 20261219-104617-d79e INFO [harness] [harness] done id=c17977024856130 cmd=reset_chat ok=true ms=4.1
+9694713.1 20261219-104617-d79e INFO [harness] [harness] cmd id=c179770248612007 cmd=inject_burst t=9694713.0
+9694743.6 20261219-104617-d79e INFO [llm] [llm.prefill] chunks=1 tokens=78 ms=5 max_chunk_ms=5.1 n_ubatch=128
+9694894.0 20261219-104617-d79e INFO [harness] [harness] done id=c179770248612007 cmd=inject_burst ok=true ms=180.9
+9695291.7 20261219-104617-d79e INFO [llm] [llm.gen] cancel_to_return_ms=397.9 tokens=1
+9695296.1 20261219-104617-d79e INFO [llm] [llm.gen] done id=4 tokens=0 tps=0.00 reason=cancel
+9695307.8 20261219-104617-d79e INFO [llm] [llm.prefill] chunks=1 tokens=90 ms=10 max_chunk_ms=10.2 n_ubatch=128
+9695656.9 20261219-104617-d79e INFO [harness] [harness] cmd id=c17977024871954 cmd=wait_turn t=9695656.8
+9697184.6 20261219-104617-d79e INFO [tts] speak start: "Okay, so the user is asking me a question directly without any instruction about how to answer."
+9708677.2 20261219-104617-d79e INFO [tts] speak generation done: 71 chunks
+9708730.9 20261219-104617-d79e INFO [tts] speak end
+9708733.9 20261219-104617-d79e INFO [tts] speak start: "I need to follow my voice assistant protocol which means keeping things conversational on-device style but this one time they just want answers."
+9713109.4 20261219-104617-d79e INFO [llm] [llm.gen] done id=5 tokens=98 tps=5.50 reason=eog
+9719537.9 20261219-104617-d79e INFO [tts] speak generation done: 101 chunks
+9720925.1 20261219-104617-d79e INFO [tts] speak end
+9720947.8 20261219-104617-d79e INFO [tts] speak start: "The best approach is direct and friendly with natural language - I can't write markdown or code blocks though since it would break the flow of speaking aloud."
+9728442.1 20261219-104617-d79e INFO [tts] speak generation done: 96 chunks
+9729929.8 20261219-104617-d79e INFO [tts] speak end
+9729934.8 20261219-104617-d79e INFO [tts] speak start: "So here's a clear friendly response about Paris being France's capital without any formatting."
+9734731.7 20261219-104617-d79e INFO [tts] speak generation done: 69 chunks
+9736329.8 20261219-104617-d79e INFO [tts] speak end
+9736439.2 20261219-104617-d79e INFO [harness] [harness] done id=c17977024871954 cmd=wait_turn ok=true ms=40782.3
+9739929.1 20261219-104617-d79e INFO [harness] [harness] cmd id=c17977025318817 cmd=state t=9739928.8
+9739930.4 20261219-104617-d79e INFO [harness] [harness] done id=c17977025318817 cmd=state ok=true ms=1.5
+9740891.1 20261219-104617-d79e INFO [harness] [harness] cmd id=c179770253214694 cmd=llm_config t=9740891.0
+9740891.5 20261219-104617-d79e INFO [harness] [harness] done id=c179770253214694 cmd=llm_config ok=true ms=0.5
+9741863.0 20261219-104617-d79e INFO [harness] [harness] cmd id=c179770253324206 cmd=inject_transcript t=9741862.8
+9741863.5 20261219-104617-d79e INFO [harness] [harness] done id=c179770253324206 cmd=inject_transcript ok=true ms=0.6
+9742257.3 20261219-104617-d79e INFO [llm] [llm.prefill] chunks=2 tokens=179 ms=379 max_chunk_ms=374.0 n_ubatch=128
+9743138.8 20261219-104617-d79e INFO [tts] speak start: "**The Legend of Eryndor the Unbroken:"
+9747028.6 20261219-104617-d79e INFO [tts] speak generation done: 32 chunks
+9747080.9 20261219-104617-d79e INFO [tts] speak end
+9747975.2 20261219-104617-d79e INFO [tts] speak start: "A Tale Through the Whispering Peaks and Ancient Cracks of Time**\n\nImagine, before you close your eyes and step back into your cozy chair with a warm mug of coffee nearby, that you are standing on the"
+9750752.8 20261219-104617-d79e INFO [harness] [harness] cmd id=c179770254211852 cmd=state t=9750752.7
+9750753.2 20261219-104617-d79e INFO [harness] [harness] done id=c179770254211852 cmd=state ok=true ms=0.5
+9751498.6 20261219-104617-d79e INFO [llm] [llm.gen] resign_active abort_wait_ms=0.0 idle=true id=6
+9751528.7 20261219-104617-d79e INFO [tts] speak generation done: 0 chunks
+9751528.8 20261219-104617-d79e INFO [tts] speak end
+9752176.1 20261219-104617-d79e INFO [llm] [llm.gen] cancel_to_return_ms=677.5 tokens=63
+9752176.5 20261219-104617-d79e INFO [llm] [llm.gen] done id=6 tokens=62 tps=6.02 reason=cancel
+9760418.6 20261219-104617-d79e INFO [llm] [llm.local] reload ms=0 resident=true
+9766575.4 20261219-104617-d79e INFO [harness] [harness] cmd id=c17977025581742 cmd=state t=9766575.3
+9766576.2 20261219-104617-d79e INFO [harness] [harness] done id=c17977025581742 cmd=state ok=true ms=0.9
+9767970.6 20261219-104617-d79e WARN [harness] [harness] duplicate delivery ignored id=c17977025581742 cmd=state
+9768943.6 20261219-104617-d79e INFO [harness] [harness] cmd id=c179770256029000 cmd=screenshot t=9768943.4
+9769253.7 20261219-104617-d79e INFO [harness] [harness] done id=c179770256029000 cmd=screenshot ok=true ms=310.2

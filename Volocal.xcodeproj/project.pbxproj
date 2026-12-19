@@ -15,10 +15,13 @@
 		1EFFE605E9B244E163BDB932 /* FileLogSink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E2F5D7DAEC3D35F3D35D496 /* FileLogSink.swift */; };
 		2243A968E58E91F9B959F116 /* LlamaSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 6C0A850F27C81DF8E1F70522 /* LlamaSwift */; };
 		2641CA1C31825ED3240FFBBF /* MetricsOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD55CD53C6E932FD238993AA /* MetricsOverlay.swift */; };
+		289F8C30ED24C336EDE238ED /* PromptFitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBF9BD5F45C22152DD7E6D0 /* PromptFitter.swift */; };
 		30DFFAC8BF2BD05FB1BEBF38 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AC3A8FAA5BDBC2036829D04 /* ContentView.swift */; };
 		35F51AE847027348D965C33B /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B6B189BB680EF1C79BCE706 /* OnboardingView.swift */; };
 		57CDC8721D4682FA2D0ED0B1 /* LlamaContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24B70B1FC8CE2B5CA8BEAF0 /* LlamaContext.swift */; };
 		67A7C89C2248DBA23C6D8A67 /* VLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB2ED61869F7E562A17B067 /* VLog.swift */; };
+		744B342A58E16143F232F2BF /* PromptFitterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32DD0905A3471083F61D7E88 /* PromptFitterTests.swift */; };
+		7832D68A4BEF38383544B1BD /* LlamaContextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD2C00B7B6578B334A33464F /* LlamaContextTests.swift */; };
 		7DEACE396226FB155E50E1A8 /* UIAutomationProbeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 728AE4A8C18CFD599F586742 /* UIAutomationProbeTests.swift */; };
 		85AED4395C4EA5F9B3BC44C0 /* STTManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F42124AFAD76D1721B0F69AA /* STTManager.swift */; };
 		867A9FB6A34EDDBEB19D9497 /* Harness.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6374B2F21DCBED0FC0D7901C /* Harness.swift */; };
@@ -68,7 +71,9 @@
 		291266CACA92E5C922EAEAD6 /* ModelRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelRegistry.swift; sourceTree = "<group>"; };
 		2B6B189BB680EF1C79BCE706 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		2FCD459848B578953ED4DD1B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		32DD0905A3471083F61D7E88 /* PromptFitterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptFitterTests.swift; sourceTree = "<group>"; };
 		375D23B18EB0AACD585A0C4C /* HarnessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessTests.swift; sourceTree = "<group>"; };
+		3BBF9BD5F45C22152DD7E6D0 /* PromptFitter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptFitter.swift; sourceTree = "<group>"; };
 		42764025F63B3B8F293AED07 /* HarnessSmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessSmokeTests.swift; sourceTree = "<group>"; };
 		49FA29075945CE1CC5E70E2D /* VolocalUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = VolocalUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5220ED54EFE6F8955C6D1EA5 /* MemoryBudget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryBudget.swift; sourceTree = "<group>"; };
@@ -85,6 +90,7 @@
 		A24B70B1FC8CE2B5CA8BEAF0 /* LlamaContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LlamaContext.swift; sourceTree = "<group>"; };
 		AF67AC9B2F73D73BD869325D /* MemoryBudgetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryBudgetTests.swift; sourceTree = "<group>"; };
 		B9673D2109409F44D9156E84 /* VolocalTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = VolocalTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BD2C00B7B6578B334A33464F /* LlamaContextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LlamaContextTests.swift; sourceTree = "<group>"; };
 		C792F48B773B8AB7FB665186 /* SystemMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemMetrics.swift; sourceTree = "<group>"; };
 		C7C45CAC47FAC2077DBF09D6 /* ConversationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationModel.swift; sourceTree = "<group>"; };
 		CA2740080E7653F6B3AA1C63 /* UnifiedModelManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedModelManager.swift; sourceTree = "<group>"; };
@@ -144,7 +150,9 @@
 			children = (
 				42764025F63B3B8F293AED07 /* HarnessSmokeTests.swift */,
 				375D23B18EB0AACD585A0C4C /* HarnessTests.swift */,
+				BD2C00B7B6578B334A33464F /* LlamaContextTests.swift */,
 				AF67AC9B2F73D73BD869325D /* MemoryBudgetTests.swift */,
+				32DD0905A3471083F61D7E88 /* PromptFitterTests.swift */,
 			);
 			path = VolocalTests;
 			sourceTree = "<group>";
@@ -200,6 +208,7 @@
 			children = (
 				A24B70B1FC8CE2B5CA8BEAF0 /* LlamaContext.swift */,
 				2315FEB668579CE9B2410109 /* LLMManager.swift */,
+				3BBF9BD5F45C22152DD7E6D0 /* PromptFitter.swift */,
 			);
 			path = LLM;
 			sourceTree = "<group>";
@@ -377,7 +386,9 @@
 			files = (
 				9B340A8893C6939273E949B4 /* HarnessSmokeTests.swift in Sources */,
 				E613002C08566AB23005318C /* HarnessTests.swift in Sources */,
+				7832D68A4BEF38383544B1BD /* LlamaContextTests.swift in Sources */,
 				10835AB7194CE8CCCE852EF9 /* MemoryBudgetTests.swift in Sources */,
+				744B342A58E16143F232F2BF /* PromptFitterTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -408,6 +419,7 @@
 				C0F216FA71C2CA2959D815F4 /* OfflineGuard.swift in Sources */,
 				35F51AE847027348D965C33B /* OnboardingView.swift in Sources */,
 				95637663A2461440FAF22ABB /* PipelineView.swift in Sources */,
+				289F8C30ED24C336EDE238ED /* PromptFitter.swift in Sources */,
 				85AED4395C4EA5F9B3BC44C0 /* STTManager.swift in Sources */,
 				0D9F1920DE3CEC8F2C3DBD60 /* SentenceBuffer.swift in Sources */,
 				9595744258C2683897D17578 /* SharedAudioEngine.swift in Sources */,

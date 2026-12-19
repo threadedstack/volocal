@@ -1,0 +1,130 @@
+{
+  "cmd" : "state",
+  "endMs" : 9750753.1854999997,
+  "id" : "c179770254211852",
+  "launch" : "20261219-104617-d79e",
+  "ok" : true,
+  "result" : {
+    "fetch" : {
+      "active" : [
+
+      ]
+    },
+    "launch" : {
+      "config" : "Debug",
+      "id" : "20261219-104617-d79e",
+      "inflight" : [
+        "state"
+      ],
+      "logSink" : {
+        "dropped" : 0,
+        "failedWrites" : 0,
+        "file" : "20261219-104617-d79e.log",
+        "linesWritten" : 78,
+        "pending" : 0
+      },
+      "offline" : false,
+      "pendingOutbox" : 0,
+      "testHost" : false
+    },
+    "llm" : {
+      "contextSize" : 2048,
+      "error" : "",
+      "isGenerating" : true,
+      "isModelLoaded" : true,
+      "lastReason" : "eog",
+      "lastTokenCount" : 98,
+      "lastTurnID" : 5,
+      "maxTokens" : 400,
+      "supersededCount" : 1,
+      "tokensPerSecond" : 6.8977136658794471
+    },
+    "memory" : {
+      "availableMB" : 3478.9000000000001,
+      "bootCeilingMB" : 4096,
+      "bootPeakMB" : 582,
+      "bootPeakPass" : true,
+      "bootPeakPctOfCeiling" : 14.199999999999999,
+      "ceilingMB" : 4096,
+      "components" : {
+        "llm" : 122,
+        "stt" : 114.8,
+        "tts" : 334.39999999999998
+      },
+      "entitled" : true,
+      "footprintMB" : 617.10000000000002,
+      "llmModelSizeMB" : 1255.7,
+      "noLLMCeilingMB" : 4096,
+      "physicalMemoryMB" : 5639.8999999999996
+    },
+    "metrics" : {
+      "components" : {
+        "LLM (llama.cpp)" : 122.03225708007812,
+        "STT (Parakeet EOU)" : 91.265922546386719,
+        "TTS (PocketTTS)" : 36.484397888183594
+      },
+      "cpuPercent" : 33,
+      "gpuMemoryMB" : 2251.6875,
+      "memoryMB" : 617.09786224365234,
+      "thermal" : "Serious"
+    },
+    "models" : {
+      "allReady" : true,
+      "llm" : "downloaded",
+      "stt" : "downloaded",
+      "tts" : "downloaded"
+    },
+    "net" : {
+      "blockedAttempts" : 0,
+      "blockedHosts" : {
+
+      },
+      "offline" : false
+    },
+    "pipeline" : {
+      "currentResponse" : "**The Legend of Eryndor the Unbroken: A Tale Through the Whispering Peaks and Ancient Cracks of Time**\n\nImagine, before you close your eyes and step back into your cozy chair with a warm mug of coffee nearby, that you are standing on the rocky shores of an archipel",
+      "currentTranscript" : "Tell me the story of a dragon.",
+      "error" : "",
+      "history" : [
+        {
+          "role" : "user",
+          "text" : "Tell me a long story about a dragon."
+        },
+        {
+          "role" : "user",
+          "text" : "What is the capital of France?"
+        },
+        {
+          "role" : "assistant",
+          "text" : "Okay, so the user is asking me a question directly without any instruction about how to answer. I need to follow my voice assistant protocol which means keeping things conversational on-device style but this one time they just want answers. The best approach is direct and friendly with natural language - I can't write markdown or code blocks though since it would break the flow of speaking aloud. So here's a clear friendly response about Paris being France's capital without any formatting. "
+        },
+        {
+          "role" : "user",
+          "text" : "Tell me the story of a dragon."
+        }
+      ],
+      "isReady" : true,
+      "loadingStatus" : "",
+      "partialTranscript" : "",
+      "state" : "speaking"
+    },
+    "ui" : {
+      "controls" : [
+        {
+          "enabled" : true,
+          "id" : "pipeline.mic",
+          "invocations" : 0,
+          "kind" : "action"
+        },
+        {
+          "enabled" : true,
+          "id" : "pipeline.reset",
+          "invocations" : 0,
+          "kind" : "action"
+        }
+      ]
+    },
+    "uptime" : 165.26188695430756
+  },
+  "startMs" : 9750752.7150829993
+}

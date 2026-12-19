@@ -1,0 +1,63 @@
+2026-12-19T17:32:49.270Z [harness] [harness] started launch=20261219-103249-ed88 root=/var/mobile/Containers/Data/Application/538579FF-14A8-4159-B4B2-76ACEC770276/Documents/harness
+2026-12-19T17:32:49.411Z [audio] SharedAudioEngine started (TTS ready)
+2026-12-19T17:32:49.412Z [metrics] [STT (Parakeet EOU)] loading... snapshot: 10.8 MB
+2026-12-19T17:32:49.432Z [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/538579FF-14A8-4159-B4B2-76ACEC770276/Documents/models/parakeet-eou-streaming/320ms...
+2026-12-19T17:32:49.628Z [harness] [harness] cmd id=c17977015692488 cmd=wait_ready t=8777686.5
+2026-12-19T17:33:48.337Z [stt] Parakeet EOU ready
+2026-12-19T17:33:48.337Z [mem] [mem] component=stt delta_mb=113.3 footprint_mb=124.1
+2026-12-19T17:33:48.337Z [metrics] [STT (Parakeet EOU)] loaded. delta: 92.1 MB, total app: 124.1 MB
+2026-12-19T17:33:48.337Z [metrics] [LLM (llama.cpp)] loading... snapshot: 124.1 MB
+2026-12-19T17:33:49.694Z [mem] [mem] component=llm delta_mb=138.7 footprint_mb=262.8
+2026-12-19T17:33:49.696Z [metrics] [LLM (llama.cpp)] loaded. delta: 138.7 MB, total app: 262.8 MB
+2026-12-19T17:33:57.019Z [tts] TTS warmup: running dummy generation...
+2026-12-19T17:33:57.497Z [tts] TTS warmup done
+2026-12-19T17:33:57.497Z [mem] [mem] component=tts delta_mb=314.1 footprint_mb=576.9
+2026-12-19T17:33:57.498Z [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1255.7
+2026-12-19T17:33:57.499Z [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=576.9 footprint_mb=576.9 available_mb=3519.1
+2026-12-19T17:33:57.956Z [harness] [harness] done id=c17977015692488 cmd=wait_ready ok=true ms=68327.5
+2026-12-19T17:33:58.821Z [harness] [harness] cmd id=c179770163827833 cmd=download_models t=8846879.3
+2026-12-19T17:33:58.821Z [harness] [harness] done id=c179770163827833 cmd=download_models ok=true ms=0.4
+2026-12-19T17:34:04.060Z [harness] [harness] cmd id=c179770164315479 cmd=reset_chat t=8852118.4
+2026-12-19T17:34:04.061Z [harness] [harness] done id=c179770164315479 cmd=reset_chat ok=true ms=0.6
+2026-12-19T17:34:04.823Z [harness] [harness] cmd id=c179770164421356 cmd=inject_transcript t=8852881.6
+2026-12-19T17:34:04.824Z [harness] [harness] done id=c179770164421356 cmd=inject_transcript ok=true ms=1.0
+2026-12-19T17:34:06.204Z [harness] [harness] duplicate delivery ignored id=c179770164421356 cmd=inject_transcript
+2026-12-19T17:34:06.950Z [harness] [harness] cmd id=c179770164632685 cmd=wait_turn t=8855008.8
+2026-12-19T17:34:07.843Z [llm] [llm.prefill] chunks=9 tokens=1119 ms=2966 max_chunk_ms=393.5 n_ubatch=128
+2026-12-19T17:34:08.342Z [tts] speak start: "Got it!"
+2026-12-19T17:34:08.342Z [metrics] [TTS (PocketTTS)] loading... snapshot: 598.4 MB
+2026-12-19T17:34:09.059Z [metrics] [TTS (PocketTTS)] loaded. delta: 35.4 MB, total app: 633.9 MB
+2026-12-19T17:34:09.216Z [llm] [llm.gen] done id=1 tokens=13 tps=2.99 reason=eog
+2026-12-19T17:34:09.538Z [tts] speak generation done: 9 chunks
+2026-12-19T17:34:09.803Z [tts] speak end
+2026-12-19T17:34:09.811Z [tts] speak start: "That's a long chunk of lorem Ipsum though."
+2026-12-19T17:34:11.704Z [tts] speak generation done: 29 chunks
+2026-12-19T17:34:12.741Z [tts] speak end
+2026-12-19T17:34:12.869Z [harness] [harness] done id=c179770164632685 cmd=wait_turn ok=true ms=5918.4
+2026-12-19T17:34:14.075Z [harness] [harness] cmd id=c179770165332144 cmd=state t=8862133.1
+2026-12-19T17:34:14.081Z [harness] [harness] done id=c179770165332144 cmd=state ok=true ms=6.5
+2026-12-19T17:34:14.954Z [harness] [harness] cmd id=c17977016545253 cmd=logs t=8863012.8
+2026-12-19T17:34:18.361Z [harness] [harness] done id=c17977016545253 cmd=logs ok=true ms=3407.1
+2026-12-19T17:34:23.693Z [harness] [harness] cmd id=c179770166313798 cmd=reset_chat t=8871751.1
+2026-12-19T17:34:23.694Z [stt] STT listening stopped
+2026-12-19T17:34:23.694Z [harness] [harness] done id=c179770166313798 cmd=reset_chat ok=true ms=1.6
+2026-12-19T17:34:24.539Z [harness] [harness] cmd id=c17977016642836 cmd=inject_transcript t=8872597.0
+2026-12-19T17:34:24.539Z [harness] [harness] done id=c17977016642836 cmd=inject_transcript ok=true ms=0.6
+2026-12-19T17:34:24.635Z [llm] [llm.prefill] truncated dropped_turns=0 persona_truncated=false newest_truncated=true tokens=1536 n_ctx=2048
+2026-12-19T17:34:25.273Z [harness] [harness] cmd id=c179770166428278 cmd=wait_turn t=8873331.1
+2026-12-19T17:34:28.798Z [llm] [llm.prefill] chunks=12 tokens=1536 ms=4159 max_chunk_ms=408.0 n_ubatch=128
+2026-12-19T17:34:30.107Z [tts] speak start: "Oh, wowthat's a bunch of lorem ipsum to fill up your voice."
+2026-12-19T17:34:31.628Z [llm] [llm.gen] done id=2 tokens=33 tps=4.72 reason=eog
+2026-12-19T17:34:33.452Z [tts] speak generation done: 40 chunks
+2026-12-19T17:34:34.692Z [tts] speak end
+2026-12-19T17:34:34.700Z [tts] speak start: "Did you copy-paste it all in there instead of actually talking?"
+2026-12-19T17:34:36.925Z [tts] speak generation done: 35 chunks
+2026-12-19T17:34:38.054Z [tts] speak end
+2026-12-19T17:34:38.098Z [tts] speak start: "Keep going!"
+2026-12-19T17:34:39.005Z [tts] speak generation done: 12 chunks
+2026-12-19T17:34:39.428Z [tts] speak end
+2026-12-19T17:34:39.612Z [harness] [harness] done id=c179770166428278 cmd=wait_turn ok=true ms=14339.0
+2026-12-19T17:34:40.269Z [harness] [harness] cmd id=c179770167929496 cmd=state t=8888327.4
+2026-12-19T17:34:40.270Z [harness] [harness] done id=c179770167929496 cmd=state ok=true ms=1.1
+2026-12-19T17:34:41.632Z [harness] [harness] duplicate delivery ignored id=c179770167929496 cmd=state
+2026-12-19T17:34:42.483Z [harness] [harness] cmd id=c17977016826239 cmd=logs t=8890541.6

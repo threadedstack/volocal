@@ -42,6 +42,25 @@ enum HarnessCommands {
             ] as [String: Any]
         }
 
+        h.registerState("llm") {
+            let llm = pipeline.llmManager
+            return [
+                "isModelLoaded": llm.isModelLoaded,
+                "isGenerating": llm.isGenerating,
+                "contextSize": llm.context?.contextSize ?? 0,
+                "maxTokens": llm.maxTokens,
+                "lastReason": llm.lastReason,
+                "lastTokenCount": llm.lastTokenCount,
+                "lastTurnID": llm.lastTurnID,
+                "supersededCount": llm.supersededCount,
+                "isInactive": llm.isInactive,
+                "resignCount": llm.resignCount,
+                "lastResignWaitMs": llm.lastResignWaitMs,
+                "lastResignIdle": llm.lastResignIdle,
+                "tokensPerSecond": llm.tokensPerSecond,
+                "error": llm.error ?? "",
+            ] as [String: Any]
+        }
         h.registerState("memory") { MemoryBudget.snapshot() }
         // A00: footprint/available/ceiling/per-component deltas/boot peak. `peak:true` also samples
         // phys_footprint every 100 ms for `seconds` (default 0) and reports the high-water mark.
@@ -58,6 +77,67 @@ enum HarnessCommands {
                 out["windowSamples"] = sampler.sampleCount
             }
             return out
+        }
+        // A01: LLM-layer overlap probe. Starts stream A, then (gapMs later) stream B on the same manager
+        // without cancelling A first, and reports each stream's text and token count.
+        h.register("llm_overlap") { args in
+            let llm = pipeline.llmManager
+            guard llm.isModelLoaded else { throw HarnessError("llm not loaded") }
+            let a = (args["a"] as? String) ?? "Tell me a long story about a dragon named ZORBLAX."
+            let b = (args["b"] as? String) ?? "Say the word banana three times."
+            let gapMs = (args["gapMs"] as? Double) ?? 150
+            let saved = llm.maxTokens
+            llm.maxTokens = (args["maxTokens"] as? Int) ?? 64
+            defer { llm.maxTokens = saved }
+            var aText = "", bText = ""
+            let streamA = llm.generate(history: [ConversationMessage(role: .user, text: a)])
+            let aTask = Task { @MainActor in for await t in streamA { aText += t } }
+            try await Task.sleep(for: .milliseconds(gapMs))
+            let streamB = llm.generate(history: [ConversationMessage(role: .user, text: b)])
+            for await t in streamB { bText += t }
+            await aTask.value
+            return ["a": aText, "b": bText, "bContainsA": !aText.isEmpty && bText.hasPrefix(aText),
+                    "isGenerating": llm.isGenerating, "supersededCount": llm.supersededCount]
+        }
+        // A01 review: fires the real resign-active path (abort + wait for the in-flight decode) while a long
+        // prefill is mid-chunk (`delayMs` after generate() starts), then simulates becoming active again.
+        h.register("llm_resign_probe") { args in
+            let llm = pipeline.llmManager
+            guard llm.isModelLoaded else { throw HarnessError("llm not loaded") }
+            guard !llm.isGenerating else { throw HarnessError("llm busy") }
+            let delayMs = (args["delayMs"] as? Double) ?? 250
+            let reps = (args["reps"] as? Int) ?? 150
+            let body = String(repeating: "the quick brown fox jumps over the lazy dog. ", count: reps)
+            let saved = llm.maxTokens
+            llm.maxTokens = 32
+            defer { llm.maxTokens = saved }
+            let before = llm.resignCount
+            var text = ""
+            let stream = llm.generate(history: [ConversationMessage(role: .user, text: body + " Say hi.")])
+            let consumer = Task { @MainActor in for await t in stream { text += t } }
+            try await Task.sleep(for: .milliseconds(delayMs))
+            let wasGenerating = llm.isGenerating
+            llm.willResignActive()
+            let waitMs = llm.lastResignWaitMs, idle = llm.lastResignIdle
+            await consumer.value
+            let reason = llm.lastReason
+            let inactiveDuring = llm.isInactive
+            // A turn requested while inactive must not start.
+            let blocked = llm.generate(history: [ConversationMessage(role: .user, text: "hi")])
+            var blockedText = ""
+            for await t in blocked { blockedText += t }
+            llm.didBecomeActive()
+            return ["delayMs": delayMs, "wasGenerating": wasGenerating, "abortWaitMs": waitMs, "idle": idle,
+                    "resigns": llm.resignCount - before, "lastReason": reason, "replyChars": text.count,
+                    "inactiveDuring": inactiveDuring, "blockedTurnChars": blockedText.count,
+                    "isGenerating": llm.isGenerating, "isInactiveAfter": llm.isInactive]
+        }
+        // A01: override persona / maxTokens on the live LLM manager (DEBUG; P01 / A05 later own these).
+        h.register("llm_config") { args in
+            let llm = pipeline.llmManager
+            if let p = args["persona"] as? String { llm.persona = p }
+            if let m = args["maxTokens"] as? Int { llm.maxTokens = m }
+            return ["maxTokens": llm.maxTokens, "personaChars": llm.persona.count]
         }
         h.register("download_models") { _ in
             Task { await modelManager.downloadAllModels() }
