@@ -92,6 +92,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
     private(set) var swapCount = 0
     /// `LlamaContext.liveContexts` right after the last context was created (1 means the old one was freed first).
     private(set) var liveContextsAtLastCreate = 0
+    /// Number of loads currently inside `LlamaContext.create` (observable so tests need no timing guesses).
+    private(set) var contextsBeingCreated = 0
 
     /// Persona text. Truncated first when the system prompt cannot fit the window (R2). P01 replaces this.
     var persona = """
@@ -214,7 +216,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
             logger.warning("[llm.load] previous launch died loading this model: retry with n_ctx=\(opts.contextSize) n_ubatch=\(opts.nUBatch ?? 0)")
         }
         func attempt(_ o: LlamaLoadOptions) async throws -> LlamaContext {
-            try await Task.detached { try sentinel.guarded(op: "loading", path: path, enforce: !trusted) { try LlamaContext.create(path: path, options: o) } }.value
+            contextsBeingCreated += 1
+            defer { contextsBeingCreated -= 1 }
+            return try await Task.detached { try sentinel.guarded(op: "loading", path: path, enforce: !trusted) { try LlamaContext.create(path: path, options: o) } }.value
         }
         let created: LlamaContext
         do {

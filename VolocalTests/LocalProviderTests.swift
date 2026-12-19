@@ -312,33 +312,46 @@ final class LocalProviderTests: XCTestCase {
         XCTAssertEqual(LlamaContext.liveContexts, base)
     }
 
+    /// Waits (bounded) until `cond` holds; the race test is driven by observable state, never fixed sleeps.
+    private func waitUntil(_ what: String, timeout: Double = 30, _ cond: () -> Bool) async throws {
+        let end = Date().addingTimeInterval(timeout)
+        while !cond() {
+            if Date() > end { XCTFail("timed out waiting for \(what)"); throw CancellationError() }
+            try await Task.sleep(for: .milliseconds(2))
+        }
+    }
+
     // Review fix: a load already inside LlamaContext.create is superseded, never two contexts, newest wins.
+    // G1 #29: deterministic. Contexts left by earlier tests are allowed to drain first, "inside create" is
+    // observed (not guessed with a sleep), and the peak is the process-wide counter reset for this window.
     func testLateSwapRaceNeverHoldsTwoContextsAndNewestWins() async throws {
+        var stable = 0, last = -1
+        while stable < 50 {   // 50 x 10 ms with no change: every earlier test's context is gone
+            let n = LlamaContext.liveContexts
+            stable = n == last ? stable + 1 : 0; last = n
+            try await Task.sleep(for: .milliseconds(10))
+        }
         let base = LlamaContext.liveContexts
+        LlamaContext.resetPeakLiveContexts()
         let p = LocalLlamaProvider()
         let first = try modelPath()
         let other = try devModel("gemma-3-1b-it-Q4_K_M.gguf")
-        var peak = 0
-        let watcher = Task { @MainActor in
-            while !Task.isCancelled { peak = max(peak, LlamaContext.liveContexts); try? await Task.sleep(for: .milliseconds(5)) }
-        }
         let t1 = Task { @MainActor in do { try await p.loadModel(path: first); return "loaded" } catch is CancellationError { return "superseded" } }
-        try await Task.sleep(for: .milliseconds(300))   // t1 is now inside create
+        try await waitUntil("t1 inside create") { p.contextsBeingCreated == 1 }
         let t2 = Task { @MainActor in do { try await p.loadModel(path: other); return "loaded" } catch is CancellationError { return "superseded" } }
         let r1 = try await t1.value, r2 = try await t2.value
-        watcher.cancel()
         XCTAssertEqual(r1, "superseded")
         XCTAssertEqual(r2, "loaded")
-        XCTAssertLessThanOrEqual(peak, base + 1, "never two weight sets resident")
+        XCTAssertLessThanOrEqual(LlamaContext.peakLiveContexts, base + 1, "never two weight sets resident")
         XCTAssertEqual(p.ggufMeta?.arch, "gemma3")
         // unload during a load is not undone when the load finishes
         let t3 = Task { @MainActor in do { try await p.loadModel(path: first); return "loaded" } catch is CancellationError { return "superseded" } }
-        try await Task.sleep(for: .milliseconds(300))
+        try await waitUntil("t3 inside create") { p.contextsBeingCreated == 1 }
         p.unloadModel()
         _ = try await t3.value
         XCTAssertFalse(p.isModelLoaded)
-        try await Task.sleep(for: .milliseconds(300))
-        XCTAssertEqual(LlamaContext.liveContexts, base)
+        XCTAssertLessThanOrEqual(LlamaContext.peakLiveContexts, base + 1, "never two weight sets resident")
+        try await waitUntil("contexts released") { LlamaContext.liveContexts == base }
     }
 
     // Review fix: the history-window hint does not leak into a new conversation.

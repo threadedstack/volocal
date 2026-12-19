@@ -393,6 +393,8 @@ actor LlamaContext {
     static var liveContexts: Int { liveLock.withLock { liveCount } }
     /// Highest `liveContexts` ever observed since launch (test/harness evidence for "never two resident").
     private(set) static var peakLiveContexts = 0
+    /// Restarts the peak at the current live count (tests measuring one window).
+    static func resetPeakLiveContexts() { liveLock.withLock { peakLiveContexts = liveCount } }
 
     private init(model: OpaquePointer, context: OpaquePointer?, options: LlamaLoadOptions, report: ContextLoadReport) {
         if context != nil {
