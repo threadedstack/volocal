@@ -1,6 +1,8 @@
 # Completion ledger
 
-Rule (CLAUDE.md, "No deferrals — absolute"): everything gets implemented. There are no open gaps, no deferred items and no hand-offs.
+Rule (CLAUDE.md, "No deferrals — absolute"): everything gets implemented. Deferring for no reason, or because the task is large, is not allowed. The only legitimate exceptions are:
+- **DEPENDENCY:** the work truly needs another item to land first. That item implements it and marks the row done.
+- **REMOVED:** the work genuinely makes no sense for this project. It's removed from the plan/spec, with the justification written in the row.
 
 - Rows 1–15 are work that batch 1 left unfinished. The **G1 completion pass** implements all of them now, as the next work on the device, before any further plan item starts.
 - Rows 16–26 aren't deferrals. Each one is part of the named plan item's own scope, and that item implements it. They're listed only so their completion is checked off.
