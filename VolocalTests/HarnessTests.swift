@@ -1,5 +1,6 @@
 import SwiftUI
 import XCTest
+import Network
 @testable import Volocal
 
 @MainActor
@@ -262,6 +263,147 @@ final class HarnessTests: XCTestCase {
         }
         XCTAssertEqual(g.blockedAttempts, 3)
         XCTAssertEqual(g.blockedHosts["offline-test.invalid"], 3)
+    }
+
+    // MARK: offline guard, residual holes (G1 #3)
+
+    private static let remoteIP = "1.1.1.1"
+
+    /// Opens an NWConnection and returns the first terminal state seen within 8 s.
+    private func nwState(host: String, port: UInt16) async -> String {
+        let conn = NWConnection(host: NWEndpoint.Host(host), port: NWEndpoint.Port(rawValue: port)!, using: .tcp)
+        let q = DispatchQueue(label: "nwtest")
+        let result: String = await withCheckedContinuation { cont in
+            let once = NSLock(); var done = false
+            func finish(_ s: String) { once.lock(); defer { once.unlock() }; if !done { done = true; cont.resume(returning: s) } }
+            conn.stateUpdateHandler = { st in
+                switch st {
+                case .ready: finish("ready")
+                case .failed(let e): finish("failed \(e)")
+                case .cancelled: finish("cancelled")
+                case .waiting(let e): if case .posix = e { finish("waiting \(e)") }
+                default: break
+                }
+            }
+            conn.start(queue: q)
+            q.asyncAfter(deadline: .now() + 8) { finish("timeout") }
+        }
+        conn.cancel()
+        return result
+    }
+
+    private func rawConnect(_ ip: String, port: UInt16) -> (rc: Int32, err: Int32) {
+        let fd = socket(AF_INET, SOCK_STREAM, 0)
+        defer { close(fd) }
+        var a = sockaddr_in()
+        a.sin_family = sa_family_t(AF_INET); a.sin_port = port.bigEndian
+        inet_pton(AF_INET, ip, &a.sin_addr)
+        let rc = withUnsafePointer(to: &a) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) } }
+        return (rc, errno)
+    }
+
+    /// Positive controls: with the guard off the very same probes reach the network, so a
+    /// blocked result below cannot be a vacuous pass.
+    func testControlProbesReachNetworkWhenGuardOff() async throws {
+        let g = OfflineGuard.shared
+        XCTAssertFalse(g.enabled)
+        XCTAssertEqual(rawConnect(Self.remoteIP, port: 443).rc, 0, "control: raw connect must succeed with guard off")
+        let s = await nwState(host: Self.remoteIP, port: 443)
+        XCTAssertEqual(s, "ready", "control: NWConnection must reach ready with guard off")
+    }
+
+    func testRawSocketConnectBlocked() throws {
+        let g = OfflineGuard.shared
+        g.setEnabled(true); g.reset()
+        defer { g.setEnabled(false); g.reset() }
+        let r = rawConnect(Self.remoteIP, port: 443)
+        XCTAssertEqual(r.rc, -1); XCTAssertEqual(r.err, ENETUNREACH)
+        XCTAssertGreaterThanOrEqual((g.blockedKinds["connect"] ?? 0) + (g.blockedKinds["connectx"] ?? 0), 1)
+        XCTAssertNotNil(g.blockedHosts[Self.remoteIP])
+        // Loopback stays reachable (connection refused is fine, ENETUNREACH is not).
+        g.reset()
+        let l = rawConnect("127.0.0.1", port: 9)
+        XCTAssertNotEqual(l.err, ENETUNREACH)
+        XCTAssertEqual(g.blockedAttempts, 0)
+    }
+
+    func testDNSLookupBlocked() throws {
+        let g = OfflineGuard.shared
+        g.setEnabled(true); g.reset()
+        defer { g.setEnabled(false); g.reset() }
+        var res: UnsafeMutablePointer<addrinfo>?
+        let rc = getaddrinfo("example.com", "443", nil, &res)
+        XCTAssertEqual(rc, EAI_NONAME)
+        XCTAssertEqual(g.blockedKinds["getaddrinfo"], 1)
+        var lres: UnsafeMutablePointer<addrinfo>?
+        XCTAssertEqual(getaddrinfo("localhost", "80", nil, &lres), 0)
+        if lres != nil { freeaddrinfo(lres) }
+        XCTAssertEqual(g.blockedKinds["getaddrinfo"], 1)
+    }
+
+    func testNetworkFrameworkConnectionBlocked() async throws {
+        let g = OfflineGuard.shared
+        g.setEnabled(true); g.reset()
+        defer { g.setEnabled(false); g.reset() }
+        let s = await nwState(host: Self.remoteIP, port: 443)
+        XCTAssertEqual(s, "cancelled", "NWConnection must never reach ready")
+        XCTAssertEqual(g.blockedKinds["nwconnection"], 1)
+        XCTAssertNotNil(g.blockedHosts[Self.remoteIP])
+    }
+
+    func testNWConnectionGroupAndLoopbackHandling() async throws {
+        let g = OfflineGuard.shared
+        g.setEnabled(true); g.reset()
+        defer { g.setEnabled(false); g.reset() }
+        let desc = try NWMulticastGroup(for: [.hostPort(host: "224.0.0.251", port: 5353)])
+        let group = NWConnectionGroup(with: desc, using: .udp)
+        let states = NSMutableArray()
+        let q = DispatchQueue(label: "nwgroup")
+        group.stateUpdateHandler = { st in objc_sync_enter(states); states.add("\(st)"); objc_sync_exit(states) }
+        group.start(queue: q)
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertEqual(g.blockedKinds["nwconnectiongroup"], 1)
+        print("GROUPSTATES", states)
+        XCTAssertFalse(states.contains("ready"), "multicast group must never become ready")
+        // Loopback NWConnection is not counted as a blocked attempt.
+        g.reset()
+        let s = await nwState(host: "127.0.0.1", port: 9)
+        XCTAssertNotEqual(s, "cancelled")
+        XCTAssertNil(g.blockedKinds["nwconnection"])
+    }
+
+    func testBackgroundSessionBlocked() async throws {
+        let g = OfflineGuard.shared
+        g.setEnabled(true); g.reset()
+        defer { g.setEnabled(false); g.reset() }
+        let cfg = URLSessionConfiguration.background(withIdentifier: "g1.3.bg.\(UUID().uuidString)")
+        let session = URLSession(configuration: cfg)
+        defer { session.invalidateAndCancel() }
+        let task = session.downloadTask(with: URL(string: "https://offline-bg.invalid/file")!)
+        task.resume()
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertEqual(task.state, .completed)
+        XCTAssertEqual(g.blockedKinds["background-session"], 1)
+        XCTAssertEqual(g.blockedHosts["offline-bg.invalid"], 1)
+    }
+
+    func testSessionCreatedBeforeGuardEnabledBlocked() async throws {
+        let g = OfflineGuard.shared
+        XCTAssertFalse(g.enabled)
+        let early = URLSession(configuration: .default)          // built while the guard is off
+        let earlyEph = URLSession(configuration: .ephemeral)
+        g.setEnabled(true); g.reset()
+        defer { g.setEnabled(false); g.reset() }
+        for s in [early, earlyEph] {
+            do { _ = try await s.data(from: URL(string: "https://offline-early.invalid/x")!); XCTFail("must be blocked") }
+            catch { XCTAssertNotNil(error as? URLError) }
+        }
+        XCTAssertEqual(g.blockedKinds["foreign-session"], 2)
+        XCTAssertEqual(g.blockedHosts["offline-early.invalid"], 2)
+        // Guard off again: the same early session works at the transport level (DNS failure, not our block).
+        g.setEnabled(false)
+        do { _ = try await early.data(from: URL(string: "https://offline-early.invalid/x")!) }
+        catch { XCTAssertNotEqual((error as? URLError)?.code, .cancelled) }
     }
 
     // MARK: dev model fetch

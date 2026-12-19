@@ -1,0 +1,34 @@
+lint-logging OK
+scan-controls OK: 4 controls, all declared (onboarding.download, onboarding.retry.\(type.rawValue), pipeline.mic, pipeline.reset)
+Test Case '-[VolocalTests.HarnessTests testBackgroundSessionBlocked]' passed (0.601 seconds).
+Test Case '-[VolocalTests.HarnessTests testBoundedIDSetEvictsOldestAndStaysBounded]' passed (0.024 seconds).
+Test Case '-[VolocalTests.HarnessTests testControlProbesReachNetworkWhenGuardOff]' passed (0.057 seconds).
+Test Case '-[VolocalTests.HarnessTests testDevModelDestinationRejectsTraversal]' passed (0.003 seconds).
+Test Case '-[VolocalTests.HarnessTests testDiskFree]' passed (0.002 seconds).
+Test Case '-[VolocalTests.HarnessTests testDNSLookupBlocked]' passed (0.005 seconds).
+Test Case '-[VolocalTests.HarnessTests testFileSinkSurvivesRelaunchAndKeepsOrder]' passed (0.004 seconds).
+Test Case '-[VolocalTests.HarnessTests testFileSinkToleratesWriteFailureAndRecovers]' passed (0.003 seconds).
+Test Case '-[VolocalTests.HarnessTests testFinishedJobsArePrunedByCountAndAge]' passed (1.061 seconds).
+Test Case '-[VolocalTests.HarnessTests testHostGuardActiveInTests]' passed (0.004 seconds).
+Test Case '-[VolocalTests.HarnessTests testJobsAwait]' passed (1.018 seconds).
+/Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/HarnessTests.swift:349: error: -[VolocalTests.HarnessTests testNetworkFrameworkConnectionBlocked] : XCTAssertEqual failed: ("ready") is not equal to ("cancelled") - NWConnection must never reach ready
+/Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/HarnessTests.swift:350: error: -[VolocalTests.HarnessTests testNetworkFrameworkConnectionBlocked] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(1)")
+/Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/HarnessTests.swift:351: error: -[VolocalTests.HarnessTests testNetworkFrameworkConnectionBlocked] : XCTAssertNotNil failed
+Test Case '-[VolocalTests.HarnessTests testNetworkFrameworkConnectionBlocked]' failed (0.088 seconds).
+Test Case '-[VolocalTests.HarnessTests testOfflineGuardBlocksAndRecordsHost]' passed (0.014 seconds).
+Test Case '-[VolocalTests.HarnessTests testPumpKeepsPollingWhileMainBlocked]' passed (3.138 seconds).
+Test Case '-[VolocalTests.HarnessTests testRawSocketConnectBlocked]' passed (0.003 seconds).
+Test Case '-[VolocalTests.HarnessTests testRecordStateSamplesMonotonic]' passed (1.008 seconds).
+Test Case '-[VolocalTests.HarnessTests testRedeliveredCommandIdRunsOnce]' passed (0.693 seconds).
+Test Case '-[VolocalTests.HarnessTests testRegistryActionAndText]' passed (0.004 seconds).
+Test Case '-[VolocalTests.HarnessTests testSeenIDsBoundedThroughPump]' passed (0.161 seconds).
+/Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/HarnessTests.swift:380: error: -[VolocalTests.HarnessTests testSessionCreatedBeforeGuardEnabledBlocked] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(2)")
+Test Case '-[VolocalTests.HarnessTests testSessionCreatedBeforeGuardEnabledBlocked]' failed (0.043 seconds).
+Test Case '-[VolocalTests.HarnessTests testSlowCommandDoesNotDelayPing]' passed (2.631 seconds).
+Test Case '-[VolocalTests.HarnessTests testStatePathResolution]' passed (0.003 seconds).
+Test Case '-[VolocalTests.HarnessTests testUnknownCommandReportsKnownList]' passed (0.003 seconds).
+Test Case '-[VolocalTests.HarnessTests testVLogWritesPublicFieldToFileSink]' passed (0.003 seconds).
+	 Executed 24 tests, with 4 failures (0 unexpected) in 10.573 (10.595) seconds
+	 Executed 24 tests, with 4 failures (0 unexpected) in 10.573 (10.596) seconds
+	 Executed 24 tests, with 4 failures (0 unexpected) in 10.573 (10.597) seconds
+** TEST FAILED **

@@ -1,0 +1,31 @@
+{
+  "cmd" : "net_probe_deep",
+  "endMs" : 30924012.667583,
+  "id" : "c179772371420568",
+  "launch" : "20261219-164014-9bd0",
+  "ok" : true,
+  "result" : {
+    "backgroundTaskState(3=completed)" : 3,
+    "blockedDelta" : 4,
+    "blockedHosts" : {
+      "1.1.1.1" : 12,
+      "example.com" : 6,
+      "huggingface.co" : 6
+    },
+    "blockedKinds" : {
+      "background-session" : 6,
+      "connect" : 6,
+      "getaddrinfo" : 6,
+      "nwconnection" : 6
+    },
+    "getaddrinfoIsEAI_NONAME" : true,
+    "getaddrinfoRC" : 8,
+    "nwConnectionState" : "cancelled",
+    "nwStatesSeen" : [
+      "cancelled"
+    ],
+    "rawConnectErrnoIsENETUNREACH" : true,
+    "rawConnectRC" : -1
+  },
+  "startMs" : 30923585.943541002
+}

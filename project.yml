@@ -52,6 +52,8 @@ targets:
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: 592V279XBW
         TARGETED_DEVICE_FAMILY: 1
+        SWIFT_OBJC_BRIDGING_HEADER: Volocal/Debug/NetHook/Volocal-Bridging-Header.h
+        HEADER_SEARCH_PATHS: $(SRCROOT)/Volocal/Debug/NetHook
     dependencies:
       - package: llama-swift
         product: LlamaSwift

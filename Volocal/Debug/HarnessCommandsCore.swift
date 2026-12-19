@@ -2,6 +2,7 @@
 import AVFoundation
 import CryptoKit
 import Foundation
+import Network
 import OSLog
 import UIKit
 
@@ -22,7 +23,8 @@ enum HarnessCommandsCore {
         h.registerState("net") {
             ["offline": OfflineGuard.shared.enabled,
              "blockedAttempts": OfflineGuard.shared.blockedAttempts,
-             "blockedHosts": OfflineGuard.shared.blockedHosts] as [String: Any]
+             "blockedHosts": OfflineGuard.shared.blockedHosts,
+             "blockedKinds": OfflineGuard.shared.blockedKinds] as [String: Any]
         }
         h.registerState("ui") { ["controls": UIActionRegistry.shared.tree()] }
         h.registerState("fetch") { fetcher.snapshot() }
@@ -168,6 +170,50 @@ enum HarnessCommandsCore {
             let ephemeral = await attempt(URLSession(configuration: .ephemeral))
             return ["shared": shared, "defaultConfig": custom, "ephemeralConfig": ephemeral,
                     "blockedDelta": OfflineGuard.shared.blockedAttempts - before,
+                    "blockedHosts": OfflineGuard.shared.blockedHosts,
+                    "blockedKinds": OfflineGuard.shared.blockedKinds]
+        }
+
+        // G1 #3: raw socket, DNS, Network.framework and background-session probes (same process, real app).
+        h.register("net_probe_deep") { _ in
+            let before = OfflineGuard.shared.blockedAttempts
+            let ip = "1.1.1.1"
+            // raw socket
+            let fd = socket(AF_INET, SOCK_STREAM, 0)
+            var a = sockaddr_in(); a.sin_family = sa_family_t(AF_INET); a.sin_port = UInt16(443).bigEndian
+            inet_pton(AF_INET, ip, &a.sin_addr)
+            let rc = withUnsafePointer(to: &a) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) } }
+            let rawErr = errno; close(fd)
+            // DNS
+            var res: UnsafeMutablePointer<addrinfo>?
+            let gai = getaddrinfo("example.com", "443", nil, &res)
+            if res != nil { freeaddrinfo(res) }
+            // Network.framework
+            let conn = NWConnection(host: NWEndpoint.Host(ip), port: 443, using: .tcp)
+            let seen = NSMutableArray()
+            let state: String = await withCheckedContinuation { cont in
+                let lock = NSLock(); var done = false
+                func fin(_ s: String) { lock.lock(); defer { lock.unlock() }; if !done { done = true; cont.resume(returning: s) } }
+                conn.stateUpdateHandler = { st in
+                    seen.add("\(st)")
+                    switch st { case .ready: fin("ready"); case .cancelled: fin("cancelled"); case .failed(let e): fin("failed \(e)"); default: break }
+                }
+                conn.start(queue: DispatchQueue(label: "probe.nw"))
+                DispatchQueue.global().asyncAfter(deadline: .now() + 6) { fin("timeout") }
+            }
+            conn.cancel()
+            // background session
+            let session = URLSession(configuration: .background(withIdentifier: "probe.\(UUID().uuidString)"))
+            let task = session.downloadTask(with: URL(string: "https://huggingface.co/robots.txt")!)
+            task.resume()
+            try await Task.sleep(for: .milliseconds(400))
+            let bgState = task.state.rawValue
+            session.invalidateAndCancel()
+            return ["rawConnectRC": Int(rc), "rawConnectErrnoIsENETUNREACH": rawErr == ENETUNREACH,
+                    "getaddrinfoRC": Int(gai), "getaddrinfoIsEAI_NONAME": gai == EAI_NONAME,
+                    "nwConnectionState": state, "nwStatesSeen": (seen as NSArray) as! [String], "backgroundTaskState(3=completed)": bgState,
+                    "blockedDelta": OfflineGuard.shared.blockedAttempts - before,
+                    "blockedKinds": OfflineGuard.shared.blockedKinds,
                     "blockedHosts": OfflineGuard.shared.blockedHosts]
         }
 

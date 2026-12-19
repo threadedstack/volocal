@@ -1,11 +1,19 @@
 #if DEBUG
 import Foundation
+import Network
 
 /// DEBUG in-process network kill. `-VolocalOffline 1` (launch argument, read in
 /// `VolocalApp.init`) makes every URLSession request fail with `notConnectedToInternet` and
 /// records the host in `blockedHosts` / `blockedAttempts`. Covers `URLSession.shared` and every
 /// session built from `URLSessionConfiguration.default/.ephemeral` (the class getters are
 /// swizzled to prepend the blocking protocol), which includes third-party downloaders.
+/// Three further layers close the holes URLSessionConfiguration swizzling cannot reach:
+///  - `NSURLSessionTask.resume` is swizzled: a task whose session does not carry the blocking
+///    protocol (a background session, which nsurlsessiond runs out of process, or any session
+///    created BEFORE the guard was enabled) is recorded and cancelled before it starts.
+///  - `NetHook/VLNetHook.c` rebinds `connect`, `connectx`, `sendto`, `getaddrinfo` and
+///    `nw_connection_start` in every loaded image (fishhook), covering raw sockets, CFStream and
+///    Network.framework (`NWConnection`). Loopback and AF_UNIX stay allowed.
 /// A boot with models on disk must leave `blockedAttempts == 0` (offline-first guarantee).
 final class OfflineGuard: @unchecked Sendable {
     static let shared = OfflineGuard()
@@ -13,29 +21,64 @@ final class OfflineGuard: @unchecked Sendable {
     private let lock = NSLock()
     private var _enabled = false
     private var _hosts: [String: Int] = [:]
+    private var _kinds: [String: Int] = [:]
     private var swizzled = false
 
     var enabled: Bool { lock.lock(); defer { lock.unlock() }; return _enabled }
     var blockedAttempts: Int { lock.lock(); defer { lock.unlock() }; return _hosts.values.reduce(0, +) }
     var blockedHosts: [String: Int] { lock.lock(); defer { lock.unlock() }; return _hosts }
 
-    func record(host: String) {
-        lock.lock(); _hosts[host, default: 0] += 1; lock.unlock()
+    /// Per-mechanism counts ("urlprotocol", "background-session", "foreign-session", "connect", ...).
+    var blockedKinds: [String: Int] { lock.lock(); defer { lock.unlock() }; return _kinds }
+
+    func record(host: String, kind: String = "urlprotocol") {
+        lock.lock(); _hosts[host, default: 0] += 1; _kinds[kind, default: 0] += 1; lock.unlock()
     }
 
-    func reset() { lock.lock(); _hosts = [:]; lock.unlock() }
+    func reset() { lock.lock(); _hosts = [:]; _kinds = [:]; lock.unlock() }
 
     func setEnabled(_ on: Bool) {
         lock.lock(); _enabled = on; let needSwizzle = !swizzled; if on { swizzled = true }; lock.unlock()
         if on {
             URLProtocol.registerClass(OfflineBlockingURLProtocol.self)
-            if needSwizzle { Self.swizzleConfigurations() }
+            if needSwizzle { Self.swizzleConfigurations(); Self.swizzleTaskResume() }
+            vl_nethook_install()
         }
     }
 
     /// Reads `-VolocalOffline 1` from the launch arguments.
     func configureFromLaunchArguments() {
         if UserDefaults.standard.bool(forKey: "VolocalOffline") { setEnabled(true) }
+    }
+
+    /// Returns true when `task` was recorded and cancelled (its session cannot be intercepted).
+    fileprivate func interceptTask(_ obj: AnyObject) -> Bool {
+        guard enabled, let task = obj as? URLSessionTask,
+              let scheme = task.originalRequest?.url?.scheme?.lowercased(), scheme == "http" || scheme == "https"
+        else { return false }
+        let session = task.value(forKey: "session") as? URLSession
+        if let session {
+            if session === URLSession.shared && session.configuration.identifier == nil { return false }
+            let cfg = session.configuration
+            if cfg.identifier == nil, (cfg.protocolClasses ?? []).contains(where: { $0 == OfflineBlockingURLProtocol.self }) { return false }
+            record(host: task.originalRequest?.url?.host ?? "?", kind: cfg.identifier != nil ? "background-session" : "foreign-session")
+        } else {
+            record(host: task.originalRequest?.url?.host ?? "?", kind: "foreign-session")
+        }
+        task.cancel()
+        return true
+    }
+
+    private static func swizzleTaskResume() {
+        let sel = NSSelectorFromString("resume")
+        guard let m = class_getInstanceMethod(URLSessionTask.self, sel) else { return }
+        let orig = method_getImplementation(m)
+        typealias F = @convention(c) (AnyObject, Selector) -> Void
+        let block: @convention(block) (AnyObject) -> Void = { obj in
+            if OfflineGuard.shared.interceptTask(obj) { return }
+            unsafeBitCast(orig, to: F.self)(obj, sel)
+        }
+        method_setImplementation(m, imp_implementationWithBlock(block))
     }
 
     private static func swizzleConfigurations() {
@@ -46,6 +89,51 @@ final class OfflineGuard: @unchecked Sendable {
             method_exchangeImplementations(m1, m2)
         }
     }
+}
+
+/// Called from VLNetHook.c for every non-loopback socket / DNS / Network.framework attempt.
+@_cdecl("vl_offline_block")
+func vl_offline_block(_ kind: UnsafePointer<CChar>?, _ host: UnsafePointer<CChar>?) -> Bool {
+    let g = OfflineGuard.shared
+    guard g.enabled else { return false }
+    g.record(host: host.map { String(cString: $0) } ?? "?", kind: kind.map { String(cString: $0) } ?? "socket")
+    return true
+}
+
+/// `NWConnection.start(queue:)` interposer callback. Cancels the connection BEFORE the original start runs, so start only delivers `cancelled`; always returns false (run original).
+@_cdecl("vl_offline_nwconnection_block")
+func vl_offline_nwconnection_block(_ p: UnsafeMutableRawPointer) -> Bool {
+    let g = OfflineGuard.shared
+    guard g.enabled else { return false }
+    let conn = Unmanaged<NWConnection>.fromOpaque(p).takeUnretainedValue()
+    let host: String
+    switch conn.endpoint {
+    case .hostPort(let h, _):
+        switch h {
+        case .ipv4(let a): if a.isLoopback { return false }; host = "\(a)"
+        case .ipv6(let a): if a.isLoopback { return false }; host = "\(a)"
+        case .name(let n, _): if n == "localhost" { return false }; host = n
+        @unknown default: host = "?"
+        }
+    case .unix: return false
+    case .service(let name, _, _, _): host = "bonjour:\(name)"
+    case .url(let u): host = u.host ?? "url"
+    default: host = "?"
+    }
+    g.record(host: host, kind: "nwconnection")
+    conn.cancel()   // cancelled before start: the caller's start(queue:) is then a no-network no-op that reports `cancelled`
+    return false
+}
+
+/// `NWConnectionGroup.start(queue:)` interposer callback (multicast groups always leave the device).
+@_cdecl("vl_offline_nwgroup_block")
+func vl_offline_nwgroup_block(_ p: UnsafeMutableRawPointer) -> Bool {
+    let g = OfflineGuard.shared
+    guard g.enabled else { return false }
+    let group = Unmanaged<NWConnectionGroup>.fromOpaque(p).takeUnretainedValue()
+    g.record(host: "multicast-group", kind: "nwconnectiongroup")
+    group.cancel()
+    return false
 }
 
 final class OfflineBlockingURLProtocol: URLProtocol {
@@ -65,11 +153,13 @@ extension URLSessionConfiguration {
     // After exchange, calling vl_default() runs the ORIGINAL `default` getter.
     @objc class func vl_default() -> URLSessionConfiguration {
         let c = vl_default()
+        guard OfflineGuard.shared.enabled else { return c }
         c.protocolClasses = [OfflineBlockingURLProtocol.self] + (c.protocolClasses ?? [])
         return c
     }
     @objc class func vl_ephemeral() -> URLSessionConfiguration {
         let c = vl_ephemeral()
+        guard OfflineGuard.shared.enabled else { return c }
         c.protocolClasses = [OfflineBlockingURLProtocol.self] + (c.protocolClasses ?? [])
         return c
     }

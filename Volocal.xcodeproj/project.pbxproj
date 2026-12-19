@@ -28,12 +28,14 @@
 		35F51AE847027348D965C33B /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B6B189BB680EF1C79BCE706 /* OnboardingView.swift */; };
 		375C4A728EFB85BACCDA2FAE /* HarnessCommandsLLM.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7C7384DABBD2A2356B73846 /* HarnessCommandsLLM.swift */; };
 		4757A4E51BC6595C813BE66D /* ModelSentinel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23D27464A28E8469DC03565 /* ModelSentinel.swift */; };
+		4EC19B61EFA635704FECD37C /* fishhook.c in Sources */ = {isa = PBXBuildFile; fileRef = FA327B43F54C8F36DD642B29 /* fishhook.c */; };
 		52C2EB64271F1923B46F2A90 /* Utf8StreamDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DD6980625CE43C39ACE505F /* Utf8StreamDecoder.swift */; };
 		53BC66B875B5285801FA389C /* ContextInitParams.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FD616F7B2A58BC281DDD2A1 /* ContextInitParams.swift */; };
 		57671669B28442ED11BF411E /* PromptComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D01AEF04131229C5D054FF59 /* PromptComposer.swift */; };
 		57CDC8721D4682FA2D0ED0B1 /* LlamaContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24B70B1FC8CE2B5CA8BEAF0 /* LlamaContext.swift */; };
 		58023152D3B44F6ABB523DA1 /* MoodTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54068A365AE809D92BB7EFDE /* MoodTests.swift */; };
 		595A5C0A932DE8FEFD31BC12 /* Jinja in Frameworks */ = {isa = PBXBuildFile; productRef = B9D7E2AB9B952350FA3187D6 /* Jinja */; };
+		5FAFDFCF4936514BD3015B10 /* VLNetHook.c in Sources */ = {isa = PBXBuildFile; fileRef = E23423CBAA4B4DE61EC399DB /* VLNetHook.c */; };
 		67A7C89C2248DBA23C6D8A67 /* VLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB2ED61869F7E562A17B067 /* VLog.swift */; };
 		6E7277A4A8D91109FEBD5F36 /* ThinkFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DBBC3B5ABF8DACAD69522E7 /* ThinkFilter.swift */; };
 		71D0F739E2C368503A6E636A /* ThinkingPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1023C6BAB7953FE8209D804 /* ThinkingPolicy.swift */; };
@@ -132,14 +134,17 @@
 		6FD616F7B2A58BC281DDD2A1 /* ContextInitParams.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextInitParams.swift; sourceTree = "<group>"; };
 		71A4982EC13E333359B03740 /* HarnessCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommands.swift; sourceTree = "<group>"; };
 		728AE4A8C18CFD599F586742 /* UIAutomationProbeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIAutomationProbeTests.swift; sourceTree = "<group>"; };
+		78B7C0F0BD922619AC384099 /* fishhook.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = fishhook.h; sourceTree = "<group>"; };
 		790B516230166AE909E612C1 /* HarnessCommandsSampling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommandsSampling.swift; sourceTree = "<group>"; };
 		7AC3A8FAA5BDBC2036829D04 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		7BD63D947CFB9934EED68FC0 /* AudioLevels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioLevels.swift; sourceTree = "<group>"; };
 		84AAB3650E87AF43D4BB88D6 /* TTSManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TTSManager.swift; sourceTree = "<group>"; };
 		8850B4CB649643C8DD4716D5 /* SamplingParamsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamplingParamsTests.swift; sourceTree = "<group>"; };
 		8B873CC49B056EFCF5A1E9C7 /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
+		8F2C3949B67ED80DD1F366D9 /* Volocal-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Volocal-Bridging-Header.h"; sourceTree = "<group>"; };
 		900F723E4D13315ED73AC73A /* GGUFTemplateRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GGUFTemplateRenderer.swift; sourceTree = "<group>"; };
 		9302DF6902D5B0BF3DBB94CC /* ModelLoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelLoadingView.swift; sourceTree = "<group>"; };
+		97DD1D8177F8CD99A9CACF5A /* VLNetHook.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLNetHook.h; sourceTree = "<group>"; };
 		9DD6980625CE43C39ACE505F /* Utf8StreamDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Utf8StreamDecoder.swift; sourceTree = "<group>"; };
 		9FFE3349DE0BC185B497A734 /* GGUFMetadataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GGUFMetadataTests.swift; sourceTree = "<group>"; };
 		A24B70B1FC8CE2B5CA8BEAF0 /* LlamaContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LlamaContext.swift; sourceTree = "<group>"; };
@@ -168,12 +173,14 @@
 		DBAF40743D15CFDA1C5D6C42 /* Mood.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mood.swift; sourceTree = "<group>"; };
 		DFE622895A6CE2CE706ED4F1 /* Volocal.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Volocal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E1023C6BAB7953FE8209D804 /* ThinkingPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThinkingPolicy.swift; sourceTree = "<group>"; };
+		E23423CBAA4B4DE61EC399DB /* VLNetHook.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = VLNetHook.c; sourceTree = "<group>"; };
 		F00A9006F1E3E1FB283DCE59 /* VolocalApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VolocalApp.swift; sourceTree = "<group>"; };
 		F42124AFAD76D1721B0F69AA /* STTManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = STTManager.swift; sourceTree = "<group>"; };
 		F47F3DB48C0E4495EEF5445E /* SharedAudioEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedAudioEngine.swift; sourceTree = "<group>"; };
 		F5A81D33E99E767373723E2A /* SamplingParams.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamplingParams.swift; sourceTree = "<group>"; };
 		F5A949904EB0EA59094FD6C3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F7C7384DABBD2A2356B73846 /* HarnessCommandsLLM.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommandsLLM.swift; sourceTree = "<group>"; };
+		FA327B43F54C8F36DD642B29 /* fishhook.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = fishhook.c; sourceTree = "<group>"; };
 		FD70D1BAECDB261DDC716D9E /* HarnessCommandsGGUF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommandsGGUF.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -227,6 +234,7 @@
 				C792F48B773B8AB7FB665186 /* SystemMetrics.swift */,
 				CF03D9010A834C3A7A06C1CF /* UIActionRegistry.swift */,
 				CFB2ED61869F7E562A17B067 /* VLog.swift */,
+				6D0BD667F1758FF47DBCFC62 /* NetHook */,
 			);
 			path = Debug;
 			sourceTree = "<group>";
@@ -300,6 +308,18 @@
 				A4408CC461EA5D401B1481D1 /* control-manifest.json */,
 			);
 			path = Resources;
+			sourceTree = "<group>";
+		};
+		6D0BD667F1758FF47DBCFC62 /* NetHook */ = {
+			isa = PBXGroup;
+			children = (
+				FA327B43F54C8F36DD642B29 /* fishhook.c */,
+				78B7C0F0BD922619AC384099 /* fishhook.h */,
+				E23423CBAA4B4DE61EC399DB /* VLNetHook.c */,
+				97DD1D8177F8CD99A9CACF5A /* VLNetHook.h */,
+				8F2C3949B67ED80DD1F366D9 /* Volocal-Bridging-Header.h */,
+			);
+			path = NetHook;
 			sourceTree = "<group>";
 		};
 		72B210265CD5ECF02C57DCCF /* Products */ = {
@@ -607,9 +627,11 @@
 				1AF07105709E859A67161390 /* UIActionRegistry.swift in Sources */,
 				A179951230D12A847DE8C46F /* UnifiedModelManager.swift in Sources */,
 				52C2EB64271F1923B46F2A90 /* Utf8StreamDecoder.swift in Sources */,
+				5FAFDFCF4936514BD3015B10 /* VLNetHook.c in Sources */,
 				67A7C89C2248DBA23C6D8A67 /* VLog.swift in Sources */,
 				BDFBC5D0A5A65CCAB16D2A8F /* VoicePipeline.swift in Sources */,
 				A54624B24553C2B4D565D249 /* VolocalApp.swift in Sources */,
+				4EC19B61EFA635704FECD37C /* fishhook.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -638,6 +660,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 592V279XBW;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/Volocal/Debug/NetHook";
 				INFOPLIST_FILE = Volocal/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -646,6 +669,7 @@
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.threadedstack.volocal;
 				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "Volocal/Debug/NetHook/Volocal-Bridging-Header.h";
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
@@ -678,6 +702,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 592V279XBW;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/Volocal/Debug/NetHook";
 				INFOPLIST_FILE = Volocal/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -686,6 +711,7 @@
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.threadedstack.volocal;
 				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "Volocal/Debug/NetHook/Volocal-Bridging-Header.h";
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
@@ -879,6 +905,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 592V279XBW;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/Volocal/Debug/NetHook";
 				INFOPLIST_FILE = Volocal/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -887,6 +914,7 @@
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.threadedstack.volocal;
 				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "Volocal/Debug/NetHook/Volocal-Bridging-Header.h";
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Perf;
