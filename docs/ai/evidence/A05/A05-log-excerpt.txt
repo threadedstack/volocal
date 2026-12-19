@@ -1,0 +1,44 @@
+build/evidence/A05-retry.log:2026-12-19T20:01:23.336Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=43.9
+build/evidence/A05-retry.log:2026-12-19T20:01:36.100Z [llm] [llm.local] ctx retry f16 (k=f16 v=q8_0 fa=disabled failed)
+build/evidence/A05-retry.log:2026-12-19T20:01:36.125Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=43.4
+build/evidence/A05-retry.log:2026-12-19T20:01:36.130Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,greedy temp=0.0 seed=-1 mirostat=0
+build/evidence/A05-retry.log:2026-12-19T20:01:37.701Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=0.0
+build/evidence/A05-retry.log:2026-12-19T20:01:41.429Z [llm] [llm.local] ctx retry f16 (k=f16 v=q8_0 fa=disabled failed)
+build/evidence/A05-retry.log:2026-12-19T20:01:41.473Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=262144 measuredResidentMB=53.7
+build/evidence/A05-retry.log:2026-12-19T20:01:41.479Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,greedy temp=0.0 seed=-1 mirostat=0
+build/evidence/A05-retry.log:2026-12-19T20:01:42.820Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=0.0
+build/evidence/A05-retry.log:2026-12-19T20:01:45.665Z [llm] [llm.local] ctx retry f16 (k=f16 v=q8_0 fa=disabled failed)
+build/evidence/A05-retry.log:2026-12-19T20:01:45.688Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=256 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=128256 measuredResidentMB=64.8
+build/evidence/A05-retry.log:2026-12-19T20:01:45.691Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,greedy temp=0.0 seed=-1 mirostat=0
+build/evidence/A05-retry.log:2026-12-19T20:01:47.422Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=43.3
+build/evidence/A05-retry.log:2026-12-19T20:01:52.768Z [llm] [llm.local] ctx retry f16 (k=f16 v=q8_0 fa=disabled failed)
+build/evidence/A05-retry.log:2026-12-19T20:01:52.785Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=256 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=65536 measuredResidentMB=24.5
+build/evidence/A05-retry.log:2026-12-19T20:01:52.790Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,greedy temp=0.0 seed=-1 mirostat=0
+build/evidence/A05-retry.log:2026-12-19T20:01:54.030Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=19.3
+build/evidence/A05-seq.log:2026-12-19T19:53:23.465Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=44.7
+build/evidence/A05-seq.log:2026-12-19T19:53:40.609Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,greedy temp=0.0 topK=40 topP=0.95 minP=0.05 seed=7 maxTokens=160 thinkBudget=512
+build/evidence/A05-seq.log:2026-12-19T19:53:43.585Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,greedy temp=0.0 seed=7 mirostat=0
+build/evidence/A05-seq.log:2026-12-19T19:54:02.602Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,greedy temp=0.0 seed=7 mirostat=0
+build/evidence/A05-seq.log:2026-12-19T19:54:23.575Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,dist temp=1.2 topK=40 topP=0.95 minP=0.05 seed=-1 maxTokens=160 thinkBudget=512
+build/evidence/A05-seq.log:2026-12-19T19:54:26.609Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=1.2 seed=-1 mirostat=0
+build/evidence/A05-seq.log:2026-12-19T19:54:47.825Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=1.2 seed=-1 mirostat=0
+build/evidence/A05-think.log:2026-12-19T20:01:23.336Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=43.9
+build/evidence/A05-think.log:2026-12-19T20:01:36.100Z [llm] [llm.local] ctx retry f16 (k=f16 v=q8_0 fa=disabled failed)
+build/evidence/A05-think.log:2026-12-19T20:01:36.125Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=43.4
+build/evidence/A05-think.log:2026-12-19T20:01:36.130Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,greedy temp=0.0 seed=-1 mirostat=0
+build/evidence/A05-think.log:2026-12-19T20:01:37.701Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=0.0
+build/evidence/A05-think.log:2026-12-19T20:01:41.429Z [llm] [llm.local] ctx retry f16 (k=f16 v=q8_0 fa=disabled failed)
+build/evidence/A05-think.log:2026-12-19T20:01:41.473Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=262144 measuredResidentMB=53.7
+build/evidence/A05-think.log:2026-12-19T20:01:41.479Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,greedy temp=0.0 seed=-1 mirostat=0
+build/evidence/A05-think.log:2026-12-19T20:01:42.820Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=0.0
+build/evidence/A05-think.log:2026-12-19T20:01:45.665Z [llm] [llm.local] ctx retry f16 (k=f16 v=q8_0 fa=disabled failed)
+build/evidence/A05-think.log:2026-12-19T20:01:45.688Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=256 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=128256 measuredResidentMB=64.8
+build/evidence/A05-think.log:2026-12-19T20:01:45.691Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,greedy temp=0.0 seed=-1 mirostat=0
+build/evidence/A05-think.log:2026-12-19T20:01:47.422Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=43.3
+build/evidence/A05-think.log:2026-12-19T20:01:52.768Z [llm] [llm.local] ctx retry f16 (k=f16 v=q8_0 fa=disabled failed)
+build/evidence/A05-think.log:2026-12-19T20:01:52.785Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=256 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=65536 measuredResidentMB=24.5
+build/evidence/A05-think.log:2026-12-19T20:01:52.790Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,greedy temp=0.0 seed=-1 mirostat=0
+build/evidence/A05-think.log:2026-12-19T20:01:54.030Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=19.3
+build/evidence/A05-think.log:2026-12-19T20:02:11.607Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,dist temp=0.6 topK=40 topP=0.95 minP=0.05 seed=-1 maxTokens=40 thinkBudget=24
+build/evidence/A05-think.log:2026-12-19T20:02:14.761Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.6 seed=-1 mirostat=0
+build/evidence/A05-think.log:2026-12-19T20:02:16.344Z [llm] [think] budget exceeded think_tokens=24 budget=24 force_closed=true

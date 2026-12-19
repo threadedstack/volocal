@@ -130,15 +130,58 @@ struct PrefillStats: Sendable {
     let cancelled: Bool
 }
 
-/// Initial-context parameters (A05 grows this into the full `ContextInitParams`).
+/// What `LlamaContext.create` did (harness `state.llm.context`, logs, tests).
+struct ContextLoadReport: Sendable {
+    var nCtx = 0
+    var nBatch = 0
+    var nUBatch = 0
+    var nThreads = 0
+    var nThreadsBatch = 0
+    var nGpuLayers = 0
+    var cacheTypeK = KVCacheType.f16
+    var cacheTypeV = KVCacheType.f16
+    var flashAttn = FlashAttnMode.auto
+    /// True when the first `llama_init_from_model` failed and the single f16/auto retry produced the context.
+    var retriedF16 = false
+    /// `phys_footprint` growth across `llama_init_from_model` (R2; NOT `llama_state_get_size`).
+    var measuredResidentMB = 0.0
+    var vocabSize = 0
+
+    var json: [String: Any] {
+        ["nCtx": nCtx, "nBatch": nBatch, "nUBatch": nUBatch, "nThreads": nThreads, "nThreadsBatch": nThreadsBatch,
+         "nGpuLayers": nGpuLayers, "cacheTypeK": cacheTypeK.rawValue, "cacheTypeV": cacheTypeV.rawValue,
+         "flashAttn": flashAttn.rawValue, "retriedF16": retriedF16, "measuredResidentMB": measuredResidentMB,
+         "vocabSize": vocabSize]
+    }
+}
+
+/// Load-time parameters: the persisted `ContextInitParams` (A05) plus process-level knobs.
+/// R3-23: prefill is chunked at n_ubatch (<= 128 for large vocabularies) so cancel latency is bounded by one chunk.
 struct LlamaLoadOptions: Sendable {
-    var contextSize: UInt32 = 2048
-    var nBatch: UInt32 = 512
-    /// R3-23: prefill is chunked at n_ubatch (<= 128) so cancel latency is bounded by one chunk.
-    var nUBatch: UInt32 = 128
-    /// nil = random seed each turn; a value makes sampling reproducible (tests, A05).
+    var params = ContextInitParams()
+    /// Sampling in force until a turn passes its own (`completionInit(sampling:)`).
+    var sampling = SamplingParams.voiceDefault
+    /// nil = random seed each turn; a value makes sampling reproducible (tests). `sampling.seed >= 0` wins.
     var seed: UInt32? = nil
     var vocabOnly = false
+    #if DEBUG
+    /// Test hook: skip `ContextInitParams.normalized()` so an illegal KV/FA combination reaches llama.cpp.
+    var skipNormalize = false
+    #endif
+
+    var contextSize: UInt32 {
+        get { UInt32(params.nCtx) }
+        set { params.nCtx = Int(newValue) }
+    }
+    var nBatch: UInt32 {
+        get { UInt32(params.nBatch) }
+        set { params.nBatch = Int(newValue) }
+    }
+    /// nil = automatic (`ContextInitParams.defaultNUBatch`).
+    var nUBatch: UInt32? {
+        get { params.nUBatch.map { UInt32($0) } }
+        set { params.nUBatch = newValue.map { Int($0) } }
+    }
 }
 
 // MARK: - LlamaContext Actor
@@ -159,6 +202,8 @@ actor LlamaContext {
     private var isDone: Bool = false
     private var maxTokens: Int = 512
     private var seed: UInt32?
+    private var samplingParams: SamplingParams
+    nonisolated let loadReport: ContextLoadReport
 
     /// Incremented by every `completionInit`/`clear()`; `completionLoop(id:)` yields nothing for a stale id.
     private(set) var generationID: UInt64 = 0
@@ -204,12 +249,18 @@ actor LlamaContext {
     static func create(path: String, options: LlamaLoadOptions) throws -> LlamaContext {
         retainBackend()
 
+        #if DEBUG
+        let wanted = options.skipNormalize ? options.params : options.params.normalized()
+        #else
+        let wanted = options.params.normalized()
+        #endif
         var modelParams = llama_model_default_params()
         #if targetEnvironment(simulator)
         modelParams.n_gpu_layers = 0
         #else
-        modelParams.n_gpu_layers = 99 // Offload all layers to Metal GPU
+        modelParams.n_gpu_layers = Int32(wanted.nGpuLayers)   // 99 = every layer on the Metal GPU
         #endif
+        modelParams.load_mode = wanted.useMmap ? LLAMA_LOAD_MODE_MMAP : LLAMA_LOAD_MODE_NONE
         modelParams.vocab_only = options.vocabOnly
 
         guard let model = llama_model_load_from_file(path, modelParams) else {
@@ -217,37 +268,86 @@ actor LlamaContext {
             throw LlamaContextError.modelLoadFailed
         }
 
+        var report = ContextLoadReport()
         if options.vocabOnly {
-            return LlamaContext(model: model, context: nil, options: options)
+            return LlamaContext(model: model, context: nil, options: options, report: report)
         }
 
-        var ctxParams = llama_context_default_params()
-        ctxParams.n_ctx = options.contextSize
-        ctxParams.n_batch = options.nBatch
-        ctxParams.n_ubatch = min(options.nUBatch, options.nBatch)
-        let threadCount = Int32(max(1, min(8, ProcessInfo.processInfo.processorCount - 2)))
-        ctxParams.n_threads = threadCount
-        ctxParams.n_threads_batch = threadCount
+        let vocabSize = Int(llama_vocab_n_tokens(llama_model_get_vocab(model)))
+        report.vocabSize = vocabSize
 
-        guard let context = llama_init_from_model(model, ctxParams) else {
+        func ggml(_ t: KVCacheType) -> ggml_type {
+            switch t {
+            case .f16: return GGML_TYPE_F16
+            case .q8_0: return GGML_TYPE_Q8_0
+            case .q4_0: return GGML_TYPE_Q4_0
+            }
+        }
+
+        /// One `llama_init_from_model` attempt; also records the resident-footprint growth.
+        func attempt(_ p: ContextInitParams) -> (OpaquePointer?, ContextLoadReport) {
+            var r = report
+            var c = llama_context_default_params()
+            let ub = p.resolvedNUBatch(vocabSize: vocabSize)
+            let threads = p.resolvedThreads()
+            c.n_ctx = UInt32(p.nCtx)
+            c.n_batch = UInt32(p.nBatch)
+            c.n_ubatch = UInt32(ub)
+            c.n_threads = Int32(threads.gen)
+            c.n_threads_batch = Int32(threads.batch)
+            c.type_k = ggml(p.cacheTypeK)
+            c.type_v = ggml(p.cacheTypeV)
+            switch p.flashAttn {
+            case .auto: c.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_AUTO
+            case .enabled: c.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED
+            case .disabled: c.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_DISABLED
+            }
+            let before = MemoryBudget.footprint()
+            let ctx = llama_init_from_model(model, c)
+            let after = MemoryBudget.footprint()
+            r.nCtx = p.nCtx; r.nBatch = p.nBatch; r.nUBatch = ub
+            r.nThreads = threads.gen; r.nThreadsBatch = threads.batch; r.nGpuLayers = p.nGpuLayers
+            r.cacheTypeK = p.cacheTypeK; r.cacheTypeV = p.cacheTypeV; r.flashAttn = p.flashAttn
+            r.measuredResidentMB = after > before ? MemoryBudget.mb(after - before) : 0
+            return (ctx, r)
+        }
+
+        var (context, used) = attempt(wanted)
+        if context == nil, wanted.cacheTypeK.isQuantized || wanted.cacheTypeV.isQuantized || wanted.flashAttn != .auto {
+            // R2: a KV-type/flash-attention failure is not a bad-model verdict: retry ONCE with f16 + auto.
+            logger.warning("[llm.local] ctx retry f16 (k=\(wanted.cacheTypeK.rawValue) v=\(wanted.cacheTypeV.rawValue) fa=\(wanted.flashAttn.rawValue) failed)")
+            (context, used) = attempt(wanted.withF16KV())
+            used.retriedF16 = true
+        }
+        guard let context else {
             llama_model_free(model)
             releaseBackend()
             throw LlamaContextError.contextCreationFailed
         }
+        report = used
+        ResidentMeasurements.shared.record(
+            ResidentMeasurements.key(model: path, nCtx: used.nCtx, nUBatch: used.nUBatch, kvK: used.cacheTypeK,
+                                     kvV: used.cacheTypeV, fa: used.flashAttn == .enabled),
+            mb: used.measuredResidentMB)
+        logger.info("[llm.local] ctx n_ctx=\(used.nCtx) n_batch=\(used.nBatch) n_ubatch=\(used.nUBatch) threads=\(used.nThreads)/\(used.nThreadsBatch) kv=\(used.cacheTypeK.rawValue)/\(used.cacheTypeV.rawValue) fa=\(used.flashAttn.rawValue) mmap=\(wanted.useMmap) gpu_layers=\(used.nGpuLayers) vocab=\(vocabSize) measuredResidentMB=\(used.measuredResidentMB)")
 
-        return LlamaContext(model: model, context: context, options: options)
+        return LlamaContext(model: model, context: context, options: options, report: report)
     }
 
-    private init(model: OpaquePointer, context: OpaquePointer?, options: LlamaLoadOptions) {
+    private init(model: OpaquePointer, context: OpaquePointer?, options: LlamaLoadOptions, report: ContextLoadReport) {
         self.modelSizeBytes = UInt64(llama_model_size(model))
         self.model = model
         self.context = context
         self.tokensList = []
-        self.batchCapacity = Int(options.nBatch)
-        self.chunkSize = max(1, Int(min(options.nUBatch, options.nBatch)))
-        self.contextSize = Int(options.contextSize)
+        let nBatch = report.nBatch > 0 ? report.nBatch : options.params.nBatch
+        let nUBatch = report.nUBatch > 0 ? report.nUBatch : nBatch
+        self.batchCapacity = nBatch
+        self.chunkSize = max(1, min(nUBatch, nBatch))
+        self.contextSize = report.nCtx > 0 ? report.nCtx : options.params.nCtx
         self.seed = options.seed
-        self.batch = llama_batch_init(Int32(options.nBatch), 0, 1)
+        self.samplingParams = options.sampling.clamped()
+        self.loadReport = report
+        self.batch = llama_batch_init(Int32(nBatch), 0, 1)
         self.vocab = llama_model_get_vocab(model)
         if let context {
             // Cooperative abort on the CPU path; the between-chunk checks are the guaranteed mechanism.
@@ -255,20 +355,48 @@ actor LlamaContext {
                 guard let data else { return false }
                 return Unmanaged<LlamaCancelState>.fromOpaque(data).takeUnretainedValue().isAborted
             }, Unmanaged.passUnretained(cancelState).toOpaque())
-            self.sampling = Self.makeSampler(vocab: vocab, seed: options.seed)
+            self.sampling = Self.makeSampler(vocab: vocab, params: samplingParams, seed: seed)
         }
     }
 
-    /// Qwen3.5 recommended non-thinking sampler chain (A05 replaces the fixed values with `SamplingParams`).
-    private static func makeSampler(vocab: OpaquePointer, seed: UInt32?) -> UnsafeMutablePointer<llama_sampler> {
+    /// Builds the sampler chain for `params` (see `SamplingParams.chainStages`). The old fixed
+    /// presence-penalty-2.0 chain is gone: every value comes from `params`.
+    private static func makeSampler(vocab: OpaquePointer, params raw: SamplingParams, seed: UInt32?) -> UnsafeMutablePointer<llama_sampler> {
+        let p = raw.clamped()
+        let s = p.fixedSeed ?? seed ?? UInt32(LLAMA_DEFAULT_SEED)
+        let nVocab = llama_vocab_n_tokens(vocab)
         let chain = llama_sampler_chain_init(llama_sampler_chain_default_params())!
-        llama_sampler_chain_add(chain, llama_sampler_init_penalties(llama_vocab_n_tokens(vocab), 64, 1.0, 0.0, 2.0))  // presence_penalty=2.0
-        llama_sampler_chain_add(chain, llama_sampler_init_top_k(20))
-        llama_sampler_chain_add(chain, llama_sampler_init_top_p(1.0, 1))
-        llama_sampler_chain_add(chain, llama_sampler_init_min_p(0.0, 1))
-        llama_sampler_chain_add(chain, llama_sampler_init_temp(1.0))
-        llama_sampler_chain_add(chain, llama_sampler_init_dist(seed ?? UInt32(LLAMA_DEFAULT_SEED)))
+        llama_sampler_chain_add(chain, llama_sampler_init_penalties(nVocab, Int32(p.penaltyLastN), Float(p.penaltyRepeat), Float(p.penaltyFreq), Float(p.penaltyPresent)))
+        if p.mirostat == 0 {
+            if p.topK > 0 { llama_sampler_chain_add(chain, llama_sampler_init_top_k(Int32(p.topK))) }
+            if p.typicalP < 1 { llama_sampler_chain_add(chain, llama_sampler_init_typical(Float(p.typicalP), 1)) }
+            if p.topP < 1 { llama_sampler_chain_add(chain, llama_sampler_init_top_p(Float(p.topP), 1)) }
+            if p.minP > 0 { llama_sampler_chain_add(chain, llama_sampler_init_min_p(Float(p.minP), 1)) }
+        }
+        llama_sampler_chain_add(chain, llama_sampler_init_temp(Float(p.temperature)))
+        switch p.mirostat {
+        case 1: llama_sampler_chain_add(chain, llama_sampler_init_mirostat(nVocab, s, Float(p.tau), Float(p.eta), 100))
+        case 2: llama_sampler_chain_add(chain, llama_sampler_init_mirostat_v2(s, Float(p.tau), Float(p.eta)))
+        default:
+            llama_sampler_chain_add(chain, p.temperature <= 0 ? llama_sampler_init_greedy() : llama_sampler_init_dist(s))
+        }
         return chain
+    }
+
+    /// Names llama.cpp reports for the chain `makeSampler` builds for `params` (tests, evidence).
+    func samplerChainNames(for params: SamplingParams) -> [String] {
+        let chain = Self.makeSampler(vocab: vocab, params: params, seed: seed)
+        defer { llama_sampler_free(chain) }
+        return (0..<Int(llama_sampler_chain_n(chain))).map { i in
+            llama_sampler_chain_get(chain, Int32(i)).flatMap { llama_sampler_name($0) }.map { String(cString: $0) } ?? "?"
+        }
+    }
+
+    /// Sampling used by turns that do not pass their own.
+    var currentSampling: SamplingParams { samplingParams }
+
+    func setSampling(_ params: SamplingParams) {
+        samplingParams = params.clamped()
     }
 
     deinit {
@@ -370,7 +498,7 @@ actor LlamaContext {
     /// Cancel is honoured between every chunk. Returns stats; `cancelled` is true when aborted.
     /// The returned `id` must be passed to `completionLoop(id:)`.
     @discardableResult
-    func completionInit(text: String, maxTokens: Int = 512, addSpecial: Bool = true) throws -> PrefillStats {
+    func completionInit(text: String, maxTokens: Int = 512, addSpecial: Bool = true, sampling newSampling: SamplingParams? = nil) throws -> PrefillStats {
         guard let context else { throw LlamaContextError.contextCreationFailed }
         generationID &+= 1
         let id = generationID
@@ -384,8 +512,10 @@ actor LlamaContext {
         // New turn: fresh KV and a freshly seeded sampler (random unless a fixed seed is configured).
         if let memory = llama_get_memory(context) { llama_memory_clear(memory, false) }
         prefixValid = true
+        if let newSampling { samplingParams = newSampling.clamped() }
         if let sampling { llama_sampler_free(sampling) }
-        sampling = Self.makeSampler(vocab: vocab, seed: seed)
+        sampling = Self.makeSampler(vocab: vocab, params: samplingParams, seed: seed)
+        logger.info("[sampler] chain=\(samplingParams.chainDescription) temp=\(samplingParams.temperature) seed=\(samplingParams.seed) mirostat=\(samplingParams.mirostat)")
 
         // `addSpecial` is false when the rendered template already starts with its BOS (no double BOS).
         tokensList = Self.tokenize(vocab, text, addSpecial: addSpecial)
@@ -517,6 +647,33 @@ actor LlamaContext {
         }
 
         return text
+    }
+
+    /// Appends `text` to the live generation `id` as if the model had produced it (A05: force-closing an
+    /// over-long think block). Tokenized with special tokens parsed, evaluated in one decode, `nCur` advanced;
+    /// the next `completionLoop` samples from the logits of the last injected token. Returns the number of
+    /// tokens injected (0 when stale, finished, aborted or the window has no room).
+    @discardableResult
+    func injectText(id: UInt64, _ text: String) -> Int {
+        guard let context, id == generationID, !isDone else { return 0 }
+        let toks = Self.tokenize(vocab, text, addSpecial: false)
+        guard !toks.isEmpty, toks.count <= batchCapacity, Int(nCur) + toks.count < Int(llama_n_ctx(context)) else { return 0 }
+        llama_batch_clear(&batch)
+        for (i, t) in toks.enumerated() {
+            llama_batch_add(&batch, capacity: batchCapacity, t, nCur + Int32(i), [0], i == toks.count - 1)
+        }
+        guard cancelState.enterDecode() else { stop(.cancel); return 0 }
+        let rc = llama_decode(context, batch)
+        cancelState.exitDecode()
+        guard rc == 0 else {
+            if rc == 2 || cancelState.isAborted { stop(.cancel) } else { stop(.error) }
+            return 0
+        }
+        nCur += Int32(toks.count)
+        // Keep tokensList and the sampler history in step with the KV (prefix reuse / penalties).
+        tokensList.append(contentsOf: toks)
+        if let sampling { for t in toks { llama_sampler_accept(sampling, t) } }
+        return toks.count
     }
 
     /// The vocabulary's BOS token id (-1 when it has none).

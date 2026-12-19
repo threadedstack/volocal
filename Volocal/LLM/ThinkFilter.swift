@@ -17,6 +17,8 @@ struct ThinkFilter {
     /// Number of think blocks seen (opened).
     private(set) var blocks = 0
     var isInsideThink: Bool { closing != nil }
+    /// The tag that ends the open think block (nil outside one).
+    var closeTag: String? { closing }
 
     /// `startInside` is for prompts that end with an already-open think tag (DeepSeek-R1 distills,
     /// Qwen3-thinking-2507): the model then emits only reasoning followed by a bare `</think>`.

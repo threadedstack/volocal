@@ -13,6 +13,7 @@ enum HarnessCommands {
         let h = Harness.shared
         HarnessCommandsCore.install(pipeline: pipeline)
         HarnessCommandsGGUF.install(pipeline: pipeline)
+        HarnessCommandsSampling.install(pipeline: pipeline)
 
         h.registerState("models") {
             var out: [String: Any] = ["allReady": modelManager.allModelsReady]
@@ -53,6 +54,11 @@ enum HarnessCommands {
                 "isGenerating": llm.isGenerating,
                 "contextSize": llm.context?.contextSize ?? 0,
                 "maxTokens": llm.maxTokens,
+                "sampling": llm.sampling.json,
+                "samplingIsUserSet": llm.samplingIsUserSet,
+                "contextParams": llm.contextParams.json,
+                "context": llm.loadReport?.json ?? NSNull(),
+                "measuredResident": ResidentMeasurements.shared.all,
                 "lastReason": llm.lastReason,
                 "lastTokenCount": llm.lastTokenCount,
                 "lastTurnID": llm.lastTurnID,

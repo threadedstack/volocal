@@ -267,6 +267,8 @@ Legend: [T] = TDD, tests written first. Tests live in `VolocalTests/` and run vi
 - **On-device validation:** `test -only-testing:VolocalTests/SamplingParamsTests`; `deploy`; `cmd set_sampling '{"temperature":0,"seed":7}'`; run `inject_transcript` twice with identical text after `reset_chat`; `cmd set_sampling '{"temperature":1.2,"seed":-1}'`.
   - **Evidence:** log `[sampler] chain=penalties,top_k,top_p,min_p,temp,greedy`; temp=0 runs produce identical `lastAssistant` (diff saved), temp 1.2 differs; state `llm.sampling` JSON.
 
+- **A05 implementation notes (done, evidence in `docs/ai/evidence/A05/`):** `SamplingParams`, `ContextInitParams`, `ReplyBudget`, `ResidentMeasurements`; sampler chain from params; one f16/auto context retry inside `LlamaContext.create`; think budget force-close via `injectText`; harness `set_sampling/get_sampling/set_context_params/ctx_probe/ubatch_probe`. Deviation: measured footprint growth from n_ubatch is small on Metal (~30 MB at 512 vs 128), so 128 is kept for prefill speed/chunk latency (418 tok/s vs 371/362/251), not memory; q8_0 KV saves ~62 MB (llama3.2), ~33 MB (gemma3), ~22 MB (qwen35, lfm2) so only non-hybrid archs clearing 30 MB may quantize. llama.cpp here uses `load_mode` instead of `use_mmap`.
+
 #### A06 SettingsStore (persistence)
 - **Files:** N `App/SettingsStore.swift`, `App/Keychain.swift`, `VolocalTests/SettingsStoreTests.swift`.
 - **Deps:** A05.

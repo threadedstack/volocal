@@ -1,0 +1,38 @@
+{
+  "cmd" : "ctx_probe",
+  "endMs" : 17715467.402040999,
+  "id" : "c179771050317451",
+  "launch" : "20261219-130022-acf7",
+  "ok" : true,
+  "result" : {
+    "arch" : "llama",
+    "footprintAfterGenMB" : 611.60000000000002,
+    "footprintAfterMB" : 634.39999999999998,
+    "footprintBeforeMB" : 546.29999999999995,
+    "footprintDeltaMB" : 88.099999999999994,
+    "genOverBeforeMB" : 65.299999999999997,
+    "maxChunkMs" : 1.5166249999999999,
+    "model" : "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+    "prefillChunks" : 1,
+    "prefillMs" : 1.517458,
+    "prefillTokensPerSecond" : 94236.545591377158,
+    "promptTokens" : 143,
+    "reply" : "<\/im_end>\n\nThe quick brown fox",
+    "report" : {
+      "cacheTypeK" : "f16",
+      "cacheTypeV" : "f16",
+      "flashAttn" : "auto",
+      "measuredResidentMB" : 64.799999999999997,
+      "nBatch" : 512,
+      "nCtx" : 2048,
+      "nGpuLayers" : 99,
+      "nThreads" : 2,
+      "nThreadsBatch" : 2,
+      "nUBatch" : 256,
+      "retriedF16" : true,
+      "vocabSize" : 128256
+    },
+    "ttftMs" : 290.93620900064707
+  },
+  "startMs" : 17712093.417208001
+}

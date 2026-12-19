@@ -1,0 +1,112 @@
+{
+  "cmd" : "get_sampling",
+  "endMs" : 17221120.622416001,
+  "id" : "c179771001227017",
+  "launch" : "20261219-125215-5b4a",
+  "ok" : true,
+  "result" : {
+    "ranges" : {
+      "eta" : {
+        "max" : 1,
+        "min" : 0,
+        "step" : 0.01
+      },
+      "maxTokens" : {
+        "max" : 2048,
+        "min" : 1,
+        "step" : 1
+      },
+      "minP" : {
+        "max" : 1,
+        "min" : 0,
+        "step" : 0.01
+      },
+      "mirostat" : {
+        "max" : 2,
+        "min" : 0,
+        "step" : 1
+      },
+      "penaltyFreq" : {
+        "max" : 2,
+        "min" : -2,
+        "step" : 0.050000000000000003
+      },
+      "penaltyLastN" : {
+        "max" : 2048,
+        "min" : -1,
+        "step" : 8
+      },
+      "penaltyPresent" : {
+        "max" : 2,
+        "min" : -2,
+        "step" : 0.050000000000000003
+      },
+      "penaltyRepeat" : {
+        "max" : 2,
+        "min" : 0.5,
+        "step" : 0.01
+      },
+      "seed" : {
+        "max" : 2147483647,
+        "min" : -1,
+        "step" : 1
+      },
+      "tau" : {
+        "max" : 10,
+        "min" : 0,
+        "step" : 0.10000000000000001
+      },
+      "temperature" : {
+        "max" : 2,
+        "min" : 0,
+        "step" : 0.050000000000000003
+      },
+      "thinkBudget" : {
+        "max" : 2048,
+        "min" : 0,
+        "step" : 16
+      },
+      "topK" : {
+        "max" : 100,
+        "min" : 0,
+        "step" : 1
+      },
+      "topP" : {
+        "max" : 1,
+        "min" : 0,
+        "step" : 0.01
+      },
+      "typicalP" : {
+        "max" : 1,
+        "min" : 0,
+        "step" : 0.01
+      }
+    },
+    "recommended" : {
+
+    },
+    "sampling" : {
+      "chain" : "penalties,top_k,top_p,min_p,temp,dist",
+      "eta" : 0.10000000000000001,
+      "maxTokens" : 160,
+      "minP" : 0.050000000000000003,
+      "mirostat" : 0,
+      "penaltyFreq" : 0,
+      "penaltyLastN" : 64,
+      "penaltyPresent" : 0,
+      "penaltyRepeat" : 1,
+      "seed" : -1,
+      "stop" : [
+
+      ],
+      "tau" : 5,
+      "temperature" : 0.69999999999999996,
+      "thinkBudget" : 512,
+      "topK" : 40,
+      "topP" : 0.94999999999999996,
+      "typicalP" : 1
+    },
+    "userSet" : false
+  },
+  "startMs" : 17221119.016541
+}

@@ -36,8 +36,33 @@ final class LLMManager: ObservableObject {
     /// Called (on the MainActor) after the app resigned active and any in-flight decode was aborted.
     var onInterrupted: (() -> Void)?
 
-    /// Reply cap per turn (plan A01 default 512; A05 makes it a sampling param).
-    var maxTokens = 512
+    /// Generation parameters in force (A05). Voice defaults until a model recommendation (GGUF
+    /// `general.sampling.*`) or the user (`setSampling`) changes them; A06 persists them per model.
+    private(set) var sampling = SamplingParams.voiceDefault
+    /// True once the user/harness chose the sampling: a model load no longer reseeds it from the GGUF.
+    private(set) var samplingIsUserSet = false
+    /// Context-creation parameters used by the next `loadModel` (A06 persists them per model).
+    var contextParams = ContextInitParams()
+    /// Reply cap per turn; counts only tokens after `</think>` (`SamplingParams.maxTokens`).
+    var maxTokens: Int {
+        get { sampling.maxTokens }
+        set { sampling.maxTokens = max(1, newValue); samplingIsUserSet = true }
+    }
+
+    /// Replaces the sampling parameters (clamped) and pushes them to the loaded context.
+    func setSampling(_ p: SamplingParams, userSet: Bool = true) {
+        sampling = p.clamped()
+        samplingIsUserSet = userSet || samplingIsUserSet
+        logger.info("[sampler] set \(sampling.chainDescription) temp=\(sampling.temperature) topK=\(sampling.topK) topP=\(sampling.topP) minP=\(sampling.minP) seed=\(sampling.seed) maxTokens=\(sampling.maxTokens) thinkBudget=\(sampling.thinkBudget)")
+    }
+
+    /// 'Reset to model defaults': the GGUF recommendation layered over the voice defaults.
+    func resetSamplingToModelDefaults() {
+        samplingIsUserSet = false
+        setSampling(SamplingParams.voiceDefault.seeded(from: ggufMeta?.recommendedSampling ?? [:]), userSet: false)
+    }
+    /// Facts about the last context creation (n_ubatch, threads, KV types, retry, measured resident MB).
+    var loadReport: ContextLoadReport? { llamaContext?.loadReport }
 
     /// Persona text. Truncated first when the system prompt cannot fit the window (R2). P01 replaces this.
     var persona = """
@@ -84,9 +109,11 @@ final class LLMManager: ObservableObject {
         observers.forEach(NotificationCenter.default.removeObserver)
     }
 
-    func loadModel(path: String, contextSize: UInt32 = 2048) async throws {
+    func loadModel(path: String, contextSize: UInt32? = nil) async throws {
         var o = LlamaLoadOptions()
-        o.contextSize = contextSize
+        o.params = contextParams
+        if let contextSize { o.contextSize = contextSize }
+        o.sampling = sampling
         try await loadModel(path: path, options: o)
     }
 
@@ -99,21 +126,33 @@ final class LLMManager: ObservableObject {
         // BEFORE the weights are loaded; a corrupt file never reaches the full llama load. Both run off the
         // MainActor.
         let meta = try await Task.detached { try GGUFInfoStore.shared.metadata(path: path, trusted: trusted) }.value
-        var opts = options
+        var base = options
+        // R2: a quantized KV cache is pointless on hybrid architectures (tiny KV): keep f16 there.
+        if base.params.cacheTypeK.isQuantized || base.params.cacheTypeV.isQuantized,
+           ContextInitParams.hybridArchitectures.contains(meta.arch) {
+            logger.info("[llm.local] kv quant skipped arch=\(meta.arch) requested=\(base.params.cacheTypeK.rawValue)/\(base.params.cacheTypeV.rawValue)")
+            base.params = base.params.withF16KV()
+        }
+        if !samplingIsUserSet {   // model-recommended sampling seeds the defaults (A04b -> A05)
+            sampling = SamplingParams.voiceDefault.seeded(from: meta.recommendedSampling)
+            sampling.maxTokens = SamplingParams.voiceDefault.maxTokens
+        }
+        base.sampling = sampling
+        var opts = base
         let sentinel = ModelSentinel.shared
         if trusted, sentinel.isBad(path) || sentinel.consecutive(path, op: "loading") >= 1 {
-            opts = Self.reducedOptions(options)
+            opts = Self.reducedOptions(base)
             sentinel.clearVerdict(path: path)
-            logger.warning("[llm.load] previous launch died loading this model: retry with n_ctx=\(opts.contextSize) n_ubatch=\(opts.nUBatch)")
+            logger.warning("[llm.load] previous launch died loading this model: retry with n_ctx=\(opts.contextSize) n_ubatch=\(opts.nUBatch ?? 0)")
         }
         func attempt(_ o: LlamaLoadOptions) async throws -> LlamaContext {
             try await Task.detached { try sentinel.guarded(op: "loading", path: path, enforce: !trusted) { try LlamaContext.create(path: path, options: o) } }.value
         }
         do {
             llamaContext = try await attempt(opts)
-        } catch where trusted && opts.contextSize == options.contextSize {
-            let r = Self.reducedOptions(options)
-            logger.warning("[llm.load] load failed (\(error.localizedDescription)): retry once with n_ctx=\(r.contextSize) n_ubatch=\(r.nUBatch)")
+        } catch where trusted && opts.contextSize == base.contextSize {
+            let r = Self.reducedOptions(base)
+            logger.warning("[llm.load] load failed (\(error.localizedDescription)): retry once with n_ctx=\(r.contextSize) n_ubatch=\(r.nUBatch ?? 0)")
             llamaContext = try await attempt(r)
         }
         if loadedPath != path { autoTemplate = true }   // a user-chosen preset belongs to the previous model
@@ -125,7 +164,7 @@ final class LLMManager: ObservableObject {
     nonisolated static func reducedOptions(_ o: LlamaLoadOptions) -> LlamaLoadOptions {
         var r = o
         r.contextSize = max(512, min(o.contextSize, 1024))
-        r.nUBatch = min(o.nUBatch, 64)
+        r.nUBatch = min(o.nUBatch ?? 64, 64)
         r.nBatch = min(o.nBatch, 256)
         return r
     }
@@ -202,7 +241,7 @@ final class LLMManager: ObservableObject {
             llamaContext?.cancel()
         }
         previous?.cancel()
-        let limit = maxTokens
+        let params = sampling
 
         return AsyncStream { continuation in
             let task = Task { [weak self] in
@@ -210,7 +249,7 @@ final class LLMManager: ObservableObject {
                 // ordering deterministic without blocking the caller).
                 await previous?.value
                 guard let self else { continuation.finish(); return }
-                await self.run(seq: seq, history: history, maxTokens: limit, continuation: continuation)
+                await self.run(seq: seq, history: history, params: params, continuation: continuation)
             }
             generationTask = task
             continuation.onTermination = { [weak self] _ in
@@ -226,7 +265,7 @@ final class LLMManager: ObservableObject {
         llamaContext?.cancel()
     }
 
-    private func run(seq: UInt64, history: [ConversationMessage], maxTokens: Int,
+    private func run(seq: UInt64, history: [ConversationMessage], params: SamplingParams,
                      continuation: AsyncStream<String>.Continuation) async {
         defer { continuation.finish() }
         guard seq == turnSeq else { return }   // superseded before it started
@@ -248,12 +287,12 @@ final class LLMManager: ObservableObject {
         // persona tail truncated, never the protected suffix), then render the final prompt with the template.
         let template = self.template
         let thinking = self.thinking
-        let stops = StopWords.collect(template: template)
+        let stops = StopWords.collect(template: template) + params.stop
         logger.info("[tmpl] id=\(template.id) thinking=\(thinking.rawValue) stops=[\(stops.joined(separator: ","))]")
         let chat = history.map { ChatMessage(role: $0.role == .user ? .user : .assistant, content: $0.text) }
         let fit = await ctx.fitPrompt(
             template.fitInput(persona: persona, protectedSuffix: protectedSuffix, history: chat, thinking: thinking),
-            maxTokens: maxTokens)
+            maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0))
         let keptRoles = chat.suffix(fit.turns.count).map(\.role)
         var rendered: [ChatMessage] = [ChatMessage(role: .system, content: fit.persona + fit.suffix)]
         for (i, t) in fit.turns.enumerated() {
@@ -274,11 +313,14 @@ final class LLMManager: ObservableObject {
         }
         let startTime = CFAbsoluteTimeGetCurrent()
         var tokenCount = 0
+        var thinkTokensUsed = 0
         var reason: GenerationReason = .cancel
+        var budget = ReplyBudget(maxAnswer: params.maxTokens, thinkBudget: params.thinkBudget)
         var stoppedByStopWord = false
         do {
             // The context clears the KV, seeds a fresh sampler and re-arms the abort flag for this turn.
-            let stats = try await ctx.completionInit(text: prompt, maxTokens: maxTokens, addSpecial: addSpecial)
+            // The context cap covers the answer AND the reasoning allowance; `budget` enforces each part.
+            let stats = try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params)
             if !stats.cancelled {
                 var decoder = Utf8StreamDecoder()
                 var pipe = OutputPipeline(stops: stops, startInsideThink: ThinkFilter.promptEndsInsideThink(prompt))
@@ -300,18 +342,30 @@ final class LLMManager: ObservableObject {
                     // tokens waits in the decoder for its remaining bytes.
                     tokensPerSecond = tps
                     let text = decoder.append(token)
-                    guard !text.isEmpty else { continue }
-                    if emit(text) {
+                    if !text.isEmpty, emit(text) {
                         stoppedByStopWord = true
                         lastStopMatched = pipe.matched
                         await ctx.endGeneration(id: stats.id)
                         break
+                    }
+                    switch budget.record(insideThink: pipe.think.isInsideThink) {
+                    case .none: break
+                    case .stop:
+                        await ctx.endGeneration(id: stats.id, reason: .max)
+                    case .forceClose:
+                        // Unterminated think block over budget: close it in the model's own context so the
+                        // answer follows, and in the filter so the reasoning stays hidden.
+                        let tag = pipe.think.closeTag ?? "</think>"
+                        let injected = await ctx.injectText(id: stats.id, "\n" + tag + "\n\n")
+                        logger.info("[think] budget exceeded think_tokens=\(budget.think) budget=\(params.thinkBudget) force_closed=\(injected > 0)")
+                        if injected > 0 { _ = emit("\n" + tag + "\n\n") } else { await ctx.endGeneration(id: stats.id, reason: .ctxFull) }
                     }
                 }
                 // A trailing partial scalar (model stopped mid-sequence) becomes one U+FFFD, never silence.
                 if !Task.isCancelled, seq == turnSeq {
                     if !stoppedByStopWord { _ = emit(decoder.flush(), flush: true) }
                 }
+                thinkTokensUsed = budget.think
                 if seq == turnSeq {
                     lastThinkStripped = pipe.think.strippedChars
                     logger.info("[think] stripped chars=\(pipe.think.strippedChars) blocks=\(pipe.think.blocks)")
@@ -328,7 +382,7 @@ final class LLMManager: ObservableObject {
 
         let elapsed = CFAbsoluteTimeGetCurrent() - startTime
         let tps = elapsed > 0 ? Double(tokenCount) / elapsed : 0
-        logger.info("[llm.gen] done id=\(seq) tokens=\(tokenCount) tps=\(String(format: "%.2f", tps)) reason=\(reason.rawValue)")
+        logger.info("[llm.gen] done id=\(seq) tokens=\(tokenCount) think_tokens=\(thinkTokensUsed) tps=\(String(format: "%.2f", tps)) reason=\(reason.rawValue)")
         if seq == turnSeq {
             isGenerating = false
             lastReason = reason.rawValue

@@ -1,0 +1,38 @@
+{
+  "cmd" : "ctx_probe",
+  "endMs" : 17569292.002916001,
+  "id" : "c179771035616599",
+  "launch" : "20261219-125725-324a",
+  "ok" : true,
+  "result" : {
+    "arch" : "qwen35",
+    "footprintAfterGenMB" : 548.5,
+    "footprintAfterMB" : 575.20000000000005,
+    "footprintBeforeMB" : 543.39999999999998,
+    "footprintDeltaMB" : 31.800000000000001,
+    "genOverBeforeMB" : 5.0999999999999996,
+    "maxChunkMs" : 358.07324999999997,
+    "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "prefillChunks" : 4,
+    "prefillMs" : 1289.035333,
+    "prefillTokensPerSecond" : 327.37659643345091,
+    "promptTokens" : 422,
+    "reply" : "Hello! 🌊🐾",
+    "report" : {
+      "cacheTypeK" : "q8_0",
+      "cacheTypeV" : "q8_0",
+      "flashAttn" : "enabled",
+      "measuredResidentMB" : 25.5,
+      "nBatch" : 512,
+      "nCtx" : 4096,
+      "nGpuLayers" : 99,
+      "nThreads" : 2,
+      "nThreadsBatch" : 2,
+      "nUBatch" : 128,
+      "retriedF16" : false,
+      "vocabSize" : 248320
+    },
+    "ttftMs" : 1834.0142499990761
+  },
+  "startMs" : 17565553.835416
+}

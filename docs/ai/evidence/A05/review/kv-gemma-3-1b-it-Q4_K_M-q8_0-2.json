@@ -1,0 +1,40 @@
+{
+  "cmd" : "ctx_probe",
+  "endMs" : 18192017.595624998,
+  "id" : "c179771097912371",
+  "launch" : "20261219-130832-8040",
+  "ok" : true,
+  "result" : {
+    "arch" : "gemma3",
+    "decodeTokens" : 48,
+    "decodeTokensPerSecond" : 21.030504407918365,
+    "footprintAfterGenMB" : 250.90000000000001,
+    "footprintAfterMB" : 269.60000000000002,
+    "footprintBeforeMB" : 252.90000000000001,
+    "footprintDeltaMB" : 16.800000000000001,
+    "genOverBeforeMB" : 0,
+    "maxChunkMs" : 315.52766600000001,
+    "model" : "gemma-3-1b-it-Q4_K_M.gguf",
+    "prefillChunks" : 2,
+    "prefillMs" : 321.72716700000001,
+    "prefillTokensPerSecond" : 761.51480238533907,
+    "promptTokens" : 245,
+    "reply" : "<think>\n\n<\/think>\n\n<think>\n\n<\/think>\n\n<think>\n\n<\/think>\n\n<think>\n\n<\/think>\n\n<think>\n\n<\/think>\n\n<think>\n\n<\/think>\n\n",
+    "report" : {
+      "cacheTypeK" : "q8_0",
+      "cacheTypeV" : "q8_0",
+      "flashAttn" : "enabled",
+      "measuredResidentMB" : 8.6999999999999993,
+      "nBatch" : 512,
+      "nCtx" : 4096,
+      "nGpuLayers" : 99,
+      "nThreads" : 2,
+      "nThreadsBatch" : 2,
+      "nUBatch" : 128,
+      "retriedF16" : false,
+      "vocabSize" : 262144
+    },
+    "ttftMs" : 659.57499999925494
+  },
+  "startMs" : 18187847.385708001
+}

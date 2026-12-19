@@ -1,0 +1,38 @@
+{
+  "cmd" : "ctx_probe",
+  "endMs" : 17722074.740375001,
+  "id" : "c17977105087824",
+  "launch" : "20261219-130022-acf7",
+  "ok" : true,
+  "result" : {
+    "arch" : "lfm2",
+    "footprintAfterGenMB" : 499.69999999999999,
+    "footprintAfterMB" : 502.39999999999998,
+    "footprintBeforeMB" : 633.20000000000005,
+    "footprintDeltaMB" : 0,
+    "genOverBeforeMB" : 0,
+    "maxChunkMs" : 1.9063749999999999,
+    "model" : "LFM2.5-1.2B-Instruct-Q4_K_M.gguf",
+    "prefillChunks" : 1,
+    "prefillMs" : 1.9074580000000001,
+    "prefillTokensPerSecond" : 67629.27414391299,
+    "promptTokens" : 129,
+    "reply" : "The quick brown fox jumps over the lazy",
+    "report" : {
+      "cacheTypeK" : "f16",
+      "cacheTypeV" : "f16",
+      "flashAttn" : "auto",
+      "measuredResidentMB" : 24.5,
+      "nBatch" : 512,
+      "nCtx" : 2048,
+      "nGpuLayers" : 99,
+      "nThreads" : 2,
+      "nThreadsBatch" : 2,
+      "nUBatch" : 256,
+      "retriedF16" : true,
+      "vocabSize" : 65536
+    },
+    "ttftMs" : 297.6459590010345
+  },
+  "startMs" : 17717413.382707998
+}

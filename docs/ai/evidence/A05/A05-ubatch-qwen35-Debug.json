@@ -1,0 +1,118 @@
+{
+  "cmd" : "ubatch_probe",
+  "endMs" : 17343359.696458001,
+  "id" : "c179771012220233",
+  "launch" : "20261219-125215-5b4a",
+  "ok" : true,
+  "result" : {
+    "config" : "Debug",
+    "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "rows" : [
+      {
+        "footprintAfterCreateMB" : 550.10000000000002,
+        "footprintPeakMB" : 550.10000000000002,
+        "maxChunkMs" : 193.421584,
+        "nUBatch" : 64,
+        "prefillChunks" : 10,
+        "prefillMs" : 1670.2580829999999,
+        "prefillTokensPerSecond" : 370.00269975643039,
+        "promptTokens" : 618,
+        "reply" : "Hello! 🌊🐾",
+        "report" : {
+          "cacheTypeK" : "f16",
+          "cacheTypeV" : "f16",
+          "flashAttn" : "auto",
+          "measuredResidentMB" : 43.399999999999999,
+          "nBatch" : 512,
+          "nCtx" : 2048,
+          "nGpuLayers" : 99,
+          "nThreads" : 2,
+          "nThreadsBatch" : 2,
+          "nUBatch" : 64,
+          "retriedF16" : false,
+          "vocabSize" : 248320
+        },
+        "ttftMs" : 1869.8158329986036
+      },
+      {
+        "footprintAfterCreateMB" : 550.60000000000002,
+        "footprintPeakMB" : 550.60000000000002,
+        "maxChunkMs" : 378.60245900000001,
+        "nUBatch" : 128,
+        "prefillChunks" : 5,
+        "prefillMs" : 1477.9087500000001,
+        "prefillTokensPerSecond" : 418.1584282520825,
+        "promptTokens" : 618,
+        "reply" : "Hello! 🌊🐾",
+        "report" : {
+          "cacheTypeK" : "f16",
+          "cacheTypeV" : "f16",
+          "flashAttn" : "auto",
+          "measuredResidentMB" : 0.10000000000000001,
+          "nBatch" : 512,
+          "nCtx" : 2048,
+          "nGpuLayers" : 99,
+          "nThreads" : 2,
+          "nThreadsBatch" : 2,
+          "nUBatch" : 128,
+          "retriedF16" : false,
+          "vocabSize" : 248320
+        },
+        "ttftMs" : 1877.8533750027418
+      },
+      {
+        "footprintAfterCreateMB" : 552.89999999999998,
+        "footprintPeakMB" : 552.89999999999998,
+        "maxChunkMs" : 777.93787499999996,
+        "nUBatch" : 256,
+        "prefillChunks" : 3,
+        "prefillMs" : 1660.9094580000001,
+        "prefillTokensPerSecond" : 372.08530364091644,
+        "promptTokens" : 618,
+        "reply" : "Hello! 🌊🐾",
+        "report" : {
+          "cacheTypeK" : "f16",
+          "cacheTypeV" : "f16",
+          "flashAttn" : "auto",
+          "measuredResidentMB" : 0,
+          "nBatch" : 512,
+          "nCtx" : 2048,
+          "nGpuLayers" : 99,
+          "nThreads" : 2,
+          "nThreadsBatch" : 2,
+          "nUBatch" : 256,
+          "retriedF16" : false,
+          "vocabSize" : 248320
+        },
+        "ttftMs" : 2079.2433749996126
+      },
+      {
+        "footprintAfterCreateMB" : 577.89999999999998,
+        "footprintPeakMB" : 577.89999999999998,
+        "maxChunkMs" : 1556.3032499999999,
+        "nUBatch" : 512,
+        "prefillChunks" : 2,
+        "prefillMs" : 1559.384125,
+        "prefillTokensPerSecond" : 396.31030616013231,
+        "promptTokens" : 618,
+        "reply" : "Hello! 🌊🐾",
+        "report" : {
+          "cacheTypeK" : "f16",
+          "cacheTypeV" : "f16",
+          "flashAttn" : "auto",
+          "measuredResidentMB" : 21.800000000000001,
+          "nBatch" : 512,
+          "nCtx" : 2048,
+          "nGpuLayers" : 99,
+          "nThreads" : 2,
+          "nThreadsBatch" : 2,
+          "nUBatch" : 512,
+          "retriedF16" : false,
+          "vocabSize" : 248320
+        },
+        "ttftMs" : 1982.2361249998212
+      }
+    ]
+  },
+  "startMs" : 17330775.909083001
+}
