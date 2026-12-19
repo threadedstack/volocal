@@ -1,0 +1,125 @@
+import SwiftUI
+import UIKit
+import XCTest
+@testable import Volocal
+
+/// Runtime half of registry completeness (G1 #1). `scripts/scan-controls.py` parses the app source
+/// and writes `control-manifest.json` (every interactive control and its `.harnessControl` id). This
+/// test renders every screen that owns controls inside a real window on the device, then compares
+/// the live `UIActionRegistry` against the manifest in both directions:
+///  - every manifest control is actually registered (a declaration that never reaches the registry fails)
+///  - every registered control is in the manifest (a control registered some other way fails)
+///  - every file in the manifest is covered by a hosted screen below (a new screen with controls
+///    fails until it is hosted here)
+@MainActor
+final class UIRegistryCompletenessTests: XCTestCase {
+    struct Entry: Decodable { let id: String; let file: String; let control: String; let kind: String }
+    struct Manifest: Decodable { let controls: [Entry] }
+
+    private func loadManifest() throws -> Manifest {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "control-manifest", withExtension: "json"),
+                                "control-manifest.json missing from the test bundle; run scripts/lint-controls.sh")
+        return try JSONDecoder().decode(Manifest.self, from: Data(contentsOf: url))
+    }
+
+    /// Manifest ids may contain `\(expr)` interpolations; turn an id into a full-match regex.
+    private func regex(for id: String) throws -> NSRegularExpression {
+        var pattern = ""; var rest = Substring(id)
+        while let r = rest.range(of: "\\(") {
+            pattern += NSRegularExpression.escapedPattern(for: String(rest[..<r.lowerBound]))
+            var depth = 1; var idx = r.upperBound
+            while idx < rest.endIndex, depth > 0 {
+                if rest[idx] == "(" { depth += 1 } else if rest[idx] == ")" { depth -= 1 }
+                idx = rest.index(after: idx)
+            }
+            pattern += "[A-Za-z0-9_.\\-]+"
+            rest = rest[idx...]
+        }
+        pattern += NSRegularExpression.escapedPattern(for: String(rest))
+        return try NSRegularExpression(pattern: "^" + pattern + "$")
+    }
+
+    private func matches(_ re: NSRegularExpression, _ s: String) -> Bool {
+        re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) != nil
+    }
+
+    /// Screens that own controls, keyed by the source file that declares them.
+    private func hostedScreens() -> [(files: [String], view: AnyView)] {
+        let models = UnifiedModelManager()
+        let metrics = SystemMetrics()
+        let pipeline = VoicePipeline()
+        pipeline.metrics = metrics
+        let onboarding = AnyView(OnboardingView().environmentObject(models))
+        // The retry control only exists for a failed model: render one card per model type in the error state.
+        let cards = AnyView(VStack {
+            ForEach(ModelRegistry.ModelType.allCases) { type in
+                ModelStatusCard(type: type, state: .error("forced"), onRetry: {})
+            }
+        })
+        let main = AnyView(PipelineView().environmentObject(metrics).environmentObject(pipeline))
+        return [(["Volocal/Models/OnboardingView.swift"], onboarding),
+                (["Volocal/Models/OnboardingView.swift"], cards),
+                (["Volocal/Pipeline/PipelineView.swift"], main)]
+    }
+
+    private func window() throws -> UIWindow {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first,
+                                  "no window scene in the test host")
+        let w = UIWindow(windowScene: scene)
+        w.frame = scene.coordinateSpace.bounds
+        w.windowLevel = .alert
+        return w
+    }
+
+    private func settle(_ seconds: TimeInterval = 1.0) async {
+        try? await Task.sleep(for: .milliseconds(Int(seconds * 1000)))
+    }
+
+    func testManifestIsNonTrivialAndWellFormed() throws {
+        let m = try loadManifest()
+        XCTAssertGreaterThanOrEqual(m.controls.count, 4)
+        XCTAssertEqual(Set(m.controls.map(\.id)).count, m.controls.count, "duplicate ids in manifest")
+        for c in m.controls { XCTAssertFalse(c.id.isEmpty); XCTAssertTrue(["action", "text"].contains(c.kind)) }
+    }
+
+    func testRegistryMatchesManifestBothWays() async throws {
+        let manifest = try loadManifest()
+        let reg = UIActionRegistry.shared
+        for id in reg.entries.keys { reg.unregister(id: id) }
+
+        let screens = hostedScreens()
+        let covered = Set(screens.flatMap(\.files))
+        let declaredFiles = Set(manifest.controls.map(\.file))
+        XCTAssertEqual(declaredFiles.subtracting(covered), [], "screens with controls that this test does not host")
+        XCTAssertEqual(covered.subtracting(declaredFiles), [], "hosted screens with no manifest controls (stale host list)")
+
+        var registered: [String: UIActionRegistry.Entry] = [:]
+        for screen in screens {
+            let w = try window()
+            let host = UIHostingController(rootView: screen.view)
+            w.rootViewController = host
+            w.makeKeyAndVisible()
+            await settle()
+            for (id, e) in reg.entries { registered[id] = e }
+            w.isHidden = true
+            w.rootViewController = nil
+            await settle(0.3)
+        }
+        for id in reg.entries.keys { reg.unregister(id: id) }
+
+        let regexes = try manifest.controls.map { ($0, try regex(for: $0.id)) }
+        for (c, re) in regexes {
+            let hits = registered.filter { matches(re, $0.key) }
+            XCTAssertFalse(hits.isEmpty, "manifest control '\(c.id)' (\(c.file)) never registered; registered=\(registered.keys.sorted())")
+            for (id, e) in hits { XCTAssertEqual(e.kind, c.kind, "kind mismatch for \(id)") }
+        }
+        for id in registered.keys.sorted() {
+            XCTAssertTrue(regexes.contains { matches($0.1, id) }, "registered control '\(id)' is not in the manifest")
+        }
+        // Every model type produced its own retry control (the interpolated id is really per-type).
+        for t in ModelRegistry.ModelType.allCases {
+            XCTAssertNotNil(registered["onboarding.retry.\(t.rawValue)"], "retry control for \(t.rawValue)")
+        }
+        print("REGISTRY-COMPLETENESS registered=\(registered.keys.sorted()) manifest=\(manifest.controls.map(\.id))")
+    }
+}

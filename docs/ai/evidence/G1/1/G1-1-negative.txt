@@ -1,0 +1,8 @@
+Test Case '-[VolocalTests.UIRegistryCompletenessTests testManifestIsNonTrivialAndWellFormed]' passed (0.001 seconds).
+/Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/UIRegistryCompletenessTests.swift:113: error: -[VolocalTests.UIRegistryCompletenessTests testRegistryMatchesManifestBothWays] : XCTAssertFalse failed - manifest control 'pipeline.reset' (Volocal/Pipeline/PipelineView.swift) never registered; registered=["onboarding.download", "onboarding.retry.llm", "onboarding.retry.stt", "onboarding.retry.tts", "pipeline.mic", "pipeline.reset2"]
+/Users/lancetipton/keg-hub/external/apps/volocal/VolocalTests/UIRegistryCompletenessTests.swift:117: error: -[VolocalTests.UIRegistryCompletenessTests testRegistryMatchesManifestBothWays] : XCTAssertTrue failed - registered control 'pipeline.reset2' is not in the manifest
+Test Case '-[VolocalTests.UIRegistryCompletenessTests testRegistryMatchesManifestBothWays]' failed (4.164 seconds).
+	 Executed 2 tests, with 2 failures (0 unexpected) in 4.165 (4.166) seconds
+	 Executed 2 tests, with 2 failures (0 unexpected) in 4.165 (4.167) seconds
+	 Executed 2 tests, with 2 failures (0 unexpected) in 4.165 (4.167) seconds
+** TEST FAILED **

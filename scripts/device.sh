@@ -150,7 +150,9 @@ logs() {
 }
 
 runtests() {
-  "$ROOT/scripts/lint-logging.sh" && "$ROOT/scripts/lint-controls.sh" || return 1
+  if [ "${SKIP_LINT:-0}" != 1 ]; then   # SKIP_LINT=1 only for negative-proof runs (drift the runtime test must catch)
+    "$ROOT/scripts/lint-logging.sh" && "$ROOT/scripts/test-scan-controls.sh" >/dev/null && "$ROOT/scripts/lint-controls.sh" || return 1
+  fi
   (cd "$ROOT" && xcodegen generate --quiet)
   local log="$ROOT/build/logs/test.log"
   set +e

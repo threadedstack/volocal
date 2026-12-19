@@ -8,10 +8,12 @@
 
 /* Begin PBXBuildFile section */
 		01354C469FA9D25F726E9E9B /* ConversationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7C45CAC47FAC2077DBF09D6 /* ConversationModel.swift */; };
+		03B1C06C6F3B5772D9DC9B2E /* control-manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = A4408CC461EA5D401B1481D1 /* control-manifest.json */; };
 		0847C89A9C5A8013D545570C /* GGUFTemplateRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 900F723E4D13315ED73AC73A /* GGUFTemplateRenderer.swift */; };
 		0896C47526030D7F1FA1C2AE /* GGUFFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5E64F2314C5EEDB334356D1 /* GGUFFixtures.swift */; };
 		0D9F1920DE3CEC8F2C3DBD60 /* SentenceBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63C4761BFF59B998E24EDE71 /* SentenceBuffer.swift */; };
 		10835AB7194CE8CCCE852EF9 /* MemoryBudgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF67AC9B2F73D73BD869325D /* MemoryBudgetTests.swift */; };
+		10EAFBF60B6226989F36587D /* UIRegistryCompletenessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E3EC62EA456657F072E5B76 /* UIRegistryCompletenessTests.swift */; };
 		17BF9DA27B0DAE6195BCD874 /* ModelLoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9302DF6902D5B0BF3DBB94CC /* ModelLoadingView.swift */; };
 		1A59CBF549D34D8B7ECFB7A6 /* GGUFMetadataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FFE3349DE0BC185B497A734 /* GGUFMetadataTests.swift */; };
 		1AF07105709E859A67161390 /* UIActionRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF03D9010A834C3A7A06C1CF /* UIActionRegistry.swift */; };
@@ -115,6 +117,7 @@
 		3B184454DC14F7D2296E3439 /* GGUFValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GGUFValidator.swift; sourceTree = "<group>"; };
 		3BBF9BD5F45C22152DD7E6D0 /* PromptFitter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptFitter.swift; sourceTree = "<group>"; };
 		3DBBC3B5ABF8DACAD69522E7 /* ThinkFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThinkFilter.swift; sourceTree = "<group>"; };
+		3E3EC62EA456657F072E5B76 /* UIRegistryCompletenessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIRegistryCompletenessTests.swift; sourceTree = "<group>"; };
 		42764025F63B3B8F293AED07 /* HarnessSmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessSmokeTests.swift; sourceTree = "<group>"; };
 		49FA29075945CE1CC5E70E2D /* VolocalUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = VolocalUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5220ED54EFE6F8955C6D1EA5 /* MemoryBudget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryBudget.swift; sourceTree = "<group>"; };
@@ -140,6 +143,7 @@
 		9DD6980625CE43C39ACE505F /* Utf8StreamDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Utf8StreamDecoder.swift; sourceTree = "<group>"; };
 		9FFE3349DE0BC185B497A734 /* GGUFMetadataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GGUFMetadataTests.swift; sourceTree = "<group>"; };
 		A24B70B1FC8CE2B5CA8BEAF0 /* LlamaContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LlamaContext.swift; sourceTree = "<group>"; };
+		A4408CC461EA5D401B1481D1 /* control-manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "control-manifest.json"; sourceTree = "<group>"; };
 		A918218232116D40609D95E8 /* ChatTemplates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTemplates.swift; sourceTree = "<group>"; };
 		AC77483F6AEB10A964EC5435 /* AudioLevelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioLevelsTests.swift; sourceTree = "<group>"; };
 		AF67AC9B2F73D73BD869325D /* MemoryBudgetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryBudgetTests.swift; sourceTree = "<group>"; };
@@ -244,7 +248,9 @@
 				8850B4CB649643C8DD4716D5 /* SamplingParamsTests.swift */,
 				02A6B4DDD75F810C3CCA310F /* SentenceQueueTests.swift */,
 				3307502B4ACBBAA9393F9EFE /* SettingsStoreTests.swift */,
+				3E3EC62EA456657F072E5B76 /* UIRegistryCompletenessTests.swift */,
 				6BA416362942E3B71D533134 /* Utf8StreamDecoderTests.swift */,
+				629D5AEC62621A503B6A5DF2 /* Resources */,
 			);
 			path = VolocalTests;
 			sourceTree = "<group>";
@@ -286,6 +292,14 @@
 				3E6638E725162AB9FC97FFDB /* VolocalUITests */,
 				72B210265CD5ECF02C57DCCF /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		629D5AEC62621A503B6A5DF2 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				A4408CC461EA5D401B1481D1 /* control-manifest.json */,
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		72B210265CD5ECF02C57DCCF /* Products */ = {
@@ -386,6 +400,7 @@
 			buildConfigurationList = 6F97DA516B0AE1F8C28C06FE /* Build configuration list for PBXNativeTarget "VolocalTests" */;
 			buildPhases = (
 				51B62099F167A51CA8FB6CDC /* Sources */,
+				5EE682034490BC15B2B93331 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -490,6 +505,14 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		5EE682034490BC15B2B93331 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				03B1C06C6F3B5772D9DC9B2E /* control-manifest.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		D59016C7AC77D75809C93889 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -520,6 +543,7 @@
 				7D7F5B8E2460338572F29C4B /* SamplingParamsTests.swift in Sources */,
 				EB2C9C32B08679859EC1588A /* SentenceQueueTests.swift in Sources */,
 				BDCBBDBAE8862C7F972760DE /* SettingsStoreTests.swift in Sources */,
+				10EAFBF60B6226989F36587D /* UIRegistryCompletenessTests.swift in Sources */,
 				82FC67BC09F9B3DC2CCA3B72 /* Utf8StreamDecoderTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
