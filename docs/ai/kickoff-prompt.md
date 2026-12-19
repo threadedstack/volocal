@@ -2,6 +2,8 @@ use a workflow
 
 Implement the entire spec at `docs/ai/initial-spec.md` (rev 2) end to end. Follow `CLAUDE.md`. You own this repo and every decision: don't ask me questions, don't give me tasks, and install anything that's missing. Use every resource available (subagents, workflows, skills, Context7 docs, `../pocketpal-ai` source, web search). Don't stop until every spec item is implemented AND validated on the connected iPhone. YOU MUST COMPLETE IT.
 
+Building to the iPhone and validating there is YOUR job and part of the plan. It isn't a separate step for me. Every phase, every plan item and every commit includes build → install → exercise → evidence on the device. A work item isn't done until it's proven on the phone.
+
 ## Phase 0 — Baseline on device
 1. Read the spec, `CLAUDE.md`, the whole `Volocal/` source and the relevant parts of `../pocketpal-ai` (model catalog and HF downloads, chat templates, completion params, pals/personas, remote server).
 2. Confirm signing: team Threaded Stack `592V279XBW`, bundle `com.threadedstack.volocal` (`project.yml` and `fastlane/Appfile`). Run `xcodegen generate`, build, install and launch the UNMODIFIED app on the iPhone (`3D3E58F9-30DF-581B-8251-D89C9A52B24B`), and confirm the existing voice loop works. Commit the signing change. Fix anything that blocks this yourself.
@@ -23,7 +25,7 @@ Write `docs/ai/plan.md`. Break the spec into small, independently verifiable wor
 - PocketPal ports: model manager, HF download, chat templates, sampling settings
 - on-device memory budget, Airplane Mode operation, keep-awake
 
-For each item list: files, dependencies, acceptance criteria, and the exact ON-DEVICE validation steps and evidence (log lines, screenshots, test results). Map each spec bullet → work item(s) so nothing is missed.
+For each item list: files, dependencies, acceptance criteria, and the exact ON-DEVICE validation steps and evidence (log lines, screenshots, test results). Map each spec bullet → work item(s) so nothing is missed. Device build + validation is a required step inside every work item, and the plan is rejected if any item lacks it.
 
 ## Phase 2 — Adversarial plan review
 Run independent reviewers that try to break the plan: missing spec coverage, memory blowups on 6 GB with STT + LLM + TTS loaded, audio-session/AEC conflicts, barge-in races, `Canvas` allocations per frame, SSE cancellation, fallback timing, persona prompt breaking mood tags, model-download failure and resume. Every finding gets a verdict. Fix the plan for each real one and re-review until clean.
