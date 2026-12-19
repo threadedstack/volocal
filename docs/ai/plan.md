@@ -45,7 +45,7 @@ Every item's validation block lists the exact commands beyond STD, the new harne
 | `record_state{seconds,intervalMs,keys}` / `audio_levels{sampleMs,intervalMs}` / `inject_burst{texts,gapMs}` / `cancel_after{ms,cmd}` | H01 | On-device recorders returning series, burst injection, scheduled actions (timing measured in-app) |
 | `inject_assistant{text,chunking}` | M03 | Feed canned tokens through ThinkFilter->MoodTagParser->SentenceBuffer->TTS->face (bypasses the LLM; ground truth for mood tests) |
 | `inject_audio{path}` | exists | WAV/AIFF into the STT input at real-time pace (mic tap muted). Deterministic path for STT/EOU tests |
-| `compose_prompt{personaId?}` | M01 | Return the composed system prompt (persona + mood instruction) |
+| `compose_prompt{personaName?,persona?,apply?}` (P01 adds `personaId`) | M01 | Return the composed system prompt (persona + mood instruction) |
 | `simulate_interruption{}` / `simulate_route_change{}` | A02 | Stops the engine AND posts the notification, then asserts tap-rate recovery |
 | `hf_files{repo}` | D02 | HF tree listing |
 | `download_model{id}` / `wait_download{id}` / `fill_disk{mb}` / `scan_models{}` | D03 | Download control; DEBUG filler file to force real ENOSPC |
@@ -307,6 +307,8 @@ Legend: [T] = TDD, tests written first. Tests live in `VolocalTests/` and run vi
 - **Tests [T]:** every case resolves to itself; each alias; typos; unknown->neutral; instruction contains every case name.
 - **On-device validation:** `test -only-testing:VolocalTests/MoodTests`; `deploy`; `cmd compose_prompt` (asserts the composed prompt, since `render_prompt` takes caller-supplied messages).
   - **Evidence:** XCTest pass; `compose_prompt` output ends with the instruction and lists all 33 moods (grep count saved `A-M01-moods.txt`); pipeline log `[prompt] composed persona=Default chars=<n>`.
+
+- **M01 implementation notes (done, evidence in `docs/ai/evidence/M01/`):** `Mood`/`MoodPrompt` in `Face/Mood.swift`, `PromptComposer` in `Persona/`; installed via `LLMManager.applyPrompt` (persona + `protectedSuffix`); instruction trimmed after review to one example and shorter prose (see evidence README for the measured token count; budget 250). Remote providers must send `LLMManager.systemPrompt` (= `composed.full`); P01 must route every persona-setting command (incl. legacy `set_llm_config`) through `applyPrompt`. `Mood.resolveExact` added for M02's bare-tag rule.
 
 #### M02 MoodTagParser
 - **R2 additions (binding):** (1) bare `[word]` is consumed ONLY on exact-or-alias match (no prefix, no Levenshtein; `Mood.resolve` falls back to `.neutral` for anything, so fuzzy matching is allowed only inside an explicit `[mood:` tag). `[sic]`, `[1]`, `[ok]`, `[maybe]` stay text. (2) An unterminated `[mood...` suffix at end of stream or cut by `maxTokens` (e.g. `[mood:ha`) is DROPPED (logged), not flushed as text; `TTSText.normalize` also strips any lone `[` or trailing partial bracket so TTS never says 'left bracket mood colon ha'. (3) Extra tests: `[sic]`, `[1]`, `[ok]`, empty-length tag `[mood:]`, `maxTokens` cut mid-tag. (4) `parse_test` merges consecutive `.text` events before returning, so output is identical across chunkings `[1]`, `[5]`, `[1000]`.

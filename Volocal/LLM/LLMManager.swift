@@ -20,6 +20,31 @@ final class LLMManager: ObservableObject {
         set { local.onInterrupted = newValue }
     }
 
+    /// The composed system prompt in force (M01; P01 swaps personas through `applyPrompt`).
+    private(set) var composed = PromptComposer.compose()
+
+    /// Full system prompt (persona + mood instruction). Remote providers MUST send this, never a raw persona,
+    /// so the mood instruction reaches every model.
+    var systemPrompt: String { composed.full }
+
+    init() { applyPrompt(composed) }
+
+    /// Installs a composed prompt on the local provider (persona text + protected mood-instruction suffix).
+    func applyPrompt(_ c: PromptComposer.Composed) {
+        composed = c
+        local.persona = c.persona
+        local.protectedSuffix = c.suffix
+    }
+
+    /// Token overhead of the composed prompt with the loaded tokenizer (`[prompt] tokens= instr_tokens=`), nil without a model.
+    func measurePrompt() async -> (tokens: Int, instructionTokens: Int)? {
+        guard let ctx = local.context else { return nil }
+        let t = await ctx.tokenCount(composed.full)
+        let i = await ctx.tokenCount(composed.instruction)
+        logger.info("[prompt] tokens=\(t) instr_tokens=\(i)")
+        return (t, i)
+    }
+
     var isModelLoaded: Bool { local.isModelLoaded }
     var modelSizeBytes: UInt64 { local.modelSizeBytes }
 

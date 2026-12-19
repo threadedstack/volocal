@@ -311,6 +311,22 @@ enum HarnessCommands {
         }
         // A04: render a conversation with a template preset; with a loaded model also tokenizes the result
         // (parse_special=true) to prove the BOS count and that control markers are single tokens.
+        // M01: the composed system prompt (persona + mood instruction, instruction last) and its token overhead.
+        h.register("compose_prompt") { args in
+            let name = (args["personaName"] as? String) ?? PromptComposer.defaultPersonaName
+            let c = PromptComposer.compose(personaName: name, persona: args["persona"] as? String)
+            var out: [String: Any] = [
+                "prompt": c.full, "persona": c.persona, "instruction": c.instruction,
+                "endsWithInstruction": c.full.hasSuffix(c.instruction), "chars": c.full.count,
+                "moodsListed": Mood.allCases.filter { c.instruction.range(of: "\\b\($0.rawValue)\\b", options: .regularExpression) != nil }.map(\.rawValue),
+                "moodCount": Mood.allCases.count,
+            ]
+            if args["apply"] as? Bool == true { pipeline.llmManager.applyPrompt(c) }
+            if let t = await pipeline.llmManager.measurePrompt() {
+                out["tokens"] = t.tokens; out["instructionTokens"] = t.instructionTokens
+            }
+            return out
+        }
         h.register("last_prompt") { _ in ["lastPrompt": pipeline.llmManager.local.lastPrompt] }
         h.register("render_prompt") { args in
             let id = (args["templateId"] as? String) ?? ChatTemplates.defaultID

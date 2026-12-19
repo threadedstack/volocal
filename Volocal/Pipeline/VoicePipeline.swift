@@ -92,6 +92,7 @@ final class VoicePipeline: ObservableObject {
             do {
                 try await MemoryBudget.measure("llm") { try await llmManager.loadModel(path: path) }
                 MemoryBudget.llmModelBytes = llmManager.modelSizeBytes
+                _ = await llmManager.measurePrompt()
             } catch {
                 logger.error("LLM load failed: \(error.localizedDescription)")
                 currentError = "LLM failed to load: \(error.localizedDescription)"

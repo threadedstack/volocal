@@ -97,6 +97,7 @@ protocol LLMBackend: AnyObject {
 * Users can create, edit, duplicate, delete and select personas in Settings. Each persona has a name, a prompt and optional model and sampling overrides. Personas are persisted locally.
 * A built-in **Default Persona** that can be reset:
   > You are a friendly, natural conversational companion running on a desk device. Keep replies short (1 to 3 concise sentences). Never use markdown, bullet points, asterisks, or emojis because your words are spoken aloud.
+* **Mood instruction placement (M01):** `PromptComposer` builds persona text (stripped of mood markers) plus a composer-owned instruction that is always last and passed as the provider's protected suffix; the instruction groups all 33 moods compactly (about 184 tokens on Qwen3.5, budget 250). `Mood.resolve` is exact, alias, unique prefix, Levenshtein <= 2, else neutral; `Mood.resolveExact` (no fuzzy) is for bare `[word]` tags.
 * **Mood instruction is always appended.** The app appends a mood-tag instruction to every persona's prompt, generated from the `Mood` enum, so the face keeps working whatever the user writes:
   > Start every reply with exactly one mood tag like `[mood:happy]`, chosen from: {all moods}. You may optionally add an intensity 1–3 (`[mood:happy:3]`) and may insert a new mood tag mid-reply when your feeling changes.
 
