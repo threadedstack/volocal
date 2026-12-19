@@ -26,11 +26,12 @@
 - No WKWebView; face is pure SwiftUI `Canvas`/`TimelineView`, no per-frame heap allocations.
 - Offline-first: must boot and converse in Airplane Mode; remote LLM is optional with automatic local fallback.
 
-## No deferrals (non-negotiable, from the user)
-- Nothing in the spec or in a work item's scope may be deferred, skipped, descoped or left "for later". Every item is finished completely, inside that item, before it is committed.
-- "Remaining gaps" are not an acceptable outcome. If something seems hard or blocked, find a way to do it; never record it as deferred.
-- The only allowed hand-off is a plan dependency where a later plan item *explicitly owns* that exact behavior. Every such hand-off must be listed in `docs/ai/gaps.md` with its owner item, and the owner item must close it and check it off. Phase 4 fails if any row in `docs/ai/gaps.md` is open.
-- Only do what the user asked. Don't add scope and don't drop scope.
+## No deferrals — absolute (from the user)
+- Everything gets implemented. There are no open gaps, no deferred items, no hand-offs, no workarounds and no "later". There is no alternative.
+- Nothing in the spec or a work item's scope may be deferred, skipped, descoped, simulated-instead-of-done, or reported as a "remaining gap".
+- If a task is large, break it into smaller sub-tasks and complete each one in turn, one at a time, inside that item, before the item is committed.
+- An item isn't done, and isn't committed, until every acceptance criterion is implemented and proven on the iPhone.
+- Do exactly what the user asked, nothing more and nothing less.
 
 ## Validation rule (non-negotiable)
 - Building to the device and validating there is **part of Claude's work and must be an explicit step in every plan and every work item** (build → install → exercise → evidence → done).
