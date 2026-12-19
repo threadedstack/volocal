@@ -10,8 +10,9 @@
 - Base spec: `temp/initial-spec.md` (gitignored). Amendments below **override** it.
 - Reference implementation to borrow from: **PocketPal AI** (`a-ghorbani/pocketpal-ai`), cloned at `../pocketpal-ai` (React Native/TS). Port its ideas/features into native Swift — model management/downloads (HF), chat templates, completion params, persona/"pals" system prompts, remote-server support, etc.
 
-## Spec amendments (override `temp/initial-spec.md`)
-1. **LAN = Tailscale.** All "local LAN" remote-LLM references use the tailnet, not 192.168.x.x. Nodes: Mac `lances-macbook-pro` = `100.119.72.125`; iPhone `iphone-13-pro-max` = `100.94.211.17`. Default remote base URL should target the Mac's tailnet address/MagicDNS name.
+## Spec amendments (already merged into `temp/initial-spec.md` rev 2 — keep that file updated with every new decision)
+0. **Core focus: ALL AI (STT, LLM, TTS) runs locally on the iPhone.** Remote LLM is optional/secondary with local fallback.
+1. **LAN = Tailscale, configurable.** Remote-LLM endpoint is fully user-configurable; default targets the Mac on the tailnet. Nodes: Mac `lances-macbook-pro` = `100.119.72.125`; iPhone `iphone-13-pro-max` = `100.94.211.17`.
 2. **Persona prompt is user-customizable** (editable in Settings, persisted, with reset-to-default; support multiple saved personas à la PocketPal pals). The mood-tag instruction must still be enforced/appended so the face keeps working.
 3. **The thinking LLM is user-customizable** — choose/download local GGUF models and choose remote model name/endpoint; not hard-coded.
 4. **Mood & face are THE core feature.** Expand far beyond the 6 spec moods to a wide range of moods/expressions (e.g. sad, angry, confused, sleepy, excited, embarrassed, skeptical, love, scared, bored, proud, mischievous, …), with smooth interpolation between expressions, intensity, and richer eye/lid/brow/mouth parameters. Prompt + parser must support the full vocabulary.
