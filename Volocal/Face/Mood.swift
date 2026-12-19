@@ -53,6 +53,30 @@ enum Mood: String, CaseIterable, Codable, Sendable {
         return aliases[w]
     }
 
+    /// True when `w` (lowercased) is a prefix of a canonical name or alias; `MoodTagParser` holds a bare
+    /// `[wor` only while this holds, so ordinary bracketed text is released at once.
+    static func isExactPrefix(_ w: String) -> Bool {
+        let k = normalize(w)
+        return !k.isEmpty && bareTable.keys.contains { $0.hasPrefix(k) }
+    }
+
+    /// Ordinary English words that are also aliases. A bare `[word]` with one of these stays text (M02 review);
+    /// the explicit `[mood:word]` form still resolves them.
+    static let bareDenied: Set<String> = [
+        "none", "default", "normal", "fun", "funny", "alert", "calm", "focused", "stuck", "meh", "down", "kind",
+        "content", "alone", "listening", "engaged", "driven", "reserved", "wonder", "joy", "mad", "sleeping",
+        "crying", "smiling", "resolved", "tense", "concerned", "interested",
+    ]
+
+    /// Bare `[word]` resolution: canonical name, or an alias that is not an ordinary word (`bareDenied`).
+    static func resolveBare(_ word: String) -> Mood? {
+        let w = normalize(word)
+        if let m = Mood(rawValue: w) { return m }
+        return bareDenied.contains(w) ? nil : aliases[w]
+    }
+
+    private static let bareTable: [String: Mood] = table.filter { Mood(rawValue: $0.key) != nil || !bareDenied.contains($0.key) }
+
     /// Full resolution used inside an explicit `[mood:` tag: exact -> alias -> unique prefix -> Levenshtein <= 2
     /// -> `.neutral`. Ties between different moods fall to neutral rather than guessing.
     static func resolve(_ word: String) -> Mood {

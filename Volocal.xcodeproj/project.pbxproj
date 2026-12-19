@@ -53,10 +53,12 @@
 		A15CB2D84A0618DEBE2DE552 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E59611EBC8FC358DADAA206 /* SettingsStore.swift */; };
 		A179951230D12A847DE8C46F /* UnifiedModelManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA2740080E7653F6B3AA1C63 /* UnifiedModelManager.swift */; };
 		A193C389EF0312903F852F2C /* GGUFMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3CD80F5E208170A9B30D610 /* GGUFMetadata.swift */; };
+		A3CD68BE274590BA68F93FAA /* MoodTagParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 550AE1862A1064383A46F805 /* MoodTagParser.swift */; };
 		A54624B24553C2B4D565D249 /* VolocalApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00A9006F1E3E1FB283DCE59 /* VolocalApp.swift */; };
 		A680B8A61D166FB7C510DBD0 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F5A949904EB0EA59094FD6C3 /* PrivacyInfo.xcprivacy */; };
 		A7114C5D7A204CB5BDF330EE /* ASRControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3579175A69949B4BAB6B044 /* ASRControl.swift */; };
 		B3013885D43B75DFF4F4D24C /* MemoryBudget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5220ED54EFE6F8955C6D1EA5 /* MemoryBudget.swift */; };
+		B8F8F01EB3A7A0F9AD073519 /* MoodTagParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E473030DC839CBB65C4CE3 /* MoodTagParserTests.swift */; };
 		BDCBBDBAE8862C7F972760DE /* SettingsStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3307502B4ACBBAA9393F9EFE /* SettingsStoreTests.swift */; };
 		BDFBC5D0A5A65CCAB16D2A8F /* VoicePipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55BD8F6E3E50B75C4A76AC5C /* VoicePipeline.swift */; };
 		C0F216FA71C2CA2959D815F4 /* OfflineGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1071A681C4D8A5CC58B967D9 /* OfflineGuard.swift */; };
@@ -115,6 +117,7 @@
 		49FA29075945CE1CC5E70E2D /* VolocalUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = VolocalUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5220ED54EFE6F8955C6D1EA5 /* MemoryBudget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryBudget.swift; sourceTree = "<group>"; };
 		54068A365AE809D92BB7EFDE /* MoodTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodTests.swift; sourceTree = "<group>"; };
+		550AE1862A1064383A46F805 /* MoodTagParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodTagParser.swift; sourceTree = "<group>"; };
 		55BD8F6E3E50B75C4A76AC5C /* VoicePipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoicePipeline.swift; sourceTree = "<group>"; };
 		59BD5AF3433B04ECDD93AD8B /* HarnessCommandsCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommandsCore.swift; sourceTree = "<group>"; };
 		5E53B5479E5395EA7890B335 /* Volocal.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Volocal.entitlements; sourceTree = "<group>"; };
@@ -136,6 +139,7 @@
 		A24B70B1FC8CE2B5CA8BEAF0 /* LlamaContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LlamaContext.swift; sourceTree = "<group>"; };
 		A918218232116D40609D95E8 /* ChatTemplates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTemplates.swift; sourceTree = "<group>"; };
 		AF67AC9B2F73D73BD869325D /* MemoryBudgetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryBudgetTests.swift; sourceTree = "<group>"; };
+		B1E473030DC839CBB65C4CE3 /* MoodTagParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodTagParserTests.swift; sourceTree = "<group>"; };
 		B23D27464A28E8469DC03565 /* ModelSentinel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelSentinel.swift; sourceTree = "<group>"; };
 		B32F632F5CA8A35F591D7D4A /* LLMBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMBackend.swift; sourceTree = "<group>"; };
 		B5E64F2314C5EEDB334356D1 /* GGUFFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GGUFFixtures.swift; sourceTree = "<group>"; };
@@ -229,6 +233,7 @@
 				BD2C00B7B6578B334A33464F /* LlamaContextTests.swift */,
 				21899541BA04E0434DC17490 /* LocalProviderTests.swift */,
 				AF67AC9B2F73D73BD869325D /* MemoryBudgetTests.swift */,
+				B1E473030DC839CBB65C4CE3 /* MoodTagParserTests.swift */,
 				54068A365AE809D92BB7EFDE /* MoodTests.swift */,
 				32DD0905A3471083F61D7E88 /* PromptFitterTests.swift */,
 				8850B4CB649643C8DD4716D5 /* SamplingParamsTests.swift */,
@@ -358,6 +363,7 @@
 		F82DEB9392D289613455F0BB /* Pipeline */ = {
 			isa = PBXGroup;
 			children = (
+				550AE1862A1064383A46F805 /* MoodTagParser.swift */,
 				0043CAD5AC8C2FE722C4C74C /* PipelineView.swift */,
 				63C4761BFF59B998E24EDE71 /* SentenceBuffer.swift */,
 				C3F119EF4BADF9473129B4B3 /* TurnTracker.swift */,
@@ -501,6 +507,7 @@
 				7832D68A4BEF38383544B1BD /* LlamaContextTests.swift in Sources */,
 				97A65F05AE7878272BF3CD61 /* LocalProviderTests.swift in Sources */,
 				10835AB7194CE8CCCE852EF9 /* MemoryBudgetTests.swift in Sources */,
+				B8F8F01EB3A7A0F9AD073519 /* MoodTagParserTests.swift in Sources */,
 				58023152D3B44F6ABB523DA1 /* MoodTests.swift in Sources */,
 				744B342A58E16143F232F2BF /* PromptFitterTests.swift in Sources */,
 				7D7F5B8E2460338572F29C4B /* SamplingParamsTests.swift in Sources */,
@@ -549,6 +556,7 @@
 				A03EE7D67AD0A63FC7E16072 /* ModelRegistry.swift in Sources */,
 				4757A4E51BC6595C813BE66D /* ModelSentinel.swift in Sources */,
 				C2CD634CD5BDD715DA396D29 /* Mood.swift in Sources */,
+				A3CD68BE274590BA68F93FAA /* MoodTagParser.swift in Sources */,
 				C0F216FA71C2CA2959D815F4 /* OfflineGuard.swift in Sources */,
 				35F51AE847027348D965C33B /* OnboardingView.swift in Sources */,
 				95637663A2461440FAF22ABB /* PipelineView.swift in Sources */,

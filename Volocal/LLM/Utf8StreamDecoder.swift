@@ -119,6 +119,20 @@ enum TTSText {
             }
         }
         var str = String(out)
+        // R2/M02: tags are never spoken. Remove `[mood...]` spans, a trailing partial tag (`[mood:ha`, `[m`), and
+        // bare `[word]` mood names; any other bracketed text keeps its words and loses only the bracket characters.
+        if str.contains("[") || str.contains("]") {
+            str = str.replacingOccurrences(of: #"\[\s*mood[^\]]*\]"#, with: "", options: [.regularExpression, .caseInsensitive])
+            str = str.replacingOccurrences(of: #"\[\s*(m|mo|moo|mood[^\]]*)?$"#, with: "", options: [.regularExpression, .caseInsensitive])
+            if let re = try? NSRegularExpression(pattern: #"\[([A-Za-z_ -]{1,24})\]"#) {
+                let ns = str as NSString
+                for m in re.matches(in: str, range: NSRange(location: 0, length: ns.length)).reversed()
+                where Mood.resolveBare(ns.substring(with: m.range(at: 1))) != nil {
+                    str = (str as NSString).replacingCharacters(in: m.range, with: "")
+                }
+            }
+            str = str.replacingOccurrences(of: "[", with: "").replacingOccurrences(of: "]", with: "")
+        }
         while str.contains("  ") { str = str.replacingOccurrences(of: "  ", with: " ") }
         // Stripped emoji leave "word !" gaps: close up space before punctuation.
         for p in [" !", " ?", " .", " ,", " ;", " :"] {

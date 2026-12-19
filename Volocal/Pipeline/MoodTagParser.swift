@@ -1,0 +1,254 @@
+import Foundation
+
+private let logger = VLog.logger("mood")
+
+/// One parsed unit of the assistant stream: speakable text or a mood change (decision 2: moods never pass
+/// through `SentenceBuffer`).
+enum ParsedChunk: Equatable {
+    case text(String)
+    case mood(Mood, intensity: Int)
+}
+
+/// Streaming parser that strips `[mood:x:n]` tags out of the token stream (M02).
+///
+/// - Start of turn: holds ONLY while the buffered text is whitespace or a prefix of a tag, and releases at the
+///   first character that cannot belong to one (no speech delay). No tag -> `.mood(.neutral, 2)` + text intact.
+/// - Mid stream: a `[` (or `(`, `*` wrapper) is held only while it can still become a tag; otherwise it is
+///   released as text at once. Holds never exceed `maxHold` characters.
+/// - `[mood ...]` / `(mood ...)` spans are always consumed (invalid value -> closest mood or neutral); a bare
+///   `[word]` is consumed only on an EXACT canonical name or alias (`Mood.resolveExact`).
+/// - Whitespace: text is preserved byte for byte, except around a removed tag: the whitespace is collapsed into ONE
+///   separator (the whitespace before the tag, else after it) that is kept only when text continues on both sides,
+///   so joining `.text` chunks never fuses words. Whitespace-only holds are capped at `maxWS` characters.
+/// - An unterminated tag at end of stream (or cut by maxTokens) is dropped and logged, never spoken.
+struct MoodTagParser {
+    static let maxHold = 40
+    static let maxWS = 64
+
+    private var pending: [Character] = []
+    private var heldWS: [Character] = []        // trailing whitespace not yet known to be adjacent to a tag
+    private var startPhase: Bool
+    private var skipLeading = false              // just consumed a tag: drop following whitespace
+    private var sep: [Character] = []            // boundary whitespace kept between text runs on either side of a tag
+    private var hasText = false                  // non-whitespace text already emitted this turn
+
+    init(expectTag: Bool = true, prefilled: String? = nil) {
+        startPhase = expectTag
+        if expectTag, let p = prefilled { pending = Array(p) }
+    }
+
+    /// Re-arms for a new turn or a continuation. `expectTag: false` (R02 continue) injects no neutral mood
+    /// and drops any partial tag. `prefilled` is text the local backend already put in the assistant turn
+    /// (e.g. `"[mood:"`), which the model continues.
+    mutating func resetForNewTurn(expectTag: Bool, prefilled: String? = nil) {
+        pending = []; heldWS = []; skipLeading = false; sep = []; hasText = false
+        startPhase = expectTag
+        if expectTag, let p = prefilled { pending = Array(p) }
+    }
+
+    mutating func feed(_ s: String) -> [ParsedChunk] {
+        pending.append(contentsOf: s)
+        return drain(final: false)
+    }
+
+    mutating func finish() -> [ParsedChunk] {
+        drain(final: true)
+    }
+
+    // MARK: - Scanner
+
+    private enum Match {
+        case none                                   // not a tag: first character is plain text
+        case partial                                // could still become a tag; need more input
+        case full(length: Int, mood: Mood, intensity: Int)
+        case dropped(length: Int)                   // `[mood` run that can never close: discard
+    }
+
+    private mutating func drain(final: Bool) -> [ParsedChunk] {
+        var out: [ParsedChunk] = []
+        var text = ""
+        // Whitespace before a removed tag becomes the separator candidate (only when text precedes it).
+        func noteTagBoundary() {
+            if hasText, sep.isEmpty, !heldWS.isEmpty { sep = heldWS }
+            heldWS = []
+        }
+        func flushText() { if !text.isEmpty { out.append(.text(text)); text = "" } }
+
+        var i = 0
+        loop: while i < pending.count {
+            let c = pending[i]
+            if skipLeading {
+                if c.isWhitespace {
+                    if hasText, sep.isEmpty { sep.append(c) }
+                    i += 1; continue
+                }
+                skipLeading = false
+            }
+            if c.isWhitespace {
+                heldWS.append(c); i += 1
+                if heldWS.count > Self.maxWS {   // endless blank tokens: release neutral + the whitespace
+                    if startPhase {
+                        flushText()
+                        out.append(.mood(.neutral, intensity: 2))
+                        startPhase = false
+                        logger.info("[mood.parse] whitespace cap -> neutral")
+                    }
+                    text.append(contentsOf: heldWS); heldWS = []
+                }
+                continue
+            }
+
+            if c == "[" || c == "(" || c == "*" {
+                switch match(from: i, final: final) {
+                case .partial:
+                    break loop
+                case let .full(len, mood, intensity):
+                    noteTagBoundary()
+                    flushText()
+                    out.append(.mood(mood, intensity: intensity))
+                    startPhase = false
+                    skipLeading = true
+                    i += len
+                    continue loop
+                case let .dropped(len):
+                    noteTagBoundary()
+                    logger.info("[mood.parse] dropped unterminated tag chars=\(len)")
+                    i += len
+                    continue loop
+                case .none:
+                    break
+                }
+            }
+            // Plain character.
+            if startPhase {
+                flushText()
+                out.append(.mood(.neutral, intensity: 2))
+                startPhase = false
+                logger.info("[mood.parse] no start tag -> neutral")
+            }
+            if !sep.isEmpty { text.append(contentsOf: sep); sep = [] }
+            if !heldWS.isEmpty { text.append(contentsOf: heldWS); heldWS = [] }
+            text.append(c)
+            hasText = true
+            i += 1
+        }
+        pending.removeFirst(i)
+        flushText()
+
+        if final {
+            // Anything left is a partial tag that never closed (match() returns .dropped/.none when final; a lone trailing `[`/`(` is text),
+            // so only whitespace can remain. It is trailing text: keep it exactly unless a tag was dropped.
+            if startPhase {
+                out.append(.mood(.neutral, intensity: 2))
+                startPhase = false
+            }
+            if !heldWS.isEmpty, !skipLeading { out.append(.text(String(heldWS))) }
+            heldWS = []; sep = []; pending = []
+        }
+        return out
+    }
+
+    /// Classifies the candidate starting at `pending[start]`.
+    private func match(from start: Int, final: Bool) -> Match {
+        let n = pending.count
+        var i = start
+        var stars = 0
+        while i < n, pending[i] == "*" { stars += 1; i += 1 }
+        if stars > 4 { return .none }
+        if i >= n { return final ? .none : .partial }
+        let open = pending[i]
+        guard open == "[" || open == "(" else { return .none }
+        let close: Character = open == "[" ? "]" : ")"
+        i += 1
+        while i < n, pending[i] == " " { i += 1 }
+        if i >= n { return final ? .none : .partial }
+
+        // Does the word that follows start with "mood"?
+        let kw = Array("mood")
+        var k = 0
+        while k < kw.count, i + k < n, pending[i + k].lowercased() == String(kw[k]) { k += 1 }
+        if k < kw.count {
+            if i + k >= n {   // ran out of input while still a prefix of "mood"
+                // Policy: a cut `[m`/`[mo`/`[moo` is a truncated tag and is dropped; a cut `(m`/`(mo` is ordinary text.
+                if final { return open == "[" ? .dropped(length: n - start) : .none }
+                return .partial
+            }
+            // Not "mood": a bare `[word]` may still be an exact mood or alias.
+            return bareWord(from: i, open: open, close: close, start: start, stars: stars, final: final)
+        }
+        // "mood" followed by a letter ("moody") is ordinary text.
+        let afterKw = i + kw.count
+        if afterKw < n, pending[afterKw].isLetter { return .none }
+
+        // Mood tag: scan to the closer within the hold limit.
+        var j = afterKw
+        while j < n {
+            let ch = pending[j]
+            if ch == close { break }
+            if ch == "[" {   // a new tag opens inside: the earlier one can never close
+                return .dropped(length: j - start)
+            }
+            if j - start > Self.maxHold { return .none }   // too long: plain text (logged by caller via none path)
+            j += 1
+        }
+        if j >= n {
+            if final { return .dropped(length: n - start) }
+            return n - start > Self.maxHold ? .none : .partial
+        }
+        let inner = String(pending[afterKw..<j])
+        let (mood, intensity) = Self.parseInner(inner)
+        guard let len = closeLength(tagEnd: j, start: start, stars: stars, final: final) else { return .partial }
+        return .full(length: len, mood: mood, intensity: intensity)
+    }
+
+    private func bareWord(from wordStart: Int, open: Character, close: Character, start: Int, stars: Int, final: Bool) -> Match {
+        guard open == "[" else { return .none }
+        let n = pending.count
+        var j = wordStart
+        while j < n {
+            let ch = pending[j]
+            if ch == close { break }
+            guard ch.isLetter || ch == "_" || ch == "-" || ch == " " else { return .none }
+            if j - wordStart > 24 { return .none }
+            j += 1
+        }
+        let word = String(pending[wordStart..<j]).trimmingCharacters(in: .whitespaces)
+        if j >= n {
+            if final { return .none }
+            // Hold only while what we have is a prefix of a known canonical name or alias.
+            return Mood.isExactPrefix(word.lowercased()) ? .partial : .none
+        }
+        guard let m = Mood.resolveBare(word) else { return .none }
+        guard let len = closeLength(tagEnd: j, start: start, stars: stars, final: final) else { return .partial }
+        logger.info("[mood.parse] bare tag consumed word=\(word)")
+        return .full(length: len, mood: m, intensity: 2)
+    }
+
+    /// Total length of the tag including a closing `*` wrapper. The closing stars are consumed only when their run
+    /// is exactly as long as the opening run (`**[mood:x]**`), so `**[mood:x]*bold*` keeps its italic `*`.
+    /// Returns nil while the run touches the end of the buffer and could still grow.
+    private func closeLength(tagEnd j: Int, start: Int, stars: Int, final: Bool) -> Int? {
+        let base = j - start + 1
+        guard stars > 0 else { return base }
+        var r = 0
+        while start + base + r < pending.count, pending[start + base + r] == "*" { r += 1 }
+        if start + base + r >= pending.count, !final, r <= stars { return nil }
+        return r == stars ? base + r : base
+    }
+
+    /// `inner` is everything after the word "mood" up to the closer, e.g. `:happy:3`, `=sad`, ` very happy`, `:`.
+    static func parseInner(_ inner: String) -> (Mood, Int) {
+        var s = inner.trimmingCharacters(in: CharacterSet(charactersIn: ":= \t"))
+        var intensity = 2
+        // Trailing `:N` / ` N` / `,N` intensity.
+        if let r = s.range(of: #"[:,\s]+(\d+)$"#, options: .regularExpression) {
+            let digits = s[r].filter(\.isNumber)
+            intensity = min(3, max(1, Int(digits) ?? 2))
+            s.removeSubrange(r)
+        } else if s.allSatisfy(\.isNumber), !s.isEmpty {
+            intensity = min(3, max(1, Int(s) ?? 2)); s = ""
+        }
+        s = s.trimmingCharacters(in: CharacterSet(charactersIn: ":= \t"))
+        return (s.isEmpty ? .neutral : Mood.resolve(s), intensity)
+    }
+}

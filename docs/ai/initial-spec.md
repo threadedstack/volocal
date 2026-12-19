@@ -109,6 +109,7 @@ Sits between the `LLMBackend` token stream and `SentenceBuffer`, so mood tags ne
 4. If no valid tag appears within the buffer limit, flush the text unchanged with `.neutral`, so speech isn't delayed.
 5. Watch for `[mood:…]` tags in the middle of the stream too: remove them and trigger expression changes timed to where they fall in the spoken text. Mood events share an ordered queue with spoken segments and fire when the segment's audio begins playing; a trailing tag fires after the preceding segment finishes.
 6. Malformed tag variants (`[happy]`, `**[mood: x]**`, `[mood:very happy]`) are swallowed (resolved to the closest mood or neutral) and never spoken; history keeps the tagged raw form for the LLM and the clean form for the UI.
+   - Whitespace around a removed mid-stream tag collapses to one separator kept only when text continues on both sides, so joined chunks never fuse words. Bare `[word]` consumes only canonical names and non-ordinary-word aliases. `TTSText.normalize` removes mood tags and partial tags; other bracketed text keeps its words and loses only the bracket characters.
 
 ### D. Audio Level Tap (`SharedAudioEngine`)
 A lock-free or throttled (~30 Hz) RMS level (`Float`, normalized to `0.0...1.0`) taken from:

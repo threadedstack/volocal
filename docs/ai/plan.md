@@ -325,6 +325,8 @@ Legend: [T] = TDD, tests written first. Tests live in `VolocalTests/` and run vi
 - **On-device validation:** `test -only-testing:VolocalTests/MoodTagParserTests`; `deploy`; `cmd parse_test '{"text":"[mood:happy:3]Great! Well [mood:sad]actually no.","chunking":[1]}'` and with chunking `[5]`, `[1000]`.
   - **Evidence:** all three outputs identical: events `[{mood:happy,3},{text:"Great! Well"},{mood:sad,2},{text:"actually no."}]` (single space adjacent to the tag stripped; a second test with no adjacent space keeps text byte-exact); saved `A-M02-parse.json`.
 
+- **M02 implementation notes (done, evidence in `docs/ai/evidence/M02/`):** `Pipeline/MoodTagParser.swift`; `parse_test` harness command; `Mood.isExactPrefix` (bare `[wor` held only while a prefix of a known name/alias); `TTSText.normalize` strips `[...]` and lone brackets (R2 item 2). 40-char hold limit throughout; `(mood: x)` form also consumed; whitespace around a removed tag collapses to one separator kept only when text continues on both sides (prepended to the next text chunk); bare `[word]` excludes ordinary-word aliases (`Mood.bareDenied`); closing `*` consumed only when balanced with the opening run; TTS keeps words of non-mood brackets. M03 owns `*...*` span stripping and the actual pipeline wiring.
+
 #### M03 Pipeline integration (mood events timed to speech, SpokenSegment)
 - **Files:** M `Pipeline/VoicePipeline.swift`, `Pipeline/SentenceBuffer.swift`; N `Pipeline/SpokenSegment.swift`, `VolocalTests/SegmentTimingTests.swift`.
 - **Deps:** M01, M02, A02a, A07, AU02 (R2: the output tap used for face timing and the silence rule come from AU02, so M03 is scheduled after AU02; `face_state` evidence arrives with F03, until then read `state.pipeline.moodLog`).

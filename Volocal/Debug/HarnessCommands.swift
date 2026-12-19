@@ -309,6 +309,35 @@ enum HarnessCommands {
                 "normalized": TTSText.normalize(text),
             ] as [String: Any]
         }
+        // M02: run MoodTagParser over `text` fed in `chunking` sizes (cycled); consecutive text events merge so
+        // the output is identical across chunkings. `prefilled`/`expectTag` mirror resetForNewTurn.
+        h.register("parse_test") { args in
+            guard let text = args["text"] as? String else { throw HarnessError("missing text") }
+            let sizes = ((args["chunking"] as? [Any])?.compactMap { ($0 as? NSNumber)?.intValue } ?? [1000]).map { max(1, $0) }
+            var p = MoodTagParser(expectTag: (args["expectTag"] as? Bool) ?? true, prefilled: args["prefilled"] as? String)
+            var raw: [ParsedChunk] = []
+            let chars = Array(text)
+            var i = 0, k = 0, fed = 0
+            while i < chars.count {
+                let n = sizes[k % sizes.count]; k += 1
+                raw += p.feed(String(chars[i..<min(chars.count, i + n)]))
+                i += n; fed += 1
+            }
+            raw += p.finish()
+            var events: [[String: Any]] = []
+            var clean = ""
+            for c in raw {
+                switch c {
+                case let .text(t):
+                    clean += t
+                    if let prev = events.last?["text"] as? String { events[events.count - 1] = ["text": prev + t] }
+                    else { events.append(["text": t]) }
+                case let .mood(m, n):
+                    events.append(["mood": m.rawValue, "intensity": n])
+                }
+            }
+            return ["events": events, "clean": clean, "chunks": fed, "ttsText": TTSText.normalize(clean)] as [String: Any]
+        }
         // A04: render a conversation with a template preset; with a loaded model also tokenizes the result
         // (parse_special=true) to prove the BOS count and that control markers are single tokens.
         // M01: the composed system prompt (persona + mood instruction, instruction last) and its token overhead.
