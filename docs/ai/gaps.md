@@ -5,7 +5,7 @@ Rule (CLAUDE.md, "No deferrals — absolute"): everything gets implemented. Defe
 - **REMOVED:** the work genuinely makes no sense for this project. It's removed from the plan/spec, with the justification written in the row.
 
 - Rows 1–15 are work that batch 1 left unfinished. The **G1 completion pass** implements all of them now, as the next work on the device, before any further plan item starts.
-- Rows 16–26 aren't deferrals. Each one is part of the named plan item's own scope, and that item implements it. They're listed only so their completion is checked off.
+- Rows 16–26 and 32 are DEPENDENCY rows. Each needs code that the named item builds, and that item implements it and marks the row done.
 
 Every row must read **done**, with evidence. Phase 4 fails otherwise.
 
@@ -26,20 +26,20 @@ Every row must read **done**, with evidence. Phase 4 fails otherwise.
 | 13 | A06 | A failed Keychain read is treated as an empty API key (should surface an error) | MISS | G1 | open |
 | 14 | A07 | Checkpoint failure paths (tampered hash, `seq_set_data`=0, SWA `seq_rm` failure) not unit-tested; no 12+ turn device run across the history-window cut with per-turn thermal; TTFT p95 barely under gate when thermal Serious | MISS | G1 | open |
 | 15 | R04 | Ollama path of `mac-llm-server.sh` untested (install ollama and test it) | MISS | G1 | open |
-| 16 | H01 | `audio_levels` output RMS is the last scheduled buffer, not time-aligned with playback | ITEM SCOPE | AU02 | open |
-| 17 | A02a | `playbackRate` not wired to the time-pitch node | ITEM SCOPE | AU02 | open |
-| 18 | A02a | Barge-in gating thresholds and `[barge]` logs | ITEM SCOPE | A02b | open |
-| 19 | A01 | No `.interrupted` pipeline phase yet (resign-active maps to `interrupt()`) | ITEM SCOPE | F03/M03 | open |
-| 20 | A07 | `pendingMood` cleared on restart through the `onParserReset` hook | ITEM SCOPE | M03 | open |
-| 21 | A00/A07 | Checkpoint bytes counted in MemoryBudget; reload-after-unload timing | ITEM SCOPE | D05 | open |
-| 22 | A04b | GGML_ASSERT bad-model verdict, timed terminate-mid-load test, Retry UI, ModelRecord template verdict | ITEM SCOPE | D06 | open |
-| 23 | A04/A05 | Per-architecture checks (gemma, llama3.2, lfm2 …) including KV-quant quality | ITEM SCOPE | X05 | open |
-| 24 | R04 | Phone-side `test_remote` and SSE POST through server and proxy | ITEM SCOPE | R03 | open |
-| 25 | R04 | On-device fallback-reason matrix (R3-5) | ITEM SCOPE | R02 | open |
-| 26 | A06 | Stored settings that have no consumer yet get wired by their consumer items | ITEM SCOPE | S02-S06 | open |
+| 16 | H01 | `audio_levels` output RMS is the last scheduled buffer, not time-aligned with playback | DEPENDENCY | AU02 | open |
+| 17 | A02a | `playbackRate` not wired to the time-pitch node | DEPENDENCY | AU02 | open |
+| 18 | A02a | Barge-in gating thresholds and `[barge]` logs | DEPENDENCY | A02b | open |
+| 19 | A01 | No `.interrupted` pipeline phase yet (resign-active maps to `interrupt()`) | DEPENDENCY | F03/M03 | open |
+| 20 | A07 | `pendingMood` cleared on restart through the `onParserReset` hook | DEPENDENCY | M03 | open |
+| 21 | A00/A07 | Checkpoint bytes counted in MemoryBudget; reload-after-unload timing | DEPENDENCY | D05 | open |
+| 22 | A04b | GGML_ASSERT bad-model verdict, timed terminate-mid-load test, Retry UI, ModelRecord template verdict | DEPENDENCY | D06 | open |
+| 23 | A04/A05 | Per-architecture checks (gemma, llama3.2, lfm2 …) including KV-quant quality | DEPENDENCY | X05 | open |
+| 24 | R04 | Phone-side `test_remote` and SSE POST through server and proxy | DEPENDENCY | R03 | open |
+| 25 | R04 | On-device fallback-reason matrix (R3-5) | DEPENDENCY | R02 | open |
+| 26 | A06 | Stored settings that have no consumer yet get wired by their consumer items | DEPENDENCY | S02-S06 | open |
 | 27 | M01 | Mood instruction is 143 tokens; plan R3-2 target is ~70-100 (must list all 33 moods) | MISS | G1 | open |
 | 28 | M01 | `build/evidence/M01-prompt-log.txt` overwritten empty; regenerate prompt-log evidence with the current token count | MISS | G1 | open |
 | 29 | A07 | Flaky `LocalProviderTests.testLateSwapRaceNeverHoldsTwoContextsAndNewestWins` fails intermittently in the full suite: find the root cause (race in code or test) and fix it; full suite must pass 3x in a row | MISS | G1 | open |
 | 30 | AU01 | Real Bluetooth HFP (16 kHz) route change not exercised on hardware | MISS | G1 | open |
 | 31 | AU01 | First live-mic utterance produced no EOU; diagnose and fix live-mic EOU reliability (5/5 live-mic utterances must produce EOU) | MISS | G1 | open |
-| 32 | M02 | MoodTagParser wiring into the live pipeline (ThinkFilter → parser → SentenceBuffer, pendingMood, `*...*` stripping) | ITEM SCOPE | M03 | open |
+| 32 | M02 | MoodTagParser wiring into the live pipeline (ThinkFilter → parser → SentenceBuffer, pendingMood, `*...*` stripping) | DEPENDENCY | M03 | open |
