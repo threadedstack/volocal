@@ -39,7 +39,7 @@ Every row must read **done**, with evidence. Phase 4 fails otherwise.
 | 26 | A06 | Stored settings that have no consumer yet get wired by their consumer items | DEPENDENCY | S02-S06 | open |
 | 27 | M01 | Mood instruction is 143 tokens; plan R3-2 target is ~70-100 (must list all 33 moods) | MISS | G1 | open |
 | 28 | M01 | `build/evidence/M01-prompt-log.txt` overwritten empty; regenerate prompt-log evidence with the current token count | MISS | G1 | open |
-| 29 | A07 | Flaky `LocalProviderTests.testLateSwapRaceNeverHoldsTwoContextsAndNewestWins` fails intermittently in the full suite: find the root cause (race in code or test) and fix it; full suite must pass 3x in a row | MISS | G1 | open |
+| 29 | A07 | Flaky `LocalProviderTests.testLateSwapRaceNeverHoldsTwoContextsAndNewestWins` fails intermittently in the full suite: find the root cause (race in code or test) and fix it; full suite must pass 3x in a row | MISS | G1 | done (G1, 49b4f25) |
 | 30 | AU01 | Real Bluetooth HFP (16 kHz) route change not exercised on hardware | MISS | G1 | open |
 | 31 | AU01 | First live-mic utterance produced no EOU; diagnose and fix live-mic EOU reliability (5/5 live-mic utterances must produce EOU) | MISS | G1 | open |
 | 32 | M02 | MoodTagParser wiring into the live pipeline (ThinkFilter → parser → SentenceBuffer, pendingMood, `*...*` stripping) | DEPENDENCY | M03 | open |
