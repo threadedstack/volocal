@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# Mac-side OpenAI-compatible LLM server for the phone's remote mode (R04).
+# Usage: scripts/mac-llm-server.sh start|stop|status|restart
+# Env:   VOLOCAL_LLM_HOST (default: this Mac's tailnet IPv4, else 100.119.72.125)
+#        VOLOCAL_LLM_PORT (default 8080)   VOLOCAL_LLM_GGUF (path to a GGUF, skips download)
+#        VOLOCAL_LLM_ALIAS (default "local")  VOLOCAL_LLM_CTX (default 8192, split across 2 slots)
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PIDFILE="$ROOT/build/mac-llm.pid"
+LOG="$ROOT/build/evidence/mac-llm.log"
+CACHE="$HOME/.cache/volocal-mac"
+REPO="unsloth/Qwen3-1.7B-GGUF"
+FILE="Qwen3-1.7B-Q4_K_M.gguf"
+PORT="${VOLOCAL_LLM_PORT:-8080}"
+ALIAS="${VOLOCAL_LLM_ALIAS:-local}"
+CTX="${VOLOCAL_LLM_CTX:-8192}"
+mkdir -p "$ROOT/build/evidence" "$CACHE"
+
+tailnet_ip() {
+  local ip=""
+  for ts in tailscale /usr/local/bin/tailscale /Applications/Tailscale.app/Contents/MacOS/Tailscale; do
+    if command -v "$ts" >/dev/null 2>&1; then ip=$("$ts" ip -4 2>/dev/null | head -1 || true); [ -n "$ip" ] && break; fi
+  done
+  echo "${ip:-100.119.72.125}"
+}
+HOST="${VOLOCAL_LLM_HOST:-$(tailnet_ip)}"
+
+# true only if the pidfile pid is alive AND is a llama-server/ollama process (guards against pid reuse)
+is_ours() { ps -p "$1" -o command= 2>/dev/null | grep -Eq 'llama-server|ollama'; }
+running() { [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null && is_ours "$(cat "$PIDFILE")"; }
+port_busy() { lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; }
+
+ensure_model() {
+  if [ -n "${VOLOCAL_LLM_GGUF:-}" ]; then echo "$VOLOCAL_LLM_GGUF"; return; fi
+  local path="$CACHE/$FILE"
+  if [ ! -s "$path" ] || [ -f "$path.part" ]; then
+    echo "downloading $FILE to $CACHE" >&2
+    curl -fL -sS -C - --retry 5 -o "$path.part" "https://huggingface.co/$REPO/resolve/main/$FILE" >&2
+    mv "$path.part" "$path"
+  fi
+  echo "$path"
+}
+
+start() {
+  if running; then echo "already running pid=$(cat "$PIDFILE")"; status; return; fi
+  local model
+  rm -f "$PIDFILE"
+  if port_busy; then
+    echo "port $PORT is already in use by an untracked process (pidfile missing); not starting:" >&2
+    lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >&2 || true
+    echo "kill it or set VOLOCAL_LLM_PORT" >&2
+    exit 1
+  fi
+  if ! command -v llama-server >/dev/null 2>&1; then
+    echo "installing llama.cpp via brew" >&2
+    brew install llama.cpp >&2 || true
+  fi
+  if command -v llama-server >/dev/null 2>&1; then
+    model="$(ensure_model)"
+    : > "$LOG"
+    nohup llama-server -m "$model" --host "$HOST" --port "$PORT" --alias "$ALIAS" \
+      -c "$CTX" --jinja --parallel 2 --cache-prompt >> "$LOG" 2>&1 &
+    echo $! > "$PIDFILE"
+  elif command -v ollama >/dev/null 2>&1; then
+    echo "llama-server unavailable, falling back to ollama; the phone's remote model name must then be qwen3:1.7b (alias/parallel/cache flags do not apply)" >&2
+    OLLAMA_HOST="$HOST:$PORT" ollama pull qwen3:1.7b >&2 || true
+    : > "$LOG"
+    OLLAMA_HOST="$HOST:$PORT" nohup ollama serve >> "$LOG" 2>&1 &
+    echo $! > "$PIDFILE"
+  else
+    echo "neither llama-server nor ollama available" >&2; exit 1
+  fi
+  for _ in $(seq 1 120); do
+    if ! running; then echo "server exited; see $LOG" >&2; tail -20 "$LOG" >&2; rm -f "$PIDFILE"; exit 1; fi
+    if curl -sf --max-time 2 "http://$HOST:$PORT/v1/models" >/dev/null 2>&1; then echo "ready http://$HOST:$PORT/v1"; status; return 0; fi
+    sleep 1
+  done
+  echo "timed out waiting for server; see $LOG" >&2; exit 1
+}
+
+stop() {
+  if running; then
+    local pid; pid="$(cat "$PIDFILE")"
+    kill -CONT "$pid" 2>/dev/null || true   # a SIGSTOPped process ignores SIGTERM
+    kill "$pid" 2>/dev/null || true
+    for _ in $(seq 1 20); do kill -0 "$pid" 2>/dev/null || break; sleep 0.25; done
+    kill -9 "$pid" 2>/dev/null || true
+    echo "stopped pid=$pid"
+  else
+    echo "not running"
+  fi
+  rm -f "$PIDFILE"
+}
+
+status() {
+  local out
+  if out=$(curl -sf --max-time 3 "http://$HOST:$PORT/v1/models"); then
+    echo "$out"
+  else
+    echo "{\"ok\":false,\"error\":\"no response from http://$HOST:$PORT/v1/models\"}"; return 1
+  fi
+}
+
+case "${1:-}" in
+  start) start ;;
+  stop) stop ;;
+  status) status ;;
+  restart) stop; start ;;
+  *) echo "usage: $0 start|stop|status|restart" >&2; exit 2 ;;
+esac

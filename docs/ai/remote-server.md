@@ -1,0 +1,36 @@
+# Remote LLM server (Mac over Tailscale)
+
+The phone runs all AI locally; a remote LLM is optional and always falls back to local. For development the
+Mac serves an OpenAI-compatible endpoint with `llama-server` (llama.cpp).
+
+## `scripts/mac-llm-server.sh start|stop|status|restart`
+- `start`: installs `llama.cpp` with brew if `llama-server` is missing (falls back to `ollama serve` if only ollama exists),
+  downloads `unsloth/Qwen3-1.7B-GGUF` `Qwen3-1.7B-Q4_K_M.gguf` (~1.1 GB, resumable) to `~/.cache/volocal-mac`, then runs
+  `llama-server -m <gguf> --host <tailnet IPv4> --port 8080 --alias local -c 8192 --jinja --parallel 2 --cache-prompt`
+  in the background. `-c 8192` over 2 slots gives 4096 tokens per slot. Waits until `/v1/models` answers.
+- Files: pid `build/mac-llm.pid`, log `build/evidence/mac-llm.log`.
+- `stop` sends SIGCONT first so a SIGSTOPped server (first-token-timeout test) still terminates, then TERM, then KILL.
+- `status` prints the `/v1/models` JSON (exit 1 with `{"ok":false,...}` when down).
+- Env: `VOLOCAL_LLM_HOST` (default `tailscale ip -4`, else `100.119.72.125`), `VOLOCAL_LLM_PORT`, `VOLOCAL_LLM_GGUF`,
+  `VOLOCAL_LLM_ALIAS`, `VOLOCAL_LLM_CTX`.
+- Phone settings: base URL `http://100.119.72.125:8080/v1`, model `local`, no API key.
+  Cleartext HTTP is permitted by `NSAllowsArbitraryLoads` in `project.yml` (tailnet traffic is WireGuard-encrypted).
+
+## `scripts/sse-chaos-proxy.py` (fault injection for R02 device cases, plan R3-5)
+Stdlib-only proxy: `--listen-host 100.119.72.125 --listen-port 8081 --upstream http://100.119.72.125:8080`, plus one fault:
+
+| Flag | Effect | Expected app reason |
+|---|---|---|
+| `--status 401\|500` | every request answered with that status | `http4xx` / `http5xx` |
+| `--first-byte-delay-ms N` | delay before forwarding a chat request | `timeout` |
+| `--cut-after-bytes K` | forward K body bytes, end stream cleanly without `[DONE]` (`--cut-abrupt`: drop socket) | `truncated` |
+| `--cut-after-chars N` / `--cut-after-events N` | same, but counted in `delta.content` characters / complete SSE events and cut on an event boundary | `truncated` |
+| `--stall-after-chars N` / `--stall-after-events N` | same trigger, then stall. For R3-5 case (d) use `--stall-after-chars 80` (first sentence already sent, so `[tts] start seg=0` precedes `[route] fallback reason=midstream`) | `midstream` |
+| `--stall-after-bytes K` (raw offset, cuts mid-line; prefer chars) | forward K bytes then stay silent, socket open (up to 120 s) | `midstream` |
+| `--reasoning-only` | rewrite `delta.content` to `delta.reasoning_content` | reasoning budget (8 s) |
+
+Faults other than `--status` apply only to streamed chat responses; a non-stream response logs `fault not applicable`.
+Ollama fallback: the phone's remote model name must be `qwen3:1.7b` (no alias is created).
+
+Point the phone at port 8081 for the chaos run (`set_remote`), port 8080 for the normal case. Case (c) alternative:
+`kill -STOP $(cat build/mac-llm.pid)` then `kill -CONT`. Every request and injected fault is logged to stderr with a monotonic ms stamp.

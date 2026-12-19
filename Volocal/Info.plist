@@ -20,6 +20,13 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Volocal connects to your own LLM server on your local network or tailnet.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Volocal needs microphone access for voice conversations.</string>
 	<key>UILaunchScreen</key>

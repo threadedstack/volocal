@@ -68,6 +68,11 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         NSMicrophoneUsageDescription: "Volocal needs microphone access for voice conversations."
+        # Remote LLM endpoints are user-configurable (plain http to tailnet IPs/names that cannot be enumerated);
+        # tailnet traffic is WireGuard-encrypted. Single ATS decision, see plan R01.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        NSLocalNetworkUsageDescription: "Volocal connects to your own LLM server on your local network or tailnet."
     entitlements:
       path: Volocal/Volocal.entitlements
       properties:
