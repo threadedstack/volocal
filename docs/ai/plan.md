@@ -202,6 +202,7 @@ Legend: [T] = TDD, tests written first. Tests live in `VolocalTests/` and run vi
   2. `deploy`; `cmd inject_transcript '{"text":"Say hi in four words."}'` x10 in a loop; each followed by `cmd wait_turn '{"timeout":60}'` -> `{"ok":true}` (previously hung).
   3. `cmd inject_transcript` (long reply), after 1 s `cmd toggle_listening` (interrupt), then `cmd state`.
   4. Put the phone into a phone-call-like interruption: harness `cmd simulate_interruption` (new, posts the notification) -> engine restarts.
+  - **A02a implementation notes (done, evidence in `docs/ai/evidence/A02a/`):** `PipelineState` + `TurnTracker` live in `Pipeline/TurnTracker.swift`; ASR control in `STT/ASRControl.swift`. Deviations: (1) one private guarded `ensurePlayerPlaying()` is the only `play()` caller (reached from `restartEngine` and `scheduleTTSBuffer`) so TTS resumes after `stopPlayback()`; (2) only `newDeviceAvailable|oldDeviceUnavailable|override` route changes trigger recovery, because VP toggling posts a self-induced `routeConfigurationChange` (found on device); (3) xcodebuild reports TEST FAILED for the full scheme only because the UI-test runner cannot enable automation mode; all 68 unit tests pass.
   - **Evidence:** 10/10 `wait_turn ok`; log `[turn] end reason=complete|interrupted`; `[audio] interruption began/ended restarted=true`; state `audio.aecActive=true`, `pipeline.state="listening"`; screenshot `A02-listening.png`.
 
 #### A03 Utf8StreamDecoder (replaces ASCII stripping)

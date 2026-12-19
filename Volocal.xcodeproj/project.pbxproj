@@ -17,6 +17,7 @@
 		2641CA1C31825ED3240FFBBF /* MetricsOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD55CD53C6E932FD238993AA /* MetricsOverlay.swift */; };
 		289F8C30ED24C336EDE238ED /* PromptFitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBF9BD5F45C22152DD7E6D0 /* PromptFitter.swift */; };
 		30DFFAC8BF2BD05FB1BEBF38 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AC3A8FAA5BDBC2036829D04 /* ContentView.swift */; };
+		34CA6DC9A2CCF4EEBA8447EC /* TurnTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3F119EF4BADF9473129B4B3 /* TurnTracker.swift */; };
 		35F51AE847027348D965C33B /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B6B189BB680EF1C79BCE706 /* OnboardingView.swift */; };
 		57CDC8721D4682FA2D0ED0B1 /* LlamaContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24B70B1FC8CE2B5CA8BEAF0 /* LlamaContext.swift */; };
 		67A7C89C2248DBA23C6D8A67 /* VLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB2ED61869F7E562A17B067 /* VLog.swift */; };
@@ -34,12 +35,14 @@
 		A179951230D12A847DE8C46F /* UnifiedModelManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA2740080E7653F6B3AA1C63 /* UnifiedModelManager.swift */; };
 		A54624B24553C2B4D565D249 /* VolocalApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00A9006F1E3E1FB283DCE59 /* VolocalApp.swift */; };
 		A680B8A61D166FB7C510DBD0 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F5A949904EB0EA59094FD6C3 /* PrivacyInfo.xcprivacy */; };
+		A7114C5D7A204CB5BDF330EE /* ASRControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3579175A69949B4BAB6B044 /* ASRControl.swift */; };
 		B3013885D43B75DFF4F4D24C /* MemoryBudget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5220ED54EFE6F8955C6D1EA5 /* MemoryBudget.swift */; };
 		BDFBC5D0A5A65CCAB16D2A8F /* VoicePipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55BD8F6E3E50B75C4A76AC5C /* VoicePipeline.swift */; };
 		C0F216FA71C2CA2959D815F4 /* OfflineGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1071A681C4D8A5CC58B967D9 /* OfflineGuard.swift */; };
 		C6C96C7B54DAB0D2F18C5C6D /* TTSManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84AAB3650E87AF43D4BB88D6 /* TTSManager.swift */; };
 		E3D279E7690E83F7E5B16D6C /* LLMManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2315FEB668579CE9B2410109 /* LLMManager.swift */; };
 		E613002C08566AB23005318C /* HarnessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 375D23B18EB0AACD585A0C4C /* HarnessTests.swift */; };
+		EB2C9C32B08679859EC1588A /* SentenceQueueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02A6B4DDD75F810C3CCA310F /* SentenceQueueTests.swift */; };
 		F2832130B64B921A67A30BE9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2FCD459848B578953ED4DD1B /* Assets.xcassets */; };
 		F387267D1BD267D810C327BA /* SystemMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = C792F48B773B8AB7FB665186 /* SystemMetrics.swift */; };
 		FA8C3E53E5BCD3057A6472F2 /* HarnessCommandsCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59BD5AF3433B04ECDD93AD8B /* HarnessCommandsCore.swift */; };
@@ -64,6 +67,7 @@
 
 /* Begin PBXFileReference section */
 		0043CAD5AC8C2FE722C4C74C /* PipelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PipelineView.swift; sourceTree = "<group>"; };
+		02A6B4DDD75F810C3CCA310F /* SentenceQueueTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SentenceQueueTests.swift; sourceTree = "<group>"; };
 		0E2F5D7DAEC3D35F3D35D496 /* FileLogSink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileLogSink.swift; sourceTree = "<group>"; };
 		1071A681C4D8A5CC58B967D9 /* OfflineGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineGuard.swift; sourceTree = "<group>"; };
 		174A173A569CA4BF546109AC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -91,12 +95,14 @@
 		AF67AC9B2F73D73BD869325D /* MemoryBudgetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryBudgetTests.swift; sourceTree = "<group>"; };
 		B9673D2109409F44D9156E84 /* VolocalTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = VolocalTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BD2C00B7B6578B334A33464F /* LlamaContextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LlamaContextTests.swift; sourceTree = "<group>"; };
+		C3F119EF4BADF9473129B4B3 /* TurnTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnTracker.swift; sourceTree = "<group>"; };
 		C792F48B773B8AB7FB665186 /* SystemMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemMetrics.swift; sourceTree = "<group>"; };
 		C7C45CAC47FAC2077DBF09D6 /* ConversationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationModel.swift; sourceTree = "<group>"; };
 		CA2740080E7653F6B3AA1C63 /* UnifiedModelManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedModelManager.swift; sourceTree = "<group>"; };
 		CD55CD53C6E932FD238993AA /* MetricsOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricsOverlay.swift; sourceTree = "<group>"; };
 		CF03D9010A834C3A7A06C1CF /* UIActionRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIActionRegistry.swift; sourceTree = "<group>"; };
 		CFB2ED61869F7E562A17B067 /* VLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VLog.swift; sourceTree = "<group>"; };
+		D3579175A69949B4BAB6B044 /* ASRControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ASRControl.swift; sourceTree = "<group>"; };
 		DFE622895A6CE2CE706ED4F1 /* Volocal.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Volocal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F00A9006F1E3E1FB283DCE59 /* VolocalApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VolocalApp.swift; sourceTree = "<group>"; };
 		F42124AFAD76D1721B0F69AA /* STTManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = STTManager.swift; sourceTree = "<group>"; };
@@ -153,6 +159,7 @@
 				BD2C00B7B6578B334A33464F /* LlamaContextTests.swift */,
 				AF67AC9B2F73D73BD869325D /* MemoryBudgetTests.swift */,
 				32DD0905A3471083F61D7E88 /* PromptFitterTests.swift */,
+				02A6B4DDD75F810C3CCA310F /* SentenceQueueTests.swift */,
 			);
 			path = VolocalTests;
 			sourceTree = "<group>";
@@ -168,6 +175,7 @@
 		44A62F45AE2820BA006736A6 /* STT */ = {
 			isa = PBXGroup;
 			children = (
+				D3579175A69949B4BAB6B044 /* ASRControl.swift */,
 				F42124AFAD76D1721B0F69AA /* STTManager.swift */,
 			);
 			path = STT;
@@ -253,6 +261,7 @@
 			children = (
 				0043CAD5AC8C2FE722C4C74C /* PipelineView.swift */,
 				63C4761BFF59B998E24EDE71 /* SentenceBuffer.swift */,
+				C3F119EF4BADF9473129B4B3 /* TurnTracker.swift */,
 				55BD8F6E3E50B75C4A76AC5C /* VoicePipeline.swift */,
 			);
 			path = Pipeline;
@@ -389,6 +398,7 @@
 				7832D68A4BEF38383544B1BD /* LlamaContextTests.swift in Sources */,
 				10835AB7194CE8CCCE852EF9 /* MemoryBudgetTests.swift in Sources */,
 				744B342A58E16143F232F2BF /* PromptFitterTests.swift in Sources */,
+				EB2C9C32B08679859EC1588A /* SentenceQueueTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -404,6 +414,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A7114C5D7A204CB5BDF330EE /* ASRControl.swift in Sources */,
 				30DFFAC8BF2BD05FB1BEBF38 /* ContentView.swift in Sources */,
 				01354C469FA9D25F726E9E9B /* ConversationModel.swift in Sources */,
 				1EFFE605E9B244E163BDB932 /* FileLogSink.swift in Sources */,
@@ -425,6 +436,7 @@
 				9595744258C2683897D17578 /* SharedAudioEngine.swift in Sources */,
 				F387267D1BD267D810C327BA /* SystemMetrics.swift in Sources */,
 				C6C96C7B54DAB0D2F18C5C6D /* TTSManager.swift in Sources */,
+				34CA6DC9A2CCF4EEBA8447EC /* TurnTracker.swift in Sources */,
 				1AF07105709E859A67161390 /* UIActionRegistry.swift in Sources */,
 				A179951230D12A847DE8C46F /* UnifiedModelManager.swift in Sources */,
 				67A7C89C2248DBA23C6D8A67 /* VLog.swift in Sources */,

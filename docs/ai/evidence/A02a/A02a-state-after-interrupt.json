@@ -1,0 +1,168 @@
+{
+  "cmd" : "state",
+  "endMs" : 10993025.390625,
+  "id" : "c179770378418644",
+  "launch" : "20261219-110741-1039",
+  "ok" : true,
+  "result" : {
+    "audio" : {
+      "aecActive" : false,
+      "engineRunning" : true,
+      "inputCaptureActive" : false,
+      "inputTapCount" : 0,
+      "inputTapInstalled" : false,
+      "isReconfiguring" : false,
+      "isSpeaking" : false,
+      "micPermission" : "granted",
+      "needsRestart" : false,
+      "playbackEpoch" : 1,
+      "queuedBuffers" : 0,
+      "restartCount" : 0
+    },
+    "fetch" : {
+      "active" : [
+
+      ]
+    },
+    "launch" : {
+      "config" : "Debug",
+      "id" : "20261219-110741-1039",
+      "inflight" : [
+        "state"
+      ],
+      "logSink" : {
+        "dropped" : 0,
+        "failedWrites" : 0,
+        "file" : "20261219-110741-1039.log",
+        "linesWritten" : 156,
+        "pending" : 0
+      },
+      "offline" : false,
+      "pendingOutbox" : 0,
+      "testHost" : false
+    },
+    "llm" : {
+      "contextSize" : 2048,
+      "error" : "",
+      "isGenerating" : false,
+      "isInactive" : false,
+      "isModelLoaded" : true,
+      "lastReason" : "eog",
+      "lastResignIdle" : true,
+      "lastResignWaitMs" : 0,
+      "lastTokenCount" : 3,
+      "lastTurnID" : 10,
+      "maxTokens" : 512,
+      "resignCount" : 0,
+      "supersededCount" : 0,
+      "tokensPerSecond" : 11.548474757717637
+    },
+    "memory" : {
+      "availableMB" : 3517.1999999999998,
+      "bootCeilingMB" : 4096,
+      "bootPeakMB" : 580.60000000000002,
+      "bootPeakPass" : true,
+      "bootPeakPctOfCeiling" : 14.199999999999999,
+      "ceilingMB" : 4096,
+      "components" : {
+        "llm" : 143,
+        "stt" : 112.09999999999999,
+        "tts" : 314.69999999999999
+      },
+      "entitled" : true,
+      "footprintMB" : 578.79999999999995,
+      "llmModelSizeMB" : 1255.7,
+      "noLLMCeilingMB" : 4096,
+      "physicalMemoryMB" : 5639.8999999999996
+    },
+    "metrics" : {
+      "components" : {
+        "LLM (llama.cpp)" : 142.98540496826172,
+        "STT (Parakeet EOU)" : 91.781524658203125,
+        "TTS (PocketTTS)" : 34.984397888183594
+      },
+      "cpuPercent" : 31.799999999999997,
+      "gpuMemoryMB" : 2246.46875,
+      "memoryMB" : 578.84777069091797,
+      "thermal" : "Serious"
+    },
+    "models" : {
+      "allReady" : true,
+      "llm" : "downloaded",
+      "stt" : "downloaded",
+      "tts" : "downloaded"
+    },
+    "net" : {
+      "blockedAttempts" : 0,
+      "blockedHosts" : {
+
+      },
+      "offline" : false
+    },
+    "pipeline" : {
+      "currentResponse" : "",
+      "currentTranscript" : "Tell me a long story about a dragon, at least ten sentences.",
+      "error" : "",
+      "history" : [
+        {
+          "role" : "user",
+          "text" : "Say hi in four words."
+        },
+        {
+          "role" : "assistant",
+          "text" : "Hey there!"
+        },
+        {
+          "role" : "user",
+          "text" : "Say hi in four words."
+        },
+        {
+          "role" : "assistant",
+          "text" : "Here we go with the fourth one... \"Hey there!\"  That's it!"
+        },
+        {
+          "role" : "user",
+          "text" : "Say hi in four words."
+        },
+        {
+          "role" : "assistant",
+          "text" : "Hey there!"
+        },
+        {
+          "role" : "user",
+          "text" : "Say hi in four words."
+        },
+        {
+          "role" : "assistant",
+          "text" : "Hey there!"
+        },
+        {
+          "role" : "user",
+          "text" : "Tell me a long story about a dragon, at least ten sentences."
+        }
+      ],
+      "isReady" : true,
+      "loadingStatus" : "",
+      "partialTranscript" : "",
+      "state" : "listening"
+    },
+    "ui" : {
+      "controls" : [
+        {
+          "enabled" : true,
+          "id" : "pipeline.mic",
+          "invocations" : 0,
+          "kind" : "action"
+        },
+        {
+          "enabled" : true,
+          "id" : "pipeline.reset",
+          "invocations" : 0,
+          "kind" : "action"
+        }
+      ]
+    },
+    "uptime" : 123.14409196376801
+  },
+  "startMs" : 10993023.628416
+}

@@ -1,0 +1,140 @@
+{
+  "cmd" : "state",
+  "endMs" : 11582144.397082999,
+  "id" : "c179770437319037",
+  "launch" : "20261219-111540-ebb9",
+  "ok" : true,
+  "result" : {
+    "audio" : {
+      "aecActive" : true,
+      "engineRunning" : true,
+      "inputCaptureActive" : false,
+      "inputTapCount" : 1348,
+      "inputTapInstalled" : false,
+      "isReconfiguring" : false,
+      "isSpeaking" : false,
+      "micPermission" : "granted",
+      "needsRestart" : false,
+      "playbackEpoch" : 14,
+      "queuedBuffers" : 0,
+      "restartCount" : 7
+    },
+    "fetch" : {
+      "active" : [
+
+      ]
+    },
+    "launch" : {
+      "config" : "Debug",
+      "id" : "20261219-111540-ebb9",
+      "inflight" : [
+        "state"
+      ],
+      "logSink" : {
+        "dropped" : 0,
+        "failedWrites" : 0,
+        "file" : "20261219-111540-ebb9.log",
+        "linesWritten" : 158,
+        "pending" : 0
+      },
+      "offline" : false,
+      "pendingOutbox" : 0,
+      "testHost" : false
+    },
+    "llm" : {
+      "contextSize" : 2048,
+      "error" : "",
+      "isGenerating" : false,
+      "isInactive" : false,
+      "isModelLoaded" : true,
+      "lastReason" : "eog",
+      "lastResignIdle" : true,
+      "lastResignWaitMs" : 0,
+      "lastTokenCount" : 16,
+      "lastTurnID" : 11,
+      "maxTokens" : 512,
+      "resignCount" : 0,
+      "supersededCount" : 0,
+      "tokensPerSecond" : 10.610930851009162
+    },
+    "memory" : {
+      "availableMB" : 3330,
+      "bootCeilingMB" : 4096,
+      "bootPeakMB" : 583,
+      "bootPeakPass" : true,
+      "bootPeakPctOfCeiling" : 14.199999999999999,
+      "ceilingMB" : 4096,
+      "components" : {
+        "llm" : 140.59999999999999,
+        "stt" : 112.90000000000001,
+        "tts" : 318.5
+      },
+      "entitled" : true,
+      "footprintMB" : 766,
+      "llmModelSizeMB" : 1255.7,
+      "noLLMCeilingMB" : 4096,
+      "physicalMemoryMB" : 5639.8999999999996
+    },
+    "metrics" : {
+      "components" : {
+        "LLM (llama.cpp)" : 140.89165496826172,
+        "STT (Parakeet EOU)" : 91.844024658203125,
+        "TTS (PocketTTS)" : 38.53125
+      },
+      "cpuPercent" : 36.5,
+      "gpuMemoryMB" : 2247.078125,
+      "memoryMB" : 766.00415802001953,
+      "thermal" : "Serious"
+    },
+    "models" : {
+      "allReady" : true,
+      "llm" : "downloaded",
+      "stt" : "downloaded",
+      "tts" : "downloaded"
+    },
+    "net" : {
+      "blockedAttempts" : 0,
+      "blockedHosts" : {
+
+      },
+      "offline" : false
+    },
+    "pipeline" : {
+      "currentResponse" : "",
+      "currentTranscript" : "Say hi in four words.",
+      "error" : "",
+      "history" : [
+        {
+          "role" : "user",
+          "text" : "Say hi in four words."
+        },
+        {
+          "role" : "assistant",
+          "text" : "Hello, Volocal! Ready to help with a quick voice message right now?"
+        }
+      ],
+      "isReady" : true,
+      "loadingStatus" : "",
+      "partialTranscript" : "",
+      "state" : "listening"
+    },
+    "ui" : {
+      "controls" : [
+        {
+          "enabled" : true,
+          "id" : "pipeline.mic",
+          "invocations" : 0,
+          "kind" : "action"
+        },
+        {
+          "enabled" : true,
+          "id" : "pipeline.reset",
+          "invocations" : 0,
+          "kind" : "action"
+        }
+      ]
+    },
+    "uptime" : 233.73676598072052
+  },
+  "startMs" : 11582142.554207999
+}

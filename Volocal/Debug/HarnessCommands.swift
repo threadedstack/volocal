@@ -61,6 +61,24 @@ enum HarnessCommands {
                 "error": llm.error ?? "",
             ] as [String: Any]
         }
+        // A02a: audio engine/session robustness state.
+        h.registerState("audio") {
+            let a = pipeline.sharedAudio
+            return [
+                "aecActive": a.aecActive,
+                "micPermission": a.micPermission.rawValue,
+                "engineRunning": a.engineIsRunning,
+                "inputCaptureActive": a.isInputCaptureActive,
+                "inputTapInstalled": a.isInputTapInstalled,
+                "restartCount": a.restartCount,
+                "needsRestart": a.needsRestart,
+                "playbackEpoch": a.playbackEpoch,
+                "queuedBuffers": a.queuedBufferCount,
+                "isReconfiguring": a.isReconfiguring,
+                "isSpeaking": a.isSpeaking,
+                "inputTapCount": a.bridge.inputTapCount,
+            ] as [String: Any]
+        }
         h.registerState("memory") { MemoryBudget.snapshot() }
         // A00: footprint/available/ceiling/per-component deltas/boot peak. `peak:true` also samples
         // phys_footprint every 100 ms for `seconds` (default 0) and reports the high-water mark.
@@ -138,6 +156,87 @@ enum HarnessCommands {
             if let p = args["persona"] as? String { llm.persona = p }
             if let m = args["maxTokens"] as? Int { llm.maxTokens = m }
             return ["maxTokens": llm.maxTokens, "personaChars": llm.persona.count]
+        }
+        // A02a: stops the engine like the OS does AND posts the interruption notification (began, then
+        // ended+shouldResume), then asserts the input tap rate recovers and exactly one restart happened.
+        h.register("simulate_interruption") { args in
+            let a = pipeline.sharedAudio
+            guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
+            let holdMs = (args["holdMs"] as? Double) ?? 300
+            let shouldResume = (args["shouldResume"] as? Bool) ?? true
+            let failRecoveries = (args["failRecoveries"] as? Int) ?? 0
+            a.debugFailRecoveries = failRecoveries
+            let restarts0 = a.restartCount
+            let stateBefore = String(describing: pipeline.state)
+            a.debugStopEngineAbruptly()
+            let session = AVAudioSession.sharedInstance()
+            NotificationCenter.default.post(name: AVAudioSession.interruptionNotification, object: session,
+                userInfo: [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.began.rawValue])
+            try await Task.sleep(for: .milliseconds(holdMs))
+            let stateDuring = String(describing: pipeline.state)
+            var endInfo: [AnyHashable: Any] = [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.ended.rawValue]
+            if shouldResume { endInfo[AVAudioSessionInterruptionOptionKey] = AVAudioSession.InterruptionOptions.shouldResume.rawValue }
+            NotificationCenter.default.post(name: AVAudioSession.interruptionNotification, object: session, userInfo: endInfo)
+            if !shouldResume {
+                // No automatic resume: the pipeline must stay interrupted until the user toggles.
+                try await Task.sleep(for: .milliseconds(400))
+                let stateAfterEnd = String(describing: pipeline.state)
+                pipeline.toggleListening()
+                var report = try await HarnessCommands.recoveryReport(pipeline: pipeline, restarts0: restarts0,
+                                                                      stateBefore: stateBefore, stateDuring: stateDuring)
+                report["stateAfterEndNoResume"] = stateAfterEnd
+                return report
+            }
+            if failRecoveries > 0 {
+                // Failed restart: stays interrupted, retries with backoff (0.5 s, 1 s, ...).
+                try await Task.sleep(for: .milliseconds(300))
+                let stateAfterFail = String(describing: pipeline.state)
+                var report = try await HarnessCommands.recoveryReport(pipeline: pipeline, restarts0: restarts0,
+                                                                      stateBefore: stateBefore, stateDuring: stateDuring)
+                report["stateAfterFailedRestart"] = stateAfterFail
+                return report
+            }
+            return try await HarnessCommands.recoveryReport(pipeline: pipeline, restarts0: restarts0,
+                                                            stateBefore: stateBefore, stateDuring: stateDuring)
+        }
+        h.register("simulate_route_change") { args in
+            let a = pipeline.sharedAudio
+            guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
+            let restarts0 = a.restartCount
+            let stateBefore = String(describing: pipeline.state)
+            a.debugStopEngineAbruptly()
+            NotificationCenter.default.post(name: AVAudioSession.routeChangeNotification, object: AVAudioSession.sharedInstance(),
+                userInfo: [AVAudioSessionRouteChangeReasonKey: AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue])
+            let stateDuring = String(describing: pipeline.state)
+            return try await HarnessCommands.recoveryReport(pipeline: pipeline, restarts0: restarts0,
+                                                            stateBefore: stateBefore, stateDuring: stateDuring)
+        }
+        // A02a: begin/end input capture `n` times (idempotent taps) and run `stopPlayback()` against a stopped
+        // engine (it must never call play()). Any NSException would crash the app, so completing is the proof.
+        h.register("audio_robustness") { args in
+            let a = pipeline.sharedAudio
+            guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
+            let n = (args["n"] as? Int) ?? 5
+            let savedContinuation = a.bridge.inputContinuation   // endInputCapture clears it
+            var steps: [[String: Any]] = []
+            for i in 0..<n {
+                a.beginInputCapture(); a.beginInputCapture()   // second call must be a no-op
+                let installed1 = a.isInputTapInstalled
+                a.endInputCapture(); a.endInputCapture()
+                steps.append(["i": i, "tapInstalledAfterBegin": installed1, "tapInstalledAfterEnd": a.isInputTapInstalled])
+            }
+            a.beginInputCapture()
+            let epoch0 = a.playbackEpoch
+            a.debugStopEngineAbruptly()
+            a.stopPlayback(); a.stopPlayback()
+            let epochBumped = a.playbackEpoch - epoch0
+            let restartedOK = a.restartEngine(reason: "audio_robustness")
+            a.stopPlayback()
+            a.endInputCapture()
+            if pipeline.state != .idle { a.beginInputCapture() }
+            a.bridge.inputContinuation = savedContinuation
+            return ["cycles": steps, "epochBumpedBy": epochBumped, "restartedOK": restartedOK,
+                    "engineRunning": a.engineIsRunning, "tapInstalled": a.isInputTapInstalled]
         }
         h.register("download_models") { _ in
             Task { await modelManager.downloadAllModels() }
@@ -220,6 +319,23 @@ enum HarnessCommands {
             }
             throw HarnessError("timeout waiting for turn; state=\(pipeline.state)")
         }
+    }
+
+    /// Waits for the engine to come back, then measures input-tap recovery over 1 s.
+    static func recoveryReport(pipeline: VoicePipeline, restarts0: Int, stateBefore: String, stateDuring: String) async throws -> [String: Any] {
+        let a = pipeline.sharedAudio
+        var waited = 0
+        while !a.engineIsRunning, waited < 40 { try await Task.sleep(for: .milliseconds(100)); waited += 1 }
+        try await Task.sleep(for: .milliseconds(700))   // let any stray second restart show up
+        let taps0 = a.bridge.inputTapCount
+        try await Task.sleep(for: .milliseconds(1000))
+        let tps = Double(a.bridge.inputTapCount - taps0)
+        let capture = a.isInputCaptureActive
+        return ["restarts": a.restartCount - restarts0, "engineRunning": a.engineIsRunning,
+                "stateBefore": stateBefore, "stateDuring": stateDuring, "stateAfter": String(describing: pipeline.state),
+                "inputCaptureActive": capture, "tapsPerSecond": tps,
+                "tapRateRecovered": capture ? tps > 0 : NSNull(), "aecActive": a.aecActive,
+                "tapInstalled": a.isInputTapInstalled]
     }
 }
 #endif

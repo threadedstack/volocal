@@ -104,6 +104,7 @@ struct PipelineView: View {
         case .listening: return .red
         case .processing: return .orange
         case .speaking: return .green
+        case .interrupted: return .gray
         }
     }
 
@@ -113,6 +114,7 @@ struct PipelineView: View {
         case .listening: return "mic.fill"
         case .processing: return "brain"
         case .speaking: return "speaker.wave.2.fill"
+        case .interrupted: return "exclamationmark.triangle.fill"
         }
     }
 }

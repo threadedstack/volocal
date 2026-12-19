@@ -1,0 +1,79 @@
+lint-logging OK
+lint-controls OK
+Test Case '-[VolocalTests.HarnessSmokeTests testLoggingSubsystem]' passed (0.001 seconds).
+Test Case '-[VolocalTests.HarnessSmokeTests testSentenceBufferEmitsSentence]' passed (0.001 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Case '-[VolocalTests.HarnessTests testDevModelDestinationRejectsTraversal]' passed (0.001 seconds).
+Test Case '-[VolocalTests.HarnessTests testDiskFree]' passed (0.001 seconds).
+Test Case '-[VolocalTests.HarnessTests testFileSinkSurvivesRelaunchAndKeepsOrder]' passed (0.002 seconds).
+Test Case '-[VolocalTests.HarnessTests testFileSinkToleratesWriteFailureAndRecovers]' passed (0.001 seconds).
+Test Case '-[VolocalTests.HarnessTests testHostGuardActiveInTests]' passed (0.000 seconds).
+Test Case '-[VolocalTests.HarnessTests testJobsAwait]' passed (1.014 seconds).
+Test Case '-[VolocalTests.HarnessTests testOfflineGuardBlocksAndRecordsHost]' passed (0.058 seconds).
+Test Case '-[VolocalTests.HarnessTests testRecordStateSamplesMonotonic]' passed (1.004 seconds).
+Test Case '-[VolocalTests.HarnessTests testRedeliveredCommandIdRunsOnce]' passed (0.706 seconds).
+Test Case '-[VolocalTests.HarnessTests testRegistryActionAndText]' passed (0.002 seconds).
+Test Case '-[VolocalTests.HarnessTests testSlowCommandDoesNotDelayPing]' passed (2.570 seconds).
+Test Case '-[VolocalTests.HarnessTests testStatePathResolution]' passed (0.002 seconds).
+Test Case '-[VolocalTests.HarnessTests testUnknownCommandReportsKnownList]' passed (0.003 seconds).
+Test Case '-[VolocalTests.HarnessTests testVLogWritesPublicFieldToFileSink]' passed (0.002 seconds).
+	 Executed 14 tests, with 0 failures (0 unexpected) in 5.367 (5.375) seconds
+Test Case '-[VolocalTests.LlamaContextTests test1800TokenPromptDoesNotCrash]' passed (7.417 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testCancelDuringPrefillReturnsWithinOneChunk]' passed (7.562 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testCancelStateRefusesDecodeAfterAbortAndWaitIdleDrains]' passed (0.158 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testDroppedStreamTerminatesProducer]' passed (1.194 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testLongPromptChunkedReturnsFirstToken]' passed (11.239 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testManagerTruncatesOldHistoryInsteadOfFailing]' passed (6.409 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testMaxTokensStopsAtEight]' passed (1.209 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testOverlappingGenerateSecondStreamHasNoTokensFromFirst]' passed (4.233 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testPromptLargerThanContextThrowsInsteadOfCrashing]' passed (0.562 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testResignBetweenGenerateAndPrefillBlocksTurn]' passed (1.889 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testStaleGenerationIDYieldsNothing]' passed (1.101 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testStopGenerationPublishesNoStaleOutcome]' passed (4.262 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testSuspendedAbortSurvivesRearmAndBlocksPrefill]' passed (0.562 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testTenKTokenPersonaAtCtx1024FailsSoft]' passed (13.258 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testTurnAfterAbortEqualsFreshRun]' passed (4.727 seconds).
+	 Executed 15 tests, with 0 failures (0 unexpected) in 65.783 (65.790) seconds
+Test Case '-[VolocalTests.MemoryBudgetTests testBootPeakGate]' passed (0.001 seconds).
+Test Case '-[VolocalTests.MemoryBudgetTests testCeilingFallsBackWhenAvailableUnknown]' passed (0.001 seconds).
+Test Case '-[VolocalTests.MemoryBudgetTests testCeilingIsFootprintPlusAvailable]' passed (0.000 seconds).
+Test Case '-[VolocalTests.MemoryBudgetTests testCeilingUsesInjectedProviders]' passed (0.000 seconds).
+Test Case '-[VolocalTests.MemoryBudgetTests testEntitledMatchesSignedBinary]' passed (0.001 seconds).
+Test Case '-[VolocalTests.MemoryBudgetTests testMeasureRecordsDeltaWhenBodyThrows]' passed (0.001 seconds).
+Test Case '-[VolocalTests.MemoryBudgetTests testMeasureRecordsDelta]' passed (0.001 seconds).
+Test Case '-[VolocalTests.MemoryBudgetTests testPeakSamplerKeepsHighWaterMark]' passed (0.157 seconds).
+Test Case '-[VolocalTests.MemoryBudgetTests testPeakSamplerRealProviderRisesWithAllocation]' passed (0.127 seconds).
+Test Case '-[VolocalTests.MemoryBudgetTests testPeakSamplerRestartResetsPeak]' passed (0.005 seconds).
+Test Case '-[VolocalTests.MemoryBudgetTests testPeakSamplerStartTwiceDoesNotDoubleStart]' passed (0.003 seconds).
+Test Case '-[VolocalTests.MemoryBudgetTests testRecordDeltaClampsNegative]' passed (0.002 seconds).
+Test Case '-[VolocalTests.MemoryBudgetTests testSnapshotKeys]' passed (0.002 seconds).
+Test Case '-[VolocalTests.MemoryBudgetTests testSystemFootprintIsPlausible]' passed (0.002 seconds).
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.302 (0.310) seconds
+Test Case '-[VolocalTests.PromptFitterTests testDropsOldestHistoryFirstAndKeepsNewest]' passed (0.004 seconds).
+Test Case '-[VolocalTests.PromptFitterTests testFitsUnchangedWhenUnderBudget]' passed (0.001 seconds).
+Test Case '-[VolocalTests.PromptFitterTests testNeverDropsSystemPromptWhenHistoryDropped]' passed (0.002 seconds).
+Test Case '-[VolocalTests.PromptFitterTests testNewestTurnCutFromFrontKeepsTail]' passed (0.003 seconds).
+Test Case '-[VolocalTests.PromptFitterTests testOversizedPersonaTruncatedButSuffixKeptLast]' passed (0.014 seconds).
+Test Case '-[VolocalTests.PromptFitterTests testSuffixLargerThanBudgetIsTruncatedAndFits]' passed (0.002 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.026 (0.029) seconds
+Test Case '-[VolocalTests.SentenceQueueTests testAudioInterruptionHoldsInterruptedUntilRecovery]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testAudioInterruptionWhileIdleStaysIdle]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testBridgeContinuationAccessIsThreadSafe]' passed (0.004 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testConsecutiveUserMessagesMerge]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testFlushAfterGenerationEndCompletesWhenLastSegmentFinishes]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testInputCaptureIsIdempotent]' passed (1.168 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testInterruptBetweenAppendAndCallbackDropsStaleSentence]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testInterruptMidQueueDropsEverythingAndLateCompletionIsIgnored]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testLateCompletionOfOldTurnCannotCorruptNewTurn]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testPlaybackDeadlineScalesWithRate]' passed (1.399 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testReplyWithNoSentencesCompletesAtGenerationEnd]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testResetAppliedImmediatelyAfterEouBeforeNextBuffer]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testSecondEouFiresAfterStreamOverflowWithPendingReset]' passed (0.003 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testSentenceCallbackIsSynchronousWithAppend]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testSingleSentenceReturnsToListening]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testStalePlaybackCompletionIsIgnored]' passed (0.826 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testStopPlaybackWithStoppedEngineDoesNotCrashAndBumpsEpoch]' passed (0.386 seconds).
+	 Executed 17 tests, with 0 failures (0 unexpected) in 3.794 (3.803) seconds
+	 Executed 68 tests, with 0 failures (0 unexpected) in 75.275 (75.310) seconds
+	 Executed 68 tests, with 0 failures (0 unexpected) in 75.275 (75.311) seconds
+** TEST FAILED **

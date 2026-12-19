@@ -28,9 +28,13 @@ final class STTManager: ObservableObject {
     private var hasFiredSpeechDetected = false
     private var isStopping = false
 
-    /// Serial stream for backpressure — prevents unbounded Task spawning per audio buffer
+    /// Serial stream for backpressure — prevents unbounded Task spawning per audio buffer.
+    /// Lossy (`.bufferingNewest(8)`): control markers never travel in it, see `ASRResetControl`.
     private var bufferContinuation: AsyncStream<AVAudioPCMBuffer>.Continuation?
     private var processingTask: Task<Void, Never>?
+    /// EOU/reset flags owned by the processing task (R3-11): the reset is applied by the task itself right
+    /// after the EOU, before the next buffer, never by a free-floating MainActor `Task`.
+    private let resetControl = ASRResetControl()
 
     init() {}
 
@@ -61,7 +65,10 @@ final class STTManager: ObservableObject {
                 }
             }
 
+            let control = self.resetControl
             await manager.setEouCallback { [weak self] text in
+                // Inside `process`: flag the reset now so the loop resets before the next buffer.
+                control.noteEOU()
                 Task { @MainActor in
                     guard let self, !self.isStopping else { return }
                     let finalText = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -96,21 +103,21 @@ final class STTManager: ObservableObject {
         isStopping = false
 
         // Set up serial AsyncStream for backpressure
-        let (stream, continuation) = AsyncStream.makeStream(of: AVAudioPCMBuffer.self)
+        let (stream, continuation) = AsyncStream.makeStream(
+            of: AVAudioPCMBuffer.self, bufferingPolicy: .bufferingNewest(8)
+        )
         self.bufferContinuation = continuation
 
-        let manager = asrManager!
-        processingTask = Task {
-            for await buffer in stream {
-                guard !Task.isCancelled else { break }
-                do {
-                    _ = try await manager.process(audioBuffer: buffer)
-                } catch {
-                    await MainActor.run {
-                        self.error = "STT error: \(error.localizedDescription)"
-                    }
+        let adapter = EouAsrAdapter(manager: asrManager!)
+        let control = resetControl
+        processingTask = Task { [weak self] in
+            await ASRLoop.run(
+                stream: stream, asr: adapter, control: control,
+                onReset: { lag in logger.info("[stt] reset applied lag_ms=\(String(format: "%.1f", lag))") },
+                onError: { err in
+                    Task { @MainActor in self?.error = "STT error: \(err.localizedDescription)" }
                 }
-            }
+            )
         }
 
         // Start mic capture with VP AEC (restarts engine with tap installed).
@@ -137,6 +144,9 @@ final class STTManager: ObservableObject {
         processingTask = nil
 
         isListening = false
+        // The next processing loop applies this before its first buffer, so a restart never inherits
+        // half an utterance.
+        resetControl.requestReset()
 
         Task {
             _ = try? await asrManager?.finish()
@@ -146,14 +156,16 @@ final class STTManager: ObservableObject {
         logger.info("STT listening stopped")
     }
 
-    /// Reset ASR state for next utterance without stopping the mic.
+    /// Clears the per-utterance UI/latch state without touching the ASR. The ASR itself is reset by the
+    /// processing task right after each EOU; resetting here would discard the words of a user who is already
+    /// speaking (barge-in) and interleave with `process()`.
     func resetForNextUtterance() {
         hasFiredSpeechDetected = false
         partialResult = ""
-        Task {
-            await asrManager?.reset()
-        }
     }
+
+    /// Asks the processing loop to reset the ASR before the next buffer (audio interruption, restart).
+    func requestASRReset() { resetControl.requestReset() }
 
     /// Simulate a transcript for testing without a real microphone.
     func simulateTranscript(_ text: String) {
@@ -169,5 +181,18 @@ final class STTManager: ObservableObject {
         let dir = docs.appendingPathComponent("models", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
+    }
+}
+
+/// Bridges FluidAudio's actor to the testable `AsrProcessing` loop.
+struct EouAsrAdapter: AsrProcessing {
+    let manager: StreamingEouAsrManager
+
+    func process(_ buffer: AVAudioPCMBuffer) async throws {
+        _ = try await manager.process(audioBuffer: buffer)
+    }
+
+    func reset() async {
+        await manager.reset()
     }
 }
