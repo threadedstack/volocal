@@ -143,3 +143,11 @@ A lock-free or throttled (~30 Hz) RMS level (`Float`, normalized to `0.0...1.0`)
 * **Remote (optional):** Tailscale base URL (default `http://100.119.72.125:8080/v1`), model name and list, API key, timeout, Test connection.
 * **Voice:** TTS voice and speed. STT end-of-utterance sensitivity.
 * **Face:** accent color, mood gallery, idle and sleep behavior, transcript toggle, debug metrics overlay.
+
+### G. Verification harness (DEBUG only) — H01 refinements
+- Harness commands run concurrently (one Task each); responses carry in-app monotonic `startMs`/`endMs`; re-delivered command ids (devicectl copy retries) are ignored. Long work uses `startJob` + `await{id,timeout}`.
+- All logging goes through `VLog.logger(category)` (`VLogger`): every field is `.public`, and in DEBUG each line is also appended to `Documents/harness/logs/<launchID>.log` (survives relaunch; write failures buffer in a memory ring). `os.Logger` must not be constructed elsewhere (`scripts/lint-logging.sh`).
+- UI is driven through `.harnessControl(id:action:)` / `.harnessControl(id:text:)` (`ui_action`, `ui_set_text`, `ui_tree`); `scripts/lint-controls.sh` enforces declaration of every control.
+- `-VolocalOffline 1` kills all URLSession traffic in-process (`blockedAttempts`/`blockedHosts` in `state.net`); a boot with models on disk must record 0.
+- Hosted unit tests never load models or start the harness (`Harness.isTestHost`).
+- Dev-only models for per-architecture checks: `scripts/dev-models.json` + `scripts/fetch-dev-models.sh` (on-device `fetch_model`, SHA-256 verified). `CONFIG=Perf` selects the optimised Debug-flavoured build.

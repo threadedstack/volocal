@@ -7,10 +7,28 @@ struct VolocalApp: App {
     @StateObject private var pipeline = VoicePipeline()
     @Environment(\.scenePhase) private var scenePhase
 
+    init() {
+        #if DEBUG
+        // `-VolocalOffline 1`: in-process network kill from process start (offline-first proof).
+        OfflineGuard.shared.configureFromLaunchArguments()
+        #endif
+    }
+
+    private var isTestHost: Bool {
+        #if DEBUG
+        return Harness.isTestHost
+        #else
+        return false
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
             Group {
-                if !modelManager.allModelsReady {
+                if isTestHost {
+                    // Hosted unit tests: never load STT/TTS/LLM or start the harness.
+                    Color.clear
+                } else if !modelManager.allModelsReady {
                     OnboardingView()
                         .environmentObject(modelManager)
                 } else if !pipeline.isReady {
@@ -33,6 +51,7 @@ struct VolocalApp: App {
             }
             #if DEBUG
             .task {
+                guard !Harness.isTestHost else { return }
                 HarnessCommands.install(modelManager: modelManager, pipeline: pipeline, metrics: metrics)
                 Harness.shared.start()
             }

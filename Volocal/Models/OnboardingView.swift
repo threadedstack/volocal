@@ -67,6 +67,14 @@ struct OnboardingView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(isDownloading || modelManager.allModelsReady)
+                .harnessControl(id: "onboarding.download") {
+                    guard !isDownloading, !modelManager.allModelsReady else { return }
+                    isDownloading = true
+                    Task {
+                        await modelManager.downloadAllModels()
+                        isDownloading = false
+                    }
+                }
                 .padding(.horizontal)
 
                 if let error = modelManager.error {
@@ -121,6 +129,7 @@ struct ModelStatusCard: View {
                     Image(systemName: "arrow.clockwise.circle.fill")
                         .foregroundStyle(.orange)
                 }
+                .harnessControl(id: "onboarding.retry.\(type.rawValue)") { onRetry?() }
             }
         }
         .padding()

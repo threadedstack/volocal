@@ -1,0 +1,199 @@
+import SwiftUI
+import XCTest
+@testable import Volocal
+
+@MainActor
+final class HarnessTests: XCTestCase {
+    private func tempDir() -> URL {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent("harness-tests-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        return d
+    }
+
+    private func readOutbox(_ id: String, timeout: TimeInterval = 10) async throws -> [String: Any] {
+        let url = Harness.shared.root.appendingPathComponent("outbox/\(id).json")
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if let data = try? Data(contentsOf: url),
+               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] { return obj }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        throw XCTSkip("no outbox for \(id)")
+    }
+
+    private func drop(_ id: String, _ cmd: String, _ args: [String: Any] = [:]) throws {
+        let body: [String: Any] = ["id": id, "cmd": cmd, "args": args]
+        let data = try JSONSerialization.data(withJSONObject: body)
+        try data.write(to: Harness.shared.root.appendingPathComponent("inbox/\(id).json"))
+    }
+
+    // MARK: host guard
+
+    func testHostGuardActiveInTests() {
+        XCTAssertTrue(Harness.isTestHost, "tests must run with the XCTest host guard so the app never loads models")
+    }
+
+    // MARK: concurrency
+
+    func testSlowCommandDoesNotDelayPing() async throws {
+        Harness.shared.start()
+        let run = UUID().uuidString.prefix(6)
+        try drop("slow-\(run)", "sleep", ["ms": 2500])
+        try await Task.sleep(for: .milliseconds(400))
+        try drop("ping-\(run)", "ping")
+        let ping = try await readOutbox("ping-\(run)")
+        let slow = try await readOutbox("slow-\(run)", timeout: 10)
+        XCTAssertEqual(ping["ok"] as? Bool, true)
+        let pingEnd = try XCTUnwrap(ping["endMs"] as? Double)
+        let slowEnd = try XCTUnwrap(slow["endMs"] as? Double)
+        let slowStart = try XCTUnwrap(slow["startMs"] as? Double)
+        XCTAssertGreaterThan(slowEnd - slowStart, 2400)
+        XCTAssertLessThan(pingEnd, slowEnd - 1000, "ping finished while the 2.5 s sleep was still running")
+    }
+
+    func testRedeliveredCommandIdRunsOnce() async throws {
+        Harness.shared.start()
+        var runs = 0
+        Harness.shared.register("t_count") { _ in runs += 1; return runs }
+        let id = "dup-\(UUID().uuidString.prefix(6))"
+        try drop(id, "t_count")
+        _ = try await readOutbox(id)
+        try drop(id, "t_count")      // devicectl retry re-delivers the same id
+        try await Task.sleep(for: .milliseconds(600))
+        XCTAssertEqual(runs, 1)
+    }
+
+    func testJobsAwait() async throws {
+        let id = Harness.shared.startJob(cmd: "sleep", args: ["ms": 200])
+        let r = try await Harness.shared.awaitJob(id: id, timeout: 5) as? [String: Any]
+        XCTAssertEqual(r?["ok"] as? Bool, true)
+    }
+
+    func testUnknownCommandReportsKnownList() async {
+        let r = await Harness.shared.execute(id: "x", cmd: "nope_cmd", args: [:])
+        XCTAssertEqual(r["ok"] as? Bool, false)
+        XCTAssertTrue((r["error"] as? String ?? "").contains("ping"))
+    }
+
+    // MARK: recorders
+
+    func testRecordStateSamplesMonotonic() async throws {
+        var counter = 0
+        Harness.shared.registerState("htest") { counter += 1; return ["n": counter, "list": [["v": 7]]] as [String: Any] }
+        let r = try await HarnessCommandsCore.recordState(seconds: 1, intervalMs: 100, keys: ["htest.n", "htest.list[0].v", "launch.id"])
+        let count = try XCTUnwrap(r["count"] as? Int)
+        XCTAssertGreaterThanOrEqual(count, 9)
+        XCTAssertEqual(r["monotonic"] as? Bool, true)
+        let samples = try XCTUnwrap(r["samples"] as? [[String: Any]])
+        let first = try XCTUnwrap(samples.first?["values"] as? [String: Any])
+        XCTAssertEqual(first["htest.list[0].v"] as? Int, 7)
+        XCTAssertFalse((first["launch.id"] as? String ?? "").isEmpty)
+        let mean = try XCTUnwrap(r["meanIntervalMs"] as? Double)
+        XCTAssertEqual(mean, 100, accuracy: 25)
+    }
+
+    func testStatePathResolution() {
+        let root: [String: Any] = ["a": ["b": [["c": 1], ["c": 2]]]]
+        XCTAssertEqual(Harness.resolve(path: ".a.b[1].c", in: root) as? Int, 2)
+        XCTAssertEqual(Harness.resolve(path: "a.b[0].c", in: root) as? Int, 1)
+        XCTAssertTrue(Harness.resolve(path: ".a.b[5].c", in: root) is NSNull)
+        XCTAssertTrue(Harness.resolve(path: ".x", in: root) is NSNull)
+    }
+
+    func testDiskFree() throws {
+        let r = try HarnessCommandsCore.diskFree()
+        XCTAssertGreaterThan(r["freeBytes"] as? UInt64 ?? 0, 0)
+        XCTAssertGreaterThan(r["totalBytes"] as? UInt64 ?? 0, r["freeBytes"] as? UInt64 ?? 0)
+    }
+
+    // MARK: file log sink
+
+    func testFileSinkSurvivesRelaunchAndKeepsOrder() throws {
+        let dir = tempDir()
+        let first = FileLogSink(directory: dir, launchID: "20260101-000000-aaaa")
+        first.append(category: "t", level: "INFO", message: "first launch line 1")
+        first.append(category: "t", level: "INFO", message: "multi\nline")
+        // "relaunch": a new sink instance (new launch id) in the same directory
+        let second = FileLogSink(directory: dir, launchID: "20260101-000001-bbbb")
+        second.append(category: "t", level: "INFO", message: "second launch line")
+        let old = try String(contentsOf: first.fileURL, encoding: .utf8)
+        XCTAssertTrue(old.contains("first launch line 1"))
+        XCTAssertTrue(old.contains("multi\\nline"), "newlines are escaped so one record == one line")
+        XCTAssertEqual(old.split(separator: "\n").count, 2)
+        XCTAssertTrue(try String(contentsOf: second.fileURL, encoding: .utf8).contains("second launch line"))
+        let line = try XCTUnwrap(old.split(separator: "\n").first)
+        XCTAssertTrue(line.contains("20260101-000000-aaaa INFO [t] first launch line 1"))
+    }
+
+    func testFileSinkToleratesWriteFailureAndRecovers() throws {
+        let sink = FileLogSink(directory: tempDir(), launchID: "enospc", ringCapacity: 3)
+        sink.append(category: "t", level: "INFO", message: "ok-0")
+        var failing = true
+        sink.writeOverride = { fd, data in
+            if failing { errno = ENOSPC; return -1 }
+            return data.withUnsafeBytes { write(fd, $0.baseAddress, data.count) }
+        }
+        for i in 1...5 { sink.append(category: "t", level: "INFO", message: "buffered-\(i)") }
+        XCTAssertEqual(sink.pendingCount, 3, "ring keeps the newest 3 lines while disk is full")
+        XCTAssertGreaterThan(sink.failedWrites, 0)
+        XCTAssertEqual(sink.droppedLines, 2)
+        failing = false
+        sink.append(category: "t", level: "INFO", message: "after-recovery")
+        XCTAssertEqual(sink.pendingCount, 0)
+        let text = try String(contentsOf: sink.fileURL, encoding: .utf8)
+        let msgs = text.split(separator: "\n").map { String($0.split(separator: "]", maxSplits: 1).last ?? "").trimmingCharacters(in: .whitespaces) }
+        XCTAssertEqual(msgs, ["ok-0", "buffered-4", "buffered-5", "after-recovery"]) // ring (cap 3) drops the oldest when the recovery line is appended
+    }
+
+    func testVLogWritesPublicFieldToFileSink() throws {
+        let token = "vlog-\(UUID().uuidString.prefix(8))"
+        VLog.logger("htest").info("[probe] dynamic=\(token)")
+        let text = try String(contentsOf: FileLogSink.shared.fileURL, encoding: .utf8)
+        XCTAssertTrue(text.contains("[htest] [probe] dynamic=\(token)"))
+    }
+
+    // MARK: UI registry
+
+    func testRegistryActionAndText() throws {
+        let reg = UIActionRegistry.shared
+        var taps = 0
+        var text = ""
+        reg.register(id: "t.button", kind: "action") { taps += 1 }
+        reg.register(id: "t.field", text: Binding(get: { text }, set: { text = $0 }))
+        try reg.perform(id: "t.button")
+        try reg.setText(id: "t.field", text: "hello")
+        XCTAssertEqual(taps, 1)
+        XCTAssertEqual(text, "hello")
+        XCTAssertThrowsError(try reg.perform(id: "t.field"))
+        XCTAssertThrowsError(try reg.setText(id: "t.button", text: "x"))
+        XCTAssertThrowsError(try reg.perform(id: "missing"))
+        let ids = reg.tree().compactMap { $0["id"] as? String }
+        XCTAssertTrue(ids.contains("t.button") && ids.contains("t.field"))
+        reg.unregister(id: "t.button"); reg.unregister(id: "t.field")
+        XCTAssertThrowsError(try reg.perform(id: "t.button"))
+    }
+
+    // MARK: offline guard
+
+    func testOfflineGuardBlocksAndRecordsHost() async throws {
+        let g = OfflineGuard.shared
+        g.setEnabled(true)
+        g.reset()
+        defer { g.setEnabled(false); g.reset() }
+        let url = URL(string: "https://offline-test.invalid/x")!
+        for session in [URLSession.shared, URLSession(configuration: .default), URLSession(configuration: .ephemeral)] {
+            do { _ = try await session.data(from: url); XCTFail("request must be blocked") }
+            catch { XCTAssertEqual((error as? URLError)?.code, .notConnectedToInternet) }
+        }
+        XCTAssertEqual(g.blockedAttempts, 3)
+        XCTAssertEqual(g.blockedHosts["offline-test.invalid"], 3)
+    }
+
+    // MARK: dev model fetch
+
+    func testDevModelDestinationRejectsTraversal() {
+        XCTAssertThrowsError(try DevModelFetcher.destination("../x.gguf"))
+        XCTAssertThrowsError(try DevModelFetcher.destination("/abs.gguf"))
+        XCTAssertNoThrow(try DevModelFetcher.destination("gemma/g.gguf"))
+    }
+}

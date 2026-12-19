@@ -1,8 +1,9 @@
 import Foundation
 import AVFoundation
+import Accelerate
 import os
 
-private let logger = Logger(subsystem: VLog.subsystem, category: "audio")
+private let logger = VLog.logger("audio")
 
 /// Shared state between MainActor and the real-time audio thread.
 /// @unchecked Sendable because Bool load/store is atomic on ARM64
@@ -16,6 +17,20 @@ final class AudioBridge: @unchecked Sendable {
 
     /// DEBUG harness: when true the mic tap drops buffers so injected audio is the only STT input.
     var micMuted: Bool = false
+
+    /// Last mic-tap buffer RMS, tap callback count and last output (TTS) buffer RMS.
+    /// Written from the audio thread, read by the DEBUG harness `audio_levels` recorder.
+    var inputRMS: Float = 0
+    var inputTapCount: Int = 0
+    var outputRMS: Float = 0
+    var outputBuffersScheduled: Int = 0
+
+    static func rms(_ samples: UnsafePointer<Float>, count: Int) -> Float {
+        guard count > 0 else { return 0 }
+        var out: Float = 0
+        vDSP_rmsqv(samples, 1, &out, vDSP_Length(count))
+        return out
+    }
 }
 
 /// Single shared AVAudioEngine for both STT input and TTS output.
@@ -124,6 +139,11 @@ final class SharedAudioEngine: ObservableObject {
                 // No speaking gate — VP handles echo cancellation.
                 // Mic stays active during TTS for barge-in (voice interruption).
 
+                if let ch0 = buffer.floatChannelData?[0] {
+                    audioBridge.inputRMS = AudioBridge.rms(ch0, count: Int(buffer.frameLength))
+                }
+                audioBridge.inputTapCount &+= 1
+
                 // Copy buffer — the original may be reused by the audio engine
                 guard let copy = AVAudioPCMBuffer(
                     pcmFormat: buffer.format,
@@ -181,6 +201,8 @@ final class SharedAudioEngine: ObservableObject {
 
         queuedBuffers += 1
         bridge.isSpeaking = true
+        samples.withUnsafeBufferPointer { bridge.outputRMS = AudioBridge.rms($0.baseAddress!, count: samples.count) }
+        bridge.outputBuffersScheduled += 1
 
         node.scheduleBuffer(buffer, completionCallbackType: .dataConsumed) { [weak self] _ in
             Task { @MainActor in

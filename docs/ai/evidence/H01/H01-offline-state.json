@@ -1,0 +1,82 @@
+{
+  "cmd" : "state",
+  "endMs" : 5934329.5162079995,
+  "id" : "c179769872612524",
+  "launch" : "20261219-094507-8f9c",
+  "ok" : true,
+  "result" : {
+    "fetch" : {
+      "active" : [
+
+      ]
+    },
+    "launch" : {
+      "config" : "Debug",
+      "id" : "20261219-094507-8f9c",
+      "inflight" : [
+        "state"
+      ],
+      "logSink" : {
+        "dropped" : 0,
+        "failedWrites" : 0,
+        "file" : "20261219-094507-8f9c.log",
+        "linesWritten" : 23,
+        "pending" : 0
+      },
+      "offline" : true,
+      "pendingOutbox" : 0,
+      "testHost" : false
+    },
+    "metrics" : {
+      "components" : {
+        "LLM (llama.cpp)" : 175.03230285644531,
+        "STT (Parakeet EOU)" : 104.28154754638672
+      },
+      "cpuPercent" : 10.5,
+      "gpuMemoryMB" : 2617.015625,
+      "memoryMB" : 587.45716857910156,
+      "thermal" : "Nominal"
+    },
+    "models" : {
+      "allReady" : true,
+      "llm" : "downloaded",
+      "stt" : "downloaded",
+      "tts" : "downloaded"
+    },
+    "net" : {
+      "blockedAttempts" : 6,
+      "blockedHosts" : {
+        "huggingface.co" : 6
+      },
+      "offline" : true
+    },
+    "pipeline" : {
+      "currentResponse" : "",
+      "currentTranscript" : "",
+      "error" : "",
+      "history" : [
+
+      ],
+      "isReady" : true,
+      "loadingStatus" : "",
+      "partialTranscript" : "",
+      "state" : "idle"
+    },
+    "ui" : {
+      "controls" : [
+        {
+          "id" : "pipeline.mic",
+          "invocations" : 0,
+          "kind" : "action"
+        },
+        {
+          "id" : "pipeline.reset",
+          "invocations" : 0,
+          "kind" : "action"
+        }
+      ]
+    },
+    "uptime" : 18.461647033691406
+  },
+  "startMs" : 5934328.448291
+}

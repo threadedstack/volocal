@@ -11,12 +11,19 @@
 #   scripts/device.sh shot <name>           # screenshot -> build/evidence/<name>.png
 #   scripts/device.sh logs [name] [since]   # app logs -> build/evidence/<name>.log
 #   scripts/device.sh pull <remote> <local> # copy a file out of the app container
-#   scripts/device.sh test [-only-testing:...] # run XCTest on the device
+#   scripts/device.sh test [-only-testing:...] # run XCTest on the device (fails on 0 executed tests)
+#   scripts/device.sh lockstate             # print locked/unlocked (devicectl device info lockState)
+#   scripts/device.sh logpull [dir]         # pull Documents/harness/logs -> build/evidence/<dir>
+#
+# Environment: CONFIG=Perf (optimised Debug-flavoured build), VOLOCAL_DEVICE=<id>,
+#              SKIP_LOCK_CHECK=1 (skip the locked-device preflight).
+# Every deploy|test|cmd|state|shot|logs first aborts if the device is locked (H01).
 set -euo pipefail
 
 DEVICE="${VOLOCAL_DEVICE:-3D3E58F9-30DF-581B-8251-D89C9A52B24B}"
 BUNDLE="com.threadedstack.volocal"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+CONFIG="${CONFIG:-Debug}"
 DERIVED="$ROOT/build/DerivedData"
 EVIDENCE="$ROOT/build/evidence"
 TMP="$ROOT/build/harness-tmp"
@@ -24,20 +31,67 @@ mkdir -p "$EVIDENCE" "$TMP" "$ROOT/build/logs"
 
 dctl() { xcrun devicectl "$@" --quiet 2>&1; }
 
-copy_to() {   # local remote
-  xcrun devicectl device copy to --device "$DEVICE" --domain-type appDataContainer \
-    --domain-identifier "$BUNDLE" --source "$1" --destination "$2" --quiet >/dev/null 2>&1
+copy_to() {   # local remote  (devicectl occasionally fails transiently: retry)
+  local n
+  for n in 1 2 3; do
+    xcrun devicectl device copy to --device "$DEVICE" --domain-type appDataContainer \
+      --domain-identifier "$BUNDLE" --source "$1" --destination "$2" --quiet >/dev/null 2>&1 && return 0
+    sleep 1
+  done
+  return 1
 }
 copy_from() { # remote local
   xcrun devicectl device copy from --device "$DEVICE" --domain-type appDataContainer \
     --domain-identifier "$BUNDLE" --source "$1" --destination "$2" --quiet >/dev/null 2>&1
 }
 
+# Prints "locked" or "unlocked" for a `devicectl device info lockState --json-output` file.
+# passcodeRequired == true means the device is currently locked behind its passcode.
+lock_verdict() {
+  local v
+  v=$(plutil -extract result.passcodeRequired raw -o - "$1" 2>/dev/null) || { echo "unknown"; return; }
+  [ "$v" = "true" ] && echo locked || echo unlocked
+}
+
+# Aborts (exit 3) when the device is locked or unreachable. Retries for ~60 s on transient failures.
+preflight() {
+  [ "${SKIP_LOCK_CHECK:-0}" = "1" ] && return 0
+  local json="$TMP/lockstate.json" tries=0 verdict
+  while :; do
+    rm -f "$json"
+    if xcrun devicectl device info lockState --device "$DEVICE" --json-output "$json" >/dev/null 2>&1 && [ -s "$json" ]; then
+      verdict=$(lock_verdict "$json")
+      [ "$verdict" = "unlocked" ] && return 0
+      tries=$((tries + 1))
+      [ $tries -ge 12 ] && { echo "ERROR: device $DEVICE lock state is '$verdict' (passcodeRequired=true means LOCKED). Unlock it; harness commands cannot run." >&2; exit 3; }
+    else
+      tries=$((tries + 1))
+      [ $tries -ge 12 ] && { echo "ERROR: device $DEVICE unreachable (devicectl lockState failed). Check 'xcrun devicectl list devices'." >&2; exit 3; }
+    fi
+    sleep 5
+  done
+}
+
+# Poll deadline (seconds) for a command: args.timeout / args.seconds / args.ms / args.sampleMs
+# (+10 s margin), else the explicit third argument, else 30 s. (R3-19)
+derive_timeout() {  # args-json explicit-or-empty
+  local args="$1" explicit="$2" v
+  for key in timeout seconds; do
+    v=$(printf '%s' "$args" | grep -oE "\"$key\"[[:space:]]*:[[:space:]]*[0-9]+(\.[0-9]+)?" | head -1 | grep -oE "[0-9]+(\.[0-9]+)?$" || true)
+    [ -n "$v" ] && { awk -v v="$v" 'BEGIN{printf "%d", v+10}'; return; }
+  done
+  for key in ms sampleMs; do
+    v=$(printf '%s' "$args" | grep -oE "\"$key\"[[:space:]]*:[[:space:]]*[0-9]+(\.[0-9]+)?" | head -1 | grep -oE "[0-9]+(\.[0-9]+)?$" || true)
+    [ -n "$v" ] && { awk -v v="$v" 'BEGIN{printf "%d", v/1000+10}'; return; }
+  done
+  echo "${explicit:-30}"
+}
+
 build() {
   (cd "$ROOT" && xcodegen generate --quiet)
   local log="$ROOT/build/logs/build.log"
   if xcodebuild -project "$ROOT/Volocal.xcodeproj" -scheme Volocal \
-      -destination "id=$DEVICE" -derivedDataPath "$DERIVED" -allowProvisioningUpdates build >"$log" 2>&1; then
+      -configuration "$CONFIG" -destination "id=$DEVICE" -derivedDataPath "$DERIVED" -allowProvisioningUpdates build >"$log" 2>&1; then
     echo "BUILD SUCCEEDED"
   else
     grep -E "error:|BUILD FAILED" "$log" | head -40
@@ -46,12 +100,12 @@ build() {
 }
 
 install() {
-  xcrun devicectl device install app --device "$DEVICE" "$DERIVED/Build/Products/Debug-iphoneos/Volocal.app" --quiet >/dev/null 2>&1 \
+  xcrun devicectl device install app --device "$DEVICE" "$DERIVED/Build/Products/$CONFIG-iphoneos/Volocal.app" --quiet >/dev/null 2>&1 \
     && echo "INSTALLED" || { echo "INSTALL FAILED"; exit 1; }
 }
 
 launch() {
-  xcrun devicectl device process launch --device "$DEVICE" --terminate-existing "$BUNDLE" "$@" --quiet >/dev/null 2>&1 \
+  xcrun devicectl device process launch --device "$DEVICE" --terminate-existing --quiet "$BUNDLE" -- "$@" >/dev/null 2>&1 \
     && echo "LAUNCHED" || { echo "LAUNCH FAILED"; exit 1; }
 }
 
@@ -63,8 +117,9 @@ terminate() {
 }
 
 cmd() {
-  local name="$1" args="${2:-}" timeout="${3:-30}"
+  local name="$1" args="${2:-}" timeout
   [ -z "$args" ] && args='{}'
+  timeout=$(derive_timeout "$args" "${3:-}")
   local id="c$(date +%s)$RANDOM"
   local f="$TMP/$id.json"
   printf '{"id":"%s","cmd":"%s","args":%s}' "$id" "$name" "$args" > "$f"
@@ -95,19 +150,37 @@ logs() {
 }
 
 runtests() {
+  "$ROOT/scripts/lint-logging.sh" && "$ROOT/scripts/lint-controls.sh" || return 1
   (cd "$ROOT" && xcodegen generate --quiet)
   local log="$ROOT/build/logs/test.log"
   set +e
   xcodebuild -project "$ROOT/Volocal.xcodeproj" -scheme Volocal -destination "id=$DEVICE" \
-    -derivedDataPath "$DERIVED" -allowProvisioningUpdates "$@" test >"$log" 2>&1
+    -configuration Debug -derivedDataPath "$DERIVED" -allowProvisioningUpdates "$@" test >"$log" 2>&1
   local rc=$?
   set -e
   grep -E "Test Case .*(passed|failed)|error:|Executed [0-9]+ test|TEST (SUCCEEDED|FAILED)|✔|✘|Test run with" "$log" | tail -80
+  # 0 executed tests is a failure, never a silent pass (filter typo, host never launched, ...).
+  local executed
+  executed=$(grep -oE "Executed [0-9]+ tests?" "$log" | tail -1 | grep -oE "[0-9]+" || echo 0)
+  if [ "$rc" -eq 0 ] && [ "${executed:-0}" -eq 0 ]; then
+    echo "TEST FAILURE: build succeeded but 0 tests were executed (see $log)"; return 2
+  fi
   return $rc
 }
 
+pulllogs() {  # [local-subdir]
+  local dest="$EVIDENCE/${1:-logs}"
+  rm -rf "$dest"; mkdir -p "$dest"
+  copy_from "Documents/harness/logs" "$dest" && echo "$dest"
+}
+
 sub="${1:-}"; shift || true
+case "$sub" in deploy|test|cmd|state|shot|logs|logpull) preflight ;; esac
 case "$sub" in
+  lockstate) preflight; echo unlocked ;;
+  logpull) pulllogs "$@" ;;
+  lock-verdict) lock_verdict "$1" ;;       # unit-test hooks
+  derive-timeout) derive_timeout "$1" "$2" ;;
   build) build ;;
   install) install ;;
   launch) launch "$@" ;;

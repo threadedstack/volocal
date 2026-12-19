@@ -854,3 +854,5 @@ Verdict key as before. All 26 findings are REAL except where noted; fixes live i
 | 26 | Offline regression proof only at X01 | REAL | R3-26: offline kill moved to H01, standing offline-boot check in the STD cycle; X01 keeps Caches-wipe/disk-fill/full-conversation |
 
 Notes: none rejected; #20 merged into #2 and #23's mechanism claim is treated as unverified-but-safe-to-design-around. Spec updated to rev 3.2 (memory/thermal paragraph).
+
+**H01 implementation notes (done).** Evidence: `docs/ai/evidence/H01/README.md`. Deviations: LFM2.5 1.2B stands in for 2.6B; XCUITest probe fails (UI Automation off on the device, recorded); re-delivered command ids are ignored because `devicectl copy to` may report failure after delivery; app launch args need `--` in devicectl.

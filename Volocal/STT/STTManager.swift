@@ -3,7 +3,7 @@ import AVFoundation
 import FluidAudio
 import os
 
-private let logger = Logger(subsystem: VLog.subsystem, category: "stt")
+private let logger = VLog.logger("stt")
 
 /// Wraps FluidAudio's StreamingEouAsrManager for real-time speech-to-text
 /// with native end-of-utterance detection on Apple Neural Engine.

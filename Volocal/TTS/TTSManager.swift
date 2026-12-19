@@ -3,7 +3,7 @@ import AVFoundation
 import FluidAudio
 import os
 
-private let logger = Logger(subsystem: VLog.subsystem, category: "tts")
+private let logger = VLog.logger("tts")
 
 /// Wraps FluidAudio's PocketTtsManager for on-device streaming text-to-speech.
 /// Uses SharedAudioEngine for audio output instead of creating its own AVAudioEngine.

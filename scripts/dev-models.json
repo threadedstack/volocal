@@ -1,0 +1,11 @@
+{
+  "_comment": "Dev-only GGUFs fetched ON the phone by `fetch_model` (R3-1) for per-architecture validation before the catalog exists. sha256 = HF tree lfs oid. LFM2.5-1.2B-Instruct (lfm2 arch, 731 MB) stands in for the 2.6B variant to keep the resident budget small; the arch is what matters.",
+  "models": [
+    {"name": "gemma3-1b", "arch": "gemma3", "repo": "unsloth/gemma-3-1b-it-GGUF", "file": "gemma-3-1b-it-Q4_K_M.gguf",
+     "size": 806058272, "sha256": "8270790f3ab69fdfe860b7b64008d9a19986d8df7e407bb018184caa08798ebd"},
+    {"name": "llama32-1b", "arch": "llama", "repo": "unsloth/Llama-3.2-1B-Instruct-GGUF", "file": "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+     "size": 807694368, "sha256": "3f5a22426976ab26cfe84dba63c1d08391717abb1af893e10f1b2968d862dcc1"},
+    {"name": "lfm25-1.2b", "arch": "lfm2", "repo": "LiquidAI/LFM2.5-1.2B-Instruct-GGUF", "file": "LFM2.5-1.2B-Instruct-Q4_K_M.gguf",
+     "size": 730895168, "sha256": "b1b3de114215d9507409a662a501a631095a479a419584e8a2ded6304b19b4f5"}
+  ]
+}

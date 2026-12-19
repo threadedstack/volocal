@@ -6,7 +6,18 @@ options:
   xcodeVersion: "16.0"
   generateEmptyDirectories: true
 
+configs:
+  Debug: debug
+  Perf: debug      # optimised Debug-flavoured configuration (keeps the DEBUG harness); R3-18
+  Release: release
+
 settings:
+  configs:
+    Perf:
+      SWIFT_OPTIMIZATION_LEVEL: -O
+      GCC_OPTIMIZATION_LEVEL: s
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG PERF"
+      ENABLE_TESTABILITY: YES
   base:
     SWIFT_VERSION: "5.9"
     ENABLE_USER_SCRIPT_SANDBOXING: false
@@ -78,13 +89,33 @@ targets:
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/Volocal.app/Volocal
         BUNDLE_LOADER: $(TEST_HOST)
 
+  VolocalUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: VolocalUITests
+    dependencies:
+      - target: Volocal
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.threadedstack.volocal.uitests
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: 592V279XBW
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Volocal
+
 schemes:
   Volocal:
     build:
       targets:
         Volocal: all
         VolocalTests: [test]
+        VolocalUITests: [test]
+    run:
+      config: Debug
     test:
+      config: Debug
       targets:
         - VolocalTests
+        - VolocalUITests
       gatherCoverageData: false

@@ -1,0 +1,436 @@
+#if DEBUG
+import CryptoKit
+import Foundation
+import OSLog
+import UIKit
+
+private let logger = VLog.logger("harness")
+
+/// H01 commands: UI driver, recorders, lock status, disk, offline/network probes, logging probe,
+/// model fetch. All timing is measured in-app with monotonic timestamps (`FileLogSink.monotonicMs`).
+@MainActor
+enum HarnessCommandsCore {
+    private static var installed = false
+    static let fetcher = DevModelFetcher()
+
+    static func install(pipeline: VoicePipeline) {
+        guard !installed else { return }
+        installed = true
+        let h = Harness.shared
+
+        h.registerState("net") {
+            ["offline": OfflineGuard.shared.enabled,
+             "blockedAttempts": OfflineGuard.shared.blockedAttempts,
+             "blockedHosts": OfflineGuard.shared.blockedHosts] as [String: Any]
+        }
+        h.registerState("ui") { ["controls": UIActionRegistry.shared.tree()] }
+        h.registerState("fetch") { fetcher.snapshot() }
+
+        // MARK: UI driver
+        h.register("ui_action") { args in
+            guard let id = args["id"] as? String else { throw HarnessError("missing id") }
+            try UIActionRegistry.shared.perform(id: id)
+            return ["id": id, "performedAtMs": FileLogSink.monotonicMs()]
+        }
+        h.register("ui_set_text") { args in
+            guard let id = args["id"] as? String, let text = args["text"] as? String else { throw HarnessError("missing id/text") }
+            try UIActionRegistry.shared.setText(id: id, text: text)
+            return ["id": id, "length": text.count]
+        }
+        h.register("ui_tree") { _ in UIActionRegistry.shared.tree() }
+
+        // MARK: Readiness / lock
+        h.register("wait_ready") { args in
+            let timeout = (args["timeout"] as? Double) ?? 120
+            let start = FileLogSink.monotonicMs()
+            let deadline = Date().addingTimeInterval(timeout)
+            while Date() < deadline {
+                if pipeline.isReady {
+                    return ["ready": true, "waitedMs": FileLogSink.monotonicMs() - start,
+                            "blockedAttempts": OfflineGuard.shared.blockedAttempts]
+                }
+                try await Task.sleep(for: .milliseconds(100))
+            }
+            throw HarnessError("timeout waiting for pipeline ready; status=\(pipeline.loadingStatus ?? "-") error=\(pipeline.currentError ?? "-")")
+        }
+        h.register("lock_status") { _ in
+            let app = UIApplication.shared
+            let scenes = app.connectedScenes.map { scene -> String in
+                switch scene.activationState {
+                case .foregroundActive: return "foregroundActive"
+                case .foregroundInactive: return "foregroundInactive"
+                case .background: return "background"
+                case .unattached: return "unattached"
+                @unknown default: return "unknown"
+                }
+            }
+            let appState: String
+            switch app.applicationState {
+            case .active: appState = "active"
+            case .inactive: appState = "inactive"
+            case .background: appState = "background"
+            @unknown default: appState = "unknown"
+            }
+            return ["applicationState": appState, "scenePhases": scenes,
+                    "protectedDataAvailable": app.isProtectedDataAvailable,
+                    "isIdleTimerDisabled": app.isIdleTimerDisabled]
+        }
+
+        // MARK: Disk
+        h.register("disk_free") { _ in try diskFree() }
+
+        // MARK: Recorders
+        h.register("record_state") { args in
+            let seconds = (args["seconds"] as? Double) ?? 3
+            let intervalMs = max((args["intervalMs"] as? Double) ?? 100, 1)
+            let keys = (args["keys"] as? [String]) ?? ["pipeline.state"]
+            return try await recordState(seconds: seconds, intervalMs: intervalMs, keys: keys)
+        }
+        h.register("audio_levels") { args in
+            let sampleMs = (args["sampleMs"] as? Double) ?? 3000
+            let intervalMs = max((args["intervalMs"] as? Double) ?? 100, 1)
+            return try await recordAudioLevels(pipeline: pipeline, sampleMs: sampleMs, intervalMs: intervalMs)
+        }
+        h.register("inject_burst") { args in
+            guard let texts = args["texts"] as? [String], !texts.isEmpty else { throw HarnessError("missing texts") }
+            guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
+            let gapMs = (args["gapMs"] as? Double) ?? 0
+            var stamps: [[String: Any]] = []
+            for (i, text) in texts.enumerated() {
+                stamps.append(["i": i, "text": text, "atMs": FileLogSink.monotonicMs()])
+                pipeline.debugInjectUtterance(text)
+                if gapMs > 0, i < texts.count - 1 { try await Task.sleep(for: .milliseconds(gapMs)) }
+            }
+            return ["injected": stamps]
+        }
+        // Scheduled in-app action (timing never depends on a Mac round trip).
+        h.register("cancel_after") { args in
+            guard let ms = args["ms"] as? Double, let cmd = args["cmd"] as? String else { throw HarnessError("missing ms/cmd") }
+            let inner = (args["args"] as? [String: Any]) ?? [:]
+            let scheduled = FileLogSink.monotonicMs()
+            let id = h.startJob(cmd: "__delayed", args: ["ms": ms, "cmd": cmd, "args": inner])
+            return ["job": id, "scheduledAtMs": scheduled, "fireAtMs": scheduled + ms]
+        }
+        h.register("__delayed") { args in
+            let ms = (args["ms"] as? Double) ?? 0
+            let cmd = (args["cmd"] as? String) ?? ""
+            try await Task.sleep(for: .milliseconds(ms))
+            let firedAt = FileLogSink.monotonicMs()
+            let r = await h.execute(id: "delayed-\(cmd)-\(UUID().uuidString.prefix(6))", cmd: cmd, args: (args["args"] as? [String: Any]) ?? [:])
+            if (r["ok"] as? Bool) == false { throw HarnessError("delayed \(cmd) failed: \(r["error"] ?? "?")") }
+            return ["firedAtMs": firedAt, "inner": Harness.jsonSafe(r)]
+        }
+
+        // MARK: Logging probe: a `.public` field must be readable from OSLogStore AND the file sink
+        h.register("log_probe") { _ in
+            let token = "probe-\(UUID().uuidString.prefix(8).lowercased())"
+            logger.info("[probe] public_field=\(token)")
+            FileLogSink.shared.flush()
+            let fileText = (try? String(contentsOf: FileLogSink.shared.fileURL, encoding: .utf8)) ?? ""
+            let inFile = fileText.contains("public_field=\(token)")
+            var osLogLine: String?
+            let deadline = Date().addingTimeInterval(5)
+            while osLogLine == nil, Date() < deadline {
+                let store = try OSLogStore(scope: .currentProcessIdentifier)
+                let pos = store.position(date: Date().addingTimeInterval(-30))
+                let pred = NSPredicate(format: "subsystem == %@ AND category == %@", VLog.subsystem, "harness")
+                for case let e as OSLogEntryLog in try store.getEntries(at: pos, matching: pred) where e.composedMessage.contains(token) {
+                    osLogLine = e.composedMessage
+                }
+                if osLogLine == nil { try await Task.sleep(for: .milliseconds(250)) }
+            }
+            return ["token": token, "inFileSink": inFile, "inOSLogStore": osLogLine != nil,
+                    "osLogLine": osLogLine ?? "", "launchID": FileLogSink.shared.launchID,
+                    "file": "harness/logs/\(FileLogSink.shared.fileURL.lastPathComponent)"]
+        }
+        h.register("log_flush") { _ in FileLogSink.shared.flush(); return FileLogSink.shared.stats }
+
+        // MARK: Network (offline kill probe)
+        h.register("net_probe") { args in
+            let url = URL(string: (args["url"] as? String) ?? "https://huggingface.co/robots.txt")!
+            let before = OfflineGuard.shared.blockedAttempts
+            func attempt(_ session: URLSession) async -> String {
+                var req = URLRequest(url: url); req.timeoutInterval = 10
+                do {
+                    let (_, resp) = try await session.data(for: req)
+                    return "ok status=\((resp as? HTTPURLResponse)?.statusCode ?? -1)"
+                } catch { return "error \((error as? URLError)?.code.rawValue ?? 0) \(error.localizedDescription)" }
+            }
+            let shared = await attempt(.shared)
+            let custom = await attempt(URLSession(configuration: .default))
+            let ephemeral = await attempt(URLSession(configuration: .ephemeral))
+            return ["shared": shared, "defaultConfig": custom, "ephemeralConfig": ephemeral,
+                    "blockedDelta": OfflineGuard.shared.blockedAttempts - before,
+                    "blockedHosts": OfflineGuard.shared.blockedHosts]
+        }
+
+        // MARK: Dev model fetch (R3-1)
+        h.register("fetch_model") { args in
+            guard let urlString = args["url"] as? String, let url = URL(string: urlString) else { throw HarnessError("missing/invalid url") }
+            guard let dest = args["dest"] as? String else { throw HarnessError("missing dest") }
+            let expected = (args["expectedSize"] as? Int64) ?? (args["expectedSize"] as? Int).map(Int64.init)
+            return try await fetcher.fetch(url: url, dest: dest, expectedSize: expected)
+        }
+        h.register("list_dev_models") { _ in
+            let dir = DevModelFetcher.devModelsDir
+            let files = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.fileSizeKey])) ?? []
+            return files.map { ["name": $0.lastPathComponent,
+                                "bytes": (try? $0.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0] as [String: Any] }
+        }
+        h.register("delete_dev_model") { args in
+            guard let dest = args["dest"] as? String else { throw HarnessError("missing dest") }
+            let url = try DevModelFetcher.destination(dest)
+            try FileManager.default.removeItem(at: url)
+            return "deleted"
+        }
+    }
+
+    // MARK: - Helpers
+
+    static func diskFree() throws -> [String: Any] {
+        var st = statfs()
+        let path = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].path
+        guard statfs(path, &st) == 0 else { throw HarnessError("statfs failed errno=\(errno)") }
+        let bs = UInt64(st.f_bsize)
+        let free = UInt64(st.f_bavail) * bs
+        let total = UInt64(st.f_blocks) * bs
+        return ["freeBytes": free, "totalBytes": total, "freeMB": free / 1_048_576, "freeGB": Double(free) / 1_073_741_824]
+    }
+
+    static func recordState(seconds: Double, intervalMs: Double, keys: [String]) async throws -> [String: Any] {
+        let h = Harness.shared
+        let start = FileLogSink.monotonicMs()
+        let end = start + seconds * 1000
+        var samples: [[String: Any]] = []
+        var i = 0
+        while samples.count < 20_000 {
+            let target = start + Double(i) * intervalMs
+            if target > end { break }
+            let wait = target - FileLogSink.monotonicMs()
+            if wait > 0 { try await Task.sleep(for: .milliseconds(wait)) }
+            let t = FileLogSink.monotonicMs()
+            var values: [String: Any] = [:]
+            for k in keys { values[k] = h.stateValue(forKey: k) }
+            samples.append(["tMs": t - start, "monoMs": t, "values": Harness.jsonSafe(values)])
+            i += 1
+        }
+        return seriesSummary(samples: samples, requestedIntervalMs: intervalMs, start: start, extra: ["keys": keys])
+    }
+
+    static func recordAudioLevels(pipeline: VoicePipeline, sampleMs: Double, intervalMs: Double) async throws -> [String: Any] {
+        let bridge = pipeline.sharedAudio.bridge
+        let start = FileLogSink.monotonicMs()
+        var samples: [[String: Any]] = []
+        var i = 0
+        let startTaps = bridge.inputTapCount
+        var peakIn: Float = 0, peakOut: Float = 0, sumIn: Float = 0, sumOut: Float = 0
+        while samples.count < 20_000 {
+            let target = start + Double(i) * intervalMs
+            if target > start + sampleMs { break }
+            let wait = target - FileLogSink.monotonicMs()
+            if wait > 0 { try await Task.sleep(for: .milliseconds(wait)) }
+            let t = FileLogSink.monotonicMs()
+            let inRMS = bridge.inputRMS
+            let outRMS = bridge.isSpeaking ? bridge.outputRMS : 0
+            peakIn = max(peakIn, inRMS); peakOut = max(peakOut, outRMS)
+            sumIn += inRMS; sumOut += outRMS
+            samples.append(["tMs": t - start, "monoMs": t, "inRMS": inRMS, "outRMS": outRMS,
+                            "speaking": bridge.isSpeaking, "tapCount": bridge.inputTapCount])
+            i += 1
+        }
+        let n = Float(max(samples.count, 1))
+        let elapsedS = (FileLogSink.monotonicMs() - start) / 1000
+        return seriesSummary(samples: samples, requestedIntervalMs: intervalMs, start: start, extra: [
+            "peakIn": peakIn, "peakOut": peakOut, "meanIn": sumIn / n, "meanOut": sumOut / n,
+            "tapsPerSecond": Double(bridge.inputTapCount - startTaps) / max(elapsedS, 0.001),
+            "outputBuffersScheduled": bridge.outputBuffersScheduled,
+        ])
+    }
+
+    private static func seriesSummary(samples: [[String: Any]], requestedIntervalMs: Double, start: Double,
+                                      extra: [String: Any]) -> [String: Any] {
+        let ts = samples.compactMap { $0["monoMs"] as? Double }
+        var deltas: [Double] = []
+        for (a, b) in zip(ts, ts.dropFirst()) { deltas.append(b - a) }
+        var out: [String: Any] = extra
+        out["count"] = samples.count
+        out["startMs"] = start
+        out["requestedIntervalMs"] = requestedIntervalMs
+        out["meanIntervalMs"] = deltas.isEmpty ? 0 : deltas.reduce(0, +) / Double(deltas.count)
+        out["maxIntervalMs"] = deltas.max() ?? 0
+        out["monotonic"] = zip(ts, ts.dropFirst()).allSatisfy { $0 < $1 }
+        out["samples"] = samples
+        return out
+    }
+}
+
+/// Chunked `URLSessionDataDelegate` download to `Documents/models/dev/<dest>` with streaming
+/// SHA-256 (CryptoKit). Resumes from `<dest>.part` with a Range request when present.
+final class DevModelFetcher: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+    static var devModelsDir: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("models/dev", isDirectory: true)
+    }
+
+    static func destination(_ dest: String) throws -> URL {
+        guard !dest.isEmpty, !dest.contains(".."), !dest.hasPrefix("/") else { throw HarnessError("invalid dest '\(dest)'") }
+        return devModelsDir.appendingPathComponent(dest)
+    }
+
+    private struct Active {
+        var dest: String
+        var expected: Int64?
+        var handle: FileHandle
+        var hasher: SHA256
+        var bytes: Int64 = 0
+        var resumedFrom: Int64 = 0
+        var total: Int64 = 0
+        var startMs: Double
+        var failure: Error?
+        var statusOK = true
+        var statusCode = 0
+        var continuation: CheckedContinuation<Void, Error>?
+        var partURL: URL
+    }
+
+    private let lock = NSLock()
+    private var active: [Int: Active] = [:]       // by task identifier
+    private lazy var session: URLSession = {
+        let c = URLSessionConfiguration.default
+        c.timeoutIntervalForRequest = 60
+        c.timeoutIntervalForResource = 3600 * 3
+        let q = OperationQueue(); q.maxConcurrentOperationCount = 1
+        return URLSession(configuration: c, delegate: self, delegateQueue: q)
+    }()
+
+    func snapshot() -> [String: Any] {
+        lock.lock(); defer { lock.unlock() }
+        return ["active": active.values.map { ["dest": $0.dest, "bytes": $0.bytes + $0.resumedFrom, "total": $0.total] as [String: Any] }]
+    }
+
+    private var inFlight = Set<String>()
+
+    /// Streams the existing partial through SHA-256 off the main actor.
+    private static func hashPartial(_ part: URL) throws -> (SHA256, Int64) {
+        var hasher = SHA256(); var n: Int64 = 0
+        let r = try FileHandle(forReadingFrom: part)
+        defer { try? r.close() }
+        while let d = try r.read(upToCount: 1 << 20), !d.isEmpty { hasher.update(data: d); n += Int64(d.count) }
+        return (hasher, n)
+    }
+
+    func fetch(url: URL, dest: String, expectedSize: Int64?) async throws -> [String: Any] {
+        let final = try Self.destination(dest)
+        lock.lock()
+        let inserted = inFlight.insert(dest).inserted
+        lock.unlock()
+        guard inserted else { throw HarnessError("fetch already in flight for '\(dest)'") }
+        defer { lock.lock(); inFlight.remove(dest); lock.unlock() }
+        let part = final.appendingPathExtension("part")
+        try FileManager.default.createDirectory(at: final.deletingLastPathComponent(), withIntermediateDirectories: true)
+        var hasher = SHA256()
+        var resumed: Int64 = 0
+        if FileManager.default.fileExists(atPath: part.path) {
+            // Re-hash the existing partial so the final digest covers the whole file.
+            (hasher, resumed) = try await Task.detached { try Self.hashPartial(part) }.value
+            if let expected = expectedSize, resumed == expected {
+                // Partial is already complete: finalise without a (416-prone) Range request.
+                let sha = hasher.finalize().map { String(format: "%02x", $0) }.joined()
+                if FileManager.default.fileExists(atPath: final.path) { try FileManager.default.removeItem(at: final) }
+                try FileManager.default.moveItem(at: part, to: final)
+                logger.info("[fetch] partial already complete dest=\(dest) bytes=\(resumed) sha256=\(sha)")
+                return ["bytes": resumed, "sha256": sha, "mbps": 0.0, "seconds": 0.0, "resumedFrom": resumed,
+                        "path": "models/dev/\(dest)", "finishedAtMs": FileLogSink.monotonicMs()]
+            }
+        } else {
+            guard FileManager.default.createFile(atPath: part.path, contents: nil) else { throw HarnessError("cannot create \(part.path)") }
+        }
+        let handle = try FileHandle(forWritingTo: part)
+        try handle.seekToEnd()
+        var req = URLRequest(url: url)
+        if resumed > 0 { req.setValue("bytes=\(resumed)-", forHTTPHeaderField: "Range") }
+        let task = session.dataTask(with: req)
+        let startMs = FileLogSink.monotonicMs()
+        logger.info("[fetch] start dest=\(dest) resumedFrom=\(resumed) expected=\(expectedSize ?? -1)")
+        do {
+            try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
+                lock.lock()
+                active[task.taskIdentifier] = Active(dest: dest, expected: expectedSize, handle: handle, hasher: hasher,
+                                                     resumedFrom: resumed, startMs: startMs, continuation: cont, partURL: part)
+                lock.unlock()
+                task.resume()
+            }
+        } catch {
+            lock.lock(); let st = active.removeValue(forKey: task.taskIdentifier); lock.unlock()
+            try? st?.handle.close()
+            logger.error("[fetch] failed dest=\(dest) error=\(error.localizedDescription); .part kept")
+            throw error
+        }
+        lock.lock()
+        guard let st = active.removeValue(forKey: task.taskIdentifier) else { lock.unlock(); throw HarnessError("fetch state lost") }
+        lock.unlock()
+        try? st.handle.close()
+        let totalBytes = st.bytes + st.resumedFrom
+        if let expected = expectedSize, totalBytes != expected {
+            throw HarnessError("size mismatch: got \(totalBytes) expected \(expected); .part kept for resume")
+        }
+        let sha = st.hasher.finalize().map { String(format: "%02x", $0) }.joined()
+        if FileManager.default.fileExists(atPath: final.path) { try FileManager.default.removeItem(at: final) }
+        try FileManager.default.moveItem(at: part, to: final)
+        let seconds = max((FileLogSink.monotonicMs() - startMs) / 1000, 0.001)
+        let mbps = Double(st.bytes) / 1_048_576 / seconds
+        logger.info("[fetch] done dest=\(dest) bytes=\(totalBytes) sha256=\(sha) mbps=\(String(format: "%.1f", mbps))")
+        return ["bytes": totalBytes, "sha256": sha, "mbps": mbps, "seconds": seconds,
+                "resumedFrom": st.resumedFrom, "path": "models/dev/\(dest)", "finishedAtMs": FileLogSink.monotonicMs()]
+    }
+
+    // MARK: URLSessionDataDelegate
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
+                    completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
+        lock.lock()
+        let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+        if var a = active[dataTask.taskIdentifier] {
+            a.statusCode = code
+            a.total = response.expectedContentLength > 0 ? response.expectedContentLength + a.resumedFrom : 0
+            if code == 200 && a.resumedFrom > 0 {
+                // Server ignored Range: restart from zero.
+                try? a.handle.truncate(atOffset: 0)
+                a.hasher = SHA256(); a.resumedFrom = 0
+            }
+            a.statusOK = (code == 200 || code == 206)
+            active[dataTask.taskIdentifier] = a
+            lock.unlock()
+            completionHandler(a.statusOK ? .allow : .cancel)
+        } else {
+            lock.unlock()
+            completionHandler(.cancel)
+        }
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+        lock.lock()
+        guard var a = active[dataTask.taskIdentifier] else { lock.unlock(); return }
+        do {
+            try a.handle.write(contentsOf: data)
+            a.hasher.update(data: data)
+            a.bytes += Int64(data.count)
+        } catch {
+            a.failure = error      // ENOSPC etc.: stop the transfer, keep .part
+            dataTask.cancel()
+        }
+        active[dataTask.taskIdentifier] = a
+        lock.unlock()
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        lock.lock()
+        guard var a = active[task.taskIdentifier], let cont = a.continuation else { lock.unlock(); return }
+        a.continuation = nil
+        let failure: Error? = a.failure ?? (a.statusOK ? error : HarnessError("HTTP status \(a.statusCode)"))
+        active[task.taskIdentifier] = a
+        lock.unlock()
+        if let failure { cont.resume(throwing: failure) } else { cont.resume() }
+    }
+}
+#endif

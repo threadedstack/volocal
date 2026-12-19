@@ -11,6 +11,7 @@ enum HarnessCommands {
         guard !installed else { return }
         installed = true
         let h = Harness.shared
+        HarnessCommandsCore.install(pipeline: pipeline)
 
         h.registerState("models") {
             var out: [String: Any] = ["allReady": modelManager.allModelsReady]

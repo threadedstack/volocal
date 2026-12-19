@@ -77,6 +77,7 @@ struct PipelineView: View {
                                 .foregroundStyle(.white)
                         }
                     }
+                    .harnessControl(id: "pipeline.mic") { pipeline.toggleListening() }
                     .shadow(color: buttonColor.opacity(0.4), radius: pipeline.state == .listening ? 12 : 0)
                     .animation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true), value: pipeline.state == .listening)
                 }
@@ -91,6 +92,7 @@ struct PipelineView: View {
                         Image(systemName: "arrow.counterclockwise")
                     }
                     .disabled(pipeline.conversationHistory.isEmpty)
+                    .harnessControl(id: "pipeline.reset") { pipeline.resetChat() }
                 }
             }
         }

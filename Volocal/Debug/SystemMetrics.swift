@@ -2,7 +2,7 @@ import Foundation
 import Metal
 import os
 
-private let logger = Logger(subsystem: VLog.subsystem, category: "metrics")
+private let logger = VLog.logger("metrics")
 
 /// Tracks app memory, GPU memory, CPU usage, and thermal state in real time.
 @MainActor
@@ -41,7 +41,7 @@ final class SystemMetrics: ObservableObject {
         lastSnapshotMemory = Self.appMemoryMB()
         componentMemory[component] = -1
         let snap = lastSnapshotMemory
-        logger.info("[\(component)] loading... snapshot: \(snap, format: .fixed(precision: 1)) MB")
+        logger.info("[\(component)] loading... snapshot: \(String(format: "%.1f", snap)) MB")
     }
 
     func endTracking(_ component: String) {
@@ -49,7 +49,7 @@ final class SystemMetrics: ObservableObject {
         let delta = mem - lastSnapshotMemory
         componentMemory[component] = max(0, delta)
         lastSnapshotMemory = mem
-        logger.info("[\(component)] loaded. delta: \(delta, format: .fixed(precision: 1)) MB, total app: \(mem, format: .fixed(precision: 1)) MB")
+        logger.info("[\(component)] loaded. delta: \(String(format: "%.1f", delta)) MB, total app: \(String(format: "%.1f", mem)) MB")
     }
 
     func clearTracking(_ component: String) {

@@ -2,7 +2,7 @@ import Foundation
 import Combine
 import os
 
-private let logger = Logger(subsystem: VLog.subsystem, category: "pipeline")
+private let logger = VLog.logger("pipeline")
 
 /// Orchestrates the full voice pipeline: STT -> LLM -> TTS
 /// Listens for completed utterances from STT, generates LLM responses,
