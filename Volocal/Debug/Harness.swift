@@ -26,11 +26,15 @@ final class Harness {
 
     private var handlers: [String: Handler] = [:]
     private var stateProviders: [String: @MainActor () -> Any] = [:]
-    private var pollTask: Task<Void, Never>?
     private let launchDate = Date()
     private(set) var inflight: [String: String] = [:]   // id -> cmd
     private var jobs: [String: Job] = [:]
-    private var seenIDs: Set<String> = []                // command ids already accepted (see drainInbox)
+    /// Reads the inbox off the main thread, dedupes ids (bounded) and publishes `status.json`.
+    let pump: InboxPump
+    private var heartbeatTask: Task<Void, Never>?
+    /// Finished jobs are kept for `await`/`jobs` only this long / this many (running jobs are never pruned).
+    static let maxFinishedJobs = 32
+    static let finishedJobTTL: TimeInterval = 600
     private var pendingOutbox: [String: Data] = [:]      // results whose write failed (ENOSPC); retried each poll
 
     /// True when running as the host app of `VolocalTests`: the app must not load models or
@@ -66,6 +70,7 @@ final class Harness {
         root = docs.appendingPathComponent("harness", isDirectory: true)
         inbox = root.appendingPathComponent("inbox", isDirectory: true)
         outbox = root.appendingPathComponent("outbox", isDirectory: true)
+        pump = InboxPump(inbox: inbox, statusURL: root.appendingPathComponent("status.json"))
         for dir in [inbox, outbox] {
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         }
@@ -82,49 +87,44 @@ final class Harness {
     }
 
     func start() {
-        guard pollTask == nil else { return }
+        guard heartbeatTask == nil else { return }
         // Unattended device sessions must never hit auto-lock (devicectl can't unlock).
         UIApplication.shared.isIdleTimerDisabled = true
         logger.info("[harness] started launch=\(FileLogSink.shared.launchID) root=\(self.root.path)")
         cleanOutbox()
-        pollTask = Task { [weak self] in
+        // The inbox pump runs on its own thread: a handler that blocks the main thread cannot stall it
+        // (it keeps accepting commands, deduping and publishing `status.json` with `mainBlocked`).
+        pump.start { [weak self] id, cmd, args in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.pump.markStarted(id)
+                let response = await self.execute(id: id, cmd: cmd, args: args.value)
+                self.writeOutbox(id: id, response: response)
+            }
+        }
+        heartbeatTask = Task { [weak self] in
             while !Task.isCancelled {
-                self?.drainInbox()
-                self?.retryPendingOutbox()
+                guard let self else { return }
+                self.pump.mainTick(jobs: self.jobs.count, runningJobs: self.jobs.values.filter { $0.response == nil }.count)
+                self.pruneJobs()
+                self.retryPendingOutbox()
                 try? await Task.sleep(for: .milliseconds(100))
             }
         }
     }
 
-    // MARK: - Inbox processing
-
-    private func drainInbox() {
-        guard let files = try? FileManager.default.contentsOfDirectory(at: inbox, includingPropertiesForKeys: nil) else { return }
-        for file in files.filter({ $0.pathExtension == "json" }).sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
-            let data = try? Data(contentsOf: file)
-            try? FileManager.default.removeItem(at: file)
-            guard let data,
-                  let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let cmd = obj["cmd"] as? String else {
-                logger.error("[harness] bad command file \(file.lastPathComponent)")
-                continue
-            }
-            let id = obj["id"] as? String ?? file.deletingPathExtension().lastPathComponent
-            let args = obj["args"] as? [String: Any] ?? [:]
-            // `devicectl copy to` can report failure after delivering the file, and device.sh then
-            // retries; a re-delivered id must never run the command twice.
-            guard seenIDs.insert(id).inserted else {
-                logger.warning("[harness] duplicate delivery ignored id=\(id) cmd=\(cmd)")
-                continue
-            }
-            // One Task per command: a long command never delays the next one.
-            Task { [weak self] in
-                guard let self else { return }
-                let response = await self.execute(id: id, cmd: cmd, args: args)
-                self.writeOutbox(id: id, response: response)
-            }
-        }
+    /// Drops finished jobs older than `finishedJobTTL` and beyond the newest `maxFinishedJobs`.
+    @discardableResult
+    func pruneJobs(maxFinished: Int = Harness.maxFinishedJobs, ttl: TimeInterval = Harness.finishedJobTTL,
+                   nowMs: Double = FileLogSink.monotonicMs()) -> Int {
+        let finished = jobs.values.filter { $0.finishedMs != nil }.sorted { ($0.finishedMs ?? 0) > ($1.finishedMs ?? 0) }
+        var drop: [String] = []
+        for (i, j) in finished.enumerated() where i >= maxFinished || nowMs - (j.finishedMs ?? nowMs) > ttl * 1000 { drop.append(j.id) }
+        for id in drop { jobs[id] = nil }
+        return drop.count
     }
+
+    var jobCount: Int { jobs.count }
 
     /// Runs one command and builds its response (also used by `cancel_after` and jobs).
     func execute(id: String, cmd: String, args: [String: Any]) async -> [String: Any] {
@@ -187,6 +187,7 @@ final class Harness {
             let response = await self.execute(id: id, cmd: cmd, args: args)
             self.jobs[id]?.response = response
             self.jobs[id]?.finishedMs = FileLogSink.monotonicMs()
+            self.pruneJobs()
         }
         jobs[id] = job
         return id
@@ -252,6 +253,13 @@ final class Harness {
             guard let id = args["id"] as? String else { throw HarnessError("missing id") }
             return try await self.awaitJob(id: id, timeout: (args["timeout"] as? Double) ?? 60)
         }
+        register("harness_stats") { [unowned self] _ in self.pump.snapshot().merging(["jobs": self.jobs.count]) { a, _ in a } }
+        // Deliberately blocks the main thread (test/diagnostic for the off-main inbox pump).
+        register("block_main") { args in
+            let ms = (args["ms"] as? Double) ?? 1000
+            Thread.sleep(forTimeInterval: ms / 1000)
+            return ["blockedMs": ms]
+        }
         register("jobs") { [unowned self] _ in self.jobSummaries }
 
         // Writes outbox/<name>.png from the key window.
@@ -300,7 +308,7 @@ final class Harness {
         ["id": FileLogSink.shared.launchID, "config": Self.buildConfig,
          "offline": OfflineGuard.shared.enabled, "testHost": Self.isTestHost,
          "inflight": inflight.values.sorted(), "logSink": FileLogSink.shared.stats,
-         "pendingOutbox": pendingOutbox.count]
+         "pendingOutbox": pendingOutbox.count, "jobs": jobs.count, "pump": pump.snapshot()]
     }
 
     /// Resolves a single state key like `pipeline.state` or `models.downloads[0].progress`
@@ -348,6 +356,132 @@ final class Harness {
             .first { $0.isKeyWindow } ?? UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .flatMap(\.windows).first
+    }
+}
+
+/// Bounded FIFO set of command ids: the oldest id is evicted at `capacity`, so memory stays flat
+/// however many commands a long session runs (redelivery windows are seconds, capacity is thousands).
+struct BoundedIDSet {
+    let capacity: Int
+    private var members: Set<String> = []
+    private var order: [String] = []
+    private var head = 0
+    init(capacity: Int) { self.capacity = max(1, capacity) }
+    var count: Int { members.count }
+    mutating func insert(_ id: String) -> Bool {
+        guard members.insert(id).inserted else { return false }
+        order.append(id)
+        while members.count > capacity {
+            members.remove(order[head]); head += 1
+            if head > 256 && head * 2 > order.count { order.removeFirst(head); head = 0 }
+        }
+        return true
+    }
+}
+
+struct UncheckedArgs: @unchecked Sendable { let value: [String: Any] }
+
+/// Polls `inbox/` on a dedicated background task (never the main actor), dedupes ids and hands each
+/// command to the main actor without awaiting it. Publishes `status.json` so the Mac side can tell
+/// "main thread blocked" from "harness dead".
+final class InboxPump: @unchecked Sendable {
+    typealias Deliver = @Sendable (_ id: String, _ cmd: String, _ args: UncheckedArgs) -> Void
+    private let inbox: URL
+    private let statusURL: URL
+    private let lock = NSLock()
+    private var seen: BoundedIDSet
+    private var accepted = 0
+    private var duplicates = 0
+    private var started = 0
+    private var queued: [String: Double] = [:]      // id -> monotonic ms accepted, not yet started on main
+    private var lastMainTickMs = FileLogSink.monotonicMs()
+    private var jobs = 0
+    private var runningJobs = 0
+    private var task: Task<Void, Never>?
+    var pollIntervalMs: UInt64 = 100
+
+    init(inbox: URL, statusURL: URL, seenCapacity: Int = 1024) {
+        self.inbox = inbox
+        self.statusURL = statusURL
+        self.seen = BoundedIDSet(capacity: seenCapacity)
+    }
+
+    func start(deliver: @escaping Deliver) {
+        lock.lock(); defer { lock.unlock() }
+        guard task == nil else { return }
+        let interval = pollIntervalMs
+        task = Task.detached(priority: .userInitiated) { [weak self] in
+            var lastStatus = ""
+            var lastWrite = 0.0
+            while !Task.isCancelled {
+                guard let self else { return }
+                self.drain(deliver)
+                let snap = self.statusJSON()
+                let now = FileLogSink.monotonicMs()
+                if snap.key != lastStatus || now - lastWrite > 1000 {
+                    try? snap.data.write(to: self.statusURL, options: .atomic)
+                    lastStatus = snap.key; lastWrite = now
+                }
+                try? await Task.sleep(nanoseconds: interval * 1_000_000)
+            }
+        }
+    }
+
+    func stop() { lock.lock(); task?.cancel(); task = nil; lock.unlock() }
+
+    func mainTick(jobs: Int, runningJobs: Int) {
+        lock.lock(); lastMainTickMs = FileLogSink.monotonicMs(); self.jobs = jobs; self.runningJobs = runningJobs; lock.unlock()
+    }
+
+    func markStarted(_ id: String) {
+        lock.lock(); queued[id] = nil; started += 1; lock.unlock()
+    }
+
+    private func drain(_ deliver: Deliver) {
+        guard let files = try? FileManager.default.contentsOfDirectory(at: inbox, includingPropertiesForKeys: nil) else { return }
+        for file in files.filter({ $0.pathExtension == "json" }).sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
+            let data = try? Data(contentsOf: file)
+            try? FileManager.default.removeItem(at: file)
+            guard let data,
+                  let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let cmd = obj["cmd"] as? String else {
+                logger.error("[harness] bad command file \(file.lastPathComponent)")
+                continue
+            }
+            let id = obj["id"] as? String ?? file.deletingPathExtension().lastPathComponent
+            let args = obj["args"] as? [String: Any] ?? [:]
+            // `devicectl copy to` can report failure after delivering the file, and device.sh then
+            // retries; a re-delivered id must never run the command twice.
+            lock.lock()
+            let fresh = seen.insert(id)
+            if fresh { accepted += 1; queued[id] = FileLogSink.monotonicMs() } else { duplicates += 1 }
+            lock.unlock()
+            guard fresh else {
+                logger.warning("[harness] duplicate delivery ignored id=\(id) cmd=\(cmd)")
+                continue
+            }
+            deliver(id, cmd, UncheckedArgs(value: args))
+        }
+    }
+
+    func snapshot() -> [String: Any] {
+        lock.lock(); defer { lock.unlock() }
+        let now = FileLogSink.monotonicMs()
+        let age = now - lastMainTickMs
+        return ["monoMs": now, "mainTickAgeMs": age, "mainBlocked": age > 1500,
+                "accepted": accepted, "duplicates": duplicates, "started": started,
+                "queued": queued.keys.sorted(), "seenIDs": seen.count, "seenCapacity": seen.capacity,
+                "jobsHeld": jobs, "jobsRunning": runningJobs]
+    }
+
+    private func statusJSON() -> (key: String, data: Data) {
+        var snap = snapshot()
+        // `key` ignores the clock fields so an idle harness is not rewritten every poll.
+        var k = snap; k["monoMs"] = nil; k["mainTickAgeMs"] = nil
+        let key = String(describing: k.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" })
+        snap["pid"] = ProcessInfo.processInfo.processIdentifier
+        let data = (try? JSONSerialization.data(withJSONObject: snap, options: [.prettyPrinted, .sortedKeys])) ?? Data()
+        return (key, data)
     }
 }
 

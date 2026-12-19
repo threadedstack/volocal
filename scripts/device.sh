@@ -132,7 +132,12 @@ cmd() {
     fi
     sleep 0.5
   done
-  echo "{\"ok\":false,\"error\":\"timeout waiting for result of $name\"}"; return 1
+  # Diagnose: the off-main inbox pump publishes status.json (mainBlocked / queued ids).
+  local diag=""
+  if copy_from "Documents/harness/status.json" "$TMP/status.json" && [ -s "$TMP/status.json" ]; then
+    diag=$(tr -d '\n ' < "$TMP/status.json")
+  fi
+  echo "{\"ok\":false,\"error\":\"timeout waiting for result of $name\",\"harnessStatus\":${diag:-null}}"; return 1
 }
 
 shot() {

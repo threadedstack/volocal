@@ -63,6 +63,81 @@ final class HarnessTests: XCTestCase {
         XCTAssertEqual(runs, 1)
     }
 
+    // MARK: pruning (G1 #2)
+
+    func testBoundedIDSetEvictsOldestAndStaysBounded() {
+        var set = BoundedIDSet(capacity: 100)
+        for i in 0..<10_000 { XCTAssertTrue(set.insert("id\(i)")) }
+        XCTAssertEqual(set.count, 100)
+        XCTAssertFalse(set.insert("id9999"), "recent id still deduped")
+        XCTAssertFalse(set.insert("id9900"), "oldest retained id still deduped")
+        XCTAssertTrue(set.insert("id0"), "evicted id is forgotten")
+    }
+
+    func testFinishedJobsArePrunedByCountAndAge() async throws {
+        let h = Harness.shared
+        h.pruneJobs(maxFinished: 0, ttl: 0, nowMs: .infinity)
+        var ids: [String] = []
+        for _ in 0..<10 { ids.append(h.startJob(cmd: "ping", args: [:])) }
+        for id in ids { _ = try await h.awaitJob(id: id, timeout: 5) }
+        let slow = h.startJob(cmd: "sleep", args: ["ms": 1500])
+        XCTAssertGreaterThanOrEqual(h.jobCount, 11)
+        XCTAssertEqual(h.pruneJobs(maxFinished: 4, ttl: 3600), 6, "keeps newest 4 finished")
+        XCTAssertEqual(h.jobCount, 5, "4 finished + 1 running")
+        XCTAssertEqual(h.pruneJobs(maxFinished: 100, ttl: 1, nowMs: FileLogSink.monotonicMs() + 5000), 4, "age prune")
+        XCTAssertEqual(h.jobCount, 1, "running job is never pruned")
+        _ = try await h.awaitJob(id: slow, timeout: 5)
+    }
+
+    func testSeenIDsBoundedThroughPump() throws {
+        let dir = tempDir()
+        let inbox = dir.appendingPathComponent("inbox"); try FileManager.default.createDirectory(at: inbox, withIntermediateDirectories: true)
+        let pump = InboxPump(inbox: inbox, statusURL: dir.appendingPathComponent("status.json"), seenCapacity: 50)
+        pump.pollIntervalMs = 10
+        let got = NSLock(); nonisolated(unsafe) var delivered = 0
+        pump.start { _, _, _ in got.lock(); delivered += 1; got.unlock() }
+        defer { pump.stop() }
+        for i in 0..<300 {
+            try JSONSerialization.data(withJSONObject: ["id": "p\(i)", "cmd": "ping"]).write(to: inbox.appendingPathComponent("p\(i).json"))
+        }
+        let deadline = Date().addingTimeInterval(10)
+        while Date() < deadline { got.lock(); let d = delivered; got.unlock(); if d == 300 { break }; Thread.sleep(forTimeInterval: 0.05) }
+        XCTAssertEqual(delivered, 300)
+        XCTAssertEqual(pump.snapshot()["seenIDs"] as? Int, 50)
+    }
+
+    // MARK: main-thread stall (G1 #2)
+
+    /// The inbox pump runs off the main thread: while a handler blocks main for 3 s the pump still
+    /// accepts and dedupes new commands and publishes status.json reporting mainBlocked + queued ids.
+    func testPumpKeepsPollingWhileMainBlocked() async throws {
+        Harness.shared.start()
+        let run = UUID().uuidString.prefix(6)
+        let blockedID = "blk-\(run)", queuedID = "q-\(run)"
+        // Both files land before main is yielded, so the ping is accepted while block_main owns main.
+        // Poll status.json from a background thread while main is busy.
+        let status = Harness.shared.root.appendingPathComponent("status.json")
+        try drop(blockedID, "block_main", ["ms": 3000])
+        try drop(queuedID, "ping")
+        let seen: [String: Any] = await Task.detached {
+            let deadline = Date().addingTimeInterval(6)
+            var last: [String: Any] = [:]
+            while Date() < deadline {
+                if let d = try? Data(contentsOf: status), let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] {
+                    last = o
+                    if (o["mainBlocked"] as? Bool) == true, (o["queued"] as? [String])?.contains(queuedID) == true { return o }
+                }
+                try? await Task.sleep(nanoseconds: 100_000_000)
+            }
+            return last
+        }.value
+        XCTAssertEqual(seen["mainBlocked"] as? Bool, true, "status.json reports main blocked: \(seen)")
+        XCTAssertTrue((seen["queued"] as? [String])?.contains(queuedID) == true, "pump accepted ping while main blocked: \(seen)")
+        let ping = try await readOutbox(queuedID, timeout: 10)
+        XCTAssertEqual(ping["ok"] as? Bool, true)
+        _ = try await readOutbox(blockedID, timeout: 10)
+    }
+
     func testJobsAwait() async throws {
         let id = Harness.shared.startJob(cmd: "sleep", args: ["ms": 200])
         let r = try await Harness.shared.awaitJob(id: id, timeout: 5) as? [String: Any]
