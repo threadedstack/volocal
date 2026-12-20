@@ -119,6 +119,11 @@ final class MoodTagParserTests: XCTestCase {
         expect("[mood:happy]press [default]", [.mood(.happy, intensity: 2), .text("press [default]")])
         expect("[mood:calm]Hi", [.mood(.relieved, intensity: 2), .text("Hi")])
     }
+    func testForeignWordTagWithExactMoodIsConsumedMidStream() {
+        expect("[mood:happy]Hi!\n\n[whisper:excited:4]I can", [.mood(.happy, intensity: 2), .text("Hi!"), .mood(.excited, intensity: 3), .text("\n\nI can")])
+        expect("[mood:happy]Hi [softly:sad] there", [.mood(.happy, intensity: 2), .text("Hi"), .mood(.sad, intensity: 2), .text(" there")])
+        expect("[mood:happy]see [note: 3] and [a:b]", [.mood(.happy, intensity: 2), .text("see [note: 3] and [a:b]")])
+    }
     func testSeparatorSurvivesAroundTag() {
         // Joining every .text chunk must never fuse words.
         for (src, want) in [("[mood:happy]I [mood:sad] think", "I think"), ("[mood:happy]I[mood:sad] think", "I think"),
@@ -149,10 +154,16 @@ final class MoodTagParserTests: XCTestCase {
         XCTAssertEqual(out.first, .mood(.neutral, intensity: 2), "neutral released once blanks exceed the cap")
         XCTAssertFalse(Self.merge(out).dropFirst().isEmpty)
     }
-    func testLoneBracketReleasedImmediately() {
+    func testLoneBracketReleasedAtOnceUnlessItCanBecomeAForeignTag() {
         var p = MoodTagParser()
         let a = p.feed("[mood:happy]ok ")
-        XCTAssertEqual(Self.merge(a + p.feed("[x")), [.mood(.happy, intensity: 2), .text("ok [x")])
+        // `[x` could still become `[x:mood:n]`: held, then released as text at the end or at the first non-tag char.
+        let held = p.feed("[x")
+        XCTAssertEqual(Self.merge(a + held), [.mood(.happy, intensity: 2), .text("ok")])
+        XCTAssertEqual(Self.merge(a + held + p.finish()), [.mood(.happy, intensity: 2), .text("ok [x")])
+        var q = MoodTagParser()
+        let b = q.feed("[mood:happy]ok ")
+        XCTAssertEqual(Self.merge(b + q.feed("[x, y")), [.mood(.happy, intensity: 2), .text("ok [x, y")])
     }
     func testNoLatencyForPlainText() {
         var p = MoodTagParser()

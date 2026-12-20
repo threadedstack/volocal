@@ -213,9 +213,30 @@ struct MoodTagParser {
             let ch = pending[j]
             if ch == close { break }
             let simple = ch.isLetter || ch == "_" || ch == "-" || ch == " "
-            guard simple || (compound && (ch == ":" || ch == "," || ch == ";" || ch == "." || ch.isNumber)) else { return .none }
+            let colonForm = ch == ":" || ch.isNumber   // mid-stream `[x:mood:n]`, validated below
+            guard simple || colonForm || (compound && (ch == "," || ch == ";" || ch == ".")) else { return .none }
             if j - wordStart > (compound ? Self.maxHold : 24) { return .none }
             j += 1
+        }
+        if !compound {
+            // Mid stream a model sometimes invents a tag word (`[whisper:excited:4]`): `[word:<exact mood>(:N)]`
+            // is an unmistakable tag attempt, so it is consumed (never spoken). Anything else stays text.
+            let raw = String(pending[wordStart..<j])
+            if raw.contains(":") || raw.contains(where: \.isNumber) {
+                let parts = raw.split(separator: ":", omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: .whitespaces) }
+                let typing = j >= n   // buffer ends inside the candidate: fields may still be empty
+                let letters: (String) -> Bool = { !$0.contains(where: \.isNumber) }
+                var shapeOK = (2...3).contains(parts.count) && !parts[0].isEmpty && letters(parts[0]) && letters(parts[1])
+                    && (parts.count < 3 || parts[2].allSatisfy(\.isNumber))
+                if !typing { shapeOK = shapeOK && !parts[1].isEmpty }
+                if !shapeOK { return .none }
+                if typing { return final ? .none : .partial }
+                guard Mood.resolveBare(parts[1]) != nil else { return .none }
+                guard let len = closeLength(tagEnd: j, start: start, stars: stars, final: final) else { return .partial }
+                let intensity = parts.count == 3 ? min(3, max(1, Int(parts[2]) ?? 2)) : 2
+                logger.info("[mood.parse] foreign-word tag consumed word=\(parts[0])")
+                return .full(length: len, mood: Mood.resolveBare(parts[1])!, intensity: intensity)
+            }
         }
         let content = String(pending[wordStart..<j]).trimmingCharacters(in: .whitespaces)
         let word: String
@@ -227,7 +248,9 @@ struct MoodTagParser {
             if final { return .none }
             // Hold only while what we have can still become a tag.
             if hasDetail { return Mood.resolveBare(word) != nil ? .partial : .none }
-            return Mood.isExactPrefix(word.lowercased()) ? .partial : .none
+            if Mood.isExactPrefix(word.lowercased()) { return .partial }
+            // `[whisper` may still become `[whisper:excited:4]` (see above): hold a single letters-only word.
+            return !compound && !word.isEmpty && word.allSatisfy({ $0.isLetter || $0 == "_" || $0 == "-" }) ? .partial : .none
         }
         guard let m = Mood.resolveBare(word) else { return .none }
         guard let len = closeLength(tagEnd: j, start: start, stars: stars, final: final) else { return .partial }
