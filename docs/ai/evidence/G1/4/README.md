@@ -9,3 +9,10 @@ Findings on the iPhone (iOS 27.2.1, iPhone 13 Pro Max):
   - In-app debug command calling `GSEventLockDevice` and `SBSLockDevice` (BKS symbol absent): executed, phone stayed unlocked (G1-4-lock-poll.txt: 12 polls all false; lock_status protectedDataAvailable true; screenshot G1-4-after-sbs.png shows app still on screen).
 - The only remaining way is XCUIDevice lock-button press, which needs UI Automation, which is ledger row #5. So row 4 depends on row 5.
 The failed lock hacks were removed from the code; `passcode_status` kept.
+
+## Retry (attempt 2): still NOT DONE
+- `devicectl device info lockState` re-checked: passcodeRequired false, unlockedSinceBoot true (phone unlocked); the preflight has still never run against a physically locked phone.
+- `devicectl device --help` subcommands: copy, info, install, notification, orientation, process, reboot, sysdiagnose, uninstall. No lock/sleep command. `reboot` would leave the phone at the passcode screen with no way to unlock it.
+- XCUITest lock-button press: H01-uiautomation-probe.txt shows the runner fails with "Timed out while enabling automation mode" (Settings > Developer > Enable UI Automation is off; it is a touch-only switch on the phone). That is ledger row #5.
+- New route tried: macOS iPhone Mirroring (can touch the phone, lock it, and flip the Developer switch). The Mac itself is at its login window (G1-4-mac-loginwindow.png, "Touch ID or Enter Password"), so no GUI session is available to drive Mirroring. Bypassing the Mac login is not something to attempt.
+Row #4 stays "DEPENDENCY (row 5) | open". It becomes done only after a real locked-phone preflight run.

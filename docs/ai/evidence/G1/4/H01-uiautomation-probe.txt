@@ -1,0 +1,14 @@
+H01 UI automation probe: scripts/device.sh test (full suite incl. VolocalUITests) Sat Dec 19 09:36:06 MST 2026
+Result: UI test runner failed to initialize; Settings > Developer > Enable UI Automation is a per-device switch that is off.
+
+2026-12-19 09:35:00.467236-0700 VolocalUITests-Runner[1319:77194] [Default] Running tests...
+2026-12-19 09:36:00.534251-0700 VolocalUITests-Runner[1319:77194] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Users/lancetipton/keg-hub/external/apps/volocal/build/DerivedData/Logs/Test/Test-Volocal-2026.12.19_09-34-50--0700.xcresult
+Testing failed:
+	VolocalUITests-Runner (1319) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+
+
+Unit tests in the same run (15 executed, 0 failures):
+	 Executed 15 tests, with 0 failures (0 unexpected) in 4.643 (4.655) seconds
