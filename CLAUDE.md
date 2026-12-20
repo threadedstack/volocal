@@ -34,6 +34,9 @@
 - No simulation in place of the real thing, no workarounds and no "later". An item isn't done until every acceptance criterion is implemented and proven on the iPhone (Simulator runs are for development only, see the validation rule).
 - Do exactly what the user asked, nothing more and nothing less.
 
+## App first (from the user)
+- The job is building the app. Most effort goes into the feature code: read the surrounding code, design carefully, write working code the first time. Then add only the tests that validate the code just written, plus a short on-device check that the feature works. No test ceremony, statistics harnesses or evidence beyond what shows the feature works.
+
 ## Run only what changed (from the user)
 - Tests and validation checks run **only if the code they test has changed** since their last recorded pass. If it hasn't changed and the last run passed, don't run it again.
 - Use `scripts/test-changed.sh` for XCTest suites and `scripts/validate-changed.sh` for `validation/<name>.sh` checks (`--sim` / `--gate` modes, see the validation rule). Both use `scripts/checks.py`, which takes each check's transitive Swift dependency closure, compares a fingerprint against `validation/passes/` (`<check>.fp` = iPhone pass, `<check>.sim.fp` = Simulator pass), and records each pass.
