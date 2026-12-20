@@ -40,6 +40,25 @@ final class VoicePipeline: ObservableObject {
     /// only a memory guard and is large enough not to move the prompt's token prefix every turn.
     private let maxHistoryEntries = 80
 
+    // A02b barge-in gate state.
+    /// Accepted barge-ins; of which `selfInterrupts` happened while the harness said no user is speaking.
+    private(set) var bargeIns = 0
+    private(set) var selfInterrupts = 0
+    /// Partials rejected by the gate / utterances dropped as echo (R3-10) / the last rejection reason.
+    private(set) var gateRejects = 0
+    private(set) var echoRejects = 0
+    private(set) var tailKept = 0
+    private(set) var lastBargeLatencyMs: Double?
+    private(set) var lastGateReject = ""
+    private(set) var lastGateInput: Float = 0
+    private(set) var lastGateOutput: Float = 0
+    private(set) var lastGateThreshold: Float = 0
+    /// Harness: true while a test plays TTS with a silent/echo-only mic, so any barge-in is a self-interrupt.
+    var noUserExpected = false
+    private var utteranceContext: UtteranceContext?
+    private(set) var firstPartialAt: CFAbsoluteTime = 0
+    private var loggedRejects = Set<String>()
+
     /// A07: what the last turn's event stream contained (harness `state.pipeline`, tests).
     private(set) var reasoningSignals = 0
     private(set) var restartCount = 0
@@ -150,6 +169,7 @@ final class VoicePipeline: ObservableObject {
         conversationHistory.removeAll()
         llmManager.local.resetConversationState()
         reasoningSignals = 0; restartCount = 0; continueCount = 0; routeLog = []
+        utteranceContext = nil
         currentTranscript = ""
         currentResponse = ""
         currentError = nil
@@ -179,6 +199,7 @@ final class VoicePipeline: ObservableObject {
 
     private func stopListening() {
         sttManager.stopListening()
+        utteranceContext = nil
         cancelTurnWork()
         tracker.stopListening()
     }
@@ -218,23 +239,12 @@ final class VoicePipeline: ObservableObject {
             guard let self, self.tracker.isTurnActive else { return }
             self.interrupt()
         }
+
+        sttManager.onFirstPartial = { [weak self] in self?.noteFirstPartial() }
+        sttManager.onSpeechDetected = { [weak self] in self?.speechDetected() ?? true }
         sttManager.onUtteranceCompleted = { [weak self] text in
             Task { @MainActor in
-                self?.handleUtterance(text)
-            }
-        }
-
-        sttManager.onSpeechDetected = { [weak self] in
-            Task { @MainActor in
-                guard let self else { return }
-                // Barge-in: user started speaking while AI is active. Without hardware AEC the assistant's own
-                // voice would trigger this, so only an explicit toggle interrupts then.
-                guard self.tracker.isTurnActive else { return }
-                guard self.sharedAudio.aecActive else {
-                    logger.warning("[barge] ignored: aecActive=false (toggle to interrupt)")
-                    return
-                }
-                self.interrupt()
+                self?.handleUtterance(text, fromASR: true)
             }
         }
 
@@ -258,7 +268,76 @@ final class VoicePipeline: ObservableObject {
         }
     }
 
-    private func handleUtterance(_ text: String) {
+    // MARK: - Barge-in gate (A02b)
+
+    private var gate: BargeGate { BargeGate(config: SettingsStore.shared.audio.bargeConfig) }
+
+    /// First partial of an utterance: remember whether the assistant was (or just had been) speaking.
+    private func noteFirstPartial() {
+        let now = CFAbsoluteTimeGetCurrent()
+        let end = sharedAudio.lastSpeechEndAt
+        let since = end > 0 ? (now - end) * 1000 : nil
+        let during = EchoGuard.startedDuringSpeech(
+            phase: tracker.phase, playbackActive: sharedAudio.isSpeaking, msSincePlaybackEnd: since)
+        var ctx = UtteranceContext(startedDuringSpeech: during)
+        ctx.tailOnly = during && tracker.phase != .speaking && !sharedAudio.isSpeaking
+        utteranceContext = ctx
+        firstPartialAt = now
+        logger.info("[barge] utterance start during=\(during) tailOnly=\(ctx.tailOnly) msSincePlaybackEnd=\(since.map { String(Int($0)) } ?? "none") phase=\(String(describing: tracker.phase))")
+        loggedRejects.removeAll()
+        sttManager.wordCriterion.config = SettingsStore.shared.audio.bargeConfig
+    }
+
+    /// The partial transcript met the word criterion. Returns whether the STT may latch (accepted or not
+    /// applicable); false keeps evaluating on the next partial.
+    private func speechDetected() -> Bool {
+        let wasActive = tracker.isTurnActive
+        guard wasActive || (utteranceContext?.startedDuringSpeech == true && utteranceContext?.gatePassed == false) else { return true }
+        let g = gate
+        let now = CFAbsoluteTimeGetCurrent()
+        let levels = sharedAudio.bridge.levels
+        let inPeak = levels.inputPeak(window: g.config.inputWindowMs / 1000, at: now)
+        let outPeak = levels.outputPeak(window: g.config.outputWindowMs / 1000, at: now)
+        lastGateInput = inPeak; lastGateOutput = outPeak; lastGateThreshold = g.threshold(outputPeak: outPeak)
+        let verdict = g.evaluate(aecActive: sharedAudio.aecActive, now: now, lastTTSStart: sharedAudio.lastSpeechStartAt,
+                                 lastRestart: sharedAudio.lastRestartAt, inputPeak: inPeak, outputPeak: outPeak)
+        if let reason = verdict {
+            gateRejects += 1
+            lastGateReject = reason.rawValue
+            if loggedRejects.insert(reason.rawValue).inserted {
+                logger.info("[barge] rejected reason=\(reason.rawValue) input=\(String(format: "%.2f", inPeak)) output=\(String(format: "%.2f", outPeak)) threshold=\(String(format: "%.2f", self.lastGateThreshold)) active=\(wasActive)")
+            }
+            return false
+        }
+        utteranceContext?.gatePassed = true
+        guard wasActive else { return true }
+        bargeIns += 1
+        if noUserExpected { selfInterrupts += 1 }
+        interrupt()
+        let latency = (CFAbsoluteTimeGetCurrent() - (firstPartialAt > 0 ? firstPartialAt : now)) * 1000
+        lastBargeLatencyMs = latency
+        logger.info("[barge] detected latency_ms=\(Int(latency)) input=\(String(format: "%.2f", inPeak)) output=\(String(format: "%.2f", outPeak)) threshold=\(String(format: "%.2f", self.lastGateThreshold)) self=\(noUserExpected)")
+        return true
+    }
+
+    /// `fromASR`: a real end-of-utterance. The echo guard (R3-10) may drop it; injected text bypasses it.
+    private func handleUtterance(_ text: String, fromASR: Bool = false) {
+        if fromASR {
+            let ctx = utteranceContext
+            utteranceContext = nil
+            let g = gate
+            let inPeak = sharedAudio.bridge.levels.inputPeak(window: 2.0)
+            if let drop = EchoGuard.shouldDrop(ctx, aecActive: sharedAudio.aecActive, inputPeak: inPeak, floor: g.config.inputFloor) {
+                echoRejects += 1
+                logger.info("[barge] rejected echo text=\(text) reason=\(drop.rawValue) input=\(String(format: "%.2f", inPeak)) aec=\(sharedAudio.aecActive)")
+                sttManager.resetForNextUtterance()
+                return
+            }
+            if let ctx, ctx.startedDuringSpeech, !ctx.gatePassed, ctx.tailOnly {
+                tailKept += 1
+                logger.info("[barge] kept tail turn text=\(text) input=\(String(format: "%.2f", inPeak))")
+            }
+        }
         // If AI is still active, interrupt first
         if tracker.isTurnActive {
             interrupt()

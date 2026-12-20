@@ -18,8 +18,17 @@ final class STTManager: ObservableObject {
     /// Called when a complete utterance is detected (EOU)
     var onUtteranceCompleted: ((String) -> Void)?
 
-    /// Called when speech is first detected (partial result arrives)
-    var onSpeechDetected: (() -> Void)?
+    /// Barge-in hook (R3-15): called when the partial transcript meets the word criterion (>= 3 words, or 2 held
+    /// for 150 ms). Returns whether the speech was accepted; a rejection (gate) keeps the latch open so the next
+    /// partial is evaluated again.
+    var onSpeechDetected: (() -> Bool)?
+
+    /// Called once per utterance at its first non-empty partial (pre-warm, echo context). Not a barge-in hook.
+    var onFirstPartial: (() -> Void)?
+
+    /// Word criterion for `onSpeechDetected`; its config follows the audio settings.
+    var wordCriterion = SpeechWordCriterion()
+    private var hasSeenFirstPartial = false
 
     /// Shared audio engine — injected by VoicePipeline
     weak var sharedAudio: SharedAudioEngine?
@@ -57,11 +66,7 @@ final class STTManager: ObservableObject {
                 Task { @MainActor in
                     guard let self, !self.isStopping else { return }
                     self.partialResult = text
-                    let wordCount = text.split(separator: " ").count
-                    if !self.hasFiredSpeechDetected && wordCount >= 2 {
-                        self.hasFiredSpeechDetected = true
-                        self.onSpeechDetected?()
-                    }
+                    self.handlePartial(text, now: CFAbsoluteTimeGetCurrent())
                 }
             }
 
@@ -77,6 +82,8 @@ final class STTManager: ObservableObject {
                     self.transcript = finalText
                     self.partialResult = ""
                     self.hasFiredSpeechDetected = false
+                    self.hasSeenFirstPartial = false
+                    self.wordCriterion.reset()
                     self.onUtteranceCompleted?(finalText)
                 }
             }
@@ -88,6 +95,19 @@ final class STTManager: ObservableObject {
         } catch {
             self.error = "STT init failed: \(error.localizedDescription)"
             logger.error("STT init failed: \(error.localizedDescription)")
+        }
+    }
+
+    /// One partial transcript: first-partial callback once per utterance, then the barge-in word criterion.
+    func handlePartial(_ text: String, now: Double) {
+        let words = text.split(separator: " ").count
+        if !hasSeenFirstPartial, words >= 1 {
+            hasSeenFirstPartial = true
+            onFirstPartial?()
+        }
+        guard !hasFiredSpeechDetected else { return }
+        if wordCriterion.update(words: words, now: now) {
+            if onSpeechDetected?() ?? true { hasFiredSpeechDetected = true }
         }
     }
 
@@ -134,6 +154,8 @@ final class STTManager: ObservableObject {
         transcript = ""
         partialResult = ""
         hasFiredSpeechDetected = false
+        hasSeenFirstPartial = false
+        wordCriterion.reset()
         error = nil
         logger.info("STT listening started")
         return true
@@ -150,6 +172,7 @@ final class STTManager: ObservableObject {
         processingTask = nil
 
         isListening = false
+        hasSeenFirstPartial = false
         // The next processing loop applies this before its first buffer, so a restart never inherits
         // half an utterance.
         resetControl.requestReset()
@@ -167,6 +190,7 @@ final class STTManager: ObservableObject {
     /// speaking (barge-in) and interleave with `process()`.
     func resetForNextUtterance() {
         hasFiredSpeechDetected = false
+        wordCriterion.reset()
         partialResult = ""
     }
 

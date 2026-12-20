@@ -28,7 +28,7 @@ Every row must read **done**, with evidence. Phase 4 fails otherwise.
 | 15 | R04 | Ollama path of `mac-llm-server.sh` untested (install ollama and test it) | MISS | G1 | done (G1, 4451c3d) |
 | 16 | H01 | `audio_levels` output RMS is the last scheduled buffer, not time-aligned with playback | DEPENDENCY | AU02 | open |
 | 17 | A02a | `playbackRate` not wired to the time-pitch node | DEPENDENCY | AU02 | open |
-| 18 | A02a | Barge-in gating thresholds and `[barge]` logs | DEPENDENCY | A02b | open |
+| 18 | A02a | Barge-in gating thresholds and `[barge]` logs | DEPENDENCY | A02b | done (A02b, evidence docs/ai/evidence/A02b) |
 | 19 | A01 | No `.interrupted` pipeline phase yet (resign-active maps to `interrupt()`) | DEPENDENCY | F03/M03 | open |
 | 20 | A07 | `pendingMood` cleared on restart through the `onParserReset` hook | DEPENDENCY | M03 | open |
 | 21 | A00/A07 | Checkpoint bytes counted in MemoryBudget; reload-after-unload timing | DEPENDENCY | D05 | open |

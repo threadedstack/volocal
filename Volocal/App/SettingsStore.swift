@@ -95,13 +95,30 @@ struct FaceSettings: Codable, Equatable, Sendable {
 struct AudioSettings: Codable, Equatable, Sendable {
     /// Requested `AVAudioSession` IO buffer (AU01, R3-16).
     var preferredIOBufferMs = 10.0
+    /// Barge-in gate (A02b): words of partial transcript, input floor and margin below the output peak
+    /// (0...1 on the -60...-10 dB map), grace after TTS start / engine restart.
+    var bargeMinWords = 3
+    var bargeInputFloor = 0.15
+    var bargeMargin = 0.10
+    var bargeGraceMs = 1000.0
 
     init() {}
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        preferredIOBufferMs = c.lenient(Double.self, .preferredIOBufferMs, AudioSettings().preferredIOBufferMs)
+        let d = AudioSettings()
+        preferredIOBufferMs = c.lenient(Double.self, .preferredIOBufferMs, d.preferredIOBufferMs)
+        bargeMinWords = c.lenient(Int.self, .bargeMinWords, d.bargeMinWords)
+        bargeInputFloor = c.lenient(Double.self, .bargeInputFloor, d.bargeInputFloor)
+        bargeMargin = c.lenient(Double.self, .bargeMargin, d.bargeMargin)
+        bargeGraceMs = c.lenient(Double.self, .bargeGraceMs, d.bargeGraceMs)
     }
-    private enum CodingKeys: String, CodingKey { case preferredIOBufferMs }
+    private enum CodingKeys: String, CodingKey { case preferredIOBufferMs, bargeMinWords, bargeInputFloor, bargeMargin, bargeGraceMs }
+
+    var bargeConfig: BargeGateConfig {
+        var c = BargeGateConfig()
+        c.minWords = bargeMinWords; c.inputFloor = Float(bargeInputFloor); c.margin = Float(bargeMargin); c.graceMs = bargeGraceMs
+        return c
+    }
 }
 
 /// DEBUG-only knobs (harness). Persisted so a relaunch keeps them, ignored by Release code paths.
@@ -474,7 +491,7 @@ final class SettingsStore: ObservableObject {
         "llm.mode", "llm.localModelID", "llm.remote.baseURL", "llm.remote.modelName", "llm.remote.apiKey", "llm.remote.timeoutSeconds",
         "voice.voiceName", "voice.speed", "voice.eouDebounceMs",
         "face.accentHex", "face.transcript", "face.metricsOverlay", "face.sleepAfterSec", "face.idleMotion",
-        "audio.preferredIOBufferMs", "debug.moodPrefill", "debug.sleepScale",
+        "audio.preferredIOBufferMs", "audio.bargeMinWords", "audio.bargeInputFloor", "audio.bargeMargin", "audio.bargeGraceMs", "debug.moodPrefill", "debug.sleepScale",
         "activeModelID", "activePersonaID", "templateOverrideID",
         "samplingByModelID.<id>", "ctxByModelID.<id>",
     ]
@@ -531,6 +548,18 @@ final class SettingsStore: ObservableObject {
         case "audio.preferredIOBufferMs":
             let n = try num(); guard (2...100).contains(n) else { throw bad("2...100") }
             audio.preferredIOBufferMs = n
+        case "audio.bargeMinWords":
+            let n = Int(try num()); guard (1...10).contains(n) else { throw bad("1...10") }
+            audio.bargeMinWords = n
+        case "audio.bargeInputFloor":
+            let n = try num(); guard (0...1).contains(n) else { throw bad("0...1") }
+            audio.bargeInputFloor = n
+        case "audio.bargeMargin":
+            let n = try num(); guard (0...1).contains(n) else { throw bad("0...1") }
+            audio.bargeMargin = n
+        case "audio.bargeGraceMs":
+            let n = try num(); guard (0...10_000).contains(n) else { throw bad("0...10000") }
+            audio.bargeGraceMs = n
         case "debug.moodPrefill": debug.moodPrefill = try bool()
         case "debug.sleepScale":
             let n = try num(); guard (1...1000).contains(n) else { throw bad("1...1000") }

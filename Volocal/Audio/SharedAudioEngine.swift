@@ -18,6 +18,7 @@ final class AudioBridge: @unchecked Sendable {
         var poolRebuilds = 0     // pool (re)built for a new format/size
         var unsupported = 0      // non-float / interleaved buffers we cannot pool
         var accumulator: PooledAudio?   // partially filled STT chunk (audio thread only; cleared on pool reset)
+        var echoGain: Float?     // DEBUG harness: playback is looped back into the STT input at this gain
     }
     private let guarded = OSAllocatedUnfairLock(initialState: Guarded())
 
@@ -28,6 +29,13 @@ final class AudioBridge: @unchecked Sendable {
     var isSpeaking: Bool {
         get { guarded.withLock { $0.isSpeaking } }
         set { guarded.withLock { $0.isSpeaking = newValue } }
+    }
+
+    /// DEBUG harness (`self_interrupt_test`): the player tap feeds the assistant's own output back into the STT
+    /// input (and the level estimator) at this gain, as an acoustic echo would. Nil = off.
+    var echoGain: Float? {
+        get { guarded.withLock { $0.echoGain } }
+        set { guarded.withLock { $0.echoGain = newValue } }
     }
 
     /// STT buffer continuation: set by STTManager on MainActor, yielded from the audio thread.
@@ -120,16 +128,7 @@ final class AudioBridge: @unchecked Sendable {
         let channels = list.count
         let planar = list[0].mNumberChannels == 1
         if planar, let ch0 = list[0].mData?.assumingMemoryBound(to: Float.self) {
-            let n = AudioLevels.subBlockCount(frames: frames, sampleRate: rate)
-            let per = frames / n
-            let base = (sampleTime ?? nowSec * rate) / rate
-            for i in 0..<n {
-                let start = i * per
-                let len = i == n - 1 ? frames - start : per
-                let r = AudioLevels.rms(ch0 + start, count: len)
-                levels.publishInput(rms: r, sampleTimeSec: base + Double(start) / rate)
-                inputRMS = r
-            }
+            publishLevels(ch0, frames: frames, rate: rate, sampleTime: sampleTime, nowSec: nowSec)
         }
         guard !micMuted else { return }
         guard planar else {
@@ -182,6 +181,32 @@ final class AudioBridge: @unchecked Sendable {
         if let ship = outcome.ship, ship.frames > 0 { yieldCounting(ship, c) }
     }
 
+    /// Per-sub-block RMS -> levels (input estimator and its peak-hold). Shared by the mic tap and by harness-injected
+    /// audio, so the barge-in gate sees the same estimator whichever way audio arrives (A02b).
+    private func publishLevels(_ ch0: UnsafePointer<Float>, frames: Int, rate: Double, sampleTime: Double?, nowSec: Double) {
+        let n = AudioLevels.subBlockCount(frames: frames, sampleRate: rate)
+        guard n > 0 else { return }
+        let per = frames / n
+        let base = (sampleTime ?? nowSec * rate) / rate
+        for i in 0..<n {
+            let start = i * per
+            let len = i == n - 1 ? frames - start : per
+            let r = AudioLevels.rms(ch0 + start, count: len)
+            levels.publishInput(rms: r, sampleTimeSec: base + Double(start) / rate, wallSec: nowSec)
+            inputRMS = r
+        }
+    }
+
+    /// DEBUG harness: audio injected into the STT stream (`inject_audio`, echo loopback). The mic stays muted;
+    /// the level estimator still sees the buffer, and the buffer reaches STT exactly like injected audio did.
+    func ingestInjected(_ buffer: AVAudioPCMBuffer, yieldToSTT: Bool = true) {
+        if let ch = buffer.floatChannelData, buffer.frameLength > 0 {
+            publishLevels(ch[0], frames: Int(buffer.frameLength), rate: buffer.format.sampleRate, sampleTime: nil,
+                          nowSec: CFAbsoluteTimeGetCurrent())
+        }
+        if yieldToSTT, let c = guarded.withLock({ $0.inputContinuation }) { c.yield(PooledAudio(buffer)) }
+    }
+
     private func yieldCounting(_ item: PooledAudio, _ c: AsyncStream<PooledAudio>.Continuation) {
         if case .dropped = c.yield(item) {
             _ = guarded.withLockIfAvailable { $0.streamDrops += 1 } ?? { lockMisses &+= 1 }()
@@ -215,6 +240,7 @@ final class SharedAudioEngine: ObservableObject {
     private var queuedBuffers = 0
     private var inputCaptureActive = false
     private var inputTapInstalled = false
+    private var playerTapInstalled = false
     /// VP was successfully enabled on the engine's IO nodes (it stays enabled after capture ends).
     private var vpEnabled = false
 
@@ -222,8 +248,13 @@ final class SharedAudioEngine: ObservableObject {
     private(set) var playbackEpoch = 0
     /// Playback rate (AU02 time-pitch); used by the completion watchdog.
     var playbackRate: Double = 1.0
+    /// Barge-in gate timestamps (`CFAbsoluteTime`, 0 = never): start of the current speech burst, end of the last
+    /// one, and the last engine (re)start / VP toggle.
+    private(set) var lastSpeechStartAt: CFAbsoluteTime = 0
+    private(set) var lastSpeechEndAt: CFAbsoluteTime = 0
+    private(set) var lastRestartAt: CFAbsoluteTime = 0
     /// Wall-clock estimate of when the queued audio finishes, updated on every scheduled buffer.
-    private var estimatedPlaybackEnd: CFAbsoluteTime = 0
+    private(set) var estimatedPlaybackEnd: CFAbsoluteTime = 0
 
     /// Set while the engine graph is being torn down/rebuilt so our own VP toggling and restarts do not
     /// re-enter through `AVAudioEngineConfigurationChange`.
@@ -265,6 +296,7 @@ final class SharedAudioEngine: ObservableObject {
     var engineIsRunning: Bool { engine?.isRunning ?? false }
     var isInputCaptureActive: Bool { inputCaptureActive }
     var isInputTapInstalled: Bool { inputTapInstalled }
+    var isPlayerTapInstalled: Bool { playerTapInstalled }
     var queuedBufferCount: Int { queuedBuffers }
 
     // MARK: - Permissions
@@ -378,6 +410,7 @@ final class SharedAudioEngine: ObservableObject {
         player.stop()
         eng.stop()
         removeInputTap(eng)
+        removePlayerTap(player)
 
         if inputCaptureActive {
             // Enable VP on both input and output for hardware AEC. Must be set while the engine is stopped.
@@ -394,6 +427,7 @@ final class SharedAudioEngine: ObservableObject {
         // VP toggling can reset the graph: always reconnect while stopped.
         eng.connect(player, to: eng.mainMixerNode, format: ttsFormat)
         if inputCaptureActive { installInputTap(eng) }
+        installPlayerTap(player)
 
         eng.prepare()
         do {
@@ -408,6 +442,7 @@ final class SharedAudioEngine: ObservableObject {
         aecActive = running && vpEnabled
         needsRestart = !running
         if countsAsRestart { restartCount += 1 }
+        lastRestartAt = CFAbsoluteTimeGetCurrent()   // no barge-in for `graceMs` after every (re)start / VP toggle
         let rate = running && inputCaptureActive ? eng.inputNode.outputFormat(forBus: 0).sampleRate : 0
         logger.info("[audio] restart count=\(restartCount) reason=\(reason) running=\(running) aecActive=\(aecActive) inputRate=\(Int(rate)) ioBufferMs=\(String(format: "%.1f", AVAudioSession.sharedInstance().ioBufferDuration * 1000))")
         return running
@@ -468,6 +503,32 @@ final class SharedAudioEngine: ObservableObject {
         eng.connect(eng.inputNode, to: sink, format: tapFormat)
         inputSink = sink
         inputTapInstalled = true
+    }
+
+    /// Output meter (A02b): a tap on the player node sees the audio at playback time, in 20 ms blocks. It feeds
+    /// the output level and its peak-hold; it leads the speaker/acoustic path by the output latency, which the
+    /// 350 ms peak-hold window covers. Idempotent like the input tap (`removeTap` first).
+    private func installPlayerTap(_ player: AVAudioPlayerNode) {
+        removePlayerTap(player)
+        let bridge = self.bridge
+        player.installTap(onBus: 0, bufferSize: 480, format: ttsFormat) { buffer, _ in
+            guard let ch = buffer.floatChannelData, buffer.frameLength > 0 else { return }
+            let n = Int(buffer.frameLength)
+            bridge.levels.publishOutput(rms: AudioLevels.rms(ch[0], count: n))
+            if let gain = bridge.echoGain, let copy = AVAudioPCMBuffer(pcmFormat: buffer.format, frameCapacity: buffer.frameLength) {
+                copy.frameLength = buffer.frameLength
+                if let dst = copy.floatChannelData {
+                    for i in 0..<n { dst[0][i] = ch[0][i] * gain }
+                }
+                bridge.ingestInjected(copy)
+            }
+        }
+        playerTapInstalled = true
+    }
+
+    private func removePlayerTap(_ player: AVAudioPlayerNode) {
+        player.removeTap(onBus: 0)
+        playerTapInstalled = false
     }
 
     private func removeInputTap(_ eng: AVAudioEngine) {
@@ -685,6 +746,9 @@ final class SharedAudioEngine: ObservableObject {
         }
 
         let epoch = playbackEpoch
+        let nowT = CFAbsoluteTimeGetCurrent()
+        // A new burst starts when nothing played for >0.5 s; gaps between sentences stay one burst.
+        if queuedBuffers == 0, nowT - lastSpeechEndAt > 0.5 || lastSpeechStartAt == 0 { lastSpeechStartAt = nowT }
         queuedBuffers += 1
         bridge.isSpeaking = true
         samples.withUnsafeBufferPointer { bridge.outputRMS = AudioBridge.rms($0.baseAddress!, count: samples.count) }
@@ -702,6 +766,7 @@ final class SharedAudioEngine: ObservableObject {
                 self.queuedBuffers = max(self.queuedBuffers - 1, 0)
                 if self.queuedBuffers == 0 {
                     self.bridge.isSpeaking = false
+                    self.lastSpeechEndAt = CFAbsoluteTimeGetCurrent()
                 }
             }
         }
@@ -713,6 +778,7 @@ final class SharedAudioEngine: ObservableObject {
         playerNode?.stop()
         playerNode?.reset()
         playbackEpoch += 1
+        if queuedBuffers > 0 { lastSpeechEndAt = CFAbsoluteTimeGetCurrent() }
         queuedBuffers = 0
         estimatedPlaybackEnd = 0
         bridge.isSpeaking = false

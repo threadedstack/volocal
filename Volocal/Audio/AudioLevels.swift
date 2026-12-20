@@ -43,6 +43,8 @@ final class AudioLevels: @unchecked Sendable {
         var ring = [Float](repeating: 0, count: AudioLevels.intervalRingSize)
         var ringCount = 0
         var ringHead = 0
+        var inputPeaks = PeakHoldRing()
+        var outputPeaks = PeakHoldRing()
     }
     private let state = OSAllocatedUnfairLock(initialState: State())
 
@@ -80,11 +82,12 @@ final class AudioLevels: @unchecked Sendable {
     // MARK: Writers (audio thread)
 
     /// Publishes one sub-block's RMS. `sampleTimeSec` is the sub-block's start in sample time.
-    func publishInput(rms: Float, sampleTimeSec: Double) {
+    func publishInput(rms: Float, sampleTimeSec: Double, wallSec: Double = CFAbsoluteTimeGetCurrent()) {
         let ok: Bool? = state.withLockIfAvailable { s in
             s.snap.inputRMS = rms
             s.snap.input = Self.normalized(rms: rms)
             s.snap.inputUpdates &+= 1
+            s.inputPeaks.record(s.snap.input, at: wallSec)
             if s.lastLevelSampleSec >= 0 {
                 let gap = (sampleTimeSec - s.lastLevelSampleSec) * 1000
                 if gap > 0, gap < 1000 {
@@ -114,9 +117,10 @@ final class AudioLevels: @unchecked Sendable {
     }
 
     /// Output (TTS) level; AU02 drives it playback-synchronously.
-    func publishOutput(rms: Float) {
+    func publishOutput(rms: Float, wallSec: Double = CFAbsoluteTimeGetCurrent()) {
         _ = state.withLockIfAvailable { s in
             s.snap.output = Self.normalized(rms: rms)
+            s.outputPeaks.record(s.snap.output, at: wallSec)
             s.snap.outputUpdates &+= 1
         }
     }
@@ -125,6 +129,14 @@ final class AudioLevels: @unchecked Sendable {
 
     var input: Float { state.withLock { $0.snap.input } }
     var output: Float { state.withLock { $0.snap.output } }
+    /// Peak-hold of the input level (0...1) over the trailing `window` seconds ending at `now`.
+    func inputPeak(window: Double, at now: Double = CFAbsoluteTimeGetCurrent()) -> Float {
+        state.withLock { $0.inputPeaks.peak(window: window, at: now) }
+    }
+    /// Peak-hold of the output (TTS) level (0...1) over the trailing `window` seconds ending at `now`.
+    func outputPeak(window: Double, at now: Double = CFAbsoluteTimeGetCurrent()) -> Float {
+        state.withLock { $0.outputPeaks.peak(window: window, at: now) }
+    }
     var snapshot: Snapshot { state.withLock { $0.snap } }
 
     /// Wall-clock gap between consecutive tap callbacks.

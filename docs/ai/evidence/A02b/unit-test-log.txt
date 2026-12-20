@@ -1,0 +1,24 @@
+TESTS: running 1 changed suite(s): BargeGateTests
+lint-logging OK
+scan-controls OK: 4 controls, all declared (onboarding.download, onboarding.retry.\(type.rawValue), pipeline.mic, pipeline.reset)
+Test Case '-[VolocalTests.BargeGateTests testAudioLevelsPeaksFollowPublishedValues]' passed (0.002 seconds).
+Test Case '-[VolocalTests.BargeGateTests testBargeSettingsRoundTripAndValidate]' passed (0.001 seconds).
+Test Case '-[VolocalTests.BargeGateTests testEchoEOUAfterListeningIsDropped]' passed (0.000 seconds).
+Test Case '-[VolocalTests.BargeGateTests testEchoFromLoudMomentIsNotPassedDuringQuietOutput]' passed (0.000 seconds).
+Test Case '-[VolocalTests.BargeGateTests testGatePassedUtteranceIsKeptAndNoAECNeedsLevel]' passed (0.000 seconds).
+Test Case '-[VolocalTests.BargeGateTests testGraceAfterTTSStartAndAfterRestart]' passed (0.000 seconds).
+Test Case '-[VolocalTests.BargeGateTests testLevelMustBeatFloorAndOutput]' passed (0.000 seconds).
+Test Case '-[VolocalTests.BargeGateTests testNoAECAlwaysRejects]' passed (0.000 seconds).
+Test Case '-[VolocalTests.BargeGateTests testPeakHoldKeepsMaxInsideWindowOnly]' passed (0.000 seconds).
+Test Case '-[VolocalTests.BargeGateTests testPeakHoldOverwritesStaleBucketsAfterWrap]' passed (0.000 seconds).
+Test Case '-[VolocalTests.BargeGateTests testQuietUserStartingInPostPlaybackTailKeepsTheTurn]' passed (0.000 seconds).
+Test Case '-[VolocalTests.BargeGateTests testStartedDuringSpeechRules]' passed (0.000 seconds).
+Test Case '-[VolocalTests.BargeGateTests testSyntheticEchoTraceIsRejectedAndUserPasses]' passed (0.001 seconds).
+Test Case '-[VolocalTests.BargeGateTests testThreeWordsFireImmediately]' passed (0.000 seconds).
+Test Case '-[VolocalTests.BargeGateTests testThresholdFollowsOutputPeak]' passed (0.000 seconds).
+Test Case '-[VolocalTests.BargeGateTests testTwoWordsNeedToPersistFor150ms]' passed (0.000 seconds).
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.008 (0.010) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.008 (0.011) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.008 (0.011) seconds
+** TEST SUCCEEDED **
+TESTS: passed+recorded: 1  failed/not-run: none

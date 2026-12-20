@@ -118,6 +118,62 @@ enum HarnessCommands {
                 "lastPromptTail": String(llm.lastPrompt.suffix(200)),
             ] as [String: Any]
         }
+        // A02b: barge-in gate state and counters.
+        h.registerState("barge") {
+            let p = pipeline, a = pipeline.sharedAudio
+            let now = CFAbsoluteTimeGetCurrent()
+            let cfg = SettingsStore.shared.audio.bargeConfig
+            return [
+                "bargeIns": p.bargeIns, "selfInterrupts": p.selfInterrupts, "echoRejects": p.echoRejects, "tailKept": p.tailKept,
+                "gateRejects": p.gateRejects, "lastGateReject": p.lastGateReject,
+                "lastBargeLatencyMs": p.lastBargeLatencyMs ?? NSNull(),
+                "lastGateInput": p.lastGateInput, "lastGateOutput": p.lastGateOutput, "lastGateThreshold": p.lastGateThreshold,
+                "inputPeak400ms": a.bridge.levels.inputPeak(window: 0.4, at: now),
+                "outputPeak1200ms": a.bridge.levels.outputPeak(window: 1.2, at: now),
+                "sinceTTSStartMs": a.lastSpeechStartAt > 0 ? (now - a.lastSpeechStartAt) * 1000 : NSNull(),
+                "sinceRestartMs": a.lastRestartAt > 0 ? (now - a.lastRestartAt) * 1000 : NSNull(),
+                "playerTapInstalled": a.isPlayerTapInstalled, "aecActive": a.aecActive,
+                "noUserExpected": p.noUserExpected,
+                "config": ["minWords": cfg.minWords, "inputFloor": cfg.inputFloor, "margin": cfg.margin, "graceMs": cfg.graceMs],
+            ] as [String: Any]
+        }
+        // A02b: plays a long reply with the assistant's own output looped back into the STT input at `echoGain`
+        // (default 0.25, an AEC-residual-like echo; 0 = silent mic). The mic is muted, so no user speaks:
+        // `noUser:true` (default) makes any accepted barge-in count as a self-interrupt. With a gain louder than the
+        // output and `noUser:false` it is the positive control (a barge-in must be detected).
+        h.register("self_interrupt_test") { args in
+            guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
+            let seconds = min(max((args["seconds"] as? Double) ?? 25, 5), 120)
+            let gain = Float((args["echoGain"] as? Double) ?? 0.25)
+            let noUser = (args["noUser"] as? Bool) ?? true
+            let prompt = (args["text"] as? String) ?? "Tell me a long story about a lighthouse keeper and the storm, with at least ten sentences."
+            let a = pipeline.sharedAudio
+            if pipeline.state == .idle { pipeline.toggleListening() }
+            try await Task.sleep(for: .milliseconds(500))
+            let before = (self0: pipeline.selfInterrupts, barge: pipeline.bargeIns, echo: pipeline.echoRejects, gate: pipeline.gateRejects,
+                          users: pipeline.conversationHistory.filter { $0.role == .user }.count)
+            a.bridge.micMuted = true
+            a.bridge.echoGain = gain
+            pipeline.noUserExpected = noUser
+            defer { a.bridge.echoGain = nil; a.bridge.micMuted = false; pipeline.noUserExpected = false }
+            pipeline.debugInjectUtterance(prompt)
+            let t0 = Date()
+            var spoke = false
+            while Date().timeIntervalSince(t0) < seconds {
+                try await Task.sleep(for: .milliseconds(200))
+                if pipeline.state == .speaking { spoke = true }
+                if spoke, pipeline.state == .listening { break }
+            }
+            // Let the echo's end-of-utterance arrive (and be rejected) after playback.
+            try await Task.sleep(for: .seconds(3))
+            let users = pipeline.conversationHistory.filter { $0.role == .user }.count
+            return ["seconds": Date().timeIntervalSince(t0), "echoGain": gain, "noUser": noUser, "spoke": spoke,
+                    "selfInterrupts": pipeline.selfInterrupts - before.self0, "bargeIns": pipeline.bargeIns - before.barge,
+                    "echoRejects": pipeline.echoRejects - before.echo, "gateRejects": pipeline.gateRejects - before.gate,
+                    "newUserTurns": users - before.users - 1,   // minus the injected prompt itself
+                    "lastGateReject": pipeline.lastGateReject, "lastBargeLatencyMs": pipeline.lastBargeLatencyMs ?? NSNull(),
+                    "pipelineState": String(describing: pipeline.state)] as [String: Any]
+        }
         // A02a: audio engine/session robustness state.
         h.registerState("audio") {
             let a = pipeline.sharedAudio
@@ -496,39 +552,118 @@ enum HarnessCommands {
         h.register("inject_audio") { args in
             guard let rel = args["path"] as? String else { throw HarnessError("missing path") }
             guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
-            let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            let file = try AVAudioFile(forReading: docs.appendingPathComponent(rel))
-            if pipeline.state == .idle { pipeline.toggleListening() }
-            try await Task.sleep(for: .milliseconds(300))
-            guard let continuation = pipeline.sharedAudio.bridge.inputContinuation else {
-                throw HarnessError("STT input stream not active")
-            }
-            let bridge = pipeline.sharedAudio.bridge
-            bridge.micMuted = true
-            defer { bridge.micMuted = false }
-            let format = file.processingFormat
-            let chunk: AVAudioFrameCount = 4096
-            var frames = 0
-            while file.framePosition < file.length {
-                guard let buf = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: chunk) else { break }
-                try file.read(into: buf, frameCount: chunk)
-                if buf.frameLength == 0 { break }
-                frames += Int(buf.frameLength)
-                continuation.yield(PooledAudio(buf))
-                try await Task.sleep(for: .seconds(Double(buf.frameLength) / format.sampleRate))
-            }
-            // Trailing silence so end-of-utterance fires.
-            if let silence = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: chunk) {
-                silence.frameLength = chunk
-                for ch in 0..<Int(format.channelCount) {
-                    silence.floatChannelData?[ch].update(repeating: 0, count: Int(chunk))
+            return try await injectAudio(pipeline: pipeline, rel: rel)
+        }
+        // A02b: a quiet user who starts speaking inside the post-playback tail (playback already over, first ASR
+        // partial <600 ms after it) must keep the turn. Deterministic, no retry-until-hit: the assistant "reply" is
+        // ONE pre-rendered speech-level buffer scheduled through the real playback path (`scheduleTTSBuffer`), so
+        // its end time is known exactly when it is scheduled (streamed TTS chunks make it unknowable). (1) calibrate
+        // the ASR first-partial latency L of the utterance under playback load (`calibrations` runs, median);
+        // (2) run `trials` trials, each exactly once, starting the injection at playbackEnd - (L - targetMs) so the
+        // first partial is predicted `targetMs` (default 300, the middle of the 600 ms window) after playback end.
+        // Every trial must start its utterance inside the tail window (measured first-partial offset 0...600 ms after
+        // playback end, log `[barge] utterance start ... tailOnly=true`), keep the turn (landed, no echo drop, no
+        // barge-in). `tailKept` (EchoGuard rescued an EOU whose gate never passed) is reported but not required: once
+        // the 750 ms output peak-hold decays the gate itself passes a quiet user, which also keeps the turn.
+        // `trialsPassed == trials` is the pass condition.
+        h.register("tail_turn_test") { args in
+            guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
+            guard let rel = args["path"] as? String else { throw HarnessError("missing path") }
+            let expect = ((args["expect"] as? String) ?? "").lowercased()
+            let replySeconds = (args["replySeconds"] as? Double) ?? 1.5
+            let calibrations = (args["calibrations"] as? Int) ?? 3
+            let trials = (args["trials"] as? Int) ?? 3
+            let targetMs = (args["targetMs"] as? Double) ?? 300
+            let gain = Float((args["gain"] as? Double) ?? 0.3)   // a quiet user: the barge-in gate rejects it
+            let a = pipeline.sharedAudio
+            let before = (tail: pipeline.tailKept, echo: pipeline.echoRejects, barge: pipeline.bargeIns, self0: pipeline.selfInterrupts)
+            func reply(_ seconds: Double) -> [Float] {   // voiced-speech-like: 140 Hz harmonics, syllable envelope, peak ~0.35
+                let sr = a.ttsFormat.sampleRate
+                return (0..<Int(seconds * sr)).map { i in
+                    let t = Double(i) / sr
+                    let env = 0.55 + 0.45 * sin(2 * .pi * 4 * t)
+                    var v = 0.0
+                    for k in 1...6 { v += sin(2 * .pi * 140 * Double(k) * t) / Double(k) }
+                    return Float(0.2 * env * v)
                 }
-                for _ in 0..<Int(1.5 * format.sampleRate / Double(chunk)) {
-                    continuation.yield(PooledAudio(silence))
-                    try await Task.sleep(for: .seconds(Double(chunk) / format.sampleRate))
-                }
             }
-            return ["frames": frames, "sampleRate": format.sampleRate]
+            @MainActor func prepare() async throws {
+                pipeline.resetChat()
+                if pipeline.state == .idle { pipeline.toggleListening() }
+                try await Task.sleep(for: .seconds(1))
+                a.bridge.micMuted = true
+            }
+            // 1. calibration under playback load
+            var latencies: [Double] = []
+            for _ in 0..<calibrations {
+                try await prepare()
+                a.scheduleTTSBuffer(reply(4))
+                let partial0 = pipeline.firstPartialAt
+                let start = CFAbsoluteTimeGetCurrent()
+                let injection = Task { @MainActor in try await injectAudio(pipeline: pipeline, rel: rel, gain: gain) }
+                let w0 = Date()
+                while pipeline.firstPartialAt == partial0, Date().timeIntervalSince(w0) < 8 { try await Task.sleep(for: .milliseconds(5)) }
+                if pipeline.firstPartialAt != partial0 { latencies.append((pipeline.firstPartialAt - start) * 1000) }
+                _ = try await injection.value
+                pipeline.ttsManager.stop()
+            }
+            guard !latencies.isEmpty else { throw HarnessError("calibration: ASR produced no partial") }
+            let median = latencies.sorted()[latencies.count / 2]
+            let lead = median - targetMs
+            // 2. trials, each exactly once
+            var results: [[String: Any]] = []
+            var passed = 0
+            for trial in 0..<trials {
+                try await prepare()
+                let tail0 = pipeline.tailKept, users0 = pipeline.conversationHistory.filter { $0.role == .user }.count
+                let barge0 = pipeline.bargeIns, echo0 = pipeline.echoRejects, rej0 = pipeline.gateRejects
+                let partial0 = pipeline.firstPartialAt
+                a.scheduleTTSBuffer(reply(replySeconds))
+                let plannedEnd = a.estimatedPlaybackEnd
+                let injectTime = plannedEnd - lead / 1000
+                while CFAbsoluteTimeGetCurrent() < injectTime - 0.003 { try await Task.sleep(for: .milliseconds(1)) }
+                let injectAt = CFAbsoluteTimeGetCurrent()
+                _ = try await injectAudio(pipeline: pipeline, rel: rel, gain: gain)
+                try await Task.sleep(for: .seconds(2.5))
+                let landed = pipeline.conversationHistory.contains { $0.role == .user && $0.text.lowercased().contains(expect) }
+                let kept = pipeline.tailKept - tail0
+                let partialAt = pipeline.firstPartialAt
+                let offset: Any = partialAt != partial0 ? Int((partialAt - plannedEnd) * 1000) : NSNull()
+                let inTail: Bool = { if let o = offset as? Int { return o >= 0 && o <= Int(EchoGuard.tailMs) } else { return false } }()
+                let ok = landed && inTail && pipeline.bargeIns == barge0 && pipeline.echoRejects == echo0
+                if ok { passed += 1 }
+                results.append(["trial": trial, "tailKept": kept, "turnLanded": landed, "inTailWindow": inTail, "ok": ok,
+                                "gateRejects": pipeline.gateRejects - rej0,
+                                "partialMsAfterPlaybackEnd": offset,
+                                "injectMsBeforePlaybackEnd": Int((plannedEnd - injectAt) * 1000),
+                                "echoRejects": pipeline.echoRejects - echo0,
+                                "newUserTurns": pipeline.conversationHistory.filter { $0.role == .user }.count - users0])
+            }
+            pipeline.resetChat()
+            return ["calibrationMs": latencies.map { Int($0) }, "calibrationMedianMs": Int(median), "leadMs": Int(lead), "targetMs": targetMs,
+                    "replySeconds": replySeconds, "trials": trials, "trialsPassed": passed, "trialResults": results, "gain": gain,
+                    "tailKept": pipeline.tailKept - before.tail, "turnLanded": passed == trials,
+                    "echoRejects": pipeline.echoRejects - before.echo, "bargeIns": pipeline.bargeIns - before.barge,
+                    "selfInterrupts": pipeline.selfInterrupts - before.self0] as [String: Any]
+        }
+        // A02b real-hardware runs: blocks until the phone is mid-way through a continuous TTS burst, so a Mac `say`
+        // started right after this returns cannot land in a no-barge grace window (grace restarts with every burst
+        // that begins after a >0.5 s playback gap). Precondition wait only: the run itself happens once.
+        // Returns when the assistant is speaking and the current burst is at least `minBurstMs` old (past the grace).
+        h.register("wait_burst") { args in
+            let timeout = (args["timeout"] as? Double) ?? 90
+            let minBurst = (args["minBurstMs"] as? Double) ?? 1300
+            let a = pipeline.sharedAudio
+            let start = Date()
+            while Date().timeIntervalSince(start) < timeout {
+                let now = CFAbsoluteTimeGetCurrent()
+                let burst = (now - a.lastSpeechStartAt) * 1000
+                if pipeline.state == .speaking, a.isSpeaking, burst >= minBurst {
+                    return ["burstMs": Int(burst)] as [String: Any]
+                }
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            throw HarnessError("timeout waiting for a continuous burst; state=\(pipeline.state)")
         }
         h.register("wait_history") { args in
             let count = (args["count"] as? Int) ?? 2
@@ -601,6 +736,46 @@ enum HarnessCommands {
                 "tapInstalled": a.isInputTapInstalled,
                 "drops": a.bridge.drops, "streamDrops": a.bridge.streamDrops, "lockMisses": a.bridge.lockMisses,
                 "poolRebuilds": a.bridge.poolRebuilds, "poolFormat": a.bridge.poolFormat]
+    }
+
+    /// Feeds a WAV/AIFF from Documents into the live STT input at real-time pace (mic muted meanwhile).
+    private static func injectAudio(pipeline: VoicePipeline, rel: String, gain: Float = 1) async throws -> [String: Any] {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let file = try AVAudioFile(forReading: docs.appendingPathComponent(rel))
+        if pipeline.state == .idle { pipeline.toggleListening() }
+        try await Task.sleep(for: .milliseconds(300))
+        guard pipeline.sharedAudio.bridge.inputContinuation != nil else {
+            throw HarnessError("STT input stream not active")
+        }
+        let bridge = pipeline.sharedAudio.bridge
+        bridge.micMuted = true
+        defer { bridge.micMuted = false }
+        let format = file.processingFormat
+        let chunk: AVAudioFrameCount = 4096
+        var frames = 0
+        while file.framePosition < file.length {
+            guard let buf = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: chunk) else { break }
+            try file.read(into: buf, frameCount: chunk)
+            if buf.frameLength == 0 { break }
+            frames += Int(buf.frameLength)
+            if gain != 1, let ch = buf.floatChannelData {
+                for c in 0..<Int(format.channelCount) { for i in 0..<Int(buf.frameLength) { ch[c][i] *= gain } }
+            }
+            bridge.ingestInjected(buf)   // STT stream AND the level estimator (A02b)
+            try await Task.sleep(for: .seconds(Double(buf.frameLength) / format.sampleRate))
+        }
+        // Trailing silence so end-of-utterance fires.
+        if let silence = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: chunk) {
+            silence.frameLength = chunk
+            for ch in 0..<Int(format.channelCount) {
+                silence.floatChannelData?[ch].update(repeating: 0, count: Int(chunk))
+            }
+            for _ in 0..<Int(1.5 * format.sampleRate / Double(chunk)) {
+                bridge.ingestInjected(silence)
+                try await Task.sleep(for: .seconds(Double(chunk) / format.sampleRate))
+            }
+        }
+        return ["frames": frames, "sampleRate": format.sampleRate]
     }
 }
 #endif
