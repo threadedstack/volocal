@@ -46,9 +46,7 @@ grep -q "ttft_ms=" "$EV/connect-line.txt"
 # 2. Cancel mid-reply: the app logs it and the server sees the client go away.
 cancels0=$(grep -c "stop: cancel task" "$MACLOG" || true)
 scripts/device.sh cmd inject_transcript '{"text":"Tell me a long story about a dragon, at least twenty sentences."}' > /dev/null
-for _ in $(seq 60); do [ "$(grep -c "processing task, is_child = 0" "$MACLOG" || true)" -gt "$posts1" ] && break; sleep 0.25; done
-sleep 1
-scripts/device.sh cmd reset_chat > /dev/null
+scripts/device.sh cmd remote_cancel_after '{"tokens":3}' | tee "$EV/cancel-cmd.json"
 scripts/device.sh logs r01-cancel 600 > /dev/null || true
 grep -h "\[llm.remote\] cancelled" build/evidence/r01-cancel.log | tail -1 | tee "$EV/cancel-line.txt"
 grep -q cancelled "$EV/cancel-line.txt"

@@ -79,6 +79,9 @@ final class RemoteOpenAIProvider: LLMBackend {
 
     private(set) var lastStats = RemoteTurnStats()
     private(set) var requestCount = 0
+    /// Content deltas received so far by the reply in flight (0 when idle) and whether one is in flight.
+    private(set) var liveTokens = 0
+    var isStreaming: Bool { activeTask != nil }
     private var activeTask: Task<Void, Never>?
     private var activeSession: URLSession?
     private var seq: UInt64 = 0
@@ -143,6 +146,7 @@ final class RemoteOpenAIProvider: LLMBackend {
         cancelActive(log: false)
         seq += 1
         requestCount += 1
+        liveTokens = 0
         let mySeq = seq
         let cfg = config()
         return AsyncThrowingStream { continuation in
@@ -172,7 +176,12 @@ final class RemoteOpenAIProvider: LLMBackend {
             activeSession = session
 
             let task = Task.detached { [weak self] in
-                await Self.run(session: session, request: req, continuation: continuation, stall: { stall in
+                await Self.run(session: session, request: req, continuation: continuation, progress: { n in
+                    Task { @MainActor in
+                        guard let self, self.seq == mySeq else { return }
+                        self.liveTokens = n
+                    }
+                }, stall: { stall in
                     Task { @MainActor in
                         guard let self, self.seq == mySeq else { return }
                         self.onStall?(stall)
@@ -211,6 +220,7 @@ final class RemoteOpenAIProvider: LLMBackend {
     /// The whole request on a background task. Finishes `continuation` itself.
     private static func run(session: URLSession, request: URLRequest,
                             continuation: AsyncThrowingStream<LLMEvent, Error>.Continuation,
+                            progress: @escaping @Sendable (Int) -> Void,
                             stall: @escaping @Sendable (RemoteStall) -> Void,
                             report: @escaping @Sendable (RemoteTurnStats) async -> Void) async {
         var stats = RemoteTurnStats()
@@ -275,6 +285,7 @@ final class RemoteOpenAIProvider: LLMBackend {
                             lastContent = now
                             if clock.touch() { stall(.recovered) }
                             stats.tokens += 1
+                            progress(stats.tokens)
                             let clean = think.feed(c)
                             if !clean.isEmpty { continuation.yield(.token(clean)) }
                         }

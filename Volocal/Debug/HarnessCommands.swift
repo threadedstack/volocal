@@ -760,6 +760,22 @@ enum HarnessCommands {
             pipeline.toggleListening()
             return String(describing: pipeline.state)
         }
+        // R01: waits (in-app, 10 ms polls) until the remote reply in flight has `tokens` content deltas, then
+        // resets the chat (barge-in path: cancels the HTTP request). Reports whether it was streaming at that moment.
+        h.register("remote_cancel_after") { args in
+            let n = (args["tokens"] as? Int) ?? 3
+            let timeout = (args["timeout"] as? Double) ?? 30
+            let start = Date()
+            while Date().timeIntervalSince(start) < timeout {
+                if let r = pipeline.llmManager.remoteIfBuilt, r.isStreaming, r.liveTokens >= n { break }
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            let r = pipeline.llmManager.remoteIfBuilt
+            let live = ["streaming": r?.isStreaming ?? false, "liveTokens": r?.liveTokens ?? 0] as [String: Any]
+            guard live["streaming"] as? Bool == true else { throw HarnessError("no remote reply in flight: \(live)") }
+            pipeline.resetChat()
+            return live
+        }
         h.register("reset_chat") { _ in
             pipeline.resetChat()
             return "reset"
