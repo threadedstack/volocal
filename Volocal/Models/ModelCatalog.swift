@@ -1,0 +1,227 @@
+import Foundation
+
+private let logger = VLog.logger("catalog")
+
+/// D01: recommended sampling shipped with a catalog entry (a subset of `SamplingParams`).
+struct CatalogSampling: Codable, Equatable, Sendable {
+    var temperature: Double
+    var topK: Int
+    var topP: Double
+    var minP: Double
+
+    /// Overlays these values on `base`, leaving reply caps, penalties and stops untouched.
+    func applied(to base: SamplingParams) -> SamplingParams {
+        var s = base
+        s.temperature = temperature; s.topK = topK; s.topP = topP; s.minP = minP
+        return s
+    }
+}
+
+struct CatalogEntry: Codable, Equatable, Identifiable, Sendable {
+    var model: String
+    var displayName: String
+    var quant: String
+    var hfRepo: String
+    var hfFilename: String
+    var params: Int64
+    var sizeBytes: Int64
+    var sha256: String?
+    var minRamGB: Double
+    var thinking: Bool
+    var chatTemplateHint: String
+    var recommendedSampling: CatalogSampling?
+    var tags: [String]
+
+    var id: String { "\(hfRepo)/\(hfFilename)" }
+    var downloadURL: URL { URL(string: "https://huggingface.co/\(hfRepo)/resolve/main/\(hfFilename)")! }
+}
+
+enum CatalogFitVerdict: String, Sendable { case fits, tight, over }
+
+/// Coarse memory-fit estimate from the bundled catalog sizes. D05's estimator replaces this with architecture-aware numbers.
+struct CatalogFit: Equatable, Sendable {
+    let needBytes: UInt64
+    let ceilingBytes: UInt64
+    let verdict: CatalogFitVerdict
+
+    var ratio: Double { ceilingBytes > 0 ? Double(needBytes) / Double(ceilingBytes) : .infinity }
+    var json: [String: Any] {
+        ["verdict": verdict.rawValue, "needBytes": needBytes, "ceilingBytes": ceilingBytes,
+         "ratio": (ratio * 1000).rounded() / 1000, "source": "catalog-coarse"]
+    }
+}
+
+struct ModelCatalog: Sendable {
+    let entries: [CatalogEntry]
+    let defaultID: String
+
+    /// KV cache + compute buffers + sampler/runtime overhead added to the weights.
+    static let runtimeOverheadBytes: UInt64 = 400_000_000
+    /// Plan decision 5(g): never plan for more than this fraction of the jetsam ceiling.
+    static let ceilingFraction = 0.85
+    /// At or under this fraction the model is comfortably inside the ceiling; between it and `ceilingFraction` it is "tight".
+    static let comfortableFraction = 0.70
+    static let gib: Double = 1_073_741_824
+
+    static let onlineRulesURL = URL(string: "https://cdn.jsdelivr.net/gh/a-ghorbani/pocketpal-device-rules@main/rules.ios.json")!
+    static let refreshTimeout: TimeInterval = 10
+
+    var defaultEntry: CatalogEntry { entries.first { $0.id == defaultID } ?? entries[0] }
+
+    func entry(id: String) -> CatalogEntry? { entries.first { $0.id == id } }
+    func entry(filename: String) -> CatalogEntry? { entries.first { $0.hfFilename == filename } }
+
+    // MARK: Loading
+
+    private final class BundleToken {}
+
+    /// The bundled catalog (`model-catalog.json`). Throws if the resource is missing or malformed.
+    static func loadBundled(bundle: Bundle = Bundle(for: BundleToken.self)) throws -> ModelCatalog {
+        guard let url = bundle.url(forResource: "model-catalog", withExtension: "json") else { throw CatalogError.missingResource }
+        return try decode(try Data(contentsOf: url))
+    }
+
+    private struct Document: Codable { var version: Int; var defaultID: String; var entries: [CatalogEntry] }
+
+    static func decode(_ data: Data) throws -> ModelCatalog {
+        let doc = try JSONDecoder().decode(Document.self, from: data)
+        guard !doc.entries.isEmpty else { throw CatalogError.invalid("no entries") }
+        var seen = Set<String>()
+        for e in doc.entries {
+            try validate(e)
+            guard seen.insert(e.id).inserted else { throw CatalogError.invalid("duplicate id \(e.id)") }
+        }
+        guard seen.contains(doc.defaultID) else { throw CatalogError.invalid("defaultID \(doc.defaultID) not in entries") }
+        return ModelCatalog(entries: doc.entries, defaultID: doc.defaultID)
+    }
+
+    /// Bundled catalog, loaded once. The default entry also backs `ModelRegistry`.
+    static let bundled: ModelCatalog = {
+        do { return try loadBundled() } catch {
+            logger.error("[catalog] bundled load failed: \(String(describing: error))")
+            // Last-resort constant so the app still boots with the original default model.
+            return ModelCatalog(entries: [fallbackEntry], defaultID: fallbackEntry.id)
+        }
+    }()
+
+    static let fallbackEntry = CatalogEntry(
+        model: "qwen3.5-2b", displayName: "Qwen3.5 2B", quant: "Q4_K_S", hfRepo: "bartowski/Qwen_Qwen3.5-2B-GGUF",
+        hfFilename: "Qwen_Qwen3.5-2B-Q4_K_S.gguf", params: 1_881_825_088, sizeBytes: 1_327_696_992, sha256: nil,
+        minRamGB: 2.4, thinking: true, chatTemplateHint: "qwen3", recommendedSampling: nil, tags: ["default"])
+
+    /// Entry fields become URL path segments and a local filename, so reject anything that could escape them.
+    static func validate(_ e: CatalogEntry) throws {
+        let seg = try! NSRegularExpression(pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$")
+        func ok(_ s: String) -> Bool { seg.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) != nil && !s.contains("..") }
+        let parts = e.hfRepo.split(separator: "/", omittingEmptySubsequences: false).map(String.init)
+        guard parts.count == 2, parts.allSatisfy(ok) else { throw CatalogError.invalid("bad repo \(e.hfRepo)") }
+        guard ok(e.hfFilename), e.hfFilename.lowercased().hasSuffix(".gguf") else { throw CatalogError.invalid("bad filename \(e.hfFilename)") }
+        guard e.sizeBytes > 0 else { throw CatalogError.invalid("size \(e.id)") }
+        if let h = e.sha256, h.count != 64 || h.contains(where: { !$0.isHexDigit }) { throw CatalogError.invalid("sha256 \(e.id)") }
+    }
+
+    // MARK: Fit and recommendation
+
+    static func needBytes(_ e: CatalogEntry) -> UInt64 { UInt64(e.sizeBytes) + runtimeOverheadBytes }
+
+    static func fit(_ e: CatalogEntry, ceilingBytes: UInt64) -> CatalogFit {
+        let need = needBytes(e)
+        let verdict: CatalogFitVerdict
+        if ceilingBytes == 0 { verdict = .over }
+        else if Double(need) <= comfortableFraction * Double(ceilingBytes) { verdict = .fits }
+        else if Double(need) <= ceilingFraction * Double(ceilingBytes) { verdict = .tight }
+        else { verdict = .over }
+        return CatalogFit(needBytes: need, ceilingBytes: ceilingBytes, verdict: verdict)
+    }
+
+    /// Entries whose declared RAM requirement the tier allows.
+    func entries(for tier: DeviceTier) -> [CatalogEntry] { entries.filter { $0.minRamGB <= tier.maxModelMinRamGB } }
+
+    /// Tier-eligible entries that also fit the measured ceiling (`need <= 0.85 * ceiling`), default first, then comfortable
+    /// fits before tight ones, smaller before larger.
+    func recommended(tier: DeviceTier, ceilingBytes: UInt64) -> [(entry: CatalogEntry, fit: CatalogFit)] {
+        entries(for: tier)
+            .map { ($0, Self.fit($0, ceilingBytes: ceilingBytes)) }
+            .filter { $0.1.verdict != .over }
+            .sorted { a, b in
+                let ad = a.0.id == defaultID, bd = b.0.id == defaultID
+                if ad != bd { return ad }
+                if a.1.verdict != b.1.verdict { return a.1.verdict == .fits }
+                return a.0.sizeBytes < b.0.sizeBytes
+            }
+            .map { (entry: $0.0, fit: $0.1) }
+    }
+
+    // MARK: Optional online refresh (PocketPal device-rules)
+
+    /// Parses PocketPal's `rules.<platform>.json` into entries for one tier. Malformed or unsafe candidates are skipped.
+    static func entries(fromRules data: Data, tier: DeviceTier) -> [CatalogEntry] {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let tiers = root["tiers"] as? [String: Any],
+              let candidates = (tiers[tier.rawValue] as? [String: Any])?["candidates"] as? [[String: Any]] else { return [] }
+        return candidates.compactMap { c -> CatalogEntry? in
+            guard let model = c["model"] as? String, let repo = c["hf_repo"] as? String, let file = c["hf_filename"] as? String,
+                  let size = (c["size_bytes"] as? NSNumber)?.int64Value, !file.lowercased().contains("mmproj") else { return nil }
+            let e = CatalogEntry(
+                model: model, displayName: (c["display_name"] as? String) ?? model, quant: ((c["quant"] as? String) ?? "").uppercased(),
+                hfRepo: repo, hfFilename: file, params: (c["params"] as? NSNumber)?.int64Value ?? 0, sizeBytes: size,
+                sha256: c["sha256"] as? String, minRamGB: (c["min_ram_gb"] as? NSNumber)?.doubleValue ?? 0,
+                thinking: model.lowercased().hasPrefix("qwen3"), chatTemplateHint: "", recommendedSampling: nil, tags: ["online"])
+            return (try? validate(e)) != nil ? e : nil
+        }
+    }
+
+    /// Bundled entries plus online ones; an online entry with the same id replaces the bundled one's size/hash, never the curated fields.
+    func merging(online: [CatalogEntry]) -> ModelCatalog {
+        var out = entries
+        for o in online {
+            if let i = out.firstIndex(where: { $0.id == o.id }) {
+                out[i].sizeBytes = o.sizeBytes
+                if o.sha256 != nil { out[i].sha256 = o.sha256 }
+            } else {
+                out.append(o)
+            }
+        }
+        return ModelCatalog(entries: out, defaultID: defaultID)
+    }
+
+    typealias Fetcher = @Sendable (URL, TimeInterval) async throws -> Data
+
+    static let urlSessionFetcher: Fetcher = { url, timeout in
+        var req = URLRequest(url: url, timeoutInterval: timeout)
+        req.setValue("Volocal/1.0", forHTTPHeaderField: "User-Agent")
+        let (data, resp) = try await URLSession.shared.data(for: req)
+        guard (resp as? HTTPURLResponse)?.statusCode == 200 else { throw CatalogError.invalid("HTTP status") }
+        return data
+    }
+
+    /// Opt-in refresh. Never throws: any failure (offline, timeout, bad JSON) returns the bundled catalog unchanged.
+    func refreshed(tier: DeviceTier, fetch: @escaping Fetcher = ModelCatalog.urlSessionFetcher,
+                   url: URL = ModelCatalog.onlineRulesURL, timeout: TimeInterval = ModelCatalog.refreshTimeout) async -> ModelCatalog {
+        do {
+            let data = try await withTimeout(timeout) { try await fetch(url, timeout) }
+            let online = Self.entries(fromRules: data, tier: tier)
+            logger.info("[catalog] refresh ok online=\(online.count)")
+            return merging(online: online)
+        } catch {
+            logger.info("[catalog] refresh failed, using bundled: \(String(describing: error))")
+            return self
+        }
+    }
+
+    private func withTimeout<T: Sendable>(_ seconds: TimeInterval, _ op: @escaping @Sendable () async throws -> T) async throws -> T {
+        try await withThrowingTaskGroup(of: T.self) { group in
+            group.addTask { try await op() }
+            group.addTask { try await Task.sleep(for: .seconds(seconds)); throw CatalogError.timeout }
+            defer { group.cancelAll() }
+            return try await group.next()!
+        }
+    }
+
+    /// Catalog the app should use: refreshed when the toggle is on, otherwise bundled (no network, ever).
+    static func resolve(refreshEnabled: Bool, tier: DeviceTier, fetch: @escaping Fetcher = ModelCatalog.urlSessionFetcher) async -> ModelCatalog {
+        refreshEnabled ? await bundled.refreshed(tier: tier, fetch: fetch) : bundled
+    }
+}
+
+enum CatalogError: Error, Equatable { case missingResource, invalid(String), timeout }

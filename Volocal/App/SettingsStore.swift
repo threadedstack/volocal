@@ -203,6 +203,8 @@ struct SettingsDocument: Codable, Equatable, Sendable {
     var activeModelID = ""
     var activePersonaID = ""
     var templateOverrideID = ""
+    /// D01: opt-in online model-catalog refresh (never needed at boot; off by default).
+    var catalogRefresh = false
     var samplingByModelID: [String: SamplingParams] = [:]
     var ctxByModelID: [String: ContextInitParams] = [:]
     var loadingModelSentinel: LoadingSentinel?
@@ -210,7 +212,7 @@ struct SettingsDocument: Codable, Equatable, Sendable {
     init() {}
 
     private enum CodingKeys: String, CodingKey {
-        case schemaVersion, llm, voice, face, audio, debug, activeModelID, activePersonaID, templateOverrideID
+        case schemaVersion, llm, voice, face, audio, debug, activeModelID, activePersonaID, templateOverrideID, catalogRefresh
         case samplingByModelID, ctxByModelID, loadingModelSentinel
     }
 
@@ -226,6 +228,7 @@ struct SettingsDocument: Codable, Equatable, Sendable {
         activeModelID = c.lenient(String.self, .activeModelID, d.activeModelID)
         activePersonaID = c.lenient(String.self, .activePersonaID, d.activePersonaID)
         templateOverrideID = c.lenient(String.self, .templateOverrideID, d.templateOverrideID)
+        catalogRefresh = c.lenient(Bool.self, .catalogRefresh, d.catalogRefresh)
         samplingByModelID = c.lenientDict(SamplingParams.self, .samplingByModelID)
         ctxByModelID = c.lenientDict(ContextInitParams.self, .ctxByModelID).mapValues { $0.normalized() }
         loadingModelSentinel = (try? c.decodeIfPresent(LoadingSentinel.self, forKey: .loadingModelSentinel)) ?? nil
@@ -285,6 +288,7 @@ final class SettingsStore: ObservableObject {
     @Published var activeModelID: String { didSet { if llm.localModelID != activeModelID { llm.localModelID = activeModelID }; save() } }
     @Published var activePersonaID: String { didSet { save() } }
     @Published var templateOverrideID: String { didSet { save() } }
+    @Published var catalogRefresh: Bool { didSet { save() } }
     @Published private(set) var samplingByModelID: [String: SamplingParams] { didSet { save() } }
     @Published private(set) var ctxByModelID: [String: ContextInitParams] { didSet { save() } }
     @Published private(set) var loadingModelSentinel: LoadingSentinel? { didSet { save() } }
@@ -371,6 +375,7 @@ final class SettingsStore: ObservableObject {
         activeModelID = doc.activeModelID
         activePersonaID = doc.activePersonaID
         templateOverrideID = doc.templateOverrideID
+        catalogRefresh = doc.catalogRefresh
         samplingByModelID = doc.samplingByModelID
         ctxByModelID = doc.ctxByModelID
         loadingModelSentinel = sentinel
@@ -406,6 +411,7 @@ final class SettingsStore: ObservableObject {
         d.activeModelID = activeModelID
         d.activePersonaID = activePersonaID
         d.templateOverrideID = templateOverrideID
+        d.catalogRefresh = catalogRefresh
         d.samplingByModelID = samplingByModelID
         d.ctxByModelID = ctxByModelID
         d.loadingModelSentinel = loadingModelSentinel
@@ -492,7 +498,7 @@ final class SettingsStore: ObservableObject {
         "voice.voiceName", "voice.speed", "voice.eouDebounceMs",
         "face.accentHex", "face.transcript", "face.metricsOverlay", "face.sleepAfterSec", "face.idleMotion",
         "audio.preferredIOBufferMs", "audio.bargeMinWords", "audio.bargeInputFloor", "audio.bargeMargin", "audio.bargeGraceMs", "debug.moodPrefill", "debug.sleepScale",
-        "activeModelID", "activePersonaID", "templateOverrideID",
+        "activeModelID", "activePersonaID", "templateOverrideID", "catalogRefresh",
         "samplingByModelID.<id>", "ctxByModelID.<id>",
     ]
 
@@ -567,6 +573,7 @@ final class SettingsStore: ObservableObject {
         case "activeModelID": activeModelID = try str()
         case "activePersonaID": activePersonaID = try str()
         case "templateOverrideID": activeTemplateOverride(try str())
+        case "catalogRefresh": catalogRefresh = try bool()
         default:
             if key.hasPrefix("samplingByModelID.") {
                 let id = String(key.dropFirst("samplingByModelID.".count)); guard !id.isEmpty else { throw bad("model id") }

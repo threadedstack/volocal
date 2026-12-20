@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "defaultID": "bartowski/Qwen_Qwen3.5-2B-GGUF/Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+  "entries": [
+    {
+      "model": "qwen3.5-2b",
+      "displayName": "Qwen3.5 2B",
+      "quant": "Q4_K_S",
+      "hfRepo": "bartowski/Qwen_Qwen3.5-2B-GGUF",
+      "hfFilename": "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+      "params": 1881825088,
+      "sizeBytes": 1327696992,
+      "sha256": "55b574899b75180d084238ffbf5d3d165c568a3d73e1edbd3c826682a986c8d4",
+      "minRamGB": 2.4,
+      "thinking": true,
+      "chatTemplateHint": "qwen3",
+      "recommendedSampling": {
+        "temperature": 0.7,
+        "topK": 20,
+        "topP": 0.8,
+        "minP": 0.0
+      },
+      "tags": [
+        "default",
+        "balanced",
+        "thinking"
+      ]
+    },
+    {
+      "model": "qwen3.5-2b",
+      "displayName": "Qwen3.5 2B",
+      "quant": "Q4_K_M",
+      "hfRepo": "bartowski/Qwen_Qwen3.5-2B-GGUF",
+      "hfFilename": "Qwen_Qwen3.5-2B-Q4_K_M.gguf",
+      "params": 1881825088,
+      "sizeBytes": 1396198496,
+      "sha256": "57a1085840f497d764a7fc5d346922dbde961efb54cc792ea81d694fd846a1d8",
+      "minRamGB": 2.5,
+      "thinking": true,
+      "chatTemplateHint": "qwen3",
+      "recommendedSampling": {
+        "temperature": 0.7,
+        "topK": 20,
+        "topP": 0.8,
+        "minP": 0.0
+      },
+      "tags": [
+        "balanced",
+        "thinking"
+      ]
+    },
+    {
+      "model": "qwen3-1.7b",
+      "displayName": "Qwen3 1.7B",
+      "quant": "Q4_K_M",
+      "hfRepo": "unsloth/Qwen3-1.7B-GGUF",
+      "hfFilename": "Qwen3-1.7B-Q4_K_M.gguf",
+      "params": 2031739904,
+      "sizeBytes": 1107409472,
+      "sha256": "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897",
+      "minRamGB": 2.2,
+      "thinking": true,
+      "chatTemplateHint": "qwen3",
+      "recommendedSampling": {
+        "temperature": 0.7,
+        "topK": 20,
+        "topP": 0.8,
+        "minP": 0.0
+      },
+      "tags": [
+        "balanced",
+        "thinking"
+      ]
+    },
+    {
+      "model": "gemma-3-1b",
+      "displayName": "Gemma 3 1B",
+      "quant": "Q4_K_M",
+      "hfRepo": "ggml-org/gemma-3-1b-it-GGUF",
+      "hfFilename": "gemma-3-1b-it-Q4_K_M.gguf",
+      "params": 999885952,
+      "sizeBytes": 806058240,
+      "sha256": "8ccc5cd1f1b3602548715ae25a66ed73fd5dc68a210412eea643eb20eb75a135",
+      "minRamGB": 1.8,
+      "thinking": false,
+      "chatTemplateHint": "gemma",
+      "recommendedSampling": {
+        "temperature": 0.7,
+        "topK": 40,
+        "topP": 0.9,
+        "minP": 0.05
+      },
+      "tags": [
+        "fast",
+        "small"
+      ]
+    },
+    {
+      "model": "llama-3.2-1b",
+      "displayName": "Llama 3.2 1B",
+      "quant": "Q4_K_M",
+      "hfRepo": "bartowski/Llama-3.2-1B-Instruct-GGUF",
+      "hfFilename": "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+      "params": 1235814432,
+      "sizeBytes": 807694464,
+      "sha256": "6f85a640a97cf2bf5b8e764087b1e83da0fdb51d7c9fab7d0fece9385611df83",
+      "minRamGB": 1.8,
+      "thinking": false,
+      "chatTemplateHint": "llama32",
+      "recommendedSampling": {
+        "temperature": 0.7,
+        "topK": 40,
+        "topP": 0.9,
+        "minP": 0.05
+      },
+      "tags": [
+        "fast",
+        "small"
+      ]
+    },
+    {
+      "model": "llama-3.2-3b",
+      "displayName": "Llama 3.2 3B",
+      "quant": "Q4_K_M",
+      "hfRepo": "bartowski/Llama-3.2-3B-Instruct-GGUF",
+      "hfFilename": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+      "params": 3212749888,
+      "sizeBytes": 2019377696,
+      "sha256": "6c1a2b41161032677be168d354123594c0e6e67d2b9227c84f296ad037c728ff",
+      "minRamGB": 2.8,
+      "thinking": false,
+      "chatTemplateHint": "llama32",
+      "recommendedSampling": {
+        "temperature": 0.7,
+        "topK": 40,
+        "topP": 0.9,
+        "minP": 0.05
+      },
+      "tags": [
+        "quality"
+      ]
+    },
+    {
+      "model": "lfm2.5-2.6b",
+      "displayName": "LFM2.5 2.6B",
+      "quant": "Q4_K_M",
+      "hfRepo": "LiquidAI/LFM2.5-2.6B-GGUF",
+      "hfFilename": "LFM2.5-2.6B-Q4_K_M.gguf",
+      "params": 2697198592,
+      "sizeBytes": 1674455040,
+      "sha256": "02a8b7e17487d326e46d68ce0ba24211e1b80a14c4cd0597fa73c1cd697f52ed",
+      "minRamGB": 2.6,
+      "thinking": false,
+      "chatTemplateHint": "chatml",
+      "recommendedSampling": {
+        "temperature": 0.7,
+        "topK": 40,
+        "topP": 0.9,
+        "minP": 0.05
+      },
+      "tags": [
+        "quality"
+      ]
+    }
+  ]
+}

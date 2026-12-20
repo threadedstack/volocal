@@ -29,7 +29,7 @@ enum ModelRegistry {
 
         var sizeDescription: String {
             switch self {
-            case .llm: return "~1.26 GB"
+            case .llm: return ByteCountFormatter.string(fromByteCount: ModelCatalog.bundled.defaultEntry.sizeBytes, countStyle: .file)
             case .stt: return "~450 MB"
             case .tts: return "~600 MB"
             }
@@ -37,7 +37,7 @@ enum ModelRegistry {
 
         var detail: String {
             switch self {
-            case .llm: return "Qwen3.5-2B Q4_K_S"
+            case .llm: let e = ModelCatalog.bundled.defaultEntry; return "\(e.displayName) \(e.quant)"
             case .stt: return "Parakeet EOU 320"
             case .tts: return "PocketTTS"
             }
@@ -46,13 +46,12 @@ enum ModelRegistry {
 
     // MARK: - LLM
 
-    static let llmFilename = "Qwen_Qwen3.5-2B-Q4_K_S.gguf"
+    /// The default LLM comes from the bundled catalog (D01), so there is one source of truth.
+    static var llmFilename: String { ModelCatalog.bundled.defaultEntry.hfFilename }
 
-    static let llmBaseURL = "https://huggingface.co/bartowski/Qwen_Qwen3.5-2B-GGUF/resolve/main"
+    static var llmBaseURL: String { "https://huggingface.co/\(ModelCatalog.bundled.defaultEntry.hfRepo)/resolve/main" }
 
-    static var llmDownloadURL: String {
-        "\(llmBaseURL)/\(llmFilename)"
-    }
+    static var llmDownloadURL: String { ModelCatalog.bundled.defaultEntry.downloadURL.absoluteString }
 
     // MARK: - Paths
 

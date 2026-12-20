@@ -15,6 +15,7 @@ enum HarnessCommands {
         HarnessCommandsCore.install(pipeline: pipeline)
         HarnessCommandsGGUF.install(pipeline: pipeline)
         HarnessCommandsSampling.install(pipeline: pipeline)
+        HarnessCommandsCatalog.install()
         HarnessCommandsLLM.install(pipeline: pipeline)
 
         // A06: generic settings access.

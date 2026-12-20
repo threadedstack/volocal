@@ -487,6 +487,7 @@ Legend: [T] = TDD, tests written first. Tests live in `VolocalTests/` and run vi
 - **Tests [T]:** JSON decodes; ids unique; sizes plausible; classify table; filtering by tier returns the default. `sizeBytes`/`sha256` are filled from the HF tree API (lfs oid), not by hand.
 - **On-device validation:** `test -only-testing:VolocalTests/ModelCatalogTests`; `scripts/verify-catalog.sh` (HEAD every `resolve/main` URL, compare `Content-Length` with `sizeBytes`); `deploy`; `cmd list_models '{"catalog":true}'`.
   - **Evidence:** output JSON with `deviceTier:"mid"`, `ramBytes≈6e9`, `recommended:[…]` each with `fit` field (from D05 when available); saved `D01-catalog.json`; `D01-catalog-verify.txt` shows every entry 200 with matching length.
+  - **DONE (D01):** `ModelCatalog`/`DeviceTier`/`model-catalog.json` (7 entries, sizes and sha256 from the HF tree API via `scripts/build-catalog.py`), `ModelRegistry` default now comes from the catalog, opt-in `catalogRefresh` setting + PocketPal device-rules refresh (10 s timeout, bundled fallback), harness `list_models {"catalog":true}` and `state.device`, `scripts/verify-catalog.sh`. `fit` is a coarse catalog estimate until D05. Evidence: `docs/ai/evidence/D01/`.
 
 #### D02 HuggingFace client (search, tree, GGUF specs)
 - **Files:** N `Models/HFClient.swift`, `Models/HFModels.swift`, `VolocalTests/HFClientTests.swift`.
