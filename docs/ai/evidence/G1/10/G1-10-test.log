@@ -1,0 +1,25 @@
+lint-logging OK
+scan-controls OK: 4 controls, all declared (onboarding.download, onboarding.retry.\(type.rawValue), pipeline.mic, pipeline.reset)
+Test Case '-[VolocalTests.LlamaContextTests test1800TokenPromptDoesNotCrash]' passed (7.021 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testCancelDuringPrefillReturnsWithinOneChunk]' passed (5.797 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testCancelStateRefusesDecodeAfterAbortAndWaitIdleDrains]' passed (0.156 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testDroppedStreamTerminatesProducer]' passed (1.269 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testLongPromptChunkedReturnsFirstToken]' passed (10.057 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testManagerTruncatesOldHistoryInsteadOfFailing]' passed (1.492 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testMaxTokensStopsAtEight]' passed (1.040 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testModelReplyWithEmojiAndCJKHasNoReplacementChars]' passed (1.624 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testOverlappingGenerateSecondStreamHasNoTokensFromFirst]' passed (2.305 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testPieceRetryBranchForcedAndIdentical]' passed (0.326 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testPromptLargerThanContextThrowsInsteadOfCrashing]' passed (0.754 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testRealTokenPiecesSplitMultiByteAndReassemble]' passed (0.637 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testResignBetweenGenerateAndPrefillBlocksTurn]' passed (1.907 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testStaleGenerationIDYieldsNothing]' passed (0.991 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testStopGenerationPublishesNoStaleOutcome]' passed (3.806 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testSuspendedAbortSurvivesRearmAndBlocksPrefill]' passed (0.523 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testTenKTokenPersonaAtCtx1024FailsSoft]' passed (12.016 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testTurnAfterAbortEqualsFreshRun]' passed (4.718 seconds).
+Test Case '-[VolocalTests.LlamaContextTests testWholeVocabularyPiecesIdenticalWithRetry]' passed (0.887 seconds).
+	 Executed 19 tests, with 0 failures (0 unexpected) in 57.326 (57.335) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 57.326 (57.336) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 57.326 (57.337) seconds
+** TEST SUCCEEDED **

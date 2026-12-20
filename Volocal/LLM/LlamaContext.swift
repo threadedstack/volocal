@@ -759,6 +759,51 @@ actor LlamaContext {
         return PrefillStats(id: id, tokens: total, chunks: chunks, ms: ms, maxChunkMs: maxChunkMs, cancelled: cancelled, mode: mode, reused: reused)
     }
 
+    /// Raw piece bytes for `token`. Starts with `initialCapacity` bytes (128 in production); when llama
+    /// reports the piece needs more it returns -(needed) and the call is retried with exactly that size.
+    /// `retried` is true when that branch ran (A03/G1#10: forced by tests with a tiny initial capacity).
+    static func pieceBytes(_ vocab: OpaquePointer, _ token: llama_token, initialCapacity: Int = 128) -> (bytes: [UInt8]?, retried: Bool) {
+        var buf = [CChar](repeating: 0, count: max(1, initialCapacity))
+        var n = llama_token_to_piece(vocab, token, &buf, Int32(buf.count), 0, false)
+        var retried = false
+        if n < 0 {
+            retried = true
+            buf = [CChar](repeating: 0, count: Int(-n))
+            n = llama_token_to_piece(vocab, token, &buf, Int32(buf.count), 0, false)
+        }
+        guard n >= 0 else { return (nil, retried) }
+        return (buf[0..<Int(n)].map { UInt8(bitPattern: $0) }, retried)
+    }
+
+    /// Tokenizes `text` (no special tokens) and returns every token's raw piece bytes, plus how many pieces
+    /// needed the buffer-retry branch. Test/harness hook for multi-byte and retry coverage.
+    func pieces(of text: String, initialCapacity: Int = 128) -> (pieces: [[UInt8]], retries: Int) {
+        var out: [[UInt8]] = []
+        var retries = 0
+        for t in Self.tokenize(vocab, text, addSpecial: false) {
+            let r = Self.pieceBytes(vocab, t, initialCapacity: initialCapacity)
+            if r.retried { retries += 1 }
+            out.append(r.bytes ?? [])
+        }
+        return (out, retries)
+    }
+
+    /// Walks the whole vocabulary: every token's piece must come out identical whether the first buffer is
+    /// 1 byte (always retries) or 128 bytes. Returns (tokens, maxPieceBytes, piecesOver128, mismatches).
+    func scanVocabPieces() -> (tokens: Int, maxLen: Int, over128: Int, mismatches: Int) {
+        let n = Int(llama_vocab_n_tokens(vocab))
+        var maxLen = 0, over = 0, bad = 0
+        for t in 0..<n {
+            let a = Self.pieceBytes(vocab, llama_token(t), initialCapacity: 1)
+            let b = Self.pieceBytes(vocab, llama_token(t), initialCapacity: 128)
+            if a.bytes != b.bytes { bad += 1 }
+            let len = a.bytes?.count ?? 0
+            maxLen = max(maxLen, len)
+            if len > 128 { over += 1 }
+        }
+        return (n, maxLen, over, bad)
+    }
+
     /// Generate the next token for generation `id`. Returns the token's raw piece BYTES (a piece may be a
     /// fragment of a UTF-8 scalar: feed them through `Utf8StreamDecoder`), or nil if generation is
     /// complete or `id` is stale (superseded by a newer `completionInit`/`clear`). See `lastReason`.
@@ -787,17 +832,10 @@ actor LlamaContext {
         }
 
         // Convert token to text
-        var buf = [CChar](repeating: 0, count: 128)
-        var nChars = llama_token_to_piece(vocab, newTokenId, &buf, Int32(buf.count), 0, false)
-        if nChars < 0 {   // buffer too small: llama returns -(needed size)
-            buf = [CChar](repeating: 0, count: Int(-nChars))
-            nChars = llama_token_to_piece(vocab, newTokenId, &buf, Int32(buf.count), 0, false)
-        }
-        guard nChars >= 0 else {
+        guard let text = Self.pieceBytes(vocab, newTokenId).bytes else {
             stop(.error)
             return nil
         }
-        let text = buf[0..<Int(nChars)].map { UInt8(bitPattern: $0) }
 
         // Prepare next batch
         llama_batch_clear(&batch)
