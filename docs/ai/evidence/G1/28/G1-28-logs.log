@@ -1,0 +1,66 @@
+2026-12-20T08:32:57.053Z [prompt] [prompt] composed persona=Default chars=659
+2026-12-20T08:32:57.072Z [tts] [tts] become_active
+2026-12-20T08:32:57.090Z [harness] [harness] started launch=20261220-013257-b1e7 root=/var/mobile/Containers/Data/Application/9B32E342-5926-4F68-8D2E-C16BB0AB202A/Documents/harness
+2026-12-20T08:32:57.099Z [settings] [settings] loaded v=1 migratedFrom=none path=settings.json apiKeySet=false
+2026-12-20T08:32:57.099Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,greedy temp=0.0 topK=40 topP=0.95 minP=0.05 seed=7 maxTokens=40 thinkBudget=24
+2026-12-20T08:32:57.099Z [settings] [settings] applied model=Qwen_Qwen3.5-2B-Q4_K_S.gguf ctx=false sampling=true voice=alba
+2026-12-20T08:32:57.100Z [settings] [settings] sentinel begin model=Qwen_Qwen3.5-2B-Q4_K_S.gguf staleLaunches=0
+2026-12-20T08:32:57.103Z [audio] [audio] mic permission=granted
+2026-12-20T08:32:57.110Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-20T08:32:57.129Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-20T08:32:57.201Z [audio] [audio] restart count=0 reason=start running=true aecActive=false inputRate=0 ioBufferMs=10.0
+2026-12-20T08:32:57.201Z [audio] [audio] SharedAudioEngine started (TTS ready)
+2026-12-20T08:32:57.201Z [metrics] [STT (Parakeet EOU)] loading... snapshot: 11.3 MB
+2026-12-20T08:32:57.209Z [audio] [audio] route notification reason=3 (no recovery needed)
+2026-12-20T08:32:57.224Z [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/9B32E342-5926-4F68-8D2E-C16BB0AB202A/Documents/models/parakeet-eou-streaming/320ms...
+2026-12-20T08:32:57.282Z [tts] [tts] become_active
+2026-12-20T08:33:23.458Z [harness] [harness] cmd id=c179775560221122 cmd=compose_prompt t=62782619.9
+2026-12-20T08:33:23.458Z [prompt] [prompt] composed persona=Default chars=659
+2026-12-20T08:33:23.470Z [harness] [harness] done id=c179775560221122 cmd=compose_prompt ok=true ms=13.0
+2026-12-20T08:33:24.529Z [harness] [harness] cmd id=c179775560417855 cmd=logs t=62783691.6
+2026-12-20T08:33:26.027Z [harness] [harness] duplicate delivery ignored id=c179775560417855 cmd=logs
+2026-12-20T08:33:27.781Z [harness] [harness] done id=c179775560417855 cmd=logs ok=true ms=3252.0
+2026-12-20T08:33:31.471Z [harness] [harness] cmd id=c179775561111746 cmd=state t=62790633.0
+2026-12-20T08:33:31.474Z [sentinel] [sentinel] clean launch=207
+2026-12-20T08:33:31.480Z [harness] [harness] done id=c179775561111746 cmd=state ok=true ms=9.1
+2026-12-20T08:33:32.962Z [harness] [harness] duplicate delivery ignored id=c179775561111746 cmd=state
+2026-12-20T08:33:40.231Z [harness] [harness] cmd id=c179775561931078 cmd=inject_transcript t=62799393.0
+2026-12-20T08:33:40.231Z [harness] [harness] done id=c179775561931078 cmd=inject_transcript ok=false ms=0.2
+2026-12-20T08:33:59.386Z [stt] Parakeet EOU ready
+2026-12-20T08:33:59.386Z [mem] [mem] component=stt delta_mb=116.5 footprint_mb=127.8
+2026-12-20T08:33:59.386Z [metrics] [STT (Parakeet EOU)] loaded. delta: 108.1 MB, total app: 127.8 MB
+2026-12-20T08:34:02.165Z [harness] [harness] cmd id=c179775564126613 cmd=compose_prompt t=62821327.4
+2026-12-20T08:34:02.165Z [prompt] [prompt] composed persona=Default chars=659
+2026-12-20T08:34:02.167Z [harness] [harness] done id=c179775564126613 cmd=compose_prompt ok=true ms=1.6
+2026-12-20T08:34:03.231Z [harness] [harness] cmd id=c179775564231098 cmd=logs t=62822393.0
+2026-12-20T08:34:04.733Z [harness] [harness] duplicate delivery ignored id=c179775564231098 cmd=logs
+2026-12-20T08:34:09.182Z [harness] [harness] done id=c179775564231098 cmd=logs ok=true ms=5951.4
+2026-12-20T08:34:09.183Z [tts] TTS warmup: running dummy generation...
+2026-12-20T08:34:09.650Z [tts] TTS warmup done
+2026-12-20T08:34:09.651Z [mem] [mem] component=tts delta_mb=323.3 footprint_mb=451.1
+2026-12-20T08:34:09.651Z [metrics] [LLM (llama.cpp)] loading... snapshot: 451.1 MB
+2026-12-20T08:34:09.657Z [sentinel] [sentinel] begin op=loading path=Qwen_Qwen3.5-2B-Q4_K_S.gguf
+2026-12-20T08:34:11.715Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=43.7
+2026-12-20T08:34:11.778Z [gguf] [gguf] template selected id=gguf source=jinja rejected=[] markers=2
+2026-12-20T08:34:11.778Z [gguf] [gguf] think derived kwarg=enable_thinking off_tail="\n</think>\n\n" on_tail=""
+2026-12-20T08:34:11.788Z [llm] [tmpl] auto id=gguf source=jinja ok=true thinking_policy=templateKwarg("enable_thinking")
+2026-12-20T08:34:11.788Z [llm] [llm.local] load ms=2135 footprint=570 arch=qwen35 recurrent=true prefix_reuse=false contexts=1
+2026-12-20T08:34:11.788Z [mem] [mem] component=llm delta_mb=118.9 footprint_mb=570.0
+2026-12-20T08:34:11.792Z [llm] [prompt] tokens=141 instr_tokens=95
+2026-12-20T08:34:11.792Z [metrics] [LLM (llama.cpp)] loaded. delta: 118.9 MB, total app: 570.0 MB
+2026-12-20T08:34:11.792Z [pipeline] [mem] boot_order=stt,tts,llm coreml_first=true
+2026-12-20T08:34:11.792Z [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1255.7
+2026-12-20T08:34:11.792Z [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=570.0 footprint_mb=570.0 available_mb=3526.0
+2026-12-20T08:34:11.794Z [settings] [settings] sentinel cleared
+2026-12-20T08:34:12.944Z [harness] [harness] cmd id=c179775565210819 cmd=state t=62832106.4
+2026-12-20T08:34:12.965Z [harness] [harness] done id=c179775565210819 cmd=state ok=true ms=20.5
+2026-12-20T08:34:14.034Z [harness] [harness] cmd id=c179775565322573 cmd=screenshot t=62833196.3
+2026-12-20T08:34:14.266Z [harness] [harness] done id=c179775565322573 cmd=screenshot ok=true ms=231.9
+2026-12-20T08:34:18.023Z [harness] [harness] cmd id=c17977556574710 cmd=compose_prompt t=62837185.6
+2026-12-20T08:34:18.024Z [prompt] [prompt] composed persona=Default chars=659
+2026-12-20T08:34:18.035Z [llm] [prompt] tokens=141 instr_tokens=95
+2026-12-20T08:34:18.035Z [harness] [harness] done id=c17977556574710 cmd=compose_prompt ok=true ms=12.0
+2026-12-20T08:34:19.522Z [harness] [harness] duplicate delivery ignored id=c17977556574710 cmd=compose_prompt
+2026-12-20T08:34:20.597Z [harness] [harness] cmd id=c179775566012346 cmd=screenshot t=62839759.4
+2026-12-20T08:34:20.738Z [harness] [harness] done id=c179775566012346 cmd=screenshot ok=true ms=140.5
+2026-12-20T08:34:22.112Z [harness] [harness] cmd id=c179775566120466 cmd=logs t=62841274.0
