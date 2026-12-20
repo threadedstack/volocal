@@ -1,0 +1,66 @@
+2026-12-20T02:00:24.491Z [harness] [harness] cmd id=c17977320249372 cmd=memory t=39203449.0
+2026-12-20T02:00:25.558Z [harness] [harness] done id=c17977320249372 cmd=memory ok=true ms=1067.2
+2026-12-20T02:00:26.516Z [harness] [harness] cmd id=c17977320265679 cmd=state t=39205474.3
+2026-12-20T02:00:26.521Z [sentinel] [sentinel] clean launch=124
+2026-12-20T02:00:26.526Z [harness] [harness] done id=c17977320265679 cmd=state ok=true ms=10.5
+2026-12-20T02:00:27.148Z [harness] [harness] cmd id=c179773202615191 cmd=logs t=39206106.2
+2026-12-20T02:00:29.394Z [harness] [harness] done id=c179773202615191 cmd=logs ok=true ms=2245.9
+2026-12-20T02:00:31.919Z [harness] [harness] cmd id=c179773203114650 cmd=state t=39210877.9
+2026-12-20T02:00:31.920Z [harness] [harness] done id=c179773203114650 cmd=state ok=true ms=0.4
+2026-12-20T02:00:32.446Z [harness] [harness] cmd id=c17977320327323 cmd=screenshot t=39211404.3
+2026-12-20T02:00:32.673Z [harness] [harness] done id=c17977320327323 cmd=screenshot ok=true ms=227.0
+2026-12-20T02:00:38.853Z [harness] [harness] cmd id=c17977320383147 cmd=memory t=39217811.7
+2026-12-20T02:00:39.951Z [harness] [harness] done id=c17977320383147 cmd=memory ok=true ms=1098.2
+2026-12-20T02:00:50.814Z [harness] [harness] cmd id=c179773205012175 cmd=memory t=39229772.3
+2026-12-20T02:00:51.853Z [harness] [harness] done id=c179773205012175 cmd=memory ok=true ms=1038.7
+2026-12-20T02:00:57.202Z [stt] Parakeet EOU ready
+2026-12-20T02:00:57.205Z [mem] [mem] component=stt delta_mb=120.4 footprint_mb=134.4
+2026-12-20T02:00:57.241Z [metrics] [STT (Parakeet EOU)] loaded. delta: 120.4 MB, total app: 134.4 MB
+2026-12-20T02:00:57.241Z [metrics] [LLM (llama.cpp)] loading... snapshot: 134.4 MB
+2026-12-20T02:00:57.245Z [sentinel] [sentinel] begin op=loading path=Qwen_Qwen3.5-2B-Q4_K_S.gguf
+2026-12-20T02:00:59.326Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=44.9
+2026-12-20T02:00:59.342Z [gguf] [gguf] template selected id=gguf source=jinja rejected=[] markers=2
+2026-12-20T02:00:59.342Z [gguf] [gguf] think derived kwarg=enable_thinking off_tail="\n</think>\n\n" on_tail=""
+2026-12-20T02:00:59.343Z [llm] [tmpl] auto id=gguf source=jinja ok=true thinking_policy=templateKwarg("enable_thinking")
+2026-12-20T02:00:59.343Z [llm] [llm.local] load ms=2100 footprint=279 arch=qwen35 recurrent=true prefix_reuse=false contexts=1
+2026-12-20T02:00:59.343Z [mem] [mem] component=llm delta_mb=145.0 footprint_mb=279.4
+2026-12-20T02:00:59.349Z [llm] [prompt] tokens=189 instr_tokens=143
+2026-12-20T02:00:59.349Z [metrics] [LLM (llama.cpp)] loaded. delta: 145.0 MB, total app: 279.4 MB
+2026-12-20T02:01:03.205Z [harness] [harness] cmd id=c17977320624365 cmd=memory t=39242163.4
+2026-12-20T02:01:04.259Z [harness] [harness] done id=c17977320624365 cmd=memory ok=true ms=1053.9
+2026-12-20T02:01:08.284Z [harness] [harness] cmd id=c179773206712485 cmd=memory t=39247242.5
+2026-12-20T02:01:09.019Z [tts] TTS warmup: running dummy generation...
+2026-12-20T02:01:09.328Z [harness] [harness] done id=c179773206712485 cmd=memory ok=true ms=1043.6
+2026-12-20T02:01:09.461Z [tts] TTS warmup done
+2026-12-20T02:01:09.461Z [mem] [mem] component=tts delta_mb=312.4 footprint_mb=591.8
+2026-12-20T02:01:09.461Z [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=3072.0 llm_model_mb=1255.7
+2026-12-20T02:01:09.461Z [pipeline] [mem] ceiling=3072.0 entitled=false boot_peak_mb=591.8 footprint_mb=591.8 available_mb=2480.2
+2026-12-20T02:01:09.463Z [settings] [settings] sentinel cleared
+2026-12-20T02:01:20.315Z [harness] [harness] cmd id=c17977320794675 cmd=memory t=39259273.2
+2026-12-20T02:01:21.332Z [harness] [harness] done id=c17977320794675 cmd=memory ok=true ms=1017.6
+2026-12-20T02:01:26.318Z [harness] [harness] cmd id=c179773208529633 cmd=memory t=39265276.3
+2026-12-20T02:01:29.429Z [harness] [harness] cmd id=c179773208929575 cmd=inject_transcript t=39268387.3
+2026-12-20T02:01:29.431Z [pipeline] [turn] begin rev=1
+2026-12-20T02:01:29.432Z [harness] [harness] done id=c179773208929575 cmd=inject_transcript ok=true ms=2.7
+2026-12-20T02:01:29.476Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-20T02:01:29.489Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-20T02:01:29.968Z [harness] [harness] cmd id=c179773208925882 cmd=wait_history t=39268926.3
+2026-12-20T02:01:30.131Z [llm] [llm.prefix] snapshot kind=system tokens=197 mb=21.6 ms=256.9
+2026-12-20T02:01:30.144Z [llm] [llm.prefill] chunks=3 tokens=217 ms=653 max_chunk_ms=373.3 n_ubatch=128 mode=full reused=0
+2026-12-20T02:01:31.374Z [tts] [tts.in] raw="[mood:curious:3] Did you know octopuses have three hearts and five hearts?" normalized="Did you know octopuses have three hearts and five hearts?"
+2026-12-20T02:01:31.396Z [tts] speak start: "Did you know octopuses have three hearts and five hearts?"
+2026-12-20T02:01:31.397Z [metrics] [TTS (PocketTTS)] loading... snapshot: 605.6 MB
+2026-12-20T02:01:32.571Z [metrics] [TTS (PocketTTS)] loaded. delta: 38.3 MB, total app: 644.0 MB
+2026-12-20T02:01:33.497Z [llm] [think] stripped chars=0 blocks=0
+2026-12-20T02:01:33.498Z [llm] [llm.prefix] mode=full reused=0/217 ttft_ms=796 prefill_ms=653 history=1
+2026-12-20T02:01:33.498Z [llm] [llm.gen] done id=1 tokens=44 think_tokens=0 tps=10.98 reason=eog
+2026-12-20T02:01:34.918Z [tts] speak generation done: 40 chunks
+2026-12-20T02:01:35.973Z [tts] speak end
+2026-12-20T02:01:35.974Z [tts] [tts.in] raw="Each heart pumps blue blood through the gills, while the third heart pumps it to the rest of the body." normalized="Each heart pumps blue blood through the gills, while the third heart pumps it to the rest of the body."
+2026-12-20T02:01:35.974Z [tts] speak start: "Each heart pumps blue blood through the gills, while the third heart pumps it to the rest of the body."
+2026-12-20T02:01:39.699Z [tts] speak generation done: 63 chunks
+2026-12-20T02:01:41.836Z [tts] speak end
+2026-12-20T02:01:41.837Z [pipeline] [turn] end reason=complete rev=1
+2026-12-20T02:01:41.942Z [harness] [harness] done id=c179773208925882 cmd=wait_history ok=true ms=11974.3
+2026-12-20T02:02:06.324Z [harness] [harness] done id=c179773208529633 cmd=memory ok=true ms=40006.1
+2026-12-20T02:02:27.729Z [harness] [harness] cmd id=c179773214711732 cmd=logs t=39326687.2

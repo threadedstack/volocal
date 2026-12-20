@@ -1,0 +1,47 @@
+2026-12-20T02:02:36.973Z [prompt] [prompt] composed persona=Default chars=772
+2026-12-20T02:02:37.022Z [harness] [harness] started launch=20261219-190236-4453 root=/var/mobile/Containers/Data/Application/D33378A7-EEAB-47ED-87A3-48D2A9226749/Documents/harness
+2026-12-20T02:02:37.025Z [settings] [settings] loaded v=1 migratedFrom=none path=settings.json apiKeySet=false
+2026-12-20T02:02:37.026Z [settings] [settings] applied model=Qwen_Qwen3.5-2B-Q4_K_S.gguf ctx=false sampling=false voice=alba
+2026-12-20T02:02:37.026Z [settings] [settings] sentinel begin model=Qwen_Qwen3.5-2B-Q4_K_S.gguf staleLaunches=0
+2026-12-20T02:02:37.032Z [audio] [audio] mic permission=granted
+2026-12-20T02:02:37.041Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-20T02:02:37.077Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-20T02:02:37.148Z [audio] [audio] restart count=0 reason=start running=true aecActive=false inputRate=0 ioBufferMs=10.0
+2026-12-20T02:02:37.148Z [audio] [audio] SharedAudioEngine started (TTS ready)
+2026-12-20T02:02:37.148Z [metrics] [STT (Parakeet EOU)] loading... snapshot: 11.1 MB
+2026-12-20T02:02:37.156Z [harness] [harness] cmd id=c179773215627971 cmd=memory t=39336113.9
+2026-12-20T02:02:37.165Z [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/D33378A7-EEAB-47ED-87A3-48D2A9226749/Documents/models/parakeet-eou-streaming/320ms...
+2026-12-20T02:02:38.168Z [harness] [harness] done id=c179773215627971 cmd=memory ok=true ms=1012.6
+2026-12-20T02:02:49.082Z [harness] [harness] cmd id=c179773216817435 cmd=memory t=39348040.0
+2026-12-20T02:02:50.139Z [harness] [harness] done id=c179773216817435 cmd=memory ok=true ms=1057.2
+2026-12-20T02:03:01.133Z [harness] [harness] cmd id=c17977321809625 cmd=memory t=39360091.8
+2026-12-20T02:03:02.182Z [harness] [harness] done id=c17977321809625 cmd=memory ok=true ms=1048.1
+2026-12-20T02:03:13.196Z [harness] [harness] cmd id=c179773219218653 cmd=memory t=39372154.4
+2026-12-20T02:03:14.261Z [harness] [harness] done id=c179773219218653 cmd=memory ok=true ms=1065.3
+2026-12-20T02:03:25.230Z [harness] [harness] cmd id=c17977322049934 cmd=memory t=39384188.0
+2026-12-20T02:03:26.234Z [harness] [harness] done id=c17977322049934 cmd=memory ok=true ms=1004.7
+2026-12-20T02:03:29.322Z [stt] Parakeet EOU ready
+2026-12-20T02:03:29.322Z [mem] [mem] component=stt delta_mb=113.7 footprint_mb=124.8
+2026-12-20T02:03:29.322Z [metrics] [STT (Parakeet EOU)] loaded. delta: 113.8 MB, total app: 124.8 MB
+2026-12-20T02:03:29.322Z [metrics] [LLM (llama.cpp)] loading... snapshot: 124.8 MB
+2026-12-20T02:03:29.325Z [sentinel] [sentinel] clean launch=125
+2026-12-20T02:03:29.327Z [sentinel] [sentinel] begin op=loading path=Qwen_Qwen3.5-2B-Q4_K_S.gguf
+2026-12-20T02:03:31.307Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=62.7
+2026-12-20T02:03:31.315Z [gguf] [gguf] template selected id=gguf source=jinja rejected=[] markers=2
+2026-12-20T02:03:31.315Z [gguf] [gguf] think derived kwarg=enable_thinking off_tail="\n</think>\n\n" on_tail=""
+2026-12-20T02:03:31.317Z [llm] [tmpl] auto id=gguf source=jinja ok=true thinking_policy=templateKwarg("enable_thinking")
+2026-12-20T02:03:31.317Z [llm] [llm.local] load ms=1994 footprint=266 arch=qwen35 recurrent=true prefix_reuse=false contexts=1
+2026-12-20T02:03:31.317Z [mem] [mem] component=llm delta_mb=141.2 footprint_mb=266.0
+2026-12-20T02:03:31.318Z [llm] [prompt] tokens=189 instr_tokens=143
+2026-12-20T02:03:31.319Z [metrics] [LLM (llama.cpp)] loaded. delta: 141.2 MB, total app: 266.0 MB
+2026-12-20T02:03:37.514Z [harness] [harness] cmd id=c17977322162124 cmd=memory t=39396472.8
+2026-12-20T02:03:38.016Z [tts] TTS warmup: running dummy generation...
+2026-12-20T02:03:38.527Z [tts] TTS warmup done
+2026-12-20T02:03:38.527Z [mem] [mem] component=tts delta_mb=314.8 footprint_mb=580.8
+2026-12-20T02:03:38.527Z [harness] [harness] done id=c17977322162124 cmd=memory ok=true ms=1012.6
+2026-12-20T02:03:38.528Z [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1255.7
+2026-12-20T02:03:38.528Z [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=580.8 footprint_mb=580.8 available_mb=3515.2
+2026-12-20T02:03:38.531Z [settings] [settings] sentinel cleared
+2026-12-20T02:03:49.676Z [harness] [harness] cmd id=c179773222927082 cmd=memory t=39408634.6
+2026-12-20T02:03:50.708Z [harness] [harness] done id=c179773222927082 cmd=memory ok=true ms=1031.3
+2026-12-20T02:03:51.723Z [harness] [harness] cmd id=c179773223123389 cmd=logs t=39410681.4
