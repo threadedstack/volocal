@@ -43,3 +43,4 @@ Every row must read **done**, with evidence. Phase 4 fails otherwise.
 | 30 | AU01 | Real Bluetooth HFP (16 kHz) route change not exercised on hardware | MISS | G1 | open |
 | 31 | AU01 | First live-mic utterance produced no EOU; diagnose and fix live-mic EOU reliability (5/5 live-mic utterances must produce EOU) | MISS | G1 | open |
 | 32 | M02 | MoodTagParser wiring into the live pipeline (ThinkFilter → parser → SentenceBuffer, pendingMood, `*...*` stripping) | DEPENDENCY | M03 | open |
+| 33 | G1#12 verify | Raw `[mood:thinking]` (square-bracket form) shown in the chat bubble on device (G1-12-think.png); parser must strip/accept both `<mood:x>` and `[mood:x]` before display and TTS | DEPENDENCY | M03 | open |
