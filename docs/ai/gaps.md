@@ -14,7 +14,7 @@ Every row must read **done**, with evidence. Phase 4 fails otherwise.
 | 1 | H01 | Registry-completeness unit test not written; `lint-controls.sh` is only a grep heuristic | MISS | G1 | done (G1, fadc4d6) |
 | 2 | H01 | Harness jobs and `seenIDs` not pruned; a handler that blocks the main thread can stall the poll loop | MISS | G1 | done (G1, 2186bd1) |
 | 3 | H01 | `OfflineGuard` misses background URLSessions, sessions created before the guard is configured, and Network.framework/sockets | MISS | G1 | done (G1, 132f65d) |
-| 4 | H01 | Lock preflight is tested only against captured fixtures, never a physically locked phone | MISS | G1 | open |
+| 4 | H01 | Lock preflight is tested only against captured fixtures, never a physically locked phone. Blocked: phone has a passcode and never auto-locks; no devicectl/pymobiledevice3/in-app route can lock it (docs/ai/evidence/G1/4/README.md). Needs XCUIDevice lock-button press, which needs UI Automation = row 5; row 5 must also run the locked-preflight proof | DEPENDENCY (row 5) | G1 | open |
 | 5 | H01/A00+ | VolocalUITests (real-touch XCUITest) never ran: UI Automation is off on the phone. Find a way to enable it and run the UI smoke test | MISS | G1 | open |
 | 6 | A00 | No-entitlement baseline not re-measured after the fixes | MISS | G1 | open |
 | 7 | A00 | True no-LLM (STT+TTS) ceiling and CoreML-first boot load order (plan decision 5g) | MISS | G1 | open |

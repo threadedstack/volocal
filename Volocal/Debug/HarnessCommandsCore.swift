@@ -5,6 +5,7 @@ import Foundation
 import Network
 import OSLog
 import UIKit
+import LocalAuthentication
 
 private let logger = VLog.logger("harness")
 
@@ -77,6 +78,16 @@ enum HarnessCommandsCore {
             return ["applicationState": appState, "scenePhases": scenes,
                     "protectedDataAvailable": app.isProtectedDataAvailable,
                     "isIdleTimerDisabled": app.isIdleTimerDisabled]
+        }
+
+        // Whether the phone has a passcode at all (LocalAuthentication reports passcodeNotSet otherwise).
+        h.register("passcode_status") { _ in
+            let ctx = LAContext()
+            var err: NSError?
+            let can = ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: &err)
+            return ["passcodeSet": can, "errorCode": err?.code ?? 0,
+                    "error": err?.localizedDescription ?? "",
+                    "protectedDataAvailable": UIApplication.shared.isProtectedDataAvailable]
         }
 
         // MARK: Disk
