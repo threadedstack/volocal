@@ -2,6 +2,7 @@ import XCTest
 @testable import Volocal
 
 /// Pure-logic tests of the prompt fitter with a fake tokenizer (one token per whitespace-separated word).
+// target: sim (no model, audio, thermal, lock or performance dependency)
 final class PromptFitterTests: XCTestCase {
     private func words(_ s: String) -> Int { s.split(whereSeparator: { $0 == " " || $0 == "\n" }).count }
     private func turn(_ role: String, _ body: String) -> PromptFitter.Turn {

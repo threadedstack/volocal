@@ -1,13 +1,21 @@
 #!/usr/bin/env bash
 # Run ONLY the validation/<name>.sh scripts whose dependency fingerprint changed since their last pass,
-# against the currently installed build, then record passes. Needs the device lock (VOLOCAL_LOCK_OWNER).
-# Scripts whose header has '# serial-audio' run one at a time; the rest run concurrently.
-#   scripts/validate-changed.sh [name...]   # optionally restrict to these names (still skipped if unchanged)
+# then record passes. Scripts whose header has '# serial-audio' run one at a time; the rest run concurrently.
+#   scripts/validate-changed.sh [name...]         # lane: device-tagged scripts on the iPhone; main: same as --gate. On the iPhone (device lock, VOLOCAL_LOCK_OWNER)
+#   scripts/validate-changed.sh --sim [name...]   # `# target: sim` scripts in this worktree's Simulator (no lock)
+#   scripts/validate-changed.sh --gate [name...]  # EVERY script not yet passed on the iPhone (wave gate, device lock)
+# Names optionally restrict the run (still skipped if unchanged). Scripts call scripts/device.sh, which
+# follows VOLOCAL_TARGET (set to sim here for --sim).
 set -uo pipefail
 ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"
-stale=$(python3 scripts/checks.py stale validations)
+# On the main worktree the default is the wave gate: every changed check runs on the iPhone.
+MAIN="$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')"
+mode=device; [ "$ROOT" = "$MAIN" ] && mode=gate
+case "${1:-}" in --sim) mode=sim; shift ;; --gate) mode=gate; shift ;; esac
+rec=(); [ $mode = sim ] && { rec=(--sim); export VOLOCAL_TARGET=sim; }
+stale=$(python3 scripts/checks.py stale validations --target $mode)
 if [ $# -gt 0 ]; then want=" $* "; stale=$(for c in $stale; do [[ "$want" == *" ${c#val:} "* ]] && echo "$c"; done); fi
-[ -z "$stale" ] && { echo "VALIDATION: nothing changed — all checks already passed at current code"; exit 0; }
+[ -z "$stale" ] && { echo "VALIDATION ($mode): nothing changed — all checks already passed at current code"; exit 0; }
 mkdir -p build/evidence/validation-runs
 conc=(); serial=()
 for c in $stale; do n="${c#val:}"; grep -q '^# serial-audio' "validation/$n.sh" && serial+=("$n") || conc+=("$n"); done
@@ -18,7 +26,7 @@ wait
 for n in "${serial[@]:-}"; do [ -n "$n" ] && run "$n"; done
 fail=0
 for f in "$RC"/*; do n="$(basename "$f")"
-  if [ "$(cat "$f")" = 0 ]; then python3 scripts/checks.py record "val:$n" >/dev/null; echo "PASS $n"
+  if [ "$(cat "$f")" = 0 ]; then python3 scripts/checks.py record ${rec[@]+"${rec[@]}"} "val:$n" >/dev/null; echo "PASS $n ($mode)"
   else echo "FAIL $n (log: build/evidence/validation-runs/$n.log)"; tail -5 "build/evidence/validation-runs/$n.log" | sed 's/^/    /'; fail=1; fi
 done
 rm -rf "$RC"

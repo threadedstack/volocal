@@ -1,15 +1,21 @@
 #!/usr/bin/env bash
-# Run ONLY the XCTest suites whose dependency fingerprint changed since their last pass, on the iPhone,
-# then record each passing suite. Needs the device lock (VOLOCAL_LOCK_OWNER) like device.sh test.
-#   scripts/test-changed.sh            # stale suites only
-#   scripts/test-changed.sh --all      # force every suite (e.g. after a toolchain/package change)
+# Run ONLY the XCTest suites whose dependency fingerprint changed since their last pass, then record each
+# passing suite (scripts/checks.py).
+#   scripts/test-changed.sh            # in a lane: device-tagged suites on the iPhone; on main: same as --gate. On the iPhone (needs the device lock, VOLOCAL_LOCK_OWNER)
+#   scripts/test-changed.sh --sim      # sim-tagged suites, in this worktree's own Simulator (no lock)
+#   scripts/test-changed.sh --gate     # EVERY suite not yet passed on the iPhone at current code (wave gate, device lock)
+#   scripts/test-changed.sh --all      # forget iPhone passes first, then run as default (toolchain/package change)
 set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"
-if [ "${1:-}" = "--all" ]; then rm -f validation/passes/test_*.fp; fi
-stale=$(python3 scripts/checks.py stale tests)
-if [ -z "$stale" ]; then echo "TESTS: nothing changed — all suites already passed at current code"; exit 0; fi
+# On the main worktree the default is the wave gate: every changed check runs on the iPhone.
+MAIN="$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')"
+mode=device; [ "$ROOT" = "$MAIN" ] && mode=gate
+case "${1:-}" in --sim) mode=sim ;; --gate) mode=gate ;; --all) rm -f validation/passes/test_*.fp ;; esac
+stale=$(python3 scripts/checks.py stale tests --target $mode)
+where="the iPhone"; rec=(); [ $mode = sim ] && { where="the Simulator"; rec=(--sim); export VOLOCAL_TARGET=sim; }
+if [ -z "$stale" ]; then echo "TESTS ($mode): nothing changed; all suites already passed at current code"; exit 0; fi
 args=(); for c in $stale; do args+=("-only-testing:VolocalTests/${c#test:}"); done
-echo "TESTS: running $(echo "$stale" | wc -l | tr -d ' ') changed suite(s): $(echo $stale | sed 's/test://g')"
+echo "TESTS ($mode): running $(echo "$stale" | wc -l | tr -d ' ') changed suite(s) on $where: $(echo $stale | sed 's/test://g')"
 set +e; scripts/device.sh test "${args[@]}"; rc=$?; set -e
 log="$ROOT/build/logs/test.log"
 passed=(); failed=()
@@ -17,6 +23,6 @@ for c in $stale; do s="${c#test:}"
   if grep -qE "Test Suite '$s' passed" "$log"; then passed+=("$c")
   else failed+=("$s"); fi
 done
-[ ${#passed[@]} -gt 0 ] && python3 scripts/checks.py record "${passed[@]}" >/dev/null
-echo "TESTS: passed+recorded: ${#passed[@]}  failed/not-run: ${failed[*]:-none}"
+[ ${#passed[@]} -gt 0 ] && python3 scripts/checks.py record ${rec[@]+"${rec[@]}"} "${passed[@]}" >/dev/null
+echo "TESTS ($mode): passed+recorded: ${#passed[@]}  failed/not-run: ${failed[*]:-none}"
 [ ${#failed[@]} -eq 0 ] && [ $rc -eq 0 ]

@@ -2,6 +2,7 @@ import XCTest
 @testable import Volocal
 
 /// A04: chat template presets (goldens), thinking policy, ThinkFilter, StopWordMatcher, injection safety.
+// target: sim (no model, audio, thermal, lock or performance dependency)
 final class ChatTemplatesTests: XCTestCase {
     private let conv: [ChatMessage] = [
         .init(role: .system, content: "S"), .init(role: .user, content: "U1"),

@@ -10,10 +10,21 @@ Checks:
 Dependencies = transitive closure over Swift files via referenced type/global names
 (file A depends on file B if A mentions a name B declares/extends), starting from the roots,
 plus global inputs (project.yml, test Resources). Fingerprint = sha256 of (path, content hash)
-of every file in the closure. A pass is recorded in validation/passes/<check>.fp (tracked in git).
+of every file in the closure. A pass is recorded in validation/passes/<check>.fp (iPhone) or <check>.sim.fp (Simulator), tracked in git.
 
-  checks.py stale [tests|validations|all]   list checks whose fingerprint != last pass
-  checks.py record <check>...               record current fingerprint as passed
+Target (where a check may run during development):
+  test suite:  a line `// target: sim` in the comment block directly above its class      validation: a header line `# target: sim`
+  Anything without the tag is `device` (iPhone only). A sim-tagged check needs no model, real audio,
+  thermal/memory pressure, lock state or performance numbers. It runs in each lane's own simulator. A
+  device pass also counts as a sim pass. Every check, sim-tagged or not, must pass ON THE IPHONE at the
+  wave gate (--target gate).
+
+  checks.py stale [tests|validations|all] [--target device|sim|gate]
+        device (default): device-tagged checks whose fingerprint != last iPhone pass
+        sim:              sim-tagged checks whose fingerprint != last Simulator or iPhone pass
+        gate:             ALL checks whose fingerprint != last iPhone pass
+  checks.py record [--sim] <check>...       record current fingerprint as passed (on the iPhone, or --sim)
+  checks.py target <check>                  print sim|device
   checks.py deps <check>                    show dependency closure
   checks.py fp <check>
 """
@@ -118,26 +129,59 @@ def fp(check, g):
         h.update(hashlib.sha256(open(os.path.join(ROOT, f), 'rb').read()).digest())
     return h.hexdigest()
 
-def recorded(check):
-    p = os.path.join(PASSES, check.replace(':', '_') + '.fp')
+def recorded(check, sim=False):
+    p = os.path.join(PASSES, check.replace(':', '_') + ('.sim.fp' if sim else '.fp'))
     return open(p).read().strip() if os.path.exists(p) else None
+
+def target(check):
+    if check.startswith('test:'):
+        f = suites().get(check)
+        if not f: sys.exit(f'unknown suite {check}')
+        lines = read(f).splitlines()
+        for i, l in enumerate(lines):
+            if re.search(r'class\s+%s\s*:\s*XCTestCase' % re.escape(check[5:]), l):
+                j = i - 1   # walk up through the comment/attribute block right above the class
+                while j >= 0 and re.match(r'\s*(//|@|$)', lines[j]):
+                    if re.match(r'\s*// target: sim\b', lines[j]): return 'sim'
+                    if lines[j].strip() == '': break
+                    j -= 1
+                return 'device'
+        return 'device'
+    f = validations().get(check)
+    if not f: sys.exit(f'unknown validation {check}')
+    return 'sim' if re.search(r'^# target: sim\b', read(f), re.M) else 'device'
+
+def opt(a, name, default=None):
+    if name in a:
+        i = a.index(name); v = a[i + 1] if i + 1 < len(a) else default; del a[i:i + 2]; return v
+    return default
 
 def main():
     a = sys.argv[1:]
     if not a: print(__doc__); sys.exit(1)
     g = graph()
     if a[0] == 'stale':
+        tgt = opt(a, '--target', 'device')
+        if tgt not in ('device', 'sim', 'gate'): sys.exit(f'bad --target {tgt}')
         kind = a[1] if len(a) > 1 else 'all'
         names = []
         if kind in ('tests', 'all'): names += sorted(suites())
         if kind in ('validations', 'all'): names += sorted(validations())
         for n in names:
-            if fp(n, g) != recorded(n): print(n)
+            cur = fp(n, g)
+            if tgt == 'gate':
+                if cur != recorded(n): print(n)
+            elif target(n) == tgt:
+                if cur != recorded(n) and not (tgt == 'sim' and cur == recorded(n, sim=True)): print(n)
     elif a[0] == 'record':
+        sim = '--sim' in a
+        if sim: a.remove('--sim')
         os.makedirs(PASSES, exist_ok=True)
         for n in a[1:]:
-            with open(os.path.join(PASSES, n.replace(':', '_') + '.fp'), 'w') as h: h.write(fp(n, g) + '\n')
-            print('recorded', n)
+            with open(os.path.join(PASSES, n.replace(':', '_') + ('.sim.fp' if sim else '.fp')), 'w') as h: h.write(fp(n, g) + '\n')
+            print('recorded', n, '(simulator)' if sim else '(iPhone)')
+    elif a[0] == 'target':
+        print(target(a[1]))
     elif a[0] == 'deps':
         print('\n'.join(deps(a[1], g)))
     elif a[0] == 'fp':

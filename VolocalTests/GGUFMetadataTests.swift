@@ -8,6 +8,7 @@ private func tempFile(_ name: String, _ data: Data) throws -> String {
 }
 
 /// A04b: structural validation of GGUF files (pure Swift, no llama call).
+// target: sim (no model, audio, thermal, lock or performance dependency)
 final class GGUFValidatorTests: XCTestCase {
     private func validate(_ b: GGUFBuilder) throws -> GGUFHeader {
         try b.build().withUnsafeBytes { try GGUFValidator.validate(bytes: $0) }
@@ -122,6 +123,7 @@ extension GGUFFixtures {
 }
 
 /// A04b: untrusted-file sentinel (R3-24 counting rules).
+// target: sim (no model, audio, thermal, lock or performance dependency)
 final class ModelSentinelTests: XCTestCase {
     private func dir() -> URL {
         FileManager.default.temporaryDirectory.appendingPathComponent("sentinel-\(UUID().uuidString)")
@@ -205,6 +207,7 @@ final class ModelSentinelTests: XCTestCase {
 }
 
 /// A04b: GGUF template rendering (swift-jinja), think derivation, control-token check, frames.
+// target: sim (no model, audio, thermal, lock or performance dependency)
 final class GGUFTemplateTests: XCTestCase {
     static let chatmlJinja = """
     {% for message in messages %}{{'<|im_start|>' + message['role'] + '\\n' + message['content'] + '<|im_end|>' + '\\n'}}{% endfor %}{% if add_generation_prompt %}{{ '<|im_start|>assistant\\n' }}{% endif %}

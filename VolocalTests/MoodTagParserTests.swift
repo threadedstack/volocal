@@ -2,6 +2,7 @@ import XCTest
 @testable import Volocal
 
 /// M02: MoodTagParser. Pure logic; every case is also run at every split point.
+// target: sim (no model, audio, thermal, lock or performance dependency)
 final class MoodTagParserTests: XCTestCase {
     typealias C = ParsedChunk
 

@@ -42,6 +42,7 @@ case "${1:-}" in
   status) [ -d "$LOCK" ] && echo "held by '$(owner_of)' for $(age)s" || echo "free"
     [ -s "$QUEUE" ] && { echo "queue:"; sed 's/^/  /' "$QUEUE"; } ; true ;;
   check)
+    [ "${VOLOCAL_TARGET:-device}" = "sim" ] && exit 0   # Simulator runs never touch the iPhone
     [ -d "$LOCK" ] || exit 0
     cur="$(owner_of)"; [ "$cur" = "${VOLOCAL_LOCK_OWNER:-}" ] && { touch "$LOCK/owner"; exit 0; }
     echo "DEVICE LOCKED by '$cur'. Run: scripts/device-lock.sh acquire <you> and export VOLOCAL_LOCK_OWNER=<you>" >&2; exit 1 ;;

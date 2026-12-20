@@ -5,6 +5,7 @@ import Network
 @testable import Volocal
 
 @MainActor
+// target: sim (no model, audio, thermal, lock or performance dependency)
 final class HarnessTests: XCTestCase {
     private func tempDir() -> URL {
         let d = FileManager.default.temporaryDirectory.appendingPathComponent("harness-tests-\(UUID().uuidString)")

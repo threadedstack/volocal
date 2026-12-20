@@ -18,7 +18,7 @@
 4. **Mood & face are THE core feature.** Expand far beyond the 6 spec moods to a wide range of moods/expressions (e.g. sad, angry, confused, sleepy, excited, embarrassed, skeptical, love, scared, bored, proud, mischievous, …), with smooth interpolation between expressions, intensity, and richer eye/lid/brow/mouth parameters. Prompt + parser must support the full vocabulary.
 
 ## Hardware / environment
-- Test device: **iPhone 13 Pro Max (iPhone14,3, 6 GB RAM)**, connected & paired (`xcrun devicectl list devices`). Physical device required (no ANE in Simulator).
+- Test device: **iPhone 13 Pro Max (iPhone14,3, 6 GB RAM)**, connected & paired (`xcrun devicectl list devices`). Physical device required for anything using the models or hardware (no ANE in Simulator); see the Simulator vs iPhone split.
 - Tools: Xcode, XcodeGen (`brew install xcodegen`), fastlane via Bundler, Tailscale CLI at `/usr/local/bin/tailscale`.
 - Regenerate project after changing `project.yml`: `xcodegen generate`.
 
@@ -31,17 +31,21 @@
 - Only two legitimate exceptions exist, and both must be recorded in `docs/ai/gaps.md` with the reason:
   1. **Blocked by a dependency.** It truly can't be built until another work item lands. The row names that item, and that item must implement it and mark the row done with evidence.
   2. **Doesn't make sense.** It's genuinely meaningless or wrong for this project. It gets **removed** from the plan/spec with a written justification, not called "deferred".
-- No simulation in place of the real thing, no workarounds and no "later". An item isn't committed until every acceptance criterion is implemented and proven on the iPhone.
+- No simulation in place of the real thing, no workarounds and no "later". An item isn't done until every acceptance criterion is implemented and proven on the iPhone (Simulator runs are for development only, see the validation rule).
 - Do exactly what the user asked, nothing more and nothing less.
 
 ## Run only what changed (from the user)
 - Tests and validation checks run **only if the code they test has changed** since their last recorded pass. If it hasn't changed and the last run passed, don't run it again.
-- Use `scripts/test-changed.sh` for XCTest suites and `scripts/validate-changed.sh` for `validation/<name>.sh` checks. Both use `scripts/checks.py`, which takes each check's transitive Swift dependency closure, compares a fingerprint against `validation/passes/`, and records each pass.
+- Use `scripts/test-changed.sh` for XCTest suites and `scripts/validate-changed.sh` for `validation/<name>.sh` checks (`--sim` / `--gate` modes, see the validation rule). Both use `scripts/checks.py`, which takes each check's transitive Swift dependency closure, compares a fingerprint against `validation/passes/` (`<check>.fp` = iPhone pass, `<check>.sim.fp` = Simulator pass), and records each pass.
 - Every validation script declares what it covers with `# covers: <paths>` header lines. Scripts that use the mic, speaker, LLM or TTS also add `# serial-audio`, so they never overlap. Other scripts run concurrently in one install session.
 
 ## Validation rule (non-negotiable)
-- Building to the device and validating there is **part of Claude's work and must be an explicit step in every plan and every work item** (build → install → exercise → evidence → done).
-- Every feature/function must be validated **directly on the connected iPhone** — build, install, launch, exercise, check logs/screenshots. No simulator, no "it compiles" substitutes. There is no alternative.
+- Building to the device and validating there is **part of Claude's work and must be an explicit step in every plan and every work item** (build → test → exercise → evidence → done).
+- **Every feature is proven on the connected iPhone before it counts as done.** No "it compiles" substitutes.
+- **Simulator vs iPhone split (approved by the user 2026-12-20).** The single iPhone is the bottleneck, so development checks that don't need real hardware run in the iOS Simulator:
+  - A check is tagged `target: sim` (test file line `// target: sim`, validation header `# target: sim`) **only if** it needs none of: the on-device models (STT/TTS/LLM, ANE, Metal LLM perf), real audio I/O (mic, speaker, AEC, routes, Bluetooth, interruptions), thermal or memory pressure, lock state, keep-awake/idle, or performance/latency/allocation numbers. Pure logic, parsing, persistence, settings/navigation UI, face rendering correctness, and the remote client against the Mac server qualify. **Untagged = device.** When unsure, leave it device.
+  - In a lane: `scripts/test-changed.sh --sim` and `scripts/validate-changed.sh --sim` run sim-tagged checks in that worktree's own simulator (`scripts/sim.sh`, `VOLOCAL_TARGET=sim scripts/device.sh ...`), with no device lock. Device-tagged checks still run on the iPhone with the device lock.
+  - **Wave gate:** after a wave integrates, one batched iPhone run on main: `scripts/test-changed.sh --gate` and `scripts/validate-changed.sh --gate` re-run **every** changed check, sim-tagged ones included, on the iPhone. An item is not done until its checks have passed on the iPhone there. A Simulator pass alone never closes an item or a gaps row.
 - Signing: team **Threaded Stack (`592V279XBW`)**, bundle id `com.threadedstack.volocal`, automatic signing with `-allowProvisioningUpdates`. No other configuration needed.
 - Device id: `3D3E58F9-30DF-581B-8251-D89C9A52B24B`. Build: `xcodebuild -project Volocal.xcodeproj -scheme Volocal -destination 'id=<device>' -derivedDataPath build/DerivedData -allowProvisioningUpdates build`; install/launch via `xcrun devicectl device install app` / `device process launch`.
 - Use every available resource and finish the task. Always complete it.

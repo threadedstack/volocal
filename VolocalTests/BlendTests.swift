@@ -2,6 +2,7 @@ import XCTest
 @testable import Volocal
 
 /// F01: ExpressionParams layout, ranges and blending math.
+// target: sim (no model, audio, thermal, lock or performance dependency)
 final class BlendTests: XCTestCase {
     /// Deterministic pseudo-random pose within valid ranges.
     private func pose(seed: UInt64) -> ExpressionParams {

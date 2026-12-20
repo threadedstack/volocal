@@ -17,6 +17,9 @@
 #
 # Environment: CONFIG=Perf (optimised Debug-flavoured build), VOLOCAL_DEVICE=<id>,
 #              SKIP_LOCK_CHECK=1 (skip the locked-device preflight).
+#              VOLOCAL_TARGET=sim: run every subcommand against this worktree's own iOS Simulator
+#              ("Volocal-<worktree>", created on first use) instead of the iPhone. No device lock, no
+#              lock preflight. Only for checks tagged `target: sim` (see scripts/checks.py).
 # Every deploy|test|cmd|state|shot|logs first aborts if the device is locked (H01).
 set -euo pipefail
 
@@ -29,10 +32,18 @@ EVIDENCE="$ROOT/build/evidence"
 TMP="$ROOT/build/harness-tmp"
 mkdir -p "$EVIDENCE" "$TMP" "$ROOT/build/logs"
 
+SIM=""
+if [ "${VOLOCAL_TARGET:-device}" = "sim" ]; then
+  DERIVED="$ROOT/build/DD-sim"
+  SIM="$("$ROOT/scripts/sim.sh" udid)" || { echo "no simulator available (scripts/sim.sh udid failed)" >&2; exit 1; }
+  sim_data() { xcrun simctl get_app_container "$SIM" "$BUNDLE" data 2>/dev/null; }
+fi
+
 dctl() { xcrun devicectl "$@" --quiet 2>&1; }
 
 copy_to() {   # local remote  (devicectl occasionally fails transiently: retry)
   local n
+  if [ -n "$SIM" ]; then local d; d="$(sim_data)" || return 1; mkdir -p "$d/$(dirname "$2")"; cp "$1" "$d/$2"; return; fi
   for n in 1 2 3; do
     xcrun devicectl device copy to --device "$DEVICE" --domain-type appDataContainer \
       --domain-identifier "$BUNDLE" --source "$1" --destination "$2" --quiet >/dev/null 2>&1 && return 0
@@ -41,6 +52,7 @@ copy_to() {   # local remote  (devicectl occasionally fails transiently: retry)
   return 1
 }
 copy_from() { # remote local
+  if [ -n "$SIM" ]; then local d; d="$(sim_data)" || return 1; [ -e "$d/$1" ] || return 1; rm -rf "$2"; cp -R "$d/$1" "$2"; return; fi
   xcrun devicectl device copy from --device "$DEVICE" --domain-type appDataContainer \
     --domain-identifier "$BUNDLE" --source "$1" --destination "$2" --quiet >/dev/null 2>&1
 }
@@ -55,7 +67,7 @@ lock_verdict() {
 
 # Aborts (exit 3) when the device is locked or unreachable. Retries for ~60 s on transient failures.
 preflight() {
-  [ "${SKIP_LOCK_CHECK:-0}" = "1" ] && return 0
+  [ "${SKIP_LOCK_CHECK:-0}" = "1" ] || [ -n "$SIM" ] && return 0
   local json="$TMP/lockstate.json" tries=0 verdict
   while :; do
     rm -f "$json"
@@ -88,10 +100,12 @@ derive_timeout() {  # args-json explicit-or-empty
 }
 
 build() {
+  "$ROOT/scripts/llama-xcframework.sh" >/dev/null
   (cd "$ROOT" && xcodegen generate --quiet)
   local log="$ROOT/build/logs/build.log"
+  local dest="generic/platform=iOS"; [ -n "$SIM" ] && dest="id=$SIM"
   if xcodebuild -project "$ROOT/Volocal.xcodeproj" -scheme Volocal \
-      -configuration "$CONFIG" -destination "generic/platform=iOS" -derivedDataPath "$DERIVED" -allowProvisioningUpdates build >"$log" 2>&1; then
+      -configuration "$CONFIG" -destination "$dest" -derivedDataPath "$DERIVED" -allowProvisioningUpdates build >"$log" 2>&1; then
     echo "BUILD SUCCEEDED"
   else
     grep -E "error:|BUILD FAILED" "$log" | head -40
@@ -100,16 +114,19 @@ build() {
 }
 
 install() {
+  if [ -n "$SIM" ]; then xcrun simctl install "$SIM" "$DERIVED/Build/Products/$CONFIG-iphonesimulator/Volocal.app" && echo "INSTALLED (simulator)" || { echo "INSTALL FAILED"; exit 1; }; return; fi
   xcrun devicectl device install app --device "$DEVICE" "$DERIVED/Build/Products/$CONFIG-iphoneos/Volocal.app" --quiet >/dev/null 2>&1 \
     && echo "INSTALLED" || { echo "INSTALL FAILED"; exit 1; }
 }
 
 launch() {
+  if [ -n "$SIM" ]; then xcrun simctl launch --terminate-running-process "$SIM" "$BUNDLE" "$@" >/dev/null && echo "LAUNCHED (simulator)" || { echo "LAUNCH FAILED"; exit 1; }; return; fi
   xcrun devicectl device process launch --device "$DEVICE" --terminate-existing --quiet "$BUNDLE" -- "$@" >/dev/null 2>&1 \
     && echo "LAUNCHED" || { echo "LAUNCH FAILED"; exit 1; }
 }
 
 terminate() {
+  if [ -n "$SIM" ]; then xcrun simctl terminate "$SIM" "$BUNDLE" >/dev/null 2>&1 || true; echo "TERMINATED"; return; fi
   local pid
   pid=$(xcrun devicectl device info processes --device "$DEVICE" 2>/dev/null | awk '/Volocal.app\/Volocal/ {print $1; exit}')
   [ -n "${pid:-}" ] && xcrun devicectl device process terminate --device "$DEVICE" --pid "$pid" --quiet >/dev/null 2>&1 || true
@@ -158,10 +175,11 @@ runtests() {
   if [ "${SKIP_LINT:-0}" != 1 ]; then   # SKIP_LINT=1 only for negative-proof runs (drift the runtime test must catch)
     "$ROOT/scripts/lint-logging.sh" && "$ROOT/scripts/test-scan-controls.sh" >/dev/null && "$ROOT/scripts/lint-controls.sh" || return 1
   fi
+  "$ROOT/scripts/llama-xcframework.sh" >/dev/null
   (cd "$ROOT" && xcodegen generate --quiet)
   local log="$ROOT/build/logs/test.log"
   set +e
-  xcodebuild -project "$ROOT/Volocal.xcodeproj" -scheme Volocal -destination "id=$DEVICE" \
+  xcodebuild -project "$ROOT/Volocal.xcodeproj" -scheme Volocal -destination "id=${SIM:-$DEVICE}" \
     -configuration Debug -derivedDataPath "$DERIVED" -allowProvisioningUpdates "$@" test >"$log" 2>&1
   local rc=$?
   set -e

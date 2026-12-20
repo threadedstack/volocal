@@ -1,6 +1,7 @@
 import XCTest
 @testable import Volocal
 
+// target: sim (no model, audio, thermal, lock or performance dependency)
 final class HarnessSmokeTests: XCTestCase {
     func testLoggingSubsystem() {
         XCTAssertEqual(VLog.subsystem, "com.threadedstack.volocal")

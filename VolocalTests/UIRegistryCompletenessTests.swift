@@ -12,6 +12,7 @@ import XCTest
 ///  - every file in the manifest is covered by a hosted screen below (a new screen with controls
 ///    fails until it is hosted here)
 @MainActor
+// target: sim (no model, audio, thermal, lock or performance dependency)
 final class UIRegistryCompletenessTests: XCTestCase {
     struct Entry: Decodable { let id: String; let file: String; let control: String; let kind: String }
     struct Manifest: Decodable { let controls: [Entry] }
