@@ -5,7 +5,7 @@ Rule (CLAUDE.md, "No deferrals — absolute"): everything gets implemented. Defe
 - **REMOVED:** the work genuinely makes no sense for this project. It's removed from the plan/spec, with the justification written in the row.
 
 - Rows 1–15 are work that batch 1 left unfinished. The **G1 completion pass** implements all of them now, as the next work on the device, before any further plan item starts.
-- Rows 16–26 and 32 are DEPENDENCY rows. Each needs code that the named item builds, and that item implements it and marks the row done.
+- Rows 16–26, 32 and 35 are DEPENDENCY rows. Each needs code that the named item builds, and that item implements it and marks the row done.
 
 Every row must read **done**, with evidence. Phase 4 fails otherwise.
 
@@ -45,3 +45,4 @@ Every row must read **done**, with evidence. Phase 4 fails otherwise.
 | 32 | M02 | MoodTagParser wiring into the live pipeline (ThinkFilter → parser → SentenceBuffer, pendingMood, `*...*` stripping) | DEPENDENCY | M03 | open |
 | 33 | G1#12 verify | Raw `[mood:thinking]` (square-bracket form) shown in the chat bubble on device (G1-12-think.png); parser must strip/accept both `<mood:x>` and `[mood:x]` before display and TTS | DEPENDENCY | M03 | open |
 | 34 | A06/G1#13 | The remote LLM provider must refuse to send (and report why) while `SettingsStore.remoteKeyUnavailable` is true; Settings > Remote (S04) must show the same Keychain error beside the key field | DEPENDENCY | R03 | open |
+| 35 | F02 | `face_state.target` matches the F02 table after `set_mood {mood:angry,intensity:3}` on the device (needs the `face_state`/`set_mood` harness commands) | DEPENDENCY | F03 | open |
