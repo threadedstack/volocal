@@ -185,6 +185,12 @@ enum GGUFTemplateRenderer {
     private static let pipeMarker = try! NSRegularExpression(pattern: "<\\|[^|<>\\s]{1,48}\\|>")
     private static let literalMarkers = ["<start_of_turn>", "<end_of_turn>", "<bos>", "<eos>", "<s>", "</s>"]
 
+    /// Plain-text delimiters (G1 #11): bracketed/angled words that are single special tokens in some vocabularies
+    /// (Mistral v3+) but ordinary multi-token text in others (Mistral v1/Llama 2), so they cannot be required to be
+    /// one token unconditionally. See `verify` for the rule.
+    static let textDelimiters = ["[INST]", "[/INST]", "[SYSTEM_PROMPT]", "[/SYSTEM_PROMPT]", "[AVAILABLE_TOOLS]",
+                                 "[/AVAILABLE_TOOLS]", "[TOOL_CALLS]", "[TOOL_RESULTS]", "[/TOOL_RESULTS]", "<<SYS>>", "<</SYS>>"]
+
     /// Control markers the rendered text uses (stable order).
     static func markers(in rendered: String) -> [String] {
         var out: [String] = []
@@ -193,7 +199,7 @@ enum GGUFTemplateRenderer {
             let s = ns.substring(with: m.range)
             if !out.contains(s) { out.append(s) }
         }
-        for l in literalMarkers where rendered.contains(l) && !out.contains(l) { out.append(l) }
+        for l in literalMarkers + textDelimiters where rendered.contains(l) && !out.contains(l) { out.append(l) }
         return out
     }
 
@@ -204,17 +210,28 @@ enum GGUFTemplateRenderer {
 
     /// Tokenizes every control marker the template renders with `parse_special=true`; each must be exactly one
     /// token for the model's vocabulary (a Gemma GGUF forced to ChatML fails: `<|im_start|>` becomes several).
-    static func verify(_ template: ChatTemplate, source: String, tokenCount: (String) async -> Int) async -> TemplateVerdict {
+    ///
+    /// Plain-text delimiters (`[INST]`, `<<SYS>>` ...) follow a different rule, because older vocabularies
+    /// legitimately split them into several tokens: a multi-token delimiter is accepted only when the model's OWN
+    /// GGUF template (`modelTemplate`) uses that same delimiter (the model was trained on that text). When the
+    /// model's template does not contain it (a Gemma/Llama/Qwen GGUF forced onto the Mistral preset), the
+    /// delimiter must be exactly one token like every other control marker, else it is a mismatch.
+    static func verify(_ template: ChatTemplate, source: String, modelTemplate: String? = nil,
+                       tokenCount: (String) async -> Int) async -> TemplateVerdict {
         let rendered = template.render(sampleConversation, addGenerationPrompt: true, thinking: .off)
         var counts: [String: Int] = [:]
         var bad: [String] = []
+        var asText: [String] = []
         for m in markers(in: rendered) {
             let n = await tokenCount(m)
             counts[m] = n
-            if n != 1 { bad.append(m) }
+            if n == 1 { continue }
+            if textDelimiters.contains(m), n > 1, let own = modelTemplate, own.contains(m) { asText.append(m); continue }
+            bad.append(m)
         }
         if rendered.isEmpty { bad.append("<empty render>") }
-        return TemplateVerdict(templateID: template.id, source: source, ok: bad.isEmpty, markers: counts, mismatched: bad)
+        return TemplateVerdict(templateID: template.id, source: source, ok: bad.isEmpty, markers: counts, mismatched: bad,
+                               textDelimiters: asText.isEmpty ? nil : asText)
     }
 
     // MARK: Selection
@@ -242,7 +259,7 @@ enum GGUFTemplateRenderer {
         var rejected: [String] = []
         var first: (ChatTemplate, String, TemplateVerdict)?
         for (t, source) in candidates {
-            let v = await verify(t, source: source, tokenCount: tokenCount)
+            let v = await verify(t, source: source, modelTemplate: meta.chatTemplate, tokenCount: tokenCount)
             if first == nil { first = (t, source, v) }
             if v.ok {
                 let think = t.gguf.map { deriveThink($0) }

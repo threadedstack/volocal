@@ -329,6 +329,38 @@ final class GGUFTemplateTests: XCTestCase {
         XCTAssertEqual(GGUFTemplateRenderer.markers(in: "plain text"), [])
     }
 
+    /// G1 #11: `[INST]`-style plain-text delimiters are part of the control-token check.
+    func testMarkerExtractionIncludesPlainTextDelimiters() {
+        XCTAssertEqual(GGUFTemplateRenderer.markers(in: "<s>[INST] hi [/INST]</s>"), ["<s>", "</s>", "[INST]", "[/INST]"])
+        XCTAssertEqual(GGUFTemplateRenderer.markers(in: "<<SYS>>x<</SYS>>"), ["<<SYS>>", "<</SYS>>"])
+        XCTAssertEqual(GGUFTemplateRenderer.markers(in: "[SYSTEM_PROMPT]a[/SYSTEM_PROMPT][AVAILABLE_TOOLS][]"),
+                       ["[SYSTEM_PROMPT]", "[/SYSTEM_PROMPT]", "[AVAILABLE_TOOLS]"])
+    }
+
+    func testPlainTextDelimitersRuleDependsOnTheModelsOwnTemplate() async {
+        let t = ChatTemplates.mistral
+        let multi: (String) async -> Int = { $0 == "<s>" || $0 == "</s>" ? 1 : 3 }
+        // The preset renders [INST]; the vocabulary splits it into 3 tokens and the model's own template has no [INST]:
+        // a mismatch (a Gemma/Llama GGUF forced onto the Mistral preset).
+        let foreign = await GGUFTemplateRenderer.verify(t, source: "forced", modelTemplate: "<start_of_turn>user\n{{x}}", tokenCount: multi)
+        XCTAssertFalse(foreign.ok)
+        XCTAssertEqual(Set(foreign.mismatched), ["[INST]", "[/INST]"])
+        let none = await GGUFTemplateRenderer.verify(t, source: "forced", tokenCount: multi)
+        XCTAssertFalse(none.ok, "no model template given: delimiters must be single tokens")
+        // A Mistral-v1-style model whose own template uses [INST] as text: multi-token is correct, not a failure.
+        let own = await GGUFTemplateRenderer.verify(t, source: "gguf", modelTemplate: "{{ '[INST] ' + m }} [/INST]", tokenCount: multi)
+        XCTAssertTrue(own.ok, "\(own)")
+        XCTAssertEqual(Set(own.textDelimiters ?? []), ["[INST]", "[/INST]"])
+        XCTAssertEqual(own.markers["[INST]"], 3)
+        // A vocabulary where they are single special tokens (Mistral v3) passes with no text-delimiter note.
+        let single = await GGUFTemplateRenderer.verify(t, source: "gguf", modelTemplate: nil) { _ in 1 }
+        XCTAssertTrue(single.ok)
+        XCTAssertNil(single.textDelimiters)
+        // Zero tokens is never acceptable, even for the model's own delimiter.
+        let zero = await GGUFTemplateRenderer.verify(t, source: "gguf", modelTemplate: "[INST] [/INST]") { _ in 0 }
+        XCTAssertFalse(zero.ok)
+    }
+
     func testVerifyFlagsMarkersThatAreNotSingleTokens() async {
         let t = ChatTemplates.chatml
         let ok = await GGUFTemplateRenderer.verify(t, source: "t") { _ in 1 }
@@ -502,6 +534,35 @@ final class GGUFMetadataModelTests: XCTestCase {
         XCTAssertEqual(Set(bad.mismatched), ["<|im_start|>", "<|im_end|>"])
         let good = await GGUFTemplateRenderer.verify(ChatTemplates.gemma, source: "forced") { await ctx.tokenize($0, addSpecial: false).count }
         XCTAssertTrue(good.ok, "\(good)")
+    }
+
+    /// G1 #11 on real vocabularies: a Gemma GGUF forced onto the Mistral preset splits `[INST]` into several
+    /// tokens and its own template has no `[INST]`, so the plain-text delimiter check rejects it.
+    func testForcedMistralPresetIsRejectedOnRealVocabularies() async throws {
+        for file in ["gemma-3-1b-it-Q4_K_M.gguf", "Llama-3.2-1B-Instruct-Q4_K_M.gguf"] {
+            guard let path = try? devModel(file) else { continue }
+            var o = LlamaLoadOptions(); o.vocabOnly = true
+            let ctx = try LlamaContext.create(path: path, options: o)
+            let own = try store().metadata(path: path).chatTemplate
+            let v = await GGUFTemplateRenderer.verify(ChatTemplates.mistral, source: "forced", modelTemplate: own) { await ctx.tokenize($0, addSpecial: false).count }
+            XCTAssertFalse(v.ok, "\(file) \(v)")
+            XCTAssertTrue(v.mismatched.contains("[INST]"), "\(file) \(v)")
+            XCTAssertGreaterThan(v.markers["[INST]"] ?? 0, 1, file)
+        }
+    }
+
+    /// G1 #11: thinking ON with a prefilled assistant turn, on the real Qwen3.5 template: the open think block
+    /// stays open, the prefill follows it, and nothing is closed or duplicated.
+    func testQwen35ThinkingOnPrefill() throws {
+        let path = try XCTUnwrap(ModelRegistry.llmModelPath)
+        let m = try store().metadata(path: path)
+        let tmpl = try XCTUnwrap(GGUFTemplateRenderer.makeTemplate(meta: m, engine: .jinja))
+        let conv = GGUFTemplateRenderer.sampleConversation
+        let base = "<|im_start|>system\nS<|im_end|>\n<|im_start|>user\nU1<|im_end|>\n<|im_start|>assistant\nA1<|im_end|>\n<|im_start|>user\nU2<|im_end|>\n<|im_start|>assistant\n"
+        let on = tmpl.render(conv + [.init(role: .assistant, content: "<mood:happy>")], thinking: .on, continueFinalAssistant: true)
+        XCTAssertEqual(on, base + "<think>\n<mood:happy>")
+        XCTAssertEqual(on.components(separatedBy: "</think>").count - 1, 0)
+        XCTAssertTrue(ThinkFilter.promptEndsInsideThink(on.replacingOccurrences(of: "<mood:happy>", with: "")))
     }
 
     /// R2: exact-match templates go through llama_chat_apply_template and agree with Jinja (modulo the BOS the

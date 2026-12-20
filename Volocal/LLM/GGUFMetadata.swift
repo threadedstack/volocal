@@ -57,6 +57,8 @@ struct TemplateVerdict: Codable, Equatable, Sendable {
     var ok: Bool
     var markers: [String: Int]
     var mismatched: [String]
+    /// Plain-text delimiters accepted as multi-token text because the model's own template uses them (G1 #11).
+    var textDelimiters: [String]? = nil
 }
 
 /// Metadata cache: read ONCE at import/download completion (here: first use) and never re-read at launch

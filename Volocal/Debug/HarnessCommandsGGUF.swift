@@ -37,7 +37,7 @@ enum HarnessCommandsGGUF {
     static func selectionJSON(_ s: TemplateSelection) -> [String: Any] {
         var o: [String: Any] = [
             "templateId": s.template.id, "source": s.source, "ok": s.verdict.ok, "mismatch": s.mismatch,
-            "markers": s.verdict.markers, "mismatched": s.verdict.mismatched, "rejected": s.rejected,
+            "markers": s.verdict.markers, "mismatched": s.verdict.mismatched, "textDelimiters": s.verdict.textDelimiters ?? [], "rejected": s.rejected,
             "thinkingPolicy": String(describing: s.template.thinkingPolicy), "stops": StopWords.collect(template: s.template),
         ]
         if let t = s.think { o["think"] = ["kwarg": t.kwarg ?? "", "offTail": t.offTail, "onTail": t.onTail, "offEnd": t.offEnd, "onEnd": t.onEnd] }
@@ -81,10 +81,10 @@ enum HarnessCommandsGGUF {
             let ctx = try tokenizer(for: path, pipeline: pipeline)
             if let forced = args["templateId"] as? String, forced != "auto" {
                 guard let t = ChatTemplates.preset(forced) else { throw HarnessError("unknown template \(forced)") }
-                let v = await GGUFTemplateRenderer.verify(t, source: "forced-preset") { await ctx.tokenize($0, addSpecial: false).count }
+                let v = await GGUFTemplateRenderer.verify(t, source: "forced-preset", modelTemplate: meta.chatTemplate) { await ctx.tokenize($0, addSpecial: false).count }
                 GGUFInfoStore.shared.saveVerdict(v, path: path)
                 logger.info("[gguf] forced template=\(forced) ok=\(v.ok) mismatched=\(v.mismatched.joined(separator: ","))")
-                return ["forced": forced, "ok": v.ok, "markers": v.markers, "mismatched": v.mismatched, "arch": meta.arch] as [String: Any]
+                return ["forced": forced, "ok": v.ok, "markers": v.markers, "mismatched": v.mismatched, "textDelimiters": v.textDelimiters ?? [], "arch": meta.arch] as [String: Any]
             }
             let sel = await GGUFTemplateRenderer.select(meta: meta) { await ctx.tokenize($0, addSpecial: false).count }
             GGUFInfoStore.shared.saveVerdict(sel.verdict, path: path)

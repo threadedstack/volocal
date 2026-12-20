@@ -1,0 +1,40 @@
+lint-logging OK
+scan-controls OK: 4 controls, all declared (onboarding.download, onboarding.retry.\(type.rawValue), pipeline.mic, pipeline.reset)
+Test Case '-[VolocalTests.GGUFMetadataModelTests testDefaultModelMetadataIsReadOnceAndCached]' passed (0.753 seconds).
+Test Case '-[VolocalTests.GGUFMetadataModelTests testDevModelsEachGetAWorkingTemplateWithoutUserChoice]' passed (1.594 seconds).
+Test Case '-[VolocalTests.GGUFMetadataModelTests testForcedMistralPresetIsRejectedOnRealVocabularies]' passed (1.368 seconds).
+Test Case '-[VolocalTests.GGUFMetadataModelTests testForcedWrongPresetIsDetected]' passed (0.192 seconds).
+Test Case '-[VolocalTests.GGUFMetadataModelTests testHostileFilesAreRejectedWithoutCrashing]' passed (0.013 seconds).
+Test Case '-[VolocalTests.GGUFMetadataModelTests testKnownExactTemplateAgreesWithJinjaAndOthersAreNotExact]' passed (1.010 seconds).
+Test Case '-[VolocalTests.GGUFMetadataModelTests testLLMManagerAutoSelectsGGUFTemplateOnLoad]' passed (1.897 seconds).
+Test Case '-[VolocalTests.GGUFMetadataModelTests testQwen35GGUFTemplateGolden]' passed (1.085 seconds).
+Test Case '-[VolocalTests.GGUFMetadataModelTests testQwen35ThinkingOnPrefill]' passed (0.738 seconds).
+Test Case '-[VolocalTests.GGUFMetadataModelTests testSelectionPicksJinjaForQwen35AndVerifiesMarkers]' passed (0.999 seconds).
+	 Executed 10 tests, with 0 failures (0 unexpected) in 9.648 (9.651) seconds
+Test Case '-[VolocalTests.GGUFTemplateTests testBosTokenRendersIntoPromptAndSuppressesTokenizerBos]' passed (0.003 seconds).
+2026-12-19 20:07:25.955196-0700 Volocal[5047:491735] [tmpl] [tmpl] gguf render failed: Parser error: Unexpected token for primary expression: closeStatement; falling back to preset chatml
+Test Case '-[VolocalTests.GGUFTemplateTests testBrokenTemplateFallsBackToChatMLRender]' passed (0.003 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testEnableThinkingKwargIsDerivedAndRouted]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testFingerprintIsStableAndWhitespaceTrimmed]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testFitInputFramesForGGUFTemplateMatchPresetOverhead]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testJinjaChatMLEqualsPresetGolden]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testMarkerExtraction]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testMarkerExtractionIncludesPlainTextDelimiters]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testNormaliseAndFoldSystem]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testNoTemplateYieldsNoGGUFTemplate]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testPlainTextDelimitersRuleDependsOnTheModelsOwnTemplate]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testPrefillWithThinkingOnAppendsAfterGenerationPrompt]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testRaiseExceptionInTemplateFallsBack]' passed (0.006 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testSelectionPrefersJinjaThenFallsBackToPresetThenChatML]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testSentinelContinuationForGGUFTemplate]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testSniffPreset]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testStopWordsIncludeEosAndKnownTurnEnders]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testStoreKeyIsContainerRelative]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testStrictAlternationRetriesNormalisedNotChatML]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testTemplateWithoutKwargHasNoThinkPolicy]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testUserTextCannotInjectControlTokensIntoGGUFTemplates]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testVerifyFlagsMarkersThatAreNotSingleTokens]' passed (0.001 seconds).
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.022 (0.026) seconds
+	 Executed 32 tests, with 0 failures (0 unexpected) in 9.670 (9.677) seconds
+	 Executed 32 tests, with 0 failures (0 unexpected) in 9.670 (9.677) seconds
+** TEST SUCCEEDED **
