@@ -474,13 +474,22 @@ enum HarnessCommands {
                 let p = PersonaStore.shared.activePersona
                 name = p.name; text = p.systemPrompt
             }
-            let c = PromptComposer.compose(personaName: name, persona: text)
+            var fitInfo: [String: Any]?
+            var c = PromptComposer.compose(personaName: name, persona: text)
+            if let n = args["fitNCtx"] as? Int {
+                // P01: truncation to 25% of n_ctx measured with the LOADED model's real tokenizer (not a stand-in).
+                guard let ctx = pipeline.llmManager.local.context else { throw HarnessError("no model loaded for fitNCtx") }
+                let fitted = await PromptComposer.composeFitted(personaName: name, persona: text, nCtx: n, count: { await ctx.tokenCount($0) })
+                c = fitted.composed
+                fitInfo = ["nCtx": n, "limit": PromptComposer.personaTokenLimit(nCtx: n), "truncated": fitted.truncated, "personaTokens": fitted.personaTokens]
+            }
             var out: [String: Any] = [
                 "prompt": c.full, "persona": c.persona, "instruction": c.instruction,
                 "endsWithInstruction": c.full.hasSuffix(c.instruction), "chars": c.full.count,
                 "moodsListed": Mood.allCases.filter { c.instruction.range(of: "\\b\($0.rawValue)\\b", options: .regularExpression) != nil }.map(\.rawValue),
                 "moodCount": Mood.allCases.count,
             ]
+            if let f = fitInfo { out["fit"] = f }
             if args["apply"] as? Bool == true { pipeline.llmManager.applyPrompt(c) }
             if let t = await pipeline.llmManager.measurePrompt() {
                 out["tokens"] = t.tokens; out["instructionTokens"] = t.instructionTokens

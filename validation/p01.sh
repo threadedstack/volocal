@@ -125,6 +125,15 @@ assert a["count"]==b["count"] and [p["name"] for p in a["personas"]]==[p["name"]
 print("ok: blocked save wrote nothing (persona count unchanged)")
 PY
 
+# --- Truncation with the REAL tokenizer: a ~10k-token persona fitted to n_ctx 1024 (limit 256 tokens)
+HUGE=$(python3 -c 'print("The quick brown fox jumps over the lazy dog. " * 1000)')
+python3 -I - "$HUGE" > "$EV/29a-fit-args.json" <<'PY'
+import json,sys
+print(json.dumps({"persona":sys.argv[1],"fitNCtx":1024}))
+PY
+c 29a-fit-real-tokenizer.json compose_prompt "$(cat "$EV/29a-fit-args.json")"
+expect "$EV/29a-fit-real-tokenizer.json" 'r["fit"]["truncated"] and r["fit"]["personaTokens"]<=r["fit"]["limit"]==256 and r["fit"]["personaTokens"]>200 and r["endsWithInstruction"]' "10k-token persona cut to <=256 tokens by the loaded model tokenizer, instruction intact and last"
+
 # --- Delete the active persona falls back to Default
 c 29-select-pirate.json set_persona '{"name":"Pirate"}'
 c 30-delete-active.json persona_crud '{"op":"delete","target":"Pirate"}'
