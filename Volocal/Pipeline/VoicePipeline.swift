@@ -118,6 +118,10 @@ final class VoicePipeline: ObservableObject {
     func toggleListening() {
         switch state {
         case .idle:
+            guard isReady else {
+                logger.info("[stt] listen request ignored: pipeline not ready (STT/TTS/LLM still loading)")
+                return
+            }
             startListening()
         case .listening:
             stopListening()
@@ -162,10 +166,15 @@ final class VoicePipeline: ObservableObject {
     // MARK: - Pipeline Control
 
     private func startListening() {
-        tracker.startListening()
         currentTranscript = ""
         currentError = nil
-        sttManager.startListening()
+        // The tracker enters .listening only when the mic really feeds the ASR (live-mic EOU reliability, G1 #31).
+        guard sttManager.startListening() else {
+            currentError = sttManager.error ?? "Speech recognition could not start"
+            logger.error("[stt] listen start failed: \(currentError ?? "")")
+            return
+        }
+        tracker.startListening()
     }
 
     private func stopListening() {

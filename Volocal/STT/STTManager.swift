@@ -91,14 +91,18 @@ final class STTManager: ObservableObject {
         }
     }
 
-    func startListening() {
-        guard !isListening, asrManager != nil else {
-            if asrManager == nil { error = "STT not initialized" }
-            return
+    /// Returns true only when the mic is capturing into the ASR loop (or already was). A false return means the
+    /// caller must NOT report `.listening`: the pipeline would claim to hear while nothing reaches the ASR.
+    @discardableResult
+    func startListening() -> Bool {
+        if isListening { return true }
+        guard asrManager != nil else {
+            error = "STT not initialized"
+            return false
         }
         guard let sharedAudio else {
             error = "No shared audio engine"
-            return
+            return false
         }
 
         isStopping = false
@@ -132,6 +136,7 @@ final class STTManager: ObservableObject {
         hasFiredSpeechDetected = false
         error = nil
         logger.info("STT listening started")
+        return true
     }
 
     func stopListening() {

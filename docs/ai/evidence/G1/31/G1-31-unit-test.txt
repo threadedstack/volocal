@@ -1,0 +1,45 @@
+lint-logging OK
+scan-controls OK: 4 controls, all declared (onboarding.download, onboarding.retry.\(type.rawValue), pipeline.mic, pipeline.reset)
+Test Case '-[VolocalTests.AudioLevelsTests testBridgeRebuildsPoolWhenFormatChangesAndKeepsFeedingSTT]' passed (0.002 seconds).
+Test Case '-[VolocalTests.AudioLevelsTests testEffectiveUpdateIntervalAtMost50msForBothFormats]' passed (0.000 seconds).
+Test Case '-[VolocalTests.AudioLevelsTests testIngestPublishesSubBlocksSpreadBySampleTime]' passed (0.002 seconds).
+Test Case '-[VolocalTests.AudioLevelsTests testLevelsConcurrentReadWriteDoesNotBlockOrCrash]' passed (0.001 seconds).
+Test Case '-[VolocalTests.AudioLevelsTests testMuteAndClearDiscardPartialChunk]' passed (0.001 seconds).
+Test Case '-[VolocalTests.AudioLevelsTests testMutedMicStillMetersButDoesNotFeedSTT]' passed (0.001 seconds).
+Test Case '-[VolocalTests.AudioLevelsTests testNormalizedMapsMinus60To0AndMinus10To1]' passed (0.000 seconds).
+Test Case '-[VolocalTests.AudioLevelsTests testOversizedCallbackAfterPartialChunkShipsBothWithoutLoss]' passed (0.001 seconds).
+Test Case '-[VolocalTests.AudioLevelsTests testPeakOverIdleSeparatesSpeechFromSilence]' passed (0.001 seconds).
+Test Case '-[VolocalTests.AudioLevelsTests testPoolExhaustionDropsNewestAndCountsDrop]' passed (0.002 seconds).
+Test Case '-[VolocalTests.AudioLevelsTests testPoolFormatKeying]' passed (0.000 seconds).
+Test Case '-[VolocalTests.AudioLevelsTests testPoolHandsOutAtLeast12SlotsThenDropsNewestAndRecovers]' passed (0.001 seconds).
+Test Case '-[VolocalTests.AudioLevelsTests testRenderQuantumCallbacksAreAggregatedForSTTButMeteredIndividually]' passed (0.008 seconds).
+Test Case '-[VolocalTests.AudioLevelsTests testResetPoolOnReinstallCountsRebuild]' passed (0.001 seconds).
+Test Case '-[VolocalTests.AudioLevelsTests testRMSSineSilenceClipping]' passed (0.001 seconds).
+Test Case '-[VolocalTests.AudioLevelsTests testSessionOptionsAllowBluetoothHFP]' passed (0.008 seconds).
+Test Case '-[VolocalTests.AudioLevelsTests testStalledConsumerKeepsSampleIntegrityAndReturnsSlots]' passed (0.762 seconds).
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.793 (0.798) seconds
+Test Case '-[VolocalTests.LiveMicStartTests testStartListeningFailsBeforeModelsLoaded]' passed (0.004 seconds).
+Test Case '-[VolocalTests.LiveMicStartTests testStartListeningFailsWithoutAudioEngine]' passed (0.002 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.006 (0.009) seconds
+Test Case '-[VolocalTests.SentenceQueueTests testAudioInterruptionHoldsInterruptedUntilRecovery]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testAudioInterruptionWhileIdleStaysIdle]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testBridgeContinuationAccessIsThreadSafe]' passed (0.004 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testConsecutiveUserMessagesMerge]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testFlushAfterGenerationEndCompletesWhenLastSegmentFinishes]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testInputCaptureIsIdempotent]' passed (0.766 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testInterruptBetweenAppendAndCallbackDropsStaleSentence]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testInterruptMidQueueDropsEverythingAndLateCompletionIsIgnored]' passed (0.000 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testLateCompletionOfOldTurnCannotCorruptNewTurn]' passed (0.000 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testPlaybackDurationScalesWithRate]' passed (0.000 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testRecoverEngineRestartsStoppedEngine]' passed (0.214 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testReplyWithNoSentencesCompletesAtGenerationEnd]' passed (0.000 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testResetAppliedImmediatelyAfterEouBeforeNextBuffer]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testSecondEouFiresAfterStreamOverflowWithPendingReset]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testSentenceCallbackIsSynchronousWithAppend]' passed (0.000 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testSingleSentenceReturnsToListening]' passed (0.000 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testStalePlaybackCompletionIsIgnored]' passed (0.616 seconds).
+Test Case '-[VolocalTests.SentenceQueueTests testStopPlaybackWithStoppedEngineDoesNotCrashAndBumpsEpoch]' passed (0.199 seconds).
+	 Executed 18 tests, with 0 failures (0 unexpected) in 1.811 (1.817) seconds
+	 Executed 37 tests, with 0 failures (0 unexpected) in 2.611 (2.627) seconds
+	 Executed 37 tests, with 0 failures (0 unexpected) in 2.611 (2.627) seconds
+** TEST SUCCEEDED **

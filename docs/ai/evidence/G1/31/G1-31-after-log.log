@@ -1,0 +1,176 @@
+2026-12-20T12:36:54.740Z [harness] [harness] cmd id=c17977702145114 cmd=toggle_listening t=77393834.8
+2026-12-20T12:36:54.740Z [pipeline] [stt] listen request ignored: pipeline not ready (STT/TTS/LLM still loading)
+2026-12-20T12:36:54.741Z [harness] [harness] done id=c17977702145114 cmd=toggle_listening ok=true ms=0.3
+2026-12-20T12:36:55.804Z [harness] [harness] cmd id=c17977702155056 cmd=state t=77394898.5
+2026-12-20T12:36:55.805Z [sentinel] [sentinel] clean launch=298
+2026-12-20T12:36:55.808Z [harness] [harness] done id=c17977702155056 cmd=state ok=true ms=4.2
+2026-12-20T12:36:56.867Z [harness] [harness] cmd id=c179777021624562 cmd=state t=77395962.0
+2026-12-20T12:36:56.868Z [harness] [harness] done id=c179777021624562 cmd=state ok=true ms=0.7
+2026-12-20T12:37:03.057Z [harness] [harness] cmd id=c179777022222204 cmd=state t=77402151.3
+2026-12-20T12:37:03.057Z [harness] [harness] done id=c179777022222204 cmd=state ok=true ms=0.5
+2026-12-20T12:37:09.225Z [harness] [harness] cmd id=c179777022824389 cmd=state t=77408319.5
+2026-12-20T12:37:09.226Z [harness] [harness] done id=c179777022824389 cmd=state ok=true ms=0.6
+2026-12-20T12:37:15.421Z [harness] [harness] cmd id=c179777023423847 cmd=state t=77414515.6
+2026-12-20T12:37:15.421Z [harness] [harness] done id=c179777023423847 cmd=state ok=true ms=0.5
+2026-12-20T12:37:21.500Z [harness] [harness] cmd id=c179777024124215 cmd=state t=77420595.0
+2026-12-20T12:37:21.501Z [harness] [harness] done id=c179777024124215 cmd=state ok=true ms=0.5
+2026-12-20T12:37:27.568Z [harness] [harness] cmd id=c179777024724582 cmd=state t=77426662.9
+2026-12-20T12:37:27.569Z [harness] [harness] done id=c179777024724582 cmd=state ok=true ms=0.5
+2026-12-20T12:37:29.053Z [harness] [harness] duplicate delivery ignored id=c179777024724582 cmd=state
+2026-12-20T12:37:35.139Z [harness] [harness] cmd id=c179777025413563 cmd=state t=77434233.8
+2026-12-20T12:37:35.140Z [harness] [harness] done id=c179777025413563 cmd=state ok=true ms=0.5
+2026-12-20T12:37:41.338Z [harness] [harness] cmd id=c179777026013930 cmd=state t=77440432.4
+2026-12-20T12:37:41.338Z [harness] [harness] done id=c179777026013930 cmd=state ok=true ms=0.5
+2026-12-20T12:37:47.534Z [harness] [harness] cmd id=c179777026714298 cmd=state t=77446628.5
+2026-12-20T12:37:47.534Z [harness] [harness] done id=c179777026714298 cmd=state ok=true ms=0.5
+2026-12-20T12:37:51.140Z [stt] Parakeet EOU ready
+2026-12-20T12:37:51.140Z [mem] [mem] component=stt delta_mb=113.3 footprint_mb=124.5
+2026-12-20T12:37:51.140Z [metrics] [STT (Parakeet EOU)] loaded. delta: 111.8 MB, total app: 124.5 MB
+2026-12-20T12:37:53.643Z [harness] [harness] cmd id=c179777027312848 cmd=state t=77452737.4
+2026-12-20T12:37:53.643Z [harness] [harness] done id=c179777027312848 cmd=state ok=true ms=0.6
+2026-12-20T12:37:57.418Z [tts] TTS warmup: running dummy generation...
+2026-12-20T12:37:57.851Z [tts] TTS warmup done
+2026-12-20T12:37:57.851Z [mem] [mem] component=tts delta_mb=343.6 footprint_mb=468.1
+2026-12-20T12:37:57.851Z [metrics] [LLM (llama.cpp)] loading... snapshot: 468.1 MB
+2026-12-20T12:37:57.855Z [sentinel] [sentinel] begin op=loading path=Qwen_Qwen3.5-2B-Q4_K_S.gguf
+2026-12-20T12:37:59.828Z [harness] [harness] cmd id=c179777027911 cmd=state t=77458922.9
+2026-12-20T12:37:59.830Z [harness] [harness] done id=c179777027911 cmd=state ok=true ms=1.6
+2026-12-20T12:38:00.065Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=43.9
+2026-12-20T12:38:00.080Z [gguf] [gguf] template selected id=gguf source=jinja rejected=[] markers=2
+2026-12-20T12:38:00.080Z [gguf] [gguf] think derived kwarg=enable_thinking off_tail="\n</think>\n\n" on_tail=""
+2026-12-20T12:38:00.082Z [llm] [tmpl] auto id=gguf source=jinja ok=true thinking_policy=templateKwarg("enable_thinking")
+2026-12-20T12:38:00.082Z [llm] [llm.local] load ms=2229 footprint=573 arch=qwen35 recurrent=true prefix_reuse=false contexts=1
+2026-12-20T12:38:00.082Z [mem] [mem] component=llm delta_mb=105.0 footprint_mb=573.1
+2026-12-20T12:38:00.087Z [llm] [prompt] tokens=141 instr_tokens=95
+2026-12-20T12:38:00.087Z [metrics] [LLM (llama.cpp)] loaded. delta: 105.0 MB, total app: 573.1 MB
+2026-12-20T12:38:00.087Z [pipeline] [mem] boot_order=stt,tts,llm coreml_first=true
+2026-12-20T12:38:00.087Z [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1255.7
+2026-12-20T12:38:00.087Z [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=573.1 footprint_mb=573.1 available_mb=3522.9
+2026-12-20T12:38:00.088Z [settings] [settings] sentinel cleared
+2026-12-20T12:38:06.079Z [harness] [harness] cmd id=c179777028531330 cmd=state t=77465173.1
+2026-12-20T12:38:06.098Z [harness] [harness] done id=c179777028531330 cmd=state ok=true ms=19.7
+2026-12-20T12:38:07.166Z [harness] [harness] cmd id=c179777028618976 cmd=state t=77466260.7
+2026-12-20T12:38:07.186Z [harness] [harness] done id=c179777028618976 cmd=state ok=true ms=19.3
+2026-12-20T12:38:11.695Z [harness] [harness] cmd id=c179777029114801 cmd=toggle_listening t=77470789.0
+2026-12-20T12:38:11.865Z [audio] [audio] voice processing AEC enabled=true
+2026-12-20T12:38:11.867Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-20T12:38:11.968Z [audio] [audio] restart count=1 reason=begin-capture running=true aecActive=true inputRate=48000 ioBufferMs=10.0
+2026-12-20T12:38:11.968Z [audio] [audio] input capture started aecActive=true
+2026-12-20T12:38:11.968Z [stt] STT listening started
+2026-12-20T12:38:11.968Z [harness] [harness] done id=c179777029114801 cmd=toggle_listening ok=true ms=273.6
+2026-12-20T12:38:11.974Z [audio] [audio] route notification reason=8 (no recovery needed)
+2026-12-20T12:38:13.501Z [audio] [audio.in] interval_ms=10.0 p95=10.9 max=11.4 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+2026-12-20T12:38:15.861Z [harness] [harness] cmd id=c179777029528372 cmd=state t=77474955.2
+2026-12-20T12:38:15.872Z [harness] [harness] done id=c179777029528372 cmd=state ok=true ms=11.6
+2026-12-20T12:38:17.357Z [harness] [harness] duplicate delivery ignored id=c179777029528372 cmd=state
+2026-12-20T12:38:23.510Z [audio] [audio.in] interval_ms=10.0 p95=11.1 max=11.7 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+2026-12-20T12:38:24.272Z [stt] [stt] eou text=what is the capital of france
+2026-12-20T12:38:24.273Z [pipeline] [turn] begin rev=1
+2026-12-20T12:38:24.274Z [stt] [stt] reset applied lag_ms=0.0
+2026-12-20T12:38:24.287Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-20T12:38:24.306Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-20T12:38:24.776Z [llm] [llm.prefix] snapshot kind=system tokens=149 mb=21.0 ms=94.4
+2026-12-20T12:38:24.780Z [llm] [llm.prefill] chunks=3 tokens=164 ms=473 max_chunk_ms=368.9 n_ubatch=128 mode=full reused=0
+2026-12-20T12:38:25.643Z [tts] [tts.in] raw="[mood:curious] The capital of France is Paris." normalized="The capital of France is Paris."
+2026-12-20T12:38:25.643Z [tts] speak start: "The capital of France is Paris."
+2026-12-20T12:38:25.644Z [metrics] [TTS (PocketTTS)] loading... snapshot: 793.8 MB
+2026-12-20T12:38:26.195Z [harness] [harness] cmd id=c179777030531890 cmd=wait_turn t=77485290.0
+2026-12-20T12:38:26.624Z [llm] [think] stripped chars=0 blocks=0
+2026-12-20T12:38:26.624Z [llm] [llm.prefix] mode=full reused=0/164 ttft_ms=618 prefill_ms=473 history=1
+2026-12-20T12:38:26.624Z [llm] [llm.gen] done id=1 tokens=25 think_tokens=0 tps=10.78 reason=eog
+2026-12-20T12:38:26.648Z [metrics] [TTS (PocketTTS)] loaded. delta: 35.8 MB, total app: 829.7 MB
+2026-12-20T12:38:28.204Z [tts] speak generation done: 31 chunks
+2026-12-20T12:38:29.165Z [tts] speak end
+2026-12-20T12:38:29.165Z [tts] [tts.in] raw="It's a beautiful city famous for its art and history." normalized="It's a beautiful city famous for its art and history."
+2026-12-20T12:38:29.165Z [tts] speak start: "It's a beautiful city famous for its art and history."
+2026-12-20T12:38:31.447Z [tts] speak generation done: 35 chunks
+2026-12-20T12:38:32.506Z [tts] speak end
+2026-12-20T12:38:32.507Z [pipeline] [turn] end reason=complete rev=1
+2026-12-20T12:38:32.670Z [harness] [harness] done id=c179777030531890 cmd=wait_turn ok=true ms=6474.5
+2026-12-20T12:38:33.520Z [audio] [audio.in] interval_ms=10.0 p95=10.9 max=11.5 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+2026-12-20T12:38:43.524Z [audio] [audio.in] interval_ms=10.0 p95=10.9 max=11.2 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+2026-12-20T12:38:45.782Z [stt] [stt] eou text=tell me a short joke about cats
+2026-12-20T12:38:45.782Z [pipeline] [turn] begin rev=2
+2026-12-20T12:38:45.784Z [stt] [stt] reset applied lag_ms=0.0
+2026-12-20T12:38:45.792Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-20T12:38:45.797Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-20T12:38:45.990Z [llm] [llm.prefix] snapshot kind=rolling tokens=190 mb=21.5 ms=186.7
+2026-12-20T12:38:45.994Z [llm] [llm.prefill] chunks=2 tokens=206 ms=193 max_chunk_ms=3.7 n_ubatch=128 mode=checkpoint reused=149
+2026-12-20T12:38:46.706Z [harness] [harness] cmd id=c179777032629416 cmd=wait_turn t=77505800.9
+2026-12-20T12:38:47.067Z [tts] [tts.in] raw="[mood:playful] Why don't cats ever play poker with each other?" normalized="Why don't cats ever play poker with each other?"
+2026-12-20T12:38:47.079Z [tts] speak start: "Why don't cats ever play poker with each other?"
+2026-12-20T12:38:48.095Z [llm] [think] stripped chars=0 blocks=0
+2026-12-20T12:38:48.095Z [llm] [llm.prefix] mode=checkpoint reused=149/206 ttft_ms=332 prefill_ms=193 history=3
+2026-12-20T12:38:48.095Z [llm] [llm.gen] done id=2 tokens=28 think_tokens=0 tps=12.19 reason=eog
+2026-12-20T12:38:48.190Z [harness] [harness] duplicate delivery ignored id=c179777032629416 cmd=wait_turn
+2026-12-20T12:38:52.793Z [tts] speak generation done: 35 chunks
+2026-12-20T12:38:52.858Z [tts] speak end
+2026-12-20T12:38:52.858Z [tts] [tts.in] raw="Because they can't *cat* a winning hand!" normalized="Because they can't cat a winning hand!"
+2026-12-20T12:38:52.858Z [tts] speak start: "Because they can't cat a winning hand!"
+2026-12-20T12:38:53.531Z [audio] [audio.in] interval_ms=10.0 p95=10.5 max=11.0 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+2026-12-20T12:38:55.920Z [tts] speak generation done: 33 chunks
+2026-12-20T12:38:56.006Z [tts] speak end
+2026-12-20T12:38:56.006Z [pipeline] [turn] end reason=complete rev=2
+2026-12-20T12:38:56.066Z [harness] [harness] done id=c179777032629416 cmd=wait_turn ok=true ms=9359.7
+2026-12-20T12:39:03.563Z [audio] [audio.in] interval_ms=10.0 p95=11.1 max=11.4 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+2026-12-20T12:39:04.409Z [stt] [stt] eou text=how are you feeling today
+2026-12-20T12:39:04.410Z [pipeline] [turn] begin rev=3
+2026-12-20T12:39:04.410Z [stt] [stt] reset applied lag_ms=0.0
+2026-12-20T12:39:04.416Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-20T12:39:04.426Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-20T12:39:04.617Z [llm] [llm.prefix] snapshot kind=rolling tokens=235 mb=22.0 ms=185.3
+2026-12-20T12:39:04.621Z [llm] [llm.prefill] chunks=2 tokens=249 ms=191 max_chunk_ms=3.6 n_ubatch=128 mode=checkpoint reused=190
+2026-12-20T12:39:05.739Z [llm] [think] stripped chars=0 blocks=0
+2026-12-20T12:39:05.739Z [llm] [llm.prefix] mode=checkpoint reused=190/249 ttft_ms=331 prefill_ms=191 history=5
+2026-12-20T12:39:05.739Z [llm] [llm.gen] done id=3 tokens=18 think_tokens=0 tps=13.70 reason=eog
+2026-12-20T12:39:05.740Z [tts] [tts.in] raw="[mood:excited] I'm feeling amazing today, ready to chat with you!" normalized="I'm feeling amazing today, ready to chat with you!"
+2026-12-20T12:39:05.745Z [tts] speak start: "I'm feeling amazing today, ready to chat with you!"
+2026-12-20T12:39:08.046Z [tts] speak generation done: 36 chunks
+2026-12-20T12:39:09.117Z [tts] speak end
+2026-12-20T12:39:09.118Z [pipeline] [turn] end reason=complete rev=3
+2026-12-20T12:39:09.455Z [harness] [harness] cmd id=c1797770348959 cmd=wait_turn t=77528549.7
+2026-12-20T12:39:09.766Z [harness] [harness] done id=c1797770348959 cmd=wait_turn ok=true ms=310.6
+2026-12-20T12:39:13.580Z [audio] [audio.in] interval_ms=10.0 p95=11.1 max=11.3 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+2026-12-20T12:39:19.535Z [stt] [stt] eou text=what color is the sky on the clear day
+2026-12-20T12:39:19.535Z [pipeline] [turn] begin rev=4
+2026-12-20T12:39:19.536Z [stt] [stt] reset applied lag_ms=0.0
+2026-12-20T12:39:19.546Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-20T12:39:19.553Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-20T12:39:19.744Z [llm] [llm.prefix] snapshot kind=rolling tokens=268 mb=22.4 ms=186.0
+2026-12-20T12:39:19.748Z [llm] [llm.prefill] chunks=2 tokens=286 ms=192 max_chunk_ms=3.9 n_ubatch=128 mode=checkpoint reused=235
+2026-12-20T12:39:20.937Z [tts] [tts.in] raw="[mood:joyful] The sky on a clear day is a brilliant, vibrant blue." normalized="The sky on a clear day is a brilliant, vibrant blue."
+2026-12-20T12:39:20.940Z [tts] speak start: "The sky on a clear day is a brilliant, vibrant blue."
+2026-12-20T12:39:22.005Z [llm] [think] stripped chars=0 blocks=0
+2026-12-20T12:39:22.005Z [llm] [llm.prefix] mode=checkpoint reused=235/286 ttft_ms=332 prefill_ms=192 history=7
+2026-12-20T12:39:22.005Z [llm] [llm.gen] done id=4 tokens=30 think_tokens=0 tps=12.23 reason=eog
+2026-12-20T12:39:23.587Z [audio] [audio.in] interval_ms=10.0 p95=10.9 max=11.2 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+2026-12-20T12:39:23.865Z [tts] speak generation done: 37 chunks
+2026-12-20T12:39:24.655Z [harness] [harness] cmd id=c179777036411747 cmd=wait_turn t=77543749.1
+2026-12-20T12:39:24.938Z [tts] speak end
+2026-12-20T12:39:24.939Z [tts] [tts.in] raw="It looks like the best paint you can ever get." normalized="It looks like the best paint you can ever get."
+2026-12-20T12:39:24.939Z [tts] speak start: "It looks like the best paint you can ever get."
+2026-12-20T12:39:26.832Z [tts] speak generation done: 30 chunks
+2026-12-20T12:39:27.771Z [tts] speak end
+2026-12-20T12:39:27.772Z [pipeline] [turn] end reason=complete rev=4
+2026-12-20T12:39:27.867Z [harness] [harness] done id=c179777036411747 cmd=wait_turn ok=true ms=3212.2
+2026-12-20T12:39:33.615Z [audio] [audio.in] interval_ms=10.0 p95=11.0 max=11.4 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+2026-12-20T12:39:42.295Z [stt] [stt] eou text=name three fruits that are red
+2026-12-20T12:39:42.295Z [pipeline] [turn] begin rev=5
+2026-12-20T12:39:42.296Z [stt] [stt] reset applied lag_ms=0.0
+2026-12-20T12:39:42.301Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-20T12:39:42.318Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-20T12:39:42.352Z [harness] [harness] cmd id=c179777038130229 cmd=wait_turn t=77561446.5
+2026-12-20T12:39:42.515Z [llm] [llm.prefix] snapshot kind=rolling tokens=317 mb=23.0 ms=191.2
+2026-12-20T12:39:42.519Z [llm] [llm.prefill] chunks=2 tokens=332 ms=197 max_chunk_ms=3.5 n_ubatch=128 mode=checkpoint reused=268
+2026-12-20T12:39:43.619Z [audio] [audio.in] interval_ms=10.0 p95=11.0 max=11.3 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+2026-12-20T12:39:44.033Z [llm] [think] stripped chars=0 blocks=0
+2026-12-20T12:39:44.033Z [llm] [llm.prefix] mode=checkpoint reused=268/332 ttft_ms=340 prefill_ms=197 history=9
+2026-12-20T12:39:44.033Z [llm] [llm.gen] done id=5 tokens=25 think_tokens=0 tps=14.57 reason=eog
+2026-12-20T12:39:44.033Z [tts] [tts.in] raw="[mood:curious] Red apples, red cherries, and red raspberries are all delicious fruits you can eat!" normalized="Red apples, red cherries, and red raspberries are all delicious fruits you can eat!"
+2026-12-20T12:39:44.037Z [tts] speak start: "Red apples, red cherries, and red raspberries are all delicious fruits you can eat!"
+2026-12-20T12:39:48.275Z [tts] speak generation done: 68 chunks
+2026-12-20T12:39:50.285Z [tts] speak end
+2026-12-20T12:39:50.285Z [pipeline] [turn] end reason=complete rev=5
+2026-12-20T12:39:50.312Z [harness] [harness] done id=c179777038130229 cmd=wait_turn ok=true ms=7960.2
+2026-12-20T12:39:53.623Z [audio] [audio.in] interval_ms=10.0 p95=11.1 max=11.4 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+2026-12-20T12:39:55.544Z [harness] [harness] cmd id=c179777039527329 cmd=logs t=77574638.8
