@@ -1,3 +1,5 @@
+> **Correction (2026-12-19):** the root cause stated below is wrong. Settings > Developer > Enable UI Automation was ON (confirmed on the phone). The real cause of "Timed out while enabling automation mode" is a toolchain mismatch: the iPhone runs iOS 27.2.1 and the Mac had Xcode 26.6 (iOS 26.5 SDK). All Xcode 27.x need macOS 26.6+, so the Mac was updated to macOS 26.7.4 and Xcode upgraded to 27.3. The in-app screenshots cited below cannot show system UI and are not evidence of "no prompt". Fresh results follow at the end of this file.
+
 # G1 #5: VolocalUITests on the iPhone: NOT DONE (blocked on a physical tap)
 
 Row status stays "open". No fake evidence; everything below was actually run (2026-12-19).
