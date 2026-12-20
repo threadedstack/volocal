@@ -1,3 +1,5 @@
+import Foundation
+
 private let logger = VLog.logger("catalog")
 
 /// D01: recommended sampling shipped with a catalog entry (a subset of `SamplingParams`).
