@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Parallel work lanes: one git worktree + branch per agent, integrated into main one at a time.
+#   scripts/lane.sh create <name>      # worktree at ../volocal-lanes/<name> on branch lane/<name> from main, warm build cache
+#   scripts/lane.sh integrate <name>   # rebase lane on main, then fast-forward main (serialized by a merge lock)
+#   scripts/lane.sh remove <name>
+set -euo pipefail
+MAIN="$(git -C "$(dirname "$0")" worktree list --porcelain | awk '/^worktree /{print $2; exit}')"
+LANES="$(dirname "$MAIN")/volocal-lanes"
+cmd="${1:-}"; name="${2:-}"
+[ -n "$name" ] || { sed -n 2,5p "$0"; exit 1; }
+WT="$LANES/$name"
+case "$cmd" in
+  create)
+    mkdir -p "$LANES"
+    if [ ! -d "$WT" ]; then git -C "$MAIN" worktree add -q -B "lane/$name" "$WT" main; fi
+    # Warm SPM checkouts/artifacts via APFS clones so the first build doesn't re-download llama.cpp etc.
+    if [ -d "$MAIN/build/DerivedData/SourcePackages" ] && [ ! -d "$WT/build/DerivedData/SourcePackages" ]; then
+      mkdir -p "$WT/build/DerivedData" && cp -cR "$MAIN/build/DerivedData/SourcePackages" "$WT/build/DerivedData/"
+    fi
+    for d in "$MAIN"/build/audio "$MAIN"/build/dev-models; do [ -d "$d" ] && mkdir -p "$WT/build" && cp -cR "$d" "$WT/build/" 2>/dev/null || true; done
+    echo "$WT" ;;
+  integrate)
+    until mkdir "$MAIN/build/merge.lock" 2>/dev/null; do sleep 3; done
+    trap 'rm -rf "$MAIN/build/merge.lock"' EXIT
+    git -C "$WT" rebase main || { git -C "$WT" rebase --abort; echo "REBASE CONFLICT: resolve in $WT (git rebase main), re-validate, then integrate again"; exit 1; }
+    git -C "$MAIN" merge --ff-only -q "lane/$name" && echo "INTEGRATED lane/$name -> main @ $(git -C "$MAIN" rev-parse --short HEAD)" ;;
+  remove) git -C "$MAIN" worktree remove --force "$WT" && git -C "$MAIN" branch -D "lane/$name" ;;
+  *) sed -n 2,5p "$0"; exit 1 ;;
+esac

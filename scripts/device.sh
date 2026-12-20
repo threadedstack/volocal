@@ -182,6 +182,7 @@ pulllogs() {  # [local-subdir]
 }
 
 sub="${1:-}"; shift || true
+case "$sub" in install|launch|deploy|terminate|test|cmd|state|shot|logs|logpull|pull) "$ROOT/scripts/device-lock.sh" check || exit 1 ;; esac
 case "$sub" in deploy|test|cmd|state|shot|logs|logpull) preflight ;; esac
 case "$sub" in
   lockstate) preflight; echo unlocked ;;
