@@ -91,7 +91,7 @@ build() {
   (cd "$ROOT" && xcodegen generate --quiet)
   local log="$ROOT/build/logs/build.log"
   if xcodebuild -project "$ROOT/Volocal.xcodeproj" -scheme Volocal \
-      -configuration "$CONFIG" -destination "id=$DEVICE" -derivedDataPath "$DERIVED" -allowProvisioningUpdates build >"$log" 2>&1; then
+      -configuration "$CONFIG" -destination "generic/platform=iOS" -derivedDataPath "$DERIVED" -allowProvisioningUpdates build >"$log" 2>&1; then
     echo "BUILD SUCCEEDED"
   else
     grep -E "error:|BUILD FAILED" "$log" | head -40
