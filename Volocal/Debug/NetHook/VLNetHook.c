@@ -105,31 +105,32 @@ static void hook_nw_connection_start(nw_connection_t c) {
 #define SWIFT_CTX __attribute__((swift_context))
 extern bool vl_offline_nwconnection_block(void *conn);
 extern bool vl_offline_nwgroup_block(void *group);
-extern void vl_offline_nwconnection_cancel(void *conn);
-extern void vl_offline_nwgroup_cancel(void *group);
 extern bool vl_offline_nwbrowser_block(void *browser);
-extern void vl_offline_nwbrowser_cancel(void *browser);
+extern void vl_offline_nwconnection_deny(void *conn, dispatch_queue_t q);
+extern void vl_offline_nwgroup_deny(void *group, dispatch_queue_t q);
+extern void vl_offline_nwbrowser_deny(void *browser, dispatch_queue_t q);
+extern void vl_offline_start_passed(void);
 static SWIFT_CC void (*orig_swift_browser_start)(dispatch_queue_t, SWIFT_CTX void *);
 static SWIFT_CC void (*orig_swift_conn_start)(dispatch_queue_t, SWIFT_CTX void *);
 static SWIFT_CC void (*orig_swift_group_start)(dispatch_queue_t, SWIFT_CTX void *);
+// A blocked connection / group / browser is NEVER started: the real `start` is not called, so Network.framework
+// never evaluates a path, resolves a name, opens a socket or sends a Bonjour/multicast packet. The `deny` callback
+// (Swift) only reports `cancelled` to the caller's state handler on the caller's queue, with no network involvement.
 static SWIFT_CC void hook_swift_conn_start(dispatch_queue_t q, SWIFT_CTX void *self_) {
-    // Run the real start FIRST (it installs the queue, so the state handler can fire), then cancel
-    // immediately: the connection reports `cancelled` deterministically. Cancelling BEFORE start
-    // loses the callback (no queue yet) and the connection never reports any state.
-    bool blk = vl_offline_nwconnection_block(self_);
+    if (vl_offline_nwconnection_block(self_)) { vl_offline_nwconnection_deny(self_, q); return; }
+    vl_offline_start_passed();
     orig_swift_conn_start(q, self_);
-    if (blk) vl_offline_nwconnection_cancel(self_);
 }
 static SWIFT_CC void hook_swift_group_start(dispatch_queue_t q, SWIFT_CTX void *self_) {
-    bool blk = vl_offline_nwgroup_block(self_);
+    if (vl_offline_nwgroup_block(self_)) { vl_offline_nwgroup_deny(self_, q); return; }
+    vl_offline_start_passed();
     orig_swift_group_start(q, self_);
-    if (blk) vl_offline_nwgroup_cancel(self_);
 }
 
 static SWIFT_CC void hook_swift_browser_start(dispatch_queue_t q, SWIFT_CTX void *self_) {
-    bool blk = vl_offline_nwbrowser_block(self_);
+    if (vl_offline_nwbrowser_block(self_)) { vl_offline_nwbrowser_deny(self_, q); return; }
+    vl_offline_start_passed();
     orig_swift_browser_start(q, self_);
-    if (blk) vl_offline_nwbrowser_cancel(self_);
 }
 
 static ssize_t (*orig_sendmsg)(int, const struct msghdr *, int);

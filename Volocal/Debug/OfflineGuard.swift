@@ -100,7 +100,7 @@ func vl_offline_block(_ kind: UnsafePointer<CChar>?, _ host: UnsafePointer<CChar
     return true
 }
 
-/// `NWConnection.start(queue:)` interposer callback. Cancels the connection BEFORE the original start runs, so start only delivers `cancelled`; always returns false (run original).
+/// `NWConnection.start(queue:)` interposer callback. True means the C hook must NOT call the real start.
 @_cdecl("vl_offline_nwconnection_block")
 func vl_offline_nwconnection_block(_ p: UnsafeMutableRawPointer) -> Bool {
     let g = OfflineGuard.shared
@@ -121,17 +121,53 @@ func vl_offline_nwconnection_block(_ p: UnsafeMutableRawPointer) -> Bool {
     default: host = "?"
     }
     g.record(host: host, kind: "nwconnection")
-    return true   // the C hook runs the real start, then calls vl_offline_nwconnection_cancel (deterministic `cancelled`)
+    return true
 }
 
-@_cdecl("vl_offline_nwconnection_cancel")
-func vl_offline_nwconnection_cancel(_ p: UnsafeMutableRawPointer) {
-    Unmanaged<NWConnection>.fromOpaque(p).takeUnretainedValue().cancel()
+/// Number of Network.framework `start` calls that were denied (the real start was never invoked) and the
+/// number let through to the real start. Used as evidence that blocked starts never reach the framework.
+final class NWStartCounters: @unchecked Sendable {
+    static let shared = NWStartCounters()
+    private let lock = NSLock()
+    private var _denied = 0, _passed = 0
+    var denied: Int { lock.lock(); defer { lock.unlock() }; return _denied }
+    var passed: Int { lock.lock(); defer { lock.unlock() }; return _passed }
+    func deny() { lock.lock(); _denied += 1; lock.unlock() }
+    func pass() { lock.lock(); _passed += 1; lock.unlock() }
+    func reset() { lock.lock(); _denied = 0; _passed = 0; lock.unlock() }
 }
 
-@_cdecl("vl_offline_nwgroup_cancel")
-func vl_offline_nwgroup_cancel(_ p: UnsafeMutableRawPointer) {
-    Unmanaged<NWConnectionGroup>.fromOpaque(p).takeUnretainedValue().cancel()
+@_cdecl("vl_offline_start_passed")
+func vl_offline_start_passed() { NWStartCounters.shared.pass() }
+
+// The real `start` is never called for a blocked object. To keep callers' state machines correct the guard
+// marks the (never started) object cancelled and delivers `.cancelled` to its state handler on the caller's
+// queue. Nothing in this path touches Network.framework's connection machinery.
+@_cdecl("vl_offline_nwconnection_deny")
+func vl_offline_nwconnection_deny(_ p: UnsafeMutableRawPointer, _ q: DispatchQueue) {
+    let conn = Unmanaged<NWConnection>.fromOpaque(p).takeUnretainedValue()
+    NWStartCounters.shared.deny()
+    let handler = conn.stateUpdateHandler   // read before cancel(): cancel may clear it
+    conn.cancel()   // never started: no path evaluation, no socket
+    q.async { (handler ?? conn.stateUpdateHandler)?(.cancelled) }
+}
+
+@_cdecl("vl_offline_nwgroup_deny")
+func vl_offline_nwgroup_deny(_ p: UnsafeMutableRawPointer, _ q: DispatchQueue) {
+    let group = Unmanaged<NWConnectionGroup>.fromOpaque(p).takeUnretainedValue()
+    NWStartCounters.shared.deny()
+    let handler = group.stateUpdateHandler   // read before cancel(): cancel may clear it
+    group.cancel()
+    q.async { (handler ?? group.stateUpdateHandler)?(.cancelled) }
+}
+
+@_cdecl("vl_offline_nwbrowser_deny")
+func vl_offline_nwbrowser_deny(_ p: UnsafeMutableRawPointer, _ q: DispatchQueue) {
+    let browser = Unmanaged<NWBrowser>.fromOpaque(p).takeUnretainedValue()
+    NWStartCounters.shared.deny()
+    let handler = browser.stateUpdateHandler   // read before cancel(): cancel may clear it
+    browser.cancel()
+    q.async { (handler ?? browser.stateUpdateHandler)?(.cancelled) }
 }
 
 /// `NWBrowser.start(queue:)` (Bonjour / LAN discovery always leaves the device).
@@ -143,17 +179,11 @@ func vl_offline_nwbrowser_block(_ p: UnsafeMutableRawPointer) -> Bool {
     return true
 }
 
-@_cdecl("vl_offline_nwbrowser_cancel")
-func vl_offline_nwbrowser_cancel(_ p: UnsafeMutableRawPointer) {
-    Unmanaged<NWBrowser>.fromOpaque(p).takeUnretainedValue().cancel()
-}
-
 /// `NWConnectionGroup.start(queue:)` interposer callback (multicast groups always leave the device).
 @_cdecl("vl_offline_nwgroup_block")
 func vl_offline_nwgroup_block(_ p: UnsafeMutableRawPointer) -> Bool {
     let g = OfflineGuard.shared
     guard g.enabled else { return false }
-    let group = Unmanaged<NWConnectionGroup>.fromOpaque(p).takeUnretainedValue()
     g.record(host: "multicast-group", kind: "nwconnectiongroup")
     return true
 }

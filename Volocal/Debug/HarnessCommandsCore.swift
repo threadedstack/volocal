@@ -214,7 +214,114 @@ enum HarnessCommandsCore {
                     "nwConnectionState": state, "nwStatesSeen": (seen as NSArray) as! [String], "backgroundTaskState(3=completed)": bgState,
                     "blockedDelta": OfflineGuard.shared.blockedAttempts - before,
                     "blockedKinds": OfflineGuard.shared.blockedKinds,
+                    "nwStartsDenied": NWStartCounters.shared.denied, "nwStartsPassed": NWStartCounters.shared.passed,
                     "blockedHosts": OfflineGuard.shared.blockedHosts]
+        }
+
+        // G1 #3: independent-egress probe. Fires every Network.framework / socket / URLSession path at a Mac-side
+        // listener (scripts/egress_listener.py) so the Mac can say whether anything actually arrived.
+        h.register("net_egress_probe") { args in
+            guard let host = args["host"] as? String, let tag = args["tag"] as? String,
+                  let tcpPort = args["tcpPort"] as? Int, let udpPort = args["udpPort"] as? Int else {
+                throw HarnessError("need host, tag, tcpPort, udpPort")
+            }
+            let mdnsName = (args["mdnsHost"] as? String) ?? ""
+            let payload = Data("VLEGRESS:\(tag)".utf8)
+            let beforeDenied = NWStartCounters.shared.denied, beforePassed = NWStartCounters.shared.passed
+            var out: [String: Any] = [:]
+            func nw(_ label: String, _ conn: NWConnection) async {
+                let seen = NSMutableArray()
+                let q = DispatchQueue(label: "egress.\(label)")
+                let st: String = await withCheckedContinuation { cont in
+                    let lock = NSLock(); var done = false
+                    func fin(_ s: String) { lock.lock(); defer { lock.unlock() }; if !done { done = true; cont.resume(returning: s) } }
+                    conn.stateUpdateHandler = { s in
+                        lock.lock(); seen.add("\(s)"); lock.unlock()
+                        switch s {
+                        case .ready: conn.send(content: payload, completion: .contentProcessed { _ in fin("ready+sent") })
+                        case .cancelled: fin("cancelled")
+                        case .failed(let e): fin("failed \(e)")
+                        default: break
+                        }
+                    }
+                    conn.start(queue: q)
+                    q.asyncAfter(deadline: .now() + 4) { fin("timeout") }
+                }
+                conn.cancel()
+                out[label] = ["final": st, "seen": (seen as NSArray) as! [String]] as [String: Any]
+            }
+            // raw sockets
+            func sa(_ port: Int) -> sockaddr_in {
+                var a = sockaddr_in(); a.sin_family = sa_family_t(AF_INET); a.sin_port = UInt16(port).bigEndian
+                inet_pton(AF_INET, host, &a.sin_addr); return a
+            }
+            var t = sa(tcpPort)
+            let tfd = socket(AF_INET, SOCK_STREAM, 0)
+            let trc = withUnsafePointer(to: &t) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(tfd, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) } }
+            let terr = errno
+            if trc == 0 { _ = payload.withUnsafeBytes { send(tfd, $0.baseAddress, payload.count, 0) } }
+            close(tfd)
+            out["rawTCPConnect"] = ["rc": Int(trc), "errno": Int(terr)]
+            var u = sa(udpPort)
+            let ufd = socket(AF_INET, SOCK_DGRAM, 0)
+            let src = withUnsafePointer(to: &u) { up in payload.withUnsafeBytes { b in
+                up.withMemoryRebound(to: sockaddr.self, capacity: 1) { sendto(ufd, b.baseAddress, payload.count, 0, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) } } }
+            let serr = errno
+            var pl = payload
+            let smrc: Int = pl.withUnsafeMutableBytes { pb in
+                withUnsafeMutablePointer(to: &u) { ap in
+                    var iov = iovec(iov_base: pb.baseAddress, iov_len: pb.count)
+                    return withUnsafeMutablePointer(to: &iov) { ip in
+                        var m = msghdr(msg_name: UnsafeMutableRawPointer(ap), msg_namelen: socklen_t(MemoryLayout<sockaddr_in>.size),
+                                       msg_iov: ip, msg_iovlen: 1, msg_control: nil, msg_controllen: 0, msg_flags: 0)
+                        return sendmsg(ufd, &m, 0)
+                    }
+                }
+            }
+            let smerr = errno
+            close(ufd)
+            out["rawUDPSendto"] = ["rc": src, "errno": Int(serr)]
+            out["rawUDPSendmsg"] = ["rc": smrc, "errno": Int(smerr)]
+            await nw("nwTCPIP", NWConnection(host: NWEndpoint.Host(host), port: NWEndpoint.Port(rawValue: UInt16(tcpPort))!, using: .tcp))
+            await nw("nwUDPIP", NWConnection(host: NWEndpoint.Host(host), port: NWEndpoint.Port(rawValue: UInt16(udpPort))!, using: .udp))
+            if !mdnsName.isEmpty {
+                await nw("nwTCPHostname", NWConnection(host: NWEndpoint.Host(mdnsName), port: NWEndpoint.Port(rawValue: UInt16(tcpPort))!, using: .tcp))
+            }
+            // Bonjour browse for a unique service type
+            let browser = NWBrowser(for: .bonjour(type: "_vl\(tag)._tcp", domain: nil), using: .tcp)
+            let bseen = NSMutableArray()
+            browser.stateUpdateHandler = { s in objc_sync_enter(bseen); bseen.add("\(s)"); objc_sync_exit(bseen) }
+            browser.start(queue: DispatchQueue(label: "egress.browser"))
+            // multicast group to the mDNS address; on ready send the tag
+            let desc = try NWMulticastGroup(for: [.hostPort(host: "224.0.0.251", port: 5353)])
+            let group = NWConnectionGroup(with: desc, using: .udp)
+            let gseen = NSMutableArray()
+            group.stateUpdateHandler = { s in
+                objc_sync_enter(gseen); gseen.add("\(s)"); objc_sync_exit(gseen)
+                if case .ready = s { group.send(content: payload) { _ in } }
+            }
+            group.start(queue: DispatchQueue(label: "egress.group"))
+            // URLSession (http + ws)
+            var http = "n/a"
+            do {
+                var req = URLRequest(url: URL(string: "http://\(host):\(tcpPort)/\(tag)")!); req.timeoutInterval = 4
+                let (_, r) = try await URLSession.shared.data(for: req)
+                http = "ok \((r as? HTTPURLResponse)?.statusCode ?? -1)"
+            } catch { http = "error \((error as? URLError)?.code.rawValue ?? 0)" }
+            out["urlSessionHTTP"] = http
+            let ws = URLSession.shared.webSocketTask(with: URL(string: "ws://\(host):\(tcpPort)/ws-\(tag)")!)
+            ws.resume()
+            try await Task.sleep(for: .seconds(3))
+            out["urlSessionWS"] = ["state": ws.state.rawValue]
+            ws.cancel()
+            browser.cancel(); group.cancel()
+            out["nwBrowser"] = (bseen as NSArray) as! [String]
+            out["nwGroup"] = (gseen as NSArray) as! [String]
+            out["nwStartsDenied"] = NWStartCounters.shared.denied - beforeDenied
+            out["nwStartsPassed"] = NWStartCounters.shared.passed - beforePassed
+            out["offline"] = OfflineGuard.shared.enabled
+            out["blockedKinds"] = OfflineGuard.shared.blockedKinds
+            return out
         }
 
         // MARK: Dev model fetch (R3-1)

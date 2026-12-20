@@ -1,0 +1,58 @@
+{
+  "cmd" : "net_egress_probe",
+  "endMs" : 32738300.815540999,
+  "id" : "c179772551827420",
+  "launch" : "20261219-171148-0150",
+  "ok" : true,
+  "result" : {
+    "blockedKinds" : {
+
+    },
+    "nwBrowser" : [
+      "failed(-65555: NoAuth)"
+    ],
+    "nwGroup" : [
+
+    ],
+    "nwStartsDenied" : 0,
+    "nwStartsPassed" : 0,
+    "nwTCPHostname" : {
+      "final" : "timeout",
+      "seen" : [
+        "preparing"
+      ]
+    },
+    "nwTCPIP" : {
+      "final" : "ready+sent",
+      "seen" : [
+        "preparing",
+        "ready"
+      ]
+    },
+    "nwUDPIP" : {
+      "final" : "ready+sent",
+      "seen" : [
+        "preparing",
+        "ready"
+      ]
+    },
+    "offline" : false,
+    "rawTCPConnect" : {
+      "errno" : 0,
+      "rc" : 0
+    },
+    "rawUDPSendmsg" : {
+      "errno" : 0,
+      "rc" : 13
+    },
+    "rawUDPSendto" : {
+      "errno" : 0,
+      "rc" : 13
+    },
+    "urlSessionHTTP" : "error -1001",
+    "urlSessionWS" : {
+      "state" : 0
+    }
+  },
+  "startMs" : 32727167.504875001
+}

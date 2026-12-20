@@ -356,7 +356,7 @@ final class HarnessTests: XCTestCase {
     /// handler-set-after-start variants.
     func testNWConnectionCancelledDeterministically() async throws {
         let g = OfflineGuard.shared
-        g.setEnabled(true); g.reset()
+        g.setEnabled(true); g.reset(); NWStartCounters.shared.reset()
         defer { g.setEnabled(false); g.reset() }
         for i in 0..<25 {
             let host = i % 2 == 0 ? Self.remoteIP : "example.com"
@@ -364,11 +364,14 @@ final class HarnessTests: XCTestCase {
             XCTAssertEqual(s, "cancelled", "iteration \(i) host \(host)")
         }
         XCTAssertEqual(g.blockedKinds["nwconnection"], 25)
+        // The real Network.framework start is never invoked for a blocked connection.
+        XCTAssertEqual(NWStartCounters.shared.denied, 25)
+        XCTAssertEqual(NWStartCounters.shared.passed, 0)
     }
 
     func testSendmsgWebSocketAndBrowserBlocked() async throws {
         let g = OfflineGuard.shared
-        g.setEnabled(true); g.reset()
+        g.setEnabled(true); g.reset(); NWStartCounters.shared.reset()
         defer { g.setEnabled(false); g.reset() }
         // sendmsg on an unconnected UDP socket
         let fd = socket(AF_INET, SOCK_DGRAM, 0); defer { close(fd) }
@@ -403,6 +406,8 @@ final class HarnessTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(500))
         XCTAssertEqual(g.blockedKinds["nwbrowser"], 1)
         XCTAssertFalse(states.contains("ready"), "browser must never become ready: \(states)")
+        XCTAssertTrue(states.contains("cancelled"), "browser must report cancelled: \(states)")
+        XCTAssertEqual(NWStartCounters.shared.passed, 0)
     }
 
     func testNWConnectionGroupAndLoopbackHandling() async throws {
@@ -419,6 +424,7 @@ final class HarnessTests: XCTestCase {
         XCTAssertEqual(g.blockedKinds["nwconnectiongroup"], 1)
         print("GROUPSTATES", states)
         XCTAssertFalse(states.contains("ready"), "multicast group must never become ready")
+        XCTAssertTrue(states.contains("cancelled"), "group must report cancelled: \(states)")
         // Loopback NWConnection is not counted as a blocked attempt.
         g.reset()
         let s = await nwState(host: "127.0.0.1", port: 9)

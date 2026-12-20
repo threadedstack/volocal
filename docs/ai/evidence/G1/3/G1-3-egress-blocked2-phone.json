@@ -1,0 +1,62 @@
+{
+  "cmd" : "net_egress_probe",
+  "endMs" : 32794950.889291,
+  "id" : "c179772558315260",
+  "launch" : "20261219-171253-6a08",
+  "ok" : true,
+  "result" : {
+    "blockedKinds" : {
+      "connect" : 1,
+      "nwbrowser" : 1,
+      "nwconnection" : 3,
+      "nwconnectiongroup" : 1,
+      "sendmsg" : 1,
+      "sendto" : 1,
+      "urlprotocol" : 2
+    },
+    "nwBrowser" : [
+      "cancelled"
+    ],
+    "nwGroup" : [
+      "cancelled"
+    ],
+    "nwStartsDenied" : 5,
+    "nwStartsPassed" : 0,
+    "nwTCPHostname" : {
+      "final" : "cancelled",
+      "seen" : [
+        "cancelled"
+      ]
+    },
+    "nwTCPIP" : {
+      "final" : "cancelled",
+      "seen" : [
+        "cancelled"
+      ]
+    },
+    "nwUDPIP" : {
+      "final" : "cancelled",
+      "seen" : [
+        "cancelled"
+      ]
+    },
+    "offline" : true,
+    "rawTCPConnect" : {
+      "errno" : 51,
+      "rc" : -1
+    },
+    "rawUDPSendmsg" : {
+      "errno" : 51,
+      "rc" : -1
+    },
+    "rawUDPSendto" : {
+      "errno" : 51,
+      "rc" : -1
+    },
+    "urlSessionHTTP" : "error -1009",
+    "urlSessionWS" : {
+      "state" : 3
+    }
+  },
+  "startMs" : 32791805.010207999
+}
