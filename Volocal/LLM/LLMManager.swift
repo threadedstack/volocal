@@ -45,11 +45,15 @@ final class LLMManager: ObservableObject {
         return (t, i)
     }
 
+    /// File name of the model last loaded through this manager (persona default-model switching compares it).
+    private(set) var loadedModelID: String?
+
     var isModelLoaded: Bool { local.isModelLoaded }
     var modelSizeBytes: UInt64 { local.modelSizeBytes }
 
     func loadModel(path: String) async throws {
         try await local.loadModel(path: path)
+        loadedModelID = (path as NSString).lastPathComponent
     }
 
     /// Hot swap (A07): unload the resident model, settle 100 ms, load `path`. Never two contexts resident;
@@ -57,9 +61,10 @@ final class LLMManager: ObservableObject {
     func swapModel(path: String) async throws {
         logger.info("[llm.local] swap to=\((path as NSString).lastPathComponent) from=\(local.isModelLoaded ? "resident" : "none")")
         try await local.loadModel(path: path)
+        loadedModelID = (path as NSString).lastPathComponent
     }
 
-    func unloadModel() { local.unloadModel() }
+    func unloadModel() { local.unloadModel(); loadedModelID = nil }
 
     /// Starts the next reply on the active backend.
     func streamResponse(messages: [ChatMessage]) -> AsyncThrowingStream<LLMEvent, Error> {

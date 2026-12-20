@@ -41,11 +41,17 @@ struct VolocalApp: App {
                             // One id for apply, the sentinel and the harness persistence.
                             let modelID = settings.activeModelID.isEmpty ? ModelRegistry.llmFilename : settings.activeModelID
                             settings.apply(to: pipeline, modelID: modelID)
+                            // P01: the active persona's prompt + sampling go in before the model loads (no model switch yet).
+                            let personas = PersonaStore.shared
+                            personas.llm = pipeline.llmManager
+                            await personas.applyActive(switchModel: false)
                             settings.beginLoading(modelID: modelID)
                             await pipeline.configure(
                                 llmModelPath: modelManager.llmModelPath
                             )
                             settings.endLoading()
+                            // Re-apply with the model resident: fitted to its n_ctx, GGUF sampling base, persona default model.
+                            await personas.applyActive()
                         }
                 } else {
                     ContentView()

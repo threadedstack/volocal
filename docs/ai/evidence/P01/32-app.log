@@ -1,0 +1,183 @@
+2026-12-20T07:12:31.196Z [prompt] [prompt] composed persona=Default chars=772
+2026-12-20T07:12:31.229Z [tts] [tts] become_active
+2026-12-20T07:12:31.253Z [settings] [settings] loaded v=1 migratedFrom=none path=settings.json apiKeySet=false
+2026-12-20T07:12:31.253Z [persona] [persona] loaded count=2 active=Pirate
+2026-12-20T07:12:31.253Z [harness] [harness] started launch=20261220-001231-74e4 root=/var/mobile/Containers/Data/Application/007EF972-B4E6-472F-9CA0-A177F1E84AEA/Documents/harness
+2026-12-20T07:12:31.260Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,greedy temp=0.0 topK=40 topP=0.95 minP=0.05 seed=7 maxTokens=40 thinkBudget=24
+2026-12-20T07:12:31.261Z [settings] [settings] applied model=Qwen_Qwen3.5-2B-Q4_K_S.gguf ctx=false sampling=true voice=alba
+2026-12-20T07:12:31.261Z [prompt] [prompt] composed persona=Pirate chars=603
+2026-12-20T07:12:31.261Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,greedy temp=0.0 topK=40 topP=0.95 minP=0.05 seed=7 maxTokens=40 thinkBudget=24
+2026-12-20T07:12:31.261Z [persona] [persona] applied name=Pirate tokens=17 truncated=false overrides=false model=none
+2026-12-20T07:12:31.262Z [settings] [settings] sentinel begin model=Qwen_Qwen3.5-2B-Q4_K_S.gguf staleLaunches=0
+2026-12-20T07:12:31.267Z [audio] [audio] mic permission=granted
+2026-12-20T07:12:31.273Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-20T07:12:31.300Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-20T07:12:31.372Z [audio] [audio] restart count=0 reason=start running=true aecActive=false inputRate=0 ioBufferMs=10.0
+2026-12-20T07:12:31.372Z [audio] [audio] SharedAudioEngine started (TTS ready)
+2026-12-20T07:12:31.372Z [metrics] [STT (Parakeet EOU)] loading... snapshot: 11.3 MB
+2026-12-20T07:12:31.379Z [harness] [harness] cmd id=c179775075028945 cmd=wait_ready t=57930547.6
+2026-12-20T07:12:31.379Z [audio] [audio] route notification reason=3 (no recovery needed)
+2026-12-20T07:12:31.389Z [tts] [tts] become_active
+2026-12-20T07:12:31.390Z [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/007EF972-B4E6-472F-9CA0-A177F1E84AEA/Documents/models/parakeet-eou-streaming/320ms...
+2026-12-20T07:12:42.627Z [stt] Parakeet EOU ready
+2026-12-20T07:12:42.627Z [mem] [mem] component=stt delta_mb=104.4 footprint_mb=115.7
+2026-12-20T07:12:42.627Z [metrics] [STT (Parakeet EOU)] loaded. delta: 103.1 MB, total app: 115.7 MB
+2026-12-20T07:12:47.119Z [tts] TTS warmup: running dummy generation...
+2026-12-20T07:12:47.528Z [tts] TTS warmup done
+2026-12-20T07:12:47.528Z [mem] [mem] component=tts delta_mb=311.0 footprint_mb=426.7
+2026-12-20T07:12:47.528Z [metrics] [LLM (llama.cpp)] loading... snapshot: 426.7 MB
+2026-12-20T07:12:47.532Z [sentinel] [sentinel] clean launch=189
+2026-12-20T07:12:47.534Z [sentinel] [sentinel] begin op=loading path=Qwen_Qwen3.5-2B-Q4_K_S.gguf
+2026-12-20T07:12:49.575Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=45.5
+2026-12-20T07:12:49.586Z [gguf] [gguf] template selected id=gguf source=jinja rejected=[] markers=2
+2026-12-20T07:12:49.586Z [gguf] [gguf] think derived kwarg=enable_thinking off_tail="\n</think>\n\n" on_tail=""
+2026-12-20T07:12:49.588Z [llm] [tmpl] auto id=gguf source=jinja ok=true thinking_policy=templateKwarg("enable_thinking")
+2026-12-20T07:12:49.588Z [llm] [llm.local] load ms=2059 footprint=589 arch=qwen35 recurrent=true prefix_reuse=false contexts=1
+2026-12-20T07:12:49.589Z [mem] [mem] component=llm delta_mb=162.5 footprint_mb=589.2
+2026-12-20T07:12:49.593Z [llm] [prompt] tokens=156 instr_tokens=143
+2026-12-20T07:12:49.593Z [metrics] [LLM (llama.cpp)] loaded. delta: 162.5 MB, total app: 589.2 MB
+2026-12-20T07:12:49.593Z [pipeline] [mem] boot_order=stt,tts,llm coreml_first=true
+2026-12-20T07:12:49.593Z [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1255.7
+2026-12-20T07:12:49.594Z [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=589.2 footprint_mb=589.2 available_mb=3506.8
+2026-12-20T07:12:49.595Z [settings] [settings] sentinel cleared
+2026-12-20T07:12:49.604Z [prompt] [prompt] composed persona=Pirate chars=603
+2026-12-20T07:12:49.856Z [harness] [harness] done id=c179775075028945 cmd=wait_ready ok=true ms=18477.6
+2026-12-20T07:12:49.858Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,greedy temp=0.0 topK=40 topP=0.95 minP=0.05 seed=7 maxTokens=40 thinkBudget=24
+2026-12-20T07:12:49.858Z [persona] [persona] applied name=Pirate tokens=12 truncated=false overrides=false model=none
+2026-12-20T07:12:50.919Z [harness] [harness] cmd id=c179775077019395 cmd=state t=57950087.8
+2026-12-20T07:12:50.941Z [harness] [harness] done id=c179775077019395 cmd=state ok=true ms=21.5
+2026-12-20T07:12:52.441Z [harness] [harness] duplicate delivery ignored id=c179775077019395 cmd=state
+2026-12-20T07:12:53.511Z [harness] [harness] cmd id=c1797750773199 cmd=compose_prompt t=57952679.5
+2026-12-20T07:12:53.512Z [prompt] [prompt] composed persona=Pirate chars=603
+2026-12-20T07:12:53.530Z [llm] [prompt] tokens=156 instr_tokens=143
+2026-12-20T07:12:53.530Z [harness] [harness] done id=c1797750773199 cmd=compose_prompt ok=true ms=19.4
+2026-12-20T07:12:54.684Z [harness] [harness] cmd id=c179775077424248 cmd=list_dev_models t=57953852.7
+2026-12-20T07:12:54.689Z [harness] [harness] done id=c179775077424248 cmd=list_dev_models ok=true ms=4.9
+2026-12-20T07:12:56.283Z [harness] [harness] cmd id=c17977507753234 cmd=fetch_model t=57955451.7
+2026-12-20T07:12:56.299Z [harness] [fetch] start dest=gemma-3-1b-it-Q4_K_M.gguf resumedFrom=0 expected=806058272
+2026-12-20T07:13:33.846Z [harness] [fetch] done dest=gemma-3-1b-it-Q4_K_M.gguf bytes=806058272 sha256=8270790f3ab69fdfe860b7b64008d9a19986d8df7e407bb018184caa08798ebd mbps=20.5
+2026-12-20T07:13:33.873Z [harness] [harness] done id=c17977507753234 cmd=fetch_model ok=true ms=37590.3
+2026-12-20T07:13:35.250Z [harness] [harness] cmd id=c17977508146057 cmd=persona_crud t=57994418.8
+2026-12-20T07:13:35.258Z [persona] [persona] create id=B3D50CEE-A018-4D5A-84FB-0C580773465B name=Cold chars=23
+2026-12-20T07:13:35.259Z [harness] [harness] done id=c17977508146057 cmd=persona_crud ok=true ms=8.7
+2026-12-20T07:13:36.340Z [harness] [harness] cmd id=c17977508156908 cmd=persona_crud t=57995509.2
+2026-12-20T07:13:36.345Z [persona] [persona] duplicate from=Cold id=B60D01E7-FD38-48B3-95C4-9C320E95D14B name=Cold copy
+2026-12-20T07:13:36.345Z [harness] [harness] done id=c17977508156908 cmd=persona_crud ok=true ms=5.0
+2026-12-20T07:13:37.859Z [harness] [harness] duplicate delivery ignored id=c17977508156908 cmd=persona_crud
+2026-12-20T07:13:38.934Z [harness] [harness] cmd id=c179775081827748 cmd=persona_crud t=57998103.0
+2026-12-20T07:13:38.941Z [persona] [persona] delete id=B60D01E7-FD38-48B3-95C4-9C320E95D14B name=Cold copy wasActive=false
+2026-12-20T07:13:38.941Z [harness] [harness] done id=c179775081827748 cmd=persona_crud ok=true ms=6.7
+2026-12-20T07:13:40.023Z [harness] [harness] cmd id=c17977508191282 cmd=set_persona t=57999192.2
+2026-12-20T07:13:40.028Z [persona] [persona] select id=00000000-0000-0000-0000-00000000D0F1 name=Default
+2026-12-20T07:13:40.034Z [prompt] [prompt] composed persona=Default chars=772
+2026-12-20T07:13:40.035Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,greedy temp=0.0 topK=40 topP=0.95 minP=0.05 seed=7 maxTokens=40 thinkBudget=24
+2026-12-20T07:13:40.035Z [persona] [persona] applied name=Default tokens=45 truncated=false overrides=false model=none
+2026-12-20T07:13:40.035Z [harness] [harness] done id=c17977508191282 cmd=set_persona ok=true ms=11.8
+2026-12-20T07:13:41.199Z [harness] [harness] cmd id=c179775082032175 cmd=set_persona t=58000368.0
+2026-12-20T07:13:41.206Z [persona] [persona] select id=B3D50CEE-A018-4D5A-84FB-0C580773465B name=Cold
+2026-12-20T07:13:41.213Z [persona] [persona] model_switch from=Qwen_Qwen3.5-2B-Q4_K_S.gguf to=gemma-3-1b-it-Q4_K_M.gguf reverting=false
+2026-12-20T07:13:41.214Z [llm] [llm.local] swap to=gemma-3-1b-it-Q4_K_M.gguf from=resident
+2026-12-20T07:13:41.491Z [sentinel] [sentinel] begin op=reading-meta path=gemma-3-1b-it-Q4_K_M.gguf
+2026-12-20T07:13:41.687Z [gguf] [gguf] arch=gemma3 params=1.0B nctx_train=32768 template=present bos=<bos> eos=<end_of_turn> sampling=0
+2026-12-20T07:13:41.862Z [sentinel] [sentinel] begin op=loading path=gemma-3-1b-it-Q4_K_M.gguf
+2026-12-20T07:13:42.982Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=262144 measuredResidentMB=52.6
+2026-12-20T07:13:42.986Z [gguf] [gguf] template selected id=gguf source=llama_chat_apply rejected=[] markers=2
+2026-12-20T07:13:42.987Z [llm] [tmpl] auto id=gguf source=llama_chat_apply ok=true thinking_policy=none
+2026-12-20T07:13:42.987Z [llm] [llm.local] load ms=1771 footprint=559 arch=gemma3 recurrent=false prefix_reuse=true contexts=1
+2026-12-20T07:13:42.991Z [prompt] [prompt] composed persona=Cold chars=577
+2026-12-20T07:13:42.991Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,dist temp=0.2 topK=40 topP=0.95 minP=0.05 seed=-1 maxTokens=160 thinkBudget=512
+2026-12-20T07:13:42.991Z [persona] [persona] applied name=Cold tokens=6 truncated=false overrides=true model=switched
+2026-12-20T07:13:42.991Z [harness] [harness] done id=c179775082032175 cmd=set_persona ok=true ms=1791.6
+2026-12-20T07:13:44.060Z [harness] [harness] cmd id=c17977508237043 cmd=state t=58003229.2
+2026-12-20T07:13:44.068Z [harness] [harness] done id=c17977508237043 cmd=state ok=true ms=7.9
+2026-12-20T07:13:45.473Z [harness] [harness] duplicate delivery ignored id=c17977508237043 cmd=state
+2026-12-20T07:13:46.964Z [harness] [harness] duplicate delivery ignored id=c17977508237043 cmd=state
+2026-12-20T07:13:48.042Z [harness] [harness] cmd id=c179775082711471 cmd=inject_transcript t=58007210.5
+2026-12-20T07:13:48.043Z [pipeline] [turn] begin rev=1
+2026-12-20T07:13:48.043Z [harness] [harness] done id=c179775082711471 cmd=inject_transcript ok=true ms=1.4
+2026-12-20T07:13:48.078Z [llm] [tmpl] id=gguf thinking=off stops=[<end_of_turn>]
+2026-12-20T07:13:48.085Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.2 seed=-1 mirostat=0
+2026-12-20T07:13:48.280Z [llm] [llm.prefill] chunks=2 tokens=159 ms=192 max_chunk_ms=182.0 n_ubatch=128 mode=full reused=0
+2026-12-20T07:13:48.411Z [tts] [tts.in] raw="Neutral:" normalized="Neutral:"
+2026-12-20T07:13:48.428Z [tts] speak start: "Neutral:"
+2026-12-20T07:13:48.428Z [metrics] [TTS (PocketTTS)] loading... snapshot: 541.2 MB
+2026-12-20T07:13:48.475Z [llm] [think] stripped chars=0 blocks=0
+2026-12-20T07:13:48.476Z [llm] [llm.prefix] mode=full reused=0/159 ttft_ms=273 prefill_ms=192 history=1
+2026-12-20T07:13:48.476Z [llm] [llm.gen] done id=2 tokens=4 think_tokens=0 tps=10.25 reason=eog
+2026-12-20T07:13:49.463Z [metrics] [TTS (PocketTTS)] loaded. delta: 42.0 MB, total app: 583.1 MB
+2026-12-20T07:13:49.539Z [harness] [harness] duplicate delivery ignored id=c179775082711471 cmd=inject_transcript
+2026-12-20T07:13:49.913Z [tts] speak generation done: 10 chunks
+2026-12-20T07:13:50.308Z [tts] speak end
+2026-12-20T07:13:50.308Z [tts] [tts.in] raw="attentive." normalized="attentive."
+2026-12-20T07:13:50.308Z [tts] speak start: "attentive."
+2026-12-20T07:13:50.599Z [harness] [harness] cmd id=c179775083031402 cmd=wait_turn t=58009768.1
+2026-12-20T07:13:51.284Z [tts] speak generation done: 13 chunks
+2026-12-20T07:13:51.757Z [tts] speak end
+2026-12-20T07:13:51.758Z [pipeline] [turn] end reason=complete rev=1
+2026-12-20T07:13:51.938Z [harness] [harness] done id=c179775083031402 cmd=wait_turn ok=true ms=1338.6
+2026-12-20T07:13:53.479Z [harness] [harness] cmd id=c179775083314931 cmd=set_persona t=58012648.0
+2026-12-20T07:13:53.484Z [persona] [persona] select id=00000000-0000-0000-0000-00000000D0F1 name=Default
+2026-12-20T07:13:53.487Z [persona] [persona] model_switch from=gemma-3-1b-it-Q4_K_M.gguf to=Qwen_Qwen3.5-2B-Q4_K_S.gguf reverting=true
+2026-12-20T07:13:53.488Z [llm] [llm.local] swap to=Qwen_Qwen3.5-2B-Q4_K_S.gguf from=resident
+2026-12-20T07:13:53.634Z [sentinel] [sentinel] begin op=loading path=Qwen_Qwen3.5-2B-Q4_K_S.gguf
+2026-12-20T07:13:56.006Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=19.7
+2026-12-20T07:13:56.048Z [gguf] [gguf] template selected id=gguf source=jinja rejected=[] markers=2
+2026-12-20T07:13:56.048Z [gguf] [gguf] think derived kwarg=enable_thinking off_tail="\n</think>\n\n" on_tail=""
+2026-12-20T07:13:56.050Z [llm] [tmpl] auto id=gguf source=jinja ok=true thinking_policy=templateKwarg("enable_thinking")
+2026-12-20T07:13:56.050Z [llm] [llm.local] load ms=2562 footprint=602 arch=qwen35 recurrent=true prefix_reuse=false contexts=1
+2026-12-20T07:13:56.057Z [prompt] [prompt] composed persona=Default chars=772
+2026-12-20T07:13:56.057Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,greedy temp=0.0 topK=40 topP=0.95 minP=0.05 seed=7 maxTokens=40 thinkBudget=24
+2026-12-20T07:13:56.057Z [persona] [persona] applied name=Default tokens=45 truncated=false overrides=false model=reverted
+2026-12-20T07:13:56.057Z [harness] [harness] done id=c179775083314931 cmd=set_persona ok=true ms=2577.9
+2026-12-20T07:13:57.274Z [harness] [harness] cmd id=c179775083630745 cmd=inject_transcript t=58016442.5
+2026-12-20T07:13:57.274Z [pipeline] [turn] begin rev=2
+2026-12-20T07:13:57.274Z [harness] [harness] done id=c179775083630745 cmd=inject_transcript ok=true ms=0.6
+2026-12-20T07:13:57.307Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-20T07:13:57.321Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,greedy temp=0.0 seed=7 mirostat=0
+2026-12-20T07:13:57.960Z [llm] [llm.prefix] snapshot kind=system tokens=197 mb=21.6 ms=260.8
+2026-12-20T07:13:58.071Z [llm] [llm.prefix] snapshot kind=rolling tokens=214 mb=21.8 ms=98.5
+2026-12-20T07:13:58.078Z [llm] [llm.prefill] chunks=4 tokens=227 ms=756 max_chunk_ms=368.7 n_ubatch=128 mode=full reused=0
+2026-12-20T07:13:58.345Z [harness] [harness] cmd id=c179775083719300 cmd=wait_turn t=58017513.4
+2026-12-20T07:13:58.361Z [tts] [tts.in] raw="[neutral:" normalized="neutral:"
+2026-12-20T07:13:58.367Z [tts] speak start: "neutral:"
+2026-12-20T07:13:59.080Z [llm] [think] stripped chars=0 blocks=0
+2026-12-20T07:13:59.081Z [llm] [llm.prefix] mode=full reused=0/227 ttft_ms=897 prefill_ms=756 history=3
+2026-12-20T07:13:59.081Z [llm] [llm.gen] done id=4 tokens=14 think_tokens=0 tps=7.95 reason=eog
+2026-12-20T07:13:59.820Z [harness] [harness] duplicate delivery ignored id=c179775083719300 cmd=wait_turn
+2026-12-20T07:14:00.088Z [tts] speak generation done: 10 chunks
+2026-12-20T07:14:00.435Z [tts] speak end
+2026-12-20T07:14:00.436Z [tts] [tts.in] raw="attentive] Hello there!" normalized="attentive Hello there!"
+2026-12-20T07:14:00.436Z [tts] speak start: "attentive Hello there!"
+2026-12-20T07:14:01.909Z [tts] speak generation done: 22 chunks
+2026-12-20T07:14:02.653Z [tts] speak end
+2026-12-20T07:14:02.654Z [tts] [tts.in] raw="How are you doing today?" normalized="How are you doing today?"
+2026-12-20T07:14:02.654Z [tts] speak start: "How are you doing today?"
+2026-12-20T07:14:03.649Z [tts] speak generation done: 16 chunks
+2026-12-20T07:14:04.204Z [tts] speak end
+2026-12-20T07:14:04.205Z [pipeline] [turn] end reason=complete rev=2
+2026-12-20T07:14:04.391Z [harness] [harness] done id=c179775083719300 cmd=wait_turn ok=true ms=6046.3
+2026-12-20T07:14:05.504Z [harness] [harness] cmd id=c17977508459132 cmd=persona_crud t=58024672.9
+2026-12-20T07:14:05.505Z [harness] [harness] done id=c17977508459132 cmd=persona_crud ok=true ms=0.8
+2026-12-20T07:14:06.590Z [harness] [harness] cmd id=c179775084616636 cmd=persona_crud t=58025759.0
+2026-12-20T07:14:06.605Z [persona] [persona] save blocked tokens=1201 limit=512 n_ctx=2048
+2026-12-20T07:14:06.606Z [harness] [harness] done id=c179775084616636 cmd=persona_crud ok=true ms=15.5
+2026-12-20T07:14:07.787Z [harness] [harness] cmd id=c17977508477917 cmd=persona_crud t=58026955.7
+2026-12-20T07:14:07.788Z [harness] [harness] done id=c17977508477917 cmd=persona_crud ok=true ms=0.7
+2026-12-20T07:14:08.966Z [harness] [harness] cmd id=c179775084813311 cmd=set_persona t=58028134.8
+2026-12-20T07:14:08.972Z [persona] [persona] select id=C3EE8DE6-17A8-419E-8F36-722A51462F79 name=Pirate
+2026-12-20T07:14:08.975Z [prompt] [prompt] composed persona=Pirate chars=603
+2026-12-20T07:14:08.977Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,greedy temp=0.0 topK=40 topP=0.95 minP=0.05 seed=7 maxTokens=40 thinkBudget=24
+2026-12-20T07:14:08.977Z [persona] [persona] applied name=Pirate tokens=12 truncated=false overrides=false model=none
+2026-12-20T07:14:08.977Z [harness] [harness] done id=c179775084813311 cmd=set_persona ok=true ms=11.5
+2026-12-20T07:14:10.038Z [harness] [harness] cmd id=c179775084913253 cmd=persona_crud t=58029206.4
+2026-12-20T07:14:10.044Z [persona] [persona] delete id=C3EE8DE6-17A8-419E-8F36-722A51462F79 name=Pirate wasActive=true
+2026-12-20T07:14:10.053Z [prompt] [prompt] composed persona=Default chars=772
+2026-12-20T07:14:10.054Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,greedy temp=0.0 topK=40 topP=0.95 minP=0.05 seed=7 maxTokens=40 thinkBudget=24
+2026-12-20T07:14:10.054Z [persona] [persona] applied name=Default tokens=45 truncated=false overrides=false model=none
+2026-12-20T07:14:10.054Z [harness] [harness] done id=c179775084913253 cmd=persona_crud ok=true ms=16.8
+2026-12-20T07:14:11.131Z [harness] [harness] cmd id=c179775085016829 cmd=compose_prompt t=58030299.4
+2026-12-20T07:14:11.132Z [prompt] [prompt] composed persona=Default chars=772
+2026-12-20T07:14:11.145Z [llm] [prompt] tokens=189 instr_tokens=143
+2026-12-20T07:14:11.145Z [harness] [harness] done id=c179775085016829 cmd=compose_prompt ok=true ms=14.2
+2026-12-20T07:14:12.634Z [harness] [harness] duplicate delivery ignored id=c179775085016829 cmd=compose_prompt
+2026-12-20T07:14:13.849Z [harness] [harness] cmd id=c179775085327559 cmd=logs t=58033017.9

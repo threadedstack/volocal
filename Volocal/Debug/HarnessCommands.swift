@@ -17,6 +17,7 @@ enum HarnessCommands {
         HarnessCommandsSampling.install(pipeline: pipeline)
         HarnessCommandsCatalog.install()
         HarnessCommandsLLM.install(pipeline: pipeline)
+        HarnessCommandsPersona.install(pipeline: pipeline)
 
         // A06: generic settings access.
         h.register("set_setting") { args in
@@ -463,8 +464,17 @@ enum HarnessCommands {
         // (parse_special=true) to prove the BOS count and that control markers are single tokens.
         // M01: the composed system prompt (persona + mood instruction, instruction last) and its token overhead.
         h.register("compose_prompt") { args in
-            let name = (args["personaName"] as? String) ?? PromptComposer.defaultPersonaName
-            let c = PromptComposer.compose(personaName: name, persona: args["persona"] as? String)
+            // P01: `personaId` (id or name) composes a saved persona; with no persona arguments the ACTIVE one.
+            var name = (args["personaName"] as? String) ?? PromptComposer.defaultPersonaName
+            var text = args["persona"] as? String
+            if let k = args["personaId"] as? String {
+                let p = try PersonaStore.shared.resolve(k)
+                name = p.name; text = p.systemPrompt
+            } else if text == nil && args["personaName"] == nil {
+                let p = PersonaStore.shared.activePersona
+                name = p.name; text = p.systemPrompt
+            }
+            let c = PromptComposer.compose(personaName: name, persona: text)
             var out: [String: Any] = [
                 "prompt": c.full, "persona": c.persona, "instruction": c.instruction,
                 "endsWithInstruction": c.full.hasSuffix(c.instruction), "chars": c.full.count,

@@ -61,6 +61,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
     }
 
     /// 'Reset to model defaults': the GGUF recommendation layered over the voice defaults.
+    var modelDefaultSampling: SamplingParams { SamplingParams.voiceDefault.seeded(from: ggufMeta?.recommendedSampling ?? [:]) }
     func resetSamplingToModelDefaults() {
         samplingIsUserSet = false
         setSampling(SamplingParams.voiceDefault.seeded(from: ggufMeta?.recommendedSampling ?? [:]), userSet: false)

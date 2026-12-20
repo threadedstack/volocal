@@ -30,11 +30,55 @@ enum PromptComposer {
         s = s.replacingOccurrences(of: "\\[\\s*mood\\s*:[^\\]]*\\]", with: "", options: [.regularExpression, .caseInsensitive])
         // Dangling or malformed fragments ("[mood:" with no bracket, "[ mood : x") up to the next bracket or line end.
         s = s.replacingOccurrences(of: "\\[\\s*mood\\s*:[^\\]\\n]*", with: "", options: [.regularExpression, .caseInsensitive])
+        // A pasted copy of the composer's own instruction would duplicate it: the composer owns the single copy.
+        s = s.replacingOccurrences(of: MoodPrompt.instruction(), with: "")
         return s.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    static func compose(personaName: String = defaultPersonaName, persona: String? = nil) -> Composed {
-        let text = sanitizePersona(persona ?? defaultPersonaText)
+    /// PocketPal-style `{{key}}` placeholders. Unknown keys are left as written; values are not re-expanded.
+    static func render(_ text: String, params: [String: String]) -> String {
+        guard text.contains("{{") else { return text }
+        guard let re = try? NSRegularExpression(pattern: "\\{\\{\\s*([A-Za-z0-9_.-]+)\\s*\\}\\}") else { return text }
+        let ns = text as NSString
+        var out = "", last = 0
+        for m in re.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+            out += ns.substring(with: NSRange(location: last, length: m.range.location - last))
+            let key = ns.substring(with: m.range(at: 1))
+            out += params[key] ?? ns.substring(with: m.range)
+            last = m.range.location + m.range.length
+        }
+        return out + ns.substring(from: last)
+    }
+
+    /// Persona hard limit: 25% of n_ctx (R2). The editor blocks a save above it; the composer truncates above it.
+    static func personaTokenLimit(nCtx: Int) -> Int { max(16, nCtx / 4) }
+
+    /// Longest prefix of `text` of at most `limit` tokens (`count` is the loaded tokenizer), found by bisection.
+    static func truncate(_ text: String, toTokens limit: Int, count: (String) async -> Int) async -> (text: String, truncated: Bool) {
+        if await count(text) <= limit { return (text, false) }
+        let chars = Array(text)
+        var lo = 0, hi = chars.count
+        while lo < hi {
+            let mid = (lo + hi + 1) / 2
+            if await count(String(chars[0..<mid])) <= limit { lo = mid } else { hi = mid - 1 }
+        }
+        return (String(chars[0..<lo]).trimmingCharacters(in: .whitespacesAndNewlines), true)
+    }
+
+    /// `compose` with the persona cut to the token limit measured by `count`. The instruction is never cut.
+    static func composeFitted(personaName: String = defaultPersonaName, persona: String? = nil, params: [String: String] = [:],
+                              nCtx: Int, count: (String) async -> Int) async -> (composed: Composed, truncated: Bool, personaTokens: Int) {
+        let raw = sanitizePersona(render(persona ?? defaultPersonaText, params: params))
+        let limit = personaTokenLimit(nCtx: nCtx)
+        let (text, cut) = await truncate(raw, toTokens: limit, count: count)
+        if cut { logger.warning("[prompt] persona truncated limit=\(limit) n_ctx=\(nCtx)") }
+        let c = compose(personaName: personaName, persona: text)
+        return (c, cut, await count(c.persona))
+    }
+
+    static func compose(personaName: String = defaultPersonaName, persona: String? = nil, params: [String: String] = [:]) -> Composed {
+        // Placeholders render BEFORE sanitising so a parameter value cannot smuggle a mood marker in.
+        let text = sanitizePersona(render(persona ?? defaultPersonaText, params: params))
         let instr = MoodPrompt.instruction()
         let c = Composed(personaName: personaName, persona: text, suffix: separator + instr, instruction: instr)
         logger.info("[prompt] composed persona=\(personaName) chars=\(c.full.count)")
