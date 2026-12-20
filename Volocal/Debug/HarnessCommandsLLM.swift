@@ -21,7 +21,7 @@ enum HarnessCommandsLLM {
 
     /// Plays `prompts` as one conversation through `llm.streamResponse` (history built from the replies) and
     /// returns per-turn replies and prefix facts.
-    static func conversation(_ llm: LocalLlamaProvider, prompts: [String], reuse: Bool, maxTokens: Int, greedy: Bool) async throws -> [String: Any] {
+    static func conversation(_ llm: LocalLlamaProvider, prompts: [String], reuse: Bool, maxTokens: Int, greedy: Bool, coolSeconds: Int = 0) async throws -> [String: Any] {
         let savedSampling = llm.sampling
         let savedMax = llm.maxTokens
         let savedReuse = llm.prefixReuseEnabled
@@ -35,6 +35,11 @@ enum HarnessCommandsLLM {
         var history: [ChatMessage] = []
         var turns: [[String: Any]] = []
         for p in prompts {
+            // Optional cool-down: wait (up to coolSeconds) for thermal < serious so TTFT is measured un-throttled.
+            var waited = 0
+            while coolSeconds > 0, ProcessInfo.processInfo.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue, waited < coolSeconds {
+                try await Task.sleep(nanoseconds: 1_000_000_000); waited += 1
+            }
             history.append(ChatMessage(role: .user, content: p))
             var reply = ""
             for try await e in llm.streamResponse(messages: history, params: llm.sampling) {
@@ -44,7 +49,8 @@ enum HarnessCommandsLLM {
             history.append(ChatMessage(role: .assistant, content: clean))
             let st = llm.lastPrefix
             turns.append(["prompt": p, "reply": clean, "mode": st?.mode.rawValue ?? "", "reused": st?.reused ?? 0, "total": st?.tokens ?? 0,
-                          "prefillMs": st?.ms ?? 0, "ttftMs": llm.lastTTFTms, "historyKept": llm.lastHistoryKept, "reason": llm.lastReason])
+                          "prefillMs": st?.ms ?? 0, "ttftMs": llm.lastTTFTms, "historyKept": llm.lastHistoryKept, "reason": llm.lastReason,
+                          "coolWaitS": waited, "thermal": ProcessInfo.processInfo.thermalState.rawValue, "thermalLabel": thermalName(ProcessInfo.processInfo.thermalState)])
         }
         let ctx = llm.context
         let ckMB = Double(await ctx?.checkpointBytes ?? 0) / 1_048_576
@@ -52,6 +58,21 @@ enum HarnessCommandsLLM {
                 "recurrent": ctx?.isRecurrent ?? false, "checkpointMB": ckMB, "snapshots": await ctx?.snapshotCount ?? 0,
                 "arch": llm.ggufMeta?.arch ?? "", "footprintMB": MemoryBudget.mb(MemoryBudget.footprint())]
     }
+
+    static func thermalName(_ t: ProcessInfo.ThermalState) -> String {
+        switch t { case .nominal: return "nominal"; case .fair: return "fair"; case .serious: return "serious"; case .critical: return "critical"; @unknown default: return "unknown" }
+    }
+
+    static let longPrompts = defaultPrompts + [
+        "Give me one tip for sleeping better.",
+        "What is the capital of Japan?",
+        "Describe a rainy day in one sentence.",
+        "Name a fruit that is red.",
+        "What is two plus two?",
+        "Tell me a short riddle.",
+        "What was the first book you recommended?",
+        "Say my name one more time.",
+    ]
 
     static func ttftStats(_ turns: [[String: Any]]) -> [String: Any] {
         let v = turns.compactMap { $0["ttftMs"] as? Double }.filter { $0 >= 0 }.sorted()
@@ -67,20 +88,21 @@ enum HarnessCommandsLLM {
         // (hot swap) and back to the default afterwards.
         h.register("llm_conversation") { args in
             let llm = pipeline.llmManager.local
-            let prompts = (args["prompts"] as? [String]) ?? defaultPrompts
+            let prompts = (args["prompts"] as? [String]) ?? ((args["long"] as? Bool) == true ? longPrompts : defaultPrompts)
             let maxTokens = (args["maxTokens"] as? Int) ?? 48
+            let coolSeconds = (args["coolSeconds"] as? Int) ?? 0
             let reuse = (args["reuse"] as? Bool) ?? true
             let greedy = (args["greedy"] as? Bool) ?? false
             if let m = args["model"] as? String, m != "default" {
                 let path = try HarnessCommandsGGUF.resolve(m)
                 try await pipeline.llmManager.swapModel(path: path)
                 defer { Task { @MainActor in if let d = ModelRegistry.llmModelPath { try? await pipeline.llmManager.swapModel(path: d) } } }
-                var out = try await conversation(llm, prompts: prompts, reuse: reuse, maxTokens: maxTokens, greedy: greedy)
+                var out = try await conversation(llm, prompts: prompts, reuse: reuse, maxTokens: maxTokens, greedy: greedy, coolSeconds: coolSeconds)
                 out["ttft"] = ttftStats(out["turns"] as? [[String: Any]] ?? [])
                 return out
             }
             guard llm.isModelLoaded else { throw HarnessError("llm not loaded") }
-            var out = try await conversation(llm, prompts: prompts, reuse: reuse, maxTokens: maxTokens, greedy: greedy)
+            var out = try await conversation(llm, prompts: prompts, reuse: reuse, maxTokens: maxTokens, greedy: greedy, coolSeconds: coolSeconds)
             out["ttft"] = ttftStats(out["turns"] as? [[String: Any]] ?? [])
             return out
         }

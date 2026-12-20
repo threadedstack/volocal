@@ -1,0 +1,31 @@
+lint-logging OK
+scan-controls OK: 4 controls, all declared (onboarding.download, onboarding.retry.\(type.rawValue), pipeline.mic, pipeline.reset)
+Test Case '-[VolocalTests.LocalProviderTests testAbortThenNormalTurnEqualsFreshContext]' passed (3.546 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testCancelStopsAndNextTurnStillWorks]' passed (1.011 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testCheckpointHashIsPrefixSpecific]' passed (0.001 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testCheckpointSetDataFailureFallsBackToFull]' passed (9.268 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testHistoryWindowBoundsThePromptAndKeepsPrefixStable]' passed (2.492 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testHistoryWindowDropsWholeTurnsWithSlackAndStaysPut]' passed (0.001 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testHistoryWindowKeepsEverythingUnderTheCaps]' passed (0.001 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testHistoryWindowStaleHintAfterReset]' passed (0.001 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testHistoryWindowTokenCapAndNewestTurnAlwaysKept]' passed (0.001 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testHybridModelUsesCheckpointsAndMatchesFullPrefillAtTemp0]' passed (8.856 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testInvalidatedCheckpointsFallBackToFullAndMatch]' passed (9.041 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testLateSwapRaceNeverHoldsTwoContextsAndNewestWins]' passed (3.004 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testLeadingSystemMessageOverridesPersona]' passed (0.783 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testPipelineExposesOnlyTheBackendProtocol]' passed (0.002 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testPipelineSendsConversationAsChatMessages]' passed (0.514 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testRealProviderStreamsTokenEventsOnly]' passed (0.782 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testReasoningEventReachesPipelineButIsNeverSpokenParsedOrKept]' passed (0.208 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testResetConversationKeepsAllTurnsOfNewChat]' passed (5.486 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testRestartDropsEverythingContinueKeepsQueuedText]' passed (0.218 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testRouteChangedIsRecordedNotSpoken]' passed (0.213 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testSeqRmReuseOnGemmaHasReuseAndFasterTurn2AndMatchesFull]' passed (3.549 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testStreamFailureSurfacesErrorAndEndsTurn]' passed (0.059 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testSwapNeverHoldsTwoContextsAndLastRequestWins]' passed (1.353 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testSWASeqRmFailureFallsBackToFull]' passed (3.830 seconds).
+Test Case '-[VolocalTests.LocalProviderTests testTamperedCheckpointHashFallsBackToFull]' passed (16.532 seconds).
+	 Executed 25 tests, with 0 failures (0 unexpected) in 70.749 (70.764) seconds
+	 Executed 25 tests, with 0 failures (0 unexpected) in 70.749 (70.765) seconds
+	 Executed 25 tests, with 0 failures (0 unexpected) in 70.749 (70.765) seconds
+** TEST SUCCEEDED **

@@ -623,7 +623,11 @@ actor LlamaContext {
                 let lim = min(liveKV.count, total - 1)
                 while n < lim, liveKV[n] == tokensList[n] { n += 1 }
                 if n > 0 {
-                    if llama_memory_seq_rm(mem, 0, Int32(n), -1) {
+                    var refused = false
+                    #if DEBUG
+                    refused = faults.contains(.seqRmFails)   // test hook: SWA-style seq_rm refusal
+                    #endif
+                    if !refused, llama_memory_seq_rm(mem, 0, Int32(n), -1) {
                         mode = .seqRm; reused = n
                     } else {
                         logger.warning("[llm.prefix] seq_rm refused at pos=\(n): falling back")
@@ -632,9 +636,16 @@ actor LlamaContext {
             }
             if mode == .full {
                 for ck in [rollingCheckpoint, systemCheckpoint].compactMap({ $0 }) where ck.tokens < total && ck.tokens > 0 {
-                    guard StateCheckpoint.hash(tokensList, count: ck.tokens) == ck.hash else { continue }
+                    guard StateCheckpoint.hash(tokensList, count: ck.tokens) == ck.hash else {
+                        logger.warning("[llm.prefix] checkpoint hash mismatch tokens=\(ck.tokens): skipped")
+                        continue
+                    }
                     resetMemory(context)
-                    let ok = ck.data.withUnsafeBufferPointer { llama_state_seq_set_data(context, $0.baseAddress, $0.count, 0) } > 0
+                    var wrote = ck.data.withUnsafeBufferPointer { llama_state_seq_set_data(context, $0.baseAddress, $0.count, 0) }
+                    #if DEBUG
+                    if faults.contains(.setDataFails) { wrote = 0 }   // test hook: llama_state_seq_set_data returned 0
+                    #endif
+                    let ok = wrote > 0
                     if ok { mode = .checkpoint; reused = ck.tokens; break }
                     logger.warning("[llm.prefix] checkpoint restore failed tokens=\(ck.tokens): full re-prefill")
                 }
@@ -732,6 +743,22 @@ actor LlamaContext {
 
     /// Total bytes held by the snapshots (counts toward phys_footprint and D05).
     var checkpointBytes: Int { (systemCheckpoint?.data.count ?? 0) + (rollingCheckpoint?.data.count ?? 0) }
+
+    #if DEBUG
+    /// Test hooks (A07 failure paths): force the three restore/reuse failures without a corrupt model.
+    struct PrefixFaults: OptionSet {
+        let rawValue: Int
+        static let setDataFails = PrefixFaults(rawValue: 1)   // llama_state_seq_set_data returns 0
+        static let seqRmFails = PrefixFaults(rawValue: 2)     // llama_memory_seq_rm refuses (SWA)
+    }
+    var faults: PrefixFaults = []
+    func setFaults(_ f: PrefixFaults) { faults = f }
+    /// Flips one bit of every checkpoint's hash, as if the stored prefix no longer matched the prompt.
+    func tamperCheckpointHashes() {
+        if let c = systemCheckpoint { systemCheckpoint = StateCheckpoint(tokens: c.tokens, hash: c.hash ^ 1, data: c.data) }
+        if let c = rollingCheckpoint { rollingCheckpoint = StateCheckpoint(tokens: c.tokens, hash: c.hash ^ 1, data: c.data) }
+    }
+    #endif
 
     /// Drops the snapshots (a model swap frees the whole context anyway; tests use this to force a full prefill).
     func discardCheckpoints() {

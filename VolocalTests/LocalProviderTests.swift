@@ -397,6 +397,44 @@ final class LocalProviderTests: XCTestCase {
         XCTAssertEqual(good, again)
     }
 
+    // MARK: A07 failure paths (G1 #14): each forced fault must fall back to a full prefill whose temp-0 output
+    // equals an undisturbed conversation, and the next clean turn must work again.
+
+    private func faultRun(_ path: String, expectFaultMode: PrefixMode = .full, setup: (LlamaContext) async -> Void, clear: (LlamaContext) async -> Void, beforeMode: PrefixMode) async throws {
+        let clean = try await provider(path)
+        var hc: [ChatMessage] = []
+        var good: [String] = []
+        for u in prompts { good.append(try await reply(clean, &hc, u)) }
+
+        let p = try await provider(path)
+        let ctx = try XCTUnwrap(p.context)
+        var h: [ChatMessage] = []
+        var got: [String] = []
+        got.append(try await reply(p, &h, prompts[0]))
+        got.append(try await reply(p, &h, prompts[1]))
+        XCTAssertEqual(p.lastPrefix?.mode, beforeMode, "control: turn 2 reuses state before the fault")
+        await setup(ctx)
+        got.append(try await reply(p, &h, prompts[2]))
+        XCTAssertEqual(p.lastPrefix?.mode, expectFaultMode, "faulted turn must fall back")
+        XCTAssertEqual(p.lastPrefix?.reused, 0, "nothing reused when the fault fires")
+        await clear(ctx)
+        got.append(try await reply(p, &h, prompts[3]))
+        XCTAssertEqual(got, good, "output after a failed restore equals an undisturbed conversation")
+    }
+
+    func testTamperedCheckpointHashFallsBackToFull() async throws {
+        try await faultRun(try modelPath(), setup: { await $0.tamperCheckpointHashes() }, clear: { _ in }, beforeMode: .checkpoint)
+    }
+
+    func testCheckpointSetDataFailureFallsBackToFull() async throws {
+        try await faultRun(try modelPath(), setup: { await $0.setFaults(.setDataFails) }, clear: { await $0.setFaults([]) }, beforeMode: .checkpoint)
+    }
+
+    func testSWASeqRmFailureFallsBackToFull() async throws {
+        // gemma3 is a sliding-window model that reuses by `seq_rm`; a refused `seq_rm` must not corrupt the turn.
+        try await faultRun(try devModel("gemma-3-1b-it-Q4_K_M.gguf"), setup: { await $0.setFaults(.seqRmFails) }, clear: { await $0.setFaults([]) }, beforeMode: .seqRm)
+    }
+
     func testPipelineExposesOnlyTheBackendProtocol() {
         let pipeline = VoicePipeline()
         XCTAssertEqual(pipeline.llmManager.backend.backendID, "local")
