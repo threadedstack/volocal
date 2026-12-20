@@ -1,0 +1,59 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun build/DD-uitest/Build/Products/Volocal_iphoneos26.5-arm64.xctestrun -destination id=3D3E58F9-30DF-581B-8251-D89C9A52B24B "-only-testing:VolocalUITests" -resultBundlePath build/DD-uitest/ui-swap-1797743333.xcresult
+
+2026-12-19 22:08:54.664 xcodebuild[13669:71779] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/Users/lancetipton/keg-hub/external/apps/volocal/build/DD-uitest/ui-swap-1797743333.xcresult
+
+2026-12-19 22:08:54.668 xcodebuild[13669:71779] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-19 22:08:54.768 xcodebuild[13669:71779] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-19 22:08:55.518 xcodebuild[13669:71779] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-19 22:08:55.631 xcodebuild[13669:71779] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS, arch:arm64e, id:00008110-001919D002F3801E, name:Lance's iPhone }
+{ platform:iOS, arch:arm64, id:00008110-001919D002F3801E, name:Lance's iPhone }
+2026-12-19 22:08:55.891 xcodebuild[13669:71779] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-19 22:08:56.084 xcodebuild[13669:71779] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-19 22:08:57.858470-0700 VolocalUITests-Runner[5953:567805] [Default] Running tests...
+2026-12-19 22:08:57.881854-0700 VolocalUITests-Runner[5953:567805] [loading] Error loading /var/containers/Bundle/Application/E6E55DD3-E34F-43F0-AE06-579229D7D93D/VolocalUITests-Runner.app/PlugIns/VolocalUITests.xctest/VolocalUITests (142):  dlopen(/var/containers/Bundle/Application/E6E55DD3-E34F-43F0-AE06-579229D7D93D/VolocalUITests-Runner.app/PlugIns/VolocalUITests.xctest/VolocalUITests, 0x0109): tried: '/System/Developer/usr/lib/VolocalUITests' (no such file), '/System/Developer/usr/lib/VolocalUITests' (no such file), '/var/containers/Bundle/Application/E6E55DD3-E34F-43F0-AE06-579229D7D93D/VolocalUITests-Runner.app/PlugIns/VolocalUITests.xctest/VolocalUITests' (mach-o file, but is an incompatible architecture (have 'arm64', need 'arm64e')), '/private/preboot/Cryptexes/OS/var/containers/Bundle/Application/E6E55DD3-E34F-43F0-AE06-579229D7D93D/VolocalUITests-Runner.app/PlugIns/VolocalUITests.xctest/VolocalUITests' (no such file), '/var/containers/Bundle/Application/E6E55DD3-E34F-43F0-AE06-579229D7D93D/VolocalUITests-Runner.app/PlugIns/VolocalUITests.xctest/VolocalUITests' (mach-o file, but is an incompatible architecture (have 'arm64', need 'arm64e')), '/System/Developer/usr/lib/VolocalUITests' (no such file), '/System/Developer/usr/lib/VolocalUITests' (no such file), '/private/var/containers/Bundle/Application/E6E55DD3-E34F-43F0-AE06-579229D7D93D/VolocalUITests-Runner.app/PlugIns/VolocalUITests.xctest/VolocalUITests' (mach-o file, but is an incompatible architecture (have 'arm64', need 'arm64e')), '/private/preboot/Cryptexes/OS/private/var/containers/Bundle/Application/E6E55DD3-E34F-43F0-AE06-579229D7D93D/VolocalUITests-Runner.app/PlugIns/VolocalUITests.xctest/VolocalUITests' (no such file), '/private/var/containers/Bundle/Application/E6E55DD3-E34F-43F0-AE06-579229D7D93D/VolocalUITests-Runner.app/PlugIns/VolocalUITests.xctest/VolocalUITests' (mach-o file, but is an incompatible architecture (have 'arm64', need 'arm64e'))
+2026-12-19 22:08:57.884078-0700 VolocalUITests-Runner[5953:567805] [general] NSBundle file:///var/containers/Bundle/Application/E6E55DD3-E34F-43F0-AE06-579229D7D93D/VolocalUITests-Runner.app/PlugIns/VolocalUITests.xctest/ loading failed because of an error Error Domain=NSCocoaErrorDomain Code=3587 "dlopen_preflight(/var/containers/Bundle/Application/E6E55DD3-E34F-43F0-AE06-579229D7D93D/VolocalUITests-Runner.app/PlugIns/VolocalUITests.xctest/VolocalUITests) => false, tried: '/System/Developer/usr/lib/VolocalUITests' (no such file), '/System/Developer/usr/lib/VolocalUITests' (no such file)" UserInfo={NSLocalizedFailureReason=The bundle is damaged or missing necessary resources., NSLocalizedRecoverySuggestion=Try reinstalling the bundle., NSFilePath=/var/containers/Bundle/Application/E6E55DD3-E34F-43F0-AE06-579229D7D93D/VolocalUITests-Runner.app/PlugIns/VolocalUITests.xctest/VolocalUITests, NSDebugDescription=dlopen_preflight(/var/containers/Bundle/Application/E6E55DD3-E34F-43F0-AE06-579229D7D93D/VolocalUITests-Runner.app/PlugIns/VolocalUITests.xctest/VolocalUITests) => false, tried: '/System/Developer/usr/lib/VolocalUITests' (no such file), '/System/Developer/usr/lib/VolocalUITests' (no such file), NSBundlePath=/var/containers/Bundle/Application/E6E55DD3-E34F-43F0-AE06-579229D7D93D/VolocalUITests-Runner.app/PlugIns/VolocalUITests.xctest, NSLocalizedDescription=The bundle “VolocalUITests” couldn’t be loaded because it is damaged or missing necessary resources.}
+2026-12-19 22:08:57.884649-0700 VolocalUITests-Runner[5953:567805] [Default] The bundle “VolocalUITests” couldn’t be loaded because it is damaged or missing necessary resources. Try reinstalling the bundle.
+2026-12-19 22:08:57.884681-0700 VolocalUITests-Runner[5953:567805] [Default] (dlopen_preflight(/var/containers/Bundle/Application/E6E55DD3-E34F-43F0-AE06-579229D7D93D/VolocalUITests-Runner.app/PlugIns/VolocalUITests.xctest/VolocalUITests) => false, tried: '/System/Developer/usr/lib/VolocalUITests' (no such file), '/System/Developer/usr/lib/VolocalUITests' (no such file))
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Users/lancetipton/keg-hub/external/apps/volocal/build/DD-uitest/ui-swap-1797743333.xcresult
+
+2026-12-19 22:08:58.184 xcodebuild[13669:71829]  IDETestOperationsObserverDebug: Failure collecting diagnostics from devices: Process exited with error 1:
+ /Users/lancetipton/keg-cli/keg:10: command not found: ps
+ERROR: The operation couldn?t be completed. (CoreDeviceCLISupport.DiagnoseError error 0.)
+This tool generates files that allow Apple to investigate issues with your
+computer and help improve Apple products. The files might contain personal
+information found on your device or associated with your Apple Account(s),
+including but not limited to your name, serial numbers of your device,
+your device name, your device's location over the last one to two days,
+your attached peripheral devices, your user name, your email address and
+email settings, file paths, file names, Siri suggestions, your computer's
+IP addresses, and network connection information.
+
+This information is used by Apple in accordance with its privacy policy
+(www.apple.com/privacy) and is not shared with any other company. By using
+this tool and sending the results to Apple, you consent to Apple using the
+contents of these files to improve Apple products.
+
+An error occurred while running devicectl diagnose. Will archive the diagnostics collected thus far.
+Wrote file to /Users/lancetipton/keg-hub/external/apps/volocal/build/DD-uitest/ui-swap-1797743333.xcresult/Staging/1_Test/Diagnostics/devicectl_diagnostics.zip
+Partial devicectl diagnose bundle located here: /Users/lancetipton/keg-hub/external/apps/volocal/build/DD-uitest/ui-swap-1797743333.xcresult/Staging/1_Test/Diagnostics/devicectl_diagnostics.zip
+
+2026-12-19 22:08:58.189 xcodebuild[13669:71779] [MT] IDETestOperationsObserverDebug: 2.296 elapsed -- Testing started completed.
+2026-12-19 22:08:58.189 xcodebuild[13669:71779] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-19 22:08:58.189 xcodebuild[13669:71779] [MT] IDETestOperationsObserverDebug: 2.296 sec, +2.296 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/lancetipton/keg-hub/external/apps/volocal/build/DD-uitest/ui-swap-1797743333.xcresult
+
+Testing failed:
+	VolocalUITests-Runner (5953) encountered an error (Failed to load the test bundle. (Underlying Error: The bundle “VolocalUITests” couldn’t be loaded because it is damaged or missing necessary resources. The bundle is damaged or missing necessary resources. Try reinstalling the bundle. dlopen_preflight(/var/containers/Bundle/Application/E6E55DD3-E34F-43F0-AE06-579229D7D93D/VolocalUITests-Runner.app/PlugIns/VolocalUITests.xctest/VolocalUITests) => false, tried: '/System/Developer/usr/lib/VolocalUITests' (no such file), '/System/Developer/usr/lib/VolocalUITests' (no such file)))
+
+** TEST EXECUTE FAILED **
+
+Testing started

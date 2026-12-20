@@ -38,3 +38,12 @@ Conclusion unchanged: the Settings > Developer > Enable UI Automation switch nee
 - Phone screenshot after the run (G1-5-a8-before.png) shows only the Volocal app; no prompt is visible.
 - Mac session still locked (CGSSessionScreenIsLocked=true), so no iPhone Mirroring; pymobiledevice3 tunnel needs root; no lockdown pair record. No route delivers the touch needed for Settings > Developer > Enable UI Automation.
 Row #5 stays `open`.
+
+## Root cause found and fixed (2026-12-19, after macOS 26.7.4 + Xcode 27.3)
+1. Host DDIs updated from Xcode 27.3's XcodeSystemResources.pkg with `devicectl manage ddis update --source-dir` (no root). Device now reports CoreDevice-699.4 / XCTest-25517. UI test still timed out (G1-5-newddi-run.log): the device image alone is not the cause.
+2. Runner frameworks swapped for Xcode 27.3's iOS 27 XCTest/XCUIAutomation/XCTestCore/XCTestSupport/XCTAutomationSupport/Testing + libXCTestSwiftSupport, runner re-signed. With 27.3's XCTRunner executable the bundle failed to load (arm64e runner vs arm64 test bundle, G1-5-swap-arm64e-run.log); with the original arm64 executable kept:
+   **"Timed out while enabling automation mode" is gone.** The runner reaches automation-mode enablement and iOS 27 asks the owner to authenticate: `Error Domain=com.apple.LocalAuthentication Code=-4 "UI canceled by system." BiometryType=2` (G1-5-swap-faceid-run.log).
+3. `scripts/uitest.sh` automates this (build-for-testing → framework swap → re-sign → test-without-building).
+
+## Remaining step
+iOS 27 requires the phone owner's Face ID / passcode approval to enable UI automation for the runner. This is a device-owner security gate; it is not bypassed. Run `scripts/uitest.sh` while the owner approves the prompt on the phone, then record the pass here.

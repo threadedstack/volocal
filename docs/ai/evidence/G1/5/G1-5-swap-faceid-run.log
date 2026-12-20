@@ -1,0 +1,54 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun build/DD-uitest/Build/Products/Volocal_iphoneos26.5-arm64.xctestrun -destination id=3D3E58F9-30DF-581B-8251-D89C9A52B24B "-only-testing:VolocalUITests" -resultBundlePath build/DD-uitest/ui-swap2-1797743359.xcresult
+
+2026-12-19 22:09:20.263 xcodebuild[14006:73455] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/Users/lancetipton/keg-hub/external/apps/volocal/build/DD-uitest/ui-swap2-1797743359.xcresult
+
+2026-12-19 22:09:20.267 xcodebuild[14006:73455] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-19 22:09:20.369 xcodebuild[14006:73455] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS, arch:arm64e, id:00008110-001919D002F3801E, name:Lance's iPhone }
+{ platform:iOS, arch:arm64, id:00008110-001919D002F3801E, name:Lance's iPhone }
+2026-12-19 22:09:20.623 xcodebuild[14006:73455] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-19 22:09:20.828 xcodebuild[14006:73455] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-19 22:09:22.543807-0700 VolocalUITests-Runner[5958:568636] [Default] Running tests...
+2026-12-19 22:09:23.721501-0700 VolocalUITests-Runner[5958:568636] [Default] Failed to initialize for UI testing: Error Domain=com.apple.LocalAuthentication Code=-4 "UI canceled by system." UserInfo={NSDebugDescription=UI canceled by system., NSLocalizedDescription=Authentication canceled., BiometryType=2}
+
+
+*** If you believe this error represents a bug, please attach the result bundle at /Users/lancetipton/keg-hub/external/apps/volocal/build/DD-uitest/ui-swap2-1797743359.xcresult
+
+2026-12-19 22:09:24.022 xcodebuild[14006:73456]  IDETestOperationsObserverDebug: Failure collecting diagnostics from devices: Process exited with error 1:
+ /Users/lancetipton/keg-cli/keg:10: command not found: ps
+ERROR: The operation couldn?t be completed. (CoreDeviceCLISupport.DiagnoseError error 0.)
+This tool generates files that allow Apple to investigate issues with your
+computer and help improve Apple products. The files might contain personal
+information found on your device or associated with your Apple Account(s),
+including but not limited to your name, serial numbers of your device,
+your device name, your device's location over the last one to two days,
+your attached peripheral devices, your user name, your email address and
+email settings, file paths, file names, Siri suggestions, your computer's
+IP addresses, and network connection information.
+
+This information is used by Apple in accordance with its privacy policy
+(www.apple.com/privacy) and is not shared with any other company. By using
+this tool and sending the results to Apple, you consent to Apple using the
+contents of these files to improve Apple products.
+
+An error occurred while running devicectl diagnose. Will archive the diagnostics collected thus far.
+Wrote file to /Users/lancetipton/keg-hub/external/apps/volocal/build/DD-uitest/ui-swap2-1797743359.xcresult/Staging/1_Test/Diagnostics/devicectl_diagnostics.zip
+Partial devicectl diagnose bundle located here: /Users/lancetipton/keg-hub/external/apps/volocal/build/DD-uitest/ui-swap2-1797743359.xcresult/Staging/1_Test/Diagnostics/devicectl_diagnostics.zip
+
+2026-12-19 22:09:24.026 xcodebuild[14006:73455] [MT] IDETestOperationsObserverDebug: 3.402 elapsed -- Testing started completed.
+2026-12-19 22:09:24.026 xcodebuild[14006:73455] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-19 22:09:24.026 xcodebuild[14006:73455] [MT] IDETestOperationsObserverDebug: 3.402 sec, +3.402 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/lancetipton/keg-hub/external/apps/volocal/build/DD-uitest/ui-swap2-1797743359.xcresult
+
+Testing failed:
+	VolocalUITests-Runner (5958) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Authentication canceled. UI canceled by system.))
+
+** TEST EXECUTE FAILED **
+
+Testing started
