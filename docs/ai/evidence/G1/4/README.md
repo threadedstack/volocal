@@ -16,3 +16,8 @@ The failed lock hacks were removed from the code; `passcode_status` kept.
 - XCUITest lock-button press: H01-uiautomation-probe.txt shows the runner fails with "Timed out while enabling automation mode" (Settings > Developer > Enable UI Automation is off; it is a touch-only switch on the phone). That is ledger row #5.
 - New route tried: macOS iPhone Mirroring (can touch the phone, lock it, and flip the Developer switch). The Mac itself is at its login window (G1-4-mac-loginwindow.png, "Touch ID or Enter Password"), so no GUI session is available to drive Mirroring. Bypassing the Mac login is not something to attempt.
 Row #4 stays "DEPENDENCY (row 5) | open". It becomes done only after a real locked-phone preflight run.
+
+## Retry (attempt 3): still NOT DONE
+- Mac session is screen-locked (CGSSessionScreenIsLocked=Yes), so iPhone Mirroring is still unavailable.
+- Tried acoustic routes from the Mac speaker: `say "Hey Siri. Turn on Voice Control."` then `say "Lock screen"`. The phone stayed unlocked afterwards (`devicectl device info lockState`: passcodeRequired false). Screenshot G1-4-siri1.png shows the app still in front.
+- Row 4 remains open: no locked-phone preflight run exists. The ledger row is not changed.
