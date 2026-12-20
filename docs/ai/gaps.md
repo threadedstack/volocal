@@ -25,7 +25,7 @@ Every row must read **done**, with evidence. Phase 4 fails otherwise.
 | 12 | A05 | K=q8_0-only KV retry and FA=enabled failure cases not exercised; live think-budget force-close not re-run on device after fixes | MISS | G1 | done (G1, 9beabd2) |
 | 13 | A06 | A failed Keychain read is treated as an empty API key (should surface an error) | MISS | G1 | done (G1, 4e86074) |
 | 14 | A07 | Checkpoint failure paths (tampered hash, `seq_set_data`=0, SWA `seq_rm` failure) not unit-tested; no 12+ turn device run across the history-window cut with per-turn thermal; TTFT p95 barely under gate when thermal Serious | MISS | G1 | done (G1, 00b85cd) |
-| 15 | R04 | Ollama path of `mac-llm-server.sh` untested (install ollama and test it) | MISS | G1 | open |
+| 15 | R04 | Ollama path of `mac-llm-server.sh` untested (install ollama and test it) | MISS | G1 | done (G1, COMMIT) |
 | 16 | H01 | `audio_levels` output RMS is the last scheduled buffer, not time-aligned with playback | DEPENDENCY | AU02 | open |
 | 17 | A02a | `playbackRate` not wired to the time-pitch node | DEPENDENCY | AU02 | open |
 | 18 | A02a | Barge-in gating thresholds and `[barge]` logs | DEPENDENCY | A02b | open |

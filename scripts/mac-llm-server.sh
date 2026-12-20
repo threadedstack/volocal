@@ -3,6 +3,7 @@
 # Usage: scripts/mac-llm-server.sh start|stop|status|restart
 # Env:   VOLOCAL_LLM_HOST (default: this Mac's tailnet IPv4, else 100.119.72.125)
 #        VOLOCAL_LLM_PORT (default 8080)   VOLOCAL_LLM_GGUF (path to a GGUF, skips download)
+#        VOLOCAL_LLM_BACKEND (auto|llama|ollama, default auto: llama-server if installed, else ollama)
 #        VOLOCAL_LLM_ALIAS (default "local")  VOLOCAL_LLM_CTX (default 8192, split across 2 slots)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -51,22 +52,33 @@ start() {
     echo "kill it or set VOLOCAL_LLM_PORT" >&2
     exit 1
   fi
-  if ! command -v llama-server >/dev/null 2>&1; then
+  local backend="${VOLOCAL_LLM_BACKEND:-auto}"
+  if [ "$backend" = ollama ]; then
+    command -v ollama >/dev/null 2>&1 || { echo "installing ollama via brew" >&2; brew install ollama >&2 || true; }
+  elif ! command -v llama-server >/dev/null 2>&1 && [ "$backend" = auto ]; then
     echo "installing llama.cpp via brew" >&2
     brew install llama.cpp >&2 || true
   fi
-  if command -v llama-server >/dev/null 2>&1; then
+  if [ "$backend" != ollama ] && command -v llama-server >/dev/null 2>&1; then
     model="$(ensure_model)"
     : > "$LOG"
     nohup llama-server -m "$model" --host "$HOST" --port "$PORT" --alias "$ALIAS" \
       -c "$CTX" --jinja --parallel 2 --cache-prompt >> "$LOG" 2>&1 &
     echo $! > "$PIDFILE"
   elif command -v ollama >/dev/null 2>&1; then
-    echo "llama-server unavailable, falling back to ollama; the phone's remote model name must then be qwen3:1.7b (alias/parallel/cache flags do not apply)" >&2
-    OLLAMA_HOST="$HOST:$PORT" ollama pull qwen3:1.7b >&2 || true
+    # a separate `ollama serve` bound to HOST:PORT (shares ~/.ollama/models with any desktop instance on 11434)
+    export OLLAMA_HOST="$HOST:$PORT"
     : > "$LOG"
-    OLLAMA_HOST="$HOST:$PORT" nohup ollama serve >> "$LOG" 2>&1 &
+    nohup ollama serve >> "$LOG" 2>&1 &
     echo $! > "$PIDFILE"
+    for _ in $(seq 1 60); do
+      running || { echo "ollama exited; see $LOG" >&2; tail -20 "$LOG" >&2; rm -f "$PIDFILE"; exit 1; }
+      curl -sf --max-time 2 "http://$HOST:$PORT/api/version" >/dev/null 2>&1 && break
+      sleep 1
+    done
+    # the pull needs the server up (the client talks to OLLAMA_HOST); then alias it so the phone's model name "local" works as with llama-server
+    ollama pull qwen3:1.7b >&2 || { echo "ollama pull failed" >&2; stop; exit 1; }
+    ollama cp qwen3:1.7b "$ALIAS" >&2 || true
   else
     echo "neither llama-server nor ollama available" >&2; exit 1
   fi

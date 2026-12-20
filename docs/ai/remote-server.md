@@ -30,7 +30,7 @@ Stdlib-only proxy: `--listen-host 100.119.72.125 --listen-port 8081 --upstream h
 | `--reasoning-only` | rewrite `delta.content` to `delta.reasoning_content` | reasoning budget (8 s) |
 
 Faults other than `--status` apply only to streamed chat responses; a non-stream response logs `fault not applicable`.
-Ollama fallback: the phone's remote model name must be `qwen3:1.7b` (no alias is created).
+Ollama backend (`VOLOCAL_LLM_BACKEND=ollama`, or automatic when llama-server is missing): a separate `ollama serve` binds the tailnet IP:port, pulls `qwen3:1.7b` once and aliases it as `local` (`ollama cp`), so the phone model name `local` works with either backend.
 
 Point the phone at port 8081 for the chaos run (`set_remote`), port 8080 for the normal case. Case (c) alternative:
 `kill -STOP $(cat build/mac-llm.pid)` then `kill -CONT`. Every request and injected fault is logged to stderr with a monotonic ms stamp.

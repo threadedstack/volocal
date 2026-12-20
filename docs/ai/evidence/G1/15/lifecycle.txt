@@ -1,0 +1,13 @@
+$ stop
+stopped pid=52239
+$ status (down)
+{"ok":false,"error":"no response from http://100.119.72.125:8080/v1/models"}
+rc=1
+$ stop again
+not running
+$ restart
+not running
+$ start while running
+already running pid=90719
+$ chat via alias local, non-thinking
+'Hello! 😊' |reasoning chars: 0
