@@ -41,7 +41,7 @@ Every row must read **done**, with evidence. Phase 4 fails otherwise.
 | 28 | M01 | `build/evidence/M01-prompt-log.txt` overwritten empty; regenerate prompt-log evidence with the current token count | MISS | G1 | done (G1, fc83269) |
 | 29 | A07 | Flaky `LocalProviderTests.testLateSwapRaceNeverHoldsTwoContextsAndNewestWins` fails intermittently in the full suite: find the root cause (race in code or test) and fix it; full suite must pass 3x in a row | MISS | G1 | done (G1, 49b4f25) |
 | 30 | AU01 | Real Bluetooth HFP (16 kHz) route change not exercised on hardware | MISS | G1 | open (code + `audio_route` probe in place; no Bluetooth headset reachable, see docs/ai/evidence/G1/30/README.md) |
-| 31 | AU01 | First live-mic utterance produced no EOU; diagnose and fix live-mic EOU reliability (5/5 live-mic utterances must produce EOU) | MISS | G1 | open |
+| 31 | AU01 | First live-mic utterance produced no EOU; diagnose and fix live-mic EOU reliability (5/5 live-mic utterances must produce EOU) | MISS | G1 | done (G1, 4134885) |
 | 32 | M02 | MoodTagParser wiring into the live pipeline (ThinkFilter → parser → SentenceBuffer, pendingMood, `*...*` stripping) | DEPENDENCY | M03 | open |
 | 33 | G1#12 verify | Raw `[mood:thinking]` (square-bracket form) shown in the chat bubble on device (G1-12-think.png); parser must strip/accept both `<mood:x>` and `[mood:x]` before display and TTS | DEPENDENCY | M03 | open |
 | 34 | A06/G1#13 | The remote LLM provider must refuse to send (and report why) while `SettingsStore.remoteKeyUnavailable` is true; Settings > Remote (S04) must show the same Keychain error beside the key field | DEPENDENCY | R03 | open |
