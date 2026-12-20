@@ -285,13 +285,39 @@ final class SharedAudioEngine: ObservableObject {
 
     // MARK: - Lifecycle
 
+    /// Production category options. `.allowBluetooth` (HFP) makes a Bluetooth headset's mic a valid input, which
+    /// then runs at 16 kHz mono; the engine rebuilds its tap/pool on the route change.
+    static let sessionOptions: AVAudioSession.CategoryOptions = [.defaultToSpeaker, .allowBluetooth]
+
+    /// Snapshot of the session route for harness evidence.
+    var routeSnapshot: [String: Any] {
+        let s = AVAudioSession.sharedInstance()
+        func d(_ p: AVAudioSessionPortDescription) -> [String: String] { ["type": p.portType.rawValue, "name": p.portName] }
+        let inRate: Double = (engineIsRunning && inputCaptureActive) ? (engine?.inputNode.outputFormat(forBus: 0).sampleRate ?? 0) : 0
+        return ["inputs": s.currentRoute.inputs.map(d), "outputs": s.currentRoute.outputs.map(d),
+                "availableInputs": (s.availableInputs ?? []).map(d),
+                "sessionSampleRate": s.sampleRate, "inputNodeRate": inRate,
+                "options": s.categoryOptions.rawValue, "allowsBluetooth": s.categoryOptions.contains(.allowBluetooth)]
+    }
+
+    /// Prefer an input port type (e.g. bluetoothHFP); nil clears the preference.
+    func preferInput(portType: AVAudioSession.Port?) throws {
+        let s = AVAudioSession.sharedInstance()
+        if let t = portType {
+            guard let port = s.availableInputs?.first(where: { $0.portType == t }) else {
+                throw NSError(domain: "audio", code: 1, userInfo: [NSLocalizedDescriptionKey: "no available input of type \(t.rawValue)"])
+            }
+            try s.setPreferredInput(port)
+        } else { try s.setPreferredInput(nil) }
+    }
+
     /// Start the audio engine for TTS playback. Call once during app init.
     func start() {
         guard engine == nil else { return }
 
         do {
             let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker])
+            try session.setCategory(.playAndRecord, mode: .voiceChat, options: Self.sessionOptions)
             Self.applyPreferredIO(session)
             try session.setActive(true)
 

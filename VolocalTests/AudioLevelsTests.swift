@@ -267,4 +267,13 @@ final class AudioLevelsTests: XCTestCase {
         }
         XCTAssertGreaterThan(levels.snapshot.inputUpdates, 0)
     }
+
+    /// G1 #30: the production session category must allow Bluetooth HFP, or a headset mic can never be an input.
+    func testSessionOptionsAllowBluetoothHFP() throws {
+        XCTAssertTrue(SharedAudioEngine.sessionOptions.contains(.allowBluetooth))
+        XCTAssertTrue(SharedAudioEngine.sessionOptions.contains(.defaultToSpeaker))
+        let s = AVAudioSession.sharedInstance()
+        try s.setCategory(.playAndRecord, mode: .voiceChat, options: SharedAudioEngine.sessionOptions)
+        XCTAssertTrue(s.categoryOptions.contains(.allowBluetooth))
+    }
 }

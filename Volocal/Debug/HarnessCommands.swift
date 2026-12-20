@@ -276,7 +276,7 @@ enum HarnessCommands {
             if port == "receiver" {          // OS moves the output Speaker -> Receiver (category option change)
                 try session.setCategory(.playAndRecord, mode: .voiceChat, options: [])
             } else if port == "restore" {    // back to the production category (speaker)
-                try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker])
+                try session.setCategory(.playAndRecord, mode: .voiceChat, options: SharedAudioEngine.sessionOptions)
             } else {
                 try session.overrideOutputAudioPort(toSpeaker ? .speaker : .none)
             }
@@ -287,6 +287,27 @@ enum HarnessCommands {
             report["routeBefore"] = routeBefore
             report["routeAfter"] = session.currentRoute.outputs.map { $0.portType.rawValue }
             return report
+        }
+        // AU02-style real-route probe: report the live route; optionally prefer an input port type
+        // (`prefer`: "bluetoothHFP" | "builtInMic" | "none") and watch the engine recover over `waitMs`.
+        h.register("audio_route") { args in
+            let a = pipeline.sharedAudio
+            guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
+            let before = a.routeSnapshot
+            var out: [String: Any] = ["before": before]
+            if let pref = args["prefer"] as? String {
+                let restarts0 = a.restartCount
+                let stateBefore = String(describing: pipeline.state)
+                let map: [String: AVAudioSession.Port?] = ["bluetoothHFP": .bluetoothHFP, "builtInMic": .builtInMic, "none": nil]
+                guard let t = map[pref] else { throw HarnessError("unknown prefer \(pref)") }
+                do { try a.preferInput(portType: t) } catch { out["preferError"] = error.localizedDescription; out["after"] = a.routeSnapshot; return out }
+                try await Task.sleep(for: .milliseconds(300))
+                let stateDuring = String(describing: pipeline.state)
+                out["recovery"] = try await HarnessCommands.recoveryReport(pipeline: pipeline, restarts0: restarts0,
+                                                                          stateBefore: stateBefore, stateDuring: stateDuring)
+            }
+            out["after"] = a.routeSnapshot
+            return out
         }
         h.register("simulate_route_change") { args in
             let a = pipeline.sharedAudio
