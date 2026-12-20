@@ -1,7 +1,7 @@
-// target: sim
 import XCTest
 @testable import Volocal
 
+// target: sim
 final class SSEParserTests: XCTestCase {
     private let body = "data: {\"a\":1}\r\n\r\n: keepalive\n\ndata: line1\ndata: line2\n\ndata:no-space\r\rdata: [DONE]\n\n"
 

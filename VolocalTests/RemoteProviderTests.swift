@@ -1,4 +1,3 @@
-// target: sim
 import Network
 import XCTest
 @testable import Volocal
@@ -83,6 +82,7 @@ final class LoopbackServer: @unchecked Sendable {
     }
 }
 
+// target: sim
 @MainActor
 final class RemoteProviderTests: XCTestCase {
     private var server: LoopbackServer!
