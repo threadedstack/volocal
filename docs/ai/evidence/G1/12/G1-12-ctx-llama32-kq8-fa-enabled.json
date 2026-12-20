@@ -1,0 +1,40 @@
+{
+  "cmd" : "ctx_probe",
+  "endMs" : 43589225.007665999,
+  "id" : "c17977364045247",
+  "launch" : "20261219-201038-991b",
+  "ok" : true,
+  "result" : {
+    "arch" : "llama",
+    "decodeTokens" : 48,
+    "decodeTokensPerSecond" : 12.465741176005873,
+    "footprintAfterGenMB" : 572.79999999999995,
+    "footprintAfterMB" : 598.29999999999995,
+    "footprintBeforeMB" : 595,
+    "footprintDeltaMB" : 3.2999999999999998,
+    "genOverBeforeMB" : 0,
+    "maxChunkMs" : 641.59625000000005,
+    "model" : "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+    "prefillChunks" : 1,
+    "prefillMs" : 641.67945799999995,
+    "prefillTokensPerSecond" : 375.57692862906021,
+    "promptTokens" : 241,
+    "reply" : "<\/im_end>\n\n<|im_end|>\n\nThe quick brown fox jumps over the lazy dog near the river bank. The quick brown fox jumps over the lazy dog near the river bank. The quick brown fox jumps over the lazy dog near",
+    "report" : {
+      "cacheTypeK" : "q8_0",
+      "cacheTypeV" : "f16",
+      "flashAttn" : "enabled",
+      "measuredResidentMB" : 0,
+      "nBatch" : 512,
+      "nCtx" : 2048,
+      "nGpuLayers" : 99,
+      "nThreads" : 2,
+      "nThreadsBatch" : 2,
+      "nUBatch" : 256,
+      "retriedF16" : false,
+      "vocabSize" : 128256
+    },
+    "ttftMs" : 685.2651250064373
+  },
+  "startMs" : 43583364.930290997
+}

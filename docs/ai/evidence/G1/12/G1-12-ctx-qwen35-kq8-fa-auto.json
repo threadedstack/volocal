@@ -1,0 +1,40 @@
+{
+  "cmd" : "ctx_probe",
+  "endMs" : 43670047.191,
+  "id" : "c179773648513059",
+  "launch" : "20261219-201038-991b",
+  "ok" : true,
+  "result" : {
+    "arch" : "qwen35",
+    "decodeTokens" : 48,
+    "decodeTokensPerSecond" : 18.30056833972262,
+    "footprintAfterGenMB" : 548.29999999999995,
+    "footprintAfterMB" : 548.60000000000002,
+    "footprintBeforeMB" : 541.39999999999998,
+    "footprintDeltaMB" : 7.2000000000000002,
+    "genOverBeforeMB" : 6.7999999999999998,
+    "maxChunkMs" : 413.18641600000001,
+    "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "prefillChunks" : 2,
+    "prefillMs" : 446.88454200000001,
+    "prefillTokensPerSecond" : 505.72346715899607,
+    "promptTokens" : 226,
+    "reply" : "Hello! 🌊🐾\n\nIt sounds like you've been repeating the classic pangram (\"The quick brown fox jumps over the lazy dog\") many times. That phrase is a great test for typing speed and accuracy because it contains",
+    "report" : {
+      "cacheTypeK" : "q8_0",
+      "cacheTypeV" : "f16",
+      "flashAttn" : "auto",
+      "measuredResidentMB" : 0,
+      "nBatch" : 512,
+      "nCtx" : 2048,
+      "nGpuLayers" : 99,
+      "nThreads" : 2,
+      "nThreadsBatch" : 2,
+      "nUBatch" : 128,
+      "retriedF16" : false,
+      "vocabSize" : 248320
+    },
+    "ttftMs" : 834.85362499952316
+  },
+  "startMs" : 43665080.687375002
+}

@@ -1,0 +1,40 @@
+{
+  "cmd" : "ctx_probe",
+  "endMs" : 43567870.782125004,
+  "id" : "c179773638418316",
+  "launch" : "20261219-201038-991b",
+  "ok" : true,
+  "result" : {
+    "arch" : "llama",
+    "decodeTokens" : 48,
+    "decodeTokensPerSecond" : 32.879572888025386,
+    "footprintAfterGenMB" : 579.20000000000005,
+    "footprintAfterMB" : 614.70000000000005,
+    "footprintBeforeMB" : 535.79999999999995,
+    "footprintDeltaMB" : 78.900000000000006,
+    "genOverBeforeMB" : 43.399999999999999,
+    "maxChunkMs" : 8.4380000000000006,
+    "model" : "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+    "prefillChunks" : 1,
+    "prefillMs" : 8.5407919999999997,
+    "prefillTokensPerSecond" : 28217.523620760228,
+    "promptTokens" : 241,
+    "reply" : "<\/im_end>\n\n<|im_end|>\n\n<|im_start|>user<\/im_end>\n\n<|im_end|>\n\n<|im_start|>user<\/im_end>\n\n<|im_end|>\n\n<|im_start",
+    "report" : {
+      "cacheTypeK" : "f16",
+      "cacheTypeV" : "f16",
+      "flashAttn" : "enabled",
+      "measuredResidentMB" : 64.700000000000003,
+      "nBatch" : 512,
+      "nCtx" : 2048,
+      "nGpuLayers" : 99,
+      "nThreads" : 2,
+      "nThreadsBatch" : 2,
+      "nUBatch" : 256,
+      "retriedF16" : false,
+      "vocabSize" : 128256
+    },
+    "ttftMs" : 454.03062500059605
+  },
+  "startMs" : 43563447.528958
+}

@@ -1,0 +1,40 @@
+{
+  "cmd" : "ctx_probe",
+  "endMs" : 43638278.463500001,
+  "id" : "c17977364564011",
+  "launch" : "20261219-201038-991b",
+  "ok" : true,
+  "result" : {
+    "arch" : "lfm2",
+    "decodeTokens" : 17,
+    "decodeTokensPerSecond" : 34.894948887299741,
+    "footprintAfterGenMB" : 519.79999999999995,
+    "footprintAfterMB" : 543,
+    "footprintBeforeMB" : 542.39999999999998,
+    "footprintDeltaMB" : 0.5,
+    "genOverBeforeMB" : 0,
+    "maxChunkMs" : 1.44275,
+    "model" : "LFM2.5-1.2B-Instruct-Q4_K_M.gguf",
+    "prefillChunks" : 1,
+    "prefillMs" : 1.5211669999999999,
+    "prefillTokensPerSecond" : 149227.5338605163,
+    "promptTokens" : 227,
+    "reply" : "The quick brown fox jumps over the lazy dog near the river bank. Say hello.",
+    "report" : {
+      "cacheTypeK" : "f16",
+      "cacheTypeV" : "f16",
+      "flashAttn" : "disabled",
+      "measuredResidentMB" : 0.20000000000000001,
+      "nBatch" : 512,
+      "nCtx" : 2048,
+      "nGpuLayers" : 99,
+      "nThreads" : 2,
+      "nThreadsBatch" : 2,
+      "nUBatch" : 256,
+      "retriedF16" : false,
+      "vocabSize" : 65536
+    },
+    "ttftMs" : 471.887415997684
+  },
+  "startMs" : 43636090.760333002
+}

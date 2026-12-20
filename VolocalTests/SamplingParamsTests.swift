@@ -289,6 +289,60 @@ final class SamplingParamsTests: XCTestCase {
         XCTAssertFalse(out.isEmpty)
     }
 
+    /// K=q8_0 only (V stays f16): llama.cpp accepts it with every flash-attention mode on this build, so the
+    /// retry must NOT fire and the quantized K cache must stay in force; the context must generate.
+    func testKQ8OnlyContextKeepsQuantizedKAndDoesNotRetry() async throws {
+        for fa in FlashAttnMode.allCases {
+            var o = LlamaLoadOptions()
+            o.params.cacheTypeK = .q8_0
+            o.params.flashAttn = fa
+            o.skipNormalize = true
+            let ctx = try LlamaContext.create(path: modelPath(), options: o)
+            XCTAssertFalse(ctx.loadReport.retriedF16, "K-only q8_0 with fa=\(fa.rawValue) must not retry")
+            XCTAssertEqual(ctx.loadReport.cacheTypeK, .q8_0)
+            XCTAssertEqual(ctx.loadReport.cacheTypeV, .f16)
+            XCTAssertEqual(ctx.loadReport.flashAttn, fa)
+            var p = SamplingParams(); p.temperature = 0
+            let out = try await run(ctx, p, max: 6)
+            XCTAssertFalse(out.isEmpty, "fa=\(fa.rawValue)")
+        }
+    }
+
+    /// The normal (normalized) path for K=q8_0 forces flash attention on, and the context uses it.
+    func testKQ8OnlyNormalizedForcesFlashAttentionEnabled() async throws {
+        var o = LlamaLoadOptions()
+        o.params.cacheTypeK = .q8_0
+        o.params.flashAttn = .disabled
+        o.params = o.params.normalized()
+        let ctx = try LlamaContext.create(path: modelPath(), options: o)
+        XCTAssertEqual(ctx.loadReport.flashAttn, .enabled)
+        XCTAssertEqual(ctx.loadReport.cacheTypeK, .q8_0)
+        XCTAssertFalse(ctx.loadReport.retriedF16)
+    }
+
+    /// FA=enabled with f16 KV and with quantized K/V works on this build (no failure to retry); the only
+    /// refusal is a quantized V cache with FA disabled, which retries once to f16/auto in every K combination.
+    func testFlashAttentionMatrixRetriesExactlyWhenVQuantizedWithoutFA() async throws {
+        let cacheTypes: [KVCacheType] = [.f16, .q8_0]
+        for k in cacheTypes { for v in cacheTypes { for fa in FlashAttnMode.allCases {
+            var o = LlamaLoadOptions()
+            o.params.cacheTypeK = k; o.params.cacheTypeV = v; o.params.flashAttn = fa
+            o.skipNormalize = true
+            let ctx = try LlamaContext.create(path: modelPath(), options: o)
+            let r = ctx.loadReport
+            let mustRetry = v.isQuantized && fa == .disabled
+            XCTAssertEqual(r.retriedF16, mustRetry, "k=\(k.rawValue) v=\(v.rawValue) fa=\(fa.rawValue)")
+            if mustRetry {
+                XCTAssertEqual(r.cacheTypeK, .f16); XCTAssertEqual(r.cacheTypeV, .f16); XCTAssertEqual(r.flashAttn, .auto)
+            } else {
+                XCTAssertEqual(r.cacheTypeK, k); XCTAssertEqual(r.cacheTypeV, v); XCTAssertEqual(r.flashAttn, fa)
+            }
+            var p = SamplingParams(); p.temperature = 0
+            let out = try await run(ctx, p, max: 4)
+            XCTAssertFalse(out.isEmpty, "k=\(k.rawValue) v=\(v.rawValue) fa=\(fa.rawValue)")
+        } } }
+    }
+
     /// Thinking on with a tiny think budget: the unterminated block is force-closed, an answer still follows
     /// and its length is bounded by maxTokens (reasoning does not eat the reply cap).
     func testThinkBudgetForceClosesLiveModel() async throws {
