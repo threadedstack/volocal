@@ -29,6 +29,7 @@
 		375C4A728EFB85BACCDA2FAE /* HarnessCommandsLLM.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7C7384DABBD2A2356B73846 /* HarnessCommandsLLM.swift */; };
 		4757A4E51BC6595C813BE66D /* ModelSentinel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23D27464A28E8469DC03565 /* ModelSentinel.swift */; };
 		4EC19B61EFA635704FECD37C /* fishhook.c in Sources */ = {isa = PBXBuildFile; fileRef = FA327B43F54C8F36DD642B29 /* fishhook.c */; };
+		4F6B5CCBCFD317C6003449D5 /* NetSurfaceProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = D530947037601227A66DF377 /* NetSurfaceProbe.swift */; };
 		52C2EB64271F1923B46F2A90 /* Utf8StreamDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DD6980625CE43C39ACE505F /* Utf8StreamDecoder.swift */; };
 		53BC66B875B5285801FA389C /* ContextInitParams.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FD616F7B2A58BC281DDD2A1 /* ContextInitParams.swift */; };
 		57671669B28442ED11BF411E /* PromptComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D01AEF04131229C5D054FF59 /* PromptComposer.swift */; };
@@ -37,6 +38,7 @@
 		595A5C0A932DE8FEFD31BC12 /* Jinja in Frameworks */ = {isa = PBXBuildFile; productRef = B9D7E2AB9B952350FA3187D6 /* Jinja */; };
 		5FAFDFCF4936514BD3015B10 /* VLNetHook.c in Sources */ = {isa = PBXBuildFile; fileRef = E23423CBAA4B4DE61EC399DB /* VLNetHook.c */; };
 		67A7C89C2248DBA23C6D8A67 /* VLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB2ED61869F7E562A17B067 /* VLog.swift */; };
+		67D8F6242E2132E787A5454D /* VLNetHookNW.c in Sources */ = {isa = PBXBuildFile; fileRef = 7E867699DBD1689B25A2430B /* VLNetHookNW.c */; };
 		6E7277A4A8D91109FEBD5F36 /* ThinkFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DBBC3B5ABF8DACAD69522E7 /* ThinkFilter.swift */; };
 		71D0F739E2C368503A6E636A /* ThinkingPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1023C6BAB7953FE8209D804 /* ThinkingPolicy.swift */; };
 		744B342A58E16143F232F2BF /* PromptFitterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32DD0905A3471083F61D7E88 /* PromptFitterTests.swift */; };
@@ -81,6 +83,7 @@
 		F2832130B64B921A67A30BE9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2FCD459848B578953ED4DD1B /* Assets.xcassets */; };
 		F387267D1BD267D810C327BA /* SystemMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = C792F48B773B8AB7FB665186 /* SystemMetrics.swift */; };
 		F6040AE1E3DE693AC81FEB23 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B873CC49B056EFCF5A1E9C7 /* Keychain.swift */; };
+		F8C76CF541FE593B8EF0F3B7 /* VLNetHookCF.c in Sources */ = {isa = PBXBuildFile; fileRef = B6290D4885AB3544F2236D87 /* VLNetHookCF.c */; };
 		FA8C3E53E5BCD3057A6472F2 /* HarnessCommandsCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59BD5AF3433B04ECDD93AD8B /* HarnessCommandsCore.swift */; };
 /* End PBXBuildFile section */
 
@@ -138,6 +141,7 @@
 		790B516230166AE909E612C1 /* HarnessCommandsSampling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommandsSampling.swift; sourceTree = "<group>"; };
 		7AC3A8FAA5BDBC2036829D04 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		7BD63D947CFB9934EED68FC0 /* AudioLevels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioLevels.swift; sourceTree = "<group>"; };
+		7E867699DBD1689B25A2430B /* VLNetHookNW.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = VLNetHookNW.c; sourceTree = "<group>"; };
 		84AAB3650E87AF43D4BB88D6 /* TTSManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TTSManager.swift; sourceTree = "<group>"; };
 		8850B4CB649643C8DD4716D5 /* SamplingParamsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamplingParamsTests.swift; sourceTree = "<group>"; };
 		8B873CC49B056EFCF5A1E9C7 /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
@@ -156,6 +160,7 @@
 		B23D27464A28E8469DC03565 /* ModelSentinel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelSentinel.swift; sourceTree = "<group>"; };
 		B32F632F5CA8A35F591D7D4A /* LLMBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMBackend.swift; sourceTree = "<group>"; };
 		B5E64F2314C5EEDB334356D1 /* GGUFFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GGUFFixtures.swift; sourceTree = "<group>"; };
+		B6290D4885AB3544F2236D87 /* VLNetHookCF.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = VLNetHookCF.c; sourceTree = "<group>"; };
 		B9673D2109409F44D9156E84 /* VolocalTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = VolocalTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BD2C00B7B6578B334A33464F /* LlamaContextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LlamaContextTests.swift; sourceTree = "<group>"; };
 		BE64FA5F33662431CA3811E0 /* ChatTemplatesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTemplatesTests.swift; sourceTree = "<group>"; };
@@ -170,6 +175,7 @@
 		D01AEF04131229C5D054FF59 /* PromptComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptComposer.swift; sourceTree = "<group>"; };
 		D3579175A69949B4BAB6B044 /* ASRControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ASRControl.swift; sourceTree = "<group>"; };
 		D3CD80F5E208170A9B30D610 /* GGUFMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GGUFMetadata.swift; sourceTree = "<group>"; };
+		D530947037601227A66DF377 /* NetSurfaceProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetSurfaceProbe.swift; sourceTree = "<group>"; };
 		DBAF40743D15CFDA1C5D6C42 /* Mood.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mood.swift; sourceTree = "<group>"; };
 		DFE622895A6CE2CE706ED4F1 /* Volocal.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Volocal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E1023C6BAB7953FE8209D804 /* ThinkingPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThinkingPolicy.swift; sourceTree = "<group>"; };
@@ -230,6 +236,7 @@
 				F7C7384DABBD2A2356B73846 /* HarnessCommandsLLM.swift */,
 				790B516230166AE909E612C1 /* HarnessCommandsSampling.swift */,
 				CD55CD53C6E932FD238993AA /* MetricsOverlay.swift */,
+				D530947037601227A66DF377 /* NetSurfaceProbe.swift */,
 				1071A681C4D8A5CC58B967D9 /* OfflineGuard.swift */,
 				C792F48B773B8AB7FB665186 /* SystemMetrics.swift */,
 				CF03D9010A834C3A7A06C1CF /* UIActionRegistry.swift */,
@@ -317,6 +324,8 @@
 				78B7C0F0BD922619AC384099 /* fishhook.h */,
 				E23423CBAA4B4DE61EC399DB /* VLNetHook.c */,
 				97DD1D8177F8CD99A9CACF5A /* VLNetHook.h */,
+				B6290D4885AB3544F2236D87 /* VLNetHookCF.c */,
+				7E867699DBD1689B25A2430B /* VLNetHookNW.c */,
 				8F2C3949B67ED80DD1F366D9 /* Volocal-Bridging-Header.h */,
 			);
 			path = NetHook;
@@ -609,6 +618,7 @@
 				4757A4E51BC6595C813BE66D /* ModelSentinel.swift in Sources */,
 				C2CD634CD5BDD715DA396D29 /* Mood.swift in Sources */,
 				A3CD68BE274590BA68F93FAA /* MoodTagParser.swift in Sources */,
+				4F6B5CCBCFD317C6003449D5 /* NetSurfaceProbe.swift in Sources */,
 				C0F216FA71C2CA2959D815F4 /* OfflineGuard.swift in Sources */,
 				35F51AE847027348D965C33B /* OnboardingView.swift in Sources */,
 				95637663A2461440FAF22ABB /* PipelineView.swift in Sources */,
@@ -628,6 +638,8 @@
 				A179951230D12A847DE8C46F /* UnifiedModelManager.swift in Sources */,
 				52C2EB64271F1923B46F2A90 /* Utf8StreamDecoder.swift in Sources */,
 				5FAFDFCF4936514BD3015B10 /* VLNetHook.c in Sources */,
+				F8C76CF541FE593B8EF0F3B7 /* VLNetHookCF.c in Sources */,
+				67D8F6242E2132E787A5454D /* VLNetHookNW.c in Sources */,
 				67A7C89C2248DBA23C6D8A67 /* VLog.swift in Sources */,
 				BDFBC5D0A5A65CCAB16D2A8F /* VoicePipeline.swift in Sources */,
 				A54624B24553C2B4D565D249 /* VolocalApp.swift in Sources */,

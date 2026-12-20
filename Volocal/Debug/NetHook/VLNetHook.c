@@ -16,7 +16,6 @@ static int (*orig_connect)(int, const struct sockaddr *, socklen_t);
 static int (*orig_connectx)(int, const sa_endpoints_t *, sae_associd_t, unsigned int, const struct iovec *, unsigned int, size_t *, sae_connid_t *);
 static ssize_t (*orig_sendto)(int, const void *, size_t, int, const struct sockaddr *, socklen_t);
 static int (*orig_getaddrinfo)(const char *, const char *, const struct addrinfo *, struct addrinfo **);
-static void (*orig_nw_connection_start)(nw_connection_t);
 
 /// Returns true (and fills `buf`) for a non-loopback, non-unix address.
 static bool remote_host(const struct sockaddr *sa, char *buf, size_t n) {
@@ -66,37 +65,6 @@ static int hook_getaddrinfo(const char *node, const char *service, const struct 
     return orig_getaddrinfo(node, service, hints, res);
 }
 
-static void hook_nw_connection_start(nw_connection_t c) {
-    nw_endpoint_t ep = nw_connection_copy_endpoint(c);
-    bool block = false;
-    if (ep) {
-        char addr[INET6_ADDRSTRLEN + 8] = {0};
-        const char *h = nw_endpoint_get_hostname(ep);
-        switch (nw_endpoint_get_type(ep)) {
-            case nw_endpoint_type_address: {
-                const struct sockaddr *sa = nw_endpoint_get_address(ep);
-                if (remote_host(sa, addr, sizeof addr)) block = vl_offline_block("nw_connection_start", addr);
-                break;
-            }
-            case nw_endpoint_type_bonjour_service:
-                block = vl_offline_block("nw_connection_start", "bonjour-service");
-                break;
-            case nw_endpoint_type_host:
-            case nw_endpoint_type_url:
-                if (h && strcmp(h, "localhost") != 0 && strcmp(h, "127.0.0.1") != 0 && strcmp(h, "::1") != 0)
-                    block = vl_offline_block("nw_connection_start", h);
-                break;
-            default: break;
-        }
-    }
-    if (block) {
-        // Never start the connection; cancel it so its state handler sees `cancelled`.
-        nw_connection_cancel(c);
-        return;
-    }
-    orig_nw_connection_start(c);
-}
-
 /// Swift `NWConnection.start(queue:)` / `NWConnectionGroup.start(queue:)`. The Swift overlay lives in the
 /// dyld shared cache, where its internal calls cannot be rebound, but every call from the app image (and
 /// from statically linked packages) goes through an undefined-symbol stub that fishhook can rebind.
@@ -133,6 +101,22 @@ static SWIFT_CC void hook_swift_browser_start(dispatch_queue_t q, SWIFT_CTX void
     orig_swift_browser_start(q, self_);
 }
 
+extern void vl_offline_nwlistener_deny(void *l, dispatch_queue_t q);
+extern bool vl_offline_nwlistener_block(void *l);
+extern void vl_offline_pathmonitor_observed(void);
+static SWIFT_CC void (*orig_swift_listener_start)(dispatch_queue_t, SWIFT_CTX void *);
+static SWIFT_CC void (*orig_swift_pathmon_start)(dispatch_queue_t, SWIFT_CTX void *);
+static SWIFT_CC void hook_swift_listener_start(dispatch_queue_t q, SWIFT_CTX void *self_) {
+    if (vl_offline_nwlistener_block(self_)) { vl_offline_nwlistener_deny(self_, q); return; }
+    vl_offline_start_passed();
+    orig_swift_listener_start(q, self_);
+}
+// NWPathMonitor only observes interface state (no packets): counted, never blocked.
+static SWIFT_CC void hook_swift_pathmon_start(dispatch_queue_t q, SWIFT_CTX void *self_) {
+    vl_offline_pathmonitor_observed();
+    orig_swift_pathmon_start(q, self_);
+}
+
 static ssize_t (*orig_sendmsg)(int, const struct msghdr *, int);
 static ssize_t hook_sendmsg(int fd, const struct msghdr *m, int flags) {
     char host[INET6_ADDRSTRLEN + 8];
@@ -150,11 +134,14 @@ void vl_nethook_install(void) {
             {"sendmsg", hook_sendmsg, (void **)&orig_sendmsg},
             {"$s7Network9NWBrowserC5start5queueySo012OS_dispatch_D0C_tF", hook_swift_browser_start, (void **)&orig_swift_browser_start},
             {"getaddrinfo", hook_getaddrinfo, (void **)&orig_getaddrinfo},
-            {"nw_connection_start", hook_nw_connection_start, (void **)&orig_nw_connection_start},
+            {"$s7Network10NWListenerC5start5queueySo012OS_dispatch_D0C_tF", hook_swift_listener_start, (void **)&orig_swift_listener_start},
+            {"$s7Network13NWPathMonitorC5start5queueySo012OS_dispatch_E0C_tF", hook_swift_pathmon_start, (void **)&orig_swift_pathmon_start},
             {"$s7Network12NWConnectionC5start5queueySo012OS_dispatch_D0C_tF", hook_swift_conn_start, (void **)&orig_swift_conn_start},
             {"$s7Network17NWConnectionGroupC5start5queueySo012OS_dispatch_E0C_tF", hook_swift_group_start, (void **)&orig_swift_group_start},
         };
         rebind_symbols(r, sizeof r / sizeof r[0]);
+        vl_nethook_install_cf();
+        vl_nethook_install_nw();
     });
 }
 #else

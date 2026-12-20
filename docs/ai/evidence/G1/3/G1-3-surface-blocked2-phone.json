@@ -1,0 +1,93 @@
+{
+  "cmd" : "net_surface_probe",
+  "endMs" : 34198056.406374998,
+  "id" : "c179772695514147",
+  "launch" : "20261219-173548-f7f2",
+  "ok" : true,
+  "result" : {
+    "blockedKinds" : {
+      "avurlasset" : 1,
+      "cfhost-resolve" : 1,
+      "cfsocket-connect" : 1,
+      "cfsocket-send" : 1,
+      "cfsocket-signature" : 1,
+      "cfstream-open" : 3,
+      "foreign-session" : 1,
+      "gethostbyname" : 1,
+      "getnameinfo" : 1,
+      "nsstream-open" : 2,
+      "nw_browser_start" : 1,
+      "nw_connection_group_start" : 1,
+      "nw_connection_start" : 1,
+      "nw_listener_start" : 1,
+      "nwlistener" : 1,
+      "stream-task" : 1,
+      "urlprotocol" : 2
+    },
+    "cBrowser" : [
+      "3"
+    ],
+    "cConnection" : [
+      "5"
+    ],
+    "cfHTTP" : {
+      "openReturned" : false,
+      "status" : 0
+    },
+    "cfSocket" : {
+      "connectedToSignature" : "nil",
+      "connectToAddress" : -1,
+      "sendData" : -1
+    },
+    "cfStream" : {
+      "created" : true,
+      "readOpenReturned" : false,
+      "readStatus" : 0,
+      "writeOpenReturned" : false,
+      "writeStatus" : 0,
+      "wrote" : -2
+    },
+    "cGroup" : [
+      "4"
+    ],
+    "cListener" : [
+      "4"
+    ],
+    "cPathMonitor" : [
+      "path:1"
+    ],
+    "nsStream" : {
+      "created" : true,
+      "inStatus" : 0,
+      "outStatus" : 0,
+      "wrote" : -2
+    },
+    "nwStartsDenied" : 5,
+    "nwStartsPassed" : 0,
+    "offline" : true,
+    "pathMonitorStarts" : 2,
+    "resolvers" : {
+      "cfHostResolved" : false,
+      "gethostbyname" : false,
+      "getnameinfoReverseRC" : 8
+    },
+    "streamTask" : {
+      "taskState" : 3,
+      "write" : "error -999"
+    },
+    "swiftListener" : [
+      "cancelled"
+    ],
+    "swiftPathMonitor" : [
+      "path:satisfied"
+    ],
+    "systemHTTP" : {
+      "avPlayerError" : -11800,
+      "avPlayerItemStatus" : 2,
+      "dataContentsOf" : "failed",
+      "nsurlConnection" : "failed",
+      "sessionNoProtocols" : "error -999"
+    }
+  },
+  "startMs" : 34163878.371041
+}

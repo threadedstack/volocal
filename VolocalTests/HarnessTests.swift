@@ -1,5 +1,6 @@
 import SwiftUI
 import XCTest
+import AVFoundation
 import Network
 @testable import Volocal
 
@@ -464,6 +465,107 @@ final class HarnessTests: XCTestCase {
         g.setEnabled(false)
         do { _ = try await early.data(from: URL(string: "https://offline-early.invalid/x")!) }
         catch { XCTAssertNotEqual((error as? URLError)?.code, .cancelled) }
+    }
+
+    // MARK: G1 #3 surfaces (CFStream / NSStream / CFSocket / CFHost / stream task / AV / C nw_* / listener / path monitor)
+
+    func testCFStreamNSStreamAndHTTPStreamBlocked() async throws {
+        let g = OfflineGuard.shared
+        g.setEnabled(true); g.reset()
+        defer { g.setEnabled(false); g.reset() }
+        let payload = Data("x".utf8)
+        let cf = await NetSurfaceProbe.cfStream(host: Self.remoteIP, port: 443, payload: payload)
+        XCTAssertEqual(cf["readOpenReturned"] as? Bool, false); XCTAssertEqual(cf["writeOpenReturned"] as? Bool, false)
+        XCTAssertEqual(cf["wrote"] as? Int, -2)
+        let ns = await NetSurfaceProbe.nsStream(host: Self.remoteIP, port: 443, payload: payload)
+        XCTAssertEqual(ns["inStatus"] as? Int, Int(Stream.Status.notOpen.rawValue))
+        XCTAssertEqual(ns["outStatus"] as? Int, Int(Stream.Status.notOpen.rawValue))
+        let http = await NetSurfaceProbe.cfHTTP(host: Self.remoteIP, port: 80, tag: "t")
+        XCTAssertEqual(http["openReturned"] as? Bool, false)
+        XCTAssertGreaterThanOrEqual(g.blockedKinds["cfstream-open"] ?? 0, 3)
+        XCTAssertGreaterThanOrEqual(g.blockedKinds["nsstream-open"] ?? 0, 2)
+        XCTAssertNotNil(g.blockedHosts[Self.remoteIP])
+        // Loopback streams are untouched.
+        g.reset()
+        let lo = await NetSurfaceProbe.cfStream(host: "127.0.0.1", port: 9, payload: payload)
+        XCTAssertEqual(lo["readOpenReturned"] as? Bool, true)
+        XCTAssertEqual(g.blockedAttempts, 0)
+    }
+
+    func testCFSocketResolversAndStreamTaskBlocked() async throws {
+        let g = OfflineGuard.shared
+        g.setEnabled(true); g.reset()
+        defer { g.setEnabled(false); g.reset() }
+        let sock = NetSurfaceProbe.cfSocket(host: Self.remoteIP, tcpPort: 443, udpPort: 53, payload: Data("x".utf8))
+        XCTAssertEqual(sock["connectedToSignature"] as? String, "nil")
+        XCTAssertEqual(sock["connectToAddress"] as? Int, CFSocketError.error.rawValue)
+        XCTAssertEqual(sock["sendData"] as? Int, CFSocketError.error.rawValue)
+        let res = NetSurfaceProbe.resolvers()
+        XCTAssertEqual(res["cfHostResolved"] as? Bool, false)
+        XCTAssertEqual(res["gethostbyname"] as? Bool, false)
+        XCTAssertEqual(res["getnameinfoReverseRC"] as? Int, Int(EAI_NONAME))
+        let st = await NetSurfaceProbe.streamTask(host: Self.remoteIP, port: 443, payload: Data("x".utf8))
+        XCTAssertNotEqual(st["write"] as? String, "written")
+        for k in ["cfsocket-signature", "cfsocket-connect", "cfsocket-send", "cfhost-resolve", "gethostbyname", "getnameinfo", "stream-task"] {
+            XCTAssertGreaterThanOrEqual(g.blockedKinds[k] ?? 0, 1, k)
+        }
+    }
+
+    func testSystemHTTPPathsAndAVPlayerBlocked() async throws {
+        let g = OfflineGuard.shared
+        g.setEnabled(true); g.reset()
+        defer { g.setEnabled(false); g.reset() }
+        let r = await NetSurfaceProbe.systemHTTP(host: "203.0.113.9", port: 80, tag: "t")
+        XCTAssertEqual(r["dataContentsOf"] as? String, "failed")
+        XCTAssertEqual(r["nsurlConnection"] as? String, "failed")
+        XCTAssertNotEqual(r["sessionNoProtocols"] as? String, "got-data")
+        XCTAssertEqual(r["avPlayerItemStatus"] as? Int, AVPlayerItem.Status.failed.rawValue)
+        XCTAssertGreaterThanOrEqual(g.blockedKinds["avurlasset"] ?? 0, 1)
+        XCTAssertGreaterThanOrEqual(g.blockedKinds["foreign-session"] ?? 0, 1)
+        XCTAssertEqual(g.blockedHosts["203.0.113.9"] ?? 0, g.blockedAttempts)
+    }
+
+    func testCNetworkAPIsAndListenersDeniedWithCancelledCallback() async throws {
+        let g = OfflineGuard.shared
+        g.setEnabled(true); g.reset(); NWStartCounters.shared.reset()
+        defer { g.setEnabled(false); g.reset(); NWStartCounters.shared.reset() }
+        let c = await NetSurfaceProbe.cNetwork(host: Self.remoteIP, tcpPort: 443, tag: "t", listenPort: 47199, listenSeconds: 1)
+        XCTAssertEqual(c["cConnection"] as? [String], ["\(nw_connection_state_cancelled.rawValue)"])
+        XCTAssertEqual(c["cGroup"] as? [String], ["\(nw_connection_group_state_cancelled.rawValue)"])
+        XCTAssertEqual(c["cBrowser"] as? [String], ["\(nw_browser_state_cancelled.rawValue)"])
+        XCTAssertEqual(c["cListener"] as? [String], ["\(nw_listener_state_cancelled.rawValue)"])
+        let sw = await NetSurfaceProbe.swiftListenerAndMonitor(listenPort: 47198, listenSeconds: 1)
+        XCTAssertEqual(sw["swiftListener"] as? [String], ["cancelled"])
+        XCTAssertEqual((sw["swiftPathMonitor"] as? [String])?.first, "path:satisfied")
+        XCTAssertEqual(NWStartCounters.shared.denied, 5 as Int)           // conn, group, browser, c listener, swift listener
+        XCTAssertEqual(NWStartCounters.shared.passed, 0 as Int)           // nothing reached a real start
+        XCTAssertEqual(NWStartCounters.shared.pathMonitorStarts, 2 as Int) // passive, observed not blocked
+        for k in ["nw_connection_start", "nw_connection_group_start", "nw_browser_start", "nw_listener_start", "nwlistener"] {
+            XCTAssertEqual(g.blockedKinds[k], 1, k)
+        }
+        XCTAssertNil(g.blockedKinds["nwpathmonitor"])
+    }
+
+    /// The C `nw_connection_start` path must report `cancelled` exactly once, every time (the framework's own
+    /// callback and the guard's synthetic one are de-duplicated), and never reach the real start.
+    func testCConnectionCancelledExactlyOnceDeterministic() async throws {
+        let g = OfflineGuard.shared
+        g.setEnabled(true); g.reset(); NWStartCounters.shared.reset()
+        defer { g.setEnabled(false); g.reset(); NWStartCounters.shared.reset() }
+        for i in 0..<30 {
+            let log = NetSurfaceProbe.Log(); let q = DispatchQueue(label: "cdet.\(i)")
+            let c = nw_connection_create(nw_endpoint_create_host(i % 2 == 0 ? Self.remoteIP : "example.com", "443"),
+                                         nw_parameters_create_secure_tcp(_nw_parameters_configure_protocol_disable, _nw_parameters_configure_protocol_default_configuration))
+            nw_connection_set_queue(c, q)
+            nw_connection_set_state_changed_handler(c) { s, _ in log.add("\(s.rawValue)") }
+            nw_connection_start(c)
+            try await Task.sleep(for: .milliseconds(150))
+            nw_connection_cancel(c)     // an extra caller cancel must not add a second delivery
+            try await Task.sleep(for: .milliseconds(50))
+            XCTAssertEqual(log.all, ["\(nw_connection_state_cancelled.rawValue)"], "iteration \(i)")
+        }
+        XCTAssertEqual(NWStartCounters.shared.denied, 30 as Int)
+        XCTAssertEqual(NWStartCounters.shared.passed, 0 as Int)
     }
 
     // MARK: dev model fetch

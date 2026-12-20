@@ -1,33 +1,38 @@
 lint-logging OK
 scan-controls OK: 4 controls, all declared (onboarding.download, onboarding.retry.\(type.rawValue), pipeline.mic, pipeline.reset)
-Test Case '-[VolocalTests.HarnessTests testBackgroundSessionBlocked]' passed (0.637 seconds).
-Test Case '-[VolocalTests.HarnessTests testBoundedIDSetEvictsOldestAndStaysBounded]' passed (0.026 seconds).
-Test Case '-[VolocalTests.HarnessTests testControlProbesReachNetworkWhenGuardOff]' passed (0.061 seconds).
-Test Case '-[VolocalTests.HarnessTests testDevModelDestinationRejectsTraversal]' passed (0.004 seconds).
-Test Case '-[VolocalTests.HarnessTests testDiskFree]' passed (0.002 seconds).
-Test Case '-[VolocalTests.HarnessTests testDNSLookupBlocked]' passed (0.004 seconds).
-Test Case '-[VolocalTests.HarnessTests testFileSinkSurvivesRelaunchAndKeepsOrder]' passed (0.004 seconds).
-Test Case '-[VolocalTests.HarnessTests testFileSinkToleratesWriteFailureAndRecovers]' passed (0.002 seconds).
-Test Case '-[VolocalTests.HarnessTests testFinishedJobsArePrunedByCountAndAge]' passed (1.075 seconds).
-Test Case '-[VolocalTests.HarnessTests testHostGuardActiveInTests]' passed (0.005 seconds).
-Test Case '-[VolocalTests.HarnessTests testJobsAwait]' passed (1.018 seconds).
-Test Case '-[VolocalTests.HarnessTests testNetworkFrameworkConnectionBlocked]' passed (0.003 seconds).
-Test Case '-[VolocalTests.HarnessTests testNWConnectionCancelledDeterministically]' passed (0.005 seconds).
-Test Case '-[VolocalTests.HarnessTests testNWConnectionGroupAndLoopbackHandling]' passed (0.513 seconds).
-Test Case '-[VolocalTests.HarnessTests testOfflineGuardBlocksAndRecordsHost]' passed (0.026 seconds).
-Test Case '-[VolocalTests.HarnessTests testPumpKeepsPollingWhileMainBlocked]' passed (3.135 seconds).
+Test Case '-[VolocalTests.HarnessTests testBackgroundSessionBlocked]' passed (0.563 seconds).
+Test Case '-[VolocalTests.HarnessTests testBoundedIDSetEvictsOldestAndStaysBounded]' passed (0.020 seconds).
+Test Case '-[VolocalTests.HarnessTests testCConnectionCancelledExactlyOnceDeterministic]' passed (6.343 seconds).
+Test Case '-[VolocalTests.HarnessTests testCFSocketResolversAndStreamTaskBlocked]' passed (0.008 seconds).
+Test Case '-[VolocalTests.HarnessTests testCFStreamNSStreamAndHTTPStreamBlocked]' passed (5.249 seconds).
+Test Case '-[VolocalTests.HarnessTests testCNetworkAPIsAndListenersDeniedWithCancelledCallback]' passed (13.154 seconds).
+Test Case '-[VolocalTests.HarnessTests testControlProbesReachNetworkWhenGuardOff]' passed (0.056 seconds).
+Test Case '-[VolocalTests.HarnessTests testDevModelDestinationRejectsTraversal]' passed (0.006 seconds).
+Test Case '-[VolocalTests.HarnessTests testDiskFree]' passed (0.004 seconds).
+Test Case '-[VolocalTests.HarnessTests testDNSLookupBlocked]' passed (0.005 seconds).
+Test Case '-[VolocalTests.HarnessTests testFileSinkSurvivesRelaunchAndKeepsOrder]' passed (0.006 seconds).
+Test Case '-[VolocalTests.HarnessTests testFileSinkToleratesWriteFailureAndRecovers]' passed (0.004 seconds).
+Test Case '-[VolocalTests.HarnessTests testFinishedJobsArePrunedByCountAndAge]' passed (1.072 seconds).
+Test Case '-[VolocalTests.HarnessTests testHostGuardActiveInTests]' passed (0.004 seconds).
+Test Case '-[VolocalTests.HarnessTests testJobsAwait]' passed (1.022 seconds).
+Test Case '-[VolocalTests.HarnessTests testNetworkFrameworkConnectionBlocked]' passed (0.006 seconds).
+Test Case '-[VolocalTests.HarnessTests testNWConnectionCancelledDeterministically]' passed (0.008 seconds).
+Test Case '-[VolocalTests.HarnessTests testNWConnectionGroupAndLoopbackHandling]' passed (0.515 seconds).
+Test Case '-[VolocalTests.HarnessTests testOfflineGuardBlocksAndRecordsHost]' passed (0.028 seconds).
+Test Case '-[VolocalTests.HarnessTests testPumpKeepsPollingWhileMainBlocked]' passed (3.131 seconds).
 Test Case '-[VolocalTests.HarnessTests testRawSocketConnectBlocked]' passed (0.003 seconds).
-Test Case '-[VolocalTests.HarnessTests testRecordStateSamplesMonotonic]' passed (1.011 seconds).
-Test Case '-[VolocalTests.HarnessTests testRedeliveredCommandIdRunsOnce]' passed (0.676 seconds).
-Test Case '-[VolocalTests.HarnessTests testRegistryActionAndText]' passed (0.004 seconds).
-Test Case '-[VolocalTests.HarnessTests testSeenIDsBoundedThroughPump]' passed (0.162 seconds).
-Test Case '-[VolocalTests.HarnessTests testSendmsgWebSocketAndBrowserBlocked]' passed (1.118 seconds).
-Test Case '-[VolocalTests.HarnessTests testSessionCreatedBeforeGuardEnabledBlocked]' passed (0.034 seconds).
-Test Case '-[VolocalTests.HarnessTests testSlowCommandDoesNotDelayPing]' passed (2.640 seconds).
-Test Case '-[VolocalTests.HarnessTests testStatePathResolution]' passed (0.003 seconds).
-Test Case '-[VolocalTests.HarnessTests testUnknownCommandReportsKnownList]' passed (0.004 seconds).
+Test Case '-[VolocalTests.HarnessTests testRecordStateSamplesMonotonic]' passed (1.008 seconds).
+Test Case '-[VolocalTests.HarnessTests testRedeliveredCommandIdRunsOnce]' passed (0.734 seconds).
+Test Case '-[VolocalTests.HarnessTests testRegistryActionAndText]' passed (0.005 seconds).
+Test Case '-[VolocalTests.HarnessTests testSeenIDsBoundedThroughPump]' passed (0.168 seconds).
+Test Case '-[VolocalTests.HarnessTests testSendmsgWebSocketAndBrowserBlocked]' passed (1.119 seconds).
+Test Case '-[VolocalTests.HarnessTests testSessionCreatedBeforeGuardEnabledBlocked]' passed (0.032 seconds).
+Test Case '-[VolocalTests.HarnessTests testSlowCommandDoesNotDelayPing]' passed (2.632 seconds).
+Test Case '-[VolocalTests.HarnessTests testStatePathResolution]' passed (0.004 seconds).
+Test Case '-[VolocalTests.HarnessTests testSystemHTTPPathsAndAVPlayerBlocked]' passed (3.056 seconds).
+Test Case '-[VolocalTests.HarnessTests testUnknownCommandReportsKnownList]' passed (0.005 seconds).
 Test Case '-[VolocalTests.HarnessTests testVLogWritesPublicFieldToFileSink]' passed (0.003 seconds).
-	 Executed 27 tests, with 0 failures (0 unexpected) in 12.179 (12.204) seconds
-	 Executed 27 tests, with 0 failures (0 unexpected) in 12.179 (12.205) seconds
-	 Executed 27 tests, with 0 failures (0 unexpected) in 12.179 (12.206) seconds
+	 Executed 32 tests, with 0 failures (0 unexpected) in 39.972 (40.009) seconds
+	 Executed 32 tests, with 0 failures (0 unexpected) in 39.972 (40.010) seconds
+	 Executed 32 tests, with 0 failures (0 unexpected) in 39.972 (40.011) seconds
 ** TEST SUCCEEDED **

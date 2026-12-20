@@ -1,4 +1,5 @@
 #if DEBUG
+import AVFoundation
 import Foundation
 import Network
 
@@ -12,8 +13,15 @@ import Network
 ///    protocol (a background session, which nsurlsessiond runs out of process, or any session
 ///    created BEFORE the guard was enabled) is recorded and cancelled before it starts.
 ///  - `NetHook/VLNetHook.c` rebinds `connect`, `connectx`, `sendto`, `getaddrinfo` and
-///    `nw_connection_start` in every loaded image (fishhook), covering raw sockets, CFStream and
-///    Network.framework (`NWConnection`). Loopback and AF_UNIX stay allowed.
+///    `nw_connection_start` in every loaded image (fishhook), covering raw sockets and Network.framework
+///    (`NWConnection`). Loopback and AF_UNIX stay allowed.
+///  - `NetHook/VLNetHookCF.c` hooks the public CFStream/NSStream/CFSocket/CFHost/gethostbyname entry
+///    points (stream creators tag the stream, every `open` of a tagged stream is refused) and
+///    `NetHook/VLNetHookNW.c` hooks the C `nw_connection/group/browser/listener_start` entry points.
+///  - SCOPE: fishhook rebinds calls made from the app image and statically linked code. Calls made
+///    INSIDE system frameworks (the dyld shared cache) cannot be rebound; those are closed at the
+///    public entry points above and by the URLProtocol / task-resume layers. docs/ai/evidence/G1/3
+///    proves each reachable path with a Mac-side listener, and lists the system-internal paths probed.
 /// A boot with models on disk must leave `blockedAttempts == 0` (offline-first guarantee).
 final class OfflineGuard: @unchecked Sendable {
     static let shared = OfflineGuard()
@@ -41,7 +49,7 @@ final class OfflineGuard: @unchecked Sendable {
         lock.lock(); _enabled = on; let needSwizzle = !swizzled; if on { swizzled = true }; lock.unlock()
         if on {
             URLProtocol.registerClass(OfflineBlockingURLProtocol.self)
-            if needSwizzle { Self.swizzleConfigurations(); Self.swizzleTaskResume() }
+            if needSwizzle { Self.swizzleConfigurations(); Self.swizzleTaskResume(); Self.swizzleAVURLAsset() }
             vl_nethook_install()
         }
     }
@@ -53,6 +61,10 @@ final class OfflineGuard: @unchecked Sendable {
 
     /// Returns true when `task` was recorded and cancelled (its session cannot be intercepted).
     fileprivate func interceptTask(_ obj: AnyObject) -> Bool {
+        // URLSessionStreamTask is raw TCP/TLS with no request URL: always blocked under the guard.
+        if enabled, let st = obj as? URLSessionStreamTask {
+            record(host: "stream-task", kind: "stream-task"); st.cancel(); return true
+        }
         guard enabled, let task = obj as? URLSessionTask,
               let scheme = task.originalRequest?.url?.scheme?.lowercased(), ["http","https","ws","wss"].contains(scheme)
         else { return false }
@@ -79,6 +91,39 @@ final class OfflineGuard: @unchecked Sendable {
             unsafeBitCast(orig, to: F.self)(obj, sel)
         }
         method_setImplementation(m, imp_implementationWithBlock(block))
+    }
+
+    /// AVFoundation loads media out of process (mediaserverd), so no in-process socket / URLProtocol layer can
+    /// see it. A remote http(s) URL is rewritten to an unreadable file URL when the asset is created, so the
+    /// item fails locally and nothing is ever requested.
+    private static func swizzleAVURLAsset() {
+        let blockedURL = URL(fileURLWithPath: "/nonexistent/offline-guard-blocked.mp4")
+        func remoteHTTP(_ url: URL) -> Bool {
+            guard ["http", "https"].contains(url.scheme?.lowercased() ?? "") else { return false }
+            let h = url.host?.lowercased() ?? ""
+            return !(h == "localhost" || h == "::1" || h.hasPrefix("127."))
+        }
+        typealias InitF = @convention(c) (AnyObject, Selector, URL, NSDictionary?) -> AnyObject?
+        let initSel = NSSelectorFromString("initWithURL:options:")
+        if let m = class_getInstanceMethod(AVURLAsset.self, initSel) {
+            let orig = method_getImplementation(m)
+            let blk: @convention(block) (AnyObject, URL, NSDictionary?) -> AnyObject? = { obj, url, opts in
+                var u = url
+                if OfflineGuard.shared.enabled, remoteHTTP(url) { OfflineGuard.shared.record(host: url.host ?? "?", kind: "avurlasset"); u = blockedURL }
+                return unsafeBitCast(orig, to: InitF.self)(obj, initSel, u, opts)
+            }
+            method_setImplementation(m, imp_implementationWithBlock(blk))
+        }
+        let clsSel = NSSelectorFromString("URLAssetWithURL:options:")
+        if let m = class_getClassMethod(AVURLAsset.self, clsSel) {
+            let orig = method_getImplementation(m)
+            let blk: @convention(block) (AnyObject, URL, NSDictionary?) -> AnyObject? = { cls, url, opts in
+                var u = url
+                if OfflineGuard.shared.enabled, remoteHTTP(url) { OfflineGuard.shared.record(host: url.host ?? "?", kind: "avurlasset"); u = blockedURL }
+                return unsafeBitCast(orig, to: InitF.self)(cls, clsSel, u, opts)
+            }
+            method_setImplementation(m, imp_implementationWithBlock(blk))
+        }
     }
 
     private static func swizzleConfigurations() {
@@ -129,12 +174,39 @@ func vl_offline_nwconnection_block(_ p: UnsafeMutableRawPointer) -> Bool {
 final class NWStartCounters: @unchecked Sendable {
     static let shared = NWStartCounters()
     private let lock = NSLock()
-    private var _denied = 0, _passed = 0
+    private var _denied = 0, _passed = 0, _pathMonitor = 0
     var denied: Int { lock.lock(); defer { lock.unlock() }; return _denied }
     var passed: Int { lock.lock(); defer { lock.unlock() }; return _passed }
     func deny() { lock.lock(); _denied += 1; lock.unlock() }
     func pass() { lock.lock(); _passed += 1; lock.unlock() }
-    func reset() { lock.lock(); _denied = 0; _passed = 0; lock.unlock() }
+    /// NWPathMonitor starts observed (passive: it sends no packets, so it is counted, never blocked).
+    var pathMonitorStarts: Int { lock.lock(); defer { lock.unlock() }; return _pathMonitor }
+    func observePathMonitor() { lock.lock(); _pathMonitor += 1; lock.unlock() }
+    func reset() { lock.lock(); _denied = 0; _passed = 0; _pathMonitor = 0; lock.unlock() }
+}
+
+@_cdecl("vl_offline_start_denied")
+func vl_offline_start_denied() { NWStartCounters.shared.deny() }
+
+@_cdecl("vl_offline_pathmonitor_observed")
+func vl_offline_pathmonitor_observed() { NWStartCounters.shared.observePathMonitor() }
+
+/// `NWListener.start(queue:)`: a listener opens a port and may advertise over mDNS, so every start is denied.
+@_cdecl("vl_offline_nwlistener_block")
+func vl_offline_nwlistener_block(_ p: UnsafeMutableRawPointer) -> Bool {
+    let g = OfflineGuard.shared
+    guard g.enabled else { return false }
+    g.record(host: "listener", kind: "nwlistener")
+    return true
+}
+
+@_cdecl("vl_offline_nwlistener_deny")
+func vl_offline_nwlistener_deny(_ p: UnsafeMutableRawPointer, _ q: DispatchQueue) {
+    let l = Unmanaged<NWListener>.fromOpaque(p).takeUnretainedValue()
+    NWStartCounters.shared.deny()
+    let handler = l.stateUpdateHandler
+    l.cancel()
+    q.async { (handler ?? l.stateUpdateHandler)?(.cancelled) }
 }
 
 @_cdecl("vl_offline_start_passed")

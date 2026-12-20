@@ -324,6 +324,18 @@ enum HarnessCommandsCore {
             return out
         }
 
+        h.register("net_surface_probe") { args in
+            guard let host = args["host"] as? String, let tag = args["tag"] as? String,
+                  let tcpPort = args["tcpPort"] as? Int, let udpPort = args["udpPort"] as? Int else {
+                throw HarnessError("need host, tag, tcpPort, udpPort")
+            }
+            return await NetSurfaceProbe.run(host: host, tag: tag, tcpPort: tcpPort, udpPort: udpPort,
+                                             cListenPort: (args["cListenPort"] as? Int) ?? 0,
+                                             swiftListenPort: (args["swiftListenPort"] as? Int) ?? 0,
+                                             listenSeconds: (args["listenSeconds"] as? Double) ?? 8,
+                                             only: Set((args["only"] as? [String]) ?? []))
+        }
+
         // MARK: Dev model fetch (R3-1)
         h.register("fetch_model") { args in
             guard let urlString = args["url"] as? String, let url = URL(string: urlString) else { throw HarnessError("missing/invalid url") }

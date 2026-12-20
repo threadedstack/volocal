@@ -7,6 +7,9 @@ PHONE = {"192.168.0.10", "100.94.211.17"}   # iPhone LAN / tailnet addresses
 import socket, struct, sys, threading, time, select
 tcp, udp, log, secs = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3], float(sys.argv[4])
 tag = sys.argv[5] if len(sys.argv) > 5 else ""
+# optional: <phoneHost> <port>[,<port>...]  -> Mac actively tries to connect INTO the phone (listener ingress proof)
+phone_host = sys.argv[6] if len(sys.argv) > 6 else ""
+ingress_ports = [int(x) for x in sys.argv[7].split(",")] if len(sys.argv) > 7 else []
 f = open(log, "w", buffering=1); lock = threading.Lock()
 def emit(peer, proto, data):
     with lock: f.write(f"{time.time():.3f} {peer} {proto} {data[:120]!r}\n")
@@ -17,8 +20,18 @@ try: ms.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
 except Exception: pass
 ms.bind(("", 5353))
 ms.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, struct.pack("4s4s", socket.inet_aton("224.0.0.251"), socket.inet_aton("0.0.0.0")))
+def ingress():
+    while time.time() < end:
+        for p in ingress_ports:
+            c = socket.socket(); c.settimeout(1.0)
+            try: rc = c.connect_ex((phone_host, p))
+            except Exception as e: rc = str(e)
+            emit("local", "INGRESS-TRY", f"{phone_host}:{p} rc={rc}".encode())
+            c.close()
+        time.sleep(1)
 emit("local", "READY", b"")
 end = time.time() + secs
+if ingress_ports: threading.Thread(target=ingress, daemon=True).start()
 socks = [ts, us, ms]; conns = []
 while time.time() < end:
     r, _, _ = select.select(socks + conns, [], [], 0.2)
@@ -35,6 +48,10 @@ while time.time() < end:
         else:
             try: d = s.recv(2048)
             except Exception: d = b""
-            if d: emit(s.getpeername()[0], "TCP-DATA", d)
+            if d:
+                emit(s.getpeername()[0], "TCP-DATA", d)
+                if d.startswith(b"GET "):
+                    try: s.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
+                    except Exception: pass
             else: conns.remove(s); s.close()
 emit("local", "DONE", b"")
