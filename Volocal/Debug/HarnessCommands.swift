@@ -1,6 +1,7 @@
 #if DEBUG
 import AVFoundation
 import Foundation
+import UIKit
 
 /// App-level harness commands. Feature modules add their own via `Harness.shared.register`.
 @MainActor
@@ -493,6 +494,26 @@ enum HarnessCommands {
                 try await Task.sleep(for: .milliseconds(200))
             }
             throw HarnessError("timeout: history=\(pipeline.conversationHistory.count) state=\(pipeline.state)")
+        }
+        // G1 #8: speaks `text` through the real TTS path (no LLM) and reports the outcome. `background:true`
+        // is driven from the Mac with devicectl (launching another app mid-speech).
+        h.register("tts_speak") { args in
+            let tts = pipeline.ttsManager
+            guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
+            let text = (args["text"] as? String) ?? String(repeating: "The quick brown fox jumps over the lazy dog while the sun sets slowly behind the hills. ", count: 4)
+            let t0 = CFAbsoluteTimeGetCurrent()
+            await tts.speak(text)
+            return ["ms": Int((CFAbsoluteTimeGetCurrent() - t0) * 1000), "error": tts.error ?? "",
+                    "isSpeaking": tts.isSpeaking, "failureCount": tts.failureCount,
+                    "suppressedCount": tts.suppressedCount, "inactive": tts.isInactive]
+        }
+        h.registerState("tts") {
+            let tts = pipeline.ttsManager
+            return ["error": tts.error ?? "", "isSpeaking": tts.isSpeaking, "failureCount": tts.failureCount,
+                    "suppressedCount": tts.suppressedCount, "inactive": tts.isInactive,
+                    "resignCount": tts.resignCount,
+                    "scenes": UIApplication.shared.connectedScenes.map { "\($0.activationState.rawValue)" },
+                    "appState": ["active", "inactive", "background"][UIApplication.shared.applicationState.rawValue]] as [String: Any]
         }
         h.register("toggle_listening") { _ in
             pipeline.toggleListening()

@@ -1,0 +1,68 @@
+39903466.4 20261219-191204-05b5 INFO [prompt] [prompt] composed persona=Default chars=772
+39903502.2 20261219-191204-05b5 INFO [harness] [harness] started launch=20261219-191204-05b5 root=/var/mobile/Containers/Data/Application/7BBB87F3-C02D-4660-BF66-4020A5DC2CF0/Documents/harness
+39903506.4 20261219-191204-05b5 INFO [settings] [settings] loaded v=1 migratedFrom=none path=settings.json apiKeySet=false
+39903506.6 20261219-191204-05b5 INFO [settings] [settings] applied model=Qwen_Qwen3.5-2B-Q4_K_S.gguf ctx=false sampling=false voice=alba
+39903507.5 20261219-191204-05b5 INFO [settings] [settings] sentinel begin model=Qwen_Qwen3.5-2B-Q4_K_S.gguf staleLaunches=0
+39903533.4 20261219-191204-05b5 INFO [audio] [audio] mic permission=granted
+39903543.3 20261219-191204-05b5 INFO [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+39903568.0 20261219-191204-05b5 INFO [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+39903636.6 20261219-191204-05b5 INFO [audio] [audio] restart count=0 reason=start running=true aecActive=false inputRate=0 ioBufferMs=10.0
+39903636.7 20261219-191204-05b5 INFO [audio] [audio] SharedAudioEngine started (TTS ready)
+39903636.8 20261219-191204-05b5 INFO [metrics] [STT (Parakeet EOU)] loading... snapshot: 11.2 MB
+39903654.0 20261219-191204-05b5 INFO [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/7BBB87F3-C02D-4660-BF66-4020A5DC2CF0/Documents/models/parakeet-eou-streaming/320ms...
+39923789.0 20261219-191204-05b5 INFO [harness] [harness] cmd id=c179773274425616 cmd=wait_ready t=39923789.0
+39966796.7 20261219-191204-05b5 INFO [stt] Parakeet EOU ready
+39966796.8 20261219-191204-05b5 INFO [mem] [mem] component=stt delta_mb=113.3 footprint_mb=124.5
+39966796.9 20261219-191204-05b5 INFO [metrics] [STT (Parakeet EOU)] loaded. delta: 113.3 MB, total app: 124.5 MB
+39973021.5 20261219-191204-05b5 INFO [tts] TTS warmup: running dummy generation...
+39973457.1 20261219-191204-05b5 INFO [tts] TTS warmup done
+39973457.3 20261219-191204-05b5 INFO [mem] [mem] component=tts delta_mb=319.6 footprint_mb=444.1
+39973457.4 20261219-191204-05b5 INFO [metrics] [LLM (llama.cpp)] loading... snapshot: 444.1 MB
+39973483.6 20261219-191204-05b5 INFO [sentinel] [sentinel] clean launch=128
+39973486.0 20261219-191204-05b5 INFO [sentinel] [sentinel] begin op=loading path=Qwen_Qwen3.5-2B-Q4_K_S.gguf
+39975691.2 20261219-191204-05b5 INFO [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=43.6
+39975700.7 20261219-191204-05b5 INFO [gguf] [gguf] template selected id=gguf source=jinja rejected=[] markers=2
+39975700.8 20261219-191204-05b5 INFO [gguf] [gguf] think derived kwarg=enable_thinking off_tail="\n</think>\n\n" on_tail=""
+39975703.6 20261219-191204-05b5 INFO [llm] [tmpl] auto id=gguf source=jinja ok=true thinking_policy=templateKwarg("enable_thinking")
+39975703.6 20261219-191204-05b5 INFO [llm] [llm.local] load ms=2226 footprint=572 arch=qwen35 recurrent=true prefix_reuse=false contexts=1
+39975703.7 20261219-191204-05b5 INFO [mem] [mem] component=llm delta_mb=127.8 footprint_mb=571.9
+39975708.7 20261219-191204-05b5 INFO [llm] [prompt] tokens=189 instr_tokens=143
+39975708.8 20261219-191204-05b5 INFO [metrics] [LLM (llama.cpp)] loaded. delta: 127.8 MB, total app: 571.9 MB
+39975708.8 20261219-191204-05b5 INFO [pipeline] [mem] boot_order=stt,tts,llm coreml_first=true
+39975708.9 20261219-191204-05b5 INFO [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1255.7
+39975709.3 20261219-191204-05b5 INFO [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=571.9 footprint_mb=571.9 available_mb=3524.1
+39975710.1 20261219-191204-05b5 INFO [settings] [settings] sentinel cleared
+39975923.4 20261219-191204-05b5 INFO [harness] [harness] done id=c179773274425616 cmd=wait_ready ok=true ms=52134.4
+39976670.6 20261219-191204-05b5 INFO [harness] [harness] cmd id=c17977327979648 cmd=inject_transcript t=39976670.5
+39976672.3 20261219-191204-05b5 INFO [pipeline] [turn] begin rev=1
+39976672.6 20261219-191204-05b5 INFO [harness] [harness] done id=c17977327979648 cmd=inject_transcript ok=true ms=2.1
+39976708.9 20261219-191204-05b5 INFO [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+39976719.5 20261219-191204-05b5 INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+39977360.1 20261219-191204-05b5 INFO [llm] [llm.prefix] snapshot kind=system tokens=197 mb=21.6 ms=264.6
+39977369.8 20261219-191204-05b5 INFO [llm] [llm.prefill] chunks=3 tokens=220 ms=648 max_chunk_ms=364.9 n_ubatch=128 mode=full reused=0
+39977665.3 20261219-191204-05b5 INFO [tts] [tts.in] raw="[mood:" normalized=""
+39977665.4 20261219-191204-05b5 INFO [tts] [tts.in] skipped (empty after normalization)
+39978599.4 20261219-191204-05b5 INFO [tts] [tts.in] raw="curious] I can't tell you a story about a dragon without giving it away first!" normalized="curious I can't tell you a story about a dragon without giving it away first!"
+39978600.2 20261219-191204-05b5 INFO [tts] speak start: "curious I can't tell you a story about a dragon without giving it away first!"
+39978600.3 20261219-191204-05b5 INFO [metrics] [TTS (PocketTTS)] loading... snapshot: 600.9 MB
+39979923.7 20261219-191204-05b5 INFO [metrics] [TTS (PocketTTS)] loaded. delta: 39.2 MB, total app: 640.1 MB
+39983895.1 20261219-191204-05b5 INFO [tts] speak generation done: 48 chunks
+39983938.2 20261219-191204-05b5 INFO [tts] speak end
+39983938.4 20261219-191204-05b5 INFO [tts] [tts.in] raw="But let's pretend you have never heard of one before. [mood:" normalized="But let's pretend you have never heard of one before."
+39983938.4 20261219-191204-05b5 INFO [tts] speak start: "But let's pretend you have never heard of one before."
+39986251.3 20261219-191204-05b5 INFO [harness] [harness] cmd id=c179773280629154 cmd=state t=39986251.2
+39986257.0 20261219-191204-05b5 INFO [harness] [harness] done id=c179773280629154 cmd=state ok=true ms=5.8
+39987500.2 20261219-191204-05b5 WARN [harness] [harness] duplicate delivery ignored id=c179773280629154 cmd=state
+39987832.1 20261219-191204-05b5 INFO [tts] speak generation done: 34 chunks
+39987918.2 20261219-191204-05b5 INFO [tts] speak end
+39987918.5 20261219-191204-05b5 INFO [tts] [tts.in] raw="curious:3] There once was a dragon named Ember who lived in a cave that smelled like coal and old books. [mood:curious] Ember was very brave and he loved to explore the deep, dark forests of the old" normalized="curious:3 There once was a dragon named Ember who lived in a cave that smelled like coal and old books. Ember was very brave and he loved to explore the deep, dark forests of the old"
+39987918.6 20261219-191204-05b5 INFO [tts] speak start: "curious:3 There once was a dragon named Ember who lived in a cave that smelled like coal and old books. Ember was very brave and he loved to explore the deep, dark forests of the old"
+39988781.4 20261219-191204-05b5 WARN [harness] [harness] duplicate delivery ignored id=c179773280629154 cmd=state
+39997690.1 20261219-191204-05b5 ERROR [tts] speak failed: Unable to compute the prediction using a neural network model. It can be an invalid input data or broken/unsupported model (error code: -1).
+39997690.4 20261219-191204-05b5 INFO [tts] speak end
+39997724.3 20261219-191204-05b5 INFO [tts] [tts.in] raw="woods. [mood:curious] One day, he spotted a tiny mouse that had become lost in the foggy mist. [mood:attentive] Ember didn't eat the mouse;" normalized="woods. One day, he spotted a tiny mouse that had become lost in the foggy mist. Ember didn't eat the mouse;"
+39997724.7 20261219-191204-05b5 INFO [tts] speak start: "woods. One day, he spotted a tiny mouse that had become lost in the foggy mist. Ember didn't eat the mouse;"
+39998641.3 20261219-191204-05b5 INFO [llm] [think] stripped chars=0 blocks=0
+39998642.1 20261219-191204-05b5 INFO [llm] [llm.prefix] mode=full reused=0/220 ttft_ms=791 prefill_ms=648 history=1
+39998642.1 20261219-191204-05b5 INFO [llm] [llm.gen] done id=1 tokens=160 think_tokens=0 tps=7.30 reason=max
+40003160.9 20261219-191204-05b5 INFO [tts] speak generation done: 83 chunks

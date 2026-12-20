@@ -2,6 +2,7 @@ import Foundation
 import AVFoundation
 import FluidAudio
 import os
+import UIKit
 
 private let logger = VLog.logger("tts")
 
@@ -20,6 +21,17 @@ final class TTSManager: ObservableObject {
     private var hasTrackedFirstInference = false
     var metrics: SystemMetrics?
 
+    /// Diagnostics (harness): real failures vs. failures swallowed because the app was inactive.
+    private(set) var failureCount = 0
+    private(set) var suppressedCount = 0
+    private(set) var resignCount = 0
+    /// True between willResignActive and didBecomeActive. PocketTTS runs on CoreML (GPU/ANE), which the OS
+    /// refuses to a non-foreground app, so no synthesis may run (or report errors) while inactive.
+    private(set) var isInactive = false
+    private var observers: [NSObjectProtocol] = []
+    /// Called when backgrounding cut a speech short, so the pipeline drops the rest of the turn.
+    var onInterrupted: (() -> Void)?
+
     /// Shared audio engine — injected by VoicePipeline
     weak var sharedAudio: SharedAudioEngine?
 
@@ -28,7 +40,45 @@ final class TTSManager: ObservableObject {
         "fantine", "cosette", "eponine", "azelma"
     ]
 
-    init() {}
+    init() {
+        let nc = NotificationCenter.default
+        observers.append(nc.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.willResignActive() }
+        })
+        // The OS suspends the app (and refuses GPU/ANE) once it is in the background, even when the scene never
+        // reached `active` first (a system overlay was up), so entering the background blocks TTS too.
+        observers.append(nc.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.didEnterBackground() }
+        })
+        observers.append(nc.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.didBecomeActive() }
+        })
+        observers.append(nc.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.didBecomeActive() }
+        })
+    }
+
+    /// Backgrounding: cancel in-flight synthesis and drop queued audio before the OS suspends us, so no
+    /// CoreML call is left running against a revoked GPU/ANE.
+    func didEnterBackground() {
+        guard !isInactive else { return }
+        logger.info("[tts] enter_background")
+        willResignActive()
+    }
+
+    func willResignActive() {
+        isInactive = true
+        resignCount += 1
+        let wasSpeaking = isSpeaking
+        stop()
+        logger.info("[tts] resign_active wasSpeaking=\(wasSpeaking)")
+        if wasSpeaking { onInterrupted?() }
+    }
+
+    func didBecomeActive() {
+        isInactive = false
+        logger.info("[tts] become_active")
+    }
 
     /// Initialize the TTS engine. Downloads CoreML models on first use,
     /// then runs a dummy generation to warm up.
@@ -65,6 +115,11 @@ final class TTSManager: ObservableObject {
         }
         lastNormalized = text
 
+        guard !isInactive else {
+            suppressedCount += 1
+            logger.info("[tts.in] skipped (app inactive)")
+            return
+        }
         speakTask?.cancel()
 
         isSpeaking = true
@@ -118,7 +173,12 @@ final class TTSManager: ObservableObject {
                     await sharedAudio.waitForPlaybackCompletion()
                 }
             } catch {
-                if !Task.isCancelled {
+                if Task.isCancelled || isInactive {
+                    // Cancelled by stop()/backgrounding: an expected abort, not a TTS failure.
+                    suppressedCount += 1
+                    logger.info("[tts] speak aborted (inactive=\(isInactive)): \(error.localizedDescription)")
+                } else {
+                    failureCount += 1
                     logger.error("speak failed: \(error.localizedDescription)")
                     self.error = "TTS failed: \(error.localizedDescription)"
                 }

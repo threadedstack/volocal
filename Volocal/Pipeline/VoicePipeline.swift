@@ -204,6 +204,11 @@ final class VoicePipeline: ObservableObject {
             guard let self, self.tracker.isTurnActive else { return }
             self.interrupt()
         }
+        // G1 #8: backgrounding mid-speech cancelled the TTS; drop the rest of the turn too.
+        ttsManager.onInterrupted = { [weak self] in
+            guard let self, self.tracker.isTurnActive else { return }
+            self.interrupt()
+        }
         sttManager.onUtteranceCompleted = { [weak self] text in
             Task { @MainActor in
                 self?.handleUtterance(text)

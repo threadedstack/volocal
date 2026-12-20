@@ -1,0 +1,149 @@
+41176535.2 20261219-193317-cbf0 INFO [prompt] [prompt] composed persona=Default chars=772
+41176548.8 20261219-193317-cbf0 INFO [tts] [tts] become_active
+41176564.2 20261219-193317-cbf0 INFO [harness] [harness] started launch=20261219-193317-cbf0 root=/var/mobile/Containers/Data/Application/F7B5E55E-0372-498D-B2C3-A5302243C84C/Documents/harness
+41176566.9 20261219-193317-cbf0 INFO [settings] [settings] loaded v=1 migratedFrom=none path=settings.json apiKeySet=false
+41176567.1 20261219-193317-cbf0 INFO [settings] [settings] applied model=Qwen_Qwen3.5-2B-Q4_K_S.gguf ctx=false sampling=false voice=alba
+41176568.0 20261219-193317-cbf0 INFO [settings] [settings] sentinel begin model=Qwen_Qwen3.5-2B-Q4_K_S.gguf staleLaunches=0
+41176570.9 20261219-193317-cbf0 INFO [audio] [audio] mic permission=granted
+41176578.3 20261219-193317-cbf0 INFO [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+41176602.6 20261219-193317-cbf0 INFO [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+41176674.3 20261219-193317-cbf0 INFO [audio] [audio] restart count=0 reason=start running=true aecActive=false inputRate=0 ioBufferMs=10.0
+41176674.3 20261219-193317-cbf0 INFO [audio] [audio] SharedAudioEngine started (TTS ready)
+41176674.4 20261219-193317-cbf0 INFO [metrics] [STT (Parakeet EOU)] loading... snapshot: 11.3 MB
+41176680.1 20261219-193317-cbf0 INFO [harness] [harness] cmd id=c17977339974243 cmd=wait_ready t=41176680.0
+41176690.1 20261219-193317-cbf0 INFO [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/F7B5E55E-0372-498D-B2C3-A5302243C84C/Documents/models/parakeet-eou-streaming/320ms...
+41235266.7 20261219-193317-cbf0 INFO [stt] Parakeet EOU ready
+41235266.9 20261219-193317-cbf0 INFO [mem] [mem] component=stt delta_mb=114.0 footprint_mb=125.3
+41235266.9 20261219-193317-cbf0 INFO [metrics] [STT (Parakeet EOU)] loaded. delta: 114.0 MB, total app: 125.3 MB
+41244536.6 20261219-193317-cbf0 INFO [tts] TTS warmup: running dummy generation...
+41244974.3 20261219-193317-cbf0 INFO [tts] TTS warmup done
+41244974.5 20261219-193317-cbf0 INFO [mem] [mem] component=tts delta_mb=317.7 footprint_mb=443.0
+41244974.6 20261219-193317-cbf0 INFO [metrics] [LLM (llama.cpp)] loading... snapshot: 443.0 MB
+41244980.0 20261219-193317-cbf0 INFO [sentinel] [sentinel] clean launch=134
+41244982.9 20261219-193317-cbf0 INFO [sentinel] [sentinel] begin op=loading path=Qwen_Qwen3.5-2B-Q4_K_S.gguf
+41247110.6 20261219-193317-cbf0 INFO [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=32.1
+41247126.9 20261219-193317-cbf0 INFO [gguf] [gguf] template selected id=gguf source=jinja rejected=[] markers=2
+41247126.9 20261219-193317-cbf0 INFO [gguf] [gguf] think derived kwarg=enable_thinking off_tail="\n</think>\n\n" on_tail=""
+41247129.7 20261219-193317-cbf0 INFO [llm] [tmpl] auto id=gguf source=jinja ok=true thinking_policy=templateKwarg("enable_thinking")
+41247129.7 20261219-193317-cbf0 INFO [llm] [llm.local] load ms=2153 footprint=567 arch=qwen35 recurrent=true prefix_reuse=false contexts=1
+41247129.8 20261219-193317-cbf0 INFO [mem] [mem] component=llm delta_mb=123.9 footprint_mb=566.9
+41247134.6 20261219-193317-cbf0 INFO [llm] [prompt] tokens=189 instr_tokens=143
+41247134.6 20261219-193317-cbf0 INFO [metrics] [LLM (llama.cpp)] loaded. delta: 123.9 MB, total app: 566.9 MB
+41247134.7 20261219-193317-cbf0 INFO [pipeline] [mem] boot_order=stt,tts,llm coreml_first=true
+41247134.7 20261219-193317-cbf0 INFO [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1255.7
+41247135.1 20261219-193317-cbf0 INFO [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=566.9 footprint_mb=566.9 available_mb=3529.1
+41247135.9 20261219-193317-cbf0 INFO [settings] [settings] sentinel cleared
+41247457.8 20261219-193317-cbf0 INFO [harness] [harness] done id=c17977339974243 cmd=wait_ready ok=true ms=70777.8
+41248590.2 20261219-193317-cbf0 INFO [harness] [harness] cmd id=c17977340696332 cmd=reset_chat t=41248590.1
+41248590.5 20261219-193317-cbf0 INFO [harness] [harness] done id=c17977340696332 cmd=reset_chat ok=true ms=0.3
+41251410.6 20261219-193317-cbf0 INFO [harness] [harness] cmd id=c179773407219478 cmd=inject_transcript t=41251410.5
+41251413.2 20261219-193317-cbf0 INFO [pipeline] [turn] begin rev=1
+41251413.4 20261219-193317-cbf0 INFO [harness] [harness] done id=c179773407219478 cmd=inject_transcript ok=true ms=2.9
+41251450.9 20261219-193317-cbf0 INFO [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+41251461.5 20261219-193317-cbf0 INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+41252101.1 20261219-193317-cbf0 INFO [llm] [llm.prefix] snapshot kind=system tokens=197 mb=21.6 ms=263.0
+41252113.2 20261219-193317-cbf0 INFO [llm] [llm.prefill] chunks=3 tokens=220 ms=650 max_chunk_ms=365.5 n_ubatch=128 mode=full reused=0
+41254359.8 20261219-193317-cbf0 INFO [tts] [tts.in] raw="[playful:4] Once upon a time, a tiny dragon named Sparkle lived in the cozy cave of her mother, where she spent her days eating crunchy rocks and watching clouds drift by." normalized="playful:4 Once upon a time, a tiny dragon named Sparkle lived in the cozy cave of her mother, where she spent her days eating crunchy rocks and watching clouds drift by."
+41254365.8 20261219-193317-cbf0 INFO [tts] speak start: "playful:4 Once upon a time, a tiny dragon named Sparkle lived in the cozy cave of her mother, where she spent her days eating crunchy rocks and watching clouds drift by."
+41254366.0 20261219-193317-cbf0 INFO [metrics] [TTS (PocketTTS)] loading... snapshot: 600.6 MB
+41256189.0 20261219-193317-cbf0 INFO [metrics] [TTS (PocketTTS)] loaded. delta: 38.8 MB, total app: 639.3 MB
+41259810.7 20261219-193317-cbf0 INFO [tts] [tts] enter_background
+41259822.8 20261219-193317-cbf0 INFO [tts] [tts] resign_active wasSpeaking=true
+41259823.5 20261219-193317-cbf0 INFO [pipeline] [turn] end reason=interrupted rev=2
+41259890.0 20261219-193317-cbf0 INFO [llm] [llm.gen] cancel_to_return_ms=66.6 tokens=100
+41259964.9 20261219-193317-cbf0 INFO [tts] speak generation done: 41 chunks
+41259965.0 20261219-193317-cbf0 INFO [tts] speak end
+41259967.7 20261219-193317-cbf0 INFO [llm] [llm.gen] done id=1 tokens=99 think_tokens=0 tps=11.64 reason=cancel
+41269311.4 20261219-193317-cbf0 INFO [llm] [llm.local] reload ms=0 resident=true
+41269311.6 20261219-193317-cbf0 INFO [tts] [tts] become_active
+41277889.7 20261219-193317-cbf0 INFO [harness] [harness] cmd id=c17977340981615 cmd=state t=41277889.6
+41277912.1 20261219-193317-cbf0 INFO [harness] [harness] done id=c17977340981615 cmd=state ok=true ms=22.4
+41278546.7 20261219-193317-cbf0 INFO [harness] [harness] cmd id=c179773409927056 cmd=reset_chat t=41278546.5
+41278547.3 20261219-193317-cbf0 INFO [stt] STT listening stopped
+41278550.0 20261219-193317-cbf0 INFO [harness] [harness] done id=c179773409927056 cmd=reset_chat ok=true ms=3.3
+41279852.8 20261219-193317-cbf0 WARN [harness] [harness] duplicate delivery ignored id=c179773409927056 cmd=reset_chat
+41281236.4 20261219-193317-cbf0 WARN [harness] [harness] duplicate delivery ignored id=c179773409927056 cmd=reset_chat
+41282951.2 20261219-193317-cbf0 INFO [harness] [harness] cmd id=c179773410329724 cmd=inject_transcript t=41282951.1
+41282952.1 20261219-193317-cbf0 INFO [pipeline] [turn] begin rev=4
+41282953.5 20261219-193317-cbf0 INFO [harness] [harness] done id=c179773410329724 cmd=inject_transcript ok=true ms=2.4
+41282984.8 20261219-193317-cbf0 INFO [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+41282992.2 20261219-193317-cbf0 INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+41283004.4 20261219-193317-cbf0 INFO [llm] [llm.prefill] chunks=1 tokens=215 ms=3 max_chunk_ms=3.5 n_ubatch=128 mode=checkpoint reused=197
+41283588.3 20261219-193317-cbf0 INFO [harness] [harness] cmd id=c179773410422397 cmd=wait_turn t=41283588.3
+41283628.8 20261219-193317-cbf0 INFO [tts] [tts.in] raw="[mood:joyful] Hello there!" normalized="Hello there!"
+41283641.8 20261219-193317-cbf0 INFO [tts] speak start: "Hello there!"
+41285546.4 20261219-193317-cbf0 INFO [llm] [think] stripped chars=0 blocks=0
+41285546.6 20261219-193317-cbf0 INFO [llm] [llm.prefix] mode=checkpoint reused=197/215 ttft_ms=159 prefill_ms=3 history=1
+41285546.6 20261219-193317-cbf0 INFO [llm] [llm.gen] done id=4 tokens=31 think_tokens=0 tps=12.14 reason=eog
+41285559.2 20261219-193317-cbf0 INFO [tts] speak generation done: 12 chunks
+41285644.2 20261219-193317-cbf0 INFO [tts] speak end
+41285644.4 20261219-193317-cbf0 INFO [tts] [tts.in] raw="Did you know the Eiffel Tower in Paris was taller than the Statue of Liberty when it was first built?" normalized="Did you know the Eiffel Tower in Paris was taller than the Statue of Liberty when it was first built?"
+41285644.5 20261219-193317-cbf0 INFO [tts] speak start: "Did you know the Eiffel Tower in Paris was taller than the Statue of Liberty when it was first built?"
+41289203.7 20261219-193317-cbf0 INFO [tts] speak generation done: 57 chunks
+41291095.3 20261219-193317-cbf0 INFO [tts] speak end
+41291095.9 20261219-193317-cbf0 INFO [pipeline] [turn] end reason=complete rev=4
+41291293.0 20261219-193317-cbf0 INFO [harness] [harness] done id=c179773410422397 cmd=wait_turn ok=true ms=7704.6
+41292006.5 20261219-193317-cbf0 INFO [harness] [harness] cmd id=c179773411213195 cmd=state t=41292006.4
+41292025.0 20261219-193317-cbf0 INFO [harness] [harness] done id=c179773411213195 cmd=state ok=true ms=18.6
+41292696.0 20261219-193317-cbf0 INFO [harness] [harness] cmd id=c17977341137686 cmd=reset_chat t=41292695.9
+41292696.4 20261219-193317-cbf0 INFO [stt] STT listening stopped
+41292701.6 20261219-193317-cbf0 INFO [harness] [harness] done id=c17977341137686 cmd=reset_chat ok=true ms=5.7
+41295491.7 20261219-193317-cbf0 INFO [harness] [harness] cmd id=c17977341163085 cmd=inject_transcript t=41295491.6
+41295492.4 20261219-193317-cbf0 INFO [pipeline] [turn] begin rev=6
+41295492.6 20261219-193317-cbf0 INFO [harness] [harness] done id=c17977341163085 cmd=inject_transcript ok=true ms=1.0
+41295524.3 20261219-193317-cbf0 INFO [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+41295532.2 20261219-193317-cbf0 INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+41295542.7 20261219-193317-cbf0 INFO [llm] [llm.prefill] chunks=1 tokens=220 ms=6 max_chunk_ms=5.7 n_ubatch=128 mode=checkpoint reused=197
+41295827.4 20261219-193317-cbf0 INFO [tts] [tts.in] raw="[mood:" normalized=""
+41295827.6 20261219-193317-cbf0 INFO [tts] [tts.in] skipped (empty after normalization)
+41297056.4 20261219-193317-cbf0 INFO [tts] [tts.in] raw="curious:3] Oh, tell me about the dragon who lived in the deepest, darkest cave of the mountains?" normalized="curious:3 Oh, tell me about the dragon who lived in the deepest, darkest cave of the mountains?"
+41297056.7 20261219-193317-cbf0 INFO [tts] speak start: "curious:3 Oh, tell me about the dragon who lived in the deepest, darkest cave of the mountains?"
+41306159.4 20261219-193317-cbf0 INFO [tts] speak generation done: 88 chunks
+41306206.0 20261219-193317-cbf0 INFO [tts] speak end
+41306206.1 20261219-193317-cbf0 INFO [tts] [tts.in] raw="I have heard so many scary stories about them!" normalized="I have heard so many scary stories about them!"
+41306206.2 20261219-193317-cbf0 INFO [tts] speak start: "I have heard so many scary stories about them!"
+41309105.9 20261219-193317-cbf0 INFO [llm] [think] stripped chars=0 blocks=0
+41309106.0 20261219-193317-cbf0 INFO [llm] [llm.prefix] mode=checkpoint reused=197/220 ttft_ms=150 prefill_ms=6 history=1
+41309106.1 20261219-193317-cbf0 INFO [llm] [llm.gen] done id=6 tokens=160 think_tokens=0 tps=11.79 reason=max
+41309719.0 20261219-193317-cbf0 INFO [tts] speak generation done: 36 chunks
+41310145.8 20261219-193317-cbf0 INFO [tts] speak end
+41310146.7 20261219-193317-cbf0 INFO [tts] [tts.in] raw="But you know, I think there was a dragon named Barnaby who was actually quite different from the ones everyone feared." normalized="But you know, I think there was a dragon named Barnaby who was actually quite different from the ones everyone feared."
+41310147.0 20261219-193317-cbf0 INFO [tts] speak start: "But you know, I think there was a dragon named Barnaby who was actually quite different from the ones everyone feared."
+41312746.2 20261219-193317-cbf0 INFO [tts] [tts] enter_background
+41312747.5 20261219-193317-cbf0 INFO [tts] [tts] resign_active wasSpeaking=true
+41312748.0 20261219-193317-cbf0 INFO [pipeline] [turn] end reason=interrupted rev=7
+41312838.2 20261219-193317-cbf0 INFO [tts] speak generation done: 33 chunks
+41312838.2 20261219-193317-cbf0 INFO [tts] speak end
+41322283.4 20261219-193317-cbf0 INFO [llm] [llm.local] reload ms=0 resident=true
+41322283.5 20261219-193317-cbf0 INFO [tts] [tts] become_active
+41330836.7 20261219-193317-cbf0 INFO [harness] [harness] cmd id=c179773415110238 cmd=state t=41330836.6
+41330856.3 20261219-193317-cbf0 INFO [harness] [harness] done id=c179773415110238 cmd=state ok=true ms=19.6
+41331493.7 20261219-193317-cbf0 INFO [harness] [harness] cmd id=c179773415218840 cmd=reset_chat t=41331493.6
+41331493.9 20261219-193317-cbf0 INFO [stt] STT listening stopped
+41331495.3 20261219-193317-cbf0 INFO [harness] [harness] done id=c179773415218840 cmd=reset_chat ok=true ms=1.6
+41332776.4 20261219-193317-cbf0 WARN [harness] [harness] duplicate delivery ignored id=c179773415218840 cmd=reset_chat
+41334162.3 20261219-193317-cbf0 WARN [harness] [harness] duplicate delivery ignored id=c179773415218840 cmd=reset_chat
+41335879.3 20261219-193317-cbf0 INFO [harness] [harness] cmd id=c17977341566487 cmd=inject_transcript t=41335879.2
+41335880.1 20261219-193317-cbf0 INFO [pipeline] [turn] begin rev=9
+41335880.3 20261219-193317-cbf0 INFO [harness] [harness] done id=c17977341566487 cmd=inject_transcript ok=true ms=1.1
+41335910.5 20261219-193317-cbf0 INFO [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+41335918.5 20261219-193317-cbf0 INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+41335929.5 20261219-193317-cbf0 INFO [llm] [llm.prefill] chunks=1 tokens=215 ms=4 max_chunk_ms=3.9 n_ubatch=128 mode=checkpoint reused=197
+41336526.5 20261219-193317-cbf0 INFO [harness] [harness] cmd id=c179773415731928 cmd=wait_turn t=41336526.4
+41336659.5 20261219-193317-cbf0 INFO [tts] [tts.in] raw="[mood:joyful:2] Hello there!" normalized="Hello there!"
+41336666.3 20261219-193317-cbf0 INFO [tts] speak start: "Hello there!"
+41338077.5 20261219-193317-cbf0 INFO [llm] [think] stripped chars=0 blocks=0
+41338077.7 20261219-193317-cbf0 INFO [llm] [llm.prefix] mode=checkpoint reused=197/215 ttft_ms=158 prefill_ms=4 history=1
+41338077.7 20261219-193317-cbf0 INFO [llm] [llm.gen] done id=9 tokens=27 think_tokens=0 tps=12.50 reason=eog
+41338266.9 20261219-193317-cbf0 INFO [tts] speak generation done: 12 chunks
+41338417.1 20261219-193317-cbf0 INFO [tts] speak end
+41338417.6 20261219-193317-cbf0 INFO [tts] [tts.in] raw="Did you know the sun takes 24 hours to spin around the Earth?" normalized="Did you know the sun takes 24 hours to spin around the Earth?"
+41338417.7 20261219-193317-cbf0 INFO [tts] speak start: "Did you know the sun takes 24 hours to spin around the Earth?"
+41340871.8 20261219-193317-cbf0 INFO [tts] speak generation done: 41 chunks
+41342221.1 20261219-193317-cbf0 INFO [tts] speak end
+41342221.7 20261219-193317-cbf0 INFO [pipeline] [turn] end reason=complete rev=9
+41342404.0 20261219-193317-cbf0 INFO [harness] [harness] done id=c179773415731928 cmd=wait_turn ok=true ms=5877.4
+41343395.2 20261219-193317-cbf0 INFO [harness] [harness] cmd id=c1797734164436 cmd=state t=41343395.1
+41343414.1 20261219-193317-cbf0 INFO [harness] [harness] done id=c1797734164436 cmd=state ok=true ms=19.0
+41344151.0 20261219-193317-cbf0 INFO [harness] [harness] cmd id=c17977341649948 cmd=log_flush t=41344150.9
+41344153.5 20261219-193317-cbf0 INFO [harness] [harness] done id=c17977341649948 cmd=log_flush ok=true ms=2.6

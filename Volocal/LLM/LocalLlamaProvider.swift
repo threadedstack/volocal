@@ -131,6 +131,11 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         observers.append(nc.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.isBackgrounded = true }
         })
+        // Returning to the foreground ends the background state even when the scene never reached `active`
+        // (a system overlay can hold it at foreground-inactive); otherwise every later turn is skipped.
+        observers.append(nc.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.didBecomeActive() }
+        })
         observers.append(nc.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.didBecomeActive() }
         })
