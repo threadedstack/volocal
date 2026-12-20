@@ -22,3 +22,9 @@ Settings > Developer > Enable UI Automation is a touch-only switch (the app's pr
 - Mac session still locked (CGSSessionScreenIsLocked=Yes), so iPhone Mirroring is unavailable; no password is available and the login is not bypassed.
 - devicectl has no tap/screenshot/lock/settings subcommand (copy, info, install, notification, orientation, process, reboot, sysdiagnose, uninstall).
 Row #5 stays `open`: enabling UI Automation requires a touch (and passcode) on the phone, and no available route delivers one. No source change; the tests are ready to run once the switch is on.
+
+## Attempt 7 (2026-12-19, still NOT DONE)
+- `scripts/device.sh test -only-testing:VolocalUITests` (device unlocked): lints OK, `** TEST FAILED **` (G1-5-attempt7-run.txt); 0 UI tests executed.
+- `/var/db/lockdown/<udid>.plist` unreadable even by known file name ("Operation not permitted", TCC; dir is _usbmuxd drwx-----x), `sudo -n` needs a password. `pymobiledevice3 lockdown info` over usbmuxd hangs on the Trust dialog (no pair record obtainable). `devicectl manage pair` reports already paired (CoreDevice trust only; no lockdown record produced).
+- Mac session still locked (CGSSessionScreenIsLocked=true): no iPhone Mirroring. devicectl subcommands re-enumerated (copy/info/install/notification/orientation/process/reboot/sysdiagnose/uninstall/manage pair|ddis|loggingProfile): none can deliver a touch or write the setting.
+Conclusion unchanged: the Settings > Developer > Enable UI Automation switch needs a physical touch plus passcode; no reachable route delivers it. Row stays open.
