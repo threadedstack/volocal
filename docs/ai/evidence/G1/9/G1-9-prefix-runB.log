@@ -1,0 +1,112 @@
+2026-12-20T02:42:08.109Z [harness] [harness] duplicate delivery ignored id=c17977345266760 cmd=inject_transcript
+2026-12-20T02:43:10.048Z [tts] speak generation done: 11 chunks
+2026-12-20T02:43:10.477Z [tts] speak end
+2026-12-20T02:43:10.477Z [tts] [tts.in] raw="It's so great to see you again." normalized="It's so great to see you again."
+2026-12-20T02:43:10.478Z [tts] speak start: "It's so great to see you again."
+2026-12-20T02:43:12.177Z [tts] speak generation done: 29 chunks
+2026-12-20T02:43:13.185Z [tts] speak end
+2026-12-20T02:43:13.185Z [pipeline] [turn] end reason=complete rev=6
+2026-12-20T02:43:13.286Z [harness] [harness] done id=c179773458814841 cmd=wait_turn ok=true ms=4635.6
+2026-12-20T02:43:14.035Z [harness] [harness] cmd id=c179773459328412 cmd=state t=41773053.3
+2026-12-20T02:43:14.053Z [harness] [harness] done id=c179773459328412 cmd=state ok=true ms=18.3
+2026-12-20T02:43:14.786Z [harness] [harness] cmd id=c179773459423811 cmd=screenshot t=41773804.7
+2026-12-20T02:43:14.990Z [harness] [harness] done id=c179773459423811 cmd=screenshot ok=true ms=204.2
+2026-12-20T02:43:15.762Z [harness] [harness] cmd id=c17977345952372 cmd=logs t=41774781.0
+2026-12-20T02:43:17.139Z [harness] [harness] duplicate delivery ignored id=c17977345952372 cmd=logs
+2026-12-20T02:43:17.984Z [harness] [harness] done id=c17977345952372 cmd=logs ok=true ms=2221.9
+2026-12-20T02:43:25.650Z [harness] [harness] cmd id=c179773460521395 cmd=reset_chat t=41784668.7
+2026-12-20T02:43:25.651Z [stt] STT listening stopped
+2026-12-20T02:43:25.655Z [harness] [harness] done id=c179773460521395 cmd=reset_chat ok=true ms=5.2
+2026-12-20T02:43:26.399Z [harness] [harness] cmd id=c179773460614068 cmd=inject_transcript t=41785417.1
+2026-12-20T02:43:26.399Z [pipeline] [turn] begin rev=8
+2026-12-20T02:43:26.399Z [harness] [harness] done id=c179773460614068 cmd=inject_transcript ok=true ms=0.9
+2026-12-20T02:43:26.431Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-20T02:43:26.445Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-20T02:43:26.458Z [llm] [llm.prefill] chunks=1 tokens=221 ms=4 max_chunk_ms=3.9 n_ubatch=128 mode=checkpoint reused=197
+2026-12-20T02:43:27.503Z [tts] [tts.in] raw="[mood:curious:3] Oh, a long tale about a dragon?" normalized="Oh, a long tale about a dragon?"
+2026-12-20T02:43:27.503Z [tts] speak start: "Oh, a long tale about a dragon?"
+2026-12-20T02:43:27.674Z [harness] [harness] duplicate delivery ignored id=c179773460614068 cmd=inject_transcript
+2026-12-20T02:43:29.037Z [harness] [harness] duplicate delivery ignored id=c179773460614068 cmd=inject_transcript
+2026-12-20T02:43:30.300Z [tts] [tts] enter_background
+2026-12-20T02:43:30.301Z [tts] [tts] resign_active wasSpeaking=true
+2026-12-20T02:43:30.301Z [pipeline] [turn] end reason=interrupted rev=9
+2026-12-20T02:43:30.344Z [llm] [llm.gen] cancel_to_return_ms=43.4 tokens=48
+2026-12-20T02:43:30.392Z [tts] speak generation done: 22 chunks
+2026-12-20T02:43:30.392Z [tts] speak end
+2026-12-20T02:43:30.393Z [llm] [llm.gen] done id=8 tokens=47 think_tokens=0 tps=11.90 reason=cancel
+2026-12-20T02:43:39.853Z [llm] [llm.local] reload ms=0 resident=true
+2026-12-20T02:43:39.853Z [tts] [tts] become_active
+2026-12-20T02:43:45.375Z [harness] [harness] cmd id=c17977346257592 cmd=reset_chat t=41804393.4
+2026-12-20T02:43:45.375Z [stt] STT listening stopped
+2026-12-20T02:43:45.377Z [harness] [harness] done id=c17977346257592 cmd=reset_chat ok=true ms=2.1
+2026-12-20T02:43:46.139Z [harness] [harness] cmd id=c17977346252082 cmd=inject_transcript t=41805158.0
+2026-12-20T02:43:46.140Z [pipeline] [turn] begin rev=11
+2026-12-20T02:43:46.140Z [harness] [harness] done id=c17977346252082 cmd=inject_transcript ok=true ms=1.0
+2026-12-20T02:43:46.171Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-20T02:43:46.181Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-20T02:43:46.191Z [llm] [llm.prefill] chunks=1 tokens=212 ms=3 max_chunk_ms=3.2 n_ubatch=128 mode=checkpoint reused=197
+2026-12-20T02:43:46.781Z [harness] [harness] cmd id=c179773462611594 cmd=wait_turn t=41805799.3
+2026-12-20T02:43:46.913Z [llm] [think] stripped chars=0 blocks=0
+2026-12-20T02:43:46.913Z [llm] [llm.prefix] mode=checkpoint reused=197/212 ttft_ms=158 prefill_ms=3 history=1
+2026-12-20T02:43:46.913Z [llm] [llm.gen] done id=11 tokens=11 think_tokens=0 tps=15.01 reason=eog
+2026-12-20T02:43:46.914Z [tts] [tts.in] raw="[playful:3] Hey there, friend!" normalized="playful:3 Hey there, friend!"
+2026-12-20T02:43:46.929Z [tts] speak start: "playful:3 Hey there, friend!"
+2026-12-20T02:43:48.146Z [harness] [harness] duplicate delivery ignored id=c179773462611594 cmd=wait_turn
+2026-12-20T02:43:48.639Z [tts] speak generation done: 26 chunks
+2026-12-20T02:43:49.582Z [tts] speak end
+2026-12-20T02:43:49.583Z [pipeline] [turn] end reason=complete rev=11
+2026-12-20T02:43:49.759Z [harness] [harness] done id=c179773462611594 cmd=wait_turn ok=true ms=2978.4
+2026-12-20T02:43:50.388Z [harness] [harness] cmd id=c179773463015170 cmd=state t=41809406.7
+2026-12-20T02:43:50.406Z [harness] [harness] done id=c179773463015170 cmd=state ok=true ms=17.7
+2026-12-20T02:43:51.782Z [harness] [harness] duplicate delivery ignored id=c179773463015170 cmd=state
+2026-12-20T02:43:52.522Z [harness] [harness] cmd id=c179773463213295 cmd=screenshot t=41811540.8
+2026-12-20T02:43:52.776Z [harness] [harness] done id=c179773463213295 cmd=screenshot ok=true ms=254.3
+2026-12-20T02:43:52.794Z [audio] [audio] interruption began
+2026-12-20T02:43:52.845Z [pipeline] [turn] end reason=interrupted audio=interruption hadTurn=false
+2026-12-20T02:43:54.396Z [harness] [harness] cmd id=c179773463329167 cmd=logs t=41813415.0
+2026-12-20T02:43:56.934Z [harness] [harness] done id=c179773463329167 cmd=logs ok=true ms=2537.4
+2026-12-20T02:43:56.959Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-20T02:43:57.038Z [audio] [audio] restart count=2 reason=interruption-ended running=true aecActive=false inputRate=0 ioBufferMs=10.0
+2026-12-20T02:43:57.039Z [audio] [audio] interruption ended restarted=true
+2026-12-20T02:43:57.041Z [pipeline] [audio] pipeline recovered ok=true state=idle
+2026-12-20T02:44:04.257Z [harness] [harness] cmd id=c17977346434035 cmd=reset_chat t=41823276.1
+2026-12-20T02:44:04.260Z [harness] [harness] done id=c17977346434035 cmd=reset_chat ok=true ms=2.1
+2026-12-20T02:44:05.025Z [harness] [harness] cmd id=c179773464415364 cmd=inject_transcript t=41824043.6
+2026-12-20T02:44:05.026Z [pipeline] [turn] begin rev=13
+2026-12-20T02:44:05.026Z [harness] [harness] done id=c179773464415364 cmd=inject_transcript ok=true ms=1.6
+2026-12-20T02:44:05.061Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-20T02:44:05.083Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-20T02:44:05.104Z [llm] [llm.prefill] chunks=1 tokens=226 ms=5 max_chunk_ms=4.7 n_ubatch=128 mode=checkpoint reused=197
+2026-12-20T02:44:06.354Z [tts] [tts] enter_background
+2026-12-20T02:44:06.355Z [tts] [tts] resign_active wasSpeaking=false
+2026-12-20T02:44:06.499Z [tts] [tts.in] raw="[thinking] Here are the English words for numbers from one to three hundred:" normalized="Here are the English words for numbers from one to three hundred:"
+2026-12-20T02:44:06.500Z [tts] [tts.in] skipped (app inactive)
+2026-12-20T02:44:06.735Z [llm] [llm.gen] decode_failed rc=-3 n_cur=247
+2026-12-20T02:44:06.748Z [llm] [think] stripped chars=0 blocks=0
+2026-12-20T02:44:06.748Z [llm] [llm.prefix] mode=checkpoint reused=197/226 ttft_ms=186 prefill_ms=5 history=1
+2026-12-20T02:44:06.748Z [llm] [llm.gen] done id=13 tokens=20 think_tokens=0 tps=12.01 reason=error
+2026-12-20T02:44:06.756Z [tts] [tts.in] raw="one two three hundred" normalized="one two three hundred"
+2026-12-20T02:44:06.756Z [tts] [tts.in] skipped (app inactive)
+2026-12-20T02:44:06.756Z [pipeline] [turn] end reason=complete rev=13
+2026-12-20T02:44:15.886Z [llm] [llm.local] reload ms=0 resident=true
+2026-12-20T02:44:15.886Z [tts] [tts] become_active
+2026-12-20T02:44:21.403Z [harness] [harness] cmd id=c179773466115731 cmd=reset_chat t=41840421.3
+2026-12-20T02:44:21.404Z [stt] STT listening stopped
+2026-12-20T02:44:21.406Z [harness] [harness] done id=c179773466115731 cmd=reset_chat ok=true ms=3.0
+2026-12-20T02:44:22.154Z [harness] [harness] cmd id=c17977346618404 cmd=inject_transcript t=41841172.1
+2026-12-20T02:44:22.154Z [pipeline] [turn] begin rev=15
+2026-12-20T02:44:22.154Z [harness] [harness] done id=c17977346618404 cmd=inject_transcript ok=true ms=0.6
+2026-12-20T02:44:22.186Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-20T02:44:22.195Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-20T02:44:22.203Z [llm] [llm.prefill] decode_failed rc=-3 chunk=1 tokens=212
+2026-12-20T02:44:22.205Z [llm] [llm.gen] failed id=15 error=Token decode failed
+2026-12-20T02:44:22.205Z [llm] [llm.gen] done id=15 tokens=0 think_tokens=0 tps=0.00 reason=error
+2026-12-20T02:44:22.205Z [pipeline] [llm.gen] stream failed: Token decode failed
+2026-12-20T02:44:22.205Z [pipeline] [turn] end reason=complete rev=15
+2026-12-20T02:44:22.910Z [harness] [harness] cmd id=c17977346621078 cmd=wait_turn t=41841928.9
+2026-12-20T02:44:23.221Z [harness] [harness] done id=c17977346621078 cmd=wait_turn ok=true ms=310.3
+2026-12-20T02:44:24.510Z [harness] [harness] cmd id=c179773466415132 cmd=state t=41843528.5
+2026-12-20T02:44:24.530Z [harness] [harness] done id=c179773466415132 cmd=state ok=true ms=20.4
+2026-12-20T02:44:25.258Z [harness] [harness] cmd id=c17977346647805 cmd=screenshot t=41844277.0
+2026-12-20T02:44:25.434Z [harness] [harness] done id=c17977346647805 cmd=screenshot ok=true ms=175.5
+2026-12-20T02:44:26.225Z [harness] [harness] cmd id=c17977346653204 cmd=logs t=41845243.6

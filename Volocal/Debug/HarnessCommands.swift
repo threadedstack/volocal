@@ -261,6 +261,33 @@ enum HarnessCommands {
             return try await HarnessCommands.recoveryReport(pipeline: pipeline, restarts0: restarts0,
                                                             stateBefore: stateBefore, stateDuring: stateDuring)
         }
+        // G1 #9: a REAL route change. `overrideOutputAudioPort` makes the OS itself post
+        // routeChangeNotification (reason .override); nothing is posted by the harness. Mid-speech use: run
+        // `inject_transcript` first, then this. `port`: speaker | none. Reports the route before/after.
+        h.register("route_override") { args in
+            let a = pipeline.sharedAudio
+            guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
+            let session = AVAudioSession.sharedInstance()
+            let port = (args["port"] as? String) ?? "speaker"
+            let toSpeaker = port == "speaker"
+            let routeBefore = session.currentRoute.outputs.map { $0.portType.rawValue }
+            let restarts0 = a.restartCount
+            let stateBefore = String(describing: pipeline.state)
+            if port == "receiver" {          // OS moves the output Speaker -> Receiver (category option change)
+                try session.setCategory(.playAndRecord, mode: .voiceChat, options: [])
+            } else if port == "restore" {    // back to the production category (speaker)
+                try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker])
+            } else {
+                try session.overrideOutputAudioPort(toSpeaker ? .speaker : .none)
+            }
+            try await Task.sleep(for: .milliseconds(300))
+            let stateDuring = String(describing: pipeline.state)
+            var report = try await HarnessCommands.recoveryReport(pipeline: pipeline, restarts0: restarts0,
+                                                                  stateBefore: stateBefore, stateDuring: stateDuring)
+            report["routeBefore"] = routeBefore
+            report["routeAfter"] = session.currentRoute.outputs.map { $0.portType.rawValue }
+            return report
+        }
         h.register("simulate_route_change") { args in
             let a = pipeline.sharedAudio
             guard pipeline.isReady else { throw HarnessError("pipeline not ready") }

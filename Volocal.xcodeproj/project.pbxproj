@@ -20,6 +20,7 @@
 		1AF07105709E859A67161390 /* UIActionRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF03D9010A834C3A7A06C1CF /* UIActionRegistry.swift */; };
 		1EFFE605E9B244E163BDB932 /* FileLogSink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E2F5D7DAEC3D35F3D35D496 /* FileLogSink.swift */; };
 		2243A968E58E91F9B959F116 /* LlamaSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 6C0A850F27C81DF8E1F70522 /* LlamaSwift */; };
+		2534C0AF808CD628E3B5A821 /* LLMBackgroundTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A39E1C6BA2D68B77FC48407A /* LLMBackgroundTests.swift */; };
 		2641CA1C31825ED3240FFBBF /* MetricsOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD55CD53C6E932FD238993AA /* MetricsOverlay.swift */; };
 		289F8C30ED24C336EDE238ED /* PromptFitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBF9BD5F45C22152DD7E6D0 /* PromptFitter.swift */; };
 		2AC33045AFEF65A7BF155EC7 /* HarnessCommandsGGUF.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD70D1BAECDB261DDC716D9E /* HarnessCommandsGGUF.swift */; };
@@ -37,6 +38,7 @@
 		57CDC8721D4682FA2D0ED0B1 /* LlamaContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24B70B1FC8CE2B5CA8BEAF0 /* LlamaContext.swift */; };
 		58023152D3B44F6ABB523DA1 /* MoodTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54068A365AE809D92BB7EFDE /* MoodTests.swift */; };
 		595A5C0A932DE8FEFD31BC12 /* Jinja in Frameworks */ = {isa = PBXBuildFile; productRef = B9D7E2AB9B952350FA3187D6 /* Jinja */; };
+		5F99040193BDBAD99334E113 /* InterrupterApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E72EFED539E6ADFAAC02827A /* InterrupterApp.swift */; };
 		5FAFDFCF4936514BD3015B10 /* VLNetHook.c in Sources */ = {isa = PBXBuildFile; fileRef = E23423CBAA4B4DE61EC399DB /* VLNetHook.c */; };
 		67A7C89C2248DBA23C6D8A67 /* VLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB2ED61869F7E562A17B067 /* VLog.swift */; };
 		67D8F6242E2132E787A5454D /* VLNetHookNW.c in Sources */ = {isa = PBXBuildFile; fileRef = 7E867699DBD1689B25A2430B /* VLNetHookNW.c */; };
@@ -124,6 +126,7 @@
 		3BBF9BD5F45C22152DD7E6D0 /* PromptFitter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptFitter.swift; sourceTree = "<group>"; };
 		3DBBC3B5ABF8DACAD69522E7 /* ThinkFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThinkFilter.swift; sourceTree = "<group>"; };
 		3E3EC62EA456657F072E5B76 /* UIRegistryCompletenessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIRegistryCompletenessTests.swift; sourceTree = "<group>"; };
+		3EC2203D0747416AA139CFC9 /* VolocalInterrupter.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = VolocalInterrupter.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		42764025F63B3B8F293AED07 /* HarnessSmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessSmokeTests.swift; sourceTree = "<group>"; };
 		49FA29075945CE1CC5E70E2D /* VolocalUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = VolocalUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5220ED54EFE6F8955C6D1EA5 /* MemoryBudget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryBudget.swift; sourceTree = "<group>"; };
@@ -153,6 +156,7 @@
 		9DD6980625CE43C39ACE505F /* Utf8StreamDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Utf8StreamDecoder.swift; sourceTree = "<group>"; };
 		9FFE3349DE0BC185B497A734 /* GGUFMetadataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GGUFMetadataTests.swift; sourceTree = "<group>"; };
 		A24B70B1FC8CE2B5CA8BEAF0 /* LlamaContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LlamaContext.swift; sourceTree = "<group>"; };
+		A39E1C6BA2D68B77FC48407A /* LLMBackgroundTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMBackgroundTests.swift; sourceTree = "<group>"; };
 		A4408CC461EA5D401B1481D1 /* control-manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "control-manifest.json"; sourceTree = "<group>"; };
 		A918218232116D40609D95E8 /* ChatTemplates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTemplates.swift; sourceTree = "<group>"; };
 		AC77483F6AEB10A964EC5435 /* AudioLevelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioLevelsTests.swift; sourceTree = "<group>"; };
@@ -181,6 +185,7 @@
 		DFE622895A6CE2CE706ED4F1 /* Volocal.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Volocal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E1023C6BAB7953FE8209D804 /* ThinkingPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThinkingPolicy.swift; sourceTree = "<group>"; };
 		E23423CBAA4B4DE61EC399DB /* VLNetHook.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = VLNetHook.c; sourceTree = "<group>"; };
+		E72EFED539E6ADFAAC02827A /* InterrupterApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterrupterApp.swift; sourceTree = "<group>"; };
 		E7D2BF27E6219829204357D8 /* TTSBackgroundTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TTSBackgroundTests.swift; sourceTree = "<group>"; };
 		F00A9006F1E3E1FB283DCE59 /* VolocalApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VolocalApp.swift; sourceTree = "<group>"; };
 		F42124AFAD76D1721B0F69AA /* STTManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = STTManager.swift; sourceTree = "<group>"; };
@@ -257,6 +262,7 @@
 				42764025F63B3B8F293AED07 /* HarnessSmokeTests.swift */,
 				375D23B18EB0AACD585A0C4C /* HarnessTests.swift */,
 				BD2C00B7B6578B334A33464F /* LlamaContextTests.swift */,
+				A39E1C6BA2D68B77FC48407A /* LLMBackgroundTests.swift */,
 				21899541BA04E0434DC17490 /* LocalProviderTests.swift */,
 				AF67AC9B2F73D73BD869325D /* MemoryBudgetTests.swift */,
 				B1E473030DC839CBB65C4CE3 /* MoodTagParserTests.swift */,
@@ -305,6 +311,7 @@
 		5FCBF96685D02E8F557BB59C = {
 			isa = PBXGroup;
 			children = (
+				B102456B2A430D9562368CF6 /* Interrupter */,
 				E0C0F140D85FD98F4070DD2E /* Volocal */,
 				3A4E495C432ACEBB322FC7BE /* VolocalTests */,
 				3E6638E725162AB9FC97FFDB /* VolocalUITests */,
@@ -338,6 +345,7 @@
 			isa = PBXGroup;
 			children = (
 				DFE622895A6CE2CE706ED4F1 /* Volocal.app */,
+				3EC2203D0747416AA139CFC9 /* VolocalInterrupter.app */,
 				B9673D2109409F44D9156E84 /* VolocalTests.xctest */,
 				49FA29075945CE1CC5E70E2D /* VolocalUITests.xctest */,
 			);
@@ -364,6 +372,15 @@
 				9DD6980625CE43C39ACE505F /* Utf8StreamDecoder.swift */,
 			);
 			path = LLM;
+			sourceTree = "<group>";
+		};
+		B102456B2A430D9562368CF6 /* Interrupter */ = {
+			isa = PBXGroup;
+			children = (
+				E72EFED539E6ADFAAC02827A /* InterrupterApp.swift */,
+			);
+			name = Interrupter;
+			path = Tools/Interrupter;
 			sourceTree = "<group>";
 		};
 		BED84AEB51F2519B677CF391 /* Face */ = {
@@ -486,6 +503,23 @@
 			productReference = DFE622895A6CE2CE706ED4F1 /* Volocal.app */;
 			productType = "com.apple.product-type.application";
 		};
+		698398E876880A97CAFBA620 /* VolocalInterrupter */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DBC26B23BA3D37A2AEBC5B63 /* Build configuration list for PBXNativeTarget "VolocalInterrupter" */;
+			buildPhases = (
+				168E91AC9EC93C6110C19E23 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = VolocalInterrupter;
+			packageProductDependencies = (
+			);
+			productName = VolocalInterrupter;
+			productReference = 3EC2203D0747416AA139CFC9 /* VolocalInterrupter.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -505,6 +539,10 @@
 						TestTargetID = 4B0D3CFCE1420835E634B20E;
 					};
 					4B0D3CFCE1420835E634B20E = {
+						DevelopmentTeam = 592V279XBW;
+						ProvisioningStyle = Automatic;
+					};
+					698398E876880A97CAFBA620 = {
 						DevelopmentTeam = 592V279XBW;
 						ProvisioningStyle = Automatic;
 					};
@@ -532,6 +570,7 @@
 				4B0D3CFCE1420835E634B20E /* Volocal */,
 				23BE96F60263467045089EE6 /* VolocalTests */,
 				2F575628A2F77F7686FE2629 /* VolocalUITests */,
+				698398E876880A97CAFBA620 /* VolocalInterrupter */,
 			);
 		};
 /* End PBXProject section */
@@ -557,6 +596,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		168E91AC9EC93C6110C19E23 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5F99040193BDBAD99334E113 /* InterrupterApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		51B62099F167A51CA8FB6CDC /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -566,6 +613,7 @@
 				1A59CBF549D34D8B7ECFB7A6 /* GGUFMetadataTests.swift in Sources */,
 				9B340A8893C6939273E949B4 /* HarnessSmokeTests.swift in Sources */,
 				E613002C08566AB23005318C /* HarnessTests.swift in Sources */,
+				2534C0AF808CD628E3B5A821 /* LLMBackgroundTests.swift in Sources */,
 				7832D68A4BEF38383544B1BD /* LlamaContextTests.swift in Sources */,
 				97A65F05AE7878272BF3CD61 /* LocalProviderTests.swift in Sources */,
 				10835AB7194CE8CCCE852EF9 /* MemoryBudgetTests.swift in Sources */,
@@ -732,6 +780,26 @@
 			};
 			name = Debug;
 		};
+		33629BAE522935547FB25A8E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 592V279XBW;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Interrupter;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.threadedstack.volocal.interrupter;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
 		3F2B9DF191C347F47CA0A2DA /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -750,6 +818,46 @@
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Volocal.app/Volocal";
 			};
 			name = Debug;
+		};
+		63E9CC036B377C6631267351 /* Perf */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 592V279XBW;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Interrupter;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.threadedstack.volocal.interrupter;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Perf;
+		};
+		6AB243B9763A4E3837588940 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 592V279XBW;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Interrupter;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.threadedstack.volocal.interrupter;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
 		};
 		6C1A4D98F1D92654D49C7DF8 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -1057,6 +1165,16 @@
 				3F2B9DF191C347F47CA0A2DA /* Debug */,
 				F9483BA71B59F4EE638F48EB /* Perf */,
 				A1542A5FD0CF1AE819F67FCA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DBC26B23BA3D37A2AEBC5B63 /* Build configuration list for PBXNativeTarget "VolocalInterrupter" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				33629BAE522935547FB25A8E /* Debug */,
+				63E9CC036B377C6631267351 /* Perf */,
+				6AB243B9763A4E3837588940 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

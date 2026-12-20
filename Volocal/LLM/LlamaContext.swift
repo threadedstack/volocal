@@ -99,6 +99,12 @@ final class LlamaCancelState: @unchecked Sendable {
         cond.lock(); suspended = false; aborted = false; cancelAt = 0; cond.unlock()
     }
 
+    /// A real `llama_decode` failure (not a cancel). After the OS denied GPU access (decode submitted while the
+    /// app was backgrounded) the Metal context keeps failing, so the provider rebuilds it (G1 #9).
+    private var failed = false
+    func markFailed() { cond.lock(); failed = true; cond.unlock() }
+    var hasFailed: Bool { cond.lock(); defer { cond.unlock() }; return failed }
+
     var isSuspended: Bool { cond.lock(); defer { cond.unlock() }; return suspended }
 
     /// Milliseconds since `abort()` (0 when not aborted).
@@ -687,6 +693,7 @@ actor LlamaContext {
             }
             guard rc >= 0 else {
                 prefixValid = false
+                cancelState.markFailed()
                 logger.error("[llm.prefill] decode_failed rc=\(rc) chunk=\(chunks) tokens=\(total)")
                 throw LlamaContextError.decodeFailed
             }
@@ -809,6 +816,7 @@ actor LlamaContext {
             // Aborted (2) or any failure while a cancel/background abort is pending is a cancel, never decodeFailed.
             if rc == 2 || cancelState.isAborted { stop(.cancel) } else {
                 logger.error("[llm.gen] decode_failed rc=\(rc) n_cur=\(nCur)")
+                cancelState.markFailed()
                 stop(.error)
             }
             return nil

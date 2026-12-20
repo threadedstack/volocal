@@ -520,7 +520,7 @@ final class SharedAudioEngine: ObservableObject {
             engineWentDown(reason: "route-change")
             scheduleRestart(reason: "route-change")
         default:
-            break
+            logger.info("[audio] route notification reason=\(reason.rawValue) (no recovery needed)")
         }
     }
 

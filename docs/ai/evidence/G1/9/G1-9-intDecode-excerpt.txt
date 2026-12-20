@@ -1,0 +1,31 @@
+1:2026-12-20T02:47:21.236Z [llm] [llm.local] reload ms=0 resident=true
+2:2026-12-20T02:47:21.236Z [tts] [tts] become_active
+7:2026-12-20T02:47:27.382Z [pipeline] [turn] begin rev=4
+18:2026-12-20T02:47:28.495Z [llm] [llm.gen] done id=4 tokens=15 think_tokens=0 tps=13.91 reason=eog
+26:2026-12-20T02:47:33.247Z [pipeline] [turn] end reason=complete rev=4
+38:2026-12-20T02:47:40.119Z [pipeline] [turn] begin rev=6
+43:2026-12-20T02:47:41.430Z [llm] [llm.gen] resign_active abort_wait_ms=0.0 idle=true generating=true id=6
+44:2026-12-20T02:47:41.431Z [pipeline] [turn] end reason=interrupted rev=7
+45:2026-12-20T02:47:41.431Z [tts] [tts] enter_background
+46:2026-12-20T02:47:41.431Z [tts] [tts] resign_active wasSpeaking=false
+48:2026-12-20T02:47:41.538Z [llm] [llm.gen] done id=6 tokens=15 think_tokens=0 tps=10.90 reason=cancel
+49:2026-12-20T02:47:50.974Z [llm] [llm.local] reload ms=0 resident=true
+50:2026-12-20T02:47:50.974Z [tts] [tts] become_active
+55:2026-12-20T02:47:57.367Z [pipeline] [turn] begin rev=9
+65:2026-12-20T02:47:58.734Z [llm] [llm.gen] done id=9 tokens=16 think_tokens=0 tps=12.08 reason=eog
+72:2026-12-20T02:48:02.195Z [pipeline] [turn] end reason=complete rev=9
+85:2026-12-20T02:48:14.501Z [pipeline] [turn] begin rev=11
+92:2026-12-20T02:48:14.927Z [llm] [llm.gen] done id=11 tokens=4 think_tokens=0 tps=10.15 reason=eog
+95:2026-12-20T02:48:16.220Z [audio] [audio] interruption began
+96:2026-12-20T02:48:16.227Z [pipeline] [turn] end reason=interrupted audio=interruption hadTurn=true
+99:2026-12-20T02:48:16.357Z [llm] [llm.gen] resign_active abort_wait_ms=0.0 idle=true generating=false id=11
+100:2026-12-20T02:48:16.357Z [tts] [tts] enter_background
+101:2026-12-20T02:48:16.357Z [tts] [tts] resign_active wasSpeaking=false
+102:2026-12-20T02:48:25.347Z [llm] [llm.local] reload ms=0 resident=true
+103:2026-12-20T02:48:25.347Z [tts] [tts] become_active
+105:2026-12-20T02:48:25.457Z [audio] [audio] restart count=1 reason=interruption-ended running=true aecActive=false inputRate=0 ioBufferMs=10.0
+106:2026-12-20T02:48:25.457Z [audio] [audio] interruption ended restarted=true
+107:2026-12-20T02:48:25.457Z [pipeline] [audio] pipeline recovered ok=true state=idle
+111:2026-12-20T02:48:31.659Z [pipeline] [turn] begin rev=13
+121:2026-12-20T02:48:32.637Z [llm] [llm.gen] done id=13 tokens=13 think_tokens=0 tps=14.07 reason=eog
+126:2026-12-20T02:48:36.196Z [pipeline] [turn] end reason=complete rev=13

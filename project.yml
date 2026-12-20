@@ -117,6 +117,21 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: Volocal
 
+  VolocalInterrupter:
+    type: application
+    platform: iOS
+    sources:
+      - path: Tools/Interrupter
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.threadedstack.volocal.interrupter
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: 592V279XBW
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Interrupter
+        TARGETED_DEVICE_FAMILY: 1
+
 schemes:
   Volocal:
     build:

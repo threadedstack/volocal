@@ -116,6 +116,10 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
     private(set) var ggufMeta: GGUFMetadata?
     private(set) var templateSelection: TemplateSelection?
     private var loadedPath: String?
+    private var lastLoadOptions: LlamaLoadOptions?
+    private var rebuildTask: Task<Void, Never>?
+    /// Contexts rebuilt after a failed decode (harness/tests).
+    private(set) var rebuildCount = 0
     /// Stop strings in force (template + EOS), `[tmpl]` log and `state.llm`.
     var stopWords: [String] { StopWords.collect(template: template) }
     /// Think-block characters removed from the last turn (`[think] stripped chars=`).
@@ -129,7 +133,13 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
             MainActor.assumeIsolated { self?.willResignActive() }
         })
         observers.append(nc.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.isBackgrounded = true }
+            // Backgrounding can arrive WITHOUT a willResignActive (a system overlay holds the scene at
+            // foreground-inactive): GPU work submitted after this point fails, so abort the decode now (G1 #9).
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.isBackgrounded = true
+                if !self.isInactive { self.willResignActive() }
+            }
         })
         // Returning to the foreground ends the background state even when the scene never reached `active`
         // (a system overlay can hold it at foreground-inactive); otherwise every later turn is skipped.
@@ -240,6 +250,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
             throw CancellationError()
         }
         llamaContext = created
+        lastLoadOptions = opts
         if loadedPath != path { autoTemplate = true }   // a user-chosen preset belongs to the previous model
         ggufMeta = meta
         loadedPath = path
@@ -312,9 +323,39 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         if wasGenerating { onInterrupted?() }
     }
 
+    /// Recreates the llama context when a decode failed (the OS had revoked GPU access, which leaves the Metal
+    /// context failing every later decode). Same weights/options; the template and metadata are kept. Never goes
+    /// through `stopGeneration` (it would cancel the turn that is asking for the rebuild). Safe to call often.
+    func rebuildContextIfFailed() async {
+        if let t = rebuildTask { await t.value; return }
+        guard let old = llamaContext, old.cancelState.hasFailed, !isInactive,
+              let path = loadedPath, let opts = lastLoadOptions else { return }
+        let task = Task { @MainActor in
+            let t0 = CFAbsoluteTimeGetCurrent()
+            logger.warning("[llm.local] rebuild after decode failure path=\((path as NSString).lastPathComponent)")
+            self.llamaContext = nil           // frees the weights before the new context exists
+            try? await Task.sleep(for: .milliseconds(150))
+            do {
+                let created = try await Task.detached { try LlamaContext.create(path: path, options: opts) }.value
+                created.cancelState.resume()
+                self.llamaContext = created
+                self.prefixTurns = []
+                self.rebuildCount += 1
+                logger.info("[llm.local] rebuild ok ms=\(String(format: "%.0f", (CFAbsoluteTimeGetCurrent() - t0) * 1000)) count=\(self.rebuildCount)")
+            } catch {
+                self.error = "Model rebuild failed: \(error.localizedDescription)"
+                logger.error("[llm.local] rebuild failed: \(error.localizedDescription)")
+            }
+        }
+        rebuildTask = task
+        await task.value
+        rebuildTask = nil
+    }
+
     func didBecomeActive() {
         isInactive = false
         llamaContext?.cancelState.resume()
+        if llamaContext?.cancelState.hasFailed == true { Task { @MainActor in await self.rebuildContextIfFailed() } }
         guard isBackgrounded else { return }
         isBackgrounded = false
         // The model stays resident until D05 adds unload-on-background, so "reload" costs nothing.
@@ -381,6 +422,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         var failure: Error?
         defer { if let failure { continuation.finish(throwing: failure) } else { continuation.finish() } }
         guard seq == turnSeq else { return }   // superseded before it started
+        await rebuildContextIfFailed()
+        guard seq == turnSeq else { return }
         guard let ctx = llamaContext else { return }
         guard !isBackgrounded, !isInactive else {
             logger.warning("[llm.gen] skipped id=\(seq) reason=\(isInactive ? "inactive" : "backgrounded")")

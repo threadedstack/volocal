@@ -1,0 +1,132 @@
+2026-12-20T02:51:44.273Z [prompt] [prompt] composed persona=Default chars=772
+2026-12-20T02:51:44.293Z [tts] [tts] become_active
+2026-12-20T02:51:44.317Z [harness] [harness] started launch=20261219-195144-4385 root=/var/mobile/Containers/Data/Application/F43A73AE-6BCA-4FB6-B445-8224716C4DA4/Documents/harness
+2026-12-20T02:51:44.322Z [settings] [settings] loaded v=1 migratedFrom=none path=settings.json apiKeySet=false
+2026-12-20T02:51:44.322Z [settings] [settings] applied model=Qwen_Qwen3.5-2B-Q4_K_S.gguf ctx=false sampling=false voice=alba
+2026-12-20T02:51:44.324Z [settings] [settings] sentinel begin model=Qwen_Qwen3.5-2B-Q4_K_S.gguf staleLaunches=0
+2026-12-20T02:51:44.327Z [audio] [audio] mic permission=granted
+2026-12-20T02:51:44.334Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-20T02:51:44.368Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-20T02:51:44.441Z [audio] [audio] restart count=0 reason=start running=true aecActive=false inputRate=0 ioBufferMs=10.0
+2026-12-20T02:51:44.441Z [audio] [audio] SharedAudioEngine started (TTS ready)
+2026-12-20T02:51:44.441Z [metrics] [STT (Parakeet EOU)] loading... snapshot: 11.4 MB
+2026-12-20T02:51:44.449Z [audio] [audio] route notification reason=3 (no recovery needed)
+2026-12-20T02:51:44.466Z [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/F43A73AE-6BCA-4FB6-B445-8224716C4DA4/Documents/models/parakeet-eou-streaming/320ms...
+2026-12-20T02:51:44.524Z [harness] [harness] cmd id=c179773510429481 cmd=wait_ready t=42283543.0
+2026-12-20T02:51:45.805Z [harness] [harness] duplicate delivery ignored id=c179773510429481 cmd=wait_ready
+2026-12-20T02:52:53.224Z [stt] Parakeet EOU ready
+2026-12-20T02:52:53.224Z [mem] [mem] component=stt delta_mb=113.0 footprint_mb=124.3
+2026-12-20T02:52:53.224Z [metrics] [STT (Parakeet EOU)] loaded. delta: 113.0 MB, total app: 124.3 MB
+2026-12-20T02:53:01.018Z [tts] TTS warmup: running dummy generation...
+2026-12-20T02:53:01.479Z [tts] TTS warmup done
+2026-12-20T02:53:01.479Z [mem] [mem] component=tts delta_mb=317.7 footprint_mb=442.0
+2026-12-20T02:53:01.479Z [metrics] [LLM (llama.cpp)] loading... snapshot: 442.0 MB
+2026-12-20T02:53:01.491Z [sentinel] [sentinel] clean launch=140
+2026-12-20T02:53:01.494Z [sentinel] [sentinel] begin op=loading path=Qwen_Qwen3.5-2B-Q4_K_S.gguf
+2026-12-20T02:53:03.785Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=45.6
+2026-12-20T02:53:03.803Z [gguf] [gguf] template selected id=gguf source=jinja rejected=[] markers=2
+2026-12-20T02:53:03.803Z [gguf] [gguf] think derived kwarg=enable_thinking off_tail="\n</think>\n\n" on_tail=""
+2026-12-20T02:53:03.806Z [llm] [tmpl] auto id=gguf source=jinja ok=true thinking_policy=templateKwarg("enable_thinking")
+2026-12-20T02:53:03.806Z [llm] [llm.local] load ms=2320 footprint=568 arch=qwen35 recurrent=true prefix_reuse=false contexts=1
+2026-12-20T02:53:03.806Z [mem] [mem] component=llm delta_mb=126.0 footprint_mb=568.0
+2026-12-20T02:53:03.811Z [llm] [prompt] tokens=189 instr_tokens=143
+2026-12-20T02:53:03.811Z [metrics] [LLM (llama.cpp)] loaded. delta: 126.0 MB, total app: 568.0 MB
+2026-12-20T02:53:03.811Z [pipeline] [mem] boot_order=stt,tts,llm coreml_first=true
+2026-12-20T02:53:03.811Z [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1255.7
+2026-12-20T02:53:03.811Z [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=568.0 footprint_mb=568.0 available_mb=3528.0
+2026-12-20T02:53:03.812Z [settings] [settings] sentinel cleared
+2026-12-20T02:53:03.814Z [harness] [harness] done id=c179773510429481 cmd=wait_ready ok=true ms=79289.7
+2026-12-20T02:53:04.859Z [harness] [harness] cmd id=c179773518413765 cmd=reset_chat t=42363877.2
+2026-12-20T02:53:04.861Z [harness] [harness] done id=c179773518413765 cmd=reset_chat ok=true ms=2.0
+2026-12-20T02:53:05.623Z [harness] [harness] cmd id=c17977351858255 cmd=inject_transcript t=42364641.9
+2026-12-20T02:53:05.625Z [pipeline] [turn] begin rev=1
+2026-12-20T02:53:05.625Z [harness] [harness] done id=c17977351858255 cmd=inject_transcript ok=true ms=2.2
+2026-12-20T02:53:05.662Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-20T02:53:05.676Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-20T02:53:06.343Z [llm] [llm.prefix] snapshot kind=system tokens=197 mb=21.6 ms=282.1
+2026-12-20T02:53:06.350Z [llm] [llm.prefill] chunks=3 tokens=221 ms=672 max_chunk_ms=373.5 n_ubatch=128 mode=full reused=0
+2026-12-20T02:53:10.444Z [harness] [harness] cmd id=c17977351905472 cmd=route_override t=42369462.9
+2026-12-20T02:53:10.635Z [audio] [audio] route notification reason=3 (no recovery needed)
+2026-12-20T02:53:10.843Z [audio] [audio] engine configuration change
+2026-12-20T02:53:10.845Z [pipeline] [turn] end reason=interrupted audio=config-change hadTurn=true
+2026-12-20T02:53:11.024Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-20T02:53:11.050Z [audio] [audio] restart count=1 reason=config-change running=true aecActive=false inputRate=0 ioBufferMs=10.0
+2026-12-20T02:53:11.050Z [pipeline] [audio] pipeline recovered ok=true state=idle
+2026-12-20T02:53:11.257Z [llm] [llm.gen] cancel_to_return_ms=412.3 tokens=49
+2026-12-20T02:53:11.258Z [llm] [llm.gen] done id=1 tokens=48 think_tokens=0 tps=8.60 reason=cancel
+2026-12-20T02:53:12.826Z [harness] [harness] done id=c17977351905472 cmd=route_override ok=true ms=2382.1
+2026-12-20T02:53:13.577Z [harness] [harness] cmd id=c179773519326795 cmd=route_override t=42372596.0
+2026-12-20T02:53:13.785Z [audio] [audio] route notification reason=3 (no recovery needed)
+2026-12-20T02:53:13.900Z [audio] [audio] engine configuration change
+2026-12-20T02:53:13.965Z [pipeline] [turn] end reason=interrupted audio=config-change hadTurn=false
+2026-12-20T02:53:14.126Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-20T02:53:14.144Z [audio] [audio] restart count=2 reason=config-change running=true aecActive=false inputRate=0 ioBufferMs=10.0
+2026-12-20T02:53:14.144Z [pipeline] [audio] pipeline recovered ok=true state=idle
+2026-12-20T02:53:15.907Z [harness] [harness] done id=c179773519326795 cmd=route_override ok=true ms=2329.4
+2026-12-20T02:53:16.788Z [harness] [harness] cmd id=c179773519617168 cmd=logs t=42375806.5
+2026-12-20T02:53:18.635Z [harness] [harness] done id=c179773519617168 cmd=logs ok=true ms=1847.6
+2026-12-20T02:53:25.786Z [harness] [harness] cmd id=c17977352057057 cmd=reset_chat t=42384804.7
+2026-12-20T02:53:25.787Z [harness] [harness] done id=c17977352057057 cmd=reset_chat ok=true ms=0.7
+2026-12-20T02:53:26.557Z [harness] [harness] cmd id=c179773520615660 cmd=inject_transcript t=42385575.6
+2026-12-20T02:53:26.558Z [pipeline] [turn] begin rev=4
+2026-12-20T02:53:26.558Z [harness] [harness] done id=c179773520615660 cmd=inject_transcript ok=true ms=0.9
+2026-12-20T02:53:26.592Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-20T02:53:26.600Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-20T02:53:26.609Z [llm] [llm.prefill] chunks=1 tokens=221 ms=4 max_chunk_ms=3.9 n_ubatch=128 mode=checkpoint reused=197
+2026-12-20T02:53:28.156Z [tts] [tts.in] raw="[mood:curious:3] Oh, a dragon story sounds like the perfect adventure to fill up a long day!" normalized="Oh, a dragon story sounds like the perfect adventure to fill up a long day!"
+2026-12-20T02:53:28.162Z [tts] speak start: "Oh, a dragon story sounds like the perfect adventure to fill up a long day!"
+2026-12-20T02:53:28.162Z [metrics] [TTS (PocketTTS)] loading... snapshot: 604.6 MB
+2026-12-20T02:53:29.547Z [metrics] [TTS (PocketTTS)] loaded. delta: 40.0 MB, total app: 644.6 MB
+2026-12-20T02:53:34.451Z [harness] [harness] cmd id=c179773521418328 cmd=route_override t=42393469.9
+2026-12-20T02:53:34.577Z [audio] [audio] route notification reason=3 (no recovery needed)
+2026-12-20T02:53:34.655Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-20T02:53:34.676Z [audio] [audio] restart count=3 reason=schedule-while-down running=true aecActive=false inputRate=0 ioBufferMs=10.0
+2026-12-20T02:53:34.890Z [tts] speak generation done: 61 chunks
+2026-12-20T02:53:34.979Z [tts] speak end
+2026-12-20T02:53:34.980Z [tts] [tts.in] raw="I have been dreaming of ancient legends for so long, and it would be such a thrill to hear one so detailed and wonderful!" normalized="I have been dreaming of ancient legends for so long, and it would be such a thrill to hear one so detailed and wonderful!"
+2026-12-20T02:53:34.980Z [tts] speak start: "I have been dreaming of ancient legends for so long, and it would be such a thrill to hear one so detailed and wonderful!"
+2026-12-20T02:53:36.663Z [harness] [harness] done id=c179773521418328 cmd=route_override ok=true ms=2211.7
+2026-12-20T02:53:37.517Z [harness] [harness] cmd id=c17977352176883 cmd=route_override t=42396535.5
+2026-12-20T02:53:37.724Z [audio] [audio] route notification reason=3 (no recovery needed)
+2026-12-20T02:53:37.973Z [audio] [audio] engine configuration change
+2026-12-20T02:53:37.976Z [pipeline] [turn] end reason=interrupted audio=config-change hadTurn=true
+2026-12-20T02:53:37.977Z [tts] speak generation done: 0 chunks
+2026-12-20T02:53:37.977Z [tts] speak end
+2026-12-20T02:53:38.131Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-20T02:53:38.151Z [audio] [audio] restart count=4 reason=config-change running=true aecActive=false inputRate=0 ioBufferMs=10.0
+2026-12-20T02:53:38.152Z [pipeline] [audio] pipeline recovered ok=true state=idle
+2026-12-20T02:53:38.161Z [llm] [llm.gen] cancel_to_return_ms=185.0 tokens=117
+2026-12-20T02:53:38.162Z [llm] [llm.gen] done id=4 tokens=116 think_tokens=0 tps=10.03 reason=cancel
+2026-12-20T02:53:38.895Z [harness] [harness] duplicate delivery ignored id=c17977352176883 cmd=route_override
+2026-12-20T02:53:39.899Z [harness] [harness] done id=c17977352176883 cmd=route_override ok=true ms=2382.2
+2026-12-20T02:53:40.528Z [harness] [harness] cmd id=c179773522025481 cmd=reset_chat t=42399546.6
+2026-12-20T02:53:40.528Z [harness] [harness] done id=c179773522025481 cmd=reset_chat ok=true ms=0.5
+2026-12-20T02:53:41.834Z [harness] [harness] duplicate delivery ignored id=c179773522025481 cmd=reset_chat
+2026-12-20T02:53:43.263Z [harness] [harness] duplicate delivery ignored id=c179773522025481 cmd=reset_chat
+2026-12-20T02:53:44.055Z [harness] [harness] cmd id=c179773522327240 cmd=inject_transcript t=42403073.9
+2026-12-20T02:53:44.056Z [pipeline] [turn] begin rev=6
+2026-12-20T02:53:44.056Z [harness] [harness] done id=c179773522327240 cmd=inject_transcript ok=true ms=1.0
+2026-12-20T02:53:44.104Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-20T02:53:44.114Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-20T02:53:44.121Z [llm] [llm.prefill] chunks=1 tokens=212 ms=4 max_chunk_ms=3.6 n_ubatch=128 mode=checkpoint reused=197
+2026-12-20T02:53:44.638Z [tts] [tts.in] raw="[warm:" normalized="warm:"
+2026-12-20T02:53:44.638Z [tts] speak start: "warm:"
+2026-12-20T02:53:45.044Z [harness] [harness] cmd id=c179773522419913 cmd=wait_turn t=42404062.2
+2026-12-20T02:53:45.409Z [llm] [think] stripped chars=0 blocks=0
+2026-12-20T02:53:45.409Z [llm] [llm.prefix] mode=checkpoint reused=197/212 ttft_ms=309 prefill_ms=4 history=1
+2026-12-20T02:53:45.409Z [llm] [llm.gen] done id=6 tokens=12 think_tokens=0 tps=9.26 reason=eog
+2026-12-20T02:53:45.858Z [tts] speak generation done: 8 chunks
+2026-12-20T02:53:46.159Z [tts] speak end
+2026-12-20T02:53:46.161Z [tts] [tts.in] raw="happy] Hey there!" normalized="happy Hey there!"
+2026-12-20T02:53:46.161Z [tts] speak start: "happy Hey there!"
+2026-12-20T02:53:47.279Z [tts] speak generation done: 15 chunks
+2026-12-20T02:53:47.815Z [tts] speak end
+2026-12-20T02:53:47.816Z [tts] [tts.in] raw="How are things?" normalized="How are things?"
+2026-12-20T02:53:47.816Z [tts] speak start: "How are things?"
+2026-12-20T02:53:48.823Z [tts] speak generation done: 13 chunks
+2026-12-20T02:53:49.294Z [tts] speak end
+2026-12-20T02:53:49.295Z [pipeline] [turn] end reason=complete rev=6
+2026-12-20T02:53:49.479Z [harness] [harness] done id=c179773522419913 cmd=wait_turn ok=true ms=4435.0
+2026-12-20T02:53:50.554Z [harness] [harness] cmd id=c179773523018463 cmd=screenshot t=42409572.9
+2026-12-20T02:53:50.750Z [harness] [harness] done id=c179773523018463 cmd=screenshot ok=true ms=195.5
+2026-12-20T02:53:51.627Z [harness] [harness] cmd id=c179773523115680 cmd=logs t=42410645.2

@@ -1,0 +1,12 @@
+2:2026-12-20T02:46:05.164Z [tts] [tts] become_active
+40:2026-12-20T02:47:10.339Z [pipeline] [turn] begin rev=1
+46:2026-12-20T02:47:11.687Z [llm] [llm.gen] resign_active abort_wait_ms=0.0 idle=true generating=true id=1
+47:2026-12-20T02:47:11.690Z [pipeline] [turn] end reason=interrupted rev=2
+48:2026-12-20T02:47:11.690Z [tts] [tts] enter_background
+49:2026-12-20T02:47:11.691Z [tts] [tts] resign_active wasSpeaking=false
+51:2026-12-20T02:47:11.822Z [llm] [llm.gen] done id=1 tokens=6 think_tokens=0 tps=4.19 reason=cancel
+52:2026-12-20T02:47:21.236Z [llm] [llm.local] reload ms=0 resident=true
+53:2026-12-20T02:47:21.236Z [tts] [tts] become_active
+58:2026-12-20T02:47:27.382Z [pipeline] [turn] begin rev=4
+69:2026-12-20T02:47:28.495Z [llm] [llm.gen] done id=4 tokens=15 think_tokens=0 tps=13.91 reason=eog
+77:2026-12-20T02:47:33.247Z [pipeline] [turn] end reason=complete rev=4

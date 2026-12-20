@@ -1,0 +1,68 @@
+2026-12-20T02:40:54.730Z [prompt] [prompt] composed persona=Default chars=772
+2026-12-20T02:40:54.740Z [tts] [tts] become_active
+2026-12-20T02:40:54.761Z [harness] [harness] started launch=20261219-194054-6717 root=/var/mobile/Containers/Data/Application/4407F75D-E14D-428C-8D4F-E3BAFAEF40F6/Documents/harness
+2026-12-20T02:40:54.763Z [settings] [settings] loaded v=1 migratedFrom=none path=settings.json apiKeySet=false
+2026-12-20T02:40:54.763Z [settings] [settings] applied model=Qwen_Qwen3.5-2B-Q4_K_S.gguf ctx=false sampling=false voice=alba
+2026-12-20T02:40:54.764Z [settings] [settings] sentinel begin model=Qwen_Qwen3.5-2B-Q4_K_S.gguf staleLaunches=0
+2026-12-20T02:40:54.768Z [audio] [audio] mic permission=granted
+2026-12-20T02:40:54.775Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-20T02:40:54.800Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-20T02:40:54.871Z [audio] [audio] restart count=0 reason=start running=true aecActive=false inputRate=0 ioBufferMs=10.0
+2026-12-20T02:40:54.871Z [audio] [audio] SharedAudioEngine started (TTS ready)
+2026-12-20T02:40:54.871Z [metrics] [STT (Parakeet EOU)] loading... snapshot: 11.6 MB
+2026-12-20T02:40:54.888Z [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/4407F75D-E14D-428C-8D4F-E3BAFAEF40F6/Documents/models/parakeet-eou-streaming/320ms...
+2026-12-20T02:41:01.660Z [harness] [harness] cmd id=c1797734461554 cmd=wait_ready t=41640678.3
+2026-12-20T02:41:47.396Z [stt] Parakeet EOU ready
+2026-12-20T02:41:47.396Z [mem] [mem] component=stt delta_mb=113.2 footprint_mb=124.7
+2026-12-20T02:41:47.396Z [metrics] [STT (Parakeet EOU)] loaded. delta: 113.2 MB, total app: 124.7 MB
+2026-12-20T02:41:55.967Z [tts] TTS warmup: running dummy generation...
+2026-12-20T02:41:56.620Z [tts] TTS warmup done
+2026-12-20T02:41:56.621Z [mem] [mem] component=tts delta_mb=322.7 footprint_mb=447.5
+2026-12-20T02:41:56.621Z [metrics] [LLM (llama.cpp)] loading... snapshot: 447.5 MB
+2026-12-20T02:41:56.637Z [sentinel] [sentinel] clean launch=136
+2026-12-20T02:41:56.639Z [sentinel] [sentinel] begin op=loading path=Qwen_Qwen3.5-2B-Q4_K_S.gguf
+2026-12-20T02:42:03.554Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=45.3
+2026-12-20T02:42:03.672Z [gguf] [gguf] template selected id=gguf source=jinja rejected=[] markers=2
+2026-12-20T02:42:03.672Z [gguf] [gguf] think derived kwarg=enable_thinking off_tail="\n</think>\n\n" on_tail=""
+2026-12-20T02:42:03.691Z [llm] [tmpl] auto id=gguf source=jinja ok=true thinking_policy=templateKwarg("enable_thinking")
+2026-12-20T02:42:03.691Z [llm] [llm.local] load ms=7061 footprint=567 arch=qwen35 recurrent=true prefix_reuse=false contexts=1
+2026-12-20T02:42:03.691Z [mem] [mem] component=llm delta_mb=119.1 footprint_mb=566.6
+2026-12-20T02:42:03.696Z [llm] [prompt] tokens=189 instr_tokens=143
+2026-12-20T02:42:03.696Z [metrics] [LLM (llama.cpp)] loaded. delta: 119.1 MB, total app: 566.6 MB
+2026-12-20T02:42:03.696Z [pipeline] [mem] boot_order=stt,tts,llm coreml_first=true
+2026-12-20T02:42:03.696Z [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1255.7
+2026-12-20T02:42:03.701Z [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=566.6 footprint_mb=566.6 available_mb=3529.4
+2026-12-20T02:42:03.702Z [settings] [settings] sentinel cleared
+2026-12-20T02:42:04.857Z [harness] [harness] done id=c1797734461554 cmd=wait_ready ok=true ms=63197.2
+2026-12-20T02:42:06.072Z [harness] [harness] cmd id=c179773452514087 cmd=reset_chat t=41705091.1
+2026-12-20T02:42:06.074Z [harness] [harness] done id=c179773452514087 cmd=reset_chat ok=true ms=1.3
+2026-12-20T02:42:06.727Z [harness] [harness] cmd id=c17977345266760 cmd=inject_transcript t=41705745.8
+2026-12-20T02:42:06.729Z [pipeline] [turn] begin rev=1
+2026-12-20T02:42:06.729Z [harness] [harness] done id=c17977345266760 cmd=inject_transcript ok=true ms=2.1
+2026-12-20T02:42:06.766Z [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+2026-12-20T02:42:06.781Z [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+2026-12-20T02:42:07.419Z [llm] [llm.prefix] snapshot kind=system tokens=197 mb=21.6 ms=261.4
+2026-12-20T02:42:07.432Z [llm] [llm.prefill] chunks=3 tokens=221 ms=650 max_chunk_ms=364.2 n_ubatch=128 mode=full reused=0
+2026-12-20T02:42:08.109Z [harness] [harness] duplicate delivery ignored id=c17977345266760 cmd=inject_transcript
+2026-12-20T02:42:08.515Z [tts] [tts.in] raw="[mood:curious:3] Oh my, you want a dragon story?" normalized="Oh my, you want a dragon story?"
+2026-12-20T02:42:08.515Z [tts] speak start: "Oh my, you want a dragon story?"
+2026-12-20T02:42:08.515Z [metrics] [TTS (PocketTTS)] loading... snapshot: 602.7 MB
+2026-12-20T02:42:09.153Z [metrics] [TTS (PocketTTS)] loaded. delta: 37.8 MB, total app: 640.5 MB
+2026-12-20T02:42:12.516Z [audio] [audio] interruption began
+2026-12-20T02:42:12.621Z [pipeline] [turn] end reason=interrupted audio=interruption hadTurn=true
+2026-12-20T02:42:12.621Z [tts] speak generation done: 27 chunks
+2026-12-20T02:42:12.621Z [tts] speak end
+2026-12-20T02:42:12.647Z [llm] [llm.gen] done id=1 tokens=51 think_tokens=0 tps=8.69 reason=cancel
+2026-12-20T02:42:12.667Z [tts] [tts] enter_background
+2026-12-20T02:42:12.668Z [tts] [tts] resign_active wasSpeaking=false
+2026-12-20T02:42:20.550Z [llm] [llm.local] reload ms=0 resident=true
+2026-12-20T02:42:20.551Z [tts] [tts] become_active
+2026-12-20T02:42:20.608Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-20T02:42:20.679Z [audio] [audio] restart count=1 reason=interruption-ended running=true aecActive=false inputRate=0 ioBufferMs=10.0
+2026-12-20T02:42:20.679Z [audio] [audio] interruption ended restarted=true
+2026-12-20T02:42:20.682Z [pipeline] [audio] pipeline recovered ok=true state=idle
+2026-12-20T02:42:27.095Z [harness] [harness] cmd id=c179773454616213 cmd=wait_turn t=41726113.9
+2026-12-20T02:42:27.405Z [harness] [harness] done id=c179773454616213 cmd=wait_turn ok=true ms=310.1
+2026-12-20T02:42:28.616Z [harness] [harness] cmd id=c179773454814338 cmd=state t=41727634.3
+2026-12-20T02:42:28.637Z [harness] [harness] done id=c179773454814338 cmd=state ok=true ms=21.7
+2026-12-20T02:42:29.372Z [harness] [harness] cmd id=c179773454822941 cmd=logs t=41728390.7
