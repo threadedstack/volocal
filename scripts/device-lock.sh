@@ -5,29 +5,42 @@
 #   scripts/device-lock.sh status
 #   scripts/device-lock.sh check            # exit 1 if held by someone other than $VOLOCAL_LOCK_OWNER
 # A lock is stale (auto-broken) after 60 min without a heartbeat; `acquire` by the holder refreshes it.
+# Waiters queue FIFO (build/device.queue, "owner pid" per line, dead pids skipped), so a released lock
+# goes to the longest waiter instead of whoever polls first.
 set -euo pipefail
 MAIN="$(git -C "$(dirname "$0")" worktree list --porcelain | awk '/^worktree /{print $2; exit}')"
 LOCK="$MAIN/build/device.lock"
 STALE=3600
 mkdir -p "$MAIN/build"
 
+QUEUE="$MAIN/build/device.queue"
+qedit() { until mkdir "$QUEUE.lk" 2>/dev/null; do sleep 0.2; done; "$@"; rmdir "$QUEUE.lk"; }
+qjoin() { grep -q "^$1 " "$QUEUE" 2>/dev/null || echo "$1 $2" >> "$QUEUE"; }
+qleave() { [ -f "$QUEUE" ] && { grep -v "^$1 " "$QUEUE" > "$QUEUE.tmp" || true; mv "$QUEUE.tmp" "$QUEUE"; }; return 0; }
+qhead() { while read -r o p; do kill -0 "$p" 2>/dev/null && { echo "$o"; return; }; done < "$QUEUE" 2>/dev/null; echo ""; }
 owner_of() { cat "$LOCK/owner" 2>/dev/null || echo ""; }
 age() { echo $(( $(date +%s) - $(stat -f %m "$LOCK/owner" 2>/dev/null || date +%s) )); }
 
 case "${1:-}" in
   acquire)
     me="${2:?owner}"; wait="${3:-7200}"; deadline=$((SECONDS + wait))
+    if [ "$(owner_of)" = "$me" ]; then touch "$LOCK/owner"; echo "LOCKED by $me (refreshed)"; exit 0; fi
+    qedit qjoin "$me" "$$"
+    trap 'qedit qleave "$me"' EXIT
     while :; do
-      if mkdir "$LOCK" 2>/dev/null; then echo "$me" > "$LOCK/owner"; echo "LOCKED by $me"; exit 0; fi
+      head="$(qhead)"
+      if { [ -z "$head" ] || [ "$head" = "$me" ]; } && mkdir "$LOCK" 2>/dev/null; then
+        echo "$me" > "$LOCK/owner"; echo "LOCKED by $me"; exit 0
+      fi
       cur="$(owner_of)"
-      if [ "$cur" = "$me" ]; then touch "$LOCK/owner"; echo "LOCKED by $me (refreshed)"; exit 0; fi
       if [ "$(age)" -gt "$STALE" ]; then echo "breaking stale lock held by '$cur'" >&2; rm -rf "$LOCK"; continue; fi
       [ $SECONDS -ge $deadline ] && { echo "TIMEOUT waiting for device lock (held by '$cur')"; exit 1; }
-      sleep 10
+      sleep 3
     done ;;
   release)
     me="${2:?owner}"; [ "$(owner_of)" = "$me" ] && rm -rf "$LOCK" && echo "RELEASED by $me" || echo "not held by $me (holder: '$(owner_of)')" ;;
-  status) [ -d "$LOCK" ] && echo "held by '$(owner_of)' for $(age)s" || echo "free" ;;
+  status) [ -d "$LOCK" ] && echo "held by '$(owner_of)' for $(age)s" || echo "free"
+    [ -s "$QUEUE" ] && { echo "queue:"; sed 's/^/  /' "$QUEUE"; } ; true ;;
   check)
     [ -d "$LOCK" ] || exit 0
     cur="$(owner_of)"; [ "$cur" = "${VOLOCAL_LOCK_OWNER:-}" ] && { touch "$LOCK/owner"; exit 0; }
