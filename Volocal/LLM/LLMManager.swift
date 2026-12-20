@@ -60,6 +60,12 @@ final class LLMManager: ObservableObject {
 
     /// Hot swap (A07): unload the resident model, settle 100 ms, load `path`. Never two contexts resident;
     /// the newest request wins when several arrive back to back.
+    /// File name of the model whose load is in flight (the newest request); nil when idle.
+    private(set) var pendingModelID: String?
+    /// The model the LLM is on or is about to be on. `loadedModelID` alone is stale while a swap is running, so a
+    /// request that compares against it (persona revert) would wrongly conclude the old model is still wanted.
+    var effectiveModelID: String? { pendingModelID ?? loadedModelID }
+
     func swapModel(path: String) async throws {
         logger.info("[llm.local] swap to=\((path as NSString).lastPathComponent) from=\(local.isModelLoaded ? "resident" : "none")")
         try await trackedLoad(path: path, verb: "swap")
@@ -67,6 +73,8 @@ final class LLMManager: ObservableObject {
 
     private func trackedLoad(path: String, verb: String) async throws {
         let id = (path as NSString).lastPathComponent
+        pendingModelID = id
+        defer { if pendingModelID == id { pendingModelID = nil } }
         let freedMB = MemoryBudget.mb(local.modelSizeBytes)
         if local.isModelLoaded {
             loadState = .unloading

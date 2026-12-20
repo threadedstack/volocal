@@ -44,7 +44,7 @@ struct PersonaApplyReport: Equatable {
     var promptTokens = 0
     var personaTruncated = false
     var samplingOverridden = false
-    /// none | already | switched | reverted | notDownloaded | wontFit | failed
+    /// none | already | switched | reverted | notDownloaded | wontFit | failed | superseded
     var modelSwitch = "none"
     var model = ""
     var superseded = false
@@ -278,7 +278,7 @@ final class PersonaStore: ObservableObject {
     }
 
     private func switchModel(for p: Persona, llm: LLMManager, report: inout PersonaApplyReport) async {
-        let loaded = llm.loadedModelID
+        let loaded = llm.effectiveModelID
         func same(_ a: String, _ b: String?) -> Bool { b != nil && (a as NSString).lastPathComponent == (b! as NSString).lastPathComponent }
         let target: String
         let reverting: Bool
@@ -304,7 +304,7 @@ final class PersonaStore: ObservableObject {
             return
         }
         let previous = loaded
-        if !reverting && baseModelID == nil { baseModelID = loaded ?? settings.activeModelID; save() }
+        if !reverting && baseModelID == nil { baseModelID = [loaded, settings.activeModelID].compactMap { $0 }.first { !$0.isEmpty }; save() }
         logger.info("[persona] model_switch from=\(previous ?? "none") to=\(target) reverting=\(reverting)")
         do {
             try await llm.swapModel(path: path)
@@ -313,6 +313,11 @@ final class PersonaStore: ObservableObject {
             save()
             report.modelSwitch = reverting ? "reverted" : "switched"
             report.model = target
+        } catch is CancellationError {
+            // A newer load/unload took over (last request wins): it owns the model now. Reloading the previous
+            // model here would supersede THAT load and ping-pong between the two requests.
+            logger.info("[persona] model_switch to=\(target) superseded by a newer load")
+            report.modelSwitch = "superseded"; report.model = target; report.superseded = true
         } catch {
             logger.error("[persona] model_switch failed to=\(target): \(error.localizedDescription)")
             report.modelSwitch = "failed"; report.model = target
@@ -346,7 +351,7 @@ final class PersonaStore: ObservableObject {
             version = (try? c.decodeIfPresent(Int.self, forKey: .version)) ?? 1
             // Entry by entry: one malformed persona never discards the others.
             personas = ((try? c.decodeIfPresent([Lossy<Persona>].self, forKey: .personas)) ?? nil)?.compactMap(\.value) ?? []
-            baseModelID = (try? c.decodeIfPresent(String.self, forKey: .baseModelID)) ?? nil
+            baseModelID = ((try? c.decodeIfPresent(String.self, forKey: .baseModelID)) ?? nil).flatMap { $0.isEmpty ? nil : $0 }
         }
         private enum K: String, CodingKey { case version, personas, baseModelID }
     }

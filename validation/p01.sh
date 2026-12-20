@@ -26,7 +26,7 @@ PY
 }
 # expect <file> <python expr> <description>
 expect() { local v; v=$(j "$1" "$2"); [ "$v" = "true" ] || fail "$3 ($2 => $v in $1)"; echo "ok: $3"; }
-persona_cleanup() { for n in Pirate Cold Cold-copy Big Tmp Huge "Cold copy" "Default copy"; do $D cmd persona_crud "{\"op\":\"delete\",\"target\":\"$n\"}" >/dev/null 2>&1 || true; done; }
+persona_cleanup() { for n in Pirate Cold Cold-copy Big Tmp Huge "Cold copy" "Default copy"; do $D cmd persona_crud "{\"op\":\"delete\",\"target\":\"$n\",\"timeout\":240}" >/dev/null 2>&1 || true; done; }
 
 $D cmd wait_ready '{}' 180 > "$EV/00-ready.json"
 $D cmd set_setting '{"key":"debug.moodPrefill","value":false}' > /dev/null
@@ -241,17 +241,18 @@ $D cmd persona_crud '{"op":"delete","target":"Huge"}' >/dev/null 2>&1 || true
 $D cmd state > "$EV/65-state-llm.json"
 expect "$EV/65-state-llm.json" 'r["llm"]["loadState"].startswith("ready:") ' "state.llm.loadState reports ready after the switches"
 
-# --- Model swap robustness: 6 Cold -> (turn) -> Default cycles, the revert issued while the turn is still running
-$D cmd persona_crud "{\"op\":\"create\",\"name\":\"Cold\",\"prompt\":\"You are calm and terse.\",\"samplingOverrides\":{\"temperature\":0.2},\"defaultModelID\":\"$GEMMA_FILE\"}" > "$EV/66-stress-create.json" || true
-for i in 1 2 3 4 5 6; do
-  c "67-cycle$i-cold.json" set_persona '{"name":"Cold"}' 240
-  expect "$EV/67-cycle$i-cold.json" 'r["ok"] and r["loadedModel"]=="'"$GEMMA_FILE"'"' "cycle $i: Cold switched to gemma"
-  $D cmd inject_transcript '{"text":"Say hello."}' >/dev/null
-  c "68-cycle$i-default.json" set_persona '{"name":"Default"}' 240
-  expect "$EV/68-cycle$i-default.json" 'r["ok"] and r["loadedModel"]=="'"$QWEN_FILE"'"' "cycle $i: Default reverted to qwen while a turn was running"
-  $D cmd wait_turn '{"timeout":60}' >/dev/null 2>&1 || true
-done
-$D cmd persona_crud '{"op":"delete","target":"Cold"}' >/dev/null 2>&1 || true
+# --- Overlapping persona selects (harness commands run concurrently): Default issued while Cold's model swap is
+# still in flight must win. The revert compares against the model being loaded, not the stale resident one.
+$D cmd persona_crud "{\"op\":\"create\",\"name\":\"Cold\",\"prompt\":\"You are calm and terse.\",\"samplingOverrides\":{\"temperature\":0.2},\"defaultModelID\":\"$GEMMA_FILE\"}" > "$EV/66-race-create.json" || true
+$D cmd set_persona '{"name":"Cold"}' 240 > "$EV/67-race-cold.json" &
+RACE_PID=$!
+sleep 0.5
+c 68-race-default.json set_persona '{"name":"Default"}' 240
+wait $RACE_PID || true
+$D cmd state > "$EV/69-race-state.json"
+expect "$EV/68-race-default.json" 'r["ok"] and r["apply"]["modelSwitch"]=="reverted"' "race: Default reverted the model while Cold's swap was in flight"
+expect "$EV/69-race-state.json" 'r["persona"]["active"]=="Default" and r["llm"]["loadState"]=="ready:'"$QWEN_FILE"'" and r["persona"]["baseModelID"] is None' "race: final state is Default on qwen, nothing left to revert"
+$D cmd persona_crud '{"op":"delete","target":"Cold"}' 120 >/dev/null 2>&1 || true
 
 # --- Logs + screenshot, then clean up so the phone is left on Default with no test personas
 $D logs P01-app 3600 >/dev/null && cp build/evidence/P01-app.log "$EV/32-app.log" || true
