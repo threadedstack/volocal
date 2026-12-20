@@ -20,14 +20,18 @@ mkdir -p build/evidence/validation-runs
 conc=(); serial=()
 for c in $stale; do n="${c#val:}"; grep -q '^# serial-audio' "validation/$n.sh" && serial+=("$n") || conc+=("$n"); done
 RC="$(mktemp -d)"
-run() { bash "validation/$1.sh" > "build/evidence/validation-runs/$1.log" 2>&1; echo $? > "$RC/$1"; }
+# Hard time budget: each script gets VALIDATION_BUDGET_S seconds (default 600); over budget = FAIL.
+BUDGET="${VALIDATION_BUDGET_S:-600}"
+run() { local t0=$SECONDS; timeout -k 10 "$BUDGET" bash "validation/$1.sh" > "build/evidence/validation-runs/$1.log" 2>&1; local rc=$?
+  [ $rc = 124 ] && echo "OVER BUDGET: exceeded ${BUDGET}s" >> "build/evidence/validation-runs/$1.log"
+  echo $((SECONDS - t0)) > "$RC/$1.secs"; echo $rc > "$RC/$1"; }
 for n in "${conc[@]:-}"; do [ -n "$n" ] && run "$n" & done
 wait
 for n in "${serial[@]:-}"; do [ -n "$n" ] && run "$n"; done
 fail=0
-for f in "$RC"/*; do n="$(basename "$f")"
-  if [ "$(cat "$f")" = 0 ]; then python3 scripts/checks.py record ${rec[@]+"${rec[@]}"} "val:$n" >/dev/null; echo "PASS $n ($mode)"
-  else echo "FAIL $n (log: build/evidence/validation-runs/$n.log)"; tail -5 "build/evidence/validation-runs/$n.log" | sed 's/^/    /'; fail=1; fi
+for f in "$RC"/*; do n="$(basename "$f")"; case "$n" in *.secs) continue ;; esac; secs="$(cat "$RC/$n.secs" 2>/dev/null)s"
+  if [ "$(cat "$f")" = 0 ]; then python3 scripts/checks.py record ${rec[@]+"${rec[@]}"} "val:$n" >/dev/null; echo "PASS $n ($mode, $secs)"
+  else echo "FAIL $n ($secs, log: build/evidence/validation-runs/$n.log)"; tail -5 "build/evidence/validation-runs/$n.log" | sed 's/^/    /'; fail=1; fi
 done
 rm -rf "$RC"
 exit $fail
