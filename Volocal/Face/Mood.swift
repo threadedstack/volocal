@@ -146,18 +146,18 @@ enum MoodPrompt {
     ]
 
     /// The instruction text. `moods` defaults to every case; pass a subset only in tests.
+    /// Group labels and comma separators are dropped (each costs tokens); related moods stay adjacent.
     static func instruction(moods: [Mood] = Mood.allCases) -> String {
         let allowed = Set(moods)
-        let list = groups.compactMap { g -> String? in
-            let ms = g.moods.filter(allowed.contains).map(\.rawValue)
-            return ms.isEmpty ? nil : "\(g.label): \(ms.joined(separator: ", "))"
-        }.joined(separator: "; ")
+        let list = groups.flatMap(\.moods).filter(allowed.contains).map(\.rawValue).joined(separator: " ")
         return """
-        Begin every reply with one mood tag, e.g. [mood:happy], from: \(list). \
-        Optional intensity 1-3 ([mood:sad:3]); you may add another tag mid-reply when your feeling changes. \
-        Example: "[mood:amazed:3] Wow, that is incredible!"
+        Begin every reply with the literal tag [mood:NAME] (or [mood:NAME:3] for intensity 1-3), NAME one of: \(list). Add a new tag mid-reply if your feeling changes. \
+        Example: [mood:amazed:3] Wow!
         """
     }
+
+    /// Plan R3-2 target (~70-100 tokens) for the instruction with all 33 moods, unit-tested with the loaded tokenizer.
+    static let tokenTarget = 100
 
     /// Hard budget for the instruction, measured with the loaded tokenizer (R2).
     static let tokenBudget = 250

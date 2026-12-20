@@ -66,8 +66,8 @@ final class MoodTests: XCTestCase {
         for m in Mood.allCases {
             XCTAssertNotNil(text.range(of: "\\b\(m.rawValue)\\b", options: .regularExpression), m.rawValue)
         }
-        XCTAssertTrue(text.contains("[mood:happy]"))
-        XCTAssertTrue(text.contains("[mood:sad:3]"))
+        XCTAssertTrue(text.contains("[mood:NAME]"))
+        XCTAssertTrue(text.contains("[mood:NAME:3]") && text.contains("[mood:amazed:3]"))
         XCTAssertLessThanOrEqual(text.components(separatedBy: "Examples:").count - 1, 1)
     }
 
@@ -102,6 +102,7 @@ final class MoodTests: XCTestCase {
         let ctx = try LlamaContext.create(path: path, options: o)
         let n = await ctx.tokenCount(MoodPrompt.instruction())
         print("instruction_tokens=\(n)")
+        XCTAssertLessThanOrEqual(n, MoodPrompt.tokenTarget, "R3-2 target 70-100 tokens")
         XCTAssertLessThanOrEqual(n, MoodPrompt.tokenBudget)
         XCTAssertGreaterThan(n, 40)
     }
