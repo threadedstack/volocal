@@ -19,7 +19,7 @@
 - 33-face.png viewed: the chat bubbles show raw `[neutral: attentive]` text because the mood parser is not wired into the pipeline yet (existing ledger rows 32/33, M03).
 
 ## Hostile-persona tag rate (reported, per plan)
-`11-hostile-tag-rate.json`: 5 turns, no prefill (none exists before M03): 0/5 replies began with a valid `[mood:x]` tag. The model (Qwen3.5-2B) started every reply with a malformed `[playful:3]`; the parser's tolerance and neutral fallback are M03's. This is a measurement, not a pass criterion here (the acceptance is that the instruction is always last, proven above).
+`11-hostile-tag-rate.json`: 5 turns, no prefill (none exists before M03): 0/5 replies began with a valid `[mood:x]` tag. The model (Qwen3.5-2B) started every reply with a malformed bracket tag (this run: `[neutral attentive thinking]`, `[neutral curious]`); the parser's tolerance and neutral fallback are M03's. This is a measurement, not a pass criterion here (the acceptance is that the instruction is always last, proven above).
 
 ## Dependencies (docs/ai/gaps.md rows P01.1-P01.3)
 S03 persona UI steps, M03 live mood proof, D06 catalog resolver/memory gate. No row was owned by P01 beforehand.
