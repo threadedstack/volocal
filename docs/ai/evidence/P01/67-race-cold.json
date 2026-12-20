@@ -1,23 +1,23 @@
 {
   "cmd" : "set_persona",
-  "endMs" : 99006869.894165993,
-  "id" : "c1797791826469",
-  "launch" : "20261220-113355-e94d",
+  "endMs" : 111642108.75866599,
+  "id" : "c17978044607721",
+  "launch" : "20261220-150503-cc60",
   "ok" : true,
   "result" : {
-    "active" : "Cold",
+    "active" : "Default",
     "apply" : {
       "fit" : "fits",
       "model" : "gemma-3-1b-it-Q4_K_M.gguf",
-      "modelSwitch" : "switched",
+      "modelSwitch" : "superseded",
       "persona" : "Cold",
       "personaTruncated" : false,
-      "promptTokens" : 6,
-      "samplingOverridden" : true,
-      "superseded" : false
+      "promptTokens" : 0,
+      "samplingOverridden" : false,
+      "superseded" : true
     },
     "endsWithInstruction" : true,
-    "loadedModel" : "gemma-3-1b-it-Q4_K_M.gguf",
+    "loadedModel" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
     "ok" : true,
     "sampling" : {
       "chain" : "penalties,top_k,top_p,min_p,temp,dist",
@@ -34,12 +34,12 @@
 
       ],
       "tau" : 5,
-      "temperature" : 0.20000000000000001,
+      "temperature" : 0.69999999999999996,
       "thinkBudget" : 512,
       "topK" : 40,
       "topP" : 0.94999999999999996,
       "typicalP" : 1
     }
   },
-  "startMs" : 99006096.144999996
+  "startMs" : 111640336.69795799
 }

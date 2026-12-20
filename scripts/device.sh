@@ -44,11 +44,17 @@ dctl() { xcrun devicectl "$@" --quiet 2>&1; }
 copy_to() {   # local remote  (devicectl occasionally fails transiently: retry)
   local n
   if [ -n "$SIM" ]; then local d; d="$(sim_data)" || return 1; mkdir -p "$d/$(dirname "$2")"; cp "$1" "$d/$2"; return; fi
+  local err
   for n in 1 2 3; do
-    xcrun devicectl device copy to --device "$DEVICE" --domain-type appDataContainer \
-      --domain-identifier "$BUNDLE" --source "$1" --destination "$2" --quiet >/dev/null 2>&1 && return 0
+    err=$(xcrun devicectl device copy to --device "$DEVICE" --domain-type appDataContainer \
+      --domain-identifier "$BUNDLE" --source "$1" --destination "$2" --quiet 2>&1) && return 0
+    # The app's inbox pump consumes (deletes) a command file the moment it lands; devicectl then fails its
+    # post-copy lookup of the destination ("Failed to retrieve the file node ... No such file"). The file was
+    # delivered: a retry would only be deduped. A copy that really failed shows up as a result timeout in `cmd`.
+    case "$err" in *"Failed to retrieve the file node for $2"*) return 0 ;; esac
     sleep 1
   done
+  echo "devicectl copy to failed 3x: $(printf '%s' "$err" | tr '\n' ' ' | cut -c1-400)" >&2   # reason stays in the evidence
   return 1
 }
 copy_from() { # remote local

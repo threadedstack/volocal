@@ -1,0 +1,12 @@
+Simulator repro (build/race.sh equivalent): resident model Llama-3.2-1B, persona Cold (defaultModelID gemma-3-1b, temperature 0.2).
+`set_persona Cold` is issued, 0.3 s later `set_persona Default` while Cold's swap is still loading (harness commands run concurrently).
+
+BEFORE the fix (deterministic, 2 of 2 runs):
+a: switched True gemma-3-1b-it-Q4_K_M.gguf
+b: already False Llama-3.2-1B-Instruct-Q4_K_M.gguf        <- Default compared the revert target with the STALE resident model and did nothing
+final: active=Default loadState=ready:gemma-3-1b-it-Q4_K_M.gguf base=None   <- Default persona running on Cold's model, revert lost
+
+AFTER the fix (LLMManager.effectiveModelID = model being loaded, else resident; superseded swaps no longer reload the old model):
+a: superseded True Llama-3.2-1B-Instruct-Q4_K_M.gguf
+b: reverted False Llama-3.2-1B-Instruct-Q4_K_M.gguf
+final: active=Default loadState=ready:Llama-3.2-1B-Instruct-Q4_K_M.gguf base=None
