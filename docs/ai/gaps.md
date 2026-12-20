@@ -19,7 +19,7 @@ Every row must read **done**, with evidence. Phase 4 fails otherwise.
 | 6 | A00 | No-entitlement baseline not re-measured after the fixes | MISS | G1 | done (G1, 2679899) |
 | 7 | A00 | True no-LLM (STT+TTS) ceiling and CoreML-first boot load order (plan decision 5g) | MISS | G1 | done (G1, e8b9ff0) |
 | 8 | A01 | Backgrounding mid-speech produces TTS "speak failed" errors | MISS | G1 | done (G1, fd644b3) |
-| 9 | A01/A02a | Interruption, route change and resign-active are validated only by simulation; also do a real OS-driven background/foreground (launching another app via devicectl) mid-decode and mid-speech | MISS | G1 | open |
+| 9 | A01/A02a | Interruption, route change and resign-active are validated only by simulation; also do a real OS-driven background/foreground (launching another app via devicectl) mid-decode and mid-speech | MISS | G1 | done (G1, a83eb86) |
 | 10 | A03 | No test forces a multi-byte model reply or the 128-byte token-piece retry branch; emoji device run not repeated | MISS | G1 | open |
 | 11 | A04b | `[INST]`-style plain-text delimiters not in the control-token check; thinking-on `render_prompt` prefill not captured on device | MISS | G1 | open |
 | 12 | A05 | K=q8_0-only KV retry and FA=enabled failure cases not exercised; live think-budget force-close not re-run on device after fixes | MISS | G1 | open |
