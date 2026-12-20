@@ -285,7 +285,9 @@ final class SettingsStore: ObservableObject {
     private(set) var lastSaveError: String?
     private var keychainCache = ""
     /// Set when the Keychain read failed (not merely empty). The key is then unknown, not empty.
-    private(set) var keychainReadError: String?
+    @Published private(set) var keychainReadError: String?
+    /// True while the API key is unknown (Keychain read failed): a remote request must not be sent without it.
+    var remoteKeyUnavailable: Bool { keychainReadError != nil }
     private var loading = true
     /// Set when the file could not be read (not merely absent): never overwrite what we could not see.
     private var saveDisabled = false

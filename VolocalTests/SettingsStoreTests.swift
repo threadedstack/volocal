@@ -251,11 +251,13 @@ final class SettingsStoreTests: XCTestCase {
 
         let s = SettingsStore(fileURL: f.file, keychain: bad)
         XCTAssertNotNil(s.keychainReadError)
+        XCTAssertTrue(s.remoteKeyUnavailable)
         XCTAssertEqual(s.json()["apiKeySet"] as? Bool, false)
         XCTAssertNotNil(s.json()["apiKeyError"] as? String)
         // A healthy store has no error and sees the key.
         let ok = store(f)
         XCTAssertNil(ok.keychainReadError)
+        XCTAssertFalse(ok.remoteKeyUnavailable)
         XCTAssertEqual(ok.llm.remote.apiKey, "sekret")
         XCTAssertTrue(ok.json()["apiKeyError"] is NSNull)
         // The failed read did not delete the stored secret.

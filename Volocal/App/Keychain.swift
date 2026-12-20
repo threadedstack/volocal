@@ -11,7 +11,16 @@ struct Keychain: Sendable {
     /// Security framework returns a real failure status (errSecMissingEntitlement) for the read-failure path.
     var accessGroup: String? = nil
 
-    static let app = Keychain(service: "com.threadedstack.volocal")
+    static var app: Keychain {
+        #if DEBUG
+        // `-VolocalKeychainFail 1`: the app Keychain names an access group it is not entitled to, so every
+        // read fails with a real Security status (proves the in-app failed-read path on the device).
+        if UserDefaults.standard.bool(forKey: "VolocalKeychainFail") {
+            return Keychain(service: "com.threadedstack.volocal", accessGroup: "ZZZZZZZZZZ.com.invalid.volocal")
+        }
+        #endif
+        return Keychain(service: "com.threadedstack.volocal")
+    }
 
     private func query(_ account: String) -> [String: Any] {
         var q: [String: Any] = [kSecClass as String: kSecClassGenericPassword,

@@ -1,0 +1,43 @@
+2026-12-20T05:05:35.010Z [prompt] [prompt] composed persona=Default chars=772
+2026-12-20T05:05:35.020Z [tts] [tts] become_active
+2026-12-20T05:05:35.033Z [harness] [harness] started launch=20261219-220534-fbb2 root=/var/mobile/Containers/Data/Application/536E7229-A98A-46FD-A9EF-61E4EC155E42/Documents/harness
+2026-12-20T05:05:35.035Z [settings] [settings] keychain read failed: status(-34018) (API key unknown, not treated as empty)
+2026-12-20T05:05:35.035Z [settings] [settings] loaded v=1 migratedFrom=none path=settings.json apiKeySet=false
+2026-12-20T05:05:35.036Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,greedy temp=0.0 topK=40 topP=0.95 minP=0.05 seed=7 maxTokens=40 thinkBudget=24
+2026-12-20T05:05:35.036Z [settings] [settings] applied model=Qwen_Qwen3.5-2B-Q4_K_S.gguf ctx=false sampling=true voice=alba
+2026-12-20T05:05:35.037Z [settings] [settings] sentinel begin model=Qwen_Qwen3.5-2B-Q4_K_S.gguf staleLaunches=0
+2026-12-20T05:05:35.040Z [audio] [audio] mic permission=granted
+2026-12-20T05:05:35.049Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-20T05:05:35.071Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-20T05:05:35.139Z [audio] [audio] restart count=0 reason=start running=true aecActive=false inputRate=0 ioBufferMs=10.0
+2026-12-20T05:05:35.139Z [audio] [audio] SharedAudioEngine started (TTS ready)
+2026-12-20T05:05:35.139Z [metrics] [STT (Parakeet EOU)] loading... snapshot: 11.2 MB
+2026-12-20T05:05:35.146Z [audio] [audio] route notification reason=3 (no recovery needed)
+2026-12-20T05:05:35.160Z [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/536E7229-A98A-46FD-A9EF-61E4EC155E42/Documents/models/parakeet-eou-streaming/320ms...
+2026-12-20T05:05:35.245Z [tts] [tts] become_active
+2026-12-20T05:06:27.185Z [stt] Parakeet EOU ready
+2026-12-20T05:06:27.186Z [mem] [mem] component=stt delta_mb=112.2 footprint_mb=123.4
+2026-12-20T05:06:27.186Z [metrics] [STT (Parakeet EOU)] loaded. delta: 97.0 MB, total app: 123.4 MB
+2026-12-20T05:06:33.065Z [tts] TTS warmup: running dummy generation...
+2026-12-20T05:06:33.496Z [tts] TTS warmup done
+2026-12-20T05:06:33.496Z [mem] [mem] component=tts delta_mb=323.0 footprint_mb=446.4
+2026-12-20T05:06:33.496Z [metrics] [LLM (llama.cpp)] loading... snapshot: 446.4 MB
+2026-12-20T05:06:33.518Z [sentinel] [sentinel] clean launch=162
+2026-12-20T05:06:33.520Z [sentinel] [sentinel] begin op=loading path=Qwen_Qwen3.5-2B-Q4_K_S.gguf
+2026-12-20T05:06:35.727Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=43.7
+2026-12-20T05:06:35.741Z [gguf] [gguf] template selected id=gguf source=jinja rejected=[] markers=2
+2026-12-20T05:06:35.741Z [gguf] [gguf] think derived kwarg=enable_thinking off_tail="\n</think>\n\n" on_tail=""
+2026-12-20T05:06:35.743Z [llm] [tmpl] auto id=gguf source=jinja ok=true thinking_policy=templateKwarg("enable_thinking")
+2026-12-20T05:06:35.743Z [llm] [llm.local] load ms=2230 footprint=569 arch=qwen35 recurrent=true prefix_reuse=false contexts=1
+2026-12-20T05:06:35.743Z [mem] [mem] component=llm delta_mb=122.5 footprint_mb=568.9
+2026-12-20T05:06:35.747Z [llm] [prompt] tokens=189 instr_tokens=143
+2026-12-20T05:06:35.748Z [metrics] [LLM (llama.cpp)] loaded. delta: 122.5 MB, total app: 568.9 MB
+2026-12-20T05:06:35.748Z [pipeline] [mem] boot_order=stt,tts,llm coreml_first=true
+2026-12-20T05:06:35.748Z [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1255.7
+2026-12-20T05:06:35.748Z [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=568.9 footprint_mb=568.9 available_mb=3527.1
+2026-12-20T05:06:35.749Z [settings] [settings] sentinel cleared
+2026-12-20T05:06:56.268Z [harness] [harness] cmd id=c179774321523966 cmd=screenshot t=50395338.9
+2026-12-20T05:06:56.435Z [harness] [harness] done id=c179774321523966 cmd=screenshot ok=true ms=166.7
+2026-12-20T05:06:57.113Z [harness] [harness] cmd id=c179774321622091 cmd=get_settings t=50396182.9
+2026-12-20T05:06:57.114Z [harness] [harness] done id=c179774321622091 cmd=get_settings ok=true ms=1.9
+2026-12-20T05:06:57.658Z [harness] [harness] cmd id=c179774321716581 cmd=logs t=50396728.2
