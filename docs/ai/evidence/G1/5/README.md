@@ -14,3 +14,11 @@ In-app screenshots taken during the 60 s wait (G1-5-during-3.png) show only the 
 
 ## Why it is blocked
 Settings > Developer > Enable UI Automation is a touch-only switch (the app's process-local AX flag does not persist, see G1/4). Nothing reachable from the Mac or the app can flip it or the passcode-gated enable prompt. Rows 4 and 5 stay open; the test code (VolocalUITests) is unchanged and will run as soon as the switch is on.
+
+## Attempt 6 (2026-12-19, same blocker, re-verified, still NOT DONE)
+- `scripts/device.sh test -only-testing:VolocalUITests` re-run: build + lints OK, `** TEST FAILED **` (G1-5-attempt6-run.txt). xcresult summary: "The test runner timed out while preparing to run tests." (VolocalUITests-Runner pid 4430 alive on the phone for ~4 min, 0 UI tests executed).
+- Full 1-65535 TCP scan of the CoreDevice tunnel address fdb0:22bd:fd58::1: open ports 49152, 52658, 53029-53104 (one-shot CoreDevice listeners), 53766, 53781, 53782, 62078, 62742. `pymobiledevice3 remote rsd-info` on each singleton: connection reset / timeout / abort. No RSD service is reachable.
+- usbmux lists the phone (USB) but `pymobiledevice3 lockdown info` has no pair record (/var/db/lockdown is TCC-protected; Xcode uses CoreDevice trust) and starts "waiting user pairing dialog" (needs a Trust tap on the phone).
+- Mac session still locked (CGSSessionScreenIsLocked=Yes), so iPhone Mirroring is unavailable; no password is available and the login is not bypassed.
+- devicectl has no tap/screenshot/lock/settings subcommand (copy, info, install, notification, orientation, process, reboot, sysdiagnose, uninstall).
+Row #5 stays `open`: enabling UI Automation requires a touch (and passcode) on the phone, and no available route delivers one. No source change; the tests are ready to run once the switch is on.
