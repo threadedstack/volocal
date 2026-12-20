@@ -114,6 +114,7 @@
 /* Begin PBXFileReference section */
 		0043CAD5AC8C2FE722C4C74C /* PipelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PipelineView.swift; sourceTree = "<group>"; };
 		02A6B4DDD75F810C3CCA310F /* SentenceQueueTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SentenceQueueTests.swift; sourceTree = "<group>"; };
+		07FBC8AE7A2BE8D2355C860A /* llama.swift */ = {isa = PBXFileReference; lastKnownFileType = folder; name = llama.swift; path = vendor/llama.swift; sourceTree = SOURCE_ROOT; };
 		0E2F5D7DAEC3D35F3D35D496 /* FileLogSink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileLogSink.swift; sourceTree = "<group>"; };
 		1071A681C4D8A5CC58B967D9 /* OfflineGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineGuard.swift; sourceTree = "<group>"; };
 		174A173A569CA4BF546109AC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -322,6 +323,7 @@
 			isa = PBXGroup;
 			children = (
 				B102456B2A430D9562368CF6 /* Interrupter */,
+				6A6557F0F633AB37555311E5 /* Packages */,
 				E0C0F140D85FD98F4070DD2E /* Volocal */,
 				3A4E495C432ACEBB322FC7BE /* VolocalTests */,
 				3E6638E725162AB9FC97FFDB /* VolocalUITests */,
@@ -335,6 +337,14 @@
 				A4408CC461EA5D401B1481D1 /* control-manifest.json */,
 			);
 			path = Resources;
+			sourceTree = "<group>";
+		};
+		6A6557F0F633AB37555311E5 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				07FBC8AE7A2BE8D2355C860A /* llama.swift */,
+			);
+			name = Packages;
 			sourceTree = "<group>";
 		};
 		6D0BD667F1758FF47DBCFC62 /* NetHook */ = {
@@ -571,8 +581,8 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				F9BC54FADCF27BA2C5B3D25A /* XCRemoteSwiftPackageReference "FluidAudio" */,
-				A90BE892303E2C7C9FA62830 /* XCRemoteSwiftPackageReference "llama.swift" */,
 				A6BB25774582A5BCE05FFB2C /* XCRemoteSwiftPackageReference "swift-jinja" */,
+				B03EDCC10908FF0BC19C7808 /* XCLocalSwiftPackageReference "vendor/llama.swift" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 72B210265CD5ECF02C57DCCF /* Products */;
@@ -1217,6 +1227,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		B03EDCC10908FF0BC19C7808 /* XCLocalSwiftPackageReference "vendor/llama.swift" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = vendor/llama.swift;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		A6BB25774582A5BCE05FFB2C /* XCRemoteSwiftPackageReference "swift-jinja" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -1224,14 +1241,6 @@
 			requirement = {
 				kind = upToNextMajorVersion;
 				minimumVersion = 3.0.0;
-			};
-		};
-		A90BE892303E2C7C9FA62830 /* XCRemoteSwiftPackageReference "llama.swift" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/mattt/llama.swift.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.0.0;
 			};
 		};
 		F9BC54FADCF27BA2C5B3D25A /* XCRemoteSwiftPackageReference "FluidAudio" */ = {
@@ -1247,7 +1256,6 @@
 /* Begin XCSwiftPackageProductDependency section */
 		6C0A850F27C81DF8E1F70522 /* LlamaSwift */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = A90BE892303E2C7C9FA62830 /* XCRemoteSwiftPackageReference "llama.swift" */;
 			productName = LlamaSwift;
 		};
 		85D4C9D7DD1C1EDD76869C82 /* FluidAudio */ = {
