@@ -54,7 +54,7 @@ final class OfflineGuard: @unchecked Sendable {
     /// Returns true when `task` was recorded and cancelled (its session cannot be intercepted).
     fileprivate func interceptTask(_ obj: AnyObject) -> Bool {
         guard enabled, let task = obj as? URLSessionTask,
-              let scheme = task.originalRequest?.url?.scheme?.lowercased(), scheme == "http" || scheme == "https"
+              let scheme = task.originalRequest?.url?.scheme?.lowercased(), ["http","https","ws","wss"].contains(scheme)
         else { return false }
         let session = task.value(forKey: "session") as? URLSession
         if let session {
@@ -121,8 +121,31 @@ func vl_offline_nwconnection_block(_ p: UnsafeMutableRawPointer) -> Bool {
     default: host = "?"
     }
     g.record(host: host, kind: "nwconnection")
-    conn.cancel()   // cancelled before start: the caller's start(queue:) is then a no-network no-op that reports `cancelled`
-    return false
+    return true   // the C hook runs the real start, then calls vl_offline_nwconnection_cancel (deterministic `cancelled`)
+}
+
+@_cdecl("vl_offline_nwconnection_cancel")
+func vl_offline_nwconnection_cancel(_ p: UnsafeMutableRawPointer) {
+    Unmanaged<NWConnection>.fromOpaque(p).takeUnretainedValue().cancel()
+}
+
+@_cdecl("vl_offline_nwgroup_cancel")
+func vl_offline_nwgroup_cancel(_ p: UnsafeMutableRawPointer) {
+    Unmanaged<NWConnectionGroup>.fromOpaque(p).takeUnretainedValue().cancel()
+}
+
+/// `NWBrowser.start(queue:)` (Bonjour / LAN discovery always leaves the device).
+@_cdecl("vl_offline_nwbrowser_block")
+func vl_offline_nwbrowser_block(_ p: UnsafeMutableRawPointer) -> Bool {
+    let g = OfflineGuard.shared
+    guard g.enabled else { return false }
+    g.record(host: "bonjour-browse", kind: "nwbrowser")
+    return true
+}
+
+@_cdecl("vl_offline_nwbrowser_cancel")
+func vl_offline_nwbrowser_cancel(_ p: UnsafeMutableRawPointer) {
+    Unmanaged<NWBrowser>.fromOpaque(p).takeUnretainedValue().cancel()
 }
 
 /// `NWConnectionGroup.start(queue:)` interposer callback (multicast groups always leave the device).
@@ -132,14 +155,13 @@ func vl_offline_nwgroup_block(_ p: UnsafeMutableRawPointer) -> Bool {
     guard g.enabled else { return false }
     let group = Unmanaged<NWConnectionGroup>.fromOpaque(p).takeUnretainedValue()
     g.record(host: "multicast-group", kind: "nwconnectiongroup")
-    group.cancel()
-    return false
+    return true
 }
 
 final class OfflineBlockingURLProtocol: URLProtocol {
     override class func canInit(with request: URLRequest) -> Bool {
         guard OfflineGuard.shared.enabled, let scheme = request.url?.scheme?.lowercased() else { return false }
-        return scheme == "http" || scheme == "https"
+        return ["http", "https", "ws", "wss"].contains(scheme)
     }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {

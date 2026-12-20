@@ -105,15 +105,38 @@ static void hook_nw_connection_start(nw_connection_t c) {
 #define SWIFT_CTX __attribute__((swift_context))
 extern bool vl_offline_nwconnection_block(void *conn);
 extern bool vl_offline_nwgroup_block(void *group);
+extern void vl_offline_nwconnection_cancel(void *conn);
+extern void vl_offline_nwgroup_cancel(void *group);
+extern bool vl_offline_nwbrowser_block(void *browser);
+extern void vl_offline_nwbrowser_cancel(void *browser);
+static SWIFT_CC void (*orig_swift_browser_start)(dispatch_queue_t, SWIFT_CTX void *);
 static SWIFT_CC void (*orig_swift_conn_start)(dispatch_queue_t, SWIFT_CTX void *);
 static SWIFT_CC void (*orig_swift_group_start)(dispatch_queue_t, SWIFT_CTX void *);
 static SWIFT_CC void hook_swift_conn_start(dispatch_queue_t q, SWIFT_CTX void *self_) {
-    if (vl_offline_nwconnection_block(self_)) return;
+    // Run the real start FIRST (it installs the queue, so the state handler can fire), then cancel
+    // immediately: the connection reports `cancelled` deterministically. Cancelling BEFORE start
+    // loses the callback (no queue yet) and the connection never reports any state.
+    bool blk = vl_offline_nwconnection_block(self_);
     orig_swift_conn_start(q, self_);
+    if (blk) vl_offline_nwconnection_cancel(self_);
 }
 static SWIFT_CC void hook_swift_group_start(dispatch_queue_t q, SWIFT_CTX void *self_) {
-    if (vl_offline_nwgroup_block(self_)) return;
+    bool blk = vl_offline_nwgroup_block(self_);
     orig_swift_group_start(q, self_);
+    if (blk) vl_offline_nwgroup_cancel(self_);
+}
+
+static SWIFT_CC void hook_swift_browser_start(dispatch_queue_t q, SWIFT_CTX void *self_) {
+    bool blk = vl_offline_nwbrowser_block(self_);
+    orig_swift_browser_start(q, self_);
+    if (blk) vl_offline_nwbrowser_cancel(self_);
+}
+
+static ssize_t (*orig_sendmsg)(int, const struct msghdr *, int);
+static ssize_t hook_sendmsg(int fd, const struct msghdr *m, int flags) {
+    char host[INET6_ADDRSTRLEN + 8];
+    if (m && remote_host((const struct sockaddr *)m->msg_name, host, sizeof host) && vl_offline_block("sendmsg", host)) { errno = ENETUNREACH; return -1; }
+    return orig_sendmsg(fd, m, flags);
 }
 
 void vl_nethook_install(void) {
@@ -123,6 +146,8 @@ void vl_nethook_install(void) {
             {"connect", hook_connect, (void **)&orig_connect},
             {"connectx", hook_connectx, (void **)&orig_connectx},
             {"sendto", hook_sendto, (void **)&orig_sendto},
+            {"sendmsg", hook_sendmsg, (void **)&orig_sendmsg},
+            {"$s7Network9NWBrowserC5start5queueySo012OS_dispatch_D0C_tF", hook_swift_browser_start, (void **)&orig_swift_browser_start},
             {"getaddrinfo", hook_getaddrinfo, (void **)&orig_getaddrinfo},
             {"nw_connection_start", hook_nw_connection_start, (void **)&orig_nw_connection_start},
             {"$s7Network12NWConnectionC5start5queueySo012OS_dispatch_D0C_tF", hook_swift_conn_start, (void **)&orig_swift_conn_start},

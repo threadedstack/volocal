@@ -351,6 +351,60 @@ final class HarnessTests: XCTestCase {
         XCTAssertNotNil(g.blockedHosts[Self.remoteIP])
     }
 
+    /// Determinism: every blocked NWConnection must deliver exactly `cancelled` (never silence, never ready),
+    /// across many fresh connections (the first-use failure was a lost callback), for hostname, IP and
+    /// handler-set-after-start variants.
+    func testNWConnectionCancelledDeterministically() async throws {
+        let g = OfflineGuard.shared
+        g.setEnabled(true); g.reset()
+        defer { g.setEnabled(false); g.reset() }
+        for i in 0..<25 {
+            let host = i % 2 == 0 ? Self.remoteIP : "example.com"
+            let s = await nwState(host: host, port: 443)
+            XCTAssertEqual(s, "cancelled", "iteration \(i) host \(host)")
+        }
+        XCTAssertEqual(g.blockedKinds["nwconnection"], 25)
+    }
+
+    func testSendmsgWebSocketAndBrowserBlocked() async throws {
+        let g = OfflineGuard.shared
+        g.setEnabled(true); g.reset()
+        defer { g.setEnabled(false); g.reset() }
+        // sendmsg on an unconnected UDP socket
+        let fd = socket(AF_INET, SOCK_DGRAM, 0); defer { close(fd) }
+        var a = sockaddr_in(); a.sin_family = sa_family_t(AF_INET); a.sin_port = UInt16(53).bigEndian
+        inet_pton(AF_INET, Self.remoteIP, &a.sin_addr)
+        var byte: UInt8 = 1
+        let rc: Int = withUnsafeMutablePointer(to: &a) { ap in
+            withUnsafeMutablePointer(to: &byte) { bp in
+                var iov = iovec(iov_base: bp, iov_len: 1)
+                return withUnsafeMutablePointer(to: &iov) { ip in
+                    var m = msghdr(msg_name: UnsafeMutableRawPointer(ap), msg_namelen: socklen_t(MemoryLayout<sockaddr_in>.size),
+                                   msg_iov: ip, msg_iovlen: 1, msg_control: nil, msg_controllen: 0, msg_flags: 0)
+                    return sendmsg(fd, &m, 0)
+                }
+            }
+        }
+        XCTAssertEqual(rc, -1); XCTAssertEqual(errno, ENETUNREACH)
+        XCTAssertEqual(g.blockedKinds["sendmsg"], 1)
+        // ws:// / wss:// URLSession websocket tasks
+        for scheme in ["ws", "wss"] {
+            let t = URLSession.shared.webSocketTask(with: URL(string: "\(scheme)://offline-ws.invalid/x")!)
+            t.resume()
+            try await Task.sleep(for: .milliseconds(300))
+            XCTAssertNotEqual(t.state, .running, scheme)
+        }
+        XCTAssertEqual(g.blockedHosts["offline-ws.invalid"], 2)
+        // NWBrowser (Bonjour discovery)
+        let browser = NWBrowser(for: .bonjour(type: "_volocal._tcp", domain: nil), using: .tcp)
+        let states = NSMutableArray()
+        browser.stateUpdateHandler = { st in objc_sync_enter(states); states.add("\(st)"); objc_sync_exit(states) }
+        browser.start(queue: DispatchQueue(label: "nwbrowser"))
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertEqual(g.blockedKinds["nwbrowser"], 1)
+        XCTAssertFalse(states.contains("ready"), "browser must never become ready: \(states)")
+    }
+
     func testNWConnectionGroupAndLoopbackHandling() async throws {
         let g = OfflineGuard.shared
         g.setEnabled(true); g.reset()
