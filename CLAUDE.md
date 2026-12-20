@@ -34,6 +34,11 @@
 - No simulation in place of the real thing, no workarounds and no "later". An item isn't committed until every acceptance criterion is implemented and proven on the iPhone.
 - Do exactly what the user asked, nothing more and nothing less.
 
+## Run only what changed (from the user)
+- Tests and validation checks run **only if the code they test has changed** since their last recorded pass. If it hasn't changed and the last run passed, don't run it again.
+- Use `scripts/test-changed.sh` for XCTest suites and `scripts/validate-changed.sh` for `validation/<name>.sh` checks. Both use `scripts/checks.py`, which takes each check's transitive Swift dependency closure, compares a fingerprint against `validation/passes/`, and records each pass.
+- Every validation script declares what it covers with `# covers: <paths>` header lines. Scripts that use the mic, speaker, LLM or TTS also add `# serial-audio`, so they never overlap. Other scripts run concurrently in one install session.
+
 ## Validation rule (non-negotiable)
 - Building to the device and validating there is **part of Claude's work and must be an explicit step in every plan and every work item** (build → install → exercise → evidence → done).
 - Every feature/function must be validated **directly on the connected iPhone** — build, install, launch, exercise, check logs/screenshots. No simulator, no "it compiles" substitutes. There is no alternative.
