@@ -64,6 +64,7 @@ final class VoicePipeline: ObservableObject {
     var metrics: SystemMetrics?
 
     func configure(llmModelPath: String?) async {
+        MemoryBudget.resetDeltas()
         MemoryBudget.bootSampler.start()
         defer {
             MemoryBudget.bootSampler.stop()
@@ -84,6 +85,12 @@ final class VoicePipeline: ObservableObject {
         metrics?.beginTracking("STT (Parakeet EOU)")
         await MemoryBudget.measure("stt") { await sttManager.initialize() }
         metrics?.endTracking("STT (Parakeet EOU)")
+
+        // Decision 5(g): both CoreML components (STT, TTS) load before the LLM, so the no-LLM ceiling
+        // is the true STT+TTS ceiling and the LLM's weights never overlap CoreML compilation.
+        loadingStatus = "Loading text-to-speech..."
+        ttsManager.metrics = metrics
+        await MemoryBudget.measure("tts") { await ttsManager.initialize() }
         MemoryBudget.noLLMCeilingBytes = MemoryBudget.ceiling()
 
         loadingStatus = "Loading language model..."
@@ -103,10 +110,7 @@ final class VoicePipeline: ObservableObject {
             metrics?.endTracking("LLM (llama.cpp)")
         }
 
-        loadingStatus = "Loading text-to-speech..."
-        ttsManager.metrics = metrics
-        await MemoryBudget.measure("tts") { await ttsManager.initialize() }
-
+        logger.info("[mem] boot_order=\(MemoryBudget.bootOrder.joined(separator: ",")) coreml_first=\(MemoryBudget.coreMLFirst(MemoryBudget.bootOrder))")
         loadingStatus = nil
         isReady = true
     }

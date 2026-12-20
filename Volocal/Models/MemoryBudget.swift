@@ -55,6 +55,17 @@ enum MemoryBudget {
     // MARK: Component deltas
 
     private static let lock = OSAllocatedUnfairLock(initialState: [String: UInt64]())
+    private static let orderLock = OSAllocatedUnfairLock(initialState: [String]())
+
+    /// Components in the order their loads finished (boot order, plan decision 5g: CoreML STT/TTS first, LLM last).
+    static var bootOrder: [String] { orderLock.withLock { $0 } }
+
+    /// True when both CoreML components (stt, tts) were recorded before the LLM (or no LLM was loaded).
+    static func coreMLFirst(_ order: [String]) -> Bool {
+        guard let s = order.firstIndex(of: "stt"), let t = order.firstIndex(of: "tts") else { return false }
+        guard let l = order.firstIndex(of: "llm") else { return true }
+        return s < l && t < l
+    }
 
     /// Records the resident `phys_footprint` delta around a load (decision 5d). Negative deltas clamp to 0.
     @discardableResult
@@ -68,12 +79,13 @@ enum MemoryBudget {
     static func recordDelta(_ component: String, before: UInt64, after: UInt64) {
         let delta = after > before ? after - before : 0
         lock.withLock { $0[component] = delta }
+        orderLock.withLock { $0.removeAll { $0 == component }; $0.append(component) }
         logger.info("[mem] component=\(component) delta_mb=\(mb(delta)) footprint_mb=\(mb(after))")
     }
 
     static var componentDeltas: [String: UInt64] { lock.withLock { $0 } }
 
-    static func resetDeltas() { lock.withLock { $0.removeAll() } }
+    static func resetDeltas() { lock.withLock { $0.removeAll() }; orderLock.withLock { $0.removeAll() } }
 
     // MARK: Peak sampler
 
@@ -155,6 +167,8 @@ enum MemoryBudget {
             "bootPeakPctOfCeiling": c > 0 ? (Double(bootSampler.peak) / Double(c) * 1000).rounded() / 10 : 0,
             "bootCeilingMB": mb(bootCeilingBytes),
             "noLLMCeilingMB": mb(noLLMCeilingBytes),
+            "bootOrder": bootOrder,
+            "coreMLFirst": coreMLFirst(bootOrder),
             "llmModelSizeMB": mb(llmModelBytes),
             "bootPeakPass": bootPeakPasses(peak: bootSampler.peak, ceiling: bootCeilingBytes),
             "physicalMemoryMB": mb(ProcessInfo.processInfo.physicalMemory),

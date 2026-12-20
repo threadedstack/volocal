@@ -1,0 +1,6 @@
+2026-12-20T02:07:48.205Z [mem] [mem] component=stt delta_mb=116.8 footprint_mb=128.3
+2026-12-20T02:07:59.169Z [mem] [mem] component=tts delta_mb=323.0 footprint_mb=451.2
+2026-12-20T02:08:01.368Z [mem] [mem] component=llm delta_mb=134.5 footprint_mb=585.7
+2026-12-20T02:08:01.373Z [pipeline] [mem] boot_order=stt,tts,llm coreml_first=true
+2026-12-20T02:08:01.373Z [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1255.7
+2026-12-20T02:08:01.373Z [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=585.7 footprint_mb=585.7 available_mb=3510.3

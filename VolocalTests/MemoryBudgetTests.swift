@@ -114,6 +114,19 @@ final class MemoryBudgetTests: XCTestCase {
         XCTAssertFalse(MemoryBudget.bootPeakPasses(peak: 1, ceiling: 0))
     }
 
+    func testBootOrderTrackingAndCoreMLFirst() async {
+        MemoryBudget.resetDeltas()
+        for c in ["stt", "tts", "llm"] { await MemoryBudget.measure(c) {} }
+        XCTAssertEqual(MemoryBudget.bootOrder, ["stt", "tts", "llm"])
+        XCTAssertTrue(MemoryBudget.coreMLFirst(MemoryBudget.bootOrder))
+        XCTAssertFalse(MemoryBudget.coreMLFirst(["stt", "llm", "tts"]))
+        XCTAssertFalse(MemoryBudget.coreMLFirst(["llm", "stt", "tts"]))
+        XCTAssertTrue(MemoryBudget.coreMLFirst(["tts", "stt"]))
+        XCTAssertFalse(MemoryBudget.coreMLFirst(["stt"]))
+        XCTAssertEqual(MemoryBudget.snapshot()["coreMLFirst"] as? Bool, true)
+        MemoryBudget.resetDeltas()
+    }
+
     func testEntitledMatchesSignedBinary() {
         // The test host is the app, signed with project.yml entitlements (A00).
         XCTAssertTrue(MemoryBudget.entitled)

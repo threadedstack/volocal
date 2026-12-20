@@ -1,0 +1,52 @@
+2026-12-20T02:06:50.284Z [prompt] [prompt] composed persona=Default chars=772
+2026-12-20T02:06:50.307Z [harness] [harness] started launch=20261219-190650-cbb7 root=/var/mobile/Containers/Data/Application/014D444A-4182-4A9C-B953-21445CE3E665/Documents/harness
+2026-12-20T02:06:50.315Z [settings] [settings] loaded v=1 migratedFrom=none path=settings.json apiKeySet=false
+2026-12-20T02:06:50.315Z [settings] [settings] applied model=Qwen_Qwen3.5-2B-Q4_K_S.gguf ctx=false sampling=false voice=alba
+2026-12-20T02:06:50.316Z [settings] [settings] sentinel begin model=Qwen_Qwen3.5-2B-Q4_K_S.gguf staleLaunches=0
+2026-12-20T02:06:50.320Z [audio] [audio] mic permission=granted
+2026-12-20T02:06:50.326Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-20T02:06:50.353Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-20T02:06:50.423Z [audio] [audio] restart count=0 reason=start running=true aecActive=false inputRate=0 ioBufferMs=10.0
+2026-12-20T02:06:50.423Z [audio] [audio] SharedAudioEngine started (TTS ready)
+2026-12-20T02:06:50.423Z [metrics] [STT (Parakeet EOU)] loading... snapshot: 11.4 MB
+2026-12-20T02:06:50.431Z [harness] [harness] cmd id=c17977323018446 cmd=screenshot t=39589389.4
+2026-12-20T02:06:50.581Z [harness] [harness] done id=c17977323018446 cmd=screenshot ok=true ms=150.3
+2026-12-20T02:06:50.593Z [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/014D444A-4182-4A9C-B953-21445CE3E665/Documents/models/parakeet-eou-streaming/320ms...
+2026-12-20T02:07:18.440Z [harness] [harness] cmd id=c179773243818963 cmd=memory t=39617398.3
+2026-12-20T02:07:19.500Z [harness] [harness] done id=c179773243818963 cmd=memory ok=true ms=1060.0
+2026-12-20T02:07:20.459Z [harness] [harness] cmd id=c179773244032109 cmd=logs t=39619417.8
+2026-12-20T02:07:22.438Z [harness] [harness] done id=c179773244032109 cmd=logs ok=true ms=1978.0
+2026-12-20T02:07:25.347Z [harness] [harness] cmd id=c179773244413821 cmd=screenshot t=39624304.9
+2026-12-20T02:07:25.448Z [harness] [harness] done id=c179773244413821 cmd=screenshot ok=true ms=101.7
+2026-12-20T02:07:30.782Z [harness] [harness] cmd id=c17977324508737 cmd=memory t=39629740.8
+2026-12-20T02:07:31.803Z [harness] [harness] done id=c17977324508737 cmd=memory ok=true ms=1021.0
+2026-12-20T02:07:42.850Z [harness] [harness] cmd id=c17977324621835 cmd=memory t=39641808.2
+2026-12-20T02:07:43.852Z [harness] [harness] done id=c17977324621835 cmd=memory ok=true ms=1002.4
+2026-12-20T02:07:48.205Z [stt] Parakeet EOU ready
+2026-12-20T02:07:48.205Z [mem] [mem] component=stt delta_mb=116.8 footprint_mb=128.3
+2026-12-20T02:07:48.205Z [metrics] [STT (Parakeet EOU)] loaded. delta: 116.8 MB, total app: 128.3 MB
+2026-12-20T02:07:55.073Z [harness] [harness] cmd id=c179773247419950 cmd=memory t=39654091.3
+2026-12-20T02:07:56.132Z [harness] [harness] done id=c179773247419950 cmd=memory ok=true ms=1059.1
+2026-12-20T02:07:58.748Z [tts] TTS warmup: running dummy generation...
+2026-12-20T02:07:59.169Z [tts] TTS warmup done
+2026-12-20T02:07:59.169Z [mem] [mem] component=tts delta_mb=323.0 footprint_mb=451.2
+2026-12-20T02:07:59.169Z [metrics] [LLM (llama.cpp)] loading... snapshot: 451.2 MB
+2026-12-20T02:07:59.185Z [sentinel] [sentinel] clean launch=126
+2026-12-20T02:07:59.188Z [sentinel] [sentinel] begin op=loading path=Qwen_Qwen3.5-2B-Q4_K_S.gguf
+2026-12-20T02:08:01.350Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=43.6
+2026-12-20T02:08:01.365Z [gguf] [gguf] template selected id=gguf source=jinja rejected=[] markers=2
+2026-12-20T02:08:01.365Z [gguf] [gguf] think derived kwarg=enable_thinking off_tail="\n</think>\n\n" on_tail=""
+2026-12-20T02:08:01.368Z [llm] [tmpl] auto id=gguf source=jinja ok=true thinking_policy=templateKwarg("enable_thinking")
+2026-12-20T02:08:01.368Z [llm] [llm.local] load ms=2186 footprint=586 arch=qwen35 recurrent=true prefix_reuse=false contexts=1
+2026-12-20T02:08:01.368Z [mem] [mem] component=llm delta_mb=134.5 footprint_mb=585.7
+2026-12-20T02:08:01.373Z [llm] [prompt] tokens=189 instr_tokens=143
+2026-12-20T02:08:01.373Z [metrics] [LLM (llama.cpp)] loaded. delta: 134.5 MB, total app: 585.7 MB
+2026-12-20T02:08:01.373Z [pipeline] [mem] boot_order=stt,tts,llm coreml_first=true
+2026-12-20T02:08:01.373Z [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1255.7
+2026-12-20T02:08:01.373Z [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=585.7 footprint_mb=585.7 available_mb=3510.3
+2026-12-20T02:08:01.374Z [settings] [settings] sentinel cleared
+2026-12-20T02:08:07.168Z [harness] [harness] cmd id=c179773248612140 cmd=memory t=39666187.0
+2026-12-20T02:08:08.189Z [harness] [harness] done id=c179773248612140 cmd=memory ok=true ms=1020.2
+2026-12-20T02:08:12.669Z [harness] [harness] cmd id=c17977324924330 cmd=screenshot t=39671687.5
+2026-12-20T02:08:12.846Z [harness] [harness] done id=c17977324924330 cmd=screenshot ok=true ms=177.6
+2026-12-20T02:08:14.196Z [harness] [harness] cmd id=c17977324934272 cmd=logs t=39673214.4
