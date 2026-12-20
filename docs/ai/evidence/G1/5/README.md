@@ -28,3 +28,11 @@ Row #5 stays `open`: enabling UI Automation requires a touch (and passcode) on t
 - `/var/db/lockdown/<udid>.plist` unreadable even by known file name ("Operation not permitted", TCC; dir is _usbmuxd drwx-----x), `sudo -n` needs a password. `pymobiledevice3 lockdown info` over usbmuxd hangs on the Trust dialog (no pair record obtainable). `devicectl manage pair` reports already paired (CoreDevice trust only; no lockdown record produced).
 - Mac session still locked (CGSSessionScreenIsLocked=true): no iPhone Mirroring. devicectl subcommands re-enumerated (copy/info/install/notification/orientation/process/reboot/sysdiagnose/uninstall/manage pair|ddis|loggingProfile): none can deliver a touch or write the setting.
 Conclusion unchanged: the Settings > Developer > Enable UI Automation switch needs a physical touch plus passcode; no reachable route delivers it. Row stays open.
+
+## Attempt 8 (2026-12-19, still NOT DONE; exact failure text captured)
+- `scripts/device.sh test -only-testing:VolocalUITests`: lints OK, `** TEST FAILED **`, exit 65 (G1-5-attempt8-run.txt). The unfiltered xcodebuild log (G1-5-attempt8-full-test.log) now shows the exact cause, line 117:
+  `VolocalUITests-Runner[4471] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode."`
+  and the summary: `VolocalUITests-Runner (4471) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))`. This is the on-device UI Automation switch being off (0 UI tests executed, no passing case).
+- Phone screenshot after the run (G1-5-a8-before.png) shows only the Volocal app; no prompt is visible.
+- Mac session still locked (CGSSessionScreenIsLocked=true), so no iPhone Mirroring; pymobiledevice3 tunnel needs root; no lockdown pair record. No route delivers the touch needed for Settings > Developer > Enable UI Automation.
+Row #5 stays `open`.
