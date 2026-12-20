@@ -16,7 +16,7 @@ Every row must read **done**, with evidence. Phase 4 fails otherwise.
 | 3 | H01 | `OfflineGuard` misses background URLSessions, sessions created before the guard is configured, and Network.framework/sockets | MISS | G1 | done (G1, 132f65d) |
 | 4 | H01 | Lock preflight is tested only against captured fixtures, never a physically locked phone. Blocked: phone has a passcode and never auto-locks; no devicectl/pymobiledevice3/in-app route can lock it (docs/ai/evidence/G1/4/README.md). Needs XCUIDevice lock-button press, which needs UI Automation = row 5; row 5 must also run the locked-preflight proof | DEPENDENCY (row 5) | G1 | open |
 | 5 | H01/A00+ | VolocalUITests (real-touch XCUITest) never ran: UI Automation is off on the phone. Find a way to enable it and run the UI smoke test | MISS | G1 | open |
-| 6 | A00 | No-entitlement baseline not re-measured after the fixes | MISS | G1 | done (G1, 84fad52) |
+| 6 | A00 | No-entitlement baseline not re-measured after the fixes | MISS | G1 | done (G1, 2679899) |
 | 7 | A00 | True no-LLM (STT+TTS) ceiling and CoreML-first boot load order (plan decision 5g) | MISS | G1 | open |
 | 8 | A01 | Backgrounding mid-speech produces TTS "speak failed" errors | MISS | G1 | open |
 | 9 | A01/A02a | Interruption, route change and resign-active are validated only by simulation; also do a real OS-driven background/foreground (launching another app via devicectl) mid-decode and mid-speech | MISS | G1 | open |
