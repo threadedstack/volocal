@@ -25,6 +25,21 @@ enum HarnessCommands {
             try SettingsStore.shared.set(key: key, value: value)
             return SettingsStore.shared.json()
         }
+        // R01: remote endpoint and mode shortcuts over `set_setting` (keys validated by SettingsStore.set).
+        h.register("set_remote") { args in
+            let store = SettingsStore.shared
+            for (arg, key) in [("baseURL", "llm.remote.baseURL"), ("modelName", "llm.remote.modelName"), ("apiKey", "llm.remote.apiKey"),
+                               ("timeoutSeconds", "llm.remote.timeoutSeconds"), ("serverType", "llm.remote.serverType")] {
+                if let v = args[arg] { try store.set(key: key, value: v) }
+            }
+            return ["baseURL": store.llm.remote.baseURL, "modelName": store.llm.remote.modelName,
+                    "timeoutSeconds": store.llm.remote.timeoutSeconds, "serverType": store.llm.remote.serverType.rawValue] as [String: Any]
+        }
+        h.register("set_llm_mode") { args in
+            guard let m = args["mode"] else { throw SettingsError.badValue(key: "mode", reason: "mode is required") }
+            try SettingsStore.shared.set(key: "llm.mode", value: m)
+            return ["mode": SettingsStore.shared.llm.mode.rawValue]
+        }
         h.register("get_settings") { _ in SettingsStore.shared.json() }
         // D06 sentinel plumbing (A06 owns the storage): simulate a load that never finished.
         h.register("settings_sentinel") { args in
@@ -88,6 +103,10 @@ enum HarnessCommands {
                 "loadState": pipeline.llmManager.loadState.label,
                 "loadedModel": pipeline.llmManager.loadedModelID ?? "",
                 "backendReady": pipeline.llmManager.backend.isReady,
+                "remote": pipeline.llmManager.remoteIfBuilt.map { r in
+                    ["requests": r.requestCount, "connectMs": r.lastStats.connectMs, "ttftMs": r.lastStats.ttftMs, "tokens": r.lastStats.tokens,
+                     "reasoningDeltas": r.lastStats.reasoningDeltas, "outcome": r.lastStats.outcome, "maxGapMs": r.lastStats.maxGapMs] as [String: Any]
+                } ?? NSNull(),
                 "activeRoute": pipeline.activeRoute,
                 "prefix": prefix,
                 "historyWindow": ["maxTurns": llm.historyWindow.maxTurns, "maxTokens": llm.historyWindow.maxTokens, "slackTurns": llm.historyWindow.slackTurns],

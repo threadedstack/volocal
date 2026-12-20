@@ -1,0 +1,362 @@
+import Foundation
+
+private let logger = VLog.logger("llm.remote")
+
+/// Why a remote request failed. `reason` is the label the router logs as `[route] fallback reason=` (R02).
+enum RemoteError: Error, Equatable, LocalizedError {
+    case badURL(String)
+    case unauthorized(String)
+    case http(status: Int, detail: String)
+    case network(String)
+    case timeout
+    /// The connection ended without `[DONE]` or a `finish_reason`: a half reply must never count as complete.
+    case truncated
+    /// The server sent an `error` object inside the stream.
+    case server(String)
+
+    var reason: String {
+        switch self {
+        case .badURL: return "badurl"
+        case .unauthorized: return "http4xx"
+        case .http(let s, _): return (400..<500).contains(s) ? "http4xx" : "http5xx"
+        case .network: return "network"
+        case .timeout: return "timeout"
+        case .truncated: return "truncated"
+        case .server: return "server"
+        }
+    }
+
+    var errorDescription: String? {
+        switch self {
+        case .badURL(let u): return "Invalid remote URL: \(u)"
+        case .unauthorized(let d): return "Remote server rejected the API key (401)\(d.isEmpty ? "" : ": \(d)")"
+        case .http(let s, let d): return "Remote server error \(s)\(d.isEmpty ? "" : ": \(d)")"
+        case .network(let d): return "Remote server unreachable: \(d)"
+        case .timeout: return "Remote server timed out"
+        case .truncated: return "Remote reply was cut off"
+        case .server(let d): return "Remote server error: \(d)"
+        }
+    }
+}
+
+/// Mid-stream gap reports (R3-13): the router starts a local continuation prefill on `.suspected` and switches
+/// emission on `.confirmed`.
+enum RemoteStall: Equatable, Sendable {
+    /// No content for `RemoteOpenAIProvider.stallGap`.
+    case suspected
+    /// Content arrived again after a `.suspected`.
+    case recovered
+    /// Still silent `confirmAfter` after `.suspected`.
+    case confirmed
+}
+
+/// Facts about the most recent remote request (harness `state.llm.remote`, tests).
+struct RemoteTurnStats: Equatable, Sendable {
+    var connectMs = 0
+    var ttftMs = 0
+    var tokens = 0
+    var reasoningDeltas = 0
+    var outcome = ""
+    var maxGapMs = 0
+}
+
+/// `LLMBackend` for any OpenAI-compatible chat server (llama.cpp `llama-server`, Ollama, LM Studio, OpenAI...).
+/// POSTs `{base}/chat/completions` with `stream: true` and turns the SSE reply into `LLMEvent`s.
+@MainActor
+final class RemoteOpenAIProvider: LLMBackend {
+    nonisolated var backendID: String { "remote" }
+
+    /// Inter-token gap that counts as a stall once the first content arrived (R3-13), and how much longer it
+    /// must last to be confirmed.
+    nonisolated static let stallGap: TimeInterval = 1.5
+    nonisolated static let confirmAfter: TimeInterval = 1.0
+
+    private let config: () -> RemoteServerConfig
+    private let systemPrompt: () -> String
+    private let thinkingOff: () -> Bool
+    /// Called on the MainActor for stall transitions of the reply in flight.
+    var onStall: ((RemoteStall) -> Void)?
+
+    private(set) var lastStats = RemoteTurnStats()
+    private(set) var requestCount = 0
+    private var activeTask: Task<Void, Never>?
+    private var activeSession: URLSession?
+    private var seq: UInt64 = 0
+
+    init(config: @escaping () -> RemoteServerConfig, systemPrompt: @escaping () -> String, thinkingOff: @escaping () -> Bool = { true }) {
+        self.config = config
+        self.systemPrompt = systemPrompt
+        self.thinkingOff = thinkingOff
+    }
+
+    var isReady: Bool { Self.endpoint(base: config().baseURL, path: "chat/completions") != nil }
+
+    // MARK: URL + request building
+
+    /// `http://host:8080` and `http://host:8080/v1/` both mean `http://host:8080/v1`; a base that already has a
+    /// path (e.g. `https://openrouter.ai/api/v1`) is kept as given.
+    static func normalizeBase(_ raw: String) -> String? {
+        var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        while s.hasSuffix("/") { s.removeLast() }
+        guard let u = URL(string: s), let scheme = u.scheme?.lowercased(), ["http", "https"].contains(scheme),
+              u.host?.isEmpty == false else { return nil }
+        if u.path.isEmpty { s += "/v1" }
+        return s
+    }
+
+    static func endpoint(base: String, path: String) -> URL? {
+        normalizeBase(base).flatMap { URL(string: $0 + "/" + path) }
+    }
+
+    /// The JSON body of one chat request. llama.cpp-only fields go out only for `serverType == .llamaCpp`.
+    static func requestBody(messages: [ChatMessage], params: SamplingParams, config: RemoteServerConfig, thinkingOff: Bool) -> [String: Any] {
+        let p = params.clamped()
+        var body: [String: Any] = [
+            "model": config.modelName,
+            "messages": messages.map { ["role": $0.role.rawValue, "content": $0.content] },
+            "stream": true,
+            "temperature": p.temperature,
+            "top_p": p.topP,
+            "max_tokens": p.maxTokens,
+        ]
+        if !p.stop.isEmpty { body["stop"] = p.stop }
+        if p.seed >= 0 { body["seed"] = p.seed }
+        if config.serverType == .llamaCpp {
+            body["top_k"] = p.topK
+            body["min_p"] = p.minP
+            body["repeat_penalty"] = p.penaltyRepeat
+            if thinkingOff { body["chat_template_kwargs"] = ["enable_thinking": false] }
+        }
+        return body
+    }
+
+    /// The conversation as sent: our composed system prompt (persona + mood instruction) first unless the
+    /// caller already supplied one.
+    func wireMessages(_ messages: [ChatMessage]) -> [ChatMessage] {
+        if messages.first?.role == .system { return messages }
+        return [ChatMessage(role: .system, content: systemPrompt())] + messages
+    }
+
+    // MARK: Streaming
+
+    func streamResponse(messages: [ChatMessage], params: SamplingParams) -> AsyncThrowingStream<LLMEvent, Error> {
+        cancelActive(log: false)
+        seq += 1
+        requestCount += 1
+        let mySeq = seq
+        let cfg = config()
+        return AsyncThrowingStream { continuation in
+            guard let url = Self.endpoint(base: cfg.baseURL, path: "chat/completions") else {
+                lastStats = RemoteTurnStats(outcome: "badurl")
+                continuation.finish(throwing: RemoteError.badURL(cfg.baseURL))
+                return
+            }
+            let body = Self.requestBody(messages: wireMessages(messages), params: params, config: cfg, thinkingOff: thinkingOff())
+            guard let data = try? JSONSerialization.data(withJSONObject: body) else {
+                continuation.finish(throwing: RemoteError.badURL("request body"))
+                return
+            }
+            var req = URLRequest(url: url)
+            req.httpMethod = "POST"
+            req.httpBody = data
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.setValue("text/event-stream", forHTTPHeaderField: "Accept")
+            if !cfg.apiKey.isEmpty { req.setValue("Bearer \(cfg.apiKey)", forHTTPHeaderField: "Authorization") }
+            // Per-packet idle timeout only; the time-to-first-content budget is the router's (R02) separate race.
+            req.timeoutInterval = 30
+
+            let sc = URLSessionConfiguration.ephemeral
+            sc.waitsForConnectivity = false
+            sc.timeoutIntervalForRequest = 30
+            let session = URLSession(configuration: sc)
+            activeSession = session
+
+            let task = Task.detached { [weak self] in
+                await Self.run(session: session, request: req, continuation: continuation, stall: { stall in
+                    Task { @MainActor in
+                        guard let self, self.seq == mySeq else { return }
+                        self.onStall?(stall)
+                    }
+                }, report: { stats in
+                    // Runs before the stream finishes, so a consumer that just saw the end reads current stats.
+                    await MainActor.run {
+                        guard let self, self.seq == mySeq else { return }
+                        self.lastStats = stats
+                        self.activeTask = nil
+                        self.activeSession = nil
+                        logger.info("[llm.remote] connect ms=\(stats.connectMs) ttft_ms=\(stats.ttftMs) tokens=\(stats.tokens) outcome=\(stats.outcome) max_gap_ms=\(stats.maxGapMs)")
+                    }
+                })
+            }
+            activeTask = task
+            continuation.onTermination = { [weak self] _ in
+                // Consumer stopped listening (barge-in, supersede): close the socket.
+                task.cancel()
+                session.invalidateAndCancel()
+            }
+        }
+    }
+
+    func cancel() { cancelActive(log: true) }
+
+    private func cancelActive(log: Bool) {
+        guard let t = activeTask else { return }
+        t.cancel()
+        activeSession?.invalidateAndCancel()
+        activeTask = nil
+        activeSession = nil
+        if log { logger.info("[llm.remote] cancelled") }
+    }
+
+    /// The whole request on a background task. Finishes `continuation` itself.
+    private static func run(session: URLSession, request: URLRequest,
+                            continuation: AsyncThrowingStream<LLMEvent, Error>.Continuation,
+                            stall: @escaping @Sendable (RemoteStall) -> Void,
+                            report: @escaping @Sendable (RemoteTurnStats) async -> Void) async {
+        var stats = RemoteTurnStats()
+        let t0 = Date()
+        func ms(_ d: Date = Date()) -> Int { Int(d.timeIntervalSince(t0) * 1000) }
+        let clock = StallClock()
+        var watchdog: Task<Void, Never>?
+        defer { watchdog?.cancel(); session.finishTasksAndInvalidate() }
+
+        func fail(_ e: Error) async {
+            let mapped = Self.map(e)
+            stats.outcome = (mapped as? RemoteError)?.reason ?? "error"
+            await report(stats)
+            continuation.finish(throwing: mapped)
+        }
+
+        do {
+            let (bytes, response) = try await session.bytes(for: request)
+            stats.connectMs = ms()
+            guard let http = response as? HTTPURLResponse else { return await fail(RemoteError.network("not an HTTP response")) }
+            guard (200..<300).contains(http.statusCode) else {
+                var errBody = [UInt8]()
+                for try await b in bytes { errBody.append(b); if errBody.count >= 4096 { break } }
+                let detail = Self.errorDetail(errBody)
+                return await fail(http.statusCode == 401 ? RemoteError.unauthorized(detail) : RemoteError.http(status: http.statusCode, detail: detail))
+            }
+
+            var parser = SSEParser()
+            var think = ThinkFilter()
+            var sawDone = false, sawFinish = false
+            var lastContent: Date?
+
+            func handle(_ events: [SSEEvent]) throws {
+                for ev in events {
+                    let payload = ev.data.trimmingCharacters(in: .whitespaces)
+                    if payload == "[DONE]" { sawDone = true; return }
+                    guard let d = payload.data(using: .utf8), let obj = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] else { continue }
+                    if let err = obj["error"] as? [String: Any] {
+                        throw RemoteError.server((err["message"] as? String) ?? "error")
+                    }
+                    guard let choice = (obj["choices"] as? [[String: Any]])?.first else { continue }
+                    if let delta = choice["delta"] as? [String: Any] {
+                        let reasoning = (delta["reasoning_content"] as? String) ?? (delta["reasoning"] as? String)
+                        if let r = reasoning, !r.isEmpty {
+                            stats.reasoningDeltas += 1
+                            if clock.touch() { stall(.recovered) }
+                            continuation.yield(.reasoning)
+                        }
+                        if let c = delta["content"] as? String, !c.isEmpty {
+                            let now = Date()
+                            if let last = lastContent { stats.maxGapMs = max(stats.maxGapMs, Int(now.timeIntervalSince(last) * 1000)) }
+                            if stats.tokens == 0 {
+                                stats.ttftMs = ms(now)
+                                // The stall watchdog only runs once content has started (before that, R02's budget rules).
+                                watchdog = Task {
+                                    while !Task.isCancelled {
+                                        try? await Task.sleep(for: .milliseconds(100))
+                                        if let s = clock.poll() { stall(s) }
+                                    }
+                                }
+                            }
+                            lastContent = now
+                            if clock.touch() { stall(.recovered) }
+                            stats.tokens += 1
+                            let clean = think.feed(c)
+                            if !clean.isEmpty { continuation.yield(.token(clean)) }
+                        }
+                    }
+                    if let fr = choice["finish_reason"], !(fr is NSNull) { sawFinish = true }
+                }
+            }
+            clock.touch()
+            var chunk = [UInt8]()
+            chunk.reserveCapacity(512)
+            for try await b in bytes {
+                chunk.append(b)
+                // Hand over what is buffered whenever the stream pauses at a newline (one SSE line at a time).
+                if b == 0x0A || b == 0x0D || chunk.count >= 512 {
+                    try handle(parser.feed(chunk))
+                    chunk.removeAll(keepingCapacity: true)
+                    if sawDone { break }
+                }
+            }
+            try Task.checkCancellation()
+            if !sawDone {
+                try handle(parser.feed(chunk))
+                if !sawDone { try handle(parser.finish()) }
+            }
+            let tail = think.finish()
+            if !tail.isEmpty { continuation.yield(.token(tail)) }
+            guard sawDone || sawFinish else { return await fail(RemoteError.truncated) }
+            stats.outcome = "ok"
+            await report(stats)
+            continuation.finish()
+        } catch {
+            if Task.isCancelled || (error as? URLError)?.code == .cancelled {
+                stats.outcome = "cancelled"
+                await report(stats)
+                continuation.finish()
+                return
+            }
+            await fail(error)
+        }
+    }
+
+    private static func map(_ e: Error) -> Error {
+        if let r = e as? RemoteError { return r }
+        if let u = e as? URLError {
+            if u.code == .timedOut { return RemoteError.timeout }
+            return RemoteError.network(u.localizedDescription)
+        }
+        return RemoteError.network(e.localizedDescription)
+    }
+
+    /// `{"error":{"message":"..."}}` -> the message; otherwise the first line of the body.
+    static func errorDetail(_ body: [UInt8]) -> String {
+        guard !body.isEmpty else { return "" }
+        if let obj = (try? JSONSerialization.jsonObject(with: Data(body))) as? [String: Any] {
+            if let e = obj["error"] as? [String: Any], let m = e["message"] as? String { return m }
+            if let m = obj["error"] as? String { return m }
+            if let m = obj["message"] as? String { return m }
+        }
+        return String(String(decoding: body, as: UTF8.self).prefix(200))
+    }
+}
+
+/// Last-content timestamp and stall state shared between the byte loop and the stall watchdog.
+private final class StallClock: @unchecked Sendable {
+    private let lock = NSLock()
+    private var last = Date()
+    private var level = 0   // 0 ok, 1 suspected, 2 confirmed
+
+    /// Content arrived. True when that ends an open stall.
+    @discardableResult func touch() -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        last = Date()
+        defer { level = 0 }
+        return level != 0
+    }
+
+    /// Watchdog tick: the next stall transition, if any.
+    func poll() -> RemoteStall? {
+        lock.lock(); defer { lock.unlock() }
+        let gap = Date().timeIntervalSince(last)
+        if level == 1, gap >= RemoteOpenAIProvider.stallGap + RemoteOpenAIProvider.confirmAfter { level = 2; return .confirmed }
+        if level == 0, gap >= RemoteOpenAIProvider.stallGap { level = 1; return .suspected }
+        return nil
+    }
+}

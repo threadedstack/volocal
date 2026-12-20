@@ -11,8 +11,23 @@ final class LLMManager: ObservableObject {
     let local = LocalLlamaProvider()
     /// Replaces the backend the pipeline streams from (tests inject a mock; R02 installs the router).
     var backendOverride: LLMBackend?
-    /// The backend that answers the next turn.
-    var backend: LLMBackend { backendOverride ?? local }
+    /// The OpenAI-compatible remote backend (R01). Built on first use, so `.localOnly` never constructs it.
+    private(set) var remoteIfBuilt: RemoteOpenAIProvider?
+    var remote: RemoteOpenAIProvider {
+        if let r = remoteIfBuilt { return r }
+        let r = RemoteOpenAIProvider(
+            config: { SettingsStore.shared.llm.remote },
+            systemPrompt: { [unowned self] in self.systemPrompt },
+            thinkingOff: { [unowned self] in self.local.thinking == .off })
+        remoteIfBuilt = r
+        return r
+    }
+    /// The backend that answers the next turn. R01: `.remoteOnly` streams from the remote server; R02 replaces
+    /// this selection with the router (fallback, race, circuit breaker).
+    var backend: LLMBackend {
+        if let backendOverride { return backendOverride }
+        return SettingsStore.shared.llm.mode == .remoteOnly ? remote : local
+    }
 
     /// Called (on the MainActor) after the app resigned active and any in-flight decode was aborted.
     var onInterrupted: (() -> Void)? {
@@ -107,6 +122,7 @@ final class LLMManager: ObservableObject {
 
     func cancel() {
         backend.cancel()
-        if backendOverride != nil { local.cancel() }
+        if backendOverride != nil || backend.backendID != "local" { local.cancel() }
+        remoteIfBuilt?.cancel()
     }
 }

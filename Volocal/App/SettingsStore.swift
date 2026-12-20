@@ -11,6 +11,13 @@ enum LLMMode: String, Codable, CaseIterable, Sendable {
     case remoteOnly
 }
 
+/// Which dialect the remote endpoint speaks. `llamaCpp` adds the llama.cpp-only request fields (`top_k`,
+/// `min_p`, `repeat_penalty`, `chat_template_kwargs`) that a strict OpenAI server would reject.
+enum RemoteServerType: String, Codable, CaseIterable, Sendable {
+    case llamaCpp
+    case openAI
+}
+
 /// Remote OpenAI-compatible endpoint (spec 4A). `apiKey` is held in memory but is NEVER encoded: the store
 /// keeps it in the Keychain (`CodingKeys` leaves it out).
 struct RemoteServerConfig: Codable, Equatable, Sendable {
@@ -18,8 +25,9 @@ struct RemoteServerConfig: Codable, Equatable, Sendable {
     var modelName = "local"
     var apiKey = ""
     var timeoutSeconds: TimeInterval = 2.5
+    var serverType: RemoteServerType = .llamaCpp
 
-    private enum CodingKeys: String, CodingKey { case baseURL, modelName, timeoutSeconds }
+    private enum CodingKeys: String, CodingKey { case baseURL, modelName, timeoutSeconds, serverType }
 
     init() {}
     init(from decoder: Decoder) throws {
@@ -28,6 +36,7 @@ struct RemoteServerConfig: Codable, Equatable, Sendable {
         baseURL = c.lenient(String.self, .baseURL, d.baseURL)
         modelName = c.lenient(String.self, .modelName, d.modelName)
         timeoutSeconds = c.lenient(TimeInterval.self, .timeoutSeconds, d.timeoutSeconds)
+        serverType = c.lenient(RemoteServerType.self, .serverType, d.serverType)
     }
 }
 
@@ -494,7 +503,7 @@ final class SettingsStore: ObservableObject {
     // MARK: Generic access (harness `set_setting` / `get_settings`, S-items)
 
     static let keys: [String] = [
-        "llm.mode", "llm.localModelID", "llm.remote.baseURL", "llm.remote.modelName", "llm.remote.apiKey", "llm.remote.timeoutSeconds",
+        "llm.mode", "llm.localModelID", "llm.remote.baseURL", "llm.remote.modelName", "llm.remote.apiKey", "llm.remote.timeoutSeconds", "llm.remote.serverType",
         "voice.voiceName", "voice.speed", "voice.eouDebounceMs",
         "face.accentHex", "face.transcript", "face.metricsOverlay", "face.sleepAfterSec", "face.idleMotion",
         "audio.preferredIOBufferMs", "audio.bargeMinWords", "audio.bargeInputFloor", "audio.bargeMargin", "audio.bargeGraceMs", "debug.moodPrefill", "debug.sleepScale",
@@ -529,6 +538,9 @@ final class SettingsStore: ObservableObject {
         case "llm.remote.timeoutSeconds":
             let n = try num(); guard n > 0, n <= 600 else { throw bad("0 < seconds <= 600") }
             llm.remote.timeoutSeconds = n
+        case "llm.remote.serverType":
+            guard let t = RemoteServerType(rawValue: try str()) else { throw bad("one of \(RemoteServerType.allCases.map(\.rawValue))") }
+            llm.remote.serverType = t
         case "voice.voiceName":
             let s = try str()
             guard TTSManager.voiceNames.contains(s) else { throw bad("one of \(TTSManager.voiceNames)") }
