@@ -31,3 +31,9 @@ Row #4 stays "DEPENDENCY (row 5) | open". It becomes done only after a real lock
 - Posted Darwin notifications found in SpringBoardServices strings (com.apple.springboard.autolockfired, .lockDevice, .lockScreen.backlightState) with `devicectl device notification post`: accepted, phone stayed unlocked (passcodeRequired false after each). `.lock-with-force-biolockout` was deliberately not posted: it would force a passcode-only lock and the passcode is unknown, so the phone could never be unlocked again.
 - Locking by reboot is likewise irreversible (passcode unknown).
 Conclusion: every non-touch route to lock the phone or enable UI Automation has been exhausted; both need a physical tap on the phone (or an unlocked Mac for iPhone Mirroring). Rows 4 and 5 stay open; no status was changed and no evidence was fabricated.
+
+## 2026-12-20: DONE, preflight against a physically locked phone
+- `VolocalUITests/UIAutomationProbeTests.testZPhysicalLockHold` presses the real lock button (XCUIDevice `pressLockButton`) and holds the phone locked for 150 s (the run log shows `VOLOCAL_PHONE_LOCKED_AT`).
+- `build/row4-watch.sh` polled devicectl lockState from the Mac. `G1-4-locked-lockState.json` shows `passcodeRequired: true` at 08:02:54 (`G1-4-locked-at.txt`).
+- `G1-4-preflight-locked.txt`: `scripts/device.sh state` against the locked phone failed with exit 3, "lock state is 'locked' (passcodeRequired=true means LOCKED)", after its roughly 60 s retry window, all within the 150 s hold.
+- `G1-4-preflight-unlocked.txt`: after the owner unlocked the phone, the same command passed the preflight and returned app state (exit 0).

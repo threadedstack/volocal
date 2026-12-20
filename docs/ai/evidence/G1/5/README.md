@@ -47,3 +47,8 @@ Row #5 stays `open`.
 
 ## Remaining step
 iOS 27 requires the phone owner's Face ID / passcode approval to enable UI automation for the runner. This is a device-owner security gate; it is not bypassed. Run `scripts/uitest.sh` while the owner approves the prompt on the phone, then record the pass here.
+
+## 2026-12-20: DONE, on-device XCUITest run (Xcode 27.3, macOS 27.3)
+- Built natively with Xcode 27.3 (`build-for-testing`, derived data `build/DD-x27`); the framework swap in `scripts/uitest.sh` is no longer needed.
+- `G1-5-passcode-sheet.png`: iOS 27's "Enter iPhone Passcode for 'XCTest'" sheet that appears at the start of every run, even with "Enable UI Automation" on. The owner entered the passcode on the phone.
+- `G1-5-x27-device-run.txt`, `G1-5-x27-device-full.log`, `G1-5-x27-xcresult-summary.json`: `testAppLaunches` and `testZPhysicalLockHold` both passed on the iPhone 13 Pro Max (2 passed, 0 failed, TEST EXECUTE SUCCEEDED).

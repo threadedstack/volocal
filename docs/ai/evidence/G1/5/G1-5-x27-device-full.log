@@ -1,0 +1,58 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun build/DD-x27/Build/Products/Volocal_iphoneos27.3-arm64.xctestrun -destination id=00008110-001919D002F3801E "-only-testing:VolocalUITests" -resultBundlePath build/DD-x27/uitest-20261220-080202.xcresult
+
+Writing result bundle at path:
+	/Users/lancetipton/keg-hub/external/apps/volocal/build/DD-x27/uitest-20261220-080202.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS, arch:arm64e, id:00008110-001919D002F3801E, name:Lance's iPhone }
+{ platform:iOS, arch:arm64, id:00008110-001919D002F3801E, name:Lance's iPhone }
+2026-12-20 08:02:04.983115-0700 VolocalUITests-Runner[10681:917184] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-20 08:02:45.879.
+Test Suite 'VolocalUITests.xctest' started at 2026-12-20 08:02:45.880.
+Test Suite 'UIAutomationProbeTests' started at 2026-12-20 08:02:45.880.
+Test Case '-[VolocalUITests.UIAutomationProbeTests testAppLaunches]' started.
+    t =     0.00s Start Test at 2026-12-20 08:02:45.885
+    t =     0.06s Set Up
+    t =     0.06s Open com.threadedstack.volocal
+    t =     0.06s     Launch com.threadedstack.volocal
+    t =     0.06s         Terminate com.threadedstack.volocal:10678
+2026-12-20 08:02:47.311 xcodebuild[57727:234988] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-20 08:02:47.311 xcodebuild[57727:234988] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.89s         Setting up automation session
+    t =     3.27s         Wait for com.threadedstack.volocal to idle
+    t =     4.32s Wait for com.threadedstack.volocal to become Running Foreground
+    t =     4.32s Tear Down
+Test Case '-[VolocalUITests.UIAutomationProbeTests testAppLaunches]' passed (4.362 seconds).
+Test Case '-[VolocalUITests.UIAutomationProbeTests testZPhysicalLockHold]' started.
+    t =     0.00s Start Test at 2026-12-20 08:02:50.248
+    t =     0.02s Set Up
+    t =     0.02s Open com.threadedstack.volocal
+    t =     0.02s     Launch com.threadedstack.volocal
+    t =     0.02s         Terminate com.threadedstack.volocal:10690
+2026-12-20 08:02:51.281 xcodebuild[57727:234988] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-20 08:02:51.281 xcodebuild[57727:234988] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.25s         Setting up automation session
+    t =     1.58s         Wait for com.threadedstack.volocal to idle
+    t =     2.61s Pressing lock button
+VOLOCAL_PHONE_LOCKED_AT 1797778973.199202
+    t =   152.95s Tear Down
+Test Case '-[VolocalUITests.UIAutomationProbeTests testZPhysicalLockHold]' passed (153.224 seconds).
+Test Suite 'UIAutomationProbeTests' passed at 2026-12-20 08:05:23.476.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 157.586 (157.596) seconds
+Test Suite 'VolocalUITests.xctest' passed at 2026-12-20 08:05:23.478.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 157.586 (157.599) seconds
+Test Suite 'All tests' passed at 2026-12-20 08:05:23.481.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 157.586 (157.602) seconds
+2026-12-20 08:05:23.784 xcodebuild[57727:234988] [MT] IDETestOperationsObserverDebug: 200.838 elapsed -- Testing started completed.
+2026-12-20 08:05:23.784 xcodebuild[57727:234988] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-20 08:05:23.784 xcodebuild[57727:234988] [MT] IDETestOperationsObserverDebug: 200.838 sec, +200.838 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/lancetipton/keg-hub/external/apps/volocal/build/DD-x27/uitest-20261220-080202.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+rc=0
