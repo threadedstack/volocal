@@ -56,6 +56,11 @@ enum HarnessCommands {
                 "currentResponse": pipeline.currentResponse,
                 "lastAssistant": pipeline.conversationHistory.last(where: { $0.role == .assistant })?.text ?? "",
                 "lastTTSInput": pipeline.ttsManager.lastNormalized,
+                "lastAssistantRaw": pipeline.conversationHistory.last(where: { $0.role == .assistant })?.rawText ?? "",
+                "moodLog": pipeline.moodLog,
+                "lastRawStream": pipeline.lastRawStream,
+                "moodEvents": pipeline.moodEventCount,
+                "currentMood": pipeline.currentMood.map { "\($0.mood.rawValue):\($0.intensity)" } ?? "",
                 "replacementCharCount": pipeline.conversationHistory.reduce(0) { $0 + $1.text.unicodeScalars.filter { $0 == "\u{FFFD}" }.count },
                 "history": pipeline.conversationHistory.map { ["role": "\($0.role)", "text": $0.text] },
             ] as [String: Any]
@@ -80,6 +85,8 @@ enum HarnessCommands {
             if let st = llm.lastPrefix { prefix["lastMode"] = st.mode.rawValue; prefix["lastReused"] = st.reused; prefix["lastTotal"] = st.tokens }
             return [
                 "backend": pipeline.llmManager.backend.backendID,
+                "loadState": pipeline.llmManager.loadState.label,
+                "loadedModel": pipeline.llmManager.loadedModelID ?? "",
                 "backendReady": pipeline.llmManager.backend.isReady,
                 "activeRoute": pipeline.activeRoute,
                 "prefix": prefix,

@@ -65,6 +65,17 @@ final class VoicePipeline: ObservableObject {
     private(set) var continueCount = 0
     private(set) var routeLog: [String] = []
     @Published private(set) var activeRoute = "local"
+    /// M02/M03 wiring: the mood parser strips tags out of the token stream. Every mood event of the turn, in
+    /// order, with the segment index it applies to (`[mood] event=happy@3 seg=1`). Cleared per turn.
+    private var moodParser = MoodTagParser()
+    @Published private(set) var currentMood: (mood: Mood, intensity: Int)?
+    private(set) var moodLog: [String] = []
+    private(set) var moodEventCount = 0
+    /// Canonical raw form of the reply being generated (tags re-rendered as `[mood:x:n]`), kept for the LLM prompt.
+    private var rawResponse = ""
+    private var segmentsEmitted = 0
+    /// What the model actually streamed this turn (before the parser), capped; harness `state.pipeline.lastRawStream`.
+    private(set) var lastRawStream = ""
     /// True from a `.reasoning` event until the next token (R02 shows a 'remote thinking' chip).
     @Published private(set) var isReasoning = false
     /// M03 hook: clear the ThinkFilter and MoodTagParser (`expectTag: false` for `.continue`, fully re-armed for `.restart`).
@@ -356,6 +367,7 @@ final class VoicePipeline: ObservableObject {
 
         let myRevision = tracker.beginTurn()
         currentResponse = ""
+        resetMoodForTurn()
         sentenceBuffer.reset()
         sentenceQueue.removeAll()
         logger.info("[turn] begin rev=\(myRevision)")
@@ -382,11 +394,12 @@ final class VoicePipeline: ObservableObject {
 
             guard !Task.isCancelled, myRevision == turnRevision else { return }
 
+            handle(moodParser.finish())
             sentenceBuffer.flush()
 
             // Only append non-empty assistant messages
             if !currentResponse.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                let assistantMessage = ConversationMessage(role: .assistant, text: currentResponse)
+                let assistantMessage = ConversationMessage(role: .assistant, text: currentResponse, rawText: rawResponse.isEmpty ? nil : rawResponse)
                 conversationHistory.append(assistantMessage)
                 trimHistory()
             }
@@ -408,8 +421,8 @@ final class VoicePipeline: ObservableObject {
         switch event {
         case .token(let token):
             isReasoning = false
-            currentResponse += token
-            sentenceBuffer.append(token)
+            if lastRawStream.count < 4000 { lastRawStream += token }
+            handle(moodParser.feed(token))
         case .reasoning:
             reasoningSignals += 1
             isReasoning = true
@@ -422,7 +435,9 @@ final class VoicePipeline: ObservableObject {
             restartCount += 1
             isReasoning = false
             currentResponse = ""
+            rawResponse = ""
             sentenceBuffer.reset()
+            moodParser.resetForNewTurn(expectTag: true)
             // The segment already handed to TTS is void too: stop it and release its tracker slot.
             var dropped = sentenceQueue.count
             if speakingTask != nil {
@@ -439,13 +454,45 @@ final class VoicePipeline: ObservableObject {
             // Same reply, new source: parsers re-arm; sentence buffer, queued segments and mood stay.
             continueCount += 1
             isReasoning = false
+            moodParser.resetForNewTurn(expectTag: false)
             onParserReset?(.continue)
             logger.info("[llm.reset] continue rev=\(revision)")
         }
     }
 
+    private func resetMoodForTurn() {
+        moodParser.resetForNewTurn(expectTag: true)
+        rawResponse = ""
+        lastRawStream = ""
+        moodLog = []
+        segmentsEmitted = 0
+    }
+
+    /// Parsed chunks of the reply: text goes to the visible reply and the sentence buffer (never a tag), a mood
+    /// is logged and published for the face. The tag applies to the next sentence the buffer emits.
+    private func handle(_ chunks: [ParsedChunk]) {
+        for chunk in chunks {
+            switch chunk {
+            case .text(let t):
+                currentResponse += t
+                rawResponse += t
+                sentenceBuffer.append(t)
+            case .mood(let m, let n):
+                // A tag in the middle of a reply ends the sentence before it, so the mood belongs to what follows.
+                if !currentResponse.isEmpty { sentenceBuffer.flush() }
+                moodEventCount += 1
+                let entry = "\(m.rawValue)@\(n) seg=\(segmentsEmitted)"
+                moodLog.append(entry)
+                currentMood = (m, n)
+                rawResponse += "[mood:\(m.rawValue):\(n)]"
+                logger.info("[mood] event=\(entry)")
+            }
+        }
+    }
+
     private func handleSentence(_ sentence: String, revision: Int) {
         guard tracker.segmentQueued(revision: revision) else { return } // stale turn
+        segmentsEmitted += 1
         segmentObserver?(sentence)
         sentenceQueue.append(sentence)
         processNextSentence(revision: revision)

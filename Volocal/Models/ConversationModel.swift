@@ -3,7 +3,10 @@ import Foundation
 struct ConversationMessage: Identifiable {
     let id = UUID()
     let role: Role
+    /// What the UI and TTS show: no mood tags.
     let text: String
+    /// What the LLM prompt re-reads (canonical `[mood:x:n]` tags kept) so tag compliance does not decay; nil = same as `text`.
+    var rawText: String? = nil
     let timestamp = Date()
 
     enum Role {

@@ -16,14 +16,11 @@
   - 25% limit: oversized prompt returns `persona.saveBlocked`, persona list unchanged (27, 28).
   - Truncation with the REAL tokenizer (29a): a ~10k-token persona fitted to n_ctx 1024 by `compose_prompt{fitNCtx}` using the loaded model's `tokenCount` is cut to exactly the 256-token limit, instruction intact and last. The unit test's character-count stand-in is no longer the only coverage.
   - Deleting the active persona falls back to Default (30, 31). Phone left on Default with no test personas (34).
-- 33-face.png viewed: the chat bubbles show raw `[neutral: attentive]` text because the mood parser is not wired into the pipeline yet (existing ledger rows 32/33, M03).
+- 33-face.png viewed: the chat bubbles show clean text, no bracket tags (the parser is now wired into the pipeline).
 
-## Hostile-persona tag rate (reported, per plan)
-`11-hostile-tag-rate.json`: 5 turns, no prefill (none exists before M03): 0/5 replies began with a valid `[mood:x]` tag. The model (Qwen3.5-2B) started every reply with a malformed bracket tag (this run: `[neutral attentive thinking]`, `[neutral curious]`); the parser's tolerance and neutral fallback are M03's. This is a measurement, not a pass criterion here (the acceptance is that the instruction is always last, proven above).
-
-## Dependencies (docs/ai/gaps.md rows P01.1-P01.3)
-S03 persona UI steps, M03 live mood proof, D06 catalog resolver/memory gate. No row was owned by P01 beforehand.
-
-## Review follow-ups
-- Lane rebased onto main (be10235); the G1 rows 30/31 and audio/STT code are untouched, only the 3 P01.x ledger rows were added to docs/ai/gaps.md. Stray `10-turn.tmp` removed (the script deletes it).
-- A single `set_persona Default` call immediately after Cold -> gemma once returned no result in an earlier run (not reproducible; two full Cold -> Default cycles, including this run's 21/24, passed). Recorded as a probable transient timeout during the model swap; the harness call uses a 240 s timeout.
+## Review round 2 (all four rejected gaps closed in P01)
+- **Persona UI (was P01.1):** `Settings/PersonaListView.swift`, `PersonaEditorView.swift` (opened from the chat toolbar, `open_persona`/`close_persona`). Proven on the iPhone: `ui_action persona.duplicate/select/edit.<id>`, `ui_set_text persona.prompt|temperature`, `persona.save` (files 40-59, `state.personaUI`), the editor's `persona.saveBlocked` message for an oversized prompt (`S03-editor-blocked.png`, viewed), the list (`S03-list.png`), the editor with the live token count and 25% limit (`S03-editor.png`). A `UIRegistryCompletenessTests` host covers the new screens (sim + device).
+- **Live mood pipeline (was P01.2):** token stream -> `MoodTagParser` -> `SentenceBuffer` in `VoicePipeline`; mid-reply tags split the sentence; the raw `[mood:x:n]` form is kept in the prompt history, the UI/TTS get clean text. Parser extension: a leading `[neutral: attentive]` / `[neutral curious]` (what Qwen emits when it ignores the format) is the mood tag. Hostile Pirate persona, no prefill (`10-hostile-turns.jsonl`, `11-hostile-tag-rate.json`): 5/5 turns have a mood event in `state.pipeline.moodLog`, 0 brackets in any reply or TTS input, history keeps the canonical tag, `32-app.log` has the `[mood] event=` lines. Explicit-tag rate is reported per run (this run 5/5; an earlier run of the same persona measured 4/5 with 1 neutral fallback). Tests: `MoodWiringTests`, parser tests.
+- **Model resolver (was P01.3):** `Models/ModelCatalog.swift` (catalog id or file name -> file), `ModelFit` memory gate (`model_fit` harness command, wontFit proven with a 40 GB model, a persona whose model cannot load leaves the resident model), `ModelLoadState` on `LLMManager` (`state.llm.loadState`), logs `[model] fit/unload/load` (in `32-app.log`).
+- **`set_persona` KeyError:** not reproducible. Root cause NOT identified; no guess is claimed. Evidence: 6 Cold -> turn -> Default cycles, with the revert issued while the turn was still running, all passed (`67-cycle*`, `68-cycle*`), plus two further full runs. The validation script now prints `ok/error/message` of the raw reply when a key is missing (so a future occurrence is diagnosable) and the 6-cycle stress is part of `validation/p01.sh`.
+- Rebased onto main 921ecc2; passes re-recorded on the new base (`test_PersonaTests`, `test_MoodWiringTests`, `val_p01`, others).

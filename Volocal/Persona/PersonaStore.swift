@@ -44,14 +44,16 @@ struct PersonaApplyReport: Equatable {
     var promptTokens = 0
     var personaTruncated = false
     var samplingOverridden = false
-    /// none | already | switched | reverted | notDownloaded | failed
+    /// none | already | switched | reverted | notDownloaded | wontFit | failed
     var modelSwitch = "none"
     var model = ""
     var superseded = false
+    /// Memory-fit verdict of the model a switch was attempted for (fits|tight|wontFit), "" when no switch.
+    var fit = ""
 
     var json: [String: Any] {
         ["persona": persona, "promptTokens": promptTokens, "personaTruncated": personaTruncated,
-         "samplingOverridden": samplingOverridden, "modelSwitch": modelSwitch, "model": model, "superseded": superseded]
+         "samplingOverridden": samplingOverridden, "modelSwitch": modelSwitch, "model": model, "superseded": superseded, "fit": fit]
     }
 }
 
@@ -88,6 +90,9 @@ final class PersonaStore: ObservableObject {
         try? FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         load()
     }
+
+    /// Unit/UI-test hook: adds a persona without the limit check or an LLM.
+    func seedForTests(_ p: Persona) { personas.append(p) }
 
     // MARK: Lookup
 
@@ -284,9 +289,18 @@ final class PersonaStore: ObservableObject {
             target = base; reverting = true
             if same(base, loaded) { baseModelID = nil; save(); report.modelSwitch = "already"; report.model = base; return }
         } else { return }
-        guard let path = modelResolver(target) else {
+        let resolution = ModelResolver.resolve(target)
+        guard let path = modelResolver(resolution.id) else {
             logger.warning("[persona] default model not downloaded id=\(target) persona=\(p.name)")
             report.modelSwitch = "notDownloaded"; report.model = target
+            return
+        }
+        // Memory-fit gate: a model that cannot fit next to STT+TTS is never loaded (the resident model stays).
+        let fit = ModelFit.classify(resolution, nCtx: contextTokens, residentLLMBytes: llm.modelSizeBytes)
+        report.fit = fit.fit.rawValue
+        if fit.fit == .wontFit {
+            logger.warning("[persona] model wontFit id=\(target) need_mb=\(fit.needMB) headroom_mb=\(fit.headroomMB)")
+            report.modelSwitch = "wontFit"; report.model = target
             return
         }
         let previous = loaded

@@ -58,7 +58,18 @@ final class UIRegistryCompletenessTests: XCTestCase {
             }
         })
         let main = AnyView(PipelineView().environmentObject(metrics).environmentObject(pipeline))
+        // S03: list (rows of a temp store with a user persona) and both editor variants (built-in: reset; user: delete).
+        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("ui-personas-\(UUID().uuidString).json")
+        let store = PersonaStore(fileURL: tmp)
+        let user = Persona(name: "UI test", systemPrompt: "You are a test.")
+        store.seedForTests(user)
+        let list = AnyView(PersonaListView(store: store))
+        let editBuiltIn = AnyView(NavigationStack { PersonaEditorView(personaID: Persona.defaultID, store: store) })
+        let editUser = AnyView(NavigationStack { PersonaEditorView(personaID: user.id, store: store) })
         return [(["Volocal/Models/OnboardingView.swift"], onboarding),
+                (["Volocal/Settings/PersonaListView.swift"], list),
+                (["Volocal/Settings/PersonaEditorView.swift"], editBuiltIn),
+                (["Volocal/Settings/PersonaEditorView.swift"], editUser),
                 (["Volocal/Models/OnboardingView.swift"], cards),
                 (["Volocal/Pipeline/PipelineView.swift"], main)]
     }

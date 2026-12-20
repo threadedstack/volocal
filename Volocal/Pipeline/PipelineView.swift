@@ -3,6 +3,7 @@ import SwiftUI
 struct PipelineView: View {
     @EnvironmentObject var metrics: SystemMetrics
     @EnvironmentObject var pipeline: VoicePipeline
+    @ObservedObject private var personaSheet = PersonaSheetState.shared
 
     var body: some View {
         NavigationStack {
@@ -84,7 +85,12 @@ struct PipelineView: View {
                 .padding(.vertical, 20)
             }
             .navigationTitle("Volocal")
+            .sheet(isPresented: $personaSheet.isPresented) { PersonaListView() }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { personaSheet.isPresented = true } label: { Image(systemName: "person.crop.circle") }
+                        .harnessControl(id: "pipeline.personas") { personaSheet.isPresented = true }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         pipeline.resetChat()

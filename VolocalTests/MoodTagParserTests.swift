@@ -81,6 +81,16 @@ final class MoodTagParserTests: XCTestCase {
         expect("[mood:happy]a [b c] d", [.mood(.happy, intensity: 2), .text("a [b c] d")])
         expect("[mood:happy]the moody (mooding) one", [.mood(.happy, intensity: 2), .text("the moody (mooding) one")])
     }
+    func testStartBracketWithMoodFirstWordIsTheTag() {
+        var p = MoodTagParser()
+        XCTAssertEqual(p.feed("[neutral: attentive] Hi."), [.mood(.neutral, intensity: 2), .text("Hi.")])
+        var q = MoodTagParser()
+        XCTAssertEqual(q.feed("[Note: this] Hi."), [.mood(.neutral, intensity: 2), .text("[Note: this] Hi.")])
+        // Mid-reply the compound form is ordinary text again.
+        var r = MoodTagParser(expectTag: false)
+        XCTAssertEqual(r.feed("Ok [happy: yes] go."), [.text("Ok [happy: yes] go.")])
+    }
+
     func testBareExactOrAliasConsumed() {
         expect("[happy]Hi", [.mood(.happy, intensity: 2), .text("Hi")])
         expect("[mood:happy]Hi [cheerful] there", [.mood(.happy, intensity: 2), .text("Hi"), .mood(.happy, intensity: 2), .text(" there")])

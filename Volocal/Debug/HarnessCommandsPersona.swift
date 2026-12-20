@@ -12,6 +12,11 @@ enum HarnessCommandsPersona {
         store.llm = pipeline.llmManager
 
         h.registerState("persona") { PersonaStore.shared.stateJSON() }
+        h.registerState("personaUI") {
+            let sheet = PersonaSheetState.shared
+            return ["presented": sheet.isPresented, "editing": sheet.editing?.uuidString ?? NSNull(),
+                    "saveError": sheet.saveError ?? NSNull(), "lastSaved": sheet.lastSaved ?? NSNull()] as [String: Any]
+        }
 
         // persona_crud{op: list|get|create|update|duplicate|delete|reset|select, id|target, name, prompt,
         //              defaultModelID (null clears), samplingOverrides ({} or null clears)}
@@ -65,6 +70,36 @@ enum HarnessCommandsPersona {
             }
             return ["ok": true, "count": store.personas.count, "active": store.activePersona.name,
                     "personas": store.personas.map(\.json)] as [String: Any]
+        }
+
+        // model_fit{id, nCtx?, fileBytes?}: catalog resolution + memory-fit verdict (no load).
+        h.register("model_fit") { args in
+            guard let key = args["id"] as? String else { throw HarnessError("missing id") }
+            let r = ModelResolver.resolve(key)
+            let llm = pipeline.llmManager
+            let nCtx = (args["nCtx"] as? Int) ?? llm.local.context?.contextSize ?? llm.local.contextParams.nCtx
+            var res = r
+            var bytes = r.fileBytes
+            if let b = (args["fileBytes"] as? NSNumber)?.uint64Value { bytes = b; res = ModelResolution(id: r.id, entry: CatalogEntry(model: r.id, displayName: r.id, quant: "", hfRepo: "x/x", hfFilename: r.id, params: 0, sizeBytes: Int64(b), sha256: nil, minRamGB: 0, thinking: false, chatTemplateHint: "", recommendedSampling: nil, tags: []), path: nil) }
+            let v = ModelFit.classify(res, nCtx: nCtx, residentLLMBytes: llm.local.modelSizeBytes)
+            return ["id": r.id, "catalogID": r.entry?.id ?? NSNull(), "onDisk": r.path != nil, "fileMB": MemoryBudget.mb(bytes), "nCtx": nCtx,
+                    "fit": v.fit.rawValue, "needMB": v.needMB, "headroomMB": v.headroomMB,
+                    "loadState": llm.loadState.label] as [String: Any]
+        }
+
+        // open_persona{edit?: id|name} / close_persona: the persona sheet (list, or straight into the editor).
+        h.register("open_persona") { args in
+            let sheet = PersonaSheetState.shared
+            sheet.editing = nil
+            if let k = args["edit"] as? String { sheet.editing = try PersonaStore.shared.resolve(k).id }
+            sheet.isPresented = true
+            try? await Task.sleep(nanoseconds: 800_000_000)
+            return ["ok": true, "presented": sheet.isPresented, "editing": sheet.editing?.uuidString ?? NSNull()] as [String: Any]
+        }
+        h.register("close_persona") { _ in
+            PersonaSheetState.shared.isPresented = false
+            PersonaSheetState.shared.editing = nil
+            return ["ok": true] as [String: Any]
         }
 
         // set_persona{id|name}: select + apply (prompt, sampling overrides, default model).

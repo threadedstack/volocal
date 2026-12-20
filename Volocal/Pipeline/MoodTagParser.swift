@@ -204,23 +204,34 @@ struct MoodTagParser {
     private func bareWord(from wordStart: Int, open: Character, close: Character, start: Int, stars: Int, final: Bool) -> Match {
         guard open == "[" else { return .none }
         let n = pending.count
+        // At the very start of a turn a model that ignored the exact format often writes `[neutral: attentive]` or
+        // `[neutral curious]`: a leading bracket whose FIRST word is a mood is a mood tag (the rest is a note).
+        // Everywhere else only an exact `[word]` counts, so ordinary bracketed text is never swallowed.
+        let compound = startPhase
         var j = wordStart
         while j < n {
             let ch = pending[j]
             if ch == close { break }
-            guard ch.isLetter || ch == "_" || ch == "-" || ch == " " else { return .none }
-            if j - wordStart > 24 { return .none }
+            let simple = ch.isLetter || ch == "_" || ch == "-" || ch == " "
+            guard simple || (compound && (ch == ":" || ch == "," || ch == ";" || ch == "." || ch.isNumber)) else { return .none }
+            if j - wordStart > (compound ? Self.maxHold : 24) { return .none }
             j += 1
         }
-        let word = String(pending[wordStart..<j]).trimmingCharacters(in: .whitespaces)
+        let content = String(pending[wordStart..<j]).trimmingCharacters(in: .whitespaces)
+        let word: String
+        let hasDetail: Bool
+        if compound, let sepIdx = content.firstIndex(where: { $0 == ":" || $0 == "," || $0 == ";" || $0 == " " || $0 == "." }) {
+            word = String(content[..<sepIdx]); hasDetail = true
+        } else { word = content; hasDetail = false }
         if j >= n {
             if final { return .none }
-            // Hold only while what we have is a prefix of a known canonical name or alias.
+            // Hold only while what we have can still become a tag.
+            if hasDetail { return Mood.resolveBare(word) != nil ? .partial : .none }
             return Mood.isExactPrefix(word.lowercased()) ? .partial : .none
         }
         guard let m = Mood.resolveBare(word) else { return .none }
         guard let len = closeLength(tagEnd: j, start: start, stars: stars, final: final) else { return .partial }
-        logger.info("[mood.parse] bare tag consumed word=\(word)")
+        logger.info("[mood.parse] bare tag consumed word=\(word) detail=\(hasDetail)")
         return .full(length: len, mood: m, intensity: 2)
     }
 

@@ -51,20 +51,46 @@ final class LLMManager: ObservableObject {
     var isModelLoaded: Bool { local.isModelLoaded }
     var modelSizeBytes: UInt64 { local.modelSizeBytes }
 
+    /// Load lifecycle (`[model] load` log). Shown by D06 on the face/drawer; read by the harness `state.llm`.
+    @Published private(set) var loadState: ModelLoadState = .idle
+
     func loadModel(path: String) async throws {
-        try await local.loadModel(path: path)
-        loadedModelID = (path as NSString).lastPathComponent
+        try await trackedLoad(path: path, verb: "load")
     }
 
     /// Hot swap (A07): unload the resident model, settle 100 ms, load `path`. Never two contexts resident;
     /// the newest request wins when several arrive back to back.
     func swapModel(path: String) async throws {
         logger.info("[llm.local] swap to=\((path as NSString).lastPathComponent) from=\(local.isModelLoaded ? "resident" : "none")")
-        try await local.loadModel(path: path)
-        loadedModelID = (path as NSString).lastPathComponent
+        try await trackedLoad(path: path, verb: "swap")
     }
 
-    func unloadModel() { local.unloadModel(); loadedModelID = nil }
+    private func trackedLoad(path: String, verb: String) async throws {
+        let id = (path as NSString).lastPathComponent
+        let freedMB = MemoryBudget.mb(local.modelSizeBytes)
+        if local.isModelLoaded {
+            loadState = .unloading
+            logger.info("[model] unload id=\(loadedModelID ?? "?") freed_mb=\(freedMB)")
+        }
+        loadState = .loading(id)
+        let t0 = CFAbsoluteTimeGetCurrent()
+        do {
+            try await local.loadModel(path: path)
+            loadedModelID = id
+            loadState = .ready(id)
+            let ms = Int((CFAbsoluteTimeGetCurrent() - t0) * 1000)
+            logger.info("[model] load id=\(id) ms=\(ms) via=\(verb) size_mb=\(MemoryBudget.mb(local.modelSizeBytes))")
+        } catch {
+            loadState = local.isModelLoaded ? .ready(loadedModelID ?? id) : .failed("\(error.localizedDescription)")
+            logger.error("[model] load id=\(id) failed via=\(verb): \(error.localizedDescription)")
+            throw error
+        }
+    }
+
+    func unloadModel() {
+        logger.info("[model] unload id=\(loadedModelID ?? "?") freed_mb=\(MemoryBudget.mb(local.modelSizeBytes))")
+        local.unloadModel(); loadedModelID = nil; loadState = .idle
+    }
 
     /// Starts the next reply on the active backend.
     func streamResponse(messages: [ChatMessage]) -> AsyncThrowingStream<LLMEvent, Error> {
