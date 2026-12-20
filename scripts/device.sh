@@ -140,7 +140,10 @@ cmd() {
   local id="c$(date +%s)$RANDOM"
   local f="$TMP/$id.json"
   printf '{"id":"%s","cmd":"%s","args":%s}' "$id" "$name" "$args" > "$f"
-  copy_to "$f" "Documents/harness/inbox/$id.json" || { echo '{"ok":false,"error":"copy to device failed (app not running or harness off?)"}'; return 1; }
+  # devicectl can report a failed copy although the file arrived (seen: 'duplicate delivery ignored' in the app log),
+  # so a failed copy never aborts here: the command id is deduplicated by the harness and the outbox poll decides.
+  local copied=1
+  copy_to "$f" "Documents/harness/inbox/$id.json" || copied=0
   local deadline=$((SECONDS + timeout + 5))
   while [ $SECONDS -lt $deadline ]; do
     if copy_from "Documents/harness/outbox/$id.json" "$TMP/$id.out.json" && [ -s "$TMP/$id.out.json" ]; then
@@ -154,6 +157,7 @@ cmd() {
   if copy_from "Documents/harness/status.json" "$TMP/status.json" && [ -s "$TMP/status.json" ]; then
     diag=$(tr -d '\n ' < "$TMP/status.json")
   fi
+  [ $copied -eq 0 ] && { echo '{"ok":false,"error":"copy to device failed and no result arrived (app not running or harness off?)"}'; return 1; }
   echo "{\"ok\":false,\"error\":\"timeout waiting for result of $name\",\"harnessStatus\":${diag:-null}}"; return 1
 }
 

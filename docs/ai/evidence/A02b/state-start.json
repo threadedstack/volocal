@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 99510184.971499994,
-  "id" : "c179779233026440",
-  "launch" : "20261220-114451-9eee",
+  "endMs" : 109562366.42125,
+  "id" : "c179780238210917",
+  "launch" : "20261220-143118-d734",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -30,22 +30,24 @@
       "config" : {
         "graceMs" : 1000,
         "inputFloor" : 0.15000000596046448,
-        "margin" : 0.10000000149011612,
-        "minWords" : 3
+        "inputWindowMs" : 800,
+        "margin" : 0.15000000596046448,
+        "minWords" : 3,
+        "outputWindowMs" : 350
       },
       "echoRejects" : 0,
       "gateRejects" : 0,
-      "inputPeak400ms" : 0,
+      "inputPeak" : 0,
       "lastBargeLatencyMs" : null,
       "lastGateInput" : 0,
       "lastGateOutput" : 0,
       "lastGateReject" : "",
       "lastGateThreshold" : 0,
       "noUserExpected" : false,
-      "outputPeak1200ms" : 0,
+      "outputPeak" : 0,
       "playerTapInstalled" : true,
       "selfInterrupts" : 0,
-      "sinceRestartMs" : 39436.691045761108,
+      "sinceRestartMs" : 104107.55908489227,
       "sinceTTSStartMs" : null,
       "tailKept" : 0
     },
@@ -112,7 +114,7 @@
         "consecutive" : {
 
         },
-        "launches" : 503,
+        "launches" : 590,
         "pending" : {
 
         },
@@ -123,7 +125,7 @@
     },
     "launch" : {
       "config" : "Debug",
-      "id" : "20261220-114451-9eee",
+      "id" : "20261220-143118-d734",
       "inflight" : [
         "state"
       ],
@@ -131,26 +133,26 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261220-114451-9eee.log",
-        "linesWritten" : 54,
+        "file" : "20261220-143118-d734.log",
+        "linesWritten" : 60,
         "pending" : 0
       },
       "offline" : false,
       "pendingOutbox" : 0,
       "pump" : {
-        "accepted" : 7,
-        "duplicates" : 0,
+        "accepted" : 8,
+        "duplicates" : 4,
         "jobsHeld" : 0,
         "jobsRunning" : 0,
         "mainBlocked" : false,
-        "mainTickAgeMs" : 26.333958998322487,
-        "monoMs" : 99510184.391000003,
+        "mainTickAgeMs" : 30.381750002503395,
+        "monoMs" : 109562365.852625,
         "queued" : [
 
         ],
         "seenCapacity" : 1024,
-        "seenIDs" : 7,
-        "started" : 7
+        "seenIDs" : 8,
+        "started" : 8
       },
       "testHost" : false
     },
@@ -163,7 +165,7 @@
         "cacheTypeK" : "f16",
         "cacheTypeV" : "f16",
         "flashAttn" : "auto",
-        "measuredResidentMB" : 44.200000000000003,
+        "measuredResidentMB" : 44.700000000000003,
         "nBatch" : 512,
         "nCtx" : 2048,
         "nGpuLayers" : 99,
@@ -195,8 +197,8 @@
       "isGenerating" : false,
       "isInactive" : false,
       "isModelLoaded" : true,
-      "lastLoadFootprintMB" : 568,
-      "lastLoadMs" : 2239.9280071258545,
+      "lastLoadFootprintMB" : 562.29999999999995,
+      "lastLoadMs" : 5146.3049650192261,
       "lastPromptChars" : 0,
       "lastPromptHash" : "1505",
       "lastPromptTail" : "",
@@ -209,9 +211,9 @@
       "lastTokenCount" : 0,
       "lastTurnID" : 0,
       "liveContexts" : 1,
-      "maxTokens" : 800,
+      "maxTokens" : 160,
       "measuredResident" : {
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 44.100000000000001,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 53.600000000000001,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=true" : 52.899999999999999,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=false" : 0.10000000000000001,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=true" : 40.5,
@@ -242,15 +244,15 @@
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=f16|v=f16|fa=false" : 128,
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=f16|v=f16|fa=true" : 128.09999999999999,
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 66,
-        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 4.2000000000000002,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 0,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 0,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=64|k=f16|v=f16|fa=false" : 43.700000000000003,
-        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 44.200000000000003,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 44.700000000000003,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=true" : 0,
-        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=false" : 19.300000000000001,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=false" : 0,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=true" : 0,
-        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=false" : 0,
-        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=true" : 0,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=false" : 19.300000000000001,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=true" : 19.300000000000001,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=false" : 0,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 0,
@@ -273,7 +275,7 @@
       "sampling" : {
         "chain" : "penalties,top_k,top_p,min_p,temp,dist",
         "eta" : 0.10000000000000001,
-        "maxTokens" : 800,
+        "maxTokens" : 160,
         "minP" : 0.050000000000000003,
         "mirostat" : 0,
         "penaltyFreq" : 0,
@@ -291,7 +293,7 @@
         "topP" : 0.94999999999999996,
         "typicalP" : 1
       },
-      "samplingIsUserSet" : true,
+      "samplingIsUserSet" : false,
       "stopWords" : [
         "<|im_end|>"
       ],
@@ -305,38 +307,38 @@
       "tokensPerSecond" : 0
     },
     "memory" : {
-      "availableMB" : 3527.4000000000001,
+      "availableMB" : 3528.6999999999998,
       "bootCeilingMB" : 4096,
       "bootOrder" : [
         "stt",
         "tts",
         "llm"
       ],
-      "bootPeakMB" : 568,
+      "bootPeakMB" : 562.29999999999995,
       "bootPeakPass" : true,
-      "bootPeakPctOfCeiling" : 13.9,
+      "bootPeakPctOfCeiling" : 13.699999999999999,
       "ceilingMB" : 4096,
       "components" : {
-        "llm" : 119.7,
-        "stt" : 112.5,
-        "tts" : 324.19999999999999
+        "llm" : 115.5,
+        "stt" : 127.59999999999999,
+        "tts" : 307.89999999999998
       },
       "coreMLFirst" : true,
       "entitled" : true,
-      "footprintMB" : 568.60000000000002,
+      "footprintMB" : 567.29999999999995,
       "llmModelSizeMB" : 1255.7,
       "noLLMCeilingMB" : 4096,
       "physicalMemoryMB" : 5639.8999999999996
     },
     "metrics" : {
       "components" : {
-        "LLM (llama.cpp)" : 119.71973419189453,
-        "STT (Parakeet EOU)" : 111.12529754638672
+        "LLM (llama.cpp)" : 115.53223419189453,
+        "STT (Parakeet EOU)" : 126.26589965820312
       },
-      "cpuPercent" : 11.9,
+      "cpuPercent" : 11,
       "gpuMemoryMB" : 2211.75,
-      "memoryMB" : 568.58207702636719,
-      "thermal" : "Fair"
+      "memoryMB" : 567.33214569091797,
+      "thermal" : "Serious"
     },
     "models" : {
       "allReady" : true,
@@ -377,7 +379,7 @@
       "audio" : {
         "bargeGraceMs" : 1000,
         "bargeInputFloor" : 0.14999999999999999,
-        "bargeMargin" : 0.10000000000000001,
+        "bargeMargin" : 0.14999999999999999,
         "bargeMinWords" : 3,
         "preferredIOBufferMs" : 10
       },
@@ -430,28 +432,9 @@
       "migratedFrom" : null,
       "recoveredFromCorruption" : false,
       "samplingByModelID" : {
-        "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : {
-          "eta" : 0.10000000000000001,
-          "maxTokens" : 800,
-          "minP" : 0.050000000000000003,
-          "mirostat" : 0,
-          "penaltyFreq" : 0,
-          "penaltyLastN" : 64,
-          "penaltyPresent" : 0,
-          "penaltyRepeat" : 1,
-          "seed" : -1,
-          "stop" : [
 
-          ],
-          "tau" : 5,
-          "temperature" : 0.69999999999999996,
-          "thinkBudget" : 512,
-          "topK" : 40,
-          "topP" : 0.94999999999999996,
-          "typicalP" : 1
-        }
       },
-      "saveCount" : 6,
+      "saveCount" : 7,
       "schemaVersion" : 1,
       "staleSentinelAtLaunch" : null,
       "templateOverrideID" : "",
@@ -489,7 +472,7 @@
         }
       ]
     },
-    "uptime" : 39.561640024185181
+    "uptime" : 104.21898698806763
   },
-  "startMs" : 99510161.650915995
+  "startMs" : 109562344.864416
 }

@@ -128,14 +128,24 @@ enum HarnessCommands {
                 "gateRejects": p.gateRejects, "lastGateReject": p.lastGateReject,
                 "lastBargeLatencyMs": p.lastBargeLatencyMs ?? NSNull(),
                 "lastGateInput": p.lastGateInput, "lastGateOutput": p.lastGateOutput, "lastGateThreshold": p.lastGateThreshold,
-                "inputPeak400ms": a.bridge.levels.inputPeak(window: 0.4, at: now),
-                "outputPeak1200ms": a.bridge.levels.outputPeak(window: 1.2, at: now),
+                "inputPeak": a.bridge.levels.inputPeak(window: cfg.inputWindowMs / 1000, at: now),
+                "outputPeak": a.bridge.levels.outputPeak(window: cfg.outputWindowMs / 1000, at: now),
                 "sinceTTSStartMs": a.lastSpeechStartAt > 0 ? (now - a.lastSpeechStartAt) * 1000 : NSNull(),
                 "sinceRestartMs": a.lastRestartAt > 0 ? (now - a.lastRestartAt) * 1000 : NSNull(),
                 "playerTapInstalled": a.isPlayerTapInstalled, "aecActive": a.aecActive,
                 "noUserExpected": p.noUserExpected,
-                "config": ["minWords": cfg.minWords, "inputFloor": cfg.inputFloor, "margin": cfg.margin, "graceMs": cfg.graceMs],
+                "config": ["minWords": cfg.minWords, "inputFloor": cfg.inputFloor, "margin": cfg.margin, "graceMs": cfg.graceMs,
+                           "outputWindowMs": cfg.outputWindowMs, "inputWindowMs": cfg.inputWindowMs],
             ] as [String: Any]
+        }
+        // A02b: turns the hardware echo canceller off/on (engine rebuild) so the phone speaker's real acoustic echo
+        // reaches the mic uncancelled and the gate / echo guard can be proven against it on the real device.
+        h.register("set_aec") { args in
+            let enabled = (args["enabled"] as? Bool) ?? true
+            let a = pipeline.sharedAudio
+            a.voiceProcessingAllowed = enabled
+            let ok = a.restartEngine(reason: "debug-aec-\(enabled)")
+            return ["enabled": enabled, "aecActive": a.aecActive, "engineRunning": ok] as [String: Any]
         }
         // A02b: plays a long reply with the assistant's own output looped back into the STT input at `echoGain`
         // (default 0.25, an AEC-residual-like echo; 0 = silent mic). The mic is muted, so no user speaks:
@@ -563,9 +573,9 @@ enum HarnessCommands {
         // first partial is predicted `targetMs` (default 300, the middle of the 600 ms window) after playback end.
         // Every trial must start its utterance inside the tail window (measured first-partial offset 0...600 ms after
         // playback end, log `[barge] utterance start ... tailOnly=true`), keep the turn (landed, no echo drop, no
-        // barge-in). `tailKept` (EchoGuard rescued an EOU whose gate never passed) is reported but not required: once
-        // the 750 ms output peak-hold decays the gate itself passes a quiet user, which also keeps the turn.
-        // `trialsPassed == trials` is the pass condition.
+        // barge-in). `tailKept` counts EchoGuard rescues (EOU whose gate never passed, kept by the 600 ms tail rule).
+        // With `requireTailKept: true` every trial must also be kept by that rescue (a user quieter than the gate floor),
+        // which proves the EchoGuard tail path itself and not the gate passing late. `trialsPassed == trials` is the pass condition.
         h.register("tail_turn_test") { args in
             guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
             guard let rel = args["path"] as? String else { throw HarnessError("missing path") }
@@ -574,6 +584,7 @@ enum HarnessCommands {
             let calibrations = (args["calibrations"] as? Int) ?? 3
             let trials = (args["trials"] as? Int) ?? 3
             let targetMs = (args["targetMs"] as? Double) ?? 300
+            let requireTailKept = (args["requireTailKept"] as? Bool) ?? false
             let gain = Float((args["gain"] as? Double) ?? 0.3)   // a quiet user: the barge-in gate rejects it
             let a = pipeline.sharedAudio
             let before = (tail: pipeline.tailKept, echo: pipeline.echoRejects, barge: pipeline.bargeIns, self0: pipeline.selfInterrupts)
@@ -631,6 +642,7 @@ enum HarnessCommands {
                 let offset: Any = partialAt != partial0 ? Int((partialAt - plannedEnd) * 1000) : NSNull()
                 let inTail: Bool = { if let o = offset as? Int { return o >= 0 && o <= Int(EchoGuard.tailMs) } else { return false } }()
                 let ok = landed && inTail && pipeline.bargeIns == barge0 && pipeline.echoRejects == echo0
+                    && (!requireTailKept || kept >= 1)
                 if ok { passed += 1 }
                 results.append(["trial": trial, "tailKept": kept, "turnLanded": landed, "inTailWindow": inTail, "ok": ok,
                                 "gateRejects": pipeline.gateRejects - rej0,
@@ -641,7 +653,7 @@ enum HarnessCommands {
             }
             pipeline.resetChat()
             return ["calibrationMs": latencies.map { Int($0) }, "calibrationMedianMs": Int(median), "leadMs": Int(lead), "targetMs": targetMs,
-                    "replySeconds": replySeconds, "trials": trials, "trialsPassed": passed, "trialResults": results, "gain": gain,
+                    "replySeconds": replySeconds, "requireTailKept": requireTailKept, "trials": trials, "trialsPassed": passed, "trialResults": results, "gain": gain,
                     "tailKept": pipeline.tailKept - before.tail, "turnLanded": passed == trials,
                     "echoRejects": pipeline.echoRejects - before.echo, "bargeIns": pipeline.bargeIns - before.barge,
                     "selfInterrupts": pipeline.selfInterrupts - before.self0] as [String: Any]

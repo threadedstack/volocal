@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 99991373.016083002,
-  "id" : "c179779281116862",
-  "launch" : "20261220-114451-9eee",
+  "endMs" : 109847480.726041,
+  "id" : "c179780266710481",
+  "launch" : "20261220-143118-d734",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -10,44 +10,46 @@
       "drops" : 0,
       "engineRunning" : true,
       "input" : 0,
-      "inputCaptureActive" : false,
-      "inputTapCount" : 31691,
-      "inputTapInstalled" : false,
+      "inputCaptureActive" : true,
+      "inputTapCount" : 26656,
+      "inputTapInstalled" : true,
       "isReconfiguring" : false,
       "isSpeaking" : false,
       "micPermission" : "granted",
       "needsRestart" : false,
       "output" : 0,
-      "playbackEpoch" : 34,
+      "playbackEpoch" : 24,
       "poolFormat" : "48000Hz\/1ch\/f32 x12x8192",
       "queuedBuffers" : 0,
-      "restartCount" : 16,
-      "streamDrops" : 2
+      "restartCount" : 12,
+      "streamDrops" : 0
     },
     "barge" : {
       "aecActive" : true,
-      "bargeIns" : 4,
+      "bargeIns" : 3,
       "config" : {
         "graceMs" : 1000,
         "inputFloor" : 0.15000000596046448,
-        "margin" : 0.10000000149011612,
-        "minWords" : 3
+        "inputWindowMs" : 800,
+        "margin" : 0.15000000596046448,
+        "minWords" : 3,
+        "outputWindowMs" : 350
       },
-      "echoRejects" : 9,
-      "gateRejects" : 159,
-      "inputPeak400ms" : 0,
-      "lastBargeLatencyMs" : 969.92003917694092,
-      "lastGateInput" : 0.81749039888381958,
-      "lastGateOutput" : 0.82111436128616333,
+      "echoRejects" : 3,
+      "gateRejects" : 47,
+      "inputPeak" : 0,
+      "lastBargeLatencyMs" : 2.1010637283325195,
+      "lastGateInput" : 0.77666741609573364,
+      "lastGateOutput" : 0.33849099278450012,
       "lastGateReject" : "level",
-      "lastGateThreshold" : 0.72111433744430542,
+      "lastGateThreshold" : 0.18849098682403564,
       "noUserExpected" : false,
-      "outputPeak1200ms" : 0,
+      "outputPeak" : 0,
       "playerTapInstalled" : true,
       "selfInterrupts" : 0,
-      "sinceRestartMs" : 157880.774974823,
-      "sinceTTSStartMs" : 10374.329090118408,
-      "tailKept" : 0
+      "sinceRestartMs" : 110406.49700164795,
+      "sinceTTSStartMs" : 8982.9410314559937,
+      "tailKept" : 3
     },
     "fetch" : {
       "active" : [
@@ -112,7 +114,7 @@
         "consecutive" : {
 
         },
-        "launches" : 503,
+        "launches" : 590,
         "pending" : {
 
         },
@@ -123,7 +125,7 @@
     },
     "launch" : {
       "config" : "Debug",
-      "id" : "20261220-114451-9eee",
+      "id" : "20261220-143118-d734",
       "inflight" : [
         "state"
       ],
@@ -131,26 +133,26 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261220-114451-9eee.log",
-        "linesWritten" : 710,
+        "file" : "20261220-143118-d734.log",
+        "linesWritten" : 461,
         "pending" : 0
       },
       "offline" : false,
       "pendingOutbox" : 0,
       "pump" : {
-        "accepted" : 67,
-        "duplicates" : 15,
+        "accepted" : 42,
+        "duplicates" : 18,
         "jobsHeld" : 0,
         "jobsRunning" : 0,
         "mainBlocked" : false,
-        "mainTickAgeMs" : 90.912499994039536,
-        "monoMs" : 99991372.335749999,
+        "mainTickAgeMs" : 106.46687498688698,
+        "monoMs" : 109847480.11049999,
         "queued" : [
 
         ],
         "seenCapacity" : 1024,
-        "seenIDs" : 67,
-        "started" : 67
+        "seenIDs" : 42,
+        "started" : 42
       },
       "testHost" : false
     },
@@ -163,7 +165,7 @@
         "cacheTypeK" : "f16",
         "cacheTypeV" : "f16",
         "flashAttn" : "auto",
-        "measuredResidentMB" : 44.200000000000003,
+        "measuredResidentMB" : 44.700000000000003,
         "nBatch" : 512,
         "nCtx" : 2048,
         "nGpuLayers" : 99,
@@ -195,23 +197,23 @@
       "isGenerating" : false,
       "isInactive" : false,
       "isModelLoaded" : true,
-      "lastLoadFootprintMB" : 568,
-      "lastLoadMs" : 2239.9280071258545,
-      "lastPromptChars" : 961,
-      "lastPromptHash" : "54d40aa6d233bc56",
-      "lastPromptTail" : "d:3] Wow, that is incredible!\"<|im_end|>\n<|im_start|>user\nTell me a long story about a lighthouse keeper and the storm, with at least ten sentences.<|im_end|>\n<|im_start|>assistant\n<think>\n\n<\/think>\n\n",
+      "lastLoadFootprintMB" : 562.29999999999995,
+      "lastLoadMs" : 5146.3049650192261,
+      "lastPromptChars" : 875,
+      "lastPromptHash" : "6d94d1d41b8439b9",
+      "lastPromptTail" : "ow!<|im_end|>\n<|im_start|>user\nTell me a story about a lighthouse keeper and a storm in exactly ten short sentences, each under 15 words, then stop.<|im_end|>\n<|im_start|>assistant\n<think>\n\n<\/think>\n\n",
       "lastReason" : "eog",
       "lastResignIdle" : true,
       "lastResignWaitMs" : 0,
       "lastStopMatched" : "",
       "lastTemplateRenderFailure" : "",
       "lastThinkStripped" : 0,
-      "lastTokenCount" : 284,
-      "lastTurnID" : 46,
+      "lastTokenCount" : 206,
+      "lastTurnID" : 32,
       "liveContexts" : 1,
       "maxTokens" : 800,
       "measuredResident" : {
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 44.100000000000001,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 53.600000000000001,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=true" : 52.899999999999999,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=false" : 0.10000000000000001,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=true" : 40.5,
@@ -242,15 +244,15 @@
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=f16|v=f16|fa=false" : 128,
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=f16|v=f16|fa=true" : 128.09999999999999,
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 66,
-        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 4.2000000000000002,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 0,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 0,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=64|k=f16|v=f16|fa=false" : 43.700000000000003,
-        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 44.200000000000003,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 44.700000000000003,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=true" : 0,
-        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=false" : 19.300000000000001,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=false" : 0,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=true" : 0,
-        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=false" : 0,
-        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=true" : 0,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=false" : 19.300000000000001,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=true" : 19.300000000000001,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=false" : 0,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 0,
@@ -262,9 +264,9 @@
       "prefix" : {
         "historyKept" : 1,
         "lastMode" : "checkpoint",
-        "lastReused" : 197,
-        "lastTotal" : 226,
-        "lastTTFTms" : 203.125,
+        "lastReused" : 149,
+        "lastTotal" : 186,
+        "lastTTFTms" : 257.35199451446533,
         "recurrent" : true,
         "reuseEnabled" : true,
         "supportsPrefixReuse" : false,
@@ -272,35 +274,53 @@
           {
             "historyKept" : 1,
             "mode" : "full",
-            "prefillMs" : 652.96199999999999,
+            "prefillMs" : 479.08670799999999,
             "reused" : 0,
-            "total" : 226,
-            "ttftMs" : 791.42105579376221,
+            "total" : 178,
+            "ttftMs" : 624.28295612335205,
             "turn" : 1
           },
           {
             "historyKept" : 1,
             "mode" : "checkpoint",
-            "prefillMs" : 3.4165420000000002,
-            "reused" : 197,
-            "total" : 226,
-            "ttftMs" : 149.65200424194336,
-            "turn" : 3
+            "prefillMs" : 2.1683750000000002,
+            "reused" : 149,
+            "total" : 159,
+            "ttftMs" : 134.05990600585938,
+            "turn" : 11
           },
           {
             "historyKept" : 1,
             "mode" : "checkpoint",
-            "prefillMs" : 3.5668329999999999,
-            "reused" : 197,
-            "total" : 226,
-            "ttftMs" : 203.125,
-            "turn" : 46
+            "prefillMs" : 1.915708,
+            "reused" : 149,
+            "total" : 159,
+            "ttftMs" : 126.44302845001221,
+            "turn" : 14
+          },
+          {
+            "historyKept" : 1,
+            "mode" : "checkpoint",
+            "prefillMs" : 4.2728330000000003,
+            "reused" : 149,
+            "total" : 159,
+            "ttftMs" : 170.01903057098389,
+            "turn" : 17
+          },
+          {
+            "historyKept" : 1,
+            "mode" : "checkpoint",
+            "prefillMs" : 3.1802920000000001,
+            "reused" : 149,
+            "total" : 186,
+            "ttftMs" : 257.35199451446533,
+            "turn" : 32
           }
         ]
       },
       "resignCount" : 0,
       "sampling" : {
-        "chain" : "penalties,top_k,top_p,min_p,temp,dist",
+        "chain" : "penalties,top_k,top_p,min_p,temp,greedy",
         "eta" : 0.10000000000000001,
         "maxTokens" : 800,
         "minP" : 0.050000000000000003,
@@ -309,12 +329,12 @@
         "penaltyLastN" : 64,
         "penaltyPresent" : 0,
         "penaltyRepeat" : 1,
-        "seed" : -1,
+        "seed" : 7,
         "stop" : [
 
         ],
         "tau" : 5,
-        "temperature" : 0.69999999999999996,
+        "temperature" : 0,
         "thinkBudget" : 512,
         "topK" : 40,
         "topP" : 0.94999999999999996,
@@ -331,41 +351,41 @@
       "templateSource" : "jinja",
       "templateVerified" : true,
       "thinking" : "off",
-      "tokensPerSecond" : 3.7198187009925667
+      "tokensPerSecond" : 3.8547702936427126
     },
     "memory" : {
-      "availableMB" : 3312.3000000000002,
+      "availableMB" : 3308.0999999999999,
       "bootCeilingMB" : 4096,
       "bootOrder" : [
         "stt",
         "tts",
         "llm"
       ],
-      "bootPeakMB" : 568,
+      "bootPeakMB" : 562.29999999999995,
       "bootPeakPass" : true,
-      "bootPeakPctOfCeiling" : 13.9,
+      "bootPeakPctOfCeiling" : 13.699999999999999,
       "ceilingMB" : 4096,
       "components" : {
-        "llm" : 119.7,
-        "stt" : 112.5,
-        "tts" : 324.19999999999999
+        "llm" : 115.5,
+        "stt" : 127.59999999999999,
+        "tts" : 307.89999999999998
       },
       "coreMLFirst" : true,
       "entitled" : true,
-      "footprintMB" : 783.70000000000005,
+      "footprintMB" : 787.89999999999998,
       "llmModelSizeMB" : 1255.7,
       "noLLMCeilingMB" : 4096,
       "physicalMemoryMB" : 5639.8999999999996
     },
     "metrics" : {
       "components" : {
-        "LLM (llama.cpp)" : 119.71973419189453,
-        "STT (Parakeet EOU)" : 111.12529754638672,
-        "TTS (PocketTTS)" : 39.046897888183594
+        "LLM (llama.cpp)" : 115.53223419189453,
+        "STT (Parakeet EOU)" : 126.26589965820312,
+        "TTS (PocketTTS)" : 38.109420776367188
       },
-      "cpuPercent" : 42.200000000000003,
-      "gpuMemoryMB" : 2253.0625,
-      "memoryMB" : 783.66040802001953,
+      "cpuPercent" : 40.999999999999993,
+      "gpuMemoryMB" : 2221.0625,
+      "memoryMB" : 787.8948974609375,
       "thermal" : "Serious"
     },
     "models" : {
@@ -386,21 +406,21 @@
     },
     "pipeline" : {
       "currentResponse" : "",
-      "currentTranscript" : "Tell me a long story about a lighthouse keeper and the storm, with at least ten sentences.",
+      "currentTranscript" : "Tell me a story about a lighthouse keeper and a storm in exactly ten short sentences, each under 15 words, then stop.",
       "error" : "",
       "history" : [
         {
           "role" : "user",
-          "text" : "Tell me a long story about a lighthouse keeper and the storm, with at least ten sentences."
+          "text" : "Tell me a story about a lighthouse keeper and a storm in exactly ten short sentences, each under 15 words, then stop."
         },
         {
           "role" : "assistant",
-          "text" : "[thought:1] I am ready to tell you a tale of courage and quiet power during a terrible storm.\nThe old keeper named Elias stood alone on the steep, rocky shore with a single lantern beam cutting through the gray sky.\nHe knew that no matter how much the waves crashed against the cliffs, the light would never truly go out tonight.\nEvery hour he spent winding the heavy iron wheel was a silent promise to himself that the darkness would pass.\nWhen the wind howled like a wounded beast, Elias did not flinch, for his heart beat as one with the stormy sea.\nThe salt spray stung his eyes, but he focused his mind on the steady glow of his lamp, refusing to look back at the danger.\nAs the thunder rolled in a deafening roar, he felt a strange warmth in his chest that felt like a shield against the chaos.\nThe waves grew taller and more dangerous, yet the lighthouse continued to beam with unwavering confidence toward the horizon.\nEven when the sky turned black as a pot of ink, Elias kept walking the path that led straight to his duty.\nHe knew that if he stopped, the world would lose its only guide, but if he moved forward, he would keep it safe.\nSo he sat down by the railing, watching the fury of the ocean while knowing that the light was his only friend."
+          "text" : "[mood:curious] The keeper stood on the rocky shore, watching the dark clouds roll in.\n[mood:sad] A fierce storm began to batter the old stone tower with heavy winds.\n[mood:excited] He grabbed his lantern and climbed the steep, slippery ladder inside.\n[mood:relieved] The storm raged for hours, but the light never flickered out.\n[mood:joyful] Waves crashed against the rocks, yet the beam cut through the gloom.\n[mood:amazed] He saw ships sail safely through the swirling, terrifying sea.\n[mood:neutral] The wind died down slowly, leaving only the sound of crashing waves.\n[mood:happy] The keeper smiled as the storm finally gave way to a calm night.\n[mood:curious] He wondered how he could have survived such a terrible storm alone.\n[mood:excited] Now he knows the lighthouse is the safest place on the entire coast."
         }
       ],
       "isReady" : true,
-      "lastAssistant" : "[thought:1] I am ready to tell you a tale of courage and quiet power during a terrible storm.\nThe old keeper named Elias stood alone on the steep, rocky shore with a single lantern beam cutting through the gray sky.\nHe knew that no matter how much the waves crashed against the cliffs, the light would never truly go out tonight.\nEvery hour he spent winding the heavy iron wheel was a silent promise to himself that the darkness would pass.\nWhen the wind howled like a wounded beast, Elias did not flinch, for his heart beat as one with the stormy sea.\nThe salt spray stung his eyes, but he focused his mind on the steady glow of his lamp, refusing to look back at the danger.\nAs the thunder rolled in a deafening roar, he felt a strange warmth in his chest that felt like a shield against the chaos.\nThe waves grew taller and more dangerous, yet the lighthouse continued to beam with unwavering confidence toward the horizon.\nEven when the sky turned black as a pot of ink, Elias kept walking the path that led straight to his duty.\nHe knew that if he stopped, the world would lose its only guide, but if he moved forward, he would keep it safe.\nSo he sat down by the railing, watching the fury of the ocean while knowing that the light was his only friend.",
-      "lastTTSInput" : "So he sat down by the railing, watching the fury of the ocean while knowing that the light was his only friend.",
+      "lastAssistant" : "[mood:curious] The keeper stood on the rocky shore, watching the dark clouds roll in.\n[mood:sad] A fierce storm began to batter the old stone tower with heavy winds.\n[mood:excited] He grabbed his lantern and climbed the steep, slippery ladder inside.\n[mood:relieved] The storm raged for hours, but the light never flickered out.\n[mood:joyful] Waves crashed against the rocks, yet the beam cut through the gloom.\n[mood:amazed] He saw ships sail safely through the swirling, terrifying sea.\n[mood:neutral] The wind died down slowly, leaving only the sound of crashing waves.\n[mood:happy] The keeper smiled as the storm finally gave way to a calm night.\n[mood:curious] He wondered how he could have survived such a terrible storm alone.\n[mood:excited] Now he knows the lighthouse is the safest place on the entire coast.",
+      "lastTTSInput" : "safest place on the entire coast.",
       "loadingStatus" : "",
       "partialTranscript" : "",
       "replacementCharCount" : 0,
@@ -414,7 +434,7 @@
       "audio" : {
         "bargeGraceMs" : 1000,
         "bargeInputFloor" : 0.14999999999999999,
-        "bargeMargin" : 0.10000000000000001,
+        "bargeMargin" : 0.14999999999999999,
         "bargeMinWords" : 3,
         "preferredIOBufferMs" : 10
       },
@@ -476,19 +496,19 @@
           "penaltyLastN" : 64,
           "penaltyPresent" : 0,
           "penaltyRepeat" : 1,
-          "seed" : -1,
+          "seed" : 7,
           "stop" : [
 
           ],
           "tau" : 5,
-          "temperature" : 0.69999999999999996,
+          "temperature" : 0,
           "thinkBudget" : 512,
           "topK" : 40,
           "topP" : 0.94999999999999996,
           "typicalP" : 1
         }
       },
-      "saveCount" : 6,
+      "saveCount" : 8,
       "schemaVersion" : 1,
       "staleSentinelAtLaunch" : null,
       "templateOverrideID" : "",
@@ -526,7 +546,7 @@
         }
       ]
     },
-    "uptime" : 520.75752198696136
+    "uptime" : 389.33909094333649
   },
-  "startMs" : 99991354.892333001
+  "startMs" : 109847464.807083
 }

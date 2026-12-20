@@ -296,8 +296,8 @@ final class VoicePipeline: ObservableObject {
         let g = gate
         let now = CFAbsoluteTimeGetCurrent()
         let levels = sharedAudio.bridge.levels
-        let inPeak = levels.inputPeak(window: g.config.inputWindowMs / 1000, at: now)
-        let outPeak = levels.outputPeak(window: g.config.outputWindowMs / 1000, at: now)
+        let (inPeak, outPeak) = levels.alignedGateLevels(window: g.config.inputWindowMs / 1000, hold: g.config.outputWindowMs / 1000,
+                                                         margin: g.config.margin, floor: g.config.inputFloor, at: now)
         lastGateInput = inPeak; lastGateOutput = outPeak; lastGateThreshold = g.threshold(outputPeak: outPeak)
         let verdict = g.evaluate(aecActive: sharedAudio.aecActive, now: now, lastTTSStart: sharedAudio.lastSpeechStartAt,
                                  lastRestart: sharedAudio.lastRestartAt, inputPeak: inPeak, outputPeak: outPeak)

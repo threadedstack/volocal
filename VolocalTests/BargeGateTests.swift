@@ -2,7 +2,14 @@ import XCTest
 @testable import Volocal
 
 /// A02b: barge-in gate, peak-hold levels, word criterion and echo-sourced EOU guard.
+// target: sim (pure gate logic: no model, audio hardware, thermal or timing dependency)
 final class BargeGateTests: XCTestCase {
+
+    /// The measurement the pipeline uses: each input moment against the output held just before it.
+    private func gateLevels(_ inp: PeakHoldRing, _ out: PeakHoldRing, _ cfg: BargeGateConfig, at now: Double) -> (input: Float, output: Float) {
+        inp.alignedPeak(against: out, window: cfg.inputWindowMs / 1000, hold: cfg.outputWindowMs / 1000,
+                        margin: cfg.margin, floor: cfg.inputFloor, at: now)
+    }
 
     // MARK: PeakHoldRing
 
@@ -61,7 +68,7 @@ final class BargeGateTests: XCTestCase {
     func testThresholdFollowsOutputPeak() {
         XCTAssertEqual(gate.threshold(outputPeak: 0), 0.15, accuracy: 1e-6, "floor when silent")
         XCTAssertEqual(gate.threshold(outputPeak: 0.2), 0.15, accuracy: 1e-6)
-        XCTAssertEqual(gate.threshold(outputPeak: 0.8), 0.70, accuracy: 1e-6, "rises with output")
+        XCTAssertEqual(gate.threshold(outputPeak: 0.8), 0.65, accuracy: 1e-6, "rises with output (margin 0.15)")
     }
 
     func testNoAECAlwaysRejects() {
@@ -85,6 +92,7 @@ final class BargeGateTests: XCTestCase {
     /// Synthetic echo trace: the speaker plays at 0.7 and the mic hears it 0.3 lower (post-AEC residual) with
     /// the peak-hold lagging; every partial during playback is rejected, then the user speaks over it and passes.
     func testSyntheticEchoTraceIsRejectedAndUserPasses() {
+        let cfg = BargeGateConfig()
         var out = PeakHoldRing(), inp = PeakHoldRing()
         var rejected = 0
         var t = 1000.0
@@ -94,7 +102,7 @@ final class BargeGateTests: XCTestCase {
             inp.record(0.4, at: t + 0.01)
             if t > ttsStart + 1.0 {   // after the grace
                 let v = gate.evaluate(aecActive: true, now: t, lastTTSStart: ttsStart, lastRestart: 0,
-                                      inputPeak: inp.peak(window: 0.6, at: t), outputPeak: out.peak(window: 0.35, at: t))
+                                      inputPeak: gateLevels(inp, out, cfg, at: t).input, outputPeak: gateLevels(inp, out, cfg, at: t).output)
                 if v == .level { rejected += 1 } else { XCTFail("echo must be rejected by level, got \(String(describing: v))") }
             }
             t += 0.02
@@ -104,16 +112,16 @@ final class BargeGateTests: XCTestCase {
         let stop = t
         out.record(0.0, at: t)
         let held = gate.evaluate(aecActive: true, now: stop + 0.1, lastTTSStart: ttsStart, lastRestart: 0,
-                                 inputPeak: inp.peak(window: 0.6, at: stop + 0.1), outputPeak: out.peak(window: 0.35, at: stop + 0.1))
+                                 inputPeak: gateLevels(inp, out, cfg, at: stop + 0.1).input, outputPeak: gateLevels(inp, out, cfg, at: stop + 0.1).output)
         XCTAssertEqual(held, .level, "echo tail right after playback end is still rejected")
         // The user speaks over the assistant.
         inp.record(0.75, at: t + 0.2)
         XCTAssertNil(gate.evaluate(aecActive: true, now: t + 0.25, lastTTSStart: ttsStart, lastRestart: 0,
-                                   inputPeak: inp.peak(window: 0.6, at: t + 0.25), outputPeak: out.peak(window: 0.35, at: t + 0.25)))
+                                   inputPeak: gateLevels(inp, out, cfg, at: t + 0.25).input, outputPeak: gateLevels(inp, out, cfg, at: t + 0.25).output))
     }
 
     /// Device finding: the partial arrives ~1 s after the words, so the input window still holds a loud echo
-    /// while the output is in a quiet moment. Windows must cover each other.
+    /// while the output is in a quiet moment. The echo is judged against the output of ITS moment, not the latest.
     func testEchoFromLoudMomentIsNotPassedDuringQuietOutput() {
         let cfg = BargeGateConfig()
         var out = PeakHoldRing(), inp = PeakHoldRing()
@@ -122,10 +130,60 @@ final class BargeGateTests: XCTestCase {
         out.record(0.58, at: t + 0.5)                                    // quiet moment
         let now = t + 0.55
         let v = BargeGate(config: cfg).evaluate(aecActive: true, now: now, lastTTSStart: t - 10, lastRestart: 0,
-                                                inputPeak: inp.peak(window: cfg.inputWindowMs / 1000, at: now),
-                                                outputPeak: out.peak(window: cfg.outputWindowMs / 1000, at: now))
+                                                inputPeak: gateLevels(inp, out, cfg, at: now).input,
+                                                outputPeak: gateLevels(inp, out, cfg, at: now).output)
         XCTAssertEqual(v, .level)
-        XCTAssertGreaterThanOrEqual(cfg.outputWindowMs, cfg.inputWindowMs + 350)
+        // R3-17 values
+        XCTAssertEqual(cfg.outputWindowMs, 350)
+        XCTAssertEqual(cfg.margin, 0.15)
+    }
+
+    /// A user who speaks in a quiet moment of the output and whose partial arrives ~0.5 s later passes; the same
+    /// loudness heard while the output was loud at that moment does not.
+    func testLateLoudInputPassesOnlyAgainstItsOwnMomentOfOutput() {
+        let cfg = BargeGateConfig()
+        let gate = BargeGate(config: cfg)
+        var out = PeakHoldRing(), inp = PeakHoldRing()
+        let t = 3000.0
+        out.record(0.80, at: t)               // loud syllable
+        out.record(0.10, at: t + 0.6)         // pause: output nearly silent for the next stretch
+        inp.record(0.45, at: t + 0.05)        // echo-like level while the output was loud: below 0.80 - 0.15
+        inp.record(0.45, at: t + 0.7)         // the user, speaking in the pause
+        let now = t + 1.0                     // the partial lands now
+        let v = gate.evaluate(aecActive: true, now: now, lastTTSStart: t - 10, lastRestart: 0,
+                              inputPeak: gateLevels(inp, out, cfg, at: now).input, outputPeak: gateLevels(inp, out, cfg, at: now).output)
+        XCTAssertNil(v, "speech in the pause passes")
+        var echoOnly = PeakHoldRing()
+        echoOnly.record(0.45, at: t + 0.05)
+        let e = gate.evaluate(aecActive: true, now: t + 0.5, lastTTSStart: t - 10, lastRestart: 0,
+                              inputPeak: gateLevels(echoOnly, out, cfg, at: t + 0.5).input, outputPeak: gateLevels(echoOnly, out, cfg, at: t + 0.5).output)
+        XCTAssertEqual(e, .level, "the same level against the loud output of its own moment is rejected")
+    }
+
+    /// A modulated (syllable-like) output with an echo 12 dB down (0.24 on the dB map) that arrives 200 ms late:
+    /// no partial evaluated anywhere in the trace may pass the level rule with the product defaults.
+    func testDelayedModulatedEchoNeverPassesWithDefaults() {
+        let cfg = BargeGateConfig()
+        let gate = BargeGate(config: cfg)
+        var out = PeakHoldRing(), inp = PeakHoldRing()
+        func level(_ t: Double) -> Float { Float(0.62 + 0.24 * sin(2 * .pi * 3.7 * t) * sin(2 * .pi * 0.9 * t + 1)) }
+        let t0 = 5000.0
+        var passes = 0, evaluated = 0
+        var t = 0.0
+        while t < 20 {
+            out.record(level(t), at: t0 + t)
+            inp.record(max(level(t - 0.2) - 0.24, 0), at: t0 + t)
+            if t > 1.5 && Int(t * 1000) % 40 == 0 {
+                evaluated += 1
+                let now = t0 + t
+                if gate.evaluate(aecActive: true, now: now, lastTTSStart: t0, lastRestart: 0,
+                                 inputPeak: gateLevels(inp, out, cfg, at: now).input,
+                                 outputPeak: gateLevels(inp, out, cfg, at: now).output) == nil { passes += 1 }
+            }
+            t += 0.005
+        }
+        XCTAssertGreaterThan(evaluated, 200)
+        XCTAssertEqual(passes, 0)
     }
 
     // MARK: Echo-sourced EOU (R3-10)

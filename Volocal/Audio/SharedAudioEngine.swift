@@ -243,6 +243,9 @@ final class SharedAudioEngine: ObservableObject {
     private var playerTapInstalled = false
     /// VP was successfully enabled on the engine's IO nodes (it stays enabled after capture ends).
     private var vpEnabled = false
+    /// Debug override (harness `set_aec`): false builds the graph without voice processing, so the phone's own
+    /// speaker reaches the mic uncancelled (`aecActive` false). Always true outside that test.
+    var voiceProcessingAllowed = true
 
     /// Bumped by `stopPlayback()`; completion handlers captured under an older epoch are ignored.
     private(set) var playbackEpoch = 0
@@ -415,8 +418,8 @@ final class SharedAudioEngine: ObservableObject {
         if inputCaptureActive {
             // Enable VP on both input and output for hardware AEC. Must be set while the engine is stopped.
             do {
-                try eng.inputNode.setVoiceProcessingEnabled(true)
-                try eng.outputNode.setVoiceProcessingEnabled(true)
+                try eng.inputNode.setVoiceProcessingEnabled(voiceProcessingAllowed)
+                try eng.outputNode.setVoiceProcessingEnabled(voiceProcessingAllowed)
                 vpEnabled = eng.inputNode.isVoiceProcessingEnabled && eng.outputNode.isVoiceProcessingEnabled
                 logger.info("[audio] voice processing AEC enabled=\(vpEnabled)")
             } catch {
@@ -514,7 +517,18 @@ final class SharedAudioEngine: ObservableObject {
         player.installTap(onBus: 0, bufferSize: 480, format: ttsFormat) { buffer, _ in
             guard let ch = buffer.floatChannelData, buffer.frameLength > 0 else { return }
             let n = Int(buffer.frameLength)
-            bridge.levels.publishOutput(rms: AudioLevels.rms(ch[0], count: n))
+            // 20 ms sub-blocks, like the input meter: a long block's RMS is smoother than the input's short blocks,
+            // which made an echo look louder than its source (found on device: -12 dB echo only 0.10 below the output).
+            let sr = buffer.format.sampleRate
+            let blocks = AudioLevels.subBlockCount(frames: n, sampleRate: sr)
+            let per = max(n / max(blocks, 1), 1)
+            let end = CFAbsoluteTimeGetCurrent()
+            var start = 0, k = 0
+            while start < n {
+                let len = (k == blocks - 1) ? n - start : min(per, n - start)
+                bridge.levels.publishOutput(rms: AudioLevels.rms(ch[0] + start, count: len), wallSec: end - Double(n - start - len) / sr)
+                start += len; k += 1
+            }
             if let gain = bridge.echoGain, let copy = AVAudioPCMBuffer(pcmFormat: buffer.format, frameCapacity: buffer.frameLength) {
                 copy.frameLength = buffer.frameLength
                 if let dst = copy.floatChannelData {

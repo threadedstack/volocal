@@ -99,7 +99,7 @@ struct AudioSettings: Codable, Equatable, Sendable {
     /// (0...1 on the -60...-10 dB map), grace after TTS start / engine restart.
     var bargeMinWords = 3
     var bargeInputFloor = 0.15
-    var bargeMargin = 0.10
+    var bargeMargin = 0.15
     var bargeGraceMs = 1000.0
 
     init() {}

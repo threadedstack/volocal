@@ -137,6 +137,12 @@ final class AudioLevels: @unchecked Sendable {
     func outputPeak(window: Double, at now: Double = CFAbsoluteTimeGetCurrent()) -> Float {
         state.withLock { $0.outputPeaks.peak(window: window, at: now) }
     }
+    /// Gate measurement (A02b): the input moment in the trailing `window` that best clears the gate, with the output
+    /// peak-held over `hold` seconds before that same moment (see `PeakHoldRing.alignedPeak`).
+    func alignedGateLevels(window: Double, hold: Double, margin: Float, floor: Float,
+                           at now: Double = CFAbsoluteTimeGetCurrent()) -> (input: Float, output: Float) {
+        state.withLock { $0.inputPeaks.alignedPeak(against: $0.outputPeaks, window: window, hold: hold, margin: margin, floor: floor, at: now) }
+    }
     var snapshot: Snapshot { state.withLock { $0.snap } }
 
     /// Wall-clock gap between consecutive tap callbacks.

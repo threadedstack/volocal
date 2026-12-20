@@ -19,6 +19,32 @@ struct PeakHoldRing: Equatable {
         if stamp[i] != b { stamp[i] = b; peak[i] = value } else if value > peak[i] { peak[i] = value }
     }
 
+    /// The input sample that best clears the gate, judged against the output level AT THE SAME MOMENT (R3-17).
+    /// Every input bucket in `[now - window, now]` is compared with the output peak-held over the `hold` seconds
+    /// before that bucket (the output tap leads the acoustic path, so an echo heard at time t came from output at
+    /// most `hold` earlier). Returns that bucket's input level and its output hold; (0, current hold) when the
+    /// window is empty. Comparing like with like is what lets the input window be long (partials arrive late and
+    /// speech has pauses) without an echo of an old loud syllable passing against a quieter, newer output.
+    func alignedPeak(against output: PeakHoldRing, window: Double, hold: Double, margin: Float, floor: Float,
+                     at now: Double) -> (input: Float, output: Float) {
+        let hi = Int((now / Self.bucketSeconds).rounded(.down))
+        let span = min(max(Int((window / Self.bucketSeconds).rounded(.up)), 0), Self.bucketCount - 1)
+        var best: (input: Float, output: Float) = (0, output.peak(window: hold, at: now))
+        var bestSlack = -Float.infinity
+        var b = hi - span
+        while b <= hi {
+            let i = Self.slot(b)
+            if stamp[i] == b {
+                let level = peak[i]
+                let held = output.peak(window: hold, at: (Double(b) + 0.5) * Self.bucketSeconds)
+                let slack = level - max(floor, held - margin)
+                if slack > bestSlack { bestSlack = slack; best = (level, held) }
+            }
+            b += 1
+        }
+        return best
+    }
+
     /// Maximum recorded value in `[now - window, now]`.
     func peak(window: Double, at now: Double) -> Float {
         let hi = Int((now / Self.bucketSeconds).rounded(.down))
@@ -42,17 +68,17 @@ struct BargeGateConfig: Equatable {
     var fastMs = 150.0
     /// Input level (0...1, AudioLevels dB map) that is always required.
     var inputFloor: Float = 0.15
-    /// The input must also reach `outputPeak - margin` (0.10 = 5 dB on the -60...-10 dB map; 0.15 let a -12 dB loopback echo through on full-length replies).
-    var margin: Float = 0.10
+    /// The input must also reach `outputPeak - margin` (0.15 = 7.5 dB on the -60...-10 dB map).
+    var margin: Float = 0.15
     /// No barge-in this long after TTS starts or the engine (re)starts / VP toggles.
     var graceMs = 1000.0
-    /// Peak-hold windows. The input window (400 ms) must be covered by the output window PLUS the ~350 ms hold
-    /// that absorbs the output tap leading the acoustic path: 750 ms. Measured on device with a shorter output
-    /// window, echo recorded 0.6 s earlier (loud) was compared against a quiet moment of the output and passed.
-    /// With full-length replies (A02b rework) a loopback echo at -12 dB still passed once at 750 ms (input 0.62 vs
-    /// threshold 0.61: the loud output it echoed was older than the window), so the output hold is 1200 ms.
-    var outputWindowMs = 1200.0
-    var inputWindowMs = 400.0
+    /// Output peak-hold (R3-17: ~350 ms, because the output tap leads the speaker/acoustic path). Each input moment is
+    /// compared with the output held over the 350 ms BEFORE it (`PeakHoldRing.alignedPeak`), so `inputWindowMs`, how far
+    /// back an input moment may lie, is free of the echo-timing constraint: it only has to span ASR partial lag and
+    /// the pauses inside the interrupting words (measured on device: the 3rd word's partial arrives ~0.7-1 s after
+    /// the words began and the last 150 ms can be a pause).
+    var outputWindowMs = 350.0
+    var inputWindowMs = 800.0
 }
 
 /// Word criterion over successive partial transcripts of one utterance.

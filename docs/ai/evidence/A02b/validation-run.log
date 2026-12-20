@@ -1,25 +1,3 @@
-== deploy
-PASS reply cap maxTokens=400 temperature=0.7 seed=-1
-== barge state
-PASS player tap installed; config {'graceMs': 1000, 'inputFloor': 0.15000000596046448, 'margin': 0.10000000149011612, 'minWords': 3}
-== self_interrupt_test: silent mic
-PASS silent: selfInterrupts==0 and spoke
-== self_interrupt_test: echo at gain 0.25 (real ASR hears the assistant)
-PASS echo: no self-interrupt, no spurious user turn
-PASS echo: gate or echo guard actually engaged
-== positive control: user louder than output (gain 3) is a real barge-in
-PASS control: barge-in detected, not counted as self
-== inject_audio 'stop wait, tell me about the moon' mid-reply (full text reaches the next turn)
-PASS barge by injected speech: bargeIns=2 latencyMs=486.9210720062256 user=['tell me a long story about a lighthouse keeper and the storm, with at least ten sentences. stop wait tell me about the moon']
-== post-playback tail: a quiet user starting right after the reply keeps the turn
-PASS tail: 3/3 deterministic trials (single attempt each, calibrated lead), partial inside the 0..600 ms tail window, turn kept, no echo drop, no barge-in
-== real hardware: Mac say speaker -> phone mic, during a long phone reply
-PASS mac say [quiet]: quiet voice no barge-in, no spurious user turn (gateRejects+0 echoRejects+0, residual echo handling)
-PASS mac say [barge]: real barge-in latencyMs=638 selfInterrupts=0 user='tell me a long story about a lighthouse keeper and the storm, with at least ten sentences. wait tell me about the moon' gateRejects+0 echoRejects+0
-== real hardware: repeat after simulate_route_change
-PASS route change: restarts=1 tapRateRecovered tapsPerSecond=100 aec=True
-PASS mac say [quiet-after-route]: quiet voice no barge-in, no spurious user turn (gateRejects+2 echoRejects+1, residual echo handling)
-PASS mac say [barge-after-route]: real barge-in latencyMs=627 selfInterrupts=0 user='tell me a long story about a lighthouse keeper and the storm, with at least ten sentences. stop wait tell me about the moon' gateRejects+0 echoRejects+0
-== real acoustic: phone speaker -> own mic, no injection, no user
-PASS acoustic: no barge-in from own speaker; gateRejects=0 echoRejects=0 aec=True
-A02B VALIDATION PASS
+PASS a02b (gate, 520s)
+PASS f01 (gate, 96s)
+scripts/validate-changed.sh --gate  112.03s user 35.34s system 23% cpu 10:17.63 total
