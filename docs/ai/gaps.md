@@ -23,7 +23,7 @@ Every row must read **done**, with evidence. Phase 4 fails otherwise.
 | 10 | A03 | No test forces a multi-byte model reply or the 128-byte token-piece retry branch; emoji device run not repeated | MISS | G1 | done (G1, d10a080) |
 | 11 | A04b | `[INST]`-style plain-text delimiters not in the control-token check; thinking-on `render_prompt` prefill not captured on device | MISS | G1 | done (G1, 653171a) |
 | 12 | A05 | K=q8_0-only KV retry and FA=enabled failure cases not exercised; live think-budget force-close not re-run on device after fixes | MISS | G1 | done (G1, 9beabd2) |
-| 13 | A06 | A failed Keychain read is treated as an empty API key (should surface an error) | MISS | G1 | open |
+| 13 | A06 | A failed Keychain read is treated as an empty API key (should surface an error) | MISS | G1 | done (G1, COMMIT) |
 | 14 | A07 | Checkpoint failure paths (tampered hash, `seq_set_data`=0, SWA `seq_rm` failure) not unit-tested; no 12+ turn device run across the history-window cut with per-turn thermal; TTFT p95 barely under gate when thermal Serious | MISS | G1 | open |
 | 15 | R04 | Ollama path of `mac-llm-server.sh` untested (install ollama and test it) | MISS | G1 | open |
 | 16 | H01 | `audio_levels` output RMS is the last scheduled buffer, not time-aligned with playback | DEPENDENCY | AU02 | open |

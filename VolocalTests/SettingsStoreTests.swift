@@ -151,7 +151,7 @@ final class SettingsStoreTests: XCTestCase {
         let a = store(f)
         let secret = "sk-test-SECRET-1234567890"
         try a.set(key: "llm.remote.apiKey", value: secret)
-        XCTAssertEqual(f.kc.get(account: SettingsStore.accountAPIKey), secret)
+        XCTAssertEqual(try f.kc.get(account: SettingsStore.accountAPIKey), secret)
         let raw = try String(contentsOf: f.file, encoding: .utf8)
         XCTAssertFalse(raw.contains(secret))
         XCTAssertFalse(raw.lowercased().contains("apikey"))
@@ -161,7 +161,7 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertFalse("\(a.json())".contains(secret))
         // Clearing removes it.
         try a.set(key: "llm.remote.apiKey", value: "")
-        XCTAssertNil(f.kc.get(account: SettingsStore.accountAPIKey))
+        XCTAssertNil(try f.kc.get(account: SettingsStore.accountAPIKey))
         XCTAssertEqual(store(f).llm.remote.apiKey, "")
     }
 
@@ -226,13 +226,40 @@ final class SettingsStoreTests: XCTestCase {
 
     func testKeychainRoundTripAndOverwrite() throws {
         let kc = fresh().kc
-        XCTAssertNil(kc.get(account: "x"))
+        XCTAssertNil(try kc.get(account: "x"))
         try kc.set("one", account: "x")
         try kc.set("two", account: "x")
-        XCTAssertEqual(kc.get(account: "x"), "two")
+        XCTAssertEqual(try kc.get(account: "x"), "two")
         try kc.delete(account: "x")
-        XCTAssertNil(kc.get(account: "x"))
+        XCTAssertNil(try kc.get(account: "x"))
         try kc.delete(account: "x")   // deleting a missing item is not an error
+    }
+
+    /// Row 13: a Keychain read that fails with a real Security status must surface, not read as an empty key.
+    func testFailedKeychainReadSurfacesAnError() throws {
+        let f = fresh()
+        try f.kc.set("sekret", account: SettingsStore.accountAPIKey)
+        var bad = f.kc
+        bad.accessGroup = "ZZZZZZZZZZ.not.entitled"
+        XCTAssertThrowsError(try bad.get(account: SettingsStore.accountAPIKey)) { err in
+            guard case Keychain.KeychainError.status(let st) = err else { return XCTFail("wrong error \(err)") }
+            XCTAssertNotEqual(st, errSecItemNotFound)
+            XCTAssertNotEqual(st, errSecSuccess)
+        }
+        // Missing item is still plain nil (not an error).
+        XCTAssertNil(try f.kc.get(account: "never-set"))
+
+        let s = SettingsStore(fileURL: f.file, keychain: bad)
+        XCTAssertNotNil(s.keychainReadError)
+        XCTAssertEqual(s.json()["apiKeySet"] as? Bool, false)
+        XCTAssertNotNil(s.json()["apiKeyError"] as? String)
+        // A healthy store has no error and sees the key.
+        let ok = store(f)
+        XCTAssertNil(ok.keychainReadError)
+        XCTAssertEqual(ok.llm.remote.apiKey, "sekret")
+        XCTAssertTrue(ok.json()["apiKeyError"] is NSNull)
+        // The failed read did not delete the stored secret.
+        XCTAssertEqual(try f.kc.get(account: SettingsStore.accountAPIKey), "sekret")
     }
 
     // MARK: Review fixes

@@ -284,6 +284,8 @@ final class SettingsStore: ObservableObject {
     private(set) var saveCount = 0
     private(set) var lastSaveError: String?
     private var keychainCache = ""
+    /// Set when the Keychain read failed (not merely empty). The key is then unknown, not empty.
+    private(set) var keychainReadError: String?
     private var loading = true
     /// Set when the file could not be read (not merely absent): never overwrite what we could not see.
     private var saveDisabled = false
@@ -354,7 +356,11 @@ final class SettingsStore: ObservableObject {
         ctxByModelID = doc.ctxByModelID
         loadingModelSentinel = sentinel
 
-        let key = keychain.get(account: Self.accountAPIKey) ?? ""
+        var key = ""
+        do { key = try keychain.get(account: Self.accountAPIKey) ?? "" } catch {
+            keychainReadError = "keychain read failed: \(error)"
+            logger.error("[settings] \(keychainReadError ?? "") (API key unknown, not treated as empty)")
+        }
         keychainCache = key
         llm.remote.apiKey = key
         if llm.localModelID.isEmpty && !activeModelID.isEmpty { llm.localModelID = activeModelID }
@@ -392,6 +398,7 @@ final class SettingsStore: ObservableObject {
             do {
                 try keychain.set(llm.remote.apiKey, account: Self.accountAPIKey)
                 keychainCache = llm.remote.apiKey
+                keychainReadError = nil
                 logger.info("[settings] apiKey stored in keychain set=\(!llm.remote.apiKey.isEmpty)")
             } catch {
                 logger.error("[settings] keychain write failed \(error)")
@@ -558,6 +565,7 @@ final class SettingsStore: ObservableObject {
         var out: [String: Any] = [:]
         if let data = try? JSONEncoder().encode(document), let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any] { out = o }
         out["apiKeySet"] = !llm.remote.apiKey.isEmpty
+        out["apiKeyError"] = keychainReadError ?? NSNull()
         out["file"] = fileURL.lastPathComponent
         out["loadedVersion"] = loadedVersion ?? NSNull()
         out["migratedFrom"] = migratedFrom ?? NSNull()

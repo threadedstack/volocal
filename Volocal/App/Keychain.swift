@@ -7,13 +7,18 @@ struct Keychain: Sendable {
     enum KeychainError: Error, Equatable { case status(OSStatus) }
 
     let service: String
+    /// Optional access group. Production leaves it nil; tests name a group the app is not entitled to so the
+    /// Security framework returns a real failure status (errSecMissingEntitlement) for the read-failure path.
+    var accessGroup: String? = nil
 
     static let app = Keychain(service: "com.threadedstack.volocal")
 
     private func query(_ account: String) -> [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword,
-         kSecAttrService as String: service,
-         kSecAttrAccount as String: account]
+        var q: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+                                kSecAttrService as String: service,
+                                kSecAttrAccount as String: account]
+        if let accessGroup { q[kSecAttrAccessGroup as String] = accessGroup }
+        return q
     }
 
     /// Stores `value` (an empty string deletes the item).
@@ -31,13 +36,18 @@ struct Keychain: Sendable {
         guard addStatus == errSecSuccess else { throw KeychainError.status(addStatus) }
     }
 
-    func get(account: String) -> String? {
+    /// Reads the secret. Returns nil only when the item does not exist; any other Security failure throws,
+    /// so a failed read is never mistaken for "no key".
+    func get(account: String) throws -> String? {
         var q = query(account)
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
         var out: CFTypeRef?
-        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let data = out as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+        let status = SecItemCopyMatching(q as CFDictionary, &out)
+        if status == errSecItemNotFound { return nil }
+        guard status == errSecSuccess else { throw KeychainError.status(status) }
+        guard let data = out as? Data, let s = String(data: data, encoding: .utf8) else { throw KeychainError.status(errSecDecode) }
+        return s
     }
 
     func delete(account: String) throws {
