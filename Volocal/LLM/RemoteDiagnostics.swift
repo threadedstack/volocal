@@ -131,6 +131,7 @@ enum RemoteDiagnostics {
         var r = RemoteTestResult()
         func finish() -> RemoteTestResult {
             logger.info("[remote.test] ok=\(r.ok) latency_ms=\(r.latencyMs) models=\(r.modelCount) reason=\(r.reason ?? "-") error=\(r.error ?? "-")")
+            if r.ok { NotificationCenter.default.post(name: .remoteTestSucceeded, object: nil) }
             return r
         }
         if let keyError { r.error = "The API key could not be read from the Keychain (\(keyError)); nothing was sent."; r.reason = "keychain"; return finish() }
@@ -165,4 +166,9 @@ enum RemoteDiagnostics {
         }
         return finish()
     }
+}
+
+extension Notification.Name {
+    /// A successful Test connection: the router resets its circuit breaker (R02).
+    static let remoteTestSucceeded = Notification.Name("volocal.remoteTestSucceeded")
 }

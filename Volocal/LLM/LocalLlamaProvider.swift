@@ -7,7 +7,7 @@ private let logger = VLog.logger("llm")
 /// The on-device `LLMBackend` (A07): owns the llama.cpp `LlamaContext`, the chat template, ThinkFilter and
 /// UTF-8 decoding, prefix reuse (seq_rm / checkpoints) and the model load/unload lifecycle.
 @MainActor
-final class LocalLlamaProvider: ObservableObject, LLMBackend {
+final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     nonisolated var backendID: String { "local" }
     var isReady: Bool { llamaContext != nil && !isInactive }
 
@@ -525,10 +525,16 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         guard supportsHedge, !isGenerating else { return }
         warming = true
         let s = startStream(messages: messages, params: params, prefix: prefix, prefillOnly: true)
-        Task { @MainActor [weak self] in
-            for try await _ in s {}
+        warmWaiter = Task { @MainActor [weak self] in
+            do { for try await _ in s {} } catch {}
             self?.warming = false
         }
+    }
+    private var warmWaiter: Task<Void, Never>?
+    /// Waits for a hedge prefill in flight to finish, so a fallback that follows reuses it instead of aborting it.
+    func finishWarm() async {
+        guard warming, let w = warmWaiter else { return }
+        await w.value
     }
     /// A hedge prefill is in flight.
     private(set) var warming = false
@@ -659,7 +665,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         if let prefix {
             let withPrefix = template.render(rendered + [ChatMessage(role: .assistant, content: prefix)],
                                              addGenerationPrompt: true, thinking: thinking, continueFinalAssistant: true)
-            guard withPrefix.hasSuffix(ChatTemplates.sanitize(prefix)) else {
+            // A template may trim the open turn's trailing whitespace; the model then simply starts with it.
+            let placed = ChatTemplates.sanitize(prefix).trimmingCharacters(in: .whitespacesAndNewlines)
+            guard withPrefix.hasSuffix(placed) || withPrefix.trimmingCharacters(in: .whitespacesAndNewlines).hasSuffix(placed) else {
                 logger.warning("[llm.local] continuation unsupported reason=template")
                 failure = ContinuationError.unsupported
                 if seq == turnSeq { isGenerating = false }

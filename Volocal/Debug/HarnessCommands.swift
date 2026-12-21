@@ -60,6 +60,12 @@ enum HarnessCommands {
                 return o
             }] as [String: Any]
         }
+        // R02: forget breaker/cancel history and clear the route chip (each device fallback case starts clean).
+        h.register("reset_route") { _ in
+            pipeline.llmManager.router.resetRouteHistory()
+            RouteStatus.shared.set(.ok)
+            return ["breakerOpen": pipeline.llmManager.router.breakerOpen]
+        }
         h.register("set_llm_mode") { args in
             guard let m = args["mode"] else { throw SettingsError.badValue(key: "mode", reason: "mode is required") }
             try SettingsStore.shared.set(key: "llm.mode", value: m)
@@ -128,7 +134,13 @@ enum HarnessCommands {
             ]
             if let st = llm.lastPrefix { prefix["lastMode"] = st.mode.rawValue; prefix["lastReused"] = st.reused; prefix["lastTotal"] = st.tokens }
             return [
-                "backend": pipeline.llmManager.backend.backendID,
+                "backend": pipeline.llmManager.effectiveBackendID,
+                "lastRoute": pipeline.llmManager.router.lastRoute,
+                "route": ["fallbacks": pipeline.llmManager.router.fallbackCount,
+                          "lastFallbackReason": pipeline.llmManager.router.lastFallbackReason ?? "",
+                          "breakerOpen": pipeline.llmManager.router.breakerOpen,
+                          "gapMs": pipeline.lastRouteGapMs ?? -1,
+                          "chip": RouteStatus.shared.chipLabel(mode: SettingsStore.shared.llm.mode)] as [String: Any],
                 "loadState": pipeline.llmManager.loadState.label,
                 "loadedModel": pipeline.llmManager.loadedModelID ?? "",
                 "backendReady": pipeline.llmManager.backend.isReady,
