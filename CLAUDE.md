@@ -28,9 +28,9 @@
 
 ## No deferrals — absolute (from the user)
 - Everything in the spec and in a work item's scope gets implemented. Deferring for no reason, because it's large or hard, or for any other excuse is **not allowed** and will be called out. Large tasks are broken into sub-tasks and finished one at a time, inside the item.
-- Only two legitimate exceptions exist, and both must be recorded in `docs/ai/gaps.md` with the reason:
+- Only two legitimate exceptions exist (the first is recorded in `docs/ai/gaps.md` with the reason):
   1. **Blocked by a dependency.** It truly can't be built until another work item lands. The row names that item, and that item must implement it and mark the row done with evidence.
-  2. **Doesn't make sense.** It's genuinely meaningless or wrong for this project. It gets **removed** from the plan/spec with a written justification, not called "deferred".
+  2. **Doesn't make sense.** It's genuinely meaningless or wrong for this project, or the user didn't ask for it. It gets **removed completely**: code, checks, plan, spec, gaps rows and evidence. No "removed" row, no justification note, no "the app never does X" line anywhere.
 - No simulation in place of the real thing, no workarounds and no "later". An item isn't done until every acceptance criterion is implemented and proven on the iPhone (Simulator runs are for development only, see the validation rule).
 - Do exactly what the user asked, nothing more and nothing less.
 
