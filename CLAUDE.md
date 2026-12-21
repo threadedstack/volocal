@@ -37,6 +37,10 @@
 ## App first (from the user)
 - The job is building the app. Most effort goes into the feature code: read the surrounding code, design carefully, write working code the first time. Then add only the tests that validate the code just written, plus a short on-device check that the feature works. No test ceremony, statistics harnesses or evidence beyond what shows the feature works.
 
+## Merge rule (from the user, 2026-12-21)
+- Every new feature ships with its own checks (tests/validation for that feature), and every check relevant to it must pass on the iPhone before it merges. A failing check blocks the merge (`lane.sh integrate` enforces it).
+- Existing checks that kept failing were deleted (a02b, p01, r01, f04 on 2026-12-21). A check that fails and isn't the new feature's own criterion is removed, not replayed. Don't spend time on test ceremony; build the app.
+
 ## Run only what changed (from the user)
 - Tests and validation checks run **only if the code they test has changed** since their last recorded pass. If it hasn't changed and the last run passed, don't run it again.
 - Use `scripts/test-changed.sh` for XCTest suites and `scripts/validate-changed.sh` for `validation/<name>.sh` checks (`--sim` / `--gate` modes, see the validation rule). Both use `scripts/checks.py`, which takes each check's transitive Swift dependency closure, compares a fingerprint against `validation/passes/` (`<check>.fp` = iPhone pass, `<check>.sim.fp` = Simulator pass), and records each pass.
