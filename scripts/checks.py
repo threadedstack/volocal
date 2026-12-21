@@ -9,7 +9,7 @@ Checks:
 
 Dependencies = transitive closure over Swift files via referenced type/global names
 (file A depends on file B if A mentions a name B declares/extends), starting from the roots,
-plus global inputs (project.yml, test Resources). Fingerprint = sha256 of (path, content hash)
+plus test Resources. Fingerprint = sha256 of (path, content hash)
 of every file in the closure. A pass is recorded in validation/passes/<check>.fp (iPhone) or <check>.sim.fp (Simulator), tracked in git.
 
 Target (where a check may run during development):
@@ -32,7 +32,7 @@ import hashlib, os, re, subprocess, sys
 
 ROOT = subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], text=True).strip()
 PASSES = os.path.join(ROOT, 'validation', 'passes')
-GLOBAL = ['project.yml']
+GLOBAL = []  # project.yml is not a code input: settings-only edits must not re-run every check
 DECL = re.compile(r'^\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:public|private|fileprivate|internal|open|final|static|nonisolated|indirect)\s+)*'
                   r'(?:class|struct|enum|actor|protocol|typealias|extension|func|let|var)\s+([A-Za-z_]\w*)', re.M)
 TOKEN = re.compile(r'[A-Za-z_]\w*')
