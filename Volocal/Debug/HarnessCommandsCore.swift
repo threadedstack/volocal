@@ -111,6 +111,24 @@ enum HarnessCommandsCore {
             }
             return r
         }
+        // AU02: TTS only (no LLM). Returns when playback is done, with the measured duration and tap rate.
+        h.register("speak_test") { args in
+            guard let text = args["text"] as? String, !text.isEmpty else { throw HarnessError("missing text") }
+            guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
+            if let sp = args["speed"] as? Double { pipeline.ttsManager.speed = sp }
+            let startedAt = FileLogSink.monotonicMs()
+            let st = await pipeline.ttsManager.speak(text)
+            return ["startedAtMs": startedAt, "doneAtMs": st.completedAtMs, "spokeMs": st.spokeMs, "audioMs": st.audioMs,
+                    "speed": st.speed, "chunks": st.chunks, "outputUpdates": st.outputUpdates, "outputHz": st.outputHz,
+                    "expectedSpokeMs": st.audioMs / max(st.speed, 0.01), "error": pipeline.ttsManager.error ?? NSNull()]
+        }
+        // AU02: voice name / speed through the real settings path (persisted, applied live).
+        h.register("set_voice") { args in
+            if let v = args["voice"] as? String { try SettingsStore.shared.set(key: "voice.voiceName", value: v); pipeline.ttsManager.selectedVoice = v }
+            if let sp = args["speed"] { try SettingsStore.shared.set(key: "voice.speed", value: sp) }
+            return ["voice": pipeline.ttsManager.selectedVoice, "speed": pipeline.ttsManager.speed,
+                    "playbackRate": pipeline.sharedAudio.playbackRate]
+        }
         h.register("inject_burst") { args in
             guard let texts = args["texts"] as? [String], !texts.isEmpty else { throw HarnessError("missing texts") }
             guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
@@ -408,8 +426,10 @@ enum HarnessCommandsCore {
         var i = 0
         let startTaps = bridge.inputTapCount
         let startUpdates = levels.snapshot.inputUpdates
+        let startOutUpdates = levels.snapshot.outputUpdates
         let drops0 = bridge.drops, streamDrops0 = bridge.streamDrops, rebuilds0 = bridge.poolRebuilds
         var rawIn: [Float] = []
+        var inDuringSpeechPeak: Float = 0, speechSamples = 0, speechIn: [Float] = []
         var peakOut: Float = 0, sumOut: Float = 0, sumNorm: Float = 0, peakNorm: Float = 0
         while samples.count < 20_000 {
             let target = start + Double(i) * intervalMs
@@ -418,10 +438,12 @@ enum HarnessCommandsCore {
             if wait > 0 { try await Task.sleep(for: .milliseconds(wait)) }
             let t = FileLogSink.monotonicMs()
             let snap = levels.snapshot
-            let outRMS = bridge.isSpeaking ? bridge.outputRMS : 0
+            // Output RMS comes from the playback-synchronous tap (AU02), not from the last scheduled buffer.
+            let outRMS = snap.outputRMS
             rawIn.append(snap.inputRMS)
             peakNorm = max(peakNorm, snap.input); sumNorm += snap.input
             peakOut = max(peakOut, outRMS); sumOut += outRMS
+            if snap.output > 0.05 { inDuringSpeechPeak = max(inDuringSpeechPeak, snap.input); speechSamples += 1; speechIn.append(snap.input) }
             samples.append(["tMs": t - start, "monoMs": t, "inRMS": snap.inputRMS, "inLevel": snap.input, "outRMS": outRMS,
                             "outLevel": snap.output, "speaking": bridge.isSpeaking, "tapCount": bridge.inputTapCount])
             i += 1
@@ -456,6 +478,14 @@ enum HarnessCommandsCore {
             "unsupportedBuffers": bridge.unsupportedBuffers,
             "missedWrites": levels.snapshot.missedWrites,
             "outputBuffersScheduled": bridge.outputBuffersScheduled,
+            // Mean/p95 of the input level while the speaker is playing (the echo-leak measure); the single-sample peak
+            // is reported too (the VP canceller can leak one 10 ms sample at speech onset).
+            "inputDuringSpeech": speechIn.isEmpty ? 0 : speechIn.reduce(0, +) / Float(speechIn.count),
+            "inputDuringSpeechP95": speechIn.isEmpty ? 0 : speechIn.sorted()[min(Int(Double(speechIn.count - 1) * 0.95), speechIn.count - 1)],
+            "inputDuringSpeechPeak": inDuringSpeechPeak, "speechSamples": speechSamples,
+            "outputUpdatesPerSecond": Double(levels.snapshot.outputUpdates - startOutUpdates) / elapsedS,
+            "outputTapInstalled": pipeline.sharedAudio.isOutputTapInstalled,
+            "playbackRate": pipeline.sharedAudio.playbackRate,
         ]
         if let tap = pipeline.sharedAudio.debugTapFormat { extra["tapFormat"] = tap }
         return seriesSummary(samples: samples, requestedIntervalMs: intervalMs, start: start, extra: extra)

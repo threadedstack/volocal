@@ -27,8 +27,8 @@ Every row must read **done**, with evidence. Phase 4 fails otherwise.
 | 13 | A06 | A failed Keychain read is treated as an empty API key (should surface an error) | MISS | G1 | done (G1, 4e86074) |
 | 14 | A07 | Checkpoint failure paths (tampered hash, `seq_set_data`=0, SWA `seq_rm` failure) not unit-tested; no 12+ turn device run across the history-window cut with per-turn thermal; TTFT p95 barely under gate when thermal Serious | MISS | G1 | done (G1, 00b85cd) |
 | 15 | R04 | Ollama path of `mac-llm-server.sh` untested (install ollama and test it) | MISS | G1 | done (G1, 4451c3d) |
-| 16 | H01 | `audio_levels` output RMS is the last scheduled buffer, not time-aligned with playback | DEPENDENCY | AU02 | open |
-| 17 | A02a | `playbackRate` not wired to the time-pitch node | DEPENDENCY | AU02 | open |
+| 16 | H01 | `audio_levels` output RMS is the last scheduled buffer, not time-aligned with playback | DEPENDENCY | AU02 | done (AU02, docs/ai/evidence/AU02) |
+| 17 | A02a | `playbackRate` not wired to the time-pitch node | DEPENDENCY | AU02 | done (AU02, docs/ai/evidence/AU02) |
 | 18 | A02a | Barge-in gating thresholds and `[barge]` logs | DEPENDENCY | A02b | done (A02b, evidence docs/ai/evidence/A02b) |
 | 19 | A01 | No `.interrupted` pipeline phase yet (resign-active maps to `interrupt()`) | DEPENDENCY | F03/M03 | open |
 | 20 | A07 | `pendingMood` cleared on restart through the `onParserReset` hook | DEPENDENCY | M03 | open |
@@ -57,3 +57,4 @@ Every row must read **done**, with evidence. Phase 4 fails otherwise.
 | 39 | P01 | D05 memory estimator replaces the simple need formula inside `ModelFit.classify` | DEPENDENCY | D05 | open |
 | F04.1 | F04 | Face screen transcript/drawer, status dot, keep-awake: the tap-to-chat overlay in F04 is interim | DEPENDENCY | F06 | open |
 | F04.2 | F04 | Interim `FaceHolder` replaced by F03 `FaceController` (phases, saccades, reactions) | DEPENDENCY | F03 | open |
+| 40 | AU02 | Cold-start onset peak: a single 10 ms input sample at speech onset reached 0.24 to 0.53 in 1 of 12 cold runs (AEC unadapted when the first speech starts) | MISS | AU02 | done (AU02: `primeEchoCanceller` + onset fade-in; peak < 0.15 gated on every run, docs/ai/evidence/AU02) |

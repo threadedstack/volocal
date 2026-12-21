@@ -14,6 +14,20 @@ final class TTSManager: ObservableObject {
     @Published var selectedVoice: String = "alba"
     @Published var error: String?
 
+    /// Speech speed (AU02): 0.75...1.5 time-stretch, pitch preserved. Applied to the shared engine's time-pitch node.
+    var speed: Double = 1.0 {
+        didSet {
+            let c = SharedAudioEngine.clampRate(speed)
+            if c != speed { speed = c; return }
+            sharedAudio?.playbackRate = c
+        }
+    }
+    /// Result of the last `speak` (harness `speak_test`).
+    struct SpokenStats {
+        var spokeMs = 0.0, audioMs = 0.0, speed = 1.0, chunks = 0
+        var outputUpdates = 0, outputHz = 0.0, completedAtMs = 0.0
+    }
+    private(set) var lastSpoken = SpokenStats()
     /// Last text handed to PocketTTS (harness state).
     private(set) var lastNormalized = ""
     private var engine: PocketTtsManager?
@@ -101,7 +115,8 @@ final class TTSManager: ObservableObject {
     }
 
     /// Synthesize text via streaming and play frames through shared audio engine.
-    func speak(_ rawText: String, waitForPlayback: Bool = true) async {
+    @discardableResult
+    func speak(_ rawText: String, waitForPlayback: Bool = true) async -> SpokenStats {
         // PocketTTS gets simplified text (curly quotes, dashes, emoji, markdown); the transcript keeps the original.
         let text = TTSText.normalize(rawText)
         #if DEBUG
@@ -111,14 +126,14 @@ final class TTSManager: ObservableObject {
         #endif
         guard !text.isEmpty else {
             logger.info("[tts.in] skipped (empty after normalization)")
-            return
+            return SpokenStats()
         }
         lastNormalized = text
 
         guard !isInactive else {
             suppressedCount += 1
             logger.info("[tts.in] skipped (app inactive)")
-            return
+            return SpokenStats()
         }
         speakTask?.cancel()
 
@@ -126,6 +141,7 @@ final class TTSManager: ObservableObject {
         error = nil
 
         let speakTimeout: TimeInterval = 30
+        var stats = SpokenStats()
         let task = Task {
             do {
                 guard let engine = engine else {
@@ -136,6 +152,11 @@ final class TTSManager: ObservableObject {
                 }
 
                 logger.info("speak start: \"\(text)\"")
+                sharedAudio.playbackRate = speed
+                stats.speed = sharedAudio.playbackRate
+                var firstScheduled: CFAbsoluteTime = 0
+                var audioSamples = 0
+                var updates0 = 0
 
                 if !hasTrackedFirstInference {
                     metrics?.beginTracking("TTS (PocketTTS)")
@@ -166,6 +187,11 @@ final class TTSManager: ObservableObject {
 
                     chunkCount += 1
                     logger.debug("chunk \(chunkCount): \(frame.samples.count) samples")
+                    if firstScheduled == 0 {
+                        firstScheduled = CFAbsoluteTimeGetCurrent()
+                        updates0 = sharedAudio.bridge.levels.snapshot.outputUpdates
+                    }
+                    audioSamples += frame.samples.count
                     sharedAudio.scheduleTTSBuffer(frame.samples)
                 }
 
@@ -173,6 +199,17 @@ final class TTSManager: ObservableObject {
 
                 if waitForPlayback && !Task.isCancelled && chunkCount > 0 {
                     await sharedAudio.waitForPlaybackCompletion()
+                    let end = CFAbsoluteTimeGetCurrent()
+                    let wall = end - firstScheduled
+                    stats.chunks = chunkCount
+                    stats.spokeMs = wall * 1000
+                    stats.audioMs = Double(audioSamples) / sharedAudio.ttsFormat.sampleRate * 1000
+                    stats.outputUpdates = sharedAudio.bridge.levels.snapshot.outputUpdates - updates0
+                    stats.outputHz = wall > 0 ? Double(stats.outputUpdates) / wall : 0
+                    stats.completedAtMs = FileLogSink.monotonicMs()
+                    logger.info("[tts] spoke ms=\(Int(stats.spokeMs)) audioMs=\(Int(stats.audioMs)) speed=\(String(format: "%.2f", stats.speed)) chunks=\(chunkCount)")
+                    logger.info("[audio.out] rate≈\(Int(stats.outputHz.rounded()))Hz updates=\(stats.outputUpdates)")
+                    logger.info("[tts] done")
                 }
             } catch {
                 if Task.isCancelled || isInactive {
@@ -193,6 +230,8 @@ final class TTSManager: ObservableObject {
         // Set speakTask BEFORE await to avoid race condition (bug #2.10)
         speakTask = task
         await task.value
+        lastSpoken = stats
+        return stats
     }
 
     /// Waits until everything already scheduled has played, then clears `isSpeaking`. Pairs with

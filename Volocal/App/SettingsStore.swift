@@ -66,7 +66,7 @@ struct VoiceSettings: Codable, Equatable, Sendable {
     var speed = 1.0
     var eouDebounceMs = 640
 
-    static let speedRange = 0.5...2.0
+    static let speedRange = SharedAudioEngine.rateRange
     static let eouRange = 100...3000
 
     init() {}
@@ -489,6 +489,9 @@ final class SettingsStore: ObservableObject {
         logger.info("[settings] sentinel cleared")
     }
 
+    /// Live TTS speed hook installed by `apply(to:)`.
+    var speedObserver: ((Double) -> Void)?
+
     // MARK: Applying to the pipeline
 
     /// Pushes the persisted choices into the live pipeline BEFORE `configure` loads the model: the active
@@ -499,6 +502,8 @@ final class SettingsStore: ObservableObject {
         if let ctx = contextParams(forModelID: id) { pipeline.llmManager.local.contextParams = ctx.normalized() }
         if let sampling = sampling(forModelID: id) { pipeline.llmManager.local.setSampling(sampling, userSet: true) }
         pipeline.ttsManager.selectedVoice = voice.voiceName
+        pipeline.ttsManager.speed = voice.speed
+        speedObserver = { [weak pipeline] speed in pipeline?.ttsManager.speed = speed }
         logger.info("[settings] applied model=\(id) ctx=\(contextParams(forModelID: id) != nil) sampling=\(sampling(forModelID: id) != nil) voice=\(voice.voiceName)")
     }
 
@@ -549,8 +554,9 @@ final class SettingsStore: ObservableObject {
             guard TTSManager.voiceNames.contains(s) else { throw bad("one of \(TTSManager.voiceNames)") }
             voice.voiceName = s
         case "voice.speed":
-            let n = try num(); guard VoiceSettings.speedRange.contains(n) else { throw bad("0.5...2.0") }
+            let n = try num(); guard VoiceSettings.speedRange.contains(n) else { throw bad("0.75...1.5") }
             voice.speed = n
+            speedObserver?(n)
         case "voice.eouDebounceMs":
             let n = Int(try num()); guard VoiceSettings.eouRange.contains(n) else { throw bad("100...3000") }
             voice.eouDebounceMs = n

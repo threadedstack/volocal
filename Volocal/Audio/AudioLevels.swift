@@ -27,6 +27,7 @@ final class AudioLevels: @unchecked Sendable {
         var input: Float = 0
         var inputRMS: Float = 0
         var output: Float = 0
+        var outputRMS: Float = 0
         var inputUpdates = 0
         var outputUpdates = 0
         var missedWrites = 0
@@ -119,9 +120,18 @@ final class AudioLevels: @unchecked Sendable {
     /// Output (TTS) level; AU02 drives it playback-synchronously.
     func publishOutput(rms: Float, wallSec: Double = CFAbsoluteTimeGetCurrent()) {
         _ = state.withLockIfAvailable { s in
+            s.snap.outputRMS = rms
             s.snap.output = Self.normalized(rms: rms)
             s.outputPeaks.record(s.snap.output, at: wallSec)
             s.snap.outputUpdates &+= 1
+        }
+    }
+
+    /// Forces the output level to silence from a non-audio thread (playback stopped / engine down).
+    func clearOutput() {
+        state.withLock { s in
+            s.snap.outputRMS = 0
+            s.snap.output = 0
         }
     }
 
@@ -163,9 +173,60 @@ final class AudioLevels: @unchecked Sendable {
         }
     }
 
-    /// Clears statistics (new tap install); keeps nothing but zeros.
+    /// Clears the INPUT statistics (new input tap install). Output meter fields survive: the output tap has its
+    /// own lifetime and a mic restart must not blank the speaker level.
     func reset() {
-        state.withLock { $0 = State() }
+        state.withLock { s in
+            let out = (s.snap.output, s.snap.outputRMS, s.snap.outputUpdates)
+            s = State()
+            (s.snap.output, s.snap.outputRMS, s.snap.outputUpdates) = out
+        }
+    }
+}
+
+/// Output RMS meter fed by the output tap (audio thread). Accumulates sum of squares and publishes one RMS per
+/// `1/publishHz` seconds of audio, so the published level is the true RMS of the audio that just played,
+/// whatever block size the tap delivers (larger blocks are split into windows). Not thread-safe: one tap, one
+/// thread. Allocation-free.
+final class OutputLevelMeter {
+    static let publishHz = 30.0
+    private let levels: AudioLevels
+    private let hz: Double
+    private var sumSquares: Double = 0
+    private var accumulated = 0
+    /// While true the tap block is not metered (the inaudible AEC priming signal is not speech).
+    private let muted = OSAllocatedUnfairLock(initialState: false)
+    func setMuted(_ m: Bool) { muted.withLock { $0 = m } }
+
+    init(levels: AudioLevels, publishHz: Double = OutputLevelMeter.publishHz) {
+        self.levels = levels
+        hz = max(publishHz, 1)
+    }
+
+    /// Frames per published level at `sampleRate`.
+    static func windowFrames(sampleRate: Double, hz: Double = publishHz) -> Int {
+        max(Int(sampleRate / max(hz, 1)), 1)
+    }
+
+    /// Feeds one tap block of mono samples (channel 0).
+    func process(_ samples: UnsafePointer<Float>, frames: Int, sampleRate: Double) {
+        guard frames > 0, sampleRate > 0 else { return }
+        if muted.withLock({ $0 }) { sumSquares = 0; accumulated = 0; levels.publishOutput(rms: 0); return }
+        let window = Self.windowFrames(sampleRate: sampleRate, hz: hz)
+        var offset = 0
+        while offset < frames {
+            let take = min(window - accumulated, frames - offset)
+            var ss: Float = 0
+            vDSP_svesq(samples + offset, 1, &ss, vDSP_Length(take))
+            sumSquares += Double(ss)
+            accumulated += take
+            offset += take
+            if accumulated >= window {
+                levels.publishOutput(rms: Float((sumSquares / Double(accumulated)).squareRoot()))
+                sumSquares = 0
+                accumulated = 0
+            }
+        }
     }
 }
 
