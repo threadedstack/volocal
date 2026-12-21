@@ -1,9 +1,65 @@
 {
   "cmd" : "tail_turn_test",
-  "endMs" : 173744562.93404099,
-  "error" : "Error Domain=com.apple.coreaudio.avfaudio Code=2003334207 \"(null)\" UserInfo={failed call=ExtAudioFileOpenURL((__bridge CFURLRef)fileURL, &_extAudioFile)}",
-  "id" : "c179786655526882",
-  "launch" : "20261221-081730-c99f",
-  "ok" : false,
-  "startMs" : 173735357.564208
+  "endMs" : 183662944.49670801,
+  "id" : "c179787645315977",
+  "launch" : "20261221-110502-03fd",
+  "ok" : true,
+  "result" : {
+    "bargeIns" : 0,
+    "calibrationMedianMs" : 1156,
+    "calibrationMs" : [
+      1152,
+      1156
+    ],
+    "echoRejects" : 2,
+    "gain" : 0.30000001192092896,
+    "leadMs" : 856,
+    "replySeconds" : 1.5,
+    "requireTailKept" : true,
+    "selfInterrupts" : 0,
+    "tailKept" : 3,
+    "targetMs" : 300,
+    "trialResults" : [
+      {
+        "echoRejects" : 0,
+        "gateRejects" : 0,
+        "injectMsBeforePlaybackEnd" : 857,
+        "inTailWindow" : true,
+        "newUserTurns" : 1,
+        "ok" : true,
+        "partialMsAfterPlaybackEnd" : 305,
+        "tailKept" : 1,
+        "trial" : 0,
+        "turnLanded" : true
+      },
+      {
+        "echoRejects" : 0,
+        "gateRejects" : 0,
+        "injectMsBeforePlaybackEnd" : 857,
+        "inTailWindow" : true,
+        "newUserTurns" : 1,
+        "ok" : true,
+        "partialMsAfterPlaybackEnd" : 308,
+        "tailKept" : 1,
+        "trial" : 1,
+        "turnLanded" : true
+      },
+      {
+        "echoRejects" : 0,
+        "gateRejects" : 0,
+        "injectMsBeforePlaybackEnd" : 857,
+        "inTailWindow" : true,
+        "newUserTurns" : 1,
+        "ok" : true,
+        "partialMsAfterPlaybackEnd" : 318,
+        "tailKept" : 1,
+        "trial" : 2,
+        "turnLanded" : true
+      }
+    ],
+    "trials" : 3,
+    "trialsPassed" : 3,
+    "turnLanded" : true
+  },
+  "startMs" : 183633662.16075
 }

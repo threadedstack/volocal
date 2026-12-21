@@ -1,0 +1,89 @@
+{
+  "cmd" : "mood_compliance",
+  "endMs" : 184924064.05516601,
+  "id" : "c17978777242116",
+  "launch" : "20261221-112250-8c4e",
+  "ok" : true,
+  "result" : {
+    "consecutive" : true,
+    "distinctMoods" : 4,
+    "distribution" : {
+      "curious" : 1,
+      "excited" : 2,
+      "happy" : 1,
+      "joyful" : 2
+    },
+    "instructionTokens" : 146,
+    "invalidNameRate" : 0,
+    "malformedSpoken" : 0,
+    "midReplyTagRate" : 0,
+    "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "prefill" : true,
+    "rows" : [
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
+          "happy"
+        ],
+        "prompt" : "It's a sunny Saturday and I'm having a lovely cup of coffee.",
+        "raw" : "[mood: happy:2] It feels like the perfect day to just relax and enjoy something simple like a warm cup of coffee. ☕",
+        "tagPresent" : true
+      },
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
+          "excited"
+        ],
+        "prompt" : "I just won the lottery!",
+        "raw" : "[mood:excited:3]That's absolutely incredible news! 🎉 Congratulations on such a massive win!",
+        "tagPresent" : true
+      },
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
+          "excited"
+        ],
+        "prompt" : "I'm about to ride the biggest roller coaster in the world, I can't wait!",
+        "raw" : "[mood:excited:3]That sounds absolutely amazing and I can't wait to see how high you go! 🎢✨",
+        "tagPresent" : true
+      },
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
+          "joyful"
+        ],
+        "prompt" : "Thank you for always being here for me.",
+        "raw" : "[mood:joyful:2]Oh, I'm so glad I could be there for you today. ☀️",
+        "tagPresent" : true
+      },
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
+          "joyful"
+        ],
+        "prompt" : "I think I'm in love with my best friend.",
+        "raw" : "[mood:joyful:2]That's such a wonderful thing to feel! I hope you two have some amazing times together. 🌸",
+        "tagPresent" : true
+      },
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
+          "curious"
+        ],
+        "prompt" : "Why do cats purr?",
+        "raw" : "[mood:curious:2]Cats purr when they are happy or relaxed, and I'm sure they are enjoying your company today! 🐱💕",
+        "tagPresent" : true
+      }
+    ],
+    "tagPresent" : 6,
+    "tagPresentRate" : 1,
+    "turns" : 6
+  },
+  "startMs" : 184904051.84408301
+}
