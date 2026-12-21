@@ -71,7 +71,7 @@ enum HarnessCommands {
         h.register("settings_sentinel") { args in
             let store = SettingsStore.shared
             switch args["op"] as? String {
-            case "begin": store.beginLoading(modelID: (args["modelID"] as? String) ?? store.activeModelID, staleLaunches: args["staleLaunches"] as? Int)
+            case "begin": store.beginLoading(modelID: (args["modelID"] as? String) ?? store.activeModelID)
             case "end": store.endLoading()
             default: break
             }

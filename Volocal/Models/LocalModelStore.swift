@@ -220,13 +220,6 @@ final class LocalModelStore: ObservableObject {
         do { try d.write(to: file, options: .atomic) } catch { logger.warning("[models] persist failed: \(error.localizedDescription)") }
     }
 
-    /// R3-22/D06: remember the template verdict of the model that just loaded (matched by file name).
-    func recordTemplateVerdict(fileName: String, verdict: TemplateVerdict) {
-        guard let i = records.firstIndex(where: { $0.fileName == fileName }), records[i].templateVerdict != verdict else { return }
-        records[i].templateVerdict = verdict
-        persist()
-    }
-
     func setChatTemplate(id: String, templateID: String?) {
         guard let i = records.firstIndex(where: { $0.id == id }) else { return }
         records[i].chatTemplateID = templateID

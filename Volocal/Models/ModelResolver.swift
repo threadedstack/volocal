@@ -68,14 +68,6 @@ enum ModelLoadState: Equatable, Sendable {
     case ready(String)
     case failed(String)
 
-    /// Unloading or loading: the face shows its thinking-style state.
-    var isBusy: Bool {
-        switch self {
-        case .unloading, .loading: return true
-        default: return false
-        }
-    }
-
     var label: String {
         switch self {
         case .idle: return "idle"

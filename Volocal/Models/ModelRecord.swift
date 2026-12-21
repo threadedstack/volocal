@@ -14,8 +14,6 @@ struct ModelRecord: Codable, Identifiable, Equatable, Sendable {
     /// Parameter count from the GGUF metadata (else the catalog's), nil until known.
     var params: UInt64?
     var chatTemplateID: String?
-    /// R3-22: the control-token check of the template chosen at the last load (D06 persists it; S02 shows a mismatch badge).
-    var templateVerdict: TemplateVerdict?
     var ggufMeta: GGUFMetadata?
     var addedAt: Date
     /// sha256 of the bytes as imported (imports only); `verified` when the user supplied one and it matched.
@@ -44,7 +42,6 @@ struct ModelRecord: Codable, Identifiable, Equatable, Sendable {
         if let params { o["params"] = params }
         if let paramsLabel { o["paramsLabel"] = paramsLabel }
         if let chatTemplateID { o["chatTemplateID"] = chatTemplateID }
-        if let v = templateVerdict { o["templateVerdict"] = ["templateID": v.templateID, "source": v.source, "ok": v.ok, "mismatched": v.mismatched] as [String: Any] }
         if let sha256 { o["sha256"] = sha256 }
         if let verified { o["verified"] = verified }
         if let m = ggufMeta {

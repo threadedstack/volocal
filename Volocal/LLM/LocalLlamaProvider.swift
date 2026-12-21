@@ -52,8 +52,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
     private(set) var lastEstimate: LoadEstimateReport?
     /// Reports parking/reload to `LLMManager` (load state).
     var onResidency: ((LLMResidencyEvent) -> Void)?
-    /// Called with the file name and verdict after every automatic template choice (D06 persists it in the model record).
-    var onTemplateVerdict: ((String, TemplateVerdict) -> Void)?
     /// Foreground-return reload budget (plan R2: <= ~3 s).
     static let reloadBudgetMs = 3000.0
 
@@ -198,12 +196,12 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         try? await Task.sleep(for: .milliseconds(100))
     }
 
-    func loadModel(path: String, contextSize: UInt32? = nil, trusted: Bool = true) async throws {
+    func loadModel(path: String, contextSize: UInt32? = nil) async throws {
         var o = LlamaLoadOptions()
         o.params = contextParams
         if let contextSize { o.contextSize = contextSize }
         o.sampling = sampling
-        try await loadModel(path: path, options: o, trusted: trusted)
+        try await loadModel(path: path, options: o)
     }
 
     /// `trusted` = the shipped default or a catalog model (R3-24): never permanently blocked by the sentinel.
@@ -344,7 +342,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         template = sel.template
         templateSelection = sel
         autoTemplate = true
-        if let p = loadedPath { GGUFInfoStore.shared.saveVerdict(sel.verdict, path: p); onTemplateVerdict?((p as NSString).lastPathComponent, sel.verdict) }
+        if let p = loadedPath { GGUFInfoStore.shared.saveVerdict(sel.verdict, path: p) }
         logger.info("[tmpl] auto id=\(sel.template.id) source=\(sel.source) ok=\(sel.verdict.ok) thinking_policy=\(String(describing: sel.template.thinkingPolicy))")
     }
 

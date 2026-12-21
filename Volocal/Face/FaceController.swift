@@ -79,7 +79,6 @@ final class FaceController: ObservableObject {
     private var sacX: Float = 0, sacY: Float = 0
     private var sacTX: Float = 0, sacTY: Float = 0
     private var levels: AudioLevels?
-    private var swapThinking = false
     private var bag = Set<AnyCancellable>()
     private let log = VLog.logger("face")
 
@@ -112,12 +111,7 @@ final class FaceController: ObservableObject {
         }.store(in: &bag)
         pipeline.$state.removeDuplicates().sink { [weak self] s in self?.pipelineState(PipelinePhase(s)) }.store(in: &bag)
         pipeline.interruptEvents.sink { [weak self] r in self?.interrupted(bargeIn: r == .bargeIn) }.store(in: &bag)
-        // D06: while the LLM unloads/loads (a model swap), the face shows its thinking expression, then relaxes.
-        ModelSelector.shared.$loadState.removeDuplicates { $0.isBusy == $1.isBusy }.sink { [weak self] st in
-            guard let self else { return }
-            if st.isBusy { self.apply(mood: .thinking, intensity: 2); self.swapThinking = true }
-            else if self.swapThinking { self.swapThinking = false; self.apply(mood: .neutral, intensity: 2) }
-        }.store(in: &bag)
+
     }
 
     // MARK: events

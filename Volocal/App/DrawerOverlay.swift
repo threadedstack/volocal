@@ -6,7 +6,6 @@ struct DrawerOverlay: View {
     @EnvironmentObject var pipeline: VoicePipeline
     @ObservedObject private var settings = SettingsStore.shared
     @ObservedObject private var route = RouteStatus.shared
-    @ObservedObject private var models = ModelSelector.shared
     @State private var state: PipelineState = .idle
 
     var body: some View {
@@ -30,7 +29,6 @@ struct DrawerOverlay: View {
                 }
                 Spacer(minLength: 0)
             }
-            modelRow
             HStack(spacing: 10) {
                 Button { settings.face.transcript.toggle() } label: {
                     tile("text.bubble", "Transcript", on: settings.face.transcript)
@@ -53,41 +51,6 @@ struct DrawerOverlay: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .transition(.opacity)
         .onReceive(pipeline.$state) { state = $0 }
-    }
-
-    /// D06: the active model and its load state; a failed load shows the reason with a Retry action.
-    private var modelRow: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
-                Image(systemName: models.isSwitching ? "arrow.triangle.2.circlepath" : "cpu").font(.caption)
-                Text(modelLine).font(.caption).lineLimit(1).truncationMode(.middle)
-                    .accessibilityIdentifier("drawer.model")
-                Spacer(minLength: 0)
-                if models.failure != nil {
-                    Button { Task { await models.retry() } } label: {
-                        Text("Retry").font(.caption.weight(.semibold)).padding(.horizontal, 10).padding(.vertical, 3)
-                            .background(Color.accentColor.opacity(0.35), in: Capsule())
-                    }
-                    .harnessControl(id: "drawer.model.retry") { Task { await models.retry() } }
-                }
-            }
-            if let n = models.notice {
-                Text(n).font(.caption2).foregroundStyle(.yellow).fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("drawer.model.notice")
-            }
-        }
-        .foregroundStyle(.white.opacity(0.85))
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var modelLine: String {
-        switch models.loadState {
-        case .unloading: return "Unloading model..."
-        case .loading(let id): return "Loading \(id)..."
-        case .ready(let id): return id
-        case .failed(let r): return "Failed: \(r)"
-        case .idle: return settings.activeModelID.isEmpty ? "No model loaded" : "\(settings.activeModelID) (parked)"
-        }
     }
 
     private func tile(_ icon: String, _ title: String, on: Bool) -> some View {

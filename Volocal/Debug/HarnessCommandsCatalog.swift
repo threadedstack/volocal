@@ -14,9 +14,6 @@ enum HarnessCommandsCatalog {
             store.refresh()
             if (args["meta"] as? Bool) == true { await store.fillMetadata() }
             out["local"] = store.json
-            out["active"] = ModelSelector.shared.host?.activeModelFile ?? NSNull()
-            out["activeModelID"] = SettingsStore.shared.activeModelID
-            out["selector"] = ModelSelector.shared.json
             guard (args["catalog"] as? Bool) == true else { return out }
             let wantRefresh = (args["refresh"] as? Bool) ?? SettingsStore.shared.catalogRefresh
             let catalog = await ModelCatalog.resolve(refreshEnabled: wantRefresh, tier: profile.tier)
