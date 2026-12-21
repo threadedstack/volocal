@@ -16,6 +16,10 @@ final class FaceHolder {
     /// Accent colour of the eyes (0...1 RGB), from the `face.accentHex` setting.
     private(set) var accent: (r: Float, g: Float, b: Float) = FaceHolder.parse("#4FC3F7")
 
+    /// Harness: a fixed frame clock (`freeze_face`) so a render is repeatable, and extras forced to 0.
+    var frozenNow: Double?
+    var extrasOff = false
+
     private var spring = ExpressionSpring(settleMs: 250)
     private var lastNow: Double = 0
     private var level: Float = 0
@@ -52,7 +56,8 @@ final class FaceHolder {
     }
 
     /// One frame. `levels.output` is the smoothed-by-the-meter speaker level; the mouth follows it.
-    func tick(now: Double) -> ExpressionParams {
+    func tick(now rawNow: Double) -> ExpressionParams {
+        let now = frozenNow ?? rawNow
         let dt = lastNow == 0 ? Float(1.0 / 60) : Float(min(max(now - lastNow, 0), 0.1))
         lastNow = now
         if relaxAt > 0, now >= relaxAt, mood != .neutral { apply(mood: .neutral, intensity: 2) }
@@ -81,8 +86,12 @@ final class FaceHolder {
             let c = Float(sin(Double.pi * bt))
             p.upperLid = p.upperLid + (0.9 - p.upperLid) * c
         }
+        if extrasOff { for f in ExpressionParams.Field.allCases where f.isExtra { p[f] = 0 } }
         return p.clamped()
     }
+
+    /// The clock the canvas draws with: the real frame time, or the frozen one.
+    func drawClock(_ frame: Double) -> Double { frozenNow ?? frame }
 
     static func clock() -> Double { CFAbsoluteTimeGetCurrent() }
 

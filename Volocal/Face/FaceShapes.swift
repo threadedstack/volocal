@@ -138,6 +138,8 @@ enum FaceShapes {
             ctx.stroke(scratch.mouth, with: .color(base.opacity(0.14)), style: StrokeStyle(lineWidth: W * 0.03, lineCap: .round))
             ctx.stroke(scratch.mouth, with: .color(base), style: StrokeStyle(lineWidth: W * 0.012, lineCap: .round))
         }
+
+        FaceExtras.draw(&ctx, size: size, p: p, base: base, now: now)
     }
 
 }
