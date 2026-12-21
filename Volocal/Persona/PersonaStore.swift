@@ -79,6 +79,9 @@ final class PersonaStore: ObservableObject {
     /// Maps a model id to a file on disk (nil = not downloaded). Replaced by D06's catalog.
     var modelResolver: (String) -> String? = PersonaStore.resolveModelOnDisk
     private var applySeq = 0
+    /// True from the moment a persona is chosen until its apply (model swap, prompt, sampling) has finished.
+    /// Readiness (`wait_ready`) waits on it so a persona-driven model swap is never invisible.
+    private(set) var applyPending = false
 
     nonisolated static var defaultFileURL: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("personas.json")
@@ -216,9 +219,16 @@ final class PersonaStore: ObservableObject {
     @discardableResult
     func select(id: UUID) async throws -> PersonaApplyReport {
         guard persona(id: id) != nil else { throw PersonaError.notFound(id.uuidString) }
-        settings.activePersonaID = id.uuidString
+        beginSelect(id: id)
         logger.info("[persona] select id=\(id.uuidString) name=\(activePersona.name)")
         return await applyActive()
+    }
+
+    /// Synchronous half of `select`: makes `id` active and marks the apply pending. UI callers run this before
+    /// spawning the async apply so readiness already reports busy when the tap returns.
+    func beginSelect(id: UUID) {
+        settings.activePersonaID = id.uuidString
+        applyPending = true
     }
 
     private func replace(_ p: Persona) {
@@ -240,6 +250,8 @@ final class PersonaStore: ObservableObject {
     func applyActive(switchModel doSwitch: Bool = true) async -> PersonaApplyReport {
         applySeq += 1
         let seq = applySeq
+        applyPending = true
+        defer { if seq == applySeq { applyPending = false } }
         let p = activePersona
         var report = PersonaApplyReport(persona: p.name)
         guard let llm else {
