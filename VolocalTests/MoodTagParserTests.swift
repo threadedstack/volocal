@@ -124,6 +124,19 @@ final class MoodTagParserTests: XCTestCase {
         expect("[mood:happy]Hi [softly:sad] there", [.mood(.happy, intensity: 2), .text("Hi"), .mood(.sad, intensity: 2), .text(" there")])
         expect("[mood:happy]see [note: 3] and [a:b]", [.mood(.happy, intensity: 2), .text("see [note: 3] and [a:b]")])
     }
+    func testMultiWordForeignTagIsConsumedWhenStreamedInPieces() {
+        // A two-word tag word ("[New tag:joyful:3]") must be held across the space, whatever the chunking.
+        let src = "[mood:happy]Wow!\n\n[New tag:joyful:3] A puppy! [see below] ok"
+        for sz in [1, 2, 5, 1000] {
+            var p = MoodTagParser(); var raw: [C] = []; let chars = Array(src); var i = 0
+            while i < chars.count { raw += p.feed(String(chars[i..<min(chars.count, i + sz)])); i += sz }
+            raw += p.finish()
+            let text = raw.compactMap { if case let .text(t) = $0 { return t } else { return nil } }.joined()
+            XCTAssertFalse(text.contains("New tag"), "chunk \(sz): \(text)")
+            XCTAssertTrue(text.contains("[see below]"), "chunk \(sz): \(text)")
+            XCTAssertTrue(raw.contains(.mood(.joyful, intensity: 3)), "chunk \(sz)")
+        }
+    }
     func testSeparatorSurvivesAroundTag() {
         // Joining every .text chunk must never fuse words.
         for (src, want) in [("[mood:happy]I [mood:sad] think", "I think"), ("[mood:happy]I[mood:sad] think", "I think"),
