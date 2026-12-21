@@ -7,9 +7,10 @@ Checks:
   test:<Suite>   an XCTestCase class in VolocalTests/ (roots = its test file)
   val:<name>     validation/<name>.sh (roots = the script + paths listed on '# covers:' header lines)
 
-Dependencies = transitive closure over Swift files via referenced type/global names
-(file A depends on file B if A mentions a name B declares/extends), starting from the roots,
-plus test Resources. Fingerprint = sha256 of (path, content hash)
+Dependencies = the code the check itself tests, NOT a transitive closure (user: run only checks whose code
+changed; a closure made every check depend on the whole app, so every feature re-ran every check):
+  test:  its test file + the Swift files declaring names it mentions directly (one level) + test Resources
+  val:   the script + exactly the paths on its '# covers:' lines Fingerprint = sha256 of (path, content hash)
 of every file in the closure. A pass is recorded in validation/passes/<check>.fp (iPhone) or <check>.sim.fp (Simulator), tracked in git.
 
 Target (where a check may run during development):
@@ -25,7 +26,7 @@ Target (where a check may run during development):
         gate:             ALL checks whose fingerprint != last iPhone pass
   checks.py record [--sim] <check>...       record current fingerprint as passed (on the iPhone, or --sim)
   checks.py target <check>                  print sim|device
-  checks.py deps <check>                    show dependency closure
+  checks.py deps <check>                    show the files a check depends on
   checks.py fp <check>
 """
 import hashlib, os, re, subprocess, sys
@@ -73,24 +74,22 @@ def graph():
     decl = {n: set(fs) | exts.get(n, set()) for n, fs in types.items()}
     return srcs, decl, toks
 
-def closure(roots, g):
+def direct(roots, g):
+    """Roots plus the project Swift files declaring a name the roots mention (one level, not transitive)."""
     srcs, decl, toks = g
-    seen, stack = set(), [r for r in roots if r.endswith('.swift')]
-    while stack:
-        f = stack.pop()
-        if f in seen or f not in toks:
-            continue
-        seen.add(f)
-        for t in toks[f]:
-            for d in decl.get(t, ()):
-                if d not in seen and not d.startswith('VolocalTests/') or d in roots:
-                    stack.append(d)
+    seen = {r for r in roots if r.endswith('.swift')}
+    for f in list(seen):
+        for t in toks.get(f, ()):
+            seen |= {d for d in decl.get(t, ()) if not d.startswith('VolocalTests/')}
     return seen
 
 def suites():
     out = {}
     for f in files('VolocalTests', '.swift'):
-        for m in re.finditer(r'class\s+(\w+)\s*:\s*XCTestCase', read(f)):
+        body = read(f)
+        for m in re.finditer(r'class\s+(\w+)\s*:\s*XCTestCase', body):
+            before = body[:m.start()]   # skip suites compiled only with an opt-in flag (#if LIVE): never built by default
+            if before.rfind('#if LIVE') > before.rfind('#endif'): continue
             out['test:' + m.group(1)] = f
     return out
 
@@ -120,7 +119,8 @@ def roots_for(check):
 
 def deps(check, g):
     sw, other = roots_for(check)
-    return sorted(closure(sw, g) | set(other) | {x for x in GLOBAL if os.path.exists(os.path.join(ROOT, x))})
+    code = direct(sw, g) if check.startswith('test:') else set(sw)
+    return sorted(code | set(other) | {x for x in GLOBAL if os.path.exists(os.path.join(ROOT, x))})
 
 def fp(check, g):
     h = hashlib.sha256()
