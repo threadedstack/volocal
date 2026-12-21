@@ -31,6 +31,11 @@ struct CatalogEntry: Codable, Equatable, Identifiable, Sendable {
     var chatTemplateHint: String
     var recommendedSampling: CatalogSampling?
     var tags: [String]
+    /// Architecture facts for the D05 memory estimator, read from the GGUF header by `scripts/build-catalog.py`.
+    var geometry: ModelGeometry? = nil
+    /// `phys_footprint` growth around the whole LLM load (default n_ctx/n_ubatch, f16 KV) measured on the iPhone 13 Pro Max
+    /// (`est_probe`, `[mem] est= actual=`); the D05 estimator is anchored on it (weights are mmap'd and excluded).
+    var measuredLoadMB: Double? = nil
 
     var id: String { "\(hfRepo)/\(hfFilename)" }
     var downloadURL: URL { URL(string: "https://huggingface.co/\(hfRepo)/resolve/main/\(hfFilename)")! }
@@ -38,16 +43,22 @@ struct CatalogEntry: Codable, Equatable, Identifiable, Sendable {
 
 enum CatalogFitVerdict: String, Sendable { case fits, tight, over }
 
-/// Coarse memory-fit estimate from the bundled catalog sizes. D05's estimator replaces this with architecture-aware numbers.
+/// Memory-fit estimate for a catalog entry (D05 `MemoryEstimator`: weights + KV + graph reserve for the entry's geometry).
 struct CatalogFit: Equatable, Sendable {
     let needBytes: UInt64
     let ceilingBytes: UInt64
     let verdict: CatalogFitVerdict
+    var othersBytes: UInt64 = 0
+    var estimate: MemoryEstimate? = nil
 
-    var ratio: Double { ceilingBytes > 0 ? Double(needBytes) / Double(ceilingBytes) : .infinity }
+    /// Projected footprint over the ceiling (what the fit classes are defined on).
+    var ratio: Double { ceilingBytes > 0 ? Double(needBytes + othersBytes) / Double(ceilingBytes) : .infinity }
     var json: [String: Any] {
-        ["verdict": verdict.rawValue, "needBytes": needBytes, "ceilingBytes": ceilingBytes,
-         "ratio": (ratio * 1000).rounded() / 1000, "source": "catalog-coarse"]
+        var j: [String: Any] = ["verdict": verdict.rawValue, "needBytes": needBytes, "ceilingBytes": ceilingBytes,
+                                "othersBytes": othersBytes, "ratio": (ratio * 1000).rounded() / 1000,
+                                "source": estimate?.source ?? "coarse"]
+        if let e = estimate { j["estimate"] = e.json }
+        return j
     }
 }
 
@@ -55,12 +66,6 @@ struct ModelCatalog: Sendable {
     let entries: [CatalogEntry]
     let defaultID: String
 
-    /// KV cache + compute buffers + sampler/runtime overhead added to the weights.
-    static let runtimeOverheadBytes: UInt64 = 400_000_000
-    /// Plan decision 5(g): never plan for more than this fraction of the jetsam ceiling.
-    static let ceilingFraction = 0.85
-    /// At or under this fraction the model is comfortably inside the ceiling; between it and `ceilingFraction` it is "tight".
-    static let comfortableFraction = 0.70
     static let gib: Double = 1_073_741_824
 
     static let onlineRulesURL = URL(string: "https://cdn.jsdelivr.net/gh/a-ghorbani/pocketpal-device-rules@main/rules.ios.json")!
@@ -122,16 +127,22 @@ struct ModelCatalog: Sendable {
 
     // MARK: Fit and recommendation
 
-    static func needBytes(_ e: CatalogEntry) -> UInt64 { UInt64(e.sizeBytes) + runtimeOverheadBytes }
+    static func estimate(_ e: CatalogEntry, params: ContextInitParams = ContextInitParams()) -> MemoryEstimate {
+        MemoryEstimator.estimate(geometry: e.geometry, weightsBytes: UInt64(e.sizeBytes), params: params, anchorMB: e.measuredLoadMB)
+    }
 
-    static func fit(_ e: CatalogEntry, ceilingBytes: UInt64) -> CatalogFit {
-        let need = needBytes(e)
+    static func needBytes(_ e: CatalogEntry, params: ContextInitParams = ContextInitParams()) -> UInt64 { estimate(e, params: params).totalBytes }
+
+    /// `others` = resident footprint that is not the LLM (app + STT + TTS); 0 when unknown.
+    static func fit(_ e: CatalogEntry, ceilingBytes: UInt64, othersBytes: UInt64 = 0, params: ContextInitParams = ContextInitParams()) -> CatalogFit {
+        let est = estimate(e, params: params)
         let verdict: CatalogFitVerdict
-        if ceilingBytes == 0 { verdict = .over }
-        else if Double(need) <= comfortableFraction * Double(ceilingBytes) { verdict = .fits }
-        else if Double(need) <= ceilingFraction * Double(ceilingBytes) { verdict = .tight }
-        else { verdict = .over }
-        return CatalogFit(needBytes: need, ceilingBytes: ceilingBytes, verdict: verdict)
+        switch ModelFit.classify(projectedBytes: est.totalBytes + othersBytes, ceilingBytes: ceilingBytes) {
+        case .fits: verdict = .fits
+        case .tight: verdict = .tight
+        case .wontFit: verdict = .over
+        }
+        return CatalogFit(needBytes: est.totalBytes, ceilingBytes: ceilingBytes, verdict: verdict, othersBytes: othersBytes, estimate: est)
     }
 
     /// Entries whose declared RAM requirement the tier allows.
@@ -139,9 +150,9 @@ struct ModelCatalog: Sendable {
 
     /// Tier-eligible entries that also fit the measured ceiling (`need <= 0.85 * ceiling`), default first, then comfortable
     /// fits before tight ones, smaller before larger.
-    func recommended(tier: DeviceTier, ceilingBytes: UInt64) -> [(entry: CatalogEntry, fit: CatalogFit)] {
+    func recommended(tier: DeviceTier, ceilingBytes: UInt64, othersBytes: UInt64 = 0) -> [(entry: CatalogEntry, fit: CatalogFit)] {
         entries(for: tier)
-            .map { ($0, Self.fit($0, ceilingBytes: ceilingBytes)) }
+            .map { ($0, Self.fit($0, ceilingBytes: ceilingBytes, othersBytes: othersBytes)) }
             .filter { $0.1.verdict != .over }
             .sorted { a, b in
                 let ad = a.0.id == defaultID, bd = b.0.id == defaultID

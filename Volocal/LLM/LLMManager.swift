@@ -43,7 +43,18 @@ final class LLMManager: ObservableObject {
     /// so the mood instruction reaches every model.
     var systemPrompt: String { composed.full }
 
-    init() { applyPrompt(composed) }
+    init() {
+        applyPrompt(composed)
+        local.onResidency = { [weak self] e in
+            guard let self else { return }
+            switch e {
+            case .parked: self.loadState = .idle
+            case .reloading: self.loadState = .loading(self.loadedModelID ?? "?")
+            case .resident: self.loadState = .ready(self.loadedModelID ?? "?")
+            case .failed(let m): self.loadState = .failed(m)
+            }
+        }
+    }
 
     /// Installs a composed prompt on the local provider (persona text + protected mood-instruction suffix).
     func applyPrompt(_ c: PromptComposer.Composed) {

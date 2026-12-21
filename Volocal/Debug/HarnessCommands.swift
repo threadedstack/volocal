@@ -273,8 +273,9 @@ enum HarnessCommands {
                 out["windowPeakMB"] = MemoryBudget.mb(p)
                 out["windowSamples"] = sampler.sampleCount
             }
-            return out
+            return await HarnessCommandsMemory.augment(out, args: args, pipeline: pipeline)
         }
+        HarnessCommandsMemory.install(pipeline: pipeline)
         // A01: LLM-layer overlap probe. Starts stream A, then (gapMs later) stream B on the same manager
         // without cancelling A first, and reports each stream's text and token count.
         h.register("llm_overlap") { args in

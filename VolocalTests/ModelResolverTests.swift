@@ -19,20 +19,6 @@ final class ModelResolverTests: XCTestCase {
         XCTAssertEqual(r.id, "my-import.gguf")
     }
 
-    func testFitBoundaries() {
-        XCTAssertEqual(ModelFit.classify(needBytes: 1_000, headroomBytes: 2_000), .fits)
-        XCTAssertEqual(ModelFit.classify(needBytes: 1_800, headroomBytes: 2_000), .tight)
-        XCTAssertEqual(ModelFit.classify(needBytes: 2_001, headroomBytes: 2_000), .wontFit)
-        XCTAssertEqual(ModelFit.classify(needBytes: 0, headroomBytes: 0), .fits)
-    }
-
-    func testNeedGrowsWithContext() {
-        let small = ModelFit.needBytes(fileBytes: 1_000_000_000, nCtx: 1024)
-        let big = ModelFit.needBytes(fileBytes: 1_000_000_000, nCtx: 4096)
-        XCTAssertGreaterThan(big, small)
-        XCTAssertGreaterThan(small, 1_000_000_000)
-    }
-
     func testLoadStateLabels() {
         XCTAssertEqual(ModelLoadState.idle.label, "idle")
         XCTAssertEqual(ModelLoadState.loading("a").label, "loading:a")

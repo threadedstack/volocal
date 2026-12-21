@@ -37,6 +37,24 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
     private(set) var lastResignIdle = true
     private(set) var resignCount = 0
 
+    // MARK: D05 memory lifecycle
+    /// True while the model is unloaded because the app is in the background (the weights are Metal-wired memory
+    /// iOS may not keep; released after the in-flight decode returned, re-created on foreground).
+    private(set) var parkedForBackground = false
+    private(set) var backgroundUnloads = 0
+    private(set) var lastParkFreedMB = 0.0
+    private(set) var lastReloadMs = 0.0
+    private(set) var reloadCount = 0
+    private var reloadTask: Task<Void, Never>?
+    private(set) var memoryWarnings = 0
+    private(set) var lastWarningDroppedMB = 0.0
+    /// Estimator prediction vs the footprint growth measured around the last `llama_init_from_model`.
+    private(set) var lastEstimate: LoadEstimateReport?
+    /// Reports parking/reload to `LLMManager` (load state).
+    var onResidency: ((LLMResidencyEvent) -> Void)?
+    /// Foreground-return reload budget (plan R2: <= ~3 s).
+    static let reloadBudgetMs = 3000.0
+
     /// Called (on the MainActor) after the app resigned active and any in-flight decode was aborted.
     var onInterrupted: (() -> Void)?
 
@@ -140,7 +158,11 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
                 guard let self else { return }
                 self.isBackgrounded = true
                 if !self.isInactive { self.willResignActive() }
+                self.parkForBackground()
             }
+        })
+        observers.append(nc.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.handleMemoryWarning() }
         })
         // Returning to the foreground ends the background state even when the scene never reached `active`
         // (a system overlay can hold it at foreground-inactive); otherwise every later turn is skipped.
@@ -212,7 +234,14 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
             logger.info("[llm.local] load superseded path=\((path as NSString).lastPathComponent)")
             throw CancellationError()
         }
+        let footprintBase = await MemoryBudget.settledFootprint()   // the previous weights are gone: base of this load's delta
         var base = options
+        // D05: after a system memory warning the next load runs at a smaller n_ctx.
+        let capped = MemoryPressure.effectiveNCtx(requested: base.params.nCtx)
+        if capped < base.params.nCtx {
+            logger.warning("[mem] n_ctx \(base.params.nCtx) -> \(capped) (memory warning cap)")
+            base.params.nCtx = capped
+        }
         // R2: a quantized KV cache is pointless on hybrid architectures (tiny KV): keep f16 there.
         if base.params.cacheTypeK.isQuantized || base.params.cacheTypeV.isQuantized,
            ContextInitParams.hybridArchitectures.contains(meta.arch) {
@@ -261,7 +290,29 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         lastLoadMs = (CFAbsoluteTimeGetCurrent() - loadStart) * 1000
         lastLoadFootprintMB = MemoryBudget.mb(MemoryBudget.footprint())
         let rec = llamaContext?.isRecurrent ?? false
+        await recordEstimate(path: path, context: created, footprintBase: footprintBase)
         logger.info("[llm.local] load ms=\(String(format: "%.0f", lastLoadMs)) footprint=\(String(format: "%.0f", lastLoadFootprintMB)) arch=\(meta.arch) recurrent=\(rec) prefix_reuse=\(!rec) contexts=\(LlamaContext.liveContexts)")
+    }
+
+    /// `[mem] est= actual=`: the estimator (catalog-anchored, never the run-time measured override) against `phys_footprint` growth
+    /// around `llama_init_from_model`.
+    private func recordEstimate(path: String, context: LlamaContext, footprintBase: UInt64) async {
+        let r = context.loadReport
+        var p = ContextInitParams()
+        p.nCtx = r.nCtx; p.nBatch = r.nBatch; p.nUBatch = r.nUBatch
+        p.cacheTypeK = r.cacheTypeK; p.cacheTypeV = r.cacheTypeV; p.flashAttn = r.flashAttn
+        let geo = await Task.detached { ModelGeometry.read(path: path) }.value
+        let est = MemoryEstimator.estimate(geometry: geo, weightsBytes: context.modelSizeBytes, params: p,
+                                           anchorMB: ModelResolver.entry(for: (path as NSString).lastPathComponent)?.measuredLoadMB)
+        // Actual = the whole load's phys_footprint growth (the `llm` component of the budget), not just the
+        // llama_init_from_model part (`measuredResidentMB`, kept per key in ResidentMeasurements).
+        let now = await MemoryBudget.settledFootprint()
+        let actual = now > footprintBase ? now - footprintBase : 0
+        let rep = LoadEstimateReport(estimateMB: MemoryBudget.mb(est.footprintBytes), actualMB: MemoryBudget.mb(actual),
+                                     errorPercent: MemoryEstimator.errorPercent(estimateBytes: est.footprintBytes, actualBytes: actual),
+                                     arch: geo?.arch ?? "?", source: est.source)
+        lastEstimate = rep
+        logger.info("[mem] est=\(rep.estimateMB) actual=\(rep.actualMB) err=\(rep.errorPercent.map { String($0) } ?? "n/a")% arch=\(rep.arch) n_ctx=\(r.nCtx) n_ubatch=\(r.nUBatch) init_mb=\(r.measuredResidentMB) weights_mb=\(MemoryBudget.mb(est.weightsBytes))")
     }
 
     nonisolated static func reducedOptions(_ o: LlamaLoadOptions) -> LlamaLoadOptions {
@@ -353,14 +404,77 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         rebuildTask = nil
     }
 
+    /// D05: unload on `.background`, ONLY after `willResignActive` aborted and waited for the in-flight decode (Metal
+    /// command buffers submitted after resign-active fail). If the decode did not go idle in time the model stays
+    /// resident this time (never free weights under a running graph).
+    func parkForBackground() {
+        guard let ctx = llamaContext, !parkedForBackground, loadedPath != nil, lastLoadOptions != nil else { return }
+        guard lastResignIdle else {
+            logger.warning("[llm.local] background unload skipped: decode not idle")
+            return
+        }
+        let before = MemoryBudget.footprint()
+        let freed = ctx.modelSizeBytes
+        let ckMB = MemoryBudget.mb(MemoryBudget.llmCheckpointBytes)
+        stopGeneration()
+        llamaContext = nil
+        prefixTurns = []
+        historyStart = 0; historyAnchor = nil
+        MemoryBudget.llmCheckpointBytes = 0
+        parkedForBackground = true
+        backgroundUnloads += 1
+        lastParkFreedMB = MemoryBudget.mb(freed)
+        onResidency?(.parked)
+        logger.info("[mem] background unload freed_weights_mb=\(lastParkFreedMB) checkpoint_mb=\(ckMB) footprint_before_mb=\(MemoryBudget.mb(before))")
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(400))
+            logger.info("[mem] background unload settled footprint_mb=\(MemoryBudget.mb(MemoryBudget.footprint()))")
+        }
+    }
+
+    /// Re-creates the context after a background unload; the elapsed ms (foreground to ready) is
+    /// `[llm.local] reload ms=` and must stay within `reloadBudgetMs`.
+    func reloadAfterBackground() {
+        guard parkedForBackground, reloadTask == nil, let path = loadedPath, let opts = lastLoadOptions else { return }
+        let t0 = CFAbsoluteTimeGetCurrent()
+        onResidency?(.reloading)
+        reloadTask = Task { @MainActor in
+            defer { reloadTask = nil }
+            do {
+                try await loadModel(path: path, options: opts)
+                parkedForBackground = false
+                lastReloadMs = (CFAbsoluteTimeGetCurrent() - t0) * 1000
+                reloadCount += 1
+                onResidency?(.resident)
+                logger.info("[llm.local] reload ms=\(String(format: "%.0f", lastReloadMs)) resident=false within_budget=\(lastReloadMs <= Self.reloadBudgetMs) footprint_mb=\(MemoryBudget.mb(MemoryBudget.footprint()))")
+            } catch {
+                self.error = "Model reload failed: \(error.localizedDescription)"
+                onResidency?(.failed(error.localizedDescription))
+                logger.error("[llm.local] reload failed: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    /// `didReceiveMemoryWarning`: nothing is unloaded. Drops the prefix checkpoints (recreated by the next turn)
+    /// and steps the n_ctx cap down for the next load (2048 -> 1024), persisted for the next launch.
+    func handleMemoryWarning() {
+        memoryWarnings += 1
+        let nCtx = llamaContext?.contextSize ?? contextParams.nCtx
+        let cap = MemoryPressure.recordWarning(currentNCtx: nCtx)
+        let dropped = MemoryBudget.llmCheckpointBytes
+        lastWarningDroppedMB = MemoryBudget.mb(dropped)
+        if let ctx = llamaContext { Task { await ctx.discardCheckpoints() } }
+        MemoryBudget.llmCheckpointBytes = 0
+        logger.warning("[mem] warning footprint_mb=\(MemoryBudget.mb(MemoryBudget.footprint())) available_mb=\(MemoryBudget.mb(MemoryBudget.available())) dropped_checkpoint_mb=\(lastWarningDroppedMB) n_ctx=\(nCtx) next_load_n_ctx_cap=\(cap)")
+    }
+
     func didBecomeActive() {
         isInactive = false
         llamaContext?.cancelState.resume()
         if llamaContext?.cancelState.hasFailed == true { Task { @MainActor in await self.rebuildContextIfFailed() } }
         guard isBackgrounded else { return }
         isBackgrounded = false
-        // The model stays resident until D05 adds unload-on-background, so "reload" costs nothing.
-        logger.info("[llm.local] reload ms=0 resident=true")
+        if parkedForBackground { reloadAfterBackground() } else { logger.info("[llm.local] reload ms=0 resident=true") }
     }
 
     // MARK: - Generation
@@ -424,6 +538,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         defer { if let failure { continuation.finish(throwing: failure) } else { continuation.finish() } }
         guard seq == turnSeq else { return }   // superseded before it started
         await rebuildContextIfFailed()
+        if let t = reloadTask { await t.value }   // a turn asked for during the foreground reload waits for it
         guard seq == turnSeq else { return }
         guard let ctx = llamaContext else { return }
         guard !isBackgrounded, !isInactive else {
@@ -579,6 +694,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         }
         let elapsed = CFAbsoluteTimeGetCurrent() - startTime
         let tps = elapsed > 0 ? Double(tokenCount) / elapsed : 0
+        let ckBytes = await ctx.checkpointBytes
+        if llamaContext === ctx { MemoryBudget.llmCheckpointBytes = UInt64(ckBytes) }
         logger.info("[llm.gen] done id=\(seq) tokens=\(tokenCount) think_tokens=\(thinkTokensUsed) tps=\(String(format: "%.2f", tps)) reason=\(reason.rawValue)")
         if seq == turnSeq {
             isGenerating = false

@@ -54,6 +54,8 @@ struct GGUFHeader: Equatable, Codable, Sendable {
     var dataOffset: UInt64
     var fileSize: UInt64
     var hasChatTemplate: Bool
+    /// Architecture facts for the D05 memory estimator (nil when the header lacks the keys).
+    var geometry: ModelGeometry? = nil
 }
 
 /// Pure-Swift structural validation of a GGUF file (A04b): magic, version, count sanity, bounded string and
@@ -104,6 +106,8 @@ enum GGUFValidator {
         var alignment: UInt32 = 32
         var hasTemplate = false
         var seen = Set<String>()
+        var geoValues: [String: [Double]] = [:]
+        var nVocab = 0
         for _ in 0..<kvCount {
             let keyLen = try c.u64()
             guard keyLen <= maxKeyBytes else { throw GGUFError.stringTooLong(keyLen) }
@@ -115,7 +119,13 @@ enum GGUFValidator {
             case ("general.name", 8): name = try c.string()
             case ("general.alignment", 4): alignment = try c.u32()
             case ("tokenizer.chat_template", 8): hasTemplate = true; try c.skipValue(type: type)
-            default: try c.skipValue(type: type)
+            case (ModelGeometry.vocabKey, 9): nVocab = try c.arrayCountAndSkip()
+            default:
+                if ModelGeometry.wantedSuffixes.contains(where: { key.hasSuffix(".\($0)") }) {
+                    geoValues[key] = try c.numbers(type: type) ?? []
+                } else {
+                    try c.skipValue(type: type)
+                }
             }
         }
         guard let architecture = arch, (1...64).contains(architecture.utf8.count),
@@ -166,7 +176,8 @@ enum GGUFValidator {
         }
         return GGUFHeader(version: version, tensorCount: tensorCount, kvCount: kvCount, architecture: architecture,
                           name: name, alignment: alignment, dataOffset: dataOffset, fileSize: fileSize,
-                          hasChatTemplate: hasTemplate)
+                          hasChatTemplate: hasTemplate,
+                          geometry: ModelGeometry.build(arch: architecture, values: geoValues, nVocab: nVocab))
     }
 
     /// Bounds-checked little-endian reader over the mapped file.
@@ -195,6 +206,47 @@ enum GGUFValidator {
             guard n <= GGUFValidator.maxStringBytes else { throw GGUFError.stringTooLong(n) }
             guard n <= UInt64(buf.count - pos) else { throw GGUFError.truncated }
             return String(decoding: try take(Int(n)), as: UTF8.self)
+        }
+        /// Element count of an array value (the array is consumed; 0 when the type is not an array).
+        mutating func arrayCountAndSkip() throws -> Int {
+            let save = pos
+            let et = try u32()
+            let n = try u64()
+            pos = save
+            try skipValue(type: 9)
+            _ = et
+            return Int(min(n, UInt64(Int32.max)))
+        }
+        /// Consumes a value; returns its numbers when it is a numeric scalar or numeric array, else nil.
+        mutating func numbers(type: UInt32) throws -> [Double]? {
+            func scalar(_ t: UInt32) throws -> Double? {
+                switch t {
+                case 0: return Double(try take(1)[0])
+                case 1: return Double(Int8(bitPattern: try take(1)[0]))
+                case 2: let b = try take(2); return Double(UInt16(b[0]) | UInt16(b[1]) << 8)
+                case 3: let b = try take(2); return Double(Int16(bitPattern: UInt16(b[0]) | UInt16(b[1]) << 8))
+                case 4: return Double(try u32())
+                case 5: return Double(Int32(bitPattern: try u32()))
+                case 6: return Double(Float(bitPattern: try u32()))
+                case 7: return Double(try take(1)[0])
+                case 10: return Double(try u64())
+                case 11: return Double(Int64(bitPattern: try u64()))
+                case 12: return Double(bitPattern: try u64())
+                default: return nil
+                }
+            }
+            if type == 9 {
+                let save = pos
+                let et = try u32()
+                let n = try u64()
+                guard n <= 4096, et != 8, et != 9 else { pos = save; try skipValue(type: 9); return nil }
+                var out: [Double] = []
+                for _ in 0..<n { if let v = try scalar(et) { out.append(v) } }
+                return out
+            }
+            if let v = try scalar(type) { return [v] }
+            try skipValue(type: type)
+            return nil
         }
         mutating func skipValue(type: UInt32) throws {
             switch type {
