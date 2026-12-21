@@ -8,27 +8,76 @@ import UIKit
 enum HarnessCommandsFace {
     static func install(pipeline: VoicePipeline) {
         let h = Harness.shared
-        let holder = FaceHolder.shared
+        let holder = FaceController.shared
 
-        h.registerState("face") {
-            let c = holder.current
-            return ["mood": holder.mood.rawValue, "intensity": holder.intensity, 
-                    "current": ["eyeH": c.eyeH, "upperLid": c.upperLid, "lidTilt": c.lidTilt, "browY": c.browY,
-                                "mouthCurve": c.mouthCurve, "mouthOpen": c.mouthOpen, "glow": c.glow,
-                                "tintR": c.tintR, "tintG": c.tintG, "tintB": c.tintB],
-                    "extras": Dictionary(uniqueKeysWithValues: ExpressionParams.Field.allCases.filter { $0.isExtra }.map { ("\($0)", c[$0]) }),
+        // No canvas draws the face while it is off screen (the model-download screen, a Simulator without models), and
+        // then nothing would advance it. The harness ticks it at 60 Hz in that case so face_state / record_state read a
+        // living face; whenever a real canvas is drawing, this does nothing.
+        Task { @MainActor in
+            while true {
+                try? await Task.sleep(for: .milliseconds(16))
+                if CACurrentMediaTime() - holder.lastTickMedia > 0.1 { _ = holder.tick(now: FaceClock.systemNow()) }
+            }
+        }
+
+        /// `afterMs` (a command argument): waits that long on the app side and adds a `face_state` dump as `after`, so
+        /// short envelopes (a 180 ms blink) are sampled inside the app, not after the harness round trip.
+        func withAfter(_ args: [String: Any], _ out: [String: Any], defaultMs: Double = 0) async -> [String: Any] {
+            let ms = (args["afterMs"] as? Double) ?? defaultMs
+            guard ms > 0 else { return out }
+            try? await Task.sleep(for: .milliseconds(ms))
+            var o = out; o["after"] = faceDump(); return o
+        }
+
+        func faceDump() -> [String: Any] {
+            func dump(_ p: ExpressionParams) -> [String: Any] {
+                Dictionary(uniqueKeysWithValues: ExpressionParams.Field.allCases.map { ("\($0)", p[$0]) })
+            }
+            return ["mood": holder.mood.rawValue, "intensity": holder.intensity, "settleMs": holder.mood.meta.settleMs, "phase": holder.phase.rawValue,
+                    "target": dump(holder.target), "layeredTarget": dump(holder.layeredTarget), "current": dump(holder.current),
+                    "output": dump(holder.output),
+                    "levels": ["input": holder.inLevel, "output": holder.outLevel],
+                    "reactions": holder.reactionStates(),
+                    "secondsToSleep": holder.secondsToSleep() ?? NSNull(),
+                    "extras": Dictionary(uniqueKeysWithValues: ExpressionParams.Field.allCases.filter { $0.isExtra }.map { ("\($0)", holder.output[$0]) }),
                     "frozen": holder.frozenNow != nil, "extrasOff": holder.extrasOff,
                     "accent": SettingsStore.shared.face.accentHex] as [String: Any]
         }
 
-        // `set_mood{mood,intensity?}`: the face springs to the mood's expression (same path as a pipeline mood event).
+        h.registerState("face") { faceDump() }
+        // `face_state`: the same dump as a command (mood, phase, target/layeredTarget/current/output params, levels, reactions).
+        h.register("face_state") { _ in faceDump() }
+
+        // `set_phase{phase,hold}`: shows the phase for `hold` seconds (default 5), then the face follows the pipeline again.
+        h.register("set_phase") { args in
+            guard let word = args["phase"] as? String, let p = PipelinePhase(word: word) else {
+                throw HarnessError("unknown phase: \((args["phase"] as? String) ?? "<missing>") (\(PipelinePhase.allCases.map(\.rawValue).joined(separator: "|")))")
+            }
+            let hold = (args["hold"] as? Double) ?? 5
+            holder.force(phase: p, hold: hold)
+            return await withAfter(args, ["phase": holder.phase.rawValue, "hold": hold])
+        }
+
+        // `trigger_reaction{name}`: fires one reaction envelope (blink|doubleTake|wince|nod); `face_state.reactions` lists it while active.
+        h.register("trigger_reaction") { args in
+            guard let word = args["name"] as? String, let r = FaceReaction(rawValue: word) else {
+                throw HarnessError("unknown reaction: \((args["name"] as? String) ?? "<missing>") (\(FaceReaction.allCases.map(\.rawValue).joined(separator: "|")))")
+            }
+            let before = faceDump()
+            holder.trigger(r)
+            var out: [String: Any] = ["name": r.rawValue, "atMs": FileLogSink.monotonicMs(), "before": before]
+            out = await withAfter(args, out, defaultMs: 100)
+            return out
+        }
+
+        // `set_mood{mood,intensity?,hold?}`: the face springs to the mood's expression (same path as a pipeline mood event).
         h.register("set_mood") { args in
             guard let word = args["mood"] as? String, let mood = Mood.resolveExact(word) else {
                 throw HarnessError("unknown mood: \((args["mood"] as? String) ?? "<missing>")")
             }
             let n = (args["intensity"] as? Int) ?? Int((args["intensity"] as? Double) ?? 2)
-            holder.apply(mood: mood, intensity: n)
-            return ["mood": mood.rawValue, "intensity": holder.intensity]
+            holder.apply(mood: mood, intensity: n, hold: (args["hold"] as? Double) ?? 0)
+            return await withAfter(args, ["mood": mood.rawValue, "intensity": holder.intensity, "atMs": FileLogSink.monotonicMs()])
         }
 
         h.registerState("ui") {

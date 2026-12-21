@@ -19,7 +19,7 @@ final class FaceHomeState: ObservableObject {
 /// drawer; the transcript overlay (`face.transcript`) and the metrics bar are opt-in. The status dot is the only
 /// always-on chrome and shows only when something is degraded. This view observes no pipeline text.
 struct FaceHomeView: View {
-    let holder: FaceHolder
+    let holder: FaceController
     @EnvironmentObject var pipeline: VoicePipeline
     @ObservedObject private var home = FaceHomeState.shared
     @ObservedObject private var settings = SettingsStore.shared

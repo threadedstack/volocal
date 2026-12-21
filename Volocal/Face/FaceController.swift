@@ -1,0 +1,338 @@
+import Combine
+import Foundation
+import QuartzCore
+
+/// F03: the face's brain. It springs (F01 `ExpressionSpring`) toward the expression of the current mood (F02) with
+/// the pipeline phase layered on top, then adds the fast layers every frame: smoothed mic/speaker levels, idle
+/// breathing and gaze drift, saccades, the blinker and one-shot reactions. `tick(now:)` runs inside the Canvas
+/// closure every frame: value maths on PODs and fixed buffers, no per-frame allocation. It does NOT publish per
+/// frame, and it never reads pipeline text.
+@MainActor
+final class FaceController: ObservableObject {
+    static let shared = FaceController(followSettings: true)
+
+    // MARK: tunables
+    static let relaxAfter: Double = 5
+    /// The interrupted phase is one fast blink, then back to listening.
+    static let interruptedSec: Double = 0.18
+    static let sleepRampSec: Double = 1.5
+    /// Input level that counts as someone being there (keeps the face awake).
+    static let activityLevel: Float = 0.25
+    static let blinkInterval: ClosedRange<Double> = 3.5...6.5
+    static let saccadeInterval: ClosedRange<Double> = 1.5...4.0
+    static let saccadeMaxX: Float = 0.15
+    static let saccadeMaxY: Float = 0.10
+    static let levelAttack: Float = 0.040
+    static let levelRelease: Float = 0.200
+
+    // MARK: state
+    private(set) var mood: Mood = .neutral
+    private(set) var intensity = 2
+    /// The mood's expression (F02 table), before phase and fast layers.
+    private(set) var target = ExpressionParams.neutral
+    /// Mood + phase pose: what the spring moves toward.
+    private(set) var layeredTarget = ExpressionParams.neutral
+    /// Spring state: mood + phase, no noise or level-driven motion.
+    private(set) var current = ExpressionParams.neutral
+    /// The last frame handed to the renderer (everything composed).
+    private(set) var output = ExpressionParams.neutral
+    private(set) var phase: PipelinePhase = .idle
+    /// `CACurrentMediaTime()` of the last frame, so the harness can tell whether a canvas is drawing the face.
+    private(set) var lastTickMedia: Double = 0
+    private(set) var reactions = ReactionRing()
+    /// Periodic blinks fired so far and the gap before the latest one (seconds).
+    private(set) var blinkCount = 0
+    private(set) var lastBlinkGap: Double = 0
+    /// The current saccade offset (gaze units), for bounds checks.
+    var saccade: (x: Float, y: Float) { (sacX, sacY) }
+    private(set) var inLevel: Float = 0
+    private(set) var outLevel: Float = 0
+    /// Accent colour of the eyes (0...1 RGB), from the `face.accentHex` setting.
+    private(set) var accent: (r: Float, g: Float, b: Float) = FaceController.parse("#4FC3F7")
+
+    var clock: FaceClock
+    var extrasOff = false
+    /// Seconds idle before the face falls asleep; 0 = never.
+    var sleepAfter: Double = 120
+    var idleMotion = true
+    /// Test/harness hook: (input, output) levels. Defaults to the pipeline's `AudioLevels`.
+    var levelSource: (() -> (Float, Float))?
+    var frozenNow: Double? { get { clock.frozenNow } set { clock.frozenNow = newValue } }
+
+    private var spring = ExpressionSpring(settleMs: 250)
+    private var rng: SeededRandom
+    private var dirty = true
+    private var lastNow: Double = 0
+    private var relaxAt: Double = 0
+    private var pipelinePhase: PipelinePhase = .idle
+    private var forcedUntil: Double = 0
+    private var phaseSince: Double = 0
+    private var sleepStart: Double = 0
+    private var lastActivity: Double = 0
+    private var blinkStart: Double = -10
+    private var blinkDur: Double = 0.16
+    private var nextBlink: Double = 0
+    private var lastBlinkAt: Double = 0
+    private var nextSaccade: Double = 0
+    private var sacX: Float = 0, sacY: Float = 0
+    private var sacTX: Float = 0, sacTY: Float = 0
+    private var levels: AudioLevels?
+    private var bag = Set<AnyCancellable>()
+    private let log = VLog.logger("face")
+
+    init(clock: FaceClock = FaceClock(), seed: UInt64 = 0xF4CE, followSettings: Bool = false) {
+        self.clock = clock
+        self.rng = SeededRandom(seed: seed)
+        if followSettings { bindSettings() }
+    }
+
+    /// Accent, sleep delay and idle motion follow the face settings (works before the pipeline is ready).
+    private func bindSettings() {
+        SettingsStore.shared.$face.sink { [weak self] f in
+            guard let self else { return }
+            self.accent = Self.parse(f.accentHex)
+            self.sleepAfter = Double(f.sleepAfterSec)
+            self.idleMotion = f.idleMotion
+        }.store(in: &settingsBag)
+    }
+    private var settingsBag = Set<AnyCancellable>()
+
+    // MARK: binding
+
+    /// Follows the pipeline's mood events, state, interruptions and the face settings. Idempotent.
+    func bind(pipeline: VoicePipeline) {
+        guard bag.isEmpty else { return }
+        levels = pipeline.sharedAudio.bridge.levels
+        pipeline.$currentMood.sink { [weak self] m in
+            guard let m else { return }
+            self?.apply(mood: m.mood, intensity: m.intensity)
+        }.store(in: &bag)
+        pipeline.$state.removeDuplicates().sink { [weak self] s in self?.pipelineState(PipelinePhase(s)) }.store(in: &bag)
+        pipeline.interruptEvents.sink { [weak self] r in self?.interrupted(bargeIn: r == .bargeIn) }.store(in: &bag)
+
+    }
+
+    // MARK: events
+
+    func apply(mood newMood: Mood, intensity n: Int, hold: Double = 0) {
+        let now = clock.eventNow()
+        let changed = newMood != mood
+        mood = newMood
+        intensity = min(max(n, 1), 3)
+        target = newMood.expression(intensity: intensity)
+        spring.setSettle(ms: newMood.meta.settleMs)
+        relaxAt = hold > 0 ? now + hold : 0
+        dirty = true
+        if changed, newMood == .surprised || newMood == .amazed || newMood == .scared { trigger(.doubleTake, at: now) }
+        noteActivity(now)
+        updateGovernor()
+    }
+
+    /// The pipeline's state changed. The mood relaxes a few seconds after the assistant stops speaking.
+    func pipelineState(_ p: PipelinePhase) {
+        let now = clock.eventNow()
+        let prev = pipelinePhase
+        pipelinePhase = p
+        if p == .listening || p == .idle { relaxAt = now + Self.relaxAfter } else { relaxAt = 0 }
+        if prev == .listening, p == .thinking { trigger(.nod, at: now) }
+        if prev != p { noteActivity(now) }
+        if forcedUntil > 0 { return }
+        if phase == .interrupted, p == .listening { return }   // the interrupted blink finishes first
+        enter(p, now)
+    }
+
+    /// The turn was cut short: the interrupted blink (and a wince for a barge-in), then back to listening.
+    func interrupted(bargeIn: Bool) {
+        let now = clock.eventNow()
+        noteActivity(now)
+        forcedUntil = 0
+        if bargeIn { trigger(.wince, at: now) }
+        startBlink(now, dur: Self.interruptedSec * 0.85)
+        enter(.interrupted, now)
+    }
+
+    /// Harness `set_phase`: shows `p` for `hold` seconds, then follows the pipeline again.
+    func force(phase p: PipelinePhase, hold: Double) {
+        let now = clock.eventNow()
+        noteActivity(now)
+        forcedUntil = hold > 0 ? now + hold : 0
+        enter(p, now)
+        if p == .interrupted { startBlink(now, dur: Self.interruptedSec * 0.85) }
+    }
+
+    func trigger(_ r: FaceReaction, at now: Double? = nil) {
+        let t = now ?? clock.eventNow()
+        reactions.trigger(r, at: t)
+        log.info("[face] reaction=\(r.rawValue)")
+    }
+
+    private func noteActivity(_ now: Double) {
+        lastActivity = now
+        if phase == .sleepy, forcedUntil == 0 { enter(pipelinePhase, now) }
+    }
+
+    private func enter(_ p: PipelinePhase, _ now: Double) {
+        guard p != phase else { return }
+        log.info("[face] phase=\(phase.rawValue)->\(p.rawValue)")
+        phase = p
+        phaseSince = now
+        if p == .sleepy { sleepStart = now }
+        dirty = true
+        updateGovernor()
+    }
+
+    private func updateGovernor() { ThermalGovernor.shared.faceSleepy = (phase == .sleepy) }   // X04/F05: only the asleep face throttles; the sleepy MOOD in conversation does not (the loading view sets it explicitly)
+
+    private func startBlink(_ now: Double, dur: Double) {
+        blinkStart = now
+        blinkDur = dur
+    }
+
+    // MARK: layering
+
+    /// Mood expression + the phase's pose (a pure function, tested).
+    static func layer(_ base: ExpressionParams, phase: PipelinePhase, sleepW: Float) -> ExpressionParams {
+        var p = base
+        switch phase {
+        case .idle: break
+        case .listening:
+            p.eyeH *= 1.08; p.pupil += 0.06; p.gazeX *= 0.2; p.gazeY *= 0.2
+        case .thinking:
+            p.gazeY = min(p.gazeY, 0) - 0.4; p.gazeX += 0.25; p.browY += 0.12
+        case .speaking, .interrupted:
+            p.gazeX *= 0.2; p.gazeY *= 0.2
+        case .sleepy:
+            p.upperLid += 0.6 * sleepW; p.eyeH *= 1 - 0.12 * sleepW
+            p.blinkRate *= 1 - 0.5 * sleepW; p.blinkSpeed *= 1 - 0.5 * sleepW
+            p.glow -= 0.2 * sleepW; p.zzz = max(p.zzz, sleepW); p.gazeY += 0.15 * sleepW
+        }
+        return p.clamped()
+    }
+
+    // MARK: frame
+
+    /// One frame. Pure state advance: the only inputs are `now`, the levels and the settings.
+    func tick(now rawNow: Double) -> ExpressionParams {
+        lastTickMedia = CACurrentMediaTime()
+        let now = clock.resolve(rawNow)
+        let frozen = clock.frozenNow != nil
+        let dt = lastNow == 0 ? Float(1.0 / 60) : Float(min(max(now - lastNow, 0), 0.1))
+        lastNow = now
+        if lastActivity == 0 { lastActivity = now }
+
+        // Timers.
+        if forcedUntil > 0, now >= forcedUntil { forcedUntil = 0; enter(pipelinePhase, now) }
+        if phase == .interrupted, now - phaseSince >= Self.interruptedSec {
+            log.info("[face] interrupted->listening ms=\(Int((now - phaseSince) * 1000))")
+            enter(.listening, now)
+        }
+        if relaxAt > 0, now >= relaxAt, mood != .neutral { apply(mood: .neutral, intensity: 2) }
+
+        // Levels: exponential, fast attack, slower release.
+        let (li, lo) = levelSource?() ?? (levels?.input ?? 0, levels?.output ?? 0)
+        inLevel += (li - inLevel) * Self.smoothK(dt, li > inLevel ? Self.levelAttack : Self.levelRelease)
+        outLevel += (lo - outLevel) * Self.smoothK(dt, lo > outLevel ? Self.levelAttack : Self.levelRelease)
+        if !frozen, li > Self.activityLevel { noteActivity(now) }
+
+        // Long idle -> sleepy.
+        if !frozen, sleepAfter > 0, forcedUntil == 0, phase == .idle || phase == .listening,
+           now - lastActivity >= sleepAfter { enter(.sleepy, now) }
+
+        if dirty || phase == .sleepy {
+            let w = phase == .sleepy ? Float(min(max((now - sleepStart) / Self.sleepRampSec, 0), 1)) : 0
+            layeredTarget = Self.layer(target, phase: phase, sleepW: w)
+            dirty = false
+        }
+        spring.step(&current, target: layeredTarget, dt: dt)
+        var p = current
+
+        // Speaker level drives the mouth and a little eye bounce.
+        if outLevel > 0.02 {
+            p.mouthOpen = min(max(p.mouthOpen, outLevel * 0.95), 1)
+            p.eyeH += 0.06 * outLevel
+        }
+        if phase == .listening { p.squash += 0.05 * inLevel; p.eyeH += 0.04 * inLevel }
+
+        if !frozen {
+            let t = Float(now)
+            let gazeScale: Float = (phase == .listening || phase == .speaking) ? 0.3 : 1
+            if idleMotion {
+                p.squash += 0.012 * sinf(t * 1.7)
+                p.gazeX += 0.05 * sinf(t * 0.61)
+                p.gazeY += 0.04 * sinf(t * 0.47 + 1)
+                // Saccades: small quick gaze jumps every 1.5-4 s.
+                if nextSaccade == 0 { nextSaccade = now + Double.random(in: Self.saccadeInterval, using: &rng) }
+                if now >= nextSaccade {
+                    sacTX = Float.random(in: -Self.saccadeMaxX...Self.saccadeMaxX, using: &rng)
+                    sacTY = Float.random(in: -Self.saccadeMaxY...Self.saccadeMaxY, using: &rng)
+                    nextSaccade = now + Double.random(in: Self.saccadeInterval, using: &rng)
+                }
+                let k = min(dt / 0.06, 1)
+                sacX += (sacTX - sacX) * k
+                sacY += (sacTY - sacY) * k
+                p.gazeX += sacX * gazeScale
+                p.gazeY += sacY * gazeScale
+            }
+            if phase == .thinking {
+                p.glow += 0.12 * sinf(2 * .pi * 1.2 * t)
+                p.gazeX += 0.15 * sinf(t * 0.9)
+            }
+            // Blinker (rate and speed follow the mood).
+            if nextBlink == 0 { nextBlink = now + Double.random(in: Self.blinkInterval, using: &rng) / Double(max(p.blinkRate, 0.25)); lastBlinkAt = now }
+            if now >= nextBlink, phase != .interrupted {
+                startBlink(now, dur: 0.16 / Double(max(p.blinkSpeed, 0.3)))
+                log.info("[face] blink dt=\(String(format: "%.1f", now - lastBlinkAt))s")
+                lastBlinkGap = now - lastBlinkAt
+                blinkCount += 1
+                lastBlinkAt = now
+                nextBlink = now + Double.random(in: Self.blinkInterval, using: &rng) / Double(max(p.blinkRate, 0.25))
+            }
+            let bt = (now - blinkStart) / blinkDur
+            if bt >= 0, bt < 1 { p.upperLid += (0.9 - p.upperLid) * sinf(.pi * Float(bt)) }
+
+            // One-shot reactions.
+            reactions.prune(now: now)
+            reactions.forEach { s in
+                let u = Float((now - s.start) / s.kind.duration)
+                s.kind.apply(s.kind.envelope(u), to: &p)
+            }
+        }
+
+        if extrasOff { for f in ExpressionParams.Field.allCases where f.isExtra { p[f] = 0 } }
+        output = p.clamped()
+        return output
+    }
+
+    /// Exponential smoothing factor for a time constant.
+    static func smoothK(_ dt: Float, _ tau: Float) -> Float { 1 - expf(-dt / tau) }
+
+    /// The clock the canvas draws with: the real frame time, or the frozen one.
+    func drawClock(_ frame: Double) -> Double { clock.resolve(frame) }
+
+    /// Active reaction envelopes at the last frame, for the harness.
+    func reactionStates() -> [[String: Any]] {
+        var out = [[String: Any]]()
+        reactions.forEach { s in
+            let t = lastNow - s.start
+            guard t >= 0, t < s.kind.duration else { return }
+            out.append(["name": s.kind.rawValue, "t": t, "amp": Double(s.kind.envelope(Float(t / s.kind.duration)))])
+        }
+        return out
+    }
+
+    /// Seconds until the face falls asleep (nil when off or already asleep), for the harness.
+    func secondsToSleep() -> Double? {
+        guard sleepAfter > 0, phase != .sleepy else { return nil }
+        return max(sleepAfter - (lastNow - lastActivity), 0)
+    }
+
+    static func clock() -> Double { FaceClock.systemNow() }
+
+    /// "#RRGGBB" -> 0...1 RGB (falls back to the default accent on a malformed value).
+    static func parse(_ hex: String) -> (r: Float, g: Float, b: Float) {
+        var s = hex.trimmingCharacters(in: .whitespaces)
+        if s.hasPrefix("#") { s.removeFirst() }
+        guard s.count == 6, let v = UInt32(s, radix: 16) else { return (0.31, 0.76, 0.97) }
+        return (Float((v >> 16) & 0xFF) / 255, Float((v >> 8) & 0xFF) / 255, Float(v & 0xFF) / 255)
+    }
+}

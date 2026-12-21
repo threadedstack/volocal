@@ -11,7 +11,7 @@ final class ExtrasTests: XCTestCase {
 
     private func render(_ p: ExpressionParams, now: Double = 3.3) throws -> HarnessCommandsFace.Pixels {
         let scratch = FaceScratch()
-        let accent = FaceHolder.parse("#4FC3F7")
+        let accent = FaceController.parse("#4FC3F7")
         let view = Canvas(opaque: true, rendersAsynchronously: false) { ctx, sz in
             FaceShapes.draw(&ctx, size: sz, p: p, accent: accent, now: now, scratch: scratch)
         }.frame(width: size.width, height: size.height)
@@ -56,7 +56,7 @@ final class ExtrasTests: XCTestCase {
             var best = 0.0
             if let dir = ProcessInfo.processInfo.environment["EXTRAS_OUT"] {
                 let r = ImageRenderer(content: Canvas(opaque: true, rendersAsynchronously: false) { ctx, sz in
-                    FaceShapes.draw(&ctx, size: sz, p: on, accent: FaceHolder.parse("#4FC3F7"), now: 3.7, scratch: FaceScratch())
+                    FaceShapes.draw(&ctx, size: sz, p: on, accent: FaceController.parse("#4FC3F7"), now: 3.7, scratch: FaceScratch())
                 }.frame(width: size.width, height: size.height))
                 r.scale = 1
                 if let cg = r.cgImage, let d = UIImage(cgImage: cg).pngData() { try d.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(mood.rawValue)-\(f).png")) }

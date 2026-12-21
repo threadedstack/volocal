@@ -328,7 +328,7 @@ final class ThermalGovernorTests: XCTestCase {
         func lum(_ q: GlowQuality) throws -> Double {
             let scratch = FaceScratch()
             let view = Canvas(opaque: true, rendersAsynchronously: false) { ctx, sz in
-                FaceShapes.draw(&ctx, size: sz, p: .neutral, accent: FaceHolder.parse("#4FC3F7"), now: 1.0, scratch: scratch, glow: q)
+                FaceShapes.draw(&ctx, size: sz, p: .neutral, accent: FaceController.parse("#4FC3F7"), now: 1.0, scratch: scratch, glow: q)
             }.frame(width: size.width, height: size.height)
             let r = ImageRenderer(content: view); r.scale = 1
             return HarnessCommandsFace.Pixels(try XCTUnwrap(r.cgImage)).meanLuminance(FaceShapes.eyeRegion(in: size))
