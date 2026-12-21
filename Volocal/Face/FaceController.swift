@@ -57,7 +57,14 @@ final class FaceController: ObservableObject {
     /// False for a preview controller (the gallery's): it must not flip the global thermal governor's sleepy flag.
     var drivesGovernor = true
     /// Seconds idle before the face falls asleep; 0 = never.
-    var sleepAfter: Double = 120
+    var sleepAfter: Double = 120 {
+        didSet {
+            // Changing the delay re-judges a face that is already asleep from idleness: Off (0) or a delay it has not yet
+            // been idle for wakes it, so "never sleep" also holds for a face that fell asleep under the old setting.
+            guard oldValue != sleepAfter, phase == .sleepy, forcedUntil == 0, lastNow > 0 else { return }
+            if sleepAfter <= 0 || lastNow - lastActivity < sleepAfter { noteActivity(lastNow) }
+        }
+    }
     var idleMotion = true
     /// Test/harness hook: (input, output) levels. Defaults to the pipeline's `AudioLevels`.
     var levelSource: (() -> (Float, Float))?

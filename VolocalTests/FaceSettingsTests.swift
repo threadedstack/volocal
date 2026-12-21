@@ -55,6 +55,9 @@ final class FaceSettingsTests: XCTestCase {
         XCTAssertEqual(c.phase, .sleepy)
         shared.face.sleepAfterSec = 0
         XCTAssertEqual(c.sleepAfter, 0, "Off means never")
+        XCTAssertNotEqual(c.phase, .sleepy, "switching to Off wakes a face that already fell asleep")
+        run(c, time, 30)
+        XCTAssertNotEqual(c.phase, .sleepy)
     }
 
     func testPresetsAreValidUniqueAndStartWithTheDefault() {
