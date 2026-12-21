@@ -29,6 +29,15 @@ case "${1:-}" in
     rt="$(runtime)"; [ -n "$rt" ] || { echo "no iOS simulator runtime installed (xcodebuild -downloadPlatform iOS)" >&2; exit 1; }
     u="$(find_udid "$rt")"
     [ -n "$u" ] || u="$(xcrun simctl create "$NAME" "$TYPE" "$rt")"
+    # Each booted Simulator is ~250 processes and the per-user limit is 2666: with 5+ booted, shut down the ones
+    # whose lane has no xcodebuild running before booting another (fork failures otherwise stall everything).
+    if ! xcrun simctl list devices | grep -F "($u)" | grep -q Booted; then
+      xcrun simctl list devices | awk -F'[()]' '/Volocal-.*Booted/ {sub(/^ +/,"",$1); sub(/ +$/,"",$1); print $1, $2}' > "/tmp/volocal-booted.$$"
+      if [ "$(wc -l < "/tmp/volocal-booted.$$")" -ge 5 ]; then
+        while read -r n id; do pgrep -f "xcodebuild.*volocal-lanes/${n#Volocal-}/" >/dev/null || xcrun simctl shutdown "$id" 2>/dev/null || true; done < "/tmp/volocal-booted.$$"
+      fi
+      rm -f "/tmp/volocal-booted.$$"
+    fi
     xcrun simctl bootstatus "$u" -b >/dev/null 2>&1 || true
     echo "$u" ;;
   delete)
