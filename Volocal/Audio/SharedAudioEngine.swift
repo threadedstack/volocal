@@ -884,11 +884,14 @@ final class SharedAudioEngine: ObservableObject {
     /// Lead (queued seconds) a dry player needs before it may start so that playback cannot catch up with
     /// synthesis before the sentence is done: with `remaining` seconds still to synthesize at `rate` audio
     /// seconds per wall second, playback gains `remaining * (1/rate - 1)` on synthesis.
-    nonisolated static func requiredLead(remaining: Double, rate: Double) -> Double {
+    /// `extra` is wall time the player will additionally wait on synthesis that `remaining` does not cover (the first-chunk
+    /// latency of every sentence still queued behind this one): a hot phone that synthesizes below real time then
+    /// buffers once, up front, instead of running dry as an audible pause at each following sentence.
+    nonisolated static func requiredLead(remaining: Double, rate: Double, extra: Double = 0) -> Double {
         let r = max(rate, 0.2)
-        return min(max(remaining * (1 / r - 1), minLead), maxLead)
+        return min(max(remaining * (1 / r - 1) + max(extra, 0), minLead), maxLead)
     }
-    static let minLead = 0.3, maxLead = 10.0
+    static let minLead = 0.3, maxLead = 16.0
 
     /// Current start threshold (seconds of queued audio), from the outlook TTS reports with every chunk.
     private(set) var holdSeconds = SharedAudioEngine.minLead
@@ -908,8 +911,8 @@ final class SharedAudioEngine: ObservableObject {
 
     /// TTS reports how much of the sentence is still to come and how fast it is being synthesized
     /// (already divided by the playback rate and derated by the caller).
-    func setSynthesisOutlook(remaining: Double, rate: Double) {
-        holdSeconds = Self.requiredLead(remaining: remaining, rate: rate)
+    func setSynthesisOutlook(remaining: Double, rate: Double, extra: Double = 0) {
+        holdSeconds = Self.requiredLead(remaining: remaining, rate: rate, extra: extra)
     }
 
     /// TTS synthesis started/ended. While it runs, a dry player waits for `holdSeconds` of lead; when it ends,

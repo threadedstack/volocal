@@ -34,10 +34,16 @@ protocol SegmentSpeaker: AnyObject {
     func speak(_ text: String, waitForPlayback: Bool, epoch: Int?, hooks: SegmentHooks) async -> TTSManager.SpokenStats
     /// Resolves once everything scheduled so far has played.
     func finishPlayback() async
+    /// Text queued behind the segment about to be spoken, so the speaker can size its playback lead for the whole backlog.
+    func noteUpcoming(chars: Int, segments: Int)
     /// Stops audio and cancels synthesis.
     func stop()
     /// The current playback epoch (bumped by every stop).
     var playbackEpoch: Int { get }
+}
+
+extension SegmentSpeaker {
+    func noteUpcoming(chars: Int, segments: Int) {}
 }
 
 /// Removes `*stage directions*` from text bound for speech (M03), streaming. `*sighs*`, `*takes a breath*` are

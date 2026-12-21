@@ -41,6 +41,12 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
     /// and measured speech length per character. Start values are deliberately pessimistic.
     private(set) var rateBusy = 0.8, rateIdle = 1.0, secondsPerChar = 0.065
     private static let rateMargin = 0.85
+    /// Sentences queued behind the one being spoken (set by the pipeline): their synthesis time counts toward the lead
+    /// a dry player waits for, so slower-than-real-time synthesis is buffered once up front, not as a pause per sentence.
+    private(set) var upcomingChars = 0, upcomingSegments = 0
+    /// Wall seconds from starting a sentence to its first audio chunk (running average).
+    private(set) var firstChunkS = 0.8
+    func noteUpcoming(chars: Int, segments: Int) { upcomingChars = chars; upcomingSegments = segments }
 
     /// Diagnostics (harness): real failures vs. failures swallowed because the app was inactive.
     private(set) var failureCount = 0
@@ -215,6 +221,7 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
                     if firstScheduled == 0 {
                         first = true
                         firstScheduled = CFAbsoluteTimeGetCurrent()
+                        firstChunkS = (firstChunkS + min(firstScheduled - genStart, 5)) / 2
                         updates0 = sharedAudio.bridge.levels.snapshot.outputUpdates
                         sharedAudio.bridge.levels.beginAudibleSpan()
                         lead = sharedAudio.leadSeconds; wasPlaying = sharedAudio.isPlayerRunning
@@ -283,8 +290,17 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
         var rate = busy ? rateBusy : rateIdle
         let wall = CFAbsoluteTimeGetCurrent() - genStart
         if produced >= 1, wall > 0 { rate = min(rate, produced / wall) }
-        sharedAudio.setSynthesisOutlook(remaining: max(expected - produced, 1),
-                                        rate: rate * Self.rateMargin / max(sharedAudio.playbackRate, 0.1))
+        let outlook = Self.outlook(expected: expected, produced: produced, upcomingChars: upcomingChars,
+                                   upcomingSegments: upcomingSegments, secondsPerChar: secondsPerChar, firstChunkS: firstChunkS)
+        sharedAudio.setSynthesisOutlook(remaining: outlook.remaining,
+                                        rate: rate * Self.rateMargin / max(sharedAudio.playbackRate, 0.1), extra: outlook.extra)
+    }
+
+    /// Audio still to synthesize (this sentence's rest plus everything queued behind it) and the first-chunk latency the
+    /// queued sentences will each add.
+    nonisolated static func outlook(expected: Double, produced: Double, upcomingChars: Int, upcomingSegments: Int,
+                                    secondsPerChar: Double, firstChunkS: Double) -> (remaining: Double, extra: Double) {
+        (max(expected - produced, 1) + Double(max(upcomingChars, 0)) * secondsPerChar, Double(max(upcomingSegments, 0)) * firstChunkS)
     }
 
     static let outputSpinUpTimeout: CFTimeInterval = 1.5

@@ -685,6 +685,7 @@ final class VoicePipeline: ObservableObject {
                 // Synthesis runs ahead of playback: with more sentences queued, return as soon as this one is
                 // generated so the next is synthesized while this one plays (no per-sentence gap; the lead absorbs
                 // synthesis that is slower than real time while the LLM decodes). The last one waits for playback.
+                speech.noteUpcoming(chars: segmentQueue.reduce(0) { $0 + TTSText.normalize($1.text).count }, segments: segmentQueue.count)
                 let stats = await speech.speak(seg.text, waitForPlayback: debugSerialTTS, epoch: epoch, hooks: hooks)
                 guard alive() else { return }
                 if stats.chunks == 0 { fireMood(seg, revision: myRevision, reason: "nospeech") }   // failed, timed out, skipped
