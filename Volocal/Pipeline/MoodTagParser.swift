@@ -55,6 +55,19 @@ struct MoodTagParser {
         drain(final: true)
     }
 
+    /// `finish()` for text that will be spoken: a `[` that is the very last character of the stream is a tag the model
+    /// began and never wrote (EOG / maxTokens right after the bracket), so it is dropped instead of spoken. (`finish()`
+    /// itself keeps it as text: a lone trailing bracket is ordinary punctuation to the scanner.)
+    mutating func finishForSpeech() -> [ParsedChunk] {
+        var out = finish()
+        if case .text(let t)? = out.last, t.last == "[" {
+            let kept = String(t.dropLast()).replacingOccurrences(of: #"\s+$"#, with: "", options: .regularExpression)
+            out.removeLast()
+            if !kept.isEmpty { out.append(.text(kept)) }
+        }
+        return out
+    }
+
     // MARK: - Scanner
 
     private enum Match {
@@ -168,9 +181,7 @@ struct MoodTagParser {
         let close: Character = open == "[" ? "]" : (open == "<" ? ">" : ")")
         i += 1
         while i < n, pending[i] == " " { i += 1 }
-        // A `[` that is the last thing in the stream is a tag the model began and never wrote (EOG / maxTokens right
-        // after the bracket): dropped, never spoken. A lone `(` / `<` stays ordinary text.
-        if i >= n { return final ? (open == "[" ? .dropped(length: n - start) : .none) : .partial }
+        if i >= n { return final ? .none : .partial }
 
         // Does the word that follows start with "mood"?
         let kw = Array("mood")

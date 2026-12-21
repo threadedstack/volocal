@@ -232,12 +232,16 @@ final class MoodTagParserTests: XCTestCase {
         }
         XCTAssertGreaterThan(emitted, 0)
     }
-    func testBracketThatEndsTheStreamIsADroppedTagNotSpeech() {
-        for sizes in [[1000], [1], [3]] {
-            let out = Self.parse("[mood:surprised] This must be so hard for you.  \n[", sizes: sizes)
-            let spoken = out.compactMap { c -> String? in if case let .text(t) = c { return t } else { return nil } }.joined()
-            XCTAssertFalse(spoken.contains("["), "sizes \(sizes): \(spoken)")
-            XCTAssertEqual(spoken.trimmingCharacters(in: .whitespacesAndNewlines), "This must be so hard for you.")
+    func testBracketThatEndsTheStreamIsNotSpoken() {
+        for size in [1000, 1, 3] {
+            var p = MoodTagParser()
+            var chunks: [C] = []
+            let chars = Array("[mood:surprised] This must be so hard for you.  \n[")
+            var i = 0
+            while i < chars.count { chunks += p.feed(String(chars[i..<min(chars.count, i + size)])); i += size }
+            chunks += p.finishForSpeech()
+            let spoken = chunks.compactMap { c -> String? in if case let .text(t) = c { return t } else { return nil } }.joined()
+            XCTAssertEqual(spoken, "This must be so hard for you.", "size \(size)")
         }
     }
     func testLongPlainStreamHasNoLatency() {

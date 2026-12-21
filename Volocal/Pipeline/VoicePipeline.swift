@@ -543,7 +543,7 @@ final class VoicePipeline: ObservableObject {
 
             guard !Task.isCancelled, myRevision == turnRevision else { return }
 
-            handle(moodParser.finish())
+            handle(moodParser.finishForSpeech())
             generatingRevision = nil
             flushSpeechText()
             // A tag with no text after it (or at the very end) is a mood-only segment: it fires when the

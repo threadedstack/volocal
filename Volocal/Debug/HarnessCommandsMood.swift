@@ -55,7 +55,7 @@ enum HarnessCommandsMood {
                 if case .token(let t) = e { raw += t }
             }
             var parser = MoodTagParser()
-            let chunks = parser.feed(raw) + parser.finish()
+            let chunks = parser.feed(raw) + parser.finishForSpeech()
             var canonical = "", spoken = ""
             var moods: [Mood] = []
             for c in chunks {
