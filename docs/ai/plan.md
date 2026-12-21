@@ -496,6 +496,7 @@ Legend: [T] = TDD, tests written first. Tests live in `VolocalTests/` and run vi
 - **Tests [T]:** fixtures: pagination, shard filtering, size merge, errors.
 - **On-device validation:** `test -only-testing:VolocalTests/HFClientTests`; `deploy`; `cmd hf_search '{"q":"qwen3 gguf","limit":5}'`; `cmd hf_files '{"repo":"bartowski/Qwen_Qwen3.5-2B-GGUF"}'`.
   - **Evidence:** results JSON (5 items with ggufs, sizes in bytes) `D02-search.json`, `D02-files.json`; log `[hf] GET … 200 ms`.
+  - **DONE (D02):** `actor HFClient` (search with Link pagination, recursive tree with LFS size/oid, `expand[]=gguf` specs, token only to https huggingface.co, redirect guard), pure `HFParse` (shard regex, mmproj exclusion, quant), harness `hf_search`/`hf_files`, `HFClientTests` plus a `#if LIVE` test. Evidence: `docs/ai/evidence/D02/`.
 
 #### D03 ModelDownloader (progress, resume, verification, cancel)
 - **R2 additions (binding):**

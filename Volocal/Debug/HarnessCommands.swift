@@ -16,6 +16,7 @@ enum HarnessCommands {
         HarnessCommandsGGUF.install(pipeline: pipeline)
         HarnessCommandsSampling.install(pipeline: pipeline)
         HarnessCommandsCatalog.install()
+        HarnessCommandsHF.install()
         HarnessCommandsLLM.install(pipeline: pipeline)
         HarnessCommandsPersona.install(pipeline: pipeline)
 
