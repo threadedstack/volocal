@@ -102,9 +102,10 @@ mac_barge macsay-after-route
 story_turn() { # label: the phone speaks a bounded story through its own speaker into its own live mic, no injection, no user
   $D cmd reset_chat >/dev/null; pstate "$OUT/state-before-$1.json"
   $D cmd toggle_listening >/dev/null; sleep 1
+  # Repeat penalty 1.15: greedy decoding with the longer mood instruction loops on one sentence and never stops.
   # Greedy + fixed seed + a bounded prompt: the reply is ~250 tokens against a cap of 800, so it ends on the model's
   # own stop (state llm.lastReason eog/stop, never "max"), never on the token cap (what cut earlier replies mid-sentence).
-  $D cmd set_sampling '{"temperature":0,"seed":7,"maxTokens":800}' >/dev/null
+  $D cmd set_sampling '{"temperature":0,"seed":7,"maxTokens":800,"penaltyRepeat":1.15}' >/dev/null
   $D cmd inject_transcript "{\"text\":\"$STORY\"}" >/dev/null
   sleep 2; $D cmd wait_turn '{"timeout":150}' 160 > "$OUT/wait_turn-$1.json" 2>&1
   sleep 4; pstate "$OUT/state-after-$1.json"

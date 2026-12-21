@@ -229,8 +229,8 @@ c 59-select-default.json set_persona '{"name":"Default"}'
 for n in "Default copy"; do $D cmd persona_crud "{\"op\":\"delete\",\"target\":\"$n\"}" >/dev/null 2>&1 || true; done
 
 # --- P01.3: catalog resolver, memory-fit gate, load state + [model] load log
-c 60-fit-catalog.json model_fit "{\"id\":\"gemma-3-1b-it-q4_k_m\"}"
-expect "$EV/60-fit-catalog.json" 'r["catalogID"]=="gemma-3-1b-it-q4_k_m" and r["onDisk"] and r["fit"] in ("fits","tight")' "catalog id resolves to the gemma file on disk and fits"
+c 60-fit-catalog.json model_fit "{\"id\":\"gemma-3-1b\"}"
+expect "$EV/60-fit-catalog.json" 'r["catalogID"]=="gemma-3-1b" and r["onDisk"] and r["fit"] in ("fits","tight")' "catalog id resolves to the gemma file on disk and fits"
 c 61-fit-huge.json model_fit '{"id":"huge-70b.gguf","fileBytes":40000000000}'
 expect "$EV/61-fit-huge.json" 'r["fit"]=="wontFit"' "a 40 GB model is classified wontFit"
 c 62-persona-wontfit.json persona_crud '{"op":"create","name":"Huge","prompt":"You are huge.","defaultModelID":"huge-70b.gguf"}'

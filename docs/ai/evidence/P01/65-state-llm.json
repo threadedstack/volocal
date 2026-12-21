@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 111638117.08329099,
-  "id" : "c17978044588320",
-  "launch" : "20261220-150503-cc60",
+  "endMs" : 124813333.539583,
+  "id" : "c179781763320677",
+  "launch" : "20261220-184440-ea7d",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -23,6 +23,41 @@
       "queuedBuffers" : 0,
       "restartCount" : 0,
       "streamDrops" : 0
+    },
+    "barge" : {
+      "aecActive" : false,
+      "bargeIns" : 0,
+      "config" : {
+        "graceMs" : 1000,
+        "inputFloor" : 0.15000000596046448,
+        "inputWindowMs" : 800,
+        "margin" : 0.15000000596046448,
+        "minWords" : 3,
+        "outputWindowMs" : 350
+      },
+      "echoRejects" : 0,
+      "gateRejects" : 0,
+      "inputPeak" : 0,
+      "lastBargeLatencyMs" : null,
+      "lastGateInput" : 0,
+      "lastGateOutput" : 0,
+      "lastGateReject" : "",
+      "lastGateThreshold" : 0,
+      "noUserExpected" : false,
+      "outputPeak" : 0,
+      "playerTapInstalled" : true,
+      "selfInterrupts" : 0,
+      "sinceRestartMs" : 153485.45503616333,
+      "sinceTTSStartMs" : 70648.359060287476,
+      "tailKept" : 0
+    },
+    "device" : {
+      "chip" : "A15",
+      "deviceTier" : "mid",
+      "identifier" : "iPhone14,3",
+      "ramBand" : "4-6",
+      "ramBytes" : 5913853952,
+      "socClass" : "mid"
     },
     "fetch" : {
       "active" : [
@@ -87,7 +122,7 @@
         "consecutive" : {
 
         },
-        "launches" : 595,
+        "launches" : 640,
         "pending" : {
 
         },
@@ -98,7 +133,7 @@
     },
     "launch" : {
       "config" : "Debug",
-      "id" : "20261220-150503-cc60",
+      "id" : "20261220-184440-ea7d",
       "inflight" : [
         "state"
       ],
@@ -106,7 +141,7 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261220-150503-cc60.log",
+        "file" : "20261220-184440-ea7d.log",
         "linesWritten" : 297,
         "pending" : 0
       },
@@ -118,8 +153,8 @@
         "jobsHeld" : 0,
         "jobsRunning" : 0,
         "mainBlocked" : false,
-        "mainTickAgeMs" : 60.961167007684708,
-        "monoMs" : 111638116.47183301,
+        "mainTickAgeMs" : 122.50091700255871,
+        "monoMs" : 124813332.867083,
         "queued" : [
 
         ],
@@ -138,7 +173,7 @@
         "cacheTypeK" : "f16",
         "cacheTypeV" : "f16",
         "flashAttn" : "auto",
-        "measuredResidentMB" : 66.700000000000003,
+        "measuredResidentMB" : 19.600000000000001,
         "nBatch" : 512,
         "nCtx" : 2048,
         "nGpuLayers" : 99,
@@ -170,8 +205,8 @@
       "isGenerating" : false,
       "isInactive" : false,
       "isModelLoaded" : true,
-      "lastLoadFootprintMB" : 583.70000000000005,
-      "lastLoadMs" : 4068.5620307922363,
+      "lastLoadFootprintMB" : 608.60000000000002,
+      "lastLoadMs" : 2070.0020790100098,
       "lastPromptChars" : 867,
       "lastPromptHash" : "544b6ccaa3d5ac36",
       "lastPromptTail" : "zed:3] Wow!<|im_end|>\n<|im_start|>user\nSay hello.<|im_end|>\n<|im_start|>assistant\n[mood:neutral:1]Hello.<|im_end|>\n<|im_start|>user\nSay hello again.<|im_end|>\n<|im_start|>assistant\n<think>\n\n<\/think>\n\n",
@@ -181,14 +216,14 @@
       "lastStopMatched" : "",
       "lastTemplateRenderFailure" : "",
       "lastThinkStripped" : 0,
-      "lastTokenCount" : 18,
+      "lastTokenCount" : 14,
       "lastTurnID" : 4,
       "liveContexts" : 1,
       "loadedModel" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
       "loadState" : "ready:Qwen_Qwen3.5-2B-Q4_K_S.gguf",
       "maxTokens" : 160,
       "measuredResident" : {
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 52.200000000000003,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 52.399999999999999,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=true" : 52.899999999999999,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=false" : 0.10000000000000001,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=true" : 40.5,
@@ -219,11 +254,11 @@
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=f16|v=f16|fa=false" : 128,
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=f16|v=f16|fa=true" : 128.09999999999999,
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 66,
-        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 6,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 4.2000000000000002,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 0,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=64|k=f16|v=f16|fa=false" : 43.700000000000003,
-        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 66.700000000000003,
-        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=true" : 0,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 19.600000000000001,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=true" : 19.300000000000001,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=false" : 0,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=true" : 0,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=false" : 0,
@@ -241,7 +276,7 @@
         "lastMode" : "full",
         "lastReused" : 0,
         "lastTotal" : 184,
-        "lastTTFTms" : 742.0198917388916,
+        "lastTTFTms" : 731.71806335449219,
         "recurrent" : true,
         "reuseEnabled" : true,
         "supportsPrefixReuse" : false,
@@ -249,10 +284,10 @@
           {
             "historyKept" : 3,
             "mode" : "full",
-            "prefillMs" : 602.11283400000002,
+            "prefillMs" : 593.49708399999997,
             "reused" : 0,
             "total" : 184,
-            "ttftMs" : 742.0198917388916,
+            "ttftMs" : 731.71806335449219,
             "turn" : 4
           }
         ]
@@ -290,41 +325,41 @@
       "templateSource" : "jinja",
       "templateVerified" : true,
       "thinking" : "off",
-      "tokensPerSecond" : 10.242852183096232
+      "tokensPerSecond" : 9.6940823762284705
     },
     "memory" : {
-      "availableMB" : 3454.5,
+      "availableMB" : 3426.6999999999998,
       "bootCeilingMB" : 4096,
       "bootOrder" : [
         "stt",
         "tts",
         "llm"
       ],
-      "bootPeakMB" : 576.70000000000005,
+      "bootPeakMB" : 572.70000000000005,
       "bootPeakPass" : true,
-      "bootPeakPctOfCeiling" : 14.1,
+      "bootPeakPctOfCeiling" : 14,
       "ceilingMB" : 4096,
       "components" : {
-        "llm" : 150.59999999999999,
-        "stt" : 108.09999999999999,
-        "tts" : 306.80000000000001
+        "llm" : 144.59999999999999,
+        "stt" : 103.8,
+        "tts" : 312.5
       },
       "coreMLFirst" : true,
       "entitled" : true,
-      "footprintMB" : 641.5,
+      "footprintMB" : 669.29999999999995,
       "llmModelSizeMB" : 1255.7,
       "noLLMCeilingMB" : 4096,
       "physicalMemoryMB" : 5639.8999999999996
     },
     "metrics" : {
       "components" : {
-        "LLM (llama.cpp)" : 150.59473419189453,
-        "STT (Parakeet EOU)" : 106.70342254638672,
-        "TTS (PocketTTS)" : 29.34375
+        "LLM (llama.cpp)" : 144.64163208007812,
+        "STT (Parakeet EOU)" : 102.53154754638672,
+        "TTS (PocketTTS)" : 33.593772888183594
       },
-      "cpuPercent" : 29.600000000000005,
+      "cpuPercent" : 27.100000000000001,
       "gpuMemoryMB" : 2213.375,
-      "memoryMB" : 641.45737457275391,
+      "memoryMB" : 669.25422668457031,
       "thermal" : "Serious"
     },
     "models" : {
@@ -384,7 +419,7 @@
       "saveError" : "persona.saveBlocked: prompt is 4800 tokens, limit is 512 (25% of n_ctx 2048)"
     },
     "pipeline" : {
-      "currentMood" : "neutral:2",
+      "currentMood" : "neutral:1",
       "currentResponse" : "",
       "currentTranscript" : "Say hello again.",
       "error" : "",
@@ -403,18 +438,18 @@
         },
         {
           "role" : "assistant",
-          "text" : "Hello again! How's your day going so far?"
+          "text" : "Hello again! Ready to chat?"
         }
       ],
       "isReady" : true,
-      "lastAssistant" : "Hello again! How's your day going so far?",
-      "lastAssistantRaw" : "[mood:neutral:2]Hello again! How's your day going so far?",
-      "lastRawStream" : "[mood:neutral:2]Hello again! How's your day going so far?",
-      "lastTTSInput" : "How's your day going so far?",
+      "lastAssistant" : "Hello again! Ready to chat?",
+      "lastAssistantRaw" : "[mood:neutral:1]Hello again! Ready to chat?",
+      "lastRawStream" : "[mood:neutral:1]Hello again! Ready to chat?",
+      "lastTTSInput" : "Ready to chat?",
       "loadingStatus" : "",
       "moodEvents" : 2,
       "moodLog" : [
-        "neutral@2 seg=0"
+        "neutral@1 seg=0"
       ],
       "partialTranscript" : "",
       "replacementCharCount" : 0,
@@ -426,8 +461,13 @@
       "apiKeyError" : null,
       "apiKeySet" : false,
       "audio" : {
+        "bargeGraceMs" : 1000,
+        "bargeInputFloor" : 0.14999999999999999,
+        "bargeMargin" : 0.14999999999999999,
+        "bargeMinWords" : 3,
         "preferredIOBufferMs" : 10
       },
+      "catalogRefresh" : false,
       "ctxByModelID" : {
 
       },
@@ -523,7 +563,7 @@
         }
       ]
     },
-    "uptime" : 155.34651100635529
+    "uptime" : 153.64679193496704
   },
-  "startMs" : 111638095.55616599
+  "startMs" : 124813313.79099999
 }

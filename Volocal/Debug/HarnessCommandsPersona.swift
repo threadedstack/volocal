@@ -82,7 +82,7 @@ enum HarnessCommandsPersona {
             var bytes = r.fileBytes
             if let b = (args["fileBytes"] as? NSNumber)?.uint64Value { bytes = b; res = ModelResolution(id: r.id, entry: CatalogEntry(model: r.id, displayName: r.id, quant: "", hfRepo: "x/x", hfFilename: r.id, params: 0, sizeBytes: Int64(b), sha256: nil, minRamGB: 0, thinking: false, chatTemplateHint: "", recommendedSampling: nil, tags: []), path: nil) }
             let v = ModelFit.classify(res, nCtx: nCtx, residentLLMBytes: llm.local.modelSizeBytes)
-            return ["id": r.id, "catalogID": r.entry?.id ?? NSNull(), "onDisk": r.path != nil, "fileMB": MemoryBudget.mb(bytes), "nCtx": nCtx,
+            return ["id": r.id, "catalogID": r.entry?.model ?? NSNull(), "onDisk": r.path != nil, "fileMB": MemoryBudget.mb(bytes), "nCtx": nCtx,
                     "fit": v.fit.rawValue, "needMB": v.needMB, "headroomMB": v.headroomMB,
                     "loadState": llm.loadState.label] as [String: Any]
         }
