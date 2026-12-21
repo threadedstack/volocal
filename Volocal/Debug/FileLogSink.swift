@@ -51,6 +51,19 @@ final class FileLogSink: @unchecked Sendable {
         self.fileURL = directory.appendingPathComponent("\(launchID).log")
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         prune(keep: keepFiles)
+        // An offline-proof launch (`-VolocalOffline 1`, X01) starts from a log slate holding only offline launches, so a
+        // check reading "the logs of the offline boots" never sees download/remote lines of earlier online launches.
+        if UserDefaults.standard.bool(forKey: "VolocalOffline") {
+            FileManager.default.createFile(atPath: fileURL.deletingPathExtension().appendingPathExtension("offline").path, contents: Data())
+            for f in Self.logFiles(in: directory) where f != fileURL
+                && !FileManager.default.fileExists(atPath: f.deletingPathExtension().appendingPathExtension("offline").path) {
+                try? FileManager.default.removeItem(at: f)
+            }
+        }
+    }
+
+    private static func logFiles(in directory: URL) -> [URL] {
+        ((try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []).filter { $0.pathExtension == "log" }
     }
 
     deinit { if fd >= 0 { close(fd) } }
