@@ -90,11 +90,6 @@ final class VoicePipeline: ObservableObject {
     private(set) var continueCount = 0
     private(set) var routeLog: [String] = []
     @Published private(set) var activeRoute = "local"
-    /// Events of the turn's backend stream applied so far (R02: the router waits for this to match what it emitted).
-    private(set) var eventsApplied = 0
-    /// A mid-reply switch to the local model happened: the next segment that begins logs `[route] gap_ms`.
-    private var gapPending = false
-    private(set) var lastRouteGapMs: Int?
     /// M02/M03 wiring: the mood parser strips tags out of the token stream. Every mood event of the turn, in
     /// order, with the segment index it applies to (`[mood] event=happy@3 seg=1`). Cleared per turn.
     private var moodParser = MoodTagParser()
@@ -334,7 +329,6 @@ final class VoicePipeline: ObservableObject {
         }
 
         sttManager.onFirstPartial = { [weak self] in self?.noteFirstPartial() }
-        llmManager.router.hooks = makeRouteHooks()
         sttManager.onSpeechDetected = { [weak self] in self?.speechDetected() ?? true }
         sttManager.onUtteranceCompleted = { [weak self] text in
             Task { @MainActor in
@@ -369,7 +363,6 @@ final class VoicePipeline: ObservableObject {
 
     /// First partial of an utterance: remember whether the assistant was (or just had been) speaking.
     private func noteFirstPartial() {
-        llmManager.prewarmRemote()
         let now = CFAbsoluteTimeGetCurrent()
         let end = sharedAudio.lastSpeechEndAt
         let since = end > 0 ? (now - end) * 1000 : nil
@@ -494,8 +487,6 @@ final class VoicePipeline: ObservableObject {
     /// buffer and the ordered speech queue.
     private func beginReply(_ makeStream: @escaping @MainActor () -> AsyncThrowingStream<LLMEvent, Error>) {
         let myRevision = tracker.beginTurn()
-        eventsApplied = 0
-        gapPending = false
         currentResponse = ""
         resetMoodForTurn()
         sentenceBuffer.reset()
@@ -565,7 +556,6 @@ final class VoicePipeline: ObservableObject {
     /// One backend event (decision 8). Tokens feed the reply and the sentence buffer; `.reasoning` is a signal
     /// only (never spoken, parsed or kept in history); resets follow the restart/continue contract.
     private func apply(_ event: LLMEvent, revision: Int) {
-        eventsApplied += 1
         switch event {
         case .token(let token):
             isReasoning = false
@@ -577,7 +567,6 @@ final class VoicePipeline: ObservableObject {
         case .routeChanged(let to):
             activeRoute = to
             routeLog.append(to)
-            if to == "local", segmentsBegun > 0 { gapPending = true; lastRouteGapMs = nil }
             logger.info("[llm.route] to=\(to)")
         case .reset(.restart):
             // Everything the turn produced so far is void: reply, buffered text and ALL unplayed segments.
@@ -611,41 +600,6 @@ final class VoicePipeline: ObservableObject {
             onParserReset?(.continue)
             logger.info("[llm.reset] continue rev=\(revision)")
         }
-    }
-
-    // MARK: - Route switches (R02)
-
-    func makeRouteHooks() -> RouteHooks {
-        RouteHooks(
-            settle: { [weak self] n in
-                var spins = 0
-                while let self, self.eventsApplied < n, spins < 600 {
-                    spins += 1
-                    if spins % 20 == 0 { try? await Task.sleep(for: .milliseconds(5)) } else { await Task.yield() }
-                }
-            },
-            segmentsBegun: { [weak self] in self?.segmentsBegun ?? 0 },
-            peekPrefix: { [weak self] in self?.continuationPrefix(commit: false) ?? "" },
-            commitPrefix: { [weak self] in self?.continuationPrefix(commit: true) ?? "" },
-            audioNearlyDrained: { [weak self] in self?.segmentQueue.isEmpty ?? true })
-    }
-
-    /// The reply so far as another backend continues it: the clean text and the mood tags already accepted (never
-    /// raw wire text), cut at the last complete word. `commit` also removes that unfinished word from the sentence
-    /// buffer and the visible reply, so the continuation re-produces it and every word reaches TTS exactly once.
-    private func continuationPrefix(commit: Bool) -> String {
-        var raw = rawResponse
-        var partial = ""
-        if let last = raw.last, !last.isWhitespace, raw.range(of: #"\[mood:[a-z_]+(:\d+)?\]$"#, options: .regularExpression) == nil {
-            partial = raw.split(whereSeparator: { $0.isWhitespace }).last.map(String.init) ?? ""
-        }
-        if !partial.isEmpty { raw.removeLast(partial.count) }
-        if commit, !partial.isEmpty {
-            rawResponse = raw
-            if currentResponse.hasSuffix(partial) { currentResponse.removeLast(partial.count) }
-            if sentenceBuffer.trailingPartialWord == partial { sentenceBuffer.dropTrailingPartialWord() }
-        }
-        return raw
     }
 
     private func resetMoodForTurn() {
@@ -717,17 +671,6 @@ final class VoicePipeline: ObservableObject {
         let now = Self.monotonicMs()
         beganLog.append((seg.index, now))
         logger.info("[tts] start seg=\(seg.index) begun=\(segmentsBegun)")
-        if gapPending {
-            // Silence between the last remote audio and the first local audio of a mid-reply switch (R3-13).
-            gapPending = false
-            let nowCF = CFAbsoluteTimeGetCurrent()
-            let end = sharedAudio.lastSpeechEndAt, start = sharedAudio.lastSpeechStartAt
-            var gap = 0.0
-            if start > end, nowCF - start < 0.5 { gap = (start - end) * 1000 }
-            else if end > 0, nowCF - end < 0.5 { gap = (nowCF - end) * 1000 }
-            lastRouteGapMs = Int(gap)
-            logger.info("[route] gap_ms=\(Int(gap))")
-        }
     }
 
     /// The segment's mood reaches the face (once per segment). Called when its audio starts to sound, or, when it

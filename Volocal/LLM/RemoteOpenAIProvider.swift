@@ -67,7 +67,7 @@ struct RemoteTurnStats: Equatable, Sendable {
 /// `LLMBackend` for any OpenAI-compatible chat server (llama.cpp `llama-server`, Ollama, LM Studio, OpenAI...).
 /// POSTs `{base}/chat/completions` with `stream: true` and turns the SSE reply into `LLMEvent`s.
 @MainActor
-final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
+final class RemoteOpenAIProvider: LLMBackend {
     nonisolated var backendID: String { "remote" }
 
     /// Inter-token gap that counts as a stall once the first content arrived (R3-13), and how much longer it
@@ -223,31 +223,6 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     }
 
     func cancel() { cancelActive(log: true) }
-
-    /// R02 pre-warm: a cheap `GET {base}/models` so a cold tailnet path (WireGuard wake) is up before the real
-    /// request. True when the server answered at all (any HTTP status: it is reachable).
-    func prewarm() async -> Bool {
-        let cfg = config()
-        guard keyError() == nil, let url = Self.endpoint(base: cfg.baseURL, path: "models") else { return false }
-        var req = URLRequest(url: url)
-        req.timeoutInterval = 3
-        if !cfg.apiKey.isEmpty { req.setValue("Bearer \(cfg.apiKey)", forHTTPHeaderField: "Authorization") }
-        let sc = URLSessionConfiguration.ephemeral
-        sc.waitsForConnectivity = false
-        sc.timeoutIntervalForRequest = 3
-        let session = URLSession(configuration: sc)
-        defer { session.finishTasksAndInvalidate() }
-        let t0 = Date()
-        do {
-            let (_, resp) = try await session.data(for: req)
-            let ok = resp is HTTPURLResponse
-            logger.info("[llm.remote] prewarm ok=\(ok) ms=\(Int(Date().timeIntervalSince(t0) * 1000))")
-            return ok
-        } catch {
-            logger.info("[llm.remote] prewarm ok=false ms=\(Int(Date().timeIntervalSince(t0) * 1000)) error=\((error as NSError).code)")
-            return false
-        }
-    }
 
     private func cancelActive(log: Bool) {
         guard let t = activeTask else { return }

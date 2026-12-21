@@ -105,7 +105,6 @@ struct DrawerOverlay: View {
         case .ok: return .green
         case .fallback: return .yellow
         case .unavailable: return .red
-        case .thinking: return .cyan
         }
     }
 

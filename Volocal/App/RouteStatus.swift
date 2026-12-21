@@ -9,8 +9,6 @@ final class RouteStatus: ObservableObject {
 
     enum Kind: String, Sendable {
         case ok, fallback, unavailable
-        /// The remote model is reasoning before its first word (R02 budget is longer).
-        case thinking
     }
 
     @Published private(set) var kind: Kind = .ok
@@ -28,7 +26,6 @@ final class RouteStatus: ObservableObject {
         switch kind {
         case .fallback: return "Fallback: local"
         case .unavailable: return "Remote unavailable"
-        case .thinking: return "Remote thinking"
         case .ok: return mode == .localOnly ? "Local" : "Remote"
         }
     }

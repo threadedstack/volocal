@@ -23,32 +23,11 @@ final class LLMManager: ObservableObject {
         remoteIfBuilt = r
         return r
     }
-    /// R02: chooses remote/local per `LLMMode` (race, hedge, fallback, circuit breaker). Never constructs the
-    /// remote provider while the mode is `.localOnly`.
-    private(set) lazy var router: LLMRouter = LLMRouter(
-        local: local,
-        makeRemote: { [unowned self] in self.remote },
-        mode: { SettingsStore.shared.llm.mode },
-        firstContentBudget: { SettingsStore.shared.llm.remote.timeoutSeconds })
-    /// The backend that answers the next turn: the local provider in `.localOnly` (the router is not involved and
-    /// the network is never touched), the router in the two remote modes.
+    /// The backend that answers the next turn. R01: `.remoteOnly` streams from the remote server; R02 replaces
+    /// this selection with the router (fallback, race, circuit breaker).
     var backend: LLMBackend {
         if let backendOverride { return backendOverride }
-        return SettingsStore.shared.llm.mode == .localOnly ? local : router
-    }
-    /// What answers, by name: `local`, `remote` (`.remoteOnly`) or `router` (`.remotePreferredWithLocalFallback`).
-    var effectiveBackendID: String {
-        if let backendOverride { return backendOverride.backendID }
-        switch SettingsStore.shared.llm.mode {
-        case .localOnly: return "local"
-        case .remoteOnly: return "remote"
-        case .remotePreferredWithLocalFallback: return "router"
-        }
-    }
-    /// First STT partial of an utterance: wakes the remote path ahead of the final transcript.
-    func prewarmRemote() {
-        guard backendOverride == nil, SettingsStore.shared.llm.mode != .localOnly else { return }
-        router.prewarm()
+        return SettingsStore.shared.llm.mode == .remoteOnly ? remote : local
     }
 
     /// Called (on the MainActor) after the app resigned active and any in-flight decode was aborted.
@@ -67,9 +46,6 @@ final class LLMManager: ObservableObject {
     init() {
         applyPrompt(composed)
         local.onTemplateVerdict = { file, v in LocalModelStore.shared.recordTemplateVerdict(fileName: file, verdict: v) }
-        NotificationCenter.default.addObserver(forName: .remoteTestSucceeded, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.router.resetBreaker() }
-        }
         local.onResidency = { [weak self] e in
             guard let self else { return }
             switch e {
@@ -172,7 +148,6 @@ final class LLMManager: ObservableObject {
         if params.maxTokens != local.sampling.maxTokens || thermal.policy.llmThreads != nil {
             logger.info("[thermal] llm turn maxTokens=\(params.maxTokens) threads=\(thermal.policy.llmThreads.map(String.init) ?? "-")")
         }
-        if backendOverride == nil, SettingsStore.shared.llm.mode == .localOnly { RouteStatus.shared.set(.ok) }
         return backend.streamResponse(messages: messages, params: params)
     }
 
@@ -180,6 +155,5 @@ final class LLMManager: ObservableObject {
         backend.cancel()
         if backendOverride != nil || backend.backendID != "local" { local.cancel() }
         remoteIfBuilt?.cancel()
-        local.cancelWarm()
     }
 }
