@@ -130,6 +130,19 @@ final class MoodTagParserTests: XCTestCase {
                [.mood(.excited, intensity: 2), .text("I'm ready!"), .mood(.mischievous, intensity: 2), .text("\nLet's go.")])
         expect("[mood:happy]see [note: one, two] ok", [.mood(.happy, intensity: 2), .text("see [note: one, two] ok")])
     }
+    func testMultiWordForeignTagIsConsumedWhenStreamedInPieces() {
+        // A two-word tag word ("[New tag:joyful:3]") must be held across the space, whatever the chunking.
+        let src = "[mood:happy]Wow!\n\n[New tag:joyful:3] A puppy! [see below] ok"
+        for sz in [1, 2, 5, 1000] {
+            var p = MoodTagParser(); var raw: [C] = []; let chars = Array(src); var i = 0
+            while i < chars.count { raw += p.feed(String(chars[i..<min(chars.count, i + sz)])); i += sz }
+            raw += p.finish()
+            let text = raw.compactMap { if case let .text(t) = $0 { return t } else { return nil } }.joined()
+            XCTAssertFalse(text.contains("New tag"), "chunk \(sz): \(text)")
+            XCTAssertTrue(text.contains("[see below]"), "chunk \(sz): \(text)")
+            XCTAssertTrue(raw.contains(.mood(.joyful, intensity: 3)), "chunk \(sz)")
+        }
+    }
     func testEllipsisStageNoteIsNeverSpoken() {
         // M03 compliance reply (iPhone, batch2): the model wrote a bracketed stage note mid-reply.
         let src = "[mood:frustrated] I feel like a frustrated programmer when you keep hitting that red error bar with your eyes closed.\n[continuing...] Would you like me to suggest a few different syntax fixes to help you debug this"
