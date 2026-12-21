@@ -239,4 +239,14 @@ final class BargeGateTests: XCTestCase {
         XCTAssertEqual(cfg.minWords, 4)
         XCTAssertEqual(cfg.graceMs, 1000)
     }
+
+    /// The device failure: a loud echo of the story cleared the level gate between sentences and cut the reply.
+    func testOwnWordsEchoIsNotAnInterruption() {
+        let reply = "The storm outside was a wild, roaring beast of grey and green. Elliot stood on the high stone steps."
+        XCTAssertTrue(EchoGuard.isOwnWords("elliot stood on the high", spoken: reply))
+        XCTAssertTrue(EchoGuard.isOwnWords("a wild roaring beast", spoken: reply))
+        XCTAssertFalse(EchoGuard.isOwnWords("stop wait tell me about the moon", spoken: reply))
+        XCTAssertFalse(EchoGuard.isOwnWords("the storm", spoken: reply), "under 3 words is never judged")
+        XCTAssertFalse(EchoGuard.isOwnWords("stop the storm", spoken: ""))
+    }
 }

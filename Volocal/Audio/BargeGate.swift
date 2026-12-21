@@ -100,6 +100,8 @@ struct SpeechWordCriterion: Equatable {
 }
 
 enum BargeReject: String, Equatable {
+    /// The words heard are the assistant's own reply (see `EchoGuard.isOwnWords`).
+    case ownWords = "ownwords"
     case noAEC = "noaec"
     case grace
     case level
@@ -143,6 +145,23 @@ enum EchoDrop: String, Equatable {
 enum EchoGuard {
     /// Window after playback end in which an utterance start still counts as echo (reverb, ASR lag).
     static let tailMs = 600.0
+
+    /// Whether a partial transcript heard during playback is the assistant's own words coming back through the
+    /// mic: it shares a run of `run` consecutive words with what the assistant is saying. A loud echo can clear
+    /// the level gate in the gap between two sentences; the words still give it away. A real interruption
+    /// ("stop, wait, tell me about the moon") does not repeat three words of the reply in order.
+    static func isOwnWords(_ partial: String, spoken: String, run: Int = 3) -> Bool {
+        let heard = words(partial), said = words(spoken)
+        guard heard.count >= run, said.count >= run else { return false }
+        var grams = Set<String>()
+        for i in 0...(said.count - run) { grams.insert(said[i..<(i + run)].joined(separator: " ")) }
+        for i in 0...(heard.count - run) where grams.contains(heard[i..<(i + run)].joined(separator: " ")) { return true }
+        return false
+    }
+
+    private static func words(_ s: String) -> [String] {
+        s.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber && $0 != "'" }).map(String.init)
+    }
 
     static func startedDuringSpeech(phase: PipelineState, playbackActive: Bool, msSincePlaybackEnd: Double?) -> Bool {
         if phase == .speaking || playbackActive { return true }
