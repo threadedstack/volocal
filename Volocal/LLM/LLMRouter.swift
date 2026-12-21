@@ -409,6 +409,9 @@ private final class RouteRun {
 
         case .remoteEnd(let g):
             guard g == remoteGen, !onLocal else { return false }
+            // Reasoning without an answer is still "thinking" as far as the budget goes: the reasoning budget (already
+            // scheduled at the first reasoning delta) decides, whether the stream stayed open or ended.
+            if !gotContent, reasoningSeen { logger.info("[route] remote ended with reasoning only after_ms=\(ms()); waiting for the reasoning budget"); return false }
             guard gotContent else { await failover(reason: "empty", detail: "the remote reply was empty"); return false }
             r.coordinator.recordSuccess(r.now())
             r.setStatus(.ok, "")

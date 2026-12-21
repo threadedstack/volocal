@@ -153,6 +153,16 @@ final class FallbackTests: XCTestCase {
         XCTAssertTrue(ev.contains(.reasoning))
     }
 
+    func testReasoningOnlyStreamThatEndsStillWaitsForTheReasoningBudget() async throws {
+        remote.script = [.reasoning, .reasoning, .end]
+        let r = router(budget: 0.15)
+        let t0 = Date()
+        let ev = try await collect(r)
+        XCTAssertEqual(text(ev), "Local answer.")
+        XCTAssertEqual(r.lastFallbackReason, "reasoning_budget")
+        XCTAssertGreaterThan(Date().timeIntervalSince(t0), 0.45)
+    }
+
     func testTruncatedMidReplyAfterAudioBegunContinuesLocallyWithPrefix() async throws {
         remote.script = [.tok("Hello there. "), .tok("How are yo"), .fail(RemoteError.truncated)]
         begun = 1
