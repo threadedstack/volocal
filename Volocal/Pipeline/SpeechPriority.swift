@@ -1,0 +1,47 @@
+import Foundation
+
+/// Scheduling rules that keep speech flowing when synthesis is not faster than real time (a warm phone).
+///
+/// Why: the LLM decodes far faster than speech is spoken, and its decode steps compete with CoreML synthesis for the
+/// CPU/SoC. Synthesis is slower while it decodes (rateBusy < rateIdle), and once synthesis is slower than real time
+/// every second of decode time becomes a second of silence for the listener. So whenever synthesis has work and the
+/// audio already queued is short, the LLM waits; it resumes when synthesis is idle (waiting for the next sentence) or
+/// the queue holds enough audio to cover a few decode steps.
+enum SpeechPriority {
+    /// Queued audio (playback seconds) that covers LLM work done while synthesis is idle.
+    static let comfortLead = 6.0
+    /// Upper bound for one yield (a stuck synthesis can never freeze the LLM).
+    static let maxYieldSeconds = 20.0
+    static let pollMs = 40
+
+    /// Synthesis of a clause is slower than real time while the LLM decodes (or the phone is thermally limited):
+    /// the only case where decoding costs the listener anything.
+    static func speechIsContended(serializeAtThermalLevel: Bool, rateBusy: Double) -> Bool {
+        serializeAtThermalLevel || rateBusy < 1.0
+    }
+
+    /// True when the LLM must pause before decoding the next token.
+    static func llmShouldYield(synthesisPending: Bool, leadSeconds: Double, contended: Bool) -> Bool {
+        contended && synthesisPending && leadSeconds < comfortLead
+    }
+
+    /// Waits while `shouldYield()` holds (polling), at most `maxYieldSeconds`. Returns the seconds waited.
+    @MainActor
+    static func waitWhileBehind(pollMs: Int = SpeechPriority.pollMs, maxSeconds: Double = SpeechPriority.maxYieldSeconds,
+                                shouldYield: @MainActor () -> Bool) async -> Double {
+        guard shouldYield() else { return 0 }
+        let start = CFAbsoluteTimeGetCurrent()
+        while shouldYield(), !Task.isCancelled, CFAbsoluteTimeGetCurrent() - start < maxSeconds {
+            try? await Task.sleep(for: .milliseconds(pollMs))
+        }
+        return CFAbsoluteTimeGetCurrent() - start
+    }
+
+    /// Longest text (characters) one synthesis call should get. Synthesis slower than real time makes every call
+    /// start with a rebuffer of about `audio * (1/rate - 1)`; short calls keep each such pause short and place it at a
+    /// clause boundary. nil = leave sentences whole (synthesis comfortably faster than real time).
+    static func clauseLimit(rateIdle: Double, serialize: Bool) -> Int? {
+        if serialize || rateIdle < 1.15 { return 80 }
+        return nil
+    }
+}

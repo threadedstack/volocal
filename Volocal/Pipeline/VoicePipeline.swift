@@ -158,6 +158,10 @@ final class VoicePipeline: ObservableObject {
         sttManager.sharedAudio = sharedAudio
         ttsManager.sharedAudio = sharedAudio
         ttsManager.isLLMBusy = { [weak self] in self?.llmManager.local.isGenerating ?? false }
+        llmManager.local.speechYield = { [weak self] in
+            guard let self else { return 0 }
+            return await SpeechPriority.waitWhileBehind { self.llmShouldYieldToSpeech() }
+        }
 
         loadingStatus = "Loading speech recognition..."
         metrics?.beginTracking("STT (Parakeet EOU)")
@@ -503,6 +507,7 @@ final class VoicePipeline: ObservableObject {
         resetMoodForTurn()
         sentenceBuffer.reset()
         segmentQueue.removeAll()
+        updateClauseLimit()
         logger.info("[turn] begin rev=\(myRevision)")
 
         // Synchronous: the buffer calls back on this actor, inside `append`/`flush`, so no sentence can be
@@ -696,6 +701,11 @@ final class VoicePipeline: ObservableObject {
         sentenceBuffer.flush()
     }
 
+    /// Short synthesis calls while synthesis is slower than real time (see `SpeechPriority.clauseLimit`).
+    private func updateClauseLimit() {
+        sentenceBuffer.clauseLimit = SpeechPriority.clauseLimit(rateIdle: ttsManager.rateIdle, serialize: thermal.policy.serializeTTSAndLLM)
+    }
+
     private func handleSentence(_ sentence: String, revision: Int) {
         let cue = pendingMood
         pendingMood = nil
@@ -744,14 +754,18 @@ final class VoicePipeline: ObservableObject {
         logger.info("[mood] fire seg=\(seg.index) mood=\(cue.mood.rawValue)@\(cue.intensity) at_ms=\(Int(now)) reason=\(reason)")
     }
 
+    /// Speech has priority over decoding: the LLM waits while synthesis has work and little audio is queued (see
+    /// `SpeechPriority`). Replaces the old "TTS waits for the whole reply" serialization, which delayed the first word
+    /// by the full generation time and still left every later sentence to play catch-up.
+    func llmShouldYieldToSpeech() -> Bool {
+        let pending = speech.isSynthesizing || !segmentQueue.isEmpty
+        let contended = SpeechPriority.speechIsContended(serializeAtThermalLevel: thermal.policy.serializeTTSAndLLM,
+                                                         rateBusy: ttsManager.rateBusy)
+        return SpeechPriority.llmShouldYield(synthesisPending: pending, leadSeconds: speech.queuedLeadSeconds, contended: contended)
+    }
+
     private func processNextSegment(revision myRevision: Int) {
         guard myRevision == turnRevision, speakingTask == nil, !segmentQueue.isEmpty else { return }
-        // X04: at .serious/.critical TTS and LLM never overlap (a segment waits until the reply is complete).
-        if thermal.policy.serializeTTSAndLLM, generatingRevision == myRevision {
-            logger.info("[thermal] tts held queued=\(segmentQueue.count) until llm done")
-            return
-        }
-
         let seg = segmentQueue.removeFirst()
         guard tracker.segmentStarted(revision: myRevision) else { return }
         let epoch = speech.playbackEpoch
@@ -775,9 +789,11 @@ final class VoicePipeline: ObservableObject {
                 if stats.chunks == 0 { fireMood(seg, revision: myRevision, reason: "nospeech") }   // failed, timed out, skipped
             }
             if segmentQueue.isEmpty {
-                await speech.finishPlayback()
+                // Wait for the tail to play, but only until the next sentence arrives: it is synthesized while this
+                // one still plays (waiting for the end first would leave the player dry for its whole start-up).
+                let completed = await speech.finishPlayback(until: { [unowned self] in !self.segmentQueue.isEmpty })
                 guard alive() else { return }
-                fireMood(seg, revision: myRevision, reason: "finished")
+                if completed { fireMood(seg, revision: myRevision, reason: "finished") }
                 if !segmentQueue.isEmpty {   // more arrived while the tail played
                     _ = tracker.segmentFinished(revision: myRevision)
                     speakingTask = nil

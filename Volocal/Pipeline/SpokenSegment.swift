@@ -32,12 +32,20 @@ protocol SegmentSpeaker: AnyObject {
     /// scheduled once it changed (a restart stopped playback). Returns after synthesis, or after playback with
     /// `waitForPlayback`. `chunks == 0` in the result means nothing was scheduled (empty, failed, timed out).
     func speak(_ text: String, waitForPlayback: Bool, epoch: Int?, hooks: SegmentHooks) async -> TTSManager.SpokenStats
-    /// Resolves once everything scheduled so far has played.
-    func finishPlayback() async
+    /// Resolves once everything scheduled so far has played (true), or as soon as `interrupt` returns true (false).
+    func finishPlayback(until interrupt: (@MainActor () -> Bool)?) async -> Bool
+    /// True while a sentence is being synthesized.
+    var isSynthesizing: Bool { get }
+    /// Seconds of audio queued ahead of the playhead.
+    var queuedLeadSeconds: Double { get }
     /// Stops audio and cancels synthesis.
     func stop()
     /// The current playback epoch (bumped by every stop).
     var playbackEpoch: Int { get }
+}
+
+extension SegmentSpeaker {
+    func finishPlayback() async { _ = await finishPlayback(until: nil) }
 }
 
 /// Removes `*stage directions*` from text bound for speech (M03), streaming. `*sighs*`, `*takes a breath*` are

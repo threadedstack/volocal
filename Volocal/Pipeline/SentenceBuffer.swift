@@ -12,6 +12,11 @@ final class SentenceBuffer {
     /// Maximum characters before forcing a split at nearest word boundary
     private let maxChars = 200
 
+    /// When set, a sentence longer than this is also split at its last clause boundary (`, ` or a dash) so each
+    /// synthesis call is short (a slow synthesizer then pauses briefly at clause boundaries instead of for seconds).
+    var clauseLimit: Int?
+    private static let minClauseChars = 24
+
     /// Add a token to the buffer. May trigger onSentenceReady if a sentence boundary is found.
     func append(_ token: String) {
         buffer += token
@@ -33,6 +38,8 @@ final class SentenceBuffer {
                 buffer = ""
             }
         }
+
+        if let limit = clauseLimit { splitAtClauses(limit: limit) }
 
         // Force split if buffer exceeds max length
         while buffer.count > maxChars {
@@ -73,6 +80,28 @@ final class SentenceBuffer {
     }
 
     // MARK: - Private
+
+    private func splitAtClauses(limit: Int) {
+        while buffer.count > limit {
+            var cut: String.Index?
+            var offset = 0
+            var i = buffer.startIndex
+            while i < buffer.endIndex, offset < limit {
+                let ch = buffer[i]
+                let next = buffer.index(after: i)
+                if offset >= Self.minClauseChars, next < buffer.endIndex,
+                   (ch == "," && buffer[next] == " ") || ch == "\u{2014}" || ch == "\u{2013}" {
+                    cut = i
+                }
+                i = next; offset += 1
+            }
+            guard let c = cut else { return }
+            let clause = String(buffer[buffer.startIndex...c]).trimmingCharacters(in: .whitespacesAndNewlines)
+            let rest = String(buffer[buffer.index(after: c)...]).trimmingCharacters(in: .whitespaces)
+            buffer = rest
+            if !clause.isEmpty { onSentenceReady?(clause) }
+        }
+    }
 
     private func findSentenceBoundary() -> Range<String.Index>? {
         for i in buffer.indices {
