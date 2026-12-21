@@ -139,6 +139,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
     private(set) var templateSelection: TemplateSelection?
     private var loadedPath: String?
     private var lastLoadOptions: LlamaLoadOptions?
+    /// The options the caller asked for, before the memory-warning n_ctx cap and the sentinel reduction. A reload
+    /// after a background unload starts from these, so a cleared cap restores the requested n_ctx.
+    private var lastRequestedOptions: LlamaLoadOptions?
     private var rebuildTask: Task<Void, Never>?
     /// Contexts rebuilt after a failed decode (harness/tests).
     private(set) var rebuildCount = 0
@@ -205,7 +208,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
     /// A bad verdict or a stale load sentinel makes the load retry ONCE with a smaller n_ctx/n_ubatch; a
     /// thrown error on the first trusted attempt is also retried once the same way. Untrusted files
     /// (imports) stay hard-blocked after 2 consecutive stale launches.
-    func loadModel(path: String, options: LlamaLoadOptions, trusted: Bool = true) async throws {
+    func loadModel(path: String, options: LlamaLoadOptions, trusted: Bool = true, isReload: Bool = false) async throws {
         loadGeneration += 1
         let myLoad = loadGeneration
         // Loads are serialized (never two weight sets resident): this one waits for every earlier load to
@@ -213,13 +216,13 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         let prev = loadTail
         let task = Task { () throws -> Void in
             _ = await prev?.result
-            try await self.performLoad(path: path, options: options, trusted: trusted, myLoad: myLoad)
+            try await self.performLoad(path: path, options: options, trusted: trusted, myLoad: myLoad, isReload: isReload)
         }
         loadTail = Task { _ = await task.result }
         try await task.value
     }
 
-    private func performLoad(path: String, options: LlamaLoadOptions, trusted: Bool, myLoad: Int) async throws {
+    private func performLoad(path: String, options: LlamaLoadOptions, trusted: Bool, myLoad: Int, isReload: Bool) async throws {
         guard myLoad == loadGeneration else {
             logger.info("[llm.local] load superseded before start path=\((path as NSString).lastPathComponent)")
             throw CancellationError()
@@ -285,6 +288,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         }
         llamaContext = created
         lastLoadOptions = opts
+        lastRequestedOptions = options
         if loadedPath != path { autoTemplate = true }   // a user-chosen preset belongs to the previous model
         ggufMeta = meta
         loadedPath = path
@@ -294,13 +298,13 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         lastLoadMs = (CFAbsoluteTimeGetCurrent() - loadStart) * 1000
         lastLoadFootprintMB = MemoryBudget.mb(MemoryBudget.footprint())
         let rec = llamaContext?.isRecurrent ?? false
-        await recordEstimate(path: path, context: created, footprintBase: footprintBase, metalCold: metalCold)
+        await recordEstimate(path: path, context: created, footprintBase: footprintBase, metalCold: metalCold, isReload: isReload)
         logger.info("[llm.local] load ms=\(String(format: "%.0f", lastLoadMs)) footprint=\(String(format: "%.0f", lastLoadFootprintMB)) arch=\(meta.arch) recurrent=\(rec) prefix_reuse=\(!rec) contexts=\(LlamaContext.liveContexts)")
     }
 
     /// `[mem] est= actual=`: the estimator (catalog-anchored, never the run-time measured override) against `phys_footprint` growth
     /// around `llama_init_from_model`.
-    private func recordEstimate(path: String, context: LlamaContext, footprintBase: UInt64, metalCold: Bool) async {
+    private func recordEstimate(path: String, context: LlamaContext, footprintBase: UInt64, metalCold: Bool, isReload: Bool) async {
         let r = context.loadReport
         var p = ContextInitParams()
         p.nCtx = r.nCtx; p.nBatch = r.nBatch; p.nUBatch = r.nUBatch
@@ -316,7 +320,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         let rep = LoadEstimateReport(estimateMB: MemoryBudget.mb(est.footprintBytes), actualMB: MemoryBudget.mb(actual),
                                      errorPercent: MemoryEstimator.errorPercent(estimateBytes: est.footprintBytes, actualBytes: actual),
                                      arch: geo?.arch ?? "?", source: est.source)
-        lastEstimate = rep
+        // A reload after a background unload maps weights that are still page-cache warm: its growth is not a
+        // load measurement, so it never replaces the estimate evidence of the real load.
+        if !isReload { lastEstimate = rep }
         logger.info("[mem] est=\(rep.estimateMB) actual=\(rep.actualMB) err=\(rep.errorPercent.map { String($0) } ?? "n/a")% arch=\(rep.arch) n_ctx=\(r.nCtx) n_ubatch=\(r.nUBatch) init_mb=\(r.measuredResidentMB) weights_mb=\(MemoryBudget.mb(est.weightsBytes))")
     }
 
@@ -437,16 +443,20 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         }
     }
 
+    /// A reload starts from what was asked for (the cap and the crash-reduction are re-applied by the load), never
+    /// from the already-capped options of the context that was parked.
+    nonisolated static func optionsForReload(requested: LlamaLoadOptions?, loaded: LlamaLoadOptions?) -> LlamaLoadOptions? { requested ?? loaded }
+
     /// Re-creates the context after a background unload; the elapsed ms (foreground to ready) is
     /// `[llm.local] reload ms=` and must stay within `reloadBudgetMs`.
     func reloadAfterBackground() {
-        guard parkedForBackground, reloadTask == nil, let path = loadedPath, let opts = lastLoadOptions else { return }
+        guard parkedForBackground, reloadTask == nil, let path = loadedPath, let opts = Self.optionsForReload(requested: lastRequestedOptions, loaded: lastLoadOptions) else { return }
         let t0 = CFAbsoluteTimeGetCurrent()
         onResidency?(.reloading)
         reloadTask = Task { @MainActor in
             defer { reloadTask = nil }
             do {
-                try await loadModel(path: path, options: opts)
+                try await loadModel(path: path, options: opts, isReload: true)
                 parkedForBackground = false
                 lastReloadMs = (CFAbsoluteTimeGetCurrent() - t0) * 1000
                 reloadCount += 1
