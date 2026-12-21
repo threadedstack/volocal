@@ -27,8 +27,7 @@ packages:
   llama-swift:
     path: vendor/llama.swift   # mattt/llama.swift 2.10549.0 + Simulator slice (scripts/llama-xcframework.sh)
   FluidAudio:
-    url: https://github.com/fikrikarim/FluidAudio.git
-    branch: main
+    path: vendor/FluidAudio   # fikrikarim/FluidAudio b0a3eee + PocketTTS compute units (CPU by default, `tts.cu` override)
   swift-jinja:
     url: https://github.com/huggingface/swift-jinja.git
     from: "3.0.0"

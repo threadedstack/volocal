@@ -89,6 +89,7 @@
 		9595744258C2683897D17578 /* SharedAudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F47F3DB48C0E4495EEF5445E /* SharedAudioEngine.swift */; };
 		97A65F05AE7878272BF3CD61 /* LocalProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21899541BA04E0434DC17490 /* LocalProviderTests.swift */; };
 		9A5B7347517E90E9A25E8390 /* LocalLlamaProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCAF921360FBAE1B5DC2DFB9 /* LocalLlamaProvider.swift */; };
+		9AFF0C663BDF4812693AF129 /* PlaybackLeadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C8A0BADEFA14F0EE583A15E /* PlaybackLeadTests.swift */; };
 		9B340A8893C6939273E949B4 /* HarnessSmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42764025F63B3B8F293AED07 /* HarnessSmokeTests.swift */; };
 		9E4EE9F5B101FFBA260F7CB1 /* ModelResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A3C003B5D7F3AE76445FF26 /* ModelResolver.swift */; };
 		9F342F5585260837F1A2F949 /* HarnessCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71A4982EC13E333359B03740 /* HarnessCommands.swift */; };
@@ -167,6 +168,7 @@
 		06C5B3D573D9EF475DD1019A /* HFModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HFModels.swift; sourceTree = "<group>"; };
 		073A87FD39687BABDF66EBE7 /* HarnessCommandsCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommandsCatalog.swift; sourceTree = "<group>"; };
 		07FBC8AE7A2BE8D2355C860A /* llama.swift */ = {isa = PBXFileReference; lastKnownFileType = folder; name = llama.swift; path = vendor/llama.swift; sourceTree = SOURCE_ROOT; };
+		0C8A0BADEFA14F0EE583A15E /* PlaybackLeadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackLeadTests.swift; sourceTree = "<group>"; };
 		0E2F5D7DAEC3D35F3D35D496 /* FileLogSink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileLogSink.swift; sourceTree = "<group>"; };
 		1071A681C4D8A5CC58B967D9 /* OfflineGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineGuard.swift; sourceTree = "<group>"; };
 		1718C22D1E26BF2CFE22894F /* RemoteDiagnosticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteDiagnosticsTests.swift; sourceTree = "<group>"; };
@@ -179,6 +181,7 @@
 		1D5A1F344A88C00A8AB37465 /* DownloadTransfer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadTransfer.swift; sourceTree = "<group>"; };
 		20EB70299CC997359FB30D82 /* ModelDownloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelDownloader.swift; sourceTree = "<group>"; };
 		21899541BA04E0434DC17490 /* LocalProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalProviderTests.swift; sourceTree = "<group>"; };
+		22F3D8E767307B1FEDAB6091 /* FluidAudio */ = {isa = PBXFileReference; lastKnownFileType = folder; name = FluidAudio; path = vendor/FluidAudio; sourceTree = SOURCE_ROOT; };
 		2315FEB668579CE9B2410109 /* LLMManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMManager.swift; sourceTree = "<group>"; };
 		233538D08FF701EFD1340AC7 /* HFClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HFClientTests.swift; sourceTree = "<group>"; };
 		242B2171A1236B62F7B9F3EC /* BargeGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BargeGate.swift; sourceTree = "<group>"; };
@@ -413,6 +416,7 @@
 				AF5965C4D6731DE3C2960885 /* MoodWiringTests.swift */,
 				95E59F6D918A63059C56EE17 /* OutputLevelTests.swift */,
 				E727782C6DE6D78407CA851C /* PersonaTests.swift */,
+				0C8A0BADEFA14F0EE583A15E /* PlaybackLeadTests.swift */,
 				32DD0905A3471083F61D7E88 /* PromptFitterTests.swift */,
 				1718C22D1E26BF2CFE22894F /* RemoteDiagnosticsTests.swift */,
 				54ADFA0DDEA0442CCC3D95B0 /* RemoteProviderTests.swift */,
@@ -486,6 +490,7 @@
 		6A6557F0F633AB37555311E5 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
+				22F3D8E767307B1FEDAB6091 /* FluidAudio */,
 				07FBC8AE7A2BE8D2355C860A /* llama.swift */,
 			);
 			name = Packages;
@@ -748,8 +753,8 @@
 			mainGroup = 5FCBF96685D02E8F557BB59C;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				F9BC54FADCF27BA2C5B3D25A /* XCRemoteSwiftPackageReference "FluidAudio" */,
 				A6BB25774582A5BCE05FFB2C /* XCRemoteSwiftPackageReference "swift-jinja" */,
+				9E545E7377C35601FE08B327 /* XCLocalSwiftPackageReference "vendor/FluidAudio" */,
 				B03EDCC10908FF0BC19C7808 /* XCLocalSwiftPackageReference "vendor/llama.swift" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -823,6 +828,7 @@
 				ABFCB28B1D40295C8EF4657A /* MoodWiringTests.swift in Sources */,
 				612ABC3608E07F03FB6F8356 /* OutputLevelTests.swift in Sources */,
 				C7CF83607FEBC21D771B5AE4 /* PersonaTests.swift in Sources */,
+				9AFF0C663BDF4812693AF129 /* PlaybackLeadTests.swift in Sources */,
 				744B342A58E16143F232F2BF /* PromptFitterTests.swift in Sources */,
 				621D4811BFB5B2A3D3498D3D /* RemoteDiagnosticsTests.swift in Sources */,
 				114B93093B47751F4D7DF613 /* RemoteProviderTests.swift in Sources */,
@@ -1446,6 +1452,10 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
+		9E545E7377C35601FE08B327 /* XCLocalSwiftPackageReference "vendor/FluidAudio" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = vendor/FluidAudio;
+		};
 		B03EDCC10908FF0BC19C7808 /* XCLocalSwiftPackageReference "vendor/llama.swift" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = vendor/llama.swift;
@@ -1461,14 +1471,6 @@
 				minimumVersion = 3.0.0;
 			};
 		};
-		F9BC54FADCF27BA2C5B3D25A /* XCRemoteSwiftPackageReference "FluidAudio" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/fikrikarim/FluidAudio.git";
-			requirement = {
-				branch = main;
-				kind = branch;
-			};
-		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -1478,7 +1480,6 @@
 		};
 		85D4C9D7DD1C1EDD76869C82 /* FluidAudio */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = F9BC54FADCF27BA2C5B3D25A /* XCRemoteSwiftPackageReference "FluidAudio" */;
 			productName = FluidAudio;
 		};
 		B9D7E2AB9B952350FA3187D6 /* Jinja */ = {

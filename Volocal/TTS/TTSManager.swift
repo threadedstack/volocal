@@ -35,6 +35,13 @@ final class TTSManager: ObservableObject {
     private var hasTrackedFirstInference = false
     var metrics: SystemMetrics?
 
+    /// Whether the LLM is decoding right now (synthesis is slower then; the two rates are tracked apart).
+    var isLLMBusy: () -> Bool = { false }
+    /// Measured synthesis speed (audio seconds per wall second, running average) with the LLM decoding and idle,
+    /// and measured speech length per character. Start values are deliberately pessimistic.
+    private(set) var rateBusy = 0.8, rateIdle = 1.0, secondsPerChar = 0.065
+    private static let rateMargin = 0.85
+
     /// Diagnostics (harness): real failures vs. failures swallowed because the app was inactive.
     private(set) var failureCount = 0
     private(set) var suppressedCount = 0
@@ -166,6 +173,11 @@ final class TTSManager: ObservableObject {
                 let genStart = CFAbsoluteTimeGetCurrent()
                 var chunkCount = 0
 
+                // Playback of a dry player starts only once the queued lead covers how far synthesis is expected
+                // to fall behind over the rest of the sentence (see `SharedAudioEngine.requiredLead`).
+                let busy = isLLMBusy()
+                let expected = Double(text.count) * secondsPerChar
+                reportOutlook(produced: 0, expected: expected, busy: busy, since: genStart)
                 sharedAudio.setGenerationActive(true)
                 defer { sharedAudio.setGenerationActive(false) }
                 let stream = try await engine.synthesizeStreaming(
@@ -195,7 +207,15 @@ final class TTSManager: ObservableObject {
                     }
                     audioSamples += frame.samples.count
                     source.feed(frame.samples)
+                    reportOutlook(produced: Double(audioSamples) / sharedAudio.ttsFormat.sampleRate, expected: expected, busy: busy, since: genStart)
                     sharedAudio.scheduleTTSBuffer(frame.samples)
+                }
+                let produced = Double(audioSamples) / sharedAudio.ttsFormat.sampleRate
+                if !Task.isCancelled, produced >= 1 {
+                    let rate = produced / max(CFAbsoluteTimeGetCurrent() - genStart, 0.001)
+                    if busy { rateBusy = (rateBusy + rate) / 2 } else { rateIdle = (rateIdle + rate) / 2 }
+                    secondsPerChar = (secondsPerChar + produced / Double(text.count)) / 2
+                    logger.info("[tts.rt] audioS=\(String(format: "%.2f", produced)) rate=\(String(format: "%.2f", rate)) llmBusy=\(busy)")
                 }
 
                 logger.info("speak generation done: \(chunkCount) chunks")
@@ -237,6 +257,15 @@ final class TTSManager: ObservableObject {
         await task.value
         lastSpoken = stats
         return stats
+    }
+
+    private func reportOutlook(produced: Double, expected: Double, busy: Bool, since genStart: CFAbsoluteTime) {
+        guard let sharedAudio else { return }
+        var rate = busy ? rateBusy : rateIdle
+        let wall = CFAbsoluteTimeGetCurrent() - genStart
+        if produced >= 1, wall > 0 { rate = min(rate, produced / wall) }
+        sharedAudio.setSynthesisOutlook(remaining: max(expected - produced, 1),
+                                        rate: rate * Self.rateMargin / max(sharedAudio.playbackRate, 0.1))
     }
 
     /// Waits until everything already scheduled has played, then clears `isSpeaking`. Pairs with

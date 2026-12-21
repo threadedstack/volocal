@@ -865,6 +865,7 @@ final class SharedAudioEngine: ObservableObject {
                 self.queuedSeconds = max(self.queuedSeconds - seconds, 0)
                 self.queuedBuffers = max(self.queuedBuffers - 1, 0)
                 if self.queuedBuffers == 0 {
+                    self.ranDryMidSpeech = self.generationActive
                     self.bridge.isSpeaking = false
                     self.lastSpeechEndAt = CFAbsoluteTimeGetCurrent()
                 }
@@ -873,33 +874,65 @@ final class SharedAudioEngine: ObservableObject {
         startIfLeadReached()
     }
 
-    // MARK: - Jitter buffer (synthesis slower than real time while the LLM decodes)
+    // MARK: - Playback lead (synthesis is not reliably faster than real time)
 
-    /// Seconds of audio that must be queued before (re)starting playback while synthesis is still running.
-    /// Grows by `holdStep` on every audible starvation (up to `holdMax`), reset by `stopPlayback()`.
-    private(set) var holdSeconds = 0.5
-    static let holdInitial = 0.5, holdStep = 0.5, holdMax = 2.5
+    /// Lead (queued seconds) a dry player needs before it may start so that playback cannot catch up with
+    /// synthesis before the sentence is done: with `remaining` seconds still to synthesize at `rate` audio
+    /// seconds per wall second, playback gains `remaining * (1/rate - 1)` on synthesis.
+    nonisolated static func requiredLead(remaining: Double, rate: Double) -> Double {
+        let r = max(rate, 0.2)
+        return min(max(remaining * (1 / r - 1), minLead), maxLead)
+    }
+    static let minLead = 0.3, maxLead = 6.0
+
+    /// Current start threshold (seconds of queued audio), from the outlook TTS reports with every chunk.
+    private(set) var holdSeconds = SharedAudioEngine.minLead
     private var queuedSeconds = 0.0
     private var generationActive = false
     private var rebuffering = false
+    /// Audible dropouts since `resetPlaybackStats()`: the player ran dry inside a sentence (`starvations`, the
+    /// stutter) or between two sentences (`sentencePauses`, heard as a pause), and the longest such silence.
     private(set) var starvations = 0
+    private(set) var sentencePauses = 0
+    private(set) var worstPauseSeconds = 0.0
+    private var chunksThisSentence = 0
+    private var pausedAt = 0.0
+    /// The queue emptied while a sentence was still being synthesized (a dropout), not at the end of a reply.
+    private var ranDryMidSpeech = false
+    func resetPlaybackStats() { starvations = 0; sentencePauses = 0; worstPauseSeconds = 0 }
 
-    /// TTS synthesis started/ended. While it runs, playback waits for `holdSeconds` of lead; when it ends,
+    /// TTS reports how much of the sentence is still to come and how fast it is being synthesized
+    /// (already divided by the playback rate and derated by the caller).
+    func setSynthesisOutlook(remaining: Double, rate: Double) {
+        holdSeconds = Self.requiredLead(remaining: remaining, rate: rate)
+    }
+
+    /// TTS synthesis started/ended. While it runs, a dry player waits for `holdSeconds` of lead; when it ends,
     /// whatever is queued plays out.
     func setGenerationActive(_ on: Bool) {
         generationActive = on
-        if !on, rebuffering { rebuffering = false; ensurePlayerPlaying() }
+        if on { chunksThisSentence = 0 }
+        if !on, rebuffering { resumeAfterHold() }
     }
 
-    /// Called before scheduling a chunk. Pauses a drained node (an underrun) so the next chunks accumulate.
+    /// Called before scheduling a chunk. Pauses a drained node (an underrun) so the next chunks accumulate
+    /// into one clean restart instead of playing out chunk by chunk with a gap after each.
     private func beginHoldIfDry() {
         guard generationActive, !rebuffering, queuedBuffers == 0 else { return }
         if let node = playerNode, node.isPlaying {
-            starvations += 1
-            holdSeconds = min(holdSeconds + Self.holdStep, Self.holdMax)
+            if ranDryMidSpeech {
+                if chunksThisSentence > 0 { starvations += 1 } else { sentencePauses += 1 }
+                pausedAt = lastSpeechEndAt
+            }
             node.pause()
         }
         rebuffering = true
+    }
+
+    private func resumeAfterHold() {
+        rebuffering = false
+        if pausedAt > 0 { worstPauseSeconds = max(worstPauseSeconds, CFAbsoluteTimeGetCurrent() - pausedAt); pausedAt = 0 }
+        ensurePlayerPlaying()
     }
 
     // MARK: - PCM capture (diagnostics)
@@ -921,9 +954,9 @@ final class SharedAudioEngine: ObservableObject {
 
     /// Starts playback unless synthesis is still running and the lead is below the hold target.
     private func startIfLeadReached() {
-        if generationActive, queuedSeconds < holdSeconds { rebuffering = true; return }
-        rebuffering = false
-        ensurePlayerPlaying()
+        chunksThisSentence += 1
+        if rebuffering, generationActive, queuedSeconds < holdSeconds { return }
+        resumeAfterHold()
     }
 
     /// Stop all TTS playback immediately. Never calls `play()` (that raises an NSException on a stopped
@@ -938,8 +971,9 @@ final class SharedAudioEngine: ObservableObject {
         queuedBuffers = 0
         queuedSeconds = 0
         rebuffering = false
+        pausedAt = 0
         generationActive = false
-        holdSeconds = Self.holdInitial
+        holdSeconds = Self.minLead
         estimatedPlaybackEnd = 0
         bridge.isSpeaking = false
     }
@@ -951,7 +985,7 @@ final class SharedAudioEngine: ObservableObject {
         while queuedBuffers > 0, playbackEpoch == epoch {
             try? await Task.sleep(for: .milliseconds(20))
             if Task.isCancelled { break }
-            if CFAbsoluteTimeGetCurrent() > estimatedPlaybackEnd + 1.0 + holdSeconds, queuedBuffers > 0, playbackEpoch == epoch {
+            if CFAbsoluteTimeGetCurrent() > estimatedPlaybackEnd + 1.0 + Self.maxLead, queuedBuffers > 0, playbackEpoch == epoch {
                 logger.warning("[audio] playback watchdog fired queued=\(queuedBuffers)")
                 stopPlayback()   // bumps the epoch so late completions of dropped buffers are ignored
                 break

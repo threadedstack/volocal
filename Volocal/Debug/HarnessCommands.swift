@@ -779,6 +779,7 @@ enum HarnessCommands {
             let a = pipeline.sharedAudio
             pipeline.debugSerialTTS = (args["serial"] as? Bool) ?? false
             a.startCapture()
+            a.resetPlaybackStats()
             let t0 = CFAbsoluteTimeGetCurrent()
             if let q = args["llm"] as? String {
                 pipeline.debugInjectUtterance(q)
@@ -801,13 +802,6 @@ enum HarnessCommands {
                 gaps.append((cap.chunks[i].t - cap.chunks[i - 1].t) - Double(cap.chunks[i - 1].n) / sr)
             }
             let underruns = gaps.filter { $0 > 0.01 }
-            // Playback-level starvation: a simulated playhead; a chunk arriving after the queued audio ended is an audible gap.
-            var playEnd = 0.0, starved = 0, starvedS = 0.0, worst = 0.0, firstLead = 0.0
-            for (i, c) in cap.chunks.enumerated() {
-                if i == 0 { playEnd = c.t; firstLead = 0 }
-                if c.t > playEnd + 0.005 { starved += 1; starvedS += c.t - playEnd; worst = max(worst, c.t - playEnd); playEnd = c.t }
-                playEnd += Double(c.n) / sr
-            }
             let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("harness/outbox")
             let url = dir.appendingPathComponent("tts_capture.wav")
             if let fmt = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: sr, channels: 1, interleaved: false),
@@ -819,7 +813,8 @@ enum HarnessCommands {
                 try f.write(from: buf)
             }
             return ["wallS": wall, "pcmSamples": cap.pcm.count, "audioS": Double(cap.pcm.count) / sr, "chunks": cap.chunks.count,
-                    "peak": peak, "clipped": clipped, "underruns": underruns.count, "starvations": a.starvations, "holdS": a.holdSeconds, "starvedGaps": starved, "starvedS": starvedS, "worstStarveMs": worst * 1000,
+                    "peak": peak, "clipped": clipped, "underruns": underruns.count, "starvations": a.starvations, "sentencePauses": a.sentencePauses, "worstPauseMs": a.worstPauseSeconds * 1000,
+                    "firstAudioMs": ((cap.chunks.first?.t ?? t0) - t0) * 1000, "rateBusy": pipeline.ttsManager.rateBusy, "rateIdle": pipeline.ttsManager.rateIdle,
                     "maxGapMs": (gaps.max() ?? 0) * 1000, "sumGapS": underruns.reduce(0, +), "sr": sr] as [String: Any]
         }
         h.registerState("tts") {

@@ -110,6 +110,7 @@ final class VoicePipeline: ObservableObject {
         // Inject shared audio into managers
         sttManager.sharedAudio = sharedAudio
         ttsManager.sharedAudio = sharedAudio
+        ttsManager.isLLMBusy = { [weak self] in self?.llmManager.local.isGenerating ?? false }
 
         loadingStatus = "Loading speech recognition..."
         metrics?.beginTracking("STT (Parakeet EOU)")
