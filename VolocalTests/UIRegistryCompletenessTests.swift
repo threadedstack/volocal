@@ -68,11 +68,19 @@ final class UIRegistryCompletenessTests: XCTestCase {
         let list = AnyView(PersonaListView(store: store))
         let editBuiltIn = AnyView(NavigationStack { PersonaEditorView(personaID: Persona.defaultID, store: store) })
         let editUser = AnyView(NavigationStack { PersonaEditorView(personaID: user.id, store: store) })
+        // D04: the models list with a temp store and one seeded record (its delete control), the import controls.
+        let modelsRoot = FileManager.default.temporaryDirectory.appendingPathComponent("ui-models-\(UUID().uuidString)")
+        let modelStore = LocalModelStore(files: ModelFileStore(root: modelsRoot), file: modelsRoot.appendingPathComponent("m.json"),
+                                         readMeta: { _, _ in throw GGUFError.badMagic }, cachedMeta: { _ in nil }, forgetActive: { _ in })
+        modelStore.seedForTests(ModelRecord(id: "local/ui.gguf", origin: .local, displayName: "UI", relativePath: "local/ui.gguf", sizeBytes: 1,
+                                            params: nil, chatTemplateID: nil, ggufMeta: nil, addedAt: Date()))
+        let modelsScreen = AnyView(NavigationStack { ImportModelView(store: modelStore) })
         // S01: the settings drawer shell (done, tab strip) on the Persona tab, which also hosts the embedded persona list.
         SettingsSheetState.shared.tab = .persona
         let settingsView = AnyView(SettingsRootView())
         return [(["Volocal/Models/OnboardingView.swift"], onboarding),
                 (["Volocal/Settings/SettingsRootView.swift"], settingsView),
+                (["Volocal/Settings/ImportModelView.swift"], modelsScreen),
                 (["Volocal/Settings/PersonaListView.swift"], list),
                 (["Volocal/Settings/PersonaEditorView.swift"], editBuiltIn),
                 (["Volocal/Settings/PersonaEditorView.swift"], editUser),

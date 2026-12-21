@@ -10,6 +10,10 @@ enum HarnessCommandsCatalog {
         h.register("list_models") { args in
             let profile = DeviceTierClassifier.current()
             var out = profile.json
+            let store = LocalModelStore.shared
+            store.refresh()
+            if (args["meta"] as? Bool) == true { await store.fillMetadata() }
+            out["local"] = store.json
             guard (args["catalog"] as? Bool) == true else { return out }
             let wantRefresh = (args["refresh"] as? Bool) ?? SettingsStore.shared.catalogRefresh
             let catalog = await ModelCatalog.resolve(refreshEnabled: wantRefresh, tier: profile.tier)

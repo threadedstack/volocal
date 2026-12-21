@@ -20,6 +20,7 @@ struct PersonaListView: View {
     @State private var message: String?
     /// Hosted inside the settings drawer's Persona tab: the drawer owns Done.
     private let embedded: Bool
+    @State private var showModels = false
 
     init(store: PersonaStore = .shared, embedded: Bool = false) { self.store = store; self.embedded = embedded }
 
@@ -49,8 +50,11 @@ struct PersonaListView: View {
                 if let message {
                     Text(message).font(.footnote).foregroundStyle(.red).accessibilityIdentifier("persona.message")
                 }
+                Button { showModels = true } label: { Label("Local models", systemImage: "internaldrive") }
+                    .harnessControl(id: "persona.models") { showModels = true }
             }
             .navigationTitle("Personas")
+            .navigationDestination(isPresented: $showModels) { ImportModelView() }
             .navigationDestination(item: $sheet.editing) { id in PersonaEditorView(personaID: id, store: store) }
             .toolbar {
                 if !embedded {

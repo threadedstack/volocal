@@ -226,6 +226,7 @@ case "$sub" in
   state) cmd state ;;
   shot) shot "$@" ;;
   logs) logs "$@" ;;
+  push) copy_to "$1" "$2" && echo "$2" ;;   # local file -> path inside the app container (device or Simulator)
   pull) copy_from "$1" "$2" && echo "$2" ;;
   test) runtests "$@" ;;
   *) sed -n 2,15p "$0"; exit 1 ;;
