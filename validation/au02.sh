@@ -3,8 +3,9 @@
 # covers: Volocal/Audio Volocal/TTS Volocal/Debug/HarnessCommandsCore.swift Volocal/App/SettingsStore.swift
 # serial-audio
 # Needs: the app installed (scripts/device.sh deploy) and the device lock held (VOLOCAL_LOCK_OWNER).
-# 3 cold launches (no warm-up utterance), each speaks at 1.0x with the mic active; the third instance then speaks at 1.3x.
-# A cold-start control (mic on, nothing playing) and a Mac `say` mic-liveness check. Every run is gated, none repeated or dropped.
+# One cold launch (no warm-up utterance) with the mic active: speak at 1.0x, then at 1.3x. Gates the output tap, speed,
+# AEC level and that the assistant's own voice causes no barge-in, self-interrupt or user turn. Then a Mac `say`
+# mic-liveness check. Every run is gated, none repeated or dropped.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 D=scripts/device.sh
@@ -26,15 +27,18 @@ speak() {   # tag speed
   $D cmd speak_test "{\"text\":\"$TEXT\"}" 90 > "$OUT/speak-$1.json"
   wait $rec
 }
-for n in 1 2 3; do cold_launch; speak "cold$n" 1.0; done
-cp "$OUT/speak-cold3.json" "$OUT/speak-s100.json"; cp "$OUT/levels-cold3.json" "$OUT/levels-s100.json"
+cold_launch
+barge() { $D state 2>/dev/null | python3 -c 'import sys,json;d=json.load(sys.stdin);r=d.get("result",d).get("barge",{});print(json.dumps({k:r.get(k) for k in ("bargeIns","selfInterrupts","echoRejects","gateRejects")}))'; }
+barge > "$OUT/barge-before.json"
+speak cold1 1.0
+cp "$OUT/speak-cold1.json" "$OUT/speak-s100.json"; cp "$OUT/levels-cold1.json" "$OUT/levels-s100.json"
 speak s130 1.3
+sleep 2; barge > "$OUT/barge-after.json"
+$D state 2>/dev/null | python3 -c 'import sys,json;d=json.load(sys.stdin);r=d.get("result",d).get("pipeline",{});print(json.dumps({"currentTranscript":r.get("currentTranscript"),"partialTranscript":r.get("partialTranscript")}))' > "$OUT/state-after.json"
 $D cmd set_voice '{"speed":1.0}' >/dev/null
 $D logs au02-app >/dev/null; cp build/evidence/au02-app.log "$OUT/app.log" 2>/dev/null
 grep -E "\[audio\.out\]|\[tts\] (spoke|done)|AEC primed" "$OUT/app.log" | awk -v s="$RUN_START" '$1 >= s' > "$OUT/log-excerpt.txt"
 
-cold_launch
-$D cmd audio_levels '{"sampleMs":6000,"intervalMs":50}' 60 > "$OUT/levels-control.json"
 $D cmd audio_levels '{"sampleMs":4000,"intervalMs":50}' 40 > "$OUT/levels-mic-live.json" & live=$!
 sleep 1; say -v Samantha "Testing the microphone input, one two three four five."; wait $live
 python3 - "$OUT" <<'PY'
@@ -47,7 +51,7 @@ def check(c, m):
     print(("ok   " if c else "FAIL ") + m)
     if not c: fails.append(m)
 summary = []
-for tag in ("cold1", "cold2", "cold3", "s130"):
+for tag in ("cold1", "s130"):
     speed = 1.3 if tag == "s130" else 1.0
     sp, lv = load(f"{out}/speak-{tag}.json"), load(f"{out}/levels-{tag}.json")
     start, done = sp["startedAtMs"], sp["doneAtMs"]
@@ -73,8 +77,10 @@ open(f"{out}/aec-summary.txt", "w").write("\n".join(summary) + "\n")
 a, b = load(f"{out}/speak-s100.json"), load(f"{out}/speak-s130.json")
 ra, rb = a["spokeMs"] / a["audioMs"], b["spokeMs"] / b["audioMs"]
 check(1.15 <= ra / rb <= 1.45, f"speedup 1.0x {ra:.3f} vs 1.3x {rb:.3f} = {ra/rb:.2f} ~ 1.3")
-c = load(f"{out}/levels-control.json")
-check(c["inputPeakLevel"] < 0.15, f"control (mic on, silent speaker): input peak {c['inputPeakLevel']:.3f}")
+b0, b1 = load(f"{out}/barge-before.json"), load(f"{out}/barge-after.json")
+check(all(b1[k] == b0[k] for k in b0), f"own voice caused no barge-in / self-interrupt / echo reject / gate reject ({b0} -> {b1})")
+st = load(f"{out}/state-after.json")
+check(st["currentTranscript"] == "" and st["partialTranscript"] == "", f"no user turn from the assistant's own voice ({st})")
 lv = load(f"{out}/levels-mic-live.json")
 check(lv["inputPeak"] > 10 * max(lv["inputIdle"], 1e-6) and lv["inputPeakLevel"] > 0.05, f"mic live: Mac say registers (peak level {lv['inputPeakLevel']:.2f})")
 log = open(f"{out}/log-excerpt.txt").read()

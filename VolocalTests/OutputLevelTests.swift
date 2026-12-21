@@ -3,6 +3,7 @@ import AVFoundation
 @testable import Volocal
 
 /// AU02: output RMS meter fed by the output tap, and the TTS playback-rate bounds.
+// target: sim
 final class OutputLevelTests: XCTestCase {
     private func block(_ frames: Int, amp: Float, freq: Double = 440, rate: Double = 48_000) -> [Float] {
         (0..<frames).map { amp * Float(sin(2 * Double.pi * freq * Double($0) / rate)) }
