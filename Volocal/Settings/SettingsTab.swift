@@ -51,6 +51,7 @@ final class SettingsSheetState: ObservableObject {
 
     func open(_ tab: SettingsTab? = nil) {
         if let tab { self.tab = tab }
+        if tab == .brain { BrainSettingsModel.shared.page = .main }
         isPresented = true
         VLog.logger("ui").info("[ui] settings open tab=\(self.tab.rawValue)")
     }
@@ -58,6 +59,7 @@ final class SettingsSheetState: ObservableObject {
     func close() {
         isPresented = false
         PersonaSheetState.shared.editing = nil
+        BrainSettingsModel.shared.page = .main
         VLog.logger("ui").info("[ui] settings closed")
     }
 }

@@ -571,21 +571,29 @@ enum HarnessCommands {
         }
         h.register("last_prompt") { _ in ["lastPrompt": pipeline.llmManager.local.lastPrompt] }
         h.register("render_prompt") { args in
-            let id = (args["templateId"] as? String) ?? ChatTemplates.defaultID
+            // `preview: true` (S02): the sample conversation of the Brain tab through the template and thinking mode in force now,
+            // the text the screen shows as `brain.template.preview`.
+            let live = (args["preview"] as? Bool) == true
+            let id = live ? pipeline.llmManager.local.template.id : (args["templateId"] as? String) ?? ChatTemplates.defaultID
             let t: ChatTemplate
-            if id == ChatTemplates.ggufID || id == "auto" {   // A04b: the loaded model's GGUF-derived template
+            if live {
+                t = pipeline.llmManager.local.template
+            } else if id == ChatTemplates.ggufID || id == "auto" {   // A04b: the loaded model's GGUF-derived template
                 guard let sel = pipeline.llmManager.local.templateSelection else { throw HarnessError("no GGUF template selected (model not loaded)") }
                 t = sel.template
             } else {
                 guard let p = ChatTemplates.preset(id) else { throw HarnessError("unknown template \(id)") }
                 t = p
             }
-            let mode = ThinkingMode(rawValue: (args["thinking"] as? String) ?? "off") ?? .off
+            let mode = live ? pipeline.llmManager.local.thinking : ThinkingMode(rawValue: (args["thinking"] as? String) ?? "off") ?? .off
             let raw = (args["messages"] as? [[String: Any]]) ?? []
-            let msgs: [ChatMessage] = try raw.map { m in
-                guard let r = (m["role"] as? String).flatMap(ChatMessage.Role.init(rawValue:)), let c = m["content"] as? String
-                else { throw HarnessError("bad message \(m)") }
-                return ChatMessage(role: r, content: c)
+            var msgs = BrainSettingsModel.previewMessages
+            if !live {
+                msgs = try raw.map { m in
+                    guard let r = (m["role"] as? String).flatMap(ChatMessage.Role.init(rawValue:)), let c = m["content"] as? String
+                    else { throw HarnessError("bad message \(m)") }
+                    return ChatMessage(role: r, content: c)
+                }
             }
             let prompt = t.render(msgs, addGenerationPrompt: (args["addGenerationPrompt"] as? Bool) ?? true,
                                   thinking: mode, continueFinalAssistant: (args["continueFinalAssistant"] as? Bool) ?? false)

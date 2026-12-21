@@ -93,7 +93,11 @@ final class UIActionRegistry {
     }
 
     func tree() -> [[String: Any]] {
-        entries.keys.sorted().map { ["id": $0, "kind": entries[$0]!.kind, "enabled": entries[$0]!.enabled, "invocations": invocations[$0] ?? 0] }
+        entries.keys.sorted().map { id -> [String: Any] in
+            var o: [String: Any] = ["id": id, "kind": entries[id]!.kind, "enabled": entries[id]!.enabled, "invocations": invocations[id] ?? 0]
+            if let t = entries[id]!.text { o["value"] = t.wrappedValue }   // what a text control (or a read-only preview) shows now
+            return o
+        }
     }
 }
 #endif

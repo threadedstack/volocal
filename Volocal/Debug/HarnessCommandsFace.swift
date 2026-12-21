@@ -95,6 +95,7 @@ enum HarnessCommandsFace {
                     "chip": RouteStatus.shared.chipLabel(mode: SettingsStore.shared.llm.mode),
                     "route": RouteStatus.shared.kind.rawValue,
                     "remote": RemoteSettingsModel.shared.json,
+                    "brain": BrainSettingsModel.shared.json,
                     "statusDot": RouteStatus.shared.kind != .ok || pipeline.metrics?.thermalState == .serious
                         || pipeline.metrics?.thermalState == .critical,
                     "backgroundCount": SceneTracker.shared.backgroundCount,
@@ -114,6 +115,15 @@ enum HarnessCommandsFace {
             s.open(tab)
             try? await Task.sleep(nanoseconds: 800_000_000)
             return ["ok": true, "presented": s.isPresented, "tab": s.tab.rawValue] as [String: Any]
+        }
+        // `brain_scroll{to}`: scrolls the Brain tab to a section (mode|model|context|sampling|template) for screenshots.
+        h.register("brain_scroll") { args in
+            guard let to = args["to"] as? String, BrainSettingsModel.sectionIDs.contains(to) else {
+                throw HarnessError("brain_scroll needs to: \(BrainSettingsModel.sectionIDs.joined(separator: "|"))")
+            }
+            BrainSettingsModel.shared.scrollTarget = to
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            return ["ok": true, "to": to] as [String: Any]
         }
         h.register("close_settings") { _ in
             SettingsSheetState.shared.close()

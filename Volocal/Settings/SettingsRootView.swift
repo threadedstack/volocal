@@ -56,6 +56,7 @@ struct SettingsRootView: View {
 
     @ViewBuilder private var content: some View {
         switch state.tab {
+        case .brain: BrainSettingsView()
         case .persona: PersonaListView()
         case .voice: VoiceSettingsView()
         case .remote: RemoteSettingsView()
