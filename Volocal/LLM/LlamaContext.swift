@@ -238,6 +238,8 @@ actor LlamaContext {
     private var model: OpaquePointer
     private var context: OpaquePointer?
     private var vocab: OpaquePointer
+    /// The same vocab for `tokenCountNow`: read-only after init and valid while this actor is alive.
+    nonisolated(unsafe) private let tokenizerVocab: OpaquePointer
     private var sampling: UnsafeMutablePointer<llama_sampler>?
     private var batch: llama_batch
     private let batchCapacity: Int
@@ -439,6 +441,7 @@ actor LlamaContext {
         self.loadReport = report
         self.batch = llama_batch_init(Int32(nBatch), 0, 1)
         self.vocab = llama_model_get_vocab(model)
+        self.tokenizerVocab = llama_model_get_vocab(model)
         if let context {
             // Cooperative abort on the CPU path; the between-chunk checks are the guaranteed mechanism.
             llama_set_abort_callback(context, { data in
@@ -551,6 +554,12 @@ actor LlamaContext {
     }
 
     // MARK: Tokenization
+
+    /// `tokenCount` without waiting for the actor: tokenizing only reads the vocab, so a persona save or editor count
+    /// is answered at once even while a prefill/decode (synchronous inside the actor) is running.
+    nonisolated func tokenCountNow(_ text: String) -> Int {
+        Self.tokenize(tokenizerVocab, text, addSpecial: false).count
+    }
 
     /// Number of tokens `text` encodes to (special tokens parsed, no BOS), 0 for empty text.
     func tokenCount(_ text: String) -> Int {

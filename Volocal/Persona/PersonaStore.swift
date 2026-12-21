@@ -125,7 +125,7 @@ final class PersonaStore: ObservableObject {
 
     /// Token count with the loaded tokenizer; without a model a conservative 1 token per 3 characters.
     func countTokens(_ text: String) async -> Int {
-        if let c = llm?.local.context { return await c.tokenCount(text) }
+        if let c = llm?.local.context { return c.tokenCountNow(text) }   // never queued behind a running generation
         return (text.count + 2) / 3
     }
 

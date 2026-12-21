@@ -483,6 +483,18 @@ final class GGUFMetadataModelTests: XCTestCase {
         XCTAssertEqual(withPrefill, base + "<think>\n\n</think>\n\n<mood:happy>")
     }
 
+    /// The persona save/editor count must not queue behind the actor (a running prefill/decode would make `persona_crud` time out).
+    func testTokenCountNowMatchesTheActorCountWithoutWaiting() async throws {
+        let path = try XCTUnwrap(ModelRegistry.llmModelPath)
+        var o = LlamaLoadOptions(); o.vocabOnly = true
+        let ctx = try LlamaContext.create(path: path, options: o)
+        let text = String(repeating: "lorem ipsum dolor ", count: 400)
+        let now = ctx.tokenCountNow(text)   // synchronous: no await
+        let viaActor = await ctx.tokenCount(text)
+        XCTAssertGreaterThan(now, 500)
+        XCTAssertEqual(now, viaActor)
+    }
+
     func testSelectionPicksJinjaForQwen35AndVerifiesMarkers() async throws {
         let path = try XCTUnwrap(ModelRegistry.llmModelPath)
         let m = try store().metadata(path: path)
