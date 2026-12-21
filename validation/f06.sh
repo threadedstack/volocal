@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # F06 on-device validation: after load the root is the bare face; tap toggles the drawer (mic, chip, Settings,
 # transcript, metrics); status dot only when degraded; transcript overlay is opt-in; scene counters and keepAwake
-# switch on background/foreground; keep-awake is on (idle timer disabled) so the screen cannot auto-lock; the long idle run is X02's soak.
+# switch on background/foreground; keep-awake is on (idle timer disabled) so the screen cannot auto-lock.
 # covers: Volocal/App Volocal/Pipeline/PipelineView.swift Volocal/Pipeline/TranscriptModel.swift Volocal/Debug/MetricsOverlay.swift Volocal/Debug/HarnessCommandsFace.swift
 # serial-audio
 # Needs the device lock (VOLOCAL_LOCK_OWNER). Evidence -> docs/ai/evidence/F06/.
@@ -96,7 +96,6 @@ print(("PASS " if ok else "FAIL ")+"log: scene background, keepAwake=off, scene 
 PY
 
 # Keep-awake: the idle timer is off, so Auto-Lock cannot fire; the device is unlocked and the app answers.
-# (The long idle run itself is X02's soak, the one duration test the plan requires.)
 $D lockstate > "$EV/11-lockstate-after.txt" 2>&1
 grep -q unlocked "$EV/11-lockstate-after.txt" && echo "PASS device unlocked with the app on screen" || { echo "FAIL device locked"; fail=1; }
 c 11-ping ping '{}' 60

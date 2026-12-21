@@ -28,10 +28,9 @@ scripts/device.sh ensure >&2 || { echo "VALIDATION: cannot launch the app on the
 conc=(); serial=()
 for c in $stale; do n="${c#val:}"; grep -q '^# serial-audio' "validation/$n.sh" && serial+=("$n") || conc+=("$n"); done
 RC="$(mktemp -d)"
-# Each script gets VALIDATION_BUDGET_S seconds (default 600); over = FAIL. Only a plan-mandated duration
-# test (header '# long-run: <plan reason>', e.g. the X02 soak) is exempt.
+# Each script gets VALIDATION_BUDGET_S seconds (default 600); over = FAIL.
 BUDGET="${VALIDATION_BUDGET_S:-600}"
-run() { local t0=$SECONDS b="$BUDGET"; grep -q '^# long-run:' "validation/$1.sh" && b=0; env $(grep -q 'set_thermal\|^# real-thermal' "validation/$1.sh" || echo VOLOCAL_THERMAL=nominal) timeout -k 10 "$b" bash "validation/$1.sh" > "build/evidence/validation-runs/$1.log" 2>&1; local rc=$?
+run() { local t0=$SECONDS b="$BUDGET"; env $(grep -q 'set_thermal\|^# real-thermal' "validation/$1.sh" || echo VOLOCAL_THERMAL=nominal) timeout -k 10 "$b" bash "validation/$1.sh" > "build/evidence/validation-runs/$1.log" 2>&1; local rc=$?
   [ $rc = 124 ] && echo "OVER BUDGET: exceeded ${b}s" >> "build/evidence/validation-runs/$1.log"
   # A pass is recorded the moment the check finishes, so an interrupted session never loses it.
   [ $rc = 0 ] && python3 scripts/checks.py record ${rec[@]+"${rec[@]}"} "val:$1" >/dev/null
