@@ -80,22 +80,11 @@ final class UIRegistryCompletenessTests: XCTestCase {
         let settingsView = AnyView(SettingsRootView())
         // S04: the Remote tab's own screen (the key field, test, fetch, timeout, server type, model rows).
         let remoteView = AnyView(RemoteSettingsView(model: remoteModelWithRows()))
-        // S05: the Voice tab with every voice on disk (select/preview) and with none (download).
-        let withVoices = VoiceController()
-        withVoices.onDiskProvider = { TTSManager.voiceNames }
-        withVoices.refresh()
-        let noVoices = VoiceController()
-        noVoices.onDiskProvider = { [] }
-        noVoices.refresh()
-        let voiceOn = AnyView(VoiceSettingsView(voices: withVoices))
-        let voiceOff = AnyView(VoiceSettingsView(voices: noVoices))
         // F07: the mood gallery (Play all, Done, intensity, one tile per mood).
         let gallery = AnyView(MoodGalleryView())
         return [(["Volocal/Models/OnboardingView.swift"], onboarding),
                 (["Volocal/Settings/MoodGalleryView.swift"], gallery),
                 (["Volocal/Settings/RemoteSettingsView.swift"], remoteView),
-                (["Volocal/Settings/VoiceSettingsView.swift"], voiceOn),
-                (["Volocal/Settings/VoiceSettingsView.swift"], voiceOff),
                 (["Volocal/Settings/SettingsRootView.swift"], settingsView),
                 (["Volocal/Settings/ImportModelView.swift"], modelsScreen),
                 (["Volocal/Settings/PersonaListView.swift"], list),

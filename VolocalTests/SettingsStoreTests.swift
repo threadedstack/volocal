@@ -107,7 +107,7 @@ final class SettingsStoreTests: XCTestCase {
         let v1: [String: Any] = ["schemaVersion": 1, "face": ["accentHex": "#00FF00"], "voice": ["speed": 0.8]]
         try JSONSerialization.data(withJSONObject: v1).write(to: f.file)
         let s = store(f)
-        XCTAssertEqual(s.migratedFrom, 1)   // v1 to v2 (S05: unapplied eou default)
+        XCTAssertNil(s.migratedFrom)
         XCTAssertEqual(s.face.accentHex, "#00FF00")
         XCTAssertTrue(s.face.idleMotion, "missing field takes its default")
         XCTAssertEqual(s.voice.speed, 0.8)

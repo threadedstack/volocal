@@ -34,11 +34,6 @@ final class STTManager: ObservableObject {
     weak var sharedAudio: SharedAudioEngine?
 
     private var asrManager: StreamingEouAsrManager?
-    /// End-of-utterance silence (ms) before an utterance is final (S05). `StreamingEouAsrManager.eouDebounceMs` is a
-    /// public var the streaming loop re-reads on every chunk, so a change applies live (`setEouDebounce`).
-    private(set) var eouDebounceMs = VoiceSettings().eouDebounceMs
-    /// Utterances finalized by an end-of-utterance since launch (harness `state.voice.eouCount`).
-    private(set) var eouCount = 0
     private var hasFiredSpeechDetected = false
     private var isStopping = false
 
@@ -68,7 +63,7 @@ final class STTManager: ObservableObject {
                 logger.info("Parakeet EOU models downloaded")
             }
 
-            let manager = StreamingEouAsrManager(chunkSize: .ms320, eouDebounceMs: eouDebounceMs)
+            let manager = StreamingEouAsrManager(chunkSize: .ms320, eouDebounceMs: 300)
 
             await manager.setPartialCallback { [weak self] text in
                 Task { @MainActor in
@@ -86,7 +81,6 @@ final class STTManager: ObservableObject {
                     guard let self, !self.isStopping else { return }
                     let finalText = text.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !finalText.isEmpty else { return }
-                    self.eouCount += 1
                     logger.info("[stt] eou text=\(finalText)")
                     self.transcript = finalText
                     self.partialResult = ""
@@ -100,21 +94,11 @@ final class STTManager: ObservableObject {
             logger.info("Loading Parakeet EOU models from \(modelDir.path)...")
             try await manager.loadModels(modelDir: modelDir)
             self.asrManager = manager
-            logger.info("[stt] eou debounce=\(eouDebounceMs)ms")
             logger.info("Parakeet EOU ready")
         } catch {
             self.error = "STT init failed: \(error.localizedDescription)"
             logger.error("STT init failed: \(error.localizedDescription)")
         }
-    }
-
-    /// Sets the end-of-utterance silence live (clamped to the settings range). Before the ASR is loaded it only
-    /// records the value, which the manager is then created with.
-    func setEouDebounce(_ ms: Int) async {
-        let v = min(max(ms, VoiceSettings.eouRange.lowerBound), VoiceSettings.eouRange.upperBound)
-        eouDebounceMs = v
-        await asrManager?.applyEouDebounce(v)
-        logger.info("[stt] eou debounce=\(v)ms")
     }
 
     /// One partial transcript: first-partial callback once per utterance, then the barge-in word criterion.
@@ -246,9 +230,4 @@ struct EouAsrAdapter: AsrProcessing {
     func reset() async {
         await manager.reset()
     }
-}
-
-extension StreamingEouAsrManager {
-    /// Actor-isolated setter for the public `eouDebounceMs` (an actor's properties cannot be assigned from outside).
-    func applyEouDebounce(_ ms: Int) { eouDebounceMs = ms }
 }
