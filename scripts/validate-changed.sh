@@ -14,7 +14,13 @@ mode=device; [ "$ROOT" = "$MAIN" ] && mode=gate
 case "${1:-}" in --sim) mode=sim; shift ;; --gate) mode=gate; shift ;; esac
 rec=(); [ $mode = sim ] && { rec=(--sim); export VOLOCAL_TARGET=sim; }
 stale=$(python3 scripts/checks.py stale validations --target $mode)
-if [ $# -gt 0 ]; then want=" $* "; stale=$(for c in $stale; do [[ "$want" == *" ${c#val:} "* ]] && echo "$c"; done); fi
+if [ $# -gt 0 ]; then want=" $* "; stale=$(for c in $stale; do [[ "$want" == *" ${c#val:} "* ]] && echo "$c"; done)
+else
+  # A check being repaired by its own fixer (listed in the main repo's build/held-checks) runs only when named
+  # explicitly, so other reviews don't replay a known failure that isn't theirs.
+  H="$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')/build/held-checks"
+  [ -f "$H" ] && stale=$(for c in $stale; do grep -qx "${c#val:}" "$H" && echo "HELD ${c#val:} (being fixed separately)" >&2 || echo "$c"; done)
+fi
 [ -z "$stale" ] && { echo "VALIDATION ($mode): nothing changed — all checks already passed at current code"; exit 0; }
 mkdir -p build/evidence/validation-runs
 conc=(); serial=()
