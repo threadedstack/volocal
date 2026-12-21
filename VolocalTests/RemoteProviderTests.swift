@@ -162,6 +162,13 @@ final class RemoteProviderTests: XCTestCase {
         XCTAssertEqual(got, [.token("Half a rep")])
     }
 
+    func testSlowFirstByteTimesOut() async throws {
+        server.steps = [.wait(10)]
+        let p = provider()
+        p.requestTimeout = 1
+        do { _ = try await collect(p); XCTFail("expected timeout") } catch let e as RemoteError { XCTAssertEqual(e, .timeout) }
+    }
+
     func testFinishReasonWithoutDoneCompletes() async throws {
         server.steps = [.send(LoopbackServer.head()), .send(LoopbackServer.chunk("Ok.", finish: "stop")), .close]
         let ev = try await collect(provider())

@@ -142,6 +142,9 @@ final class RemoteOpenAIProvider: LLMBackend {
 
     // MARK: Streaming
 
+    /// Idle timeout per packet (seconds); tests shorten it.
+    var requestTimeout: TimeInterval = 30
+
     func streamResponse(messages: [ChatMessage], params: SamplingParams) -> AsyncThrowingStream<LLMEvent, Error> {
         cancelActive(log: false)
         seq += 1
@@ -167,11 +170,11 @@ final class RemoteOpenAIProvider: LLMBackend {
             req.setValue("text/event-stream", forHTTPHeaderField: "Accept")
             if !cfg.apiKey.isEmpty { req.setValue("Bearer \(cfg.apiKey)", forHTTPHeaderField: "Authorization") }
             // Per-packet idle timeout only; the time-to-first-content budget is the router's (R02) separate race.
-            req.timeoutInterval = 30
+            req.timeoutInterval = requestTimeout
 
             let sc = URLSessionConfiguration.ephemeral
             sc.waitsForConnectivity = false
-            sc.timeoutIntervalForRequest = 30
+            sc.timeoutIntervalForRequest = requestTimeout
             let session = URLSession(configuration: sc)
             activeSession = session
 

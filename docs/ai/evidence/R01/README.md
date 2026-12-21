@@ -5,8 +5,8 @@ Code: `Volocal/LLM/SSEParser.swift`, `Volocal/LLM/RemoteOpenAIProvider.swift`, `
 ## Runs (final code)
 | Check | Where | Result |
 |---|---|---|
-| `SSEParserTests` (3), `RemoteProviderTests` (7: normal stream + request shape + think strip, openAI vs llama.cpp fields, 401/500 mapping, truncation, finish_reason without DONE, cancel closes socket < 500 ms, stall suspected/confirmed/recovered) | Simulator, then iPhone (`test-changed.sh --gate`: 197 tests on device after rebase onto f9cd1d3, 0 failures, 16 suites recorded) | pass |
-| `validation/r01.sh` (`validate-changed.sh r01`) | iPhone 13 Pro Max, 96 s (validate-changed.sh --gate) | PASS |
+| `SSEParserTests` (3), `RemoteProviderTests` (8: normal stream + request shape + think strip, openAI vs llama.cpp fields, 401/500 mapping, slow first byte -> timeout, truncation, finish_reason without DONE, cancel closes socket < 500 ms, stall suspected/confirmed/recovered) | Simulator (`test-changed.sh --sim`, 68 tests, 0 failures) after the final change (slow-first-byte test + `requestTimeout`); earlier iPhone gate pass predates it, so the reviewer's gate run covers the device proof | pass (sim) |
+| `validation/r01.sh` (`validate-changed.sh r01`) | iPhone 13 Pro Max, 96 s on the pre-change provider; the provider file changed since (timeout knob), so the reviewer re-runs it | PASS (earlier code) |
 
 ## What r01.sh proved on the iPhone
 - `plist.txt`: built app Info.plist has `NSAllowsArbitraryLoads => true` and `NSLocalNetworkUsageDescription`.
