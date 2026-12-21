@@ -346,7 +346,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         templateSelection = sel
         autoTemplate = true
         if let p = loadedPath { GGUFInfoStore.shared.saveVerdict(sel.verdict, path: p); onTemplateVerdict?((p as NSString).lastPathComponent, sel.verdict) }
-        logger.info("[tmpl] auto id=\(sel.template.id) source=\(sel.source) ok=\(sel.verdict.ok) thinking_policy=\(String(describing: sel.template.thinkingPolicy))")
+        let known = ggufMeta?.chatTemplate.flatMap { GGUFTemplateRenderer.knownExact[GGUFTemplateRenderer.fingerprint($0)] } ?? "-"
+        logger.info("[tmpl] auto id=\(sel.template.id) source=\(sel.source) known=\(known) ok=\(sel.verdict.ok) thinking_policy=\(String(describing: sel.template.thinkingPolicy))")
     }
 
     /// New conversation: the history-window hint belongs to the old one.

@@ -39,7 +39,7 @@ st 01-state
 ck "$EV/01-state.json" "r['llm']['loadedModel']=='$DEF' and r['model']['activeModelID']=='$DEF'" "baseline: default model active and persisted"
 
 # 1. Memory gate: gemma at its own configured n_ctx 32768 cannot fit next to STT+TTS -> rejected, the resident model untouched.
-c 02-ctx set_setting "{\"key\":\"ctxByModelID.$GEMMA\",\"value\":{\"nCtx\":32768}}"
+c 02-ctx set_setting "{\"key\":\"ctxByModelID.$GEMMA\",\"value\":{\"nCtx\":32768,\"nBatch\":4096,\"nUBatch\":4096}}"
 c 02-dry select_model "{\"id\":\"$GEMMA\",\"dryRun\":true}"
 ck "$EV/02-dry.json" 'r["fit"]=="wontFit" and r["nCtx"]==32768' "dry-run gate: gemma at n_ctx 32768 is wontFit on this device"
 c 02-reject select_model "{\"id\":\"$GEMMA\"}"
@@ -96,7 +96,7 @@ $D shot D06-drawer > /dev/null && cp build/evidence/D06-drawer.png "$EV/D06-draw
 $D logpull d06 >/dev/null 2>&1
 grep -hE "\[model\] (select|load|unload|boot|retry)|\[sentinel\]|\[tmpl\] auto|\[llm.load\]" build/evidence/d06/*.log > "$EV/D06-log-excerpt.txt" 2>/dev/null
 grep -q "\[model\] select superseded" "$EV/D06-log-excerpt.txt" && echo "PASS log: [model] select superseded" || { echo "FAIL log: no select superseded"; fail=1; }
-grep -q "\[tmpl\] auto id=gemma" "$EV/D06-log-excerpt.txt" && echo "PASS log: gemma template chosen" || { echo "FAIL log: no gemma template"; fail=1; }
+grep -q "\[tmpl\] auto id=gguf source=llama_chat_apply known=gemma" "$EV/D06-log-excerpt.txt" && echo "PASS log: gemma template chosen" || { echo "FAIL log: no gemma template"; fail=1; }
 grep -qE "\[model\] unload id=.* freed_mb=" "$EV/D06-log-excerpt.txt" && echo "PASS log: unload freed_mb" || { echo "FAIL log: no unload"; fail=1; }
 grep -qE "\[llm.load\] previous launch died loading this model" "$EV/D06-log-excerpt.txt" && echo "PASS log: crash-loop retry with a smaller context" || { echo "FAIL log: no crash-loop retry"; fail=1; }
 grep -qE "\[model\] boot .*badMarked=$LFM" "$EV/D06-log-excerpt.txt" && echo "PASS log: boot marked the untrusted model bad" || { echo "FAIL log: no bad mark at boot"; fail=1; }
