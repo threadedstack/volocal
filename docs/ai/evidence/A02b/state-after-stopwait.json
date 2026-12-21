@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 159790051.90845799,
-  "id" : "c179785261024518",
-  "launch" : "20261221-042742-7082",
+  "endMs" : 168594413.41275001,
+  "id" : "c17978614144799",
+  "launch" : "20261221-065430-74bf",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -11,18 +11,18 @@
       "engineRunning" : true,
       "input" : 0,
       "inputCaptureActive" : true,
-      "inputTapCount" : 7108,
+      "inputTapCount" : 6900,
       "inputTapInstalled" : true,
       "isReconfiguring" : false,
-      "isSpeaking" : false,
+      "isSpeaking" : true,
       "micPermission" : "granted",
       "needsRestart" : false,
-      "output" : 0,
+      "output" : 0.84036034345626831,
       "playbackEpoch" : 3,
       "poolFormat" : "48000Hz\/1ch\/f32 x12x8192",
-      "queuedBuffers" : 0,
+      "queuedBuffers" : 5,
       "restartCount" : 2,
-      "streamDrops" : 9
+      "streamDrops" : 0
     },
     "barge" : {
       "aecActive" : true,
@@ -36,19 +36,19 @@
         "outputWindowMs" : 350
       },
       "echoRejects" : 2,
-      "gateRejects" : 110,
+      "gateRejects" : 96,
       "inputPeak" : 0,
-      "lastBargeLatencyMs" : 529.62899208068848,
+      "lastBargeLatencyMs" : 590.59596061706543,
       "lastGateInput" : 0.980937659740448,
-      "lastGateOutput" : 0,
+      "lastGateOutput" : 0.50150489807128906,
       "lastGateReject" : "level",
-      "lastGateThreshold" : 0.15000000596046448,
+      "lastGateThreshold" : 0.35150489211082458,
       "noUserExpected" : false,
-      "outputPeak" : 0.27349793910980225,
+      "outputPeak" : 0.92428994178771973,
       "playerTapInstalled" : true,
       "selfInterrupts" : 0,
-      "sinceRestartMs" : 17607.493996620178,
-      "sinceTTSStartMs" : 3222.0610380172729,
+      "sinceRestartMs" : 16811.447024345398,
+      "sinceTTSStartMs" : 1655.7199954986572,
       "tailKept" : 0
     },
     "device" : {
@@ -58,6 +58,23 @@
       "ramBand" : "4-6",
       "ramBytes" : 5913853952,
       "socClass" : "mid"
+    },
+    "face" : {
+      "accent" : "#4FC3F7",
+      "current" : {
+        "browY" : 2.5677356828314854e-35,
+        "eyeH" : 0.99999994039535522,
+        "glow" : 0.60000008344650269,
+        "lidTilt" : -1.4012984643248171e-45,
+        "mouthCurve" : 1.7974292411825368e-34,
+        "mouthOpen" : 1.4012984643248171e-45,
+        "tintB" : 0.99999994039535522,
+        "tintG" : 0.99999994039535522,
+        "tintR" : 0.99999994039535522,
+        "upperLid" : 1.4012984643248171e-45
+      },
+      "intensity" : 2,
+      "mood" : "neutral"
     },
     "fetch" : {
       "active" : [
@@ -122,7 +139,7 @@
         "consecutive" : {
 
         },
-        "launches" : 6,
+        "launches" : 24,
         "pending" : {
 
         },
@@ -133,7 +150,7 @@
     },
     "launch" : {
       "config" : "Debug",
-      "id" : "20261221-042742-7082",
+      "id" : "20261221-065430-74bf",
       "inflight" : [
         "state"
       ],
@@ -141,8 +158,8 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261221-042742-7082.log",
-        "linesWritten" : 196,
+        "file" : "20261221-065430-74bf.log",
+        "linesWritten" : 188,
         "pending" : 0
       },
       "offline" : false,
@@ -153,8 +170,8 @@
         "jobsHeld" : 0,
         "jobsRunning" : 0,
         "mainBlocked" : false,
-        "mainTickAgeMs" : 64.544791996479034,
-        "monoMs" : 159790051.532208,
+        "mainTickAgeMs" : 19.66975000500679,
+        "monoMs" : 168594413.21233299,
         "queued" : [
 
         ],
@@ -173,7 +190,7 @@
         "cacheTypeK" : "f16",
         "cacheTypeV" : "f16",
         "flashAttn" : "auto",
-        "measuredResidentMB" : 44.299999999999997,
+        "measuredResidentMB" : 44.200000000000003,
         "nBatch" : 512,
         "nCtx" : 2048,
         "nGpuLayers" : 99,
@@ -205,8 +222,8 @@
       "isGenerating" : true,
       "isInactive" : false,
       "isModelLoaded" : true,
-      "lastLoadFootprintMB" : 582.39999999999998,
-      "lastLoadMs" : 2159.3500375747681,
+      "lastLoadFootprintMB" : 622.5,
+      "lastLoadMs" : 2159.2979431152344,
       "lastPromptChars" : 908,
       "lastPromptHash" : "a015be781c4b87ac",
       "lastPromptTail" : "ll me a story about a lighthouse keeper and a storm in exactly ten short sentences, each under 15 words, then stop. stop wait tell me about the moon<|im_end|>\n<|im_start|>assistant\n<think>\n\n<\/think>\n\n",
@@ -223,7 +240,26 @@
       "loadState" : "ready:Qwen_Qwen3.5-2B-Q4_K_S.gguf",
       "maxTokens" : 160,
       "measuredResident" : {
-        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 44.299999999999997
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 4.2000000000000002,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 44.200000000000003,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=true" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=false" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=true" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=false" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=true" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=false" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 4.2000000000000002,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 0,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 45.700000000000003,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=true" : 0,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=false" : 0,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=true" : 0,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=false" : 0,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=true" : 0,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=false" : 0,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 19.300000000000001
       },
       "peakLiveContexts" : 1,
       "prefix" : {
@@ -231,7 +267,7 @@
         "lastMode" : "checkpoint",
         "lastReused" : 149,
         "lastTotal" : 193,
-        "lastTTFTms" : 631.10101222991943,
+        "lastTTFTms" : 673.14207553863525,
         "recurrent" : true,
         "reuseEnabled" : true,
         "supportsPrefixReuse" : false,
@@ -239,10 +275,10 @@
           {
             "historyKept" : 1,
             "mode" : "full",
-            "prefillMs" : 498.372209,
+            "prefillMs" : 510.95587499999999,
             "reused" : 0,
             "total" : 178,
-            "ttftMs" : 631.10101222991943,
+            "ttftMs" : 673.14207553863525,
             "turn" : 1
           }
         ]
@@ -281,45 +317,48 @@
       "templateSource" : "jinja",
       "templateVerified" : true,
       "thinking" : "off",
-      "tokensPerSecond" : 11.389340184605361
+      "tokensPerSecond" : 6.7932584145487027
     },
     "memory" : {
-      "availableMB" : 3253.5,
+      "availableMB" : 3239.3000000000002,
       "bootCeilingMB" : 4096,
       "bootOrder" : [
         "stt",
         "tts",
         "llm"
       ],
-      "bootPeakMB" : 582.39999999999998,
+      "bootPeakMB" : 622.5,
       "bootPeakPass" : true,
-      "bootPeakPctOfCeiling" : 14.199999999999999,
+      "bootPeakPctOfCeiling" : 15.199999999999999,
       "ceilingMB" : 4096,
       "components" : {
-        "llm" : 114.3,
-        "stt" : 116.40000000000001,
-        "tts" : 339.39999999999998
+        "llm" : 130,
+        "stt" : 155.40000000000001,
+        "tts" : 324.60000000000002
       },
       "coreMLFirst" : true,
       "entitled" : true,
-      "footprintMB" : 842.5,
+      "footprintMB" : 856.70000000000005,
       "llmModelSizeMB" : 1255.7,
       "noLLMCeilingMB" : 4096,
       "physicalMemoryMB" : 5639.8999999999996
     },
     "metrics" : {
       "components" : {
-        "LLM (llama.cpp)" : 114.28223419189453,
-        "STT (Parakeet EOU)" : 115.01592254638672,
-        "TTS (PocketTTS)" : 40.328147888183594
+        "LLM (llama.cpp)" : 130.00098419189453,
+        "STT (Parakeet EOU)" : 134.75034332275391,
+        "TTS (PocketTTS)" : 44.687522888183594
       },
-      "cpuPercent" : 123.69999999999997,
-      "gpuMemoryMB" : 2258.34375,
-      "memoryMB" : 842.48862457275391,
+      "cpuPercent" : 93.400000000000006,
+      "gpuMemoryMB" : 2288.25,
+      "memoryMB" : 856.67605590820312,
       "thermal" : "Serious"
     },
     "models" : {
       "allReady" : true,
+      "downloads" : [
+
+      ],
       "llm" : "downloaded",
       "stt" : "downloaded",
       "tts" : "downloaded"
@@ -375,8 +414,8 @@
       "saveError" : null
     },
     "pipeline" : {
-      "currentMood" : "sad:2",
-      "currentResponse" : "A lonely keeper stood on the broken tower.\nThe gale howled like a dying beast outside.\nHe clutched his lantern, afraid to leave the porch.\nThe moon was now a pale, broken coin above.\nThe storm swallowed the sky",
+      "currentMood" : "neutral:2",
+      "currentResponse" : "The keeper watched the tower tremble.\nA gale howled outside the glass.\nRain poured through the cracks.\nThe storm raged",
       "currentTranscript" : "stop wait tell me about the moon",
       "error" : "",
       "history" : [
@@ -388,12 +427,12 @@
       "isReady" : true,
       "lastAssistant" : "",
       "lastAssistantRaw" : "",
-      "lastRawStream" : "[mood:sad:2] A lonely keeper stood on the broken tower.\nThe gale howled like a dying beast outside.\nHe clutched his lantern, afraid to leave the porch.\nThe moon was now a pale, broken coin above.\nThe storm swallowed the sky",
-      "lastTTSInput" : "The gale howled like a dying beast outside.",
+      "lastRawStream" : "[neutral thinking] The keeper watched the tower tremble.\nA gale howled outside the glass.\nRain poured through the cracks.\nThe storm raged",
+      "lastTTSInput" : "The keeper watched the tower tremble.",
       "loadingStatus" : "",
-      "moodEvents" : 7,
+      "moodEvents" : 6,
       "moodLog" : [
-        "sad@2 seg=0"
+        "neutral@2 seg=0"
       ],
       "partialTranscript" : "",
       "replacementCharCount" : 0,
@@ -401,7 +440,7 @@
     },
     "settings" : {
       "activeModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-      "activePersonaID" : "",
+      "activePersonaID" : "00000000-0000-0000-0000-00000000D0F1",
       "apiKeyError" : null,
       "apiKeySet" : false,
       "audio" : {
@@ -461,6 +500,7 @@
       "loadedVersion" : 1,
       "migratedFrom" : null,
       "recoveredFromCorruption" : false,
+      "remoteConfigProblem" : null,
       "samplingByModelID" : {
 
       },
@@ -487,28 +527,19 @@
       "suppressedCount" : 0
     },
     "ui" : {
-      "controls" : [
-        {
-          "enabled" : true,
-          "id" : "pipeline.mic",
-          "invocations" : 0,
-          "kind" : "action"
-        },
-        {
-          "enabled" : true,
-          "id" : "pipeline.personas",
-          "invocations" : 0,
-          "kind" : "action"
-        },
-        {
-          "enabled" : true,
-          "id" : "pipeline.reset",
-          "invocations" : 0,
-          "kind" : "action"
-        }
-      ]
+      "backgroundCount" : 5,
+      "chip" : "Local",
+      "drawerVisible" : false,
+      "foregroundCount" : 5,
+      "idleTimerDisabled" : true,
+      "metricsVisible" : false,
+      "route" : "ok",
+      "screen" : "face",
+      "settingsPresented" : false,
+      "statusDot" : true,
+      "transcriptVisible" : false
     },
-    "uptime" : 148.64487898349762
+    "uptime" : 144.86532497406006
   },
-  "startMs" : 159790035.23175001
+  "startMs" : 168594400.537
 }
