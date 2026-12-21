@@ -89,6 +89,8 @@ targets:
     platform: iOS
     sources:
       - path: VolocalTests
+      - path: validation/golden/x05-render.json
+        buildPhase: resources
     dependencies:
       - target: Volocal
     settings:

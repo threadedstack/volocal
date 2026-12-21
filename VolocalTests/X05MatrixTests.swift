@@ -10,9 +10,9 @@ final class X05MatrixTests: XCTestCase {
     private struct Fixture: Decodable { let chatTemplate: String; let bosToken: String?; let eosToken: String? }
 
     private func goldens() throws -> [String: Golden] {
-        // #filePath is <repo>/VolocalTests/X05MatrixTests.swift
-        let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-        let data = try Data(contentsOf: repo.appendingPathComponent("validation/golden/x05-render.json"))
+        // The golden is bundled into the test bundle (validation/golden/x05-render.json): a source path only exists on the Mac.
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "x05-render", withExtension: "json"))
+        let data = try Data(contentsOf: url)
         struct Doc: Decodable { let archs: [String: Golden] }
         return try JSONDecoder().decode(Doc.self, from: data).archs
     }

@@ -168,7 +168,9 @@ struct MoodTagParser {
         let close: Character = open == "[" ? "]" : (open == "<" ? ">" : ")")
         i += 1
         while i < n, pending[i] == " " { i += 1 }
-        if i >= n { return final ? .none : .partial }
+        // A `[` that is the last thing in the stream is a tag the model began and never wrote (EOG / maxTokens right
+        // after the bracket): dropped, never spoken. A lone `(` / `<` stays ordinary text.
+        if i >= n { return final ? (open == "[" ? .dropped(length: n - start) : .none) : .partial }
 
         // Does the word that follows start with "mood"?
         let kw = Array("mood")
