@@ -67,8 +67,9 @@ final class MoodTests: XCTestCase {
             XCTAssertNotNil(text.range(of: "\\b\(m.rawValue)\\b", options: .regularExpression), m.rawValue)
         }
         XCTAssertTrue(text.contains("[mood:NAME]"))
-        XCTAssertTrue(text.contains("[mood:NAME:3]") && text.contains("[mood:amazed:3]"))
-        XCTAssertLessThanOrEqual(text.components(separatedBy: "Examples:").count - 1, 1)
+        XCTAssertTrue(text.contains("[mood:NAME:3]"))
+        // Comma separated: a bare space-separated list made the model fuse neighbours (`neutral_attentive_thinking`).
+        XCTAssertTrue(text.contains("neutral, attentive, thinking, curious,"))
     }
 
     func testComposedPromptEndsWithInstruction() {
@@ -102,7 +103,7 @@ final class MoodTests: XCTestCase {
         let ctx = try LlamaContext.create(path: path, options: o)
         let n = await ctx.tokenCount(MoodPrompt.instruction())
         print("instruction_tokens=\(n)")
-        XCTAssertLessThanOrEqual(n, MoodPrompt.tokenTarget, "R3-2 target 70-100 tokens")
+        XCTAssertLessThanOrEqual(n, MoodPrompt.tokenTarget, "tuned soft target (M03), hard budget 250")
         XCTAssertLessThanOrEqual(n, MoodPrompt.tokenBudget)
         XCTAssertGreaterThan(n, 40)
     }

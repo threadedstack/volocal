@@ -15,7 +15,7 @@ enum ParsedChunk: Equatable {
 ///   first character that cannot belong to one (no speech delay). No tag -> `.mood(.neutral, 2)` + text intact.
 /// - Mid stream: a `[` (or `(`, `*` wrapper) is held only while it can still become a tag; otherwise it is
 ///   released as text at once. Holds never exceed `maxHold` characters.
-/// - `[mood ...]` / `(mood ...)` spans are always consumed (invalid value -> closest mood or neutral); a bare
+/// - `[mood ...]` / `(mood ...)` / `<mood ...>` spans are always consumed (invalid value -> closest mood or neutral); a bare
 ///   `[word]` is consumed only on an EXACT canonical name or alias (`Mood.resolveExact`).
 /// - Whitespace: text is preserved byte for byte, except around a removed tag: the whitespace is collapsed into ONE
 ///   separator (the whitespace before the tag, else after it) that is kept only when text continues on both sides,
@@ -98,7 +98,7 @@ struct MoodTagParser {
                 continue
             }
 
-            if c == "[" || c == "(" || c == "*" {
+            if c == "[" || c == "(" || c == "*" || c == "<" {
                 switch match(from: i, final: final) {
                 case .partial:
                     break loop
@@ -157,8 +157,8 @@ struct MoodTagParser {
         if stars > 4 { return .none }
         if i >= n { return final ? .none : .partial }
         let open = pending[i]
-        guard open == "[" || open == "(" else { return .none }
-        let close: Character = open == "[" ? "]" : ")"
+        guard open == "[" || open == "(" || open == "<" else { return .none }
+        let close: Character = open == "[" ? "]" : (open == "<" ? ">" : ")")
         i += 1
         while i < n, pending[i] == " " { i += 1 }
         if i >= n { return final ? .none : .partial }

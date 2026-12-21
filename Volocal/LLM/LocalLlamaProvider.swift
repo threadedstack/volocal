@@ -418,6 +418,19 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
 
     func cancel() { stopGeneration() }
 
+    /// The text the local assistant turn is opened with (M03).
+    static let moodPrefillStub = "[mood:"
+    /// Test/harness override of the prefill switch; nil follows `debug.moodPrefill` (always on in Release).
+    var moodPrefillOverride: Bool?
+    private var moodPrefillActive: Bool {
+        if let o = moodPrefillOverride { return o }
+        #if DEBUG
+        return SettingsStore.shared.debug.moodPrefill
+        #else
+        return true
+        #endif
+    }
+
     private func run(seq: UInt64, messages: [ChatMessage], params: SamplingParams,
                      continuation: AsyncThrowingStream<LLMEvent, Error>.Continuation) async {
         var failure: Error?
@@ -477,7 +490,21 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         for (i, t) in fit.turns.enumerated() {
             rendered.append(ChatMessage(role: i < keptRoles.count ? keptRoles[i] : .user, content: t.body))
         }
-        let prompt = template.render(rendered, addGenerationPrompt: true, thinking: thinking)
+        var prompt = template.render(rendered, addGenerationPrompt: true, thinking: thinking)
+        // M03: force the first mood tag. The assistant turn is opened with `[mood:` (R3-21 sentinel cut, after the
+        // empty-think block where the template has one) and the model continues it. Thinking ON skips it (the
+        // reasoning has to come first); a template that cannot place it disables it (`[tmpl] prefill disabled`).
+        var prefillStub: String?
+        if moodPrefillActive {
+            if thinking == .off {
+                let withStub = template.render(rendered + [ChatMessage(role: .assistant, content: Self.moodPrefillStub)],
+                                               addGenerationPrompt: true, thinking: thinking, continueFinalAssistant: true)
+                if withStub.hasSuffix(Self.moodPrefillStub) { prompt = withStub; prefillStub = Self.moodPrefillStub }
+                else { logger.warning("[mood] prefill disabled reason=template") }
+            } else {
+                logger.info("[mood] prefill skipped reason=thinking-on")
+            }
+        }
         let addSpecial = template.addSpecial(forRendered: prompt)
         lastPrompt = prompt
         let hints = ctx.supportsPrefixReuse || !prefixReuseEnabled ? PrefixHints() : Self.prefixHints(template: template, rendered: rendered, thinking: thinking)
@@ -506,6 +533,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
             lastPrefix = stats
             turnPrefix = stats
             if !stats.cancelled {
+                // The prefilled stub is part of the reply as far as the consumer is concerned: the parser sees
+                // `[mood:` + what the model continues with.
+                if let stub = prefillStub { continuation.yield(.token(stub)); response += stub }
                 var decoder = Utf8StreamDecoder()
                 var pipe = OutputPipeline(stops: stops, startInsideThink: ThinkFilter.promptEndsInsideThink(prompt))
                 /// Decoder text -> stop matcher -> think filter -> consumer. Returns true when a stop string hit.

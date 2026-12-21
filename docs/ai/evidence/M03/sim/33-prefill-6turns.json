@@ -1,0 +1,89 @@
+{
+  "cmd" : "mood_compliance",
+  "endMs" : 87946239.460457996,
+  "id" : "c179785933719123",
+  "launch" : "20261221-061041-09e5",
+  "ok" : true,
+  "result" : {
+    "consecutive" : true,
+    "distinctMoods" : 4,
+    "distribution" : {
+      "curious" : 1,
+      "excited" : 1,
+      "joyful" : 2,
+      "love" : 2
+    },
+    "instructionTokens" : 146,
+    "invalidNameRate" : 0,
+    "malformedSpoken" : 0,
+    "midReplyTagRate" : 0,
+    "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "prefill" : true,
+    "rows" : [
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
+          "joyful"
+        ],
+        "prompt" : "It's a sunny Saturday and I'm having a lovely cup of coffee.",
+        "raw" : "[mood:joyful] It's such a perfect day to just savor your coffee while the world is quiet and bright.",
+        "tagPresent" : true
+      },
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
+          "joyful"
+        ],
+        "prompt" : "I just won the lottery!",
+        "raw" : "[mood:joyful:3]Oh my goodness, that must be the happiest moment of your life! 🎉 Let's celebrate this amazing victory together!",
+        "tagPresent" : true
+      },
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
+          "excited"
+        ],
+        "prompt" : "I'm about to ride the biggest roller coaster in the world, I can't wait!",
+        "raw" : "[mood:excited:2]That sounds absolutely thrilling! Are you ready to scream and soar?",
+        "tagPresent" : true
+      },
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
+          "love"
+        ],
+        "prompt" : "Thank you for always being here for me.",
+        "raw" : "[mood:love:2]Oh, I'm so glad you feel like you have someone to rely on. I'm always here for you, no matter what happens.",
+        "tagPresent" : true
+      },
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
+          "love"
+        ],
+        "prompt" : "I think I'm in love with my best friend.",
+        "raw" : "[mood:love:2]Oh wow, that sounds like a wonderful connection for you! How long have you known each other?",
+        "tagPresent" : true
+      },
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
+          "curious"
+        ],
+        "prompt" : "Why do cats purr?",
+        "raw" : "[mood:curious:2]Cats purr to make their bond stronger and help them feel cozy and healthy. What about you? Do you have any special questions?",
+        "tagPresent" : true
+      }
+    ],
+    "tagPresent" : 6,
+    "tagPresentRate" : 1,
+    "turns" : 6
+  },
+  "startMs" : 87867645.066125005
+}

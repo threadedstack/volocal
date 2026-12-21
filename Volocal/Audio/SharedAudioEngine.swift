@@ -873,6 +873,11 @@ final class SharedAudioEngine: ObservableObject {
         startIfLeadReached()
     }
 
+    /// True while the player node is running (a started or resumed player; false while rebuffering or stopped).
+    var isPlayerRunning: Bool { playerNode?.isPlaying ?? false }
+    /// Seconds of already queued audio that must play out before a buffer scheduled now is heard, at the current rate (M03).
+    var leadSeconds: Double { queuedSeconds / max(playbackRate, 0.1) }
+
     // MARK: - Jitter buffer (synthesis slower than real time while the LLM decodes)
 
     /// Seconds of audio that must be queued before (re)starting playback while synthesis is still running.

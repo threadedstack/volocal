@@ -25,8 +25,15 @@ final class VoicePipeline: ObservableObject {
     let sharedAudio = SharedAudioEngine()
     private let sentenceBuffer = SentenceBuffer()
 
+    /// The speech output (`ttsManager`; tests inject a fake that records order).
+    var speechOverride: SegmentSpeaker?
+    private var speech: SegmentSpeaker { speechOverride ?? ttsManager }
     private var generationTask: Task<Void, Never>?
-    private var sentenceQueue: [String] = []
+    /// Ordered speech queue (M03): sentences and mood-only segments share it, so a mood always applies at its place.
+    private var segmentQueue: [SpokenSegment] = []
+    /// The mood of the last tag, waiting for the next segment (sentence) the buffer emits.
+    private var pendingMood: MoodCue?
+    private var actionFilter = ActionSpanFilter()
     private var speakingTask: Task<Void, Never>?
     /// Turn bookkeeping (revision, pending segments, completion). Every mutation re-publishes `state`.
     private var tracker = TurnTracker() {
@@ -68,8 +75,20 @@ final class VoicePipeline: ObservableObject {
     /// M02/M03 wiring: the mood parser strips tags out of the token stream. Every mood event of the turn, in
     /// order, with the segment index it applies to (`[mood] event=happy@3 seg=1`). Cleared per turn.
     private var moodParser = MoodTagParser()
+    /// The mood the face wears: set when the segment carrying it starts to play (never at parse time).
     @Published private(set) var currentMood: (mood: Mood, intensity: Int)?
+    /// Every mood the face takes, at the moment it takes it (the face subscribes; M03).
+    let moodEvents = PassthroughSubject<(mood: Mood, intensity: Int), Never>()
+    /// The turn was cut short (barge-in, user tap, audio session loss, app resign). Drops pending moods first.
+    let interruptEvents = PassthroughSubject<InterruptReason, Never>()
     private(set) var moodLog: [String] = []
+    /// `[mood] fire` records of the turn: segment, mood, monotonic ms, why (`playback`, `nospeech`, `silent`, `finished`).
+    struct MoodFire: Equatable { var seg: Int; var mood: String; var atMs: Double; var reason: String }
+    private(set) var moodFires: [MoodFire] = []
+    private var firedSegments = Set<Int>()
+    /// Segments whose first audio buffer was scheduled this turn (R3-12: read atomically on the MainActor).
+    private(set) var segmentsBegun = 0
+    private(set) var beganLog: [(seg: Int, atMs: Double)] = []
     private(set) var moodEventCount = 0
     /// Canonical raw form of the reply being generated (tags re-rendered as `[mood:x:n]`), kept for the LLM prompt.
     private var rawResponse = ""
@@ -80,6 +99,9 @@ final class VoicePipeline: ObservableObject {
     @Published private(set) var isReasoning = false
     /// M03 hook: clear the ThinkFilter and MoodTagParser (`expectTag: false` for `.continue`, fully re-armed for `.restart`).
     var onParserReset: ((ResetReason) -> Void)?
+    /// Same clock as the file log's timestamps (monotonic ms since boot).
+    static func monotonicMs() -> Double { Double(DispatchTime.now().uptimeNanoseconds) / 1_000_000 }
+    enum InterruptReason: String { case user, bargeIn, audio, resign }
     /// Called with every sentence queued for speech (tests and the harness assert what is spoken).
     var segmentObserver: ((String) -> Void)?
 
@@ -220,21 +242,26 @@ final class VoicePipeline: ObservableObject {
 
     /// Cancels everything a turn owns (LLM, TTS, queue). Does not touch the tracker.
     private func cancelTurnWork() {
-        ttsManager.stop()
+        speech.stop()
         llmManager.cancel()
         generationTask?.cancel()
         generationTask = nil
         speakingTask?.cancel()
         speakingTask = nil
-        sentenceQueue.removeAll()
+        segmentQueue.removeAll()
+        pendingMood = nil
+        actionFilter.reset()
         sentenceBuffer.reset()
         currentResponse = ""
     }
 
-    private func interrupt() {
+    private func interrupt(_ reason: InterruptReason = .user) {
         let was = tracker.interrupt()
-        cancelTurnWork()
-        if was { logger.info("[turn] end reason=interrupted rev=\(tracker.revision)") }
+        cancelTurnWork()   // also drops every pending mood: an interrupted reply never changes the face afterwards
+        if was {
+            logger.info("[turn] end reason=interrupted cause=\(reason.rawValue) rev=\(tracker.revision)")
+            interruptEvents.send(reason)
+        }
         // Don't stop STT: mic stays open for barge-in. The ASR is NOT reset here: the interrupting words
         // must reach their own EOU; the ASR loop resets itself right after that EOU.
         sttManager.resetForNextUtterance()
@@ -246,12 +273,12 @@ final class VoicePipeline: ObservableObject {
         // A01 (R2): the LLM has already aborted and waited for the in-flight decode; reset the turn.
         llmManager.onInterrupted = { [weak self] in
             guard let self, self.tracker.isTurnActive else { return }
-            self.interrupt()
+            self.interrupt(.resign)
         }
         // G1 #8: backgrounding mid-speech cancelled the TTS; drop the rest of the turn too.
         ttsManager.onInterrupted = { [weak self] in
             guard let self, self.tracker.isTurnActive else { return }
-            self.interrupt()
+            self.interrupt(.resign)
         }
 
         sttManager.onFirstPartial = { [weak self] in self?.noteFirstPartial() }
@@ -266,6 +293,7 @@ final class VoicePipeline: ObservableObject {
             guard let self else { return }
             let hadTurn = self.tracker.audioInterrupted()
             self.cancelTurnWork()
+            if hadTurn { self.interruptEvents.send(.audio) }
             self.sttManager.resetForNextUtterance()
             self.sttManager.requestASRReset()
             logger.info("[turn] end reason=interrupted audio=\(reason) hadTurn=\(hadTurn)")
@@ -328,7 +356,7 @@ final class VoicePipeline: ObservableObject {
         guard wasActive else { return true }
         bargeIns += 1
         if noUserExpected { selfInterrupts += 1 }
-        interrupt()
+        interrupt(.bargeIn)
         let latency = (CFAbsoluteTimeGetCurrent() - (firstPartialAt > 0 ? firstPartialAt : now)) * 1000
         lastBargeLatencyMs = latency
         logger.info("[barge] detected latency_ms=\(Int(latency)) input=\(String(format: "%.2f", inPeak)) output=\(String(format: "%.2f", outPeak)) threshold=\(String(format: "%.2f", self.lastGateThreshold)) self=\(noUserExpected)")
@@ -369,11 +397,49 @@ final class VoicePipeline: ObservableObject {
         // The ASR is reset by its own processing task right after the EOU (not here).
         sttManager.resetForNextUtterance()
 
+        beginReply { [llm = llmManager, history = conversationHistory] in llm.streamResponse(messages: history.chatMessages) }
+    }
+
+    #if DEBUG
+    /// Harness `inject_assistant`: runs `text` through the real reply path (ThinkFilter -> MoodTagParser ->
+    /// SentenceBuffer -> TTS -> face) as if the model had streamed it, `chunk` characters per token (0 = whole text),
+    /// `delayMs` between tokens. No LLM and no user message: ground truth for mood timing.
+    func debugInjectAssistant(_ text: String, chunk: Int, delayMs: Int = 0) {
+        if state == .idle { tracker.startListening() }
+        if tracker.isTurnActive { interrupt() }
+        guard tracker.phase == .listening else { return }
+        let pieces: [String] = chunk <= 0 ? [text] : stride(from: 0, to: text.count, by: chunk).map {
+            let a = text.index(text.startIndex, offsetBy: $0), b = text.index(a, offsetBy: min(chunk, text.count - $0))
+            return String(text[a..<b])
+        }
+        beginReply {
+            AsyncThrowingStream { c in
+                let t = Task {
+                    var think = ThinkFilter()
+                    for piece in pieces {
+                        if Task.isCancelled { break }
+                        if delayMs > 0 { try? await Task.sleep(for: .milliseconds(delayMs)) }
+                        let out = think.feed(piece)
+                        if !out.isEmpty { c.yield(.token(out)) }
+                    }
+                    let tail = think.finish()
+                    if !tail.isEmpty { c.yield(.token(tail)) }
+                    c.finish()
+                }
+                c.onTermination = { _ in t.cancel() }
+            }
+        }
+    }
+    #endif
+
+    /// Starts a reply turn: resets the per-turn state and streams `makeStream()` through the parser, the sentence
+    /// buffer and the ordered speech queue.
+    private func beginReply(_ makeStream: @escaping @MainActor () -> AsyncThrowingStream<LLMEvent, Error>) {
         let myRevision = tracker.beginTurn()
         currentResponse = ""
         resetMoodForTurn()
         sentenceBuffer.reset()
-        sentenceQueue.removeAll()
+        segmentQueue.removeAll()
         logger.info("[turn] begin rev=\(myRevision)")
 
         // Synchronous: the buffer calls back on this actor, inside `append`/`flush`, so no sentence can be
@@ -383,10 +449,8 @@ final class VoicePipeline: ObservableObject {
         }
 
         generationTask = Task {
-            // History already includes the user message we just appended.
-            // generate() should NOT re-append the prompt.
             do {
-                for try await event in llmManager.streamResponse(messages: conversationHistory.chatMessages) {
+                for try await event in makeStream() {
                     guard !Task.isCancelled, myRevision == turnRevision else { break }
                     apply(event, revision: myRevision)
                 }
@@ -399,7 +463,13 @@ final class VoicePipeline: ObservableObject {
             guard !Task.isCancelled, myRevision == turnRevision else { return }
 
             handle(moodParser.finish())
-            sentenceBuffer.flush()
+            flushSpeechText()
+            // A tag with no text after it (or at the very end) is a mood-only segment: it fires when the
+            // preceding audio has finished playing.
+            if let cue = pendingMood {
+                pendingMood = nil
+                enqueue(SpokenSegment(index: segmentsEmitted, text: "", moodAtStart: cue), revision: myRevision)
+            }
 
             // Only append non-empty assistant messages
             if !currentResponse.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -441,23 +511,27 @@ final class VoicePipeline: ObservableObject {
             currentResponse = ""
             rawResponse = ""
             sentenceBuffer.reset()
+            actionFilter.reset()
+            pendingMood = nil
             moodParser.resetForNewTurn(expectTag: true)
-            // The segment already handed to TTS is void too: stop it and release its tracker slot.
-            var dropped = sentenceQueue.count
+            // The segment already handed to TTS is void too (R3-12): cancel its synthesis task and stop playback
+            // (the epoch moves, so a frame still in flight is never scheduled), then release its tracker slot.
+            var dropped = segmentQueue.count
             if speakingTask != nil {
-                ttsManager.stop()
                 speakingTask?.cancel()
                 speakingTask = nil
+                speech.stop()
                 dropped += 1
             }
             tracker.segmentsDropped(revision: revision, count: dropped)
-            sentenceQueue.removeAll()
+            segmentQueue.removeAll()
             onParserReset?(.restart)
             logger.info("[llm.reset] restart rev=\(revision)")
         case .reset(.continue):
             // Same reply, new source: parsers re-arm; sentence buffer, queued segments and mood stay.
             continueCount += 1
             isReasoning = false
+            actionFilter.reset()
             moodParser.resetForNewTurn(expectTag: false)
             onParserReset?(.continue)
             logger.info("[llm.reset] continue rev=\(revision)")
@@ -469,60 +543,116 @@ final class VoicePipeline: ObservableObject {
         rawResponse = ""
         lastRawStream = ""
         moodLog = []
+        moodFires = []
+        firedSegments = []
+        segmentsBegun = 0
+        beganLog = []
+        pendingMood = nil
+        actionFilter.reset()
         segmentsEmitted = 0
     }
 
-    /// Parsed chunks of the reply: text goes to the visible reply and the sentence buffer (never a tag), a mood
-    /// is logged and published for the face. The tag applies to the next sentence the buffer emits.
+    /// Parsed chunks of the reply: text goes to the visible reply and (minus `*stage directions*`) the sentence
+    /// buffer, never a tag. A mood is logged and becomes `pendingMood`: it applies to the next segment the buffer
+    /// emits and reaches the face when that segment starts to play.
     private func handle(_ chunks: [ParsedChunk]) {
         for chunk in chunks {
             switch chunk {
             case .text(let t):
                 currentResponse += t
                 rawResponse += t
-                sentenceBuffer.append(t)
+                sentenceBuffer.append(actionFilter.feed(t))
             case .mood(let m, let n):
-                // A tag in the middle of a reply ends the sentence before it, so the mood belongs to what follows.
-                if !currentResponse.isEmpty { sentenceBuffer.flush() }
+                // A tag in the middle of a reply ends the sentence before it (that sentence keeps the earlier
+                // mood), so the new mood belongs to what follows.
+                flushSpeechText()
                 moodEventCount += 1
                 let entry = "\(m.rawValue)@\(n) seg=\(segmentsEmitted)"
                 moodLog.append(entry)
-                currentMood = (m, n)
+                pendingMood = MoodCue(mood: m, intensity: n)
                 rawResponse += "[mood:\(m.rawValue):\(n)]"
                 logger.info("[mood] event=\(entry)")
             }
         }
     }
 
+    /// Releases everything held for speech (an open `*` span, the sentence buffer) as sentences.
+    private func flushSpeechText() {
+        let tail = actionFilter.finish()
+        if !tail.isEmpty { sentenceBuffer.append(tail) }
+        sentenceBuffer.flush()
+    }
+
     private func handleSentence(_ sentence: String, revision: Int) {
+        let cue = pendingMood
+        pendingMood = nil
+        enqueue(SpokenSegment(index: segmentsEmitted, text: sentence, moodAtStart: cue), revision: revision)
+    }
+
+    private func enqueue(_ segment: SpokenSegment, revision: Int) {
         guard tracker.segmentQueued(revision: revision) else { return } // stale turn
         segmentsEmitted += 1
-        segmentObserver?(sentence)
-        sentenceQueue.append(sentence)
-        processNextSentence(revision: revision)
+        if !segment.text.isEmpty { segmentObserver?(segment.text) }
+        segmentQueue.append(segment)
+        processNextSegment(revision: revision)
     }
 
     /// Harness only: the old behaviour (wait for each sentence to finish playing before synthesizing the next).
     var debugSerialTTS = false
 
-    private func processNextSentence(revision myRevision: Int) {
-        guard myRevision == turnRevision, speakingTask == nil, !sentenceQueue.isEmpty else { return }
+    /// R3-12 + decision 2: the first buffer of the segment is scheduled on the player.
+    private func segmentBegan(_ seg: SpokenSegment, revision: Int) {
+        guard revision == turnRevision else { return }
+        segmentsBegun += 1
+        let now = Self.monotonicMs()
+        beganLog.append((seg.index, now))
+        logger.info("[tts] start seg=\(seg.index) begun=\(segmentsBegun)")
+    }
 
-        let sentence = sentenceQueue.removeFirst()
+    /// The segment's mood reaches the face (once per segment). Called when its audio starts to sound, or, when it
+    /// never will (nothing speakable, synthesis failed or timed out, the segment finished), as a fallback right then.
+    private func fireMood(_ seg: SpokenSegment, revision: Int, reason: String) {
+        guard revision == turnRevision, let cue = seg.moodAtStart, firedSegments.insert(seg.index).inserted else { return }
+        let now = Self.monotonicMs()
+        moodFires.append(MoodFire(seg: seg.index, mood: "\(cue.mood.rawValue):\(cue.intensity)", atMs: now, reason: reason))
+        currentMood = (cue.mood, cue.intensity)
+        moodEvents.send((cue.mood, cue.intensity))
+        logger.info("[mood] fire seg=\(seg.index) mood=\(cue.mood.rawValue)@\(cue.intensity) at_ms=\(Int(now)) reason=\(reason)")
+    }
+
+    private func processNextSegment(revision myRevision: Int) {
+        guard myRevision == turnRevision, speakingTask == nil, !segmentQueue.isEmpty else { return }
+
+        let seg = segmentQueue.removeFirst()
         guard tracker.segmentStarted(revision: myRevision) else { return }
+        let epoch = speech.playbackEpoch
         speakingTask = Task {
-            // Synthesis runs ahead of playback: with more sentences queued, return as soon as this one is
-            // generated so the next is synthesized while this one plays (no per-sentence gap; the lead absorbs
-            // synthesis that is slower than real time while the LLM decodes). The last one waits for playback.
-            await ttsManager.speak(sentence, waitForPlayback: debugSerialTTS)
-            guard !Task.isCancelled, myRevision == turnRevision else { return }
-            if sentenceQueue.isEmpty {
-                await ttsManager.finishPlayback()
-                guard !Task.isCancelled, myRevision == turnRevision else { return }
-                if !sentenceQueue.isEmpty {   // more arrived while the tail played
+            let alive: @MainActor () -> Bool = { [unowned self] in if Task.isCancelled { return false }; return myRevision == self.turnRevision }
+            if TTSText.normalize(seg.text).isEmpty {
+                // Nothing to say (a trailing tag, `*sighs*`, emoji only): its mood fires when the audio before it is done.
+                logger.info("[tts] skip seg=\(seg.index) reason=no-speakable-text")
+                await speech.finishPlayback()
+                guard alive() else { return }
+                fireMood(seg, revision: myRevision, reason: "silent")
+            } else {
+                let hooks = SegmentHooks(
+                    onBegan: { [weak self] in self?.segmentBegan(seg, revision: myRevision) },
+                    onAudible: { [weak self] in self?.fireMood(seg, revision: myRevision, reason: "playback") })
+                // Synthesis runs ahead of playback: with more sentences queued, return as soon as this one is
+                // generated so the next is synthesized while this one plays (no per-sentence gap; the lead absorbs
+                // synthesis that is slower than real time while the LLM decodes). The last one waits for playback.
+                let stats = await speech.speak(seg.text, waitForPlayback: debugSerialTTS, epoch: epoch, hooks: hooks)
+                guard alive() else { return }
+                if stats.chunks == 0 { fireMood(seg, revision: myRevision, reason: "nospeech") }   // failed, timed out, skipped
+            }
+            if segmentQueue.isEmpty {
+                await speech.finishPlayback()
+                guard alive() else { return }
+                fireMood(seg, revision: myRevision, reason: "finished")
+                if !segmentQueue.isEmpty {   // more arrived while the tail played
                     _ = tracker.segmentFinished(revision: myRevision)
                     speakingTask = nil
-                    processNextSentence(revision: myRevision)
+                    processNextSegment(revision: myRevision)
                     return
                 }
             }
@@ -531,7 +661,7 @@ final class VoicePipeline: ObservableObject {
                 logger.info("[turn] end reason=complete rev=\(myRevision)")
                 return
             }
-            processNextSentence(revision: myRevision)
+            processNextSegment(revision: myRevision)
         }
     }
 
