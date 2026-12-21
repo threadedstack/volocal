@@ -7,7 +7,7 @@ private let logger = VLog.logger("llm")
 /// The on-device `LLMBackend` (A07): owns the llama.cpp `LlamaContext`, the chat template, ThinkFilter and
 /// UTF-8 decoding, prefix reuse (seq_rm / checkpoints) and the model load/unload lifecycle.
 @MainActor
-final class LocalLlamaProvider: ObservableObject, LLMBackend {
+final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     nonisolated var backendID: String { "local" }
     var isReady: Bool { llamaContext != nil && !isInactive }
 
@@ -515,6 +515,53 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
     /// A new call supersedes the previous one: the old stream is aborted and finishes without
     /// yielding another token, and the new stream only ever contains its own tokens.
     func streamResponse(messages: [ChatMessage], params: SamplingParams) -> AsyncThrowingStream<LLMEvent, Error> {
+        startStream(messages: messages, params: params, prefix: nil, prefillOnly: false)
+    }
+
+    /// R02: answers the SAME reply from where another backend stopped. `prefix` is the clean text + accepted mood
+    /// tags already emitted (cut at a word boundary); the assistant turn is opened with it and the model continues.
+    /// The prefix is never re-emitted. Throws `ContinuationError.unsupported` (before any token) when the template
+    /// cannot place it; the router then restarts the reply instead.
+    func streamContinuation(messages: [ChatMessage], params: SamplingParams, prefix: String) -> AsyncThrowingStream<LLMEvent, Error> {
+        startStream(messages: messages, params: params, prefix: prefix, prefillOnly: false)
+    }
+
+    enum ContinuationError: Error, LocalizedError {
+        case unsupported
+        var errorDescription: String? { "The local template cannot continue a partial reply" }
+    }
+
+    /// Local prefill only (R02 hedge): fills the KV with the prompt (and `prefix`, for a continuation) and decodes
+    /// nothing, so a fallback that follows reuses it (A07 prefix reuse). A newer request or `cancelWarm()` aborts it
+    /// (the abort marks the KV dirty; the next use restores the system checkpoint, R3-14). Not used when the arch
+    /// cannot isolate the prefix (recurrent: `supportsHedge` false).
+    func warm(messages: [ChatMessage], params: SamplingParams, prefix: String? = nil) {
+        guard supportsHedge, !isGenerating else { return }
+        warming = true
+        let s = startStream(messages: messages, params: params, prefix: prefix, prefillOnly: true)
+        warmWaiter = Task { @MainActor [weak self] in
+            do { for try await _ in s {} } catch {}
+            self?.warming = false
+        }
+    }
+    private var warmWaiter: Task<Void, Never>?
+    /// Waits for a hedge prefill in flight to finish, so a fallback that follows reuses it instead of aborting it.
+    func finishWarm() async {
+        guard warming, let w = warmWaiter else { return }
+        await w.value
+    }
+    /// A hedge prefill is in flight.
+    private(set) var warming = false
+    private(set) var warmCount = 0
+    func cancelWarm() {
+        guard warming else { return }
+        warming = false
+        stopGeneration()
+        logger.info("[llm.local] warm cancelled")
+    }
+    var supportsHedge: Bool { llamaContext?.supportsPrefixReuse == true && prefixReuseEnabled && !isInactive && !isBackgrounded }
+
+    private func startStream(messages: [ChatMessage], params: SamplingParams, prefix: String?, prefillOnly: Bool) -> AsyncThrowingStream<LLMEvent, Error> {
         turnSeq += 1
         let seq = turnSeq
         let previous = generationTask
@@ -531,7 +578,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
                 // ordering deterministic without blocking the caller).
                 await previous?.value
                 guard let self else { continuation.finish(); return }
-                await self.run(seq: seq, messages: messages, params: params, continuation: continuation)
+                await self.run(seq: seq, messages: messages, params: params, prefix: prefix, prefillOnly: prefillOnly, continuation: continuation)
             }
             generationTask = task
             continuation.onTermination = { [weak self] _ in
@@ -562,7 +609,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         #endif
     }
 
-    private func run(seq: UInt64, messages: [ChatMessage], params: SamplingParams,
+    private func run(seq: UInt64, messages: [ChatMessage], params: SamplingParams, prefix: String? = nil, prefillOnly: Bool = false,
                      continuation: AsyncThrowingStream<LLMEvent, Error>.Continuation) async {
         var failure: Error?
         defer { if let failure { continuation.finish(throwing: failure) } else { continuation.finish() } }
@@ -588,7 +635,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         // Fit the conversation to the window using the template's per-role framing (oldest history dropped,
         // persona tail truncated, never the protected suffix), then render the final prompt with the template.
         let template = self.template
-        let thinking = self.thinking
+        // A continuation skips reasoning: the reply is already under way.
+        let thinking = prefix != nil ? ThinkingMode.off : self.thinking
         let stops = StopWords.collect(template: template) + params.stop
         logger.info("[tmpl] id=\(template.id) thinking=\(thinking.rawValue) stops=[\(stops.joined(separator: ","))]")
         // A leading system message replaces the persona for this call; the rest is the conversation, cut to
@@ -614,9 +662,10 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         if windowStart > 0 {
             logger.info("[llm.history] window start=\(windowStart) kept=\(chat.count) of=\(conversation.count) max_turns=\(historyWindow.maxTurns) max_tokens=\(historyWindow.maxTokens)")
         }
+        let prefixTokens = prefix == nil ? 0 : await ctx.tokenCount(prefix ?? "")
         let fit = await ctx.fitPrompt(
             template.fitInput(persona: personaText, protectedSuffix: protectedSuffix, history: chat, thinking: thinking),
-            maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0))
+            maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0) + prefixTokens)
         let keptRoles = chat.suffix(fit.turns.count).map(\.role)
         var rendered: [ChatMessage] = [ChatMessage(role: .system, content: fit.persona + fit.suffix)]
         for (i, t) in fit.turns.enumerated() {
@@ -627,7 +676,19 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         // empty-think block where the template has one) and the model continues it. Thinking ON skips it (the
         // reasoning has to come first); a template that cannot place it disables it (`[tmpl] prefill disabled`).
         var prefillStub: String?
-        if moodPrefillActive {
+        if let prefix {
+            let withPrefix = template.render(rendered + [ChatMessage(role: .assistant, content: prefix)],
+                                             addGenerationPrompt: true, thinking: thinking, continueFinalAssistant: true)
+            // A template may trim the open turn's trailing whitespace; the model then simply starts with it.
+            let placed = ChatTemplates.sanitize(prefix).trimmingCharacters(in: .whitespacesAndNewlines)
+            guard withPrefix.hasSuffix(placed) || withPrefix.trimmingCharacters(in: .whitespacesAndNewlines).hasSuffix(placed) else {
+                logger.warning("[llm.local] continuation unsupported reason=template")
+                failure = ContinuationError.unsupported
+                if seq == turnSeq { isGenerating = false }
+                return
+            }
+            prompt = withPrefix
+        } else if moodPrefillActive {
             if thinking == .off {
                 let withStub = template.render(rendered + [ChatMessage(role: .assistant, content: Self.moodPrefillStub)],
                                                addGenerationPrompt: true, thinking: thinking, continueFinalAssistant: true)
@@ -665,6 +726,13 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
             let stats = try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints)
             lastPrefix = stats
             turnPrefix = stats
+            if prefillOnly, !stats.cancelled {
+                await ctx.endGeneration(id: stats.id)
+                warmCount += 1
+                logger.info("[llm.local] warm done prefill_ms=\(String(format: "%.0f", stats.ms)) tokens=\(stats.tokens) mode=\(stats.mode.rawValue)")
+                if seq == turnSeq { isGenerating = false }
+                return
+            }
             if !stats.cancelled {
                 // The prefilled stub is part of the reply as far as the consumer is concerned: the parser sees
                 // `[mood:` + what the model continues with.

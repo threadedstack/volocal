@@ -67,6 +67,7 @@ struct StatusDot: View {
     private var color: Color? {
         if route.kind == .unavailable { return .red }
         if route.kind == .fallback { return .yellow }
+        if route.kind == .thinking { return .cyan }
         if metrics.thermalState == .serious || metrics.thermalState == .critical { return .orange }
         return nil
     }

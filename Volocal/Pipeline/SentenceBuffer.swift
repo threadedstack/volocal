@@ -51,6 +51,22 @@ final class SentenceBuffer {
         buffer = ""
     }
 
+    /// The unfinished last word the buffer holds (text after its last whitespace; empty when the buffer ends on
+    /// whitespace). Used by the R02 continuation cut: that word is not part of the prefix a new backend continues.
+    var trailingPartialWord: String {
+        guard let last = buffer.last, !last.isWhitespace else { return "" }
+        if let ws = buffer.lastIndex(where: { $0.isWhitespace }) { return String(buffer[buffer.index(after: ws)...]) }
+        return buffer
+    }
+
+    /// Removes `trailingPartialWord` from the buffer and returns it.
+    @discardableResult
+    func dropTrailingPartialWord() -> String {
+        let w = trailingPartialWord
+        if !w.isEmpty { buffer.removeLast(w.count) }
+        return w
+    }
+
     /// Reset the buffer
     func reset() {
         buffer = ""
