@@ -78,7 +78,18 @@ final class UIRegistryCompletenessTests: XCTestCase {
         // S01: the settings drawer shell (done, tab strip) on the Persona tab, which also hosts the embedded persona list.
         SettingsSheetState.shared.tab = .persona
         let settingsView = AnyView(SettingsRootView())
+        // S05: the Voice tab with every voice on disk (select/preview) and with none (download).
+        let withVoices = VoiceController()
+        withVoices.onDiskProvider = { TTSManager.voiceNames }
+        withVoices.refresh()
+        let noVoices = VoiceController()
+        noVoices.onDiskProvider = { [] }
+        noVoices.refresh()
+        let voiceOn = AnyView(VoiceSettingsView(voices: withVoices))
+        let voiceOff = AnyView(VoiceSettingsView(voices: noVoices))
         return [(["Volocal/Models/OnboardingView.swift"], onboarding),
+                (["Volocal/Settings/VoiceSettingsView.swift"], voiceOn),
+                (["Volocal/Settings/VoiceSettingsView.swift"], voiceOff),
                 (["Volocal/Settings/SettingsRootView.swift"], settingsView),
                 (["Volocal/Settings/ImportModelView.swift"], modelsScreen),
                 (["Volocal/Settings/PersonaListView.swift"], list),

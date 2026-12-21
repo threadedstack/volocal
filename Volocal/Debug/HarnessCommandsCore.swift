@@ -122,12 +122,35 @@ enum HarnessCommandsCore {
                     "speed": st.speed, "chunks": st.chunks, "outputUpdates": st.outputUpdates, "outputHz": st.outputHz,
                     "expectedSpokeMs": st.sourceAudibleMs / max(st.speed, 0.01), "error": pipeline.ttsManager.error ?? NSNull()]
         }
-        // AU02: voice name / speed through the real settings path (persisted, applied live).
+        // AU02/S05: voice name / speed through the real settings + Voice tab path (persisted, applied live). An unknown
+        // voice is an error and never downloads; a known voice that is not on disk needs `download: true`.
         h.register("set_voice") { args in
-            if let v = args["voice"] as? String { try SettingsStore.shared.set(key: "voice.voiceName", value: v); pipeline.ttsManager.selectedVoice = v }
+            let voices = VoiceController.shared
+            if let v = args["voice"] as? String { try await voices.select(v, download: (args["download"] as? Bool) ?? false) }
             if let sp = args["speed"] { try SettingsStore.shared.set(key: "voice.speed", value: sp) }
             return ["voice": pipeline.ttsManager.selectedVoice, "speed": pipeline.ttsManager.speed,
-                    "playbackRate": pipeline.sharedAudio.playbackRate]
+                    "playbackRate": pipeline.sharedAudio.playbackRate, "onDisk": VoiceLibrary.onDisk()]
+        }
+        // S05: end-of-utterance silence (ms), set through settings and applied to the live recognizer.
+        h.register("set_eou") { args in
+            guard let ms = (args["ms"] as? NSNumber)?.intValue else { throw HarnessError("missing ms") }
+            try SettingsStore.shared.set(key: "voice.eouDebounceMs", value: ms)
+            await pipeline.sttManager.setEouDebounce(ms)
+            return ["eouDebounceMs": pipeline.sttManager.eouDebounceMs]
+        }
+        // S05: deletes a voice file (not alba) so download-on-demand and the boot fallback can be proven.
+        h.register("delete_voice") { args in
+            guard let v = args["voice"] as? String else { throw HarnessError("missing voice") }
+            try pipeline.ttsManager.removeVoiceFile(v)
+            VoiceController.shared.refresh()
+            return ["onDisk": VoiceLibrary.onDisk()]
+        }
+        h.registerState("voice") {
+            let vs = SettingsStore.shared.voice
+            return ["persisted": vs.voiceName, "selected": pipeline.ttsManager.selectedVoice, "speed": pipeline.ttsManager.speed,
+                    "onDisk": VoiceLibrary.onDisk(), "downloading": Array(VoiceController.shared.downloading),
+                    "eouDebounceMs": pipeline.sttManager.eouDebounceMs, "settingsEouDebounceMs": vs.eouDebounceMs,
+                    "eouCount": pipeline.sttManager.eouCount] as [String: Any]
         }
         h.register("inject_burst") { args in
             guard let texts = args["texts"] as? [String], !texts.isEmpty else { throw HarnessError("missing texts") }

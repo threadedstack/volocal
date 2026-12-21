@@ -72,7 +72,8 @@ final class RangeServer: @unchecked Sendable {
         var out = Data("HTTP/1.1 \(status)\r\n\(head)".utf8)
         if first, let cut = cutAfter {
             out += payload.prefix(cut)
-            c.send(content: out, completion: .contentProcessed { _ in c.cancel() })   // closes mid-body
+            // FIN after the bytes (final message), not a bare cancel: a cancel can RST away data the client has not read yet.
+            c.send(content: out, contentContext: .finalMessage, isComplete: true, completion: .contentProcessed { _ in c.cancel() })   // closes mid-body
         } else if slowMs > 0 {
             let piece = 64 * 1024
             c.send(content: Data("HTTP/1.1 \(status)\r\n\(head)".utf8), completion: .contentProcessed { _ in })
