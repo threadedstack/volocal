@@ -31,7 +31,7 @@ final class RemoteSettingsModel: ObservableObject {
         let token = testToken
         testing = true
         result = nil
-        let r = await RemoteDiagnostics.testConnection(config: store.llm.remote, keyError: store.keychainReadError)
+        let r = await RemoteDiagnostics.testConnection(config: store.llm.remote)
         guard token == testToken else { return }
         result = r
         if r.ok { models = r.models }
@@ -43,7 +43,6 @@ final class RemoteSettingsModel: ObservableObject {
         fetchError = nil
         defer { fetching = false }
         do {
-            if let ke = store.keychainReadError { throw RemoteError.keyUnavailable(ke) }
             models = try await RemoteDiagnostics.listModels(config: store.llm.remote)
             VLog.logger("remote.test").info("[remote.test] fetch models count=\(self.models.count)")
         } catch {
@@ -124,8 +123,8 @@ struct RemoteSettingsView: View {
                     .harnessControl(id: "remote.apiKey", text: apiKey)
                 Text("Stored in the Keychain, never in settings.json.").font(.footnote).foregroundStyle(.secondary)
                 if let e = store.keychainReadError {
-                    Text("Keychain error: \(e). Requests to the server are blocked until the key can be read.")
-                        .font(.footnote).foregroundStyle(.red).accessibilityIdentifier("remote.keychainError")
+                    Text("The saved API key could not be read. (\(e))")
+                        .font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("remote.keychainError")
                 }
             }
             Section("Timeout") {

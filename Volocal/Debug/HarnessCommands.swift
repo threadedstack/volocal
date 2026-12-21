@@ -47,12 +47,11 @@ enum HarnessCommands {
         h.register("test_remote") { args in
             let store = SettingsStore.shared
             let r = await RemoteDiagnostics.testConnection(config: store.llm.remote, probe: (args["probe"] as? Bool) ?? false,
-                                                           keyError: store.keychainReadError, timeout: (args["timeout"] as? Double) ?? 8)
+                                                           timeout: (args["timeout"] as? Double) ?? 8)
             return r.json
         }
         h.register("list_remote_models") { _ in
             let store = SettingsStore.shared
-            if let ke = store.keychainReadError { throw RemoteError.keyUnavailable(ke) }
             let models = try await RemoteDiagnostics.listModels(config: store.llm.remote)
             return ["models": models.map { m -> [String: Any] in
                 var o: [String: Any] = ["id": m.id]

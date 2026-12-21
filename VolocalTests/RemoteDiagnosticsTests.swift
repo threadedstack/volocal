@@ -72,28 +72,12 @@ final class RemoteDiagnosticsTests: XCTestCase {
         catch { XCTAssertEqual((error as? RemoteError)?.reason, "http5xx") }
     }
 
-    func testConfigValidationAndKeyUnavailableSendNothing() async throws {
+    func testConfigValidationSendsNothing() async throws {
         for bad in ["", "ftp://h/v1", "localhost:8080", "http://"] {
             let r = await RemoteDiagnostics.testConnection(config: cfg(bad))
             XCTAssertFalse(r.ok, bad); XCTAssertEqual(r.reason, "config", bad)
         }
         XCTAssertNil(RemoteDiagnostics.validate(cfg("http://100.119.72.125:8080/v1/")))
-        let r = await RemoteDiagnostics.testConnection(config: cfg(), keyError: "keychain read failed: -25308")
-        XCTAssertEqual(r.reason, "keychain")
-        XCTAssertTrue(server.requests.isEmpty, "nothing may reach the network")
-    }
-
-    func testProviderRefusesToSendWhileKeyUnavailable() async throws {
-        var c = cfg()
-        c.apiKey = ""
-        let p = RemoteOpenAIProvider(config: { c }, systemPrompt: { "S" }, keyError: { "keychain read failed: -25308" })
-        XCTAssertFalse(p.isReady)
-        do {
-            for try await _ in p.streamResponse(messages: [ChatMessage(role: .user, content: "hi")], params: .voiceDefault) {}
-            XCTFail("should throw")
-        } catch { XCTAssertEqual(error as? RemoteError, .keyUnavailable("keychain read failed: -25308")) }
-        XCTAssertTrue(server.requests.isEmpty)
-        XCTAssertEqual(p.lastStats.outcome, "keychain")
     }
 
     func testParseOllamaStyleList() {

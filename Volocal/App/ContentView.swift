@@ -18,7 +18,7 @@ struct KeychainErrorBanner: View {
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "exclamationmark.triangle.fill")
-            Text("The remote API key could not be read from the Keychain. Remote LLM requests are unavailable until the key is re-entered. Local AI is unaffected.")
+            Text("The remote API key could not be read from the Keychain. Local AI is unaffected.")
                 .font(.footnote)
         }
         .foregroundStyle(.white)
