@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// UI state of the face screen: whether the drawer is open, whether the face is the thing on screen (for the
-/// harness `state.ui`), and the Settings sheet (presented from here until S01's settings root exists).
+/// harness `state.ui`), and the Settings sheet.
 @MainActor
 final class FaceHomeState: ObservableObject {
     static let shared = FaceHomeState()
@@ -23,6 +23,7 @@ struct FaceHomeView: View {
     @EnvironmentObject var pipeline: VoicePipeline
     @ObservedObject private var home = FaceHomeState.shared
     @ObservedObject private var settings = SettingsStore.shared
+    @ObservedObject private var settingsSheet = SettingsSheetState.shared
     @ObservedObject private var persona = PersonaSheetState.shared
     @Environment(\.scenePhase) private var scenePhase
 
@@ -39,6 +40,7 @@ struct FaceHomeView: View {
             if home.drawerVisible { DrawerOverlay() }
         }
         .statusBarHidden(true)
+        .sheet(isPresented: $settingsSheet.isPresented) { SettingsRootView() }
         .sheet(isPresented: $persona.isPresented) { PersonaListView() }
         .onAppear {
             home.faceOnScreen = true

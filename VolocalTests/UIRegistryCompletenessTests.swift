@@ -68,7 +68,11 @@ final class UIRegistryCompletenessTests: XCTestCase {
         let list = AnyView(PersonaListView(store: store))
         let editBuiltIn = AnyView(NavigationStack { PersonaEditorView(personaID: Persona.defaultID, store: store) })
         let editUser = AnyView(NavigationStack { PersonaEditorView(personaID: user.id, store: store) })
+        // S01: the settings drawer shell (done, tab strip) on the Persona tab, which also hosts the embedded persona list.
+        SettingsSheetState.shared.tab = .persona
+        let settingsView = AnyView(SettingsRootView())
         return [(["Volocal/Models/OnboardingView.swift"], onboarding),
+                (["Volocal/Settings/SettingsRootView.swift"], settingsView),
                 (["Volocal/Settings/PersonaListView.swift"], list),
                 (["Volocal/Settings/PersonaEditorView.swift"], editBuiltIn),
                 (["Volocal/Settings/PersonaEditorView.swift"], editUser),

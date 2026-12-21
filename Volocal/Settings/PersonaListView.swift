@@ -18,8 +18,10 @@ struct PersonaListView: View {
     @ObservedObject private var store: PersonaStore
     @ObservedObject private var sheet = PersonaSheetState.shared
     @State private var message: String?
+    /// Hosted inside the settings drawer's Persona tab: the drawer owns Done.
+    private let embedded: Bool
 
-    init(store: PersonaStore = .shared) { self.store = store }
+    init(store: PersonaStore = .shared, embedded: Bool = false) { self.store = store; self.embedded = embedded }
 
     var body: some View {
         NavigationStack {
@@ -51,9 +53,11 @@ struct PersonaListView: View {
             .navigationTitle("Personas")
             .navigationDestination(item: $sheet.editing) { id in PersonaEditorView(personaID: id, store: store) }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { sheet.isPresented = false }
-                        .harnessControl(id: "persona.done") { sheet.isPresented = false }
+                if !embedded {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Done") { sheet.isPresented = false }
+                            .harnessControl(id: "persona.done") { sheet.isPresented = false }
+                    }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { run { let p = try await store.create(name: uniqueName(), prompt: "You are a helpful companion."); sheet.editing = p.id } } label: { Image(systemName: "plus") }

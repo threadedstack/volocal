@@ -6,7 +6,6 @@ struct DrawerOverlay: View {
     @EnvironmentObject var pipeline: VoicePipeline
     @ObservedObject private var settings = SettingsStore.shared
     @ObservedObject private var route = RouteStatus.shared
-    @ObservedObject private var persona = PersonaSheetState.shared
     @State private var state: PipelineState = .idle
 
     var body: some View {
@@ -41,8 +40,8 @@ struct DrawerOverlay: View {
                 .harnessControl(id: "drawer.metrics") { settings.face.metricsOverlay.toggle() }
                 Button { pipeline.resetChat() } label: { tile("arrow.counterclockwise", "Reset chat", on: false) }
                     .harnessControl(id: "drawer.reset") { pipeline.resetChat() }
-                Button { persona.isPresented = true } label: { tile("gearshape", "Settings", on: false) }
-                    .harnessControl(id: "drawer.settings") { persona.isPresented = true }
+                Button { SettingsSheetState.shared.open() } label: { tile("gearshape", "Settings", on: false) }
+                    .harnessControl(id: "drawer.settings") { SettingsSheetState.shared.open() }
             }
         }
         .padding(16)

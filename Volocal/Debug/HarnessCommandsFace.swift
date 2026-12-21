@@ -35,7 +35,8 @@ enum HarnessCommandsFace {
             return ["screen": home.faceOnScreen ? "face" : "loading",
                     "idleTimerDisabled": app.isIdleTimerDisabled,
                     "drawerVisible": home.drawerVisible,
-                    "settingsPresented": PersonaSheetState.shared.isPresented,
+                    "settingsPresented": SettingsSheetState.shared.isPresented,
+                    "settingsTab": SettingsSheetState.shared.isPresented ? SettingsSheetState.shared.tab.rawValue : NSNull(),
                     "transcriptVisible": SettingsStore.shared.face.transcript,
                     "metricsVisible": SettingsStore.shared.face.metricsOverlay,
                     "chip": RouteStatus.shared.chipLabel(mode: SettingsStore.shared.llm.mode),
@@ -44,6 +45,26 @@ enum HarnessCommandsFace {
                         || pipeline.metrics?.thermalState == .critical,
                     "backgroundCount": SceneTracker.shared.backgroundCount,
                     "foregroundCount": SceneTracker.shared.foregroundCount] as [String: Any]
+        }
+
+        // `open_settings{tab?}` / `close_settings`: the settings drawer (same state the drawer's Settings button and Done use).
+        h.register("open_settings") { args in
+            var tab: SettingsTab?
+            if let word = args["tab"] as? String {
+                guard let t = SettingsTab(word: word) else {
+                    throw HarnessError("unknown tab: \(word) (\(SettingsTab.allCases.map(\.rawValue).joined(separator: "|")))")
+                }
+                tab = t
+            }
+            let s = SettingsSheetState.shared
+            s.open(tab)
+            try? await Task.sleep(nanoseconds: 800_000_000)
+            return ["ok": true, "presented": s.isPresented, "tab": s.tab.rawValue] as [String: Any]
+        }
+        h.register("close_settings") { _ in
+            SettingsSheetState.shared.close()
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            return ["ok": true, "presented": SettingsSheetState.shared.isPresented] as [String: Any]
         }
 
         // `set_route_status{kind: ok|fallback|unavailable, detail?}`: drives the status dot and chip the same way the

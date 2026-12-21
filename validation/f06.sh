@@ -52,7 +52,7 @@ ck "$EV/05-state-toggles.json" 'r["ui"]["transcriptVisible"]==True and r["ui"]["
 ui 06-settings drawer.settings
 st 06-state-settings
 ck "$EV/06-state-settings.json" 'r["ui"]["settingsPresented"]==True' "drawer Settings button opens settings"
-c 06-close close_persona '{}'; sleep 0.6
+c 06-close close_settings '{}'; sleep 0.6
 ui 07-close face.toggleDrawer
 st 07-state-closed
 ck "$EV/07-state-closed.json" 'r["ui"]["drawerVisible"]==False' "second tap closes the drawer"

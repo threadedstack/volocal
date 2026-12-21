@@ -32,10 +32,25 @@ struct VolocalApp: App {
         #endif
     }
 
+    /// `-VolocalUIFace` (UI tests, DEBUG only): the face screen with no models and no harness, so XCUITest can
+    /// drive real touches through the drawer and settings without loading anything.
+    private var isUIFaceHost: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("-VolocalUIFace")
+        #else
+        return false
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
             Group {
-                if isTestHost {
+                if isUIFaceHost {
+                    ContentView()
+                        .environmentObject(modelManager)
+                        .environmentObject(metrics)
+                        .environmentObject(pipeline)
+                } else if isTestHost {
                     // Hosted unit tests: never load STT/TTS/LLM or start the harness.
                     Color.clear
                 } else if !modelManager.allModelsReady {
@@ -74,7 +89,7 @@ struct VolocalApp: App {
             }
             #if DEBUG
             .task {
-                guard !Harness.isTestHost else { return }
+                guard !Harness.isTestHost, !isUIFaceHost else { return }
                 HarnessCommands.install(modelManager: modelManager, pipeline: pipeline, metrics: metrics)
                 Harness.shared.start()
             }
