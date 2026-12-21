@@ -1,0 +1,63 @@
+import XCTest
+@testable import Volocal
+
+// target: sim (pure logic: voice file checks, fallback, settings ranges and migration; no model, audio or network)
+@MainActor
+final class VoiceSettingsTests: XCTestCase {
+    private func tempRepo(voices: [String]) throws -> URL {
+        let repo = FileManager.default.temporaryDirectory.appendingPathComponent("voices-\(UUID().uuidString)")
+        let dir = repo.appendingPathComponent("constants_bin")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        for v in voices { try Data([1]).write(to: dir.appendingPathComponent("\(v)_audio_prompt.bin")) }
+        return repo
+    }
+
+    func testOnDiskIsPerVoiceFileAndIgnoresUnknownNames() throws {
+        let repo = try tempRepo(voices: ["alba", "marius", "george"])
+        defer { try? FileManager.default.removeItem(at: repo) }
+        XCTAssertEqual(VoiceLibrary.onDisk(repo: repo), ["alba", "marius"], "george is not a PocketTTS voice, even with a file")
+        XCTAssertFalse(VoiceLibrary.isOnDisk("fantine", repo: repo))
+    }
+
+    func testFallbackToDefaultCachedVoiceWhenPersistedIsMissing() {
+        XCTAssertEqual(VoiceLibrary.effective(persisted: "marius", onDisk: ["alba", "marius"]), "marius")
+        XCTAssertEqual(VoiceLibrary.effective(persisted: "fantine", onDisk: ["alba", "marius"]), "alba")
+        XCTAssertEqual(VoiceLibrary.effective(persisted: "fantine", onDisk: ["jean", "marius"]), "jean")
+    }
+
+    func testOfflineDisablesOnlyVoicesNotOnDisk() {
+        XCTAssertNil(VoiceLibrary.disabledReason(voice: "jean", onDisk: true, online: false))
+        XCTAssertNotNil(VoiceLibrary.disabledReason(voice: "jean", onDisk: false, online: false))
+        XCTAssertNil(VoiceLibrary.disabledReason(voice: "jean", onDisk: false, online: true))
+    }
+
+    func testUnknownVoiceIsRejectedBeforeAnyDownload() async {
+        let tts = TTSManager()
+        for call in [{ try await tts.selectVoice("george", download: true) }, { try await tts.downloadVoice("george") }] {
+            do { try await call(); XCTFail("george must be rejected") } catch let e as TTSError {
+                guard case .unknownVoice("george") = e else { return XCTFail("wrong error \(e)") }
+            } catch { XCTFail("wrong error \(error)") }
+        }
+        do { try await tts.selectVoice("marius") } catch {}   // known: reaches the engine/disk check, never "unknown"
+        XCTAssertEqual(tts.selectedVoice, "alba")
+    }
+
+    func testEouRangeAndDefault() throws {
+        let f = FileManager.default.temporaryDirectory.appendingPathComponent("eou-\(UUID().uuidString)/settings.json")
+        let s = SettingsStore(fileURL: f, keychain: Keychain(service: "com.threadedstack.volocal.tests.\(UUID().uuidString)"))
+        XCTAssertEqual(s.voice.eouDebounceMs, 300)
+        try s.set(key: "voice.eouDebounceMs", value: 900)
+        XCTAssertEqual(s.voice.eouDebounceMs, 900)
+        XCTAssertThrowsError(try s.set(key: "voice.eouDebounceMs", value: 100))
+        XCTAssertThrowsError(try s.set(key: "voice.eouDebounceMs", value: 1300))
+        XCTAssertThrowsError(try s.set(key: "voice.speed", value: 1.6))
+        XCTAssertThrowsError(try s.set(key: "voice.voiceName", value: "george"))
+    }
+
+    func testV1UnappliedEouDefaultMigratesTo300ButChosenValuesStay() {
+        let old: [String: Any] = ["schemaVersion": 1, "voice": ["eouDebounceMs": 640]]
+        XCTAssertEqual(((SettingsMigration.migrate(old).json["voice"]) as? [String: Any])?["eouDebounceMs"] as? Int, 300)
+        let chosen: [String: Any] = ["schemaVersion": 1, "voice": ["eouDebounceMs": 900]]
+        XCTAssertEqual(((SettingsMigration.migrate(chosen).json["voice"]) as? [String: Any])?["eouDebounceMs"] as? Int, 900)
+    }
+}

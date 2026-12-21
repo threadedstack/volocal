@@ -109,16 +109,78 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
             try await manager.initialize()
             self.engine = manager
 
-            // Warm up: force CoreML to compile models
-            logger.info("TTS warmup: running dummy generation...")
-            let stream = try await manager.synthesizeStreaming(text: "Hi", voice: "alba")
-            for try await _ in stream {
-                break // One frame is enough
+            // The persisted voice is used only if its file is on disk; otherwise the default cached voice (S05).
+            let effective = VoiceLibrary.effective(persisted: selectedVoice, onDisk: VoiceLibrary.onDisk())
+            if effective != selectedVoice {
+                logger.info("[tts] voice fallback persisted=\(selectedVoice) using=\(effective) (not on disk)")
+                selectedVoice = effective
             }
+            // Warm up: force CoreML to compile models, with the voice that will be used.
+            logger.info("TTS warmup: running dummy generation...")
+            try await ensureLoaded(effective)
             logger.info("TTS warmup done")
         } catch {
             self.error = "TTS init failed: \(error.localizedDescription)"
         }
+    }
+
+    // MARK: Voices (S05)
+
+    /// Voices whose conditioning file has been loaded into the engine this session.
+    private var loadedVoices: Set<String> = []
+
+    /// Loads a voice's conditioning data into the engine (one warm-up frame), logging
+    /// `[tts] voice=<name> loaded ms=<n>`. Never downloads: the file must already be on disk.
+    func ensureLoaded(_ voice: String) async throws {
+        guard let engine else { throw TTSError.engineNotLoaded }
+        guard VoiceLibrary.isKnown(voice) else { throw TTSError.unknownVoice(voice) }
+        guard VoiceLibrary.isOnDisk(voice) else { throw TTSError.voiceNotOnDisk(voice) }
+        if loadedVoices.contains(voice) { return }
+        let t0 = CFAbsoluteTimeGetCurrent()
+        let stream = try await engine.synthesizeStreaming(text: "Hi", voice: voice)
+        for try await _ in stream { break }   // one frame is enough
+        loadedVoices.insert(voice)
+        logger.info("[tts] voice=\(voice) loaded ms=\(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))")
+    }
+
+    /// Downloads one voice file (explicit request only). Unknown names are rejected before any network use.
+    func downloadVoice(_ voice: String) async throws {
+        guard VoiceLibrary.isKnown(voice) else {
+            logger.info("[tts] unknown voice rejected name=\(voice)")
+            throw TTSError.unknownVoice(voice)
+        }
+        guard let repo = VoiceLibrary.repoDirectory() else { throw TTSError.engineNotLoaded }
+        if VoiceLibrary.isOnDisk(voice, repo: repo) { return }
+        let t0 = CFAbsoluteTimeGetCurrent()
+        logger.info("[tts] voice=\(voice) download start")
+        _ = try await PocketTtsResourceDownloader.ensureVoice(voice, repoDirectory: repo)
+        let kb = ((try? FileManager.default.attributesOfItem(atPath: VoiceLibrary.fileURL(voice, repo: repo).path)[.size] as? Int) ?? 0) / 1024
+        logger.info("[tts] voice=\(voice) downloaded kb=\(kb) ms=\(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))")
+    }
+
+    /// Makes `voice` the live voice. Unknown -> `unknownVoice` (no network); not on disk -> downloads only when
+    /// `download` is true, else `voiceNotOnDisk`. Returns after the voice is loaded.
+    func selectVoice(_ voice: String, download: Bool = false) async throws {
+        guard VoiceLibrary.isKnown(voice) else {
+            logger.info("[tts] unknown voice rejected name=\(voice)")
+            throw TTSError.unknownVoice(voice)
+        }
+        if !VoiceLibrary.isOnDisk(voice) {
+            guard download else { throw TTSError.voiceNotOnDisk(voice) }
+            try await downloadVoice(voice)
+        }
+        stop()
+        try await ensureLoaded(voice)
+        selectedVoice = voice
+    }
+
+    /// Removes a voice file (DEBUG harness, to prove download/fallback). `alba` ships with the models and is kept.
+    func removeVoiceFile(_ voice: String) throws {
+        guard VoiceLibrary.isKnown(voice), voice != VoiceLibrary.defaultVoice, let repo = VoiceLibrary.repoDirectory() else {
+            throw TTSError.unknownVoice(voice)
+        }
+        try? FileManager.default.removeItem(at: VoiceLibrary.fileURL(voice, repo: repo))
+        loadedVoices.remove(voice)
     }
 
     var playbackEpoch: Int { sharedAudio?.playbackEpoch ?? 0 }
@@ -126,9 +188,14 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
     /// Synthesize text via streaming and play frames through shared audio engine.
     /// `epoch` (R3-12): frames are not scheduled once the playback epoch moved on (a restart stopped playback).
     /// `hooks.onBegan` fires in the same MainActor turn as the first scheduled buffer; `hooks.onAudible` when that
-    /// audio starts to sound (M03).
+    /// audio starts to sound (M03). `voice` overrides the selected voice for this call (Preview).
     @discardableResult
-    func speak(_ rawText: String, waitForPlayback: Bool = true, epoch: Int? = nil, hooks: SegmentHooks = SegmentHooks()) async -> SpokenStats {
+    func speak(_ text: String, waitForPlayback: Bool, epoch: Int?, hooks: SegmentHooks) async -> SpokenStats {
+        await speak(text, waitForPlayback: waitForPlayback, epoch: epoch, hooks: hooks, voice: nil)
+    }
+
+    @discardableResult
+    func speak(_ rawText: String, waitForPlayback: Bool = true, epoch: Int? = nil, hooks: SegmentHooks = SegmentHooks(), voice voiceOverride: String? = nil) async -> SpokenStats {
         // PocketTTS gets simplified text (curly quotes, dashes, emoji, markdown); the transcript keeps the original.
         let text = TTSText.normalize(rawText)
         #if DEBUG
@@ -141,6 +208,9 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
             return SpokenStats()
         }
         lastNormalized = text
+        // Never hand the engine a voice that is not on disk (it would download it): fall back to the default.
+        let wanted = voiceOverride ?? selectedVoice
+        let voice = VoiceLibrary.isOnDisk(wanted) ? wanted : VoiceLibrary.effective(persisted: wanted, onDisk: VoiceLibrary.onDisk())
 
         guard !isInactive else {
             suppressedCount += 1
@@ -187,7 +257,7 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
                 defer { sharedAudio.setGenerationActive(false) }
                 let stream = try await engine.synthesizeStreaming(
                     text: text,
-                    voice: selectedVoice,
+                    voice: voice,
                     temperature: 0.4
                 )
 
@@ -334,6 +404,8 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
 enum TTSError: LocalizedError {
     case engineNotLoaded
     case noSharedAudio
+    case unknownVoice(String)
+    case voiceNotOnDisk(String)
 
     var errorDescription: String? {
         switch self {
@@ -341,6 +413,10 @@ enum TTSError: LocalizedError {
             return "TTS engine not loaded. Call initialize() first."
         case .noSharedAudio:
             return "No shared audio engine available."
+        case .unknownVoice(let v):
+            return "Unknown voice '\(v)'. Voices: \(TTSManager.voiceNames.joined(separator: ", "))"
+        case .voiceNotOnDisk(let v):
+            return "Voice '\(v)' is not downloaded."
         }
     }
 }
