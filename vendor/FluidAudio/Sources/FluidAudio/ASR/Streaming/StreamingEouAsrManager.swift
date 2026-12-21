@@ -515,8 +515,11 @@ public actor StreamingEouAsrManager {
             if !decodeResult.tokenIds.isEmpty {
                 eouFirstDetectedAt = nil
             } else if eouFirstDetectedAt == nil {
-                // First EOU detection - start debounce timer
-                eouFirstDetectedAt = totalSamplesProcessed
+                // First EOU detection - start debounce timer. The chunk that produced it (EOU predicted, no
+                // tokens) was itself silence, so the timer starts at that chunk's start. Counting from its end
+                // added a whole chunk (320 ms) to every end of utterance, and a 300 ms setting then needed two
+                // fully silent chunks: a 0.6 s pause was split or not depending on where the chunk grid fell.
+                eouFirstDetectedAt = totalSamplesProcessed - shiftSamples
                 logger.debug("EOU candidate at chunk \(processedChunks), starting debounce timer")
             }
 
