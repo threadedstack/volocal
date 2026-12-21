@@ -137,7 +137,7 @@ shot S02-hf
 REPO=$(python3 -I -c "import json;d=json.load(open('$EV/08-state.json'));r=d.get('result',d);print(next((x for x in r['ui']['brain']['hfResults'] if 'gemma' in x.lower() and '1b' in x.lower()), r['ui']['brain']['hfResults'][0]))")
 c 09-repo ui_action "{\"id\":\"hf.repo.$(uid "$REPO")\"}"
 wait_brain 09-state "r['hfRepo']=='$REPO' and len(r['hfFiles'])>0" 40 || echo "FAIL repo files never listed"
-FILE=$(python3 -I -c "import json;d=json.load(open('$EV/09-state.json'));r=d.get('result',d);print(r['ui']['brain']['hfFiles'][0])")
+FILE=$(python3 -I -c "import json;d=json.load(open('$EV/09-state.json'));r=d.get('result',d);b=r['ui']['brain'];have={str(m.get('id','')).split('/')[-1] for m in b['models']};print(next((f for f in b['hfFiles'] if f.split('/')[-1] not in have), b['hfFiles'][0]))")
 shot S02-hf-files
 # download the smallest file: progress, pause (bytes kept), resume, cancel (cleaned up)
 c 10-download ui_action "{\"id\":\"hf.download.$(uid "$FILE")\"}"
