@@ -83,6 +83,8 @@ final class UIRegistryCompletenessTests: XCTestCase {
         // S01: the settings drawer shell (done, tab strip) on the Persona tab, which also hosts the embedded persona list.
         SettingsSheetState.shared.tab = .persona
         let settingsView = AnyView(SettingsRootView())
+        // S04: the Remote tab's own screen (the key field, test, fetch, timeout, server type, model rows).
+        let remoteView = AnyView(RemoteSettingsView(model: remoteModelWithRows()))
         // S05: the Voice tab with every voice on disk (select/preview) and with none (download).
         let withVoices = VoiceController()
         withVoices.onDiskProvider = { TTSManager.voiceNames }
@@ -96,6 +98,7 @@ final class UIRegistryCompletenessTests: XCTestCase {
         let gallery = AnyView(MoodGalleryView())
         return [(["Volocal/Models/OnboardingView.swift"], onboarding),
                 (["Volocal/Settings/MoodGalleryView.swift"], gallery),
+                (["Volocal/Settings/RemoteSettingsView.swift"], remoteView),
                 (["Volocal/Settings/VoiceSettingsView.swift"], voiceOn),
                 (["Volocal/Settings/VoiceSettingsView.swift"], voiceOff),
                 (["Volocal/Settings/SettingsRootView.swift"], settingsView),
@@ -106,6 +109,12 @@ final class UIRegistryCompletenessTests: XCTestCase {
                 (["Volocal/Models/OnboardingView.swift"], cards),
                 (["Volocal/App/ModelLoadingView.swift"], loading),
                 (["Volocal/App/FaceHomeView.swift", "Volocal/App/DrawerOverlay.swift"], face)]
+    }
+
+    private func remoteModelWithRows() -> RemoteSettingsModel {
+        let m = RemoteSettingsModel()
+        m.setModelsForTests([RemoteModelInfo(id: "ui-test-model")])
+        return m
     }
 
     private func window() throws -> UIWindow {
