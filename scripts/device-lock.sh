@@ -7,7 +7,7 @@
 # A lock is broken by a waiter after 10 min without a heartbeat (every device.sh command refreshes it), or after
 # 40 min total hold while others wait (above the 30-min validation budget, so a real run is never cut): hold the phone only for short runs, never while writing code.
 # Waiters queue FIFO (build/device.queue, "owner pid" per line, dead pids skipped), so a released lock
-# goes to the longest-waiting review (verify-*), else the longest waiter, instead of whoever polls first.
+# goes to the longest waiter instead of whoever polls first.
 set -euo pipefail
 MAIN="$(git -C "$(dirname "$0")" worktree list --porcelain | awk '/^worktree /{print $2; exit}')"
 LOCK="$MAIN/build/device.lock"
@@ -19,12 +19,13 @@ QUEUE="$MAIN/build/device.queue"
 qedit() { until mkdir "$QUEUE.lk" 2>/dev/null; do
     [ $(( $(date +%s) - $(stat -f %m "$QUEUE.lk" 2>/dev/null || date +%s) )) -gt 30 ] && rmdir "$QUEUE.lk" 2>/dev/null; sleep 0.2; done
   "$@"; rmdir "$QUEUE.lk"; }
-qjoin() { grep -q "^$1 " "$QUEUE" 2>/dev/null || echo "$1 $2" >> "$QUEUE"; }
+# Reviews (verify-*) join ahead of builder runs: a review run is what merges an item. The order lives in the
+# file itself, so waiters running older copies of this script (lane worktrees) agree on the same head.
+qjoin() { grep -q "^$1 " "$QUEUE" 2>/dev/null && return 0; touch "$QUEUE"
+  if [[ "$1" == verify-* ]]; then { grep '^verify-' "$QUEUE"; echo "$1 $2"; grep -v '^verify-' "$QUEUE"; } > "$QUEUE.tmp" || true; mv "$QUEUE.tmp" "$QUEUE"
+  else echo "$1 $2" >> "$QUEUE"; fi; }
 qleave() { [ -f "$QUEUE" ] && { grep -v "^$1 " "$QUEUE" > "$QUEUE.tmp" || true; mv "$QUEUE.tmp" "$QUEUE"; }; return 0; }
-# Reviews (verify-*) go first: a review run is what merges an item; builder runs wait behind them.
-qhead() { local o p; for pat in '^verify-' '.'; do
-    while read -r o p; do [[ "$o" =~ $pat ]] && kill -0 "$p" 2>/dev/null && { echo "$o"; return; }; done < "$QUEUE" 2>/dev/null
-  done; echo ""; }
+qhead() { while read -r o p; do kill -0 "$p" 2>/dev/null && { echo "$o"; return; }; done < "$QUEUE" 2>/dev/null; echo ""; }
 owner_of() { cat "$LOCK/owner" 2>/dev/null || echo ""; }
 age() { echo $(( $(date +%s) - $(stat -f %m "$LOCK/owner" 2>/dev/null || date +%s) )); }
 
