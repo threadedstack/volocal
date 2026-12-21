@@ -19,6 +19,7 @@ enum HarnessCommands {
         HarnessCommandsHF.install()
         HarnessCommandsDownload.install()
         HarnessCommandsModels.install(pipeline: pipeline)
+        HarnessCommandsThermal.install(pipeline: pipeline)
         HarnessCommandsLLM.install(pipeline: pipeline)
         HarnessCommandsPersona.install(pipeline: pipeline)
         HarnessCommandsFace.install(pipeline: pipeline)

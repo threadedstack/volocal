@@ -11,6 +11,7 @@
 #   scripts/device.sh shot <name>           # screenshot -> build/evidence/<name>.png
 #   scripts/device.sh logs [name] [since]   # app logs -> build/evidence/<name>.log
 #   scripts/device.sh pull <remote> <local> # copy a file out of the app container
+#   scripts/device.sh put <local> <remote>  # copy a file into the app container (e.g. Documents/x.aiff)
 #   scripts/device.sh test [-only-testing:...] # run XCTest on the device (fails on 0 executed tests)
 #   scripts/device.sh lockstate             # print locked/unlocked (devicectl device info lockState)
 #   scripts/device.sh logpull [dir]         # pull Documents/harness/logs -> build/evidence/<dir>
@@ -139,6 +140,29 @@ terminate() {
   echo "TERMINATED"
 }
 
+# True when the app process is alive. An XCTest run (test-changed.sh) ends the installed app, so a command sent
+# afterwards is delivered to a dead process and only ever times out: ping then reads a stale status.json.
+app_running() {
+  if [ -n "$SIM" ]; then xcrun simctl spawn "$SIM" launchctl list 2>/dev/null | grep -q "UIKitApplication:$BUNDLE"; return; fi
+  # `devicectl info processes` sometimes returns a truncated/failed listing: only a complete listing (it always
+  # contains launchd) may say "not running", otherwise retry; an unreadable listing counts as running (never relaunch blindly).
+  local out n
+  for n in 1 2 3 4 5; do
+    out=$(xcrun devicectl device info processes --device "$DEVICE" 2>/dev/null) || true
+    case "$out" in *"/sbin/launchd"*)
+      printf '%s' "$out" | grep -q 'Volocal.app/Volocal' && return 0
+      [ "$n" -ge 2 ] && return 1 ;;   # two complete listings without the app
+    esac
+    sleep 1
+  done
+  return 0
+}
+
+# Relaunches the app when it is not running (after an XCTest run, a crash or a device reboot); no-op otherwise.
+ensure_running() {
+  if app_running; then echo "RUNNING"; else echo "app not running, relaunching" >&2; launch; fi
+}
+
 cmd() {
   local name="$1" args="${2:-}" timeout
   [ -z "$args" ] && args='{}'
@@ -164,6 +188,9 @@ cmd() {
     diag=$(tr -d '\n ' < "$TMP/status.json")
   fi
   [ $copied -eq 0 ] && { echo '{"ok":false,"error":"copy to device failed and no result arrived (app not running or harness off?)"}'; return 1; }
+  if ! app_running; then
+    echo "{\"ok\":false,\"error\":\"app process is not running (an XCTest run or a crash ended it; the status.json is stale): run scripts/device.sh ensure\",\"appRunning\":false,\"command\":\"$name\"}"; return 1
+  fi
   echo "{\"ok\":false,\"error\":\"timeout waiting for result of $name\",\"harnessStatus\":${diag:-null}}"; return 1
 }
 
@@ -210,7 +237,7 @@ pulllogs() {  # [local-subdir]
 }
 
 sub="${1:-}"; shift || true
-case "$sub" in install|launch|deploy|terminate|test|cmd|state|shot|logs|logpull|pull) "$ROOT/scripts/device-lock.sh" check || exit 1 ;; esac
+case "$sub" in install|launch|deploy|terminate|running|ensure|test|cmd|state|shot|logs|logpull|pull) "$ROOT/scripts/device-lock.sh" check || exit 1 ;; esac
 case "$sub" in deploy|test|cmd|state|shot|logs|logpull) preflight ;; esac
 case "$sub" in
   lockstate) preflight; echo unlocked ;;
@@ -222,11 +249,13 @@ case "$sub" in
   launch) launch "$@" ;;
   deploy) build; install; launch "$@" ;;
   terminate) terminate ;;
+  running) app_running && echo RUNNING || { echo NOT-RUNNING; exit 1; } ;;
+  ensure) ensure_running ;;
   cmd) cmd "$@" ;;
   state) cmd state ;;
   shot) shot "$@" ;;
   logs) logs "$@" ;;
-  push) copy_to "$1" "$2" && echo "$2" ;;   # local file -> path inside the app container (device or Simulator)
+  push|put) copy_to "$1" "$2" && echo "$2" ;;   # local file -> path inside the app container (device or Simulator)
   pull) copy_from "$1" "$2" && echo "$2" ;;
   test) runtests "$@" ;;
   *) sed -n 2,15p "$0"; exit 1 ;;

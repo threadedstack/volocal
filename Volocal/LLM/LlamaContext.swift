@@ -251,6 +251,21 @@ actor LlamaContext {
     private var samplingParams: SamplingParams
     nonisolated let loadReport: ContextLoadReport
 
+    /// X04: threads in force now (gen, batch); nil until the first override.
+    private(set) var appliedThreads: (gen: Int, batch: Int)?
+
+    /// Runs generation and batch decode on `n` threads (the thermal lever); nil restores the load-time counts.
+    func setThreadOverride(_ n: Int?) {
+        guard let context else { return }
+        let gen = n.map { max(1, $0) } ?? loadReport.nThreads
+        let batch = n.map { max(1, $0) } ?? loadReport.nThreadsBatch
+        guard gen > 0, batch > 0 else { return }
+        let current = appliedThreads ?? (loadReport.nThreads, loadReport.nThreadsBatch)
+        guard current.gen != gen || current.batch != batch else { return }
+        llama_set_n_threads(context, Int32(gen), Int32(batch))
+        appliedThreads = (gen, batch)
+    }
+
     /// Incremented by every `completionInit`/`clear()`; `completionLoop(id:)` yields nothing for a stale id.
     private(set) var generationID: UInt64 = 0
     /// False after an abort/cancel: the KV cache holds a partial prompt/reply and must not be reused (R3-14).
