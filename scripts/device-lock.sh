@@ -15,7 +15,10 @@ STALE=600; MAXHOLD=2400
 mkdir -p "$MAIN/build"
 
 QUEUE="$MAIN/build/device.queue"
-qedit() { until mkdir "$QUEUE.lk" 2>/dev/null; do sleep 0.2; done; "$@"; rmdir "$QUEUE.lk"; }
+# A queue edit takes milliseconds; a .lk older than 30 s was left by a killed process, so clear it.
+qedit() { until mkdir "$QUEUE.lk" 2>/dev/null; do
+    [ $(( $(date +%s) - $(stat -f %m "$QUEUE.lk" 2>/dev/null || date +%s) )) -gt 30 ] && rmdir "$QUEUE.lk" 2>/dev/null; sleep 0.2; done
+  "$@"; rmdir "$QUEUE.lk"; }
 qjoin() { grep -q "^$1 " "$QUEUE" 2>/dev/null || echo "$1 $2" >> "$QUEUE"; }
 qleave() { [ -f "$QUEUE" ] && { grep -v "^$1 " "$QUEUE" > "$QUEUE.tmp" || true; mv "$QUEUE.tmp" "$QUEUE"; }; return 0; }
 qhead() { while read -r o p; do kill -0 "$p" 2>/dev/null && { echo "$o"; return; }; done < "$QUEUE" 2>/dev/null; echo ""; }
