@@ -206,6 +206,17 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertNil(store(f).staleSentinelAtLaunch)
     }
 
+    /// A kill after the weights loaded but before the load finished leaves only this sentinel: the provider must still retry smaller, once.
+    func testStaleLoadRetryIsConsumedOnceForThatModelOnly() {
+        let f = fresh()
+        store(f).beginLoading(modelID: "dir/m.gguf")
+        let b = store(f)
+        XCTAssertFalse(b.consumeStaleLoadRetry(file: "other.gguf"))
+        XCTAssertTrue(b.consumeStaleLoadRetry(file: "/x/y/m.gguf"))
+        XCTAssertFalse(b.consumeStaleLoadRetry(file: "m.gguf"))
+        XCTAssertFalse(store(fresh()).consumeStaleLoadRetry(file: "m.gguf"))
+    }
+
     func testEveryMutationIsOnDiskImmediately() throws {
         let f = fresh()
         let s = store(f)

@@ -264,7 +264,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         base.sampling = sampling
         var opts = base
         let sentinel = ModelSentinel.shared
-        if trusted, sentinel.isBad(path) || sentinel.consecutive(path, op: "loading") >= 1 {
+        let diedInLoad = trusted && SettingsStore.shared.consumeStaleLoadRetry(file: path)
+        if trusted, diedInLoad || sentinel.isBad(path) || sentinel.consecutive(path, op: "loading") >= 1 {
             opts = Self.reducedOptions(base)
             sentinel.clearVerdict(path: path)
             logger.warning("[llm.load] previous launch died loading this model: retry with n_ctx=\(opts.contextSize) n_ubatch=\(opts.nUBatch ?? 0)")
