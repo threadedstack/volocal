@@ -102,7 +102,9 @@ struct Utf8StreamDecoder {
 /// TTS input is simplified. Accents are kept; punctuation PocketTTS may not handle is mapped to ASCII,
 /// emoji and markdown emphasis are dropped.
 enum TTSText {
-    static func normalize(_ text: String) -> String {
+    static func normalize(_ rawText: String) -> String {
+        // M03: `*stage directions*` are never spoken (the transcript keeps them).
+        let text = rawText.contains("*") ? ActionSpanFilter.strip(rawText) : rawText
         var out = String.UnicodeScalarView()
         for s in text.unicodeScalars {
             switch s.value {
@@ -119,6 +121,11 @@ enum TTSText {
             }
         }
         var str = String(out)
+        // Angle-bracket mood form `<mood:x>` (and a cut `<mood...`) is never spoken either.
+        if str.contains("<") {
+            str = str.replacingOccurrences(of: #"<\s*mood[^>]*>"#, with: "", options: [.regularExpression, .caseInsensitive])
+            str = str.replacingOccurrences(of: #"<\s*(m|mo|moo|mood[^>]*)?$"#, with: "", options: [.regularExpression, .caseInsensitive])
+        }
         // R2/M02: tags are never spoken. Remove `[mood...]` spans, a trailing partial tag (`[mood:ha`, `[m`), and
         // bare `[word]` mood names; any other bracketed text keeps its words and loses only the bracket characters.
         if str.contains("[") || str.contains("]") {

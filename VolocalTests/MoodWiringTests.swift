@@ -14,7 +14,7 @@ final class MoodWiringTests: XCTestCase {
         pipeline.debugInjectUtterance("hello")
         let deadline = Date().addingTimeInterval(20)
         try await Task.sleep(for: .milliseconds(200))
-        while Date() < deadline, pipeline.conversationHistory.count < 2 { try await Task.sleep(for: .milliseconds(50)) }
+        while Date() < deadline, pipeline.conversationHistory.count < 2 || !(pipeline.state == .listening || pipeline.state == .idle) { try await Task.sleep(for: .milliseconds(50)) }
         pipeline.segmentObserver = nil
         pipeline.llmManager.backendOverride = nil
         return (pipeline, spoken)

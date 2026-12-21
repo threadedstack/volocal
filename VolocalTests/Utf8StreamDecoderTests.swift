@@ -97,7 +97,9 @@ final class Utf8StreamDecoderTests: XCTestCase {
 
     func testNormalizeStripsEmojiAndMarkdown() {
         XCTAssertEqual(TTSText.normalize("**Great** job 😀👍🏽 ❤️!"), "Great job!")
-        XCTAssertEqual(TTSText.normalize("Call 911 or #1 *now*"), "Call 911 or #1 now")
+        // M03 (plan): `*...*` is a stage direction and is never spoken; `**bold**` keeps its words.
+        XCTAssertEqual(TTSText.normalize("Call 911 or #1 *sighs*"), "Call 911 or #1")
+        XCTAssertEqual(TTSText.normalize("Call 911 or #1 **now**"), "Call 911 or #1 now")
     }
 
     func testNormalizeKeepsCJKAndDigits() {

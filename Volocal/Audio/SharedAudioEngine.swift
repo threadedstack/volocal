@@ -874,6 +874,11 @@ final class SharedAudioEngine: ObservableObject {
         startIfLeadReached()
     }
 
+    /// True while the player node is running (a started or resumed player; false while rebuffering or stopped).
+    var isPlayerRunning: Bool { playerNode?.isPlaying ?? false }
+    /// Seconds of already queued audio that must play out before a buffer scheduled now is heard, at the current rate (M03).
+    var leadSeconds: Double { queuedSeconds / max(playbackRate, 0.1) }
+
     // MARK: - Playback lead (synthesis is not reliably faster than real time)
 
     /// Lead (queued seconds) a dry player needs before it may start so that playback cannot catch up with

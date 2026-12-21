@@ -22,6 +22,7 @@ enum HarnessCommands {
         HarnessCommandsLLM.install(pipeline: pipeline)
         HarnessCommandsPersona.install(pipeline: pipeline)
         HarnessCommandsFace.install(pipeline: pipeline)
+        HarnessCommandsMood.install(pipeline: pipeline)
 
         // A06: generic settings access.
         h.register("set_setting") { args in
@@ -99,6 +100,9 @@ enum HarnessCommands {
                 "moodLog": pipeline.moodLog,
                 "lastRawStream": pipeline.lastRawStream,
                 "moodEvents": pipeline.moodEventCount,
+                "moodFires": pipeline.moodFires.map { ["seg": $0.seg, "mood": $0.mood, "atMs": $0.atMs, "reason": $0.reason] as [String: Any] },
+                "segmentsBegun": pipeline.segmentsBegun,
+                "segmentsBegan": pipeline.beganLog.map { ["seg": $0.seg, "atMs": $0.atMs] as [String: Any] },
                 "currentMood": pipeline.currentMood.map { "\($0.mood.rawValue):\($0.intensity)" } ?? "",
                 "replacementCharCount": pipeline.conversationHistory.reduce(0) { $0 + $1.text.unicodeScalars.filter { $0 == "\u{FFFD}" }.count },
                 "history": pipeline.conversationHistory.map { ["role": "\($0.role)", "text": $0.text] },

@@ -132,8 +132,9 @@ struct AudioSettings: Codable, Equatable, Sendable {
 
 /// DEBUG-only knobs (harness). Persisted so a relaunch keeps them, ignored by Release code paths.
 struct DebugSettings: Codable, Equatable, Sendable {
-    /// M03: prefill the assistant turn with a mood tag stub (`debug.moodPrefill`).
-    var moodPrefill = false
+    /// M03: prefill the local assistant turn with `[mood:` so the first tag is forced (`debug.moodPrefill`, default on;
+    /// off only for the compliance measurement and hostile-persona proofs). Release builds always prefill.
+    var moodPrefill = true
     /// S06: divides every sleep timer so the sleepy phase is testable (`debug.sleepScale`).
     var sleepScale = 1.0
 

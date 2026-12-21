@@ -9,7 +9,7 @@ private let logger = VLog.logger("tts")
 /// Wraps FluidAudio's PocketTtsManager for on-device streaming text-to-speech.
 /// Uses SharedAudioEngine for audio output instead of creating its own AVAudioEngine.
 @MainActor
-final class TTSManager: ObservableObject {
+final class TTSManager: ObservableObject, SegmentSpeaker {
     @Published var isSpeaking: Bool = false
     @Published var selectedVoice: String = "alba"
     @Published var error: String?
@@ -121,9 +121,14 @@ final class TTSManager: ObservableObject {
         }
     }
 
+    var playbackEpoch: Int { sharedAudio?.playbackEpoch ?? 0 }
+
     /// Synthesize text via streaming and play frames through shared audio engine.
+    /// `epoch` (R3-12): frames are not scheduled once the playback epoch moved on (a restart stopped playback).
+    /// `hooks.onBegan` fires in the same MainActor turn as the first scheduled buffer; `hooks.onAudible` when that
+    /// audio starts to sound (M03).
     @discardableResult
-    func speak(_ rawText: String, waitForPlayback: Bool = true) async -> SpokenStats {
+    func speak(_ rawText: String, waitForPlayback: Bool = true, epoch: Int? = nil, hooks: SegmentHooks = SegmentHooks()) async -> SpokenStats {
         // PocketTTS gets simplified text (curly quotes, dashes, emoji, markdown); the transcript keeps the original.
         let text = TTSText.normalize(rawText)
         #if DEBUG
@@ -192,6 +197,10 @@ final class TTSManager: ObservableObject {
                         metrics?.endTracking("TTS (PocketTTS)")
                     }
                     if Task.isCancelled { break }
+                    if let epoch, sharedAudio.playbackEpoch != epoch {
+                        logger.info("[tts] stale epoch=\(epoch) now=\(sharedAudio.playbackEpoch): frame not scheduled")
+                        break
+                    }
 
                     if CFAbsoluteTimeGetCurrent() - genStart > speakTimeout {
                         logger.warning("speak timeout after \(speakTimeout)s, aborting")
@@ -199,16 +208,25 @@ final class TTSManager: ObservableObject {
                     }
 
                     chunkCount += 1
+                    stats.chunks = chunkCount
                     logger.debug("chunk \(chunkCount): \(frame.samples.count) samples")
+                    var first = false
+                    var lead = 0.0, wasPlaying = false
                     if firstScheduled == 0 {
+                        first = true
                         firstScheduled = CFAbsoluteTimeGetCurrent()
                         updates0 = sharedAudio.bridge.levels.snapshot.outputUpdates
                         sharedAudio.bridge.levels.beginAudibleSpan()
+                        lead = sharedAudio.leadSeconds; wasPlaying = sharedAudio.isPlayerRunning
                     }
                     audioSamples += frame.samples.count
                     source.feed(frame.samples)
                     reportOutlook(produced: Double(audioSamples) / sharedAudio.ttsFormat.sampleRate, expected: expected, busy: busy, since: genStart)
                     sharedAudio.scheduleTTSBuffer(frame.samples)
+                    if first {
+                        hooks.onBegan()
+                        watchAudible(hooks.onAudible, lead: lead, wasPlaying: wasPlaying, scheduledAt: firstScheduled)
+                    }
                 }
                 let produced = Double(audioSamples) / sharedAudio.ttsFormat.sampleRate
                 if !Task.isCancelled, produced >= 1 {
@@ -219,6 +237,7 @@ final class TTSManager: ObservableObject {
                 }
 
                 logger.info("speak generation done: \(chunkCount) chunks")
+                stats.chunks = chunkCount
 
                 if waitForPlayback && !Task.isCancelled && chunkCount > 0 {
                     await sharedAudio.waitForPlaybackCompletion()
@@ -266,6 +285,26 @@ final class TTSManager: ObservableObject {
         if produced >= 1, wall > 0 { rate = min(rate, produced / wall) }
         sharedAudio.setSynthesisOutlook(remaining: max(expected - produced, 1),
                                         rate: rate * Self.rateMargin / max(sharedAudio.playbackRate, 0.1))
+    }
+
+    /// Calls `onAudible` when audio scheduled at `scheduledAt` starts to sound: the player must be running and the
+    /// `lead` seconds already queued before it must have played. Dropped when playback is stopped meanwhile.
+    func watchAudible(_ onAudible: @escaping @MainActor () -> Void, lead: Double, wasPlaying: Bool, scheduledAt: CFAbsoluteTime) {
+        guard let a = sharedAudio else { return }
+        let epoch = a.playbackEpoch
+        Task { @MainActor [weak a] in
+            var start = scheduledAt
+            if !wasPlaying || !(a?.isPlayerRunning ?? false) {
+                while let a, !a.isPlayerRunning, a.playbackEpoch == epoch, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(10)) }
+                start = CFAbsoluteTimeGetCurrent()
+            }
+            let due = start + lead
+            while CFAbsoluteTimeGetCurrent() < due, a?.playbackEpoch == epoch, !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(min(20, max(1, Int((due - CFAbsoluteTimeGetCurrent()) * 1000)))))
+            }
+            guard let a, a.playbackEpoch == epoch, !Task.isCancelled else { return }
+            onAudible()
+        }
     }
 
     /// Waits until everything already scheduled has played, then clears `isSpeaking`. Pairs with

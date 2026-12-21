@@ -146,18 +146,22 @@ enum MoodPrompt {
     ]
 
     /// The instruction text. `moods` defaults to every case; pass a subset only in tests.
-    /// Group labels and comma separators are dropped (each costs tokens); related moods stay adjacent.
+    /// Tuned on device against the default model (M03): a comma-separated list (a bare space-separated list made the
+    /// model fuse neighbouring names into `neutral_attentive_thinking`) and the wording "the most specific feeling,
+    /// proud / embarrassed / relieved ... are as valid as happy or sad" (without it the model collapses onto
+    /// joyful/sad/curious: 9 distinct moods over 30 emotion prompts; with it 15 to 18).
     static func instruction(moods: [Mood] = Mood.allCases) -> String {
         let allowed = Set(moods)
-        let list = groups.flatMap(\.moods).filter(allowed.contains).map(\.rawValue).joined(separator: " ")
+        let list = groups.flatMap(\.moods).filter(allowed.contains).map(\.rawValue).joined(separator: ", ")
         return """
-        Begin every reply with the literal tag [mood:NAME] (or [mood:NAME:3] for intensity 1-3), NAME one of: \(list). Add a new tag mid-reply if your feeling changes. \
-        Example: [mood:amazed:3] Wow!
+        Begin every reply with a mood tag [mood:NAME] (or [mood:NAME:3] for intensity 1-3) naming the most specific feeling behind it: proud, embarrassed, relieved, anxious, lonely, annoyed, amazed and shy are as valid as happy or sad. NAME is one of: \(list). Add a new tag mid-reply if your feeling changes.
         """
     }
 
-    /// Plan R3-2 target (~70-100 tokens) for the instruction with all 33 moods, unit-tested with the loaded tokenizer.
-    static let tokenTarget = 100
+    /// Soft token target for the all-33 instruction (plan R3-2 said ~70-100 for the first, untuned wording). M03 tuned
+    /// the wording against the distinct-mood gate (comma separators and the specific-feeling sentence cost ~35
+    /// tokens): measured 146 with the Qwen3.5 tokenizer, so the target is 150. The hard budget below is unchanged.
+    static let tokenTarget = 150
 
     /// Hard budget for the instruction, measured with the loaded tokenizer (R2).
     static let tokenBudget = 250
