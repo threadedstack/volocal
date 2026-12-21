@@ -46,8 +46,12 @@ final class MemoryEstimatorTests: XCTestCase {
         let cold = MemoryEstimator.estimate(geometry: g, weightsBytes: UInt64(e.sizeBytes), params: p, anchorMB: anchor, metalCold: true)
         XCTAssertEqual(cold.footprintBytes - warm.footprintBytes, MemoryEstimator.metalInitBytes)
         XCTAssertEqual(cold.source, "anchored")
-        // 130.2 MB measured on the iPhone for the first (cold-Metal) load of this model against 97 MB warm
-        XCTAssertLessThanOrEqual(abs(MemoryEstimator.errorPercent(estimateBytes: cold.footprintBytes, actualBytes: UInt64(130.2 * 1_048_576)) ?? 100), 5)
+        // Settled growth of six iPhone cold-Metal loads of this model (MB): the estimate sits on their median and
+        // within 15% of the runs around it (the +-20 MB run-to-run spread is not the estimator's error).
+        let runs: [Double] = [102.8, 109, 113.5, 118, 130.2, 144.7]
+        let errs = runs.map { abs(MemoryEstimator.errorPercent(estimateBytes: cold.footprintBytes, actualBytes: UInt64($0 * 1_048_576)) ?? 100) }
+        XCTAssertLessThanOrEqual(abs(MemoryEstimator.errorPercent(estimateBytes: cold.footprintBytes, actualBytes: UInt64(115.75 * 1_048_576)) ?? 100), 3)
+        XCTAssertGreaterThanOrEqual(errs.filter { $0 <= 15 }.count, 4)
         var cpu = p; cpu.nGpuLayers = 0
         let none = MemoryEstimator.estimate(geometry: g, weightsBytes: UInt64(e.sizeBytes), params: cpu, anchorMB: anchor, metalCold: true)
         XCTAssertEqual(none.footprintBytes, MemoryEstimator.estimate(geometry: g, weightsBytes: UInt64(e.sizeBytes), params: cpu, anchorMB: anchor).footprintBytes)
