@@ -43,6 +43,7 @@ struct FaceHomeView: View {
         .sheet(isPresented: $settingsSheet.isPresented) { SettingsRootView() }
         .onAppear {
             home.faceOnScreen = true
+            ThermalGovernor.shared.faceSleepy = false
             if holder.mood == .sleepy { holder.apply(mood: .neutral, intensity: 2) }   // wake from the loading face
             if scenePhase == .active { SceneTracker.shared.keepAwake(true) }
         }

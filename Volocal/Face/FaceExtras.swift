@@ -122,7 +122,29 @@ enum FaceExtras {
         (0.08, -0.30, 0.9), (0.90, -0.26, 1.1), (0.50, -0.30, 0.8), (0.04, 0.08, 1.0), (0.96, 0.06, 0.85), (0.50, 0.08, 1.2),
     ]
 
-    /// Draws every extra with intensity > 0. Everything is skipped when all lanes are 0.
+    private static let zStyle = StrokeStyle(lineWidth: 0.2, lineCap: .round, lineJoin: .round)
+    private static let questionStyle = StrokeStyle(lineWidth: 0.12, lineCap: .round, lineJoin: .round)
+    private static let angerStyle = StrokeStyle(lineWidth: 0.26, lineCap: .round)
+
+    /// Fills a unit path through `m` at `alpha`. Uses the context's own transform and opacity (restored after) instead of
+    /// a copied context and a per-draw `Color.opacity(_:)` box, so a draw allocates nothing of its own.
+    @inline(__always) private static func fill(_ ctx: inout GraphicsContext, _ path: Path, _ m: CGAffineTransform, _ color: Color, _ alpha: Double) {
+        let t = ctx.transform, o = ctx.opacity
+        ctx.transform = m.concatenating(t); ctx.opacity = o * alpha
+        ctx.fill(path, with: .color(color))
+        ctx.transform = t; ctx.opacity = o
+    }
+    @inline(__always) private static func stroke(_ ctx: inout GraphicsContext, _ path: Path, _ m: CGAffineTransform, _ color: Color, _ alpha: Double, _ style: StrokeStyle) {
+        let t = ctx.transform, o = ctx.opacity
+        ctx.transform = m.concatenating(t); ctx.opacity = o * alpha
+        ctx.stroke(path, with: .color(color), style: style)
+        ctx.transform = t; ctx.opacity = o
+    }
+    @inline(__always) private static func xf(_ x: CGFloat, _ y: CGFloat, _ sx: CGFloat, _ sy: CGFloat) -> CGAffineTransform {
+        CGAffineTransform(a: sx, b: 0, c: 0, d: sy, tx: x, ty: y)
+    }
+
+    /// Draws every extra with intensity > 0. Everything is skipped when all lanes are 0. Allocation-free per frame.
     static func draw(_ ctx: inout GraphicsContext, size: CGSize, p: ExpressionParams, base: Color, now: Double) {
         let W = size.width, cy = size.height * FaceShapes.eyeCenterY
         let eyeDX = W * FaceShapes.eyeOffsetX * CGFloat(p.eyeSpacing)
@@ -130,13 +152,15 @@ enum FaceExtras {
 
         if p.blush > 0.02 {
             let a = Double(p.blush) * (0.85 + 0.15 * sin(now * 2.2))
-            for s in [-1.0, 1.0] as [CGFloat] {
-                for (k, grow) in ([1.0, 0.72, 0.45] as [CGFloat]).enumerated() {
-                    var c = ctx
-                    c.translateBy(x: W / 2 + s * eyeDX, y: eyeBottom + W * 0.07)
-                    c.scaleBy(x: W * 0.24 * grow, y: W * 0.12 * grow)
-                    c.fill(ellipse, with: .color(blushColor.opacity(a * (0.16 + 0.1 * Double(k)))))
+            var s: CGFloat = -1
+            while s <= 1 {
+                var k = 0
+                while k < 3 {
+                    let grow: CGFloat = k == 0 ? 1.0 : (k == 1 ? 0.72 : 0.45)
+                    fill(&ctx, ellipse, xf(W / 2 + s * eyeDX, eyeBottom + W * 0.07, W * 0.24 * grow, W * 0.12 * grow), blushColor, a * (0.16 + 0.1 * Double(k)))
+                    k += 1
                 }
+                s += 2
             }
         }
 
@@ -149,9 +173,7 @@ enum FaceExtras {
                 let x = W / 2 + side * (eyeDX + W * 0.04)
                 let y = eyeBottom - W * 0.02 + u * W * 0.34
                 let r = W * 0.036
-                var c = ctx
-                c.translateBy(x: x, y: y); c.scaleBy(x: r, y: r * 1.5)
-                c.fill(drop, with: .color(tearColor.opacity(Double(envelope(u) * min(CGFloat(p.tears) * 1.5, 1)))))
+                fill(&ctx, drop, xf(x, y, r, r * 1.5), tearColor, Double(envelope(u) * min(CGFloat(p.tears) * 1.5, 1)))
             }
         }
 
@@ -164,9 +186,7 @@ enum FaceExtras {
                 let x = W / 2 + lane * W * 0.55 + CGFloat(sin(now * 1.6 + Double(slot) * 1.3)) * W * 0.02
                 let y = cy + W * 0.15 - u * W * 0.62
                 let s = W * (0.05 + 0.05 * (0.5 + 0.5 * CGFloat(sin(Double(slot) * 2.1)))) * (0.6 + 0.6 * u)
-                var c = ctx
-                c.translateBy(x: x, y: y); c.scaleBy(x: s, y: s)
-                c.fill(heart, with: .color(heartColor.opacity(Double(envelope(u)))))
+                fill(&ctx, heart, xf(x, y, s, s), heartColor, Double(envelope(u)))
             }
         }
 
@@ -177,9 +197,7 @@ enum FaceExtras {
                 let x = W / 2 + eyeDX + W * 0.19 + CGFloat(slot) * W * 0.03
                 let y = cy - W * 0.22 + u * W * 0.34
                 let r = W * 0.045
-                var c = ctx
-                c.translateBy(x: x, y: y); c.scaleBy(x: r, y: r * 1.5)
-                c.fill(drop, with: .color(tearColor.opacity(Double(envelope(u) * min(CGFloat(p.sweat) * 1.6, 1)))))
+                fill(&ctx, drop, xf(x, y, r, r * 1.5), tearColor, Double(envelope(u) * min(CGFloat(p.sweat) * 1.6, 1)))
             }
         }
 
@@ -190,29 +208,25 @@ enum FaceExtras {
                 let x = W * 0.70 + u * W * 0.14 + CGFloat(sin(now * 1.3 + Double(slot))) * W * 0.012
                 let y = cy - W * 0.14 - u * W * 0.40
                 let s = W * (0.03 + 0.06 * u)
-                var c = ctx
-                c.translateBy(x: x, y: y); c.scaleBy(x: s, y: s)
-                c.stroke(zee, with: .color(base.opacity(Double(envelope(u)))), style: StrokeStyle(lineWidth: 0.2, lineCap: .round, lineJoin: .round))
+                stroke(&ctx, zee, xf(x, y, s, s), base, Double(envelope(u)), zStyle)
             }
         }
 
         if p.question > 0.02 {
             let bob = CGFloat(sin(now * 3.0)) * W * 0.018
             let s = W * 0.16 * (0.5 + 0.5 * CGFloat(min(p.question, 1)))
-            var c = ctx
-            c.translateBy(x: W * 0.80, y: cy - W * 0.36 + bob); c.scaleBy(x: s, y: s)
-            c.rotate(by: .degrees(8 + 4 * sin(now * 2.0)))
-            let col = base.opacity(Double(min(p.question * 1.4, 1)))
-            c.stroke(questionHook, with: .color(col), style: StrokeStyle(lineWidth: 0.12, lineCap: .round, lineJoin: .round))
-            c.fill(questionDot, with: .color(col))
+            let ang = (8 + 4 * sin(now * 2.0)) * Double.pi / 180
+            let m = CGAffineTransform(a: s * CGFloat(cos(ang)), b: s * CGFloat(sin(ang)), c: -s * CGFloat(sin(ang)), d: s * CGFloat(cos(ang)),
+                                      tx: W * 0.80, ty: cy - W * 0.36 + bob)
+            let a = Double(min(p.question * 1.4, 1))
+            stroke(&ctx, questionHook, m, base, a, questionStyle)
+            fill(&ctx, questionDot, m, base, a)
         }
 
         if p.angerMark > 0.02 {
             let pulse = 1 + 0.14 * CGFloat(sin(now * 7.0))
             let s = W * 0.085 * pulse * (0.6 + 0.4 * CGFloat(min(p.angerMark, 1)))
-            var c = ctx
-            c.translateBy(x: W * 0.78, y: cy - W * 0.40); c.scaleBy(x: s, y: s)
-            c.stroke(anger, with: .color(angerColor.opacity(Double(min(p.angerMark * 1.4, 1)))), style: StrokeStyle(lineWidth: 0.26, lineCap: .round))
+            stroke(&ctx, anger, xf(W * 0.78, cy - W * 0.40, s, s), angerColor, Double(min(p.angerMark * 1.4, 1)), angerStyle)
         }
 
         let nSpark = liveSlots(.sparkles, intensity: p.sparkles)
@@ -222,9 +236,10 @@ enum FaceExtras {
                 let u = phase(slot: slot, count: capacity(.sparkles), speed: sp.speed * 0.6, now: now)
                 let tw = max(sin(.pi * u), 0)
                 let s = W * 0.05 * (0.4 + 0.8 * tw) * (0.7 + 0.3 * CGFloat(min(p.sparkles, 1)))
-                var c = ctx
-                c.translateBy(x: W * sp.x, y: cy + W * sp.y); c.scaleBy(x: s, y: s); c.rotate(by: .degrees(Double(u) * 90))
-                c.fill(star, with: .color(sparkleColor.opacity(Double(tw * tw))))
+                let ang = Double(u) * .pi / 2
+                let m = CGAffineTransform(a: s * CGFloat(cos(ang)), b: s * CGFloat(sin(ang)), c: -s * CGFloat(sin(ang)), d: s * CGFloat(cos(ang)),
+                                          tx: W * sp.x, ty: cy + W * sp.y)
+                fill(&ctx, star, m, sparkleColor, Double(tw * tw))
             }
         }
     }
