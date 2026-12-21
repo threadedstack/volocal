@@ -22,7 +22,7 @@ struct RobotFaceView: View {
                 defer { FaceFrameStats.shared.end() }
                 if FaceFrameStats.shared.emptyCanvas { return }
                 #endif
-                let now = timeline.date.timeIntervalSinceReferenceDate
+                let now = holder.drawClock(timeline.date.timeIntervalSinceReferenceDate)
                 let p = holder.tick(now: now)
                 FaceShapes.draw(&ctx, size: size, p: p, accent: holder.accent, now: now, scratch: scratch, glow: glow)
             }

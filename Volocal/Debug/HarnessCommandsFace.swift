@@ -16,6 +16,8 @@ enum HarnessCommandsFace {
                     "current": ["eyeH": c.eyeH, "upperLid": c.upperLid, "lidTilt": c.lidTilt, "browY": c.browY,
                                 "mouthCurve": c.mouthCurve, "mouthOpen": c.mouthOpen, "glow": c.glow,
                                 "tintR": c.tintR, "tintG": c.tintG, "tintB": c.tintB],
+                    "extras": Dictionary(uniqueKeysWithValues: ExpressionParams.Field.allCases.filter { $0.isExtra }.map { ("\($0)", c[$0]) }),
+                    "frozen": holder.frozenNow != nil, "extrasOff": holder.extrasOff,
                     "accent": SettingsStore.shared.face.accentHex] as [String: Any]
         }
 
@@ -75,6 +77,46 @@ enum HarnessCommandsFace {
             }
             RouteStatus.shared.set(kind, detail: (args["detail"] as? String) ?? "")
             return ["route": kind.rawValue]
+        }
+
+        // `freeze_face{on}`: stop the face clock (particles, drift, blinks hold still) so renders are repeatable.
+        h.register("freeze_face") { args in
+            let on = (args["on"] as? Bool) ?? true
+            holder.frozenNow = on ? Date().timeIntervalSinceReferenceDate : nil
+            if !on { holder.extrasOff = false }
+            return ["frozen": on]
+        }
+
+        // `extras_diff{extra,name}`: freezes the face, captures it with the extra drawn and again with every extra
+        // forced to 0, and reports the pixel difference inside the extra's region (and outside it, for reference).
+        h.register("extras_diff") { args in
+            guard FaceHomeState.shared.faceOnScreen else { throw HarnessError("extras_diff needs the face showing") }
+            guard let word = args["extra"] as? String, let f = ExpressionParams.Field.allCases.first(where: { $0.isExtra && "\($0)" == word })
+            else { throw HarnessError("unknown extra: \((args["extra"] as? String) ?? "<missing>")") }
+            guard let window = Harness.keyWindow() else { throw HarnessError("no key window") }
+            let name = (args["name"] as? String) ?? "extras"
+            func grab(_ file: String) async throws -> HarnessCommandsFace.Pixels {
+                try await Task.sleep(for: .milliseconds(250))
+                let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+                    window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+                }
+                guard let png = image.pngData(), let cg = image.cgImage else { throw HarnessError("capture failed") }
+                try png.write(to: h.outbox.appendingPathComponent(file), options: .atomic)
+                return Pixels(cg)
+            }
+            let strength = holder.current[f]
+            holder.frozenNow = Date().timeIntervalSinceReferenceDate
+            defer { holder.frozenNow = nil; holder.extrasOff = false }
+            holder.extrasOff = false
+            let on = try await grab("\(name).png")
+            holder.extrasOff = true
+            let off = try await grab("\(name)-off.png")
+            let scale = CGFloat(on.width) / window.bounds.width
+            let r = FaceExtras.region(f, in: window.bounds.size)
+            let rect = CGRect(x: r.minX * scale, y: r.minY * scale, width: r.width * scale, height: r.height * scale)
+            let full = CGRect(x: 0, y: 0, width: on.width, height: on.height)
+            return ["extra": word, "strength": strength, "mood": holder.mood.rawValue, "regionRMSE": on.rmse(off, rect),
+                    "frameRMSE": on.rmse(off, full), "path": "harness/outbox/\(name).png"] as [String: Any]
         }
 
         // `face_snapshot{name}`: screenshot of the screen while the face is showing, plus pixel facts about it:
@@ -178,7 +220,7 @@ enum HarnessCommandsFace {
     /// RGBA8 copy of a CGImage for pixel reads.
     struct Pixels {
         let width: Int, height: Int
-        private let data: [UInt8]
+        fileprivate let data: [UInt8]
         init(_ cg: CGImage) {
             width = cg.width; height = cg.height
             var buf = [UInt8](repeating: 0, count: cg.width * cg.height * 4)
@@ -193,6 +235,16 @@ enum HarnessCommandsFace {
         func hex(_ x: Int, _ y: Int) -> String {
             let i = (y * width + x) * 4
             return String(format: "#%02X%02X%02X", data[i], data[i + 1], data[i + 2])
+        }
+        /// Root-mean-square difference of the RGB channels (0...1) inside `r`.
+        func rmse(_ o: Pixels, _ r: CGRect) -> Double {
+            let x0 = max(Int(r.minX), 0), x1 = min(Int(r.maxX), width, o.width), y0 = max(Int(r.minY), 0), y1 = min(Int(r.maxY), height, o.height)
+            var sum = 0.0, n = 0.0
+            for y in y0..<y1 { for x in x0..<x1 {
+                let i = (y * width + x) * 4, j = (y * o.width + x) * 4
+                for c in 0..<3 { let d = (Double(data[i + c]) - Double(o.data[j + c])) / 255; sum += d * d; n += 1 }
+            } }
+            return n > 0 ? (sum / n).squareRoot() : 0
         }
         func meanLuminance(_ r: CGRect) -> Double {
             let x0 = max(Int(r.minX), 0), x1 = min(Int(r.maxX), width), y0 = max(Int(r.minY), 0), y1 = min(Int(r.maxY), height)
