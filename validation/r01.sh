@@ -13,7 +13,7 @@ scripts/mac-llm-server.sh status >/dev/null 2>&1 || scripts/mac-llm-server.sh st
 curl -sf "$BASE/v1/models" >/dev/null
 
 scripts/device.sh deploy > "$EV/deploy.log" 2>&1
-APP=$(find build/DerivedData -path '*Debug-iphoneos/Volocal.app/Info.plist' | head -1)
+APP=$(find build/DerivedData -path "*${CONFIG:-Debug}-iphoneos/Volocal.app/Info.plist" | head -1)
 plutil -p "$APP" | grep -E "NSAllowsArbitraryLoads|NSLocalNetworkUsageDescription" | tee "$EV/plist.txt"
 grep -q 'NSAllowsArbitraryLoads" => true' "$EV/plist.txt"
 grep -q NSLocalNetworkUsageDescription "$EV/plist.txt"
