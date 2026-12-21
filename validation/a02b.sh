@@ -28,6 +28,7 @@ push() { xcrun devicectl device copy to --device "$DEV" --domain-type appDataCon
 
 echo "== deploy"; $D deploy >/dev/null || { echo "FAIL deploy"; exit 1; }
 $D cmd wait_ready '{"timeout":300}' 310 > "$OUT/wait_ready.json" 2>&1 || { echo "FAIL wait_ready"; exit 1; }
+MAC_SAY_VOL=${MAC_SAY_VOL:-28}  # quiet: the phone sits next to the Mac, so the Mac speaker need not be loud
 MAC_VOL0=$(osascript -e 'output volume of (get volume settings)' 2>/dev/null || echo 38)
 trap '[ -f "$(git worktree list --porcelain | awk "/^worktree /{print \$2; exit}")/build/MAC_QUIET" ] || osascript -e "set volume output volume ${MAC_VOL0}" >/dev/null 2>&1; $D cmd set_aec "{\"enabled\":true}" >/dev/null 2>&1; $D cmd set_sampling "{\"reset\":true}" >/dev/null 2>&1; $D cmd reset_chat >/dev/null 2>&1' EXIT
 $D cmd reset_chat >/dev/null
@@ -67,7 +68,7 @@ py "$OUT/tail_turn_test.json" 'r["trialsPassed"]==3 and r["bargeIns"]==0 and all
 $D cmd reset_chat >/dev/null
 
 faillog() { $D logpull "a02b-$1" >/dev/null 2>&1; grep -hE "\[barge\]|eou text|restart count" "build/evidence/a02b-$1/"*.log 2>/dev/null | tail -40 > "$OUT/log-$1-failure.txt"; }
-# Real hardware: the Mac speaker (`say` at volume 45) speaks into the phone's real microphone
+# Real hardware: the Mac speaker (`say` at a low volume (MAC_SAY_VOL, default 28)) speaks into the phone's real microphone
 # while the phone plays a long reply through its own speaker. The Mac volume is restored afterwards.
 mac_barge() { # label
   [ -f "$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')/build/MAC_QUIET" ] && { echo "SKIP mac say [$1]: Mac speaker is quiet by user request (build/MAC_QUIET)"; return 0; }
@@ -77,7 +78,7 @@ mac_barge() { # label
   $D cmd inject_transcript "{\"text\":\"$STORY\"}" >/dev/null
   $D cmd wait_burst '{"timeout":60,"minBurstMs":1300}' 70 > "$OUT/wait_burst-$label.json" 2>&1 || { echo "FAIL wait_burst ($label)"; fail=1; }
   pstate "$OUT/state-before-macsay-$label.json"
-  osascript -e "set volume output volume 45" >/dev/null
+  osascript -e "set volume output volume ${MAC_SAY_VOL}" >/dev/null
   scripts/say-to-phone.sh "Stop wait tell me about the moon" -r 230
   osascript -e "set volume output volume ${MAC_VOL0}" >/dev/null
   sleep 5; pstate "$OUT/state-after-macsay-$label.json"
