@@ -63,7 +63,7 @@ enum HarnessCommandsGallery {
                 holder.frozenNow = nil
                 holder.apply(mood: savedMood, intensity: savedIntensity)
             }
-            func capture(_ file: String, mood: Mood, intensity: Int) async throws {
+            @MainActor func capture(_ file: String, mood: Mood, intensity: Int) async throws {
                 holder.apply(mood: mood, intensity: intensity)
                 holder.snap()
                 try await Task.sleep(for: .milliseconds(dwell))

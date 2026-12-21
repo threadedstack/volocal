@@ -93,7 +93,7 @@ struct MoodGalleryView: View {
                 VStack(spacing: 8) {
                     ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                         HStack(spacing: 8) {
-                            ForEach(row) { mood in MoodTile(mood: mood, intensity: gallery.intensity, selected: gallery.selected == mood) }
+                            ForEach(row, id: \.self) { mood in MoodTile(mood: mood, intensity: gallery.intensity, selected: gallery.selected == mood) }
                             ForEach(0..<(columns - row.count), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity) }
                         }
                     }
