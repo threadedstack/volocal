@@ -149,6 +149,71 @@ public enum StreamingChunkSize: Sendable {
 
 /// Callback invoked when End-of-Utterance is detected during streaming.
 /// - Parameter transcript: The accumulated transcript up to the EOU point
+/// Silence-based end-of-utterance detection in audio time (S05). The Parakeet EOU token only appears after more than
+/// a second of silence, so `eouDebounceMs` on top of it could never end a turn on a short pause. This watches the raw
+/// incoming audio instead (10 ms blocks, independent of the 320 ms chunk grid): after speech, `debounceMs` of quiet
+/// blocks makes an endpoint due. Measured in samples, so a slow device gives the same result.
+public struct UtteranceEndpointer: Sendable {
+    public static let blockSamples = 160  // 10 ms at 16 kHz
+    /// Same absolute floor as the app's energy VAD gate (about -48 dBFS), and the same multiple of the noise floor.
+    public static let minSpeechRMS: Float = 0.004
+    public static let floorMultiple: Float = 3
+    /// Loud audio needed before an endpoint can be due (ignores clicks).
+    public static let minSpeechBlocks = 8
+
+    public private(set) var noiseFloor: Float = 0.001
+    private var sumSq: Float = 0
+    private var inBlock = 0
+    private var loudBlocks = 0
+    private var quietBlocks = 0
+    private var attempted = false
+    private var finalized = false
+
+    public init() {}
+
+    public var threshold: Float { max(Self.minSpeechRMS, noiseFloor * Self.floorMultiple) }
+
+    /// New utterance (the ASR was reset). Keeps the learned noise floor.
+    public mutating func reset() {
+        sumSq = 0
+        inBlock = 0
+        loudBlocks = 0
+        quietBlocks = 0
+        attempted = false
+        finalized = false
+    }
+
+    /// The utterance was finalized by another path (the model's EOU): no endpoint until `reset()`.
+    public mutating func noteFinalized() { finalized = true }
+
+    /// Feeds 16 kHz mono samples. Returns true once per silence run, when speech was heard and the trailing quiet
+    /// reached `debounceMs`.
+    public mutating func feed(_ samples: [Float], debounceMs: Int) -> Bool {
+        var due = false
+        for x in samples {
+            sumSq += x * x
+            inBlock += 1
+            guard inBlock == Self.blockSamples else { continue }
+            let rms = (sumSq / Float(Self.blockSamples)).squareRoot()
+            sumSq = 0
+            inBlock = 0
+            if rms >= threshold {
+                loudBlocks += 1
+                quietBlocks = 0
+                attempted = false
+            } else {
+                noiseFloor = noiseFloor * 0.95 + rms * 0.05
+                quietBlocks += 1
+                if !attempted, !finalized, loudBlocks >= Self.minSpeechBlocks, quietBlocks * 10 >= debounceMs {
+                    attempted = true
+                    due = true
+                }
+            }
+        }
+        return due
+    }
+}
+
 public typealias EouCallback = @Sendable (String) -> Void
 
 /// Callback invoked when new tokens are decoded (for ghost text).
@@ -201,6 +266,7 @@ public actor StreamingEouAsrManager {
     private var eouFirstDetectedAt: Int?  // in processed samples
     /// Total samples processed (for timing)
     private var totalSamplesProcessed: Int = 0
+    private var endpointer = UtteranceEndpointer()
 
     public private(set) var configuration: MLModelConfiguration
     public let debugFeatures: Bool
@@ -356,6 +422,7 @@ public actor StreamingEouAsrManager {
         // 1. Convert to 16kHz Mono Float32
         let samples = try audioConverter.resampleBuffer(audioBuffer)
         self.audioBuffer.append(contentsOf: samples)
+        let endpointDue = endpointer.feed(samples, debounceMs: eouDebounceMs)
 
         // 2. Process chunks with 50% overlap (NeMo-style)
         // We accumulate encoder outputs and decode at the end
@@ -378,8 +445,35 @@ public actor StreamingEouAsrManager {
             }
         }
 
+        if endpointDue, !eouDetected { try await endpointOnSilence() }
+
         // Return empty - actual transcription happens in finish()
         return ""
+    }
+
+    /// The incoming audio has been quiet for `eouDebounceMs` after speech: decode what is still buffered (the model
+    /// lags the raw audio by up to 640 ms, so the last words may not be decoded yet), then finalize exactly like the
+    /// model EOU does (same callback, same transcript; the caller resets afterwards). No text = no utterance: the
+    /// decoder is reset to a clean state and nothing fires.
+    private func endpointOnSilence() async throws {
+        guard let tokenizer = tokenizer else { return }
+        var pending = audioBuffer
+        audioBuffer.removeAll()
+        while !pending.isEmpty {
+            var chunk = Array(pending.prefix(chunkSamples))
+            if chunk.count < chunkSamples { chunk.append(contentsOf: repeatElement(0, count: chunkSamples - chunk.count)) }
+            try await processChunkAndDecode(chunk)
+            pending.removeFirst(min(shiftSamples, pending.count))
+        }
+        let transcript = tokenizer.decode(ids: accumulatedTokenIds).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !transcript.isEmpty else {
+            await reset()
+            return
+        }
+        eouDetected = true
+        endpointer.noteFinalized()
+        logger.info("EOU by silence: \(eouDebounceMs)ms quiet after speech")
+        eouCallback?(transcript)
     }
 
     public func finish() async throws -> String {
@@ -420,6 +514,7 @@ public actor StreamingEouAsrManager {
         eouDetected = false
         eouFirstDetectedAt = nil
         totalSamplesProcessed = 0
+        endpointer.reset()
         try? resetStates()
         rnntDecoder?.resetState()
         processedChunks = 0
@@ -530,6 +625,7 @@ public actor StreamingEouAsrManager {
 
                 if elapsedMs >= eouDebounceMs && !eouDetected {
                     eouDetected = true
+                    endpointer.noteFinalized()
                     logger.info("EOU confirmed at chunk \(processedChunks) after \(elapsedMs)ms silence")
 
                     // Invoke callback with current transcript
