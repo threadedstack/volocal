@@ -399,6 +399,7 @@ actor LlamaContext {
             throw LlamaContextError.contextCreationFailed
         }
         report = used
+        if modelParams.n_gpu_layers > 0 { MetalRuntime.markWarm() }
         ResidentMeasurements.shared.record(
             ResidentMeasurements.key(model: path, nCtx: used.nCtx, nUBatch: used.nUBatch, kvK: used.cacheTypeK,
                                      kvV: used.cacheTypeV, fa: used.flashAttn == .enabled),

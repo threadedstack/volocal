@@ -61,6 +61,7 @@ enum HarnessCommandsMemory {
             llm.contextParams = try ContextInitParams().applying((args["params"] as? [String: Any]) ?? [:])
             mgr.unloadModel()
             let base = await MemoryBudget.settledFootprint()
+            let metalCold = !MetalRuntime.isWarm
             try await mgr.swapModel(path: path)
             var text = ""
             let saved = llm.maxTokens
@@ -75,7 +76,8 @@ enum HarnessCommandsMemory {
             if let r { p.nCtx = r.nCtx; p.nBatch = r.nBatch; p.nUBatch = r.nUBatch; p.cacheTypeK = r.cacheTypeK; p.cacheTypeV = r.cacheTypeV; p.flashAttn = r.flashAttn }
             let geo = ModelGeometry.read(path: path)
             let est = MemoryEstimator.estimate(geometry: geo, weightsBytes: llm.modelSizeBytes, params: p,
-                                               anchorMB: ModelResolver.entry(for: (path as NSString).lastPathComponent)?.measuredLoadMB)
+                                               anchorMB: ModelResolver.entry(for: (path as NSString).lastPathComponent)?.measuredLoadMB,
+                                               metalCold: metalCold)
             let wanted = est.footprintBytes + ck
             let err = MemoryEstimator.errorPercent(estimateBytes: wanted, actualBytes: actual)
             let cat = [String(MemoryBudget.mb(est.footprintBytes)), String(MemoryBudget.mb(ck)), String(MemoryBudget.mb(actual))]

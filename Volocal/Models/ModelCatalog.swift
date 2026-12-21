@@ -128,7 +128,8 @@ struct ModelCatalog: Sendable {
     // MARK: Fit and recommendation
 
     static func estimate(_ e: CatalogEntry, params: ContextInitParams = ContextInitParams()) -> MemoryEstimate {
-        MemoryEstimator.estimate(geometry: e.geometry, weightsBytes: UInt64(e.sizeBytes), params: params, anchorMB: e.measuredLoadMB)
+        MemoryEstimator.estimate(geometry: e.geometry, weightsBytes: UInt64(e.sizeBytes), params: params, anchorMB: e.measuredLoadMB,
+                                  metalCold: !MetalRuntime.isWarm)
     }
 
     static func needBytes(_ e: CatalogEntry, params: ContextInitParams = ContextInitParams()) -> UInt64 { estimate(e, params: params).totalBytes }

@@ -37,6 +37,22 @@ final class MemoryEstimatorTests: XCTestCase {
         XCTAssertEqual(MemoryEstimator.estimate(geometry: g, weightsBytes: 1, params: ContextInitParams()).source, "formula")
     }
 
+    func testFirstMetalUserPaysTheRuntimeInit() throws {
+        let e = try qwen35()
+        let g = try XCTUnwrap(e.geometry)
+        let anchor = try XCTUnwrap(e.measuredLoadMB)
+        let p = ContextInitParams()
+        let warm = MemoryEstimator.estimate(geometry: g, weightsBytes: UInt64(e.sizeBytes), params: p, anchorMB: anchor)
+        let cold = MemoryEstimator.estimate(geometry: g, weightsBytes: UInt64(e.sizeBytes), params: p, anchorMB: anchor, metalCold: true)
+        XCTAssertEqual(cold.footprintBytes - warm.footprintBytes, MemoryEstimator.metalInitBytes)
+        XCTAssertEqual(cold.source, "anchored")
+        // 130.2 MB measured on the iPhone for the first (cold-Metal) load of this model against 97 MB warm
+        XCTAssertLessThanOrEqual(abs(MemoryEstimator.errorPercent(estimateBytes: cold.footprintBytes, actualBytes: UInt64(130.2 * 1_048_576)) ?? 100), 5)
+        var cpu = p; cpu.nGpuLayers = 0
+        let none = MemoryEstimator.estimate(geometry: g, weightsBytes: UInt64(e.sizeBytes), params: cpu, anchorMB: anchor, metalCold: true)
+        XCTAssertEqual(none.footprintBytes, MemoryEstimator.estimate(geometry: g, weightsBytes: UInt64(e.sizeBytes), params: cpu, anchorMB: anchor).footprintBytes)
+    }
+
     func testMeasuredResidentOnlyRaisesTheEstimate() throws {
         let g = try XCTUnwrap(qwen35().geometry)
         let p = ContextInitParams()

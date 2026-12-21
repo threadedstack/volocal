@@ -238,6 +238,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
             throw CancellationError()
         }
         let footprintBase = await MemoryBudget.settledFootprint()   // the previous weights are gone: base of this load's delta
+        let metalCold = !MetalRuntime.isWarm   // this load is the process's first Metal user: it pays the runtime init
         var base = options
         // D05: after a system memory warning the next load runs at a smaller n_ctx.
         let capped = MemoryPressure.effectiveNCtx(requested: base.params.nCtx)
@@ -293,20 +294,21 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         lastLoadMs = (CFAbsoluteTimeGetCurrent() - loadStart) * 1000
         lastLoadFootprintMB = MemoryBudget.mb(MemoryBudget.footprint())
         let rec = llamaContext?.isRecurrent ?? false
-        await recordEstimate(path: path, context: created, footprintBase: footprintBase)
+        await recordEstimate(path: path, context: created, footprintBase: footprintBase, metalCold: metalCold)
         logger.info("[llm.local] load ms=\(String(format: "%.0f", lastLoadMs)) footprint=\(String(format: "%.0f", lastLoadFootprintMB)) arch=\(meta.arch) recurrent=\(rec) prefix_reuse=\(!rec) contexts=\(LlamaContext.liveContexts)")
     }
 
     /// `[mem] est= actual=`: the estimator (catalog-anchored, never the run-time measured override) against `phys_footprint` growth
     /// around `llama_init_from_model`.
-    private func recordEstimate(path: String, context: LlamaContext, footprintBase: UInt64) async {
+    private func recordEstimate(path: String, context: LlamaContext, footprintBase: UInt64, metalCold: Bool) async {
         let r = context.loadReport
         var p = ContextInitParams()
         p.nCtx = r.nCtx; p.nBatch = r.nBatch; p.nUBatch = r.nUBatch
         p.cacheTypeK = r.cacheTypeK; p.cacheTypeV = r.cacheTypeV; p.flashAttn = r.flashAttn
         let geo = await Task.detached { ModelGeometry.read(path: path) }.value
         let est = MemoryEstimator.estimate(geometry: geo, weightsBytes: context.modelSizeBytes, params: p,
-                                           anchorMB: ModelResolver.entry(for: (path as NSString).lastPathComponent)?.measuredLoadMB)
+                                           anchorMB: ModelResolver.entry(for: (path as NSString).lastPathComponent)?.measuredLoadMB,
+                                           metalCold: metalCold)
         // Actual = the whole load's phys_footprint growth (the `llm` component of the budget), not just the
         // llama_init_from_model part (`measuredResidentMB`, kept per key in ResidentMeasurements).
         let now = await MemoryBudget.settledFootprint()

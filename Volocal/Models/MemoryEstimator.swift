@@ -32,7 +32,20 @@ struct MemoryEstimate: Equatable, Sendable {
     }
 }
 
+/// Whether this process has already initialised the Metal GPU runtime (device, queues, shader library). The first
+/// Metal user pays that one-time `phys_footprint` cost; once TTS no longer runs on the GPU (AU03) it is the LLM load.
+enum MetalRuntime {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var warm = false
+    static var isWarm: Bool { lock.lock(); defer { lock.unlock() }; return warm }
+    static func markWarm() { lock.lock(); warm = true; lock.unlock() }
+}
+
 enum MemoryEstimator {
+    /// One-time Metal runtime init charged to the first GPU model load of a process: 130.2 MB settled load growth
+    /// on the iPhone 13 Pro Max (Qwen3.5 2B, first Metal user) minus the 97 MB warm anchor.
+    static let metalInitBytes: UInt64 = 33_200_000
+
     /// Tokenizer tables, sampler chain, Metal pipeline state and allocator slack (calibrated on the iPhone 13 Pro Max).
     static let fixedOverheadBytes: UInt64 = 14_000_000
     /// Flat non-weight allowance when nothing is known about the architecture (online catalog entries).
@@ -45,7 +58,7 @@ enum MemoryEstimator {
     /// Pure estimate. `measuredMB` is an on-device `ResidentMeasurements` value for exactly this
     /// (model, n_ctx, n_ubatch, KV, FA); it can only raise the formula, never lower it.
     static func estimate(geometry g: ModelGeometry?, weightsBytes: UInt64, params: ContextInitParams, measuredMB: Double? = nil,
-                         anchorMB: Double? = nil) -> MemoryEstimate {
+                         anchorMB: Double? = nil, metalCold: Bool = false) -> MemoryEstimate {
         guard let g else {
             return MemoryEstimate(weightsBytes: weightsBytes, kvBytes: 0, computeBytes: 0, recurrentBytes: 0,
                                   fixedBytes: coarseOverheadBytes, source: "coarse")
@@ -69,6 +82,9 @@ enum MemoryEstimator {
             }
             e.source = "anchored"
         }
+        // Anchors and the formula describe a load into a process whose Metal runtime is already up; the first GPU
+        // load also pays the runtime init.
+        if metalCold, params.nGpuLayers > 0 { e.fixedBytes += metalInitBytes }
         if let m = measuredMB, m > 0 {
             let measured = UInt64(m * 1_048_576)
             if measured > e.footprintBytes { e.fixedBytes += measured - e.footprintBytes; e.source = "measured" }
@@ -85,7 +101,8 @@ enum MemoryEstimator {
             measured = ResidentMeasurements.shared.value(ResidentMeasurements.key(
                 model: p, nCtx: params.nCtx, nUBatch: ub, kvK: params.cacheTypeK, kvV: params.cacheTypeV, fa: params.flashAttn == .enabled))
         }
-        return estimate(geometry: geo, weightsBytes: r.fileBytes, params: params, measuredMB: measured, anchorMB: r.entry?.measuredLoadMB)
+        return estimate(geometry: geo, weightsBytes: r.fileBytes, params: params, measuredMB: measured, anchorMB: r.entry?.measuredLoadMB,
+                        metalCold: !MetalRuntime.isWarm)
     }
 
     /// Relative error `(est - actual) / actual` in percent, nil when there is no actual.
