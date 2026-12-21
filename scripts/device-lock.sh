@@ -4,13 +4,14 @@
 #   scripts/device-lock.sh release <owner>
 #   scripts/device-lock.sh status
 #   scripts/device-lock.sh check            # exit 1 if held by someone other than $VOLOCAL_LOCK_OWNER
-# A lock is stale (auto-broken) after 60 min without a heartbeat; `acquire` by the holder refreshes it.
+# A lock is broken by a waiter after 10 min without a heartbeat (every device.sh command refreshes it), or after
+# 20 min total hold while others wait: hold the phone only for short runs, never while writing code.
 # Waiters queue FIFO (build/device.queue, "owner pid" per line, dead pids skipped), so a released lock
 # goes to the longest waiter instead of whoever polls first.
 set -euo pipefail
 MAIN="$(git -C "$(dirname "$0")" worktree list --porcelain | awk '/^worktree /{print $2; exit}')"
 LOCK="$MAIN/build/device.lock"
-STALE=3600
+STALE=600; MAXHOLD=1200
 mkdir -p "$MAIN/build"
 
 QUEUE="$MAIN/build/device.queue"
@@ -30,10 +31,12 @@ case "${1:-}" in
     while :; do
       head="$(qhead)"
       if { [ -z "$head" ] || [ "$head" = "$me" ]; } && mkdir "$LOCK" 2>/dev/null; then
-        echo "$me" > "$LOCK/owner"; echo "LOCKED by $me"; exit 0
+        echo "$me" > "$LOCK/owner"; date +%s > "$LOCK/since"; echo "LOCKED by $me"; exit 0
       fi
       cur="$(owner_of)"
       if [ "$(age)" -gt "$STALE" ]; then echo "breaking stale lock held by '$cur'" >&2; rm -rf "$LOCK"; continue; fi
+      held=$(( $(date +%s) - $(cat "$LOCK/since" 2>/dev/null || date +%s) ))
+      if [ "$held" -gt "$MAXHOLD" ]; then echo "breaking lock held by '$cur' for ${held}s (max ${MAXHOLD}s)" >&2; rm -rf "$LOCK"; continue; fi
       [ $SECONDS -ge $deadline ] && { echo "TIMEOUT waiting for device lock (held by '$cur')"; exit 1; }
       sleep 3
     done ;;
