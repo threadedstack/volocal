@@ -87,7 +87,10 @@ final class UIRegistryCompletenessTests: XCTestCase {
         noVoices.refresh()
         let voiceOn = AnyView(VoiceSettingsView(voices: withVoices))
         let voiceOff = AnyView(VoiceSettingsView(voices: noVoices))
+        // F07: the mood gallery (Play all, Done, intensity, one tile per mood).
+        let gallery = AnyView(MoodGalleryView())
         return [(["Volocal/Models/OnboardingView.swift"], onboarding),
+                (["Volocal/Settings/MoodGalleryView.swift"], gallery),
                 (["Volocal/Settings/VoiceSettingsView.swift"], voiceOn),
                 (["Volocal/Settings/VoiceSettingsView.swift"], voiceOff),
                 (["Volocal/Settings/SettingsRootView.swift"], settingsView),

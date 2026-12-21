@@ -24,6 +24,7 @@ enum HarnessCommands {
         HarnessCommandsPersona.install(pipeline: pipeline)
         HarnessCommandsFace.install(pipeline: pipeline)
         HarnessCommandsMood.install(pipeline: pipeline)
+        HarnessCommandsGallery.install()
 
         // A06: generic settings access.
         h.register("set_setting") { args in

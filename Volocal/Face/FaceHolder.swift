@@ -19,6 +19,8 @@ final class FaceHolder {
     /// Harness: a fixed frame clock (`freeze_face`) so a render is repeatable, and extras forced to 0.
     var frozenNow: Double?
     var extrasOff = false
+    /// False for a preview holder (the gallery's): it must not flip the global thermal governor's sleepy flag.
+    var drivesGovernor = true
 
     private var spring = ExpressionSpring(settleMs: 250)
     private var lastNow: Double = 0
@@ -49,11 +51,19 @@ final class FaceHolder {
 
     func apply(mood: Mood, intensity: Int) {
         self.mood = mood
-        ThermalGovernor.shared.faceSleepy = (mood == .sleepy)   // X04: the sleepy face draws at the 15 fps ceiling
+        if drivesGovernor { ThermalGovernor.shared.faceSleepy = (mood == .sleepy) }   // X04: the sleepy face draws at the 15 fps ceiling
         self.intensity = min(max(intensity, 1), 3)
         target = mood.expression(intensity: self.intensity)
         spring.setSettle(ms: mood.meta.settleMs)
         relaxAt = 0
+    }
+
+    /// Jumps straight to the target expression (no spring, no blink in progress). With `frozenNow` set the spring
+    /// never advances, so the gallery renders every mood from exactly its pose, repeatably.
+    func snap() {
+        current = target
+        spring.reset()
+        blinkStart = -10
     }
 
     /// One frame. `levels.output` is the smoothed-by-the-meter speaker level; the mouth follows it.
