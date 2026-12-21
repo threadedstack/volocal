@@ -1,11 +1,10 @@
 import SwiftUI
 
-/// Presentation state of the persona sheet (opened from the chat toolbar and by the harness `open_persona`).
-/// S01 later hosts these views in its Persona tab; the views themselves do not change.
+/// Navigation/error state of the persona screens. They live only in the Settings drawer's Persona tab
+/// (`SettingsSheetState`); the harness `open_persona` opens that tab.
 @MainActor
 final class PersonaSheetState: ObservableObject {
     static let shared = PersonaSheetState()
-    @Published var isPresented = false
     /// Persona being edited (editor pushed on the list's stack), nil = the list.
     @Published var editing: UUID?
     /// Last save/reset/delete error shown by the editor (`persona.saveError`), nil when none (harness `state.personaUI`).
@@ -13,16 +12,14 @@ final class PersonaSheetState: ObservableObject {
     @Published var lastSaved: String?
 }
 
-/// S03: the saved personas with the active check, select / duplicate / edit / create / delete.
+/// S03: the Persona tab: the saved personas with the active check, select / duplicate / edit / create / delete.
 struct PersonaListView: View {
     @ObservedObject private var store: PersonaStore
     @ObservedObject private var sheet = PersonaSheetState.shared
     @State private var message: String?
-    /// Hosted inside the settings drawer's Persona tab: the drawer owns Done.
-    private let embedded: Bool
     @State private var showModels = false
 
-    init(store: PersonaStore = .shared, embedded: Bool = false) { self.store = store; self.embedded = embedded }
+    init(store: PersonaStore = .shared) { self.store = store }
 
     var body: some View {
         NavigationStack {
@@ -57,12 +54,6 @@ struct PersonaListView: View {
             .navigationDestination(isPresented: $showModels) { ImportModelView() }
             .navigationDestination(item: $sheet.editing) { id in PersonaEditorView(personaID: id, store: store) }
             .toolbar {
-                if !embedded {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button("Done") { sheet.isPresented = false }
-                            .harnessControl(id: "persona.done") { sheet.isPresented = false }
-                    }
-                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { run { let p = try await store.create(name: uniqueName(), prompt: "You are a helpful companion."); sheet.editing = p.id } } label: { Image(systemName: "plus") }
                         .harnessControl(id: "persona.new") { run { let p = try await store.create(name: uniqueName(), prompt: "You are a helpful companion."); sheet.editing = p.id } }

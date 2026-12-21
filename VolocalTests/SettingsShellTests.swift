@@ -22,6 +22,13 @@ final class SettingsShellTests: XCTestCase {
         XCTAssertFalse(s.isPresented)
     }
 
+    func testClosingTheDrawerLeavesThePersonaEditor() {
+        PersonaSheetState.shared.editing = UUID()
+        SettingsSheetState.shared.open(.persona)
+        SettingsSheetState.shared.close()
+        XCTAssertNil(PersonaSheetState.shared.editing, "reopening the Persona tab starts at the list")
+    }
+
     func testDrawerSettingsControlOpensTheShell() throws {
         let s = SettingsSheetState.shared
         s.close()

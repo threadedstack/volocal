@@ -56,7 +56,7 @@ struct SettingsRootView: View {
 
     @ViewBuilder private var content: some View {
         switch state.tab {
-        case .persona: PersonaListView(embedded: true)
+        case .persona: PersonaListView()
         default: TabPlaceholder(tab: state.tab)
         }
     }

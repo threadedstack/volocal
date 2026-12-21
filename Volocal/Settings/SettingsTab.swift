@@ -57,6 +57,7 @@ final class SettingsSheetState: ObservableObject {
 
     func close() {
         isPresented = false
+        PersonaSheetState.shared.editing = nil
         VLog.logger("ui").info("[ui] settings closed")
     }
 }

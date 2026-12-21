@@ -24,7 +24,6 @@ struct FaceHomeView: View {
     @ObservedObject private var home = FaceHomeState.shared
     @ObservedObject private var settings = SettingsStore.shared
     @ObservedObject private var settingsSheet = SettingsSheetState.shared
-    @ObservedObject private var persona = PersonaSheetState.shared
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -42,7 +41,6 @@ struct FaceHomeView: View {
         }
         .statusBarHidden(true)
         .sheet(isPresented: $settingsSheet.isPresented) { SettingsRootView() }
-        .sheet(isPresented: $persona.isPresented) { PersonaListView() }
         .onAppear {
             home.faceOnScreen = true
             if holder.mood == .sleepy { holder.apply(mood: .neutral, intensity: 2) }   // wake from the loading face

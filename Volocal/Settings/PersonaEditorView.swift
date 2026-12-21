@@ -26,6 +26,13 @@ struct PersonaEditorView: View {
         self.store = store
     }
 
+    /// Catalog models by file name, plus the persona's current choice when it is not in the catalog (a custom GGUF).
+    private var modelChoices: [(file: String, label: String)] {
+        var out = ModelCatalog.bundled.entries.map { (file: $0.hfFilename, label: $0.displayName) }
+        if !model.isEmpty, !out.contains(where: { $0.file == model }) { out.append((file: model, label: model)) }
+        return out
+    }
+
     private var persona: Persona? { store.persona(id: personaID) }
     private var over: Bool { tokens > store.tokenLimit }
 
@@ -54,10 +61,13 @@ struct PersonaEditorView: View {
                     .foregroundStyle(over ? Color.red : Color.secondary)
                     .accessibilityIdentifier("persona.tokens")
             } header: { Text("Prompt") }
-            Section("Default model (optional file name)") {
-                TextField("e.g. gemma-3-1b-it-Q4_K_M.gguf", text: $model)
-                    .textInputAutocapitalization(.never).autocorrectionDisabled()
-                    .harnessControl(id: "persona.model", text: $model)
+            Section("Default model (optional)") {
+                Picker("Model", selection: $model) {
+                    Text("Keep the active model").tag("")
+                    ForEach(modelChoices, id: \.file) { Text($0.label).tag($0.file) }
+                }
+                .pickerStyle(.menu)
+                .harnessControl(id: "persona.model", text: $model)
             }
             Section("Sampling overrides (blank = model default)") {
                 TextField("temperature", text: $temperature).keyboardType(.decimalPad)
