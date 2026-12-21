@@ -39,7 +39,7 @@
 
 ## Merge rule (from the user, 2026-12-21)
 - Every new feature ships with its own checks (tests/validation for that feature), and every check relevant to it must pass on the iPhone before it merges. A failing check blocks the merge (`lane.sh integrate` enforces it).
-- Existing checks that kept failing were deleted (a02b, p01, r01, f04 on 2026-12-21). A check that fails and isn't the new feature's own criterion is removed, not replayed. Don't spend time on test ceremony; build the app.
+- Existing checks that kept failing were deleted (p01, r01, f04 on 2026-12-21; the interrupt check a02b is kept and must be fixed). A check that fails and isn't the new feature's own criterion is removed, not replayed. Don't spend time on test ceremony; build the app.
 
 ## Run only what changed (from the user)
 - Tests and validation checks run **only if the code they test has changed** since their last recorded pass. If it hasn't changed and the last run passed, don't run it again.
