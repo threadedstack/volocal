@@ -126,7 +126,7 @@ final class VoicePipeline: ObservableObject {
 
     var metrics: SystemMetrics?
 
-    func configure(llmModelPath: String?) async {
+    func configure(llmModelPath: String?, trusted: Bool = true) async {
         MemoryBudget.resetDeltas()
         MemoryBudget.bootSampler.start()
         defer {
@@ -157,27 +157,52 @@ final class VoicePipeline: ObservableObject {
         await MemoryBudget.measure("tts") { await ttsManager.initialize() }
         MemoryBudget.noLLMCeilingBytes = MemoryBudget.ceiling()
 
-        loadingStatus = "Loading language model..."
-        if let path = llmModelPath {
-            metrics?.beginTracking("LLM (llama.cpp)")
-            do {
-                try await MemoryBudget.measure("llm") { try await llmManager.loadModel(path: path) }
-                MemoryBudget.llmModelBytes = llmManager.modelSizeBytes
-                _ = await llmManager.measurePrompt()
-            } catch {
-                logger.error("LLM load failed: \(error.localizedDescription)")
-                currentError = "LLM failed to load: \(error.localizedDescription)"
-                loadingStatus = nil
-                // Don't set isReady — stay on loading screen with error
-                return
-            }
-            metrics?.endTracking("LLM (llama.cpp)")
-        }
+        bootLLM = (llmModelPath, trusted)
+        guard await loadLLMStage(path: llmModelPath, trusted: trusted) else { return }
 
         logger.info("[mem] boot_order=\(MemoryBudget.bootOrder.joined(separator: ",")) coreml_first=\(MemoryBudget.coreMLFirst(MemoryBudget.bootOrder))")
         loadingStatus = nil
         isReady = true
     }
+
+    /// The LLM path/trust the boot chose, kept for the Retry action.
+    private var bootLLM: (path: String?, trusted: Bool) = (nil, true)
+
+    /// Loads the boot LLM (metrics, memory budget, prompt measure). False = failed, `currentError` says why and the
+    /// loading screen offers Retry.
+    private func loadLLMStage(path: String?, trusted: Bool) async -> Bool {
+        loadingStatus = "Loading language model..."
+        guard let path else { return true }
+        metrics?.beginTracking("LLM (llama.cpp)")
+        do {
+            try await MemoryBudget.measure("llm") { try await llmManager.loadModel(path: path, trusted: trusted) }
+            MemoryBudget.llmModelBytes = llmManager.modelSizeBytes
+            _ = await llmManager.measurePrompt()
+        } catch {
+            logger.error("LLM load failed: \(error.localizedDescription)")
+            currentError = "LLM failed to load: \(error.localizedDescription)"
+            loadingStatus = nil
+            metrics?.endTracking("LLM (llama.cpp)")
+            // Don't set isReady: stay on the loading screen with the error and a Retry action.
+            return false
+        }
+        metrics?.endTracking("LLM (llama.cpp)")
+        return true
+    }
+
+    /// D06 Retry after a failed boot load: forget a stale bad verdict on the file and load it again.
+    func retryLLMLoad() async {
+        guard !isReady, !isRetryingLLM else { return }
+        isRetryingLLM = true
+        defer { isRetryingLLM = false }
+        if let p = bootLLM.path { ModelSentinel.shared.clearVerdict(path: p) }
+        currentError = nil
+        logger.info("[model] retry boot load path=\(((bootLLM.path ?? "-") as NSString).lastPathComponent)")
+        guard await loadLLMStage(path: bootLLM.path, trusted: bootLLM.trusted) else { return }
+        loadingStatus = nil
+        isReady = true
+    }
+    @Published private(set) var isRetryingLLM = false
 
     func toggleListening() {
         switch state {

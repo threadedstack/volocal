@@ -1,5 +1,7 @@
 import SwiftUI
 
+private let logger = VLog.logger("model")
+
 @main
 struct VolocalApp: App {
     @StateObject private var modelManager = UnifiedModelManager()
@@ -63,19 +65,34 @@ struct VolocalApp: App {
                             pipeline.metrics = metrics
                             metrics.startMonitoring()
                             let settings = SettingsStore.shared
-                            // One id for apply, the sentinel and the harness persistence.
-                            let modelID = settings.activeModelID.isEmpty ? ModelRegistry.llmFilename : settings.activeModelID
+                            // D06: which model boots. The persisted selection if it is downloaded and fits; the default
+                            // otherwise; a leftover loading sentinel (died mid-load) retries trusted models with a smaller
+                            // context and falls back from an untrusted one that died twice.
+                            let selector = ModelSelector.shared
+                            selector.follow(pipeline.llmManager)
+                            selector.onSwapped = { await PersonaStore.shared.applyActive(switchModel: false) }
+                            let boot = ModelBoot.decide(
+                                active: settings.activeModelID, lastGood: settings.lastGoodModelID,
+                                stale: settings.staleSentinelAtLaunch, crashed: ModelSentinel.shared.crashAtLaunch,
+                                defaultFile: ModelRegistry.llmFilename,
+                                resolve: { ModelResolver.resolve($0) },
+                                isBad: { ModelSentinel.shared.isBad($0) },
+                                markBad: { ModelSentinel.shared.markBad(path: $0) },
+                                fit: { ModelFit.classify($0, nCtx: (settings.contextParams(forModelID: $0.id) ?? ContextInitParams()).nCtx, residentLLMBytes: 0).fit })
+                            logger.info("[model] boot file=\(boot.file) persisted=\(settings.activeModelID.isEmpty ? "-" : settings.activeModelID) trusted=\(boot.trusted) badMarked=\(boot.markedBad ?? "-") notice=\(boot.notice ?? "-")")
+                            selector.noteBoot(boot)
+                            let modelID = boot.file
+                            if settings.activeModelID != modelID { settings.activeModelID = modelID }
                             settings.apply(to: pipeline, modelID: modelID)
                             // P01: the active persona's prompt + sampling go in before the model loads (no model switch yet).
                             let personas = PersonaStore.shared
                             personas.llm = pipeline.llmManager
                             LocalModelStore.shared.host = pipeline.llmManager
                             await personas.applyActive(switchModel: false)
-                            settings.beginLoading(modelID: modelID)
-                            await pipeline.configure(
-                                llmModelPath: modelManager.llmModelPath
-                            )
-                            settings.endLoading()
+                            // `LLMManager` writes and clears the `loading <id>` sentinel around the load itself.
+                            await pipeline.configure(llmModelPath: boot.path ?? modelManager.llmModelPath, trusted: boot.trusted)
+                            if let err = pipeline.currentError, !pipeline.isReady { selector.recordBootFailure(id: modelID, reason: err) }
+                            else if pipeline.isReady, boot.path != nil { settings.lastGoodModelID = modelID }
                             // Re-apply with the model resident: fitted to its n_ctx, GGUF sampling base, persona default model.
                             await personas.applyActive()
                         }

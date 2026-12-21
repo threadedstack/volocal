@@ -27,6 +27,7 @@ final class FaceHolder {
     private var nextBlink: Double = 0
     private var relaxAt: Double = 0
     private var levels: AudioLevels?
+    private var swapThinking = false
     private var bag = Set<AnyCancellable>()
 
     /// Seconds after the reply ends that the face keeps its mood before it relaxes to neutral.
@@ -43,6 +44,12 @@ final class FaceHolder {
         pipeline.$state.removeDuplicates().sink { [weak self] s in
             // The mood relaxes a few seconds after the assistant stops speaking.
             if s == .listening || s == .idle { self?.relaxAt = Self.clock() + Self.relaxAfter } else { self?.relaxAt = 0 }
+        }.store(in: &bag)
+        // D06: while the LLM unloads/loads (a model swap), the face shows its thinking expression, then relaxes.
+        ModelSelector.shared.$loadState.removeDuplicates { $0.isBusy == $1.isBusy }.sink { [weak self] st in
+            guard let self else { return }
+            if st.isBusy { self.apply(mood: .thinking, intensity: 2); self.swapThinking = true }
+            else if self.swapThinking { self.swapThinking = false; self.apply(mood: .neutral, intensity: 2) }
         }.store(in: &bag)
         SettingsStore.shared.$face.sink { [weak self] f in self?.accent = Self.parse(f.accentHex) }.store(in: &bag)
     }

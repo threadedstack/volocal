@@ -20,6 +20,15 @@ struct ModelLoadingView: View {
                         .foregroundStyle(.red)
                         .padding(.horizontal)
                         .multilineTextAlignment(.center)
+                    Button { Task { await pipeline.retryLLMLoad() } } label: {
+                        Text(pipeline.isRetryingLLM ? "Retrying..." : "Retry")
+                            .font(.subheadline.weight(.semibold))
+                            .padding(.horizontal, 22).padding(.vertical, 8)
+                            .background(.white.opacity(0.15), in: Capsule())
+                            .foregroundStyle(.white)
+                    }
+                    .disabled(pipeline.isRetryingLLM)
+                    .harnessControl(id: "model.retry") { Task { await pipeline.retryLLMLoad() } }
                 }
             }
             .padding(.bottom, 48)
