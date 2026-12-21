@@ -59,7 +59,7 @@ final class UIRegistryCompletenessTests: XCTestCase {
         })
         // F06: the face's tap target, with the drawer open (mic, toggles, Settings).
         FaceHomeState.shared.drawerVisible = true
-        let face = AnyView(FaceHomeView(holder: FaceHolder.shared).environmentObject(metrics).environmentObject(pipeline))
+        let face = AnyView(FaceHomeView(holder: FaceController.shared).environmentObject(metrics).environmentObject(pipeline))
         // S03: list (rows of a temp store with a user persona) and both editor variants (built-in: reset; user: delete).
         let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("ui-personas-\(UUID().uuidString).json")
         let store = PersonaStore(fileURL: tmp)

@@ -6,7 +6,7 @@ struct ContentView: View {
     var body: some View {
         ZStack(alignment: .top) {
             // After the models load the face is the whole screen; everything else is an overlay on it.
-            FaceHomeView(holder: FaceHolder.shared)
+            FaceHomeView(holder: FaceController.shared)
             if settings.keychainReadError != nil { KeychainErrorBanner() }
         }
     }

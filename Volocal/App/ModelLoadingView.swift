@@ -8,7 +8,7 @@ struct ModelLoadingView: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            RobotFaceView(holder: FaceHolder.shared).ignoresSafeArea()
+            RobotFaceView(holder: FaceController.shared).ignoresSafeArea()
             VStack(spacing: 6) {
                 Spacer()
                 Text(pipeline.loadingStatus ?? "Preparing...")
@@ -25,6 +25,6 @@ struct ModelLoadingView: View {
             .padding(.bottom, 48)
         }
         .statusBarHidden(true)
-        .onAppear { FaceHolder.shared.apply(mood: .sleepy, intensity: 3) }
+        .onAppear { FaceController.shared.apply(mood: .sleepy, intensity: 3) }
     }
 }

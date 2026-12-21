@@ -1,10 +1,10 @@
 import SwiftUI
 
 /// F04: the robot face. A `TimelineView` (<= 60 fps, capped by the X04 ThermalGovernor) drives one `Canvas` on black; each frame advances the
-/// `FaceHolder` (F03's controller replaces it) and draws `ExpressionParams` through `FaceShapes`. It reads no
+/// `FaceController` (F03's controller replaces it) and draws `ExpressionParams` through `FaceShapes`. It reads no
 /// pipeline text and publishes nothing per frame.
 struct RobotFaceView: View {
-    let holder: FaceHolder
+    let holder: FaceController
     /// Reference-type drawing state, created once with the view's identity.
     @State private var scratch = FaceScratch()
     /// X04: the frame interval and the glow quality come from the governor for the current thermal level and face

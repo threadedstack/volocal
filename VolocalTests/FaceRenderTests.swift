@@ -7,7 +7,7 @@ import XCTest
 @MainActor
 final class FaceRenderTests: XCTestCase {
     private let size = CGSize(width: 428, height: 926)
-    private let accent = FaceHolder.parse("#4FC3F7")
+    private let accent = FaceController.parse("#4FC3F7")
 
     private func render(_ p: ExpressionParams) throws -> CGImage {
         let scratch = FaceScratch()
