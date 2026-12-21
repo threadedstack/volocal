@@ -97,7 +97,6 @@ enum HarnessCommandsFace {
             return ["extra": word, "strength": strength, "mood": holder.mood.rawValue, "regionRMSE": on.rmse(off, rect),
                     "frameRMSE": on.rmse(off, full), "path": "harness/outbox/\(name).png"] as [String: Any]
         }
-        }
 
         // `face_snapshot{name}`: screenshot of the screen while the face is showing, plus pixel facts about it:
         // the four corner pixels and the mean luminance of the eye region.
