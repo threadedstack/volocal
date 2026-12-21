@@ -52,6 +52,8 @@ final class FaceController: ObservableObject {
 
     var clock: FaceClock
     var extrasOff = false
+    /// False for a preview controller (the gallery's): it must not flip the global thermal governor's sleepy flag.
+    var drivesGovernor = true
     /// Seconds idle before the face falls asleep; 0 = never.
     var sleepAfter: Double = 120
     var idleMotion = true
@@ -166,6 +168,16 @@ final class FaceController: ObservableObject {
         if p == .interrupted { startBlink(now, dur: Self.interruptedSec * 0.85) }
     }
 
+    /// Jumps straight to the target pose (no spring, no blink in progress). With a frozen clock the spring never
+    /// advances, so the gallery renders every mood from exactly its pose, repeatably.
+    func snap() {
+        layeredTarget = Self.layer(target, phase: phase, sleepW: 0)
+        current = layeredTarget
+        spring.reset()
+        blinkStart = -10
+        dirty = false
+    }
+
     func trigger(_ r: FaceReaction, at now: Double? = nil) {
         let t = now ?? clock.eventNow()
         reactions.trigger(r, at: t)
@@ -187,7 +199,7 @@ final class FaceController: ObservableObject {
         updateGovernor()
     }
 
-    private func updateGovernor() { ThermalGovernor.shared.faceSleepy = (phase == .sleepy) }   // X04/F05: only the asleep face throttles; the sleepy MOOD in conversation does not (the loading view sets it explicitly)
+    private func updateGovernor() { if drivesGovernor { ThermalGovernor.shared.faceSleepy = (phase == .sleepy) }   // X04/F05: only the asleep face throttles; the sleepy MOOD in conversation does not (the loading view sets it explicitly) }
 
     private func startBlink(_ now: Double, dur: Double) {
         blinkStart = now
