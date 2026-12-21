@@ -264,8 +264,7 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
                 let expected = Double(text.count) * secondsPerChar
                 reportOutlook(produced: 0, expected: expected, busy: busy, since: genStart)
                 sharedAudio.setGenerationActive(true)
-                isSynthesizing = true
-                defer { sharedAudio.setGenerationActive(false); isSynthesizing = false }
+                defer { sharedAudio.setGenerationActive(false) }
                 // A voice file that is not on disk is downloaded on demand by FluidAudio: that is network use and
                 // goes through the gate (offline it throws before any request).
                 if !ModelRegistry.ttsVoiceOnDisk(voice) { try NetworkGate.allow(.download) }
@@ -401,16 +400,10 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
     /// Waits until everything already scheduled has played, then clears `isSpeaking`. Pairs with
     /// `speak(_, waitForPlayback: false)`, which returns once synthesis is done so the next sentence can be
     /// synthesized while this one is still playing (no silent gap per sentence, a lead that absorbs slow synthesis).
-    func finishPlayback(until interrupt: (@MainActor () -> Bool)?) async -> Bool {
-        let done = await sharedAudio?.waitForPlaybackCompletion(interrupt: interrupt) ?? true
-        if done, !Task.isCancelled { isSpeaking = false }
-        return done
+    func finishPlayback() async {
+        await sharedAudio?.waitForPlaybackCompletion()
+        if !Task.isCancelled { isSpeaking = false }
     }
-
-    /// True while a sentence is being synthesized (frames still being produced).
-    private(set) var isSynthesizing = false
-    /// Seconds of audio queued ahead of the playhead.
-    var queuedLeadSeconds: Double { sharedAudio?.leadSeconds ?? 0 }
 
     /// Stop all audio playback and cancel in-flight generation.
     func stop() {

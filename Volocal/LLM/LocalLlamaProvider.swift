@@ -69,9 +69,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     var contextParams = ContextInitParams() { didSet { BrainChange.post() } }
     /// X04: LLM thread count for the next turn (nil = the load-time counts). Set by the thermal policy.
     var threadOverride: Int?
-    /// Speech priority: awaited before every decode step; returns the seconds the LLM waited so synthesis could run
-    /// (excluded from the reported tokens/s). Set by the pipeline; nil = never yield.
-    var speechYield: (@MainActor () async -> Double)?
 
     /// Reply cap per turn; counts only tokens after `</think>` (`SamplingParams.maxTokens`).
     var maxTokens: Int {
@@ -781,15 +778,12 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                     }
                     return pipe.stopped
                 }
-                var yielded = 0.0
                 while !Task.isCancelled, seq == turnSeq {
-                    if let speechYield { yielded += await speechYield() }
-                    guard !Task.isCancelled, seq == turnSeq else { break }
                     guard let token = await ctx.completionLoop(id: stats.id) else { break }
                     guard seq == turnSeq, !Task.isCancelled else { break }
 
                     tokenCount += 1
-                    let elapsed = CFAbsoluteTimeGetCurrent() - startTime - yielded
+                    let elapsed = CFAbsoluteTimeGetCurrent() - startTime
                     let tps = elapsed > 0 ? Double(tokenCount) / elapsed : 0
 
                     // Byte-accurate (A03): only complete UTF-8 scalars are emitted; a scalar split across

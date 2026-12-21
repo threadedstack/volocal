@@ -992,22 +992,17 @@ final class SharedAudioEngine: ObservableObject {
 
     /// Wait for all queued TTS buffers (of the current epoch) to finish playing. `.dataPlayedBack` is the
     /// primary signal; the deadline is only a watchdog (`queued audio / rate + 1 s`, extended by every buffer).
-    /// `interrupt` ends the wait early (returns false) when the caller has more to do, e.g. the next sentence arrived
-    /// and must be synthesized while this audio still plays.
-    @discardableResult
-    func waitForPlaybackCompletion(interrupt: (@MainActor () -> Bool)? = nil) async -> Bool {
+    func waitForPlaybackCompletion() async {
         let epoch = playbackEpoch
         while queuedBuffers > 0, playbackEpoch == epoch {
             try? await Task.sleep(for: .milliseconds(20))
             if Task.isCancelled { break }
-            if let interrupt, interrupt() { return false }
             if CFAbsoluteTimeGetCurrent() > estimatedPlaybackEnd + 1.0 + Self.maxLead, queuedBuffers > 0, playbackEpoch == epoch {
                 logger.warning("[audio] playback watchdog fired queued=\(queuedBuffers)")
                 stopPlayback()   // bumps the epoch so late completions of dropped buffers are ignored
                 break
             }
         }
-        return true
     }
 
     /// Wall-clock seconds `frames` take to play at `rate` (time-pitch).

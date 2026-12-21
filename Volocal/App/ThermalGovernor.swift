@@ -54,8 +54,7 @@ struct ThermalPolicy: Equatable, Sendable {
     let maxTokensCap: Int?
     /// LLM generation/batch threads; nil = the load-time counts.
     let llmThreads: Int?
-    /// Speech has strict priority over decoding: the LLM pauses while synthesis has work and little audio is queued
-    /// (`SpeechPriority`), so synthesis and decode never compete for the SoC while the listener is waiting for audio.
+    /// TTS only starts once the LLM has finished the reply (no GPU/CPU overlap).
     let serializeTTSAndLLM: Bool
     /// Minimum quiet time between the end of one turn and the start of the next generation.
     let interTurnCooldownMs: Int

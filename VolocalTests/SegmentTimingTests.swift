@@ -11,12 +11,9 @@ final class FakeSpeaker: SegmentSpeaker {
     var frames = 1                 // 0 = synthesis produced nothing
     private var playingUntil = Date.distantPast
     private(set) var scheduledTexts: [String] = []
-    var playMs = 150
-    private(set) var speakAt: [String: Date] = [:]
 
     func speak(_ text: String, waitForPlayback: Bool, epoch: Int?, hooks: SegmentHooks) async -> TTSManager.SpokenStats {
         log.append("speak:\(text)")
-        speakAt[text] = Date()
         var st = TTSManager.SpokenStats()
         if firstFrameDelayMs > 0 { try? await Task.sleep(for: .milliseconds(firstFrameDelayMs)) }
         guard !Task.isCancelled else { log.append("cancelled:\(text)"); return st }
@@ -27,7 +24,7 @@ final class FakeSpeaker: SegmentSpeaker {
         let epochNow = playbackEpoch
         // This segment is heard once the earlier audio is done; it then plays for 150 ms.
         let start = max(Date(), playingUntil)
-        playingUntil = start.addingTimeInterval(Double(playMs) / 1000)
+        playingUntil = start.addingTimeInterval(0.15)
         log.append("began:\(text)")
         hooks.onBegan()
         Task { @MainActor in
@@ -40,16 +37,9 @@ final class FakeSpeaker: SegmentSpeaker {
         return st
     }
 
-    var isSynthesizing = false
-    var queuedLeadSeconds = 0.0
-
-    func finishPlayback(until interrupt: (@MainActor () -> Bool)?) async -> Bool {
+    func finishPlayback() async {
         let epochNow = playbackEpoch
-        while Date() < playingUntil, playbackEpoch == epochNow, !Task.isCancelled {
-            if let interrupt, interrupt() { return false }
-            try? await Task.sleep(for: .milliseconds(10))
-        }
-        return true
+        while Date() < playingUntil, playbackEpoch == epochNow, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(10)) }
     }
 
     func stop() { playbackEpoch += 1; playingUntil = .distantPast; log.append("stop") }
