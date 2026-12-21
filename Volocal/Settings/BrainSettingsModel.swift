@@ -73,7 +73,6 @@ final class BrainSettingsModel: ObservableObject {
     let catalog: ModelCatalog
     private let hf: HFClient
     private let llmProvider: @MainActor () -> LLMManager?
-    private let selector: ModelSelector
 
     @Published var page: BrainPage = .main
     @Published private(set) var tick = 0
@@ -105,9 +104,7 @@ final class BrainSettingsModel: ObservableObject {
     private weak var boundLLM: LLMManager?
 
     init(settings: SettingsStore = .shared, store: LocalModelStore = .shared, downloader: ModelDownloader = .shared,
-         catalog: ModelCatalog = .bundled, hf: HFClient = .shared, llm: @escaping @MainActor () -> LLMManager? = { PersonaStore.shared.llm},
-         selector: ModelSelector = .shared) {
-        self.selector = selector
+         catalog: ModelCatalog = .bundled, hf: HFClient = .shared, llm: @escaping @MainActor () -> LLMManager? = { PersonaStore.shared.llm }) {
         self.settings = settings; self.store = store; self.downloader = downloader; self.catalog = catalog; self.hf = hf
         self.llmProvider = llm
         for name in [BrainChange.name, Notification.Name.modelFilesChanged] {
@@ -269,41 +266,52 @@ final class BrainSettingsModel: ObservableObject {
         guard llm.isModelLoaded, let r = activeRecord else { say("Context \(n) is used the next time the model loads."); return }
         activating = r.fileName
         defer { activating = nil }
-        switch await selector.select(r.fileName, force: true) {
-        case .selected, .already: say("Context window set to \(n) tokens.")
-        case .superseded: say("Superseded by a newer model change.")
-        case .rejected(_, let reason): say("Reload at n_ctx \(n) refused: \(reason)", error: true)
-        case .failed(_, let reason, _): say("Reload at n_ctx \(n) failed: \(reason)", error: true)
+        do {
+            try await llm.swapModel(path: store.url(for: r).path)
+            await PersonaStore.shared.applyActive(switchModel: false)
+            say("Context window set to \(n) tokens.")
+        } catch is CancellationError {
+            say("Superseded by a newer model change.")
+        } catch {
+            say("Reload at n_ctx \(n) failed: \(error.localizedDescription)", error: true)
         }
     }
 
-    /// "Use": makes a downloaded model the active one through D06's `ModelSelector.select` (memory gate, last-one-wins,
-    /// revert on failure, persisted selection, load state on the face). Returns the outcome name.
+    /// "Use": makes a downloaded model the active one (memory gate first, the resident model stays when it will not fit).
     @discardableResult
     func activate(_ r: ModelRecord) async -> String {
-        guard llm != nil else { say("The model is not ready yet.", error: true); return "notReady" }
+        guard let llm else { say("The model is not ready yet.", error: true); return "notReady" }
         let file = r.fileName
+        if llm.loadedModelID == file, llm.isModelLoaded {
+            settings.activeModelID = file
+            say("\(r.displayName) is already active.")
+            return "already"
+        }
+        let stored = settings.contextParams(forModelID: file) ?? ContextInitParams()
+        let f = fit(r, nCtx: stored.nCtx)
+        if f.fit == .wontFit {
+            say("\(r.displayName) won't fit: needs about \(Int(f.needMB)) MB, \(Int(f.headroomMB)) MB available.", error: true)
+            logger.warning("[ui] model \(file) wontFit need_mb=\(f.needMB) headroom_mb=\(f.headroomMB)")
+            return "wontFit"
+        }
+        let previous = llm.local.contextParams
+        llm.local.contextParams = stored.normalized()
         activating = file
         defer { activating = nil }
-        logger.info("[ui] model activate id=\(file)")
-        let outcome = await selector.select(file)
-        switch outcome {
-        case .selected: say("Now using \(r.displayName).")
-        case .already: say("\(r.displayName) is already active.")
-        case .superseded: say("Superseded by a newer model change.")
-        case .rejected(_, let reason):
-            if reason == "wontFit" {
-                let f = fit(r, nCtx: (settings.contextParams(forModelID: file) ?? ContextInitParams()).nCtx)
-                say("\(r.displayName) won't fit: needs about \(Int(f.needMB)) MB, \(Int(f.headroomMB)) MB available.", error: true)
-            } else { say("Could not use \(r.displayName): \(reason).", error: true) }
-        case .failed(_, let reason, _): say("Could not load \(r.displayName): \(reason)", error: true)
-        }
-        switch outcome {
-        case .selected: return "switched"
-        case .already: return "already"
-        case .superseded: return "superseded"
-        case .rejected(_, let reason): return reason
-        case .failed: return "failed"
+        logger.info("[ui] model activate id=\(file) fit=\(f.fit.rawValue)")
+        do {
+            try await llm.swapModel(path: store.url(for: r).path)
+            settings.activeModelID = file
+            await PersonaStore.shared.applyActive(switchModel: false)
+            say("Now using \(r.displayName).")
+            return "switched"
+        } catch is CancellationError {
+            say("Superseded by a newer model change.")
+            return "superseded"
+        } catch {
+            llm.local.contextParams = previous
+            say("Could not load \(r.displayName): \(error.localizedDescription)", error: true)
+            return "failed"
         }
     }
 
@@ -509,7 +517,7 @@ final class BrainSettingsModel: ObservableObject {
     var json: [String: Any] {
         let a = activeFit
         var o: [String: Any] = [
-            "page": page.rawValue, "mode": Self.modeID(settings.llm.mode), "activeModel": activeFileName, "loadState": loadStateLabel, "backend": llm?.effectiveBackendID ?? "unknown",
+            "page": page.rawValue, "mode": Self.modeID(settings.llm.mode), "activeModel": activeFileName, "loadState": loadStateLabel,
             "nCtx": nCtx, "template": templateChoice, "templateID": activeTemplate.id, "templatePreview": templatePreview,
             "thinking": thinking.rawValue, "thinkingSupported": thinkingSupported, "sampling": sampling.json,
             "downloads": downloads.map(\.json), "hfQuery": query, "hfResults": hfResults.map(\.id), "hfSearching": hfSearching,

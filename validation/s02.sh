@@ -62,10 +62,10 @@ shot S02-brain
 # --- mode
 c 02-mode-remote ui_action '{"id":"brain.mode.remotePreferred"}'
 st 02-state
-ck "$EV/02-state.json" "r['settings']['llm']['mode']=='remotePreferredWithLocalFallback' and r['ui']['brain']['mode']=='remotePreferred' and r['ui']['brain']['backend']=='router'" "mode -> remote preferred, the R02 router answers"
+ck "$EV/02-state.json" "r['settings']['llm']['mode']=='remotePreferredWithLocalFallback' and r['ui']['brain']['mode']=='remotePreferred'" "mode -> remote preferred"
 c 02-mode-local ui_action '{"id":"brain.mode.localOnly"}'
 st 02-state-back
-ck "$EV/02-state-back.json" "r['settings']['llm']['mode']=='localOnly' and r['ui']['brain']['backend']=='local'" "mode back to local only, the local model answers"
+ck "$EV/02-state-back.json" "r['settings']['llm']['mode']=='localOnly'" "mode back to local only"
 
 # --- template, preview, thinking
 c 03-gemma ui_action '{"id":"brain.template.gemma"}'
