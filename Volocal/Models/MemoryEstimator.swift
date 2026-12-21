@@ -1,0 +1,111 @@
+import Foundation
+
+private let logger = VLog.logger("mem")
+
+/// D05 estimate of what one LLM costs on this device, split by cause so each part can be checked against the
+/// `phys_footprint` growth measured around `llama_init_from_model`.
+struct MemoryEstimate: Equatable, Sendable {
+    /// `llama_model_size` / file size: mmap'd, Metal-wrapped weights. They do not show in `phys_footprint` growth
+    /// (A00) but are budgeted fully against the ceiling (plan decision 5).
+    var weightsBytes: UInt64
+    /// KV cache of the attention layers at the chosen n_ctx and cache type.
+    var kvBytes: UInt64
+    /// Worst-case graph reserve: the logit/output tensor `n_ubatch x n_vocab x 4 B` (R2).
+    var computeBytes: UInt64
+    /// Recurrent/conv state of hybrid layers.
+    var recurrentBytes: UInt64
+    /// Tokenizer, sampler and runtime bookkeeping.
+    var fixedBytes: UInt64
+    /// "formula" (geometry), "measured" (an on-device `measuredResidentMB` exceeded the formula) or "coarse"
+    /// (no geometry known: flat allowance).
+    var source: String
+
+    /// What the load is expected to add to `phys_footprint` (the part comparable with the measured delta).
+    var footprintBytes: UInt64 { kvBytes + computeBytes + recurrentBytes + fixedBytes }
+    /// What the budget reserves for the model: weights plus everything above.
+    var totalBytes: UInt64 { weightsBytes + footprintBytes }
+
+    var json: [String: Any] {
+        ["weightsMB": MemoryBudget.mb(weightsBytes), "kvMB": MemoryBudget.mb(kvBytes), "computeMB": MemoryBudget.mb(computeBytes),
+         "recurrentMB": MemoryBudget.mb(recurrentBytes), "fixedMB": MemoryBudget.mb(fixedBytes),
+         "footprintMB": MemoryBudget.mb(footprintBytes), "totalMB": MemoryBudget.mb(totalBytes), "source": source]
+    }
+}
+
+enum MemoryEstimator {
+    /// Tokenizer tables, sampler chain, Metal pipeline state and allocator slack (calibrated on the iPhone 13 Pro Max).
+    static let fixedOverheadBytes: UInt64 = 14_000_000
+    /// Flat non-weight allowance when nothing is known about the architecture (online catalog entries).
+    static let coarseOverheadBytes: UInt64 = 400_000_000
+
+    static func kvElementBytes(_ t: KVCacheType) -> Double {
+        switch t { case .f16: return 2; case .q8_0: return 34.0 / 32; case .q4_0: return 18.0 / 32 }
+    }
+
+    /// Pure estimate. `measuredMB` is an on-device `ResidentMeasurements` value for exactly this
+    /// (model, n_ctx, n_ubatch, KV, FA); it can only raise the formula, never lower it.
+    static func estimate(geometry g: ModelGeometry?, weightsBytes: UInt64, params: ContextInitParams, measuredMB: Double? = nil,
+                         anchorMB: Double? = nil) -> MemoryEstimate {
+        guard let g else {
+            return MemoryEstimate(weightsBytes: weightsBytes, kvBytes: 0, computeBytes: 0, recurrentBytes: 0,
+                                  fixedBytes: coarseOverheadBytes, source: "coarse")
+        }
+        let ub = params.resolvedNUBatch(vocabSize: g.nVocab)
+        let kvPerToken = Double(g.attnLayers * g.kvHeads) * (Double(g.keyLength) * kvElementBytes(params.cacheTypeK) + Double(g.valueLength) * kvElementBytes(params.cacheTypeV))
+        var e = MemoryEstimate(weightsBytes: weightsBytes, kvBytes: UInt64(kvPerToken * Double(params.nCtx)),
+                               computeBytes: UInt64(ub) * UInt64(g.nVocab) * 4, recurrentBytes: UInt64(g.recurrentBytes),
+                               fixedBytes: fixedOverheadBytes, source: "formula")
+        // Anchored: the catalog entry carries the `phys_footprint` growth measured on the iPhone for the default
+        // config (`measuredLoadMB`); other configs move it by the formula's difference. The raw formula alone is off
+        // by up to ~2x per architecture (the logit reserve and KV pages are only partly resident after a load).
+        if let a = anchorMB, a > 0 {
+            let at = estimate(geometry: g, weightsBytes: weightsBytes, params: ContextInitParams())
+            let shift = Int64(a * 1_048_576) - Int64(at.footprintBytes)
+            if shift >= 0 { e.fixedBytes += UInt64(shift) } else {
+                // the measurement is below the formula: the logit reserve is the part that is only partly resident
+                let cut = min(e.computeBytes, UInt64(-shift))
+                e.computeBytes -= cut
+                e.fixedBytes -= min(e.fixedBytes, UInt64(-shift) - cut)
+            }
+            e.source = "anchored"
+        }
+        if let m = measuredMB, m > 0 {
+            let measured = UInt64(m * 1_048_576)
+            if measured > e.footprintBytes { e.fixedBytes += measured - e.footprintBytes; e.source = "measured" }
+        }
+        return e
+    }
+
+    /// Estimate for a catalog id / file name: geometry from the downloaded file (header walk) or the catalog entry.
+    static func estimate(_ r: ModelResolution, params: ContextInitParams) -> MemoryEstimate {
+        let geo = r.path.flatMap { ModelGeometry.read(path: $0) } ?? r.entry?.geometry
+        var measured: Double?
+        if let p = r.path {
+            let ub = params.resolvedNUBatch(vocabSize: geo?.nVocab ?? 0)
+            measured = ResidentMeasurements.shared.value(ResidentMeasurements.key(
+                model: p, nCtx: params.nCtx, nUBatch: ub, kvK: params.cacheTypeK, kvV: params.cacheTypeV, fa: params.flashAttn == .enabled))
+        }
+        return estimate(geometry: geo, weightsBytes: r.fileBytes, params: params, measuredMB: measured, anchorMB: r.entry?.measuredLoadMB)
+    }
+
+    /// Relative error `(est - actual) / actual` in percent, nil when there is no actual.
+    static func errorPercent(estimateBytes: UInt64, actualBytes: UInt64) -> Double? {
+        guard actualBytes > 0 else { return nil }
+        return ((Double(estimateBytes) - Double(actualBytes)) / Double(actualBytes) * 1000).rounded() / 10
+    }
+}
+
+extension ModelFit {
+    /// Plan decision 5(f): `fits` while the projected footprint is at most 70% of the ceiling, `tight` (soft
+    /// warning) up to 85%, `wontFit` above. There is no force override.
+    static let fitsFraction = 0.70
+    static let tightFraction = 0.85
+
+    static func classify(projectedBytes: UInt64, ceilingBytes: UInt64) -> ModelFit {
+        guard ceilingBytes > 0 else { return .wontFit }
+        let p = Double(projectedBytes), c = Double(ceilingBytes)
+        if p <= fitsFraction * c { return .fits }
+        if p <= tightFraction * c { return .tight }
+        return .wontFit
+    }
+}

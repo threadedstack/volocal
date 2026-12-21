@@ -32,39 +32,27 @@ enum ModelResolver {
     }
 }
 
-/// Memory-fit verdict for a model (D05 grows this into the full estimator; same classes).
+/// Memory-fit verdict for a model (D05; thresholds and classifier in `MemoryEstimator.swift`).
 enum ModelFit: String, Sendable {
     case fits, tight, wontFit
 
-    /// `need` = weights (mmap resident) + KV/compute/margin allowance. `headroom` = the jetsam ceiling minus
-    /// everything resident that is NOT the LLM (STT, TTS, app), because a swap unloads the old LLM first.
-    static func classify(needBytes: UInt64, headroomBytes: UInt64) -> ModelFit {
-        if needBytes > headroomBytes { return .wontFit }
-        if Double(needBytes) > 0.85 * Double(headroomBytes) { return .tight }
-        return .fits
-    }
-
-    static func needBytes(fileBytes: UInt64, nCtx: Int) -> UInt64 {
-        // weights + ~0.12 MB per context token (KV, f16, small models) + 300 MB compute buffers + 5% margin.
-        let kv = UInt64(nCtx) * 125_000
-        return UInt64(Double(fileBytes + kv + 300_000_000) * 1.05)
-    }
-
-    /// Headroom for a model about to replace the resident one.
+    /// Everything resident that is not the LLM (app, STT, TTS), since a swap unloads the old LLM first.
     @MainActor
-    static func headroom(residentLLMBytes: UInt64) -> UInt64 {
-        let ceiling = MemoryBudget.ceiling()
-        let others = MemoryBudget.footprint().saturatingSub(residentLLMBytes)
-        return ceiling.saturatingSub(others)
+    static func othersBytes(residentLLMBytes: UInt64) -> UInt64 {
+        MemoryBudget.footprint().saturatingSub(residentLLMBytes > 0 ? (MemoryBudget.componentDeltas["llm"] ?? 0) + MemoryBudget.llmCheckpointBytes : 0)
     }
 
+    /// Verdict for a model about to replace the resident one: `others + weights + estimated footprint` against the
+    /// freshly measured ceiling.
     @MainActor
     static func classify(_ r: ModelResolution, nCtx: Int, residentLLMBytes: UInt64) -> (fit: ModelFit, needMB: Double, headroomMB: Double) {
-        let need = needBytes(fileBytes: r.fileBytes, nCtx: nCtx)
-        let room = headroom(residentLLMBytes: residentLLMBytes)
-        let f = classify(needBytes: need, headroomBytes: room)
-        logger.info("[model] fit id=\(r.id) need_mb=\(MemoryBudget.mb(need)) headroom_mb=\(MemoryBudget.mb(room)) fit=\(f.rawValue)")
-        return (f, MemoryBudget.mb(need), MemoryBudget.mb(room))
+        var params = ContextInitParams(); params.nCtx = nCtx
+        let est = MemoryEstimator.estimate(r, params: params)
+        let ceiling = MemoryBudget.ceiling()
+        let others = othersBytes(residentLLMBytes: residentLLMBytes)
+        let f = classify(projectedBytes: others + est.totalBytes, ceilingBytes: ceiling)
+        logger.info("[model] fit id=\(r.id) need_mb=\(MemoryBudget.mb(est.totalBytes)) others_mb=\(MemoryBudget.mb(others)) ceiling_mb=\(MemoryBudget.mb(ceiling)) src=\(est.source) fit=\(f.rawValue)")
+        return (f, MemoryBudget.mb(est.totalBytes), MemoryBudget.mb(ceiling.saturatingSub(others)))
     }
 }
 

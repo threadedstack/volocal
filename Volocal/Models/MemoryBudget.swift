@@ -27,6 +27,21 @@ enum MemoryBudget {
         return footprint + available
     }
 
+    /// `phys_footprint` once it stopped moving (freed pages of a released model are returned lazily, fresh Metal
+    /// buffers settle after init): sampled every `intervalMs` until three consecutive reads differ by < 0.5 MB, at
+    /// most `maxMs`. Makes before/after load deltas comparable.
+    static func settledFootprint(intervalMs: Int = 100, maxMs: Int = 2000) async -> UInt64 {
+        var last = footprint(), stable = 0, waited = 0
+        while stable < 3, waited < maxMs {
+            try? await Task.sleep(for: .milliseconds(intervalMs))
+            waited += intervalMs
+            let now = footprint()
+            stable = (now > last ? now - last : last - now) < 524_288 ? stable + 1 : 0
+            last = now
+        }
+        return last
+    }
+
     static func mb(_ bytes: UInt64) -> Double { (Double(bytes) / 1_048_576 * 10).rounded() / 10 }
 
     static func systemFootprint() -> UInt64 {
@@ -147,6 +162,10 @@ enum MemoryBudget {
     /// `llama_model_size` of the loaded LLM (weights; the mmap'd/Metal-wrapped weights do not show in the load delta).
     nonisolated(unsafe) static var llmModelBytes: UInt64 = 0
 
+    /// Bytes held by the loaded LLM's prefix checkpoints (A07; heap, so they count toward phys_footprint). Updated after
+    /// each turn, zeroed on unload and on a memory warning (D05).
+    nonisolated(unsafe) static var llmCheckpointBytes: UInt64 = 0
+
     /// Decision 5(g): the boot peak must stay at or below this fraction of the ceiling.
     static let bootPeakLimitFraction = 0.85
     static func bootPeakPasses(peak: UInt64, ceiling: UInt64) -> Bool {
@@ -170,6 +189,7 @@ enum MemoryBudget {
             "bootOrder": bootOrder,
             "coreMLFirst": coreMLFirst(bootOrder),
             "llmModelSizeMB": mb(llmModelBytes),
+            "llmCheckpointMB": mb(llmCheckpointBytes),
             "bootPeakPass": bootPeakPasses(peak: bootSampler.peak, ceiling: bootCeilingBytes),
             "physicalMemoryMB": mb(ProcessInfo.processInfo.physicalMemory),
         ]

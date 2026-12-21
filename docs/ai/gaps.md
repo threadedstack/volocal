@@ -32,7 +32,7 @@ Every row must read **done**, with evidence. Phase 4 fails otherwise.
 | 18 | A02a | Barge-in gating thresholds and `[barge]` logs | DEPENDENCY | A02b | done (A02b, evidence docs/ai/evidence/A02b) |
 | 19 | A01 | No `.interrupted` pipeline phase yet (resign-active maps to `interrupt()`) | DEPENDENCY | F03/M03 | open |
 | 20 | A07 | `pendingMood` cleared on restart through the `onParserReset` hook | DEPENDENCY | M03 | open |
-| 21 | A00/A07 | Checkpoint bytes counted in MemoryBudget; reload-after-unload timing | DEPENDENCY | D05 | open |
+| 21 | A00/A07 | Checkpoint bytes counted in MemoryBudget; reload-after-unload timing | DEPENDENCY | D05 | done (D05: `MemoryBudget.llmCheckpointBytes` counted in `othersBytes`/`memory` report, `[llm.local] reload ms=` + 3 s budget in `LocalLlamaProvider.reloadAfterBackground`; iPhone proof = `validation/d05.sh` at review, see docs/ai/evidence/D05/README.md) |
 | 22 | A04b | GGML_ASSERT bad-model verdict, timed terminate-mid-load test, Retry UI, ModelRecord template verdict | DEPENDENCY | D06 | open |
 | 23 | A04/A05 | Per-architecture checks (gemma, llama3.2, lfm2 …) including KV-quant quality | DEPENDENCY | X05 | open |
 | 24 | R04 | Phone-side `test_remote` and SSE POST through server and proxy | DEPENDENCY | R03 | done (R03: `docs/ai/evidence/R03/`: `test_remote` + 1-token probe and a streamed `remoteOnly` turn through the transparent chaos proxy, 401 via `--status 401`) |
@@ -54,7 +54,7 @@ Every row must read **done**, with evidence. Phase 4 fails otherwise.
 | 36 | P01 | Persona UI lives in the Settings drawer: host `PersonaListView`/`PersonaEditorView` (built by P01, opened today from the chat toolbar) in the Persona tab of the S01 shell | DEPENDENCY | S03 | open |
 | 37 | P01 | Local `[mood:` prefill and `mood-compliance.sh` measuring tag rate with and without prefill | DEPENDENCY | M03 | open |
 | 38 | P01 | Persisted active-model boot, `select(modelID)` last-one-wins, crash-loop `loading <id>` sentinel, download catalog growth (D03/D04) | DEPENDENCY | D06 | open |
-| 39 | P01 | D05 memory estimator replaces the simple need formula inside `ModelFit.classify` | DEPENDENCY | D05 | open |
+| 39 | P01 | D05 memory estimator replaces the simple need formula inside `ModelFit.classify` | DEPENDENCY | D05 | done (D05: `ModelFit.classify(projectedBytes:ceilingBytes:)` + `MemoryEstimator` replace the simple need formula in `ModelResolver`/`ModelCatalog`; iPhone proof = `validation/d05.sh` at review, see docs/ai/evidence/D05/README.md) |
 | F04.1 | F04 | Face screen transcript/drawer, status dot, keep-awake: the tap-to-chat overlay in F04 is interim | DEPENDENCY | F06 | done (F06: drawer, transcript overlay, status dot, keep-awake; evidence docs/ai/evidence/F06/) |
 | F04.2 | F04 | Interim `FaceHolder` replaced by F03 `FaceController` (phases, saccades, reactions) | DEPENDENCY | F03 | open |
 | 40 | AU02 | Cold-start onset peak: a single 10 ms input sample at speech onset reached 0.24 to 0.53 in 1 of 12 cold runs (AEC unadapted when the first speech starts) | MISS | AU02 | open (AU02 built and sim-tested; iPhone proof via validation/au02.sh pending, mark done with docs/ai/evidence/AU02 after it passes) |

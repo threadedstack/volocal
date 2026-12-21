@@ -1,0 +1,150 @@
+LOCKED by d05
+== {"nUBatch":128}
+{
+  "cmd" : "est_probe",
+  "endMs" : 146276086.95583299,
+  "error" : "model not on disk: Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+  "id" : "c179783909631873",
+  "launch" : "20261221-004225-aaf5",
+  "ok" : false,
+  "startMs" : 146276084.47058299
+}
+
+== {"nUBatch":64}
+{
+  "cmd" : "est_probe",
+  "endMs" : 146277279.58283299,
+  "error" : "model not on disk: Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+  "id" : "c179783909715403",
+  "launch" : "20261221-004225-aaf5",
+  "ok" : false,
+  "startMs" : 146277275.37724999
+}
+
+== {"nUBatch":256}
+{
+  "cmd" : "est_probe",
+  "endMs" : 146278482.681041,
+  "error" : "model not on disk: Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+  "id" : "c179783909826248",
+  "launch" : "20261221-004225-aaf5",
+  "ok" : false,
+  "startMs" : 146278479.81525001
+}
+
+== {"nCtx":1024,"nUBatch":128}
+{
+  "cmd" : "est_probe",
+  "endMs" : 146279879.95937499,
+  "error" : "model not on disk: Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+  "id" : "c179783910019346",
+  "launch" : "20261221-004225-aaf5",
+  "ok" : false,
+  "startMs" : 146279875.78137499
+}
+
+== {"nCtx":4096,"nUBatch":128}
+{
+  "cmd" : "est_probe",
+  "endMs" : 146281088.408416,
+  "error" : "model not on disk: Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+  "id" : "c179783910113354",
+  "launch" : "20261221-004225-aaf5",
+  "ok" : false,
+  "startMs" : 146281084.176833
+}
+
+== Llama-3.2-1B-Instruct-Q4_K_M.gguf
+{
+  "cmd" : "est_probe",
+  "endMs" : 146288346.05887499,
+  "id" : "c17978391024635",
+  "launch" : "20261221-004225-aaf5",
+  "ok" : true,
+  "result" : {
+    "actualMB" : 135.90000000000001,
+    "arch" : "llama",
+    "checkpointMB" : 0,
+    "errorPercent" : 3,
+    "estMB" : 140,
+    "estWithCheckpointMB" : 140,
+    "footprintMB" : 150.69999999999999,
+    "model" : "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+    "nCtx" : 2048,
+    "nUBatch" : 128,
+    "parts" : {
+      "computeMB" : 62.600000000000001,
+      "fixedMB" : 13.4,
+      "footprintMB" : 140,
+      "kvMB" : 64,
+      "recurrentMB" : 0,
+      "source" : "formula",
+      "totalMB" : 902.79999999999995,
+      "weightsMB" : 762.79999999999995
+    },
+    "reply" : "[mood:curious] Hello there."
+  },
+  "startMs" : 146282178.54554099
+}
+
+== gemma-3-1b-it-Q4_K_M.gguf
+{
+  "cmd" : "est_probe",
+  "endMs" : 146296346.11025,
+  "id" : "c17978391104828",
+  "launch" : "20261221-004225-aaf5",
+  "ok" : true,
+  "result" : {
+    "actualMB" : 68.099999999999994,
+    "arch" : "gemma3",
+    "checkpointMB" : 0,
+    "errorPercent" : 184.09999999999999,
+    "estMB" : 193.40000000000001,
+    "estWithCheckpointMB" : 193.40000000000001,
+    "footprintMB" : 128.30000000000001,
+    "model" : "gemma-3-1b-it-Q4_K_M.gguf",
+    "nCtx" : 2048,
+    "nUBatch" : 128,
+    "parts" : {
+      "computeMB" : 128,
+      "fixedMB" : 13.4,
+      "footprintMB" : 193.40000000000001,
+      "kvMB" : 52,
+      "recurrentMB" : 0,
+      "source" : "formula",
+      "totalMB" : 955.79999999999995,
+      "weightsMB" : 762.5
+    },
+    "reply" : "Hello! It’s nice to be here, I hope you’re having a good day. [mood:neutral"
+  },
+  "startMs" : 146289900.307583
+}
+
+== Qwen3-1.7B-Q4_K_M.gguf
+{
+  "cmd" : "est_probe",
+  "endMs" : 146297456.29029101,
+  "error" : "model not on disk: Qwen3-1.7B-Q4_K_M.gguf",
+  "id" : "c179783911712774",
+  "launch" : "20261221-004225-aaf5",
+  "ok" : false,
+  "startMs" : 146297454.89125001
+}
+
+{
+  "cmd" : "list_models",
+  "endMs" : 146298508.04587501,
+  "id" : "c179783911910709",
+  "launch" : "20261221-004225-aaf5",
+  "ok" : true,
+  "result" : {
+    "chip" : "A15",
+    "deviceTier" : "mid",
+    "identifier" : "iPhone14,3",
+    "ramBand" : "4-6",
+    "ramBytes" : 5913853952,
+    "socClass" : "mid"
+  },
+  "startMs" : 146298506.71812499
+}
+RELEASED by d05
