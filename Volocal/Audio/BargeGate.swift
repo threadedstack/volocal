@@ -5,7 +5,7 @@ import Foundation
 /// window up to `capacitySeconds` is a bounded loop.
 struct PeakHoldRing: Equatable {
     static let bucketSeconds = 0.025
-    static let bucketCount = 80
+    static let bucketCount = 320
     static var capacitySeconds: Double { Double(bucketCount) * bucketSeconds }
 
     private var stamp = [Int](repeating: Int.min, count: PeakHoldRing.bucketCount)

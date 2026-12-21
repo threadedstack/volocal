@@ -382,7 +382,11 @@ final class VoicePipeline: ObservableObject {
             let ctx = utteranceContext
             utteranceContext = nil
             let g = gate
-            let inPeak = sharedAudio.bridge.levels.inputPeak(window: 2.0)
+            // The end-of-utterance can arrive well over 2 s after a short word was spoken (slow recognition on a
+            // warm phone), so the level is looked up over the whole utterance, not a fixed trailing 2 s.
+            let sinceStart = firstPartialAt > 0 ? CFAbsoluteTimeGetCurrent() - firstPartialAt : 0
+            let inPeak = sharedAudio.bridge.levels.inputPeak(
+                window: min(max(2.0, sinceStart + 1.0), PeakHoldRing.capacitySeconds - 0.1))
             if let drop = EchoGuard.shouldDrop(ctx, aecActive: sharedAudio.aecActive, inputPeak: inPeak, floor: g.config.inputFloor) {
                 echoRejects += 1
                 logger.info("[barge] rejected echo text=\(text) reason=\(drop.rawValue) input=\(String(format: "%.2f", inPeak)) aec=\(sharedAudio.aecActive)")
