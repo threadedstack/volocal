@@ -321,6 +321,7 @@ final class PersonaStore: ObservableObject {
         do {
             try await llm.swapModel(path: path)
             settings.activeModelID = target
+            settings.lastGoodModelID = target
             if reverting { baseModelID = nil }
             save()
             report.modelSwitch = reverting ? "reverted" : "switched"

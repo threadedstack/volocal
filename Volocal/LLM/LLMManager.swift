@@ -45,6 +45,7 @@ final class LLMManager: ObservableObject {
 
     init() {
         applyPrompt(composed)
+        local.onTemplateVerdict = { file, v in LocalModelStore.shared.recordTemplateVerdict(fileName: file, verdict: v) }
         local.onResidency = { [weak self] e in
             guard let self else { return }
             switch e {
@@ -81,8 +82,8 @@ final class LLMManager: ObservableObject {
     /// Load lifecycle (`[model] load` log). Shown by D06 on the face/drawer; read by the harness `state.llm`.
     @Published private(set) var loadState: ModelLoadState = .idle
 
-    func loadModel(path: String) async throws {
-        try await trackedLoad(path: path, verb: "load")
+    func loadModel(path: String, trusted: Bool = true) async throws {
+        try await trackedLoad(path: path, verb: "load", trusted: trusted)
     }
 
     /// Hot swap (A07): unload the resident model, settle 100 ms, load `path`. Never two contexts resident;
@@ -93,15 +94,26 @@ final class LLMManager: ObservableObject {
     /// request that compares against it (persona revert) would wrongly conclude the old model is still wanted.
     var effectiveModelID: String? { pendingModelID ?? loadedModelID }
 
-    func swapModel(path: String) async throws {
+    func swapModel(path: String, trusted: Bool = true) async throws {
         logger.info("[llm.local] swap to=\((path as NSString).lastPathComponent) from=\(local.isModelLoaded ? "resident" : "none")")
-        try await trackedLoad(path: path, verb: "swap")
+        try await trackedLoad(path: path, verb: "swap", trusted: trusted)
     }
 
-    private func trackedLoad(path: String, verb: String) async throws {
+    /// Newest load request number: a superseded load must not clear the crash-loop sentinel the newer one wrote.
+    private var loadSeq = 0
+
+    private func trackedLoad(path: String, verb: String, trusted: Bool) async throws {
         let id = (path as NSString).lastPathComponent
         pendingModelID = id
-        defer { if pendingModelID == id { pendingModelID = nil } }
+        loadSeq += 1
+        let mySeq = loadSeq
+        // D06 crash-loop guard: flushed BEFORE the load, cleared when it returns (any clean outcome). Covers
+        // boot, select, persona switches and imports alike because they all load through here.
+        SettingsStore.shared.beginLoading(modelID: id)
+        defer {
+            if pendingModelID == id { pendingModelID = nil }
+            if mySeq == loadSeq { SettingsStore.shared.endLoading() }
+        }
         let freedMB = MemoryBudget.mb(local.modelSizeBytes)
         if local.isModelLoaded {
             loadState = .unloading
@@ -110,7 +122,7 @@ final class LLMManager: ObservableObject {
         loadState = .loading(id)
         let t0 = CFAbsoluteTimeGetCurrent()
         do {
-            try await local.loadModel(path: path)
+            try await local.loadModel(path: path, trusted: trusted)
             loadedModelID = id
             loadState = .ready(id)
             let ms = Int((CFAbsoluteTimeGetCurrent() - t0) * 1000)

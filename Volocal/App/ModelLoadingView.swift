@@ -8,7 +8,7 @@ struct ModelLoadingView: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            RobotFaceView(holder: FaceHolder.shared).ignoresSafeArea()
+            RobotFaceView(holder: FaceController.shared).ignoresSafeArea()
             VStack(spacing: 6) {
                 Spacer()
                 Text(pipeline.loadingStatus ?? "Preparing...")
@@ -20,13 +20,22 @@ struct ModelLoadingView: View {
                         .foregroundStyle(.red)
                         .padding(.horizontal)
                         .multilineTextAlignment(.center)
+                    Button { Task { await pipeline.retryLLMLoad() } } label: {
+                        Text(pipeline.isRetryingLLM ? "Retrying..." : "Retry")
+                            .font(.subheadline.weight(.semibold))
+                            .padding(.horizontal, 22).padding(.vertical, 8)
+                            .background(.white.opacity(0.15), in: Capsule())
+                            .foregroundStyle(.white)
+                    }
+                    .disabled(pipeline.isRetryingLLM)
+                    .harnessControl(id: "model.retry") { Task { await pipeline.retryLLMLoad() } }
                 }
             }
             .padding(.bottom, 48)
         }
         .statusBarHidden(true)
         .onAppear {
-            FaceHolder.shared.apply(mood: .sleepy, intensity: 3)
+            FaceController.shared.apply(mood: .sleepy, intensity: 3)
             ThermalGovernor.shared.faceSleepy = true   // X04: the asleep (loading) face draws at the 15 fps ceiling; the sleepy MOOD in conversation does not
         }
     }

@@ -57,6 +57,11 @@ final class UIRegistryCompletenessTests: XCTestCase {
                 ModelStatusCard(type: type, state: .error("forced"), onRetry: {})
             }
         })
+        // D06: the drawer's model row shows Retry only after a failed activation; the loading screen only with a boot error.
+        ModelSelector.shared.seedFailureForTests(ModelFailure(id: "x.gguf", reason: "forced"))
+        let failedPipeline = VoicePipeline()
+        failedPipeline.currentError = "LLM failed to load: forced"
+        let loading = AnyView(ModelLoadingView().environmentObject(failedPipeline))
         // F06: the face's tap target, with the drawer open (mic, toggles, Settings).
         FaceHomeState.shared.drawerVisible = true
         let face = AnyView(FaceHomeView(holder: FaceController.shared).environmentObject(metrics).environmentObject(pipeline))
@@ -96,6 +101,7 @@ final class UIRegistryCompletenessTests: XCTestCase {
                 (["Volocal/Settings/PersonaEditorView.swift"], editBuiltIn),
                 (["Volocal/Settings/PersonaEditorView.swift"], editUser),
                 (["Volocal/Models/OnboardingView.swift"], cards),
+                (["Volocal/App/ModelLoadingView.swift"], loading),
                 (["Volocal/App/FaceHomeView.swift", "Volocal/App/DrawerOverlay.swift"], face)]
     }
 

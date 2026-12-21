@@ -8,7 +8,11 @@ private let logger = VLog.logger("sentinel")
 /// becomes bad after 2 CONSECUTIVE sentinel-present launches; any completed call clears its count. Backgrounding
 /// or a swipe-kill never clears a verdict by itself.
 final class ModelSentinel: @unchecked Sendable {
-    static let shared = ModelSentinel(directory: ModelSentinel.defaultDirectory)
+    static let shared: ModelSentinel = {
+        let s = ModelSentinel(directory: ModelSentinel.defaultDirectory)
+        s.installCrashFlag()
+        return s
+    }()
     static let badThreshold = 2
 
     struct Pending: Codable, Equatable { var op: String; var path: String; var startedAt: Double; var launchCount: Int }
@@ -21,9 +25,12 @@ final class ModelSentinel: @unchecked Sendable {
 
     private let lock = NSLock()
     private let file: URL
+    private let crashFlag: URL
     private var store: Store
     /// The stale sentinel found when this process started (nil when the previous run ended cleanly).
     private(set) var staleAtLaunch: Pending?
+    /// True when the stale sentinel came with a crash/GGML_ASSERT flag (the verdict was immediate).
+    private(set) var crashAtLaunch = false
 
     static var defaultDirectory: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -33,17 +40,24 @@ final class ModelSentinel: @unchecked Sendable {
     init(directory: URL) {
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         file = directory.appendingPathComponent("sentinel.json")
+        crashFlag = directory.appendingPathComponent("crash.flag")
         store = (try? JSONDecoder().decode(Store.self, from: Data(contentsOf: file))) ?? Store()
         store.launches += 1
+        // R3-24: a crash/GGML_ASSERT (SIGABRT, SIGSEGV...) during a guarded call leaves the flag. One stale
+        // sentinel together with that flag is a verdict on its own; a flag with no sentinel is just cleared.
+        let crashed = FileManager.default.fileExists(atPath: crashFlag.path)
+        try? FileManager.default.removeItem(at: crashFlag)
         if !store.pending.isEmpty {
             for stale in store.pending.values.sorted(by: { $0.startedAt < $1.startedAt }) {
                 staleAtLaunch = stale
                 let k = Self.key(stale.op, stale.path)
                 let n = (store.consecutive[k] ?? 0) + 1
                 store.consecutive[k] = n
-                if n >= Self.badThreshold { store.bad[stale.path] = true }
-                logger.warning("[sentinel] stale op=\(stale.op) path=\((stale.path as NSString).lastPathComponent) consecutive=\(n) bad=\(n >= Self.badThreshold) launch=\(self.store.launches)")
+                let bad = n >= Self.badThreshold || crashed
+                if bad { store.bad[stale.path] = true }
+                logger.warning("[sentinel] stale op=\(stale.op) path=\((stale.path as NSString).lastPathComponent) consecutive=\(n) crashLog=\(crashed) bad=\(bad) launch=\(self.store.launches)")
             }
+            crashAtLaunch = crashed
             store.pending = [:]
         } else {
             logger.info("[sentinel] clean launch=\(self.store.launches)")
@@ -71,6 +85,13 @@ final class ModelSentinel: @unchecked Sendable {
         flush()
     }
 
+    /// Explicit verdict (D06 boot: an untrusted model that died loading twice).
+    func markBad(path: String) {
+        lock.lock(); defer { lock.unlock() }
+        store.bad[path] = true
+        flush()
+    }
+
     func isBad(_ path: String) -> Bool {
         lock.lock(); defer { lock.unlock() }
         return store.bad[path] == true
@@ -82,6 +103,14 @@ final class ModelSentinel: @unchecked Sendable {
         if let op { return store.consecutive[Self.key(op, path)] ?? 0 }
         return store.consecutive.filter { $0.key.hasSuffix("|" + path) }.values.max() ?? 0
     }
+
+    /// Installs fatal-signal handlers that drop `crash.flag` next to the sentinel (async-signal-safe: open/write/close only),
+    /// then re-raise with the default action so the system crash report is unchanged.
+    func installCrashFlag() {
+        Self.crashFlagPath = strdup(crashFlag.path)
+        for sig in [SIGABRT, SIGSEGV, SIGBUS, SIGILL, SIGTRAP] { signal(sig, modelSentinelCrashHandler) }
+    }
+    fileprivate nonisolated(unsafe) static var crashFlagPath: UnsafeMutablePointer<CChar>?
 
     var launches: Int { lock.lock(); defer { lock.unlock() }; return store.launches }
     var pending: Pending? { lock.lock(); defer { lock.unlock() }; return store.pending.values.max(by: { $0.startedAt < $1.startedAt }) }
@@ -110,6 +139,7 @@ final class ModelSentinel: @unchecked Sendable {
         return [
             "launches": store.launches,
             "pending": store.pending.values.max(by: { $0.startedAt < $1.startedAt }).map { ["op": $0.op, "path": ($0.path as NSString).lastPathComponent] } ?? [:],
+            "crashAtLaunch": crashAtLaunch,
             "staleAtLaunch": staleAtLaunch.map { ["op": $0.op, "path": ($0.path as NSString).lastPathComponent] } ?? [:],
             "consecutive": store.consecutive.mapKeys { k -> String in
                 let parts = k.split(separator: "|", maxSplits: 1).map(String.init)
@@ -123,6 +153,15 @@ final class ModelSentinel: @unchecked Sendable {
         guard let data = try? JSONEncoder().encode(store) else { return }
         try? data.write(to: file, options: [.atomic])
     }
+}
+
+private func modelSentinelCrashHandler(_ sig: Int32) {
+    if let p = ModelSentinel.crashFlagPath {
+        let fd = open(p, O_WRONLY | O_CREAT | O_TRUNC, 0o644)
+        if fd >= 0 { _ = write(fd, "x", 1); close(fd) }
+    }
+    signal(sig, SIG_DFL)
+    raise(sig)
 }
 
 private extension Dictionary {

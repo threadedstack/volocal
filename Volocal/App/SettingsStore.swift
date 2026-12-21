@@ -218,12 +218,14 @@ struct SettingsDocument: Codable, Equatable, Sendable {
     var samplingByModelID: [String: SamplingParams] = [:]
     var ctxByModelID: [String: ContextInitParams] = [:]
     var loadingModelSentinel: LoadingSentinel?
+    /// D06: the last model that finished loading; the fallback when the active one is marked bad.
+    var lastGoodModelID = ""
 
     init() {}
 
     private enum CodingKeys: String, CodingKey {
         case schemaVersion, llm, voice, face, audio, debug, activeModelID, activePersonaID, templateOverrideID, catalogRefresh
-        case samplingByModelID, ctxByModelID, loadingModelSentinel
+        case samplingByModelID, ctxByModelID, loadingModelSentinel, lastGoodModelID
     }
 
     init(from decoder: Decoder) throws {
@@ -242,6 +244,7 @@ struct SettingsDocument: Codable, Equatable, Sendable {
         samplingByModelID = c.lenientDict(SamplingParams.self, .samplingByModelID)
         ctxByModelID = c.lenientDict(ContextInitParams.self, .ctxByModelID).mapValues { $0.normalized() }
         loadingModelSentinel = (try? c.decodeIfPresent(LoadingSentinel.self, forKey: .loadingModelSentinel)) ?? nil
+        lastGoodModelID = c.lenient(String.self, .lastGoodModelID, d.lastGoodModelID)
     }
 }
 
@@ -314,6 +317,7 @@ final class SettingsStore: ObservableObject {
     @Published private(set) var samplingByModelID: [String: SamplingParams] { didSet { save() } }
     @Published private(set) var ctxByModelID: [String: ContextInitParams] { didSet { save() } }
     @Published private(set) var loadingModelSentinel: LoadingSentinel? { didSet { save() } }
+    @Published var lastGoodModelID: String { didSet { save() } }
 
     let fileURL: URL
     let keychain: Keychain
@@ -403,6 +407,7 @@ final class SettingsStore: ObservableObject {
         samplingByModelID = doc.samplingByModelID
         ctxByModelID = doc.ctxByModelID
         loadingModelSentinel = sentinel
+        lastGoodModelID = doc.lastGoodModelID
 
         var key = ""
         do { key = try keychain.get(account: Self.accountAPIKey) ?? "" } catch {
@@ -439,6 +444,7 @@ final class SettingsStore: ObservableObject {
         d.samplingByModelID = samplingByModelID
         d.ctxByModelID = ctxByModelID
         d.loadingModelSentinel = loadingModelSentinel
+        d.lastGoodModelID = lastGoodModelID
         return d
     }
 
@@ -489,9 +495,11 @@ final class SettingsStore: ObservableObject {
 
     // MARK: Crash-loop sentinel (D06)
 
-    func beginLoading(modelID: String) {
+    /// `staleLaunches` (harness only) leaves the sentinel as if that many earlier launches had already died loading it.
+    func beginLoading(modelID: String, staleLaunches: Int? = nil) {
         var s = LoadingSentinel(modelID: modelID)
         if let old = loadingModelSentinel, old.modelID == modelID { s.staleLaunches = old.staleLaunches }
+        if let staleLaunches { s.staleLaunches = staleLaunches }
         loadingModelSentinel = s
         logger.info("[settings] sentinel begin model=\(modelID) staleLaunches=\(s.staleLaunches)")
     }
