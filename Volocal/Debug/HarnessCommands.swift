@@ -836,9 +836,15 @@ enum HarnessCommands {
         }
         // R01: waits (in-app, 10 ms polls) until the remote reply in flight has `tokens` content deltas, then
         // resets the chat (barge-in path: cancels the HTTP request). Reports whether it was streaming at that moment.
+        // `text` injects the user turn inside this command: a separate inject_transcript command reaches the app
+        // through the devicectl inbox seconds before this one, which is longer than a short remote reply takes to finish.
         h.register("remote_cancel_after") { args in
             let n = (args["tokens"] as? Int) ?? 3
             let timeout = (args["timeout"] as? Double) ?? 30
+            if let text = args["text"] as? String {
+                guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
+                pipeline.debugInjectUtterance(text)
+            }
             let start = Date()
             while Date().timeIntervalSince(start) < timeout {
                 if let r = pipeline.llmManager.remoteIfBuilt, r.isStreaming, r.liveTokens >= n { break }

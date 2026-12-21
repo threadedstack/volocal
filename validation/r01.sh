@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 EV=docs/ai/evidence/R01; mkdir -p "$EV" build/evidence
 BASE=http://100.119.72.125:8080
-MACLOG=build/evidence/mac-llm.log
+MACLOG="$(scripts/mac-llm-server.sh logpath)"
 
 scripts/mac-llm-server.sh status >/dev/null 2>&1 || scripts/mac-llm-server.sh start
 curl -sf "$BASE/v1/models" >/dev/null
@@ -45,8 +45,7 @@ grep -q "ttft_ms=" "$EV/connect-line.txt"
 
 # 2. Cancel mid-reply: the app logs it and the server sees the client go away.
 cancels0=$(grep -c "stop: cancel task" "$MACLOG" || true)
-scripts/device.sh cmd inject_transcript '{"text":"Tell me a long story about a dragon, at least twenty sentences."}' > /dev/null
-scripts/device.sh cmd remote_cancel_after '{"tokens":3}' | tee "$EV/cancel-cmd.json"
+scripts/device.sh cmd remote_cancel_after '{"tokens":3,"text":"Tell me a long story about a dragon, at least twenty sentences."}' | tee "$EV/cancel-cmd.json"
 scripts/device.sh logs r01-cancel 600 > /dev/null || true
 grep -h "\[llm.remote\] cancelled" build/evidence/r01-cancel.log | tail -1 | tee "$EV/cancel-line.txt"
 grep -q cancelled "$EV/cancel-line.txt"
