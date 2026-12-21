@@ -17,6 +17,7 @@ struct PersonaListView: View {
     @ObservedObject private var store: PersonaStore
     @ObservedObject private var sheet = PersonaSheetState.shared
     @State private var message: String?
+    @State private var showModels = false
 
     init(store: PersonaStore = .shared) { self.store = store }
 
@@ -46,10 +47,11 @@ struct PersonaListView: View {
                 if let message {
                     Text(message).font(.footnote).foregroundStyle(.red).accessibilityIdentifier("persona.message")
                 }
-                Button { openModels() } label: { Label("Local models", systemImage: "internaldrive") }
-                    .harnessControl(id: "persona.models") { openModels() }
+                Button { showModels = true } label: { Label("Local models", systemImage: "internaldrive") }
+                    .harnessControl(id: "persona.models") { showModels = true }
             }
             .navigationTitle("Personas")
+            .navigationDestination(isPresented: $showModels) { ImportModelView() }
             .navigationDestination(item: $sheet.editing) { id in PersonaEditorView(personaID: id, store: store) }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -64,12 +66,6 @@ struct PersonaListView: View {
         var n = 1
         while store.persona(named: "New persona \(n)") != nil { n += 1 }
         return "New persona \(n)"
-    }
-
-    /// The model manager lives on the Brain tab.
-    private func openModels() {
-        BrainSettingsModel.shared.page = .models
-        SettingsSheetState.shared.tab = .brain
     }
 
     private func run(_ op: @escaping () async throws -> Void) {

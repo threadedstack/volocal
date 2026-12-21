@@ -104,127 +104,25 @@
     },
     {
       "control": "Button",
-      "file": "Volocal/Settings/BrainSettingsView.swift",
-      "id": "brain.back",
-      "kind": "action"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Settings/BrainSettingsView.swift",
-      "id": "brain.mode.\\(BrainSettingsModel.modeID(m))",
-      "kind": "action"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Settings/BrainSettingsView.swift",
-      "id": "brain.models.open",
-      "kind": "action"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Settings/BrainSettingsView.swift",
-      "id": "brain.nctx.\\(n)",
-      "kind": "action"
-    },
-    {
-      "control": "TextField",
-      "file": "Volocal/Settings/HFSearchView.swift",
-      "id": "hf.search",
-      "kind": "text"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Settings/HFSearchView.swift",
-      "id": "hf.search.go",
-      "kind": "action"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Settings/HFSearchView.swift",
-      "id": "hf.repo.\\(ModelRecord.uiID(m.id))",
-      "kind": "action"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Settings/HFSearchView.swift",
-      "id": "hf.more",
-      "kind": "action"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Settings/HFSearchView.swift",
-      "id": "hf.repo.close",
-      "kind": "action"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Settings/HFSearchView.swift",
-      "id": "hf.download.\\(ModelRecord.uiID(f.path))",
-      "kind": "action"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Settings/ModelListView.swift",
-      "id": "brain.hf.open",
-      "kind": "action"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Settings/ModelListView.swift",
-      "id": "download.resume.\\(ModelRecord.uiID(it.id))",
-      "kind": "action"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Settings/ModelListView.swift",
-      "id": "download.pause.\\(ModelRecord.uiID(it.id))",
-      "kind": "action"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Settings/ModelListView.swift",
-      "id": "download.cancel.\\(ModelRecord.uiID(it.id))",
-      "kind": "action"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Settings/ModelListView.swift",
-      "id": "model.select.\\(r.uiID)",
-      "kind": "action"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Settings/ModelListView.swift",
+      "file": "Volocal/Settings/ImportModelView.swift",
       "id": "model.delete.\\(r.uiID)",
       "kind": "action"
     },
     {
-      "control": ".simultaneousGesture",
-      "file": "Volocal/Settings/ModelListView.swift",
-      "id": "model.swipe.\\(r.uiID)",
-      "kind": "action"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Settings/ModelListView.swift",
-      "id": "model.download.\\(ModelRecord.uiID(e.id))",
-      "kind": "action"
-    },
-    {
       "control": "TextField",
-      "file": "Volocal/Settings/ModelListView.swift",
+      "file": "Volocal/Settings/ImportModelView.swift",
       "id": "models.import.sha256",
       "kind": "text"
     },
     {
       "control": "Button",
-      "file": "Volocal/Settings/ModelListView.swift",
+      "file": "Volocal/Settings/ImportModelView.swift",
       "id": "models.import.pick",
       "kind": "action"
     },
     {
       "control": "Button",
-      "file": "Volocal/Settings/ModelListView.swift",
+      "file": "Volocal/Settings/ImportModelView.swift",
       "id": "models.import.cancel",
       "kind": "action"
     },
@@ -385,24 +283,6 @@
       "kind": "action"
     },
     {
-      "control": "TextField",
-      "file": "Volocal/Settings/SamplingSettingsView.swift",
-      "id": "brain.sampling.seed",
-      "kind": "text"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Settings/SamplingSettingsView.swift",
-      "id": "brain.sampling.reset",
-      "kind": "action"
-    },
-    {
-      "control": "Slider",
-      "file": "Volocal/Settings/SamplingSettingsView.swift",
-      "id": "brain.sampling.\\(f.key)",
-      "kind": "text"
-    },
-    {
       "control": "Button",
       "file": "Volocal/Settings/SettingsRootView.swift",
       "id": "settings.done",
@@ -443,30 +323,6 @@
       "file": "Volocal/Settings/VoiceSettingsView.swift",
       "id": "voice.download.\\(name)",
       "kind": "action"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Settings/TemplatePickerView.swift",
-      "id": "brain.template.auto",
-      "kind": "action"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Settings/TemplatePickerView.swift",
-      "id": "brain.template.\\(t.id)",
-      "kind": "action"
-    },
-    {
-      "control": "Toggle",
-      "file": "Volocal/Settings/TemplatePickerView.swift",
-      "id": "brain.thinking",
-      "kind": "action"
-    },
-    {
-      "control": "TextEditor",
-      "file": "Volocal/Settings/TemplatePickerView.swift",
-      "id": "brain.template.preview",
-      "kind": "text"
     }
   ]
 }

@@ -73,14 +73,13 @@ final class UIRegistryCompletenessTests: XCTestCase {
         let list = AnyView(PersonaListView(store: store))
         let editBuiltIn = AnyView(NavigationStack { PersonaEditorView(personaID: Persona.defaultID, store: store) })
         let editUser = AnyView(NavigationStack { PersonaEditorView(personaID: user.id, store: store) })
-        // S02: the Brain tab's three pages over a temp store (one record, one running and one paused download, HF rows).
-        let brainMain = AnyView(BrainSettingsView(model: brainModel(.main)))
-        let brainModels = AnyView(BrainSettingsView(model: brainModel(.models)))
-        let hfResults = brainModel(.hf)
-        hfResults.setHFForTests(results: [HFModelSummary(id: "ui/test-GGUF", author: "ui", downloads: 10, likes: 1, gated: false, lastModified: nil, tags: [], gguf: nil)],
-                                repo: nil, files: [], next: URL(string: "https://huggingface.co/api/models?cursor=x"))
-        let hfFiles = brainModel(.hf)
-        hfFiles.setHFForTests(results: [], repo: "ui/test-GGUF", files: [HFFile(path: "ui-Q4_K_M.gguf", size: 1_000_000, sha256: String(repeating: "a", count: 64))])
+        // D04: the models list with a temp store and one seeded record (its delete control), the import controls.
+        let modelsRoot = FileManager.default.temporaryDirectory.appendingPathComponent("ui-models-\(UUID().uuidString)")
+        let modelStore = LocalModelStore(files: ModelFileStore(root: modelsRoot), file: modelsRoot.appendingPathComponent("m.json"),
+                                         readMeta: { _, _ in throw GGUFError.badMagic }, cachedMeta: { _ in nil }, forgetActive: { _ in })
+        modelStore.seedForTests(ModelRecord(id: "local/ui.gguf", origin: .local, displayName: "UI", relativePath: "local/ui.gguf", sizeBytes: 1,
+                                            params: nil, chatTemplateID: nil, ggufMeta: nil, addedAt: Date()))
+        let modelsScreen = AnyView(NavigationStack { ImportModelView(store: modelStore) })
         // S01: the settings drawer shell (done, tab strip) on the Persona tab, which also hosts the embedded persona list.
         SettingsSheetState.shared.tab = .persona
         let settingsView = AnyView(SettingsRootView())
@@ -106,35 +105,13 @@ final class UIRegistryCompletenessTests: XCTestCase {
                 (["Volocal/Settings/VoiceSettingsView.swift"], voiceOn),
                 (["Volocal/Settings/VoiceSettingsView.swift"], voiceOff),
                 (["Volocal/Settings/SettingsRootView.swift"], settingsView),
-                (["Volocal/Settings/BrainSettingsView.swift", "Volocal/Settings/SamplingSettingsView.swift", "Volocal/Settings/TemplatePickerView.swift"], brainMain),
-                (["Volocal/Settings/BrainSettingsView.swift", "Volocal/Settings/ModelListView.swift"], brainModels),
-                (["Volocal/Settings/HFSearchView.swift"], AnyView(HFSearchView(model: hfResults))),
-                (["Volocal/Settings/HFSearchView.swift"], AnyView(HFSearchView(model: hfFiles))),
+                (["Volocal/Settings/ImportModelView.swift"], modelsScreen),
                 (["Volocal/Settings/PersonaListView.swift"], list),
                 (["Volocal/Settings/PersonaEditorView.swift"], editBuiltIn),
                 (["Volocal/Settings/PersonaEditorView.swift"], editUser),
                 (["Volocal/Models/OnboardingView.swift"], cards),
                 (["Volocal/App/ModelLoadingView.swift"], loading),
                 (["Volocal/App/FaceHomeView.swift", "Volocal/App/DrawerOverlay.swift"], face)]
-    }
-
-    private func brainModel(_ page: BrainPage) -> BrainSettingsModel {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("ui-brain-\(UUID().uuidString)")
-        let files = ModelFileStore(root: root)
-        let store = LocalModelStore(files: files, file: root.appendingPathComponent("m.json"),
-                                    readMeta: { _, _ in throw GGUFError.badMagic }, cachedMeta: { _ in nil }, forgetActive: { _ in })
-        store.seedForTests(ModelRecord(id: "local/ui.gguf", origin: .local, displayName: "UI", relativePath: "local/ui.gguf", sizeBytes: 1,
-                                       params: nil, chatTemplateID: nil, ggufMeta: nil, addedAt: Date()))
-        let settings = SettingsStore(fileURL: root.appendingPathComponent("settings.json"), keychain: Keychain(service: "com.threadedstack.volocal.tests.\(UUID().uuidString)"))
-        let downloader = ModelDownloader(store: files, setIdleTimerDisabled: { _ in }, persistQueue: false)
-        let m = BrainSettingsModel(settings: settings, store: store, downloader: downloader, llm: { nil })
-        var running = DownloadItem(spec: DownloadSpec(repo: "ui/run", file: "run.gguf", size: 100, sha256: String(repeating: "b", count: 64), url: nil))
-        running.state = .downloading; running.bytes = 40; running.total = 100
-        var paused = DownloadItem(spec: DownloadSpec(repo: "ui/stop", file: "stop.gguf", size: 100, sha256: String(repeating: "c", count: 64), url: nil))
-        paused.state = .cancelled; paused.bytes = 30; paused.total = 100
-        m.testDownloads = [running, paused]
-        m.page = page
-        return m
     }
 
     private func remoteModelWithRows() -> RemoteSettingsModel {
@@ -189,10 +166,8 @@ final class UIRegistryCompletenessTests: XCTestCase {
         for id in reg.entries.keys { reg.unregister(id: id) }
 
         let regexes = try manifest.controls.map { ($0, try regex(for: $0.id)) }
-        // An id declared literally (`brain.sampling.reset`) also matches a sibling pattern (`brain.sampling.\(key)`): it belongs to the literal.
-        let literals = Set(manifest.controls.map(\.id).filter { !$0.contains("\\(") })
         for (c, re) in regexes {
-            let hits = registered.filter { matches(re, $0.key) && (!c.id.contains("\\(") || !literals.contains($0.key)) }
+            let hits = registered.filter { matches(re, $0.key) }
             XCTAssertFalse(hits.isEmpty, "manifest control '\(c.id)' (\(c.file)) never registered; registered=\(registered.keys.sorted())")
             for (id, e) in hits { XCTAssertEqual(e.kind, c.kind, "kind mismatch for \(id)") }
         }

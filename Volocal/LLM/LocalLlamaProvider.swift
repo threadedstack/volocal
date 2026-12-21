@@ -62,11 +62,11 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
 
     /// Generation parameters in force (A05). Voice defaults until a model recommendation (GGUF
     /// `general.sampling.*`) or the user (`setSampling`) changes them; A06 persists them per model.
-    private(set) var sampling = SamplingParams.voiceDefault { didSet { BrainChange.post() } }
+    private(set) var sampling = SamplingParams.voiceDefault
     /// True once the user/harness chose the sampling: a model load no longer reseeds it from the GGUF.
     private(set) var samplingIsUserSet = false
     /// Context-creation parameters used by the next `loadModel` (A06 persists them per model).
-    var contextParams = ContextInitParams() { didSet { BrainChange.post() } }
+    var contextParams = ContextInitParams()
     /// X04: LLM thread count for the next turn (nil = the load-time counts). Set by the thermal policy.
     var threadOverride: Int?
 
@@ -131,11 +131,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
 
     /// Chat template preset and thinking mode for this model (A04; A06/S02 make them settings, A04b adds
     /// GGUF/Jinja). Default: the Qwen3 preset with thinking off (empty think block), the shipped model's mode.
-    var template: ChatTemplate = ChatTemplates.qwen3 { didSet { BrainChange.post() } }
-    var thinking: ThinkingMode = .off { didSet { BrainChange.post() } }
-    /// The preset the user chose in Settings > Brain for the active model ("" = the model's own GGUF template).
-    /// Reapplied after every load of that model.
-    var userTemplateID = ""
+    var template: ChatTemplate = ChatTemplates.qwen3
+    var thinking: ThinkingMode = .off
     /// True (default) = the template comes from the loaded GGUF (A04b) with no user choice; a user-chosen
     /// preset (`set_template`, S02) turns it off.
     var autoTemplate = true
@@ -295,12 +292,10 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         llamaContext = created
         lastLoadOptions = opts
         lastRequestedOptions = options
-        if let prev = loadedPath, prev != path { userTemplateID = "" }   // the chosen preset was for the previous model
         if loadedPath != path { autoTemplate = true }   // a user-chosen preset belongs to the previous model
         ggufMeta = meta
         loadedPath = path
         if autoTemplate { await selectGGUFTemplate() }
-        applyUserTemplate()
         liveContextsAtLastCreate = LlamaContext.liveContexts
         prefixTurns = []
         lastLoadMs = (CFAbsoluteTimeGetCurrent() - loadStart) * 1000
@@ -353,29 +348,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         if let p = loadedPath { GGUFInfoStore.shared.saveVerdict(sel.verdict, path: p); onTemplateVerdict?((p as NSString).lastPathComponent, sel.verdict) }
         let known = ggufMeta?.chatTemplate.flatMap { GGUFTemplateRenderer.knownExact[GGUFTemplateRenderer.fingerprint($0)] } ?? "-"
         logger.info("[tmpl] auto id=\(sel.template.id) source=\(sel.source) known=\(known) ok=\(sel.verdict.ok) thinking_policy=\(String(describing: sel.template.thinkingPolicy))")
-    }
-
-    /// Puts the user's chosen preset (Settings > Brain) over the GGUF-derived template, if one is chosen.
-    func applyUserTemplate() {
-        guard let t = ChatTemplates.preset(userTemplateID) else { return }
-        template = t
-        autoTemplate = false
-        logger.info("[tmpl] user preset id=\(t.id)")
-    }
-
-    /// Settings > Brain template choice: a preset id, or "" / "auto" for the model's own GGUF template.
-    func chooseTemplate(_ id: String) async {
-        if let t = ChatTemplates.preset(id) {
-            userTemplateID = t.id
-            template = t
-            autoTemplate = false
-            logger.info("[tmpl] user preset id=\(t.id)")
-        } else {
-            userTemplateID = ""
-            autoTemplate = true
-            if llamaContext != nil { await selectGGUFTemplate() } else { template = ChatTemplates.resolve(nil) }
-        }
-        BrainChange.post()
     }
 
     /// New conversation: the history-window hint belongs to the old one.

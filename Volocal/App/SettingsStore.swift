@@ -47,10 +47,8 @@ struct LLMConfig: Codable, Equatable, Sendable {
     /// Global default sampling; per-model values live in `SettingsStore.samplingByModelID`.
     var sampling = SamplingParams.voiceDefault
     var remote = RemoteServerConfig()
-    /// Whether a thinking-capable model may emit a reasoning block (S02 Brain tab; off = the shipped default).
-    var thinking: ThinkingMode = .off
 
-    private enum CodingKeys: String, CodingKey { case mode, localModelID, sampling, remote, thinking }
+    private enum CodingKeys: String, CodingKey { case mode, localModelID, sampling, remote }
 
     init() {}
     init(from decoder: Decoder) throws {
@@ -60,7 +58,6 @@ struct LLMConfig: Codable, Equatable, Sendable {
         localModelID = c.lenient(String.self, .localModelID, d.localModelID)
         sampling = c.lenient(SamplingParams.self, .sampling, d.sampling)
         remote = c.lenient(RemoteServerConfig.self, .remote, d.remote)
-        thinking = c.lenient(ThinkingMode.self, .thinking, d.thinking)
     }
 }
 
@@ -313,13 +310,7 @@ final class SettingsStore: ObservableObject {
     @Published var face: FaceSettings { didSet { save() } }
     @Published var audio: AudioSettings { didSet { save() } }
     @Published var debug: DebugSettings { didSet { save() } }
-    @Published var activeModelID: String { didSet {
-        if llm.localModelID != activeModelID { llm.localModelID = activeModelID }
-        // A chat-template choice belongs to the model it was made for: another model starts on its own template.
-        if !oldValue.isEmpty, !templateOverrideID.isEmpty,
-           (oldValue as NSString).lastPathComponent != (activeModelID as NSString).lastPathComponent { templateOverrideID = "" }
-        save()
-    } }
+    @Published var activeModelID: String { didSet { if llm.localModelID != activeModelID { llm.localModelID = activeModelID }; save() } }
     @Published var activePersonaID: String { didSet { save() } }
     @Published var templateOverrideID: String { didSet { save() } }
     @Published var catalogRefresh: Bool { didSet { save() } }
@@ -541,8 +532,6 @@ final class SettingsStore: ObservableObject {
         let id = modelID
         if let ctx = contextParams(forModelID: id) { pipeline.llmManager.local.contextParams = ctx.normalized() }
         if let sampling = sampling(forModelID: id) { pipeline.llmManager.local.setSampling(sampling, userSet: true) }
-        pipeline.llmManager.local.userTemplateID = templateOverrideID
-        pipeline.llmManager.local.thinking = llm.thinking
         pipeline.ttsManager.selectedVoice = voice.voiceName
         pipeline.ttsManager.speed = voice.speed
         speedObserver = { [weak pipeline] speed in pipeline?.ttsManager.speed = speed }
@@ -555,7 +544,7 @@ final class SettingsStore: ObservableObject {
     // MARK: Generic access (harness `set_setting` / `get_settings`, S-items)
 
     static let keys: [String] = [
-        "llm.mode", "llm.localModelID", "llm.remote.baseURL", "llm.remote.modelName", "llm.remote.apiKey", "llm.remote.timeoutSeconds", "llm.remote.serverType", "llm.thinking",
+        "llm.mode", "llm.localModelID", "llm.remote.baseURL", "llm.remote.modelName", "llm.remote.apiKey", "llm.remote.timeoutSeconds", "llm.remote.serverType",
         "voice.voiceName", "voice.speed", "voice.eouDebounceMs",
         "face.accentHex", "face.transcript", "face.metricsOverlay", "face.sleepAfterSec", "face.idleMotion",
         "audio.preferredIOBufferMs", "audio.bargeMinWords", "audio.bargeInputFloor", "audio.bargeMargin", "audio.bargeGraceMs", "debug.moodPrefill", "debug.sleepScale",
@@ -594,9 +583,6 @@ final class SettingsStore: ObservableObject {
         case "llm.remote.serverType":
             guard let t = RemoteServerType(rawValue: try str()) else { throw bad("one of \(RemoteServerType.allCases.map(\.rawValue))") }
             llm.remote.serverType = t
-        case "llm.thinking":
-            guard let m = ThinkingMode(rawValue: try str()) else { throw bad("one of \(ThinkingMode.allCases.map(\.rawValue))") }
-            llm.thinking = m
         case "voice.voiceName":
             let s = try str()
             guard TTSManager.voiceNames.contains(s) else { throw bad("one of \(TTSManager.voiceNames)") }

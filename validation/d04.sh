@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# covers: Volocal/Models/LocalModelStore.swift Volocal/Models/ModelRecord.swift Volocal/Models/ModelFileStore.swift Volocal/Debug/HarnessCommandsModels.swift Volocal/Debug/HarnessCommandsCatalog.swift
+# covers: Volocal/Models/LocalModelStore.swift Volocal/Models/ModelRecord.swift Volocal/Models/ModelFileStore.swift Volocal/Settings/ImportModelView.swift Volocal/Debug/HarnessCommandsModels.swift Volocal/Debug/HarnessCommandsCatalog.swift
 # serial-audio
 # (serial-audio only so this never overlaps another model-loading script: it hot-swaps the LLM.)
 # D04 on-device: a real GGUF pushed into the app container is imported through the same code path as the Files picker

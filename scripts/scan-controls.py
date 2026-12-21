@@ -122,8 +122,9 @@ def scan():
                 if kind.startswith("."):
                     # gesture modifier: the control chain is whatever precedes; require the declaration
                     # on the chain that continues after it.
-                    # the gesture call's own arguments (`.simultaneousGesture(DragGesture()...)`) and trailing closure
-                    stop = chain_end(m, end)
+                    stop = chain_tail(m, end)
+                    # include trailing closure/args of the gesture call
+                    k = skip_ws(m, end)
                 else:
                     stop = chain_end(m, end)
                 seg = m[start:stop]
