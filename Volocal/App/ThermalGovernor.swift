@@ -242,7 +242,7 @@ final class ThermalGovernor: ObservableObject {
     init(processInfo: ProcessInfo = .processInfo, screen: BrightnessControl? = nil, observe: Bool = true, initialSystemLevel: ThermalLevel? = nil) {
         self.processInfo = processInfo
         self.dimmer = BrightnessDimmer(screen: screen ?? Self.defaultScreen(), defaults: screen == nil ? .standard : nil)
-        systemLevel = initialSystemLevel ?? ThermalLevel(processInfo.thermalState)
+        systemLevel = initialSystemLevel ?? Self.hostLevel(processInfo)
         if let v = dimmer.recoverStale() {
             staleRecovered = v
             logger.info("[thermal] brightness recovered_stale=\(v)")
@@ -291,6 +291,15 @@ final class ThermalGovernor: ObservableObject {
 
     deinit { observers.forEach { NotificationCenter.default.removeObserver($0) } }
 
+    /// The system level, except in the unit-test host: tests that build a pipeline must not depend on how hot the
+    /// phone is, so the host is pinned to nominal (a test forces a level itself via `force`/`setSystemLevel`).
+    private static func hostLevel(_ p: ProcessInfo) -> ThermalLevel {
+        #if DEBUG
+        if Harness.isTestHost { return .nominal }
+        #endif
+        return ThermalLevel(p.thermalState)
+    }
+
     private static func defaultScreen() -> BrightnessControl {
         #if DEBUG
         if Harness.isTestHost { return NullBrightness() }
@@ -301,7 +310,7 @@ final class ThermalGovernor: ObservableObject {
     // MARK: - Inputs
 
     func systemChanged() {
-        systemLevel = ThermalLevel(processInfo.thermalState)
+        systemLevel = Self.hostLevel(processInfo)
         recompute(source: forcedLevel == nil ? "system" : "system-ignored")
     }
 
