@@ -31,8 +31,10 @@ RC="$(mktemp -d)"
 # Each script gets VALIDATION_BUDGET_S seconds (default 600); over = FAIL. Only a plan-mandated duration
 # test (header '# long-run: <plan reason>', e.g. the X02 soak) is exempt.
 BUDGET="${VALIDATION_BUDGET_S:-600}"
-run() { local t0=$SECONDS b="$BUDGET"; grep -q '^# long-run:' "validation/$1.sh" && b=0; timeout -k 10 "$b" bash "validation/$1.sh" > "build/evidence/validation-runs/$1.log" 2>&1; local rc=$?
+run() { local t0=$SECONDS b="$BUDGET"; grep -q '^# long-run:' "validation/$1.sh" && b=0; env $(grep -q set_thermal "validation/$1.sh" || echo VOLOCAL_THERMAL=nominal) timeout -k 10 "$b" bash "validation/$1.sh" > "build/evidence/validation-runs/$1.log" 2>&1; local rc=$?
   [ $rc = 124 ] && echo "OVER BUDGET: exceeded ${b}s" >> "build/evidence/validation-runs/$1.log"
+  # A pass is recorded the moment the check finishes, so an interrupted session never loses it.
+  [ $rc = 0 ] && python3 scripts/checks.py record ${rec[@]+"${rec[@]}"} "val:$1" >/dev/null
   echo $((SECONDS - t0)) > "$RC/$1.secs"; echo $rc > "$RC/$1"; }
 for n in "${conc[@]:-}"; do [ -n "$n" ] && run "$n" & done
 wait
