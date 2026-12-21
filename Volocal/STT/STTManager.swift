@@ -36,6 +36,8 @@ final class STTManager: ObservableObject {
     private var asrManager: StreamingEouAsrManager?
     /// End-of-utterance silence (ms) before an utterance is final (S05). `StreamingEouAsrManager.eouDebounceMs` is a
     /// public var the streaming loop re-reads on every chunk, so a change applies live (`setEouDebounce`).
+    /// Whether silence may end the turn right now (see `SilenceArmingRule`); the pipeline feeds it.
+    let silenceArming = SilenceArming()
     private(set) var eouDebounceMs = VoiceSettings().eouDebounceMs
     /// Utterances finalized by an end-of-utterance since launch (harness `state.voice.eouCount`).
     private(set) var eouCount = 0
@@ -77,6 +79,9 @@ final class STTManager: ObservableObject {
                     self.handlePartial(text, now: CFAbsoluteTimeGetCurrent())
                 }
             }
+
+            let arming = self.silenceArming
+            await manager.setSilenceArming { arming.isArmed() }
 
             let control = self.resetControl
             await manager.setEouCallback { [weak self] text in
@@ -169,6 +174,7 @@ final class STTManager: ObservableObject {
         // Start mic capture with VP AEC (restarts engine with tap installed).
         // Set bridge continuation so tap handler delivers buffers to our stream.
         sharedAudio.bridge.inputContinuation = continuation
+        silenceArming.attach(sharedAudio.bridge)
         sharedAudio.beginInputCapture()
 
         isListening = true
@@ -210,6 +216,7 @@ final class STTManager: ObservableObject {
     /// processing task right after each EOU; resetting here would discard the words of a user who is already
     /// speaking (barge-in) and interleave with `process()`.
     func resetForNextUtterance() {
+        silenceArming.setUtteranceDuringSpeech(false)
         hasFiredSpeechDetected = false
         wordCriterion.reset()
         partialResult = ""

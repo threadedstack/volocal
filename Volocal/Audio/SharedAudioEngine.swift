@@ -18,6 +18,7 @@ final class AudioBridge: @unchecked Sendable {
         var poolRebuilds = 0     // pool (re)built for a new format/size
         var unsupported = 0      // non-float / interleaved buffers we cannot pool
         var accumulator: PooledAudio?   // partially filled STT chunk (audio thread only; cleared on pool reset)
+        var lastPlaybackEndAt: CFAbsoluteTime = 0  // mirror of the engine's lastSpeechEndAt for the STT thread
         var echoGain: Float?     // DEBUG harness: playback is looped back into the STT input at this gain
     }
     private let guarded = OSAllocatedUnfairLock(initialState: Guarded())
@@ -29,6 +30,12 @@ final class AudioBridge: @unchecked Sendable {
     var isSpeaking: Bool {
         get { guarded.withLock { $0.isSpeaking } }
         set { guarded.withLock { $0.isSpeaking = newValue } }
+    }
+
+    /// When playback last ended (`CFAbsoluteTime`, 0 = never); readable from the STT thread.
+    var lastPlaybackEndAt: CFAbsoluteTime {
+        get { guarded.withLock { $0.lastPlaybackEndAt } }
+        set { guarded.withLock { $0.lastPlaybackEndAt = newValue } }
     }
 
     /// DEBUG harness (`self_interrupt_test`): the player tap feeds the assistant's own output back into the STT
@@ -251,7 +258,7 @@ final class SharedAudioEngine: ObservableObject {
     /// Barge-in gate timestamps (`CFAbsoluteTime`, 0 = never): start of the current speech burst, end of the last
     /// one, and the last engine (re)start / VP toggle.
     private(set) var lastSpeechStartAt: CFAbsoluteTime = 0
-    private(set) var lastSpeechEndAt: CFAbsoluteTime = 0
+    private(set) var lastSpeechEndAt: CFAbsoluteTime = 0 { didSet { bridge.lastPlaybackEndAt = lastSpeechEndAt } }
     private(set) var lastRestartAt: CFAbsoluteTime = 0
     /// Allowed TTS speed (AU02): time-stretch with pitch preserved.
     nonisolated static let rateRange: ClosedRange<Double> = 0.75...1.5

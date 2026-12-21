@@ -188,7 +188,9 @@ public struct UtteranceEndpointer: Sendable {
 
     /// Feeds 16 kHz mono samples. Returns true once per silence run, when speech was heard and the trailing quiet
     /// reached `debounceMs`.
-    public mutating func feed(_ samples: [Float], debounceMs: Int) -> Bool {
+    /// `armed` false (the host says silence must not end the turn now, e.g. the assistant is speaking) keeps
+    /// tracking the audio but never reports an endpoint, so the model's own EOU path is the only one that can fire.
+    public mutating func feed(_ samples: [Float], debounceMs: Int, armed: Bool = true) -> Bool {
         var due = false
         for x in samples {
             sumSq += x * x
@@ -204,7 +206,7 @@ public struct UtteranceEndpointer: Sendable {
             } else {
                 noiseFloor = noiseFloor * 0.95 + rms * 0.05
                 quietBlocks += 1
-                if !attempted, !finalized, loudBlocks >= Self.minSpeechBlocks, quietBlocks * 10 >= debounceMs {
+                if armed, !attempted, !finalized, loudBlocks >= Self.minSpeechBlocks, quietBlocks * 10 >= debounceMs {
                     attempted = true
                     due = true
                 }
@@ -267,6 +269,10 @@ public actor StreamingEouAsrManager {
     /// Total samples processed (for timing)
     private var totalSamplesProcessed: Int = 0
     private var endpointer = UtteranceEndpointer()
+    /// Asked on every audio buffer: may silence end the utterance right now? Default always; the app narrows it.
+    private var silenceArmed: @Sendable () -> Bool = { true }
+
+    public func setSilenceArming(_ armed: @escaping @Sendable () -> Bool) { silenceArmed = armed }
 
     public private(set) var configuration: MLModelConfiguration
     public let debugFeatures: Bool
@@ -422,7 +428,7 @@ public actor StreamingEouAsrManager {
         // 1. Convert to 16kHz Mono Float32
         let samples = try audioConverter.resampleBuffer(audioBuffer)
         self.audioBuffer.append(contentsOf: samples)
-        let endpointDue = endpointer.feed(samples, debounceMs: eouDebounceMs)
+        let endpointDue = endpointer.feed(samples, debounceMs: eouDebounceMs, armed: silenceArmed())
 
         // 2. Process chunks with 50% overlap (NeMo-style)
         // We accumulate encoder outputs and decode at the end

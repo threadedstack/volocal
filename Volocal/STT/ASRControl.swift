@@ -107,3 +107,39 @@ enum ASRLoop {
         return sr > 0 ? Double(buffer.frameLength) / sr : 0
     }
 }
+
+/// When the end-of-turn silence rule (S05, `voice.eouDebounceMs`) may finalize an utterance. It only applies while the
+/// app is plainly listening: not while the assistant speaks or reasons, not inside the echo tail after playback, and
+/// not for an utterance that began in any of those (the assistant's own voice leaking into the mic, a barge-in).
+/// Those utterances end exactly as before the silence rule existed, on the model's own EOU, so the A02b barge-in gate
+/// and EchoGuard see the same text boundaries.
+struct SilenceArmingRule {
+    static func armed(listening: Bool, playbackActive: Bool, msSincePlaybackEnd: Double?, utteranceStartedDuringSpeech: Bool,
+                      tailMs: Double = EchoGuard.tailMs) -> Bool {
+        guard listening, !playbackActive, !utteranceStartedDuringSpeech else { return false }
+        if let ms = msSincePlaybackEnd, ms <= tailMs { return false }
+        return true
+    }
+}
+
+/// Thread-safe inputs of `SilenceArmingRule`: the pipeline phase and the utterance flag come from the MainActor, the
+/// playback state from the audio bridge; the ASR reads it per buffer.
+final class SilenceArming: @unchecked Sendable {
+    private struct S { var listening = false; var duringSpeech = false }
+    private let state = OSAllocatedUnfairLock(initialState: S())
+    private let bridge = OSAllocatedUnfairLock<AudioBridge?>(initialState: nil)
+
+    func attach(_ b: AudioBridge) { bridge.withLock { $0 = b } }
+    /// Pipeline phase is `.listening` (not idle, processing or speaking).
+    func setListening(_ v: Bool) { state.withLock { $0.listening = v } }
+    /// The utterance in progress began during/just after the assistant's speech (cleared when it ends).
+    func setUtteranceDuringSpeech(_ v: Bool) { state.withLock { $0.duringSpeech = v } }
+
+    func isArmed(now: CFAbsoluteTime = CFAbsoluteTimeGetCurrent()) -> Bool {
+        let s = state.withLock { $0 }
+        let (speaking, endAt) = bridge.withLock { b in (b?.isSpeaking ?? false, b?.lastPlaybackEndAt ?? 0) }
+        return SilenceArmingRule.armed(listening: s.listening, playbackActive: speaking,
+                                       msSincePlaybackEnd: endAt > 0 ? (now - endAt) * 1000 : nil,
+                                       utteranceStartedDuringSpeech: s.duringSpeech)
+    }
+}
