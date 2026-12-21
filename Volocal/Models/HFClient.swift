@@ -61,6 +61,7 @@ actor HFClient {
 
     private func get(_ url: URL) async throws -> (Data, HTTPURLResponse) {
         guard Self.isTrusted(url) else { throw HFError.badURL(url.absoluteString) }
+        do { try NetworkGate.allow(.download) } catch { throw HFError.offline }
         var req = URLRequest(url: url)
         req.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
         req.setValue("application/json", forHTTPHeaderField: "Accept")

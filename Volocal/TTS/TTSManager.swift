@@ -101,11 +101,20 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
         logger.info("[tts] become_active")
     }
 
-    /// Initialize the TTS engine. Downloads CoreML models on first use,
-    /// then runs a dummy generation to warm up.
+    /// Initialize the TTS engine from the persistent local models (X01: never downloads; a missing file is an
+    /// error naming it), then runs a dummy generation to warm up.
     func initialize() async {
+        ModelRegistry.migrateLegacyTTS()
+        let base = ModelRegistry.ttsBaseDirectory
+        let missing = ModelRegistry.missingTTSFiles(repo: ModelRegistry.ttsRepoDirectory(base: base))
+        guard missing.isEmpty else {
+            let msg = "Text-to-speech models are missing on this device (\(missing.joined(separator: ", "))). Download them from the model screen while online."
+            logger.error("[tts] init refused: \(msg)")
+            self.error = msg
+            return
+        }
         do {
-            let manager = PocketTtsManager()
+            let manager = PocketTtsManager(directory: base)
             try await manager.initialize()
             self.engine = manager
 
@@ -255,6 +264,9 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
                 reportOutlook(produced: 0, expected: expected, busy: busy, since: genStart)
                 sharedAudio.setGenerationActive(true)
                 defer { sharedAudio.setGenerationActive(false) }
+                // A voice file that is not on disk is downloaded on demand by FluidAudio: that is network use and
+                // goes through the gate (offline it throws before any request).
+                if !ModelRegistry.ttsVoiceOnDisk(selectedVoice) { try NetworkGate.allow(.download) }
                 let stream = try await engine.synthesizeStreaming(
                     text: text,
                     voice: voice,

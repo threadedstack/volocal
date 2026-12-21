@@ -77,6 +77,14 @@ struct OnboardingView: View {
                 }
                 .padding(.horizontal)
 
+                if let notice = modelManager.missingNotice {
+                    Text(notice)
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                        .padding(.horizontal)
+                        .accessibilityIdentifier("onboarding.missing")
+                }
+
                 if let error = modelManager.error {
                     Text(error)
                         .font(.caption)

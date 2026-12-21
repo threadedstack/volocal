@@ -27,6 +27,47 @@ enum HarnessCommandsCore {
              "blockedHosts": OfflineGuard.shared.blockedHosts,
              "blockedKinds": OfflineGuard.shared.blockedKinds] as [String: Any]
         }
+        h.registerState("network") {
+            var d = NetworkGate.shared.json
+            d["offline"] = OfflineGuard.shared.enabled
+            d["blockedAttempts"] = OfflineGuard.shared.blockedAttempts
+            d["blockedHosts"] = OfflineGuard.shared.blockedHosts
+            d["blockedKinds"] = OfflineGuard.shared.blockedKinds
+            d["pathMonitorStarts"] = NWStartCounters.shared.pathMonitorStarts
+            return d
+        }
+        // set_network {offline?: Bool, reset?: Bool}: in-session toggle of the in-process network kill; `reset`
+        // zeroes the blocked counters first. (The boot-time kill is the `-VolocalOffline 1` launch argument.)
+        h.register("set_network") { args in
+            if (args["reset"] as? Bool) == true { OfflineGuard.shared.reset() }
+            if let off = args["offline"] as? Bool { OfflineGuard.shared.setEnabled(off) }
+            return ["offline": OfflineGuard.shared.enabled, "blockedAttempts": OfflineGuard.shared.blockedAttempts]
+        }
+        // wipe_caches: what an OS Caches purge does (every entry of Library/Caches removed). The persistent models
+        // (Documents/models, Application Support) must survive it.
+        h.register("wipe_caches") { _ in
+            let fm = FileManager.default
+            let dir = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            var removed: [String] = []
+            for name in (try? fm.contentsOfDirectory(atPath: dir.path)) ?? [] {
+                if (try? fm.removeItem(at: dir.appendingPathComponent(name))) != nil { removed.append(name) }
+            }
+            logger.info("[harness] wipe_caches removed=\(removed.count)")
+            return ["removed": removed, "sttComplete": ModelRegistry.sttComplete(), "ttsComplete": ModelRegistry.ttsComplete()]
+        }
+        // hide_models {component: "stt"|"tts", hidden: Bool}: moves a speech-model folder aside (and back), to test a
+        // boot with one component missing (the clear offline error, no network attempt).
+        h.register("hide_models") { args in
+            guard let c = args["component"] as? String, ["stt", "tts"].contains(c), let hidden = args["hidden"] as? Bool else {
+                throw HarnessError("need component stt|tts and hidden bool")
+            }
+            let dir = c == "stt" ? ModelRegistry.sttDirectory : ModelRegistry.ttsRepoDirectory(base: ModelRegistry.ttsBaseDirectory)
+            let aside = dir.deletingLastPathComponent().appendingPathComponent(dir.lastPathComponent + ".hidden")
+            let fm = FileManager.default
+            if hidden, fm.fileExists(atPath: dir.path) { try? fm.removeItem(at: aside); try fm.moveItem(at: dir, to: aside) }
+            if !hidden, fm.fileExists(atPath: aside.path) { try? fm.removeItem(at: dir); try fm.moveItem(at: aside, to: dir) }
+            return ["component": c, "hidden": hidden, "complete": c == "stt" ? ModelRegistry.sttComplete() : ModelRegistry.ttsComplete()]
+        }
         h.registerState("ui") { ["controls": UIActionRegistry.shared.tree()] }
         h.registerState("fetch") { fetcher.snapshot() }
 

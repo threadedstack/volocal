@@ -158,6 +158,11 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                 continuation.finish(throwing: RemoteError.badURL(cfg.baseURL))
                 return
             }
+            do { try NetworkGate.allow(.remote) } catch {
+                lastStats = RemoteTurnStats(outcome: "network")
+                continuation.finish(throwing: RemoteError.network(error.localizedDescription))
+                return
+            }
             let body = Self.requestBody(messages: wireMessages(messages), params: params, config: cfg, thinkingOff: thinkingOff())
             guard let data = try? JSONSerialization.data(withJSONObject: body) else {
                 continuation.finish(throwing: RemoteError.badURL("request body"))

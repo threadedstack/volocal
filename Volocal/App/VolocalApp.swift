@@ -15,7 +15,23 @@ struct VolocalApp: App {
         OfflineGuard.shared.configureFromLaunchArguments()
         #endif
         // D03: a download that was running when the app was killed continues from its `.part`.
-        if !Self.runningUnderTests { ModelDownloader.shared.resumeInterrupted() }
+        if !Self.runningUnderTests {
+            Self.bootStart = DispatchTime.now().uptimeNanoseconds
+            NetworkGate.shared.start()
+            ModelDownloader.shared.resumeInterrupted()
+        }
+    }
+
+    /// Monotonic ns at `init` (X01 boot timing).
+    private static var bootStart: UInt64 = 0
+
+    /// `[boot] offline|online ready_ms=<n>`: cold-boot time from app init to a ready pipeline. "offline" means the
+    /// DEBUG network kill is on or the device has no network path; the boot used no network either way.
+    @MainActor private static func logBootReady() {
+        guard bootStart > 0 else { return }
+        let ms = Int((DispatchTime.now().uptimeNanoseconds - bootStart) / 1_000_000)
+        let offline = NetworkGate.shared.isOffline
+        VLog.logger("boot").info("[boot] \(offline ? "offline" : "online") ready_ms=\(ms)")
     }
 
     private static var runningUnderTests: Bool {
@@ -93,6 +109,7 @@ struct VolocalApp: App {
                             await pipeline.configure(llmModelPath: boot.path ?? modelManager.llmModelPath, trusted: boot.trusted)
                             if let err = pipeline.currentError, !pipeline.isReady { selector.recordBootFailure(id: modelID, reason: err) }
                             else if pipeline.isReady, boot.path != nil { settings.lastGoodModelID = modelID }
+                            if pipeline.isReady { Self.logBootReady() }
                             // Re-apply with the model resident: fitted to its n_ctx, GGUF sampling base, persona default model.
                             await personas.applyActive()
                         }

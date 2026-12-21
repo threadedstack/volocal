@@ -86,7 +86,10 @@ enum HarnessCommands {
         h.registerState("settings") { SettingsStore.shared.json() }
 
         h.registerState("models") {
-            var out: [String: Any] = ["allReady": modelManager.allModelsReady,
+            var out: [String: Any] = ["allReady": modelManager.allModelsReady, "error": modelManager.error ?? "",
+                                      "missingNotice": modelManager.missingNotice ?? "",
+                                      "sttMissing": ModelRegistry.missingSTTFiles(in: ModelRegistry.sttDirectory),
+                                      "ttsMissing": ModelRegistry.missingTTSFiles(repo: ModelRegistry.ttsRepoDirectory(base: ModelRegistry.ttsBaseDirectory)),
                                       "downloads": ModelDownloader.shared.downloads.map(\.json)]
             for (type, state) in modelManager.modelStates {
                 out[type.rawValue] = String(describing: state)

@@ -8,6 +8,7 @@ struct DrawerOverlay: View {
     @ObservedObject private var route = RouteStatus.shared
     @ObservedObject private var models = ModelSelector.shared
     @State private var state: PipelineState = .idle
+    @State private var netLabel = NetworkGate.shared.label
 
     var body: some View {
         VStack(spacing: 14) {
@@ -27,6 +28,10 @@ struct DrawerOverlay: View {
                         .padding(.horizontal, 10).padding(.vertical, 4)
                         .background(chipColor.opacity(0.25), in: Capsule())
                         .accessibilityIdentifier("drawer.chip")
+                    Text(netLabel)
+                        .font(.caption2)
+                        .foregroundStyle(.white.opacity(0.7))
+                        .accessibilityIdentifier("drawer.network")
                 }
                 Spacer(minLength: 0)
             }
@@ -53,6 +58,7 @@ struct DrawerOverlay: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .transition(.opacity)
         .onReceive(pipeline.$state) { state = $0 }
+        .onReceive(NotificationCenter.default.publisher(for: NetworkGate.didChange)) { _ in netLabel = NetworkGate.shared.label }
     }
 
     /// D06: the active model and its load state; a failed load shows the reason with a Retry action.

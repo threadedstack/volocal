@@ -33,6 +33,17 @@ final class UnifiedModelManager: ObservableObject {
         ModelRegistry.ModelType.allCases.allSatisfy { modelStates[$0]?.isReady == true }
     }
 
+    /// Which models are not on this device, and what that means right now (nil when all are present). Offline it says
+    /// so plainly: nothing is attempted, the models have to be downloaded once with a connection.
+    var missingNotice: String? {
+        let missing = ModelRegistry.ModelType.allCases.filter { modelStates[$0]?.isReady != true }
+        guard !missing.isEmpty else { return nil }
+        let names = missing.map(\.displayName).joined(separator: ", ")
+        return NetworkGate.shared.isOffline
+            ? "Missing on this device: \(names). You are offline, so nothing was downloaded. Connect to the internet and download them."
+            : "Missing on this device: \(names)."
+    }
+
     var llmModelPath: String? {
         ModelRegistry.llmModelPath
     }
@@ -40,6 +51,7 @@ final class UnifiedModelManager: ObservableObject {
     init() {
         let d = ModelCatalog.bundled.defaultEntry
         ModelFileStore.shared.migrateLegacy(repo: d.hfRepo, file: d.hfFilename)
+        ModelRegistry.migrateLegacyTTS()
         checkExistingModels()
         // D04: a delete or import changes what is on disk (deleting the default returns the LLM card to "not downloaded").
         NotificationCenter.default.addObserver(forName: .modelFilesChanged, object: nil, queue: .main) { [weak self] _ in
@@ -55,42 +67,15 @@ final class UnifiedModelManager: ObservableObject {
             modelStates[.llm] = .notDownloaded
         }
 
-        // STT: check if Parakeet EOU models exist
-        let sttDir = ModelRegistry.modelsDirectory.appendingPathComponent(Repo.parakeetEou320.folderName)
-        let encoderPath = sttDir.appendingPathComponent("streaming_encoder.mlmodelc")
-        if FileManager.default.fileExists(atPath: encoderPath.path) {
-            modelStates[.stt] = .downloaded
-        } else {
-            modelStates[.stt] = .notDownloaded
-        }
-
-        // TTS: check if PocketTTS models exist in its cache directory
-        if Self.pocketTTSModelsExist() {
-            modelStates[.tts] = .downloaded
-        } else {
-            modelStates[.tts] = .notDownloaded
-        }
-    }
-
-    /// Check if PocketTTS models are cached.
-    /// PocketTTS stores models at ~/Library/Caches/fluidaudio/Models/pocket-tts/
-    private static func pocketTTSModelsExist() -> Bool {
-        guard let cachesDir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else {
-            return false
-        }
-        let repoDir = cachesDir
-            .appendingPathComponent("fluidaudio")
-            .appendingPathComponent("Models")
-            .appendingPathComponent("pocket-tts")
-
-        // Check for a key model file
-        let condStepPath = repoDir.appendingPathComponent("cond_step.mlmodelc")
-        return FileManager.default.fileExists(atPath: condStepPath.path)
+        // STT / TTS: every required file must be present (X01), not one sentinel.
+        modelStates[.stt] = ModelRegistry.sttComplete() ? .downloaded : .notDownloaded
+        modelStates[.tts] = ModelRegistry.ttsComplete() ? .downloaded : .notDownloaded
     }
 
     // MARK: - Download
 
     func downloadAllModels() async {
+        guard gateDownloads() else { return }
         await withTaskGroup(of: Void.self) { group in
             if modelStates[.llm]?.isReady != true {
                 group.addTask { await self.downloadLLM() }
@@ -104,9 +89,21 @@ final class UnifiedModelManager: ObservableObject {
         }
     }
 
+    /// Every download starts here: offline it ends with a clear message and no request at all.
+    private func gateDownloads() -> Bool {
+        do { try NetworkGate.allow(.download); return true } catch {
+            let missing = ModelRegistry.ModelType.allCases.filter { modelStates[$0]?.isReady != true }
+            for t in missing { modelStates[t] = .error(error.localizedDescription) }
+            self.error = "Cannot download \(missing.map(\.displayName).joined(separator: ", ")): \(error.localizedDescription)"
+            logger.error("[models] download refused: \(error.localizedDescription)")
+            return false
+        }
+    }
+
     func retryModel(_ type: ModelRegistry.ModelType) async {
         modelStates[type] = .notDownloaded
         error = nil
+        guard gateDownloads() else { return }
 
         switch type {
         case .llm: await downloadLLM()
@@ -157,7 +154,7 @@ final class UnifiedModelManager: ObservableObject {
                     self?.modelStates[.stt] = .downloading(progress: progress.fractionCompleted)
                 }
             }
-            modelStates[.stt] = .downloaded
+            modelStates[.stt] = ModelRegistry.sttComplete() ? .downloaded : .error("STT files incomplete after download")
             logger.info("STT models downloaded successfully")
         } catch {
             modelStates[.stt] = .error(error.localizedDescription)
@@ -172,12 +169,15 @@ final class UnifiedModelManager: ObservableObject {
         modelStates[.tts] = .downloading(progress: 0)
 
         do {
-            _ = try await PocketTtsResourceDownloader.ensureModels { [weak self] progress in
+            _ = try await PocketTtsResourceDownloader.ensureModels(directory: ModelRegistry.ttsBaseDirectory) { [weak self] progress in
                 Task { @MainActor in
                     self?.modelStates[.tts] = .downloading(progress: progress.fractionCompleted)
                 }
             }
-            modelStates[.tts] = .downloaded
+            // The default voice is part of "complete": fetch it with the models.
+            _ = try await PocketTtsResourceDownloader.ensureVoice(
+                ModelRegistry.ttsBootVoice, repoDirectory: ModelRegistry.ttsRepoDirectory(base: ModelRegistry.ttsBaseDirectory))
+            modelStates[.tts] = ModelRegistry.ttsComplete() ? .downloaded : .error("TTS files incomplete after download")
             logger.info("TTS models downloaded successfully")
         } catch {
             modelStates[.tts] = .error(error.localizedDescription)
@@ -191,10 +191,10 @@ final class UnifiedModelManager: ObservableObject {
     func deleteAllModels() {
         try? FileManager.default.removeItem(at: ModelRegistry.modelsDirectory)
         try? FileManager.default.createDirectory(at: ModelRegistry.modelsDirectory, withIntermediateDirectories: true)
-        // Also clear PocketTTS cache
+        // Also clear the PocketTTS models (persistent copy and any legacy Caches copy).
+        try? FileManager.default.removeItem(at: ModelRegistry.ttsBaseDirectory)
         if let cachesDir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first {
-            let ttsCache = cachesDir.appendingPathComponent("fluidaudio")
-            try? FileManager.default.removeItem(at: ttsCache)
+            try? FileManager.default.removeItem(at: cachesDir.appendingPathComponent("fluidaudio"))
         }
         checkExistingModels()
     }
