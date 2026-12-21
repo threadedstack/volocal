@@ -40,11 +40,19 @@ final class VoicePipeline: ObservableObject {
         didSet {
             if state != tracker.phase {
                 state = tracker.phase
+                notePhase(String(describing: state))
                 thermal.faceIdle = (state != .processing && state != .speaking)
             }
         }
     }
     private let thermal = ThermalGovernor.shared
+    /// X03: ordered phase/turn-end events (`speaking`, `end:interrupted:bargeIn`, `listening`, ...) with monotonic ms,
+    /// capped; the harness `pipeline.phaseTrace` reports it so a barge-in sequence can be asserted.
+    private(set) var phaseTrace: [(ms: Double, label: String)] = []
+    func notePhase(_ label: String) {
+        phaseTrace.append((FileLogSink.monotonicMs(), label))
+        if phaseTrace.count > 200 { phaseTrace.removeFirst(phaseTrace.count - 200) }
+    }
     /// Monotonic ms of the last completed/ended turn (thermal inter-turn cooldown).
     private var lastTurnEndMs: Double?
     /// Revision whose LLM stream is still running (serialized TTS waits for it at `.serious`).
@@ -268,6 +276,7 @@ final class VoicePipeline: ObservableObject {
     }
 
     private func interrupt(_ reason: InterruptReason = .user) {
+        if tracker.isTurnActive { notePhase("end:interrupted:\(reason.rawValue)") }   // before the tracker's own `listening`
         let was = tracker.interrupt()
         cancelTurnWork()   // also drops every pending mood: an interrupted reply never changes the face afterwards
         if was {
