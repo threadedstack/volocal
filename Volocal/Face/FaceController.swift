@@ -199,7 +199,10 @@ final class FaceController: ObservableObject {
         updateGovernor()
     }
 
-    private func updateGovernor() { if drivesGovernor { ThermalGovernor.shared.faceSleepy = (phase == .sleepy) }   // X04/F05: only the asleep face throttles; the sleepy MOOD in conversation does not (the loading view sets it explicitly) }
+    private func updateGovernor() {
+        // X04/F05: only the asleep face throttles; the sleepy MOOD in conversation does not (the loading view sets it explicitly).
+        if drivesGovernor { ThermalGovernor.shared.faceSleepy = (phase == .sleepy) }
+    }
 
     private func startBlink(_ now: Double, dur: Double) {
         blinkStart = now
