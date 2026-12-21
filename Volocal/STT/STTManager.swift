@@ -45,6 +45,9 @@ final class STTManager: ObservableObject {
     /// after the EOU, before the next buffer, never by a free-floating MainActor `Task`.
     private let resetControl = ASRResetControl()
 
+    /// X04: energy-VAD gate control (shared flag from the ThermalGovernor) and the duty-cycle statistics.
+    let vad = VADGateControl(flag: ThermalGovernor.shared.vadGateFlag, aecFlag: ThermalGovernor.shared.aecActiveFlag)
+
     init() {}
 
     /// Download Parakeet EOU models from HuggingFace and load into memory.
@@ -135,13 +138,15 @@ final class STTManager: ObservableObject {
 
         let adapter = EouAsrAdapter(manager: asrManager!)
         let control = resetControl
+        let vadControl = vad
         processingTask = Task { [weak self] in
             await ASRLoop.run(
                 stream: stream, asr: adapter, control: control,
                 onReset: { lag in logger.info("[stt] reset applied lag_ms=\(String(format: "%.1f", lag))") },
                 onError: { err in
                     Task { @MainActor in self?.error = "STT error: \(err.localizedDescription)" }
-                }
+                },
+                vad: vadControl
             )
         }
 

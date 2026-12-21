@@ -16,10 +16,13 @@ where="the iPhone"; rec=(); [ $mode = sim ] && { where="the Simulator"; rec=(--s
 if [ -z "$stale" ]; then echo "TESTS ($mode): nothing changed; all suites already passed at current code"; exit 0; fi
 args=(); for c in $stale; do args+=("-only-testing:VolocalTests/${c#test:}"); done
 echo "TESTS ($mode): running $(echo "$stale" | wc -l | tr -d ' ') changed suite(s) on $where: $(echo $stale | sed 's/test://g')"
+rm -f "$ROOT/build/logs/test.log"   # never read a previous run's log
 # Hard time budget for the whole run (build + tests): TEST_BUDGET_S seconds, default 900. Over budget = FAIL.
 set +e; timeout -k 10 "${TEST_BUDGET_S:-900}" scripts/device.sh test "${args[@]}"; rc=$?; set -e
 [ $rc = 124 ] && echo "TESTS ($mode): OVER BUDGET (${TEST_BUDGET_S:-900}s)"
 log="$ROOT/build/logs/test.log"
+[ $rc -eq 0 ] || { echo "TESTS: device run failed (rc=$rc), nothing recorded"; exit $rc; }
+[ -s "$log" ] || { echo "TESTS: no test log produced, nothing recorded"; exit 1; }
 passed=(); failed=()
 for c in $stale; do s="${c#test:}"
   if grep -qE "Test Suite '$s' passed" "$log"; then passed+=("$c")

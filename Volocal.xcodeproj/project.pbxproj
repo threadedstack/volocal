@@ -43,6 +43,7 @@
 		375C4A728EFB85BACCDA2FAE /* HarnessCommandsLLM.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7C7384DABBD2A2356B73846 /* HarnessCommandsLLM.swift */; };
 		3ED1A464DC38572D85249F3E /* DrawerOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78B469149CF4BC8B755499B4 /* DrawerOverlay.swift */; };
 		4757A4E51BC6595C813BE66D /* ModelSentinel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23D27464A28E8469DC03565 /* ModelSentinel.swift */; };
+		4782ACA73F430610115529CF /* ThermalGovernorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96FA6CC8E607FA17519E40C0 /* ThermalGovernorTests.swift */; };
 		48A576236B4FD658D6CE918F /* RouteStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BC2F8F58F05F808F659FB70 /* RouteStatus.swift */; };
 		4A29CED5C0FB81333421E0FA /* SceneTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB63909CA0526577C0A41240 /* SceneTracker.swift */; };
 		4AF474C7C2F5D94DD0719950 /* BargeGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65745C4F383C81541E96A1B4 /* BargeGateTests.swift */; };
@@ -95,7 +96,9 @@
 		A179951230D12A847DE8C46F /* UnifiedModelManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA2740080E7653F6B3AA1C63 /* UnifiedModelManager.swift */; };
 		A193C389EF0312903F852F2C /* GGUFMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3CD80F5E208170A9B30D610 /* GGUFMetadata.swift */; };
 		A3CD68BE274590BA68F93FAA /* MoodTagParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 550AE1862A1064383A46F805 /* MoodTagParser.swift */; };
+		A44D64EECBCFED8969696094 /* ThermalGovernor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 720FAFDE472199B7130AA8AB /* ThermalGovernor.swift */; };
 		A54624B24553C2B4D565D249 /* VolocalApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00A9006F1E3E1FB283DCE59 /* VolocalApp.swift */; };
+		A5B4F24443D568280DEC396F /* EnergyVADGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8616A0638343FD5F9746AF81 /* EnergyVADGate.swift */; };
 		A680B8A61D166FB7C510DBD0 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F5A949904EB0EA59094FD6C3 /* PrivacyInfo.xcprivacy */; };
 		A7114C5D7A204CB5BDF330EE /* ASRControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3579175A69949B4BAB6B044 /* ASRControl.swift */; };
 		ABFCB28B1D40295C8EF4657A /* MoodWiringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF5965C4D6731DE3C2960885 /* MoodWiringTests.swift */; };
@@ -112,7 +115,9 @@
 		C7EA4CA14A126F2A292A3904 /* BargeGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 242B2171A1236B62F7B9F3EC /* BargeGate.swift */; };
 		C80AA9FC299455D93A8925F2 /* HFClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D01146685F0E698CDCBB3D1 /* HFClient.swift */; };
 		C9F33ED80317B2919BDE0A86 /* HarnessCommandsDownload.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94B35AA74FD27E8608B76E8F /* HarnessCommandsDownload.swift */; };
+		CA884A0431ACCEC7B044D69B /* HarnessCommandsThermal.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9A4F5C7D8A4B5DAD1F85CA4 /* HarnessCommandsThermal.swift */; };
 		CBBCA1656C1A58A5ADA0DF16 /* RemoteOpenAIProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE03A372F0434EA0AF663D64 /* RemoteOpenAIProvider.swift */; };
+		CCF5B197458C2BE417CF7680 /* ThermalChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 890D2907F8FAF8E432D058EA /* ThermalChip.swift */; };
 		CEF92308C7A26DCE07830B86 /* AudioLevelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC77483F6AEB10A964EC5435 /* AudioLevelsTests.swift */; };
 		D50C48BDA5BC8373E879E727 /* RobotFaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF15EB69EE8B905AFA2C912E /* RobotFaceView.swift */; };
 		D78A00772FE8B2AC5F567E3A /* ChatTemplates.swift in Sources */ = {isa = PBXBuildFile; fileRef = A918218232116D40609D95E8 /* ChatTemplates.swift */; };
@@ -215,6 +220,7 @@
 		6FD616F7B2A58BC281DDD2A1 /* ContextInitParams.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextInitParams.swift; sourceTree = "<group>"; };
 		70F629D8F9B567B98AAB80D2 /* FaceRenderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceRenderTests.swift; sourceTree = "<group>"; };
 		71A4982EC13E333359B03740 /* HarnessCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommands.swift; sourceTree = "<group>"; };
+		720FAFDE472199B7130AA8AB /* ThermalGovernor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThermalGovernor.swift; sourceTree = "<group>"; };
 		728AE4A8C18CFD599F586742 /* UIAutomationProbeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIAutomationProbeTests.swift; sourceTree = "<group>"; };
 		76C63D670EB686A057AFB159 /* ModelResolverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelResolverTests.swift; sourceTree = "<group>"; };
 		78B469149CF4BC8B755499B4 /* DrawerOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawerOverlay.swift; sourceTree = "<group>"; };
@@ -226,8 +232,10 @@
 		7DFC279E57E535820F7FC61B /* ModelFileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelFileStore.swift; sourceTree = "<group>"; };
 		7E867699DBD1689B25A2430B /* VLNetHookNW.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = VLNetHookNW.c; sourceTree = "<group>"; };
 		84AAB3650E87AF43D4BB88D6 /* TTSManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TTSManager.swift; sourceTree = "<group>"; };
+		8616A0638343FD5F9746AF81 /* EnergyVADGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnergyVADGate.swift; sourceTree = "<group>"; };
 		87B29DABE7FA353F908EDE7F /* SSEParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSEParser.swift; sourceTree = "<group>"; };
 		8850B4CB649643C8DD4716D5 /* SamplingParamsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamplingParamsTests.swift; sourceTree = "<group>"; };
+		890D2907F8FAF8E432D058EA /* ThermalChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThermalChip.swift; sourceTree = "<group>"; };
 		8B873CC49B056EFCF5A1E9C7 /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
 		8F2C3949B67ED80DD1F366D9 /* Volocal-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Volocal-Bridging-Header.h"; sourceTree = "<group>"; };
 		8FCB971846F204238F996B03 /* TranscriptModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptModel.swift; sourceTree = "<group>"; };
@@ -236,6 +244,7 @@
 		9302DF6902D5B0BF3DBB94CC /* ModelLoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelLoadingView.swift; sourceTree = "<group>"; };
 		94B35AA74FD27E8608B76E8F /* HarnessCommandsDownload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommandsDownload.swift; sourceTree = "<group>"; };
 		95E59F6D918A63059C56EE17 /* OutputLevelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutputLevelTests.swift; sourceTree = "<group>"; };
+		96FA6CC8E607FA17519E40C0 /* ThermalGovernorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThermalGovernorTests.swift; sourceTree = "<group>"; };
 		97DD1D8177F8CD99A9CACF5A /* VLNetHook.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLNetHook.h; sourceTree = "<group>"; };
 		9D966D29C9460FD3C483D303 /* BlendTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlendTests.swift; sourceTree = "<group>"; };
 		9DD6980625CE43C39ACE505F /* Utf8StreamDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Utf8StreamDecoder.swift; sourceTree = "<group>"; };
@@ -295,6 +304,7 @@
 		F6AD57E3322B8BFD3927D579 /* MoodExpressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodExpressionTests.swift; sourceTree = "<group>"; };
 		F728B573721F40CBC025EE7B /* FaceState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceState.swift; sourceTree = "<group>"; };
 		F7C7384DABBD2A2356B73846 /* HarnessCommandsLLM.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommandsLLM.swift; sourceTree = "<group>"; };
+		F9A4F5C7D8A4B5DAD1F85CA4 /* HarnessCommandsThermal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommandsThermal.swift; sourceTree = "<group>"; };
 		FA327B43F54C8F36DD642B29 /* fishhook.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = fishhook.c; sourceTree = "<group>"; };
 		FD70D1BAECDB261DDC716D9E /* HarnessCommandsGGUF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommandsGGUF.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -359,6 +369,7 @@
 				F7C7384DABBD2A2356B73846 /* HarnessCommandsLLM.swift */,
 				D3EEAF97A107BA58B7251630 /* HarnessCommandsPersona.swift */,
 				790B516230166AE909E612C1 /* HarnessCommandsSampling.swift */,
+				F9A4F5C7D8A4B5DAD1F85CA4 /* HarnessCommandsThermal.swift */,
 				CD55CD53C6E932FD238993AA /* MetricsOverlay.swift */,
 				D530947037601227A66DF377 /* NetSurfaceProbe.swift */,
 				1071A681C4D8A5CC58B967D9 /* OfflineGuard.swift */,
@@ -412,6 +423,7 @@
 				02A6B4DDD75F810C3CCA310F /* SentenceQueueTests.swift */,
 				3307502B4ACBBAA9393F9EFE /* SettingsStoreTests.swift */,
 				3D70DFC85441EE9062843C48 /* SSEParserTests.swift */,
+				96FA6CC8E607FA17519E40C0 /* ThermalGovernorTests.swift */,
 				E7D2BF27E6219829204357D8 /* TTSBackgroundTests.swift */,
 				3E3EC62EA456657F072E5B76 /* UIRegistryCompletenessTests.swift */,
 				6BA416362942E3B71D533134 /* Utf8StreamDecoderTests.swift */,
@@ -432,6 +444,7 @@
 			isa = PBXGroup;
 			children = (
 				D3579175A69949B4BAB6B044 /* ASRControl.swift */,
+				8616A0638343FD5F9746AF81 /* EnergyVADGate.swift */,
 				F42124AFAD76D1721B0F69AA /* STTManager.swift */,
 			);
 			path = STT;
@@ -448,6 +461,8 @@
 				1BC2F8F58F05F808F659FB70 /* RouteStatus.swift */,
 				EB63909CA0526577C0A41240 /* SceneTracker.swift */,
 				2E59611EBC8FC358DADAA206 /* SettingsStore.swift */,
+				890D2907F8FAF8E432D058EA /* ThermalChip.swift */,
+				720FAFDE472199B7130AA8AB /* ThermalGovernor.swift */,
 				F00A9006F1E3E1FB283DCE59 /* VolocalApp.swift */,
 			);
 			path = App;
@@ -819,6 +834,7 @@
 				EB2C9C32B08679859EC1588A /* SentenceQueueTests.swift in Sources */,
 				BDCBBDBAE8862C7F972760DE /* SettingsStoreTests.swift in Sources */,
 				075BCA79D9CA7C0919905930 /* TTSBackgroundTests.swift in Sources */,
+				4782ACA73F430610115529CF /* ThermalGovernorTests.swift in Sources */,
 				10EAFBF60B6226989F36587D /* UIRegistryCompletenessTests.swift in Sources */,
 				82FC67BC09F9B3DC2CCA3B72 /* Utf8StreamDecoderTests.swift in Sources */,
 			);
@@ -847,6 +863,7 @@
 				6ECCF13B331E9578D2839705 /* DeviceTier.swift in Sources */,
 				D91593F27326B51CC78291B4 /* DownloadTransfer.swift in Sources */,
 				3ED1A464DC38572D85249F3E /* DrawerOverlay.swift in Sources */,
+				A5B4F24443D568280DEC396F /* EnergyVADGate.swift in Sources */,
 				09D908422B91E6495D97202C /* FaceHolder.swift in Sources */,
 				32615C0FD42E343BB5E23CE0 /* FaceHomeView.swift in Sources */,
 				5BFFFB5CA496853230BB25F3 /* FaceShapes.swift in Sources */,
@@ -869,6 +886,7 @@
 				375C4A728EFB85BACCDA2FAE /* HarnessCommandsLLM.swift in Sources */,
 				5F7A8A721E452BABD551AAF0 /* HarnessCommandsPersona.swift in Sources */,
 				E40EAE8EDE4C7A527D7E6349 /* HarnessCommandsSampling.swift in Sources */,
+				CA884A0431ACCEC7B044D69B /* HarnessCommandsThermal.swift in Sources */,
 				F6040AE1E3DE693AC81FEB23 /* Keychain.swift in Sources */,
 				D7A2BE9DD96BA2C3D80D8A8F /* LLMBackend.swift in Sources */,
 				E3D279E7690E83F7E5B16D6C /* LLMManager.swift in Sources */,
@@ -909,6 +927,8 @@
 				9595744258C2683897D17578 /* SharedAudioEngine.swift in Sources */,
 				F387267D1BD267D810C327BA /* SystemMetrics.swift in Sources */,
 				C6C96C7B54DAB0D2F18C5C6D /* TTSManager.swift in Sources */,
+				CCF5B197458C2BE417CF7680 /* ThermalChip.swift in Sources */,
+				A44D64EECBCFED8969696094 /* ThermalGovernor.swift in Sources */,
 				6E7277A4A8D91109FEBD5F36 /* ThinkFilter.swift in Sources */,
 				71D0F739E2C368503A6E636A /* ThinkingPolicy.swift in Sources */,
 				F3EC34F472CF749B37B85CCB /* TranscriptModel.swift in Sources */,

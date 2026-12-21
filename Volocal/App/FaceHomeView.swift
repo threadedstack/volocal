@@ -36,6 +36,7 @@ struct FaceHomeView: View {
                 .harnessControl(id: "face.toggleDrawer") { home.toggleDrawer() }
             if settings.face.transcript { TranscriptOverlay() }
             StatusDot()
+            ThermalChip()   // X04: thermometer chip while the governor is throttling (serious/critical)
             if home.drawerVisible { DrawerOverlay() }
         }
         .statusBarHidden(true)

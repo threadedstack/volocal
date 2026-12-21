@@ -47,6 +47,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
     private(set) var samplingIsUserSet = false
     /// Context-creation parameters used by the next `loadModel` (A06 persists them per model).
     var contextParams = ContextInitParams()
+    /// X04: LLM thread count for the next turn (nil = the load-time counts). Set by the thermal policy.
+    var threadOverride: Int?
+
     /// Reply cap per turn; counts only tokens after `</think>` (`SamplingParams.maxTokens`).
     var maxTokens: Int {
         get { sampling.maxTokens }
@@ -502,6 +505,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend {
         do {
             // The context clears the KV, seeds a fresh sampler and re-arms the abort flag for this turn.
             // The context cap covers the answer AND the reasoning allowance; `budget` enforces each part.
+            await ctx.setThreadOverride(threadOverride)
             let stats = try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints)
             lastPrefix = stats
             turnPrefix = stats

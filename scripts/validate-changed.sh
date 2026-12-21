@@ -23,6 +23,8 @@ else
 fi
 [ -z "$stale" ] && { echo "VALIDATION ($mode): nothing changed — all checks already passed at current code"; exit 0; }
 mkdir -p build/evidence/validation-runs
+# An XCTest run ends the installed app; validations talk to the live app, so make sure it is running first.
+scripts/device.sh ensure >&2 || { echo "VALIDATION: cannot launch the app on the device"; exit 1; }
 conc=(); serial=()
 for c in $stale; do n="${c#val:}"; grep -q '^# serial-audio' "validation/$n.sh" && serial+=("$n") || conc+=("$n"); done
 RC="$(mktemp -d)"

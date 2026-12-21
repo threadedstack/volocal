@@ -30,8 +30,18 @@ final class VoicePipeline: ObservableObject {
     private var speakingTask: Task<Void, Never>?
     /// Turn bookkeeping (revision, pending segments, completion). Every mutation re-publishes `state`.
     private var tracker = TurnTracker() {
-        didSet { if state != tracker.phase { state = tracker.phase } }
+        didSet {
+            if state != tracker.phase {
+                state = tracker.phase
+                thermal.faceIdle = (state != .processing && state != .speaking)
+            }
+        }
     }
+    private let thermal = ThermalGovernor.shared
+    /// Monotonic ms of the last completed/ended turn (thermal inter-turn cooldown).
+    private var lastTurnEndMs: Double?
+    /// Revision whose LLM stream is still running (serialized TTS waits for it at `.serious`).
+    private var generatingRevision: Int?
     private var turnRevision: Int { tracker.revision }
     private var cancellables = Set<AnyCancellable>()
 
@@ -84,6 +94,7 @@ final class VoicePipeline: ObservableObject {
     var segmentObserver: ((String) -> Void)?
 
     init() {
+        thermal.nctxProvider = { [weak self] in self?.llmManager.local.context?.contextSize ?? 0 }
         setupCallbacks()
         // Forward partial transcript from STT manager
         sttManager.$partialResult
@@ -234,7 +245,7 @@ final class VoicePipeline: ObservableObject {
     private func interrupt() {
         let was = tracker.interrupt()
         cancelTurnWork()
-        if was { logger.info("[turn] end reason=interrupted rev=\(tracker.revision)") }
+        if was { lastTurnEndMs = FileLogSink.monotonicMs(); logger.info("[turn] end reason=interrupted rev=\(tracker.revision)") }
         // Don't stop STT: mic stays open for barge-in. The ASR is NOT reset here: the interrupting words
         // must reach their own EOU; the ASR loop resets itself right after that EOU.
         sttManager.resetForNextUtterance()
@@ -383,6 +394,14 @@ final class VoicePipeline: ObservableObject {
         }
 
         generationTask = Task {
+            // X04: inter-turn cooldown (serious/critical) so back-to-back turns do not keep the SoC saturated.
+            let wait = thermal.cooldownRemainingMs(sinceTurnEndMs: lastTurnEndMs.map { FileLogSink.monotonicMs() - $0 })
+            if wait > 0 {
+                logger.info("[thermal] cooldown ms=\(wait) state=\(thermal.level.label)")
+                try? await Task.sleep(for: .milliseconds(wait))
+                guard !Task.isCancelled, myRevision == turnRevision else { return }
+            }
+            generatingRevision = myRevision
             // History already includes the user message we just appended.
             // generate() should NOT re-append the prompt.
             do {
@@ -399,6 +418,7 @@ final class VoicePipeline: ObservableObject {
             guard !Task.isCancelled, myRevision == turnRevision else { return }
 
             handle(moodParser.finish())
+            generatingRevision = nil
             sentenceBuffer.flush()
 
             // Only append non-empty assistant messages
@@ -414,7 +434,11 @@ final class VoicePipeline: ObservableObject {
             // The queue was counted synchronously during append/flush, so completion is decided here or
             // in the last segment's completion, whichever comes last.
             if tracker.generationEnded(revision: myRevision) != nil {
+                lastTurnEndMs = FileLogSink.monotonicMs()
                 logger.info("[turn] end reason=complete rev=\(myRevision)")
+            } else {
+                // Serialized mode held the queued sentences back until the reply finished: start speaking now.
+                processNextSentence(revision: myRevision)
             }
         }
     }
@@ -507,6 +531,11 @@ final class VoicePipeline: ObservableObject {
 
     private func processNextSentence(revision myRevision: Int) {
         guard myRevision == turnRevision, speakingTask == nil, !sentenceQueue.isEmpty else { return }
+        // X04: at .serious/.critical TTS and LLM never overlap (a sentence waits until the reply is complete).
+        if thermal.policy.serializeTTSAndLLM, generatingRevision == myRevision {
+            logger.info("[thermal] tts held queued=\(sentenceQueue.count) until llm done")
+            return
+        }
 
         let sentence = sentenceQueue.removeFirst()
         guard tracker.segmentStarted(revision: myRevision) else { return }
@@ -528,6 +557,7 @@ final class VoicePipeline: ObservableObject {
             }
             speakingTask = nil
             if tracker.segmentFinished(revision: myRevision) != nil {
+                lastTurnEndMs = FileLogSink.monotonicMs()
                 logger.info("[turn] end reason=complete rev=\(myRevision)")
                 return
             }

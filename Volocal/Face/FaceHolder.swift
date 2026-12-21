@@ -45,6 +45,7 @@ final class FaceHolder {
 
     func apply(mood: Mood, intensity: Int) {
         self.mood = mood
+        ThermalGovernor.shared.faceSleepy = (mood == .sleepy)   // X04: the sleepy face draws at the 15 fps ceiling
         self.intensity = min(max(intensity, 1), 3)
         target = mood.expression(intensity: self.intensity)
         spring.setSettle(ms: mood.meta.settleMs)
