@@ -141,8 +141,6 @@ final class ThermalGovernor: ObservableObject {
     init(processInfo: ProcessInfo = .processInfo, observe: Bool = true, initialSystemLevel: ThermalLevel? = nil) {
         self.processInfo = processInfo
         systemLevel = initialSystemLevel ?? Self.hostLevel(processInfo)
-        // One-time cleanup of a key an earlier build persisted; never touches the screen.
-        UserDefaults.standard.removeObject(forKey: "thermal.savedBrightness")
         guard observe else { recompute(source: "init"); return }
         let nc = NotificationCenter.default
         observers.append(nc.addObserver(forName: ProcessInfo.thermalStateDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
