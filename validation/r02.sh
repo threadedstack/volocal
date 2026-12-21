@@ -61,6 +61,8 @@ check() {
 import json,re,sys
 ev,name,expr,msg=sys.argv[1:5]
 L=open(f"{ev}/{name}.log").read()
+# The device log tail still holds the previous cases: only this case's turn (from its last "[turn] begin") counts.
+L=L[L.rfind("[turn] begin"):] if "[turn] begin" in L else L
 st=json.load(open(f"{ev}/{name}-state.json")); st=st.get("result",st)
 S=st["llm"]; U=st["ui"]
 t=json.load(open(f"{ev}/{name}-turn.json")); T=t.get("result",t)
