@@ -20,7 +20,7 @@ $D cmd reset_chat '{}' > /dev/null
 TEXT='<think>hmm</think>[mood:happy:3]Great news, that is wonderful! [mood:sad:2]Oh no, I just remembered something sad. *sighs* <mood:excited:3>But wow, look at that amazing sunrise! [mood:sleepy]'
 $D cmd audio_levels '{"sampleMs":24000,"intervalMs":30}' 60 > "$EV/10-levels.json" & rec=$!
 sleep 1
-RUN_START_MS=$($D cmd ping '{}' 2>/dev/null | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d.get("endMs",0))')
+RUN_T0=$SECONDS   # the log window starts here: lines from checks that ran earlier in this launch are not this turn's
 python3 -I - "$TEXT" > "$EV/10-inject-args.json" <<'PY'
 import json,sys; print(json.dumps({"text":sys.argv[1],"chunking":4,"delayMs":8}))
 PY
@@ -28,8 +28,8 @@ $D cmd inject_assistant "$(cat "$EV/10-inject-args.json")" > "$EV/11-inject.json
 $D cmd wait_turn '{"timeout":60}' 70 > "$EV/12-wait.json" || fail "turn did not finish"
 $D state > "$EV/13-state.json"
 wait $rec
-$D logs m03-app > /dev/null; cp build/evidence/m03-app.log "$EV/app.log" 2>/dev/null
-grep -E "\[mood\] (event|fire)|\[tts\] (start|skip)|\[tts\.in\]" "$EV/app.log" | awk -v s="$RUN_START_MS" '$1 >= s' > "$EV/14-log-excerpt.txt"
+$D logs m03-app $((SECONDS - RUN_T0)) > /dev/null; cp build/evidence/m03-app.log "$EV/app.log" 2>/dev/null
+grep -E "\[mood\] (event|fire)|\[tts\] (start|skip)|\[tts\.in\]" "$EV/app.log" > "$EV/14-log-excerpt.txt"
 
 python3 -I - "$EV" <<'PY' || exit 1
 import json, sys, re, datetime
