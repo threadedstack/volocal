@@ -160,7 +160,12 @@ final class VoicePipeline: ObservableObject {
         ttsManager.isLLMBusy = { [weak self] in self?.llmManager.local.isGenerating ?? false }
         llmManager.local.speechYield = { [weak self] in
             guard let self else { return 0 }
-            return await SpeechPriority.waitWhileBehind { self.llmShouldYieldToSpeech() }
+            let waited = await SpeechPriority.waitWhileBehind { self.llmShouldYieldToSpeech() }
+            // X04: at .serious/.critical the policy makes speech contended unconditionally; say so when the LLM really waited.
+            if waited >= 0.1, self.thermal.policy.serializeTTSAndLLM {
+                logger.info("[thermal] llm held for speech waited_ms=\(Int(waited * 1000)) lead_s=\(String(format: "%.1f", self.speech.queuedLeadSeconds)) queued=\(self.segmentQueue.count)")
+            }
+            return waited
         }
 
         loadingStatus = "Loading speech recognition..."
