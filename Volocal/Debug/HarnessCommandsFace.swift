@@ -1,0 +1,166 @@
+#if DEBUG
+import Darwin
+import SwiftUI
+import UIKit
+
+/// F04 harness: `set_mood`, `show_chat`, `face_snapshot`, `fps`, and the `face` state section.
+@MainActor
+enum HarnessCommandsFace {
+    static func install(pipeline: VoicePipeline) {
+        let h = Harness.shared
+        let holder = FaceHolder.shared
+
+        h.registerState("face") {
+            let c = holder.current
+            return ["mood": holder.mood.rawValue, "intensity": holder.intensity, "showChat": FaceHomeState.shared.showChat,
+                    "current": ["eyeH": c.eyeH, "upperLid": c.upperLid, "lidTilt": c.lidTilt, "browY": c.browY,
+                                "mouthCurve": c.mouthCurve, "mouthOpen": c.mouthOpen, "glow": c.glow,
+                                "tintR": c.tintR, "tintG": c.tintG, "tintB": c.tintB],
+                    "accent": SettingsStore.shared.face.accentHex] as [String: Any]
+        }
+
+        // `set_mood{mood,intensity?}`: the face springs to the mood's expression (same path as a pipeline mood event).
+        h.register("set_mood") { args in
+            guard let word = args["mood"] as? String, let mood = Mood.resolveExact(word) else {
+                throw HarnessError("unknown mood: \((args["mood"] as? String) ?? "<missing>")")
+            }
+            let n = (args["intensity"] as? Int) ?? Int((args["intensity"] as? Double) ?? 2)
+            holder.apply(mood: mood, intensity: n)
+            return ["mood": mood.rawValue, "intensity": holder.intensity]
+        }
+
+        h.register("show_chat") { args in
+            FaceHomeState.shared.showChat = (args["on"] as? Bool) ?? true
+            try await Task.sleep(for: .milliseconds(300))
+            return ["showChat": FaceHomeState.shared.showChat]
+        }
+
+        // `face_snapshot{name}`: screenshot of the screen while the face is showing, plus pixel facts about it:
+        // the four corner pixels and the mean luminance of the eye region.
+        h.register("face_snapshot") { args in
+            guard !FaceHomeState.shared.showChat else { throw HarnessError("face_snapshot needs the face showing (chat is open)") }
+            let name = (args["name"] as? String) ?? "face"
+            guard let window = Harness.keyWindow() else { throw HarnessError("no key window") }
+            let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            }
+            guard let png = image.pngData() else { throw HarnessError("png encode failed") }
+            try png.write(to: h.outbox.appendingPathComponent("\(name).png"), options: .atomic)
+            guard let cg = image.cgImage else { throw HarnessError("no cgImage") }
+            let px = Pixels(cg)
+            let w = px.width, hh = px.height
+            let corners = [(0, 0), (w - 1, 0), (0, hh - 1), (w - 1, hh - 1)].map { px.hex($0.0, $0.1) }
+            let scale = CGFloat(w) / window.bounds.width
+            let r = FaceShapes.eyeRegion(in: window.bounds.size)
+            let lum = px.meanLuminance(CGRect(x: r.minX * scale, y: r.minY * scale, width: r.width * scale, height: r.height * scale))
+            return ["path": "harness/outbox/\(name).png", "width": w, "height": hh, "corners": corners, "eyeRegionLuminance": lum,
+                    "mood": holder.mood.rawValue] as [String: Any]
+        }
+
+        // `fps{seconds,withLLM}`: render rate of the Canvas closure (invocations, not display-link ticks), frame-time
+        // p95, dropped %, heap allocations per frame inside the closure against an empty-Canvas baseline, heap growth.
+        // withLLM injects a ~600-token user turn at t0 and reports the prefill (t0 -> first reply token) and decode
+        // (first token -> end of window) windows separately.
+        h.register("fps") { args in
+            guard !FaceHomeState.shared.showChat else { throw HarnessError("fps needs the face showing (chat is open)") }
+            let seconds = min(max((args["seconds"] as? Double) ?? 10, 2), 60)
+            let withLLM = (args["withLLM"] as? Bool) ?? false
+            let stats = FaceFrameStats.shared
+
+            VLAllocCountStart()
+            defer { VLAllocCountStop(); stats.emptyCanvas = false }
+
+            // Baseline: an empty Canvas closure (the scope itself and SwiftUI's own closure cost).
+            stats.emptyCanvas = true
+            try await Task.sleep(for: .milliseconds(500))
+            stats.reset()
+            try await Task.sleep(for: .seconds(2))
+            let baseFrames = stats.count
+            var ba: Int64 = 0, bb: Int64 = 0
+            VLAllocCountRead(&ba, &bb)
+            stats.emptyCanvas = false
+            try await Task.sleep(for: .milliseconds(500))
+
+            if withLLM, !pipeline.isReady { throw HarnessError("pipeline not ready") }
+            stats.reset()
+            var a0: Int64 = 0, b0: Int64 = 0
+            VLAllocCountRead(&a0, &b0)
+            let heap0 = heapInUse()
+            let rss0 = SystemMetrics.appMemoryMB()
+            let t0 = CACurrentMediaTime()
+            var firstToken: Double?
+            if withLLM {
+                let sentence = "The harbour master walked along the quay at dawn, counting the fishing boats as they slipped out past the lighthouse into the grey water, while gulls wheeled overhead and the tide pulled at the mooring ropes. "
+                pipeline.debugInjectUtterance("Here is a long passage. " + String(repeating: sentence, count: 16) + " Now tell me in a few sentences what the harbour master was doing.")
+            }
+            while CACurrentMediaTime() - t0 < seconds {
+                try await Task.sleep(for: .milliseconds(40))
+                if withLLM, firstToken == nil, !pipeline.currentResponse.isEmpty { firstToken = CACurrentMediaTime() }
+            }
+            let t1 = CACurrentMediaTime()
+            let ts = stats.timestamps()
+            var a1: Int64 = 0, b1: Int64 = 0
+            VLAllocCountRead(&a1, &b1)
+            let heap1 = heapInUse()
+
+            let frames = max(stats.count, 1)
+            let perFrame = Double(a1 - a0) / Double(frames)
+            let basePerFrame = Double(ba) / Double(max(baseFrames, 1))
+            var out: [String: Any] = [
+                "config": Harness.buildConfig, "seconds": seconds, "withLLM": withLLM,
+                "allocsPerFrame": perFrame, "baselineAllocsPerFrame": basePerFrame,
+                "bytesPerFrame": Double(b1 - b0) / Double(frames), "baselineBytesPerFrame": Double(bb) / Double(max(baseFrames, 1)),
+                "heapGrowthKB": (heap1 - heap0) / 1024, "rssGrowthMB": SystemMetrics.appMemoryMB() - rss0,
+                "cpuPercent": SystemMetrics.appCPUPercent(),
+                "thermal": ProcessInfo.processInfo.thermalState.rawValue,
+            ]
+            let whole = FaceFrameStats.window(ts, from: t0, to: t1)
+            for (k, v) in whole.json { out[k] = v }
+            if withLLM {
+                let split = firstToken ?? t1
+                out["prefill"] = FaceFrameStats.window(ts, from: t0, to: split).json
+                out["decode"] = FaceFrameStats.window(ts, from: split, to: t1).json
+                out["firstTokenAfterS"] = (firstToken ?? t1) - t0
+                out["gotFirstToken"] = firstToken != nil
+            }
+            return out
+        }
+    }
+
+    private static func heapInUse() -> Int {
+        var st = malloc_statistics_t()
+        malloc_zone_statistics(nil, &st)
+        return Int(st.size_in_use)
+    }
+
+    /// RGBA8 copy of a CGImage for pixel reads.
+    struct Pixels {
+        let width: Int, height: Int
+        private let data: [UInt8]
+        init(_ cg: CGImage) {
+            width = cg.width; height = cg.height
+            var buf = [UInt8](repeating: 0, count: cg.width * cg.height * 4)
+            let cs = CGColorSpaceCreateDeviceRGB()
+            buf.withUnsafeMutableBytes { raw in
+                let c = CGContext(data: raw.baseAddress, width: cg.width, height: cg.height, bitsPerComponent: 8, bytesPerRow: cg.width * 4,
+                                  space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+                c?.draw(cg, in: CGRect(x: 0, y: 0, width: cg.width, height: cg.height))
+            }
+            data = buf
+        }
+        func hex(_ x: Int, _ y: Int) -> String {
+            let i = (y * width + x) * 4
+            return String(format: "#%02X%02X%02X", data[i], data[i + 1], data[i + 2])
+        }
+        func meanLuminance(_ r: CGRect) -> Double {
+            let x0 = max(Int(r.minX), 0), x1 = min(Int(r.maxX), width), y0 = max(Int(r.minY), 0), y1 = min(Int(r.maxY), height)
+            var sum = 0.0, n = 0.0
+            for y in y0..<y1 { for x in x0..<x1 {
+                let i = (y * width + x) * 4
+                sum += 0.2126 * Double(data[i]) + 0.7152 * Double(data[i + 1]) + 0.0722 * Double(data[i + 2]); n += 1
+            } }
+            return n > 0 ? sum / n / 255 : 0
+        }
+    }
+}
+#endif

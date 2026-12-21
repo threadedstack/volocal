@@ -58,6 +58,7 @@ struct VolocalApp: App {
                         .environmentObject(modelManager)
                         .environmentObject(metrics)
                         .environmentObject(pipeline)
+                        .onAppear { FaceHolder.shared.bind(pipeline: pipeline) }
                         .overlay { MetricsOverlay().environmentObject(metrics) }
                 }
             }

@@ -3,8 +3,15 @@ import SwiftUI
 /// Always-visible compact debug overlay showing real-time system metrics.
 struct MetricsOverlay: View {
     @EnvironmentObject var metrics: SystemMetrics
+    @ObservedObject private var settings = SettingsStore.shared
+    @ObservedObject private var home = FaceHomeState.shared
 
     var body: some View {
+        // The face screen stays clean: metrics show with the chat view or when `face.metricsOverlay` is on.
+        if home.showChat || settings.face.metricsOverlay { bar }
+    }
+
+    private var bar: some View {
         HStack(spacing: 6) {
             Label("\(metrics.memoryMB, specifier: "%.0f") MB", systemImage: "memorychip")
             Text("·")

@@ -63,7 +63,7 @@ final class Harness {
 
     let root: URL
     private let inbox: URL
-    private let outbox: URL
+    let outbox: URL
 
     private init() {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -349,7 +349,7 @@ final class Harness {
         return step(token) ? current : NSNull()
     }
 
-    private static func keyWindow() -> UIWindow? {
+    static func keyWindow() -> UIWindow? {
         UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .flatMap(\.windows)

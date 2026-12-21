@@ -55,3 +55,5 @@ Every row must read **done**, with evidence. Phase 4 fails otherwise.
 | 37 | P01 | Local `[mood:` prefill and `mood-compliance.sh` measuring tag rate with and without prefill | DEPENDENCY | M03 | open |
 | 38 | P01 | Persisted active-model boot, `select(modelID)` last-one-wins, crash-loop `loading <id>` sentinel, download catalog growth (D03/D04) | DEPENDENCY | D06 | open |
 | 39 | P01 | D05 memory estimator replaces the simple need formula inside `ModelFit.classify` | DEPENDENCY | D05 | open |
+| F04.1 | F04 | Face screen transcript/drawer, status dot, keep-awake: the tap-to-chat overlay in F04 is interim | DEPENDENCY | F06 | open |
+| F04.2 | F04 | Interim `FaceHolder` replaced by F03 `FaceController` (phases, saccades, reactions) | DEPENDENCY | F03 | open |
