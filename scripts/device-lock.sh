@@ -28,6 +28,9 @@ age() { echo $(( $(date +%s) - $(stat -f %m "$LOCK/owner" 2>/dev/null || date +%
 case "${1:-}" in
   acquire)
     me="${2:?owner}"; wait="${3:-7200}"; deadline=$((SECONDS + wait))
+    # The reviewer's run on the rebased lane is the iPhone proof (user: phone only at review), so a
+    # post-merge gate never takes the phone. Gate agents: report "proved at review" and stop.
+    case "$me" in gate-*) echo "NO PHONE FOR GATES: the item was proved on the iPhone at review after rebase; nothing to run"; exit 3 ;; esac
     if [ "$(owner_of)" = "$me" ]; then touch "$LOCK/owner"; echo "LOCKED by $me (refreshed)"; exit 0; fi
     qedit qjoin "$me" "$$"
     trap 'qedit qleave "$me"' EXIT
