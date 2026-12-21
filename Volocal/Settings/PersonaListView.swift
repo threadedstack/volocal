@@ -33,9 +33,9 @@ struct PersonaListView: View {
                             Text(p.systemPrompt).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                         }
                         Spacer(minLength: 4)
-                        Button { run { _ = try await store.select(id: p.id) } } label: { Image(systemName: "checkmark") }
+                        Button { store.beginSelect(id: p.id); run { _ = try await store.select(id: p.id) } } label: { Image(systemName: "checkmark") }
                             .buttonStyle(.borderless)
-                            .harnessControl(id: "persona.select.\(p.id.uuidString)") { run { _ = try await store.select(id: p.id) } }
+                            .harnessControl(id: "persona.select.\(p.id.uuidString)") { store.beginSelect(id: p.id); run { _ = try await store.select(id: p.id) } }
                         Button { run { _ = try await store.duplicate(id: p.id) } } label: { Image(systemName: "plus.square.on.square") }
                             .buttonStyle(.borderless)
                             .harnessControl(id: "persona.duplicate.\(p.id.uuidString)") { run { _ = try await store.duplicate(id: p.id) } }

@@ -277,6 +277,21 @@ final class PersonaTests: XCTestCase {
         XCTAssertNil(p.baseModelID)
     }
 
+    func testSelectMarksApplyPendingUntilApplied() async throws {
+        let llm = LLMManager()
+        let (p, _, _) = make(llm: llm)
+        let a = try await p.create(name: "Pend", prompt: "x", samplingOverrides: SamplingOverrides(["temperature": 0.2]))
+        XCTAssertFalse(p.applyPending)
+        p.beginSelect(id: a.id)
+        XCTAssertTrue(p.applyPending, "readiness must report busy as soon as a persona is chosen")
+        XCTAssertEqual(p.activePersona.id, a.id)
+        _ = await p.applyActive()
+        XCTAssertFalse(p.applyPending)
+        try await p.select(id: Persona.defaultID)
+        XCTAssertFalse(p.applyPending)
+        XCTAssertEqual(llm.local.sampling.temperature, SamplingParams.voiceDefault.temperature)
+    }
+
     func testSamplingOverridesValidation() throws {
         XCTAssertThrowsError(try SamplingOverrides(json: ["tempreature": 0.2]))
         XCTAssertThrowsError(try SamplingOverrides(json: ["temperature": "hot"]))
