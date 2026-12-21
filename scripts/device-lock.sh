@@ -5,13 +5,13 @@
 #   scripts/device-lock.sh status
 #   scripts/device-lock.sh check            # exit 1 if held by someone other than $VOLOCAL_LOCK_OWNER
 # A lock is broken by a waiter after 10 min without a heartbeat (every device.sh command refreshes it), or after
-# 20 min total hold while others wait: hold the phone only for short runs, never while writing code.
+# 40 min total hold while others wait (above the 30-min validation budget, so a real run is never cut): hold the phone only for short runs, never while writing code.
 # Waiters queue FIFO (build/device.queue, "owner pid" per line, dead pids skipped), so a released lock
 # goes to the longest waiter instead of whoever polls first.
 set -euo pipefail
 MAIN="$(git -C "$(dirname "$0")" worktree list --porcelain | awk '/^worktree /{print $2; exit}')"
 LOCK="$MAIN/build/device.lock"
-STALE=600; MAXHOLD=1200
+STALE=600; MAXHOLD=2400
 mkdir -p "$MAIN/build"
 
 QUEUE="$MAIN/build/device.queue"
