@@ -35,36 +35,12 @@ mic() {   # toggle the mic through the drawer button of the real face screen (dr
   cmd ui_action '{"id":"drawer.mic"}' >/dev/null
   cmd ui_action '{"id":"face.toggleDrawer"}' >/dev/null; sleep 0.5
 }
-# Independent brightness readback: the panel backlight from the IORegistry over usbmux (pymobiledevice3), NOT the app's own
-# UIScreen.brightness. Appended to X04-panel-brightness.json with a label.
-PANEL="$EV/X04-panel-brightness.json"; [ -f "$PANEL" ] || echo '{}' > "$PANEL"
-panel() {   # panel <label>
-  local out i
-  for i in 1 2 3; do
-    out=$(timeout 90 pymobiledevice3 diagnostics ioregistry --ioclass AppleARMBacklight 2>/dev/null | python3 -I -c "
-import sys,json
-d=json.load(sys.stdin); d=d if isinstance(d,dict) else d[0]; p=d['IODisplayParameters']
-print(p['brightness']['value'], p['BrightnessMilliNits']['value'])") && {
-      python3 -I - "$PANEL" "$1" $out <<'PY'
-import json,sys
-f,l,b,n=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4])
-d=json.load(open(f)); d[l]={"brightness65536":b,"milliNits":n,"source":"IORegistry AppleARMBacklight via pymobiledevice3 (independent of the app)"}
-json.dump(d,open(f,"w"),indent=1)
-PY
-      echo "$out"; return 0; }
-    sleep 2
-  done
-  fail "panel backlight readback failed"
-}
-nits() { python3 -I -c "import json; print(json.load(open('$PANEL'))['$1']['${2:-brightness65536}'])"; }   # the panel's brightness level (field brightness65536) or the physical output (field milliNits); both are asserted
-
 $D ensure >/dev/null
 cmd wait_ready '{}' 180 >/dev/null
 SAMPLING0=$(cmd get_sampling | J 'print(json.dumps({"maxTokens": r["sampling"]["maxTokens"]}))')
 cleanup() { cmd set_thermal '{"state":"clear","enabled":true,"vadGate":null,"idle":false}' >/dev/null 2>&1 || true
             cmd set_sampling "$SAMPLING0" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
-cmd set_thermal '{"userBrightness":0.8}' >/dev/null; sleep 2; panel baseline_0.8 >/dev/null    # a real user baseline (not a leftover dim) for every dim/restore below
 cmd set_sampling '{"maxTokens":160}' >/dev/null    # above the thermal caps so the cap is observable
 
 # 1. Real system state first (not forced): proves the governor follows ProcessInfo.thermalState.
@@ -86,7 +62,7 @@ assert r["state"]==s and r["faceFPS"]==fps, (s,r["state"],r["faceFPS"])
 assert r["nctxChanged"] is False
 p=json.load(open("$EV/X04-policy.json")); p[s]={k:v for k,v in r.items() if k!="transitions"}
 json.dump(p,open("$EV/X04-policy.json","w"),indent=1)
-print("policy",s,"fps",r["faceFPS"],"idle",r["faceFPSIdle"],"sleepy",r["faceFPSSleepy"],"maxTokens",r["maxTokensCap"],"threads",r["llmThreads"],"serial",r["serializeTTSAndLLM"],"vad",r["vadGateSTT"],"dim",r["dimBrightness"])
+print("policy",s,"fps",r["faceFPS"],"idle",r["faceFPSIdle"],"sleepy",r["faceFPSSleepy"],"maxTokens",r["maxTokensCap"],"threads",r["llmThreads"],"serial",r["serializeTTSAndLLM"],"vad",r["vadGateSTT"])
 PY
 done
 NCTX0=$(cmd get_thermal | J 'print(r["nctx"])'); [ "$NCTX0" -gt 0 ] || fail "n_ctx unknown"
@@ -123,7 +99,7 @@ for g in "nominal full" "nominal full2" "fair simplified" "critical off"; do
   cmd set_thermal "{\"state\":\"$1\",\"idle\":false}" >/dev/null; sleep 2
   $D shot X04-glow-$2 >/dev/null; cp build/evidence/X04-glow-$2.png "$EV/X04-glow-$2.png"
 done
-# glow pixels = bright pixels outside the eye bodies: compare the sum of the faint halo (luma 4..60) around the eyes
+# glow pixels = lit pixels outside the eye bodies: compare the sum of the faint halo (luma 4..60) around the eyes
 python3 - "$EV" <<PY | tee "$EV/X04-glow-pixels.txt"
 import sys, numpy as np
 from PIL import Image
@@ -140,24 +116,11 @@ PY
 cmd set_mood '{"mood":"neutral"}' >/dev/null
 cmd set_thermal '{"state":"clear","idle":false}' >/dev/null
 
-# 3. Serious: chip + dimming + levers on a real two-turn conversation
-cmd set_thermal '{"state":"serious","idle":true}' | J 'assert r["brightnessDimmed"] is True, r'
-sleep 3; panel serious_dimmed >/dev/null
-python3 -I -c "
-b,d=$(nits baseline_0.8),$(nits serious_dimmed)
-bn,dn=$(nits baseline_0.8 milliNits),$(nits serious_dimmed milliNits)
-assert d < b*0.7, ('panel level did not dim (independent readback)', b, d)
-assert dn < bn*0.5, ('panel milliNits did not dim (independent readback)', bn, dn)
-print('panel level baseline',b,'serious',d,'| milliNits baseline',bn,'serious',dn)"
+# 3. Serious: chip + levers on a real two-turn conversation
+cmd set_thermal '{"state":"serious","idle":true}' >/dev/null
 cmd get_thermal >/dev/null; $D state | J 'assert r["thermal"]["chipMounted"] is True and r["ui"]["screen"]=="face", ("thermal chip not on the real face screen", r["thermal"], r["ui"])'
 $D shot X04-serious >/dev/null; cp build/evidence/X04-serious.png "$EV/X04-serious.png"
-cmd set_thermal '{"state":"critical"}' >/dev/null; sleep 3; panel critical_dimmed >/dev/null
-python3 -I -c "
-b,d=$(nits baseline_0.8),$(nits critical_dimmed)
-bn,dn=$(nits baseline_0.8 milliNits),$(nits critical_dimmed milliNits)
-s=$(nits serious_dimmed)
-assert d < b*0.5 and d < s, ('panel not dimmer at critical (independent readback)', b, s, d)
-assert dn < bn*0.35, ('panel milliNits not dimmer at critical (independent readback)', bn, dn)"
+cmd set_thermal '{"state":"critical"}' >/dev/null
 $D state | J 'assert r["thermal"]["chipMounted"] is True, r["thermal"]'
 $D shot X04-critical >/dev/null; cp build/evidence/X04-critical.png "$EV/X04-critical.png"
 cmd set_thermal '{"state":"serious"}' >/dev/null
@@ -167,7 +130,7 @@ cmd set_thermal '{"state":"critical"}' >/dev/null   # 4 s cooldown: still active
 cmd inject_transcript '{"text":"Now tell me three short facts about Mars."}' >/dev/null
 cmd wait_turn '{"timeout":150}' 180 >/dev/null
 cmd set_thermal '{"state":"serious"}' >/dev/null
-cmd set_thermal '{"idle":true}' | J 'assert r["brightnessDimmed"] is True, "face idle again -> dimmed"'
+cmd set_thermal '{"idle":true}' >/dev/null
 
 # 4. Idle listening with the VAD gate: the STT must run on < 25% of chunks (mic on, room quiet)
 cmd reset_vad_stats '{}' >/dev/null
@@ -222,7 +185,7 @@ cmd set_thermal '{"vadGate":null}' >/dev/null
 
 # 5. Clear, governor off, then back; nctx never changed
 cmd set_thermal '{"state":"clear"}' >/dev/null
-cmd set_thermal '{"enabled":false}' | J 'assert r["state"]=="nominal" and r["faceFPS"]==60 and r["brightnessDimmed"] is False'
+cmd set_thermal '{"enabled":false}' | J 'assert r["state"]=="nominal" and r["faceFPS"]==60'
 cmd set_thermal '{"enabled":true,"idle":false}' >/dev/null
 cmd get_thermal | J 'assert r["nctx"]=='$NCTX0', ("nctx changed", r["nctx"]); json.dump(r, open("'$EV'/X04-final.json","w"), indent=1)'
 
@@ -231,7 +194,7 @@ $D logpull x04-logs >/dev/null
 LOG=$(ls -t build/evidence/x04-logs/*.log | head -1)
 grep -E "\[thermal\]|\[fps\]|\[stt\] vad|\[stt\] eou|\[turn\]|llm.gen\] done|speak start" "$LOG" > "$EV/X04-thermal.log"
 for pat in "\[thermal\] state=serious fps=20 nctx=$NCTX0" "\[thermal\] state=critical fps=15 nctx=$NCTX0" "\[thermal\] llm turn maxTokens=96 threads=1" \
-           "\[thermal\] tts held" "\[thermal\] cooldown ms=" "\[thermal\] llm turn maxTokens=48 threads=1" "\[thermal\] brightness dim=0.35 saved=0.8" "\[thermal\] brightness restored=" "\[stt\] vad gate on" "\[stt\] vad open preroll=" "\[stt\] eou text=.*[Ff]rance" "\[fps\] renderHz="; do
+           "\[thermal\] tts held" "\[thermal\] cooldown ms=" "\[thermal\] llm turn maxTokens=48 threads=1" "\[stt\] vad gate on" "\[stt\] vad open preroll=" "\[stt\] eou text=.*[Ff]rance" "\[fps\] renderHz="; do
   grep -qE "$pat" "$EV/X04-thermal.log" || fail "log line missing: $pat"
 done
 # TTS never overlapped the LLM at serious: the first 'speak start' after a held line comes after 'llm.gen] done'
@@ -249,38 +212,4 @@ assert checked>=2, checked
 print("serialization verified for", checked, "turns")
 PY
 
-# 5b. Stale dim: dim, kill the process while dimmed (as a crash would), relaunch: the next launch restores the user's brightness
-cmd set_thermal '{"state":"clear","idle":false}' >/dev/null
-cmd set_thermal '{"userBrightness":0.8}' >/dev/null
-sleep 2
-cmd get_thermal | J 'assert abs(r["screenBrightness"]-0.8)<0.02, r["screenBrightness"]'
-panel pre_kill_0.8 >/dev/null     # un-dimmed reference taken right before the dim/kill cycle (brackets ambient-light drift)
-cmd set_thermal '{"state":"serious","idle":true}' | J 'assert r["brightnessDimmed"] is True, r'
-sleep 2   # UIScreen.brightness reads back the new value after a short ramp
-cmd get_thermal | J 'assert r["screenBrightness"] < 0.4, ("screen not dimmed", r["screenBrightness"])'
-$D shot X04-dimmed-before-kill >/dev/null; cp build/evidence/X04-dimmed-before-kill.png "$EV/X04-dimmed-before-kill.png"
-$D terminate >/dev/null; sleep 2
-$D launch >/dev/null
-cmd wait_ready '{}' 180 >/dev/null
-cmd get_thermal | J 'assert r["staleRecovered"] is not None and abs(r["staleRecovered"]-0.8)<0.02, r["staleRecovered"]'
-# the screen must SETTLE at the user brightness: poll (a launch-time write can be lost, so it is re-applied until read back)
-for i in $(seq 1 40); do
-  B=$(cmd get_thermal | J 'print(r["screenBrightness"], r["brightnessDimmed"])'); echo "brightness poll $i: $B"
-  python3 -I -c "import sys; b,d='$B'.split(); sys.exit(0 if abs(float(b)-0.8)<0.02 and d=='False' else 1)" && break
-  [ "$i" = 40 ] && fail "screen brightness never settled at 0.8: $B"
-  sleep 0.5
-done
-sleep 3; panel stale_recovered >/dev/null
-python3 -I -c "
-b,r=$(nits pre_kill_0.8),$(nits stale_recovered)
-bn,rn=$(nits pre_kill_0.8 milliNits),$(nits stale_recovered milliNits)
-print('panel level pre-kill',b,'after stale recovery',r,'| milliNits',bn,rn)
-assert abs(r-b) <= b*0.05, ('panel level did not return to the user brightness after stale recovery (independent readback)', b, r)
-assert abs(rn-bn) <= bn*0.08, ('panel milliNits did not return to the user brightness after stale recovery (independent readback)', bn, rn)"
-cmd get_thermal | J 'json.dump(r, open("'$EV'/X04-stale-recovered.json","w"), indent=1); assert abs(r["screenBrightness"]-0.8)<0.02 and r["brightnessDimmed"] is False, r'
-$D shot X04-stale-recovered >/dev/null; cp build/evidence/X04-stale-recovered.png "$EV/X04-stale-recovered.png"
-$D logpull x04-logs2 >/dev/null
-LOG2=$(ls -t build/evidence/x04-logs2/*.log | head -1)
-grep -E "\[thermal\] brightness (recovered_stale=|stale settled=)" "$LOG2" >> "$EV/X04-thermal.log" || fail "log line missing: recovered_stale in relaunch log"
-grep -q "brightness stale settled=" "$EV/X04-thermal.log" || fail "log line missing: stale settled"
 echo "X04 PASS"

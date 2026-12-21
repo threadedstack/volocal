@@ -60,8 +60,6 @@ struct ThermalPolicy: Equatable, Sendable {
     let interTurnCooldownMs: Int
     /// Energy-VAD gate in front of the STT (Parakeet runs only after the gate opens).
     let vadGateSTT: Bool
-    /// Screen brightness ceiling while the face is idle/sleepy; nil = untouched.
-    let dimBrightness: Double?
     /// Show the status chip / thermometer glyph.
     let showGlyph: Bool
 
@@ -80,20 +78,16 @@ struct ThermalPolicy: Equatable, Sendable {
         switch level {
         case .nominal:
             return ThermalPolicy(level: .nominal, faceFPS: 60, glow: .full, maxTokensCap: nil, llmThreads: nil,
-                                 serializeTTSAndLLM: false, interTurnCooldownMs: 0, vadGateSTT: false,
-                                 dimBrightness: nil, showGlyph: false)
+                                 serializeTTSAndLLM: false, interTurnCooldownMs: 0, vadGateSTT: false, showGlyph: false)
         case .fair:
             return ThermalPolicy(level: .fair, faceFPS: 30, glow: .simplified, maxTokensCap: nil, llmThreads: nil,
-                                 serializeTTSAndLLM: false, interTurnCooldownMs: 0, vadGateSTT: false,
-                                 dimBrightness: nil, showGlyph: false)
+                                 serializeTTSAndLLM: false, interTurnCooldownMs: 0, vadGateSTT: false, showGlyph: false)
         case .serious:
             return ThermalPolicy(level: .serious, faceFPS: 20, glow: .simplified, maxTokensCap: 96, llmThreads: 1,
-                                 serializeTTSAndLLM: true, interTurnCooldownMs: 1500, vadGateSTT: true,
-                                 dimBrightness: 0.35, showGlyph: true)
+                                 serializeTTSAndLLM: true, interTurnCooldownMs: 1500, vadGateSTT: true, showGlyph: true)
         case .critical:
             return ThermalPolicy(level: .critical, faceFPS: 15, glow: .off, maxTokensCap: 48, llmThreads: 1,
-                                 serializeTTSAndLLM: true, interTurnCooldownMs: 4000, vadGateSTT: true,
-                                 dimBrightness: 0.2, showGlyph: true)
+                                 serializeTTSAndLLM: true, interTurnCooldownMs: 4000, vadGateSTT: true, showGlyph: true)
         }
     }
 
@@ -101,95 +95,7 @@ struct ThermalPolicy: Equatable, Sendable {
         ["state": level.label, "faceFPS": faceFPS, "faceFPSIdle": faceFPS(for: .idle), "faceFPSSleepy": faceFPS(for: .sleepy),
          "glow": glow.rawValue, "maxTokensCap": maxTokensCap ?? NSNull(), "llmThreads": llmThreads ?? NSNull(),
          "serializeTTSAndLLM": serializeTTSAndLLM, "interTurnCooldownMs": interTurnCooldownMs, "vadGateSTT": vadGateSTT,
-         "dimBrightness": dimBrightness ?? NSNull(), "showGlyph": showGlyph, "nctxChanged": false]
-    }
-}
-
-/// Screen brightness access (UIScreen in the app, a fake in tests).
-protocol BrightnessControl: AnyObject {
-    var brightness: Double { get set }
-}
-
-final class SystemBrightness: BrightnessControl {
-    private var screen: UIScreen {
-        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
-        return scene?.screen ?? UIScreen.main
-    }
-    var brightness: Double {
-        get { Double(screen.brightness) }
-        set { screen.brightness = CGFloat(newValue) }
-    }
-}
-
-/// No-op screen (hosted unit tests must never touch the real display).
-final class NullBrightness: BrightnessControl { var brightness: Double = 0.5 }
-
-/// Dims to a ceiling and restores the user's own brightness afterwards. Remembers the value from before the
-/// first dim, never dims below an already darker setting, and restores exactly once. The pre-dim value is also
-/// persisted, so a process that dies while dimmed (crash, kill, reinstall) puts the brightness back on the next launch.
-final class BrightnessDimmer {
-    static let savedKey = "thermal.savedBrightness"
-    private let screen: BrightnessControl
-    private let defaults: UserDefaults?
-    private(set) var saved: Double?
-
-    init(screen: BrightnessControl, defaults: UserDefaults? = nil) {
-        self.screen = screen
-        self.defaults = defaults
-    }
-
-    var isDimmed: Bool { saved != nil }
-    /// The live screen brightness (DEBUG proof of dim / stale recovery on the device).
-    var current: Double { screen.brightness }
-    func setCurrent(_ v: Double) { screen.brightness = v }
-
-    /// Restores a brightness left behind by a previous process that was dimmed when it died. Returns the value restored.
-    @discardableResult
-    func recoverStale() -> Double? {
-        guard saved == nil, let v = defaults?.object(forKey: Self.savedKey) as? Double else { return nil }
-        screen.brightness = v
-        // Launch-time writes can be lost: the UIWindowScene (and so its screen) may not be connected yet, and the
-        // display may still be applying the previous value. The key stays until `confirmStale` reads the value back.
-        pendingStale = v
-        return v
-    }
-
-    /// A stale value written at launch but not yet read back from the display.
-    private(set) var pendingStale: Double?
-
-    /// Re-applies the pending stale brightness and clears it only once the screen reads back the value.
-    /// Returns true when nothing is pending any more.
-    @discardableResult
-    func confirmStale() -> Bool {
-        guard let v = pendingStale else { return true }
-        if abs(screen.brightness - v) <= 0.02 {
-            pendingStale = nil
-            defaults?.removeObject(forKey: Self.savedKey)
-            return true
-        }
-        screen.brightness = v
-        return false
-    }
-
-    func dim(to ceiling: Double) {
-        if let v = pendingStale {   // dimming before the stale value settled: the user's value is the stale one
-            pendingStale = nil
-            screen.brightness = v
-        }
-        if saved == nil {
-            saved = screen.brightness
-            defaults?.set(saved, forKey: Self.savedKey)
-        }
-        guard let saved else { return }
-        let target = min(saved, ceiling)
-        if abs(screen.brightness - target) > 0.001 { screen.brightness = target }
-    }
-
-    func restore() {
-        guard let saved else { return }
-        screen.brightness = saved
-        self.saved = nil
-        defaults?.removeObject(forKey: Self.savedKey)
+         "showGlyph": showGlyph, "nctxChanged": false]
     }
 }
 
@@ -218,8 +124,8 @@ final class ThermalGovernor: ObservableObject {
     /// Current n_ctx for the `[thermal] ... nctx=` log (never changed by the governor).
     var nctxProvider: () -> Int = { 0 }
 
-    /// True while the face is idle/sleepy (set by the pipeline): dimming applies only then.
-    var faceIdle = false { didSet { if oldValue != faceIdle { applyDimming(); objectWillChange.send() } } }
+    /// True while the face is idle/sleepy (set by the pipeline).
+    var faceIdle = false { didSet { if oldValue != faceIdle { objectWillChange.send() } } }
     /// True while the face is in the sleepy phase (15 fps ceiling).
     var faceSleepy = false { didSet { if oldValue != faceSleepy { objectWillChange.send() } } }
 
@@ -231,62 +137,18 @@ final class ThermalGovernor: ObservableObject {
     private(set) var vadGateForced: Bool?
 
     private let processInfo: ProcessInfo
-    private let dimmer: BrightnessDimmer
     private var observers: [NSObjectProtocol] = []
-    /// The brightness a dead previous process left dimmed, restored by this launch (nil = nothing stale).
-    private(set) var staleRecovered: Double?
-
-    /// DEBUG: sets the user's own brightness (only while not dimmed).
-    func setUserBrightness(_ v: Double) { if !dimmer.isDimmed { dimmer.setCurrent(v) } }
-
-    init(processInfo: ProcessInfo = .processInfo, screen: BrightnessControl? = nil, observe: Bool = true, initialSystemLevel: ThermalLevel? = nil) {
+    init(processInfo: ProcessInfo = .processInfo, observe: Bool = true, initialSystemLevel: ThermalLevel? = nil) {
         self.processInfo = processInfo
-        self.dimmer = BrightnessDimmer(screen: screen ?? Self.defaultScreen(), defaults: screen == nil ? .standard : nil)
         systemLevel = initialSystemLevel ?? Self.hostLevel(processInfo)
-        if let v = dimmer.recoverStale() {
-            staleRecovered = v
-            logger.info("[thermal] brightness recovered_stale=\(v)")
-            startStaleConfirmation()
-        }
+        // One-time cleanup of a key an earlier build persisted; never touches the screen.
+        UserDefaults.standard.removeObject(forKey: "thermal.savedBrightness")
         guard observe else { recompute(source: "init"); return }
         let nc = NotificationCenter.default
         observers.append(nc.addObserver(forName: ProcessInfo.thermalStateDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.systemChanged() }
         })
-        // The brightness the user chose is restored when the app leaves the foreground or exits.
-        for name in [UIApplication.willResignActiveNotification, UIApplication.willTerminateNotification, UIApplication.didEnterBackgroundNotification] {
-            observers.append(nc.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.dimmer.restore() }
-            })
-        }
-        observers.append(nc.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.confirmStaleNow()
-                self?.applyDimming()
-            }
-        })
         recompute(source: "init")
-    }
-
-    private var staleTask: Task<Void, Never>?
-
-    /// Polls the display every 250 ms (up to ~15 s) re-applying the stale brightness until it reads back.
-    private func startStaleConfirmation() {
-        staleTask = Task { @MainActor [weak self] in
-            for _ in 0..<60 {
-                if Task.isCancelled { return }
-                if self?.confirmStaleNow() ?? true { return }
-                try? await Task.sleep(for: .milliseconds(250))
-            }
-            logger.warning("[thermal] brightness stale value never settled")
-        }
-    }
-
-    @discardableResult
-    private func confirmStaleNow() -> Bool {
-        let done = dimmer.confirmStale()
-        if done, staleTask != nil { logger.info("[thermal] brightness stale settled=\(dimmer.current)"); staleTask = nil }
-        return done
     }
 
     deinit { observers.forEach { NotificationCenter.default.removeObserver($0) } }
@@ -298,13 +160,6 @@ final class ThermalGovernor: ObservableObject {
         if Harness.isTestHost { return .nominal }
         #endif
         return ThermalLevel(p.thermalState)
-    }
-
-    private static func defaultScreen() -> BrightnessControl {
-        #if DEBUG
-        if Harness.isTestHost { return NullBrightness() }
-        #endif
-        return SystemBrightness()
     }
 
     // MARK: - Inputs
@@ -365,10 +220,6 @@ final class ThermalGovernor: ObservableObject {
         p["forced"] = forcedLevel?.label ?? NSNull()
         p["enabled"] = enabled
         p["vadGateActive"] = vadGateActive
-        p["brightnessDimmed"] = dimmer.isDimmed
-        p["screenBrightness"] = dimmer.current
-        p["staleRecovered"] = staleRecovered ?? NSNull()
-        p["brightnessSaved"] = dimmer.saved ?? NSNull()
         p["faceIdle"] = faceIdle
         p["nctx"] = nctxProvider()
         p["transitions"] = transitions.map { ["state": $0.state, "source": $0.source, "atMs": $0.atMs, "fps": $0.fps] as [String: Any] }
@@ -383,27 +234,14 @@ final class ThermalGovernor: ObservableObject {
         level = new
         policy = .policy(for: new)
         publishGate()
-        applyDimming()
         guard changed else { return }
         let t = Transition(state: new.label, source: source, atMs: FileLogSink.monotonicMs(), fps: policy.faceFPS)
         transitions.append(t)
         if transitions.count > Self.maxTransitions { transitions.removeFirst(transitions.count - Self.maxTransitions) }
-        logger.info("[thermal] state=\(new.label) fps=\(policy.faceFPS) nctx=\(nctxProvider()) src=\(source) system=\(systemLevel.label) maxTokens=\(policy.maxTokensCap.map(String.init) ?? "-") threads=\(policy.llmThreads.map(String.init) ?? "-") serial=\(policy.serializeTTSAndLLM) cooldown_ms=\(policy.interTurnCooldownMs) vad=\(policy.vadGateSTT) dim=\(policy.dimBrightness.map { String($0) } ?? "-")")
+        logger.info("[thermal] state=\(new.label) fps=\(policy.faceFPS) nctx=\(nctxProvider()) src=\(source) system=\(systemLevel.label) maxTokens=\(policy.maxTokensCap.map(String.init) ?? "-") threads=\(policy.llmThreads.map(String.init) ?? "-") serial=\(policy.serializeTTSAndLLM) cooldown_ms=\(policy.interTurnCooldownMs) vad=\(policy.vadGateSTT)")
     }
 
     private func publishGate() { vadGateFlag.set(vadGateActive) }
-
-    private func applyDimming() {
-        if let ceiling = policy.dimBrightness, faceIdle {
-            let wasDimmed = dimmer.isDimmed
-            dimmer.dim(to: ceiling)
-            if !wasDimmed { logger.info("[thermal] brightness dim=\(ceiling) saved=\(dimmer.saved ?? -1)") }
-        } else if dimmer.isDimmed {
-            let saved = dimmer.saved ?? -1
-            dimmer.restore()
-            logger.info("[thermal] brightness restored=\(saved)")
-        }
-    }
 }
 
 /// Lock-protected boolean readable from any thread.
