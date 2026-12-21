@@ -14,6 +14,9 @@ GEMMA="gemma-3-1b-it-Q4_K_M.gguf"
 LFM="LFM2.5-1.2B-Instruct-Q4_K_M.gguf"    # not in the catalog: an untrusted file
 DEF="$(python3 -I -c "import json;d=json.load(open('Volocal/Resources/model-catalog.json'));print(d['defaultID'].split('/')[-1])")"
 fail=0
+# Whatever happens, leave the default model active so a failure here cannot leak into other checks.
+restore_default() { $D cmd set_setting "{\"key\":\"ctxByModelID.$GEMMA\",\"value\":null}" >/dev/null 2>&1; $D ensure >/dev/null 2>&1; $D cmd select_model "{\"id\":\"$DEF\"}" 240 >/dev/null 2>&1; }
+trap restore_default EXIT
 ck() { python3 -I - "$1" "$2" "$3" <<'PY' || fail=1
 import json,sys
 d=json.load(open(sys.argv[1])); r=d.get("result",d)
@@ -38,7 +41,7 @@ c 01-default select_model "{\"id\":\"$DEF\"}" 240
 st 01-state
 ck "$EV/01-state.json" "r['llm']['loadedModel']=='$DEF' and r['model']['activeModelID']=='$DEF'" "baseline: default model active and persisted"
 
-# 1. Memory gate: gemma at its own configured n_ctx 32768 cannot fit next to STT+TTS -> rejected, the resident model untouched.
+# 1. Memory gate: gemma at its own configured n_ctx 32768 with n_batch/n_ubatch 4096 (a 4 GB logit reserve at a 262k vocab) cannot fit next to STT+TTS -> rejected, the resident model untouched.
 c 02-ctx set_setting "{\"key\":\"ctxByModelID.$GEMMA\",\"value\":{\"nCtx\":32768,\"nBatch\":4096,\"nUBatch\":4096}}"
 c 02-dry select_model "{\"id\":\"$GEMMA\",\"dryRun\":true}"
 ck "$EV/02-dry.json" 'r["fit"]=="wontFit" and r["nCtx"]==32768' "dry-run gate: gemma at n_ctx 32768 is wontFit on this device"

@@ -123,6 +123,16 @@ final class ModelSwapTests: XCTestCase {
         XCTAssertNil(selector.notice)
     }
 
+    func testALoadThatNeverReturnsTimesOutAndRevertsToThePreviousModel() async {
+        host.delayMs = ["b.gguf": 5_000]
+        selector.loadTimeout = 0.3
+        let out = await selector.select("b.gguf")
+        guard case .failed(let id, _, let back) = out else { return XCTFail("\(out)") }
+        XCTAssertEqual(id, "b.gguf")
+        XCTAssertEqual(back, "a.gguf")
+        XCTAssertEqual(settings.activeModelID, "a.gguf")
+    }
+
     func testWontFitAndNotDownloadedAreRejectedWithoutUnloading() async {
         let loadsBefore = host.activated.count
         let big = await selector.select("big.gguf")

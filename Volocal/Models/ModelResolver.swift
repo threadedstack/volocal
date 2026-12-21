@@ -46,7 +46,12 @@ enum ModelFit: String, Sendable {
     /// freshly measured ceiling.
     @MainActor
     static func classify(_ r: ModelResolution, nCtx: Int, residentLLMBytes: UInt64) -> (fit: ModelFit, needMB: Double, headroomMB: Double) {
-        var params = ContextInitParams(); params.nCtx = nCtx
+        // The model's own saved load config (n_batch / n_ubatch / KV types), not just n_ctx: a 4096 n_ubatch on a 262k-vocab
+        // model reserves ~4 GB of logits that an n_ctx-only estimate never sees (D06).
+        let file = ((r.path ?? r.id) as NSString).lastPathComponent
+        var params = SettingsStore.shared.contextParams(forModelID: file) ?? ContextInitParams()
+        params.nCtx = nCtx
+        params = params.normalized()
         let est = MemoryEstimator.estimate(r, params: params)
         let ceiling = MemoryBudget.ceiling()
         let others = othersBytes(residentLLMBytes: residentLLMBytes)

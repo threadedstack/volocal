@@ -23,6 +23,13 @@ extension LLMManager: ModelSwapHost {
     }
 }
 
+/// Resumes a continuation exactly once (first of the work and the timer wins). MainActor-confined.
+@MainActor
+final class TimeoutGate {
+    private var done = false
+    func finish(_ body: () -> Void) { guard !done else { return }; done = true; body() }
+}
+
 /// What a `select` call ended as.
 enum SelectOutcome: Equatable, Sendable {
     case selected(id: String, ms: Int)
@@ -148,7 +155,7 @@ final class ModelSelector: ObservableObject {
         let t0 = CFAbsoluteTimeGetCurrent()
         do {
             host.prepareLoad(modelID: id)
-            try await host.activate(path: path, trusted: trusted)
+            try await Self.withTimeout(loadTimeout) { try await host.activate(path: path, trusted: trusted) }
             guard mine == token else { return superseded(id) }
             let ms = Int((CFAbsoluteTimeGetCurrent() - t0) * 1000)
             pendingID = nil
@@ -180,6 +187,28 @@ final class ModelSelector: ObservableObject {
             failure = ModelFailure(id: id, reason: reason)
             notice = "Could not load \(id): \(reason)" + (back.map { ". Kept \($0)." } ?? "")
             return .failed(id: id, reason: reason, revertedTo: back)
+        }
+    }
+
+    /// A load that does not return within this long fails the select (the previous model is restored).
+    var loadTimeout: TimeInterval = 180
+
+    struct LoadTimeout: LocalizedError { var errorDescription: String? { "the load did not finish in time" } }
+
+    /// Runs `op`, failing with `LoadTimeout` when it has not returned after `seconds` (the op keeps running detached; loads are
+    /// serialized, so the revert that follows queues behind it).
+    static func withTimeout(_ seconds: TimeInterval, _ op: @escaping @MainActor () async throws -> Void) async throws {
+        // Unstructured on purpose: a task group would wait for `op` to end even after the timer fired.
+        let gate = TimeoutGate()
+        try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
+            let work = Task { @MainActor in
+                do { try await op(); gate.finish { c.resume() } } catch { gate.finish { c.resume(throwing: error) } }
+            }
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: UInt64(seconds * 1e9))
+                gate.finish { c.resume(throwing: LoadTimeout()) }
+                _ = work
+            }
         }
     }
 
