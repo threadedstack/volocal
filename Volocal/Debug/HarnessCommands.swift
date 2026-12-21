@@ -104,6 +104,7 @@ enum HarnessCommands {
                 "lastAssistant": pipeline.conversationHistory.last(where: { $0.role == .assistant })?.text ?? "",
                 "lastTTSInput": pipeline.ttsManager.lastNormalized,
                 "lastAssistantRaw": pipeline.conversationHistory.last(where: { $0.role == .assistant })?.rawText ?? "",
+                "phaseTrace": pipeline.phaseTrace.map { ["ms": $0.ms, "label": $0.label] as [String: Any] },
                 "moodLog": pipeline.moodLog,
                 "lastRawStream": pipeline.lastRawStream,
                 "moodEvents": pipeline.moodEventCount,
