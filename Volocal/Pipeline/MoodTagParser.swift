@@ -209,13 +209,16 @@ struct MoodTagParser {
         // Everywhere else only an exact `[word]` counts, so ordinary bracketed text is never swallowed.
         let compound = startPhase
         var j = wordStart
+        var seenColon = false   // mid-stream `[feelings: mischievous, playful]`: a list is allowed after the colon
         while j < n {
             let ch = pending[j]
             if ch == close { break }
             let simple = ch.isLetter || ch == "_" || ch == "-" || ch == " "
             let colonForm = ch == ":" || ch.isNumber   // mid-stream `[x:mood:n]`, validated below
-            guard simple || colonForm || (compound && (ch == "," || ch == ";" || ch == ".")) else { return .none }
-            if j - wordStart > (compound ? Self.maxHold : 24) { return .none }
+            let list = (compound || seenColon) && (ch == "," || ch == ";")
+            guard simple || colonForm || list || (compound && ch == ".") else { return .none }
+            if ch == ":" { seenColon = true }
+            if j - wordStart > (compound || seenColon ? Self.maxHold : 24) { return .none }
             j += 1
         }
         if !compound {
@@ -231,11 +234,14 @@ struct MoodTagParser {
                 if !typing { shapeOK = shapeOK && !parts[1].isEmpty }
                 if !shapeOK { return .none }
                 if typing { return final ? .none : .partial }
-                guard Mood.resolveBare(parts[1]) != nil else { return .none }
+                // The value may be a list (`[feelings: mischievous, playful]`): the first exact mood in it wins.
+                let named = parts[1].split(whereSeparator: { $0 == "," || $0 == ";" })
+                    .lazy.compactMap { Mood.resolveBare($0.trimmingCharacters(in: .whitespaces)) }.first
+                guard let named else { return .none }
                 guard let len = closeLength(tagEnd: j, start: start, stars: stars, final: final) else { return .partial }
                 let intensity = parts.count == 3 ? min(3, max(1, Int(parts[2]) ?? 2)) : 2
                 logger.info("[mood.parse] foreign-word tag consumed word=\(parts[0])")
-                return .full(length: len, mood: Mood.resolveBare(parts[1])!, intensity: intensity)
+                return .full(length: len, mood: named, intensity: intensity)
             }
         }
         let content = String(pending[wordStart..<j]).trimmingCharacters(in: .whitespaces)

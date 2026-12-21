@@ -124,6 +124,12 @@ final class MoodTagParserTests: XCTestCase {
         expect("[mood:happy]Hi [softly:sad] there", [.mood(.happy, intensity: 2), .text("Hi"), .mood(.sad, intensity: 2), .text(" there")])
         expect("[mood:happy]see [note: 3] and [a:b]", [.mood(.happy, intensity: 2), .text("see [note: 3] and [a:b]")])
     }
+    func testForeignWordTagWithAMoodListIsConsumedMidStream() {
+        // Seen from the default model on the iPhone: the bracket was spoken aloud.
+        expect("[mood: excited] I'm ready!\n[feelings: mischievous, playful] Let's go.",
+               [.mood(.excited, intensity: 2), .text("I'm ready!"), .mood(.mischievous, intensity: 2), .text("\nLet's go.")])
+        expect("[mood:happy]see [note: one, two] ok", [.mood(.happy, intensity: 2), .text("see [note: one, two] ok")])
+    }
     func testSeparatorSurvivesAroundTag() {
         // Joining every .text chunk must never fuse words.
         for (src, want) in [("[mood:happy]I [mood:sad] think", "I think"), ("[mood:happy]I[mood:sad] think", "I think"),
