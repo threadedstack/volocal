@@ -1,0 +1,531 @@
+{
+  "cmd" : "state",
+  "endMs" : 169607096.73183301,
+  "id" : "c179786242725998",
+  "launch" : "20261221-071215-2c59",
+  "ok" : true,
+  "result" : {
+    "audio" : {
+      "aecActive" : false,
+      "drops" : 0,
+      "engineRunning" : true,
+      "input" : 0,
+      "inputCaptureActive" : false,
+      "inputTapCount" : 0,
+      "inputTapInstalled" : false,
+      "isReconfiguring" : false,
+      "isSpeaking" : false,
+      "micPermission" : "granted",
+      "needsRestart" : false,
+      "output" : 0,
+      "playbackEpoch" : 0,
+      "poolFormat" : "none",
+      "queuedBuffers" : 0,
+      "restartCount" : 0,
+      "streamDrops" : 0
+    },
+    "barge" : {
+      "aecActive" : false,
+      "bargeIns" : 0,
+      "config" : {
+        "graceMs" : 1000,
+        "inputFloor" : 0.15000000596046448,
+        "inputWindowMs" : 800,
+        "margin" : 0.15000000596046448,
+        "minWords" : 3,
+        "outputWindowMs" : 350
+      },
+      "echoRejects" : 0,
+      "gateRejects" : 0,
+      "inputPeak" : 0,
+      "lastBargeLatencyMs" : null,
+      "lastGateInput" : 0,
+      "lastGateOutput" : 0,
+      "lastGateReject" : "",
+      "lastGateThreshold" : 0,
+      "noUserExpected" : false,
+      "outputPeak" : 0,
+      "playerTapInstalled" : true,
+      "selfInterrupts" : 0,
+      "sinceRestartMs" : 92285.917997360229,
+      "sinceTTSStartMs" : null,
+      "tailKept" : 0
+    },
+    "device" : {
+      "chip" : "A15",
+      "deviceTier" : "mid",
+      "identifier" : "iPhone14,3",
+      "ramBand" : "4-6",
+      "ramBytes" : 5913853952,
+      "socClass" : "mid"
+    },
+    "face" : {
+      "accent" : "#4FC3F7",
+      "current" : {
+        "browY" : 0,
+        "eyeH" : 1,
+        "glow" : 0.60000002384185791,
+        "lidTilt" : 0,
+        "mouthCurve" : 0,
+        "mouthOpen" : 0,
+        "tintB" : 1,
+        "tintG" : 1,
+        "tintR" : 1,
+        "upperLid" : 0
+      },
+      "intensity" : 2,
+      "mood" : "neutral"
+    },
+    "fetch" : {
+      "active" : [
+
+      ]
+    },
+    "gguf" : {
+      "autoTemplate" : true,
+      "loaded" : {
+        "arch" : "qwen35",
+        "bosToken" : "",
+        "eosToken" : "<|im_end|>",
+        "hasTemplate" : true,
+        "name" : "Qwen3.5 2B",
+        "nCtxTrain" : 262144,
+        "nParams" : 1942653248,
+        "paramsLabel" : "1.9B",
+        "recommendedSampling" : {
+
+        },
+        "sizeBytes" : 1327696992,
+        "templateChars" : 7755,
+        "templateFingerprint" : "407bbcdeb62737b7",
+        "tensorCount" : 335,
+        "version" : 3
+      },
+      "metaReads" : 0,
+      "selection" : {
+        "markers" : {
+          "<|im_end|>" : 1,
+          "<|im_start|>" : 1
+        },
+        "mismatch" : false,
+        "mismatched" : [
+
+        ],
+        "ok" : true,
+        "rejected" : [
+
+        ],
+        "source" : "jinja",
+        "stops" : [
+          "<|im_end|>"
+        ],
+        "templateId" : "gguf",
+        "textDelimiters" : [
+
+        ],
+        "think" : {
+          "kwarg" : "enable_thinking",
+          "offEnd" : "|im_start|>assistant\n<think>\n\n<\/think>\n\n",
+          "offTail" : "\n<\/think>\n\n",
+          "onEnd" : "|im_end|>\n<|im_start|>assistant\n<think>\n",
+          "onTail" : ""
+        },
+        "thinkingPolicy" : "templateKwarg(\"enable_thinking\")"
+      },
+      "sentinel" : {
+        "bad" : [
+
+        ],
+        "consecutive" : {
+
+        },
+        "launches" : 27,
+        "pending" : {
+
+        },
+        "staleAtLaunch" : {
+
+        }
+      }
+    },
+    "launch" : {
+      "config" : "Debug",
+      "id" : "20261221-071215-2c59",
+      "inflight" : [
+        "state"
+      ],
+      "jobs" : 0,
+      "logSink" : {
+        "dropped" : 0,
+        "failedWrites" : 0,
+        "file" : "20261221-071215-2c59.log",
+        "linesWritten" : 90,
+        "pending" : 0
+      },
+      "offline" : false,
+      "pendingOutbox" : 0,
+      "pump" : {
+        "accepted" : 18,
+        "duplicates" : 0,
+        "jobsHeld" : 0,
+        "jobsRunning" : 0,
+        "mainBlocked" : false,
+        "mainTickAgeMs" : 79.205458998680115,
+        "monoMs" : 169607096.09937501,
+        "queued" : [
+
+        ],
+        "seenCapacity" : 1024,
+        "seenIDs" : 18,
+        "started" : 18
+      },
+      "testHost" : false
+    },
+    "llm" : {
+      "activeRoute" : "local",
+      "autoTemplate" : true,
+      "backend" : "local",
+      "backendReady" : true,
+      "context" : {
+        "cacheTypeK" : "f16",
+        "cacheTypeV" : "f16",
+        "flashAttn" : "auto",
+        "measuredResidentMB" : 43.899999999999999,
+        "nBatch" : 512,
+        "nCtx" : 2048,
+        "nGpuLayers" : 99,
+        "nThreads" : 2,
+        "nThreadsBatch" : 2,
+        "nUBatch" : 128,
+        "retriedF16" : false,
+        "vocabSize" : 248320
+      },
+      "contextParams" : {
+        "cacheTypeK" : "f16",
+        "cacheTypeV" : "f16",
+        "flashAttn" : "auto",
+        "nBatch" : 512,
+        "nCtx" : 2048,
+        "nGpuLayers" : 99,
+        "nThreads" : null,
+        "nThreadsBatch" : null,
+        "nUBatch" : null,
+        "useMmap" : true
+      },
+      "contextSize" : 2048,
+      "error" : "",
+      "historyWindow" : {
+        "maxTokens" : 600,
+        "maxTurns" : 6,
+        "slackTurns" : 2
+      },
+      "isGenerating" : false,
+      "isInactive" : false,
+      "isModelLoaded" : true,
+      "lastLoadFootprintMB" : 623.20000000000005,
+      "lastLoadMs" : 2217.5549268722534,
+      "lastPromptChars" : 0,
+      "lastPromptHash" : "1505",
+      "lastPromptTail" : "",
+      "lastReason" : "",
+      "lastResignIdle" : true,
+      "lastResignWaitMs" : 0,
+      "lastStopMatched" : "",
+      "lastTemplateRenderFailure" : "",
+      "lastThinkStripped" : 0,
+      "lastTokenCount" : 0,
+      "lastTurnID" : 0,
+      "liveContexts" : 1,
+      "loadedModel" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+      "loadState" : "ready:Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+      "maxTokens" : 160,
+      "measuredResident" : {
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 43.899999999999999,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=true" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=false" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=true" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=false" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=true" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=false" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 4.2000000000000002,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 0,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 45.700000000000003,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=true" : 0,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=false" : 0,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=true" : 0,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=false" : 0,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=true" : 0,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=false" : 0,
+        "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 19.300000000000001
+      },
+      "peakLiveContexts" : 1,
+      "prefix" : {
+        "historyKept" : 0,
+        "lastTTFTms" : 0,
+        "recurrent" : true,
+        "reuseEnabled" : true,
+        "supportsPrefixReuse" : false,
+        "turns" : [
+
+        ]
+      },
+      "remote" : null,
+      "resignCount" : 0,
+      "sampling" : {
+        "chain" : "penalties,top_k,top_p,min_p,temp,dist",
+        "eta" : 0.10000000000000001,
+        "maxTokens" : 160,
+        "minP" : 0.050000000000000003,
+        "mirostat" : 0,
+        "penaltyFreq" : 0,
+        "penaltyLastN" : 64,
+        "penaltyPresent" : 0,
+        "penaltyRepeat" : 1,
+        "seed" : -1,
+        "stop" : [
+
+        ],
+        "tau" : 5,
+        "temperature" : 0.69999999999999996,
+        "thinkBudget" : 512,
+        "topK" : 40,
+        "topP" : 0.94999999999999996,
+        "typicalP" : 1
+      },
+      "samplingIsUserSet" : false,
+      "stopWords" : [
+        "<|im_end|>"
+      ],
+      "supersededCount" : 0,
+      "swapCount" : 0,
+      "template" : "gguf",
+      "templateRenderFailures" : 0,
+      "templateSource" : "jinja",
+      "templateVerified" : true,
+      "thinking" : "off",
+      "tokensPerSecond" : 0
+    },
+    "memory" : {
+      "availableMB" : 3472,
+      "bootCeilingMB" : 4096,
+      "bootOrder" : [
+        "stt",
+        "tts",
+        "llm"
+      ],
+      "bootPeakMB" : 623.20000000000005,
+      "bootPeakPass" : true,
+      "bootPeakPctOfCeiling" : 15.199999999999999,
+      "ceilingMB" : 4096,
+      "components" : {
+        "llm" : 133.80000000000001,
+        "stt" : 154.69999999999999,
+        "tts" : 322.30000000000001
+      },
+      "coreMLFirst" : true,
+      "entitled" : true,
+      "footprintMB" : 624,
+      "llmModelSizeMB" : 1255.7,
+      "noLLMCeilingMB" : 4096,
+      "physicalMemoryMB" : 5639.8999999999996
+    },
+    "metrics" : {
+      "components" : {
+        "LLM (llama.cpp)" : 133.81350708007812,
+        "STT (Parakeet EOU)" : 121.29719543457031
+      },
+      "cpuPercent" : 23.400000000000002,
+      "gpuMemoryMB" : 2245.53125,
+      "memoryMB" : 623.98844146728516,
+      "thermal" : "Serious"
+    },
+    "models" : {
+      "allReady" : true,
+      "downloads" : [
+
+      ],
+      "llm" : "downloaded",
+      "stt" : "downloaded",
+      "tts" : "downloaded"
+    },
+    "net" : {
+      "blockedAttempts" : 0,
+      "blockedHosts" : {
+
+      },
+      "blockedKinds" : {
+
+      },
+      "offline" : false
+    },
+    "persona" : {
+      "active" : "Default",
+      "activeID" : "00000000-0000-0000-0000-00000000D0F1",
+      "baseModelID" : null,
+      "count" : 1,
+      "file" : "personas.json",
+      "lastApply" : {
+        "fit" : "",
+        "model" : "",
+        "modelSwitch" : "none",
+        "persona" : "Default",
+        "personaTruncated" : false,
+        "promptTokens" : 45,
+        "samplingOverridden" : false,
+        "superseded" : false
+      },
+      "names" : [
+        "Default"
+      ],
+      "nCtx" : 2048,
+      "personas" : [
+        {
+          "defaultModelID" : null,
+          "id" : "00000000-0000-0000-0000-00000000D0F1",
+          "isBuiltIn" : true,
+          "modified" : false,
+          "name" : "Default",
+          "prompt" : "You are a friendly, natural conversational companion running on a desk device. Keep replies short (1 to 3 concise sentences). Never use markdown, bullet points, asterisks, or emojis because your words are spoken aloud.",
+          "samplingOverrides" : null
+        }
+      ],
+      "recoveredFromCorruption" : false,
+      "tokenLimit" : 512
+    },
+    "personaUI" : {
+      "editing" : null,
+      "lastSaved" : null,
+      "presented" : false,
+      "saveError" : null
+    },
+    "pipeline" : {
+      "currentMood" : "",
+      "currentResponse" : "",
+      "currentTranscript" : "",
+      "error" : "",
+      "history" : [
+
+      ],
+      "isReady" : true,
+      "lastAssistant" : "",
+      "lastAssistantRaw" : "",
+      "lastRawStream" : "",
+      "lastTTSInput" : "",
+      "loadingStatus" : "",
+      "moodEvents" : 0,
+      "moodLog" : [
+
+      ],
+      "partialTranscript" : "",
+      "replacementCharCount" : 0,
+      "state" : "idle"
+    },
+    "settings" : {
+      "activeModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+      "activePersonaID" : "00000000-0000-0000-0000-00000000D0F1",
+      "apiKeyError" : null,
+      "apiKeySet" : false,
+      "audio" : {
+        "bargeGraceMs" : 1000,
+        "bargeInputFloor" : 0.14999999999999999,
+        "bargeMargin" : 0.14999999999999999,
+        "bargeMinWords" : 3,
+        "preferredIOBufferMs" : 10
+      },
+      "catalogRefresh" : false,
+      "ctxByModelID" : {
+
+      },
+      "debug" : {
+        "moodPrefill" : false,
+        "sleepScale" : 1
+      },
+      "face" : {
+        "accentHex" : "#4FC3F7",
+        "idleMotion" : true,
+        "metricsOverlay" : false,
+        "sleepAfterSec" : 120,
+        "transcript" : false
+      },
+      "file" : "settings.json",
+      "lastSaveError" : null,
+      "llm" : {
+        "localModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+        "mode" : "localOnly",
+        "remote" : {
+          "baseURL" : "http:\/\/100.119.72.125:8080\/v1",
+          "modelName" : "local",
+          "serverType" : "llamaCpp",
+          "timeoutSeconds" : 2.5
+        },
+        "sampling" : {
+          "eta" : 0.10000000000000001,
+          "maxTokens" : 160,
+          "minP" : 0.050000000000000003,
+          "mirostat" : 0,
+          "penaltyFreq" : 0,
+          "penaltyLastN" : 64,
+          "penaltyPresent" : 0,
+          "penaltyRepeat" : 1,
+          "seed" : -1,
+          "stop" : [
+
+          ],
+          "tau" : 5,
+          "temperature" : 0.69999999999999996,
+          "thinkBudget" : 512,
+          "topK" : 40,
+          "topP" : 0.94999999999999996,
+          "typicalP" : 1
+        }
+      },
+      "loadedVersion" : 1,
+      "migratedFrom" : null,
+      "recoveredFromCorruption" : false,
+      "remoteConfigProblem" : null,
+      "samplingByModelID" : {
+
+      },
+      "saveCount" : 2,
+      "schemaVersion" : 1,
+      "staleSentinelAtLaunch" : null,
+      "templateOverrideID" : "",
+      "voice" : {
+        "eouDebounceMs" : 640,
+        "speed" : 1,
+        "voiceName" : "alba"
+      }
+    },
+    "tts" : {
+      "appState" : "active",
+      "error" : "",
+      "failureCount" : 0,
+      "inactive" : false,
+      "isSpeaking" : false,
+      "resignCount" : 0,
+      "scenes" : [
+        "0"
+      ],
+      "suppressedCount" : 0
+    },
+    "ui" : {
+      "backgroundCount" : 7,
+      "chip" : "Local",
+      "drawerVisible" : true,
+      "foregroundCount" : 7,
+      "idleTimerDisabled" : true,
+      "metricsVisible" : false,
+      "route" : "ok",
+      "screen" : "face",
+      "settingsPresented" : true,
+      "settingsTab" : "face",
+      "statusDot" : true,
+      "transcriptVisible" : false
+    },
+    "uptime" : 92.389965891838074
+  },
+  "startMs" : 169607075.38137501
+}
