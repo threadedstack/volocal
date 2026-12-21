@@ -252,6 +252,3 @@ extension StreamingEouAsrManager {
     /// Actor-isolated setter for the public `eouDebounceMs` (an actor's properties cannot be assigned from outside).
     func applyEouDebounce(_ ms: Int) { eouDebounceMs = ms }
 }
-
-/// Silence endpointing (S05) lives in the vendored ASR manager; the alias makes it testable from the app module.
-typealias SilenceEndpointer = UtteranceEndpointer
