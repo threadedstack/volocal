@@ -92,7 +92,11 @@ eou_run() { # ms tag
   c "05-set-$2" set_eou "{\"ms\":$1}"
   c "05-reset-$2" reset_chat '{}'; st "05-before-$2"
   c "05-inject-$2" inject_audio '{"path":"s05-pause.aiff"}' 90
-  sleep 1; st "05-after-$2"; c "05-done-$2" reset_chat '{}'
+  # Recognition can trail the audio; read the count once it has stopped moving (no fixed sleep).
+  local last=-1 n=0 i=0
+  while [ $i -lt 30 ]; do st "05-after-$2"; n=$(python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));print(d.get("result",d)["voice"]["eouCount"])' "$EV/05-after-$2.json")
+    [ "$n" = "$last" ] && [ $i -ge 3 ] && break; last=$n; i=$((i+1)); sleep 0.5; done
+  c "05-done-$2" reset_chat '{}'
   python3 -I - "$EV/05-before-$2.json" "$EV/05-after-$2.json" "$1" <<'PY'
 import json,sys
 def v(p): d=json.load(open(p)); return d.get("result",d)["voice"]

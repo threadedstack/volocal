@@ -2,6 +2,7 @@
 # AU03 on-device validation: a long spoken reply plays without stutter (the player never runs dry inside a sentence).
 # covers: Volocal/Audio/SharedAudioEngine.swift Volocal/TTS/TTSManager.swift vendor/FluidAudio/Sources/FluidAudio/TTS/PocketTTS/Pipeline/PocketTtsModelStore.swift
 # serial-audio
+# real-thermal: measures real synthesis speed, so it runs under the phone's own thermal state (a throttled phone is not pinned to normal)
 # Needs: the app installed (scripts/device.sh deploy) and the device lock held (VOLOCAL_LOCK_OWNER).
 # One long LLM reply (synthesis competes with decode) and one short one, on the running app.
 set -uo pipefail

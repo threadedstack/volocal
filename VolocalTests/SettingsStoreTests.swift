@@ -69,7 +69,7 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertEqual(b.sampling(forModelID: "m1.gguf")?.topK, 10)
         XCTAssertEqual(b.contextParams(forModelID: "m1.gguf")?.nCtx, 4096)
         XCTAssertNil(b.sampling(forModelID: "other"))
-        XCTAssertEqual(b.loadedVersion, 1)
+        XCTAssertEqual(b.loadedVersion, SettingsDocument.currentSchemaVersion)
         XCTAssertEqual(b.document, a.document)
     }
 

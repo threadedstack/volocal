@@ -888,7 +888,7 @@ final class SharedAudioEngine: ObservableObject {
         let r = max(rate, 0.2)
         return min(max(remaining * (1 / r - 1), minLead), maxLead)
     }
-    static let minLead = 0.3, maxLead = 6.0
+    static let minLead = 0.3, maxLead = 10.0
 
     /// Current start threshold (seconds of queued audio), from the outlook TTS reports with every chunk.
     private(set) var holdSeconds = SharedAudioEngine.minLead

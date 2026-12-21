@@ -120,7 +120,7 @@ enum HarnessCommandsCore {
             let st = await pipeline.ttsManager.speak(text)
             return ["startedAtMs": startedAt, "doneAtMs": st.completedAtMs, "spokeMs": st.spokeMs, "audioMs": st.audioMs, "sourceAudibleMs": st.sourceAudibleMs,
                     "speed": st.speed, "chunks": st.chunks, "outputUpdates": st.outputUpdates, "outputHz": st.outputHz,
-                    "expectedSpokeMs": st.sourceAudibleMs / max(st.speed, 0.01), "error": pipeline.ttsManager.error ?? NSNull()]
+                    "expectedSpokeMs": st.sourceAudibleMs / max(st.speed, 0.01), "error": pipeline.ttsManager.error ?? ""]
         }
         // AU02/S05: voice name / speed through the real settings + Voice tab path (persisted, applied live). An unknown
         // voice is an error and never downloads; a known voice that is not on disk needs `download: true`.
