@@ -37,8 +37,11 @@ wait
 for n in "${serial[@]:-}"; do [ -n "$n" ] && run "$n"; done
 fail=0
 for f in "$RC"/*; do n="$(basename "$f")"; case "$n" in *.secs) continue ;; esac; secs="$(cat "$RC/$n.secs" 2>/dev/null)s"
+  # build/failed-checks (this worktree) lists every check whose latest iPhone run failed; lane.sh integrate refuses
+  # to merge while it is non-empty, whoever "caused" the failure.
+  touch build/failed-checks; grep -vx "$n" build/failed-checks > build/failed-checks.tmp || true; mv build/failed-checks.tmp build/failed-checks
   if [ "$(cat "$f")" = 0 ]; then python3 scripts/checks.py record ${rec[@]+"${rec[@]}"} "val:$n" >/dev/null; echo "PASS $n ($mode, $secs)"
-  else echo "FAIL $n ($secs, log: build/evidence/validation-runs/$n.log)"; tail -5 "build/evidence/validation-runs/$n.log" | sed 's/^/    /'; fail=1; fi
+  else [ $mode = sim ] || echo "$n" >> build/failed-checks; echo "FAIL $n ($secs, log: build/evidence/validation-runs/$n.log)"; tail -5 "build/evidence/validation-runs/$n.log" | sed 's/^/    /'; fail=1; fi
 done
 rm -rf "$RC"
 exit $fail

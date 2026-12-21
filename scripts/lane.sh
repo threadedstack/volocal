@@ -20,6 +20,8 @@ case "$cmd" in
     for d in "$MAIN"/build/audio "$MAIN"/build/dev-models; do [ -d "$d" ] && mkdir -p "$WT/build" && cp -cR "$d" "$WT/build/" 2>/dev/null || true; done
     echo "$WT" ;;
   integrate)
+    # A failed check blocks the merge, no matter which lane's change broke it (user: never merge over a failure).
+    [ -s "$WT/build/failed-checks" ] && { echo "MERGE REFUSED: failing checks on the iPhone: $(tr '\n' ' ' < "$WT/build/failed-checks")- fix them in this lane and re-run"; exit 1; }
     until mkdir "$MAIN/build/merge.lock" 2>/dev/null; do sleep 3; done
     trap 'rm -rf "$MAIN/build/merge.lock"' EXIT
     git -C "$WT" rebase main || { git -C "$WT" rebase --abort; echo "REBASE CONFLICT: resolve in $WT (git rebase main), re-validate, then integrate again"; exit 1; }
