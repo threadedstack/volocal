@@ -190,6 +190,11 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
     /// `hooks.onBegan` fires in the same MainActor turn as the first scheduled buffer; `hooks.onAudible` when that
     /// audio starts to sound (M03). `voice` overrides the selected voice for this call (Preview).
     @discardableResult
+    func speak(_ text: String, waitForPlayback: Bool, epoch: Int?, hooks: SegmentHooks) async -> SpokenStats {
+        await speak(text, waitForPlayback: waitForPlayback, epoch: epoch, hooks: hooks, voice: nil)
+    }
+
+    @discardableResult
     func speak(_ rawText: String, waitForPlayback: Bool = true, epoch: Int? = nil, hooks: SegmentHooks = SegmentHooks(), voice voiceOverride: String? = nil) async -> SpokenStats {
         // PocketTTS gets simplified text (curly quotes, dashes, emoji, markdown); the transcript keeps the original.
         let text = TTSText.normalize(rawText)

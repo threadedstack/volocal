@@ -247,8 +247,9 @@ final class AudibleHookTests: XCTestCase {
         let t0 = CFAbsoluteTimeGetCurrent()
         func mark(_ k: String) { times[k] = CFAbsoluteTimeGetCurrent() - t0 }
 
-        // Segment A: synthesis running, 0.3 s is below the 0.5 s hold target, so the player does not run yet.
+        // Segment A: synthesis running slower than real time (lead target 2 s), 0.3 s is below it, so the player does not run yet.
         engine.setGenerationActive(true)
+        engine.setSynthesisOutlook(remaining: 2, rate: 0.5)
         let leadA = engine.leadSeconds, playingA = engine.isPlayerRunning
         engine.scheduleTTSBuffer(tone(0.3, rate: sr))
         XCTAssertFalse(engine.isPlayerRunning, "held until the lead target or the end of synthesis")
