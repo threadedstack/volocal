@@ -4,9 +4,9 @@ import Foundation
 ///
 /// Why: the LLM decodes far faster than speech is spoken, and its decode steps compete with CoreML synthesis for the
 /// CPU/SoC. Synthesis is slower while it decodes (rateBusy < rateIdle), and once synthesis is slower than real time
-/// every second of decode time becomes a second of silence for the listener. So whenever synthesis has work and the
-/// audio already queued is short, the LLM waits; it resumes when synthesis is idle (waiting for the next sentence) or
-/// the queue holds enough audio to cover a few decode steps.
+/// every second of decode time becomes a second of silence for the listener. So whenever a sentence is already
+/// waiting behind the one in synthesis and the audio queued is short, the LLM waits. It decodes until it is one
+/// sentence ahead (synthesis never idles for text) and whenever the queue holds enough audio to cover decode steps.
 enum SpeechPriority {
     /// Queued audio (playback seconds) that covers LLM work done while synthesis is idle.
     static let comfortLead = 6.0
@@ -21,8 +21,8 @@ enum SpeechPriority {
     }
 
     /// True when the LLM must pause before decoding the next token.
-    static func llmShouldYield(synthesisPending: Bool, leadSeconds: Double, contended: Bool) -> Bool {
-        contended && synthesisPending && leadSeconds < comfortLead
+    static func llmShouldYield(sentenceWaiting: Bool, leadSeconds: Double, contended: Bool) -> Bool {
+        contended && sentenceWaiting && leadSeconds < comfortLead
     }
 
     /// Waits while `shouldYield()` holds (polling), at most `maxYieldSeconds`. Returns the seconds waited.
