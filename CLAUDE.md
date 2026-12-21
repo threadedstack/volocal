@@ -39,6 +39,7 @@
 
 ## Merge rule (from the user, 2026-12-21)
 - Every new feature ships with its own checks (tests/validation for that feature), and every check relevant to it must pass on the iPhone before it merges. A failing check blocks the merge (`lane.sh integrate` enforces it).
+- **Batches: a failing item is dropped, the rest merges.** Finished items are validated together in one iPhone session. If an item's check fails, that item is taken out of the batch and everything that passed merges right away; the dropped item is fixed in app code and joins the next batch. One failure never holds back the others.
 - **A failing check gets fixed, and it gets fixed in the app code.** Blocking the merge isn't the end of it: find why the app fails the check and change the app until it really passes. Never make a check pass by loosening, rewording or deleting it. This holds whoever's change exposed the failure. (p01, r01 and f04 were deleted on 2026-12-21 and are being restored and fixed.)
 
 ## Run only what changed (from the user)
