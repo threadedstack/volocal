@@ -17,6 +17,7 @@ enum HarnessCommands {
         HarnessCommandsSampling.install(pipeline: pipeline)
         HarnessCommandsCatalog.install()
         HarnessCommandsHF.install()
+        HarnessCommandsDownload.install()
         HarnessCommandsLLM.install(pipeline: pipeline)
         HarnessCommandsPersona.install(pipeline: pipeline)
         HarnessCommandsFace.install(pipeline: pipeline)
@@ -75,7 +76,8 @@ enum HarnessCommands {
         h.registerState("settings") { SettingsStore.shared.json() }
 
         h.registerState("models") {
-            var out: [String: Any] = ["allReady": modelManager.allModelsReady]
+            var out: [String: Any] = ["allReady": modelManager.allModelsReady,
+                                      "downloads": ModelDownloader.shared.downloads.map(\.json)]
             for (type, state) in modelManager.modelStates {
                 out[type.rawValue] = String(describing: state)
             }

@@ -330,6 +330,7 @@ final class PersonaStore: ObservableObject {
     nonisolated static func resolveModelOnDisk(_ id: String) -> String? {
         let fm = FileManager.default
         if id.hasPrefix("/") { return fm.fileExists(atPath: id) ? id : nil }
+        if let p = ModelFileStore.shared.locate(file: id), id.hasSuffix(".gguf") { return p }
         let dir = ModelRegistry.modelsDirectory
         for c in [dir.appendingPathComponent(id), dir.appendingPathComponent("dev").appendingPathComponent(id),
                   dir.appendingPathComponent("dev").appendingPathComponent((id as NSString).lastPathComponent)] {

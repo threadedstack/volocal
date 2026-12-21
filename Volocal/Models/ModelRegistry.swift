@@ -62,12 +62,6 @@ enum ModelRegistry {
         return dir
     }
 
-    static var llmModelPath: String? {
-        let path = modelsDirectory.appendingPathComponent(llmFilename).path
-        guard FileManager.default.fileExists(atPath: path),
-              let attrs = try? FileManager.default.attributesOfItem(atPath: path),
-              let size = attrs[.size] as? UInt64,
-              size > 1024 else { return nil }
-        return path
-    }
+    /// The default LLM on disk: `hf/<author>/<repo>/<file>` (D03), else the legacy flat `models/<file>`.
+    static var llmModelPath: String? { ModelFileStore.shared.locate(file: llmFilename) }
 }

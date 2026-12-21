@@ -12,6 +12,16 @@ struct VolocalApp: App {
         // `-VolocalOffline 1`: in-process network kill from process start (offline-first proof).
         OfflineGuard.shared.configureFromLaunchArguments()
         #endif
+        // D03: a download that was running when the app was killed continues from its `.part`.
+        if !Self.runningUnderTests { ModelDownloader.shared.resumeInterrupted() }
+    }
+
+    private static var runningUnderTests: Bool {
+        #if DEBUG
+        return Harness.isTestHost
+        #else
+        return false
+        #endif
     }
 
     private var isTestHost: Bool {
@@ -72,6 +82,7 @@ struct VolocalApp: App {
         }
         .onChange(of: scenePhase) { _, newPhase in
             SceneTracker.shared.handle(newPhase)
+            ModelDownloader.shared.setAppActive(newPhase == .active)
             switch newPhase {
             case .active:
                 metrics.startMonitoring()
