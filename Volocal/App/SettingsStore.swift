@@ -64,10 +64,10 @@ struct LLMConfig: Codable, Equatable, Sendable {
 struct VoiceSettings: Codable, Equatable, Sendable {
     var voiceName = "alba"
     var speed = 1.0
-    var eouDebounceMs = 300
+    var eouDebounceMs = 640
 
     static let speedRange = SharedAudioEngine.rateRange
-    static let eouRange = 150...1200
+    static let eouRange = 100...3000
 
     init() {}
     init(from decoder: Decoder) throws {
@@ -75,7 +75,7 @@ struct VoiceSettings: Codable, Equatable, Sendable {
         let d = VoiceSettings()
         voiceName = c.lenient(String.self, .voiceName, d.voiceName)
         speed = c.lenient(Double.self, .speed, d.speed)
-        eouDebounceMs = min(max(c.lenient(Int.self, .eouDebounceMs, d.eouDebounceMs), Self.eouRange.lowerBound), Self.eouRange.upperBound)
+        eouDebounceMs = c.lenient(Int.self, .eouDebounceMs, d.eouDebounceMs)
     }
     private enum CodingKeys: String, CodingKey { case voiceName, speed, eouDebounceMs }
 }
@@ -202,7 +202,7 @@ extension KeyedDecodingContainer {
 
 /// Exactly what `settings.json` holds. Secrets are not in here.
 struct SettingsDocument: Codable, Equatable, Sendable {
-    static let currentSchemaVersion = 2
+    static let currentSchemaVersion = 1
 
     var schemaVersion = SettingsDocument.currentSchemaVersion
     var llm = LLMConfig()
@@ -256,24 +256,12 @@ enum SettingsMigration {
         while v < SettingsDocument.currentSchemaVersion {
             switch v {
             case 0: obj = v0ToV1(obj)
-            case 1: obj = v1ToV2(obj)
             default: break
             }
             v += 1
             obj["schemaVersion"] = v
         }
         return (obj, from)
-    }
-
-    /// v1 -> v2 (S05): the end-of-utterance debounce is now applied. v1 stored an unapplied default of 640 ms while the
-    /// recognizer ran at 300 ms, so that stored default becomes the 300 ms the app actually used.
-    private static func v1ToV2(_ o: [String: Any]) -> [String: Any] {
-        var out = o
-        if var voice = o["voice"] as? [String: Any], (voice["eouDebounceMs"] as? Int) == 640 {
-            voice["eouDebounceMs"] = 300
-            out["voice"] = voice
-        }
-        return out
     }
 
     /// v0 (pre-versioned prototype): flat top-level keys `accent`, `voice`, `speed`, `model`, `persona`.
@@ -504,8 +492,6 @@ final class SettingsStore: ObservableObject {
 
     /// Live TTS speed hook installed by `apply(to:)`.
     var speedObserver: ((Double) -> Void)?
-    /// Live end-of-utterance hook installed by `apply(to:)` (S05).
-    var eouObserver: ((Int) -> Void)?
 
     // MARK: Applying to the pipeline
 
@@ -519,9 +505,6 @@ final class SettingsStore: ObservableObject {
         pipeline.ttsManager.selectedVoice = voice.voiceName
         pipeline.ttsManager.speed = voice.speed
         speedObserver = { [weak pipeline] speed in pipeline?.ttsManager.speed = speed }
-        Task { await pipeline.sttManager.setEouDebounce(voice.eouDebounceMs) }
-        eouObserver = { [weak pipeline] ms in if let stt = pipeline?.sttManager { Task { await stt.setEouDebounce(ms) } } }
-        VoiceController.shared.attach(tts: pipeline.ttsManager, stt: pipeline.sttManager)
         logger.info("[settings] applied model=\(id) ctx=\(contextParams(forModelID: id) != nil) sampling=\(sampling(forModelID: id) != nil) voice=\(voice.voiceName)")
     }
 
@@ -576,9 +559,8 @@ final class SettingsStore: ObservableObject {
             voice.speed = n
             speedObserver?(n)
         case "voice.eouDebounceMs":
-            let n = Int(try num()); guard VoiceSettings.eouRange.contains(n) else { throw bad("150...1200") }
+            let n = Int(try num()); guard VoiceSettings.eouRange.contains(n) else { throw bad("100...3000") }
             voice.eouDebounceMs = n
-            eouObserver?(n)
         case "face.accentHex":
             let s = try str()
             guard Self.isValidHex(s) else { throw bad("#RRGGBB") }
