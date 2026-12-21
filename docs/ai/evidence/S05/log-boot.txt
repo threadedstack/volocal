@@ -1,0 +1,62 @@
+2026-12-21T18:18:18.072Z [thermal] [thermal] state=serious fps=20 nctx=0 src=init system=serious maxTokens=96 threads=1 serial=true cooldown_ms=1500 vad=true dim=0.35
+2026-12-21T18:18:18.083Z [prompt] [prompt] composed persona=Default chars=803
+2026-12-21T18:18:18.100Z [ui] [ui] scene inactive
+2026-12-21T18:18:18.100Z [tts] [tts] become_active
+2026-12-21T18:18:18.121Z [settings] [settings] loaded v=2 migratedFrom=none path=settings.json apiKeySet=false
+2026-12-21T18:18:18.122Z [persona] [persona] loaded count=1 active=Default
+2026-12-21T18:18:18.122Z [harness] [harness] started launch=20261221-111818-4f4a root=/var/mobile/Containers/Data/Application/8C9DA294-10C4-4CA0-B8E6-4931D5D685DF/Documents/harness
+2026-12-21T18:18:18.134Z [settings] [settings] applied model=Qwen_Qwen3.5-2B-Q4_K_S.gguf ctx=false sampling=false voice=marius
+2026-12-21T18:18:18.135Z [prompt] [prompt] composed persona=Default chars=803
+2026-12-21T18:18:18.135Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,dist temp=0.7 topK=40 topP=0.95 minP=0.05 seed=-1 maxTokens=160 thinkBudget=512
+2026-12-21T18:18:18.135Z [persona] [persona] applied name=Default tokens=73 truncated=false overrides=false model=none
+2026-12-21T18:18:18.136Z [settings] [settings] sentinel begin model=Qwen_Qwen3.5-2B-Q4_K_S.gguf staleLaunches=0
+2026-12-21T18:18:18.139Z [audio] [audio] mic permission=granted
+2026-12-21T18:18:18.147Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-21T18:18:18.170Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-21T18:18:18.170Z [audio] [audio.out] tap installed rate=44100 hint=1470
+2026-12-21T18:18:18.242Z [audio] [audio] restart count=0 reason=start running=true aecActive=false inputRate=0 ioBufferMs=10.0
+2026-12-21T18:18:18.242Z [audio] [audio] SharedAudioEngine started (TTS ready)
+2026-12-21T18:18:18.242Z [metrics] [STT (Parakeet EOU)] loading... snapshot: 12.8 MB
+2026-12-21T18:18:18.264Z [stt] [stt] eou debounce=900ms
+2026-12-21T18:18:18.264Z [audio] [audio] route notification reason=3 (no recovery needed)
+2026-12-21T18:18:18.275Z [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/8C9DA294-10C4-4CA0-B8E6-4931D5D685DF/Documents/models/parakeet-eou-streaming/320ms...
+2026-12-21T18:18:18.440Z [ui] [ui] scene active backgroundCount=19 foregroundCount=19
+2026-12-21T18:18:18.442Z [tts] [tts] become_active
+2026-12-21T18:18:18.957Z [harness] [harness] cmd id=c179787709815290 cmd=wait_ready t=184278222.3
+2026-12-21T18:18:26.692Z [stt] [stt] eou debounce=900ms
+2026-12-21T18:18:26.692Z [stt] Parakeet EOU ready
+2026-12-21T18:18:26.692Z [mem] [mem] component=stt delta_mb=150.8 footprint_mb=163.6
+2026-12-21T18:18:26.692Z [metrics] [STT (Parakeet EOU)] loaded. delta: 108.4 MB, total app: 163.6 MB
+2026-12-21T18:18:29.952Z [tts] [tts] voice fallback persisted=marius using=alba (not on disk)
+2026-12-21T18:18:29.953Z [tts] TTS warmup: running dummy generation...
+2026-12-21T18:18:30.287Z [tts] [tts] voice=alba loaded ms=334
+2026-12-21T18:18:30.287Z [tts] TTS warmup done
+2026-12-21T18:18:30.287Z [mem] [mem] component=tts delta_mb=135.0 footprint_mb=298.6
+2026-12-21T18:18:30.288Z [metrics] [LLM (llama.cpp)] loading... snapshot: 298.6 MB
+2026-12-21T18:18:30.722Z [sentinel] [sentinel] clean launch=82
+2026-12-21T18:18:30.731Z [sentinel] [sentinel] begin op=loading path=Qwen_Qwen3.5-2B-Q4_K_S.gguf
+2026-12-21T18:18:31.600Z [llm] [llm.local] ctx n_ctx=2048 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=43.7
+2026-12-21T18:18:31.605Z [gguf] [gguf] template selected id=gguf source=jinja rejected=[] markers=2
+2026-12-21T18:18:31.605Z [gguf] [gguf] think derived kwarg=enable_thinking off_tail="\n</think>\n\n" on_tail=""
+2026-12-21T18:18:31.606Z [llm] [tmpl] auto id=gguf source=jinja ok=true thinking_policy=templateKwarg("enable_thinking")
+2026-12-21T18:18:32.401Z [llm] [mem] est=128.7 actual=147.0 err=-12.5% arch=qwen35 n_ctx=2048 n_ubatch=128 init_mb=43.7 weights_mb=1255.7
+2026-12-21T18:18:32.404Z [llm] [llm.local] load ms=1318 footprint=463 arch=qwen35 recurrent=true prefix_reuse=false contexts=1
+2026-12-21T18:18:32.405Z [llm] [model] load id=Qwen_Qwen3.5-2B-Q4_K_S.gguf ms=2116 via=load size_mb=1255.7
+2026-12-21T18:18:32.405Z [mem] [mem] component=llm delta_mb=170.2 footprint_mb=468.8
+2026-12-21T18:18:32.413Z [llm] [prompt] tokens=192 instr_tokens=146
+2026-12-21T18:18:32.414Z [metrics] [LLM (llama.cpp)] loaded. delta: 170.2 MB, total app: 468.8 MB
+2026-12-21T18:18:32.414Z [pipeline] [mem] boot_order=stt,tts,llm coreml_first=true
+2026-12-21T18:18:32.414Z [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1255.7
+2026-12-21T18:18:32.433Z [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=468.9 footprint_mb=468.8 available_mb=3627.2
+2026-12-21T18:18:32.437Z [settings] [settings] sentinel cleared
+2026-12-21T18:18:32.459Z [prompt] [prompt] composed persona=Default chars=803
+2026-12-21T18:18:32.459Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,dist temp=0.7 topK=40 topP=0.95 minP=0.05 seed=-1 maxTokens=160 thinkBudget=512
+2026-12-21T18:18:32.460Z [persona] [persona] applied name=Default tokens=45 truncated=false overrides=false model=none
+2026-12-21T18:18:32.531Z [ui] [ui] keepAwake=on
+2026-12-21T18:18:32.563Z [harness] [harness] done id=c179787709815290 cmd=wait_ready ok=true ms=13606.0
+2026-12-21T18:18:33.275Z [harness] [harness] cmd id=c17978771129016 cmd=set_thermal t=184292540.1
+2026-12-21T18:18:33.275Z [thermal] [thermal] state=nominal fps=60 nctx=2048 src=forced system=serious maxTokens=- threads=- serial=false cooldown_ms=0 vad=false dim=-
+2026-12-21T18:18:33.276Z [harness] [harness] done id=c17978771129016 cmd=set_thermal ok=true ms=1.9
+2026-12-21T18:18:34.884Z [harness] [harness] cmd id=c179787711414633 cmd=state t=184294149.4
+2026-12-21T18:18:34.962Z [harness] [harness] done id=c179787711414633 cmd=state ok=true ms=78.6
+2026-12-21T18:18:36.484Z [harness] [harness] cmd id=c179787711512758 cmd=logs t=184295749.7

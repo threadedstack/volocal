@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 173756610.73841599,
-  "id" : "c17978665767222",
-  "launch" : "20261221-081730-c99f",
+  "endMs" : 183676311.89966601,
+  "id" : "c17978764965345",
+  "launch" : "20261221-110502-03fd",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -11,22 +11,22 @@
       "engineRunning" : true,
       "input" : 0,
       "inputCaptureActive" : true,
-      "inputTapCount" : 6943,
+      "inputTapCount" : 10885,
       "inputTapInstalled" : true,
       "isReconfiguring" : false,
       "isSpeaking" : true,
       "micPermission" : "granted",
       "needsRestart" : false,
-      "output" : 0.90822714567184448,
-      "playbackEpoch" : 4,
+      "output" : 0,
+      "playbackEpoch" : 15,
       "poolFormat" : "48000Hz\/1ch\/f32 x12x8192",
-      "queuedBuffers" : 30,
-      "restartCount" : 4,
+      "queuedBuffers" : 23,
+      "restartCount" : 8,
       "streamDrops" : 0
     },
     "barge" : {
       "aecActive" : true,
-      "bargeIns" : 0,
+      "bargeIns" : 1,
       "config" : {
         "graceMs" : 1000,
         "inputFloor" : 0.15000000596046448,
@@ -35,21 +35,21 @@
         "minWords" : 3,
         "outputWindowMs" : 350
       },
-      "echoRejects" : 0,
-      "gateRejects" : 56,
-      "inputPeak" : 0,
-      "lastBargeLatencyMs" : null,
-      "lastGateInput" : 0.60033857822418213,
-      "lastGateOutput" : 0.79832184314727783,
+      "echoRejects" : 5,
+      "gateRejects" : 84,
+      "inputPeak" : 0.69341033697128296,
+      "lastBargeLatencyMs" : 746.51896953582764,
+      "lastGateInput" : 0.980937659740448,
+      "lastGateOutput" : 0,
       "lastGateReject" : "level",
-      "lastGateThreshold" : 0.64832186698913574,
+      "lastGateThreshold" : 0.15000000596046448,
       "noUserExpected" : false,
-      "outputPeak" : 0.92670011520385742,
+      "outputPeak" : 0,
       "playerTapInstalled" : true,
       "selfInterrupts" : 0,
-      "sinceRestartMs" : 6711.3909721374512,
-      "sinceTTSStartMs" : 3414.9219989776611,
-      "tailKept" : 0
+      "sinceRestartMs" : 8802.7050495147705,
+      "sinceTTSStartMs" : 2763.9780044555664,
+      "tailKept" : 3
     },
     "device" : {
       "chip" : "A15",
@@ -62,14 +62,14 @@
     "face" : {
       "accent" : "#4FC3F7",
       "current" : {
-        "browY" : 0.5,
-        "eyeH" : 1.2999999523162842,
-        "glow" : 1.2000000476837158,
+        "browY" : 0.10000000149011612,
+        "eyeH" : 0.89999997615814209,
+        "glow" : 0.80000001192092896,
         "lidTilt" : 0,
-        "mouthCurve" : 0.80000001192092896,
-        "mouthOpen" : 0.5,
-        "tintB" : 0.60000002384185791,
-        "tintG" : 0.89999997615814209,
+        "mouthCurve" : 0.60000002384185791,
+        "mouthOpen" : 0.10000000149011612,
+        "tintB" : 0.89999997615814209,
+        "tintG" : 1,
         "tintR" : 1,
         "upperLid" : 0
       },
@@ -78,7 +78,7 @@
         "blush" : 0,
         "hearts" : 0,
         "question" : 0,
-        "sparkles" : 0.60000002384185791,
+        "sparkles" : 0,
         "sweat" : 0,
         "tears" : 0,
         "zzz" : 0
@@ -86,7 +86,7 @@
       "extrasOff" : false,
       "frozen" : false,
       "intensity" : 2,
-      "mood" : "excited"
+      "mood" : "happy"
     },
     "fetch" : {
       "active" : [
@@ -151,7 +151,7 @@
         "consecutive" : {
 
         },
-        "launches" : 40,
+        "launches" : 80,
         "pending" : {
 
         },
@@ -161,8 +161,8 @@
       }
     },
     "launch" : {
-      "config" : "Debug",
-      "id" : "20261221-081730-c99f",
+      "config" : "Perf",
+      "id" : "20261221-110502-03fd",
       "inflight" : [
         "state"
       ],
@@ -170,33 +170,33 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261221-081730-c99f.log",
-        "linesWritten" : 270,
+        "file" : "20261221-110502-03fd.log",
+        "linesWritten" : 397,
         "pending" : 0
       },
       "offline" : false,
       "pendingOutbox" : 0,
       "pump" : {
-        "accepted" : 24,
+        "accepted" : 25,
         "duplicates" : 0,
         "jobsHeld" : 0,
         "jobsRunning" : 0,
         "mainBlocked" : false,
-        "mainTickAgeMs" : 41.956084012985229,
-        "monoMs" : 173756610.53075001,
+        "mainTickAgeMs" : 187.02974998950958,
+        "monoMs" : 183676310.34020799,
         "queued" : [
 
         ],
         "seenCapacity" : 1024,
-        "seenIDs" : 24,
-        "started" : 24
+        "seenIDs" : 25,
+        "started" : 25
       },
       "testHost" : false
     },
     "llm" : {
       "activeRoute" : "local",
       "autoTemplate" : true,
-      "backend" : "remote",
+      "backend" : "local",
       "backendReady" : true,
       "context" : {
         "cacheTypeK" : "f16",
@@ -231,38 +231,40 @@
         "maxTurns" : 6,
         "slackTurns" : 2
       },
-      "isGenerating" : false,
+      "isGenerating" : true,
       "isInactive" : false,
       "isModelLoaded" : true,
-      "lastLoadFootprintMB" : 458,
-      "lastLoadMs" : 2568.6520338058472,
-      "lastPromptChars" : 0,
-      "lastPromptHash" : "1505",
-      "lastPromptTail" : "",
-      "lastReason" : "",
+      "lastLoadFootprintMB" : 457.89999999999998,
+      "lastLoadMs" : 2549.004077911377,
+      "lastPromptChars" : 1025,
+      "lastPromptHash" : "6965bfede11aa6af",
+      "lastPromptTail" : "m_end|>\n<|im_start|>user\nTell me a story about a lighthouse keeper and a storm in exactly ten short sentences, each under 15 words, then stop.<|im_end|>\n<|im_start|>assistant\n<think>\n\n<\/think>\n\n[mood:",
+      "lastReason" : "eog",
       "lastResignIdle" : true,
       "lastResignWaitMs" : 0,
       "lastStopMatched" : "",
       "lastTemplateRenderFailure" : "",
       "lastThinkStripped" : 0,
-      "lastTokenCount" : 0,
-      "lastTurnID" : 0,
+      "lastTokenCount" : 21,
+      "lastTurnID" : 17,
       "liveContexts" : 1,
       "loadedModel" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
       "loadState" : "ready:Qwen_Qwen3.5-2B-Q4_K_S.gguf",
       "maxTokens" : 160,
       "measuredResident" : {
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 6,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 53.700000000000003,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 4.2000000000000002,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 44,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=false" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=false" : 0,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=true" : 19.300000000000001,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=false" : 0,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
-        "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 0.69999999999999996,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 19.300000000000001,
+        "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 53.100000000000001,
+        "models\/local\/stories260K.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 1.3999999999999999,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 4.2000000000000002,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 0,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 45.700000000000003,
@@ -276,24 +278,54 @@
       },
       "peakLiveContexts" : 1,
       "prefix" : {
-        "historyKept" : 0,
-        "lastTTFTms" : 0,
+        "historyKept" : 1,
+        "lastMode" : "checkpoint",
+        "lastReused" : 200,
+        "lastTotal" : 240,
+        "lastTTFTms" : 137.68208026885986,
         "recurrent" : true,
         "reuseEnabled" : true,
         "supportsPrefixReuse" : false,
         "turns" : [
-
+          {
+            "historyKept" : 1,
+            "mode" : "full",
+            "prefillMs" : 679.72445900000002,
+            "reused" : 0,
+            "total" : 232,
+            "ttftMs" : 833.19807052612305,
+            "turn" : 1
+          },
+          {
+            "historyKept" : 1,
+            "mode" : "checkpoint",
+            "prefillMs" : 3.6560000000000001,
+            "reused" : 200,
+            "total" : 213,
+            "ttftMs" : 143.46706867218018,
+            "turn" : 11
+          },
+          {
+            "historyKept" : 1,
+            "mode" : "checkpoint",
+            "prefillMs" : 2.2017910000000001,
+            "reused" : 200,
+            "total" : 213,
+            "ttftMs" : 136.86299324035645,
+            "turn" : 14
+          },
+          {
+            "historyKept" : 1,
+            "mode" : "checkpoint",
+            "prefillMs" : 2.2344580000000001,
+            "reused" : 200,
+            "total" : 213,
+            "ttftMs" : 137.68208026885986,
+            "turn" : 17
+          }
         ]
       },
-      "remote" : {
-        "connectMs" : 143,
-        "maxGapMs" : 103,
-        "outcome" : "ok",
-        "reasoningDeltas" : 0,
-        "requests" : 3,
-        "tokens" : 105,
-        "ttftMs" : 162
-      },
+      "remote" : null,
       "resignCount" : 0,
       "sampling" : {
         "chain" : "penalties,top_k,top_p,min_p,temp,dist",
@@ -327,14 +359,14 @@
       "templateSource" : "jinja",
       "templateVerified" : true,
       "thinking" : "off",
-      "tokensPerSecond" : 0
+      "tokensPerSecond" : 13.080575578458014
     },
     "localModels" : {
-      "freeBytes" : 52089662522,
+      "freeBytes" : 50958511462,
       "importing" : false,
       "models" : [
         {
-          "addedAt" : 1797865751.0843949,
+          "addedAt" : 1797867322.278537,
           "displayName" : "Gemma 3 1B",
           "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
           "meta" : {
@@ -380,40 +412,40 @@
       "totalBytes" : 2133755232
     },
     "memory" : {
-      "availableMB" : 3442.6999999999998,
+      "availableMB" : 3411.1999999999998,
       "bootCeilingMB" : 4096,
       "bootOrder" : [
         "stt",
         "tts",
         "llm"
       ],
-      "bootPeakMB" : 467.5,
+      "bootPeakMB" : 457.89999999999998,
       "bootPeakPass" : true,
-      "bootPeakPctOfCeiling" : 11.4,
+      "bootPeakPctOfCeiling" : 11.199999999999999,
       "ceilingMB" : 4096,
       "components" : {
-        "llm" : 140.80000000000001,
-        "stt" : 160.5,
-        "tts" : 139.90000000000001
+        "llm" : 121.59999999999999,
+        "stt" : 155.40000000000001,
+        "tts" : 155.40000000000001
       },
       "coreMLFirst" : true,
       "entitled" : true,
-      "footprintMB" : 653.29999999999995,
-      "llmCheckpointMB" : 0,
+      "footprintMB" : 684.79999999999995,
+      "llmCheckpointMB" : 21.600000000000001,
       "llmModelSizeMB" : 1255.7,
       "noLLMCeilingMB" : 4096,
       "physicalMemoryMB" : 5639.8999999999996
     },
     "metrics" : {
       "components" : {
-        "LLM (llama.cpp)" : 144.82915496826172,
-        "STT (Parakeet EOU)" : 139.82846832275391,
-        "TTS (PocketTTS)" : 29.015647888183594
+        "LLM (llama.cpp)" : 125.62602996826172,
+        "STT (Parakeet EOU)" : 102.00020599365234,
+        "TTS (PocketTTS)" : 35.703147888183594
       },
-      "cpuPercent" : 253.40000000000001,
-      "gpuMemoryMB" : 1401.1875,
-      "memoryMB" : 653.33193969726562,
-      "thermal" : "Fair"
+      "cpuPercent" : 222.89999999999998,
+      "gpuMemoryMB" : 1404.140625,
+      "memoryMB" : 684.76943969726562,
+      "thermal" : "Serious"
     },
     "models" : {
       "allReady" : true,
@@ -475,51 +507,40 @@
       "saveError" : null
     },
     "pipeline" : {
-      "currentMood" : "excited:2",
-      "currentResponse" : "",
+      "currentMood" : "happy:2",
+      "currentResponse" : "I must tell you a tale of a lonely keeper and a violent storm.\n[reading] He stood on the rock, watching the waves crash against his stone home.\nThe storm raged like a wild beast, shaking the very foundations of the tower.\nNo light could ever shine through such a chaotic and terrifying dark.",
       "currentTranscript" : "Tell me a story about a lighthouse keeper and a storm in exactly ten short sentences, each under 15 words, then stop.",
       "error" : "",
       "history" : [
         {
           "role" : "user",
           "text" : "Tell me a story about a lighthouse keeper and a storm in exactly ten short sentences, each under 15 words, then stop."
-        },
-        {
-          "role" : "assistant",
-          "text" : "The lighthouse keeper stayed awake through the storm. The sea rose, but the light stayed steady. The crew tried to fix the roof, but it collapsed. The storm grew worse, but the light guided ships safely. The keeper felt relieved when the rain stopped. The crew returned with damaged equipment. The keeper took a break and drank hot tea. The storm faded, and the sea calmed. The keeper smiled, knowing he saved lives. The story ends with the lighthouse shining brightly."
         }
       ],
       "isReady" : true,
-      "lastAssistant" : "The lighthouse keeper stayed awake through the storm. The sea rose, but the light stayed steady. The crew tried to fix the roof, but it collapsed. The storm grew worse, but the light guided ships safely. The keeper felt relieved when the rain stopped. The crew returned with damaged equipment. The keeper took a break and drank hot tea. The storm faded, and the sea calmed. The keeper smiled, knowing he saved lives. The story ends with the lighthouse shining brightly.",
-      "lastAssistantRaw" : "[mood:excited:2]The lighthouse keeper stayed awake through the storm. The sea rose, but the light stayed steady. The crew tried to fix the roof, but it collapsed. The storm grew worse, but the light guided ships safely. The keeper felt relieved when the rain stopped. The crew returned with damaged equipment. The keeper took a break and drank hot tea. The storm faded, and the sea calmed. The keeper smiled, knowing he saved lives. The story ends with the lighthouse shining brightly.",
-      "lastRawStream" : "[mood:excited] The lighthouse keeper stayed awake through the storm. The sea rose, but the light stayed steady. The crew tried to fix the roof, but it collapsed. The storm grew worse, but the light guided ships safely. The keeper felt relieved when the rain stopped. The crew returned with damaged equipment. The keeper took a break and drank hot tea. The storm faded, and the sea calmed. The keeper smiled, knowing he saved lives. The story ends with the lighthouse shining brightly.",
-      "lastTTSInput" : "The sea rose, but the light stayed steady.",
+      "lastAssistant" : "",
+      "lastAssistantRaw" : "",
+      "lastRawStream" : "[mood: curious] I must tell you a tale of a lonely keeper and a violent storm.\n[reading] He stood on the rock, watching the waves crash against his stone home.\n[mood: tired] The storm raged like a wild beast, shaking the very foundations of the tower.\n[sad] No light could ever shine through such a chaotic and terrifying dark.\n[mood: embarrassed",
+      "lastTTSInput" : "I must tell you a tale of a lonely keeper and a violent storm.\nreading He stood on the rock, watching the waves crash against his stone home.",
       "loadingStatus" : "",
-      "moodEvents" : 3,
+      "moodEvents" : 10,
       "moodFires" : [
-        {
-          "atMs" : 173753335.598791,
-          "mood" : "excited:2",
-          "reason" : "playback",
-          "seg" : 0
-        }
+
       ],
       "moodLog" : [
-        "excited@2 seg=0"
+        "curious@2 seg=0",
+        "tired@2 seg=1",
+        "sad@2 seg=2"
       ],
       "partialTranscript" : "",
       "replacementCharCount" : 0,
       "segmentsBegan" : [
         {
-          "atMs" : 173753191.23470801,
+          "atMs" : 183673428.673208,
           "seg" : 0
-        },
-        {
-          "atMs" : 173755063.56575,
-          "seg" : 1
         }
       ],
-      "segmentsBegun" : 2,
+      "segmentsBegun" : 1,
       "state" : "speaking"
     },
     "settings" : {
@@ -539,7 +560,7 @@
 
       },
       "debug" : {
-        "moodPrefill" : false,
+        "moodPrefill" : true,
         "sleepScale" : 1
       },
       "face" : {
@@ -553,7 +574,7 @@
       "lastSaveError" : null,
       "llm" : {
         "localModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "mode" : "remoteOnly",
+        "mode" : "localOnly",
         "remote" : {
           "baseURL" : "http:\/\/100.119.72.125:8080\/v1",
           "modelName" : "local",
@@ -588,9 +609,12 @@
       "samplingByModelID" : {
 
       },
-      "saveCount" : 7,
+      "saveCount" : 8,
       "schemaVersion" : 2,
-      "staleSentinelAtLaunch" : null,
+      "staleSentinelAtLaunch" : {
+        "modelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+        "staleLaunches" : 1
+      },
       "templateOverrideID" : "",
       "voice" : {
         "eouDebounceMs" : 300,
@@ -600,12 +624,12 @@
     },
     "stt" : {
       "aecActive" : true,
-      "dutyCycle" : 0.52000000000000002,
-      "gatedChunks" : 550,
-      "gatedProcessed" : 286,
-      "gateOpens" : 2,
+      "dutyCycle" : 0,
+      "gatedChunks" : 0,
+      "gatedProcessed" : 0,
+      "gateOpens" : 0,
       "listening" : true,
-      "ungatedChunks" : 0,
+      "ungatedChunks" : 987,
       "vadGateEnabled" : false,
       "vadGateWanted" : false
     },
@@ -615,47 +639,47 @@
       "chipMounted" : false,
       "dimBrightness" : null,
       "enabled" : true,
-      "faceFPS" : 30,
+      "faceFPS" : 60,
       "faceFPSIdle" : 24,
       "faceFPSSleepy" : 15,
       "faceIdle" : false,
-      "forced" : null,
-      "glow" : "simplified",
+      "forced" : "nominal",
+      "glow" : "full",
       "interTurnCooldownMs" : 0,
       "llmThreads" : null,
       "maxTokensCap" : null,
       "nctx" : 2048,
       "nctxChanged" : false,
-      "screenBrightness" : 0.5,
+      "screenBrightness" : 0.80000001192092896,
       "serializeTTSAndLLM" : false,
       "showGlyph" : false,
       "staleRecovered" : null,
-      "state" : "fair",
-      "systemState" : "fair",
+      "state" : "nominal",
+      "systemState" : "serious",
       "transitions" : [
         {
-          "atMs" : 173429415.4095,
+          "atMs" : 183482254.29933301,
           "fps" : 60,
           "source" : "init",
           "state" : "nominal"
         },
         {
-          "atMs" : 173454535.27629101,
+          "atMs" : 183509532.500916,
           "fps" : 30,
           "source" : "system",
           "state" : "fair"
         },
         {
-          "atMs" : 173469528.97291601,
+          "atMs" : 183524529.18733299,
           "fps" : 20,
           "source" : "system",
           "state" : "serious"
         },
         {
-          "atMs" : 173749541.137375,
-          "fps" : 30,
-          "source" : "system",
-          "state" : "fair"
+          "atMs" : 183543539.946125,
+          "fps" : 60,
+          "source" : "forced",
+          "state" : "nominal"
         }
       ],
       "vadGateActive" : false,
@@ -674,29 +698,28 @@
       "suppressedCount" : 0
     },
     "ui" : {
-      "backgroundCount" : 10,
-      "chip" : "Remote",
+      "backgroundCount" : 19,
+      "chip" : "Local",
       "drawerVisible" : false,
-      "foregroundCount" : 10,
+      "foregroundCount" : 19,
       "idleTimerDisabled" : true,
       "metricsVisible" : false,
       "route" : "ok",
       "screen" : "face",
       "settingsPresented" : false,
       "settingsTab" : null,
-      "statusDot" : false,
+      "statusDot" : true,
       "transcriptVisible" : false
     },
-    "uptime" : 327.14110994338989,
+    "uptime" : 193.8789039850235,
     "voice" : {
       "downloading" : [
 
       ],
-      "eouCount" : 0,
+      "eouCount" : 9,
       "eouDebounceMs" : 300,
       "onDisk" : [
         "alba",
-        "marius",
         "javert",
         "jean",
         "fantine",
@@ -710,5 +733,5 @@
       "speed" : 1
     }
   },
-  "startMs" : 173756580.60020801
+  "startMs" : 183676153.381708
 }

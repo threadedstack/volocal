@@ -1,8 +1,8 @@
 {
   "cmd" : "list_models",
-  "endMs" : 117326363.028833,
-  "id" : "c179781014629702",
-  "launch" : "20261220-164048-24db",
+  "endMs" : 181102278.64633301,
+  "id" : "c179787392231784",
+  "launch" : "20261221-102418-2343",
   "ok" : true,
   "result" : {
     "ceilingBytes" : 4294967296,
@@ -14,9 +14,20 @@
         "displayName" : "Qwen3.5 2B",
         "fit" : {
           "ceilingBytes" : 4294967296,
-          "needBytes" : 1727696992,
-          "ratio" : 0.40200000000000002,
-          "source" : "catalog-coarse",
+          "estimate" : {
+            "computeMB" : 39.299999999999997,
+            "fixedMB" : 13.4,
+            "footprintMB" : 97,
+            "kvMB" : 24,
+            "recurrentMB" : 20.300000000000001,
+            "source" : "anchored",
+            "totalMB" : 1363.2,
+            "weightsMB" : 1266.2
+          },
+          "needBytes" : 1429408864,
+          "othersBytes" : 0,
+          "ratio" : 0.33300000000000002,
+          "source" : "anchored",
           "verdict" : "fits"
         },
         "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf",
@@ -37,9 +48,20 @@
         "displayName" : "Qwen3.5 2B",
         "fit" : {
           "ceilingBytes" : 4294967296,
-          "needBytes" : 1796198496,
-          "ratio" : 0.41799999999999998,
-          "source" : "catalog-coarse",
+          "estimate" : {
+            "computeMB" : 39.299999999999997,
+            "fixedMB" : 13.4,
+            "footprintMB" : 97,
+            "kvMB" : 24,
+            "recurrentMB" : 20.300000000000001,
+            "source" : "anchored",
+            "totalMB" : 1428.5,
+            "weightsMB" : 1331.5
+          },
+          "needBytes" : 1497910368,
+          "othersBytes" : 0,
+          "ratio" : 0.34899999999999998,
+          "source" : "anchored",
           "verdict" : "fits"
         },
         "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_M.gguf",
@@ -59,9 +81,20 @@
         "displayName" : "Qwen3 1.7B",
         "fit" : {
           "ceilingBytes" : 4294967296,
-          "needBytes" : 1507409472,
-          "ratio" : 0.35099999999999998,
-          "source" : "catalog-coarse",
+          "estimate" : {
+            "computeMB" : 74.200000000000003,
+            "fixedMB" : 13.4,
+            "footprintMB" : 311.5,
+            "kvMB" : 224,
+            "recurrentMB" : 0,
+            "source" : "formula",
+            "totalMB" : 1367.5999999999999,
+            "weightsMB" : 1056.0999999999999
+          },
+          "needBytes" : 1434081728,
+          "othersBytes" : 0,
+          "ratio" : 0.33400000000000002,
+          "source" : "formula",
           "verdict" : "fits"
         },
         "id" : "unsloth\/Qwen3-1.7B-GGUF\/Qwen3-1.7B-Q4_K_M.gguf",
@@ -81,9 +114,20 @@
         "displayName" : "Gemma 3 1B",
         "fit" : {
           "ceilingBytes" : 4294967296,
-          "needBytes" : 1206058240,
-          "ratio" : 0.28100000000000003,
-          "source" : "catalog-coarse",
+          "estimate" : {
+            "computeMB" : 128,
+            "fixedMB" : 13.4,
+            "footprintMB" : 193.40000000000001,
+            "kvMB" : 52,
+            "recurrentMB" : 0,
+            "source" : "formula",
+            "totalMB" : 962.10000000000002,
+            "weightsMB" : 768.70000000000005
+          },
+          "needBytes" : 1008801920,
+          "othersBytes" : 0,
+          "ratio" : 0.23499999999999999,
+          "source" : "formula",
           "verdict" : "fits"
         },
         "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
@@ -103,9 +147,20 @@
         "displayName" : "Llama 3.2 1B",
         "fit" : {
           "ceilingBytes" : 4294967296,
-          "needBytes" : 1207694464,
-          "ratio" : 0.28100000000000003,
-          "source" : "catalog-coarse",
+          "estimate" : {
+            "computeMB" : 58.600000000000001,
+            "fixedMB" : 13.4,
+            "footprintMB" : 136,
+            "kvMB" : 64,
+            "recurrentMB" : 0,
+            "source" : "anchored",
+            "totalMB" : 906.29999999999995,
+            "weightsMB" : 770.29999999999995
+          },
+          "needBytes" : 950300800,
+          "othersBytes" : 0,
+          "ratio" : 0.221,
+          "source" : "anchored",
           "verdict" : "fits"
         },
         "id" : "bartowski\/Llama-3.2-1B-Instruct-GGUF\/Llama-3.2-1B-Instruct-Q4_K_M.gguf",
@@ -125,9 +180,20 @@
         "displayName" : "Llama 3.2 3B",
         "fit" : {
           "ceilingBytes" : 4294967296,
-          "needBytes" : 2419377696,
-          "ratio" : 0.56299999999999994,
-          "source" : "catalog-coarse",
+          "estimate" : {
+            "computeMB" : 125.3,
+            "fixedMB" : 13.4,
+            "footprintMB" : 362.60000000000002,
+            "kvMB" : 224,
+            "recurrentMB" : 0,
+            "source" : "formula",
+            "totalMB" : 2288.4000000000001,
+            "weightsMB" : 1925.8
+          },
+          "needBytes" : 2399592864,
+          "othersBytes" : 0,
+          "ratio" : 0.55900000000000005,
+          "source" : "formula",
           "verdict" : "fits"
         },
         "id" : "bartowski\/Llama-3.2-3B-Instruct-GGUF\/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
@@ -146,9 +212,20 @@
         "displayName" : "LFM2.5 2.6B",
         "fit" : {
           "ceilingBytes" : 4294967296,
-          "needBytes" : 2074455040,
-          "ratio" : 0.48299999999999998,
-          "source" : "catalog-coarse",
+          "estimate" : {
+            "computeMB" : 125,
+            "fixedMB" : 13.4,
+            "footprintMB" : 170.69999999999999,
+            "kvMB" : 32,
+            "recurrentMB" : 0.29999999999999999,
+            "source" : "formula",
+            "totalMB" : 1767.5999999999999,
+            "weightsMB" : 1596.9000000000001
+          },
+          "needBytes" : 1853441920,
+          "othersBytes" : 0,
+          "ratio" : 0.432,
+          "source" : "formula",
           "verdict" : "fits"
         },
         "id" : "LiquidAI\/LFM2.5-2.6B-GGUF\/LFM2.5-2.6B-Q4_K_M.gguf",
@@ -165,6 +242,56 @@
       }
     ],
     "identifier" : "iPhone14,3",
+    "local" : {
+      "freeBytes" : 53891978595,
+      "importing" : false,
+      "models" : [
+        {
+          "addedAt" : 1797867322.278537,
+          "displayName" : "Gemma 3 1B",
+          "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
+          "meta" : {
+            "arch" : "gemma3",
+            "hasTemplate" : true,
+            "name" : "Gemma 3 1b It",
+            "nCtxTrain" : 32768,
+            "nParams" : 999885952,
+            "paramsLabel" : "1.0B",
+            "tensorCount" : 340,
+            "version" : 3
+          },
+          "origin" : "preset",
+          "params" : 999885952,
+          "paramsLabel" : "1.0B",
+          "relativePath" : "hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
+          "sizeBytes" : 806058240,
+          "uiID" : "ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q4_K_M.gguf"
+        },
+        {
+          "addedAt" : 1797865751.0827169,
+          "displayName" : "Qwen3.5 2B",
+          "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+          "meta" : {
+            "arch" : "qwen35",
+            "hasTemplate" : true,
+            "name" : "Qwen3.5 2B",
+            "nCtxTrain" : 262144,
+            "nParams" : 1942653248,
+            "paramsLabel" : "1.9B",
+            "tensorCount" : 335,
+            "version" : 3
+          },
+          "origin" : "preset",
+          "params" : 1942653248,
+          "paramsLabel" : "1.9B",
+          "relativePath" : "hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+          "sizeBytes" : 1327696992,
+          "uiID" : "bartowski_Qwen_Qwen3.5-2B-GGUF_Qwen_Qwen3.5-2B-Q4_K_S.gguf"
+        }
+      ],
+      "partialBytes" : 0,
+      "totalBytes" : 2133755232
+    },
     "ramBand" : "4-6",
     "ramBytes" : 5913853952,
     "recommended" : [
@@ -172,9 +299,20 @@
         "displayName" : "Qwen3.5 2B",
         "fit" : {
           "ceilingBytes" : 4294967296,
-          "needBytes" : 1727696992,
-          "ratio" : 0.40200000000000002,
-          "source" : "catalog-coarse",
+          "estimate" : {
+            "computeMB" : 39.299999999999997,
+            "fixedMB" : 13.4,
+            "footprintMB" : 97,
+            "kvMB" : 24,
+            "recurrentMB" : 20.300000000000001,
+            "source" : "anchored",
+            "totalMB" : 1363.2,
+            "weightsMB" : 1266.2
+          },
+          "needBytes" : 1429408864,
+          "othersBytes" : 0,
+          "ratio" : 0.33300000000000002,
+          "source" : "anchored",
           "verdict" : "fits"
         },
         "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf",
@@ -195,9 +333,20 @@
         "displayName" : "Gemma 3 1B",
         "fit" : {
           "ceilingBytes" : 4294967296,
-          "needBytes" : 1206058240,
-          "ratio" : 0.28100000000000003,
-          "source" : "catalog-coarse",
+          "estimate" : {
+            "computeMB" : 128,
+            "fixedMB" : 13.4,
+            "footprintMB" : 193.40000000000001,
+            "kvMB" : 52,
+            "recurrentMB" : 0,
+            "source" : "formula",
+            "totalMB" : 962.10000000000002,
+            "weightsMB" : 768.70000000000005
+          },
+          "needBytes" : 1008801920,
+          "othersBytes" : 0,
+          "ratio" : 0.23499999999999999,
+          "source" : "formula",
           "verdict" : "fits"
         },
         "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
@@ -217,9 +366,20 @@
         "displayName" : "Llama 3.2 1B",
         "fit" : {
           "ceilingBytes" : 4294967296,
-          "needBytes" : 1207694464,
-          "ratio" : 0.28100000000000003,
-          "source" : "catalog-coarse",
+          "estimate" : {
+            "computeMB" : 58.600000000000001,
+            "fixedMB" : 13.4,
+            "footprintMB" : 136,
+            "kvMB" : 64,
+            "recurrentMB" : 0,
+            "source" : "anchored",
+            "totalMB" : 906.29999999999995,
+            "weightsMB" : 770.29999999999995
+          },
+          "needBytes" : 950300800,
+          "othersBytes" : 0,
+          "ratio" : 0.221,
+          "source" : "anchored",
           "verdict" : "fits"
         },
         "id" : "bartowski\/Llama-3.2-1B-Instruct-GGUF\/Llama-3.2-1B-Instruct-Q4_K_M.gguf",
@@ -239,9 +399,20 @@
         "displayName" : "Qwen3 1.7B",
         "fit" : {
           "ceilingBytes" : 4294967296,
-          "needBytes" : 1507409472,
-          "ratio" : 0.35099999999999998,
-          "source" : "catalog-coarse",
+          "estimate" : {
+            "computeMB" : 74.200000000000003,
+            "fixedMB" : 13.4,
+            "footprintMB" : 311.5,
+            "kvMB" : 224,
+            "recurrentMB" : 0,
+            "source" : "formula",
+            "totalMB" : 1367.5999999999999,
+            "weightsMB" : 1056.0999999999999
+          },
+          "needBytes" : 1434081728,
+          "othersBytes" : 0,
+          "ratio" : 0.33400000000000002,
+          "source" : "formula",
           "verdict" : "fits"
         },
         "id" : "unsloth\/Qwen3-1.7B-GGUF\/Qwen3-1.7B-Q4_K_M.gguf",
@@ -261,9 +432,20 @@
         "displayName" : "Qwen3.5 2B",
         "fit" : {
           "ceilingBytes" : 4294967296,
-          "needBytes" : 1796198496,
-          "ratio" : 0.41799999999999998,
-          "source" : "catalog-coarse",
+          "estimate" : {
+            "computeMB" : 39.299999999999997,
+            "fixedMB" : 13.4,
+            "footprintMB" : 97,
+            "kvMB" : 24,
+            "recurrentMB" : 20.300000000000001,
+            "source" : "anchored",
+            "totalMB" : 1428.5,
+            "weightsMB" : 1331.5
+          },
+          "needBytes" : 1497910368,
+          "othersBytes" : 0,
+          "ratio" : 0.34899999999999998,
+          "source" : "anchored",
           "verdict" : "fits"
         },
         "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_M.gguf",
@@ -283,9 +465,20 @@
         "displayName" : "LFM2.5 2.6B",
         "fit" : {
           "ceilingBytes" : 4294967296,
-          "needBytes" : 2074455040,
-          "ratio" : 0.48299999999999998,
-          "source" : "catalog-coarse",
+          "estimate" : {
+            "computeMB" : 125,
+            "fixedMB" : 13.4,
+            "footprintMB" : 170.69999999999999,
+            "kvMB" : 32,
+            "recurrentMB" : 0.29999999999999999,
+            "source" : "formula",
+            "totalMB" : 1767.5999999999999,
+            "weightsMB" : 1596.9000000000001
+          },
+          "needBytes" : 1853441920,
+          "othersBytes" : 0,
+          "ratio" : 0.432,
+          "source" : "formula",
           "verdict" : "fits"
         },
         "id" : "LiquidAI\/LFM2.5-2.6B-GGUF\/LFM2.5-2.6B-Q4_K_M.gguf",
@@ -304,9 +497,20 @@
         "displayName" : "Llama 3.2 3B",
         "fit" : {
           "ceilingBytes" : 4294967296,
-          "needBytes" : 2419377696,
-          "ratio" : 0.56299999999999994,
-          "source" : "catalog-coarse",
+          "estimate" : {
+            "computeMB" : 125.3,
+            "fixedMB" : 13.4,
+            "footprintMB" : 362.60000000000002,
+            "kvMB" : 224,
+            "recurrentMB" : 0,
+            "source" : "formula",
+            "totalMB" : 2288.4000000000001,
+            "weightsMB" : 1925.8
+          },
+          "needBytes" : 2399592864,
+          "othersBytes" : 0,
+          "ratio" : 0.55900000000000005,
+          "source" : "formula",
           "verdict" : "fits"
         },
         "id" : "bartowski\/Llama-3.2-3B-Instruct-GGUF\/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
@@ -325,5 +529,5 @@
     "refreshed" : false,
     "socClass" : "mid"
   },
-  "startMs" : 117326360.088208
+  "startMs" : 181102202.59737501
 }

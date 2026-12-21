@@ -1,0 +1,90 @@
+{
+  "cmd" : "mood_compliance",
+  "endMs" : 184864038.396,
+  "id" : "c17978776604300",
+  "launch" : "20261221-112250-8c4e",
+  "ok" : true,
+  "result" : {
+    "consecutive" : true,
+    "distinctMoods" : 5,
+    "distribution" : {
+      "excited" : 1,
+      "happy" : 2,
+      "joyful" : 1,
+      "love" : 1,
+      "silly" : 1
+    },
+    "instructionTokens" : 146,
+    "invalidNameRate" : 0,
+    "malformedSpoken" : 0,
+    "midReplyTagRate" : 0,
+    "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "prefill" : false,
+    "rows" : [
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
+          "happy"
+        ],
+        "prompt" : "It's a sunny Saturday and I'm having a lovely cup of coffee.",
+        "raw" : "[mood:happy] I love that vibe of a sunny Saturday with your favorite coffee. It feels like a perfect way to start the day, or maybe just a nice break.",
+        "tagPresent" : true
+      },
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
+          "joyful"
+        ],
+        "prompt" : "I just won the lottery!",
+        "raw" : "[mood:joyful:4]Oh wow, that's absolutely incredible news! Congratulations, friend, on such a fantastic turn of events.",
+        "tagPresent" : true
+      },
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
+          "excited"
+        ],
+        "prompt" : "I'm about to ride the biggest roller coaster in the world, I can't wait!",
+        "raw" : "[mood:excited:3]That sounds absolutely thrilling! There's nothing quite like the adrenaline rush of that roller coaster!",
+        "tagPresent" : true
+      },
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
+          "love"
+        ],
+        "prompt" : "Thank you for always being here for me.",
+        "raw" : "[mood:love:3]Thank you so much! I'm really glad you can count on me for support and company.",
+        "tagPresent" : true
+      },
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
+          "happy"
+        ],
+        "prompt" : "I think I'm in love with my best friend.",
+        "raw" : "[mood:happy:3]That's such a wonderful feeling, and I'm glad you're sharing it with your best friend.",
+        "tagPresent" : true
+      },
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
+          "silly"
+        ],
+        "prompt" : "Why do cats purr?",
+        "raw" : "[mood:silly:2]Oh, that is one of the most mysterious questions I've ever heard! I'm curious about the science behind those soft sounds.",
+        "tagPresent" : true
+      }
+    ],
+    "tagPresent" : 6,
+    "tagPresentRate" : 1,
+    "turns" : 6
+  },
+  "startMs" : 184839874.23412499
+}

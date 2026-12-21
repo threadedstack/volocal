@@ -1,0 +1,86 @@
+{
+  "gate": {
+    "distinctMoods>=15": true,
+    "failures": [],
+    "tagPresentRate>=0.95": true
+  },
+  "instructionTokens": 146,
+  "model": "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+  "noPrefill30": {
+    "distinctMoods": 18,
+    "distribution": {
+      "annoyed": 1,
+      "anxious": 3,
+      "bored": 1,
+      "confused": 2,
+      "curious": 1,
+      "disappointed": 1,
+      "embarrassed": 1,
+      "excited": 4,
+      "frustrated": 1,
+      "happy": 3,
+      "joyful": 4,
+      "lonely": 1,
+      "playful": 2,
+      "proud": 1,
+      "sad": 1,
+      "shy": 1,
+      "skeptical": 1,
+      "tired": 1
+    },
+    "invalidNameRate": 0,
+    "malformedSpoken": 0,
+    "midReplyTagRate": 0,
+    "tagPresent": 30,
+    "tagPresentRate": 1,
+    "turns": 30
+  },
+  "noPrefill6Turns": {
+    "distinctMoods": 5,
+    "distribution": {
+      "excited": 1,
+      "happy": 2,
+      "joyful": 1,
+      "love": 1,
+      "silly": 1
+    },
+    "invalidNameRate": 0,
+    "malformedSpoken": 0,
+    "midReplyTagRate": 0,
+    "tagPresent": 6,
+    "tagPresentRate": 1,
+    "turns": 6
+  },
+  "prefill10": {
+    "distinctMoods": 6,
+    "distribution": {
+      "amazed": 1,
+      "anxious": 2,
+      "curious": 1,
+      "excited": 3,
+      "happy": 2,
+      "joyful": 1
+    },
+    "invalidNameRate": 0,
+    "malformedSpoken": 0,
+    "midReplyTagRate": 0,
+    "tagPresent": 10,
+    "tagPresentRate": 1,
+    "turns": 10
+  },
+  "prefill6Turns": {
+    "distinctMoods": 4,
+    "distribution": {
+      "curious": 1,
+      "excited": 2,
+      "happy": 1,
+      "joyful": 2
+    },
+    "invalidNameRate": 0,
+    "malformedSpoken": 0,
+    "midReplyTagRate": 0,
+    "tagPresent": 6,
+    "tagPresentRate": 1,
+    "turns": 6
+  }
+}
