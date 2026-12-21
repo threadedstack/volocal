@@ -24,7 +24,7 @@ final class TTSManager: ObservableObject {
     }
     /// Result of the last `speak` (harness `speak_test`).
     struct SpokenStats {
-        var spokeMs = 0.0, audioMs = 0.0, speed = 1.0, chunks = 0
+        var spokeMs = 0.0, audioMs = 0.0, sourceAudibleMs = 0.0, speed = 1.0, chunks = 0
         var outputUpdates = 0, outputHz = 0.0, completedAtMs = 0.0
     }
     private(set) var lastSpoken = SpokenStats()
@@ -156,6 +156,7 @@ final class TTSManager: ObservableObject {
                 stats.speed = sharedAudio.playbackRate
                 var firstScheduled: CFAbsoluteTime = 0
                 var audioSamples = 0
+                var source = AudibleSpanTracker(sampleRate: sharedAudio.ttsFormat.sampleRate)
                 var updates0 = 0
 
                 if !hasTrackedFirstInference {
@@ -190,8 +191,10 @@ final class TTSManager: ObservableObject {
                     if firstScheduled == 0 {
                         firstScheduled = CFAbsoluteTimeGetCurrent()
                         updates0 = sharedAudio.bridge.levels.snapshot.outputUpdates
+                        sharedAudio.bridge.levels.beginAudibleSpan()
                     }
                     audioSamples += frame.samples.count
+                    source.feed(frame.samples)
                     sharedAudio.scheduleTTSBuffer(frame.samples)
                 }
 
@@ -202,12 +205,14 @@ final class TTSManager: ObservableObject {
                     let end = CFAbsoluteTimeGetCurrent()
                     let wall = end - firstScheduled
                     stats.chunks = chunkCount
-                    stats.spokeMs = wall * 1000
+                    // Audible duration (first to last audible output window at the mixer tap): excludes start latency, includes the time-stretch.
+                    stats.spokeMs = sharedAudio.bridge.levels.audibleSpanMs
+                    stats.sourceAudibleMs = source.spanMs
                     stats.audioMs = Double(audioSamples) / sharedAudio.ttsFormat.sampleRate * 1000
                     stats.outputUpdates = sharedAudio.bridge.levels.snapshot.outputUpdates - updates0
                     stats.outputHz = wall > 0 ? Double(stats.outputUpdates) / wall : 0
                     stats.completedAtMs = FileLogSink.monotonicMs()
-                    logger.info("[tts] spoke ms=\(Int(stats.spokeMs)) audioMs=\(Int(stats.audioMs)) speed=\(String(format: "%.2f", stats.speed)) chunks=\(chunkCount)")
+                    logger.info("[tts] spoke ms=\(Int(stats.spokeMs)) audioMs=\(Int(stats.audioMs)) sourceAudibleMs=\(Int(stats.sourceAudibleMs)) speed=\(String(format: "%.2f", stats.speed)) chunks=\(chunkCount)")
                     logger.info("[audio.out] rate≈\(Int(stats.outputHz.rounded()))Hz updates=\(stats.outputUpdates)")
                     logger.info("[tts] done")
                 }

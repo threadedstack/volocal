@@ -62,20 +62,20 @@ for tag in ("cold1", "s130"):
     during = [o for t, o, _ in rows if start <= t <= done]
     before = [o for t, o, _ in rows if t < start]
     after = [o for t, o, _ in rows if t > done + 200]
-    exp = sp["audioMs"] / speed
+    exp = sp["sourceAudibleMs"] / speed
     check(sp.get("speed") == speed, f"{tag}: speed applied = {sp.get('speed')}")
     check(lv["speechSamples"] >= 0.5 * exp / 50, f"{tag}: speech observed (speechSamples {lv['speechSamples']})")
     check(before and max(before) == 0, f"{tag}: output level 0 before speech")
     check(during and max(during) > 0.3, f"{tag}: output rises during speech (peak {max(during or [0]):.2f})")
     check(after and max(after) == 0, f"{tag}: output 0 within 200 ms after [tts] done")
-    check(abs(sp["spokeMs"] - exp) / exp < 0.15, f"{tag}: spokeMs {sp['spokeMs']:.0f} ~ audioMs/speed {exp:.0f}")
+    check(abs(sp["spokeMs"] - exp) / exp < 0.15, f"{tag}: spokeMs {sp['spokeMs']:.0f} ~ sourceAudibleMs/speed {exp:.0f}")
     check(20 <= sp["outputHz"] <= 40, f"{tag}: output tap {sp['outputHz']:.1f} Hz ~ 30")
     ids, p95, pk = lv["inputDuringSpeech"], lv["inputDuringSpeechP95"], lv["inputDuringSpeechPeak"]
     check(ids < 0.15 and p95 < 0.15 and pk < 0.15, f"{tag}: AEC inputDuringSpeech mean {ids:.3f} p95 {p95:.3f} peak {pk:.3f}, all < 0.15")
     summary.append(f"{tag}: mean {ids:.3f} p95 {p95:.3f} peak {pk:.3f} speechSamples {lv['speechSamples']}")
 open(f"{out}/aec-summary.txt", "w").write("\n".join(summary) + "\n")
 a, b = load(f"{out}/speak-s100.json"), load(f"{out}/speak-s130.json")
-ra, rb = a["spokeMs"] / a["audioMs"], b["spokeMs"] / b["audioMs"]
+ra, rb = a["spokeMs"] / a["sourceAudibleMs"], b["spokeMs"] / b["sourceAudibleMs"]
 check(1.15 <= ra / rb <= 1.45, f"speedup 1.0x {ra:.3f} vs 1.3x {rb:.3f} = {ra/rb:.2f} ~ 1.3")
 b0, b1 = load(f"{out}/barge-before.json"), load(f"{out}/barge-after.json")
 check(all(b1[k] == b0[k] for k in b0), f"own voice caused no barge-in / self-interrupt / echo reject / gate reject ({b0} -> {b1})")

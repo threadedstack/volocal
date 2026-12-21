@@ -118,9 +118,9 @@ enum HarnessCommandsCore {
             if let sp = args["speed"] as? Double { pipeline.ttsManager.speed = sp }
             let startedAt = FileLogSink.monotonicMs()
             let st = await pipeline.ttsManager.speak(text)
-            return ["startedAtMs": startedAt, "doneAtMs": st.completedAtMs, "spokeMs": st.spokeMs, "audioMs": st.audioMs,
+            return ["startedAtMs": startedAt, "doneAtMs": st.completedAtMs, "spokeMs": st.spokeMs, "audioMs": st.audioMs, "sourceAudibleMs": st.sourceAudibleMs,
                     "speed": st.speed, "chunks": st.chunks, "outputUpdates": st.outputUpdates, "outputHz": st.outputHz,
-                    "expectedSpokeMs": st.audioMs / max(st.speed, 0.01), "error": pipeline.ttsManager.error ?? NSNull()]
+                    "expectedSpokeMs": st.sourceAudibleMs / max(st.speed, 0.01), "error": pipeline.ttsManager.error ?? NSNull()]
         }
         // AU02: voice name / speed through the real settings path (persisted, applied live).
         h.register("set_voice") { args in

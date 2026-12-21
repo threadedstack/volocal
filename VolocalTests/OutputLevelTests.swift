@@ -30,6 +30,15 @@ final class OutputLevelTests: XCTestCase {
         XCTAssertEqual(levels.output, 0)
     }
 
+    func testAudibleSpanExcludesLeadingAndTrailingSilence() {
+        var t = AudibleSpanTracker(sampleRate: 24_000)
+        t.feed([Float](repeating: 0, count: 24_000))            // 1 s silence
+        t.feed(block(24_000 / 2, amp: 0.3))                     // 0.5 s speech
+        t.feed([Float](repeating: 0, count: 24_000))            // 1 s silence
+        XCTAssertEqual(t.spanMs, 500, accuracy: 40)
+        XCTAssertEqual(AudibleSpanTracker(sampleRate: 24_000).spanMs, 0)
+    }
+
     func testRisesOnlyDuringSpeechAndReturnsToZero() {
         let levels = AudioLevels()
         let meter = OutputLevelMeter(levels: levels)

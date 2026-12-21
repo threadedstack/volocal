@@ -546,22 +546,11 @@ final class SharedAudioEngine: ObservableObject {
         inputTapInstalled = true
     }
 
-    /// Echo-injection tap (A02b test hook): copies the played audio, scaled by `echoGain`, into the input stream.
-    /// The output level itself comes from the mixer tap (AU02). Idempotent (`removeTap` first).
+    /// The player-node tap is kept (barge state reports it) but carries no audio logic: the echo-injection test hook
+    /// now taps the main mixer (after the time-stretch) so the loopback echo lines up with the output level.
     private func installPlayerTap(_ player: AVAudioPlayerNode) {
         removePlayerTap(player)
-        let bridge = self.bridge
-        player.installTap(onBus: 0, bufferSize: 480, format: ttsFormat) { buffer, _ in
-            guard let ch = buffer.floatChannelData, buffer.frameLength > 0 else { return }
-            let n = Int(buffer.frameLength)
-            if let gain = bridge.echoGain, let copy = AVAudioPCMBuffer(pcmFormat: buffer.format, frameCapacity: buffer.frameLength) {
-                copy.frameLength = buffer.frameLength
-                if let dst = copy.floatChannelData {
-                    for i in 0..<n { dst[0][i] = ch[0][i] * gain }
-                }
-                bridge.ingestInjected(copy)
-            }
-        }
+        player.installTap(onBus: 0, bufferSize: 480, format: ttsFormat) { _, _ in }
         playerTapInstalled = true
     }
 
@@ -582,9 +571,19 @@ final class SharedAudioEngine: ObservableObject {
         // 1/30 s blocks so each callback is one published level; the OS may deliver other sizes (the meter
         // re-windows them).
         let hint = AVAudioFrameCount(max(OutputLevelMeter.windowFrames(sampleRate: rate > 0 ? rate : 48_000), 256))
+        let bridge = self.bridge
         mixer.installTap(onBus: 0, bufferSize: hint, format: nil) { buffer, _ in
             guard let ch = buffer.floatChannelData else { return }
             meter.process(ch[0], frames: Int(buffer.frameLength), sampleRate: buffer.format.sampleRate)
+            // A02b test hook: loop the audio that is about to be heard back into the STT input at `echoGain`, from the
+            // same point the output level is measured, so echo and gate reference stay time-aligned at any rate.
+            if let gain = bridge.echoGain, buffer.frameLength > 0,
+               let mono = AVAudioFormat(standardFormatWithSampleRate: buffer.format.sampleRate, channels: 1),
+               let copy = AVAudioPCMBuffer(pcmFormat: mono, frameCapacity: buffer.frameLength), let dst = copy.floatChannelData {
+                copy.frameLength = buffer.frameLength
+                for i in 0..<Int(buffer.frameLength) { dst[0][i] = ch[0][i] * gain }
+                bridge.ingestInjected(copy)
+            }
         }
         outputTapInstalled = true
         logger.info("[audio.out] tap installed rate=\(Int(rate)) hint=\(hint)")

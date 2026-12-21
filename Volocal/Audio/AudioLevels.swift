@@ -46,7 +46,12 @@ final class AudioLevels: @unchecked Sendable {
         var ringHead = 0
         var inputPeaks = PeakHoldRing()
         var outputPeaks = PeakHoldRing()
+        /// First/last wall time the output was audible (RMS above `audibleRMS`) since `beginAudibleSpan()`; 0 = none.
+        var audibleFirst: Double = 0
+        var audibleLast: Double = 0
     }
+    /// Output RMS that counts as audible speech for the audible-span measurement (-50 dBFS).
+    static let audibleRMS: Float = 0.003
     private let state = OSAllocatedUnfairLock(initialState: State())
 
     // MARK: Math
@@ -124,8 +129,18 @@ final class AudioLevels: @unchecked Sendable {
             s.snap.output = Self.normalized(rms: rms)
             s.outputPeaks.record(s.snap.output, at: wallSec)
             s.snap.outputUpdates &+= 1
+            if rms > Self.audibleRMS {
+                if s.audibleFirst == 0 { s.audibleFirst = wallSec - 1 / OutputLevelMeter.publishHz }
+                s.audibleLast = wallSec
+            }
         }
     }
+
+    /// Starts a new audible-span measurement (TTS `speak`): audible time excludes synthesis start latency.
+    func beginAudibleSpan() { state.withLock { $0.audibleFirst = 0; $0.audibleLast = 0 } }
+
+    /// Milliseconds from the first to the last audible output window since `beginAudibleSpan()`.
+    var audibleSpanMs: Double { state.withLock { $0.audibleFirst == 0 ? 0 : ($0.audibleLast - $0.audibleFirst) * 1000 } }
 
     /// Forces the output level to silence from a non-audio thread (playback stopped / engine down).
     func clearOutput() {
@@ -346,4 +361,39 @@ final class AudioBufferPool: @unchecked Sendable {
     fileprivate func release(_ slot: Int) {
         freeList.withLock { $0.append(slot) }
     }
+}
+
+
+/// Audible span of the SOURCE audio handed to the player (same 1/30 s windows and threshold as the output tap), so a
+/// spoken duration can be judged against the audio's own audible length (TTS leading/trailing silence excluded).
+struct AudibleSpanTracker {
+    private let windowFrames: Int
+    private let windowSeconds: Double
+    private var sumSquares: Double = 0
+    private var inWindow = 0
+    private var index = 0
+    private var first = -1
+    private var last = -1
+
+    init(sampleRate: Double, hz: Double = OutputLevelMeter.publishHz) {
+        windowFrames = OutputLevelMeter.windowFrames(sampleRate: sampleRate, hz: hz)
+        windowSeconds = Double(windowFrames) / max(sampleRate, 1)
+    }
+
+    mutating func feed(_ samples: [Float]) {
+        for x in samples {
+            sumSquares += Double(x * x)
+            inWindow += 1
+            if inWindow == windowFrames {
+                if Float((sumSquares / Double(inWindow)).squareRoot()) > AudioLevels.audibleRMS {
+                    if first < 0 { first = index }
+                    last = index
+                }
+                index += 1; sumSquares = 0; inWindow = 0
+            }
+        }
+    }
+
+    /// Milliseconds from the first to the last audible window (inclusive); 0 when nothing was audible.
+    var spanMs: Double { first < 0 ? 0 : Double(last - first + 1) * windowSeconds * 1000 }
 }
