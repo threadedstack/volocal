@@ -22,7 +22,6 @@ enum HarnessCommandsThermal {
             if let e = args["enabled"] as? Bool { gov.setEnabled(e) }
             if args.keys.contains("vadGate") { gov.forceVADGate(args["vadGate"] as? Bool) }
             if let idle = args["idle"] as? Bool { gov.faceIdle = idle }
-            if let b = args["userBrightness"] as? Double { gov.setUserBrightness(b) }
             if let sl = args["sleepy"] as? Bool { gov.faceSleepy = sl }
             return gov.json
         }

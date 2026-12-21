@@ -3,13 +3,11 @@ import XCTest
 import AVFoundation
 @testable import Volocal
 
-private final class FakeScreen: BrightnessControl { var brightness: Double = 0.8 }
-
-// target: sim (pure policy/brightness/gate logic with fakes; no model, audio, lock or performance dependency)
+// target: sim (pure policy/gate logic with fakes; no model, audio, lock or performance dependency)
 @MainActor
 final class ThermalGovernorTests: XCTestCase {
-    private func governor(_ screen: FakeScreen = FakeScreen()) -> ThermalGovernor {
-        ThermalGovernor(screen: screen, observe: false, initialSystemLevel: .nominal)   // the real device may be hot
+    private func governor() -> ThermalGovernor {
+        ThermalGovernor(observe: false, initialSystemLevel: .nominal)   // the real device may be hot
     }
 
     // MARK: policy table
@@ -25,8 +23,6 @@ final class ThermalGovernorTests: XCTestCase {
         XCTAssertEqual([n.serializeTTSAndLLM, f.serializeTTSAndLLM, s.serializeTTSAndLLM, c.serializeTTSAndLLM], [false, false, true, true])
         XCTAssertEqual([n.vadGateSTT, f.vadGateSTT, s.vadGateSTT, c.vadGateSTT], [false, false, true, true])
         XCTAssertEqual([n.showGlyph, f.showGlyph, s.showGlyph, c.showGlyph], [false, false, true, true])
-        XCTAssertNil(n.dimBrightness); XCTAssertNil(f.dimBrightness)
-        XCTAssertNotNil(s.dimBrightness); XCTAssertLessThan(c.dimBrightness!, s.dimBrightness!)
         XCTAssertEqual(n.interTurnCooldownMs, 0); XCTAssertGreaterThan(s.interTurnCooldownMs, 0)
         XCTAssertGreaterThan(c.interTurnCooldownMs, s.interTurnCooldownMs)
     }
@@ -125,75 +121,6 @@ final class ThermalGovernorTests: XCTestCase {
         g.forceVADGate(nil); XCTAssertTrue(g.vadGateFlag.value)
     }
 
-    // MARK: dimming
-
-    func testDimsOnlyWhenIdleAndRestoresTheUsersBrightness() {
-        let screen = FakeScreen(); screen.brightness = 0.8
-        let g = governor(screen)
-        g.force(.serious)
-        XCTAssertEqual(screen.brightness, 0.8, accuracy: 1e-9, "busy face: not dimmed")
-        g.faceIdle = true
-        XCTAssertEqual(screen.brightness, 0.35, accuracy: 1e-9)
-        g.faceIdle = false
-        XCTAssertEqual(screen.brightness, 0.8, accuracy: 1e-9, "restored when the face is busy")
-        g.faceIdle = true
-        g.force(nil)
-        XCTAssertEqual(screen.brightness, 0.8, accuracy: 1e-9, "restored when the state clears")
-    }
-
-    func testDimmerNeverBrightensAndRestoresOnce() {
-        let screen = FakeScreen(); screen.brightness = 0.1
-        let d = BrightnessDimmer(screen: screen)
-        d.dim(to: 0.35)
-        XCTAssertEqual(screen.brightness, 0.1, accuracy: 1e-9)
-        d.dim(to: 0.2)
-        screen.brightness = 0.7                // user raised it while dimmed; saved value stays the pre-dim one
-        d.dim(to: 0.2)
-        XCTAssertEqual(screen.brightness, 0.1, accuracy: 1e-9)
-        d.restore(); d.restore()
-        XCTAssertEqual(screen.brightness, 0.1, accuracy: 1e-9); XCTAssertFalse(d.isDimmed)
-    }
-
-    func testStaleDimLeftByADeadProcessIsRestoredOnNextLaunch() {
-        let suite = "x04-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
-        defer { defaults.removePersistentDomain(forName: suite) }
-        let screen = FakeScreen(); screen.brightness = 0.8
-        let dying = BrightnessDimmer(screen: screen, defaults: defaults)
-        dying.dim(to: 0.2)                                     // process dies here: never restores
-        XCTAssertEqual(screen.brightness, 0.2, accuracy: 1e-9)
-        let next = BrightnessDimmer(screen: screen, defaults: defaults)
-        XCTAssertEqual(next.recoverStale() ?? -1, 0.8, accuracy: 1e-9)
-        XCTAssertEqual(screen.brightness, 0.8, accuracy: 1e-9)
-        XCTAssertTrue(next.confirmStale(), "the screen reads back the restored value")
-        XCTAssertNil(next.recoverStale(), "recovered once")
-        let clean = BrightnessDimmer(screen: screen, defaults: defaults)
-        clean.dim(to: 0.2); clean.restore()
-        XCTAssertNil(BrightnessDimmer(screen: screen, defaults: defaults).recoverStale(), "a clean restore leaves nothing behind")
-    }
-
-    /// The device failure: a write made at launch (before the window scene is connected) is dropped by the display.
-    func testStaleRecoveryRetriesUntilTheDisplayTakesTheValue() {
-        final class Lossy: BrightnessControl {
-            var value = 0.35; var ignore = 2
-            var brightness: Double { get { value } set { if ignore > 0 { ignore -= 1 } else { value = newValue } } }
-        }
-        let suite = "x04-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
-        defer { defaults.removePersistentDomain(forName: suite) }
-        defaults.set(0.8, forKey: BrightnessDimmer.savedKey)
-        let screen = Lossy()
-        let d = BrightnessDimmer(screen: screen, defaults: defaults)
-        XCTAssertEqual(d.recoverStale() ?? -1, 0.8, accuracy: 1e-9)
-        XCTAssertEqual(screen.value, 0.35, accuracy: 1e-9, "first write was lost")
-        XCTAssertFalse(d.confirmStale())
-        XCTAssertFalse(d.confirmStale())
-        XCTAssertNotNil(defaults.object(forKey: BrightnessDimmer.savedKey), "kept until the value is read back")
-        XCTAssertTrue(d.confirmStale())
-        XCTAssertEqual(screen.value, 0.8, accuracy: 1e-9)
-        XCTAssertNil(defaults.object(forKey: BrightnessDimmer.savedKey))
-    }
-
     func testVADGateOnlyAppliesWhileAECIsActive() {
         let wanted = AtomicFlag(), aec = AtomicFlag()
         let c = VADGateControl(flag: wanted, aecFlag: aec)
@@ -204,15 +131,6 @@ final class ThermalGovernorTests: XCTestCase {
         c.setEnabled(false)
         XCTAssertFalse(c.enabled)
         XCTAssertTrue(VADGateControl(flag: AtomicFlag()).aecActive, "no flag wired: not blocked")
-    }
-
-    func testDisablingRestoresBrightness() {
-        let screen = FakeScreen(); screen.brightness = 0.9
-        let g = governor(screen)
-        g.faceIdle = true; g.force(.critical)
-        XCTAssertEqual(screen.brightness, 0.2, accuracy: 1e-9)
-        g.setEnabled(false)
-        XCTAssertEqual(screen.brightness, 0.9, accuracy: 1e-9)
     }
 
     // MARK: VAD gate
