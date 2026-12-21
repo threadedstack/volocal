@@ -45,8 +45,6 @@ final class FaceController: ObservableObject {
     private(set) var lastBlinkGap: Double = 0
     /// The current saccade offset (gaze units), for bounds checks.
     var saccade: (x: Float, y: Float) { (sacX, sacY) }
-    /// The slow idle gaze drift added this frame (gaze units); zero when idle motion is off.
-    private(set) var drift: (x: Float, y: Float) = (0, 0)
     private(set) var inLevel: Float = 0
     private(set) var outLevel: Float = 0
     /// Accent colour of the eyes (0...1 RGB), from the `face.accentHex` setting.
@@ -93,11 +91,10 @@ final class FaceController: ObservableObject {
 
     /// Accent, sleep delay and idle motion follow the face settings (works before the pipeline is ready).
     private func bindSettings() {
-        SettingsStore.shared.$face.combineLatest(SettingsStore.shared.$debug).sink { [weak self] f, d in
+        SettingsStore.shared.$face.sink { [weak self] f in
             guard let self else { return }
             self.accent = Self.parse(f.accentHex)
-            // `debug.sleepScale` divides the delay so the sleepy phase can be reached in seconds on a test run.
-            self.sleepAfter = Double(f.sleepAfterSec) / max(d.sleepScale, 1)
+            self.sleepAfter = Double(f.sleepAfterSec)
             self.idleMotion = f.idleMotion
         }.store(in: &settingsBag)
     }
@@ -282,9 +279,8 @@ final class FaceController: ObservableObject {
             let gazeScale: Float = (phase == .listening || phase == .speaking) ? 0.3 : 1
             if idleMotion {
                 p.squash += 0.012 * sinf(t * 1.7)
-                drift = (0.05 * sinf(t * 0.61), 0.04 * sinf(t * 0.47 + 1))
-                p.gazeX += drift.x
-                p.gazeY += drift.y
+                p.gazeX += 0.05 * sinf(t * 0.61)
+                p.gazeY += 0.04 * sinf(t * 0.47 + 1)
                 // Saccades: small quick gaze jumps every 1.5-4 s.
                 if nextSaccade == 0 { nextSaccade = now + Double.random(in: Self.saccadeInterval, using: &rng) }
                 if now >= nextSaccade {
@@ -297,9 +293,6 @@ final class FaceController: ObservableObject {
                 sacY += (sacTY - sacY) * k
                 p.gazeX += sacX * gazeScale
                 p.gazeY += sacY * gazeScale
-            } else {
-                // Idle motion off: the face holds still, and a later switch-on starts from rest.
-                drift = (0, 0); sacX = 0; sacY = 0; sacTX = 0; sacTY = 0; nextSaccade = 0
             }
             if phase == .thinking {
                 p.glow += 0.12 * sinf(2 * .pi * 1.2 * t)

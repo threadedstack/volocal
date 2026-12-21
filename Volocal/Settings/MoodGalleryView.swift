@@ -30,16 +30,6 @@ final class MoodGalleryState: ObservableObject {
         VLog.logger("ui").info("[gallery] open")
     }
 
-    /// Settings > Face > Mood gallery: the gallery is a full-screen cover on the root, so the settings sheet closes
-    /// first and the cover presents once the sheet has gone (a cover cannot present under a sheet).
-    func presentFromSettings() {
-        SettingsSheetState.shared.close()
-        Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(600))
-            self?.present()
-        }
-    }
-
     func dismiss() {
         stopPlaying()
         isPresented = false
