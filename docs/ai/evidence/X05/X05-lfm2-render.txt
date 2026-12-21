@@ -1,0 +1,29 @@
+arch=lfm2 templateId=gguf source=jinja firstToken=1 bosTokenID=1 bosCount=1 tokenCount=31
+markers={'<|im_end|>': 1, '<|im_start|>': 1, '<|startoftext|>': 1} stops=['<|im_end|>']
+--- rendered (thinking off) ---
+<|startoftext|><|im_start|>system
+S<|im_end|>
+<|im_start|>user
+U1<|im_end|>
+<|im_start|>assistant
+A1<|im_end|>
+<|im_start|>user
+U2<|im_end|>
+<|im_start|>assistant
+
+--- golden ---
+<|im_start|>system
+S<|im_end|>
+<|im_start|>user
+U1<|im_end|>
+<|im_start|>assistant
+A1<|im_end|>
+<|im_start|>user
+U2<|im_end|>
+<|im_start|>assistant
+
+--- prefill (R3-21) ---
+<|startoftext|><|im_start|>user
+U1<|im_end|>
+<|im_start|>assistant
+<mood:happy>

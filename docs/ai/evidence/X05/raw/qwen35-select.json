@@ -1,0 +1,39 @@
+{
+  "cmd" : "gguf_select",
+  "endMs" : 199963943.009083,
+  "id" : "c17978927838895",
+  "launch" : "20261221-153831-008d",
+  "ok" : true,
+  "result" : {
+    "arch" : "qwen35",
+    "markers" : {
+      "<|im_end|>" : 1,
+      "<|im_start|>" : 1
+    },
+    "mismatch" : false,
+    "mismatched" : [
+
+    ],
+    "ok" : true,
+    "rejected" : [
+
+    ],
+    "source" : "jinja",
+    "stops" : [
+      "<|im_end|>"
+    ],
+    "templateId" : "gguf",
+    "textDelimiters" : [
+
+    ],
+    "think" : {
+      "kwarg" : "enable_thinking",
+      "offEnd" : "|im_start|>assistant\n<think>\n\n<\/think>\n\n",
+      "offTail" : "\n<\/think>\n\n",
+      "onEnd" : "|im_end|>\n<|im_start|>assistant\n<think>\n",
+      "onTail" : ""
+    },
+    "thinkingPolicy" : "templateKwarg(\"enable_thinking\")"
+  },
+  "startMs" : 199963638.34908301
+}

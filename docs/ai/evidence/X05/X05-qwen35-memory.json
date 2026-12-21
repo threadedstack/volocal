@@ -1,0 +1,71 @@
+{
+ "arch": "qwen35",
+ "loadedModel": "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+ "memory": {
+  "availableMB": 3585.6,
+  "bootCeilingMB": 4096,
+  "bootOrder": [
+   "stt",
+   "tts",
+   "llm"
+  ],
+  "bootPeakMB": 440.9,
+  "bootPeakPass": true,
+  "bootPeakPctOfCeiling": 10.8,
+  "ceilingMB": 4096,
+  "components": {
+   "llm": 127,
+   "stt": 149.5,
+   "tts": 143.7
+  },
+  "coreMLFirst": true,
+  "entitled": true,
+  "fit": {
+   "LiquidAI/LFM2.5-2.6B-GGUF/LFM2.5-2.6B-Q4_K_M.gguf": "fits",
+   "bartowski/Llama-3.2-1B-Instruct-GGUF/Llama-3.2-1B-Instruct-Q4_K_M.gguf": "fits",
+   "bartowski/Llama-3.2-3B-Instruct-GGUF/Llama-3.2-3B-Instruct-Q4_K_M.gguf": "fits",
+   "bartowski/Qwen_Qwen3.5-2B-GGUF/Qwen_Qwen3.5-2B-Q4_K_M.gguf": "fits",
+   "bartowski/Qwen_Qwen3.5-2B-GGUF/Qwen_Qwen3.5-2B-Q4_K_S.gguf": "fits",
+   "ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf": "fits",
+   "unsloth/Qwen3-1.7B-GGUF/Qwen3-1.7B-Q4_K_M.gguf": "fits"
+  },
+  "footprintMB": 510.4,
+  "lifecycle": {
+   "backgroundUnloads": 0,
+   "isInactive": false,
+   "lastParkFreedMB": 0,
+   "lastReloadMs": 0,
+   "lastWarningDroppedMB": 0,
+   "memoryWarnings": 0,
+   "nCtxCap": 1024,
+   "parked": false,
+   "reloadBudgetMs": 3000,
+   "reloadCount": 0
+  },
+  "llm": {
+   "estimate": {
+    "actualMB": 37.3,
+    "arch": "qwen35",
+    "errorPercent": 127.7,
+    "estMB": 85,
+    "source": "anchored"
+   },
+   "loaded": true,
+   "measuredResidentMB": 12.1,
+   "nCtx": 1024,
+   "nCtxCap": 1024,
+   "parkedForBackground": false
+  },
+  "llmCheckpointMB": 21.6,
+  "llmModelSizeMB": 1255.7,
+  "noLLMCeilingMB": 4096,
+  "othersMB": 361.7,
+  "perComponent": {
+   "llm": 127,
+   "llmCheckpoint": 21.6,
+   "stt": 149.5,
+   "tts": 143.7
+  },
+  "physicalMemoryMB": 5639.9
+ }
+}

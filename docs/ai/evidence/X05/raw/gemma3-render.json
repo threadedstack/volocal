@@ -1,0 +1,50 @@
+{
+  "cmd" : "gguf_render",
+  "endMs" : 199990272.576208,
+  "id" : "c179789280913999",
+  "launch" : "20261221-153831-008d",
+  "ok" : true,
+  "result" : {
+    "addSpecial" : true,
+    "arch" : "gemma3",
+    "bosCount" : 1,
+    "bosTokenID" : 2,
+    "firstToken" : 2,
+    "jinjaOff" : "<bos><start_of_turn>user\nS\n\nU1<end_of_turn>\n<start_of_turn>model\nA1<end_of_turn>\n<start_of_turn>user\nU2<end_of_turn>\n<start_of_turn>model\n",
+    "llamaApply" : "<start_of_turn>user\nS\n\nU1<end_of_turn>\n<start_of_turn>model\nA1<end_of_turn>\n<start_of_turn>user\nU2<end_of_turn>\n<start_of_turn>model\n",
+    "llamaApplyAvailable" : true,
+    "llamaEqualsJinja" : true,
+    "markers" : {
+      "<end_of_turn>" : 1,
+      "<start_of_turn>" : 1
+    },
+    "mismatch" : false,
+    "mismatched" : [
+
+    ],
+    "ok" : true,
+    "prompt" : "<start_of_turn>user\nS\n\nU1<end_of_turn>\n<start_of_turn>model\nA1<end_of_turn>\n<start_of_turn>user\nU2<end_of_turn>\n<start_of_turn>model\n",
+    "rejected" : [
+
+    ],
+    "source" : "llama_chat_apply",
+    "stops" : [
+      "<end_of_turn>"
+    ],
+    "templateId" : "gguf",
+    "textDelimiters" : [
+
+    ],
+    "think" : {
+      "kwarg" : "",
+      "offEnd" : "",
+      "offTail" : "",
+      "onEnd" : "",
+      "onTail" : ""
+    },
+    "thinking" : "off",
+    "thinkingPolicy" : "none",
+    "tokenCount" : 27
+  },
+  "startMs" : 199989832.975458
+}

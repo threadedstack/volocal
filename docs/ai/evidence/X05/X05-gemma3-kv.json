@@ -1,0 +1,117 @@
+{
+ "arch": "gemma3",
+ "q8_0": {
+  "arch": "gemma3",
+  "decodeTokens": 48,
+  "decodeTokensPerSecond": 26.604966421315684,
+  "footprintAfterGenMB": 438.8,
+  "footprintAfterMB": 420.7,
+  "footprintBeforeMB": 405.1,
+  "footprintDeltaMB": 15.6,
+  "genOverBeforeMB": 33.7,
+  "maxChunkMs": 269.452292,
+  "model": "gemma-3-1b-it-Q4_K_M.gguf",
+  "prefillChunks": 2,
+  "prefillMs": 272.048375,
+  "prefillTokensPerSecond": 591.8065123528122,
+  "promptTokens": 161,
+  "reply": "<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n",
+  "report": {
+   "cacheTypeK": "q8_0",
+   "cacheTypeV": "q8_0",
+   "flashAttn": "enabled",
+   "measuredResidentMB": 55.4,
+   "nBatch": 512,
+   "nCtx": 4096,
+   "nGpuLayers": 99,
+   "nThreads": 2,
+   "nThreadsBatch": 2,
+   "nUBatch": 128,
+   "retriedF16": false,
+   "vocabSize": 262144
+  },
+  "ttftMs": 379.5572080016136
+ },
+ "quality": {
+  "arch": "gemma3",
+  "commonPrefixChars": 85,
+  "f16Chars": 85,
+  "identical": true,
+  "model": "gemma-3-1b-it-Q4_K_M.gguf",
+  "q8Chars": 85,
+  "runs": [
+   {
+    "kv": "f16",
+    "reply": "Hi there! It\u2019s lovely to be chatting with you. \ud83d\ude0a\n\nHere are three colors: Blue, Green,",
+    "report": {
+     "cacheTypeK": "f16",
+     "cacheTypeV": "f16",
+     "flashAttn": "auto",
+     "measuredResidentMB": 52.1,
+     "nBatch": 512,
+     "nCtx": 2048,
+     "nGpuLayers": 99,
+     "nThreads": 2,
+     "nThreadsBatch": 2,
+     "nUBatch": 128,
+     "retriedF16": false,
+     "vocabSize": 262144
+    },
+    "template": "gguf",
+    "tokens": 24
+   },
+   {
+    "kv": "q8_0",
+    "reply": "Hi there! It\u2019s lovely to be chatting with you. \ud83d\ude0a\n\nHere are three colors: Blue, Green,",
+    "report": {
+     "cacheTypeK": "q8_0",
+     "cacheTypeV": "q8_0",
+     "flashAttn": "enabled",
+     "measuredResidentMB": 0,
+     "nBatch": 512,
+     "nCtx": 2048,
+     "nGpuLayers": 99,
+     "nThreads": 2,
+     "nThreadsBatch": 2,
+     "nUBatch": 128,
+     "retriedF16": false,
+     "vocabSize": 262144
+    },
+    "template": "gguf",
+    "tokens": 24
+   }
+  ]
+ },
+ "retry": {
+  "arch": "gemma3",
+  "decodeTokens": 48,
+  "decodeTokensPerSecond": 28.375119164327156,
+  "footprintAfterGenMB": 429.7,
+  "footprintAfterMB": 467.5,
+  "footprintBeforeMB": 425.4,
+  "footprintDeltaMB": 42.1,
+  "genOverBeforeMB": 4.4,
+  "maxChunkMs": 188.954833,
+  "model": "gemma-3-1b-it-Q4_K_M.gguf",
+  "prefillChunks": 2,
+  "prefillMs": 192.095167,
+  "prefillTokensPerSecond": 838.1262397923837,
+  "promptTokens": 161,
+  "reply": "<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n",
+  "report": {
+   "cacheTypeK": "f16",
+   "cacheTypeV": "f16",
+   "flashAttn": "auto",
+   "measuredResidentMB": 44,
+   "nBatch": 512,
+   "nCtx": 2048,
+   "nGpuLayers": 99,
+   "nThreads": 2,
+   "nThreadsBatch": 2,
+   "nUBatch": 128,
+   "retriedF16": true,
+   "vocabSize": 262144
+  },
+  "ttftMs": 305.41512498259544
+ }
+}

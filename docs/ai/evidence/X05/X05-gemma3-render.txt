@@ -1,0 +1,29 @@
+arch=gemma3 templateId=gguf source=llama_chat_apply firstToken=2 bosTokenID=2 bosCount=1 tokenCount=27
+markers={'<end_of_turn>': 1, '<start_of_turn>': 1} stops=['<end_of_turn>']
+--- rendered (thinking off) ---
+<start_of_turn>user
+S
+
+U1<end_of_turn>
+<start_of_turn>model
+A1<end_of_turn>
+<start_of_turn>user
+U2<end_of_turn>
+<start_of_turn>model
+
+--- golden ---
+<start_of_turn>user
+S
+
+U1<end_of_turn>
+<start_of_turn>model
+A1<end_of_turn>
+<start_of_turn>user
+U2<end_of_turn>
+<start_of_turn>model
+
+--- prefill (R3-21) ---
+<start_of_turn>user
+U1<end_of_turn>
+<start_of_turn>model
+<mood:happy>

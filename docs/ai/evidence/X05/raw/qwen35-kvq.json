@@ -1,0 +1,58 @@
+{
+  "cmd" : "kv_quality",
+  "endMs" : 199972804.020208,
+  "id" : "c17978927857020",
+  "launch" : "20261221-153831-008d",
+  "ok" : true,
+  "result" : {
+    "arch" : "qwen35",
+    "commonPrefixChars" : 55,
+    "f16Chars" : 92,
+    "identical" : false,
+    "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "q8Chars" : 82,
+    "runs" : [
+      {
+        "kv" : "f16",
+        "reply" : "Hello! I see you've asked for three colors, so I'll say hello to you in one sentence: \"Hello",
+        "report" : {
+          "cacheTypeK" : "f16",
+          "cacheTypeV" : "f16",
+          "flashAttn" : "auto",
+          "measuredResidentMB" : 24,
+          "nBatch" : 512,
+          "nCtx" : 2048,
+          "nGpuLayers" : 99,
+          "nThreads" : 2,
+          "nThreadsBatch" : 2,
+          "nUBatch" : 128,
+          "retriedF16" : false,
+          "vocabSize" : 248320
+        },
+        "template" : "gguf",
+        "tokens" : 24
+      },
+      {
+        "kv" : "q8_0",
+        "reply" : "Hello! I see you've asked for three colors, so I'll say: **red, blue, and green**.",
+        "report" : {
+          "cacheTypeK" : "q8_0",
+          "cacheTypeV" : "q8_0",
+          "flashAttn" : "enabled",
+          "measuredResidentMB" : 32.100000000000001,
+          "nBatch" : 512,
+          "nCtx" : 2048,
+          "nGpuLayers" : 99,
+          "nThreads" : 2,
+          "nThreadsBatch" : 2,
+          "nUBatch" : 128,
+          "retriedF16" : false,
+          "vocabSize" : 248320
+        },
+        "template" : "gguf",
+        "tokens" : 24
+      }
+    ]
+  },
+  "startMs" : 199965328.40154099
+}

@@ -1,0 +1,50 @@
+{
+  "cmd" : "gguf_render",
+  "endMs" : 199962134.428666,
+  "id" : "c17978927819862",
+  "launch" : "20261221-153831-008d",
+  "ok" : true,
+  "result" : {
+    "addSpecial" : true,
+    "arch" : "qwen35",
+    "bosCount" : 0,
+    "bosTokenID" : 11,
+    "firstToken" : 248045,
+    "jinjaOff" : "<|im_start|>user\nU1<|im_end|>\n<|im_start|>assistant\n<think>\n\n<\/think>\n\n<mood:happy><|im_end|>\n<|im_start|>assistant\n<think>\n\n<\/think>\n\n",
+    "llamaApply" : "<|im_start|>user\nU1<|im_end|>\n<|im_start|>assistant\n<mood:happy><|im_end|>\n<|im_start|>assistant\n",
+    "llamaApplyAvailable" : true,
+    "llamaEqualsJinja" : false,
+    "markers" : {
+      "<|im_end|>" : 1,
+      "<|im_start|>" : 1
+    },
+    "mismatch" : false,
+    "mismatched" : [
+
+    ],
+    "ok" : true,
+    "prompt" : "<|im_start|>user\nU1<|im_end|>\n<|im_start|>assistant\n<think>\n\n<\/think>\n\n<mood:happy>",
+    "rejected" : [
+
+    ],
+    "source" : "jinja",
+    "stops" : [
+      "<|im_end|>"
+    ],
+    "templateId" : "gguf",
+    "textDelimiters" : [
+
+    ],
+    "think" : {
+      "kwarg" : "enable_thinking",
+      "offEnd" : "|im_start|>assistant\n<think>\n\n<\/think>\n\n",
+      "offTail" : "\n<\/think>\n\n",
+      "onEnd" : "|im_end|>\n<|im_start|>assistant\n<think>\n",
+      "onTail" : ""
+    },
+    "thinking" : "off",
+    "thinkingPolicy" : "templateKwarg(\"enable_thinking\")",
+    "tokenCount" : 19
+  },
+  "startMs" : 199961834.693416
+}

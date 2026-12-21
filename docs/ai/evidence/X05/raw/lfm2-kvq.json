@@ -1,0 +1,58 @@
+{
+  "cmd" : "kv_quality",
+  "endMs" : 200059733.64304101,
+  "id" : "c179789287419143",
+  "launch" : "20261221-153831-008d",
+  "ok" : true,
+  "result" : {
+    "arch" : "lfm2",
+    "commonPrefixChars" : 67,
+    "f16Chars" : 67,
+    "identical" : true,
+    "model" : "LFM2.5-1.2B-Instruct-Q4_K_M.gguf",
+    "q8Chars" : 67,
+    "runs" : [
+      {
+        "kv" : "f16",
+        "reply" : "Hello! Three colors are red, blue, and green. I'm here to help you!",
+        "report" : {
+          "cacheTypeK" : "f16",
+          "cacheTypeV" : "f16",
+          "flashAttn" : "auto",
+          "measuredResidentMB" : 24.300000000000001,
+          "nBatch" : 512,
+          "nCtx" : 2048,
+          "nGpuLayers" : 99,
+          "nThreads" : 2,
+          "nThreadsBatch" : 2,
+          "nUBatch" : 256,
+          "retriedF16" : false,
+          "vocabSize" : 65536
+        },
+        "template" : "gguf",
+        "tokens" : 19
+      },
+      {
+        "kv" : "q8_0",
+        "reply" : "Hello! Three colors are red, blue, and green. I'm here to help you!",
+        "report" : {
+          "cacheTypeK" : "q8_0",
+          "cacheTypeV" : "q8_0",
+          "flashAttn" : "enabled",
+          "measuredResidentMB" : 0,
+          "nBatch" : 512,
+          "nCtx" : 2048,
+          "nGpuLayers" : 99,
+          "nThreads" : 2,
+          "nThreadsBatch" : 2,
+          "nUBatch" : 256,
+          "retriedF16" : false,
+          "vocabSize" : 65536
+        },
+        "template" : "gguf",
+        "tokens" : 19
+      }
+    ]
+  },
+  "startMs" : 200054184.333125
+}

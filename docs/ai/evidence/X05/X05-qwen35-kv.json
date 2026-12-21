@@ -1,0 +1,117 @@
+{
+ "arch": "qwen35",
+ "q8_0": {
+  "arch": "qwen35",
+  "decodeTokens": 48,
+  "decodeTokensPerSecond": 17.578447873281632,
+  "footprintAfterGenMB": 427,
+  "footprintAfterMB": 434.1,
+  "footprintBeforeMB": 406.3,
+  "footprintDeltaMB": 27.8,
+  "genOverBeforeMB": 20.7,
+  "maxChunkMs": 339.260708,
+  "model": "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+  "prefillChunks": 2,
+  "prefillMs": 485.319208,
+  "prefillTokensPerSecond": 292.59093326468957,
+  "promptTokens": 142,
+  "reply": "Hello! \ud83c\udf0a\ud83d\udc3e\n\nIt sounds like you've been repeating the classic pangram (\"The quick brown fox jumps over the lazy dog\") many times. That phrase is perfect for testing every letter of the alphabet in a single",
+  "report": {
+   "cacheTypeK": "q8_0",
+   "cacheTypeV": "q8_0",
+   "flashAttn": "enabled",
+   "measuredResidentMB": 25.5,
+   "nBatch": 512,
+   "nCtx": 4096,
+   "nGpuLayers": 99,
+   "nThreads": 2,
+   "nThreadsBatch": 2,
+   "nUBatch": 128,
+   "retriedF16": false,
+   "vocabSize": 248320
+  },
+  "ttftMs": 618.3875000178814
+ },
+ "quality": {
+  "arch": "qwen35",
+  "commonPrefixChars": 55,
+  "f16Chars": 92,
+  "identical": false,
+  "model": "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+  "q8Chars": 82,
+  "runs": [
+   {
+    "kv": "f16",
+    "reply": "Hello! I see you've asked for three colors, so I'll say hello to you in one sentence: \"Hello",
+    "report": {
+     "cacheTypeK": "f16",
+     "cacheTypeV": "f16",
+     "flashAttn": "auto",
+     "measuredResidentMB": 24,
+     "nBatch": 512,
+     "nCtx": 2048,
+     "nGpuLayers": 99,
+     "nThreads": 2,
+     "nThreadsBatch": 2,
+     "nUBatch": 128,
+     "retriedF16": false,
+     "vocabSize": 248320
+    },
+    "template": "gguf",
+    "tokens": 24
+   },
+   {
+    "kv": "q8_0",
+    "reply": "Hello! I see you've asked for three colors, so I'll say: **red, blue, and green**.",
+    "report": {
+     "cacheTypeK": "q8_0",
+     "cacheTypeV": "q8_0",
+     "flashAttn": "enabled",
+     "measuredResidentMB": 32.1,
+     "nBatch": 512,
+     "nCtx": 2048,
+     "nGpuLayers": 99,
+     "nThreads": 2,
+     "nThreadsBatch": 2,
+     "nUBatch": 128,
+     "retriedF16": false,
+     "vocabSize": 248320
+    },
+    "template": "gguf",
+    "tokens": 24
+   }
+  ]
+ },
+ "retry": {
+  "arch": "qwen35",
+  "decodeTokens": 48,
+  "decodeTokensPerSecond": 17.538931255262774,
+  "footprintAfterGenMB": 425.8,
+  "footprintAfterMB": 426.1,
+  "footprintBeforeMB": 419.8,
+  "footprintDeltaMB": 6.3,
+  "genOverBeforeMB": 6,
+  "maxChunkMs": 386.154667,
+  "model": "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+  "prefillChunks": 2,
+  "prefillMs": 388.575333,
+  "prefillTokensPerSecond": 365.43750449542813,
+  "promptTokens": 142,
+  "reply": "Hello! \ud83c\udf0a\ud83d\udc3e\n\nIt sounds like you've been repeating the classic pangram (\"The quick brown fox jumps over the lazy dog\") many times. That phrase is a great test for typing speed and accuracy because it contains",
+  "report": {
+   "cacheTypeK": "f16",
+   "cacheTypeV": "f16",
+   "flashAttn": "auto",
+   "measuredResidentMB": 0,
+   "nBatch": 512,
+   "nCtx": 2048,
+   "nGpuLayers": 99,
+   "nThreads": 2,
+   "nThreadsBatch": 2,
+   "nUBatch": 128,
+   "retriedF16": true,
+   "vocabSize": 248320
+  },
+  "ttftMs": 513.3322919905186
+ }
+}

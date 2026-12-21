@@ -1,84 +1,80 @@
 {
   "gate": {
-    "distinctMoods>=15": true,
-    "failures": [],
-    "tagPresentRate>=0.95": true
+    "distinctMoods>=15": false,
+    "failures": [
+      "default model measured: gemma-3-1b-it-Q4_K_M.gguf",
+      "no-prefill tag-present 0.13 >= 0.95",
+      "no-prefill distinct moods 4 >= 15",
+      "6 consecutive turns tag-present 3/6",
+      "no malformed tag text left in speech"
+    ],
+    "tagPresentRate>=0.95": false
   },
-  "instructionTokens": 146,
-  "model": "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+  "instructionTokens": 142,
+  "model": "gemma-3-1b-it-Q4_K_M.gguf",
   "noPrefill30": {
-    "distinctMoods": 18,
+    "distinctMoods": 4,
     "distribution": {
-      "annoyed": 1,
       "anxious": 3,
-      "bored": 1,
-      "confused": 2,
-      "curious": 1,
-      "disappointed": 1,
-      "embarrassed": 1,
-      "excited": 4,
-      "frustrated": 1,
-      "happy": 3,
-      "joyful": 4,
-      "lonely": 1,
-      "playful": 2,
-      "proud": 1,
-      "sad": 1,
-      "shy": 1,
-      "skeptical": 1,
-      "tired": 1
+      "happy": 1,
+      "neutral": 2,
+      "scared": 1
     },
     "invalidNameRate": 0,
-    "malformedSpoken": 0,
-    "midReplyTagRate": 0,
-    "tagPresent": 30,
-    "tagPresentRate": 1,
+    "malformedSpoken": 8,
+    "midReplyTagRate": 0.9333333333333333,
+    "tagPresent": 4,
+    "tagPresentRate": 0.13333333333333333,
     "turns": 30
   },
   "noPrefill6Turns": {
-    "distinctMoods": 5,
+    "distinctMoods": 2,
     "distribution": {
-      "excited": 1,
-      "happy": 2,
-      "joyful": 1,
-      "love": 1,
-      "silly": 1
+      "anxious": 2,
+      "neutral": 1
     },
     "invalidNameRate": 0,
-    "malformedSpoken": 0,
-    "midReplyTagRate": 0,
-    "tagPresent": 6,
-    "tagPresentRate": 1,
+    "malformedSpoken": 6,
+    "midReplyTagRate": 0.16666666666666666,
+    "tagPresent": 3,
+    "tagPresentRate": 0.5,
     "turns": 6
   },
   "prefill10": {
-    "distinctMoods": 6,
+    "distinctMoods": 9,
     "distribution": {
-      "amazed": 1,
-      "anxious": 2,
+      "amazed": 2,
+      "anxious": 4,
       "curious": 1,
-      "excited": 3,
+      "excited": 1,
       "happy": 2,
-      "joyful": 1
+      "lonely": 1,
+      "neutral": 6,
+      "thinking": 2,
+      "warm": 3
     },
     "invalidNameRate": 0,
     "malformedSpoken": 0,
-    "midReplyTagRate": 0,
+    "midReplyTagRate": 0.8,
     "tagPresent": 10,
     "tagPresentRate": 1,
     "turns": 10
   },
   "prefill6Turns": {
-    "distinctMoods": 4,
+    "distinctMoods": 8,
     "distribution": {
-      "curious": 1,
-      "excited": 2,
-      "happy": 1,
-      "joyful": 2
+      "amazed": 1,
+      "anxious": 2,
+      "excited": 1,
+      "happy": 2,
+      "neutral": 1,
+      "relieved": 1,
+      "thinking": 2,
+      "warm": 2
     },
     "invalidNameRate": 0,
     "malformedSpoken": 0,
-    "midReplyTagRate": 0,
+    "midReplyTagRate": 0.8333333333333334,
     "tagPresent": 6,
     "tagPresentRate": 1,
     "turns": 6

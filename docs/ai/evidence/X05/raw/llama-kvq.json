@@ -1,0 +1,58 @@
+{
+  "cmd" : "kv_quality",
+  "endMs" : 200032930.76679099,
+  "id" : "c179789284617364",
+  "launch" : "20261221-153831-008d",
+  "ok" : true,
+  "result" : {
+    "arch" : "llama",
+    "commonPrefixChars" : 75,
+    "f16Chars" : 75,
+    "identical" : true,
+    "model" : "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+    "q8Chars" : 75,
+    "runs" : [
+      {
+        "kv" : "f16",
+        "reply" : "Here are three colors: red, blue, and green.\n\nHello, it's nice to meet you!",
+        "report" : {
+          "cacheTypeK" : "f16",
+          "cacheTypeV" : "f16",
+          "flashAttn" : "auto",
+          "measuredResidentMB" : 64.099999999999994,
+          "nBatch" : 512,
+          "nCtx" : 2048,
+          "nGpuLayers" : 99,
+          "nThreads" : 2,
+          "nThreadsBatch" : 2,
+          "nUBatch" : 256,
+          "retriedF16" : false,
+          "vocabSize" : 128256
+        },
+        "template" : "gguf",
+        "tokens" : 21
+      },
+      {
+        "kv" : "q8_0",
+        "reply" : "Here are three colors: red, blue, and green.\n\nHello, it's nice to meet you!",
+        "report" : {
+          "cacheTypeK" : "q8_0",
+          "cacheTypeV" : "q8_0",
+          "flashAttn" : "enabled",
+          "measuredResidentMB" : 34.100000000000001,
+          "nBatch" : 512,
+          "nCtx" : 2048,
+          "nGpuLayers" : 99,
+          "nThreads" : 2,
+          "nThreadsBatch" : 2,
+          "nUBatch" : 256,
+          "retriedF16" : false,
+          "vocabSize" : 128256
+        },
+        "template" : "gguf",
+        "tokens" : 21
+      }
+    ]
+  },
+  "startMs" : 200026118.35879099
+}

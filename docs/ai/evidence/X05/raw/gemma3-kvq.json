@@ -1,0 +1,58 @@
+{
+  "cmd" : "kv_quality",
+  "endMs" : 200003578.52599999,
+  "id" : "c179789281611950",
+  "launch" : "20261221-153831-008d",
+  "ok" : true,
+  "result" : {
+    "arch" : "gemma3",
+    "commonPrefixChars" : 85,
+    "f16Chars" : 85,
+    "identical" : true,
+    "model" : "gemma-3-1b-it-Q4_K_M.gguf",
+    "q8Chars" : 85,
+    "runs" : [
+      {
+        "kv" : "f16",
+        "reply" : "Hi there! It’s lovely to be chatting with you. 😊\n\nHere are three colors: Blue, Green,",
+        "report" : {
+          "cacheTypeK" : "f16",
+          "cacheTypeV" : "f16",
+          "flashAttn" : "auto",
+          "measuredResidentMB" : 52.100000000000001,
+          "nBatch" : 512,
+          "nCtx" : 2048,
+          "nGpuLayers" : 99,
+          "nThreads" : 2,
+          "nThreadsBatch" : 2,
+          "nUBatch" : 128,
+          "retriedF16" : false,
+          "vocabSize" : 262144
+        },
+        "template" : "gguf",
+        "tokens" : 24
+      },
+      {
+        "kv" : "q8_0",
+        "reply" : "Hi there! It’s lovely to be chatting with you. 😊\n\nHere are three colors: Blue, Green,",
+        "report" : {
+          "cacheTypeK" : "q8_0",
+          "cacheTypeV" : "q8_0",
+          "flashAttn" : "enabled",
+          "measuredResidentMB" : 0,
+          "nBatch" : 512,
+          "nCtx" : 2048,
+          "nGpuLayers" : 99,
+          "nThreads" : 2,
+          "nThreadsBatch" : 2,
+          "nUBatch" : 128,
+          "retriedF16" : false,
+          "vocabSize" : 262144
+        },
+        "template" : "gguf",
+        "tokens" : 24
+      }
+    ]
+  },
+  "startMs" : 199996888.87616599
+}

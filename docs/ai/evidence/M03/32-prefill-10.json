@@ -1,95 +1,108 @@
 {
   "cmd" : "mood_compliance",
-  "endMs" : 184902513.81187499,
-  "id" : "c179787768628369",
-  "launch" : "20261221-112250-8c4e",
+  "endMs" : 197472848.72320801,
+  "id" : "c179789027315769",
+  "launch" : "20261221-145045-d5f2",
   "ok" : true,
   "result" : {
     "consecutive" : false,
-    "distinctMoods" : 6,
+    "distinctMoods" : 9,
     "distribution" : {
-      "amazed" : 1,
-      "anxious" : 2,
+      "amazed" : 2,
+      "anxious" : 4,
       "curious" : 1,
-      "excited" : 3,
+      "excited" : 1,
       "happy" : 2,
-      "joyful" : 1
+      "lonely" : 1,
+      "neutral" : 6,
+      "thinking" : 2,
+      "warm" : 3
     },
-    "instructionTokens" : 146,
+    "instructionTokens" : 142,
     "invalidNameRate" : 0,
     "malformedSpoken" : 0,
-    "midReplyTagRate" : 0,
-    "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "midReplyTagRate" : 0.80000000000000004,
+    "model" : "gemma-3-1b-it-Q4_K_M.gguf",
     "prefill" : true,
     "rows" : [
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "joyful"
+          "neutral",
+          "thinking"
         ],
         "prompt" : "It's a sunny Saturday and I'm having a lovely cup of coffee.",
-        "raw" : "[mood:joyful] I feel the same warm feeling of a perfect Saturday morning with my favorite coffee.",
+        "raw" : "[mood:neutral]\n\nThat’s lovely, isn’t it? It’s a nice day, I see. \n\n[mood:thoughtful]\n\nJust enjoying this quiet moment. Thinking about everything. \n\n[mood:cur",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "excited"
+          "amazed",
+          "happy",
+          "neutral"
         ],
         "prompt" : "I just won the lottery!",
-        "raw" : "[mood:excited:3] Oh my goodness, I am absolutely thrilled for you! That feels like the biggest win ever! How are you going to celebrate this incredible moment?",
+        "raw" : "[mood:Amazed] Oh my goodness, that’s incredible! Truly a fantastic moment. \n\n[mood:Happy] I’m so thrilled for you! This is a huge win. \n\n[mood:Neutral] Let’s",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "excited"
+          "excited",
+          "warm"
         ],
         "prompt" : "I'm about to ride the biggest roller coaster in the world, I can't wait!",
-        "raw" : "[mood: excited] I hear you are so thrilled about that ride! You must be ready to scream your heart out when you finally get on that giant coaster.",
+        "raw" : "[mood:Excited] Oh my goodness, that sounds incredible! I’m thrilled for you. \n\n[mood:Warm] It’s wonderful you’re feeling so ready. This will be a fantastic experience. \n\n[mood:",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "happy"
+          "neutral",
+          "thinking",
+          "curious"
         ],
         "prompt" : "Thank you for always being here for me.",
-        "raw" : "[mood: happy] Thank you so much, I really appreciate you reaching out. It makes my day feel a lot brighter.",
+        "raw" : "[mood:neutral] Okay, I’m here for you. Let’s chat. \n\n[mood:thoughtful] Tell me what’s on your mind. \n\n[mood:curious] Anything you’d like to talk",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
+          "warm",
           "happy"
         ],
         "prompt" : "I think I'm in love with my best friend.",
-        "raw" : "[mood: happy:3] I can't believe you're saying that to me right now! You should be so excited and happy to hear that.",
+        "raw" : "[mood:Warm] Oh my goodness, that’s wonderful news! I’m so happy for you.  [mood:Happy] It’s a really lovely feeling, isn’t it? \n\n",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "curious"
+          "neutral",
+          "warm"
         ],
         "prompt" : "Why do cats purr?",
-        "raw" : "[mood: curious] I love how cats seem to enjoy their own purring, like they're humming a sweet little song.",
+        "raw" : "[mood:neutral]\n\nIt’s a sign of contentment, really. Cats purr to communicate happiness and affection. \n\n[mood:warm]\n\nIt’s a lovely, gentle sound. I find it so soothing.\n\n[mood",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "excited"
+          "neutral",
+          "anxious",
+          "lonely"
         ],
         "prompt" : "A stranger just handed me a winning ticket and ran off.",
-        "raw" : "[mood:excited] It feels absolutely amazing to find that kind of luck in a casual moment!",
+        "raw" : "[mood:Neutral] I’m a bit surprised, really. \n\n[mood:Anxious] It’s a strange feeling, isn’t it? \n\n[mood:Lonely] I miss that interaction, I suppose.",
         "tagPresent" : true
       },
       {
@@ -99,17 +112,19 @@
           "amazed"
         ],
         "prompt" : "I just saw the northern lights for the first time.",
-        "raw" : "[mood:amazed:3] Your voice tingles with the thrill of witnessing such a magnificent display.\nI'm genuinely struck by how the colors dance across the sky in that ethereal way.\nThat kind of wonder is absolutely breathtaking to behold",
+        "raw" : "[mood:Amazed] Oh my goodness, that’s incredible! Truly breathtaking, isn’t it?",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
+          "anxious",
+          "neutral",
           "anxious"
         ],
         "prompt" : "Someone is trying my front door handle right now and I'm home alone.",
-        "raw" : "[mood: worried] I'm so scared that something is trying to break in while I'm home alone. This is definitely a stressful time for me right now.",
+        "raw" : "[mood:concerned] A little uneasy, isn’t it? \n\n[mood:neutral] Just observing, really. \n\n[mood:anxious] It’s a strange feeling, this quiet. \n\n[mood:slightly relieved",
         "tagPresent" : true
       },
       {
@@ -119,7 +134,7 @@
           "anxious"
         ],
         "prompt" : "I have a big exam tomorrow and I can't stop worrying.",
-        "raw" : "[mood:anxious] I can tell you're really stressed about that big exam tomorrow. It's completely normal to feel that way before a big test, but try to breathe slowly and remember you've got this!",
+        "raw" : "[mood:Anxious]  It’s completely normal to feel this way, truly. \n\nTell me a little more about what’s stressing you? \n\nI’m here to listen, though.",
         "tagPresent" : true
       }
     ],
@@ -127,5 +142,5 @@
     "tagPresentRate" : 1,
     "turns" : 10
   },
-  "startMs" : 184866082.008708
+  "startMs" : 197453252.13575
 }

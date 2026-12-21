@@ -1,10 +1,12 @@
 {
   "cmd" : "list_models",
-  "endMs" : 181102278.64633301,
-  "id" : "c179787392231784",
-  "launch" : "20261221-102418-2343",
+  "endMs" : 194787664.77175,
+  "id" : "c17978876073829",
+  "launch" : "20261221-141223-f3c7",
   "ok" : true,
   "result" : {
+    "active" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "activeModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
     "ceilingBytes" : 4294967296,
     "chip" : "A15",
     "defaultID" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf",
@@ -243,11 +245,11 @@
     ],
     "identifier" : "iPhone14,3",
     "local" : {
-      "freeBytes" : 53891978595,
+      "freeBytes" : 51242682990,
       "importing" : false,
       "models" : [
         {
-          "addedAt" : 1797867322.278537,
+          "addedAt" : 1797880156.347286,
           "displayName" : "Gemma 3 1B",
           "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
           "meta" : {
@@ -265,6 +267,14 @@
           "paramsLabel" : "1.0B",
           "relativePath" : "hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
           "sizeBytes" : 806058240,
+          "templateVerdict" : {
+            "mismatched" : [
+
+            ],
+            "ok" : true,
+            "source" : "llama_chat_apply",
+            "templateID" : "gguf"
+          },
           "uiID" : "ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q4_K_M.gguf"
         },
         {
@@ -286,6 +296,14 @@
           "paramsLabel" : "1.9B",
           "relativePath" : "hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf",
           "sizeBytes" : 1327696992,
+          "templateVerdict" : {
+            "mismatched" : [
+
+            ],
+            "ok" : true,
+            "source" : "jinja",
+            "templateID" : "gguf"
+          },
           "uiID" : "bartowski_Qwen_Qwen3.5-2B-GGUF_Qwen_Qwen3.5-2B-Q4_K_S.gguf"
         }
       ],
@@ -527,7 +545,16 @@
       }
     ],
     "refreshed" : false,
+    "selector" : {
+      "active" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+      "failure" : null,
+      "loadState" : "ready:Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+      "notice" : null,
+      "pending" : null,
+      "selectCount" : 0,
+      "supersededCount" : 0
+    },
     "socClass" : "mid"
   },
-  "startMs" : 181102202.59737501
+  "startMs" : 194787589.24879101
 }

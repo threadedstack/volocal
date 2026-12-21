@@ -1,0 +1,117 @@
+{
+ "arch": "lfm2",
+ "q8_0": {
+  "arch": "lfm2",
+  "decodeTokens": 17,
+  "decodeTokensPerSecond": 34.1092355122738,
+  "footprintAfterGenMB": 494.8,
+  "footprintAfterMB": 492.8,
+  "footprintBeforeMB": 466.9,
+  "footprintDeltaMB": 25.9,
+  "genOverBeforeMB": 27.9,
+  "maxChunkMs": 9.485041,
+  "model": "LFM2.5-1.2B-Instruct-Q4_K_M.gguf",
+  "prefillChunks": 1,
+  "prefillMs": 9.486583,
+  "prefillTokensPerSecond": 15073.920715182696,
+  "promptTokens": 143,
+  "reply": "The quick brown fox jumps over the lazy dog near the river bank. Say hello.",
+  "report": {
+   "cacheTypeK": "q8_0",
+   "cacheTypeV": "q8_0",
+   "flashAttn": "enabled",
+   "measuredResidentMB": 25.5,
+   "nBatch": 512,
+   "nCtx": 4096,
+   "nGpuLayers": 99,
+   "nThreads": 2,
+   "nThreadsBatch": 2,
+   "nUBatch": 256,
+   "retriedF16": false,
+   "vocabSize": 65536
+  },
+  "ttftMs": 310.3047919869423
+ },
+ "quality": {
+  "arch": "lfm2",
+  "commonPrefixChars": 67,
+  "f16Chars": 67,
+  "identical": true,
+  "model": "LFM2.5-1.2B-Instruct-Q4_K_M.gguf",
+  "q8Chars": 67,
+  "runs": [
+   {
+    "kv": "f16",
+    "reply": "Hello! Three colors are red, blue, and green. I'm here to help you!",
+    "report": {
+     "cacheTypeK": "f16",
+     "cacheTypeV": "f16",
+     "flashAttn": "auto",
+     "measuredResidentMB": 24.3,
+     "nBatch": 512,
+     "nCtx": 2048,
+     "nGpuLayers": 99,
+     "nThreads": 2,
+     "nThreadsBatch": 2,
+     "nUBatch": 256,
+     "retriedF16": false,
+     "vocabSize": 65536
+    },
+    "template": "gguf",
+    "tokens": 19
+   },
+   {
+    "kv": "q8_0",
+    "reply": "Hello! Three colors are red, blue, and green. I'm here to help you!",
+    "report": {
+     "cacheTypeK": "q8_0",
+     "cacheTypeV": "q8_0",
+     "flashAttn": "enabled",
+     "measuredResidentMB": 0,
+     "nBatch": 512,
+     "nCtx": 2048,
+     "nGpuLayers": 99,
+     "nThreads": 2,
+     "nThreadsBatch": 2,
+     "nUBatch": 256,
+     "retriedF16": false,
+     "vocabSize": 65536
+    },
+    "template": "gguf",
+    "tokens": 19
+   }
+  ]
+ },
+ "retry": {
+  "arch": "lfm2",
+  "decodeTokens": 17,
+  "decodeTokensPerSecond": 34.603332664079105,
+  "footprintAfterGenMB": 460.2,
+  "footprintAfterMB": 475.7,
+  "footprintBeforeMB": 475.4,
+  "footprintDeltaMB": 0.4,
+  "genOverBeforeMB": 0,
+  "maxChunkMs": 1.190583,
+  "model": "LFM2.5-1.2B-Instruct-Q4_K_M.gguf",
+  "prefillChunks": 1,
+  "prefillMs": 1.1915,
+  "prefillTokensPerSecond": 120016.7855644146,
+  "promptTokens": 143,
+  "reply": "The quick brown fox jumps over the lazy dog near the river bank. Say hello.",
+  "report": {
+   "cacheTypeK": "f16",
+   "cacheTypeV": "f16",
+   "flashAttn": "auto",
+   "measuredResidentMB": 0,
+   "nBatch": 512,
+   "nCtx": 2048,
+   "nGpuLayers": 99,
+   "nThreads": 2,
+   "nThreadsBatch": 2,
+   "nUBatch": 256,
+   "retriedF16": true,
+   "vocabSize": 65536
+  },
+  "ttftMs": 308.6259590089321
+ }
+}

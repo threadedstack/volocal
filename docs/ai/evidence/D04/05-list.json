@@ -1,19 +1,21 @@
 {
   "cmd" : "list_models",
-  "endMs" : 174620689.24791601,
-  "id" : "c179786744014897",
-  "launch" : "20261221-083557-58a9",
+  "endMs" : 195954308.56495801,
+  "id" : "c179788877428300",
+  "launch" : "20261221-143227-0a1f",
   "ok" : true,
   "result" : {
+    "active" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "activeModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
     "chip" : "A15",
     "deviceTier" : "mid",
     "identifier" : "iPhone14,3",
     "local" : {
-      "freeBytes" : 50595542882,
+      "freeBytes" : 51039578999,
       "importing" : false,
       "models" : [
         {
-          "addedAt" : 1797867434.7880301,
+          "addedAt" : 1797888767.646414,
           "displayName" : "stories260K",
           "id" : "local\/stories260K.gguf",
           "meta" : {
@@ -35,7 +37,7 @@
           "uiID" : "local_stories260K.gguf"
         },
         {
-          "addedAt" : 1797867322.278537,
+          "addedAt" : 1797888736.919868,
           "displayName" : "Gemma 3 1B",
           "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
           "meta" : {
@@ -74,6 +76,14 @@
           "paramsLabel" : "1.9B",
           "relativePath" : "hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf",
           "sizeBytes" : 1327696992,
+          "templateVerdict" : {
+            "mismatched" : [
+
+            ],
+            "ok" : true,
+            "source" : "jinja",
+            "templateID" : "gguf"
+          },
           "uiID" : "bartowski_Qwen_Qwen3.5-2B-GGUF_Qwen_Qwen3.5-2B-Q4_K_S.gguf"
         }
       ],
@@ -82,7 +92,16 @@
     },
     "ramBand" : "4-6",
     "ramBytes" : 5913853952,
+    "selector" : {
+      "active" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+      "failure" : null,
+      "loadState" : "ready:Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+      "notice" : null,
+      "pending" : null,
+      "selectCount" : 0,
+      "supersededCount" : 0
+    },
     "socClass" : "mid"
   },
-  "startMs" : 174620171.54891601
+  "startMs" : 195954034.45862499
 }
