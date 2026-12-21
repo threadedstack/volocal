@@ -58,6 +58,7 @@ struct SettingsRootView: View {
         switch state.tab {
         case .persona: PersonaListView()
         case .voice: VoiceSettingsView()
+        case .remote: RemoteSettingsView()
         default: TabPlaceholder(tab: state.tab)
         }
     }

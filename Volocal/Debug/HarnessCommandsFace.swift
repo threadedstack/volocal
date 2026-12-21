@@ -43,6 +43,7 @@ enum HarnessCommandsFace {
                     "metricsVisible": SettingsStore.shared.face.metricsOverlay,
                     "chip": RouteStatus.shared.chipLabel(mode: SettingsStore.shared.llm.mode),
                     "route": RouteStatus.shared.kind.rawValue,
+                    "remote": RemoteSettingsModel.shared.json,
                     "statusDot": RouteStatus.shared.kind != .ok || pipeline.metrics?.thermalState == .serious
                         || pipeline.metrics?.thermalState == .critical,
                     "backgroundCount": SceneTracker.shared.backgroundCount,
