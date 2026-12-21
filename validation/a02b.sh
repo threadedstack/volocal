@@ -29,7 +29,7 @@ push() { xcrun devicectl device copy to --device "$DEV" --domain-type appDataCon
 echo "== deploy"; $D deploy >/dev/null || { echo "FAIL deploy"; exit 1; }
 $D cmd wait_ready '{"timeout":300}' 310 > "$OUT/wait_ready.json" 2>&1 || { echo "FAIL wait_ready"; exit 1; }
 MAC_VOL0=$(osascript -e 'output volume of (get volume settings)' 2>/dev/null || echo 38)
-trap 'osascript -e "set volume output volume ${MAC_VOL0}" >/dev/null 2>&1; $D cmd set_aec "{\"enabled\":true}" >/dev/null 2>&1; $D cmd set_sampling "{\"reset\":true}" >/dev/null 2>&1; $D cmd reset_chat >/dev/null 2>&1' EXIT
+trap '[ -f "$(git worktree list --porcelain | awk "/^worktree /{print \$2; exit}")/build/MAC_QUIET" ] || osascript -e "set volume output volume ${MAC_VOL0}" >/dev/null 2>&1; $D cmd set_aec "{\"enabled\":true}" >/dev/null 2>&1; $D cmd set_sampling "{\"reset\":true}" >/dev/null 2>&1; $D cmd reset_chat >/dev/null 2>&1' EXIT
 $D cmd reset_chat >/dev/null
 # Other lanes persist per-model sampling and settings on the device: start from the product defaults. The plan
 # values (peak-hold 350 ms, margin 0.15, grace 1000 ms, 3 words) are asserted from the live config below.
@@ -70,6 +70,7 @@ faillog() { $D logpull "a02b-$1" >/dev/null 2>&1; grep -hE "\[barge\]|eou text|r
 # Real hardware: the Mac speaker (`say`, volume 100: louder than the phone) speaks into the phone's real microphone
 # while the phone plays a long reply through its own speaker. The Mac volume is restored afterwards.
 mac_barge() { # label
+  [ -f "$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')/build/MAC_QUIET" ] && { echo "SKIP mac say [$1]: Mac speaker is quiet by user request (build/MAC_QUIET)"; return 0; }
   local label="$1"
   osascript -e "set volume output volume ${MAC_VOL0}" >/dev/null
   $D cmd reset_chat >/dev/null; $D cmd toggle_listening >/dev/null; sleep 1

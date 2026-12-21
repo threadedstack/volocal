@@ -40,9 +40,10 @@ $D logs au02-app >/dev/null; cp build/evidence/au02-app.log "$OUT/app.log" 2>/de
 grep -E "\[audio\.out\]|\[tts\] (spoke|done)|AEC primed" "$OUT/app.log" | awk -v s="$RUN_START" '$1 >= s' > "$OUT/log-excerpt.txt"
 
 $D cmd audio_levels '{"sampleMs":4000,"intervalMs":50}' 40 > "$OUT/levels-mic-live.json" & live=$!
-sleep 1; say -v Samantha "Testing the microphone input, one two three four five."; wait $live
-python3 - "$OUT" <<'PY'
-import json, sys, csv, re
+sleep 1; scripts/say-to-phone.sh "Testing the microphone input, one two three four five." -v Samantha; wait $live
+MACQ=$([ -f "$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')/build/MAC_QUIET" ] && echo 1 || echo 0)
+MACQ=$MACQ python3 - "$OUT" <<'PY'
+import json, sys, csv, re, os
 out = sys.argv[1]
 def load(p):
     d = json.load(open(p)); return d.get("result", d)
@@ -82,7 +83,8 @@ check(all(b1[k] == b0[k] for k in b0), f"own voice caused no barge-in / self-int
 st = load(f"{out}/state-after.json")
 check(st["currentTranscript"] == "" and st["partialTranscript"] == "", f"no user turn from the assistant's own voice ({st})")
 lv = load(f"{out}/levels-mic-live.json")
-check(lv["inputPeak"] > 10 * max(lv["inputIdle"], 1e-6) and lv["inputPeakLevel"] > 0.05, f"mic live: Mac say registers (peak level {lv['inputPeakLevel']:.2f})")
+if os.environ.get("MACQ") == "1": print("SKIP mic live: Mac speaker is quiet by user request")
+else: check(lv["inputPeak"] > 10 * max(lv["inputIdle"], 1e-6) and lv["inputPeakLevel"] > 0.05, f"mic live: Mac say registers (peak level {lv['inputPeakLevel']:.2f})")
 log = open(f"{out}/log-excerpt.txt").read()
 check(re.search(r"\[audio\.out\] rate≈(2[6-9]|3[0-4])Hz", log) is not None, "log has [audio.out] rate≈30Hz")
 check("[tts] spoke ms=" in log and "[tts] done" in log, "log has [tts] spoke / done")
