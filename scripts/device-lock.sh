@@ -7,7 +7,7 @@
 # A lock is broken by a waiter after 10 min without a heartbeat (every device.sh command refreshes it), or after
 # 40 min total hold while others wait (above the 30-min validation budget, so a real run is never cut): hold the phone only for short runs, never while writing code.
 # Waiters queue FIFO (build/device.queue, "owner pid" per line, dead pids skipped), so a released lock
-# goes to the longest waiter instead of whoever polls first.
+# goes to the longest-waiting review (verify-*), else the longest waiter, instead of whoever polls first.
 set -euo pipefail
 MAIN="$(git -C "$(dirname "$0")" worktree list --porcelain | awk '/^worktree /{print $2; exit}')"
 LOCK="$MAIN/build/device.lock"
@@ -21,7 +21,10 @@ qedit() { until mkdir "$QUEUE.lk" 2>/dev/null; do
   "$@"; rmdir "$QUEUE.lk"; }
 qjoin() { grep -q "^$1 " "$QUEUE" 2>/dev/null || echo "$1 $2" >> "$QUEUE"; }
 qleave() { [ -f "$QUEUE" ] && { grep -v "^$1 " "$QUEUE" > "$QUEUE.tmp" || true; mv "$QUEUE.tmp" "$QUEUE"; }; return 0; }
-qhead() { while read -r o p; do kill -0 "$p" 2>/dev/null && { echo "$o"; return; }; done < "$QUEUE" 2>/dev/null; echo ""; }
+# Reviews (verify-*) go first: a review run is what merges an item; builder runs wait behind them.
+qhead() { local o p; for pat in '^verify-' '.'; do
+    while read -r o p; do [[ "$o" =~ $pat ]] && kill -0 "$p" 2>/dev/null && { echo "$o"; return; }; done < "$QUEUE" 2>/dev/null
+  done; echo ""; }
 owner_of() { cat "$LOCK/owner" 2>/dev/null || echo ""; }
 age() { echo $(( $(date +%s) - $(stat -f %m "$LOCK/owner" 2>/dev/null || date +%s) )); }
 
