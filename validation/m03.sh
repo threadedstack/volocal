@@ -32,7 +32,7 @@ $D logs m03-app > /dev/null; cp build/evidence/m03-app.log "$EV/app.log" 2>/dev/
 grep -E "\[mood\] (event|fire)|\[tts\] (start|skip)|\[tts\.in\]" "$EV/app.log" | awk -v s="$RUN_START_MS" '$1 >= s' > "$EV/14-log-excerpt.txt"
 
 python3 -I - "$EV" <<'PY' || exit 1
-import json, sys, re
+import json, sys, re, datetime
 ev = sys.argv[1]
 def load(p):
     d = json.load(open(p)); return d.get("result", d)
@@ -64,7 +64,7 @@ check(len(tts_in) == 3 and not any(re.search(r"normalized=\"[^\"]*[\[\]<>*]", l)
 check(not any("sighs" in l.split("normalized=")[-1] for l in tts_in), "*sighs* never reached TTS")
 def ms(pattern):
     for l in log:
-        if re.search(pattern, l): return float(l.split()[0])
+        if re.search(pattern, l): return datetime.datetime.strptime(l.split()[0], "%Y-%m-%dT%H:%M:%S.%fZ").timestamp()
 check(ms(r"\[mood\] fire seg=1 ") is not None and ms(r"\[tts\] start seg=1 ") is not None and ms(r"\[mood\] fire seg=1 ") >= ms(r"\[tts\] start seg=1 "), "log: [mood] fire seg=1 after [tts] start seg=1")
 check(ms(r"\[mood\] event=sad@2 seg=1") is not None, "log: [mood] event=sad@2 seg=1")
 sys.exit(1 if fails else 0)

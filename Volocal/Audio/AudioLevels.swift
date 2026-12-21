@@ -139,6 +139,9 @@ final class AudioLevels: @unchecked Sendable {
     /// Starts a new audible-span measurement (TTS `speak`): audible time excludes synthesis start latency.
     func beginAudibleSpan() { state.withLock { $0.audibleFirst = 0; $0.audibleLast = 0 } }
 
+    /// True once output was audible (RMS above `audibleRMS`) since `beginAudibleSpan()`.
+    var audibleSpanStarted: Bool { state.withLock { $0.audibleFirst != 0 } }
+
     /// Milliseconds from the first to the last audible output window since `beginAudibleSpan()`.
     var audibleSpanMs: Double { state.withLock { $0.audibleFirst == 0 ? 0 : ($0.audibleLast - $0.audibleFirst) * 1000 } }
 
