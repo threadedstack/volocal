@@ -40,6 +40,7 @@ final class VoicePipeline: ObservableObject {
         didSet {
             if state != tracker.phase {
                 state = tracker.phase
+                sttManager.silenceArming.setListening(state == .listening)
                 thermal.faceIdle = (state != .processing && state != .speaking)
             }
         }
@@ -337,6 +338,7 @@ final class VoicePipeline: ObservableObject {
         var ctx = UtteranceContext(startedDuringSpeech: during)
         ctx.tailOnly = during && tracker.phase != .speaking && !sharedAudio.isSpeaking
         utteranceContext = ctx
+        sttManager.silenceArming.setUtteranceDuringSpeech(during)
         firstPartialAt = now
         logger.info("[barge] utterance start during=\(during) tailOnly=\(ctx.tailOnly) msSincePlaybackEnd=\(since.map { String(Int($0)) } ?? "none") phase=\(String(describing: tracker.phase))")
         loggedRejects.removeAll()
@@ -381,6 +383,7 @@ final class VoicePipeline: ObservableObject {
         if fromASR {
             let ctx = utteranceContext
             utteranceContext = nil
+            sttManager.silenceArming.setUtteranceDuringSpeech(false)
             let g = gate
             // The end-of-utterance can arrive well over 2 s after a short word was spoken (slow recognition on a
             // warm phone), so the level is looked up over the whole utterance, not a fixed trailing 2 s.
