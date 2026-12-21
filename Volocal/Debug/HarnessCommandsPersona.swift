@@ -14,7 +14,7 @@ enum HarnessCommandsPersona {
         h.registerState("persona") { PersonaStore.shared.stateJSON() }
         h.registerState("personaUI") {
             let sheet = PersonaSheetState.shared
-            return ["presented": sheet.isPresented, "editing": sheet.editing?.uuidString ?? NSNull(),
+            return ["presented": SettingsSheetState.shared.isPresented && SettingsSheetState.shared.tab == .persona, "editing": sheet.editing?.uuidString ?? NSNull(),
                     "saveError": sheet.saveError ?? NSNull(), "lastSaved": sheet.lastSaved ?? NSNull()] as [String: Any]
         }
 
@@ -87,17 +87,18 @@ enum HarnessCommandsPersona {
                     "loadState": llm.loadState.label] as [String: Any]
         }
 
-        // open_persona{edit?: id|name} / close_persona: the persona sheet (list, or straight into the editor).
+        // open_persona{edit?: id|name} / close_persona: the Settings drawer's Persona tab (list, or straight into the editor).
         h.register("open_persona") { args in
             let sheet = PersonaSheetState.shared
             sheet.editing = nil
             if let k = args["edit"] as? String { sheet.editing = try PersonaStore.shared.resolve(k).id }
-            sheet.isPresented = true
+            SettingsSheetState.shared.open(.persona)
             try? await Task.sleep(nanoseconds: 800_000_000)
-            return ["ok": true, "presented": sheet.isPresented, "editing": sheet.editing?.uuidString ?? NSNull()] as [String: Any]
+            return ["ok": true, "presented": SettingsSheetState.shared.isPresented, "tab": SettingsSheetState.shared.tab.rawValue,
+                    "editing": sheet.editing?.uuidString ?? NSNull()] as [String: Any]
         }
         h.register("close_persona") { _ in
-            PersonaSheetState.shared.isPresented = false
+            SettingsSheetState.shared.close()
             PersonaSheetState.shared.editing = nil
             return ["ok": true] as [String: Any]
         }
