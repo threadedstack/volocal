@@ -1,17 +1,12 @@
 import SwiftUI
 
 struct ContentView: View {
-    @EnvironmentObject var modelManager: UnifiedModelManager
     @ObservedObject private var settings = SettingsStore.shared
-    @ObservedObject private var home = FaceHomeState.shared
 
     var body: some View {
         ZStack(alignment: .top) {
-            // The face is the main screen; the chat view is an overlay the face's tap opens.
+            // After the models load the face is the whole screen; everything else is an overlay on it.
             FaceHomeView(holder: FaceHolder.shared)
-            if home.showChat {
-                FaceChatOverlay().background(Color(.systemBackground))
-            }
             if settings.keychainReadError != nil { KeychainErrorBanner() }
         }
     }

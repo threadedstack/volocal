@@ -57,12 +57,9 @@ final class UIRegistryCompletenessTests: XCTestCase {
                 ModelStatusCard(type: type, state: .error("forced"), onRetry: {})
             }
         })
-        let main = AnyView(PipelineView().environmentObject(metrics).environmentObject(pipeline))
-        // F04: the face's tap target and the chat overlay's way back to it.
-        let face = AnyView(ZStack {
-            FaceHomeView(holder: FaceHolder.shared)
-            FaceChatOverlay().environmentObject(metrics).environmentObject(pipeline)
-        })
+        // F06: the face's tap target, with the drawer open (mic, toggles, Settings).
+        FaceHomeState.shared.drawerVisible = true
+        let face = AnyView(FaceHomeView(holder: FaceHolder.shared).environmentObject(metrics).environmentObject(pipeline))
         // S03: list (rows of a temp store with a user persona) and both editor variants (built-in: reset; user: delete).
         let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("ui-personas-\(UUID().uuidString).json")
         let store = PersonaStore(fileURL: tmp)
@@ -76,8 +73,7 @@ final class UIRegistryCompletenessTests: XCTestCase {
                 (["Volocal/Settings/PersonaEditorView.swift"], editBuiltIn),
                 (["Volocal/Settings/PersonaEditorView.swift"], editUser),
                 (["Volocal/Models/OnboardingView.swift"], cards),
-                (["Volocal/Pipeline/PipelineView.swift"], main),
-                (["Volocal/App/FaceHomeView.swift"], face)]
+                (["Volocal/App/FaceHomeView.swift", "Volocal/App/DrawerOverlay.swift"], face)]
     }
 
     private func window() throws -> UIWindow {

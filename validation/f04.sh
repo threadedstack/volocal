@@ -31,7 +31,7 @@ py "$OUT/04-happy.json" 'r["mood"]=="happy" and r["corners"]==["#000000"]*4 and 
 c 05-mood-angry set_mood '{"mood":"angry","intensity":3}'; sleep 1.2
 c 06-angry face_snapshot '{"name":"F04-angry"}'
 $D state > "$OUT/07-state.json" 2>&1
-py "$OUT/07-state.json" 'r["face"]["mood"]=="angry" and r["face"]["current"]["tintR"]>r["face"]["current"]["tintB"]+0.3 and r["face"]["showChat"]==False' "angry face: red tint reached, chat not shown"
+py "$OUT/07-state.json" 'r["face"]["mood"]=="angry" and r["face"]["current"]["tintR"]>r["face"]["current"]["tintB"]+0.3 and r["ui"]["drawerVisible"]==False and r["ui"]["screen"]=="face"' "angry face: red tint reached, drawer closed, face is the screen"
 for n in F04-neutral F04-happy F04-angry; do $D pull "Documents/harness/outbox/$n.png" "$OUT/$n.png" >/dev/null 2>&1 || { echo "FAIL pull $n.png"; fail=1; }; done
 c 08-mood-reset set_mood '{"mood":"neutral"}'
 

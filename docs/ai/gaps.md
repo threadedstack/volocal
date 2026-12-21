@@ -55,6 +55,8 @@ Every row must read **done**, with evidence. Phase 4 fails otherwise.
 | 37 | P01 | Local `[mood:` prefill and `mood-compliance.sh` measuring tag rate with and without prefill | DEPENDENCY | M03 | open |
 | 38 | P01 | Persisted active-model boot, `select(modelID)` last-one-wins, crash-loop `loading <id>` sentinel, download catalog growth (D03/D04) | DEPENDENCY | D06 | open |
 | 39 | P01 | D05 memory estimator replaces the simple need formula inside `ModelFit.classify` | DEPENDENCY | D05 | open |
-| F04.1 | F04 | Face screen transcript/drawer, status dot, keep-awake: the tap-to-chat overlay in F04 is interim | DEPENDENCY | F06 | open |
+| F04.1 | F04 | Face screen transcript/drawer, status dot, keep-awake: the tap-to-chat overlay in F04 is interim | DEPENDENCY | F06 | done (F06: drawer, transcript overlay, status dot, keep-awake; evidence docs/ai/evidence/F06/) |
 | F04.2 | F04 | Interim `FaceHolder` replaced by F03 `FaceController` (phases, saccades, reactions) | DEPENDENCY | F03 | open |
 | 40 | AU02 | Cold-start onset peak: a single 10 ms input sample at speech onset reached 0.24 to 0.53 in 1 of 12 cold runs (AEC unadapted when the first speech starts) | MISS | AU02 | open (AU02 built and sim-tested; iPhone proof via validation/au02.sh pending, mark done with docs/ai/evidence/AU02 after it passes) |
+| F06.1 | F06 | The status dot and drawer chip read `RouteStatus`; the real fallback/remote-unavailable transitions come from the router, which does not exist yet (F06 proves the indicator with the harness `set_route_status`) | DEPENDENCY | R02 | open |
+| F06.2 | F06 | The drawer's Settings button opens the persona sheet (the only settings UI that exists); it must open the S01 settings shell | DEPENDENCY | S01 | open |

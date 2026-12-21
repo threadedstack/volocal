@@ -187,6 +187,9 @@ final class VoicePipeline: ObservableObject {
     }
 
     #if DEBUG
+    /// Unit tests: put the published state in a given phase without running a turn.
+    func testSetState(_ s: PipelineState) { state = s }
+
     /// Harness hook: run a full turn from injected text, bypassing STT.
     func debugInjectUtterance(_ text: String) {
         if state == .idle { tracker.startListening() }

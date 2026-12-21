@@ -1,32 +1,30 @@
 import SwiftUI
 
+/// Model loading shows the face asleep (closed, drooping eyes) with the status underneath instead of a spinner;
+/// `FaceHomeView` wakes it when the models are ready.
 struct ModelLoadingView: View {
     @EnvironmentObject var pipeline: VoicePipeline
 
     var body: some View {
-        VStack(spacing: 24) {
-            Spacer()
-
-            ProgressView()
-                .scaleEffect(1.5)
-
-            Text(pipeline.loadingStatus ?? "Preparing...")
-                .font(.headline)
-
-            Text("Loading models into memory")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-
-            if let error = pipeline.currentError {
-                Text(error)
-                    .font(.caption)
-                    .foregroundStyle(.red)
-                    .padding(.horizontal)
-                    .multilineTextAlignment(.center)
+        ZStack {
+            Color.black.ignoresSafeArea()
+            RobotFaceView(holder: FaceHolder.shared).ignoresSafeArea()
+            VStack(spacing: 6) {
+                Spacer()
+                Text(pipeline.loadingStatus ?? "Preparing...")
+                    .font(.headline)
+                    .foregroundStyle(.white.opacity(0.8))
+                if let error = pipeline.currentError {
+                    Text(error)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                        .padding(.horizontal)
+                        .multilineTextAlignment(.center)
+                }
             }
-
-            Spacer()
+            .padding(.bottom, 48)
         }
-        .frame(maxWidth: .infinity)
+        .statusBarHidden(true)
+        .onAppear { FaceHolder.shared.apply(mood: .sleepy, intensity: 3) }
     }
 }

@@ -1,15 +1,39 @@
 {
   "controls": [
     {
-      "control": ".onTapGesture",
-      "file": "Volocal/App/FaceHomeView.swift",
-      "id": "face.open",
+      "control": "Button",
+      "file": "Volocal/App/DrawerOverlay.swift",
+      "id": "drawer.mic",
       "kind": "action"
     },
     {
       "control": "Button",
+      "file": "Volocal/App/DrawerOverlay.swift",
+      "id": "drawer.transcript",
+      "kind": "action"
+    },
+    {
+      "control": "Button",
+      "file": "Volocal/App/DrawerOverlay.swift",
+      "id": "drawer.metrics",
+      "kind": "action"
+    },
+    {
+      "control": "Button",
+      "file": "Volocal/App/DrawerOverlay.swift",
+      "id": "drawer.reset",
+      "kind": "action"
+    },
+    {
+      "control": "Button",
+      "file": "Volocal/App/DrawerOverlay.swift",
+      "id": "drawer.settings",
+      "kind": "action"
+    },
+    {
+      "control": ".onTapGesture",
       "file": "Volocal/App/FaceHomeView.swift",
-      "id": "face.close",
+      "id": "face.toggleDrawer",
       "kind": "action"
     },
     {
@@ -22,24 +46,6 @@
       "control": "Button",
       "file": "Volocal/Models/OnboardingView.swift",
       "id": "onboarding.retry.\\(type.rawValue)",
-      "kind": "action"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Pipeline/PipelineView.swift",
-      "id": "pipeline.mic",
-      "kind": "action"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Pipeline/PipelineView.swift",
-      "id": "pipeline.personas",
-      "kind": "action"
-    },
-    {
-      "control": "Button",
-      "file": "Volocal/Pipeline/PipelineView.swift",
-      "id": "pipeline.reset",
       "kind": "action"
     },
     {

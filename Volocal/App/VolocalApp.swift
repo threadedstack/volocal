@@ -71,6 +71,7 @@ struct VolocalApp: App {
             #endif
         }
         .onChange(of: scenePhase) { _, newPhase in
+            SceneTracker.shared.handle(newPhase)
             switch newPhase {
             case .active:
                 metrics.startMonitoring()

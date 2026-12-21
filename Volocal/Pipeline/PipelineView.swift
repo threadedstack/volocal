@@ -1,128 +1,40 @@
 import SwiftUI
 
-struct PipelineView: View {
-    @EnvironmentObject var metrics: SystemMetrics
+/// The former chat screen, now an optional transcript laid over the face (`face.transcript`, off by default).
+/// It never takes touches (the face's tap still toggles the drawer) and never animates, so streamed text does
+/// not flicker: the streaming bubble has one fixed identity and its text arrives coalesced (`TranscriptModel`).
+struct TranscriptOverlay: View {
     @EnvironmentObject var pipeline: VoicePipeline
-    @ObservedObject private var personaSheet = PersonaSheetState.shared
+    @StateObject private var model = TranscriptModel()
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                // Conversation history
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        LazyVStack(spacing: 12) {
-                            ForEach(pipeline.conversationHistory) { message in
-                                MessageBubble(message: message)
-                                    .id(message.id)
-                            }
-
-                            // Show current partial response (visible while LLM generates and TTS speaks)
-                            if !pipeline.currentResponse.isEmpty && (pipeline.state == .processing || pipeline.state == .speaking) {
-                                MessageBubble(message: ConversationMessage(
-                                    role: .assistant,
-                                    text: pipeline.currentResponse
-                                ))
-                            }
-
-                            // Scroll anchor
-                            Color.clear.frame(height: 1).id("bottom")
-                        }
-                        .padding()
-                    }
-                    .onChange(of: pipeline.conversationHistory.count) {
-                        withAnimation {
-                            proxy.scrollTo("bottom", anchor: .bottom)
-                        }
-                    }
-                    .onChange(of: pipeline.currentResponse) {
-                        proxy.scrollTo("bottom", anchor: .bottom)
-                    }
-                }
-
-                Divider()
-
-                // Status + mic button
-                VStack(spacing: 16) {
-                    // Status indicator
-                    Text(pipeline.state.label)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-
-                    // Current transcript while listening (uses pipeline.partialTranscript)
-                    if pipeline.state == .listening && !pipeline.partialTranscript.isEmpty {
-                        Text(pipeline.partialTranscript)
-                            .font(.caption)
-                            .foregroundStyle(.blue)
-                    }
-
-                    // Error display
-                    if let error = pipeline.currentError {
-                        Text(error)
-                            .font(.caption)
-                            .foregroundStyle(.red)
-                            .padding(.horizontal)
-                    }
-
-                    // Mic button
-                    Button {
-                        pipeline.toggleListening()
-                    } label: {
-                        ZStack {
-                            Circle()
-                                .fill(buttonColor)
-                                .frame(width: 72, height: 72)
-
-                            Image(systemName: buttonIcon)
-                                .font(.system(size: 28))
-                                .foregroundStyle(.white)
-                        }
-                    }
-                    .harnessControl(id: "pipeline.mic") { pipeline.toggleListening() }
-                    .shadow(color: buttonColor.opacity(0.4), radius: pipeline.state == .listening ? 12 : 0)
-                    .animation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true), value: pipeline.state == .listening)
-                }
-                .padding(.vertical, 20)
+        VStack(spacing: 8) {
+            Spacer(minLength: 0)
+            ForEach(model.messages) { MessageBubble(message: $0) }
+            if !model.streaming.isEmpty {
+                MessageBubble(message: .streaming(model.streaming)).id("streaming")
             }
-            .navigationTitle("Volocal")
-            .sheet(isPresented: $personaSheet.isPresented) { PersonaListView() }
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button { personaSheet.isPresented = true } label: { Image(systemName: "person.crop.circle") }
-                        .harnessControl(id: "pipeline.personas") { personaSheet.isPresented = true }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        pipeline.resetChat()
-                    } label: {
-                        Image(systemName: "arrow.counterclockwise")
-                    }
-                    .disabled(pipeline.conversationHistory.isEmpty)
-                    .harnessControl(id: "pipeline.reset") { pipeline.resetChat() }
-                }
+            if !model.partial.isEmpty {
+                Text(model.partial).font(.caption).foregroundStyle(.blue)
             }
         }
+        .padding(.horizontal, 16)
+        .frame(maxWidth: .infinity, maxHeight: 260, alignment: .bottom)   // below the mouth, never over the eyes
+        .clipped()
+        .mask(LinearGradient(colors: [.clear, .black, .black], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.2)))
+        .padding(.bottom, 24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .transaction { $0.animation = nil }
+        .allowsHitTesting(false)
+        .accessibilityIdentifier("face.transcript")
+        .onAppear { model.start(pipeline: pipeline) }
+        .onDisappear { model.stop() }
     }
+}
 
-    private var buttonColor: Color {
-        switch pipeline.state {
-        case .idle: return .blue
-        case .listening: return .red
-        case .processing: return .orange
-        case .speaking: return .green
-        case .interrupted: return .gray
-        }
-    }
-
-    private var buttonIcon: String {
-        switch pipeline.state {
-        case .idle: return "mic.fill"
-        case .listening: return "mic.fill"
-        case .processing: return "brain"
-        case .speaking: return "speaker.wave.2.fill"
-        case .interrupted: return "exclamationmark.triangle.fill"
-        }
-    }
+extension ConversationMessage {
+    /// A placeholder for the reply in progress; its `id` changes per instance, so the overlay pins the view id.
+    static func streaming(_ text: String) -> ConversationMessage { ConversationMessage(role: .assistant, text: text) }
 }
 
 // MARK: - Message Bubble
@@ -137,7 +49,7 @@ struct MessageBubble: View {
             Text(message.text)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
-                .background(message.role == .user ? Color.blue : Color(.systemGray5))
+                .background(message.role == .user ? Color.blue.opacity(0.85) : Color(.systemGray5).opacity(0.85))
                 .foregroundStyle(message.role == .user ? .white : .primary)
                 .clipShape(RoundedRectangle(cornerRadius: 16))
 

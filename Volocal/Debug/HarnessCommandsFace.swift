@@ -3,7 +3,7 @@ import Darwin
 import SwiftUI
 import UIKit
 
-/// F04 harness: `set_mood`, `show_chat`, `face_snapshot`, `fps`, and the `face` state section.
+/// F04/F06 harness: `set_mood`, `set_route_status`, `face_snapshot`, `fps`, and the `face` state section.
 @MainActor
 enum HarnessCommandsFace {
     static func install(pipeline: VoicePipeline) {
@@ -12,7 +12,7 @@ enum HarnessCommandsFace {
 
         h.registerState("face") {
             let c = holder.current
-            return ["mood": holder.mood.rawValue, "intensity": holder.intensity, "showChat": FaceHomeState.shared.showChat,
+            return ["mood": holder.mood.rawValue, "intensity": holder.intensity, 
                     "current": ["eyeH": c.eyeH, "upperLid": c.upperLid, "lidTilt": c.lidTilt, "browY": c.browY,
                                 "mouthCurve": c.mouthCurve, "mouthOpen": c.mouthOpen, "glow": c.glow,
                                 "tintR": c.tintR, "tintG": c.tintG, "tintB": c.tintB],
@@ -29,16 +29,37 @@ enum HarnessCommandsFace {
             return ["mood": mood.rawValue, "intensity": holder.intensity]
         }
 
-        h.register("show_chat") { args in
-            FaceHomeState.shared.showChat = (args["on"] as? Bool) ?? true
-            try await Task.sleep(for: .milliseconds(300))
-            return ["showChat": FaceHomeState.shared.showChat]
+        h.registerState("ui") {
+            let home = FaceHomeState.shared
+            let app = UIApplication.shared
+            return ["screen": home.faceOnScreen ? "face" : "loading",
+                    "idleTimerDisabled": app.isIdleTimerDisabled,
+                    "drawerVisible": home.drawerVisible,
+                    "settingsPresented": PersonaSheetState.shared.isPresented,
+                    "transcriptVisible": SettingsStore.shared.face.transcript,
+                    "metricsVisible": SettingsStore.shared.face.metricsOverlay,
+                    "chip": RouteStatus.shared.chipLabel(mode: SettingsStore.shared.llm.mode),
+                    "route": RouteStatus.shared.kind.rawValue,
+                    "statusDot": RouteStatus.shared.kind != .ok || pipeline.metrics?.thermalState == .serious
+                        || pipeline.metrics?.thermalState == .critical,
+                    "backgroundCount": SceneTracker.shared.backgroundCount,
+                    "foregroundCount": SceneTracker.shared.foregroundCount] as [String: Any]
+        }
+
+        // `set_route_status{kind: ok|fallback|unavailable, detail?}`: drives the status dot and chip the same way the
+        // router (R02) does, so the indicator is provable before a real fallback can be provoked.
+        h.register("set_route_status") { args in
+            guard let word = args["kind"] as? String, let kind = RouteStatus.Kind(rawValue: word) else {
+                throw HarnessError("kind must be ok|fallback|unavailable")
+            }
+            RouteStatus.shared.set(kind, detail: (args["detail"] as? String) ?? "")
+            return ["route": kind.rawValue]
         }
 
         // `face_snapshot{name}`: screenshot of the screen while the face is showing, plus pixel facts about it:
         // the four corner pixels and the mean luminance of the eye region.
         h.register("face_snapshot") { args in
-            guard !FaceHomeState.shared.showChat else { throw HarnessError("face_snapshot needs the face showing (chat is open)") }
+            guard !FaceHomeState.shared.drawerVisible else { throw HarnessError("face_snapshot needs the drawer closed") }
             let name = (args["name"] as? String) ?? "face"
             guard let window = Harness.keyWindow() else { throw HarnessError("no key window") }
             let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
@@ -62,7 +83,7 @@ enum HarnessCommandsFace {
         // withLLM injects a ~600-token user turn at t0 and reports the prefill (t0 -> first reply token) and decode
         // (first token -> end of window) windows separately.
         h.register("fps") { args in
-            guard !FaceHomeState.shared.showChat else { throw HarnessError("fps needs the face showing (chat is open)") }
+            guard !FaceHomeState.shared.drawerVisible else { throw HarnessError("fps needs the drawer closed") }
             let seconds = min(max((args["seconds"] as? Double) ?? 10, 2), 60)
             let withLLM = (args["withLLM"] as? Bool) ?? false
             let stats = FaceFrameStats.shared
