@@ -160,6 +160,7 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
         }
         guard let repo = VoiceLibrary.repoDirectory() else { throw TTSError.engineNotLoaded }
         if VoiceLibrary.isOnDisk(voice, repo: repo) { return }
+        try NetworkGate.allow(.download)   // X01: offline refuses before any request
         let t0 = CFAbsoluteTimeGetCurrent()
         logger.info("[tts] voice=\(voice) download start")
         _ = try await PocketTtsResourceDownloader.ensureVoice(voice, repoDirectory: repo)
@@ -266,7 +267,7 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
                 defer { sharedAudio.setGenerationActive(false) }
                 // A voice file that is not on disk is downloaded on demand by FluidAudio: that is network use and
                 // goes through the gate (offline it throws before any request).
-                if !ModelRegistry.ttsVoiceOnDisk(selectedVoice) { try NetworkGate.allow(.download) }
+                if !ModelRegistry.ttsVoiceOnDisk(voice) { try NetworkGate.allow(.download) }
                 let stream = try await engine.synthesizeStreaming(
                     text: text,
                     voice: voice,

@@ -8,13 +8,8 @@ enum VoiceLibrary {
     static let defaultVoice = "alba"
     static let names = TTSManager.voiceNames
 
-    /// FluidAudio's repo directory for PocketTTS (`Caches/fluidaudio/Models/<repo>`), nil if Caches is unavailable.
-    static func repoDirectory() -> URL? {
-        guard let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
-        return caches.appendingPathComponent("fluidaudio", isDirectory: true)
-            .appendingPathComponent(PocketTtsConstants.defaultModelsSubdirectory, isDirectory: true)
-            .appendingPathComponent(Repo.pocketTts.folderName, isDirectory: true)
-    }
+    /// The PocketTTS repo directory in the persistent models location (X01: Application Support, not Caches).
+    static func repoDirectory() -> URL? { ModelRegistry.ttsRepoDirectory(base: ModelRegistry.ttsBaseDirectory) }
 
     static func isKnown(_ voice: String) -> Bool { names.contains(voice) }
 

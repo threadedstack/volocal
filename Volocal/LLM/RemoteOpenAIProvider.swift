@@ -221,6 +221,10 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     func prewarm() async -> Bool {
         let cfg = config()
         guard let url = Self.endpoint(base: cfg.baseURL, path: "models") else { return false }
+        do { try NetworkGate.allow(.remote) } catch {
+            logger.info("[llm.remote] prewarm skipped: \(error.localizedDescription)")
+            return false
+        }
         var req = URLRequest(url: url)
         req.timeoutInterval = 3
         if !cfg.apiKey.isEmpty { req.setValue("Bearer \(cfg.apiKey)", forHTTPHeaderField: "Authorization") }
