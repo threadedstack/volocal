@@ -22,8 +22,8 @@ PY
 c() { local n="$1"; shift; $D cmd "$@" > "$EV/$n.json" 2>&1; }
 st() { $D state > "$EV/$1.json" 2>&1; }
 shot() { $D shot "$1" >/dev/null && cp "build/evidence/$1.png" "$EV/$1.png"; }
-cleanup() { for n in S03 "S03 copy" Big; do $D cmd persona_crud "{\"op\":\"delete\",\"target\":\"$n\"}" >/dev/null 2>&1; done
-  $D cmd persona_crud '{"op":"select","target":"Default","timeout":240}' >/dev/null 2>&1; }
+cleanup() { $D cmd persona_reset '{}' 300 >/dev/null 2>&1; }
+trap cleanup EXIT
 
 $D deploy > "$EV/deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
 c 00-ready wait_ready '{"timeout":240}' 260
@@ -69,6 +69,5 @@ st 08-state
 ck "$EV/08-state.json" 'r["persona"]["active"]=="Default" and r["llm"]["sampling"]["temperature"]!=0.2 and r["llm"]["loadedModel"]!="'"$GEMMA"'"' "selecting Default reverts temperature and model"
 c 09-reset persona_crud '{"op":"reset","target":"Default"}'
 ck "$EV/09-reset.json" 'r["persona"]["modified"]==False' "reset Default"
-cleanup
 c 10-close close_settings
 exit $fail

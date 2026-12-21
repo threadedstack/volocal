@@ -72,6 +72,17 @@ enum HarnessCommandsPersona {
                     "personas": store.personas.map(\.json)] as [String: Any]
         }
 
+        // persona_reset: a clean precondition. Deletes every non-built-in persona, restores the built-ins' shipped
+        // prompts, selects Default and waits for that apply (model/sampling revert) to finish.
+        h.register("persona_reset") { _ in
+            let store = PersonaStore.shared
+            for p in store.personas where !p.isBuiltIn { try await store.delete(id: p.id) }
+            for p in store.personas where p.isBuiltIn { _ = try await store.resetBuiltIn(id: p.id) }
+            let r = try await store.select(id: Persona.defaultID)
+            while store.applyPending { try await Task.sleep(for: .milliseconds(100)) }
+            return ["ok": true, "count": store.personas.count, "active": store.activePersona.name, "apply": r.json] as [String: Any]
+        }
+
         // model_fit{id, nCtx?, fileBytes?}: catalog resolution + memory-fit verdict (no load).
         h.register("model_fit") { args in
             guard let key = args["id"] as? String else { throw HarnessError("missing id") }
