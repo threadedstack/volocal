@@ -467,6 +467,7 @@ Legend: [T] = TDD, tests written first. Tests live in `VolocalTests/` and run vi
 - **Design:** `RemoteDiagnostics.testConnection(config) async -> {ok, latencyMs, modelCount, error}` doing `GET {base}/models` (+ optional 1-token completion probe); `listModels` parses `data[].id` (and llama.cpp `meta.n_ctx`). Config validation (URL scheme, trailing slashes, empty host). API key in Keychain (A06).
 - **Tests [T]:** loopback server: ok, 401, 404, unreachable (closed port), timeout.
 - **On-device validation:** Mac server running; `cmd test_remote` -> `{"ok":true,"modelCount":1,"latencyMs":<n>}`; `cmd list_remote_models`; `cmd set_remote '{"baseURL":"http://100.119.72.125:9999/v1"}'` then `cmd test_remote` -> `{"ok":false,"error":"..."}`; reset.
+  - **DONE (R03):** `RemoteDiagnostics` (validate, `listModels`, `testConnection` with optional 1-token probe), provider key-unavailable refusal, shared URL validation in `SettingsStore`, harness `test_remote`/`list_remote_models`. Evidence: `docs/ai/evidence/R03/`.
   - **Evidence:** saved JSON outputs `R03-*.json`; log `[remote.test] ok=…`; Tailscale CLI proof `tailscale status` snippet saved (phone and Mac both online).
 
 #### R04 Mac LLM server script

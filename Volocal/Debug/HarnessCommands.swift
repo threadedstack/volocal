@@ -36,6 +36,25 @@ enum HarnessCommands {
             return ["baseURL": store.llm.remote.baseURL, "modelName": store.llm.remote.modelName,
                     "timeoutSeconds": store.llm.remote.timeoutSeconds, "serverType": store.llm.remote.serverType.rawValue] as [String: Any]
         }
+        // R03: the Settings > Remote "Test connection" action and the model list, over the stored remote config
+        // (`probe:true` adds a 1-token completion).
+        h.register("test_remote") { args in
+            let store = SettingsStore.shared
+            let r = await RemoteDiagnostics.testConnection(config: store.llm.remote, probe: (args["probe"] as? Bool) ?? false,
+                                                           keyError: store.keychainReadError, timeout: (args["timeout"] as? Double) ?? 8)
+            return r.json
+        }
+        h.register("list_remote_models") { _ in
+            let store = SettingsStore.shared
+            if let ke = store.keychainReadError { throw RemoteError.keyUnavailable(ke) }
+            let models = try await RemoteDiagnostics.listModels(config: store.llm.remote)
+            return ["models": models.map { m -> [String: Any] in
+                var o: [String: Any] = ["id": m.id]
+                if let n = m.nCtx { o["nCtx"] = n }
+                if let n = m.nCtxTrain { o["nCtxTrain"] = n }
+                return o
+            }] as [String: Any]
+        }
         h.register("set_llm_mode") { args in
             guard let m = args["mode"] else { throw SettingsError.badValue(key: "mode", reason: "mode is required") }
             try SettingsStore.shared.set(key: "llm.mode", value: m)

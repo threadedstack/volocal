@@ -41,9 +41,10 @@ final class LoopbackServer: @unchecked Sendable {
             c.receive(minimumIncompleteLength: 1, maximumLength: 65536) { [self] data, _, _, err in
                 if let data { buf.append(data) }
                 let text = String(decoding: buf, as: UTF8.self)
+                // Complete once the headers are in and, for a request with a body (POST), `Content-Length` bytes followed.
                 if let r = text.range(of: "\r\n\r\n"),
-                   let cl = text.lowercased().components(separatedBy: "content-length: ").dropFirst().first.flatMap({ Int($0.prefix { $0.isNumber }) }),
-                   buf.count >= text.distance(from: text.startIndex, to: r.upperBound) + cl {
+                   buf.count >= text.distance(from: text.startIndex, to: r.upperBound)
+                       + (text.lowercased().components(separatedBy: "content-length: ").dropFirst().first.flatMap({ Int($0.prefix { $0.isNumber }) }) ?? 0) {
                     lock.lock(); _requests.append(text); lock.unlock()
                     respond(c)
                 } else if err == nil { readRequest() }

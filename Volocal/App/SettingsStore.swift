@@ -318,6 +318,8 @@ final class SettingsStore: ObservableObject {
     @Published private(set) var keychainReadError: String?
     /// True while the API key is unknown (Keychain read failed): a remote request must not be sent without it.
     var remoteKeyUnavailable: Bool { keychainReadError != nil }
+    /// Why the stored remote config cannot be used (bad URL), nil when fine. Settings > Remote shows it inline.
+    var remoteConfigProblem: String? { RemoteDiagnostics.validate(llm.remote) }
     private var loading = true
     /// Set when the file could not be read (not merely absent): never overwrite what we could not see.
     private var saveDisabled = false
@@ -531,7 +533,8 @@ final class SettingsStore: ObservableObject {
         case "llm.localModelID": activeModelID = try str()
         case "llm.remote.baseURL":
             let s = try str().trimmingCharacters(in: .whitespacesAndNewlines)
-            guard let u = URL(string: s), ["http", "https"].contains(u.scheme?.lowercased() ?? ""), u.host?.isEmpty == false else { throw bad("http(s) URL with a host") }
+            var probe = llm.remote; probe.baseURL = s
+            if let why = RemoteDiagnostics.validate(probe) { throw bad(why) }
             llm.remote.baseURL = s
         case "llm.remote.modelName": llm.remote.modelName = try str()
         case "llm.remote.apiKey": llm.remote.apiKey = try str()
@@ -616,6 +619,7 @@ final class SettingsStore: ObservableObject {
         if let data = try? JSONEncoder().encode(document), let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any] { out = o }
         out["apiKeySet"] = !llm.remote.apiKey.isEmpty
         out["apiKeyError"] = keychainReadError ?? NSNull()
+        out["remoteConfigProblem"] = remoteConfigProblem ?? NSNull()
         out["file"] = fileURL.lastPathComponent
         out["loadedVersion"] = loadedVersion ?? NSNull()
         out["migratedFrom"] = migratedFrom ?? NSNull()

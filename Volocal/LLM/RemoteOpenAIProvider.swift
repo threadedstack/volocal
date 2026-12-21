@@ -13,6 +13,8 @@ enum RemoteError: Error, Equatable, LocalizedError {
     case truncated
     /// The server sent an `error` object inside the stream.
     case server(String)
+    /// The Keychain read failed, so the API key is unknown: nothing is sent (A06/G1#13).
+    case keyUnavailable(String)
 
     var reason: String {
         switch self {
@@ -23,6 +25,7 @@ enum RemoteError: Error, Equatable, LocalizedError {
         case .timeout: return "timeout"
         case .truncated: return "truncated"
         case .server: return "server"
+        case .keyUnavailable: return "keychain"
         }
     }
 
@@ -35,6 +38,7 @@ enum RemoteError: Error, Equatable, LocalizedError {
         case .timeout: return "Remote server timed out"
         case .truncated: return "Remote reply was cut off"
         case .server(let d): return "Remote server error: \(d)"
+        case .keyUnavailable(let d): return "The API key could not be read from the Keychain (\(d)); the remote request was not sent"
         }
     }
 }
@@ -74,6 +78,8 @@ final class RemoteOpenAIProvider: LLMBackend {
     private let config: () -> RemoteServerConfig
     private let systemPrompt: () -> String
     private let thinkingOff: () -> Bool
+    /// Non-nil while the API key is unknown (Keychain read failed): a request must not go out without it.
+    private let keyError: () -> String?
     /// Called on the MainActor for stall transitions of the reply in flight.
     var onStall: ((RemoteStall) -> Void)?
 
@@ -86,19 +92,20 @@ final class RemoteOpenAIProvider: LLMBackend {
     private var activeSession: URLSession?
     private var seq: UInt64 = 0
 
-    init(config: @escaping () -> RemoteServerConfig, systemPrompt: @escaping () -> String, thinkingOff: @escaping () -> Bool = { true }) {
+    init(config: @escaping () -> RemoteServerConfig, systemPrompt: @escaping () -> String, thinkingOff: @escaping () -> Bool = { true }, keyError: @escaping () -> String? = { nil }) {
+        self.keyError = keyError
         self.config = config
         self.systemPrompt = systemPrompt
         self.thinkingOff = thinkingOff
     }
 
-    var isReady: Bool { Self.endpoint(base: config().baseURL, path: "chat/completions") != nil }
+    var isReady: Bool { keyError() == nil && Self.endpoint(base: config().baseURL, path: "chat/completions") != nil }
 
     // MARK: URL + request building
 
     /// `http://host:8080` and `http://host:8080/v1/` both mean `http://host:8080/v1`; a base that already has a
     /// path (e.g. `https://openrouter.ai/api/v1`) is kept as given.
-    static func normalizeBase(_ raw: String) -> String? {
+    nonisolated static func normalizeBase(_ raw: String) -> String? {
         var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         while s.hasSuffix("/") { s.removeLast() }
         guard let u = URL(string: s), let scheme = u.scheme?.lowercased(), ["http", "https"].contains(scheme),
@@ -107,7 +114,7 @@ final class RemoteOpenAIProvider: LLMBackend {
         return s
     }
 
-    static func endpoint(base: String, path: String) -> URL? {
+    nonisolated static func endpoint(base: String, path: String) -> URL? {
         normalizeBase(base).flatMap { URL(string: $0 + "/" + path) }
     }
 
@@ -153,6 +160,12 @@ final class RemoteOpenAIProvider: LLMBackend {
         let mySeq = seq
         let cfg = config()
         return AsyncThrowingStream { continuation in
+            if let ke = keyError() {
+                lastStats = RemoteTurnStats(outcome: "keychain")
+                logger.error("[llm.remote] refused: api key unavailable (\(ke))")
+                continuation.finish(throwing: RemoteError.keyUnavailable(ke))
+                return
+            }
             guard let url = Self.endpoint(base: cfg.baseURL, path: "chat/completions") else {
                 lastStats = RemoteTurnStats(outcome: "badurl")
                 continuation.finish(throwing: RemoteError.badURL(cfg.baseURL))
@@ -234,7 +247,7 @@ final class RemoteOpenAIProvider: LLMBackend {
         defer { watchdog?.cancel(); session.finishTasksAndInvalidate() }
 
         func fail(_ e: Error) async {
-            let mapped = Self.map(e)
+            let mapped = Self.mapError(e)
             stats.outcome = (mapped as? RemoteError)?.reason ?? "error"
             await report(stats)
             continuation.finish(throwing: mapped)
@@ -330,7 +343,7 @@ final class RemoteOpenAIProvider: LLMBackend {
         }
     }
 
-    private static func map(_ e: Error) -> Error {
+    nonisolated static func mapError(_ e: Error) -> Error {
         if let r = e as? RemoteError { return r }
         if let u = e as? URLError {
             if u.code == .timedOut { return RemoteError.timeout }
@@ -340,7 +353,7 @@ final class RemoteOpenAIProvider: LLMBackend {
     }
 
     /// `{"error":{"message":"..."}}` -> the message; otherwise the first line of the body.
-    static func errorDetail(_ body: [UInt8]) -> String {
+    nonisolated static func errorDetail(_ body: [UInt8]) -> String {
         guard !body.isEmpty else { return "" }
         if let obj = (try? JSONSerialization.jsonObject(with: Data(body))) as? [String: Any] {
             if let e = obj["error"] as? [String: Any], let m = e["message"] as? String { return m }
