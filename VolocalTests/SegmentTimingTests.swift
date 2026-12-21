@@ -248,6 +248,7 @@ final class AudibleHookTests: XCTestCase {
         func mark(_ k: String) { times[k] = CFAbsoluteTimeGetCurrent() - t0 }
 
         // Segment A: synthesis running slower than real time (lead target 2 s), 0.3 s is below it, so the player does not run yet.
+        engine.bridge.levels.beginAudibleSpan()
         engine.setGenerationActive(true)
         engine.setSynthesisOutlook(remaining: 2, rate: 0.5)
         let leadA = engine.leadSeconds, playingA = engine.isPlayerRunning
@@ -258,9 +259,24 @@ final class AudibleHookTests: XCTestCase {
         XCTAssertNil(times["A"], "not audible while the player is held")
         engine.setGenerationActive(false)          // synthesis done: the player starts
         mark("start")
-        try await Task.sleep(for: .milliseconds(150))
-        XCTAssertNotNil(times["A"], "audible once the player runs")
+        for _ in 0..<250 where times["A"] == nil { try await Task.sleep(for: .milliseconds(10)) }   // output spin-up + tap
+        XCTAssertNotNil(times["A"], "audible once the player runs and its audio reaches the output")
         XCTAssertGreaterThanOrEqual(times["A"]!, times["start"]! - 0.001)
+
+        // First segment from a stopped player: the hook waits for the audio to reach the output tap, not just for play().
+        if engine.isOutputTapInstalled {
+            engine.stopPlayback()
+            engine.bridge.levels.beginAudibleSpan()
+            engine.setGenerationActive(true)
+            engine.setSynthesisOutlook(remaining: 1, rate: 2)
+            engine.scheduleTTSBuffer(tone(0.6, rate: sr))
+            let t1 = CFAbsoluteTimeGetCurrent()
+            var firedAudible: Bool?
+            tts.watchAudible({ firedAudible = engine.bridge.levels.audibleSpanStarted }, lead: 0, wasPlaying: false, scheduledAt: t1)
+            try await Task.sleep(for: .milliseconds(900))
+            if let f = firedAudible { XCTAssertTrue(f, "first segment hook fired before its audio reached the output") }
+            engine.stopPlayback()
+        }
 
         // Segment B: scheduled while A (0.3 s) is still playing: audible only after A's remaining audio.
         let before = CFAbsoluteTimeGetCurrent() - t0

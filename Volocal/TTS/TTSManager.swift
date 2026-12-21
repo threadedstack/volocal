@@ -357,6 +357,8 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
                                         rate: rate * Self.rateMargin / max(sharedAudio.playbackRate, 0.1))
     }
 
+    static let outputSpinUpTimeout: CFTimeInterval = 1.5
+
     /// Calls `onAudible` when audio scheduled at `scheduledAt` starts to sound: the player must be running and the
     /// `lead` seconds already queued before it must have played. Dropped when playback is stopped meanwhile.
     func watchAudible(_ onAudible: @escaping @MainActor () -> Void, lead: Double, wasPlaying: Bool, scheduledAt: CFAbsoluteTime) {
@@ -366,6 +368,11 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
             var start = scheduledAt
             if !wasPlaying || !(a?.isPlayerRunning ?? false) {
                 while let a, !a.isPlayerRunning, a.playbackEpoch == epoch, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(10)) }
+                // A player started from a stop needs the output path to spin up (~300 ms on device): `isPlaying` is true
+                // long before sound reaches the speaker. Wait until the output tap hears this segment's audio.
+                let giveUp = CFAbsoluteTimeGetCurrent() + Self.outputSpinUpTimeout
+                while let a, a.isOutputTapInstalled, !a.bridge.levels.audibleSpanStarted, a.playbackEpoch == epoch,
+                      !Task.isCancelled, CFAbsoluteTimeGetCurrent() < giveUp { try? await Task.sleep(for: .milliseconds(10)) }
                 start = CFAbsoluteTimeGetCurrent()
             }
             let due = start + lead
