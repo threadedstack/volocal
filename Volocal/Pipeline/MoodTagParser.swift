@@ -255,9 +255,8 @@ struct MoodTagParser {
             // Hold only while what we have can still become a tag.
             if hasDetail { return Mood.resolveBare(word) != nil ? .partial : .none }
             if Mood.isExactPrefix(word.lowercased()) { return .partial }
-            // `[whisper` / `[New tag` may still become `[whisper:excited:4]` / `[New tag:joyful:3]` (see above): hold a
-            // short letters-only run (spaces allowed, the 24-char scan limit above bounds it) until a colon or closer arrives.
-            return !compound && !word.isEmpty && word.allSatisfy({ $0.isLetter || $0 == "_" || $0 == "-" || $0 == " " }) ? .partial : .none
+            // `[whisper` may still become `[whisper:excited:4]` (see above): hold a single letters-only word.
+            return !compound && !word.isEmpty && word.allSatisfy({ $0.isLetter || $0 == "_" || $0 == "-" }) ? .partial : .none
         }
         guard let m = Mood.resolveBare(word) else { return .none }
         guard let len = closeLength(tagEnd: j, start: start, stars: stars, final: final) else { return .partial }

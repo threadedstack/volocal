@@ -7,12 +7,8 @@
 #        VOLOCAL_LLM_ALIAS (default "local")  VOLOCAL_LLM_CTX (default 8192, split across 2 slots)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-# One server serves every worktree (port 8080), so its pidfile and log live in the main repo's build dir,
-# never in a lane that may be deleted or that other lanes' checks cannot see.
-MAIN="$(git -C "$ROOT" worktree list --porcelain | awk '/^worktree /{print $2; exit}')"
-PIDFILE="$MAIN/build/mac-llm.pid"
-LOG="$MAIN/build/evidence/mac-llm.log"
-mkdir -p "$MAIN/build/evidence"
+PIDFILE="$ROOT/build/mac-llm.pid"
+LOG="$ROOT/build/evidence/mac-llm.log"
 CACHE="$HOME/.cache/volocal-mac"
 REPO="unsloth/Qwen3-1.7B-GGUF"
 FILE="Qwen3-1.7B-Q4_K_M.gguf"
@@ -122,6 +118,5 @@ case "${1:-}" in
   stop) stop ;;
   status) status ;;
   restart) stop; start ;;
-  logpath) echo "$LOG" ;;
   *) echo "usage: $0 start|stop|status|restart" >&2; exit 2 ;;
 esac
