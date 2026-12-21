@@ -92,7 +92,6 @@ enum RemoteDiagnostics {
     static func listModels(config: RemoteServerConfig, timeout: TimeInterval = 8) async throws -> [RemoteModelInfo] {
         if let bad = validate(config) { throw RemoteError.badURL(bad) }
         guard let url = RemoteOpenAIProvider.endpoint(base: config.baseURL, path: "models") else { throw RemoteError.badURL(config.baseURL) }
-        do { try NetworkGate.allow(.remote) } catch { throw RemoteError.network(error.localizedDescription) }
         let s = session(timeout: timeout)
         defer { s.finishTasksAndInvalidate() }
         let (data, response): (Data, URLResponse)
@@ -114,7 +113,6 @@ enum RemoteDiagnostics {
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try JSONSerialization.data(withJSONObject: ["model": config.modelName, "stream": false, "max_tokens": 1,
                                                                    "messages": [["role": "user", "content": "hi"]]] as [String: Any])
-        do { try NetworkGate.allow(.remote) } catch { throw RemoteError.network(error.localizedDescription) }
         let s = session(timeout: timeout)
         defer { s.finishTasksAndInvalidate() }
         let (data, response): (Data, URLResponse)

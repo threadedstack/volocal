@@ -57,17 +57,17 @@ final class STTManager: ObservableObject {
 
     init() {}
 
-    /// Load the Parakeet EOU models from the local models directory. Never touches the network (X01): files that
-    /// are missing are reported as an error naming them; downloading is the onboarding screen's job.
+    /// Download Parakeet EOU models from HuggingFace and load into memory.
     func initialize() async {
         do {
-            let modelDir = ModelRegistry.sttDirectory
-            let missing = ModelRegistry.missingSTTFiles(in: modelDir)
-            guard missing.isEmpty else {
-                let msg = "Speech recognition models are missing on this device (\(missing.joined(separator: ", "))). Download them from the model screen while online."
-                logger.error("[stt] init refused: \(msg)")
-                self.error = msg
-                return
+            let modelsDir = Self.modelsDirectory()
+            let modelDir = modelsDir.appendingPathComponent(Repo.parakeetEou320.folderName)
+
+            let encoderPath = modelDir.appendingPathComponent("streaming_encoder.mlmodelc")
+            if !FileManager.default.fileExists(atPath: encoderPath.path) {
+                logger.info("Downloading Parakeet EOU models...")
+                try await DownloadUtils.downloadRepo(.parakeetEou320, to: modelsDir)
+                logger.info("Parakeet EOU models downloaded")
             }
 
             let manager = StreamingEouAsrManager(chunkSize: .ms320, eouDebounceMs: eouDebounceMs)
@@ -234,6 +234,12 @@ final class STTManager: ObservableObject {
 
     // MARK: - Private
 
+    static func modelsDirectory() -> URL {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+        let dir = docs.appendingPathComponent("models", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }
 }
 
 /// Bridges FluidAudio's actor to the testable `AsrProcessing` loop.

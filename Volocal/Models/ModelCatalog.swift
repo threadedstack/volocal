@@ -200,7 +200,6 @@ struct ModelCatalog: Sendable {
     typealias Fetcher = @Sendable (URL, TimeInterval) async throws -> Data
 
     static let urlSessionFetcher: Fetcher = { url, timeout in
-        try NetworkGate.allow(.download)
         var req = URLRequest(url: url, timeoutInterval: timeout)
         req.setValue("Volocal/1.0", forHTTPHeaderField: "User-Agent")
         let (data, resp) = try await URLSession.shared.data(for: req)

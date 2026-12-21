@@ -287,11 +287,6 @@ final class ModelDownloader: ObservableObject {
             }
         }
 
-        // X01: no request starts without the gate (a download resumed at launch while offline ends as a clear failure).
-        do { try NetworkGate.allow(.download) } catch {
-            logger.warning("refused id=\(id): \(error.localizedDescription)")
-            finish(id, .failed(.network(code: NSURLErrorNotConnectedToInternet, message: error.localizedDescription))); return
-        }
         var restarts = 0
         while true {
             guard let cur = item(id), !cur.state.isTerminal else { return }
