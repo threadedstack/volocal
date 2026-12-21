@@ -62,6 +62,7 @@ struct MoodTagParser {
         case partial                                // could still become a tag; need more input
         case full(length: Int, mood: Mood, intensity: Int)
         case dropped(length: Int)                   // `[mood` run that can never close: discard
+        case note(length: Int)                      // `[continuing...]` model-invented stage note: consumed, no mood change
     }
 
     private mutating func drain(final: Bool) -> [ParsedChunk] {
@@ -107,6 +108,12 @@ struct MoodTagParser {
                     flushText()
                     out.append(.mood(mood, intensity: intensity))
                     startPhase = false
+                    skipLeading = true
+                    i += len
+                    continue loop
+                case let .note(len):
+                    noteTagBoundary()
+                    logger.info("[mood.parse] stage note consumed chars=\(len)")
                     skipLeading = true
                     i += len
                     continue loop
@@ -216,7 +223,8 @@ struct MoodTagParser {
             let simple = ch.isLetter || ch == "_" || ch == "-" || ch == " "
             let colonForm = ch == ":" || ch.isNumber   // mid-stream `[x:mood:n]`, validated below
             let list = (compound || seenColon) && (ch == "," || ch == ";")
-            guard simple || colonForm || list || (compound && ch == ".") else { return .none }
+            let ellipsis = !compound && (ch == "." || ch == "\u{2026}")   // `[continuing...]`
+            guard simple || colonForm || list || ellipsis || (compound && ch == ".") else { return .none }
             if ch == ":" { seenColon = true }
             if j - wordStart > (compound || seenColon ? Self.maxHold : 24) { return .none }
             j += 1
@@ -225,6 +233,11 @@ struct MoodTagParser {
             // Mid stream a model sometimes invents a tag word (`[whisper:excited:4]`): `[word:<exact mood>(:N)]`
             // is an unmistakable tag attempt, so it is consumed (never spoken). Anything else stays text.
             let raw = String(pending[wordStart..<j])
+            // A model-invented stage note `[continuing...]` / `[pause…]`: letters/spaces then an ellipsis. Never spoken.
+            if j < n, Self.isEllipsisNote(raw) {
+                guard let len = closeLength(tagEnd: j, start: start, stars: stars, final: final) else { return .partial }
+                return .note(length: len)
+            }
             if raw.contains(":") || raw.contains(where: \.isNumber) {
                 let parts = raw.split(separator: ":", omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: .whitespaces) }
                 let typing = j >= n   // buffer ends inside the candidate: fields may still be empty
@@ -255,9 +268,9 @@ struct MoodTagParser {
             // Hold only while what we have can still become a tag.
             if hasDetail { return Mood.resolveBare(word) != nil ? .partial : .none }
             if Mood.isExactPrefix(word.lowercased()) { return .partial }
-            // `[whisper` / `[New tag` may still become `[whisper:excited:4]` / `[New tag:joyful:3]` (see above): hold a
-            // short letters-only run (spaces allowed, the 24-char scan limit above bounds it) until a colon or closer arrives.
-            return !compound && !word.isEmpty && word.allSatisfy({ $0.isLetter || $0 == "_" || $0 == "-" || $0 == " " }) ? .partial : .none
+            // `[whisper` may still become `[whisper:excited:4]` (see above), `[continuing` may become `[continuing...]`:
+            // hold a single letters-only word (an ellipsis allowed).
+            return !compound && !word.isEmpty && word.allSatisfy({ $0.isLetter || $0 == "_" || $0 == "-" || $0 == "." || $0 == "\u{2026}" }) ? .partial : .none
         }
         guard let m = Mood.resolveBare(word) else { return .none }
         guard let len = closeLength(tagEnd: j, start: start, stars: stars, final: final) else { return .partial }
@@ -275,6 +288,16 @@ struct MoodTagParser {
         while start + base + r < pending.count, pending[start + base + r] == "*" { r += 1 }
         if start + base + r >= pending.count, !final, r <= stars { return nil }
         return r == stars ? base + r : base
+    }
+
+    static func isEllipsisNote(_ raw: String) -> Bool {
+        let t = raw.trimmingCharacters(in: .whitespaces)
+        var body = Substring(t)
+        if body.hasSuffix("\u{2026}") { body = body.dropLast() }
+        else if body.hasSuffix("...") { body = body.dropLast(3) }
+        else { return false }
+        let b = body.trimmingCharacters(in: .whitespaces)
+        return b.allSatisfy { $0.isLetter || $0 == " " || $0 == "-" } && (b.isEmpty || b.contains(where: \.isLetter))
     }
 
     /// `inner` is everything after the word "mood" up to the closer, e.g. `:happy:3`, `=sad`, ` very happy`, `:`.
