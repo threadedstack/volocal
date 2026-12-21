@@ -498,14 +498,30 @@ final class VoicePipeline: ObservableObject {
         processNextSentence(revision: revision)
     }
 
+    /// Harness only: the old behaviour (wait for each sentence to finish playing before synthesizing the next).
+    var debugSerialTTS = false
+
     private func processNextSentence(revision myRevision: Int) {
         guard myRevision == turnRevision, speakingTask == nil, !sentenceQueue.isEmpty else { return }
 
         let sentence = sentenceQueue.removeFirst()
         guard tracker.segmentStarted(revision: myRevision) else { return }
         speakingTask = Task {
-            await ttsManager.speak(sentence)
+            // Synthesis runs ahead of playback: with more sentences queued, return as soon as this one is
+            // generated so the next is synthesized while this one plays (no per-sentence gap; the lead absorbs
+            // synthesis that is slower than real time while the LLM decodes). The last one waits for playback.
+            await ttsManager.speak(sentence, waitForPlayback: debugSerialTTS)
             guard !Task.isCancelled, myRevision == turnRevision else { return }
+            if sentenceQueue.isEmpty {
+                await ttsManager.finishPlayback()
+                guard !Task.isCancelled, myRevision == turnRevision else { return }
+                if !sentenceQueue.isEmpty {   // more arrived while the tail played
+                    _ = tracker.segmentFinished(revision: myRevision)
+                    speakingTask = nil
+                    processNextSentence(revision: myRevision)
+                    return
+                }
+            }
             speakingTask = nil
             if tracker.segmentFinished(revision: myRevision) != nil {
                 logger.info("[turn] end reason=complete rev=\(myRevision)")

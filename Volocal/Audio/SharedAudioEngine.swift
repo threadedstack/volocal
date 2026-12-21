@@ -759,6 +759,8 @@ final class SharedAudioEngine: ObservableObject {
             }
         }
 
+        recordCapture(samples)
+        beginHoldIfDry()
         let epoch = playbackEpoch
         let nowT = CFAbsoluteTimeGetCurrent()
         // A new burst starts when nothing played for >0.5 s; gaps between sentences stay one burst.
@@ -773,10 +775,12 @@ final class SharedAudioEngine: ObservableObject {
         let duration = Self.playbackDuration(frames: samples.count, sampleRate: ttsFormat.sampleRate, rate: playbackRate)
         estimatedPlaybackEnd = max(estimatedPlaybackEnd, now) + duration
 
-        ensurePlayerPlaying()
+        let seconds = Double(samples.count) / ttsFormat.sampleRate
+        queuedSeconds += seconds
         node.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { [weak self] _ in
             Task { @MainActor in
                 guard let self, self.playbackEpoch == epoch else { return }
+                self.queuedSeconds = max(self.queuedSeconds - seconds, 0)
                 self.queuedBuffers = max(self.queuedBuffers - 1, 0)
                 if self.queuedBuffers == 0 {
                     self.bridge.isSpeaking = false
@@ -784,6 +788,60 @@ final class SharedAudioEngine: ObservableObject {
                 }
             }
         }
+        startIfLeadReached()
+    }
+
+    // MARK: - Jitter buffer (synthesis slower than real time while the LLM decodes)
+
+    /// Seconds of audio that must be queued before (re)starting playback while synthesis is still running.
+    /// Grows by `holdStep` on every audible starvation (up to `holdMax`), reset by `stopPlayback()`.
+    private(set) var holdSeconds = 0.5
+    static let holdInitial = 0.5, holdStep = 0.5, holdMax = 2.5
+    private var queuedSeconds = 0.0
+    private var generationActive = false
+    private var rebuffering = false
+    private(set) var starvations = 0
+
+    /// TTS synthesis started/ended. While it runs, playback waits for `holdSeconds` of lead; when it ends,
+    /// whatever is queued plays out.
+    func setGenerationActive(_ on: Bool) {
+        generationActive = on
+        if !on, rebuffering { rebuffering = false; ensurePlayerPlaying() }
+    }
+
+    /// Called before scheduling a chunk. Pauses a drained node (an underrun) so the next chunks accumulate.
+    private func beginHoldIfDry() {
+        guard generationActive, !rebuffering, queuedBuffers == 0 else { return }
+        if let node = playerNode, node.isPlaying {
+            starvations += 1
+            holdSeconds = min(holdSeconds + Self.holdStep, Self.holdMax)
+            node.pause()
+        }
+        rebuffering = true
+    }
+
+    // MARK: - PCM capture (diagnostics)
+
+    /// Exact PCM handed to the player node, with arrival wall time per chunk. Armed by the harness only.
+    private(set) var captureOn = false
+    private var capturePCM: [Float] = []
+    private var captureChunks: [(t: Double, n: Int, peak: Float)] = []
+    func startCapture() { capturePCM = []; captureChunks = []; captureOn = true }
+    func stopCapture() -> (pcm: [Float], chunks: [(t: Double, n: Int, peak: Float)]) {
+        captureOn = false
+        return (capturePCM, captureChunks)
+    }
+    private func recordCapture(_ samples: [Float]) {
+        guard captureOn else { return }
+        capturePCM.append(contentsOf: samples)
+        captureChunks.append((CFAbsoluteTimeGetCurrent(), samples.count, samples.reduce(0) { max($0, abs($1)) }))
+    }
+
+    /// Starts playback unless synthesis is still running and the lead is below the hold target.
+    private func startIfLeadReached() {
+        if generationActive, queuedSeconds < holdSeconds { rebuffering = true; return }
+        rebuffering = false
+        ensurePlayerPlaying()
     }
 
     /// Stop all TTS playback immediately. Never calls `play()` (that raises an NSException on a stopped
@@ -794,6 +852,10 @@ final class SharedAudioEngine: ObservableObject {
         playbackEpoch += 1
         if queuedBuffers > 0 { lastSpeechEndAt = CFAbsoluteTimeGetCurrent() }
         queuedBuffers = 0
+        queuedSeconds = 0
+        rebuffering = false
+        generationActive = false
+        holdSeconds = Self.holdInitial
         estimatedPlaybackEnd = 0
         bridge.isSpeaking = false
     }
@@ -805,7 +867,7 @@ final class SharedAudioEngine: ObservableObject {
         while queuedBuffers > 0, playbackEpoch == epoch {
             try? await Task.sleep(for: .milliseconds(20))
             if Task.isCancelled { break }
-            if CFAbsoluteTimeGetCurrent() > estimatedPlaybackEnd + 1.0, queuedBuffers > 0, playbackEpoch == epoch {
+            if CFAbsoluteTimeGetCurrent() > estimatedPlaybackEnd + 1.0 + holdSeconds, queuedBuffers > 0, playbackEpoch == epoch {
                 logger.warning("[audio] playback watchdog fired queued=\(queuedBuffers)")
                 stopPlayback()   // bumps the epoch so late completions of dropped buffers are ignored
                 break

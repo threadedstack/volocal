@@ -101,7 +101,7 @@ final class TTSManager: ObservableObject {
     }
 
     /// Synthesize text via streaming and play frames through shared audio engine.
-    func speak(_ rawText: String) async {
+    func speak(_ rawText: String, waitForPlayback: Bool = true) async {
         // PocketTTS gets simplified text (curly quotes, dashes, emoji, markdown); the transcript keeps the original.
         let text = TTSText.normalize(rawText)
         #if DEBUG
@@ -144,6 +144,8 @@ final class TTSManager: ObservableObject {
                 let genStart = CFAbsoluteTimeGetCurrent()
                 var chunkCount = 0
 
+                sharedAudio.setGenerationActive(true)
+                defer { sharedAudio.setGenerationActive(false) }
                 let stream = try await engine.synthesizeStreaming(
                     text: text,
                     voice: selectedVoice,
@@ -169,7 +171,7 @@ final class TTSManager: ObservableObject {
 
                 logger.info("speak generation done: \(chunkCount) chunks")
 
-                if !Task.isCancelled && chunkCount > 0 {
+                if waitForPlayback && !Task.isCancelled && chunkCount > 0 {
                     await sharedAudio.waitForPlaybackCompletion()
                 }
             } catch {
@@ -183,7 +185,7 @@ final class TTSManager: ObservableObject {
                     self.error = "TTS failed: \(error.localizedDescription)"
                 }
             }
-            if !Task.isCancelled {
+            if !Task.isCancelled && waitForPlayback {
                 self.isSpeaking = false
             }
             logger.info("speak end")
@@ -191,6 +193,14 @@ final class TTSManager: ObservableObject {
         // Set speakTask BEFORE await to avoid race condition (bug #2.10)
         speakTask = task
         await task.value
+    }
+
+    /// Waits until everything already scheduled has played, then clears `isSpeaking`. Pairs with
+    /// `speak(_, waitForPlayback: false)`, which returns once synthesis is done so the next sentence can be
+    /// synthesized while this one is still playing (no silent gap per sentence, a lead that absorbs slow synthesis).
+    func finishPlayback() async {
+        await sharedAudio?.waitForPlaybackCompletion()
+        if !Task.isCancelled { isSpeaking = false }
     }
 
     /// Stop all audio playback and cancel in-flight generation.

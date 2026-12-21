@@ -748,6 +748,57 @@ enum HarnessCommands {
                     "isSpeaking": tts.isSpeaking, "failureCount": tts.failureCount,
                     "suppressedCount": tts.suppressedCount, "inactive": tts.isInactive]
         }
+        // Audio diagnostics: speaks `text` (optionally during an LLM turn: `llm:"prompt"`) while capturing the exact PCM
+        // handed to the player node; writes Documents/harness/tts_capture.wav (24 kHz mono f32) and reports stats.
+        h.register("tts_capture") { args in
+            guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
+            let text = (args["text"] as? String) ?? "The quick brown fox jumps over the lazy dog while the sun sets slowly behind the hills."
+            let a = pipeline.sharedAudio
+            pipeline.debugSerialTTS = (args["serial"] as? Bool) ?? false
+            a.startCapture()
+            let t0 = CFAbsoluteTimeGetCurrent()
+            if let q = args["llm"] as? String {
+                pipeline.debugInjectUtterance(q)
+                let start = Date()
+                try await Task.sleep(for: .milliseconds(300))
+                while Date().timeIntervalSince(start) < 90 {
+                    if pipeline.state == .listening || pipeline.state == .idle { break }
+                    try await Task.sleep(for: .milliseconds(200))
+                }
+            } else {
+                await pipeline.ttsManager.speak(text)
+            }
+            let wall = CFAbsoluteTimeGetCurrent() - t0
+            let cap = a.stopCapture()
+            let sr = a.ttsFormat.sampleRate
+            let peak = cap.pcm.reduce(Float(0)) { max($0, abs($1)) }
+            let clipped = cap.pcm.filter { abs($0) >= 0.999 }.count
+            var gaps: [Double] = []   // wall-clock gap between chunk arrivals minus the audio duration of the previous chunk
+            for i in 1..<max(cap.chunks.count, 1) {
+                gaps.append((cap.chunks[i].t - cap.chunks[i - 1].t) - Double(cap.chunks[i - 1].n) / sr)
+            }
+            let underruns = gaps.filter { $0 > 0.01 }
+            // Playback-level starvation: a simulated playhead; a chunk arriving after the queued audio ended is an audible gap.
+            var playEnd = 0.0, starved = 0, starvedS = 0.0, worst = 0.0, firstLead = 0.0
+            for (i, c) in cap.chunks.enumerated() {
+                if i == 0 { playEnd = c.t; firstLead = 0 }
+                if c.t > playEnd + 0.005 { starved += 1; starvedS += c.t - playEnd; worst = max(worst, c.t - playEnd); playEnd = c.t }
+                playEnd += Double(c.n) / sr
+            }
+            let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("harness/outbox")
+            let url = dir.appendingPathComponent("tts_capture.wav")
+            if let fmt = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: sr, channels: 1, interleaved: false),
+               let buf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: AVAudioFrameCount(max(cap.pcm.count, 1))) {
+                buf.frameLength = AVAudioFrameCount(cap.pcm.count)
+                cap.pcm.withUnsafeBufferPointer { buf.floatChannelData![0].update(from: $0.baseAddress!, count: cap.pcm.count) }
+                try? FileManager.default.removeItem(at: url)
+                let f = try AVAudioFile(forWriting: url, settings: fmt.settings, commonFormat: .pcmFormatFloat32, interleaved: false)
+                try f.write(from: buf)
+            }
+            return ["wallS": wall, "pcmSamples": cap.pcm.count, "audioS": Double(cap.pcm.count) / sr, "chunks": cap.chunks.count,
+                    "peak": peak, "clipped": clipped, "underruns": underruns.count, "starvations": a.starvations, "holdS": a.holdSeconds, "starvedGaps": starved, "starvedS": starvedS, "worstStarveMs": worst * 1000,
+                    "maxGapMs": (gaps.max() ?? 0) * 1000, "sumGapS": underruns.reduce(0, +), "sr": sr] as [String: Any]
+        }
         h.registerState("tts") {
             let tts = pipeline.ttsManager
             return ["error": tts.error ?? "", "isSpeaking": tts.isSpeaking, "failureCount": tts.failureCount,
