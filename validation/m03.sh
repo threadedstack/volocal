@@ -20,7 +20,7 @@ $D cmd reset_chat '{}' > /dev/null
 TEXT='<think>hmm</think>[mood:happy:3]Great news, that is wonderful! [mood:sad:2]Oh no, I just remembered something sad. *sighs* <mood:excited:3>But wow, look at that amazing sunrise! [mood:sleepy]'
 $D cmd audio_levels '{"sampleMs":24000,"intervalMs":30}' 60 > "$EV/10-levels.json" & rec=$!
 sleep 1
-RUN_T0=$SECONDS   # the log window starts here: lines from checks that ran earlier in this launch are not this turn's
+RUN_T0=$(date -u +%Y-%m-%dT%H:%M:%S)   # the log window starts here: lines from checks that ran earlier in this launch are not this turn's
 python3 -I - "$TEXT" > "$EV/10-inject-args.json" <<'PY'
 import json,sys; print(json.dumps({"text":sys.argv[1],"chunking":4,"delayMs":8}))
 PY
@@ -28,7 +28,8 @@ $D cmd inject_assistant "$(cat "$EV/10-inject-args.json")" > "$EV/11-inject.json
 $D cmd wait_turn '{"timeout":60}' 70 > "$EV/12-wait.json" || fail "turn did not finish"
 $D state > "$EV/13-state.json"
 wait $rec
-$D logs m03-app $((SECONDS - RUN_T0)) > /dev/null; cp build/evidence/m03-app.log "$EV/app.log" 2>/dev/null
+# The app's log store ignores the requested start position on iOS and returns the whole launch, so the window is cut here by timestamp.
+$D logs m03-app > /dev/null; awk -v t0="$RUN_T0" '$1 >= t0' build/evidence/m03-app.log > "$EV/app.log"
 grep -E "\[mood\] (event|fire)|\[tts\] (start|skip)|\[tts\.in\]" "$EV/app.log" > "$EV/14-log-excerpt.txt"
 
 python3 -I - "$EV" <<'PY' || exit 1
