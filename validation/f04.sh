@@ -32,7 +32,7 @@ c 05-mood-angry set_mood '{"mood":"angry","intensity":3}'; sleep 1.2
 c 06-angry face_snapshot '{"name":"F04-angry"}'
 $D state > "$OUT/07-state.json" 2>&1
 py "$OUT/07-state.json" 'r["face"]["mood"]=="angry" and r["face"]["current"]["tintR"]>r["face"]["current"]["tintB"]+0.3 and r["face"]["showChat"]==False' "angry face: red tint reached, chat not shown"
-cp build/evidence/F04-neutral.png build/evidence/F04-happy.png build/evidence/F04-angry.png "$OUT/" 2>/dev/null || true
+for n in F04-neutral F04-happy F04-angry; do $D pull "Documents/harness/outbox/$n.png" "$OUT/$n.png" >/dev/null 2>&1 || { echo "FAIL pull $n.png"; fail=1; }; done
 c 08-mood-reset set_mood '{"mood":"neutral"}'
 
 # fps: idle, then speaking (looping TTS), then LLM prefill + decode.
