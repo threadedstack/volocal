@@ -15,7 +15,12 @@ ok=bool(eval(sys.argv[2]))
 print(("PASS " if ok else "FAIL ")+sys.argv[3]); sys.exit(0 if ok else 1)
 PY
 }
-c() { local name="$1"; shift; $D cmd "$@" > "$OUT/$name.json" 2>&1; }
+# A dead app process can never recover inside this check: stop at once instead of hammering it until the budget ends.
+c() {
+  local name="$1"; shift
+  $D cmd "$@" > "$OUT/$name.json" 2>&1
+  if grep -q '"appRunning" *: *false' "$OUT/$name.json"; then echo "FAIL $name: app process is not running (crashed); aborting"; exit 1; fi
+}
 
 CONFIG="${F05_CONFIG:-Perf}" $D deploy > "$OUT/deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
 c 00-ready wait_ready '{"timeout":240}' 260
@@ -25,6 +30,7 @@ for pair in sad:tears love:hearts scared:sweat sleepy:zzz confused:question angr
   m="${pair%%:*}"; x="${pair##*:}"
   c "mood-$m" set_mood "{\"mood\":\"$m\",\"intensity\":3}"; sleep 1.2
   $D state > "$OUT/state-$m.json" 2>&1
+  grep -q '"appRunning" *: *false' "$OUT/state-$m.json" && { echo "FAIL state-$m: app process is not running (crashed); aborting"; exit 1; }
   py "$OUT/state-$m.json" "r['face']['mood']=='$m' and r['face']['extras']['$x']>0" "$m: face.extras.$x > 0"
   c "diff-$m" extras_diff "{\"extra\":\"$x\",\"name\":\"F05-$m\"}" 30
   py "$OUT/diff-$m.json" "r['extra']=='$x' and r['regionRMSE']>0.01" "$m: $x changes pixels in its region (RMSE > 0.01)"

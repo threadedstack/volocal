@@ -95,7 +95,9 @@ enum HarnessCommandsFace {
             else { throw HarnessError("unknown extra: \((args["extra"] as? String) ?? "<missing>")") }
             guard let window = Harness.keyWindow() else { throw HarnessError("no key window") }
             let name = (args["name"] as? String) ?? "extras"
-            func grab(_ file: String) async throws -> HarnessCommandsFace.Pixels {
+            // @MainActor is explicit: a local async func is nonisolated, so after the sleep it resumed on a cooperative-pool
+            // thread and UIKit's drawHierarchy(afterScreenUpdates:) aborted (NSAssertionHandler in UIWindow.setRootViewController).
+            @MainActor func grab(_ file: String) async throws -> HarnessCommandsFace.Pixels {
                 try await Task.sleep(for: .milliseconds(250))
                 let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
                     window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
@@ -115,8 +117,11 @@ enum HarnessCommandsFace {
             let r = FaceExtras.region(f, in: window.bounds.size)
             let rect = CGRect(x: r.minX * scale, y: r.minY * scale, width: r.width * scale, height: r.height * scale)
             let full = CGRect(x: 0, y: 0, width: on.width, height: on.height)
-            return ["extra": word, "strength": strength, "mood": holder.mood.rawValue, "regionRMSE": on.rmse(off, rect),
-                    "frameRMSE": on.rmse(off, full), "path": "harness/outbox/\(name).png"] as [String: Any]
+            let mood = holder.mood.rawValue
+            // The pixel loops (up to ~10M samples at 3x) run off the main thread so the UI never stalls for them.
+            let (regionRMSE, frameRMSE) = await Task.detached(priority: .userInitiated) { (on.rmse(off, rect), on.rmse(off, full)) }.value
+            return ["extra": word, "strength": strength, "mood": mood, "regionRMSE": regionRMSE,
+                    "frameRMSE": frameRMSE, "path": "harness/outbox/\(name).png"] as [String: Any]
         }
 
         // `face_snapshot{name}`: screenshot of the screen while the face is showing, plus pixel facts about it:
@@ -239,6 +244,7 @@ enum HarnessCommandsFace {
         /// Root-mean-square difference of the RGB channels (0...1) inside `r`.
         func rmse(_ o: Pixels, _ r: CGRect) -> Double {
             let x0 = max(Int(r.minX), 0), x1 = min(Int(r.maxX), width, o.width), y0 = max(Int(r.minY), 0), y1 = min(Int(r.maxY), height, o.height)
+            guard x0 < x1, y0 < y1 else { return 0 }
             var sum = 0.0, n = 0.0
             for y in y0..<y1 { for x in x0..<x1 {
                 let i = (y * width + x) * 4, j = (y * o.width + x) * 4
@@ -248,6 +254,7 @@ enum HarnessCommandsFace {
         }
         func meanLuminance(_ r: CGRect) -> Double {
             let x0 = max(Int(r.minX), 0), x1 = min(Int(r.maxX), width), y0 = max(Int(r.minY), 0), y1 = min(Int(r.maxY), height)
+            guard x0 < x1, y0 < y1 else { return 0 }
             var sum = 0.0, n = 0.0
             for y in y0..<y1 { for x in x0..<x1 {
                 let i = (y * width + x) * 4
