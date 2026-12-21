@@ -54,6 +54,7 @@ struct VolocalApp: App {
                             // P01: the active persona's prompt + sampling go in before the model loads (no model switch yet).
                             let personas = PersonaStore.shared
                             personas.llm = pipeline.llmManager
+                            LocalModelStore.shared.host = pipeline.llmManager
                             await personas.applyActive(switchModel: false)
                             settings.beginLoading(modelID: modelID)
                             await pipeline.configure(

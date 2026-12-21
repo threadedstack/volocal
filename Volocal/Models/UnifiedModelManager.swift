@@ -41,6 +41,10 @@ final class UnifiedModelManager: ObservableObject {
         let d = ModelCatalog.bundled.defaultEntry
         ModelFileStore.shared.migrateLegacy(repo: d.hfRepo, file: d.hfFilename)
         checkExistingModels()
+        // D04: a delete or import changes what is on disk (deleting the default returns the LLM card to "not downloaded").
+        NotificationCenter.default.addObserver(forName: .modelFilesChanged, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.checkExistingModels() }
+        }
     }
 
     private func checkExistingModels() {

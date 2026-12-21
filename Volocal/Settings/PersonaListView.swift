@@ -18,6 +18,7 @@ struct PersonaListView: View {
     @ObservedObject private var store: PersonaStore
     @ObservedObject private var sheet = PersonaSheetState.shared
     @State private var message: String?
+    @State private var showModels = false
 
     init(store: PersonaStore = .shared) { self.store = store }
 
@@ -47,8 +48,11 @@ struct PersonaListView: View {
                 if let message {
                     Text(message).font(.footnote).foregroundStyle(.red).accessibilityIdentifier("persona.message")
                 }
+                Button { showModels = true } label: { Label("Local models", systemImage: "internaldrive") }
+                    .harnessControl(id: "persona.models") { showModels = true }
             }
             .navigationTitle("Personas")
+            .navigationDestination(isPresented: $showModels) { ImportModelView() }
             .navigationDestination(item: $sheet.editing) { id in PersonaEditorView(personaID: id, store: store) }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

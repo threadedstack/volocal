@@ -63,6 +63,8 @@ struct ModelFileStore: Sendable {
                 }
             }
         }
+        let local = root.appendingPathComponent("local").appendingPathComponent(name)
+        if size(of: local) > 1024 { return local.path }
         let legacy = root.appendingPathComponent(name)
         return size(of: legacy) > 1024 ? legacy.path : nil
     }
@@ -73,7 +75,7 @@ struct ModelFileStore: Sendable {
         var isPartial: Bool
     }
 
-    /// Every GGUF (and `.part`) under `hf/`, plus legacy flat GGUFs, with root-relative paths.
+    /// Every GGUF (and `.part`) under `hf/` and `local/` (D04 imports), plus legacy flat GGUFs, with root-relative paths.
     func scan() -> [Entry] {
         let fm = FileManager.default
         var out: [Entry] = []
@@ -87,8 +89,10 @@ struct ModelFileStore: Sendable {
             guard isPart || rel.lowercased().hasSuffix(".gguf") else { return }
             out.append(Entry(relativePath: rel, bytes: size(of: url), isPartial: isPart))
         }
-        if let e = fm.enumerator(at: root.appendingPathComponent("hf"), includingPropertiesForKeys: nil) {
-            for case let u as URL in e { add(u) }
+        for sub in ["hf", "local"] {
+            if let e = fm.enumerator(at: root.appendingPathComponent(sub), includingPropertiesForKeys: nil) {
+                for case let u as URL in e { add(u) }
+            }
         }
         for n in (try? fm.contentsOfDirectory(atPath: root.path)) ?? [] where n.lowercased().hasSuffix(".gguf") {
             add(root.appendingPathComponent(n))
