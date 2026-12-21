@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 169581425.602916,
-  "id" : "c179786240120719",
-  "launch" : "20261221-071215-2c59",
+  "endMs" : 173242974.89112499,
+  "id" : "c179786606217071",
+  "launch" : "20261221-081054-65b0",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -47,7 +47,7 @@
       "outputPeak" : 0,
       "playerTapInstalled" : true,
       "selfInterrupts" : 0,
-      "sinceRestartMs" : 66612.634062767029,
+      "sinceRestartMs" : 209455.58905601501,
       "sinceTTSStartMs" : null,
       "tailKept" : 0
     },
@@ -73,6 +73,18 @@
         "tintR" : 1,
         "upperLid" : 0
       },
+      "extras" : {
+        "angerMark" : 0,
+        "blush" : 0,
+        "hearts" : 0,
+        "question" : 0,
+        "sparkles" : 0,
+        "sweat" : 0,
+        "tears" : 0,
+        "zzz" : 0
+      },
+      "extrasOff" : false,
+      "frozen" : false,
       "intensity" : 2,
       "mood" : "neutral"
     },
@@ -139,7 +151,7 @@
         "consecutive" : {
 
         },
-        "launches" : 27,
+        "launches" : 39,
         "pending" : {
 
         },
@@ -150,7 +162,7 @@
     },
     "launch" : {
       "config" : "Debug",
-      "id" : "20261221-071215-2c59",
+      "id" : "20261221-081054-65b0",
       "inflight" : [
         "state"
       ],
@@ -158,8 +170,8 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261221-071215-2c59.log",
-        "linesWritten" : 57,
+        "file" : "20261221-081054-65b0.log",
+        "linesWritten" : 64,
         "pending" : 0
       },
       "offline" : false,
@@ -170,8 +182,8 @@
         "jobsHeld" : 0,
         "jobsRunning" : 0,
         "mainBlocked" : false,
-        "mainTickAgeMs" : 38.56725001335144,
-        "monoMs" : 169581424.572458,
+        "mainTickAgeMs" : 169.49595800042152,
+        "monoMs" : 173242974.622291,
         "queued" : [
 
         ],
@@ -184,7 +196,7 @@
     "llm" : {
       "activeRoute" : "local",
       "autoTemplate" : true,
-      "backend" : "local",
+      "backend" : "remote",
       "backendReady" : true,
       "context" : {
         "cacheTypeK" : "f16",
@@ -222,8 +234,8 @@
       "isGenerating" : false,
       "isInactive" : false,
       "isModelLoaded" : true,
-      "lastLoadFootprintMB" : 623.20000000000005,
-      "lastLoadMs" : 2217.5549268722534,
+      "lastLoadFootprintMB" : 454.10000000000002,
+      "lastLoadMs" : 2577.6489973068237,
       "lastPromptChars" : 0,
       "lastPromptHash" : "1505",
       "lastPromptTail" : "",
@@ -240,16 +252,17 @@
       "loadState" : "ready:Qwen_Qwen3.5-2B-Q4_K_S.gguf",
       "maxTokens" : 160,
       "measuredResident" : {
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 6,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 43.899999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=false" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=false" : 0,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=true" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=true" : 19.300000000000001,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=false" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
+        "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 0.69999999999999996,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 4.2000000000000002,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 0,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 45.700000000000003,
@@ -272,7 +285,15 @@
 
         ]
       },
-      "remote" : null,
+      "remote" : {
+        "connectMs" : 0,
+        "maxGapMs" : 0,
+        "outcome" : "",
+        "reasoningDeltas" : 0,
+        "requests" : 0,
+        "tokens" : 0,
+        "ttftMs" : 0
+      },
       "resignCount" : 0,
       "sampling" : {
         "chain" : "penalties,top_k,top_p,min_p,temp,dist",
@@ -308,39 +329,90 @@
       "thinking" : "off",
       "tokensPerSecond" : 0
     },
+    "localModels" : {
+      "freeBytes" : 55668450418,
+      "importing" : false,
+      "models" : [
+        {
+          "addedAt" : 1797865751.0843949,
+          "displayName" : "Gemma 3 1B",
+          "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
+          "meta" : {
+            "arch" : "gemma3",
+            "hasTemplate" : true,
+            "name" : "Gemma 3 1b It",
+            "nCtxTrain" : 32768,
+            "nParams" : 999885952,
+            "paramsLabel" : "1.0B",
+            "tensorCount" : 340,
+            "version" : 3
+          },
+          "origin" : "preset",
+          "params" : 999885952,
+          "paramsLabel" : "1.0B",
+          "relativePath" : "hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
+          "sizeBytes" : 806058240,
+          "uiID" : "ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q4_K_M.gguf"
+        },
+        {
+          "addedAt" : 1797865751.0827169,
+          "displayName" : "Qwen3.5 2B",
+          "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+          "meta" : {
+            "arch" : "qwen35",
+            "hasTemplate" : true,
+            "name" : "Qwen3.5 2B",
+            "nCtxTrain" : 262144,
+            "nParams" : 1942653248,
+            "paramsLabel" : "1.9B",
+            "tensorCount" : 335,
+            "version" : 3
+          },
+          "origin" : "preset",
+          "params" : 1942653248,
+          "paramsLabel" : "1.9B",
+          "relativePath" : "hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+          "sizeBytes" : 1327696992,
+          "uiID" : "bartowski_Qwen_Qwen3.5-2B-GGUF_Qwen_Qwen3.5-2B-Q4_K_S.gguf"
+        }
+      ],
+      "partialBytes" : 0,
+      "totalBytes" : 2133755232
+    },
     "memory" : {
-      "availableMB" : 3472.1999999999998,
+      "availableMB" : 3643.1999999999998,
       "bootCeilingMB" : 4096,
       "bootOrder" : [
         "stt",
         "tts",
         "llm"
       ],
-      "bootPeakMB" : 623.20000000000005,
+      "bootPeakMB" : 456.80000000000001,
       "bootPeakPass" : true,
-      "bootPeakPctOfCeiling" : 15.199999999999999,
+      "bootPeakPctOfCeiling" : 11.199999999999999,
       "ceilingMB" : 4096,
       "components" : {
-        "llm" : 133.80000000000001,
-        "stt" : 154.69999999999999,
-        "tts" : 322.30000000000001
+        "llm" : 128,
+        "stt" : 156,
+        "tts" : 151.80000000000001
       },
       "coreMLFirst" : true,
       "entitled" : true,
-      "footprintMB" : 623.79999999999995,
+      "footprintMB" : 452.80000000000001,
+      "llmCheckpointMB" : 0,
       "llmModelSizeMB" : 1255.7,
       "noLLMCeilingMB" : 4096,
       "physicalMemoryMB" : 5639.8999999999996
     },
     "metrics" : {
       "components" : {
-        "LLM (llama.cpp)" : 133.81350708007812,
-        "STT (Parakeet EOU)" : 121.29719543457031
+        "LLM (llama.cpp)" : 127.98540496826172,
+        "STT (Parakeet EOU)" : 135.39094543457031
       },
-      "cpuPercent" : 22.300000000000001,
-      "gpuMemoryMB" : 2255.640625,
-      "memoryMB" : 623.80091857910156,
-      "thermal" : "Serious"
+      "cpuPercent" : 22.500000000000004,
+      "gpuMemoryMB" : 1394.78125,
+      "memoryMB" : 452.87865447998047,
+      "thermal" : "Nominal"
     },
     "models" : {
       "allReady" : true,
@@ -416,11 +488,18 @@
       "lastTTSInput" : "",
       "loadingStatus" : "",
       "moodEvents" : 0,
+      "moodFires" : [
+
+      ],
       "moodLog" : [
 
       ],
       "partialTranscript" : "",
       "replacementCharCount" : 0,
+      "segmentsBegan" : [
+
+      ],
+      "segmentsBegun" : 0,
       "state" : "idle"
     },
     "settings" : {
@@ -454,7 +533,7 @@
       "lastSaveError" : null,
       "llm" : {
         "localModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "mode" : "localOnly",
+        "mode" : "remoteOnly",
         "remote" : {
           "baseURL" : "http:\/\/100.119.72.125:8080\/v1",
           "modelName" : "local",
@@ -482,22 +561,76 @@
           "typicalP" : 1
         }
       },
-      "loadedVersion" : 1,
+      "loadedVersion" : 2,
       "migratedFrom" : null,
       "recoveredFromCorruption" : false,
       "remoteConfigProblem" : null,
       "samplingByModelID" : {
 
       },
-      "saveCount" : 2,
-      "schemaVersion" : 1,
-      "staleSentinelAtLaunch" : null,
+      "saveCount" : 3,
+      "schemaVersion" : 2,
+      "staleSentinelAtLaunch" : {
+        "modelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+        "staleLaunches" : 3
+      },
       "templateOverrideID" : "",
       "voice" : {
-        "eouDebounceMs" : 640,
+        "eouDebounceMs" : 300,
         "speed" : 1,
         "voiceName" : "alba"
       }
+    },
+    "stt" : {
+      "aecActive" : false,
+      "dutyCycle" : 0,
+      "gatedChunks" : 0,
+      "gatedProcessed" : 0,
+      "gateOpens" : 0,
+      "listening" : false,
+      "ungatedChunks" : 0,
+      "vadGateEnabled" : false,
+      "vadGateWanted" : false
+    },
+    "thermal" : {
+      "brightnessDimmed" : false,
+      "brightnessSaved" : null,
+      "chipMounted" : false,
+      "dimBrightness" : null,
+      "enabled" : true,
+      "faceFPS" : 60,
+      "faceFPSIdle" : 24,
+      "faceFPSSleepy" : 15,
+      "faceIdle" : false,
+      "forced" : null,
+      "glow" : "full",
+      "interTurnCooldownMs" : 0,
+      "llmThreads" : null,
+      "maxTokensCap" : null,
+      "nctx" : 2048,
+      "nctxChanged" : false,
+      "screenBrightness" : 0.5,
+      "serializeTTSAndLLM" : false,
+      "showGlyph" : false,
+      "staleRecovered" : null,
+      "state" : "nominal",
+      "systemState" : "nominal",
+      "transitions" : [
+        {
+          "atMs" : 173033330.98475,
+          "fps" : 20,
+          "source" : "init",
+          "state" : "serious"
+        },
+        {
+          "atMs" : 173239549.53349999,
+          "fps" : 60,
+          "source" : "system",
+          "state" : "nominal"
+        }
+      ],
+      "vadGateActive" : false,
+      "vadGateSTT" : false
     },
     "tts" : {
       "appState" : "active",
@@ -512,20 +645,41 @@
       "suppressedCount" : 0
     },
     "ui" : {
-      "backgroundCount" : 7,
-      "chip" : "Local",
+      "backgroundCount" : 10,
+      "chip" : "Remote",
       "drawerVisible" : true,
-      "foregroundCount" : 7,
+      "foregroundCount" : 10,
       "idleTimerDisabled" : true,
       "metricsVisible" : false,
       "route" : "ok",
       "screen" : "face",
       "settingsPresented" : true,
       "settingsTab" : "brain",
-      "statusDot" : true,
+      "statusDot" : false,
       "transcriptVisible" : false
     },
-    "uptime" : 66.713099956512451
+    "uptime" : 209.54645991325378,
+    "voice" : {
+      "downloading" : [
+
+      ],
+      "eouCount" : 0,
+      "eouDebounceMs" : 300,
+      "onDisk" : [
+        "alba",
+        "marius",
+        "javert",
+        "jean",
+        "fantine",
+        "cosette",
+        "eponine",
+        "azelma"
+      ],
+      "persisted" : "alba",
+      "selected" : "alba",
+      "settingsEouDebounceMs" : 300,
+      "speed" : 1
+    }
   },
-  "startMs" : 169581398.61750001
+  "startMs" : 173242895.63133299
 }
