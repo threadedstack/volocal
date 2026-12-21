@@ -39,6 +39,8 @@ enum HarnessCommandsFace {
                     "levels": ["input": holder.inLevel, "output": holder.outLevel],
                     "reactions": holder.reactionStates(),
                     "secondsToSleep": holder.secondsToSleep() ?? NSNull(),
+                    "idleMotion": holder.idleMotion, "sleepAfter": holder.sleepAfter,
+                    "saccade": ["x": holder.saccade.x, "y": holder.saccade.y], "drift": ["x": holder.drift.x, "y": holder.drift.y],
                     "extras": Dictionary(uniqueKeysWithValues: ExpressionParams.Field.allCases.filter { $0.isExtra }.map { ("\($0)", holder.output[$0]) }),
                     "frozen": holder.frozenNow != nil, "extrasOff": holder.extrasOff,
                     "accent": SettingsStore.shared.face.accentHex] as [String: Any]

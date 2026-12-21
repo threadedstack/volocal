@@ -59,6 +59,7 @@ struct SettingsRootView: View {
         case .persona: PersonaListView()
         case .voice: VoiceSettingsView()
         case .remote: RemoteSettingsView()
+        case .face: FaceSettingsView()
         default: TabPlaceholder(tab: state.tab)
         }
     }
