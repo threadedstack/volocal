@@ -45,15 +45,8 @@ struct PersonaEditorView: View {
             Section("Name") {
                 TextField("Name", text: $name).harnessControl(id: "persona.name", text: $name)
             }
-            Section {
-                TextEditor(text: $prompt)
-                    .frame(minHeight: 160)
-                    .harnessControl(id: "persona.prompt", text: $prompt)
-                Text("\(tokens) / \(store.tokenLimit) tokens (25% of n_ctx \(store.contextTokens))")
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(over ? Color.red : Color.secondary)
-                    .accessibilityIdentifier("persona.tokens")
-            } header: { Text("Prompt") }
+            // Every control sits above the tall prompt editor: the Form is a lazy List, and inside the Settings drawer
+            // (header + tab strip) rows below the prompt are beyond the viewport and would never be instantiated.
             Section("Default model (optional file name)") {
                 TextField("e.g. gemma-3-1b-it-Q4_K_M.gguf", text: $model)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -65,6 +58,15 @@ struct PersonaEditorView: View {
                 TextField("topP", text: $topP).keyboardType(.decimalPad)
                     .harnessControl(id: "persona.topP", text: $topP)
             }
+            Section {
+                TextEditor(text: $prompt)
+                    .frame(minHeight: 160)
+                    .harnessControl(id: "persona.prompt", text: $prompt)
+                Text("\(tokens) / \(store.tokenLimit) tokens (25% of n_ctx \(store.contextTokens))")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(over ? Color.red : Color.secondary)
+                    .accessibilityIdentifier("persona.tokens")
+            } header: { Text("Prompt") }
             Section {
                 Text(MoodPrompt.instruction()).font(.caption2).foregroundStyle(.secondary)
                     .accessibilityIdentifier("persona.moodPreview")
