@@ -106,6 +106,9 @@ derive_timeout() {  # args-json explicit-or-empty
   echo "${explicit:-30}"
 }
 
+# What is installed on the target, shared by every worktree (they all install onto the one iPhone).
+STAMP="$(cd "$ROOT" && cd "$(git rev-parse --git-common-dir)/.." && pwd)/build/installed-${SIM:-$DEVICE}.stamp"
+
 build() {
   "$ROOT/scripts/llama-xcframework.sh" >/dev/null
   (cd "$ROOT" && xcodegen generate --quiet)
@@ -209,6 +212,7 @@ logs() {
 }
 
 runtests() {
+  rm -f "$STAMP"   # the test run installs its own build over the app
   if [ "${SKIP_LINT:-0}" != 1 ]; then   # SKIP_LINT=1 only for negative-proof runs (drift the runtime test must catch)
     "$ROOT/scripts/lint-logging.sh" && "$ROOT/scripts/test-scan-controls.sh" >/dev/null && "$ROOT/scripts/lint-controls.sh" || return 1
   fi
@@ -247,7 +251,14 @@ case "$sub" in
   build) build ;;
   install) install ;;
   launch) launch "$@" ;;
-  deploy) build; install; launch "$@" ;;
+  deploy)
+    # Build and install only when the sources or the configuration changed since the last install on this target:
+    # every check calls deploy, and a no-op rebuild + reinstall per check cost minutes per phone session.
+    stamp="$STAMP"
+    want="$ROOT ${VOLOCAL_LOCK_OWNER:-} $CONFIG $( (cd "$ROOT" && { git rev-parse HEAD; git status --porcelain -- Volocal project.yml Packages 2>/dev/null; git diff -- Volocal project.yml Packages 2>/dev/null; }) | shasum | cut -d' ' -f1)"
+    if [ "$(cat "$stamp" 2>/dev/null)" = "$want" ]; then echo "BUILD UP TO DATE"; echo "INSTALLED (unchanged)"
+    else rm -f "$stamp"; build; install; echo "$want" > "$stamp"; fi
+    launch "$@" ;;
   terminate) terminate ;;
   running) app_running && echo RUNNING || { echo NOT-RUNNING; exit 1; } ;;
   ensure) ensure_running ;;
