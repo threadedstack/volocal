@@ -333,8 +333,6 @@ final class SettingsStore: ObservableObject {
     private var keychainCache = ""
     /// Set when the Keychain read failed (not merely empty). The key is then unknown, not empty.
     @Published private(set) var keychainReadError: String?
-    /// True while the API key is unknown (Keychain read failed): a remote request must not be sent without it.
-    var remoteKeyUnavailable: Bool { keychainReadError != nil }
     /// Why the stored remote config cannot be used (bad URL), nil when fine. Settings > Remote shows it inline.
     var remoteConfigProblem: String? { RemoteDiagnostics.validate(llm.remote) }
     private var loading = true

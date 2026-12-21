@@ -13,8 +13,6 @@ enum RemoteError: Error, Equatable, LocalizedError {
     case truncated
     /// The server sent an `error` object inside the stream.
     case server(String)
-    /// The Keychain read failed, so the API key is unknown: nothing is sent (A06/G1#13).
-    case keyUnavailable(String)
 
     var reason: String {
         switch self {
@@ -25,7 +23,6 @@ enum RemoteError: Error, Equatable, LocalizedError {
         case .timeout: return "timeout"
         case .truncated: return "truncated"
         case .server: return "server"
-        case .keyUnavailable: return "keychain"
         }
     }
 
@@ -38,7 +35,6 @@ enum RemoteError: Error, Equatable, LocalizedError {
         case .timeout: return "Remote server timed out"
         case .truncated: return "Remote reply was cut off"
         case .server(let d): return "Remote server error: \(d)"
-        case .keyUnavailable(let d): return "The API key could not be read from the Keychain (\(d)); the remote request was not sent"
         }
     }
 }
@@ -78,8 +74,6 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     private let config: () -> RemoteServerConfig
     private let systemPrompt: () -> String
     private let thinkingOff: () -> Bool
-    /// Non-nil while the API key is unknown (Keychain read failed): a request must not go out without it.
-    private let keyError: () -> String?
     /// Called on the MainActor for stall transitions of the reply in flight.
     var onStall: ((RemoteStall) -> Void)?
 
@@ -92,14 +86,13 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     private var activeSession: URLSession?
     private var seq: UInt64 = 0
 
-    init(config: @escaping () -> RemoteServerConfig, systemPrompt: @escaping () -> String, thinkingOff: @escaping () -> Bool = { true }, keyError: @escaping () -> String? = { nil }) {
-        self.keyError = keyError
+    init(config: @escaping () -> RemoteServerConfig, systemPrompt: @escaping () -> String, thinkingOff: @escaping () -> Bool = { true }) {
         self.config = config
         self.systemPrompt = systemPrompt
         self.thinkingOff = thinkingOff
     }
 
-    var isReady: Bool { keyError() == nil && Self.endpoint(base: config().baseURL, path: "chat/completions") != nil }
+    var isReady: Bool { Self.endpoint(base: config().baseURL, path: "chat/completions") != nil }
 
     // MARK: URL + request building
 
@@ -160,12 +153,6 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
         let mySeq = seq
         let cfg = config()
         return AsyncThrowingStream { continuation in
-            if let ke = keyError() {
-                lastStats = RemoteTurnStats(outcome: "keychain")
-                logger.error("[llm.remote] refused: api key unavailable (\(ke))")
-                continuation.finish(throwing: RemoteError.keyUnavailable(ke))
-                return
-            }
             guard let url = Self.endpoint(base: cfg.baseURL, path: "chat/completions") else {
                 lastStats = RemoteTurnStats(outcome: "badurl")
                 continuation.finish(throwing: RemoteError.badURL(cfg.baseURL))
@@ -228,7 +215,7 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     /// request. True when the server answered at all (any HTTP status: it is reachable).
     func prewarm() async -> Bool {
         let cfg = config()
-        guard keyError() == nil, let url = Self.endpoint(base: cfg.baseURL, path: "models") else { return false }
+        guard let url = Self.endpoint(base: cfg.baseURL, path: "models") else { return false }
         var req = URLRequest(url: url)
         req.timeoutInterval = 3
         if !cfg.apiKey.isEmpty { req.setValue("Bearer \(cfg.apiKey)", forHTTPHeaderField: "Authorization") }

@@ -23,7 +23,7 @@ struct RemoteTestResult: Equatable, Sendable {
     var probeOk: Bool?
     var probeMs: Int?
     var error: String?
-    /// `RemoteError.reason` (or `config`/`keychain`) so callers can tell the failure classes apart.
+    /// `RemoteError.reason` (or `config`) so callers can tell the failure classes apart.
     var reason: String?
 
     var json: [String: Any] {
@@ -125,16 +125,13 @@ enum RemoteDiagnostics {
     }
 
     /// The Test connection button: validates the config, lists models (timed), optionally runs the 1-token probe.
-    /// `keyError` is `SettingsStore.keychainReadError`: with the API key unknown nothing is sent.
-    static func testConnection(config: RemoteServerConfig, probe: Bool = false, keyError: String? = nil,
-                               timeout: TimeInterval = 8) async -> RemoteTestResult {
+    static func testConnection(config: RemoteServerConfig, probe: Bool = false, timeout: TimeInterval = 8) async -> RemoteTestResult {
         var r = RemoteTestResult()
         func finish() -> RemoteTestResult {
             logger.info("[remote.test] ok=\(r.ok) latency_ms=\(r.latencyMs) models=\(r.modelCount) reason=\(r.reason ?? "-") error=\(r.error ?? "-")")
             if r.ok { NotificationCenter.default.post(name: .remoteTestSucceeded, object: nil) }
             return r
         }
-        if let keyError { r.error = "The API key could not be read from the Keychain (\(keyError)); nothing was sent."; r.reason = "keychain"; return finish() }
         if let bad = validate(config) { r.error = bad; r.reason = "config"; return finish() }
         let t0 = Date()
         do {
