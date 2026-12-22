@@ -181,10 +181,12 @@ ck "$EV/18-state.json" "not any(m['id']=='local/stories260K.gguf' for m in r['ui
 xcrun devicectl device info files --device "$DEV" --domain-type appDataContainer --domain-identifier com.threadedstack.volocal --subdirectory "Documents/models/local" > "$EV/files-after-delete.txt" 2>&1 || true
 grep -q "stories260K" "$EV/files-after-delete.txt" && { echo "FAIL deleted model file still on the phone"; fail=1; } || echo "PASS the model file is gone from the container"
 
-$D logs s02 >/dev/null 2>&1 || true
+# The launch's file log: it holds every line since launch (the OSLog export keeps only the newest info lines).
+$D cmd log_flush >/dev/null 2>&1 || true; $D logpull s02 >/dev/null 2>&1 || true
+LOG="$(ls build/evidence/s02/*.log 2>/dev/null | sort | tail -1)"
 for pat in '\[ui\] download started via UI' '\[tmpl\] thinking=on' '\[tmpl\] thinking=off' '\[ui\] n_ctx=1024'; do
-  grep -hq "$pat" build/evidence/s02.log 2>/dev/null && echo "PASS log: $pat" || { echo "FAIL log missing: $pat"; fail=1; }
+  grep -hq "$pat" "$LOG" 2>/dev/null && echo "PASS log: $pat" || { echo "FAIL log missing: $pat"; fail=1; }
 done
-grep -h "\[ui\]\|\[tmpl\] thinking" build/evidence/s02.log 2>/dev/null | tail -20 > "$EV/ui.log"
+grep -h "\[ui\]\|\[tmpl\] thinking" "$LOG" 2>/dev/null | tail -20 > "$EV/ui.log"
 c 99-close close_settings '{}'
 exit $fail
