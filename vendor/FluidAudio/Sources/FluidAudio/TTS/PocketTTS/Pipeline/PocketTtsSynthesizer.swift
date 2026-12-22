@@ -390,7 +390,8 @@ public struct PocketTtsSynthesizer {
         voice: String = PocketTtsConstants.defaultVoice,
         temperature: Float = PocketTtsConstants.temperature,
         seed: UInt64? = nil,
-        onTimings: (@Sendable (StageTimings) -> Void)? = nil
+        onTimings: (@Sendable (StageTimings) -> Void)? = nil,
+        holdFrame: (@Sendable () async -> Void)? = nil
     ) async throws -> AsyncThrowingStream<AudioFrame, Error> {
         let store = try currentModelStore()
 
@@ -433,7 +434,8 @@ public struct PocketTtsSynthesizer {
             cachedVoiceKVState: cachedVoiceKV,
             voiceName: voice,
             modelStore: store,
-            onTimings: onTimings
+            onTimings: onTimings,
+            holdFrame: holdFrame
         )
 
         return makeStream(generator: generator)
@@ -495,7 +497,8 @@ public struct PocketTtsSynthesizer {
             cachedVoiceKVState: nil,
             voiceName: "_custom_voice",
             modelStore: store,
-            onTimings: onTimings
+            onTimings: onTimings,
+            holdFrame: nil
         )
 
         return makeStream(generator: generator)
@@ -526,6 +529,8 @@ public struct PocketTtsSynthesizer {
         let voiceName: String
         let modelStore: PocketTtsModelStore
         let onTimings: (@Sendable (StageTimings) -> Void)?
+        /// Awaited before every frame: the caller can hold synthesis back (e.g. while it listens to the user).
+        let holdFrame: (@Sendable () async -> Void)?
 
         init(
             constants: PocketTtsConstantsBundle,
@@ -544,7 +549,8 @@ public struct PocketTtsSynthesizer {
             cachedVoiceKVState: KVCacheState?,
             voiceName: String,
             modelStore: PocketTtsModelStore,
-            onTimings: (@Sendable (StageTimings) -> Void)?
+            onTimings: (@Sendable (StageTimings) -> Void)?,
+            holdFrame: (@Sendable () async -> Void)?
         ) {
             self.constants = constants
             self.voiceData = voiceData
@@ -562,6 +568,7 @@ public struct PocketTtsSynthesizer {
             self.voiceName = voiceName
             self.modelStore = modelStore
             self.onTimings = onTimings
+            self.holdFrame = holdFrame
         }
 
         /// Flow decode using actor-isolated RNG state.
@@ -682,6 +689,7 @@ public struct PocketTtsSynthesizer {
                         framesAfterEos + PocketTtsConstants.extraFramesAfterDetection
 
                     for step in 0..<maxGenLen {
+                        if let holdFrame { await holdFrame() }
                         if Task.isCancelled { break }
                         if statefulFlow != nil, !PocketTtsSynthesizer.statefulHasRoom(kvState) { break }   // cache full
 

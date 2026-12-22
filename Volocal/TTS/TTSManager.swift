@@ -39,6 +39,8 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
 
     /// Whether the LLM is decoding right now (synthesis is slower then; the two rates are tracked apart).
     var isLLMBusy: () -> Bool = { false }
+    /// Set while the user is heard over the assistant: synthesis waits between frames (see `SynthesisHold`).
+    let synthesisHold = SynthesisHold()
     /// Measured synthesis speed (audio seconds per wall second, running average) with the LLM decoding and idle,
     /// and measured speech length per character. Start values are deliberately pessimistic.
     private(set) var rateBusy = 0.8, rateIdle = 1.0, secondsPerChar = 0.065
@@ -292,6 +294,7 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
                 if !ModelRegistry.ttsVoiceOnDisk(voice) { try NetworkGate.allow(.download) }
                 // One `[tts.stage]` line per synthesis call: where its time went (the stages overlap, see StageTimings).
                 let chars = text.count
+                let hold = synthesisHold
                 let stream = try await engine.synthesizeStreaming(
                     text: text,
                     voice: voice,
@@ -299,7 +302,8 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
                     onTimings: { t in
                         let f = { (v: Double) in String(format: "%.0f", v) }
                         logger.info("[tts.stage] chars=\(chars) frames=\(t.frames) prefill_ms=\(f(t.prefillMs)) flowlm_ms=\(f(t.flowlmMs)) flowdec_ms=\(f(t.flowDecMs)) mimi_ms=\(f(t.mimiMs)) wall_ms=\(f(t.wallMs)) llmBusy=\(busy)")
-                    }
+                    },
+                    holdFrame: { await hold.wait() }
                 )
                 let setupMs = (CFAbsoluteTimeGetCurrent() - genStart) * 1000
                 logger.info("[tts.stage] setup_ms=\(String(format: "%.0f", setupMs))")
