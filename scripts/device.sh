@@ -261,8 +261,11 @@ case "$sub" in
     # every check calls deploy, and a no-op rebuild + reinstall per check cost minutes per phone session.
     stamp="$STAMP"
     want="$ROOT ${VOLOCAL_LOCK_OWNER:-} $CONFIG $( (cd "$ROOT" && { git rev-parse HEAD; git status --porcelain -- Volocal project.yml Packages 2>/dev/null; git diff -- Volocal project.yml Packages 2>/dev/null; }) | shasum | cut -d' ' -f1)"
+    # Checks that run concurrently all call deploy: one builds at a time (two xcodegen runs collide), the rest then find the stamp current.
+    dl="$ROOT/build/deploy.lock"; mkdir -p "$ROOT/build"; until mkdir "$dl" 2>/dev/null; do sleep 2; done; trap 'rmdir "$dl" 2>/dev/null' EXIT
     if [ "$(cat "$stamp" 2>/dev/null)" = "$want" ]; then echo "BUILD UP TO DATE"; echo "INSTALLED (unchanged)"
     else rm -f "$stamp"; build; install; echo "$want" > "$stamp"; fi
+    rmdir "$dl" 2>/dev/null; trap - EXIT
     launch "$@" ;;
   terminate) terminate ;;
   running) app_running && echo RUNNING || { echo NOT-RUNNING; exit 1; } ;;

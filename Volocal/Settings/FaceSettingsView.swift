@@ -75,6 +75,14 @@ struct FaceSettingsView: View {
             }
             .listRowBackground(Color.white.opacity(0.06))
 
+            Section("Overlays") {
+                Toggle("Transcript", isOn: Binding(get: { store.face.transcript }, set: { store.face.transcript = $0 }))
+                    .harnessControl(id: "face.overlay.transcript") { store.face.transcript.toggle() }
+                Toggle("Metrics bar", isOn: Binding(get: { store.face.metricsOverlay }, set: { store.face.metricsOverlay = $0 }))
+                    .harnessControl(id: "face.overlay.metrics") { store.face.metricsOverlay.toggle() }
+            }
+            .listRowBackground(Color.white.opacity(0.06))
+
             Section("Accent colour") {
                 HStack(spacing: 10) {
                     ForEach(AccentPreset.all) { p in swatch(p) }
@@ -116,15 +124,9 @@ struct FaceSettingsView: View {
                 Text("Micro-motion is the gaze drift, breathing and quick glances. The face falls asleep after this long without sound; any voice or touch wakes it.")
             }
             .listRowBackground(Color.white.opacity(0.06))
-
-            Section("Overlays") {
-                Toggle("Transcript", isOn: Binding(get: { store.face.transcript }, set: { store.face.transcript = $0 }))
-                    .harnessControl(id: "face.overlay.transcript") { store.face.transcript.toggle() }
-                Toggle("Metrics bar", isOn: Binding(get: { store.face.metricsOverlay }, set: { store.face.metricsOverlay = $0 }))
-                    .harnessControl(id: "face.overlay.metrics") { store.face.metricsOverlay.toggle() }
-            }
-            .listRowBackground(Color.white.opacity(0.06))
         }
+        // Compact spacing keeps every control on one portrait screen.
+        .listSectionSpacing(.compact)
         .scrollContentBackground(.hidden)
         .foregroundStyle(.white)
         .onChange(of: store.face.accentHex) { _, new in

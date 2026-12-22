@@ -23,6 +23,9 @@ ui() { c "$1" ui_action "{\"id\":\"$2\"}"; sleep 0.6; }
 
 $D deploy > "$EV/deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
 c 00-ready wait_ready '{"timeout":240}' 260
+# The checks below look at the bare face: overlays at their defaults (off), whatever the phone was left with.
+c 00-defaults1 set_setting '{"key":"face.transcript","value":false}'
+c 00-defaults2 set_setting '{"key":"face.metricsOverlay","value":false}'
 
 c 01-open open_gallery '{}' 30
 st 01-state

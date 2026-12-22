@@ -24,6 +24,9 @@ c() {
 
 CONFIG="${F05_CONFIG:-Perf}" $D deploy > "$OUT/deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
 c 00-ready wait_ready '{"timeout":240}' 260
+# The checks below look at the bare face: overlays at their defaults (off), whatever the phone was left with.
+c 00-defaults1 set_setting '{"key":"face.transcript","value":false}'
+c 00-defaults2 set_setting '{"key":"face.metricsOverlay","value":false}'
 
 # mood:extra pairs (the extra's lane must be > 0 in the live face state, and paint pixels in its region)
 for pair in sad:tears love:hearts scared:sweat sleepy:zzz confused:question angry:angerMark embarrassed:blush amazed:sparkles; do
