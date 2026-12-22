@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# X04 ThermalGovernor on-device validation (plan X04). Runs against the installed build; needs the device lock.
+# X04 ThermalGovernor on-device validation (plan X04). Deploys the Perf build; needs the device lock.
 # covers: Volocal/App/ThermalGovernor.swift
 # covers: Volocal/App/ThermalChip.swift
 # covers: Volocal/App/ContentView.swift
@@ -35,7 +35,8 @@ mic() {   # toggle the mic through the drawer button of the real face screen (dr
   cmd ui_action '{"id":"drawer.mic"}' >/dev/null
   cmd ui_action '{"id":"face.toggleDrawer"}' >/dev/null; sleep 0.5
 }
-$D ensure >/dev/null
+# The frame rates below are Perf-build numbers (R3-18): install that build here, whatever the last check left.
+CONFIG=Perf $D deploy > "$EV/deploy.log" 2>&1 || fail "deploy"
 cmd wait_ready '{}' 180 >/dev/null
 SAMPLING0=$(cmd get_sampling | J 'print(json.dumps({"maxTokens": r["sampling"]["maxTokens"]}))')
 cleanup() { cmd set_thermal '{"state":"clear","enabled":true,"vadGate":null,"idle":false}' >/dev/null 2>&1 || true
