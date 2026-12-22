@@ -44,4 +44,15 @@ enum SpeechPriority {
         if serialize || rateIdle < 1.15 { return 80 }
         return nil
     }
+
+    /// Decode steps per audio frame for the next synthesis call, from the speed the last call reached (audio seconds
+    /// per wall second, relative to the playback speed) with `current` steps. Synthesis that cannot stay ahead of
+    /// playback halves its steps (quarters them when far behind); it gets them back only with enough margin that the
+    /// doubled work would still be faster than real time.
+    static func synthesisSteps(current: Int, rate: Double, full: Int) -> Int {
+        if rate < 0.75 { return max(current / 4, 1) }
+        if rate < 1.1 { return max(current / 2, 1) }
+        if rate > 2.0 { return min(current * 2, full) }
+        return current
+    }
 }
