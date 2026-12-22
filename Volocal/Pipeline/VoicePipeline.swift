@@ -72,6 +72,7 @@ final class VoicePipeline: ObservableObject {
     private(set) var selfInterrupts = 0
     /// Partials rejected by the gate / utterances dropped as echo (R3-10) / the last rejection reason.
     private(set) var gateRejects = 0
+    private var lastGateRetryAt = 0.0
     private(set) var echoRejects = 0
     private(set) var tailKept = 0
     private(set) var lastBargeLatencyMs: Double?
@@ -399,6 +400,7 @@ final class VoicePipeline: ObservableObject {
     private func nearEndTick() {
         let cfg = gate.config
         let now = CFAbsoluteTimeGetCurrent()
+        if tracker.isTurnActive, now - lastGateRetryAt >= 0.1 { lastGateRetryAt = now; sttManager.retrySpeechDetected() }
         guard tracker.isTurnActive, sharedAudio.isSpeaking, sharedAudio.aecActive else {
             if nearEnd.ducked { endNearEnd(restoreMs: cfg.duckRestoreMs) }
             return

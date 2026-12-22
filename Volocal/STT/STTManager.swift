@@ -58,6 +58,7 @@ final class STTManager: ObservableObject {
     /// Utterances finalized by an end-of-utterance since launch (harness `state.voice.eouCount`).
     private(set) var eouCount = 0
     private var hasFiredSpeechDetected = false
+    private var speechPending = false
     private var isStopping = false
 
     /// Serial stream for backpressure — prevents unbounded Task spawning per audio buffer.
@@ -116,6 +117,7 @@ final class STTManager: ObservableObject {
                     self.transcript = finalText
                     self.partialResult = ""
                     self.hasFiredSpeechDetected = false
+                    self.speechPending = false
                     self.hasSeenFirstPartial = false
                     self.wordCriterion.reset()
                     self.onUtteranceCompleted?(finalText)
@@ -150,9 +152,17 @@ final class STTManager: ObservableObject {
         }
         guard !hasFiredSpeechDetected else { return }
         let words = Self.strip(text, prefix: echoPrefix).split(separator: " ").count
+        speechPending = false
         if wordCriterion.update(words: words, now: now) {
-            if onSpeechDetected?() ?? true { hasFiredSpeechDetected = true }
+            if onSpeechDetected?() ?? true { hasFiredSpeechDetected = true } else { speechPending = true }
         }
+    }
+
+    /// The words are there but the gate said no (grace period, level): ask again without waiting for the next
+    /// partial, which on a busy phone can be seconds away.
+    func retrySpeechDetected() {
+        guard speechPending, !hasFiredSpeechDetected else { return }
+        if onSpeechDetected?() ?? true { hasFiredSpeechDetected = true; speechPending = false }
     }
 
     /// Returns true only when the mic is capturing into the ASR loop (or already was). A false return means the
@@ -201,6 +211,7 @@ final class STTManager: ObservableObject {
         transcript = ""
         partialResult = ""
         hasFiredSpeechDetected = false
+        speechPending = false
         hasSeenFirstPartial = false
         echoPrefix = ""
         wordCriterion.reset()
@@ -239,6 +250,7 @@ final class STTManager: ObservableObject {
     func resetForNextUtterance() {
         silenceArming.setUtteranceDuringSpeech(false)
         hasFiredSpeechDetected = false
+        speechPending = false
         wordCriterion.reset()
         partialResult = ""
     }

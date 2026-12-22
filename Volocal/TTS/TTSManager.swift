@@ -149,7 +149,7 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
         let stream = try await engine.synthesizeStreaming(text: "Hi", voice: voice)
         for try await _ in stream { break }   // one frame is enough
         loadedVoices.insert(voice)
-        logger.info("[tts] voice=\(voice) loaded ms=\(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))")
+        logger.info("[tts] voice=\(voice) loaded ms=\(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000)) cu=\(UserDefaults.standard.string(forKey: "tts.cu") ?? "cpu")")
     }
 
     /// Downloads one voice file (explicit request only). Unknown names are rejected before any network use.
