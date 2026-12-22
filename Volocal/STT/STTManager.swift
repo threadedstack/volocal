@@ -43,6 +43,13 @@ final class STTManager: ObservableObject {
         while n < p.count, n < t.count, p[n].lowercased() == t[n].lowercased() { n += 1 }
         return t[n...].joined(separator: " ")
     }
+    /// Near-end speech began: everything decoded so far is echo, and the word criterion starts over with what follows
+    /// (a pending retry would otherwise ask the gate about words that are no longer counted).
+    func markEchoPrefix() {
+        echoPrefix = partialResult
+        speechPending = false
+        wordCriterion.reset()
+    }
     /// The current partial without the echo prefix.
     var partialSinceOnset: String { Self.strip(partialResult, prefix: echoPrefix) }
 

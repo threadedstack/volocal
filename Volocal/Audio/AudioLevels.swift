@@ -176,12 +176,23 @@ final class AudioLevels: @unchecked Sendable {
                         at now: Double = CFAbsoluteTimeGetCurrent()) -> (above: Int, buckets: Int) {
         state.withLock { $0.inputPeaks.alignedRun(against: $0.outputPeaks, window: window, hold: hold, margin: margin, floor: floor, at: now) }
     }
-    /// Echo-return sample (see `EchoReturnEstimator`): the newest complete mic bucket and the output held before it.
+    /// Echo-return sample (see `EchoReturnEstimator`): the mic and the output, both peak-held over the `hold` before
+    /// the newest complete mic bucket. Peak against peak: one mic bucket against the held output would fall into the
+    /// gaps between syllables and read the echo far quieter than it arrives.
     func echoSample(hold: Double, at now: Double = CFAbsoluteTimeGetCurrent()) -> (bucket: Int, input: Float, output: Float)? {
         state.withLock { s in
             guard let last = s.inputPeaks.lastCompleteBucket(at: now) else { return nil }
-            let held = s.outputPeaks.peak(window: hold, at: (Double(last.bucket) + 0.5) * PeakHoldRing.bucketSeconds)
-            return (last.bucket, last.level, held)
+            let at = (Double(last.bucket) + 0.5) * PeakHoldRing.bucketSeconds
+            return (last.bucket, s.inputPeaks.peak(window: hold, at: at), s.outputPeaks.peak(window: hold, at: at))
+        }
+    }
+    /// DEBUG harness (`level_trace`): mic and output level per 25 ms bucket over the last `seconds`, oldest first (-1 = none).
+    func trace(seconds: Double, at now: Double = CFAbsoluteTimeGetCurrent()) -> (input: [Float], output: [Float]) {
+        state.withLock { s in
+            let hi = Int((now / PeakHoldRing.bucketSeconds).rounded(.down))
+            let n = min(Int(seconds / PeakHoldRing.bucketSeconds), PeakHoldRing.bucketCount - 1)
+            let range = (hi - n)...hi
+            return (range.map { s.inputPeaks.value(bucket: $0) ?? -1 }, range.map { s.outputPeaks.value(bucket: $0) ?? -1 })
         }
     }
     var snapshot: Snapshot { state.withLock { $0.snap } }

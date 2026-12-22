@@ -65,6 +65,9 @@ struct PeakHoldRing: Equatable {
         return (above, span + 1)
     }
 
+    /// Level recorded in `bucket`, nil when nothing was.
+    func value(bucket b: Int) -> Float? { let i = Self.slot(b); return stamp[i] == b ? peak[i] : nil }
+
     /// The newest complete bucket (the one before `now`'s): its index and level, nil when nothing was recorded in it.
     func lastCompleteBucket(at now: Double) -> (bucket: Int, level: Float)? {
         let b = Int((now / Self.bucketSeconds).rounded(.down)) - 1
@@ -107,22 +110,32 @@ struct BargeGateConfig: Equatable {
     var outputWindowMs = 350.0
     var inputWindowMs = 800.0
     /// Near-end speech detection from the post-AEC mic level alone (see `NearEndDetector`): the span the level must
-    /// clear the aligned gate level over (>= 60% of its buckets), so a voice is noticed ~150 ms after it starts
-    /// instead of when the recogniser has three words.
-    var nearEndMs = 150.0
+    /// clear the aligned gate level over (>= 60% of its buckets, at least 3), so a voice is noticed ~100 ms after it
+    /// starts instead of when the recogniser has three words. Short on purpose: over loud playback the voice
+    /// processing lets a voice through only in fragments until the playback is ducked.
+    var nearEndMs = 100.0
     /// Playback gain while near-end speech is heard (0...1): ducking gives the canceller and the recogniser a clean
     /// near-end signal while the word criterion confirms. Ramped down in `duckRampMs`, back up in `duckRestoreMs`.
-    var duckGain: Float = 0.2
-    var duckRampMs = 60.0
+    var duckGain: Float = 0.1
+    var duckRampMs = 30.0
     var duckRestoreMs = 400.0
     /// Stay ducked this long after the last near-end sample; no confirmation by then restores the volume.
     var duckHoldMs = 1200.0
+    /// A near-end episode nobody confirmed within this long was the echo itself (the speaker-to-mic path got louder
+    /// than measured): the volume comes back and the echo return is measured again.
+    var duckMaxMs = 2500.0
+    /// Interruption by level alone: near-end speech that stays `sustainMargin` above the gate level (and at least at
+    /// `sustainFloor`) over `sustainMs` stops the reply without waiting for the recogniser's words.
+    var sustainMs = 450.0
+    var sustainMargin: Float = 0.2
+    var sustainFloor: Float = 0.45
 }
 
 /// Decides when to duck playback. Pure: callers pass the level counts (`PeakHoldRing.alignedRun`) and the clock.
 struct NearEndDetector: Equatable {
-    enum Action: Equatable { case none, duck, restore }
+    enum Action: Equatable { case none, duck, restore, expire }
     private(set) var ducked = false
+    private var duckedAt = 0.0
     /// When the near-end speech began (detection time minus the detection span); nil while not ducked.
     private(set) var onsetAt: Double?
     private var lastNearEnd = 0.0
@@ -130,13 +143,18 @@ struct NearEndDetector: Equatable {
     /// At least 60% of the span's buckets (and 3) are above the aligned gate level.
     static func isNearEnd(above: Int, buckets: Int) -> Bool { above >= 3 && above * 5 >= buckets * 3 }
 
-    mutating func reset() { ducked = false; onsetAt = nil; lastNearEnd = 0 }
+    mutating func reset() { ducked = false; onsetAt = nil; lastNearEnd = 0; duckedAt = 0 }
 
     mutating func update(above: Int, buckets: Int, now: Double, config: BargeGateConfig) -> Action {
+        if ducked, (now - duckedAt) * 1000 >= config.duckMaxMs {
+            reset()
+            return .expire
+        }
         if Self.isNearEnd(above: above, buckets: buckets) {
             lastNearEnd = now
             guard !ducked else { return .none }
             ducked = true
+            duckedAt = now
             onsetAt = now - config.nearEndMs / 1000
             return .duck
         }

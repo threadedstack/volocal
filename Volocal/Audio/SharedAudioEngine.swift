@@ -198,7 +198,8 @@ final class AudioBridge: @unchecked Sendable {
             let start = i * per
             let len = i == n - 1 ? frames - start : per
             let r = AudioLevels.rms(ch0 + start, count: len)
-            levels.publishInput(rms: r, sampleTimeSec: base + Double(start) / rate, wallSec: nowSec)
+            // Each sub-block at its own moment (the buffer ends at `nowSec`), so a long buffer fills every level bucket it spans.
+            levels.publishInput(rms: r, sampleTimeSec: base + Double(start) / rate, wallSec: nowSec - Double(frames - start - len) / rate)
             inputRMS = r
         }
     }
@@ -207,8 +208,9 @@ final class AudioBridge: @unchecked Sendable {
     /// the level estimator still sees the buffer, and the buffer reaches STT exactly like injected audio did.
     func ingestInjected(_ buffer: AVAudioPCMBuffer, yieldToSTT: Bool = true) {
         if let ch = buffer.floatChannelData, buffer.frameLength > 0 {
+            // Injected buffers arrive when they start, mic buffers when they end.
             publishLevels(ch[0], frames: Int(buffer.frameLength), rate: buffer.format.sampleRate, sampleTime: nil,
-                          nowSec: CFAbsoluteTimeGetCurrent())
+                          nowSec: CFAbsoluteTimeGetCurrent() + Double(buffer.frameLength) / buffer.format.sampleRate)
         }
         if yieldToSTT, let c = guarded.withLock({ $0.inputContinuation }) { c.yield(PooledAudio(buffer)) }
     }
@@ -1008,6 +1010,7 @@ final class SharedAudioEngine: ObservableObject {
     func stopPlayback() {
         playerNode?.stop()
         playerNode?.reset()
+        timePitch?.reset()   // the stretcher holds ~200 ms of audio that would otherwise still play after the stop
         outputMeter?.setMuted(false)
         bridge.levels.clearOutput()
         playbackEpoch += 1

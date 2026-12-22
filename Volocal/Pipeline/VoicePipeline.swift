@@ -417,17 +417,42 @@ final class VoicePipeline: ObservableObject {
         case .duck:
             // Words already decoded are the assistant's echo; the word criterion and the turn text start after them.
             if utteranceContext?.startedDuringSpeech == true, utteranceContext?.gatePassed == false {
-                sttManager.echoPrefix = sttManager.partialResult
+                sttManager.markEchoPrefix()
             }
             sharedAudio.setPlaybackGain(cfg.duckGain, rampMs: cfg.duckRampMs)
-            logger.info("[barge] near-end speech: ducked gain=\(String(format: "%.2f", cfg.duckGain)) above=\(run.above)/\(run.buckets) prefixWords=\(sttManager.echoPrefix.split(separator: " ").count)")
+            logger.info("[barge] near-end speech: ducked gain=\(String(format: "%.2f", cfg.duckGain)) above=\(run.above)/\(run.buckets) echoReturn=\(echoReturn.value.map { String(format: "%.2f", $0) } ?? "none") prefixWords=\(sttManager.echoPrefix.split(separator: " ").count)")
         case .restore:
             sharedAudio.setPlaybackGain(1, rampMs: cfg.duckRestoreMs)
             logger.info("[barge] near-end speech ended unconfirmed: volume restored")
+        case .expire:
+            sharedAudio.setPlaybackGain(1, rampMs: cfg.duckRestoreMs)
+            echoReturn.reset()
+            logger.info("[barge] near-end speech never confirmed: volume restored, echo return measured again")
         case .none:
             break
         }
+        if nearEnd.ducked, let onset = nearEnd.onsetAt, (now - onset) * 1000 >= cfg.sustainMs {
+            let strong = sharedAudio.bridge.levels.alignedNearEnd(
+                window: cfg.sustainMs / 1000, hold: cfg.outputWindowMs / 1000, margin: cfg.margin - cfg.sustainMargin,
+                floor: max(cfg.inputFloor, cfg.sustainFloor), at: now)
+            if NearEndDetector.isNearEnd(above: strong.above, buckets: strong.buckets) { sustainedBargeIn(onset: onset, run: strong) }
+        }
     }
+
+    /// The interrupting voice has stayed well above the expected echo: stop the reply now. Its words reach the next
+    /// turn through their own end of utterance.
+    private func sustainedBargeIn(onset: Double, run: (above: Int, buckets: Int)) {
+        bargeIns += 1
+        if noUserExpected { selfInterrupts += 1 }
+        utteranceContext?.gatePassed = true
+        bargeConfirmed = true
+        interrupt(.bargeIn)
+        let latency = (CFAbsoluteTimeGetCurrent() - onset) * 1000
+        lastBargeLatencyMs = latency
+        logger.info("[barge] detected latency_ms=\(Int(latency)) by=level above=\(run.above)/\(run.buckets) self=\(noUserExpected)")
+    }
+    /// A level-confirmed interruption whose words have not reached their end of utterance yet.
+    private var bargeConfirmed = false
 
     /// Ends a near-end episode: playback gain back to 1 (ramped, or at once) and the detector reset.
     private func endNearEnd(restoreMs: Double) {
@@ -457,6 +482,7 @@ final class VoicePipeline: ObservableObject {
             phase: tracker.phase, playbackActive: sharedAudio.isSpeaking, msSincePlaybackEnd: since)
         var ctx = UtteranceContext(startedDuringSpeech: during)
         ctx.tailOnly = during && tracker.phase != .speaking && !sharedAudio.isSpeaking
+        ctx.gatePassed = bargeConfirmed
         utteranceContext = ctx
         sttManager.silenceArming.setUtteranceDuringSpeech(during)
         firstPartialAt = now
@@ -515,6 +541,7 @@ final class VoicePipeline: ObservableObject {
             sttManager.echoPrefix = ""
             guard !spoken.trimmingCharacters(in: .whitespaces).isEmpty else {
                 utteranceContext = nil
+                bargeConfirmed = false
                 sttManager.silenceArming.setUtteranceDuringSpeech(false)
                 sttManager.resetForNextUtterance()
                 return
@@ -522,6 +549,7 @@ final class VoicePipeline: ObservableObject {
             text = spoken
             let ctx = utteranceContext
             utteranceContext = nil
+            bargeConfirmed = false
             sttManager.silenceArming.setUtteranceDuringSpeech(false)
             let g = gate
             // The end-of-utterance can arrive well over 2 s after a short word was spoken (slow recognition on a
@@ -595,6 +623,7 @@ final class VoicePipeline: ObservableObject {
     /// buffer and the ordered speech queue.
     private func beginReply(_ makeStream: @escaping @MainActor () -> AsyncThrowingStream<LLMEvent, Error>) {
         let myRevision = tracker.beginTurn()
+        bargeConfirmed = false
         eventsApplied = 0
         gapPending = false
         currentResponse = ""

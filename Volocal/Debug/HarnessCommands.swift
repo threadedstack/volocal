@@ -227,6 +227,11 @@ enum HarnessCommands {
         // (default 0.25, an AEC-residual-like echo; 0 = silent mic). The mic is muted, so no user speaks:
         // `noUser:true` (default) makes any accepted barge-in count as a self-interrupt. With a gain louder than the
         // output and `noUser:false` it is the positive control (a barge-in must be detected).
+        h.register("level_trace") { args in
+            let t = pipeline.sharedAudio.bridge.levels.trace(seconds: (args["seconds"] as? Double) ?? 4)
+            return ["endMs": FileLogSink.monotonicMs(), "input": t.input.map { Double(($0 * 100).rounded() / 100) },
+                    "output": t.output.map { Double(($0 * 100).rounded() / 100) }] as [String: Any]
+        }
         h.register("self_interrupt_test") { args in
             guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
             let seconds = min(max((args["seconds"] as? Double) ?? 25, 5), 120)

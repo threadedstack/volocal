@@ -299,12 +299,36 @@ final class BargeGateTests: XCTestCase {
         var d = NearEndDetector(); let cfg = BargeGateConfig()
         XCTAssertEqual(d.update(above: 1, buckets: 7, now: 10, config: cfg), .none, "a blip is not speech")
         XCTAssertEqual(d.update(above: 6, buckets: 7, now: 10.1, config: cfg), .duck)
-        XCTAssertEqual(d.onsetAt!, 10.1 - 0.15, accuracy: 1e-9)
+        XCTAssertEqual(d.onsetAt!, 10.1 - cfg.nearEndMs / 1000, accuracy: 1e-9, "the onset is the start of the detection span")
         XCTAssertEqual(d.update(above: 7, buckets: 7, now: 10.5, config: cfg), .none, "already ducked")
         XCTAssertEqual(d.update(above: 0, buckets: 7, now: 11.4, config: cfg), .none, "inside the hold")
         XCTAssertEqual(d.update(above: 0, buckets: 7, now: 11.8, config: cfg), .restore, "1.2 s after the last near-end sample")
         XCTAssertFalse(d.ducked)
         XCTAssertEqual(d.update(above: 6, buckets: 7, now: 12, config: cfg), .duck, "a later voice ducks again")
+    }
+
+    func testDetectorGivesUpOnAnEpisodeNobodyConfirmed() {
+        var d = NearEndDetector(); let cfg = BargeGateConfig()
+        XCTAssertEqual(d.update(above: 6, buckets: 7, now: 10, config: cfg), .duck)
+        XCTAssertEqual(d.update(above: 7, buckets: 7, now: 12.4, config: cfg), .none, "still inside duckMaxMs")
+        XCTAssertEqual(d.update(above: 7, buckets: 7, now: 12.5, config: cfg), .expire, "an echo that stays above is not a voice")
+        XCTAssertFalse(d.ducked)
+    }
+
+    @MainActor func testEchoPrefixRestartsTheWordCriterion() {
+        let stt = STTManager()
+        var asked = 0
+        stt.onSpeechDetected = { asked += 1; return false }
+        stt.handlePartial("the keeper of the old", now: 1)
+        XCTAssertEqual(asked, 1)
+        stt.partialResult = "the keeper of the old"
+        stt.markEchoPrefix()
+        stt.retrySpeechDetected()
+        XCTAssertEqual(asked, 1, "the rejected words are echo now: nothing is pending")
+        stt.handlePartial("the keeper of the old lighthouse", now: 1.3)
+        XCTAssertEqual(asked, 1, "one word since the onset")
+        stt.handlePartial("the keeper of the old lighthouse stop wait tell", now: 1.6)
+        XCTAssertEqual(asked, 2)
     }
 
     func testStripRemovesEchoPrefixWords() {
