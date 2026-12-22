@@ -94,15 +94,4 @@ final class SpeechPriorityTests: XCTestCase {
         speaker.isSynthesizing = true
         XCTAssertFalse(p.llmShouldYieldToSpeech(), "one sentence in synthesis, none waiting: the LLM keeps a sentence ahead")
     }
-
-    func testSynthesisStepsFollowTheMeasuredSpeed() {
-        let n = { SpeechPriority.synthesisSteps(current: $0, rate: $1, full: 8) }
-        XCTAssertEqual(n(8, 1.3), 8, "faster than real time: full quality")
-        XCTAssertEqual(n(8, 0.95), 4, "behind playback: half the steps")
-        XCTAssertEqual(n(8, 0.5), 2, "far behind: a quarter")
-        XCTAssertEqual(n(1, 0.5), 1, "never below one step")
-        XCTAssertEqual(n(4, 1.5), 4, "no margin for double the work: stay")
-        XCTAssertEqual(n(4, 2.2), 8, "enough margin: steps come back")
-        XCTAssertEqual(n(8, 3.0), 8)
-    }
 }

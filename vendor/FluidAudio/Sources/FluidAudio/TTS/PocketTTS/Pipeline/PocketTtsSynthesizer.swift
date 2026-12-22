@@ -133,7 +133,7 @@ public struct PocketTtsSynthesizer {
 
                 let latent = try await flowDecode(
                     transformerOut: transformerOut,
-                    numSteps: PocketTtsConstants.lsdSteps,
+                    numSteps: PocketTtsConstants.numLsdSteps,
                     temperature: temperature,
                     model: flowModel,
                     rng: &rng
@@ -289,7 +289,7 @@ public struct PocketTtsSynthesizer {
 
                 let latent = try await flowDecode(
                     transformerOut: transformerOut,
-                    numSteps: PocketTtsConstants.lsdSteps,
+                    numSteps: PocketTtsConstants.numLsdSteps,
                     temperature: temperature,
                     model: flowModel,
                     rng: &rng
@@ -555,7 +555,7 @@ public struct PocketTtsSynthesizer {
             var localRng = rng
             let result = try await PocketTtsSynthesizer.flowDecode(
                 transformerOut: transformerOut,
-                numSteps: PocketTtsConstants.lsdSteps,
+                numSteps: PocketTtsConstants.numLsdSteps,
                 temperature: temperature,
                 model: flowModel,
                 rng: &localRng

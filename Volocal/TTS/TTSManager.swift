@@ -317,10 +317,7 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
                     let rate = produced / max(CFAbsoluteTimeGetCurrent() - genStart, 0.001)
                     if busy { rateBusy = (rateBusy + rate) / 2 } else { rateIdle = (rateIdle + rate) / 2 }
                     secondsPerChar = (secondsPerChar + produced / Double(text.count)) / 2
-                    let steps = PocketTtsConstants.lsdSteps
-                    PocketTtsConstants.lsdSteps = SpeechPriority.synthesisSteps(
-                        current: steps, rate: rate / max(sharedAudio.playbackRate, 0.1), full: PocketTtsConstants.numLsdSteps)
-                    logger.info("[tts.rt] audioS=\(String(format: "%.2f", produced)) rate=\(String(format: "%.2f", rate)) llmBusy=\(busy) steps=\(steps) next=\(PocketTtsConstants.lsdSteps)")
+                    logger.info("[tts.rt] audioS=\(String(format: "%.2f", produced)) rate=\(String(format: "%.2f", rate)) llmBusy=\(busy)")
                 }
 
                 logger.info("speak generation done: \(chunkCount) chunks")
