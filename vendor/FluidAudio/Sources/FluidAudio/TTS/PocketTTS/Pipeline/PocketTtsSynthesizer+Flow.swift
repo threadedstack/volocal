@@ -30,22 +30,42 @@ extension PocketTtsSynthesizer {
         // Flatten transformer_out from [1, 1, 1024] to [1, 1024]
         let transformerFlat = try reshapeToFlat(transformerOut, dim: PocketTtsConstants.transformerDim)
 
-        // Euler integration: 8 steps from t=0 to t=1
-        for step in 0..<numSteps {
-            let sValue = Float(step) * dt
-            let tValue = Float(step + 1) * dt
+        // Volocal: the 8 steps share one set of input arrays (latent, s, t) and one feature provider, rewritten in
+        // place between predictions (CoreML reads them synchronously inside `prediction`), instead of 4 arrays and a
+        // provider per step.
+        let latentArray = try MLMultiArray(
+            shape: [1, NSNumber(value: latentDim)], dataType: .float32)
+        let sArray = try MLMultiArray(shape: [1, 1], dataType: .float32)
+        let tArray = try MLMultiArray(shape: [1, 1], dataType: .float32)
+        let latentPtr = latentArray.dataPointer.bindMemory(to: Float.self, capacity: latentDim)
+        let sPtr = sArray.dataPointer.bindMemory(to: Float.self, capacity: 1)
+        let tPtr = tArray.dataPointer.bindMemory(to: Float.self, capacity: 1)
+        let input = try MLDictionaryFeatureProvider(dictionary: [
+            "transformer_out": transformerFlat,
+            "latent": latentArray,
+            "s": sArray,
+            "t": tArray,
+        ])
+        var velocityName: String?
 
-            let velocity = try await runFlowDecoderStep(
-                transformerOut: transformerFlat,
-                latent: latent,
-                s: sValue,
-                t: tValue,
-                model: model
-            )
+        // Euler integration: `numSteps` steps from t=0 to t=1
+        for step in 0..<numSteps {
+            latent.withUnsafeBufferPointer { latentPtr.update(from: $0.baseAddress!, count: latentDim) }
+            sPtr[0] = Float(step) * dt
+            tPtr[0] = Float(step + 1) * dt
+
+            let output = try await model.compatPrediction(from: input, options: MLPredictionOptions())
+
+            // Extract velocity — take the first (and likely only) output
+            if velocityName == nil { velocityName = output.featureNames.first }
+            guard let name = velocityName, let velocityArray = output.featureValue(for: name)?.multiArrayValue else {
+                throw PocketTTSError.processingFailed("Missing flow decoder velocity output")
+            }
+            let velocityPtr = velocityArray.dataPointer.bindMemory(to: Float.self, capacity: latentDim)
 
             // Euler step: latent += velocity * dt
             for i in 0..<latentDim {
-                latent[i] += velocity[i] * dt
+                latent[i] += velocityPtr[i] * dt
             }
         }
 
@@ -53,59 +73,6 @@ extension PocketTtsSynthesizer {
     }
 
     // MARK: - Private
-
-    /// Run a single flow decoder step.
-    ///
-    /// - Parameters:
-    ///   - s: Start time of this Euler interval (e.g., 0.0, 0.125, 0.25, ...).
-    ///   - t: End time of this Euler interval (e.g., 0.125, 0.25, 0.375, ...).
-    ///
-    /// The model predicts a velocity vector given the current noisy latent and time
-    /// interval. The caller applies the Euler update: `latent += velocity * dt`.
-    private static func runFlowDecoderStep(
-        transformerOut: MLMultiArray,
-        latent: [Float],
-        s: Float,
-        t: Float,
-        model: MLModel
-    ) async throws -> [Float] {
-        let latentDim = PocketTtsConstants.latentDim
-
-        // Create latent MLMultiArray [1, 32]
-        let latentArray = try MLMultiArray(
-            shape: [1, NSNumber(value: latentDim)], dataType: .float32)
-        let latentPtr = latentArray.dataPointer.bindMemory(to: Float.self, capacity: latentDim)
-        latent.withUnsafeBufferPointer { buffer in
-            guard let base = buffer.baseAddress else { return }
-            latentPtr.update(from: base, count: latentDim)
-        }
-
-        // Create s and t MLMultiArrays [1, 1]
-        let sArray = try MLMultiArray(shape: [1, 1], dataType: .float32)
-        sArray[0] = NSNumber(value: s)
-
-        let tArray = try MLMultiArray(shape: [1, 1], dataType: .float32)
-        tArray[0] = NSNumber(value: t)
-
-        let inputDict: [String: Any] = [
-            "transformer_out": transformerOut,
-            "latent": latentArray,
-            "s": sArray,
-            "t": tArray,
-        ]
-
-        let input = try MLDictionaryFeatureProvider(dictionary: inputDict)
-        let output = try await model.compatPrediction(from: input, options: MLPredictionOptions())
-
-        // Extract velocity — take the first (and likely only) output
-        let outputNames = Array(output.featureNames)
-        guard let velocityArray = output.featureValue(for: outputNames[0])?.multiArrayValue else {
-            throw PocketTTSError.processingFailed("Missing flow decoder velocity output")
-        }
-
-        let velocityPtr = velocityArray.dataPointer.bindMemory(to: Float.self, capacity: latentDim)
-        return Array(UnsafeBufferPointer(start: velocityPtr, count: latentDim))
-    }
 
     /// Reshape a [1, 1, D] MLMultiArray to [1, D].
     private static func reshapeToFlat(_ array: MLMultiArray, dim: Int) throws -> MLMultiArray {

@@ -167,7 +167,8 @@ public actor PocketTtsManager {
     public func synthesizeStreaming(
         text: String,
         voice: String? = nil,
-        temperature: Float = PocketTtsConstants.temperature
+        temperature: Float = PocketTtsConstants.temperature,
+        onTimings: (@Sendable (PocketTtsSynthesizer.StageTimings) -> Void)? = nil
     ) async throws -> AsyncThrowingStream<PocketTtsSynthesizer.AudioFrame, Error> {
         guard isInitialized else {
             throw PocketTTSError.modelNotFound("PocketTTS model not initialized")
@@ -179,7 +180,8 @@ public actor PocketTtsManager {
             try await PocketTtsSynthesizer.synthesizeStreaming(
                 text: text,
                 voice: selectedVoice,
-                temperature: temperature
+                temperature: temperature,
+                onTimings: onTimings
             )
         }
     }

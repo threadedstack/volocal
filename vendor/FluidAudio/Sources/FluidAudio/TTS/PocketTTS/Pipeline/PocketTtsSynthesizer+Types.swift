@@ -14,6 +14,18 @@ extension PocketTtsSynthesizer {
         public let eosStep: Int?
     }
 
+    /// Where one streaming synthesis call spent its time (milliseconds, summed over its frames). `mimiMs` runs
+    /// alongside the other stages, so `wallMs` is below the sum when the decode overlaps.
+    public struct StageTimings: Sendable {
+        public var prefillMs = 0.0
+        public var flowlmMs = 0.0
+        public var flowDecMs = 0.0
+        public var mimiMs = 0.0
+        public var wallMs = 0.0
+        public var frames = 0
+        public init() {}
+    }
+
     /// CoreML output key names for the conditioning step model.
     ///
     /// These names are auto-generated during CoreML model tracing and must match

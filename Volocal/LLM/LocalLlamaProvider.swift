@@ -73,6 +73,16 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// (excluded from the reported tokens/s). Set by the pipeline; nil = never yield.
     var speechYield: (@MainActor () async -> Double)?
 
+    /// With every layer on the GPU the CPU threads only feed Metal, and the speech synthesizer needs the cores
+    /// (A15: 2 performance cores): one thread, so no second llama thread spins against CoreML. nil = leave the counts.
+    static func speechThreadCap(for report: ContextLoadReport) -> Int? {
+        #if targetEnvironment(simulator)
+        return nil
+        #else
+        report.nGpuLayers >= 99 && report.nThreads > 1 ? 1 : nil
+        #endif
+    }
+
     /// Reply cap per turn; counts only tokens after `</think>` (`SamplingParams.maxTokens`).
     var maxTokens: Int {
         get { sampling.maxTokens }
@@ -755,7 +765,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         do {
             // The context clears the KV, seeds a fresh sampler and re-arms the abort flag for this turn.
             // The context cap covers the answer AND the reasoning allowance; `budget` enforces each part.
-            await ctx.setThreadOverride(threadOverride)
+            await ctx.setThreadOverride(threadOverride ?? (speechYield != nil ? Self.speechThreadCap(for: ctx.loadReport) : nil))
             let stats = try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints)
             lastPrefix = stats
             turnPrefix = stats

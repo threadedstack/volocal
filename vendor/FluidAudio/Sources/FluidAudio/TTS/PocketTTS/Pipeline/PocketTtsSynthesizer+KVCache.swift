@@ -18,6 +18,34 @@ extension PocketTtsSynthesizer {
         var caches: [MLMultiArray]
         /// 6 position counters (one per layer) tracking the next write slot in the cache.
         var positions: [MLMultiArray]
+        /// Volocal: the caches of the previous step, reused as the output buffers of the next one (ping-pong). Each
+        /// step otherwise makes CoreML allocate and fault in 6 x 4 MB of fresh cache. Empty until the first step.
+        var spare: [MLMultiArray] = []
+        /// False once CoreML refused output backings for these models (then every step allocates, as upstream).
+        var reusesBuffers = true
+    }
+
+    /// Runs `model` with the state's spare caches as output backings and swaps them in. `cacheKeys` are the output
+    /// names of the 6 caches. A refused backing falls back to a plain prediction for the rest of the state's life.
+    static func predictReusingCaches(
+        model: MLModel, input: MLFeatureProvider, cacheKeys: [String], state: inout KVCacheState
+    ) async throws -> MLFeatureProvider {
+        let options = MLPredictionOptions()
+        let backed = state.reusesBuffers && state.spare.count == cacheKeys.count
+        if backed {
+            var backings: [String: Any] = [:]
+            backings.reserveCapacity(cacheKeys.count)
+            for (key, array) in zip(cacheKeys, state.spare) { backings[key] = array }
+            options.outputBackings = backings
+        }
+        do {
+            return try await model.compatPrediction(from: input, options: options)
+        } catch where backed && !Task.isCancelled {
+            logger.warning("Output backings refused (\(error.localizedDescription)); allocating per step")
+            state.reusesBuffers = false
+            state.spare = []
+            return try await model.compatPrediction(from: input, options: MLPredictionOptions())
+        }
     }
 
     /// Create an empty KV cache state (all zeros, positions at 0).
@@ -68,8 +96,10 @@ extension PocketTtsSynthesizer {
         }
 
         let input = try MLDictionaryFeatureProvider(dictionary: inputDict)
-        let output = try await model.compatPrediction(from: input, options: MLPredictionOptions())
+        let output = try await predictReusingCaches(
+            model: model, input: input, cacheKeys: CondStepKeys.cacheKeys, state: &state)
 
+        let previous = state.caches
         for i in 0..<PocketTtsConstants.kvCacheLayers {
             guard let newCache = output.featureValue(for: CondStepKeys.cacheKeys[i])?.multiArrayValue
             else {
@@ -84,6 +114,7 @@ extension PocketTtsSynthesizer {
             state.caches[i] = newCache
             state.positions[i] = newPos
         }
+        if state.reusesBuffers { state.spare = previous }
     }
 
     /// Deep-copy a KV cache state. Required because MLMultiArray is a reference type.
@@ -130,6 +161,7 @@ extension PocketTtsSynthesizer {
         let finalPos = state.positions[0][0].floatValue
         logger.info("Voice KV cache prefilled to position \(Int(finalPos))")
 
+        state.spare = []   // the cached state is only ever cloned: do not pin 24 MB of scratch with it
         return state
     }
 
@@ -215,7 +247,9 @@ extension PocketTtsSynthesizer {
         }
 
         let input = try MLDictionaryFeatureProvider(dictionary: inputDict)
-        let output = try await model.compatPrediction(from: input, options: MLPredictionOptions())
+        let output = try await predictReusingCaches(
+            model: model, input: input, cacheKeys: FlowLMStepKeys.cacheKeys, state: &state)
+        let previous = state.caches
 
         // Extract transformer output
         guard let transformerOut = output.featureValue(for: FlowLMStepKeys.transformerOut)?.multiArrayValue
@@ -246,6 +280,7 @@ extension PocketTtsSynthesizer {
             state.caches[i] = newCache
             state.positions[i] = newPos
         }
+        if state.reusesBuffers { state.spare = previous }
 
         return (transformerOut: transformerOut, eosLogit: eosLogit)
     }

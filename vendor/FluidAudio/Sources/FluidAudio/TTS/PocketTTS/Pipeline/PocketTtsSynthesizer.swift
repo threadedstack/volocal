@@ -389,7 +389,8 @@ public struct PocketTtsSynthesizer {
         text: String,
         voice: String = PocketTtsConstants.defaultVoice,
         temperature: Float = PocketTtsConstants.temperature,
-        seed: UInt64? = nil
+        seed: UInt64? = nil,
+        onTimings: (@Sendable (StageTimings) -> Void)? = nil
     ) async throws -> AsyncThrowingStream<AudioFrame, Error> {
         let store = try currentModelStore()
 
@@ -402,8 +403,7 @@ public struct PocketTtsSynthesizer {
         let stepModel = try await store.flowlmStep()
         let flowModel = try await store.flowDecoder()
         let mimiModel = try await store.mimiDecoder()
-        let repoDir = try await store.repoDir()
-        let mimiInitialState = try loadMimiInitialState(from: repoDir)
+        let mimiInitialState = try await store.mimiInitialState()
         let bosEmb = try createBosEmbedding(constants.bosEmbedding)
         let seedValue = seed ?? UInt64.random(in: 0...UInt64.max)
         let chunkCount = chunks.count
@@ -426,7 +426,8 @@ public struct PocketTtsSynthesizer {
             temperature: temperature,
             cachedVoiceKVState: cachedVoiceKV,
             voiceName: voice,
-            modelStore: store
+            modelStore: store,
+            onTimings: onTimings
         )
 
         return makeStream(generator: generator)
@@ -447,7 +448,8 @@ public struct PocketTtsSynthesizer {
         text: String,
         voiceData: PocketTtsVoiceData,
         temperature: Float = PocketTtsConstants.temperature,
-        seed: UInt64? = nil
+        seed: UInt64? = nil,
+        onTimings: (@Sendable (StageTimings) -> Void)? = nil
     ) async throws -> AsyncThrowingStream<AudioFrame, Error> {
         let store = try currentModelStore()
 
@@ -459,8 +461,7 @@ public struct PocketTtsSynthesizer {
         let stepModel = try await store.flowlmStep()
         let flowModel = try await store.flowDecoder()
         let mimiModel = try await store.mimiDecoder()
-        let repoDir = try await store.repoDir()
-        let mimiInitialState = try loadMimiInitialState(from: repoDir)
+        let mimiInitialState = try await store.mimiInitialState()
         let bosEmb = try createBosEmbedding(constants.bosEmbedding)
         let seedValue = seed ?? UInt64.random(in: 0...UInt64.max)
         let chunkCount = chunks.count
@@ -481,7 +482,8 @@ public struct PocketTtsSynthesizer {
             temperature: temperature,
             cachedVoiceKVState: nil,
             voiceName: "_custom_voice",
-            modelStore: store
+            modelStore: store,
+            onTimings: onTimings
         )
 
         return makeStream(generator: generator)
@@ -501,8 +503,7 @@ public struct PocketTtsSynthesizer {
         let condModel: MLModel
         let stepModel: MLModel
         let flowModel: MLModel
-        let mimiModel: MLModel
-        var mimiState: MimiState
+        let mimi: MimiRunner
         let bosEmb: MLMultiArray
         var rng: SeededRNG
         let chunkCount: Int
@@ -510,6 +511,7 @@ public struct PocketTtsSynthesizer {
         var cachedVoiceKVState: KVCacheState?
         let voiceName: String
         let modelStore: PocketTtsModelStore
+        let onTimings: (@Sendable (StageTimings) -> Void)?
 
         init(
             constants: PocketTtsConstantsBundle,
@@ -526,7 +528,8 @@ public struct PocketTtsSynthesizer {
             temperature: Float,
             cachedVoiceKVState: KVCacheState?,
             voiceName: String,
-            modelStore: PocketTtsModelStore
+            modelStore: PocketTtsModelStore,
+            onTimings: (@Sendable (StageTimings) -> Void)?
         ) {
             self.constants = constants
             self.voiceData = voiceData
@@ -534,8 +537,7 @@ public struct PocketTtsSynthesizer {
             self.condModel = condModel
             self.stepModel = stepModel
             self.flowModel = flowModel
-            self.mimiModel = mimiModel
-            self.mimiState = mimiInitialState
+            self.mimi = MimiRunner(model: mimiModel, state: mimiInitialState)
             self.bosEmb = bosEmb
             self.rng = SeededRNG(seed: seedValue)
             self.chunkCount = chunkCount
@@ -543,6 +545,7 @@ public struct PocketTtsSynthesizer {
             self.cachedVoiceKVState = cachedVoiceKVState
             self.voiceName = voiceName
             self.modelStore = modelStore
+            self.onTimings = onTimings
         }
 
         /// Flow decode using actor-isolated RNG state.
@@ -564,21 +567,6 @@ public struct PocketTtsSynthesizer {
             return result
         }
 
-        /// Mimi decode using actor-isolated streaming state.
-        ///
-        /// Copies `mimiState` out before the async call and writes it back after,
-        /// avoiding the `inout` restriction on actor-isolated properties.
-        private func mimiDecodeStep(latent: [Float]) async throws -> [Float] {
-            var localState = mimiState
-            let result = try await PocketTtsSynthesizer.runMimiDecoder(
-                latent: latent,
-                state: &localState,
-                model: mimiModel
-            )
-            mimiState = localState
-            return result
-        }
-
         /// FlowLM step with local KV cache copy-in/copy-out.
         private func flowLMStep(
             sequence: MLMultiArray,
@@ -595,9 +583,32 @@ public struct PocketTtsSynthesizer {
             return result
         }
 
+        private var timings = StageTimings()
+        /// The Mimi decode of the previous frame, running while this frame's transformer and flow decoder run.
+        private var pending: (task: Task<(samples: [Float], ms: Double), Error>, step: Int, chunk: Int)?
+
+        /// Waits for the in-flight Mimi decode and hands its frame to the consumer (frames stay in order).
+        private func drainMimi(_ continuation: AsyncThrowingStream<AudioFrame, Error>.Continuation) async throws {
+            guard let p = pending else { return }
+            pending = nil
+            let out = try await p.task.value
+            timings.mimiMs += out.ms
+            continuation.yield(
+                AudioFrame(
+                    samples: out.samples,
+                    frameIndex: p.step,
+                    chunkIndex: p.chunk,
+                    chunkCount: chunkCount
+                ))
+        }
+
         func generate(
             continuation: AsyncThrowingStream<AudioFrame, Error>.Continuation
         ) async {
+            timings = StageTimings()
+            pending = nil
+            let genStart = CFAbsoluteTimeGetCurrent()
+
             do {
                 for (chunkIdx, chunkText) in chunks.enumerated() {
                     let (normalizedChunk, framesAfterEos) =
@@ -606,6 +617,7 @@ public struct PocketTtsSynthesizer {
                         "Stream chunk \(chunkIdx + 1)/\(chunkCount): '\(normalizedChunk)'"
                     )
 
+                    var t0 = CFAbsoluteTimeGetCurrent()
                     let tokenIds = constants.tokenizer.encode(normalizedChunk)
                     let textEmbeddings = PocketTtsSynthesizer.embedTokens(
                         tokenIds, constants: constants)
@@ -625,6 +637,7 @@ public struct PocketTtsSynthesizer {
                         model: condModel,
                         cachedVoiceState: cachedVoiceKVState
                     )
+                    timings.prefillMs += (CFAbsoluteTimeGetCurrent() - t0) * 1000
 
                     let maxGenLen = PocketTtsSynthesizer.estimateMaxFrames(text: chunkText)
                     var eosStep: Int?
@@ -635,10 +648,12 @@ public struct PocketTtsSynthesizer {
                     for step in 0..<maxGenLen {
                         if Task.isCancelled { break }
 
+                        t0 = CFAbsoluteTimeGetCurrent()
                         let (transformerOut, eosLogit) = try await flowLMStep(
                             sequence: sequence,
                             kvState: &kvState
                         )
+                        timings.flowlmMs += (CFAbsoluteTimeGetCurrent() - t0) * 1000
 
                         if eosLogit > PocketTtsConstants.eosThreshold && eosStep == nil {
                             eosStep = step
@@ -649,27 +664,37 @@ public struct PocketTtsSynthesizer {
                             break
                         }
 
+                        t0 = CFAbsoluteTimeGetCurrent()
                         let latent = try await flowDecodeStep(
                             transformerOut: transformerOut
                         )
+                        timings.flowDecMs += (CFAbsoluteTimeGetCurrent() - t0) * 1000
 
-                        let frameSamples = try await mimiDecodeStep(latent: latent)
-
-                        continuation.yield(
-                            AudioFrame(
-                                samples: frameSamples,
-                                frameIndex: step,
-                                chunkIndex: chunkIdx,
-                                chunkCount: chunkCount
-                            ))
+                        // Mimi state is continuous across chunks, so frames decode strictly in order: the previous
+                        // frame is done (and handed out) before this one starts, and this one overlaps the next
+                        // frame's transformer + flow decoder.
+                        try await drainMimi(continuation)
+                        let mimi = self.mimi
+                        pending = (
+                            Task.detached(priority: .userInitiated) { try await mimi.decode(latent: latent) },
+                            step, chunkIdx
+                        )
+                        timings.frames += 1
 
                         sequence = try PocketTtsSynthesizer.createSequenceFromLatent(latent)
                     }
 
+                    // A chunk boundary keeps the Mimi state moving to the next chunk; nothing else waits for it.
                     if Task.isCancelled { break }
                 }
+                if Task.isCancelled { pending?.task.cancel() } else { try await drainMimi(continuation) }
+                timings.wallMs = (CFAbsoluteTimeGetCurrent() - genStart) * 1000
+                onTimings?(timings)
                 continuation.finish()
             } catch {
+                pending?.task.cancel()
+                timings.wallMs = (CFAbsoluteTimeGetCurrent() - genStart) * 1000
+                onTimings?(timings)
                 continuation.finish(throwing: error)
             }
         }
@@ -681,7 +706,7 @@ public struct PocketTtsSynthesizer {
     ) -> AsyncThrowingStream<AudioFrame, Error> {
         let (stream, continuation) = AsyncThrowingStream.makeStream(of: AudioFrame.self)
 
-        let task = Task {
+        let task = Task(priority: .userInitiated) {
             await generator.generate(continuation: continuation)
         }
 
