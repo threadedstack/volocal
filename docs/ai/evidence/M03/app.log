@@ -1,50 +1,47 @@
-2026-12-21T21:56:05.543Z [harness] [harness] cmd id=c179789016417102 cmd=audio_levels t=197344809.3
-2026-12-21T21:56:06.592Z [harness] [harness] cmd id=c179789016512501 cmd=inject_assistant t=197345858.1
-2026-12-21T21:56:06.592Z [face] [face] phase=sleepy->listening
-2026-12-21T21:56:06.593Z [face] [face] reaction=nod
-2026-12-21T21:56:06.593Z [face] [face] phase=listening->thinking
-2026-12-21T21:56:06.593Z [pipeline] [turn] begin rev=1
-2026-12-21T21:56:06.593Z [harness] [harness] done id=c179789016512501 cmd=inject_assistant ok=true ms=1.4
-2026-12-21T21:56:06.679Z [pipeline] [mood] event=happy@3 seg=0
-2026-12-21T21:56:06.778Z [face] [face] phase=thinking->speaking
-2026-12-21T21:56:06.779Z [pipeline] [mood] event=sad@2 seg=1
-2026-12-21T21:56:06.779Z [tts] [tts.in] raw="Great news, that is wonderful!" normalized="Great news, that is wonderful!"
-2026-12-21T21:56:06.784Z [tts] speak start: "Great news, that is wonderful!"
-2026-12-21T21:56:06.786Z [metrics] [TTS (PocketTTS)] loading... snapshot: 425.3 MB
-2026-12-21T21:56:06.808Z [face] [face] blink dt=7.8s
-2026-12-21T21:56:06.927Z [pipeline] [mood] event=excited@3 seg=2
-2026-12-21T21:56:07.043Z [pipeline] [mood] event=sleepy@2 seg=3
-2026-12-21T21:56:07.337Z [metrics] [TTS (PocketTTS)] loaded. delta: 28.5 MB, total app: 453.8 MB
-2026-12-21T21:56:07.337Z [pipeline] [tts] start seg=0 begun=1
-2026-12-21T21:56:07.804Z [pipeline] [mood] fire seg=0 mood=happy@3 at_ms=197347070 reason=playback
-2026-12-21T21:56:08.359Z [harness] [harness] cmd id=c179789016716986 cmd=wait_turn t=197347625.5
-2026-12-21T21:56:08.657Z [tts] [tts.rt] audioS=2.40 rate=1.28 llmBusy=false
-2026-12-21T21:56:08.657Z [tts] speak generation done: 30 chunks
-2026-12-21T21:56:08.658Z [tts] speak end
-2026-12-21T21:56:08.658Z [tts] [tts.in] raw="Oh no, I just remembered something sad." normalized="Oh no, I just remembered something sad."
-2026-12-21T21:56:08.658Z [tts] speak start: "Oh no, I just remembered something sad."
-2026-12-21T21:56:09.004Z [pipeline] [tts] start seg=1 begun=2
-2026-12-21T21:56:10.044Z [pipeline] [mood] fire seg=1 mood=sad@2 at_ms=197349310 reason=playback
-2026-12-21T21:56:10.280Z [tts] [tts.rt] audioS=2.32 rate=1.43 llmBusy=false
-2026-12-21T21:56:10.280Z [tts] speak generation done: 29 chunks
-2026-12-21T21:56:10.280Z [tts] speak end
-2026-12-21T21:56:10.280Z [tts] [tts.in] raw="But wow, look at that amazing sunrise!" normalized="But wow, look at that amazing sunrise!"
-2026-12-21T21:56:10.280Z [tts] speak start: "But wow, look at that amazing sunrise!"
-2026-12-21T21:56:10.622Z [pipeline] [tts] start seg=2 begun=3
-2026-12-21T21:56:11.375Z [face] [face] blink dt=4.6s
-2026-12-21T21:56:12.303Z [pipeline] [mood] fire seg=2 mood=excited@3 at_ms=197351568 reason=playback
-2026-12-21T21:56:12.343Z [tts] [tts.rt] audioS=3.12 rate=1.51 llmBusy=false
-2026-12-21T21:56:12.343Z [tts] speak generation done: 39 chunks
-2026-12-21T21:56:12.343Z [tts] speak end
-2026-12-21T21:56:12.343Z [pipeline] [tts] skip seg=3 reason=no-speakable-text
-2026-12-21T21:56:15.420Z [pipeline] [mood] fire seg=3 mood=sleepy@2 at_ms=197354685 reason=silent
-2026-12-21T21:56:15.420Z [face] [face] phase=speaking->listening
-2026-12-21T21:56:15.421Z [pipeline] [turn] end reason=complete rev=1
-2026-12-21T21:56:15.596Z [harness] [harness] done id=c179789016716986 cmd=wait_turn ok=true ms=7236.3
-2026-12-21T21:56:17.825Z [harness] [harness] cmd id=c179789017717295 cmd=state t=197357090.7
-2026-12-21T21:56:17.943Z [harness] [harness] done id=c179789017717295 cmd=state ok=true ms=118.5
-2026-12-21T21:56:18.559Z [face] [face] blink dt=7.2s
-2026-12-21T21:56:27.612Z [face] [face] blink dt=9.0s
-2026-12-21T21:56:29.560Z [harness] [harness] done id=c179789016417102 cmd=audio_levels ok=true ms=24016.4
-2026-12-21T21:56:31.510Z [face] [face] blink dt=3.9s
-2026-12-21T21:56:31.922Z [harness] [harness] cmd id=c179789019130809 cmd=logs t=197371188.3
+2026-12-22T00:06:03.058Z [harness] [harness] cmd id=c179789796220156 cmd=audio_levels t=205142345.0
+2026-12-22T00:06:04.120Z [harness] [harness] cmd id=c1797897963534 cmd=inject_assistant t=205143406.6
+2026-12-22T00:06:04.120Z [face] [face] phase=sleepy->listening
+2026-12-22T00:06:04.122Z [face] [face] reaction=nod
+2026-12-22T00:06:04.122Z [face] [face] phase=listening->thinking
+2026-12-22T00:06:04.122Z [pipeline] [turn] begin rev=1
+2026-12-22T00:06:04.122Z [harness] [harness] done id=c1797897963534 cmd=inject_assistant ok=true ms=2.2
+2026-12-22T00:06:04.210Z [pipeline] [mood] event=happy@3 seg=0
+2026-12-22T00:06:04.305Z [face] [face] phase=thinking->speaking
+2026-12-22T00:06:04.305Z [pipeline] [mood] event=sad@2 seg=1
+2026-12-22T00:06:04.311Z [tts] [tts.in] raw="Great news, that is wonderful!" normalized="Great news, that is wonderful!"
+2026-12-22T00:06:04.314Z [tts] speak start: "Great news, that is wonderful!"
+2026-12-22T00:06:04.315Z [metrics] [TTS (PocketTTS)] loading... snapshot: 466.1 MB
+2026-12-22T00:06:04.451Z [pipeline] [mood] event=excited@3 seg=2
+2026-12-22T00:06:04.569Z [pipeline] [mood] event=sleepy@2 seg=3
+2026-12-22T00:06:05.447Z [metrics] [TTS (PocketTTS)] loaded. delta: 29.2 MB, total app: 495.3 MB
+2026-12-22T00:06:05.448Z [pipeline] [tts] start seg=0 begun=1
+2026-12-22T00:06:05.835Z [pipeline] [mood] fire seg=0 mood=happy@3 at_ms=205145121 reason=playback
+2026-12-22T00:06:05.974Z [harness] [harness] cmd id=c17978979652293 cmd=wait_turn t=205145260.9
+2026-12-22T00:06:06.734Z [tts] [tts.rt] audioS=2.32 rate=0.96 llmBusy=false
+2026-12-22T00:06:06.734Z [tts] speak generation done: 29 chunks
+2026-12-22T00:06:06.734Z [tts] speak end
+2026-12-22T00:06:06.734Z [tts] [tts.in] raw="Oh no, I just remembered something sad." normalized="Oh no, I just remembered something sad."
+2026-12-22T00:06:06.734Z [tts] speak start: "Oh no, I just remembered something sad."
+2026-12-22T00:06:07.076Z [pipeline] [tts] start seg=1 begun=2
+2026-12-22T00:06:08.037Z [pipeline] [mood] fire seg=1 mood=sad@2 at_ms=205147323 reason=playback
+2026-12-22T00:06:08.223Z [face] [face] blink dt=9.4s
+2026-12-22T00:06:08.307Z [tts] [tts.rt] audioS=2.24 rate=1.42 llmBusy=false
+2026-12-22T00:06:08.307Z [tts] speak generation done: 28 chunks
+2026-12-22T00:06:08.307Z [tts] speak end
+2026-12-22T00:06:08.307Z [tts] [tts.in] raw="But wow, look at that amazing sunrise!" normalized="But wow, look at that amazing sunrise!"
+2026-12-22T00:06:08.308Z [tts] speak start: "But wow, look at that amazing sunrise!"
+2026-12-22T00:06:08.649Z [pipeline] [tts] start seg=2 begun=3
+2026-12-22T00:06:10.102Z [tts] [tts.rt] audioS=2.64 rate=1.47 llmBusy=false
+2026-12-22T00:06:10.102Z [tts] speak generation done: 33 chunks
+2026-12-22T00:06:10.102Z [tts] speak end
+2026-12-22T00:06:10.102Z [pipeline] [tts] skip seg=3 reason=no-speakable-text
+2026-12-22T00:06:10.330Z [pipeline] [mood] fire seg=2 mood=excited@3 at_ms=205149616 reason=playback
+2026-12-22T00:06:12.897Z [pipeline] [mood] fire seg=3 mood=sleepy@2 at_ms=205152183 reason=silent
+2026-12-22T00:06:12.897Z [face] [face] phase=speaking->listening
+2026-12-22T00:06:12.898Z [pipeline] [turn] end reason=complete rev=1
+2026-12-22T00:06:13.002Z [harness] [harness] done id=c17978979652293 cmd=wait_turn ok=true ms=7027.7
+2026-12-22T00:06:14.659Z [harness] [harness] cmd id=c17978979741694 cmd=state t=205153946.3
+2026-12-22T00:06:14.805Z [harness] [harness] done id=c17978979741694 cmd=state ok=true ms=145.6
+2026-12-22T00:06:17.007Z [face] [face] blink dt=8.8s
+2026-12-22T00:06:27.075Z [harness] [harness] done id=c179789796220156 cmd=audio_levels ok=true ms=24017.2
+2026-12-22T00:06:29.021Z [harness] [harness] cmd id=c179789798831137 cmd=logs t=205168307.9
