@@ -416,11 +416,9 @@ final class VoicePipeline: ObservableObject {
                 sttManager.echoPrefix = sttManager.partialResult
             }
             sharedAudio.setPlaybackGain(cfg.duckGain, rampMs: cfg.duckRampMs)
-            ttsManager.synthesisHold.set(true)
             logger.info("[barge] near-end speech: ducked gain=\(String(format: "%.2f", cfg.duckGain)) above=\(run.above)/\(run.buckets) prefixWords=\(sttManager.echoPrefix.split(separator: " ").count)")
         case .restore:
             sharedAudio.setPlaybackGain(1, rampMs: cfg.duckRestoreMs)
-            ttsManager.synthesisHold.set(false)
             logger.info("[barge] near-end speech ended unconfirmed: volume restored")
         case .none:
             break
@@ -431,7 +429,6 @@ final class VoicePipeline: ObservableObject {
     private func endNearEnd(restoreMs: Double) {
         if nearEnd.ducked || sharedAudio.playbackGain < 1 { sharedAudio.setPlaybackGain(1, rampMs: restoreMs) }
         nearEnd.reset()
-        ttsManager.synthesisHold.set(false)
     }
 
     // MARK: - Barge-in gate (A02b)

@@ -1,5 +1,4 @@
 import Foundation
-import os
 
 /// Scheduling rules that keep speech flowing when synthesis is not faster than real time (a warm phone).
 ///
@@ -38,25 +37,5 @@ enum SpeechPriority {
     static func clauseLimit(rateIdle: Double, serialize: Bool) -> Int? {
         if serialize || rateIdle < 1.15 { return 80 }
         return nil
-    }
-}
-
-/// Holds synthesis back while the user is heard speaking over the assistant: the recogniser needs the processor more
-/// than the next sentence does, and what it decodes decides whether the assistant stops at all.
-final class SynthesisHold: Sendable {
-    /// Longest one frame waits (a detector that never lets go can never freeze the voice).
-    static let maxHoldSeconds = 3.0
-    private let held = OSAllocatedUnfairLock(initialState: false)
-
-    var isHeld: Bool { held.withLock { $0 } }
-    func set(_ on: Bool) { held.withLock { $0 = on } }
-
-    /// Returns at once when not held; otherwise when released, cancelled or after `maxSeconds`.
-    func wait(pollMs: Int = 20, maxSeconds: Double = SynthesisHold.maxHoldSeconds) async {
-        guard isHeld else { return }
-        let start = CFAbsoluteTimeGetCurrent()
-        while isHeld, !Task.isCancelled, CFAbsoluteTimeGetCurrent() - start < maxSeconds {
-            try? await Task.sleep(for: .milliseconds(pollMs))
-        }
     }
 }

@@ -87,21 +87,4 @@ final class SpeechPriorityTests: XCTestCase {
         speaker.queuedLeadSeconds = SpeechPriority.comfortLead + 1
         XCTAssertFalse(p.llmShouldYieldToSpeech(), "enough audio queued: the LLM decodes alongside")
     }
-
-    func testSynthesisHoldPassesWhenClearWaitsWhileHeldAndIsBounded() async {
-        let hold = SynthesisHold()
-        var t0 = CFAbsoluteTimeGetCurrent()
-        await hold.wait()
-        XCTAssertLessThan(CFAbsoluteTimeGetCurrent() - t0, 0.05)
-        hold.set(true)
-        Task { try? await Task.sleep(for: .milliseconds(150)); hold.set(false) }
-        t0 = CFAbsoluteTimeGetCurrent()
-        await hold.wait()
-        let waited = CFAbsoluteTimeGetCurrent() - t0
-        XCTAssertGreaterThan(waited, 0.1); XCTAssertLessThan(waited, 1)
-        hold.set(true)
-        t0 = CFAbsoluteTimeGetCurrent()
-        await hold.wait(maxSeconds: 0.2)
-        XCTAssertLessThan(CFAbsoluteTimeGetCurrent() - t0, 0.6)
-    }
 }
