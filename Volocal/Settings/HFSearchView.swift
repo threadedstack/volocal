@@ -4,6 +4,12 @@ import SwiftUI
 /// and download one (checksum from the repository, resumable).
 struct HFSearchView: View {
     @ObservedObject var model: BrainSettingsModel
+    @ObservedObject private var downloader: ModelDownloader
+
+    init(model: BrainSettingsModel) {
+        self.model = model
+        self.downloader = model.downloader
+    }
 
     var body: some View {
         BrainScroll {
@@ -91,6 +97,8 @@ struct HFSearchView: View {
                     .disabled(busy || model.isDownloaded(did) || fit.fit == .wontFit)
                     .harnessControl(id: "hf.download.\(ModelRecord.uiID(f.path))") { model.downloadHF(repo: repo, file: f) }
                 }
+                // The download's progress and its pause / resume / cancel stay under the file that was started.
+                if let it = model.download(did), it.state != .done { DownloadRowView(model: model, item: it) }
             }
             if !model.hfFilesLoading && model.hfFiles.isEmpty && model.hfError == nil { Text("No GGUF files in this repository").foregroundStyle(.secondary) }
         }

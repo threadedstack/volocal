@@ -48,6 +48,12 @@ trap cleanup EXIT
 [ "$(head -c 4 "$FIX/stories260K.gguf")" = "GGUF" ] || { echo "FAIL fixture"; exit 1; }
 $D deploy > "$EV/deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
 c 00-ready wait_ready '{"timeout":240}' 260
+# Start from a clean fixture state: another check (D04) leaves local/stories260K.gguf installed, and importing the same name
+# again stores "stories260K-1.gguf", so the delete step below would remove the stale copy and leave the new file behind.
+$D cmd list_models '{}' > "$EV/00-models.json" 2>&1
+for mid in $(python3 -I -c "import json;d=json.load(open('$EV/00-models.json'));r=d.get('result',d);print(' '.join(m['id'] for m in r['local']['models'] if m['id'].startswith('local/stories260K')))" 2>/dev/null); do
+  $D cmd delete_model "{\"id\":\"$mid\"}" > "$EV/00-clean.json" 2>&1
+done
 DEFAULT=$(python3 -I -c 'import json;print(json.load(open("Volocal/Resources/model-catalog.json"))["defaultID"].split("/")[-1])')
 
 # --- the tab and its controls
@@ -175,7 +181,7 @@ ck "$EV/18-state.json" "not any(m['id']=='local/stories260K.gguf' for m in r['ui
 xcrun devicectl device info files --device "$DEV" --domain-type appDataContainer --domain-identifier com.threadedstack.volocal --subdirectory "Documents/models/local" > "$EV/files-after-delete.txt" 2>&1 || true
 grep -q "stories260K" "$EV/files-after-delete.txt" && { echo "FAIL deleted model file still on the phone"; fail=1; } || echo "PASS the model file is gone from the container"
 
-$D logs s02 400 >/dev/null 2>&1 || true
+$D logs s02 >/dev/null 2>&1 || true
 for pat in '\[ui\] download started via UI' '\[tmpl\] thinking=on' '\[tmpl\] thinking=off' '\[ui\] n_ctx=1024'; do
   grep -hq "$pat" build/evidence/s02.log 2>/dev/null && echo "PASS log: $pat" || { echo "FAIL log missing: $pat"; fail=1; }
 done

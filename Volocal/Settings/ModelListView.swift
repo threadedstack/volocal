@@ -77,40 +77,8 @@ struct ModelListView: View {
     private var downloadsSection: some View {
         BrainSection("Downloads") {
             ForEach(model.pendingDownloads) { it in
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text(it.spec.file).font(.subheadline).lineLimit(1)
-                        Spacer()
-                        Text(stateText(it)).font(.caption).foregroundStyle(it.error != nil ? Color.red : Color.secondary)
-                    }
-                    ProgressView(value: it.progress)
-                    HStack {
-                        Text("\(BrainSettingsModel.bytes(it.bytes)) of \(BrainSettingsModel.bytes(it.total))").font(.caption).foregroundStyle(.secondary)
-                        if it.state == .downloading, it.speedBps > 0 {
-                            Text("\(BrainSettingsModel.bytes(Int64(it.speedBps)))/s").font(.caption).foregroundStyle(.secondary)
-                            if let eta = it.etaSeconds { Text(Self.eta(eta)).font(.caption).foregroundStyle(.secondary) }
-                        }
-                        Spacer()
-                        controls(it)
-                    }
-                }
-                .accessibilityElement(children: .contain)
+                DownloadRowView(model: model, item: it)
             }
-        }
-    }
-
-    @ViewBuilder private func controls(_ it: DownloadItem) -> some View {
-        if it.state.isTerminal || it.state == .paused {
-            Button { model.resume(it.id) } label: { Label(it.bytes > 0 ? "Resume" : "Retry", systemImage: "play.fill").font(.caption) }
-                .buttonStyle(.borderless)
-                .harnessControl(id: "download.resume.\(ModelRecord.uiID(it.id))") { model.resume(it.id) }
-        } else {
-            Button { model.pause(it.id) } label: { Label("Pause", systemImage: "pause.fill").font(.caption) }
-                .buttonStyle(.borderless)
-                .harnessControl(id: "download.pause.\(ModelRecord.uiID(it.id))") { model.pause(it.id) }
-            Button(role: .destructive) { model.cancel(it.id) } label: { Label("Cancel", systemImage: "xmark").font(.caption) }
-                .buttonStyle(.borderless)
-                .harnessControl(id: "download.cancel.\(ModelRecord.uiID(it.id))") { model.cancel(it.id) }
         }
     }
 
@@ -214,7 +182,56 @@ struct ModelListView: View {
         return parts.joined(separator: " · ")
     }
 
-    private func stateText(_ it: DownloadItem) -> String {
+    private func importFile(_ url: URL) {
+        let hash = verifyHash
+        Task { await model.importModel(from: url, sha256: hash) }
+    }
+}
+
+/// One download: file name, state, progress bar, bytes, speed/ETA and pause / cancel / resume. Shown in the model manager's
+/// Downloads section and, while a file is being fetched, under that file's row on the Hugging Face repository page.
+struct DownloadRowView: View {
+    @ObservedObject var model: BrainSettingsModel
+    let item: DownloadItem
+
+    var body: some View {
+        let it = item
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(it.spec.file).font(.subheadline).lineLimit(1)
+                Spacer()
+                Text(Self.stateText(it)).font(.caption).foregroundStyle(it.error != nil ? Color.red : Color.secondary)
+            }
+            ProgressView(value: it.progress)
+            HStack {
+                Text("\(BrainSettingsModel.bytes(it.bytes)) of \(BrainSettingsModel.bytes(it.total))").font(.caption).foregroundStyle(.secondary)
+                if it.state == .downloading, it.speedBps > 0 {
+                    Text("\(BrainSettingsModel.bytes(Int64(it.speedBps)))/s").font(.caption).foregroundStyle(.secondary)
+                    if let eta = it.etaSeconds { Text(Self.eta(eta)).font(.caption).foregroundStyle(.secondary) }
+                }
+                Spacer()
+                controls(it)
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    @ViewBuilder private func controls(_ it: DownloadItem) -> some View {
+        if it.state.isTerminal || it.state == .paused {
+            Button { model.resume(it.id) } label: { Label(it.bytes > 0 ? "Resume" : "Retry", systemImage: "play.fill").font(.caption) }
+                .buttonStyle(.borderless)
+                .harnessControl(id: "download.resume.\(ModelRecord.uiID(it.id))") { model.resume(it.id) }
+        } else {
+            Button { model.pause(it.id) } label: { Label("Pause", systemImage: "pause.fill").font(.caption) }
+                .buttonStyle(.borderless)
+                .harnessControl(id: "download.pause.\(ModelRecord.uiID(it.id))") { model.pause(it.id) }
+            Button(role: .destructive) { model.cancel(it.id) } label: { Label("Cancel", systemImage: "xmark").font(.caption) }
+                .buttonStyle(.borderless)
+                .harnessControl(id: "download.cancel.\(ModelRecord.uiID(it.id))") { model.cancel(it.id) }
+        }
+    }
+
+    static func stateText(_ it: DownloadItem) -> String {
         switch it.state {
         case .failed(let e): return "failed: \(e)"
         case .cancelled: return it.bytes > 0 ? "paused at \(Int(it.progress * 100))%" : "cancelled"
@@ -224,10 +241,5 @@ struct ModelListView: View {
 
     static func eta(_ s: Double) -> String {
         s >= 3600 ? String(format: "%.1f h", s / 3600) : s >= 60 ? "\(Int(s / 60)) min" : "\(Int(s)) s"
-    }
-
-    private func importFile(_ url: URL) {
-        let hash = verifyHash
-        Task { await model.importModel(from: url, sha256: hash) }
     }
 }
