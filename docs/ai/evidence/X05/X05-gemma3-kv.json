@@ -3,24 +3,24 @@
  "q8_0": {
   "arch": "gemma3",
   "decodeTokens": 48,
-  "decodeTokensPerSecond": 26.604966421315684,
-  "footprintAfterGenMB": 438.8,
-  "footprintAfterMB": 420.7,
-  "footprintBeforeMB": 405.1,
-  "footprintDeltaMB": 15.6,
-  "genOverBeforeMB": 33.7,
-  "maxChunkMs": 269.452292,
+  "decodeTokensPerSecond": 26.319024090664026,
+  "footprintAfterGenMB": 432.7,
+  "footprintAfterMB": 472.4,
+  "footprintBeforeMB": 426.4,
+  "footprintDeltaMB": 46,
+  "genOverBeforeMB": 6.3,
+  "maxChunkMs": 262.417375,
   "model": "gemma-3-1b-it-Q4_K_M.gguf",
   "prefillChunks": 2,
-  "prefillMs": 272.048375,
-  "prefillTokensPerSecond": 591.8065123528122,
+  "prefillMs": 264.843708,
+  "prefillTokensPerSecond": 607.9057011239247,
   "promptTokens": 161,
   "reply": "<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n",
   "report": {
    "cacheTypeK": "q8_0",
    "cacheTypeV": "q8_0",
    "flashAttn": "enabled",
-   "measuredResidentMB": 55.4,
+   "measuredResidentMB": 46.8,
    "nBatch": 512,
    "nCtx": 4096,
    "nGpuLayers": 99,
@@ -30,7 +30,7 @@
    "retriedF16": false,
    "vocabSize": 262144
   },
-  "ttftMs": 379.5572080016136
+  "ttftMs": 371.2560830116272
  },
  "quality": {
   "arch": "gemma3",
@@ -47,7 +47,7 @@
      "cacheTypeK": "f16",
      "cacheTypeV": "f16",
      "flashAttn": "auto",
-     "measuredResidentMB": 52.1,
+     "measuredResidentMB": 52,
      "nBatch": 512,
      "nCtx": 2048,
      "nGpuLayers": 99,
@@ -85,17 +85,17 @@
  "retry": {
   "arch": "gemma3",
   "decodeTokens": 48,
-  "decodeTokensPerSecond": 28.375119164327156,
-  "footprintAfterGenMB": 429.7,
-  "footprintAfterMB": 467.5,
-  "footprintBeforeMB": 425.4,
-  "footprintDeltaMB": 42.1,
-  "genOverBeforeMB": 4.4,
-  "maxChunkMs": 188.954833,
+  "decodeTokensPerSecond": 28.232619969168923,
+  "footprintAfterGenMB": 424.5,
+  "footprintAfterMB": 464.3,
+  "footprintBeforeMB": 419.9,
+  "footprintDeltaMB": 44.4,
+  "genOverBeforeMB": 4.7,
+  "maxChunkMs": 189.115,
   "model": "gemma-3-1b-it-Q4_K_M.gguf",
   "prefillChunks": 2,
-  "prefillMs": 192.095167,
-  "prefillTokensPerSecond": 838.1262397923837,
+  "prefillMs": 190.893958,
+  "prefillTokensPerSecond": 843.4001876581133,
   "promptTokens": 161,
   "reply": "<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n",
   "report": {
@@ -112,6 +112,6 @@
    "retriedF16": true,
    "vocabSize": 262144
   },
-  "ttftMs": 305.41512498259544
+  "ttftMs": 299.7628749907017
  }
 }

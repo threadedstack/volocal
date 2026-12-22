@@ -3,17 +3,17 @@
  "q8_0": {
   "arch": "lfm2",
   "decodeTokens": 17,
-  "decodeTokensPerSecond": 34.1092355122738,
-  "footprintAfterGenMB": 494.8,
-  "footprintAfterMB": 492.8,
-  "footprintBeforeMB": 466.9,
+  "decodeTokensPerSecond": 32.71047979920176,
+  "footprintAfterGenMB": 507.1,
+  "footprintAfterMB": 505,
+  "footprintBeforeMB": 479.1,
   "footprintDeltaMB": 25.9,
-  "genOverBeforeMB": 27.9,
-  "maxChunkMs": 9.485041,
+  "genOverBeforeMB": 28,
+  "maxChunkMs": 8.586541,
   "model": "LFM2.5-1.2B-Instruct-Q4_K_M.gguf",
   "prefillChunks": 1,
-  "prefillMs": 9.486583,
-  "prefillTokensPerSecond": 15073.920715182696,
+  "prefillMs": 8.587625,
+  "prefillTokensPerSecond": 16651.868240636963,
   "promptTokens": 143,
   "reply": "The quick brown fox jumps over the lazy dog near the river bank. Say hello.",
   "report": {
@@ -30,7 +30,7 @@
    "retriedF16": false,
    "vocabSize": 65536
   },
-  "ttftMs": 310.3047919869423
+  "ttftMs": 319.6972920000553
  },
  "quality": {
   "arch": "lfm2",
@@ -85,24 +85,24 @@
  "retry": {
   "arch": "lfm2",
   "decodeTokens": 17,
-  "decodeTokensPerSecond": 34.603332664079105,
-  "footprintAfterGenMB": 460.2,
-  "footprintAfterMB": 475.7,
-  "footprintBeforeMB": 475.4,
-  "footprintDeltaMB": 0.4,
-  "genOverBeforeMB": 0,
-  "maxChunkMs": 1.190583,
+  "decodeTokensPerSecond": 32.46288285797624,
+  "footprintAfterGenMB": 503,
+  "footprintAfterMB": 501,
+  "footprintBeforeMB": 476.6,
+  "footprintDeltaMB": 24.4,
+  "genOverBeforeMB": 26.4,
+  "maxChunkMs": 1.138708,
   "model": "LFM2.5-1.2B-Instruct-Q4_K_M.gguf",
   "prefillChunks": 1,
-  "prefillMs": 1.1915,
-  "prefillTokensPerSecond": 120016.7855644146,
+  "prefillMs": 1.140083,
+  "prefillTokensPerSecond": 125429.46434601693,
   "promptTokens": 143,
   "reply": "The quick brown fox jumps over the lazy dog near the river bank. Say hello.",
   "report": {
    "cacheTypeK": "f16",
    "cacheTypeV": "f16",
    "flashAttn": "auto",
-   "measuredResidentMB": 0,
+   "measuredResidentMB": 24,
    "nBatch": 512,
    "nCtx": 2048,
    "nGpuLayers": 99,
@@ -112,6 +112,6 @@
    "retriedF16": true,
    "vocabSize": 65536
   },
-  "ttftMs": 308.6259590089321
+  "ttftMs": 317.9855409860611
  }
 }

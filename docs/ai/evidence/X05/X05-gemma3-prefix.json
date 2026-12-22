@@ -7,7 +7,7 @@
   "fullPrefill": {
    "arch": "gemma3",
    "checkpointMB": 0,
-   "footprintMB": 401.3,
+   "footprintMB": 394.8,
    "recurrent": false,
    "reuse": false,
    "snapshots": 0,
@@ -17,43 +17,43 @@
      "coolWaitS": 0,
      "historyKept": 1,
      "mode": "full",
-     "prefillMs": 217.734166,
+     "prefillMs": 250.101208,
      "prompt": "Hi, my name is Sam. Say hello in one sentence.",
      "reason": "eog",
      "reply": "Hello there! It\u2019s nice to meet you.",
      "reused": 0,
-     "thermal": 2,
-     "thermalLabel": "serious",
+     "thermal": 3,
+     "thermalLabel": "critical",
      "total": 210,
-     "ttftMs": 419.73602771759033
+     "ttftMs": 482.8619956970215
     },
     {
      "coolWaitS": 0,
      "historyKept": 3,
      "mode": "full",
-     "prefillMs": 239.508833,
+     "prefillMs": 367.830875,
      "prompt": "What is a good name for a pet goldfish?",
      "reason": "eog",
      "reply": "A good name for a goldfish could be Finley, Bubbles, or Goldie.",
      "reused": 0,
-     "thermal": 2,
-     "thermalLabel": "serious",
+     "thermal": 3,
+     "thermalLabel": "critical",
      "total": 241,
-     "ttftMs": 509.5820426940918
+     "ttftMs": 970.2579975128174
     },
     {
      "coolWaitS": 0,
      "historyKept": 5,
      "mode": "full",
-     "prefillMs": 859.157333,
+     "prefillMs": 3045.81875,
      "prompt": "Tell me one fun fact about the moon.",
      "reason": "eog",
      "reply": "The moon is slowly moving further away from Earth!",
      "reused": 0,
-     "thermal": 2,
-     "thermalLabel": "serious",
+     "thermal": 3,
+     "thermalLabel": "critical",
      "total": 277,
-     "ttftMs": 1176.5130758285522
+     "ttftMs": 3319.033980369568
     }
    ]
   },
@@ -65,7 +65,7 @@
   "withReuse": {
    "arch": "gemma3",
    "checkpointMB": 0,
-   "footprintMB": 401.1,
+   "footprintMB": 405.4,
    "recurrent": false,
    "reuse": true,
    "snapshots": 0,
@@ -75,43 +75,43 @@
      "coolWaitS": 0,
      "historyKept": 1,
      "mode": "full",
-     "prefillMs": 196.675083,
+     "prefillMs": 217.042542,
      "prompt": "Hi, my name is Sam. Say hello in one sentence.",
      "reason": "eog",
      "reply": "Hello there! It\u2019s nice to meet you.",
      "reused": 0,
-     "thermal": 2,
-     "thermalLabel": "serious",
+     "thermal": 3,
+     "thermalLabel": "critical",
      "total": 210,
-     "ttftMs": 371.44601345062256
+     "ttftMs": 395.77293395996094
     },
     {
      "coolWaitS": 0,
      "historyKept": 3,
      "mode": "seq_rm",
-     "prefillMs": 4.864083,
+     "prefillMs": 4.565791,
      "prompt": "What is a good name for a pet goldfish?",
      "reason": "eog",
      "reply": "A good name for a goldfish could be Finley, Bubbles, or Goldie.",
      "reused": 221,
-     "thermal": 2,
-     "thermalLabel": "serious",
+     "thermal": 3,
+     "thermalLabel": "critical",
      "total": 241,
-     "ttftMs": 101.80401802062988
+     "ttftMs": 105.90898990631104
     },
     {
      "coolWaitS": 0,
      "historyKept": 5,
      "mode": "seq_rm",
-     "prefillMs": 3.911458,
+     "prefillMs": 4.143375,
      "prompt": "Tell me one fun fact about the moon.",
      "reason": "eog",
      "reply": "The moon is slowly moving further away from Earth!",
      "reused": 258,
-     "thermal": 2,
-     "thermalLabel": "serious",
+     "thermal": 3,
+     "thermalLabel": "critical",
      "total": 277,
-     "ttftMs": 111.78994178771973
+     "ttftMs": 121.5900182723999
     }
    ]
   }

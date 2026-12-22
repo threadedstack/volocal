@@ -1,38 +1,38 @@
 {
  "enabled": true,
- "faceFPS": 20,
- "faceFPSIdle": 20,
+ "faceFPS": 15,
+ "faceFPSIdle": 15,
  "faceFPSSleepy": 15,
  "faceIdle": true,
  "forced": null,
- "glow": "simplified",
- "interTurnCooldownMs": 1500,
+ "glow": "off",
+ "interTurnCooldownMs": 4000,
  "llmThreads": 1,
- "maxTokensCap": 96,
+ "maxTokensCap": 48,
  "nctx": 1024,
  "nctxChanged": false,
  "serializeTTSAndLLM": true,
  "showGlyph": true,
- "state": "serious",
- "systemState": "serious",
+ "state": "critical",
+ "systemState": "critical",
  "transitions": [
   {
-   "atMs": 199392327.651791,
+   "atMs": 207685511.293916,
    "fps": 20,
    "source": "init",
    "state": "serious"
   },
   {
-   "atMs": 199409282.437208,
+   "atMs": 207701981.804041,
    "fps": 60,
    "source": "forced",
    "state": "nominal"
   },
   {
-   "atMs": 199615015.829958,
-   "fps": 20,
+   "atMs": 207906128.996041,
+   "fps": 15,
    "source": "cleared",
-   "state": "serious"
+   "state": "critical"
   }
  ],
  "vadGateActive": true,

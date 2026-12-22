@@ -1,8 +1,8 @@
 {
   "cmd" : "llm_parity",
-  "endMs" : 200087305.71412501,
-  "id" : "c179789289622372",
-  "launch" : "20261221-153831-008d",
+  "endMs" : 208287093.145291,
+  "id" : "c179790109630839",
+  "launch" : "20261221-175610-1f5c",
   "ok" : true,
   "result" : {
     "arch" : "qwen35",
@@ -13,7 +13,7 @@
     "fullPrefill" : {
       "arch" : "qwen35",
       "checkpointMB" : 0,
-      "footprintMB" : 488.60000000000002,
+      "footprintMB" : 486.69999999999999,
       "recurrent" : true,
       "reuse" : false,
       "snapshots" : 3,
@@ -23,7 +23,7 @@
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 370.09312499999999,
+          "prefillMs" : 385.85254200000003,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
           "reply" : "[mood: happy] Hi Sam! It's so nice to meet you.",
@@ -31,13 +31,13 @@
           "thermal" : 2,
           "thermalLabel" : "serious",
           "total" : 222,
-          "ttftMs" : 686.36202812194824
+          "ttftMs" : 730.76295852661133
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
           "mode" : "full",
-          "prefillMs" : 830.668542,
+          "prefillMs" : 901.76966600000003,
           "prompt" : "What is a good name for a pet goldfish?",
           "reason" : "eog",
           "reply" : "[mood: curious] I love goldfish! How about \"Goldie\" or \"Bubbles\"?",
@@ -45,13 +45,13 @@
           "thermal" : 2,
           "thermalLabel" : "serious",
           "total" : 259,
-          "ttftMs" : 928.08198928833008
+          "ttftMs" : 1002.6609897613525
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
           "mode" : "full",
-          "prefillMs" : 759.04491700000005,
+          "prefillMs" : 828.92975000000001,
           "prompt" : "Tell me one fun fact about the moon.",
           "reason" : "eog",
           "reply" : "[mood: amazed] Did you know the moon is actually a rocky, airless sphere with no atmosphere?",
@@ -59,7 +59,7 @@
           "thermal" : 2,
           "thermalLabel" : "serious",
           "total" : 299,
-          "ttftMs" : 996.67298793792725
+          "ttftMs" : 1080.3649425506592
         }
       ]
     },
@@ -71,7 +71,7 @@
     "withReuse" : {
       "arch" : "qwen35",
       "checkpointMB" : 44.178325653076172,
-      "footprintMB" : 555,
+      "footprintMB" : 552.89999999999998,
       "recurrent" : true,
       "reuse" : true,
       "snapshots" : 3,
@@ -81,7 +81,7 @@
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 646.29212500000006,
+          "prefillMs" : 682.58795899999996,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
           "reply" : "[mood: happy] Hi Sam! It's so nice to meet you.",
@@ -89,13 +89,13 @@
           "thermal" : 2,
           "thermalLabel" : "serious",
           "total" : 222,
-          "ttftMs" : 792.47701168060303
+          "ttftMs" : 834.18703079223633
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
           "mode" : "checkpoint",
-          "prefillMs" : 194.054709,
+          "prefillMs" : 198.51583299999999,
           "prompt" : "What is a good name for a pet goldfish?",
           "reason" : "eog",
           "reply" : "[mood: curious] I love goldfish! How about \"Goldie\" or \"Bubbles\"?",
@@ -103,13 +103,13 @@
           "thermal" : 2,
           "thermalLabel" : "serious",
           "total" : 259,
-          "ttftMs" : 347.89705276489258
+          "ttftMs" : 358.57999324798584
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
           "mode" : "checkpoint",
-          "prefillMs" : 193.862875,
+          "prefillMs" : 200.537792,
           "prompt" : "Tell me one fun fact about the moon.",
           "reason" : "eog",
           "reply" : "[mood: amazed] Did you know the moon is actually a rocky, airless sphere with no atmosphere?",
@@ -117,10 +117,10 @@
           "thermal" : 2,
           "thermalLabel" : "serious",
           "total" : 299,
-          "ttftMs" : 344.87700462341309
+          "ttftMs" : 361.80901527404785
         }
       ]
     }
   },
-  "startMs" : 200076874.991375
+  "startMs" : 208276105.79808301
 }

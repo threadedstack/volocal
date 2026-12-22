@@ -1,8 +1,8 @@
 {
   "cmd" : "ui_tree",
-  "endMs" : 198027880.80662501,
-  "id" : "c179789084726026",
-  "launch" : "20261221-150707-daca",
+  "endMs" : 206951385.52541599,
+  "id" : "c179789977128417",
+  "launch" : "20261221-173551-8c04",
   "ok" : true,
   "result" : [
     {
@@ -191,7 +191,7 @@
       "id" : "brain.template.preview",
       "invocations" : 0,
       "kind" : "text",
-      "value" : "<start_of_turn>user\nYou are Volocal, a friendly voice assistant.\n\nHello!<end_of_turn>\n<start_of_turn>model\nHi! How can I help?<end_of_turn>\n<start_of_turn>user\nWhat can you do?<end_of_turn>\n<start_of_turn>model\n"
+      "value" : "<|im_start|>system\nYou are Volocal, a friendly voice assistant.<|im_end|>\n<|im_start|>user\nHello!<|im_end|>\n<|im_start|>assistant\nHi! How can I help?<|im_end|>\n<|im_start|>user\nWhat can you do?<|im_end|>\n<|im_start|>assistant\n<think>\n\n<\/think>\n\n"
     },
     {
       "enabled" : true,
@@ -254,5 +254,5 @@
       "kind" : "action"
     }
   ],
-  "startMs" : 198027879.7895
+  "startMs" : 206951384.13195801
 }

@@ -1,4 +1,4 @@
 [chaos +6ms] listening on 100.119.72.125:8094 -> http://100.119.72.125:8080 faults={'stall_after_chars': 110}
-[chaos +7454ms] POST /v1/chat/completions bytes=1117
-[chaos +7848ms] fault stall at event boundary chars=110 events=31 (holding socket open)
-[chaos +9629ms] client closed during stall
+[chaos +5450ms] POST /v1/chat/completions bytes=1117
+[chaos +5800ms] fault stall at event boundary chars=112 events=30 (holding socket open)
+[chaos +7499ms] client closed during stall

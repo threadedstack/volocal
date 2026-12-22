@@ -1,178 +1,166 @@
 {
  "enabled": true,
- "faceFPS": 30,
- "faceFPSIdle": 24,
+ "faceFPS": 20,
+ "faceFPSIdle": 20,
  "faceFPSSleepy": 15,
  "faceIdle": false,
  "forced": null,
  "glow": "simplified",
- "interTurnCooldownMs": 0,
- "llmThreads": null,
- "maxTokensCap": null,
+ "interTurnCooldownMs": 1500,
+ "llmThreads": 1,
+ "maxTokensCap": 96,
  "nctx": 1024,
  "nctxChanged": false,
- "serializeTTSAndLLM": false,
- "showGlyph": false,
- "state": "fair",
- "systemState": "fair",
+ "serializeTTSAndLLM": true,
+ "showGlyph": true,
+ "state": "serious",
+ "systemState": "serious",
  "transitions": [
   {
-   "atMs": 199392327.651791,
+   "atMs": 207685511.293916,
    "fps": 20,
    "source": "init",
    "state": "serious"
   },
   {
-   "atMs": 199409282.437208,
+   "atMs": 207701981.804041,
    "fps": 60,
    "source": "forced",
    "state": "nominal"
   },
   {
-   "atMs": 199615015.829958,
+   "atMs": 207906128.996041,
+   "fps": 15,
+   "source": "cleared",
+   "state": "critical"
+  },
+  {
+   "atMs": 207907277.400875,
+   "fps": 60,
+   "source": "forced",
+   "state": "nominal"
+  },
+  {
+   "atMs": 207908553.908291,
+   "fps": 30,
+   "source": "forced",
+   "state": "fair"
+  },
+  {
+   "atMs": 207909723.481958,
+   "fps": 20,
+   "source": "forced",
+   "state": "serious"
+  },
+  {
+   "atMs": 207910896.759541,
+   "fps": 15,
+   "source": "forced",
+   "state": "critical"
+  },
+  {
+   "atMs": 207913330.967041,
+   "fps": 60,
+   "source": "forced",
+   "state": "nominal"
+  },
+  {
+   "atMs": 207921474.26,
+   "fps": 30,
+   "source": "forced",
+   "state": "fair"
+  },
+  {
+   "atMs": 207929635.216166,
+   "fps": 20,
+   "source": "forced",
+   "state": "serious"
+  },
+  {
+   "atMs": 207937745.191875,
+   "fps": 15,
+   "source": "forced",
+   "state": "critical"
+  },
+  {
+   "atMs": 207945959.635,
+   "fps": 60,
+   "source": "forced",
+   "state": "nominal"
+  },
+  {
+   "atMs": 207962228.097791,
+   "fps": 20,
+   "source": "forced",
+   "state": "serious"
+  },
+  {
+   "atMs": 207970356.424958,
+   "fps": 15,
+   "source": "forced",
+   "state": "critical"
+  },
+  {
+   "atMs": 207980809.704625,
+   "fps": 60,
+   "source": "forced",
+   "state": "nominal"
+  },
+  {
+   "atMs": 207990427.528375,
+   "fps": 30,
+   "source": "forced",
+   "state": "fair"
+  },
+  {
+   "atMs": 207995167.917375,
+   "fps": 15,
+   "source": "forced",
+   "state": "critical"
+  },
+  {
+   "atMs": 208001364.879916,
    "fps": 20,
    "source": "cleared",
    "state": "serious"
   },
   {
-   "atMs": 199616812.518458,
-   "fps": 60,
-   "source": "forced",
-   "state": "nominal"
-  },
-  {
-   "atMs": 199618632.825958,
-   "fps": 30,
-   "source": "forced",
-   "state": "fair"
-  },
-  {
-   "atMs": 199620423.483,
-   "fps": 20,
-   "source": "forced",
-   "state": "serious"
-  },
-  {
-   "atMs": 199622143.9855,
+   "atMs": 208008748.194625,
    "fps": 15,
    "source": "forced",
    "state": "critical"
   },
   {
-   "atMs": 199625639.954833,
-   "fps": 60,
-   "source": "forced",
-   "state": "nominal"
-  },
-  {
-   "atMs": 199634766.149583,
-   "fps": 30,
-   "source": "forced",
-   "state": "fair"
-  },
-  {
-   "atMs": 199643838.511875,
+   "atMs": 208012661.580125,
    "fps": 20,
    "source": "forced",
    "state": "serious"
   },
   {
-   "atMs": 199653009.641916,
+   "atMs": 208038782.080583,
    "fps": 15,
    "source": "forced",
    "state": "critical"
   },
   {
-   "atMs": 199662097.0655,
-   "fps": 60,
-   "source": "forced",
-   "state": "nominal"
-  },
-  {
-   "atMs": 199680321.148958,
+   "atMs": 208057352.503208,
    "fps": 20,
    "source": "forced",
    "state": "serious"
   },
   {
-   "atMs": 199689522.025,
-   "fps": 15,
-   "source": "forced",
-   "state": "critical"
-  },
-  {
-   "atMs": 199698709.067833,
-   "fps": 20,
-   "source": "cleared",
-   "state": "serious"
-  },
-  {
-   "atMs": 199702392.827958,
-   "fps": 60,
-   "source": "forced",
-   "state": "nominal"
-  },
-  {
-   "atMs": 199714952.63975,
-   "fps": 30,
-   "source": "forced",
-   "state": "fair"
-  },
-  {
-   "atMs": 199721095.958791,
-   "fps": 15,
-   "source": "forced",
-   "state": "critical"
-  },
-  {
-   "atMs": 199729214.593333,
-   "fps": 20,
-   "source": "cleared",
-   "state": "serious"
-  },
-  {
-   "atMs": 199739995.495458,
-   "fps": 15,
-   "source": "forced",
-   "state": "critical"
-  },
-  {
-   "atMs": 199745811.372708,
-   "fps": 20,
-   "source": "forced",
-   "state": "serious"
-  },
-  {
-   "atMs": 199766711.99925,
-   "fps": 15,
-   "source": "forced",
-   "state": "critical"
-  },
-  {
-   "atMs": 199783244.040291,
-   "fps": 20,
-   "source": "forced",
-   "state": "serious"
-  },
-  {
-   "atMs": 199849532.163916,
-   "fps": 30,
-   "source": "system",
-   "state": "fair"
-  },
-  {
-   "atMs": 199880369.428416,
+   "atMs": 208142189.340916,
    "fps": 60,
    "source": "disabled",
    "state": "nominal"
   },
   {
-   "atMs": 199882043.359333,
-   "fps": 30,
+   "atMs": 208143340.623416,
+   "fps": 20,
    "source": "enabled",
-   "state": "fair"
+   "state": "serious"
   }
  ],
- "vadGateActive": false,
- "vadGateSTT": false
+ "vadGateActive": true,
+ "vadGateSTT": true
 }
