@@ -1,6 +1,6 @@
 # Project Spec: Volocal Fork — On-Device Voice Companion with Expressive Robot Face
 
-> Revision 3.2 (2026-12-19, plan review rounds 1-3). Supersedes revision 2. Fork: `threadedstack/volocal` (from `fikrikarim/volocal`).
+> Revision 3.3 (2026-12-22, adds camera and vision, section 4H). Revision 3.2 (2026-12-19, plan review rounds 1-3) superseded revision 2. Fork: `threadedstack/volocal` (from `fikrikarim/volocal`).
 
 ## 1. Objective
 Turn Volocal (Swift, SwiftUI, XcodeGen, iOS 17+) into an offline-first conversational AI companion with an expressive robot face, running **all AI on the iPhone**.
@@ -11,7 +11,8 @@ Turn Volocal (Swift, SwiftUI, XcodeGen, iOS 17+) into an offline-first conversat
    - Pick or download the on-device LLM.
    - Write and save personas (system prompts).
    - Optionally use a remote OpenAI-compatible server over **Tailscale**. This is secondary and always falls back to the phone.
-4. **Borrow from PocketPal AI.** Rewrite the relevant features of `a-ghorbani/pocketpal-ai` (cloned at `../pocketpal-ai`, React Native/TypeScript) in native Swift: model catalog and Hugging Face downloads, chat templates, model settings, persona profiles ("pals") and remote-server support.
+4. **The AI can see (rev 3.3, required).** It takes a camera image when the user asks it to look, or a frame every N ms in continuous mode, and the images are part of the conversation (section 4H).
+5. **Borrow from PocketPal AI.** Rewrite the relevant features of `a-ghorbani/pocketpal-ai` (cloned at `../pocketpal-ai`, React Native/TypeScript) in native Swift: model catalog and Hugging Face downloads, chat templates, model settings, persona profiles ("pals") and remote-server support.
 
 ## 2. Constraints & Target Hardware
 * **Target device:** iPhone 13 Pro Max (A15 Bionic, **6 GB RAM**, iPhone14,3). It is connected and paired for development. A physical device is required because the Neural Engine isn't available in the Simulator. Budget model memory so STT, LLM and TTS can all stay loaded at once.
@@ -45,6 +46,7 @@ Based on the existing `Volocal/` structure:
   * `VoicePipeline.swift` (MODIFY): emits pipeline state and runs `MoodTagParser` before `SentenceBuffer`. Also parses inline mood changes in the middle of a reply.
   * `SentenceBuffer.swift`: existing sentence splitter (splits on `.!?:;`, max 200 chars).
   * `MoodTagParser.swift` (NEW): removes `[mood:xxx]` / `[mood:xxx:intensity]` tags from the token stream.
+* `Vision/` (NEW, rev 3.3): `CameraService.swift` (capture, newest-frame buffer), `VisionContext.swift` (mtmd projector, encoding, cached frame embeddings), `FrameWindow.swift` (per-turn frame selection), `ImageEncoding.swift` (downscale, RGB bitmap).
 * `Face/`:
   * `Mood.swift` (NEW): the full mood list and each mood's expression parameters.
   * `FaceState.swift` (NEW): `PipelinePhase`, `ExpressionParams` and blending math.
@@ -155,6 +157,24 @@ A lock-free or throttled (~30 Hz) RMS level (`Float`, normalized to `0.0...1.0`)
 * **Remote (optional):** Tailscale base URL (default `http://100.119.72.125:8080/v1`), model name and list, API key, timeout, Test connection.
 * **Voice:** TTS voice and speed. STT end-of-utterance sensitivity.
 * **Face:** accent color, orientation lock (Auto / Portrait / Landscape), mood gallery, idle and sleep behavior, transcript toggle, debug metrics overlay.
+* **Camera:** mode (off / on request / continuous), interval ms, front/back, permission and vision-model status (with the projector download).
+
+### H. Camera and vision (images and video frames) — rev 3.3, REQUIRED
+The AI can see through the iPhone camera, on the phone. What it sees is part of the voice conversation: a captured image or a set of video frames is attached to the user's turn and stays in context for follow-up questions.
+
+* **Camera mode (setting):** `off` | `onRequest` (default) | `continuous`, and camera `front` (default) | `back`. The camera runs only while the mode is not `off`, the app is in the foreground and the active model can see.
+* **On request (`onRequest`), "tell the AI to look":** the user asks in their own words ("look at this", "what am I holding?", "read this for me"). The model decides: its reply starts with either the action tag `[look]` or the usual mood tag. While the mode is `onRequest` the mood instruction gains one line: "If the user asks you to look at or see something, reply with only `[look]`." The first generated token is restricted to tokens consistent with `[look]` or `[mood` (a one-shot logit mask; the exact token ids come from the loaded vocabulary, not from an assumed split). On `[look]` the app stops that generation, takes the newest camera frame, attaches it to the user turn and regenerates (prefill `[mood:`; `[look]` only once per turn). `[look]` is never spoken, shown or stored.
+* **Continuous (`continuous`), "video":** a frame is taken every **N ms** (setting `intervalMs`, 50–5000, default from the V05 measurement). Every frame is encoded by the vision encoder as it arrives, so a turn only pays the LLM prefill. When the encoder cannot keep up, the newest frame wins (drops counted). Each user turn gets the frames since the previous reply ended (at most the last 10 s): `frames = min(frames in window, imageBudget / tokensPerFrame)`, evenly spaced, newest always included. In this mode the context is 4096 tokens and `imageBudget` is 1024 image tokens, so a smaller interval gives the model more frames per turn (up to 16 at 64 tokens each). The V05 measurement records, per interval, the encoded frames per second, the frames delivered per turn and the time to first token.
+* **Image sizes:** an on-request image is downscaled to a longest side of 512 px (up to ~256 image tokens on Qwen3.5: 16 px patches, 2x2 merge); a continuous frame to 256 px (up to ~64 tokens; fewer for 16:9).
+* **Context:** only the newest image set (the latest on-request image, or the latest turn's frames) stays in the prompt as images; older image turns become the text `(camera image)`. `PromptFitter` counts image tokens; the newest image set is protected like the newest user turn; older history is dropped first.
+* **Vision models (PocketPal port):** a model can see when it has a paired projector (`mmproj` GGUF).
+  - Catalog entries carry an optional `mmproj {hfRepo, hfFilename, sizeBytes, sha256}`; the default Qwen3.5 2B entries get `bartowski/Qwen_Qwen3.5-2B-GGUF/mmproj-Qwen_Qwen3.5-2B-f16.gguf` (668 MB).
+  - Hugging Face: `mmproj` files are no longer discarded. A repo with mmproj files is a vision repo; its models get a default projector picked PocketPal's way (the only one; else exact quant match; else closest higher-quality quant; else highest quality), downloaded after the model through `ModelDownloader` (sha256 required) and stored next to it. Deleting a model deletes its projector when no other model uses it.
+  - The fit check counts model + projector + the measured encoder compute buffer. The projector is loaded when the camera mode is turned on and freed when it is turned off, on model swap and on background park. A model without a projector shows the camera modes disabled with the reason.
+* **Local inference (mtmd, already in the bundled llama.cpp b10549):** images are RGB bitmaps (`mtmd_bitmap_init`) from the camera's pixel buffers, with no file or JPEG step. The mtmd context runs on the GPU with `warmup=false` (the Qwen-VL warmup ignores the token limit and would size the encoder for a 1472 px image). The prompt is rendered with one media marker per image (a random marker chosen at launch, as llama-server does, so transcript or persona text can never contain it), tokenised with `mtmd_tokenize`, and prefilled chunk by chunk; an image whose embedding is already cached is decoded with `mtmd_helper_decode_image_chunk`. Positions are tracked separately from token counts (M-RoPE: an image advances the position by its grid size, not its token count). Prefix reuse and both checkpoints work on the chunk sequence, keyed by the image id.
+* **Remote LLM:** a turn that carries images is answered by the local model in every LLM mode.
+* **Camera capture:** `AVCaptureSession`, video input only, `automaticallyConfiguresApplicationAudioSession = false`, so voice processing, echo cancellation and barge-in are untouched. Frames come from `AVCaptureVideoDataOutput` (BGRA); the newest buffer is kept and converted on demand into reused buffers (vImage). The session stops on background and resumes on foreground. `NSCameraUsageDescription` is added; if permission is denied the modes stay off and the Camera settings say so.
+* **Speech:** frame encoding obeys `SpeechPriority.llmShouldYield` like LLM decoding, so TTS stays real-time.
 
 ### G. Verification harness (DEBUG only) — H01 refinements
 - Harness commands run concurrently (one Task each); responses carry in-app monotonic `startMs`/`endMs`; re-delivered command ids (devicectl copy retries) are ignored. Long work uses `startJob` + `await{id,timeout}`.

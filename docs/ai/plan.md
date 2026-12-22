@@ -1,6 +1,6 @@
 # Volocal Implementation Plan (Phase 1)
 
-Spec: `docs/ai/initial-spec.md` rev 2. Rules: `CLAUDE.md`. Every work item ends with an **On-device validation** block. An item is not done until that block has been run on the iPhone 13 Pro Max and its evidence is saved to `build/evidence/`.
+Spec: `docs/ai/initial-spec.md` rev 2 (rev 3.3 adds Track V, camera and vision). Rules: `CLAUDE.md`. Every work item ends with an **On-device validation** block. An item is not done until that block has been run on the iPhone 13 Pro Max and its evidence is saved to `build/evidence/`.
 
 ## 0. Conventions
 
@@ -683,6 +683,57 @@ Legend: [T] = TDD, tests written first. Tests live in `VolocalTests/` and run vi
   - **Evidence:** `[stt] eou text="…"` matches the sentence (>=80% word match), `[barge] detected latency_ms=<n> (<1000)` (A02 implements the counter and log), `[turn] end reason=interrupted`, `face_state.phase` sequence `speaking->interrupted->listening`; `selfInterrupts=0` over a 60 s reply and over `self_interrupt_test`.
 
 ---
+### Track V: Camera and vision (spec 4H, rev 3.3; required)
+
+Shared facts (checked 2026-12-22): the bundled llama.cpp b10549 xcframework already ships `mtmd.h`/`mtmd-helper.h` in both the ios-arm64 and Simulator slices (82 exported `mtmd_` symbols each), exported to Swift through `LlamaSwift` (`@_exported import llama`); no vendor change. The default model Qwen3.5 2B is a vision model; its projector `mmproj-Qwen_Qwen3.5-2B-f16.gguf` is 668,227,136 bytes, sha256 `044a0ea136cca70711ae16e23b24d754b44eab6f2462d187aee4d7c7a9503d36`. Test images are made on the Mac by `scripts/make-vision-fixtures.sh` (ImageMagick): `red-circle.png` (a large red circle on white), `stop-text.png` (STOP in black capitals filling most of the image), `blue-square.png`; they live in `VolocalTests/Resources/vision/` and the validation scripts push them to `Documents/harness/vision/`. Order: V01 -> V02 -> V03 -> V04 -> V05 (V03's capture code and V01's pairing tests can be written in parallel with V02).
+
+#### V01 Vision projectors: catalog, HF pairing, download, delete, fit
+- **Files:** M `Models/ModelCatalog.swift` (`CatalogEntry.mmproj`; the rules parse at :176 keeps mmproj files), `Resources/model-catalog.json` (both Qwen3.5 2B entries), `scripts/build-catalog.py`, `Models/HFModels.swift` (`HFParse.projectors(tree)`, `HFParse.defaultProjector(for:in:)`), `Models/HFClient.swift`, `Models/ModelRecord.swift` (`mmprojRelativePath?`, `visionCapable`), `Models/LocalModelStore.swift`, `Models/ModelDownloader.swift` (enqueue the projector when its model finishes), `Models/ModelResolver.swift` + `MemoryEstimator` (projector + encoder buffer), `Debug/HarnessCommandsHF.swift`; N `VolocalTests/VisionModelTests.swift`.
+- **Deps:** none.
+- **Design:** PocketPal's rules (`src/utils/multimodalHelpers.ts`): vision repo = any file matching `[-_.]*mmproj[-_.].+\.gguf`; default projector = the only one, else exact quant match, else the closest higher-quality quant, else the highest quality. A cancelled model download does not chain its projector. Delete cascades to a projector no other record uses. Fit: `need = model + KV + projector size + encoder buffer`, the encoder buffer being V02's measured value for the 512 px case.
+- **Tests [T] (`// target: sim`):** pairing on real HF tree fixtures (bartowski Qwen3.5 2B -> f16; a repo with one mmproj; a text-only repo is not vision); catalog decode with and without `mmproj`; delete cascade; fit counts the projector.
+- **On-device validation (`validation/v01.sh`):** `download_model` of the default model's projector -> `wait_download` -> `list_models` shows `visionCapable:true`, sha verified.
+  - **Evidence:** `V01-models.json`, log `[dl] done id=...mmproj... sha256=ok`.
+
+#### V02 Vision engine: images in the local LLM (mtmd)
+- **Files:** N `Vision/VisionContext.swift` (owned by `LocalLlamaProvider`; `load(mmproj:model:)`, `free()`, `encode(bitmap) -> EncodedImage{id, chunk, embd, nTokens, nPos}`), `Vision/ImageEncoding.swift` (vImage downscale to 512/256 px, BGRA->RGB into reused buffers, `mtmd_bitmap_init`, `mtmd_bitmap_set_id` = image UUID); M `LLM/ChatTemplates.swift` (`ChatMessage.images: [ImageRef]`; render puts one media marker per image before the text, as `common/chat.cpp` does; `sanitize` neutralises the marker in any text), `LLM/GGUFTemplateRenderer.swift`, `LLM/LlamaContext.swift`, `LLM/LocalLlamaProvider.swift`, `LLM/PromptFitter.swift`, `LLM/LLMBackend.swift`, `LLM/LLMRouter.swift` (a turn with images goes to local), `Models/ConversationModel.swift`, `Debug/HarnessCommandsVision.swift` (`vision_load{on}`, `vision_describe{path,prompt}`, `attach_image{path}`, `vision_state`); N `VolocalTests/VisionEngineTests.swift`.
+- **Deps:** V01.
+- **Design:**
+  - **mtmd context:** `mtmd_context_params_default()`, `use_gpu=true`, `warmup=false` (clip.cpp:1573-1583 sets a 46x46-patch warmup for Qwen-VL regardless of `image_max_tokens`), `image_max_tokens=256`, `media_marker` = `<__media_<random hex>__>` made at launch, `n_threads` = the LLM's. Loaded after the LLM, freed before it unloads (swap, background park, memory warning). The encoder compute buffer is measured on the first 512 px encode (`[vision] encode footprint_delta_mb=`) and that number becomes V01's fit constant.
+  - **Prompt as chunks (LlamaContext refactor):** `completionInit` takes the rendered text plus the ordered images and builds the chunk list with `mtmd_tokenize` (text-only prompts keep today's path). The decode loop keeps a position counter `nPast` separate from the token count: text tokens advance it by 1, an image chunk by `mtmd_input_chunk_get_n_pos` (M-RoPE). `kvTokens` becomes a list of entries (text token, or image id + token count + position span). Divergence detection, `seq_rm` (non-recurrent models) and the checkpoints compare these entries; checkpoints store `nPast` in positions and are taken only at chunk boundaries. `boundary(hints:)` (LlamaContext.swift:684-696) is rewritten over the chunk list instead of re-tokenising text.
+  - **Cached embeddings:** encoding a frame ahead tokenises `marker` + the bitmap, copies the image chunk (`mtmd_input_chunk_copy`), runs `mtmd_encode_chunk` and immediately copies `mtmd_get_output_embd` (the context reuses that buffer) into the frame's own float buffer. At prefill, an image chunk whose id has a cached embedding is decoded with `mtmd_helper_decode_image_chunk(ctx, lctx, chunk, embd, nPast, 0, nBatch, &newNPast)`; otherwise it is encoded then. The bitmaps of the newest image set are kept so the prompt can be re-tokenised. Encode and decode run on the `LlamaContext` actor and never interleave with a generation step.
+  - **Fitting:** image tokens counted in `HistoryWindow`/`PromptFitter`; the newest image set protected; older image turns collapse to `(camera image)`; n_ctx 2048 in `onRequest`, 4096 in `continuous` (`ContextInitParams.nCtxSteps` allows it); `[vision] prompt tokens=<text>+<image>` logged.
+- **Tests [T]:** sim: marker in transcript text renders as plain text; collapse of older image turns; kvTokens entry comparison with image entries (divergence before/at/after an image). Device (model + projector): `vision_describe` at temp 0: `red-circle.png` -> "red" and "circle"; `stop-text.png` -> "STOP"; `blue-square.png` -> "blue". Two turns: image + "what color is it?", then text only "and what shape?" -> "circle". Turn-2 output with checkpoint reuse == output with a full re-prefill (temp 0), `[llm.prefix] mode=checkpoint`.
+- **On-device validation (`validation/v02.sh`):** `deploy`; `vision_load {on:true}`; `memory`; the three `vision_describe` calls; the two-turn check via `attach_image` + `inject_transcript`; `vision_load {on:false}` + `memory` (footprint back within 50 MB).
+  - **Evidence:** `V02-describe.json`, `V02-followup.json`, logs `[vision] load ms= footprint_delta_mb=`, `[vision] encode ms= tokens= footprint_delta_mb=`, `[llm.prefix] mode=`; peak footprint with STT+TTS+LLM+projector below 85% of the ceiling.
+
+#### V03 Camera capture and Camera settings
+- **Files:** N `Vision/CameraService.swift` (`AVCaptureSession`, video only, `automaticallyConfiguresApplicationAudioSession=false`, front/back, `AVCaptureVideoDataOutput` BGRA with `alwaysDiscardsLateVideoFrames=true`, newest-buffer slot, background stop / foreground resume, permission), `Settings/CameraSettingsView.swift` (mode, interval, front/back, permission and vision status with the projector download), `Debug/HarnessCommandsCamera.swift` (`camera{mode,position,intervalMs}`, `camera_state`, `camera_frame{save}` writes the newest real frame to `Documents/harness/vision/last.png`, `camera_source{files,cycleMs}` DEBUG fixture frames for content checks, `{}` restores the sensor), `VolocalUITests/CameraPermissionUITest.swift` (taps Allow through `addUIInterruptionMonitor`); M `project.yml` (`NSCameraUsageDescription`), `App/SettingsStore.swift` (`CameraSettings` group: `mode`, `position`, `intervalMs`; lenient decode), `Settings/SettingsTab.swift` (`camera`), `Settings/SettingsRootView.swift`, `App/VolocalApp.swift` (mode on -> projector load, off -> free); N `VolocalTests/CameraSettingsTests.swift`.
+- **Deps:** V02.
+- **Design:** one session owned by `CameraService`; the newest pixel buffer is retained in one slot and converted on demand by `ImageEncoding`. Modes are disabled with a reason when the active model has no projector or permission is denied.
+- **Tests [T]:** sim: settings persistence/migration of the group; disabled reasons. Device: `aecActive` stays true after the camera starts.
+- **On-device validation (`validation/v03.sh`, `# serial-audio`):** if `camera_state.permission == notDetermined`, run `CameraPermissionUITest` once (`scripts/uitest.sh`); `camera {mode:onRequest, position:front}` -> `camera_state` shows frames from the sensor (`framesPerSec >= 10`); `camera_frame {save:true}` pulled and not all one value; the same for `back`; with the camera running `state` shows `aecActive:true` and an `inject_audio` turn completes; background (launch Preferences) and foreground -> frames resume.
+  - **Evidence:** `V03-camera-state.json`, `V03-front.png`, `V03-back.png`, `V03-aec.json`.
+
+#### V04 On request: "look at this"
+- **Files:** M `Persona/PromptComposer.swift` (the `[look]` line while mode is `onRequest` and the projector is loaded), `LLM/LlamaContext.swift` (one-shot first-token mask: logits outside the allowed set set to -inf before the sampler chain, first token only), `LLM/LocalLlamaProvider.swift` (allowed set = vocabulary tokens whose text is a prefix of `[look]` or `[mood`, or starts with one of them, computed once per loaded model and logged; the existing `[mood:` stub is not prefilled for this first pass; second pass prefills `[mood:`), `Pipeline/MoodTagParser.swift` (`.look` at reply start; mid-reply `[look]` swallowed), `Pipeline/VoicePipeline.swift` (on `.look`: cancel generation, take the newest frame, attach it to the current user message, `beginReply` again under the same revision; a barge-in during capture cancels it); N `VolocalTests/LookTests.swift`.
+- **Deps:** V02, V03.
+- **Tests [T]:** sim: parser `.look` events; pipeline with a mock backend: `.look` -> one capture, second stream carries the image, history keeps the image turn and the clean reply, no `[look]` anywhere. Device, default model, temp 0, via `inject_transcript`: visual requests "look at this", "what am I holding?", "can you see this?", "what color is this?", "read this for me", "what do you see?" all choose `look`; "tell me a joke", "how are you?", "what's the capital of France?", "count to three", "say something nice", "what's your favourite season?" all choose `mood`.
+- **On-device validation (`validation/v04.sh`, `# serial-audio`):** log the computed allowed token set; the 12 decisions; `camera_source {files:[red-circle.png]}` + `inject_audio` "what color is the thing I'm holding?" -> `[look] capture` then a spoken reply containing "red"; real sensor (`camera_source {}`): "what do you see?" -> `[look] capture source=camera` and a spoken reply with `image_tokens>0`.
+  - **Evidence:** `V04-tokens.log`, `V04-decisions.json` (12/12), `V04-turn.log`, `V04-realcam.json`.
+
+#### V05 Continuous frames ("video") and the frame-rate test
+- **Files:** N `Vision/FrameWindow.swift` (encoded frames of the last 10 s; selection `min(count, imageBudget/tokensPerFrame)`, evenly spaced, newest included); M `Vision/VisionContext.swift` (background encode loop: newest frame wins, drops counted, obeys `SpeechPriority.llmShouldYield`, never during a generation step), `Pipeline/VoicePipeline.swift` (attach the selected frames to each user turn in `continuous`), `Settings/CameraSettingsView.swift` (interval), `Debug/HarnessCommandsCamera.swift` (`frame_stats{seconds}`: captured, encoded, dropped per second, encode ms p50/p95); N `VolocalTests/FrameWindowTests.swift`.
+- **Deps:** V02, V03.
+- **Design:** frames encoded at 256 px as they arrive; a turn decodes cached embeddings only (plus the newest frame if still pending). The default interval is the smallest one the default model sustains with no drops while listening, written into spec 4H with the measured table.
+- **Tests [T]:** sim: selection (window bounds, budget cap, even spacing, newest included, 0/1/many frames).
+- **On-device validation (`validation/v05.sh`, `# serial-audio`):**
+  1. **Frame-rate test:** default model, real sensor, intervals 1000, 500, 200, 100 ms (1, 2, 5, 10 fps), 10 s each while listening: `frame_stats` -> encoded fps, drops, encode ms; then one `inject_transcript` turn per interval -> frames delivered and `ttft_ms`. Table into spec 4H.
+  2. **Conversation:** `camera_source` cycles `red-circle.png` then `blue-square.png` (2 s each) at the chosen default; `inject_audio` "what changed in front of you?" -> `[vision] turn frames=<n>` with n >= 2 and a reply naming red and blue.
+  3. **Speech:** one long reply spoken while capture runs: inter-segment gap p95 <= 150 ms, no underruns.
+  - **Evidence:** `V05-rates.json` (+ table in the spec), `V05-turn.json`, `V05-tts.json`.
+
+---
 ### Track Z: Docs and acceptance
 
 #### X05 Per-architecture matrix (R3-1)
@@ -698,6 +749,8 @@ Legend: [T] = TDD, tests written first. Tests live in `VolocalTests/` and run vi
 
 H01 -> A00 -> R04 -> A01 -> A02a -> A03 -> A04 -> A04b -> A05 -> A06 -> A07 -> M01 -> M02 -> AU01 -> AU02 -> A02b -> M03 -> P01 -> F01 -> F02 -> F03 -> F04 -> F05 -> F06 -> F07 -> F08 -> S01 -> X04 -> R01 -> R03 -> R02 -> D01 -> D02 -> D03 -> D04 -> D05 -> D06 -> S02 -> S03 -> S04 -> S05 -> S06 -> X05 -> X01 -> X02 -> X03 -> Z01 -> Phase 4.
 
+Rev 3.3 (camera and vision, added 2026-12-22 on the finished app): V01 -> V02 -> V03 -> V04 -> V05. V03's capture code and V01's pairing tests can be written in parallel with V02; device runs are batched per the merge rule.
+
 Pure-logic items with no device UI (F01, F02, M01, M02, SSE parser) can be written in parallel by separate agents since they touch distinct new files; their device test runs are queued.
 
 ## 3. Traceability: spec -> work items
@@ -708,6 +761,7 @@ Pure-logic items with no device UI (F01, F02, M01, M02, SSE parser) can be writt
 | 1.2 Face core feature | F01-F07 |
 | 1.3 Customize brain (model, personas, remote) | D01-D06, P01, R01-R04, S02-S04 |
 | 1.4 PocketPal ports | D01-D06, A04, A04b, A05, P01, R01 |
+| 1.4 / 4H The AI can see: on-request image, continuous frames, vision models | V01-V05 |
 | 2 Target hardware / 6 GB budget | D01, D05, D06, X02 |
 | 2 No WKWebView, no per-frame allocations | F04, F05, X02 |
 | 2 Offline by default, Airplane Mode | X01, D01, S05 (voice download lazy) |
