@@ -147,13 +147,14 @@ A lock-free or throttled (~30 Hz) RMS level (`Float`, normalized to `0.0...1.0`)
   * Tap anywhere to toggle a minimal drawer overlay, so the default view is just the face.
   * A mood preview/test gallery in Settings to try every expression and intensity.
   * Keep the screen awake (`UIApplication.shared.isIdleTimerDisabled = true`) while the face is showing.
+  * **Orientation:** the app runs in portrait and in both landscape orientations. The face keeps its proportions and is fitted and centred in whatever space it has (limited by height in landscape, black on either side). In landscape the drawer is a panel on the trailing side and the transcript a column on the leading side, so neither covers the eyes or the mouth. A setting locks the whole app to Auto (follow the device), Portrait or Landscape.
 
 ### F. Settings (drawer overlay)
 * **Brain:** LLM mode (default on-device), active on-device model, model manager (download, import, delete, show storage and RAM use), sampling settings, chat template.
 * **Persona:** list, edit, select, reset to default.
 * **Remote (optional):** Tailscale base URL (default `http://100.119.72.125:8080/v1`), model name and list, API key, timeout, Test connection.
 * **Voice:** TTS voice and speed. STT end-of-utterance sensitivity.
-* **Face:** accent color, mood gallery, idle and sleep behavior, transcript toggle, debug metrics overlay.
+* **Face:** accent color, orientation lock (Auto / Portrait / Landscape), mood gallery, idle and sleep behavior, transcript toggle, debug metrics overlay.
 
 ### G. Verification harness (DEBUG only) — H01 refinements
 - Harness commands run concurrently (one Task each); responses carry in-app monotonic `startMs`/`endMs`; re-delivered command ids (devicectl copy retries) are ignored. Long work uses `startJob` + `await{id,timeout}`.
