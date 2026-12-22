@@ -44,27 +44,21 @@ final class FileLogSink: @unchecked Sendable {
     private(set) var droppedLines = 0
     private(set) var linesWritten = 0
 
-    init(directory: URL, launchID: String, ringCapacity: Int = 2000, keepFiles: Int = 30) {
+    init(directory: URL, launchID: String, ringCapacity: Int = 2000, keepFiles: Int = 30,
+         offline: Bool = UserDefaults.standard.bool(forKey: "VolocalOffline")) {
         self.directory = directory
         self.launchID = launchID
         self.ringCapacity = ringCapacity
         self.fileURL = directory.appendingPathComponent("\(launchID).log")
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         prune(keep: keepFiles)
-        // An offline-proof launch (`-VolocalOffline 1`, X01) starts from a log slate holding only offline launches, so a
-        // check reading "the logs of the offline boots" never sees download/remote lines of earlier online launches.
-        if UserDefaults.standard.bool(forKey: "VolocalOffline") {
-            FileManager.default.createFile(atPath: fileURL.deletingPathExtension().appendingPathExtension("offline").path, contents: Data())
-            for f in Self.logFiles(in: directory) where f != fileURL
-                && !FileManager.default.fileExists(atPath: f.deletingPathExtension().appendingPathExtension("offline").path) {
-                try? FileManager.default.removeItem(at: f)
-            }
-        }
+        // An offline-proof launch (`-VolocalOffline 1`, X01) marks its log with `<launchID>.offline`, so a check can read the
+        // logs of the offline boots alone. Earlier logs are never deleted.
+        if offline { FileManager.default.createFile(atPath: Self.offlineMarker(for: fileURL).path, contents: Data()) }
     }
 
-    private static func logFiles(in directory: URL) -> [URL] {
-        ((try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []).filter { $0.pathExtension == "log" }
-    }
+    /// `<launchID>.offline`, next to the launch's `.log`.
+    static func offlineMarker(for log: URL) -> URL { log.deletingPathExtension().appendingPathExtension("offline") }
 
     deinit { if fd >= 0 { close(fd) } }
 
@@ -119,6 +113,7 @@ final class FileLogSink: @unchecked Sendable {
         if files.count >= keep {
             for f in files.prefix(files.count - keep + 1) where f != fileURL {
                 try? FileManager.default.removeItem(at: f)
+                try? FileManager.default.removeItem(at: Self.offlineMarker(for: f))
             }
         }
     }

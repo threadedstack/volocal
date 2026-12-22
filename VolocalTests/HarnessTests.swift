@@ -203,6 +203,31 @@ final class HarnessTests: XCTestCase {
         XCTAssertTrue(line.contains("20260101-000000-aaaa INFO [t] first launch line 1"))
     }
 
+    func testOfflineLaunchIsMarkedAndNeverDeletesEarlierLogs() throws {
+        let dir = tempDir()
+        let online = FileLogSink(directory: dir, launchID: "20260101-000000-aaaa", offline: false)
+        online.append(category: "dl", level: "INFO", message: "online download line")
+        let offline = FileLogSink(directory: dir, launchID: "20260101-000001-bbbb", offline: true)
+        offline.append(category: "boot", level: "INFO", message: "offline boot line")
+        let fm = FileManager.default
+        XCTAssertTrue(fm.fileExists(atPath: online.fileURL.path), "an offline launch does not delete the other launches' logs")
+        XCTAssertFalse(fm.fileExists(atPath: FileLogSink.offlineMarker(for: online.fileURL).path))
+        XCTAssertTrue(fm.fileExists(atPath: FileLogSink.offlineMarker(for: offline.fileURL).path))
+    }
+
+    func testExpiredFillerIsReapedAtLaunchButALiveOneStays() throws {
+        let dir = tempDir()
+        let now = Date()
+        try HarnessCommandsDownload.writeFillerMarker(expiresAt: now.addingTimeInterval(120), in: dir)
+        try Data("x".utf8).write(to: dir.appendingPathComponent("filler.bin"))
+        let left = HarnessCommandsDownload.reapExpiredFiller(now: now, in: dir)
+        XCTAssertEqual(try XCTUnwrap(left), 120, accuracy: 1, "a filler that has not expired stays for the next boot")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: dir.appendingPathComponent("filler.bin").path))
+        XCTAssertNil(HarnessCommandsDownload.reapExpiredFiller(now: now.addingTimeInterval(121), in: dir))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: dir.appendingPathComponent("filler.bin").path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: dir.appendingPathComponent("filler.marker").path))
+    }
+
     func testFileSinkToleratesWriteFailureAndRecovers() throws {
         let sink = FileLogSink(directory: tempDir(), launchID: "enospc", ringCapacity: 3)
         sink.append(category: "t", level: "INFO", message: "ok-0")

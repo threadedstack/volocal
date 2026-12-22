@@ -62,7 +62,10 @@ c 06-restore hide_models '{"component":"tts","hidden":false}'
 
 # 4. The file log of the offline boots: boot line present, no download / HF / remote / model-probe line.
 $D logpull x01-logs >/dev/null 2>&1; LOGS="$ROOT/build/evidence/x01-logs"
-cat "$LOGS"/*.log > "$EV/boot-logs.txt" 2>/dev/null
+# Only the launches the app marked offline (<launchID>.offline, written at launch by -VolocalOffline 1): this script made the
+# newest three (01 boot, 05 boot, 06 missing-component boot). Online launches' logs are left untouched on the phone.
+: > "$EV/boot-logs.txt"
+for m in $(ls "$LOGS"/*.offline 2>/dev/null | sort | tail -3); do cat "${m%.offline}.log" >> "$EV/boot-logs.txt" 2>/dev/null; done
 grep -E "\[boot\] offline ready_ms=" "$EV/boot-logs.txt" | tail -3 | tee "$EV/boot-lines.txt"
 if [ -s "$EV/boot-lines.txt" ]; then echo "PASS [boot] offline ready_ms logged"; else echo "FAIL no [boot] offline line"; fail=1; fi
 if grep -E "\[dl\]|\[hf\]|\[remote|Downloading Parakeet|Downloading PocketTTS" "$EV/boot-logs.txt" | grep -v "gate" > "$EV/offending.txt" && [ -s "$EV/offending.txt" ]; then

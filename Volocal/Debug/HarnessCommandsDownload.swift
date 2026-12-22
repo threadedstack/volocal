@@ -12,15 +12,47 @@ enum HarnessCommandsDownload {
     static var fillerMarker: URL { documents.appendingPathComponent("harness/filler.marker") }
     private static var fillerTimer: Task<Void, Never>?
 
-    /// A crash with the filler present must never leave the phone full: every launch removes it when the marker exists.
-    static func removeFiller() {
-        fillerTimer?.cancel(); fillerTimer = nil
-        let had = FileManager.default.fileExists(atPath: fillerURL.path)
-        for n in (try? FileManager.default.contentsOfDirectory(atPath: fillerURL.deletingLastPathComponent().path)) ?? [] where n.hasPrefix("filler.") && n.hasSuffix(".bin") {
-            try? FileManager.default.removeItem(at: fillerURL.deletingLastPathComponent().appendingPathComponent(n))
+    /// The filler's marker holds its expiry (epoch seconds), written before the first filler byte.
+    static func writeFillerMarker(expiresAt: Date, in dir: URL? = nil) throws {
+        let d = dir ?? fillerMarker.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        try Data(String(expiresAt.timeIntervalSince1970).utf8).write(to: d.appendingPathComponent("filler.marker"))
+    }
+
+    /// Deletes every filler file and the marker (the `fill_disk remove` command and the expiry timer). Not download activity,
+    /// so it logs under `harness`, never `dl`.
+    static func removeFiller(in dir: URL? = nil) {
+        let d = dir ?? fillerMarker.deletingLastPathComponent()
+        let fm = FileManager.default
+        var had = false
+        for n in (try? fm.contentsOfDirectory(atPath: d.path)) ?? [] where n.hasPrefix("filler.") && n.hasSuffix(".bin") {
+            try? fm.removeItem(at: d.appendingPathComponent(n)); had = true
         }
-        try? FileManager.default.removeItem(at: fillerMarker)
-        if had { logger.info("filler removed") }
+        try? fm.removeItem(at: d.appendingPathComponent("filler.marker"))
+        if had { VLog.logger("harness").info("filler removed") }
+    }
+
+    /// At launch: a filler left by a crashed or killed run is removed once its expiry has passed, so the phone is never left
+    /// full. A filler that has NOT expired stays: a boot while the disk is full is exactly what `fill_disk` sets up, and the
+    /// expiry timer is re-armed for the remaining time. Returns the seconds left on a kept filler, nil when nothing is kept.
+    @discardableResult
+    static func reapExpiredFiller(now: Date = Date(), in dir: URL? = nil) -> TimeInterval? {
+        let d = dir ?? fillerMarker.deletingLastPathComponent()
+        let fm = FileManager.default
+        let marker = d.appendingPathComponent("filler.marker")
+        let hasFiles = ((try? fm.contentsOfDirectory(atPath: d.path)) ?? []).contains { $0.hasPrefix("filler.") && $0.hasSuffix(".bin") }
+        guard fm.fileExists(atPath: marker.path) || hasFiles else { return nil }
+        if let text = (try? Data(contentsOf: marker)).flatMap({ String(data: $0, encoding: .utf8) }),
+           let expiry = TimeInterval(text), expiry > now.timeIntervalSince1970 {
+            return expiry - now.timeIntervalSince1970
+        }
+        removeFiller(in: d)
+        return nil
+    }
+
+    private static func armFillerTimer(after seconds: TimeInterval) {
+        fillerTimer?.cancel()
+        fillerTimer = Task { try? await Task.sleep(for: .seconds(seconds)); if !Task.isCancelled { removeFiller() } }
     }
 
     nonisolated private static func freeBytes() -> Int64 {
@@ -38,7 +70,7 @@ enum HarnessCommandsDownload {
     }
 
     static func install() {
-        if FileManager.default.fileExists(atPath: fillerMarker.path) || FileManager.default.fileExists(atPath: fillerURL.path) { removeFiller() }
+        if let left = reapExpiredFiller() { armFillerTimer(after: left) }
         let h = Harness.shared
         let dl = ModelDownloader.shared
 
@@ -107,7 +139,7 @@ enum HarnessCommandsDownload {
         }
 
         h.register("fill_disk") { args in
-            if (args["remove"] as? Bool) == true { removeFiller(); return ["removed": true, "freeBytes": freeBytes()] }
+            if (args["remove"] as? Bool) == true { fillerTimer?.cancel(); fillerTimer = nil; removeFiller(); return ["removed": true, "freeBytes": freeBytes()] }
             let free0 = freeBytes()
             let leaveBytes: Int64
             if let mb = (args["mb"] as? NSNumber)?.int64Value { leaveBytes = free0 - mb * 1_048_576 }
@@ -116,10 +148,9 @@ enum HarnessCommandsDownload {
             guard free0 > leaveBytes else { throw HarnessError("nothing to fill: free=\(free0)") }
             let ttl = (args["ttl"] as? Double) ?? 900
             try? FileManager.default.createDirectory(at: fillerURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try Data("filler".utf8).write(to: fillerMarker)
+            try writeFillerMarker(expiresAt: Date().addingTimeInterval(ttl))
             // The removal timer starts BEFORE the write, so even an abandoned/timed-out fill is cleaned up.
-            fillerTimer?.cancel()
-            fillerTimer = Task { try? await Task.sleep(for: .seconds(ttl)); if !Task.isCancelled { removeFiller() } }
+            armFillerTimer(after: ttl)
             let url = fillerURL
             let t0 = Date()
             // iOS purges caches when space runs low, so free space can jump back up while filling: keep writing until the
