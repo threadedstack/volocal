@@ -1,8 +1,8 @@
 {
   "cmd" : "set_setting",
-  "endMs" : 204326861.74687499,
-  "id" : "c179789714614014",
-  "launch" : "20261221-165014-0ca1",
+  "endMs" : 222644200.41,
+  "id" : "c179791546419347",
+  "launch" : "20261221-215556-bb78",
   "ok" : true,
   "result" : {
     "activeModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
@@ -18,7 +18,15 @@
     },
     "catalogRefresh" : false,
     "ctxByModelID" : {
-
+      "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : {
+        "cacheTypeK" : "f16",
+        "cacheTypeV" : "f16",
+        "flashAttn" : "auto",
+        "nBatch" : 512,
+        "nCtx" : 2048,
+        "nGpuLayers" : 99,
+        "useMmap" : true
+      }
     },
     "debug" : {
       "moodPrefill" : false,
@@ -82,5 +90,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 204326854.782166
+  "startMs" : 222644194.28641599
 }

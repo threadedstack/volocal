@@ -12,10 +12,14 @@ struct RobotFaceView: View {
     @ObservedObject private var governor = ThermalGovernor.shared
     @Environment(\.scenePhase) private var scenePhase
 
+    private static let refreshSlack: TimeInterval = 0.004
+
     var body: some View {
         let activity: FaceActivity = governor.faceSleepy ? .sleepy : (governor.faceIdle ? .idle : .active)
         let glow = governor.policy.glow
-        TimelineView(.animation(minimumInterval: governor.faceInterval(activity), paused: scenePhase != .active)) { timeline in
+        // A display refresh can arrive a hair earlier than the nominal period; with the interval set to exactly one
+        // period that refresh is skipped and the frame lasts two. The slack keeps every refresh of the target rate.
+        TimelineView(.animation(minimumInterval: governor.faceInterval(activity) - Self.refreshSlack, paused: scenePhase != .active)) { timeline in
             Canvas(opaque: true, rendersAsynchronously: false) { ctx, size in
                 #if DEBUG
                 FaceFrameStats.shared.begin()

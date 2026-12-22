@@ -1,143 +1,66 @@
-212939391.2 20261221-191600-2034 INFO [thermal] [thermal] state=serious fps=20 nctx=0 src=init system=serious maxTokens=96 threads=1 serial=true cooldown_ms=1500 vad=true
-212939570.7 20261221-191600-2034 INFO [stt] [stt] eou debounce=300ms
-212948188.8 20261221-191600-2034 INFO [stt] [stt] eou debounce=300ms
-212955976.1 20261221-191600-2034 INFO [thermal] [thermal] state=nominal fps=60 nctx=1024 src=forced system=serious maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
-212970846.8 20261221-191600-2034 INFO [stt] [stt] eou text=tell me a story of a robot
-212970847.1 20261221-191600-2034 INFO [pipeline] [turn] begin rev=1
-212973990.4 20261221-191600-2034 INFO [tts] speak start: "I love stories about robots because they always feel so real and full of life."
-212982877.9 20261221-191600-2034 INFO [tts] speak start: "Have you ever wondered what it feels like to be an old robot who just waits for new parts?"
-212987493.4 20261221-191600-2034 INFO [llm] [llm.gen] done id=1 tokens=61 think_tokens=0 tps=3.67 reason=eog
-212987509.2 20261221-191600-2034 INFO [tts] speak start: "Tell me more about that!"
-212990413.7 20261221-191600-2034 INFO [pipeline] [turn] end reason=complete rev=1
-213002230.6 20261221-191600-2034 INFO [pipeline] [turn] begin rev=3
-213003787.3 20261221-191600-2034 INFO [tts] speak start: "A storm rolled in and battered the old lighthouse stone walls."
-213007646.6 20261221-191600-2034 INFO [tts] speak start: "The keeper stood outside, watching the dark waves crash."
-213009356.1 20261221-191600-2034 INFO [pipeline] [turn] end reason=interrupted cause=bargeIn rev=4
-213009357.4 20261221-191600-2034 INFO [llm] [llm.gen] done id=3 tokens=38 think_tokens=0 tps=5.35 reason=cancel
-213010170.7 20261221-191600-2034 INFO [stt] [stt] eou text=stop wait tell me about the moon
-213010170.9 20261221-191600-2034 INFO [pipeline] [turn] begin rev=5
-213011915.4 20261221-191600-2034 INFO [tts] speak start: "I hear you want a story about a lighthouse keeper and a storm."
-213015415.7 20261221-191600-2034 INFO [tts] speak start: "I will write ten short sentences, each under fifteen words, as you requested."
-213017445.8 20261221-191600-2034 INFO [pipeline] [turn] end reason=interrupted cause=user rev=6
-213017448.7 20261221-191600-2034 INFO [llm] [llm.gen] done id=5 tokens=50 think_tokens=0 tps=6.87 reason=cancel
-213020902.2 20261221-191600-2034 INFO [pipeline] [turn] begin rev=8
-213022564.3 20261221-191600-2034 INFO [tts] speak start: "I can't write a ten sentence story without breaking the rules,"
-213026751.3 20261221-191600-2034 INFO [tts] speak start: "so I'll just tell you the lighthouse keeper faced a storm and kept his light burning bright."
-213028253.3 20261221-191600-2034 INFO [pipeline] [turn] end reason=interrupted cause=bargeIn rev=9
-213028262.8 20261221-191600-2034 INFO [llm] [llm.gen] done id=8 tokens=47 think_tokens=0 tps=6.40 reason=cancel
-213029169.6 20261221-191600-2034 INFO [stt] [stt] eou text=stop wait tell me about the moon
-213029171.0 20261221-191600-2034 INFO [pipeline] [turn] begin rev=10
-213029377.3 20261221-191600-2034 INFO [stt] [stt] eou text=stop wait tell me about the moon
-213029379.8 20261221-191600-2034 INFO [pipeline] [turn] end reason=interrupted cause=user rev=11
-213029380.3 20261221-191600-2034 INFO [pipeline] [turn] begin rev=12
-213029513.6 20261221-191600-2034 INFO [llm] [llm.gen] done id=10 tokens=0 think_tokens=0 tps=0.00 reason=cancel
-213030873.6 20261221-191600-2034 INFO [tts] speak start: "I can't do that right now."
-213035614.4 20261221-191600-2034 INFO [pipeline] [turn] end reason=interrupted cause=user rev=13
-213035627.7 20261221-191600-2034 INFO [llm] [llm.gen] done id=12 tokens=20 think_tokens=0 tps=3.29 reason=cancel
-213039077.7 20261221-191600-2034 INFO [pipeline] [turn] begin rev=15
-213040641.1 20261221-191600-2034 INFO [tts] speak start: "I must tell a story about a lighthouse keeper and a storm."
-213045568.7 20261221-191600-2034 INFO [pipeline] [turn] end reason=interrupted cause=bargeIn rev=16
-213045573.5 20261221-191600-2034 INFO [llm] [llm.gen] done id=15 tokens=23 think_tokens=0 tps=3.55 reason=cancel
-213046378.4 20261221-191600-2034 INFO [stt] [stt] eou text=stop wait tell me about the moon
-213046378.8 20261221-191600-2034 INFO [pipeline] [turn] begin rev=17
-213047948.8 20261221-191600-2034 INFO [tts] speak start: "I will write a story about a lighthouse keeper facing a storm."
-213053145.0 20261221-191600-2034 INFO [pipeline] [turn] end reason=interrupted cause=user rev=18
-213053151.3 20261221-191600-2034 INFO [llm] [llm.gen] done id=17 tokens=23 think_tokens=0 tps=3.40 reason=cancel
-213056613.8 20261221-191600-2034 INFO [pipeline] [turn] begin rev=20
-213058146.1 20261221-191600-2034 INFO [tts] speak start: "The keeper watched the tower sway against the dark."
-213063246.2 20261221-191600-2034 INFO [pipeline] [turn] end reason=interrupted cause=bargeIn rev=21
-213063248.4 20261221-191600-2034 INFO [llm] [llm.gen] done id=20 tokens=23 think_tokens=0 tps=3.47 reason=cancel
-213064054.1 20261221-191600-2034 INFO [stt] [stt] eou text=tell me about the moon
-213064054.5 20261221-191600-2034 INFO [pipeline] [turn] begin rev=22
-213065946.5 20261221-191600-2034 INFO [tts] speak start: "I'll share a story about a lighthouse keeper facing a raging storm."
-213070791.9 20261221-191600-2034 INFO [pipeline] [turn] end reason=interrupted cause=user rev=23
-213070798.5 20261221-191600-2034 INFO [llm] [llm.gen] done id=22 tokens=29 think_tokens=0 tps=4.31 reason=cancel
-213074740.0 20261221-191600-2034 INFO [pipeline] [turn] begin rev=25
-213077079.4 20261221-191600-2034 INFO [tts] speak start: "The wind howled like a wounded beast against the old stone wall as the keeper stood alone on the highest ledge."
-213087594.2 20261221-191600-2034 INFO [tts] speak start: "I could feel the pressure building in my chest,"
-213092855.6 20261221-191600-2034 INFO [tts] speak start: "turning the familiar night into a scary, gray void."
-213094059.9 20261221-191600-2034 INFO [stt] [stt] eou text=the wind howled like a wounded beast against the old stone wall as the keeper stood alone on the highest ledge i could feel the pressure building in my chest
-213100118.0 20261221-191600-2034 INFO [tts] speak start: "But then I saw the lantern flare up,"
-213102167.3 20261221-191600-2034 INFO [stt] [stt] eou text=turning the familiar knight into a scary grave
-213106008.6 20261221-191600-2034 INFO [tts] speak start: "casting a warm golden glow that fought back the biting cold instantly."
-213108454.8 20261221-191600-2034 INFO [stt] [stt] eou text=but then i saw the lantern flare up
-213114667.8 20261221-191600-2034 INFO [tts] speak start: "It was such a small miracle to see the light so clearly,"
-213116968.3 20261221-191600-2034 INFO [stt] [stt] eou text=casting warm golden glow that fought back the biting cold instantly
-213121892.7 20261221-191600-2034 INFO [tts] speak start: "making the storm feel a little less overwhelming."
-213128015.1 20261221-191600-2034 INFO [tts] speak start: "I didn't know why I was so curious about the perfect beam cutting through the dark sea."
-213128033.4 20261221-191600-2034 INFO [stt] [stt] eou text=it was such a small miracle to see the light so clearly making the storm feel a little less overwhelming
-213137599.4 20261221-191600-2034 INFO [llm] [llm.gen] done id=25 tokens=160 think_tokens=0 tps=2.55 reason=max
-213137611.0 20261221-191600-2034 INFO [tts] speak start: "Maybe it was because the storm was finally doing what it"
-213138721.3 20261221-191600-2034 INFO [stt] [stt] eou text=i didn't know why i was so curious about
-213141951.4 20261221-191600-2034 INFO [pipeline] [turn] end reason=interrupted cause=user rev=26
-213147456.7 20261221-191600-2034 INFO [thermal] [thermal] state=serious fps=20 nctx=1024 src=cleared system=serious maxTokens=96 threads=1 serial=true cooldown_ms=1500 vad=true
-213148736.9 20261221-191600-2034 INFO [thermal] [thermal] state=nominal fps=60 nctx=1024 src=forced system=serious maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
-213150014.9 20261221-191600-2034 INFO [thermal] [thermal] state=fair fps=30 nctx=1024 src=forced system=serious maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
-213151302.2 20261221-191600-2034 INFO [thermal] [thermal] state=serious fps=20 nctx=1024 src=forced system=serious maxTokens=96 threads=1 serial=true cooldown_ms=1500 vad=true
-213152458.5 20261221-191600-2034 INFO [thermal] [thermal] state=critical fps=15 nctx=1024 src=forced system=serious maxTokens=48 threads=1 serial=true cooldown_ms=4000 vad=true
-213154997.9 20261221-191600-2034 INFO [thermal] [thermal] state=nominal fps=60 nctx=1024 src=forced system=serious maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
-213162045.7 20261221-191600-2034 INFO [harness] [fps] renderHz=58.87221050822842 requested=60 glow=full state=nominal
-213163354.0 20261221-191600-2034 INFO [thermal] [thermal] state=fair fps=30 nctx=1024 src=forced system=serious maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
-213170303.6 20261221-191600-2034 INFO [harness] [fps] renderHz=29.936523344306888 requested=30 glow=simplified state=fair
-213171614.9 20261221-191600-2034 INFO [thermal] [thermal] state=serious fps=20 nctx=1024 src=forced system=serious maxTokens=96 threads=1 serial=true cooldown_ms=1500 vad=true
-213178524.7 20261221-191600-2034 INFO [harness] [fps] renderHz=19.995760690414173 requested=20 glow=simplified state=serious
-213179870.6 20261221-191600-2034 INFO [thermal] [thermal] state=critical fps=15 nctx=1024 src=forced system=serious maxTokens=48 threads=1 serial=true cooldown_ms=4000 vad=true
-213186798.3 20261221-191600-2034 INFO [harness] [fps] renderHz=14.988844240453684 requested=15 glow=off state=critical
-213188122.0 20261221-191600-2034 INFO [thermal] [thermal] state=nominal fps=60 nctx=1024 src=forced system=serious maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
-213195036.6 20261221-191600-2034 INFO [harness] [fps] renderHz=23.981837754832284 requested=24 glow=full state=nominal
-213203227.8 20261221-191600-2034 INFO [harness] [fps] renderHz=14.983612610120826 requested=15 glow=full state=nominal
-213204514.9 20261221-191600-2034 INFO [thermal] [thermal] state=serious fps=20 nctx=1024 src=forced system=serious maxTokens=96 threads=1 serial=true cooldown_ms=1500 vad=true
-213211535.7 20261221-191600-2034 INFO [harness] [fps] renderHz=19.989233091100708 requested=20 glow=simplified state=serious
-213212843.7 20261221-191600-2034 INFO [thermal] [thermal] state=critical fps=15 nctx=1024 src=forced system=serious maxTokens=48 threads=1 serial=true cooldown_ms=4000 vad=true
-213219776.7 20261221-191600-2034 INFO [harness] [fps] renderHz=14.964553959831022 requested=15 glow=off state=critical
-213221117.0 20261221-191600-2034 INFO [thermal] [thermal] state=serious fps=20 nctx=1024 src=cleared system=serious maxTokens=96 threads=1 serial=true cooldown_ms=1500 vad=true
-213223552.3 20261221-191600-2034 INFO [thermal] [thermal] state=nominal fps=60 nctx=1024 src=forced system=serious maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
-213233493.5 20261221-191600-2034 INFO [thermal] [thermal] state=fair fps=30 nctx=1024 src=forced system=serious maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
-213238377.5 20261221-191600-2034 INFO [thermal] [thermal] state=critical fps=15 nctx=1024 src=forced system=serious maxTokens=48 threads=1 serial=true cooldown_ms=4000 vad=true
-213244814.8 20261221-191600-2034 INFO [thermal] [thermal] state=serious fps=20 nctx=1024 src=cleared system=serious maxTokens=96 threads=1 serial=true cooldown_ms=1500 vad=true
-213252436.6 20261221-191600-2034 INFO [thermal] [thermal] state=critical fps=15 nctx=1024 src=forced system=serious maxTokens=48 threads=1 serial=true cooldown_ms=4000 vad=true
-213256557.2 20261221-191600-2034 INFO [thermal] [thermal] state=serious fps=20 nctx=1024 src=forced system=serious maxTokens=96 threads=1 serial=true cooldown_ms=1500 vad=true
-213257732.7 20261221-191600-2034 INFO [pipeline] [turn] begin rev=28
-213257745.3 20261221-191600-2034 INFO [llm] [thermal] llm turn maxTokens=96 threads=1
-213259195.4 20261221-191600-2034 INFO [tts] speak start: "The moon is actually a rocky disk made up of rock and dust,"
-213262132.5 20261221-191600-2034 INFO [pipeline] [thermal] llm held for speech waited_ms=2889 lead_s=3.7 queued=0
-213262310.7 20261221-191600-2034 INFO [tts] speak start: "not a perfect sphere like we often think."
-213263957.4 20261221-191600-2034 INFO [pipeline] [thermal] llm held for speech waited_ms=1600 lead_s=4.6 queued=0
-213264838.0 20261221-191600-2034 INFO [llm] [llm.gen] done id=28 tokens=46 think_tokens=0 tps=6.50 reason=eog
-213264854.8 20261221-191600-2034 INFO [tts] speak start: "It took over 10,000 years for early astronomers to realize this."
-213272471.5 20261221-191600-2034 INFO [pipeline] [turn] end reason=complete rev=28
-213273327.2 20261221-191600-2034 INFO [thermal] [thermal] state=critical fps=15 nctx=1024 src=forced system=serious maxTokens=48 threads=1 serial=true cooldown_ms=4000 vad=true
-213274592.8 20261221-191600-2034 INFO [pipeline] [turn] begin rev=29
-213274598.0 20261221-191600-2034 INFO [pipeline] [thermal] cooldown ms=1874 state=critical
-213276475.5 20261221-191600-2034 INFO [llm] [thermal] llm turn maxTokens=48 threads=1
-213278300.6 20261221-191600-2034 INFO [tts] speak start: "Mars has no surface water today, though it did flow billions of years ago."
-213280677.1 20261221-191600-2034 INFO [pipeline] [thermal] llm held for speech waited_ms=2317 lead_s=2.6 queued=0
-213281285.9 20261221-191600-2034 INFO [tts] speak start: "It is the largest volcano in our solar system, Olympus Mons."
-213283610.9 20261221-191600-2034 INFO [pipeline] [thermal] llm held for speech waited_ms=2275 lead_s=3.4 queued=0
-213283996.1 20261221-191600-2034 INFO [llm] [llm.gen] done id=29 tokens=48 think_tokens=0 tps=6.41 reason=max
-213284010.4 20261221-191600-2034 INFO [tts] speak start: "It is a red planet because of iron oxide in"
-213290069.4 20261221-191600-2034 INFO [pipeline] [turn] end reason=complete rev=29
-213291094.3 20261221-191600-2034 INFO [thermal] [thermal] state=serious fps=20 nctx=1024 src=forced system=serious maxTokens=96 threads=1 serial=true cooldown_ms=1500 vad=true
-213306566.2 20261221-191600-2034 INFO [stt] [stt] vad gate on
-213345994.5 20261221-191600-2034 INFO [thermal] [thermal] vad_gate forced=true active=true
-213349966.4 20261221-191600-2034 INFO [stt] [stt] vad gate on
-213351493.9 20261221-191600-2034 INFO [stt] [stt] vad open preroll=2 floor=0.00048018512
-213353690.7 20261221-191600-2034 INFO [stt] [stt] eou text=what is the capital of france
-213353691.0 20261221-191600-2034 INFO [pipeline] [turn] begin rev=32
-213353691.0 20261221-191600-2034 INFO [llm] [thermal] llm turn maxTokens=96 threads=1
-213355482.9 20261221-191600-2034 INFO [tts] speak start: "The capital of France is Paris,"
-213356634.5 20261221-191600-2034 INFO [stt] [stt] vad open preroll=3 floor=1.8801304e-06
-213356787.9 20261221-191600-2034 INFO [pipeline] [thermal] llm held for speech waited_ms=1220 lead_s=1.5 queued=0
-213356916.7 20261221-191600-2034 INFO [tts] speak start: "a city famous for its iconic Eiffel Tower and rich culinary scene."
-213359862.4 20261221-191600-2034 INFO [pipeline] [thermal] llm held for speech waited_ms=2868 lead_s=3.3 queued=0
-213360629.3 20261221-191600-2034 INFO [tts] speak start: "It is also the second largest city in Western Europe,"
-213362681.1 20261221-191600-2034 INFO [pipeline] [thermal] llm held for speech waited_ms=1997 lead_s=4.0 queued=0
-213362897.2 20261221-191600-2034 INFO [llm] [llm.gen] done id=32 tokens=49 think_tokens=0 tps=5.33 reason=eog
-213362904.2 20261221-191600-2034 INFO [tts] speak start: "known for its bustling metro system and vibrant culture."
-213370209.0 20261221-191600-2034 INFO [pipeline] [turn] end reason=complete rev=32
-213371216.4 20261221-191600-2034 INFO [stt] [stt] vad open preroll=4 floor=3.251188e-05
-213372612.0 20261221-191600-2034 INFO [thermal] [thermal] vad_gate forced=policy active=true
-213375034.3 20261221-191600-2034 INFO [thermal] [thermal] state=nominal fps=60 nctx=1024 src=disabled system=serious maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
-213375085.2 20261221-191600-2034 INFO [stt] [stt] vad gate off aecActive=true wanted=false
-213376289.5 20261221-191600-2034 INFO [thermal] [thermal] state=serious fps=20 nctx=1024 src=enabled system=serious maxTokens=96 threads=1 serial=true cooldown_ms=1500 vad=true
-213376345.2 20261221-191600-2034 INFO [stt] [stt] vad gate on
+256082915.8 20261222-071502-adec INFO [thermal] [thermal] state=nominal fps=60 nctx=0 src=init system=nominal maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
+256083113.8 20261222-071502-adec INFO [stt] [stt] eou debounce=300ms
+256091908.3 20261222-071502-adec INFO [stt] [stt] eou debounce=300ms
+256198240.4 20261222-071502-adec INFO [thermal] [thermal] state=fair fps=30 nctx=1024 src=forced system=nominal maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
+256199408.5 20261222-071502-adec INFO [thermal] [thermal] state=serious fps=20 nctx=1024 src=forced system=nominal maxTokens=96 threads=1 serial=true cooldown_ms=1500 vad=true
+256200572.9 20261222-071502-adec INFO [thermal] [thermal] state=critical fps=15 nctx=1024 src=forced system=nominal maxTokens=48 threads=1 serial=true cooldown_ms=4000 vad=true
+256202888.2 20261222-071502-adec INFO [thermal] [thermal] state=nominal fps=60 nctx=1024 src=forced system=nominal maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
+256209802.5 20261222-071502-adec INFO [harness] [fps] renderHz=59.94794395304589 requested=60 glow=full state=nominal
+256211107.1 20261222-071502-adec INFO [thermal] [thermal] state=fair fps=30 nctx=1024 src=forced system=nominal maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
+256217913.6 20261222-071502-adec INFO [harness] [fps] renderHz=33.98674339996399 requested=30 glow=simplified state=fair
+256219120.2 20261222-071502-adec INFO [thermal] [thermal] state=serious fps=20 nctx=1024 src=forced system=nominal maxTokens=96 threads=1 serial=true cooldown_ms=1500 vad=true
+256226047.2 20261222-071502-adec INFO [harness] [fps] renderHz=21.74571518810879 requested=20 glow=simplified state=serious
+256227149.2 20261222-071502-adec INFO [thermal] [thermal] state=critical fps=15 nctx=1024 src=forced system=nominal maxTokens=48 threads=1 serial=true cooldown_ms=4000 vad=true
+256234079.1 20261222-071502-adec INFO [harness] [fps] renderHz=15.960786177256828 requested=15 glow=off state=critical
+256235177.2 20261222-071502-adec INFO [thermal] [thermal] state=nominal fps=60 nctx=1024 src=forced system=nominal maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
+256242090.0 20261222-071502-adec INFO [harness] [fps] renderHz=26.72693465536254 requested=24 glow=full state=nominal
+256250207.4 20261222-071502-adec INFO [harness] [fps] renderHz=15.967463797542345 requested=15 glow=full state=nominal
+256251490.8 20261222-071502-adec INFO [thermal] [thermal] state=serious fps=20 nctx=1024 src=forced system=nominal maxTokens=96 threads=1 serial=true cooldown_ms=1500 vad=true
+256258412.8 20261222-071502-adec INFO [harness] [fps] renderHz=21.747521235555077 requested=20 glow=simplified state=serious
+256259504.5 20261222-071502-adec INFO [thermal] [thermal] state=critical fps=15 nctx=1024 src=forced system=nominal maxTokens=48 threads=1 serial=true cooldown_ms=4000 vad=true
+256266416.1 20261222-071502-adec INFO [harness] [fps] renderHz=15.997614855606539 requested=15 glow=off state=critical
+256267634.2 20261222-071502-adec INFO [thermal] [thermal] state=nominal fps=60 nctx=1024 src=cleared system=nominal maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
+256279524.4 20261222-071502-adec INFO [thermal] [thermal] state=fair fps=30 nctx=1024 src=forced system=nominal maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
+256284253.2 20261222-071502-adec INFO [thermal] [thermal] state=critical fps=15 nctx=1024 src=forced system=nominal maxTokens=48 threads=1 serial=true cooldown_ms=4000 vad=true
+256290363.6 20261222-071502-adec INFO [thermal] [thermal] state=nominal fps=60 nctx=1024 src=cleared system=nominal maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
+256291530.5 20261222-071502-adec INFO [thermal] [thermal] state=serious fps=20 nctx=1024 src=forced system=nominal maxTokens=96 threads=1 serial=true cooldown_ms=1500 vad=true
+256297428.9 20261222-071502-adec INFO [thermal] [thermal] state=critical fps=15 nctx=1024 src=forced system=nominal maxTokens=48 threads=1 serial=true cooldown_ms=4000 vad=true
+256301339.1 20261222-071502-adec INFO [thermal] [thermal] state=serious fps=20 nctx=1024 src=forced system=nominal maxTokens=96 threads=1 serial=true cooldown_ms=1500 vad=true
+256302503.5 20261222-071502-adec INFO [pipeline] [turn] begin rev=1
+256302508.4 20261222-071502-adec INFO [llm] [thermal] llm turn maxTokens=96 threads=1
+256304712.0 20261222-071502-adec INFO [tts] speak start: "The moon is actually a large rock with a solid surface that we see because it reflects sunlight."
+256309680.6 20261222-071502-adec INFO [tts] speak start: "It has a diameter of about 3,474 kilometers, which is larger than Earth's moon."
+256309719.6 20261222-071502-adec INFO [pipeline] [thermal] llm held for speech waited_ms=3418 lead_s=4.1 queued=0
+256311258.6 20261222-071502-adec INFO [llm] [llm.gen] done id=1 tokens=66 think_tokens=0 tps=7.56 reason=eog
+256314219.5 20261222-071502-adec INFO [tts] speak start: "Every year, it completes an orbit around our planet in just 27.3 days."
+256324843.1 20261222-071502-adec INFO [pipeline] [turn] end reason=complete rev=1
+256326204.4 20261222-071502-adec INFO [thermal] [thermal] state=critical fps=15 nctx=1024 src=forced system=nominal maxTokens=48 threads=1 serial=true cooldown_ms=4000 vad=true
+256327362.4 20261222-071502-adec INFO [pipeline] [turn] begin rev=2
+256327367.3 20261222-071502-adec INFO [pipeline] [thermal] cooldown ms=1476 state=critical
+256328847.5 20261222-071502-adec INFO [llm] [thermal] llm turn maxTokens=48 threads=1
+256330686.0 20261222-071502-adec INFO [tts] speak start: "Mars is a dusty red planet,"
+256332121.7 20261222-071502-adec INFO [tts] speak start: "making it the second-largest planet in our solar system."
+256332143.3 20261222-071502-adec INFO [pipeline] [thermal] llm held for speech waited_ms=1218 lead_s=1.2 queued=0
+256334849.1 20261222-071502-adec INFO [tts] speak start: "It has a very thin atmosphere that traps heat,"
+256334876.5 20261222-071502-adec INFO [pipeline] [thermal] llm held for speech waited_ms=1477 lead_s=2.0 queued=0
+256336860.8 20261222-071502-adec INFO [tts] speak start: "causing its surface to freeze during the night."
+256336879.4 20261222-071502-adec INFO [pipeline] [thermal] llm held for speech waited_ms=1724 lead_s=2.9 queued=0
+256336879.7 20261222-071502-adec INFO [llm] [llm.gen] done id=2 tokens=48 think_tokens=0 tps=6.00 reason=max
+256338710.9 20261222-071502-adec INFO [tts] speak start: "Scientists think"
+256344197.9 20261222-071502-adec INFO [pipeline] [turn] end reason=complete rev=2
+256345564.3 20261222-071502-adec INFO [thermal] [thermal] state=serious fps=20 nctx=1024 src=forced system=fair maxTokens=96 threads=1 serial=true cooldown_ms=1500 vad=true
+256360637.3 20261222-071502-adec INFO [stt] [stt] vad gate on
+256360726.9 20261222-071502-adec INFO [stt] [stt] vad open preroll=1 floor=0.0009283943
+256400172.0 20261222-071502-adec INFO [thermal] [thermal] state=nominal fps=60 nctx=1024 src=cleared system=nominal maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
+256400172.1 20261222-071502-adec INFO [thermal] [thermal] vad_gate forced=true active=true
+256403906.4 20261222-071502-adec INFO [stt] [stt] vad gate on
+256405426.0 20261222-071502-adec INFO [stt] [stt] vad open preroll=2 floor=0.00046769914
+256407604.2 20261222-071502-adec INFO [stt] [stt] eou text=what is the capital of france
+256407604.5 20261222-071502-adec INFO [pipeline] [turn] begin rev=5
+256409043.2 20261222-071502-adec INFO [tts] speak start: "I'm so sorry I can't answer that!"
+256411489.7 20261222-071502-adec INFO [tts] speak start: "I don't know the capital of France, but it is Paris."
+256412112.0 20261222-071502-adec INFO [llm] [llm.gen] done id=5 tokens=48 think_tokens=0 tps=10.67 reason=eog
+256414079.9 20261222-071502-adec INFO [tts] speak start: "I hope that helps a little bit even though I am not very knowledgeable about geography."
+256420344.0 20261222-071502-adec INFO [pipeline] [turn] end reason=complete rev=5
+256422773.1 20261222-071502-adec INFO [thermal] [thermal] vad_gate forced=policy active=false
+256422807.0 20261222-071502-adec INFO [stt] [stt] vad gate off aecActive=true wanted=false
