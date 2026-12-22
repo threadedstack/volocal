@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Constants for the PocketTTS flow-matching language model TTS backend.
 public enum PocketTtsConstants {
@@ -24,6 +25,13 @@ public enum PocketTtsConstants {
 
     /// Number of Euler integration steps in flow_decoder (noise → audio code).
     public static let numLsdSteps: Int = 8
+    /// Euler steps used for the frames synthesized from now on (1...numLsdSteps). Fewer steps cost less compute per
+    /// frame; the flow head is distilled to decode in as little as one step.
+    public static var lsdSteps: Int {
+        get { lsdStepsBox.withLock { $0 } }
+        set { lsdStepsBox.withLock { $0 = min(max(newValue, 1), numLsdSteps) } }
+    }
+    private static let lsdStepsBox = OSAllocatedUnfairLock(initialState: numLsdSteps)
     /// Controls randomness in flow_decoder: scales initial noise by sqrt(temperature).
     public static let temperature: Float = 0.7
     /// flowlm_step EOS logit threshold — above this means the model is done speaking.
