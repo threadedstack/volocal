@@ -1,5 +1,6 @@
 #if DEBUG
 import AVFoundation
+import FluidAudio
 import Foundation
 import UIKit
 
@@ -90,6 +91,7 @@ enum HarnessCommands {
                                       "missingNotice": modelManager.missingNotice ?? "",
                                       "sttMissing": ModelRegistry.missingSTTFiles(in: ModelRegistry.sttDirectory),
                                       "ttsMissing": ModelRegistry.missingTTSFiles(repo: ModelRegistry.ttsRepoDirectory(base: ModelRegistry.ttsBaseDirectory)),
+                                      "ttsStateful": PocketTtsStatefulModel.isInstalled(in: ModelRegistry.ttsRepoDirectory(base: ModelRegistry.ttsBaseDirectory)),
                                       "downloads": ModelDownloader.shared.downloads.map(\.json)]
             for (type, state) in modelManager.modelStates {
                 out[type.rawValue] = String(describing: state)
@@ -853,7 +855,7 @@ enum HarnessCommands {
             let tts = pipeline.ttsManager
             return ["error": tts.error ?? "", "isSpeaking": tts.isSpeaking, "failureCount": tts.failureCount,
                     "suppressedCount": tts.suppressedCount, "inactive": tts.isInactive,
-                    "resignCount": tts.resignCount,
+                    "resignCount": tts.resignCount, "model": tts.modelKind,
                     "scenes": UIApplication.shared.connectedScenes.map { "\($0.activationState.rawValue)" },
                     "appState": ["active", "inactive", "background"][UIApplication.shared.applicationState.rawValue]] as [String: Any]
         }

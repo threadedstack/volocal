@@ -399,8 +399,13 @@ public struct PocketTtsSynthesizer {
         let constants = try await store.constants()
         let voiceData = try await store.voiceData(for: voice)
         let chunks = chunkText(text, tokenizer: constants.tokenizer)
-        let condModel = try await store.condStep()
-        let stepModel = try await store.flowlmStep()
+        let statefulFlow = await store.stateful()
+        var condModel: MLModel?
+        var stepModel: MLModel?
+        if statefulFlow == nil {
+            condModel = try await store.condStep()
+            stepModel = try await store.flowlmStep()
+        }
         let flowModel = try await store.flowDecoder()
         let mimiModel = try await store.mimiDecoder()
         let mimiInitialState = try await store.mimiInitialState()
@@ -417,6 +422,7 @@ public struct PocketTtsSynthesizer {
             chunks: chunks,
             condModel: condModel,
             stepModel: stepModel,
+            statefulFlow: statefulFlow,
             flowModel: flowModel,
             mimiModel: mimiModel,
             mimiInitialState: mimiInitialState,
@@ -457,8 +463,13 @@ public struct PocketTtsSynthesizer {
 
         let constants = try await store.constants()
         let chunks = chunkText(text, tokenizer: constants.tokenizer)
-        let condModel = try await store.condStep()
-        let stepModel = try await store.flowlmStep()
+        let statefulFlow = await store.stateful()
+        var condModel: MLModel?
+        var stepModel: MLModel?
+        if statefulFlow == nil {
+            condModel = try await store.condStep()
+            stepModel = try await store.flowlmStep()
+        }
         let flowModel = try await store.flowDecoder()
         let mimiModel = try await store.mimiDecoder()
         let mimiInitialState = try await store.mimiInitialState()
@@ -473,6 +484,7 @@ public struct PocketTtsSynthesizer {
             chunks: chunks,
             condModel: condModel,
             stepModel: stepModel,
+            statefulFlow: statefulFlow,
             flowModel: flowModel,
             mimiModel: mimiModel,
             mimiInitialState: mimiInitialState,
@@ -500,8 +512,10 @@ public struct PocketTtsSynthesizer {
         let constants: PocketTtsConstantsBundle
         let voiceData: PocketTtsVoiceData
         let chunks: [String]
-        let condModel: MLModel
-        let stepModel: MLModel
+        let condModel: MLModel?
+        let stepModel: MLModel?
+        /// The stateful FlowLM (`StatefulFlowLM`) when it replaces condModel / stepModel.
+        let statefulFlow: PocketTtsStatefulBox?
         let flowModel: MLModel
         let mimi: MimiRunner
         let bosEmb: MLMultiArray
@@ -517,8 +531,9 @@ public struct PocketTtsSynthesizer {
             constants: PocketTtsConstantsBundle,
             voiceData: PocketTtsVoiceData,
             chunks: [String],
-            condModel: MLModel,
-            stepModel: MLModel,
+            condModel: MLModel?,
+            stepModel: MLModel?,
+            statefulFlow: PocketTtsStatefulBox?,
             flowModel: MLModel,
             mimiModel: MLModel,
             mimiInitialState: MimiState,
@@ -536,6 +551,7 @@ public struct PocketTtsSynthesizer {
             self.chunks = chunks
             self.condModel = condModel
             self.stepModel = stepModel
+            self.statefulFlow = statefulFlow
             self.flowModel = flowModel
             self.mimi = MimiRunner(model: mimiModel, state: mimiInitialState)
             self.bosEmb = bosEmb
@@ -572,6 +588,12 @@ public struct PocketTtsSynthesizer {
             sequence: MLMultiArray,
             kvState: inout KVCacheState
         ) async throws -> (transformerOut: MLMultiArray, eosLogit: Float) {
+            if let flow = statefulFlow {
+                // The state is an MLState updated in place: nothing is copied in or out.
+                return try await PocketTtsSynthesizer.runStatefulStep(
+                    sequence: sequence, bosEmb: bosEmb, state: kvState, flow: flow)
+            }
+            guard let stepModel else { throw PocketTTSError.modelNotFound("PocketTTS flowlm_step model not loaded") }
             var localState = kvState
             let result = try await PocketTtsSynthesizer.runFlowLMStep(
                 sequence: sequence,
@@ -622,21 +644,35 @@ public struct PocketTtsSynthesizer {
                     let textEmbeddings = PocketTtsSynthesizer.embedTokens(
                         tokenIds, constants: constants)
 
-                    // Compute and cache voice KV state on first chunk if not already cached
-                    if cachedVoiceKVState == nil {
-                        cachedVoiceKVState = try await PocketTtsSynthesizer.prefillVoiceKVCache(
-                            voiceData: voiceData,
-                            model: condModel
-                        )
-                        await modelStore.setVoiceKVCache(cachedVoiceKVState!, for: voiceName)
-                    }
+                    var kvState: KVCacheState
+                    if let flow = statefulFlow {
+                        // Compute and cache the voice state on first use, then clone it and prefill the text on it.
+                        if cachedVoiceKVState == nil {
+                            cachedVoiceKVState = try await PocketTtsSynthesizer.statefulPrefillVoice(
+                                voiceData: voiceData, flow: flow)
+                            await modelStore.setVoiceKVCache(cachedVoiceKVState!, for: voiceName)
+                        }
+                        kvState = try await PocketTtsSynthesizer.statefulPrefillText(
+                            voiceData: voiceData, textEmbeddings: textEmbeddings, flow: flow,
+                            cachedVoiceState: cachedVoiceKVState)
+                    } else {
+                        guard let condModel else { throw PocketTTSError.modelNotFound("PocketTTS cond_step model not loaded") }
+                        // Compute and cache voice KV state on first chunk if not already cached
+                        if cachedVoiceKVState == nil {
+                            cachedVoiceKVState = try await PocketTtsSynthesizer.prefillVoiceKVCache(
+                                voiceData: voiceData,
+                                model: condModel
+                            )
+                            await modelStore.setVoiceKVCache(cachedVoiceKVState!, for: voiceName)
+                        }
 
-                    var kvState = try await PocketTtsSynthesizer.prefillKVCache(
-                        voiceData: voiceData,
-                        textEmbeddings: textEmbeddings,
-                        model: condModel,
-                        cachedVoiceState: cachedVoiceKVState
-                    )
+                        kvState = try await PocketTtsSynthesizer.prefillKVCache(
+                            voiceData: voiceData,
+                            textEmbeddings: textEmbeddings,
+                            model: condModel,
+                            cachedVoiceState: cachedVoiceKVState
+                        )
+                    }
                     timings.prefillMs += (CFAbsoluteTimeGetCurrent() - t0) * 1000
 
                     let maxGenLen = PocketTtsSynthesizer.estimateMaxFrames(text: chunkText)
@@ -647,6 +683,7 @@ public struct PocketTtsSynthesizer {
 
                     for step in 0..<maxGenLen {
                         if Task.isCancelled { break }
+                        if statefulFlow != nil, !PocketTtsSynthesizer.statefulHasRoom(kvState) { break }   // cache full
 
                         t0 = CFAbsoluteTimeGetCurrent()
                         let (transformerOut, eosLogit) = try await flowLMStep(

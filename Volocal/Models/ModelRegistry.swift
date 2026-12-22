@@ -126,6 +126,11 @@ extension ModelRegistry {
         return out
     }
 
+    /// True when the stateful FlowLM (iOS 18+) should be fetched: this OS can run it and it is not on disk yet.
+    static func statefulTTSWanted(repo: URL, supported: Bool = PocketTtsStatefulDownloader.isSupportedOS) -> Bool {
+        supported && !PocketTtsStatefulModel.isInstalled(in: repo)
+    }
+
     static func ttsVoiceOnDisk(_ voice: String) -> Bool {
         let name = voice.filter { $0.isLetter || $0.isNumber || $0 == "_" }
         return nonEmptyFile(ttsRepoDirectory(base: ttsBaseDirectory)

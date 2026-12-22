@@ -23,6 +23,8 @@ extension PocketTtsSynthesizer {
         var spare: [MLMultiArray] = []
         /// False once CoreML refused output backings for these models (then every step allocates, as upstream).
         var reusesBuffers = true
+        /// Stateful model only: the `StatefulKV` (MLState + next free slot). `caches` / `positions` are empty then.
+        var stateful: PocketTtsStatefulBox?
     }
 
     /// Runs `model` with the state's spare caches as output backings and swaps them in. `cacheKeys` are the output

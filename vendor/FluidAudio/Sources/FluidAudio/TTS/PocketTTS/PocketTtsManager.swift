@@ -38,6 +38,11 @@ public actor PocketTtsManager {
         isInitialized
     }
 
+    /// Which FlowLM path is active: `stateful` or `legacy`.
+    public func modelKind() async -> String {
+        await modelStore.modelKind
+    }
+
     /// Initialize by downloading and loading all PocketTTS models.
     /// Pre-warms the voice KV cache for the default voice to eliminate first-call latency.
     public func initialize() async throws {

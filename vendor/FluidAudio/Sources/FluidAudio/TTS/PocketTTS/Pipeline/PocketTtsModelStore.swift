@@ -21,6 +21,9 @@ public actor PocketTtsModelStore {
     private var voiceKVCache: [String: PocketTtsSynthesizer.KVCacheState] = [:]
     private var repoDirectory: URL?
     private let directory: URL?
+    /// The stateful FlowLM (a `StatefulFlowLM`, iOS 18+) when it is on disk and loaded; then cond_step and
+    /// flowlm_step are not loaded up front.
+    private var statefulFlow: PocketTtsStatefulBox?
 
     /// - Parameter directory: Optional override for the base cache directory.
     ///   When `nil`, uses the default platform cache location.
@@ -41,7 +44,7 @@ public actor PocketTtsModelStore {
 
     /// Load all four CoreML models and the constants bundle.
     public func loadIfNeeded() async throws {
-        guard condStepModel == nil else { return }
+        guard flowDecoderModel == nil else { return }
 
         let repoDir = try await PocketTtsResourceDownloader.ensureModels(directory: directory)
         self.repoDirectory = repoDir
@@ -58,6 +61,22 @@ public actor PocketTtsModelStore {
 
         let loadStart = Date()
 
+        // The stateful model replaces cond_step + flowlm_step when it is on disk (iOS 18+); a load failure falls
+        // back to the legacy pair.
+        if #available(iOS 18.0, macOS 15.0, *),
+            !PocketTtsStatefulModel.forcedLegacy, PocketTtsStatefulModel.isInstalled(in: repoDir)
+        {
+            do {
+                // The stateful model is fp32 and runs on the CPU (the quality and speed it was verified with).
+                statefulFlow = try StatefulFlowLM(
+                    url: PocketTtsStatefulModel.modelURL(in: repoDir), computeUnits: .cpuOnly)
+                logger.info("Loaded \(PocketTtsStatefulModel.directoryName)")
+            } catch {
+                logger.warning("Stateful FlowLM failed to load (\(error.localizedDescription)); using the legacy models")
+            }
+        }
+
+        let stateful = statefulFlow != nil
         let modelFiles = [
             ModelNames.PocketTTS.condStepFile,
             ModelNames.PocketTTS.flowlmStepFile,
@@ -65,13 +84,10 @@ public actor PocketTtsModelStore {
             ModelNames.PocketTTS.mimiDecoderFile,
         ]
 
-        var loadedModels: [MLModel] = []
+        var loadedModels: [MLModel?] = []
         for (i, file) in modelFiles.enumerated() {
-            let modelURL = repoDir.appendingPathComponent(file)
-            let config = MLModelConfiguration()
-            config.computeUnits = unitsSpec[i]
-            let model = try MLModel(contentsOf: modelURL, configuration: config)
-            loadedModels.append(model)
+            if stateful && i < 2 { loadedModels.append(nil); continue }
+            loadedModels.append(try loadModel(file, in: repoDir, units: unitsSpec[i]))
             logger.info("Loaded \(file)")
         }
 
@@ -89,16 +105,34 @@ public actor PocketTtsModelStore {
         logger.info("PocketTTS constants loaded")
     }
 
-    /// The conditioning step model (KV cache prefill).
+    private func loadModel(_ file: String, in repoDir: URL, units: MLComputeUnits) throws -> MLModel {
+        let config = MLModelConfiguration()
+        config.computeUnits = units
+        return try MLModel(contentsOf: repoDir.appendingPathComponent(file), configuration: config)
+    }
+
+    /// Which FlowLM path is active: `stateful` (flowlm_stateful) or `legacy` (cond_step + flowlm_step).
+    public var modelKind: String { statefulFlow != nil ? "stateful" : "legacy" }
+
+    /// The stateful FlowLM (a `StatefulFlowLM`), nil on the legacy path.
+    func stateful() -> PocketTtsStatefulBox? { statefulFlow }
+
+    /// The conditioning step model (KV cache prefill). Loaded on first use when the stateful model replaced it.
     public func condStep() throws -> MLModel {
+        if condStepModel == nil, let repoDir = repoDirectory {
+            condStepModel = try loadModel(ModelNames.PocketTTS.condStepFile, in: repoDir, units: Self.computeUnitsSpec()[0])
+        }
         guard let model = condStepModel else {
             throw PocketTTSError.modelNotFound("PocketTTS cond_step model not loaded")
         }
         return model
     }
 
-    /// The autoregressive generation step model.
+    /// The autoregressive generation step model. Loaded on first use when the stateful model replaced it.
     public func flowlmStep() throws -> MLModel {
+        if flowlmStepModel == nil, let repoDir = repoDirectory {
+            flowlmStepModel = try loadModel(ModelNames.PocketTTS.flowlmStepFile, in: repoDir, units: Self.computeUnitsSpec()[1])
+        }
         guard let model = flowlmStepModel else {
             throw PocketTTSError.modelNotFound("PocketTTS flowlm_step model not loaded")
         }
@@ -165,6 +199,10 @@ public actor PocketTtsModelStore {
     func prewarmVoiceKVCache(for voice: String) async throws {
         guard voiceKVCache[voice] == nil else { return }
         let vd = try await voiceData(for: voice)
+        if let flow = statefulFlow {
+            voiceKVCache[voice] = try await PocketTtsSynthesizer.statefulPrefillVoice(voiceData: vd, flow: flow)
+            return
+        }
         guard let model = condStepModel else {
             throw PocketTTSError.modelNotFound("cond_step model not loaded")
         }

@@ -179,6 +179,17 @@ final class UnifiedModelManager: ObservableObject {
                 ModelRegistry.ttsBootVoice, repoDirectory: ModelRegistry.ttsRepoDirectory(base: ModelRegistry.ttsBaseDirectory))
             modelStates[.tts] = ModelRegistry.ttsComplete() ? .downloaded : .error("TTS files incomplete after download")
             logger.info("TTS models downloaded successfully")
+            // The stateful FlowLM (iOS 18+) comes with them. It is an optimisation: the legacy models already speak,
+            // so a failure here is logged and never fails the TTS download.
+            let repo = ModelRegistry.ttsRepoDirectory(base: ModelRegistry.ttsBaseDirectory)
+            if ModelRegistry.statefulTTSWanted(repo: repo) {
+                do {
+                    try await PocketTtsStatefulDownloader.ensure(repoDirectory: repo)
+                    logger.info("Stateful TTS model downloaded successfully")
+                } catch {
+                    logger.error("Stateful TTS model download failed: \(error.localizedDescription)")
+                }
+            }
         } catch {
             modelStates[.tts] = .error(error.localizedDescription)
             self.error = "TTS download failed: \(error.localizedDescription)"

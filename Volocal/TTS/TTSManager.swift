@@ -31,6 +31,8 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
     /// Last text handed to PocketTTS (harness state).
     private(set) var lastNormalized = ""
     private var engine: PocketTtsManager?
+    /// Which FlowLM path the engine loaded: `stateful`, `legacy`, or empty before the engine is up (harness state).
+    private(set) var modelKind = ""
     private var speakTask: Task<Void, Never>?
     private var hasTrackedFirstInference = false
     var metrics: SystemMetrics?
@@ -117,6 +119,8 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
             let manager = PocketTtsManager(directory: base)
             try await manager.initialize()
             self.engine = manager
+            self.modelKind = await manager.modelKind()
+            fetchStatefulModelInBackground()
 
             // The persisted voice is used only if its file is on disk; otherwise the default cached voice (S05).
             let effective = VoiceLibrary.effective(persisted: selectedVoice, onDisk: VoiceLibrary.onDisk())
@@ -130,6 +134,22 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
             logger.info("TTS warmup done")
         } catch {
             self.error = "TTS init failed: \(error.localizedDescription)"
+        }
+    }
+
+    /// The stateful FlowLM is fetched in the background on an install that has the legacy models only (iOS 18+,
+    /// online, not on cellular). Never blocks boot or speech, never required; the next TTS load picks it up.
+    private func fetchStatefulModelInBackground() {
+        let repo = ModelRegistry.ttsRepoDirectory(base: ModelRegistry.ttsBaseDirectory)
+        guard ModelRegistry.statefulTTSWanted(repo: repo), !NetworkGate.shared.isExpensive,
+              (try? NetworkGate.allow(.download)) != nil else { return }
+        Task.detached(priority: .background) {
+            do {
+                try await PocketTtsStatefulDownloader.ensure(repoDirectory: repo)
+                logger.info("[tts] stateful model downloaded: used from the next TTS load")
+            } catch {
+                logger.info("[tts] stateful model download failed: \(error.localizedDescription)")
+            }
         }
     }
 
@@ -149,7 +169,8 @@ final class TTSManager: ObservableObject, SegmentSpeaker {
         let stream = try await engine.synthesizeStreaming(text: "Hi", voice: voice)
         for try await _ in stream { break }   // one frame is enough
         loadedVoices.insert(voice)
-        logger.info("[tts] voice=\(voice) loaded ms=\(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000)) cu=\(UserDefaults.standard.string(forKey: "tts.cu") ?? "cpu")")
+        let kind = await engine.modelKind()
+        logger.info("[tts] voice=\(voice) loaded ms=\(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000)) cu=\(UserDefaults.standard.string(forKey: "tts.cu") ?? "cpu") model=\(kind)")
     }
 
     /// Downloads one voice file (explicit request only). Unknown names are rejected before any network use.
