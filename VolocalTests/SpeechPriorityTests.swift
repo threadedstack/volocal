@@ -8,9 +8,16 @@ import XCTest
 final class SpeechPriorityTests: XCTestCase {
     func testLLMYieldsOnlyWhileSynthesisHasWorkAndTheQueuedAudioIsShort() {
         let y = SpeechPriority.llmShouldYield
-        XCTAssertTrue(y(true, 1.0))
-        XCTAssertFalse(y(false, 1.0), "synthesis has nothing to do: the LLM decodes the next sentence")
-        XCTAssertFalse(y(true, SpeechPriority.comfortLead + 0.1), "enough audio queued to cover decode steps")
+        XCTAssertTrue(y(true, 1.0, true))
+        XCTAssertFalse(y(false, 1.0, true), "no sentence waiting behind synthesis: the LLM decodes to stay one sentence ahead")
+        XCTAssertFalse(y(true, SpeechPriority.comfortLead + 0.1, true), "enough audio queued to cover decode steps")
+        XCTAssertFalse(y(true, 1.0, false), "synthesis faster than real time: no need to yield")
+    }
+
+    func testContendedWhenThermalSerializesOrSynthesisIsSlowerThanRealTimeWhileDecoding() {
+        XCTAssertTrue(SpeechPriority.speechIsContended(serializeAtThermalLevel: true, rateBusy: 1.4))
+        XCTAssertTrue(SpeechPriority.speechIsContended(serializeAtThermalLevel: false, rateBusy: 0.6))
+        XCTAssertFalse(SpeechPriority.speechIsContended(serializeAtThermalLevel: false, rateBusy: 1.2))
     }
 
     func testWaitReturnsAtOnceWhenNotBehindAndReleasesWhenSynthesisCatchesUp() async {
@@ -81,11 +88,11 @@ final class SpeechPriorityTests: XCTestCase {
         let speaker = FakeSpeaker()
         let p = VoicePipeline()
         p.speechOverride = speaker
+        ThermalGovernor.shared.force(.serious)
+        defer { ThermalGovernor.shared.force(nil) }
         XCTAssertFalse(p.llmShouldYieldToSpeech(), "nothing to synthesize")
         speaker.isSynthesizing = true
-        XCTAssertTrue(p.llmShouldYieldToSpeech(), "a sentence in synthesis and no audio queued: the LLM waits its turn")
-        speaker.queuedLeadSeconds = SpeechPriority.comfortLead + 1
-        XCTAssertFalse(p.llmShouldYieldToSpeech(), "enough audio queued: the LLM decodes alongside")
+        XCTAssertFalse(p.llmShouldYieldToSpeech(), "one sentence in synthesis, none waiting: the LLM keeps a sentence ahead")
     }
 
     func testSynthesisStepsFollowTheMeasuredSpeed() {

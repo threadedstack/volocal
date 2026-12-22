@@ -3,8 +3,10 @@ import Foundation
 /// Scheduling rules that keep speech flowing when synthesis is not faster than real time (a warm phone).
 ///
 /// Why: the LLM decodes far faster than speech is spoken, and its decode steps compete with CoreML synthesis for the
-/// SoC. So the LLM decodes while synthesis has nothing to do (the first sentence, and each time the text runs out) and
-/// whenever enough audio is queued to cover its decode steps; otherwise it waits for synthesis.
+/// CPU/SoC. Synthesis is slower while it decodes (rateBusy < rateIdle), and once synthesis is slower than real time
+/// every second of decode time becomes a second of silence for the listener. So whenever a sentence is already
+/// waiting behind the one in synthesis and the audio queued is short, the LLM waits. It decodes until it is one
+/// sentence ahead (synthesis never idles for text) and whenever the queue holds enough audio to cover decode steps.
 enum SpeechPriority {
     /// Queued audio (playback seconds) that covers LLM work done while synthesis is idle.
     static let comfortLead = 6.0
@@ -12,11 +14,15 @@ enum SpeechPriority {
     static let maxYieldSeconds = 20.0
     static let pollMs = 40
 
-    /// True when the LLM must pause before decoding the next token: synthesis has a sentence in work or waiting and
-    /// the audio queued is short. Decoding and synthesis slow each other down far more than they gain by overlapping
-    /// (measured on the iPhone 13 Pro Max: 15 -> 3.5 tokens/s and 1.3 -> 0.8x real time), so they take turns.
-    static func llmShouldYield(speechHasWork: Bool, leadSeconds: Double) -> Bool {
-        speechHasWork && leadSeconds < comfortLead
+    /// Synthesis of a clause is slower than real time while the LLM decodes (or the phone is thermally limited):
+    /// the only case where decoding costs the listener anything.
+    static func speechIsContended(serializeAtThermalLevel: Bool, rateBusy: Double) -> Bool {
+        serializeAtThermalLevel || rateBusy < 1.0
+    }
+
+    /// True when the LLM must pause before decoding the next token.
+    static func llmShouldYield(sentenceWaiting: Bool, leadSeconds: Double, contended: Bool) -> Bool {
+        contended && sentenceWaiting && leadSeconds < comfortLead
     }
 
     /// Waits while `shouldYield()` holds (polling), at most `maxYieldSeconds`. Returns the seconds waited.
