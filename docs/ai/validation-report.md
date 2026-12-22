@@ -79,7 +79,7 @@ Extra: `au03.sh` (long TTS reply without stutter; fp) and `StatefulTTSTests` (fp
 ## Open
 
 - The final run did not repeat the spoken turns and the voice interruption: people were talking in the room, and an open microphone transcribed them. Both were last proven on the iPhone in the A02b run of 2026-12-22 (`validation/a02b.sh`).
-- After a typed turn the pipeline state reads `listening` while speech recognition is off (`stt.listening` false) and iOS shows the microphone indicator. Not investigated.
+- After a harness-typed turn the pipeline state reads `listening` while speech recognition is off: the debug hook `debugInjectUtterance` starts the turn tracker without the microphone path. Only the harness reaches this; the app's own entry (`toggleListening`) starts recognition first.
 - The final run's screenshot shows the thermal pill ("Cooling 20 fps"): the phone was warm from the preceding runs.
 - P4-10 (Unicode and thinking) has no `validation/<name>.sh`. A03 and A04 have XCTest passes and harness evidence only.
 - The plan names `build/evidence/phase4/` for scenario evidence. No Phase 4 directory exists; the evidence is the per-item folders above.
