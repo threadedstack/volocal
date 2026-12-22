@@ -82,7 +82,7 @@ final class AudioBridge: @unchecked Sendable {
     // MARK: Pool (rebuilt on every tap install)
 
     /// Seconds of audio per chunk handed to STT (4080 frames at 48 kHz). The old 4096-frame tap delivered ~85 ms
-    /// chunks, so `.bufferingNewest(8)` rode out ~680 ms of consumer stall; keeping the chunk size keeps that.
+    /// chunks, so the stream rode out ~680 ms of consumer stall; `STTManager.streamCapacity` now carries ~2.7 s of it.
     static let defaultSTTChunkSeconds = 0.085
     var sttChunkSeconds = AudioBridge.defaultSTTChunkSeconds
 
@@ -396,6 +396,7 @@ final class SharedAudioEngine: ObservableObject {
             self.engine = eng
             self.timePitch = tp
             self.playerNode = player
+            player.volume = playbackGain
 
             installObserversIfNeeded()
             guard restartEngine(reason: "start", countsAsRestart: false) else {
@@ -408,7 +409,38 @@ final class SharedAudioEngine: ObservableObject {
         }
     }
 
+    /// Playback gain (0...1) applied on the player node, i.e. upstream of the output tap and the AEC reference, so the
+    /// level meter and the canceller see exactly what is heard. 1 = normal.
+    private(set) var playbackGain: Float = 1
+    private var gainRamp: Task<Void, Never>?
+
+    /// Ramps the playback gain to `target` over `rampMs` (0 = immediately). Used to duck the assistant while the user
+    /// speaks over it (A02b) and to restore it when no interruption follows.
+    func setPlaybackGain(_ target: Float, rampMs: Double) {
+        gainRamp?.cancel()
+        gainRamp = nil
+        let to = min(max(target, 0), 1)
+        let from = playbackGain
+        guard rampMs > 0, from != to else {
+            playbackGain = to
+            playerNode?.volume = to
+            return
+        }
+        let steps = max(Int(rampMs / 15), 1)
+        gainRamp = Task { [weak self] in
+            for i in 1...steps {
+                try? await Task.sleep(for: .milliseconds(rampMs / Double(steps)))
+                guard let self, !Task.isCancelled else { return }
+                let g = from + (to - from) * Float(i) / Float(steps)
+                self.playbackGain = g
+                self.playerNode?.volume = g
+            }
+        }
+    }
+
     func stop() {
+        gainRamp?.cancel()
+        gainRamp = nil
         endInputCapture()
         intervalLogTask?.cancel()
         restartDebounce?.cancel()

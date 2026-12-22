@@ -30,6 +30,22 @@ final class STTManager: ObservableObject {
     var wordCriterion = SpeechWordCriterion()
     private var hasSeenFirstPartial = false
 
+    /// Words of the utterance in progress that were heard before near-end speech began (the assistant's own echo the
+    /// recogniser had already decoded). The barge-in word criterion and the next user turn use only what follows.
+    /// Set by the pipeline at the onset, cleared when the utterance ends (`handleUtterance`) or listening starts.
+    var echoPrefix = ""
+
+    /// `text` without the leading words it shares with `echoPrefix` (case-insensitive word match).
+    nonisolated static func strip(_ text: String, prefix: String) -> String {
+        guard !prefix.isEmpty else { return text }
+        let p = prefix.split(separator: " "), t = text.split(separator: " ")
+        var n = 0
+        while n < p.count, n < t.count, p[n].lowercased() == t[n].lowercased() { n += 1 }
+        return t[n...].joined(separator: " ")
+    }
+    /// The current partial without the echo prefix.
+    var partialSinceOnset: String { Self.strip(partialResult, prefix: echoPrefix) }
+
     /// Shared audio engine — injected by VoicePipeline
     weak var sharedAudio: SharedAudioEngine?
 
@@ -45,7 +61,7 @@ final class STTManager: ObservableObject {
     private var isStopping = false
 
     /// Serial stream for backpressure — prevents unbounded Task spawning per audio buffer.
-    /// Lossy (`.bufferingNewest(8)`): control markers never travel in it, see `ASRResetControl`.
+    /// Lossy (`.bufferingNewest(streamCapacity)`): control markers never travel in it, see `ASRResetControl`.
     private var bufferContinuation: AsyncStream<PooledAudio>.Continuation?
     private var processingTask: Task<Void, Never>?
     /// EOU/reset flags owned by the processing task (R3-11): the reset is applied by the task itself right
@@ -54,6 +70,10 @@ final class STTManager: ObservableObject {
 
     /// X04: energy-VAD gate control (shared flag from the ThermalGovernor) and the duty-cycle statistics.
     let vad = VADGateControl(flag: ThermalGovernor.shared.vadGateFlag, aecFlag: ThermalGovernor.shared.aecActiveFlag)
+
+    /// Chunks (85 ms each) the audio stream keeps when the ASR lags: ~2.7 s. Barge-in speech must never be the audio
+    /// that gets discarded while the LLM and the synthesiser load the phone; 8 (680 ms) was too short for that.
+    static let streamCapacity = 32
 
     init() {}
 
@@ -124,12 +144,12 @@ final class STTManager: ObservableObject {
 
     /// One partial transcript: first-partial callback once per utterance, then the barge-in word criterion.
     func handlePartial(_ text: String, now: Double) {
-        let words = text.split(separator: " ").count
-        if !hasSeenFirstPartial, words >= 1 {
+        if !hasSeenFirstPartial, !text.isEmpty {
             hasSeenFirstPartial = true
             onFirstPartial?()
         }
         guard !hasFiredSpeechDetected else { return }
+        let words = Self.strip(text, prefix: echoPrefix).split(separator: " ").count
         if wordCriterion.update(words: words, now: now) {
             if onSpeechDetected?() ?? true { hasFiredSpeechDetected = true }
         }
@@ -153,14 +173,14 @@ final class STTManager: ObservableObject {
 
         // Set up serial AsyncStream for backpressure
         let (stream, continuation) = AsyncStream.makeStream(
-            of: PooledAudio.self, bufferingPolicy: .bufferingNewest(8)
+            of: PooledAudio.self, bufferingPolicy: .bufferingNewest(Self.streamCapacity)
         )
         self.bufferContinuation = continuation
 
         let adapter = EouAsrAdapter(manager: asrManager!)
         let control = resetControl
         let vadControl = vad
-        processingTask = Task { [weak self] in
+        processingTask = Task(priority: .userInitiated) { [weak self] in
             await ASRLoop.run(
                 stream: stream, asr: adapter, control: control,
                 onReset: { lag in logger.info("[stt] reset applied lag_ms=\(String(format: "%.1f", lag))") },
@@ -182,6 +202,7 @@ final class STTManager: ObservableObject {
         partialResult = ""
         hasFiredSpeechDetected = false
         hasSeenFirstPartial = false
+        echoPrefix = ""
         wordCriterion.reset()
         error = nil
         logger.info("STT listening started")
