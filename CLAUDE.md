@@ -21,6 +21,7 @@
 - Test device: **iPhone 13 Pro Max (iPhone14,3, 6 GB RAM)**, connected & paired (`xcrun devicectl list devices`). Physical device required for anything using the models or hardware (no ANE in Simulator); see the Simulator vs iPhone split.
 - Tools: Xcode, XcodeGen (`brew install xcodegen`), fastlane via Bundler, Tailscale CLI at `/usr/local/bin/tailscale`.
 - Regenerate project after changing `project.yml`: `xcodegen generate`.
+- Debug harness commands are registered in `Volocal/Debug/HarnessCommands*.swift` (`h.register("<name>")`, one file per area); run one with `scripts/device.sh cmd <name> '<json>'`.
 
 ## Constraints carried from base spec
 - No WKWebView; face is pure SwiftUI `Canvas`/`TimelineView`, no per-frame heap allocations.
