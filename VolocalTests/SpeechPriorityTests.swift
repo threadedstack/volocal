@@ -8,16 +8,9 @@ import XCTest
 final class SpeechPriorityTests: XCTestCase {
     func testLLMYieldsOnlyWhileSynthesisHasWorkAndTheQueuedAudioIsShort() {
         let y = SpeechPriority.llmShouldYield
-        XCTAssertTrue(y(true, 1.0, true))
-        XCTAssertFalse(y(false, 1.0, true), "no sentence waiting behind synthesis: the LLM decodes to stay one sentence ahead")
-        XCTAssertFalse(y(true, SpeechPriority.comfortLead + 0.1, true), "enough audio queued to cover decode steps")
-        XCTAssertFalse(y(true, 1.0, false), "synthesis faster than real time: no need to yield")
-    }
-
-    func testContendedWhenThermalSerializesOrSynthesisIsSlowerThanRealTimeWhileDecoding() {
-        XCTAssertTrue(SpeechPriority.speechIsContended(serializeAtThermalLevel: true, rateBusy: 1.4))
-        XCTAssertTrue(SpeechPriority.speechIsContended(serializeAtThermalLevel: false, rateBusy: 0.6))
-        XCTAssertFalse(SpeechPriority.speechIsContended(serializeAtThermalLevel: false, rateBusy: 1.2))
+        XCTAssertTrue(y(true, 1.0))
+        XCTAssertFalse(y(false, 1.0), "synthesis has nothing to do: the LLM decodes the next sentence")
+        XCTAssertFalse(y(true, SpeechPriority.comfortLead + 0.1), "enough audio queued to cover decode steps")
     }
 
     func testWaitReturnsAtOnceWhenNotBehindAndReleasesWhenSynthesisCatchesUp() async {
@@ -88,11 +81,22 @@ final class SpeechPriorityTests: XCTestCase {
         let speaker = FakeSpeaker()
         let p = VoicePipeline()
         p.speechOverride = speaker
-        ThermalGovernor.shared.force(.serious)
-        defer { ThermalGovernor.shared.force(nil) }
         XCTAssertFalse(p.llmShouldYieldToSpeech(), "nothing to synthesize")
         speaker.isSynthesizing = true
-        XCTAssertFalse(p.llmShouldYieldToSpeech(), "one sentence in synthesis, none waiting: the LLM keeps a sentence ahead")
+        XCTAssertTrue(p.llmShouldYieldToSpeech(), "a sentence in synthesis and no audio queued: the LLM waits its turn")
+        speaker.queuedLeadSeconds = SpeechPriority.comfortLead + 1
+        XCTAssertFalse(p.llmShouldYieldToSpeech(), "enough audio queued: the LLM decodes alongside")
+    }
+
+    func testSynthesisStepsFollowTheMeasuredSpeed() {
+        let n = { SpeechPriority.synthesisSteps(current: $0, rate: $1, full: 8) }
+        XCTAssertEqual(n(8, 1.3), 8, "faster than real time: full quality")
+        XCTAssertEqual(n(8, 0.95), 4, "behind playback: half the steps")
+        XCTAssertEqual(n(8, 0.5), 2, "far behind: a quarter")
+        XCTAssertEqual(n(1, 0.5), 1, "never below one step")
+        XCTAssertEqual(n(4, 1.5), 4, "no margin for double the work: stay")
+        XCTAssertEqual(n(4, 2.2), 8, "enough margin: steps come back")
+        XCTAssertEqual(n(8, 3.0), 8)
     }
 
     func testSynthesisStepsFollowTheMeasuredSpeed() {
