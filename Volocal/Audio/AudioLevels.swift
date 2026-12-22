@@ -176,6 +176,14 @@ final class AudioLevels: @unchecked Sendable {
                         at now: Double = CFAbsoluteTimeGetCurrent()) -> (above: Int, buckets: Int) {
         state.withLock { $0.inputPeaks.alignedRun(against: $0.outputPeaks, window: window, hold: hold, margin: margin, floor: floor, at: now) }
     }
+    /// Echo-return sample (see `EchoReturnEstimator`): the newest complete mic bucket and the output held before it.
+    func echoSample(hold: Double, at now: Double = CFAbsoluteTimeGetCurrent()) -> (bucket: Int, input: Float, output: Float)? {
+        state.withLock { s in
+            guard let last = s.inputPeaks.lastCompleteBucket(at: now) else { return nil }
+            let held = s.outputPeaks.peak(window: hold, at: (Double(last.bucket) + 0.5) * PeakHoldRing.bucketSeconds)
+            return (last.bucket, last.level, held)
+        }
+    }
     var snapshot: Snapshot { state.withLock { $0.snap } }
 
     /// Wall-clock gap between consecutive tap callbacks.

@@ -407,6 +407,10 @@ final class VoicePipeline: ObservableObject {
         }
         let anchor = max(sharedAudio.lastSpeechStartAt, sharedAudio.lastRestartAt)
         if anchor > 0, (now - anchor) * 1000 < cfg.graceMs { return }
+        if sharedAudio.lastRestartAt != echoReturnRestartAt { echoReturn.reset(); echoReturnRestartAt = sharedAudio.lastRestartAt }
+        if !nearEnd.ducked, let e = sharedAudio.bridge.levels.echoSample(hold: cfg.outputWindowMs / 1000, at: now) {
+            echoReturn.record(bucket: e.bucket, input: e.input, output: e.output)
+        }
         let run = sharedAudio.bridge.levels.alignedNearEnd(window: cfg.nearEndMs / 1000, hold: cfg.outputWindowMs / 1000,
                                                            margin: cfg.margin, floor: cfg.inputFloor, at: now)
         switch nearEnd.update(above: run.above, buckets: run.buckets, now: now, config: cfg) {
@@ -433,7 +437,15 @@ final class VoicePipeline: ObservableObject {
 
     // MARK: - Barge-in gate (A02b)
 
-    private var gate: BargeGate { BargeGate(config: SettingsStore.shared.audio.bargeConfig) }
+    /// The configured gate, its margin taken above the echo measured at the mic (`EchoReturnEstimator`).
+    private var gate: BargeGate {
+        var cfg = SettingsStore.shared.audio.bargeConfig
+        cfg.margin = echoReturn.gateMargin(cfg.margin)
+        return BargeGate(config: cfg)
+    }
+    private var echoReturn = EchoReturnEstimator()
+    private var echoReturnRestartAt: CFAbsoluteTime = 0
+    var echoReturnLevel: Float? { echoReturn.value }
 
     /// First partial of an utterance: remember whether the assistant was (or just had been) speaking.
     private func noteFirstPartial() {

@@ -65,6 +65,13 @@ struct PeakHoldRing: Equatable {
         return (above, span + 1)
     }
 
+    /// The newest complete bucket (the one before `now`'s): its index and level, nil when nothing was recorded in it.
+    func lastCompleteBucket(at now: Double) -> (bucket: Int, level: Float)? {
+        let b = Int((now / Self.bucketSeconds).rounded(.down)) - 1
+        let i = Self.slot(b)
+        return stamp[i] == b ? (b, peak[i]) : nil
+    }
+
     /// Maximum recorded value in `[now - window, now]`.
     func peak(window: Double, at now: Double) -> Float {
         let hi = Int((now / Self.bucketSeconds).rounded(.down))
@@ -139,6 +146,56 @@ struct NearEndDetector: Equatable {
         }
         return .none
     }
+}
+
+/// Echo return of the speaker-to-mic path on the level map (A02b): how far under the played level the assistant's own
+/// voice arrives at the post-AEC mic, measured while it speaks. The gate compares the mic with the echo that is
+/// actually expected there (`output + echoReturn`), so with a working canceller (echo far under the output) a voice at
+/// normal level clears it over continuous playback, and a leaking echo raises the gate by as much as it leaks.
+/// Fixed-size ring plus histogram: recording and reading never allocate.
+struct EchoReturnEstimator: Equatable {
+    static let capacity = 120          // 3 s of 25 ms buckets
+    static let minSamples = 20
+    /// Quieter output says nothing about the echo path.
+    static let minOutput: Float = 0.3
+    private static let bins = 41       // input - output over -1...0 in 0.025 steps
+
+    private var ring = [UInt8](repeating: 0, count: EchoReturnEstimator.capacity)
+    private var hist = [Int](repeating: 0, count: EchoReturnEstimator.bins)
+    private var count = 0
+    private var next = 0
+    private var lastBucket = Int.min
+
+    mutating func reset() { self = EchoReturnEstimator() }
+
+    /// One mic bucket with the output peak-held before it (see `PeakHoldRing.alignedPeak`); a bucket counts once.
+    mutating func record(bucket: Int, input: Float, output: Float) {
+        guard bucket != lastBucket, output >= Self.minOutput else { return }
+        lastBucket = bucket
+        let d = min(max(input - output, -1), 0)
+        let bin = UInt8(((d + 1) * Float(Self.bins - 1)).rounded())
+        if count == Self.capacity { hist[Int(ring[next])] -= 1 } else { count += 1 }
+        ring[next] = bin
+        hist[Int(bin)] += 1
+        next = (next + 1) % Self.capacity
+    }
+
+    /// Median of `input - output` (-1...0): a voice starting over the playback does not move it before the gate has
+    /// heard it. Nil until `minSamples` buckets were measured.
+    var value: Float? {
+        guard count >= Self.minSamples else { return nil }
+        let target = (count + 1) / 2
+        var seen = 0
+        for i in 0..<Self.bins {
+            seen += hist[i]
+            if seen >= target { return Float(i) / Float(Self.bins - 1) - 1 }
+        }
+        return 0
+    }
+
+    /// The margin for the aligned comparisons (`output - gateMargin`): `margin` above the expected echo. Without a
+    /// measurement the echo is taken to arrive `2 * margin` under the output, which is `margin` itself.
+    func gateMargin(_ margin: Float) -> Float { value.map { -$0 - margin } ?? margin }
 }
 
 /// Word criterion over successive partial transcripts of one utterance.

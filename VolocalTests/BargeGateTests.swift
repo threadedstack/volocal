@@ -270,6 +270,31 @@ final class BargeGateTests: XCTestCase {
         XCTAssertTrue(NearEndDetector.isNearEnd(above: v.above, buckets: v.buckets), "a voice at 0.85 clears it")
     }
 
+    func testEchoReturnLowersTheGateToTheMeasuredEchoAndRaisesItForALeak() {
+        var est = EchoReturnEstimator(); let cfg = BargeGateConfig()
+        XCTAssertNil(est.value)
+        XCTAssertEqual(est.gateMargin(cfg.margin), cfg.margin, "no measurement: the configured margin")
+        est.record(bucket: 0, input: 0, output: 0.1)
+        est.record(bucket: 1, input: 0, output: 0.9); est.record(bucket: 1, input: 0.9, output: 0.9)
+        XCTAssertNil(est.value, "quiet output and a repeated bucket are not samples")
+        // Cancelled echo: the mic stays silent under 0.9 output. The gate drops to margin above that.
+        for b in 2..<60 { est.record(bucket: b, input: 0, output: 0.9) }
+        XCTAssertEqual(est.value!, -0.9, accuracy: 0.02)
+        var gate = BargeGate(config: cfg); gate.config.margin = est.gateMargin(cfg.margin)
+        XCTAssertEqual(gate.threshold(outputPeak: 0.9), cfg.inputFloor, accuracy: 0.03)
+        XCTAssertNil(gate.evaluate(aecActive: true, now: 100, lastTTSStart: 90, lastRestart: 0, inputPeak: 0.6, outputPeak: 0.9),
+                     "a voice at 0.6 over 0.9 playback interrupts once the echo is known to be cancelled")
+        // 500 ms of that voice does not move the estimate.
+        for b in 60..<80 { est.record(bucket: b, input: 0.7, output: 0.9) }
+        XCTAssertEqual(est.value!, -0.9, accuracy: 0.02)
+        // A leaking echo 0.1 under the output: the gate rises above it.
+        var leak = EchoReturnEstimator()
+        for b in 0..<60 { leak.record(bucket: b, input: 0.8, output: 0.9) }
+        gate.config.margin = leak.gateMargin(cfg.margin)
+        XCTAssertEqual(gate.threshold(outputPeak: 0.9), 0.95, accuracy: 0.02)
+        XCTAssertEqual(gate.evaluate(aecActive: true, now: 100, lastTTSStart: 90, lastRestart: 0, inputPeak: 0.8, outputPeak: 0.9), .level)
+    }
+
     func testDetectorDucksOnceHoldsWhileSpeakingAndRestoresAfterHold() {
         var d = NearEndDetector(); let cfg = BargeGateConfig()
         XCTAssertEqual(d.update(above: 1, buckets: 7, now: 10, config: cfg), .none, "a blip is not speech")

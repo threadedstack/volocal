@@ -209,7 +209,7 @@ enum HarnessCommands {
                 "sinceTTSStartMs": a.lastSpeechStartAt > 0 ? (now - a.lastSpeechStartAt) * 1000 : NSNull(),
                 "sinceRestartMs": a.lastRestartAt > 0 ? (now - a.lastRestartAt) * 1000 : NSNull(),
                 "playerTapInstalled": a.isPlayerTapInstalled, "aecActive": a.aecActive,
-                "noUserExpected": p.noUserExpected,
+                "noUserExpected": p.noUserExpected, "echoReturn": p.echoReturnLevel.map { $0 as Any } ?? NSNull(),
                 "config": ["minWords": cfg.minWords, "inputFloor": cfg.inputFloor, "margin": cfg.margin, "graceMs": cfg.graceMs,
                            "outputWindowMs": cfg.outputWindowMs, "inputWindowMs": cfg.inputWindowMs],
             ] as [String: Any]
