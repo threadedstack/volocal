@@ -15,6 +15,24 @@ final class FaceHomeState: ObservableObject {
     }
 }
 
+/// F08: the room beside the face in landscape, read once per screen. The face canvas is the whole window (it
+/// ignores the safe area); `leading` / `trailing` are the widths between the eyes of the widest mood and the safe
+/// edge on each side (`FaceLayout.sideWidth`), `height` is the safe height.
+struct FaceSides {
+    let leading: CGFloat
+    let trailing: CGFloat
+    let height: CGFloat
+
+    /// `geo` is a reader laid out inside the safe area.
+    init(_ geo: GeometryProxy) {
+        let i = geo.safeAreaInsets
+        let canvas = CGSize(width: geo.size.width + i.leading + i.trailing, height: geo.size.height + i.top + i.bottom)
+        leading = FaceLayout.sideWidth(canvas: canvas, inset: i.leading)
+        trailing = FaceLayout.sideWidth(canvas: canvas, inset: i.trailing)
+        height = geo.size.height
+    }
+}
+
 /// The app's main screen: the robot face, full screen on black, nothing else. Tapping anywhere toggles the
 /// drawer; the transcript overlay (`face.transcript`) and the metrics bar are opt-in. The status dot is the only
 /// always-on chrome and shows only when something is degraded. This view observes no pipeline text.
@@ -26,19 +44,26 @@ struct FaceHomeView: View {
     @ObservedObject private var settingsSheet = SettingsSheetState.shared
     @ObservedObject private var gallery = MoodGalleryState.shared
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
-            RobotFaceView(holder: holder)
-                .ignoresSafeArea()
-                .contentShape(Rectangle())
-                .onTapGesture { home.toggleDrawer() }
-                .harnessControl(id: "face.toggleDrawer") { home.toggleDrawer() }
-            if settings.face.transcript { TranscriptOverlay() }
-            StatusDot()
-            ThermalChip()   // X04: thermometer chip while the governor is throttling (serious/critical)
-            if home.drawerVisible { DrawerOverlay() }
+        // F08: in landscape (compact height) the transcript and the drawer sit beside the face instead of under it.
+        // Only frames and alignments change, so nothing here loses its identity when the phone is turned.
+        GeometryReader { geo in
+            let sides = verticalSizeClass == .compact ? FaceSides(geo) : nil
+            ZStack {
+                Color.black.ignoresSafeArea()
+                RobotFaceView(holder: holder)
+                    .ignoresSafeArea()
+                    .contentShape(Rectangle())
+                    .onTapGesture { home.toggleDrawer() }
+                    .harnessControl(id: "face.toggleDrawer") { home.toggleDrawer() }
+                if settings.face.transcript { TranscriptOverlay(sides: sides) }
+                StatusDot()
+                ThermalChip()   // X04: thermometer chip while the governor is throttling (serious/critical)
+                if home.drawerVisible { DrawerOverlay(sides: sides) }
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
         }
         .statusBarHidden(true)
         .sheet(isPresented: $settingsSheet.isPresented) { SettingsRootView() }
@@ -79,6 +104,7 @@ struct StatusDot: View {
             Circle()
                 .fill(color)
                 .frame(width: 10, height: 10)
+                .harnessFrame("face.statusDot")
                 .padding(18)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                 .allowsHitTesting(false)

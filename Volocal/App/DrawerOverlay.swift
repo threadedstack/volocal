@@ -9,8 +9,34 @@ struct DrawerOverlay: View {
     @ObservedObject private var models = ModelSelector.shared
     @State private var state: PipelineState = .idle
     @State private var netLabel = NetworkGate.shared.label
+    /// F08: nil in portrait (a bar along the bottom); in landscape the room beside the face (a panel on the
+    /// trailing side, the tiles 2 x 2).
+    var sides: FaceSides?
 
     var body: some View {
+        let landscape = sides != nil
+        // The panel is as tall as its content; when that is more than the screen (a long model notice in
+        // landscape) the content scrolls.
+        ScrollView {
+            panel(columns: landscape ? 2 : 4).padding(16)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(maxHeight: sides.map { $0.height - 16 } ?? .infinity)
+        .fixedSize(horizontal: false, vertical: true)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 24))
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .frame(maxWidth: sides.map { min(270, $0.trailing) } ?? .infinity)
+        .harnessFrame("drawer")
+        .padding(.horizontal, landscape ? 0 : 16)
+        .padding(.trailing, landscape ? 8 : 0)
+        .padding(.bottom, landscape ? 0 : 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: landscape ? .trailing : .bottom)
+        .transition(.opacity)
+        .onReceive(pipeline.$state) { state = $0 }
+        .onReceive(NotificationCenter.default.publisher(for: NetworkGate.didChange)) { _ in netLabel = NetworkGate.shared.label }
+    }
+
+    private func panel(columns: Int) -> some View {
         VStack(spacing: 14) {
             HStack(spacing: 14) {
                 Button { pipeline.toggleListening() } label: {
@@ -36,7 +62,7 @@ struct DrawerOverlay: View {
                 Spacer(minLength: 0)
             }
             modelRow
-            HStack(spacing: 10) {
+            ColumnGrid(columns: columns, spacing: 10) {
                 Button { settings.face.transcript.toggle() } label: {
                     tile("text.bubble", "Transcript", on: settings.face.transcript)
                 }
@@ -51,14 +77,6 @@ struct DrawerOverlay: View {
                     .harnessControl(id: "drawer.settings") { SettingsSheetState.shared.open() }
             }
         }
-        .padding(16)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 24))
-        .padding(.horizontal, 16)
-        .padding(.bottom, 12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-        .transition(.opacity)
-        .onReceive(pipeline.$state) { state = $0 }
-        .onReceive(NotificationCenter.default.publisher(for: NetworkGate.didChange)) { _ in netLabel = NetworkGate.shared.label }
     }
 
     /// D06: the active model and its load state; a failed load shows the reason with a Retry action.

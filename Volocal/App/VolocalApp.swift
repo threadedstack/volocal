@@ -61,6 +61,17 @@ struct VolocalApp: App {
         #endif
     }
 
+    /// `-VolocalScreen face|onboarding|loading` (DEBUG only): that screen with the harness running and no model
+    /// load, so its layout can be checked on any target. `-VolocalScreenError <text>` gives the loading screen
+    /// an error to show.
+    private var debugScreen: String? {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "VolocalScreen")
+        #else
+        return nil
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
             Group {
@@ -72,6 +83,19 @@ struct VolocalApp: App {
                 } else if isTestHost {
                     // Hosted unit tests: never load STT/TTS/LLM or start the harness.
                     Color.clear
+                } else if debugScreen == "face" {
+                    ContentView()
+                        .environmentObject(modelManager)
+                        .environmentObject(metrics)
+                        .environmentObject(pipeline)
+                        .overlay { MetricsOverlay().environmentObject(metrics) }
+                } else if debugScreen == "onboarding" {
+                    OnboardingView()
+                        .environmentObject(modelManager)
+                } else if debugScreen == "loading" {
+                    ModelLoadingView()
+                        .environmentObject(pipeline)
+                        .onAppear { pipeline.currentError = UserDefaults.standard.string(forKey: "VolocalScreenError") }
                 } else if !modelManager.allModelsReady {
                     OnboardingView()
                         .environmentObject(modelManager)

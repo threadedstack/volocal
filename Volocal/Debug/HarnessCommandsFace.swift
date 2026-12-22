@@ -150,6 +150,36 @@ enum HarnessCommandsFace {
             }
             return try await awaitOrientation(to, timeoutMs: (args["timeoutMs"] as? Double) ?? 5000)
         }
+        // `ui_frames`: where the views tagged `.harnessFrame(id)` are now, `[x, y, w, h]` in window coordinates. It
+        // answers once the layout has settled (two equal reads 100 ms apart, at most 3 s).
+        h.register("ui_frames") { _ in
+            var last = HarnessFrames.shared.frames
+            for _ in 0..<30 {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                let now = HarnessFrames.shared.frames
+                if now == last { break }
+                last = now
+            }
+            return HarnessFrames.shared.json
+        }
+        // `seed_history{messages: [{role: user|assistant, text}]}`: sets the conversation shown (no LLM, no speech).
+        h.register("seed_history") { args in
+            guard let list = args["messages"] as? [[String: Any]] else { throw HarnessError("seed_history needs messages: [{role, text}]") }
+            pipeline.conversationHistory = try list.map { m in
+                guard let text = m["text"] as? String, let role = m["role"] as? String, role == "user" || role == "assistant" else {
+                    throw HarnessError("each message needs role: user|assistant and text")
+                }
+                return ConversationMessage(role: role == "user" ? .user : .assistant, text: text)
+            }
+            return ["ok": true, "count": pipeline.conversationHistory.count] as [String: Any]
+        }
+        // `onboarding_scroll{to: download}`: scrolls the onboarding content to the download button (not pressed).
+        h.register("onboarding_scroll") { args in
+            guard let to = args["to"] as? String, to == "download" else { throw HarnessError("onboarding_scroll needs to: download") }
+            OnboardingScroll.shared.target = to
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            return ["ok": true, "to": to] as [String: Any]
+        }
         h.register("await_orientation") { args in
             guard let to = args["to"] as? String, to == "portrait" || to == "landscape" else { throw HarnessError("await_orientation needs to: portrait|landscape") }
             return try await awaitOrientation(to, timeoutMs: (args["timeoutMs"] as? Double) ?? 5000)

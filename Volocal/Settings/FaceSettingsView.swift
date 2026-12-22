@@ -66,6 +66,15 @@ struct FaceSettingsView: View {
 
     var body: some View {
         List {
+            Section {
+                orientationRow
+            } header: {
+                Text("Orientation")
+            } footer: {
+                Text(Self.orientationCaption).harnessFrame("face.orientation.caption")
+            }
+            .listRowBackground(Color.white.opacity(0.06))
+
             Section("Accent colour") {
                 HStack(spacing: 10) {
                     ForEach(AccentPreset.all) { p in swatch(p) }
@@ -91,15 +100,6 @@ struct FaceSettingsView: View {
                     HStack { Label("Browse every mood", systemImage: "face.smiling"); Spacer(); Image(systemName: "chevron.right").font(.footnote) }
                 }
                 .harnessControl(id: "settings.face.openGallery") { MoodGalleryState.shared.presentFromSettings() }
-            }
-            .listRowBackground(Color.white.opacity(0.06))
-
-            Section {
-                orientationRow
-            } header: {
-                Text("Orientation")
-            } footer: {
-                Text(Self.orientationCaption)
             }
             .listRowBackground(Color.white.opacity(0.06))
 

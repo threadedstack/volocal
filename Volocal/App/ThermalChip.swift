@@ -16,6 +16,7 @@ struct ThermalChip: View {
             .foregroundStyle(.white)
             .padding(.horizontal, 8).padding(.vertical, 4)
             .background(governor.level == .critical ? Color.red : Color.orange, in: Capsule())
+            .harnessFrame("thermal.chip")
             .padding(.top, 4).padding(.leading, 12)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .allowsHitTesting(false)

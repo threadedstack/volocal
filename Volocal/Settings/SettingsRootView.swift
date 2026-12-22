@@ -30,6 +30,7 @@ struct SettingsRootView: View {
         .padding(.horizontal, 16)
         .padding(.top, 18)
         .padding(.bottom, 10)
+        .harnessFrame("settings.header")
     }
 
     private var tabStrip: some View {
@@ -52,6 +53,7 @@ struct SettingsRootView: View {
         }
         .padding(.horizontal, 12)
         .padding(.bottom, 8)
+        .harnessFrame("settings.tabs")
     }
 
     @ViewBuilder private var content: some View {

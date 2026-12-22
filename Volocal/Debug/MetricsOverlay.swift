@@ -4,6 +4,7 @@ import SwiftUI
 struct MetricsOverlay: View {
     @EnvironmentObject var metrics: SystemMetrics
     @ObservedObject private var settings = SettingsStore.shared
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
         // The face screen stays clean: metrics show only when `face.metricsOverlay` is on.
@@ -23,8 +24,10 @@ struct MetricsOverlay: View {
         .padding(8)
         .background(.ultraThinMaterial)
         .clipShape(RoundedRectangle(cornerRadius: 8))
+        .harnessFrame("metrics.bar")
         .padding(.horizontal, 12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        // F08: top centre in portrait; in landscape that is the face's brow, so the bar takes the free corner.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: verticalSizeClass == .compact ? .bottomTrailing : .top)
         .allowsHitTesting(false)
     }
 

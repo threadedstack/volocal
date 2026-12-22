@@ -83,41 +83,45 @@ final class MoodGalleryState: ObservableObject {
 /// of every mood as a static mini face (drawn once, no timeline) at the chosen intensity.
 struct MoodGalleryView: View {
     @ObservedObject private var gallery = MoodGalleryState.shared
-    private let columns = 4
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
+        // F08: portrait stacks the preview over the grid; landscape (compact height) puts them side by side, the
+        // preview as tall as the screen allows and the grid six tiles wide. The same views either way.
+        let landscape = verticalSizeClass == .compact
+        let panes = landscape ? AnyLayout(HStackLayout(alignment: .top, spacing: 12)) : AnyLayout(VStackLayout(spacing: 0))
         VStack(spacing: 0) {
             header
-            RobotFaceView(holder: gallery.preview)
-                .aspectRatio(0.62, contentMode: .fit)
-                .frame(maxHeight: 250)
-                .clipShape(RoundedRectangle(cornerRadius: 16))
-                .padding(.top, 4)
-                .accessibilityIdentifier("gallery.preview")
-            Text(gallery.selected.rawValue.capitalized)
-                .font(.headline).foregroundStyle(.white)
-                .padding(.top, 8)
-                .accessibilityIdentifier("gallery.moodName")
-            intensityControl.padding(.vertical, 8)
-            ScrollView {
-                VStack(spacing: 8) {
-                    ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                        HStack(spacing: 8) {
-                            ForEach(row, id: \.self) { mood in MoodTile(mood: mood, intensity: gallery.intensity, selected: gallery.selected == mood) }
-                            ForEach(0..<(columns - row.count), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity) }
+            panes {
+                VStack(spacing: 0) {
+                    RobotFaceView(holder: gallery.preview)
+                        .aspectRatio(0.62, contentMode: .fit)
+                        .frame(maxHeight: landscape ? .infinity : 250)
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                        .harnessFrame("gallery.preview")
+                        .padding(.top, 4)
+                        .accessibilityIdentifier("gallery.preview")
+                    Text(gallery.selected.rawValue.capitalized)
+                        .font(.headline).foregroundStyle(.white)
+                        .padding(.top, 8)
+                        .accessibilityIdentifier("gallery.moodName")
+                    intensityControl.padding(.vertical, 8)
+                }
+                .frame(maxWidth: landscape ? 220 : .infinity)
+                ScrollView {
+                    ColumnGrid(columns: landscape ? 6 : 4, spacing: 8) {
+                        ForEach(Mood.allCases, id: \.self) { mood in
+                            MoodTile(mood: mood, intensity: gallery.intensity, selected: gallery.selected == mood)
                         }
                     }
+                    .padding(.horizontal, 12).padding(.bottom, 16)
                 }
-                .padding(.horizontal, 12).padding(.bottom, 16)
+                .harnessFrame("gallery.grid")
             }
         }
         .background(Color.black.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .onDisappear { gallery.stopPlaying() }
-    }
-
-    private var rows: [[Mood]] {
-        stride(from: 0, to: Mood.allCases.count, by: columns).map { Array(Mood.allCases[$0..<min($0 + columns, Mood.allCases.count)]) }
     }
 
     private var header: some View {
@@ -151,6 +155,7 @@ struct MoodGalleryView: View {
             }
         }
         .padding(.horizontal, 12)
+        .harnessFrame("gallery.intensity")
     }
 }
 
