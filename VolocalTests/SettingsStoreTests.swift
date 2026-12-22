@@ -26,6 +26,7 @@ final class SettingsStoreTests: XCTestCase {
     private func store(_ f: (file: URL, kc: Keychain)) -> SettingsStore { SettingsStore(fileURL: f.file, keychain: f.kc) }
 
     func testDefaults() {
+        XCTAssertEqual(AudioSettings().bargeConfig, BargeGateConfig(), "the settings defaults are the gate's own tuning")
         let s = store(fresh())
         XCTAssertEqual(s.llm.mode, .localOnly)
         XCTAssertEqual(s.llm.remote.baseURL, "http://100.119.72.125:8080/v1")
