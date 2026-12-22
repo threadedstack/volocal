@@ -177,6 +177,9 @@ struct BargeGate: Equatable {
     }
 
     /// `lastTTSStart`/`lastRestart` are `CFAbsoluteTime`s (0 = never).
+    /// How long before its first decoded word an utterance's audio can have begun.
+    static let utteranceLeadSeconds = 1.5
+
     func evaluate(aecActive: Bool, now: Double, lastTTSStart: Double, lastRestart: Double,
                   inputPeak: Float, outputPeak: Float) -> BargeReject? {
         guard aecActive else { return .noAEC }

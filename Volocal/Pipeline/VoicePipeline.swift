@@ -461,7 +461,11 @@ final class VoicePipeline: ObservableObject {
         let g = gate
         let now = CFAbsoluteTimeGetCurrent()
         let levels = sharedAudio.bridge.levels
-        let (inPeak, outPeak) = levels.alignedGateLevels(window: g.config.inputWindowMs / 1000, hold: g.config.outputWindowMs / 1000,
+        // The recognizer can deliver the words seconds after they were spoken (busy phone), when a fixed trailing
+        // window is already silent: the window reaches back to the start of this utterance.
+        let sinceStart = firstPartialAt > 0 ? now - firstPartialAt + BargeGate.utteranceLeadSeconds : 0
+        let window = min(max(g.config.inputWindowMs / 1000, sinceStart), PeakHoldRing.capacitySeconds - 0.1)
+        let (inPeak, outPeak) = levels.alignedGateLevels(window: window, hold: g.config.outputWindowMs / 1000,
                                                          margin: g.config.margin, floor: g.config.inputFloor, at: now)
         lastGateInput = inPeak; lastGateOutput = outPeak; lastGateThreshold = g.threshold(outputPeak: outPeak)
         var verdict = g.evaluate(aecActive: sharedAudio.aecActive, now: now, lastTTSStart: sharedAudio.lastSpeechStartAt,
