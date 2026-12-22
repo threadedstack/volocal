@@ -78,7 +78,7 @@ Extra: `au03.sh` (long TTS reply without stutter; fp) and `StatefulTTSTests` (fp
 
 ## Open
 
-- The final run did not repeat the spoken turns and the voice interruption: people were talking in the room, and an open microphone transcribed them. Both were last proven on the iPhone in the A02b run of 2026-12-22 (`validation/a02b.sh`).
+- In the spoken run the reply stopped 877 ms and 1414 ms after the interrupting voice began (the phrase "Stop. Wait. Tell me about the moon instead." has pauses between its first words). Not tuned further.
 - After a harness-typed turn the pipeline state reads `listening` while speech recognition is off: the debug hook `debugInjectUtterance` starts the turn tracker without the microphone path. Only the harness reaches this; the app's own entry (`toggleListening`) starts recognition first.
 - The final run's screenshot shows the thermal pill ("Cooling 20 fps"): the phone was warm from the preceding runs.
 - P4-10 (Unicode and thinking) has no `validation/<name>.sh`. A03 and A04 have XCTest passes and harness evidence only.
@@ -97,4 +97,5 @@ Extra: `au03.sh` (long TTS reply without stutter; fp) and `StatefulTTSTests` (fp
 - **Cold launch.** Ready (STT, LLM, TTS loaded) 14 s after launch; idle, not listening.
 - **One turn.** Typed turn "Hi! In one short sentence, how are you feeling today?" → local LLM reply "I'm feeling curious about how you're doing!" (stop reason `eog`), spoken with the stateful speech model; mood `curious:2` reached the face (`evidence/Final/face-after-turn.png`: curious eyes, question mark).
 - **Relaunch.** Ready again with the stateful speech model, idle, empty chat.
-- **Not repeated here:** spoken turns from the Mac's voice and the voice interruption (see Open).
+- **Spoken conversation (Mac voice, quiet room; counts and timings kept, no transcripts).** "What is your favourite season?" was heard, answered aloud (35 words) and the face went curious. "Tell me a long story about a lighthouse keeper." started a story; "Stop. Wait. Tell me about the moon instead." over it ducked the reply, stopped it (877 ms after the voice began) and became the next turn, answered in full.
+- **Interruption settings.** That run showed the app ducking to 0.2 over a 150 ms span: `AudioSettings` carried its own defaults over the gate's tuning. The settings defaults are now 100 ms / 0.1 (`SettingsStoreTests.testDefaults` holds them equal to `BargeGateConfig()`); repeated on the iPhone: ducked to 0.10, reply stopped (1414 ms after the voice began), the moon request answered in full.
