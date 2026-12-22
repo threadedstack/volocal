@@ -836,12 +836,8 @@ final class VoicePipeline: ObservableObject {
     /// `SpeechPriority`). Replaces the old "TTS waits for the whole reply" serialization, which delayed the first word
     /// by the full generation time and still left every later sentence to play catch-up.
     func llmShouldYieldToSpeech() -> Bool {
-        // Only a sentence waiting behind the one in synthesis makes the LLM wait: it stays one sentence ahead, so
-        // synthesis never idles for the next sentence.
-        let pending = speech.isSynthesizing && !segmentQueue.isEmpty
-        let contended = SpeechPriority.speechIsContended(serializeAtThermalLevel: thermal.policy.serializeTTSAndLLM,
-                                                         rateBusy: ttsManager.rateBusy)
-        return SpeechPriority.llmShouldYield(sentenceWaiting: pending, leadSeconds: speech.queuedLeadSeconds, contended: contended)
+        SpeechPriority.llmShouldYield(speechHasWork: speech.isSynthesizing || !segmentQueue.isEmpty,
+                                      leadSeconds: speech.queuedLeadSeconds)
     }
 
     private func processNextSegment(revision myRevision: Int) {
