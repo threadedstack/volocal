@@ -113,6 +113,10 @@ struct AudioSettings: Codable, Equatable, Sendable {
     var bargeInputFloor = 0.15
     var bargeMargin = 0.15
     var bargeGraceMs = 1000.0
+    /// Near-end speech detection and ducking (A02b): detection span, playback gain while ducked, hold before restoring.
+    var bargeNearEndMs = 150.0
+    var bargeDuckGain = 0.2
+    var bargeDuckHoldMs = 1200.0
 
     init() {}
     init(from decoder: Decoder) throws {
@@ -123,12 +127,18 @@ struct AudioSettings: Codable, Equatable, Sendable {
         bargeInputFloor = c.lenient(Double.self, .bargeInputFloor, d.bargeInputFloor)
         bargeMargin = c.lenient(Double.self, .bargeMargin, d.bargeMargin)
         bargeGraceMs = c.lenient(Double.self, .bargeGraceMs, d.bargeGraceMs)
+        bargeNearEndMs = c.lenient(Double.self, .bargeNearEndMs, d.bargeNearEndMs)
+        bargeDuckGain = c.lenient(Double.self, .bargeDuckGain, d.bargeDuckGain)
+        bargeDuckHoldMs = c.lenient(Double.self, .bargeDuckHoldMs, d.bargeDuckHoldMs)
     }
-    private enum CodingKeys: String, CodingKey { case preferredIOBufferMs, bargeMinWords, bargeInputFloor, bargeMargin, bargeGraceMs }
+    private enum CodingKeys: String, CodingKey {
+        case preferredIOBufferMs, bargeMinWords, bargeInputFloor, bargeMargin, bargeGraceMs, bargeNearEndMs, bargeDuckGain, bargeDuckHoldMs
+    }
 
     var bargeConfig: BargeGateConfig {
         var c = BargeGateConfig()
         c.minWords = bargeMinWords; c.inputFloor = Float(bargeInputFloor); c.margin = Float(bargeMargin); c.graceMs = bargeGraceMs
+        c.nearEndMs = bargeNearEndMs; c.duckGain = Float(bargeDuckGain); c.duckHoldMs = bargeDuckHoldMs
         return c
     }
 }
@@ -558,7 +568,7 @@ final class SettingsStore: ObservableObject {
         "llm.mode", "llm.localModelID", "llm.remote.baseURL", "llm.remote.modelName", "llm.remote.apiKey", "llm.remote.timeoutSeconds", "llm.remote.serverType", "llm.thinking",
         "voice.voiceName", "voice.speed", "voice.eouDebounceMs",
         "face.accentHex", "face.transcript", "face.metricsOverlay", "face.sleepAfterSec", "face.idleMotion",
-        "audio.preferredIOBufferMs", "audio.bargeMinWords", "audio.bargeInputFloor", "audio.bargeMargin", "audio.bargeGraceMs", "debug.moodPrefill", "debug.sleepScale",
+        "audio.preferredIOBufferMs", "audio.bargeMinWords", "audio.bargeInputFloor", "audio.bargeMargin", "audio.bargeGraceMs", "audio.bargeNearEndMs", "audio.bargeDuckGain", "audio.bargeDuckHoldMs", "debug.moodPrefill", "debug.sleepScale",
         "activeModelID", "activePersonaID", "templateOverrideID", "catalogRefresh",
         "samplingByModelID.<id>", "ctxByModelID.<id>",
     ]
@@ -636,6 +646,15 @@ final class SettingsStore: ObservableObject {
         case "audio.bargeGraceMs":
             let n = try num(); guard (0...10_000).contains(n) else { throw bad("0...10000") }
             audio.bargeGraceMs = n
+        case "audio.bargeNearEndMs":
+            let n = try num(); guard (50...1000).contains(n) else { throw bad("50...1000") }
+            audio.bargeNearEndMs = n
+        case "audio.bargeDuckGain":
+            let n = try num(); guard (0...1).contains(n) else { throw bad("0...1") }
+            audio.bargeDuckGain = n
+        case "audio.bargeDuckHoldMs":
+            let n = try num(); guard (100...10_000).contains(n) else { throw bad("100...10000") }
+            audio.bargeDuckHoldMs = n
         case "debug.moodPrefill": debug.moodPrefill = try bool()
         case "debug.sleepScale":
             let n = try num(); guard (1...1000).contains(n) else { throw bad("1...1000") }

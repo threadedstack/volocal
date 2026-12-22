@@ -10,7 +10,7 @@ protocol AsrProcessing: Sendable {
 }
 
 /// Control flags shared between the EOU callback, `STTManager` (MainActor) and the processing task.
-/// They never travel through the lossy `.bufferingNewest(8)` audio stream, so a lost marker can never
+/// They never travel through the lossy `.bufferingNewest` audio stream, so a lost marker can never
 /// leave the ASR latched on `eouDetected` (R3-11).
 final class ASRResetControl: @unchecked Sendable {
     private struct Flags {

@@ -249,4 +249,43 @@ final class BargeGateTests: XCTestCase {
         XCTAssertFalse(EchoGuard.isOwnWords("the storm", spoken: reply), "under 3 words is never judged")
         XCTAssertFalse(EchoGuard.isOwnWords("stop the storm", spoken: ""))
     }
+
+    // MARK: Near-end speech (ducking)
+
+    private func ring(_ pairs: [(Double, Float)]) -> PeakHoldRing {
+        var r = PeakHoldRing(); for (t, v) in pairs { r.record(v, at: t) }; return r
+    }
+
+    func testAlignedRunSeparatesEchoFromNearEnd() {
+        var out = PeakHoldRing(), echo = PeakHoldRing(), voice = PeakHoldRing()
+        for i in 0..<40 {
+            let t = 200.0 + Double(i) * 0.025
+            out.record(0.9, at: t); echo.record(0.62, at: t); voice.record(0.85, at: t)
+        }
+        let cfg = BargeGateConfig()
+        let e = echo.alignedRun(against: out, window: cfg.nearEndMs / 1000, hold: cfg.outputWindowMs / 1000, margin: cfg.margin, floor: cfg.inputFloor, at: 200.95)
+        let v = voice.alignedRun(against: out, window: cfg.nearEndMs / 1000, hold: cfg.outputWindowMs / 1000, margin: cfg.margin, floor: cfg.inputFloor, at: 200.95)
+        XCTAssertEqual(e.above, 0, "residual echo 0.62 stays under output 0.9 - margin 0.15")
+        XCTAssertFalse(NearEndDetector.isNearEnd(above: e.above, buckets: e.buckets))
+        XCTAssertTrue(NearEndDetector.isNearEnd(above: v.above, buckets: v.buckets), "a voice at 0.85 clears it")
+    }
+
+    func testDetectorDucksOnceHoldsWhileSpeakingAndRestoresAfterHold() {
+        var d = NearEndDetector(); let cfg = BargeGateConfig()
+        XCTAssertEqual(d.update(above: 1, buckets: 7, now: 10, config: cfg), .none, "a blip is not speech")
+        XCTAssertEqual(d.update(above: 6, buckets: 7, now: 10.1, config: cfg), .duck)
+        XCTAssertEqual(d.onsetAt!, 10.1 - 0.15, accuracy: 1e-9)
+        XCTAssertEqual(d.update(above: 7, buckets: 7, now: 10.5, config: cfg), .none, "already ducked")
+        XCTAssertEqual(d.update(above: 0, buckets: 7, now: 11.4, config: cfg), .none, "inside the hold")
+        XCTAssertEqual(d.update(above: 0, buckets: 7, now: 11.8, config: cfg), .restore, "1.2 s after the last near-end sample")
+        XCTAssertFalse(d.ducked)
+        XCTAssertEqual(d.update(above: 6, buckets: 7, now: 12, config: cfg), .duck, "a later voice ducks again")
+    }
+
+    func testStripRemovesEchoPrefixWords() {
+        XCTAssertEqual(STTManager.strip("it begins to rumble stop wait tell me", prefix: "it begins to rumble"), "stop wait tell me")
+        XCTAssertEqual(STTManager.strip("It Begins", prefix: "it begins"), "")
+        XCTAssertEqual(STTManager.strip("stop wait", prefix: ""), "stop wait")
+        XCTAssertEqual(STTManager.strip("the sea roars stop", prefix: "the sea calms"), "roars stop", "a revised word ends the shared prefix")
+    }
 }

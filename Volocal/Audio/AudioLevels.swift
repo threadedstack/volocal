@@ -171,6 +171,11 @@ final class AudioLevels: @unchecked Sendable {
                            at now: Double = CFAbsoluteTimeGetCurrent()) -> (input: Float, output: Float) {
         state.withLock { $0.inputPeaks.alignedPeak(against: $0.outputPeaks, window: window, hold: hold, margin: margin, floor: floor, at: now) }
     }
+    /// Near-end measure (see `PeakHoldRing.alignedRun`).
+    func alignedNearEnd(window: Double, hold: Double, margin: Float, floor: Float,
+                        at now: Double = CFAbsoluteTimeGetCurrent()) -> (above: Int, buckets: Int) {
+        state.withLock { $0.inputPeaks.alignedRun(against: $0.outputPeaks, window: window, hold: hold, margin: margin, floor: floor, at: now) }
+    }
     var snapshot: Snapshot { state.withLock { $0.snap } }
 
     /// Wall-clock gap between consecutive tap callbacks.

@@ -291,9 +291,14 @@ final class VoicePipeline: ObservableObject {
             return
         }
         tracker.startListening()
+        sttManager.echoPrefix = ""
+        startNearEndMonitor()
     }
 
     private func stopListening() {
+        nearEndTask?.cancel()
+        nearEndTask = nil
+        endNearEnd(restoreMs: 0)
         sttManager.stopListening()
         utteranceContext = nil
         cancelTurnWork()
@@ -318,7 +323,8 @@ final class VoicePipeline: ObservableObject {
     private func interrupt(_ reason: InterruptReason = .user) {
         if tracker.isTurnActive { notePhase("end:interrupted:\(reason.rawValue)") }   // before the tracker's own `listening`
         let was = tracker.interrupt()
-        cancelTurnWork()   // also drops every pending mood: an interrupted reply never changes the face afterwards
+        cancelTurnWork()
+        endNearEnd(restoreMs: 0)   // nothing is playing any more: the next reply starts at full volume   // also drops every pending mood: an interrupted reply never changes the face afterwards
         if was {
             lastTurnEndMs = FileLogSink.monotonicMs()
             logger.info("[turn] end reason=interrupted cause=\(reason.rawValue) rev=\(tracker.revision)")
@@ -373,6 +379,56 @@ final class VoicePipeline: ObservableObject {
         }
     }
 
+    // MARK: - Near-end speech (A02b)
+
+    private var nearEnd = NearEndDetector()
+    private var nearEndTask: Task<Void, Never>?
+
+    /// Polls the post-AEC mic level while the assistant speaks. Level-only, so a voice over continuous playback is
+    /// noticed (and the playback ducked) ~`nearEndMs` after it starts, whatever the recogniser is doing.
+    private func startNearEndMonitor() {
+        nearEndTask?.cancel()
+        nearEndTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(25))
+                self?.nearEndTick()
+            }
+        }
+    }
+
+    private func nearEndTick() {
+        let cfg = gate.config
+        let now = CFAbsoluteTimeGetCurrent()
+        guard tracker.isTurnActive, sharedAudio.isSpeaking, sharedAudio.aecActive else {
+            if nearEnd.ducked { endNearEnd(restoreMs: cfg.duckRestoreMs) }
+            return
+        }
+        let anchor = max(sharedAudio.lastSpeechStartAt, sharedAudio.lastRestartAt)
+        if anchor > 0, (now - anchor) * 1000 < cfg.graceMs { return }
+        let run = sharedAudio.bridge.levels.alignedNearEnd(window: cfg.nearEndMs / 1000, hold: cfg.outputWindowMs / 1000,
+                                                           margin: cfg.margin, floor: cfg.inputFloor, at: now)
+        switch nearEnd.update(above: run.above, buckets: run.buckets, now: now, config: cfg) {
+        case .duck:
+            // Words already decoded are the assistant's echo; the word criterion and the turn text start after them.
+            if utteranceContext?.startedDuringSpeech == true, utteranceContext?.gatePassed == false {
+                sttManager.echoPrefix = sttManager.partialResult
+            }
+            sharedAudio.setPlaybackGain(cfg.duckGain, rampMs: cfg.duckRampMs)
+            logger.info("[barge] near-end speech: ducked gain=\(String(format: "%.2f", cfg.duckGain)) above=\(run.above)/\(run.buckets) prefixWords=\(sttManager.echoPrefix.split(separator: " ").count)")
+        case .restore:
+            sharedAudio.setPlaybackGain(1, rampMs: cfg.duckRestoreMs)
+            logger.info("[barge] near-end speech ended unconfirmed: volume restored")
+        case .none:
+            break
+        }
+    }
+
+    /// Ends a near-end episode: playback gain back to 1 (ramped, or at once) and the detector reset.
+    private func endNearEnd(restoreMs: Double) {
+        if nearEnd.ducked || sharedAudio.playbackGain < 1 { sharedAudio.setPlaybackGain(1, rampMs: restoreMs) }
+        nearEnd.reset()
+    }
+
     // MARK: - Barge-in gate (A02b)
 
     private var gate: BargeGate { BargeGate(config: SettingsStore.shared.audio.bargeConfig) }
@@ -408,7 +464,7 @@ final class VoicePipeline: ObservableObject {
         lastGateInput = inPeak; lastGateOutput = outPeak; lastGateThreshold = g.threshold(outputPeak: outPeak)
         var verdict = g.evaluate(aecActive: sharedAudio.aecActive, now: now, lastTTSStart: sharedAudio.lastSpeechStartAt,
                                  lastRestart: sharedAudio.lastRestartAt, inputPeak: inPeak, outputPeak: outPeak)
-        if verdict == nil, wasActive, EchoGuard.isOwnWords(sttManager.partialResult, spoken: currentResponse) { verdict = .ownWords }
+        if verdict == nil, wasActive, EchoGuard.isOwnWords(sttManager.partialSinceOnset, spoken: currentResponse) { verdict = .ownWords }
         if let reason = verdict {
             gateRejects += 1
             lastGateReject = reason.rawValue
@@ -421,16 +477,31 @@ final class VoicePipeline: ObservableObject {
         guard wasActive else { return true }
         bargeIns += 1
         if noUserExpected { selfInterrupts += 1 }
+        let onset = nearEnd.onsetAt   // `interrupt` ends the near-end episode
         interrupt(.bargeIn)
-        let latency = (CFAbsoluteTimeGetCurrent() - (firstPartialAt > 0 ? firstPartialAt : now)) * 1000
+        // From when the interrupting voice began: the near-end onset, else the first partial (a continuous echo
+        // utterance's first partial is long before the user spoke).
+        let origin = onset ?? firstPartialAt
+        let latency = (CFAbsoluteTimeGetCurrent() - (origin > 0 ? origin : now)) * 1000
         lastBargeLatencyMs = latency
         logger.info("[barge] detected latency_ms=\(Int(latency)) input=\(String(format: "%.2f", inPeak)) output=\(String(format: "%.2f", outPeak)) threshold=\(String(format: "%.2f", self.lastGateThreshold)) self=\(noUserExpected)")
         return true
     }
 
     /// `fromASR`: a real end-of-utterance. The echo guard (R3-10) may drop it; injected text bypasses it.
-    private func handleUtterance(_ text: String, fromASR: Bool = false) {
+    private func handleUtterance(_ rawText: String, fromASR: Bool = false) {
+        var text = rawText
         if fromASR {
+            // Words decoded before the interrupting voice began are the assistant's echo, not part of the turn.
+            let spoken = STTManager.strip(rawText, prefix: sttManager.echoPrefix)
+            sttManager.echoPrefix = ""
+            guard !spoken.trimmingCharacters(in: .whitespaces).isEmpty else {
+                utteranceContext = nil
+                sttManager.silenceArming.setUtteranceDuringSpeech(false)
+                sttManager.resetForNextUtterance()
+                return
+            }
+            text = spoken
             let ctx = utteranceContext
             utteranceContext = nil
             sttManager.silenceArming.setUtteranceDuringSpeech(false)
