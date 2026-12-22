@@ -1,31 +1,32 @@
 {
   "cmd" : "perf_run",
-  "endMs" : 217753647.60262501,
-  "id" : "c179791054010958",
-  "launch" : "20261221-203228-e199",
+  "endMs" : 255398805.97116601,
+  "id" : "c17979481859656",
+  "launch" : "20261222-070000-7352",
   "ok" : true,
   "result" : {
-    "allocsPerFrameMax" : 25.756097560975611,
+    "allocsPerFrameMax" : 25.704545454545453,
     "baselineAllocsPerFrame" : 0,
     "config" : "Perf",
     "csv" : "harness\/outbox\/X02-perf.csv",
-    "firstTurnDoneS" : -1,
-    "footprintGrowthMB" : -1,
-    "footprintMaxMB" : 532.39432525634766,
-    "footprintStartMB" : 532.39432525634766,
-    "footprintStartToMaxMB" : 0,
+    "firstTurnDoneS" : 23.005329500010703,
+    "footprintGrowthMB" : -3.2031021118164062,
+    "footprintMaxMB" : 549.15995025634766,
+    "footprintStartMB" : 527.03495025634766,
+    "footprintStartToMaxMB" : 22.125,
     "governor" : "on",
-    "maxFrameMs" : 52.972000004956499,
+    "maxFrameMs" : 53.606791654601693,
     "maxThermal" : 2,
     "memoryWarnings" : 0,
-    "p95FrameMs" : 51.342499995371327,
-    "pass" : false,
-    "renderHz" : 20.04141943202956,
-    "renderHzP5" : 19.594896337813807,
+    "p95FrameMs" : 50.311416649492458,
+    "pass" : true,
+    "plateauBasis" : "afterFirstTurn",
+    "renderHz" : 21.826164347767413,
+    "renderHzP5" : 21.426495302019642,
     "samples" : 14,
     "seconds" : 30,
     "thresholds" : {
-      "footprintPlateau" : false,
+      "footprintPlateau" : true,
       "governorRate>=90%" : true,
       "noMemoryWarnings" : true,
       "p95<=2slots" : true,
@@ -33,7 +34,7 @@
       "thermalNotCritical" : true,
       "turns" : true
     },
-    "turns" : 2
+    "turns" : 3
   },
-  "startMs" : 217720530.162541
+  "startMs" : 255365764.13383299
 }

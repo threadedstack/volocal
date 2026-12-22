@@ -1,40 +1,28 @@
 {
  "enabled": true,
- "faceFPS": 20,
- "faceFPSIdle": 20,
+ "faceFPS": 60,
+ "faceFPSIdle": 24,
  "faceFPSSleepy": 15,
- "faceIdle": true,
+ "faceIdle": false,
  "forced": null,
- "glow": "simplified",
- "interTurnCooldownMs": 1500,
- "llmThreads": 1,
- "maxTokensCap": 96,
+ "glow": "full",
+ "interTurnCooldownMs": 0,
+ "llmThreads": null,
+ "maxTokensCap": null,
  "nctx": 1024,
  "nctxChanged": false,
- "serializeTTSAndLLM": true,
- "showGlyph": true,
- "state": "serious",
- "systemState": "serious",
+ "serializeTTSAndLLM": false,
+ "showGlyph": false,
+ "state": "nominal",
+ "systemState": "nominal",
  "transitions": [
   {
-   "atMs": 212939391.186791,
-   "fps": 20,
-   "source": "init",
-   "state": "serious"
-  },
-  {
-   "atMs": 212955976.054,
+   "atMs": 256082915.80275,
    "fps": 60,
-   "source": "forced",
+   "source": "init",
    "state": "nominal"
-  },
-  {
-   "atMs": 213147456.59675,
-   "fps": 20,
-   "source": "cleared",
-   "state": "serious"
   }
  ],
- "vadGateActive": true,
- "vadGateSTT": true
+ "vadGateActive": false,
+ "vadGateSTT": false
 }
