@@ -36,7 +36,7 @@ PY
 }
 c() { local n="$1"; shift; $D cmd "$@" > "$EV/$n.json" 2>&1; }
 st() { $D state > "$EV/$1.json" 2>&1; }
-set_() { $D cmd set_setting "{\"key\":\"$1\",\"value\":$2}" >/dev/null 2>&1; }
+set_() { $D cmd set_setting "{\"key\":\"$1\",\"value\":$2}" </dev/null >/dev/null 2>&1; }
 lock() { set_ face.orientation "\"$1\""; }
 turned() { c "$1" await_orientation "{\"to\":\"$2\",\"timeoutMs\":5000}"; }
 shot() { $D shot "$1" >/dev/null && cp "build/evidence/$1.png" "$EV/$1.png" || { echo "FAIL shot $1"; fail=1; }; }
@@ -58,7 +58,7 @@ PY
 trap restore EXIT
 
 case "${VOLOCAL_TARGET:-}" in sim) APP=build/DD-sim/Build/Products/Debug-iphonesimulator ;; *) APP=build/DerivedData/Build/Products/Debug-iphoneos ;; esac
-plutil -extract UISupportedInterfaceOrientations json -o "$EV/01-plist.json" "$APP/Volocal.app/Info.plist"
+rm -f "$EV/01-plist.json"; plutil -extract UISupportedInterfaceOrientations json -o "$EV/01-plist.json" "$APP/Volocal.app/Info.plist"
 ck 'sorted(json.load(open(ev+"/01-plist.json")))==["UIInterfaceOrientationLandscapeLeft","UIInterfaceOrientationLandscapeRight","UIInterfaceOrientationPortrait"]' "the built app declares portrait and both landscape orientations"
 
 # 1. Lock landscape: the app turns and the face fills the screen.
@@ -79,7 +79,7 @@ st 21-land; c 21-hist wait_history '{"count":3,"timeout":3}'; c 21-frames ui_fra
 lock portrait; turned 22-turn portrait; st 22-port; c 22-hist wait_history '{"count":3,"timeout":3}'; c 22-frames ui_frames
 lock landscape; turned 23-turn landscape; st 23-land; c 23-hist wait_history '{"count":3,"timeout":3}'; c 23-frames ui_frames
 ck 'ui("22-port")["orientation"]=="portrait" and ui("23-land")["orientation"]=="landscape"' "lock portrait then landscape: the app follows each"
-ck 'all((J(s)["face"]["mood"],J(s)["face"]["intensity"],J(s)["pipeline"]["state"],J(s)["ui"]["drawerVisible"])==("amazed",3,J("21-land")["pipeline"]["state"],True) for s in ("21-land","22-port","23-land")) and all(len(J(h))==3 for h in ("21-hist","22-hist","23-hist"))' "turning keeps the mood, the pipeline state, the conversation and the open drawer"
+ck 'all((J(s)["face"]["mood"],J(s)["face"]["intensity"],J(s)["pipeline"]["state"],J(s)["ui"]["drawerVisible"])==("amazed",3,J("21-land")["pipeline"]["state"],True) for s in ("21-land","22-port","23-land")) and all(isinstance(J(h),list) and len(J(h))==3 for h in ("21-hist","22-hist","23-hist"))' "turning keeps the mood, the pipeline state, the conversation and the open drawer"
 ck 'all(k in J("22-frames") and ins(J("22-frames")[k],ui("22-port")) for k in ("drawer","face.statusDot","thermal.chip","metrics.bar"))' "portrait: drawer, status dot, thermal chip and metrics bar inside the safe area"
 ck 'all(k in J("23-frames") and ins(J("23-frames")[k],ui("23-land")) for k in ("drawer","transcript","face.statusDot","thermal.chip","metrics.bar"))' "landscape: drawer, transcript, status dot, thermal chip and metrics bar inside the safe area"
 ck 'J("23-frames")["drawer"][0]>=ui("23-land")["eyeSpan"][1]-0.75 and box(J("23-frames")["transcript"])[2]<=ui("23-land")["eyeSpan"][0]+0.75' "landscape: the drawer is right of the eyes and the transcript left of them"
@@ -94,7 +94,7 @@ shot F08-landscape-settings
 c 31-tap ui_action '{"id":"face.orientation.portrait"}'; turned 31-turn portrait; st 31-state
 ck 'ui("31-state")["orientation"]=="portrait" and ui("31-state")["orientationLock"]=="portrait" and ui("31-state")["settingsPresented"]==True' "tapping Portrait turns the app with Settings still up"
 c 32-refused rotate '{"to":"landscape"}'
-ck 'json.load(open(ev+"/32-refused.json"))["ok"]==False' "locked to portrait: a turn to landscape is refused"
+ck 'json.load(open(ev+"/32-refused.json"))["ok"]==False and "orientation lock" in json.load(open(ev+"/32-refused.json"))["error"]' "locked to portrait: a turn to landscape is refused"
 st 32-state
 ck 'ui("32-state")["orientation"]=="portrait"' "locked to portrait: still portrait after the refused turn"
 lock landscape; turned 33-turn landscape; lock auto; sleep 1; st 33-state

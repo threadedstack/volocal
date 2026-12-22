@@ -22,7 +22,7 @@ PY
 }
 c() { local n="$1"; shift; $D cmd "$@" > "$EV/$n.json" 2>&1; }
 st() { $D state > "$EV/$1.json" 2>&1; }
-lock() { $D cmd set_setting "{\"key\":\"face.orientation\",\"value\":\"$1\"}" >/dev/null 2>&1; }
+lock() { $D cmd set_setting "{\"key\":\"face.orientation\",\"value\":\"$1\"}" </dev/null >/dev/null 2>&1; }
 
 CONFIG=Perf $D deploy > "$EV/p-deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
 restore() { lock auto; $D cmd rotate '{"to":"portrait"}' >/dev/null 2>&1; }
@@ -30,12 +30,13 @@ trap restore EXIT
 c p00-ready wait_ready '{"timeout":240}' 260
 lock auto; c p01-port rotate '{"to":"portrait"}'
 st p01-state; c p01-hist wait_history '{"count":0,"timeout":3}'
+ck 'J("p01-state")["ui"]["orientation"]=="portrait" and isinstance(J("p01-hist"),list)' "baseline: the real app is in portrait and its conversation can be read"
 c p02-fps-portrait fps '{"seconds":6}' 60
 
 lock landscape; c p03-turn await_orientation '{"to":"landscape","timeoutMs":5000}'
 st p03-state; c p03-hist wait_history '{"count":0,"timeout":3}'
 ck 'J("p03-state")["ui"]["orientation"]=="landscape" and J("p03-state")["ui"]["size"][0]>J("p03-state")["ui"]["size"][1]' "the real app turns to landscape"
-ck 'J("p03-state")["pipeline"]["state"]==J("p01-state")["pipeline"]["state"] and J("p03-state")["pipeline"]["isReady"]==True and len(J("p03-hist"))==len(J("p01-hist")) and J("p03-state")["ui"]["screen"]=="face" and J("p03-state")["ui"]["drawerVisible"]==False' "turning leaves the pipeline, the conversation and the face screen as they were"
+ck 'J("p03-state")["pipeline"]["state"]==J("p01-state")["pipeline"]["state"] and J("p03-state")["pipeline"]["isReady"]==True and isinstance(J("p03-hist"),list) and isinstance(J("p01-hist"),list) and len(J("p03-hist"))==len(J("p01-hist")) and J("p03-state")["ui"]["screen"]=="face" and J("p03-state")["ui"]["drawerVisible"]==False' "turning leaves the pipeline, the conversation and the face screen as they were"
 $D shot F08-app-landscape >/dev/null && cp build/evidence/F08-app-landscape.png "$EV/F08-app-landscape.png" || { echo "FAIL shot"; fail=1; }
 c p04-fps-landscape fps '{"seconds":6}' 60
 ck 'J("p04-fps-landscape")["allocsPerFrame"]<=J("p04-fps-landscape")["baselineAllocsPerFrame"]+50' "landscape face: allocations per frame within baseline+50"
