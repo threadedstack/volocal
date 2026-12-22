@@ -38,7 +38,11 @@ enum FaceExtras {
 
     /// Where an extra paints, for pixel checks (canvas points).
     static func region(_ f: Field, in size: CGSize) -> CGRect {
-        let W = size.width, cy = size.height * FaceShapes.eyeCenterY
+        let l = FaceLayout(size), W = l.W, cy = l.cy
+        return unit(f, W: W, cy: cy).offsetBy(dx: l.x0, dy: 0)
+    }
+
+    private static func unit(_ f: Field, W: CGFloat, cy: CGFloat) -> CGRect {
         switch f {
         case .tears: return CGRect(x: W * 0.05, y: cy + W * 0.15, width: W * 0.90, height: W * 0.38)
         case .blush: return CGRect(x: W * 0.05, y: cy + W * 0.12, width: W * 0.90, height: W * 0.24)
@@ -145,8 +149,9 @@ enum FaceExtras {
     }
 
     /// Draws every extra with intensity > 0. Everything is skipped when all lanes are 0. Allocation-free per frame.
-    static func draw(_ ctx: inout GraphicsContext, size: CGSize, p: ExpressionParams, base: Color, now: Double) {
-        let W = size.width, cy = size.height * FaceShapes.eyeCenterY
+    /// The context is already translated to the face column (`layout.x0`).
+    static func draw(_ ctx: inout GraphicsContext, layout: FaceLayout, p: ExpressionParams, base: Color, now: Double) {
+        let W = layout.W, cy = layout.cy
         let eyeDX = W * FaceShapes.eyeOffsetX * CGFloat(p.eyeSpacing)
         let eyeBottom = cy + W * FaceShapes.eyeBaseH * CGFloat(p.eyeH) / 2
 

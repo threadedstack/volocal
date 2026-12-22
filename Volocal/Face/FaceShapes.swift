@@ -11,11 +11,11 @@ final class FaceScratch {
     var mouth = Path()
 }
 
-/// Draws one face frame from `ExpressionParams` in a unit layout scaled to the canvas width `W`, on black.
+/// Draws one face frame from `ExpressionParams` in a unit layout scaled to the face column's width `W` (`FaceLayout`), on black.
 /// Eyes are glowing rounded rects (glow = layered fills of decreasing alpha, no live blur), lids are black quads
 /// clipped to the eye, brows are stroked lines, the mouth is a stroked or filled quad curve.
 enum FaceShapes {
-    // Layout (fractions of the canvas width W; vertical centre of the eyes is a fraction of H).
+    // Layout (fractions of the face column's width W; vertical centre of the eyes is a fraction of H on a tall canvas).
     static let eyeBaseW: CGFloat = 0.25
     static let eyeBaseH: CGFloat = 0.33
     static let eyeOffsetX: CGFloat = 0.235
@@ -24,13 +24,21 @@ enum FaceShapes {
 
     /// Eye centre line in canvas points (used by snapshot analysis as well).
     static func eyeRegion(in size: CGSize) -> CGRect {
-        let w = size.width
-        return CGRect(x: w * 0.10, y: size.height * eyeCenterY - w * 0.20, width: w * 0.80, height: w * 0.40)
+        let l = FaceLayout(size), w = l.W
+        return CGRect(x: l.x0 + w * 0.10, y: l.cy - w * 0.20, width: w * 0.80, height: w * 0.40)
+    }
+
+    /// Outer edge of the wider eye, as a fraction of `W` from the face's centre line.
+    static func eyeEdge(_ p: ExpressionParams) -> CGFloat {
+        let sx = 1 + CGFloat(p.squash)
+        let widest = CGFloat(max(p.eye(sign: 1).eyeW, p.eye(sign: -1).eyeW))
+        return eyeOffsetX * CGFloat(p.eyeSpacing) + eyeBaseW * widest * sx / 2
     }
 
     static func draw(_ ctx: inout GraphicsContext, size: CGSize, p: ExpressionParams, accent: (r: Float, g: Float, b: Float),
                      now: Double, scratch: FaceScratch, glow quality: GlowQuality = .full) {
-        let W = size.width, H = size.height
+        let layout = FaceLayout(size)
+        let W = layout.W
         scratch.bg = Path()
         scratch.bg.addRect(CGRect(origin: .zero, size: size))
         ctx.fill(scratch.bg, with: .color(.black))
@@ -41,7 +49,9 @@ enum FaceShapes {
         let base = Color(.sRGB, red: Double(r), green: Double(g), blue: Double(b), opacity: 1)
         let core = Color(.sRGB, red: Double(r + (1 - r) * 0.7), green: Double(g + (1 - g) * 0.7), blue: Double(b + (1 - b) * 0.7), opacity: 0.9)
 
-        let cy = H * eyeCenterY
+        // Everything below is in face-column coordinates: x runs 0...W from the column's left edge.
+        ctx.translateBy(x: layout.x0, y: 0)
+        let cy = layout.cy
         let t = Float(now)
         let shakeX = CGFloat(sinf(t * 53) * p.tremble) * W * 0.005
         let sx = 1 + CGFloat(p.squash), sy = 1 - CGFloat(p.squash)
@@ -140,7 +150,8 @@ enum FaceShapes {
             ctx.stroke(scratch.mouth, with: .color(base), style: StrokeStyle(lineWidth: W * 0.012, lineCap: .round))
         }
 
-        FaceExtras.draw(&ctx, size: size, p: p, base: base, now: now)
+        FaceExtras.draw(&ctx, layout: layout, p: p, base: base, now: now)
+        ctx.translateBy(x: -layout.x0, y: 0)
     }
 
 }
