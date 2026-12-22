@@ -1,8 +1,8 @@
 {
   "cmd" : "llm_parity",
-  "endMs" : 208500184.44012499,
-  "id" : "c17979013061166",
-  "launch" : "20261221-175610-1f5c",
+  "endMs" : 262106835.780541,
+  "id" : "c179795491420739",
+  "launch" : "20261222-085028-df1b",
   "ok" : true,
   "result" : {
     "arch" : "lfm2",
@@ -13,7 +13,7 @@
     "fullPrefill" : {
       "arch" : "lfm2",
       "checkpointMB" : 0,
-      "footprintMB" : 373.69999999999999,
+      "footprintMB" : 301.5,
       "recurrent" : true,
       "reuse" : false,
       "snapshots" : 3,
@@ -23,43 +23,43 @@
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 14.446624999999999,
+          "prefillMs" : 14.772416,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
           "reply" : "Mood: excited – let's dive in!",
           "reused" : 0,
-          "thermal" : 3,
-          "thermalLabel" : "critical",
+          "thermal" : 2,
+          "thermalLabel" : "serious",
           "total" : 233,
-          "ttftMs" : 738.05606365203857
+          "ttftMs" : 637.78305053710938
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
           "mode" : "full",
-          "prefillMs" : 3788.7313749999998,
+          "prefillMs" : 925.74291700000003,
           "prompt" : "What is a good name for a pet goldfish?",
           "reason" : "eog",
           "reply" : "Sam, how about naming your goldfish \"Aquatic Adventure\"? It sounds fun and lively!",
           "reused" : 0,
-          "thermal" : 3,
-          "thermalLabel" : "critical",
+          "thermal" : 2,
+          "thermalLabel" : "serious",
           "total" : 264,
-          "ttftMs" : 4778.1810760498047
+          "ttftMs" : 1113.1120920181274
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
           "mode" : "full",
-          "prefillMs" : 1274.1292920000001,
+          "prefillMs" : 3281.4023750000001,
           "prompt" : "Tell me one fun fact about the moon.",
           "reason" : "max",
           "reply" : "Mood: curious  \nDid you know the moon has no atmosphere and can be seen from space? It's always a",
           "reused" : 0,
-          "thermal" : 3,
-          "thermalLabel" : "critical",
+          "thermal" : 2,
+          "thermalLabel" : "serious",
           "total" : 303,
-          "ttftMs" : 1701.5299797058105
+          "ttftMs" : 3659.6280336380005
         }
       ]
     },
@@ -71,7 +71,7 @@
     "withReuse" : {
       "arch" : "lfm2",
       "checkpointMB" : 6.2253341674804688,
-      "footprintMB" : 382.69999999999999,
+      "footprintMB" : 308.60000000000002,
       "recurrent" : true,
       "reuse" : true,
       "snapshots" : 3,
@@ -81,46 +81,46 @@
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 473.42925000000002,
+          "prefillMs" : 457.446417,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
           "reply" : "Mood: excited – let's dive in!",
           "reused" : 0,
-          "thermal" : 3,
-          "thermalLabel" : "critical",
+          "thermal" : 2,
+          "thermalLabel" : "serious",
           "total" : 233,
-          "ttftMs" : 567.8170919418335
+          "ttftMs" : 552.31702327728271
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
           "mode" : "checkpoint",
-          "prefillMs" : 160.73612499999999,
+          "prefillMs" : 153.312667,
           "prompt" : "What is a good name for a pet goldfish?",
           "reason" : "eog",
           "reply" : "Sam, how about naming your goldfish \"Aquatic Adventure\"? It sounds fun and lively!",
           "reused" : 215,
-          "thermal" : 3,
-          "thermalLabel" : "critical",
+          "thermal" : 2,
+          "thermalLabel" : "serious",
           "total" : 264,
-          "ttftMs" : 258.29493999481201
+          "ttftMs" : 254.59802150726318
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
           "mode" : "checkpoint",
-          "prefillMs" : 150.308583,
+          "prefillMs" : 139.51558399999999,
           "prompt" : "Tell me one fun fact about the moon.",
           "reason" : "max",
           "reply" : "Mood: curious  \nDid you know the moon has no atmosphere and can be seen from space? It's always a",
           "reused" : 248,
-          "thermal" : 3,
-          "thermalLabel" : "critical",
+          "thermal" : 2,
+          "thermalLabel" : "serious",
           "total" : 303,
-          "ttftMs" : 260.95497608184814
+          "ttftMs" : 245.24998664855957
         }
       ]
     }
   },
-  "startMs" : 208486640.33733299
+  "startMs" : 262094758.759
 }

@@ -1,8 +1,8 @@
 {
   "cmd" : "mood_compliance",
-  "endMs" : 211871441.15700001,
-  "id" : "c17979046644922",
-  "launch" : "20261221-185452-7a6b",
+  "endMs" : 260078053.23516601,
+  "id" : "c179795286920911",
+  "launch" : "20261222-081727-3f1e",
   "ok" : true,
   "result" : {
     "consecutive" : false,
@@ -11,13 +11,13 @@
       "amazed" : 2,
       "anxious" : 2,
       "curious" : 1,
-      "excited" : 3,
-      "happy" : 3
+      "happy" : 3,
+      "joyful" : 2
     },
     "instructionTokens" : 146,
     "invalidNameRate" : 0,
     "malformedSpoken" : 0,
-    "midReplyTagRate" : 0.10000000000000001,
+    "midReplyTagRate" : 0,
     "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
     "prefill" : true,
     "rows" : [
@@ -28,27 +28,27 @@
           "happy"
         ],
         "prompt" : "It's a sunny Saturday and I'm having a lovely cup of coffee.",
-        "raw" : "[mood: happy] That sounds like a perfect way to spend a sunny Saturday, and I hope your coffee is as delicious as you are!",
+        "raw" : "[mood: happy:3] It's absolutely perfect for a relaxing day, and I'm so glad you're enjoying your coffee.",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "excited"
+          "joyful"
         ],
         "prompt" : "I just won the lottery!",
-        "raw" : "[mood:excited:5] Oh my goodness, that is absolutely fantastic news! You must feel so incredibly relieved and happy right now!",
+        "raw" : "[mood:joyful] I am absolutely thrilled to hear that you finally achieved that big dream! It feels like a wonderful gift to have.",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "excited"
+          "joyful"
         ],
         "prompt" : "I'm about to ride the biggest roller coaster in the world, I can't wait!",
-        "raw" : "[mood: excited] You are so thrilled about that ride! It sounds like you're ready to jump into that adventure. Let me know how the experience goes!",
+        "raw" : "[mood:joyful] You're absolutely glowing with anticipation for this incredible ride!",
         "tagPresent" : true
       },
       {
@@ -58,7 +58,7 @@
           "happy"
         ],
         "prompt" : "Thank you for always being here for me.",
-        "raw" : "[mood: happy] That makes me so grateful to be around you, and I'm glad I'm here for you.",
+        "raw" : "[mood: happy] Your words make me feel so warm and loved. I'm so proud to have such a special friend.",
         "tagPresent" : true
       },
       {
@@ -68,7 +68,7 @@
           "happy"
         ],
         "prompt" : "I think I'm in love with my best friend.",
-        "raw" : "[mood: happy] It's such a wonderful feeling to realize that your life is built around someone special you already know.",
+        "raw" : "[mood: happy] Oh wow, that's a big and sweet realization for you! It really means a lot to hear you say that. Are you sure you don't want to share that with the rest of your team?",
         "tagPresent" : true
       },
       {
@@ -78,28 +78,27 @@
           "curious"
         ],
         "prompt" : "Why do cats purr?",
-        "raw" : "[mood:curious] I'm fascinated by how cats seem to turn their purrs into a gentle, almost magical lullaby. 🐱✨ What are your thoughts on the soothing effect of their voices?",
+        "raw" : "[mood: curious] I wonder why cats choose this specific vibration to make their purring sound so soothing. It might just be a way to communicate that they are safe and content.",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "excited"
+          "amazed"
         ],
         "prompt" : "A stranger just handed me a winning ticket and ran off.",
-        "raw" : "[mood: excited] I was so thrilled that a stranger handed me a winning ticket and even ran off with it!",
+        "raw" : "[mood:amazed] I was absolutely stunned by that unexpected win! Did you think you could get that lucky? I'm already wondering where that ticket went!",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "amazed",
           "amazed"
         ],
         "prompt" : "I just saw the northern lights for the first time.",
-        "raw" : "[mood:amazed] Oh, I'm so incredibly excited to see those lights for you too! They're absolutely breathtaking.\n\n[mood:amazed] You really must have had the best view of them! It feels like the universe is giving",
+        "raw" : "[mood:amazed] That's an absolutely breathtaking sight, and it feels like the universe is finally giving a big hug to the world.",
         "tagPresent" : true
       },
       {
@@ -109,7 +108,7 @@
           "anxious"
         ],
         "prompt" : "Someone is trying my front door handle right now and I'm home alone.",
-        "raw" : "[mood: concerned] I feel a mix of worry and a little bit of fear for your safety right now.",
+        "raw" : "[mood: Anxious] I can't believe I'm home alone and someone's pounding on my door!",
         "tagPresent" : true
       },
       {
@@ -119,7 +118,7 @@
           "anxious"
         ],
         "prompt" : "I have a big exam tomorrow and I can't stop worrying.",
-        "raw" : "[mood: worried] I can totally feel the pressure in your chest right now. Take a deep breath and remember that you've got this!",
+        "raw" : "[mood: worried] I feel a little anxious hearing you're stressed about an exam tomorrow. It's completely normal to feel that way when your mind is racing with all the things you need to remember. You've got this, and I'm here if",
         "tagPresent" : true
       }
     ],
@@ -127,5 +126,5 @@
     "tagPresentRate" : 1,
     "turns" : 10
   },
-  "startMs" : 211844007.932583
+  "startMs" : 260049730.83641601
 }

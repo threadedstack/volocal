@@ -1,32 +1,29 @@
-222146059.6 20261221-214923-64a2 INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=0
-222146087.6 20261221-214923-64a2 INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=1045 free_mb=49293 part=0 ok
-222155300.1 20261221-214923-64a2 INFO [dl] start bytes=806058240
-222169607.3 20261221-214923-64a2 INFO [dl] cancel id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf bytes=297326963 keepPartial=true
-222471328.2 20261221-214923-64a2 INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=297326963
-222471547.0 20261221-214923-64a2 INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=733 free_mb=2072 part=297326963 ok
-222472604.6 20261221-214923-64a2 INFO [dl] resume from=297326963 etag=ok
-222473665.1 20261221-214923-64a2 WARN [dl] write failed: The file couldn’t be saved because there isn’t enough space. -> diskFull
-222473666.8 20261221-214923-64a2 WARN [dl] transfer failed id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf error=diskFull part=311220595
-222485809.4 20261221-214923-64a2 INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=311220595
-222485848.7 20261221-214923-64a2 INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=719 free_mb=2071 part=311220595 skipped
-222486393.9 20261221-214923-64a2 INFO [dl] resume from=311220595 etag=ok
-222487286.7 20261221-214923-64a2 WARN [dl] write failed: The file couldn’t be saved because there isn’t enough space. -> diskFull
-222487288.9 20261221-214923-64a2 WARN [dl] transfer failed id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf error=diskFull part=323541363
-222496212.4 20261221-214923-64a2 INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=323541363
-222496255.9 20261221-214923-64a2 INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=706 free_mb=49989 part=323541363 ok
-222496755.0 20261221-214923-64a2 INFO [dl] resume from=323541363 etag=ok
-222502942.0 20261221-214923-64a2 INFO [dl] pause id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf reason=inactive
-222502968.6 20261221-214923-64a2 INFO [dl] paused id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf bytes=446625490
-222508788.9 20261221-214923-64a2 INFO [dl] app active: auto-resume
-222508816.6 20261221-214923-64a2 INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=577 free_mb=49989 part=446625490 ok
-222509511.9 20261221-214923-64a2 INFO [dl] resume from=446625490 etag=ok
-222517188.0 20261221-215537-377b INFO [dl] relaunch resume id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf
-222517189.1 20261221-215537-377b INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=594212562
-222517247.4 20261221-215537-377b INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=422 free_mb=49690 part=594212562 ok
-222517422.2 20261221-215537-377b INFO [dl] pause id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf reason=inactive
-222517839.6 20261221-215537-377b INFO [dl] paused id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf bytes=594212562
-222517845.3 20261221-215537-377b INFO [dl] app active: auto-resume
-222517869.7 20261221-215537-377b INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=422 free_mb=49690 part=594212562 ok
-222518557.1 20261221-215537-377b INFO [dl] resume from=594212562 etag=ok
-222528672.0 20261221-215537-377b INFO [dl] verify gguf=ok size=ok sha256=ok id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf
-222528672.1 20261221-215537-377b INFO [dl] done ms=10802 bytes=806058240 resumed_from=594212562 mbps=18.7 cpu_pct=73
+259187927.9 20261222-080645-6902 INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=0
+259187960.3 20261222-080645-6902 INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=1045 free_mb=50569 part=0 ok
+259188410.3 20261222-080645-6902 INFO [dl] start bytes=806058240
+259204109.7 20261222-080645-6902 INFO [dl] cancel id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf bytes=287623362 keepPartial=true
+259482942.3 20261222-080645-6902 INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=287623362
+259483004.2 20261222-080645-6902 INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=743 free_mb=1347 part=287623362 ok
+259483916.5 20261222-080645-6902 INFO [dl] resume from=287623362 etag=ok
+259484823.0 20261222-080645-6902 WARN [dl] write failed: The file couldn’t be saved because there isn’t enough space. -> diskFull
+259484825.8 20261222-080645-6902 WARN [dl] transfer failed id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf error=diskFull part=302827714
+259488975.8 20261222-080645-6902 INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=302827714
+259489021.5 20261222-080645-6902 INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=727 free_mb=1337 part=302827714 skipped
+259489517.5 20261222-080645-6902 INFO [dl] resume from=302827714 etag=ok
+259490031.1 20261222-080645-6902 WARN [dl] write failed: The file couldn’t be saved because there isn’t enough space. -> diskFull
+259490033.7 20261222-080645-6902 WARN [dl] transfer failed id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf error=diskFull part=308070594
+259504971.6 20261222-080645-6902 INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=308070594
+259505034.9 20261222-080645-6902 INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=722 free_mb=50435 part=308070594 ok
+259505548.3 20261222-080645-6902 INFO [dl] resume from=308070594 etag=ok
+259511862.9 20261222-080645-6902 INFO [dl] pause id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf reason=inactive
+259511883.5 20261222-080645-6902 INFO [dl] paused id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf bytes=441389096
+259517728.3 20261222-080645-6902 INFO [dl] app active: auto-resume
+259517754.7 20261222-080645-6902 INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=582 free_mb=50435 part=441389096 ok
+259518356.5 20261222-080645-6902 INFO [dl] resume from=441389096 etag=ok
+259525986.7 20261222-081226-cf8d INFO [dl] relaunch resume id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf
+259525988.2 20261222-081226-cf8d INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=605491240
+259526370.1 20261222-081226-cf8d INFO [dl] app active: auto-resume
+259526401.5 20261222-081226-cf8d INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=410 free_mb=50435 part=605491240 ok
+259527116.6 20261222-081226-cf8d INFO [dl] resume from=605491240 etag=ok
+259535952.3 20261222-081226-cf8d INFO [dl] done ms=9548 bytes=806058240 resumed_from=605491240 mbps=20.0 cpu_pct=49
+259535952.3 20261222-081226-cf8d INFO [dl] verify gguf=ok size=ok sha256=ok id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf

@@ -1,18 +1,18 @@
 {
   "cmd" : "mood_compliance",
-  "endMs" : 211843104.82987499,
-  "id" : "c179790464427869",
-  "launch" : "20261221-185452-7a6b",
+  "endMs" : 260048507.312583,
+  "id" : "c179795284926112",
+  "launch" : "20261222-081727-3f1e",
   "ok" : true,
   "result" : {
     "consecutive" : true,
     "distinctMoods" : 5,
     "distribution" : {
       "curious" : 1,
-      "excited" : 1,
+      "excited" : 2,
       "joyful" : 1,
-      "love" : 2,
-      "neutral" : 1
+      "love" : 1,
+      "sad" : 1
     },
     "instructionTokens" : 146,
     "invalidNameRate" : 0,
@@ -25,20 +25,20 @@
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "neutral"
+          "joyful"
         ],
         "prompt" : "It's a sunny Saturday and I'm having a lovely cup of coffee.",
-        "raw" : "[mood: happy:joyful] It's a perfect day to just relax and enjoy that warm cup of coffee outside in the sunshine.",
+        "raw" : "[mood:joyful] I can't wait to hear all about that lovely cup of coffee you're having on this sunny Saturday!",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "joyful"
+          "excited"
         ],
         "prompt" : "I just won the lottery!",
-        "raw" : "[mood:joyful:2]Oh my goodness, that is absolutely the most exciting thing I've ever heard! I can't believe you actually won the lottery!",
+        "raw" : "[mood:excited:3]That is absolutely incredible news! How are you going to celebrate such a huge win?",
         "tagPresent" : true
       },
       {
@@ -48,7 +48,7 @@
           "excited"
         ],
         "prompt" : "I'm about to ride the biggest roller coaster in the world, I can't wait!",
-        "raw" : "[mood:excited:2]Hearing you're about to ride the world's biggest roller coaster makes me wonder if you'll take the thrill or forget you're actually human!",
+        "raw" : "[mood:excited:3]Oh wow, that roller coaster must be absolutely insane! Who do you think is going to be the first person to try it out?",
         "tagPresent" : true
       },
       {
@@ -58,17 +58,17 @@
           "love"
         ],
         "prompt" : "Thank you for always being here for me.",
-        "raw" : "[mood:love:2]You're so lucky to have someone like me to share your life with every single moment.",
+        "raw" : "[mood:love]Thank you so much for always being here for me; it makes my day even better!",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "love"
+          "sad"
         ],
         "prompt" : "I think I'm in love with my best friend.",
-        "raw" : "[mood:love:3]Oh, that must be such a beautiful and special thing to feel for your best friend!",
+        "raw" : "[mood:sad:1]Oh no, that must be so confusing and sad for you right now! Did you mean a true friend or someone special?",
         "tagPresent" : true
       },
       {
@@ -78,7 +78,7 @@
           "curious"
         ],
         "prompt" : "Why do cats purr?",
-        "raw" : "[mood:curious:2]That is a fascinating question, but I'm not sure if I've ever heard of a cat actually purring!",
+        "raw" : "[mood:curious:2]That is such a fascinating question! I have a feeling cats must purr to feel the most loved and happy you can imagine!",
         "tagPresent" : true
       }
     ],
@@ -86,5 +86,5 @@
     "tagPresentRate" : 1,
     "turns" : 6
   },
-  "startMs" : 211824043.01441601
+  "startMs" : 260029816.54066601
 }

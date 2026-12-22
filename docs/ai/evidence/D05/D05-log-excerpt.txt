@@ -1,171 +1,165 @@
-197961264.4 20261221-150608-f5d7 INFO [llm] [mem] est=212.4 actual=124.6 err=70.5% arch=gemma3 n_ctx=2048 n_ubatch=128 init_mb=53.7 weights_mb=762.5
-198019910.1 20261221-150707-daca INFO [llm] [mem] est=212.4 actual=98.2 err=116.3% arch=gemma3 n_ctx=2048 n_ubatch=128 init_mb=53.5 weights_mb=762.5
-198082496.3 20261221-150707-daca INFO [llm] [mem] est=167.4 actual=37.9 err=341.1% arch=gemma3 n_ctx=1024 n_ubatch=128 init_mb=22.2 weights_mb=762.5
-198089152.1 20261221-150707-daca INFO [llm] [mem] est=193.4 actual=32.7 err=491.5% arch=gemma3 n_ctx=2048 n_ubatch=128 init_mb=44.4 weights_mb=762.5
-198583600.5 20261221-150707-daca INFO [llm] [mem] est=15.1 actual=0.2 err=7953.1% arch=llama n_ctx=2048 n_ubatch=256 init_mb=0.1 weights_mb=1.1
-198592267.7 20261221-150707-daca WARN [llm] [mem] warning footprint_mb=459.1 available_mb=3636.9 dropped_checkpoint_mb=0.0 n_ctx=2048 next_load_n_ctx_cap=1024
-198592272.8 20261221-150707-daca WARN [llm] [mem] warning footprint_mb=459.1 available_mb=3636.9 dropped_checkpoint_mb=0.0 n_ctx=2048 next_load_n_ctx_cap=1024
-198592680.2 20261221-150707-daca INFO [llm] [mem] est=97.0 actual=112.0 err=-13.4% arch=qwen35 n_ctx=2048 n_ubatch=128 init_mb=43.5 weights_mb=1255.7
-198623686.1 20261221-151709-fd9b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-198626831.9 20261221-151709-fd9b INFO [llm] [mem] est=104.1 actual=93.8 err=10.9% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=32.0 weights_mb=1255.7
-198690220.8 20261221-151709-fd9b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-198692257.5 20261221-151709-fd9b INFO [llm] [mem] est=167.4 actual=46.9 err=256.9% arch=gemma3 n_ctx=1024 n_ubatch=128 init_mb=23.5 weights_mb=762.5
-198723549.4 20261221-151709-fd9b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-198725115.0 20261221-151709-fd9b INFO [llm] [mem] est=85.0 actual=44.1 err=92.7% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=19.5 weights_mb=1255.7
-198750666.9 20261221-151917-4561 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-198752929.1 20261221-151917-4561 INFO [llm] [mem] est=104.1 actual=103.4 err=0.7% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.8 weights_mb=1255.7
-198820786.7 20261221-152027-d6a3 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-198822825.7 20261221-152027-d6a3 INFO [llm] [mem] est=104.1 actual=118.4 err=-12.1% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=35.7 weights_mb=1255.7
-198953533.6 20261221-152241-aedf WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-198955445.6 20261221-152241-aedf INFO [llm] [mem] est=104.1 actual=103.0 err=1.1% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=36.1 weights_mb=1255.7
-198989594.9 20261221-152316-97c1 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-198991486.7 20261221-152316-97c1 INFO [llm] [mem] est=104.1 actual=96.1 err=8.3% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=35.2 weights_mb=1255.7
-199127290.6 20261221-152534-27a0 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-199129390.3 20261221-152534-27a0 INFO [llm] [mem] est=104.1 actual=90.7 err=14.8% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=32.0 weights_mb=1255.7
-199147016.6 20261221-152554-7eb9 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-199148738.9 20261221-152554-7eb9 INFO [llm] [mem] est=104.1 actual=101.9 err=2.1% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.7 weights_mb=1255.7
-199347279.7 20261221-152909-5dcd WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-199360605.6 20261221-152909-5dcd INFO [llm] [mem] est=104.1 actual=119.4 err=-12.8% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.8 weights_mb=1255.7
-199405748.8 20261221-153013-a633 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-199407765.0 20261221-153013-a633 INFO [llm] [mem] est=104.1 actual=98.0 err=6.2% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.6 weights_mb=1255.7
-199905457.5 20261221-153831-008d WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-199907724.0 20261221-153831-008d INFO [llm] [mem] est=104.1 actual=107.8 err=-3.5% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.6 weights_mb=1255.7
-199971871.8 20261221-153831-008d WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-199972803.4 20261221-153831-008d INFO [llm] [mem] est=85.0 actual=2.4 err=3385.9% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-199979796.4 20261221-153831-008d WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-199980660.4 20261221-153831-008d INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-199987170.2 20261221-153831-008d WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-199988028.2 20261221-153831-008d INFO [llm] [mem] est=85.0 actual=6.3 err=1243.0% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-200002519.6 20261221-153831-008d WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200003577.0 20261221-153831-008d INFO [llm] [mem] est=85.0 actual=51.2 err=66.0% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.3 weights_mb=1255.7
-200009729.8 20261221-153831-008d WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200010787.4 20261221-153831-008d INFO [llm] [mem] est=85.0 actual=35.0 err=143.1% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.4 weights_mb=1255.7
-200016740.8 20261221-153831-008d WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200017828.5 20261221-153831-008d INFO [llm] [mem] est=85.0 actual=46.7 err=82.0% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=35.5 weights_mb=1255.7
-200031858.1 20261221-153831-008d WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200032930.1 20261221-153831-008d INFO [llm] [mem] est=85.0 actual=25.9 err=228.5% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=12.0 weights_mb=1255.7
-200038254.9 20261221-153831-008d WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200039487.9 20261221-153831-008d INFO [llm] [mem] est=85.0 actual=30.7 err=177.1% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=19.3 weights_mb=1255.7
-200044454.0 20261221-153831-008d WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200045476.4 20261221-153831-008d INFO [llm] [mem] est=85.0 actual=31.4 err=170.6% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.3 weights_mb=1255.7
-200058707.2 20261221-153831-008d WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200059730.8 20261221-153831-008d INFO [llm] [mem] est=85.0 actual=48.7 err=74.6% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=19.4 weights_mb=1255.7
-200064024.2 20261221-153831-008d WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200065040.2 20261221-153831-008d INFO [llm] [mem] est=85.0 actual=20.8 err=309.0% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=12.1 weights_mb=1255.7
-200069035.0 20261221-153831-008d WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200070056.5 20261221-153831-008d INFO [llm] [mem] est=85.0 actual=37.3 err=127.7% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=12.1 weights_mb=1255.7
-200137370.0 20261221-153831-008d WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200139088.0 20261221-153831-008d INFO [llm] [mem] est=167.4 actual=0.0 err=n/a% arch=gemma3 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=762.5
-200191839.4 20261221-153831-008d WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200193277.2 20261221-153831-008d INFO [llm] [mem] est=104.0 actual=38.8 err=167.7% arch=llama n_ctx=1024 n_ubatch=256 init_mb=32.0 weights_mb=762.8
-200246363.6 20261221-153831-008d WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200247940.7 20261221-153831-008d INFO [llm] [mem] est=89.5 actual=11.5 err=680.4% arch=lfm2 n_ctx=1024 n_ubatch=256 init_mb=12.4 weights_mb=694.8
-200300696.0 20261221-153831-008d WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200303301.8 20261221-153831-008d INFO [llm] [mem] est=85.0 actual=33.5 err=153.5% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=12.1 weights_mb=1255.7
-200386173.3 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=65.0 err=30.7% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.4 weights_mb=1255.7
-200429563.1 20261221-154624-a580 INFO [llm] [llm.local] reload ms=0 resident=true
-200429564.9 20261221-154624-a580 INFO [llm] [llm.local] reload ms=0 resident=true
-200429565.2 20261221-154624-a580 INFO [llm] [llm.local] reload ms=0 resident=true
-200429565.3 20261221-154624-a580 INFO [llm] [llm.local] reload ms=0 resident=true
-200431247.3 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=68.4 err=24.2% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.4 weights_mb=1255.7
-200449620.0 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200450902.8 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-200460463.5 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-200464215.2 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200465503.5 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=0.4 err=21610.4% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-200468407.3 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200469707.7 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-200471605.2 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200473229.5 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-200492506.0 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200493831.5 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-200495936.2 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200497294.9 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=65.5 err=29.8% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.4 weights_mb=1255.7
-200499090.9 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200500755.1 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=3.3 err=2489.8% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-200501860.1 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200503178.1 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-200508268.8 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200509755.8 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=45.1 err=88.6% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.4 weights_mb=1255.7
-200517137.8 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200518473.6 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-200521924.5 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200523275.0 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-200536892.4 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200538269.3 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-200545988.6 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200547369.4 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=48.0 err=77.1% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.4 weights_mb=1255.7
-200553463.9 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200554290.8 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200556198.7 20261221-154624-a580 INFO [llm] [mem] est=167.4 actual=0.0 err=n/a% arch=gemma3 n_ctx=1024 n_ubatch=128 init_mb=23.0 weights_mb=762.5
-200556651.8 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200557498.3 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200558972.1 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=0.6 err=14194.8% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-200560470.2 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200561829.4 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-200562892.4 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200564293.7 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-200572493.4 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200573917.6 20261221-154624-a580 INFO [llm] [mem] est=167.4 actual=27.7 err=504.8% arch=gemma3 n_ctx=1024 n_ubatch=128 init_mb=22.0 weights_mb=762.5
-200578569.9 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200580307.4 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=30.2 err=181.7% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=19.3 weights_mb=1255.7
-200580787.7 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200582283.8 20261221-154624-a580 INFO [llm] [mem] est=167.4 actual=0.0 err=n/a% arch=gemma3 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=762.5
-200582737.7 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200583655.3 20261221-154624-a580 INFO [llm] [mem] est=167.4 actual=0.0 err=n/a% arch=gemma3 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=762.5
-200584242.9 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200585174.0 20261221-154624-a580 INFO [llm] [mem] est=167.4 actual=0.4 err=42679.3% arch=gemma3 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=762.5
-200587132.6 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200588068.2 20261221-154624-a580 INFO [llm] [mem] est=167.4 actual=60.3 err=177.7% arch=gemma3 n_ctx=1024 n_ubatch=128 init_mb=23.6 weights_mb=762.5
-200590162.3 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200591739.1 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-200600162.6 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200601556.3 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=47.5 err=78.8% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.4 weights_mb=1255.7
-200646969.6 20261221-154624-a580 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-200648607.4 20261221-154624-a580 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-201777217.8 20261221-160901-1fd3 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-201780228.6 20261221-160901-1fd3 INFO [llm] [mem] est=104.1 actual=97.0 err=7.3% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=32.3 weights_mb=1255.7
-201806274.2 20261221-161013-1c64 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-201807964.7 20261221-161013-1c64 INFO [llm] [mem] est=104.1 actual=113.9 err=-8.6% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=38.7 weights_mb=1255.7
-202224491.5 20261221-161705-769f WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-202226547.5 20261221-161705-769f INFO [llm] [mem] est=104.1 actual=117.2 err=-11.2% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=36.7 weights_mb=1255.7
-202339781.5 20261221-161705-769f WARN [llm] [mem] n_ctx 32768 -> 1024 (memory warning cap)
-202341544.1 20261221-161705-769f INFO [llm] [mem] est=4135.4 actual=45.3 err=9026.2% arch=gemma3 n_ctx=1024 n_ubatch=4096 init_mb=23.1 weights_mb=762.5
-202369073.2 20261221-161705-769f WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-202369795.7 20261221-161705-769f INFO [llm] [mem] est=167.4 actual=2.8 err=5882.3% arch=gemma3 n_ctx=1024 n_ubatch=128 init_mb=1.0 weights_mb=762.5
-202372072.0 20261221-161705-769f WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-202374613.0 20261221-161705-769f INFO [llm] [mem] est=85.0 actual=49.6 err=71.2% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=19.5 weights_mb=1255.7
-202377229.7 20261221-161705-769f WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-202378333.3 20261221-161705-769f INFO [llm] [mem] est=167.4 actual=0.0 err=n/a% arch=gemma3 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=762.5
-202396256.6 20261221-162003-e1ca WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-202397070.8 20261221-162003-e1ca INFO [llm] [mem] est=186.4 actual=66.3 err=181.4% arch=gemma3 n_ctx=1024 n_ubatch=128 init_mb=23.7 weights_mb=762.5
-202402722.2 20261221-162003-e1ca WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-202423138.0 20261221-162030-ea97 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-202423910.1 20261221-162030-ea97 INFO [llm] [mem] est=122.4 actual=71.0 err=72.4% arch=gemma3 n_ctx=1024 n_ubatch=64 init_mb=23.8 weights_mb=762.5
-202438925.5 20261221-162030-ea97 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-202440158.5 20261221-162030-ea97 INFO [llm] [mem] est=89.5 actual=22.6 err=296.7% arch=lfm2 n_ctx=1024 n_ubatch=256 init_mb=0.0 weights_mb=694.8
-202459263.5 20261221-162107-5f84 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-202462207.6 20261221-162107-5f84 INFO [llm] [mem] est=104.1 actual=115.5 err=-9.9% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.6 weights_mb=1255.7
-202919465.1 20261221-162840-4816 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-202921235.8 20261221-162840-4816 INFO [llm] [mem] est=104.1 actual=111.5 err=-6.6% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.6 weights_mb=1255.7
-202983424.8 20261221-162840-4816 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-202985159.5 20261221-162840-4816 INFO [llm] [mem] est=167.4 actual=49.4 err=238.9% arch=gemma3 n_ctx=1024 n_ubatch=128 init_mb=23.2 weights_mb=762.5
-202995092.6 20261221-162840-4816 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-202996135.1 20261221-162840-4816 INFO [llm] [mem] est=85.0 actual=35.8 err=137.2% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=19.4 weights_mb=1255.7
-203111858.5 20261221-162840-4816 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-203113644.3 20261221-162840-4816 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-203114629.6 20261221-162840-4816 INFO [llm] [mem] est=85.0 actual=2.6 err=3195.8% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-203159235.6 20261221-163246-d944 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-203160802.0 20261221-163246-d944 INFO [llm] [mem] est=104.1 actual=94.0 err=10.8% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.6 weights_mb=1255.7
-203292916.8 20261221-163500-162b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-203294782.2 20261221-163500-162b INFO [llm] [mem] est=104.1 actual=112.1 err=-7.1% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.8 weights_mb=1255.7
-203505329.3 20261221-163743-6552 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-203508401.9 20261221-163743-6552 INFO [llm] [mem] est=104.1 actual=102.1 err=1.9% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.7 weights_mb=1255.7
-203570308.8 20261221-163937-ad6b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-203571909.4 20261221-163937-ad6b INFO [llm] [mem] est=104.1 actual=111.3 err=-6.5% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=35.4 weights_mb=1255.7
-204059316.8 20261221-164737-cd88 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-204061530.7 20261221-164737-cd88 INFO [llm] [mem] est=104.1 actual=101.8 err=2.2% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=37.2 weights_mb=1255.7
-204146076.0 20261221-164737-cd88 INFO [llm] [mem] background unload freed_weights_mb=1255.7 checkpoint_mb=45.5 footprint_before_mb=482.6
-204146601.0 20261221-164737-cd88 INFO [llm] [mem] background unload settled footprint_mb=341.1
-204151468.0 20261221-164737-cd88 INFO [llm] [mem] est=97.0 actual=154.7 err=-37.3% arch=qwen35 n_ctx=2048 n_ubatch=128 init_mb=43.5 weights_mb=1255.7
-204151474.1 20261221-164737-cd88 INFO [llm] [llm.local] reload ms=1711 resident=false within_budget=true footprint_mb=463.1
+258617308.2 20261222-075622-99e6 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+258619737.2 20261222-075622-99e6 INFO [llm] [mem] est=104.1 actual=125.2 err=-16.9% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=32.9 weights_mb=1255.7
+259016727.7 20261222-080254-1edc WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+259019575.3 20261222-080254-1edc INFO [llm] [mem] est=104.1 actual=123.1 err=-15.5% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.8 weights_mb=1255.7
+259077106.6 20261222-080446-eeae WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+259079056.7 20261222-080446-eeae INFO [llm] [mem] est=104.1 actual=113.3 err=-8.1% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.8 weights_mb=1255.7
+259197346.8 20261222-080645-6902 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+259199876.8 20261222-080645-6902 INFO [llm] [mem] est=104.1 actual=122.5 err=-15.1% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=32.1 weights_mb=1255.7
+259512777.3 20261222-080645-6902 INFO [llm] [mem] background unload freed_weights_mb=1255.7 checkpoint_mb=0.0 footprint_before_mb=355.8
+259513293.3 20261222-080645-6902 INFO [llm] [mem] background unload settled footprint_mb=219.0
+259517634.3 20261222-080645-6902 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+259519453.3 20261222-080645-6902 INFO [llm] [mem] est=85.0 actual=115.6 err=-26.4% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=32.0 weights_mb=1255.7
+259519454.1 20261222-080645-6902 INFO [llm] [llm.local] reload ms=2151 resident=false within_budget=true footprint_mb=342.3
+259588172.2 20261222-081242-c656 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+259590232.4 20261222-081242-c656 INFO [llm] [mem] est=104.1 actual=130.9 err=-20.5% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.7 weights_mb=1255.7
+259607886.8 20261222-081335-bd0a INFO [llm] [mem] est=116.1 actual=127.2 err=-8.8% arch=qwen35 n_ctx=2048 n_ubatch=128 init_mb=43.7 weights_mb=1255.7
+259718893.1 20261222-081335-bd0a INFO [llm] [mem] est=193.4 actual=59.8 err=223.5% arch=gemma3 n_ctx=2048 n_ubatch=128 init_mb=52.1 weights_mb=762.5
+259732343.9 20261222-081335-bd0a INFO [llm] [mem] est=193.4 actual=0.4 err=44036.9% arch=gemma3 n_ctx=2048 n_ubatch=128 init_mb=0.0 weights_mb=762.5
+259736277.2 20261222-081335-bd0a INFO [llm] [mem] est=97.0 actual=12.9 err=650.6% arch=qwen35 n_ctx=2048 n_ubatch=128 init_mb=43.4 weights_mb=1255.7
+259739684.7 20261222-081335-bd0a INFO [llm] [mem] est=193.4 actual=15.4 err=1155.0% arch=gemma3 n_ctx=2048 n_ubatch=128 init_mb=44.4 weights_mb=762.5
+259754612.2 20261222-081603-e909 INFO [llm] [mem] est=212.4 actual=93.5 err=127.2% arch=gemma3 n_ctx=2048 n_ubatch=128 init_mb=53.7 weights_mb=762.5
+259776493.7 20261222-081626-09c9 INFO [llm] [mem] est=122.4 actual=64.2 err=90.8% arch=gemma3 n_ctx=1024 n_ubatch=64 init_mb=23.6 weights_mb=762.5
+259794377.5 20261222-081626-09c9 INFO [llm] [mem] est=101.5 actual=47.5 err=113.8% arch=lfm2 n_ctx=2048 n_ubatch=256 init_mb=24.3 weights_mb=694.8
+259811628.2 20261222-081659-b41f INFO [llm] [mem] est=116.1 actual=115.3 err=0.7% arch=qwen35 n_ctx=2048 n_ubatch=128 init_mb=45.4 weights_mb=1255.7
+259840285.1 20261222-081727-3f1e INFO [llm] [mem] est=116.1 actual=144.7 err=-19.8% arch=qwen35 n_ctx=2048 n_ubatch=128 init_mb=45.2 weights_mb=1255.7
+259894345.7 20261222-081727-3f1e INFO [llm] [mem] background unload freed_weights_mb=1255.7 checkpoint_mb=21.6 footprint_before_mb=394.9
+259894881.5 20261222-081727-3f1e INFO [llm] [mem] background unload settled footprint_mb=240.8
+259899428.0 20261222-081727-3f1e INFO [llm] [mem] est=97.0 actual=142.3 err=-31.8% arch=qwen35 n_ctx=2048 n_ubatch=128 init_mb=43.4 weights_mb=1255.7
+259899431.1 20261222-081727-3f1e INFO [llm] [llm.local] reload ms=1502 resident=false within_budget=true footprint_mb=371.5
+260275247.3 20261222-082439-27de INFO [llm] [mem] est=116.1 actual=134.8 err=-13.9% arch=qwen35 n_ctx=2048 n_ubatch=128 init_mb=48.0 weights_mb=1255.7
+260328129.4 20261222-082439-27de INFO [llm] [mem] est=193.4 actual=74.1 err=161.0% arch=gemma3 n_ctx=2048 n_ubatch=128 init_mb=53.1 weights_mb=762.5
+260338760.4 20261222-082439-27de INFO [llm] [mem] est=97.0 actual=36.3 err=167.5% arch=qwen35 n_ctx=2048 n_ubatch=128 init_mb=19.3 weights_mb=1255.7
+260426307.4 20261222-082439-27de INFO [llm] [mem] est=97.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=2048 n_ubatch=128 init_mb=19.3 weights_mb=1255.7
+260462121.6 20261222-082749-bda9 INFO [llm] [mem] est=116.1 actual=134.3 err=-13.5% arch=qwen35 n_ctx=2048 n_ubatch=128 init_mb=47.5 weights_mb=1255.7
+260499980.4 20261222-082828-16d3 INFO [llm] [mem] est=116.1 actual=124.3 err=-6.6% arch=qwen35 n_ctx=2048 n_ubatch=128 init_mb=50.5 weights_mb=1255.7
+260668423.4 20261222-083116-603e INFO [llm] [mem] est=116.1 actual=122.1 err=-4.9% arch=qwen35 n_ctx=2048 n_ubatch=128 init_mb=53.4 weights_mb=1255.7
+260715343.6 20261222-083204-0687 INFO [llm] [mem] est=116.1 actual=139.2 err=-16.6% arch=qwen35 n_ctx=2048 n_ubatch=128 init_mb=43.7 weights_mb=1255.7
+260762594.3 20261222-083204-0687 WARN [llm] [mem] warning footprint_mb=357.9 available_mb=3738.1 dropped_checkpoint_mb=0.0 n_ctx=1024 next_load_n_ctx_cap=1024
+260763012.3 20261222-083204-0687 INFO [llm] [mem] est=85.0 actual=102.8 err=-17.3% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.3 weights_mb=1255.7
+260788789.6 20261222-083204-0687 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+260791209.5 20261222-083204-0687 WARN [llm] [mem] warning footprint_mb=352.1 available_mb=3743.9 dropped_checkpoint_mb=0.0 n_ctx=1024 next_load_n_ctx_cap=1024
+260791211.6 20261222-083204-0687 WARN [llm] [mem] warning footprint_mb=352.1 available_mb=3743.9 dropped_checkpoint_mb=0.0 n_ctx=1024 next_load_n_ctx_cap=1024
+260791631.9 20261222-083204-0687 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.1 weights_mb=1255.7
+260835892.6 20261222-083204-0687 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+260836338.0 20261222-083204-0687 INFO [llm] [mem] est=14.5 actual=0.2 err=8322.7% arch=llama n_ctx=1024 n_ubatch=256 init_mb=0.1 weights_mb=1.1
+260841395.5 20261222-083204-0687 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+260844284.1 20261222-083204-0687 INFO [llm] [mem] est=85.0 actual=98.4 err=-13.6% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.3 weights_mb=1255.7
+260880868.7 20261222-083447-508f WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+260883651.4 20261222-083447-508f INFO [llm] [mem] est=104.1 actual=113.4 err=-8.3% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=33.4 weights_mb=1255.7
+260935997.7 20261222-083544-7516 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+260937186.3 20261222-083544-7516 INFO [llm] [mem] est=104.1 actual=140.4 err=-25.9% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=33.4 weights_mb=1255.7
+261029170.7 20261222-083719-6714 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+261030369.0 20261222-083719-6714 INFO [llm] [mem] est=104.1 actual=127.5 err=-18.4% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=58.2 weights_mb=1255.7
+261056594.9 20261222-083745-01ca WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+261057685.8 20261222-083745-01ca INFO [llm] [mem] est=104.1 actual=109.2 err=-4.7% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.8 weights_mb=1255.7
+261161872.7 20261222-083931-c1f1 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+261163014.9 20261222-083931-c1f1 INFO [llm] [mem] est=104.1 actual=108.8 err=-4.3% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.9 weights_mb=1255.7
+261176820.7 20261222-083946-9d2b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+261177929.0 20261222-083946-9d2b INFO [llm] [mem] est=104.1 actual=142.9 err=-27.2% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.6 weights_mb=1255.7
+261341120.1 20261222-084225-bab6 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+261353816.1 20261222-084225-bab6 INFO [llm] [mem] est=104.1 actual=138.2 err=-24.7% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=33.3 weights_mb=1255.7
+261390385.4 20261222-084319-a759 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+261391915.9 20261222-084319-a759 INFO [llm] [mem] est=104.1 actual=119.4 err=-12.8% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=36.6 weights_mb=1255.7
+261820034.0 20261222-085028-df1b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+261822886.3 20261222-085028-df1b INFO [llm] [mem] est=104.1 actual=125.5 err=-17.1% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=32.7 weights_mb=1255.7
+261841658.7 20261222-085028-df1b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+261842625.5 20261222-085028-df1b INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+261848583.7 20261222-085028-df1b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+261849443.0 20261222-085028-df1b INFO [llm] [mem] est=85.0 actual=2.5 err=3363.7% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+261855268.0 20261222-085028-df1b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+261856126.1 20261222-085028-df1b INFO [llm] [mem] est=85.0 actual=3.6 err=2244.3% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+261868749.9 20261222-085028-df1b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+261869789.1 20261222-085028-df1b INFO [llm] [mem] est=85.0 actual=42.6 err=99.6% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.3 weights_mb=1255.7
+261875295.9 20261222-085028-df1b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+261876401.9 20261222-085028-df1b INFO [llm] [mem] est=85.0 actual=35.0 err=142.7% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=19.3 weights_mb=1255.7
+261881799.1 20261222-085028-df1b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+261883178.6 20261222-085028-df1b INFO [llm] [mem] est=85.0 actual=36.4 err=133.7% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=19.3 weights_mb=1255.7
+261895092.1 20261222-085028-df1b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+261896196.1 20261222-085028-df1b INFO [llm] [mem] est=85.0 actual=54.5 err=56.0% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.3 weights_mb=1255.7
+261901314.3 20261222-085028-df1b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+261902371.3 20261222-085028-df1b INFO [llm] [mem] est=85.0 actual=35.1 err=142.4% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.3 weights_mb=1255.7
+261907096.6 20261222-085028-df1b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+261908161.0 20261222-085028-df1b INFO [llm] [mem] est=85.0 actual=47.8 err=77.8% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.3 weights_mb=1255.7
+261919378.1 20261222-085028-df1b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+261920439.2 20261222-085028-df1b INFO [llm] [mem] est=85.0 actual=42.4 err=100.6% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.4 weights_mb=1255.7
+261924389.4 20261222-085028-df1b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+261925441.6 20261222-085028-df1b INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.4 weights_mb=1255.7
+261929332.5 20261222-085028-df1b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+261930368.5 20261222-085028-df1b INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+261995416.2 20261222-085028-df1b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+261997122.8 20261222-085028-df1b INFO [llm] [mem] est=167.4 actual=28.4 err=488.8% arch=gemma3 n_ctx=1024 n_ubatch=128 init_mb=22.0 weights_mb=762.5
+262040285.7 20261222-085028-df1b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262041979.9 20261222-085028-df1b INFO [llm] [mem] est=104.0 actual=31.1 err=234.5% arch=llama n_ctx=1024 n_ubatch=256 init_mb=32.0 weights_mb=762.8
+262090916.6 20261222-085028-df1b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262092385.7 20261222-085028-df1b INFO [llm] [mem] est=89.5 actual=12.5 err=616.9% arch=lfm2 n_ctx=1024 n_ubatch=256 init_mb=12.2 weights_mb=694.8
+262139437.0 20261222-085028-df1b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262142077.7 20261222-085028-df1b INFO [llm] [mem] est=85.0 actual=50.0 err=70.2% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.1 weights_mb=1255.7
+262206688.6 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=39.5 err=115.0% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.3 weights_mb=1255.7
+262210121.6 20261222-085648-4b20 INFO [llm] [llm.local] reload ms=0 resident=true
+262210123.0 20261222-085648-4b20 INFO [llm] [llm.local] reload ms=0 resident=true
+262210123.5 20261222-085648-4b20 INFO [llm] [llm.local] reload ms=0 resident=true
+262210123.6 20261222-085648-4b20 INFO [llm] [llm.local] reload ms=0 resident=true
+262211949.2 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=25.3 err=235.6% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.4 weights_mb=1255.7
+262230115.1 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262231522.4 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+262241925.7 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+262245762.3 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262247098.4 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=0.2 err=36029.1% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+262250256.9 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262251763.5 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+262253762.4 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262255195.0 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+262278031.3 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262279498.7 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+262281778.6 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262283223.5 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=65.5 err=29.8% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.4 weights_mb=1255.7
+262285193.4 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262286666.0 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=3.4 err=2417.9% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+262287869.0 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262289277.2 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+262296582.4 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262297921.1 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=45.1 err=88.6% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.4 weights_mb=1255.7
+262304855.9 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262306398.8 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+262310130.3 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262311790.7 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+262325302.3 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262326632.3 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+262334377.2 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262336063.3 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=65.4 err=30.0% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.4 weights_mb=1255.7
+262341842.7 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262342646.0 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262344546.5 20261222-085648-4b20 INFO [llm] [mem] est=167.4 actual=0.3 err=66687.7% arch=gemma3 n_ctx=1024 n_ubatch=128 init_mb=22.0 weights_mb=762.5
+262345001.1 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262345876.0 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262347256.6 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+262348753.6 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262350046.5 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+262351114.6 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262352498.3 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=2.4 err=3408.4% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+262360835.3 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262362420.3 20261222-085648-4b20 INFO [llm] [mem] est=167.4 actual=0.0 err=n/a% arch=gemma3 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=762.5
+262367036.9 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262368792.9 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=22.7 err=274.9% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=19.3 weights_mb=1255.7
+262369272.8 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262370702.3 20261222-085648-4b20 INFO [llm] [mem] est=167.4 actual=8.4 err=1890.7% arch=gemma3 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=762.5
+262371156.0 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262372091.5 20261222-085648-4b20 INFO [llm] [mem] est=167.4 actual=0.0 err=n/a% arch=gemma3 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=762.5
+262372658.2 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262373583.8 20261222-085648-4b20 INFO [llm] [mem] est=167.4 actual=22.4 err=646.9% arch=gemma3 n_ctx=1024 n_ubatch=128 init_mb=22.0 weights_mb=762.5
+262375534.6 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262376462.2 20261222-085648-4b20 INFO [llm] [mem] est=167.4 actual=58.9 err=183.9% arch=gemma3 n_ctx=1024 n_ubatch=128 init_mb=23.5 weights_mb=762.5
+262378542.9 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262380114.8 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.1 weights_mb=1255.7
+262388665.0 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262390070.9 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=48.0 err=77.0% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.4 weights_mb=1255.7
+262435463.7 20261222-085648-4b20 WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262437360.8 20261222-085648-4b20 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+262734708.9 20261222-090459-6f2b WARN [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+262737667.8 20261222-090459-6f2b INFO [llm] [mem] est=104.1 actual=111.0 err=-6.3% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.9 weights_mb=1255.7
+262762149.5 20261222-090608-39df INFO [llm] [mem] est=116.1 actual=135.8 err=-14.5% arch=qwen35 n_ctx=2048 n_ubatch=128 init_mb=44.0 weights_mb=1255.7
+262820004.3 20261222-090608-39df INFO [llm] [mem] background unload freed_weights_mb=1255.7 checkpoint_mb=45.6 footprint_before_mb=410.3
+262820516.5 20261222-090608-39df INFO [llm] [mem] background unload settled footprint_mb=267.4
+262825092.3 20261222-090608-39df INFO [llm] [mem] est=97.0 actual=144.7 err=-33.0% arch=qwen35 n_ctx=2048 n_ubatch=128 init_mb=75.7 weights_mb=1255.7
+262825096.2 20261222-090608-39df INFO [llm] [llm.local] reload ms=1615 resident=false within_budget=true footprint_mb=369.0
