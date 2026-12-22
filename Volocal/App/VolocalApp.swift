@@ -126,6 +126,7 @@ struct VolocalApp: App {
             .task {
                 guard !Harness.isTestHost, !isUIFaceHost else { return }
                 HarnessCommands.install(modelManager: modelManager, pipeline: pipeline, metrics: metrics)
+                HarnessCommandsPerf.install(pipeline: pipeline)
                 Harness.shared.start()
             }
             #endif
