@@ -145,6 +145,25 @@ extension PocketTtsSynthesizer {
         return samples
     }
 
+    /// Runs the Mimi decoder one frame at a time off the generator's actor, so frame N decodes while the transformer
+    /// and flow decoder already work on frame N + 1 (they only need the latent, never the audio). Calls must not
+    /// overlap: the streaming state is sequential, and the generator awaits each frame before starting the next.
+    final class MimiRunner: @unchecked Sendable {
+        private let model: MLModel
+        private var state: MimiState
+
+        init(model: MLModel, state: MimiState) {
+            self.model = model
+            self.state = state
+        }
+
+        func decode(latent: [Float]) async throws -> (samples: [Float], ms: Double) {
+            let t0 = CFAbsoluteTimeGetCurrent()
+            let samples = try await PocketTtsSynthesizer.runMimiDecoder(latent: latent, state: &state, model: model)
+            return (samples, (CFAbsoluteTimeGetCurrent() - t0) * 1000)
+        }
+    }
+
     /// Read Float values from an MLMultiArray, handling both float32 and float16 data types.
     ///
     /// The Mimi decoder CoreML model outputs float16 tensors. Using `dataPointer` with
@@ -152,8 +171,16 @@ extension PocketTtsSynthesizer {
     /// uses the type-safe subscript accessor which handles conversion automatically.
     private static func readFloatArray(from array: MLMultiArray, count: Int) -> [Float] {
         if array.dataType == .float16 {
-            // Use subscript for correct float16 → float32 conversion
+            // Volocal: convert straight from the buffer; the subscript boxes every sample in an NSNumber (1920 per frame).
+            #if arch(arm64)
+            let half = array.dataPointer.bindMemory(to: Float16.self, capacity: count)
+            return [Float](unsafeUninitializedCapacity: count) { out, n in
+                for i in 0..<count { out[i] = Float(half[i]) }
+                n = count
+            }
+            #else
             return (0..<count).map { array[$0].floatValue }
+            #endif
         }
         // Fast path for float32: direct memory access
         let ptr = array.dataPointer.bindMemory(to: Float.self, capacity: count)

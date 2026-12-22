@@ -137,6 +137,20 @@ public actor PocketTtsModelStore {
         return dir
     }
 
+    private var mimiInitialStateCache: PocketTtsSynthesizer.MimiState?
+
+    /// The Mimi decoder's initial streaming state, read from disk once (26 `.bin` files plus the manifest). The arrays
+    /// are never written in place (each frame replaces them with the model's outputs), so calls share them.
+    func mimiInitialState() throws -> PocketTtsSynthesizer.MimiState {
+        if let cached = mimiInitialStateCache { return cached }
+        guard let repoDir = repoDirectory else {
+            throw PocketTTSError.modelNotFound("PocketTTS repository not loaded")
+        }
+        let state = try PocketTtsSynthesizer.loadMimiInitialState(from: repoDir)
+        mimiInitialStateCache = state
+        return state
+    }
+
     /// Return cached voice KV state, if available.
     func cachedVoiceKVState(for voice: String) -> PocketTtsSynthesizer.KVCacheState? {
         voiceKVCache[voice]
