@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 212357269.204833,
-  "id" : "c179790517710771",
-  "launch" : "20261221-190456-963f",
+  "endMs" : 289843944.00887501,
+  "id" : "c179798266122233",
+  "launch" : "20261222-163613-5a1b",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -36,6 +36,7 @@
         "outputWindowMs" : 350
       },
       "echoRejects" : 0,
+      "echoReturn" : null,
       "gateRejects" : 0,
       "inputPeak" : 0,
       "lastBargeLatencyMs" : null,
@@ -47,7 +48,7 @@
       "outputPeak" : 0,
       "playerTapInstalled" : true,
       "selfInterrupts" : 0,
-      "sinceRestartMs" : 80470.117926597595,
+      "sinceRestartMs" : 87328.16207408905,
       "sinceTTSStartMs" : null,
       "tailKept" : 0
     },
@@ -103,8 +104,8 @@
         "zzz" : 0
       },
       "drift" : {
-        "x" : 0.030167186632752419,
-        "y" : 0.032297011464834213
+        "x" : 0.0014854029286652803,
+        "y" : -0.015660161152482033
       },
       "extras" : {
         "angerMark" : 0,
@@ -184,8 +185,8 @@
         "eyeH" : 1,
         "eyeSpacing" : 1,
         "eyeW" : 1,
-        "gazeX" : 0.12518058717250824,
-        "gazeY" : 0.049675107002258301,
+        "gazeX" : -0.077177256345748901,
+        "gazeY" : -0.10787118971347809,
         "glow" : 0.60000002384185791,
         "hearts" : 0,
         "lidTilt" : 0,
@@ -196,7 +197,7 @@
         "pupil" : 1,
         "question" : 0,
         "sparkles" : 0,
-        "squash" : 0.0033310453873127699,
+        "squash" : 0.0051840804517269135,
         "sweat" : 0,
         "tears" : 0,
         "tintB" : 1,
@@ -212,10 +213,10 @@
 
       ],
       "saccade" : {
-        "x" : 0.095013394951820374,
-        "y" : 0.017378093674778938
+        "x" : -0.078662656247615814,
+        "y" : -0.092211030423641205
       },
-      "secondsToSleep" : 111.05155861377716,
+      "secondsToSleep" : 109.41806137561798,
       "settleMs" : 250,
       "sleepAfter" : 120,
       "target" : {
@@ -332,7 +333,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 208,
+        "launches" : 398,
         "pending" : {
 
         },
@@ -342,8 +343,8 @@
       }
     },
     "launch" : {
-      "config" : "Perf",
-      "id" : "20261221-190456-963f",
+      "config" : "Debug",
+      "id" : "20261222-163613-5a1b",
       "inflight" : [
         "state"
       ],
@@ -351,8 +352,8 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261221-190456-963f.log",
-        "linesWritten" : 145,
+        "file" : "20261222-163613-5a1b.log",
+        "linesWritten" : 144,
         "pending" : 0
       },
       "offline" : false,
@@ -362,9 +363,9 @@
         "duplicates" : 0,
         "jobsHeld" : 0,
         "jobsRunning" : 0,
-        "mainBlocked" : false,
-        "mainTickAgeMs" : 440.36241599917412,
-        "monoMs" : 212357268.968541,
+        "mainBlocked" : true,
+        "mainTickAgeMs" : 1863.5860000252724,
+        "monoMs" : 289843943.67133301,
         "queued" : [
 
         ],
@@ -415,8 +416,8 @@
       "isGenerating" : false,
       "isInactive" : false,
       "isModelLoaded" : true,
-      "lastLoadFootprintMB" : 399.89999999999998,
-      "lastLoadMs" : 1741.3159608840942,
+      "lastLoadFootprintMB" : 308.60000000000002,
+      "lastLoadMs" : 1720.0469970703125,
       "lastPromptChars" : 0,
       "lastPromptHash" : "1505",
       "lastPromptTail" : "",
@@ -434,21 +435,21 @@
       "loadState" : "ready:gemma-3-1b-it-Q4_K_M.gguf",
       "maxTokens" : 160,
       "measuredResident" : {
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 23.699999999999999,
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 44,
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=4096|ub=128|k=q8_0|v=q8_0|fa=true" : 46.799999999999997,
-        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 0.29999999999999999,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 23.800000000000001,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 44.100000000000001,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 0.10000000000000001,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=4096|ub=128|k=q8_0|v=q8_0|fa=true" : 46.899999999999999,
+        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 0.10000000000000001,
         "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 24,
         "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 0,
-        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 25.5,
+        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 25.699999999999999,
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 32,
-        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 64,
-        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 34.100000000000001,
-        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 68.099999999999994,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 64.099999999999994,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 0,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 68,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 6,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 45.399999999999999,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 31.300000000000001,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 24,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=false" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=true" : 0,
@@ -460,7 +461,7 @@
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=64|k=f16|v=f16|fa=false" : 23.600000000000001,
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 23.100000000000001,
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=4096|k=f16|v=f16|fa=false" : 23.100000000000001,
-        "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 9.5,
+        "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 9.0999999999999996,
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 834.89999999999998,
         "models\/local\/stories260K.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 0.10000000000000001,
         "models\/local\/stories260K.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 0.10000000000000001,
@@ -531,7 +532,7 @@
       "tokensPerSecond" : 0
     },
     "localModels" : {
-      "freeBytes" : 51102384552,
+      "freeBytes" : 52806136237,
       "importing" : false,
       "models" : [
         {
@@ -556,7 +557,7 @@
           "uiID" : "ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q8_0.gguf"
         },
         {
-          "addedAt" : 1797904502.63447,
+          "addedAt" : 1797977112.115406,
           "displayName" : "Gemma 3 1B",
           "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
           "meta" : {
@@ -618,25 +619,25 @@
       "totalBytes" : 3203061600
     },
     "memory" : {
-      "availableMB" : 3690.0999999999999,
+      "availableMB" : 3788.4000000000001,
       "bootCeilingMB" : 4096,
       "bootOrder" : [
         "stt",
         "tts",
         "llm"
       ],
-      "bootPeakMB" : 457.30000000000001,
+      "bootPeakMB" : 355.39999999999998,
       "bootPeakPass" : true,
-      "bootPeakPctOfCeiling" : 11.199999999999999,
+      "bootPeakPctOfCeiling" : 8.6999999999999993,
       "ceilingMB" : 4096,
       "components" : {
-        "llm" : 135.80000000000001,
-        "stt" : 152.5,
-        "tts" : 146.59999999999999
+        "llm" : 99.900000000000006,
+        "stt" : 151.09999999999999,
+        "tts" : 77.5
       },
       "coreMLFirst" : true,
       "entitled" : true,
-      "footprintMB" : 405.89999999999998,
+      "footprintMB" : 307.60000000000002,
       "llmCheckpointMB" : 0,
       "llmModelSizeMB" : 1255.7,
       "noLLMCeilingMB" : 4096,
@@ -644,12 +645,12 @@
     },
     "metrics" : {
       "components" : {
-        "LLM (llama.cpp)" : 139.84477996826172,
-        "STT (Parakeet EOU)" : 110.17217254638672
+        "LLM (llama.cpp)" : 99.891586303710938,
+        "STT (Parakeet EOU)" : 130.37529754638672
       },
-      "cpuPercent" : 19.699999999999999,
+      "cpuPercent" : 23.399999999999999,
       "gpuMemoryMB" : 951.171875,
-      "memoryMB" : 405.86275482177734,
+      "memoryMB" : 279.58141326904297,
       "thermal" : "Serious"
     },
     "model" : {
@@ -671,7 +672,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 208,
+        "launches" : 398,
         "pending" : {
 
         },
@@ -699,7 +700,8 @@
       "tts" : "downloaded",
       "ttsMissing" : [
 
-      ]
+      ],
+      "ttsStateful" : true
     },
     "net" : {
       "blockedAttempts" : 0,
@@ -733,7 +735,7 @@
     },
     "persona" : {
       "active" : "S03",
-      "activeID" : "F9445A2F-40D4-47BB-803D-BEEB48C375F2",
+      "activeID" : "C089EED8-F83F-490E-8765-CD3BF4E6EB5C",
       "baseModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
       "count" : 3,
       "file" : "personas.json",
@@ -765,7 +767,7 @@
         },
         {
           "defaultModelID" : "gemma-3-1b-it-Q4_K_M.gguf",
-          "id" : "F9445A2F-40D4-47BB-803D-BEEB48C375F2",
+          "id" : "C089EED8-F83F-490E-8765-CD3BF4E6EB5C",
           "isBuiltIn" : false,
           "modified" : false,
           "name" : "S03",
@@ -776,7 +778,7 @@
         },
         {
           "defaultModelID" : "gemma-3-1b-it-Q4_K_M.gguf",
-          "id" : "E19CD742-B7D3-41A0-9392-B7061C075A5A",
+          "id" : "E5EB70CF-8FAE-49F9-BECC-677A5DF44F36",
           "isBuiltIn" : false,
           "modified" : false,
           "name" : "S03 copy",
@@ -790,7 +792,7 @@
       "tokenLimit" : 256
     },
     "personaUI" : {
-      "editing" : "F9445A2F-40D4-47BB-803D-BEEB48C375F2",
+      "editing" : "C089EED8-F83F-490E-8765-CD3BF4E6EB5C",
       "lastSaved" : "S03",
       "presented" : true,
       "saveError" : null
@@ -829,14 +831,17 @@
     },
     "settings" : {
       "activeModelID" : "gemma-3-1b-it-Q4_K_M.gguf",
-      "activePersonaID" : "F9445A2F-40D4-47BB-803D-BEEB48C375F2",
+      "activePersonaID" : "C089EED8-F83F-490E-8765-CD3BF4E6EB5C",
       "apiKeyError" : null,
       "apiKeySet" : false,
       "audio" : {
+        "bargeDuckGain" : 0.10000000000000001,
+        "bargeDuckHoldMs" : 1200,
         "bargeGraceMs" : 1000,
         "bargeInputFloor" : 0.14999999999999999,
         "bargeMargin" : 0.14999999999999999,
         "bargeMinWords" : 3,
+        "bargeNearEndMs" : 100,
         "preferredIOBufferMs" : 10
       },
       "catalogRefresh" : false,
@@ -859,6 +864,7 @@
         "accentHex" : "#4FC3F7",
         "idleMotion" : true,
         "metricsOverlay" : false,
+        "orientation" : "auto",
         "sleepAfterSec" : 120,
         "transcript" : false
       },
@@ -944,13 +950,13 @@
       "systemState" : "serious",
       "transitions" : [
         {
-          "atMs" : 212276315.01162499,
+          "atMs" : 289754123.741458,
           "fps" : 20,
           "source" : "init",
           "state" : "serious"
         },
         {
-          "atMs" : 212293717.49637499,
+          "atMs" : 289771119.86008298,
           "fps" : 60,
           "source" : "forced",
           "state" : "nominal"
@@ -965,6 +971,7 @@
       "failureCount" : 0,
       "inactive" : false,
       "isSpeaking" : false,
+      "model" : "stateful",
       "resignCount" : 0,
       "scenes" : [
         "0"
@@ -972,7 +979,7 @@
       "suppressedCount" : 0
     },
     "ui" : {
-      "backgroundCount" : 31,
+      "backgroundCount" : 44,
       "brain" : {
         "activeModel" : "gemma-3-1b-it-Q4_K_M.gguf",
         "backend" : "local",
@@ -980,7 +987,7 @@
 
         ],
         "fit" : {
-          "headroomMB" : 3825.9000000000001,
+          "headroomMB" : 3888.1999999999998,
           "needMB" : 962.10000000000002,
           "verdict" : "fits"
         },
@@ -1055,7 +1062,7 @@
           "typicalP" : 1
         },
         "storage" : {
-          "free" : 51102384552,
+          "free" : 52806136237,
           "models" : 3203061600,
           "partial" : 0
         },
@@ -1067,9 +1074,15 @@
       },
       "chip" : "Local",
       "drawerVisible" : false,
-      "foregroundCount" : 31,
+      "eyeSpan" : [
+        34.240000000000009,
+        393.75999999999999
+      ],
+      "foregroundCount" : 44,
       "idleTimerDisabled" : true,
       "metricsVisible" : false,
+      "orientation" : "portrait",
+      "orientationLock" : "auto",
       "remote" : {
         "error" : null,
         "fetchError" : null,
@@ -1084,13 +1097,28 @@
         "testing" : false
       },
       "route" : "ok",
+      "safeArea" : [
+        47,
+        0,
+        34,
+        0
+      ],
       "screen" : "face",
       "settingsPresented" : true,
       "settingsTab" : "persona",
+      "size" : [
+        428,
+        926
+      ],
       "statusDot" : true,
+      "supportedOrientations" : [
+        "portrait",
+        "landscapeLeft",
+        "landscapeRight"
+      ],
       "transcriptVisible" : false
     },
-    "uptime" : 80.559712052345276,
+    "uptime" : 88.01544201374054,
     "voice" : {
       "downloading" : [
 
@@ -1112,5 +1140,5 @@
       "speed" : 1
     }
   },
-  "startMs" : 212356916.36862499
+  "startMs" : 289842170.79016602
 }

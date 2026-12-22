@@ -3,7 +3,7 @@
  "faceFPS": 20,
  "faceFPSIdle": 20,
  "faceFPSSleepy": 15,
- "faceIdle": true,
+ "faceIdle": false,
  "forced": null,
  "glow": "simplified",
  "interTurnCooldownMs": 1500,
@@ -17,21 +17,21 @@
  "systemState": "serious",
  "transitions": [
   {
-   "atMs": 261379475.632916,
-   "fps": 20,
-   "source": "init",
-   "state": "serious"
-  },
-  {
-   "atMs": 261393153.176625,
+   "atMs": 290313419.805,
    "fps": 60,
-   "source": "forced",
+   "source": "init",
    "state": "nominal"
   },
   {
-   "atMs": 261584003.368083,
+   "atMs": 290334530.168416,
+   "fps": 30,
+   "source": "system",
+   "state": "fair"
+  },
+  {
+   "atMs": 290354529.978541,
    "fps": 20,
-   "source": "cleared",
+   "source": "system",
    "state": "serious"
   }
  ],

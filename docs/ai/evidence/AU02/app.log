@@ -1,137 +1,132 @@
-2026-12-22T17:07:36.733Z [net] [net] path=satisfied interface=Wi-Fi expensive=false
-2026-12-22T17:07:36.766Z [thermal] [thermal] state=nominal fps=60 nctx=0 src=init system=nominal maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
-2026-12-22T17:07:36.766Z [prompt] [prompt] composed persona=Default chars=803
-2026-12-22T17:07:36.779Z [ui] [ui] scene inactive
-2026-12-22T17:07:36.779Z [tts] [tts] become_active
-2026-12-22T17:07:36.786Z [settings] [settings] loaded v=2 migratedFrom=none path=settings.json apiKeySet=false
-2026-12-22T17:07:36.797Z [persona] [persona] loaded count=1 active=Default
-2026-12-22T17:07:36.797Z [harness] [harness] started launch=20261222-100736-6c2c root=/var/mobile/Containers/Data/Application/1A1EC179-1AD2-485E-992B-ECAE6FABCB0F/Documents/harness
-2026-12-22T17:07:36.800Z [sentinel] [sentinel] clean launch=346
-2026-12-22T17:07:37.254Z [model] [model] fit id=Qwen_Qwen3.5-2B-Q4_K_S.gguf need_mb=1382.3 others_mb=10.8 ceiling_mb=4096.0 src=anchored fit=fits
-2026-12-22T17:07:37.254Z [model] [model] boot file=Qwen_Qwen3.5-2B-Q4_K_S.gguf persisted=Qwen_Qwen3.5-2B-Q4_K_S.gguf trusted=true badMarked=- notice=-
-2026-12-22T17:07:37.256Z [settings] [settings] applied model=Qwen_Qwen3.5-2B-Q4_K_S.gguf ctx=true sampling=false voice=alba
-2026-12-22T17:07:37.257Z [prompt] [prompt] composed persona=Default chars=803
-2026-12-22T17:07:37.257Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,dist temp=0.7 topK=40 topP=0.95 minP=0.05 seed=-1 maxTokens=160 thinkBudget=512
-2026-12-22T17:07:37.257Z [persona] [persona] applied name=Default tokens=73 truncated=false overrides=false model=none
-2026-12-22T17:07:37.259Z [audio] [audio] mic permission=granted
-2026-12-22T17:07:37.265Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
-2026-12-22T17:07:37.288Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
-2026-12-22T17:07:37.288Z [audio] [audio.out] tap installed rate=44100 hint=1470
-2026-12-22T17:07:37.362Z [audio] [audio] restart count=0 reason=start running=true aecActive=false inputRate=0 ioBufferMs=10.0
-2026-12-22T17:07:37.362Z [audio] [audio] SharedAudioEngine started (TTS ready)
-2026-12-22T17:07:37.362Z [metrics] [STT (Parakeet EOU)] loading... snapshot: 13.0 MB
-2026-12-22T17:07:37.374Z [stt] [stt] eou debounce=300ms
-2026-12-22T17:07:37.374Z [audio] [audio] route notification reason=3 (no recovery needed)
-2026-12-22T17:07:37.390Z [ui] [ui] scene active backgroundCount=39 foregroundCount=39
-2026-12-22T17:07:37.391Z [tts] [tts] become_active
-2026-12-22T17:07:37.398Z [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/1A1EC179-1AD2-485E-992B-ECAE6FABCB0F/Documents/models/parakeet-eou-streaming/320ms...
-2026-12-22T17:07:37.437Z [harness] [harness] cmd id=c179795925721342 cmd=wait_ready t=266437284.3
-2026-12-22T17:07:43.046Z [face] [face] blink dt=5.7s
-2026-12-22T17:07:59.665Z [thermal] [thermal] state=fair fps=30 nctx=0 src=system system=fair maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
-2026-12-22T17:08:04.711Z [face] [face] blink dt=21.7s
-2026-12-22T17:08:14.665Z [thermal] [thermal] state=serious fps=20 nctx=0 src=system system=serious maxTokens=96 threads=1 serial=true cooldown_ms=1500 vad=true
-2026-12-22T17:08:19.195Z [face] [face] blink dt=14.5s
-2026-12-22T17:08:28.306Z [stt] [stt] eou debounce=300ms
-2026-12-22T17:08:28.306Z [stt] Parakeet EOU ready
-2026-12-22T17:08:28.306Z [mem] [mem] component=stt delta_mb=153.9 footprint_mb=166.9
-2026-12-22T17:08:28.306Z [metrics] [STT (Parakeet EOU)] loaded. delta: 133.4 MB, total app: 166.9 MB
-2026-12-22T17:08:30.563Z [tts] TTS warmup: running dummy generation...
-2026-12-22T17:08:30.723Z [tts] [tts] voice=alba loaded ms=159 cu=cpu model=stateful
-2026-12-22T17:08:30.723Z [tts] TTS warmup done
-2026-12-22T17:08:30.724Z [mem] [mem] component=tts delta_mb=89.0 footprint_mb=256.0
-2026-12-22T17:08:30.724Z [metrics] [LLM (llama.cpp)] loading... snapshot: 256.0 MB
-2026-12-22T17:08:30.727Z [settings] [settings] sentinel begin model=Qwen_Qwen3.5-2B-Q4_K_S.gguf staleLaunches=0
-2026-12-22T17:08:31.135Z [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
-2026-12-22T17:08:31.143Z [sentinel] [sentinel] begin op=loading path=Qwen_Qwen3.5-2B-Q4_K_S.gguf
-2026-12-22T17:08:33.243Z [llm] [llm.local] ctx n_ctx=1024 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=32.7
-2026-12-22T17:08:33.257Z [gguf] [gguf] template selected id=gguf source=jinja rejected=[] markers=2
-2026-12-22T17:08:33.257Z [gguf] [gguf] think derived kwarg=enable_thinking off_tail="\n</think>\n\n" on_tail=""
-2026-12-22T17:08:33.258Z [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
-2026-12-22T17:08:34.550Z [llm] [mem] est=104.1 actual=98.5 err=5.6% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=32.7 weights_mb=1255.7
-2026-12-22T17:08:34.552Z [llm] [llm.local] load ms=2531 footprint=346 arch=qwen35 recurrent=true prefix_reuse=false contexts=1
-2026-12-22T17:08:34.553Z [llm] [model] load id=Qwen_Qwen3.5-2B-Q4_K_S.gguf ms=3826 via=load size_mb=1255.7
-2026-12-22T17:08:34.561Z [settings] [settings] sentinel cleared
-2026-12-22T17:08:34.561Z [mem] [mem] component=llm delta_mb=89.8 footprint_mb=345.7
-2026-12-22T17:08:34.572Z [llm] [prompt] tokens=192 instr_tokens=146
-2026-12-22T17:08:34.572Z [metrics] [LLM (llama.cpp)] loaded. delta: 89.8 MB, total app: 345.7 MB
-2026-12-22T17:08:34.572Z [pipeline] [mem] boot_order=stt,tts,llm coreml_first=true
-2026-12-22T17:08:34.573Z [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1255.7
-2026-12-22T17:08:34.575Z [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=353.8 footprint_mb=345.7 available_mb=3750.3
-2026-12-22T17:08:34.578Z [boot] [boot] online ready_ms=57866
-2026-12-22T17:08:34.637Z [prompt] [prompt] composed persona=Default chars=803
-2026-12-22T17:08:34.638Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,dist temp=0.7 topK=40 topP=0.95 minP=0.05 seed=-1 maxTokens=160 thinkBudget=512
-2026-12-22T17:08:34.638Z [persona] [persona] applied name=Default tokens=45 truncated=false overrides=false model=none
-2026-12-22T17:08:34.783Z [ui] [ui] keepAwake=on
-2026-12-22T17:08:34.795Z [harness] [harness] done id=c179795925721342 cmd=wait_ready ok=true ms=57377.9
-2026-12-22T17:08:35.624Z [harness] [harness] cmd id=c1797959315843 cmd=set_thermal t=266495491.2
-2026-12-22T17:08:35.625Z [thermal] [thermal] state=nominal fps=60 nctx=1024 src=forced system=serious maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
-2026-12-22T17:08:35.626Z [harness] [harness] done id=c1797959315843 cmd=set_thermal ok=true ms=1.8
-2026-12-22T17:08:36.784Z [harness] [harness] cmd id=c179795931619003 cmd=toggle_listening t=266496651.0
-2026-12-22T17:08:37.097Z [audio] [audio] voice processing AEC enabled=true
-2026-12-22T17:08:37.100Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
-2026-12-22T17:08:37.101Z [audio] [audio.out] tap installed rate=48000 hint=1600
-2026-12-22T17:08:37.254Z [audio] [audio] AEC primed 600 ms
-2026-12-22T17:08:37.254Z [audio] [audio] restart count=1 reason=begin-capture running=true aecActive=true inputRate=48000 ioBufferMs=10.0
-2026-12-22T17:08:37.254Z [audio] [audio] input capture started aecActive=true
-2026-12-22T17:08:37.255Z [stt] STT listening started
-2026-12-22T17:08:37.255Z [face] [face] phase=idle->listening
-2026-12-22T17:08:37.255Z [harness] [harness] done id=c179795931619003 cmd=toggle_listening ok=true ms=470.6
-2026-12-22T17:08:37.262Z [audio] [audio] route notification reason=8 (no recovery needed)
-2026-12-22T17:08:38.764Z [audio] [audio.in] interval_ms=10.0 p95=10.8 max=11.8 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
-2026-12-22T17:08:38.974Z [harness] [harness] cmd id=c179795931822580 cmd=state t=266498840.5
-2026-12-22T17:08:42.028Z [harness] [harness] done id=c179795931822580 cmd=state ok=true ms=3054.4
-2026-12-22T17:08:43.244Z [harness] [harness] cmd id=c179795932213861 cmd=state t=266503110.6
-2026-12-22T17:08:43.320Z [harness] [harness] done id=c179795932213861 cmd=state ok=true ms=76.6
-2026-12-22T17:08:43.647Z [face] [face] blink dt=24.5s
-2026-12-22T17:08:44.282Z [harness] [harness] cmd id=c179795932313803 cmd=set_voice t=266504149.1
-2026-12-22T17:08:44.288Z [settings] [settings] set key=voice.speed saves=4
-2026-12-22T17:08:44.291Z [harness] [harness] done id=c179795932313803 cmd=set_voice ok=true ms=9.3
-2026-12-22T17:08:45.432Z [harness] [harness] cmd id=c179795932410111 cmd=audio_levels t=266505298.5
-2026-12-22T17:08:47.000Z [harness] [harness] cmd id=c17979593267327 cmd=speak_test t=266506866.5
-2026-12-22T17:08:47.001Z [tts] [tts.in] raw="This is a test of the output level meter." normalized="This is a test of the output level meter."
-2026-12-22T17:08:47.002Z [tts] speak start: "This is a test of the output level meter."
-2026-12-22T17:08:47.002Z [metrics] [TTS (PocketTTS)] loading... snapshot: 532.8 MB
-2026-12-22T17:08:47.008Z [tts] [tts.stage] setup_ms=6
-2026-12-22T17:08:47.897Z [metrics] [TTS (PocketTTS)] loaded. delta: 3.1 MB, total app: 535.9 MB
-2026-12-22T17:08:48.765Z [audio] [audio.in] interval_ms=10.0 p95=10.6 max=12.3 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
-2026-12-22T17:08:48.915Z [tts] [tts.stage] chars=41 frames=31 prefill_ms=473 flowlm_ms=994 flowdec_ms=385 mimi_ms=547 wall_ms=1908 llmBusy=false
-2026-12-22T17:08:48.916Z [tts] [tts.rt] audioS=2.48 rate=1.30 llmBusy=false
-2026-12-22T17:08:48.916Z [tts] speak generation done: 31 chunks
-2026-12-22T17:08:49.214Z [face] [face] blink dt=5.6s
-2026-12-22T17:08:50.638Z [tts] [tts] spoke ms=2233 audioMs=2480 sourceAudibleMs=2333 speed=1.00 chunks=31
-2026-12-22T17:08:50.638Z [tts] [audio.out] rate≈30Hz updates=81
-2026-12-22T17:08:50.640Z [tts] [tts] done
-2026-12-22T17:08:50.640Z [tts] speak end
-2026-12-22T17:08:50.641Z [harness] [harness] done id=c17979593267327 cmd=speak_test ok=true ms=3641.1
-2026-12-22T17:08:53.440Z [harness] [harness] done id=c179795932410111 cmd=audio_levels ok=true ms=8008.4
-2026-12-22T17:08:54.381Z [face] [face] blink dt=5.2s
-2026-12-22T17:08:54.891Z [harness] [harness] cmd id=c179795933419023 cmd=set_voice t=266514758.3
-2026-12-22T17:08:54.897Z [settings] [settings] set key=voice.speed saves=5
-2026-12-22T17:08:54.902Z [harness] [harness] done id=c179795933419023 cmd=set_voice ok=true ms=10.5
-2026-12-22T17:08:56.157Z [harness] [harness] cmd id=c179795933515330 cmd=audio_levels t=266516023.9
-2026-12-22T17:08:57.714Z [harness] [harness] cmd id=c179795933713455 cmd=speak_test t=266517581.1
-2026-12-22T17:08:57.715Z [tts] [tts.in] raw="This is a test of the output level meter." normalized="This is a test of the output level meter."
-2026-12-22T17:08:57.718Z [tts] speak start: "This is a test of the output level meter."
-2026-12-22T17:08:57.725Z [tts] [tts.stage] setup_ms=6
-2026-12-22T17:08:58.772Z [audio] [audio.in] interval_ms=10.0 p95=10.7 max=11.2 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
-2026-12-22T17:08:58.927Z [tts] [tts.stage] chars=41 frames=34 prefill_ms=40 flowlm_ms=795 flowdec_ms=366 mimi_ms=516 wall_ms=1202 llmBusy=false
-2026-12-22T17:08:58.927Z [tts] [tts.rt] audioS=2.72 rate=2.25 llmBusy=false
-2026-12-22T17:08:58.927Z [tts] speak generation done: 34 chunks
-2026-12-22T17:09:00.330Z [tts] [tts] spoke ms=1933 audioMs=2720 sourceAudibleMs=2533 speed=1.30 chunks=34
-2026-12-22T17:09:00.330Z [tts] [audio.out] rate≈29Hz updates=72
-2026-12-22T17:09:00.330Z [tts] [tts] done
-2026-12-22T17:09:00.330Z [tts] speak end
-2026-12-22T17:09:00.330Z [harness] [harness] done id=c179795933713455 cmd=speak_test ok=true ms=2616.1
-2026-12-22T17:09:00.781Z [face] [face] blink dt=6.4s
-2026-12-22T17:09:04.168Z [harness] [harness] done id=c179795933515330 cmd=audio_levels ok=true ms=8011.1
-2026-12-22T17:09:04.998Z [face] [face] blink dt=4.2s
-2026-12-22T17:09:07.617Z [harness] [harness] cmd id=c179795934722426 cmd=state t=266527483.7
-2026-12-22T17:09:07.688Z [harness] [harness] done id=c179795934722426 cmd=state ok=true ms=71.1
-2026-12-22T17:09:08.763Z [harness] [harness] cmd id=c179795934821459 cmd=state t=266528629.9
-2026-12-22T17:09:08.807Z [harness] [harness] done id=c179795934821459 cmd=state ok=true ms=43.7
-2026-12-22T17:09:08.809Z [audio] [audio.in] interval_ms=10.0 p95=10.8 max=19.1 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
-2026-12-22T17:09:09.299Z [face] [face] blink dt=4.3s
-2026-12-22T17:09:10.015Z [harness] [harness] cmd id=c17979593491837 cmd=set_voice t=266529881.6
-2026-12-22T17:09:10.016Z [settings] [settings] set key=voice.speed saves=6
-2026-12-22T17:09:10.018Z [harness] [harness] done id=c17979593491837 cmd=set_voice ok=true ms=3.4
-2026-12-22T17:09:11.169Z [harness] [harness] cmd id=c179795935014074 cmd=logs t=266531035.5
+2026-12-22T21:55:36.087Z [net] [net] path=satisfied interface=Wi-Fi expensive=false
+2026-12-22T21:55:36.113Z [settings] [settings] loaded v=2 migratedFrom=none path=settings.json apiKeySet=false
+2026-12-22T21:55:36.131Z [thermal] [thermal] state=serious fps=20 nctx=0 src=init system=serious maxTokens=96 threads=1 serial=true cooldown_ms=1500 vad=true
+2026-12-22T21:55:36.132Z [prompt] [prompt] composed persona=Default chars=803
+2026-12-22T21:55:36.150Z [ui] [ui] scene inactive
+2026-12-22T21:55:36.151Z [tts] [tts] become_active
+2026-12-22T21:55:36.175Z [persona] [persona] loaded count=1 active=Default
+2026-12-22T21:55:36.175Z [harness] [harness] started launch=20261222-145536-2adc root=/var/mobile/Containers/Data/Application/83AA562B-0275-4EB3-BBAC-D879035A0A56/Documents/harness
+2026-12-22T21:55:36.177Z [sentinel] [sentinel] clean launch=358
+2026-12-22T21:55:36.667Z [model] [model] fit id=Qwen_Qwen3.5-2B-Q4_K_S.gguf need_mb=1382.3 others_mb=10.8 ceiling_mb=4096.0 src=anchored fit=fits
+2026-12-22T21:55:36.667Z [model] [model] boot file=Qwen_Qwen3.5-2B-Q4_K_S.gguf persisted=Qwen_Qwen3.5-2B-Q4_K_S.gguf trusted=true badMarked=- notice=-
+2026-12-22T21:55:36.669Z [settings] [settings] applied model=Qwen_Qwen3.5-2B-Q4_K_S.gguf ctx=true sampling=false voice=alba
+2026-12-22T21:55:36.670Z [prompt] [prompt] composed persona=Default chars=803
+2026-12-22T21:55:36.670Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,dist temp=0.7 topK=40 topP=0.95 minP=0.05 seed=-1 maxTokens=160 thinkBudget=512
+2026-12-22T21:55:36.670Z [persona] [persona] applied name=Default tokens=73 truncated=false overrides=false model=none
+2026-12-22T21:55:36.672Z [audio] [audio] mic permission=granted
+2026-12-22T21:55:36.679Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-22T21:55:36.702Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-22T21:55:36.702Z [audio] [audio.out] tap installed rate=44100 hint=1470
+2026-12-22T21:55:36.779Z [audio] [audio] restart count=0 reason=start running=true aecActive=false inputRate=0 ioBufferMs=10.0
+2026-12-22T21:55:36.779Z [audio] [audio] SharedAudioEngine started (TTS ready)
+2026-12-22T21:55:36.779Z [metrics] [STT (Parakeet EOU)] loading... snapshot: 12.9 MB
+2026-12-22T21:55:36.801Z [stt] [stt] eou debounce=300ms
+2026-12-22T21:55:36.801Z [audio] [audio] route notification reason=3 (no recovery needed)
+2026-12-22T21:55:36.801Z [harness] [harness] cmd id=c17979765369104 cmd=wait_ready t=283716964.2
+2026-12-22T21:55:36.816Z [ui] [ui] scene active backgroundCount=40 foregroundCount=40
+2026-12-22T21:55:36.817Z [tts] [tts] become_active
+2026-12-22T21:55:36.829Z [stt] Loading Parakeet EOU models from /var/mobile/Containers/Data/Application/83AA562B-0275-4EB3-BBAC-D879035A0A56/Documents/models/parakeet-eou-streaming/320ms...
+2026-12-22T21:55:42.470Z [face] [face] blink dt=5.7s
+2026-12-22T21:55:45.522Z [stt] [stt] eou debounce=300ms
+2026-12-22T21:55:45.522Z [stt] Parakeet EOU ready
+2026-12-22T21:55:45.522Z [mem] [mem] component=stt delta_mb=149.6 footprint_mb=162.6
+2026-12-22T21:55:45.522Z [metrics] [STT (Parakeet EOU)] loaded. delta: 128.9 MB, total app: 162.6 MB
+2026-12-22T21:55:46.607Z [tts] TTS warmup: running dummy generation...
+2026-12-22T21:55:47.142Z [tts] [tts] voice=alba loaded ms=535 cu=cpu model=stateful
+2026-12-22T21:55:47.143Z [tts] TTS warmup done
+2026-12-22T21:55:47.143Z [mem] [mem] component=tts delta_mb=72.7 footprint_mb=235.3
+2026-12-22T21:55:47.143Z [metrics] [LLM (llama.cpp)] loading... snapshot: 235.3 MB
+2026-12-22T21:55:47.146Z [settings] [settings] sentinel begin model=Qwen_Qwen3.5-2B-Q4_K_S.gguf staleLaunches=0
+2026-12-22T21:55:47.672Z [llm] [mem] n_ctx 2048 -> 1024 (memory warning cap)
+2026-12-22T21:55:47.680Z [sentinel] [sentinel] begin op=loading path=Qwen_Qwen3.5-2B-Q4_K_S.gguf
+2026-12-22T21:55:48.265Z [llm] [llm.local] ctx n_ctx=1024 n_batch=512 n_ubatch=128 threads=2/2 kv=f16/f16 fa=auto mmap=true gpu_layers=99 vocab=248320 measuredResidentMB=40.4
+2026-12-22T21:55:48.273Z [gguf] [gguf] template selected id=gguf source=jinja rejected=[] markers=2
+2026-12-22T21:55:48.273Z [gguf] [gguf] think derived kwarg=enable_thinking off_tail="\n</think>\n\n" on_tail=""
+2026-12-22T21:55:48.274Z [llm] [tmpl] auto id=gguf source=jinja known=- ok=true thinking_policy=templateKwarg("enable_thinking")
+2026-12-22T21:55:49.437Z [llm] [mem] est=104.1 actual=124.3 err=-16.2% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=40.4 weights_mb=1255.7
+2026-12-22T21:55:49.439Z [llm] [llm.local] load ms=1128 footprint=345 arch=qwen35 recurrent=true prefix_reuse=false contexts=1
+2026-12-22T21:55:49.440Z [llm] [model] load id=Qwen_Qwen3.5-2B-Q4_K_S.gguf ms=2293 via=load size_mb=1255.7
+2026-12-22T21:55:49.450Z [settings] [settings] sentinel cleared
+2026-12-22T21:55:49.450Z [mem] [mem] component=llm delta_mb=95.6 footprint_mb=338.8
+2026-12-22T21:55:49.465Z [llm] [prompt] tokens=192 instr_tokens=146
+2026-12-22T21:55:49.465Z [metrics] [LLM (llama.cpp)] loaded. delta: 103.6 MB, total app: 338.9 MB
+2026-12-22T21:55:49.465Z [pipeline] [mem] boot_order=stt,tts,llm coreml_first=true
+2026-12-22T21:55:49.465Z [pipeline] [mem] boot_peak_gate=PASS limit=0.85 no_llm_ceiling_mb=4096.0 llm_model_mb=1255.7
+2026-12-22T21:55:49.466Z [pipeline] [mem] ceiling=4096.0 entitled=true boot_peak_mb=347.8 footprint_mb=338.9 available_mb=3757.1
+2026-12-22T21:55:49.469Z [boot] [boot] online ready_ms=13384
+2026-12-22T21:55:49.506Z [prompt] [prompt] composed persona=Default chars=803
+2026-12-22T21:55:49.506Z [llm] [sampler] set penalties,top_k,top_p,min_p,temp,dist temp=0.7 topK=40 topP=0.95 minP=0.05 seed=-1 maxTokens=160 thinkBudget=512
+2026-12-22T21:55:49.506Z [persona] [persona] applied name=Default tokens=45 truncated=false overrides=false model=none
+2026-12-22T21:55:49.637Z [ui] [ui] keepAwake=on
+2026-12-22T21:55:49.655Z [harness] [harness] done id=c17979765369104 cmd=wait_ready ok=true ms=12853.7
+2026-12-22T21:55:50.499Z [harness] [harness] cmd id=c179797655017104 cmd=set_thermal t=283730661.5
+2026-12-22T21:55:50.499Z [thermal] [thermal] state=nominal fps=60 nctx=1024 src=forced system=serious maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
+2026-12-22T21:55:50.500Z [harness] [harness] done id=c179797655017104 cmd=set_thermal ok=true ms=1.3
+2026-12-22T21:55:51.677Z [harness] [harness] cmd id=c179797655129403 cmd=toggle_listening t=283731839.9
+2026-12-22T21:55:51.948Z [audio] [audio] voice processing AEC enabled=true
+2026-12-22T21:55:51.950Z [audio] [audio.in] io preferred_ms=10.0 actual_ms=10.0 rate=48000
+2026-12-22T21:55:51.950Z [audio] [audio.out] tap installed rate=48000 hint=1600
+2026-12-22T21:55:52.087Z [audio] [audio] AEC primed 600 ms
+2026-12-22T21:55:52.087Z [audio] [audio] restart count=1 reason=begin-capture running=true aecActive=true inputRate=48000 ioBufferMs=10.0
+2026-12-22T21:55:52.087Z [audio] [audio] input capture started aecActive=true
+2026-12-22T21:55:52.087Z [stt] STT listening started
+2026-12-22T21:55:52.087Z [face] [face] phase=idle->listening
+2026-12-22T21:55:52.087Z [harness] [harness] done id=c179797655129403 cmd=toggle_listening ok=true ms=410.3
+2026-12-22T21:55:52.094Z [audio] [audio] route notification reason=8 (no recovery needed)
+2026-12-22T21:55:53.597Z [audio] [audio.in] interval_ms=10.0 p95=10.7 max=11.3 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+2026-12-22T21:55:53.770Z [harness] [harness] cmd id=c179797655315232 cmd=state t=283733933.1
+2026-12-22T21:55:56.582Z [harness] [harness] done id=c179797655315232 cmd=state ok=true ms=2811.5
+2026-12-22T21:55:57.666Z [harness] [harness] cmd id=c179797655724260 cmd=state t=283737828.8
+2026-12-22T21:55:57.730Z [harness] [harness] done id=c179797655724260 cmd=state ok=true ms=64.1
+2026-12-22T21:55:58.811Z [harness] [harness] cmd id=c17979765586456 cmd=set_voice t=283738973.7
+2026-12-22T21:55:58.818Z [settings] [settings] set key=voice.speed saves=4
+2026-12-22T21:55:58.823Z [harness] [harness] done id=c17979765586456 cmd=set_voice ok=true ms=12.4
+2026-12-22T21:55:59.959Z [harness] [harness] cmd id=c179797655918693 cmd=audio_levels t=283740122.3
+2026-12-22T21:56:01.513Z [harness] [harness] cmd id=c179797656115001 cmd=speak_test t=283741675.7
+2026-12-22T21:56:01.513Z [tts] [tts.in] raw="This is a test of the output level meter." normalized="This is a test of the output level meter."
+2026-12-22T21:56:01.514Z [tts] speak start: "This is a test of the output level meter."
+2026-12-22T21:56:01.514Z [metrics] [TTS (PocketTTS)] loading... snapshot: 532.5 MB
+2026-12-22T21:56:01.520Z [tts] [tts.stage] setup_ms=5
+2026-12-22T21:56:02.417Z [metrics] [TTS (PocketTTS)] loaded. delta: 3.7 MB, total app: 536.3 MB
+2026-12-22T21:56:03.605Z [audio] [audio.in] interval_ms=10.0 p95=10.7 max=11.2 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+2026-12-22T21:56:03.673Z [tts] [tts.stage] chars=41 frames=37 prefill_ms=480 flowlm_ms=1170 flowdec_ms=466 mimi_ms=635 wall_ms=2154 llmBusy=false
+2026-12-22T21:56:03.673Z [tts] [tts.rt] audioS=2.96 rate=1.37 llmBusy=false
+2026-12-22T21:56:03.673Z [tts] speak generation done: 37 chunks
+2026-12-22T21:56:04.154Z [face] [face] blink dt=21.7s
+2026-12-22T21:56:05.639Z [tts] [tts] spoke ms=2734 audioMs=2960 sourceAudibleMs=2766 speed=1.00 chunks=37
+2026-12-22T21:56:05.639Z [tts] [audio.out] rate≈30Hz updates=96
+2026-12-22T21:56:05.640Z [tts] [tts] done
+2026-12-22T21:56:05.640Z [tts] speak end
+2026-12-22T21:56:05.640Z [harness] [harness] done id=c179797656115001 cmd=speak_test ok=true ms=4127.2
+2026-12-22T21:56:07.805Z [face] [face] blink dt=3.7s
+2026-12-22T21:56:07.968Z [harness] [harness] done id=c179797655918693 cmd=audio_levels ok=true ms=8008.8
+2026-12-22T21:56:09.380Z [harness] [harness] cmd id=c179797656813493 cmd=set_voice t=283749542.7
+2026-12-22T21:56:09.383Z [settings] [settings] set key=voice.speed saves=5
+2026-12-22T21:56:09.387Z [harness] [harness] done id=c179797656813493 cmd=set_voice ok=true ms=7.6
+2026-12-22T21:56:10.542Z [harness] [harness] cmd id=c179797657025730 cmd=audio_levels t=283750705.2
+2026-12-22T21:56:12.111Z [harness] [harness] cmd id=c17979765718834 cmd=speak_test t=283752274.0
+2026-12-22T21:56:12.111Z [tts] [tts.in] raw="This is a test of the output level meter." normalized="This is a test of the output level meter."
+2026-12-22T21:56:12.112Z [tts] speak start: "This is a test of the output level meter."
+2026-12-22T21:56:12.114Z [tts] [tts.stage] setup_ms=2
+2026-12-22T21:56:13.363Z [tts] [tts.stage] chars=41 frames=36 prefill_ms=26 flowlm_ms=843 flowdec_ms=380 mimi_ms=542 wall_ms=1249 llmBusy=false
+2026-12-22T21:56:13.363Z [tts] [tts.rt] audioS=2.88 rate=2.30 llmBusy=false
+2026-12-22T21:56:13.363Z [tts] speak generation done: 36 chunks
+2026-12-22T21:56:13.609Z [audio] [audio.in] interval_ms=10.0 p95=10.8 max=11.7 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+2026-12-22T21:56:14.205Z [face] [face] blink dt=6.4s
+2026-12-22T21:56:14.767Z [tts] [tts] spoke ms=2033 audioMs=2880 sourceAudibleMs=2633 speed=1.30 chunks=36
+2026-12-22T21:56:14.767Z [tts] [audio.out] rate≈29Hz updates=75
+2026-12-22T21:56:14.767Z [tts] [tts] done
+2026-12-22T21:56:14.767Z [tts] speak end
+2026-12-22T21:56:14.768Z [harness] [harness] done id=c17979765718834 cmd=speak_test ok=true ms=2656.7
+2026-12-22T21:56:18.055Z [face] [face] blink dt=3.8s
+2026-12-22T21:56:18.548Z [harness] [harness] done id=c179797657025730 cmd=audio_levels ok=true ms=8005.8
+2026-12-22T21:56:22.007Z [harness] [harness] cmd id=c179797658116895 cmd=state t=283762169.6
+2026-12-22T21:56:22.079Z [harness] [harness] done id=c179797658116895 cmd=state ok=true ms=72.5
+2026-12-22T21:56:23.146Z [harness] [harness] cmd id=c179797658213203 cmd=state t=283763309.2
+2026-12-22T21:56:23.240Z [harness] [harness] done id=c179797658213203 cmd=state ok=true ms=93.7
+2026-12-22T21:56:23.612Z [audio] [audio.in] interval_ms=10.0 p95=10.8 max=11.4 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+2026-12-22T21:56:24.272Z [face] [face] blink dt=6.2s
+2026-12-22T21:56:24.291Z [harness] [harness] cmd id=c179797658329075 cmd=set_voice t=283764453.9
+2026-12-22T21:56:24.292Z [settings] [settings] set key=voice.speed saves=6
+2026-12-22T21:56:24.293Z [harness] [harness] done id=c179797658329075 cmd=set_voice ok=true ms=2.1
+2026-12-22T21:56:25.344Z [harness] [harness] cmd id=c179797658425382 cmd=logs t=283765507.2

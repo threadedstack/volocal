@@ -31,6 +31,9 @@ Every item's validation block lists the exact commands beyond STD, the new harne
 | `face_state` | F03 | Dump current/target ExpressionParams, mood, phase, levels |
 | `face_snapshot{name}` | F04 | Screenshot of face only (wraps `screenshot`) |
 | `gallery_cycle{from,to,intensities,dwellMs}` | F07 | Iterate all moods x intensities, screenshotting each |
+| `rotate{to}`, `await_orientation{to,timeoutMs}` | F08 | Ask the window scene for portrait / landscape (refused when the lock excludes it); wait until it is there |
+| `ui_frames` | F08 | Settled window frames of the views tagged `.harnessFrame(id)` |
+| `seed_history{messages}`, `onboarding_scroll{to}` | F08 | Set the conversation shown without the LLM; scroll onboarding to the download button |
 | `audio_levels` | AU01 | Latest in/out RMS + tap rates |
 | `speak_test{text}` | AU02 | TTS only (no LLM), returns when playback done |
 | `set_persona{id\|name}` / `persona_crud{op,...}` | P01 | Persona CRUD/select |
@@ -693,7 +696,7 @@ Legend: [T] = TDD, tests written first. Tests live in `VolocalTests/` and run vi
 
 ## 2. Dependency order (suggested serial schedule; implement items in parallel only when files do not overlap, validate on-device one at a time)
 
-H01 -> A00 -> R04 -> A01 -> A02a -> A03 -> A04 -> A04b -> A05 -> A06 -> A07 -> M01 -> M02 -> AU01 -> AU02 -> A02b -> M03 -> P01 -> F01 -> F02 -> F03 -> F04 -> F05 -> F06 -> F07 -> S01 -> X04 -> R01 -> R03 -> R02 -> D01 -> D02 -> D03 -> D04 -> D05 -> D06 -> S02 -> S03 -> S04 -> S05 -> S06 -> X05 -> X01 -> X02 -> X03 -> Z01 -> Phase 4.
+H01 -> A00 -> R04 -> A01 -> A02a -> A03 -> A04 -> A04b -> A05 -> A06 -> A07 -> M01 -> M02 -> AU01 -> AU02 -> A02b -> M03 -> P01 -> F01 -> F02 -> F03 -> F04 -> F05 -> F06 -> F07 -> F08 -> S01 -> X04 -> R01 -> R03 -> R02 -> D01 -> D02 -> D03 -> D04 -> D05 -> D06 -> S02 -> S03 -> S04 -> S05 -> S06 -> X05 -> X01 -> X02 -> X03 -> Z01 -> Phase 4.
 
 Pure-logic items with no device UI (F01, F02, M01, M02, SSE parser) can be written in parallel by separate agents since they touch distinct new files; their device test runs are queued.
 

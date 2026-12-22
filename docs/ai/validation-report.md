@@ -52,6 +52,7 @@ Item -> validation script / XCTest classes -> evidence. "none" means the item ha
 | F05 | `f05.sh` | `ExtrasTests` | `F05/` |
 | F06 | `f06.sh` | `FaceHomeTests` | `F06/` |
 | F07 | `f07.sh` | `MoodGalleryTests` | `F07/` |
+| F08 | `f08.sh`, `f08p.sh` | `FaceLayoutTests`, `SettingsStoreTests` | `F08/` |
 | S01 | `s01.sh` | `SettingsShellTests` | `S01/` |
 | X04 | `x04.sh` | `ThermalGovernorTests` | `X04/` |
 | R01 | `r01.sh` | `RemoteProviderTests`, `SSEParserTests` | `R01/` |
@@ -87,7 +88,8 @@ Extra: `au03.sh` (long TTS reply without stutter; fp) and `StatefulTTSTests` (fp
 - X02 and X03 have no XCTest class; they are proven by `x02.sh` and `x03.sh` only.
 - `HFClientLiveTests` (inside `#if LIVE` in `VolocalTests/HFClientTests.swift`) has no `.fp`; it is not compiled in the normal test build.
 - `VolocalUITests` (`SmokeUITests`, `UIAutomationProbeTests`) have no `.fp` in `validation/passes/`. Gaps row 5 records the evidence in `docs/ai/evidence/G1/5`.
-- Among the scripts only `f03.sh` also has a Simulator pass (`val_f03.sim.fp`); every script has an iPhone pass.
+- Among the scripts only `f03.sh` and `f08.sh` also have a Simulator pass (`val_f03.sim.fp`, `val_f08.sim.fp`); every script has an iPhone pass.
+- F08: the phone lay flat for the run, so Auto following a physical turn of the phone was not exercised. Auto is shown by the supported orientations (all three) and by `rotate`, which asks the window scene for the same rotation a turn does.
 
 ## Final full-app run
 
@@ -99,3 +101,13 @@ Extra: `au03.sh` (long TTS reply without stutter; fp) and `StatefulTTSTests` (fp
 - **Relaunch.** Ready again with the stateful speech model, idle, empty chat.
 - **Spoken conversation (Mac voice, quiet room; counts and timings kept, no transcripts).** "What is your favourite season?" was heard, answered aloud (35 words) and the face went curious. "Tell me a long story about a lighthouse keeper." started a story; "Stop. Wait. Tell me about the moon instead." over it ducked the reply, stopped it (877 ms after the voice began) and became the next turn, answered in full.
 - **Interruption settings.** That run showed the app ducking to 0.2 over a 150 ms span: `AudioSettings` carried its own defaults over the gate's tuning. The settings defaults are now 100 ms / 0.1 (`SettingsStoreTests.testDefaults` holds them equal to `BargeGateConfig()`); repeated on the iPhone: ducked to 0.10, reply stopped (1414 ms after the voice began), the moon request answered in full.
+
+## Orientation (F08)
+
+2026-12-22, iPhone 13 Pro Max, lane `f08` on main `abbb1c3`.
+
+- **`f08.sh` (118 s, 24 checks).** Locked to landscape the app turns (926 x 428) and portrait is no longer supported; the lock holds across a relaunch, on the face, the loading screen and onboarding. Drawer right of the eyes, transcript left of them, status dot, thermal chip and metrics bar inside the safe area; Settings and the mood gallery fit, and the gallery turns to portrait while it is up. A turn keeps the mood, the conversation and the open drawer. Locked to portrait, a turn to landscape is refused. Auto supports all three orientations and turns both ways.
+- **`f08p.sh` (205 s, the real app with its models loaded, Perf build).** The lock turns the running app; pipeline, conversation and face screen unchanged. Face in landscape: 59.99 Hz, p95 16.8 ms, 29.09 allocations per frame; in portrait: 60.08 Hz, p95 16.8 ms, 29.09.
+- **Unit tests.** 666 tests on the iPhone. In the second of two full passes `LlamaContextTests.testMaxTokensStopsAtEight` failed once (the model ended its reply at 6 tokens, before the 8-token limit); the suite passed before and after on the same code (19 tests, 0 failures). Cause not found.
+- **Other checks on the iPhone** (their code includes the face, settings or app shell): `au02 d03 d06 f03 f04 f05 f06 f07 m03 p01 r03 s01 s02 s03 s04 s05 s06 x01 x02 x04`, all passed. On the way: the Face tab keeps every control on one portrait screen (Orientation first, Overlays second, compact spacing); `f05`, `f06`, `f07` set the overlays off before they start; `x04` installs the Perf build it measures; concurrent deploys take turns.
+- Screenshots: `evidence/F08/F08-landscape.png`, `-landscape-drawer`, `-landscape-settings`, `-landscape-gallery`, `-landscape-loading`, `-landscape-onboarding`, `F08-app-landscape.png`, `F08-portrait.png`.
