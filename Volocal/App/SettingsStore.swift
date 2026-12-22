@@ -83,6 +83,9 @@ struct VoiceSettings: Codable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey { case voiceName, speed, eouDebounceMs }
 }
 
+/// Which way the app may be held (F08). `auto` follows the device.
+enum OrientationLock: String, Codable, CaseIterable, Sendable { case auto, portrait, landscape }
+
 struct FaceSettings: Codable, Equatable, Sendable {
     var accentHex = "#4FC3F7"
     var transcript = false
@@ -90,6 +93,7 @@ struct FaceSettings: Codable, Equatable, Sendable {
     /// Seconds of silence before the face falls asleep; 0 = never ("off").
     var sleepAfterSec = 120
     var idleMotion = true
+    var orientation = OrientationLock.auto
 
     init() {}
     init(from decoder: Decoder) throws {
@@ -100,8 +104,9 @@ struct FaceSettings: Codable, Equatable, Sendable {
         metricsOverlay = c.lenient(Bool.self, .metricsOverlay, d.metricsOverlay)
         sleepAfterSec = c.lenient(Int.self, .sleepAfterSec, d.sleepAfterSec)
         idleMotion = c.lenient(Bool.self, .idleMotion, d.idleMotion)
+        orientation = c.lenient(OrientationLock.self, .orientation, d.orientation)
     }
-    private enum CodingKeys: String, CodingKey { case accentHex, transcript, metricsOverlay, sleepAfterSec, idleMotion }
+    private enum CodingKeys: String, CodingKey { case accentHex, transcript, metricsOverlay, sleepAfterSec, idleMotion, orientation }
 }
 
 struct AudioSettings: Codable, Equatable, Sendable {
@@ -567,7 +572,7 @@ final class SettingsStore: ObservableObject {
     static let keys: [String] = [
         "llm.mode", "llm.localModelID", "llm.remote.baseURL", "llm.remote.modelName", "llm.remote.apiKey", "llm.remote.timeoutSeconds", "llm.remote.serverType", "llm.thinking",
         "voice.voiceName", "voice.speed", "voice.eouDebounceMs",
-        "face.accentHex", "face.transcript", "face.metricsOverlay", "face.sleepAfterSec", "face.idleMotion",
+        "face.accentHex", "face.transcript", "face.metricsOverlay", "face.sleepAfterSec", "face.idleMotion", "face.orientation",
         "audio.preferredIOBufferMs", "audio.bargeMinWords", "audio.bargeInputFloor", "audio.bargeMargin", "audio.bargeGraceMs", "audio.bargeNearEndMs", "audio.bargeDuckGain", "audio.bargeDuckHoldMs", "debug.moodPrefill", "debug.sleepScale",
         "activeModelID", "activePersonaID", "templateOverrideID", "catalogRefresh",
         "samplingByModelID.<id>", "ctxByModelID.<id>",
@@ -626,6 +631,9 @@ final class SettingsStore: ObservableObject {
         case "face.transcript": face.transcript = try bool()
         case "face.metricsOverlay": face.metricsOverlay = try bool()
         case "face.idleMotion": face.idleMotion = try bool()
+        case "face.orientation":
+            guard let o = OrientationLock(rawValue: try str()) else { throw bad("one of \(OrientationLock.allCases.map(\.rawValue))") }
+            face.orientation = o
         case "face.sleepAfterSec":
             if let s = value as? String, s.lowercased() == "off" { face.sleepAfterSec = 0 } else {
                 let n = Int(try num()); guard (0...86_400).contains(n) else { throw bad("0...86400 or \"off\"") }

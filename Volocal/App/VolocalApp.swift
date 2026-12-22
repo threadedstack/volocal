@@ -4,6 +4,7 @@ private let logger = VLog.logger("model")
 
 @main
 struct VolocalApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var modelManager = UnifiedModelManager()
     @StateObject private var metrics = SystemMetrics()
     @StateObject private var pipeline = VoicePipeline()

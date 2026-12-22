@@ -95,6 +95,15 @@ struct FaceSettingsView: View {
             .listRowBackground(Color.white.opacity(0.06))
 
             Section {
+                orientationRow
+            } header: {
+                Text("Orientation")
+            } footer: {
+                Text(Self.orientationCaption)
+            }
+            .listRowBackground(Color.white.opacity(0.06))
+
+            Section {
                 Toggle("Micro-motion", isOn: Binding(get: { store.face.idleMotion }, set: { store.face.idleMotion = $0 }))
                     .harnessControl(id: "face.idleMotion") { store.face.idleMotion.toggle() }
                 VStack(alignment: .leading, spacing: 8) {
@@ -137,6 +146,25 @@ struct FaceSettingsView: View {
         .accessibilityLabel(p.name)
         .accessibilityAddTraits(on ? .isSelected : [])
         .harnessControl(id: "face.accent.\(p.id)") { choose(p) }
+    }
+
+    static let orientationCaption = "Auto follows how the phone is held. Portrait and Landscape hold the whole app that way. After switching back to Auto the screen stays as it is until the phone is turned."
+
+    private var orientationRow: some View {
+        let current = store.face.orientation
+        return HStack(spacing: 6) {
+            ForEach(OrientationLock.allCases, id: \.self) { o in
+                let on = current == o
+                Button { store.face.orientation = o } label: {
+                    Text(o.rawValue.capitalized).font(.footnote.weight(on ? .semibold : .regular))
+                        .frame(maxWidth: .infinity, minHeight: 32)
+                        .background(on ? Color.accentColor.opacity(0.5) : Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
+                }
+                .buttonStyle(.borderless)
+                .accessibilityAddTraits(on ? .isSelected : [])
+                .harnessControl(id: "face.orientation.\(o.rawValue)") { store.face.orientation = o }
+            }
+        }
     }
 
     private var sleepRow: some View {

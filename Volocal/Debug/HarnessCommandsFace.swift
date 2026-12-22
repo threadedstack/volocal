@@ -6,6 +6,43 @@ import UIKit
 /// F04/F06 harness: `set_mood`, `set_route_status`, `face_snapshot`, `fps`, and the `face` state section.
 @MainActor
 enum HarnessCommandsFace {
+    /// F08: orientation fields of `state.ui`, read from the window scene (not `UIDevice`).
+    @MainActor static func orientationState() -> [String: Any] {
+        let window = Harness.keyWindow()
+        let size = window?.bounds.size ?? .zero
+        let insets = window?.safeAreaInsets ?? .zero
+        let landscape = window?.windowScene?.interfaceOrientation.isLandscape ?? false
+        let mask = OrientationController.mask
+        var supported: [String] = []
+        if mask.contains(.portrait) { supported.append("portrait") }
+        if mask.contains(.landscapeLeft) { supported.append("landscapeLeft") }
+        if mask.contains(.landscapeRight) { supported.append("landscapeRight") }
+        let half = FaceLayout.eyeHalfSpan * FaceLayout(size).W
+        return ["orientation": landscape ? "landscape" : "portrait",
+                "orientationLock": OrientationController.lock.rawValue,
+                "supportedOrientations": supported,
+                "size": [size.width, size.height],
+                "safeArea": [insets.top, insets.left, insets.bottom, insets.right],
+                "eyeSpan": [size.width / 2 - half, size.width / 2 + half]]
+    }
+
+    @MainActor static func awaitOrientation(_ to: String, timeoutMs: Double) async throws -> [String: Any] {
+        let deadline = CACurrentMediaTime() + timeoutMs / 1000
+        var last = CGSize.zero
+        while CACurrentMediaTime() < deadline {
+            if let window = Harness.keyWindow(), let scene = window.windowScene {
+                let size = window.bounds.size
+                let landscape = to == "landscape"
+                if scene.interfaceOrientation.isLandscape == landscape, (size.width > size.height) == landscape, size == last {
+                    return ["ok": true, "orientation": to, "size": [size.width, size.height]]
+                }
+                last = size
+            }
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
+        throw HarnessError("timeout waiting for \(to)")
+    }
+
     static func install(pipeline: VoicePipeline) {
         let h = Harness.shared
         let holder = FaceController.shared
@@ -85,7 +122,7 @@ enum HarnessCommandsFace {
         h.registerState("ui") {
             let home = FaceHomeState.shared
             let app = UIApplication.shared
-            return ["screen": home.faceOnScreen ? "face" : "loading",
+            let ui: [String: Any] = ["screen": home.faceOnScreen ? "face" : "loading",
                     "idleTimerDisabled": app.isIdleTimerDisabled,
                     "drawerVisible": home.drawerVisible,
                     "settingsPresented": SettingsSheetState.shared.isPresented,
@@ -99,7 +136,23 @@ enum HarnessCommandsFace {
                     "statusDot": RouteStatus.shared.kind != .ok || pipeline.metrics?.thermalState == .serious
                         || pipeline.metrics?.thermalState == .critical,
                     "backgroundCount": SceneTracker.shared.backgroundCount,
-                    "foregroundCount": SceneTracker.shared.foregroundCount] as [String: Any]
+                    "foregroundCount": SceneTracker.shared.foregroundCount]
+            return ui.merging(orientationState()) { a, _ in a }
+        }
+
+        // `rotate{to: portrait|landscape}`: turns the interface the way a turn of the phone does; refused when the
+        // orientation lock excludes it. `await_orientation{to, timeoutMs?}`: returns once the interface is there and
+        // the window has stopped resizing.
+        h.register("rotate") { args in
+            guard let to = args["to"] as? String, to == "portrait" || to == "landscape" else { throw HarnessError("rotate needs to: portrait|landscape") }
+            guard OrientationController.request(landscape: to == "landscape") else {
+                throw HarnessError("the orientation lock (\(OrientationController.lock.rawValue)) excludes \(to)")
+            }
+            return try await awaitOrientation(to, timeoutMs: (args["timeoutMs"] as? Double) ?? 5000)
+        }
+        h.register("await_orientation") { args in
+            guard let to = args["to"] as? String, to == "portrait" || to == "landscape" else { throw HarnessError("await_orientation needs to: portrait|landscape") }
+            return try await awaitOrientation(to, timeoutMs: (args["timeoutMs"] as? Double) ?? 5000)
         }
 
         // `open_settings{tab?}` / `close_settings`: the settings drawer (same state the drawer's Settings button and Done use).

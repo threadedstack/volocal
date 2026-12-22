@@ -28,7 +28,8 @@ enum FaceShapes {
         return CGRect(x: l.x0 + w * 0.10, y: l.cy - w * 0.20, width: w * 0.80, height: w * 0.40)
     }
 
-    /// Outer edge of the wider eye, as a fraction of `W` from the face's centre line.
+    /// Outer edge of the wider eye, as a fraction of `W` from the face's centre line. Mirrors `w` and `cx` in `draw`:
+    /// keep the two in step.
     static func eyeEdge(_ p: ExpressionParams) -> CGFloat {
         let sx = 1 + CGFloat(p.squash)
         let widest = CGFloat(max(p.eye(sign: 1).eyeW, p.eye(sign: -1).eyeW))
