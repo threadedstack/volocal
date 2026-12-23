@@ -25,7 +25,7 @@ final class CameraSettingsTests: XCTestCase {
         let c = CameraSettings()
         XCTAssertEqual(c.mode, .onRequest)
         XCTAssertEqual(c.position, .front)
-        XCTAssertEqual(c.intervalMs, 500)
+        XCTAssertEqual(c.intervalMs, 200, "the default V05 measured on the iPhone")
         XCTAssertEqual(store().0.camera, c)
     }
 
