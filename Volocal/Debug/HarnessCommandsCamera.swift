@@ -8,6 +8,7 @@ enum HarnessCommandsCamera {
         let h = Harness.shared
         let cam = CameraService.shared
         let store = SettingsStore.shared
+        pipeline.followCamera()
         let visionDir = h.root.appendingPathComponent("vision", isDirectory: true)
 
         func state() -> [String: Any] {

@@ -142,7 +142,7 @@ final class VoicePipeline: ObservableObject {
     var metrics: SystemMetrics?
 
     func configure(llmModelPath: String?, trusted: Bool = true) async {
-        if !followingCamera { followingCamera = true; continuousFrames.follow(SettingsStore.shared) }
+        followCamera()
         MemoryBudget.resetDeltas()
         MemoryBudget.bootSampler.start()
         defer {
@@ -190,6 +190,12 @@ final class VoicePipeline: ObservableObject {
         isReady = true
     }
     private var followingCamera = false
+    /// Starts following Settings > Camera (idempotent). Boot calls it; so does the harness, which can run without a boot model.
+    func followCamera() {
+        guard !followingCamera else { return }
+        followingCamera = true
+        continuousFrames.follow(SettingsStore.shared)
+    }
 
     /// The LLM path/trust the boot chose, kept for the Retry action.
     private var bootLLM: (path: String?, trusted: Bool) = (nil, true)
