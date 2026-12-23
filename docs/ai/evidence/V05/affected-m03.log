@@ -1,0 +1,28 @@
+ok   mood fires in order ['happy:3', 'sad:2', 'excited:3', 'sleepy:2']
+ok   every text mood fired at playback start, the trailing mood after the audio ['playback', 'playback', 'playback', 'silent']
+ok   no mood fired before its segment's first buffer was scheduled
+ok   fires are spaced by the speech between them (>= 800 ms): [2350, 2264, 2792]
+ok   segmentsBegun == 3 (3)
+ok   speaker sounding at fire seg=0 (peak 0.923 over 15 samples)
+ok   speaker sounding at fire seg=1 (peak 0.861 over 15 samples)
+ok   speaker sounding at fire seg=2 (peak 0.593 over 15 samples)
+ok   trailing mood fired when the audio had ended (level after it 0.000)
+ok   transcript has no mood tag text
+ok   history keeps the canonical raw tag for the prompt
+ok   last TTS input has no brackets/asterisks: 'But wow, look at that amazing sunrise!'
+ok   3 TTS inputs, none with brackets/asterisks
+ok   *sighs* never reached TTS
+ok   log: [mood] fire seg=1 after [tts] start seg=1
+ok   log: [mood] event=sad@2 seg=1
+ok   prefilled stub leads the raw stream: "[mood: sad] It's easy to imagine the wor"
+ok   mood events ['sad@2 seg=0', 'happy@2 seg=1']
+ok   reply text has no mood tag
+ok   history keeps the canonical tag
+ok   moods fired with the speech [('sad:2', 'playback'), ('happy:2', 'playback')]
+ok   default model measured: Qwen_Qwen3.5-2B-Q4_K_S.gguf
+ok   no-prefill tag-present 1.00 >= 0.95
+ok   no-prefill distinct moods 19 >= 15
+ok   6 consecutive turns tag-present 6/6
+ok   with the prefill every reply starts with a tag
+ok   no malformed tag text left in speech
+M03 validation PASSED

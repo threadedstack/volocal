@@ -1,0 +1,17 @@
+== deploy
+PASS gate config = plan values (peak-hold 350 ms, margin 0.15, grace 1 s, 3 words), player tap installed
+== loopback: the assistant's own words fed back into real ASR at -12 dB (gate by level + echo guard)
+FAIL loopback echo: no self-interrupt, no spurious user turn, gate/echo guard engaged
+== inject_audio barge mid-reply: latency < 1 s and the full text reaches the next turn
+FAIL inject_audio barge: latency < 1000 ms, selfInterrupts 0, full text in the next turn
+== post-playback tail: a one-word reply right after the assistant ends must be kept by the EchoGuard tail rule
+PASS tail: 3/3 trials start in the 0..600 ms tail, EchoGuard keeps each turn (tailKept>=1), no echo drop, no barge-in
+== real hardware: Mac say barge-in (< 1 s), then again after simulate_route_change
+PASS mac say [macsay]: real barge-in latencyMs=475.98206996917725 selfInterrupts+0 userTurns=1
+PASS route change: one restart, tap rate recovered, AEC on
+PASS mac say [macsay-after-route]: real barge-in latencyMs=470.94905376434326 selfInterrupts+0 userTurns=1
+== real acoustic, AEC on: phone speaker into its own mic, reply complete, no barge-in, no spurious turn
+PASS acoustic AEC on: bargeIns+0 userTurns=1 words=121 reason=eog end='t tale about courage and duty!' gateRejects+0 echoRejects+0
+== real phone-speaker echo, AEC off: the uncancelled echo reaches the gate and the echo guard
+PASS real echo (AEC off): gateRejects+460 echoRejects+3 bargeIns+0 selfInterrupts+0 userTurns=1
+A02B VALIDATION FAIL

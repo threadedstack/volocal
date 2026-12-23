@@ -1,0 +1,23 @@
+ok   cold1: speed applied = 1
+ok   cold1: speech observed (speechSamples 52)
+ok   cold1: output level 0 before speech
+ok   cold1: output rises during speech (peak 0.94)
+ok   cold1: output 0 within 200 ms after [tts] done
+ok   cold1: spokeMs 2934 ~ sourceAudibleMs/speed 3000
+ok   cold1: output tap 30.4 Hz ~ 30
+ok   cold1: AEC inputDuringSpeech mean 0.000 p95 0.000 peak 0.000, all < 0.15
+ok   s130: speed applied = 1.3
+ok   s130: speech observed (speechSamples 36)
+ok   s130: output level 0 before speech
+ok   s130: output rises during speech (peak 0.89)
+ok   s130: output 0 within 200 ms after [tts] done
+ok   s130: spokeMs 1734 ~ sourceAudibleMs/speed 1718
+ok   s130: output tap 30.5 Hz ~ 30
+ok   s130: AEC inputDuringSpeech mean 0.000 p95 0.000 peak 0.000, all < 0.15
+ok   speedup 1.0x 0.978 vs 1.3x 0.776 = 1.26 ~ 1.3
+ok   own voice caused no barge-in / self-interrupt / echo reject / gate reject ({'bargeIns': 0, 'selfInterrupts': 0, 'echoRejects': 0, 'gateRejects': 0} -> {'bargeIns': 0, 'selfInterrupts': 0, 'echoRejects': 0, 'gateRejects': 0})
+ok   no user turn from the assistant's own voice ({'currentTranscript': '', 'partialTranscript': ''})
+ok   mic live: Mac say registers (peak level 0.96)
+ok   log has [audio.out] rate≈30Hz
+ok   log has [tts] spoke / done
+ok   log has AEC primed

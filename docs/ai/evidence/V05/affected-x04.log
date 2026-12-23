@@ -1,0 +1,19 @@
+system state: serious policy: serious
+policy nominal fps 60 idle 24 sleepy 15 maxTokens None threads None serial False vad False
+policy fair fps 30 idle 24 sleepy 15 maxTokens None threads None serial False vad False
+policy serious fps 20 idle 20 sleepy 15 maxTokens 96 threads 1 serial True vad True
+policy critical fps 15 idle 15 sleepy 15 maxTokens 48 threads 1 serial True vad True
+fps nominal idle false sleepy false requested 60 measured 60
+fps fair idle false sleepy false requested 30 measured 33.9
+fps serious idle false sleepy false requested 20 measured 21.7
+fps critical idle false sleepy false requested 15 measured 16
+fps nominal idle true sleepy false requested 24 measured 26.5
+fps nominal idle false sleepy true requested 15 measured 16
+fps serious idle true sleepy false requested 20 measured 21.7
+fps critical idle false sleepy true requested 15 measured 16
+halo pixels: full=141436 full2=141436 simplified=68191 off=12844 noise=0
+stt {'aecActive': True, 'dutyCycle': 0, 'gatedChunks': 324, 'gatedProcessed': 0, 'gateOpens': 0, 'listening': True, 'ungatedChunks': 0, 'vadGateEnabled': True, 'vadGateWanted': True}
+gate stats during speech {'aecActive': True, 'dutyCycle': 0.19753086419753085, 'gatedChunks': 81, 'gatedProcessed': 16, 'gateOpens': 1, 'listening': True, 'ungatedChunks': 0, 'vadGateEnabled': True, 'vadGateWanted': True}
+gated speech -> EOU text: ['what is the capital of france']
+speech held for the decoded reply at serious/critical 2 times
+X04 PASS
