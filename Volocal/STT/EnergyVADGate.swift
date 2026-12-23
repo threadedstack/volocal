@@ -40,6 +40,20 @@ struct EnergyVADGate<Item> {
         recent.removeAll()
     }
 
+    /// The gate is held open from outside (the assistant is speaking, or just stopped): every chunk goes to the ASR, the
+    /// hangover never runs, and a closed gate opens at once with the pre-roll (and one ASR reset), so the recogniser is
+    /// already running, continuously, when a barge-in begins. Interrupting words are then never the audio that arrives
+    /// after a cold reset (spec 3: a barge-in never loses the user's words).
+    mutating func hold(_ item: Item) -> Output {
+        quietSec = 0
+        if isOpen { return Output(forward: [item]) }
+        isOpen = true
+        var out = Output(reset: true, forward: recent.map(\.item))
+        out.forward.append(item)
+        recent.removeAll()
+        return out
+    }
+
     mutating func feed(_ item: Item, rms: Float, durationSec: Double) -> Output {
         let loud = rms >= openThreshold
         if isOpen {

@@ -35,6 +35,19 @@
 - No simulation in place of the real thing, no workarounds and no "later". An item isn't done until every acceptance criterion is implemented and proven on the iPhone (Simulator runs are for development only, see the validation rule).
 - Do exactly what the user asked, nothing more and nothing less.
 
+## How to take a message (from the user, 2026-12-23)
+- **A question gets an answer in text and no tool calls.** If the message asks something, answer it first, completely, without running anything. Tools are for what the message explicitly tells Claude to do.
+- **An instruction gets done exactly as given**, nothing more and nothing less. When a new message arrives during work, check the work already in flight against it and stop anything that contradicts it before replying.
+- `scripts/hooks/prompt-rules.sh` (a `UserPromptSubmit` hook in `.claude/settings.json`) puts these rules in front of every message.
+
+## Order of work (from the user, 2026-12-23)
+- **Review first, then test, once.** Code → adversarial review → fix → re-review until it passes → `scripts/review.sh pass "<who, verdict>"` → the tests and the iPhone check, one time, on the reviewed code. Never run the validating tests or the iPhone check on code a reviewer has not passed. Quick compile and Simulator runs while writing the code are fine.
+- **The adversarial review checks scope first (from the user, 2026-12-23).** The reviewer traces every new or changed behaviour, setting, limit, policy, timeout, wait and check to a request from the user or a line of the spec. Anything that can't be traced fails the review and is taken out before tests run. Nobody adds features the user didn't ask for.
+- The gate is mechanical: `scripts/test-changed.sh` and `scripts/validate-changed.sh` refuse an iPhone run in a lane, and `scripts/lane.sh integrate` refuses the merge, unless `scripts/review.sh check` says the lane's current changes are the reviewed ones. Any edit after the review needs a new review.
+- **Split the work at the start.** Before the first line of code on a multi-item task, list which items (or parts of items) do not depend on each other and start a sub-agent in its own lane for each. Never work a chain of items alone while others could be moving. Waiting for the phone is never a reason to do nothing: something else is always being built or reviewed.
+- **One hour stuck = hand it off.** An item that has not merged after an hour of trying goes to its own sub-agent, the user gets one line saying what blocks it, and the rest keeps merging.
+- **Merge watchdog.** Every session that runs a multi-item task starts a 30-minute scheduled check (CronCreate) at the beginning: time since the last merge to main, which agents are alive (transcript timestamps, commits), what is waiting. At 45 minutes without a merge it re-splits the work or unblocks it; at 60 minutes it tells the user in one line.
+
 ## App first (from the user)
 - The job is building the app. Most effort goes into the feature code: read the surrounding code, design carefully, write working code the first time. Then add only the tests that validate the code just written, plus a short on-device check that the feature works. No test ceremony, statistics harnesses or evidence beyond what shows the feature works.
 

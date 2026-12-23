@@ -113,7 +113,7 @@ struct BargeGateConfig: Equatable {
     /// clear the aligned gate level over (>= 60% of its buckets, at least 3), so a voice is noticed ~100 ms after it
     /// starts instead of when the recogniser has three words. Short on purpose: over loud playback the voice
     /// processing lets a voice through only in fragments until the playback is ducked.
-    var nearEndMs = 100.0
+    var nearEndMs = 50.0
     /// Playback gain while near-end speech is heard (0...1): ducking gives the canceller and the recogniser a clean
     /// near-end signal while the word criterion confirms. Ramped down in `duckRampMs`, back up in `duckRestoreMs`.
     var duckGain: Float = 0.1
@@ -140,8 +140,8 @@ struct NearEndDetector: Equatable {
     private(set) var onsetAt: Double?
     private var lastNearEnd = 0.0
 
-    /// At least 60% of the span's buckets (and 3) are above the aligned gate level.
-    static func isNearEnd(above: Int, buckets: Int) -> Bool { above >= 3 && above * 5 >= buckets * 3 }
+    /// At least 60% of the span's buckets (and 2: 50 ms) are above the aligned gate level.
+    static func isNearEnd(above: Int, buckets: Int) -> Bool { above >= 2 && above * 5 >= buckets * 3 }
 
     mutating func reset() { ducked = false; onsetAt = nil; lastNearEnd = 0; duckedAt = 0 }
 
@@ -255,6 +255,13 @@ struct BargeGate: Equatable {
     /// How long before its first decoded word an utterance's audio can have begun.
     static let utteranceLeadSeconds = 1.5
 
+    /// The input look-back never reaches before `anchor + hold` (reply start / engine restart plus the output peak-hold):
+    /// the first echo bucket of a reply has no output before it yet, which would clear the gate as if a voice had come
+    /// in. A real voice inside the grace period is still judged once the grace ends, because the window then reaches it.
+    static func judgedWindow(_ window: Double, now: Double, anchor: Double, hold: Double) -> Double {
+        anchor > 0 ? min(window, max(now - anchor - hold, 0.05)) : window
+    }
+
     func evaluate(aecActive: Bool, now: Double, lastTTSStart: Double, lastRestart: Double,
                   inputPeak: Float, outputPeak: Float) -> BargeReject? {
         guard aecActive else { return .noAEC }
@@ -278,6 +285,15 @@ struct UtteranceContext: Equatable {
 enum EchoDrop: String, Equatable {
     case echo
     case lowInput = "lowinput"
+}
+
+/// What the live turn's reply has said, kept for the whole turn. The visible reply (`currentResponse`) is cleared when
+/// generation ends, seconds before the speech does; the echo check must still know the words.
+struct TurnReply: Equatable {
+    private(set) var text = ""
+    mutating func append(_ t: String) { text += t }
+    mutating func reset() { text = "" }
+    func isOwnWords(_ partial: String) -> Bool { EchoGuard.isOwnWords(partial, spoken: text) }
 }
 
 enum EchoGuard {

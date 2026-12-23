@@ -15,6 +15,9 @@ final class VoicePipeline: ObservableObject {
     @Published var conversationHistory: [ConversationMessage] = []
     @Published var currentTranscript: String = ""
     @Published var currentResponse: String = ""
+    /// Everything the live turn's reply has said (or will say), kept after `currentResponse` is cleared when generation
+    /// ends: the speech lasts seconds longer, and the EchoGuard compares what the mic hears with it (A02b).
+    private var turnReply = TurnReply()
     @Published var loadingStatus: String?
     @Published var isReady: Bool = false
     @Published var partialTranscript: String = ""
@@ -612,7 +615,10 @@ final class VoicePipeline: ObservableObject {
         ctx.tailOnly = during && tracker.phase != .speaking && !sharedAudio.isSpeaking
         ctx.gatePassed = bargeConfirmed
         utteranceContext = ctx
-        sttManager.silenceArming.setUtteranceDuringSpeech(during)
+        // A voice the level gate already confirmed as a barge-in is the user's, not the assistant's echo: its end of
+        // utterance may come from silence too. Waiting for the model's own EOU alone left such an utterance open
+        // forever when the model never fired one, and the interrupting words never became a turn.
+        sttManager.silenceArming.setUtteranceDuringSpeech(SilenceArmingRule.startedDuringSpeech(during, bargeConfirmed: bargeConfirmed))
         firstPartialAt = now
         logger.info("[barge] utterance start during=\(during) tailOnly=\(ctx.tailOnly) msSincePlaybackEnd=\(since.map { String(Int($0)) } ?? "none") phase=\(String(describing: tracker.phase))")
         loggedRejects.removeAll()
@@ -630,13 +636,17 @@ final class VoicePipeline: ObservableObject {
         // The recognizer can deliver the words seconds after they were spoken (busy phone), when a fixed trailing
         // window is already silent: the window reaches back to the start of this utterance.
         let sinceStart = firstPartialAt > 0 ? now - firstPartialAt + BargeGate.utteranceLeadSeconds : 0
-        let window = min(max(g.config.inputWindowMs / 1000, sinceStart), PeakHoldRing.capacitySeconds - 0.1)
+        var window = min(max(g.config.inputWindowMs / 1000, sinceStart), PeakHoldRing.capacitySeconds - 0.1)
+        // Input from inside the grace period (the first second of a reply or after an engine restart) is never judged:
+        // its first echo bucket has no output before it yet, so it would clear the gate as if a voice had come in.
+        let anchor = max(sharedAudio.lastSpeechStartAt, sharedAudio.lastRestartAt)
+        window = BargeGate.judgedWindow(window, now: now, anchor: anchor, hold: g.config.outputWindowMs / 1000)
         let (inPeak, outPeak) = levels.alignedGateLevels(window: window, hold: g.config.outputWindowMs / 1000,
                                                          margin: g.config.margin, floor: g.config.inputFloor, at: now)
         lastGateInput = inPeak; lastGateOutput = outPeak; lastGateThreshold = g.threshold(outputPeak: outPeak)
         var verdict = g.evaluate(aecActive: sharedAudio.aecActive, now: now, lastTTSStart: sharedAudio.lastSpeechStartAt,
                                  lastRestart: sharedAudio.lastRestartAt, inputPeak: inPeak, outputPeak: outPeak)
-        if verdict == nil, wasActive, EchoGuard.isOwnWords(sttManager.partialSinceOnset, spoken: currentResponse) { verdict = .ownWords }
+        if verdict == nil, wasActive, turnReply.isOwnWords(sttManager.partialSinceOnset) { verdict = .ownWords }
         if let reason = verdict {
             gateRejects += 1
             lastGateReject = reason.rawValue
@@ -807,6 +817,7 @@ final class VoicePipeline: ObservableObject {
         eventsApplied = 0
         gapPending = false
         currentResponse = ""
+        turnReply.reset()
         resetMoodForTurn()
         pendingToolCalls = nil
         toolSteps = []
@@ -921,6 +932,7 @@ final class VoicePipeline: ObservableObject {
             restartCount += 1
             isReasoning = false
             currentResponse = ""
+            turnReply.reset()
             rawResponse = ""
             sentenceBuffer.reset()
             actionFilter.reset()
@@ -1036,6 +1048,7 @@ final class VoicePipeline: ObservableObject {
             switch chunk {
             case .text(let t):
                 currentResponse += t
+                turnReply.append(t)
                 rawResponse += t
                 sentenceBuffer.append(actionFilter.feed(t))
             case .mood(let m, let n):

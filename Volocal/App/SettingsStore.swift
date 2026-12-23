@@ -141,7 +141,7 @@ struct AudioSettings: Codable, Equatable, Sendable {
     var bargeMargin = 0.15
     var bargeGraceMs = 1000.0
     /// Near-end speech detection and ducking (A02b): detection span, playback gain while ducked, hold before restoring.
-    var bargeNearEndMs = 100.0
+    var bargeNearEndMs = 50.0
     var bargeDuckGain = 0.1
     var bargeDuckHoldMs = 1200.0
 
@@ -242,7 +242,7 @@ extension KeyedDecodingContainer {
 
 /// Exactly what `settings.json` holds. Secrets are not in here.
 struct SettingsDocument: Codable, Equatable, Sendable {
-    static let currentSchemaVersion = 2
+    static let currentSchemaVersion = 3
 
     var schemaVersion = SettingsDocument.currentSchemaVersion
     var llm = LLMConfig()
@@ -302,6 +302,7 @@ enum SettingsMigration {
             switch v {
             case 0: obj = v0ToV1(obj)
             case 1: obj = v1ToV2(obj)
+            case 2: obj = v2ToV3(obj)
             default: break
             }
             v += 1
@@ -317,6 +318,18 @@ enum SettingsMigration {
         if var voice = o["voice"] as? [String: Any], (voice["eouDebounceMs"] as? Int) == 640 {
             voice["eouDebounceMs"] = 300
             out["voice"] = voice
+        }
+        return out
+    }
+
+    /// v2 -> v3 (A02b): the near-end detection span default went from 100 ms to 50 ms (the playback is ducked before the
+    /// first interrupting word has gone by). A stored 100 is the old default saved by an earlier launch, so it becomes
+    /// the new default; any other value was chosen by the user and stays.
+    private static func v2ToV3(_ o: [String: Any]) -> [String: Any] {
+        var out = o
+        if var audio = o["audio"] as? [String: Any], (audio["bargeNearEndMs"] as? NSNumber)?.doubleValue == 100 {
+            audio["bargeNearEndMs"] = 50.0
+            out["audio"] = audio
         }
         return out
     }

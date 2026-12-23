@@ -951,7 +951,12 @@ enum HarnessCommands {
         bridge.micMuted = true
         defer { bridge.micMuted = false }
         let format = file.processingFormat
-        let chunk: AVAudioFrameCount = 4096
+        // A microphone delivers short buffers on a steady clock. 256 ms bursts, each followed by a relative sleep
+        // (the recogniser sees a burst, then a gap, and the sleeps' overshoot adds up on a busy phone), are not that
+        // stream: 20 ms chunks against an absolute deadline are.
+        let chunk: AVAudioFrameCount = AVAudioFrameCount(format.sampleRate * 0.02)
+        let clock = ContinuousClock()
+        var deadline = clock.now
         var frames = 0
         while file.framePosition < file.length {
             guard let buf = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: chunk) else { break }
@@ -962,7 +967,8 @@ enum HarnessCommands {
                 for c in 0..<Int(format.channelCount) { for i in 0..<Int(buf.frameLength) { ch[c][i] *= gain } }
             }
             bridge.ingestInjected(buf)   // STT stream AND the level estimator (A02b)
-            try await Task.sleep(for: .seconds(Double(buf.frameLength) / format.sampleRate))
+            deadline += .seconds(Double(buf.frameLength) / format.sampleRate)
+            try await clock.sleep(until: deadline)
         }
         // Trailing silence so end-of-utterance fires.
         if let silence = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: chunk) {
@@ -972,7 +978,8 @@ enum HarnessCommands {
             }
             for _ in 0..<Int(1.5 * format.sampleRate / Double(chunk)) {
                 bridge.ingestInjected(silence)
-                try await Task.sleep(for: .seconds(Double(chunk) / format.sampleRate))
+                deadline += .seconds(Double(chunk) / format.sampleRate)
+                try await clock.sleep(until: deadline)
             }
         }
         return ["frames": frames, "sampleRate": format.sampleRate]

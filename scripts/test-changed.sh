@@ -11,6 +11,8 @@ ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"
 MAIN="$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')"
 mode=device; [ "$ROOT" = "$MAIN" ] && mode=gate
 case "${1:-}" in --sim) mode=sim ;; --gate) mode=gate ;; --all) rm -f validation/passes/test_*.fp ;; esac
+# Review first: an iPhone run in a lane needs the lane's changes to have passed review (scripts/review.sh).
+[ $mode = device ] && { scripts/review.sh check || exit 1; }
 stale=$(python3 scripts/checks.py stale tests --target $mode)
 where="the iPhone"; rec=(); [ $mode = sim ] && { where="the Simulator"; rec=(--sim); export VOLOCAL_TARGET=sim; }
 if [ -z "$stale" ]; then echo "TESTS ($mode): nothing changed; all suites already passed at current code"; exit 0; fi
