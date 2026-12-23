@@ -54,6 +54,10 @@ final class ToolLoop {
                             // (a timed-out tool that ignores cancellation holds the group), for at most its own timeout.
                             if let prev = previous, !prev.done.isSet, let tool = p.tool {
                                 if await !prev.done.wait(upTo: tool.timeout) {
+                                    if Task.isCancelled {
+                                        out.append((i, ToolResult(callID: p.call.id, name: p.call.name, kind: .cancelled, text: "cancelled")))
+                                        continue
+                                    }
                                     out.append((i, ToolResult(callID: p.call.id, name: p.call.name, kind: .timeout,
                                                               text: "\(prev.name) is still running (same group)")))
                                     continue
@@ -73,7 +77,7 @@ final class ToolLoop {
         }
         step = t
         let results = await withTaskCancellationHandler { await t.value } onCancel: { t.cancel() }
-        step = nil
+        if step == t { step = nil }   // only our own handle: a newer step may have replaced it
         for r in results { logger.info("[tool] \(r.name) -> \(r.kind.rawValue) final=\(r.final) chars=\(r.text?.count ?? 0) images=\(r.images.count)") }
         return results
     }

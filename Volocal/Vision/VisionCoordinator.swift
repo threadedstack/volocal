@@ -90,7 +90,7 @@ final class VisionCoordinator {
     // MARK: Wiring
 
     private func install() {
-        camera.visionBlocker = { [weak self] in self?.currentGate.blocker }
+        camera.visionBlocker = { [weak self] in self?.currentGate.blocker ?? "Vision is not available" }   // coordinator gone: blocked
         camera.visionStatus = { [weak self] in self?.currentGate.status }
         camera.visionDownload = { [weak self] in
             guard let self, self.currentGate.canDownload, let r = self.loadedRecord else { return nil }

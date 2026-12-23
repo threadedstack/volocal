@@ -385,6 +385,15 @@ final class ToolLoopTests: XCTestCase {
         XCTAssertEqual(r2.map(\.kind), [.ok, .ok])
     }
 
+    func testCallWaitingOnItsGroupIsCancelledNotTimedOut() async {
+        let l = loop([DeafTool(group: "g"), TestTool("next", timeout: 5, group: "g")])
+        let task = Task { await l.run([call("deaf"), call("next")], context: ToolContext()) }
+        try? await Task.sleep(for: .milliseconds(600))   // deaf timed out (0.3 s) and still holds the group; next is waiting
+        l.cancel()
+        let r = await task.value
+        XCTAssertEqual(r.map(\.kind), [.timeout, .cancelled])
+    }
+
     func testCancelBeforeAStepIsSetIsHarmless() async {
         let l = loop([TestTool("t", delay: 0.1)])
         l.cancel()   // nothing running
@@ -441,6 +450,7 @@ final class ToolLoopTests: XCTestCase {
         let look = LookTool()
         let img = VisionImage(width: 2, height: 2, rgb: Data(repeating: 9, count: 12))
         let r = await look.run(ToolCall(name: "look"), context: ToolContext(capture: { _ in (img, "fixture") }))
-        XCTAssertEqual(r.text, "Camera image taken just now when you looked.")
+        XCTAssertEqual(r.text, LookToolText.resultNote)
+        XCTAssertEqual(LookToolText.resultNote, "Camera image taken just now when you looked.")
     }
 }
