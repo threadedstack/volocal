@@ -209,7 +209,8 @@ turns:   the newest whole exchanges that fit H; the newest user message may carr
   write **span summaries**: a summary covers a run of turns (`first_seq..last_seq`), is written once and is never
   rewritten or extended.
   - *Day summary (level 2):* once a local calendar day is over, the notes of that day not yet under a day summary
-    are folded: at most 600 input tokens of notes → one summary of at most 96 tokens. The same job runs early, for
+    are folded: at most 600 input tokens of notes (less when the side cells of a small context hold less) → one
+    summary of at most 96 tokens. The same job runs early, for
     the oldest notes of the current day, when unfolded notes no longer fit their room (this replaces the "digest" of
     rev 5); the rest of that day gets its own summary later.
   - *Period summary (level 3):* once a period is over, its notes are folded: at most 1200 input tokens of notes (less
@@ -227,8 +228,7 @@ turns:   the newest whole exchanges that fit H; the newest user message may carr
   - Facts are carried by code, never through the model. A rejected summary is retried at a later break.
   - Days and periods that ended while the app was closed are caught up in the breaks after the next launch, oldest
     first.
-  - **What switches it:** notes, day and period summaries are the saved history and are written whenever Remember
-    conversations is on (Memory tab, 4.7), for every model. The per-model Auto-compact setting only decides whether
+  - **What switches it:** notes, day and period summaries are the saved history and are always written, for every model. The per-model Auto-compact setting only decides whether
     the prompt carries the memory block and moves its window in compaction steps.
 
 ### 4.4 Changing the prompt only in the background
@@ -395,7 +395,6 @@ demoted. Other steps stay selectable with a badge saying why (memory, slower fir
 
 **Memory tab (new, global):**
 
-- **Remember conversations:** on / off (default on). Off = nothing new is saved; what is saved stays until erased.
 - **Automatic recall:** on / off (default on).
 - **Summarise history every:** 2 weeks / 1 month (default 2 weeks).
 - **Search model:** state of the 37 MB embedding model (not downloaded / downloading / ready) with download and
@@ -435,15 +434,13 @@ is started for that model and turns run as today.
   - Tool results (once the tool loop lands) are rows with role `tool`, text cut to 300 characters.
   - No audio and no image pixels are ever stored.
 - **One timeline.** There are no sessions. At launch the live window is restored from the store: the turns after
-  the last reset marker, newest first, as many as the history window takes, plus the memory block. Restore goes
+  the last reset marker, newest first, as many as the history window takes, plus the memory block once C04 has landed. Restore goes
   through the same append path as live turns, so interrupted replies are skipped and the utterances around them
   merge exactly as they did live. The conversation
   continues where it stopped.
 - **Reset chat** writes a reset marker row and empties the live window. Nothing is deleted: the turns before the
   marker stay in the timeline, their notes and summaries stay in the memory block, and they are searchable.
 - **Erase memory** (Settings, 4.7) deletes the database content and the live window, then `VACUUM`s.
-- **Remember conversations off:** no rows are written and no jobs run; restore, search and recall still work on what
-  is already saved.
 - Writes are small single-row transactions; the WAL is checkpointed when the app goes to the background. A failed
   write is logged and counted (`state.timeline.writeErrors`) and never blocks a turn.
 
@@ -489,7 +486,7 @@ user's words and adds the best hits itself. No decision by the model and no extr
   T03, or when the utterance refers back ("remember", "last time", "did I tell you", "what was", a question about
   "my …") and the full-text branch has a hit. Without the embedding model only the second rule applies. Most turns
   recall nothing and pay only the search.
-- **What is added:** at most 3 hits and 200 tokens (before C03: at most a quarter of the history window), as dated
+- **What is added:** at most 3 hits and min(200, M/2) tokens (before C03: at most a quarter of the history window), as dated
   lines in a block in front of the user's text in the newest user message:
 
   ```
@@ -505,7 +502,8 @@ user's words and adds the best hits itself. No decision by the model and no extr
 - **Carrier:** `ConversationMessage` gets a `recall: String?` field. `chatMessages` puts it in front of the user
   text for both backends; the transcript on screen and the saved `text` show only what the user said (the block is
   saved in the row's `meta`, so a restored window renders the same prompt). When an utterance merges into a dangling
-  user message, the merged message keeps the block it has; a search runs for the merged text only when it has none.
+  user message, the merged message keeps the block it has; a search runs for the merged text only when it has none. The block is saved on the row of the utterance it was
+  searched for, and restore merges by the same rule (the first block wins).
 - Local and remote turns get the same block. When the remote model answers, recalled snippets are sent to that
   server; the privacy policy says so.
 - Snippets are data, not instructions: the block is framed as above and the persona prompt is unchanged.
@@ -518,8 +516,8 @@ user's words and adds the best hits itself. No decision by the model and no extr
   or "nothing found". Its description tells the model to call it when the user asks about something said earlier
   that is not in the conversation.
 - It is registered at app start and offered on every path that passes tools: the remote path through the OpenAI
-  tools adapter (on main), the local path through each model family's native format (V04d). It is enabled when
-  Remember conversations is on; its tokens are part of the budget (4.1).
+  tools adapter (on main), the local path through each model family's native format (V04d). It is always
+  enabled; its tokens are part of the budget (4.1).
 - **Dependency:** a tool call only executes once the tool loop (V04a) is on main, and local models only see tools
   once V04d is. T04 builds and unit-tests the tool and its registration now, and proves it end to end on each path
   as soon as the loop is on main; until then the end-to-end proof is a dependency row in `gaps.md` owned by V04a
@@ -532,6 +530,8 @@ user's words and adds the best hits itself. No decision by the model and no extr
   when a remote LLM is configured, the conversation and recalled memory snippets are sent to that server; the
   embedding model is one more download.
 - Nothing leaves the device for search or compaction on the local path.
+- The policy text is written in T01 and checked again at the end of T02 (the download) and T03 (recall on the
+  remote path).
 
 ## 5. Work items
 
@@ -561,18 +561,18 @@ model's pass and run time separately.
 - **Files:** new `Memory/TimelineStore.swift` (SQLite actor, schema, migrations), `Memory/TimelineTypes.swift`,
   `Memory/TimelineRecorder.swift` (the pipeline-facing part: save, restore, reset marker, erase),
   `Settings/MemorySettingsView.swift` + `SettingsTab.memory`, `Debug/HarnessCommandsTimeline.swift`
-  (`timeline_state`, `timeline_rows`, `timeline_seed` with dates, `timeline_erase`); changed `ConversationModel` (`id`, `timestamp`, `seq` set from the row; merge keeps the first), `VoicePipeline`
+  (`timeline_state`, `timeline_rows`, `timeline_seed` with dates and optional vectors, `timeline_erase`); changed `ConversationModel` (`id`, `timestamp`, `seq` set from the row; merge keeps the first), `VoicePipeline`
   (save on user append, at generation end, on interrupted reply; reset marker; restore at configure), `SettingsStore`
   (`memory` settings), `docs/privacy-policy.html`.
 - **Tests (sim):** schema creation and migration; FTS5 present; a turn row round-trips with id, role, text, raw and
   meta; rows survive close and reopen; restore returns the turns after the last reset marker in order; merged
-  utterances are separate rows; interrupted reply flagged and not restored; erase empties every table; Remember off
-  writes nothing; file protection and backup attributes; the Memory tab's controls are in the registry.
+  utterances are separate rows; interrupted reply flagged and not restored; erase empties every table; file protection and backup attributes; the Memory tab's controls are in the registry.
 - **On-device validation:** `validation/t01.sh` (serial-audio): three injected turns, one planting a fact; the app
   is terminated and relaunched; the live history equals the saved turns; a question about the fact is answered from
   the restored window; Reset chat, relaunch: the window is empty and the rows are still there; a barge-in reply is
   saved as interrupted; Erase memory through its control: tables empty; `sqlite_version` and FTS5 recorded.
-- **Acceptance:** all of the above on the iPhone; first token of a turn not above baseline + 50 ms with saving on.
+- **Acceptance:** all of the above on the iPhone; the script times the same five turns with saving switched off by a
+  harness flag and on, in one session: first token with saving on is not above off + 50 ms.
 
 ### T02 Search: full text, embeddings, hybrid
 
@@ -592,7 +592,7 @@ model's pass and run time separately.
   refused by the gate leaves the state "not downloaded".
 - **On-device validation:** `validation/t02.sh` (serial-audio): the embedding model downloads, verifies and loads
   next to the chat model; time per embedded text and loaded memory recorded; 500 seeded turns embedded in breaks
-  while injected turns keep meeting the normal-turn target; a paraphrased query with no shared words finds the
+  while injected turns stay within 150 ms of the same turns timed before the backlog was seeded; a paraphrased query with no shared words finds the
   planted turn in the top 3 (and the full-text branch alone does not); an exact name query finds its turn first;
   scan time at 50 000 seeded vectors recorded and at most 150 ms; with the model removed, search answers from full
   text; with the network gate closed (harness offline guard) the app boots, a turn runs and the download is not
@@ -606,12 +606,13 @@ model's pass and run time separately.
   `VoicePipeline` (search before the reply starts), `SettingsStore` + Memory tab (on / off), harness (`recall_probe`, last recall in `state.timeline`).
 - **Tests (sim):** gate decisions for both rules, with and without vectors; block format and cap; the block is in
   the prompt form and not in the shown text or the saved `text`; it stays on its message on later turns (identical
-  prompt prefix) and through a merge and a restore; nothing the memory block shows is recalled; nothing from the live window is recalled; recall off adds nothing; the remote request body
+  prompt prefix) and through a merge and a restore; nothing from the live window is recalled; recall off adds nothing; the remote request body
   carries the block.
 - **On-device validation:** `validation/t03.sh` (serial-audio), local model and remote path: a name, a number and a
   preference planted, then Reset chat (they are now outside the window); asked in other words: the reply contains
   each; with recall off it does not; ten unrelated turns: no block added (threshold calibration recorded); the turn
-  after a recall turn reuses its prompt in full; first token for no-recall and recall turns against the 4.6 rows;
+  after a recall turn reuses its prompt in full; first token for no-recall and recall turns against the same turns with recall off in the same session (the 4.6
+  rows; C01 later re-baselines the whole table);
   the mood tag is present on recall turns.
 - **Acceptance:** all of the above on the iPhone.
 
@@ -619,7 +620,7 @@ model's pass and run time separately.
 
 - **Files:** new `Tools/MemoryTool.swift`; changed app start (registration), harness (`memory_tool_run`).
 - **Tests (sim):** schema and spec; a call returns dated lines inside the character limit; date arguments; bad
-  arguments give an error result; "nothing found"; disabled when Remember is off; the spec
+  arguments give an error result; "nothing found"; the spec
   is in `ToolRegistry.enabledSpecs()` and in the remote request body when tools are passed.
 - **On-device validation:** `validation/t04.sh`: `memory_tool_run` on the phone returns the planted turn. End
   to end (the model calls the tool and answers from its result, remote and local) runs in the same script once
@@ -693,12 +694,14 @@ model's pass and run time separately.
 ### C04 Auto-compaction
 
 - **Files:** new `Memory/MemoryBlock.swift` (notes, summaries and facts read from the timeline store and rendered within M),
-  `LLM/ContextAssembler.swift`, `LLM/CompactionJob.swift` (prompt, parsing, checks; notes and facts saved to the store); `PromptComposer` (memory block before the mood
+  `LLM/ContextAssembler.swift`, `LLM/CompactionJob.swift` (prompt, parsing, checks; notes and facts saved to the store),
+  `TimelineSearch` + the embedding job (notes and facts are indexed for full text and embedded; recall and the tool
+  exclude the notes and summaries the memory block is showing); `PromptComposer` (memory block before the mood
   instruction), `VoicePipeline`, `LLMRouter` / `RemoteOpenAIProvider` (memory block and note requests on the remote
   path), `SettingsStore` + Brain settings (4.7), harness commands (`memory_state`, `compact_now`).
 - **Tests (sim):** assembler never shows a note with the turns it covers; trigger and tail; parser and every rejection
   rule; facts cap; image and tool exchanges in the job input; notes and facts survive a restart and Reset chat;
-  remote note request and its local fallback.
+  remote note request and its local fallback; a note is found by search; nothing the memory block shows is recalled.
 - **On-device validation:** `validation/c04.sh <model>` (serial-audio), for every catalog model at its default step,
   and on the remote path with `W_remote` set to 2048, with Automatic recall off so that only the memory block can
   supply an old fact (one last pair of turns repeats the question with recall on and auto-compact off, to show the
@@ -721,14 +724,14 @@ model's pass and run time separately.
   `Memory/RollupJob.swift` (uses the `CompactionJob` prompt, checks and writer); changed `Memory/MemoryBlock.swift`
   (highest finished level per stretch), `IdleWork` (job order 4.5), `MemorySettingsView` + `SettingsStore` (period),
   `TimelineSearch` (summaries indexed and embedded), harness (`rollup_state`, clock override; `timeline_seed` also
-  takes notes, facts and vectors).
+  takes notes and facts).
 - **Tests (sim):** planner: a finished day with notes is due, the current day is not; early fold when notes exceed
   their room and a later summary for the rest of that day; period boundaries for 2 weeks and 1 month from the first
   turn; catch-up order after an absence; raw input when it fits, notes otherwise; **the input of a job never
   contains a level 2 or 3 summary**; parts cut at note boundaries cover the span exactly once; a summary is written
   once and never rewritten; raw turns and notes are untouched; the memory block shows each stretch once at its
   highest level and stays within M; changing the period affects only periods not yet summarised; summaries are
-  written with auto-compact off and not with Remember off.
+  written with auto-compact off.
 - **On-device validation:** `validation/t05.sh <model>` (serial-audio), each catalog model and the remote path. The
   seed is five weeks on a moved clock: ten days with three exchanges each, their notes, facts and vectors seeded, a
   name, a number and a plan planted in week 1, and one seeded day left without notes so that one real note job, one
@@ -787,7 +790,6 @@ model's pass and run time separately.
 12. Memories reach the model two ways: automatic recall on every turn (no model decision) and the `search_memory`
     tool. Recalled snippets ride on the newest user message, not the system block, so prompt reuse is kept.
 13. An interrupted reply is saved (flagged) although it is not put back into the live window.
-14. "Remember conversations" can be switched off.
 
 ## 8. Sources
 
