@@ -7,6 +7,8 @@ struct FrameWindow: Sendable {
     static let windowSeconds = 10.0
     /// Image tokens one turn may spend on frames.
     static let imageBudget = 1024
+    /// Frames one turn carries at most: more only cost time to first token (20 frames were ~17 s on the iPhone).
+    static let maxFramesPerTurn = 6
     /// Hard cap on held frames (100 ms interval x 10 s = 100; 256 px RGB is ~150 KB each).
     static let maxFrames = 120
     /// Image tokens one 256 px frame takes (plus its begin/end tokens) before any has been measured.
@@ -59,7 +61,7 @@ struct FrameWindow: Sendable {
     static func pick(_ frames: [VisionImage], since: TimeInterval, tokensPerFrame: Int, budget: Int = FrameWindow.imageBudget) -> [VisionImage] {
         let avail = frames.filter { $0.capturedAt >= since }
         guard !avail.isEmpty else { return [] }
-        let cap = max(1, budget / max(1, tokensPerFrame))
+        let cap = min(maxFramesPerTurn, max(1, budget / max(1, tokensPerFrame)))
         let k = min(avail.count, cap)
         if k == avail.count { return avail }
         if k == 1 { return [avail[avail.count - 1]] }

@@ -136,7 +136,7 @@ if [ $SIM = 0 ]; then
   sleep 3
   c 40-thermal frame_stats '{"seconds":1}' 10
   echo "speech: thermal state $(python3 -I -c "import json;print(json.load(open('$EV/40-thermal.json'))['result']['thermal'])" 2>/dev/null) (2 = serious)" | tee -a "$EV/thermal.txt"
-  c 41-speech tts_capture '{"llm":"Tell me a long story about a lighthouse keeper in at least eight sentences."}' 300
+  c 41-speech tts_capture '{"llm":"Tell me a story about a lighthouse keeper in exactly eight sentences, each at least twelve words long."}' 300
   cp "$EV/41-speech.json" "$EV/V05-tts.json"
   python3 -I - "$EV/V05-tts.json" <<'PY' || fail=1
 import json,sys

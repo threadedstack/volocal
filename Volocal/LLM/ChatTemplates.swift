@@ -309,7 +309,7 @@ enum ChatTemplates {
 
     /// Several images in one message are a run of camera frames (V05): without a word on what they are, the 2B model reads
     /// them as something the user is describing instead of what it sees.
-    static func frameHint(_ n: Int) -> String { n > 1 ? "(your camera frames, oldest first, newest last) " : "" }
+    static func frameHint(_ n: Int) -> String { n > 1 ? "(these are your own camera frames, oldest first, newest last; answer from what you see in them) " : "" }
     /// Tokens the hint takes (an upper bound), counted by the prompt fitter.
     static let frameHintTokens = 16
 
