@@ -227,7 +227,7 @@ runtests() {
   # RemoteVisionTests talks to real Mac servers (with and without the vision projector).
   # Needed when the run includes that suite: named explicitly, or unfiltered (no -only-testing).
   local vision=0
-  case "$*" in *RemoteVisionTests*) vision=1 ;; *-only-testing*) ;; *) vision=1 ;; esac
+  case "$*" in *RemoteVisionTests*|*RemoteToolTests*) vision=1 ;; *-only-testing*) ;; *) vision=1 ;; esac
   if [ $vision = 1 ]; then
     # Holder = this script's pid; down also runs on INT/TERM (budget abort via timeout, Ctrl-C), and a holder whose
     # process died is pruned by the next `up`/`down`, so servers are never orphaned or stopped under another lane.
