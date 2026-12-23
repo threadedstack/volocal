@@ -67,6 +67,11 @@ struct ToolSpec: Equatable, Codable, Sendable {
     var schema: ToolSchema
     /// Its results end the tool rounds (e.g. `look`): the spoken reply follows.
     var final = false
+    /// A wording tuned for the small on-device model, used instead of `description` when the local model is offered the tool
+    /// (a remote server is offered `description`).
+    var localDescription: String?
+    /// The spec as the on-device model sees it.
+    var forLocal: ToolSpec { var t = self; if let d = localDescription { t.description = d }; return t }
 }
 
 /// One call the model asked for.
@@ -147,6 +152,8 @@ protocol Tool: AnyObject, Sendable {
     var maxResultChars: Int { get }
     /// Its results end the tool rounds.
     var final: Bool { get }
+    /// See `ToolSpec.localDescription`.
+    var localDescription: String? { get }
     func run(_ call: ToolCall, context: ToolContext) async -> ToolResult
 }
 
@@ -159,7 +166,8 @@ extension Tool {
     var timeout: TimeInterval { 10 }
     var maxResultChars: Int { 1500 }
     var final: Bool { false }
-    var spec: ToolSpec { ToolSpec(name: name, description: description, schema: schema, final: final) }
+    var localDescription: String? { nil }
+    var spec: ToolSpec { ToolSpec(name: name, description: description, schema: schema, final: final, localDescription: localDescription) }
 }
 
 /// What a streamed reply parser reports.

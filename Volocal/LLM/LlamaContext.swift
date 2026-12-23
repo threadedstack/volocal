@@ -1,5 +1,6 @@
 import Foundation
 import LlamaSwift
+import Accelerate
 
 private let logger = VLog.logger("llm")
 
@@ -1157,10 +1158,9 @@ actor LlamaContext {
         guard let context, id == generationID, !isDone, let logits = llama_get_logits_ith(context, -1) else { return nil }
         let n = Int(llama_vocab_n_tokens(vocab))
         guard n > 0 else { return nil }
-        var best = 0
-        var top = logits[0]
-        for i in 1..<n where logits[i] > top { top = logits[i]; best = i }
-        let t = Int32(best)
+        var bestIndex: vDSP_Length = 0, topValue: Float = 0
+        vDSP_maxvi(logits, 1, &topValue, &bestIndex, vDSP_Length(n))
+        let t = Int32(bestIndex)
         return (t, String(decoding: Self.pieceBytes(vocab, t, special: true).bytes ?? [], as: UTF8.self))
     }
 

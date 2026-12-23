@@ -123,7 +123,8 @@ PY
 ask() {  # ask <name> <utterance> [keep]: keeps the conversation (no reset) with `keep`
   local name="$1" text="$2"
   [ "${3:-}" = keep ] || $D cmd reset_chat >/dev/null
-  $D cmd inject_audio "{\"path\":\"$(basename "$(scripts/make-utterance.sh "$text" --gap-ms 300 --out "build/utterances/v04-$name.aiff")")\"}" 90 > "$EV/$name-inject.json" || { bad "inject $name"; return 1; }
+  $D put "$(scripts/make-utterance.sh "$text" --gap-ms 300 --out "build/utterances/v04-$name.aiff")" "Documents/v04-$name.aiff" > /dev/null || { bad "put $name"; return 1; }
+  $D cmd inject_audio "{\"path\":\"v04-$name.aiff\"}" 90 > "$EV/$name-inject.json" || { bad "inject $name"; return 1; }
   $D cmd wait_turn '{"timeout":120}' 130 > "$EV/$name-turn.json" || { bad "$name: turn did not finish"; return 1; }
   $D cmd tool_state '{}' > "$EV/$name-tools.json"
   $D state > "$EV/$name-state.json"

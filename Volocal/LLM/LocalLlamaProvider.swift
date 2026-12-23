@@ -794,8 +794,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         #endif
     }
 
-    private func run(seq: UInt64, messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec] = [], prefix: String? = nil, prefillOnly: Bool = false, decideOnly: Bool = false,
+    private func run(seq: UInt64, messages: [ChatMessage], params: SamplingParams, tools offered: [ToolSpec] = [], prefix: String? = nil, prefillOnly: Bool = false, decideOnly: Bool = false,
                      continuation: AsyncThrowingStream<LLMEvent, Error>.Continuation) async {
+        let tools = offered.map(\.forLocal)   // the wording tuned for the on-device model
         var failure: Error?
         defer { if let failure { continuation.finish(throwing: failure) } else { continuation.finish() } }
         defer { applyPendingVisionDrop() }
@@ -870,7 +871,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         // The tool section the template writes into the system prompt is not part of the persona the fitter counts: reserve it.
         let toolTokens = tools.isEmpty ? 0 : await ctx.tokenCount(ToolFormats.toolsJSON(tools).joined(separator: "\n")) + 160
         let fit = await ctx.fitPrompt(
-            template.fitInput(persona: personaText, protectedSuffix: (tools.isEmpty ? "" : PromptComposer.toolNote) + protectedSuffix, history: chat, thinking: thinking,
+            template.fitInput(persona: personaText, protectedSuffix: PromptComposer.suffix(protectedSuffix, tools: tools), history: chat, thinking: thinking,
                                imageTokens: { imageCosts[$0.id] ?? 258 }, tooling: tooling),
             maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0) + prefixTokens + toolTokens)
         var rendered: [ChatMessage] = [ChatMessage(role: .system, content: fit.persona + fit.suffix)]
