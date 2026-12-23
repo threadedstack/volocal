@@ -63,6 +63,7 @@ struct SettingsRootView: View {
         case .remote: RemoteSettingsView()
         case .face: FaceSettingsView()
         case .camera: CameraSettingsView()
+        case .memory: MemorySettingsView()
         }
     }
 }

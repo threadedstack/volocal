@@ -1,6 +1,6 @@
 # Project Spec: Volocal Fork — On-Device Voice Companion with Expressive Robot Face
 
-> Revision 3.3 (2026-12-22, adds camera and vision, section 4H). Revision 3.2 (2026-12-19, plan review rounds 1-3) superseded revision 2. Fork: `threadedstack/volocal` (from `fikrikarim/volocal`).
+> Revision 3.4 (2026-12-23, adds the saved conversation and memory, section 4J; details in `docs/ai/context-plan.md`). Revision 3.3 (2026-12-22, adds camera and vision, section 4H). Revision 3.2 (2026-12-19, plan review rounds 1-3) superseded revision 2. Fork: `threadedstack/volocal` (from `fikrikarim/volocal`).
 
 ## 1. Objective
 Turn Volocal (Swift, SwiftUI, XcodeGen, iOS 17+) into an offline-first conversational AI companion with an expressive robot face, running **all AI on the iPhone**.
@@ -208,6 +208,18 @@ A general tool layer: one set of types, one registry and one execution loop, wit
 * **Never spoken:** call markup, labels and raw results never reach TTS or the face; the transcript shows tool steps as compact lines.
 * **Offline:** a tool that needs the network goes through `NetworkGate`; a refused call returns `refused` with the reason.
 * **Acceptance for `look` (default model, iPhone):** the 12-phrase core set 12/12; a held-out set of at least 30 phrases (paraphrases, follow-ups, near-misses such as "see you later", "look up the capital of Peru") at least 90% correct with at most 1 false `look`; the decision adds at most 150 ms to the time to first token on a non-visual turn; the same sets through the remote LLM (OpenAI adapter) at least 90%.
+
+### J. Saved conversation and memory (rev 3.4)
+
+The full design is `docs/ai/context-plan.md` (rev 6). The decisions:
+
+* **One timeline that never ends.** Every user utterance and every reply is saved on the iPhone as a text row with its own id, a running number (`seq`), the time, and for replies the mood, model and route. Raw rows are never deleted or rewritten by compaction. No audio and no pictures are saved (a picture turn is saved as its text only).
+* **Store:** system SQLite with FTS5 (`porter unicode61`), WAL, at `Application Support/timeline/timeline.sqlite`, protected until first unlock, included in the device backup, never uploaded. One actor (`TimelineStore`) owns the connection; the pipeline talks to `TimelineRecorder`, which numbers rows synchronously and writes them in order off the turn's path.
+* **When a row is written:** the user row when the utterance is accepted; the reply row at the end of its generation. A reply cut by a barge-in is saved with the part generated so far, flagged `interrupted`, and does not join the live conversation.
+* **Restore:** at launch the live conversation is rebuilt from the rows after the last reset marker (interrupted replies skipped), through the same append path as live turns. Live messages carry the id, time and `seq` of their row; merged utterances keep the first row's.
+* **Reset chat** writes a marker row and empties the live conversation; nothing saved is deleted. **Erase memory** (Settings → Memory, two steps) deletes every saved row, note, summary, fact and vector and empties the live conversation.
+* **Settings → Memory tab:** what is saved (turn count, first date, size) and Erase memory. There is no switch that turns saving off.
+* **Built on this (context plan items T02–T05, C01–C04):** hybrid search (full text + embeddings), automatic recall on every turn, the `search_memory` tool, the scaled history window with background compaction, and day and period summaries (every two weeks or every month) built from the raw turns.
 
 ### G. Verification harness (DEBUG only) — H01 refinements
 - Harness commands run concurrently (one Task each); responses carry in-app monotonic `startMs`/`endMs`; re-delivered command ids (devicectl copy retries) are ignored. Long work uses `startJob` + `await{id,timeout}`.

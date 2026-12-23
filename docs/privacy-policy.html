@@ -21,31 +21,41 @@
 </head>
 <body>
     <h1>Privacy Policy</h1>
-    <p class="updated">Last updated: April 2, 2026</p>
+    <p class="updated">Last updated: December 23, 2026</p>
 
     <h2>Overview</h2>
-    <p>Volocal is a fully on-device voice AI assistant. Your privacy is fundamental to how this app is built — all speech recognition, language model inference, and text-to-speech processing happen entirely on your device.</p>
+    <p>Volocal is a voice AI assistant that runs on your device. Speech recognition, the language model and text-to-speech all run on your iPhone. The developer of Volocal receives no data from the app.</p>
+
+    <h2>Your Conversation</h2>
+    <ul>
+        <li>Every turn of your conversation with Volocal (what you said, as text, and what it answered) is saved on your device, so the conversation continues where it stopped and Volocal can remember earlier parts of it.</li>
+        <li>The saved conversation stays on your device. Volocal itself never uploads it. Parts of it leave the device only if you set up a remote language model server (see below).</li>
+        <li>It is included in your own device backup (iCloud or a computer, if you use one), like other app data, and is restored with that backup.</li>
+        <li>No audio is kept: your voice is turned into text on the device and the sound is discarded.</li>
+        <li>No pictures are kept: when the camera is used, the saved turn only notes that a picture was shown.</li>
+        <li>You can delete everything that was saved at any time: Settings &gt; Memory &gt; Erase memory. "Reset chat" starts a fresh conversation but keeps the earlier turns in the saved history.</li>
+    </ul>
 
     <h2>Data Collection</h2>
-    <p><strong>Volocal does not collect, store, transmit, or share any personal data.</strong></p>
     <ul>
-        <li>Your voice input is processed entirely on your device and is never sent to any server.</li>
-        <li>Conversations are not recorded, logged, or stored beyond the current session.</li>
         <li>No analytics, tracking, or telemetry data is collected.</li>
         <li>No account or sign-in is required.</li>
     </ul>
 
-    <h2>Microphone Access</h2>
-    <p>Volocal requests microphone access solely to capture your voice for on-device speech-to-text processing. Audio data is processed in real-time and is not stored or transmitted.</p>
+    <h2>Microphone and Camera</h2>
+    <p>Volocal uses the microphone to hear you and, only when you turn a camera mode on, the camera to see what you show it. Both are processed on the device.</p>
+
+    <h2>Remote Language Model (optional)</h2>
+    <p>You can point Volocal at a language model server of your own choice (Settings &gt; Remote). When that is on, the text of the current conversation, the pictures the AI is shown, and any earlier parts of the conversation that Volocal recalls for the current question are sent to that server so it can answer. Nothing is sent to it when the remote model is off, which is the default. Volocal does not operate such a server; its handling of your data is up to whoever runs it.</p>
 
     <h2>Network Usage</h2>
-    <p>Volocal requires an internet connection only during the initial setup to download the AI models (~2.3 GB). After the models are downloaded, the app functions entirely offline. No data is sent from the app to any server at any time.</p>
+    <p>Volocal needs an internet connection to download its AI models (about 2.3 GB at first setup, and any other model you choose to download later). After that it works offline. Apart from model downloads and the optional remote language model above, the app sends nothing over the network.</p>
 
     <h2>Third-Party Services</h2>
-    <p>Volocal does not integrate with any third-party analytics, advertising, or tracking services.</p>
+    <p>Volocal does not integrate with any third-party analytics, advertising, or tracking services. Models are downloaded from Hugging Face, which sees the download request like any web server.</p>
 
     <h2>Children's Privacy</h2>
-    <p>Volocal does not collect any data from any users, including children under 13.</p>
+    <p>The developer of Volocal does not collect any data from any users, including children under 13.</p>
 
     <h2>Changes to This Policy</h2>
     <p>If this privacy policy is updated, the changes will be posted on this page with an updated revision date.</p>

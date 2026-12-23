@@ -1,7 +1,8 @@
 import Foundation
 
 struct ConversationMessage: Identifiable {
-    let id = UUID()
+    /// The id of the message's row in the saved timeline (context plan 4.8).
+    var id = UUID()
     let role: Role
     /// What the UI and TTS show: no mood tags.
     let text: String
@@ -16,7 +17,9 @@ struct ConversationMessage: Identifiable {
     var toolCalls: [ToolCall] = []
     /// `tool` entry: one call's result. Kept in history like any turn.
     var toolResult: ToolResult? = nil
-    let timestamp = Date()
+    var timestamp = Date()
+    /// Row number of the message's first utterance in the saved timeline; nil when it has no row.
+    var seq: Int64? = nil
 
     enum Role {
         case user
@@ -37,21 +40,40 @@ extension Array where Element == ConversationMessage {
     }
 
     /// Appends a user message; when the previous entry is also a user message (its turn was interrupted before
-    /// any reply), merges the two so the history keeps strictly alternating roles.
+    /// any reply), merges the two so the history keeps strictly alternating roles. `row` is the utterance's saved
+    /// row: a new message takes its id, date and `seq`; a merged message keeps those of its first utterance.
     /// `frameCount`: the trailing `images` that are continuous frames. On a merge the new frames (selected over the merged
     /// span) replace the earlier message's frames; attached images are kept.
-    mutating func appendUserMessage(_ text: String, images: [VisionImage] = [], frameCount: Int = 0) {
+    mutating func appendUserMessage(_ text: String, images: [VisionImage] = [], frameCount: Int = 0, row: TimelineTurn? = nil) {
         if let last = self.last, last.role == .user {
             removeLast()
             let frames = frameCount > 0 ? [VisionImage](images.suffix(frameCount)) : [VisionImage](last.images.suffix(last.frameCount))
             let attached = [VisionImage](last.images.dropLast(last.frameCount)) + [VisionImage](images.dropLast(frameCount))
-            var m = ConversationMessage(role: .user, text: last.text + " " + text, images: attached + frames)
+            var m = ConversationMessage(id: last.id, role: .user, text: last.text + " " + text, images: attached + frames,
+                                        timestamp: last.timestamp, seq: last.seq)
             m.frameCount = frames.count
             append(m)
         } else {
-            var m = ConversationMessage(role: .user, text: text, images: images)
+            var m = ConversationMessage(id: row?.id ?? UUID(), role: .user, text: text, images: images,
+                                        timestamp: row?.ts ?? Date(), seq: row?.seq)
             m.frameCount = Swift.min(frameCount, images.count)
             append(m)
+        }
+    }
+
+    /// Appends one saved row the way the live conversation took it (context plan 4.8): utterances merge exactly as
+    /// they did live, a reply cut by a barge-in is not part of the window, markers add nothing. A picture is restored
+    /// as the text the prompt shows for an older image (no pixels are saved).
+    mutating func appendRestored(_ row: TimelineTurn) {
+        switch row.role {
+        case .user:
+            let shown = row.meta.image == true ? (row.text.isEmpty ? ImageHistory.collapsedText : ImageHistory.collapsedText + " " + row.text) : row.text
+            appendUserMessage(shown, row: row)
+        case .assistant:
+            guard row.meta.interrupted != true else { return }
+            append(ConversationMessage(id: row.id, role: .assistant, text: row.text, rawText: row.raw, timestamp: row.ts, seq: row.seq))
+        case .tool, .reset:
+            break
         }
     }
 }
