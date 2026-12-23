@@ -76,9 +76,12 @@ struct ToolCall: Equatable, Codable, Sendable, Identifiable {
     /// In the order the model wrote them.
     var args: [ToolArg] = []
     var body: String?
+    /// The raw arguments text when the model's arguments were not valid JSON (`args` is empty then). The loop
+    /// answers such a call with an `.error` result the model can read and fix; it is never written back into a prompt.
+    var invalidArguments: String?
     init(id: String = "call_" + UUID().uuidString.prefix(8).lowercased(), name: String,
-         args: [ToolArg] = [], body: String? = nil) {
-        self.id = id; self.name = name; self.args = args; self.body = body
+         args: [ToolArg] = [], body: String? = nil, invalidArguments: String? = nil) {
+        self.id = id; self.name = name; self.args = args; self.body = body; self.invalidArguments = invalidArguments
     }
     func arg(_ key: String) -> ToolValue? { args.first { $0.key == key }?.value }
 }

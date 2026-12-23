@@ -1,0 +1,45 @@
+TESTS (sim): running 1 changed suite(s) on the Simulator: RemoteToolTests
+lint-logging OK
+scan-controls OK: 84 controls, all declared (drawer.mic, drawer.transcript, drawer.metrics, drawer.reset, drawer.settings, drawer.model.retry, face.toggleDrawer, model.retry, onboarding.download, onboarding.retry.\(type.rawValue), brain.back, brain.mode.\(BrainSettingsModel.modeID(m)), brain.models.open, brain.nctx.\(n), camera.interval, camera.permission.allow, camera.permission.openSettings, camera.mode.\(m.rawValue), camera.position.\(p.rawValue), face.overlay.transcript, face.overlay.metrics, face.accentHex, settings.face.openGallery, face.idleMotion, face.accent.\(p.id), face.orientation.\(o.rawValue), face.sleep.\(o.id), hf.search, hf.search.go, hf.repo.\(ModelRecord.uiID(m.id)), hf.more, hf.repo.close, hf.download.\(ModelRecord.uiID(f.path)), brain.hf.open, model.select.\(r.uiID), model.delete.\(r.uiID), model.swipe.\(r.uiID), model.download.\(ModelRecord.uiID(e.id)), models.import.sha256, models.import.pick, models.import.cancel, download.resume.\(ModelRecord.uiID(it.id)), download.pause.\(ModelRecord.uiID(it.id)), download.cancel.\(ModelRecord.uiID(it.id)), gallery.playAll, gallery.done, gallery.intensity.\(n), gallery.tile.\(mood.rawValue), persona.save, persona.reset, persona.delete, persona.name, persona.model, persona.temperature, persona.topP, persona.prompt, persona.select.\(p.id.uuidString), persona.duplicate.\(p.id.uuidString), persona.edit.\(p.id.uuidString), persona.models, persona.new, remote.baseURL, remote.serverType, remote.modelName, remote.fetchModels, remote.model.\(i), remote.apiKey, remote.timeout.dec, remote.timeout.inc, remote.test, brain.sampling.seed, brain.sampling.reset, brain.sampling.\(f.key), settings.done, settings.tab.\(tab.rawValue), brain.template.auto, brain.template.\(t.id), brain.thinking, brain.template.preview, voice.speed, voice.eou, voice.preview.\(name), voice.select.\(name), voice.download.\(name))
+ready http://100.119.72.125:8091/v1
+{"models":[{"name":"local","model":"local","modified_at":"","size":"","digest":"","type":"model","description":"","tags":[""],"capabilities":["completion","multimodal"],"parameters":"","details":{"parent_model":"","format":"gguf","family":"","families":[""],"parameter_size":"","quantization_level":""}}],"object":"list","data":[{"id":"local","aliases":["local"],"tags":[],"object":"model","architecture":{"input_modalities":["text","image","video"],"output_modalities":["text"]},"created":1797997718,"owned_by":"llamacpp","meta":{"vocab_type":2,"n_vocab":248320,"n_ctx":4096,"n_ctx_train":262144,"n_embd":2048,"n_params":1942653248,"size":1316734208,"ftype":"Q4_K - Small"}}]}
+ready http://100.119.72.125:8092/v1
+{"models":[{"name":"local","model":"local","modified_at":"","size":"","digest":"","type":"model","description":"","tags":[""],"capabilities":["completion"],"parameters":"","details":{"parent_model":"","format":"gguf","family":"","families":[""],"parameter_size":"","quantization_level":""}}],"object":"list","data":[{"id":"local","aliases":["local"],"tags":[],"object":"model","architecture":{"input_modalities":["text"],"output_modalities":["text"]},"created":1797997719,"owned_by":"llamacpp","meta":{"vocab_type":2,"n_vocab":248320,"n_ctx":4096,"n_ctx_train":262144,"n_embd":2048,"n_params":1942653248,"size":1316734208,"ftype":"Q4_K - Small"}}]}
+2026-12-22 20:48:50.921581-0700 Volocal[76809:17921068] [camera] [camera] runtime error: The operation could not be completed
+Test Case '-[VolocalTests.RemoteToolTests testAccumulatorEdgeCases]' passed (0.007 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testBreakerOpenGoesLocalWithTools]' passed (0.008 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testContentAfterACallIsStillText]' passed (0.074 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testDoneWithoutFinishReasonDropsCalls]' passed (0.013 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testFirstContentFailoverKeepsToolsAndHistory]' passed (0.263 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testHistoryWireShape]' passed (0.001 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testInvalidArgumentsAreFlaggedNotFatal]' passed (0.022 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testInvalidArgumentsAreNeverWrittenBack]' passed (0.001 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testLengthDropsPartialCallsButKeepsText]' passed (0.016 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testLengthWithOnlyCallsFailsAsTruncated]' passed (0.009 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testLiveEchoArgsRoundTrip]' passed (1.858 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testLiveLookCoreSet]' passed (3.385 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testLiveLookHeldOutSet]' passed (12.263 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testLiveParallelStepIsOneStepWithTwoCalls]' passed (1.453 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testLocalOnlyGetsTheTools]' passed (0.001 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testMidReplyRestartAndContinuationKeepTools]' passed (0.002 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testNestedKindsBecomeJSONSchema]' passed (0.001 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testOrderedJSON]' passed (0.001 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testRemoteOnlyGetsTheToolsAndCallsAreANormalEnd]' passed (0.001 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testRemoteStepWithCallsIsNotAFailureOrAFallback]' passed (0.159 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testRequestBodyCarriesToolsAndParallelFlag]' passed (0.002 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testResultImagesRideOnTheNextUserMessage]' passed (0.028 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testSlowCallStreamIsNotFailedOverByTheBudget]' passed (0.784 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testStallWatchdogCoversToolOnlyReplies]' passed (1.947 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testStopWithCallsStillDeliversThem]' passed (0.008 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testStreamedParallelCallsBecomeOneToolCallsEvent]' passed (0.025 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testStreamSplitAtEveryPieceSize]' passed (0.123 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testStrictNumbers]' passed (0.001 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testTextBeforeCallsIsStillSpokenAndBodyIsExtracted]' passed (0.010 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testToolDefinitionsGolden]' passed (0.001 seconds).
+Test Case '-[VolocalTests.RemoteToolTests testTruncatedStreamWithPartialCallsIsAFailureNotACall]' passed (0.006 seconds).
+	 Executed 31 tests, with 0 failures (0 unexpected) in 22.471 (22.482) seconds
+	 Executed 31 tests, with 0 failures (0 unexpected) in 22.471 (22.482) seconds
+	 Executed 31 tests, with 0 failures (0 unexpected) in 22.471 (22.483) seconds
+** TEST SUCCEEDED **
+TESTS (sim): passed+recorded: 1  failed/not-run: none
+scripts/test-changed.sh --sim  9.59s user 4.89s system 34% cpu 42.252 total

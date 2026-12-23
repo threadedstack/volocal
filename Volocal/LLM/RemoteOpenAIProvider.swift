@@ -111,8 +111,25 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
         normalizeBase(base).flatMap { URL(string: $0 + "/" + path) }
     }
 
+    static let format = OpenAIToolFormat()
+
+    /// The request as bytes. `tools` is written from the ordered values (parameter order is meaningful to the
+    /// model and the server's template), everything else with sorted keys.
+    static func encode(_ body: [String: Any], tools: [ToolValue]) -> Data? {
+        var b = body
+        b.removeValue(forKey: "tools")
+        guard var data = try? JSONSerialization.data(withJSONObject: b, options: [.sortedKeys]) else { return nil }
+        if !tools.isEmpty, data.last == UInt8(ascii: "}") {
+            data.removeLast()
+            let list = "," + OpenAIToolFormat.quote("tools") + ":" + OpenAIToolFormat.json(.array(tools)) + "}"
+            data.append(Data(list.utf8))
+        }
+        return data
+    }
+
     /// The JSON body of one chat request. llama.cpp-only fields go out only for `serverType == .llamaCpp`.
-    static func requestBody(messages: [ChatMessage], params: SamplingParams, config: RemoteServerConfig, thinkingOff: Bool) -> [String: Any] {
+    static func requestBody(messages: [ChatMessage], params: SamplingParams, config: RemoteServerConfig, thinkingOff: Bool,
+                            tools: [ToolValue] = []) -> [String: Any] {
         let p = params.clamped()
         var body: [String: Any] = [
             "model": config.modelName,
@@ -122,6 +139,10 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
             "top_p": p.topP,
             "max_tokens": p.maxTokens,
         ]
+        if !tools.isEmpty {
+            body["tools"] = tools.map { OpenAIToolFormat.foundation($0) }
+            body["parallel_tool_calls"] = true
+        }
         if !p.stop.isEmpty { body["stop"] = p.stop }
         if p.seed >= 0 { body["seed"] = p.seed }
         if config.serverType == .llamaCpp {
@@ -136,6 +157,15 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     /// One message as OpenAI JSON. Text-only stays a plain string; a message with images becomes content parts,
     /// the text first and then each image as a base64 JPEG data URL, in order (spec 4H).
     static func wireMessage(_ m: ChatMessage) -> [String: Any] {
+        if m.role == .tool {
+            return ["role": "tool", "tool_call_id": m.toolCallID ?? "", "content": m.content]
+        }
+        if m.role == .assistant, !m.toolCalls.isEmpty {
+            let calls: [[String: Any]] = m.toolCalls.map { c in
+                ["id": c.id, "type": "function", "function": ["name": c.name, "arguments": OpenAIToolFormat.argumentsJSON(c)]]
+            }
+            return ["role": "assistant", "content": m.content, "tool_calls": calls]
+        }
         let urls = m.images.compactMap { $0.jpegDataURL() }
         guard !urls.isEmpty else { return ["role": m.role.rawValue, "content": m.content] }
         var parts: [[String: Any]] = [["type": "text", "text": m.content]]
@@ -146,7 +176,8 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     /// The conversation as sent: our composed system prompt (persona + mood instruction) first unless the
     /// caller already supplied one.
     func wireMessages(_ messages: [ChatMessage]) -> [ChatMessage] {
-        let messages = ImageHistory.collapseOlder(messages)   // only the newest image set is sent as images, same as the local model
+        // Result images ride on a user message; then only the newest image set stays.
+        let messages = ImageHistory.collapseOlder(Self.format.place(messages))   // only the newest image set is sent as images, same as the local model
         if messages.first?.role == .system { return messages }
         return [ChatMessage(role: .system, content: systemPrompt())] + messages
     }
@@ -174,8 +205,9 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                 continuation.finish(throwing: RemoteError.network(error.localizedDescription))
                 return
             }
-            let body = Self.requestBody(messages: wireMessages(messages), params: params, config: cfg, thinkingOff: thinkingOff())
-            guard let data = try? JSONSerialization.data(withJSONObject: body) else {
+            let toolValues = Self.format.templateTools(tools)   // once per request
+            let body = Self.requestBody(messages: wireMessages(messages), params: params, config: cfg, thinkingOff: thinkingOff(), tools: toolValues)
+            guard let data = Self.encode(body, tools: toolValues) else {
                 continuation.finish(throwing: RemoteError.badURL("request body"))
                 return
             }
@@ -195,7 +227,7 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
             activeSession = session
 
             let task = Task.detached { [weak self] in
-                await Self.run(session: session, request: req, continuation: continuation, progress: { n in
+                await Self.run(session: session, request: req, tools: tools, continuation: continuation, progress: { n in
                     Task { @MainActor in
                         guard let self, self.seq == mySeq else { return }
                         self.liveTokens = n
@@ -266,7 +298,7 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     }
 
     /// The whole request on a background task. Finishes `continuation` itself.
-    private static func run(session: URLSession, request: URLRequest,
+    private static func run(session: URLSession, request: URLRequest, tools: [ToolSpec],
                             continuation: AsyncThrowingStream<LLMEvent, Error>.Continuation,
                             progress: @escaping @Sendable (Int) -> Void,
                             stall: @escaping @Sendable (RemoteStall) -> Void,
@@ -299,7 +331,22 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
             var parser = SSEParser()
             var think = ThinkFilter()
             var sawDone = false, sawFinish = false
+            var finishReason: String?
+            var started = false
+            var acc = OpenAIToolCallAccumulator()
             var lastContent: Date?
+
+            // The stall watchdog only runs once the reply has started (before that, R02's budget rules): content or a tool call.
+            func startWatchdog() {
+                guard !started else { return }
+                started = true
+                watchdog = Task {
+                    while !Task.isCancelled {
+                        try? await Task.sleep(for: .milliseconds(100))
+                        if let s = clock.poll() { stall(s) }
+                    }
+                }
+            }
 
             func handle(_ events: [SSEEvent]) throws {
                 for ev in events {
@@ -317,19 +364,17 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                             if clock.touch() { stall(.recovered) }
                             continuation.yield(.reasoning)
                         }
+                        if let tc = delta["tool_calls"] as? [[String: Any]], !tc.isEmpty {
+                            if !started { stats.ttftMs = ms(); continuation.yield(.toolCallStarted) }
+                            startWatchdog()
+                            acc.add(tc)
+                            if clock.touch() { stall(.recovered) }
+                        }
                         if let c = delta["content"] as? String, !c.isEmpty {
                             let now = Date()
                             if let last = lastContent { stats.maxGapMs = max(stats.maxGapMs, Int(now.timeIntervalSince(last) * 1000)) }
-                            if stats.tokens == 0 {
-                                stats.ttftMs = ms(now)
-                                // The stall watchdog only runs once content has started (before that, R02's budget rules).
-                                watchdog = Task {
-                                    while !Task.isCancelled {
-                                        try? await Task.sleep(for: .milliseconds(100))
-                                        if let s = clock.poll() { stall(s) }
-                                    }
-                                }
-                            }
+                            if !started { stats.ttftMs = ms(now) }
+                            startWatchdog()
                             lastContent = now
                             if clock.touch() { stall(.recovered) }
                             stats.tokens += 1
@@ -338,7 +383,7 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                             if !clean.isEmpty { continuation.yield(.token(clean)) }
                         }
                     }
-                    if let fr = choice["finish_reason"], !(fr is NSNull) { sawFinish = true }
+                    if let fr = choice["finish_reason"], !(fr is NSNull) { sawFinish = true; finishReason = fr as? String }
                 }
             }
             clock.touch()
@@ -361,6 +406,19 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
             let tail = think.finish()
             if !tail.isEmpty { continuation.yield(.token(tail)) }
             guard sawDone || sawFinish else { return await fail(RemoteError.truncated) }
+            if !acc.isEmpty {
+                // A step with calls is a normal end (finish_reason "tool_calls", or "stop" from servers that say so) and is
+                // delivered once, complete. A cut-off step (length, or no finish_reason at all) never yields partial calls.
+                let complete = finishReason == "tool_calls" || finishReason == "stop"
+                if complete {
+                    let calls = acc.calls(tools: tools)
+                    logger.info("[llm.remote] tool calls=\(calls.count) names=\(calls.map(\.name).joined(separator: ","))")
+                    if !calls.isEmpty { continuation.yield(.toolCalls(calls)) }
+                } else {
+                    logger.warning("[llm.remote] tool calls dropped: finish_reason=\(finishReason ?? "none")")
+                    if stats.tokens == 0 { return await fail(RemoteError.truncated) }
+                }
+            }
             stats.outcome = "ok"
             await report(stats)
             continuation.finish()
