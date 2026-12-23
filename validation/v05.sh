@@ -159,6 +159,7 @@ print(("PASS" if fa<=ttft+4000 else "FAIL"),"camera turn: first audio %.0f ms <=
 PY2
   c 43-camoff camera '{"force":true,"mode":"off"}' 240
   sleep 2
+  c 43-warm tts_capture '{"llm":"Say hi."}' 300   # the first turn after the model reload re-reads its prompt: not what is bounded
   c 44-short-off tts_capture '{"llm":"Say hello in one short sentence."}' 300
   c 44-short-off-stats frame_stats '{"seconds":1}' 10
   python3 -I - "$EV/44-short-off.json" "$EV/44-short-off-stats.json" <<'PY3' || fail=1
