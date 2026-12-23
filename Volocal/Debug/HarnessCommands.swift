@@ -29,6 +29,7 @@ enum HarnessCommands {
         HarnessCommandsGallery.install()
         HarnessCommandsVision.install(pipeline: pipeline)
         HarnessCommandsCamera.install()
+        HarnessCommandsTools.install(pipeline: pipeline)
         HarnessCommandsTimeline.install(pipeline: pipeline)
         HarnessCommandsSearch.install(pipeline: pipeline)
 

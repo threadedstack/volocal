@@ -528,7 +528,7 @@ final class RemoteToolTests: XCTestCase {
     private func decide(_ set: [Phrase], name: String) async throws -> (correct: Int, falseLooks: Int, missed: [String]) {
         var correct = 0, falseLooks = 0
         var missed: [String] = []
-        let system = LookToolText.systemLine
+        let system = "You are a friendly voice companion on a phone with a camera. Keep answers short. Facts and general questions need no camera."
         for ph in set {
             let r = try await steps(provider(base: "\(Self.host):8091/v1", system: system), [ChatMessage(role: .user, content: ph.text)], tools: [Self.lookSpec], max: 60)
             let looked = r.calls.flatMap { $0 }.contains { $0.name == "look" }
