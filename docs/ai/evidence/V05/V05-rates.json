@@ -6,48 +6,53 @@
    "captureFps": 1,
    "encodedFps": 1,
    "dropsPerSec": 0,
-   "encodeMsP50": 135,
-   "encodeMsP95": 138,
-   "turnFrames": 5,
-   "turnTokens": 250,
-   "ttftMs": 2234
+   "encodeMsP50": 138,
+   "encodeMsP95": 162,
+   "turnFrames": 10,
+   "turnTokens": 500,
+   "ttftMs": 7295
   },
   {
    "intervalMs": 500,
    "captureFps": 2,
    "encodedFps": 2,
    "dropsPerSec": 0,
-   "encodeMsP50": 130,
-   "encodeMsP95": 132,
-   "turnFrames": 5,
-   "turnTokens": 250,
-   "ttftMs": 4561
+   "encodeMsP50": 159,
+   "encodeMsP95": 174,
+   "turnFrames": 20,
+   "turnTokens": 1000,
+   "ttftMs": 18858
   },
   {
    "intervalMs": 200,
    "captureFps": 5,
-   "encodedFps": 5,
-   "dropsPerSec": 0,
-   "encodeMsP50": 125,
-   "encodeMsP95": 133,
-   "turnFrames": 5,
-   "turnTokens": 250,
-   "ttftMs": 9470
+   "encodedFps": 2.3,
+   "dropsPerSec": 2.7,
+   "encodeMsP50": 396,
+   "encodeMsP95": 649,
+   "turnFrames": 20,
+   "turnTokens": 1000,
+   "ttftMs": 25414
   },
   {
    "intervalMs": 100,
-   "captureFps": 10.1,
-   "encodedFps": 5.8,
-   "dropsPerSec": 4.3,
-   "encodeMsP50": 143,
-   "encodeMsP95": 146,
-   "turnFrames": 5,
-   "turnTokens": 250,
-   "ttftMs": 9311
+   "captureFps": 10,
+   "encodedFps": 1.9,
+   "dropsPerSec": 8.1,
+   "encodeMsP50": 424,
+   "encodeMsP95": 1026,
+   "turnFrames": 20,
+   "turnTokens": 1000,
+   "ttftMs": 26352
   }
  ],
- "defaultIntervalMs": 200,
+ "defaultIntervalMs": 500,
  "defaultReason": "smallest interval with no drops",
- "saturationFailures": [],
- "table": "| interval ms | capture fps | encoded fps | drops/s | encode ms p50 | encode ms p95 | frames/turn | ttft ms |\n|---|---|---|---|---|---|---|---|\n| 1000 | 1 | 1 | 0 | 135 | 138 | 5 | 2234 |\n| 500 | 2 | 2 | 0 | 130 | 132 | 5 | 4561 |\n| 200 | 5 | 5 | 0 | 125 | 133 | 5 | 9470 |\n| 100 | 10.1 | 5.8 | 4.3 | 143 | 146 | 5 | 9311 |\n\nDefault interval: 200 ms (smallest interval with no drops)."
+ "saturationFailures": [
+  "200 ms: encoded 2.3 fps < 0.7*5.00",
+  "200 ms: encode p50 396 ms > 2x 138 ms (1000 ms interval)",
+  "100 ms: encoded 1.9 fps < 0.7*7.25",
+  "100 ms: encode p50 424 ms > 2x 138 ms (1000 ms interval)"
+ ],
+ "table": "| interval ms | capture fps | encoded fps | drops/s | encode ms p50 | encode ms p95 | frames/turn | ttft ms |\n|---|---|---|---|---|---|---|---|\n| 1000 | 1 | 1 | 0 | 138 | 162 | 10 | 7295 |\n| 500 | 2 | 2 | 0 | 159 | 174 | 20 | 18858 |\n| 200 | 5 | 2.3 | 2.7 | 396 | 649 | 20 | 25414 |\n| 100 | 10 | 1.9 | 8.1 | 424 | 1026 | 20 | 26352 |\n\nDefault interval: 500 ms (smallest interval with no drops)."
 }
