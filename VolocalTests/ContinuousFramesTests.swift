@@ -7,6 +7,7 @@ private final class FakeEncoder: FrameEncoder {
     var isGenerating = false
     var isInactive = false
     var visionPath: String? = "mmproj.gguf"
+    var contextTokens = 4096
     private(set) var encoded: [UUID] = []
     private(set) var generatingDuringEncode = false
     func encodeFrame(_ image: VisionImage) async throws -> (ms: Double, tokens: Int) {
@@ -73,6 +74,31 @@ final class ContinuousFramesTests: XCTestCase {
         XCTAssertEqual(cf.lastTurn?.frames, 3)
         cf.replyEnded()
         XCTAssertTrue(cf.takeTurnFrames().isEmpty, "frames before the previous reply's end are not sent again")
+    }
+
+    func testInterruptedTurnKeepsItsRecordAndNextTakeStartsAtTheLastTake() async {
+        let enc = FakeEncoder()
+        let cf = make(enc)
+        for _ in 0..<3 { cf.received(frame()); try? await Task.sleep(for: .milliseconds(30)) }
+        XCTAssertEqual(cf.takeTurnFrames().count, 3)
+        cf.replyEnded(interrupted: true)       // the user's next words cut the reply
+        XCTAssertTrue(cf.takeTurnFrames().isEmpty)
+        XCTAssertEqual(cf.lastTurn?.frames, 3, "the same turn's record is not overwritten by the empty second take")
+        cf.received(frame())
+        XCTAssertEqual(cf.takeTurnFrames().count, 1, "frames captured after the cut turn's take are new")
+    }
+
+    func testFrameBudgetFollowsTheLoadedContext() {
+        XCTAssertEqual(FrameWindow.budget(contextTokens: 4096), FrameWindow.imageBudget)
+        XCTAssertEqual(FrameWindow.budget(contextTokens: 1024), 256)
+        XCTAssertEqual(FrameWindow.budget(contextTokens: 512), 0)
+    }
+
+    func testTurnFramesFitAMemoryCappedContext() {
+        let enc = FakeEncoder(); enc.contextTokens = 1024
+        let cf = make(enc)
+        for _ in 0..<30 { cf.received(frame()) }
+        XCTAssertEqual(cf.takeTurnFrames().count, 256 / 66, "no more frames than the 1024-token context keeps (the fitter would collapse them to text)")
     }
 
     func testEveryFrameOfTheWindowStaysACacheHit() {

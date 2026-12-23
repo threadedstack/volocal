@@ -336,7 +336,7 @@ final class VoicePipeline: ObservableObject {
         endNearEnd(restoreMs: 0)   // nothing is playing any more: the next reply starts at full volume   // also drops every pending mood: an interrupted reply never changes the face afterwards
         if was {
             lastTurnEndMs = FileLogSink.monotonicMs()
-            continuousFrames.replyEnded()
+            continuousFrames.replyEnded(interrupted: true)
             logger.info("[turn] end reason=interrupted cause=\(reason.rawValue) rev=\(tracker.revision)")
             interruptEvents.send(reason)
         }

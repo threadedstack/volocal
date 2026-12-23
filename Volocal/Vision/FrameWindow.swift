@@ -48,14 +48,18 @@ struct FrameWindow: Sendable {
     /// Frames a turn carries: those captured since `since` (the previous reply's end; never older than the window),
     /// at most `imageBudget / tokensPerFrame` of them, evenly spaced over what is available, oldest first, the newest
     /// always included.
-    func select(since: TimeInterval, now: TimeInterval = ProcessInfo.processInfo.systemUptime, tokensPerFrame: Int) -> [VisionImage] {
-        Self.pick(entries.map(\.image), since: max(since, now - Self.windowSeconds), tokensPerFrame: tokensPerFrame)
+    func select(since: TimeInterval, now: TimeInterval = ProcessInfo.processInfo.systemUptime, tokensPerFrame: Int, budget: Int = FrameWindow.imageBudget) -> [VisionImage] {
+        Self.pick(entries.map(\.image), since: max(since, now - Self.windowSeconds), tokensPerFrame: tokensPerFrame, budget: budget)
     }
 
-    static func pick(_ frames: [VisionImage], since: TimeInterval, tokensPerFrame: Int) -> [VisionImage] {
+    /// Image tokens a turn may spend given the loaded context: the system prompt and history (~512) and the reply (256) stay.
+    /// A larger share than the prompt fitter allows would be collapsed to text, so the model would never see the frames.
+    static func budget(contextTokens: Int) -> Int { min(imageBudget, max(0, contextTokens - 768)) }
+
+    static func pick(_ frames: [VisionImage], since: TimeInterval, tokensPerFrame: Int, budget: Int = FrameWindow.imageBudget) -> [VisionImage] {
         let avail = frames.filter { $0.capturedAt >= since }
         guard !avail.isEmpty else { return [] }
-        let cap = max(1, imageBudget / max(1, tokensPerFrame))
+        let cap = max(1, budget / max(1, tokensPerFrame))
         let k = min(avail.count, cap)
         if k == avail.count { return avail }
         if k == 1 { return [avail[avail.count - 1]] }

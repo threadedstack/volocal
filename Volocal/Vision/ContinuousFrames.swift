@@ -12,12 +12,15 @@ protocol FrameEncoder: AnyObject {
     /// The app is resigning active / backgrounded: no GPU work.
     var isInactive: Bool { get }
     var visionPath: String? { get }
+    /// n_ctx of the loaded model (it can sit below the continuous-mode request after a memory warning).
+    var contextTokens: Int { get }
     /// Encodes `image`; `ms` and `tokens` are the encoder's own time and image tokens, 0 when it was already encoded.
     func encodeFrame(_ image: VisionImage) async throws -> (ms: Double, tokens: Int)
     func setVisionContinuous(_ on: Bool) async throws
 }
 
 extension LocalLlamaProvider: FrameEncoder {
+    var contextTokens: Int { llamaContext?.contextSize ?? contextParams.nCtx }
     func encodeFrame(_ image: VisionImage) async throws -> (ms: Double, tokens: Int) {
         guard let v = vision else { throw VisionError.notLoaded }
         let before = v.encodeCount
@@ -38,6 +41,7 @@ final class ContinuousFrames {
     private let camera: CameraService
     private let llmMode: () -> LLMMode
     private let speechBusy: () -> Bool
+    private let thermal: () -> ProcessInfo.ThermalState
 
     private(set) var window = FrameWindow()
     private(set) var stats = FrameStats()
@@ -55,11 +59,16 @@ final class ContinuousFrames {
     private var ready = false
     private var generation = 0
     private var lastReplyEnd: TimeInterval = 0
+    private var lastTakeAt: TimeInterval = 0
+    /// A take happened and its reply has not completed.
+    private var turnOpen = false
     /// Set when a turn took its frames, until its generation starts: the encoder stays out of the way of the prefill.
     private var holdUntil: TimeInterval = 0
     private var cancellables = Set<AnyCancellable>()
 
-    init(local: FrameEncoder, camera: CameraService? = nil, llmMode: @escaping () -> LLMMode, speechBusy: @escaping () -> Bool) {
+    init(local: FrameEncoder, camera: CameraService? = nil, llmMode: @escaping () -> LLMMode, speechBusy: @escaping () -> Bool,
+         thermal: @escaping () -> ProcessInfo.ThermalState = { ProcessInfo.processInfo.thermalState }) {
+        self.thermal = thermal
         self.local = local
         self.camera = camera ?? CameraService.shared
         self.llmMode = llmMode
@@ -166,6 +175,11 @@ final class ContinuousFrames {
                 stats.encoded(ms: r.ms)
                 if r.tokens > 0 { measuredTokens = r.tokens }
                 window.markEncoded(image.id)
+                // Back-to-back encodes drive the phone from nominal to serious in ~30 s (encodes then run 1.5-2x slower): at
+                // serious/critical the encoder rests as long as it ran (50% duty), so continuous mode cannot heat itself into a stall.
+                if r.ms > 0, thermal().rawValue >= ProcessInfo.ThermalState.serious.rawValue {
+                    try? await Task.sleep(for: .milliseconds(Int(r.ms)))
+                }
             } catch {
                 stats.failed()
                 logger.error("[vision] frame encode failed: \(error.localizedDescription)")
@@ -187,8 +201,12 @@ final class ContinuousFrames {
         guard active else { return [] }
         if llmMode() != .remoteOnly, !local.isVisionLoaded, local.visionPath == nil { return [] }
         let tpf = tokensPerFrame
-        let frames = window.select(since: lastReplyEnd, tokensPerFrame: tpf)
-        lastTurn = (frames.count, frames.count * tpf)
+        let frames = window.select(since: lastReplyEnd, tokensPerFrame: tpf, budget: FrameWindow.budget(contextTokens: local.contextTokens))
+        // A second take in the same turn (the user's words arrived in two pieces and the first reply was cut) finds nothing new;
+        // the merged message keeps the first take's frames, so the turn's record stays.
+        if !(frames.isEmpty && turnOpen && lastTurn != nil) { lastTurn = (frames.count, frames.count * tpf) }
+        turnOpen = true
+        lastTakeAt = ProcessInfo.processInfo.systemUptime
         logger.info("[vision] turn frames=\(frames.count) tokens=\(frames.count * tpf)")
         if !frames.isEmpty { holdUntil = ProcessInfo.processInfo.systemUptime + 3 }
         return frames
@@ -201,5 +219,11 @@ final class ContinuousFrames {
     var encodeLoopIdle: Bool { loop == nil }
     #endif
 
-    func replyEnded() { lastReplyEnd = ProcessInfo.processInfo.systemUptime }
+    /// A reply cut short by the user's next words (`interrupted`) ends nothing the model has not seen: the next take starts
+    /// from this turn's own take, so the frames of the cut reply's time still go out and the cut turn stays open.
+    func replyEnded(interrupted: Bool = false) {
+        if interrupted { lastReplyEnd = max(lastReplyEnd, lastTakeAt); return }
+        lastReplyEnd = ProcessInfo.processInfo.systemUptime
+        turnOpen = false
+    }
 }

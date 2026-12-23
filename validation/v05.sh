@@ -55,11 +55,25 @@ ck "$EV/01-vision.json" 'r["loaded"]' "projector loaded"
 c 02-llm-local set_llm_mode '{"mode":"localOnly"}'
 c 03-camera-off camera '{"mode":"off"}'
 
+# cool <label>: a rate is measured from a cool phone (the encoder drives it nominal -> serious in ~30 s and the OS then slows
+# every encode); waits (max 60 s, device only) until the system thermal state is nominal/fair. The state is recorded with the rates.
+cool() {
+  [ $SIM = 1 ] && return
+  c "19-pre-off-$1" camera '{"force":true,"mode":"off"}'
+  local s=""
+  for _ in $(seq 1 12); do
+    s=$($D cmd state '{}' 2>/dev/null | python3 -I -c "import json,sys;print(json.load(sys.stdin)['result']['thermal']['systemState'])" 2>/dev/null)
+    [ "$s" = nominal ] || [ "$s" = fair ] && break; sleep 5
+  done
+  echo "thermal before $1 ms: ${s:-unknown}" | tee -a "$EV/thermal.txt"
+}
+
 # --- 1. frame-rate test (real sensor; fixture frames in the Simulator)
 if [ $SIM = 1 ]; then c 10-source camera_source '{"files":["red-circle.png","blue-square.png"],"cycleMs":2000}'; SRC=fixture
 else c 10-source camera_source '{}'; c 10-perm camera_permission '{}'; SRC=sensor; fi
 FORCE='"force":true,'
 for ms in 1000 500 200 100; do
+  cool "$ms"
   c "20-set-$ms" camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$ms}" 240
   sleep 2
   c "21-rate-$ms" frame_stats '{"seconds":10}' 40
