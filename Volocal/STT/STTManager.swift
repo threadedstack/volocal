@@ -119,14 +119,6 @@ final class STTManager: ObservableObject {
                     guard let self, !self.isStopping else { return }
                     let finalText = text.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !finalText.isEmpty else { return }
-                    // The recognizer can report one end of utterance twice, back to back (seen on the iPhone, 0.1 ms apart): a
-                    // second report of the same text inside a person's shortest possible repeat is the same utterance.
-                    let now = CFAbsoluteTimeGetCurrent()
-                    if finalText == self.lastEouText, now - self.lastEouAt < Self.duplicateEouWindow {
-                        logger.info("[stt] eou duplicate ignored text=\(finalText)")
-                        return
-                    }
-                    self.lastEouText = finalText; self.lastEouAt = now
                     self.eouCount += 1
                     logger.info("[stt] eou text=\(finalText)")
                     self.transcript = finalText
@@ -160,10 +152,6 @@ final class STTManager: ObservableObject {
     }
 
     /// One partial transcript: first-partial callback once per utterance, then the barge-in word criterion.
-    private var lastEouText = ""
-    private var lastEouAt = 0.0
-    static let duplicateEouWindow = 0.5
-
     func handlePartial(_ text: String, now: Double) {
         if !hasSeenFirstPartial, !text.isEmpty {
             hasSeenFirstPartial = true

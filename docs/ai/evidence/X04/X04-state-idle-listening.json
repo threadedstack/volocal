@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 290567986.97462499,
-  "id" : "c179798338724721",
-  "launch" : "20261222-164533-0247",
+  "endMs" : 320946577.07879102,
+  "id" : "c179801376524705",
+  "launch" : "20261223-011139-2fc8",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -11,7 +11,7 @@
       "engineRunning" : true,
       "input" : 0,
       "inputCaptureActive" : true,
-      "inputTapCount" : 2910,
+      "inputTapCount" : 2921,
       "inputTapInstalled" : true,
       "isReconfiguring" : false,
       "isSpeaking" : false,
@@ -48,9 +48,23 @@
       "outputPeak" : 0,
       "playerTapInstalled" : true,
       "selfInterrupts" : 0,
-      "sinceRestartMs" : 29075.325965881348,
-      "sinceTTSStartMs" : 56852.743983268738,
+      "sinceRestartMs" : 29236.554980278015,
+      "sinceTTSStartMs" : 58145.94304561615,
       "tailKept" : 0
+    },
+    "camera" : {
+      "blocker" : "Vision model not loaded",
+      "deliveringFrames" : false,
+      "forced" : false,
+      "framesPerSec" : 0,
+      "framesProduced" : 0,
+      "intervalMs" : 2000,
+      "mode" : "off",
+      "permission" : "authorized",
+      "position" : "front",
+      "running" : false,
+      "shouldRun" : false,
+      "source" : "sensor"
     },
     "device" : {
       "chip" : "A15",
@@ -104,8 +118,8 @@
         "zzz" : 0
       },
       "drift" : {
-        "x" : -0.047901615500450134,
-        "y" : -0.010308065451681614
+        "x" : -0.034106072038412094,
+        "y" : 0.019738562405109406
       },
       "extras" : {
         "angerMark" : 0,
@@ -163,7 +177,7 @@
         "zzz" : 0
       },
       "levels" : {
-        "input" : 3.3973628354999619e-09,
+        "input" : 0,
         "output" : 2.8025969286496341e-45
       },
       "mood" : "neutral",
@@ -185,8 +199,8 @@
         "eyeH" : 1.0800000429153442,
         "eyeSpacing" : 1,
         "eyeW" : 1,
-        "gazeX" : -0.077338151633739471,
-        "gazeY" : 6.703939288854599e-05,
+        "gazeX" : -0.0041195321828126907,
+        "gazeY" : 0.025343801826238632,
         "glow" : 0.60000002384185791,
         "hearts" : 0,
         "lidTilt" : 0,
@@ -197,7 +211,7 @@
         "pupil" : 1.059999942779541,
         "question" : 0,
         "sparkles" : 0,
-        "squash" : 0.0059395036660134792,
+        "squash" : -0.0091497385874390602,
         "sweat" : 0,
         "tears" : 0,
         "tintB" : 1,
@@ -213,10 +227,10 @@
 
       ],
       "saccade" : {
-        "x" : -0.098121777176856995,
-        "y" : 0.034583680331707001
+        "x" : 0.099955126643180847,
+        "y" : 0.018684133887290955
       },
-      "secondsToSleep" : 91.006523370742798,
+      "secondsToSleep" : 90.879999041557312,
       "settleMs" : 250,
       "sleepAfter" : 120,
       "target" : {
@@ -332,7 +346,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 403,
+        "launches" : 453,
         "pending" : {
 
         },
@@ -343,7 +357,7 @@
     },
     "launch" : {
       "config" : "Perf",
-      "id" : "20261222-164533-0247",
+      "id" : "20261223-011139-2fc8",
       "inflight" : [
         "state"
       ],
@@ -351,7 +365,7 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261222-164533-0247.log",
+        "file" : "20261223-011139-2fc8.log",
         "linesWritten" : 364,
         "pending" : 0
       },
@@ -363,8 +377,8 @@
         "jobsHeld" : 0,
         "jobsRunning" : 0,
         "mainBlocked" : false,
-        "mainTickAgeMs" : 155.50524997711182,
-        "monoMs" : 290567986.58749998,
+        "mainTickAgeMs" : 141.15175002813339,
+        "monoMs" : 320946576.70804101,
         "queued" : [
 
         ],
@@ -383,9 +397,9 @@
         "cacheTypeK" : "f16",
         "cacheTypeV" : "f16",
         "flashAttn" : "auto",
-        "measuredResidentMB" : 33.899999999999999,
+        "measuredResidentMB" : 44,
         "nBatch" : 512,
-        "nCtx" : 1024,
+        "nCtx" : 2048,
         "nGpuLayers" : 99,
         "nThreads" : 2,
         "nThreadsBatch" : 2,
@@ -405,7 +419,7 @@
         "nUBatch" : null,
         "useMmap" : true
       },
-      "contextSize" : 1024,
+      "contextSize" : 2048,
       "error" : "",
       "historyWindow" : {
         "maxTokens" : 600,
@@ -415,11 +429,11 @@
       "isGenerating" : false,
       "isInactive" : false,
       "isModelLoaded" : true,
-      "lastLoadFootprintMB" : 350.10000000000002,
-      "lastLoadMs" : 2779.6438932418823,
-      "lastPromptChars" : 1317,
-      "lastPromptHash" : "8f2babd60938c3a",
-      "lastPromptTail" : "med when a giant moon-sized body collided with our Earth billions of years ago.<|im_end|>\n<|im_start|>user\nNow tell me three short facts about Mars.<|im_end|>\n<|im_start|>assistant\n<think>\n\n<\/think>\n\n",
+      "lastLoadFootprintMB" : 361.80000000000001,
+      "lastLoadMs" : 2612.1519804000854,
+      "lastPromptChars" : 1322,
+      "lastPromptHash" : "c1b4d520343923bf",
+      "lastPromptTail" : "ed:2]\nIt takes over 27 days to complete one full orbit around our planet!<|im_end|>\n<|im_start|>user\nNow tell me three short facts about Mars.<|im_end|>\n<|im_start|>assistant\n<think>\n\n<\/think>\n\n[mood:",
       "lastReason" : "max",
       "lastResignIdle" : true,
       "lastResignWaitMs" : 0,
@@ -447,8 +461,8 @@
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 0,
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 68,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 6,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 33.899999999999999,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 24,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 31.800000000000001,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 44,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=false" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=true" : 0,
@@ -456,6 +470,7 @@
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=false" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=4096|ub=128|k=f16|v=f16|fa=false" : 67.299999999999997,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=4096|ub=128|k=q8_0|v=q8_0|fa=true" : 25.5,
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=64|k=f16|v=f16|fa=false" : 23.600000000000001,
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 23.100000000000001,
@@ -480,8 +495,8 @@
         "historyKept" : 3,
         "lastMode" : "checkpoint",
         "lastReused" : 200,
-        "lastTotal" : 299,
-        "lastTTFTms" : 451.80797576904297,
+        "lastTotal" : 316,
+        "lastTTFTms" : 449.40400123596191,
         "recurrent" : true,
         "reuseEnabled" : true,
         "supportsPrefixReuse" : false,
@@ -489,19 +504,19 @@
           {
             "historyKept" : 1,
             "mode" : "full",
-            "prefillMs" : 671.79366700000003,
+            "prefillMs" : 672.76929199999995,
             "reused" : 0,
-            "total" : 218,
-            "ttftMs" : 815.32204151153564,
+            "total" : 221,
+            "ttftMs" : 817.0400857925415,
             "turn" : 1
           },
           {
             "historyKept" : 3,
             "mode" : "checkpoint",
-            "prefillMs" : 292.23945800000001,
+            "prefillMs" : 293.76816700000001,
             "reused" : 200,
-            "total" : 299,
-            "ttftMs" : 451.80797576904297,
+            "total" : 316,
+            "ttftMs" : 449.40400123596191,
             "turn" : 2
           }
         ]
@@ -547,10 +562,10 @@
       "templateSource" : "jinja",
       "templateVerified" : true,
       "thinking" : "off",
-      "tokensPerSecond" : 16.538841674939103
+      "tokensPerSecond" : 16.062870050952785
     },
     "localModels" : {
-      "freeBytes" : 52114458197,
+      "freeBytes" : 54422282565,
       "importing" : false,
       "models" : [
         {
@@ -570,9 +585,11 @@
           "origin" : "hf",
           "params" : 999885952,
           "paramsLabel" : "1.0B",
+          "projectorStatus" : "not_needed",
           "relativePath" : "hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q8_0.gguf",
           "sizeBytes" : 1069306368,
-          "uiID" : "ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q8_0.gguf"
+          "uiID" : "ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q8_0.gguf",
+          "visionCapable" : false
         },
         {
           "addedAt" : 1797977112.115406,
@@ -591,6 +608,7 @@
           "origin" : "preset",
           "params" : 999885952,
           "paramsLabel" : "1.0B",
+          "projectorStatus" : "not_needed",
           "relativePath" : "hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
           "sizeBytes" : 806058240,
           "templateVerdict" : {
@@ -601,7 +619,8 @@
             "source" : "llama_chat_apply",
             "templateID" : "gguf"
           },
-          "uiID" : "ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q4_K_M.gguf"
+          "uiID" : "ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q4_K_M.gguf",
+          "visionCapable" : false
         },
         {
           "addedAt" : 1797865751.0827169,
@@ -617,9 +636,12 @@
             "tensorCount" : 335,
             "version" : 3
           },
+          "mmprojRelativePath" : "hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/mmproj-Qwen_Qwen3.5-2B-f16.gguf",
+          "mmprojSizeBytes" : 668227136,
           "origin" : "preset",
           "params" : 1942653248,
           "paramsLabel" : "1.9B",
+          "projectorStatus" : "downloaded",
           "relativePath" : "hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf",
           "sizeBytes" : 1327696992,
           "templateVerdict" : {
@@ -630,46 +652,47 @@
             "source" : "jinja",
             "templateID" : "gguf"
           },
-          "uiID" : "bartowski_Qwen_Qwen3.5-2B-GGUF_Qwen_Qwen3.5-2B-Q4_K_S.gguf"
+          "uiID" : "bartowski_Qwen_Qwen3.5-2B-GGUF_Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+          "visionCapable" : true
         }
       ],
       "partialBytes" : 0,
       "totalBytes" : 3203061600
     },
     "memory" : {
-      "availableMB" : 3698.3000000000002,
+      "availableMB" : 3685.9000000000001,
       "bootCeilingMB" : 4096,
       "bootOrder" : [
         "stt",
         "tts",
         "llm"
       ],
-      "bootPeakMB" : 350.19999999999999,
+      "bootPeakMB" : 362.80000000000001,
       "bootPeakPass" : true,
-      "bootPeakPctOfCeiling" : 8.5,
+      "bootPeakPctOfCeiling" : 8.9000000000000004,
       "ceilingMB" : 4096,
       "components" : {
-        "llm" : 77.200000000000003,
-        "stt" : 155.19999999999999,
-        "tts" : 104.59999999999999
+        "llm" : 117.5,
+        "stt" : 154.30000000000001,
+        "tts" : 77.700000000000003
       },
       "coreMLFirst" : true,
       "entitled" : true,
-      "footprintMB" : 397.69999999999999,
-      "llmCheckpointMB" : 44.200000000000003,
+      "footprintMB" : 410.10000000000002,
+      "llmCheckpointMB" : 44.299999999999997,
       "llmModelSizeMB" : 1255.7,
       "noLLMCeilingMB" : 4096,
       "physicalMemoryMB" : 5639.8999999999996
     },
     "metrics" : {
       "components" : {
-        "LLM (llama.cpp)" : 77.204086303710938,
-        "STT (Parakeet EOU)" : 134.60967254638672,
-        "TTS (PocketTTS)" : 2.203125
+        "LLM (llama.cpp)" : 117.51663208007812,
+        "STT (Parakeet EOU)" : 133.70342254638672,
+        "TTS (PocketTTS)" : 3.09375
       },
-      "cpuPercent" : 15.1,
-      "gpuMemoryMB" : 1382.53125,
-      "memoryMB" : 397.73798370361328,
+      "cpuPercent" : 15.5,
+      "gpuMemoryMB" : 1394.78125,
+      "memoryMB" : 410.09740447998047,
       "thermal" : "Fair"
     },
     "model" : {
@@ -691,7 +714,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 403,
+        "launches" : 453,
         "pending" : {
 
         },
@@ -771,7 +794,7 @@
       "names" : [
         "Default"
       ],
-      "nCtx" : 1024,
+      "nCtx" : 2048,
       "personas" : [
         {
           "defaultModelID" : null,
@@ -784,7 +807,7 @@
         }
       ],
       "recoveredFromCorruption" : false,
-      "tokenLimit" : 256
+      "tokenLimit" : 512
     },
     "personaUI" : {
       "editing" : null,
@@ -804,7 +827,7 @@
         },
         {
           "role" : "assistant",
-          "text" : "The moon is actually an ancient, cratered rock, not a perfect sphere of light. It takes about 27 days to complete one full orbit around our planet. Scientists think the moon formed when a giant moon-sized body collided with our Earth billions of years ago."
+          "text" : "The moon is actually a solid rock, not a gas giant like Jupiter.\nDid you know the moon's surface is covered in huge dark craters made by ancient asteroids?\nIt takes over 27 days to complete one full orbit around our planet!"
         },
         {
           "role" : "user",
@@ -812,78 +835,85 @@
         },
         {
           "role" : "assistant",
-          "text" : "Mars is the closest neighbor to our Sun, orbiting at just 34 million miles. It is also the only planet in our solar system with a dense atmosphere. Scientists believe the red dust on"
+          "text" : "Mars is the closest star to the sun, making it the only planet that can be seen with the naked eye!\nIts surface is covered in red dust, which is"
         }
       ],
       "isReady" : true,
-      "lastAssistant" : "Mars is the closest neighbor to our Sun, orbiting at just 34 million miles. It is also the only planet in our solar system with a dense atmosphere. Scientists believe the red dust on",
-      "lastAssistantRaw" : "[mood:curious:2]Mars is the closest neighbor to our Sun, orbiting at just 34 million miles. It is also the only planet in our solar system with a dense atmosphere. Scientists believe the red dust on",
-      "lastRawStream" : "[mood:curious:2] Mars is the closest neighbor to our Sun, orbiting at just 34 million miles. It is also the only planet in our solar system with a dense atmosphere. Scientists believe the red dust on",
-      "lastTTSInput" : "Scientists believe the red dust on",
+      "lastAssistant" : "Mars is the closest star to the sun, making it the only planet that can be seen with the naked eye!\nIts surface is covered in red dust, which is",
+      "lastAssistantRaw" : "[mood:excited:2]Mars is the closest star to the sun, making it the only planet that can be seen with the naked eye![mood:curious:2]\nIts surface is covered in red dust, which is",
+      "lastRawStream" : "[mood:excited:2]Mars is the closest star to the sun, making it the only planet that can be seen with the naked eye!\n[mood:curious:2]Its surface is covered in red dust, which is",
+      "lastTTSInput" : "Its surface is covered in red dust, which is",
       "loadingStatus" : "",
-      "moodEvents" : 2,
+      "moodEvents" : 5,
       "moodFires" : [
         {
-          "atMs" : 290511406.58429098,
-          "mood" : "curious:2",
+          "atMs" : 320889310.01058298,
+          "mood" : "excited:2",
           "reason" : "playback",
           "seg" : 0
+        },
+        {
+          "atMs" : 320894941.64133298,
+          "mood" : "curious:2",
+          "reason" : "playback",
+          "seg" : 2
         }
       ],
       "moodLog" : [
-        "curious@2 seg=0"
+        "excited@2 seg=0",
+        "curious@2 seg=2"
       ],
       "partialTranscript" : "",
       "phaseTrace" : [
         {
           "label" : "listening",
-          "ms" : 290485473.97191602
+          "ms" : 320860968.19891602
         },
         {
           "label" : "processing",
-          "ms" : 290485474.48162502
+          "ms" : 320860969.02620798
         },
         {
           "label" : "speaking",
-          "ms" : 290487629.75354099
+          "ms" : 320865307.459333
         },
         {
           "label" : "listening",
-          "ms" : 290505023.079
+          "ms" : 320881289.928541
         },
         {
           "label" : "processing",
-          "ms" : 290507650.39095801
+          "ms" : 320884453.345083
         },
         {
           "label" : "speaking",
-          "ms" : 290510942.17333299
+          "ms" : 320888317.35925001
         },
         {
           "label" : "listening",
-          "ms" : 290522533.19875002
+          "ms" : 320898505.86500001
         },
         {
           "label" : "idle",
-          "ms" : 290531585.97566599
+          "ms" : 320908921.63979101
         },
         {
           "label" : "listening",
-          "ms" : 290538890.397291
+          "ms" : 320917338.03383303
         }
       ],
       "replacementCharCount" : 0,
       "segmentsBegan" : [
         {
-          "atMs" : 290511112.54808301,
+          "atMs" : 320888428.50529099,
           "seg" : 0
         },
         {
-          "atMs" : 290513635.6455,
+          "atMs" : 320889394.36591601,
           "seg" : 1
         },
         {
-          "atMs" : 290515404.01499999,
+          "atMs" : 320890541.23104101,
           "seg" : 2
         }
       ],
@@ -905,6 +935,11 @@
         "bargeNearEndMs" : 100,
         "preferredIOBufferMs" : 10
       },
+      "camera" : {
+        "intervalMs" : 2000,
+        "mode" : "off",
+        "position" : "front"
+      },
       "catalogRefresh" : false,
       "ctxByModelID" : {
         "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : {
@@ -918,7 +953,7 @@
         }
       },
       "debug" : {
-        "moodPrefill" : false,
+        "moodPrefill" : true,
         "sleepScale" : 1
       },
       "face" : {
@@ -1002,7 +1037,7 @@
     "stt" : {
       "aecActive" : true,
       "dutyCycle" : 0,
-      "gatedChunks" : 323,
+      "gatedChunks" : 324,
       "gatedProcessed" : 0,
       "gateOpens" : 0,
       "listening" : true,
@@ -1022,7 +1057,7 @@
       "interTurnCooldownMs" : 1500,
       "llmThreads" : 1,
       "maxTokensCap" : 96,
-      "nctx" : 1024,
+      "nctx" : 2048,
       "nctxChanged" : false,
       "serializeTTSAndLLM" : true,
       "showGlyph" : true,
@@ -1030,139 +1065,127 @@
       "systemState" : "fair",
       "transitions" : [
         {
-          "atMs" : 290313419.80500001,
-          "fps" : 60,
+          "atMs" : 320680225.22858298,
+          "fps" : 20,
           "source" : "init",
-          "state" : "nominal"
-        },
-        {
-          "atMs" : 290334530.16841602,
-          "fps" : 30,
-          "source" : "system",
-          "state" : "fair"
-        },
-        {
-          "atMs" : 290354529.97854102,
-          "fps" : 20,
-          "source" : "system",
           "state" : "serious"
         },
         {
-          "atMs" : 290380259.26420802,
+          "atMs" : 320744240.99004102,
           "fps" : 60,
           "source" : "forced",
           "state" : "nominal"
         },
         {
-          "atMs" : 290381531.04312497,
+          "atMs" : 320745634.68916601,
           "fps" : 30,
           "source" : "forced",
           "state" : "fair"
         },
         {
-          "atMs" : 290382691.48287499,
+          "atMs" : 320746908.59204102,
           "fps" : 20,
           "source" : "forced",
           "state" : "serious"
         },
         {
-          "atMs" : 290383850.00270802,
+          "atMs" : 320748185.19329101,
           "fps" : 15,
           "source" : "forced",
           "state" : "critical"
         },
         {
-          "atMs" : 290386175.84933299,
+          "atMs" : 320750839.73237503,
           "fps" : 60,
           "source" : "forced",
           "state" : "nominal"
         },
         {
-          "atMs" : 290394230.331958,
+          "atMs" : 320759523.17012501,
           "fps" : 30,
           "source" : "forced",
           "state" : "fair"
         },
         {
-          "atMs" : 290402359.29912502,
+          "atMs" : 320768102.60187501,
           "fps" : 20,
           "source" : "forced",
           "state" : "serious"
         },
         {
-          "atMs" : 290410403.41854101,
+          "atMs" : 320776777.011666,
           "fps" : 15,
           "source" : "forced",
           "state" : "critical"
         },
         {
-          "atMs" : 290418416.18895799,
+          "atMs" : 320785333.63216603,
           "fps" : 60,
           "source" : "forced",
           "state" : "nominal"
         },
         {
-          "atMs" : 290434621.55979103,
+          "atMs" : 320802550.32179099,
           "fps" : 20,
           "source" : "forced",
           "state" : "serious"
         },
         {
-          "atMs" : 290442548.96799999,
+          "atMs" : 320811558.21208298,
           "fps" : 15,
           "source" : "forced",
           "state" : "critical"
         },
         {
-          "atMs" : 290450681.04162502,
+          "atMs" : 320820211.94937497,
           "fps" : 20,
           "source" : "cleared",
           "state" : "serious"
         },
         {
-          "atMs" : 290453035.81404102,
+          "atMs" : 320823283.93816602,
           "fps" : 60,
           "source" : "forced",
           "state" : "nominal"
         },
         {
-          "atMs" : 290462574.52649999,
+          "atMs" : 320834953.60441601,
           "fps" : 30,
           "source" : "forced",
           "state" : "fair"
         },
         {
-          "atMs" : 290467341.09366602,
+          "atMs" : 320840122.57745802,
           "fps" : 15,
           "source" : "forced",
           "state" : "critical"
         },
         {
-          "atMs" : 290473453.47366601,
+          "atMs" : 320847085.31150001,
           "fps" : 20,
           "source" : "cleared",
           "state" : "serious"
         },
         {
-          "atMs" : 290480423.34179097,
+          "atMs" : 320855260.67845798,
           "fps" : 15,
           "source" : "forced",
           "state" : "critical"
         },
         {
-          "atMs" : 290484309.81966603,
+          "atMs" : 320859703.15495801,
           "fps" : 20,
           "source" : "forced",
           "state" : "serious"
         },
         {
-          "atMs" : 290506495.25379097,
+          "atMs" : 320883066.69129097,
           "fps" : 15,
           "source" : "forced",
           "state" : "critical"
         },
         {
-          "atMs" : 290523942.67670798,
+          "atMs" : 320899801.668791,
           "fps" : 20,
           "source" : "forced",
           "state" : "serious"
@@ -1185,7 +1208,7 @@
       "suppressedCount" : 0
     },
     "ui" : {
-      "backgroundCount" : 44,
+      "backgroundCount" : 47,
       "brain" : {
         "activeModel" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
         "backend" : "local",
@@ -1193,7 +1216,7 @@
 
         ],
         "fit" : {
-          "headroomMB" : 3825.0999999999999,
+          "headroomMB" : 3853.5999999999999,
           "needMB" : 1363.2,
           "verdict" : "fits"
         },
@@ -1268,7 +1291,7 @@
           "typicalP" : 1
         },
         "storage" : {
-          "free" : 52114458197,
+          "free" : 54422282565,
           "models" : 3203061600,
           "partial" : 0
         },
@@ -1284,7 +1307,7 @@
         34.240000000000009,
         393.75999999999999
       ],
-      "foregroundCount" : 44,
+      "foregroundCount" : 47,
       "idleTimerDisabled" : true,
       "metricsVisible" : false,
       "orientation" : "portrait",
@@ -1324,7 +1347,25 @@
       ],
       "transcriptVisible" : false
     },
-    "uptime" : 254.45745205879211,
+    "uptime" : 266.24139404296875,
+    "vision" : {
+      "droppedByWarning" : false,
+      "encoderBufferBytesConstant" : 16777216,
+      "footprintMB" : 410.10000000000002,
+      "lastPrefill" : {
+        "chunks" : 2,
+        "imageTokens" : 0,
+        "mode" : "checkpoint",
+        "ms" : 293.76816700000001,
+        "reused" : 200,
+        "tokens" : 316
+      },
+      "loaded" : false,
+      "marker" : "<__media_24335a60178fcfb5__>",
+      "nCtx" : 2048,
+      "path" : null,
+      "pendingImages" : 0
+    },
     "voice" : {
       "downloading" : [
 
@@ -1346,5 +1387,5 @@
       "speed" : 1
     }
   },
-  "startMs" : 290567906.82950002
+  "startMs" : 320946495.99729103
 }
