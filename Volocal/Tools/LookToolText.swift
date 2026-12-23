@@ -8,5 +8,5 @@ enum LookToolText {
     /// the remote server keeps the short wording above, which a longer one made miss on that path).
     static let localDescription = "Look through the phone camera at what is in front of the user right now, and read any text there. Call it when the user asks what you see, asks you to look at, read aloud, describe or identify something, or asks about something they hold, show or point at. Do not call it for facts, searches, or sayings like see you later."
     /// The note in the result that carries the picture (the system prompt has no camera line).
-    static let resultNote = "Camera image taken just now when you looked."
+    static let resultNote = "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
 }
