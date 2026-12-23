@@ -168,14 +168,15 @@ The AI can see through the iPhone camera, with the local model or the remote LLM
 * **Image sizes:** an on-request image is downscaled to a longest side of 512 px (up to ~256 image tokens on Qwen3.5: 16 px patches, 2x2 merge); a continuous frame to 512 px as well (about 192 image tokens for 4:3). The embedding cache holds the whole 10 s window (60 frames x 200 tokens x n_embd x 4 bytes, sized from the frame size) and the JPEG cache (remote) the window's JPEGs.
 * **Continuous frame-rate table (V05, measured by `validation/v05.sh` on the iPhone, default model, real sensor, 10 s per interval while listening):** the default `intervalMs` is the smallest interval with no drops. The block below is pasted from `docs/ai/evidence/V05/V05-rates.json` after a passing device run.
 <!-- V05-rates:begin -->
-| interval ms | capture fps | encoded fps | drops/s | encode ms p50 | encode ms p95 | frames/turn | ttft ms |
+| interval ms | capture fps | encoded fps | drops/s | encode ms mean | encode ms p50 / p95 | frames/turn | ttft ms |
 |---|---|---|---|---|---|---|---|
-| 1000 | 1 | 1 | 0 | 132 | 149 | 10 | 3478 |
-| 500 | 2 | 1.88 | 0 | 239 | 404 | 20 | 16916 |
-| 200 | 5 | 1.5 | 3.5 | 612 | 950 | 20 | 22419 |
-| 100 | 10 | 2.5 | 7.5 | 389 | 460 | 20 | 25138 |
+| 2000 | 0.5 | 0.5 | 0 | 658 | 632 / 737 | 3 | 9490 |
+| 1000 | 1 | 0.5 | 0.38 | 1934 | 1394 / 3263 | 3 | 9051 |
+| 500 | 2 | 0.75 | 1.25 | 1727 | 1283 / 3667 | 3 | 10489 |
+| 200 | 5 | 0.75 | 4.25 | 1733 | 1306 / 3595 | 3 | 11621 |
+| 100 | 10 | 0.75 | 9.25 | 1589 | 1302 / 2829 | 3 | 11395 |
 
-Default interval: 500 ms (smallest interval with no drops). Measured on an iPhone 13 Pro Max (Qwen3.5 2B, n_ctx 4096, real sensor) at steady thermal state: the phone is at `serious` for the whole table (`thermal.txt`), where the OS throttles the GPU the harder it is driven, so encodes slow from ~130 ms (1 fps) to 400-600 ms (5-10 fps). Frames per turn are the 1024-token image budget over the window. Speech was measured separately, at the default interval: no pause and no underrun over 43 s of audio.
+Default interval: 2000 ms (smallest interval with no drops). Measured on an iPhone 13 Pro Max (Qwen3.5 2B, n_ctx 4096, 512 px frames, real sensor) at steady thermal state: the phone is at `serious` for the whole table (`thermal.txt`), where the OS throttles the GPU the harder it is driven (a 512 px encode takes ~0.6 s at low duty and 1.3-1.9 s sustained). The frames/turn are 3 (the cap). Speech was measured right after the table, on the same hot phone with capture at the default interval: no pause and no underrun over 26 s of audio (the thermal policy decodes the reply first, then speaks it).
 <!-- V05-rates:end -->
 * **Context:** only the newest image set (the latest on-request image, or the latest turn's frames) stays in the prompt as images; older image turns become the text `(camera image)`. `PromptFitter` counts image tokens; the newest image set is protected like the newest user turn; older history is dropped first.
 * **Vision models (PocketPal port):** a model can see when it has a paired projector (`mmproj` GGUF).

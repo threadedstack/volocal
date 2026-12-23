@@ -1,8 +1,8 @@
 PASS projector loaded
-speech: thermal state 2 after 10 x 10 s with the camera off (<=1 is nominal/fair)
-PASS speech while capturing: 0 pauses [] ms, inter-segment pause p95 0 ms (<=150), underruns 0 (==0), worst 0 ms, audio 43.0 s
 PASS continuous mode runs at n_ctx 4096 (no memory-warning cap)
 warm-up: thermal state 2 after 1 x 10 s (2 = serious)
+PASS interval 2000 ms: frames captured and encoded
+PASS interval 2000 ms: turn carried frames, ttft recorded
 PASS interval 1000 ms: frames captured and encoded
 PASS interval 1000 ms: turn carried frames, ttft recorded
 PASS interval 500 ms: frames captured and encoded
@@ -11,8 +11,10 @@ PASS interval 200 ms: frames captured and encoded
 PASS interval 200 ms: turn carried frames, ttft recorded
 PASS interval 100 ms: frames captured and encoded
 PASS interval 100 ms: turn carried frames, ttft recorded
-rates: {"source": "sensor", "rows": [{"intervalMs": 1000, "captureFps": 1, "encodedFps": 1, "dropsPerSec": 0, "encodeMsP50": 132, "encodeMsP95": 149, "turnFrames": 10, "turnTokens": 500, "ttftMs": 3478}, {"intervalMs": 500, "captureFps": 2, "encodedFps": 1.88, "dropsPerSec": 0, "encodeMsP50": 239, "encodeMsP95": 404, "turnFrames": 20, "turnTokens": 1000, "ttftMs": 16916}, {"intervalMs": 200, "captureFps": 5, "encodedFps": 1.5, "dropsPerSec": 3.5, "encodeMsP50": 612, "encodeMsP95": 950, "turnFrames": 20, "turnTokens": 1000, "ttftMs": 22419}, {"intervalMs": 100, "captureFps": 10, "encodedFps": 2.5, "dropsPerSec": 7.5, "encodeMsP50": 389, "encodeMsP95": 460, "turnFrames": 20, "turnTokens": 1000, "ttftMs": 25138}], "defaultIntervalMs": 500, "defaultReason": "smallest interval with no drops", "saturationFailures": []}
-PASS shipped default interval 500 ms = measured
+rates: {"source": "sensor", "rows": [{"intervalMs": 2000, "captureFps": 0.5, "encodedFps": 0.5, "dropsPerSec": 0, "encodeMsMean": 658, "encodeMsP50": 632, "encodeMsP95": 737, "turnFrames": 3, "turnTokens": 582, "ttftMs": 9490}, {"intervalMs": 1000, "captureFps": 1, "encodedFps": 0.5, "dropsPerSec": 0.38, "encodeMsMean": 1934, "encodeMsP50": 1394, "encodeMsP95": 3263, "turnFrames": 3, "turnTokens": 582, "ttftMs": 9051}, {"intervalMs": 500, "captureFps": 2, "encodedFps": 0.75, "dropsPerSec": 1.25, "encodeMsMean": 1727, "encodeMsP50": 1283, "encodeMsP95": 3667, "turnFrames": 3, "turnTokens": 582, "ttftMs": 10489}, {"intervalMs": 200, "captureFps": 5, "encodedFps": 0.75, "dropsPerSec": 4.25, "encodeMsMean": 1733, "encodeMsP50": 1306, "encodeMsP95": 3595, "turnFrames": 3, "turnTokens": 582, "ttftMs": 11621}, {"intervalMs": 100, "captureFps": 10, "encodedFps": 0.75, "dropsPerSec": 9.25, "encodeMsMean": 1589, "encodeMsP50": 1302, "encodeMsP95": 2829, "turnFrames": 3, "turnTokens": 582, "ttftMs": 11395}], "defaultIntervalMs": 2000, "defaultReason": "smallest interval with no drops", "saturationFailures": []}
+PASS shipped default interval 2000 ms = measured
+speech: thermal state 2 (2 = serious)
+PASS speech while capturing: 0 pauses [] ms, inter-segment pause p95 0 ms (<=150), underruns 0 (==0), worst 0 ms, audio 26.2 s
 PASS turn carried >= 2 frames
 PASS reply names red and blue
 V05 PASS
