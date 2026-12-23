@@ -312,6 +312,7 @@ final class VoicePipeline: ObservableObject {
 
     private func clearLiveWindow() {
         conversationHistory.removeAll()
+        llmManager.local.cancelWarm(); preDecodeSig = nil
         continuousFrames.reset()
         llmManager.local.resetConversationState()
         reasoningSignals = 0; restartCount = 0; continueCount = 0; routeLog = []
@@ -620,8 +621,22 @@ final class VoicePipeline: ObservableObject {
         var user = ConversationMessage(role: .user, text: "", images: pendingImages + frames)
         user.frameCount = frames.count
         let t = ThermalGovernor.shared
+        preDecodeSig = (conversationHistory.map(\.id), llmManager.local.persona, frames.map(\.id))
         llmManager.local.preDecode(messages: (conversationHistory + [user]).chatMessages, params: t.limited(llmManager.local.sampling))
         logger.info("[vision] pre-decode started frames=\(frames.count) history=\(conversationHistory.count)")
+    }
+
+    /// What the pre-decode in flight was built from: the history before the turn, the persona and the pinned frames.
+    private var preDecodeSig: (history: [UUID], persona: String, frames: [UUID])?
+    /// Seconds the last turn waited for its pre-decode to finish (the part of it the user did not speak through).
+    private(set) var lastPreDecodeWaitMs = 0.0
+
+    /// A pre-decode is only worth finishing when the turn restores its state: same history before the turn, same persona, and
+    /// frames that are the pinned ones or the pinned ones with a new newest frame. Otherwise it is cancelled.
+    private func preDecodeStillValid(historyBefore: [UUID], frames: [UUID]) -> Bool {
+        guard let sig = preDecodeSig else { return false }
+        guard sig.history == historyBefore, sig.persona == llmManager.local.persona, !frames.isEmpty, !sig.frames.isEmpty else { return false }
+        return frames == sig.frames || (frames.count == sig.frames.count && frames.dropLast() == sig.frames.dropLast())
     }
 
     /// `fromASR`: a real end-of-utterance. The echo guard (R3-10) may drop it; injected text bypasses it.
@@ -670,7 +685,15 @@ final class VoicePipeline: ObservableObject {
         // Images attached for this turn (harness `attach_image`; camera modes, V04/V05) ride on the user message.
         let row = timeline?.recordUser(text, image: !pendingImages.isEmpty)
         let merging = conversationHistory.last?.role == .user
+        let historyBefore = conversationHistory.map(\.id)
         let frames = continuousFrames.takeTurnFrames(merging: merging)
+        if llmManager.local.warming {
+            if merging || !pendingImages.isEmpty || !preDecodeStillValid(historyBefore: historyBefore, frames: frames.map(\.id)) {
+                llmManager.local.cancelWarm()
+                logger.info("[vision] pre-decode cancelled (the turn does not use it)")
+            }
+        }
+        preDecodeSig = nil
         conversationHistory.appendUserMessage(text, images: pendingImages + frames, frameCount: frames.count, row: row)
         pendingImages = []
         conversationHistory.releaseOlderImagePixels()
@@ -746,7 +769,12 @@ final class VoicePipeline: ObservableObject {
                 guard !Task.isCancelled, myRevision == turnRevision else { return }
             }
             // A pre-decode in flight (V05) finishes first: its state is what this turn restores.
-            if llmManager.local.warming { await llmManager.local.finishWarm() }
+            if llmManager.local.warming {
+                let t0 = CFAbsoluteTimeGetCurrent()
+                await llmManager.local.finishWarm()
+                lastPreDecodeWaitMs = (CFAbsoluteTimeGetCurrent() - t0) * 1000
+                logger.info("[vision] pre-decode waited_ms=\(Int(lastPreDecodeWaitMs))")
+            } else { lastPreDecodeWaitMs = 0 }
             guard !Task.isCancelled, myRevision == turnRevision else { return }
             generatingRevision = myRevision
             speechHeldSince = nil

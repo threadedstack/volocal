@@ -825,8 +825,11 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
         let windowStart = HistoryWindow.start(roles: conversation.map(\.role), tokens: counts, config: historyWindow, startHint: hint,
                                               protectFrom: ImageHistory.newestImageIndex(conversation))
-        historyStart = windowStart
-        historyAnchor = windowStart < conversation.count ? "\(conversation[windowStart].role)|\(conversation[windowStart].content)" : nil
+        // A pre-decode (prefillOnly) leaves the window state alone: the turn that follows computes it itself.
+        if !prefillOnly {
+            historyStart = windowStart
+            historyAnchor = windowStart < conversation.count ? "\(conversation[windowStart].role)|\(conversation[windowStart].content)" : nil
+        }
         let chat = Array(conversation[windowStart...])
         lastHistoryKept = chat.count
         if windowStart > 0 {
@@ -1018,7 +1021,24 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         var system = boundary(upTo: first)
         if let t = system, let r = t.range(of: MediaMarker.current) { system = String(t[..<r.lowerBound]) }
         let rolling = last != first || !rendered[first].images.isEmpty
-        return PrefixHints(systemText: system, historyText: rolling ? boundary(upTo: last) : nil)
+        // V05 frames: the last user turn's own boundaries. `turnText` ends before its frames (and hint); `beforeLastFrameText`
+        // keeps all but its newest frame (three frames or more, so the hint is the same text as in the full prompt).
+        var turn: String?, preLast: String?
+        let lastMsg = rendered[last]
+        if lastMsg.images.count >= 1, last != first {
+            var m = Array(rendered[0...last])
+            m[last].images = []; m[last].frameCount = 0; m[last].content = marker
+            if let r = template.render(m, addGenerationPrompt: false, thinking: thinking).range(of: marker) {
+                turn = String(template.render(m, addGenerationPrompt: false, thinking: thinking)[..<r.lowerBound])
+            }
+        }
+        if lastMsg.frameCount >= 3, last != first {
+            var m = Array(rendered[0...last])
+            m[last].images = Array(lastMsg.images.dropLast()); m[last].frameCount = lastMsg.frameCount - 1; m[last].content = marker
+            let text = template.render(m, addGenerationPrompt: false, thinking: thinking)
+            if let r = text.range(of: marker) { preLast = String(text[..<r.lowerBound]) }
+        }
+        return PrefixHints(systemText: system, historyText: rolling ? boundary(upTo: last) : nil, turnText: turn, beforeLastFrameText: preLast)
     }
 
     func stopGeneration() {

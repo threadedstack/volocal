@@ -103,6 +103,13 @@ enum HarnessCommandsCamera {
                 "tokensPerFrame": cf.tokensPerFrame, "contextTokens": local.contextTokens, "thermal": ProcessInfo.processInfo.thermalState.rawValue, "windowFrames": cf.window.count, "lastTurnTtftMs": local.lastTTFTms,
                 "sensorFps": cam.framesPerSec, "source": cam.fixtureNames == nil ? "sensor" : "files",
             ]
+            let lp = local.lastPrefix
+            d["preDecodeCount"] = local.preDecodeCount
+            d["lastTurnPinMode"] = cf.lastPinMode.rawValue
+            d["lastTurnPrefixMode"] = lp?.mode.rawValue ?? "none"
+            d["lastTurnReused"] = lp?.reused ?? 0
+            d["lastTurnPrefillTokens"] = lp?.tokens ?? 0
+            d["preDecodeWaitMs"] = pipeline.lastPreDecodeWaitMs
             if let t = cf.lastTurn { d["lastTurnFrames"] = t.frames; d["lastTurnTokens"] = t.tokens }
             return d
         }

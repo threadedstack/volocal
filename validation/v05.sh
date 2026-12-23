@@ -76,6 +76,9 @@ for ms in 5000 2000 1000 500 200 100; do
   turn "22-turn-$ms" "In one word, what color do you see in front of you?" 23-reply-$ms
   c "24-turnstats-$ms" frame_stats '{"seconds":1}' 10
   ck "$EV/24-turnstats-$ms.json" 'r["lastTurnFrames"]>=1 and r["lastTurnTtftMs"]>0' "interval $ms ms: turn carried frames, ttft recorded"
+  # The turn came through inject_audio (real partials): the pre-decode started, and the turn restored a checkpoint that covers the
+  # history and the frames (not just the system prompt).
+  [ $SIM = 1 ] || ck "$EV/24-turnstats-$ms.json" 'r["preDecodeCount"]>=1 and r["lastTurnPrefixMode"]=="checkpoint" and r["lastTurnReused"]>=350 and r["lastTurnPinMode"] in ("same","newestSwapped")' "interval $ms ms: pre-decode ran and the turn reused it (pin $(python3 -I -c "import json;r=json.load(open('$EV/24-turnstats-$ms.json'))['result'];print(r.get('lastTurnPinMode'),r.get('lastTurnReused'),'of',r.get('lastTurnPrefillTokens'),'wait',round(r.get('preDecodeWaitMs',0)))" 2>/dev/null))"
 done
 python3 -I - "$EV" "$SRC" <<'PY' || fail=1
 import json,sys,re
@@ -85,7 +88,7 @@ for ms in (5000,2000,1000,500,200,100):
     r=json.load(open(f"{ev}/21-rate-{ms}.json")); r=r.get("result",r)
     t=json.load(open(f"{ev}/24-turnstats-{ms}.json")); t=t.get("result",t)
     rows.append({"intervalMs":ms,"captureFps":round(r["capturedPerSec"],2),"encodedFps":round(r["encodedPerSec"],2),"dropsPerSec":round(r["droppedPerSec"],2),
-                 "encodeMsMean":round(r["encodeMsMean"]),"encodeMsP50":round(r["encodeMsP50"]),"encodeMsP95":round(r["encodeMsP95"]),"turnFrames":t["lastTurnFrames"],"turnTokens":t.get("lastTurnTokens"),"ttftMs":round(t["lastTurnTtftMs"])})
+                 "encodeMsMean":round(r["encodeMsMean"]),"encodeMsP50":round(r["encodeMsP50"]),"encodeMsP95":round(r["encodeMsP95"]),"turnFrames":t["lastTurnFrames"],"turnTokens":t.get("lastTurnTokens"),"ttftMs":round(t["lastTurnTtftMs"]),"preDecodeWaitMs":round(t.get("preDecodeWaitMs",0)),"perceivedMs":round(t["lastTurnTtftMs"]+t.get("preDecodeWaitMs",0)),"reused":t.get("lastTurnReused"),"pin":t.get("lastTurnPinMode")})
 base=rows[0]["encodeMsP50"]
 bad=[]
 nodrop=[x for x in rows if x["dropsPerSec"]==0]

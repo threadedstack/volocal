@@ -76,11 +76,12 @@ final class CameraSettingsTests: XCTestCase {
         XCTAssertNil(CameraAvailability.reason(for: .off, permission: .denied, visionBlocker: "No projector"), "Off is always available")
     }
 
-    func testServiceStaysStoppedWithoutPermissionOrWhenOff() {
+    func testServiceStaysStoppedWithoutPermissionOrWhenOff() async {
         let (s, _) = store()
         let cam = CameraService(settings: s, observeSystem: false)
         XCTAssertFalse(cam.shouldRun, "the test host never starts a capture session")
-        XCTAssertNil(cam.newestFixtureFrame(maxSide: 512), "no sensor frame before the camera runs")
+        let none = await cam.newestFrameOffMain(maxSide: 512)
+        XCTAssertNil(none, "no sensor frame before the camera runs")
     }
 
     func testDefaultGateKeepsTheCameraOffUntilVisionInstallsIt() {

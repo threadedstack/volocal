@@ -126,6 +126,58 @@ final class ContinuousFramesTests: XCTestCase {
         XCTAssertEqual(g[0].frameCount, 2)
     }
 
+    // MARK: pre-decode pinning
+
+    private func fillWindow(_ cf: ContinuousFrames, _ n: Int) -> [VisionImage] {
+        (0..<n).map { _ in let f = frame(); cf.received(f); return f }
+    }
+
+    func testPinnedSelectionIsTheSameSetWhenNothingNewArrived() async {
+        let cf = make(FakeEncoder())
+        _ = fillWindow(cf, 5)
+        let pinned = cf.preselect().map(\.id)
+        XCTAssertEqual(pinned.count, 3)
+        XCTAssertEqual(cf.pinnedIDs, pinned)
+        XCTAssertEqual(cf.takeTurnFrames().map(\.id), pinned, "same span: the very same frames, so everything decoded ahead is reused")
+        XCTAssertEqual(cf.lastPinMode, .same)
+    }
+
+    func testFramesCapturedWhileSpeakingKeepTheNewestAndTheFirstPinnedFrames() async {
+        let cf = make(FakeEncoder())
+        _ = fillWindow(cf, 5)
+        let pinned = cf.preselect()
+        let newer = fillWindow(cf, 2)                       // the user is still speaking: two more frames arrive
+        let got = cf.takeTurnFrames()
+        XCTAssertEqual(got.last?.id, newer.last?.id, "the newest frame is always included")
+        XCTAssertEqual(got.dropLast().map(\.id), pinned.dropLast().map(\.id), "the pinned frames before it stay (the checkpoint before the last frame)")
+        XCTAssertEqual(cf.lastPinMode, .newestSwapped)
+    }
+
+    func testPinIsNotUsedAfterTwelveSecondsOrAMergeOrAReset() async {
+        var t = 1000.0
+        let cf = make(FakeEncoder()); cf.clock = { t }
+        _ = fillWindow(cf, 4)
+        let p = cf.preselect().map(\.id)
+        t += 13
+        _ = cf.takeTurnFrames()
+        XCTAssertEqual(cf.lastPinMode, .fresh, "a pin older than 12 s is dropped")
+        XCTAssertFalse(p.isEmpty)
+        // a merge takes a fresh selection over the merged span
+        let cf2 = make(FakeEncoder())
+        _ = fillWindow(cf2, 4)
+        _ = cf2.takeTurnFrames(); cf2.replyEnded(interrupted: true)
+        _ = cf2.preselect()                                  // (nothing is pinned while a turn is open)
+        _ = cf2.takeTurnFrames(merging: true)
+        XCTAssertEqual(cf2.lastPinMode, .fresh)
+        // a reset forgets the pin
+        let cf3 = make(FakeEncoder())
+        _ = fillWindow(cf3, 4)
+        _ = cf3.preselect(); cf3.reset()
+        XCTAssertNil(cf3.pinnedIDs)
+        _ = cf3.takeTurnFrames()
+        XCTAssertEqual(cf3.lastPinMode, .fresh)
+    }
+
     func testFrameBudgetFollowsTheLoadedContext() {
         XCTAssertEqual(FrameWindow.budget(contextTokens: 4096), FrameWindow.imageBudget)
         XCTAssertEqual(FrameWindow.budget(contextTokens: 1024), 256)

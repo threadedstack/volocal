@@ -35,6 +35,8 @@ struct FrameWindow: Sendable {
         if let i = entries.lastIndex(where: { $0.image.id == id }) { entries[i].encoded = true }
     }
 
+    func contains(_ id: UUID) -> Bool { entries.contains { $0.image.id == id } }
+
     func isEncoded(_ id: UUID) -> Bool { entries.first { $0.image.id == id }?.encoded ?? false }
 
     mutating func prune(now: TimeInterval = ProcessInfo.processInfo.systemUptime) {

@@ -201,15 +201,28 @@ final class ContinuousFrames {
     func takeTurnFrames(merging: Bool = false) -> [VisionImage] {
         guard active else { return [] }
         if llmMode() != .remoteOnly, !local.isVisionLoaded, local.visionPath == nil { return [] }
-        let now = ProcessInfo.processInfo.systemUptime
+        let now = clock()
         let since = merging && turnOpen ? turnSince : max(lastReplyEnd, merging ? 0 : lastTakeAt)
         defer { pinned = nil }
         let tpf = tokensPerFrame
         // A remote-only turn is not bounded by the local context (frames are not decoded on the phone).
         let budget = llmMode() == .remoteOnly ? FrameWindow.imageBudget : FrameWindow.budget(contextTokens: local.contextTokens)
-        var frames = window.select(since: since, tokensPerFrame: tpf, budget: budget)
+        var frames = window.select(since: since, now: now, tokensPerFrame: tpf, budget: budget)
         // The frames pre-decoded while the user spoke ride on the turn as they are, when still recent and from the same span.
-        if !merging, let p = pinned, p.since == since, now - p.at < 12, !p.frames.isEmpty { frames = p.frames }
+        pinMode = .fresh
+        if !merging, let p = pinned, p.since == since, now - p.at < 12, !p.frames.isEmpty, let newest = frames.last {
+            // Frames captured while the user spoke still count (the newest frame is always included): when the selection over the
+            // whole span is the pinned one, everything decoded ahead is reused; when only the newest frame is new, the pinned
+            // frames before it are kept and just it is decoded (the checkpoint before the last frame). Anything else is fresh.
+            if frames.map(\.id) == p.frames.map(\.id) {
+                pinMode = .same
+            } else if newest.id == p.frames.last?.id {
+                frames = p.frames; pinMode = .same
+            } else if p.frames.count >= 2, p.frames.dropLast().allSatisfy({ window.contains($0.id) }) {
+                frames = Array(p.frames.dropLast()) + [newest]; pinMode = .newestSwapped
+            }
+        }
+        lastPinMode = pinMode
         if !(merging && turnOpen) { turnSince = since }
         lastTurn = (frames.count, frames.count * tpf)
         turnOpen = true
@@ -221,7 +234,15 @@ final class ContinuousFrames {
 
     /// The frames chosen while the user is still speaking (pre-decode): the turn that follows takes the very same frames, so
     /// the model state decoded for them is reused. nil when none.
+    /// The clock turns and pins are timed by (tests move it).
+    var clock: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
     private var pinned: (frames: [VisionImage], since: TimeInterval, at: TimeInterval)?
+    enum PinMode: String { case fresh, same, newestSwapped }
+    private var pinMode = PinMode.fresh
+    /// How the last turn's frames related to the pinned (pre-decoded) set.
+    private(set) var lastPinMode = PinMode.fresh
+    /// The ids pre-selected for the pre-decode (nil when none pinned).
+    var pinnedIDs: [UUID]? { pinned?.frames.map(\.id) }
 
     /// Selects the frames the next turn will carry and pins them. Does not take them (no hold, no turn record).
     func preselect() -> [VisionImage] {
@@ -229,8 +250,8 @@ final class ContinuousFrames {
         if llmMode() != .remoteOnly, !local.isVisionLoaded, local.visionPath == nil { return [] }
         let since = max(lastReplyEnd, lastTakeAt)
         let budget = llmMode() == .remoteOnly ? FrameWindow.imageBudget : FrameWindow.budget(contextTokens: local.contextTokens)
-        let frames = window.select(since: since, tokensPerFrame: tokensPerFrame, budget: budget)
-        pinned = frames.isEmpty ? nil : (frames, since, ProcessInfo.processInfo.systemUptime)
+        let frames = window.select(since: since, now: clock(), tokensPerFrame: tokensPerFrame, budget: budget)
+        pinned = frames.isEmpty ? nil : (frames, since, clock())
         return frames
     }
 

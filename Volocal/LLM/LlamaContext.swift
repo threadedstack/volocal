@@ -161,9 +161,15 @@ enum PrefixMode: String, Sendable {
 /// Rendered-text prefixes the caller wants snapshotted while the prompt is prefilled (A07, R3-7). Each text
 /// must be a token-prefix of the final prompt or it is ignored. `systemText` ends where the first user turn
 /// begins (persona + mood instruction); `historyText` ends where the LAST user turn begins (clean history).
+enum CheckpointKind: String, Sendable { case system, rolling, turn, beforeLastFrame }
+
 struct PrefixHints: Sendable, Equatable {
     var systemText: String?
     var historyText: String?
+    /// V05: the start of the last user turn, before its camera frames (the checkpoint a turn whose frames changed restores).
+    var turnText: String?
+    /// V05: the last user turn up to its last frame (the checkpoint a turn whose newest frame changed restores).
+    var beforeLastFrameText: String?
 }
 
 struct PrefillStats: Sendable {
@@ -292,6 +298,9 @@ actor LlamaContext {
     /// System-only snapshot and the rolling clean-history snapshot (R3-7).
     private(set) var systemCheckpoint: StateCheckpoint?
     private(set) var rollingCheckpoint: StateCheckpoint?
+    /// V05 frame checkpoints: the start of the last user turn (before its frames), and the turn up to its last frame.
+    private(set) var turnCheckpoint: StateCheckpoint?
+    private(set) var beforeLastFrameCheckpoint: StateCheckpoint?
     /// Last prefill's prefix facts (harness/tests).
     private(set) var lastPrefix: PrefillStats?
     private(set) var snapshotCount = 0
@@ -692,7 +701,7 @@ actor LlamaContext {
                 }
             }
             if mode == .full {
-                for ck in [rollingCheckpoint, systemCheckpoint].compactMap({ $0 }) where ck.tokens < entries.count && ck.tokens > 0 {
+                for ck in [rollingCheckpoint, beforeLastFrameCheckpoint, turnCheckpoint, systemCheckpoint].compactMap({ $0 }).sorted(by: { $0.tokens > $1.tokens }) where ck.tokens < entries.count && ck.tokens > 0 {
                     guard KVEntries.hash(entries, count: ck.tokens) == ck.hash, startPos[ck.tokens] == ck.positions || ck.positions == 0 else {
                         logger.warning("[llm.prefix] checkpoint hash mismatch tokens=\(ck.tokens): skipped")
                         continue
@@ -714,7 +723,7 @@ actor LlamaContext {
 
         // Boundaries (entry indices, always chunk boundaries) to snapshot while prefilling (recurrent models
         // only: elsewhere `seq_rm` serves). Each hint is re-split into entries and must be a prefix of the prompt.
-        var marks: [(entry: Int, rolling: Bool)] = []
+        var marks: [(entry: Int, kind: CheckpointKind)] = []
         if reuse, !supportsPrefixReuse {
             func boundary(_ t: String?) -> Int? {
                 guard let t, !t.isEmpty else { return nil }
@@ -731,8 +740,11 @@ actor LlamaContext {
             }
             let sys = boundary(hints.systemText)
             let hist = boundary(hints.historyText)
-            if let sys, sys > reusedEntries { marks.append((sys, false)) }
-            if let hist, hist > reusedEntries, hist != sys { marks.append((hist, true)) }
+            let turn = boundary(hints.turnText), preLast = boundary(hints.beforeLastFrameText)
+            if let sys, sys > reusedEntries { marks.append((sys, .system)) }
+            if let turn, turn > reusedEntries, turn != sys { marks.append((turn, .turn)) }
+            if let preLast, preLast > reusedEntries, preLast != sys, preLast != turn { marks.append((preLast, .beforeLastFrame)) }
+            if let hist, hist > reusedEntries, hist != sys, hist != preLast { marks.append((hist, .rolling)) }
             marks.sort { $0.entry < $1.entry }
         }
 
@@ -798,7 +810,7 @@ actor LlamaContext {
                 logger.error("[llm.prefill] decode_failed rc=\(rc) chunk=\(chunks) tokens=\(total)")
                 throw LlamaContextError.decodeFailed
             }
-            if let m = marks.first(where: { $0.entry == e }) { snapshot(context, entries: entries, count: e, positions: nPast, rolling: m.rolling) }
+            if let m = marks.first(where: { $0.entry == e }) { snapshot(context, entries: entries, count: e, positions: nPast, kind: m.kind) }
         }
 
         nCur = Int32(nPast)
@@ -852,7 +864,7 @@ actor LlamaContext {
 
     /// Copies sequence 0's state after `count` prompt entries / `positions` positions (the KV holds exactly
     /// `entries[0..<count]` now).
-    private func snapshot(_ context: OpaquePointer, entries: [KVEntry], count pos: Int, positions: Int, rolling: Bool) {
+    private func snapshot(_ context: OpaquePointer, entries: [KVEntry], count pos: Int, positions: Int, kind: CheckpointKind) {
         let t0 = DispatchTime.now().uptimeNanoseconds
         let size = llama_state_seq_get_size(context, 0)
         guard size > 0 else { return }
@@ -863,14 +875,19 @@ actor LlamaContext {
             return
         }
         let ck = StateCheckpoint(tokens: pos, hash: KVEntries.hash(entries, count: pos), data: data, positions: positions)
-        if rolling { rollingCheckpoint = ck } else { systemCheckpoint = ck }
+        switch kind {
+        case .system: systemCheckpoint = ck
+        case .rolling: rollingCheckpoint = ck
+        case .turn: turnCheckpoint = ck
+        case .beforeLastFrame: beforeLastFrameCheckpoint = ck
+        }
         snapshotCount += 1
         let ms = Double(DispatchTime.now().uptimeNanoseconds - t0) / 1e6
-        logger.info("[llm.prefix] snapshot kind=\(rolling ? "rolling" : "system") tokens=\(pos) mb=\(String(format: "%.1f", ck.megabytes)) ms=\(String(format: "%.1f", ms))")
+        logger.info("[llm.prefix] snapshot kind=\(kind.rawValue) tokens=\(pos) mb=\(String(format: "%.1f", ck.megabytes)) ms=\(String(format: "%.1f", ms))")
     }
 
     /// Total bytes held by the snapshots (counts toward phys_footprint and D05).
-    var checkpointBytes: Int { (systemCheckpoint?.data.count ?? 0) + (rollingCheckpoint?.data.count ?? 0) }
+    var checkpointBytes: Int { [systemCheckpoint, rollingCheckpoint, turnCheckpoint, beforeLastFrameCheckpoint].reduce(0) { $0 + ($1?.data.count ?? 0) } }
 
     #if DEBUG
     /// Test hooks (A07 failure paths): force the three restore/reuse failures without a corrupt model.
@@ -892,6 +909,8 @@ actor LlamaContext {
     func discardCheckpoints() {
         systemCheckpoint = nil
         rollingCheckpoint = nil
+        turnCheckpoint = nil
+        beforeLastFrameCheckpoint = nil
     }
 
     /// Forces the next prefill to start from scratch without touching the snapshots (test/harness parity runs).
