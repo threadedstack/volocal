@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# covers: Volocal/Settings Volocal/LLM/RemoteDiagnostics.swift Volocal/App/SettingsStore.swift Volocal/Debug/HarnessCommandsFace.swift
+# covers: Volocal/Settings Volocal/LLM/RemoteDiagnostics.swift Volocal/App/SettingsStore.swift Volocal/Debug/HarnessCommandsFace.swift scripts/mac-llm-server.sh
 # serial-audio
 # S04 on-device validation: Settings > Remote shows the default tailnet URL, Test connection against the running Mac
 # server shows success with latency and model count, and after the server is stopped shows the failure message.

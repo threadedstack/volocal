@@ -22,6 +22,7 @@ mkdir -p "$MAIN/build/evidence"
 CACHE="$HOME/.cache/volocal-mac"
 REPO="bartowski/Qwen_Qwen3.5-2B-GGUF"
 FILE="Qwen_Qwen3.5-2B-Q4_K_S.gguf"
+FILE_SHA="55b574899b75180d084238ffbf5d3d165c568a3d73e1edbd3c826682a986c8d4"
 PROJ_FILE="mmproj-Qwen_Qwen3.5-2B-f16.gguf"
 PROJ_SHA="044a0ea136cca70711ae16e23b24d754b44eab6f2462d187aee4d7c7a9503d36"
 ALIAS="${VOLOCAL_LLM_ALIAS:-local}"
@@ -42,6 +43,16 @@ is_ours() { ps -p "$1" -o command= 2>/dev/null | grep -Eq 'llama-server|ollama';
 running() { [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null && is_ours "$(cat "$PIDFILE")"; }
 port_busy() { lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; }
 
+# verify_sha <path> <sha256>: hashes once; a marker keyed by size+mtime skips the hash on later starts.
+verify_sha() {
+  local path="$1" want="$2" key marker
+  key="$(stat -f '%z-%m' "$path")"; marker="$path.verified"
+  if [ -f "$marker" ] && [ "$(cat "$marker")" = "$want $key" ]; then return 0; fi
+  local got; got="$(shasum -a 256 "$path" | awk '{print $1}')"
+  if [ "$got" != "$want" ]; then rm -f "$path" "$marker"; echo "$(basename "$path") sha256 mismatch ($got); removed, rerun to download again" >&2; exit 1; fi
+  echo "$want $key" > "$marker"
+}
+
 ensure_model() {
   if [ -n "${VOLOCAL_LLM_GGUF:-}" ]; then echo "$VOLOCAL_LLM_GGUF"; return; fi
   local path="$CACHE/$FILE"
@@ -50,6 +61,7 @@ ensure_model() {
     curl -fL -sS -C - --retry 5 -o "$path.part" "https://huggingface.co/$REPO/resolve/main/$FILE" >&2
     mv "$path.part" "$path"
   fi
+  verify_sha "$path" "$FILE_SHA"
   echo "$path"
 }
 
@@ -68,8 +80,7 @@ ensure_mmproj() {
     curl -fL -sS -C - --retry 5 -o "$path.part" "https://huggingface.co/$REPO/resolve/main/$PROJ_FILE" >&2
     mv "$path.part" "$path"
   fi
-  local got; got="$(shasum -a 256 "$path" | awk '{print $1}')"
-  if [ "$got" != "$PROJ_SHA" ]; then rm -f "$path"; echo "projector sha256 mismatch ($got); removed, rerun to download again" >&2; exit 1; fi
+  verify_sha "$path" "$PROJ_SHA"
   echo "$path"
 }
 

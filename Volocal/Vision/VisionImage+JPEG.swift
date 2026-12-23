@@ -59,7 +59,7 @@ extension VisionImage {
     fileprivate func encodeJPEG(quality: Double) -> Data? {
         guard let provider = CGDataProvider(data: rgb as CFData) else { return nil }
         guard let cg = CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 24, bytesPerRow: width * 3,
-                               space: CGColorSpaceCreateDeviceRGB(),
+                               space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
                                bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.none.rawValue),
                                provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent) else { return nil }
         let out = NSMutableData()

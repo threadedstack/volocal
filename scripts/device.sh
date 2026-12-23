@@ -225,14 +225,22 @@ runtests() {
   (cd "$ROOT" && xcodegen generate --quiet)
   local log="$ROOT/build/logs/test.log"
   # RemoteVisionTests talks to real Mac servers (with and without the vision projector).
+  # Needed when the run includes that suite: named explicitly, or unfiltered (no -only-testing).
   local vision=0
-  case "$*" in *RemoteVisionTests*) vision=1; "$ROOT/scripts/vision-test-servers.sh" up || return 1 ;; esac
+  case "$*" in *RemoteVisionTests*) vision=1 ;; *-only-testing*) ;; *) vision=1 ;; esac
+  if [ $vision = 1 ]; then
+    # Holder = this script's pid; down also runs on INT/TERM (budget abort via timeout, Ctrl-C), and a holder whose
+    # process died is pruned by the next `up`/`down`, so servers are never orphaned or stopped under another lane.
+    trap '"$ROOT/scripts/vision-test-servers.sh" down $$ >/dev/null 2>&1' EXIT
+    trap 'exit 130' INT TERM
+    "$ROOT/scripts/vision-test-servers.sh" up $$ || return 1
+  fi
   set +e
   xcodebuild -project "$ROOT/Volocal.xcodeproj" -scheme Volocal -destination "id=${SIM:-$DEVICE}" \
     -configuration Debug -derivedDataPath "$DERIVED" -allowProvisioningUpdates "$@" test >"$log" 2>&1
   local rc=$?
   set -e
-  [ $vision = 1 ] && "$ROOT/scripts/vision-test-servers.sh" down
+  if [ $vision = 1 ]; then "$ROOT/scripts/vision-test-servers.sh" down $$ >/dev/null 2>&1; trap - EXIT; fi
   grep -E "Test Case .*(passed|failed)|error:|Executed [0-9]+ test|TEST (SUCCEEDED|FAILED)|✔|✘|Test run with" "$log" | tail -80
   # 0 executed tests is a failure, never a silent pass (filter typo, host never launched, ...).
   local executed
