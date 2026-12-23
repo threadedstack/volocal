@@ -59,7 +59,7 @@ c 03-camera-off camera '{"mode":"off"}'
 # every encode); waits (max 60 s, device only) until the system thermal state is nominal/fair. The state is recorded with the rates.
 cool() {
   [ $SIM = 1 ] && return
-  c "19-pre-off-$1" camera '{"force":true,"mode":"off"}'
+  c "19-pre-slow-$1" camera '{"force":true,"mode":"continuous","intervalMs":5000}' 240   # low duty, same context: no model reload
   local s=""
   for _ in $(seq 1 12); do
     s=$($D cmd state '{}' 2>/dev/null | python3 -I -c "import json,sys;print(json.load(sys.stdin)['result']['thermal']['systemState'])" 2>/dev/null)
