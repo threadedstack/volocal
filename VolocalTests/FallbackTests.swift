@@ -46,6 +46,9 @@ final class FakeLocal: RoutableLocal {
     var isReady = true
     var supportsHedge = true
     var reply = ["Local ", "answer."]
+    /// A step with calls after the text, and the markup the model generated for it (`lastToolCallText`).
+    var calls: [ToolCall] = []
+    var lastToolCallText: String?
     var continuationThrows = false
     var fresh = 0, continuations: [String] = [], warms: [String?] = [], warmCancels = 0, cancels = 0
     var toolsSeen: [[ToolSpec]] = [], messagesSeen: [[ChatMessage]] = [], warmTools: [[ToolSpec]] = [], continuationTools: [[ToolSpec]] = []
@@ -65,7 +68,8 @@ final class FakeLocal: RoutableLocal {
     }
     private func stream() -> AsyncThrowingStream<LLMEvent, Error> {
         let r = reply
-        return AsyncThrowingStream { c in for t in r { c.yield(.token(t)) }; c.finish() }
+        let calls = calls
+        return AsyncThrowingStream { c in for t in r { c.yield(.token(t)) }; if !calls.isEmpty { c.yield(.toolCalls(calls)) }; c.finish() }
     }
 }
 
@@ -99,6 +103,21 @@ final class FallbackTests: XCTestCase {
         return ev
     }
     private func text(_ ev: [LLMEvent]) -> String { ev.compactMap { if case .token(let t) = $0 { return t } else { return nil } }.joined() }
+
+    /// V04d: the call text a local step generated reaches the history through the router; a remote step has none.
+    func testRouterForwardsTheLocalCallTextOnlyForALocalStep() async throws {
+        let call = ToolCall(id: "c1", name: "look")
+        local.calls = [call]; local.reply = []; local.lastToolCallText = "<tool_call>look</tool_call>"
+        remote.script = [.hang]
+        let r = router(budget: 0.25)
+        let ev = try await collect(r)
+        XCTAssertTrue(ev.contains(.toolCalls([call])))
+        XCTAssertEqual(r.lastToolCallText, "<tool_call>look</tool_call>", "the local model's own text")
+        remote.script = [.calls([call]), .end]
+        let remoteRouter = router(budget: 1)
+        _ = try await collect(remoteRouter)
+        XCTAssertNil(remoteRouter.lastToolCallText, "a remote step has no generated markup")
+    }
 
     func testLocalOnlyNeverBuildsTheRemote() async throws {
         mode = .localOnly
