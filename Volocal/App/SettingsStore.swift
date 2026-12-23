@@ -335,12 +335,13 @@ enum SettingsMigration {
         return out
     }
 
-    /// v3 -> v4: the context size is automatic per model unless the user sets it. The sizes stored until now were the old fixed
-    /// default (2048) saved with every model's load settings, so they become automatic (0).
+    /// v3 -> v4: the context size is automatic per model unless the user sets it. A stored 2048 is the old fixed default (saved
+    /// whenever another load setting of the model was changed), so it becomes automatic (0); any other stored size was chosen
+    /// by the user and stays.
     private static func v3ToV4(_ o: [String: Any]) -> [String: Any] {
         var out = o
         if var ctx = o["ctxByModelID"] as? [String: Any] {
-            for (id, v) in ctx { if var p = v as? [String: Any] { p["nCtx"] = 0; ctx[id] = p } }
+            for (id, v) in ctx { if var p = v as? [String: Any], (p["nCtx"] as? Int) == 2048 { p["nCtx"] = 0; ctx[id] = p } }
             out["ctxByModelID"] = ctx
         }
         return out

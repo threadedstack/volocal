@@ -226,9 +226,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     }
 
     /// `trusted` = the shipped default or a catalog model (R3-24): never permanently blocked by the sentinel.
-    /// A bad verdict or a stale load sentinel makes the load retry ONCE with a smaller n_ctx/n_ubatch; a
-    /// thrown error on the first trusted attempt is also retried once the same way. Untrusted files
-    /// (imports) stay hard-blocked after 2 consecutive stale launches.
+    /// Untrusted files (imports) stay hard-blocked after 2 consecutive stale launches.
     func loadModel(path: String, options: LlamaLoadOptions, trusted: Bool = true, isReload: Bool = false) async throws {
         NotificationCenter.default.post(name: .conversationSetupChanged, object: nil)
         loadsInFlight += 1
@@ -289,6 +287,10 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         if let m = entry?.mmproj { base.reserveBytes = UInt64(m.sizeBytes) + MemoryEstimator.visionEncoderBufferBytes }
         else if let v = visionPath, let n = (try? FileManager.default.attributesOfItem(atPath: v)[.size] as? NSNumber)?.uint64Value {
             base.reserveBytes = n + MemoryEstimator.visionEncoderBufferBytes
+        }
+        // Automatic context size: decided here with the same plan the settings and the memory gate use, then never changed.
+        if base.params.nCtx <= 0 {
+            base.params.nCtx = ModelFit.contextPlan(ModelResolver.resolve(path), params: base.params.normalized(), residentLLMBytes: 0).automatic
         }
         let opts = base
         let sentinel = ModelSentinel.shared
@@ -476,8 +478,11 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
     }
 
-    /// n_ctx actually loaded.
-    var contextTokens: Int { llamaContext?.contextSize ?? (contextParams.nCtx > 0 ? contextParams.nCtx : ContextSizing.minimum) }
+    /// n_ctx actually loaded; with no model loaded, the size the active model will get (its user value or the automatic one).
+    var contextTokens: Int {
+        if let c = llamaContext { return c.contextSize }
+        return contextParams.nCtx > 0 ? contextParams.nCtx : ModelFit.plannedContext(forModelID: SettingsStore.shared.activeModelID)
+    }
 
     // MARK: - Lifecycle (R2: backgrounding while generating)
 
@@ -589,7 +594,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     }
 
     /// `didReceiveMemoryWarning`: nothing is unloaded. Drops the prefix checkpoints (recreated by the next turn)
-    /// (the context size is never changed).
     func handleMemoryWarning() {
         memoryWarnings += 1
         let nCtx = llamaContext?.contextSize ?? contextParams.nCtx

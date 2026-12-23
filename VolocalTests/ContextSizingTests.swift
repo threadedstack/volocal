@@ -24,11 +24,11 @@ final class ContextSizingTests: XCTestCase {
         XCTAssertEqual(q % 256, 0)
     }
 
-    func testNeverAboveTheTrainedLengthNorBelowTheMinimum() {
+    func testNeverAboveTheTrainedLength() {
         XCTAssertEqual(ContextSizing.automatic(geometry: qwen, trained: 8192, weightsBytes: 1_300 * mb, params: ContextInitParams(), anchorMB: nil,
                                                ceilingBytes: 4_000 * mb, othersBytes: 500 * mb), 8192)
         XCTAssertEqual(ContextSizing.automatic(geometry: llama, trained: 131_072, weightsBytes: 3_000 * mb, params: ContextInitParams(), anchorMB: nil,
-                                               ceilingBytes: 4_000 * mb, othersBytes: 2_000 * mb), ContextSizing.minimum, "no room: the minimum")
+                                               ceilingBytes: 4_000 * mb, othersBytes: 2_000 * mb), ContextSizing.granularity, "no room: one padding unit")
         XCTAssertEqual(ContextSizing.automatic(geometry: llama, trained: 1024, weightsBytes: 3_000 * mb, params: ContextInitParams(), anchorMB: nil,
                                                ceilingBytes: 4_000 * mb, othersBytes: 2_000 * mb), 1024, "a model trained for less")
     }

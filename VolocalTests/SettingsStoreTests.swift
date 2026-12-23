@@ -313,11 +313,12 @@ final class SettingsStoreTests: XCTestCase {
 
     func testStoredContextSizesBecomeAutomaticInV4() throws {
         let f = fresh()
-        let v: [String: Any] = ["schemaVersion": 3, "ctxByModelID": ["m": ["nCtx": 2048, "nBatch": 256]]]
+        let v: [String: Any] = ["schemaVersion": 3, "ctxByModelID": ["m": ["nCtx": 2048, "nBatch": 256], "k": ["nCtx": 4096]]]
         try JSONSerialization.data(withJSONObject: v).write(to: f.file)
         let p = store(f).contextParams(forModelID: "m")
         XCTAssertEqual(p?.nCtx, 0, "the old fixed default is not a choice of the user")
         XCTAssertEqual(p?.nBatch, 256)
+        XCTAssertEqual(store(f).contextParams(forModelID: "k")?.nCtx, 4096, "a size the user chose stays")
     }
 
     func testUnreadableFileIsNotOverwritten() throws {

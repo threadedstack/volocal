@@ -3,11 +3,8 @@ import Foundation
 private let logger = VLog.logger("mem")
 
 /// The context size of a model (spec 4A, memory): the user's own value for that model when set, otherwise the automatic one,
-/// `min(trained length, what fits in memory)`, computed once when the model loads and never lowered afterwards.
+/// `min(trained length, what fits in memory)`, computed once when the model loads.
 enum ContextSizing {
-    /// A prompt needs room for the persona, the history and the reply: the automatic size is never below this (or the trained
-    /// length when that is smaller).
-    static let minimum = 2048
     /// llama.cpp pads the context to a multiple of this.
     static let granularity = 256
 
@@ -23,16 +20,16 @@ enum ContextSizing {
     /// layers) is limited by its trained length alone.
     static func automatic(geometry: ModelGeometry?, trained: Int, weightsBytes: UInt64, params: ContextInitParams, anchorMB: Double?,
                           ceilingBytes: UInt64, othersBytes: UInt64, reserveBytes: UInt64 = 0) -> Int {
-        let trained = trained > 0 ? trained : minimum
-        guard let g = geometry else { return min(trained, minimum) }
+        // No geometry means no KV numbers to size from; the model's own trained length is all there is.
+        guard let g = geometry else { return trained }
         let perToken = MemoryEstimator.kvBytesPerToken(g, params: params)
-        guard perToken > 0 else { return trained }
+        guard perToken > 0 else { return trained }   // no KV cache to grow
         let base = MemoryEstimator.estimate(geometry: g, weightsBytes: weightsBytes, params: params, anchorMB: anchorMB)
         let used = othersBytes + reserveBytes + base.totalBytes - base.kvBytes   // everything but the KV cache
         let budget = UInt64(budgetFraction * Double(ceilingBytes))
         let room = budget > used ? Double(budget - used) : 0
         let fitting = Int(room / perToken) / granularity * granularity
-        return max(min(trained, minimum), min(trained, fitting))
+        return trained > 0 ? min(trained, max(granularity, fitting)) : max(granularity, fitting)
     }
 
     /// The size a load uses: the user's value (at most the trained length) or the automatic one.

@@ -139,8 +139,8 @@ The table is without a tool block; C03 re-derives it with the tools that are on 
   (4.8). Notes refer to turns by their timeline id, never by index.
 - **Recalled snippets** (4.10) count against the memory room: what the memory block and the recall block of the
   newest message use together never exceeds M.
-- **An 8192 step is added**, capped at the model's trained length, with the fit check. The memory-pressure cap steps
-  8192 → 4096 → 2048 → 1024 as today's does. Continuous vision keeps its `max(chosen, 4096)` rule.
+- **The context size is the model's own**: automatic (the trained length or what fits in memory), or the user's value up to
+  the trained length, with the fit check as a warning.
 - **Remote path:** bounded by the same budget with its own window `W_remote`: detected from the server where it reports
   one (llama.cpp `/props`, Ollama `/api/show`, LM Studio model info), otherwise a per-endpoint setting with default
   8192 (choices 4096 / 8192 / 16384 / 32768). Tokens are counted with the local tokenizer when a model is loaded,

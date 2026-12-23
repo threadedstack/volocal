@@ -63,6 +63,16 @@ enum ModelFit: String, Sendable {
         return (auto, trained, ContextSizing.effective(userValue: params.nCtx, automatic: auto, trained: trained), ceiling, others, projector)
     }
 
+    /// The context a load of the model `id` (file name or catalog id) uses: the user's value for that model, else the automatic size.
+    /// The loaded context's own size is `LocalLlamaProvider.contextTokens`.
+    @MainActor
+    static func plannedContext(forModelID id: String, residentLLMBytes: UInt64 = 0) -> Int {
+        let r = ModelResolver.resolve(id)
+        let file = ((r.path ?? r.id) as NSString).lastPathComponent
+        let p = (SettingsStore.shared.contextParams(forModelID: file) ?? ContextInitParams()).normalized()
+        return contextPlan(r, params: p, residentLLMBytes: residentLLMBytes).effective
+    }
+
     /// Verdict for a model about to replace the resident one: `others + weights + estimated footprint` against the
     /// freshly measured ceiling.
     ///
@@ -76,13 +86,15 @@ enum ModelFit: String, Sendable {
         var params = (SettingsStore.shared.contextParams(forModelID: file) ?? ContextInitParams()).normalized()
         let plan = contextPlan(r, params: params, residentLLMBytes: residentLLMBytes)
         let ceiling = plan.ceiling, others = plan.others, projector = plan.projector
-        params.nCtx = plan.effective
+        // The memory gate judges the model at its automatic context size: a larger size the user chose is warned about in Settings
+        // and allowed, so it never makes the gate reject or replace the model.
+        params.nCtx = plan.automatic
         let search = EmbedderModel.shared
         var est = MemoryEstimator.estimate(r, params: params)
         if withVision, projector > 0 { est = est.withVision(projectorBytes: projector) }
         let f = classify(projectedBytes: others + est.totalBytes, ceilingBytes: ceiling)
         let searchFits = search.fits(beside: others + est.totalBytes, ceilingBytes: ceiling)
-        logger.info("[model] fit id=\(r.id) n_ctx=\(plan.effective) auto=\(plan.automatic) trained=\(plan.trained) need_mb=\(MemoryBudget.mb(est.totalBytes)) vision=\(withVision) others_mb=\(MemoryBudget.mb(others)) ceiling_mb=\(MemoryBudget.mb(ceiling)) src=\(est.source) fit=\(f.rawValue) search_mb=\(MemoryBudget.mb(search.residentBytes)) search=\(searchFits ? "hybrid" : "full-text")")
+        logger.info("[model] fit id=\(r.id) n_ctx=\(plan.automatic) chosen=\(plan.effective) auto=\(plan.automatic) trained=\(plan.trained) need_mb=\(MemoryBudget.mb(est.totalBytes)) vision=\(withVision) others_mb=\(MemoryBudget.mb(others)) ceiling_mb=\(MemoryBudget.mb(ceiling)) src=\(est.source) fit=\(f.rawValue) search_mb=\(MemoryBudget.mb(search.residentBytes)) search=\(searchFits ? "hybrid" : "full-text")")
         return (f, MemoryBudget.mb(est.totalBytes), MemoryBudget.mb(ceiling.saturatingSub(others)))
     }
 }

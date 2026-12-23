@@ -119,8 +119,7 @@ final class ModelSelector: ObservableObject {
     static func isTrusted(_ r: ModelResolution) -> Bool { r.entry != nil }
 
     @discardableResult
-    /// `allowOverMemory`: the user chose a context size past what fits (warned in Settings): the memory gate does not stop the load.
-    func select(_ key: String, force: Bool = false, allowOverMemory: Bool = false) async -> SelectOutcome {
+    func select(_ key: String, force: Bool = false) async -> SelectOutcome {
         guard let host else { return .rejected(id: key, reason: "noHost") }
         let r = resolve(key)
         guard let path = r.path else {
@@ -139,7 +138,7 @@ final class ModelSelector: ObservableObject {
         }
         // Memory gate before anything is unloaded: a model that cannot fit next to STT+TTS is never loaded.
         let verdict = fit(r, host.modelSizeBytes)
-        if verdict == .wontFit, !allowOverMemory {
+        if verdict == .wontFit {
             logger.warning("[model] select rejected id=\(id) reason=wontFit")
             return .rejected(id: id, reason: "wontFit")
         }

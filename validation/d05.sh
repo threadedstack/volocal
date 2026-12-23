@@ -3,7 +3,7 @@
 # serial-audio
 # D05 on-device: memory report (STT/TTS/LLM deltas, ceiling, fit per catalog model), estimator within 15% of the measured
 # llama_init_from_model growth, footprint under the ceiling after 5 turns, unload on a real backgrounding (devicectl launches
-# Preferences) and reload <= 3 s on return, a memory warning never changes the context size. Needs the device lock
+# Preferences) and reload <= 3 s on return, a memory warning drops caches and the context size stays. Needs the device lock
 # (VOLOCAL_LOCK_OWNER). Evidence -> docs/ai/evidence/D05/.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"

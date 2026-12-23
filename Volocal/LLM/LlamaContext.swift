@@ -326,7 +326,7 @@ actor LlamaContext {
     nonisolated let modelSizeBytes: UInt64
 
     /// Create a new LlamaContext by loading a GGUF model file.
-    static func create(path: String, contextSize: UInt32 = 2048) throws -> LlamaContext {
+    static func create(path: String, contextSize: UInt32 = 0) throws -> LlamaContext {
         var o = LlamaLoadOptions()
         o.contextSize = contextSize
         return try create(path: path, options: o)
