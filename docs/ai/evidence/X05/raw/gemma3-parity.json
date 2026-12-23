@@ -1,8 +1,8 @@
 {
   "cmd" : "llm_parity",
-  "endMs" : 262004199.221416,
-  "id" : "c179795481822922",
-  "launch" : "20261222-085028-df1b",
+  "endMs" : 354817491.10066599,
+  "id" : "c179804762721524",
+  "launch" : "20261223-103656-f66a",
   "ok" : true,
   "result" : {
     "arch" : "gemma3",
@@ -13,7 +13,7 @@
     "fullPrefill" : {
       "arch" : "gemma3",
       "checkpointMB" : 0,
-      "footprintMB" : 306,
+      "footprintMB" : 328.30000000000001,
       "recurrent" : false,
       "reuse" : false,
       "snapshots" : 0,
@@ -23,43 +23,43 @@
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 201.589125,
+          "prefillMs" : 218.54612499999999,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
-          "reply" : "Hello there! It’s nice to meet you.",
+          "reply" : "[mood:neutral]Hello there, how’s your day going?",
           "reused" : 0,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 210,
-          "ttftMs" : 387.00699806213379
+          "total" : 213,
+          "ttftMs" : 422.51300811767578
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
           "mode" : "full",
-          "prefillMs" : 223.63095799999999,
+          "prefillMs" : 242.51325,
           "prompt" : "What is a good name for a pet goldfish?",
           "reason" : "eog",
-          "reply" : "A good name for a goldfish could be Finley, Bubbles, or Goldie.",
+          "reply" : "[mood:neutral]That’s a lovely question! Some good names include Goldie, Finny, or Bubble.",
           "reused" : 0,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 241,
-          "ttftMs" : 491.26791954040527
+          "total" : 248,
+          "ttftMs" : 532.54806995391846
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
           "mode" : "full",
-          "prefillMs" : 528.876125,
+          "prefillMs" : 742.99141599999996,
           "prompt" : "Tell me one fun fact about the moon.",
           "reason" : "eog",
-          "reply" : "The moon is slowly moving further away from Earth!",
+          "reply" : "[mood:curious]Did you know the moon’s craters are actually ancient lava flows from billions of years ago?",
           "reused" : 0,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 277,
-          "ttftMs" : 652.97400951385498
+          "total" : 292,
+          "ttftMs" : 1071.5650320053101
         }
       ]
     },
@@ -71,7 +71,7 @@
     "withReuse" : {
       "arch" : "gemma3",
       "checkpointMB" : 0,
-      "footprintMB" : 305.69999999999999,
+      "footprintMB" : 328.30000000000001,
       "recurrent" : false,
       "reuse" : true,
       "snapshots" : 0,
@@ -81,46 +81,46 @@
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 197.21225000000001,
+          "prefillMs" : 199.710792,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
-          "reply" : "Hello there! It’s nice to meet you.",
+          "reply" : "[mood:neutral]Hello there, how’s your day going?",
           "reused" : 0,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 210,
-          "ttftMs" : 371.20902538299561
+          "total" : 213,
+          "ttftMs" : 383.87608528137207
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
           "mode" : "seq_rm",
-          "prefillMs" : 4.6808329999999998,
+          "prefillMs" : 3.9409999999999998,
           "prompt" : "What is a good name for a pet goldfish?",
           "reason" : "eog",
-          "reply" : "A good name for a goldfish could be Finley, Bubbles, or Goldie.",
-          "reused" : 221,
+          "reply" : "[mood:neutral]That’s a lovely question! Some good names include Goldie, Finny, or Bubble.",
+          "reused" : 225,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 241,
-          "ttftMs" : 101.75800323486328
+          "total" : 248,
+          "ttftMs" : 100.24595260620117
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
           "mode" : "seq_rm",
-          "prefillMs" : 4.368709,
+          "prefillMs" : 3.8069579999999998,
           "prompt" : "Tell me one fun fact about the moon.",
           "reason" : "eog",
-          "reply" : "The moon is slowly moving further away from Earth!",
-          "reused" : 258,
+          "reply" : "[mood:curious]Did you know the moon’s craters are actually ancient lava flows from billions of years ago?",
+          "reused" : 270,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 277,
-          "ttftMs" : 104.08198833465576
+          "total" : 292,
+          "ttftMs" : 106.33599758148193
         }
       ]
     }
   },
-  "startMs" : 261999197.61199999
+  "startMs" : 354808150.46224999
 }

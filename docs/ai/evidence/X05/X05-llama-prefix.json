@@ -7,7 +7,7 @@
   "fullPrefill": {
    "arch": "llama",
    "checkpointMB": 0,
-   "footprintMB": 303.2,
+   "footprintMB": 337,
    "recurrent": false,
    "reuse": false,
    "snapshots": 0,
@@ -17,43 +17,43 @@
      "coolWaitS": 0,
      "historyKept": 1,
      "mode": "full",
-     "prefillMs": 13.444583,
+     "prefillMs": 6.994708,
      "prompt": "Hi, my name is Sam. Say hello in one sentence.",
-     "reason": "max",
-     "reply": "Hello Sam, I'm Sam, nice to meet you, and I'm feeling a bit shy, but I'm here",
+     "reason": "eog",
+     "reply": "[mood: warm] I say hello in a friendly, cheerful tone, \"Hello Sam, it's nice to meet you.\"",
      "reused": 0,
      "thermal": 2,
      "thermalLabel": "serious",
-     "total": 239,
-     "ttftMs": 647.3239660263062
+     "total": 242,
+     "ttftMs": 672.0649003982544
     },
     {
      "coolWaitS": 0,
      "historyKept": 3,
      "mode": "full",
-     "prefillMs": 3748.410458,
+     "prefillMs": 4066.394167,
      "prompt": "What is a good name for a pet goldfish?",
-     "reason": "eog",
-     "reply": "I think Finley would be a great name for a pet goldfish, it's a playful and fitting choice.",
+     "reason": "max",
+     "reply": "[mood: shy] I think a fitting name for a pet goldfish could be Finley, a simple yet elegant name that suits",
      "reused": 0,
      "thermal": 2,
      "thermalLabel": "serious",
-     "total": 284,
-     "ttftMs": 4670.529007911682
+     "total": 289,
+     "ttftMs": 4988.984942436218
     },
     {
      "coolWaitS": 0,
      "historyKept": 5,
      "mode": "full",
-     "prefillMs": 1058.677667,
+     "prefillMs": 970.795458,
      "prompt": "Tell me one fun fact about the moon.",
      "reason": "max",
-     "reply": "The moon is actually moving away from Earth at a rate of about 1.5 inches per year, which is why",
+     "reply": "[mood: excited] The moon is actually moving away from Earth at a rate of about 1.5 inches per year, which",
      "reused": 0,
      "thermal": 2,
      "thermalLabel": "serious",
-     "total": 326,
-     "ttftMs": 1462.5110626220703
+     "total": 335,
+     "ttftMs": 1350.4350185394287
     }
    ]
   },
@@ -65,7 +65,7 @@
   "withReuse": {
    "arch": "llama",
    "checkpointMB": 0,
-   "footprintMB": 313.7,
+   "footprintMB": 336.7,
    "recurrent": false,
    "reuse": true,
    "snapshots": 0,
@@ -75,43 +75,43 @@
      "coolWaitS": 0,
      "historyKept": 1,
      "mode": "full",
-     "prefillMs": 5.664417,
+     "prefillMs": 6.030834,
      "prompt": "Hi, my name is Sam. Say hello in one sentence.",
-     "reason": "max",
-     "reply": "Hello Sam, I'm Sam, nice to meet you, and I'm feeling a bit shy, but I'm here",
+     "reason": "eog",
+     "reply": "[mood: warm] I say hello in a friendly, cheerful tone, \"Hello Sam, it's nice to meet you.\"",
      "reused": 0,
      "thermal": 2,
      "thermalLabel": "serious",
-     "total": 239,
-     "ttftMs": 488.16704750061035
+     "total": 242,
+     "ttftMs": 489.86196517944336
     },
     {
      "coolWaitS": 0,
      "historyKept": 3,
      "mode": "seq_rm",
-     "prefillMs": 13.366083,
+     "prefillMs": 6.50375,
      "prompt": "What is a good name for a pet goldfish?",
-     "reason": "eog",
-     "reply": "I think Finley would be a great name for a pet goldfish, it's a playful and fitting choice.",
-     "reused": 263,
+     "reason": "max",
+     "reply": "[mood: shy] I think a fitting name for a pet goldfish could be Finley, a simple yet elegant name that suits",
+     "reused": 265,
      "thermal": 2,
      "thermalLabel": "serious",
-     "total": 284,
-     "ttftMs": 107.41198062896729
+     "total": 289,
+     "ttftMs": 114.4939661026001
     },
     {
      "coolWaitS": 0,
      "historyKept": 5,
      "mode": "seq_rm",
-     "prefillMs": 3.235792,
+     "prefillMs": 8.454667,
      "prompt": "Tell me one fun fact about the moon.",
      "reason": "max",
-     "reply": "The moon is actually moving away from Earth at a rate of about 1.5 inches per year, which is why",
-     "reused": 307,
+     "reply": "[mood: excited] The moon is actually moving away from Earth at a rate of about 1.5 inches per year, which",
+     "reused": 313,
      "thermal": 2,
      "thermalLabel": "serious",
-     "total": 326,
-     "ttftMs": 122.6130723953247
+     "total": 335,
+     "ttftMs": 117.15400218963623
     }
    ]
   }
