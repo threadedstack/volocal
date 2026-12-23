@@ -139,6 +139,9 @@ struct VolocalApp: App {
                             if pipeline.isReady { Self.logBootReady() }
                             // Re-apply with the model resident: fitted to its n_ctx, GGUF sampling base, persona default model.
                             await personas.applyActive()
+                            // Search (context plan 4.9): vectors are written in the breaks of the conversation.
+                            pipeline.startMemorySearch()
+                            Task { await modelManager.downloadSearchModel() }   // not tied to this view, which goes away now
                         }
                 } else {
                     ContentView()

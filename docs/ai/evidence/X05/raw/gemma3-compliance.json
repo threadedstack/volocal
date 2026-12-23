@@ -1,27 +1,25 @@
 {
   "cmd" : "mood_compliance",
-  "endMs" : 262036224.84612501,
-  "id" : "c179795482410085",
-  "launch" : "20261222-085028-df1b",
+  "endMs" : 354847065.714791,
+  "id" : "c179804763821833",
+  "launch" : "20261223-103656-f66a",
   "ok" : true,
   "result" : {
     "consecutive" : false,
-    "distinctMoods" : 11,
+    "distinctMoods" : 9,
     "distribution" : {
       "amazed" : 2,
       "annoyed" : 3,
-      "anxious" : 4,
+      "anxious" : 5,
       "curious" : 1,
-      "disappointed" : 1,
       "excited" : 1,
-      "neutral" : 11,
+      "neutral" : 12,
       "relieved" : 3,
-      "sad" : 1,
-      "tired" : 1,
-      "warm" : 2
+      "sad" : 2,
+      "warm" : 1
     },
     "instructionTokens" : 142,
-    "invalidNameRate" : 0.066666666666666666,
+    "invalidNameRate" : 0,
     "malformedSpoken" : 0,
     "midReplyTagRate" : 0,
     "model" : "gemma-3-1b-it-Q4_K_M.gguf",
@@ -34,7 +32,7 @@
           "neutral"
         ],
         "prompt" : "It's a sunny Saturday and I'm having a lovely cup of coffee.",
-        "raw" : "[mood:neutral]\n\nThat’s lovely, I’m glad you’",
+        "raw" : "[mood:neutral]\n\nIt’s a beautiful day, isn’t it",
         "tagPresent" : true
       },
       {
@@ -54,7 +52,7 @@
           "excited"
         ],
         "prompt" : "I'm about to ride the biggest roller coaster in the world, I can't wait!",
-        "raw" : "[mood:Excited] I’m so thrilled for you! It sounds like",
+        "raw" : "[mood:Excited] Oh my goodness, that sounds incredible!  I’",
         "tagPresent" : true
       },
       {
@@ -64,7 +62,7 @@
           "neutral"
         ],
         "prompt" : "Thank you for always being here for me.",
-        "raw" : "[mood:neutral]Okay, I’m here to help. What’s",
+        "raw" : "[mood:neutral] Okay, I’m here to help. How’s",
         "tagPresent" : true
       },
       {
@@ -84,7 +82,7 @@
           "neutral"
         ],
         "prompt" : "Why do cats purr?",
-        "raw" : "[mood:neutral]\n\nIt’s a sign of contentment, really. Cats",
+        "raw" : "[mood:Neutral]\n\nIt’s a sign of contentment, really. A",
         "tagPresent" : true
       },
       {
@@ -94,7 +92,7 @@
           "neutral"
         ],
         "prompt" : "A stranger just handed me a winning ticket and ran off.",
-        "raw" : "[mood:Neutral] I’m a little perplexed, really. \n\nIt",
+        "raw" : "[mood:Neutral] I just… wow, that’s unexpected. \n\n",
         "tagPresent" : true
       },
       {
@@ -114,7 +112,7 @@
           "anxious"
         ],
         "prompt" : "Someone is trying my front door handle right now and I'm home alone.",
-        "raw" : "[mood:nervous] A little prickle of anxiety is setting in. ",
+        "raw" : "[mood:Anxious] I’m a little uneasy, aren’t you",
         "tagPresent" : true
       },
       {
@@ -124,27 +122,7 @@
           "anxious"
         ],
         "prompt" : "I have a big exam tomorrow and I can't stop worrying.",
-        "raw" : "[mood:Anxious]  It’s completely understandable you’re feeling this",
-        "tagPresent" : true
-      },
-      {
-        "invalidName" : true,
-        "malformedSpoken" : false,
-        "moods" : [
-          "tired"
-        ],
-        "prompt" : "My grandmother passed away this morning.",
-        "raw" : "[mood:Heavy] Oh, my heart aches. It’s a terrible loss",
-        "tagPresent" : true
-      },
-      {
-        "invalidName" : false,
-        "malformedSpoken" : false,
-        "moods" : [
-          "disappointed"
-        ],
-        "prompt" : "I trained for months but didn't make the team.",
-        "raw" : "[mood:Disappointed] Oh, that’s really rough.  It’",
+        "raw" : "[mood:Anxious] It’s completely understandable you’re feeling this way",
         "tagPresent" : true
       },
       {
@@ -153,8 +131,28 @@
         "moods" : [
           "sad"
         ],
+        "prompt" : "My grandmother passed away this morning.",
+        "raw" : "[mood:Sad] It’s a really difficult moment, isn’t it",
+        "tagPresent" : true
+      },
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
+          "sad"
+        ],
+        "prompt" : "I trained for months but didn't make the team.",
+        "raw" : "[mood:Sad] Oh, that’s a really difficult feeling, isn'",
+        "tagPresent" : true
+      },
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
+          "anxious"
+        ],
         "prompt" : "I've eaten dinner alone every night this week.",
-        "raw" : "[mood:Sad] I’m genuinely concerned about you.  It sounds like",
+        "raw" : "[mood:Concerned] I’m truly sorry to hear that.  It",
         "tagPresent" : true
       },
       {
@@ -164,7 +162,7 @@
           "annoyed"
         ],
         "prompt" : "My landlord just threw out all my belongings.",
-        "raw" : "[mood:Annoyed] Oh wow, that’s a really difficult situation.",
+        "raw" : "[mood:Annoyed] Oh my goodness, that’s incredibly frustrating.  ",
         "tagPresent" : true
       },
       {
@@ -174,7 +172,7 @@
           "anxious"
         ],
         "prompt" : "My neighbor's alarm has been beeping for three hours.",
-        "raw" : "[mood:Concerned] I’m a little worried about them, aren’",
+        "raw" : "[mood:concerned] I’m a little worried about him. \n\nIt",
         "tagPresent" : true
       },
       {
@@ -184,7 +182,7 @@
           "anxious"
         ],
         "prompt" : "My code has failed to compile twelve times in a row.",
-        "raw" : "[mood:concerned] Oh dear, that sounds frustrating. \n\n[mood:",
+        "raw" : "[mood:concerned] Oh dear, that’s a frustrating situation.  Tell",
         "tagPresent" : true
       },
       {
@@ -194,7 +192,7 @@
           "relieved"
         ],
         "prompt" : "I failed the bar exam three times, but I'm not quitting, I will pass it.",
-        "raw" : "[mood:Relieved] I’m so glad to hear you’re taking",
+        "raw" : "[mood:Relieved] It’s a huge relief to hear that.  ",
         "tagPresent" : true
       },
       {
@@ -214,17 +212,17 @@
           "neutral"
         ],
         "prompt" : "There's a person I like and I get tongue-tied around them.",
-        "raw" : "[mood:Neutral]Alright, that’s…a bit tricky.  Tell",
+        "raw" : "[mood:Neutral]\n\nOkay, that’s a really common feeling. It",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "warm"
+          "neutral"
         ],
         "prompt" : "My daughter just graduated at the top of her class.",
-        "raw" : "[mood:Warm] Oh my goodness, that’s wonderful news! I’",
+        "raw" : "[mood:Warm:Relieved] Oh, that’s wonderful news! I",
         "tagPresent" : true
       },
       {
@@ -234,7 +232,7 @@
           "relieved"
         ],
         "prompt" : "I told my brother he'd lose the bet and he did.",
-        "raw" : "[mood:Relieved] I’m so glad you’re okay now.",
+        "raw" : "[mood:Relieved] I’m so glad you told me that. It",
         "tagPresent" : true
       },
       {
@@ -244,7 +242,7 @@
           "annoyed"
         ],
         "prompt" : "I'm about to hide a rubber snake in my roommate's bed, heh heh.",
-        "raw" : "[mood:Annoyed] Oh my goodness, that’s…a really strange",
+        "raw" : "[mood:Annoyed] Oh my goodness, that’s a rather… unusual",
         "tagPresent" : true
       },
       {
@@ -254,7 +252,7 @@
           "neutral"
         ],
         "prompt" : "Want to play a guessing game?",
-        "raw" : "[mood:neutral] Alright, let’s begin. What’s on your",
+        "raw" : "[mood:neutral]\n\nHello there! It’s nice to chat. Ready",
         "tagPresent" : true
       },
       {
@@ -264,7 +262,7 @@
           "neutral"
         ],
         "prompt" : "It's three in the morning and I can barely keep my eyes open.",
-        "raw" : "[mood:neutral]\n\nOkay, it’s quiet here. Just…resting",
+        "raw" : "[mood:neutral]\n\nOkay, just drifting off to sleep, I see.",
         "tagPresent" : true
       },
       {
@@ -274,7 +272,7 @@
           "relieved"
         ],
         "prompt" : "I worked a double shift and my feet are killing me.",
-        "raw" : "[mood:Relieved] I’m glad you’re taking a break.",
+        "raw" : "[mood:Relieved] I’m so glad you’re taking a break",
         "tagPresent" : true
       },
       {
@@ -284,7 +282,7 @@
           "neutral"
         ],
         "prompt" : "There is absolutely nothing to do on this rainy afternoon.",
-        "raw" : "[mood:neutral]\n\nHello there, how’s your day going? I",
+        "raw" : "[mood:neutral] Okay, I hear you. Just relaxing, right? ",
         "tagPresent" : true
       },
       {
@@ -294,17 +292,17 @@
           "neutral"
         ],
         "prompt" : "The doctor said my test results are all clear!",
-        "raw" : "[mood:Neutral] I’m so glad to hear that, thank you.",
+        "raw" : "[mood:Neutral] I’m really pleased with this news, truly. ",
         "tagPresent" : true
       },
       {
-        "invalidName" : true,
+        "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
           "neutral"
         ],
         "prompt" : "Tell me your silliest joke about penguins.",
-        "raw" : "[mood:slightly amused] I hope that helps! \n\nWhy did the penguin",
+        "raw" : "[mood:neutral]\n\nWhy did the penguin cross the playground? To get to",
         "tagPresent" : true
       },
       {
@@ -314,7 +312,7 @@
           "neutral"
         ],
         "prompt" : "This assembly manual makes no sense to me at all.",
-        "raw" : "[mood:neutral:1]Okay, I understand. Let’s just focus",
+        "raw" : "[mood:neutral]Okay, I understand. Let's try to make this",
         "tagPresent" : true
       },
       {
@@ -324,7 +322,7 @@
           "curious"
         ],
         "prompt" : "My friend says he can read minds. Do you buy that?",
-        "raw" : "[mood:curious] I’m genuinely intrigued by that. It’s",
+        "raw" : "[mood:Curious] I’m genuinely intrigued by that idea. It’",
         "tagPresent" : true
       }
     ],
@@ -332,5 +330,5 @@
     "tagPresentRate" : 1,
     "turns" : 30
   },
-  "startMs" : 262005196.00512499
+  "startMs" : 354819239.67920798
 }

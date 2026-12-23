@@ -9,6 +9,12 @@ final class SceneTracker {
     private let logger = VLog.logger("ui")
     private let defaults = UserDefaults.standard
     private var wasBackground = false
+    private(set) var awakeHolders: Set<AwakeHolder> = []
+    private let setIdleTimerDisabled: (Bool) -> Void
+
+    init(setIdleTimerDisabled: @escaping (Bool) -> Void = { UIApplication.shared.isIdleTimerDisabled = $0 }) {
+        self.setIdleTimerDisabled = setIdleTimerDisabled
+    }
 
     var backgroundCount: Int { defaults.integer(forKey: "ui.backgroundCount") }
     var foregroundCount: Int { defaults.integer(forKey: "ui.foregroundCount") }
@@ -34,9 +40,18 @@ final class SceneTracker {
         }
     }
 
-    /// `UIApplication.isIdleTimerDisabled` with a log line per switch.
+    /// Who keeps the phone awake. `UIApplication.isIdleTimerDisabled` is on while anyone does, so a download that
+    /// ends never lets the phone lock under the face.
+    enum AwakeHolder: String { case face, download, harness }
+
+    /// The face's hold, with a log line per switch.
     func keepAwake(_ on: Bool) {
-        UIApplication.shared.isIdleTimerDisabled = on
+        keepAwake(on, for: .face)
         logger.info("[ui] keepAwake=\(on ? "on" : "off")")
+    }
+
+    func keepAwake(_ on: Bool, for holder: AwakeHolder) {
+        if on { awakeHolders.insert(holder) } else { awakeHolders.remove(holder) }
+        setIdleTimerDisabled(!awakeHolders.isEmpty)
     }
 }

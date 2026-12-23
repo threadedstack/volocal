@@ -62,6 +62,8 @@ final class LLMManager: ObservableObject {
     /// Full system prompt (persona + mood instruction). Remote providers MUST send this, never a raw persona,
     /// so the mood instruction reaches every model.
     var systemPrompt: String { composed.full }
+    /// The active backend's verbatim call text of the last tool step (nil: remote or none).
+    var lastToolCallText: String? { backend.lastToolCallText }
 
     init() {
         applyPrompt(composed)

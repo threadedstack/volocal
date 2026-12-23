@@ -52,6 +52,14 @@ struct MessageBubble: View {
     var compact = false
 
     var body: some View {
+        if message.role == .tool {
+            Text(message.text)   // tool steps: one compact line, no bubble
+                .font(.caption2.monospaced())
+                .foregroundStyle(.secondary)
+                .lineLimit(2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, compact ? 6 : 14)
+        } else {
         HStack {
             if message.role == .user { Spacer(minLength: compact ? 16 : 60) }
 
@@ -63,6 +71,7 @@ struct MessageBubble: View {
                 .clipShape(RoundedRectangle(cornerRadius: 16))
 
             if message.role == .assistant { Spacer(minLength: compact ? 16 : 60) }
+        }
         }
     }
 }

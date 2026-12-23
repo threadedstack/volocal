@@ -1,0 +1,918 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/Volocal.xcodeproj -scheme Volocal -destination id=70529CD7-6513-40F9-A187-79492C7523A5 -configuration Debug -derivedDataPath /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim -allowProvisioningUpdates "-only-testing:VolocalTests/ToolFormatTests" test
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  swift-huggingface: https://github.com/huggingface/swift-huggingface.git @ 1.0.2
+  swift-system: https://github.com/apple/swift-system @ 1.6.4
+  swift-atomics: https://github.com/apple/swift-atomics.git @ 1.3.0
+  swift-crypto: https://github.com/apple/swift-crypto.git @ 4.2.0
+  llama.swift: /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/vendor/llama.swift
+  swift-transformers: https://github.com/huggingface/swift-transformers @ 1.4.0
+  EventSource: https://github.com/mattt/EventSource.git @ 1.4.1
+  swift-nio: https://github.com/apple/swift-nio.git @ 2.96.0
+  Jinja: https://github.com/huggingface/swift-jinja.git @ 3.4.0
+  yyjson: https://github.com/ibireme/yyjson.git @ 0.13.0
+  swift-collections: https://github.com/apple/swift-collections.git @ 1.3.0
+  FluidAudio: /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/vendor/FluidAudio
+  swift-asn1: https://github.com/apple/swift-asn1.git @ 1.5.1
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (43 targets)
+    Target 'VolocalUITests' in project 'Volocal'
+        ➜ Explicit dependency on target 'Volocal' in project 'Volocal'
+    Target 'VolocalTests' in project 'Volocal'
+        ➜ Explicit dependency on target 'Volocal' in project 'Volocal'
+    Target 'Volocal' in project 'Volocal'
+        ➜ Explicit dependency on target 'LlamaSwift-product' in project 'llama.swift'
+        ➜ Explicit dependency on target 'FluidAudio-product' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'Jinja-product' in project 'Jinja'
+    Target 'FluidAudio-product' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'FluidAudio' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'FastClusterWrapper' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'MachTaskSelfWrapper' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'Tokenizers-product' in project 'swift-transformers'
+    Target 'FluidAudio' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'FastClusterWrapper' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'MachTaskSelfWrapper' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'Tokenizers-product' in project 'swift-transformers'
+    Target 'Tokenizers-product' in project 'swift-transformers'
+        ➜ Explicit dependency on target 'Tokenizers' in project 'swift-transformers'
+        ➜ Explicit dependency on target 'Hub' in project 'swift-transformers'
+        ➜ Explicit dependency on target 'Jinja-product' in project 'Jinja'
+        ➜ Explicit dependency on target 'HuggingFace-product' in project 'swift-huggingface'
+        ➜ Explicit dependency on target 'OrderedCollections-product' in project 'swift-collections'
+        ➜ Explicit dependency on target 'Crypto-product' in project 'swift-crypto'
+        ➜ Explicit dependency on target 'yyjson-product' in project 'yyjson'
+    Target 'Tokenizers' in project 'swift-transformers'
+        ➜ Explicit dependency on target 'Hub' in project 'swift-transformers'
+        ➜ Explicit dependency on target 'Jinja-product' in project 'Jinja'
+        ➜ Explicit dependency on target 'HuggingFace-product' in project 'swift-huggingface'
+        ➜ Explicit dependency on target 'OrderedCollections-product' in project 'swift-collections'
+        ➜ Explicit dependency on target 'Crypto-product' in project 'swift-crypto'
+        ➜ Explicit dependency on target 'yyjson-product' in project 'yyjson'
+    Target 'Hub' in project 'swift-transformers'
+        ➜ Explicit dependency on target 'swift-transformers_Hub' in project 'swift-transformers'
+        ➜ Explicit dependency on target 'Jinja-product' in project 'Jinja'
+        ➜ Explicit dependency on target 'HuggingFace-product' in project 'swift-huggingface'
+        ➜ Explicit dependency on target 'OrderedCollections-product' in project 'swift-collections'
+        ➜ Explicit dependency on target 'Crypto-product' in project 'swift-crypto'
+        ➜ Explicit dependency on target 'yyjson-product' in project 'yyjson'
+    Target 'yyjson-product' in project 'yyjson'
+        ➜ Explicit dependency on target 'yyjson' in project 'yyjson'
+    Target 'yyjson' in project 'yyjson' (no dependencies)
+    Target 'HuggingFace-product' in project 'swift-huggingface'
+        ➜ Explicit dependency on target 'HuggingFace' in project 'swift-huggingface'
+        ➜ Explicit dependency on target 'EventSource-product' in project 'EventSource'
+        ➜ Explicit dependency on target 'Crypto-product' in project 'swift-crypto'
+    Target 'HuggingFace' in project 'swift-huggingface'
+        ➜ Explicit dependency on target 'EventSource-product' in project 'EventSource'
+        ➜ Explicit dependency on target 'Crypto-product' in project 'swift-crypto'
+    Target 'Crypto-product' in project 'swift-crypto'
+        ➜ Explicit dependency on target 'Crypto' in project 'swift-crypto'
+        ➜ Explicit dependency on target 'swift-crypto_Crypto' in project 'swift-crypto'
+    Target 'Crypto' in project 'swift-crypto'
+        ➜ Explicit dependency on target 'swift-crypto_Crypto' in project 'swift-crypto'
+    Target 'swift-crypto_Crypto' in project 'swift-crypto' (no dependencies)
+    Target 'EventSource-product' in project 'EventSource'
+        ➜ Explicit dependency on target 'EventSource' in project 'EventSource'
+        ➜ Explicit dependency on target 'NIOCore-product' in project 'swift-nio'
+    Target 'EventSource' in project 'EventSource'
+        ➜ Explicit dependency on target 'NIOCore-product' in project 'swift-nio'
+    Target 'NIOCore-product' in project 'swift-nio'
+        ➜ Explicit dependency on target 'NIOCore' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOAtomics' in project 'swift-nio'
+        ➜ Explicit dependency on target 'NIOConcurrencyHelpers' in project 'swift-nio'
+        ➜ Explicit dependency on target '_NIOBase64' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOOpenBSD' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIODarwin' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOLinux' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOWindows' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOWASI' in project 'swift-nio'
+        ➜ Explicit dependency on target '_NIODataStructures' in project 'swift-nio'
+        ➜ Explicit dependency on target 'DequeModule-product' in project 'swift-collections'
+        ➜ Explicit dependency on target 'Atomics-product' in project 'swift-atomics'
+    Target 'NIOCore' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOAtomics' in project 'swift-nio'
+        ➜ Explicit dependency on target 'NIOConcurrencyHelpers' in project 'swift-nio'
+        ➜ Explicit dependency on target '_NIOBase64' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOOpenBSD' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIODarwin' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOLinux' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOWindows' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOWASI' in project 'swift-nio'
+        ➜ Explicit dependency on target '_NIODataStructures' in project 'swift-nio'
+        ➜ Explicit dependency on target 'DequeModule-product' in project 'swift-collections'
+        ➜ Explicit dependency on target 'Atomics-product' in project 'swift-atomics'
+    Target 'Atomics-product' in project 'swift-atomics'
+        ➜ Explicit dependency on target 'Atomics' in project 'swift-atomics'
+        ➜ Explicit dependency on target '_AtomicsShims' in project 'swift-atomics'
+    Target 'Atomics' in project 'swift-atomics'
+        ➜ Explicit dependency on target '_AtomicsShims' in project 'swift-atomics'
+    Target '_AtomicsShims' in project 'swift-atomics' (no dependencies)
+    Target 'DequeModule-product' in project 'swift-collections'
+        ➜ Explicit dependency on target 'DequeModule' in project 'swift-collections'
+        ➜ Explicit dependency on target 'InternalCollectionsUtilities' in project 'swift-collections'
+    Target 'DequeModule' in project 'swift-collections'
+        ➜ Explicit dependency on target 'InternalCollectionsUtilities' in project 'swift-collections'
+    Target '_NIODataStructures' in project 'swift-nio' (no dependencies)
+    Target 'CNIOWASI' in project 'swift-nio' (no dependencies)
+    Target 'CNIOWindows' in project 'swift-nio' (no dependencies)
+    Target 'CNIOLinux' in project 'swift-nio' (no dependencies)
+    Target 'CNIODarwin' in project 'swift-nio' (no dependencies)
+    Target 'CNIOOpenBSD' in project 'swift-nio' (no dependencies)
+    Target '_NIOBase64' in project 'swift-nio' (no dependencies)
+    Target 'NIOConcurrencyHelpers' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOAtomics' in project 'swift-nio'
+    Target 'CNIOAtomics' in project 'swift-nio' (no dependencies)
+    Target 'Jinja-product' in project 'Jinja'
+        ➜ Explicit dependency on target 'Jinja' in project 'Jinja'
+        ➜ Explicit dependency on target 'OrderedCollections-product' in project 'swift-collections'
+    Target 'Jinja' in project 'Jinja'
+        ➜ Explicit dependency on target 'OrderedCollections-product' in project 'swift-collections'
+    Target 'OrderedCollections-product' in project 'swift-collections'
+        ➜ Explicit dependency on target 'OrderedCollections' in project 'swift-collections'
+        ➜ Explicit dependency on target 'InternalCollectionsUtilities' in project 'swift-collections'
+    Target 'OrderedCollections' in project 'swift-collections'
+        ➜ Explicit dependency on target 'InternalCollectionsUtilities' in project 'swift-collections'
+    Target 'InternalCollectionsUtilities' in project 'swift-collections' (no dependencies)
+    Target 'swift-transformers_Hub' in project 'swift-transformers' (no dependencies)
+    Target 'MachTaskSelfWrapper' in project 'FluidAudio' (no dependencies)
+    Target 'FastClusterWrapper' in project 'FluidAudio' (no dependencies)
+    Target 'LlamaSwift-product' in project 'llama.swift'
+        ➜ Explicit dependency on target 'LlamaSwift' in project 'llama.swift'
+    Target 'LlamaSwift' in project 'llama.swift' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/Volocal.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -o /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
+
+SwiftDriver VolocalTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name VolocalTests -Onone @/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests.SwiftFileList -DDEBUG -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-atomics/Sources/_AtomicsShims/include/module.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/CNIOWASI.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-nio/Sources/CNIOWindows/include/module.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/CNIOLinux.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/CNIODarwin.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/CNIOOpenBSD.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/CNIOAtomics.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/yyjson.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/vendor/FluidAudio/Sources/MachTaskSelfWrapper/include/module.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/vendor/FluidAudio/Sources/FastClusterWrapper/include/module.modulemap -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/ModuleCache.noindex -sdk-module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/VolocalTests-generated-files.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/VolocalTests-own-target-headers.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/VolocalTests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal-a6edb42b044779e297e650ff93f09f89-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/VolocalTests-project-headers.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-atomics/Sources/_AtomicsShims/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-nio/Sources/CNIOWASI/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-nio/Sources/CNIOWindows/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-nio/Sources/CNIOLinux/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-nio/Sources/CNIODarwin/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-nio/Sources/CNIOOpenBSD/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-nio/Sources/CNIOAtomics/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/yyjson/src -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/vendor/FluidAudio/Sources/MachTaskSelfWrapper/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/vendor/FluidAudio/Sources/FastClusterWrapper/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/DerivedSources/arm64 -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests-Swift.h -working-directory /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b -experimental-emit-module-separately -disable-cmo
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ VolocalTests (in target 'VolocalTests' from project 'Volocal')
+
+SwiftCompile normal arm64 (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b
+    
+
+SwiftCompile normal arm64 Compiling\ ToolFormatTests.swift /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/VolocalTests/ToolFormatTests.swift (in target 'VolocalTests' from project 'Volocal')
+
+SwiftCompile normal arm64 /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/VolocalTests/ToolFormatTests.swift (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b
+    builtin-SwiftPerFileCompile ToolFormatTests.swift
+
+SwiftDriverJobDiscovery normal arm64 Compiling ToolFormatTests.swift (in target 'VolocalTests' from project 'Volocal')
+
+SwiftDriver\ Compilation VolocalTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name VolocalTests -Onone @/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests.SwiftFileList -DDEBUG -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-atomics/Sources/_AtomicsShims/include/module.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/CNIOWASI.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-nio/Sources/CNIOWindows/include/module.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/CNIOLinux.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/CNIODarwin.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/CNIOOpenBSD.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/CNIOAtomics.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/yyjson.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/vendor/FluidAudio/Sources/MachTaskSelfWrapper/include/module.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/vendor/FluidAudio/Sources/FastClusterWrapper/include/module.modulemap -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/ModuleCache.noindex -sdk-module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/VolocalTests-generated-files.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/VolocalTests-own-target-headers.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/VolocalTests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal-a6edb42b044779e297e650ff93f09f89-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/VolocalTests-project-headers.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-atomics/Sources/_AtomicsShims/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-nio/Sources/CNIOWASI/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-nio/Sources/CNIOWindows/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-nio/Sources/CNIOLinux/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-nio/Sources/CNIODarwin/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-nio/Sources/CNIOOpenBSD/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-nio/Sources/CNIOAtomics/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/yyjson/src -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/vendor/FluidAudio/Sources/MachTaskSelfWrapper/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/vendor/FluidAudio/Sources/FastClusterWrapper/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/DerivedSources/arm64 -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests-Swift.h -working-directory /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for VolocalTests (in target 'VolocalTests' from project 'Volocal')
+
+SwiftDriver\ Compilation\ Requirements VolocalTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name VolocalTests -Onone @/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests.SwiftFileList -DDEBUG -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-atomics/Sources/_AtomicsShims/include/module.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/CNIOWASI.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-nio/Sources/CNIOWindows/include/module.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/CNIOLinux.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/CNIODarwin.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/CNIOOpenBSD.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/CNIOAtomics.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/yyjson.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/vendor/FluidAudio/Sources/MachTaskSelfWrapper/include/module.modulemap -Xcc -fmodule-map-file\=/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/vendor/FluidAudio/Sources/FastClusterWrapper/include/module.modulemap -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -c -j10 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/ModuleCache.noindex -sdk-module-cache-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/VolocalTests-generated-files.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/VolocalTests-own-target-headers.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/VolocalTests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal-a6edb42b044779e297e650ff93f09f89-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/VolocalTests-project-headers.hmap -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-atomics/Sources/_AtomicsShims/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-nio/Sources/CNIOWASI/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-nio/Sources/CNIOWindows/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-nio/Sources/CNIOLinux/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-nio/Sources/CNIODarwin/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-nio/Sources/CNIOOpenBSD/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/swift-nio/Sources/CNIOAtomics/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SourcePackages/checkouts/yyjson/src -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/vendor/FluidAudio/Sources/MachTaskSelfWrapper/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/vendor/FluidAudio/Sources/FastClusterWrapper/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/DerivedSources/arm64 -Xcc -I/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests-Swift.h -working-directory /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b -experimental-emit-module-separately -disable-cmo
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/VolocalTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests.swiftsourceinfo (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests.swiftsourceinfo /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/VolocalTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/VolocalTests.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests.abi.json (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests.abi.json /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/VolocalTests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Ld /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/VolocalTests normal (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -filelist /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path -Xlinker -rpath -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/PackageFrameworks -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -bundle_loader /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Volocal -Xlinker -object_path_lto -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests.swiftmodule -lc++ -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Volocal.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/VolocalTests
+
+ExtractAppIntentsMetadata (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name VolocalTests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 17.0 --bundle-identifier com.threadedstack.volocal.tests --output /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/VolocalTests --dependency-file /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests_dependency_info.dat --stringsdata-file /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests.SwiftFileList --metadata-file-list /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/VolocalTests.DependencyMetadataFileList --static-metadata-file-list /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/VolocalTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-23 08:52:11.812 appintentsmetadataprocessor[37143:21312762] Starting App Intents metadata extraction
+2026-12-23 08:52:11.814 appintentsmetadataprocessor[37143:21312762] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+CopySwiftLibs /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/VolocalTests --scan-folder /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/Frameworks --scan-folder /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/PlugIns --scan-folder /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/SystemExtensions --scan-folder /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+CodeSign /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest
+
+CodeSign /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Volocal.debug.dylib (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Volocal.debug.dylib
+/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Volocal.debug.dylib: replacing existing signature
+
+CodeSign /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/__preview.dylib (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/__preview.dylib
+/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/__preview.dylib: replacing existing signature
+
+CodeSign /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal.app.xcent --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app
+/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app: replacing existing signature
+
+Validate /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b
+    builtin-validationUtility /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app -shallow-bundle -infoplist-subpath Info.plist
+
+PruneExplicitPrecompiledModules /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/SDKExplicitPrecompiledModules
+
+2026-12-23 08:52:14.109572-0700 Volocal[37160:21313008] [thermal] [thermal] state=nominal fps=60 nctx=0 src=init system=nominal maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
+2026-12-23 08:52:14.118874-0700 Volocal[37160:21313008] [prompt] [prompt] composed persona=Default chars=803
+2026-12-23 08:52:14.171268-0700 Volocal[37160:21313008] [ui] [ui] scene inactive
+2026-12-23 08:52:14.173996-0700 Volocal[37160:21313008] [tts] [tts] become_active
+2026-12-23 08:52:14.197271-0700 Volocal[37160:21313134] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-23 08:52:14.210451-0700 Volocal[37160:21313008] [] <<<< FigCaptureSessionSimulator >>>> signalled err=-12782 at <>:297
+2026-12-23 08:52:14.216870-0700 Volocal[37160:21313008] [ui] [ui] scene active backgroundCount=2 foregroundCount=2
+2026-12-23 08:52:14.218759-0700 Volocal[37160:21313008] [tts] [tts] become_active
+2026-12-23 08:52:14.226905-0700 Volocal[37160:21313008] [camera] [camera] runtime error: The operation could not be completed
+2026-12-23 08:52:14.227717-0700 Volocal[37160:21313008] [camera] [camera] restart attempt=1 in 1.0s
+Test Suite 'Selected tests' started at 2026-12-23 08:52:14.254.
+Test Suite 'VolocalTests.xctest' started at 2026-12-23 08:52:14.255.
+Test Suite 'ToolFormatTests' started at 2026-12-23 08:52:14.255.
+Test Case '-[VolocalTests.ToolFormatTests testAStrayQuoteCannotSwallowTheReply]' started.
+2026-12-23 08:52:14.273763-0700 Volocal[37160:21313008] [tool] [tool] call block over 65536 chars dropped
+Test Case '-[VolocalTests.ToolFormatTests testAStrayQuoteCannotSwallowTheReply]' passed (0.019 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testBodyArgumentBecomesTheCallBody]' started.
+Test Case '-[VolocalTests.ToolFormatTests testBodyArgumentBecomesTheCallBody]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testCompactCallsWithBodiesUseAPerCallMarker]' started.
+Test Case '-[VolocalTests.ToolFormatTests testCompactCallsWithBodiesUseAPerCallMarker]' passed (0.008 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testControlTokensInCallArgumentsAreNeutralised]' started.
+Test Case '-[VolocalTests.ToolFormatTests testControlTokensInCallArgumentsAreNeutralised]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testEveryGrammarParsesAndAcceptsTheCanonicalCalls]' started.
+ggml_metal_device_init: tensor API disabled for pre-M5 and pre-A19 devices
+ggml_metal_library_init: using embedded metal library
+ggml_metal_library_init: loaded in 0.029 sec
+ggml_metal_rsets_init: creating a residency set collection (keep_alive = 180 s)
+ggml_metal_device_init: GPU name:   MTL0 (Apple iOS simulator GPU)
+ggml_metal_device_init: GPU family: MTLGPUFamilyApple2  (1002)
+ggml_metal_device_init: GPU family: MTLGPUFamilyCommon1 (3001)
+ggml_metal_device_init: simdgroup reduction   = false
+ggml_metal_device_init: simdgroup matrix mul. = false
+ggml_metal_device_init: has unified memory    = false
+ggml_metal_device_init: has bfloat            = false
+ggml_metal_device_init: has tensor            = false
+ggml_metal_device_init: use residency sets    = true
+ggml_metal_device_init: use shared buffers    = false
+ggml_metal_device_init: recommendedMaxWorkingSetSize  =     0.00 MB
+llama_model_loader: loaded meta data with 20 key-value pairs and 0 tensors from /Users/lancetipton/Library/Developer/CoreSimulator/Devices/70529CD7-6513-40F9-A187-79492C7523A5/data/Containers/Bundle/Application/586CC41B-7C2B-4651-96FF-578639BB05BA/Volocal.app/PlugIns/VolocalTests.xctest/tool-vocab-qwen2.gguf (version GGUF V3 (latest))
+llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+llama_model_loader: - kv   0:                       general.architecture str              = qwen2
+llama_model_loader: - kv   1:                               general.name str              = qwen2
+llama_model_loader: - kv   2:                          qwen2.block_count u32              = 32
+llama_model_loader: - kv   3:                       qwen2.context_length u32              = 32768
+llama_model_loader: - kv   4:                     qwen2.embedding_length u32              = 4096
+llama_model_loader: - kv   5:                  qwen2.feed_forward_length u32              = 11008
+llama_model_loader: - kv   6:                 qwen2.attention.head_count u32              = 32
+llama_model_loader: - kv   7:              qwen2.attention.head_count_kv u32              = 32
+llama_model_loader: - kv   8:                       qwen2.rope.freq_base f32              = 1000000.000000
+llama_model_loader: - kv   9:     qwen2.attention.layer_norm_rms_epsilon f32              = 0.000001
+llama_model_loader: - kv  10:                          general.file_type u32              = 1
+llama_model_loader: - kv  11:                       tokenizer.ggml.model str              = gpt2
+llama_model_loader: - kv  12:                         tokenizer.ggml.pre str              = qwen2
+llama_model_loader: - kv  13:                      tokenizer.ggml.tokens arr[str,151936]  = ["!", "\"", "#", "$", "%", "&", "'", ...
+llama_model_loader: - kv  14:                  tokenizer.ggml.token_type arr[i32,151936]  = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, ...
+llama_model_loader: - kv  15:                      tokenizer.ggml.merges arr[str,151387]  = ["Ġ Ġ", "ĠĠ ĠĠ", "i n", "Ġ t",...
+llama_model_loader: - kv  16:                tokenizer.ggml.eos_token_id u32              = 151643
+llama_model_loader: - kv  17:            tokenizer.ggml.padding_token_id u32              = 151643
+llama_model_loader: - kv  18:                tokenizer.ggml.bos_token_id u32              = 151643
+llama_model_loader: - kv  19:                    tokenizer.chat_template str              = {% for message in messages %}{% if lo...
+print_info: file format = GGUF V3 (latest)
+print_info: file type   = F16
+print_info: file size   = 0.00 MiB (nan BPW) 
+llama_prepare_model_devices: using device MTL0 (Apple iOS simulator GPU) (unknown id) - 0 MiB free
+init_tokenizer: initializing tokenizer for type 2
+load: 0 unused tokens
+load: control token: 151644 '<|im_start|>' is not marked as EOG
+load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+load: printing all EOG tokens:
+load:   - 128247 ('</s>')
+load:   - 151643 ('<|endoftext|>')
+load:   - 151645 ('<|im_end|>')
+load: special tokens cache size = 294
+load: token to piece cache size = 0.9338 MB
+print_info: arch                  = qwen2
+print_info: vocab_only            = 1
+print_info: no_alloc              = 0
+print_info: vocab type            = BPE
+print_info: n_vocab               = 151936
+print_info: n_merges              = 151387
+print_info: BOS token             = 151643 '<|endoftext|>'
+print_info: EOS token             = 151643 '<|endoftext|>'
+print_info: EOT token             = 151645 '<|im_end|>'
+print_info: PAD token             = 151643 '<|endoftext|>'
+print_info: LF token              = 198 'Ċ'
+print_info: EOG token             = 128247 '</s>'
+print_info: EOG token             = 151643 '<|endoftext|>'
+print_info: EOG token             = 151645 '<|im_end|>'
+print_info: max token length      = 256
+llama_model_load: vocab only - skipping tensors
+Test Case '-[VolocalTests.ToolFormatTests testEveryGrammarParsesAndAcceptsTheCanonicalCalls]' passed (34.329 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testFamilyLimits]' started.
+Test Case '-[VolocalTests.ToolFormatTests testFamilyLimits]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testFitInputSizesToolRows]' started.
+Test Case '-[VolocalTests.ToolFormatTests testFitInputSizesToolRows]' passed (0.014 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testFormatBlocksAreWhatTheTemplatesWrite]' started.
+Test Case '-[VolocalTests.ToolFormatTests testFormatBlocksAreWhatTheTemplatesWrite]' passed (0.053 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testGemma3MatchesLlamaCpp]' started.
+Test Case '-[VolocalTests.ToolFormatTests testGemma3MatchesLlamaCpp]' passed (0.022 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testGemma3PromptFollowsGooglesCookbook]' started.
+Test Case '-[VolocalTests.ToolFormatTests testGemma3PromptFollowsGooglesCookbook]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testGemma3ThroughLlamaChatApplyEqualsGolden]' started.
+Test Case '-[VolocalTests.ToolFormatTests testGemma3ThroughLlamaChatApplyEqualsGolden]' passed (0.020 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testGrammarsRejectWrongToolNamesAndBadArguments]' started.
+Test Case '-[VolocalTests.ToolFormatTests testGrammarsRejectWrongToolNamesAndBadArguments]' passed (15.576 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testHistoryTextIsTheDecodedTextNotTheParsedEvents]' started.
+Test Case '-[VolocalTests.ToolFormatTests testHistoryTextIsTheDecodedTextNotTheParsedEvents]' passed (0.013 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testLFM25RealTemplateMatchesLlamaCpp]' started.
+Test Case '-[VolocalTests.ToolFormatTests testLFM25RealTemplateMatchesLlamaCpp]' passed (0.047 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testLFM2OlderGGUFTemplateMatchesLlamaCpp]' started.
+Test Case '-[VolocalTests.ToolFormatTests testLFM2OlderGGUFTemplateMatchesLlamaCpp]' passed (0.022 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testLlama3MatchesLlamaCpp]' started.
+Test Case '-[VolocalTests.ToolFormatTests testLlama3MatchesLlamaCpp]' passed (0.023 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testLlamaCallsAreFoundAfterProseAndPythonTagAndOnlyForRegisteredTools]' started.
+Test Case '-[VolocalTests.ToolFormatTests testLlamaCallsAreFoundAfterProseAndPythonTagAndOnlyForRegisteredTools]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testLlamaDateIsTheConversationsOwnDay]' started.
+Test Case '-[VolocalTests.ToolFormatTests testLlamaDateIsTheConversationsOwnDay]' passed (0.003 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testMalformedAndUnfinishedCallsAreNeverText]' started.
+2026-12-23 08:53:04.419478-0700 Volocal[37160:21313008] [tool] [tool] malformed call dropped: "\n<function=nope>\n<parameter=city>\nParis\n</function>\n"
+2026-12-23 08:53:04.419802-0700 Volocal[37160:21313008] [tool] [tool] malformed call dropped: "\n<function=nope>\n<parameter=city>\nParis\n</function>\n"
+2026-12-23 08:53:04.419935-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (0 chars)
+2026-12-23 08:53:04.420016-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (1 chars)
+2026-12-23 08:53:04.420108-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (2 chars)
+2026-12-23 08:53:04.420180-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (3 chars)
+2026-12-23 08:53:04.420276-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (4 chars)
+2026-12-23 08:53:04.420345-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (5 chars)
+2026-12-23 08:53:04.420442-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (6 chars)
+2026-12-23 08:53:04.420538-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (7 chars)
+2026-12-23 08:53:04.420615-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (8 chars)
+2026-12-23 08:53:04.420694-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (9 chars)
+2026-12-23 08:53:04.420763-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (10 chars)
+2026-12-23 08:53:04.420880-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (11 chars)
+2026-12-23 08:53:04.420953-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (12 chars)
+2026-12-23 08:53:04.421022-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (13 chars)
+2026-12-23 08:53:04.421096-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (14 chars)
+2026-12-23 08:53:04.421270-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (15 chars)
+2026-12-23 08:53:04.421360-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (16 chars)
+2026-12-23 08:53:04.421436-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (17 chars)
+2026-12-23 08:53:04.421511-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (18 chars)
+2026-12-23 08:53:04.421588-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (19 chars)
+2026-12-23 08:53:04.421662-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (20 chars)
+2026-12-23 08:53:04.421785-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (21 chars)
+2026-12-23 08:53:04.421870-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (22 chars)
+2026-12-23 08:53:04.421946-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (23 chars)
+2026-12-23 08:53:04.422028-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (24 chars)
+2026-12-23 08:53:04.422109-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (25 chars)
+2026-12-23 08:53:04.422182-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (26 chars)
+2026-12-23 08:53:04.422406-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (27 chars)
+2026-12-23 08:53:04.422479-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (28 chars)
+2026-12-23 08:53:04.422559-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (29 chars)
+2026-12-23 08:53:04.422621-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (30 chars)
+2026-12-23 08:53:04.422698-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (31 chars)
+2026-12-23 08:53:04.422769-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (32 chars)
+2026-12-23 08:53:04.422874-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (33 chars)
+2026-12-23 08:53:04.422968-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (34 chars)
+2026-12-23 08:53:04.423056-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (35 chars)
+2026-12-23 08:53:04.423117-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (36 chars)
+2026-12-23 08:53:04.423181-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (37 chars)
+2026-12-23 08:53:04.423277-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (38 chars)
+2026-12-23 08:53:04.423362-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (39 chars)
+2026-12-23 08:53:04.423439-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (40 chars)
+2026-12-23 08:53:04.423535-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (41 chars)
+2026-12-23 08:53:04.423603-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (42 chars)
+2026-12-23 08:53:04.423670-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (43 chars)
+2026-12-23 08:53:04.423765-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (44 chars)
+2026-12-23 08:53:04.423857-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (45 chars)
+2026-12-23 08:53:04.423927-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (46 chars)
+2026-12-23 08:53:04.424000-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (47 chars)
+2026-12-23 08:53:04.424071-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (48 chars)
+2026-12-23 08:53:04.424137-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (49 chars)
+2026-12-23 08:53:04.424200-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (50 chars)
+2026-12-23 08:53:04.424266-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (51 chars)
+2026-12-23 08:53:04.424325-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (52 chars)
+2026-12-23 08:53:04.424395-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (53 chars)
+2026-12-23 08:53:04.424457-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (54 chars)
+2026-12-23 08:53:04.424522-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (55 chars)
+2026-12-23 08:53:04.424590-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (56 chars)
+2026-12-23 08:53:04.424688-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (57 chars)
+2026-12-23 08:53:04.424767-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (58 chars)
+2026-12-23 08:53:04.424832-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (59 chars)
+2026-12-23 08:53:04.424896-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (60 chars)
+2026-12-23 08:53:04.424956-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (61 chars)
+2026-12-23 08:53:04.425022-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (62 chars)
+2026-12-23 08:53:04.425086-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (63 chars)
+2026-12-23 08:53:04.425175-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (64 chars)
+2026-12-23 08:53:04.425257-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (65 chars)
+2026-12-23 08:53:04.425333-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (66 chars)
+2026-12-23 08:53:04.425409-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (67 chars)
+2026-12-23 08:53:04.425472-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (68 chars)
+2026-12-23 08:53:04.425535-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (69 chars)
+2026-12-23 08:53:04.425634-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (70 chars)
+2026-12-23 08:53:04.425724-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (71 chars)
+2026-12-23 08:53:04.425791-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (72 chars)
+2026-12-23 08:53:04.425855-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (73 chars)
+2026-12-23 08:53:04.425923-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (74 chars)
+2026-12-23 08:53:04.425981-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (75 chars)
+2026-12-23 08:53:04.426054-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (76 chars)
+2026-12-23 08:53:04.426122-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (77 chars)
+2026-12-23 08:53:04.426177-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (78 chars)
+2026-12-23 08:53:04.426250-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (79 chars)
+2026-12-23 08:53:04.426311-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (80 chars)
+2026-12-23 08:53:04.426374-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (81 chars)
+2026-12-23 08:53:04.426449-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (82 chars)
+2026-12-23 08:53:04.426515-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (83 chars)
+2026-12-23 08:53:04.426596-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (84 chars)
+2026-12-23 08:53:04.426660-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (85 chars)
+2026-12-23 08:53:04.426735-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (86 chars)
+2026-12-23 08:53:04.426801-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (87 chars)
+2026-12-23 08:53:04.426862-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (88 chars)
+2026-12-23 08:53:04.426963-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (89 chars)
+2026-12-23 08:53:04.427047-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (90 chars)
+2026-12-23 08:53:04.427139-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (91 chars)
+2026-12-23 08:53:04.427221-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (92 chars)
+2026-12-23 08:53:04.427279-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (93 chars)
+2026-12-23 08:53:04.427345-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (94 chars)
+2026-12-23 08:53:04.427408-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (95 chars)
+2026-12-23 08:53:04.427482-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (96 chars)
+2026-12-23 08:53:04.427540-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (97 chars)
+2026-12-23 08:53:04.427612-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (98 chars)
+2026-12-23 08:53:04.427692-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (99 chars)
+2026-12-23 08:53:04.427760-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (100 chars)
+2026-12-23 08:53:04.427833-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (101 chars)
+2026-12-23 08:53:04.427897-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (102 chars)
+2026-12-23 08:53:04.427972-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (103 chars)
+2026-12-23 08:53:04.428047-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (104 chars)
+2026-12-23 08:53:04.428112-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (105 chars)
+2026-12-23 08:53:04.428175-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (106 chars)
+2026-12-23 08:53:04.428242-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (107 chars)
+2026-12-23 08:53:04.428313-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (108 chars)
+2026-12-23 08:53:04.428411-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (109 chars)
+2026-12-23 08:53:04.428495-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (110 chars)
+2026-12-23 08:53:04.428560-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (111 chars)
+2026-12-23 08:53:04.428627-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (112 chars)
+2026-12-23 08:53:04.428693-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (113 chars)
+2026-12-23 08:53:04.428759-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (114 chars)
+2026-12-23 08:53:04.428823-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (115 chars)
+2026-12-23 08:53:04.428895-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (116 chars)
+2026-12-23 08:53:04.428973-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (117 chars)
+2026-12-23 08:53:04.429049-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (118 chars)
+2026-12-23 08:53:04.429116-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (119 chars)
+2026-12-23 08:53:04.429184-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (120 chars)
+2026-12-23 08:53:04.429253-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (121 chars)
+2026-12-23 08:53:04.429318-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (122 chars)
+2026-12-23 08:53:04.429394-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (123 chars)
+2026-12-23 08:53:04.429610-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (124 chars)
+2026-12-23 08:53:04.429672-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (125 chars)
+2026-12-23 08:53:04.429737-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (126 chars)
+2026-12-23 08:53:04.429804-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (127 chars)
+2026-12-23 08:53:04.429873-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (128 chars)
+2026-12-23 08:53:04.429948-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (129 chars)
+2026-12-23 08:53:04.430014-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (130 chars)
+2026-12-23 08:53:04.430077-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (131 chars)
+2026-12-23 08:53:04.430145-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (132 chars)
+2026-12-23 08:53:04.430221-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (133 chars)
+2026-12-23 08:53:04.430300-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (134 chars)
+2026-12-23 08:53:04.430370-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (135 chars)
+2026-12-23 08:53:04.430437-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (136 chars)
+2026-12-23 08:53:04.430519-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (137 chars)
+2026-12-23 08:53:04.430588-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (138 chars)
+2026-12-23 08:53:04.430688-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (139 chars)
+2026-12-23 08:53:04.430772-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (140 chars)
+2026-12-23 08:53:04.430829-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (141 chars)
+2026-12-23 08:53:04.430907-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (142 chars)
+2026-12-23 08:53:04.430966-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (143 chars)
+2026-12-23 08:53:04.431037-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (144 chars)
+2026-12-23 08:53:04.431137-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (145 chars)
+2026-12-23 08:53:04.431231-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (146 chars)
+2026-12-23 08:53:04.431289-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (147 chars)
+2026-12-23 08:53:04.431363-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (148 chars)
+2026-12-23 08:53:04.431435-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (149 chars)
+2026-12-23 08:53:04.431495-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (150 chars)
+2026-12-23 08:53:04.431558-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (151 chars)
+2026-12-23 08:53:04.431633-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (152 chars)
+2026-12-23 08:53:04.431699-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (153 chars)
+2026-12-23 08:53:04.431789-0700 Volocal[37160:21313008] [tool] [tool] malformed call dropped: "\n{\"name\": nope}\n"
+2026-12-23 08:53:04.432158-0700 Volocal[37160:21313008] [tool] [tool] malformed call dropped: "\n{\"name\": nope}\n"
+2026-12-23 08:53:04.432240-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (0 chars)
+2026-12-23 08:53:04.432299-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (1 chars)
+2026-12-23 08:53:04.432377-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (2 chars)
+2026-12-23 08:53:04.432451-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (3 chars)
+2026-12-23 08:53:04.432524-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (4 chars)
+2026-12-23 08:53:04.432599-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (5 chars)
+2026-12-23 08:53:04.432668-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (6 chars)
+2026-12-23 08:53:04.432730-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (7 chars)
+2026-12-23 08:53:04.432797-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (8 chars)
+2026-12-23 08:53:04.432865-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (9 chars)
+2026-12-23 08:53:04.432932-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (10 chars)
+2026-12-23 08:53:04.432989-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (11 chars)
+2026-12-23 08:53:04.433074-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (12 chars)
+2026-12-23 08:53:04.433154-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (13 chars)
+2026-12-23 08:53:04.433221-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (14 chars)
+2026-12-23 08:53:04.433287-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (15 chars)
+2026-12-23 08:53:04.433351-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (16 chars)
+2026-12-23 08:53:04.433425-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (17 chars)
+2026-12-23 08:53:04.433489-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (18 chars)
+2026-12-23 08:53:04.433570-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (19 chars)
+2026-12-23 08:53:04.433646-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (20 chars)
+2026-12-23 08:53:04.433747-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (21 chars)
+2026-12-23 08:53:04.433846-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (22 chars)
+2026-12-23 08:53:04.433912-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (23 chars)
+2026-12-23 08:53:04.434002-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (24 chars)
+2026-12-23 08:53:04.434102-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (25 chars)
+2026-12-23 08:53:04.434164-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (26 chars)
+2026-12-23 08:53:04.434241-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (27 chars)
+2026-12-23 08:53:04.434311-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (28 chars)
+2026-12-23 08:53:04.434404-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (29 chars)
+2026-12-23 08:53:04.434502-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (30 chars)
+2026-12-23 08:53:04.434716-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (31 chars)
+2026-12-23 08:53:04.434776-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (32 chars)
+2026-12-23 08:53:04.434841-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (33 chars)
+2026-12-23 08:53:04.434912-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (34 chars)
+2026-12-23 08:53:04.434977-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (35 chars)
+2026-12-23 08:53:04.435052-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (36 chars)
+2026-12-23 08:53:04.435116-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (37 chars)
+2026-12-23 08:53:04.435184-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (38 chars)
+2026-12-23 08:53:04.435257-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (39 chars)
+2026-12-23 08:53:04.435328-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (40 chars)
+2026-12-23 08:53:04.435406-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (41 chars)
+2026-12-23 08:53:04.435471-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (42 chars)
+2026-12-23 08:53:04.435541-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (43 chars)
+2026-12-23 08:53:04.435614-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (44 chars)
+2026-12-23 08:53:04.435691-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (45 chars)
+2026-12-23 08:53:04.435763-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (46 chars)
+2026-12-23 08:53:04.435845-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (47 chars)
+2026-12-23 08:53:04.435925-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (48 chars)
+2026-12-23 08:53:04.436007-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (49 chars)
+2026-12-23 08:53:04.436090-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (50 chars)
+2026-12-23 08:53:04.436163-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (51 chars)
+2026-12-23 08:53:04.436241-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (52 chars)
+2026-12-23 08:53:04.436317-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (53 chars)
+2026-12-23 08:53:04.436405-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (54 chars)
+2026-12-23 08:53:04.436486-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (55 chars)
+2026-12-23 08:53:04.436567-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (56 chars)
+2026-12-23 08:53:04.436638-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (57 chars)
+2026-12-23 08:53:04.436770-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (58 chars)
+2026-12-23 08:53:04.436867-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (59 chars)
+2026-12-23 08:53:04.436952-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (60 chars)
+2026-12-23 08:53:04.437051-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (61 chars)
+2026-12-23 08:53:04.437161-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (62 chars)
+2026-12-23 08:53:04.437248-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (63 chars)
+2026-12-23 08:53:04.437348-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (64 chars)
+2026-12-23 08:53:04.437425-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (65 chars)
+2026-12-23 08:53:04.437502-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (66 chars)
+2026-12-23 08:53:04.437592-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (67 chars)
+2026-12-23 08:53:04.437696-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (68 chars)
+2026-12-23 08:53:04.437794-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (69 chars)
+2026-12-23 08:53:04.437874-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (70 chars)
+2026-12-23 08:53:04.437958-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (71 chars)
+2026-12-23 08:53:04.438041-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (72 chars)
+2026-12-23 08:53:04.438126-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (73 chars)
+2026-12-23 08:53:04.438204-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (74 chars)
+2026-12-23 08:53:04.438278-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (75 chars)
+2026-12-23 08:53:04.438356-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (76 chars)
+2026-12-23 08:53:04.438431-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (77 chars)
+2026-12-23 08:53:04.438506-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (78 chars)
+2026-12-23 08:53:04.438591-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (79 chars)
+2026-12-23 08:53:04.438694-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (80 chars)
+2026-12-23 08:53:04.438796-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (81 chars)
+2026-12-23 08:53:04.438887-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (82 chars)
+2026-12-23 08:53:04.438971-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (83 chars)
+2026-12-23 08:53:04.439055-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (84 chars)
+2026-12-23 08:53:04.439161-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (85 chars)
+2026-12-23 08:53:04.439291-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (86 chars)
+2026-12-23 08:53:04.439370-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (87 chars)
+2026-12-23 08:53:04.439455-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (88 chars)
+2026-12-23 08:53:04.439538-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (89 chars)
+2026-12-23 08:53:04.439622-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (90 chars)
+2026-12-23 08:53:04.439736-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (91 chars)
+2026-12-23 08:53:04.439825-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (92 chars)
+2026-12-23 08:53:04.439911-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (93 chars)
+2026-12-23 08:53:04.439998-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (94 chars)
+2026-12-23 08:53:04.440092-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (95 chars)
+2026-12-23 08:53:04.440172-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (96 chars)
+2026-12-23 08:53:04.440263-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (97 chars)
+2026-12-23 08:53:04.440359-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (98 chars)
+2026-12-23 08:53:04.440485-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (22 chars)
+2026-12-23 08:53:04.440556-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (23 chars)
+2026-12-23 08:53:04.440625-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (24 chars)
+2026-12-23 08:53:04.440699-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (25 chars)
+2026-12-23 08:53:04.440764-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (26 chars)
+2026-12-23 08:53:04.440877-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (27 chars)
+2026-12-23 08:53:04.440962-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (28 chars)
+2026-12-23 08:53:04.441028-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (29 chars)
+2026-12-23 08:53:04.441092-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (30 chars)
+2026-12-23 08:53:04.441160-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (31 chars)
+2026-12-23 08:53:04.441236-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (32 chars)
+2026-12-23 08:53:04.441298-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (33 chars)
+2026-12-23 08:53:04.441371-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (34 chars)
+2026-12-23 08:53:04.441445-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (35 chars)
+2026-12-23 08:53:04.441511-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (36 chars)
+2026-12-23 08:53:04.441585-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (37 chars)
+2026-12-23 08:53:04.441646-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (38 chars)
+2026-12-23 08:53:04.441708-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (39 chars)
+2026-12-23 08:53:04.441779-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (40 chars)
+2026-12-23 08:53:04.441889-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (41 chars)
+2026-12-23 08:53:04.441972-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (42 chars)
+2026-12-23 08:53:04.442035-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (43 chars)
+2026-12-23 08:53:04.442135-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (44 chars)
+2026-12-23 08:53:04.442223-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (45 chars)
+2026-12-23 08:53:04.442304-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (46 chars)
+2026-12-23 08:53:04.442370-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (47 chars)
+2026-12-23 08:53:04.442433-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (48 chars)
+2026-12-23 08:53:04.442497-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (49 chars)
+2026-12-23 08:53:04.442575-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (50 chars)
+2026-12-23 08:53:04.442651-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (51 chars)
+2026-12-23 08:53:04.442719-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (52 chars)
+2026-12-23 08:53:04.442780-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (53 chars)
+2026-12-23 08:53:04.442871-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (54 chars)
+2026-12-23 08:53:04.442950-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (55 chars)
+2026-12-23 08:53:04.443018-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (56 chars)
+2026-12-23 08:53:04.443158-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (57 chars)
+2026-12-23 08:53:04.443225-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (58 chars)
+2026-12-23 08:53:04.443299-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (59 chars)
+2026-12-23 08:53:04.443373-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (60 chars)
+2026-12-23 08:53:04.443435-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (61 chars)
+2026-12-23 08:53:04.443499-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (62 chars)
+2026-12-23 08:53:04.443565-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (63 chars)
+2026-12-23 08:53:04.443626-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (64 chars)
+2026-12-23 08:53:04.443691-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (65 chars)
+2026-12-23 08:53:04.443752-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (66 chars)
+2026-12-23 08:53:04.443816-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (67 chars)
+2026-12-23 08:53:04.443895-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (68 chars)
+2026-12-23 08:53:04.443970-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (69 chars)
+2026-12-23 08:53:04.444033-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (70 chars)
+2026-12-23 08:53:04.444103-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (71 chars)
+2026-12-23 08:53:04.444168-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (72 chars)
+2026-12-23 08:53:04.444233-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (73 chars)
+2026-12-23 08:53:04.444302-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (74 chars)
+2026-12-23 08:53:04.444375-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (75 chars)
+2026-12-23 08:53:04.444444-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (76 chars)
+2026-12-23 08:53:04.444515-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (77 chars)
+2026-12-23 08:53:04.444586-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (78 chars)
+2026-12-23 08:53:04.444656-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (79 chars)
+2026-12-23 08:53:04.444725-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (80 chars)
+2026-12-23 08:53:04.444798-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (81 chars)
+2026-12-23 08:53:04.444871-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (82 chars)
+2026-12-23 08:53:04.444944-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (83 chars)
+2026-12-23 08:53:04.445025-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (84 chars)
+2026-12-23 08:53:04.445117-0700 Volocal[37160:21313008] [tool] [tool] malformed call dropped: "[nope(city=]"
+2026-12-23 08:53:04.445205-0700 Volocal[37160:21313008] [tool] [tool] malformed call dropped: "[nope(city=]"
+2026-12-23 08:53:04.445303-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (0 chars)
+2026-12-23 08:53:04.445374-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (1 chars)
+2026-12-23 08:53:04.445440-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (2 chars)
+2026-12-23 08:53:04.445598-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (3 chars)
+2026-12-23 08:53:04.445690-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (4 chars)
+2026-12-23 08:53:04.445819-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (5 chars)
+2026-12-23 08:53:04.445898-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (6 chars)
+2026-12-23 08:53:04.445988-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (7 chars)
+2026-12-23 08:53:04.446065-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (8 chars)
+2026-12-23 08:53:04.446149-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (9 chars)
+2026-12-23 08:53:04.446238-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (10 chars)
+2026-12-23 08:53:04.446308-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (11 chars)
+2026-12-23 08:53:04.446380-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (12 chars)
+2026-12-23 08:53:04.446445-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (13 chars)
+2026-12-23 08:53:04.446515-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (14 chars)
+2026-12-23 08:53:04.446595-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (15 chars)
+2026-12-23 08:53:04.446665-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (16 chars)
+2026-12-23 08:53:04.446734-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (17 chars)
+2026-12-23 08:53:04.446795-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (18 chars)
+2026-12-23 08:53:04.446874-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (19 chars)
+2026-12-23 08:53:04.446950-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (20 chars)
+2026-12-23 08:53:04.447026-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (21 chars)
+2026-12-23 08:53:04.447106-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (22 chars)
+2026-12-23 08:53:04.447182-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (23 chars)
+2026-12-23 08:53:04.447252-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (24 chars)
+2026-12-23 08:53:04.447323-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (25 chars)
+2026-12-23 08:53:04.447403-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (26 chars)
+2026-12-23 08:53:04.447485-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (27 chars)
+2026-12-23 08:53:04.447566-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (28 chars)
+2026-12-23 08:53:04.447639-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (29 chars)
+2026-12-23 08:53:04.447713-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (30 chars)
+2026-12-23 08:53:04.447783-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (31 chars)
+2026-12-23 08:53:04.447906-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (32 chars)
+2026-12-23 08:53:04.447999-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (33 chars)
+2026-12-23 08:53:04.448077-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (34 chars)
+2026-12-23 08:53:04.448153-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (35 chars)
+2026-12-23 08:53:04.448237-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (36 chars)
+2026-12-23 08:53:04.448310-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (37 chars)
+2026-12-23 08:53:04.448390-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (38 chars)
+2026-12-23 08:53:04.448501-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (39 chars)
+2026-12-23 08:53:04.448589-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (40 chars)
+2026-12-23 08:53:04.448689-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (41 chars)
+2026-12-23 08:53:04.448775-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (42 chars)
+2026-12-23 08:53:04.448860-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (43 chars)
+2026-12-23 08:53:04.448975-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (44 chars)
+2026-12-23 08:53:04.449074-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (45 chars)
+2026-12-23 08:53:04.449157-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (46 chars)
+2026-12-23 08:53:04.449261-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (47 chars)
+2026-12-23 08:53:04.449345-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (48 chars)
+2026-12-23 08:53:04.449429-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (49 chars)
+2026-12-23 08:53:04.449511-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (50 chars)
+2026-12-23 08:53:04.449598-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (51 chars)
+2026-12-23 08:53:04.449681-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (52 chars)
+2026-12-23 08:53:04.449770-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (53 chars)
+2026-12-23 08:53:04.449881-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (54 chars)
+2026-12-23 08:53:04.449998-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (55 chars)
+2026-12-23 08:53:04.450079-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (56 chars)
+2026-12-23 08:53:04.450168-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (57 chars)
+2026-12-23 08:53:04.450264-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (58 chars)
+2026-12-23 08:53:04.450350-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (59 chars)
+2026-12-23 08:53:04.450468-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (60 chars)
+2026-12-23 08:53:04.450564-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (61 chars)
+2026-12-23 08:53:04.450671-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (62 chars)
+2026-12-23 08:53:04.450780-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (63 chars)
+2026-12-23 08:53:04.450875-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (64 chars)
+2026-12-23 08:53:04.451005-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (65 chars)
+2026-12-23 08:53:04.451103-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (66 chars)
+2026-12-23 08:53:04.451212-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (67 chars)
+2026-12-23 08:53:04.451294-0700 Volocal[37160:21313008] [tool] [tool] malformed call dropped: "\nnope(city=\n"
+2026-12-23 08:53:04.451393-0700 Volocal[37160:21313008] [tool] [tool] malformed call dropped: "\nnope(city=\n"
+2026-12-23 08:53:04.451493-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (0 chars)
+2026-12-23 08:53:04.451563-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (1 chars)
+2026-12-23 08:53:04.451627-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (2 chars)
+2026-12-23 08:53:04.451695-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (3 chars)
+2026-12-23 08:53:04.451775-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (4 chars)
+2026-12-23 08:53:04.451850-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (5 chars)
+2026-12-23 08:53:04.451927-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (6 chars)
+2026-12-23 08:53:04.452019-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (7 chars)
+2026-12-23 08:53:04.452081-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (8 chars)
+2026-12-23 08:53:04.452144-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (9 chars)
+2026-12-23 08:53:04.452211-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (10 chars)
+2026-12-23 08:53:04.452278-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (11 chars)
+2026-12-23 08:53:04.452352-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (12 chars)
+2026-12-23 08:53:04.452426-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (13 chars)
+2026-12-23 08:53:04.452506-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (14 chars)
+2026-12-23 08:53:04.452576-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (15 chars)
+2026-12-23 08:53:04.452649-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (16 chars)
+2026-12-23 08:53:04.452751-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (17 chars)
+2026-12-23 08:53:04.452844-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (18 chars)
+2026-12-23 08:53:04.452941-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (19 chars)
+2026-12-23 08:53:04.453038-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (20 chars)
+2026-12-23 08:53:04.453138-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (21 chars)
+2026-12-23 08:53:04.453226-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (22 chars)
+2026-12-23 08:53:04.453322-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (23 chars)
+2026-12-23 08:53:04.453420-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (24 chars)
+2026-12-23 08:53:04.453512-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (25 chars)
+2026-12-23 08:53:04.453613-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (26 chars)
+2026-12-23 08:53:04.453696-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (27 chars)
+2026-12-23 08:53:04.453780-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (28 chars)
+2026-12-23 08:53:04.453858-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (29 chars)
+2026-12-23 08:53:04.453936-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (30 chars)
+2026-12-23 08:53:04.454046-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (31 chars)
+2026-12-23 08:53:04.454139-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (32 chars)
+2026-12-23 08:53:04.454219-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (33 chars)
+2026-12-23 08:53:04.454309-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (34 chars)
+2026-12-23 08:53:04.454385-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (35 chars)
+2026-12-23 08:53:04.454479-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (36 chars)
+2026-12-23 08:53:04.454574-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (37 chars)
+2026-12-23 08:53:04.454658-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (38 chars)
+2026-12-23 08:53:04.454730-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (39 chars)
+2026-12-23 08:53:04.454797-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (40 chars)
+2026-12-23 08:53:04.454878-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (41 chars)
+2026-12-23 08:53:04.454980-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (42 chars)
+2026-12-23 08:53:04.455090-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (43 chars)
+2026-12-23 08:53:04.455172-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (44 chars)
+2026-12-23 08:53:04.455250-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (45 chars)
+2026-12-23 08:53:04.455332-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (46 chars)
+2026-12-23 08:53:04.455412-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (47 chars)
+2026-12-23 08:53:04.455493-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (48 chars)
+2026-12-23 08:53:04.455581-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (49 chars)
+2026-12-23 08:53:04.455667-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (50 chars)
+2026-12-23 08:53:04.455746-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (51 chars)
+2026-12-23 08:53:04.455824-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (52 chars)
+2026-12-23 08:53:04.455912-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (53 chars)
+2026-12-23 08:53:04.455994-0700 Volocal[37160:21313008] [tool] [tool] malformed call dropped: ""
+2026-12-23 08:53:04.456069-0700 Volocal[37160:21313008] [tool] [tool] malformed call dropped: ""
+2026-12-23 08:53:04.456188-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (0 chars)
+2026-12-23 08:53:04.456281-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (1 chars)
+2026-12-23 08:53:04.456344-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (2 chars)
+2026-12-23 08:53:04.456416-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (3 chars)
+2026-12-23 08:53:04.456488-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (4 chars)
+2026-12-23 08:53:04.456542-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (5 chars)
+2026-12-23 08:53:04.456605-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (6 chars)
+2026-12-23 08:53:04.456674-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (7 chars)
+2026-12-23 08:53:04.456743-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (8 chars)
+2026-12-23 08:53:04.456812-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (9 chars)
+2026-12-23 08:53:04.456877-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (10 chars)
+2026-12-23 08:53:04.456953-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (11 chars)
+2026-12-23 08:53:04.457028-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (12 chars)
+2026-12-23 08:53:04.457084-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (13 chars)
+2026-12-23 08:53:04.457158-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (14 chars)
+2026-12-23 08:53:04.457223-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (15 chars)
+2026-12-23 08:53:04.457286-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (16 chars)
+2026-12-23 08:53:04.457355-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (17 chars)
+2026-12-23 08:53:04.457420-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (18 chars)
+2026-12-23 08:53:04.457481-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (19 chars)
+2026-12-23 08:53:04.457553-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (20 chars)
+2026-12-23 08:53:04.457621-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (21 chars)
+2026-12-23 08:53:04.457679-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (22 chars)
+2026-12-23 08:53:04.457753-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (23 chars)
+2026-12-23 08:53:04.457817-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (24 chars)
+2026-12-23 08:53:04.457887-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (25 chars)
+2026-12-23 08:53:04.457951-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (26 chars)
+2026-12-23 08:53:04.458028-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (27 chars)
+2026-12-23 08:53:04.458102-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (28 chars)
+2026-12-23 08:53:04.458175-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (29 chars)
+2026-12-23 08:53:04.458242-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (30 chars)
+2026-12-23 08:53:04.458313-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (31 chars)
+2026-12-23 08:53:04.458412-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (32 chars)
+2026-12-23 08:53:04.458512-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (33 chars)
+2026-12-23 08:53:04.458579-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (34 chars)
+2026-12-23 08:53:04.458650-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (35 chars)
+2026-12-23 08:53:04.458723-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (36 chars)
+2026-12-23 08:53:04.458791-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (37 chars)
+2026-12-23 08:53:04.458868-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (38 chars)
+2026-12-23 08:53:04.458936-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (39 chars)
+2026-12-23 08:53:04.459024-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (40 chars)
+2026-12-23 08:53:04.459094-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (41 chars)
+2026-12-23 08:53:04.459164-0700 Volocal[37160:21313008] [tool] [tool] unfinished call dropped (42 chars)
+Test Case '-[VolocalTests.ToolFormatTests testMalformedAndUnfinishedCallsAreNeverText]' passed (0.041 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testMarkupPathWritesLlamaResultsInTheIpythonRole]' started.
+Test Case '-[VolocalTests.ToolFormatTests testMarkupPathWritesLlamaResultsInTheIpythonRole]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testNormaliseNeverMergesToolResultsOrCallSteps]' started.
+Test Case '-[VolocalTests.ToolFormatTests testNormaliseNeverMergesToolResultsOrCallSteps]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testParsersGiveTheSameEventsAtEverySplitPoint]' started.
+Test Case '-[VolocalTests.ToolFormatTests testParsersGiveTheSameEventsAtEverySplitPoint]' passed (0.084 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testParsersReadCanonicalCallsIncludingParallelAndBodies]' started.
+Test Case '-[VolocalTests.ToolFormatTests testParsersReadCanonicalCallsIncludingParallelAndBodies]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testParsersReadRichArgumentsAndTypes]' started.
+Test Case '-[VolocalTests.ToolFormatTests testParsersReadRichArgumentsAndTypes]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testPresetsRenderCallsAndResultsAsTheFamilyWritesThem]' started.
+Test Case '-[VolocalTests.ToolFormatTests testPresetsRenderCallsAndResultsAsTheFamilyWritesThem]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testQwen35MatchesLlamaCpp]' started.
+Test Case '-[VolocalTests.ToolFormatTests testQwen35MatchesLlamaCpp]' passed (0.032 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testQwen3HermesMatchesLlamaCpp]' started.
+Test Case '-[VolocalTests.ToolFormatTests testQwen3HermesMatchesLlamaCpp]' passed (0.031 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testRegisteredToolWithBadArgumentsGivesAnInvalidArgumentsCall]' started.
+Test Case '-[VolocalTests.ToolFormatTests testRegisteredToolWithBadArgumentsGivesAnInvalidArgumentsCall]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testResolverPicksTheFamilyFromTemplateAndArchitecture]' started.
+Test Case '-[VolocalTests.ToolFormatTests testResolverPicksTheFamilyFromTemplateAndArchitecture]' passed (0.004 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testResultImagesMoveToTheNextUserMessageWhenTheFamilyCannotCarryThem]' started.
+Test Case '-[VolocalTests.ToolFormatTests testResultImagesMoveToTheNextUserMessageWhenTheFamilyCannotCarryThem]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testStepHistoryRoundTripsTheDecodedTextByteForByte]' started.
+Test Case '-[VolocalTests.ToolFormatTests testStepHistoryRoundTripsTheDecodedTextByteForByte]' passed (0.003 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testTextThatMerelyStartsLikeAnOpenerIsReleased]' started.
+Test Case '-[VolocalTests.ToolFormatTests testTextThatMerelyStartsLikeAnOpenerIsReleased]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testThinkingOnCallsFollowReasoningAndACallInsideReasoningEndsIt]' started.
+Test Case '-[VolocalTests.ToolFormatTests testThinkingOnCallsFollowReasoningAndACallInsideReasoningEndsIt]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testToolCallTextIsRenderedVerbatimAndOnce]' started.
+Test Case '-[VolocalTests.ToolFormatTests testToolCallTextIsRenderedVerbatimAndOnce]' passed (0.003 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testToolFormatOverrideIsPersistedPerModel]' started.
+Test Case '-[VolocalTests.ToolFormatTests testToolFormatOverrideIsPersistedPerModel]' passed (0.002 seconds).
+Test Suite 'ToolFormatTests' passed at 2026-12-23 08:53:04.637.
+	 Executed 35 tests, with 0 failures (0 unexpected) in 50.370 (50.382) seconds
+Test Suite 'VolocalTests.xctest' passed at 2026-12-23 08:53:04.637.
+	 Executed 35 tests, with 0 failures (0 unexpected) in 50.370 (50.382) seconds
+Test Suite 'Selected tests' passed at 2026-12-23 08:53:04.637.
+	 Executed 35 tests, with 0 failures (0 unexpected) in 50.370 (50.383) seconds
+2026-12-23 08:53:04.650517-0700 Volocal[37160:21313008] [camera] [camera] stop position=front mode=onRequest foreground=true permission=notDetermined
+2026-12-23 08:53:04.650698-0700 Volocal[37160:21313008] [General] CA Telemetry timedout after 20 seconds due to app launch has not reached all responsive milestones
+2026-12-23 08:53:04.650896-0700 Volocal[37160:21316821] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-23 08:53:04.963 xcodebuild[36848:21311692] [MT] IDETestOperationsObserverDebug: 52.725 elapsed -- Testing started completed.
+2026-12-23 08:53:04.963 xcodebuild[36848:21311692] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-23 08:53:04.963 xcodebuild[36848:21311692] [MT] IDETestOperationsObserverDebug: 52.725 sec, +52.725 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/build/DD-sim/Logs/Test/Test-Volocal-2026.12.23_08-52-07--0700.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

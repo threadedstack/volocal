@@ -111,7 +111,7 @@ final class ModelDownloader: ObservableObject {
          freeRaw: @escaping @Sendable () -> Int64 = { ModelFileStore.freeRaw() },
          sessionConfig: URLSessionConfiguration? = nil,
          tokenProvider: @escaping @Sendable () -> String? = { (try? Keychain.app.get(account: HFClient.tokenAccount)) ?? nil },
-         setIdleTimerDisabled: @escaping (Bool) -> Void = { UIApplication.shared.isIdleTimerDisabled = $0 },
+         setIdleTimerDisabled: @escaping (Bool) -> Void = { on in MainActor.assumeIsolated { SceneTracker.shared.keepAwake(on, for: .download) } },
          persistQueue: Bool = true,
          progressInterval: Duration = .milliseconds(800),
          retryDelay: @escaping (Int) -> Duration = { .seconds(2 * $0) },

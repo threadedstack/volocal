@@ -300,7 +300,7 @@ actor LlamaContext {
     private static var backendRefCount = 0
     private static let backendLock = NSLock()
 
-    private static func retainBackend() {
+    static func retainBackend() {
         backendLock.lock()
         defer { backendLock.unlock() }
         if backendRefCount == 0 {
@@ -309,7 +309,7 @@ actor LlamaContext {
         backendRefCount += 1
     }
 
-    private static func releaseBackend() {
+    static func releaseBackend() {
         backendLock.lock()
         defer { backendLock.unlock() }
         backendRefCount -= 1

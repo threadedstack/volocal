@@ -148,7 +148,7 @@ final class TimelineStoreTests: XCTestCase {
         let row = try XCTUnwrap(r.recordUser("remember the number 4417"))
         r.recordAssistant("Got it.", raw: nil, meta: TurnMeta())
         await r.flush()
-        try await r.store.putVector(kind: "turn", ref: String(row.seq), model: "m", vector: [0.5, -0.5, 0.25])
+        try await r.store.putVector(kind: "turn", ref: String(row.seq), model: "m", vector: [0.5, -0.5, 0.25], ts: row.ts, seq: row.seq)
         await r.refreshStats()
         XCTAssertEqual(r.stats.turns, 2)
         XCTAssertEqual(r.stats.vectors, 1)
