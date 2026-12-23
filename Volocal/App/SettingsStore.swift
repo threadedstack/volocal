@@ -141,7 +141,7 @@ struct AudioSettings: Codable, Equatable, Sendable {
     var bargeMargin = 0.15
     var bargeGraceMs = 1000.0
     /// Near-end speech detection and ducking (A02b): detection span, playback gain while ducked, hold before restoring.
-    var bargeNearEndMs = 100.0
+    var bargeNearEndMs = 50.0
     var bargeDuckGain = 0.1
     var bargeDuckHoldMs = 1200.0
 

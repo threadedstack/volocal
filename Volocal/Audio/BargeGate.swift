@@ -113,7 +113,7 @@ struct BargeGateConfig: Equatable {
     /// clear the aligned gate level over (>= 60% of its buckets, at least 3), so a voice is noticed ~100 ms after it
     /// starts instead of when the recogniser has three words. Short on purpose: over loud playback the voice
     /// processing lets a voice through only in fragments until the playback is ducked.
-    var nearEndMs = 100.0
+    var nearEndMs = 50.0
     /// Playback gain while near-end speech is heard (0...1): ducking gives the canceller and the recogniser a clean
     /// near-end signal while the word criterion confirms. Ramped down in `duckRampMs`, back up in `duckRestoreMs`.
     var duckGain: Float = 0.1
@@ -140,8 +140,8 @@ struct NearEndDetector: Equatable {
     private(set) var onsetAt: Double?
     private var lastNearEnd = 0.0
 
-    /// At least 60% of the span's buckets (and 3) are above the aligned gate level.
-    static func isNearEnd(above: Int, buckets: Int) -> Bool { above >= 3 && above * 5 >= buckets * 3 }
+    /// At least 60% of the span's buckets (and 2: 50 ms) are above the aligned gate level.
+    static func isNearEnd(above: Int, buckets: Int) -> Bool { above >= 2 && above * 5 >= buckets * 3 }
 
     mutating func reset() { ducked = false; onsetAt = nil; lastNearEnd = 0; duckedAt = 0 }
 

@@ -290,6 +290,28 @@ final class BargeGateTests: XCTestCase {
         XCTAssertTrue(NearEndDetector.isNearEnd(above: v.above, buckets: v.buckets), "a voice at 0.85 clears it")
     }
 
+    /// The mic is silent under playback (cancelled echo), then a voice arrives at 0.8: it must be noticed 50 ms in, so the
+    /// playback is ducked before the first word has gone by; one 25 ms spike is not speech.
+    func testVoiceOverSilentCancelledEchoIsNoticedAfter50ms() {
+        let cfg = BargeGateConfig()
+        XCTAssertEqual(cfg.nearEndMs, 50)
+        var out = PeakHoldRing(), mic = PeakHoldRing(), spike = PeakHoldRing()
+        for i in 0..<80 {
+            let t = 300.0 + Double(i) * 0.025
+            out.record(0.9, at: t)
+            mic.record(i >= 60 ? 0.8 : 0, at: t)       // voice from 301.5
+            spike.record(i == 60 ? 0.8 : 0, at: t)
+        }
+        func near(_ r: PeakHoldRing, _ now: Double) -> Bool {
+            let run = r.alignedRun(against: out, window: cfg.nearEndMs / 1000, hold: cfg.outputWindowMs / 1000, margin: cfg.margin, floor: cfg.inputFloor, at: now)
+            return NearEndDetector.isNearEnd(above: run.above, buckets: run.buckets)
+        }
+        XCTAssertFalse(near(mic, 301.5), "first bucket only")
+        XCTAssertTrue(near(mic, 301.55), "two buckets in: ducked")
+        XCTAssertFalse(near(spike, 301.55), "a single 25 ms spike is not speech")
+        XCTAssertFalse(near(spike, 301.6))
+    }
+
     func testEchoReturnLowersTheGateToTheMeasuredEchoAndRaisesItForALeak() {
         var est = EchoReturnEstimator(); let cfg = BargeGateConfig()
         XCTAssertNil(est.value)
