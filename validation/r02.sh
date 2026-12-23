@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# covers: Volocal/LLM/LLMRouter.swift Volocal/LLM/FallbackCoordinator.swift Volocal/LLM/LLMManager.swift Volocal/LLM/RemoteOpenAIProvider.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Pipeline/SentenceBuffer.swift Volocal/App/RouteStatus.swift scripts/sse-chaos-proxy.py
+# covers: Volocal/LLM/LLMRouter.swift Volocal/LLM/FallbackCoordinator.swift Volocal/LLM/LLMManager.swift Volocal/LLM/RemoteOpenAIProvider.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Pipeline/SentenceBuffer.swift Volocal/App/RouteStatus.swift scripts/sse-chaos-proxy.py scripts/mac-llm-server.sh
 # serial-audio
 # R02 on-device check (iPhone, Mac llama-server over the tailnet): the remote-preferred route and every fallback
 # reason of the R3-5 matrix, each its own turn with its own evidence line and the exact `[route] fallback reason=`:

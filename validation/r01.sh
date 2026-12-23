@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# covers: Volocal/LLM/RemoteOpenAIProvider.swift Volocal/LLM/SSEParser.swift Volocal/LLM/LLMManager.swift Volocal/Debug/HarnessCommands.swift
+# covers: Volocal/LLM/RemoteOpenAIProvider.swift Volocal/LLM/SSEParser.swift Volocal/LLM/LLMManager.swift Volocal/Debug/HarnessCommands.swift scripts/mac-llm-server.sh
 # serial-audio
 # R01 on-device validation: the app streams a real reply from the Mac llama-server over the tailnet (cleartext
 # http to 100.119.72.125), speaks it, and closes the socket when the turn is cancelled.
