@@ -12,6 +12,9 @@ enum PromptComposer {
     (1 to 3 concise sentences). Never use markdown, bullet points, asterisks, or emojis because your words \
     are spoken aloud.
     """
+    /// Added ahead of the mood instruction on a turn where tools are on offer (V04d), so a tool call may come first when one is
+    /// needed; the mood instruction itself stays last and unchanged.
+    static let toolNote = "\n\nIf a tool helps you answer, call it first, before any other text. After its result, start your reply with the mood tag as usual."
     /// Separator between persona and instruction (part of the protected suffix so the fitter never cuts it).
     static let separator = "\n\n"
 

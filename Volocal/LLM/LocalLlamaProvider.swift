@@ -173,6 +173,41 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private(set) var lastStopMatched: String?
     private(set) var lastPrompt = ""
 
+    // MARK: Native tool calling (V04d)
+
+    /// Tool format id chosen by the user for the loaded model ("" = from its template and architecture).
+    var toolFormatOverride = "" { didSet { toolFormatCache = nil } }
+    /// The day the conversation started (Llama 3 writes it in the system prompt; it must not move while the conversation goes on).
+    private var conversationStart = Date()
+    private var toolFormatCache: (key: String, format: any ToolFormat)?
+    /// The call markup of the step just emitted as `.toolCalls`, exactly as the model generated it.
+    private(set) var lastToolCallText: String?
+    /// What the last tool-enabled pass did (harness `tool_state`, tests).
+    struct ToolPassReport: Equatable {
+        var format = ""
+        /// The model's top first choice, and whether it was the call opener (nil when no first-position check ran).
+        var firstTop: String?
+        var firstWasCall: Bool?
+        var grammarArmed = false
+        var grammarTriggered = false
+        var calls = 0
+    }
+    private(set) var lastToolPass: ToolPassReport?
+
+    /// The format the loaded model's tool calls are written in (logged once per model: `[tool] format=`).
+    func toolFormat() -> any ToolFormat {
+        // A harness/test override wins; else the model's own record (Settings > Brain, `LocalModelStore.setToolFormat`).
+        let file = loadedPath.map { ($0 as NSString).lastPathComponent }
+        let stored = file.flatMap { f in LocalModelStore.shared.records.first { $0.fileName == f }?.toolFormat }
+        let override = toolFormatOverride.isEmpty ? stored : toolFormatOverride
+        let key = "\(loadedPath ?? "")|\(template.id)|\(override ?? "")"
+        if let c = toolFormatCache, c.key == key { return c.format }
+        let f = ToolFormatResolver.resolve(templateText: ggufMeta?.chatTemplate, arch: ggufMeta?.arch,
+                                           override: override, conversationStart: conversationStart)
+        toolFormatCache = (key, f)
+        return f
+    }
+
     init() {
         let nc = NotificationCenter.default
         observers.append(nc.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
@@ -404,7 +439,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     }
 
     /// New conversation: the history-window hint belongs to the old one.
-    func resetConversationState() { historyStart = 0; historyAnchor = nil }
+    func resetConversationState() { historyStart = 0; historyAnchor = nil; conversationStart = Date(); toolFormatCache = nil }
 
     func unloadModel() {
         NotificationCenter.default.post(name: .conversationSetupChanged, object: nil)
@@ -665,7 +700,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// A new call supersedes the previous one: the old stream is aborted and finishes without
     /// yielding another token, and the new stream only ever contains its own tokens.
     func streamResponse(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec]) -> AsyncThrowingStream<LLMEvent, Error> {
-        startStream(messages: messages, params: params, prefix: nil, prefillOnly: false)
+        startStream(messages: messages, params: params, tools: tools, prefix: nil, prefillOnly: false)
     }
 
     /// R02: answers the SAME reply from where another backend stopped. `prefix` is the clean text + accepted mood
@@ -673,7 +708,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// The prefix is never re-emitted. Throws `ContinuationError.unsupported` (before any token) when the template
     /// cannot place it; the router then restarts the reply instead.
     func streamContinuation(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec], prefix: String) -> AsyncThrowingStream<LLMEvent, Error> {
-        startStream(messages: messages, params: params, prefix: prefix, prefillOnly: false)
+        startStream(messages: messages, params: params, tools: tools, prefix: prefix, prefillOnly: false)
     }
 
     enum ContinuationError: Error, LocalizedError {
@@ -688,7 +723,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     func warm(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec] = [], prefix: String? = nil) {
         guard supportsHedge, !isGenerating else { return }
         warming = true
-        let s = startStream(messages: messages, params: params, prefix: prefix, prefillOnly: true)
+        let s = startStream(messages: messages, params: params, tools: tools, prefix: prefix, prefillOnly: true)
         warmWaiter = Task { @MainActor [weak self] in
             do { for try await _ in s {} } catch {}
             self?.warming = false
@@ -711,7 +746,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     }
     var supportsHedge: Bool { llamaContext?.supportsPrefixReuse == true && prefixReuseEnabled && !isInactive && !isBackgrounded }
 
-    private func startStream(messages: [ChatMessage], params: SamplingParams, prefix: String?, prefillOnly: Bool) -> AsyncThrowingStream<LLMEvent, Error> {
+    private func startStream(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec], prefix: String?, prefillOnly: Bool, decideOnly: Bool = false) -> AsyncThrowingStream<LLMEvent, Error> {
         turnSeq += 1
         let seq = turnSeq
         let previous = generationTask
@@ -728,7 +763,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 // ordering deterministic without blocking the caller).
                 await previous?.value
                 guard let self else { continuation.finish(); return }
-                await self.run(seq: seq, messages: messages, params: params, prefix: prefix, prefillOnly: prefillOnly, continuation: continuation)
+                await self.run(seq: seq, messages: messages, params: params, tools: tools, prefix: prefix, prefillOnly: prefillOnly, decideOnly: decideOnly, continuation: continuation)
             }
             generationTask = task
             continuation.onTermination = { [weak self] _ in
@@ -759,7 +794,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         #endif
     }
 
-    private func run(seq: UInt64, messages: [ChatMessage], params: SamplingParams, prefix: String? = nil, prefillOnly: Bool = false,
+    private func run(seq: UInt64, messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec] = [], prefix: String? = nil, prefillOnly: Bool = false, decideOnly: Bool = false,
                      continuation: AsyncThrowingStream<LLMEvent, Error>.Continuation) async {
         var failure: Error?
         defer { if let failure { continuation.finish(throwing: failure) } else { continuation.finish() } }
@@ -782,6 +817,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         lastStopMatched = nil
         lastThinkStripped = 0
         error = nil
+        if !prefillOnly { lastToolCallText = nil; lastToolPass = nil }
 
         // Fit the conversation to the window using the template's per-role framing (oldest history dropped,
         // persona tail truncated, never the protected suffix), then render the final prompt with the template.
@@ -807,6 +843,11 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 conversation = ImageHistory.collapseAll(conversation)
             }
         }
+        // Tools (V04d): the tool section and the history's calls and results are written in the model's own format. A history
+        // that holds tool steps needs the format even on a pass that offers no tools (after a final result).
+        let hasToolHistory = conversation.contains { $0.role == .tool || !$0.toolCalls.isEmpty || $0.toolCallText != nil }
+        let format: (any ToolFormat)? = (!tools.isEmpty || hasToolHistory) ? toolFormat() : nil
+        let tooling: ToolPrompt? = format.map { ToolPrompt(format: $0, tools: tools) }
         let imageCosts = await ctx.imageCosts(conversation.flatMap(\.images))
         func imageTokens(_ m: ChatMessage) -> Int { m.images.reduce(0) { $0 + (imageCosts[$1.id] ?? 258) } }
         var counts: [Int] = []
@@ -827,8 +868,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
         let prefixTokens = prefix == nil ? 0 : await ctx.tokenCount(prefix ?? "")
         let fit = await ctx.fitPrompt(
-            template.fitInput(persona: personaText, protectedSuffix: protectedSuffix, history: chat, thinking: thinking,
-                               imageTokens: { imageCosts[$0.id] ?? 258 }),
+            template.fitInput(persona: personaText, protectedSuffix: (tools.isEmpty ? "" : PromptComposer.toolNote) + protectedSuffix, history: chat, thinking: thinking,
+                               imageTokens: { imageCosts[$0.id] ?? 258 }, tooling: tooling),
             maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0) + prefixTokens)
         var rendered: [ChatMessage] = [ChatMessage(role: .system, content: fit.persona + fit.suffix)]
         for t in fit.turns {
@@ -839,14 +880,15 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             rendered.append(m)
         }
         let promptImages = rendered.flatMap(\.images)
-        var prompt = template.render(rendered, addGenerationPrompt: true, thinking: thinking)
+        var prompt = template.render(rendered, addGenerationPrompt: true, thinking: thinking, tooling: tooling)
         // M03: force the first mood tag. The assistant turn is opened with `[mood:` (R3-21 sentinel cut, after the
         // empty-think block where the template has one) and the model continues it. Thinking ON skips it (the
         // reasoning has to come first); a template that cannot place it disables it (`[tmpl] prefill disabled`).
         var prefillStub: String?
+        var firstPosition = false
         if let prefix {
             let withPrefix = template.render(rendered + [ChatMessage(role: .assistant, content: prefix)],
-                                             addGenerationPrompt: true, thinking: thinking, continueFinalAssistant: true)
+                                             addGenerationPrompt: true, thinking: thinking, continueFinalAssistant: true, tooling: tooling)
             // A template may trim the open turn's trailing whitespace; the model then simply starts with it.
             let placed = ChatTemplates.sanitize(prefix).trimmingCharacters(in: .whitespacesAndNewlines)
             guard withPrefix.hasSuffix(placed) || withPrefix.trimmingCharacters(in: .whitespacesAndNewlines).hasSuffix(placed) else {
@@ -856,10 +898,14 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 return
             }
             prompt = withPrefix
+        } else if moodPrefillActive, !tools.isEmpty, thinking == .off {
+            // First position of a tool-enabled pass (spec 4I): the prompt is prefilled as it is; the model's own top choice decides
+            // between a call and the mood tag once it is in (below). Nothing is generated and undone.
+            firstPosition = true
         } else if moodPrefillActive {
             if thinking == .off {
                 let withStub = template.render(rendered + [ChatMessage(role: .assistant, content: Self.moodPrefillStub)],
-                                               addGenerationPrompt: true, thinking: thinking, continueFinalAssistant: true)
+                                               addGenerationPrompt: true, thinking: thinking, continueFinalAssistant: true, tooling: tooling)
                 if withStub.hasSuffix(Self.moodPrefillStub) { prompt = withStub; prefillStub = Self.moodPrefillStub }
                 else { logger.warning("[mood] prefill disabled reason=template") }
             } else {
@@ -868,7 +914,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
         let addSpecial = template.addSpecial(forRendered: prompt)
         lastPrompt = prompt
-        let hints = ctx.supportsPrefixReuse || !prefixReuseEnabled ? PrefixHints() : Self.prefixHints(template: template, rendered: rendered, thinking: thinking)
+        let hints = ctx.supportsPrefixReuse || !prefixReuseEnabled ? PrefixHints() : Self.prefixHints(template: template, rendered: rendered, thinking: thinking, tooling: tooling)
         if fit.droppedTurns > 0 || fit.personaTruncated || fit.newestTurnTruncated || fit.suffixTruncated {
             logger.warning("[llm.prefill] truncated dropped_turns=\(fit.droppedTurns) persona_truncated=\(fit.personaTruncated) newest_truncated=\(fit.newestTurnTruncated) suffix_truncated=\(fit.suffixTruncated) tokens=\(fit.tokens) n_ctx=\(ctx.contextSize)")
         }
@@ -901,20 +947,49 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 if seq == turnSeq { isGenerating = false }
                 return
             }
+            if decideOnly, !stats.cancelled {
+                // Harness (`tool_decide`): the first-position decision of this prompt and nothing else.
+                var report = ToolPassReport()
+                if let format, !tools.isEmpty { _ = await decideFirstPosition(ctx: ctx, id: stats.id, format: format, report: &report) }
+                lastToolPass = report
+                await ctx.endGeneration(id: stats.id)
+                if seq == turnSeq { isGenerating = false }
+                return
+            }
             if !stats.cancelled {
                 // The prefilled stub is part of the reply as far as the consumer is concerned: the parser sees
                 // `[mood:` + what the model continues with.
                 if let stub = prefillStub { continuation.yield(.token(stub)); response += stub }
+                // Tools (V04d): the pass's parser, the lazy call grammar, and the first-position decision.
+                var toolPass: NativeToolPass?
+                var report = ToolPassReport()
+                if let format, !tools.isEmpty {
+                    toolPass = NativeToolPass(format: format, tools: tools, thinking: thinking)
+                    report.format = format.id
+                    let spec = await Task.detached { NativeToolCalling.grammarSpec(format: format, tools: tools) }.value
+                    if let spec { report.grammarArmed = await ctx.armToolGrammar(id: stats.id, spec) }
+                }
                 var decoder = Utf8StreamDecoder()
                 var pipe = OutputPipeline(stops: stops, startInsideThink: ThinkFilter.promptEndsInsideThink(prompt))
-                /// Decoder text -> stop matcher -> think filter -> consumer. Returns true when a stop string hit.
+                /// Decoder text -> stop matcher -> think filter -> tool parser -> consumer. Returns true when a stop string hit.
                 func emit(_ raw: String, flush: Bool = false) -> Bool {
-                    let out = pipe.feed(raw, flush: flush)
+                    var out = pipe.feed(raw, flush: flush)
+                    if toolPass != nil { out = toolPass!.feed(out) }
+                    if flush, toolPass != nil { out += toolPass!.finish() }
                     if !out.isEmpty {
                         if ttftMs == nil { ttftMs = (CFAbsoluteTimeGetCurrent() - turnStart) * 1000 }
                         continuation.yield(.token(out)); response += out
                     }
                     return pipe.stopped
+                }
+                if firstPosition, let format {
+                    let d = await decideFirstPosition(ctx: ctx, id: stats.id, format: format, report: &report)
+                    if d.isCall {
+                        // The model opens a call: any text both openers share (the compact format's `[`) belongs to the call.
+                        if !d.head.isEmpty { _ = emit(d.head) }
+                    } else if !d.head.isEmpty {
+                        continuation.yield(.token(d.head)); response += d.head
+                    }
                 }
                 var yielded = 0.0
                 while !Task.isCancelled, seq == turnSeq {
@@ -955,6 +1030,18 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                     if !stoppedByStopWord { _ = emit(decoder.flush(), flush: true) }
                 }
                 thinkTokensUsed = budget.think
+                if let toolPass, !Task.isCancelled, seq == turnSeq {
+                    if stoppedByStopWord { _ = emit("", flush: true) }   // a stop string ended the pass: release what the parser holds
+                    let st = await ctx.toolGrammarState
+                    report.grammarTriggered = st.triggered
+                    report.calls = toolPass.calls.count
+                    lastToolPass = report
+                    logger.info("[tool] pass format=\(report.format) first=\(report.firstTop.map { "\($0.debugDescription) call=\(report.firstWasCall == true)" } ?? "-") grammar=\(report.grammarArmed ? (st.triggered ? "triggered" : "armed") : "off") calls=\(toolPass.calls.count) dropped_after_call=\(toolPass.droppedAfterCall)")
+                    if !toolPass.calls.isEmpty {
+                        lastToolCallText = toolPass.rawCallText
+                        continuation.yield(.toolCalls(toolPass.calls))
+                    }
+                }
                 if seq == turnSeq {
                     lastThinkStripped = pipe.think.strippedChars
                     logger.info("[think] stripped chars=\(pipe.think.strippedChars) blocks=\(pipe.think.blocks)")
@@ -992,16 +1079,57 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
     }
 
+    /// What the model would do first on `messages` with `tools` on offer: write a call or the mood tag. Nothing is generated.
+    func decideFirstPosition(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec]) async -> ToolPassReport? {
+        let s = startStream(messages: messages, params: params, tools: tools, prefix: nil, prefillOnly: false, decideOnly: true)
+        do { for try await _ in s {} } catch { return nil }
+        return lastToolPass
+    }
+
+    /// The first position of a tool-enabled reply, decided by the model's own scores (spec 4I): its top choice is the format's
+    /// call opener -> the model writes the call (`isCall`); anything else -> `[mood:` is written for it, decoded into the context so
+    /// nothing is generated and undone. `head` is text already put into the context (for a call, only text both openers share).
+    private func decideFirstPosition(ctx: LlamaContext, id: UInt64, format: any ToolFormat,
+                                     report: inout ToolPassReport) async -> (isCall: Bool, head: String) {
+        let stub = Self.moodPrefillStub, opener = format.callOpener
+        guard let first = await ctx.topChoice(id: id) else { return (false, "") }
+        report.firstTop = first.piece
+        let shared = NativeToolCalling.sharedHead(opener, stub)
+        var head = ""
+        var rest = opener
+        if !shared.isEmpty, NativeToolCalling.startsCall(first.piece, opener: shared) {
+            // The first token cannot tell the call from the mood tag (`[`): write what they share, then ask again.
+            guard await ctx.injectText(id: id, shared) > 0 else { return (false, "") }
+            head = shared
+            rest = String(opener.dropFirst(shared.count))
+            guard let second = await ctx.topChoice(id: id) else { return (false, head) }
+            report.firstTop = first.piece + second.piece
+            if NativeToolCalling.startsCall(second.piece, opener: rest) { report.firstWasCall = true; logTop(report); return (true, head) }
+        } else if NativeToolCalling.startsCall(first.piece, opener: opener) {
+            report.firstWasCall = true; logTop(report); return (true, "")
+        }
+        let remaining = String(stub.dropFirst(head.count))
+        if await ctx.injectText(id: id, remaining) > 0 { head += remaining }
+        else { logger.warning("[mood] first-position stub not placed (no room)") }
+        report.firstWasCall = false
+        logTop(report)
+        return (false, head)
+    }
+
+    private func logTop(_ r: ToolPassReport) {
+        logger.info("[tool] first position top=\((r.firstTop ?? "").debugDescription) call=\(r.firstWasCall == true)")
+    }
+
     /// Rendered-text boundaries for the checkpoints (A07): everything before the FIRST user turn's content
     /// (persona + mood instruction = the system checkpoint) and before the LAST user turn's content (the
     /// clean-history checkpoint). Found by rendering with a marker in place of that user message, so the text is
     /// exactly what the real prompt contains. `LlamaContext` verifies each is a token-prefix of the prompt.
-    nonisolated static func prefixHints(template: ChatTemplate, rendered: [ChatMessage], thinking: ThinkingMode) -> PrefixHints {
+    nonisolated static func prefixHints(template: ChatTemplate, rendered: [ChatMessage], thinking: ThinkingMode, tooling: ToolPrompt? = nil) -> PrefixHints {
         let marker = "\u{E000}VLPREFIXMARK\u{E000}"
         func boundary(upTo i: Int) -> String? {
             var m = Array(rendered[0...i])
             m[i].content = marker
-            let text = template.render(m, addGenerationPrompt: false, thinking: thinking)
+            let text = template.render(m, addGenerationPrompt: false, thinking: thinking, tooling: tooling)
             guard let r = text.range(of: marker) else { return nil }
             return String(text[..<r.lowerBound])
         }
