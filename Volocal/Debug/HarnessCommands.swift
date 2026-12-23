@@ -28,7 +28,7 @@ enum HarnessCommands {
         HarnessCommandsMood.install(pipeline: pipeline)
         HarnessCommandsGallery.install()
         HarnessCommandsVision.install(pipeline: pipeline)
-        HarnessCommandsCamera.install()
+        HarnessCommandsCamera.install(pipeline: pipeline)
 
         // A06: generic settings access.
         h.register("set_setting") { args in
@@ -856,7 +856,7 @@ enum HarnessCommands {
             return ["wallS": wall, "pcmSamples": cap.pcm.count, "audioS": Double(cap.pcm.count) / sr, "chunks": cap.chunks.count,
                     "peak": peak, "clipped": clipped, "underruns": underruns.count, "starvations": a.starvations, "sentencePauses": a.sentencePauses, "worstPauseMs": a.worstPauseSeconds * 1000,
                     "firstAudioMs": ((cap.chunks.first?.t ?? t0) - t0) * 1000, "rateBusy": pipeline.ttsManager.rateBusy, "rateIdle": pipeline.ttsManager.rateIdle,
-                    "maxGapMs": (gaps.max() ?? 0) * 1000, "sumGapS": underruns.reduce(0, +), "sr": sr] as [String: Any]
+                    "maxGapMs": (gaps.max() ?? 0) * 1000, "gapsMs": gaps.map { max(0, $0) * 1000 }, "sumGapS": underruns.reduce(0, +), "sr": sr] as [String: Any]
         }
         h.registerState("tts") {
             let tts = pipeline.ttsManager

@@ -142,6 +142,7 @@ final class VoicePipeline: ObservableObject {
     var metrics: SystemMetrics?
 
     func configure(llmModelPath: String?, trusted: Bool = true) async {
+        if !followingCamera { followingCamera = true; continuousFrames.follow(SettingsStore.shared) }
         MemoryBudget.resetDeltas()
         MemoryBudget.bootSampler.start()
         defer {
@@ -188,6 +189,7 @@ final class VoicePipeline: ObservableObject {
         loadingStatus = nil
         isReady = true
     }
+    private var followingCamera = false
 
     /// The LLM path/trust the boot chose, kept for the Retry action.
     private var bootLLM: (path: String?, trusted: Bool) = (nil, true)
@@ -328,6 +330,7 @@ final class VoicePipeline: ObservableObject {
         endNearEnd(restoreMs: 0)   // nothing is playing any more: the next reply starts at full volume   // also drops every pending mood: an interrupted reply never changes the face afterwards
         if was {
             lastTurnEndMs = FileLogSink.monotonicMs()
+            continuousFrames.replyEnded()
             logger.info("[turn] end reason=interrupted cause=\(reason.rawValue) rev=\(tracker.revision)")
             interruptEvents.send(reason)
         }
@@ -535,6 +538,12 @@ final class VoicePipeline: ObservableObject {
     /// Images the next user turn carries (spec 4H); consumed by `handleUtterance`.
     var pendingImages: [VisionImage] = []
 
+    /// Continuous camera frames (V05): follows Settings > Camera; each user turn carries the frames since the last reply.
+    private(set) lazy var continuousFrames = ContinuousFrames(
+        local: llmManager.local,
+        llmMode: { SettingsStore.shared.llm.mode },
+        speechBusy: { [unowned self] in self.llmShouldYieldToSpeech() })
+
     /// `fromASR`: a real end-of-utterance. The echo guard (R3-10) may drop it; injected text bypasses it.
     private func handleUtterance(_ rawText: String, fromASR: Bool = false) {
         var text = rawText
@@ -579,7 +588,7 @@ final class VoicePipeline: ObservableObject {
 
         // An interrupted turn leaves its user message dangling: merge instead of stacking user messages.
         // Images attached for this turn (harness `attach_image`; camera modes, V04/V05) ride on the user message.
-        conversationHistory.appendUserMessage(text, images: pendingImages)
+        conversationHistory.appendUserMessage(text, images: pendingImages + continuousFrames.takeTurnFrames())
         pendingImages = []
         conversationHistory.releaseOlderImagePixels()
         currentTranscript = text
@@ -691,6 +700,7 @@ final class VoicePipeline: ObservableObject {
             // in the last segment's completion, whichever comes last.
             if tracker.generationEnded(revision: myRevision) != nil {
                 lastTurnEndMs = FileLogSink.monotonicMs()
+                continuousFrames.replyEnded()
                 logger.info("[turn] end reason=complete rev=\(myRevision)")
             } else {
                 // Serialized mode held the queued sentences back until the reply finished: start speaking now.
@@ -931,6 +941,7 @@ final class VoicePipeline: ObservableObject {
             speakingTask = nil
             if tracker.segmentFinished(revision: myRevision) != nil {
                 lastTurnEndMs = FileLogSink.monotonicMs()
+                continuousFrames.replyEnded()
                 logger.info("[turn] end reason=complete rev=\(myRevision)")
                 return
             }

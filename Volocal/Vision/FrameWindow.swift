@@ -1,0 +1,96 @@
+import Foundation
+
+/// The camera frames of the last 10 seconds (spec 4H "Continuous"), newest last. Bounded: frames older than
+/// `windowSeconds` and beyond `maxFrames` are dropped, so memory stays flat however fast frames arrive.
+struct FrameWindow: Sendable {
+    /// How far back a turn may look.
+    static let windowSeconds = 10.0
+    /// Image tokens one turn may spend on frames.
+    static let imageBudget = 1024
+    /// Hard cap on held frames (100 ms interval x 10 s = 100; 256 px RGB is ~150 KB each).
+    static let maxFrames = 120
+    /// Image tokens one 256 px frame takes (plus its begin/end tokens) before any has been measured.
+    static let defaultTokensPerFrame = 66
+
+    struct Entry: Sendable {
+        let image: VisionImage
+        var encoded = false
+    }
+
+    private(set) var entries: [Entry] = []
+
+    var count: Int { entries.count }
+    var images: [VisionImage] { entries.map(\.image) }
+
+    mutating func add(_ image: VisionImage, now: TimeInterval = ProcessInfo.processInfo.systemUptime) {
+        entries.append(Entry(image: image))
+        prune(now: now)
+    }
+
+    mutating func markEncoded(_ id: UUID) {
+        if let i = entries.lastIndex(where: { $0.image.id == id }) { entries[i].encoded = true }
+    }
+
+    func isEncoded(_ id: UUID) -> Bool { entries.first { $0.image.id == id }?.encoded ?? false }
+
+    mutating func prune(now: TimeInterval = ProcessInfo.processInfo.systemUptime) {
+        let oldest = now - Self.windowSeconds
+        if let first = entries.firstIndex(where: { $0.image.capturedAt >= oldest }) {
+            if first > 0 { entries.removeFirst(first) }
+        } else {
+            entries.removeAll()
+        }
+        if entries.count > Self.maxFrames { entries.removeFirst(entries.count - Self.maxFrames) }
+    }
+
+    mutating func clear() { entries.removeAll() }
+
+    /// Frames a turn carries: those captured since `since` (the previous reply's end; never older than the window),
+    /// at most `imageBudget / tokensPerFrame` of them, evenly spaced over what is available, oldest first, the newest
+    /// always included.
+    func select(since: TimeInterval, now: TimeInterval = ProcessInfo.processInfo.systemUptime, tokensPerFrame: Int) -> [VisionImage] {
+        Self.pick(entries.map(\.image), since: max(since, now - Self.windowSeconds), tokensPerFrame: tokensPerFrame)
+    }
+
+    static func pick(_ frames: [VisionImage], since: TimeInterval, tokensPerFrame: Int) -> [VisionImage] {
+        let avail = frames.filter { $0.capturedAt >= since }
+        guard !avail.isEmpty else { return [] }
+        let cap = max(1, imageBudget / max(1, tokensPerFrame))
+        let k = min(avail.count, cap)
+        if k == avail.count { return avail }
+        if k == 1 { return [avail[avail.count - 1]] }
+        return (0..<k).map { avail[Int((Double($0) * Double(avail.count - 1) / Double(k - 1)).rounded())] }
+    }
+}
+
+/// Counters of the continuous-frame pipeline (harness `frame_stats`): frames captured, encoded and dropped, and the
+/// time the vision encoder took per frame.
+struct FrameCounters: Sendable {
+    var captured = 0
+    var encoded = 0
+    var dropped = 0
+    var failed = 0
+}
+
+struct FrameStats: Sendable {
+    private(set) var counters = FrameCounters()
+    /// Encoder milliseconds of the last `maxSamples` frames.
+    private(set) var encodeMs: [Double] = []
+    static let maxSamples = 512
+
+    mutating func captured() { counters.captured += 1 }
+    mutating func dropped() { counters.dropped += 1 }
+    mutating func failed() { counters.failed += 1 }
+    mutating func encoded(ms: Double) {
+        counters.encoded += 1
+        encodeMs.append(ms)
+        if encodeMs.count > Self.maxSamples { encodeMs.removeFirst(encodeMs.count - Self.maxSamples) }
+    }
+
+    /// Percentile `p` (0...1) of `values`, nearest rank; 0 for none.
+    static func percentile(_ values: [Double], _ p: Double) -> Double {
+        guard !values.isEmpty else { return 0 }
+        let s = values.sorted()
+        return s[min(s.count - 1, max(0, Int((p * Double(s.count)).rounded(.up)) - 1))]
+    }
+}

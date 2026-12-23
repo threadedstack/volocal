@@ -4,7 +4,7 @@ import Foundation
 /// V03 harness commands: `camera`, `camera_state`, `camera_frame`, `camera_source`, `camera_permission`, and the `camera` state section.
 @MainActor
 enum HarnessCommandsCamera {
-    static func install() {
+    static func install(pipeline: VoicePipeline) {
         let h = Harness.shared
         let cam = CameraService.shared
         let store = SettingsStore.shared
@@ -72,6 +72,38 @@ enum HarnessCommandsCamera {
             let urls = names.map { $0.hasPrefix("/") ? URL(fileURLWithPath: $0) : visionDir.appendingPathComponent($0) }
             try cam.useFixtureFrames(urls, cycleMs: (args["cycleMs"] as? Int) ?? 0)
             return state()
+        }
+
+        // frame_stats {seconds?: 10}: frames captured / encoded / dropped over the next `seconds` (per second and in total),
+        // the encode time p50/p95, and what the last turn carried (frames, image tokens, ttft_ms).
+        h.register("frame_stats") { args in
+            let cf = pipeline.continuousFrames
+            let seconds = max(1, min(120, (args["seconds"] as? Int) ?? 10))
+            let start = cf.stats.counters
+            var perSecond: [[String: Int]] = []
+            var prev = start
+            for _ in 0..<seconds {
+                try await Task.sleep(for: .seconds(1))
+                let c = cf.stats.counters
+                perSecond.append(["captured": c.captured - prev.captured, "encoded": c.encoded - prev.encoded, "dropped": c.dropped - prev.dropped])
+                prev = c
+            }
+            let end = cf.stats.counters
+            let ms = Array(cf.stats.encodeMs.suffix(max(0, end.encoded - start.encoded)))
+            let local = pipeline.llmManager.local
+            var d: [String: Any] = [
+                "seconds": seconds, "intervalMs": cf.intervalMs, "active": cf.active, "llmMode": store.llm.mode.rawValue,
+                "captured": end.captured - start.captured, "encoded": end.encoded - start.encoded,
+                "dropped": end.dropped - start.dropped, "failed": end.failed - start.failed,
+                "capturedPerSec": Double(end.captured - start.captured) / Double(seconds),
+                "encodedPerSec": Double(end.encoded - start.encoded) / Double(seconds),
+                "droppedPerSec": Double(end.dropped - start.dropped) / Double(seconds),
+                "perSecond": perSecond, "encodeMsP50": FrameStats.percentile(ms, 0.5), "encodeMsP95": FrameStats.percentile(ms, 0.95),
+                "tokensPerFrame": cf.tokensPerFrame, "windowFrames": cf.window.count, "lastTurnTtftMs": local.lastTTFTms,
+                "sensorFps": cam.framesPerSec, "source": cam.fixtureNames == nil ? "sensor" : "files",
+            ]
+            if let t = cf.lastTurn { d["lastTurnFrames"] = t.frames; d["lastTurnTokens"] = t.tokens }
+            return d
         }
     }
 }

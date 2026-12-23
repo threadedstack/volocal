@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# V05 on-device validation: continuous frames ("video"). (1) frame-rate test: intervals 1000/500/200/100 ms, 10 s each with the real sensor
+# while listening -> captured/encoded/dropped per second + encode ms, then one turn per interval -> frames delivered + ttft; the
+# smallest interval with no drops is the default written into the spec. (2) conversation: red then blue fixture frames, "what changed in
+# front of you?" -> frames >= 2 and a reply naming red and blue. (3) speech: one long reply spoken while capture runs -> inter-segment gap
+# p95 <= 150 ms and no starvation. Evidence -> docs/ai/evidence/V05/ (V05/sim/ with VOLOCAL_TARGET=sim: development proof, CPU rates, fixture frames).
+# covers: Volocal/Vision Volocal/Pipeline/VoicePipeline.swift Volocal/Pipeline/SpeechPriority.swift Volocal/LLM/LocalLlamaProvider.swift
+# covers: Volocal/Debug/HarnessCommandsCamera.swift Volocal/Settings/CameraSettingsView.swift Volocal/App/SettingsStore.swift
+# serial-audio
+set -uo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
+D=scripts/device.sh
+SIM=0; [ "${VOLOCAL_TARGET:-device}" = sim ] && SIM=1
+EV="$ROOT/docs/ai/evidence/V05"; [ $SIM = 1 ] && EV="$EV/sim"
+mkdir -p "$EV"
+MMPROJ=mmproj-Qwen_Qwen3.5-2B-f16.gguf
+MMPROJ_LOCAL="${VOLOCAL_MMPROJ:-$HOME/.cache/volocal-mac/$MMPROJ}"
+MODEL=Qwen_Qwen3.5-2B-Q4_K_S.gguf
+fail=0
+ck() { python3 -I - "$1" "$2" "$3" <<'PY' || fail=1
+import json,sys
+d=json.load(open(sys.argv[1])); r=d.get("result",d)
+a=lambda t: (t or "").lower()
+ok=bool(eval(sys.argv[2]))
+print(("PASS " if ok else "FAIL ")+sys.argv[3]); sys.exit(0 if ok else 1)
+PY
+}
+c() { local n="$1"; shift; $D cmd "$@" > "$EV/$n.json" 2>&1; }
+
+$D deploy > "$EV/deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
+if [ $SIM = 1 ]; then
+  D_DATA="$(xcrun simctl get_app_container "$(scripts/sim.sh udid)" com.threadedstack.volocal data)"
+  [ -f "$D_DATA/Documents/models/$MODEL" ] || { mkdir -p "$D_DATA/Documents/models"; cp "${VOLOCAL_MODEL:-$HOME/.cache/volocal-mac/$MODEL}" "$D_DATA/Documents/models/$MODEL"; }
+  c 00-ready llm_swap '{"models":["default"]}' 180
+else
+  c 00-ready wait_ready '{"timeout":240}' 260
+fi
+for f in red-circle blue-square; do $D put "VolocalTests/Resources/vision/$f.png" "Documents/harness/vision/$f.png" > /dev/null; done
+if ! $D cmd vision_load "{\"on\":true,\"path\":\"models/$MMPROJ\"}" 120 > "$EV/01-vision.json" 2>&1; then
+  $D put "$MMPROJ_LOCAL" "Documents/models/$MMPROJ" > /dev/null
+  c 01-vision vision_load "{\"on\":true,\"path\":\"models/$MMPROJ\"}" 120
+fi
+ck "$EV/01-vision.json" 'r["loaded"]' "projector loaded"
+c 02-llm-local set_llm_mode '{"mode":"localOnly"}'
+c 03-camera-off camera '{"mode":"off"}'
+
+# --- 1. frame-rate test (real sensor; fixture frames in the Simulator)
+if [ $SIM = 1 ]; then c 10-source camera_source '{"files":["red-circle.png","blue-square.png"],"cycleMs":2000}'; SRC=fixture
+else c 10-source camera_source '{}'; c 10-perm camera_permission '{}'; SRC=sensor; fi
+FORCE='"force":true,'
+for ms in 1000 500 200 100; do
+  c "20-set-$ms" camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$ms}" 240
+  sleep 2
+  c "21-rate-$ms" frame_stats '{"seconds":10}' 40
+  ck "$EV/21-rate-$ms.json" 'r["captured"]>0 and r["encoded"]>0 and r["failed"]==0' "interval $ms ms: frames captured and encoded"
+  c "22-turn-$ms" inject_transcript '{"text":"What do you see in front of you?"}'
+  $D cmd wait_turn '{"timeout":240}' 260 > "$EV/23-reply-$ms.json" 2>&1 || { echo "FAIL turn at $ms ms"; fail=1; }
+  c "24-turnstats-$ms" frame_stats '{"seconds":1}' 10
+  ck "$EV/24-turnstats-$ms.json" 'r["lastTurnFrames"]>=1 and r["lastTurnTtftMs"]>0' "interval $ms ms: turn carried frames, ttft recorded"
+done
+python3 -I - "$EV" "$SRC" <<'PY' || fail=1
+import json,sys
+ev,src=sys.argv[1],sys.argv[2]
+rows=[]
+for ms in (1000,500,200,100):
+    r=json.load(open(f"{ev}/21-rate-{ms}.json")); r=r.get("result",r)
+    t=json.load(open(f"{ev}/24-turnstats-{ms}.json")); t=t.get("result",t)
+    rows.append({"intervalMs":ms,"captureFps":round(r["capturedPerSec"],2),"encodedFps":round(r["encodedPerSec"],2),"dropsPerSec":round(r["droppedPerSec"],2),
+                 "encodeMsP50":round(r["encodeMsP50"]),"encodeMsP95":round(r["encodeMsP95"]),"turnFrames":t["lastTurnFrames"],"turnTokens":t.get("lastTurnTokens"),"ttftMs":round(t["lastTurnTtftMs"])})
+ok=[x for x in rows if x["dropsPerSec"]==0]
+doc={"source":src,"rows":rows,"defaultIntervalMs":(min(ok,key=lambda x:x["intervalMs"])["intervalMs"] if ok else None)}
+json.dump(doc,open(f"{ev}/V05-rates.json","w"),indent=1)
+print("rates:",json.dumps(doc))
+PY
+CHOSEN=$(python3 -I -c "import json;print(json.load(open('$EV/V05-rates.json'))['defaultIntervalMs'] or 1000)")
+
+# --- 2. conversation: red then blue
+c 30-source camera_source '{"files":["red-circle.png","blue-square.png"],"cycleMs":2000}'
+c 31-reset reset_chat '{}'
+c 32-set camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$CHOSEN}" 240
+sleep 6
+c 33-turn inject_transcript '{"text":"What changed in front of you? Name the colors."}'
+$D cmd wait_turn '{"timeout":300}' 320 > "$EV/V05-turn.json" 2>&1 || { echo "FAIL conversation turn"; fail=1; }
+c 34-stats frame_stats '{"seconds":1}' 10
+ck "$EV/34-stats.json" 'r["lastTurnFrames"]>=2' "turn carried >= 2 frames"
+ck "$EV/V05-turn.json" '"red" in a(str(r)) and "blue" in a(str(r))' "reply names red and blue"
+$D logs app > /dev/null 2>&1; grep -h "\[vision\] turn frames" build/evidence/app.log > "$EV/V05-turn-log.txt" 2>/dev/null || true
+
+# --- 3. speech while capture runs (real audio: device only)
+if [ $SIM = 0 ]; then
+  c 40-source camera_source '{}'
+  c 41-speech tts_capture '{"llm":"Tell me a long story about a lighthouse keeper in at least eight sentences."}' 300
+  cp "$EV/41-speech.json" "$EV/V05-tts.json"
+  python3 -I - "$EV/V05-tts.json" <<'PY' || fail=1
+import json,sys
+d=json.load(open(sys.argv[1])); r=d.get("result",d)
+g=sorted(r.get("gapsMs",[])); p95=g[min(len(g)-1,int(len(g)*0.95))] if g else 0
+ok=r["chunks"]>0 and r["starvations"]==0 and p95<=150
+print(("PASS" if ok else "FAIL"),"speech while capturing: gap p95 %.0f ms (<=150), starvations %s"%(p95,r["starvations"])); sys.exit(0 if ok else 1)
+PY
+fi
+c 99-off camera '{"mode":"off"}'
+[ $fail = 0 ] && echo "V05 PASS" || echo "V05 FAIL"
+exit $fail
