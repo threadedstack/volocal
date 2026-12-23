@@ -281,7 +281,10 @@ final class LocalModelStore: ObservableObject {
     /// V04b: override (or with nil, clear) the model's native tool format; ids are `ToolFormatResolver.ids`.
     func setToolFormat(id: String, formatID: String?) {
         guard let i = records.firstIndex(where: { $0.id == id }) else { return }
-        if let f = formatID, !ToolFormatResolver.ids.contains(f) { return }
+        if let f = formatID, !ToolFormatResolver.ids.contains(f) {
+            logger.warning("[tool] unknown format override \"\(f)\" for \(id) ignored")
+            return
+        }
         records[i].toolFormat = formatID
         persist()
     }

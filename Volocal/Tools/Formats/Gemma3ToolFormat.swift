@@ -1,8 +1,11 @@
 import Foundation
 
-/// Gemma 3 has no tool tokens and its template no tool section. Google's documented convention is used: the model writes a
-/// fenced `tool_code` block with a Python-style call, and the result comes back as a fenced `tool_output` block in a user
-/// turn (the template folds the system prompt into the first user turn itself). One call per step.
+/// Gemma 3 has no tool tokens and its template no tool section. Google's own convention (google-gemini/gemma-cookbook,
+/// `Gemma/[Gemma_3]Function_Calling_with_HF.ipynb`; also Phil Schmid's Gemma 3 function-calling example): the instructions and
+/// the Python signatures of the available methods go in the system prompt (which the template folds into the first user turn),
+/// the model wraps a call in a fenced `tool_code` block (`convert(amount=200000.0, currency="USD", new_currency="EUR")`), and
+/// the app returns the result in a fenced `tool_output` block as the next user turn. One call per step. The Gemma 3 pages that
+/// documented this on ai.google.dev have been removed (Google now documents FunctionGemma and Gemma 4 formats instead).
 struct Gemma3ToolFormat: ToolFormat {
     var id: String { "gemma3" }
     var maxParallelCalls: Int { 1 }
@@ -13,11 +16,38 @@ struct Gemma3ToolFormat: ToolFormat {
 
     func systemBlock(_ tools: [ToolSpec]) -> String {
         guard !tools.isEmpty else { return "" }
-        return "You have access to functions. If you decide to invoke any of the function(s), you MUST put it in the format of\n"
-            + "```tool_code\nfunction_name(parameter_name=value, other_parameter=value)\n```\n"
-            + "You SHOULD NOT include any other text in the response if you call a function. Write values as Python literals: strings in double quotes, True, False, None, lists and dicts. "
-            + "The result comes back in a ```tool_output block; then answer the user.\n\n"
-            + "Functions:\n" + ToolFormats.toolsJSON(tools).joined(separator: "\n")
+        return "At each turn, if you decide to invoke any of the function(s), it should be wrapped with ```tool_code```. "
+            + "The python methods described below are imported and available, you can only use defined methods. "
+            + "The generated code should be readable and efficient. The response to a method will be wrapped in ```tool_output``` "
+            + "use it to call more tools or generate a helpful, friendly response. "
+            + "When using a ```tool_code``` think step by step why and how it should be used.\n\n"
+            + "The following Python methods are available:\n```python\n"
+            + tools.map(Self.signature).joined(separator: "\n\n") + "\n```"
+    }
+
+    /// `def name(a: str, b: int = None):` with a docstring listing the arguments.
+    static func signature(_ t: ToolSpec) -> String {
+        let fields = t.schema.nativeFields
+        let params = fields.map { "\($0.name): \(pyType($0.kind))" + ($0.required ? "" : " = None") }.joined(separator: ", ")
+        var s = "def \(t.name)(\(params)):\n  \"\"\"\(t.description)"
+        if !fields.isEmpty {
+            s += "\n\n  Args:\n" + fields.map { f in
+                "      \(f.name): " + (f.help.isEmpty ? pyType(f.kind) : f.help)
+                    + { if case .enum(let c) = f.kind { return " (one of " + c.joined(separator: ", ") + ")" } else { return "" } }()
+            }.joined(separator: "\n")
+        }
+        return s + "\n  \"\"\""
+    }
+
+    static func pyType(_ k: ToolField.Kind) -> String {
+        switch k {
+        case .string, .enum: return "str"
+        case .int: return "int"
+        case .number: return "float"
+        case .bool: return "bool"
+        case .array: return "list"
+        case .object: return "dict"
+        }
     }
 
     func renderCalls(_ calls: [ToolCall]) -> String {
@@ -36,9 +66,8 @@ struct Gemma3ToolFormat: ToolFormat {
     }
 
     func makeParser(tools: [ToolSpec], thinking: ThinkingMode) -> any ToolCallStreamParser {
-        BlockStreamParser(opener: callOpener, thinking: thinking,
-                          findCloser: BlockStreamParser.quoteAwareCloser("```", quotes: ["\"", "'"])) { inner in
-            ToolJSON.parsePyCalls(inner).map { $0.map { ToolCall.make(name: $0.name, args: $0.args, tools: tools) } }
+        BlockStreamParser(opener: callOpener, closer: "```", quotes: ["\"", "'"], thinking: thinking) { inner in
+            ToolFormats.pythonCalls(inner, tools: tools)
         }
     }
 }

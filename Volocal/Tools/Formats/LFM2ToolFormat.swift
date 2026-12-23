@@ -1,16 +1,22 @@
 import Foundation
 
-/// LFM2 / LFM2.5: `<|tool_call_start|>[name(arg="value"), ...]<|tool_call_end|>`, results in the `tool` role. The template
-/// renders the tool list but ignores `tool_calls`, so past calls go into the content as this text.
+/// LFM2 / LFM2.5: `<|tool_call_start|>[name(arg='value'), ...]<|tool_call_end|>`, results in the `tool` role.
+/// Source: LiquidAI's tool-use documentation (https://docs.liquid.ai/lfm/key-concepts/tool-use): Pythonic calls between
+/// `<|tool_call_start|>` and `<|tool_call_end|>`, results as `tool` role messages; and LFM2.5's own chat template
+/// (huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct, `chat_template.jinja`, `render_tool_calls` / `format_arg_value`), which writes
+/// strings in single quotes and containers as JSON. Older GGUF templates render the tool list but ignore `tool_calls`; then
+/// the calls go into the content as the same text. The parser accepts both quote styles (the docs show double quotes).
 struct LFM2ToolFormat: ToolFormat {
     var id: String { "lfm2" }
     var maxParallelCalls: Int { 4 }
     let templateRendersTools: Bool
-    var templateRendersCalls: Bool { false }
+    let templateRendersCalls: Bool
     var resultsCarryImages: Bool { false }
     var callOpener: String { "<|tool_call_start|>" }
 
-    init(templateRendersTools: Bool = true) { self.templateRendersTools = templateRendersTools }
+    init(templateRendersTools: Bool = true, templateRendersCalls: Bool = false) {
+        self.templateRendersTools = templateRendersTools; self.templateRendersCalls = templateRendersCalls
+    }
 
     func systemBlock(_ tools: [ToolSpec]) -> String {
         guard !tools.isEmpty else { return "" }
@@ -18,14 +24,14 @@ struct LFM2ToolFormat: ToolFormat {
     }
 
     func renderCalls(_ calls: [ToolCall]) -> String {
-        "<|tool_call_start|>[" + calls.map { ToolJSON.pyCall($0.name, $0.nativeArgs) }.joined(separator: ", ") + "]<|tool_call_end|>"
+        "<|tool_call_start|>[" + calls.map { ToolJSON.lfm2Call($0.name, $0.nativeArgs) }.joined(separator: ", ") + "]<|tool_call_end|>"
     }
 
     func renderResult(_ result: ToolResult) -> (role: ChatMessage.Role, text: String) { (.tool, ToolFormats.resultText(result)) }
 
     func grammar(_ tools: [ToolSpec]) -> String {
         guard !tools.isEmpty else { return "" }
-        var g = ToolGrammar(style: .python)
+        var g = ToolGrammar(style: .python, lfm2: true)
         let call = g.pythonCalls(tools)
         return g.render(root: ToolGrammar.lit("<|tool_call_start|>[") + " " + call
             + (maxParallelCalls > 1 ? " (" + ToolGrammar.lit(", ") + " " + call + "){0,\(maxParallelCalls - 1)} " : " ")
@@ -33,9 +39,9 @@ struct LFM2ToolFormat: ToolFormat {
     }
 
     func makeParser(tools: [ToolSpec], thinking: ThinkingMode) -> any ToolCallStreamParser {
-        BlockStreamParser(opener: callOpener, thinking: thinking,
-                          findCloser: BlockStreamParser.quoteAwareCloser("<|tool_call_end|>", quotes: ["\"", "'"])) { inner in
-            ToolJSON.parsePyCalls(inner).map { $0.map { ToolCall.make(name: $0.name, args: $0.args, tools: tools) } }
+        BlockStreamParser(opener: callOpener, closer: "<|tool_call_end|>", quotes: ["\"", "'"], thinking: thinking) { inner in
+            // The block is `[call, call]`.
+            ToolFormats.pythonCalls(inner, tools: tools)
         }
     }
 }

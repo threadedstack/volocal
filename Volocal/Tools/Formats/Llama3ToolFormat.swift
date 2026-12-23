@@ -10,12 +10,23 @@ struct Llama3ToolFormat: ToolFormat {
     let templateRendersCalls: Bool
     var resultsCarryImages: Bool { false }
     var callOpener: String { "{" }
+    /// The date the template writes in the system prompt (`Today Date:`). It is the conversation's own date, fixed when the
+    /// conversation starts, so the rendered prompt (and its cached prefix) stays byte-stable for the whole conversation.
+    let date: String
     var templateKwargs: [ToolArg] {
-        [ToolArg(key: "tools_in_user_message", value: .bool(false)), ToolArg(key: "date_string", value: .string("26 Jul 2024"))]
+        [ToolArg(key: "tools_in_user_message", value: .bool(false)), ToolArg(key: "date_string", value: .string(date))]
     }
 
-    init(templateRendersTools: Bool = true, templateRendersCalls: Bool = true) {
-        self.templateRendersTools = templateRendersTools; self.templateRendersCalls = templateRendersCalls
+    init(templateRendersTools: Bool = true, templateRendersCalls: Bool = true, date: String = Llama3ToolFormat.dateString()) {
+        self.templateRendersTools = templateRendersTools; self.templateRendersCalls = templateRendersCalls; self.date = date
+    }
+
+    /// `26 Jul 2024`: the template's own `strftime_now("%d %b %Y")` form (English, UTC-independent: the device's calendar day).
+    static func dateString(_ d: Date = Date()) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "dd MMM yyyy"
+        return f.string(from: d)
     }
 
     func systemBlock(_ tools: [ToolSpec]) -> String {
@@ -60,6 +71,10 @@ struct Llama3ToolFormat: ToolFormat {
     }
 
     func makeParser(tools: [ToolSpec], thinking: ThinkingMode) -> any ToolCallStreamParser {
-        LlamaJSONStreamParser(tools: tools)
+        BlockStreamParser(thinking: thinking, matchOpener: BlockStreamParser.llamaOpener(tools: tools),
+                          findCloser: { BlockStreamParser.objectCloser($0) },
+                          fallbackCloser: { BlockStreamParser.objectCloser($0, stringAware: false) }) { inner in
+            LlamaCalls.parse("{" + inner + "}", tools: tools).map { [$0] }
+        }
     }
 }

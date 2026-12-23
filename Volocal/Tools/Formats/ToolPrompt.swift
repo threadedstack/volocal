@@ -10,6 +10,9 @@ struct ToolPrompt: Sendable {
 
     init(format: any ToolFormat, tools: [ToolSpec]) { self.format = format; self.tools = tools }
 
+    /// The role name results carry in the markup path: Llama 3 writes tool output in the `ipython` role.
+    var toolRoleName: String { format.id == "llama3" ? "ipython" : "tool" }
+
     /// Template path: `tools` for the Jinja context.
     var jinjaTools: Value { .array(format.templateTools(tools).map(\.jinja)) }
     var jinjaKwargs: [String: Value] { Dictionary(format.templateKwargs.map { ($0.key, $0.value.jinja) }, uniquingKeysWith: { $1 }) }
@@ -27,7 +30,7 @@ struct ToolPrompt: Sendable {
                 for c in m.toolCalls { names[c.id] = c.name }
                 var a = m
                 if let raw = m.toolCallText { a.content = m.content + raw }
-                else { let calls = format.renderCalls(m.toolCalls); a.content = m.content.isEmpty ? calls : m.content + "\n\n" + calls }
+                else { a.content = ToolFormats.joinCalls(m.content, format.renderCalls(m.toolCalls), formatID: format.id) }
                 a.toolCalls = []; a.toolCallText = nil
                 out.append(a); lastWasResult = false
             case .tool:

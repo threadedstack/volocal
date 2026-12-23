@@ -53,15 +53,19 @@ struct Qwen35ToolFormat: ToolFormat {
     }
 
     func makeParser(tools: [ToolSpec], thinking: ThinkingMode) -> any ToolCallStreamParser {
-        BlockStreamParser(opener: callOpener, thinking: thinking, findCloser: BlockStreamParser.plainCloser("</tool_call>")) { inner in
+        BlockStreamParser(opener: callOpener, closer: "</tool_call>", thinking: thinking) { inner in
             Self.parse(inner, tools: tools).map { [$0] }
         }
     }
 
-    /// `<function=name>` + `<parameter=key>value</parameter>`... + `</function>`.
+    /// `<function=name>` + `<parameter=key>value</parameter>`... + `</function>`. A registered tool whose call is malformed or
+    /// whose values do not fit the declared kinds gives a call with `invalidArguments`; anything else malformed gives nil.
     static func parse(_ inner: String, tools: [ToolSpec]) -> ToolCall? {
+        func broken(_ reason: String) -> ToolCall? {
+            ToolFormats.salvageName(inner, tools: tools).map { ToolFormats.invalid(name: $0, reason: reason, raw: inner) }
+        }
         var s = Substring(inner.drop { $0.isWhitespace })
-        guard s.hasPrefix("<function="), let gt = s.firstIndex(of: ">") else { return nil }
+        guard s.hasPrefix("<function="), let gt = s.firstIndex(of: ">") else { return broken("the call is not in the <function=...> format") }
         let name = String(s[s.index(s.startIndex, offsetBy: 10)..<gt])
         guard !name.isEmpty else { return nil }
         s = s[s.index(after: gt)...]
@@ -69,17 +73,20 @@ struct Qwen35ToolFormat: ToolFormat {
         while true {
             s = s.drop { $0.isWhitespace }
             if s.hasPrefix("</function>") { s = s.dropFirst(11); break }
-            guard s.hasPrefix("<parameter="), let g2 = s.firstIndex(of: ">") else { return nil }
+            guard s.hasPrefix("<parameter="), let g2 = s.firstIndex(of: ">") else { return broken("a parameter is malformed") }
             let key = String(s[s.index(s.startIndex, offsetBy: 11)..<g2])
             let rest = s[s.index(after: g2)...]
-            guard let close = rest.range(of: "</parameter>") else { return nil }
+            guard let close = rest.range(of: "</parameter>") else { return broken("parameter \(key) is not closed") }
             var v = String(rest[..<close.lowerBound])
             if v.hasPrefix("\n") { v.removeFirst() }
             if v.hasSuffix("\n") { v.removeLast() }
-            args.append(ToolArg(key: key, value: ToolFormats.typed(v, as: ToolFormats.kind(of: key, in: name, tools))))
+            guard let typed = ToolFormats.typed(v, as: ToolFormats.kind(of: key, in: name, tools)) else {
+                return ToolFormats.invalid(name: name, reason: "\(key): the value \(ToolJSON.quote(String(v.prefix(60)))) does not fit the declared type", raw: inner)
+            }
+            args.append(ToolArg(key: key, value: typed))
             s = rest[close.upperBound...]
         }
-        guard s.allSatisfy(\.isWhitespace) else { return nil }
-        return ToolCall.make(name: name, args: args, tools: tools)
+        guard s.allSatisfy(\.isWhitespace) else { return broken("text after </function>") }
+        return ToolCall.make(name: name, args: args, tools: tools, raw: inner)
     }
 }

@@ -190,6 +190,25 @@ enum ToolJSON {
 
     // MARK: Python literals (LFM2, Gemma 3)
 
+    /// LFM2.5's own rendering of an argument value (its chat template's `format_arg_value`): strings in single quotes,
+    /// containers as JSON, everything else as Python `str()`.
+    static func lfm2Literal(_ v: ToolValue) -> String {
+        switch v {
+        case .string(let s):
+            return "'" + s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
+                .replacingOccurrences(of: "\n", with: "\\n").replacingOccurrences(of: "\r", with: "\\r") + "'"
+        case .array, .object: return dumps(v)
+        case .null: return "None"
+        case .bool(let b): return b ? "True" : "False"
+        case .int(let i): return String(i)
+        case .number(let d): return number(d)
+        }
+    }
+
+    static func lfm2Call(_ name: String, _ args: [ToolArg]) -> String {
+        name + "(" + args.map { $0.key + "=" + lfm2Literal($0.value) }.joined(separator: ", ") + ")"
+    }
+
     /// A Python string literal with double quotes.
     static func pyQuote(_ s: String) -> String {
         var o = "\""
@@ -343,13 +362,18 @@ extension ToolCall {
     /// The arguments as the model writes them: the written ones, then `body` when the call has one.
     var nativeArgs: [ToolArg] { args + (body.map { [ToolArg(key: "body", value: .string($0))] } ?? []) }
 
-    /// A call from parsed arguments: a `body` argument of a tool that has one becomes `body`.
-    static func make(name: String, args: [ToolArg], tools: [ToolSpec], id: String? = nil) -> ToolCall {
+    /// A call from parsed arguments: a `body` argument of a tool that has one becomes `body`. Arguments that do not fit the
+    /// registered tool's schema give a call with `invalidArguments` (never a silently mistyped call).
+    static func make(name: String, args: [ToolArg], tools: [ToolSpec], id: String? = nil, raw: String? = nil) -> ToolCall {
         var args = args
         var body: String?
-        if let spec = tools.first(where: { $0.name == name }), spec.schema.hasBody,
-           let i = args.firstIndex(where: { $0.key == "body" }), case .string(let s) = args[i].value {
-            body = s; args.remove(at: i)
+        if let spec = tools.first(where: { $0.name == name }) {
+            if let p = ToolFormats.problem(args, tool: spec) {
+                return ToolFormats.invalid(name: name, reason: p, raw: raw ?? ToolJSON.dumps(args), id: id)
+            }
+            if spec.schema.hasBody, let i = args.firstIndex(where: { $0.key == "body" }), case .string(let s) = args[i].value {
+                body = s; args.remove(at: i)
+            }
         }
         guard let id else { return ToolCall(name: name, args: args, body: body) }
         return ToolCall(id: id, name: name, args: args, body: body)

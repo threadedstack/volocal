@@ -44,9 +44,8 @@ struct HermesToolFormat: ToolFormat {
     }
 
     func makeParser(tools: [ToolSpec], thinking: ThinkingMode) -> any ToolCallStreamParser {
-        BlockStreamParser(opener: callOpener, thinking: thinking,
-                          findCloser: BlockStreamParser.quoteAwareCloser("</tool_call>", quotes: ["\""])) { inner in
-            LlamaJSONStreamParser.parseCall(inner.trimmingCharacters(in: .whitespacesAndNewlines), tools: tools).map { [$0] }
+        BlockStreamParser(opener: callOpener, closer: "</tool_call>", quotes: ["\""], thinking: thinking) { inner in
+            LlamaCalls.parse(inner.trimmingCharacters(in: .whitespacesAndNewlines), tools: tools).map { [$0] }
         }
     }
 }

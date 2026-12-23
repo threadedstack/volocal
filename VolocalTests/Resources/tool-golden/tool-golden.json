@@ -1,6 +1,152 @@
 {
  "_comment": "Rendered by llama.cpp (llama-server --jinja, /apply-template) with each family's real chat template; regenerate with scripts/make-tool-golden.py. BOS replaced by the family's real one.",
  "qwen35": {
+  "spoken": {
+   "request": {
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are Volo, a friendly voice companion."
+     },
+     {
+      "role": "user",
+      "content": "What is the weather in Paris, and run a snippet."
+     },
+     {
+      "role": "assistant",
+      "content": "Let me check.",
+      "tool_calls": [
+       {
+        "id": "c1",
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "arguments": "{\"city\": \"Paris\", \"units\": \"metric\", \"days\": 2}"
+        }
+       },
+       {
+        "id": "c2",
+        "type": "function",
+        "function": {
+         "name": "run_code",
+         "arguments": "{\"lang\": \"python\", \"body\": \"print(\\\"hi\\\")\\nx = [1, 2]\\nif x: print('</div> <b>')\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "c1",
+      "content": "Paris: 18C sunny"
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "c2",
+      "content": "hi\n[1, 2]\n<b>done</b>"
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "get_weather",
+       "description": "Get the weather for a city (Zürich, café ✓).",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "city": {
+          "type": "string",
+          "description": "City name"
+         },
+         "units": {
+          "type": "string",
+          "enum": [
+           "metric",
+           "imperial"
+          ]
+         },
+         "days": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "city"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "description": "Run a code snippet.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "lang": {
+          "type": "string"
+         },
+         "body": {
+          "type": "string",
+          "description": "The code."
+         }
+        },
+        "required": [
+         "lang",
+         "body"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "rich",
+       "description": "Takes structured arguments.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "opts": {
+          "type": "object",
+          "properties": {
+           "k": {
+            "type": "integer"
+           },
+           "z": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "k"
+          ]
+         },
+         "ratio": {
+          "type": "number"
+         },
+         "flag": {
+          "type": "boolean"
+         },
+         "note": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "tags",
+         "note"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "prompt": "<|im_start|>system\n# Tools\n\nYou have access to the following functions:\n\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the weather for a city (Zürich, café ✓).\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}, \"units\": {\"type\": \"string\", \"enum\": [\"metric\", \"imperial\"]}, \"days\": {\"type\": \"integer\"}}, \"required\": [\"city\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"run_code\", \"description\": \"Run a code snippet.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"lang\": {\"type\": \"string\"}, \"body\": {\"type\": \"string\", \"description\": \"The code.\"}}, \"required\": [\"lang\", \"body\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"rich\", \"description\": \"Takes structured arguments.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"opts\": {\"type\": \"object\", \"properties\": {\"k\": {\"type\": \"integer\"}, \"z\": {\"type\": \"boolean\"}}, \"required\": [\"k\"]}, \"ratio\": {\"type\": \"number\"}, \"flag\": {\"type\": \"boolean\"}, \"note\": {\"type\": \"string\"}}, \"required\": [\"tags\", \"note\"]}}}\n</tools>\n\nIf you choose to call a function ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nThis is the value for the second parameter\nthat can span\nmultiple lines\n</parameter>\n</function>\n</tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n</IMPORTANT>\n\nYou are Volo, a friendly voice companion.<|im_end|>\n<|im_start|>user\nWhat is the weather in Paris, and run a snippet.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\nLet me check.\n\n<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n<parameter=units>\nmetric\n</parameter>\n<parameter=days>\n2\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=run_code>\n<parameter=lang>\npython\n</parameter>\n<parameter=body>\nprint(\"hi\")\nx = [1, 2]\nif x: print('</div> <b>')\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\nParis: 18C sunny\n</tool_response>\n<tool_response>\nhi\n[1, 2]\n<b>done</b>\n</tool_response><|im_end|>\n<|im_start|>assistant\n<think>\n"
+  },
   "first": {
    "request": {
     "messages": [
@@ -548,6 +694,152 @@
    },
    "prompt": "<|im_start|>system\n# Tools\n\nYou have access to the following functions:\n\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the weather for a city (Zürich, café ✓).\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}, \"units\": {\"type\": \"string\", \"enum\": [\"metric\", \"imperial\"]}, \"days\": {\"type\": \"integer\"}}, \"required\": [\"city\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"run_code\", \"description\": \"Run a code snippet.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"lang\": {\"type\": \"string\"}, \"body\": {\"type\": \"string\", \"description\": \"The code.\"}}, \"required\": [\"lang\", \"body\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"rich\", \"description\": \"Takes structured arguments.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"opts\": {\"type\": \"object\", \"properties\": {\"k\": {\"type\": \"integer\"}, \"z\": {\"type\": \"boolean\"}}, \"required\": [\"k\"]}, \"ratio\": {\"type\": \"number\"}, \"flag\": {\"type\": \"boolean\"}, \"note\": {\"type\": \"string\"}}, \"required\": [\"tags\", \"note\"]}}}\n</tools>\n\nIf you choose to call a function ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nThis is the value for the second parameter\nthat can span\nmultiple lines\n</parameter>\n</function>\n</tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n</IMPORTANT>\n\nYou are Volo, a friendly voice companion.<|im_end|>\n<|im_start|>user\nWhat is the weather in Paris, and run a snippet.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n<tool_call>\n<function=rich>\n<parameter=tags>\n[\"a\", \"b c\"]\n</parameter>\n<parameter=opts>\n{\"k\": 1, \"z\": true}\n</parameter>\n<parameter=ratio>\n2.0\n</parameter>\n<parameter=flag>\nFalse\n</parameter>\n<parameter=note>\ncafé ✓ \"quoted\" \\ back\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\nok\n</tool_response><|im_end|>\n<|im_start|>assistant\n<think>\n"
   },
+  "images": {
+   "request": {
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are Volo, a friendly voice companion."
+     },
+     {
+      "role": "user",
+      "content": "What is the weather in Paris, and run a snippet."
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "id": "c1",
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "arguments": "{\"city\": \"Paris\", \"units\": \"metric\", \"days\": 2}"
+        }
+       },
+       {
+        "id": "c2",
+        "type": "function",
+        "function": {
+         "name": "run_code",
+         "arguments": "{\"lang\": \"python\", \"body\": \"print(\\\"hi\\\")\\nx = [1, 2]\\nif x: print('</div> <b>')\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "c1",
+      "content": "{{MEDIA}}Paris: 18C sunny"
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "c2",
+      "content": "hi\n[1, 2]\n<b>done</b>"
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "get_weather",
+       "description": "Get the weather for a city (Zürich, café ✓).",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "city": {
+          "type": "string",
+          "description": "City name"
+         },
+         "units": {
+          "type": "string",
+          "enum": [
+           "metric",
+           "imperial"
+          ]
+         },
+         "days": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "city"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "description": "Run a code snippet.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "lang": {
+          "type": "string"
+         },
+         "body": {
+          "type": "string",
+          "description": "The code."
+         }
+        },
+        "required": [
+         "lang",
+         "body"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "rich",
+       "description": "Takes structured arguments.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "opts": {
+          "type": "object",
+          "properties": {
+           "k": {
+            "type": "integer"
+           },
+           "z": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "k"
+          ]
+         },
+         "ratio": {
+          "type": "number"
+         },
+         "flag": {
+          "type": "boolean"
+         },
+         "note": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "tags",
+         "note"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "prompt": "<|im_start|>system\n# Tools\n\nYou have access to the following functions:\n\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the weather for a city (Zürich, café ✓).\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}, \"units\": {\"type\": \"string\", \"enum\": [\"metric\", \"imperial\"]}, \"days\": {\"type\": \"integer\"}}, \"required\": [\"city\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"run_code\", \"description\": \"Run a code snippet.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"lang\": {\"type\": \"string\"}, \"body\": {\"type\": \"string\", \"description\": \"The code.\"}}, \"required\": [\"lang\", \"body\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"rich\", \"description\": \"Takes structured arguments.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"opts\": {\"type\": \"object\", \"properties\": {\"k\": {\"type\": \"integer\"}, \"z\": {\"type\": \"boolean\"}}, \"required\": [\"k\"]}, \"ratio\": {\"type\": \"number\"}, \"flag\": {\"type\": \"boolean\"}, \"note\": {\"type\": \"string\"}}, \"required\": [\"tags\", \"note\"]}}}\n</tools>\n\nIf you choose to call a function ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nThis is the value for the second parameter\nthat can span\nmultiple lines\n</parameter>\n</function>\n</tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n</IMPORTANT>\n\nYou are Volo, a friendly voice companion.<|im_end|>\n<|im_start|>user\nWhat is the weather in Paris, and run a snippet.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n<parameter=units>\nmetric\n</parameter>\n<parameter=days>\n2\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=run_code>\n<parameter=lang>\npython\n</parameter>\n<parameter=body>\nprint(\"hi\")\nx = [1, 2]\nif x: print('</div> <b>')\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\n{{MEDIA}}Paris: 18C sunny\n</tool_response>\n<tool_response>\nhi\n[1, 2]\n<b>done</b>\n</tool_response><|im_end|>\n<|im_start|>assistant\n<think>\n"
+  },
   "after_think": {
    "request": {
     "messages": [
@@ -965,6 +1257,152 @@
   }
  },
  "qwen3": {
+  "spoken": {
+   "request": {
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are Volo, a friendly voice companion."
+     },
+     {
+      "role": "user",
+      "content": "What is the weather in Paris, and run a snippet."
+     },
+     {
+      "role": "assistant",
+      "content": "Let me check.",
+      "tool_calls": [
+       {
+        "id": "c1",
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "arguments": "{\"city\": \"Paris\", \"units\": \"metric\", \"days\": 2}"
+        }
+       },
+       {
+        "id": "c2",
+        "type": "function",
+        "function": {
+         "name": "run_code",
+         "arguments": "{\"lang\": \"python\", \"body\": \"print(\\\"hi\\\")\\nx = [1, 2]\\nif x: print('</div> <b>')\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "c1",
+      "content": "Paris: 18C sunny"
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "c2",
+      "content": "hi\n[1, 2]\n<b>done</b>"
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "get_weather",
+       "description": "Get the weather for a city (Zürich, café ✓).",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "city": {
+          "type": "string",
+          "description": "City name"
+         },
+         "units": {
+          "type": "string",
+          "enum": [
+           "metric",
+           "imperial"
+          ]
+         },
+         "days": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "city"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "description": "Run a code snippet.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "lang": {
+          "type": "string"
+         },
+         "body": {
+          "type": "string",
+          "description": "The code."
+         }
+        },
+        "required": [
+         "lang",
+         "body"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "rich",
+       "description": "Takes structured arguments.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "opts": {
+          "type": "object",
+          "properties": {
+           "k": {
+            "type": "integer"
+           },
+           "z": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "k"
+          ]
+         },
+         "ratio": {
+          "type": "number"
+         },
+         "flag": {
+          "type": "boolean"
+         },
+         "note": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "tags",
+         "note"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "prompt": "<|im_start|>system\nYou are Volo, a friendly voice companion.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the weather for a city (Zürich, café ✓).\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}, \"units\": {\"type\": \"string\", \"enum\": [\"metric\", \"imperial\"]}, \"days\": {\"type\": \"integer\"}}, \"required\": [\"city\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"run_code\", \"description\": \"Run a code snippet.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"lang\": {\"type\": \"string\"}, \"body\": {\"type\": \"string\", \"description\": \"The code.\"}}, \"required\": [\"lang\", \"body\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"rich\", \"description\": \"Takes structured arguments.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"opts\": {\"type\": \"object\", \"properties\": {\"k\": {\"type\": \"integer\"}, \"z\": {\"type\": \"boolean\"}}, \"required\": [\"k\"]}, \"ratio\": {\"type\": \"number\"}, \"flag\": {\"type\": \"boolean\"}, \"note\": {\"type\": \"string\"}}, \"required\": [\"tags\", \"note\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nWhat is the weather in Paris, and run a snippet.<|im_end|>\n<|im_start|>assistant\nLet me check.\n<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\", \"units\": \"metric\", \"days\": 2}}\n</tool_call>\n<tool_call>\n{\"name\": \"run_code\", \"arguments\": {\"lang\": \"python\", \"body\": \"print(\\\"hi\\\")\\nx = [1, 2]\\nif x: print('</div> <b>')\"}}\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\nParis: 18C sunny\n</tool_response>\n<tool_response>\nhi\n[1, 2]\n<b>done</b>\n</tool_response><|im_end|>\n<|im_start|>assistant\n"
+  },
   "first": {
    "request": {
     "messages": [
@@ -1929,6 +2367,143 @@
   }
  },
  "llama": {
+  "spoken": {
+   "request": {
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are Volo, a friendly voice companion."
+     },
+     {
+      "role": "user",
+      "content": "What is the weather in Paris, and run a snippet."
+     },
+     {
+      "role": "assistant",
+      "content": "Let me check.",
+      "tool_calls": [
+       {
+        "id": "c1",
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "arguments": "{\"city\": \"Paris\", \"units\": \"metric\", \"days\": 2}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "c1",
+      "content": "Paris: 18C sunny"
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "get_weather",
+       "description": "Get the weather for a city (Zürich, café ✓).",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "city": {
+          "type": "string",
+          "description": "City name"
+         },
+         "units": {
+          "type": "string",
+          "enum": [
+           "metric",
+           "imperial"
+          ]
+         },
+         "days": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "city"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "description": "Run a code snippet.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "lang": {
+          "type": "string"
+         },
+         "body": {
+          "type": "string",
+          "description": "The code."
+         }
+        },
+        "required": [
+         "lang",
+         "body"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "rich",
+       "description": "Takes structured arguments.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "opts": {
+          "type": "object",
+          "properties": {
+           "k": {
+            "type": "integer"
+           },
+           "z": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "k"
+          ]
+         },
+         "ratio": {
+          "type": "number"
+         },
+         "flag": {
+          "type": "boolean"
+         },
+         "note": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "tags",
+         "note"
+        ]
+       }
+      }
+     }
+    ],
+    "chat_template_kwargs": {
+     "tools_in_user_message": false,
+     "date_string": "26 Jul 2024"
+    }
+   },
+   "prompt": "<|begin_of_text|><|start_header_id|>system<|end_header_id|>\n\nEnvironment: ipython\nCutting Knowledge Date: December 2023\nToday Date: 26 Jul 2024\n\nYou have access to the following functions. To call a function, please respond with JSON for a function call.Respond in the format {\"name\": function name, \"parameters\": dictionary of argument name and its value}.Do not use variables.\n\n{\n    \"type\": \"function\",\n    \"function\": {\n        \"name\": \"get_weather\",\n        \"description\": \"Get the weather for a city (Zürich, café ✓).\",\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"city\": {\n                    \"type\": \"string\",\n                    \"description\": \"City name\"\n                },\n                \"units\": {\n                    \"type\": \"string\",\n                    \"enum\": [\n                        \"metric\",\n                        \"imperial\"\n                    ]\n                },\n                \"days\": {\n                    \"type\": \"integer\"\n                }\n            },\n            \"required\": [\n                \"city\"\n            ]\n        }\n    }\n}\n\n{\n    \"type\": \"function\",\n    \"function\": {\n        \"name\": \"run_code\",\n        \"description\": \"Run a code snippet.\",\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"lang\": {\n                    \"type\": \"string\"\n                },\n                \"body\": {\n                    \"type\": \"string\",\n                    \"description\": \"The code.\"\n                }\n            },\n            \"required\": [\n                \"lang\",\n                \"body\"\n            ]\n        }\n    }\n}\n\n{\n    \"type\": \"function\",\n    \"function\": {\n        \"name\": \"rich\",\n        \"description\": \"Takes structured arguments.\",\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"tags\": {\n                    \"type\": \"array\",\n                    \"items\": {\n                        \"type\": \"string\"\n                    }\n                },\n                \"opts\": {\n                    \"type\": \"object\",\n                    \"properties\": {\n                        \"k\": {\n                            \"type\": \"integer\"\n                        },\n                        \"z\": {\n                            \"type\": \"boolean\"\n                        }\n                    },\n                    \"required\": [\n                        \"k\"\n                    ]\n                },\n                \"ratio\": {\n                    \"type\": \"number\"\n                },\n                \"flag\": {\n                    \"type\": \"boolean\"\n                },\n                \"note\": {\n                    \"type\": \"string\"\n                }\n            },\n            \"required\": [\n                \"tags\",\n                \"note\"\n            ]\n        }\n    }\n}\n\nYou are Volo, a friendly voice companion.<|eot_id|><|start_header_id|>user<|end_header_id|>\n\nWhat is the weather in Paris, and run a snippet.<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\", \"units\": \"metric\", \"days\": 2}}<|eot_id|><|start_header_id|>ipython<|end_header_id|>\n\n\"Paris: 18C sunny\"<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n"
+  },
   "first": {
    "request": {
     "messages": [
@@ -2468,6 +3043,275 @@
   }
  },
  "lfm2": {
+  "spoken": {
+   "request": {
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are Volo, a friendly voice companion."
+     },
+     {
+      "role": "user",
+      "content": "What is the weather in Paris, and run a snippet."
+     },
+     {
+      "role": "assistant",
+      "content": "Let me check.<|tool_call_start|>[get_weather(city='Paris', units='metric', days=2), run_code(lang='python', body='print(\"hi\")\\nx = [1, 2]\\nif x: print(\\'</div> <b>\\')')]<|tool_call_end|>"
+     },
+     {
+      "role": "tool",
+      "content": "Paris: 18C sunny"
+     },
+     {
+      "role": "tool",
+      "content": "hi\n[1, 2]\n<b>done</b>"
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "get_weather",
+       "description": "Get the weather for a city (Zürich, café ✓).",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "city": {
+          "type": "string",
+          "description": "City name"
+         },
+         "units": {
+          "type": "string",
+          "enum": [
+           "metric",
+           "imperial"
+          ]
+         },
+         "days": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "city"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "description": "Run a code snippet.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "lang": {
+          "type": "string"
+         },
+         "body": {
+          "type": "string",
+          "description": "The code."
+         }
+        },
+        "required": [
+         "lang",
+         "body"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "rich",
+       "description": "Takes structured arguments.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "opts": {
+          "type": "object",
+          "properties": {
+           "k": {
+            "type": "integer"
+           },
+           "z": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "k"
+          ]
+         },
+         "ratio": {
+          "type": "number"
+         },
+         "flag": {
+          "type": "boolean"
+         },
+         "note": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "tags",
+         "note"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "logical": {
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are Volo, a friendly voice companion."
+     },
+     {
+      "role": "user",
+      "content": "What is the weather in Paris, and run a snippet."
+     },
+     {
+      "role": "assistant",
+      "content": "Let me check.",
+      "tool_calls": [
+       {
+        "id": "c1",
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "arguments": "{\"city\": \"Paris\", \"units\": \"metric\", \"days\": 2}"
+        }
+       },
+       {
+        "id": "c2",
+        "type": "function",
+        "function": {
+         "name": "run_code",
+         "arguments": "{\"lang\": \"python\", \"body\": \"print(\\\"hi\\\")\\nx = [1, 2]\\nif x: print('</div> <b>')\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "c1",
+      "content": "Paris: 18C sunny"
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "c2",
+      "content": "hi\n[1, 2]\n<b>done</b>"
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "get_weather",
+       "description": "Get the weather for a city (Zürich, café ✓).",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "city": {
+          "type": "string",
+          "description": "City name"
+         },
+         "units": {
+          "type": "string",
+          "enum": [
+           "metric",
+           "imperial"
+          ]
+         },
+         "days": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "city"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "description": "Run a code snippet.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "lang": {
+          "type": "string"
+         },
+         "body": {
+          "type": "string",
+          "description": "The code."
+         }
+        },
+        "required": [
+         "lang",
+         "body"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "rich",
+       "description": "Takes structured arguments.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "opts": {
+          "type": "object",
+          "properties": {
+           "k": {
+            "type": "integer"
+           },
+           "z": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "k"
+          ]
+         },
+         "ratio": {
+          "type": "number"
+         },
+         "flag": {
+          "type": "boolean"
+         },
+         "note": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "tags",
+         "note"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "prompt": "<|startoftext|><|im_start|>system\nYou are Volo, a friendly voice companion.\nList of tools: [{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the weather for a city (Zürich, café ✓).\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}, \"units\": {\"type\": \"string\", \"enum\": [\"metric\", \"imperial\"]}, \"days\": {\"type\": \"integer\"}}, \"required\": [\"city\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"run_code\", \"description\": \"Run a code snippet.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"lang\": {\"type\": \"string\"}, \"body\": {\"type\": \"string\", \"description\": \"The code.\"}}, \"required\": [\"lang\", \"body\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"rich\", \"description\": \"Takes structured arguments.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"opts\": {\"type\": \"object\", \"properties\": {\"k\": {\"type\": \"integer\"}, \"z\": {\"type\": \"boolean\"}}, \"required\": [\"k\"]}, \"ratio\": {\"type\": \"number\"}, \"flag\": {\"type\": \"boolean\"}, \"note\": {\"type\": \"string\"}}, \"required\": [\"tags\", \"note\"]}}}]<|im_end|>\n<|im_start|>user\nWhat is the weather in Paris, and run a snippet.<|im_end|>\n<|im_start|>assistant\nLet me check.<|tool_call_start|>[get_weather(city='Paris', units='metric', days=2), run_code(lang='python', body='print(\"hi\")\\nx = [1, 2]\\nif x: print(\\'</div> <b>\\')')]<|tool_call_end|><|im_end|>\n<|im_start|>tool\nParis: 18C sunny<|im_end|>\n<|im_start|>tool\nhi\n[1, 2]\n<b>done</b><|im_end|>\n<|im_start|>assistant\n"
+  },
   "first": {
    "request": {
     "messages": [
@@ -2706,7 +3550,7 @@
      },
      {
       "role": "assistant",
-      "content": "<|tool_call_start|>[get_weather(city=\"Paris\", units=\"metric\", days=2), run_code(lang=\"python\", body=\"print(\\\"hi\\\")\\nx = [1, 2]\\nif x: print('</div> <b>')\")]<|tool_call_end|>"
+      "content": "<|tool_call_start|>[get_weather(city='Paris', units='metric', days=2), run_code(lang='python', body='print(\"hi\")\\nx = [1, 2]\\nif x: print(\\'</div> <b>\\')')]<|tool_call_end|>"
      },
      {
       "role": "tool",
@@ -2960,7 +3804,7 @@
      }
     ]
    },
-   "prompt": "<|startoftext|><|im_start|>system\nYou are Volo, a friendly voice companion.\nList of tools: [{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the weather for a city (Zürich, café ✓).\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}, \"units\": {\"type\": \"string\", \"enum\": [\"metric\", \"imperial\"]}, \"days\": {\"type\": \"integer\"}}, \"required\": [\"city\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"run_code\", \"description\": \"Run a code snippet.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"lang\": {\"type\": \"string\"}, \"body\": {\"type\": \"string\", \"description\": \"The code.\"}}, \"required\": [\"lang\", \"body\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"rich\", \"description\": \"Takes structured arguments.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"opts\": {\"type\": \"object\", \"properties\": {\"k\": {\"type\": \"integer\"}, \"z\": {\"type\": \"boolean\"}}, \"required\": [\"k\"]}, \"ratio\": {\"type\": \"number\"}, \"flag\": {\"type\": \"boolean\"}, \"note\": {\"type\": \"string\"}}, \"required\": [\"tags\", \"note\"]}}}]<|im_end|>\n<|im_start|>user\nWhat is the weather in Paris, and run a snippet.<|im_end|>\n<|im_start|>assistant\n<|tool_call_start|>[get_weather(city=\"Paris\", units=\"metric\", days=2), run_code(lang=\"python\", body=\"print(\\\"hi\\\")\\nx = [1, 2]\\nif x: print('</div> <b>')\")]<|tool_call_end|><|im_end|>\n<|im_start|>tool\nParis: 18C sunny<|im_end|>\n<|im_start|>tool\nhi\n[1, 2]\n<b>done</b><|im_end|>\n<|im_start|>assistant\n"
+   "prompt": "<|startoftext|><|im_start|>system\nYou are Volo, a friendly voice companion.\nList of tools: [{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the weather for a city (Zürich, café ✓).\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}, \"units\": {\"type\": \"string\", \"enum\": [\"metric\", \"imperial\"]}, \"days\": {\"type\": \"integer\"}}, \"required\": [\"city\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"run_code\", \"description\": \"Run a code snippet.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"lang\": {\"type\": \"string\"}, \"body\": {\"type\": \"string\", \"description\": \"The code.\"}}, \"required\": [\"lang\", \"body\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"rich\", \"description\": \"Takes structured arguments.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"opts\": {\"type\": \"object\", \"properties\": {\"k\": {\"type\": \"integer\"}, \"z\": {\"type\": \"boolean\"}}, \"required\": [\"k\"]}, \"ratio\": {\"type\": \"number\"}, \"flag\": {\"type\": \"boolean\"}, \"note\": {\"type\": \"string\"}}, \"required\": [\"tags\", \"note\"]}}}]<|im_end|>\n<|im_start|>user\nWhat is the weather in Paris, and run a snippet.<|im_end|>\n<|im_start|>assistant\n<|tool_call_start|>[get_weather(city='Paris', units='metric', days=2), run_code(lang='python', body='print(\"hi\")\\nx = [1, 2]\\nif x: print(\\'</div> <b>\\')')]<|tool_call_end|><|im_end|>\n<|im_start|>tool\nParis: 18C sunny<|im_end|>\n<|im_start|>tool\nhi\n[1, 2]\n<b>done</b><|im_end|>\n<|im_start|>assistant\n"
   },
   "step": {
    "request": {
@@ -2975,7 +3819,7 @@
      },
      {
       "role": "assistant",
-      "content": "<|tool_call_start|>[get_weather(city=\"Paris\", units=\"metric\", days=2), run_code(lang=\"python\", body=\"print(\\\"hi\\\")\\nx = [1, 2]\\nif x: print('</div> <b>')\")]<|tool_call_end|>"
+      "content": "<|tool_call_start|>[get_weather(city='Paris', units='metric', days=2), run_code(lang='python', body='print(\"hi\")\\nx = [1, 2]\\nif x: print(\\'</div> <b>\\')')]<|tool_call_end|>"
      },
      {
       "role": "tool",
@@ -3245,7 +4089,7 @@
      }
     ]
    },
-   "prompt": "<|startoftext|><|im_start|>system\nYou are Volo, a friendly voice companion.\nList of tools: [{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the weather for a city (Zürich, café ✓).\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}, \"units\": {\"type\": \"string\", \"enum\": [\"metric\", \"imperial\"]}, \"days\": {\"type\": \"integer\"}}, \"required\": [\"city\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"run_code\", \"description\": \"Run a code snippet.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"lang\": {\"type\": \"string\"}, \"body\": {\"type\": \"string\", \"description\": \"The code.\"}}, \"required\": [\"lang\", \"body\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"rich\", \"description\": \"Takes structured arguments.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"opts\": {\"type\": \"object\", \"properties\": {\"k\": {\"type\": \"integer\"}, \"z\": {\"type\": \"boolean\"}}, \"required\": [\"k\"]}, \"ratio\": {\"type\": \"number\"}, \"flag\": {\"type\": \"boolean\"}, \"note\": {\"type\": \"string\"}}, \"required\": [\"tags\", \"note\"]}}}]<|im_end|>\n<|im_start|>user\nWhat is the weather in Paris, and run a snippet.<|im_end|>\n<|im_start|>assistant\n<|tool_call_start|>[get_weather(city=\"Paris\", units=\"metric\", days=2), run_code(lang=\"python\", body=\"print(\\\"hi\\\")\\nx = [1, 2]\\nif x: print('</div> <b>')\")]<|tool_call_end|><|im_end|>\n<|im_start|>tool\nParis: 18C sunny<|im_end|>\n<|im_start|>tool\nhi\n[1, 2]\n<b>done</b><|im_end|>\n<|im_start|>assistant\nIt is sunny and 18 degrees.<|im_end|>\n<|im_start|>user\nThanks. And now something richer.<|im_end|>\n<|im_start|>assistant\n"
+   "prompt": "<|startoftext|><|im_start|>system\nYou are Volo, a friendly voice companion.\nList of tools: [{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the weather for a city (Zürich, café ✓).\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}, \"units\": {\"type\": \"string\", \"enum\": [\"metric\", \"imperial\"]}, \"days\": {\"type\": \"integer\"}}, \"required\": [\"city\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"run_code\", \"description\": \"Run a code snippet.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"lang\": {\"type\": \"string\"}, \"body\": {\"type\": \"string\", \"description\": \"The code.\"}}, \"required\": [\"lang\", \"body\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"rich\", \"description\": \"Takes structured arguments.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"opts\": {\"type\": \"object\", \"properties\": {\"k\": {\"type\": \"integer\"}, \"z\": {\"type\": \"boolean\"}}, \"required\": [\"k\"]}, \"ratio\": {\"type\": \"number\"}, \"flag\": {\"type\": \"boolean\"}, \"note\": {\"type\": \"string\"}}, \"required\": [\"tags\", \"note\"]}}}]<|im_end|>\n<|im_start|>user\nWhat is the weather in Paris, and run a snippet.<|im_end|>\n<|im_start|>assistant\n<|tool_call_start|>[get_weather(city='Paris', units='metric', days=2), run_code(lang='python', body='print(\"hi\")\\nx = [1, 2]\\nif x: print(\\'</div> <b>\\')')]<|tool_call_end|><|im_end|>\n<|im_start|>tool\nParis: 18C sunny<|im_end|>\n<|im_start|>tool\nhi\n[1, 2]\n<b>done</b><|im_end|>\n<|im_start|>assistant\nIt is sunny and 18 degrees.<|im_end|>\n<|im_start|>user\nThanks. And now something richer.<|im_end|>\n<|im_start|>assistant\n"
   },
   "rich": {
    "request": {
@@ -3260,7 +4104,7 @@
      },
      {
       "role": "assistant",
-      "content": "<|tool_call_start|>[rich(tags=[\"a\", \"b c\"], opts={\"k\": 1, \"z\": True}, ratio=2.0, flag=False, note=\"café ✓ \\\"quoted\\\" \\\\ back\")]<|tool_call_end|>"
+      "content": "<|tool_call_start|>[rich(tags=[\"a\", \"b c\"], opts={\"k\": 1, \"z\": true}, ratio=2.0, flag=False, note='café ✓ \"quoted\" \\\\ back')]<|tool_call_end|>"
      },
      {
       "role": "tool",
@@ -3497,10 +4341,164 @@
      }
     ]
    },
-   "prompt": "<|startoftext|><|im_start|>system\nYou are Volo, a friendly voice companion.\nList of tools: [{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the weather for a city (Zürich, café ✓).\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}, \"units\": {\"type\": \"string\", \"enum\": [\"metric\", \"imperial\"]}, \"days\": {\"type\": \"integer\"}}, \"required\": [\"city\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"run_code\", \"description\": \"Run a code snippet.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"lang\": {\"type\": \"string\"}, \"body\": {\"type\": \"string\", \"description\": \"The code.\"}}, \"required\": [\"lang\", \"body\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"rich\", \"description\": \"Takes structured arguments.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"opts\": {\"type\": \"object\", \"properties\": {\"k\": {\"type\": \"integer\"}, \"z\": {\"type\": \"boolean\"}}, \"required\": [\"k\"]}, \"ratio\": {\"type\": \"number\"}, \"flag\": {\"type\": \"boolean\"}, \"note\": {\"type\": \"string\"}}, \"required\": [\"tags\", \"note\"]}}}]<|im_end|>\n<|im_start|>user\nWhat is the weather in Paris, and run a snippet.<|im_end|>\n<|im_start|>assistant\n<|tool_call_start|>[rich(tags=[\"a\", \"b c\"], opts={\"k\": 1, \"z\": True}, ratio=2.0, flag=False, note=\"café ✓ \\\"quoted\\\" \\\\ back\")]<|tool_call_end|><|im_end|>\n<|im_start|>tool\nok<|im_end|>\n<|im_start|>assistant\n"
+   "prompt": "<|startoftext|><|im_start|>system\nYou are Volo, a friendly voice companion.\nList of tools: [{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the weather for a city (Zürich, café ✓).\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}, \"units\": {\"type\": \"string\", \"enum\": [\"metric\", \"imperial\"]}, \"days\": {\"type\": \"integer\"}}, \"required\": [\"city\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"run_code\", \"description\": \"Run a code snippet.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"lang\": {\"type\": \"string\"}, \"body\": {\"type\": \"string\", \"description\": \"The code.\"}}, \"required\": [\"lang\", \"body\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"rich\", \"description\": \"Takes structured arguments.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"opts\": {\"type\": \"object\", \"properties\": {\"k\": {\"type\": \"integer\"}, \"z\": {\"type\": \"boolean\"}}, \"required\": [\"k\"]}, \"ratio\": {\"type\": \"number\"}, \"flag\": {\"type\": \"boolean\"}, \"note\": {\"type\": \"string\"}}, \"required\": [\"tags\", \"note\"]}}}]<|im_end|>\n<|im_start|>user\nWhat is the weather in Paris, and run a snippet.<|im_end|>\n<|im_start|>assistant\n<|tool_call_start|>[rich(tags=[\"a\", \"b c\"], opts={\"k\": 1, \"z\": true}, ratio=2.0, flag=False, note='café ✓ \"quoted\" \\\\ back')]<|tool_call_end|><|im_end|>\n<|im_start|>tool\nok<|im_end|>\n<|im_start|>assistant\n"
   }
  },
  "gemma3": {
+  "spoken": {
+   "request": {
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are Volo, a friendly voice companion.\n\n{{TOOLS_BLOCK}}"
+     },
+     {
+      "role": "user",
+      "content": "What is the weather in Paris, and run a snippet."
+     },
+     {
+      "role": "assistant",
+      "content": "Let me check.\n```tool_code\nget_weather(city=\"Paris\", units=\"metric\", days=2)\n```"
+     },
+     {
+      "role": "user",
+      "content": "```tool_output\nParis: 18C sunny\n```"
+     }
+    ],
+    "tools": []
+   },
+   "logical": {
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are Volo, a friendly voice companion."
+     },
+     {
+      "role": "user",
+      "content": "What is the weather in Paris, and run a snippet."
+     },
+     {
+      "role": "assistant",
+      "content": "Let me check.",
+      "tool_calls": [
+       {
+        "id": "c1",
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "arguments": "{\"city\": \"Paris\", \"units\": \"metric\", \"days\": 2}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "c1",
+      "content": "Paris: 18C sunny"
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "get_weather",
+       "description": "Get the weather for a city (Zürich, café ✓).",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "city": {
+          "type": "string",
+          "description": "City name"
+         },
+         "units": {
+          "type": "string",
+          "enum": [
+           "metric",
+           "imperial"
+          ]
+         },
+         "days": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "city"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "description": "Run a code snippet.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "lang": {
+          "type": "string"
+         },
+         "body": {
+          "type": "string",
+          "description": "The code."
+         }
+        },
+        "required": [
+         "lang",
+         "body"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "rich",
+       "description": "Takes structured arguments.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "opts": {
+          "type": "object",
+          "properties": {
+           "k": {
+            "type": "integer"
+           },
+           "z": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "k"
+          ]
+         },
+         "ratio": {
+          "type": "number"
+         },
+         "flag": {
+          "type": "boolean"
+         },
+         "note": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "tags",
+         "note"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "prompt": "<bos><start_of_turn>user\nYou are Volo, a friendly voice companion.\n\n{{TOOLS_BLOCK}}\n\nWhat is the weather in Paris, and run a snippet.<end_of_turn>\n<start_of_turn>model\nLet me check.\n```tool_code\nget_weather(city=\"Paris\", units=\"metric\", days=2)\n```<end_of_turn>\n<start_of_turn>user\n```tool_output\nParis: 18C sunny\n```<end_of_turn>\n<start_of_turn>model\n"
+  },
   "first": {
    "request": {
     "messages": [
@@ -4105,6 +5103,701 @@
     ]
    },
    "prompt": "<bos><start_of_turn>user\nYou are Volo, a friendly voice companion.\n\n{{TOOLS_BLOCK}}\n\nWhat is the weather in Paris, and run a snippet.<end_of_turn>\n<start_of_turn>model\n```tool_code\nrich(tags=[\"a\", \"b c\"], opts={\"k\": 1, \"z\": True}, ratio=2.0, flag=False, note=\"café ✓ \\\"quoted\\\" \\\\ back\")\n```<end_of_turn>\n<start_of_turn>user\n```tool_output\nok\n```<end_of_turn>\n<start_of_turn>model\n"
+  }
+ },
+ "lfm25": {
+  "spoken": {
+   "request": {
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are Volo, a friendly voice companion."
+     },
+     {
+      "role": "user",
+      "content": "What is the weather in Paris, and run a snippet."
+     },
+     {
+      "role": "assistant",
+      "content": "Let me check.",
+      "tool_calls": [
+       {
+        "id": "c1",
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "arguments": "{\"city\": \"Paris\", \"units\": \"metric\", \"days\": 2}"
+        }
+       },
+       {
+        "id": "c2",
+        "type": "function",
+        "function": {
+         "name": "run_code",
+         "arguments": "{\"lang\": \"python\", \"body\": \"print(\\\"hi\\\")\\nx = [1, 2]\\nif x: print('</div> <b>')\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "c1",
+      "content": "Paris: 18C sunny"
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "c2",
+      "content": "hi\n[1, 2]\n<b>done</b>"
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "get_weather",
+       "description": "Get the weather for a city (Zürich, café ✓).",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "city": {
+          "type": "string",
+          "description": "City name"
+         },
+         "units": {
+          "type": "string",
+          "enum": [
+           "metric",
+           "imperial"
+          ]
+         },
+         "days": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "city"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "description": "Run a code snippet.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "lang": {
+          "type": "string"
+         },
+         "body": {
+          "type": "string",
+          "description": "The code."
+         }
+        },
+        "required": [
+         "lang",
+         "body"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "rich",
+       "description": "Takes structured arguments.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "opts": {
+          "type": "object",
+          "properties": {
+           "k": {
+            "type": "integer"
+           },
+           "z": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "k"
+          ]
+         },
+         "ratio": {
+          "type": "number"
+         },
+         "flag": {
+          "type": "boolean"
+         },
+         "note": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "tags",
+         "note"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "prompt": "<|startoftext|><|im_start|>system\nYou are Volo, a friendly voice companion.\nList of tools: [{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the weather for a city (Zürich, café ✓).\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}, \"units\": {\"type\": \"string\", \"enum\": [\"metric\", \"imperial\"]}, \"days\": {\"type\": \"integer\"}}, \"required\": [\"city\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"run_code\", \"description\": \"Run a code snippet.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"lang\": {\"type\": \"string\"}, \"body\": {\"type\": \"string\", \"description\": \"The code.\"}}, \"required\": [\"lang\", \"body\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"rich\", \"description\": \"Takes structured arguments.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"opts\": {\"type\": \"object\", \"properties\": {\"k\": {\"type\": \"integer\"}, \"z\": {\"type\": \"boolean\"}}, \"required\": [\"k\"]}, \"ratio\": {\"type\": \"number\"}, \"flag\": {\"type\": \"boolean\"}, \"note\": {\"type\": \"string\"}}, \"required\": [\"tags\", \"note\"]}}}]<|im_end|>\n<|im_start|>user\nWhat is the weather in Paris, and run a snippet.<|im_end|>\n<|im_start|>assistant\nLet me check.<|tool_call_start|>[get_weather(city='Paris', units='metric', days=2), run_code(lang='python', body='print(\"hi\")\\nx = [1, 2]\\nif x: print(\\'</div> <b>\\')')]<|tool_call_end|><|im_end|>\n<|im_start|>tool\nParis: 18C sunny<|im_end|>\n<|im_start|>tool\nhi\n[1, 2]\n<b>done</b><|im_end|>\n<|im_start|>assistant\n"
+  },
+  "first": {
+   "request": {
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are Volo, a friendly voice companion."
+     },
+     {
+      "role": "user",
+      "content": "What is the weather in Paris, and run a snippet."
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "get_weather",
+       "description": "Get the weather for a city (Zürich, café ✓).",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "city": {
+          "type": "string",
+          "description": "City name"
+         },
+         "units": {
+          "type": "string",
+          "enum": [
+           "metric",
+           "imperial"
+          ]
+         },
+         "days": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "city"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "description": "Run a code snippet.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "lang": {
+          "type": "string"
+         },
+         "body": {
+          "type": "string",
+          "description": "The code."
+         }
+        },
+        "required": [
+         "lang",
+         "body"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "rich",
+       "description": "Takes structured arguments.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "opts": {
+          "type": "object",
+          "properties": {
+           "k": {
+            "type": "integer"
+           },
+           "z": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "k"
+          ]
+         },
+         "ratio": {
+          "type": "number"
+         },
+         "flag": {
+          "type": "boolean"
+         },
+         "note": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "tags",
+         "note"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "prompt": "<|startoftext|><|im_start|>system\nYou are Volo, a friendly voice companion.\nList of tools: [{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the weather for a city (Zürich, café ✓).\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}, \"units\": {\"type\": \"string\", \"enum\": [\"metric\", \"imperial\"]}, \"days\": {\"type\": \"integer\"}}, \"required\": [\"city\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"run_code\", \"description\": \"Run a code snippet.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"lang\": {\"type\": \"string\"}, \"body\": {\"type\": \"string\", \"description\": \"The code.\"}}, \"required\": [\"lang\", \"body\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"rich\", \"description\": \"Takes structured arguments.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"opts\": {\"type\": \"object\", \"properties\": {\"k\": {\"type\": \"integer\"}, \"z\": {\"type\": \"boolean\"}}, \"required\": [\"k\"]}, \"ratio\": {\"type\": \"number\"}, \"flag\": {\"type\": \"boolean\"}, \"note\": {\"type\": \"string\"}}, \"required\": [\"tags\", \"note\"]}}}]<|im_end|>\n<|im_start|>user\nWhat is the weather in Paris, and run a snippet.<|im_end|>\n<|im_start|>assistant\n"
+  },
+  "after": {
+   "request": {
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are Volo, a friendly voice companion."
+     },
+     {
+      "role": "user",
+      "content": "What is the weather in Paris, and run a snippet."
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "id": "c1",
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "arguments": "{\"city\": \"Paris\", \"units\": \"metric\", \"days\": 2}"
+        }
+       },
+       {
+        "id": "c2",
+        "type": "function",
+        "function": {
+         "name": "run_code",
+         "arguments": "{\"lang\": \"python\", \"body\": \"print(\\\"hi\\\")\\nx = [1, 2]\\nif x: print('</div> <b>')\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "c1",
+      "content": "Paris: 18C sunny"
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "c2",
+      "content": "hi\n[1, 2]\n<b>done</b>"
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "get_weather",
+       "description": "Get the weather for a city (Zürich, café ✓).",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "city": {
+          "type": "string",
+          "description": "City name"
+         },
+         "units": {
+          "type": "string",
+          "enum": [
+           "metric",
+           "imperial"
+          ]
+         },
+         "days": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "city"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "description": "Run a code snippet.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "lang": {
+          "type": "string"
+         },
+         "body": {
+          "type": "string",
+          "description": "The code."
+         }
+        },
+        "required": [
+         "lang",
+         "body"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "rich",
+       "description": "Takes structured arguments.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "opts": {
+          "type": "object",
+          "properties": {
+           "k": {
+            "type": "integer"
+           },
+           "z": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "k"
+          ]
+         },
+         "ratio": {
+          "type": "number"
+         },
+         "flag": {
+          "type": "boolean"
+         },
+         "note": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "tags",
+         "note"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "prompt": "<|startoftext|><|im_start|>system\nYou are Volo, a friendly voice companion.\nList of tools: [{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the weather for a city (Zürich, café ✓).\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}, \"units\": {\"type\": \"string\", \"enum\": [\"metric\", \"imperial\"]}, \"days\": {\"type\": \"integer\"}}, \"required\": [\"city\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"run_code\", \"description\": \"Run a code snippet.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"lang\": {\"type\": \"string\"}, \"body\": {\"type\": \"string\", \"description\": \"The code.\"}}, \"required\": [\"lang\", \"body\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"rich\", \"description\": \"Takes structured arguments.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"opts\": {\"type\": \"object\", \"properties\": {\"k\": {\"type\": \"integer\"}, \"z\": {\"type\": \"boolean\"}}, \"required\": [\"k\"]}, \"ratio\": {\"type\": \"number\"}, \"flag\": {\"type\": \"boolean\"}, \"note\": {\"type\": \"string\"}}, \"required\": [\"tags\", \"note\"]}}}]<|im_end|>\n<|im_start|>user\nWhat is the weather in Paris, and run a snippet.<|im_end|>\n<|im_start|>assistant\n<|tool_call_start|>[get_weather(city='Paris', units='metric', days=2), run_code(lang='python', body='print(\"hi\")\\nx = [1, 2]\\nif x: print(\\'</div> <b>\\')')]<|tool_call_end|><|im_end|>\n<|im_start|>tool\nParis: 18C sunny<|im_end|>\n<|im_start|>tool\nhi\n[1, 2]\n<b>done</b><|im_end|>\n<|im_start|>assistant\n"
+  },
+  "step": {
+   "request": {
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are Volo, a friendly voice companion."
+     },
+     {
+      "role": "user",
+      "content": "What is the weather in Paris, and run a snippet."
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "id": "c1",
+        "type": "function",
+        "function": {
+         "name": "get_weather",
+         "arguments": "{\"city\": \"Paris\", \"units\": \"metric\", \"days\": 2}"
+        }
+       },
+       {
+        "id": "c2",
+        "type": "function",
+        "function": {
+         "name": "run_code",
+         "arguments": "{\"lang\": \"python\", \"body\": \"print(\\\"hi\\\")\\nx = [1, 2]\\nif x: print('</div> <b>')\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "c1",
+      "content": "Paris: 18C sunny"
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "c2",
+      "content": "hi\n[1, 2]\n<b>done</b>"
+     },
+     {
+      "role": "assistant",
+      "content": "It is sunny and 18 degrees."
+     },
+     {
+      "role": "user",
+      "content": "Thanks. And now something richer."
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "get_weather",
+       "description": "Get the weather for a city (Zürich, café ✓).",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "city": {
+          "type": "string",
+          "description": "City name"
+         },
+         "units": {
+          "type": "string",
+          "enum": [
+           "metric",
+           "imperial"
+          ]
+         },
+         "days": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "city"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "description": "Run a code snippet.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "lang": {
+          "type": "string"
+         },
+         "body": {
+          "type": "string",
+          "description": "The code."
+         }
+        },
+        "required": [
+         "lang",
+         "body"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "rich",
+       "description": "Takes structured arguments.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "opts": {
+          "type": "object",
+          "properties": {
+           "k": {
+            "type": "integer"
+           },
+           "z": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "k"
+          ]
+         },
+         "ratio": {
+          "type": "number"
+         },
+         "flag": {
+          "type": "boolean"
+         },
+         "note": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "tags",
+         "note"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "prompt": "<|startoftext|><|im_start|>system\nYou are Volo, a friendly voice companion.\nList of tools: [{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the weather for a city (Zürich, café ✓).\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}, \"units\": {\"type\": \"string\", \"enum\": [\"metric\", \"imperial\"]}, \"days\": {\"type\": \"integer\"}}, \"required\": [\"city\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"run_code\", \"description\": \"Run a code snippet.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"lang\": {\"type\": \"string\"}, \"body\": {\"type\": \"string\", \"description\": \"The code.\"}}, \"required\": [\"lang\", \"body\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"rich\", \"description\": \"Takes structured arguments.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"opts\": {\"type\": \"object\", \"properties\": {\"k\": {\"type\": \"integer\"}, \"z\": {\"type\": \"boolean\"}}, \"required\": [\"k\"]}, \"ratio\": {\"type\": \"number\"}, \"flag\": {\"type\": \"boolean\"}, \"note\": {\"type\": \"string\"}}, \"required\": [\"tags\", \"note\"]}}}]<|im_end|>\n<|im_start|>user\nWhat is the weather in Paris, and run a snippet.<|im_end|>\n<|im_start|>assistant\n<|tool_call_start|>[get_weather(city='Paris', units='metric', days=2), run_code(lang='python', body='print(\"hi\")\\nx = [1, 2]\\nif x: print(\\'</div> <b>\\')')]<|tool_call_end|><|im_end|>\n<|im_start|>tool\nParis: 18C sunny<|im_end|>\n<|im_start|>tool\nhi\n[1, 2]\n<b>done</b><|im_end|>\n<|im_start|>assistant\nIt is sunny and 18 degrees.<|im_end|>\n<|im_start|>user\nThanks. And now something richer.<|im_end|>\n<|im_start|>assistant\n"
+  },
+  "rich": {
+   "request": {
+    "messages": [
+     {
+      "role": "system",
+      "content": "You are Volo, a friendly voice companion."
+     },
+     {
+      "role": "user",
+      "content": "What is the weather in Paris, and run a snippet."
+     },
+     {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+       {
+        "id": "c3",
+        "type": "function",
+        "function": {
+         "name": "rich",
+         "arguments": "{\"tags\": [\"a\", \"b c\"], \"opts\": {\"k\": 1, \"z\": true}, \"ratio\": 2.0, \"flag\": false, \"note\": \"café ✓ \\\"quoted\\\" \\\\ back\"}"
+        }
+       }
+      ]
+     },
+     {
+      "role": "tool",
+      "tool_call_id": "c3",
+      "content": "ok"
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "function": {
+       "name": "get_weather",
+       "description": "Get the weather for a city (Zürich, café ✓).",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "city": {
+          "type": "string",
+          "description": "City name"
+         },
+         "units": {
+          "type": "string",
+          "enum": [
+           "metric",
+           "imperial"
+          ]
+         },
+         "days": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "city"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "run_code",
+       "description": "Run a code snippet.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "lang": {
+          "type": "string"
+         },
+         "body": {
+          "type": "string",
+          "description": "The code."
+         }
+        },
+        "required": [
+         "lang",
+         "body"
+        ]
+       }
+      }
+     },
+     {
+      "type": "function",
+      "function": {
+       "name": "rich",
+       "description": "Takes structured arguments.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "opts": {
+          "type": "object",
+          "properties": {
+           "k": {
+            "type": "integer"
+           },
+           "z": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "k"
+          ]
+         },
+         "ratio": {
+          "type": "number"
+         },
+         "flag": {
+          "type": "boolean"
+         },
+         "note": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "tags",
+         "note"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "prompt": "<|startoftext|><|im_start|>system\nYou are Volo, a friendly voice companion.\nList of tools: [{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the weather for a city (Zürich, café ✓).\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\"}, \"units\": {\"type\": \"string\", \"enum\": [\"metric\", \"imperial\"]}, \"days\": {\"type\": \"integer\"}}, \"required\": [\"city\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"run_code\", \"description\": \"Run a code snippet.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"lang\": {\"type\": \"string\"}, \"body\": {\"type\": \"string\", \"description\": \"The code.\"}}, \"required\": [\"lang\", \"body\"]}}}, {\"type\": \"function\", \"function\": {\"name\": \"rich\", \"description\": \"Takes structured arguments.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"opts\": {\"type\": \"object\", \"properties\": {\"k\": {\"type\": \"integer\"}, \"z\": {\"type\": \"boolean\"}}, \"required\": [\"k\"]}, \"ratio\": {\"type\": \"number\"}, \"flag\": {\"type\": \"boolean\"}, \"note\": {\"type\": \"string\"}}, \"required\": [\"tags\", \"note\"]}}}]<|im_end|>\n<|im_start|>user\nWhat is the weather in Paris, and run a snippet.<|im_end|>\n<|im_start|>assistant\n<|tool_call_start|>[rich(tags=[\"a\", \"b c\"], opts={\"k\": 1, \"z\": true}, ratio=2.0, flag=False, note='café ✓ \"quoted\" \\\\ back')]<|tool_call_end|><|im_end|>\n<|im_start|>tool\nok<|im_end|>\n<|im_start|>assistant\n"
   }
  }
 }

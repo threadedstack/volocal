@@ -83,7 +83,8 @@ struct CompactToolFormat: ToolFormat {
     }
 
     func makeParser(tools: [ToolSpec], thinking: ThinkingMode) -> any ToolCallStreamParser {
-        BlockStreamParser(opener: callOpener, thinking: thinking, findCloser: Self.findEnd) { inner in
+        BlockStreamParser(thinking: thinking, matchOpener: BlockStreamParser.literal(callOpener), findCloser: Self.findEnd,
+                          fallbackCloser: { $0.range(of: "]") }) { inner in
             Self.parse(inner, tools: tools).map { [$0] }
         }
     }
@@ -163,11 +164,13 @@ struct CompactToolFormat: ToolFormat {
                 while let c = chars.first, c != " ", c != "\t" { val.append(c); chars = chars.dropFirst() }
             }
             if key == "end" { continue }
-            args.append(ToolArg(key: key, value: ToolFormats.typed(val, as: ToolFormats.kind(of: key, in: name, tools))))
+            guard let typed = ToolFormats.typed(val, as: ToolFormats.kind(of: key, in: name, tools)) else {
+                return ToolFormats.invalid(name: name, reason: "\(key): the value \(ToolJSON.quote(String(val.prefix(60)))) does not fit the declared type", raw: inner)
+            }
+            args.append(ToolArg(key: key, value: typed))
         }
-        var call = ToolCall.make(name: name, args: args, tools: tools)
-        call.body = body
-        return call
+        if let body { args.append(ToolArg(key: "body", value: .string(body))) }
+        return ToolCall.make(name: name, args: args, tools: tools, raw: inner)
     }
 
     private static func headerEnd(_ s: String) -> String.Index? {

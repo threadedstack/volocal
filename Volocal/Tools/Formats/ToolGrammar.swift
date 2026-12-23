@@ -16,12 +16,11 @@ struct ToolGrammar {
     private var rules: [(String, String)] = []
     private var names: Set<String> = []
     private var uid = 0
-    let style: Style
+    private(set) var style: Style
+    /// LFM2: strings in either quote style, containers as JSON (what its template writes).
+    let lfm2: Bool
 
-    init(style: Style) { self.style = style }
-
-    /// A rule name no other rule uses (`<prefix>-<n>`).
-    mutating func fresh(_ prefix: String) -> String { uid += 1; return "\(prefix)-\(uid)" }
+    init(style: Style, lfm2: Bool = false) { self.style = style; self.lfm2 = lfm2 }
 
     mutating func add(_ name: String, _ body: String) {
         guard names.insert(name).inserted else { return }
@@ -63,7 +62,7 @@ struct ToolGrammar {
         add("int", "\"-\"? [0-9]+")
         add("num", "\"-\"? [0-9]+ (\".\" [0-9]+)? ([eE] [-+]? [0-9]+)?")
         add("jstr", "\"\\\"\" ([^\"\\\\\\x00-\\x1F] | \"\\\\\" ([\"\\\\/bfnrt] | \"u\" [0-9a-fA-F] [0-9a-fA-F] [0-9a-fA-F] [0-9a-fA-F]))* \"\\\"\"")
-        add("pystr", "\"\\\"\" ([^\"\\\\\\x00-\\x1F\\x7F] | \"\\\\\" ([\"\\\\ntr] | \"x\" [0-9a-fA-F] [0-9a-fA-F]))* \"\\\"\"")
+        add("pystr", "\"\\\"\" ([^\"\\\\\\x00-\\x1F\\x7F] | \"\\\\\" ([\"\\\\ntr] | \"x\" [0-9a-fA-F] [0-9a-fA-F]))* \"\\\"\"" + (lfm2 ? " | \"'\" ([^'\\\\\\x00-\\x1F\\x7F] | \"\\\\\" ['\\\\nrt])* \"'\"" : ""))
     }
 
     /// Free text that never contains `closer` (which must begin with `<` and contain no other `<`): a small state
@@ -112,14 +111,22 @@ struct ToolGrammar {
             let name = "enum-" + String(cases.map { Self.ident($0) }.joined(separator: "-").prefix(60)) + "-\(cases.count)" + (raw ? "-raw" : "")
             let st = style
             let q: (String) -> String = { raw ? $0 : (st == .python ? ToolJSON.pyQuote($0) : ToolJSON.quote($0)) }
-            add(name, cases.map { Self.lit(q($0)) }.joined(separator: " | "))
+            var alts = cases.map { Self.lit(q($0)) }
+            if lfm2 && st == .python { alts += cases.map { Self.lit(ToolJSON.lfm2Literal(.string($0))) } }
+            add(name, alts.joined(separator: " | "))
             return name
         case .array(let k):
+            let saved = style
+            if lfm2 && style == .python { style = .json }
+            defer { style = saved }
             let inner = value(k)
             let name = "arr-" + inner
             add(name, "\"[\" (\(inner) (\", \" \(inner))*)? \"]\"")
             return name
         case .object(let fields):
+            let saved = style
+            if lfm2 && style == .python { style = .json }
+            defer { style = saved }
             uid += 1
             let rule = "obj\(uid)"
             let items = fields.map { f -> (String, Bool) in

@@ -8,6 +8,17 @@ prompt llama.cpp produced; `ToolFormatTests` asserts that our own rendering is b
 
   scripts/make-tool-golden.py            # needs `brew install llama.cpp` and ~/.cache/volocal-mac/Qwen3-1.7B-Q4_K_M.gguf
 
+Sources of the conventions the goldens encode:
+  * LFM2 / LFM2.5 calls `<|tool_call_start|>[name(arg='value')]<|tool_call_end|>`, results in the `tool` role:
+    https://docs.liquid.ai/lfm/key-concepts/tool-use and LFM2.5's own chat template
+    https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct/raw/main/chat_template.jinja (family `lfm25`: it renders `tool_calls`
+    itself with single-quoted strings and JSON containers; family `lfm2` is an older GGUF template that ignores `tool_calls`,
+    so the calls are written into the content in the same form).
+  * Gemma 3 (no tool tokens): Google's gemma-cookbook, Gemma/[Gemma_3]Function_Calling_with_HF.ipynb
+    https://github.com/google-gemini/gemma-cookbook/blob/main/Gemma/%5BGemma_3%5DFunction_Calling_with_HF.ipynb :
+    calls wrapped in ```tool_code```, results returned in ```tool_output``` as the next user message, the Python methods listed in
+    the system prompt (the ai.google.dev Gemma 3 function-calling pages are gone; see also https://www.philschmid.de/gemma-function-calling).
+
 The vocab host's BOS is not the family's, so the leading BOS the server wrote is replaced by the real one.
 """
 import json, os, subprocess, sys, time, urllib.request
@@ -70,24 +81,43 @@ def py(v):
 def pycall(c):
     return c[1] + "(" + ", ".join(k + "=" + py(v) for k, v in c[2].items()) + ")"
 
+def lfm2lit(v):
+    # LFM2.5's template (`format_arg_value`): strings in single quotes, containers as JSON, else Python str().
+    if isinstance(v, str):
+        return "'" + v.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n").replace("\r", "\\r") + "'"
+    if isinstance(v, (list, dict)): return json.dumps(v, ensure_ascii=False)
+    return py(v)
+
+def lfm2call(c):
+    return c[1] + "(" + ", ".join(k + "=" + lfm2lit(v) for k, v in c[2].items()) + ")"
+
+def calls_of(m):
+    return [(c["id"], c["function"]["name"], json.loads(c["function"]["arguments"])) for c in m["tool_calls"]]
+
 def standard(family):
     """The logical conversations, OpenAI style (what the app hands the format)."""
     one = family in ("llama", "gemma3")
     calls = [CALL_A] if one else [CALL_A, CALL_B]
     results = {"c1": RES_A, "c2": RES_B, "c3": RES_R}
+    imgresults = dict(results, c1="{{MEDIA}}" + RES_A)
     sysmsg = {"role": "system", "content": SYSTEM}
     user1 = {"role": "user", "content": "What is the weather in Paris, and run a snippet."}
     reply = {"role": "assistant", "content": "It is sunny and 18 degrees."}
     user2 = {"role": "user", "content": "Thanks. And now something richer."}
     step = [sysmsg, user1, {"role": "assistant", "content": "", "tool_calls": [tcall(c) for c in calls]}] + \
            [tool(c, results[c[0]]) for c in calls]
+    spoken = [sysmsg, user1, {"role": "assistant", "content": "Let me check.", "tool_calls": [tcall(c) for c in calls]}] + \
+             [tool(c, results[c[0]]) for c in calls]
     out = {
+        "spoken": {"messages": spoken, "tools": TOOLS},
         "first": {"messages": [sysmsg, user1], "tools": TOOLS},
         "after": {"messages": step, "tools": TOOLS},
         "step": {"messages": step + [reply, user2], "tools": TOOLS},
         "rich": {"messages": [sysmsg, user1, {"role": "assistant", "content": "", "tool_calls": [tcall(CALL_R)]},
                               tool(CALL_R, RES_R)], "tools": TOOLS},
     }
+    if family == "qwen35":
+        out["images"] = {"messages": step[:3] + [tool(c, imgresults[c[0]]) for c in calls], "tools": TOOLS}
     if family in ("qwen35", "qwen3"):
         out["after_think"] = {"messages": step, "tools": TOOLS, "chat_template_kwargs": {"enable_thinking": True}}
         out["after_nothink"] = {"messages": step, "tools": TOOLS, "chat_template_kwargs": {"enable_thinking": False}}
@@ -101,8 +131,8 @@ def lfm2_plain(sc):
     msgs = []
     for m in sc["messages"]:
         if m.get("tool_calls"):
-            cs = [(c["id"], c["function"]["name"], json.loads(c["function"]["arguments"])) for c in m["tool_calls"]]
-            msgs.append({"role": "assistant", "content": "<|tool_call_start|>[" + ", ".join(pycall(c) for c in cs) + "]<|tool_call_end|>"})
+            block = "<|tool_call_start|>[" + ", ".join(lfm2call(c) for c in calls_of(m)) + "]<|tool_call_end|>"
+            msgs.append({"role": "assistant", "content": m["content"] + block})   # no separator: the template writes calls right after the content
         elif m["role"] == "tool":
             msgs.append({"role": "tool", "content": m["content"]})
         else:
@@ -117,8 +147,8 @@ def gemma_plain(sc):
         if m["role"] == "system":
             msgs.append({"role": "system", "content": m["content"] + "\n\n" + BLOCK})
         elif m.get("tool_calls"):
-            cs = [(c["id"], c["function"]["name"], json.loads(c["function"]["arguments"])) for c in m["tool_calls"]]
-            msgs.append({"role": "assistant", "content": "```tool_code\n" + "\n".join(pycall(c) for c in cs) + "\n```"})
+            block = "```tool_code\n" + "\n".join(pycall(c) for c in calls_of(m)) + "\n```"
+            msgs.append({"role": "assistant", "content": (m["content"] + "\n" if m["content"] else "") + block})
         elif m["role"] == "tool":
             msgs.append({"role": "user", "content": "```tool_output\n" + m["content"] + "\n```"})
         else:
@@ -127,7 +157,7 @@ def gemma_plain(sc):
 
 def scenarios(family):
     out = {}
-    for name, sc in standard(family).items():
+    for name, sc in standard("lfm2" if family == "lfm25" else family).items():
         if family == "lfm2": out[name] = {"request": lfm2_plain(sc), "logical": sc}
         elif family == "gemma3": out[name] = {"request": gemma_plain(sc), "logical": sc}
         else: out[name] = {"request": sc}

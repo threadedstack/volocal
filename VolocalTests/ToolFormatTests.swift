@@ -72,7 +72,13 @@ final class ToolFormatTests: XCTestCase {
             }
             var cid: String?
             if case .string(let i)? = m["tool_call_id"] { cid = i }
-            return ChatMessage(role: role, content: content, toolCalls: calls, toolCallID: cid)
+            // `{{MEDIA}}` in the golden stands for one attached image (the media marker is random per launch).
+            var images: [VisionImage] = []
+            if content.hasPrefix("{{MEDIA}}") {
+                content.removeFirst("{{MEDIA}}".count)
+                images = [VisionImage(width: 2, height: 2, rgb: Data(repeating: 7, count: 12))]
+            }
+            return ChatMessage(role: role, content: content, images: images, toolCalls: calls, toolCallID: cid)
         }
     }
 
@@ -91,7 +97,7 @@ final class ToolFormatTests: XCTestCase {
                 }
             }
             var prompt = ""
-            if case .string(let p)? = e.value["prompt"] { prompt = p }
+            if case .string(let p)? = e.value["prompt"] { prompt = p.replacingOccurrences(of: "{{MEDIA}}", with: MediaMarker.prefix(forImages: 1)) }
             return Scenario(name: e.key, messages: messages(req["messages"]), tools: toolsJSON.map(spec), toolsJSON: toolsJSON,
                             kwargs: kwargs, thinking: thinking, prompt: prompt)
         }
@@ -108,8 +114,8 @@ final class ToolFormatTests: XCTestCase {
                              thinkingPolicy: .none, gguf: src), text)
     }
 
-    private static let arches = ["qwen35": "qwen35", "qwen3": "qwen3", "llama": "llama", "lfm2": "lfm2", "gemma3": "gemma3"]
-    private static let formatIDs = ["qwen35": "qwen35", "qwen3": "hermes", "llama": "llama3", "lfm2": "lfm2", "gemma3": "gemma3"]
+    private static let arches = ["qwen35": "qwen35", "qwen3": "qwen3", "llama": "llama", "lfm2": "lfm2", "lfm25": "lfm2", "gemma3": "gemma3"]
+    private static let formatIDs = ["qwen35": "qwen35", "qwen3": "hermes", "llama": "llama3", "lfm2": "lfm2", "lfm25": "lfm2", "gemma3": "gemma3"]
 
     // MARK: Golden renderings (ours == llama.cpp's)
 
@@ -119,7 +125,10 @@ final class ToolFormatTests: XCTestCase {
         let (_, text) = try Self.template(family, thinkKwarg: false)
         let choice = ToolFormatResolver.choose(templateText: text, arch: Self.arches[family])
         XCTAssertEqual(choice.id, Self.formatIDs[family], "\(family): format choice")
-        let format = try XCTUnwrap(ToolFormatResolver.format(id: choice.id, templateText: text))
+        var format = try XCTUnwrap(ToolFormatResolver.format(id: choice.id, templateText: text))
+        if family == "llama" { format = Llama3ToolFormat(templateRendersTools: format.templateRendersTools, templateRendersCalls: format.templateRendersCalls, date: "26 Jul 2024") }
+        // The real LFM2.5 template renders `tool_calls` itself; the older GGUF template does not.
+        if family.hasPrefix("lfm2") { XCTAssertEqual(format.templateRendersCalls, family == "lfm25", family) }
         for sc in scs {
             // llama.cpp renders with enable_thinking true unless told otherwise.
             let (tpl, _) = try Self.template(family, thinkKwarg: text.contains("enable_thinking"))
@@ -139,7 +148,8 @@ final class ToolFormatTests: XCTestCase {
     func testQwen35MatchesLlamaCpp() throws { try checkFamily("qwen35") }
     func testQwen3HermesMatchesLlamaCpp() throws { try checkFamily("qwen3") }
     func testLlama3MatchesLlamaCpp() throws { try checkFamily("llama") }
-    func testLFM2MatchesLlamaCpp() throws { try checkFamily("lfm2") }
+    func testLFM2OlderGGUFTemplateMatchesLlamaCpp() throws { try checkFamily("lfm2") }
+    func testLFM25RealTemplateMatchesLlamaCpp() throws { try checkFamily("lfm25") }
     func testGemma3MatchesLlamaCpp() throws { try checkFamily("gemma3") }
 
     /// Gemma's exact known template goes through `llama_chat_apply_template` in the app: same text as llama.cpp's Jinja.
@@ -162,8 +172,10 @@ final class ToolFormatTests: XCTestCase {
         XCTAssertTrue(h.prompt.contains(HermesToolFormat().systemBlock(h.tools)), "Hermes markup block == template text")
         let l = try XCTUnwrap(Self.scenarios("llama").first { $0.name == "first" })
         XCTAssertTrue(l.prompt.contains(Llama3ToolFormat().systemBlock(l.tools)), "Llama 3 markup block == template text")
-        let f = try XCTUnwrap(Self.scenarios("lfm2").first { $0.name == "first" })
-        XCTAssertTrue(f.prompt.contains(LFM2ToolFormat().systemBlock(f.tools)), "LFM2 markup block == template text")
+        for fam in ["lfm2", "lfm25"] {
+            let f = try XCTUnwrap(Self.scenarios(fam).first { $0.name == "first" })
+            XCTAssertTrue(f.prompt.contains(LFM2ToolFormat().systemBlock(f.tools)), "LFM2 markup block == template text (\(fam))")
+        }
     }
 
     /// A tool step with the model's own call text renders that text, once (never also through `tool_calls`).
@@ -234,15 +246,23 @@ final class ToolFormatTests: XCTestCase {
 
     // MARK: Parsers
 
+    /// Events plus the verbatim call spans of one run.
+    private func run(_ f: any ToolFormat, _ chunks: [String], thinking: ThinkingMode = .off, tools: [ToolSpec] = ToolFormatTests.tools)
+        -> (events: [ToolParseEvent], spans: [String]) {
+        var p = f.makeParser(tools: tools, thinking: thinking)
+        var out: [ToolParseEvent] = []
+        for c in chunks { out += p.feed(c) }
+        out += p.finish()
+        return (merged(out), (p as? BlockStreamParser)?.callSpans ?? [])
+    }
+
     func testParsersReadCanonicalCallsIncludingParallelAndBodies() {
         for f in formats() {
             let calls = stepCalls(f)
             let text = f.renderCalls(calls)
             XCTAssertEqual(events(f, [text]), expected(calls), "\(f.id)")
             XCTAssertEqual(events(f, [text + "\n"]), expected(calls), "\(f.id): trailing newline is not speech")
-            if f.id != "llama3" {
-                XCTAssertEqual(events(f, ["Sure. " + text]), [.text("Sure. ")] + expected(calls), "\(f.id): text before a call")
-            }
+            XCTAssertEqual(events(f, ["Sure.  \n" + text]), [.text("Sure.")] + expected(calls), "\(f.id): text before a call, whitespace before it trimmed")
         }
     }
 
@@ -257,44 +277,64 @@ final class ToolFormatTests: XCTestCase {
 
     func testParsersGiveTheSameEventsAtEverySplitPoint() {
         for f in formats() {
-            let text = (f.id == "llama3" ? "" : "Hi. ") + f.renderCalls(stepCalls(f)) + (f.id == "llama3" ? "" : "\nDone.")
-            let whole = events(f, [text])
+            let text = "Hi. " + f.renderCalls(stepCalls(f)) + "\nDone."
+            let whole = run(f, [text])
+            XCTAssertEqual(whole.events.first, .text("Hi."), f.id)
+            XCTAssertEqual(whole.events.last, .text("Done."), f.id)
             let scalars = Array(text.unicodeScalars)
             for i in 0...scalars.count {
                 var a = String.UnicodeScalarView(); a.append(contentsOf: scalars[..<i])
                 var b = String.UnicodeScalarView(); b.append(contentsOf: scalars[i...])
-                XCTAssertEqual(events(f, [String(a), String(b)]), whole, "\(f.id) split at \(i)")
+                let r = run(f, [String(a), String(b)])
+                XCTAssertEqual(r.events, whole.events, "\(f.id) split at \(i)")
+                XCTAssertEqual(r.spans, whole.spans, "\(f.id) spans split at \(i)")
             }
-            // One scalar at a time.
-            XCTAssertEqual(events(f, text.unicodeScalars.map { String($0) }), whole, "\(f.id) char by char")
+            let r = run(f, text.unicodeScalars.map { String($0) })
+            XCTAssertEqual(r.events, whole.events, "\(f.id) char by char")
+        }
+    }
+
+    /// History for a local step is the text the model generated (`toolCallText`), never the parser's events: the spans are
+    /// that text verbatim, and the events add nothing the model did not write (no injected `</think>`).
+    func testHistoryTextIsTheDecodedTextNotTheParsedEvents() {
+        for f in formats() {
+            let calls = stepCalls(f)
+            let rendered = f.renderCalls(calls)
+            for thinking in [ThinkingMode.off, .on] {
+                let decoded = "let me look\n" + rendered
+                let r = run(f, [decoded], thinking: thinking)
+                XCTAssertEqual(r.spans.joined(separator: f.id == "lfm2" || f.id == "gemma3" ? "" : "\n"), rendered, "\(f.id): spans are the generated call text")
+                let spoken = r.events.compactMap { e -> String? in if case .text(let t) = e { return t } else { return nil } }.joined()
+                XCTAssertEqual(spoken, "let me look", "\(f.id) \(thinking): no text the model did not write")
+            }
+            // A step rendered from that text re-renders exactly what was decoded.
+            let step = ChatMessage(role: .assistant, content: "", toolCalls: calls, toolCallText: rendered)
+            let out = ChatTemplates.chatml.render([ChatMessage(role: .user, content: "q"), step], addGenerationPrompt: false,
+                                                  tooling: ToolPrompt(format: f, tools: []))
+            XCTAssertTrue(out.contains("<|im_start|>assistant\n" + rendered + "<|im_end|>"), "\(f.id): history == decoded")
         }
     }
 
     func testMalformedAndUnfinishedCallsAreNeverText() {
+        // Unknown tool names with broken syntax are dropped (nothing to answer); the reply goes on.
         let malformed: [String: String] = [
-            "qwen35": "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</function>\n</tool_call>",
-            "hermes": "<tool_call>\n{\"name\": get_weather}\n</tool_call>",
-            "llama3": "{\"name\": \"get_weather\", \"parameters\": {\"city\": }}",
-            "lfm2": "<|tool_call_start|>[get_weather(city=]<|tool_call_end|>",
-            "gemma3": "```tool_code\nget_weather(city=\n```",
+            "qwen35": "<tool_call>\n<function=nope>\n<parameter=city>\nParis\n</function>\n</tool_call>",
+            "hermes": "<tool_call>\n{\"name\": nope}\n</tool_call>",
+            "lfm2": "<|tool_call_start|>[nope(city=]<|tool_call_end|>",
+            "gemma3": "```tool_code\nnope(city=\n```",
             "compact": "[call:]",
         ]
         for f in formats() {
-            let bad = malformed[f.id]!
-            XCTAssertEqual(events(f, [bad]), [], "\(f.id): malformed call dropped")
-            if f.id != "llama3" {
+            if let bad = malformed[f.id] {
+                XCTAssertEqual(events(f, [bad]), [], "\(f.id): malformed call of an unknown tool dropped")
                 XCTAssertEqual(events(f, [bad + " After."]), [.text("After.")], "\(f.id): reply continues after a dropped call")
             }
             // Cut anywhere past the opener: never a call and never any text.
             let full = f.renderCalls([Self.callA])
-            let open = f.callOpener.count + (f.id == "llama3" ? 6 : 0)
-            let lastCut = full.count - 1
-            for cut in max(open, 1)...lastCut {
-                if f.id == "compact" && !full.contains("]") { continue }
+            let open = f.id == "llama3" ? 23 : f.callOpener.count   // Llama: past `{"name": "get_weather"`, where it is a call
+            for cut in max(open, 1)..<full.count {
                 let part = String(full.prefix(cut))
-                // A header-only compact call is complete at its `]`.
-                if f.id == "compact" && part.contains("]") { continue }
-                if f.id == "llama3" && LlamaJSONStreamParser.endOfObject(part) != nil { continue }
+                if f.id == "compact" && part.contains("]") { continue }   // a header-only compact call is complete at its `]`
                 XCTAssertEqual(events(f, [part]), [], "\(f.id): unfinished call cut at \(cut) must not become text")
             }
         }
@@ -306,19 +346,50 @@ final class ToolFormatTests: XCTestCase {
             XCTAssertEqual(events(f, [head + "x ok"]), [.text(head + "x ok")], f.id)
             XCTAssertEqual(events(f, [head]), [.text(head)], "\(f.id): held prefix flushed at the end")
         }
-        XCTAssertEqual(events(Llama3ToolFormat(), ["{ not json"]), [.text("{ not json")])
-        XCTAssertEqual(events(Llama3ToolFormat(), ["Hello {\"name\": 1}"]), [.text("Hello {\"name\": 1}")], "Llama calls only at the reply start")
+    }
+
+    func testLlamaCallsAreFoundAfterProseAndPythonTagAndOnlyForRegisteredTools() {
+        let f = Llama3ToolFormat()
+        let call = f.renderCalls([Self.callA])
+        XCTAssertEqual(events(f, ["Let me check. " + call]), [.text("Let me check.")] + expected([Self.callA]), "after prose")
+        XCTAssertEqual(events(f, ["<|python_tag|>" + call]), expected([Self.callA]), "python tag is not text")
+        XCTAssertEqual(events(f, ["a <|python_tag|>" + call]), [.text("a")] + expected([Self.callA]))
+        XCTAssertEqual(events(f, ["{\"name\": \"not_a_tool\", \"parameters\": {}}"]), [.text("{\"name\": \"not_a_tool\", \"parameters\": {}}")], "unregistered name is text")
+        XCTAssertEqual(events(f, ["Hello {\"name\": 1}"]), [.text("Hello {\"name\": 1}")])
+        XCTAssertEqual(events(f, ["{ not json"]), [.text("{ not json")])
+        XCTAssertEqual(events(f, ["code: {x}"]), [.text("code: {x}")])
+        // A stray `{` before a call.
+        XCTAssertEqual(events(f, ["set {a} then " + call]), [.text("set {a} then")] + expected([Self.callA]))
+    }
+
+    func testAStrayQuoteCannotSwallowTheReply() {
+        // An unbalanced quote hides the closer from the quote-aware search; past the soft limit the plain search takes over.
+        let f = HermesToolFormat()
+        let filler = String(repeating: "x", count: BlockStreamParser.softLimit + 100)
+        let bad = "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Pa\(filler)}}\n</tool_call> And then."
+        let evs = events(f, [bad])
+        XCTAssertEqual(evs.last, .text("And then."), "the reply after the broken call is spoken")
+        guard case .call(let c)? = evs.first else { return XCTFail("a registered tool with broken arguments is reported") }
+        XCTAssertNotNil(c.invalidArguments)
+        // A block that never closes is bounded.
+        var p = f.makeParser(tools: Self.tools, thinking: .off)
+        _ = p.feed("<tool_call>\n{\"name\": \"get_weather\", \"arguments\": \"" + String(repeating: "y", count: BlockStreamParser.hardLimit + 10))
+        XCTAssertEqual(merged(p.feed(" later text")), [.text("later text")], "past the hard limit the block is dropped and text resumes")
     }
 
     func testThinkingOnCallsFollowReasoningAndACallInsideReasoningEndsIt() {
-        for f in formats() where f.id != "llama3" {
+        for f in formats() {
             let calls = stepCalls(f)
             let text = f.renderCalls(calls)
             XCTAssertEqual(events(f, ["<think>\nlet me look\n</think>\n\n" + text], thinking: .on),
-                           [.text("<think>\nlet me look\n</think>\n\n")] + expected(calls), "\(f.id): after reasoning")
+                           [.text("<think>\nlet me look\n</think>")] + expected(calls), "\(f.id): after reasoning")
             XCTAssertEqual(events(f, ["let me look\n" + text], thinking: .on),
-                           [.text("let me look\n</think>")] + expected(calls), "\(f.id): a call inside reasoning closes it")
-            XCTAssertEqual(events(f, ["Hi " + text], thinking: .off), [.text("Hi ")] + expected(calls), "\(f.id): thinking off")
+                           [.text("let me look")] + expected(calls), "\(f.id): a call inside reasoning is still a call")
+            var p = f.makeParser(tools: Self.tools, thinking: .on)
+            _ = p.feed("let me look\n")
+            XCTAssertEqual((p as? BlockStreamParser)?.inReasoning, true)
+            _ = p.feed(text)
+            XCTAssertEqual((p as? BlockStreamParser)?.inReasoning, false, "\(f.id): the call ended the reasoning")
         }
     }
 
@@ -329,6 +400,59 @@ final class ToolFormatTests: XCTestCase {
             XCTAssertEqual(c.body, Self.callB.body, f.id)
             XCTAssertEqual(c.args, Self.callB.args, f.id)
         }
+    }
+
+    // MARK: Invalid arguments (a registered tool is never dropped and never silently mistyped)
+
+    func testRegisteredToolWithBadArgumentsGivesAnInvalidArgumentsCall() {
+        let bad: [String: [String]] = [
+            "qwen35": ["<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</parameter>\n<parameter=days>\ntwo\n</parameter>\n</function>\n</tool_call>",
+                       "<tool_call>\n<function=get_weather>\n<parameter=city>\nParis\n</function>\n</tool_call>",
+                       "<tool_call>\n<function=get_weather>\n</function>\n</tool_call>"],
+            "hermes": ["<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": }}\n</tool_call>",
+                       "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\", \"days\": \"two\"}}\n</tool_call>",
+                       "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"units\": \"metric\"}}\n</tool_call>"],
+            "llama3": ["{\"name\": \"get_weather\", \"parameters\": {\"city\": }}",
+                       "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Paris\", \"units\": \"kelvin\"}}",
+                       "{\"name\": \"get_weather\", \"parameters\": 5}"],
+            "lfm2": ["<|tool_call_start|>[get_weather(city=)]<|tool_call_end|>",
+                     "<|tool_call_start|>[get_weather(city='Paris', days='two')]<|tool_call_end|>",
+                     "<|tool_call_start|>[get_weather(units='metric')]<|tool_call_end|>"],
+            "gemma3": ["```tool_code\nget_weather(city=\n```", "```tool_code\nget_weather(city=\"Paris\", days=\"two\")\n```",
+                       "```tool_code\nget_weather()\n```"],
+            "compact": ["[call:get_weather city=Paris days=two]", "[call:get_weather days=2]"],
+        ]
+        for f in formats() {
+            for text in bad[f.id] ?? [] {
+                let evs = events(f, [text])
+                guard evs.count == 1, case .call(let c) = evs[0] else { XCTFail("\(f.id): expected one call for \(text.debugDescription), got \(evs)"); continue }
+                XCTAssertEqual(c.name, "get_weather", f.id)
+                XCTAssertNotNil(c.invalidArguments, "\(f.id): \(text.debugDescription)")
+                XCTAssertEqual(c.args, [], f.id)
+            }
+            // Good arguments are untouched.
+            if case .call(let ok)? = events(f, [f.renderCalls([Self.callA])]).first { XCTAssertNil(ok.invalidArguments, f.id) }
+        }
+    }
+
+    // MARK: Llama date
+
+    func testLlamaDateIsTheConversationsOwnDay() throws {
+        let day1 = Llama3ToolFormat.dateString(Date(timeIntervalSince1970: 1_797_000_000))
+        let day2 = Llama3ToolFormat.dateString(Date(timeIntervalSince1970: 1_797_000_000 + 40 * 86_400))
+        XCTAssertNotEqual(day1, day2)
+        XCTAssertNotEqual(day1, "26 Jul 2024", "no pinned fake date")
+        let (tpl, text) = try Self.template("llama", thinkKwarg: false)
+        let msgs = [ChatMessage(role: .user, content: "hi")]
+        func render(_ f: Llama3ToolFormat) -> String { tpl.render(msgs, tooling: ToolPrompt(format: f, tools: [Self.weather])) }
+        let a = render(Llama3ToolFormat(date: day1)), b = render(Llama3ToolFormat(date: day1)), c = render(Llama3ToolFormat(date: day2))
+        XCTAssertEqual(a, b, "stable within the conversation")
+        XCTAssertTrue(a.contains("Today Date: \(day1)\n"))
+        XCTAssertTrue(c.contains("Today Date: \(day2)\n"))
+        // The resolver builds the format with the conversation's first-turn date.
+        let f = try XCTUnwrap(ToolFormatResolver.format(id: "llama3", templateText: text, conversationStart: Date(timeIntervalSince1970: 1_797_000_000)) as? Llama3ToolFormat)
+        XCTAssertEqual(f.date, day1)
+        XCTAssertEqual(Llama3ToolFormat.dateString(), Llama3ToolFormat().date, "defaults to today")
     }
 
     // MARK: Grammar (llama.cpp's own grammar engine)
@@ -389,16 +513,46 @@ final class ToolFormatTests: XCTestCase {
         XCTAssertEqual(ToolFormatResolver.choose(templateText: text("gemma3"), arch: "gemma3").id, "gemma3")
         XCTAssertEqual(ToolFormatResolver.choose(templateText: nil, arch: "gemma3").id, "gemma3")
         XCTAssertEqual(ToolFormatResolver.choose(templateText: "{{ messages }}", arch: "mystery").id, "compact")
-        // A ChatML template with no tool section still gets a native format (tools go in the system prompt).
+        // A ChatML template of an unknown family has no native format; Qwen2.x/Qwen3 architectures are Hermes-trained.
         let plain = "<|im_start|>{{ role }}\n{{ content }}<|im_end|>"
-        let h = ToolFormatResolver.choose(templateText: plain, arch: "smollm")
-        XCTAssertEqual(h.id, "hermes")
-        XCTAssertFalse(try XCTUnwrap(ToolFormatResolver.format(id: h.id, templateText: plain)).templateRendersTools)
+        XCTAssertEqual(ToolFormatResolver.choose(templateText: plain, arch: "smollm").id, "compact")
+        XCTAssertEqual(ToolFormatResolver.choose(templateText: plain, arch: "qwen2").id, "hermes")
+        XCTAssertEqual(ToolFormatResolver.choose(templateText: plain, arch: "qwen3moe").id, "hermes")
+        XCTAssertFalse(try XCTUnwrap(ToolFormatResolver.format(id: "hermes", templateText: plain)).templateRendersTools)
+        // Tool support is read from template constructs, not from words.
+        XCTAssertFalse(ToolFormatResolver.rendersTools("{# the tools are described elsewhere #}{{ messages }} tools tool_calls"))
+        XCTAssertTrue(ToolFormatResolver.rendersTools("{%- if tools %}x{% endif %}"))
+        XCTAssertTrue(ToolFormatResolver.rendersTools("{% if tools is defined and tools %}"))
+        XCTAssertTrue(ToolFormatResolver.rendersTools("{% for tool in tools %}"))
+        XCTAssertFalse(ToolFormatResolver.rendersCalls("no calls here, tool_calls only in prose"))
+        XCTAssertTrue(ToolFormatResolver.rendersCalls("{% if message.tool_calls %}"))
+        XCTAssertTrue(ToolFormatResolver.rendersCalls("{% if 'tool_calls' in message %}"))
         // Per-model override beats everything, an unknown override is ignored.
         XCTAssertEqual(ToolFormatResolver.choose(templateText: text("qwen35"), arch: "qwen35", override: "gemma3"), .init(id: "gemma3", source: "override"))
-        XCTAssertEqual(ToolFormatResolver.choose(templateText: text("qwen35"), arch: "qwen35", override: "nope").id, "qwen35")
+        let ignored = ToolFormatResolver.choose(templateText: text("qwen35"), arch: "qwen35", override: "nope")
+        XCTAssertEqual(ignored.id, "qwen35")
+        XCTAssertEqual(ignored.ignoredOverride, "nope", "an unknown override is reported, not silently dropped")
         XCTAssertEqual(ToolFormatResolver.format(id: "lfm2", templateText: text("lfm2"))?.templateRendersCalls, false)
         XCTAssertEqual(Set(ToolFormatResolver.ids.compactMap { ToolFormatResolver.format(id: $0, templateText: nil)?.id }), Set(ToolFormatResolver.ids))
+    }
+
+    func testGemma3PromptFollowsGooglesCookbook() {
+        let block = Gemma3ToolFormat().systemBlock([Self.weather])
+        XCTAssertTrue(block.contains("it should be wrapped with ```tool_code```"))
+        XCTAssertTrue(block.contains("The response to a method will be wrapped in ```tool_output```"))
+        XCTAssertTrue(block.contains("The following Python methods are available:\n```python\ndef get_weather(city: str, units: str = None, days: int = None):"))
+    }
+
+    func testMarkupPathWritesLlamaResultsInTheIpythonRole() throws {
+        // A Llama 3.0 style template with no tool section: results must still be `ipython` messages.
+        let llama30 = "{{ bos_token }}{% for m in messages %}<|start_header_id|>{{ m['role'] }}<|end_header_id|>\n\n{{ m['content'] }}<|eot_id|>{% endfor %}{% if add_generation_prompt %}<|start_header_id|>assistant<|end_header_id|>\n\n{% endif %}"
+        let src = GGUFSource(engine: .jinja, text: llama30, bosToken: "<|begin_of_text|>", eosToken: "<|eot_id|>", thinkKwarg: nil)
+        let tpl = ChatTemplate(id: "gguf", displayName: "l30", style: .gguf, bos: "<|begin_of_text|>", eos: "<|eot_id|>", stopWords: [], defaultSystemPrompt: "", thinkingPolicy: .none, gguf: src)
+        let f = try XCTUnwrap(ToolFormatResolver.format(id: "llama3", templateText: llama30))
+        XCTAssertFalse(f.templateRendersTools)
+        let out = tpl.render(Array(step.prefix(4)), tooling: ToolPrompt(format: f, tools: Self.tools))
+        XCTAssertTrue(out.contains("<|start_header_id|>ipython<|end_header_id|>\n\n\"sunny\"<|eot_id|>"), out)
+        XCTAssertFalse(out.contains("<|start_header_id|>tool<"))
     }
 
     func testFamilyLimits() {
@@ -435,6 +589,9 @@ final class ToolFormatTests: XCTestCase {
         let out = GGUFTemplateRenderer.normalise(step + [ChatMessage(role: .user, content: "a"), ChatMessage(role: .user, content: "b")])
         XCTAssertEqual(out.map(\.role), [.system, .user, .assistant, .tool, .tool, .user])
         XCTAssertEqual(out.last?.content, "a\n\nb")
+        let raw = [ChatMessage(role: .assistant, content: "", toolCallText: "<tool_call>x</tool_call>"),
+                   ChatMessage(role: .assistant, content: "", toolCallText: "<tool_call>y</tool_call>")]
+        XCTAssertEqual(GGUFTemplateRenderer.normalise(raw).count, 2, "steps carrying generated call text are never merged")
         let two = GGUFTemplateRenderer.normalise([ChatMessage(role: .assistant, content: "", toolCalls: [Self.callA]),
                                                   ChatMessage(role: .assistant, content: "", toolCalls: [Self.callB])])
         XCTAssertEqual(two.count, 2)
