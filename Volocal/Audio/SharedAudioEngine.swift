@@ -909,10 +909,12 @@ final class SharedAudioEngine: ObservableObject {
                     self.ranDryMidSpeech = self.generationActive
                     self.bridge.isSpeaking = false
                     self.lastSpeechEndAt = CFAbsoluteTimeGetCurrent()
+                    self.dryAt = self.lastSpeechEndAt
                 }
             }
         }
         startIfLeadReached()
+        if dryAt > 0, node.isPlaying { silenceSeconds.append(CFAbsoluteTimeGetCurrent() - dryAt); dryAt = 0 }
     }
 
     /// True while the player node is running (a started or resumed player; false while rebuffering or stopped).
@@ -930,6 +932,11 @@ final class SharedAudioEngine: ObservableObject {
         return min(max(remaining * (1 / r - 1), minLead), maxLead)
     }
     static let minLead = 0.3, maxLead = 10.0
+    /// Audio a dry player waits for at `.serious` (serialized replies): synthesis there runs barely faster than real time
+    /// (1.0-1.1x) and every sentence start costs ~0.25 s, so a smaller bank is eaten by the sentence boundaries.
+    static let serializedStartLead = 2.0
+    /// The pipeline's floor for the start threshold, `minLead` unless the reply is serialized.
+    var startLeadFloor = SharedAudioEngine.minLead
 
     /// Current start threshold (seconds of queued audio), from the outlook TTS reports with every chunk.
     private(set) var holdSeconds = SharedAudioEngine.minLead
@@ -943,11 +950,15 @@ final class SharedAudioEngine: ObservableObject {
     private(set) var worstPauseSeconds = 0.0
     /// Every audible silence since `resetPlaybackStats()` (seconds), the dropouts and the between-sentence pauses.
     private(set) var pauseSeconds: [Double] = []
+    /// Every stretch of silence at the player inside a reply since `resetPlaybackStats()`: from the moment the queue ran empty to
+    /// the moment audio is playing again, whether or not synthesis was running at the time (what the listener hears as a gap).
+    private(set) var silenceSeconds: [Double] = []
+    private var dryAt = 0.0
     private var chunksThisSentence = 0
     private var pausedAt = 0.0
     /// The queue emptied while a sentence was still being synthesized (a dropout), not at the end of a reply.
     private var ranDryMidSpeech = false
-    func resetPlaybackStats() { starvations = 0; sentencePauses = 0; worstPauseSeconds = 0; pauseSeconds = [] }
+    func resetPlaybackStats() { starvations = 0; sentencePauses = 0; worstPauseSeconds = 0; pauseSeconds = []; silenceSeconds = []; dryAt = 0 }
 
     /// TTS reports how much of the sentence is still to come and how fast it is being synthesized
     /// (already divided by the playback rate and derated by the caller).
@@ -1006,7 +1017,7 @@ final class SharedAudioEngine: ObservableObject {
     /// Starts playback unless synthesis is still running and the lead is below the hold target.
     private func startIfLeadReached() {
         chunksThisSentence += 1
-        if rebuffering, generationActive, queuedSeconds < holdSeconds { return }
+        if rebuffering, generationActive, queuedSeconds < max(holdSeconds, startLeadFloor) { return }
         resumeAfterHold()
     }
 
@@ -1024,6 +1035,7 @@ final class SharedAudioEngine: ObservableObject {
         queuedSeconds = 0
         rebuffering = false
         pausedAt = 0
+        dryAt = 0
         generationActive = false
         holdSeconds = Self.minLead
         estimatedPlaybackEnd = 0

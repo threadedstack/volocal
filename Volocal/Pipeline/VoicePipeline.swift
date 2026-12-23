@@ -674,6 +674,7 @@ final class VoicePipeline: ObservableObject {
                 guard !Task.isCancelled, myRevision == turnRevision else { return }
             }
             generatingRevision = myRevision
+            sharedAudio.startLeadFloor = thermal.policy.serializeTTSAndLLM ? SharedAudioEngine.serializedStartLead : SharedAudioEngine.minLead
             do {
                 for try await event in makeStream() {
                     guard !Task.isCancelled, myRevision == turnRevision else { break }
@@ -872,7 +873,17 @@ final class VoicePipeline: ObservableObject {
         segmentsEmitted += 1
         if !segment.text.isEmpty { segmentObserver?(segment.text) }
         segmentQueue.append(segment)
+        if speechDeferredUntilReplyDone(revision) { return }   // spoken when the reply is complete (see below)
         processNextSegment(revision: revision)
+    }
+
+    /// At `.serious`/`.critical` (X04 `serializeTTSAndLLM`) decoding and synthesis cannot overlap: each sentence costs the SoC
+    /// more (LLM decode + synthesis, both slowed by the heat) than its audio lasts, so any interleaving drains the player and
+    /// leaves a pause at every sentence (measured on the iPhone with continuous capture: 300-1400 ms). The reply is decoded
+    /// without interruption (the policy caps it at 96 tokens) and then synthesized ahead of playback, which holds for
+    /// `SharedAudioEngine.serializedStartLead` of audio first.
+    private func speechDeferredUntilReplyDone(_ revision: Int) -> Bool {
+        thermal.policy.serializeTTSAndLLM && generatingRevision == revision
     }
 
     /// Harness only: the old behaviour (wait for each sentence to finish playing before synthesizing the next).
@@ -913,7 +924,8 @@ final class VoicePipeline: ObservableObject {
     /// `SpeechPriority`). Replaces the old "TTS waits for the whole reply" serialization, which delayed the first word
     /// by the full generation time and still left every later sentence to play catch-up.
     func llmShouldYieldToSpeech() -> Bool {
-        SpeechPriority.llmShouldYield(speechHasWork: speech.isSynthesizing || !segmentQueue.isEmpty,
+        if thermal.policy.serializeTTSAndLLM, generatingRevision != nil { return false }   // the reply is decoded first, then spoken
+        return SpeechPriority.llmShouldYield(speechHasWork: speech.isSynthesizing || !segmentQueue.isEmpty,
                                       leadSeconds: speech.queuedLeadSeconds)
     }
 

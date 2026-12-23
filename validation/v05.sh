@@ -6,7 +6,7 @@
 # pause p95 <= 150 ms and no underrun (from the player's own pauses). The script never edits sources (that would change fingerprints mid-run): the measured default interval and the
 # spec table are written to V05-rates.json (device) and applied to CameraSettings.defaultIntervalMs / spec 4H afterwards. Evidence -> docs/ai/evidence/V05/ (V05/sim/ with VOLOCAL_TARGET=sim: development proof, CPU rates, fixture frames).
 # covers: Volocal/Vision Volocal/Pipeline/VoicePipeline.swift Volocal/Pipeline/SpeechPriority.swift Volocal/LLM/LocalLlamaProvider.swift
-# covers: Volocal/Debug/HarnessCommandsCamera.swift Volocal/Settings/CameraSettingsView.swift Volocal/App/SettingsStore.swift
+# covers: Volocal/Audio/SharedAudioEngine.swift Volocal/STT/STTManager.swift Volocal/Debug/HarnessCommandsCamera.swift Volocal/Settings/CameraSettingsView.swift Volocal/App/SettingsStore.swift
 # serial-audio
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
@@ -54,38 +54,12 @@ fi
 ck "$EV/01-vision.json" 'r["loaded"]' "projector loaded"
 c 02-llm-local set_llm_mode '{"mode":"localOnly"}'
 c 03-camera-off camera '{"mode":"off"}'
+c 03-thermal set_thermal '{"state":"clear"}'   # the thermal policy follows the phone's real state
 
 SHIPPED=$(sed -n 's/.*static let defaultIntervalMs = \([0-9]*\).*/\1/p' Volocal/App/SettingsStore.swift)
 : > "$EV/thermal.txt"
 FORCE='"force":true,'
 c 04-clear-cap lifecycle_probe '{"op":"clear_cap"}'
-# --- 3. speech while capture runs (real audio: device only). Runs first, on a phone that is not thermally throttled: at serious the OS
-# slows synthesis below real time (measured: pauses of 250-3900 ms with the camera OFF as well), which is the thermal policy's business, not
-# this feature's. Capture runs at the shipped default interval, on the real sensor.
-if [ $SIM = 0 ]; then
-  c 40-source camera_source '{}'
-  # Cool first with the camera off (the encoder at any interval keeps the phone serious); then capture at the shipped interval.
-  for i in $(seq 1 10); do
-    c "40-cool-$i" frame_stats '{"seconds":10}' 40
-    t=$(python3 -I -c "import json;print(json.load(open('$EV/40-cool-$i.json'))['result']['thermal'])" 2>/dev/null)
-    [ "${t:-9}" -le 1 ] && break
-  done
-  echo "speech: thermal state $t after $i x 10 s with the camera off (<=1 is nominal/fair)" | tee -a "$EV/thermal.txt"
-  c 40-set camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$SHIPPED}" 240
-  sleep 3
-  c 41-speech tts_capture '{"llm":"Tell me a long story about a lighthouse keeper in at least eight sentences."}' 300
-  cp "$EV/41-speech.json" "$EV/V05-tts.json"
-  python3 -I - "$EV/V05-tts.json" <<'PY' || fail=1
-import json,sys
-d=json.load(open(sys.argv[1])); r=d.get("result",d)
-# Real silences the listener hears, measured at the player (SharedAudioEngine): every pause between sentences and every dropout
-# inside one. `underruns` = the player ran dry inside a sentence.
-g=sorted(r.get("pausesMs",[])); p95=g[min(len(g)-1,int(len(g)*0.95))] if g else 0
-ok=r["chunks"]>0 and r["audioS"]>=10 and r["underruns"]==0 and p95<=150
-print(("PASS" if ok else "FAIL"),"speech while capturing: %d pauses %s ms, inter-segment pause p95 %.0f ms (<=150), underruns %s (==0), worst %.0f ms, audio %.1f s"%(len(g),[round(x) for x in g],p95,r["underruns"],r["worstPauseMs"],r["audioS"])); sys.exit(0 if ok else 1)
-PY
-fi
-
 # --- 1. frame-rate test (real sensor; fixture frames in the Simulator)
 if [ $SIM = 1 ]; then c 10-source camera_source '{"files":["red-circle.png","blue-square.png"],"cycleMs":2000}'; SRC=fixture
 else c 10-source camera_source '{}'; c 10-perm camera_permission '{}'; SRC=sensor; fi
@@ -153,6 +127,28 @@ PY
 CHOSEN=$(python3 -I -c "import json;print(json.load(open('$EV/V05-rates.json'))['defaultIntervalMs'] or 1000)")
 # The shipped default is the measured one: CameraSettings.defaultIntervalMs (SettingsStore.swift) must equal it.
 if [ "$SHIPPED" = "$CHOSEN" ]; then echo "PASS shipped default interval $SHIPPED ms = measured"; else echo "FAIL shipped default interval $SHIPPED ms != measured $CHOSEN ms (set CameraSettings.defaultIntervalMs from docs/ai/evidence/V05/V05-rates.json)"; fail=1; fi
+
+# --- 3. speech while capture runs (real audio: device only), right after the rate test: on the phone as continuous capture leaves it
+# (thermal serious), the real use of continuous mode, with the thermal policy following the system. Capture runs at the shipped interval.
+if [ $SIM = 0 ]; then
+  c 40-source camera_source '{}'
+  c 40-set camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$SHIPPED}" 240
+  sleep 3
+  c 40-thermal frame_stats '{"seconds":1}' 10
+  echo "speech: thermal state $(python3 -I -c "import json;print(json.load(open('$EV/40-thermal.json'))['result']['thermal'])" 2>/dev/null) (2 = serious)" | tee -a "$EV/thermal.txt"
+  c 41-speech tts_capture '{"llm":"Tell me a long story about a lighthouse keeper in at least eight sentences."}' 300
+  cp "$EV/41-speech.json" "$EV/V05-tts.json"
+  python3 -I - "$EV/V05-tts.json" <<'PY' || fail=1
+import json,sys
+d=json.load(open(sys.argv[1])); r=d.get("result",d)
+# Real silences the listener hears, measured at the player (SharedAudioEngine): every pause between sentences and every dropout
+# inside one. `underruns` = the player ran dry inside a sentence.
+g=sorted(r.get("pausesMs",[])); p95=g[min(len(g)-1,int(len(g)*0.95))] if g else 0
+ok=r["chunks"]>0 and r["audioS"]>=10 and r["underruns"]==0 and p95<=150
+print(("PASS" if ok else "FAIL"),"speech while capturing: %d pauses %s ms, inter-segment pause p95 %.0f ms (<=150), underruns %s (==0), worst %.0f ms, audio %.1f s"%(len(g),[round(x) for x in g],p95,r["underruns"],r["worstPauseMs"],r["audioS"])); sys.exit(0 if ok else 1)
+PY
+fi
+
 
 # --- 2. conversation: red then blue
 c 30-source camera_source '{"files":["red-circle.png","blue-square.png"],"cycleMs":2000}'
