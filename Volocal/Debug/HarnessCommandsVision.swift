@@ -111,7 +111,7 @@ enum HarnessCommandsVision {
             guard let spec = args["path"] as? String else { throw HarnessError("vision_describe needs path") }
             let prompt = (args["prompt"] as? String) ?? "Describe this image."
             let follow = (args["followups"] as? [String]) ?? []
-            let img = try loadImage(spec)
+            let img = try loadImage(spec, maxSide: (args["maxSide"] as? Int) ?? VisionImageSize.request)
             guard await llm.ensureVision() else { throw HarnessError("vision is not loaded (vision_load first)") }
             // Peak footprint over the whole call (encode + prefill + decode with every other model resident).
             let sampler = MemoryBudget.PeakSampler()
