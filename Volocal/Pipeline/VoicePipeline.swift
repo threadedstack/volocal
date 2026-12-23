@@ -545,7 +545,10 @@ final class VoicePipeline: ObservableObject {
         ctx.tailOnly = during && tracker.phase != .speaking && !sharedAudio.isSpeaking
         ctx.gatePassed = bargeConfirmed
         utteranceContext = ctx
-        sttManager.silenceArming.setUtteranceDuringSpeech(during)
+        // A voice the level gate already confirmed as a barge-in is the user's, not the assistant's echo: its end of
+        // utterance may come from silence too. Waiting for the model's own EOU alone left such an utterance open
+        // forever when the model never fired one, and the interrupting words never became a turn.
+        sttManager.silenceArming.setUtteranceDuringSpeech(during && !bargeConfirmed)
         firstPartialAt = now
         logger.info("[barge] utterance start during=\(during) tailOnly=\(ctx.tailOnly) msSincePlaybackEnd=\(since.map { String(Int($0)) } ?? "none") phase=\(String(describing: tracker.phase))")
         loggedRejects.removeAll()
