@@ -14,6 +14,9 @@ final class VoicePipeline: ObservableObject {
     @Published var conversationHistory: [ConversationMessage] = []
     @Published var currentTranscript: String = ""
     @Published var currentResponse: String = ""
+    /// Everything the live turn's reply has said (or will say), kept after `currentResponse` is cleared when generation
+    /// ends: the speech lasts seconds longer, and the EchoGuard compares what the mic hears with it (A02b).
+    private var turnReplyText = ""
     @Published var loadingStatus: String?
     @Published var isReady: Bool = false
     @Published var partialTranscript: String = ""
@@ -566,7 +569,7 @@ final class VoicePipeline: ObservableObject {
         lastGateInput = inPeak; lastGateOutput = outPeak; lastGateThreshold = g.threshold(outputPeak: outPeak)
         var verdict = g.evaluate(aecActive: sharedAudio.aecActive, now: now, lastTTSStart: sharedAudio.lastSpeechStartAt,
                                  lastRestart: sharedAudio.lastRestartAt, inputPeak: inPeak, outputPeak: outPeak)
-        if verdict == nil, wasActive, EchoGuard.isOwnWords(sttManager.partialSinceOnset, spoken: currentResponse) { verdict = .ownWords }
+        if verdict == nil, wasActive, EchoGuard.isOwnWords(sttManager.partialSinceOnset, spoken: turnReplyText) { verdict = .ownWords }
         if let reason = verdict {
             gateRejects += 1
             lastGateReject = reason.rawValue
@@ -692,6 +695,7 @@ final class VoicePipeline: ObservableObject {
         eventsApplied = 0
         gapPending = false
         currentResponse = ""
+        turnReplyText = ""
         resetMoodForTurn()
         sentenceBuffer.reset()
         segmentQueue.removeAll()
@@ -788,6 +792,7 @@ final class VoicePipeline: ObservableObject {
             restartCount += 1
             isReasoning = false
             currentResponse = ""
+            turnReplyText = ""
             rawResponse = ""
             sentenceBuffer.reset()
             actionFilter.reset()
@@ -875,6 +880,7 @@ final class VoicePipeline: ObservableObject {
             switch chunk {
             case .text(let t):
                 currentResponse += t
+                turnReplyText += t
                 rawResponse += t
                 sentenceBuffer.append(actionFilter.feed(t))
             case .mood(let m, let n):

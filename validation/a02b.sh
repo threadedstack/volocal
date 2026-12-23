@@ -30,7 +30,7 @@ echo "== deploy"; $D deploy >/dev/null || { echo "FAIL deploy"; exit 1; }
 $D cmd wait_ready '{"timeout":300}' 310 > "$OUT/wait_ready.json" 2>&1 || { echo "FAIL wait_ready"; exit 1; }
 MAC_SAY_VOL=${MAC_SAY_VOL:-40}  # 28 was not picked up by the phone microphone at all (no utterance started); 45 was too loud for the room
 MAC_VOL0=$(osascript -e 'output volume of (get volume settings)' 2>/dev/null || echo 38)
-trap '[ -f "$(git worktree list --porcelain | awk "/^worktree /{print \$2; exit}")/build/MAC_QUIET" ] || osascript -e "set volume output volume ${MAC_VOL0}" >/dev/null 2>&1; $D cmd set_aec "{\"enabled\":true}" >/dev/null 2>&1; $D cmd set_sampling "{\"reset\":true}" >/dev/null 2>&1; $D cmd reset_chat >/dev/null 2>&1' EXIT
+trap '[ -f "$(git worktree list --porcelain | awk "/^worktree /{print \$2; exit}")/build/MAC_QUIET" ] || osascript -e "set volume output volume ${MAC_VOL0}" >/dev/null 2>&1; $D cmd set_aec "{\"enabled\":true}" >/dev/null 2>&1; $D cmd set_thermal "{\"state\":\"clear\"}" >/dev/null 2>&1; $D cmd set_sampling "{\"reset\":true}" >/dev/null 2>&1; $D cmd reset_chat >/dev/null 2>&1' EXIT
 $D cmd reset_chat >/dev/null
 # Other lanes persist per-model sampling and settings on the device: start from the product defaults. The plan
 # values (peak-hold 350 ms, margin 0.15, grace 1000 ms, 3 words) are asserted from the live config below.
@@ -108,9 +108,13 @@ story_turn() { # label: the phone speaks a bounded story through its own speaker
   # Greedy + fixed seed + a bounded prompt: the reply is ~250 tokens against a cap of 800, so it ends on the model's
   # own stop (state llm.lastReason eog/stop, never "max"), never on the token cap (what cut earlier replies mid-sentence).
   $D cmd set_sampling '{"temperature":0,"seed":7,"maxTokens":800,"penaltyRepeat":1.15}' >/dev/null
+  # The thermal governor caps a reply at 96 tokens once the phone is hot (the earlier steps of this run heat it), which
+  # ends the story on the cap instead of its own stop. Pin it to nominal for the bounded story; restored on exit.
+  $D cmd set_thermal '{"state":"nominal"}' >/dev/null
   $D cmd inject_transcript "{\"text\":\"$STORY\"}" >/dev/null
   sleep 2; $D cmd wait_turn '{"timeout":150}' 160 > "$OUT/wait_turn-$1.json" 2>&1
   sleep 4; pstate "$OUT/state-after-$1.json"
+  $D cmd set_thermal '{"state":"clear"}' >/dev/null
 }
 echo "== real acoustic, AEC on: phone speaker into its own mic, reply complete, no barge-in, no spurious turn"
 story_turn acoustic
