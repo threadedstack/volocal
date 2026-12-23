@@ -4,8 +4,8 @@ import XCTest
 // target: sim (pure UI-state logic: no model, audio, thermal, lock or performance dependency)
 @MainActor
 final class SettingsShellTests: XCTestCase {
-    func testTabsAreTheFiveSpecTabsInOrder() {
-        XCTAssertEqual(SettingsTab.allCases.map(\.rawValue), ["brain", "persona", "remote", "voice", "face"])
+    func testTabsAreTheSettingsTabsInOrder() {
+        XCTAssertEqual(SettingsTab.allCases.map(\.rawValue), ["brain", "persona", "remote", "voice", "face", "camera"])
         XCTAssertEqual(SettingsTab(word: "Remote"), .remote)
         XCTAssertNil(SettingsTab(word: "nope"))
     }
