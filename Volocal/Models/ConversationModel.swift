@@ -15,6 +15,9 @@ struct ConversationMessage: Identifiable {
     var toolResult: ToolResult? = nil
     let timestamp = Date()
 
+    /// Carries a picture anywhere: on the turn itself or on a tool result (`look`).
+    var hasImages: Bool { !images.isEmpty || !(toolResult?.images.isEmpty ?? true) }
+
     enum Role {
         case user
         case assistant
@@ -27,10 +30,36 @@ extension Array where Element == ConversationMessage {
     /// Releases the pixels of every image except the newest image-bearing message's: older images are already
     /// collapsed to `(camera image)` in the prompt (`ImageHistory`), so only their ids and sizes are kept.
     mutating func releaseOlderImagePixels() {
-        guard let newest = lastIndex(where: { !$0.images.isEmpty }) else { return }
-        for i in 0..<newest where self[i].images.contains(where: { $0.hasPixels }) {
-            self[i].images = self[i].images.map { $0.withoutPixels() }
+        guard let newest = lastIndex(where: { $0.hasImages }) else { return }
+        for i in 0..<newest {
+            if self[i].images.contains(where: { $0.hasPixels }) { self[i].images = self[i].images.map { $0.withoutPixels() } }
+            if var r = self[i].toolResult, r.images.contains(where: { $0.hasPixels }) {
+                r.images = r.images.map { $0.withoutPixels() }
+                self[i].toolResult = r
+            }
         }
+    }
+
+    /// Appends one tool step (spec 4I): the assistant entry carrying its calls (`text` = what was spoken before
+    /// them, `rawText` = that text as the model wrote it plus the call markup verbatim), then one `tool` entry per
+    /// result in call order, each with its compact transcript line as `text`.
+    mutating func appendToolStep(text: String, rawText: String?, calls: [ToolCall], results: [ToolResult]) {
+        append(ConversationMessage(role: .assistant, text: text, rawText: rawText, toolCalls: calls))
+        for r in results {
+            let line = ToolLoop.compactLine(call: calls.first { $0.id == r.callID }, result: r)
+            append(ConversationMessage(role: .tool, text: line, toolResult: r))
+        }
+    }
+
+    /// The transcript's entries: tool steps show as their compact lines (a step with nothing spoken has no bubble of its own).
+    var transcriptEntries: [ConversationMessage] { filter { !($0.role == .assistant && !$0.toolCalls.isEmpty && $0.text.isEmpty) } }
+
+    /// Drops the oldest entries past `limit`, then whatever is left in front of the first user entry, so a tool step is
+    /// never kept without the turn that asked for it.
+    mutating func trimEntries(limit: Int) {
+        guard count > limit else { return }
+        while count > limit { removeFirst() }
+        while let f = first, f.role != .user, contains(where: { $0.role == .user }) { removeFirst() }
     }
 
     /// Appends a user message; when the previous entry is also a user message (its turn was interrupted before

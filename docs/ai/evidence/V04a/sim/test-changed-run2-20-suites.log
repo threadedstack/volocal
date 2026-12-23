@@ -1,0 +1,89 @@
+TESTS (sim): running 22 changed suite(s) on the Simulator: AudibleHookTests BrainSettingsTests ChatTemplatesTests FaceHomeTests FallbackTests GGUFTemplateTests GGUFValidatorTests MemoryEstimatorTests ModelSentinelTests PhaseTraceTests PromptFitterTests RemoteDiagnosticsTests RemoteProviderTests RemoteVisionTests SegmentTimingTests SpeechPriorityTests StageDirectionTests ThermalGovernorTests ToolLoopTests UIRegistryCompletenessTests VisionEngineTests X05MatrixTests
+lint-logging OK
+scan-controls OK: 84 controls, all declared (drawer.mic, drawer.transcript, drawer.metrics, drawer.reset, drawer.settings, drawer.model.retry, face.toggleDrawer, model.retry, onboarding.download, onboarding.retry.\(type.rawValue), brain.back, brain.mode.\(BrainSettingsModel.modeID(m)), brain.models.open, brain.nctx.\(n), camera.interval, camera.permission.allow, camera.permission.openSettings, camera.mode.\(m.rawValue), camera.position.\(p.rawValue), face.overlay.transcript, face.overlay.metrics, face.accentHex, settings.face.openGallery, face.idleMotion, face.accent.\(p.id), face.orientation.\(o.rawValue), face.sleep.\(o.id), hf.search, hf.search.go, hf.repo.\(ModelRecord.uiID(m.id)), hf.more, hf.repo.close, hf.download.\(ModelRecord.uiID(f.path)), brain.hf.open, model.select.\(r.uiID), model.delete.\(r.uiID), model.swipe.\(r.uiID), model.download.\(ModelRecord.uiID(e.id)), models.import.sha256, models.import.pick, models.import.cancel, download.resume.\(ModelRecord.uiID(it.id)), download.pause.\(ModelRecord.uiID(it.id)), download.cancel.\(ModelRecord.uiID(it.id)), gallery.playAll, gallery.done, gallery.intensity.\(n), gallery.tile.\(mood.rawValue), persona.save, persona.reset, persona.delete, persona.name, persona.model, persona.temperature, persona.topP, persona.prompt, persona.select.\(p.id.uuidString), persona.duplicate.\(p.id.uuidString), persona.edit.\(p.id.uuidString), persona.models, persona.new, remote.baseURL, remote.serverType, remote.modelName, remote.fetchModels, remote.model.\(i), remote.apiKey, remote.timeout.dec, remote.timeout.inc, remote.test, brain.sampling.seed, brain.sampling.reset, brain.sampling.\(f.key), settings.done, settings.tab.\(tab.rawValue), brain.template.auto, brain.template.\(t.id), brain.thinking, brain.template.preview, voice.speed, voice.eou, voice.preview.\(name), voice.select.\(name), voice.download.\(name))
+already running pid=49270
+{"models":[{"name":"local","model":"local","modified_at":"","size":"","digest":"","type":"model","description":"","tags":[""],"capabilities":["completion","multimodal"],"parameters":"","details":{"parent_model":"","format":"gguf","family":"","families":[""],"parameter_size":"","quantization_level":""}}],"object":"list","data":[{"id":"local","aliases":["local"],"tags":[],"object":"model","architecture":{"input_modalities":["text","image","video"],"output_modalities":["text"]},"created":1797996729,"owned_by":"llamacpp","meta":{"vocab_type":2,"n_vocab":248320,"n_ctx":4096,"n_ctx_train":262144,"n_embd":2048,"n_params":1942653248,"size":1316734208,"ftype":"Q4_K - Small"}}]}
+already running pid=49497
+{"models":[{"name":"local","model":"local","modified_at":"","size":"","digest":"","type":"model","description":"","tags":[""],"capabilities":["completion"],"parameters":"","details":{"parent_model":"","format":"gguf","family":"","families":[""],"parameter_size":"","quantization_level":""}}],"object":"list","data":[{"id":"local","aliases":["local"],"tags":[],"object":"model","architecture":{"input_modalities":["text"],"output_modalities":["text"]},"created":1797996730,"owned_by":"llamacpp","meta":{"vocab_type":2,"n_vocab":248320,"n_ctx":4096,"n_ctx_train":262144,"n_embd":2048,"n_params":1942653248,"size":1316734208,"ftype":"Q4_K - Small"}}]}
+	 Executed 8 tests, with 0 failures (0 unexpected) in 2.542 (2.545) seconds
+Test Case '-[VolocalTests.StageDirectionTests testActionSpanFilter]' passed (0.001 seconds).
+Test Case '-[VolocalTests.StageDirectionTests testAngleBracketTagParses]' passed (0.001 seconds).
+Test Case '-[VolocalTests.StageDirectionTests testFilterIsChunkInvariant]' passed (0.001 seconds).
+Test Case '-[VolocalTests.StageDirectionTests testNormalizeStripsStageDirectionsAndAngleTags]' passed (0.001 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.003 (0.005) seconds
+Test Case '-[VolocalTests.ThermalGovernorTests testASRLoopOpensOnSpeechResetsAndReplaysPreRoll]' passed (0.005 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testASRLoopSkipsQuietChunksWhenGatedAndFeedsEverythingWhenNot]' passed (0.011 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testASRLoopWithoutGateControlBehavesAsBefore]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testCooldownRemaining]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testDisabledGovernorReleasesEveryLever]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testGateDutyCycleUnderIdleNoiseIsUnder25Percent]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testGateForwardsDuringHangoverThenClosesAfterQuiet]' passed (0.000 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testGateOpensOnSpeechWithResetAndPreRoll]' passed (0.000 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testGateSpeechResetsHangoverAndTracksNoiseFloor]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testGateStaysClosedOnNoiseAndSkipsChunks]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testIdleAndSleepyFacePhasesAre15To30FpsAndCappedByLevel]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testNctxIsNeverALever]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testPolicyIsMonotonicAcrossLevels]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testPolicyTableMatchesPlan]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testRealFaceRendererFollowsTheGlowPolicy]' passed (0.436 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testReplyCapOnlyShortensAndLeavesOtherSamplingAlone]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testSleepyAndIdleFaceIntervalsFollowTheThermalCap]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testSystemLevelDrivesPolicyAndForceOverridesIt]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testThermalStateMapping]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testTransitionsAreRecordedOncePerChange]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testVADGateFlagFollowsPolicyAndForce]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testVADGateOnlyAppliesWhileAECIsActive]' passed (0.001 seconds).
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.468 (0.474) seconds
+Test Case '-[VolocalTests.ToolLoopTests testBargeInCancelsRunningCalls]' passed (0.206 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testBargeInDuringTheToolsDropsTheStep]' passed (0.631 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testCameraLineIsAddedWhileALookImageIsInContext]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testConcurrencyGroupSerializesItsCallsOnly]' passed (0.816 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testFinalResultEndsTheRoundsAndTheNextTurnRendersTheStep]' passed (0.421 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testFitInputGroupsAndKeepsSourceIndexes]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testHistoryWindowKeepsWholeTurnsWithTheirToolSteps]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testLookToolCapturesThroughTheContext]' passed (0.038 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testOlderImagesCollapseAndTheLookImageSurvivesTheWindow]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testParallelCallsRunTogetherAndReturnInCallOrder]' passed (1.013 seconds).
+/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04a/VolocalTests/ToolLoopTests.swift:288: error: -[VolocalTests.ToolLoopTests testPipelineRunsTheStepThenContinuesTheReplyAndNothingOfItIsSpoken] : XCTAssertEqual failed: ("["echo"]") is not equal to ("["look", "echo"]")
+Test Case '-[VolocalTests.ToolLoopTests testPipelineRunsTheStepThenContinuesTheReplyAndNothingOfItIsSpoken]' failed (0.346 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testPromptFitterDropsAnOldToolStepWholeInsideTheNewestGroup]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testPromptFitterDropsWholeGroupsNeverResultsWithoutTheirCall]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testRefusals]' passed (0.003 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testResultsAreTrimmedToTheToolBudget]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testRoundsCapAndAllFinalEnds]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testRoundsCapStopsOfferingToolsAndIgnoresLaterCalls]' passed (0.212 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testTimeoutEvenWhenTheToolIgnoresCancellation]' passed (0.308 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testToolStepsAreStoredAsEntriesAndRenderedBackNextTurn]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testTrimEntriesNeverLeavesAToolStepWithoutItsTurn]' passed (0.001 seconds).
+	 Executed 20 tests, with 1 failure (0 unexpected) in 4.007 (4.018) seconds
+Test Case '-[VolocalTests.UIRegistryCompletenessTests testManifestIsNonTrivialAndWellFormed]' passed (0.003 seconds).
+Test Case '-[VolocalTests.UIRegistryCompletenessTests testRegistryMatchesManifestBothWays]' passed (25.713 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 25.716 (25.717) seconds
+Test Case '-[VolocalTests.VisionEngineTests testChatMessageImagesRoundTripAndDecodeLeniently]' passed (0.002 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testCollapsedTurnHasNoMarker]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testContinuousVisionContextIsAStep]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testDivergenceBeforeAtAndAfterAnImage]' passed (0.000 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testEveryPresetRendersOneMarkerPerImageAndNeverFromText]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testHashKeepsTextHashesAndSeparatesImages]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testHistoryWindowNeverStartsAfterTheNewestImageTurn]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testImagesCollapseOnlyWhenNothingElseCanGo]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testImageTokensAreCounted]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testMarkerFormat]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testMarkerInTranscriptTextIsNeutralised]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testNoImagesRendersExactlyAsBefore]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testOlderImagePixelsAreReleased]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testOlderImageTurnsCollapseAndNewestKeepsImages]' passed (0.000 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testOlderTurnsDropBeforeTheNewestImageSet]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testPositionsAndCellsDiffer]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testQwen35JinjaTemplateRendersImageMarkersAndNeutralisesText]' passed (0.009 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testSystemCheckpointHintStopsBeforeTheFirstImage]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testTextOnlyFittingIsUnchanged]' passed (0.001 seconds).
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.021 (0.026) seconds
+Test Case '-[VolocalTests.X05MatrixTests testEveryArchitectureRendersItsGolden]' passed (0.015 seconds).
+Test Case '-[VolocalTests.X05MatrixTests testMoodPrefillContinuesTheGenerationPromptOnEveryArchitecture]' passed (0.004 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.019 (0.019) seconds
+	 Executed 227 tests, with 2 failures (0 unexpected) in 54.208 (54.298) seconds
+	 Executed 227 tests, with 2 failures (0 unexpected) in 54.208 (54.299) seconds
+** TEST FAILED **
+TESTS (sim): passed+recorded: 20  failed/not-run: SegmentTimingTests ToolLoopTests
+done

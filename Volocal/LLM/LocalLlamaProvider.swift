@@ -141,6 +141,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     """
     /// Always-kept tail of the system prompt (the mood instruction, M01). Never truncated.
     var protectedSuffix = ""
+    /// A `look` picture is in the conversation: the system prompt says the attached image is what the camera sees now.
+    var cameraLineActive = false
 
     /// Chat template preset and thinking mode for this model (A04; A06/S02 make them settings, A04b adds
     /// GGUF/Jinja). Default: the Qwen3 preset with thinking off (empty think block), the shipped model's mode.
@@ -816,15 +818,16 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
         let prefixTokens = prefix == nil ? 0 : await ctx.tokenCount(prefix ?? "")
         let fit = await ctx.fitPrompt(
-            template.fitInput(persona: personaText, protectedSuffix: protectedSuffix, history: chat, thinking: thinking,
+            template.fitInput(persona: personaText, protectedSuffix: (cameraLineActive ? PromptComposer.cameraLine : "") + protectedSuffix, history: chat, thinking: thinking,
                                imageTokens: { imageCosts[$0.id] ?? 258 }),
             maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0) + prefixTokens)
-        let keptMessages = Array(chat.suffix(fit.turns.count))
         var rendered: [ChatMessage] = [ChatMessage(role: .system, content: fit.persona + fit.suffix)]
-        for (i, t) in fit.turns.enumerated() {
-            // Images stay on their turn unless the fitter collapsed them to text.
-            let imgs = i < keptMessages.count && t.imageTokens > 0 ? keptMessages[i].images : []
-            rendered.append(ChatMessage(role: i < keptMessages.count ? keptMessages[i].role : .user, content: t.body, images: imgs))
+        for t in fit.turns {
+            // The turn keeps its role, tool calls and call id; images stay unless the fitter collapsed them to text.
+            var m = chat.indices.contains(t.source) ? chat[t.source] : ChatMessage(role: .user, content: "")
+            m.content = t.body
+            if t.imageTokens == 0 { m.images = [] }
+            rendered.append(m)
         }
         let promptImages = rendered.flatMap(\.images)
         var prompt = template.render(rendered, addGenerationPrompt: true, thinking: thinking)

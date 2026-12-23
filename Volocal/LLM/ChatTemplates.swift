@@ -171,11 +171,20 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
         func turn(_ m: ChatMessage) -> PromptFitter.Turn {
             let f = probe?.frame(m.role) ?? frame(for: m.role)
             return .init(head: f.head, body: ChatTemplates.sanitize(m.content), tail: f.tail,
-                         imageTokens: m.images.reduce(0) { $0 + imageTokens($1) })
+                         imageTokens: m.images.reduce(0) { $0 + imageTokens($1) },
+                         sizeExtra: m.toolCalls.map { c in c.name + " " + c.args.map { "\($0.key)=\($0.value.text)" }.joined(separator: " ") + (c.body ?? "") }.joined(separator: "\n"))
         }
         let sys = probe?.frame(.system) ?? frame(for: .system)
         let kept = history.filter { $0.role != .system }
         var turns = kept.map(turn)
+        // A user turn, its tool steps and its reply form one group; an assistant entry with calls and its results one step.
+        var group = 0, step = 0, inStep = false
+        for (i, m) in kept.enumerated() {
+            if m.role == .user { group += 1; inStep = false }
+            if m.role == .assistant { inStep = !m.toolCalls.isEmpty; if inStep { step += 1 } }
+            turns[i].group = group; turns[i].source = i
+            if inStep { turns[i].step = step }
+        }
         if turns.isEmpty { turns = [turn(ChatMessage(role: .user, content: ""))] }
         // The newest image set is protected like the newest turn: older turns go first, the images last.
         let protectedFrom = kept.lastIndex(where: { !$0.images.isEmpty })

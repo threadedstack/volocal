@@ -1,0 +1,29 @@
+TESTS (sim): running 1 changed suite(s) on the Simulator: ToolLoopTests
+lint-logging OK
+scan-controls OK: 84 controls, all declared (drawer.mic, drawer.transcript, drawer.metrics, drawer.reset, drawer.settings, drawer.model.retry, face.toggleDrawer, model.retry, onboarding.download, onboarding.retry.\(type.rawValue), brain.back, brain.mode.\(BrainSettingsModel.modeID(m)), brain.models.open, brain.nctx.\(n), camera.interval, camera.permission.allow, camera.permission.openSettings, camera.mode.\(m.rawValue), camera.position.\(p.rawValue), face.overlay.transcript, face.overlay.metrics, face.accentHex, settings.face.openGallery, face.idleMotion, face.accent.\(p.id), face.orientation.\(o.rawValue), face.sleep.\(o.id), hf.search, hf.search.go, hf.repo.\(ModelRecord.uiID(m.id)), hf.more, hf.repo.close, hf.download.\(ModelRecord.uiID(f.path)), brain.hf.open, model.select.\(r.uiID), model.delete.\(r.uiID), model.swipe.\(r.uiID), model.download.\(ModelRecord.uiID(e.id)), models.import.sha256, models.import.pick, models.import.cancel, download.resume.\(ModelRecord.uiID(it.id)), download.pause.\(ModelRecord.uiID(it.id)), download.cancel.\(ModelRecord.uiID(it.id)), gallery.playAll, gallery.done, gallery.intensity.\(n), gallery.tile.\(mood.rawValue), persona.save, persona.reset, persona.delete, persona.name, persona.model, persona.temperature, persona.topP, persona.prompt, persona.select.\(p.id.uuidString), persona.duplicate.\(p.id.uuidString), persona.edit.\(p.id.uuidString), persona.models, persona.new, remote.baseURL, remote.serverType, remote.modelName, remote.fetchModels, remote.model.\(i), remote.apiKey, remote.timeout.dec, remote.timeout.inc, remote.test, brain.sampling.seed, brain.sampling.reset, brain.sampling.\(f.key), settings.done, settings.tab.\(tab.rawValue), brain.template.auto, brain.template.\(t.id), brain.thinking, brain.template.preview, voice.speed, voice.eou, voice.preview.\(name), voice.select.\(name), voice.download.\(name))
+2026-12-22 20:37:06.160134-0700 Volocal[60236:17815647] [camera] [camera] runtime error: The operation could not be completed
+Test Case '-[VolocalTests.ToolLoopTests testBargeInCancelsRunningCalls]' passed (0.212 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testBargeInDuringTheToolsDropsTheStep]' passed (0.632 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testCameraLineIsAddedWhileALookImageIsInContext]' passed (0.003 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testConcurrencyGroupSerializesItsCallsOnly]' passed (0.814 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testFinalResultEndsTheRoundsAndTheNextTurnRendersTheStep]' passed (0.413 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testFitInputGroupsAndKeepsSourceIndexes]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testHistoryWindowKeepsWholeTurnsWithTheirToolSteps]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testLookToolCapturesThroughTheContext]' passed (0.080 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testOlderImagesCollapseAndTheLookImageSurvivesTheWindow]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testParallelCallsRunTogetherAndReturnInCallOrder]' passed (1.046 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testPipelineRunsTheStepThenContinuesTheReplyAndNothingOfItIsSpoken]' passed (0.338 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testPromptFitterDropsAnOldToolStepWholeInsideTheNewestGroup]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testPromptFitterDropsWholeGroupsNeverResultsWithoutTheirCall]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testRefusals]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testResultsAreTrimmedToTheToolBudget]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testRoundsCapAndAllFinalEnds]' passed (0.000 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testRoundsCapStopsOfferingToolsAndIgnoresLaterCalls]' passed (0.205 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testTimeoutEvenWhenTheToolIgnoresCancellation]' passed (0.303 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testToolStepsAreStoredAsEntriesAndRenderedBackNextTurn]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolLoopTests testTrimEntriesNeverLeavesAToolStepWithoutItsTurn]' passed (0.001 seconds).
+	 Executed 20 tests, with 0 failures (0 unexpected) in 4.053 (4.061) seconds
+	 Executed 20 tests, with 0 failures (0 unexpected) in 4.053 (4.062) seconds
+	 Executed 20 tests, with 0 failures (0 unexpected) in 4.053 (4.063) seconds
+** TEST SUCCEEDED **
+TESTS (sim): passed+recorded: 1  failed/not-run: none

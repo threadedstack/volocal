@@ -12,6 +12,9 @@ enum PromptComposer {
     (1 to 3 concise sentences). Never use markdown, bullet points, asterisks, or emojis because your words \
     are spoken aloud.
     """
+    /// Added to the system prompt while a `look` picture is in the conversation (before the mood instruction).
+    static let cameraLine = "\n\nThe attached image is what your camera sees right now."
+
     /// Separator between persona and instruction (part of the protected suffix so the fitter never cuts it).
     static let separator = "\n\n"
 

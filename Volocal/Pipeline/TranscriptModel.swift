@@ -23,7 +23,7 @@ final class TranscriptModel: ObservableObject {
             .throttle(for: .milliseconds(100), scheduler: RunLoop.main, latest: true)
             .sink { [weak self] history, response, partial, state in
                 guard let self else { return }
-                self.messages = Array(history.suffix(Self.keep))
+                self.messages = Array(history.transcriptEntries.suffix(Self.keep))
                 self.streaming = (state == .processing || state == .speaking) ? response : ""
                 self.partial = state == .listening ? partial : ""
             }

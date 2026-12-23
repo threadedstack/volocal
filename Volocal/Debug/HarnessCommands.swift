@@ -29,6 +29,7 @@ enum HarnessCommands {
         HarnessCommandsGallery.install()
         HarnessCommandsVision.install(pipeline: pipeline)
         HarnessCommandsCamera.install()
+        HarnessCommandsTools.install(pipeline: pipeline)
 
         // A06: generic settings access.
         h.register("set_setting") { args in
