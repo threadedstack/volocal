@@ -52,7 +52,8 @@ if ! $D cmd vision_load "{\"on\":true,\"path\":\"$PROJ_REL\"}" 120 > "$EV/V04-vi
   $D cmd vision_load "{\"on\":true,\"path\":\"$PROJ_REL\"}" 120 > "$EV/V04-vision.json" || die "vision_load"
 fi
 $D cmd tool_debug '{"look":true}' > "$EV/01-debug.json"
-$D cmd set_setting '{"key":"camera.mode","value":"onRequest"}' > /dev/null
+c 02-camera camera '{"force":true,"mode":"onRequest","position":"front"}'
+ck "$EV/02-camera.json" 'r["settled"] and r["running"]' "camera session running (on request)"
 $D cmd camera_source '{"files":["red-circle.png"]}' > /dev/null
 
 # --- (a) decisions: the model's own first-position choice, nothing generated
@@ -113,9 +114,10 @@ for p in prompts:
     r=subprocess.run(["scripts/device.sh","cmd","tool_pass",json.dumps({"text":p,"tools":["look"],"maxTokens":48,"greedy":False}),"120"],capture_output=True,text=True)
     res=json.loads(r.stdout)["result"]
     rows.append({"prompt":p,"text":res["text"][:120],"moodOK":res["moodOK"],"calls":[c["name"] for c in res["calls"]],"firstWasCall":res["pass"]["firstWasCall"]})
-ok=all(x["moodOK"] and not x["calls"] for x in rows)
-json.dump({"turns":len(rows),"allTagged":ok,"rows":rows},open(f"{ev}/V04-mood.json","w"),indent=1)
-print(("PASS " if ok else "FAIL ")+f"every no-call reply on a tool turn starts with a valid mood tag ({sum(x['moodOK'] for x in rows)}/{len(rows)})")
+answered=[x for x in rows if not x["calls"]]
+ok=len(answered)>=10 and all(x["moodOK"] for x in answered)
+json.dump({"turns":len(rows),"answered":len(answered),"allTagged":ok,"rows":rows},open(f"{ev}/V04-mood.json","w"),indent=1)
+print(("PASS " if ok else "FAIL ")+f"every reply without a call on a tool turn starts with a valid mood tag ({sum(x['moodOK'] for x in answered)}/{len(answered)} of {len(rows)} turns)")
 sys.exit(0 if ok else 1)
 PY
 
@@ -146,7 +148,7 @@ if echo "$T" | grep -q circle; then echo "PASS follow-up answers from the kept t
 { echo "== look turn"; grep -E "\[tool\]|\[vision\]|\[mood\]|\[turn\]" "$EV/look.log"; echo "== follow-up"; grep -E "\[tool\]|\[vision\]|\[turn\]" "$EV/follow.log"; } > "$EV/V04-turn.log"
 
 # --- (e) the real sensor
-c 30-camera camera '{"mode":"onRequest","position":"front"}'
+c 30-camera camera '{"force":true,"mode":"onRequest","position":"front"}'
 c 31-sensor camera_source '{}'
 for _ in $(seq 1 15); do c 32-state camera_state '{}'; python3 -I -c "
 import json,sys; d=json.load(open('$EV/32-state.json')); r=d.get('result',d); sys.exit(0 if r.get('framesPerSec',0)>=5 else 1)" && break; sleep 1; done

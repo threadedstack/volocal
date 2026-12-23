@@ -256,6 +256,9 @@ actor LlamaContext {
     private var triggerBuffer: [UInt8] = []
     /// Control tokens that must show as text while tool calls are on offer (a call's `<|tool_call_start|>`).
     private var specialRender: Set<llama_token> = []
+    /// The next token is this one, not a sample: a first-position decision was "the call opener", and a sampled first token
+    /// (temperature, top-k) could differ from the model's top choice the decision was made on.
+    private var forcedToken: llama_token?
     private var batch: llama_batch
     private let batchCapacity: Int
     private let chunkSize: Int
@@ -994,9 +997,17 @@ actor LlamaContext {
         // V04d: once a call opener was generated the grammar chain (no repetition penalties) picks the tokens; the other
         // chain still sees every token (`llama_sampler_sample` accepts only on the chain it sampled with).
         let useGrammar = grammarChain != nil && grammarTriggered
-        let newTokenId = llama_sampler_sample(useGrammar ? grammarChain! : sampling, context, -1)
-        if let grammarChain {
-            if useGrammar { llama_sampler_accept(sampling, newTokenId) } else { llama_sampler_accept(grammarChain, newTokenId) }
+        let newTokenId: llama_token
+        if let forced = forcedToken {
+            forcedToken = nil
+            newTokenId = forced
+            llama_sampler_accept(sampling, forced)
+            if let grammarChain { llama_sampler_accept(grammarChain, forced) }
+        } else {
+            newTokenId = llama_sampler_sample(useGrammar ? grammarChain! : sampling, context, -1)
+            if let grammarChain {
+                if useGrammar { llama_sampler_accept(sampling, newTokenId) } else { llama_sampler_accept(grammarChain, newTokenId) }
+            }
         }
 
         // Check for end of generation
@@ -1131,6 +1142,7 @@ actor LlamaContext {
         triggerToken = nil
         triggerBytes = []; triggerBuffer = []
         specialRender = []
+        forcedToken = nil
     }
 
     /// The grammar is armed, and whether a call opener started it.
@@ -1154,13 +1166,14 @@ actor LlamaContext {
 
     /// The model's own top choice for the next token of generation `id` (the first position of a reply, straight after the
     /// prompt): the token and its text, control tokens shown. Nothing is sampled or decoded.
-    func topChoice(id: UInt64) -> (token: Int32, piece: String)? {
+    func topChoice(id: UInt64, force: Bool = false) -> (token: Int32, piece: String)? {
         guard let context, id == generationID, !isDone, let logits = llama_get_logits_ith(context, -1) else { return nil }
         let n = Int(llama_vocab_n_tokens(vocab))
         guard n > 0 else { return nil }
         var bestIndex: vDSP_Length = 0, topValue: Float = 0
         vDSP_maxvi(logits, 1, &topValue, &bestIndex, vDSP_Length(n))
         let t = Int32(bestIndex)
+        forcedToken = force ? t : nil
         return (t, String(decoding: Self.pieceBytes(vocab, t, special: true).bytes ?? [], as: UTF8.self))
     }
 

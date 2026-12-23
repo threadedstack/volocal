@@ -1,8 +1,8 @@
 {
   "cmd" : "tool_debug",
-  "endMs" : 361674851.71791601,
-  "id" : "c179805449315244",
-  "launch" : "20261223-123346-3867",
+  "endMs" : 363851412.22049999,
+  "id" : "c179805667011317",
+  "launch" : "20261223-131049-7162",
   "ok" : true,
   "result" : {
     "blocker" : null,
@@ -12,14 +12,29 @@
     ],
     "format" : "qwen35",
     "history" : [
+      {
+        "calls" : [
 
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "Call slow_echo."
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "<‍tool_call>\n<function=slow_echo>\n<\/function>\n<‍\/tool_call>"
+      }
     ],
     "lastCallText" : null,
     "lastPass" : null,
     "lastSteps" : [
 
     ],
-    "lookActive" : false,
+    "lookActive" : true,
     "registered" : [
       "echo_args",
       "slow_echo",
@@ -30,5 +45,5 @@
     "steps" : 0,
     "toolTurns" : 0
   },
-  "startMs" : 361674833.41325003
+  "startMs" : 363851395.98358297
 }

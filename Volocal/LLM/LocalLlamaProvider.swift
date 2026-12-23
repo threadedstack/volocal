@@ -1108,8 +1108,12 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             rest = String(opener.dropFirst(shared.count))
             guard let second = await ctx.topChoice(id: id) else { return (false, head) }
             report.firstTop = first.piece + second.piece
-            if NativeToolCalling.startsCall(second.piece, opener: rest) { report.firstWasCall = true; logTop(report); return (true, head) }
+            if NativeToolCalling.startsCall(second.piece, opener: rest) {
+                _ = await ctx.topChoice(id: id, force: true)   // the model writes the call: its own top choice, not a sample
+                report.firstWasCall = true; logTop(report); return (true, head)
+            }
         } else if NativeToolCalling.startsCall(first.piece, opener: opener) {
+            _ = await ctx.topChoice(id: id, force: true)   // the model writes the call: its own top choice, not a sample
             report.firstWasCall = true; logTop(report); return (true, "")
         }
         let remaining = String(stub.dropFirst(head.count))
