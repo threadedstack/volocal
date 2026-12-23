@@ -1,0 +1,57 @@
+TESTS (sim): running 2 changed suite(s) on the Simulator: RemoteVisionTests ToolFormatTests
+lint-logging OK
+scan-controls OK: 87 controls, all declared (drawer.mic, drawer.transcript, drawer.metrics, drawer.reset, drawer.settings, drawer.model.retry, face.toggleDrawer, model.retry, onboarding.download, onboarding.retry.\(type.rawValue), brain.back, brain.mode.\(BrainSettingsModel.modeID(m)), brain.models.open, brain.nctx.\(n), camera.interval, camera.permission.allow, camera.permission.openSettings, camera.mode.\(m.rawValue), camera.position.\(p.rawValue), face.overlay.transcript, face.overlay.metrics, face.accentHex, settings.face.openGallery, face.idleMotion, face.accent.\(p.id), face.orientation.\(o.rawValue), face.sleep.\(o.id), hf.search, hf.search.go, hf.repo.\(ModelRecord.uiID(m.id)), hf.more, hf.repo.close, hf.download.\(ModelRecord.uiID(f.path)), memory.erase.confirm, memory.erase.cancel, memory.erase, brain.hf.open, model.select.\(r.uiID), model.delete.\(r.uiID), model.swipe.\(r.uiID), model.download.\(ModelRecord.uiID(e.id)), models.import.sha256, models.import.pick, models.import.cancel, download.resume.\(ModelRecord.uiID(it.id)), download.pause.\(ModelRecord.uiID(it.id)), download.cancel.\(ModelRecord.uiID(it.id)), gallery.playAll, gallery.done, gallery.intensity.\(n), gallery.tile.\(mood.rawValue), persona.save, persona.reset, persona.delete, persona.name, persona.model, persona.temperature, persona.topP, persona.prompt, persona.select.\(p.id.uuidString), persona.duplicate.\(p.id.uuidString), persona.edit.\(p.id.uuidString), persona.models, persona.new, remote.baseURL, remote.serverType, remote.modelName, remote.fetchModels, remote.model.\(i), remote.apiKey, remote.timeout.dec, remote.timeout.inc, remote.test, brain.sampling.seed, brain.sampling.reset, brain.sampling.\(f.key), settings.done, settings.tab.\(tab.rawValue), brain.template.auto, brain.template.\(t.id), brain.thinking, brain.template.preview, voice.speed, voice.eou, voice.preview.\(name), voice.select.\(name), voice.download.\(name))
+ready http://100.119.72.125:8091/v1
+{"models":[{"name":"local","model":"local","modified_at":"","size":"","digest":"","type":"model","description":"","tags":[""],"capabilities":["completion","multimodal"],"parameters":"","details":{"parent_model":"","format":"gguf","family":"","families":[""],"parameter_size":"","quantization_level":""}}],"object":"list","data":[{"id":"local","aliases":["local"],"tags":[],"object":"model","architecture":{"input_modalities":["text","image","video"],"output_modalities":["text"]},"created":1798040900,"owned_by":"llamacpp","meta":{"vocab_type":2,"n_vocab":248320,"n_ctx":4096,"n_ctx_train":262144,"n_embd":2048,"n_params":1942653248,"size":1316734208,"ftype":"Q4_K - Small"}}]}
+ready http://100.119.72.125:8092/v1
+{"models":[{"name":"local","model":"local","modified_at":"","size":"","digest":"","type":"model","description":"","tags":[""],"capabilities":["completion"],"parameters":"","details":{"parent_model":"","format":"gguf","family":"","families":[""],"parameter_size":"","quantization_level":""}}],"object":"list","data":[{"id":"local","aliases":["local"],"tags":[],"object":"model","architecture":{"input_modalities":["text"],"output_modalities":["text"]},"created":1798040901,"owned_by":"llamacpp","meta":{"vocab_type":2,"n_vocab":248320,"n_ctx":4096,"n_ctx_train":262144,"n_embd":2048,"n_params":1942653248,"size":1316734208,"ftype":"Q4_K - Small"}}]}
+2026-12-23 08:48:34.702901-0700 Volocal[28740:21269340] [camera] [camera] runtime error: The operation could not be completed
+Test Case '-[VolocalTests.RemoteVisionTests testBodyShapeOneImageAndSeveralFrames]' passed (0.144 seconds).
+Test Case '-[VolocalTests.RemoteVisionTests testJPEGIsEncodedOncePerImage]' passed (0.062 seconds).
+Test Case '-[VolocalTests.RemoteVisionTests testLiveRedCircle]' passed (0.815 seconds).
+Test Case '-[VolocalTests.RemoteVisionTests testLiveTwoFramesChange]' passed (1.254 seconds).
+Test Case '-[VolocalTests.RemoteVisionTests testServerWithoutProjectorFallsBackLocalWithImages]' passed (0.049 seconds).
+Test Case '-[VolocalTests.RemoteVisionTests testWireCollapsesOlderImagesToText]' passed (0.064 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 2.388 (2.391) seconds
+Test Case '-[VolocalTests.ToolFormatTests testAStrayQuoteCannotSwallowTheReply]' passed (0.016 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testBodyArgumentBecomesTheCallBody]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testCompactCallsWithBodiesUseAPerCallMarker]' passed (0.006 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testControlTokensInCallArgumentsAreNeutralised]' passed (0.003 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testEveryGrammarParsesAndAcceptsTheCanonicalCalls]' passed (36.171 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testFamilyLimits]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testFitInputSizesToolRows]' passed (0.034 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testFormatBlocksAreWhatTheTemplatesWrite]' passed (0.054 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testGemma3MatchesLlamaCpp]' passed (0.025 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testGemma3PromptFollowsGooglesCookbook]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testGemma3ThroughLlamaChatApplyEqualsGolden]' passed (0.026 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testGrammarsRejectWrongToolNamesAndBadArguments]' passed (16.010 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testHistoryTextIsTheDecodedTextNotTheParsedEvents]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testLFM25RealTemplateMatchesLlamaCpp]' passed (0.030 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testLFM2OlderGGUFTemplateMatchesLlamaCpp]' passed (0.024 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testLlama3MatchesLlamaCpp]' passed (0.024 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testLlamaCallsAreFoundAfterProseAndPythonTagAndOnlyForRegisteredTools]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testLlamaDateIsTheConversationsOwnDay]' passed (0.003 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testMalformedAndUnfinishedCallsAreNeverText]' passed (0.041 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testMarkupPathWritesLlamaResultsInTheIpythonRole]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testNormaliseNeverMergesToolResultsOrCallSteps]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testParsersGiveTheSameEventsAtEverySplitPoint]' passed (0.086 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testParsersReadCanonicalCallsIncludingParallelAndBodies]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testParsersReadRichArgumentsAndTypes]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testPresetsRenderCallsAndResultsAsTheFamilyWritesThem]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testQwen35MatchesLlamaCpp]' passed (0.034 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testQwen3HermesMatchesLlamaCpp]' passed (0.033 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testRegisteredToolWithBadArgumentsGivesAnInvalidArgumentsCall]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testResolverPicksTheFamilyFromTemplateAndArchitecture]' passed (0.004 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testResultImagesMoveToTheNextUserMessageWhenTheFamilyCannotCarryThem]' passed (0.001 seconds).
+/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/VolocalTests/ToolFormatTests.swift:323: error: -[VolocalTests.ToolFormatTests testStepHistoryRoundTripsTheDecodedTextByteForByte] : XCTAssertEqual failed: ("[call:get_weather city=Paris units=metric days=2]
+/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v04b/VolocalTests/ToolFormatTests.swift:327: error: -[VolocalTests.ToolFormatTests testStepHistoryRoundTripsTheDecodedTextByteForByte] : XCTAssertTrue failed - compact: history == decoded "[call:get_weather city=Paris units=metric days=2]\n[call:run_code lang=python end=END9c0abe51]\nprint(\"hi\")\nx = [1, 2]\nif x: print(\'</div> <b>\')\nEND9c0abe51 done"
+Test Case '-[VolocalTests.ToolFormatTests testStepHistoryRoundTripsTheDecodedTextByteForByte]' failed (0.078 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testTextThatMerelyStartsLikeAnOpenerIsReleased]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testThinkingOnCallsFollowReasoningAndACallInsideReasoningEndsIt]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testToolCallTextIsRenderedVerbatimAndOnce]' passed (0.003 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testToolFormatOverrideIsPersistedPerModel]' passed (0.002 seconds).
+	 Executed 35 tests, with 2 failures (0 unexpected) in 52.729 (52.740) seconds
+	 Executed 41 tests, with 2 failures (0 unexpected) in 55.116 (55.132) seconds
+	 Executed 41 tests, with 2 failures (0 unexpected) in 55.116 (55.133) seconds
+** TEST FAILED **
+TESTS (sim): passed+recorded: 1  failed/not-run: ToolFormatTests

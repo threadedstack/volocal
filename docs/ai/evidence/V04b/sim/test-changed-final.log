@@ -1,0 +1,44 @@
+TESTS (sim): running 1 changed suite(s) on the Simulator: ToolFormatTests
+lint-logging OK
+scan-controls OK: 87 controls, all declared (drawer.mic, drawer.transcript, drawer.metrics, drawer.reset, drawer.settings, drawer.model.retry, face.toggleDrawer, model.retry, onboarding.download, onboarding.retry.\(type.rawValue), brain.back, brain.mode.\(BrainSettingsModel.modeID(m)), brain.models.open, brain.nctx.\(n), camera.interval, camera.permission.allow, camera.permission.openSettings, camera.mode.\(m.rawValue), camera.position.\(p.rawValue), face.overlay.transcript, face.overlay.metrics, face.accentHex, settings.face.openGallery, face.idleMotion, face.accent.\(p.id), face.orientation.\(o.rawValue), face.sleep.\(o.id), hf.search, hf.search.go, hf.repo.\(ModelRecord.uiID(m.id)), hf.more, hf.repo.close, hf.download.\(ModelRecord.uiID(f.path)), memory.erase.confirm, memory.erase.cancel, memory.erase, brain.hf.open, model.select.\(r.uiID), model.delete.\(r.uiID), model.swipe.\(r.uiID), model.download.\(ModelRecord.uiID(e.id)), models.import.sha256, models.import.pick, models.import.cancel, download.resume.\(ModelRecord.uiID(it.id)), download.pause.\(ModelRecord.uiID(it.id)), download.cancel.\(ModelRecord.uiID(it.id)), gallery.playAll, gallery.done, gallery.intensity.\(n), gallery.tile.\(mood.rawValue), persona.save, persona.reset, persona.delete, persona.name, persona.model, persona.temperature, persona.topP, persona.prompt, persona.select.\(p.id.uuidString), persona.duplicate.\(p.id.uuidString), persona.edit.\(p.id.uuidString), persona.models, persona.new, remote.baseURL, remote.serverType, remote.modelName, remote.fetchModels, remote.model.\(i), remote.apiKey, remote.timeout.dec, remote.timeout.inc, remote.test, brain.sampling.seed, brain.sampling.reset, brain.sampling.\(f.key), settings.done, settings.tab.\(tab.rawValue), brain.template.auto, brain.template.\(t.id), brain.thinking, brain.template.preview, voice.speed, voice.eou, voice.preview.\(name), voice.select.\(name), voice.download.\(name))
+2026-12-23 08:52:14.226905-0700 Volocal[37160:21313008] [camera] [camera] runtime error: The operation could not be completed
+Test Case '-[VolocalTests.ToolFormatTests testAStrayQuoteCannotSwallowTheReply]' passed (0.019 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testBodyArgumentBecomesTheCallBody]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testCompactCallsWithBodiesUseAPerCallMarker]' passed (0.008 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testControlTokensInCallArgumentsAreNeutralised]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testEveryGrammarParsesAndAcceptsTheCanonicalCalls]' passed (34.329 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testFamilyLimits]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testFitInputSizesToolRows]' passed (0.014 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testFormatBlocksAreWhatTheTemplatesWrite]' passed (0.053 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testGemma3MatchesLlamaCpp]' passed (0.022 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testGemma3PromptFollowsGooglesCookbook]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testGemma3ThroughLlamaChatApplyEqualsGolden]' passed (0.020 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testGrammarsRejectWrongToolNamesAndBadArguments]' passed (15.576 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testHistoryTextIsTheDecodedTextNotTheParsedEvents]' passed (0.013 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testLFM25RealTemplateMatchesLlamaCpp]' passed (0.047 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testLFM2OlderGGUFTemplateMatchesLlamaCpp]' passed (0.022 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testLlama3MatchesLlamaCpp]' passed (0.023 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testLlamaCallsAreFoundAfterProseAndPythonTagAndOnlyForRegisteredTools]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testLlamaDateIsTheConversationsOwnDay]' passed (0.003 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testMalformedAndUnfinishedCallsAreNeverText]' passed (0.041 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testMarkupPathWritesLlamaResultsInTheIpythonRole]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testNormaliseNeverMergesToolResultsOrCallSteps]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testParsersGiveTheSameEventsAtEverySplitPoint]' passed (0.084 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testParsersReadCanonicalCallsIncludingParallelAndBodies]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testParsersReadRichArgumentsAndTypes]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testPresetsRenderCallsAndResultsAsTheFamilyWritesThem]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testQwen35MatchesLlamaCpp]' passed (0.032 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testQwen3HermesMatchesLlamaCpp]' passed (0.031 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testRegisteredToolWithBadArgumentsGivesAnInvalidArgumentsCall]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testResolverPicksTheFamilyFromTemplateAndArchitecture]' passed (0.004 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testResultImagesMoveToTheNextUserMessageWhenTheFamilyCannotCarryThem]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testStepHistoryRoundTripsTheDecodedTextByteForByte]' passed (0.003 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testTextThatMerelyStartsLikeAnOpenerIsReleased]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testThinkingOnCallsFollowReasoningAndACallInsideReasoningEndsIt]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testToolCallTextIsRenderedVerbatimAndOnce]' passed (0.003 seconds).
+Test Case '-[VolocalTests.ToolFormatTests testToolFormatOverrideIsPersistedPerModel]' passed (0.002 seconds).
+	 Executed 35 tests, with 0 failures (0 unexpected) in 50.370 (50.382) seconds
+	 Executed 35 tests, with 0 failures (0 unexpected) in 50.370 (50.382) seconds
+	 Executed 35 tests, with 0 failures (0 unexpected) in 50.370 (50.383) seconds
+** TEST SUCCEEDED **
+TESTS (sim): passed+recorded: 1  failed/not-run: none
