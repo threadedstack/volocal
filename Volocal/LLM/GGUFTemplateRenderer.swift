@@ -61,8 +61,16 @@ enum GGUFTemplateRenderer {
         return t
     }
 
+    /// With `tooling` (spec 4I) a template that renders tools gets them through Jinja (the engine is forced: `llama_chat_apply_template`
+    /// knows no tools); any other template gets the tool section and calls/results as plain messages.
     static func render(_ src: GGUFSource, _ messages: [ChatMessage], addGenerationPrompt: Bool,
-                       thinking: ThinkingMode) throws -> String {
+                       thinking: ThinkingMode, tooling: ToolPrompt? = nil) throws -> String {
+        if let t = tooling {
+            if t.format.templateRendersTools {
+                return try renderJinja(src, messages, addGenerationPrompt: addGenerationPrompt, thinking: thinking, tooling: t)
+            }
+            return try render(src, t.markupMessages(messages), addGenerationPrompt: addGenerationPrompt, thinking: thinking)
+        }
         switch src.engine {
         case .llama: return try applyLlama(src.text, messages, addAssistant: addGenerationPrompt)
         case .jinja: return try renderJinja(src, messages, addGenerationPrompt: addGenerationPrompt, thinking: thinking)
@@ -70,15 +78,20 @@ enum GGUFTemplateRenderer {
     }
 
     static func renderJinja(_ src: GGUFSource, _ messages: [ChatMessage], addGenerationPrompt: Bool,
-                            thinking: ThinkingMode) throws -> String {
+                            thinking: ThinkingMode, tooling: ToolPrompt? = nil) throws -> String {
         let template = try compiled(src.text)
-        let msgs: [Value] = messages.map { .object(["role": .string($0.role.rawValue), "content": .string($0.content)]) }
+        let msgs: [Value] = tooling.map { $0.jinjaMessages(messages) }
+            ?? messages.map { .object(["role": .string($0.role.rawValue), "content": .string($0.content)]) }
         var ctx: [String: Value] = [
             "messages": .array(msgs),
             "add_generation_prompt": .boolean(addGenerationPrompt),
             "bos_token": .string(src.bosToken),
             "eos_token": .string(src.eosToken),
         ]
+        if let t = tooling {
+            if !t.tools.isEmpty { ctx["tools"] = t.jinjaTools }
+            for (k, v) in t.jinjaKwargs { ctx[k] = v }
+        }
         if let k = src.thinkKwarg { ctx[k] = .boolean(thinking == .on) }
         return try template.render(ctx)
     }
@@ -111,11 +124,14 @@ enum GGUFTemplateRenderer {
         failLock.lock(); _failures += 1; _lastFailure = e.localizedDescription; failLock.unlock()
     }
 
-    /// Merges consecutive same-role messages (templates with strict alternation reject them).
+    /// Merges consecutive same-role messages (templates with strict alternation reject them). Tool results and assistant steps
+    /// with calls are never merged: each result answers its own call.
     static func normalise(_ msgs: [ChatMessage]) -> [ChatMessage] {
         var out: [ChatMessage] = []
         for m in msgs {
-            if let l = out.last, l.role == m.role { out[out.count - 1] = ChatMessage(role: l.role, content: l.content + "\n\n" + m.content) }
+            if let l = out.last, l.role == m.role, m.role != .tool, l.toolCalls.isEmpty, m.toolCalls.isEmpty {
+                out[out.count - 1] = ChatMessage(role: l.role, content: l.content + "\n\n" + m.content, images: l.images + m.images)
+            }
             else { out.append(m) }
         }
         return out
