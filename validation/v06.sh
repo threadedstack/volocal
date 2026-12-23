@@ -58,6 +58,7 @@ $D cmd set_remote "{\"baseURL\":\"$BASE\",\"modelName\":\"local\"}" >/dev/null
 for f in red-circle blue-square; do push VolocalTests/Resources/vision/$f.png; done
 
 $D cmd set_llm_mode '{"mode":"remotePreferredWithLocalFallback"}' >/dev/null
+$D cmd camera '{"force":true,"mode":"onRequest"}' 240 >/dev/null   # the look tool exists only while the camera is on request or continuous
 $D cmd camera_source '{"files":["red-circle.png"]}' >/dev/null
 ask remote-look "what color is the thing I'm holding?"
 check remote-look '"[look] capture" in L and S["llm"]["backend"]=="remote" and "red" in T'
