@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// The settings drawer: a sheet over the face with a tab strip (Brain / Persona / Remote / Voice / Face). Dark,
-/// like the face. Each tab's screen is its own view; tabs whose screens belong to later settings items show a
-/// short description until those land.
+/// The settings drawer: a sheet over the face with a tab strip (Brain / Persona / Remote / Voice / Face / Camera).
+/// Dark, like the face. Each tab's screen is its own view.
 struct SettingsRootView: View {
     @ObservedObject private var state = SettingsSheetState.shared
 
@@ -63,23 +62,7 @@ struct SettingsRootView: View {
         case .voice: VoiceSettingsView()
         case .remote: RemoteSettingsView()
         case .face: FaceSettingsView()
-        default: TabPlaceholder(tab: state.tab)
+        case .camera: CameraSettingsView()
         }
-    }
-}
-
-private struct TabPlaceholder: View {
-    let tab: SettingsTab
-
-    var body: some View {
-        VStack(spacing: 10) {
-            Image(systemName: tab.icon).font(.system(size: 34)).foregroundStyle(.white.opacity(0.6))
-            Text(tab.title).font(.headline).foregroundStyle(.white)
-            Text(tab.summary).font(.subheadline).foregroundStyle(.white.opacity(0.6))
-                .multilineTextAlignment(.center)
-        }
-        .padding(32)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("settings.content.\(tab.rawValue)")
     }
 }

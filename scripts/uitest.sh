@@ -38,7 +38,7 @@ for f in XCTAutomationSupport XCTestCore XCTestSupport; do
   rm -rf "$RUNNER/Frameworks/$f.framework"; cp -R "$X27/Library/PrivateFrameworks/$f.framework" "$RUNNER/Frameworks/"
 done
 cp "$X27/usr/lib/libXCTestSwiftSupport.dylib" "$RUNNER/Frameworks/"
-for f in "$RUNNER"/Frameworks/*; do codesign -f -s "$ID" "$f" >/dev/null 2>&1; done
+for f in "$RUNNER"/Frameworks/*; do case "$f" in *.framework|*.dylib) codesign -f -s "$ID" "$f" >/dev/null 2>&1;; esac; done
 codesign -f -s "$ID" "$RUNNER/PlugIns/VolocalUITests.xctest" >/dev/null 2>&1
 codesign -f -s "$ID" --entitlements "$ENT" "$RUNNER" >/dev/null 2>&1
 codesign --verify --deep --strict "$RUNNER"

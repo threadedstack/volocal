@@ -17,9 +17,11 @@ final class SceneTracker {
         switch phase {
         case .background:
             wasBackground = true
+            CameraService.shared.setForeground(false)
             defaults.set(backgroundCount + 1, forKey: "ui.backgroundCount")
             logger.info("[ui] scene background backgroundCount=\(backgroundCount) foregroundCount=\(foregroundCount)")
         case .active:
+            CameraService.shared.setForeground(true)
             if wasBackground {
                 wasBackground = false
                 defaults.set(foregroundCount + 1, forKey: "ui.foregroundCount")

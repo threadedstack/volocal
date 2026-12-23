@@ -19,15 +19,28 @@ struct MemoryEstimate: Equatable, Sendable {
     /// "formula" (geometry), "measured" (an on-device `measuredResidentMB` exceeded the formula) or "coarse"
     /// (no geometry known: flat allowance).
     var source: String
+    /// V01: the vision projector file (mmap'd, Metal-wrapped like the weights) and the encoder compute buffer. Both are 0
+    /// unless the estimate was made `withVision`, because the projector is loaded only while the camera is on.
+    var projectorBytes: UInt64 = 0
+    var encoderBytes: UInt64 = 0
 
     /// What the load is expected to add to `phys_footprint` (the part comparable with the measured delta).
     var footprintBytes: UInt64 { kvBytes + computeBytes + recurrentBytes + fixedBytes }
-    /// What the budget reserves for the model: weights plus everything above.
-    var totalBytes: UInt64 { weightsBytes + footprintBytes }
+    /// What the budget reserves for the model: weights plus everything above, plus the projector and its encoder buffer for vision use.
+    var totalBytes: UInt64 { weightsBytes + footprintBytes + projectorBytes + encoderBytes }
+
+    /// The same estimate counting a projector of `projectorBytes` plus `MemoryEstimator.visionEncoderBufferBytes`.
+    func withVision(projectorBytes: UInt64) -> MemoryEstimate {
+        var e = self
+        e.projectorBytes = projectorBytes
+        e.encoderBytes = MemoryEstimator.visionEncoderBufferBytes
+        return e
+    }
 
     var json: [String: Any] {
         ["weightsMB": MemoryBudget.mb(weightsBytes), "kvMB": MemoryBudget.mb(kvBytes), "computeMB": MemoryBudget.mb(computeBytes),
          "recurrentMB": MemoryBudget.mb(recurrentBytes), "fixedMB": MemoryBudget.mb(fixedBytes),
+         "projectorMB": MemoryBudget.mb(projectorBytes), "encoderMB": MemoryBudget.mb(encoderBytes),
          "footprintMB": MemoryBudget.mb(footprintBytes), "totalMB": MemoryBudget.mb(totalBytes), "source": source]
     }
 }
@@ -50,6 +63,10 @@ enum MemoryEstimator {
 
     /// Tokenizer tables, sampler chain, Metal pipeline state and allocator slack (calibrated on the iPhone 13 Pro Max).
     static let fixedOverheadBytes: UInt64 = 14_000_000
+    /// V01 placeholder for the vision encoder's compute buffer at the 512 px on-request image (300 MB). V02 measures the real
+    /// value on the iPhone (`[vision] encode footprint_delta_mb=`) and replaces this constant with it.
+    static let visionEncoderBufferBytes: UInt64 = 300_000_000
+
     /// Flat non-weight allowance when nothing is known about the architecture (online catalog entries).
     static let coarseOverheadBytes: UInt64 = 400_000_000
 

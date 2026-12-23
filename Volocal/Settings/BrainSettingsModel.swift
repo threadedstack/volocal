@@ -94,6 +94,8 @@ final class BrainSettingsModel: ObservableObject {
     @Published private(set) var hfRepo: String?
     @Published private(set) var hfFiles: [HFFile] = []
     @Published private(set) var hfFilesLoading = false
+    /// V01: the open repo's projector files (`mmproj` GGUFs); a model downloaded from it is paired with the default one.
+    private(set) var hfProjectors: [HFFile] = []
     private var searchTask: Task<Void, Never>?
     private var searchSeq = 0
 
@@ -348,7 +350,9 @@ final class BrainSettingsModel: ObservableObject {
     }
 
     func downloadHF(repo: String, file f: HFFile) {
-        startDownload(DownloadSpec(repo: repo, file: f.path, size: f.size, sha256: f.sha256, url: nil))
+        var spec = DownloadSpec(repo: repo, file: f.path, size: f.size, sha256: f.sha256, url: nil)
+        if let p = ModelDownloader.projectorSpec(for: f.path, repo: repo, in: hfProjectors) { spec.companions = [p] }
+        startDownload(spec)
     }
 
     func pause(_ id: String) { downloader.cancel(id: id, keepPartial: true); logger.info("[ui] download paused id=\(id)") }
@@ -402,13 +406,15 @@ final class BrainSettingsModel: ObservableObject {
 
     func openRepo(_ id: String) async {
         hfRepo = id
-        hfFiles = []
+        hfFiles = []; hfProjectors = []
         hfError = nil
         hfFilesLoading = true
         defer { hfFilesLoading = false }
         do {
-            let files = try await hf.models(repo: id)
+            let tree = try await hf.tree(repo: id)
+            let files = HFParse.selectableModels(tree)
             guard hfRepo == id else { return }
+            hfProjectors = HFParse.projectors(tree)
             hfFiles = files.sorted { $0.size < $1.size }
             logger.info("[ui] hf repo \(id) files=\(files.count)")
         } catch {
@@ -417,7 +423,7 @@ final class BrainSettingsModel: ObservableObject {
         }
     }
 
-    func closeRepo() { hfRepo = nil; hfFiles = [] }
+    func closeRepo() { hfRepo = nil; hfFiles = []; hfProjectors = [] }
 
     func setHFForTests(results: [HFModelSummary], repo: String?, files: [HFFile], next: URL? = nil) {
         hfResults = results; hfRepo = repo; hfFiles = files; hfNext = next

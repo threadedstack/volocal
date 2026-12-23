@@ -109,6 +109,28 @@ struct FaceSettings: Codable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey { case accentHex, transcript, metricsOverlay, sleepAfterSec, idleMotion, orientation }
 }
 
+/// Camera mode, which camera and the continuous-frame interval (spec 4H, V03).
+struct CameraSettings: Codable, Equatable, Sendable {
+    var mode: CameraMode = .onRequest
+    var position: CameraPosition = .front
+    /// Milliseconds between continuous frames.
+    var intervalMs = 500
+
+    static let intervalRange = 50...5000
+
+    static func clampedInterval(_ ms: Int) -> Int { min(max(ms, intervalRange.lowerBound), intervalRange.upperBound) }
+
+    init() {}
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = CameraSettings()
+        mode = c.lenient(CameraMode.self, .mode, d.mode)
+        position = c.lenient(CameraPosition.self, .position, d.position)
+        intervalMs = Self.clampedInterval(c.lenient(Int.self, .intervalMs, d.intervalMs))
+    }
+    private enum CodingKeys: String, CodingKey { case mode, position, intervalMs }
+}
+
 struct AudioSettings: Codable, Equatable, Sendable {
     /// Requested `AVAudioSession` IO buffer (AU01, R3-16).
     var preferredIOBufferMs = 10.0
@@ -226,6 +248,7 @@ struct SettingsDocument: Codable, Equatable, Sendable {
     var llm = LLMConfig()
     var voice = VoiceSettings()
     var face = FaceSettings()
+    var camera = CameraSettings()
     var audio = AudioSettings()
     var debug = DebugSettings()
     var activeModelID = ""
@@ -242,7 +265,7 @@ struct SettingsDocument: Codable, Equatable, Sendable {
     init() {}
 
     private enum CodingKeys: String, CodingKey {
-        case schemaVersion, llm, voice, face, audio, debug, activeModelID, activePersonaID, templateOverrideID, catalogRefresh
+        case schemaVersion, llm, voice, face, camera, audio, debug, activeModelID, activePersonaID, templateOverrideID, catalogRefresh
         case samplingByModelID, ctxByModelID, loadingModelSentinel, lastGoodModelID
     }
 
@@ -253,6 +276,7 @@ struct SettingsDocument: Codable, Equatable, Sendable {
         llm = c.lenient(LLMConfig.self, .llm, d.llm)
         voice = c.lenient(VoiceSettings.self, .voice, d.voice)
         face = c.lenient(FaceSettings.self, .face, d.face)
+        camera = c.lenient(CameraSettings.self, .camera, d.camera)
         audio = c.lenient(AudioSettings.self, .audio, d.audio)
         debug = c.lenient(DebugSettings.self, .debug, d.debug)
         activeModelID = c.lenient(String.self, .activeModelID, d.activeModelID)
@@ -326,6 +350,7 @@ final class SettingsStore: ObservableObject {
     @Published var llm: LLMConfig { didSet { llmChanged(old: oldValue) } }
     @Published var voice: VoiceSettings { didSet { save() } }
     @Published var face: FaceSettings { didSet { save() } }
+    @Published var camera: CameraSettings { didSet { save() } }
     @Published var audio: AudioSettings { didSet { save() } }
     @Published var debug: DebugSettings { didSet { save() } }
     @Published var activeModelID: String { didSet {
@@ -430,6 +455,7 @@ final class SettingsStore: ObservableObject {
         llm = doc.llm
         voice = doc.voice
         face = doc.face
+        camera = doc.camera
         audio = doc.audio
         debug = doc.debug
         activeModelID = doc.activeModelID
@@ -467,6 +493,7 @@ final class SettingsStore: ObservableObject {
         d.llm = llm
         d.voice = voice
         d.face = face
+        d.camera = camera
         d.audio = audio
         d.debug = debug
         d.activeModelID = activeModelID
@@ -573,6 +600,7 @@ final class SettingsStore: ObservableObject {
         "llm.mode", "llm.localModelID", "llm.remote.baseURL", "llm.remote.modelName", "llm.remote.apiKey", "llm.remote.timeoutSeconds", "llm.remote.serverType", "llm.thinking",
         "voice.voiceName", "voice.speed", "voice.eouDebounceMs",
         "face.accentHex", "face.transcript", "face.metricsOverlay", "face.sleepAfterSec", "face.idleMotion", "face.orientation",
+        "camera.mode", "camera.position", "camera.intervalMs",
         "audio.preferredIOBufferMs", "audio.bargeMinWords", "audio.bargeInputFloor", "audio.bargeMargin", "audio.bargeGraceMs", "audio.bargeNearEndMs", "audio.bargeDuckGain", "audio.bargeDuckHoldMs", "debug.moodPrefill", "debug.sleepScale",
         "activeModelID", "activePersonaID", "templateOverrideID", "catalogRefresh",
         "samplingByModelID.<id>", "ctxByModelID.<id>",
@@ -634,6 +662,15 @@ final class SettingsStore: ObservableObject {
         case "face.orientation":
             guard let o = OrientationLock(rawValue: try str()) else { throw bad("one of \(OrientationLock.allCases.map(\.rawValue))") }
             face.orientation = o
+        case "camera.mode":
+            guard let m = CameraMode(rawValue: try str()) else { throw bad("one of \(CameraMode.allCases.map(\.rawValue))") }
+            camera.mode = m
+        case "camera.position":
+            guard let p = CameraPosition(rawValue: try str()) else { throw bad("one of \(CameraPosition.allCases.map(\.rawValue))") }
+            camera.position = p
+        case "camera.intervalMs":
+            let n = Int(try num()); guard CameraSettings.intervalRange.contains(n) else { throw bad("50...5000") }
+            camera.intervalMs = n
         case "face.sleepAfterSec":
             if let s = value as? String, s.lowercased() == "off" { face.sleepAfterSec = 0 } else {
                 let n = Int(try num()); guard (0...86_400).contains(n) else { throw bad("0...86400 or \"off\"") }

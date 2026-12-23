@@ -19,6 +19,7 @@ struct VolocalApp: App {
         if !Self.runningUnderTests {
             Self.bootStart = DispatchTime.now().uptimeNanoseconds
             NetworkGate.shared.start()
+            _ = CameraService.shared   // follows Settings > Camera and the scene from launch
             ModelDownloader.shared.resumeInterrupted()
         }
     }
@@ -149,6 +150,10 @@ struct VolocalApp: App {
             }
             #if DEBUG
             .task {
+                // `-VolocalRequestCamera` (UI test): ask for camera access now so the system alert can be tapped.
+                if !Harness.isTestHost, ProcessInfo.processInfo.arguments.contains("-VolocalRequestCamera") {
+                    await CameraService.shared.requestPermission()
+                }
                 guard !Harness.isTestHost, !isUIFaceHost else { return }
                 HarnessCommands.install(modelManager: modelManager, pipeline: pipeline, metrics: metrics)
                 HarnessCommandsPerf.install(pipeline: pipeline)

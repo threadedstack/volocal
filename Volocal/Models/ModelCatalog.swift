@@ -17,6 +17,19 @@ struct CatalogSampling: Codable, Equatable, Sendable {
     }
 }
 
+/// V01: the vision projector (`mmproj` GGUF) a catalog model is paired with. It lives next to the model (`hf/<repo>/<file>`);
+/// `sizeBytes` and `sha256` come from the HF tree (LFS oid) by `scripts/build-catalog.py`.
+struct ProjectorRef: Codable, Equatable, Sendable {
+    var hfRepo: String
+    var hfFilename: String
+    var sizeBytes: Int64
+    var sha256: String
+
+    var id: String { "\(hfRepo)/\(hfFilename)" }
+    var relativePath: String { "hf/\(hfRepo)/\(hfFilename)" }
+    var spec: DownloadSpec { DownloadSpec(repo: hfRepo, file: hfFilename, size: sizeBytes, sha256: sha256, url: nil) }
+}
+
 struct CatalogEntry: Codable, Equatable, Identifiable, Sendable {
     var model: String
     var displayName: String
@@ -36,6 +49,8 @@ struct CatalogEntry: Codable, Equatable, Identifiable, Sendable {
     /// `phys_footprint` growth around the whole LLM load (default n_ctx/n_ubatch, f16 KV) measured on the iPhone 13 Pro Max
     /// (`est_probe`, `[mem] est= actual=`); the D05 estimator is anchored on it (weights are mmap'd and excluded).
     var measuredLoadMB: Double? = nil
+    /// V01: projector that lets this model see (nil = text-only).
+    var mmproj: ProjectorRef? = nil
 
     var id: String { "\(hfRepo)/\(hfFilename)" }
     var downloadURL: URL { URL(string: "https://huggingface.co/\(hfRepo)/resolve/main/\(hfFilename)")! }
@@ -112,7 +127,9 @@ struct ModelCatalog: Sendable {
     static let fallbackEntry = CatalogEntry(
         model: "qwen3.5-2b", displayName: "Qwen3.5 2B", quant: "Q4_K_S", hfRepo: "bartowski/Qwen_Qwen3.5-2B-GGUF",
         hfFilename: "Qwen_Qwen3.5-2B-Q4_K_S.gguf", params: 1_881_825_088, sizeBytes: 1_327_696_992, sha256: nil,
-        minRamGB: 2.4, thinking: true, chatTemplateHint: "qwen3", recommendedSampling: nil, tags: ["default"])
+        minRamGB: 2.4, thinking: true, chatTemplateHint: "qwen3", recommendedSampling: nil, tags: ["default"],
+        mmproj: ProjectorRef(hfRepo: "bartowski/Qwen_Qwen3.5-2B-GGUF", hfFilename: "mmproj-Qwen_Qwen3.5-2B-f16.gguf", sizeBytes: 668_227_136,
+                             sha256: "044a0ea136cca70711ae16e23b24d754b44eab6f2462d187aee4d7c7a9503d36"))
 
     /// Entry fields become URL path segments and a local filename, so reject anything that could escape them.
     static func validate(_ e: CatalogEntry) throws {
@@ -123,20 +140,31 @@ struct ModelCatalog: Sendable {
         guard ok(e.hfFilename), e.hfFilename.lowercased().hasSuffix(".gguf") else { throw CatalogError.invalid("bad filename \(e.hfFilename)") }
         guard e.sizeBytes > 0 else { throw CatalogError.invalid("size \(e.id)") }
         if let h = e.sha256, h.count != 64 || h.contains(where: { !$0.isHexDigit }) { throw CatalogError.invalid("sha256 \(e.id)") }
+        if let m = e.mmproj {
+            let mp = m.hfRepo.split(separator: "/", omittingEmptySubsequences: false).map(String.init)
+            guard mp.count == 2, mp.allSatisfy(ok), ok(m.hfFilename), HFParse.isMMProj(m.hfFilename), m.hfFilename.lowercased().hasSuffix(".gguf"),
+                  m.sizeBytes > 0, m.sha256.count == 64, m.sha256.allSatisfy(\.isHexDigit) else { throw CatalogError.invalid("mmproj \(e.id)") }
+        }
     }
 
     // MARK: Fit and recommendation
 
-    static func estimate(_ e: CatalogEntry, params: ContextInitParams = ContextInitParams()) -> MemoryEstimate {
-        MemoryEstimator.estimate(geometry: e.geometry, weightsBytes: UInt64(e.sizeBytes), params: params, anchorMB: e.measuredLoadMB,
-                                  metalCold: !MetalRuntime.isWarm)
+    static func estimate(_ e: CatalogEntry, params: ContextInitParams = ContextInitParams(), withVision: Bool = false) -> MemoryEstimate {
+        let est = MemoryEstimator.estimate(geometry: e.geometry, weightsBytes: UInt64(e.sizeBytes), params: params, anchorMB: e.measuredLoadMB,
+                                           metalCold: !MetalRuntime.isWarm)
+        guard withVision, let m = e.mmproj else { return est }
+        return est.withVision(projectorBytes: UInt64(m.sizeBytes))
     }
 
-    static func needBytes(_ e: CatalogEntry, params: ContextInitParams = ContextInitParams()) -> UInt64 { estimate(e, params: params).totalBytes }
+    /// `withVision`: the entry's projector and the encoder buffer count too (V01; the projector is loaded only while the camera is on).
+    static func needBytes(_ e: CatalogEntry, params: ContextInitParams = ContextInitParams(), withVision: Bool = false) -> UInt64 {
+        estimate(e, params: params, withVision: withVision).totalBytes
+    }
 
     /// `others` = resident footprint that is not the LLM (app + STT + TTS); 0 when unknown.
-    static func fit(_ e: CatalogEntry, ceilingBytes: UInt64, othersBytes: UInt64 = 0, params: ContextInitParams = ContextInitParams()) -> CatalogFit {
-        let est = estimate(e, params: params)
+    static func fit(_ e: CatalogEntry, ceilingBytes: UInt64, othersBytes: UInt64 = 0, params: ContextInitParams = ContextInitParams(),
+                    withVision: Bool = false) -> CatalogFit {
+        let est = estimate(e, params: params, withVision: withVision)
         let verdict: CatalogFitVerdict
         switch ModelFit.classify(projectedBytes: est.totalBytes + othersBytes, ceilingBytes: ceilingBytes) {
         case .fits: verdict = .fits

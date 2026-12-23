@@ -12,6 +12,9 @@ struct DownloadSpec: Codable, Equatable, Sendable {
     var size: Int64
     var sha256: String?
     var url: URL?
+    /// V01: downloads queued right after this one finishes (a vision model's projector). A cancelled or failed model does not
+    /// chain them; they are persisted with the spec, so a relaunch mid-model still ends with the projector.
+    var companions: [DownloadSpec]?
 
     var id: String { "\(repo)/\(file)" }
     var resolveURL: URL? {
@@ -123,23 +126,44 @@ final class ModelDownloader: ObservableObject {
 
     /// A download spec for any HF file: size and sha256 come from the repo tree (LFS oid). A file without an LFS oid has no
     /// checksum, which is refused (`noChecksum`).
-    static func spec(repo: String, file: String, hf: HFClient = .shared) async throws -> DownloadSpec {
+    /// `withProjector`: for a model file of a vision repo the default projector (PocketPal's pick, `HFParse.defaultProjector`) is
+    /// attached as a companion and downloads after the model.
+    static func spec(repo: String, file: String, withProjector: Bool = true, hf: HFClient = .shared) async throws -> DownloadSpec {
         guard ModelFileStore.validSegments(repo: repo, file: file) else { throw DownloadError.invalidSpec("\(repo)/\(file)") }
         let files = try await hf.tree(repo: repo)
         guard let f = files.first(where: { $0.path == file }) else { throw DownloadError.invalidSpec("\(file) not in \(repo)") }
         guard let sha = f.sha256 else { throw DownloadError.noChecksum }
-        return DownloadSpec(repo: repo, file: file, size: f.size, sha256: sha, url: nil)
+        var spec = DownloadSpec(repo: repo, file: file, size: f.size, sha256: sha, url: nil)
+        if withProjector, !f.isMMProj, let p = projectorSpec(for: file, repo: repo, in: files) { spec.companions = [p] }
+        return spec
+    }
+
+    /// The default projector of `modelFile` in the repo tree `files` as a download spec, nil when the repo has none (text-only) or
+    /// the projector has no checksum.
+    static func projectorSpec(for modelFile: String, repo: String, in files: [HFFile]) -> DownloadSpec? {
+        guard let p = HFParse.defaultProjector(for: modelFile, in: files) else { return nil }
+        guard let sha = p.sha256, ModelFileStore.validSegments(repo: repo, file: p.path) else {
+            logger.warning("projector \(repo)/\(p.path) skipped: no checksum or bad path")
+            return nil
+        }
+        return DownloadSpec(repo: repo, file: p.path, size: p.size, sha256: sha, url: nil)
     }
 
     /// Spec for a bundled-catalog entry (catalog id or file name). Uses the catalog's sha256 when present, else the HF tree.
-    static func spec(catalogKey: String, hf: HFClient = .shared) async throws -> DownloadSpec {
+    /// A catalog entry's projector is the entry's own `mmproj` (size and sha256 pinned in the catalog), queued after the model.
+    static func spec(catalogKey: String, withProjector: Bool = true, hf: HFClient = .shared) async throws -> DownloadSpec {
         let c = ModelCatalog.bundled
         guard let e = c.entry(id: catalogKey) ?? c.entry(filename: (catalogKey as NSString).lastPathComponent) else {
             throw DownloadError.invalidSpec("unknown catalog id \(catalogKey)")
         }
         guard ModelFileStore.validSegments(repo: e.hfRepo, file: e.hfFilename) else { throw DownloadError.invalidSpec(e.id) }
-        if let sha = e.sha256 { return DownloadSpec(repo: e.hfRepo, file: e.hfFilename, size: e.sizeBytes, sha256: sha, url: nil) }
-        return try await spec(repo: e.hfRepo, file: e.hfFilename, hf: hf)
+        let projectors = e.mmproj.map { [$0.spec] }
+        if let sha = e.sha256 {
+            return DownloadSpec(repo: e.hfRepo, file: e.hfFilename, size: e.sizeBytes, sha256: sha, url: nil, companions: withProjector ? projectors : nil)
+        }
+        var s = try await spec(repo: e.hfRepo, file: e.hfFilename, withProjector: false, hf: hf)
+        s.companions = withProjector ? projectors : nil
+        return s
     }
 
     // MARK: Control
@@ -232,6 +256,9 @@ final class ModelDownloader: ObservableObject {
 
     private func finish(_ id: String, _ state: DownloadState) {
         update(id) { $0.state = state }
+        if state == .done, let next = item(id)?.spec.companions {
+            for c in next { enqueue(c) }
+        }
         persist()
         updateIdleTimer()
         if state.isTerminal, let it = item(id) {
