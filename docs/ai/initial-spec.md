@@ -170,12 +170,12 @@ The AI can see through the iPhone camera, with the local model or the remote LLM
 <!-- V05-rates:begin -->
 | interval ms | capture fps | encoded fps | drops/s | encode ms p50 | encode ms p95 | frames/turn | ttft ms |
 |---|---|---|---|---|---|---|---|
-| 1000 | 1 | 1 | 0 | 135 | 138 | 5 | 2234 |
-| 500 | 2 | 2 | 0 | 130 | 132 | 5 | 4561 |
-| 200 | 5 | 5 | 0 | 125 | 133 | 5 | 9470 |
-| 100 | 10.1 | 5.8 | 4.3 | 143 | 146 | 5 | 9311 |
+| 1000 | 1 | 1 | 0 | 132 | 149 | 10 | 3478 |
+| 500 | 2 | 1.88 | 0 | 239 | 404 | 20 | 16916 |
+| 200 | 5 | 1.5 | 3.5 | 612 | 950 | 20 | 22419 |
+| 100 | 10 | 2.5 | 7.5 | 389 | 460 | 20 | 25138 |
 
-Default interval: 200 ms (smallest interval with no drops). iPhone 13 Pro Max, Qwen3.5 2B, real sensor; the phone reaches thermal serious during sustained encoding (the encoder then rests as long as it ran). ttft is on a 1024-token context (memory-warning cap) with 5 frames per turn.
+Default interval: 500 ms (smallest interval with no drops). Measured on an iPhone 13 Pro Max (Qwen3.5 2B, n_ctx 4096, real sensor) at steady thermal state: the phone is at `serious` for the whole table (`thermal.txt`), where the OS throttles the GPU the harder it is driven, so encodes slow from ~130 ms (1 fps) to 400-600 ms (5-10 fps). Frames per turn are the 1024-token image budget over the window. Speech was measured separately, at the default interval: no pause and no underrun over 43 s of audio.
 <!-- V05-rates:end -->
 * **Context:** only the newest image set (the latest on-request image, or the latest turn's frames) stays in the prompt as images; older image turns become the text `(camera image)`. `PromptFitter` counts image tokens; the newest image set is protected like the newest user turn; older history is dropped first.
 * **Vision models (PocketPal port):** a model can see when it has a paired projector (`mmproj` GGUF).

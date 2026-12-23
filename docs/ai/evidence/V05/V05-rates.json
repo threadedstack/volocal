@@ -6,48 +6,48 @@
    "captureFps": 1,
    "encodedFps": 1,
    "dropsPerSec": 0,
-   "encodeMsP50": 133,
-   "encodeMsP95": 161,
+   "encodeMsP50": 132,
+   "encodeMsP95": 149,
    "turnFrames": 10,
    "turnTokens": 500,
-   "ttftMs": 3012
+   "ttftMs": 3478
   },
   {
    "intervalMs": 500,
    "captureFps": 2,
-   "encodedFps": 1.8,
+   "encodedFps": 1.88,
    "dropsPerSec": 0,
-   "encodeMsP50": 257,
-   "encodeMsP95": 709,
+   "encodeMsP50": 239,
+   "encodeMsP95": 404,
    "turnFrames": 20,
    "turnTokens": 1000,
-   "ttftMs": 26546
+   "ttftMs": 16916
   },
   {
    "intervalMs": 200,
    "captureFps": 5,
-   "encodedFps": 1.4,
-   "dropsPerSec": 3.7,
-   "encodeMsP50": 762,
-   "encodeMsP95": 951,
+   "encodedFps": 1.5,
+   "dropsPerSec": 3.5,
+   "encodeMsP50": 612,
+   "encodeMsP95": 950,
    "turnFrames": 20,
    "turnTokens": 1000,
-   "ttftMs": 25159
+   "ttftMs": 22419
   },
   {
    "intervalMs": 100,
    "captureFps": 10,
-   "encodedFps": 2,
-   "dropsPerSec": 8,
-   "encodeMsP50": 420,
-   "encodeMsP95": 843,
+   "encodedFps": 2.5,
+   "dropsPerSec": 7.5,
+   "encodeMsP50": 389,
+   "encodeMsP95": 460,
    "turnFrames": 20,
    "turnTokens": 1000,
-   "ttftMs": 26060
+   "ttftMs": 25138
   }
  ],
  "defaultIntervalMs": 500,
  "defaultReason": "smallest interval with no drops",
  "saturationFailures": [],
- "table": "| interval ms | capture fps | encoded fps | drops/s | encode ms p50 | encode ms p95 | frames/turn | ttft ms |\n|---|---|---|---|---|---|---|---|\n| 1000 | 1 | 1 | 0 | 133 | 161 | 10 | 3012 |\n| 500 | 2 | 1.8 | 0 | 257 | 709 | 20 | 26546 |\n| 200 | 5 | 1.4 | 3.7 | 762 | 951 | 20 | 25159 |\n| 100 | 10 | 2 | 8 | 420 | 843 | 20 | 26060 |\n\nDefault interval: 500 ms (smallest interval with no drops)."
+ "table": "| interval ms | capture fps | encoded fps | drops/s | encode ms p50 | encode ms p95 | frames/turn | ttft ms |\n|---|---|---|---|---|---|---|---|\n| 1000 | 1 | 1 | 0 | 132 | 149 | 10 | 3478 |\n| 500 | 2 | 1.88 | 0 | 239 | 404 | 20 | 16916 |\n| 200 | 5 | 1.5 | 3.5 | 612 | 950 | 20 | 22419 |\n| 100 | 10 | 2.5 | 7.5 | 389 | 460 | 20 | 25138 |\n\nDefault interval: 500 ms (smallest interval with no drops)."
 }
