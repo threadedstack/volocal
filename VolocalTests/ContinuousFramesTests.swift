@@ -15,12 +15,6 @@ private final class FakeEncoder: FrameEncoder {
         encoded.append(image.id)
         return (5, 64)
     }
-    var reloadDelayMs = 0
-    private(set) var contextContinuous = false
-    func setVisionContinuous(_ on: Bool) async throws {
-        if reloadDelayMs > 0 { try? await Task.sleep(for: .milliseconds(reloadDelayMs)) }
-        contextContinuous = on
-    }
 }
 
 // target: sim
@@ -242,19 +236,5 @@ final class ContinuousFramesTests: XCTestCase {
         var small = BoundedCache<Int>(maxCount: 128, maxBytes: 3 * frameBytes) { $0 }
         for i in 0..<5 { small.set("k\(i)", frameBytes) }
         XCTAssertNil(small["k0"]); XCTAssertNotNil(small["k4"]); XCTAssertEqual(small.count, 3)
-    }
-
-    func testModeOnThenIntervalChangeStillReloadsTheContext() async {
-        let enc = FakeEncoder(); enc.reloadDelayMs = 80
-        let cf = ContinuousFrames(local: enc, camera: CameraService(observeSystem: false), llmMode: { .localOnly }, speechBusy: { false })
-        var s = CameraSettings(); s.mode = .continuous; s.intervalMs = 500
-        cf.apply(s)
-        s.intervalMs = 200          // before the first transition reached setVisionContinuous
-        cf.apply(s)
-        await wait { enc.contextContinuous }
-        XCTAssertTrue(enc.contextContinuous, "the larger context is in place while continuous is on")
-        s.mode = .off; cf.apply(s)
-        await wait { !enc.contextContinuous }
-        XCTAssertFalse(enc.contextContinuous)
     }
 }

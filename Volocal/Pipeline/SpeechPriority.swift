@@ -31,16 +31,6 @@ enum SpeechPriority {
         return CFAbsoluteTimeGetCurrent() - start
     }
 
-    /// Whole-reply start gate for a reply that is synthesized after it was decoded (`.serious`): the queued audio playback
-    /// waits for, `A_rem * max(S - 1, 0) + n_rem * c`. S = 1 / the synthesis rate, taken at most 0.9 audio seconds per second
-    /// (measured sentence rates swing 0.88-1.4 around the average, and a pause appears when a slow stretch meets a thin lead),
-    /// c = 0.25 s per sentence start. `chars` / `segments`: what is still queued.
-    static func startGate(chars: Int, secondsPerChar: Double, rateIdle: Double, segments: Int, minimum: Double, maximum: Double) -> Double {
-        let s = 1 / min(max(rateIdle, 0.2), 0.9)
-        let gate = Double(chars) * secondsPerChar * max(s - 1, 0) + Double(segments) * 0.25
-        return min(max(gate, minimum), maximum)
-    }
-
     /// A pre-decode (the frames decoded while the user speaks) is only started when it will probably be done by the end of the
     /// utterance: `tokens` at the measured prefill speed must fit `budgetSeconds`. Unknown speed (0) starts it.
     static func preDecodeFits(tokens: Int, prefillTokensPerSecond: Double, budgetSeconds: Double = 3.0) -> Bool {

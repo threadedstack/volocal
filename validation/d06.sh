@@ -73,7 +73,7 @@ relaunch 05-ready
 st 05-state
 ck "$EV/05-state.json" "r['llm']['loadedModel']=='$GEMMA' and r['model']['activeModelID']=='$GEMMA'" "relaunch boots the persisted model (gemma)"
 
-# 5. SIGKILL in the middle of a load: the same trusted model loads after the relaunch (smaller context retry).
+# 5. SIGKILL in the middle of a load: the same trusted model loads after the relaunch (the relaunch loads it again).
 c 06-kill kill_app_mid_load "{\"id\":\"$GEMMA\",\"afterMs\":500}"
 sleep 4
 relaunch 06-ready
@@ -101,6 +101,5 @@ grep -hE "\[model\] (select|load|unload|boot|retry)|\[sentinel\]|\[tmpl\] auto|\
 grep -q "\[model\] select superseded" "$EV/D06-log-excerpt.txt" && echo "PASS log: [model] select superseded" || { echo "FAIL log: no select superseded"; fail=1; }
 grep -q "\[tmpl\] auto id=gguf source=llama_chat_apply known=gemma" "$EV/D06-log-excerpt.txt" && echo "PASS log: gemma template chosen" || { echo "FAIL log: no gemma template"; fail=1; }
 grep -qE "\[model\] unload id=.* freed_mb=" "$EV/D06-log-excerpt.txt" && echo "PASS log: unload freed_mb" || { echo "FAIL log: no unload"; fail=1; }
-grep -qE "\[llm.load\] previous launch died loading this model" "$EV/D06-log-excerpt.txt" && echo "PASS log: crash-loop retry with a smaller context" || { echo "FAIL log: no crash-loop retry"; fail=1; }
 grep -qE "\[model\] boot .*badMarked=$LFM" "$EV/D06-log-excerpt.txt" && echo "PASS log: boot marked the untrusted model bad" || { echo "FAIL log: no bad mark at boot"; fail=1; }
 exit $fail

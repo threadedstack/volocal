@@ -107,36 +107,6 @@ final class MemoryEstimatorTests: XCTestCase {
         XCTAssertNotEqual(ModelCatalog.fit(g, ceilingBytes: ceiling, othersBytes: others).verdict, .over)
     }
 
-    func testNCtxStepsDownOnWarningAndPersists() throws {
-        let suite = UserDefaults(suiteName: "d05-test-\(UUID().uuidString)")!
-        let saved = MemoryPressure.defaults
-        MemoryPressure.defaults = suite
-        defer { MemoryPressure.defaults = saved }
-        XCTAssertNil(MemoryPressure.nCtxCap)
-        XCTAssertEqual(MemoryPressure.effectiveNCtx(requested: 2048), 2048)
-        XCTAssertEqual(MemoryPressure.recordWarning(currentNCtx: 2048), 1024)
-        XCTAssertEqual(MemoryPressure.effectiveNCtx(requested: 2048), 1024)
-        XCTAssertEqual(MemoryPressure.effectiveNCtx(requested: 4096), 1024)
-        XCTAssertEqual(MemoryPressure.recordWarning(currentNCtx: 1024), 1024)   // never below the smallest step
-        MemoryPressure.clear()
-        XCTAssertEqual(MemoryPressure.effectiveNCtx(requested: 2048), 2048)
-    }
-
-    func testReloadAfterClearedCapRestoresTheRequestedNCtx() throws {
-        let suite = UserDefaults(suiteName: "d05-test-\(UUID().uuidString)")!
-        let saved = MemoryPressure.defaults
-        MemoryPressure.defaults = suite
-        defer { MemoryPressure.defaults = saved }
-        var requested = LlamaLoadOptions(); requested.params.nCtx = 2048
-        _ = MemoryPressure.recordWarning(currentNCtx: 2048)
-        var loaded = requested; loaded.params.nCtx = MemoryPressure.effectiveNCtx(requested: requested.params.nCtx)
-        XCTAssertEqual(loaded.params.nCtx, 1024)
-        let reload = try XCTUnwrap(LocalLlamaProvider.optionsForReload(requested: requested, loaded: loaded))
-        XCTAssertEqual(MemoryPressure.effectiveNCtx(requested: reload.params.nCtx), 1024)   // cap still on
-        MemoryPressure.clear()
-        XCTAssertEqual(MemoryPressure.effectiveNCtx(requested: reload.params.nCtx), 2048)   // cap gone
-    }
-
     func testGeometryOfAHeaderIsReadFromGGUF() throws {
         let g = ModelGeometry.build(arch: "qwen35", values: [
             "qwen35.block_count": [24], "qwen35.embedding_length": [2048], "qwen35.attention.head_count": [16],

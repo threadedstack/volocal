@@ -12,11 +12,10 @@ protocol FrameEncoder: AnyObject {
     /// The app is resigning active / backgrounded: no GPU work.
     var isInactive: Bool { get }
     var visionPath: String? { get }
-    /// n_ctx of the loaded model (it can sit below the continuous-mode request after a memory warning).
+    /// n_ctx of the loaded model (the frames of a turn are limited to what it holds).
     var contextTokens: Int { get }
     /// Encodes `image`; `ms` is the encoder's own time (0 when it was already encoded), `tokens` the image's tokens either way.
     func encodeFrame(_ image: VisionImage) async throws -> (ms: Double, tokens: Int)
-    func setVisionContinuous(_ on: Bool) async throws
 }
 
 extension LocalLlamaProvider: FrameEncoder {
@@ -53,8 +52,7 @@ final class ContinuousFrames {
     private var transition: Task<Void, Never>?
     private var foreground = true
     private var position: CameraPosition?
-    /// Whether the local context is the larger continuous-mode one, as last switched; `ready`: the current transition finished.
-    private var ctxContinuous = false
+    /// `ready`: the current switch of the mode finished (frames flow).
     private var ready = false
     private var generation = 0
     private var lastReplyEnd: TimeInterval = 0
@@ -103,12 +101,6 @@ final class ContinuousFrames {
         transition = Task { [weak self] in
             await previous?.value
             guard let self, gen == self.generation else { return }
-            // n_ctx follows the mode (a vision session in continuous mode needs 4096); the reload waits for idle.
-            // The decision is against the context actually loaded, so a superseded transition never skips a needed reload.
-            if want != self.ctxContinuous, self.local.visionPath != nil, self.llmMode() != .remoteOnly {
-                do { try await self.local.setVisionContinuous(want); self.ctxContinuous = want }
-                catch { logger.error("[vision] n_ctx switch failed: \(error.localizedDescription)") }
-            }
             guard gen == self.generation, want else { return }
             self.ready = true
             self.camera.onFrame = { [weak self] in self?.received($0) }
@@ -116,6 +108,14 @@ final class ContinuousFrames {
             logger.info("[vision] continuous on intervalMs=\(interval) llm=\(self.llmMode().rawValue)")
         }
         if !want { logger.info("[vision] continuous off") }
+    }
+
+    /// Waits until the current switch of the mode has finished (frames flowing);
+    /// true when it did within `timeoutMs`. Immediately true when continuous mode is off.
+    func waitReady(timeoutMs: Int) async -> Bool {
+        let deadline = ProcessInfo.processInfo.systemUptime + Double(timeoutMs) / 1000
+        while active, !ready, ProcessInfo.processInfo.systemUptime < deadline { try? await Task.sleep(for: .milliseconds(100)) }
+        return !active || ready
     }
 
     private func startDelivery() {

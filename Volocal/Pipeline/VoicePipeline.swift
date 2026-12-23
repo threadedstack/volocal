@@ -62,8 +62,6 @@ final class VoicePipeline: ObservableObject {
     private var lastTurnEndMs: Double?
     /// Revision whose LLM stream is still running (serialized TTS waits for it at `.serious`).
     private var generatingRevision: Int?
-    /// When the first sentence of a serialized reply was queued and held back (`speechDeferredUntilReplyDone`).
-    private var speechHeldSince: Double?
     private var turnRevision: Int { tracker.revision }
     private var cancellables = Set<AnyCancellable>()
 
@@ -916,8 +914,6 @@ final class VoicePipeline: ObservableObject {
             } else { lastPreDecodeWaitMs = 0 }
             guard !Task.isCancelled, myRevision == turnRevision else { return }
             generatingRevision = myRevision
-            speechHeldSince = nil
-            sharedAudio.startLeadFloor = SharedAudioEngine.minLead
             var rounds = ToolLoop.Rounds()
             // One pass per model reply; a pass that ends in tool calls runs them, puts the step in the history and
             // continues the reply (a fresh pass over the whole history) until it ends without calls.
@@ -973,13 +969,6 @@ final class VoicePipeline: ObservableObject {
                 lastTurnEndMs = FileLogSink.monotonicMs()
                 continuousFrames.replyEnded()
                 logger.info("[turn] end reason=complete rev=\(myRevision)")
-            } else {
-                // Serialized mode held the queued sentences back until the reply finished: start speaking now.
-                if let since = speechHeldSince {
-                    logger.info("[thermal] speech held for reply waited_ms=\(Int((CFAbsoluteTimeGetCurrent() - since) * 1000)) queued=\(segmentQueue.count) state=\(thermal.level.label)")
-                    speechHeldSince = nil
-                }
-                processNextSegment(revision: myRevision)
             }
         }
     }
@@ -1171,22 +1160,7 @@ final class VoicePipeline: ObservableObject {
         segmentsEmitted += 1
         if !segment.text.isEmpty { segmentObserver?(segment.text) }
         segmentQueue.append(segment)
-        if speechDeferredUntilReplyDone(revision) {   // spoken when the reply is complete (see below)
-            if speechHeldSince == nil { speechHeldSince = CFAbsoluteTimeGetCurrent() }
-            return
-        }
         processNextSegment(revision: revision)
-    }
-
-    /// At `.serious`/`.critical` (X04 `serializeTTSAndLLM`) decoding and synthesis cannot overlap: each sentence costs the SoC
-    /// more (LLM decode + synthesis, both slowed by the heat) than its audio lasts, so any interleaving drains the player and
-    /// leaves a pause at every sentence (measured on the iPhone with continuous capture: 300-1400 ms). The reply is decoded
-    /// without interruption (the policy caps it at 96 tokens) and then synthesized ahead of playback, which starts when the
-    /// queued audio covers what is still to synthesize (`updateStartGate`). Decoding the reply first is not the "TTS waits
-    /// for the whole reply" design of old for its own sake: at `.serious` decode plus synthesis cost more than the audio lasts,
-    /// so the earliest gapless start is `A * (D + S - 1)` after the first token and this order reaches it.
-    private func speechDeferredUntilReplyDone(_ revision: Int) -> Bool {
-        thermal.policy.serializeTTSAndLLM && generatingRevision == revision
     }
 
     /// Harness only: the old behaviour (wait for each sentence to finish playing before synthesizing the next).
@@ -1227,26 +1201,12 @@ final class VoicePipeline: ObservableObject {
     /// `SpeechPriority`). Replaces the old "TTS waits for the whole reply" serialization, which delayed the first word
     /// by the full generation time and still left every later sentence to play catch-up.
     func llmShouldYieldToSpeech() -> Bool {
-        if thermal.policy.serializeTTSAndLLM, generatingRevision != nil { return false }   // the reply is decoded first, then spoken
         return SpeechPriority.llmShouldYield(speechHasWork: speech.isSynthesizing || !segmentQueue.isEmpty,
                                       leadSeconds: speech.queuedLeadSeconds)
     }
 
-    /// Whole-reply start gate (serialized replies at `.serious`): playback of a reply that is decoded first and synthesized
-    /// afterwards must not catch up with synthesis, so it starts when the queued audio covers what is still to synthesize:
-    /// `A_rem * max(S - 1, 0) + n_rem * c`, with S = 1 / the idle synthesis rate (decoding has ended, D = 0), A_rem the audio
-    /// of the sentences still queued (characters x seconds per character), n_rem their count and c = 0.25 s, the cost every
-    /// sentence start adds. Below `.serious` the floor is the engine's own minimum.
-    private func updateStartGate() {
-        guard thermal.policy.serializeTTSAndLLM else { sharedAudio.startLeadFloor = SharedAudioEngine.minLead; return }
-        let chars = segmentQueue.reduce(0) { $0 + $1.text.count }
-        sharedAudio.startLeadFloor = SpeechPriority.startGate(chars: chars, secondsPerChar: ttsManager.secondsPerChar, rateIdle: ttsManager.rateIdle,
-                                                              segments: segmentQueue.count, minimum: SharedAudioEngine.minLead, maximum: SharedAudioEngine.maxLead)
-    }
-
     private func processNextSegment(revision myRevision: Int) {
         guard myRevision == turnRevision, speakingTask == nil, !segmentQueue.isEmpty else { return }
-        updateStartGate()
         let seg = segmentQueue.removeFirst()
         guard tracker.segmentStarted(revision: myRevision) else { return }
         let epoch = speech.playbackEpoch
@@ -1263,10 +1223,8 @@ final class VoicePipeline: ObservableObject {
                     onBegan: { [weak self] in self?.segmentBegan(seg, revision: myRevision) },
                     onAudible: { [weak self] in self?.fireMood(seg, revision: myRevision, reason: "playback") })
                 // Synthesis runs ahead of playback: with more sentences queued, return as soon as this one is
-                // generated so the next is synthesized while this one plays (no per-sentence gap). Below `.serious` the
-                // LLM decodes while this runs and yields to it while the queued audio is short (`SpeechPriority`); at
-                // `.serious` the whole reply was decoded first (`speechDeferredUntilReplyDone`) and playback starts at the
-                // gate `updateStartGate` computes. The last sentence waits for playback.
+                // generated so the next is synthesized while this one plays (no per-sentence gap). The LLM decodes while
+                // this runs and yields to it while the queued audio is short (`SpeechPriority`). The last sentence waits for playback.
                 let stats = await speech.speak(seg.text, waitForPlayback: debugSerialTTS, epoch: epoch, hooks: hooks)
                 guard alive() else { return }
                 if stats.chunks == 0 { fireMood(seg, revision: myRevision, reason: "nospeech") }   // failed, timed out, skipped

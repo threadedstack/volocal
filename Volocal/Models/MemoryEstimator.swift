@@ -74,6 +74,14 @@ enum MemoryEstimator {
         switch t { case .f16: return 2; case .q8_0: return 34.0 / 32; case .q4_0: return 18.0 / 32 }
     }
 
+    /// The context the catalog's `measuredLoadMB` anchors were measured at.
+    static let anchorNCtx = 2048
+
+    /// KV cache bytes one token of context takes (attention layers only).
+    static func kvBytesPerToken(_ g: ModelGeometry, params: ContextInitParams) -> Double {
+        Double(g.attnLayers * g.kvHeads) * (Double(g.keyLength) * kvElementBytes(params.cacheTypeK) + Double(g.valueLength) * kvElementBytes(params.cacheTypeV))
+    }
+
     /// Pure estimate. `measuredMB` is an on-device `ResidentMeasurements` value for exactly this
     /// (model, n_ctx, n_ubatch, KV, FA); it can only raise the formula, never lower it.
     static func estimate(geometry g: ModelGeometry?, weightsBytes: UInt64, params: ContextInitParams, measuredMB: Double? = nil,
@@ -83,15 +91,16 @@ enum MemoryEstimator {
                                   fixedBytes: coarseOverheadBytes, source: "coarse")
         }
         let ub = params.resolvedNUBatch(vocabSize: g.nVocab)
-        let kvPerToken = Double(g.attnLayers * g.kvHeads) * (Double(g.keyLength) * kvElementBytes(params.cacheTypeK) + Double(g.valueLength) * kvElementBytes(params.cacheTypeV))
-        var e = MemoryEstimate(weightsBytes: weightsBytes, kvBytes: UInt64(kvPerToken * Double(params.nCtx)),
+        let kvPerToken = kvBytesPerToken(g, params: params)
+        var e = MemoryEstimate(weightsBytes: weightsBytes, kvBytes: UInt64(kvPerToken * Double(params.nCtx > 0 ? params.nCtx : ContextSizing.minimum)),   // automatic = not yet decided: the smallest context
                                computeBytes: UInt64(ub) * UInt64(g.nVocab) * 4, recurrentBytes: UInt64(g.recurrentBytes),
                                fixedBytes: fixedOverheadBytes, source: "formula")
         // Anchored: the catalog entry carries the `phys_footprint` growth measured on the iPhone for the default
         // config (`measuredLoadMB`); other configs move it by the formula's difference. The raw formula alone is off
         // by up to ~2x per architecture (the logit reserve and KV pages are only partly resident after a load).
         if let a = anchorMB, a > 0 {
-            let at = estimate(geometry: g, weightsBytes: weightsBytes, params: ContextInitParams())
+            var ref = ContextInitParams(); ref.nCtx = anchorNCtx
+            let at = estimate(geometry: g, weightsBytes: weightsBytes, params: ref)
             let shift = Int64(a * 1_048_576) - Int64(at.footprintBytes)
             if shift >= 0 { e.fixedBytes += UInt64(shift) } else {
                 // the measurement is below the formula: the logit reserve is the part that is only partly resident

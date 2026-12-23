@@ -61,7 +61,7 @@ c 01-open open_settings '{"tab":"brain"}'
 st 01-state
 ck "$EV/01-state.json" "r['ui']['settingsTab']=='brain' and r['ui']['brain']['page']=='main' and r['settings']['llm']['mode']=='localOnly'" "Brain tab open on its main page, mode Local only by default"
 tree 01-tree
-ck "$EV/01-tree.json" 'all(any(e["id"]==i for e in r) for i in ["brain.mode.localOnly","brain.mode.remotePreferred","brain.mode.remoteOnly","brain.models.open","brain.nctx.1024","brain.nctx.2048","brain.nctx.4096","brain.sampling.temperature","brain.sampling.reset","brain.template.auto","brain.template.gemma","brain.thinking","brain.template.preview"])' "ui_tree lists the Brain controls (every section is on screen)"
+ck "$EV/01-tree.json" 'all(any(e["id"]==i for e in r) for i in ["brain.mode.localOnly","brain.mode.remotePreferred","brain.mode.remoteOnly","brain.models.open","brain.nctx.value","brain.nctx.apply","brain.nctx.reset","brain.sampling.temperature","brain.sampling.reset","brain.template.auto","brain.template.gemma","brain.thinking","brain.template.preview"])' "ui_tree lists the Brain controls (every section is on screen)"
 ck "$EV/01-state.json" "r['ui']['brain']['fit'] is not None and r['ui']['brain']['activeModel']=='$DEFAULT'" "active model row with a fit verdict"
 shot S02-brain
 
@@ -110,21 +110,22 @@ c 05-reset ui_action '{"id":"brain.sampling.reset"}'
 st 05-state-reset
 ck "$EV/05-state-reset.json" "r['llm']['samplingIsUserSet'] is False and '$DEFAULT' not in r['settings']['samplingByModelID'] and r['llm']['sampling']['topP']!=0.8" "Reset to model defaults restores the model's sampling"
 
-# --- n_ctx and the fit badge
-c 06-ctx-small ui_action '{"id":"brain.nctx.1024"}' 120
+# --- context size: automatic by default, a custom value per model, a warning past what fits, reset to automatic
+st 06-state-auto
+ck "$EV/06-state-auto.json" "r['ui']['brain']['nCtxUser']==0 and r['ui']['brain']['nCtx']==r['ui']['brain']['nCtxAuto'] and 0<r['ui']['brain']['nCtxAuto']<=r['ui']['brain']['nCtxTrained']" "context size is automatic by default: min(trained length, what fits)"
+c 06-text ui_set_text '{"id":"brain.nctx.value","text":"3072"}'
+c 06-apply ui_action '{"id":"brain.nctx.apply"}' 120
 c 06-ready wait_ready '{"timeout":120}' 140
-wait_brain 06-state "r['nCtx']==1024 and r['loadState']=='ready'" 60 || echo "FAIL n_ctx 1024 never became ready"
-cp "$EV/06-state.json" "$EV/06-state-1024.json"
-c 06-ctx-default ui_action '{"id":"brain.nctx.2048"}' 120
-wait_brain 06-state "r['nCtx']==2048 and r['loadState']=='ready'" 60 || echo "FAIL n_ctx 2048 never became ready"
-python3 -I - "$EV/06-state-1024.json" "$EV/06-state.json" <<'PY' || fail=1
-import json,sys
-a=json.load(open(sys.argv[1])); b=json.load(open(sys.argv[2]))
-a=a.get("result",a); b=b.get("result",b)
-fa=a["ui"]["brain"]["fit"]; fb=b["ui"]["brain"]["fit"]
-ok=a["llm"]["contextParams"]["nCtx"]==1024 and fa["needMB"]<fb["needMB"] and a["settings"]["ctxByModelID"]
-print(("PASS " if ok else "FAIL ")+"n_ctx 1024 reloads the model with a smaller fit estimate (%s MB -> %s MB at 2048)" % (fa["needMB"], fb["needMB"])); sys.exit(0 if ok else 1)
-PY
+wait_brain 06-state "r['nCtx']==3072 and r['nCtxUser']==3072 and r['loadState']=='ready'" 90 || { echo "FAIL custom context 3072 never became ready"; fail=1; }
+ck "$EV/06-state.json" "r['settings']['ctxByModelID']['$DEFAULT']['nCtx']==3072 and r['llm']['contextParams']['nCtx']==3072" "the custom context size is stored for the model and loaded"
+c 06-over ui_set_text "{\"id\":\"brain.nctx.value\",\"text\":\"$(python3 -I -c "import json;r=json.load(open('$EV/06-state-auto.json'));r=r.get('result',r)['ui']['brain'];print(min(r['nCtxAuto']+1024,r['nCtxTrained']))")\"}"
+c 06-over-apply ui_action '{"id":"brain.nctx.apply"}' 120
+c 06-ready2 wait_ready '{"timeout":120}' 140
+st 06-state-over
+ck "$EV/06-state-over.json" "r['ui']['brain']['nCtxWarning'] is not None and r['ui']['brain']['nCtx']==r['ui']['brain']['nCtxUser']>r['ui']['brain']['nCtxAuto']" "a value past what fits is allowed and warned about"
+c 06-reset ui_action '{"id":"brain.nctx.reset"}' 120
+c 06-ready3 wait_ready '{"timeout":120}' 140
+wait_brain 06-state "r['nCtxUser']==0 and r['nCtx']==r['nCtxAuto'] and r['loadState']=='ready'" 90 || { echo "FAIL reset to automatic never became ready"; fail=1; }
 
 # --- model manager
 c 07-open ui_action '{"id":"brain.models.open"}'

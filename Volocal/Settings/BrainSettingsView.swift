@@ -89,35 +89,56 @@ struct BrainSettingsView: View {
                 .buttonStyle(.plain)
                 .harnessControl(id: "brain.models.open") { model.page = .models }
             }
-            BrainSection("Context window", anchor: "context") {
-                HStack(spacing: 8) {
-                    ForEach(ContextInitParams.nCtxSteps, id: \.self) { n in
-                        let on = model.nCtx == n
-                        Button { Task { await model.setNCtx(n) } } label: {
-                            VStack(spacing: 2) {
-                                Text("\(n)").font(.subheadline.weight(on ? .bold : .regular))
-                                if let f = nCtxFit(n) { Text(f.label).font(.caption2).foregroundStyle(f.color) }
-                            }
-                            .frame(maxWidth: .infinity, minHeight: 40)
-                            .background(on ? Color.accentColor.opacity(0.35) : Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(model.activating != nil)
-                        .harnessControl(id: "brain.nctx.\(n)") { Task { await model.setNCtx(n) } }
-                    }
-                }
-                Text("A bigger window remembers more of the conversation and uses more memory. The model reloads when you change it.")
-                    .font(.footnote).foregroundStyle(.secondary)
+            BrainSection("Context size", anchor: "context") {
+                ContextSizeControls(model: model)
             }
             SamplingSettingsView(model: model)
             TemplatePickerView(model: model)
         }
     }
+}
 
-    private func nCtxFit(_ n: Int) -> BrainFit? {
-        if let r = model.activeRecord { return model.fit(r, nCtx: n) }
-        if let e = model.catalog.entry(filename: model.activeFileName) { return model.fit(e, nCtx: n) }
-        return nil
+/// The active model's context size: the automatic value (min of the trained length and what fits in memory) unless the user types
+/// their own, up to the trained length. A value past what fits only gets a warning. Stored per model, applied when the model loads.
+private struct ContextSizeControls: View {
+    @ObservedObject var model: BrainSettingsModel
+    @State private var draft = ""
+
+    private var user: Int { model.userNCtx }
+    private var value: Int? { Int(draft.trimmingCharacters(in: .whitespaces)) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(user == 0 ? "Automatic: \(model.autoNCtx) tokens" : "Custom: \(user) tokens (automatic would be \(model.autoNCtx))")
+                .font(.subheadline.weight(.semibold))
+            if model.trainedNCtx > 0 {
+                Text("This model was trained for up to \(model.trainedNCtx) tokens.").font(.footnote).foregroundStyle(.secondary)
+            }
+            HStack(spacing: 8) {
+                TextField("tokens", text: $draft)
+                    .keyboardType(.numberPad)
+                    .textFieldStyle(.roundedBorder)
+                    .harnessControl(id: "brain.nctx.value", text: $draft)
+                Button("Set") { apply() }
+                    .buttonStyle(.bordered)
+                    .disabled(model.activating != nil || value == nil)
+                    .harnessControl(id: "brain.nctx.apply") { apply() }
+                Button("Reset to automatic") { Task { draft = ""; await model.setNCtx(0) } }
+                    .buttonStyle(.bordered)
+                    .disabled(model.activating != nil || user == 0)
+                    .harnessControl(id: "brain.nctx.reset") { Task { draft = ""; await model.setNCtx(0) } }
+            }
+            if let n = value, let w = model.contextWarning(n) {
+                Text(w).font(.footnote).foregroundStyle(.orange).accessibilityIdentifier("brain.nctx.warning")
+            }
+            Text("A longer context remembers more of the conversation and uses more memory. The model reloads when you change it.")
+                .font(.footnote).foregroundStyle(.secondary)
+        }
+    }
+
+    private func apply() {
+        guard let n = value else { return }
+        Task { await model.setNCtx(n) }
     }
 }
 

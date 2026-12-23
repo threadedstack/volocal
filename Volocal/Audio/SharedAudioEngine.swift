@@ -925,7 +925,6 @@ final class SharedAudioEngine: ObservableObject {
                     self.bridge.isSpeaking = false
                     self.lastSpeechEndAt = CFAbsoluteTimeGetCurrent()
                     self.dryAt = self.lastSpeechEndAt
-                    if !self.generationActive { self.startLeadFloor = SharedAudioEngine.minLead }
                 }
             }
         }
@@ -950,8 +949,6 @@ final class SharedAudioEngine: ObservableObject {
     static let minLead = 0.3, maxLead = 10.0
     /// What every sentence start costs a player that is already running ahead of synthesis (setup, first chunk), seconds.
     static let sentenceStartCost = 0.25
-    /// The pipeline's floor for the start threshold, `minLead` unless the reply is serialized.
-    var startLeadFloor = SharedAudioEngine.minLead
 
     /// Current start threshold (seconds of queued audio), from the outlook TTS reports with every chunk.
     private(set) var holdSeconds = SharedAudioEngine.minLead
@@ -1032,7 +1029,7 @@ final class SharedAudioEngine: ObservableObject {
     /// Starts playback unless synthesis is still running and the lead is below the hold target.
     private func startIfLeadReached() {
         chunksThisSentence += 1
-        if rebuffering, generationActive, queuedSeconds < max(holdSeconds, startLeadFloor) { return }
+        if rebuffering, generationActive, queuedSeconds < holdSeconds { return }
         resumeAfterHold()
     }
 

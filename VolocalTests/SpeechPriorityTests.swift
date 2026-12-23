@@ -88,17 +88,6 @@ final class SpeechPriorityTests: XCTestCase {
         XCTAssertFalse(p.llmShouldYieldToSpeech(), "enough audio queued: the LLM decodes alongside")
     }
 
-    func testStartGateGrowsWithTheQueuedAudioAndHasASafetyMargin() {
-        // synthesis at an average 1.0x: the gate still covers a slow stretch (0.9x) and every sentence start
-        let g = SpeechPriority.startGate(chars: 400, secondsPerChar: 0.065, rateIdle: 1.0, segments: 8, minimum: 0.3, maximum: 10)
-        XCTAssertEqual(g, 26 * (1 / 0.9 - 1) + 8 * 0.25, accuracy: 0.01)
-        // faster synthesis: only the sentence starts
-        XCTAssertEqual(SpeechPriority.startGate(chars: 400, secondsPerChar: 0.065, rateIdle: 1.5, segments: 8, minimum: 0.3, maximum: 10),
-                       26 * (1 / 0.9 - 1) + 2, accuracy: 0.01, "the rate is capped at 0.9 for the margin")
-        XCTAssertEqual(SpeechPriority.startGate(chars: 0, secondsPerChar: 0.065, rateIdle: 1, segments: 0, minimum: 0.3, maximum: 10), 0.3)
-        XCTAssertEqual(SpeechPriority.startGate(chars: 5000, secondsPerChar: 0.065, rateIdle: 0.5, segments: 40, minimum: 0.3, maximum: 10), 10)
-    }
-
     func testPreDecodeOnlyStartsWhenItWillFinishWhileTheUserSpeaks() {
         XCTAssertTrue(SpeechPriority.preDecodeFits(tokens: 500, prefillTokensPerSecond: 0), "speed unknown: try it")
         XCTAssertTrue(SpeechPriority.preDecodeFits(tokens: 500, prefillTokensPerSecond: 400))     // 1.25 s on a cool phone

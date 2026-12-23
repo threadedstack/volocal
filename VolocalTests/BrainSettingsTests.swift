@@ -108,7 +108,7 @@ final class BrainSettingsTests: XCTestCase {
         let e = ModelCatalog.bundled.defaultEntry
         let small = t.model.fit(e, nCtx: 1024), big = t.model.fit(e, nCtx: 4096)
         XCTAssertGreaterThanOrEqual(big.needMB, small.needMB)
-        for n in ContextInitParams.nCtxSteps { XCTAssertTrue([ModelFit.fits, .tight, .wontFit].contains(t.model.fit(e, nCtx: n).fit)) }
+        for n in [1024, 2048, 4096] { XCTAssertTrue([ModelFit.fits, .tight, .wontFit].contains(t.model.fit(e, nCtx: n).fit)) }
         XCTAssertEqual(BrainFit(fit: .wontFit, needMB: 1, headroomMB: 0).label, "won't fit")
     }
 

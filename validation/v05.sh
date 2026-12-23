@@ -58,14 +58,24 @@ c 03-thermal set_thermal '{"state":"clear"}'   # the thermal policy follows the 
 
 SHIPPED=$(sed -n 's/.*static let defaultIntervalMs = \([0-9]*\).*/\1/p' Volocal/App/SettingsStore.swift)
 FORCE='"force":true,'
-c 04-clear-cap lifecycle_probe '{"op":"clear_cap"}'
 # --- 1. frame-rate test (real sensor; fixture frames in the Simulator)
 if [ $SIM = 1 ]; then c 10-source camera_source '{"files":["red-circle.png","blue-square.png"],"cycleMs":2000}'; SRC=fixture
 else c 10-source camera_source '{}'; c 10-perm camera_permission '{}'; SRC=sensor; fi
-# A memory warning earlier in the phone's life leaves a persisted n_ctx cap behind (cleared above); continuous mode needs the full 4096.
 c 05-continuous camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":100}" 240
 c 06-ctx frame_stats '{"seconds":1}' 10
-[ $SIM = 1 ] || ck "$EV/06-ctx.json" 'r["contextTokens"]==4096' "continuous mode runs at n_ctx 4096 (no memory-warning cap)"
+# The context is the model's computed size, decided once at load (min of its trained length and what fits in memory; the user's own value
+# for the model when set), and continuous mode does not change it.
+if [ $SIM = 0 ]; then
+  $D logs app > /dev/null 2>&1
+  python3 -I - "$EV/06-ctx.json" build/evidence/app.log <<'PY' || fail=1
+import json,re,sys
+r=json.load(open(sys.argv[1])); r=r.get("result",r)
+loads=re.findall(r"\[llm\.local\] n_ctx=(\d+) automatic=(\d+) trained=(\d+)", open(sys.argv[2],errors="replace").read())
+n,auto,trained=map(int,loads[-1]) if loads else (0,0,0)
+ok=bool(loads) and r["contextTokens"]==n and n>0 and (n==min(trained,auto) or (auto==0 and n<=trained))
+print(("PASS " if ok else "FAIL ")+"context equals the model's computed size: n_ctx %s, automatic %s, trained %s (loaded %s)"%(n,auto,trained,r["contextTokens"])); sys.exit(0 if ok else 1)
+PY
+fi
 # Per interval: the rate over 10 s, then one short turn (reset_chat first, so ttft does not grow with the conversation) from the full window.
 for ms in 5000 2000 1000 500 200 100; do
   c "20-set-$ms" camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$ms}" 240

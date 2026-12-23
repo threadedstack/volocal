@@ -120,7 +120,7 @@ struct VolocalApp: App {
                                 resolve: { ModelResolver.resolve($0) },
                                 isBad: { ModelSentinel.shared.isBad($0) },
                                 markBad: { ModelSentinel.shared.markBad(path: $0) },
-                                fit: { ModelFit.classify($0, nCtx: (settings.contextParams(forModelID: $0.id) ?? ContextInitParams()).nCtx, residentLLMBytes: 0).fit })
+                                fit: { ModelFit.classify($0, residentLLMBytes: 0).fit })
                             logger.info("[model] boot file=\(boot.file) persisted=\(settings.activeModelID.isEmpty ? "-" : settings.activeModelID) trusted=\(boot.trusted) badMarked=\(boot.markedBad ?? "-") notice=\(boot.notice ?? "-")")
                             selector.noteBoot(boot)
                             let modelID = boot.file

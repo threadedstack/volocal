@@ -214,17 +214,6 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertNil(store(f).staleSentinelAtLaunch)
     }
 
-    /// A kill after the weights loaded but before the load finished leaves only this sentinel: the provider must still retry smaller, once.
-    func testStaleLoadRetryIsConsumedOnceForThatModelOnly() {
-        let f = fresh()
-        store(f).beginLoading(modelID: "dir/m.gguf")
-        let b = store(f)
-        XCTAssertFalse(b.consumeStaleLoadRetry(file: "other.gguf"))
-        XCTAssertTrue(b.consumeStaleLoadRetry(file: "/x/y/m.gguf"))
-        XCTAssertFalse(b.consumeStaleLoadRetry(file: "m.gguf"))
-        XCTAssertFalse(store(fresh()).consumeStaleLoadRetry(file: "m.gguf"))
-    }
-
     func testEveryMutationIsOnDiskImmediately() throws {
         let f = fresh()
         let s = store(f)
@@ -300,7 +289,7 @@ final class SettingsStoreTests: XCTestCase {
     func testBadPerModelEntryDropsOnlyThatEntry() throws {
         let f = fresh()
         let v: [String: Any] = [
-            "schemaVersion": 1,
+            "schemaVersion": SettingsDocument.currentSchemaVersion,
             "ctxByModelID": ["good": ["nCtx": 4096], "partial": ["nCtx": 1024], "bad": ["nCtx": "x"]],
             "samplingByModelID": ["a": ["temperature": 0.33], "b": ["temperature": "hot"]],
         ]
@@ -308,18 +297,27 @@ final class SettingsStoreTests: XCTestCase {
         let s = store(f)
         XCTAssertEqual(s.contextParams(forModelID: "good")?.nCtx, 4096)
         XCTAssertEqual(s.contextParams(forModelID: "partial")?.nBatch, 512)
-        XCTAssertEqual(s.contextParams(forModelID: "bad")?.nCtx, 2048)   // bad field -> default, entry kept
+        XCTAssertEqual(s.contextParams(forModelID: "bad")?.nCtx, 0)   // bad field -> default (automatic), entry kept
         XCTAssertEqual(s.sampling(forModelID: "a")?.temperature, 0.33)
         XCTAssertNil(s.sampling(forModelID: "b"))
     }
 
     func testPersistedContextParamsAreNormalized() throws {
         let f = fresh()
-        let v: [String: Any] = ["schemaVersion": 1, "ctxByModelID": ["m": ["nCtx": 0, "nBatch": 1_000_000_000]]]
+        let v: [String: Any] = ["schemaVersion": SettingsDocument.currentSchemaVersion, "ctxByModelID": ["m": ["nCtx": 100, "nBatch": 1_000_000_000]]]
         try JSONSerialization.data(withJSONObject: v).write(to: f.file)
         let p = store(f).contextParams(forModelID: "m")
         XCTAssertEqual(p?.nCtx, 256)
         XCTAssertEqual(p?.nBatch, 4096)
+    }
+
+    func testStoredContextSizesBecomeAutomaticInV4() throws {
+        let f = fresh()
+        let v: [String: Any] = ["schemaVersion": 3, "ctxByModelID": ["m": ["nCtx": 2048, "nBatch": 256]]]
+        try JSONSerialization.data(withJSONObject: v).write(to: f.file)
+        let p = store(f).contextParams(forModelID: "m")
+        XCTAssertEqual(p?.nCtx, 0, "the old fixed default is not a choice of the user")
+        XCTAssertEqual(p?.nBatch, 256)
     }
 
     func testUnreadableFileIsNotOverwritten() throws {

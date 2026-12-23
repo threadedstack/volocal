@@ -240,12 +240,6 @@ final class VisionEngineTests: XCTestCase {
         XCTAssertNil(text.historyText, "text-only first turn: unchanged")
     }
 
-    func testContinuousVisionContextIsAStep() {
-        XCTAssertEqual(ContextInitParams.nCtx(forVisionContinuous: false), 2048)
-        XCTAssertEqual(ContextInitParams.nCtx(forVisionContinuous: true), 4096)
-        XCTAssertTrue(ContextInitParams.nCtxSteps.contains(ContextInitParams.nCtx(forVisionContinuous: true)))
-    }
-
     func testOnlyCameraFramesAreLabelled() {
         let img = VisionImage(width: 1, height: 1, rgb: Data([1, 2, 3]))
         let one = ChatTemplates.renderable(ChatMessage(role: .user, content: "hi", images: [img], frameCount: 1)).content

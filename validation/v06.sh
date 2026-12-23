@@ -28,7 +28,9 @@ push() { $D push "$1" "Documents/harness/vision/$(basename "$1")" >/dev/null || 
 ask() {  # ask <name> <utterance>  -> state + log evidence
   local name="$1" text="$2"
   $D cmd reset_route >/dev/null; $D cmd reset_chat >/dev/null
-  $D cmd inject_audio "{\"path\":\"$(basename "$(scripts/make-utterance.sh "$text" --gap-ms 300 --out "build/utterances/v06-$name.aiff")")\"}" 90 > "$EV/$name-inject.json" || fail "inject $name"
+  local aiff; aiff="$(scripts/make-utterance.sh "$text" --gap-ms 300 --out "build/utterances/v06-$name.aiff")"
+  $D push "$aiff" "Documents/$(basename "$aiff")" >/dev/null || fail "push utterance $name"   # inject_audio reads it from the app's Documents
+  $D cmd inject_audio "{\"path\":\"$(basename "$aiff")\"}" 90 > "$EV/$name-inject.json" || fail "inject $name"
   $D cmd wait_turn '{"timeout":120}' 130 > "$EV/$name-turn.json" || fail "$name: turn did not finish"
   $D state > "$EV/$name-state.json"
   $D logs "v06-$name" 200 >/dev/null || true
@@ -60,13 +62,13 @@ $D cmd camera_source '{"files":["red-circle.png"]}' >/dev/null
 ask remote-look "what color is the thing I'm holding?"
 check remote-look '"[look] capture" in L and S["llm"]["backend"]=="remote" and "red" in T'
 
-$D cmd camera_mode '{"mode":"continuous"}' >/dev/null
+$D cmd camera '{"force":true,"mode":"continuous","intervalMs":1000}' 240 >/dev/null
 $D cmd camera_source '{"files":["red-circle.png","blue-square.png"]}' >/dev/null
 ask remote-frames "what changed in front of you?"
 check remote-frames 'S["llm"]["backend"]=="remote" and "red" in T and "blue" in T'
 
-$D cmd camera_mode '{"mode":"onRequest"}' >/dev/null
-$D cmd camera_source '{"real":true}' >/dev/null
+$D cmd camera '{"force":true,"mode":"onRequest"}' 240 >/dev/null
+$D cmd camera_source '{}' >/dev/null
 $D cmd set_llm_mode '{"mode":"remoteOnly"}' >/dev/null
 ask remote-realcam "what do you see?"
 check remote-realcam 'S["llm"]["backend"]=="remote" and len(T)>0'

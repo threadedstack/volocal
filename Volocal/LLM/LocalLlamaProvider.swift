@@ -160,8 +160,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private(set) var templateSelection: TemplateSelection?
     private var loadedPath: String?
     private var lastLoadOptions: LlamaLoadOptions?
-    /// The options the caller asked for, before the memory-warning n_ctx cap and the sentinel reduction. A reload
-    /// after a background unload starts from these, so a cleared cap restores the requested n_ctx.
+    /// The options the caller asked for. A reload after a background unload starts from these.
     private var lastRequestedOptions: LlamaLoadOptions?
     private var rebuildTask: Task<Void, Never>?
     /// Contexts rebuilt after a failed decode (harness/tests).
@@ -273,12 +272,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let footprintBase = await MemoryBudget.settledFootprint()   // the previous weights are gone: base of this load's delta
         let metalCold = !MetalRuntime.isWarm   // this load is the process's first Metal user: it pays the runtime init
         var base = options
-        // D05: after a system memory warning the next load runs at a smaller n_ctx.
-        let capped = MemoryPressure.effectiveNCtx(requested: base.params.nCtx)
-        if capped < base.params.nCtx {
-            logger.warning("[mem] n_ctx \(base.params.nCtx) -> \(capped) (memory warning cap)")
-            base.params.nCtx = capped
-        }
         // R2: a quantized KV cache is pointless on hybrid architectures (tiny KV): keep f16 there.
         if base.params.cacheTypeK.isQuantized || base.params.cacheTypeV.isQuantized,
            ContextInitParams.hybridArchitectures.contains(meta.arch) {
@@ -290,27 +283,21 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             sampling.maxTokens = SamplingParams.voiceDefault.maxTokens
         }
         base.sampling = sampling
-        var opts = base
-        let sentinel = ModelSentinel.shared
-        let diedInLoad = trusted && SettingsStore.shared.consumeStaleLoadRetry(file: path)
-        if trusted, diedInLoad || sentinel.isBad(path) || sentinel.consecutive(path, op: "loading") >= 1 {
-            opts = Self.reducedOptions(base)
-            sentinel.clearVerdict(path: path)
-            logger.warning("[llm.load] previous launch died loading this model: retry with n_ctx=\(opts.contextSize) n_ubatch=\(opts.nUBatch ?? 0)")
+        // What loads beside the model and anchors its memory estimate (the catalog's measured growth).
+        let entry = ModelCatalog.bundled.entry(filename: (path as NSString).lastPathComponent)
+        base.anchorMB = entry?.measuredLoadMB
+        if let m = entry?.mmproj { base.reserveBytes = UInt64(m.sizeBytes) + MemoryEstimator.visionEncoderBufferBytes }
+        else if let v = visionPath, let n = (try? FileManager.default.attributesOfItem(atPath: v)[.size] as? NSNumber)?.uint64Value {
+            base.reserveBytes = n + MemoryEstimator.visionEncoderBufferBytes
         }
+        let opts = base
+        let sentinel = ModelSentinel.shared
         func attempt(_ o: LlamaLoadOptions) async throws -> LlamaContext {
             contextsBeingCreated += 1
             defer { contextsBeingCreated -= 1 }
             return try await Task.detached { try sentinel.guarded(op: "loading", path: path, enforce: !trusted) { try LlamaContext.create(path: path, options: o) } }.value
         }
-        let created: LlamaContext
-        do {
-            created = try await attempt(opts)
-        } catch where trusted && opts.contextSize == base.contextSize {
-            let r = Self.reducedOptions(base)
-            logger.warning("[llm.load] load failed (\(error.localizedDescription)): retry once with n_ctx=\(r.contextSize) n_ubatch=\(r.nUBatch ?? 0)")
-            created = try await attempt(r)
-        }
+        let created = try await attempt(opts)
         // A newer load/unload arrived while this context was being created: drop it, the newest request wins.
         guard myLoad == loadGeneration else {
             logger.info("[llm.local] load superseded after create path=\((path as NSString).lastPathComponent)")
@@ -318,8 +305,11 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             throw CancellationError()
         }
         llamaContext = created
-        lastLoadOptions = opts
-        lastRequestedOptions = options
+        // A rebuild or a reload after the background parks loads exactly the context size decided now.
+        var resolved = opts; resolved.params.nCtx = created.contextSize
+        var requested = options; requested.params.nCtx = created.contextSize
+        lastLoadOptions = resolved
+        lastRequestedOptions = requested
         if let prev = loadedPath, prev != path { userTemplateID = "" }   // the chosen preset was for the previous model
         if loadedPath != path { autoTemplate = true }   // a user-chosen preset belongs to the previous model
         ggufMeta = meta
@@ -357,14 +347,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         // load measurement, so it never replaces the estimate evidence of the real load.
         if !isReload { lastEstimate = rep }
         logger.info("[mem] est=\(rep.estimateMB) actual=\(rep.actualMB) err=\(rep.errorPercent.map { String($0) } ?? "n/a")% arch=\(rep.arch) n_ctx=\(r.nCtx) n_ubatch=\(r.nUBatch) init_mb=\(r.measuredResidentMB) weights_mb=\(MemoryBudget.mb(est.weightsBytes))")
-    }
-
-    nonisolated static func reducedOptions(_ o: LlamaLoadOptions) -> LlamaLoadOptions {
-        var r = o
-        r.contextSize = max(512, min(o.contextSize, 1024))
-        r.nUBatch = min(o.nUBatch ?? 64, 64)
-        r.nBatch = min(o.nBatch, 256)
-        return r
     }
 
     /// Picks the template for the loaded model from its GGUF (exact llama template, Jinja, sniffed preset,
@@ -494,22 +476,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
     }
 
-    /// n_ctx actually loaded (below the request after a memory-warning cap).
-    var contextTokens: Int { llamaContext?.contextSize ?? contextParams.nCtx }
-
-    /// n_ctx for a vision session: `max(the user's n_ctx, 4096)` for continuous frames, the user's own value
-    /// otherwise. Reloads the model at that size and re-attaches the projector; waits for any turn in flight to
-    /// finish first (never cancels one). V05 wires it to the camera mode.
-    func setVisionContinuous(_ continuous: Bool) async throws {
-        let user = contextParams.nCtx
-        let want = continuous ? max(user, ContextInitParams.nCtx(forVisionContinuous: true)) : user
-        while isGenerating { try await Task.sleep(for: .milliseconds(100)) }
-        guard let path = loadedPath, var o = lastRequestedOptions, o.params.nCtx != want else { return }
-        o.params.nCtx = want
-        let projector = visionPath
-        try await loadModel(path: path, options: o, isReload: true)
-        if let projector { try await loadVision(mmprojPath: projector) }
-    }
+    /// n_ctx actually loaded.
+    var contextTokens: Int { llamaContext?.contextSize ?? (contextParams.nCtx > 0 ? contextParams.nCtx : ContextSizing.minimum) }
 
     // MARK: - Lifecycle (R2: backgrounding while generating)
 
@@ -621,11 +589,10 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     }
 
     /// `didReceiveMemoryWarning`: nothing is unloaded. Drops the prefix checkpoints (recreated by the next turn)
-    /// and steps the n_ctx cap down for the next load (2048 -> 1024), persisted for the next launch.
+    /// (the context size is never changed).
     func handleMemoryWarning() {
         memoryWarnings += 1
         let nCtx = llamaContext?.contextSize ?? contextParams.nCtx
-        let cap = MemoryPressure.recordWarning(currentNCtx: nCtx)
         let dropped = MemoryBudget.llmCheckpointBytes
         lastWarningDroppedMB = MemoryBudget.mb(dropped)
         if let ctx = llamaContext { Task { await ctx.discardCheckpoints() } }
@@ -635,7 +602,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             applyPendingVisionDrop()
         }
         MemoryBudget.llmCheckpointBytes = 0
-        logger.warning("[mem] warning footprint_mb=\(MemoryBudget.mb(MemoryBudget.footprint())) available_mb=\(MemoryBudget.mb(MemoryBudget.available())) dropped_checkpoint_mb=\(lastWarningDroppedMB) n_ctx=\(nCtx) next_load_n_ctx_cap=\(cap)")
+        logger.warning("[mem] warning footprint_mb=\(MemoryBudget.mb(MemoryBudget.footprint())) available_mb=\(MemoryBudget.mb(MemoryBudget.available())) dropped_checkpoint_mb=\(lastWarningDroppedMB) n_ctx=\(nCtx)")
     }
 
     func didBecomeActive() {

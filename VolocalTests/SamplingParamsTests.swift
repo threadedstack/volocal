@@ -189,7 +189,7 @@ final class SamplingParamsTests: XCTestCase {
         var p = ContextInitParams(); p.nCtx = 4096; p.nUBatch = 64; p.cacheTypeK = .q8_0
         XCTAssertEqual(try JSONDecoder().decode(ContextInitParams.self, from: JSONEncoder().encode(p)), p)
         let a = try ContextInitParams().applying(["nCtx": 99999, "cacheTypeV": "q8_0"])
-        XCTAssertEqual(a.nCtx, 32768); XCTAssertEqual(a.flashAttn, .enabled)
+        XCTAssertEqual(a.nCtx, 99999); XCTAssertEqual(a.flashAttn, .enabled)
         XCTAssertThrowsError(try ContextInitParams().applying(["cacheTypeV": "q3"]))
         XCTAssertThrowsError(try ContextInitParams().applying(["bogus": 1]))
     }

@@ -119,7 +119,7 @@ final class PersonaStore: ObservableObject {
     /// n_ctx the next prompt will run against: the loaded context, else the configured one.
     var contextTokens: Int {
         if let c = llm?.local.context { return c.contextSize }
-        return llm?.local.contextParams.nCtx ?? ContextInitParams().nCtx
+        return llm?.local.contextTokens ?? ContextSizing.minimum
     }
     var tokenLimit: Int { PromptComposer.personaTokenLimit(nCtx: contextTokens) }
 
@@ -309,7 +309,7 @@ final class PersonaStore: ObservableObject {
             return
         }
         // Memory-fit gate: a model that cannot fit next to STT+TTS is never loaded (the resident model stays).
-        let fit = ModelFit.classify(resolution, nCtx: contextTokens, residentLLMBytes: llm.modelSizeBytes)
+        let fit = ModelFit.classify(resolution, residentLLMBytes: llm.modelSizeBytes)
         report.fit = fit.fit.rawValue
         if fit.fit == .wontFit {
             logger.warning("[persona] model wontFit id=\(target) need_mb=\(fit.needMB) headroom_mb=\(fit.headroomMB)")

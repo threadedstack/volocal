@@ -245,7 +245,7 @@ extension KeyedDecodingContainer {
 
 /// Exactly what `settings.json` holds. Secrets are not in here.
 struct SettingsDocument: Codable, Equatable, Sendable {
-    static let currentSchemaVersion = 3
+    static let currentSchemaVersion = 4
 
     var schemaVersion = SettingsDocument.currentSchemaVersion
     var llm = LLMConfig()
@@ -306,6 +306,7 @@ enum SettingsMigration {
             case 0: obj = v0ToV1(obj)
             case 1: obj = v1ToV2(obj)
             case 2: obj = v2ToV3(obj)
+            case 3: obj = v3ToV4(obj)
             default: break
             }
             v += 1
@@ -333,6 +334,17 @@ enum SettingsMigration {
         if var audio = o["audio"] as? [String: Any], (audio["bargeNearEndMs"] as? NSNumber)?.doubleValue == 100 {
             audio["bargeNearEndMs"] = 50.0
             out["audio"] = audio
+        }
+        return out
+    }
+
+    /// v3 -> v4: the context size is automatic per model unless the user sets it. The sizes stored until now were the old fixed
+    /// default (2048) saved with every model's load settings, so they become automatic (0).
+    private static func v3ToV4(_ o: [String: Any]) -> [String: Any] {
+        var out = o
+        if var ctx = o["ctxByModelID"] as? [String: Any] {
+            for (id, v) in ctx { if var p = v as? [String: Any] { p["nCtx"] = 0; ctx[id] = p } }
+            out["ctxByModelID"] = ctx
         }
         return out
     }
@@ -393,15 +405,6 @@ final class SettingsStore: ObservableObject {
     private(set) var recoveredFromCorruption = false
     /// The sentinel left by a previous process that died mid-load (D06).
     private(set) var staleSentinelAtLaunch: LoadingSentinel?
-    /// The stale sentinel's model, until the first load of it this launch has taken the reduced-context retry.
-    private var staleRetryModelID: String?
-    /// True once for the model whose load the previous process died in, wherever in the load the kill landed (the
-    /// per-file `ModelSentinel` only covers the weight load itself, so a kill in the load's tail never reaches it).
-    func consumeStaleLoadRetry(file: String) -> Bool {
-        guard let id = staleRetryModelID, (id as NSString).lastPathComponent == (file as NSString).lastPathComponent else { return false }
-        staleRetryModelID = nil
-        return true
-    }
     private(set) var saveCount = 0
     private(set) var lastSaveError: String?
     private var keychainCache = ""
@@ -464,7 +467,6 @@ final class SettingsStore: ObservableObject {
             s.staleLaunches += 1
             sentinel = s
             staleSentinelAtLaunch = s
-            staleRetryModelID = s.modelID
             logger.warning("[settings] stale loading sentinel model=\(s.modelID) staleLaunches=\(s.staleLaunches)")
         }
 
