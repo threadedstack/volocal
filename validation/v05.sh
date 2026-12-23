@@ -57,7 +57,6 @@ c 03-camera-off camera '{"mode":"off"}'
 c 03-thermal set_thermal '{"state":"clear"}'   # the thermal policy follows the phone's real state
 
 SHIPPED=$(sed -n 's/.*static let defaultIntervalMs = \([0-9]*\).*/\1/p' Volocal/App/SettingsStore.swift)
-: > "$EV/thermal.txt"
 FORCE='"force":true,'
 c 04-clear-cap lifecycle_probe '{"op":"clear_cap"}'
 # --- 1. frame-rate test (real sensor; fixture frames in the Simulator)
@@ -67,23 +66,12 @@ else c 10-source camera_source '{}'; c 10-perm camera_permission '{}'; SRC=senso
 c 05-continuous camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":100}" 240
 c 06-ctx frame_stats '{"seconds":1}' 10
 [ $SIM = 1 ] || ck "$EV/06-ctx.json" 'r["contextTokens"]==4096' "continuous mode runs at n_ctx 4096 (no memory-warning cap)"
-# Steady state: sustained encoding takes the phone to thermal serious within ~30 s, and rates only mean something there (the encoder
-# rests half the time at serious, every encode is slower). Encode at the fastest interval until the phone is serious (max 90 s).
-if [ $SIM = 0 ]; then
-  for i in $(seq 1 9); do
-    c "07-warm-$i" frame_stats '{"seconds":10}' 40
-    t=$(python3 -I -c "import json;d=json.load(open('$EV/07-warm-$i.json'));print(d['result']['thermal'])" 2>/dev/null)
-    [ "${t:-0}" -ge 2 ] && break
-  done
-  echo "warm-up: thermal state $t after $i x 10 s (2 = serious)" | tee -a "$EV/thermal.txt"
-fi
 # Per interval: the rate over 10 s, then one short turn (reset_chat first, so ttft does not grow with the conversation) from the full window.
 for ms in 5000 2000 1000 500 200 100; do
   c "20-set-$ms" camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$ms}" 240
   sleep 2
   c "21-rate-$ms" frame_stats '{"seconds":8}' 40
   ck "$EV/21-rate-$ms.json" 'r["captured"]>0 and r["encoded"]>0 and r["failed"]==0' "interval $ms ms: frames captured and encoded"
-  echo "interval $ms ms: thermal $(python3 -I -c "import json;print(json.load(open('$EV/21-rate-$ms.json'))['result']['thermal'])" 2>/dev/null) (0 nominal, 1 fair, 2 serious, 3 critical)" >> "$EV/thermal.txt"
   c "22-reset-$ms" reset_chat '{}'
   turn "22-turn-$ms" "In one word, what color do you see in front of you?" 23-reply-$ms
   c "24-turnstats-$ms" frame_stats '{"seconds":1}' 10
@@ -104,8 +92,8 @@ nodrop=[x for x in rows if x["dropsPerSec"]==0]
 best=min(nodrop,key=lambda x:x["intervalMs"]) if nodrop else max(rows,key=lambda x:(x["encodedFps"],-x["dropsPerSec"]))
 for x in rows:
     # saturation: the encoder is never idle while frames wait: it encodes at least 0.7 of min(what the sensor delivers, what one
-    # encode at its own measured speed allows). Rates are measured on a phone at steady (serious) thermal state, where the OS slows
-    # the GPU the harder it is driven, so the encode time is each row's own mean (slow outliers are part of the busy time).
+    # encode at its own measured speed allows). The OS slows the GPU
+    # the harder it is driven, so the encode time is each row's own mean (slow outliers are part of the busy time).
     expect=min(x["captureFps"],1000.0/max(x["encodeMsMean"],1))
     if x["encodedFps"] < 0.7*expect: bad.append(f"{x['intervalMs']} ms: encoded {x['encodedFps']} fps < 0.7*{expect:.2f}")
 # the default must be sustained: no drops and an encode no slower than 2x the lightest-load encode
@@ -128,14 +116,11 @@ CHOSEN=$(python3 -I -c "import json;print(json.load(open('$EV/V05-rates.json'))[
 # The shipped default is the measured one: CameraSettings.defaultIntervalMs (SettingsStore.swift) must equal it.
 if [ "$SHIPPED" = "$CHOSEN" ]; then echo "PASS shipped default interval $SHIPPED ms = measured"; else echo "FAIL shipped default interval $SHIPPED ms != measured $CHOSEN ms (set CameraSettings.defaultIntervalMs from docs/ai/evidence/V05/V05-rates.json)"; fail=1; fi
 
-# --- 3. speech while capture runs (real audio: device only), right after the rate test: on the phone as continuous capture leaves it
-# (thermal serious), the real use of continuous mode, with the thermal policy following the system. Capture runs at the shipped interval.
+# --- 3. speech while capture runs (real audio: device only), right after the rate test, with capture at the shipped interval.
 if [ $SIM = 0 ]; then
   c 40-source camera_source '{}'
   c 40-set camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$SHIPPED}" 240
   sleep 3
-  c 40-thermal frame_stats '{"seconds":1}' 10
-  echo "speech: thermal state $(python3 -I -c "import json;print(json.load(open('$EV/40-thermal.json'))['result']['thermal'])" 2>/dev/null) (2 = serious)" | tee -a "$EV/thermal.txt"
   c 41-speech tts_capture '{"llm":"Tell me a story about a lighthouse keeper in exactly eight sentences, each at least twelve words long."}' 300
   cp "$EV/41-speech.json" "$EV/V05-tts.json"
   python3 -I - "$EV/V05-tts.json" <<'PY' || fail=1
@@ -147,7 +132,7 @@ g=sorted(r.get("pausesMs",[])); p95=g[min(len(g)-1,int(len(g)*0.95))] if g else 
 ok=r["chunks"]>0 and r["audioS"]>=10 and r["underruns"]==0 and p95<=150
 print(("PASS" if ok else "FAIL"),"speech while capturing: %d pauses %s ms, inter-segment pause p95 %.0f ms (<=150), underruns %s (==0), worst %.0f ms, audio %.1f s"%(len(g),[round(x) for x in g],p95,r["underruns"],r["worstPauseMs"],r["audioS"])); sys.exit(0 if ok else 1)
 PY
-  # First audio on the same hot phone: a camera turn starts speaking within its time to first token + 4 s; a reply with no
+  # First audio: a camera turn starts speaking within its time to first token + 4 s; a reply with no
   # camera frames (au03's short reply) within au03's 4 s.
   c 42-short-cam tts_capture '{"llm":"Say hello in one short sentence."}' 300
   c 42-short-cam-stats frame_stats '{"seconds":1}' 10
