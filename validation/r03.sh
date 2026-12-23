@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# covers: Volocal/LLM/RemoteDiagnostics.swift Volocal/LLM/RemoteOpenAIProvider.swift Volocal/App/SettingsStore.swift Volocal/Debug/HarnessCommands.swift
+# covers: Volocal/LLM/RemoteDiagnostics.swift Volocal/LLM/RemoteOpenAIProvider.swift Volocal/App/SettingsStore.swift Volocal/Debug/HarnessCommands.swift scripts/mac-llm-server.sh
 # serial-audio
 # R03 on-device validation: Test connection and the model list reach the Mac llama-server over the tailnet, a dead
 # port gives a failing result with an error, and the original config is restored.

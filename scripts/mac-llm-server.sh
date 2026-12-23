@@ -5,18 +5,26 @@
 #        VOLOCAL_LLM_PORT (default 8080)   VOLOCAL_LLM_GGUF (path to a GGUF, skips download)
 #        VOLOCAL_LLM_BACKEND (auto|llama|ollama, default auto: llama-server if installed, else ollama)
 #        VOLOCAL_LLM_ALIAS (default "local")  VOLOCAL_LLM_CTX (default 8192, split across 2 slots)
+#        VOLOCAL_LLM_MMPROJ (path to a vision projector GGUF; "none" = start without one; default: the
+#        Qwen3.5 2B projector, downloaded and sha256-verified). Images need llama-server (the Ollama path
+#        serves text only and says so).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # One server serves every worktree (port 8080), so its pidfile and log live in the main repo's build dir,
 # never in a lane that may be deleted or that other lanes' checks cannot see.
 MAIN="$(git -C "$ROOT" worktree list --porcelain | awk '/^worktree /{print $2; exit}')"
-PIDFILE="$MAIN/build/mac-llm.pid"
-LOG="$MAIN/build/evidence/mac-llm.log"
+# A server on a non-default port (tests that need a second one) gets its own pidfile and log.
+PORT="${VOLOCAL_LLM_PORT:-8080}"
+SFX=""; [ "$PORT" = 8080 ] || SFX="-$PORT"
+PIDFILE="$MAIN/build/mac-llm$SFX.pid"
+LOG="$MAIN/build/evidence/mac-llm$SFX.log"
 mkdir -p "$MAIN/build/evidence"
 CACHE="$HOME/.cache/volocal-mac"
-REPO="unsloth/Qwen3-1.7B-GGUF"
-FILE="Qwen3-1.7B-Q4_K_M.gguf"
-PORT="${VOLOCAL_LLM_PORT:-8080}"
+REPO="bartowski/Qwen_Qwen3.5-2B-GGUF"
+FILE="Qwen_Qwen3.5-2B-Q4_K_S.gguf"
+FILE_SHA="55b574899b75180d084238ffbf5d3d165c568a3d73e1edbd3c826682a986c8d4"
+PROJ_FILE="mmproj-Qwen_Qwen3.5-2B-f16.gguf"
+PROJ_SHA="044a0ea136cca70711ae16e23b24d754b44eab6f2462d187aee4d7c7a9503d36"
 ALIAS="${VOLOCAL_LLM_ALIAS:-local}"
 CTX="${VOLOCAL_LLM_CTX:-8192}"
 mkdir -p "$ROOT/build/evidence" "$CACHE"
@@ -35,6 +43,16 @@ is_ours() { ps -p "$1" -o command= 2>/dev/null | grep -Eq 'llama-server|ollama';
 running() { [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null && is_ours "$(cat "$PIDFILE")"; }
 port_busy() { lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; }
 
+# verify_sha <path> <sha256>: hashes once; a marker keyed by size+mtime skips the hash on later starts.
+verify_sha() {
+  local path="$1" want="$2" key marker
+  key="$(stat -f '%z-%m' "$path")"; marker="$path.verified"
+  if [ -f "$marker" ] && [ "$(cat "$marker")" = "$want $key" ]; then return 0; fi
+  local got; got="$(shasum -a 256 "$path" | awk '{print $1}')"
+  if [ "$got" != "$want" ]; then rm -f "$path" "$marker"; echo "$(basename "$path") sha256 mismatch ($got); removed, rerun to download again" >&2; exit 1; fi
+  echo "$want $key" > "$marker"
+}
+
 ensure_model() {
   if [ -n "${VOLOCAL_LLM_GGUF:-}" ]; then echo "$VOLOCAL_LLM_GGUF"; return; fi
   local path="$CACHE/$FILE"
@@ -43,6 +61,26 @@ ensure_model() {
     curl -fL -sS -C - --retry 5 -o "$path.part" "https://huggingface.co/$REPO/resolve/main/$FILE" >&2
     mv "$path.part" "$path"
   fi
+  verify_sha "$path" "$FILE_SHA"
+  echo "$path"
+}
+
+# Prints the projector path, or nothing for "none". Downloads and verifies the default one.
+ensure_mmproj() {
+  case "${VOLOCAL_LLM_MMPROJ:-}" in
+    none) return ;;
+    "") ;;
+    *) echo "$VOLOCAL_LLM_MMPROJ"; return ;;
+  esac
+  # a custom model (VOLOCAL_LLM_GGUF) without its own projector gets none: the default one pairs with Qwen3.5 2B only
+  if [ -n "${VOLOCAL_LLM_GGUF:-}" ]; then return; fi
+  local path="$CACHE/$PROJ_FILE"
+  if [ ! -s "$path" ] || [ -f "$path.part" ]; then
+    echo "downloading $PROJ_FILE to $CACHE" >&2
+    curl -fL -sS -C - --retry 5 -o "$path.part" "https://huggingface.co/$REPO/resolve/main/$PROJ_FILE" >&2
+    mv "$path.part" "$path"
+  fi
+  verify_sha "$path" "$PROJ_SHA"
   echo "$path"
 }
 
@@ -65,11 +103,14 @@ start() {
   fi
   if [ "$backend" != ollama ] && command -v llama-server >/dev/null 2>&1; then
     model="$(ensure_model)"
+    local proj args=(); proj="$(ensure_mmproj)"
+    [ -n "$proj" ] && args=(--mmproj "$proj")
     : > "$LOG"
-    nohup llama-server -m "$model" --host "$HOST" --port "$PORT" --alias "$ALIAS" \
+    nohup llama-server -m "$model" ${args[@]+"${args[@]}"} --host "$HOST" --port "$PORT" --alias "$ALIAS" \
       -c "$CTX" --jinja --parallel 2 --cache-prompt >> "$LOG" 2>&1 &
     echo $! > "$PIDFILE"
   elif command -v ollama >/dev/null 2>&1; then
+    echo "note: the Ollama path serves text only; images need llama-server (brew install llama.cpp)" >&2
     # a separate `ollama serve` bound to HOST:PORT (shares ~/.ollama/models with any desktop instance on 11434)
     export OLLAMA_HOST="$HOST:$PORT"
     : > "$LOG"
