@@ -1,6 +1,7 @@
 import SwiftUI
 import XCTest
 import AVFoundation
+import os
 @testable import Volocal
 
 // target: sim (pure policy/gate logic with fakes; no model, audio, lock or performance dependency)
@@ -229,6 +230,45 @@ final class ThermalGovernorTests: XCTestCase {
         XCTAssertEqual(asr.resets, 1)
         XCTAssertGreaterThanOrEqual(asr.processed, 5 + 3); XCTAssertLessThanOrEqual(asr.processed, 5 + 4 + 1)
         XCTAssertEqual(vad.stats.opens, 1)
+    }
+
+    /// Barge-in: while the assistant plays the gate is held open, so quiet audio before and at the start of the
+    /// interrupting words reaches the ASR in order, with one reset when playback began and none at the barge.
+    func testGateHeldOpenByPlaybackFeedsEveryChunkWithoutResetAtTheBarge() async {
+        let asr = RecordingASR()
+        let vad = VADGateControl(flag: AtomicFlag()); vad.setEnabled(true)
+        let (stream, cont) = AsyncStream.makeStream(of: PooledAudio.self, bufferingPolicy: .unbounded)
+        for _ in 0..<10 { cont.yield(buffer(level: 0.001)) }      // idle: gated
+        for _ in 0..<60 { cont.yield(buffer(level: 0.001)) }      // playback: quiet post-AEC mic, 4.8 s (past the 2.5 s hangover)
+        for _ in 0..<5 { cont.yield(buffer(level: 0.05)) }        // the interrupting voice
+        cont.finish()
+        let seen = OSAllocatedUnfairLock(initialState: 0)
+        // The hold applies from the 11th chunk on; the closure is read once per chunk.
+        await ASRLoop.run(stream: stream, asr: asr, control: ASRResetControl(), vad: vad,
+                          holdOpen: { seen.withLock { $0 += 1; return $0 > 10 } })
+        XCTAssertEqual(asr.resets, 1, "one reset when playback opened the gate, none when the voice arrived")
+        XCTAssertGreaterThanOrEqual(asr.processed, 65, "all playback and voice chunks reach the ASR (plus the replayed pre-roll)")
+        XCTAssertEqual(vad.stats.opens, 1)
+    }
+
+    func testPlaybackHoldsGateOnlyWhileSpeakingAndInTheTail() {
+        XCTAssertTrue(SilenceArming.holdsGate(playbackActive: true, msSincePlaybackEnd: nil))
+        XCTAssertTrue(SilenceArming.holdsGate(playbackActive: false, msSincePlaybackEnd: 300))
+        XCTAssertFalse(SilenceArming.holdsGate(playbackActive: false, msSincePlaybackEnd: 900))
+        XCTAssertFalse(SilenceArming.holdsGate(playbackActive: false, msSincePlaybackEnd: nil))
+    }
+
+    func testHoldKeepsTheGateOpenPastTheHangoverAndReplaysPreRollOnce() {
+        var gate = Gate()
+        for i in 0..<10 { _ = gate.feed(i, rms: 0.001, durationSec: 0.08) }
+        let first = gate.hold(100)
+        XCTAssertTrue(first.reset); XCTAssertEqual(first.forward.last, 100); XCTAssertGreaterThan(first.forward.count, 1)
+        for i in 101..<200 {   // 7.9 s held: never closes
+            let o = gate.hold(i); XCTAssertFalse(o.reset); XCTAssertEqual(o.forward, [i])
+        }
+        XCTAssertTrue(gate.isOpen)
+        for i in 200..<240 { _ = gate.feed(i, rms: 0.001, durationSec: 0.08) }   // hold released: the normal hangover closes it
+        XCTAssertFalse(gate.isOpen)
     }
 
     func testASRLoopWithoutGateControlBehavesAsBefore() async {

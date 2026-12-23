@@ -241,6 +241,19 @@ final class BargeGateTests: XCTestCase {
     }
 
     /// The device failure: a loud echo of the story cleared the level gate between sentences and cut the reply.
+    /// Generation ends (the visible reply is cleared) while the last sentences are still playing: their echo is still own words.
+    func testOwnWordsStillDetectedAfterGenerationEndsWhileSpeechContinues() {
+        var reply = TurnReply()
+        var currentResponse = ""
+        for t in ["The keeper stood on the jagged rocks. ", "He watched the darkness swallow the horizon."] { reply.append(t); currentResponse += t }
+        currentResponse = ""   // generation finished: VoicePipeline clears the bubble text
+        XCTAssertTrue(currentResponse.isEmpty)
+        XCTAssertTrue(reply.isOwnWords("he watched the darkness swallow"))
+        XCTAssertFalse(reply.isOwnWords("stop wait tell me about the moon"))
+        reply.reset()
+        XCTAssertFalse(reply.isOwnWords("he watched the darkness swallow"))
+    }
+
     func testOwnWordsEchoIsNotAnInterruption() {
         let reply = "The storm outside was a wild, roaring beast of grey and green. Elliot stood on the high stone steps."
         XCTAssertTrue(EchoGuard.isOwnWords("elliot stood on the high", spoken: reply))

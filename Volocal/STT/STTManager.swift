@@ -198,6 +198,7 @@ final class STTManager: ObservableObject {
         let adapter = EouAsrAdapter(manager: asrManager!)
         let control = resetControl
         let vadControl = vad
+        let arming = silenceArming
         processingTask = Task(priority: .userInitiated) { [weak self] in
             await ASRLoop.run(
                 stream: stream, asr: adapter, control: control,
@@ -205,7 +206,10 @@ final class STTManager: ObservableObject {
                 onError: { err in
                     Task { @MainActor in self?.error = "STT error: \(err.localizedDescription)" }
                 },
-                vad: vadControl
+                vad: vadControl,
+                // While the assistant speaks (and through the echo tail) the recogniser runs continuously: the user's
+                // interrupting words must not be what opens a closed gate and cold-resets the ASR.
+                holdOpen: { arming.playbackHoldsGate() }
             )
         }
 

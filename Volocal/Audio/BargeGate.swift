@@ -280,6 +280,15 @@ enum EchoDrop: String, Equatable {
     case lowInput = "lowinput"
 }
 
+/// What the live turn's reply has said, kept for the whole turn. The visible reply (`currentResponse`) is cleared when
+/// generation ends, seconds before the speech does; the echo check must still know the words.
+struct TurnReply: Equatable {
+    private(set) var text = ""
+    mutating func append(_ t: String) { text += t }
+    mutating func reset() { text = "" }
+    func isOwnWords(_ partial: String) -> Bool { EchoGuard.isOwnWords(partial, spoken: text) }
+}
+
 enum EchoGuard {
     /// Window after playback end in which an utterance start still counts as echo (reverb, ASR lag).
     static let tailMs = 600.0

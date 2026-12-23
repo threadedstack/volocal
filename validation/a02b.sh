@@ -21,7 +21,7 @@ print(("PASS " if ok else "FAIL ")+sys.argv[3]); sys.exit(0 if ok else 1)
 PY
 }
 pstate() { # devicectl can drop a reply: re-read until the state JSON carries `barge` (a read retry, not a re-run)
-  local n; for n in 1 2 3 4 5; do $D cmd state > "$1" 2>/dev/null; grep -q '"barge"' "$1" && return 0; sleep 2; done; return 1
+  local n; for n in 1 2 3 4 5 6 7 8 9 10; do $D cmd state > "$1" 2>/dev/null; grep -q '"barge"' "$1" && return 0; sleep 3; done; echo "FAIL state read: $1 (no reply after 10 tries)"; fail=1; return 1
 }
 push() { xcrun devicectl device copy to --device "$DEV" --domain-type appDataContainer --domain-identifier com.threadedstack.volocal \
   --source "$1" --destination "Documents/$2" --quiet >/dev/null 2>&1; }
