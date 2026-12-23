@@ -2,7 +2,7 @@
 """D01: regenerate Volocal/Resources/model-catalog.json. sizeBytes and sha256 come from the HF tree API
 (lfs oid), never by hand. Only the curated fields below are hand-written.
 Usage: scripts/build-catalog.py [--check]   (--check exits 1 if the committed file differs)"""
-import json, struct, sys, urllib.request, pathlib
+import json, re, struct, sys, urllib.request, pathlib
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "Volocal/Resources/model-catalog.json"
 SMP_QWEN = {"temperature": 0.7, "topK": 20, "topP": 0.8, "minP": 0.0}
@@ -91,6 +91,19 @@ MEASURED_LOAD_MB = {
     "Llama-3.2-1B-Instruct-Q4_K_M.gguf": 136.0,
 }
 
+# V01: vision projector (mmproj GGUF) per repo, picked PocketPal's way (the f16 projector is the closest higher-quality
+# match for Q4 models). Size and sha256 come from the HF tree, like the models'. Entries of a repo not listed are text-only.
+MMPROJ = {"bartowski/Qwen_Qwen3.5-2B-GGUF": "mmproj-Qwen_Qwen3.5-2B-f16.gguf"}
+MMPROJ_RE = re.compile(r"[-_.]*mmproj[-_.].+\.gguf$", re.I)  # PocketPal MMProjRegex (HFParse.isMMProj)
+
+def projector(repo, trees):
+    fn = MMPROJ.get(repo)
+    if not fn: return None
+    assert MMPROJ_RE.search(fn), fn
+    f = trees[repo].get(fn)
+    if not f or "lfs" not in f: sys.exit(f"missing LFS projector {repo}/{fn}")
+    return {"hfRepo": repo, "hfFilename": fn, "sizeBytes": f["lfs"]["size"], "sha256": f["lfs"]["oid"]}
+
 def build():
     trees, entries = {}, []
     for (model, name, quant, repo, fn, params, minram, thinking, tmpl, smp, tight, tags) in SPEC:
@@ -101,7 +114,8 @@ def build():
                         "params": params, "sizeBytes": f["lfs"]["size"], "sha256": f["lfs"]["oid"], "minRamGB": minram,
                         "thinking": thinking, "chatTemplateHint": tmpl, "recommendedSampling": smp, "tags": tags,
                         "geometry": geometry(repo, fn),
-                        **({"measuredLoadMB": MEASURED_LOAD_MB[fn]} if fn in MEASURED_LOAD_MB else {})})
+                        **({"measuredLoadMB": MEASURED_LOAD_MB[fn]} if fn in MEASURED_LOAD_MB else {}),
+                        **({"mmproj": projector(repo, trees)} if repo in MMPROJ else {})})
     return {"version": 1, "defaultID": "bartowski/Qwen_Qwen3.5-2B-GGUF/Qwen_Qwen3.5-2B-Q4_K_S.gguf", "entries": entries}
 
 if __name__ == "__main__":

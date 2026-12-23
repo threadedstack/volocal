@@ -33,6 +33,7 @@ enum ModelStoreError: Error, Equatable, LocalizedError, CustomStringConvertible 
     case cancelled
     case unknownModel(String)
     case unsafePath(String)
+    case noProjector(String)
 
     var description: String { errorDescription ?? "model error" }
     var errorDescription: String? {
@@ -45,6 +46,7 @@ enum ModelStoreError: Error, Equatable, LocalizedError, CustomStringConvertible 
         case .busy: return "another import is running"
         case .cancelled: return "import cancelled"
         case .unknownModel(let id): return "no such model: \(id)"
+        case .noProjector(let id): return "\(id) has no vision projector"
         case .unsafePath(let p): return "refusing to touch \(p): not a regular file inside the models folder"
         }
     }
@@ -76,6 +78,9 @@ final class LocalModelStore: ObservableObject {
     private let catalog: ModelCatalog
     private let cancelFlag = CancelFlag()
     private var downloadsBag: AnyCancellable?
+    private let injectedDownloader: ModelDownloader?
+    /// The downloader that fetches projectors (the shared one unless a test injects its own).
+    private var downloader: ModelDownloader { injectedDownloader ?? .shared }
     weak var host: ActiveModelHost?
 
     static let minFreeAfterImport: Int64 = 200 * 1024 * 1024
@@ -92,7 +97,9 @@ final class LocalModelStore: ObservableObject {
              let s = SettingsStore.shared
              if s.activeModelID == r.fileName || s.activeModelID == r.id { s.activeModelID = "" }
          },
-         observeDownloads: Bool = false) {
+         observeDownloads: Bool = false,
+         downloader: ModelDownloader? = nil) {
+        self.injectedDownloader = downloader
         self.files = files
         self.file = file ?? ModelSentinel.defaultDirectory.appendingPathComponent("models.json")
         self.catalog = catalog
@@ -100,8 +107,9 @@ final class LocalModelStore: ObservableObject {
         try? FileManager.default.createDirectory(at: self.file.deletingLastPathComponent(), withIntermediateDirectories: true)
         if let d = try? Data(contentsOf: self.file), let s = try? JSONDecoder().decode(Persisted.self, from: d) { records = s.records }
         if observeDownloads {
-            downloadsBag = ModelDownloader.shared.$downloads.map { $0.filter { $0.state == .done }.count }.removeDuplicates().dropFirst()
-                .sink { [weak self] _ in self?.refresh() }
+            downloadsBag = (downloader ?? ModelDownloader.shared).$downloads.map { $0.filter { $0.state == .done } }
+                .removeDuplicates { $0.count == $1.count }.dropFirst()
+                .sink { [weak self] done in self?.downloadsFinished(done) }
         }
         refresh()
     }
@@ -157,15 +165,53 @@ final class LocalModelStore: ObservableObject {
         let found = files.scan()
         partialBytes = found.filter(\.isPartial).reduce(0) { $0 + $1.bytes }
         var out: [ModelRecord] = []
-        for e in found where !e.isPartial {
+        // Projector files (`mmproj` GGUFs under `hf/`) are companions of a model, never models themselves.
+        let projectorFiles = found.filter { !$0.isPartial && Self.isProjectorFile($0.relativePath) }
+        for e in found where !e.isPartial && !Self.isProjectorFile(e.relativePath) {
             let rel = e.relativePath
             var r = records.first { $0.relativePath == rel } ?? makeRecord(rel: rel, bytes: e.bytes)
             r.sizeBytes = e.bytes
+            pairProjector(&r, onDisk: projectorFiles)
             if r.ggufMeta == nil, let m = cachedMeta(files.root.appendingPathComponent(rel).path) { r.ggufMeta = m; r.params = m.nParams }
             out.append(r)
         }
         out.sort { ($0.origin.rawValue, $0.displayName.lowercased()) < ($1.origin.rawValue, $1.displayName.lowercased()) }
         if out != records { records = out; persist() }
+    }
+
+    nonisolated static func isProjectorFile(_ relativePath: String) -> Bool {
+        relativePath.hasPrefix("hf/") && HFParse.isMMProj(relativePath)
+    }
+
+    /// V01 pairing: a catalog model takes its entry's `mmproj`; otherwise a record without a projector takes PocketPal's default
+    /// among the projector files already sitting next to it. A recorded pairing is never replaced (the user or the download
+    /// that fetched it chose it).
+    private func pairProjector(_ r: inout ModelRecord, onDisk projectors: [ModelFileStore.Entry]) {
+        if r.origin == .preset, let m = catalog.entry(id: r.id)?.mmproj {
+            r.mmprojRelativePath = m.relativePath; r.mmprojSizeBytes = m.sizeBytes; r.mmprojSHA256 = m.sha256
+            return
+        }
+        guard r.mmprojRelativePath == nil, r.relativePath.hasPrefix("hf/") else { return }
+        let dir = (r.relativePath as NSString).deletingLastPathComponent
+        let beside = projectors.filter { ($0.relativePath as NSString).deletingLastPathComponent == dir }
+            .map { HFFile(path: ($0.relativePath as NSString).lastPathComponent, size: $0.bytes, sha256: nil) }
+        guard let p = HFParse.defaultProjector(for: r.fileName, in: beside) else { return }
+        r.mmprojRelativePath = dir + "/" + p.path; r.mmprojSizeBytes = p.size
+    }
+
+    /// A model download finished: reconcile, then record the projector it was queued with (the spec's companion).
+    private func downloadsFinished(_ done: [DownloadItem]) {
+        refresh()
+        var changed = false
+        for it in done {
+            guard let p = it.spec.companions?.first(where: { HFParse.isMMProj($0.file) }),
+                  let i = records.firstIndex(where: { $0.relativePath == files.relativePath(repo: it.spec.repo, file: it.spec.file) }) else { continue }
+            let rel = files.relativePath(repo: p.repo, file: p.file)
+            guard records[i].mmprojRelativePath != rel || records[i].mmprojSHA256 != p.sha256 else { continue }
+            records[i].mmprojRelativePath = rel; records[i].mmprojSizeBytes = p.size; records[i].mmprojSHA256 = p.sha256
+            changed = true
+        }
+        if changed { persist() }
     }
 
     private func makeRecord(rel: String, bytes: Int64) -> ModelRecord {
@@ -231,6 +277,63 @@ final class LocalModelStore: ObservableObject {
         guard let i = records.firstIndex(where: { $0.id == id }) else { return }
         records[i].chatTemplateID = templateID
         persist()
+    }
+
+    // MARK: Vision projector (V01)
+
+    enum ProjectorStatus: String, Sendable { case notNeeded = "not_needed", downloaded, downloading, missing }
+
+    /// The projector file of `r`, only when it is downloaded: a regular `.gguf` inside the models folder. nil for a text-only model or
+    /// while the projector is missing or still downloading. V02 loads this path with mtmd.
+    func projectorURL(for r: ModelRecord) -> URL? {
+        r.mmprojRelativePath.flatMap { Self.safeURL(relativePath: $0, root: files.root) }
+    }
+
+    /// PocketPal `getProjectionModelStatus`: `not_needed` (text-only), `downloaded`, `downloading` (queued or running) or `missing`.
+    func projectorStatus(for r: ModelRecord) -> ProjectorStatus {
+        guard r.visionCapable else { return .notNeeded }
+        if projectorURL(for: r) != nil { return .downloaded }
+        if let id = r.mmprojDownloadID, let it = downloader.item(id), !it.state.isTerminal { return .downloading }
+        return .missing
+    }
+
+    /// Splits `hf/<author>/<repo>/<file...>` into the download spec's repo and file.
+    nonisolated static func repoAndFile(ofRelativePath rel: String) -> (repo: String, file: String)? {
+        let parts = rel.split(separator: "/").map(String.init)
+        guard parts.count >= 4, parts[0] == "hf" else { return nil }
+        return (parts[1] + "/" + parts[2], parts.dropFirst(3).joined(separator: "/"))
+    }
+
+    /// Downloads (or resumes) the projector of `record` through `ModelDownloader` (sha256 verified, stored next to the model) and
+    /// returns its download row; an already downloaded projector returns a finished row. A model without a recorded pairing is paired
+    /// from its repo's tree first (PocketPal's default projector). Throws `noProjector` for a text-only model.
+    @discardableResult
+    func downloadProjector(for record: ModelRecord) async throws -> DownloadItem {
+        let r = self.record(id: record.id) ?? record
+        let spec: DownloadSpec
+        if let rel = r.mmprojRelativePath, let (repo, file) = Self.repoAndFile(ofRelativePath: rel) {
+            if let sha = r.mmprojSHA256, let size = r.mmprojSizeBytes, size > 0 {
+                spec = DownloadSpec(repo: repo, file: file, size: size, sha256: sha, url: nil)
+            } else {
+                spec = try await ModelDownloader.spec(repo: repo, file: file, withProjector: false)
+            }
+        } else if let (repo, file) = Self.repoAndFile(ofRelativePath: r.relativePath) {
+            let tree = try await HFClient.shared.tree(repo: repo)
+            guard let p = ModelDownloader.projectorSpec(for: (file as NSString).lastPathComponent, repo: repo, in: tree) else { throw ModelStoreError.noProjector(r.id) }
+            spec = p
+        } else { throw ModelStoreError.noProjector(r.id) }
+        guard let i = records.firstIndex(where: { $0.id == r.id }) else { throw ModelStoreError.unknownModel(r.id) }
+        let rel = files.relativePath(repo: spec.repo, file: spec.file)
+        if records[i].mmprojRelativePath != rel || records[i].mmprojSHA256 != spec.sha256 {
+            records[i].mmprojRelativePath = rel; records[i].mmprojSizeBytes = spec.size; records[i].mmprojSHA256 = spec.sha256
+            persist()
+        }
+        if projectorURL(for: records[i]) != nil {
+            var done = DownloadItem(spec: spec); done.state = .done; done.bytes = spec.size; done.total = spec.size; done.finalPath = rel
+            return done
+        }
+        logger.info("[models] projector download id=\(spec.id) for=\(r.id)")
+        return downloader.enqueue(spec)
     }
 
     // MARK: Import
@@ -372,6 +475,8 @@ final class LocalModelStore: ObservableObject {
         var wasActive: Bool
         /// File name of the model the LLM fell back to (nil when nothing was active or no fallback exists).
         var fellBackTo: String?
+        /// V01: bytes of the deleted model's projector (included in `freedBytes`); 0 when it had none or another model still uses it.
+        var projectorFreedBytes: Int64 = 0
     }
 
     /// Deletes a model: only a regular `.gguf` inside the models folder is touched. When it is the resident model the LLM
@@ -391,18 +496,36 @@ final class LocalModelStore: ObservableObject {
             }
         }
         let fm = FileManager.default
-        let bytes = files.size(of: url)
+        var bytes = files.size(of: url)
         try fm.removeItem(at: url)
         for suffix in [".part", ".part.json", ".resume"] { try? fm.removeItem(atPath: url.path + suffix) }
         GGUFInfoStore.shared.forget(path: url.path)
-        pruneEmptyDirectories(from: url.deletingLastPathComponent())
         records.removeAll { $0.id == r.id }
+        let projectorBytes = removeUnusedProjector(of: r)
+        bytes += projectorBytes
+        pruneEmptyDirectories(from: url.deletingLastPathComponent())
         refresh()
         persist()
         forgetActive(r)
         NotificationCenter.default.post(name: .modelFilesChanged, object: nil)
-        logger.info("[models] deleted id=\(r.id) freed=\(bytes) active=\(wasActive) fallback=\(fellBack ?? "none")")
-        return DeleteOutcome(id: r.id, freedBytes: bytes, wasActive: wasActive, fellBackTo: fellBack)
+        logger.info("[models] deleted id=\(r.id) freed=\(bytes) projector=\(projectorBytes) active=\(wasActive) fallback=\(fellBack ?? "none")")
+        return DeleteOutcome(id: r.id, freedBytes: bytes, wasActive: wasActive, fellBackTo: fellBack, projectorFreedBytes: projectorBytes)
+    }
+
+    /// V01 delete cascade: removes `r`'s projector (file, partial download, any queued or running download) unless another record
+    /// still pairs with it. `r` must already be out of `records`. Returns the bytes freed.
+    private func removeUnusedProjector(of r: ModelRecord) -> Int64 {
+        guard let rel = r.mmprojRelativePath, !records.contains(where: { $0.mmprojRelativePath == rel }) else { return 0 }
+        if let id = r.mmprojDownloadID, let it = downloader.item(id), !it.state.isTerminal { downloader.cancel(id: id) }
+        let fm = FileManager.default
+        let target = files.root.appendingPathComponent(rel)
+        let bytes = files.size(of: target)
+        if let url = Self.safeURL(relativePath: rel, root: files.root) {
+            try? fm.removeItem(at: url)
+            GGUFInfoStore.shared.forget(path: url.path)
+        }
+        for suffix in [".part", ".part.json", ".resume"] { try? fm.removeItem(atPath: target.path + suffix) }
+        return bytes
     }
 
     /// Removes now-empty `hf/<author>/<repo>` folders (never the `models`, `hf` or `local` roots).
@@ -420,7 +543,12 @@ final class LocalModelStore: ObservableObject {
     // MARK: Reporting
 
     var json: [String: Any] {
-        ["models": records.map(\.json), "totalBytes": totalBytes, "partialBytes": partialBytes,
+        ["models": records.map { r -> [String: Any] in
+            var j = r.json
+            j["projectorStatus"] = projectorStatus(for: r).rawValue
+            if let id = r.mmprojDownloadID, let it = downloader.item(id) { j["projectorDownload"] = ["state": it.state.label, "progress": it.progress] as [String: Any] }
+            return j
+        }, "totalBytes": totalBytes, "partialBytes": partialBytes,
          "freeBytes": ModelFileStore.freeForImportantUsage(), "importing": isImporting]
     }
 

@@ -85,9 +85,63 @@ enum HFParse {
         return shardRegex.firstMatch(in: name, range: NSRange(name.startIndex..., in: name)) != nil
     }
 
+    /// PocketPal `MMProjRegex` (`src/utils/multimodalPatterns.ts`): `[-_.]*mmproj[-_.].+\.gguf`, case-insensitive.
+    private static let mmprojRegex = try! NSRegularExpression(pattern: #"[-_.]*mmproj[-_.].+\.gguf$"#, options: [.caseInsensitive])
+
     /// Vision projector companions (`mmproj-*.gguf`, `*-mmproj-*.gguf`) are not chat models.
     static func isMMProj(_ path: String) -> Bool {
-        (path as NSString).lastPathComponent.lowercased().contains("mmproj")
+        let name = (path as NSString).lastPathComponent
+        return mmprojRegex.firstMatch(in: name, range: NSRange(name.startIndex..., in: name)) != nil
+    }
+
+    // MARK: Vision projectors (PocketPal `multimodalHelpers.ts`)
+
+    /// V01: the projector files of a repo tree (a repo with at least one is a vision repo).
+    static func projectors(_ files: [HFFile]) -> [HFFile] { files.filter(\.isMMProj) }
+    static func isVisionRepo(_ files: [HFFile]) -> Bool { files.contains(where: \.isMMProj) }
+
+    private static let fpPrecisionRegex = try! NSRegularExpression(pattern: #"\b(f16|bf16|f32)\b"#)
+    private static let quantPrecisionRegex = try! NSRegularExpression(pattern: #"\b[iq]?(q[1-8])(?:[_\-a-z0-9]*)?\b"#)
+    /// PocketPal `QUANT_ORDER`, lowest to highest quality.
+    static let quantOrder = ["q1", "q2", "q3", "q4", "q5", "q6", "q8", "bf16", "f16", "f32"]
+
+    /// PocketPal `extractModelPrecision`: `f16`/`bf16`/`f32` as is, any quantised name reduced to `q1`...`q8`.
+    static func precision(_ filename: String) -> String? {
+        let lower = filename.lowercased()
+        let r = NSRange(lower.startIndex..., in: lower)
+        for re in [fpPrecisionRegex, quantPrecisionRegex] {
+            if let m = re.firstMatch(in: lower, range: r), let g = Range(m.range(at: 1), in: lower) { return String(lower[g]) }
+        }
+        return nil
+    }
+
+    /// PocketPal `getQuantRank`: index in `quantOrder`, -1 when unknown.
+    static func quantRank(_ level: String) -> Int { quantOrder.firstIndex(of: level.lowercased()) ?? -1 }
+
+    /// PocketPal `getRecommendedProjectionModel`: the only projector; else the one with the model's exact precision; else the
+    /// closest higher-quality one; else the highest quality. `nil` when there is none.
+    ///
+    /// One deliberate deviation: a `bf16` projector is left out (unless the model itself is bf16) of the choice while an `f16` or `f32` one exists. PocketPal ranks
+    /// bf16 just below f16, so for a Q4 model it would pick bf16 (closest above Q4); this app pins the f16 projector in its
+    /// catalog (`mmproj-Qwen_Qwen3.5-2B-f16.gguf`), so a repo's default must agree with it instead of switching format.
+    static func defaultProjector(for modelFile: String, in files: [HFFile]) -> HFFile? {
+        let all = projectors(files)
+        if all.count <= 1 { return all.first }
+        func prec(_ f: HFFile) -> String? { precision((f.path as NSString).lastPathComponent) }
+        let q = precision((modelFile as NSString).lastPathComponent)
+        let nonBF = all.filter { prec($0) != "bf16" }
+        let projs = (q != "bf16" && nonBF.contains { ["f16", "f32"].contains(prec($0) ?? "") }) ? nonBF : all
+        func rank(_ f: HFFile) -> Int { quantRank(prec(f) ?? "") }
+        let highest = projs.enumerated().max { a, b in
+            rank(a.element) != rank(b.element) ? rank(a.element) < rank(b.element) : a.offset > b.offset
+        }!.element
+        guard let q, quantRank(q) != -1 else { return highest }
+        let llmRank = quantRank(q)
+        if let exact = projs.first(where: { prec($0) == q }) { return exact }
+        // Smallest non-negative rank distance; ties keep tree order.
+        let higher = projs.enumerated().filter { rank($0.element) >= llmRank }
+            .min { (rank($0.element) - llmRank, $0.offset) < (rank($1.element) - llmRank, $1.offset) }
+        return higher?.element ?? highest
     }
 
     static func quant(_ path: String) -> String? {

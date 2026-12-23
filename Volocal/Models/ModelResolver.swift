@@ -9,6 +9,8 @@ struct ModelResolution: Equatable {
     let entry: CatalogEntry?
     /// Absolute path when the file is on disk and larger than a stub, else nil (not downloaded).
     let path: String?
+    /// V01: size of the vision projector paired with this model (0 = none or unknown); counted only by `classify(..., withVision: true)`.
+    var projectorBytes: UInt64 = 0
     var fileBytes: UInt64 {
         if let path, let a = try? FileManager.default.attributesOfItem(atPath: path), let n = a[.size] as? UInt64 { return n }
         return entry.map { UInt64($0.sizeBytes) } ?? 0
@@ -28,7 +30,7 @@ enum ModelResolver {
     static func resolve(_ key: String) -> ModelResolution {
         let e = entry(for: key)
         let path = PersonaStore.resolveModelOnDisk(e?.hfFilename ?? key)
-        return ModelResolution(id: e?.hfFilename ?? key, entry: e, path: path)
+        return ModelResolution(id: e?.hfFilename ?? key, entry: e, path: path, projectorBytes: e?.mmproj.map { UInt64($0.sizeBytes) } ?? 0)
     }
 }
 
@@ -44,19 +46,27 @@ enum ModelFit: String, Sendable {
 
     /// Verdict for a model about to replace the resident one: `others + weights + estimated footprint` against the
     /// freshly measured ceiling.
+    ///
+    /// `withVision`: the paired projector and the encoder buffer count too (V01). The projector size comes from the resolution, else from
+    /// the model's `LocalModelStore` record (HF models paired at download time).
     @MainActor
-    static func classify(_ r: ModelResolution, nCtx: Int, residentLLMBytes: UInt64) -> (fit: ModelFit, needMB: Double, headroomMB: Double) {
+    static func classify(_ r: ModelResolution, nCtx: Int, residentLLMBytes: UInt64, withVision: Bool = false) -> (fit: ModelFit, needMB: Double, headroomMB: Double) {
         // The model's own saved load config (n_batch / n_ubatch / KV types), not just n_ctx: a 4096 n_ubatch on a 262k-vocab
         // model reserves ~4 GB of logits that an n_ctx-only estimate never sees (D06).
         let file = ((r.path ?? r.id) as NSString).lastPathComponent
         var params = SettingsStore.shared.contextParams(forModelID: file) ?? ContextInitParams()
         params.nCtx = nCtx
         params = params.normalized()
-        let est = MemoryEstimator.estimate(r, params: params)
+        var est = MemoryEstimator.estimate(r, params: params)
+        if withVision {
+            let rec = LocalModelStore.shared.record(fileName: file)
+            let bytes = r.projectorBytes > 0 ? r.projectorBytes : UInt64(max(rec?.mmprojSizeBytes ?? 0, 0))
+            if bytes > 0 { est = est.withVision(projectorBytes: bytes) }
+        }
         let ceiling = MemoryBudget.ceiling()
         let others = othersBytes(residentLLMBytes: residentLLMBytes)
         let f = classify(projectedBytes: others + est.totalBytes, ceilingBytes: ceiling)
-        logger.info("[model] fit id=\(r.id) need_mb=\(MemoryBudget.mb(est.totalBytes)) others_mb=\(MemoryBudget.mb(others)) ceiling_mb=\(MemoryBudget.mb(ceiling)) src=\(est.source) fit=\(f.rawValue)")
+        logger.info("[model] fit id=\(r.id) need_mb=\(MemoryBudget.mb(est.totalBytes)) vision=\(withVision) others_mb=\(MemoryBudget.mb(others)) ceiling_mb=\(MemoryBudget.mb(ceiling)) src=\(est.source) fit=\(f.rawValue)")
         return (f, MemoryBudget.mb(est.totalBytes), MemoryBudget.mb(ceiling.saturatingSub(others)))
     }
 }

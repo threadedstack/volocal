@@ -21,6 +21,17 @@ struct ModelRecord: Codable, Identifiable, Equatable, Sendable {
     /// sha256 of the bytes as imported (imports only); `verified` when the user supplied one and it matched.
     var sha256: String?
     var verified: Bool?
+    /// V01: where this model's vision projector lives (relative to `Documents/models`, next to the model for HF and preset
+    /// models); set when the model is paired with a projector, whether or not the file is downloaded yet. nil = text-only.
+    var mmprojRelativePath: String?
+    /// Size and sha256 of that projector (from the catalog or the HF tree) so it can be downloaded and verified later.
+    var mmprojSizeBytes: Int64?
+    var mmprojSHA256: String?
+
+    /// The model has a paired projector, so it can see once the projector is downloaded and loaded.
+    var visionCapable: Bool { mmprojRelativePath != nil }
+    /// Download id of the projector (`<author>/<repo>/<file>`), the id `ModelDownloader` and `wait_download` use.
+    var mmprojDownloadID: String? { mmprojRelativePath.flatMap { $0.hasPrefix("hf/") ? String($0.dropFirst(3)) : nil } }
 
     var fileName: String { (relativePath as NSString).lastPathComponent }
 
@@ -47,6 +58,9 @@ struct ModelRecord: Codable, Identifiable, Equatable, Sendable {
         if let v = templateVerdict { o["templateVerdict"] = ["templateID": v.templateID, "source": v.source, "ok": v.ok, "mismatched": v.mismatched] as [String: Any] }
         if let sha256 { o["sha256"] = sha256 }
         if let verified { o["verified"] = verified }
+        o["visionCapable"] = visionCapable
+        if let mmprojRelativePath { o["mmprojRelativePath"] = mmprojRelativePath }
+        if let mmprojSizeBytes { o["mmprojSizeBytes"] = mmprojSizeBytes }
         if let m = ggufMeta {
             o["meta"] = ["arch": m.arch, "name": m.name ?? "", "nParams": m.nParams, "paramsLabel": m.paramsLabel, "nCtxTrain": m.nCtxTrain,
                          "hasTemplate": m.chatTemplate != nil, "tensorCount": m.tensorCount, "version": m.version] as [String: Any]
