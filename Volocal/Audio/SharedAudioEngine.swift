@@ -676,8 +676,15 @@ final class SharedAudioEngine: ObservableObject {
 
     /// The only caller of `AVAudioPlayerNode.play()`. Never plays a node whose engine is not running.
     private func ensurePlayerPlaying() {
-        guard let eng = engine, eng.isRunning, let node = playerNode, !node.isPlaying else { return }
-        node.play()
+        guard let eng = engine, eng.isRunning, let node = playerNode else { return }
+        if !node.isPlaying { node.play() }
+        noteAudible()
+    }
+
+    /// Audio is playing again: closes the silence that began when the queue ran empty (whichever way playback resumed).
+    private func noteAudible() {
+        guard dryAt > 0, queuedBuffers > 0 else { return }
+        silenceSeconds.append(CFAbsoluteTimeGetCurrent() - dryAt); dryAt = 0
     }
 
     // MARK: - Interruption / route / config change recovery
@@ -910,11 +917,12 @@ final class SharedAudioEngine: ObservableObject {
                     self.bridge.isSpeaking = false
                     self.lastSpeechEndAt = CFAbsoluteTimeGetCurrent()
                     self.dryAt = self.lastSpeechEndAt
+                    if !self.generationActive { self.startLeadFloor = SharedAudioEngine.minLead }
                 }
             }
         }
         startIfLeadReached()
-        if dryAt > 0, node.isPlaying { silenceSeconds.append(CFAbsoluteTimeGetCurrent() - dryAt); dryAt = 0 }
+
     }
 
     /// True while the player node is running (a started or resumed player; false while rebuffering or stopped).
@@ -932,9 +940,8 @@ final class SharedAudioEngine: ObservableObject {
         return min(max(remaining * (1 / r - 1), minLead), maxLead)
     }
     static let minLead = 0.3, maxLead = 10.0
-    /// Audio a dry player waits for at `.serious` (serialized replies): synthesis there runs barely faster than real time
-    /// (1.0-1.1x) and every sentence start costs ~0.25 s, so a smaller bank is eaten by the sentence boundaries.
-    static let serializedStartLead = 2.0
+    /// What every sentence start costs a player that is already running ahead of synthesis (setup, first chunk), seconds.
+    static let sentenceStartCost = 0.25
     /// The pipeline's floor for the start threshold, `minLead` unless the reply is serialized.
     var startLeadFloor = SharedAudioEngine.minLead
 

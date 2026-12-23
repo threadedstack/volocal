@@ -80,7 +80,7 @@ final class CameraSettingsTests: XCTestCase {
         let (s, _) = store()
         let cam = CameraService(settings: s, observeSystem: false)
         XCTAssertFalse(cam.shouldRun, "the test host never starts a capture session")
-        XCTAssertNil(cam.newestFrame(maxSide: 512), "no sensor frame before the camera runs")
+        XCTAssertNil(cam.newestFixtureFrame(maxSide: 512), "no sensor frame before the camera runs")
     }
 
     func testDefaultGateKeepsTheCameraOffUntilVisionInstallsIt() {
@@ -176,15 +176,15 @@ final class CameraSettingsTests: XCTestCase {
             try XCTUnwrap(bundle.url(forResource: name, withExtension: "png") ?? bundle.url(forResource: name, withExtension: "png", subdirectory: "vision"))
         }
         try cam.useFixtureFrames(urls, cycleMs: 0)
-        let a = try XCTUnwrap(cam.newestFrame(maxSide: 256))
-        let b = try XCTUnwrap(cam.newestFrame(maxSide: 256))
+        let a = try XCTUnwrap(cam.newestFixtureFrame(maxSide: 256))
+        let b = try XCTUnwrap(cam.newestFixtureFrame(maxSide: 256))
         XCTAssertLessThanOrEqual(max(a.width, a.height), 256)
         XCTAssertNotEqual(a.id, b.id, "each call is a new image")
         XCTAssertEqual(cam.lastFrameSize?.width, b.width)
         XCTAssertGreaterThan(ImageEncoding.stats(a).stddev, 10)
         try cam.useFixtureFrames([], cycleMs: 0)
         XCTAssertNil(cam.fixtureNames)
-        XCTAssertNil(cam.newestFrame(maxSide: 256), "back on the (stopped) sensor: no frame")
+        XCTAssertNil(cam.newestFixtureFrame(maxSide: 256), "back on the (stopped) sensor: no frame")
     }
 
     func testNewestFrameOffMainServesFixtureFramesAndNeverBlocksMain() async throws {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# V05 on-device validation: continuous frames ("video"). (1) frame-rate test: intervals 2000/1000/500/200/100 ms, 10 s each with the real sensor
+# V05 on-device validation: continuous frames ("video"). (1) frame-rate test: intervals 5000/2000/1000/500/200/100 ms, 10 s each with the real sensor
 # while listening -> captured/encoded/dropped per second + encode ms, then one turn per interval -> frames delivered + ttft; the
 # smallest interval with no drops is the default written into the spec. (2) conversation: red then blue fixture frames, "what changed in
 # front of you?" -> frames >= 2 and a reply naming red and blue. (3) speech: one long reply spoken while capture runs -> inter-segment gap
@@ -78,7 +78,7 @@ if [ $SIM = 0 ]; then
   echo "warm-up: thermal state $t after $i x 10 s (2 = serious)" | tee -a "$EV/thermal.txt"
 fi
 # Per interval: the rate over 10 s, then one short turn (reset_chat first, so ttft does not grow with the conversation) from the full window.
-for ms in 2000 1000 500 200 100; do
+for ms in 5000 2000 1000 500 200 100; do
   c "20-set-$ms" camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$ms}" 240
   sleep 2
   c "21-rate-$ms" frame_stats '{"seconds":8}' 40
@@ -93,7 +93,7 @@ python3 -I - "$EV" "$SRC" <<'PY' || fail=1
 import json,sys,re
 ev,src=sys.argv[1],sys.argv[2]
 rows=[]
-for ms in (2000,1000,500,200,100):
+for ms in (5000,2000,1000,500,200,100):
     r=json.load(open(f"{ev}/21-rate-{ms}.json")); r=r.get("result",r)
     t=json.load(open(f"{ev}/24-turnstats-{ms}.json")); t=t.get("result",t)
     rows.append({"intervalMs":ms,"captureFps":round(r["capturedPerSec"],2),"encodedFps":round(r["encodedPerSec"],2),"dropsPerSec":round(r["droppedPerSec"],2),
@@ -109,7 +109,7 @@ for x in rows:
     expect=min(x["captureFps"],1000.0/max(x["encodeMsMean"],1))
     if x["encodedFps"] < 0.7*expect: bad.append(f"{x['intervalMs']} ms: encoded {x['encodedFps']} fps < 0.7*{expect:.2f}")
 # the default must be sustained: no drops and an encode no slower than 2x the lightest-load encode
-if best["dropsPerSec"]>0 or best["encodeMsP50"] > 2*base: bad.append(f"default {best['intervalMs']} ms is not sustained: drops {best['dropsPerSec']}/s, encode p50 {best['encodeMsP50']} ms vs {base} ms at 1000 ms")
+if best["dropsPerSec"]>0 or best["encodeMsP50"] > 2*base: bad.append(f"default {best['intervalMs']} ms is not sustained: drops {best['dropsPerSec']}/s, encode p50 {best['encodeMsP50']} ms vs {base} ms at the lightest interval ({rows[0]['intervalMs']} ms)")
 doc={"source":src,"rows":rows,"defaultIntervalMs":best["intervalMs"],"defaultReason":"smallest interval with no drops" if nodrop else "no interval without drops: highest encoded fps","saturationFailures":bad}
 json.dump(doc,open(f"{ev}/V05-rates.json","w"),indent=1)
 print("rates:",json.dumps(doc))
@@ -147,6 +147,26 @@ g=sorted(r.get("pausesMs",[])); p95=g[min(len(g)-1,int(len(g)*0.95))] if g else 
 ok=r["chunks"]>0 and r["audioS"]>=10 and r["underruns"]==0 and p95<=150
 print(("PASS" if ok else "FAIL"),"speech while capturing: %d pauses %s ms, inter-segment pause p95 %.0f ms (<=150), underruns %s (==0), worst %.0f ms, audio %.1f s"%(len(g),[round(x) for x in g],p95,r["underruns"],r["worstPauseMs"],r["audioS"])); sys.exit(0 if ok else 1)
 PY
+  # First audio on the same hot phone: a camera turn starts speaking within its time to first token + 4 s; a reply with no
+  # camera frames (au03's short reply) within au03's 4 s.
+  c 42-short-cam tts_capture '{"llm":"Say hello in one short sentence."}' 300
+  c 42-short-cam-stats frame_stats '{"seconds":1}' 10
+  python3 -I - "$EV/42-short-cam.json" "$EV/42-short-cam-stats.json" <<'PY2' || fail=1
+import json,sys
+r=json.load(open(sys.argv[1])); r=r.get("result",r); st=json.load(open(sys.argv[2])); st=st.get("result",st)
+ttft=st["lastTurnTtftMs"]; fa=r["firstAudioMs"]
+print(("PASS" if fa<=ttft+4000 else "FAIL"),"camera turn: first audio %.0f ms <= ttft %.0f + 4000 (thermal %s, frames %s)"%(fa,ttft,st["thermal"],st.get("lastTurnFrames"))); sys.exit(0 if fa<=ttft+4000 else 1)
+PY2
+  c 43-camoff camera '{"force":true,"mode":"off"}' 240
+  sleep 2
+  c 44-short-off tts_capture '{"llm":"Say hello in one short sentence."}' 300
+  c 44-short-off-stats frame_stats '{"seconds":1}' 10
+  python3 -I - "$EV/44-short-off.json" "$EV/44-short-off-stats.json" <<'PY3' || fail=1
+import json,sys
+r=json.load(open(sys.argv[1])); r=r.get("result",r); st=json.load(open(sys.argv[2])); st=st.get("result",st)
+fa=r["firstAudioMs"]
+print(("PASS" if fa<=4000 else "FAIL"),"no camera: first audio %.0f ms <= 4000 (au03's bound, thermal %s)"%(fa,st["thermal"])); sys.exit(0 if fa<=4000 else 1)
+PY3
 fi
 
 

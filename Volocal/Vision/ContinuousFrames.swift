@@ -203,10 +203,13 @@ final class ContinuousFrames {
         if llmMode() != .remoteOnly, !local.isVisionLoaded, local.visionPath == nil { return [] }
         let now = ProcessInfo.processInfo.systemUptime
         let since = merging && turnOpen ? turnSince : max(lastReplyEnd, merging ? 0 : lastTakeAt)
+        defer { pinned = nil }
         let tpf = tokensPerFrame
         // A remote-only turn is not bounded by the local context (frames are not decoded on the phone).
         let budget = llmMode() == .remoteOnly ? FrameWindow.imageBudget : FrameWindow.budget(contextTokens: local.contextTokens)
-        let frames = window.select(since: since, tokensPerFrame: tpf, budget: budget)
+        var frames = window.select(since: since, tokensPerFrame: tpf, budget: budget)
+        // The frames pre-decoded while the user spoke ride on the turn as they are, when still recent and from the same span.
+        if !merging, let p = pinned, p.since == since, now - p.at < 12, !p.frames.isEmpty { frames = p.frames }
         if !(merging && turnOpen) { turnSince = since }
         lastTurn = (frames.count, frames.count * tpf)
         turnOpen = true
@@ -216,8 +219,24 @@ final class ContinuousFrames {
         return frames
     }
 
+    /// The frames chosen while the user is still speaking (pre-decode): the turn that follows takes the very same frames, so
+    /// the model state decoded for them is reused. nil when none.
+    private var pinned: (frames: [VisionImage], since: TimeInterval, at: TimeInterval)?
+
+    /// Selects the frames the next turn will carry and pins them. Does not take them (no hold, no turn record).
+    func preselect() -> [VisionImage] {
+        guard active, !turnOpen else { return [] }
+        if llmMode() != .remoteOnly, !local.isVisionLoaded, local.visionPath == nil { return [] }
+        let since = max(lastReplyEnd, lastTakeAt)
+        let budget = llmMode() == .remoteOnly ? FrameWindow.imageBudget : FrameWindow.budget(contextTokens: local.contextTokens)
+        let frames = window.select(since: since, tokensPerFrame: tokensPerFrame, budget: budget)
+        pinned = frames.isEmpty ? nil : (frames, since, ProcessInfo.processInfo.systemUptime)
+        return frames
+    }
+
     /// The conversation was cleared: nothing carries over to the next turn.
     func reset() {
+        pinned = nil
         lastReplyEnd = 0; lastTakeAt = 0; turnSince = 0; turnOpen = false; lastTurn = nil; holdUntil = 0
     }
 

@@ -686,6 +686,21 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             self?.warming = false
         }
     }
+    /// V05 pre-decode: while the user is still speaking, decode the history, the turn's header and its camera frames into a
+    /// rolling checkpoint taken right before the user's words (`prefixHints.historyText`), so the turn itself only decodes the
+    /// words. Works on the recurrent default model too: nothing is rolled back, the real prompt restores that checkpoint.
+    /// `messages` must be what the turn will send, with an empty user text; the real turn waits for it (`finishWarm`).
+    func preDecode(messages: [ChatMessage], params: SamplingParams) {
+        guard !isGenerating, !warming, llamaContext != nil, prefixReuseEnabled, !isInactive, !isBackgrounded else { return }
+        warming = true
+        preDecodeCount += 1
+        let s = startStream(messages: messages, params: params, prefix: nil, prefillOnly: true)
+        warmWaiter = Task { @MainActor [weak self] in
+            do { for try await _ in s {} } catch {}
+            self?.warming = false
+        }
+    }
+    private(set) var preDecodeCount = 0
     private var warmWaiter: Task<Void, Never>?
     /// Waits for a hedge prefill in flight to finish, so a fallback that follows reuses it instead of aborting it.
     func finishWarm() async {

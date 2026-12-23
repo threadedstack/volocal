@@ -49,7 +49,7 @@ final class FrameWindowTests: XCTestCase {
     func testAtMostThreeFramesPerTurnEvenlySpacedNewestIncluded() {
         let times = (0..<20).map { 90.2 + Double($0) * 0.45 }
         let w = window(times, now: 100)
-        let out = w.select(since: 0, now: 100, tokensPerFrame: 50)   // 600/50 = 12 fit the budget, the cap is 3
+        let out = w.select(since: 0, now: 100, tokensPerFrame: 50)   // 774/50 = 15 fit the budget, the cap is 3
         XCTAssertEqual(FrameWindow.maxFramesPerTurn, 3)
         XCTAssertEqual(out.map(\.capturedAt), [0, 10, 19].map { times[$0] })
         XCTAssertEqual(out.last?.capturedAt, times[19])

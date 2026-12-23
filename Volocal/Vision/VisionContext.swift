@@ -61,10 +61,12 @@ final class PromptChunks: @unchecked Sendable {
 final class VisionContext: @unchecked Sendable {
     /// Encoded images kept for pre-encoding (V05) and re-use across turns. Sized from the frame size so every frame of the 10 s
     /// window (`FrameWindow.maxFrames` = 60) stays a hit: a 512 px frame is ~192 tokens (up to `image_max_tokens` 256), so
-    /// 60 x 200 x n_embd x 4 bytes (2048 on Qwen3.5 2B: ~98 MB; 4096: ~197 MB), plus 16 MB for on-request captures.
+    /// 60 x 258 x n_embd x 4 bytes (2048 on Qwen3.5 2B: ~127 MB; 4096: ~254 MB), plus 16 MB for on-request captures.
     static let cacheMaxCount = 128
-    /// Image tokens one continuous frame may take, for the byte cap.
-    static let cacheFrameTokens = 200
+    /// The projector's largest image (a square frame; a 4:3 sensor frame takes ~192): `image_max_tokens`.
+    static let imageMaxTokens = 256
+    /// Image tokens one continuous frame may take (plus its begin/end tokens), for the byte cap.
+    static let cacheFrameTokens = imageMaxTokens + 2
     static func cacheMaxBytes(nEmbd: Int) -> Int {
         FrameWindow.maxFrames * cacheFrameTokens * max(nEmbd, 1) * MemoryLayout<Float>.size + 16 * 1024 * 1024
     }
@@ -125,7 +127,7 @@ final class VisionContext: @unchecked Sendable {
         p.print_timings = false
         p.n_threads = Int32(max(1, nThreads))
         p.warmup = false
-        p.image_max_tokens = 256
+        p.image_max_tokens = Int32(VisionContext.imageMaxTokens)
         let useGPU = p.use_gpu
         let ctx: OpaquePointer? = marker.withCString { m in
             p.media_marker = m

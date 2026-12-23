@@ -153,7 +153,7 @@ private struct PixelBufferBox: @unchecked Sendable {
 /// settings, the debug launch argument), never implicitly.
 ///
 /// API for the vision features (V04 `[look]`, V05 continuous frames):
-/// - `newestFrame(maxSide:)`: the newest frame, upright for the current interface orientation, downscaled to `maxSide`.
+/// - `newestFrameOffMain(maxSide:)`: the newest frame, upright for the current interface orientation, downscaled to `maxSide`.
 /// - `onFrame` + `startFrames(intervalMs:maxSide:)` / `stopFrames()`: a converted frame every interval.
 /// - `framesPerSec`, `permission`, `mode`, `position`, `isRunning`.
 @MainActor
@@ -181,9 +181,9 @@ final class CameraService: ObservableObject {
     var sensorSize: (width: Int, height: Int)? {
         engine.slot.latest().map { (CVPixelBufferGetWidth($0.buffer), CVPixelBufferGetHeight($0.buffer)) }
     }
-    /// Size of the last image `newestFrame` returned.
+    /// Size of the last image `newestFrameOffMain` returned.
     private(set) var lastFrameSize: (width: Int, height: Int)?
-    /// Frames `newestFrame` has produced from the sensor or the fixtures.
+    /// Frames `newestFrameOffMain` has produced from the sensor or the fixtures.
     private(set) var framesProduced = 0
 
     private let engine = CaptureEngine()
@@ -341,30 +341,28 @@ final class CameraService: ObservableObject {
         (UIApplication.shared.connectedScenes.first { $0 is UIWindowScene } as? UIWindowScene)?.interfaceOrientation ?? .portrait
     }
 
-    /// The newest frame, upright for the current interface orientation (portrait or landscape) and downscaled so its
-    /// longest side is at most `maxSide` (`VisionImageSize.request` 512 for a capture, `.frame` 512 for video). Each call
-    /// returns a new `VisionImage` (new id). Nil while no frame has arrived (camera off, starting or denied).
-    /// Converts on the calling thread: only for callers that are already off the main thread (or fixtures); on the main actor use
-    /// `newestFrameOffMain`.
-    func newestFrame(maxSide: Int) -> VisionImage? {
+    /// The newest FIXTURE frame (DEBUG sources set by the harness); nil from the sensor. The real sensor is read by
+    /// `newestFrameOffMain` only, so no caller can convert a sensor frame on the main actor.
+    func newestFixtureFrame(maxSide: Int) -> VisionImage? {
         #if DEBUG
         if let f = fixture, let img = f.frame(maxSide: maxSide) { note(img); return img }
         #endif
-        guard let latest = engine.slot.latest(),
-              let img = converter.convert(latest.buffer, maxSide: maxSide, rotation: Self.rotationAngle(for: interfaceOrientation), capturedAt: latest.stamp)
-        else { return nil }
-        note(img)
-        return img
+        return nil
     }
 
-    /// `newestFrame`, converted OFF the main actor (the vImage scale, rotate and RGB pack of a 512 px frame is real work: it never
+    /// The newest frame, upright for the current interface orientation (portrait or landscape) and downscaled so its longest side
+    /// is at most `maxSide` (`VisionImageSize.request` 512 for a capture, `.frame` 512 for video). Each call returns a new
+    /// `VisionImage` (new id); nil while no frame has arrived (camera off, starting or denied). Converted OFF the main actor (the vImage scale, rotate and RGB pack of a 512 px frame is real work: it never
     /// runs on the UI thread). Only the orientation is read on main; the finished `VisionImage` comes back to the caller.
     /// The look tool and the continuous delivery use this one.
-    func newestFrameOffMain(maxSide: Int) async -> VisionImage? {
+    func newestFrameOffMain(maxSide: Int) async -> VisionImage? { await newestFrameAndSequence(maxSide: maxSide)?.image }
+
+    /// The converted frame with the sensor sequence it came from (continuous delivery marks that one as delivered).
+    func newestFrameAndSequence(maxSide: Int) async -> (image: VisionImage, sequence: Int)? {
         #if DEBUG
         if let f = fixture {
             guard let img = await Task.detached(priority: .userInitiated, operation: { f.frame(maxSide: maxSide) }).value else { return nil }
-            note(img); return img
+            note(img); return (img, engine.slot.currentSequence)
         }
         #endif
         guard let latest = engine.slot.latest() else { return nil }
@@ -376,7 +374,7 @@ final class CameraService: ObservableObject {
         }.value
         guard let img else { return nil }
         note(img)
-        return img
+        return (img, latest.sequence)
     }
 
     private func note(_ img: VisionImage) { lastFrameSize = (img.width, img.height); framesProduced += 1 }
@@ -401,10 +399,11 @@ final class CameraService: ObservableObject {
                 #else
                 let fromFixture = false
                 #endif
-                let seq = self.engine.slot.currentSequence
-                guard fromFixture || seq != self.deliveredSequence, let img = await self.newestFrameOffMain(maxSide: maxSide) else { continue }
+                guard fromFixture || self.engine.slot.currentSequence != self.deliveredSequence,
+                      let got = await self.newestFrameAndSequence(maxSide: maxSide) else { continue }
                 if Task.isCancelled { return }
-                self.deliveredSequence = seq
+                let img = got.image
+                self.deliveredSequence = got.sequence
                 self.onFrame?(img)
             }
         }

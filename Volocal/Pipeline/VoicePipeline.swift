@@ -194,10 +194,6 @@ final class VoicePipeline: ObservableObject {
         llmManager.local.speechYield = { [weak self] in
             guard let self else { return 0 }
             let waited = await SpeechPriority.waitWhileBehind { self.llmShouldYieldToSpeech() }
-            // X04: at .serious/.critical the policy makes speech contended unconditionally; say so when the LLM really waited.
-            if waited >= 0.1, self.thermal.policy.serializeTTSAndLLM {
-                logger.info("[thermal] llm held for speech waited_ms=\(Int(waited * 1000)) lead_s=\(String(format: "%.1f", self.speech.queuedLeadSeconds)) queued=\(self.segmentQueue.count)")
-            }
             return waited
         }
 
@@ -545,6 +541,7 @@ final class VoicePipeline: ObservableObject {
     /// First partial of an utterance: remember whether the assistant was (or just had been) speaking.
     private func noteFirstPartial() {
         llmManager.prewarmRemote()
+        preDecodeFrames()
         let now = CFAbsoluteTimeGetCurrent()
         let end = sharedAudio.lastSpeechEndAt
         let since = end > 0 ? (now - end) * 1000 : nil
@@ -612,6 +609,20 @@ final class VoicePipeline: ObservableObject {
         // The encoder shares the GPU with synthesis: it stays out for the whole reply (thinking, speaking, until playback has
         // drained), not just while a sentence plays, or its encodes land in the gaps between sentences and make pauses.
         speechBusy: { [unowned self] in self.tracker.isTurnActive || self.llmShouldYieldToSpeech() })
+
+    /// V05: the user started speaking in continuous mode on the local model: decode the history, the turn header and the
+    /// frames that will ride on it now, while the words are still coming (see `LocalLlamaProvider.preDecode`).
+    private func preDecodeFrames() {
+        guard !tracker.isTurnActive, SettingsStore.shared.llm.mode == .localOnly, conversationHistory.last?.role != .user,
+              llmManager.local.isVisionLoaded, !llmManager.local.isGenerating, !llmManager.local.warming else { return }
+        let frames = continuousFrames.preselect()
+        guard !frames.isEmpty else { return }
+        var user = ConversationMessage(role: .user, text: "", images: pendingImages + frames)
+        user.frameCount = frames.count
+        let t = ThermalGovernor.shared
+        llmManager.local.preDecode(messages: (conversationHistory + [user]).chatMessages, params: t.limited(llmManager.local.sampling))
+        logger.info("[vision] pre-decode started frames=\(frames.count) history=\(conversationHistory.count)")
+    }
 
     /// `fromASR`: a real end-of-utterance. The echo guard (R3-10) may drop it; injected text bypasses it.
     private func handleUtterance(_ rawText: String, fromASR: Bool = false) {
@@ -734,8 +745,12 @@ final class VoicePipeline: ObservableObject {
                 try? await Task.sleep(for: .milliseconds(wait))
                 guard !Task.isCancelled, myRevision == turnRevision else { return }
             }
+            // A pre-decode in flight (V05) finishes first: its state is what this turn restores.
+            if llmManager.local.warming { await llmManager.local.finishWarm() }
+            guard !Task.isCancelled, myRevision == turnRevision else { return }
             generatingRevision = myRevision
-            sharedAudio.startLeadFloor = thermal.policy.serializeTTSAndLLM ? SharedAudioEngine.serializedStartLead : SharedAudioEngine.minLead
+            speechHeldSince = nil
+            sharedAudio.startLeadFloor = SharedAudioEngine.minLead
             do {
                 for try await event in makeStream() {
                     guard !Task.isCancelled, myRevision == turnRevision else { break }
@@ -953,8 +968,10 @@ final class VoicePipeline: ObservableObject {
     /// At `.serious`/`.critical` (X04 `serializeTTSAndLLM`) decoding and synthesis cannot overlap: each sentence costs the SoC
     /// more (LLM decode + synthesis, both slowed by the heat) than its audio lasts, so any interleaving drains the player and
     /// leaves a pause at every sentence (measured on the iPhone with continuous capture: 300-1400 ms). The reply is decoded
-    /// without interruption (the policy caps it at 96 tokens) and then synthesized ahead of playback, which holds for
-    /// `SharedAudioEngine.serializedStartLead` of audio first.
+    /// without interruption (the policy caps it at 96 tokens) and then synthesized ahead of playback, which starts when the
+    /// queued audio covers what is still to synthesize (`updateStartGate`). Decoding the reply first is not the "TTS waits
+    /// for the whole reply" design of old for its own sake: at `.serious` decode plus synthesis cost more than the audio lasts,
+    /// so the earliest gapless start is `A * (D + S - 1)` after the first token and this order reaches it.
     private func speechDeferredUntilReplyDone(_ revision: Int) -> Bool {
         thermal.policy.serializeTTSAndLLM && generatingRevision == revision
     }
@@ -1002,8 +1019,23 @@ final class VoicePipeline: ObservableObject {
                                       leadSeconds: speech.queuedLeadSeconds)
     }
 
+    /// Whole-reply start gate (serialized replies at `.serious`): playback of a reply that is decoded first and synthesized
+    /// afterwards must not catch up with synthesis, so it starts when the queued audio covers what is still to synthesize:
+    /// `A_rem * max(S - 1, 0) + n_rem * c`, with S = 1 / the idle synthesis rate (decoding has ended, D = 0), A_rem the audio
+    /// of the sentences still queued (characters x seconds per character), n_rem their count and c = 0.25 s, the cost every
+    /// sentence start adds. Below `.serious` the floor is the engine's own minimum.
+    private func updateStartGate() {
+        guard thermal.policy.serializeTTSAndLLM else { sharedAudio.startLeadFloor = SharedAudioEngine.minLead; return }
+        let chars = segmentQueue.reduce(0) { $0 + $1.text.count }
+        let aRem = Double(chars) * ttsManager.secondsPerChar
+        let s = 1 / max(ttsManager.rateIdle, 0.2)
+        let gate = aRem * max(s - 1, 0) + Double(segmentQueue.count) * SharedAudioEngine.sentenceStartCost
+        sharedAudio.startLeadFloor = min(max(gate, SharedAudioEngine.minLead), SharedAudioEngine.maxLead)
+    }
+
     private func processNextSegment(revision myRevision: Int) {
         guard myRevision == turnRevision, speakingTask == nil, !segmentQueue.isEmpty else { return }
+        updateStartGate()
         let seg = segmentQueue.removeFirst()
         guard tracker.segmentStarted(revision: myRevision) else { return }
         let epoch = speech.playbackEpoch
@@ -1020,8 +1052,10 @@ final class VoicePipeline: ObservableObject {
                     onBegan: { [weak self] in self?.segmentBegan(seg, revision: myRevision) },
                     onAudible: { [weak self] in self?.fireMood(seg, revision: myRevision, reason: "playback") })
                 // Synthesis runs ahead of playback: with more sentences queued, return as soon as this one is
-                // generated so the next is synthesized while this one plays (no per-sentence gap; the lead absorbs
-                // synthesis that is slower than real time while the LLM decodes). The last one waits for playback.
+                // generated so the next is synthesized while this one plays (no per-sentence gap). Below `.serious` the
+                // LLM decodes while this runs and yields to it while the queued audio is short (`SpeechPriority`); at
+                // `.serious` the whole reply was decoded first (`speechDeferredUntilReplyDone`) and playback starts at the
+                // gate `updateStartGate` computes. The last sentence waits for playback.
                 let stats = await speech.speak(seg.text, waitForPlayback: debugSerialTTS, epoch: epoch, hooks: hooks)
                 guard alive() else { return }
                 if stats.chunks == 0 { fireMood(seg, revision: myRevision, reason: "nospeech") }   // failed, timed out, skipped
