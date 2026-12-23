@@ -34,6 +34,16 @@ final class RemoteVisionTests: XCTestCase {
 
     // MARK: Request shape
 
+    func testWireCollapsesOlderImagesToText() throws {
+        let red = try fixture("red-circle"), blue = try fixture("blue-square")
+        let msgs = [ChatMessage(role: .user, content: "first", images: [red]),
+                    ChatMessage(role: .assistant, content: "ok"),
+                    ChatMessage(role: .user, content: "second", images: [blue])]
+        let wired = remote(port: 8091).wireMessages(msgs).map { RemoteOpenAIProvider.wireMessage($0) }
+        XCTAssertEqual(wired[1]["content"] as? String, "(camera image) first")
+        XCTAssertEqual((wired[3]["content"] as? [[String: Any]])?.filter { $0["type"] as? String == "image_url" }.count, 1)
+    }
+
     func testBodyShapeOneImageAndSeveralFrames() throws {
         let red = try fixture("red-circle"), blue = try fixture("blue-square")
         let msgs = [ChatMessage(role: .system, content: "SYS"),

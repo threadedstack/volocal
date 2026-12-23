@@ -96,7 +96,8 @@ enum HarnessCommandsVision {
             if (args["on"] as? Bool) == false {
                 await llm.unloadVision()
                 var o = state(llm, pipeline: pipeline)
-                o["settledFootprintMB"] = MemoryBudget.mb(await MemoryBudget.settledFootprint())
+                // Freed Metal buffers are returned to the system about a second after the free: wait out that plateau.
+                o["settledFootprintMB"] = MemoryBudget.mb(await MemoryBudget.settledFootprint(maxMs: 8000, stableReads: 20))
                 return o
             }
             guard let spec = args["path"] as? String else { throw HarnessError("vision_load needs path (projector GGUF)") }
@@ -114,7 +115,7 @@ enum HarnessCommandsVision {
             guard let spec = args["path"] as? String else { throw HarnessError("vision_describe needs path") }
             let prompt = (args["prompt"] as? String) ?? "Describe this image."
             let follow = (args["followups"] as? [String]) ?? []
-            let img = try loadImage(spec)
+            let img = try loadImage(spec, maxSide: (args["maxSide"] as? Int) ?? VisionImageSize.request)
             guard await llm.ensureVision() else { throw HarnessError("vision is not loaded (vision_load first)") }
             // Peak footprint over the whole call (encode + prefill + decode with every other model resident).
             let sampler = MemoryBudget.PeakSampler()

@@ -146,6 +146,7 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     /// The conversation as sent: our composed system prompt (persona + mood instruction) first unless the
     /// caller already supplied one.
     func wireMessages(_ messages: [ChatMessage]) -> [ChatMessage] {
+        let messages = ImageHistory.collapseOlder(messages)   // only the newest image set is sent as images, same as the local model
         if messages.first?.role == .system { return messages }
         return [ChatMessage(role: .system, content: systemPrompt())] + messages
     }

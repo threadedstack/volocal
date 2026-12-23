@@ -429,6 +429,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// already attached.
     func loadVision(mmprojPath: String) async throws {
         guard let ctx = llamaContext else { throw VisionError.notLoaded }
+        visionDropPending = false   // a stale deferred drop must not free the projector attached now
         vision = nil
         let v = try await ctx.attachVision(mmprojPath: mmprojPath)
         guard llamaContext === ctx else { v.free(); throw CancellationError() }   // the model was swapped meanwhile
@@ -446,6 +447,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// Re-attaches the remembered projector when it was dropped (memory warning); true when vision is ready.
     @discardableResult
     func ensureVision() async -> Bool {
+        visionDropPending = false
         if isVisionLoaded { return true }
         guard let p = visionPath, llamaContext != nil else { return false }
         do { try await loadVision(mmprojPath: p); return true } catch {
