@@ -224,11 +224,15 @@ runtests() {
   "$ROOT/scripts/llama-xcframework.sh" >/dev/null
   (cd "$ROOT" && xcodegen generate --quiet)
   local log="$ROOT/build/logs/test.log"
+  # RemoteVisionTests talks to real Mac servers (with and without the vision projector).
+  local vision=0
+  case "$*" in *RemoteVisionTests*) vision=1; "$ROOT/scripts/vision-test-servers.sh" up || return 1 ;; esac
   set +e
   xcodebuild -project "$ROOT/Volocal.xcodeproj" -scheme Volocal -destination "id=${SIM:-$DEVICE}" \
     -configuration Debug -derivedDataPath "$DERIVED" -allowProvisioningUpdates "$@" test >"$log" 2>&1
   local rc=$?
   set -e
+  [ $vision = 1 ] && "$ROOT/scripts/vision-test-servers.sh" down
   grep -E "Test Case .*(passed|failed)|error:|Executed [0-9]+ test|TEST (SUCCEEDED|FAILED)|✔|✘|Test run with" "$log" | tail -80
   # 0 executed tests is a failure, never a silent pass (filter typo, host never launched, ...).
   local executed

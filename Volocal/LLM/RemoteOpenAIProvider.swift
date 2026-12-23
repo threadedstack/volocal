@@ -116,7 +116,7 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
         let p = params.clamped()
         var body: [String: Any] = [
             "model": config.modelName,
-            "messages": messages.map { ["role": $0.role.rawValue, "content": $0.content] },
+            "messages": messages.map { wireMessage($0) },
             "stream": true,
             "temperature": p.temperature,
             "top_p": p.topP,
@@ -131,6 +131,16 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
             if thinkingOff { body["chat_template_kwargs"] = ["enable_thinking": false] }
         }
         return body
+    }
+
+    /// One message as OpenAI JSON. Text-only stays a plain string; a message with images becomes content parts,
+    /// the text first and then each image as a base64 JPEG data URL, in order (spec 4H).
+    static func wireMessage(_ m: ChatMessage) -> [String: Any] {
+        let urls = m.images.compactMap { $0.jpegDataURL() }
+        guard !urls.isEmpty else { return ["role": m.role.rawValue, "content": m.content] }
+        var parts: [[String: Any]] = [["type": "text", "text": m.content]]
+        for u in urls { parts.append(["type": "image_url", "image_url": ["url": u]]) }
+        return ["role": m.role.rawValue, "content": parts]
     }
 
     /// The conversation as sent: our composed system prompt (persona + mood instruction) first unless the

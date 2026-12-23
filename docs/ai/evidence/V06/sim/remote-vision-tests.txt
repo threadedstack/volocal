@@ -1,0 +1,11 @@
+Test Case '-[VolocalTests.RemoteVisionTests testBodyShapeOneImageAndSeveralFrames]' passed (0.165 seconds).
+Test Case '-[VolocalTests.RemoteVisionTests testJPEGIsEncodedOncePerImage]' passed (0.067 seconds).
+[V06] red-circle answer: Red
+Test Case '-[VolocalTests.RemoteVisionTests testLiveRedCircle]' passed (1.008 seconds).
+[V06] two-frames answer: The red circle became a blue square.
+Test Case '-[VolocalTests.RemoteVisionTests testLiveTwoFramesChange]' passed (1.318 seconds).
+[V06] fallback route=local(fallback) reason=http5xx local answer=red
+Test Case '-[VolocalTests.RemoteVisionTests testServerWithoutProjectorFallsBackLocalWithImages]' passed (0.065 seconds).
+Test Suite 'RemoteVisionTests' passed at 2026-12-22 17:17:06.021.
+
+server /v1/models (projector): capabilities completion+multimodal; (no projector): completion only; no-projector request -> HTTP 500 image input is not supported
