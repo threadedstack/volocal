@@ -37,7 +37,8 @@ final class NativeToolCallingTests: XCTestCase {
 
     func testControlMarkersAndTriggers() throws {
         XCTAssertEqual(NativeToolCalling.specialTexts(try format("lfm2")), ["<|tool_call_start|>", "<|tool_call_end|>"])
-        XCTAssertEqual(NativeToolCalling.specialTexts(try format("qwen35")), [])
+        XCTAssertEqual(NativeToolCalling.specialTexts(try format("qwen35")), ["<tool_call>", "</parameter>", "</function>", "</tool_call>"])
+        XCTAssertEqual(NativeToolCalling.specialTexts(try format("llama3")), [], "no tags in Llama's bare JSON call")
         XCTAssertEqual(NativeToolCalling.trigger(try format("qwen35")), "<tool_call>")
         XCTAssertEqual(NativeToolCalling.trigger(try format("llama3")), "{\"name\":")
         for id in ["qwen35", "hermes", "llama3", "lfm2", "gemma3", "compact"] {

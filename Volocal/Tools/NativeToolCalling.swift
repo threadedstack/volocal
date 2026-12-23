@@ -34,17 +34,15 @@ enum NativeToolCalling {
         format.id == "llama3" ? "{\"name\":" : format.callOpener
     }
 
-    /// Control markers of the format's call syntax (`<|tool_call_start|>`, `<|tool_call_end|>`): they are control tokens, which
-    /// show as text only when asked for.
+    /// Tag-like markers of the format's call syntax (`<tool_call>`, `</tool_call>`, `<|tool_call_start|>`, `<|tool_call_end|>`): the ones
+    /// that are control tokens show as text only when asked for (a marker that is an ordinary token renders the same either way).
     static func specialTexts(_ format: any ToolFormat) -> [String] {
         let sample = format.renderCalls([ToolCall(id: "x", name: "x", args: [ToolArg(key: "a", value: .string("b"))])])
         var out: [String] = []
+        let tag = try! NSRegularExpression(pattern: #"</?[A-Za-z_|]+>"#)
         for text in [format.callOpener, sample] {
-            var rest = Substring(text)
-            while let a = rest.range(of: "<|"), let b = rest.range(of: "|>", range: a.upperBound..<rest.endIndex) {
-                let marker = String(rest[a.lowerBound..<b.upperBound])
-                if !marker.contains("\n"), !out.contains(marker) { out.append(marker) }
-                rest = rest[b.upperBound...]
+            for m in tag.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+                if let r = Range(m.range, in: text), !out.contains(String(text[r])) { out.append(String(text[r])) }
             }
         }
         return out
