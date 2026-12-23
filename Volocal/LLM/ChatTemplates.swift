@@ -293,8 +293,12 @@ enum ChatTemplates {
     /// A message as the template renders it: one media marker per image in front of the (neutralised) text, as
     /// llama.cpp's `common/chat.cpp` does. The images themselves travel separately, in the same order.
     static func renderable(_ m: ChatMessage) -> ChatMessage {
-        ChatMessage(role: m.role, content: MediaMarker.prefix(forImages: m.images.count) + sanitize(m.content))
+        ChatMessage(role: m.role, content: MediaMarker.prefix(forImages: m.images.count) + frameHint(m.images.count) + sanitize(m.content))
     }
+
+    /// Several images in one message are a run of camera frames (V05): without a word on what they are, the 2B model reads
+    /// them as something the user is describing instead of what it sees.
+    static func frameHint(_ n: Int) -> String { n > 1 ? "(your camera frames, oldest first, newest last) " : "" }
 
     /// Neutralises control-token strings (`<|im_end|>`, `<start_of_turn>`, `<|eot_id|>`, `[INST]` ...) in
     /// untrusted text by inserting a zero-width joiner after the first character, so tokenizing with

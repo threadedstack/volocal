@@ -245,4 +245,12 @@ final class VisionEngineTests: XCTestCase {
         XCTAssertEqual(ContextInitParams.nCtx(forVisionContinuous: true), 4096)
         XCTAssertTrue(ContextInitParams.nCtxSteps.contains(ContextInitParams.nCtx(forVisionContinuous: true)))
     }
+
+    func testSeveralImagesAreLabelledAsCameraFrames() {
+        let img = VisionImage(width: 1, height: 1, rgb: Data([1, 2, 3]))
+        let one = ChatTemplates.renderable(ChatMessage(role: .user, content: "hi", images: [img])).content
+        let three = ChatTemplates.renderable(ChatMessage(role: .user, content: "hi", images: [img, img, img])).content
+        XCTAssertEqual(one, MediaMarker.prefix(forImages: 1) + "hi")
+        XCTAssertEqual(three, MediaMarker.prefix(forImages: 3) + ChatTemplates.frameHint(3) + "hi")
+    }
 }
