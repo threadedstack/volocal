@@ -67,8 +67,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private(set) var samplingIsUserSet = false
     /// Context-creation parameters used by the next `loadModel` (A06 persists them per model).
     var contextParams = ContextInitParams() { didSet { BrainChange.post() } }
-    /// X04: LLM thread count for the next turn (nil = the load-time counts). Set by the thermal policy.
-    var threadOverride: Int?
     /// Speech priority: awaited before every decode step; returns the seconds the LLM waited so synthesis could run
     /// (excluded from the reported tokens/s). Set by the pipeline; nil = never yield.
     var speechYield: (@MainActor () async -> Double)?
@@ -864,7 +862,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         do {
             // The context clears the KV, seeds a fresh sampler and re-arms the abort flag for this turn.
             // The context cap covers the answer AND the reasoning allowance; `budget` enforces each part.
-            await ctx.setThreadOverride(threadOverride ?? (speechYield != nil ? Self.speechThreadCap(for: ctx.loadReport) : nil))
+            await ctx.setThreadOverride(speechYield != nil ? Self.speechThreadCap(for: ctx.loadReport) : nil)
             let stats = try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints, images: promptImages)
             lastPrefix = stats
             turnPrefix = stats

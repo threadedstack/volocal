@@ -184,10 +184,6 @@ cmd() {
     if copy_from "Documents/harness/outbox/$id.json" "$TMP/$id.out.json" && [ -s "$TMP/$id.out.json" ]; then
       cat "$TMP/$id.out.json"; echo
       grep -q '"ok" : true' "$TMP/$id.out.json" || return 1
-      # A check that states normal-temperature behaviour pins the thermal policy once the app is ready: after a long
-      # phone session the iPhone reports "serious" and the X04 policy (token cap, serialised TTS, cooldown) changes
-      # what every audio/LLM check observes. validate-changed.sh sets this for checks that do not drive thermal themselves.
-      [ "$name" = wait_ready ] && [ -n "${VOLOCAL_THERMAL:-}" ] && cmd set_thermal "{\"state\":\"$VOLOCAL_THERMAL\"}" >/dev/null
       return 0
     fi
     sleep 0.5

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// F07: state of the mood gallery. One shared instance: the root presents it full-screen (`open_gallery`), the
 /// Settings > Face tab (S06) links to the same view. The preview face is the gallery's own `FaceController`, so
-/// browsing moods never moves the live face or the thermal governor's sleepy flag.
+/// browsing moods never moves the live face.
 @MainActor
 final class MoodGalleryState: ObservableObject {
     static let shared = MoodGalleryState()
@@ -14,7 +14,6 @@ final class MoodGalleryState: ObservableObject {
 
     let preview: FaceController = {
         let h = FaceController()
-        h.drivesGovernor = false; h.sleepAfter = 0
         return h
     }()
     private var playTask: Task<Void, Never>?

@@ -358,7 +358,7 @@ summaries. While the reply is still playing, 2 to 5 run and prewarm follows when
 - After a confirmed barge-in nothing starts until the interrupting words are recognised (their first partial, or the
   turn), for at most 3 s: playback has stopped by then, and without this the job would run again under the user's voice.
 - Stopped work keeps its progress. Reset and model/persona/context changes discard it.
-- **Low Power Mode** (new observer next to `ThermalGovernor`): the running job pauses
+- **Low Power Mode** (a new observer): the running job pauses
   at its next boundary and nothing new starts. The bounded read keeps every turn inside the window.
 - **Memory warning:** side sequence, job progress, checkpoints and the embedding model are dropped; everything in
   the timeline store stays. If the cap lowers the context size, the model reloads, the budget is recomputed and the next turn uses the
@@ -593,7 +593,7 @@ model's pass and run time separately.
 - **Files:** new `Memory/TimelineSearch.swift` (query builder, BM25 branch, vector scan, fusion, neighbours),
   `Memory/MemoryEmbedder.swift` (embedding context, pooling, normalisation, load and free),
   `Memory/EmbedderModel.swift` (download spec, state), `Pipeline/IdleWork.swift` (the scheduler of 4.5 with the
-  embedding job) and the Low Power Mode observer next to `ThermalGovernor`; changed `VoicePipeline` (break and stop
+  embedding job) and the Low Power Mode observer; changed `VoicePipeline` (break and stop
   signals), `LlamaContext` (backend refcount shared with the
   embedder), `LocalModelStore` (the embedding file is not a chat model), `MemoryEstimator`/`ModelResolver` (its
   memory in the fit check), `UnifiedModelManager` (background download after the core models), Memory tab (search

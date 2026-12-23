@@ -54,7 +54,6 @@ Item -> validation script / XCTest classes -> evidence. "none" means the item ha
 | F07 | `f07.sh` | `MoodGalleryTests` | `F07/` |
 | F08 | `f08.sh`, `f08p.sh` | `FaceLayoutTests`, `SettingsStoreTests` | `F08/` |
 | S01 | `s01.sh` | `SettingsShellTests` | `S01/` |
-| X04 | `x04.sh` | `ThermalGovernorTests` | `X04/` |
 | R01 | `r01.sh` | `RemoteProviderTests`, `SSEParserTests` | `R01/` |
 | R03 | `r03.sh` | `RemoteDiagnosticsTests`, `RemoteSettingsTests` | `R03/` |
 | R02 | `r02.sh` | `FallbackTests` | `R02/` |
@@ -81,7 +80,6 @@ Extra: `au03.sh` (long TTS reply without stutter; fp) and `StatefulTTSTests` (fp
 
 - In the spoken run the reply stopped 877 ms and 1414 ms after the interrupting voice began (the phrase "Stop. Wait. Tell me about the moon instead." has pauses between its first words). Not tuned further.
 - After a harness-typed turn the pipeline state reads `listening` while speech recognition is off: the debug hook `debugInjectUtterance` starts the turn tracker without the microphone path. Only the harness reaches this; the app's own entry (`toggleListening`) starts recognition first.
-- The final run's screenshot shows the thermal pill ("Cooling 20 fps"): the phone was warm from the preceding runs.
 - P4-10 (Unicode and thinking) has no `validation/<name>.sh`. A03 and A04 have XCTest passes and harness evidence only.
 - The plan names `build/evidence/phase4/` for scenario evidence. No Phase 4 directory exists; the evidence is the per-item folders above.
 - Items with no validation script, only XCTest passes and harness evidence: H01, A00, A01, A02a, A03, A04, A04b, A05, A06, A07, M01, M02, AU01, R04.
@@ -106,7 +104,7 @@ Extra: `au03.sh` (long TTS reply without stutter; fp) and `StatefulTTSTests` (fp
 
 2026-12-22, iPhone 13 Pro Max, lane `f08` on main `abbb1c3`.
 
-- **`f08.sh` (118 s, 24 checks).** Locked to landscape the app turns (926 x 428) and portrait is no longer supported; the lock holds across a relaunch, on the face, the loading screen and onboarding. Drawer right of the eyes, transcript left of them, status dot, thermal chip and metrics bar inside the safe area; Settings and the mood gallery fit, and the gallery turns to portrait while it is up. A turn keeps the mood, the conversation and the open drawer. Locked to portrait, a turn to landscape is refused. Auto supports all three orientations and turns both ways.
+- **`f08.sh` (118 s, 24 checks).** Locked to landscape the app turns (926 x 428) and portrait is no longer supported; the lock holds across a relaunch, on the face, the loading screen and onboarding. Drawer right of the eyes, transcript left of them, status dot and metrics bar inside the safe area; Settings and the mood gallery fit, and the gallery turns to portrait while it is up. A turn keeps the mood, the conversation and the open drawer. Locked to portrait, a turn to landscape is refused. Auto supports all three orientations and turns both ways.
 - **`f08p.sh` (205 s, the real app with its models loaded, Perf build).** The lock turns the running app; pipeline, conversation and face screen unchanged. Face in landscape: 59.99 Hz, p95 16.8 ms, 29.09 allocations per frame; in portrait: 60.08 Hz, p95 16.8 ms, 29.09.
 - **Unit tests.** 666 tests on the iPhone. In the second of two full passes `LlamaContextTests.testMaxTokensStopsAtEight` failed once (the model ended its reply at 6 tokens, before the 8-token limit); the suite passed before and after on the same code (19 tests, 0 failures). Cause not found.
 - **Other checks on the iPhone** (their code includes the face, settings or app shell): `au02 d03 d06 f03 f04 f05 f06 f07 m03 p01 r03 s01 s02 s03 s04 s05 s06 x01 x02 x04`, all passed. On the way: the Face tab keeps every control on one portrait screen (Orientation first, Overlays second, compact spacing); `f05`, `f06`, `f07` set the overlays off before they start; `x04` installs the Perf build it measures; concurrent deploys take turns.

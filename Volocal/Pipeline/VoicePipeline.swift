@@ -46,11 +46,9 @@ final class VoicePipeline: ObservableObject {
                 state = tracker.phase
                 notePhase(String(describing: state))
                 sttManager.silenceArming.setListening(state == .listening)
-                thermal.faceIdle = (state != .processing && state != .speaking)
             }
         }
     }
-    private let thermal = ThermalGovernor.shared
     /// X03: ordered phase/turn-end events (`speaking`, `end:interrupted:bargeIn`, `listening`, ...) with monotonic ms,
     /// capped; the harness `pipeline.phaseTrace` reports it so a barge-in sequence can be asserted.
     private(set) var phaseTrace: [(ms: Double, label: String)] = []
@@ -58,8 +56,6 @@ final class VoicePipeline: ObservableObject {
         phaseTrace.append((FileLogSink.monotonicMs(), label))
         if phaseTrace.count > 200 { phaseTrace.removeFirst(phaseTrace.count - 200) }
     }
-    /// Monotonic ms of the last completed/ended turn (thermal inter-turn cooldown).
-    private var lastTurnEndMs: Double?
     /// Revision whose LLM stream is still running (serialized TTS waits for it at `.serious`).
     private var generatingRevision: Int?
     private var turnRevision: Int { tracker.revision }
@@ -135,7 +131,6 @@ final class VoicePipeline: ObservableObject {
     var segmentObserver: ((String) -> Void)?
 
     init() {
-        thermal.nctxProvider = { [weak self] in self?.llmManager.local.context?.contextSize ?? 0 }
         setupCallbacks()
         setupIdleWork()
         toolRegistry.register(lookTool)
@@ -256,12 +251,7 @@ final class VoicePipeline: ObservableObject {
         ttsManager.isLLMBusy = { [weak self] in self?.llmManager.local.isGenerating ?? false }
         llmManager.local.speechYield = { [weak self] in
             guard let self else { return 0 }
-            let waited = await SpeechPriority.waitWhileBehind { self.llmShouldYieldToSpeech() }
-            // X04: at .serious/.critical the policy makes speech contended unconditionally; say so when the LLM really waited.
-            if waited >= 0.1, self.thermal.policy.serializeTTSAndLLM {
-                logger.info("[thermal] llm held for speech waited_ms=\(Int(waited * 1000)) lead_s=\(String(format: "%.1f", self.speech.queuedLeadSeconds)) queued=\(self.segmentQueue.count)")
-            }
-            return waited
+            return await SpeechPriority.waitWhileBehind { self.llmShouldYieldToSpeech() }
         }
 
         loadingStatus = "Loading speech recognition..."
@@ -455,7 +445,6 @@ final class VoicePipeline: ObservableObject {
         cancelTurnWork()
         endNearEnd(restoreMs: 0)   // nothing is playing any more: the next reply starts at full volume   // also drops every pending mood: an interrupted reply never changes the face afterwards
         if was {
-            lastTurnEndMs = FileLogSink.monotonicMs()
             logger.info("[turn] end reason=interrupted cause=\(reason.rawValue) rev=\(tracker.revision)")
             interruptEvents.send(reason)
             idle.poke()
@@ -833,13 +822,6 @@ final class VoicePipeline: ObservableObject {
         }
 
         generationTask = Task {
-            // X04: inter-turn cooldown (serious/critical) so back-to-back turns do not keep the SoC saturated.
-            let wait = thermal.cooldownRemainingMs(sinceTurnEndMs: lastTurnEndMs.map { FileLogSink.monotonicMs() - $0 })
-            if wait > 0 {
-                logger.info("[thermal] cooldown ms=\(wait) state=\(thermal.level.label)")
-                try? await Task.sleep(for: .milliseconds(wait))
-                guard !Task.isCancelled, myRevision == turnRevision else { return }
-            }
             generatingRevision = myRevision
             var rounds = ToolLoop.Rounds()
             // One pass per model reply; a pass that ends in tool calls runs them, puts the step in the history and
@@ -893,7 +875,6 @@ final class VoicePipeline: ObservableObject {
             // in the last segment's completion, whichever comes last.
             idle.poke()   // the reply is saved: work for the break that follows
             if tracker.generationEnded(revision: myRevision) != nil {
-                lastTurnEndMs = FileLogSink.monotonicMs()
                 logger.info("[turn] end reason=complete rev=\(myRevision)")
             } else {
                 // Serialized mode held the queued sentences back until the reply finished: start speaking now.
@@ -1075,7 +1056,7 @@ final class VoicePipeline: ObservableObject {
 
     /// Short synthesis calls while synthesis is slower than real time (see `SpeechPriority.clauseLimit`).
     private func updateClauseLimit() {
-        sentenceBuffer.clauseLimit = SpeechPriority.clauseLimit(rateIdle: ttsManager.rateIdle, serialize: thermal.policy.serializeTTSAndLLM)
+        sentenceBuffer.clauseLimit = SpeechPriority.clauseLimit(rateIdle: ttsManager.rateIdle)
     }
 
     private func handleSentence(_ sentence: String, revision: Int) {
@@ -1173,7 +1154,6 @@ final class VoicePipeline: ObservableObject {
             }
             speakingTask = nil
             if tracker.segmentFinished(revision: myRevision) != nil {
-                lastTurnEndMs = FileLogSink.monotonicMs()
                 logger.info("[turn] end reason=complete rev=\(myRevision)")
                 return
             }

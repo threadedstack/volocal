@@ -60,7 +60,6 @@ struct FaceHomeView: View {
                     .harnessControl(id: "face.toggleDrawer") { home.toggleDrawer() }
                 if settings.face.transcript { TranscriptOverlay(sides: sides) }
                 StatusDot()
-                ThermalChip()   // X04: thermometer chip while the governor is throttling (serious/critical)
                 if home.drawerVisible { DrawerOverlay(sides: sides) }
             }
             .frame(width: geo.size.width, height: geo.size.height)
@@ -70,7 +69,6 @@ struct FaceHomeView: View {
         .fullScreenCover(isPresented: $gallery.isPresented) { MoodGalleryView() }
         .onAppear {
             home.faceOnScreen = true
-            ThermalGovernor.shared.faceSleepy = false
             if holder.mood == .sleepy { holder.apply(mood: .neutral, intensity: 2) }   // wake from the loading face
             if scenePhase == .active { SceneTracker.shared.keepAwake(true) }
         }

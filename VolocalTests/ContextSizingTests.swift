@@ -29,8 +29,8 @@ final class ContextSizingTests: XCTestCase {
                                                ceilingBytes: 4_000 * mb, othersBytes: 500 * mb), 8192)
         XCTAssertEqual(ContextSizing.automatic(geometry: llama, trained: 131_072, weightsBytes: 3_000 * mb, params: ContextInitParams(), anchorMB: nil,
                                                ceilingBytes: 4_000 * mb, othersBytes: 2_000 * mb), ContextSizing.granularity, "no room: one padding unit")
-        XCTAssertEqual(ContextSizing.automatic(geometry: llama, trained: 1024, weightsBytes: 3_000 * mb, params: ContextInitParams(), anchorMB: nil,
-                                               ceilingBytes: 4_000 * mb, othersBytes: 2_000 * mb), 1024, "a model trained for less")
+        XCTAssertEqual(ContextSizing.automatic(geometry: llama, trained: 1024, weightsBytes: 800 * mb, params: ContextInitParams(), anchorMB: nil,
+                                               ceilingBytes: 4_000 * mb, othersBytes: 500 * mb), 1024, "a model trained for less")
     }
 
     func testReservedBytesShrinkTheContext() {

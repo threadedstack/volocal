@@ -52,7 +52,7 @@ try: f=json.load(open(sys.argv[1]))["result"]["settings"]["face"]
 except Exception: f={}
 for k in ("transcript","metricsOverlay"): print("face."+k, "true" if f.get(k) else "false")
 PY
-  $D cmd set_thermal '{"state":"clear"}' >/dev/null 2>&1; $D cmd set_route_status '{"kind":"ok"}' >/dev/null 2>&1
+  $D cmd set_route_status '{"kind":"ok"}' >/dev/null 2>&1
   $D launch >/dev/null 2>&1
 }
 trap restore EXIT
@@ -72,7 +72,7 @@ shot F08-landscape
 # 2. Drawer, transcript and the corner indicators in landscape; a turn keeps the state.
 c 20-seed seed_history '{"messages":[{"role":"user","text":"Hi there"},{"role":"assistant","text":"Hello! Nice to see you."},{"role":"user","text":"Tell me a long story about a robot who learns to paint with watercolours on a rainy afternoon."}]}'
 set_ face.transcript true; set_ face.metricsOverlay true
-$D cmd set_thermal '{"state":"serious"}' >/dev/null 2>&1; $D cmd set_route_status '{"kind":"fallback","detail":"timeout"}' >/dev/null 2>&1
+$D cmd set_route_status '{"kind":"fallback","detail":"timeout"}' >/dev/null 2>&1
 c 20-mood set_mood '{"mood":"amazed","intensity":3,"hold":600}'
 c 20-drawer ui_action '{"id":"face.toggleDrawer"}'
 st 21-land; c 21-hist wait_history '{"count":3,"timeout":3}'; c 21-frames ui_frames
@@ -80,8 +80,8 @@ lock portrait; turned 22-turn portrait; st 22-port; c 22-hist wait_history '{"co
 lock landscape; turned 23-turn landscape; st 23-land; c 23-hist wait_history '{"count":3,"timeout":3}'; c 23-frames ui_frames
 ck 'ui("22-port")["orientation"]=="portrait" and ui("23-land")["orientation"]=="landscape"' "lock portrait then landscape: the app follows each"
 ck 'all((J(s)["face"]["mood"],J(s)["face"]["intensity"],J(s)["pipeline"]["state"],J(s)["ui"]["drawerVisible"])==("amazed",3,J("21-land")["pipeline"]["state"],True) for s in ("21-land","22-port","23-land")) and all(isinstance(J(h),list) and len(J(h))==3 for h in ("21-hist","22-hist","23-hist"))' "turning keeps the mood, the pipeline state, the conversation and the open drawer"
-ck 'all(k in J("22-frames") and ins(J("22-frames")[k],ui("22-port")) for k in ("drawer","face.statusDot","thermal.chip","metrics.bar"))' "portrait: drawer, status dot, thermal chip and metrics bar inside the safe area"
-ck 'all(k in J("23-frames") and ins(J("23-frames")[k],ui("23-land")) for k in ("drawer","transcript","face.statusDot","thermal.chip","metrics.bar"))' "landscape: drawer, transcript, status dot, thermal chip and metrics bar inside the safe area"
+ck 'all(k in J("22-frames") and ins(J("22-frames")[k],ui("22-port")) for k in ("drawer","face.statusDot","metrics.bar"))' "portrait: drawer, status dot and metrics bar inside the safe area"
+ck 'all(k in J("23-frames") and ins(J("23-frames")[k],ui("23-land")) for k in ("drawer","transcript","face.statusDot","metrics.bar"))' "landscape: drawer, transcript, status dot and metrics bar inside the safe area"
 ck 'J("23-frames")["drawer"][0]>=ui("23-land")["eyeSpan"][1]-0.75 and box(J("23-frames")["transcript"])[2]<=ui("23-land")["eyeSpan"][0]+0.75' "landscape: the drawer is right of the eyes and the transcript left of them"
 shot F08-landscape-drawer
 c 24-drawer ui_action '{"id":"face.toggleDrawer"}'
@@ -116,7 +116,7 @@ c 42-done ui_action '{"id":"gallery.done"}'
 
 # 5. The lock holds across a relaunch.
 set_ face.transcript false; set_ face.metricsOverlay false
-$D cmd set_thermal '{"state":"clear"}' >/dev/null 2>&1; $D cmd set_route_status '{"kind":"ok"}' >/dev/null 2>&1
+$D cmd set_route_status '{"kind":"ok"}' >/dev/null 2>&1
 $D launch -VolocalScreen face >/dev/null; st 50-state
 ck 'ui("50-state")["orientation"]=="landscape" and ui("50-state")["orientationLock"]=="landscape"' "relaunch with the lock on landscape: landscape from the first state"
 

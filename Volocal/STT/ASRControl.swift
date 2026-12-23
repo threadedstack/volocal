@@ -57,39 +57,18 @@ enum ASRLoop {
         asr: some AsrProcessing,
         control: ASRResetControl,
         onReset: @Sendable (Double) -> Void = { _ in },
-        onError: @Sendable (Error) -> Void = { _ in },
-        vad: VADGateControl? = nil,
-        holdOpen: @Sendable () -> Bool = { false }
+        onError: @Sendable (Error) -> Void = { _ in }
     ) async {
-        var gate = EnergyVADGate<PooledAudio>()
-        var wasGating = false
-        var loggedBypass = false
         for await item in stream {
             guard !Task.isCancelled else { break }
             if let lag = control.takePendingReset() {
                 await asr.reset()
                 onReset(lag)
             }
-            // X04: energy gate. Off = every chunk goes to the ASR, exactly as before.
-            var feed = [item]
-            if let vad, vad.enabled {
-                if !wasGating { gate.reset(); wasGating = true; logger.info("[stt] vad gate on") }
-                let out = holdOpen() ? gate.hold(item)
-                                     : gate.feed(item, rms: Self.rms(item.buffer), durationSec: Self.duration(item.buffer))
-                vad.note(gated: true, processed: out.forward.count > 0 ? 1 : 0, opened: out.reset)
-                if out.reset { await asr.reset(); logger.info("[stt] vad open preroll=\(out.forward.count - 1) floor=\(gate.noiseFloor)") }
-                feed = out.forward
-            } else if let vad {
-                if wasGating { wasGating = false; gate.reset(); logger.info("[stt] vad gate off aecActive=\(vad.aecActive) wanted=\(vad.wanted)") }
-                else if vad.wanted && !vad.aecActive && !loggedBypass { loggedBypass = true; logger.info("[stt] vad gate bypassed: aecActive=false") }
-                vad.note(gated: false, processed: 1, opened: false)
-            }
-            for chunk in feed {
-                do {
-                    try await asr.process(chunk.buffer)
-                } catch {
-                    onError(error)
-                }
+            do {
+                try await asr.process(item.buffer)
+            } catch {
+                onError(error)
             }
             // The EOU callback fires inside `process`; reset immediately, before the next buffer.
             if let lag = control.takePendingReset() {
@@ -97,16 +76,6 @@ enum ASRLoop {
                 onReset(lag)
             }
         }
-    }
-
-    static func rms(_ buffer: AVAudioPCMBuffer) -> Float {
-        guard let d = buffer.floatChannelData, buffer.frameLength > 0 else { return 0 }
-        return AudioLevels.rms(d[0], count: Int(buffer.frameLength))
-    }
-
-    static func duration(_ buffer: AVAudioPCMBuffer) -> Double {
-        let sr = buffer.format.sampleRate
-        return sr > 0 ? Double(buffer.frameLength) / sr : 0
     }
 }
 
@@ -139,18 +108,6 @@ final class SilenceArming: @unchecked Sendable {
     func setListening(_ v: Bool) { state.withLock { $0.listening = v } }
     /// The utterance in progress began during/just after the assistant's speech (cleared when it ends).
     func setUtteranceDuringSpeech(_ v: Bool) { state.withLock { $0.duringSpeech = v } }
-
-    /// The energy gate stays open while the assistant plays and through the echo tail after it.
-    static func holdsGate(playbackActive: Bool, msSincePlaybackEnd: Double?, tailMs: Double = EchoGuard.tailMs) -> Bool {
-        if playbackActive { return true }
-        if let ms = msSincePlaybackEnd { return ms >= 0 && ms <= tailMs }
-        return false
-    }
-
-    func playbackHoldsGate(now: CFAbsoluteTime = CFAbsoluteTimeGetCurrent()) -> Bool {
-        let (speaking, endAt) = bridge.withLock { b in (b?.isSpeaking ?? false, b?.lastPlaybackEndAt ?? 0) }
-        return Self.holdsGate(playbackActive: speaking, msSincePlaybackEnd: endAt > 0 ? (now - endAt) * 1000 : nil)
-    }
 
     func isArmed(now: CFAbsoluteTime = CFAbsoluteTimeGetCurrent()) -> Bool {
         let s = state.withLock { $0 }

@@ -30,9 +30,8 @@ final class SpeechPriorityTests: XCTestCase {
     }
 
     func testClauseLimitAppliesWhenSynthesisIsSlowOrThermalSerial() {
-        XCTAssertNil(SpeechPriority.clauseLimit(rateIdle: 1.25, serialize: false))
-        XCTAssertEqual(SpeechPriority.clauseLimit(rateIdle: 0.8, serialize: false), 80)
-        XCTAssertEqual(SpeechPriority.clauseLimit(rateIdle: 1.3, serialize: true), 80)
+        XCTAssertNil(SpeechPriority.clauseLimit(rateIdle: 1.25))
+        XCTAssertEqual(SpeechPriority.clauseLimit(rateIdle: 0.8), 80)
     }
 
     func testLongSentenceSplitsAtClauseBoundariesWhenLimited() {

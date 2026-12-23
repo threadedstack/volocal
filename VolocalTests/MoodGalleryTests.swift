@@ -33,7 +33,6 @@ final class MoodGalleryTests: XCTestCase {
 
     func testSnapJumpsStraightToTargetPose() {
         let h = FaceController()
-        h.drivesGovernor = false
         h.apply(mood: .surprised, intensity: 3)
         h.snap()
         XCTAssertEqual(h.current, h.target, "snap lands exactly on the mood's pose")

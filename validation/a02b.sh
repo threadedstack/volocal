@@ -108,13 +108,9 @@ story_turn() { # label: the phone speaks a bounded story through its own speaker
   # Greedy + fixed seed + a bounded prompt: the reply is ~250 tokens against a cap of 800, so it ends on the model's
   # own stop (state llm.lastReason eog/stop, never "max"), never on the token cap (what cut earlier replies mid-sentence).
   $D cmd set_sampling '{"temperature":0,"seed":7,"maxTokens":800,"penaltyRepeat":1.15}' >/dev/null
-  # The thermal governor caps a reply at 96 tokens once the phone is hot (the earlier steps of this run heat it), which
-  # ends the story on the cap instead of its own stop. Pin it to nominal for the bounded story; restored on exit.
-  $D cmd set_thermal '{"state":"nominal"}' >/dev/null
   $D cmd inject_transcript "{\"text\":\"$STORY\"}" >/dev/null
   sleep 2; $D cmd wait_turn '{"timeout":150}' 160 > "$OUT/wait_turn-$1.json" 2>&1
   sleep 4; pstate "$OUT/state-after-$1.json"
-  $D cmd set_thermal '{"state":"clear"}' >/dev/null
 }
 echo "== real acoustic, AEC on: phone speaker into its own mic, reply complete, no barge-in, no spurious turn"
 story_turn acoustic
