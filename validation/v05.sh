@@ -72,12 +72,17 @@ cool() {
 if [ $SIM = 1 ]; then c 10-source camera_source '{"files":["red-circle.png","blue-square.png"],"cycleMs":2000}'; SRC=fixture
 else c 10-source camera_source '{}'; c 10-perm camera_permission '{}'; SRC=sensor; fi
 FORCE='"force":true,'
+# Rates first (a turn's generation and speech heat the phone, and a hot phone slows every encode), then one turn per interval.
 for ms in 1000 500 200 100; do
   cool "$ms"
   c "20-set-$ms" camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$ms}" 240
   sleep 2
   c "21-rate-$ms" frame_stats '{"seconds":10}' 40
   ck "$EV/21-rate-$ms.json" 'r["captured"]>0 and r["encoded"]>0 and r["failed"]==0' "interval $ms ms: frames captured and encoded"
+done
+for ms in 1000 500 200 100; do
+  c "25-set-$ms" camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$ms}" 240
+  sleep 3
   turn "22-turn-$ms" "What do you see in front of you?" 23-reply-$ms
   c "24-turnstats-$ms" frame_stats '{"seconds":1}' 10
   ck "$EV/24-turnstats-$ms.json" 'r["lastTurnFrames"]>=1 and r["lastTurnTtftMs"]>0' "interval $ms ms: turn carried frames, ttft recorded"

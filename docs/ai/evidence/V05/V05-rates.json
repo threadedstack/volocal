@@ -6,51 +6,51 @@
    "captureFps": 1,
    "encodedFps": 1,
    "dropsPerSec": 0,
-   "encodeMsP50": 134,
-   "encodeMsP95": 144,
-   "turnFrames": 10,
-   "turnTokens": 500,
-   "ttftMs": 3503
+   "encodeMsP50": 135,
+   "encodeMsP95": 142,
+   "turnFrames": 5,
+   "turnTokens": 250,
+   "ttftMs": 2129
   },
   {
    "intervalMs": 500,
    "captureFps": 2,
    "encodedFps": 2,
    "dropsPerSec": 0,
-   "encodeMsP50": 133,
-   "encodeMsP95": 142,
-   "turnFrames": 0,
-   "turnTokens": 0,
-   "ttftMs": 163
+   "encodeMsP50": 132,
+   "encodeMsP95": 140,
+   "turnFrames": 5,
+   "turnTokens": 250,
+   "ttftMs": 1747
   },
   {
    "intervalMs": 200,
    "captureFps": 5,
-   "encodedFps": 5.1,
-   "dropsPerSec": 0,
-   "encodeMsP50": 125,
-   "encodeMsP95": 147,
-   "turnFrames": 20,
-   "turnTokens": 1000,
-   "ttftMs": 1238
+   "encodedFps": 3.3,
+   "dropsPerSec": 1.7,
+   "encodeMsP50": 149,
+   "encodeMsP95": 156,
+   "turnFrames": 5,
+   "turnTokens": 250,
+   "ttftMs": 2582
   },
   {
    "intervalMs": 100,
    "captureFps": 10,
-   "encodedFps": 1.7,
-   "dropsPerSec": 8.3,
-   "encodeMsP50": 477,
-   "encodeMsP95": 923,
-   "turnFrames": 20,
-   "turnTokens": 1000,
-   "ttftMs": 624
+   "encodedFps": 3.9,
+   "dropsPerSec": 6.1,
+   "encodeMsP50": 125,
+   "encodeMsP95": 130,
+   "turnFrames": 5,
+   "turnTokens": 250,
+   "ttftMs": 2303
   }
  ],
- "defaultIntervalMs": 200,
+ "defaultIntervalMs": 500,
  "defaultReason": "smallest interval with no drops",
  "saturationFailures": [
-  "100 ms: encoded 1.7 fps < 0.7*7.46",
-  "100 ms: encode p50 477 ms > 2x 134 ms (1000 ms interval)"
+  "200 ms: encoded 3.3 fps < 0.7*5.00",
+  "100 ms: encoded 3.9 fps < 0.7*7.41"
  ],
- "table": "| interval ms | capture fps | encoded fps | drops/s | encode ms p50 | encode ms p95 | frames/turn | ttft ms |\n|---|---|---|---|---|---|---|---|\n| 1000 | 1 | 1 | 0 | 134 | 144 | 10 | 3503 |\n| 500 | 2 | 2 | 0 | 133 | 142 | 0 | 163 |\n| 200 | 5 | 5.1 | 0 | 125 | 147 | 20 | 1238 |\n| 100 | 10 | 1.7 | 8.3 | 477 | 923 | 20 | 624 |\n\nDefault interval: 200 ms (smallest interval with no drops)."
+ "table": "| interval ms | capture fps | encoded fps | drops/s | encode ms p50 | encode ms p95 | frames/turn | ttft ms |\n|---|---|---|---|---|---|---|---|\n| 1000 | 1 | 1 | 0 | 135 | 142 | 5 | 2129 |\n| 500 | 2 | 2 | 0 | 132 | 140 | 5 | 1747 |\n| 200 | 5 | 3.3 | 1.7 | 149 | 156 | 5 | 2582 |\n| 100 | 10 | 3.9 | 6.1 | 125 | 130 | 5 | 2303 |\n\nDefault interval: 500 ms (smallest interval with no drops)."
 }
