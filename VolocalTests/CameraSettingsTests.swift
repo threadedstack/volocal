@@ -116,41 +116,53 @@ final class CameraSettingsTests: XCTestCase {
         return buf
     }
 
+    private struct BufferBox: @unchecked Sendable { let b: CVPixelBuffer }
+    /// The converter traps on the main thread (DEBUG precondition), so the tests convert off it like the app does.
+    private func convert(_ conv: PixelBufferConverter, maxSide: Int, rotation: Int = 0) async throws -> VisionImage? {
+        let box = BufferBox(b: try redBluePixelBuffer())
+        return await Task.detached { conv.convert(box.b, maxSide: maxSide, rotation: rotation) }.value
+    }
+
+    private func mustConvert(_ conv: PixelBufferConverter, maxSide: Int, rotation: Int = 0) async throws -> VisionImage {
+        let img = try await convert(conv, maxSide: maxSide, rotation: rotation)
+        return try XCTUnwrap(img)
+    }
+
     private func pixel(_ i: VisionImage, _ x: Int, _ y: Int) -> [UInt8] {
         let o = (y * i.width + x) * 3
         return Array(i.rgb[o..<(o + 3)])
     }
 
-    func testConvertDownscalesAndKeepsRGBOrder() throws {
+    func testConvertDownscalesAndKeepsRGBOrder() async throws {
         let conv = PixelBufferConverter()
-        let img = try XCTUnwrap(conv.convert(try redBluePixelBuffer(), maxSide: 20))
+        let img = try await mustConvert(conv, maxSide: 20)
         XCTAssertEqual([img.width, img.height], [20, 10])
         XCTAssertEqual(img.rgb.count, 20 * 10 * 3)
         XCTAssertEqual(pixel(img, 3, 5), [255, 0, 0], "left half is red as R,G,B")
         XCTAssertEqual(pixel(img, 16, 5), [0, 0, 255])
-        let full = try XCTUnwrap(conv.convert(try redBluePixelBuffer(), maxSide: 512))
+        let full = try await mustConvert(conv, maxSide: 512)
         XCTAssertEqual([full.width, full.height], [40, 20], "never upscaled")
         XCTAssertNotEqual(img.id, full.id)
     }
 
-    func testConvertRotatesUpright() throws {
+    func testConvertRotatesUpright() async throws {
         let conv = PixelBufferConverter()
-        let cw = try XCTUnwrap(conv.convert(try redBluePixelBuffer(), maxSide: 20, rotation: 90))
+        let cw = try await mustConvert(conv, maxSide: 20, rotation: 90)
         XCTAssertEqual([cw.width, cw.height], [10, 20])
         XCTAssertEqual(pixel(cw, 5, 3), [255, 0, 0], "90 degrees clockwise: the left half ends on top")
         XCTAssertEqual(pixel(cw, 5, 16), [0, 0, 255])
-        let ccw = try XCTUnwrap(conv.convert(try redBluePixelBuffer(), maxSide: 20, rotation: 270))
+        let ccw = try await mustConvert(conv, maxSide: 20, rotation: 270)
         XCTAssertEqual(pixel(ccw, 5, 3), [0, 0, 255])
-        let half = try XCTUnwrap(conv.convert(try redBluePixelBuffer(), maxSide: 20, rotation: 180))
+        let half = try await mustConvert(conv, maxSide: 20, rotation: 180)
         XCTAssertEqual([half.width, half.height], [20, 10])
         XCTAssertEqual(pixel(half, 3, 5), [0, 0, 255])
     }
 
-    func testStatsDistinguishFlatFromRealImages() throws {
+    func testStatsDistinguishFlatFromRealImages() async throws {
         let flat = VisionImage(width: 4, height: 4, rgb: Data(repeating: 90, count: 48))
         XCTAssertEqual(ImageEncoding.stats(flat).stddev, 0)
         XCTAssertEqual(ImageEncoding.stats(flat).distinctRed, 1)
-        let img = try XCTUnwrap(PixelBufferConverter().convert(try redBluePixelBuffer(), maxSide: 40))
+        let img = try await mustConvert(PixelBufferConverter(), maxSide: 40)
         XCTAssertGreaterThan(ImageEncoding.stats(img).stddev, 50)
     }
 
@@ -173,6 +185,21 @@ final class CameraSettingsTests: XCTestCase {
         try cam.useFixtureFrames([], cycleMs: 0)
         XCTAssertNil(cam.fixtureNames)
         XCTAssertNil(cam.newestFrame(maxSide: 256), "back on the (stopped) sensor: no frame")
+    }
+
+    func testNewestFrameOffMainServesFixtureFramesAndNeverBlocksMain() async throws {
+        let (s, _) = store()
+        let cam = CameraService(settings: s, observeSystem: false)
+        let bundle = Bundle(for: Self.self)
+        let url = try XCTUnwrap(bundle.url(forResource: "red-circle", withExtension: "png") ?? bundle.url(forResource: "red-circle", withExtension: "png", subdirectory: "vision"))
+        try cam.useFixtureFrames([url], cycleMs: 0)
+        let fa = await cam.newestFrameOffMain(maxSide: 256), fb = await cam.newestFrameOffMain(maxSide: 256)
+        let a = try XCTUnwrap(fa), b = try XCTUnwrap(fb)
+        XCTAssertLessThanOrEqual(max(a.width, a.height), 256)
+        XCTAssertNotEqual(a.id, b.id)
+        try cam.useFixtureFrames([], cycleMs: 0)
+        let none = await cam.newestFrameOffMain(maxSide: 256)
+        XCTAssertNil(none)
     }
 
     func testStartFramesDeliversFixtureFramesEveryInterval() async throws {

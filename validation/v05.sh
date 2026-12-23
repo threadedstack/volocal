@@ -97,7 +97,7 @@ for ms in (2000,1000,500,200,100):
     r=json.load(open(f"{ev}/21-rate-{ms}.json")); r=r.get("result",r)
     t=json.load(open(f"{ev}/24-turnstats-{ms}.json")); t=t.get("result",t)
     rows.append({"intervalMs":ms,"captureFps":round(r["capturedPerSec"],2),"encodedFps":round(r["encodedPerSec"],2),"dropsPerSec":round(r["droppedPerSec"],2),
-                 "encodeMsP50":round(r["encodeMsP50"]),"encodeMsP95":round(r["encodeMsP95"]),"turnFrames":t["lastTurnFrames"],"turnTokens":t.get("lastTurnTokens"),"ttftMs":round(t["lastTurnTtftMs"])})
+                 "encodeMsMean":round(r["encodeMsMean"]),"encodeMsP50":round(r["encodeMsP50"]),"encodeMsP95":round(r["encodeMsP95"]),"turnFrames":t["lastTurnFrames"],"turnTokens":t.get("lastTurnTokens"),"ttftMs":round(t["lastTurnTtftMs"])})
 base=rows[0]["encodeMsP50"]
 bad=[]
 nodrop=[x for x in rows if x["dropsPerSec"]==0]
@@ -105,8 +105,8 @@ best=min(nodrop,key=lambda x:x["intervalMs"]) if nodrop else max(rows,key=lambda
 for x in rows:
     # saturation: the encoder is never idle while frames wait: it encodes at least 0.7 of min(what the sensor delivers, what one
     # encode at its own measured speed allows). Rates are measured on a phone at steady (serious) thermal state, where the OS slows
-    # the GPU the harder it is driven, so the encode time is each row's own.
-    expect=min(x["captureFps"],1000.0/max(x["encodeMsP50"],1))
+    # the GPU the harder it is driven, so the encode time is each row's own mean (slow outliers are part of the busy time).
+    expect=min(x["captureFps"],1000.0/max(x["encodeMsMean"],1))
     if x["encodedFps"] < 0.7*expect: bad.append(f"{x['intervalMs']} ms: encoded {x['encodedFps']} fps < 0.7*{expect:.2f}")
 # the default must be sustained: no drops and an encode no slower than 2x the lightest-load encode
 if best["dropsPerSec"]>0 or best["encodeMsP50"] > 2*base: bad.append(f"default {best['intervalMs']} ms is not sustained: drops {best['dropsPerSec']}/s, encode p50 {best['encodeMsP50']} ms vs {base} ms at 1000 ms")

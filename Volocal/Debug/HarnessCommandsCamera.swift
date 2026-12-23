@@ -50,7 +50,7 @@ enum HarnessCommandsCamera {
         // writes it to Documents/harness/vision/last.png.
         h.register("camera_frame") { args in
             let maxSide = (args["maxSide"] as? Int) ?? VisionImageSize.request
-            guard let img = cam.newestFrame(maxSide: maxSide) else {
+            guard let img = await cam.newestFrameOffMain(maxSide: maxSide) else {
                 throw HarnessError("no camera frame (permission=\(cam.permission.rawValue) running=\(cam.isRunning) mode=\(cam.mode.rawValue))")
             }
             let st = ImageEncoding.stats(img)
@@ -99,7 +99,7 @@ enum HarnessCommandsCamera {
                 "capturedPerSec": Double(end.captured - start.captured) / Double(seconds),
                 "encodedPerSec": Double(end.encoded - start.encoded) / Double(seconds),
                 "droppedPerSec": Double(end.dropped - start.dropped) / Double(seconds),
-                "perSecond": perSecond, "encodeMsP50": FrameStats.percentile(ms, 0.5), "encodeMsP95": FrameStats.percentile(ms, 0.95),
+                "perSecond": perSecond, "encodeMsMean": ms.isEmpty ? 0 : ms.reduce(0, +) / Double(ms.count), "encodeMsP50": FrameStats.percentile(ms, 0.5), "encodeMsP95": FrameStats.percentile(ms, 0.95),
                 "tokensPerFrame": cf.tokensPerFrame, "contextTokens": local.contextTokens, "thermal": ProcessInfo.processInfo.thermalState.rawValue, "windowFrames": cf.window.count, "lastTurnTtftMs": local.lastTTFTms,
                 "sensorFps": cam.framesPerSec, "source": cam.fixtureNames == nil ? "sensor" : "files",
             ]

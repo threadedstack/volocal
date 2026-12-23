@@ -35,6 +35,9 @@ final class PixelBufferConverter: @unchecked Sendable {
     /// upright. Returns nil for another format or on a vImage error.
     func convert(_ pixelBuffer: CVPixelBuffer, maxSide: Int, rotation: Int = 0, id: UUID = UUID(),
                  capturedAt: TimeInterval = ProcessInfo.processInfo.systemUptime) -> VisionImage? {
+        #if DEBUG
+        dispatchPrecondition(condition: .notOnQueue(.main))   // conversion is real work: never on the UI thread
+        #endif
         guard CVPixelBufferGetPixelFormatType(pixelBuffer) == kCVPixelFormatType_32BGRA else { return nil }
         let sw = CVPixelBufferGetWidth(pixelBuffer), sh = CVPixelBufferGetHeight(pixelBuffer)
         guard sw > 0, sh > 0, maxSide > 0 else { return nil }

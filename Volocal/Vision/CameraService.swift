@@ -139,6 +139,12 @@ private final class CaptureEngine: NSObject, AVCaptureVideoDataOutputSampleBuffe
     }
 }
 
+/// A pixel buffer handed to a detached conversion (the buffer is immutable once the sensor delivered it).
+private struct PixelBufferBox: @unchecked Sendable {
+    let buffer: CVPixelBuffer
+    init(_ b: CVPixelBuffer) { buffer = b }
+}
+
 /// The camera (spec 4H "Camera capture"). Sensor orientation assumed: the buffers of both cameras arrive in the sensor's
 /// native landscape-right orientation, not mirrored (no connection rotation or mirroring is set), so `rotationAngle`
 /// turns them upright and text stays readable. Proven by the upright frames `validation/v03.sh` saves. One `AVCaptureSession`, video input only, so voice processing and echo
@@ -338,6 +344,8 @@ final class CameraService: ObservableObject {
     /// The newest frame, upright for the current interface orientation (portrait or landscape) and downscaled so its
     /// longest side is at most `maxSide` (`VisionImageSize.request` 512 for a capture, `.frame` 512 for video). Each call
     /// returns a new `VisionImage` (new id). Nil while no frame has arrived (camera off, starting or denied).
+    /// Converts on the calling thread: only for callers that are already off the main thread (or fixtures); on the main actor use
+    /// `newestFrameOffMain`.
     func newestFrame(maxSide: Int) -> VisionImage? {
         #if DEBUG
         if let f = fixture, let img = f.frame(maxSide: maxSide) { note(img); return img }
@@ -345,6 +353,28 @@ final class CameraService: ObservableObject {
         guard let latest = engine.slot.latest(),
               let img = converter.convert(latest.buffer, maxSide: maxSide, rotation: Self.rotationAngle(for: interfaceOrientation), capturedAt: latest.stamp)
         else { return nil }
+        note(img)
+        return img
+    }
+
+    /// `newestFrame`, converted OFF the main actor (the vImage scale, rotate and RGB pack of a 512 px frame is real work: it never
+    /// runs on the UI thread). Only the orientation is read on main; the finished `VisionImage` comes back to the caller.
+    /// The look tool and the continuous delivery use this one.
+    func newestFrameOffMain(maxSide: Int) async -> VisionImage? {
+        #if DEBUG
+        if let f = fixture {
+            guard let img = await Task.detached(priority: .userInitiated, operation: { f.frame(maxSide: maxSide) }).value else { return nil }
+            note(img); return img
+        }
+        #endif
+        guard let latest = engine.slot.latest() else { return nil }
+        let rotation = Self.rotationAngle(for: interfaceOrientation)
+        let conv = converter
+        let box = PixelBufferBox(latest.buffer)
+        let img = await Task.detached(priority: .userInitiated) {
+            conv.convert(box.buffer, maxSide: maxSide, rotation: rotation, capturedAt: latest.stamp)
+        }.value
+        guard let img else { return nil }
         note(img)
         return img
     }
@@ -372,7 +402,8 @@ final class CameraService: ObservableObject {
                 let fromFixture = false
                 #endif
                 let seq = self.engine.slot.currentSequence
-                guard fromFixture || seq != self.deliveredSequence, let img = self.newestFrame(maxSide: maxSide) else { continue }
+                guard fromFixture || seq != self.deliveredSequence, let img = await self.newestFrameOffMain(maxSide: maxSide) else { continue }
+                if Task.isCancelled { return }
                 self.deliveredSequence = seq
                 self.onFrame?(img)
             }
