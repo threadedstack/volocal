@@ -47,7 +47,9 @@ if ! $D cmd vision_load "{\"on\":true,\"path\":\"models/$MMPROJ\"}" 120 > "$EV/V
   $D put "$MMPROJ_LOCAL" "Documents/models/$MMPROJ" > /dev/null
 fi
 
-# --- load / free: footprint (the baseline is the settled footprint with no projector)
+# --- load / free: footprint. The baseline is the settled footprint with no projector AFTER one text turn, so the LLM's own
+# first-turn buffers and checkpoints are already resident and only the projector is measured.
+$D cmd llm_conversation '{"prompts":["Say hi."],"reuse":true,"maxTokens":8,"greedy":true}' 240 > "$EV/V02-warm.json"
 $D cmd vision_load '{"on":false}' > "$EV/V02-memory-before.json"
 $D cmd vision_load "{\"on\":true,\"path\":\"models/$MMPROJ\"}" 120 > "$EV/V02-load.json"
 expect "$EV/V02-load.json" 'r["loaded"] and r["mrope"] and r["loadMs"]>0 and r["loadFootprintDeltaMB"]>0' "projector loaded after the LLM (mtmd, M-RoPE)"

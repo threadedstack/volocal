@@ -120,3 +120,152 @@
 215553141.7 20261222-174442-f8ca INFO [llm] [llm.prefill] chunks=3 tokens=339 ms=26818 max_chunk_ms=20129.3 n_ubatch=128 mode=full reused=0
 215553239.7 20261222-174442-f8ca INFO [llm] [llm.prefix] mode=full reused=0/339 ttft_ms=26921 prefill_ms=26818 history=5
 215554501.4 20261222-174442-f8ca INFO [vision] [vision] freed
+215823310.1 20261222-175443-b54c INFO [vision] [vision] load ms=454 footprint_delta_mb=642.4 gpu=false mrope=true path=mmproj-Qwen_Qwen3.5-2B-f16.gguf
+215824437.0 20261222-175443-b54c INFO [vision] [vision] freed
+215826194.6 20261222-175443-b54c INFO [vision] [vision] load ms=212 footprint_delta_mb=640.6 gpu=false mrope=true path=mmproj-Qwen_Qwen3.5-2B-f16.gguf
+215827707.8 20261222-175443-b54c INFO [llm] [vision] prompt tokens=44+256 positions=60 images=1
+215829384.6 20261222-175443-b54c INFO [llm] [llm.prefix] snapshot kind=system tokens=24 mb=19.5 ms=21.7
+215830361.7 20261222-175443-b54c INFO [vision] [vision] encode ms=900 tokens=256 pos=16 footprint_delta_mb=40.7
+215848072.6 20261222-175443-b54c INFO [llm] [llm.prefix] snapshot kind=rolling tokens=27 mb=22.6 ms=24.9
+215849354.5 20261222-175443-b54c INFO [llm] [llm.prefill] chunks=5 tokens=300 ms=21646 max_chunk_ms=18514.4 n_ubatch=128 mode=full reused=0
+215850211.8 20261222-175443-b54c INFO [llm] [llm.prefix] mode=full reused=0/300 ttft_ms=21750 prefill_ms=21646 history=1
+215851522.1 20261222-175443-b54c INFO [llm] [vision] prompt tokens=44+256 positions=60 images=1
+215853221.3 20261222-175443-b54c INFO [llm] [llm.prefix] snapshot kind=system tokens=24 mb=19.5 ms=22.0
+215854164.9 20261222-175443-b54c INFO [vision] [vision] encode ms=871 tokens=256 pos=16 footprint_delta_mb=5.0
+215871818.0 20261222-175443-b54c INFO [llm] [llm.prefix] snapshot kind=rolling tokens=27 mb=22.6 ms=25.7
+215873092.3 20261222-175443-b54c INFO [llm] [llm.prefill] chunks=5 tokens=300 ms=21569 max_chunk_ms=18422.8 n_ubatch=128 mode=full reused=0
+215873188.1 20261222-175443-b54c INFO [llm] [llm.prefix] mode=full reused=0/300 ttft_ms=21670 prefill_ms=21569 history=1
+215874729.4 20261222-175443-b54c INFO [llm] [vision] prompt tokens=41+256 positions=57 images=1
+215876457.1 20261222-175443-b54c INFO [llm] [llm.prefix] snapshot kind=system tokens=24 mb=19.5 ms=22.3
+215877410.8 20261222-175443-b54c INFO [vision] [vision] encode ms=880 tokens=256 pos=16 footprint_delta_mb=5.0
+215895291.6 20261222-175443-b54c INFO [llm] [llm.prefix] snapshot kind=rolling tokens=27 mb=22.6 ms=26.3
+215896393.4 20261222-175443-b54c INFO [llm] [llm.prefill] chunks=5 tokens=297 ms=21663 max_chunk_ms=18644.2 n_ubatch=128 mode=full reused=0
+215896496.3 20261222-175443-b54c INFO [llm] [llm.prefix] mode=full reused=0/297 ttft_ms=21772 prefill_ms=21663 history=1
+215897700.9 20261222-175443-b54c INFO [llm] [vision] prompt tokens=40+256 positions=56 images=1
+215899387.2 20261222-175443-b54c INFO [llm] [llm.prefix] snapshot kind=system tokens=24 mb=19.5 ms=22.2
+215900342.7 20261222-175443-b54c INFO [vision] [vision] encode ms=884 tokens=256 pos=16 footprint_delta_mb=5.0
+215917959.9 20261222-175443-b54c INFO [llm] [llm.prefix] snapshot kind=rolling tokens=27 mb=22.6 ms=25.8
+215918952.1 20261222-175443-b54c INFO [llm] [llm.prefill] chunks=5 tokens=296 ms=21250 max_chunk_ms=18400.9 n_ubatch=128 mode=full reused=0
+215919058.7 20261222-175443-b54c INFO [llm] [llm.prefix] mode=full reused=0/296 ttft_ms=21362 prefill_ms=21250 history=1
+215919063.2 20261222-175443-b54c INFO [llm] [vision] prompt tokens=55+256 positions=71 images=1
+215920279.4 20261222-175443-b54c INFO [llm] [llm.prefix] snapshot kind=rolling tokens=43 mb=22.8 ms=26.6
+215921235.0 20261222-175443-b54c INFO [llm] [llm.prefill] chunks=2 tokens=311 ms=2169 max_chunk_ms=1186.6 n_ubatch=128 mode=checkpoint reused=282
+215921335.6 20261222-175443-b54c INFO [llm] [llm.prefix] mode=checkpoint reused=282/311 ttft_ms=2276 prefill_ms=2169 history=3
+215922350.1 20261222-175443-b54c INFO [llm] [vision] prompt tokens=40+256 positions=56 images=1
+215924099.2 20261222-175443-b54c INFO [llm] [llm.prefix] snapshot kind=system tokens=24 mb=19.5 ms=22.2
+215925126.0 20261222-175443-b54c INFO [vision] [vision] encode ms=955 tokens=256 pos=16 footprint_delta_mb=5.0
+215943546.8 20261222-175443-b54c INFO [llm] [llm.prefix] snapshot kind=rolling tokens=27 mb=22.6 ms=25.4
+215944663.5 20261222-175443-b54c INFO [llm] [llm.prefill] chunks=5 tokens=296 ms=22312 max_chunk_ms=19276.6 n_ubatch=128 mode=full reused=0
+215944773.9 20261222-175443-b54c INFO [llm] [llm.prefix] mode=full reused=0/296 ttft_ms=22428 prefill_ms=22312 history=1
+215944782.9 20261222-175443-b54c INFO [llm] [vision] prompt tokens=55+256 positions=71 images=1
+215945948.6 20261222-175443-b54c INFO [llm] [llm.prefix] snapshot kind=rolling tokens=43 mb=22.8 ms=27.3
+215947036.2 20261222-175443-b54c INFO [llm] [llm.prefill] chunks=2 tokens=311 ms=2247 max_chunk_ms=1132.4 n_ubatch=128 mode=checkpoint reused=282
+215947143.5 20261222-175443-b54c INFO [llm] [llm.prefix] mode=checkpoint reused=282/311 ttft_ms=2365 prefill_ms=2247 history=3
+215947148.6 20261222-175443-b54c INFO [llm] [vision] prompt tokens=40+256 positions=56 images=1
+215967920.9 20261222-175443-b54c INFO [llm] [llm.prefill] chunks=3 tokens=296 ms=20772 max_chunk_ms=17873.7 n_ubatch=128 mode=full reused=0
+215968011.4 20261222-175443-b54c INFO [llm] [llm.prefix] mode=full reused=0/296 ttft_ms=20866 prefill_ms=20772 history=1
+215968019.7 20261222-175443-b54c INFO [llm] [vision] prompt tokens=55+256 positions=71 images=1
+215989676.9 20261222-175443-b54c INFO [llm] [llm.prefill] chunks=3 tokens=311 ms=21657 max_chunk_ms=17693.8 n_ubatch=128 mode=full reused=0
+215989771.3 20261222-175443-b54c INFO [llm] [llm.prefix] mode=full reused=0/311 ttft_ms=21759 prefill_ms=21657 history=3
+215991263.1 20261222-175443-b54c INFO [llm] [vision] prompt tokens=41+256 positions=57 images=1
+215993012.5 20261222-175443-b54c INFO [llm] [llm.prefix] snapshot kind=system tokens=24 mb=19.5 ms=22.4
+215994257.7 20261222-175443-b54c INFO [vision] [vision] encode ms=1166 tokens=256 pos=16 footprint_delta_mb=5.0
+216012227.0 20261222-175443-b54c INFO [llm] [llm.prefix] snapshot kind=rolling tokens=27 mb=22.6 ms=25.2
+216013313.9 20261222-175443-b54c INFO [llm] [llm.prefill] chunks=5 tokens=297 ms=22050 max_chunk_ms=19037.0 n_ubatch=128 mode=full reused=0
+216013428.5 20261222-175443-b54c INFO [llm] [llm.prefix] mode=full reused=0/297 ttft_ms=22170 prefill_ms=22050 history=1
+216013434.3 20261222-175443-b54c INFO [llm] [vision] prompt tokens=63+256 positions=79 images=1
+216015912.4 20261222-175443-b54c INFO [vision] [vision] encode ms=935 tokens=256 pos=16 footprint_delta_mb=5.0
+216033475.7 20261222-175443-b54c INFO [llm] [llm.prefix] snapshot kind=rolling tokens=47 mb=22.8 ms=26.3
+216034679.5 20261222-175443-b54c INFO [llm] [llm.prefill] chunks=4 tokens=319 ms=21242 max_chunk_ms=18399.9 n_ubatch=128 mode=checkpoint reused=24
+216034785.9 20261222-175443-b54c INFO [llm] [llm.prefix] mode=checkpoint reused=24/319 ttft_ms=21357 prefill_ms=21242 history=3
+216034791.5 20261222-175443-b54c INFO [llm] [vision] prompt tokens=83+256 positions=99 images=1
+216038726.7 20261222-175443-b54c INFO [vision] [vision] encode ms=957 tokens=256 pos=16 footprint_delta_mb=5.0
+216056844.1 20261222-175443-b54c INFO [llm] [llm.prefix] snapshot kind=rolling tokens=69 mb=23.1 ms=26.3
+216057899.0 20261222-175443-b54c INFO [llm] [llm.prefill] chunks=4 tokens=339 ms=23106 max_chunk_ms=18969.7 n_ubatch=128 mode=checkpoint reused=24
+216057989.9 20261222-175443-b54c INFO [llm] [llm.prefix] mode=checkpoint reused=24/339 ttft_ms=23203 prefill_ms=23106 history=5
+216057994.7 20261222-175443-b54c INFO [llm] [vision] prompt tokens=41+256 positions=57 images=1
+216078871.7 20261222-175443-b54c INFO [llm] [llm.prefill] chunks=3 tokens=297 ms=20877 max_chunk_ms=17860.2 n_ubatch=128 mode=full reused=0
+216078969.0 20261222-175443-b54c INFO [llm] [llm.prefix] mode=full reused=0/297 ttft_ms=20978 prefill_ms=20877 history=1
+216078973.2 20261222-175443-b54c INFO [llm] [vision] prompt tokens=63+256 positions=79 images=1
+216101320.2 20261222-175443-b54c INFO [llm] [llm.prefill] chunks=3 tokens=319 ms=22347 max_chunk_ms=17608.4 n_ubatch=128 mode=full reused=0
+216101428.6 20261222-175443-b54c INFO [llm] [llm.prefix] mode=full reused=0/319 ttft_ms=22459 prefill_ms=22347 history=3
+216101433.0 20261222-175443-b54c INFO [llm] [vision] prompt tokens=83+256 positions=99 images=1
+216124328.7 20261222-175443-b54c INFO [llm] [llm.prefill] chunks=3 tokens=339 ms=22896 max_chunk_ms=17243.8 n_ubatch=128 mode=full reused=0
+216124420.3 20261222-175443-b54c INFO [llm] [llm.prefix] mode=full reused=0/339 ttft_ms=22991 prefill_ms=22896 history=5
+216125456.1 20261222-175443-b54c INFO [vision] [vision] freed
+216162870.5 20261222-180025-d987 INFO [vision] [vision] load ms=501 footprint_delta_mb=641.0 gpu=false mrope=true path=mmproj-Qwen_Qwen3.5-2B-f16.gguf
+216178325.3 20261222-180025-d987 INFO [llm] [llm.prefix] snapshot kind=system tokens=200 mb=21.6 ms=24.7
+216179381.0 20261222-180025-d987 INFO [llm] [llm.prefill] chunks=3 tokens=215 ms=14814 max_chunk_ms=8750.4 n_ubatch=128 mode=full reused=0
+216180160.2 20261222-180025-d987 INFO [llm] [llm.prefix] mode=full reused=0/215 ttft_ms=14920 prefill_ms=14814 history=1
+216181238.7 20261222-180025-d987 INFO [vision] [vision] freed
+216183023.9 20261222-180025-d987 INFO [vision] [vision] load ms=213 footprint_delta_mb=640.8 gpu=false mrope=true path=mmproj-Qwen_Qwen3.5-2B-f16.gguf
+216184464.4 20261222-180025-d987 INFO [llm] [vision] prompt tokens=44+256 positions=60 images=1
+216186118.7 20261222-180025-d987 INFO [llm] [llm.prefix] snapshot kind=system tokens=24 mb=19.5 ms=22.5
+216187083.0 20261222-180025-d987 INFO [vision] [vision] encode ms=891 tokens=256 pos=16 footprint_delta_mb=40.7
+216204522.8 20261222-180025-d987 INFO [llm] [llm.prefix] snapshot kind=rolling tokens=27 mb=22.6 ms=25.7
+216205787.1 20261222-180025-d987 INFO [llm] [llm.prefill] chunks=5 tokens=300 ms=21322 max_chunk_ms=18232.9 n_ubatch=128 mode=full reused=0
+216206580.1 20261222-180025-d987 INFO [llm] [llm.prefix] mode=full reused=0/300 ttft_ms=21424 prefill_ms=21322 history=1
+216208071.2 20261222-180025-d987 INFO [llm] [vision] prompt tokens=44+256 positions=60 images=1
+216209806.8 20261222-180025-d987 INFO [llm] [llm.prefix] snapshot kind=system tokens=24 mb=19.5 ms=22.6
+216210756.6 20261222-180025-d987 INFO [vision] [vision] encode ms=876 tokens=256 pos=16 footprint_delta_mb=5.0
+216228052.6 20261222-180025-d987 INFO [llm] [llm.prefix] snapshot kind=rolling tokens=27 mb=22.6 ms=25.7
+216229367.4 20261222-180025-d987 INFO [llm] [llm.prefill] chunks=5 tokens=300 ms=21295 max_chunk_ms=18073.0 n_ubatch=128 mode=full reused=0
+216229460.3 20261222-180025-d987 INFO [llm] [llm.prefix] mode=full reused=0/300 ttft_ms=21393 prefill_ms=21295 history=1
+216230807.9 20261222-180025-d987 INFO [llm] [vision] prompt tokens=41+256 positions=57 images=1
+216232517.2 20261222-180025-d987 INFO [llm] [llm.prefix] snapshot kind=system tokens=24 mb=19.5 ms=22.4
+216233475.8 20261222-180025-d987 INFO [vision] [vision] encode ms=887 tokens=256 pos=16 footprint_delta_mb=5.0
+216251550.4 20261222-180025-d987 INFO [llm] [llm.prefix] snapshot kind=rolling tokens=27 mb=22.6 ms=26.8
+216252720.1 20261222-180025-d987 INFO [llm] [llm.prefill] chunks=5 tokens=297 ms=21911 max_chunk_ms=18838.5 n_ubatch=128 mode=full reused=0
+216252818.0 20261222-180025-d987 INFO [llm] [llm.prefix] mode=full reused=0/297 ttft_ms=22015 prefill_ms=21911 history=1
+216254141.2 20261222-180025-d987 INFO [llm] [vision] prompt tokens=40+256 positions=56 images=1
+216255839.4 20261222-180025-d987 INFO [llm] [llm.prefix] snapshot kind=system tokens=24 mb=19.5 ms=21.8
+216256833.8 20261222-180025-d987 INFO [vision] [vision] encode ms=915 tokens=256 pos=16 footprint_delta_mb=5.0
+216274611.4 20261222-180025-d987 INFO [llm] [llm.prefix] snapshot kind=rolling tokens=27 mb=22.6 ms=27.0
+216275616.5 20261222-180025-d987 INFO [llm] [llm.prefill] chunks=5 tokens=296 ms=21474 max_chunk_ms=18593.1 n_ubatch=128 mode=full reused=0
+216275716.0 20261222-180025-d987 INFO [llm] [llm.prefix] mode=full reused=0/296 ttft_ms=21579 prefill_ms=21474 history=1
+216275720.8 20261222-180025-d987 INFO [llm] [vision] prompt tokens=55+256 positions=71 images=1
+216276896.7 20261222-180025-d987 INFO [llm] [llm.prefix] snapshot kind=rolling tokens=43 mb=22.8 ms=27.2
+216277848.5 20261222-180025-d987 INFO [llm] [llm.prefill] chunks=2 tokens=311 ms=2125 max_chunk_ms=1146.2 n_ubatch=128 mode=checkpoint reused=282
+216277940.4 20261222-180025-d987 INFO [llm] [llm.prefix] mode=checkpoint reused=282/311 ttft_ms=2224 prefill_ms=2125 history=3
+216278970.2 20261222-180025-d987 INFO [llm] [vision] prompt tokens=40+256 positions=56 images=1
+216280702.8 20261222-180025-d987 INFO [llm] [llm.prefix] snapshot kind=system tokens=24 mb=19.5 ms=21.7
+216281693.5 20261222-180025-d987 INFO [vision] [vision] encode ms=913 tokens=256 pos=16 footprint_delta_mb=5.0
+216299433.7 20261222-180025-d987 INFO [llm] [llm.prefix] snapshot kind=rolling tokens=27 mb=22.6 ms=25.9
+216300435.8 20261222-180025-d987 INFO [llm] [llm.prefill] chunks=5 tokens=296 ms=21465 max_chunk_ms=18533.6 n_ubatch=128 mode=full reused=0
+216300570.6 20261222-180025-d987 INFO [llm] [llm.prefix] mode=full reused=0/296 ttft_ms=21605 prefill_ms=21465 history=1
+216300575.1 20261222-180025-d987 INFO [llm] [vision] prompt tokens=55+256 positions=71 images=1
+216301715.6 20261222-180025-d987 INFO [llm] [llm.prefix] snapshot kind=rolling tokens=43 mb=22.8 ms=27.0
+216302636.3 20261222-180025-d987 INFO [llm] [llm.prefill] chunks=2 tokens=311 ms=2059 max_chunk_ms=1111.4 n_ubatch=128 mode=checkpoint reused=282
+216302728.4 20261222-180025-d987 INFO [llm] [llm.prefix] mode=checkpoint reused=282/311 ttft_ms=2157 prefill_ms=2059 history=3
+216302732.8 20261222-180025-d987 INFO [llm] [vision] prompt tokens=40+256 positions=56 images=1
+216322890.3 20261222-180025-d987 INFO [llm] [llm.prefill] chunks=3 tokens=296 ms=20157 max_chunk_ms=17394.5 n_ubatch=128 mode=full reused=0
+216322991.9 20261222-180025-d987 INFO [llm] [llm.prefix] mode=full reused=0/296 ttft_ms=20262 prefill_ms=20157 history=1
+216322995.8 20261222-180025-d987 INFO [llm] [vision] prompt tokens=55+256 positions=71 images=1
+216344201.1 20261222-180025-d987 INFO [llm] [llm.prefill] chunks=3 tokens=311 ms=21205 max_chunk_ms=17258.2 n_ubatch=128 mode=full reused=0
+216344306.9 20261222-180025-d987 INFO [llm] [llm.prefix] mode=full reused=0/311 ttft_ms=21314 prefill_ms=21205 history=3
+216345952.2 20261222-180025-d987 INFO [llm] [vision] prompt tokens=41+256 positions=57 images=1
+216347594.7 20261222-180025-d987 INFO [llm] [llm.prefix] snapshot kind=system tokens=24 mb=19.5 ms=21.9
+216348563.1 20261222-180025-d987 INFO [vision] [vision] encode ms=894 tokens=256 pos=16 footprint_delta_mb=5.0
+216365931.1 20261222-180025-d987 INFO [llm] [llm.prefix] snapshot kind=rolling tokens=27 mb=22.6 ms=25.9
+216367022.7 20261222-180025-d987 INFO [llm] [llm.prefill] chunks=5 tokens=297 ms=21070 max_chunk_ms=18165.6 n_ubatch=128 mode=full reused=0
+216367115.1 20261222-180025-d987 INFO [llm] [llm.prefix] mode=full reused=0/297 ttft_ms=21167 prefill_ms=21070 history=1
+216367120.5 20261222-180025-d987 INFO [llm] [vision] prompt tokens=63+256 positions=79 images=1
+216369458.2 20261222-180025-d987 INFO [vision] [vision] encode ms=899 tokens=256 pos=16 footprint_delta_mb=5.0
+216386828.2 20261222-180025-d987 INFO [llm] [llm.prefix] snapshot kind=rolling tokens=47 mb=22.8 ms=26.7
+216388028.0 20261222-180025-d987 INFO [llm] [llm.prefill] chunks=4 tokens=319 ms=20904 max_chunk_ms=18170.9 n_ubatch=128 mode=checkpoint reused=24
+216388125.5 20261222-180025-d987 INFO [llm] [llm.prefix] mode=checkpoint reused=24/319 ttft_ms=21010 prefill_ms=20904 history=3
+216388131.0 20261222-180025-d987 INFO [llm] [vision] prompt tokens=83+256 positions=99 images=1
+216392076.3 20261222-180025-d987 INFO [vision] [vision] encode ms=891 tokens=256 pos=16 footprint_delta_mb=5.0
+216409778.6 20261222-180025-d987 INFO [llm] [llm.prefix] snapshot kind=rolling tokens=69 mb=23.1 ms=27.8
+216410858.0 20261222-180025-d987 INFO [llm] [llm.prefill] chunks=4 tokens=339 ms=22725 max_chunk_ms=18482.2 n_ubatch=128 mode=checkpoint reused=24
+216410976.7 20261222-180025-d987 INFO [llm] [llm.prefix] mode=checkpoint reused=24/339 ttft_ms=22851 prefill_ms=22725 history=5
+216410981.4 20261222-180025-d987 INFO [llm] [vision] prompt tokens=41+256 positions=57 images=1
+216431121.9 20261222-180025-d987 INFO [llm] [llm.prefill] chunks=3 tokens=297 ms=20140 max_chunk_ms=17311.2 n_ubatch=128 mode=full reused=0
+216431237.6 20261222-180025-d987 INFO [llm] [llm.prefix] mode=full reused=0/297 ttft_ms=20259 prefill_ms=20140 history=1
+216431241.7 20261222-180025-d987 INFO [llm] [vision] prompt tokens=63+256 positions=79 images=1
+216453027.1 20261222-180025-d987 INFO [llm] [llm.prefill] chunks=3 tokens=319 ms=21785 max_chunk_ms=17440.8 n_ubatch=128 mode=full reused=0
+216453130.3 20261222-180025-d987 INFO [llm] [llm.prefix] mode=full reused=0/319 ttft_ms=21892 prefill_ms=21785 history=3
+216453134.7 20261222-180025-d987 INFO [llm] [vision] prompt tokens=83+256 positions=99 images=1
+216476221.3 20261222-180025-d987 INFO [llm] [llm.prefill] chunks=3 tokens=339 ms=23086 max_chunk_ms=17270.9 n_ubatch=128 mode=full reused=0
+216476383.6 20261222-180025-d987 INFO [llm] [llm.prefix] mode=full reused=0/339 ttft_ms=23253 prefill_ms=23086 history=5
+216477310.2 20261222-180025-d987 INFO [vision] [vision] freed
