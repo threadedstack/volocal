@@ -56,7 +56,7 @@ c 02-camera camera '{"force":true,"mode":"onRequest","position":"front"}'
 ck "$EV/02-camera.json" 'r["settled"] and r["running"]' "camera session running (on request)"
 $D cmd camera_source '{"files":["red-circle.png"]}' > /dev/null
 
-# --- (b) cost (first: the phone is coolest here; every later step heats it, and the thermal policy slows the model): time to first token on non-visual turns, look offered vs not offered (alternating blocks of one configuration)
+# --- (b) cost (measured as the phone is; the decision work is the prompt's own prefill, so it does not depend on speed): time to first token on non-visual turns, look offered vs not offered (alternating blocks of one configuration)
 python3 -I - "$EV" <<'PY' || fail=1
 import json,subprocess,sys,statistics
 ev=sys.argv[1]
