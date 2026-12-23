@@ -152,6 +152,16 @@ final class ToolLoopTests: XCTestCase {
         XCTAssertEqual(r.first?.kind, .ok, "online: the network tool runs")
     }
 
+    func testInvalidArgumentsAreAnsweredWithoutRunningTheTool() async {
+        let l = loop([TestTool("t", delay: 0.5)])
+        var bad = call("t"); bad.invalidArguments = "{not json"
+        let started = Date()
+        let r = await l.run([bad], context: ToolContext())
+        XCTAssertEqual(r[0].kind, .error)
+        XCTAssertEqual(r[0].text, "invalid arguments: {not json")
+        XCTAssertLessThan(Date().timeIntervalSince(started), 0.3, "the tool was not run")
+    }
+
     func testResultsAreTrimmedToTheToolBudget() async {
         let l = loop([TestTool("big", maxChars: 50, text: String(repeating: "x", count: 500))])
         let r = await l.run([call("big")], context: ToolContext())
@@ -346,7 +356,7 @@ final class ToolLoopTests: XCTestCase {
         let look = LookTool()
         look.enabledProvider = { true }
         XCTAssertTrue(look.enabled)
-        let ctx = ToolContext(capture: { side in cam.newestFrame(maxSide: side).map { ($0, "fixture") } })
+        let ctx = ToolContext(capture: { side in await cam.newestFrameOffMain(maxSide: side).map { ($0, "fixture") } })
         let r = await loop([look]).run([ToolCall(name: "look")], context: ctx)
         XCTAssertEqual(r[0].kind, .ok)
         XCTAssertTrue(r[0].final)
@@ -389,14 +399,17 @@ final class ToolLoopTests: XCTestCase {
         XCTAssertEqual(r.first?.kind, .cancelled)
     }
 
-    func testPromptFitterKeepsAStepHoldingAPictureWhenDroppingSteps() {
+    func testPromptFitterDropsAnOlderPlainStepBeforeTheStepHoldingAPicture() {
+        let pad = String(repeating: "w ", count: 30)
         let turns = [turn("user", "q", group: 1),
-                     turn("asst", "call1", group: 1, step: 1, images: 0), turn("tool", "r1 \(String(repeating: "w ", count: 30))", group: 1, step: 1, images: 5),
-                     turn("asst", "call2", group: 1, step: 2), turn("tool", "r2 \(String(repeating: "w ", count: 30))", group: 1, step: 2)]
-        let inp = PromptFitter.Input(systemHead: "<sys> ", persona: "p", protectedSuffix: "", systemTail: " <end>\n", turns: turns, protectedFrom: 2, generationPrefix: "<a> ")
-        let out = PromptFitter.fit(inp, budget: 50, count: words)
-        XCTAssertTrue(out.turns.contains { $0.step == 1 }, "the step with the picture is not dropped as a step (its image collapses instead)")
-        XCTAssertEqual(out.turns.filter { $0.step == 1 }.count, 2, "call and result stay together")
+                     turn("asst", "call0", group: 1, step: 1), turn("tool", "r0 \(pad)", group: 1, step: 1),
+                     turn("asst", "call1", group: 1, step: 2), turn("tool", "r1", group: 1, step: 2, images: 5),
+                     turn("asst", "call2", group: 1, step: 3), turn("tool", "r2", group: 1, step: 3)]
+        let inp = PromptFitter.Input(systemHead: "<sys> ", persona: "p", protectedSuffix: "", systemTail: " <end>\n", turns: turns, protectedFrom: 4, generationPrefix: "<a> ")
+        let out = PromptFitter.fit(inp, budget: 40, count: words)
+        XCTAssertEqual(out.turns.map(\.step), [nil, 2, 2, 3, 3], "the plain step goes whole; the picture step and the newest step stay")
+        XCTAssertFalse(out.imagesCollapsed)
+        XCTAssertEqual(out.turns[2].imageTokens, 5)
     }
 
     func testFaceThinksWhileTheToolsRun() async throws {

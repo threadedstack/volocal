@@ -608,14 +608,15 @@ final class VoicePipeline: ObservableObject {
     /// Whether `look` may be offered now (camera `onRequest` and the active path can see). Tests replace it.
     var lookAvailable: () -> Bool = { false }
     /// The capture `look` takes: the newest camera frame (or DEBUG fixture) and where it came from. Tests replace it.
-    var lookFrame: @Sendable @MainActor (Int) -> (image: VisionImage, source: String)? = { side in
-        let cam = CameraService.shared
-        #if DEBUG
-        let source = cam.fixtureNames == nil ? "camera" : "fixture"
-        #else
-        let source = "camera"
-        #endif
-        return cam.newestFrame(maxSide: side).map { ($0, source) }
+    var lookFrame: @Sendable (Int) async -> (image: VisionImage, source: String)? = { side in
+        let source = await MainActor.run { () -> String in
+            #if DEBUG
+            return CameraService.shared.fixtureNames == nil ? "camera" : "fixture"
+            #else
+            return "camera"
+            #endif
+        }
+        return await CameraService.shared.newestFrameOffMain(maxSide: side).map { ($0, source) }
     }
     /// One id per conversation; its scratch directory is `ToolContext.workDirectory` (removed with the conversation).
     private(set) var conversationID = UUID()
@@ -632,7 +633,7 @@ final class VoicePipeline: ObservableObject {
         let dir = workDirectory
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let capture = lookFrame
-        return ToolContext(capture: { capture($0) }, networkAllowed: { !NetworkGate.shared.isOffline }, workDirectory: dir)
+        return ToolContext(capture: { await capture($0) }, networkAllowed: { !NetworkGate.shared.isOffline }, workDirectory: dir)
     }
 
     /// The reply stream of the turn: the whole history, with the enabled tools while rounds remain.

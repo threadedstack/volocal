@@ -113,12 +113,13 @@ extension ToolResult {
 /// What a running tool may use.
 struct ToolContext: Sendable {
     /// Takes the newest camera frame (or DEBUG fixture) at the given longest side, naming its source.
-    var capture: @Sendable @MainActor (Int) -> (image: VisionImage, source: String)?
+    /// Off the main thread: the conversion of the frame never runs on main (it hops there only for tiny state reads).
+    var capture: @Sendable (Int) async -> (image: VisionImage, source: String)?
     /// Whether app-initiated network use is allowed now (`NetworkGate`).
     var networkAllowed: @Sendable () -> Bool
     /// A per-conversation scratch directory a tool may read and write (future file/code tools).
     var workDirectory: URL
-    init(capture: @escaping @Sendable @MainActor (Int) -> (image: VisionImage, source: String)? = { _ in nil },
+    init(capture: @escaping @Sendable (Int) async -> (image: VisionImage, source: String)? = { _ in nil },
          networkAllowed: @escaping @Sendable () -> Bool = { true },
          workDirectory: URL = FileManager.default.temporaryDirectory) {
         self.capture = capture; self.networkAllowed = networkAllowed; self.workDirectory = workDirectory

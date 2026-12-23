@@ -5,7 +5,7 @@ private let logger = VLog.logger("tool")
 /// `look`: takes one picture with the camera and returns it as the result image (`final`: the spoken reply follows).
 final class LookTool: Tool {
     let name = "look"
-    let description = "See through the camera. Use it when the user asks you to look at, see, read or identify something in front of them, or asks what they are holding or showing you."
+    let description = LookToolText.description
     /// Camera mode `onRequest` and the active path can see (set by the pipeline).
     @MainActor var enabledProvider: () -> Bool = { false }
     @MainActor var enabled: Bool { enabledProvider() }

@@ -98,6 +98,7 @@ final class ToolLoop {
             ToolResult(callID: call.id, name: call.name, kind: kind, text: text, final: final)
         }
         guard let tool else { done.set(); return fail(.refused, "unknown tool \(call.name)") }
+        if let bad = call.invalidArguments { done.set(); return fail(.error, "invalid arguments: \(String(bad.prefix(200)))") }
         guard enabled else { done.set(); return fail(.refused, "\(call.name) is not available right now") }
         if tool.requiresConfirmation { done.set(); return fail(.refused, "needs confirmation") }
         if tool.needsNetwork, !context.networkAllowed() { done.set(); return fail(.refused, "the network is not available") }
