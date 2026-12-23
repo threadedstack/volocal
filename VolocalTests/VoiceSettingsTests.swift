@@ -60,4 +60,19 @@ final class VoiceSettingsTests: XCTestCase {
         let chosen: [String: Any] = ["schemaVersion": 1, "voice": ["eouDebounceMs": 900]]
         XCTAssertEqual(((SettingsMigration.migrate(chosen).json["voice"]) as? [String: Any])?["eouDebounceMs"] as? Int, 900)
     }
+
+    func testV2OldNearEndDefaultMigratesTo50ButChosenValuesStay() {
+        func nearEnd(_ v: Any) -> Double? {
+            let out = SettingsMigration.migrate(["schemaVersion": 2, "audio": ["bargeNearEndMs": v]])
+            return (out.json["audio"] as? [String: Any])?["bargeNearEndMs"] as? Double
+        }
+        XCTAssertEqual(nearEnd(100.0), 50)
+        XCTAssertEqual(nearEnd(100), 50, "JSON whole numbers decode as integers too")
+        XCTAssertEqual(nearEnd(75.0), 75, "a value the user chose stays")
+        XCTAssertEqual(nearEnd(50.0), 50)
+        let migrated = SettingsMigration.migrate(["schemaVersion": 2, "audio": ["bargeNearEndMs": 100.0]])
+        XCTAssertEqual(migrated.json["schemaVersion"] as? Int, SettingsDocument.currentSchemaVersion)
+        let data = try! JSONSerialization.data(withJSONObject: migrated.json)
+        XCTAssertEqual(try! JSONDecoder().decode(SettingsDocument.self, from: data).audio.bargeNearEndMs, 50)
+    }
 }
