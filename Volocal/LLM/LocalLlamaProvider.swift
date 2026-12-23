@@ -940,7 +940,14 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             // The context clears the KV, seeds a fresh sampler and re-arms the abort flag for this turn.
             // The context cap covers the answer AND the reasoning allowance; `budget` enforces each part.
             await ctx.setThreadOverride(threadOverride ?? (speechYield != nil ? Self.speechThreadCap(for: ctx.loadReport) : nil))
-            let stats = try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints, images: promptImages)
+            // First position of a tool-enabled pass: the mood stub is prefilled in the same batch and the model's top choice is read at
+            // the last prompt token, before it, so a turn that makes no call pays nothing extra (the compact format, whose call and
+            // stub share a first character, decides in two steps instead).
+            let mergedStub: String? = (firstPosition && format.map { NativeToolCalling.sharedHead($0.callOpener, Self.moodPrefillStub).isEmpty } == true) ? Self.moodPrefillStub : nil
+            func prefill(_ stub: String?) async throws -> PrefillStats {
+                try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints, images: promptImages, stub: stub)
+            }
+            var stats = try await prefill(mergedStub)
             lastPrefix = stats
             turnPrefix = stats
             if prefillOnly, !stats.cancelled {
@@ -953,7 +960,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             if decideOnly, !stats.cancelled {
                 // Harness (`tool_decide`): the first-position decision of this prompt and nothing else.
                 var report = ToolPassReport()
-                if let format, !tools.isEmpty { _ = await decideFirstPosition(ctx: ctx, id: stats.id, format: format, report: &report) }
+                if let format, !tools.isEmpty { _ = await decideFirstPosition(ctx: ctx, id: stats.id, format: format, merged: mergedStub != nil, report: &report) }
                 lastToolPass = report
                 await ctx.endGeneration(id: stats.id)
                 if seq == turnSeq { isGenerating = false }
@@ -969,6 +976,20 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 if let format, !tools.isEmpty {
                     toolPass = NativeToolPass(format: format, tools: tools, thinking: thinking)
                     report.format = format.id
+                }
+                var firstDecision: (isCall: Bool, head: String, reprefill: Bool)?
+                if firstPosition, let format {
+                    let d = await decideFirstPosition(ctx: ctx, id: stats.id, format: format, merged: mergedStub != nil, report: &report)
+                    firstDecision = d
+                    if d.reprefill {
+                        // A call: the stub is not part of this reply. Restore the checkpoint before it (the same mechanism a turn uses for
+                        // its prefix) and prefill the rest of the prompt; the opener is then the model's own top choice.
+                        stats = try await prefill(nil)
+                        lastPrefix = stats; turnPrefix = stats
+                        _ = await ctx.topChoice(id: stats.id, force: true)
+                    }
+                }
+                if let format, !tools.isEmpty {
                     let spec = await Task.detached { NativeToolCalling.grammarSpec(format: format, tools: tools) }.value
                     if let spec { report.grammarArmed = await ctx.armToolGrammar(id: stats.id, spec) }
                 }
@@ -985,8 +1006,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                     }
                     return pipe.stopped
                 }
-                if firstPosition, let format {
-                    let d = await decideFirstPosition(ctx: ctx, id: stats.id, format: format, report: &report)
+                if let d = firstDecision {
                     if d.isCall {
                         // The model opens a call: any text both openers share (the compact format's `[`) belongs to the call.
                         if !d.head.isEmpty { _ = emit(d.head) }
@@ -1093,37 +1113,44 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// The first position of a tool-enabled reply, decided by the model's own scores (spec 4I): its top choice is the format's
     /// call opener -> the model writes the call (`isCall`); anything else -> `[mood:` is written for it, decoded into the context so
     /// nothing is generated and undone. `head` is text already put into the context (for a call, only text both openers share).
-    private func decideFirstPosition(ctx: LlamaContext, id: UInt64, format: any ToolFormat,
-                                     report: inout ToolPassReport) async -> (isCall: Bool, head: String) {
+    private func decideFirstPosition(ctx: LlamaContext, id: UInt64, format: any ToolFormat, merged: Bool = false,
+                                     report: inout ToolPassReport) async -> (isCall: Bool, head: String, reprefill: Bool) {
         let stub = Self.moodPrefillStub, opener = format.callOpener
         let t0 = CFAbsoluteTimeGetCurrent()
         defer { logger.info("[tool] first position decided ms=\(String(format: "%.0f", (CFAbsoluteTimeGetCurrent() - t0) * 1000))") }
-        guard let first = await ctx.topChoice(id: id) else { return (false, "") }
+        guard let first = await ctx.topChoice(id: id) else { return (false, "", false) }
         report.firstTop = first.piece
+        if merged {
+            // The stub is already in the context (prefilled with the prompt); only a call has to undo it.
+            let call = NativeToolCalling.startsCall(first.piece, opener: opener)
+            report.firstWasCall = call
+            logTop(report)
+            return call ? (true, "", true) : (false, stub, false)
+        }
         let shared = NativeToolCalling.sharedHead(opener, stub)
         var head = ""
         var rest = opener
         if !shared.isEmpty, NativeToolCalling.startsCall(first.piece, opener: shared) {
             // The first token cannot tell the call from the mood tag (`[`): write what they share, then ask again.
-            guard await ctx.injectText(id: id, shared) > 0 else { return (false, "") }
+            guard await ctx.injectText(id: id, shared) > 0 else { return (false, "", false) }
             head = shared
             rest = String(opener.dropFirst(shared.count))
-            guard let second = await ctx.topChoice(id: id) else { return (false, head) }
+            guard let second = await ctx.topChoice(id: id) else { return (false, head, false) }
             report.firstTop = first.piece + second.piece
             if NativeToolCalling.startsCall(second.piece, opener: rest) {
                 _ = await ctx.topChoice(id: id, force: true)   // the model writes the call: its own top choice, not a sample
-                report.firstWasCall = true; logTop(report); return (true, head)
+                report.firstWasCall = true; logTop(report); return (true, head, false)
             }
         } else if NativeToolCalling.startsCall(first.piece, opener: opener) {
             _ = await ctx.topChoice(id: id, force: true)   // the model writes the call: its own top choice, not a sample
-            report.firstWasCall = true; logTop(report); return (true, "")
+            report.firstWasCall = true; logTop(report); return (true, "", false)
         }
         let remaining = String(stub.dropFirst(head.count))
         if await ctx.injectText(id: id, remaining) > 0 { head += remaining }
         else { logger.warning("[mood] first-position stub not placed (no room)") }
         report.firstWasCall = false
         logTop(report)
-        return (false, head)
+        return (false, head, false)
     }
 
     private func logTop(_ r: ToolPassReport) {

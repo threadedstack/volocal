@@ -623,8 +623,10 @@ actor LlamaContext {
     /// The returned `id` must be passed to `completionLoop(id:)`.
     @discardableResult
     func completionInit(text: String, maxTokens: Int = 512, addSpecial: Bool = true, sampling newSampling: SamplingParams? = nil,
-                        reuse: Bool = false, hints: PrefixHints = PrefixHints(), images: [VisionImage] = []) throws -> PrefillStats {
+                        reuse: Bool = false, hints: PrefixHints = PrefixHints(), images: [VisionImage] = [],
+                        stub: String? = nil) throws -> PrefillStats {
         guard let context else { throw LlamaContextError.contextCreationFailed }
+        storedDecision = nil
         generationID &+= 1
         let id = generationID
         cancelState.rearm()
@@ -648,7 +650,7 @@ actor LlamaContext {
         // The prompt as entries: text tokens, and (V02) whole image chunks split out by `mtmd_tokenize`.
         // `addSpecial` is false when the rendered template already starts with its BOS (no double BOS).
         var promptChunks: PromptChunks?
-        let entries: [KVEntry]
+        var entries: [KVEntry]
         if images.isEmpty {
             entries = KVEntries.text(Self.tokenize(vocab, text, addSpecial: addSpecial))
         } else {
@@ -670,6 +672,10 @@ actor LlamaContext {
             resetMemory(context)
             throw LlamaContextError.decodeFailed
         }
+        // The first-position stub (V04d) rides in the same prefill: the model's top choice is read at the last prompt token, before it.
+        var stubTokens: [llama_token] = []
+        if let stub, !stub.isEmpty { stubTokens = Self.tokenize(vocab, stub, addSpecial: false); entries += KVEntries.text(stubTokens) }
+        let promptCount = entries.count - stubTokens.count
         let nCtx = Int(llama_n_ctx(context))
         let total = KVEntries.cells(entries)         // KV cells the prompt occupies
         let totalPositions = KVEntries.positions(entries)
@@ -697,7 +703,7 @@ actor LlamaContext {
         var reusedEntries = 0
         if reuse {
             if supportsPrefixReuse, kvWasValid, !liveKV.isEmpty, let mem = llama_get_memory(context) {
-                let n = KVEntries.commonPrefix(liveKV, entries, limit: entries.count - 1)
+                let n = KVEntries.commonPrefix(liveKV, entries, limit: promptCount - 1)
                 if n > 0 {
                     var refused = false
                     #if DEBUG
@@ -711,7 +717,7 @@ actor LlamaContext {
                 }
             }
             if mode == .full {
-                for ck in [rollingCheckpoint, systemCheckpoint].compactMap({ $0 }) where ck.tokens < entries.count && ck.tokens > 0 {
+                for ck in [rollingCheckpoint, systemCheckpoint].compactMap({ $0 }) where ck.tokens < promptCount && ck.tokens > 0 {
                     guard KVEntries.hash(entries, count: ck.tokens) == ck.hash, startPos[ck.tokens] == ck.positions || ck.positions == 0 else {
                         logger.warning("[llm.prefix] checkpoint hash mismatch tokens=\(ck.tokens): skipped")
                         continue
@@ -745,7 +751,7 @@ actor LlamaContext {
                     guard k <= images.count, let vision, let pc = try? vision.tokenize(text: t, addSpecial: addSpecial, images: Array(images[0..<k])) else { return nil }
                     p = pc.entries
                 }
-                guard !p.isEmpty, p.count < entries.count, Array(entries[0..<p.count]) == p, !(p.last?.isImage ?? false) else { return nil }
+                guard !p.isEmpty, p.count < promptCount, Array(entries[0..<p.count]) == p, !(p.last?.isImage ?? false) else { return nil }
                 return p.count
             }
             let sys = boundary(hints.systemText)
@@ -797,13 +803,16 @@ actor LlamaContext {
                 llama_batch_clear(&batch)
                 for i in e..<end {
                     guard case .text(let tok) = entries[i] else { continue }
-                    let ok = llama_batch_add(&batch, capacity: batchCapacity, tok, Int32(nPast), [0], i == entries.count - 1)
+                    let ok = llama_batch_add(&batch, capacity: batchCapacity, tok, Int32(nPast), [0], i == entries.count - 1 || (!stubTokens.isEmpty && i == promptCount - 1))
                     precondition(ok, "chunk exceeds batch capacity")  // chunkSize <= n_batch by construction
                     nPast += 1
                 }
                 guard cancelState.enterDecode() else { return stats(cancelled: true) }
                 rc = llama_decode(context, batch)
                 cancelState.exitDecode()
+                if rc == 0, !stubTokens.isEmpty, promptCount - 1 >= e, promptCount - 1 < end, let logits = llama_get_logits_ith(context, Int32(promptCount - 1 - e)) {
+                    storedDecision = argmax(logits)
+                }
                 e = end
             }
             maxChunkMs = max(maxChunkMs, Double(DispatchTime.now().uptimeNanoseconds - t0) / 1e6)
@@ -821,6 +830,7 @@ actor LlamaContext {
         }
 
         nCur = Int32(nPast)
+        if let sampling { for t in stubTokens { llama_sampler_accept(sampling, t) } }
         kvEntries = entries
         kvExtraCells = KVEntries.extraCells(entries)
         return stats(cancelled: false)
@@ -1177,13 +1187,22 @@ actor LlamaContext {
     /// The model's own top choice for the next token of generation `id` (the first position of a reply, straight after the
     /// prompt): the token and its text, control tokens shown. Nothing is sampled or decoded.
     func topChoice(id: UInt64, force: Bool = false) -> (token: Int32, piece: String)? {
-        guard let context, id == generationID, !isDone, let logits = llama_get_logits_ith(context, -1) else { return nil }
+        guard let context, id == generationID, !isDone else { return nil }
+        if let d = storedDecision { return d }   // read at the last prompt token while the stub was prefilled with it
+        guard let logits = llama_get_logits_ith(context, -1) else { return nil }
+        guard let d = argmax(logits) else { return nil }
+        forcedToken = force ? d.token : nil
+        return d
+    }
+
+    /// The first-position top choice read during the prefill (stub prefilled in the same batch); nil otherwise.
+    private var storedDecision: (token: Int32, piece: String)?
+    private func argmax(_ logits: UnsafeMutablePointer<Float>) -> (token: Int32, piece: String)? {
         let n = Int(llama_vocab_n_tokens(vocab))
         guard n > 0 else { return nil }
         var bestIndex: vDSP_Length = 0, topValue: Float = 0
         vDSP_maxvi(logits, 1, &topValue, &bestIndex, vDSP_Length(n))
         let t = Int32(bestIndex)
-        forcedToken = force ? t : nil
         return (t, String(decoding: Self.pieceBytes(vocab, t, special: true).bytes ?? [], as: UTF8.self))
     }
 

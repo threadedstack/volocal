@@ -120,7 +120,7 @@ for p in prompts:
     res=json.loads(r.stdout)["result"]
     rows.append({"prompt":p,"text":res["text"][:120],"moodOK":res["moodOK"],"moodKnown":res["moodKnown"],"calls":[c["name"] for c in res["calls"]],"firstWasCall":res["pass"]["firstWasCall"]})
 answered=[x for x in rows if not x["calls"]]
-ok=len(answered)>=8 and all(x["moodOK"] for x in answered)
+ok=len(answered)>=10 and all(x["moodOK"] for x in answered)
 json.dump({"turns":len(rows),"answered":len(answered),"allTagged":ok,"rows":rows},open(f"{ev}/V04-mood.json","w"),indent=1)
 print(("PASS " if ok else "FAIL ")+f"every reply without a call on a tool turn starts with a valid mood tag ({sum(x['moodOK'] for x in answered)}/{len(answered)} of {len(rows)} turns)")
 sys.exit(0 if ok else 1)
