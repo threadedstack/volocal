@@ -90,7 +90,9 @@ enum HarnessCommandsTools {
             guard local.isModelLoaded else { throw HarnessError("llm not loaded") }
             guard let texts = args["texts"] as? [String] else { throw HarnessError("missing texts") }
             if let th = args["threshold"] as? Double { NativeToolCalling.openerThreshold = th }
-            let offered = specs(args, pipeline)
+            if let l = args["lead"] as? String { PromptComposer.debugLead = l.isEmpty ? nil : l }
+            var offered = specs(args, pipeline)
+            if let d = args["description"] as? String { offered = offered.map { var t = $0; if t.name == "look" { t.localDescription = d }; return t } }
             guard !offered.isEmpty else { throw HarnessError("no tools on offer (tool_debug look:true)") }
             var rows: [[String: Any]] = []
             for t in texts {
@@ -128,7 +130,7 @@ enum HarnessCommandsTools {
                 moodKnown = Mood.resolveExact(String(name)) != nil
             }
             return ["text": out, "moodOK": moodOK, "moodKnown": moodKnown, "calls": calls.map(callJSON), "callText": local.lastToolCallText ?? NSNull(), "pass": passJSON(local.lastToolPass),
-                    "ttftMs": local.lastTTFTms, "firstEventMs": ttft, "ms": (CFAbsoluteTimeGetCurrent() - t0) * 1000]
+                    "prompt": local.lastPrompt, "ttftMs": local.lastTTFTms, "firstEventMs": ttft, "ms": (CFAbsoluteTimeGetCurrent() - t0) * 1000]
         }
 
         // set_tool_format {id?}: override the tool format of the loaded model (nil/empty = from its template).
