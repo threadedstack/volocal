@@ -6,6 +6,18 @@ struct ChatMessage: Equatable, Codable, Sendable {
     enum Role: String, Codable, Sendable { case system, user, assistant }
     var role: Role
     var content: String
+    /// Images attached to this message, in order (spec 4H); rendered as one media marker each before `content`.
+    var images: [VisionImage] = []
+}
+
+extension ChatMessage {
+    private enum CodingKeys: String, CodingKey { case role, content, images }
+    /// Lenient: messages encoded before images existed (fixtures, saved state) decode with no images.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(role: try c.decode(Role.self, forKey: .role), content: try c.decode(String.self, forKey: .content),
+                  images: try c.decodeIfPresent([VisionImage].self, forKey: .images) ?? [])
+    }
 }
 
 /// A chat template preset (A04). Hard-coded from PocketPal's template definitions
