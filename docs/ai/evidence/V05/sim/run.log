@@ -7,7 +7,12 @@ PASS interval 200 ms: frames captured and encoded
 PASS interval 200 ms: turn carried frames, ttft recorded
 PASS interval 100 ms: frames captured and encoded
 PASS interval 100 ms: turn carried frames, ttft recorded
-rates: {"source": "fixture", "rows": [{"intervalMs": 1000, "captureFps": 1, "encodedFps": 0.9, "dropsPerSec": 0.1, "encodeMsP50": 637, "encodeMsP95": 876, "turnFrames": 10, "turnTokens": 660, "ttftMs": 65780}, {"intervalMs": 500, "captureFps": 2, "encodedFps": 1.9, "dropsPerSec": 0, "encodeMsP50": 313, "encodeMsP95": 401, "turnFrames": 15, "turnTokens": 990, "ttftMs": 99313}, {"intervalMs": 200, "captureFps": 5, "encodedFps": 3.3, "dropsPerSec": 1.7, "encodeMsP50": 298, "encodeMsP95": 387, "turnFrames": 15, "turnTokens": 990, "ttftMs": 173560}, {"intervalMs": 100, "captureFps": 10, "encodedFps": 0.3, "dropsPerSec": 9.7, "encodeMsP50": 3907, "encodeMsP95": 4074, "turnFrames": 15, "turnTokens": 990, "ttftMs": 302429}], "defaultIntervalMs": 500}
+rates: {"source": "fixture", "rows": [{"intervalMs": 1000, "captureFps": 1.1, "encodedFps": 0.6, "dropsPerSec": 0.3, "encodeMsP50": 189, "encodeMsP95": 214, "turnFrames": 10, "turnTokens": 660, "ttftMs": 154366}, {"intervalMs": 500, "captureFps": 2, "encodedFps": 2.1, "dropsPerSec": 0, "encodeMsP50": 205, "encodeMsP95": 414, "turnFrames": 15, "turnTokens": 990, "ttftMs": 209372}, {"intervalMs": 200, "captureFps": 5, "encodedFps": 0.3, "dropsPerSec": 4.7, "encodeMsP50": 3353, "encodeMsP95": 3688, "turnFrames": 15, "turnTokens": 990, "ttftMs": 306247}, {"intervalMs": 100, "captureFps": 10, "encodedFps": 0.2, "dropsPerSec": 9.8, "encodeMsP50": 4156, "encodeMsP95": 4467, "turnFrames": 15, "turnTokens": 990, "ttftMs": 324179}], "defaultIntervalMs": 500, "defaultReason": "smallest interval with no drops", "saturationFailures": ["1000 ms: encoded 0.6 fps < 0.7*1.10", "200 ms: encoded 0.3 fps < 0.7*5.00", "200 ms: encode p50 3353 ms > 2x 189 ms (1000 ms interval)", "100 ms: encoded 0.2 fps < 0.7*5.29", "100 ms: encode p50 4156 ms > 2x 189 ms (1000 ms interval)"]}
+FAIL rate collapse: 1000 ms: encoded 0.6 fps < 0.7*1.10
+FAIL rate collapse: 200 ms: encoded 0.3 fps < 0.7*5.00
+FAIL rate collapse: 200 ms: encode p50 3353 ms > 2x 189 ms (1000 ms interval)
+FAIL rate collapse: 100 ms: encoded 0.2 fps < 0.7*5.29
+FAIL rate collapse: 100 ms: encode p50 4156 ms > 2x 189 ms (1000 ms interval)
 PASS turn carried >= 2 frames
 PASS reply names red and blue
-V05 PASS
+V05 FAIL
