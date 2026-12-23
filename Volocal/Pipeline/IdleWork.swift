@@ -10,27 +10,29 @@ extension Notification.Name {
 
 /// Stop request for the running idle job. The job checks `requested` at every boundary of its work.
 final class IdleStop: @unchecked Sendable {
-    private let state = OSAllocatedUnfairLock(initialState: (requested: false, handler: (@Sendable () -> Void)?.none))
+    // Plain stored properties under a lock: a closure kept inside a generic lock's state is wrapped once more on
+    // every access, and releasing that chain after a long run overflows the stack.
+    private let lock = NSLock()
+    private var isRequested = false
+    private var handler: (@Sendable () -> Void)?
 
-    var requested: Bool { state.withLock { $0.requested } }
+    var requested: Bool { lock.withLock { isRequested } }
 
     /// Runs `handler` when the stop is requested (at once when it already was): for work that can be cut inside a step.
     func onRequest(_ handler: @escaping @Sendable () -> Void) {
-        let fire = state.withLock { s -> Bool in
-            if s.requested { return true }
-            s.handler = handler
-            return false
-        }
+        lock.lock()
+        let fire = isRequested
+        if !fire { self.handler = handler }
+        lock.unlock()
         if fire { handler() }
     }
 
     func request() {
-        let handler = state.withLock { s -> (@Sendable () -> Void)? in
-            guard !s.requested else { return nil }
-            s.requested = true
-            defer { s.handler = nil }
-            return s.handler
-        }
+        lock.lock()
+        let handler = isRequested ? nil : self.handler
+        isRequested = true
+        self.handler = nil
+        lock.unlock()
         handler?()
     }
 }
@@ -60,14 +62,13 @@ struct IdleSignals: Equatable {
     var userSpeaking = false
     /// A chat model is being loaded: its memory is measured and fitted without the search model beside it.
     var modelLoading = false
-    var thermalHot = false
     var lowPower = false
 
     /// A break (plan 4.5): the app is active, the LLM is not generating, TTS has finished synthesising and no turn
     /// is in progress.
     var isBreak: Bool { appActive && !llmGenerating && !ttsSynthesising && !turnInProgress && !userSpeaking && !modelLoading }
-    /// Thermal serious or critical, or Low Power Mode: the running job pauses, nothing new starts.
-    var isPaused: Bool { thermalHot || lowPower }
+    /// Low Power Mode: the running job pauses, nothing new starts.
+    var isPaused: Bool { lowPower }
 
     var blocker: String? {
         if !appActive { return "inactive" }
@@ -76,7 +77,6 @@ struct IdleSignals: Equatable {
         if ttsSynthesising { return "synthesising" }
         if userSpeaking { return "speech" }
         if modelLoading { return "model-load" }
-        if thermalHot { return "thermal" }
         if lowPower { return "low-power" }
         return nil
     }

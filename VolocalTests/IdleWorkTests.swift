@@ -1,7 +1,7 @@
 import XCTest
 @testable import Volocal
 
-// target: sim (scheduler logic with fake jobs and fed signals: no model, audio, thermal or performance dependency)
+// target: sim (scheduler logic with fake jobs and fed signals: no model, audio or performance dependency)
 @MainActor
 final class IdleWorkTests: XCTestCase {
     /// Work in small steps; a stop is honoured between steps and the steps done are kept.
@@ -180,8 +180,24 @@ final class IdleWorkTests: XCTestCase {
         }
     }
 
-    func testThermalAndLowPowerPauseTheJobAndItResumesWithProgressKept() async {
-        let pauses: [(String, (inout IdleSignals, Bool) -> Void)] = [("thermal", { $0.thermalHot = $1 }), ("low-power", { $0.lowPower = $1 })]
+    /// A long run asks `requested` thousands of times with its stop handler installed; the stop is then released on
+    /// a thread with a small stack, as the iPhone's main thread has.
+    func testAStopAskedManyTimesIsReleasedWithoutDeepRecursion() {
+        let done = expectation(description: "released")
+        let thread = Thread {
+            var stop: IdleStop? = IdleStop()
+            stop?.onRequest {}
+            for _ in 0..<200_000 { XCTAssertFalse(stop?.requested ?? true) }
+            stop = nil
+            done.fulfill()
+        }
+        thread.stackSize = 512 * 1024
+        thread.start()
+        wait(for: [done], timeout: 30)
+    }
+
+    func testLowPowerPausesTheJobAndItResumesWithProgressKept() async {
+        let pauses: [(String, (inout IdleSignals, Bool) -> Void)] = [("low-power", { $0.lowPower = $1 })]
         for (reason, set) in pauses {
             signals = IdleSignals()
             let w = scheduler()

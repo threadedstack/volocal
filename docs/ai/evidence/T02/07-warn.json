@@ -1,50 +1,49 @@
 {
   "cmd" : "embed_model",
-  "endMs" : 341438503.58529103,
-  "id" : "c17980342577017",
-  "launch" : "20261223-064812-2529",
+  "endMs" : 353770701.16579098,
+  "id" : "c179804658930089",
+  "launch" : "20261223-101837-9ec2",
   "ok" : true,
   "result" : {
     "backlog" : 0,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 37.103056907653809,
+      "lastEmbedMs" : 36.773920059204102,
       "loaded" : false,
-      "loadMs" : 55.928945541381836,
+      "loadMs" : 34.3170166015625,
       "maxTokens" : 512,
-      "meanEmbedMs" : 12.284129215938428,
-      "residentMB" : 4.4000000000000004,
+      "meanEmbedMs" : 22.865827564850207,
+      "residentMB" : 3.7000000000000002,
       "texts" : 6034,
       "threads" : 2
     },
-    "footprintMB" : 389.39999999999998,
+    "footprintMB" : 388.80000000000001,
     "idle" : {
-      "blocker" : "thermal",
+      "blocker" : null,
       "break" : true,
       "jobs" : [
         "embedding"
       ],
-      "lastStop" : "thermal",
+      "lastStop" : "turn",
       "maxConcurrent" : 1,
-      "paused" : true,
-      "pending" : true,
+      "paused" : false,
+      "pending" : false,
       "running" : null,
       "runs" : {
-        "embedding" : 16
+        "embedding" : 17
       },
       "stops" : {
-        "reset" : 2,
-        "synthesising" : 2,
-        "thermal" : 2,
-        "turn" : 2
+        "reset" : 4,
+        "synthesising" : 1,
+        "turn" : 4
       }
     },
     "job" : {
       "cursor" : 6030,
       "embedded" : 6022,
       "failed" : 0,
-      "stoppedMidText" : 7
+      "stoppedMidText" : 9
     },
     "model" : {
       "downloadAttempts" : 1,
@@ -55,8 +54,8 @@
       "loaded" : false,
       "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
-      "reserveMB" : 4.4000000000000004,
-      "residentMB" : 4.4000000000000004,
+      "reserveMB" : 3.7000000000000002,
+      "residentMB" : 3.7000000000000002,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -68,5 +67,5 @@
     },
     "vectors" : 56022
   },
-  "startMs" : 341438082.1875
+  "startMs" : 353770332.85816598
 }

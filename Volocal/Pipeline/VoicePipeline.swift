@@ -166,7 +166,6 @@ final class VoicePipeline: ObservableObject {
                     turnInProgress: tracker.phase == .processing,
                     userSpeaking: !sttManager.partialResult.isEmpty && !sharedAudio.isSpeaking,
                     modelLoading: llmManager.local.isLoadingModel,
-                    thermalHot: thermal.effectiveLevel >= .serious,
                     lowPower: PowerMonitor.shared.isLowPower)
     }
 

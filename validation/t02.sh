@@ -48,15 +48,7 @@ NAME='{"query":"Okonkwo-Hale","limit":3}'
 
 $D deploy > "$EV/deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
 c 00-ready wait_ready '{"timeout":240}' 260
-# Idle work pauses at thermal state serious (checked in 8b), and the phone is often hot from earlier runs: the steps
-# that need idle work start once the phone itself reports nominal or fair. The state is never forced cooler here.
-cool() { local i s want="${1:-nominal|fair}"
-  $D cmd set_low_power '{"on":true}' > /dev/null   # idle work rests while the phone cools
-  for i in $(seq 1 120); do
-    s=$($D cmd get_thermal '{}' | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["result"]["systemState"])' 2>/dev/null)
-    if [[ "$s" =~ ^($want)$ ]] || { [ "$i" -ge 60 ] && [[ "$s" =~ ^(nominal|fair)$ ]]; }; then break; fi; sleep 10; done
-  $D cmd set_low_power '{"on":null}' > /dev/null
-  [[ "$s" =~ ^(nominal|fair)$ ]] || { echo "FAIL the phone stayed at thermal state $s for 20 minutes"; fail=1; }; }
+c 00-isolate mic_isolate '{"on":true}'   # this check is not about acoustics: the room stays out of it
 c 00-erase timeline_erase '{}'
 until_state 00-settled 'r["model"]["state"]!="downloading"' 180
 c 00-remove embed_model '{"action":"remove"}'
@@ -65,6 +57,7 @@ ck "$EV/00-remove.json" 'r["model"]["state"]=="notDownloaded" and not r["embedde
 # 1. Network kill from process start, search model missing: the app boots, a turn runs, the download is not attempted.
 $D terminate > /dev/null; $D launch -VolocalOffline 1 > "$EV/01-launch.log" 2>&1
 c 01-ready wait_ready '{"timeout":240}' 260
+c 01-isolate mic_isolate '{"on":true}'   # this check is not about acoustics: the room stays out of it
 c 01-llm llm_config '{"maxTokens":48}'
 c 01-turn timeline_turn '{"text":"Say hello in three words."}' 90
 c 01-state state '{}'
@@ -78,7 +71,7 @@ c 01-erase timeline_erase '{}'
 # 2. Normal boot: the model is fetched in the background after the core models, verified, and loaded in a break.
 $D terminate > /dev/null; $D launch > "$EV/02-launch.log" 2>&1
 c 02-ready wait_ready '{"timeout":240}' 260
-cool
+c 02-isolate mic_isolate '{"on":true}'   # this check is not about acoustics: the room stays out of it
 c 02-llm llm_config '{"maxTokens":48}'
 until_state 02-downloaded 'r["model"]["state"]=="ready"' 180
 ck "$EV/02-downloaded.json" 'r["model"]["state"]=="ready" and r["model"]["downloadAttempts"]==1' "the search model is downloaded in the background after boot (sha256 verified by the downloader)"
@@ -98,11 +91,10 @@ until_state 03-drained 'r["backlog"]==0' 60
 
 # 4. Turns to embed (6000: at about 6 ms a text on this phone, 500 are done before the second turn starts): the same
 # four turns run while the backlog is worked off in the breaks.
-cool
 c 04-seed embed_backlog '{"seed":6000}'
 until_state 04-started "r[\"vectors\"]>$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("result",d)["vectors"])' "$EV/04-seed.json")" 30
 for i in 0 1 2 3; do c 04-reset reset_chat '{}'; c "04-during-$i" timeline_turn "{\"text\":\"${Q[$i]}\"}" 90; [ $i = 0 ] && c 04-mid idle_state '{}'; done
-c 04-wait embed_backlog '{"wait":true,"timeout":900}' 920
+c 04-wait embed_backlog '{"wait":true,"timeout":150}' 160
 ck2 "$EV/04-seed.json" "$EV/04-mid.json" 'a["seeded"]==6000 and b["backlog"]>0 and b["vectors"]>a["vectors"] and b["idle"]["stops"].get("turn",0)>a["idle"]["stops"].get("turn",0)' "the backlog is worked on in the breaks around a turn, and the turn stops the running job"
 ck2 "$EV/04-seed.json" "$EV/04-wait.json" 'b["backlog"]==0 and b["vectors"]>=a["vectors"]+6000 and b["idle"]["maxConcurrent"]==1 and b["job"]["failed"]==0 and b["idle"]["stops"].get("reset",0)>a["idle"]["stops"].get("reset",0)' "all 6000 turns are embedded, one job at a time; Reset chat stopped the running job too"
 python3 -I - "$EV" <<'PY' || fail=1
@@ -155,13 +147,11 @@ c 07-warn embed_model '{"action":"memoryWarning"}'
 ck "$EV/07-warn.json" 'not r["embedder"]["loaded"] and r["model"]["freedByMemoryWarning"] and r["model"]["state"]=="ready"' "a memory warning frees the search model"
 c 07-name memory_search "$NAME"
 ck "$EV/07-name.json" 'r["usedVectors"]==False and "Okonkwo-Hale" in r["hits"][0]["text"]' "search still works right after it (full text)"
-cool
 until_state 07-reloaded 'r["embedder"]["loaded"]' 60
 c 07-para memory_search "$PARA"
 ck "$EV/07-para.json" 'r["usedVectors"] and any("Lisbon" in h["text"] for h in r["hits"])' "the search asked for the model: it is loaded again in the next break and meaning works"
 
 # 8. Low Power Mode pauses idle work; it resumes with its progress.
-cool
 c 08-seed embed_backlog '{"seed":400}'
 c 08-low set_low_power '{"on":true}'
 c 08-paused idle_state '{}'
@@ -185,7 +175,6 @@ ck "$EV/08-wait.json" 'r["backlog"]==0 and not r["idle"]["paused"]' "it resumes 
 
 # 8b. The other stop triggers, each through the real pipeline while the embedding job runs.
 running() { until_state "$1" 'r["idle"]["running"] is not None' 40; }
-cool
 c 08c-seed embed_backlog '{"seed":20000}'
 # a chat model load (a configuration change): the job stops, the search model gives way and comes back in the next break
 running 08c-config0
@@ -193,12 +182,6 @@ c 08c-reload llm_swap '{"models":["default"]}' 240
 until_state 08c-config1 'r["embedder"]["loaded"]' 60
 c 08c-llm0 llm_config '{"maxTokens":300}'
 ck2 "$EV/08c-config0.json" "$EV/08c-config1.json" 'b["idle"]["stops"].get("configuration",0)>a["idle"]["stops"].get("configuration",0) and a["embedder"]["loaded"] and b["embedder"]["loadMs"]!=a["embedder"]["loadMs"] and b["model"]["lastRelease"]=="chat-load"' "a chat model load stops the running job; the search model is freed for it and loaded again afterwards"
-# thermal serious pauses
-running 08c-thermal0
-c 08c-hot set_thermal '{"state":"serious"}'
-c 08c-thermal1 idle_state '{}'
-c 08c-cool set_thermal '{"state":"clear"}'; cool
-ck "$EV/08c-thermal1.json" 'r["idle"]["paused"] and r["idle"]["running"] is None and r["backlog"]>0' "thermal state serious pauses the running job"
 # the tap
 running 08c-input0
 c 08c-tap toggle_listening '{}'
@@ -208,7 +191,6 @@ ck2 "$EV/08c-input0.json" "$EV/08c-input1.json" 'b["idle"]["stops"].get("input",
 # speech starts while nothing plays
 $D put "$(scripts/make-utterance.sh "What colour is the sky on a clear day" --gap-ms 300 --out build/utterances/t02-sky.aiff)" Documents/t02-sky.aiff > /dev/null
 $D put "$(scripts/make-utterance.sh "Stop wait tell me about the moon" --gap-ms 300 --out build/utterances/t02-stop.aiff)" Documents/t02-stop.aiff > /dev/null
-cool
 running 08c-speech0
 c 08c-say inject_audio '{"path":"t02-sky.aiff"}' 60
 c 08c-burst wait_burst '{"timeout":60,"minBurstMs":1300}' 70
@@ -216,7 +198,6 @@ c 08c-speech1 idle_state '{}'
 ck2 "$EV/08c-speech0.json" "$EV/08c-speech1.json" 'b["idle"]["stops"].get("speech",0)>a["idle"]["stops"].get("speech",0)' "speech that starts while nothing plays stops the running job"
 c 08c-quiet0 wait_turn '{"timeout":90}' 100
 # a long reply is synthesised and still playing: the job runs under it, and a confirmed barge-in stops it
-cool nominal
 STORY="The keeper climbed the stairs of the lighthouse as the wind began to rise. Far out at sea a dark line of cloud was moving toward the shore. He trimmed the lamp and checked the oil twice before the light faded. The first rain struck the glass like a handful of thrown gravel. A fishing boat was still out beyond the rocks, small against the waves. He turned the great lens so the beam swept over the water again and again. Hour after hour the storm pushed against the tower and the tower held. Near dawn the boat slipped past the reef and into the quiet harbour. The keeper watched its lantern until it reached the dock. Then he sat down by the window and let the morning come."
 c 08c-reply inject_assistant "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$STORY")"
 until_state 08c-barge0 'r["playing"] and r["idle"]["running"] is not None' 90 || { echo "FAIL no job ran while the synthesised reply was playing"; fail=1; }
@@ -227,7 +208,6 @@ ck2 "$EV/08c-barge0.json" "$EV/08c-barge1.json" 'a["playing"] and a["idle"]["run
 c 08c-quiet wait_turn '{"timeout":60}' 70
 c 08c-llm llm_config '{"maxTokens":48}'
 # the app leaves the foreground: the job stops and the search model is freed; back in front both return
-cool
 c 08c-seed2 embed_backlog '{"seed":5000}'
 running 08c-bg0
 xcrun devicectl device process launch --device "$DEV" --quiet com.apple.Preferences >/dev/null 2>&1 || { echo "FAIL could not background the app"; fail=1; }

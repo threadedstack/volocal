@@ -399,6 +399,8 @@ final class InboxPump: @unchecked Sendable {
     private var runningJobs = 0
     private var task: Task<Void, Never>?
     var pollIntervalMs: UInt64 = 100
+    /// How long an unreadable command file may still be arriving.
+    static let arrivalGrace: TimeInterval = 3
 
     init(inbox: URL, statusURL: URL, seenCapacity: Int = 1024) {
         self.inbox = inbox
@@ -441,13 +443,18 @@ final class InboxPump: @unchecked Sendable {
         guard let files = try? FileManager.default.contentsOfDirectory(at: inbox, includingPropertiesForKeys: nil) else { return }
         for file in files.filter({ $0.pathExtension == "json" }).sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
             let data = try? Data(contentsOf: file)
-            try? FileManager.default.removeItem(at: file)
             guard let data,
                   let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let cmd = obj["cmd"] as? String else {
+                // A file that is still being copied in reads as incomplete JSON: it stays for the next poll. Only one
+                // that has not changed for a while is bad.
+                let modified = (try? file.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+                if let modified, Date().timeIntervalSince(modified) < Self.arrivalGrace { continue }
+                try? FileManager.default.removeItem(at: file)
                 logger.error("[harness] bad command file \(file.lastPathComponent)")
                 continue
             }
+            try? FileManager.default.removeItem(at: file)
             let id = obj["id"] as? String ?? file.deletingPathExtension().lastPathComponent
             let args = obj["args"] as? [String: Any] ?? [:]
             // `devicectl copy to` can report failure after delivering the file, and device.sh then

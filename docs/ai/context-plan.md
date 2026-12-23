@@ -337,7 +337,7 @@ prompt has been built on the side and swapped in.
 ### 4.5 When background work runs
 
 One `IdleWork` scheduler owns it. One job at a time. It is built in T02 (break detection, one job at a time, the
-stop triggers, thermal and Low Power Mode pause) with embedding as its first job; C02 adds the engine jobs and C04
+stop triggers, Low Power Mode pause) with embedding as its first job; C02 adds the engine jobs and C04
 and T05 theirs.
 
 **A break is:** the app is active, the LLM is not generating, TTS has finished synthesising (playback of audio that is
@@ -358,7 +358,7 @@ summaries. While the reply is still playing, 2 to 5 run and prewarm follows when
 - After a confirmed barge-in nothing starts until the interrupting words are recognised (their first partial, or the
   turn), for at most 3 s: playback has stopped by then, and without this the job would run again under the user's voice.
 - Stopped work keeps its progress. Reset and model/persona/context changes discard it.
-- **Thermal serious or critical, or Low Power Mode** (new observer next to `ThermalGovernor`): the running job pauses
+- **Low Power Mode** (new observer next to `ThermalGovernor`): the running job pauses
   at its next boundary and nothing new starts. The bounded read keeps every turn inside the window.
 - **Memory warning:** side sequence, job progress, checkpoints and the embedding model are dropped; everything in
   the timeline store stays. If the cap lowers the context size, the model reloads, the budget is recomputed and the next turn uses the
@@ -602,7 +602,7 @@ model's pass and run time separately.
   filters; neighbour attached; live-window rows excluded; fusion order with a fake embedder; full-text-only when
   no vectors; vector BLOB round trip and cosine scan against a reference; the embedding file never appears as a chat
   model; scheduler with a fake job: runs only in a break, one at a time, stops on each trigger, ignores unconfirmed
-  voice activity during playback, pauses on thermal and Low Power Mode, resumes with progress kept; download
+  voice activity during playback, pauses in Low Power Mode, resumes with progress kept; download
   refused by the gate leaves the state "not downloaded".
 - **On-device validation:** `validation/t02.sh` (serial-audio): the embedding model downloads, verifies and loads
   next to the chat model; time per embedded text and loaded memory recorded; 500 seeded turns embedded in breaks
@@ -701,7 +701,7 @@ model's pass and run time separately.
   side cells hold the built prompt for every row of the 4.1 table.
 - **On-device validation:** `validation/c03.sh` (serial-audio): at each step, history seeded to fill the window plus
   live turns, Automatic recall off for the whole script; a fact planted early and still inside the window is recalled; the window step happens in a break and the
-  next turn reuses it in full; a vision turn at 4096; a full window with jobs paused (thermal serious set by the
+  next turn reuses it in full; a vision turn at 4096; a full window with jobs paused (Low Power Mode set by the
   harness) uses the bounded read and meets its target; memory warning and background return meet theirs; first token
   and first audio per turn against the C01 baseline; footprint within the estimate.
 - **Acceptance:** history used grows with the step as in the table; every turn within the 4.6 targets at every
@@ -772,7 +772,7 @@ model's pass and run time separately.
   C01 measures it and picks, per model, the first of three swap ways that works; the third (a second context on the
   same weights) uses only what the app already relies on.
 - **Full-window numbers are projections** until C01.
-- **Heat and battery:** background work is extra load. It pauses at thermal serious and in Low Power Mode; C04 records
+- **Heat and battery:** background work is extra load. It pauses in Low Power Mode; C04 records
   thermal state over its run.
 - **Memory:** side cells and larger checkpoints can make a large step unavailable on the heavy-KV models
   (Qwen3 1.7B, Llama 3.2 3B); the fit check and badge show that.

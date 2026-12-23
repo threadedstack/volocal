@@ -1,52 +1,51 @@
 {
   "cmd" : "idle_state",
-  "endMs" : 341572602.22987503,
-  "id" : "c179803439112510",
-  "launch" : "20261223-064812-2529",
+  "endMs" : 353803842.40116602,
+  "id" : "c179804662231173",
+  "launch" : "20261223-101837-9ec2",
   "ok" : true,
   "result" : {
-    "backlog" : 19145,
+    "backlog" : 19460,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 12.172937393188477,
+      "lastEmbedMs" : 14.798998832702637,
       "loaded" : true,
-      "loadMs" : 92.411041259765625,
+      "loadMs" : 48.832058906555176,
       "maxTokens" : 512,
-      "meanEmbedMs" : 12.022230776207694,
-      "residentMB" : 1.2,
-      "texts" : 7292,
+      "meanEmbedMs" : 21.310931822623839,
+      "residentMB" : 2.7999999999999998,
+      "texts" : 6977,
       "threads" : 2
     },
-    "footprintMB" : 335.80000000000001,
+    "footprintMB" : 359.5,
     "idle" : {
       "blocker" : null,
       "break" : true,
       "jobs" : [
         "embedding"
       ],
-      "lastStop" : "low-power",
+      "lastStop" : "configuration",
       "maxConcurrent" : 1,
       "paused" : false,
       "pending" : true,
       "running" : "embedding",
       "runs" : {
-        "embedding" : 23
+        "embedding" : 22
       },
       "stops" : {
         "configuration" : 1,
-        "low-power" : 2,
-        "reset" : 2,
-        "synthesising" : 2,
-        "thermal" : 3,
-        "turn" : 2
+        "low-power" : 1,
+        "reset" : 4,
+        "synthesising" : 1,
+        "turn" : 4
       }
     },
     "job" : {
-      "cursor" : 57285,
-      "embedded" : 7276,
+      "cursor" : 56970,
+      "embedded" : 6961,
       "failed" : 0,
-      "stoppedMidText" : 10
+      "stoppedMidText" : 11
     },
     "model" : {
       "downloadAttempts" : 1,
@@ -58,7 +57,7 @@
       "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
       "reserveMB" : 0,
-      "residentMB" : 1.2,
+      "residentMB" : 2.7999999999999998,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -68,7 +67,7 @@
       "lowPower" : false,
       "system" : false
     },
-    "vectors" : 57278
+    "vectors" : 56963
   },
-  "startMs" : 341572275.19687498
+  "startMs" : 353803488.02279103
 }

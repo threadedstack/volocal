@@ -669,6 +669,13 @@ enum HarnessCommands {
             pipeline.debugInjectUtterance(text)
             return "injected"
         }
+        // mic_isolate{on}: the real microphone reaches nothing (no words, no levels); injected audio is the only
+        // input. For checks that are not about acoustics, so speech in the room cannot take part in them.
+        h.register("mic_isolate") { args in
+            let on = (args["on"] as? Bool) ?? true
+            pipeline.sharedAudio.bridge.micIsolated = on
+            return ["isolated": on]
+        }
         // Feeds a WAV/AIFF from the app container (path relative to Documents) into the live
         // STT input stream at real-time pace, as if spoken into the mic. Starts listening if idle.
         h.register("inject_audio") { args in

@@ -69,6 +69,12 @@ final class AudioBridge: @unchecked Sendable {
         didSet { if micMuted != oldValue { clearAccumulator() } }   // never splice stale audio across a mute
     }
 
+    /// DEBUG harness: when true the mic tap also publishes no levels, so the room cannot reach the pipeline at all
+    /// (neither as words nor as a barge-in level) and injected audio is the only input.
+    var micIsolated: Bool = false {
+        didSet { if micIsolated != oldValue { clearAccumulator() } }
+    }
+
     /// Last mic-tap sub-block RMS, tap callback count and last output (TTS) buffer RMS.
     /// Written from the audio thread, read by the DEBUG harness `audio_levels` recorder.
     var inputRMS: Float = 0
@@ -134,9 +140,11 @@ final class AudioBridge: @unchecked Sendable {
         let channels = list.count
         let planar = list[0].mNumberChannels == 1
         if planar, let ch0 = list[0].mData?.assumingMemoryBound(to: Float.self) {
-            publishLevels(ch0, frames: frames, rate: rate, sampleTime: sampleTime, nowSec: nowSec)
+            // Isolated: the room reads as silence, except while injected audio publishes its own levels.
+            if !micIsolated { publishLevels(ch0, frames: frames, rate: rate, sampleTime: sampleTime, nowSec: nowSec) }
+            else if !micMuted { publishLevels(ch0, frames: frames, rate: rate, sampleTime: sampleTime, nowSec: nowSec, silent: true) }
         }
-        guard !micMuted else { return }
+        guard !micMuted, !micIsolated else { return }
         guard planar else {
             if guarded.withLockIfAvailable({ $0.unsupported += 1 }) == nil { lockMisses &+= 1 }
             return
@@ -189,7 +197,7 @@ final class AudioBridge: @unchecked Sendable {
 
     /// Per-sub-block RMS -> levels (input estimator and its peak-hold). Shared by the mic tap and by harness-injected
     /// audio, so the barge-in gate sees the same estimator whichever way audio arrives (A02b).
-    private func publishLevels(_ ch0: UnsafePointer<Float>, frames: Int, rate: Double, sampleTime: Double?, nowSec: Double) {
+    private func publishLevels(_ ch0: UnsafePointer<Float>, frames: Int, rate: Double, sampleTime: Double?, nowSec: Double, silent: Bool = false) {
         let n = AudioLevels.subBlockCount(frames: frames, sampleRate: rate)
         guard n > 0 else { return }
         let per = frames / n
@@ -197,7 +205,7 @@ final class AudioBridge: @unchecked Sendable {
         for i in 0..<n {
             let start = i * per
             let len = i == n - 1 ? frames - start : per
-            let r = AudioLevels.rms(ch0 + start, count: len)
+            let r = silent ? 0 : AudioLevels.rms(ch0 + start, count: len)
             // Each sub-block at its own moment (the buffer ends at `nowSec`), so a long buffer fills every level bucket it spans.
             levels.publishInput(rms: r, sampleTimeSec: base + Double(start) / rate, wallSec: nowSec - Double(frames - start - len) / rate)
             inputRMS = r

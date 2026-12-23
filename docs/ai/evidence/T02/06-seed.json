@@ -1,50 +1,49 @@
 {
   "cmd" : "embed_backlog",
-  "endMs" : 341432910.02537501,
-  "id" : "c17980342435122",
-  "launch" : "20261223-064812-2529",
+  "endMs" : 353765037.824,
+  "id" : "c179804657519959",
+  "launch" : "20261223-101837-9ec2",
   "ok" : true,
   "result" : {
     "backlog" : 0,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 30.597925186157227,
+      "lastEmbedMs" : 29.77299690246582,
       "loaded" : true,
-      "loadMs" : 55.928945541381836,
+      "loadMs" : 34.3170166015625,
       "maxTokens" : 512,
-      "meanEmbedMs" : 12.271610920829691,
-      "residentMB" : 4.4000000000000004,
+      "meanEmbedMs" : 22.859309348591996,
+      "residentMB" : 3.7000000000000002,
       "texts" : 6031,
       "threads" : 2
     },
-    "footprintMB" : 398.10000000000002,
+    "footprintMB" : 397.10000000000002,
     "idle" : {
-      "blocker" : "thermal",
+      "blocker" : null,
       "break" : true,
       "jobs" : [
         "embedding"
       ],
-      "lastStop" : "thermal",
+      "lastStop" : "turn",
       "maxConcurrent" : 1,
-      "paused" : true,
+      "paused" : false,
       "pending" : false,
       "running" : null,
       "runs" : {
-        "embedding" : 16
+        "embedding" : 17
       },
       "stops" : {
-        "reset" : 2,
-        "synthesising" : 2,
-        "thermal" : 2,
-        "turn" : 2
+        "reset" : 4,
+        "synthesising" : 1,
+        "turn" : 4
       }
     },
     "job" : {
       "cursor" : 6030,
       "embedded" : 6022,
       "failed" : 0,
-      "stoppedMidText" : 7
+      "stoppedMidText" : 9
     },
     "model" : {
       "downloadAttempts" : 1,
@@ -56,7 +55,7 @@
       "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
       "reserveMB" : 0,
-      "residentMB" : 4.4000000000000004,
+      "residentMB" : 3.7000000000000002,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -71,5 +70,5 @@
     "vectors" : 56022,
     "waitedMs" : 0
   },
-  "startMs" : 341424306.22395802
+  "startMs" : 353756559.84416598
 }
