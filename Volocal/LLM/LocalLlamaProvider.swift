@@ -867,10 +867,12 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             logger.info("[llm.history] window start=\(windowStart) kept=\(chat.count) of=\(conversation.count) max_turns=\(historyWindow.maxTurns) max_tokens=\(historyWindow.maxTokens)")
         }
         let prefixTokens = prefix == nil ? 0 : await ctx.tokenCount(prefix ?? "")
+        // The tool section the template writes into the system prompt is not part of the persona the fitter counts: reserve it.
+        let toolTokens = tools.isEmpty ? 0 : await ctx.tokenCount(ToolFormats.toolsJSON(tools).joined(separator: "\n")) + 160
         let fit = await ctx.fitPrompt(
             template.fitInput(persona: personaText, protectedSuffix: (tools.isEmpty ? "" : PromptComposer.toolNote) + protectedSuffix, history: chat, thinking: thinking,
                                imageTokens: { imageCosts[$0.id] ?? 258 }, tooling: tooling),
-            maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0) + prefixTokens)
+            maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0) + prefixTokens + toolTokens)
         var rendered: [ChatMessage] = [ChatMessage(role: .system, content: fit.persona + fit.suffix)]
         for t in fit.turns {
             // The turn keeps its role, tool calls and call id; images stay unless the fitter collapsed them to text.
@@ -1081,6 +1083,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
 
     /// What the model would do first on `messages` with `tools` on offer: write a call or the mood tag. Nothing is generated.
     func decideFirstPosition(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec]) async -> ToolPassReport? {
+        lastToolPass = nil
         let s = startStream(messages: messages, params: params, tools: tools, prefix: nil, prefillOnly: false, decideOnly: true)
         do { for try await _ in s {} } catch { return nil }
         return lastToolPass

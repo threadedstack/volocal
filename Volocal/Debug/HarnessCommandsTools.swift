@@ -118,7 +118,13 @@ enum HarnessCommandsTools {
                 default: break
                 }
             }
-            return ["text": out, "calls": calls.map(callJSON), "callText": local.lastToolCallText ?? NSNull(), "pass": passJSON(local.lastToolPass),
+            // The reply opens with a valid mood tag, or (a reply that is a call) with the call itself.
+            var moodOK = false
+            if let r = out.range(of: #"^\[mood:([a-z_]+)(:[1-3])?\]"#, options: .regularExpression) {
+                let name = out[r].dropFirst(6).prefix { $0 != ":" && $0 != "]" }
+                moodOK = Mood.resolveExact(String(name)) != nil
+            }
+            return ["text": out, "moodOK": moodOK, "calls": calls.map(callJSON), "callText": local.lastToolCallText ?? NSNull(), "pass": passJSON(local.lastToolPass),
                     "ttftMs": ttft, "ms": (CFAbsoluteTimeGetCurrent() - t0) * 1000]
         }
 
