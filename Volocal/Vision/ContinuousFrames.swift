@@ -20,7 +20,6 @@ protocol FrameEncoder: AnyObject {
 }
 
 extension LocalLlamaProvider: FrameEncoder {
-    var contextTokens: Int { llamaContext?.contextSize ?? contextParams.nCtx }
     func encodeFrame(_ image: VisionImage) async throws -> (ms: Double, tokens: Int) {
         guard let v = vision else { throw VisionError.notLoaded }
         let before = v.encodeCount
