@@ -65,7 +65,7 @@ enum MemoryEstimator {
     static let fixedOverheadBytes: UInt64 = 14_000_000
     /// V01 placeholder for the vision encoder's compute buffer at the 512 px on-request image (300 MB). V02 measures the real
     /// value on the iPhone (`[vision] encode footprint_delta_mb=`) and replaces this constant with it.
-    static let visionEncoderBufferBytes: UInt64 = 300_000_000
+    static let visionEncoderBufferBytes: UInt64 = 300_000_000   // ONE constant (fit reads it): conservative until set from validation/v02.sh's iPhone V02-encode-footprint.json (Simulator CPU measured ~43 MB, not representative of Metal)
 
     /// Flat non-weight allowance when nothing is known about the architecture (online catalog entries).
     static let coarseOverheadBytes: UInt64 = 400_000_000

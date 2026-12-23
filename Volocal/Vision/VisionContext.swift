@@ -54,13 +54,6 @@ final class PromptChunks: @unchecked Sendable {
     var imageTokens: Int { entries.reduce(0) { $0 + ($1.isImage ? $1.cells : 0) } }
 }
 
-/// Fit constant for the vision encoder's compute buffer (bytes) that V01's `MemoryEstimator` adds on top of the
-/// projector size. ONE LINE TO SET: the orchestrator replaces it with the iPhone's measured first 512 px encode
-/// (`[vision] encode ... footprint_delta_mb=` / `vision_state.firstEncodeFootprintDeltaMB`, emitted by `validation/v02.sh`).
-enum VisionFit {
-    static let encoderBufferBytes: UInt64 = 64 << 20   // PLACEHOLDER until measured on the iPhone
-}
-
 /// The libmtmd context for the loaded model's projector (spec 4H, V02). Owned by `LocalLlamaProvider`, attached
 /// to the `LlamaContext` actor. Tokenizing, encoding, image decode and `free()` are ACTOR-CONFINED: only the
 /// `LlamaContext` actor (or its deinit) calls them, so they never interleave with a generation step and the main

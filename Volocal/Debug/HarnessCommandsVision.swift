@@ -25,7 +25,7 @@ enum HarnessCommandsVision {
     static func state(_ llm: LocalLlamaProvider, pipeline: VoicePipeline) -> [String: Any] {
         var o: [String: Any] = ["loaded": llm.isVisionLoaded, "path": llm.visionPath ?? NSNull(),
                                 "droppedByWarning": llm.visionDroppedByWarning, "pendingImages": pipeline.pendingImages.count,
-                                "marker": MediaMarker.current, "encoderBufferBytesConstant": VisionFit.encoderBufferBytes, "footprintMB": MemoryBudget.mb(MemoryBudget.footprint())]
+                                "marker": MediaMarker.current, "encoderBufferBytesConstant": MemoryEstimator.visionEncoderBufferBytes, "footprintMB": MemoryBudget.mb(MemoryBudget.footprint())]
         if let v = llm.vision {
             o["gpu"] = v.useGPU
             o["mrope"] = v.decodesWithMRoPE

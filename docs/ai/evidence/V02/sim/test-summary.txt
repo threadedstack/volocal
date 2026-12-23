@@ -1,88 +1,88 @@
-TESTS (sim): running 6 changed suite(s) on the Simulator: ChatTemplatesTests GGUFTemplateTests ModelSwapTests PromptFitterTests RemoteVisionTests VisionEngineTests
+TESTS (sim): running 48 changed suite(s) on the Simulator: AudibleHookTests BargeGateTests BlendTests BrainSettingsTests CameraSettingsTests ChatTemplatesTests DownloaderTests ExtrasTests FaceControllerTests FaceHomeTests FaceLayoutTests FaceRenderTests FaceSettingsTests FallbackTests GGUFTemplateTests GGUFValidatorTests HFClientTests HarnessSmokeTests HarnessTests LocalModelStoreTests MemoryEstimatorTests ModelCatalogTests ModelResolverTests ModelSentinelTests ModelSwapTests MoodExpressionTests MoodGalleryTests MoodTagParserTests NetworkGateTests OutputLevelTests PhaseTraceTests PromptFitterTests RemoteDiagnosticsTests RemoteProviderTests RemoteSettingsTests RemoteVisionTests SSEParserTests SegmentTimingTests SettingsShellTests SpeechPriorityTests StageDirectionTests ThermalGovernorTests UIRegistryCompletenessTests UtteranceEndpointerTests VisionEngineTests VisionModelTests VoiceSettingsTests X05MatrixTests
 lint-logging OK
-scan-controls OK: 79 controls, all declared (drawer.mic, drawer.transcript, drawer.metrics, drawer.reset, drawer.settings, drawer.model.retry, face.toggleDrawer, model.retry, onboarding.download, onboarding.retry.\(type.rawValue), brain.back, brain.mode.\(BrainSettingsModel.modeID(m)), brain.models.open, brain.nctx.\(n), face.overlay.transcript, face.overlay.metrics, face.accentHex, settings.face.openGallery, face.idleMotion, face.accent.\(p.id), face.orientation.\(o.rawValue), face.sleep.\(o.id), hf.search, hf.search.go, hf.repo.\(ModelRecord.uiID(m.id)), hf.more, hf.repo.close, hf.download.\(ModelRecord.uiID(f.path)), brain.hf.open, model.select.\(r.uiID), model.delete.\(r.uiID), model.swipe.\(r.uiID), model.download.\(ModelRecord.uiID(e.id)), models.import.sha256, models.import.pick, models.import.cancel, download.resume.\(ModelRecord.uiID(it.id)), download.pause.\(ModelRecord.uiID(it.id)), download.cancel.\(ModelRecord.uiID(it.id)), gallery.playAll, gallery.done, gallery.intensity.\(n), gallery.tile.\(mood.rawValue), persona.save, persona.reset, persona.delete, persona.name, persona.model, persona.temperature, persona.topP, persona.prompt, persona.select.\(p.id.uuidString), persona.duplicate.\(p.id.uuidString), persona.edit.\(p.id.uuidString), persona.models, persona.new, remote.baseURL, remote.serverType, remote.modelName, remote.fetchModels, remote.model.\(i), remote.apiKey, remote.timeout.dec, remote.timeout.inc, remote.test, brain.sampling.seed, brain.sampling.reset, brain.sampling.\(f.key), settings.done, settings.tab.\(tab.rawValue), brain.template.auto, brain.template.\(t.id), brain.thinking, brain.template.preview, voice.speed, voice.eou, voice.preview.\(name), voice.select.\(name), voice.download.\(name))
+scan-controls OK: 84 controls, all declared (drawer.mic, drawer.transcript, drawer.metrics, drawer.reset, drawer.settings, drawer.model.retry, face.toggleDrawer, model.retry, onboarding.download, onboarding.retry.\(type.rawValue), brain.back, brain.mode.\(BrainSettingsModel.modeID(m)), brain.models.open, brain.nctx.\(n), camera.interval, camera.permission.allow, camera.permission.openSettings, camera.mode.\(m.rawValue), camera.position.\(p.rawValue), face.overlay.transcript, face.overlay.metrics, face.accentHex, settings.face.openGallery, face.idleMotion, face.accent.\(p.id), face.orientation.\(o.rawValue), face.sleep.\(o.id), hf.search, hf.search.go, hf.repo.\(ModelRecord.uiID(m.id)), hf.more, hf.repo.close, hf.download.\(ModelRecord.uiID(f.path)), brain.hf.open, model.select.\(r.uiID), model.delete.\(r.uiID), model.swipe.\(r.uiID), model.download.\(ModelRecord.uiID(e.id)), models.import.sha256, models.import.pick, models.import.cancel, download.resume.\(ModelRecord.uiID(it.id)), download.pause.\(ModelRecord.uiID(it.id)), download.cancel.\(ModelRecord.uiID(it.id)), gallery.playAll, gallery.done, gallery.intensity.\(n), gallery.tile.\(mood.rawValue), persona.save, persona.reset, persona.delete, persona.name, persona.model, persona.temperature, persona.topP, persona.prompt, persona.select.\(p.id.uuidString), persona.duplicate.\(p.id.uuidString), persona.edit.\(p.id.uuidString), persona.models, persona.new, remote.baseURL, remote.serverType, remote.modelName, remote.fetchModels, remote.model.\(i), remote.apiKey, remote.timeout.dec, remote.timeout.inc, remote.test, brain.sampling.seed, brain.sampling.reset, brain.sampling.\(f.key), settings.done, settings.tab.\(tab.rawValue), brain.template.auto, brain.template.\(t.id), brain.thinking, brain.template.preview, voice.speed, voice.eou, voice.preview.\(name), voice.select.\(name), voice.download.\(name))
 ready http://100.119.72.125:8091/v1
-{"models":[{"name":"local","model":"local","modified_at":"","size":"","digest":"","type":"model","description":"","tags":[""],"capabilities":["completion","multimodal"],"parameters":"","details":{"parent_model":"","format":"gguf","family":"","families":[""],"parameter_size":"","quantization_level":""}}],"object":"list","data":[{"id":"local","aliases":["local"],"tags":[],"object":"model","architecture":{"input_modalities":["text","image","video"],"output_modalities":["text"]},"created":1797987051,"owned_by":"llamacpp","meta":{"vocab_type":2,"n_vocab":248320,"n_ctx":4096,"n_ctx_train":262144,"n_embd":2048,"n_params":1942653248,"size":1316734208,"ftype":"Q4_K - Small"}}]}
+{"models":[{"name":"local","model":"local","modified_at":"","size":"","digest":"","type":"model","description":"","tags":[""],"capabilities":["completion","multimodal"],"parameters":"","details":{"parent_model":"","format":"gguf","family":"","families":[""],"parameter_size":"","quantization_level":""}}],"object":"list","data":[{"id":"local","aliases":["local"],"tags":[],"object":"model","architecture":{"input_modalities":["text","image","video"],"output_modalities":["text"]},"created":1797987133,"owned_by":"llamacpp","meta":{"vocab_type":2,"n_vocab":248320,"n_ctx":4096,"n_ctx_train":262144,"n_embd":2048,"n_params":1942653248,"size":1316734208,"ftype":"Q4_K - Small"}}]}
 ready http://100.119.72.125:8092/v1
-{"models":[{"name":"local","model":"local","modified_at":"","size":"","digest":"","type":"model","description":"","tags":[""],"capabilities":["completion"],"parameters":"","details":{"parent_model":"","format":"gguf","family":"","families":[""],"parameter_size":"","quantization_level":""}}],"object":"list","data":[{"id":"local","aliases":["local"],"tags":[],"object":"model","architecture":{"input_modalities":["text"],"output_modalities":["text"]},"created":1797987053,"owned_by":"llamacpp","meta":{"vocab_type":2,"n_vocab":248320,"n_ctx":4096,"n_ctx_train":262144,"n_embd":2048,"n_params":1942653248,"size":1316734208,"ftype":"Q4_K - Small"}}]}
-Test Case '-[VolocalTests.ChatTemplatesTests testThinkFilterSplitTagBoundary]' passed (0.001 seconds).
-Test Case '-[VolocalTests.ChatTemplatesTests testThinkFilterUnclosedBlockDiscardedAtEndOfStream]' passed (0.001 seconds).
-	 Executed 29 tests, with 0 failures (0 unexpected) in 0.039 (0.048) seconds
-Test Case '-[VolocalTests.GGUFTemplateTests testBosTokenRendersIntoPromptAndSuppressesTokenizerBos]' passed (0.012 seconds).
-2026-12-22 17:51:06.246416-0700 Volocal[39621:16940758] [tmpl] [tmpl] gguf render failed: Parser error: Unexpected token for primary expression: closeStatement; falling back to preset chatml
-Test Case '-[VolocalTests.GGUFTemplateTests testBrokenTemplateFallsBackToChatMLRender]' passed (0.009 seconds).
-Test Case '-[VolocalTests.GGUFTemplateTests testEnableThinkingKwargIsDerivedAndRouted]' passed (0.002 seconds).
-Test Case '-[VolocalTests.GGUFTemplateTests testFingerprintIsStableAndWhitespaceTrimmed]' passed (0.001 seconds).
-Test Case '-[VolocalTests.GGUFTemplateTests testFitInputFramesForGGUFTemplateMatchPresetOverhead]' passed (0.001 seconds).
-Test Case '-[VolocalTests.GGUFTemplateTests testJinjaChatMLEqualsPresetGolden]' passed (0.001 seconds).
-Test Case '-[VolocalTests.GGUFTemplateTests testMarkerExtraction]' passed (0.001 seconds).
-Test Case '-[VolocalTests.GGUFTemplateTests testMarkerExtractionIncludesPlainTextDelimiters]' passed (0.001 seconds).
-Test Case '-[VolocalTests.GGUFTemplateTests testNormaliseAndFoldSystem]' passed (0.001 seconds).
-Test Case '-[VolocalTests.GGUFTemplateTests testNoTemplateYieldsNoGGUFTemplate]' passed (0.000 seconds).
-Test Case '-[VolocalTests.GGUFTemplateTests testPlainTextDelimitersRuleDependsOnTheModelsOwnTemplate]' passed (0.002 seconds).
-Test Case '-[VolocalTests.GGUFTemplateTests testPrefillWithThinkingOnAppendsAfterGenerationPrompt]' passed (0.001 seconds).
-Test Case '-[VolocalTests.GGUFTemplateTests testRaiseExceptionInTemplateFallsBack]' passed (0.009 seconds).
-Test Case '-[VolocalTests.GGUFTemplateTests testSelectionPrefersJinjaThenFallsBackToPresetThenChatML]' passed (0.002 seconds).
-Test Case '-[VolocalTests.GGUFTemplateTests testSentinelContinuationForGGUFTemplate]' passed (0.001 seconds).
-Test Case '-[VolocalTests.GGUFTemplateTests testSniffPreset]' passed (0.001 seconds).
-Test Case '-[VolocalTests.GGUFTemplateTests testStopWordsIncludeEosAndKnownTurnEnders]' passed (0.001 seconds).
-Test Case '-[VolocalTests.GGUFTemplateTests testStoreKeyIsContainerRelative]' passed (0.000 seconds).
-Test Case '-[VolocalTests.GGUFTemplateTests testStrictAlternationRetriesNormalisedNotChatML]' passed (0.001 seconds).
-Test Case '-[VolocalTests.GGUFTemplateTests testTemplateWithoutKwargHasNoThinkPolicy]' passed (0.001 seconds).
-Test Case '-[VolocalTests.GGUFTemplateTests testUserTextCannotInjectControlTokensIntoGGUFTemplates]' passed (0.001 seconds).
-Test Case '-[VolocalTests.GGUFTemplateTests testVerifyFlagsMarkersThatAreNotSingleTokens]' passed (0.001 seconds).
-	 Executed 22 tests, with 0 failures (0 unexpected) in 0.046 (0.053) seconds
-Test Case '-[VolocalTests.ModelSwapTests testALoadThatNeverReturnsTimesOutAndRevertsToThePreviousModel]' passed (0.363 seconds).
-Test Case '-[VolocalTests.ModelSwapTests testAlreadyBadUntrustedModelIsSkipped]' passed (0.003 seconds).
-Test Case '-[VolocalTests.ModelSwapTests testBootFallsBackToTheDefaultWhenMissingOrTooBig]' passed (0.003 seconds).
-Test Case '-[VolocalTests.ModelSwapTests testBootLoadsThePersistedModelWhenDownloadedAndFitting]' passed (0.003 seconds).
-Test Case '-[VolocalTests.ModelSwapTests testCrashFlagWithAStaleSentinelIsAVerdictAtOnce]' passed (0.008 seconds).
-Test Case '-[VolocalTests.ModelSwapTests testCrashFlagWithoutASentinelDoesNotCondemnAnything]' passed (0.004 seconds).
-Test Case '-[VolocalTests.ModelSwapTests testCrashLogWithOneStaleLaunchMarksAnUntrustedModelBadImmediately]' passed (0.003 seconds).
-Test Case '-[VolocalTests.ModelSwapTests testFailureRevertsToThePreviousModelAndRetryWorks]' passed (0.028 seconds).
-Test Case '-[VolocalTests.ModelSwapTests testLastGoodModelPersistsInSettings]' passed (0.024 seconds).
-Test Case '-[VolocalTests.ModelSwapTests testRapidSelectABCEndsAtCAndNeverTwoResident]' passed (0.088 seconds).
-Test Case '-[VolocalTests.ModelSwapTests testSelectingTheResidentModelIsANoOpUnlessForced]' passed (0.012 seconds).
-Test Case '-[VolocalTests.ModelSwapTests testStaleSentinelOnATrustedModelRetriesItNeverMarksItBad]' passed (0.003 seconds).
-Test Case '-[VolocalTests.ModelSwapTests testTemplateVerdictIsPersistedInTheModelRecord]' passed (0.014 seconds).
-Test Case '-[VolocalTests.ModelSwapTests testThreeInARowLastWins]' passed (0.081 seconds).
-Test Case '-[VolocalTests.ModelSwapTests testUntrustedModelIsTriedOnceMoreThenMarkedBadAndReplacedByTheLastGoodOne]' passed (0.003 seconds).
-Test Case '-[VolocalTests.ModelSwapTests testWontFitAndNotDownloadedAreRejectedWithoutUnloading]' passed (0.003 seconds).
-	 Executed 16 tests, with 0 failures (0 unexpected) in 0.645 (0.650) seconds
-Test Case '-[VolocalTests.PromptFitterTests testDropsOldestHistoryFirstAndKeepsNewest]' passed (0.001 seconds).
-Test Case '-[VolocalTests.PromptFitterTests testFitsUnchangedWhenUnderBudget]' passed (0.001 seconds).
-Test Case '-[VolocalTests.PromptFitterTests testNeverDropsSystemPromptWhenHistoryDropped]' passed (0.001 seconds).
-Test Case '-[VolocalTests.PromptFitterTests testNewestTurnCutFromFrontKeepsTail]' passed (0.001 seconds).
-Test Case '-[VolocalTests.PromptFitterTests testOversizedPersonaTruncatedButSuffixKeptLast]' passed (0.006 seconds).
-Test Case '-[VolocalTests.PromptFitterTests testSuffixLargerThanBudgetIsTruncatedAndFits]' passed (0.001 seconds).
-	 Executed 6 tests, with 0 failures (0 unexpected) in 0.011 (0.013) seconds
-Test Case '-[VolocalTests.RemoteVisionTests testBodyShapeOneImageAndSeveralFrames]' passed (0.157 seconds).
-Test Case '-[VolocalTests.RemoteVisionTests testJPEGIsEncodedOncePerImage]' passed (0.064 seconds).
-Test Case '-[VolocalTests.RemoteVisionTests testLiveRedCircle]' passed (0.827 seconds).
-Test Case '-[VolocalTests.RemoteVisionTests testLiveTwoFramesChange]' passed (1.273 seconds).
-Test Case '-[VolocalTests.RemoteVisionTests testServerWithoutProjectorFallsBackLocalWithImages]' passed (0.046 seconds).
-	 Executed 5 tests, with 0 failures (0 unexpected) in 2.367 (2.368) seconds
+{"models":[{"name":"local","model":"local","modified_at":"","size":"","digest":"","type":"model","description":"","tags":[""],"capabilities":["completion"],"parameters":"","details":{"parent_model":"","format":"gguf","family":"","families":[""],"parameter_size":"","quantization_level":""}}],"object":"list","data":[{"id":"local","aliases":["local"],"tags":[],"object":"model","architecture":{"input_modalities":["text"],"output_modalities":["text"]},"created":1797987135,"owned_by":"llamacpp","meta":{"vocab_type":2,"n_vocab":248320,"n_ctx":4096,"n_ctx_train":262144,"n_embd":2048,"n_params":1942653248,"size":1316734208,"ftype":"Q4_K - Small"}}]}
+Test Case '-[VolocalTests.ThermalGovernorTests testGateSpeechResetsHangoverAndTracksNoiseFloor]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testGateStaysClosedOnNoiseAndSkipsChunks]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testIdleAndSleepyFacePhasesAre15To30FpsAndCappedByLevel]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testNctxIsNeverALever]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testPolicyIsMonotonicAcrossLevels]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testPolicyTableMatchesPlan]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testRealFaceRendererFollowsTheGlowPolicy]' passed (0.040 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testReplyCapOnlyShortensAndLeavesOtherSamplingAlone]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testSleepyAndIdleFaceIntervalsFollowTheThermalCap]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testSystemLevelDrivesPolicyAndForceOverridesIt]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testThermalStateMapping]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testTransitionsAreRecordedOncePerChange]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testVADGateFlagFollowsPolicyAndForce]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testVADGateOnlyAppliesWhileAECIsActive]' passed (0.001 seconds).
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.084 (0.092) seconds
+Test Case '-[VolocalTests.UIRegistryCompletenessTests testManifestIsNonTrivialAndWellFormed]' passed (0.003 seconds).
+Test Case '-[VolocalTests.UIRegistryCompletenessTests testRegistryMatchesManifestBothWays]' passed (26.107 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 26.110 (26.111) seconds
+Test Case '-[VolocalTests.UtteranceEndpointerTests testArmingRule]' passed (0.002 seconds).
+Test Case '-[VolocalTests.UtteranceEndpointerTests testArmingStateFollowsPipelineAndPlayback]' passed (0.001 seconds).
+Test Case '-[VolocalTests.UtteranceEndpointerTests testLongDebounceKeepsPauseInOneUtterance]' passed (0.026 seconds).
+Test Case '-[VolocalTests.UtteranceEndpointerTests testNoSpeechNoEndpoint]' passed (0.005 seconds).
+Test Case '-[VolocalTests.UtteranceEndpointerTests testOneEndpointPerSilenceRunAndNoDoubleAfterModelEou]' passed (0.010 seconds).
+Test Case '-[VolocalTests.UtteranceEndpointerTests testShortDebounceSplitsSixHundredMsPause]' passed (0.028 seconds).
+Test Case '-[VolocalTests.UtteranceEndpointerTests testUnarmedAudioNeverEndsTheTurnButTracksSpeech]' passed (0.004 seconds).
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.077 (0.079) seconds
 Test Case '-[VolocalTests.VisionEngineTests testChatMessageImagesRoundTripAndDecodeLeniently]' passed (0.002 seconds).
 Test Case '-[VolocalTests.VisionEngineTests testCollapsedTurnHasNoMarker]' passed (0.001 seconds).
-Test Case '-[VolocalTests.VisionEngineTests testContinuousVisionContextIsAStep]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testContinuousVisionContextIsAStep]' passed (0.000 seconds).
 Test Case '-[VolocalTests.VisionEngineTests testDivergenceBeforeAtAndAfterAnImage]' passed (0.001 seconds).
 Test Case '-[VolocalTests.VisionEngineTests testEveryPresetRendersOneMarkerPerImageAndNeverFromText]' passed (0.001 seconds).
 Test Case '-[VolocalTests.VisionEngineTests testHashKeepsTextHashesAndSeparatesImages]' passed (0.001 seconds).
-Test Case '-[VolocalTests.VisionEngineTests testHistoryWindowNeverStartsAfterTheNewestImageTurn]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testHistoryWindowNeverStartsAfterTheNewestImageTurn]' passed (0.000 seconds).
 Test Case '-[VolocalTests.VisionEngineTests testImagesCollapseOnlyWhenNothingElseCanGo]' passed (0.001 seconds).
-Test Case '-[VolocalTests.VisionEngineTests testImageTokensAreCounted]' passed (0.001 seconds).
-Test Case '-[VolocalTests.VisionEngineTests testMarkerFormat]' passed (0.000 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testImageTokensAreCounted]' passed (0.000 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testMarkerFormat]' passed (0.001 seconds).
 Test Case '-[VolocalTests.VisionEngineTests testMarkerInTranscriptTextIsNeutralised]' passed (0.001 seconds).
 Test Case '-[VolocalTests.VisionEngineTests testNoImagesRendersExactlyAsBefore]' passed (0.000 seconds).
 Test Case '-[VolocalTests.VisionEngineTests testOlderImagePixelsAreReleased]' passed (0.001 seconds).
 Test Case '-[VolocalTests.VisionEngineTests testOlderImageTurnsCollapseAndNewestKeepsImages]' passed (0.001 seconds).
 Test Case '-[VolocalTests.VisionEngineTests testOlderTurnsDropBeforeTheNewestImageSet]' passed (0.000 seconds).
-Test Case '-[VolocalTests.VisionEngineTests testPositionsAndCellsDiffer]' passed (0.000 seconds).
-Test Case '-[VolocalTests.VisionEngineTests testQwen35JinjaTemplateRendersImageMarkersAndNeutralisesText]' passed (0.008 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testPositionsAndCellsDiffer]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testQwen35JinjaTemplateRendersImageMarkersAndNeutralisesText]' passed (0.007 seconds).
 Test Case '-[VolocalTests.VisionEngineTests testSystemCheckpointHintStopsBeforeTheFirstImage]' passed (0.001 seconds).
 Test Case '-[VolocalTests.VisionEngineTests testTextOnlyFittingIsUnchanged]' passed (0.001 seconds).
-	 Executed 19 tests, with 0 failures (0 unexpected) in 0.021 (0.026) seconds
-	 Executed 97 tests, with 0 failures (0 unexpected) in 3.129 (3.159) seconds
-	 Executed 97 tests, with 0 failures (0 unexpected) in 3.129 (3.160) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.020 (0.025) seconds
+Test Case '-[VolocalTests.VisionModelTests testAnMmprojFileIsNeverAModelWhereverItIs]' passed (0.004 seconds).
+Test Case '-[VolocalTests.VisionModelTests testBundledCatalogPairsTheDefaultQwenEntriesOnly]' passed (0.004 seconds).
+Test Case '-[VolocalTests.VisionModelTests testCancelledModelDoesNotChainItsProjector]' passed (0.331 seconds).
+Test Case '-[VolocalTests.VisionModelTests testCatalogDecodesWithAndWithoutMmproj]' passed (0.002 seconds).
+Test Case '-[VolocalTests.VisionModelTests testClassifyWithVisionUsesTheResolutionsProjectorSize]' passed (0.958 seconds).
+Test Case '-[VolocalTests.VisionModelTests testDeleteCancelsAnInFlightProjectorDownload]' passed (0.009 seconds).
+Test Case '-[VolocalTests.VisionModelTests testDeletingAModelDeletesItsProjectorUnlessAnotherModelUsesIt]' passed (0.011 seconds).
+Test Case '-[VolocalTests.VisionModelTests testDownloadSpecOfAVisionModelCarriesItsProjector]' passed (0.002 seconds).
+Test Case '-[VolocalTests.VisionModelTests testFailedProjectorDownloadShowsFailedAndDownloadProjectorRetriesIt]' passed (0.017 seconds).
+Test Case '-[VolocalTests.VisionModelTests testFitCountsTheProjectorAndEncoderBufferOnlyForVision]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionModelTests testHFDownloadFromTheBrowserCarriesTheDefaultProjector]' passed (0.004 seconds).
+Test Case '-[VolocalTests.VisionModelTests testProjectorDownloadsAfterItsModelAndIsPairedBySha]' passed (0.022 seconds).
+Test Case '-[VolocalTests.VisionModelTests testProjectorFileIsNeverAModelAndPresetsArePaired]' passed (0.004 seconds).
+Test Case '-[VolocalTests.VisionModelTests testProjectorFilenamePattern]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionModelTests testQwen35TwoBPairsWithTheF16ProjectorForEveryQuant]' passed (0.002 seconds).
+Test Case '-[VolocalTests.VisionModelTests testRecordsDecodeWithoutProjectorFields]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionModelTests testRepoWithOneProjectorUsesIt]' passed (0.002 seconds).
+Test Case '-[VolocalTests.VisionModelTests testSeveralProjectorsPickExactThenClosestHigherThenHighest]' passed (0.002 seconds).
+Test Case '-[VolocalTests.VisionModelTests testStatusNotNeededMissingAndDownloading]' passed (0.005 seconds).
+Test Case '-[VolocalTests.VisionModelTests testTextOnlyRepoIsNotVision]' passed (0.001 seconds).
+	 Executed 20 tests, with 0 failures (0 unexpected) in 1.385 (1.390) seconds
+Test Case '-[VolocalTests.VoiceSettingsTests testEouRangeAndDefault]' passed (0.002 seconds).
+Test Case '-[VolocalTests.VoiceSettingsTests testFallbackToDefaultCachedVoiceWhenPersistedIsMissing]' passed (0.000 seconds).
+Test Case '-[VolocalTests.VoiceSettingsTests testOfflineDisablesOnlyVoicesNotOnDisk]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VoiceSettingsTests testOnDiskIsPerVoiceFileAndIgnoresUnknownNames]' passed (0.002 seconds).
+Test Case '-[VolocalTests.VoiceSettingsTests testUnknownVoiceIsRejectedBeforeAnyDownload]' passed (0.003 seconds).
+Test Case '-[VolocalTests.VoiceSettingsTests testV1UnappliedEouDefaultMigratesTo300ButChosenValuesStay]' passed (0.001 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.008 (0.010) seconds
+Test Case '-[VolocalTests.X05MatrixTests testEveryArchitectureRendersItsGolden]' passed (0.027 seconds).
+Test Case '-[VolocalTests.X05MatrixTests testMoodPrefillContinuesTheGenerationPromptOnEveryArchitecture]' passed (0.004 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.031 (0.032) seconds
+	 Executed 487 tests, with 0 failures (0 unexpected) in 98.010 (98.215) seconds
+	 Executed 487 tests, with 0 failures (0 unexpected) in 98.010 (98.216) seconds
 ** TEST SUCCEEDED **
-TESTS (sim): passed+recorded: 6  failed/not-run: none
+TESTS (sim): passed+recorded: 48  failed/not-run: none
