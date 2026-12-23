@@ -379,21 +379,6 @@ final class CameraService: ObservableObject {
         return (img, latest.sequence)
     }
 
-    /// `newestFrame` with the vImage scale/rotate/pack off the main thread (main only reads the slot and the orientation, then
-    /// records the result). A DEBUG fixture is read on main as before.
-    func newestFrameOffMain(maxSide: Int) async -> VisionImage? {
-        #if DEBUG
-        if let f = fixture, let img = f.frame(maxSide: maxSide) { note(img); return img }
-        #endif
-        guard let latest = engine.slot.latest() else { return nil }
-        let converter = self.converter, rotation = Self.rotationAngle(for: interfaceOrientation)
-        let img = await Task.detached(priority: .userInitiated) {
-            converter.convert(latest.buffer, maxSide: maxSide, rotation: rotation, capturedAt: latest.stamp)
-        }.value
-        if let img { note(img) }
-        return img
-    }
-
     private func note(_ img: VisionImage) { lastFrameSize = (img.width, img.height); framesProduced += 1 }
 
     /// Delivers a converted frame to `onFrame` every `intervalMs` (frames the sensor has not refreshed since the last
