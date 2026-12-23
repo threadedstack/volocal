@@ -3,24 +3,35 @@ import Foundation
 // Tool calling (spec 4I): the shared contract. One set of types, one registry and one loop; each model family's
 // native call format plugs in as a `ToolFormat`.
 
-/// A typed argument value.
+/// A typed, JSON-like value. Objects keep their key order (rendered prompts must be byte-stable across
+/// launches, or prompt prefixes and checkpoints never match).
 indirect enum ToolValue: Equatable, Codable, Sendable {
+    case null
     case string(String)
     case int(Int)
     case number(Double)
     case bool(Bool)
     case array([ToolValue])
+    case object([ToolArg])
 
     /// The value as plain text (prompt rendering, logs).
     var text: String {
         switch self {
+        case .null: return "null"
         case .string(let s): return s
         case .int(let i): return String(i)
         case .number(let d): return String(d)
         case .bool(let b): return b ? "true" : "false"
         case .array(let a): return "[" + a.map(\.text).joined(separator: ", ") + "]"
+        case .object(let o): return "{" + o.map { "\($0.key): \($0.value.text)" }.joined(separator: ", ") + "}"
         }
     }
+}
+
+/// One named value, kept in order.
+struct ToolArg: Equatable, Codable, Sendable {
+    var key: String
+    var value: ToolValue
 }
 
 /// One named argument of a tool.
@@ -29,6 +40,7 @@ struct ToolField: Equatable, Codable, Sendable {
         case string, int, number, bool
         case `enum`([String])
         case array(Kind)
+        case object([ToolField])
     }
     var name: String
     var kind: Kind
@@ -53,18 +65,22 @@ struct ToolSpec: Equatable, Codable, Sendable {
     var name: String
     var description: String
     var schema: ToolSchema
+    /// Its results end the tool rounds (e.g. `look`): the spoken reply follows.
+    var final = false
 }
 
 /// One call the model asked for.
 struct ToolCall: Equatable, Codable, Sendable, Identifiable {
     var id: String
     var name: String
-    var args: [String: ToolValue] = [:]
+    /// In the order the model wrote them.
+    var args: [ToolArg] = []
     var body: String?
     init(id: String = "call_" + UUID().uuidString.prefix(8).lowercased(), name: String,
-         args: [String: ToolValue] = [:], body: String? = nil) {
+         args: [ToolArg] = [], body: String? = nil) {
         self.id = id; self.name = name; self.args = args; self.body = body
     }
+    func arg(_ key: String) -> ToolValue? { args.first { $0.key == key }?.value }
 }
 
 /// The outcome of one call.
@@ -80,37 +96,53 @@ struct ToolResult: Equatable, Codable, Sendable {
     var final = false
 }
 
+extension ToolResult {
+    private enum CodingKeys: String, CodingKey { case callID, name, kind, text, images, final }
+    /// Persisted without pixels (about 0.8 MB per image); the live history keeps them while the image is in view.
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(callID, forKey: .callID); try c.encode(name, forKey: .name); try c.encode(kind, forKey: .kind)
+        try c.encodeIfPresent(text, forKey: .text); try c.encode(images.map { $0.withoutPixels() }, forKey: .images)
+        try c.encode(final, forKey: .final)
+    }
+}
+
 /// What a running tool may use.
 struct ToolContext: Sendable {
     /// Takes the newest camera frame (or DEBUG fixture) at the given longest side, naming its source.
     var capture: @Sendable @MainActor (Int) -> (image: VisionImage, source: String)?
     /// Whether app-initiated network use is allowed now (`NetworkGate`).
     var networkAllowed: @Sendable () -> Bool
+    /// A per-conversation scratch directory a tool may read and write (future file/code tools).
+    var workDirectory: URL
     init(capture: @escaping @Sendable @MainActor (Int) -> (image: VisionImage, source: String)? = { _ in nil },
-         networkAllowed: @escaping @Sendable () -> Bool = { true }) {
-        self.capture = capture; self.networkAllowed = networkAllowed
+         networkAllowed: @escaping @Sendable () -> Bool = { true },
+         workDirectory: URL = FileManager.default.temporaryDirectory) {
+        self.capture = capture; self.networkAllowed = networkAllowed; self.workDirectory = workDirectory
     }
 }
 
-@MainActor
-protocol Tool: AnyObject {
+/// A tool. Not tied to the main actor: calls of one step run concurrently, and slow work (network, code)
+/// must never block the UI. A tool needing main-actor state hops there itself (`ToolContext.capture` does).
+/// `run` must be cooperatively cancellable (`Task.isCancelled`): a timeout or barge-in cancels it.
+protocol Tool: AnyObject, Sendable {
     var name: String { get }
     /// One line written for the model.
     var description: String { get }
     var schema: ToolSchema { get }
     /// Whether the tool may be offered right now (e.g. `look`: camera mode `onRequest` and the path can see).
-    var enabled: Bool { get }
+    @MainActor var enabled: Bool { get }
     var sideEffects: Bool { get }
     /// Refused (`refused`, "needs confirmation") until a confirmation step exists.
     var requiresConfirmation: Bool { get }
     var needsNetwork: Bool { get }
-    /// Calls of this tool never run concurrently with each other.
-    var serial: Bool { get }
+    /// Calls whose tools share a non-nil group never run concurrently with each other.
+    var concurrencyGroup: String? { get }
     var timeout: TimeInterval { get }
-    /// Said once when the tool is still running after 1.5 s.
-    var progressUtterance: String? { get }
     /// Largest result text, in characters (trimmed, truncation noted).
     var maxResultChars: Int { get }
+    /// Its results end the tool rounds.
+    var final: Bool { get }
     func run(_ call: ToolCall, context: ToolContext) async -> ToolResult
 }
 
@@ -119,11 +151,11 @@ extension Tool {
     var sideEffects: Bool { false }
     var requiresConfirmation: Bool { false }
     var needsNetwork: Bool { false }
-    var serial: Bool { false }
+    var concurrencyGroup: String? { nil }
     var timeout: TimeInterval { 10 }
-    var progressUtterance: String? { nil }
     var maxResultChars: Int { 1500 }
-    var spec: ToolSpec { ToolSpec(name: name, description: description, schema: schema) }
+    var final: Bool { false }
+    var spec: ToolSpec { ToolSpec(name: name, description: description, schema: schema, final: final) }
 }
 
 /// What a streamed reply parser reports.
@@ -142,32 +174,54 @@ protocol ToolCallStreamParser {
 }
 
 /// A model family's native tool-call format (spec 4I "Formats"). Adding a family = adding one adapter.
+/// Rendering must be byte-stable for equal inputs (prompt prefixes and checkpoints depend on it).
 protocol ToolFormat: Sendable {
-    /// Stable id, logged and stored per model (`qwen35`, `hermes`, `llama3`, `lfm2`, `openai`, `compact`).
+    /// Stable id, logged and stored per model (`qwen35`, `hermes`, `llama3`, `lfm2`, `gemma3`, `openai`, `compact`).
     var id: String { get }
-    /// True when the model's own chat template renders `tools`, assistant `tool_calls` and `tool` messages,
-    /// so the prompt goes through the template; false = this adapter writes the markup itself.
-    var usesTemplate: Bool { get }
-    /// Tool definitions for the system prompt when `usesTemplate` is false (or the template lacks them).
+    /// Most calls the family can make in one step (Llama 3.2 and Gemma 3: 1).
+    var maxParallelCalls: Int { get }
+
+    // Template path: the model's own Jinja template renders tools / calls / results when it supports them.
+    /// True when the template renders `tools`; false = `systemBlock` is added to the system prompt instead.
+    var templateRendersTools: Bool { get }
+    /// True when the template renders assistant `tool_calls`; false = calls go into the content (`renderCalls`).
+    var templateRendersCalls: Bool { get }
+    /// Tool definitions as the template expects them (OpenAI `{type:function,function:{name,description,parameters}}`).
+    func templateTools(_ tools: [ToolSpec]) -> [ToolValue]
+    /// One message as the template expects it (`tool_calls` with `arguments` as an ordered mapping, `tool` role, …).
+    func templateMessage(_ m: ChatMessage) -> ToolValue
+    /// Extra template variables (e.g. Llama 3.2 `tools_in_user_message: false`, so the tools stay in the system
+    /// prompt and the cached prefix survives history sliding).
+    var templateKwargs: [ToolArg] { get }
+
+    // Markup path (families/templates without tool support, and the exact text the model generates).
+    /// Tool definitions for the system prompt when `templateRendersTools` is false.
     func systemBlock(_ tools: [ToolSpec]) -> String
-    /// An assistant step's calls as the family writes them (history and the generation prefix).
+    /// An assistant step's calls exactly as the model writes them (the grammar emits this canonical form).
     func renderCalls(_ calls: [ToolCall]) -> String
     /// One result as the family feeds it back: the role it goes in and its text.
     func renderResult(_ result: ToolResult) -> (role: ChatMessage.Role, text: String)
-    /// Whether a result message can carry images; if not, result images go on the next user-side message.
+    /// Whether a result message can carry images.
     var resultsCarryImages: Bool { get }
-    /// Strings that open a call in this format (the `native` decision watches for them).
-    var callOpeners: [String] { get }
-    /// GBNF constraining one call block, opener included, to valid syntax, the given tools and their schemas.
+    /// Moves result images the family cannot carry onto the next user-side message (as media markers).
+    func place(_ messages: [ChatMessage]) -> [ChatMessage]
+
+    // Generation.
+    /// The text the model writes to start a call (Qwen3.5 `<tool_call>`, LFM2 `<|tool_call_start|>`, Llama `{`).
+    var callOpener: String { get }
+    /// GBNF for one call block (opener included): valid syntax, these tools, their schemas; lazy, triggered by the opener.
     func grammar(_ tools: [ToolSpec]) -> String
-    func makeParser(_ tools: [ToolSpec]) -> any ToolCallStreamParser
+    /// Parser for one streamed reply. With thinking on, reasoning precedes calls and a call inside reasoning ends it.
+    func makeParser(tools: [ToolSpec], thinking: ThinkingMode) -> any ToolCallStreamParser
 }
 
 @MainActor
 final class ToolRegistry {
     static let shared = ToolRegistry()
-    private(set) var tools: [Tool] = []
-    func register(_ t: Tool) { tools.removeAll { $0.name == t.name }; tools.append(t) }
-    func tool(named n: String) -> Tool? { tools.first { $0.name == n } }
-    var enabled: [Tool] { tools.filter { $0.enabled } }
+    private(set) var tools: [any Tool] = []
+    func register(_ t: any Tool) { tools.removeAll { $0.name == t.name }; tools.append(t) }
+    func tool(named n: String) -> (any Tool)? { tools.first { $0.name == n } }
+    var enabled: [any Tool] { tools.filter { $0.enabled } }
+    /// What the model is offered this turn, in registration order (stable prompt text).
+    func enabledSpecs() -> [ToolSpec] { enabled.map(\.spec) }
 }

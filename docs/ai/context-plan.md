@@ -1,6 +1,6 @@
 # Context window, background compaction and memory room: spec and plan
 
-Status: **draft for review** (2026-12-22, rev 5 after four adversarial reviews). Nothing here is implemented. Once approved,
+Status: **draft for review** (2026-12-22, rev 5, adversarial review passed). Nothing here is implemented. Once approved,
 the items move into `docs/ai/plan.md` (track **C**) and the decisions into `docs/ai/initial-spec.md`.
 
 ## 1. What was asked
@@ -220,7 +220,8 @@ next break from where it stopped**.
 **Compaction step.** When recent turns pass the trigger (default 75% of H), the assembler computes the next prompt:
 system block with the notes for everything older than the protected tail, then the tail. The tail taken at the start
 of the build is the newest whole exchanges within `50% of C − (1 − trigger) × H` (default: 500 tokens at 2048, 1114 at
-4096, 2208 at 8192; never less than the newest exchange), so that with the turns that arrive during the build the
+4096, 2208 at 8192; never less than the newest exchange, which is cut from its front as
+`PromptFitter` does today if it alone is longer than 50% of C), so that with the turns that arrive during the build the
 swapped prompt holds at most 50% of C of turns and always fits the side cells. It is read
 into the side sequence over as many breaks as it takes, then swapped in. Turns keep running on the old prompt, with
 full reuse, until the swap; the 25% of H above the trigger is the room they use meanwhile (333 tokens at 2048, 743 at
@@ -309,7 +310,8 @@ today's build at 2048, measured in C01 with the current system prompt.
 | First turn after returning from background | model reload + the row above | same |
 
 A step is **recommended** for a model when it fits memory (side cells and checkpoints included) and meets these
-targets, the interrupt row included (a step where no swap way meets it is not recommended): C01 supplies the numbers
+targets, the interrupt row included (a step where no swap way meets it is not recommended; if chosen anyway it uses the fastest
+measured way and the badge says replies can start later): C01 supplies the numbers
 and C03 enforces them. The default for each model is its largest recommended step.
 C04 then proves recall and the mood tag at that default; a failure there is fixed in the app (4.3), the step is not
 demoted. Other steps stay selectable with a badge saying why (memory, slower first reply).
@@ -371,7 +373,8 @@ per invocation and record each model's pass and run time separately.
   unconfirmed voice activity during playback, pauses on thermal and Low Power Mode, resumes with progress kept;
   prewarm waits for a final reply; build restarts from the last matching point when history changes.
 - **On-device validation:** `validation/c02.sh` (serial-audio), on Qwen3.5, one plain-KV model and a thinking-mode
-  model, at today's 600-token window:
+  model, at today's 600-token window (a build is started by the existing window move and by `compact_now`-style
+  harness command `side_build`):
   - after a prewarm, `reused == promptTokens − new user tokens`;
   - a turn injected during side prefill and during side decode meets the interrupt target, sequence 0 is reused in
     full, and the job later finishes from its saved progress;

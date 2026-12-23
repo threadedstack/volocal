@@ -13,7 +13,7 @@ final class FakeRemote: RoutableRemote {
     var prewarmResult = true
     func prewarm() async -> Bool { prewarms += 1; return prewarmResult }
     func cancel() { cancelled += 1 }
-    func streamResponse(messages: [ChatMessage], params: SamplingParams) -> AsyncThrowingStream<LLMEvent, Error> {
+    func streamResponse(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec]) -> AsyncThrowingStream<LLMEvent, Error> {
         requests += 1
         let steps = script
         return AsyncThrowingStream { c in
@@ -48,7 +48,7 @@ final class FakeLocal: RoutableLocal {
     func cancelWarm() { warmCancels += 1 }
     func finishWarm() async {}
     func warm(messages: [ChatMessage], params: SamplingParams, prefix: String?) { warms.append(prefix) }
-    func streamResponse(messages: [ChatMessage], params: SamplingParams) -> AsyncThrowingStream<LLMEvent, Error> {
+    func streamResponse(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec]) -> AsyncThrowingStream<LLMEvent, Error> {
         fresh += 1
         return stream()
     }

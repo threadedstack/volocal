@@ -150,7 +150,7 @@ final class LLMRouter: LLMBackend {
 
     // MARK: LLMBackend
 
-    func streamResponse(messages: [ChatMessage], params: SamplingParams) -> AsyncThrowingStream<LLMEvent, Error> {
+    func streamResponse(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec]) -> AsyncThrowingStream<LLMEvent, Error> {
         supersede()
         runSeq += 1
         let m = mode()

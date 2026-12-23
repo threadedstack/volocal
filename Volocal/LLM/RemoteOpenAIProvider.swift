@@ -156,7 +156,7 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     /// Idle timeout per packet (seconds); tests shorten it.
     var requestTimeout: TimeInterval = 30
 
-    func streamResponse(messages: [ChatMessage], params: SamplingParams) -> AsyncThrowingStream<LLMEvent, Error> {
+    func streamResponse(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec]) -> AsyncThrowingStream<LLMEvent, Error> {
         cancelActive(log: false)
         seq += 1
         requestCount += 1

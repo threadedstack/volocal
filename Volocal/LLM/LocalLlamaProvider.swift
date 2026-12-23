@@ -653,7 +653,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// Generate a reply to `messages` (the latest user message last).
     /// A new call supersedes the previous one: the old stream is aborted and finishes without
     /// yielding another token, and the new stream only ever contains its own tokens.
-    func streamResponse(messages: [ChatMessage], params: SamplingParams) -> AsyncThrowingStream<LLMEvent, Error> {
+    func streamResponse(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec]) -> AsyncThrowingStream<LLMEvent, Error> {
         startStream(messages: messages, params: params, prefix: nil, prefillOnly: false)
     }
 
