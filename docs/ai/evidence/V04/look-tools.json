@@ -1,0 +1,86 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 376530140.51200002,
+  "id" : "c179806934916770",
+  "launch" : "20261223-163829-f2ae",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 1,
+    "enabled" : [
+      "look"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "what color is the thing i'm holding"
+      },
+      {
+        "calls" : [
+          "look"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_cc8fa5da",
+          "final" : true,
+          "images" : 1,
+          "kind" : "ok",
+          "name" : "look",
+          "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
+        },
+        "role" : "tool",
+        "text" : "look -> ok"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "It looks like a giant red circle floating in space, but I don't know exactly what you're holding!"
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : null,
+    "lastSteps" : [
+      {
+        "calls" : [
+          "look"
+        ],
+        "results" : [
+          {
+            "callID" : "call_cc8fa5da",
+            "final" : true,
+            "images" : 1,
+            "kind" : "ok",
+            "name" : "look",
+            "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
+          }
+        ]
+      }
+    ],
+    "lookActive" : true,
+    "registered" : [
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 1,
+    "toolTurns" : 1
+  },
+  "startMs" : 376530129.96537501
+}

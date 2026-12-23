@@ -1,0 +1,133 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 376669179.769916,
+  "id" : "c17980694882723",
+  "launch" : "20261223-163829-f2ae",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 6,
+    "enabled" : [
+      "slow_echo",
+      "look"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "Call slow_echo."
+      },
+      {
+        "calls" : [
+          "slow_echo"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_9da31217",
+          "final" : false,
+          "images" : 0,
+          "kind" : "timeout",
+          "name" : "slow_echo",
+          "text" : "timed out after 2 s"
+        },
+        "role" : "tool",
+        "text" : "slow_echo -> timeout: timed out after 2 s"
+      },
+      {
+        "calls" : [
+          "slow_echo"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "<‍tool_call>\n<function=slow_echo>\n<\/function>\n<‍\/tool_call>"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_99d4639e",
+          "final" : false,
+          "images" : 0,
+          "kind" : "timeout",
+          "name" : "slow_echo",
+          "text" : "timed out after 2 s"
+        },
+        "role" : "tool",
+        "text" : "slow_echo -> timeout: timed out after 2 s"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "<‍tool_call>\n<function=slow_echo>\n<\/function>\n<‍\/tool_call>"
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : {
+      "calls" : 0,
+      "firstTop" : "[m",
+      "firstWasCall" : false,
+      "format" : "qwen35",
+      "grammarArmed" : true,
+      "grammarTriggered" : false,
+      "pOpener" : 0.00067490263609215617
+    },
+    "lastSteps" : [
+      {
+        "calls" : [
+          "slow_echo"
+        ],
+        "results" : [
+          {
+            "callID" : "call_9da31217",
+            "final" : false,
+            "images" : 0,
+            "kind" : "timeout",
+            "name" : "slow_echo",
+            "text" : "timed out after 2 s"
+          }
+        ]
+      },
+      {
+        "calls" : [
+          "slow_echo"
+        ],
+        "results" : [
+          {
+            "callID" : "call_99d4639e",
+            "final" : false,
+            "images" : 0,
+            "kind" : "timeout",
+            "name" : "slow_echo",
+            "text" : "timed out after 2 s"
+          }
+        ]
+      }
+    ],
+    "lookActive" : true,
+    "registered" : [
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 5,
+    "toolTurns" : 5
+  },
+  "startMs" : 376669169.10433298
+}

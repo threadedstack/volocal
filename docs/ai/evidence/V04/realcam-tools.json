@@ -1,0 +1,86 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 376577726.25270802,
+  "id" : "c179806939631793",
+  "launch" : "20261223-163829-f2ae",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 2,
+    "enabled" : [
+      "look"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "what do you see"
+      },
+      {
+        "calls" : [
+          "look"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_bbfc1d46",
+          "final" : true,
+          "images" : 1,
+          "kind" : "ok",
+          "name" : "look",
+          "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
+        },
+        "role" : "tool",
+        "text" : "look -> ok"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "I'm just looking around the room for anything interesting."
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : null,
+    "lastSteps" : [
+      {
+        "calls" : [
+          "look"
+        ],
+        "results" : [
+          {
+            "callID" : "call_bbfc1d46",
+            "final" : true,
+            "images" : 1,
+            "kind" : "ok",
+            "name" : "look",
+            "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
+          }
+        ]
+      }
+    ],
+    "lookActive" : true,
+    "registered" : [
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 2,
+    "toolTurns" : 2
+  },
+  "startMs" : 376577717.339625
+}

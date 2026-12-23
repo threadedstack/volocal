@@ -627,6 +627,7 @@ actor LlamaContext {
                         stub: String? = nil, opener: String? = nil) throws -> PrefillStats {
         guard let context else { throw LlamaContextError.contextCreationFailed }
         storedDecision = nil
+        forcedToken = nil
         openerToken = opener.flatMap { Self.tokenize(vocab, $0, addSpecial: false).first }
         generationID &+= 1
         let id = generationID
@@ -1163,7 +1164,6 @@ actor LlamaContext {
         triggerToken = nil
         triggerBytes = []; triggerBuffer = []
         specialRender = []
-        forcedToken = nil
     }
 
     /// The grammar is armed, and whether a call opener started it.
