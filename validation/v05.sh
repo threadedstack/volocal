@@ -151,10 +151,11 @@ fi
 
 
 # --- 2. conversation: red then blue
-c 30-source camera_source '{"files":["red-circle.png","blue-square.png"],"cycleMs":2000}'
+# the colour changes every 1.5 intervals (never a divisor of the interval, or every sample would land on the same colour)
+c 30-source camera_source "{\"files\":[\"red-circle.png\",\"blue-square.png\"],\"cycleMs\":$((CHOSEN * 3 / 2))}"
 c 31-reset reset_chat '{}'
 c 32-set camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$CHOSEN}" 240
-sleep 4
+sleep 11   # the 10 s window holds only fixture frames (the sensor frames of the speech step have aged out)
 turn 33-turn "What changed in front of you? Name the colors." V05-turn
 c 34-stats frame_stats '{"seconds":1}' 10
 ck "$EV/34-stats.json" 'r["lastTurnFrames"]>=2' "turn carried >= 2 frames"

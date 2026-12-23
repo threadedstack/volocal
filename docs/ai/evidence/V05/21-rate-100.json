@@ -1,31 +1,41 @@
 {
   "cmd" : "frame_stats",
-  "endMs" : 315435981.76099998,
-  "id" : "c17980082473760",
-  "launch" : "20261222-234006-da5b",
+  "endMs" : 315925031.94774997,
+  "id" : "c179800873616892",
+  "launch" : "20261222-234738-114f",
   "ok" : true,
   "result" : {
     "active" : true,
-    "captured" : 81,
-    "capturedPerSec" : 10.125,
+    "captured" : 80,
+    "capturedPerSec" : 10,
     "contextTokens" : 4096,
     "dropped" : 76,
     "droppedPerSec" : 9.5,
-    "encoded" : 5,
-    "encodedPerSec" : 0.625,
-    "encodeMsP50" : 1442.1600103378296,
-    "encodeMsP95" : 1860.3869676589966,
+    "encoded" : 4,
+    "encodedPerSec" : 0.5,
+    "encodeMsP50" : 1528.188943862915,
+    "encodeMsP95" : 4530.1010608673096,
     "failed" : 0,
     "intervalMs" : 100,
     "lastTurnFrames" : 3,
     "lastTurnTokens" : 582,
-    "lastTurnTtftMs" : 10534.543991088867,
+    "lastTurnTtftMs" : 12492.685079574585,
     "llmMode" : "localOnly",
     "perSecond" : [
       {
         "captured" : 10,
-        "dropped" : 9,
+        "dropped" : 10,
+        "encoded" : 0
+      },
+      {
+        "captured" : 10,
+        "dropped" : 10,
         "encoded" : 1
+      },
+      {
+        "captured" : 10,
+        "dropped" : 9,
+        "encoded" : 0
       },
       {
         "captured" : 10,
@@ -38,8 +48,8 @@
         "encoded" : 1
       },
       {
-        "captured" : 11,
-        "dropped" : 10,
+        "captured" : 10,
+        "dropped" : 9,
         "encoded" : 1
       },
       {
@@ -51,24 +61,14 @@
         "captured" : 10,
         "dropped" : 9,
         "encoded" : 1
-      },
-      {
-        "captured" : 10,
-        "dropped" : 9,
-        "encoded" : 1
-      },
-      {
-        "captured" : 10,
-        "dropped" : 10,
-        "encoded" : 0
       }
     ],
     "seconds" : 8,
-    "sensorFps" : 24.042089042161422,
+    "sensorFps" : 24.020005783079377,
     "source" : "sensor",
     "thermal" : 2,
     "tokensPerFrame" : 194,
     "windowFrames" : 60
   },
-  "startMs" : 315427950.36887503
+  "startMs" : 315917019.01029098
 }
