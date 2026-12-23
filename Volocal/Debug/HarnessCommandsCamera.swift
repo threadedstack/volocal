@@ -34,9 +34,7 @@ enum HarnessCommandsCamera {
                 if let v = args[arg] { try store.set(key: key, value: v) }
             }
             let settled = await cam.waitUntilSettled(timeoutMs: (args["timeoutMs"] as? Int) ?? 6000)
-            // Continuous mode also switches the model to its 4096 context (a reload): the command returns when that is done.
-            let ready = await pipeline.continuousFrames.waitReady(timeoutMs: (args["readyTimeoutMs"] as? Int) ?? 180_000)
-            var d = state(); d["settled"] = settled; d["continuousReady"] = ready
+            var d = state(); d["settled"] = settled
             return d
         }
         h.register("camera_state") { _ in state() }

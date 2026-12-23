@@ -110,14 +110,6 @@ final class ContinuousFrames {
         if !want { logger.info("[vision] continuous off") }
     }
 
-    /// Waits until the current switch of the mode has finished (frames flowing);
-    /// true when it did within `timeoutMs`. Immediately true when continuous mode is off.
-    func waitReady(timeoutMs: Int) async -> Bool {
-        let deadline = ProcessInfo.processInfo.systemUptime + Double(timeoutMs) / 1000
-        while active, !ready, ProcessInfo.processInfo.systemUptime < deadline { try? await Task.sleep(for: .milliseconds(100)) }
-        return !active || ready
-    }
-
     private func startDelivery() {
         guard active, foreground else { return }
         camera.startFrames(intervalMs: intervalMs, maxSide: VisionImageSize.frame)

@@ -1,42 +1,36 @@
 {
   "cmd" : "set_thermal",
-  "endMs" : 371459014.04012501,
-  "id" : "c179806427810576",
-  "launch" : "20261223-151647-06ef",
+  "endMs" : 372102869.97395802,
+  "id" : "c17980649219511",
+  "launch" : "20261223-152714-ae15",
   "ok" : true,
   "result" : {
     "enabled" : true,
-    "faceFPS" : 30,
-    "faceFPSIdle" : 24,
+    "faceFPS" : 20,
+    "faceFPSIdle" : 20,
     "faceFPSSleepy" : 15,
     "faceIdle" : false,
     "forced" : null,
     "glow" : "simplified",
-    "interTurnCooldownMs" : 0,
-    "llmThreads" : null,
-    "maxTokensCap" : null,
-    "nctx" : 47872,
+    "interTurnCooldownMs" : 1500,
+    "llmThreads" : 1,
+    "maxTokensCap" : 96,
+    "nctx" : 13056,
     "nctxChanged" : false,
-    "serializeTTSAndLLM" : false,
-    "showGlyph" : false,
-    "state" : "fair",
-    "systemState" : "fair",
+    "serializeTTSAndLLM" : true,
+    "showGlyph" : true,
+    "state" : "serious",
+    "systemState" : "serious",
     "transitions" : [
       {
-        "atMs" : 371388188.39912498,
-        "fps" : 60,
+        "atMs" : 372014662.38558298,
+        "fps" : 20,
         "source" : "init",
-        "state" : "nominal"
-      },
-      {
-        "atMs" : 371434532.14420801,
-        "fps" : 30,
-        "source" : "system",
-        "state" : "fair"
+        "state" : "serious"
       }
     ],
-    "vadGateActive" : false,
-    "vadGateSTT" : false
+    "vadGateActive" : true,
+    "vadGateSTT" : true
   },
-  "startMs" : 371459013.02625
+  "startMs" : 372102868.36154097
 }
