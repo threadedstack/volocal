@@ -116,6 +116,9 @@ enum ASRLoop {
 /// Those utterances end exactly as before the silence rule existed, on the model's own EOU, so the A02b barge-in gate
 /// and EchoGuard see the same text boundaries.
 struct SilenceArmingRule {
+    /// Whether the silence rule must treat an utterance as "began during speech" (never silence-ended). A voice the level
+    /// gate already confirmed as a barge-in is the user's, so it is not.
+    static func startedDuringSpeech(_ during: Bool, bargeConfirmed: Bool) -> Bool { during && !bargeConfirmed }
     static func armed(listening: Bool, playbackActive: Bool, msSincePlaybackEnd: Double?, utteranceStartedDuringSpeech: Bool,
                       tailMs: Double = EchoGuard.tailMs) -> Bool {
         guard listening, !playbackActive, !utteranceStartedDuringSpeech else { return false }
