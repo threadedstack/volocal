@@ -3,7 +3,8 @@
 # while listening -> captured/encoded/dropped per second + encode ms, then one turn per interval -> frames delivered + ttft; the
 # smallest interval with no drops is the default written into the spec. (2) conversation: red then blue fixture frames, "what changed in
 # front of you?" -> frames >= 2 and a reply naming red and blue. (3) speech: one long reply spoken while capture runs -> inter-segment gap
-# p95 <= 150 ms and no starvation. Evidence -> docs/ai/evidence/V05/ (V05/sim/ with VOLOCAL_TARGET=sim: development proof, CPU rates, fixture frames).
+# p95 <= 150 ms and no starvation. The script never edits sources (that would change fingerprints mid-run): the measured default interval and the
+# spec table are written to V05-rates.json (device) and applied to CameraSettings.defaultIntervalMs / spec 4H afterwards. Evidence -> docs/ai/evidence/V05/ (V05/sim/ with VOLOCAL_TARGET=sim: development proof, CPU rates, fixture frames).
 # covers: Volocal/Vision Volocal/Pipeline/VoicePipeline.swift Volocal/Pipeline/SpeechPriority.swift Volocal/LLM/LocalLlamaProvider.swift
 # covers: Volocal/Debug/HarnessCommandsCamera.swift Volocal/Settings/CameraSettingsView.swift Volocal/App/SettingsStore.swift
 # serial-audio
@@ -30,7 +31,7 @@ turn() {
   if [ $SIM = 1 ]; then $D cmd frame_turn "{\"text\":\"$2\",\"maxTokens\":40}" 400 > "$EV/$3.json" 2>&1 || { echo "FAIL turn $1"; fail=1; }
   else
     local aiff; aiff="$(scripts/make-utterance.sh "$2" --gap-ms 300 --out "build/utterances/v05-$1.aiff")"
-    $D push "$aiff" "Documents/harness/$(basename "$aiff")" > /dev/null || { echo "FAIL push $1"; fail=1; }
+    $D push "$aiff" "Documents/$(basename "$aiff")" > /dev/null || { echo "FAIL push $1"; fail=1; }
     c "$1" inject_audio "{\"path\":\"$(basename "$aiff")\"}" 120
     $D cmd wait_turn '{"timeout":300}' 320 > "$EV/$3.json" 2>&1 || { echo "FAIL turn $1"; fail=1; }
   fi
@@ -95,13 +96,8 @@ if src=="sensor":
     t="| interval ms | capture fps | encoded fps | drops/s | encode ms p50 | encode ms p95 | frames/turn | ttft ms |\n|---|---|---|---|---|---|---|---|\n"
     t+="\n".join(f"| {x['intervalMs']} | {x['captureFps']} | {x['encodedFps']} | {x['dropsPerSec']} | {x['encodeMsP50']} | {x['encodeMsP95']} | {x['turnFrames']} | {x['ttftMs']} |" for x in rows)
     t+=f"\n\nDefault interval: {doc['defaultIntervalMs']} ms ({doc['defaultReason']})."
-    sp=open("docs/ai/initial-spec.md").read()
-    sp=re.sub(r"<!-- V05-rates:begin -->.*?<!-- V05-rates:end -->","<!-- V05-rates:begin -->\n"+t+"\n<!-- V05-rates:end -->",sp,flags=re.S)
-    sp=re.sub(r"(\(setting `intervalMs`, 50–5000, default )[^)]*\)",lambda m:m.group(1)+str(doc["defaultIntervalMs"])+" ms)",sp)
-    open("docs/ai/initial-spec.md","w").write(sp)
-    st=open("Volocal/App/SettingsStore.swift").read()
-    st=re.sub(r"static let defaultIntervalMs = \d+",f"static let defaultIntervalMs = {doc['defaultIntervalMs']}",st)
-    open("Volocal/App/SettingsStore.swift","w").write(st)
+    doc["table"]=t
+    json.dump(doc,open(f"{ev}/V05-rates.json","w"),indent=1)
 sys.exit(1 if bad and src=='sensor' else 0)
 PY
 CHOSEN=$(python3 -I -c "import json;print(json.load(open('$EV/V05-rates.json'))['defaultIntervalMs'] or 1000)")

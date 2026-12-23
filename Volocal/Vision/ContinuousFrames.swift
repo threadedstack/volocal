@@ -50,6 +50,9 @@ final class ContinuousFrames {
     private var loop: Task<Void, Never>?
     private var transition: Task<Void, Never>?
     private var foreground = true
+    /// Whether the local context is the larger continuous-mode one, as last switched; `ready`: the current transition finished.
+    private var ctxContinuous = false
+    private var ready = false
     private var generation = 0
     private var lastReplyEnd: TimeInterval = 0
     /// Set when a turn took its frames, until its generation starts: the encoder stays out of the way of the prefill.
@@ -73,8 +76,8 @@ final class ContinuousFrames {
     func apply(_ settings: CameraSettings) {
         let want = settings.mode == .continuous
         guard want != active || (want && settings.intervalMs != intervalMs) else { return }
-        let wasActive = active
         active = want
+        ready = false
         intervalMs = settings.intervalMs
         generation += 1
         let gen = generation
@@ -88,10 +91,13 @@ final class ContinuousFrames {
             await previous?.value
             guard let self, gen == self.generation else { return }
             // n_ctx follows the mode (a vision session in continuous mode needs 4096); the reload waits for idle.
-            if want != wasActive, self.local.visionPath != nil {
-                do { try await self.local.setVisionContinuous(want) } catch { logger.error("[vision] n_ctx switch failed: \(error.localizedDescription)") }
+            // The decision is against the context actually loaded, so a superseded transition never skips a needed reload.
+            if want != self.ctxContinuous, self.local.visionPath != nil {
+                do { try await self.local.setVisionContinuous(want); self.ctxContinuous = want }
+                catch { logger.error("[vision] n_ctx switch failed: \(error.localizedDescription)") }
             }
             guard gen == self.generation, want else { return }
+            self.ready = true
             self.camera.onFrame = { [weak self] in self?.received($0) }
             self.startDelivery()
             logger.info("[vision] continuous on intervalMs=\(interval) llm=\(self.llmMode().rawValue)")
@@ -108,7 +114,7 @@ final class ContinuousFrames {
     func setForeground(_ on: Bool) {
         guard foreground != on else { return }
         foreground = on
-        if on { if transition != nil { startDelivery() } } else { camera.stopFrames(); pending = nil }
+        if on { if ready || transition == nil { startDelivery() } } else { camera.stopFrames(); pending = nil }
     }
 
     private func observeScene() {

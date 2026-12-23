@@ -14,7 +14,12 @@ private final class FakeEncoder: FrameEncoder {
         encoded.append(image.id)
         return (5, 64)
     }
-    func setVisionContinuous(_ on: Bool) async throws {}
+    var reloadDelayMs = 0
+    private(set) var contextContinuous = false
+    func setVisionContinuous(_ on: Bool) async throws {
+        if reloadDelayMs > 0 { try? await Task.sleep(for: .milliseconds(reloadDelayMs)) }
+        contextContinuous = on
+    }
 }
 
 // target: sim
@@ -71,23 +76,37 @@ final class ContinuousFramesTests: XCTestCase {
     }
 
     func testEveryFrameOfTheWindowStaysACacheHit() {
-        // 120 frames of 64 tokens x 2048 floats each (the Qwen3.5 2B projector) must all be resident, within the byte bound.
-        var cache = BoundedCache<Int>(maxCount: VisionContext.cacheMaxCount, maxBytes: VisionContext.cacheMaxBytes) { $0 }
-        var w = FrameWindow()
-        let frameBytes = 64 * 2048 * MemoryLayout<Float>.size
-        for i in 0..<FrameWindow.maxFrames {
-            let f = VisionImage(width: 1, height: 1, rgb: Data([1, 2, 3]), capturedAt: 100 + Double(i) * 0.05)
-            w.add(f, now: 106)
-            cache.set(f.id.uuidString, frameBytes)
+        // 120 frames of 64 tokens must all be resident at any embedding width (2048 on the 2B, 4096 on larger projectors).
+        for nEmbd in [2048, 4096] {
+            var cache = BoundedCache<Int>(maxCount: VisionContext.cacheMaxCount, maxBytes: VisionContext.cacheMaxBytes(nEmbd: nEmbd)) { $0 }
+            var w = FrameWindow()
+            let frameBytes = 64 * nEmbd * MemoryLayout<Float>.size
+            for i in 0..<FrameWindow.maxFrames {
+                let f = VisionImage(width: 1, height: 1, rgb: Data([1, 2, 3]), capturedAt: 100 + Double(i) * 0.05)
+                w.add(f, now: 106)
+                cache.set(f.id.uuidString, frameBytes)
+            }
+            XCTAssertEqual(cache.count, FrameWindow.maxFrames, "n_embd \(nEmbd): the whole window stays resident")
+            for f in w.select(since: 0, now: 106, tokensPerFrame: 66) { XCTAssertNotNil(cache[f.id.uuidString], "selected frame must be cached") }
         }
-        XCTAssertLessThanOrEqual(cache.bytes, VisionContext.cacheMaxBytes)
-        XCTAssertLessThan(Double(cache.bytes) / 1_048_576, 90)
-        let selected = w.select(since: 0, now: 106, tokensPerFrame: 66)
-        XCTAssertEqual(selected.count, 15)
-        for f in selected { XCTAssertNotNil(cache[f.id.uuidString], "selected frame must be cached") }
         // Past the bound the oldest goes first.
+        let frameBytes = 64 * 2048 * MemoryLayout<Float>.size
         var small = BoundedCache<Int>(maxCount: 128, maxBytes: 3 * frameBytes) { $0 }
         for i in 0..<5 { small.set("k\(i)", frameBytes) }
         XCTAssertNil(small["k0"]); XCTAssertNotNil(small["k4"]); XCTAssertEqual(small.count, 3)
+    }
+
+    func testModeOnThenIntervalChangeStillReloadsTheContext() async {
+        let enc = FakeEncoder(); enc.reloadDelayMs = 80
+        let cf = ContinuousFrames(local: enc, camera: CameraService(observeSystem: false), llmMode: { .localOnly }, speechBusy: { false })
+        var s = CameraSettings(); s.mode = .continuous; s.intervalMs = 500
+        cf.apply(s)
+        s.intervalMs = 200          // before the first transition reached setVisionContinuous
+        cf.apply(s)
+        await wait { enc.contextContinuous }
+        XCTAssertTrue(enc.contextContinuous, "the larger context is in place while continuous is on")
+        s.mode = .off; cf.apply(s)
+        await wait { !enc.contextContinuous }
+        XCTAssertFalse(enc.contextContinuous)
     }
 }

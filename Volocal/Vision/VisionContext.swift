@@ -61,11 +61,16 @@ final class PromptChunks: @unchecked Sendable {
 final class VisionContext: @unchecked Sendable {
     /// Encoded images kept for pre-encoding (V05) and re-use across turns. Sized so every frame of the 10 s window stays a
     /// hit (`FrameWindow.maxFrames` = 120; a 256 px frame is ~64 tokens x 2048 floats = 0.5 MB on Qwen3.5 2B, ~60 MB for
-    /// the window), bounded to 80 MB of embeddings in total (a 512 px capture is ~2 MB); the oldest encoding goes first.
+    /// the window), bounded by `cacheMaxBytes(nEmbd:)` (a 512 px capture is ~2 MB); the oldest encoding goes first.
     static let cacheMaxCount = 128
-    static let cacheMaxBytes = 80 * 1024 * 1024
-    static func newCache() -> BoundedCache<EncodedImage> {
-        BoundedCache(maxCount: cacheMaxCount, maxBytes: cacheMaxBytes) { $0.embd.count * MemoryLayout<Float>.size }
+    /// Image tokens one 256 px frame may take (Qwen3.5 measures ~64): the byte cap holds the whole 120-frame window at
+    /// any embedding width (2048 on the 2B, 4096 on larger projectors), plus 16 MB for the 512 px captures.
+    static let cacheFrameTokens = 80
+    static func cacheMaxBytes(nEmbd: Int) -> Int {
+        FrameWindow.maxFrames * cacheFrameTokens * max(nEmbd, 1) * MemoryLayout<Float>.size + 16 * 1024 * 1024
+    }
+    static func newCache(nEmbd: Int) -> BoundedCache<EncodedImage> {
+        BoundedCache(maxCount: cacheMaxCount, maxBytes: cacheMaxBytes(nEmbd: nEmbd)) { $0.embd.count * MemoryLayout<Float>.size }
     }
 
     let mmprojPath: String
@@ -86,7 +91,7 @@ final class VisionContext: @unchecked Sendable {
     private let lock = NSLock()
     private var mtmd: OpaquePointer?
     private let nEmbd: Int
-    private var cache = VisionContext.newCache()
+    private var cache: BoundedCache<EncodedImage>
     private var sizes: [String: (tokens: Int, pos: Int)] = [:]
     private var sizeOrder: [String] = []
     private(set) var nonCausal = false
@@ -100,6 +105,7 @@ final class VisionContext: @unchecked Sendable {
     private init(mtmd: OpaquePointer, path: String, marker: String, useGPU: Bool, nThreads: Int, nEmbd: Int) {
         self.mtmd = mtmd; self.mmprojPath = path; self.marker = marker; self.useGPU = useGPU
         self.nThreads = nThreads; self.nEmbd = nEmbd
+        self.cache = VisionContext.newCache(nEmbd: nEmbd)
     }
 
     deinit { free() }
