@@ -13,6 +13,7 @@ enum TimelineSchema {
                                role TEXT NOT NULL, text TEXT NOT NULL, raw TEXT, meta TEXT)
             """,
             "CREATE INDEX turns_ts ON turns(ts)",
+            "CREATE INDEX turns_reset ON turns(seq) WHERE role = 'reset'",
             """
             CREATE TABLE summaries(id TEXT PRIMARY KEY, level INTEGER NOT NULL, start_ts REAL NOT NULL, end_ts REAL NOT NULL,
                                    first_seq INTEGER NOT NULL, last_seq INTEGER NOT NULL, text TEXT NOT NULL, model TEXT,

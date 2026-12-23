@@ -129,14 +129,16 @@ final class TimelineRecorder: ObservableObject {
 
     // MARK: Erase, stats
 
-    /// Erase memory: empties the live window and deletes everything saved. Turns taken afterwards start a new timeline.
+    /// Erase memory: empties the live window and deletes everything saved. Turns taken afterwards start a new
+    /// timeline. The row numbering goes on from where it was, so a row saved while the erase is queued, or after an
+    /// erase that failed, can never collide with one on disk.
     func erase() async {
         onErase?()
         guard isOpen else { return }
-        nextSeq = 1
         lastRole = nil
         ops.yield { try await $0.erase() }
         await refreshStats()
+        if stats.turns > 0 { lastRole = (try? await store.lastTurns(limit: 1))?.last?.role }
     }
 
     func refreshStats() async {

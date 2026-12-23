@@ -162,12 +162,80 @@ final class TimelineStoreTests: XCTestCase {
         }
         XCTAssertEqual(r.stats.turns, 0)
         XCTAssertEqual(MemoryCopy.statsLine(r.stats), "Nothing saved yet")
-        // The timeline starts again from the first row.
+        // A new timeline starts; its numbering never reuses a number that a queued or failed write could hold.
+        let before = r.nextSeq
         let next = try XCTUnwrap(r.recordUser("hello again"))
-        XCTAssertEqual(next.seq, 1)
+        XCTAssertEqual(next.seq, before)
         let window = await r.restoreWindow(limit: 80)
         XCTAssertEqual(window.map(\.text), ["hello again"])
         XCTAssertEqual(r.writeErrors, 0)
+    }
+
+    func testARemoteReplyKeepsItsRouteAndModel() async throws {
+        let u = url()
+        let r = await recorder(u)
+        r.recordUser("hi")
+        let saved = try XCTUnwrap(r.recordAssistant("hello", raw: "[mood:happy] hello", meta: TurnMeta(mood: "happy:2", model: "gpt-remote", route: "remote")))
+        await r.flush()
+        let last = try await r.store.lastTurns(limit: 1)
+        let row = try XCTUnwrap(last.last)
+        XCTAssertEqual(row.id, saved.id)
+        XCTAssertEqual(row.meta.route, "remote")
+        XCTAssertEqual(row.meta.model, "gpt-remote")
+        XCTAssertEqual(row.raw, "[mood:happy] hello")
+    }
+
+    // MARK: The pipeline's wiring
+
+    /// Seeded turns are rows, Reset chat writes one marker, a reply cut while it streams is saved as interrupted,
+    /// and a second launch gets the window back without it.
+    func testPipelineSavesRestoresAndFlagsACutReply() async throws {
+        let u = url()
+        let r = await recorder(u)
+        let pipeline = VoicePipeline()
+        await pipeline.attachTimeline(r)
+        await pipeline.attachTimeline(r)   // the second caller (app start has two) changes nothing
+        pipeline.debugSeedHistory([(.user, "old question"), (.assistant, "old answer")])
+        pipeline.resetChat()
+        pipeline.resetChat()
+        pipeline.debugSeedHistory([(.user, "my cat is Mango"), (.assistant, "noted")])
+        XCTAssertEqual(pipeline.conversationHistory.compactMap(\.seq).count, 2)
+
+        // A reply that is streaming when the next one starts is cut: its text so far becomes an interrupted row.
+        pipeline.debugInjectAssistant(String(repeating: "word ", count: 200), chunk: 5, delayMs: 20)
+        for _ in 0..<300 where pipeline.currentResponse.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertFalse(pipeline.currentResponse.isEmpty)
+        pipeline.resetChat()
+        await r.flush()
+
+        let rows = try await r.store.turns(fromSeq: 0, limit: 100)
+        XCTAssertEqual(rows.map(\.role), [.user, .assistant, .reset, .user, .assistant, .assistant, .reset])
+        XCTAssertEqual(rows[5].meta.interrupted, true)
+        XCTAssertTrue(rows[5].text.hasPrefix("word"))
+        XCTAssertTrue(pipeline.conversationHistory.isEmpty)
+
+        // Everything is before the last reset: the window of a new launch is empty.
+        await r.store.close()
+        let second = VoicePipeline()
+        await second.attachTimeline(await recorder(u))
+        XCTAssertTrue(second.conversationHistory.isEmpty)
+    }
+
+    func testANewLaunchGetsTheConversationBack() async throws {
+        let u = url()
+        let r = await recorder(u)
+        let pipeline = VoicePipeline()
+        await pipeline.attachTimeline(r)
+        pipeline.debugSeedHistory([(.user, "my cat is Mango"), (.assistant, "noted")])
+        let live = pipeline.conversationHistory
+        await r.flush()
+        await r.store.close()
+
+        let second = VoicePipeline()
+        await second.attachTimeline(await recorder(u))
+        XCTAssertEqual(second.conversationHistory.map(\.id), live.map(\.id))
+        XCTAssertEqual(second.conversationHistory.map(\.seq), live.map(\.seq))
+        XCTAssertEqual(second.conversationHistory.map(\.text), ["my cat is Mango", "noted"])
     }
 
     func testAFailedWriteIsCountedAndNeverThrows() async throws {
@@ -177,7 +245,7 @@ final class TimelineStoreTests: XCTestCase {
         await r.store.close()
         XCTAssertNotNil(r.recordUser("two"), "the turn still gets its row identity")
         await r.flush()
-        try await Task.sleep(for: .milliseconds(100))
+        for _ in 0..<200 where r.writeErrors == 0 { try await Task.sleep(for: .milliseconds(10)) }
         XCTAssertEqual(r.writeErrors, 1)
     }
 

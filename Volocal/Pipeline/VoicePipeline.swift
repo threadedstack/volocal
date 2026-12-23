@@ -148,15 +148,22 @@ final class VoicePipeline: ObservableObject {
 
     /// Opens the saved timeline and puts the conversation back where it stopped. Once per launch.
     func attachTimeline(_ recorder: TimelineRecorder) async {
-        guard timeline == nil else { return }
-        timeline = recorder
-        recorder.onErase = { [weak self] in self?.clearConversation() }
-        await recorder.open()
-        let restored = await recorder.restoreWindow(limit: maxHistoryEntries)
-        // A turn taken while the store was being read comes after the restored ones.
-        conversationHistory = restored + conversationHistory
-        trimHistory()
+        if let attaching { return await attaching.value }
+        let task = Task { [weak self] in
+            guard let self else { return }
+            self.timeline = recorder
+            recorder.onErase = { [weak self] in self?.clearConversation() }
+            await recorder.open()
+            let restored = await recorder.restoreWindow(limit: self.maxHistoryEntries)
+            // A turn taken while the store was being read comes after the restored ones, and only once.
+            let live = Set(self.conversationHistory.map(\.id))
+            self.conversationHistory = restored.filter { !live.contains($0.id) } + self.conversationHistory
+            self.trimHistory()
+        }
+        attaching = task
+        await task.value
     }
+    private var attaching: Task<Void, Never>?
 
     private func replyMeta(interrupted: Bool) -> TurnMeta {
         TurnMeta(mood: replyMood, model: activeRoute == "local" ? llmManager.effectiveModelID : SettingsStore.shared.llm.remote.modelName, route: activeRoute,

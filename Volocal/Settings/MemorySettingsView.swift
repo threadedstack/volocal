@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Strings of the Memory tab (kept apart from the view so tests can read them).
 enum MemoryCopy {
-    static let about = "Every turn of the conversation is saved as text on this iPhone, so it continues where it stopped. Nothing is uploaded. No audio and no pictures are kept."
+    static let about = "Every turn of the conversation is saved as text on this iPhone, so it continues where it stopped. Volocal never uploads it; only a remote server you set up in Remote receives the conversation it answers. No audio and no pictures are kept."
     static let eraseDetail = "Deletes every saved turn, note and summary, and empties the current conversation. This cannot be undone."
 
     static func statsLine(_ s: TimelineStats) -> String {

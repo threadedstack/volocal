@@ -46,7 +46,7 @@ c 02-turn2 timeline_turn '{"text":"What is a good thing to eat for breakfast?"}'
 c 02-turn3 timeline_turn '{"text":"Tell me one short fact about the moon."}' 90
 c 02-rows timeline_rows '{}'
 c 02-window timeline_window '{}'
-ck "$EV/02-rows.json" '[x["role"] for x in r["rows"]]==["user","assistant"]*3 and [x["seq"] for x in r["rows"]]==[1,2,3,4,5,6]' "six rows in order: (user, assistant) x 3"
+ck "$EV/02-rows.json" '[x["role"] for x in r["rows"]]==["user","assistant"]*3 and [x["seq"] for x in r["rows"]]==list(range(r["rows"][0]["seq"],r["rows"][0]["seq"]+6))' "six rows in order: (user, assistant) x 3"
 ck "$EV/02-rows.json" 'all(x.get("route")=="local" and x.get("model") for x in r["rows"] if x["role"]=="assistant") and "Biscuit" in r["rows"][0]["text"]' "reply rows carry route and model; the utterance text is saved"
 ck2 "$EV/02-rows.json" "$EV/02-window.json" '[(x["id"],x["seq"],x["text"]) for x in a["rows"]]==[(m["id"],m["seq"],m["text"]) for m in b["messages"]]' "live messages carry the id and seq of their rows"
 
@@ -82,6 +82,17 @@ c 05-window timeline_window '{}'
 ck "$EV/05-rows.json" '[x["role"] for x in r["rows"]]==["user","assistant","user","assistant"] and r["rows"][1].get("interrupted")==True and len(r["rows"][1]["text"].strip())>0 and not r["rows"][3].get("interrupted")' "the cut reply is saved with the part generated so far, flagged interrupted"
 ck2 "$EV/05-rows.json" "$EV/05-window.json" 'b["count"]==2 and [m["role"] for m in b["messages"]]==["user","assistant"] and a["rows"][1]["text"] not in [m["text"] for m in b["messages"]] and b["messages"][0]["seq"]==a["rows"][0]["seq"]' "the interrupted reply is not in the live window; the merged utterance keeps its first row"
 
+# 5b. A reply from the remote LLM is saved the same way, with its route and model.
+scripts/mac-llm-server.sh status >/dev/null 2>&1 || scripts/mac-llm-server.sh start >/dev/null 2>&1
+c 05b-remote set_remote '{"baseURL":"http://100.119.72.125:8080/v1","modelName":"local"}'
+c 05b-mode set_llm_mode '{"mode":"remotePreferredWithLocalFallback"}'
+c 05b-route reset_route '{}'
+c 05b-turn timeline_turn '{"text":"Say the word remote."}' 90
+c 05b-rows timeline_rows '{"last":2}'
+c 05b-mode2 set_llm_mode '{"mode":"localOnly"}'
+c 05b-route2 reset_route '{}'
+ck "$EV/05b-rows.json" '[x["role"] for x in r["rows"]]==["user","assistant"] and r["rows"][1].get("route")=="remote" and r["rows"][1].get("model")=="local" and len(r["rows"][1]["text"])>0' "a remote reply is saved with route remote and the remote model name"
+
 # 6. Saving does not delay the first token: 8 turns off, 8 on, alternating, each from an empty window.
 Q=("Name a colour." "Name an animal." "Name a fruit." "Name a city." "Name a planet." "Name a metal." "Name a sport." "Name a tree.")
 for i in 0 1 2 3 4 5 6 7; do
@@ -116,7 +127,7 @@ c 07-tree ui_tree '{}'
 c 07-before timeline_state '{}'
 ck2 "$EV/07-tree.json" "$EV/07-before.json" '"memory.erase" in json.dumps(a) and "settings.tab.memory" in json.dumps(a) and b["turns"]>0 and b["statsLine"].startswith(str(b["turns"])+" turns since ")' "the Memory tab shows what is saved and Erase memory"
 shot T01-memory-tab
-c 07-erase ui_action '{"id":"memory.erase"}'; sleep 1
+c 07-erase ui_action '{"id":"memory.erase"}'; sleep 0.5
 c 07-tree2 ui_tree '{}'
 ck "$EV/07-tree2.json" '"memory.erase.confirm" in json.dumps(r) and "memory.erase.cancel" in json.dumps(r)' "Erase memory asks for confirmation"
 c 07-confirm ui_action '{"id":"memory.erase.confirm"}'; sleep 2
