@@ -6,53 +6,48 @@
    "captureFps": 1,
    "encodedFps": 1,
    "dropsPerSec": 0,
-   "encodeMsP50": 138,
-   "encodeMsP95": 162,
+   "encodeMsP50": 133,
+   "encodeMsP95": 161,
    "turnFrames": 10,
    "turnTokens": 500,
-   "ttftMs": 7295
+   "ttftMs": 3012
   },
   {
    "intervalMs": 500,
    "captureFps": 2,
-   "encodedFps": 2,
+   "encodedFps": 1.8,
    "dropsPerSec": 0,
-   "encodeMsP50": 159,
-   "encodeMsP95": 174,
+   "encodeMsP50": 257,
+   "encodeMsP95": 709,
    "turnFrames": 20,
    "turnTokens": 1000,
-   "ttftMs": 18858
+   "ttftMs": 26546
   },
   {
    "intervalMs": 200,
    "captureFps": 5,
-   "encodedFps": 2.3,
-   "dropsPerSec": 2.7,
-   "encodeMsP50": 396,
-   "encodeMsP95": 649,
+   "encodedFps": 1.4,
+   "dropsPerSec": 3.7,
+   "encodeMsP50": 762,
+   "encodeMsP95": 951,
    "turnFrames": 20,
    "turnTokens": 1000,
-   "ttftMs": 25414
+   "ttftMs": 25159
   },
   {
    "intervalMs": 100,
    "captureFps": 10,
-   "encodedFps": 1.9,
-   "dropsPerSec": 8.1,
-   "encodeMsP50": 424,
-   "encodeMsP95": 1026,
+   "encodedFps": 2,
+   "dropsPerSec": 8,
+   "encodeMsP50": 420,
+   "encodeMsP95": 843,
    "turnFrames": 20,
    "turnTokens": 1000,
-   "ttftMs": 26352
+   "ttftMs": 26060
   }
  ],
  "defaultIntervalMs": 500,
  "defaultReason": "smallest interval with no drops",
- "saturationFailures": [
-  "200 ms: encoded 2.3 fps < 0.7*5.00",
-  "200 ms: encode p50 396 ms > 2x 138 ms (1000 ms interval)",
-  "100 ms: encoded 1.9 fps < 0.7*7.25",
-  "100 ms: encode p50 424 ms > 2x 138 ms (1000 ms interval)"
- ],
- "table": "| interval ms | capture fps | encoded fps | drops/s | encode ms p50 | encode ms p95 | frames/turn | ttft ms |\n|---|---|---|---|---|---|---|---|\n| 1000 | 1 | 1 | 0 | 138 | 162 | 10 | 7295 |\n| 500 | 2 | 2 | 0 | 159 | 174 | 20 | 18858 |\n| 200 | 5 | 2.3 | 2.7 | 396 | 649 | 20 | 25414 |\n| 100 | 10 | 1.9 | 8.1 | 424 | 1026 | 20 | 26352 |\n\nDefault interval: 500 ms (smallest interval with no drops)."
+ "saturationFailures": [],
+ "table": "| interval ms | capture fps | encoded fps | drops/s | encode ms p50 | encode ms p95 | frames/turn | ttft ms |\n|---|---|---|---|---|---|---|---|\n| 1000 | 1 | 1 | 0 | 133 | 161 | 10 | 3012 |\n| 500 | 2 | 1.8 | 0 | 257 | 709 | 20 | 26546 |\n| 200 | 5 | 1.4 | 3.7 | 762 | 951 | 20 | 25159 |\n| 100 | 10 | 2 | 8 | 420 | 843 | 20 | 26060 |\n\nDefault interval: 500 ms (smallest interval with no drops)."
 }

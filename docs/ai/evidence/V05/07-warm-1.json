@@ -1,44 +1,56 @@
 {
   "cmd" : "frame_stats",
-  "endMs" : 310342040.50837499,
-  "id" : "c17980031514986",
-  "launch" : "20261222-221739-6eaf",
+  "endMs" : 311539111.68770802,
+  "id" : "c179800434819360",
+  "launch" : "20261222-223441-5649",
   "ok" : true,
   "result" : {
     "active" : true,
-    "captured" : 100,
-    "capturedPerSec" : 10,
+    "captured" : 101,
+    "capturedPerSec" : 10.1,
     "contextTokens" : 4096,
-    "dropped" : 60,
-    "droppedPerSec" : 6,
-    "encoded" : 41,
-    "encodedPerSec" : 4.0999999999999996,
-    "encodeMsP50" : 162.60004043579102,
-    "encodeMsP95" : 584.1909646987915,
+    "dropped" : 72,
+    "droppedPerSec" : 7.2000000000000002,
+    "encoded" : 29,
+    "encodedPerSec" : 2.8999999999999999,
+    "encodeMsP50" : 297.78695106506348,
+    "encodeMsP95" : 584.9759578704834,
     "failed" : 0,
     "intervalMs" : 100,
-    "lastTurnTtftMs" : 0,
+    "lastTurnFrames" : 20,
+    "lastTurnTokens" : 1000,
+    "lastTurnTtftMs" : 11012.104988098145,
     "llmMode" : "localOnly",
     "perSecond" : [
       {
         "captured" : 10,
-        "dropped" : 3,
-        "encoded" : 8
+        "dropped" : 8,
+        "encoded" : 2
       },
       {
         "captured" : 10,
-        "dropped" : 3,
-        "encoded" : 6
+        "dropped" : 8,
+        "encoded" : 2
+      },
+      {
+        "captured" : 11,
+        "dropped" : 9,
+        "encoded" : 2
       },
       {
         "captured" : 10,
-        "dropped" : 4,
-        "encoded" : 7
+        "dropped" : 7,
+        "encoded" : 3
       },
       {
         "captured" : 10,
-        "dropped" : 4,
-        "encoded" : 5
+        "dropped" : 7,
+        "encoded" : 3
+      },
+      {
+        "captured" : 10,
+        "dropped" : 7,
+        "encoded" : 3
       },
       {
         "captured" : 10,
@@ -52,31 +64,21 @@
       },
       {
         "captured" : 10,
-        "dropped" : 9,
-        "encoded" : 1
+        "dropped" : 6,
+        "encoded" : 4
       },
       {
         "captured" : 10,
-        "dropped" : 8,
-        "encoded" : 2
-      },
-      {
-        "captured" : 10,
-        "dropped" : 8,
-        "encoded" : 2
-      },
-      {
-        "captured" : 10,
-        "dropped" : 8,
+        "dropped" : 7,
         "encoded" : 3
       }
     ],
     "seconds" : 10,
-    "sensorFps" : 24.045062371440309,
+    "sensorFps" : 23.947756969584848,
     "source" : "sensor",
     "thermal" : 2,
     "tokensPerFrame" : 50,
     "windowFrames" : 100
   },
-  "startMs" : 310331990.35558301
+  "startMs" : 311529059.49199998
 }

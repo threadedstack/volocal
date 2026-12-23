@@ -64,13 +64,15 @@ c 04-clear-cap lifecycle_probe '{"op":"clear_cap"}'
 # this feature's. Capture runs at the shipped default interval, on the real sensor.
 if [ $SIM = 0 ]; then
   c 40-source camera_source '{}'
-  c 40-set camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$SHIPPED}" 240
+  # Cool first with the camera off (the encoder at any interval keeps the phone serious); then capture at the shipped interval.
   for i in $(seq 1 10); do
-    c "40-cool-$i" frame_stats '{"seconds":12}' 40
+    c "40-cool-$i" frame_stats '{"seconds":10}' 40
     t=$(python3 -I -c "import json;print(json.load(open('$EV/40-cool-$i.json'))['result']['thermal'])" 2>/dev/null)
     [ "${t:-9}" -le 1 ] && break
   done
-  echo "speech: thermal state $t after $i x 12 s (<=1 is nominal/fair)" | tee -a "$EV/thermal.txt"
+  echo "speech: thermal state $t after $i x 10 s with the camera off (<=1 is nominal/fair)" | tee -a "$EV/thermal.txt"
+  c 40-set camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$SHIPPED}" 240
+  sleep 3
   c 41-speech tts_capture '{"llm":"Tell me a long story about a lighthouse keeper in at least eight sentences."}' 300
   cp "$EV/41-speech.json" "$EV/V05-tts.json"
   python3 -I - "$EV/V05-tts.json" <<'PY' || fail=1
@@ -105,11 +107,11 @@ fi
 for ms in 1000 500 200 100; do
   c "20-set-$ms" camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$ms}" 240
   sleep 2
-  c "21-rate-$ms" frame_stats '{"seconds":10}' 40
+  c "21-rate-$ms" frame_stats '{"seconds":8}' 40
   ck "$EV/21-rate-$ms.json" 'r["captured"]>0 and r["encoded"]>0 and r["failed"]==0' "interval $ms ms: frames captured and encoded"
   echo "interval $ms ms: thermal $(python3 -I -c "import json;print(json.load(open('$EV/21-rate-$ms.json'))['result']['thermal'])" 2>/dev/null) (0 nominal, 1 fair, 2 serious, 3 critical)" >> "$EV/thermal.txt"
   c "22-reset-$ms" reset_chat '{}'
-  turn "22-turn-$ms" "In five words, what do you see in front of you?" 23-reply-$ms
+  turn "22-turn-$ms" "In one word, what color do you see in front of you?" 23-reply-$ms
   c "24-turnstats-$ms" frame_stats '{"seconds":1}' 10
   ck "$EV/24-turnstats-$ms.json" 'r["lastTurnFrames"]>=1 and r["lastTurnTtftMs"]>0' "interval $ms ms: turn carried frames, ttft recorded"
 done
@@ -156,7 +158,7 @@ if [ "$SHIPPED" = "$CHOSEN" ]; then echo "PASS shipped default interval $SHIPPED
 c 30-source camera_source '{"files":["red-circle.png","blue-square.png"],"cycleMs":2000}'
 c 31-reset reset_chat '{}'
 c 32-set camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$CHOSEN}" 240
-sleep 6
+sleep 4
 turn 33-turn "What changed in front of you? Name the colors." V05-turn
 c 34-stats frame_stats '{"seconds":1}' 10
 ck "$EV/34-stats.json" 'r["lastTurnFrames"]>=2' "turn carried >= 2 frames"
