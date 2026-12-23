@@ -349,7 +349,7 @@ enum ChatTemplates {
     /// llama.cpp's `common/chat.cpp` does. The images themselves travel separately, in the same order.
     static func renderable(_ m: ChatMessage) -> ChatMessage {
         let frames = min(m.frameCount, m.images.count)
-        return ChatMessage(role: m.role, content: MediaMarker.prefix(forImages: m.images.count - frames) + frameHint(frames)
+        return ChatMessage(role: m.role, content: MediaMarker.prefix(forImages: m.images.count - frames) + frameHint(m.frameCount)
                            + MediaMarker.prefix(forImages: frames) + sanitize(m.content),
                            toolCalls: m.toolCalls.map(sanitized), toolCallID: m.toolCallID, toolCallText: m.toolCallText,
                            frameCount: m.frameCount)

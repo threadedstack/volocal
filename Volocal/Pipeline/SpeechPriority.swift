@@ -31,12 +31,6 @@ enum SpeechPriority {
         return CFAbsoluteTimeGetCurrent() - start
     }
 
-    /// A pre-decode (the frames decoded while the user speaks) is only started when it will probably be done by the end of the
-    /// utterance: `tokens` at the measured prefill speed must fit `budgetSeconds`. Unknown speed (0) starts it.
-    static func preDecodeFits(tokens: Int, prefillTokensPerSecond: Double, budgetSeconds: Double = 3.0) -> Bool {
-        prefillTokensPerSecond <= 0 || Double(tokens) / prefillTokensPerSecond <= budgetSeconds
-    }
-
     /// Longest text (characters) one synthesis call should get. Synthesis slower than real time makes every call
     /// start with a rebuffer of about `audio * (1/rate - 1)`; short calls keep each such pause short and place it at a
     /// clause boundary. nil = leave sentences whole (synthesis comfortably faster than real time).

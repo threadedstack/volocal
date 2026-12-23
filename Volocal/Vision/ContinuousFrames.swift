@@ -171,6 +171,7 @@ final class ContinuousFrames {
                 stats.encoded(ms: r.ms)
                 if r.tokens > 0 { measuredTokens = r.tokens }
                 window.markEncoded(image.id)
+                onFrameEncoded?()
             } catch {
                 stats.failed()
                 logger.error("[vision] frame encode failed: \(error.localizedDescription)")
@@ -190,30 +191,24 @@ final class ContinuousFrames {
     /// last 10 s), within the image budget. `merging`: the user's words continue an interrupted turn whose message has not
     /// been answered; the frames are then re-selected over the whole merged span and replace that message's frames, so the
     /// budget is never spent twice. Marks the encoder to stay out of the way until the turn's generation starts.
-    func takeTurnFrames(merging: Bool = false) -> [VisionImage] {
+    func takeTurnFrames(merging: Bool = false, rollKey key: Int? = nil) -> [VisionImage] {
         guard active else { return [] }
         if llmMode() != .remoteOnly, !local.isVisionLoaded, local.visionPath == nil { return [] }
         let now = clock()
         let since = merging && turnOpen ? turnSince : max(lastReplyEnd, merging ? 0 : lastTakeAt)
-        defer { pinned = nil }
         let tpf = tokensPerFrame
         // A remote-only turn is not bounded by the local context (frames are not decoded on the phone).
         let budget = llmMode() == .remoteOnly ? FrameWindow.imageBudget : FrameWindow.budget(contextTokens: local.contextTokens)
         var frames = window.select(since: since, now: now, tokensPerFrame: tpf, budget: budget)
-        // The frames pre-decoded while the user spoke ride on the turn as they are, when still recent and from the same span.
         pinMode = .fresh
-        if !merging, let p = pinned, p.since == since, now - p.at < 12, !p.frames.isEmpty, let newest = frames.last {
-            // Frames captured while the user spoke still count (the newest frame is always included): when the selection over the
-            // whole span is the pinned one, everything decoded ahead is reused; when only the newest frame is new, the pinned
-            // frames before it are kept and just it is decoded (the checkpoint before the last frame). Anything else is fresh.
-            if frames.map(\.id) == p.frames.map(\.id) {
-                pinMode = .same
-            } else if newest.id == p.frames.last?.id {
-                frames = p.frames; pinMode = .same
-            } else if p.frames.count >= 2 {
-                // The pinned frames need not still be in the window: the oldest of them ages out of it (10 s) while the user
-                // speaks, but the model state already holds them and their embeddings are cached.
-                frames = Array(p.frames.dropLast()) + [newest]; pinMode = .newestSwapped
+        // The frames decoded while the user spoke (the rolling state) ride on the turn as they are, with only the newest frame
+        // added: that one frame and the words are all the turn still decodes.
+        if !merging, let key, key == rollKey, let last = rolled.last, let first = rolled.first, first.capturedAt >= now - FrameWindow.windowSeconds,
+           rolled.count <= max(1, min(FrameWindow.maxFramesPerTurn, budget / max(1, tpf))) {
+            frames = rolled
+            pinMode = .same
+            if let n = window.images.last, n.id != last.id, n.capturedAt > last.capturedAt, frames.count < FrameWindow.maxFramesPerTurn {
+                frames.append(n); pinMode = .newestSwapped
             }
         }
         lastPinMode = pinMode
@@ -221,40 +216,55 @@ final class ContinuousFrames {
         lastTurn = (frames.count, frames.count * tpf)
         turnOpen = true
         lastTakeAt = now
-        logger.info("[vision] turn frames=\(frames.count) tokens=\(frames.count * tpf) merging=\(merging) pin=\(pinMode.rawValue) pinned=\(pinned?.frames.count ?? 0) sameSince=\(pinned.map { $0.since == since } ?? false)")
+        logger.info("[vision] turn frames=\(frames.count) tokens=\(frames.count * tpf) merging=\(merging) pin=\(pinMode.rawValue) rolled=\(rolled.count)")
         if !frames.isEmpty { holdUntil = now + 3 }
         return frames
     }
 
-    /// The frames chosen while the user is still speaking (pre-decode): the turn that follows takes the very same frames, so
-    /// the model state decoded for them is reused. nil when none.
-    /// The clock turns and pins are timed by (tests move it).
+    /// The clock turns and the rolling state are timed by (tests move it).
     var clock: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
-    private var pinned: (frames: [VisionImage], since: TimeInterval, at: TimeInterval)?
     enum PinMode: String { case fresh, same, newestSwapped }
     private var pinMode = PinMode.fresh
-    /// How the last turn's frames related to the pinned (pre-decoded) set.
+    /// How the last turn's frames related to the rolling state: `same` = exactly its frames, `newestSwapped` = its frames and
+    /// the newest one, `fresh` = chosen on their own.
     private(set) var lastPinMode = PinMode.fresh
-    /// The ids pre-selected for the pre-decode (nil when none pinned).
-    var pinnedIDs: [UUID]? { pinned?.frames.map(\.id) }
 
-    /// Selects the frames the next turn will carry and pins them. Does not take them (no hold, no turn record).
-    func preselect() -> [VisionImage] {
-        guard active, !turnOpen else { return [] }
-        if llmMode() != .remoteOnly, !local.isVisionLoaded, local.visionPath == nil { return [] }
-        let since = max(lastReplyEnd, lastTakeAt)
+    // MARK: Rolling decoded state
+
+    /// Called after each frame is encoded (the pipeline decodes it into the rolling state when the model is free).
+    var onFrameEncoded: (() -> Void)?
+    /// The frames the model's state already holds, in order (their checkpoint is the last one decoded). Only the pipeline's
+    /// completed steps add to it (`commitRoll`).
+    private(set) var rolled: [VisionImage] = []
+    private var rollKey = 0
+
+    /// The next frame to decode into the rolling state, with the frames already in it: the newest encoded frame after the last
+    /// one rolled. `key` identifies what the state was built on (history, persona, attached images): another key starts it
+    /// over. A state holds at most one frame fewer than a turn carries (the turn adds its own newest); its oldest frame aging out
+    /// of the 10 s window starts it over from the newest. nil when there is nothing to add.
+    func nextRoll(key: Int) -> (rolled: [VisionImage], next: VisionImage)? {
+        guard active, !turnOpen else { return nil }
+        if key != rollKey { rolled = []; rollKey = key }
+        let now = clock()
+        if let first = rolled.first, first.capturedAt < now - FrameWindow.windowSeconds { rolled = [] }
         let budget = llmMode() == .remoteOnly ? FrameWindow.imageBudget : FrameWindow.budget(contextTokens: local.contextTokens)
-        let frames = window.select(since: since, now: clock(), tokensPerFrame: tokensPerFrame, budget: budget)
-        pinned = frames.isEmpty ? nil : (frames, since, clock())
-        return frames
+        let capacity = min(FrameWindow.maxFramesPerTurn, max(1, budget / max(1, tokensPerFrame))) - 1
+        guard rolled.count < capacity else { return nil }
+        let since = max(lastReplyEnd, lastTakeAt, now - FrameWindow.windowSeconds)
+        let after = rolled.last?.capturedAt ?? -.infinity
+        guard let next = window.entries.last(where: { $0.encoded && $0.image.capturedAt >= since && $0.image.capturedAt > after })?.image else { return nil }
+        return (rolled, next)
     }
 
-    /// The pre-decode will not run: the turn selects its frames on its own.
-    func discardPin() { pinned = nil }
+    /// The state now holds `image` too (its decode finished).
+    func commitRoll(_ image: VisionImage, key: Int) {
+        guard key == rollKey, rolled.last.map({ $0.capturedAt < image.capturedAt }) ?? true else { return }
+        rolled.append(image)
+    }
 
     /// The conversation was cleared: nothing carries over to the next turn.
     func reset() {
-        pinned = nil
+        rolled = []
         lastReplyEnd = 0; lastTakeAt = 0; turnSince = 0; turnOpen = false; lastTurn = nil; holdUntil = 0
     }
 

@@ -286,6 +286,7 @@ final class VoicePipeline: ObservableObject {
         guard !followingCamera else { return }
         followingCamera = true
         continuousFrames.follow(SettingsStore.shared)
+        continuousFrames.onFrameEncoded = { [weak self] in self?.rollTick() }
     }
 
     /// The LLM path/trust the boot chose, kept for the Retry action.
@@ -379,7 +380,7 @@ final class VoicePipeline: ObservableObject {
     private func clearLiveWindow() {
         conversationHistory.removeAll()
         removeWorkDirectory(); conversationID = UUID()
-        llmManager.local.cancelWarm(); preDecodeSig = nil
+        llmManager.local.cancelWarm()
         continuousFrames.reset()
         llmManager.local.resetConversationState()
         reasoningSignals = 0; restartCount = 0; continueCount = 0; routeLog = []
@@ -613,7 +614,7 @@ final class VoicePipeline: ObservableObject {
     private func noteFirstPartial() {
         idle.speechStarted(playbackActive: sharedAudio.isSpeaking || tracker.phase == .speaking)
         llmManager.prewarmRemote()
-        preDecodeFrames()
+        rollTick()
         let now = CFAbsoluteTimeGetCurrent()
         let end = sharedAudio.lastSpeechEndAt
         let since = end > 0 ? (now - end) * 1000 : nil
@@ -732,43 +733,45 @@ final class VoicePipeline: ObservableObject {
         // drained), not just while a sentence plays, or its encodes land in the gaps between sentences and make pauses.
         speechBusy: { [unowned self] in self.tracker.isTurnActive || self.llmShouldYieldToSpeech() })
 
-    /// V05: the user started speaking in continuous mode on the local model: decode the history, the turn header and the
-    /// frames that will ride on it now, while the words are still coming (see `LocalLlamaProvider.preDecode`).
-    private func preDecodeFrames() {
-        guard !tracker.isTurnActive, SettingsStore.shared.llm.mode == .localOnly, conversationHistory.last?.role != .user,
-              llmManager.local.isVisionLoaded, !llmManager.local.isGenerating, !llmManager.local.warming else { return }
-        // Three frames or more: all but the newest are decoded ahead (the newest changes while the user speaks, and with two
-        // frames left the hint in front of them would differ from the turn's).
-        let frames = continuousFrames.preselect()
-        guard frames.count >= 3 else { return }
-        let toDecode = (frames.count - 1) * continuousFrames.tokensPerFrame + 60
-        guard SpeechPriority.preDecodeFits(tokens: toDecode, prefillTokensPerSecond: llmManager.local.prefillTokensPerSecond) else {
-            logger.info("[vision] pre-decode skipped: \(toDecode) tokens at \(Int(llmManager.local.prefillTokensPerSecond)) tok/s will not finish while the user speaks")
-            continuousFrames.discardPin()
-            preDecodeSkips += 1
-            return
-        }
-        var user = ConversationMessage(role: .user, text: "", images: pendingImages + frames.dropLast())
-        user.frameCount = frames.count - 1
-        let t = ThermalGovernor.shared
-        preDecodeSig = (conversationHistory.map(\.id), llmManager.local.persona, frames.map(\.id))
-        llmManager.local.preDecode(messages: (conversationHistory + [user]).chatMessages, params: t.limited(llmManager.local.sampling))
-        logger.info("[vision] pre-decode started frames=\(frames.count) history=\(conversationHistory.count)")
+    // MARK: Rolling decode (V05)
+
+    /// What the rolling state is built on: the history before the next turn, the persona and attached images. Another value
+    /// starts the state over.
+    private var rollKey: Int {
+        var h = Hasher()
+        for m in conversationHistory { h.combine(m.id) }
+        h.combine(llmManager.local.persona)
+        for i in pendingImages { h.combine(i.id) }
+        return h.finalize()
     }
+    private var rollTask: Task<Void, Never>?
 
-    /// What the pre-decode in flight was built from: the history before the turn, the persona and the pinned frames.
-    private var preDecodeSig: (history: [UUID], persona: String, frames: [UUID])?
-    /// Seconds the last turn waited for its pre-decode to finish (the part of it the user did not speak through).
-    private(set) var lastPreDecodeWaitMs = 0.0
-    /// Pre-decodes not started because they would not finish while the user speaks (slow prefill).
-    private(set) var preDecodeSkips = 0
-
-    /// A pre-decode is only worth finishing when the turn restores its state: same history before the turn, same persona, and
-    /// frames that are the pinned ones or the pinned ones with a new newest frame. Otherwise it is cancelled.
-    private func preDecodeStillValid(historyBefore: [UUID], frames: [UUID]) -> Bool {
-        guard let sig = preDecodeSig else { return false }
-        guard sig.history == historyBefore, sig.persona == llmManager.local.persona, !frames.isEmpty, !sig.frames.isEmpty else { return false }
-        return frames == sig.frames || (frames.count == sig.frames.count && frames.dropLast() == sig.frames.dropLast())
+    /// Continuous mode on the local model, while the assistant is not busy: decodes the newest captured frame into the model's
+    /// state, one frame at a time in the background (the decode runs in the model's own actor, never on the main thread), on top of
+    /// the state the earlier frames left. The words of the turn, and the newest frame, are all that remain to decode at its end.
+    /// The turn never waits for a step: it cancels one in flight (`handleUtterance`) and restores what finished steps left.
+    private func rollTick() {
+        guard rollTask == nil, !tracker.isTurnActive, !llmShouldYieldToSpeech(), SettingsStore.shared.llm.mode == .localOnly,
+              conversationHistory.last?.role != .user, continuousFrames.active,
+              llmManager.local.isVisionLoaded, !llmManager.local.isGenerating, !llmManager.local.warming else { return }
+        let key = rollKey
+        guard let step = continuousFrames.nextRoll(key: key) else { return }
+        let frames = step.rolled + [step.next]
+        var user = ConversationMessage(role: .user, text: "", images: frames)
+        user.frameCount = frames.count + 1   // the turn adds its own newest frame: the same hint text precedes the frames
+        let local = llmManager.local
+        let before = local.warmCount
+        guard local.preDecode(messages: (conversationHistory + [user]).chatMessages, params: local.sampling) else { return }
+        logger.info("[vision] roll start frames=\(frames.count) history=\(conversationHistory.count)")
+        rollTask = Task { @MainActor [weak self] in
+            await local.finishWarm()
+            guard let self else { return }
+            self.rollTask = nil
+            if local.warmCount > before {
+                self.continuousFrames.commitRoll(step.next, key: key)
+                self.rollTick()
+            }
+        }
     }
 
     /// `fromASR`: a real end-of-utterance. The echo guard (R3-10) may drop it; injected text bypasses it.
@@ -818,15 +821,9 @@ final class VoicePipeline: ObservableObject {
         // Images attached for this turn (harness `attach_image`; camera modes, V04/V05) ride on the user message.
         let row = timeline?.recordUser(text, image: !pendingImages.isEmpty)
         let merging = conversationHistory.last?.role == .user
-        let historyBefore = conversationHistory.map(\.id)
-        let frames = continuousFrames.takeTurnFrames(merging: merging)
-        if llmManager.local.warming {
-            if merging || !pendingImages.isEmpty || !preDecodeStillValid(historyBefore: historyBefore, frames: frames.map(\.id)) {
-                llmManager.local.cancelWarm()
-                logger.info("[vision] pre-decode cancelled (the turn does not use it)")
-            }
-        }
-        preDecodeSig = nil
+        let frames = continuousFrames.takeTurnFrames(merging: merging, rollKey: pendingImages.isEmpty ? rollKey : nil)
+        // A roll step in flight is cancelled: the turn does not wait for it.
+        if llmManager.local.warming { llmManager.local.cancelWarm() }
         conversationHistory.appendUserMessage(text, images: pendingImages + frames, frameCount: frames.count, row: row)
         pendingImages = []
         conversationHistory.releaseOlderImagePixels()
@@ -905,13 +902,6 @@ final class VoicePipeline: ObservableObject {
                 try? await Task.sleep(for: .milliseconds(wait))
                 guard !Task.isCancelled, myRevision == turnRevision else { return }
             }
-            // A pre-decode in flight (V05) finishes first: its state is what this turn restores.
-            if llmManager.local.warming {
-                let t0 = CFAbsoluteTimeGetCurrent()
-                await llmManager.local.finishWarm()
-                lastPreDecodeWaitMs = (CFAbsoluteTimeGetCurrent() - t0) * 1000
-                logger.info("[vision] pre-decode waited_ms=\(Int(lastPreDecodeWaitMs))")
-            } else { lastPreDecodeWaitMs = 0 }
             guard !Task.isCancelled, myRevision == turnRevision else { return }
             generatingRevision = myRevision
             var rounds = ToolLoop.Rounds()

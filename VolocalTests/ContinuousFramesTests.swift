@@ -120,87 +120,84 @@ final class ContinuousFramesTests: XCTestCase {
         XCTAssertEqual(g[0].frameCount, 2)
     }
 
-    // MARK: pre-decode pinning
+    // MARK: rolling decoded state
 
-    private func fillWindow(_ cf: ContinuousFrames, _ n: Int) -> [VisionImage] {
-        (0..<n).map { _ in let f = frame(); cf.received(f); return f }
+    /// Captures a frame at `age` seconds before the test clock and waits for it to be encoded.
+    private func capture(_ cf: ContinuousFrames, _ enc: FakeEncoder, now: Double, age: Double = 0) async -> VisionImage {
+        let f = VisionImage(width: 1, height: 1, rgb: Data([1, 2, 3]), capturedAt: now - age)
+        let before = enc.encoded.count
+        cf.received(f)
+        await wait { enc.encoded.count > before && cf.window.isEncoded(f.id) }
+        return f
     }
 
-    func testPinnedSelectionIsTheSameSetWhenNothingNewArrived() async {
-        let cf = make(FakeEncoder())
-        _ = fillWindow(cf, 5)
-        let pinned = cf.preselect().map(\.id)
-        XCTAssertEqual(pinned.count, 3)
-        XCTAssertEqual(cf.pinnedIDs, pinned)
-        XCTAssertEqual(cf.takeTurnFrames().map(\.id), pinned, "same span: the very same frames, so everything decoded ahead is reused")
+    func testRollTakesInOneEncodedFrameAtATimeAndStopsOneShortOfTheTurnsFrames() async {
+        let t = 100.0
+        let enc = FakeEncoder(); let cf = make(enc); cf.clock = { t }
+        XCTAssertNil(cf.nextRoll(key: 1), "no frame yet")
+        let a = await capture(cf, enc, now: t, age: 4)
+        XCTAssertEqual(cf.nextRoll(key: 1)?.next.id, a.id)
+        cf.commitRoll(a, key: 1)
+        let b = await capture(cf, enc, now: t, age: 2)
+        let step = cf.nextRoll(key: 1)
+        XCTAssertEqual(step?.next.id, b.id)
+        XCTAssertEqual(step?.rolled.map(\.id), [a.id])
+        cf.commitRoll(b, key: 1)
+        _ = await capture(cf, enc, now: t)
+        XCTAssertNil(cf.nextRoll(key: 1), "a turn carries 3 frames: the state holds 2, the turn adds the newest")
+    }
+
+    func testTurnCarriesTheRolledFramesAndTheNewestOne() async {
+        let t = 100.0
+        let enc = FakeEncoder(); let cf = make(enc); cf.clock = { t }
+        let a = await capture(cf, enc, now: t, age: 6), b = await capture(cf, enc, now: t, age: 4)
+        cf.commitRoll(a, key: 7); _ = cf.nextRoll(key: 7)   // (key 7 starts the state)
+        cf.commitRoll(a, key: 7); cf.commitRoll(b, key: 7)
+        XCTAssertEqual(cf.rolled.map(\.id), [a.id, b.id])
+        XCTAssertEqual(cf.takeTurnFrames(rollKey: 7).map(\.id), [a.id, b.id], "nothing newer: exactly the decoded frames")
         XCTAssertEqual(cf.lastPinMode, .same)
+        cf.replyEnded(); cf.reset()
+        let c = await capture(cf, enc, now: t, age: 1)
+        let got = cf.takeTurnFrames(rollKey: 7).map(\.id)
+        XCTAssertEqual(cf.lastPinMode, .fresh, "a reset empties the state")
+        XCTAssertTrue(got.contains(c.id))
     }
 
-    func testFramesCapturedWhileSpeakingKeepTheNewestAndTheFirstPinnedFrames() async {
-        let cf = make(FakeEncoder())
-        _ = fillWindow(cf, 5)
-        let pinned = cf.preselect()
-        let newer = fillWindow(cf, 2)                       // the user is still speaking: two more frames arrive
-        let got = cf.takeTurnFrames()
-        XCTAssertEqual(got.last?.id, newer.last?.id, "the newest frame is always included")
-        XCTAssertEqual(got.dropLast().map(\.id), pinned.dropLast().map(\.id), "the pinned frames before it stay (the checkpoint before the last frame)")
+    func testNewestFrameIsAddedToTheRolledOnes() async {
+        let t = 100.0
+        let enc = FakeEncoder(); let cf = make(enc); cf.clock = { t }
+        let a = await capture(cf, enc, now: t, age: 6)
+        _ = cf.nextRoll(key: 3); cf.commitRoll(a, key: 3)
+        let b = await capture(cf, enc, now: t, age: 3), c = await capture(cf, enc, now: t, age: 1)
+        XCTAssertEqual(cf.takeTurnFrames(rollKey: 3).map(\.id), [a.id, c.id], "the decoded frame and the newest; b was never decoded")
         XCTAssertEqual(cf.lastPinMode, .newestSwapped)
+        XCTAssertFalse(cf.rolled.isEmpty); _ = b
     }
 
-    /// The failure seen on the iPhone: the pre-decode pinned frames spread over the 10 s window; by the end of the utterance the
-    /// oldest had aged out of it, and the pin was thrown away although the model state already held those frames.
-    func testPinSurvivesTheOldestPinnedFrameAgingOutOfTheWindow() async {
-        var t = 5000.0
-        let cf = make(FakeEncoder()); cf.clock = { t }
-        func f(_ age: Double) -> VisionImage { VisionImage(width: 1, height: 1, rgb: Data([1, 2, 3]), capturedAt: t - age) }
-        let a = f(9), b = f(5), c = f(1)
-        [a, b, c].forEach { cf.received($0) }
-        let pinned = cf.preselect()
-        XCTAssertEqual(pinned.map(\.id), [a.id, b.id, c.id])
-        t += 2.5                                            // the user speaks on; a is now older than the 10 s window
-        let d = f(0.5)
-        cf.received(d)
-        XCTAssertFalse(cf.window.contains(a.id), "the oldest pinned frame has left the window")
-        let got = cf.takeTurnFrames()
-        XCTAssertEqual(cf.lastPinMode, .newestSwapped)
-        XCTAssertEqual(got.map(\.id), [a.id, b.id, d.id], "the first pinned frames stay, the newest is the one captured while speaking")
-    }
-
-    func testWarmFinishedBeforeTheEndOfTheUtteranceWithTheSameFramesReusesThePin() async {
-        var t = 7000.0
-        let cf = make(FakeEncoder()); cf.clock = { t }
-        func f(_ age: Double) -> VisionImage { VisionImage(width: 1, height: 1, rgb: Data([1, 2, 3]), capturedAt: t - age) }
-        let a = f(9), b = f(5), c = f(1)
-        [a, b, c].forEach { cf.received($0) }
-        let pinned = cf.preselect().map(\.id)
-        t += 2.5                                            // no new frame: the selection over the span would now drop `a`
-        let got = cf.takeTurnFrames()
-        XCTAssertEqual(got.map(\.id), pinned, "the very frames that were decoded ahead")
-        XCTAssertEqual(cf.lastPinMode, .same)
-    }
-
-    func testPinIsNotUsedAfterTwelveSecondsOrAMergeOrAReset() async {
-        var t = 1000.0
-        let cf = make(FakeEncoder()); cf.clock = { t }
-        _ = fillWindow(cf, 4)
-        let p = cf.preselect().map(\.id)
-        t += 13
-        _ = cf.takeTurnFrames()
-        XCTAssertEqual(cf.lastPinMode, .fresh, "a pin older than 12 s is dropped")
-        XCTAssertFalse(p.isEmpty)
-        // a merge takes a fresh selection over the merged span
-        let cf2 = make(FakeEncoder())
-        _ = fillWindow(cf2, 4)
-        _ = cf2.takeTurnFrames(); cf2.replyEnded(interrupted: true)
-        _ = cf2.preselect()                                  // (nothing is pinned while a turn is open)
-        _ = cf2.takeTurnFrames(merging: true)
-        XCTAssertEqual(cf2.lastPinMode, .fresh)
-        // a reset forgets the pin
-        let cf3 = make(FakeEncoder())
-        _ = fillWindow(cf3, 4)
-        _ = cf3.preselect(); cf3.reset()
-        XCTAssertNil(cf3.pinnedIDs)
-        _ = cf3.takeTurnFrames()
+    func testAnotherKeyAMergeOrAnAgedOutFrameStartsTheStateOver() async {
+        var t = 100.0
+        let enc = FakeEncoder(); let cf = make(enc); cf.clock = { t }
+        let a = await capture(cf, enc, now: t, age: 1)
+        _ = cf.nextRoll(key: 1); cf.commitRoll(a, key: 1)
+        XCTAssertEqual(cf.nextRoll(key: 2)?.rolled.count, 0, "the history changed: nothing carries over")
+        _ = cf.takeTurnFrames(rollKey: 1)
+        XCTAssertEqual(cf.lastPinMode, .fresh, "a different key is not the state")
+        // an aged-out oldest frame
+        let cf2 = make(enc); cf2.clock = { t }
+        let x = await capture(cf2, enc, now: t, age: 1)
+        _ = cf2.nextRoll(key: 1); cf2.commitRoll(x, key: 1)
+        t += 11
+        let y = await capture(cf2, enc, now: t)
+        let step = cf2.nextRoll(key: 1)
+        XCTAssertEqual(step?.rolled.count, 0, "the oldest rolled frame left the 10 s window")
+        XCTAssertEqual(step?.next.id, y.id)
+        // a merge selects over the merged span
+        let cf3 = make(enc); cf3.clock = { t }
+        let z = await capture(cf3, enc, now: t, age: 1)
+        _ = cf3.nextRoll(key: 1); cf3.commitRoll(z, key: 1)
+        _ = cf3.takeTurnFrames(rollKey: 1); cf3.replyEnded(interrupted: true)
+        XCTAssertNil(cf3.nextRoll(key: 1), "no rolling while a turn is open")
+        _ = cf3.takeTurnFrames(merging: true, rollKey: 1)
         XCTAssertEqual(cf3.lastPinMode, .fresh)
     }
 

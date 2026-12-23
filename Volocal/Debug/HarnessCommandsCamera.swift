@@ -100,18 +100,16 @@ enum HarnessCommandsCamera {
                 "encodedPerSec": Double(end.encoded - start.encoded) / Double(seconds),
                 "droppedPerSec": Double(end.dropped - start.dropped) / Double(seconds),
                 "perSecond": perSecond, "encodeMsMean": ms.isEmpty ? 0 : ms.reduce(0, +) / Double(ms.count), "encodeMsP50": FrameStats.percentile(ms, 0.5), "encodeMsP95": FrameStats.percentile(ms, 0.95),
-                "tokensPerFrame": cf.tokensPerFrame, "contextTokens": local.contextTokens, "thermal": ProcessInfo.processInfo.thermalState.rawValue, "windowFrames": cf.window.count, "lastTurnTtftMs": local.lastTTFTms,
+                "tokensPerFrame": cf.tokensPerFrame, "contextTokens": local.contextTokens, "windowFrames": cf.window.count, "lastTurnTtftMs": local.lastTTFTms,
                 "sensorFps": cam.framesPerSec, "source": cam.fixtureNames == nil ? "sensor" : "files",
             ]
             let lp = local.lastPrefix
             d["preDecodeCount"] = local.preDecodeCount
-            d["preDecodeSkips"] = pipeline.preDecodeSkips
             d["prefillTokensPerSecond"] = local.prefillTokensPerSecond
             d["lastTurnPinMode"] = cf.lastPinMode.rawValue
             d["lastTurnPrefixMode"] = lp?.mode.rawValue ?? "none"
             d["lastTurnReused"] = lp?.reused ?? 0
             d["lastTurnPrefillTokens"] = lp?.tokens ?? 0
-            d["preDecodeWaitMs"] = pipeline.lastPreDecodeWaitMs
             if let t = cf.lastTurn { d["lastTurnFrames"] = t.frames; d["lastTurnTokens"] = t.tokens }
             return d
         }

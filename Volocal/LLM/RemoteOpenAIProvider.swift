@@ -176,11 +176,15 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
 
     /// The conversation as sent: our composed system prompt (persona + mood instruction) first unless the
     /// caller already supplied one.
-    func wireMessages(_ messages: [ChatMessage]) -> [ChatMessage] {
+    /// `tools`: the tools offered with this request; a server model told only to begin with a mood tag answers a question about
+    /// what it sees from guesses, so `look`'s lead goes in front of the composed prompt (measured: `look` called 9 of 10 times
+    /// for "what color is the thing I'm holding?" against 1 of 3 without it).
+    func wireMessages(_ messages: [ChatMessage], tools: [ToolSpec] = []) -> [ChatMessage] {
         // Result images ride on a user message; then only the newest image set stays.
         let messages = ImageHistory.collapseOlder(Self.format.place(messages))   // only the newest image set is sent as images, same as the local model
         if messages.first?.role == .system { return messages }
-        return [ChatMessage(role: .system, content: systemPrompt())] + messages
+        let lead = tools.contains { $0.name == "look" } ? LookToolText.remoteLead + "\n\n" : ""
+        return [ChatMessage(role: .system, content: lead + systemPrompt())] + messages
     }
 
     // MARK: Streaming
@@ -207,7 +211,7 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                 return
             }
             let toolValues = Self.format.templateTools(tools)   // once per request
-            let body = Self.requestBody(messages: wireMessages(messages), params: params, config: cfg, thinkingOff: thinkingOff(), tools: toolValues)
+            let body = Self.requestBody(messages: wireMessages(messages, tools: tools), params: params, config: cfg, thinkingOff: thinkingOff(), tools: toolValues)
             guard let data = Self.encode(body, tools: toolValues) else {
                 continuation.finish(throwing: RemoteError.badURL("request body"))
                 return

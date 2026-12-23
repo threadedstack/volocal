@@ -54,7 +54,6 @@ fi
 ck "$EV/01-vision.json" 'r["loaded"]' "projector loaded"
 c 02-llm-local set_llm_mode '{"mode":"localOnly"}'
 c 03-camera-off camera '{"mode":"off"}'
-c 03-thermal set_thermal '{"state":"clear"}'   # the thermal policy follows the phone's real state
 
 SHIPPED=$(sed -n 's/.*static let defaultIntervalMs = \([0-9]*\).*/\1/p' Volocal/App/SettingsStore.swift)
 FORCE='"force":true,'
@@ -156,7 +155,7 @@ PY
 import json,sys
 r=json.load(open(sys.argv[1])); r=r.get("result",r); st=json.load(open(sys.argv[2])); st=st.get("result",st)
 ttft=st["lastTurnTtftMs"]; fa=r["firstAudioMs"]
-print(("PASS" if fa<=ttft+4000 else "FAIL"),"camera turn: first audio %.0f ms <= ttft %.0f + 4000 (thermal %s, frames %s)"%(fa,ttft,st["thermal"],st.get("lastTurnFrames"))); sys.exit(0 if fa<=ttft+4000 else 1)
+print(("PASS" if fa<=ttft+4000 else "FAIL"),"camera turn: first audio %.0f ms <= ttft %.0f + 4000 (frames %s)"%(fa,ttft,st.get("lastTurnFrames"))); sys.exit(0 if fa<=ttft+4000 else 1)
 PY2
 fi
 
@@ -184,7 +183,7 @@ if [ $SIM = 0 ]; then
 import json,sys
 r=json.load(open(sys.argv[1])); r=r.get("result",r); st=json.load(open(sys.argv[2])); st=st.get("result",st)
 fa=r["firstAudioMs"]
-print(("PASS" if fa<=4000 else "FAIL"),"no camera: first audio %.0f ms <= 4000 (au03's bound, thermal %s)"%(fa,st["thermal"])); sys.exit(0 if fa<=4000 else 1)
+print(("PASS" if fa<=4000 else "FAIL"),"no camera: first audio %.0f ms <= 4000 (au03's bound)"%fa); sys.exit(0 if fa<=4000 else 1)
 PY3
 fi
 c 99-off camera '{"mode":"off"}'

@@ -84,13 +84,17 @@ final class VisionCoordinator {
     /// The camera is `onRequest` and the active path can see: the model may answer `[look]`.
     var isLookActive: Bool {
         guard settings.camera.mode == .onRequest, currentGate.blocker == nil else { return false }
-        return settings.llm.mode == .remoteOnly || llm.local.isVisionLoaded
+        // A projector freed by a memory warning is reloaded by the next local turn (`ensureVision`): the path still sees.
+        return settings.llm.mode == .remoteOnly || llm.local.isVisionLoaded || llm.local.visionPath != nil
     }
 
     // MARK: Wiring
 
     private func install() {
-        camera.visionBlocker = { [weak self] in self?.currentGate.blocker ?? "Vision is not available" }   // coordinator gone: blocked
+        camera.visionBlocker = { [weak self] in
+            guard let self else { return "Vision is not available" }   // coordinator gone: blocked
+            return self.currentGate.blocker                             // nil = usable
+        }
         camera.visionStatus = { [weak self] in self?.currentGate.status }
         camera.visionDownload = { [weak self] in
             guard let self, self.currentGate.canDownload, let r = self.loadedRecord else { return nil }

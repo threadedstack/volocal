@@ -667,9 +667,11 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// V05 pre-decode: while the user is still speaking, decode the history, the turn's header and its camera frames into a
     /// rolling checkpoint taken right before the user's words (`prefixHints.historyText`), so the turn itself only decodes the
     /// words. Works on the recurrent default model too: nothing is rolled back, the real prompt restores that checkpoint.
-    /// `messages` must be what the turn will send, with an empty user text; the real turn waits for it (`finishWarm`).
-    func preDecode(messages: [ChatMessage], params: SamplingParams) {
-        guard !isGenerating, !warming, llamaContext != nil, prefixReuseEnabled, !isInactive, !isBackgrounded else { return }
+    /// `messages` must be what the turn will send, with an empty user text. The real turn never waits for it: it cancels one still
+    /// running (`cancelWarm`) and restores the checkpoint the finished steps left.
+    @discardableResult
+    func preDecode(messages: [ChatMessage], params: SamplingParams) -> Bool {
+        guard !isGenerating, !warming, llamaContext != nil, prefixReuseEnabled, !isInactive, !isBackgrounded else { return false }
         warming = true
         preDecodeCount += 1
         let s = startStream(messages: messages, params: params, prefix: nil, prefillOnly: true)
@@ -677,6 +679,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             do { for try await _ in s {} } catch {}
             self?.warming = false
         }
+        return true
     }
     private(set) var preDecodeCount = 0
     /// Measured prefill speed (tokens per second, 0 = not measured yet).
@@ -1018,9 +1021,11 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 turn = String(template.render(m, addGenerationPrompt: false, thinking: thinking)[..<r.lowerBound])
             }
         }
-        if lastMsg.frameCount >= 3 {
+        // The turn up to its last frame, whatever the later frame is: the state the rolling pre-decode left (frames decoded while
+        // the user spoke) and the one a turn with a new newest frame restores. `frameCount` stays, so the hint is the same text.
+        if lastMsg.frameCount >= 2, lastMsg.images.count >= 1 {
             var m = Array(rendered[0...last])
-            m[last].images = Array(lastMsg.images.dropLast()); m[last].frameCount = lastMsg.frameCount - 1; m[last].content = marker
+            m[last].images = Array(lastMsg.images.dropLast()); m[last].content = marker
             let text = template.render(m, addGenerationPrompt: false, thinking: thinking)
             if let r = text.range(of: marker) { preLast = String(text[..<r.lowerBound]) }
         }

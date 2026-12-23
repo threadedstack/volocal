@@ -87,10 +87,4 @@ final class SpeechPriorityTests: XCTestCase {
         speaker.queuedLeadSeconds = SpeechPriority.comfortLead + 1
         XCTAssertFalse(p.llmShouldYieldToSpeech(), "enough audio queued: the LLM decodes alongside")
     }
-
-    func testPreDecodeOnlyStartsWhenItWillFinishWhileTheUserSpeaks() {
-        XCTAssertTrue(SpeechPriority.preDecodeFits(tokens: 500, prefillTokensPerSecond: 0), "speed unknown: try it")
-        XCTAssertTrue(SpeechPriority.preDecodeFits(tokens: 500, prefillTokensPerSecond: 400))     // 1.25 s on a cool phone
-        XCTAssertFalse(SpeechPriority.preDecodeFits(tokens: 500, prefillTokensPerSecond: 100))    // 5 s on the hot one
-    }
 }
