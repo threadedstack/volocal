@@ -153,6 +153,38 @@ final class ContinuousFramesTests: XCTestCase {
         XCTAssertEqual(cf.lastPinMode, .newestSwapped)
     }
 
+    /// The failure seen on the iPhone: the pre-decode pinned frames spread over the 10 s window; by the end of the utterance the
+    /// oldest had aged out of it, and the pin was thrown away although the model state already held those frames.
+    func testPinSurvivesTheOldestPinnedFrameAgingOutOfTheWindow() async {
+        var t = 5000.0
+        let cf = make(FakeEncoder()); cf.clock = { t }
+        func f(_ age: Double) -> VisionImage { VisionImage(width: 1, height: 1, rgb: Data([1, 2, 3]), capturedAt: t - age) }
+        let a = f(9), b = f(5), c = f(1)
+        [a, b, c].forEach { cf.received($0) }
+        let pinned = cf.preselect()
+        XCTAssertEqual(pinned.map(\.id), [a.id, b.id, c.id])
+        t += 2.5                                            // the user speaks on; a is now older than the 10 s window
+        let d = f(0.5)
+        cf.received(d)
+        XCTAssertFalse(cf.window.contains(a.id), "the oldest pinned frame has left the window")
+        let got = cf.takeTurnFrames()
+        XCTAssertEqual(cf.lastPinMode, .newestSwapped)
+        XCTAssertEqual(got.map(\.id), [a.id, b.id, d.id], "the first pinned frames stay, the newest is the one captured while speaking")
+    }
+
+    func testWarmFinishedBeforeTheEndOfTheUtteranceWithTheSameFramesReusesThePin() async {
+        var t = 7000.0
+        let cf = make(FakeEncoder()); cf.clock = { t }
+        func f(_ age: Double) -> VisionImage { VisionImage(width: 1, height: 1, rgb: Data([1, 2, 3]), capturedAt: t - age) }
+        let a = f(9), b = f(5), c = f(1)
+        [a, b, c].forEach { cf.received($0) }
+        let pinned = cf.preselect().map(\.id)
+        t += 2.5                                            // no new frame: the selection over the span would now drop `a`
+        let got = cf.takeTurnFrames()
+        XCTAssertEqual(got.map(\.id), pinned, "the very frames that were decoded ahead")
+        XCTAssertEqual(cf.lastPinMode, .same)
+    }
+
     func testPinIsNotUsedAfterTwelveSecondsOrAMergeOrAReset() async {
         var t = 1000.0
         let cf = make(FakeEncoder()); cf.clock = { t }

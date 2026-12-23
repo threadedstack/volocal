@@ -141,7 +141,7 @@ final class ContinuousFrames {
     func received(_ image: VisionImage) {
         guard active else { return }
         stats.captured()
-        window.add(image)
+        window.add(image, now: clock())
         let mode = llmMode()
         if mode != .localOnly {
             Task.detached(priority: .utility) { _ = image.jpegData() }
@@ -218,7 +218,9 @@ final class ContinuousFrames {
                 pinMode = .same
             } else if newest.id == p.frames.last?.id {
                 frames = p.frames; pinMode = .same
-            } else if p.frames.count >= 2, p.frames.dropLast().allSatisfy({ window.contains($0.id) }) {
+            } else if p.frames.count >= 2 {
+                // The pinned frames need not still be in the window: the oldest of them ages out of it (10 s) while the user
+                // speaks, but the model state already holds them and their embeddings are cached.
                 frames = Array(p.frames.dropLast()) + [newest]; pinMode = .newestSwapped
             }
         }
