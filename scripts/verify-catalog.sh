@@ -10,7 +10,12 @@ doc = json.load(open("Volocal/Resources/model-catalog.json"))
 class NoRedir(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a, **k): return None
 bad = 0; lines = []
+# models and (V01) their projectors
+items = []
 for e in doc["entries"]:
+    items.append(e)
+    if e.get("mmproj"): items.append(e["mmproj"])
+for e in items:
     url = f"https://huggingface.co/{e['hfRepo']}/resolve/main/{e['hfFilename']}"
     try:
 
