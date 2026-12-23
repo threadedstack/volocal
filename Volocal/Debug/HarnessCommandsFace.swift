@@ -163,14 +163,16 @@ enum HarnessCommandsFace {
             return HarnessFrames.shared.json
         }
         // `seed_history{messages: [{role: user|assistant, text}]}`: sets the conversation shown (no LLM, no speech).
+        // The messages are saved like live turns (after a reset marker), so each has its row and `seq`.
         h.register("seed_history") { args in
             guard let list = args["messages"] as? [[String: Any]] else { throw HarnessError("seed_history needs messages: [{role, text}]") }
-            pipeline.conversationHistory = try list.map { m in
+            let messages: [(ConversationMessage.Role, String)] = try list.map { m in
                 guard let text = m["text"] as? String, let role = m["role"] as? String, role == "user" || role == "assistant" else {
                     throw HarnessError("each message needs role: user|assistant and text")
                 }
-                return ConversationMessage(role: role == "user" ? .user : .assistant, text: text)
+                return (role == "user" ? .user : .assistant, text)
             }
+            pipeline.debugSeedHistory(messages)
             return ["ok": true, "count": pipeline.conversationHistory.count] as [String: Any]
         }
         // `onboarding_scroll{to: download}`: scrolls the onboarding content to the download button (not pressed).

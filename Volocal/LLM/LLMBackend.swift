@@ -15,6 +15,9 @@ enum LLMEvent: Equatable, Sendable {
     case token(String)
     /// The model asked for tools (spec 4I): one step's calls, in order. The reply pauses until results are in history.
     case toolCalls([ToolCall])
+    /// The remote started streaming a tool call (first `tool_calls` delta). A signal only, like `.reasoning`: the router
+    /// counts it as the first content (budget, stall watchdog); the pipeline ignores it.
+    case toolCallStarted
     case reset(ResetReason)
     case routeChanged(to: String)
     /// The model is reasoning (remote `reasoning_content`). A SIGNAL ONLY: never spoken, never parsed, never

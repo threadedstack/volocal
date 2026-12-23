@@ -776,6 +776,13 @@ Shared contract on main: `Volocal/Tools/ToolTypes.swift` (`ToolValue`, `ToolFiel
 - **Deps:** D06, S05, A07, M03. **Design/validation:** see 0.5 R3-1: for qwen35, gemma3, llama3.2, lfm2 run golden render + first-token check, KV-type retry, prefix/checkpoint test, template control-token check (R3-22), mood compliance (30 prompts, distinct moods), and a memory sample, each on device.
   - **Evidence:** `X05-<arch>-render.txt`, `X05-<arch>-kv.json`, `X05-<arch>-prefix.json`, `X05-<arch>-compliance.json`, `X05-<arch>-memory.json` for all four architectures.
 
+#### Tracks T and C: saved conversation, memory, context (items T01–T05, C01–C04)
+- The design, the files, the tests, the on-device validation and the acceptance of each of these items are in
+  `docs/ai/context-plan.md` (rev 6), section 5. Order: T01 → T02 → T03 → T04 → C01 → C02 → C03 → C04 → T05.
+- **T01 Timeline store and the saved conversation:** `Volocal/Memory/` (SQLite + FTS5 store, recorder), every turn
+  saved by id, the conversation restored at launch, Reset chat as a marker row, Erase memory in the new Memory tab,
+  privacy policy. Checks: `VolocalTests/TimelineStoreTests.swift` (sim), `validation/t01.sh` (iPhone).
+
 #### Z01 Spec/docs sync
 - **Files:** M `docs/ai/initial-spec.md` (decisions: 33-mood vocabulary, ATS decision, fallback mid-turn policy, resume design, NetworkGate), `CLAUDE.md` (harness commands registry link); N `docs/ai/validation-report.md` (Phase 4).
 - **Deps:** all.

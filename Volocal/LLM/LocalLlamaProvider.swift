@@ -661,7 +661,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// tags already emitted (cut at a word boundary); the assistant turn is opened with it and the model continues.
     /// The prefix is never re-emitted. Throws `ContinuationError.unsupported` (before any token) when the template
     /// cannot place it; the router then restarts the reply instead.
-    func streamContinuation(messages: [ChatMessage], params: SamplingParams, prefix: String) -> AsyncThrowingStream<LLMEvent, Error> {
+    func streamContinuation(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec], prefix: String) -> AsyncThrowingStream<LLMEvent, Error> {
         startStream(messages: messages, params: params, prefix: prefix, prefillOnly: false)
     }
 
@@ -674,7 +674,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// nothing, so a fallback that follows reuses it (A07 prefix reuse). A newer request or `cancelWarm()` aborts it
     /// (the abort marks the KV dirty; the next use restores the system checkpoint, R3-14). Not used when the arch
     /// cannot isolate the prefix (recurrent: `supportsHedge` false).
-    func warm(messages: [ChatMessage], params: SamplingParams, prefix: String? = nil) {
+    func warm(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec] = [], prefix: String? = nil) {
         guard supportsHedge, !isGenerating else { return }
         warming = true
         let s = startStream(messages: messages, params: params, prefix: prefix, prefillOnly: true)

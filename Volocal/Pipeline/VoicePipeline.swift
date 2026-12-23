@@ -147,6 +147,35 @@ final class VoicePipeline: ObservableObject {
 
     var metrics: SystemMetrics?
 
+    /// The saved conversation (context plan 4.8); nil = nothing is saved or restored.
+    private(set) var timeline: TimelineRecorder?
+    /// Last mood of the reply being generated (`happy:3`), saved with its row.
+    private var replyMood: String?
+
+    /// Opens the saved timeline and puts the conversation back where it stopped. Once per launch.
+    func attachTimeline(_ recorder: TimelineRecorder) async {
+        if let attaching { return await attaching.value }
+        let task = Task { [weak self] in
+            guard let self else { return }
+            self.timeline = recorder
+            recorder.onErase = { [weak self] in self?.clearConversation() }
+            await recorder.open()
+            let restored = await recorder.restoreWindow(limit: self.maxHistoryEntries)
+            // A turn taken while the store was being read comes after the restored ones, and only once.
+            let live = Set(self.conversationHistory.map(\.id))
+            self.conversationHistory = restored.filter { !live.contains($0.id) } + self.conversationHistory
+            self.trimHistory()
+        }
+        attaching = task
+        await task.value
+    }
+    private var attaching: Task<Void, Never>?
+
+    private func replyMeta(interrupted: Bool) -> TurnMeta {
+        TurnMeta(mood: replyMood, model: activeRoute == "local" ? llmManager.effectiveModelID : SettingsStore.shared.llm.remote.modelName, route: activeRoute,
+                 interrupted: interrupted ? true : nil)
+    }
+
     func configure(llmModelPath: String?, trusted: Bool = true) async {
         MemoryBudget.resetDeltas()
         MemoryBudget.bootSampler.start()
@@ -266,6 +295,22 @@ final class VoicePipeline: ObservableObject {
         if state == .listening {
             stopListening()
         }
+        timeline?.recordReset()
+        clearLiveWindow()
+    }
+
+    /// Erase memory (Settings): stops the turn and empties the live window; the recorder deletes what was saved.
+    private func clearConversation() {
+        if state == .processing || state == .speaking {
+            interrupt()
+        }
+        if state == .listening {
+            stopListening()
+        }
+        clearLiveWindow()
+    }
+
+    private func clearLiveWindow() {
         conversationHistory.removeAll()
         removeWorkDirectory(); conversationID = UUID()
         llmManager.local.resetConversationState()
@@ -279,6 +324,15 @@ final class VoicePipeline: ObservableObject {
     #if DEBUG
     /// Unit tests: put the published state in a given phase without running a turn.
     func testSetState(_ s: PipelineState) { state = s }
+
+    /// Harness `seed_history`: replaces the live window with `messages`, saved like live turns after a reset marker.
+    func debugSeedHistory(_ messages: [(ConversationMessage.Role, String)]) {
+        resetChat()
+        conversationHistory = messages.map { role, text in
+            let row = role == .user ? timeline?.recordUser(text) : timeline?.recordAssistant(text, raw: nil, meta: TurnMeta())
+            return ConversationMessage(id: row?.id ?? UUID(), role: role, text: text, timestamp: row?.ts ?? Date(), seq: row?.seq)
+        }
+    }
 
     /// Harness hook: run a full turn from injected text, bypassing STT.
     func debugInjectUtterance(_ text: String) {
@@ -316,6 +370,10 @@ final class VoicePipeline: ObservableObject {
     /// Cancels everything a turn owns (LLM, TTS, queue). Does not touch the tracker.
     private func cancelTurnWork() {
         toolLoop.cancel()
+        // A reply cut while it was being generated is saved with what it had so far (it does not join the live window).
+        if !currentResponse.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            timeline?.recordAssistant(currentResponse, raw: rawResponse.isEmpty ? nil : rawResponse, meta: replyMeta(interrupted: true))
+        }
         speech.stop()
         llmManager.cancel()
         generationTask?.cancel()
@@ -629,7 +687,8 @@ final class VoicePipeline: ObservableObject {
 
         // An interrupted turn leaves its user message dangling: merge instead of stacking user messages.
         // Images attached for this turn (harness `attach_image`; camera modes, V04/V05) ride on the user message.
-        conversationHistory.appendUserMessage(text, images: pendingImages)
+        let row = timeline?.recordUser(text, image: !pendingImages.isEmpty)
+        conversationHistory.appendUserMessage(text, images: pendingImages, row: row)
         pendingImages = []
         conversationHistory.releaseOlderImagePixels()
         currentTranscript = text
@@ -743,7 +802,10 @@ final class VoicePipeline: ObservableObject {
 
             // Only append non-empty assistant messages
             if !currentResponse.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                let assistantMessage = ConversationMessage(role: .assistant, text: currentResponse, rawText: rawResponse.isEmpty ? nil : rawResponse)
+                let raw = rawResponse.isEmpty ? nil : rawResponse
+                let row = timeline?.recordAssistant(currentResponse, raw: raw, meta: replyMeta(interrupted: false))
+                let assistantMessage = ConversationMessage(id: row?.id ?? UUID(), role: .assistant, text: currentResponse, rawText: raw,
+                                                           timestamp: row?.ts ?? Date(), seq: row?.seq)
                 conversationHistory.append(assistantMessage)
                 trimHistory()
             }
@@ -776,6 +838,8 @@ final class VoicePipeline: ObservableObject {
         case .reasoning:
             reasoningSignals += 1
             isReasoning = true
+        case .toolCallStarted:
+            break
         case .toolCalls(let calls):
             // The reply pauses here: the pass ends, the tool loop runs the step, the reply continues (`runToolStep`).
             // Nothing of the calls reaches the parsers, the speech queue or the transcript's reply.
@@ -888,6 +952,7 @@ final class VoicePipeline: ObservableObject {
         rawResponse = ""
         lastRawStream = ""
         moodLog = []
+        replyMood = nil
         moodFires = []
         firedSegments = []
         segmentsBegun = 0
@@ -915,6 +980,7 @@ final class VoicePipeline: ObservableObject {
                 let entry = "\(m.rawValue)@\(n) seg=\(segmentsEmitted)"
                 moodLog.append(entry)
                 pendingMood = MoodCue(mood: m, intensity: n)
+                replyMood = "\(m.rawValue):\(n)"
                 rawResponse += "[mood:\(m.rawValue):\(n)]"
                 logger.info("[mood] event=\(entry)")
             }

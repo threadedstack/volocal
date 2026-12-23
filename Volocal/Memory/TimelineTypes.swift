@@ -1,0 +1,52 @@
+import Foundation
+
+/// One row of the saved conversation (context plan 4.8): an utterance, a reply, a tool result or a reset marker.
+struct TimelineTurn: Equatable, Sendable, Identifiable {
+    enum Role: String, Sendable {
+        case user, assistant, tool
+        /// Reset chat: the live window starts after the newest of these. Carries no text.
+        case reset
+    }
+
+    /// Row number: the order of the timeline.
+    var seq: Int64
+    var id: UUID
+    var ts: Date
+    var role: Role
+    /// What was shown and spoken.
+    var text: String
+    /// The model's raw reply (mood tags kept) when it differs from `text`.
+    var raw: String?
+    var meta = TurnMeta()
+}
+
+/// The JSON `meta` column of a turn. Every field is optional so old rows keep decoding.
+struct TurnMeta: Codable, Equatable, Sendable {
+    /// Last mood of the reply (`happy:3`).
+    var mood: String?
+    var model: String?
+    /// `local` or `remote`.
+    var route: String?
+    /// The reply was cut by a barge-in: `text` is the part generated until then.
+    var interrupted: Bool?
+    /// A picture was shown with this turn (no pixels are ever stored).
+    var image: Bool?
+
+    var isEmpty: Bool { self == TurnMeta() }
+}
+
+/// What the Memory tab shows about the store.
+struct TimelineStats: Equatable, Sendable {
+    var turns = 0
+    var firstTurn: Date?
+    var notes = 0
+    var summaries = 0
+    var facts = 0
+    var vectors = 0
+    var bytesOnDisk: Int64 = 0
+}
+
+struct TimelineError: Error, CustomStringConvertible {
+    let description: String
+    init(_ d: String) { description = d }
+}

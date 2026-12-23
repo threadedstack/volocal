@@ -100,6 +100,10 @@ final class UIRegistryCompletenessTests: XCTestCase {
         // V03: the Camera tab, continuous with the permission not asked yet (interval, Allow) and denied (Open iOS Settings).
         let cameraTab = AnyView(cameraSettings(permission: .notDetermined, mode: .continuous))
         let cameraDenied = AnyView(cameraSettings(permission: .denied, mode: .onRequest, download: true))
+        // T01: the Memory tab over an empty temp timeline (Erase memory) and with the confirmation showing.
+        let memoryRecorder = TimelineRecorder(store: TimelineStore(url: FileManager.default.temporaryDirectory.appendingPathComponent("ui-timeline-\(UUID().uuidString)/timeline.sqlite")))
+        let memoryTab = AnyView(MemorySettingsView(timeline: memoryRecorder))
+        let memoryConfirm = AnyView(MemorySettingsView(timeline: memoryRecorder, confirming: true))
         // F07: the mood gallery (Play all, Done, intensity, one tile per mood).
         let gallery = AnyView(MoodGalleryView())
         return [(["Volocal/Models/OnboardingView.swift"], onboarding),
@@ -107,6 +111,8 @@ final class UIRegistryCompletenessTests: XCTestCase {
                 (["Volocal/Settings/FaceSettingsView.swift"], faceTab),
                 (["Volocal/Settings/CameraSettingsView.swift"], cameraTab),
                 (["Volocal/Settings/CameraSettingsView.swift"], cameraDenied),
+                (["Volocal/Settings/MemorySettingsView.swift"], memoryTab),
+                (["Volocal/Settings/MemorySettingsView.swift"], memoryConfirm),
                 (["Volocal/Settings/RemoteSettingsView.swift"], remoteView),
                 (["Volocal/Settings/VoiceSettingsView.swift"], voiceOn),
                 (["Volocal/Settings/VoiceSettingsView.swift"], voiceOff),
