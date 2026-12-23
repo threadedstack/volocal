@@ -50,7 +50,7 @@ py "$OUT/self_interrupt_test-echo.json" 'r["spoke"] and r["selfInterrupts"]==0 a
 $D cmd reset_chat >/dev/null
 
 echo "== inject_audio barge mid-reply: latency < 1 s and the full text reaches the next turn"
-push "$(scripts/make-utterance.sh "Stop wait tell me about the moon" --gap-ms 300 --out build/utterances/a02b-stop.aiff)" a02b-stop.aiff
+push "$(scripts/make-utterance.sh "Stop wait tell me about the moon" --gap-ms 300 --rate 150 --out build/utterances/a02b-stop.aiff)" a02b-stop.aiff
 $D cmd toggle_listening >/dev/null; sleep 1
 $D cmd inject_transcript "{\"text\":\"$STORY\"}" >/dev/null
 $D cmd wait_burst '{"timeout":60,"minBurstMs":1300}' 70 > "$OUT/wait_burst-inject.json" 2>&1 || { echo "FAIL wait_burst"; fail=1; }
