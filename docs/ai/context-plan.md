@@ -28,7 +28,7 @@ work of the other session.
 
 | Fact | Value | Source |
 |---|---|---|
-| Context steps | 1024 / 2048 / 4096, default 2048, per model | `ContextInitParams.swift:16,47` |
+| Context size | automatic per model (trained length or what fits), user override per model | `ContextSizing.swift`, `ContextInitParams.swift` |
 | History the local model sees | last 6 turns or 600 tokens, fixed at every step | `LLMBackend.swift:51` |
 | History kept in RAM | 80 entries, oldest dropped | `VoicePipeline.swift:67,943` |
 | History the remote model sees | everything in RAM, no token bound | `RemoteOpenAIProvider.swift:148` |
@@ -392,7 +392,7 @@ demoted. Other steps stay selectable with a badge saying why (memory, slower fir
 
 ### 4.7 Settings (Brain tab, stored per model)
 
-- **Context window:** 1024 / 2048 / 4096 / 8192 with the memory badge and the first-reply badge.
+- **Context window:** automatic per model, or the user's value up to the trained length, with the memory badge and the first-reply badge.
 - **Auto-compact:** on / off (default on). Off = the prompt carries no memory block and the oldest turns simply
   leave the window; the timeline's notes and summaries are still written (4.3).
 - **Compact when recent history is … full:** 60 / 75 / 90% (default 75).

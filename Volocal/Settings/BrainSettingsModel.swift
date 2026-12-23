@@ -189,9 +189,30 @@ final class BrainSettingsModel: ObservableObject {
         }
     }
 
+    /// The context the active model runs with: the loaded one, else what its next load will use.
     var nCtx: Int {
-        if let l = llm { return l.local.contextParams.nCtx }
-        return settings.contextParams(forModelID: activeFileName)?.nCtx ?? ContextInitParams().nCtx
+        if let c = llm?.local.context { return c.contextSize }
+        return contextPlan.effective
+    }
+
+    /// The user's context size for the active model (0 = automatic).
+    var userNCtx: Int { settings.contextParams(forModelID: activeFileName)?.nCtx ?? 0 }
+    /// What the active model gets when the user sets nothing: min(trained length, what fits in memory).
+    var autoNCtx: Int { contextPlan.automatic }
+    /// The longest context the active model was trained for (0 = the file does not say).
+    var trainedNCtx: Int { contextPlan.trained }
+
+    private var contextPlan: (automatic: Int, trained: Int, effective: Int, ceiling: UInt64, others: UInt64, projector: UInt64) {
+        let r = ModelResolver.resolve(activeFileName)
+        let p = (settings.contextParams(forModelID: activeFileName) ?? ContextInitParams()).normalized()
+        return ModelFit.contextPlan(r, params: p, residentLLMBytes: llm?.modelSizeBytes ?? 0)
+    }
+
+    /// The context a load of `r` would use: its saved size, else the automatic one.
+    private func effectiveNCtx(_ r: ModelResolution) -> Int {
+        let file = ((r.path ?? r.id) as NSString).lastPathComponent
+        let p = (settings.contextParams(forModelID: file) ?? ContextInitParams()).normalized()
+        return ModelFit.contextPlan(r, params: p, residentLLMBytes: llm?.modelSizeBytes ?? 0).effective
     }
 
     private func params(nCtx n: Int) -> ContextInitParams {
@@ -215,7 +236,7 @@ final class BrainSettingsModel: ObservableObject {
 
     /// Memory verdict of a downloaded model at `nCtx` (cached until something changes).
     func fit(_ r: ModelRecord, nCtx n: Int? = nil) -> BrainFit {
-        let c = n ?? nCtx
+        let c = n ?? effectiveNCtx(resolution(r))
         let key = "r|\(r.id)|\(c)"
         if let v = fitCache[key] { return v }
         let v = verdict(estimate: MemoryEstimator.estimate(resolution(r), params: params(nCtx: c)), others: othersBytes)
@@ -224,7 +245,7 @@ final class BrainSettingsModel: ObservableObject {
     }
 
     func fit(_ e: CatalogEntry, nCtx n: Int? = nil) -> BrainFit {
-        let c = n ?? nCtx
+        let c = n ?? effectiveNCtx(ModelResolution(id: e.hfFilename, entry: e, path: nil))
         let key = "c|\(e.id)|\(c)"
         if let v = fitCache[key] { return v }
         let v = verdict(estimate: ModelCatalog.estimate(e, params: params(nCtx: c)), others: othersBytes)
@@ -234,7 +255,7 @@ final class BrainSettingsModel: ObservableObject {
 
     /// A Hugging Face file has no geometry yet: the coarse estimate (weights plus a flat allowance).
     func fit(hfFile f: HFFile, nCtx n: Int? = nil) -> BrainFit {
-        let c = n ?? nCtx
+        let c = n ?? ContextSizing.minimum   // no header yet: the smallest context the app runs
         let key = "h|\(f.path)|\(f.size)|\(c)"
         if let v = fitCache[key] { return v }
         let est = MemoryEstimator.estimate(geometry: nil, weightsBytes: UInt64(max(0, f.size)), params: params(nCtx: c))
@@ -249,34 +270,40 @@ final class BrainSettingsModel: ObservableObject {
         return nil
     }
 
-    /// Picks the n_ctx for the active model: stored for it, applied to the live LLM and, when the model is resident, the model
-    /// is reloaded at the new size (refused when it would not fit next to STT and TTS).
+    /// Sets the context size of the active model (0 = automatic) and, when the model is resident, reloads it at that size. Any value up
+    /// to the trained length is allowed; one past what fits in memory only gets a warning (`contextWarning`).
     func setNCtx(_ n: Int) async {
-        guard ContextInitParams.nCtxSteps.contains(n), let llm else { return }
+        guard let llm else { return }
         let file = activeFileName
-        guard n != llm.local.contextParams.nCtx else { return }
-        if let r = activeRecord {
-            let f = fit(r, nCtx: n)
-            if f.fit == .wontFit {
-                say("n_ctx \(n) won't fit: needs about \(Int(f.needMB)) MB, \(Int(f.headroomMB)) MB available.", error: true)
-                logger.info("[ui] n_ctx \(n) rejected wontFit need_mb=\(f.needMB)")
-                return
-            }
+        let trained = trainedNCtx
+        guard n == 0 || (n >= 256 && (trained == 0 || n <= trained)) else {
+            say("The context size must be between 256 and \(trained) tokens.", error: true)
+            return
         }
-        var p = llm.local.contextParams
+        var p = settings.contextParams(forModelID: file) ?? llm.local.contextParams
+        guard n != p.nCtx else { return }
         p.nCtx = n
         settings.setContextParams(p, forModelID: file)
         llm.local.contextParams = p.normalized()
-        logger.info("[ui] n_ctx=\(n) model=\(file)")
-        guard llm.isModelLoaded, let r = activeRecord else { say("Context \(n) is used the next time the model loads."); return }
+        fitCache.removeAll()
+        logger.info("[ui] n_ctx=\(n == 0 ? "automatic" : String(n)) model=\(file)")
+        let shown = n == 0 ? autoNCtx : n
+        if let w = contextWarning(n) { say(w) }
+        guard llm.isModelLoaded, let r = activeRecord else { say("Context \(shown) is used the next time the model loads."); return }
         activating = r.fileName
         defer { activating = nil }
-        switch await selector.select(r.fileName, force: true) {
-        case .selected, .already: say("Context window set to \(n) tokens.")
+        switch await selector.select(r.fileName, force: true, allowOverMemory: true) {
+        case .selected, .already: say("Context size set to \(shown) tokens.")
         case .superseded: say("Superseded by a newer model change.")
-        case .rejected(_, let reason): say("Reload at n_ctx \(n) refused: \(reason)", error: true)
-        case .failed(_, let reason, _): say("Reload at n_ctx \(n) failed: \(reason)", error: true)
+        case .rejected(_, let reason): say("Reload at \(shown) tokens refused: \(reason)", error: true)
+        case .failed(_, let reason, _): say("Reload at \(shown) tokens failed: \(reason)", error: true)
         }
+    }
+
+    /// The warning for a context size past what fits in memory (nil when it fits, or when automatic).
+    func contextWarning(_ n: Int) -> String? {
+        guard n > 0, n > autoNCtx else { return nil }
+        return "\(n) tokens is more than fits in memory next to the speech models (\(autoNCtx) fit): the app may be stopped by the system."
     }
 
     /// "Use": makes a downloaded model the active one through D06's `ModelSelector.select` (memory gate, last-one-wins,
@@ -295,7 +322,7 @@ final class BrainSettingsModel: ObservableObject {
         case .superseded: say("Superseded by a newer model change.")
         case .rejected(_, let reason):
             if reason == "wontFit" {
-                let f = fit(r, nCtx: (settings.contextParams(forModelID: file) ?? ContextInitParams()).nCtx)
+                let f = fit(r)
                 say("\(r.displayName) won't fit: needs about \(Int(f.needMB)) MB, \(Int(f.headroomMB)) MB available.", error: true)
             } else { say("Could not use \(r.displayName): \(reason).", error: true) }
         case .failed(_, let reason, _): say("Could not load \(r.displayName): \(reason)", error: true)
@@ -524,9 +551,8 @@ final class BrainSettingsModel: ObservableObject {
                                                          "free": ModelFileStore.freeForImportantUsage()],
         ]
         o["fit"] = a.map { ["verdict": $0.fit.rawValue, "needMB": $0.needMB, "headroomMB": $0.headroomMB] as [String: Any] } ?? NSNull()
-        o["nCtxFit"] = Dictionary(uniqueKeysWithValues: ContextInitParams.nCtxSteps.map { n in
-            (String(n), activeRecord.map { fit($0, nCtx: n).fit.rawValue } ?? catalog.entry(filename: activeFileName).map { fit($0, nCtx: n).fit.rawValue } ?? "unknown")
-        })
+        o["nCtxAuto"] = autoNCtx; o["nCtxUser"] = userNCtx; o["nCtxTrained"] = trainedNCtx
+        o["nCtxWarning"] = contextWarning(userNCtx) ?? NSNull()
         o["models"] = store.records.map { r -> [String: Any] in
             let f = fit(r)
             return ["id": r.id, "uiID": r.uiID, "name": r.displayName, "bytes": r.sizeBytes, "active": isActive(r), "fit": f.fit.rawValue, "needMB": f.needMB]

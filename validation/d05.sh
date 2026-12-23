@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# covers: Volocal/Models/MemoryBudget.swift Volocal/Models/MemoryEstimator.swift Volocal/Models/MemoryPressure.swift Volocal/Models/ModelGeometry.swift Volocal/Models/ModelResolver.swift Volocal/Debug/HarnessCommandsMemory.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/Resources/model-catalog.json
+# covers: Volocal/Models/MemoryBudget.swift Volocal/Models/MemoryEstimator.swift Volocal/Models/ModelGeometry.swift Volocal/Models/ModelResolver.swift Volocal/Debug/HarnessCommandsMemory.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/Resources/model-catalog.json
 # serial-audio
 # D05 on-device: memory report (STT/TTS/LLM deltas, ceiling, fit per catalog model), estimator within 15% of the measured
 # llama_init_from_model growth, footprint under the ceiling after 5 turns, unload on a real backgrounding (devicectl launches
-# Preferences) and reload <= 3 s on return, memory-warning n_ctx step-down on the next load. Needs the device lock
+# Preferences) and reload <= 3 s on return, a memory warning never changes the context size. Needs the device lock
 # (VOLOCAL_LOCK_OWNER). Evidence -> docs/ai/evidence/D05/.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -22,7 +22,6 @@ PY
 
 $D deploy > "$EV/deploy.log" 2>&1
 $D cmd wait_ready '{"timeout":150}' 170 > "$EV/00-ready.json"
-$D cmd lifecycle_probe '{"op":"clear_cap"}' > /dev/null
 
 # --- idle report with STT + TTS + LLM loaded; the catalog is estimated without loading anything
 $D cmd memory '{"probe":"all-catalog"}' > "$EV/D05-memory-idle.json"
@@ -55,16 +54,13 @@ grep -hE "\[mem\] (background unload|warning|est=)|\[llm.local\] reload|\[mem\] 
 grep -q "background unload settled" "$EV/D05-log-excerpt.txt" || fail "no background unload in the log"
 grep -q "decodeFailed" "$EV/D05-log-excerpt.txt" && fail "decodeFailed in the log"
 
-# --- memory warning: caches dropped, nothing unloaded, the NEXT load runs at the stepped-down n_ctx
+# --- memory warning: caches dropped, nothing unloaded, the context size stays
+$D cmd memory > "$EV/D05-memory-before-warning.json"
 $D cmd lifecycle_probe '{"op":"warning"}' > "$EV/D05-warning.json"
-expect "$EV/D05-warning.json" 'r["memoryWarnings"]>=1 and r["nCtxCap"]==1024 and r["modelLoaded"]' "memory warning: model stays loaded, n_ctx cap 1024 for the next load"
+expect "$EV/D05-warning.json" 'r["memoryWarnings"]>=1 and r["modelLoaded"]' "memory warning: model stays loaded"
 $D cmd lifecycle_probe '{"op":"background"}' > /dev/null
-$D cmd lifecycle_probe '{"op":"foreground"}' > "$EV/D05-reload-capped.json"
-$D cmd memory > "$EV/D05-memory-capped.json"
-expect "$EV/D05-memory-capped.json" 'r["llm"]["nCtx"]==1024 and r["llm"]["loaded"] and r["lifecycle"]["lastReloadMs"]<=r["lifecycle"]["reloadBudgetMs"]' "reload after the warning runs at n_ctx 1024 within the budget"
-$D cmd lifecycle_probe '{"op":"clear_cap"}' > /dev/null
-$D cmd lifecycle_probe '{"op":"background"}' > /dev/null
-$D cmd lifecycle_probe '{"op":"foreground"}' > /dev/null
-$D cmd memory > "$EV/D05-memory-restored.json"
-expect "$EV/D05-memory-restored.json" 'r["llm"]["nCtx"]==2048 and r["llm"]["loaded"]' "cap cleared: n_ctx back to 2048"
+$D cmd lifecycle_probe '{"op":"foreground"}' > "$EV/D05-reload-after-warning.json"
+$D cmd memory > "$EV/D05-memory-after-warning.json"
+NCTX0=$(python3 -I -c "import json;print(json.load(open('$EV/D05-memory-before-warning.json'))['result']['llm']['nCtx'])")
+expect "$EV/D05-memory-after-warning.json" 'r["llm"]["nCtx"]=='$NCTX0' and r["llm"]["loaded"] and r["lifecycle"]["lastReloadMs"]<=r["lifecycle"]["reloadBudgetMs"]' "reload after the warning runs at the same n_ctx within the budget"
 echo "D05 OK"

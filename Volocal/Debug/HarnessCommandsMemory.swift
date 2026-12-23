@@ -18,7 +18,7 @@ enum HarnessCommandsMemory {
         out["llm"] = [
             "loaded": llm.isModelLoaded, "parkedForBackground": llm.parkedForBackground,
             "estimate": llm.lastEstimate?.json ?? NSNull(), "measuredResidentMB": llm.loadReport?.measuredResidentMB ?? 0,
-            "nCtx": llm.context?.contextSize ?? 0, "nCtxCap": MemoryPressure.nCtxCap ?? NSNull(),
+            "nCtx": llm.context?.contextSize ?? 0,
         ] as [String: Any]
         out["lifecycle"] = lifecycle(llm)
 
@@ -43,12 +43,12 @@ enum HarnessCommandsMemory {
         ["parked": llm.parkedForBackground, "backgroundUnloads": llm.backgroundUnloads, "lastParkFreedMB": llm.lastParkFreedMB,
          "reloadCount": llm.reloadCount, "lastReloadMs": llm.lastReloadMs, "reloadBudgetMs": LocalLlamaProvider.reloadBudgetMs,
          "memoryWarnings": llm.memoryWarnings, "lastWarningDroppedMB": llm.lastWarningDroppedMB,
-         "nCtxCap": MemoryPressure.nCtxCap ?? NSNull(), "isInactive": llm.isInactive]
+         "isInactive": llm.isInactive]
     }
 
     static func install(pipeline: VoicePipeline) {
         let h = Harness.shared
-        // lifecycle_probe{op: background|foreground|warning|clear_cap}
+        // lifecycle_probe{op: background|foreground|warning}
         // est_probe{model, params?}: unload the LLM, settle, load `model` with `params`, run one short turn, settle, and
         // compare the estimator's footprint prediction with the real phys_footprint growth (`[mem] est= actual=`).
         h.register("est_probe") { args in
@@ -104,10 +104,8 @@ enum HarnessCommandsMemory {
                 }
             case "warning":
                 nc.post(name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
-            case "clear_cap":
-                MemoryPressure.clear()
             default:
-                throw HarnessError("op must be background|foreground|warning|clear_cap")
+                throw HarnessError("op must be background|foreground|warning")
             }
             var out = lifecycle(llm)
             out["modelLoaded"] = llm.isModelLoaded

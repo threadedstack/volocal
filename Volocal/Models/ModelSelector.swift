@@ -88,9 +88,7 @@ final class ModelSelector: ObservableObject {
     var onSwapped: (@MainActor () async -> Void)?
     private let settings: () -> SettingsStore
     private let resolve: (String) -> ModelResolution
-    private let fit: @MainActor (ModelResolution, Int, UInt64) -> ModelFit
-    /// The n_ctx the model will load with (its own persisted context setting, else the default): what the memory gate estimates.
-    private let nCtx: @MainActor (String) -> Int
+    private let fit: @MainActor (ModelResolution, UInt64) -> ModelFit
     private var token = 0
     private(set) var selectCount = 0
     private(set) var supersededCount = 0
@@ -98,9 +96,8 @@ final class ModelSelector: ObservableObject {
 
     init(settings: @escaping () -> SettingsStore = { SettingsStore.shared },
          resolve: @escaping (String) -> ModelResolution = { ModelResolver.resolve($0) },
-         fit: @escaping @MainActor (ModelResolution, Int, UInt64) -> ModelFit = { r, n, resident in ModelFit.classify(r, nCtx: n, residentLLMBytes: resident).fit },
-         nCtx: @escaping @MainActor (String) -> Int = { (SettingsStore.shared.contextParams(forModelID: $0) ?? ContextInitParams()).nCtx }) {
-        self.settings = settings; self.resolve = resolve; self.fit = fit; self.nCtx = nCtx
+         fit: @escaping @MainActor (ModelResolution, UInt64) -> ModelFit = { r, resident in ModelFit.classify(r, residentLLMBytes: resident).fit }) {
+        self.settings = settings; self.resolve = resolve; self.fit = fit
     }
 
     /// Mirrors the LLM manager's load state (also covers boot and background reloads, which do not go through `select`).
@@ -122,7 +119,8 @@ final class ModelSelector: ObservableObject {
     static func isTrusted(_ r: ModelResolution) -> Bool { r.entry != nil }
 
     @discardableResult
-    func select(_ key: String, force: Bool = false) async -> SelectOutcome {
+    /// `allowOverMemory`: the user chose a context size past what fits (warned in Settings): the memory gate does not stop the load.
+    func select(_ key: String, force: Bool = false, allowOverMemory: Bool = false) async -> SelectOutcome {
         guard let host else { return .rejected(id: key, reason: "noHost") }
         let r = resolve(key)
         guard let path = r.path else {
@@ -140,8 +138,8 @@ final class ModelSelector: ObservableObject {
             return .already(id: id)
         }
         // Memory gate before anything is unloaded: a model that cannot fit next to STT+TTS is never loaded.
-        let verdict = fit(r, nCtx(id), host.modelSizeBytes)
-        if verdict == .wontFit {
+        let verdict = fit(r, host.modelSizeBytes)
+        if verdict == .wontFit, !allowOverMemory {
             logger.warning("[model] select rejected id=\(id) reason=wontFit")
             return .rejected(id: id, reason: "wontFit")
         }
@@ -217,10 +215,12 @@ final class ModelSelector: ObservableObject {
         let r = resolve(key)
         guard let path = r.path else { return ["id": key, "downloaded": false] }
         let id = (path as NSString).lastPathComponent
-        let n = nCtx(id)
         let resident = host?.modelSizeBytes ?? 0
-        let c = ModelFit.classify(r, nCtx: n, residentLLMBytes: resident)
-        return ["id": id, "downloaded": true, "fit": fit(r, n, resident).rawValue, "nCtx": n, "needMB": c.needMB, "headroomMB": c.headroomMB]
+        let c = ModelFit.classify(r, residentLLMBytes: resident)
+        let p = (settings().contextParams(forModelID: id) ?? ContextInitParams()).normalized()
+        let plan = ModelFit.contextPlan(r, params: p, residentLLMBytes: resident)
+        return ["id": id, "downloaded": true, "fit": fit(r, resident).rawValue, "nCtx": plan.effective, "nCtxAutomatic": plan.automatic,
+                "needMB": c.needMB, "headroomMB": c.headroomMB]
     }
 
     private func superseded(_ id: String) -> SelectOutcome {
@@ -303,8 +303,8 @@ enum ModelBoot {
                     notice = "The last launch died while loading \((w.1 as NSString).lastPathComponent); trying once more."
                 }
             } else {
-                // Default and catalog models are never marked bad: the provider retries them with a smaller context.
-                notice = "The last launch died while loading \((w.1 as NSString).lastPathComponent); retrying with a smaller context."
+                // Default and catalog models are never marked bad: the provider loads them again.
+                notice = "The last launch died while loading \((w.1 as NSString).lastPathComponent); loading it again."
             }
         } else if let w = wanted, !ModelSelector.isTrusted(w.0), isBad(w.1) {
             markedBad = (w.1 as NSString).lastPathComponent

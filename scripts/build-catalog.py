@@ -24,7 +24,7 @@ def tree(repo):
 
 WANTED = ("block_count", "embedding_length", "attention.head_count", "attention.head_count_kv", "attention.key_length",
           "attention.value_length", "full_attention_interval", "ssm.state_size", "ssm.inner_size", "ssm.conv_kernel",
-          "ssm.group_count", "shortconv.l_cache")
+          "ssm.group_count", "shortconv.l_cache", "context_length")
 SCALAR = {0: "<B", 1: "<b", 2: "<H", 3: "<h", 4: "<I", 5: "<i", 6: "<f", 7: "<B", 10: "<Q", 11: "<q", 12: "<d"}
 
 def head(repo, fn, nbytes=48 << 20):
@@ -81,7 +81,8 @@ def geometry(repo, fn):
         elif g("shortconv.l_cache"):
             rec = int(4 * (g("shortconv.l_cache")[0] - 1)) * n_embd * rec_layers
     return {"arch": arch, "nLayer": n_layer, "nEmbd": n_embd, "attnLayers": max(0, attn), "kvHeads": kv_heads,
-            "keyLength": max(1, key_len), "valueLength": max(1, val_len), "nVocab": nvocab, "recurrentBytes": rec}
+            "keyLength": max(1, key_len), "valueLength": max(1, val_len), "nVocab": nvocab, "recurrentBytes": rec,
+            "contextLength": int(g("context_length")[0]) if g("context_length") else None}
 
 # phys_footprint growth around the whole load (n_ctx 2048, default n_ubatch, f16 KV; settled before/after, weights are
 # mmap'd and excluded), measured on the iPhone 13 Pro Max by the harness `est_probe` / `[mem] est= actual=` (D05).
