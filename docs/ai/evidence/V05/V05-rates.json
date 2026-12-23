@@ -6,62 +6,64 @@
    "captureFps": 0.5,
    "encodedFps": 0.5,
    "dropsPerSec": 0,
-   "encodeMsP50": 679,
-   "encodeMsP95": 744,
+   "encodeMsMean": 610,
+   "encodeMsP50": 566,
+   "encodeMsP95": 687,
    "turnFrames": 3,
    "turnTokens": 582,
-   "ttftMs": 10544
+   "ttftMs": 9487
   },
   {
    "intervalMs": 1000,
    "captureFps": 1,
    "encodedFps": 0.5,
    "dropsPerSec": 0.38,
-   "encodeMsP50": 1395,
-   "encodeMsP95": 3516,
+   "encodeMsMean": 1767,
+   "encodeMsP50": 950,
+   "encodeMsP95": 3323,
    "turnFrames": 3,
    "turnTokens": 582,
-   "ttftMs": 9519
+   "ttftMs": 8318
   },
   {
    "intervalMs": 500,
    "captureFps": 2,
-   "encodedFps": 0.5,
-   "dropsPerSec": 1.5,
-   "encodeMsP50": 1367,
-   "encodeMsP95": 2884,
+   "encodedFps": 0.62,
+   "dropsPerSec": 1.38,
+   "encodeMsMean": 1690,
+   "encodeMsP50": 1406,
+   "encodeMsP95": 2436,
    "turnFrames": 3,
    "turnTokens": 582,
-   "ttftMs": 10373
+   "ttftMs": 10794
   },
   {
    "intervalMs": 200,
-   "captureFps": 5.12,
-   "encodedFps": 0.38,
-   "dropsPerSec": 4.75,
-   "encodeMsP50": 3051,
-   "encodeMsP95": 4021,
+   "captureFps": 5,
+   "encodedFps": 0.75,
+   "dropsPerSec": 4.25,
+   "encodeMsMean": 1330,
+   "encodeMsP50": 1191,
+   "encodeMsP95": 1937,
    "turnFrames": 3,
    "turnTokens": 582,
-   "ttftMs": 13674
+   "ttftMs": 10939
   },
   {
    "intervalMs": 100,
-   "captureFps": 10,
-   "encodedFps": 0.5,
-   "dropsPerSec": 9.5,
-   "encodeMsP50": 1432,
-   "encodeMsP95": 2766,
+   "captureFps": 10.12,
+   "encodedFps": 0.75,
+   "dropsPerSec": 9.38,
+   "encodeMsMean": 1660,
+   "encodeMsP50": 1267,
+   "encodeMsP95": 3363,
    "turnFrames": 3,
    "turnTokens": 582,
-   "ttftMs": 11891
+   "ttftMs": 10293
   }
  ],
  "defaultIntervalMs": 2000,
  "defaultReason": "smallest interval with no drops",
- "saturationFailures": [
-  "1000 ms: encoded 0.5 fps < 0.7*0.72",
-  "500 ms: encoded 0.5 fps < 0.7*0.73"
- ],
- "table": "| interval ms | capture fps | encoded fps | drops/s | encode ms p50 | encode ms p95 | frames/turn | ttft ms |\n|---|---|---|---|---|---|---|---|\n| 2000 | 0.5 | 0.5 | 0 | 679 | 744 | 3 | 10544 |\n| 1000 | 1 | 0.5 | 0.38 | 1395 | 3516 | 3 | 9519 |\n| 500 | 2 | 0.5 | 1.5 | 1367 | 2884 | 3 | 10373 |\n| 200 | 5.12 | 0.38 | 4.75 | 3051 | 4021 | 3 | 13674 |\n| 100 | 10 | 0.5 | 9.5 | 1432 | 2766 | 3 | 11891 |\n\nDefault interval: 2000 ms (smallest interval with no drops)."
+ "saturationFailures": [],
+ "table": "| interval ms | capture fps | encoded fps | drops/s | encode ms p50 | encode ms p95 | frames/turn | ttft ms |\n|---|---|---|---|---|---|---|---|\n| 2000 | 0.5 | 0.5 | 0 | 566 | 687 | 3 | 9487 |\n| 1000 | 1 | 0.5 | 0.38 | 950 | 3323 | 3 | 8318 |\n| 500 | 2 | 0.62 | 1.38 | 1406 | 2436 | 3 | 10794 |\n| 200 | 5 | 0.75 | 4.25 | 1191 | 1937 | 3 | 10939 |\n| 100 | 10.12 | 0.75 | 9.38 | 1267 | 3363 | 3 | 10293 |\n\nDefault interval: 2000 ms (smallest interval with no drops)."
 }

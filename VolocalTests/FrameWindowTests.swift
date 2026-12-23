@@ -39,10 +39,10 @@ final class FrameWindowTests: XCTestCase {
     }
 
     func testBudgetCapEvenlySpacedWithNewestIncluded() {
-        // 600 / 256 = 2 frames out of 10: the oldest and the newest.
+        // 774 / 300 = 2 frames out of 10: the oldest and the newest.
         let times = (0..<10).map { 90.5 + Double($0) * 0.9 }
         let w = window(times, now: 100)
-        let out = w.select(since: 0, now: 100, tokensPerFrame: 256)
+        let out = w.select(since: 0, now: 100, tokensPerFrame: 300)
         XCTAssertEqual(out.map(\.capturedAt), [times[0], times[9]])
     }
 
@@ -53,7 +53,7 @@ final class FrameWindowTests: XCTestCase {
         XCTAssertEqual(FrameWindow.maxFramesPerTurn, 3)
         XCTAssertEqual(out.map(\.capturedAt), [0, 10, 19].map { times[$0] })
         XCTAssertEqual(out.last?.capturedAt, times[19])
-        XCTAssertEqual(FrameWindow.imageBudget, 600)
+        XCTAssertEqual(FrameWindow.imageBudget, 3 * 258)
     }
 
     func testBudgetOfOneKeepsOnlyTheNewest() {

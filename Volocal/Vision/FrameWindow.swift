@@ -5,8 +5,9 @@ import Foundation
 struct FrameWindow: Sendable {
     /// How far back a turn may look.
     static let windowSeconds = 10.0
-    /// Image tokens one turn may spend on frames.
-    static let imageBudget = 600
+    /// Image tokens one turn may spend on frames: room for `maxFramesPerTurn` frames of the projector's largest image (`image_max_tokens` 256, a
+    /// square frame; a 4:3 sensor frame takes ~192), so the cap of 3 is always reachable.
+    static let imageBudget = maxFramesPerTurn * (256 + 2)
     /// Frames one turn carries at most: more only cost time to first token (20 frames were ~17 s on the iPhone); fewer, sharper frames.
     static let maxFramesPerTurn = 3
     /// Hard cap on held frames: the encoder sustains at most ~7 frames/s, so 60 cover the 10 s window; a 512 px RGB frame is
