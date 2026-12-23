@@ -1,6 +1,6 @@
 # Context window, background compaction and memory room: spec and plan
 
-Status: **draft for review** (2026-12-22, rev 2 after adversarial review). Nothing here is implemented. Once approved,
+Status: **draft for review** (2026-12-22, rev 3 after two adversarial reviews). Nothing here is implemented. Once approved,
 the items move into `docs/ai/plan.md` (track **C**) and the decisions into `docs/ai/initial-spec.md`.
 
 ## 1. What was asked
@@ -172,39 +172,85 @@ turns:   the newest whole exchanges that fit H
 
 ### 4.4 Changing the prompt only in the background
 
-The conversation lives on sequence 0 of the llama context. The context is created with a second sequence (the **side
-sequence**) and extra cells for it: `S = max(640, 0.7 × W)`. All background work happens there, so the conversation's
-state on sequence 0 is never touched by a job.
+The conversation lives on sequence 0 of the llama context. The context gets a second sequence (the **side sequence**)
+where all background work happens, so a job never touches the conversation's state.
 
-- **Notes and digests** are read and written on the side sequence. Prefill runs in 64-token chunks and decode one
-  token at a time; a job only stops between chunks or tokens, so its state is always consistent and **a stopped job
-  resumes at the next break from where it stopped** instead of starting over.
-- **Compaction step.** When recent turns pass the trigger (default 75% of H), the assembler computes the next prompt:
-  system block with the notes for everything older than the protected tail (default 50% of C), then the tail. That
-  prompt is read into the side sequence, across as many breaks as it takes. New turns in the meantime are simply
-  appended to what is left to read. When the read catches up, the side sequence becomes the conversation
-  (`seq_rm(0)`, `seq_cp(side → 0)`, checkpoints retaken) and the old prompt is dropped. The user's turns keep running
-  on the old prompt until the swap, with full reuse.
-- **Prewarm.** After each reply, the break reads the canonical form of the last exchange up to the start of the next
-  user message and takes the checkpoint there. The boundary is the common token prefix of the next prompt rendered with
-  two different user texts, using the same render function as a real turn (same thinking setting, same stored text), so
-  the next turn reads only the new user message. This moves into the break what the first-word path does today: re-reading
-  the last exchange (about 150 tokens, about 0.4 s on Qwen3.5) and the 120 to 280 ms checkpoint copy.
-- **Bounded read (catch-up).** A turn never reads more than `readBudget = reading speed × 1.0 s` tokens beyond what is
-  reused. When more would be needed (window full before a step was ready, memory warning, model/persona/context
-  change, return from background), the turn uses a reduced prompt: system block with notes, plus the newest exchanges
-  that fit the read budget. The full prompt is then built on the side sequence and swapped in at a break. The prompt
-  never exceeds the window in any of these cases.
-- **Memory.** Side cells cost KV memory (Qwen3.5 at 8192: 96 MB → 165 MB; Llama 3.2 1B at 4096: 128 → 218 MB; Qwen3 1.7B
-  at 4096: 448 → 762 MB) and enter the fit check with the checkpoints (12 KB per token on Qwen3.5: about 70 MB at a
-  full 4096 window, about 118 MB at 8192, each).
-- **Engine changes this needs:** `n_seq_max = 2`; `completionInit` clears only its own sequence; the reuse order
-  prefers the longest reuse (a checkpoint over a trivial `seq_rm` match); a job entry point on `LocalLlamaProvider`
-  that does not touch turn state (`isGenerating`, `response`, `lastPrefix`, `historyStart`, `historyAnchor`).
-- **Proved first:** C01 probes, per model class (hybrid Qwen3.5 and LFM2.5, plain KV, Gemma, and a vision context),
-  that work on the side sequence leaves sequence 0 intact and that `seq_cp` moves a prompt. For a class where `seq_cp`
-  fails, the swap uses `llama_state_seq_get_data` / `set_data` between sequences (the checkpoint mechanism already in
-  use). C02 does not start until one of the two is proven for every catalog model.
+**Engine set-up**
+
+- `n_seq_max = 2`, `kv_unified = true`, `n_ctx = W + S` with side cells `S = max(640, 0.7 × W)`. Without `kv_unified`
+  llama.cpp splits `n_ctx` evenly per sequence, so it is required. The window `W` becomes its own value in the engine
+  (today the engine treats `n_ctx` as the window); sequence 0 is limited to W and the side sequence to S.
+- `swa_full = true` for sliding-window models (Gemma) when the side sequence is on, as the llama.cpp header advises
+  for more than one sequence.
+- Token lists, reuse validity and checkpoints are kept per sequence. `completionInit` clears only its own sequence.
+- A **job stop flag** of its own, checked between prefill chunks and decode steps. It never sets the turn abort flag
+  (`LlamaCancelState.abort`) or `prefixValid`, so stopping a job leaves sequence 0 reusable. Jobs count as in-flight
+  decodes, so a turn waits for the running chunk and no longer. `suspend()` (app resigns active) also stops the job.
+- A job entry point on `LocalLlamaProvider` that does not touch turn state (`isGenerating`, `response`, `lastPrefix`,
+  `historyStart`, `historyAnchor`).
+- Side cells cost KV memory (Qwen3.5 at 8192: 96 → 165 MB; Llama 3.2 1B at 4096: 128 → 218 MB; Qwen3 1.7B at 4096:
+  448 → 762 MB) and enter the fit check with the checkpoints (12 KB per token on Qwen3.5: about 70 MB at a full 4096
+  window, about 118 MB at 8192, each).
+
+**Proved first (C01), per model class** (hybrid Qwen3.5 and LFM2.5, plain KV, Gemma, a vision context): sequence 0
+reaches W while the side sequence holds S; a job on the side sequence leaves sequence 0's reuse unchanged; reply speed
+on sequence 0 with the unified buffer against today's single-sequence context; and which way of moving a prompt from
+the side to sequence 0 works, tried in this order:
+
+1. `llama_memory_seq_cp(side → 0)`;
+2. `llama_state_seq_get_data` / `set_data` between the two sequences (the checkpoint mechanism already in use);
+3. a second `llama_context` on the same model weights for the side work, with the same state copy between contexts.
+
+C01 records, per catalog model, the first way that works without slowing turns beyond the 4.6 targets. C02 builds that
+one. Way 3 needs no shared buffer and works wherever checkpoints work today, so every catalog model has a way.
+
+**Notes and digests** are read and written on the side sequence. Prefill runs in 64-token chunks and decode one token
+at a time. A job stops only between chunks or tokens, so its state stays consistent and **a stopped job resumes at the
+next break from where it stopped**.
+
+**Compaction step.** When recent turns pass the trigger (default 75% of H), the assembler computes the next prompt:
+system block with the notes for everything older than the protected tail (default 50% of C), then the tail. It is read
+into the side sequence over as many breaks as it takes, then swapped in. Turns keep running on the old prompt, with
+full reuse, until the swap; the 25% of H above the trigger is the room they use meanwhile (333 tokens at 2048, 743 at
+4096).
+
+- The build reads only **final** exchanges: an exchange is final once its reply has finished playing or was cut by a
+  barge-in and the stored text has settled. The exchange being spoken is read after it becomes final.
+- The assembler renders exactly what the next real turn will render (older images collapsed to text, the newest image
+  kept). An image in the tail is encoded again on the side sequence; that time is spent in the break, not in a turn.
+- **Check before every chunk and before the swap:** the prompt is rendered again and its token ids are compared with
+  what the side sequence holds. Same → continue or swap. Different (a merged user message, an edited persona, a
+  released image) → the side sequence goes back to the last matching point: plain-KV models trim with `seq_rm`;
+  hybrid models restore the side checkpoint taken at the end of the system block (and the rolling one at the last
+  matching exchange boundary when it is earlier than the difference), then read on from there.
+- The swap happens only in a break in which every exchange is final. After it, checkpoints for sequence 0 are retaken
+  and the old prompt is dropped.
+
+**Prewarm.** Once the reply is final, the break reads the stored form of the last exchange up to the start of the next
+user message, and hybrid models take the rolling checkpoint there (plain-KV models just keep the cells). The boundary
+is the common token prefix of the next prompt rendered with two different user texts by the same render function as a
+real turn (same thinking setting), so the next turn reads only the new user message. This moves out of the first-word
+path what it does today: re-reading the last exchange (about 150 tokens, about 0.4 s on Qwen3.5) and the 120 to 280 ms
+checkpoint copy. C01 measures the gain and checks the boundary on every template (token merging at the user text,
+Gemma's folded system block, thinking tags).
+
+**Bounded read.** Two cases can leave a turn without a ready prompt. In both, the prompt stays inside the window and
+the reduced prompt then stays fixed and grows like any prompt (normal reuse on the following turns) until the full
+prompt has been built on the side and swapped in.
+
+- *The window is full and the next prompt is not ready* (jobs paused by heat or Low Power Mode, or no usable break).
+  Sequence 0 goes back to the end of its system block (hybrid: the system checkpoint; plain KV: `seq_rm`), which is
+  reused, and the turn reads the newest whole exchanges that fit `R = reading speed × 1.0 s` (about 350 tokens on
+  Qwen3.5, about 800 on the faster models) plus the new message. Cost: at most 1.0 s over a normal turn. The notes in
+  that system block are the ones from the last step.
+- *Sequence 0 was lost* (memory warning, return from background, model, persona or context change). Nothing can be
+  reused, so the system block is read whole (persona and mood instruction are never cut), then facts, the newest notes
+  and the newest exchange up to R in total, then the new message. With the default persona on Qwen3.5 that is 190 of
+  about 350 tokens for the system block and about 160 for memory and the last exchange. When the system block alone is
+  larger than R (a long persona), the turn reads the system block and the new message only, and takes as long as that
+  read. Today the same events read the system prompt plus up to 600 tokens of history, so this is never slower than
+  today. After a settings change or a return from background the rebuild starts at once in the break, so a turn only
+  meets this case when it arrives before the rebuild is done.
 
 ### 4.5 When background work runs
 
@@ -214,18 +260,18 @@ One `IdleWork` scheduler owns it. One job at a time.
 already synthesised may still be running), and no turn is in progress. Every break is used; there is no minimum length
 because jobs resume.
 
-**Order:** 1. prewarm, 2. read for a pending compaction step or catch-up rebuild, 3. note and digest jobs.
+**Order:** 1. prewarm (once the reply is final), 2. read for a pending compaction step or rebuild, 3. note and digest
+jobs. While the reply is still playing, 2 and 3 run and prewarm follows when playback ends.
 
 **Stopping:**
 
 - A job stops at its next chunk or token boundary (at most one 64-token chunk: about 190 ms on Qwen3.5, about 80 ms on
-  the faster models; C01 measures it) when: speech starts while nothing is playing; a barge-in is *confirmed* during
-  playback (raw voice activity during playback does not stop it, because echo triggers that); a tap or typed input;
-  Reset; a model, persona or context change; the router's hedge warm-up; the app resigning active.
+  the faster models; C01 measures it, with STT running) when: speech starts while nothing is playing; a barge-in is
+  *confirmed* during playback (raw voice activity during playback does not stop it, because echo triggers that); a tap
+  or typed input; Reset; a model, persona or context change; the router's hedge warm-up; the app resigning active.
 - Stopped work keeps its progress. Reset and model/persona/context changes discard it.
 - **Thermal serious or critical, or Low Power Mode** (new observer next to `ThermalGovernor`): the running job pauses
-  at its next boundary and nothing new starts. The bounded read still keeps every turn inside the window and the
-  target.
+  at its next boundary and nothing new starts. The bounded read keeps every turn inside the window.
 - **Memory warning:** side sequence, job progress and checkpoints are dropped; notes, digests and facts (plain text)
   stay. If the cap lowers the context size, the model reloads, the budget is recomputed and the next turn uses the
   bounded read.
@@ -243,8 +289,9 @@ today's build at 2048, measured in C01 with the current system prompt.
 |---|---|---|
 | Normal turn, every recommended step | p95 ≤ 1.5 s and ≤ baseline + 150 ms | p95 ≤ baseline + 150 ms |
 | Turn that interrupts a background job | normal + 250 ms | normal + 250 ms |
-| Turn using the bounded read | normal + 1.0 s | normal + 1.0 s |
-| First turn after returning from background | model reload + bounded read | same |
+| Bounded read, window full | normal + 1.0 s | normal + 1.0 s |
+| Bounded read, sequence 0 lost | system-block read + 1.0 s (default persona on Qwen3.5: about 1.5 s), and never above today's build in the same case | same |
+| First turn after returning from background | model reload + the row above | same |
 
 A step is **recommended** for a model when it fits memory (side cells and checkpoints included), meets these targets,
 and passes the C04 recall and mood-tag checks at that step. The default for each model is its largest recommended
@@ -260,68 +307,75 @@ step. Other steps stay selectable with a badge saying why (memory, slower first 
 - A read-only line with the live budget: window, system prompt, memory used / room, recent turns used / room.
 - The sentence "a bigger window remembers more of the conversation" becomes true.
 
-Per-model values (reading speed, reply speed, chunk size, recommended step) ship in a calibration file for the catalog
-models and are measured at first load for any other GGUF (read speed from the system-prompt prefill, reply speed from
-the first reply; the slowest catalog values are used until then).
+Per-model values (reading speed, reply speed, way of swapping, recommended step) ship in a calibration file for the
+catalog models. Any other GGUF is measured at first load (read speed from the system-prompt prefill, reply speed from
+the first reply; the slowest catalog values until then) and uses swap way 3.
 
 ## 5. Work items
 
 Order: C01 → C02 → C03 → C04, after V04, V05 and V06 merge (they change `LocalLlamaProvider`, `VoicePipeline`,
 `PromptComposer`, `RemoteOpenAIProvider`). Each ends with its check passing on the iPhone. On-device runs use injected
-text turns, `seed_history` to fill windows and a 48-token reply cap, and record their run time.
+text turns, `seed_history` to fill windows and a 48-token reply cap; scripts that cover several models run one model
+per invocation and record each model's pass and run time separately.
 
 ### C01 Measure every context step and prove the side sequence
 
-- **Design:** harness only. `select_model` gains `force`; `ctx_probe` gains `nSeqMax`. A `ctx_matrix` command runs, per
-  catalog model and per step (1024 / 2048 / 4096 / 8192):
+- **Design:** harness only. `select_model` gains `force`; `ctx_probe` gains `nSeqMax`, `kvUnified`, `swaFull`. A
+  `ctx_matrix` command runs, for one model per invocation and per step (1024 / 2048 / 4096 / 8192):
   - footprint and fit, with side cells; a step the fit check refuses is recorded as "refused";
   - reading speed at a full window; first token and first audio for a normal turn with reuse at a full window
     (the baseline at 2048 on today's build); the same with a full read;
-  - checkpoint size and copy/restore time against prompt size; reply speed;
-  - stop latency with 64-token chunks;
-  - side-sequence probe: a job on sequence 1, then a turn on sequence 0 with unchanged reuse; `seq_cp` and
-    state get/set between sequences; repeated for a vision context;
-  - prewarm gain: first token with and without the last exchange pre-read;
-  - STT timing on an injected recording while the model reads a prompt.
+  - checkpoint size and copy/restore time against prompt size;
+  - reply speed with one sequence and with the unified two-sequence buffer;
+  - stop latency with 64-token chunks, alone and with STT running on an injected recording;
+  - side-sequence probe: sequence 0 filled to W with the side at S; a job on the side, then a turn on sequence 0 with
+    unchanged reuse; the three swap ways of 4.4 in order; repeated for a vision context, with image encode time;
+  - prewarm: boundary found by the two-render method on each template, and first token with and without it.
 - **Evidence:** `docs/ai/evidence/C01/` JSON per model, a table in the validation report,
   `Volocal/Resources/context-calibration.json`.
-- **Acceptance:** every cell of the model × step table is measured or "refused" on the iPhone (Perf build); the side
-  sequence or the state-copy swap is proven for every catalog model; the tables in 4.1 and 4.6 are corrected in this
-  document from the numbers before C02 starts.
+- **Acceptance:** every cell of the model × step table is measured or "refused" on the iPhone (Perf build); a swap way
+  is proven for every catalog model; the tables in 4.1 and 4.6 are corrected in this document from the numbers before
+  C02 starts.
 
-### C02 Budget, scaled window, bounded read
+### C02 Side sequence, idle scheduler, prewarm
+
+- **Files:** `LlamaContext` (second sequence or second context as C01 decided, W separate from `n_ctx`, per-sequence
+  state, job stop flag, swap), `ContextInitParams` + `MemoryEstimator` (side cells, checkpoints in the fit check),
+  `LocalLlamaProvider` (job entry point, prewarm, build-and-swap with the token-id check), new
+  `Pipeline/IdleWork.swift`, `VoicePipeline` (break detection, final-exchange signal, stop triggers), `LLMRouter`
+  (exclusion with hedge warm-up), `ThermalGovernor` (Low Power Mode).
+- **Tests (sim):** scheduler with a fake job: runs only in a break, one at a time, stops on each trigger, ignores
+  unconfirmed voice activity during playback, pauses on thermal and Low Power Mode, resumes with progress kept;
+  prewarm waits for a final reply; build restarts from the last matching point when history changes.
+- **On-device validation:** `validation/c02.sh` (serial-audio), on Qwen3.5, one plain-KV model and a thinking-mode
+  model, at today's 600-token window:
+  - after a prewarm, `reused == promptTokens − new user tokens`;
+  - a turn injected during side prefill and during side decode meets the interrupt target, sequence 0 is reused in
+    full, and the job later finishes from its saved progress;
+  - a prompt built on the side sequence and swapped is reused in full by the next turn;
+  - a barge-in that changes the last reply during a build: the swapped prompt equals the canonical render;
+  - memory warning mid-job and mid-conversation; background and return: next turn answers and stays in the window;
+  - TTS underruns no higher than AU03; first token and first audio against the C01 baseline.
+- **Acceptance:** all of the above; first-word delay no worse than baseline + 150 ms, and lower by the prewarm gain
+  C01 measured.
+
+### C03 Budget, scaled window, bounded read
 
 - **Files:** new `LLM/ContextBudget.swift`; `LLMBackend.swift` (HistoryWindow), `PromptFitter.swift` (memory field, cut
-  order), `LocalLlamaProvider` (budget, bounded read), `VoicePipeline` (remove the 80-entry cap, retention rule),
-  `RemoteOpenAIProvider` + remote settings (window detection, bound), `ContextInitParams` (8192 step, think reserve),
-  `MemoryEstimator` (side cells, checkpoints), `BrainSettingsModel/View`, `SettingsStore`.
+  order), `LocalLlamaProvider` (budget, window step built on the side and swapped, both bounded-read cases),
+  `VoicePipeline` (remove the 80-entry cap, retention rule), `RemoteOpenAIProvider` + remote settings (window
+  detection, bound), `ContextInitParams` (8192 step, think reserve), `BrainSettingsModel/View`, `SettingsStore`.
 - **Tests (sim):** budget arithmetic for every row of the 4.1 table; window start under the new limit; a 120-entry
   conversation stays complete at 4096 and 8192; image turn counted and protected; fitter cut order; remote request
-  bounded by `W_remote`; bounded-read prompt size.
-- **On-device validation:** `validation/c02.sh` (serial-audio): at each step, history seeded to fill the window plus
-  live turns; a fact planted early and still inside the window is recalled; a vision turn at 4096; first token and
-  first audio per turn against the C01 baseline; a forced full-window cut uses the bounded read and meets its target;
-  footprint within the estimate.
-- **Acceptance:** history used grows with the step as in the table; every turn within the 4.6 targets; local and
-  remote both bounded.
-
-### C03 Side sequence, idle scheduler, prewarm
-
-- **Files:** `LlamaContext` (second sequence, per-sequence clear, reuse order, seq copy), `LocalLlamaProvider` (job
-  entry point, prewarm, swap), new `Pipeline/IdleWork.swift`, `VoicePipeline` (break detection, stop triggers),
-  `LLMRouter` (exclusion with hedge warm-up), `ThermalGovernor` (Low Power Mode).
-- **Tests (sim):** scheduler with a fake job: runs only in a break, one at a time, stops on each trigger, ignores
-  unconfirmed voice activity during playback, pauses on thermal and Low Power Mode, resumes with progress kept.
-- **On-device validation:** `validation/c03.sh` (serial-audio), on Qwen3.5, one plain-KV model and a thinking-mode
-  model:
-  - after a prewarm, `reused == promptTokens − new user tokens`;
-  - a turn injected during side-sequence prefill and during decode meets the interrupt target, and the job later
-    finishes from its saved progress;
-  - a prompt built on the side sequence and swapped is reused in full by the next turn;
-  - memory warning mid-job and mid-conversation: next turn inside the window and the bounded-read target;
-  - background and return: first turn meets its target;
-  - TTS underruns no higher than AU03; first token and first audio against the C01 baseline.
-- **Acceptance:** all of the above on every recommended step.
+  bounded by `W_remote`; reduced-prompt contents and size for both bounded-read cases, including a persona larger
+  than R.
+- **On-device validation:** `validation/c03.sh` (serial-audio): at each step, history seeded to fill the window plus
+  live turns; a fact planted early and still inside the window is recalled; the window step happens in a break and the
+  next turn reuses it in full; a vision turn at 4096; a full window with jobs paused (thermal serious set by the
+  harness) uses the bounded read and meets its target; memory warning and background return meet theirs; first token
+  and first audio per turn against the C01 baseline; footprint within the estimate.
+- **Acceptance:** history used grows with the step as in the table; every turn within the 4.6 targets at every
+  recommended step; local and remote both bounded.
 
 ### C04 Auto-compaction
 
@@ -332,15 +386,15 @@ text turns, `seed_history` to fill windows and a 48-token reply cap, and record 
 - **Tests (sim):** assembler never shows a note with the turns it covers; trigger and tail; parser and every rejection
   rule; facts cap; digest made once and never rewritten; image and tool exchanges in the job input; Reset clears
   everything; remote note request and its local fallback.
-- **On-device validation:** `validation/c04.sh` (serial-audio), for every catalog model at its default step, and on
-  the remote path with `W_remote` set to 2048:
+- **On-device validation:** `validation/c04.sh <model>` (serial-audio), for every catalog model at its default step,
+  and on the remote path with `W_remote` set to 2048:
   - a name, a number and a preference planted in the first exchanges; history seeded and live turns added until those
     exchanges are outside the window;
   - asked again: recalled with auto-compact on, not recalled with it off;
   - the mood tag is produced on every reply;
   - prompt tokens never above the window; notes completed, job time, rejections and thermal state recorded;
   - turns injected 1 s after each reply (short breaks): notes still complete across breaks;
-  - turns injected back to back (no breaks): the bounded read keeps the conversation inside the window and target;
+  - turns injected back to back: the conversation stays inside the window and the targets;
   - first token and first audio per turn against the C01 baseline, including turns that interrupt a job;
   - trigger, memory room and on/off in Settings change behaviour as described.
 - **Acceptance:** all of the above on the iPhone.
@@ -349,8 +403,9 @@ text turns, `seed_history` to fill windows and a 48-token reply cap, and record 
 
 - **Note quality on models under 4B** has no published evidence. The planted-fact check per catalog model is the gate,
   and prompt, chunk size and checks are tuned per model until it passes.
-- **Two sequences on one context** on Metal with hybrid models is unproven here; C01 proves it or the state-copy swap
-  before anything is built on it.
+- **Two sequences on one context** on Metal with hybrid models is unproven here, and a shared buffer may slow replies.
+  C01 measures it and picks, per model, the first of three swap ways that works; the third (a second context on the
+  same weights) uses only what the app already relies on.
 - **Full-window numbers are projections** until C01.
 - **Heat and battery:** background work is extra load. It pauses at thermal serious and in Low Power Mode; C04 records
   thermal state over its run.
@@ -362,7 +417,8 @@ text turns, `seed_history` to fill windows and a 48-token reply cap, and record 
 1. Notes, verbatim facts and one-time digests instead of a single rolling summary.
 2. The answering model writes the notes (local or remote); no second model is loaded.
 3. Notes are written at every break; the prompt itself changes in one large step, built on a side sequence and swapped.
-4. A turn never reads more than about one second of tokens; when the full prompt is not ready it uses a reduced prompt.
+4. When the full prompt is not ready a turn uses a reduced prompt: at most about one second of extra reading when the
+   window is full, and the system block plus about one second after the model state was lost.
 5. 8192 step added; each model defaults to its largest recommended step.
 6. Think reserve becomes min(512, W/4).
 7. Remote gets a context window of its own (auto-detected, default 8192).
