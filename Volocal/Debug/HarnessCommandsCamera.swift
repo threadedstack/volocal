@@ -105,7 +105,6 @@ enum HarnessCommandsCamera {
             ]
             let lp = local.lastPrefix
             d["preDecodeCount"] = local.preDecodeCount
-            d["prefillTokensPerSecond"] = local.prefillTokensPerSecond
             d["lastTurnPinMode"] = cf.lastPinMode.rawValue
             d["lastTurnPrefixMode"] = lp?.mode.rawValue ?? "none"
             d["lastTurnReused"] = lp?.reused ?? 0

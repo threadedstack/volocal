@@ -61,8 +61,6 @@ final class ContinuousFrames {
     private var turnSince: TimeInterval = 0
     /// A take happened and its reply has not completed.
     private var turnOpen = false
-    /// Set when a turn took its frames, until its generation starts: the encoder stays out of the way of the prefill.
-    private var holdUntil: TimeInterval = 0
     private var cancellables = Set<AnyCancellable>()
 
     init(local: FrameEncoder, camera: CameraService? = nil, llmMode: @escaping () -> LLMMode, speechBusy: @escaping () -> Bool) {
@@ -154,10 +152,6 @@ final class ContinuousFrames {
 
     private var canEncode: Bool {
         guard foreground, local.isVisionLoaded, !local.isInactive, !local.isGenerating, !speechBusy() else { return false }
-        if holdUntil > 0 {
-            if ProcessInfo.processInfo.systemUptime < holdUntil { return false }
-            holdUntil = 0
-        }
         return true
     }
 
@@ -190,7 +184,7 @@ final class ContinuousFrames {
     /// The frames the next user turn carries (continuous mode only): those since the previous reply ended (at most the
     /// last 10 s), within the image budget. `merging`: the user's words continue an interrupted turn whose message has not
     /// been answered; the frames are then re-selected over the whole merged span and replace that message's frames, so the
-    /// budget is never spent twice. Marks the encoder to stay out of the way until the turn's generation starts.
+    /// budget is never spent twice.
     func takeTurnFrames(merging: Bool = false, rollKey key: Int? = nil) -> [VisionImage] {
         guard active else { return [] }
         if llmMode() != .remoteOnly, !local.isVisionLoaded, local.visionPath == nil { return [] }
@@ -217,7 +211,6 @@ final class ContinuousFrames {
         turnOpen = true
         lastTakeAt = now
         logger.info("[vision] turn frames=\(frames.count) tokens=\(frames.count * tpf) merging=\(merging) pin=\(pinMode.rawValue) rolled=\(rolled.count)")
-        if !frames.isEmpty { holdUntil = now + 3 }
         return frames
     }
 
@@ -265,7 +258,7 @@ final class ContinuousFrames {
     /// The conversation was cleared: nothing carries over to the next turn.
     func reset() {
         rolled = []
-        lastReplyEnd = 0; lastTakeAt = 0; turnSince = 0; turnOpen = false; lastTurn = nil; holdUntil = 0
+        lastReplyEnd = 0; lastTakeAt = 0; turnSince = 0; turnOpen = false; lastTurn = nil
     }
 
     /// The reply of the current turn ended (`interrupted`: cut short by the user's next words).

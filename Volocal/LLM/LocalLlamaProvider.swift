@@ -682,8 +682,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         return true
     }
     private(set) var preDecodeCount = 0
-    /// Measured prefill speed (tokens per second, 0 = not measured yet).
-    private(set) var prefillTokensPerSecond = 0.0
     private var warmWaiter: Task<Void, Never>?
     /// Waits for a hedge prefill in flight to finish, so a fallback that follows reuses it instead of aborting it.
     func finishWarm() async {
@@ -885,13 +883,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             // The context cap covers the answer AND the reasoning allowance; `budget` enforces each part.
             await ctx.setThreadOverride(threadOverride ?? (speechYield != nil ? Self.speechThreadCap(for: ctx.loadReport) : nil))
             let stats = try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints, images: promptImages)
-            lastPrefix = stats
+            if !prefillOnly { lastPrefix = stats }   // a pre-decode step is not the turn the harness reports on
             turnPrefix = stats
-            // Prefill speed on a real stretch of work (a few tokens are dominated by fixed costs): what a pre-decode is sized by.
-            if !stats.cancelled, stats.tokens - stats.reused >= 200, stats.ms > 0 {
-                let r = Double(stats.tokens - stats.reused) / (stats.ms / 1000)
-                prefillTokensPerSecond = prefillTokensPerSecond > 0 ? (prefillTokensPerSecond + r) / 2 : r
-            }
             if prefillOnly, !stats.cancelled {
                 await ctx.endGeneration(id: stats.id)
                 warmCount += 1
