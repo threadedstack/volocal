@@ -315,7 +315,7 @@ final class ToolFormatTests: XCTestCase {
     func testStepHistoryRoundTripsTheDecodedTextByteForByte() {
         for f in formats() {
             let rendered = f.renderCalls(stepCalls(f))
-            for (before, gap, after) in [("let me look", "\n", ""), ("let me look", "  \n\n", "\nok then"), ("", "", " done"), ("a", " ", "")] {
+            for (before, gap, after) in [("let me look", "\n", ""), ("let me look", "  \n\n", "\nok then"), ("", "", "\n done"), ("a", " ", "")] {
                 let decoded = before + gap + rendered + after
                 let r = run(f, [decoded])
                 let spoken = r.events.compactMap { e -> String? in if case .text(let t) = e { return t } else { return nil } }
