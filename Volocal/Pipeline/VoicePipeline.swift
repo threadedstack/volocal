@@ -206,7 +206,7 @@ final class VoicePipeline: ObservableObject {
             .sink { [weak self] _ in self?.idle.evaluate() }.store(in: &cancellables)
     }
 
-    /// Row numbers of the live window: what the prompt already holds, so search leaves it out.
+    /// Row numbers of the live window (the conversation since the last Reset chat): search leaves it out.
     var liveWindowRows: [ClosedRange<Int64>] {
         guard let first = conversationHistory.compactMap(\.seq).min(), let timeline else { return [] }
         return [first...max(first, timeline.nextSeq - 1)]
@@ -847,7 +847,57 @@ final class VoicePipeline: ObservableObject {
         // The ASR is reset by its own processing task right after the EOU (not here).
         sttManager.resetForNextUtterance()
 
-        beginReply { [weak self] offerTools in self?.replyStream(offerTools: offerTools) ?? AsyncThrowingStream { $0.finish() } }
+        // The prompt is built after recall has had its say, so the block is in this turn's request.
+        beginReply(prepare: { [self] in await recall(for: row) }) { [weak self] offerTools in self?.replyStream(offerTools: offerTools) ?? AsyncThrowingStream { $0.finish() } }
+    }
+
+    // MARK: - Automatic recall (context plan 4.10)
+
+    /// Gives a query its vector; nil at once while the search model is not loaded (the turn then uses full text only).
+    var recallEmbedder: QueryEmbedding? = MemoryEmbedder.shared
+    /// The Memory tab's switch.
+    var recallEnabled: () -> Bool = { SettingsStore.shared.memory.autoRecall }
+    /// What the last user turn's recall did.
+    private(set) var lastRecall: RecallReport?
+
+    /// The most tokens a recall block may take: 200, and at most a quarter of the history window.
+    var recallTokenCap: Int { RecallBlock.tokenCap(historyWindowTokens: llmManager.local.historyWindow.maxTokens) }
+
+    /// Searches the saved conversation outside the live window for `query` and builds the block the gate lets
+    /// through. `newest` is the saved row of the utterance, when the query is one.
+    func recallReport(for query: String, newest: TimelineTurn? = nil) async -> RecallReport {
+        var report = RecallReport(query: query, seq: newest?.seq, refersBack: RecallGate.refersBack(query), cap: recallTokenCap)
+        guard let timeline, timeline.isOpen else { report.skipped = "no timeline"; return report }
+        let t0 = CACurrentMediaTime()
+        let out = await TimelineSearch(store: timeline.store, embedder: recallEmbedder)
+            .search(query, limit: RecallGate.candidates, excluding: liveWindowRows, newest: newest)
+        report.searchMs = (CACurrentMediaTime() - t0) * 1000
+        report.usedVectors = out.usedVectors
+        report.candidates = out.hits.map { .init(hit: $0, reason: RecallGate.reason(for: $0, refersBack: report.refersBack)) }
+        let picked = RecallGate.select(out.hits, utterance: query)
+        if !picked.isEmpty {
+            let tokenizer = llmManager.local.context
+            report.block = RecallBlock.build(hits: picked, cap: report.cap) { tokenizer?.tokenCountNow($0) ?? RecallBlock.estimatedTokens($0) }
+        }
+        report.totalMs = (CACurrentMediaTime() - t0) * 1000
+        return report
+    }
+
+    /// Runs before the reply to the newest user message starts: puts the recalled lines on that message and saves
+    /// them on the row of the utterance they were searched for. A message that already carries a block keeps it.
+    private func recall(for row: TimelineTurn?) async {
+        guard let message = conversationHistory.last, message.role == .user else { return }
+        guard recallEnabled() else { lastRecall = RecallReport(skipped: "off", query: message.text, seq: row?.seq); return }
+        guard message.recall == nil else { lastRecall = RecallReport(skipped: "kept", query: message.text, seq: row?.seq); return }
+        let report = await recallReport(for: message.text, newest: row)
+        // Only the message the search was run for takes the block: a newer utterance has its own turn.
+        guard !Task.isCancelled, let i = conversationHistory.indices.last, conversationHistory[i].id == message.id,
+              conversationHistory[i].text == message.text else { return }
+        lastRecall = report
+        guard let block = report.block else { return }
+        conversationHistory[i].recall = block.text
+        if let row { timeline?.attachRecall(block.text, to: row) }
+        logger.info("[recall] rows=\(block.rows.count) tokens=\(block.tokens) vectors=\(report.usedVectors) ms=\(Int(report.totalMs))")
     }
 
     #if DEBUG
@@ -884,7 +934,8 @@ final class VoicePipeline: ObservableObject {
 
     /// Starts a reply turn: resets the per-turn state and streams `makeStream()` through the parser, the sentence
     /// buffer and the ordered speech queue.
-    private func beginReply(_ makeStream: @escaping @MainActor (_ offerTools: Bool) -> AsyncThrowingStream<LLMEvent, Error>) {
+    /// `prepare` runs first, inside the turn (a barge-in cancels it): the prompt is built once it has returned.
+    private func beginReply(prepare: (@MainActor () async -> Void)? = nil, _ makeStream: @escaping @MainActor (_ offerTools: Bool) -> AsyncThrowingStream<LLMEvent, Error>) {
         let myRevision = tracker.beginTurn()
         idle.turnStarted()
         bargeConfirmed = false
@@ -914,6 +965,10 @@ final class VoicePipeline: ObservableObject {
         }
 
         generationTask = Task {
+            if let prepare {
+                await prepare()
+                guard !Task.isCancelled, myRevision == turnRevision else { return }
+            }
             generatingRevision = myRevision
             var rounds = ToolLoop.Rounds()
             // One pass per model reply; a pass that ends in tool calls runs them, puts the step in the history and

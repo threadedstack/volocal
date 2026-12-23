@@ -3,7 +3,7 @@ import Foundation
 import QuartzCore
 import UIKit
 
-/// T02 harness commands: `memory_search`, `embed_probe`, `embed_backlog`, `embed_model`, `set_low_power`,
+/// T02/T03 harness commands: `memory_search`, `recall_probe`, `embed_probe`, `embed_backlog`, `embed_model`, `set_low_power`,
 /// `idle_state`, and the `idle` and `search` state sections.
 @MainActor
 enum HarnessCommandsSearch {
@@ -177,6 +177,19 @@ enum HarnessCommandsSearch {
         h.register("idle_state") { _ in await stateJSON() }
 
         h.registerState("idle") { pipeline.idle.json }
+        // recall_probe {text | texts: [String]}: what automatic recall would add for each text as the next utterance
+        // (search outside the live window, the gate's decision per hit, the block and its tokens). Changes nothing.
+        h.register("recall_probe") { args in
+            await rec.flush()
+            if let texts = args["texts"] as? [String] {
+                var reports: [[String: Any]] = []
+                for text in texts { reports.append(await pipeline.recallReport(for: text).json) }
+                return ["reports": reports]
+            }
+            guard let text = args["text"] as? String else { throw HarnessError("missing text") }
+            return await pipeline.recallReport(for: text).json
+        }
+
         h.registerState("search") { ["model": model.snapshot, "job": job()?.json ?? [:]] as [String: Any] }
     }
 }

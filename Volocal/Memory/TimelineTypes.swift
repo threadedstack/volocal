@@ -31,6 +31,8 @@ struct TurnMeta: Codable, Equatable, Sendable {
     var interrupted: Bool?
     /// A picture was shown with this turn (no pixels are ever stored).
     var image: Bool?
+    /// The lines automatic recall put in front of this utterance in the prompt (context plan 4.10).
+    var recall: String?
 
     var isEmpty: Bool { self == TurnMeta() }
 }

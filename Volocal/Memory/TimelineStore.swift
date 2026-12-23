@@ -160,6 +160,14 @@ actor TimelineStore {
         }
     }
 
+    /// Replaces the `meta` of a saved row.
+    func setMeta(seq: Int64, meta: TurnMeta) throws {
+        let s = try statement("UPDATE turns SET meta = ? WHERE seq = ?")
+        bind(s, 1, meta.isEmpty ? nil : String(data: (try? JSONEncoder().encode(meta)) ?? Data(), encoding: .utf8))
+        sqlite3_bind_int64(s, 2, seq)
+        try step(s)
+    }
+
     /// The highest row number ever used (0 for an empty timeline).
     func lastSeq() throws -> Int64 {
         let s = try statement("SELECT COALESCE(MAX(seq), 0) FROM turns")

@@ -101,6 +101,14 @@ final class TimelineRecorder: ObservableObject {
         record(.assistant, text: text, raw: raw == text ? nil : raw, meta: meta, ts: ts)
     }
 
+    /// Saves the lines recalled for a user utterance on its row, so a restored window renders the same prompt.
+    func attachRecall(_ block: String, to row: TimelineTurn) {
+        guard isOpen else { return }
+        var meta = row.meta
+        meta.recall = block
+        ops.yield { try await $0.setMeta(seq: row.seq, meta: meta) }
+    }
+
     /// Reset chat: the live window starts after this row. One marker is enough for an already empty window.
     func recordReset() {
         guard lastRole != nil, lastRole != .reset else { return }

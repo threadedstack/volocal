@@ -5,6 +5,8 @@ enum MemoryCopy {
     static let about = "Every turn of the conversation is saved as text on this iPhone, so it continues where it stopped. Volocal never uploads it; only a remote server you set up in Remote receives the conversation it answers. No audio and no pictures are kept."
     static let eraseDetail = "Deletes every saved turn, note and summary, and empties the current conversation. This cannot be undone."
 
+    static let recallDetail = "Before each reply Volocal looks through the saved conversation for what fits your words and shows the AI up to three earlier exchanges. When a remote server answers, it receives those lines too."
+
     static let searchDetail = "A 37 MB model that lets search find a past turn by its meaning, not only by its words. It runs on this iPhone. Without it search uses the words alone."
 
     static func searchState(_ s: EmbedderModel.State) -> String {
@@ -26,16 +28,18 @@ enum MemoryCopy {
     }
 }
 
-/// The Memory tab: what is saved of the conversation, and Erase memory.
+/// The Memory tab: what is saved of the conversation, automatic recall, the search model and Erase memory.
 struct MemorySettingsView: View {
     @ObservedObject private var timeline: TimelineRecorder
     @ObservedObject private var search: EmbedderModel
+    @ObservedObject private var store: SettingsStore
     @State private var confirming: Bool
     @State private var erasing = false
 
-    init(timeline: TimelineRecorder = .shared, search: EmbedderModel = .shared, confirming: Bool = false) {
+    init(timeline: TimelineRecorder = .shared, search: EmbedderModel = .shared, store: SettingsStore = .shared, confirming: Bool = false) {
         self.timeline = timeline
         self.search = search
+        self.store = store
         _confirming = State(initialValue: confirming)
     }
 
@@ -61,6 +65,14 @@ struct MemorySettingsView: View {
                 Text("Saved conversation")
             } footer: {
                 Text(MemoryCopy.about)
+            }
+            .listRowBackground(Color.white.opacity(0.06))
+
+            Section {
+                Toggle("Automatic recall", isOn: Binding(get: { store.memory.autoRecall }, set: { store.memory.autoRecall = $0 }))
+                    .harnessControl(id: "memory.recall") { store.memory.autoRecall.toggle() }
+            } footer: {
+                Text(MemoryCopy.recallDetail)
             }
             .listRowBackground(Color.white.opacity(0.06))
 

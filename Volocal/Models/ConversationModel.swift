@@ -22,6 +22,9 @@ struct ConversationMessage: Identifiable {
     var timestamp = Date()
     /// Row number of the message's first utterance in the saved timeline; nil when it has no row.
     var seq: Int64? = nil
+    /// Lines recalled from the saved conversation for this user message (context plan 4.10). The prompt shows them in
+    /// front of `text`; the transcript does not.
+    var recall: String? = nil
 
     /// Carries a picture anywhere: on the turn itself or on a tool result (`look`).
     var hasImages: Bool { !images.isEmpty || !(toolResult?.images.isEmpty ?? true) }
@@ -72,7 +75,8 @@ extension Array where Element == ConversationMessage {
 
     /// Appends a user message; when the previous entry is also a user message (its turn was interrupted before
     /// any reply), merges the two so the history keeps strictly alternating roles. `row` is the utterance's saved
-    /// row: a new message takes its id, date and `seq`; a merged message keeps those of its first utterance.
+    /// row: a new message takes its id, date and `seq`; a merged message keeps those of its first utterance. Recalled
+    /// lines: a merged message keeps the block it has, else takes the one saved with `row` (the first block wins).
     /// `frameCount`: the trailing `images` that are continuous frames. On a merge the new frames (selected over the merged
     /// span) replace the earlier message's frames; attached images are kept.
     mutating func appendUserMessage(_ text: String, images: [VisionImage] = [], frameCount: Int = 0, row: TimelineTurn? = nil) {
@@ -81,12 +85,12 @@ extension Array where Element == ConversationMessage {
             let frames = frameCount > 0 ? [VisionImage](images.suffix(frameCount)) : [VisionImage](last.images.suffix(last.frameCount))
             let attached = [VisionImage](last.images.dropLast(last.frameCount)) + [VisionImage](images.dropLast(frameCount))
             var m = ConversationMessage(id: last.id, role: .user, text: last.text + " " + text, images: attached + frames,
-                                        timestamp: last.timestamp, seq: last.seq)
+                                        timestamp: last.timestamp, seq: last.seq, recall: last.recall ?? row?.meta.recall)
             m.frameCount = frames.count
             append(m)
         } else {
             var m = ConversationMessage(id: row?.id ?? UUID(), role: .user, text: text, images: images,
-                                        timestamp: row?.ts ?? Date(), seq: row?.seq)
+                                        timestamp: row?.ts ?? Date(), seq: row?.seq, recall: row?.meta.recall)
             m.frameCount = Swift.min(frameCount, images.count)
             append(m)
         }

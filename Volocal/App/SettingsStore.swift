@@ -198,6 +198,19 @@ struct OverrideMarker: Codable, Equatable, Sendable {
     var value: Int
 }
 
+/// Memory tab switches (context plan 4.10).
+struct MemorySettings: Codable, Equatable, Sendable {
+    /// Automatic recall: before each reply the saved conversation is searched and the best matches are shown to the model.
+    var autoRecall = true
+
+    init() {}
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        autoRecall = c.lenient(Bool.self, .autoRecall, true)
+    }
+    private enum CodingKeys: String, CodingKey { case autoRecall }
+}
+
 /// D06 crash-loop guard: written (and flushed) BEFORE a model load, cleared when the load returns. One found
 /// at launch means the previous process died mid-load; `staleLaunches` counts consecutive such launches.
 struct LoadingSentinel: Codable, Equatable, Sendable {
@@ -261,6 +274,7 @@ struct SettingsDocument: Codable, Equatable, Sendable {
     var camera = CameraSettings()
     var audio = AudioSettings()
     var debug = DebugSettings()
+    var memory = MemorySettings()
     var activeModelID = ""
     var activePersonaID = ""
     var templateOverrideID = ""
@@ -276,7 +290,7 @@ struct SettingsDocument: Codable, Equatable, Sendable {
     init() {}
 
     private enum CodingKeys: String, CodingKey {
-        case schemaVersion, llm, voice, face, camera, audio, debug, activeModelID, activePersonaID, templateOverrideID, catalogRefresh
+        case schemaVersion, llm, voice, face, camera, audio, debug, memory, activeModelID, activePersonaID, templateOverrideID, catalogRefresh
         case samplingByModelID, ctxByModelID, loadingModelSentinel, loadingOverride, lastGoodModelID
     }
 
@@ -290,6 +304,7 @@ struct SettingsDocument: Codable, Equatable, Sendable {
         camera = c.lenient(CameraSettings.self, .camera, d.camera)
         audio = c.lenient(AudioSettings.self, .audio, d.audio)
         debug = c.lenient(DebugSettings.self, .debug, d.debug)
+        memory = c.lenient(MemorySettings.self, .memory, d.memory)
         activeModelID = c.lenient(String.self, .activeModelID, d.activeModelID)
         activePersonaID = c.lenient(String.self, .activePersonaID, d.activePersonaID)
         templateOverrideID = c.lenient(String.self, .templateOverrideID, d.templateOverrideID)
@@ -391,6 +406,7 @@ final class SettingsStore: ObservableObject {
     @Published var camera: CameraSettings { didSet { save() } }
     @Published var audio: AudioSettings { didSet { save() } }
     @Published var debug: DebugSettings { didSet { save() } }
+    @Published var memory: MemorySettings { didSet { save() } }
     @Published var activeModelID: String { didSet {
         if llm.localModelID != activeModelID { llm.localModelID = activeModelID }
         // A chat-template choice belongs to the model it was made for: another model starts on its own template.
@@ -489,6 +505,7 @@ final class SettingsStore: ObservableObject {
         camera = doc.camera
         audio = doc.audio
         debug = doc.debug
+        memory = doc.memory
         activeModelID = doc.activeModelID
         activePersonaID = doc.activePersonaID
         templateOverrideID = doc.templateOverrideID
@@ -535,6 +552,7 @@ final class SettingsStore: ObservableObject {
         d.camera = camera
         d.audio = audio
         d.debug = debug
+        d.memory = memory
         d.activeModelID = activeModelID
         d.activePersonaID = activePersonaID
         d.templateOverrideID = templateOverrideID
@@ -655,6 +673,7 @@ final class SettingsStore: ObservableObject {
         "face.accentHex", "face.transcript", "face.metricsOverlay", "face.sleepAfterSec", "face.idleMotion", "face.orientation",
         "camera.mode", "camera.position", "camera.intervalMs",
         "audio.preferredIOBufferMs", "audio.bargeMinWords", "audio.bargeInputFloor", "audio.bargeMargin", "audio.bargeGraceMs", "audio.bargeNearEndMs", "audio.bargeDuckGain", "audio.bargeDuckHoldMs", "debug.moodPrefill", "debug.sleepScale",
+        "memory.autoRecall",
         "activeModelID", "activePersonaID", "templateOverrideID", "catalogRefresh",
         "samplingByModelID.<id>", "ctxByModelID.<id>",
     ]
@@ -757,6 +776,7 @@ final class SettingsStore: ObservableObject {
         case "debug.sleepScale":
             let n = try num(); guard (1...1000).contains(n) else { throw bad("1...1000") }
             debug.sleepScale = n
+        case "memory.autoRecall": memory.autoRecall = try bool()
         case "activeModelID": activeModelID = try str()
         case "activePersonaID": activePersonaID = try str()
         case "templateOverrideID": activeTemplateOverride(try str())

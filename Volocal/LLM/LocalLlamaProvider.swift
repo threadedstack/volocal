@@ -96,6 +96,12 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         logger.info("[sampler] set \(sampling.chainDescription) temp=\(sampling.temperature) topK=\(sampling.topK) topP=\(sampling.topP) minP=\(sampling.minP) seed=\(sampling.seed) maxTokens=\(sampling.maxTokens) thinkBudget=\(sampling.thinkBudget)")
     }
 
+    /// Puts back sampling a check took a copy of, with its user-set flag as it was.
+    func restoreSampling(_ p: SamplingParams, userSet: Bool) {
+        setSampling(p, userSet: false)
+        samplingIsUserSet = userSet
+    }
+
     /// 'Reset to model defaults': the GGUF recommendation layered over the voice defaults.
     var modelDefaultSampling: SamplingParams { SamplingParams.voiceDefault.seeded(from: ggufMeta?.recommendedSampling ?? [:]) }
     func resetSamplingToModelDefaults() {
