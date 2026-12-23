@@ -254,6 +254,13 @@ final class BargeGateTests: XCTestCase {
         XCTAssertFalse(reply.isOwnWords("he watched the darkness swallow"))
     }
 
+    func testJudgedWindowNeverReachesIntoTheGracePeriod() {
+        XCTAssertEqual(BargeGate.judgedWindow(8, now: 103, anchor: 100, graceMs: 1000), 2, accuracy: 1e-9)   // only after 101
+        XCTAssertEqual(BargeGate.judgedWindow(0.8, now: 103, anchor: 100, graceMs: 1000), 0.8, accuracy: 1e-9)
+        XCTAssertEqual(BargeGate.judgedWindow(8, now: 100.5, anchor: 100, graceMs: 1000), 0.05, accuracy: 1e-9)
+        XCTAssertEqual(BargeGate.judgedWindow(8, now: 103, anchor: 0, graceMs: 1000), 8)
+    }
+
     func testOwnWordsEchoIsNotAnInterruption() {
         let reply = "The storm outside was a wild, roaring beast of grey and green. Elliot stood on the high stone steps."
         XCTAssertTrue(EchoGuard.isOwnWords("elliot stood on the high", spoken: reply))

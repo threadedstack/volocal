@@ -255,6 +255,12 @@ struct BargeGate: Equatable {
     /// How long before its first decoded word an utterance's audio can have begun.
     static let utteranceLeadSeconds = 1.5
 
+    /// The input look-back never reaches into the grace period after `anchor` (reply start / engine restart): input
+    /// there is not judged, and its first echo bucket has no output before it, which would clear the gate.
+    static func judgedWindow(_ window: Double, now: Double, anchor: Double, graceMs: Double) -> Double {
+        anchor > 0 ? min(window, max(now - anchor - graceMs / 1000, 0.05)) : window
+    }
+
     func evaluate(aecActive: Bool, now: Double, lastTTSStart: Double, lastRestart: Double,
                   inputPeak: Float, outputPeak: Float) -> BargeReject? {
         guard aecActive else { return .noAEC }

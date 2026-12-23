@@ -563,7 +563,11 @@ final class VoicePipeline: ObservableObject {
         // The recognizer can deliver the words seconds after they were spoken (busy phone), when a fixed trailing
         // window is already silent: the window reaches back to the start of this utterance.
         let sinceStart = firstPartialAt > 0 ? now - firstPartialAt + BargeGate.utteranceLeadSeconds : 0
-        let window = min(max(g.config.inputWindowMs / 1000, sinceStart), PeakHoldRing.capacitySeconds - 0.1)
+        var window = min(max(g.config.inputWindowMs / 1000, sinceStart), PeakHoldRing.capacitySeconds - 0.1)
+        // Input from inside the grace period (the first second of a reply or after an engine restart) is never judged:
+        // its first echo bucket has no output before it yet, so it would clear the gate as if a voice had come in.
+        let anchor = max(sharedAudio.lastSpeechStartAt, sharedAudio.lastRestartAt)
+        window = BargeGate.judgedWindow(window, now: now, anchor: anchor, graceMs: g.config.graceMs)
         let (inPeak, outPeak) = levels.alignedGateLevels(window: window, hold: g.config.outputWindowMs / 1000,
                                                          margin: g.config.margin, floor: g.config.inputFloor, at: now)
         lastGateInput = inPeak; lastGateOutput = outPeak; lastGateThreshold = g.threshold(outputPeak: outPeak)
