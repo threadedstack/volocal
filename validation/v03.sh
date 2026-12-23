@@ -68,12 +68,14 @@ done
 c 18-back-to-portrait rotate '{"to":"portrait"}'
 
 echo "== aecActive stays true while the camera runs, and a voice turn completes"
+c 19-reset reset_chat '{}'
+$D state > "$EV/19-state.json" 2>&1
+python3 -I -c "import json; d=json.load(open('$EV/19-state.json')); r=d.get('result',d); import sys; sys.exit(0 if r['stt']['listening'] else 1)" || c 19-listen toggle_listening '{}'
+sleep 2
 c 20 camera '{"force":true,"mode":"onRequest","position":"front"}'
 waitcam 20-running 'r["running"]' 15 && echo "PASS camera running" || { echo "FAIL camera not running"; fail=1; }
 $D state > "$EV/20-state.json" 2>&1
 ck "$EV/20-state.json" 'r["camera"]["running"] and r["stt"]["aecActive"]' "aecActive true right after the camera started (before any turn)"
-c 21-reset reset_chat '{}'
-python3 -I -c "import json; d=json.load(open('$EV/20-state.json')); r=d.get('result',d); import sys; sys.exit(0 if r['stt']['listening'] else 1)" || c 21-listen toggle_listening '{}'
 xcrun devicectl device copy to --device "$DEV" --domain-type appDataContainer --domain-identifier com.threadedstack.volocal \
   --source "$(scripts/make-utterance.sh "Say the word ready." --gap-ms 300 --out build/utterances/v03-ready.aiff)" --destination Documents/v03-ready.aiff --quiet >/dev/null 2>&1
 c 22-inject inject_audio '{"path":"v03-ready.aiff"}' 60
