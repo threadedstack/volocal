@@ -251,6 +251,6 @@ final class VisionEngineTests: XCTestCase {
         let one = ChatTemplates.renderable(ChatMessage(role: .user, content: "hi", images: [img])).content
         let three = ChatTemplates.renderable(ChatMessage(role: .user, content: "hi", images: [img, img, img])).content
         XCTAssertEqual(one, MediaMarker.prefix(forImages: 1) + "hi")
-        XCTAssertEqual(three, MediaMarker.prefix(forImages: 3) + ChatTemplates.frameHint(3) + "hi")
+        XCTAssertEqual(three, ChatTemplates.frameHint(3) + MediaMarker.prefix(forImages: 3) + "hi")
     }
 }
