@@ -747,6 +747,7 @@ final class VoicePipeline: ObservableObject {
         guard SpeechPriority.preDecodeFits(tokens: toDecode, prefillTokensPerSecond: llmManager.local.prefillTokensPerSecond) else {
             logger.info("[vision] pre-decode skipped: \(toDecode) tokens at \(Int(llmManager.local.prefillTokensPerSecond)) tok/s will not finish while the user speaks")
             continuousFrames.discardPin()
+            preDecodeSkips += 1
             return
         }
         var user = ConversationMessage(role: .user, text: "", images: pendingImages + frames.dropLast())
@@ -761,6 +762,8 @@ final class VoicePipeline: ObservableObject {
     private var preDecodeSig: (history: [UUID], persona: String, frames: [UUID])?
     /// Seconds the last turn waited for its pre-decode to finish (the part of it the user did not speak through).
     private(set) var lastPreDecodeWaitMs = 0.0
+    /// Pre-decodes not started because they would not finish while the user speaks (slow prefill).
+    private(set) var preDecodeSkips = 0
 
     /// A pre-decode is only worth finishing when the turn restores its state: same history before the turn, same persona, and
     /// frames that are the pinned ones or the pinned ones with a new newest frame. Otherwise it is cancelled.

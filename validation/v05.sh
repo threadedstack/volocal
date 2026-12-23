@@ -79,7 +79,7 @@ for ms in 5000 2000 1000 500 200 100; do
   ck "$EV/24-turnstats-$ms.json" 'r["lastTurnFrames"]>=1 and r["lastTurnTtftMs"]>0' "interval $ms ms: turn carried frames, ttft recorded"
   # The turn came through inject_audio (real partials): the pre-decode started, and the turn restored a checkpoint that covers the
   # history and the frames (not just the system prompt).
-  [ $SIM = 1 ] || ck "$EV/24-turnstats-$ms.json" 'r["lastTurnFrames"]<3 or (r["preDecodeCount"]>=1 and r["lastTurnPrefixMode"]=="checkpoint" and r["lastTurnReused"]>=350 and r["lastTurnPinMode"] in ("same","newestSwapped"))' "interval $ms ms: pre-decode ran and the turn reused it (pin $(python3 -I -c "import json;r=json.load(open('$EV/24-turnstats-$ms.json'))['result'];print(r.get('lastTurnPinMode'),r.get('lastTurnReused'),'of',r.get('lastTurnPrefillTokens'),'wait',round(r.get('preDecodeWaitMs',0)))" 2>/dev/null))"
+  [ $SIM = 1 ] || ck "$EV/24-turnstats-$ms.json" 'r["lastTurnFrames"]<3 or (r["preDecodeCount"]>=1 and r["lastTurnPrefixMode"]=="checkpoint" and r["lastTurnReused"]>=350 and r["lastTurnPinMode"] in ("same","newestSwapped")) or (r["preDecodeSkips"]>=1 and r["preDecodeWaitMs"]==0)' "interval $ms ms: the pre-decode ran and was reused, or was skipped because prefill is too slow to finish it while speaking, and the turn never waited (pin $(python3 -I -c "import json;r=json.load(open('$EV/24-turnstats-$ms.json'))['result'];print(r.get('lastTurnPinMode'),r.get('lastTurnReused'),'of',r.get('lastTurnPrefillTokens'),'wait',round(r.get('preDecodeWaitMs',0)))" 2>/dev/null))"
 done
 python3 -I - "$EV" "$SRC" <<'PY' || fail=1
 import json,sys,re
