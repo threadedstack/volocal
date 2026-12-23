@@ -1,0 +1,196 @@
+#if DEBUG
+import Foundation
+import QuartzCore
+import UIKit
+
+/// T02 harness commands: `memory_search`, `embed_probe`, `embed_backlog`, `embed_model`, `set_low_power`,
+/// `idle_state`, and the `idle` and `search` state sections.
+@MainActor
+enum HarnessCommandsSearch {
+    static func install(pipeline: VoicePipeline) {
+        let h = Harness.shared
+        let rec = TimelineRecorder.shared
+        let model = EmbedderModel.shared
+        let embedder = MemoryEmbedder.shared
+
+        func job() -> EmbeddingJob? { pipeline.idle.jobs.compactMap { $0 as? EmbeddingJob }.first }
+
+        func turnJSON(_ t: TimelineTurn) -> [String: Any] {
+            ["seq": t.seq, "id": t.id.uuidString, "ts": t.ts.timeIntervalSince1970, "speaker": t.role.rawValue, "text": t.text]
+        }
+
+        func stateJSON() async -> [String: Any] {
+            await rec.flush()
+            return ["model": model.snapshot, "embedder": await embedder.snapshot, "idle": pipeline.idle.json,
+                    "job": job()?.json ?? [:], "power": PowerMonitor.shared.json, "playing": pipeline.sharedAudio.isSpeaking,
+                    "vectors": await rec.store.vectorCount(model: EmbedderModel.modelID),
+                    "backlog": await rec.store.vectorBacklog(model: EmbedderModel.modelID),
+                    "footprintMB": MemoryBudget.mb(MemoryBudget.footprint()), "ceilingMB": MemoryBudget.mb(MemoryBudget.ceiling())]
+        }
+
+        // memory_search {query, from?, to?, limit?, mode?: hybrid|text|vector, excludeLive?: Bool, newestSeq?: Int}: the
+        // search the recall tool and automatic recall use. `from`/`to` are seconds since 1970. `newestSeq` names the
+        // saved user turn the query is: its vector is then written now instead of in a break.
+        h.register("memory_search") { args in
+            guard let query = args["query"] as? String else { throw HarnessError("missing query") }
+            await rec.flush()
+            let mode: TimelineSearch.Mode
+            switch args["mode"] as? String {
+            case "text": mode = .text
+            case "vector": mode = .vector
+            default: mode = .hybrid
+            }
+            let from = (args["from"] as? Double).map { Date(timeIntervalSince1970: $0) }
+            let to = (args["to"] as? Double).map { Date(timeIntervalSince1970: $0) }
+            let excluding = (args["excludeLive"] as? Bool) == true ? pipeline.liveWindowRows : []
+            let t0 = CACurrentMediaTime()
+            var newest: TimelineTurn?
+            if let seq = args["newestSeq"] as? Int { newest = try await rec.store.turn(seq: Int64(seq)) }
+            let out = await TimelineSearch.live.search(query, from: from, to: to, limit: (args["limit"] as? Int) ?? 5, excluding: excluding, mode: mode, newest: newest)
+            let hits: [[String: Any]] = out.hits.map { hit in
+                var d = turnJSON(hit.turn)
+                d["score"] = hit.score
+                if let r = hit.textRank { d["textRank"] = r }
+                if let r = hit.vectorRank { d["vectorRank"] = r }
+                if let c = hit.cosine { d["cosine"] = Double(c) }
+                if let n = hit.neighbour { d["neighbour"] = turnJSON(n) }
+                return d
+            }
+            return ["hits": hits, "usedVectors": out.usedVectors, "textCandidates": out.textCandidates, "vectorCandidates": out.vectorCandidates,
+                    "vectorsScanned": out.vectorsScanned, "textMs": out.textMs, "embedMs": out.embedMs, "scanMs": out.scanMs,
+                    "totalMs": (CACurrentMediaTime() - t0) * 1000, "fts": SearchQuery.fts(query) ?? NSNull(),
+                    "excluded": excluding.map { [$0.lowerBound, $0.upperBound] }] as [String: Any]
+        }
+
+        // embed_probe {texts?: [String], query?: Bool, load?: Bool}: embeds the texts now (loading the model when it
+        // is on the device and fits) and reports time per text, the vector size and length, and the cosine of each
+        // text with the first one.
+        h.register("embed_probe") { args in
+            if (args["load"] as? Bool) != false, !(await model.loadIfPossible()) {
+                var d = await stateJSON()
+                d["error"] = "the search model is not loaded"
+                return d
+            }
+            let texts = (args["texts"] as? [String]) ?? ["The quick brown fox jumps over the lazy dog."]
+            let asQuery = (args["query"] as? Bool) == true
+            var ms: [Double] = [], norms: [Double] = [], cosines: [Double] = []
+            var first: [Float]?
+            var dims = 0
+            for text in texts {
+                let t0 = CACurrentMediaTime()
+                let v = try await embedder.embed(text, query: asQuery)
+                ms.append((CACurrentMediaTime() - t0) * 1000)
+                dims = v.count
+                norms.append(Double(v.reduce(0) { $0 + $1 * $1 }).squareRoot())
+                if first == nil { first = v }
+                cosines.append(Double(zip(first ?? v, v).reduce(Float(0)) { $0 + $1.0 * $1.1 }))
+            }
+            var d = await stateJSON()
+            d["ms"] = ms
+            d["meanMs"] = ms.isEmpty ? 0 : ms.reduce(0, +) / Double(ms.count)
+            d["dims"] = dims
+            d["norms"] = norms
+            d["cosines"] = cosines
+            return d
+        }
+
+        // embed_backlog {seed?: Int, vectors?: Int, wait?: Bool, timeout?: Double}: `seed` saves that many past turns
+        // without vectors (work for the breaks); `vectors` saves that many turns with a random unit vector each (the
+        // scan at scale); `wait` returns when the backlog is empty. Always reports backlog, vectors and idle state.
+        h.register("embed_backlog") { args in
+            guard rec.isOpen else { throw HarnessError("timeline not open") }
+            let topics = ["the garden", "a road trip", "the new job", "a sourdough starter", "the marathon", "an old film", "the neighbours", "a board game",
+                          "the dentist", "a broken bike", "the school play", "a thunderstorm", "the tax return", "a birthday cake", "the night train", "a lost key"]
+            let verbs = ["talked about", "worried about", "laughed about", "planned", "remembered", "argued over", "forgot", "looked forward to"]
+            var rng = SeededGenerator(seed: UInt64((args["rngSeed"] as? Int) ?? 7))
+            func sentence(_ i: Int) -> String {
+                "Entry \(i): we \(verbs[i % verbs.count]) \(topics[(i / verbs.count) % topics.count]) and then \(topics[(i * 7 + 3) % topics.count]) again."
+            }
+            let now = Date().timeIntervalSince1970
+            var seeded = 0, withVectors = 0
+            if let n = args["seed"] as? Int, n > 0 {
+                let items = (0..<n).map { i in
+                    (role: i % 2 == 0 ? TimelineTurn.Role.user : .assistant, text: sentence(i), ts: Date(timeIntervalSince1970: now - Double(n - i) * 60 - 86_400), vector: [Float]?.none)
+                }
+                _ = await rec.debugBulkSave(items, model: EmbedderModel.modelID)
+                seeded = n
+            }
+            if let n = args["vectors"] as? Int, n > 0 {
+                var done = 0
+                while done < n {
+                    let chunk = min(5_000, n - done)
+                    let items = (0..<chunk).map { i -> (role: TimelineTurn.Role, text: String, ts: Date, vector: [Float]?) in
+                        var v = (0..<EmbedderModel.dims).map { _ in Float.random(in: -1...1, using: &rng) }
+                        MemoryEmbedder.normalize(&v)
+                        let k = done + i
+                        return (role: k % 2 == 0 ? .user : .assistant, text: "Filler row number \(k)", ts: Date(timeIntervalSince1970: now - Double(n - k) * 30 - 172_800), vector: v)
+                    }
+                    _ = await rec.debugBulkSave(items, model: EmbedderModel.modelID)
+                    done += chunk
+                }
+                withVectors = n
+            }
+            if seeded > 0 { pipeline.idle.poke() }
+            var waitedMs = 0.0
+            if (args["wait"] as? Bool) == true {
+                let timeout = (args["timeout"] as? Double) ?? 300
+                let t0 = CACurrentMediaTime()
+                pipeline.idle.poke()
+                while await rec.store.vectorBacklog(model: EmbedderModel.modelID) > 0 {
+                    guard CACurrentMediaTime() - t0 < timeout else { throw HarnessError("timeout: backlog=\(await rec.store.vectorBacklog(model: EmbedderModel.modelID)) idle=\(pipeline.idle.json)") }
+                    // Counting the backlog reads every turn, on the store the job writes through: poll slowly.
+                    try await Task.sleep(for: .seconds(1))
+                }
+                waitedMs = (CACurrentMediaTime() - t0) * 1000
+            }
+            var d = await stateJSON()
+            d["seeded"] = seeded
+            d["seededVectors"] = withVectors
+            d["waitedMs"] = waitedMs
+            return d
+        }
+
+        // embed_model {action: state|download|remove|release|load|start|memoryWarning}: `memoryWarning` posts the system
+        // notification, so the app's own observers run.
+        h.register("embed_model") { args in
+            switch (args["action"] as? String) ?? "state" {
+            case "download": await model.download()
+            case "remove": await model.remove()
+            case "release": model.release(reason: "harness")
+            case "load": await model.loadIfPossible()
+            case "start": pipeline.startMemorySearch()   // the Simulator has no chat model, so boot never gets there
+            case "memoryWarning":
+                NotificationCenter.default.post(name: UIApplication.didReceiveMemoryWarningNotification, object: UIApplication.shared)
+                try await Task.sleep(for: .milliseconds(200))
+            case "state": model.refresh()
+            default: throw HarnessError("unknown action")
+            }
+            return await stateJSON()
+        }
+
+        // set_low_power {on: Bool|null}: overrides Low Power Mode as the app sees it; null returns to the system value.
+        h.register("set_low_power") { args in
+            PowerMonitor.shared.force(args["on"] as? Bool)
+            return PowerMonitor.shared.json
+        }
+
+        h.register("idle_state") { _ in await stateJSON() }
+
+        h.registerState("idle") { pipeline.idle.json }
+        h.registerState("search") { ["model": model.snapshot, "job": job()?.json ?? [:]] as [String: Any] }
+    }
+}
+
+/// Deterministic generator for seeded harness data (SplitMix64).
+struct SeededGenerator: RandomNumberGenerator {
+    private var state: UInt64
+    init(seed: UInt64) { state = seed }
+    mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+        return z ^ (z >> 31)
+    }
+}
+#endif

@@ -59,7 +59,7 @@ enum HarnessCommandsTimeline {
             guard let list = args["turns"] as? [[String: Any]] else { throw HarnessError("timeline_seed needs turns: [{role, text}]") }
             let model = (args["vectorModel"] as? String) ?? "seed"
             let randomDim = Int((args["randomVectorDim"] as? Double) ?? 0)
-            var vectors: [(Int64, [Float])] = []
+            var vectors: [(Int64, Date, [Float])] = []
             var first: Int64?, last: Int64?
             for t in list {
                 guard let text = t["text"] as? String, let role = t["role"] as? String, role == "user" || role == "assistant" else {
@@ -74,19 +74,19 @@ enum HarnessCommandsTimeline {
                 first = first ?? row.seq
                 last = row.seq
                 if let v = t["vector"] as? [Double] {
-                    vectors.append((row.seq, v.map(Float.init)))
+                    vectors.append((row.seq, ts, v.map(Float.init)))
                 } else if randomDim > 0 {
                     var v = (0..<randomDim).map { _ in Float.random(in: -1...1) }
                     let norm = v.reduce(0) { $0 + $1 * $1 }.squareRoot()
                     if norm > 0 { v = v.map { $0 / norm } }
-                    vectors.append((row.seq, v))
+                    vectors.append((row.seq, ts, v))
                 }
             }
             await rec.flush()
             if !vectors.isEmpty {
                 let batch = vectors
                 try await rec.store.transaction { store in
-                    for (seq, v) in batch { try store.putVector(kind: "turn", ref: String(seq), model: model, vector: v) }
+                    for (seq, ts, v) in batch { try store.putVector(kind: "turn", ref: String(seq), model: model, vector: v, ts: ts, seq: seq) }
                 }
             }
             if (args["reset"] as? Bool) != false { pipeline.resetChat() }

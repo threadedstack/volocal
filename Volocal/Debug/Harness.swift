@@ -89,7 +89,7 @@ final class Harness {
     func start() {
         guard heartbeatTask == nil else { return }
         // Unattended device sessions must never hit auto-lock (devicectl can't unlock).
-        UIApplication.shared.isIdleTimerDisabled = true
+        SceneTracker.shared.keepAwake(true, for: .harness)
         logger.info("[harness] started launch=\(FileLogSink.shared.launchID) root=\(self.root.path)")
         cleanOutbox()
         // The inbox pump runs on its own thread: a handler that blocks the main thread cannot stall it

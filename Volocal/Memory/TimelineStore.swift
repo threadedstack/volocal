@@ -28,6 +28,16 @@ enum TimelineSchema {
             "CREATE VIRTUAL TABLE search USING fts5(text, kind UNINDEXED, ref UNINDEXED, ts UNINDEXED, tokenize='porter unicode61')",
             "CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT)",
         ],
+        // 2: a vector carries the date and row number of what it belongs to, so the scan filters without a join.
+        [
+            "ALTER TABLE vectors ADD COLUMN ts REAL NOT NULL DEFAULT 0",
+            "ALTER TABLE vectors ADD COLUMN seq INTEGER NOT NULL DEFAULT 0",
+            """
+            UPDATE vectors SET seq = CAST(ref AS INTEGER),
+                               ts = COALESCE((SELECT t.ts FROM turns t WHERE t.seq = CAST(vectors.ref AS INTEGER)), 0)
+            WHERE kind = 'turn'
+            """,
+        ],
     ]
 
     static let tables = ["turns", "summaries", "facts", "vectors", "search", "meta"]
@@ -70,6 +80,11 @@ actor TimelineStore {
         }
         db = handle
         sqlite3_busy_timeout(handle, 2000)
+        // words(text): the number of whitespace-separated words, the same count the embedding job uses.
+        sqlite3_create_function(handle, "words", 1, SQLITE_UTF8 | SQLITE_DETERMINISTIC, nil, { ctx, _, argv in
+            guard let c = argv?[0].flatMap({ sqlite3_value_text($0) }) else { return sqlite3_result_int64(ctx, 0) }
+            sqlite3_result_int64(ctx, Int64(EmbeddingJob.wordCount(String(cString: c))))
+        }, nil, nil)
         do {
             try run("PRAGMA journal_mode=WAL")
             try run("PRAGMA synchronous=NORMAL")
@@ -122,28 +137,26 @@ actor TimelineStore {
     /// Saves one row. `seq` is given by the single writer (`TimelineRecorder`), which numbers rows without waiting
     /// for the database. Text rows are indexed for full-text search in the same transaction.
     func append(_ t: TimelineTurn) throws {
-        try run("BEGIN")
-        do {
-            let s = try statement("INSERT INTO turns(seq, id, ts, role, text, raw, meta) VALUES(?,?,?,?,?,?,?)")
-            sqlite3_bind_int64(s, 1, t.seq)
-            bind(s, 2, t.id.uuidString)
-            sqlite3_bind_double(s, 3, t.ts.timeIntervalSince1970)
-            bind(s, 4, t.role.rawValue)
-            bind(s, 5, t.text)
-            bind(s, 6, t.raw)
-            bind(s, 7, t.meta.isEmpty ? nil : String(data: (try? JSONEncoder().encode(t.meta)) ?? Data(), encoding: .utf8))
-            try step(s)
-            if t.role != .reset, !t.text.isEmpty {
-                let f = try statement("INSERT INTO search(text, kind, ref, ts) VALUES(?, 'turn', ?, ?)")
-                bind(f, 1, t.text)
-                bind(f, 2, String(t.seq))
-                sqlite3_bind_double(f, 3, t.ts.timeIntervalSince1970)
-                try step(f)
-            }
-            try run("COMMIT")
-        } catch {
-            try? run("ROLLBACK")
-            throw error
+        try transaction { try $0.insert(t) }
+    }
+
+    /// The statements of `append`, for a caller that already holds a transaction.
+    func insert(_ t: TimelineTurn) throws {
+        let s = try statement("INSERT INTO turns(seq, id, ts, role, text, raw, meta) VALUES(?,?,?,?,?,?,?)")
+        sqlite3_bind_int64(s, 1, t.seq)
+        bind(s, 2, t.id.uuidString)
+        sqlite3_bind_double(s, 3, t.ts.timeIntervalSince1970)
+        bind(s, 4, t.role.rawValue)
+        bind(s, 5, t.text)
+        bind(s, 6, t.raw)
+        bind(s, 7, t.meta.isEmpty ? nil : String(data: (try? JSONEncoder().encode(t.meta)) ?? Data(), encoding: .utf8))
+        try step(s)
+        if t.role != .reset, !t.text.isEmpty {
+            let f = try statement("INSERT INTO search(text, kind, ref, ts) VALUES(?, 'turn', ?, ?)")
+            bind(f, 1, t.text)
+            bind(f, 2, String(t.seq))
+            sqlite3_bind_double(f, 3, t.ts.timeIntervalSince1970)
+            try step(f)
         }
     }
 
@@ -163,7 +176,7 @@ actor TimelineStore {
             ORDER BY seq DESC LIMIT ?
             """)
         sqlite3_bind_int64(s, 1, Int64(limit))
-        return try rows(s).reversed()
+        return try readTurns(s).reversed()
     }
 
     /// Rows in order from `fromSeq` (inclusive), every role.
@@ -171,17 +184,17 @@ actor TimelineStore {
         let s = try statement("SELECT seq, id, ts, role, text, raw, meta FROM turns WHERE seq >= ? ORDER BY seq LIMIT ?")
         sqlite3_bind_int64(s, 1, fromSeq)
         sqlite3_bind_int64(s, 2, Int64(limit))
-        return try rows(s)
+        return try readTurns(s)
     }
 
     /// The newest `limit` rows, oldest first.
     func lastTurns(limit: Int) throws -> [TimelineTurn] {
         let s = try statement("SELECT seq, id, ts, role, text, raw, meta FROM turns ORDER BY seq DESC LIMIT ?")
         sqlite3_bind_int64(s, 1, Int64(limit))
-        return try rows(s).reversed()
+        return try readTurns(s).reversed()
     }
 
-    private func rows(_ s: OpaquePointer) throws -> [TimelineTurn] {
+    func readTurns(_ s: OpaquePointer) throws -> [TimelineTurn] {
         defer { sqlite3_reset(s) }
         var out: [TimelineTurn] = []
         while true {
@@ -199,13 +212,32 @@ actor TimelineStore {
     // MARK: Vectors
 
     /// Saves one embedding (`kind` = turn / note / summary / fact, `ref` = its seq or id), replacing an older one.
-    func putVector(kind: String, ref: String, model: String, vector: [Float]) throws {
-        let s = try statement("INSERT OR REPLACE INTO vectors(kind, ref, model, dim, vec) VALUES(?,?,?,?,?)")
+    func putVector(kind: String, ref: String, model: String, vector: [Float], ts: Date, seq: Int64) throws {
+        let s = try statement("INSERT OR REPLACE INTO vectors(kind, ref, model, dim, vec, ts, seq) VALUES(?,?,?,?,?,?,?)")
         bind(s, 1, kind)
         bind(s, 2, ref)
         bind(s, 3, model)
         sqlite3_bind_int64(s, 4, Int64(vector.count))
         vector.withUnsafeBytes { _ = sqlite3_bind_blob(s, 5, $0.baseAddress, Int32($0.count), SQLITE_TRANSIENT) }
+        sqlite3_bind_double(s, 6, ts.timeIntervalSince1970)
+        sqlite3_bind_int64(s, 7, seq)
+        try step(s)
+    }
+
+    /// The search vector of a saved turn. A turn erased in the meantime gets none, so a vector never outlives its row.
+    func putVector(of turn: TimelineTurn, model: String, vector: [Float]) throws {
+        let s = try statement("""
+            INSERT OR REPLACE INTO vectors(kind, ref, model, dim, vec, ts, seq)
+            SELECT 'turn', ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM turns WHERE seq = ? AND id = ?)
+            """)
+        bind(s, 1, String(turn.seq))
+        bind(s, 2, model)
+        sqlite3_bind_int64(s, 3, Int64(vector.count))
+        vector.withUnsafeBytes { _ = sqlite3_bind_blob(s, 4, $0.baseAddress, Int32($0.count), SQLITE_TRANSIENT) }
+        sqlite3_bind_double(s, 5, turn.ts.timeIntervalSince1970)
+        sqlite3_bind_int64(s, 6, turn.seq)
+        sqlite3_bind_int64(s, 7, turn.seq)
+        bind(s, 8, turn.id.uuidString)
         try step(s)
     }
 

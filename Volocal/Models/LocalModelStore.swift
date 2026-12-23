@@ -167,7 +167,8 @@ final class LocalModelStore: ObservableObject {
         var out: [ModelRecord] = []
         // Projector files (`mmproj` GGUFs under `hf/`) are companions of a model, never models themselves.
         let projectorFiles = found.filter { !$0.isPartial && Self.isProjectorFile($0.relativePath) }
-        for e in found where !e.isPartial && !Self.isProjectorFile(e.relativePath) {
+        // The search embedding model (context plan 4.9) is not a chat model either.
+        for e in found where !e.isPartial && !Self.isProjectorFile(e.relativePath) && !EmbedderModel.isEmbedderFile(e.relativePath) {
             let rel = e.relativePath
             var r = records.first { $0.relativePath == rel } ?? makeRecord(rel: rel, bytes: e.bytes)
             r.sizeBytes = e.bytes

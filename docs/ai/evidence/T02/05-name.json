@@ -1,0 +1,76 @@
+{
+  "cmd" : "memory_search",
+  "endMs" : 341421615.8175,
+  "id" : "c179803424028011",
+  "launch" : "20261223-064812-2529",
+  "ok" : true,
+  "result" : {
+    "embedMs" : 32.322749999999999,
+    "excluded" : [
+
+    ],
+    "fts" : "\"okonkwo\" OR \"hale\"*",
+    "hits" : [
+      {
+        "cosine" : 0.5494537353515625,
+        "id" : "EE376194-259B-4EB2-AA61-CCCED8D51611",
+        "neighbour" : {
+          "id" : "7E5D2A32-A5D6-4B3E-B955-503CB62B9260",
+          "seq" : 6,
+          "speaker" : "assistant",
+          "text" : "Good to know.",
+          "ts" : 1796997068.5879421
+        },
+        "score" : 0.032786885245901641,
+        "seq" : 5,
+        "speaker" : "user",
+        "text" : "The dentist I see now is Dr. Okonkwo-Hale on Marsh Street.",
+        "textRank" : 1,
+        "ts" : 1796997068.587887,
+        "vectorRank" : 1
+      },
+      {
+        "cosine" : 0.46917495131492615,
+        "id" : "C4F233F4-600B-46C6-84B7-6A0174A18CB7",
+        "neighbour" : {
+          "id" : "6C1FE73D-1808-4424-A49E-4F6B178E9494",
+          "seq" : 408,
+          "speaker" : "assistant",
+          "text" : "Entry 389: we argued over the garden and then the neighbours again.",
+          "ts" : 1797610853.8861489
+        },
+        "score" : 0.016129032258064516,
+        "seq" : 407,
+        "speaker" : "user",
+        "text" : "Entry 388: we remembered the garden and then a lost key again.",
+        "ts" : 1797610793.8861489,
+        "vectorRank" : 2
+      },
+      {
+        "cosine" : 0.46486517786979675,
+        "id" : "87627F3C-02D9-43D4-81E8-15BA6D508D2E",
+        "neighbour" : {
+          "id" : "63CD2ECD-463F-49AD-A36F-2D6761CEAFB3",
+          "seq" : 3128,
+          "speaker" : "assistant",
+          "text" : "Entry 3109: we argued over the marathon and then the neighbours again.",
+          "ts" : 1797774053.8861489
+        },
+        "score" : 0.015873015873015872,
+        "seq" : 3127,
+        "speaker" : "user",
+        "text" : "Entry 3108: we remembered the marathon and then a lost key again.",
+        "ts" : 1797773993.8861489,
+        "vectorRank" : 3
+      }
+    ],
+    "scanMs" : 13.778833000000001,
+    "textCandidates" : 1,
+    "textMs" : 4.4301250000000003,
+    "totalMs" : 51.165666664019227,
+    "usedVectors" : true,
+    "vectorCandidates" : 30,
+    "vectorsScanned" : 6022
+  },
+  "startMs" : 341421563.91804099
+}

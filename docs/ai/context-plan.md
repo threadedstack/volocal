@@ -355,6 +355,8 @@ summaries. While the reply is still playing, 2 to 5 run and prewarm follows when
   *confirmed* during playback (raw voice activity during playback does not stop it, because echo triggers that); a tap
   or typed input; Reset; a model, persona or context change; the router's hedge warm-up; the app resigning active. (The warm-up trigger is wired in C02 with the
   engine jobs; T02's embedding job is covered by the break rule, since a warm-up means the LLM is generating.)
+- After a confirmed barge-in nothing starts until the interrupting words are recognised (their first partial, or the
+  turn), for at most 3 s: playback has stopped by then, and without this the job would run again under the user's voice.
 - Stopped work keeps its progress. Reset and model/persona/context changes discard it.
 - **Thermal serious or critical, or Low Power Mode** (new observer next to `ThermalGovernor`): the running job pauses
   at its next boundary and nothing new starts. The bounded read keeps every turn inside the window.
@@ -475,9 +477,13 @@ appears in a prompt twice.
   existing downloader (sha256 verified) in the background after the three core models are ready, only when
   `NetworkGate` allows downloads; offline the state stays "not downloaded", nothing is retried in a loop, and boot,
   turns and full-text search are unaffected. It is kept out of the Brain model list.
-- It is loaded in a break on first need, costs about 60 MB while loaded (measured in T02 and counted in the fit
-  check), runs on 2 CPU threads so STT and TTS keep theirs, and is freed on a memory warning and in the background.
-  A turn never waits for it.
+- It is loaded in a break: the first one after launch or after the background, and after a memory warning the
+  first one in which a search has asked for it or a turn waits for its vector. It costs about 60 MB while loaded
+  (measured in T02 and counted in the fit check: it is freed before a chat model loads, never counts against that
+  model's verdict, and is loaded again in the next break only when its memory fits beside the new model), runs on
+  2 CPU threads so STT and TTS keep theirs, and is freed on a memory warning and in the background. A chat model
+  load is not a break. A turn never waits for it: a search that finds it not loaded answers from
+  full text.
 - It is its own class with its own `llama_model` and `llama_context` (embeddings on, CLS pooling); from
   `LlamaContext` it shares only the reference-counted `llama_backend_init` / `llama_backend_free`. The spec rule
   "never two contexts resident" is about chat models during a swap and is reworded in `initial-spec.md` to say so:

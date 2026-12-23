@@ -120,6 +120,29 @@ final class TimelineRecorder: ObservableObject {
         return turn
     }
 
+    #if DEBUG
+    /// Harness: saves many past rows (and their vectors) in one transaction.
+    func debugBulkSave(_ items: [(role: TimelineTurn.Role, text: String, ts: Date, vector: [Float]?)], model: String) async -> ClosedRange<Int64>? {
+        guard isOpen, !items.isEmpty else { return nil }
+        let first = nextSeq
+        let rows = items.enumerated().map { i, item in
+            (TimelineTurn(seq: first + Int64(i), id: UUID(), ts: item.ts, role: item.role, text: item.text, raw: nil, meta: TurnMeta()), item.vector)
+        }
+        nextSeq += Int64(rows.count)
+        lastRole = items[items.count - 1].role
+        ops.yield { store in
+            try await store.transaction { s in
+                for (turn, vector) in rows {
+                    try s.insert(turn)
+                    if let vector { try s.putVector(kind: "turn", ref: String(turn.seq), model: model, vector: vector, ts: turn.ts, seq: turn.seq) }
+                }
+            }
+        }
+        await flush()
+        return first...(nextSeq - 1)
+    }
+    #endif
+
     /// Returns when every write queued so far has reached the store.
     func flush() async {
         await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in

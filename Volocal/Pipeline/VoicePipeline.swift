@@ -1,6 +1,7 @@
 import Foundation
 import Combine
 import os
+import UIKit
 
 private let logger = VLog.logger("pipeline")
 
@@ -133,6 +134,7 @@ final class VoicePipeline: ObservableObject {
     init() {
         thermal.nctxProvider = { [weak self] in self?.llmManager.local.context?.contextSize ?? 0 }
         setupCallbacks()
+        setupIdleWork()
         // Forward partial transcript from STT manager
         sttManager.$partialResult
             .receive(on: DispatchQueue.main)
@@ -140,6 +142,62 @@ final class VoicePipeline: ObservableObject {
     }
 
     var metrics: SystemMetrics?
+
+    // MARK: - Idle work (context plan 4.5)
+
+    /// Background jobs that run in the breaks of the conversation.
+    let idle = IdleWork()
+    #if DEBUG
+    /// Unit tests: the test host is not a foreground app.
+    var debugAppActive: Bool?
+    #endif
+
+    private var appActive: Bool {
+        #if DEBUG
+        if let debugAppActive { return debugAppActive }
+        #endif
+        return UIApplication.shared.applicationState == .active
+    }
+
+    private var idleSignals: IdleSignals {
+        IdleSignals(appActive: appActive,
+                    llmGenerating: generatingRevision != nil || llmManager.local.isGenerating,
+                    ttsSynthesising: speech.isSynthesizing || !segmentQueue.isEmpty,
+                    turnInProgress: tracker.phase == .processing,
+                    userSpeaking: !sttManager.partialResult.isEmpty && !sharedAudio.isSpeaking,
+                    modelLoading: llmManager.local.isLoadingModel,
+                    thermalHot: thermal.effectiveLevel >= .serious,
+                    lowPower: PowerMonitor.shared.isLowPower)
+    }
+
+    /// Search vectors are written in the breaks from here on (called once the models are up).
+    func startMemorySearch(model: EmbedderModel = .shared) {
+        guard !idle.jobs.contains(where: { $0 is EmbeddingJob }) else { return }
+        idle.register(EmbeddingJob(store: TimelineRecorder.shared.store, model: model))
+        model.onChange = { [weak self] in self?.idle.poke() }
+        PowerMonitor.shared.onChange = { [weak self] in self?.idle.evaluate() }
+        NotificationCenter.default.addObserver(forName: .searchModelWanted, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.idle.poke() }
+        }
+        idle.poke()
+    }
+
+    private func setupIdleWork() {
+        idle.signals = { [weak self] in self?.idleSignals ?? IdleSignals(appActive: false) }
+        let nc = NotificationCenter.default
+        nc.publisher(for: .conversationSetupChanged).receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.idle.configurationChanged() }.store(in: &cancellables)
+        nc.publisher(for: UIApplication.willResignActiveNotification).receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.idle.appResignedActive() }.store(in: &cancellables)
+        nc.publisher(for: UIApplication.didBecomeActiveNotification).receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.idle.evaluate() }.store(in: &cancellables)
+    }
+
+    /// Row numbers of the live window: what the prompt already holds, so search leaves it out.
+    var liveWindowRows: [ClosedRange<Int64>] {
+        guard let first = conversationHistory.compactMap(\.seq).min(), let timeline else { return [] }
+        return [first...max(first, timeline.nextSeq - 1)]
+    }
 
     /// The saved conversation (context plan 4.8); nil = nothing is saved or restored.
     private(set) var timeline: TimelineRecorder?
@@ -258,6 +316,7 @@ final class VoicePipeline: ObservableObject {
     @Published private(set) var isRetryingLLM = false
 
     func toggleListening() {
+        idle.userInput()
         switch state {
         case .idle:
             guard isReady else {
@@ -291,6 +350,7 @@ final class VoicePipeline: ObservableObject {
         }
         timeline?.recordReset()
         clearLiveWindow()
+        idle.reset()
     }
 
     /// Erase memory (Settings): stops the turn and empties the live window; the recorder deletes what was saved.
@@ -388,6 +448,7 @@ final class VoicePipeline: ObservableObject {
             lastTurnEndMs = FileLogSink.monotonicMs()
             logger.info("[turn] end reason=interrupted cause=\(reason.rawValue) rev=\(tracker.revision)")
             interruptEvents.send(reason)
+            idle.poke()
         }
         // Don't stop STT: mic stays open for barge-in. The ASR is NOT reset here: the interrupting words
         // must reach their own EOU; the ASR loop resets itself right after that EOU.
@@ -504,6 +565,7 @@ final class VoicePipeline: ObservableObject {
         if noUserExpected { selfInterrupts += 1 }
         utteranceContext?.gatePassed = true
         bargeConfirmed = true
+        idle.bargeInConfirmed()
         interrupt(.bargeIn)
         let latency = (CFAbsoluteTimeGetCurrent() - onset) * 1000
         lastBargeLatencyMs = latency
@@ -532,6 +594,7 @@ final class VoicePipeline: ObservableObject {
 
     /// First partial of an utterance: remember whether the assistant was (or just had been) speaking.
     private func noteFirstPartial() {
+        idle.speechStarted(playbackActive: sharedAudio.isSpeaking || tracker.phase == .speaking)
         llmManager.prewarmRemote()
         let now = CFAbsoluteTimeGetCurrent()
         let end = sharedAudio.lastSpeechEndAt
@@ -595,6 +658,7 @@ final class VoicePipeline: ObservableObject {
 
     /// `fromASR`: a real end-of-utterance. The echo guard (R3-10) may drop it; injected text bypasses it.
     private func handleUtterance(_ rawText: String, fromASR: Bool = false) {
+        idle.turnStarted()
         var text = rawText
         if fromASR {
             // Words decoded before the interrupting voice began are the assistant's echo, not part of the turn.
@@ -688,6 +752,7 @@ final class VoicePipeline: ObservableObject {
     /// buffer and the ordered speech queue.
     private func beginReply(_ makeStream: @escaping @MainActor () -> AsyncThrowingStream<LLMEvent, Error>) {
         let myRevision = tracker.beginTurn()
+        idle.turnStarted()
         bargeConfirmed = false
         eventsApplied = 0
         gapPending = false
@@ -751,6 +816,7 @@ final class VoicePipeline: ObservableObject {
 
             // The queue was counted synchronously during append/flush, so completion is decided here or
             // in the last segment's completion, whichever comes last.
+            idle.poke()   // the reply is saved: work for the break that follows
             if tracker.generationEnded(revision: myRevision) != nil {
                 lastTurnEndMs = FileLogSink.monotonicMs()
                 logger.info("[turn] end reason=complete rev=\(myRevision)")

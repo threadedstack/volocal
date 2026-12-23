@@ -126,6 +126,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private(set) var lastLoadFootprintMB = 0.0
     /// Model swaps strictly one at a time, last request wins (A07).
     private var loadGeneration = 0
+    private var loadsInFlight = 0
+    /// A model load is queued or running (idle work waits: the search model must not load in the middle of it).
+    var isLoadingModel: Bool { loadsInFlight > 0 }
     private(set) var swapCount = 0
     /// `LlamaContext.liveContexts` right after the last context was created (1 means the old one was freed first).
     private(set) var liveContextsAtLastCreate = 0
@@ -228,6 +231,12 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// thrown error on the first trusted attempt is also retried once the same way. Untrusted files
     /// (imports) stay hard-blocked after 2 consecutive stale launches.
     func loadModel(path: String, options: LlamaLoadOptions, trusted: Bool = true, isReload: Bool = false) async throws {
+        NotificationCenter.default.post(name: .conversationSetupChanged, object: nil)
+        loadsInFlight += 1
+        defer {
+            loadsInFlight -= 1
+            if loadsInFlight == 0 { NotificationCenter.default.post(name: .conversationSetupChanged, object: nil) }   // idle work looks again
+        }
         loadGeneration += 1
         let myLoad = loadGeneration
         // Loads are serialized (never two weight sets resident): this one waits for every earlier load to
@@ -254,6 +263,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         // Validated first: a bad file must not cost the user the model that is already loaded.
         if !isReload { visionPath = nil }   // a projector belongs to its model
         if llamaContext != nil { swapCount += 1 }
+        await EmbedderModel.shared.giveWay()   // the search model comes back in a break, when it fits beside this one
         await releaseForSwap()
         // Last request wins: a newer load/unload issued while this one waited supersedes it.
         guard myLoad == loadGeneration else {
@@ -397,6 +407,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     func resetConversationState() { historyStart = 0; historyAnchor = nil }
 
     func unloadModel() {
+        NotificationCenter.default.post(name: .conversationSetupChanged, object: nil)
         loadGeneration += 1
         stopGeneration()
         visionPath = nil
