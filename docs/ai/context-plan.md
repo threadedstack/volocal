@@ -122,6 +122,8 @@ recent turns  H = C − tokens actually used by the memory block
 | 1024 | default, thinking on | 386 | 96 | 290 | |
 | 2048 | default, thinking on | 1154 | 231 | 923 | |
 
+The table is without a tool block; C03 re-derives it with the tools that are on main at that point.
+
 - Memory room is a ceiling, not a reservation: tokens the memory block does not use go to recent turns. The M column
   is the answer to "how much room": 128 / 333 / 743 / 1024 tokens at the four steps with the default persona, adjustable
   in Settings (4.7). C01 confirms or corrects the table from device token counts.
@@ -351,7 +353,8 @@ summaries. While the reply is still playing, 2 to 5 run and prewarm follows when
 - A job stops at its next chunk or token boundary (at most one 64-token chunk: about 190 ms on Qwen3.5, about 80 ms on
   the faster models; C01 measures it, with STT running) when: speech starts while nothing is playing; a barge-in is
   *confirmed* during playback (raw voice activity during playback does not stop it, because echo triggers that); a tap
-  or typed input; Reset; a model, persona or context change; the router's hedge warm-up; the app resigning active.
+  or typed input; Reset; a model, persona or context change; the router's hedge warm-up; the app resigning active. (The warm-up trigger is wired in C02 with the
+  engine jobs; T02's embedding job is covered by the break rule, since a warm-up means the LLM is generating.)
 - Stopped work keeps its progress. Reset and model/persona/context changes discard it.
 - **Thermal serious or critical, or Low Power Mode** (new observer next to `ThermalGovernor`): the running job pauses
   at its next boundary and nothing new starts. The bounded read keeps every turn inside the window.
@@ -434,6 +437,7 @@ is started for that model and turns run as today.
   - `ConversationMessage` takes its `id` and `timestamp` from the row and carries `seq`, the row number of its
     first utterance (a merged message keeps the id, date and `seq` of the first). The live window is therefore
     "every row with `seq` at or above the oldest live message's", which is what search excludes.
+  - A note chunk never crosses a reset marker: the chunk ends at the marker.
   - Tool results (once the tool loop lands) are rows with role `tool`, text cut to 300 characters.
   - No audio and no image pixels are ever stored.
 - **One timeline.** There are no sessions. At launch the live window is restored from the store: the turns after
@@ -565,8 +569,8 @@ model's pass and run time separately.
   `Memory/TimelineRecorder.swift` (the pipeline-facing part: save, restore, reset marker, erase),
   `Settings/MemorySettingsView.swift` + `SettingsTab.memory`, `Debug/HarnessCommandsTimeline.swift`
   (`timeline_state`, `timeline_rows`, `timeline_seed` with dates and optional vectors, `timeline_erase`); changed `ConversationModel` (`id`, `timestamp`, `seq` set from the row; merge keeps the first), `VoicePipeline`
-  (save on user append, at generation end, on interrupted reply; reset marker; restore at configure), `SettingsStore`
-  (`memory` settings), `docs/privacy-policy.html`.
+  (save on user append, at generation end, on interrupted reply; reset marker; restore at configure),
+  `docs/privacy-policy.html`. The `memory` settings group joins `SettingsStore` with its first setting (T03).
 - **Tests (sim):** schema creation and migration; FTS5 present; a turn row round-trips with id, role, text, raw and
   meta; rows survive close and reopen; restore returns the turns after the last reset marker in order; merged
   utterances are separate rows; interrupted reply flagged and not restored; erase empties every table; file protection and backup attributes; the Memory tab's controls are in the registry.
@@ -574,7 +578,7 @@ model's pass and run time separately.
   is terminated and relaunched; the live history equals the saved turns; a question about the fact is answered from
   the restored window; Reset chat, relaunch: the window is empty and the rows are still there; a barge-in reply is
   saved as interrupted; Erase memory through its control: tables empty; `sqlite_version` and FTS5 recorded.
-- **Acceptance:** all of the above on the iPhone; the script times the same five turns with saving switched off by a
+- **Acceptance:** all of the above on the iPhone; the script times the same turns with saving switched off by a
   harness flag and on, eight turns each in one session: the median first token with saving on is not above the
   median with it off + 50 ms.
 
@@ -661,8 +665,8 @@ model's pass and run time separately.
   `Pipeline/IdleWork.swift` (built in T02; here the engine jobs: prewarm, side read, side build), `VoicePipeline`
   (final-exchange signal for the prewarm; break detection and stop triggers exist since T02), `LLMRouter`
   (exclusion with hedge warm-up).
-- **Tests (sim):** budget arithmetic for every row of the 4.1 table and the side-cell size for each; an engine job stops on each trigger and resumes with
-  its progress kept; prewarm waits for a final reply; build restarts from the last matching point when history changes.
+- **Tests (sim):** budget arithmetic for every row of the 4.1 table and the side-cell size for each; an engine job (a fake engine in the simulator, which has no model) stops on each trigger and
+  resumes with its progress kept; prewarm waits for a final reply; build restarts from the last matching point when history changes.
 - **On-device validation:** `validation/c02.sh` (serial-audio), on Qwen3.5, one plain-KV model and a thinking-mode
   model, at today's 600-token window (a build is started by the existing window move and by `compact_now`-style
   harness command `side_build`):
@@ -750,7 +754,7 @@ model's pass and run time separately.
     its token limit and passing the checks, each citing its span;
   - raw turn and note counts unchanged;
   - with Automatic recall off, the week-1 items are answered from the memory block; with the memory room set too
-    small to hold them and recall on, through recall;
+    small to hold them (a harness override below the Settings minimum) and recall on, through recall;
   - turns during roll-up jobs meet the interrupt target; thermal state recorded.
 - **Acceptance:** all of the above on the iPhone.
 
