@@ -616,10 +616,12 @@ final class VoicePipeline: ObservableObject {
     private func preDecodeFrames() {
         guard !tracker.isTurnActive, SettingsStore.shared.llm.mode == .localOnly, conversationHistory.last?.role != .user,
               llmManager.local.isVisionLoaded, !llmManager.local.isGenerating, !llmManager.local.warming else { return }
+        // Three frames or more: all but the newest are decoded ahead (the newest changes while the user speaks, and with two
+        // frames left the hint in front of them would differ from the turn's).
         let frames = continuousFrames.preselect()
-        guard !frames.isEmpty else { return }
-        var user = ConversationMessage(role: .user, text: "", images: pendingImages + frames)
-        user.frameCount = frames.count
+        guard frames.count >= 3 else { return }
+        var user = ConversationMessage(role: .user, text: "", images: pendingImages + frames.dropLast())
+        user.frameCount = frames.count - 1
         let t = ThermalGovernor.shared
         preDecodeSig = (conversationHistory.map(\.id), llmManager.local.persona, frames.map(\.id))
         llmManager.local.preDecode(messages: (conversationHistory + [user]).chatMessages, params: t.limited(llmManager.local.sampling))

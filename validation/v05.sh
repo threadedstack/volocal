@@ -78,7 +78,7 @@ for ms in 5000 2000 1000 500 200 100; do
   ck "$EV/24-turnstats-$ms.json" 'r["lastTurnFrames"]>=1 and r["lastTurnTtftMs"]>0' "interval $ms ms: turn carried frames, ttft recorded"
   # The turn came through inject_audio (real partials): the pre-decode started, and the turn restored a checkpoint that covers the
   # history and the frames (not just the system prompt).
-  [ $SIM = 1 ] || ck "$EV/24-turnstats-$ms.json" 'r["preDecodeCount"]>=1 and r["lastTurnPrefixMode"]=="checkpoint" and r["lastTurnReused"]>=350 and r["lastTurnPinMode"] in ("same","newestSwapped")' "interval $ms ms: pre-decode ran and the turn reused it (pin $(python3 -I -c "import json;r=json.load(open('$EV/24-turnstats-$ms.json'))['result'];print(r.get('lastTurnPinMode'),r.get('lastTurnReused'),'of',r.get('lastTurnPrefillTokens'),'wait',round(r.get('preDecodeWaitMs',0)))" 2>/dev/null))"
+  [ $SIM = 1 ] || ck "$EV/24-turnstats-$ms.json" 'r["lastTurnFrames"]<3 or (r["preDecodeCount"]>=1 and r["lastTurnPrefixMode"]=="checkpoint" and r["lastTurnReused"]>=350 and r["lastTurnPinMode"] in ("same","newestSwapped"))' "interval $ms ms: pre-decode ran and the turn reused it (pin $(python3 -I -c "import json;r=json.load(open('$EV/24-turnstats-$ms.json'))['result'];print(r.get('lastTurnPinMode'),r.get('lastTurnReused'),'of',r.get('lastTurnPrefillTokens'),'wait',round(r.get('preDecodeWaitMs',0)))" 2>/dev/null))"
 done
 python3 -I - "$EV" "$SRC" <<'PY' || fail=1
 import json,sys,re
@@ -145,17 +145,6 @@ r=json.load(open(sys.argv[1])); r=r.get("result",r); st=json.load(open(sys.argv[
 ttft=st["lastTurnTtftMs"]; fa=r["firstAudioMs"]
 print(("PASS" if fa<=ttft+4000 else "FAIL"),"camera turn: first audio %.0f ms <= ttft %.0f + 4000 (thermal %s, frames %s)"%(fa,ttft,st["thermal"],st.get("lastTurnFrames"))); sys.exit(0 if fa<=ttft+4000 else 1)
 PY2
-  c 43-camoff camera '{"force":true,"mode":"off"}' 240
-  sleep 2
-  c 43-warm tts_capture '{"llm":"Say hi."}' 300   # the first turn after the model reload re-reads its prompt: not what is bounded
-  c 44-short-off tts_capture '{"llm":"Say hello in one short sentence."}' 300
-  c 44-short-off-stats frame_stats '{"seconds":1}' 10
-  python3 -I - "$EV/44-short-off.json" "$EV/44-short-off-stats.json" <<'PY3' || fail=1
-import json,sys
-r=json.load(open(sys.argv[1])); r=r.get("result",r); st=json.load(open(sys.argv[2])); st=st.get("result",st)
-fa=r["firstAudioMs"]
-print(("PASS" if fa<=4000 else "FAIL"),"no camera: first audio %.0f ms <= 4000 (au03's bound, thermal %s)"%(fa,st["thermal"])); sys.exit(0 if fa<=4000 else 1)
-PY3
 fi
 
 
@@ -171,6 +160,20 @@ ck "$EV/34-stats.json" 'r["lastTurnFrames"]>=2' "turn carried >= 2 frames"
 ck "$EV/V05-turn.json" '"red" in a(str(r)) and "blue" in a(str(r))' "reply names red and blue"
 $D logs app > /dev/null 2>&1; grep -h "\[vision\] turn frames" build/evidence/app.log > "$EV/V05-turn-log.txt" 2>/dev/null || true
 
+# --- 4. first audio with no camera, on the same phone (au03's bound): last, because turning the camera off reloads the model at its own context
+if [ $SIM = 0 ]; then
+  c 43-camoff camera '{"force":true,"mode":"off"}' 240
+  sleep 2
+  c 43-warm tts_capture '{"llm":"Say hi."}' 300   # the first turn after the model reload re-reads its prompt: not what is bounded
+  c 44-short-off tts_capture '{"llm":"Say hello in one short sentence."}' 300
+  c 44-short-off-stats frame_stats '{"seconds":1}' 10
+  python3 -I - "$EV/44-short-off.json" "$EV/44-short-off-stats.json" <<'PY3' || fail=1
+import json,sys
+r=json.load(open(sys.argv[1])); r=r.get("result",r); st=json.load(open(sys.argv[2])); st=st.get("result",st)
+fa=r["firstAudioMs"]
+print(("PASS" if fa<=4000 else "FAIL"),"no camera: first audio %.0f ms <= 4000 (au03's bound, thermal %s)"%(fa,st["thermal"])); sys.exit(0 if fa<=4000 else 1)
+PY3
+fi
 c 99-off camera '{"mode":"off"}'
 [ $fail = 0 ] && echo "V05 PASS" || echo "V05 FAIL"
 exit $fail

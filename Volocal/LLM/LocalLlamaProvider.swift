@@ -845,7 +845,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         for (i, t) in fit.turns.enumerated() {
             // Images stay on their turn unless the fitter collapsed them to text.
             let imgs = i < keptMessages.count && t.imageTokens > 0 ? keptMessages[i].images : []
-            rendered.append(ChatMessage(role: i < keptMessages.count ? keptMessages[i].role : .user, content: t.body, images: imgs))
+            // The frame count rides along: it is what puts the "your camera frames" hint in front of a run of frames.
+            let frames = i < keptMessages.count && t.imageTokens > 0 ? keptMessages[i].frameCount : 0
+            rendered.append(ChatMessage(role: i < keptMessages.count ? keptMessages[i].role : .user, content: t.body, images: imgs, frameCount: frames))
         }
         let promptImages = rendered.flatMap(\.images)
         var prompt = template.render(rendered, addGenerationPrompt: true, thinking: thinking)
