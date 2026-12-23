@@ -4,17 +4,20 @@ import XCTest
 /// Scripted remote backend: steps run in order; `.hang` waits until cancelled.
 @MainActor
 final class FakeRemote: RoutableRemote {
-    enum Step { case tok(String), reasoning, wait(Int), fail(Error), end, hang }
+    enum Step { case tok(String), calls([ToolCall]), reasoning, wait(Int), fail(Error), end, hang }
     nonisolated var backendID: String { "remote" }
     var isReady = true
     var script: [Step] = []
     var onStall: ((RemoteStall) -> Void)?
     var cancelled = 0, requests = 0, prewarms = 0
+    /// What each request carried (tests: tools and tool history reach every path).
+    var toolsSeen: [[ToolSpec]] = [], messagesSeen: [[ChatMessage]] = []
     var prewarmResult = true
     func prewarm() async -> Bool { prewarms += 1; return prewarmResult }
     func cancel() { cancelled += 1 }
-    func streamResponse(messages: [ChatMessage], params: SamplingParams) -> AsyncThrowingStream<LLMEvent, Error> {
+    func streamResponse(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec]) -> AsyncThrowingStream<LLMEvent, Error> {
         requests += 1
+        toolsSeen.append(tools); messagesSeen.append(messages)
         let steps = script
         return AsyncThrowingStream { c in
             let t = Task { @MainActor in
@@ -22,6 +25,7 @@ final class FakeRemote: RoutableRemote {
                     if Task.isCancelled { break }
                     switch s {
                     case .tok(let x): c.yield(.token(x))
+                    case .calls(let x): c.yield(.toolCalls(x))
                     case .reasoning: c.yield(.reasoning)
                     case .wait(let ms): try? await Task.sleep(for: .milliseconds(ms))
                     case .fail(let e): c.finish(throwing: e); return
@@ -44,16 +48,18 @@ final class FakeLocal: RoutableLocal {
     var reply = ["Local ", "answer."]
     var continuationThrows = false
     var fresh = 0, continuations: [String] = [], warms: [String?] = [], warmCancels = 0, cancels = 0
+    var toolsSeen: [[ToolSpec]] = [], messagesSeen: [[ChatMessage]] = [], warmTools: [[ToolSpec]] = [], continuationTools: [[ToolSpec]] = []
     func cancel() { cancels += 1 }
     func cancelWarm() { warmCancels += 1 }
     func finishWarm() async {}
-    func warm(messages: [ChatMessage], params: SamplingParams, prefix: String?) { warms.append(prefix) }
-    func streamResponse(messages: [ChatMessage], params: SamplingParams) -> AsyncThrowingStream<LLMEvent, Error> {
+    func warm(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec], prefix: String?) { warms.append(prefix); warmTools.append(tools) }
+    func streamResponse(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec]) -> AsyncThrowingStream<LLMEvent, Error> {
         fresh += 1
+        toolsSeen.append(tools); messagesSeen.append(messages)
         return stream()
     }
-    func streamContinuation(messages: [ChatMessage], params: SamplingParams, prefix: String) -> AsyncThrowingStream<LLMEvent, Error> {
-        continuations.append(prefix)
+    func streamContinuation(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec], prefix: String) -> AsyncThrowingStream<LLMEvent, Error> {
+        continuations.append(prefix); continuationTools.append(tools); messagesSeen.append(messages)
         if continuationThrows { return AsyncThrowingStream { $0.finish(throwing: LocalLlamaProvider.ContinuationError.unsupported) } }
         return stream()
     }

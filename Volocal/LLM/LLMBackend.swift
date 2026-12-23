@@ -13,6 +13,11 @@ enum ResetReason: Equatable, Sendable {
 /// One item of a backend's reply stream (spec 4A).
 enum LLMEvent: Equatable, Sendable {
     case token(String)
+    /// The model asked for tools (spec 4I): one step's calls, in order. The reply pauses until results are in history.
+    case toolCalls([ToolCall])
+    /// The remote started streaming a tool call (first `tool_calls` delta). A signal only, like `.reasoning`: the router
+    /// counts it as the first content (budget, stall watchdog); the pipeline ignores it.
+    case toolCallStarted
     case reset(ResetReason)
     case routeChanged(to: String)
     /// The model is reasoning (remote `reasoning_content`). A SIGNAL ONLY: never spoken, never parsed, never
@@ -32,15 +37,29 @@ protocol LLMBackend: AnyObject {
     var isReady: Bool { get }
     /// Starts a reply. A newer call supersedes the previous stream (which finishes without another token).
     /// The stream finishes normally on completion or cancellation, and throws on a failure.
-    func streamResponse(messages: [ChatMessage], params: SamplingParams) -> AsyncThrowingStream<LLMEvent, Error>
+    func streamResponse(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec]) -> AsyncThrowingStream<LLMEvent, Error>
     /// Aborts the reply in flight, if any.
     func cancel()
+}
+
+extension LLMBackend {
+    /// A turn with no tools offered.
+    func streamResponse(messages: [ChatMessage], params: SamplingParams) -> AsyncThrowingStream<LLMEvent, Error> {
+        streamResponse(messages: messages, params: params, tools: [])
+    }
 }
 
 /// Maps the UI/pipeline conversation to the backend's message type.
 extension Array where Element == ConversationMessage {
     var chatMessages: [ChatMessage] {
-        map { ChatMessage(role: $0.role == .user ? .user : .assistant, content: $0.rawText ?? $0.text, images: $0.images) }
+        map { m in
+            switch m.role {
+            case .user: return ChatMessage(role: .user, content: m.rawText ?? m.text, images: m.images)
+            case .assistant: return ChatMessage(role: .assistant, content: m.rawText ?? m.text, images: m.images, toolCalls: m.toolCalls)
+            case .tool: return ChatMessage(role: .tool, content: m.toolResult?.text ?? m.text, images: m.toolResult?.images ?? m.images,
+                                           toolCallID: m.toolResult?.callID)
+            }
+        }
     }
 }
 

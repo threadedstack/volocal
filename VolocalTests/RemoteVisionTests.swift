@@ -138,12 +138,12 @@ private final class CapturingLocal: RoutableLocal {
     func cancel() {}
     func cancelWarm() {}
     func finishWarm() async {}
-    func warm(messages: [ChatMessage], params: SamplingParams, prefix: String?) {}
-    func streamResponse(messages: [ChatMessage], params: SamplingParams) -> AsyncThrowingStream<LLMEvent, Error> {
+    func warm(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec], prefix: String?) {}
+    func streamResponse(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec]) -> AsyncThrowingStream<LLMEvent, Error> {
         seen.append(messages)
         return AsyncThrowingStream { $0.yield(.token("red")); $0.finish() }
     }
-    func streamContinuation(messages: [ChatMessage], params: SamplingParams, prefix: String) -> AsyncThrowingStream<LLMEvent, Error> {
+    func streamContinuation(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec], prefix: String) -> AsyncThrowingStream<LLMEvent, Error> {
         seen.append(messages)
         return AsyncThrowingStream { $0.yield(.token("red")); $0.finish() }
     }

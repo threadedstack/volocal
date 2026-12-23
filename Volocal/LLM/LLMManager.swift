@@ -163,7 +163,7 @@ final class LLMManager: ObservableObject {
     }
 
     /// Starts the next reply on the active backend.
-    func streamResponse(messages: [ChatMessage]) -> AsyncThrowingStream<LLMEvent, Error> {
+    func streamResponse(messages: [ChatMessage], tools: [ToolSpec] = []) -> AsyncThrowingStream<LLMEvent, Error> {
         // X04: the thermal policy shortens the reply and drops the LLM to 1 thread; the stored sampling is untouched.
         let thermal = ThermalGovernor.shared
         local.threadOverride = thermal.policy.llmThreads
@@ -172,7 +172,7 @@ final class LLMManager: ObservableObject {
             logger.info("[thermal] llm turn maxTokens=\(params.maxTokens) threads=\(thermal.policy.llmThreads.map(String.init) ?? "-")")
         }
         if backendOverride == nil, SettingsStore.shared.llm.mode == .localOnly { RouteStatus.shared.set(.ok) }
-        return backend.streamResponse(messages: messages, params: params)
+        return backend.streamResponse(messages: messages, params: params, tools: tools)
     }
 
     func cancel() {

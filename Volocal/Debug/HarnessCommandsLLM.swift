@@ -207,7 +207,7 @@ final class ScriptedBackend: LLMBackend {
     var isReady: Bool { true }
     init(script: [String]) { self.script = script }
 
-    func streamResponse(messages: [ChatMessage], params: SamplingParams) -> AsyncThrowingStream<LLMEvent, Error> {
+    func streamResponse(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec]) -> AsyncThrowingStream<LLMEvent, Error> {
         received.append(messages)
         let script = self.script, delay = delayMs, fail = failWith
         return AsyncThrowingStream { c in

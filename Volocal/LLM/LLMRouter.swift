@@ -9,9 +9,9 @@ protocol RoutableLocal: LLMBackend {
     var supportsHedge: Bool { get }
     /// Continues the SAME reply from `prefix` (clean text + accepted mood tags). Throws
     /// `LocalLlamaProvider.ContinuationError.unsupported` before any token when the template cannot place it.
-    func streamContinuation(messages: [ChatMessage], params: SamplingParams, prefix: String) -> AsyncThrowingStream<LLMEvent, Error>
+    func streamContinuation(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec], prefix: String) -> AsyncThrowingStream<LLMEvent, Error>
     /// Prefill only (no decode); a later stream of the same prompt reuses it.
-    func warm(messages: [ChatMessage], params: SamplingParams, prefix: String?)
+    func warm(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec], prefix: String?)
     func cancelWarm()
     func finishWarm() async
 }
@@ -150,7 +150,7 @@ final class LLMRouter: LLMBackend {
 
     // MARK: LLMBackend
 
-    func streamResponse(messages: [ChatMessage], params: SamplingParams) -> AsyncThrowingStream<LLMEvent, Error> {
+    func streamResponse(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec]) -> AsyncThrowingStream<LLMEvent, Error> {
         supersede()
         runSeq += 1
         let m = mode()
@@ -159,10 +159,10 @@ final class LLMRouter: LLMBackend {
                 guard let self else { continuation.finish(); return }
                 do {
                     switch m {
-                    case .localOnly: try await self.runLocalOnly(messages: messages, params: params, continuation: continuation)
-                    case .remoteOnly: try await self.runRemoteOnly(messages: messages, params: params, continuation: continuation)
+                    case .localOnly: try await self.runLocalOnly(messages: messages, params: params, tools: tools, continuation: continuation)
+                    case .remoteOnly: try await self.runRemoteOnly(messages: messages, params: params, tools: tools, continuation: continuation)
                     case .remotePreferredWithLocalFallback:
-                        let run = RouteRun(router: self, messages: messages, params: params, out: continuation)
+                        let run = RouteRun(router: self, messages: messages, params: params, tools: tools, out: continuation)
                         try await run.execute()
                     }
                     continuation.finish()
@@ -192,15 +192,15 @@ final class LLMRouter: LLMBackend {
 
     // MARK: Modes without a race
 
-    private func runLocalOnly(messages: [ChatMessage], params: SamplingParams,
+    private func runLocalOnly(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec],
                               continuation: AsyncThrowingStream<LLMEvent, Error>.Continuation) async throws {
         logger.info("[route] mode=localOnly try=local")
         lastRoute = "local"
         setStatus(.ok, "")
-        for try await e in local.streamResponse(messages: messages, params: params) { continuation.yield(e) }
+        for try await e in local.streamResponse(messages: messages, params: params, tools: tools) { continuation.yield(e) }
     }
 
-    private func runRemoteOnly(messages: [ChatMessage], params: SamplingParams,
+    private func runRemoteOnly(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec],
                                continuation: AsyncThrowingStream<LLMEvent, Error>.Continuation) async throws {
         let remote = remoteInstance()
         logger.info("[route] mode=remoteOnly try=remote")
@@ -208,10 +208,12 @@ final class LLMRouter: LLMBackend {
         continuation.yield(.routeChanged(to: "remote"))
         var gotContent = false
         do {
-            for try await e in remote.streamResponse(messages: messages, params: params) {
+            for try await e in remote.streamResponse(messages: messages, params: params, tools: tools) {
                 switch e {
                 case .reasoning: if !gotContent { setStatus(.thinking, "remote thinking") }
                 case .token(let t) where !t.isEmpty && !gotContent: gotContent = true; setStatus(.ok, "")
+                // A step with calls is a normal reply: its first delta is the first content.
+                case .toolCalls where !gotContent, .toolCallStarted where !gotContent: gotContent = true; setStatus(.ok, "")
                 default: break
                 }
                 continuation.yield(e)
@@ -245,6 +247,7 @@ private final class RouteRun {
     unowned let r: LLMRouter
     let messages: [ChatMessage]
     let params: SamplingParams
+    let tools: [ToolSpec]
     let out: AsyncThrowingStream<LLMEvent, Error>.Continuation
     let sigs: AsyncStream<Sig>
     let sc: AsyncStream<Sig>.Continuation
@@ -263,10 +266,11 @@ private final class RouteRun {
     var remotePump: Task<Void, Never>?
     var localPump: Task<Void, Never>?
 
-    init(router: LLMRouter, messages: [ChatMessage], params: SamplingParams, out: AsyncThrowingStream<LLMEvent, Error>.Continuation) {
+    init(router: LLMRouter, messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec], out: AsyncThrowingStream<LLMEvent, Error>.Continuation) {
         r = router
         self.messages = messages
         self.params = params
+        self.tools = tools
         self.out = out
         let made = AsyncStream.makeStream(of: Sig.self)
         sigs = made.stream
@@ -341,7 +345,7 @@ private final class RouteRun {
         guard let remote else { return }
         remoteGen += 1
         let g = remoteGen
-        let stream = remote.streamResponse(messages: messages, params: params)
+        let stream = remote.streamResponse(messages: messages, params: params, tools: tools)
         remotePump = Task { @MainActor [sc] in
             do {
                 for try await e in stream { sc.yield(.remote(g, e)) }
@@ -363,7 +367,7 @@ private final class RouteRun {
 
     private func startLocalFresh() async {
         await local.finishWarm()   // a hedge prefill in flight is reused, not aborted
-        pumpLocal(local.streamResponse(messages: messages, params: params))
+        pumpLocal(local.streamResponse(messages: messages, params: params, tools: tools))
     }
 
     private func scheduleBudget(_ seconds: TimeInterval) {
@@ -392,6 +396,17 @@ private final class RouteRun {
                     scheduleBudget(r.reasoningBudget)
                 }
                 send(.reasoning)
+            case .toolCalls, .toolCallStarted:
+                // A step with calls is a complete reply, not an empty one: its first delta counts as the first content
+                // (a long call stream must not run into the first-content budget).
+                if !gotContent {
+                    gotContent = true
+                    budgetTask?.cancel(); hedgeTask?.cancel()
+                    local.cancelWarm()
+                    r.setStatus(.ok, "")
+                    logger.info("[route] remote tool calls ms=\(ms())")
+                }
+                send(ev)
             case .token(let t):
                 if t.isEmpty { return false }
                 if !gotContent {
@@ -432,7 +447,7 @@ private final class RouteRun {
 
         case .hedge:
             guard !gotContent, !onLocal, local.supportsHedge else { return false }
-            local.warm(messages: messages, params: params, prefix: nil)
+            local.warm(messages: messages, params: params, tools: tools, prefix: nil)
             logger.info("[route] hedge prefill started after_ms=\(ms())")
             return false
 
@@ -444,7 +459,7 @@ private final class RouteRun {
                 await r.routeHooks?.settle(emitted)
                 let prefix = r.routeHooks?.peekPrefix() ?? ""
                 logger.info("[route] stall suspected after_ms=\(ms()) prefix_chars=\(prefix.count)")
-                if local.supportsHedge, !prefix.isEmpty { local.warm(messages: messages, params: params, prefix: prefix) }
+                if local.supportsHedge, !prefix.isEmpty { local.warm(messages: messages, params: params, tools: tools, prefix: prefix) }
                 tickTask?.cancel()
                 tickTask = Task { @MainActor [sc] in
                     while !Task.isCancelled {
@@ -551,6 +566,6 @@ private final class RouteRun {
         logger.info("[route] local-continue prefix_chars=\(prefix.count)")
         send(.reset(.continue))
         send(.routeChanged(to: "local"))
-        pumpLocal(local.streamContinuation(messages: messages, params: params, prefix: prefix))
+        pumpLocal(local.streamContinuation(messages: messages, params: params, tools: tools, prefix: prefix))
     }
 }
