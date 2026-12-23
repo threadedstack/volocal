@@ -10,14 +10,14 @@ final class DebugTool: Tool {
     let name: String
     let description: String
     let schema: ToolSchema
-    let timeout: TimeInterval
+    let timeout: TimeInterval?
     let concurrencyGroup: String?
     let final: Bool
     private let delay: TimeInterval
     private let echoes: Bool
     @MainActor var on = false
     @MainActor var enabled: Bool { on }
-    init(name: String, description: String, schema: ToolSchema = .none, delay: TimeInterval = 0, timeout: TimeInterval = 10,
+    init(name: String, description: String, schema: ToolSchema = .none, delay: TimeInterval = 0, timeout: TimeInterval? = nil,
          group: String? = nil, final: Bool = false, echoes: Bool = false) {
         self.name = name; self.description = description; self.schema = schema; self.delay = delay; self.timeout = timeout
         self.concurrencyGroup = group; self.final = final; self.echoes = echoes

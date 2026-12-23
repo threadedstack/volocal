@@ -52,6 +52,7 @@ struct CameraSettingsView: View {
 
     var body: some View {
         List {
+            ToolLimitsSection()
             Section {
                 modeRow
                 let blocked = CameraMode.allCases.compactMap { m in CameraAvailability.reason(for: m, permission: camera.permission, visionBlocker: camera.visionBlocker()) }.first

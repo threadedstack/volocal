@@ -147,7 +147,9 @@ protocol Tool: AnyObject, Sendable {
     var needsNetwork: Bool { get }
     /// Calls whose tools share a non-nil group never run concurrently with each other.
     var concurrencyGroup: String? { get }
-    var timeout: TimeInterval { get }
+    /// A limit the tool declares for a real reason (nil = none: the tool runs until it finishes or is cancelled). A declared limit is
+    /// user-configurable in Settings (`ToolLimits`).
+    var timeout: TimeInterval? { get }
     /// Largest result text, in characters (trimmed, truncation noted).
     var maxResultChars: Int { get }
     /// Its results end the tool rounds.
@@ -163,7 +165,7 @@ extension Tool {
     var requiresConfirmation: Bool { false }
     var needsNetwork: Bool { false }
     var concurrencyGroup: String? { nil }
-    var timeout: TimeInterval { 10 }
+    var timeout: TimeInterval? { nil }
     var maxResultChars: Int { 1500 }
     var final: Bool { false }
     var localDescription: String? { nil }
@@ -231,7 +233,7 @@ protocol ToolFormat: Sendable {
 final class ToolRegistry {
     static let shared = ToolRegistry()
     private(set) var tools: [any Tool] = []
-    func register(_ t: any Tool) { tools.removeAll { $0.name == t.name }; tools.append(t) }
+    func register(_ t: any Tool) { tools.removeAll { $0.name == t.name }; tools.append(t); ToolLimits.shared.declare(t.name, t.timeout) }
     func tool(named n: String) -> (any Tool)? { tools.first { $0.name == n } }
     var enabled: [any Tool] { tools.filter { $0.enabled } }
     /// What the model is offered this turn, in registration order (stable prompt text).

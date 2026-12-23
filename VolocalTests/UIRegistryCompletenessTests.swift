@@ -109,7 +109,11 @@ final class UIRegistryCompletenessTests: XCTestCase {
         let memorySearchMissing = AnyView(MemorySettingsView(timeline: memoryRecorder, search: EmbedderModel(observe: false, state: .notDownloaded)))
         // F07: the mood gallery (Play all, Done, intensity, one tile per mood).
         let gallery = AnyView(MoodGalleryView())
+        // V04d: a tool that declares a limit, changed from its own value (the field and Reset).
+        ToolLimits.shared.declare("limit_test", 5); ToolLimits.shared.set("limit_test", seconds: 8)
+        let toolLimits = AnyView(List { ToolLimitsSection() })
         return [(["Volocal/Models/OnboardingView.swift"], onboarding),
+                (["Volocal/Settings/ToolLimitsSection.swift"], toolLimits),
                 (["Volocal/Settings/MoodGalleryView.swift"], gallery),
                 (["Volocal/Settings/FaceSettingsView.swift"], faceTab),
                 (["Volocal/Settings/CameraSettingsView.swift"], cameraTab),

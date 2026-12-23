@@ -94,6 +94,7 @@
 		563EFD14BF95CB9F34832633 /* PipelinePhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2C822A452DB2FE6DA5628CA /* PipelinePhase.swift */; };
 		57671669B28442ED11BF411E /* PromptComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D01AEF04131229C5D054FF59 /* PromptComposer.swift */; };
 		57CDC8721D4682FA2D0ED0B1 /* LlamaContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24B70B1FC8CE2B5CA8BEAF0 /* LlamaContext.swift */; };
+		57F1CA0A6D52F79216A18ADF /* ToolLimitsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2214DC59BB1D127E54A6F06C /* ToolLimitsSection.swift */; };
 		58023152D3B44F6ABB523DA1 /* MoodTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54068A365AE809D92BB7EFDE /* MoodTests.swift */; };
 		595A5C0A932DE8FEFD31BC12 /* Jinja in Frameworks */ = {isa = PBXBuildFile; productRef = B9D7E2AB9B952350FA3187D6 /* Jinja */; };
 		59859B720ED168F46433A32C /* IdleWorkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8D8FE2B3D5E7827546DD301 /* IdleWorkTests.swift */; };
@@ -228,6 +229,7 @@
 		CCEC27DCC794FDA0DE7F60B3 /* ToolPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47F0F3E88C78C0498778BBB9 /* ToolPrompt.swift */; };
 		CCF5B197458C2BE417CF7680 /* ThermalChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 890D2907F8FAF8E432D058EA /* ThermalChip.swift */; };
 		CEF92308C7A26DCE07830B86 /* AudioLevelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC77483F6AEB10A964EC5435 /* AudioLevelsTests.swift */; };
+		D2B16526BDD1F3C249FB9920 /* ToolLimits.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CFB04A993D6120561DAE903 /* ToolLimits.swift */; };
 		D50C48BDA5BC8373E879E727 /* RobotFaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF15EB69EE8B905AFA2C912E /* RobotFaceView.swift */; };
 		D78A00772FE8B2AC5F567E3A /* ChatTemplates.swift in Sources */ = {isa = PBXBuildFile; fileRef = A918218232116D40609D95E8 /* ChatTemplates.swift */; };
 		D7A2BE9DD96BA2C3D80D8A8F /* LLMBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32F632F5CA8A35F591D7D4A /* LLMBackend.swift */; };
@@ -327,6 +329,7 @@
 		20EB70299CC997359FB30D82 /* ModelDownloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelDownloader.swift; sourceTree = "<group>"; };
 		21899541BA04E0434DC17490 /* LocalProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalProviderTests.swift; sourceTree = "<group>"; };
 		22042434006784B5CE488EBF /* LookTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookTool.swift; sourceTree = "<group>"; };
+		2214DC59BB1D127E54A6F06C /* ToolLimitsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolLimitsSection.swift; sourceTree = "<group>"; };
 		22B8E2EC955A39ECD90CF4E5 /* x05-render.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "x05-render.json"; sourceTree = "<group>"; };
 		22F3D8E767307B1FEDAB6091 /* FluidAudio */ = {isa = PBXFileReference; lastKnownFileType = folder; name = FluidAudio; path = vendor/FluidAudio; sourceTree = SOURCE_ROOT; };
 		2315FEB668579CE9B2410109 /* LLMManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMManager.swift; sourceTree = "<group>"; };
@@ -462,6 +465,7 @@
 		96FA6CC8E607FA17519E40C0 /* ThermalGovernorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThermalGovernorTests.swift; sourceTree = "<group>"; };
 		97DD1D8177F8CD99A9CACF5A /* VLNetHook.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLNetHook.h; sourceTree = "<group>"; };
 		9CC3A695DE6EDABE5DD2AFA3 /* NetworkGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkGate.swift; sourceTree = "<group>"; };
+		9CFB04A993D6120561DAE903 /* ToolLimits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolLimits.swift; sourceTree = "<group>"; };
 		9D966D29C9460FD3C483D303 /* BlendTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlendTests.swift; sourceTree = "<group>"; };
 		9DD6980625CE43C39ACE505F /* Utf8StreamDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Utf8StreamDecoder.swift; sourceTree = "<group>"; };
 		9F9F207A7AC8B9C7FB5FBF9F /* HermesToolFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HermesToolFormat.swift; sourceTree = "<group>"; };
@@ -596,6 +600,7 @@
 				22042434006784B5CE488EBF /* LookTool.swift */,
 				D7295CB31A18CA3F364CA3FE /* LookToolText.swift */,
 				83FF4BF675370E760D2613ED /* NativeToolCalling.swift */,
+				9CFB04A993D6120561DAE903 /* ToolLimits.swift */,
 				3D8E1EC21FB8DF38CA540342 /* ToolLoop.swift */,
 				CEC9FD77BA66FE7B9BDF5836 /* ToolTypes.swift */,
 				384D58AC305C00975A72175C /* Formats */,
@@ -929,6 +934,7 @@
 				65EFE7B9578EA76CEDA12210 /* SettingsRootView.swift */,
 				C623C0A67514B47504437D43 /* SettingsTab.swift */,
 				4C1D3D308F9DC16FB58CFEC2 /* TemplatePickerView.swift */,
+				2214DC59BB1D127E54A6F06C /* ToolLimitsSection.swift */,
 				8482E4D089183E07AC4689F8 /* VoiceController.swift */,
 				846B372A904D413959D54722 /* VoiceSettingsView.swift */,
 			);
@@ -1499,6 +1505,8 @@
 				8083CEB1D956105EB4DC82E6 /* ToolFormatSupport.swift in Sources */,
 				2AFEFC172B0C5D013B589AEC /* ToolGrammar.swift in Sources */,
 				0FDAF045733F9F0115162030 /* ToolJSON.swift in Sources */,
+				D2B16526BDD1F3C249FB9920 /* ToolLimits.swift in Sources */,
+				57F1CA0A6D52F79216A18ADF /* ToolLimitsSection.swift in Sources */,
 				8114F851E777E7139BCB2485 /* ToolLoop.swift in Sources */,
 				CCEC27DCC794FDA0DE7F60B3 /* ToolPrompt.swift in Sources */,
 				5348B9AD634FB636C05E5E53 /* ToolStreamParsers.swift in Sources */,
