@@ -32,8 +32,11 @@ final class VisionModelTests: XCTestCase {
         for model in ["Qwen_Qwen3.5-2B-Q4_K_S.gguf", "Qwen_Qwen3.5-2B-Q4_K_M.gguf", "Qwen_Qwen3.5-2B-Q8_0.gguf", "Qwen_Qwen3.5-2B-IQ3_XS.gguf"] {
             XCTAssertEqual(HFParse.defaultProjector(for: model, in: files)?.path, "mmproj-Qwen_Qwen3.5-2B-f16.gguf", model)
         }
-        // an exact-precision model keeps its own bf16 projector
-        XCTAssertEqual(HFParse.defaultProjector(for: "Qwen_Qwen3.5-2B-bf16.gguf", in: files)?.path, "mmproj-Qwen_Qwen3.5-2B-bf16.gguf")
+        // f16 beats bf16 unconditionally (A15 Metal has no bf16), even for a bf16 model
+        XCTAssertEqual(HFParse.defaultProjector(for: "Qwen_Qwen3.5-2B-bf16.gguf", in: files)?.path, "mmproj-Qwen_Qwen3.5-2B-f16.gguf")
+        // ... but a repo whose only projector is bf16 still gets it
+        let onlyBF = files.filter { !$0.path.hasSuffix("2B-f16.gguf") }
+        XCTAssertEqual(HFParse.defaultProjector(for: "Qwen_Qwen3.5-2B-Q4_K_M.gguf", in: onlyBF)?.path, "mmproj-Qwen_Qwen3.5-2B-bf16.gguf")
         // the tree's size and LFS sha are the catalog's pinned values
         let f16 = try XCTUnwrap(HFParse.defaultProjector(for: "Qwen_Qwen3.5-2B-Q4_K_S.gguf", in: files))
         let m = try XCTUnwrap(ModelCatalog.bundled.defaultEntry.mmproj)
@@ -45,7 +48,8 @@ final class VisionModelTests: XCTestCase {
     func testSeveralProjectorsPickExactThenClosestHigherThenHighest() throws {
         let files = try tree("unsloth/Qwen3.5-0.8B-GGUF")
         XCTAssertEqual(HFParse.projectors(files).map(\.path).sorted(), ["mmproj-BF16.gguf", "mmproj-F16.gguf", "mmproj-F32.gguf"])
-        XCTAssertEqual(HFParse.defaultProjector(for: "Qwen3.5-0.8B-Q4_K_M.gguf", in: files)?.path, "mmproj-F16.gguf", "closest higher quality")
+        XCTAssertEqual(HFParse.defaultProjector(for: "Qwen3.5-0.8B-Q4_K_M.gguf", in: files)?.path, "mmproj-F16.gguf", "closest higher quality, never BF16")
+        XCTAssertEqual(HFParse.defaultProjector(for: "Qwen3.5-0.8B-BF16.gguf", in: files)?.path, "mmproj-F16.gguf", "bf16 model still gets f16")
         XCTAssertEqual(HFParse.defaultProjector(for: "Qwen3.5-0.8B-F16.gguf", in: files)?.path, "mmproj-F16.gguf", "exact precision")
         XCTAssertEqual(HFParse.defaultProjector(for: "Qwen3.5-0.8B-F32.gguf", in: files)?.path, "mmproj-F32.gguf", "exact precision")
         XCTAssertEqual(HFParse.defaultProjector(for: "weights.gguf", in: files)?.path, "mmproj-F32.gguf", "no precision in the name: highest quality")
@@ -149,6 +153,17 @@ final class VisionModelTests: XCTestCase {
 
     private let qwenDir = "hf/bartowski/Qwen_Qwen3.5-2B-GGUF"
 
+    func testAnMmprojFileIsNeverAModelWhereverItIs() async throws {
+        try put("local/mmproj-Foo-F16.gguf")
+        try put("local/real-Q4_K_M.gguf")
+        let store = makeStore()
+        XCTAssertEqual(store.records.map(\.fileName), ["real-Q4_K_M.gguf"])
+        let src = tmp.appendingPathComponent("mmproj-Bar-F16.gguf")
+        try Data("GGUF".utf8).write(to: src)
+        do { _ = try await store.importModel(from: src); XCTFail("an mmproj must not import as a model") }
+        catch let e as ModelStoreError { if case .invalid = e {} else { XCTFail("\(e)") } }
+    }
+
     func testProjectorFileIsNeverAModelAndPresetsArePaired() throws {
         try put("\(qwenDir)/Qwen_Qwen3.5-2B-Q4_K_S.gguf")
         try put("\(qwenDir)/mmproj-Qwen_Qwen3.5-2B-f16.gguf")
@@ -219,6 +234,67 @@ final class VisionModelTests: XCTestCase {
         _ = try await store.delete(id: r.id)
         let end = await d.wait(id: it.id)
         XCTAssertEqual(end?.state, .cancelled)
+    }
+
+    func testFailedProjectorDownloadShowsFailedAndDownloadProjectorRetriesIt() async throws {
+        try put("\(qwenDir)/Qwen_Qwen3.5-2B-Q4_K_S.gguf")
+        let good = gguf(150_000)
+        let server = try RangeServer(body: gguf(150_000).dropLast(8) + Data(count: 8))   // same size, wrong bytes: sha mismatch
+        try await server.start(); defer { server.stop() }
+        let d = makeDownloader()
+        // a catalog whose projector is small enough for the fixture servers
+        let cat = try ModelCatalog.decode(Data("""
+        {"version":1,"defaultID":"bartowski/Qwen_Qwen3.5-2B-GGUF/Qwen_Qwen3.5-2B-Q4_K_S.gguf","entries":[{"model":"q","displayName":"Q","quant":"Q4_K_S",
+        "hfRepo":"bartowski/Qwen_Qwen3.5-2B-GGUF","hfFilename":"Qwen_Qwen3.5-2B-Q4_K_S.gguf","params":1,"sizeBytes":10,"sha256":null,"minRamGB":1,
+        "thinking":false,"chatTemplateHint":"","tags":[],"mmproj":{"hfRepo":"bartowski/Qwen_Qwen3.5-2B-GGUF","hfFilename":"mmproj-Qwen_Qwen3.5-2B-f16.gguf",
+        "sizeBytes":\(good.count),"sha256":"\(sha(good))"}}]}
+        """.utf8))
+        let store = makeStore(d, catalog: cat)
+        let rec = try XCTUnwrap(store.records.first)
+        let first = try await store.downloadProjector(for: rec, from: server.url())
+        XCTAssertEqual(first.id, rec.mmprojDownloadID)
+        let failed = await d.wait(id: first.id)
+        guard case .failed = failed?.state else { return XCTFail("expected a failed download, got \(String(describing: failed?.state))") }
+        let after = try XCTUnwrap(store.record(id: rec.id))
+        XCTAssertEqual(store.projectorStatus(for: after), .failed)
+        XCTAssertEqual((store.json["models"] as? [[String: Any]])?.first?["projectorStatus"] as? String, "failed")
+        // retry: the same call on the installed model, now against a server with the right bytes
+        let ok = try RangeServer(body: good)
+        try await ok.start(); defer { ok.stop() }
+        let again = try await store.downloadProjector(for: after, from: ok.url())
+        XCTAssertFalse(again.state.isTerminal, "a failed row is replaced by a new download")
+        let done = await d.wait(id: again.id)
+        XCTAssertEqual(done?.state, .done)
+        XCTAssertEqual(store.projectorStatus(for: try XCTUnwrap(store.record(id: rec.id))), .downloaded)
+        // idempotent once downloaded: a finished row, no new request
+        let n = ok.rangeHeaders.count
+        let third = try await store.downloadProjector(for: try XCTUnwrap(store.record(id: rec.id)))
+        XCTAssertEqual(third.state, .done)
+        XCTAssertEqual(ok.rangeHeaders.count, n)
+    }
+
+    // MARK: Settings HF download (BrainSettingsModel)
+
+    func testHFDownloadFromTheBrowserCarriesTheDefaultProjector() async throws {
+        let treeURL = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "bartowski_Qwen_Qwen3.5-2B-GGUF", withExtension: "json"))
+        let body = try Data(contentsOf: treeURL)
+        HFStubProtocol.handler = { _ in (200, [:], body) }
+        let cfg = URLSessionConfiguration.ephemeral
+        cfg.protocolClasses = [HFStubProtocol.self]
+        let hf = HFClient(session: URLSession(configuration: cfg), keychain: Keychain(service: "test.hf.v01"))
+        let files = ModelFileStore(root: root)
+        let d = ModelDownloader(store: files, setIdleTimerDisabled: { _ in }, persistQueue: false)
+        let settings = SettingsStore(fileURL: tmp.appendingPathComponent("settings.json"), keychain: Keychain(service: "com.threadedstack.volocal.tests.\(UUID().uuidString)"))
+        let model = BrainSettingsModel(settings: settings, store: makeStore(d), downloader: d, hf: hf, llm: { nil })
+        await model.openRepo("bartowski/Qwen_Qwen3.5-2B-GGUF")
+        XCTAssertEqual(Set(model.hfProjectors.map(\.path)), ["mmproj-Qwen_Qwen3.5-2B-bf16.gguf", "mmproj-Qwen_Qwen3.5-2B-f16.gguf"])
+        XCTAssertTrue(model.hfFiles.allSatisfy { !$0.isMMProj }, "projectors are not listed as models")
+        let pick = try XCTUnwrap(model.hfFiles.first { $0.path == "Qwen_Qwen3.5-2B-Q4_K_M.gguf" })
+        model.downloadHF(repo: "bartowski/Qwen_Qwen3.5-2B-GGUF", file: pick)
+        let row = try XCTUnwrap(d.item("bartowski/Qwen_Qwen3.5-2B-GGUF/Qwen_Qwen3.5-2B-Q4_K_M.gguf"))
+        XCTAssertEqual(row.spec.companions?.map(\.file), ["mmproj-Qwen_Qwen3.5-2B-f16.gguf"])
+        XCTAssertEqual(row.spec.companions?.first?.size, 668_227_136)
+        d.cancel(id: row.id)
     }
 
     // MARK: Download chaining

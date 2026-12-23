@@ -179,9 +179,8 @@ final class LocalModelStore: ObservableObject {
         if out != records { records = out; persist() }
     }
 
-    nonisolated static func isProjectorFile(_ relativePath: String) -> Bool {
-        relativePath.hasPrefix("hf/") && HFParse.isMMProj(relativePath)
-    }
+    /// Any `mmproj` GGUF, wherever it sits (downloaded under `hf/` or dropped into `local/`): never a chat model.
+    nonisolated static func isProjectorFile(_ relativePath: String) -> Bool { HFParse.isMMProj(relativePath) }
 
     /// V01 pairing: a catalog model takes its entry's `mmproj`; otherwise a record without a projector takes PocketPal's default
     /// among the projector files already sitting next to it. A recorded pairing is never replaced (the user or the download
@@ -281,7 +280,7 @@ final class LocalModelStore: ObservableObject {
 
     // MARK: Vision projector (V01)
 
-    enum ProjectorStatus: String, Sendable { case notNeeded = "not_needed", downloaded, downloading, missing }
+    enum ProjectorStatus: String, Sendable { case notNeeded = "not_needed", downloaded, downloading, missing, failed }
 
     /// The projector file of `r`, only when it is downloaded: a regular `.gguf` inside the models folder. nil for a text-only model or
     /// while the projector is missing or still downloading. V02 loads this path with mtmd.
@@ -289,11 +288,15 @@ final class LocalModelStore: ObservableObject {
         r.mmprojRelativePath.flatMap { Self.safeURL(relativePath: $0, root: files.root) }
     }
 
-    /// PocketPal `getProjectionModelStatus`: `not_needed` (text-only), `downloaded`, `downloading` (queued or running) or `missing`.
+    /// PocketPal `getProjectionModelStatus`: `not_needed` (text-only), `downloaded`, `downloading` (queued or running), `failed` (the last
+    /// download ended in an error; `downloadProjector(for:)` retries it) or `missing`.
     func projectorStatus(for r: ModelRecord) -> ProjectorStatus {
         guard r.visionCapable else { return .notNeeded }
         if projectorURL(for: r) != nil { return .downloaded }
-        if let id = r.mmprojDownloadID, let it = downloader.item(id), !it.state.isTerminal { return .downloading }
+        if let id = r.mmprojDownloadID, let it = downloader.item(id) {
+            if !it.state.isTerminal { return .downloading }
+            if case .failed = it.state { return .failed }
+        }
         return .missing
     }
 
@@ -307,10 +310,13 @@ final class LocalModelStore: ObservableObject {
     /// Downloads (or resumes) the projector of `record` through `ModelDownloader` (sha256 verified, stored next to the model) and
     /// returns its download row; an already downloaded projector returns a finished row. A model without a recorded pairing is paired
     /// from its repo's tree first (PocketPal's default projector). Throws `noProjector` for a text-only model.
+    /// Idempotent: a running or queued download is returned as is, a failed or cancelled one is queued again (resuming its `.part`), so
+    /// this is also the retry, and it works for any installed model whose projector is `missing` or `failed`. `url` overrides the
+    /// HF resolve URL (tests).
     @discardableResult
-    func downloadProjector(for record: ModelRecord) async throws -> DownloadItem {
+    func downloadProjector(for record: ModelRecord, from url: URL? = nil) async throws -> DownloadItem {
         let r = self.record(id: record.id) ?? record
-        let spec: DownloadSpec
+        var spec: DownloadSpec
         if let rel = r.mmprojRelativePath, let (repo, file) = Self.repoAndFile(ofRelativePath: rel) {
             if let sha = r.mmprojSHA256, let size = r.mmprojSizeBytes, size > 0 {
                 spec = DownloadSpec(repo: repo, file: file, size: size, sha256: sha, url: nil)
@@ -332,6 +338,7 @@ final class LocalModelStore: ObservableObject {
             var done = DownloadItem(spec: spec); done.state = .done; done.bytes = spec.size; done.total = spec.size; done.finalPath = rel
             return done
         }
+        spec.url = url
         logger.info("[models] projector download id=\(spec.id) for=\(r.id)")
         return downloader.enqueue(spec)
     }
@@ -345,6 +352,7 @@ final class LocalModelStore: ObservableObject {
     @discardableResult
     func importModel(from source: URL, verifySHA256: String? = nil) async throws -> ModelRecord {
         guard !isImporting else { throw ModelStoreError.busy }
+        guard !Self.isProjectorFile(source.lastPathComponent) else { throw ModelStoreError.invalid("this is a vision projector (mmproj), not a chat model") }
         isImporting = true; importProgress = 0; cancelFlag.reset()
         defer { isImporting = false; importProgress = nil }
         let scoped = source.startAccessingSecurityScopedResource()

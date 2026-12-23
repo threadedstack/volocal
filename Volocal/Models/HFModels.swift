@@ -121,7 +121,8 @@ enum HFParse {
     /// PocketPal `getRecommendedProjectionModel`: the only projector; else the one with the model's exact precision; else the
     /// closest higher-quality one; else the highest quality. `nil` when there is none.
     ///
-    /// One deliberate deviation: a `bf16` projector is left out (unless the model itself is bf16) of the choice while an `f16` or `f32` one exists. PocketPal ranks
+    /// One deliberate deviation: a `bf16` projector is left out, whatever the model's own precision, while an `f16` or `f32` one exists
+    /// (the iPhone 13 Pro Max's A15 GPU has no bf16 support in Metal). PocketPal ranks
     /// bf16 just below f16, so for a Q4 model it would pick bf16 (closest above Q4); this app pins the f16 projector in its
     /// catalog (`mmproj-Qwen_Qwen3.5-2B-f16.gguf`), so a repo's default must agree with it instead of switching format.
     static func defaultProjector(for modelFile: String, in files: [HFFile]) -> HFFile? {
@@ -130,7 +131,7 @@ enum HFParse {
         func prec(_ f: HFFile) -> String? { precision((f.path as NSString).lastPathComponent) }
         let q = precision((modelFile as NSString).lastPathComponent)
         let nonBF = all.filter { prec($0) != "bf16" }
-        let projs = (q != "bf16" && nonBF.contains { ["f16", "f32"].contains(prec($0) ?? "") }) ? nonBF : all
+        let projs = (nonBF.contains { ["f16", "f32"].contains(prec($0) ?? "") }) ? nonBF : all
         func rank(_ f: HFFile) -> Int { quantRank(prec(f) ?? "") }
         let highest = projs.enumerated().max { a, b in
             rank(a.element) != rank(b.element) ? rank(a.element) < rank(b.element) : a.offset > b.offset

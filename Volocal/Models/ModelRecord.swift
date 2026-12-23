@@ -28,7 +28,8 @@ struct ModelRecord: Codable, Identifiable, Equatable, Sendable {
     var mmprojSizeBytes: Int64?
     var mmprojSHA256: String?
 
-    /// The model has a paired projector, so it can see once the projector is downloaded and loaded.
+    /// The model has a paired projector, so it CAN see once the projector is downloaded and loaded. This does not mean the file is
+    /// there: consumers must gate on `LocalModelStore.projectorStatus(for:) == .downloaded` (or `projectorURL(for:) != nil`).
     var visionCapable: Bool { mmprojRelativePath != nil }
     /// Download id of the projector (`<author>/<repo>/<file>`), the id `ModelDownloader` and `wait_download` use.
     var mmprojDownloadID: String? { mmprojRelativePath.flatMap { $0.hasPrefix("hf/") ? String($0.dropFirst(3)) : nil } }
