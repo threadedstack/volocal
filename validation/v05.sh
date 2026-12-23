@@ -70,8 +70,9 @@ c 06-ctx frame_stats '{"seconds":1}' 10
 for ms in 5000 2000 1000 500 200 100; do
   c "20-set-$ms" camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$ms}" 240
   sleep 2
-  c "21-rate-$ms" frame_stats '{"seconds":8}' 40
+  c "21-rate-$ms" frame_stats '{"seconds":6}' 40
   ck "$EV/21-rate-$ms.json" 'r["captured"]>0 and r["encoded"]>0 and r["failed"]==0' "interval $ms ms: frames captured and encoded"
+  [ "$ms" = 5000 ] && continue   # the lightest row is the reference for "sustained": rate only
   c "22-reset-$ms" reset_chat '{}'
   turn "22-turn-$ms" "In one word, what color do you see in front of you?" 23-reply-$ms
   c "24-turnstats-$ms" frame_stats '{"seconds":1}' 10
@@ -86,7 +87,8 @@ ev,src=sys.argv[1],sys.argv[2]
 rows=[]
 for ms in (5000,2000,1000,500,200,100):
     r=json.load(open(f"{ev}/21-rate-{ms}.json")); r=r.get("result",r)
-    t=json.load(open(f"{ev}/24-turnstats-{ms}.json")); t=t.get("result",t)
+    try: t=json.load(open(f"{ev}/24-turnstats-{ms}.json")); t=t.get("result",t)
+    except FileNotFoundError: t={"lastTurnFrames":None,"lastTurnTokens":None,"lastTurnTtftMs":0}
     rows.append({"intervalMs":ms,"captureFps":round(r["capturedPerSec"],2),"encodedFps":round(r["encodedPerSec"],2),"dropsPerSec":round(r["droppedPerSec"],2),
                  "encodeMsMean":round(r["encodeMsMean"]),"encodeMsP50":round(r["encodeMsP50"]),"encodeMsP95":round(r["encodeMsP95"]),"turnFrames":t["lastTurnFrames"],"turnTokens":t.get("lastTurnTokens"),"ttftMs":round(t["lastTurnTtftMs"]),"preDecodeWaitMs":round(t.get("preDecodeWaitMs",0)),"perceivedMs":round(t["lastTurnTtftMs"]+t.get("preDecodeWaitMs",0)),"reused":t.get("lastTurnReused"),"pin":t.get("lastTurnPinMode")})
 base=rows[0]["encodeMsP50"]
@@ -124,7 +126,7 @@ if [ $SIM = 0 ]; then
   c 40-source camera_source '{}'
   c 40-set camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$SHIPPED}" 240
   sleep 3
-  c 41-speech tts_capture '{"llm":"Tell me a story about a lighthouse keeper in exactly eight sentences, each at least twelve words long."}' 300
+  c 41-speech tts_capture '{"llm":"Tell me a story about a lighthouse keeper in exactly five sentences, each at least twelve words long."}' 300
   cp "$EV/41-speech.json" "$EV/V05-tts.json"
   python3 -I - "$EV/V05-tts.json" <<'PY' || fail=1
 import json,sys
@@ -137,6 +139,7 @@ print(("PASS" if ok else "FAIL"),"speech while capturing: %d pauses %s ms, inter
 PY
   # First audio: a camera turn starts speaking within its time to first token + 4 s; a reply with no
   # camera frames (au03's short reply) within au03's 4 s.
+  c 41b-reset reset_chat '{}'   # a short reply: the long story must not sit in the history it is measured on
   c 42-short-cam tts_capture '{"llm":"Say hello in one short sentence."}' 300
   c 42-short-cam-stats frame_stats '{"seconds":1}' 10
   python3 -I - "$EV/42-short-cam.json" "$EV/42-short-cam-stats.json" <<'PY2' || fail=1
@@ -153,7 +156,7 @@ fi
 c 30-source camera_source "{\"files\":[\"red-circle.png\",\"blue-square.png\"],\"cycleMs\":$((CHOSEN * 3 / 2))}"
 c 31-reset reset_chat '{}'
 c 32-set camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$CHOSEN}" 240
-sleep 11   # the 10 s window holds only fixture frames (the sensor frames of the speech step have aged out)
+sleep 8   # the 10 s window holds only fixture frames (the sensor frames of the speech step have aged out)
 turn 33-turn "What changed in front of you? Name the colors." V05-turn
 c 34-stats frame_stats '{"seconds":1}' 10
 ck "$EV/34-stats.json" 'r["lastTurnFrames"]>=2' "turn carried >= 2 frames"

@@ -620,6 +620,12 @@ final class VoicePipeline: ObservableObject {
         // frames left the hint in front of them would differ from the turn's).
         let frames = continuousFrames.preselect()
         guard frames.count >= 3 else { return }
+        let toDecode = (frames.count - 1) * continuousFrames.tokensPerFrame + 60
+        guard SpeechPriority.preDecodeFits(tokens: toDecode, prefillTokensPerSecond: llmManager.local.prefillTokensPerSecond) else {
+            logger.info("[vision] pre-decode skipped: \(toDecode) tokens at \(Int(llmManager.local.prefillTokensPerSecond)) tok/s will not finish while the user speaks")
+            continuousFrames.discardPin()
+            return
+        }
         var user = ConversationMessage(role: .user, text: "", images: pendingImages + frames.dropLast())
         user.frameCount = frames.count - 1
         let t = ThermalGovernor.shared
@@ -1057,10 +1063,8 @@ final class VoicePipeline: ObservableObject {
     private func updateStartGate() {
         guard thermal.policy.serializeTTSAndLLM else { sharedAudio.startLeadFloor = SharedAudioEngine.minLead; return }
         let chars = segmentQueue.reduce(0) { $0 + $1.text.count }
-        let aRem = Double(chars) * ttsManager.secondsPerChar
-        let s = 1 / max(ttsManager.rateIdle, 0.2)
-        let gate = aRem * max(s - 1, 0) + Double(segmentQueue.count) * SharedAudioEngine.sentenceStartCost
-        sharedAudio.startLeadFloor = min(max(gate, SharedAudioEngine.minLead), SharedAudioEngine.maxLead)
+        sharedAudio.startLeadFloor = SpeechPriority.startGate(chars: chars, secondsPerChar: ttsManager.secondsPerChar, rateIdle: ttsManager.rateIdle,
+                                                              segments: segmentQueue.count, minimum: SharedAudioEngine.minLead, maximum: SharedAudioEngine.maxLead)
     }
 
     private func processNextSegment(revision myRevision: Int) {

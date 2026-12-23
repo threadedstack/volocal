@@ -257,6 +257,9 @@ final class ContinuousFrames {
         return frames
     }
 
+    /// The pre-decode will not run: the turn selects its frames on its own.
+    func discardPin() { pinned = nil }
+
     /// The conversation was cleared: nothing carries over to the next turn.
     func reset() {
         pinned = nil
