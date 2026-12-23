@@ -336,7 +336,7 @@ final class CameraService: ObservableObject {
     }
 
     /// The newest frame, upright for the current interface orientation (portrait or landscape) and downscaled so its
-    /// longest side is at most `maxSide` (`VisionImageSize.request` 512 for a capture, `.frame` 256 for video). Each call
+    /// longest side is at most `maxSide` (`VisionImageSize.request` 512 for a capture, `.frame` 512 for video). Each call
     /// returns a new `VisionImage` (new id). Nil while no frame has arrived (camera off, starting or denied).
     func newestFrame(maxSide: Int) -> VisionImage? {
         #if DEBUG

@@ -22,8 +22,8 @@ final class FrameWindowTests: XCTestCase {
     }
 
     func testManyFramesUnderBudgetAllKeptInOrder() {
-        let w = window([95, 96, 97, 98, 99], now: 100)
-        XCTAssertEqual(w.select(since: 0, now: 100, tokensPerFrame: 66).map(\.capturedAt), [95, 96, 97, 98, 99])
+        let w = window([97, 98, 99], now: 100)
+        XCTAssertEqual(w.select(since: 0, now: 100, tokensPerFrame: 66).map(\.capturedAt), [97, 98, 99])
     }
 
     func testWindowDropsFramesOlderThanTenSeconds() {
@@ -39,21 +39,21 @@ final class FrameWindowTests: XCTestCase {
     }
 
     func testBudgetCapEvenlySpacedWithNewestIncluded() {
-        // 1024 / 256 = 4 frames out of 10, evenly spaced: indices 0, 3, 6, 9.
+        // 600 / 256 = 2 frames out of 10: the oldest and the newest.
         let times = (0..<10).map { 90.5 + Double($0) * 0.9 }
         let w = window(times, now: 100)
         let out = w.select(since: 0, now: 100, tokensPerFrame: 256)
-        XCTAssertEqual(out.map(\.capturedAt), [times[0], times[3], times[6], times[9]])
+        XCTAssertEqual(out.map(\.capturedAt), [times[0], times[9]])
     }
 
-    func testAtMostSixFramesPerTurnEvenlySpacedNewestIncluded() {
+    func testAtMostThreeFramesPerTurnEvenlySpacedNewestIncluded() {
         let times = (0..<20).map { 90.2 + Double($0) * 0.45 }
         let w = window(times, now: 100)
-        let out = w.select(since: 0, now: 100, tokensPerFrame: 50)   // 1024/50 = 20 fit the budget, the cap is 6
-        XCTAssertEqual(FrameWindow.maxFramesPerTurn, 6)
-        XCTAssertEqual(out.count, 6)
-        XCTAssertEqual(out.map(\.capturedAt), [0, 4, 8, 11, 15, 19].map { times[$0] })
+        let out = w.select(since: 0, now: 100, tokensPerFrame: 50)   // 600/50 = 12 fit the budget, the cap is 3
+        XCTAssertEqual(FrameWindow.maxFramesPerTurn, 3)
+        XCTAssertEqual(out.map(\.capturedAt), [0, 10, 19].map { times[$0] })
         XCTAssertEqual(out.last?.capturedAt, times[19])
+        XCTAssertEqual(FrameWindow.imageBudget, 600)
     }
 
     func testBudgetOfOneKeepsOnlyTheNewest() {

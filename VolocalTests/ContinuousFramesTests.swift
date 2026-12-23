@@ -50,7 +50,7 @@ final class ContinuousFramesTests: XCTestCase {
         XCTAssertEqual(cf.stats.counters.dropped, 2)
         XCTAssertEqual(cf.stats.counters.encoded, 1)
         XCTAssertTrue(cf.window.isEncoded(c.id))
-        XCTAssertEqual(cf.tokensPerFrame, 66)
+        XCTAssertEqual(cf.tokensPerFrame, 64 + 2, "the measured tokens of the last encode (+2), not a constant")
         XCTAssertFalse(enc.generatingDuringEncode)
     }
 
@@ -83,8 +83,8 @@ final class ContinuousFramesTests: XCTestCase {
         XCTAssertEqual(cf.takeTurnFrames().count, 3)
         cf.replyEnded(interrupted: true)       // the user's next words cut the turn before any reply
         cf.received(frame())
-        XCTAssertEqual(cf.takeTurnFrames(merging: true).count, 4, "the merged message gets the whole span, once")
-        XCTAssertEqual(cf.lastTurn?.frames, 4)
+        XCTAssertEqual(cf.takeTurnFrames(merging: true).count, 3, "the merged message gets one selection over the whole span (4 frames, cap 3), not 3 + 3")
+        XCTAssertEqual(cf.lastTurn?.frames, 3)
     }
 
     func testTurnAfterACutReplyGetsOnlyNewFrames() async {
@@ -136,15 +136,15 @@ final class ContinuousFramesTests: XCTestCase {
         let enc = FakeEncoder(); enc.contextTokens = 1024
         let cf = make(enc)
         for _ in 0..<30 { cf.received(frame()) }
-        XCTAssertEqual(cf.takeTurnFrames().count, 256 / 66, "no more frames than the 1024-token context keeps (the fitter would collapse them to text)")
+        XCTAssertEqual(cf.takeTurnFrames().count, 256 / FrameWindow.defaultTokensPerFrame, "no more frames than the 1024-token context keeps (the fitter would collapse them to text)")
     }
 
     func testEveryFrameOfTheWindowStaysACacheHit() {
-        // 120 frames of 64 tokens must all be resident at any embedding width (2048 on the 2B, 4096 on larger projectors).
+        // every frame of the window at the size a 512 px frame takes (200 tokens) must be resident at any embedding width (2048 on the 2B, 4096 on larger projectors).
         for nEmbd in [2048, 4096] {
             var cache = BoundedCache<Int>(maxCount: VisionContext.cacheMaxCount, maxBytes: VisionContext.cacheMaxBytes(nEmbd: nEmbd)) { $0 }
             var w = FrameWindow()
-            let frameBytes = 64 * nEmbd * MemoryLayout<Float>.size
+            let frameBytes = VisionContext.cacheFrameTokens * nEmbd * MemoryLayout<Float>.size
             for i in 0..<FrameWindow.maxFrames {
                 let f = VisionImage(width: 1, height: 1, rgb: Data([1, 2, 3]), capturedAt: 100 + Double(i) * 0.05)
                 w.add(f, now: 106)

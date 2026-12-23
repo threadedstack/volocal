@@ -59,13 +59,12 @@ final class PromptChunks: @unchecked Sendable {
 /// `LlamaContext` actor (or its deinit) calls them, so they never interleave with a generation step and the main
 /// actor never waits on them. The lock below guards only the pointer / cache bookkeeping (never held across mtmd work).
 final class VisionContext: @unchecked Sendable {
-    /// Encoded images kept for pre-encoding (V05) and re-use across turns. Sized so every frame of the 10 s window stays a
-    /// hit (`FrameWindow.maxFrames` = 120; a 256 px frame is ~64 tokens x 2048 floats = 0.5 MB on Qwen3.5 2B, ~60 MB for
-    /// the window), bounded by `cacheMaxBytes(nEmbd:)` (a 512 px capture is ~2 MB); the oldest encoding goes first.
+    /// Encoded images kept for pre-encoding (V05) and re-use across turns. Sized from the frame size so every frame of the 10 s
+    /// window (`FrameWindow.maxFrames` = 60) stays a hit: a 512 px frame is ~192 tokens (up to `image_max_tokens` 256), so
+    /// 60 x 200 x n_embd x 4 bytes (2048 on Qwen3.5 2B: ~98 MB; 4096: ~197 MB), plus 16 MB for on-request captures.
     static let cacheMaxCount = 128
-    /// Image tokens one 256 px frame may take (Qwen3.5 measures ~64): the byte cap holds the whole 120-frame window at
-    /// any embedding width (2048 on the 2B, 4096 on larger projectors), plus 16 MB for the 512 px captures.
-    static let cacheFrameTokens = 80
+    /// Image tokens one continuous frame may take, for the byte cap.
+    static let cacheFrameTokens = 200
     static func cacheMaxBytes(nEmbd: Int) -> Int {
         FrameWindow.maxFrames * cacheFrameTokens * max(nEmbd, 1) * MemoryLayout<Float>.size + 16 * 1024 * 1024
     }
