@@ -47,7 +47,7 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
     /// M03, remote continuation R02); the Qwen empty-think block precedes the partial text when thinking is off.
     func render(_ messages: [ChatMessage], addGenerationPrompt: Bool = true,
                 thinking: ThinkingMode = .off, continueFinalAssistant: Bool = false) -> String {
-        var msgs = messages.map { ChatMessage(role: $0.role, content: ChatTemplates.sanitize($0.content)) }
+        var msgs = messages.map { ChatTemplates.renderable($0) }
         var prefill = ""
         var generationPrompt = addGenerationPrompt
         if style == .gguf, continueFinalAssistant, thinking == .off, let last = msgs.last, last.role == .assistant {
@@ -160,17 +160,21 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
     /// into the first user turn are sized as if the system block were its own turn (a few tokens
     /// conservative); the final string always comes from `render`.
     func fitInput(persona: String, protectedSuffix: String, history: [ChatMessage],
-                  thinking: ThinkingMode) -> PromptFitter.Input {
+                  thinking: ThinkingMode, imageTokens: (VisionImage) -> Int = { _ in 0 }) -> PromptFitter.Input {
         let probe = style == .gguf ? ggufFrames(thinking: thinking) : nil
         func turn(_ m: ChatMessage) -> PromptFitter.Turn {
             let f = probe?.frame(m.role) ?? frame(for: m.role)
-            return .init(head: f.head, body: ChatTemplates.sanitize(m.content), tail: f.tail)
+            return .init(head: f.head, body: ChatTemplates.sanitize(m.content), tail: f.tail,
+                         imageTokens: m.images.reduce(0) { $0 + imageTokens($1) })
         }
         let sys = probe?.frame(.system) ?? frame(for: .system)
-        var turns = history.filter { $0.role != .system }.map(turn)
+        let kept = history.filter { $0.role != .system }
+        var turns = kept.map(turn)
         if turns.isEmpty { turns = [turn(ChatMessage(role: .user, content: ""))] }
+        // The newest image set is protected like the newest turn: older turns go first, the images last.
+        let protectedFrom = kept.lastIndex(where: { !$0.images.isEmpty })
         return .init(systemHead: sys.head, persona: ChatTemplates.sanitize(persona),
-                     protectedSuffix: ChatTemplates.sanitize(protectedSuffix), systemTail: sys.tail, turns: turns,
+                     protectedSuffix: ChatTemplates.sanitize(protectedSuffix), systemTail: sys.tail, turns: turns, protectedFrom: protectedFrom,
                      generationPrefix: probe?.generationPrefix ?? (frame(for: .assistant).head + thinkingPolicy.generationPrefill(thinking)))
     }
 
@@ -286,12 +290,27 @@ enum ChatTemplates {
     ]
     private static let pipeMarker = try! NSRegularExpression(pattern: "<\\|[^|<>\\n]{1,48}\\|>")
 
+    /// A message as the template renders it: one media marker per image in front of the (neutralised) text, as
+    /// llama.cpp's `common/chat.cpp` does. The images themselves travel separately, in the same order.
+    static func renderable(_ m: ChatMessage) -> ChatMessage {
+        ChatMessage(role: m.role, content: MediaMarker.prefix(forImages: m.images.count) + sanitize(m.content))
+    }
+
     /// Neutralises control-token strings (`<|im_end|>`, `<start_of_turn>`, `<|eot_id|>`, `[INST]` ...) in
     /// untrusted text by inserting a zero-width joiner after the first character, so tokenizing with
     /// `parse_special=true` can never turn user/assistant/persona text into a real control token. Idempotent.
     static func sanitize(_ text: String) -> String {
         guard text.contains("<") || text.contains("[") else { return text }
         var out = text
+        // The media marker (the launch's random one, mtmd's default and any `<__media_..__>`): a transcript must
+        // never be able to place an image in the prompt.
+        if out.contains("<__media") {
+            let mns = out as NSString
+            for m in MediaMarker.pattern.matches(in: out, range: NSRange(location: 0, length: mns.length)).reversed() {
+                let r = Range(m.range, in: out)!
+                out.replaceSubrange(r, with: String(out[r].prefix(1)) + zwj + String(out[r].dropFirst()))
+            }
+        }
         let ns = out as NSString
         let matches = pipeMarker.matches(in: out, range: NSRange(location: 0, length: ns.length))
         for m in matches.reversed() {

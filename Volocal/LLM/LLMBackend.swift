@@ -56,8 +56,10 @@ enum HistoryWindow {
     }
 
     /// First kept message index (always a user message, never past the newest user message). `startHint` is the
-    /// previous call's result: reused while it still fits so the prefix stays stable.
-    static func start(roles: [ChatMessage.Role], tokens: [Int], config: Config, startHint: Int = 0) -> Int {
+    /// previous call's result: reused while it still fits so the prefix stays stable. `tokens` include image
+    /// tokens. `protectFrom` is the index of the newest message carrying images (V02): the window never starts
+    /// after the user turn that holds it, like the newest user turn itself.
+    static func start(roles: [ChatMessage.Role], tokens: [Int], config: Config, startHint: Int = 0, protectFrom: Int? = nil) -> Int {
         precondition(roles.count == tokens.count)
         let n = roles.count
         guard n > 0, let lastUser = roles.lastIndex(of: .user) else { return 0 }
@@ -66,13 +68,15 @@ enum HistoryWindow {
             let turns = userIdx.filter { $0 >= s }.count
             return turns <= max(1, config.maxTurns) && tokens[s...].reduce(0, +) <= config.maxTokens
         }
+        let floor = protectFrom.flatMap { p in userIdx.last(where: { $0 <= p }) }   // the user turn holding the newest image
+        func capped(_ s: Int) -> Int { floor.map { min(s, $0) } ?? s }
         var s = userIdx.first(where: { $0 >= min(max(startHint, 0), lastUser) }) ?? lastUser
-        if fits(s) || s == lastUser { return s }
+        if fits(s) || s == lastUser { return capped(s) }
         // Over the cap: drop whole turns until it fits, then `slackTurns` more (keeping the newest turn).
         var k = userIdx.firstIndex(of: s) ?? 0
         while k < userIdx.count - 1, !fits(userIdx[k]) { k += 1 }
         k = min(k + max(0, config.slackTurns), userIdx.count - 1)
         s = userIdx[k]
-        return s
+        return capped(s)
     }
 }

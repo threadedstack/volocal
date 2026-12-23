@@ -40,6 +40,8 @@ struct StateCheckpoint: Sendable {
     let tokens: Int
     let hash: UInt64
     let data: [UInt8]
+    /// `nPast` (positions) at the snapshot: differs from `tokens` once an image precedes it (M-RoPE). 0 = same as `tokens`.
+    var positions: Int = 0
     var megabytes: Double { Double(data.count) / 1_048_576 }
 
     /// FNV-1a over the token ids of `tokens[0..<count]`.
@@ -174,6 +176,8 @@ struct PrefillStats: Sendable {
     var mode: PrefixMode = .full
     /// Prompt tokens NOT prefilled because their state was reused (restored checkpoint or kept KV prefix).
     var reused: Int = 0
+    /// Of `tokens`, how many are image tokens (V02).
+    var imageTokens: Int = 0
 }
 
 /// What `LlamaContext.create` did (harness `state.llm.context`, logs, tests).
@@ -244,7 +248,6 @@ actor LlamaContext {
     private var batch: llama_batch
     private let batchCapacity: Int
     private let chunkSize: Int
-    private var tokensList: [llama_token]
     private var nCur: Int32 = 0
     private var nDecode: Int32 = 0
     private var isDone: Bool = false
@@ -278,7 +281,10 @@ actor LlamaContext {
     nonisolated let contextSize: Int
 
     /// Tokens whose K/V (or recurrent state) is resident now: the last prompt plus the accepted reply tokens.
-    private var kvTokens: [llama_token] = []
+    private var kvEntries: [KVEntry] = []
+    /// KV cells beyond positions held by images (M-RoPE image tokens share positions): the window is
+    /// `nCur + kvExtraCells` cells full.
+    private var kvExtraCells = 0
     /// A07: true when the architecture can drop a KV tail with `llama_memory_seq_rm`. Recurrent and hybrid
     /// models (qwen35, LFM2.5) cannot roll their state back, so they use checkpoints (the primary design).
     nonisolated let supportsPrefixReuse: Bool
@@ -430,7 +436,6 @@ actor LlamaContext {
         self.supportsPrefixReuse = !recurrent
         self.model = model
         self.context = context
-        self.tokensList = []
         let nBatch = report.nBatch > 0 ? report.nBatch : options.params.nBatch
         let nUBatch = report.nUBatch > 0 ? report.nUBatch : nBatch
         self.batchCapacity = nBatch
@@ -495,6 +500,7 @@ actor LlamaContext {
     deinit {
         if context != nil { Self.liveLock.withLock { Self.liveCount -= 1 } }
         if let sampling { llama_sampler_free(sampling) }
+        vision?.free()   // before the model: the projector context points at it
         llama_batch_free(batch)
         if let context {
             llama_set_abort_callback(context, nil, nil)
@@ -599,7 +605,7 @@ actor LlamaContext {
     /// The returned `id` must be passed to `completionLoop(id:)`.
     @discardableResult
     func completionInit(text: String, maxTokens: Int = 512, addSpecial: Bool = true, sampling newSampling: SamplingParams? = nil,
-                        reuse: Bool = false, hints: PrefixHints = PrefixHints()) throws -> PrefillStats {
+                        reuse: Bool = false, hints: PrefixHints = PrefixHints(), images: [VisionImage] = []) throws -> PrefillStats {
         guard let context else { throw LlamaContextError.contextCreationFailed }
         generationID &+= 1
         let id = generationID
@@ -612,56 +618,82 @@ actor LlamaContext {
 
         // New turn: a freshly seeded sampler (random unless a fixed seed is configured).
         let kvWasValid = prefixValid
-        let liveKV = kvTokens
-        kvTokens = []
+        let liveKV = kvEntries
+        kvEntries = []
+        kvExtraCells = 0
         if let newSampling { samplingParams = newSampling.clamped() }
         if let sampling { llama_sampler_free(sampling) }
         sampling = Self.makeSampler(vocab: vocab, params: samplingParams, seed: seed)
         logger.info("[sampler] chain=\(samplingParams.chainDescription) temp=\(samplingParams.temperature) seed=\(samplingParams.seed) mirostat=\(samplingParams.mirostat)")
 
+        // The prompt as entries: text tokens, and (V02) whole image chunks split out by `mtmd_tokenize`.
         // `addSpecial` is false when the rendered template already starts with its BOS (no double BOS).
-        tokensList = Self.tokenize(vocab, text, addSpecial: addSpecial)
-        guard !tokensList.isEmpty else {
+        var promptChunks: PromptChunks?
+        let entries: [KVEntry]
+        if images.isEmpty {
+            entries = KVEntries.text(Self.tokenize(vocab, text, addSpecial: addSpecial))
+        } else {
+            guard let vision, vision.isLoaded else {
+                logger.error("[vision] prompt has \(images.count) image(s) but no projector is loaded")
+                resetMemory(context)
+                throw LlamaContextError.decodeFailed
+            }
+            do {
+                let pc = try vision.tokenize(text: text, addSpecial: addSpecial, images: images)
+                promptChunks = pc
+                entries = pc.entries
+            } catch {
+                resetMemory(context)
+                throw LlamaContextError.decodeFailed
+            }
+        }
+        guard !entries.isEmpty, !(entries.last?.isImage ?? false) else {
             resetMemory(context)
             throw LlamaContextError.decodeFailed
         }
         let nCtx = Int(llama_n_ctx(context))
-        guard tokensList.count < nCtx else {
+        let total = KVEntries.cells(entries)         // KV cells the prompt occupies
+        let totalPositions = KVEntries.positions(entries)
+        guard total < nCtx else {
             resetMemory(context)
             throw LlamaContextError.promptTooLong
         }
         // Never let the reply overrun the window.
-        let room = nCtx - tokensList.count
+        let room = nCtx - total
         if room < self.maxTokens {
-            logger.warning("[llm.prefill] reply_clamped requested=\(self.maxTokens) room=\(room) prompt_tokens=\(tokensList.count) n_ctx=\(nCtx)")
+            logger.warning("[llm.prefill] reply_clamped requested=\(self.maxTokens) room=\(room) prompt_tokens=\(total) n_ctx=\(nCtx)")
         }
         self.maxTokens = min(self.maxTokens, room)
-        let total = tokensList.count
+        let imageCells = total - entries.reduce(0) { $0 + ($1.isImage ? 0 : 1) }
+        if imageCells > 0 { logger.info("[vision] prompt tokens=\(total - imageCells)+\(imageCells) positions=\(totalPositions) images=\(images.count)") }
+
+        // Positions at each entry start (text-only prompts: position == entry index).
+        var startPos = [Int](repeating: 0, count: entries.count + 1)
+        for i in 0..<entries.count { startPos[i + 1] = startPos[i] + entries[i].positions }
 
         // Choose how much of the prompt's state already exists (A07). Order: live KV prefix (`seq_rm`, only
-        // where the architecture allows it), then the longest matching snapshot, else a full prefill.
+        // where the architecture allows it), then the longest matching snapshot, else a full prefill. All
+        // comparisons are over entries, so an image reuses its state only when it is the same image.
         var mode = PrefixMode.full
-        var reused = 0
+        var reusedEntries = 0
         if reuse {
             if supportsPrefixReuse, kvWasValid, !liveKV.isEmpty, let mem = llama_get_memory(context) {
-                var n = 0
-                let lim = min(liveKV.count, total - 1)
-                while n < lim, liveKV[n] == tokensList[n] { n += 1 }
+                let n = KVEntries.commonPrefix(liveKV, entries, limit: entries.count - 1)
                 if n > 0 {
                     var refused = false
                     #if DEBUG
                     refused = faults.contains(.seqRmFails)   // test hook: SWA-style seq_rm refusal
                     #endif
-                    if !refused, llama_memory_seq_rm(mem, 0, Int32(n), -1) {
-                        mode = .seqRm; reused = n
+                    if !refused, llama_memory_seq_rm(mem, 0, Int32(startPos[n]), -1) {
+                        mode = .seqRm; reusedEntries = n
                     } else {
-                        logger.warning("[llm.prefix] seq_rm refused at pos=\(n): falling back")
+                        logger.warning("[llm.prefix] seq_rm refused at pos=\(startPos[n]): falling back")
                     }
                 }
             }
             if mode == .full {
-                for ck in [rollingCheckpoint, systemCheckpoint].compactMap({ $0 }) where ck.tokens < total && ck.tokens > 0 {
-                    guard StateCheckpoint.hash(tokensList, count: ck.tokens) == ck.hash else {
+                for ck in [rollingCheckpoint, systemCheckpoint].compactMap({ $0 }) where ck.tokens < entries.count && ck.tokens > 0 {
+                    guard KVEntries.hash(entries, count: ck.tokens) == ck.hash, startPos[ck.tokens] == ck.positions || ck.positions == 0 else {
                         logger.warning("[llm.prefix] checkpoint hash mismatch tokens=\(ck.tokens): skipped")
                         continue
                     }
@@ -671,57 +703,90 @@ actor LlamaContext {
                     if faults.contains(.setDataFails) { wrote = 0 }   // test hook: llama_state_seq_set_data returned 0
                     #endif
                     let ok = wrote > 0
-                    if ok { mode = .checkpoint; reused = ck.tokens; break }
+                    if ok { mode = .checkpoint; reusedEntries = ck.tokens; break }
                     logger.warning("[llm.prefix] checkpoint restore failed tokens=\(ck.tokens): full re-prefill")
                 }
             }
         }
         if mode == .full { resetMemory(context) }
         prefixValid = true
+        let reused = KVEntries.cells(entries, count: reusedEntries)   // cells whose state was reused
 
-        // Boundaries to snapshot while prefilling (recurrent models only: elsewhere `seq_rm` serves).
-        var marks: [(pos: Int, rolling: Bool)] = []
+        // Boundaries (entry indices, always chunk boundaries) to snapshot while prefilling (recurrent models
+        // only: elsewhere `seq_rm` serves). Each hint is re-split into entries and must be a prefix of the prompt.
+        var marks: [(entry: Int, rolling: Bool)] = []
         if reuse, !supportsPrefixReuse {
             func boundary(_ t: String?) -> Int? {
                 guard let t, !t.isEmpty else { return nil }
-                let p = Self.tokenize(vocab, t, addSpecial: addSpecial)
-                guard !p.isEmpty, p.count < total, Array(tokensList[0..<p.count]) == p else { return nil }
+                let p: [KVEntry]
+                let k = MediaMarker.count(in: t)
+                if k == 0 {
+                    p = KVEntries.text(Self.tokenize(vocab, t, addSpecial: addSpecial))
+                } else {
+                    guard k <= images.count, let vision, let pc = try? vision.tokenize(text: t, addSpecial: addSpecial, images: Array(images[0..<k])) else { return nil }
+                    p = pc.entries
+                }
+                guard !p.isEmpty, p.count < entries.count, Array(entries[0..<p.count]) == p, !(p.last?.isImage ?? false) else { return nil }
                 return p.count
             }
             let sys = boundary(hints.systemText)
             let hist = boundary(hints.historyText)
-            if let sys, sys > reused { marks.append((sys, false)) }
-            if let hist, hist > reused, hist != sys { marks.append((hist, true)) }
-            marks.sort { $0.pos < $1.pos }
+            if let sys, sys > reusedEntries { marks.append((sys, false)) }
+            if let hist, hist > reusedEntries, hist != sys { marks.append((hist, true)) }
+            marks.sort { $0.entry < $1.entry }
         }
 
         let started = DispatchTime.now().uptimeNanoseconds
         var maxChunkMs = 0.0
         var chunks = 0
-        var pos = reused
+        var e = reusedEntries
+        var nPast = startPos[e]
         func stats(cancelled: Bool) -> PrefillStats {
             var st = finishPrefill(id: id, total: total, chunks: chunks, started: started, maxChunkMs: maxChunkMs, cancelled: cancelled, mode: mode, reused: reused)
             st.reused = reused
+            st.imageTokens = imageCells
             lastPrefix = st
             return st
         }
-        while pos < total {
+        while e < entries.count {
             if cancelState.isAborted || Task.isCancelled || id != generationID {
                 return stats(cancelled: true)
             }
-            var end = min(pos + chunkSize, total)
-            if let m = marks.first(where: { $0.pos > pos }), m.pos < end { end = m.pos }
-            llama_batch_clear(&batch)
-            for i in pos..<end {
-                let ok = llama_batch_add(&batch, capacity: batchCapacity, tokensList[i], Int32(i), [0], i == total - 1)
-                precondition(ok, "chunk exceeds batch capacity")  // chunkSize <= n_batch by construction
-            }
             let t0 = DispatchTime.now().uptimeNanoseconds
-            guard cancelState.enterDecode() else {
-                return stats(cancelled: true)
+            var rc: Int32
+            if case .image(let imageID, _, _) = entries[e] {
+                guard let vision, let chunk = promptChunks?.imageChunks[e] else { throw LlamaContextError.decodeFailed }
+                guard cancelState.enterDecode() else { return stats(cancelled: true) }
+                do {
+                    // Cached embeddings when this image was encoded ahead (V05) or earlier; encoded now otherwise.
+                    let r = try vision.decodeImage(chunk: chunk, id: imageID, lctx: context, nPast: nPast, nBatch: chunkSize)
+                    rc = r.rc
+                    nPast = r.rc == 0 ? r.newNPast : nPast
+                } catch {
+                    cancelState.exitDecode()
+                    prefixValid = false
+                    logger.error("[vision] image decode failed: \(error.localizedDescription)")
+                    throw LlamaContextError.decodeFailed
+                }
+                cancelState.exitDecode()
+                e += 1
+            } else {
+                var end = e
+                let limit = min(entries.count, e + chunkSize)
+                let markEnd = marks.first(where: { $0.entry > e })?.entry ?? Int.max
+                while end < limit, end < markEnd, !entries[end].isImage { end += 1 }
+                llama_batch_clear(&batch)
+                for i in e..<end {
+                    guard case .text(let tok) = entries[i] else { continue }
+                    let ok = llama_batch_add(&batch, capacity: batchCapacity, tok, Int32(nPast), [0], i == entries.count - 1)
+                    precondition(ok, "chunk exceeds batch capacity")  // chunkSize <= n_batch by construction
+                    nPast += 1
+                }
+                guard cancelState.enterDecode() else { return stats(cancelled: true) }
+                rc = llama_decode(context, batch)
+                cancelState.exitDecode()
+                e = end
             }
-            let rc = llama_decode(context, batch)
-            cancelState.exitDecode()
             maxChunkMs = max(maxChunkMs, Double(DispatchTime.now().uptimeNanoseconds - t0) / 1e6)
             chunks += 1
             if rc == 2 || (rc != 0 && cancelState.isAborted) {
@@ -733,23 +798,60 @@ actor LlamaContext {
                 logger.error("[llm.prefill] decode_failed rc=\(rc) chunk=\(chunks) tokens=\(total)")
                 throw LlamaContextError.decodeFailed
             }
-            pos = end
-            if let m = marks.first(where: { $0.pos == pos }) { snapshot(context, at: pos, rolling: m.rolling) }
+            if let m = marks.first(where: { $0.entry == e }) { snapshot(context, entries: entries, count: e, positions: nPast, rolling: m.rolling) }
         }
 
-        nCur = Int32(total)
-        kvTokens = tokensList
+        nCur = Int32(nPast)
+        kvEntries = entries
+        kvExtraCells = KVEntries.extraCells(entries)
         return stats(cancelled: false)
+    }
+
+    /// Encodes `image` now (pre-encoding, V05). Runs on this actor, so never during a generation step.
+    func encodeImage(_ image: VisionImage) throws -> EncodedImage {
+        guard let vision else { throw VisionError.notLoaded }
+        return try vision.encodeNow(image)
+    }
+
+    /// Prompt tokens each image takes (image tokens plus the begin/end tokens around it), by image id, for
+    /// fitting. Falls back to the `image_max_tokens` cap when an image cannot be measured.
+    func imageCosts(_ images: [VisionImage]) -> [UUID: Int] {
+        var out: [UUID: Int] = [:]
+        for img in images where out[img.id] == nil {
+            out[img.id] = ((try? vision?.measure(img))?.tokens ?? 256) + 2
+        }
+        return out
+    }
+
+    // MARK: Vision (V02)
+
+    /// The projector attached to this context (nil = text only).
+    private(set) var vision: VisionContext?
+
+    /// Loads the projector for this model and attaches it. Frees any projector already attached.
+    func attachVision(mmprojPath: String) throws -> VisionContext {
+        freeVision()
+        let v = try VisionContext.load(mmprojPath: mmprojPath, model: model, nThreads: loadReport.nThreadsBatch > 0 ? loadReport.nThreadsBatch : loadReport.nThreads)
+        v.owner = self
+        vision = v
+        return v
+    }
+
+    /// Frees the projector. Must run before the model is freed (the provider calls this before dropping the context).
+    func freeVision() {
+        vision?.free()
+        vision = nil
     }
 
     /// Clears the whole KV/recurrent memory (sequence 0) and forgets which tokens were resident.
     private func resetMemory(_ context: OpaquePointer) {
         if let memory = llama_get_memory(context) { llama_memory_clear(memory, false) }
-        kvTokens = []
+        kvEntries = []; kvExtraCells = 0
     }
 
-    /// Copies sequence 0's state after `pos` prompt tokens (the KV holds exactly `tokensList[0..<pos]` now).
-    private func snapshot(_ context: OpaquePointer, at pos: Int, rolling: Bool) {
+    /// Copies sequence 0's state after `count` prompt entries / `positions` positions (the KV holds exactly
+    /// `entries[0..<count]` now).
+    private func snapshot(_ context: OpaquePointer, entries: [KVEntry], count pos: Int, positions: Int, rolling: Bool) {
         let t0 = DispatchTime.now().uptimeNanoseconds
         let size = llama_state_seq_get_size(context, 0)
         guard size > 0 else { return }
@@ -759,7 +861,7 @@ actor LlamaContext {
             logger.warning("[llm.prefix] snapshot failed wrote=\(wrote) size=\(size)")
             return
         }
-        let ck = StateCheckpoint(tokens: pos, hash: StateCheckpoint.hash(tokensList, count: pos), data: data)
+        let ck = StateCheckpoint(tokens: pos, hash: KVEntries.hash(entries, count: pos), data: data, positions: positions)
         if rolling { rollingCheckpoint = ck } else { systemCheckpoint = ck }
         snapshotCount += 1
         let ms = Double(DispatchTime.now().uptimeNanoseconds - t0) / 1e6
@@ -780,8 +882,8 @@ actor LlamaContext {
     func setFaults(_ f: PrefixFaults) { faults = f }
     /// Flips one bit of every checkpoint's hash, as if the stored prefix no longer matched the prompt.
     func tamperCheckpointHashes() {
-        if let c = systemCheckpoint { systemCheckpoint = StateCheckpoint(tokens: c.tokens, hash: c.hash ^ 1, data: c.data) }
-        if let c = rollingCheckpoint { rollingCheckpoint = StateCheckpoint(tokens: c.tokens, hash: c.hash ^ 1, data: c.data) }
+        if let c = systemCheckpoint { systemCheckpoint = StateCheckpoint(tokens: c.tokens, hash: c.hash ^ 1, data: c.data, positions: c.positions) }
+        if let c = rollingCheckpoint { rollingCheckpoint = StateCheckpoint(tokens: c.tokens, hash: c.hash ^ 1, data: c.data, positions: c.positions) }
     }
     #endif
 
@@ -794,7 +896,7 @@ actor LlamaContext {
     /// Forces the next prefill to start from scratch without touching the snapshots (test/harness parity runs).
     func invalidateKV() {
         prefixValid = false
-        kvTokens = []
+        kvEntries = []; kvExtraCells = 0
     }
 
     private func finishPrefill(id: UInt64, total: Int, chunks: Int, started: UInt64, maxChunkMs: Double, cancelled: Bool, mode: PrefixMode, reused: Int) -> PrefillStats {
@@ -802,7 +904,7 @@ actor LlamaContext {
         if cancelled {
             isDone = true
             prefixValid = false
-            kvTokens = []
+            kvEntries = []; kvExtraCells = 0
             lastReason = .cancel
             logger.info("[llm.prefill] cancelled chunks=\(chunks) tokens=\(total) cancel_to_return_ms=\(String(format: "%.1f", cancelState.msSinceAbort)) max_chunk_ms=\(String(format: "%.1f", maxChunkMs))")
         } else {
@@ -870,7 +972,7 @@ actor LlamaContext {
             stop(.max)
             return nil
         }
-        if Int(nCur) >= Int(llama_n_ctx(context)) {
+        if Int(nCur) + kvExtraCells >= Int(llama_n_ctx(context)) {
             stop(.ctxFull)
             return nil
         }
@@ -911,7 +1013,7 @@ actor LlamaContext {
             }
             return nil
         }
-        kvTokens.append(newTokenId)
+        kvEntries.append(.text(newTokenId))
 
         return text
     }
@@ -924,7 +1026,7 @@ actor LlamaContext {
     func injectText(id: UInt64, _ text: String) -> Int {
         guard let context, id == generationID, !isDone else { return 0 }
         let toks = Self.tokenize(vocab, text, addSpecial: false)
-        guard !toks.isEmpty, toks.count <= batchCapacity, Int(nCur) + toks.count < Int(llama_n_ctx(context)) else { return 0 }
+        guard !toks.isEmpty, toks.count <= batchCapacity, Int(nCur) + kvExtraCells + toks.count < Int(llama_n_ctx(context)) else { return 0 }
         llama_batch_clear(&batch)
         for (i, t) in toks.enumerated() {
             llama_batch_add(&batch, capacity: batchCapacity, t, nCur + Int32(i), [0], i == toks.count - 1)
@@ -937,9 +1039,8 @@ actor LlamaContext {
             return 0
         }
         nCur += Int32(toks.count)
-        // Keep tokensList and the sampler history in step with the KV (prefix reuse / penalties).
-        tokensList.append(contentsOf: toks)
-        kvTokens.append(contentsOf: toks)
+        // Keep the resident entries and the sampler history in step with the KV (prefix reuse / penalties).
+        kvEntries.append(contentsOf: KVEntries.text(toks))
         if let sampling { for t in toks { llama_sampler_accept(sampling, t) } }
         return toks.count
     }
@@ -962,7 +1063,7 @@ actor LlamaContext {
     private func stop(_ reason: GenerationReason) {
         isDone = true
         lastReason = reason
-        if reason == .cancel || reason == .error { prefixValid = false; kvTokens = [] }
+        if reason == .cancel || reason == .error { prefixValid = false; kvEntries = []; kvExtraCells = 0 }
         if reason == .cancel {
             logger.info("[llm.gen] cancel_to_return_ms=\(String(format: "%.1f", cancelState.msSinceAbort)) tokens=\(nDecode)")
         }
@@ -989,7 +1090,7 @@ actor LlamaContext {
             llama_memory_clear(memory, false)
         }
         prefixValid = true
-        kvTokens = []
+        kvEntries = []; kvExtraCells = 0
         nCur = 0
         nDecode = 0
         isDone = true

@@ -1,0 +1,289 @@
+import Foundation
+import LlamaSwift
+
+private let logger = VLog.logger("vision")
+
+enum VisionError: LocalizedError {
+    case loadFailed(String)
+    case notLoaded
+    case tokenizeFailed(Int32)
+    case encodeFailed(Int32)
+    case noImageChunk
+
+    var errorDescription: String? {
+        switch self {
+        case .loadFailed(let p): return "Failed to load the vision projector \(p)"
+        case .notLoaded: return "The vision projector is not loaded"
+        case .tokenizeFailed(let rc): return "Image tokenization failed (rc=\(rc))"
+        case .encodeFailed(let rc): return "Image encoding failed (rc=\(rc))"
+        case .noImageChunk: return "Image tokenization produced no image chunk"
+        }
+    }
+}
+
+/// One image run through the vision encoder (spec 4H): the mtmd image chunk (a private copy), the encoder output
+/// copied out of mtmd's shared buffer into this object's own floats, and the token / position spans.
+/// `nPos < nTokens` on M-RoPE models (Qwen3.5): the prompt advances by `nPos`, the KV holds `nTokens` cells.
+final class EncodedImage: @unchecked Sendable {
+    let id: UUID
+    let chunk: OpaquePointer
+    let embd: [Float]
+    let nTokens: Int
+    let nPos: Int
+    init(id: UUID, chunk: OpaquePointer, embd: [Float], nTokens: Int, nPos: Int) {
+        self.id = id; self.chunk = chunk; self.embd = embd; self.nTokens = nTokens; self.nPos = nPos
+    }
+    deinit { mtmd_input_chunk_free(chunk) }
+}
+
+/// A prompt split into chunks by `mtmd_tokenize`: the `KVEntry` list the prefill walks and, for each image
+/// entry, the mtmd image chunk to decode. Owns the mtmd chunk list.
+final class PromptChunks: @unchecked Sendable {
+    let entries: [KVEntry]
+    let imageChunks: [Int: OpaquePointer]
+    private let chunks: OpaquePointer
+    fileprivate init(entries: [KVEntry], imageChunks: [Int: OpaquePointer], chunks: OpaquePointer) {
+        self.entries = entries; self.imageChunks = imageChunks; self.chunks = chunks
+    }
+    deinit { mtmd_input_chunks_free(chunks) }
+    var textTokens: Int { entries.reduce(0) { $0 + ($1.isImage ? 0 : 1) } }
+    var imageTokens: Int { entries.reduce(0) { $0 + ($1.isImage ? $1.cells : 0) } }
+}
+
+/// The libmtmd context for the loaded model's projector (spec 4H, V02). Owned by `LocalLlamaProvider`, attached
+/// to the `LlamaContext` actor that runs every encode and every image decode (never during a generation step).
+/// Loaded after the LLM and freed before it (`free()` runs before the model unloads).
+final class VisionContext: @unchecked Sendable {
+    /// Encoded images kept for pre-encoding (V05) and re-use across turns.
+    static let cacheLimit = 32
+
+    let mmprojPath: String
+    let marker: String
+    let useGPU: Bool
+    let nThreads: Int
+    private(set) var loadMs = 0.0
+    private(set) var loadFootprintDeltaMB = 0.0
+    private(set) var lastEncodeMs = 0.0
+    private(set) var lastEncodeTokens = 0
+    private(set) var lastEncodeFootprintDeltaMB = 0.0
+    private(set) var encodeCount = 0
+    /// `phys_footprint` growth across the first encode: the encoder compute buffer (V01's fit constant).
+    private(set) var firstEncodeFootprintDeltaMB: Double?
+
+    /// The `LlamaContext` actor encodes and decodes run on (set when the context attaches this one).
+    weak var owner: LlamaContext?
+    private let lock = NSLock()
+    private var mtmd: OpaquePointer?
+    private let nEmbd: Int
+    private var cache: [String: EncodedImage] = [:]
+    private var order: [String] = []
+    private var sizes: [String: (tokens: Int, pos: Int)] = [:]
+
+    private init(mtmd: OpaquePointer, path: String, marker: String, useGPU: Bool, nThreads: Int, nEmbd: Int) {
+        self.mtmd = mtmd; self.mmprojPath = path; self.marker = marker; self.useGPU = useGPU
+        self.nThreads = nThreads; self.nEmbd = nEmbd
+    }
+
+    deinit { free() }
+
+    var isLoaded: Bool { lock.lock(); defer { lock.unlock() }; return mtmd != nil }
+
+    /// Loads `mmprojPath` against the text `model`. `warmup` stays off: clip.cpp's Qwen-VL warmup ignores
+    /// `image_max_tokens` and sizes its graph for a 1472 px image (out of memory on a 6 GB phone).
+    static func load(mmprojPath: String, model: OpaquePointer, nThreads: Int, marker: String = MediaMarker.current) throws -> VisionContext {
+        let t0 = CFAbsoluteTimeGetCurrent()
+        let before = MemoryBudget.footprint()
+        var p = mtmd_context_params_default()
+        #if targetEnvironment(simulator)
+        p.use_gpu = false
+        #else
+        p.use_gpu = true
+        #endif
+        p.print_timings = false
+        p.n_threads = Int32(max(1, nThreads))
+        p.warmup = false
+        p.image_max_tokens = 256
+        let useGPU = p.use_gpu
+        let ctx: OpaquePointer? = marker.withCString { m in
+            p.media_marker = m
+            return mtmd_init_from_file(mmprojPath, model, p)
+        }
+        guard let ctx else {
+            logger.error("[vision] load failed path=\((mmprojPath as NSString).lastPathComponent)")
+            throw VisionError.loadFailed((mmprojPath as NSString).lastPathComponent)
+        }
+        guard mtmd_support_vision(ctx) else {
+            mtmd_free(ctx)
+            logger.error("[vision] load failed: projector has no vision input path=\((mmprojPath as NSString).lastPathComponent)")
+            throw VisionError.loadFailed((mmprojPath as NSString).lastPathComponent)
+        }
+        let v = VisionContext(mtmd: ctx, path: mmprojPath, marker: marker, useGPU: useGPU, nThreads: nThreads,
+                              nEmbd: Int(llama_model_n_embd_inp(model)))
+        v.loadMs = (CFAbsoluteTimeGetCurrent() - t0) * 1000
+        let after = MemoryBudget.footprint()
+        v.loadFootprintDeltaMB = after > before ? MemoryBudget.mb(after - before) : 0
+        logger.info("[vision] load ms=\(String(format: "%.0f", v.loadMs)) footprint_delta_mb=\(v.loadFootprintDeltaMB) gpu=\(useGPU) mrope=\(mtmd_decode_use_mrope(ctx)) path=\((mmprojPath as NSString).lastPathComponent)")
+        return v
+    }
+
+    /// Frees the mtmd context (and the cached chunks). Idempotent; waits for an encode in flight.
+    func free() {
+        lock.lock()
+        let ctx = mtmd
+        mtmd = nil
+        cache = [:]; order = []; sizes = [:]
+        lock.unlock()
+        if let ctx { mtmd_free(ctx); logger.info("[vision] freed") }
+    }
+
+    // MARK: Tokenizing
+
+    /// Splits `text` (with one marker per image, in order) into text and image chunks. `addSpecial` adds BOS
+    /// where the vocabulary wants one. Throws when the marker count and image count differ.
+    func tokenize(text: String, addSpecial: Bool, images: [VisionImage]) throws -> PromptChunks {
+        lock.lock(); defer { lock.unlock() }
+        guard let ctx = mtmd else { throw VisionError.notLoaded }
+        return try tokenizeLocked(ctx, text: text, addSpecial: addSpecial, images: images)
+    }
+
+    private func tokenizeLocked(_ ctx: OpaquePointer, text: String, addSpecial: Bool, images: [VisionImage]) throws -> PromptChunks {
+        var bitmaps: [OpaquePointer?] = []
+        defer { for b in bitmaps { if let b { mtmd_bitmap_free(b) } } }
+        for img in images {
+            let b: OpaquePointer? = img.rgb.withUnsafeBytes { raw in
+                mtmd_bitmap_init(UInt32(img.width), UInt32(img.height), raw.bindMemory(to: UInt8.self).baseAddress)
+            }
+            guard let b else { throw VisionError.tokenizeFailed(-1) }
+            img.id.uuidString.withCString { mtmd_bitmap_set_id(b, $0) }
+            bitmaps.append(b)
+        }
+        guard let out = mtmd_input_chunks_init() else { throw VisionError.tokenizeFailed(-2) }
+        let rc: Int32 = text.withCString { cs in
+            var input = mtmd_input_text(text: cs, text_len: strlen(cs), add_special: addSpecial, parse_special: true)
+            return bitmaps.withUnsafeMutableBufferPointer { bp in
+                mtmd_tokenize(ctx, out, &input, bp.baseAddress, bp.count)
+            }
+        }
+        guard rc == 0 else {
+            mtmd_input_chunks_free(out)
+            logger.error("[vision] tokenize failed rc=\(rc) images=\(images.count) markers=\(MediaMarker.count(in: text))")
+            throw VisionError.tokenizeFailed(rc)
+        }
+        var entries: [KVEntry] = []
+        var imageChunks: [Int: OpaquePointer] = [:]
+        for i in 0..<mtmd_input_chunks_size(out) {
+            guard let chunk = mtmd_input_chunks_get(out, i) else { continue }
+            switch mtmd_input_chunk_get_type(chunk) {
+            case MTMD_INPUT_CHUNK_TYPE_TEXT:
+                var n = 0
+                if let toks = mtmd_input_chunk_get_tokens_text(chunk, &n) {
+                    for j in 0..<n { entries.append(.text(toks[j])) }
+                }
+            case MTMD_INPUT_CHUNK_TYPE_IMAGE:
+                let id = mtmd_input_chunk_get_id(chunk).map { String(cString: $0) } ?? ""
+                imageChunks[entries.count] = chunk
+                entries.append(.image(id: id, tokens: Int(mtmd_input_chunk_get_n_tokens(chunk)), pos: Int(mtmd_input_chunk_get_n_pos(chunk))))
+            default:
+                mtmd_input_chunks_free(out)
+                throw VisionError.tokenizeFailed(-3)
+            }
+        }
+        return PromptChunks(entries: entries, imageChunks: imageChunks, chunks: out)
+    }
+
+    /// Image tokens and positions `image` takes, without encoding it (fitting). Cached per image id.
+    func measure(_ image: VisionImage) throws -> (tokens: Int, pos: Int) {
+        lock.lock(); defer { lock.unlock() }
+        if let e = cache[image.id.uuidString] { return (e.nTokens, e.nPos) }
+        if let s = sizes[image.id.uuidString] { return s }
+        guard let ctx = mtmd else { throw VisionError.notLoaded }
+        let pc = try tokenizeLocked(ctx, text: marker, addSpecial: false, images: [image])
+        guard let (_, e) = pc.entries.enumerated().first(where: { $0.element.isImage }), case .image(_, let t, let p) = e else { throw VisionError.noImageChunk }
+        sizes[image.id.uuidString] = (t, p)
+        return (t, p)
+    }
+
+    // MARK: Encoding
+
+    /// The encoded image for `id` when already encoded.
+    func cached(_ id: String) -> EncodedImage? {
+        lock.lock(); defer { lock.unlock() }
+        return cache[id]
+    }
+
+    /// Encodes `image` (a no-op returning the cached result when it was encoded before). Runs on the
+    /// `LlamaContext` actor that owns this context, so it never interleaves with a generation step.
+    func encode(_ image: VisionImage) async throws -> EncodedImage {
+        if let c = cached(image.id.uuidString) { return c }
+        guard let llama = owner else { throw VisionError.notLoaded }
+        return try await llama.encodeImage(image)
+    }
+
+    /// Synchronous encode; callers hold the `LlamaContext` actor.
+    func encodeNow(_ image: VisionImage) throws -> EncodedImage {
+        if let c = cached(image.id.uuidString) { return c }
+        let pc: PromptChunks = try {
+            lock.lock(); defer { lock.unlock() }
+            guard let ctx = mtmd else { throw VisionError.notLoaded }
+            return try tokenizeLocked(ctx, text: marker, addSpecial: false, images: [image])
+        }()
+        guard let (idx, _) = pc.entries.enumerated().first(where: { $0.element.isImage }), let chunk = pc.imageChunks[idx] else { throw VisionError.noImageChunk }
+        return try encodeChunk(chunk, id: image.id.uuidString)
+    }
+
+    /// Runs the vision encoder on an image chunk and keeps the result (embeddings copied at once: mtmd reuses
+    /// one output buffer for every encode).
+    func encodeChunk(_ chunk: OpaquePointer, id: String) throws -> EncodedImage {
+        lock.lock(); defer { lock.unlock() }
+        if let c = cache[id] { return c }
+        guard let ctx = mtmd else { throw VisionError.notLoaded }
+        let t0 = CFAbsoluteTimeGetCurrent()
+        let before = MemoryBudget.footprint()
+        guard let copy = mtmd_input_chunk_copy(chunk) else { throw VisionError.noImageChunk }
+        let rc = mtmd_encode_chunk(ctx, copy)
+        guard rc == 0, let out = mtmd_get_output_embd(ctx) else {
+            mtmd_input_chunk_free(copy)
+            logger.error("[vision] encode failed rc=\(rc)")
+            throw VisionError.encodeFailed(rc)
+        }
+        let nTokens = Int(mtmd_input_chunk_get_n_tokens(copy))
+        let nPos = Int(mtmd_input_chunk_get_n_pos(copy))
+        let embd = Array(UnsafeBufferPointer(start: out, count: nTokens * nEmbd))
+        let uuid = UUID(uuidString: id) ?? UUID()
+        let e = EncodedImage(id: uuid, chunk: copy, embd: embd, nTokens: nTokens, nPos: nPos)
+        let ms = (CFAbsoluteTimeGetCurrent() - t0) * 1000
+        let after = MemoryBudget.footprint()
+        let delta = after > before ? MemoryBudget.mb(after - before) : 0
+        lastEncodeMs = ms; lastEncodeTokens = nTokens; lastEncodeFootprintDeltaMB = delta; encodeCount += 1
+        if firstEncodeFootprintDeltaMB == nil { firstEncodeFootprintDeltaMB = delta }
+        logger.info("[vision] encode ms=\(String(format: "%.0f", ms)) tokens=\(nTokens) pos=\(nPos) footprint_delta_mb=\(delta)")
+        cache[id] = e
+        order.append(id)
+        while order.count > Self.cacheLimit { cache[order.removeFirst()] = nil }
+        return e
+    }
+
+    /// Drops every cached encoding (memory warning).
+    func dropCache() {
+        lock.lock(); cache = [:]; order = []; lock.unlock()
+    }
+
+    // MARK: Decoding (callers hold the LlamaContext actor)
+
+    var decodesWithMRoPE: Bool { lock.lock(); defer { lock.unlock() }; return mtmd.map { mtmd_decode_use_mrope($0) } ?? false }
+
+    /// Decodes `chunk` (an image chunk from `tokenize`) into `lctx` at `nPast` using the cached embeddings,
+    /// encoding first when there are none. Returns the new `nPast`.
+    func decodeImage(chunk: OpaquePointer, id: String, lctx: OpaquePointer, nPast: Int, nBatch: Int) throws -> (newNPast: Int, encodedNow: Bool, rc: Int32) {
+        let had = cached(id) != nil
+        let enc = try encodeChunk(chunk, id: id)
+        lock.lock(); defer { lock.unlock() }
+        guard let ctx = mtmd else { throw VisionError.notLoaded }
+        var newPast: llama_pos = 0
+        // The helper only reads the embeddings; no copy.
+        let rc = enc.embd.withUnsafeBufferPointer { b in
+            mtmd_helper_decode_image_chunk(ctx, lctx, chunk, UnsafeMutablePointer(mutating: b.baseAddress), llama_pos(nPast), 0, Int32(nBatch), &newPast, nil, nil)
+        }
+        return (Int(newPast), !had, rc)
+    }
+}

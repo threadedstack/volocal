@@ -15,6 +15,8 @@ enum PromptFitter {
         var head: String   // e.g. "<|im_start|>user\n"
         var body: String
         var tail: String   // e.g. "<|im_end|>\n"
+        /// Tokens of the images this turn carries (V02); 0 for a text turn or once the images were collapsed.
+        var imageTokens = 0
         var text: String { head + body + tail }
     }
 
@@ -24,6 +26,8 @@ enum PromptFitter {
         var protectedSuffix: String
         var systemTail: String
         var turns: [Turn]            // oldest ... newest
+        /// Index of the newest turn carrying images: turns before it are dropped first, its images last.
+        var protectedFrom: Int? = nil
         var generationPrefix: String // e.g. "<|im_start|>assistant\n"
     }
 
@@ -34,6 +38,8 @@ enum PromptFitter {
         var personaTruncated: Bool
         var newestTurnTruncated: Bool
         var suffixTruncated = false
+        /// The images of the kept turns did not fit and were collapsed to text (`turns[i].imageTokens == 0`).
+        var imagesCollapsed = false
         /// What survived fitting, so a template can re-render the final prompt (A04): the (possibly cut)
         /// persona and suffix, and the kept turns (oldest dropped, newest possibly cut).
         var persona = ""
@@ -52,7 +58,8 @@ enum PromptFitter {
 
         // Reserve room for the newest turn (at most half the budget) before sizing the system prompt.
         let prefixTokens = count(input.generationPrefix)
-        let newestTokens = turns.last.map { count($0.text) } ?? 0
+        func cost(_ t: Turn) -> Int { count(t.text) + t.imageTokens }
+        let newestTokens = turns.last.map(cost) ?? 0
         let reserve = min(newestTokens + prefixTokens, budget / 2)
         let systemAllowed = max(budget - reserve, budget / 2)
 
@@ -86,11 +93,25 @@ enum PromptFitter {
         let systemTokens = count(systemText)
 
         // Drop oldest turns until everything fits; keep at least the newest.
-        var tokens = turns.map { count($0.text) }
+        var tokens = turns.map(cost)
         var dropped = 0
         func total() -> Int { systemTokens + tokens.reduce(0, +) + prefixTokens }
-        while turns.count > 1 && total() > budget {
-            turns.removeFirst(); tokens.removeFirst(); dropped += 1
+        func dropOldest(upTo limit: Int) {
+            while turns.count > 1 && total() > budget && dropped < limit {
+                turns.removeFirst(); tokens.removeFirst(); dropped += 1
+            }
+        }
+        dropOldest(upTo: input.protectedFrom ?? Int.max)
+        var imagesCollapsed = false
+        if total() > budget, turns.contains(where: { $0.imageTokens > 0 }) {
+            // Only the protected image turn (and newer) is left and still too big: its images become text.
+            for i in turns.indices where turns[i].imageTokens > 0 {
+                turns[i].imageTokens = 0
+                turns[i].body = "(camera image) " + turns[i].body
+                tokens[i] = cost(turns[i])
+            }
+            imagesCollapsed = true
+            dropOldest(upTo: Int.max)
         }
 
         // Newest turn still too big: keep the tail of its body.
@@ -104,13 +125,13 @@ enum PromptFitter {
             }
             last.body = String(chars[(chars.count - lo)...])
             turns[turns.count - 1] = last
-            tokens[tokens.count - 1] = count(last.text)
+            tokens[tokens.count - 1] = cost(last)
             newestTruncated = true
         }
 
         let prompt = systemText + turns.map(\.text).joined() + input.generationPrefix
         return Output(prompt: prompt, tokens: total(), droppedTurns: dropped,
                       personaTruncated: personaTruncated, newestTurnTruncated: newestTruncated,
-                      suffixTruncated: suffixTruncated, persona: persona, suffix: suffix, turns: turns)
+                      suffixTruncated: suffixTruncated, imagesCollapsed: imagesCollapsed, persona: persona, suffix: suffix, turns: turns)
     }
 }

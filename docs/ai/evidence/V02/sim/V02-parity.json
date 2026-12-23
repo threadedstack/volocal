@@ -1,0 +1,58 @@
+{
+  "cmd" : "vision_parity",
+  "endMs" : 214104930.722083,
+  "id" : "c179798549121057",
+  "launch" : "20261222-172144-da4a",
+  "ok" : true,
+  "result" : {
+    "full" : [
+      {
+        "answer" : "Red",
+        "imageTokens" : 256,
+        "mode" : "full",
+        "prefillMs" : 25206.606833000002,
+        "prompt" : "What color is it?",
+        "reason" : "eog",
+        "reused" : 0,
+        "tokens" : 296
+      },
+      {
+        "answer" : "Circle",
+        "imageTokens" : 256,
+        "mode" : "full",
+        "prefillMs" : 27334.607959000001,
+        "prompt" : "And what shape?",
+        "reason" : "eog",
+        "reused" : 0,
+        "tokens" : 311
+      }
+    ],
+    "identical" : true,
+    "recurrent" : true,
+    "reuse" : [
+      {
+        "answer" : "Red",
+        "imageTokens" : 256,
+        "mode" : "full",
+        "prefillMs" : 28016.076249999998,
+        "prompt" : "What color is it?",
+        "reason" : "eog",
+        "reused" : 0,
+        "tokens" : 296
+      },
+      {
+        "answer" : "Circle",
+        "imageTokens" : 256,
+        "mode" : "checkpoint",
+        "prefillMs" : 2611.9806250000001,
+        "prompt" : "And what shape?",
+        "reason" : "eog",
+        "reused" : 282,
+        "tokens" : 311
+      }
+    ],
+    "turn2Mode" : "checkpoint",
+    "turn2Reused" : 282
+  },
+  "startMs" : 214020945.34975001
+}

@@ -207,6 +207,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private func releaseForSwap() async {
         guard llamaContext != nil else { return }
         stopGeneration()
+        dropVision()
         llamaContext = nil
         ggufMeta = nil
         templateSelection = nil
@@ -251,6 +252,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         // MainActor.
         let meta = try await Task.detached { try GGUFInfoStore.shared.metadata(path: path, trusted: trusted) }.value
         // Validated first: a bad file must not cost the user the model that is already loaded.
+        if !isReload { visionPath = nil }   // a projector belongs to its model
         if llamaContext != nil { swapCount += 1 }
         await releaseForSwap()
         // Last request wins: a newer load/unload issued while this one waited supersedes it.
@@ -397,6 +399,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     func unloadModel() {
         loadGeneration += 1
         stopGeneration()
+        visionPath = nil
+        dropVision()
         llamaContext = nil
         historyStart = 0; historyAnchor = nil
         ggufMeta = nil
@@ -409,6 +413,64 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
 
     /// The loaded context (tests and later items that need direct access).
     var context: LlamaContext? { llamaContext }
+
+    // MARK: Vision (V02)
+
+    /// The libmtmd context for the loaded model's projector; nil = text only. Loaded after the LLM and freed
+    /// before it unloads (swap, background park, rebuild, memory warning).
+    private(set) var vision: VisionContext?
+    /// The projector the caller asked for (kept across a background park and a memory-warning drop so it can be
+    /// re-attached); nil after a model swap, a different model's projector is no use.
+    private(set) var visionPath: String?
+    private(set) var visionDroppedByWarning = false
+    var isVisionLoaded: Bool { vision?.isLoaded == true }
+
+    /// Loads the projector at `mmprojPath` for the loaded model (V01 supplies the path). Replaces any projector
+    /// already attached.
+    func loadVision(mmprojPath: String) async throws {
+        guard let ctx = llamaContext else { throw VisionError.notLoaded }
+        vision = nil
+        let v = try await ctx.attachVision(mmprojPath: mmprojPath)
+        guard llamaContext === ctx else { v.free(); throw CancellationError() }   // the model was swapped meanwhile
+        vision = v
+        visionPath = mmprojPath
+        visionDroppedByWarning = false
+    }
+
+    /// Frees the projector and forgets it.
+    func unloadVision() async {
+        visionPath = nil
+        dropVision()
+        await llamaContext?.freeVision()
+    }
+
+    /// Re-attaches the remembered projector when it was dropped (memory warning); true when vision is ready.
+    @discardableResult
+    func ensureVision() async -> Bool {
+        if isVisionLoaded { return true }
+        guard let p = visionPath, llamaContext != nil else { return false }
+        do { try await loadVision(mmprojPath: p); return true } catch {
+            logger.error("[vision] reload failed: \(error.localizedDescription)")
+            return false
+        }
+    }
+
+    /// Frees the mtmd context now (synchronous; the remembered path stays for `ensureVision`).
+    private func dropVision() {
+        vision?.free()
+        vision = nil
+    }
+
+    /// n_ctx for a vision session (2048 on request, 4096 for continuous frames): reloads the model at that size
+    /// and re-attaches the projector. V05 wires it to the camera mode.
+    func setVisionContinuous(_ continuous: Bool) async throws {
+        let want = ContextInitParams.nCtx(forVisionContinuous: continuous)
+        guard let path = loadedPath, var o = lastRequestedOptions, o.params.nCtx != want else { return }
+        o.params.nCtx = want
+        let projector = visionPath
+        try await loadModel(path: path, options: o, isReload: true)
+        if let projector { try await loadVision(mmprojPath: projector) }
+    }
 
     // MARK: - Lifecycle (R2: backgrounding while generating)
 
@@ -441,6 +503,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let task = Task { @MainActor in
             let t0 = CFAbsoluteTimeGetCurrent()
             logger.warning("[llm.local] rebuild after decode failure path=\((path as NSString).lastPathComponent)")
+            self.dropVision()
             self.llamaContext = nil           // frees the weights before the new context exists
             try? await Task.sleep(for: .milliseconds(150))
             do {
@@ -449,6 +512,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 self.llamaContext = created
                 self.prefixTurns = []
                 self.rebuildCount += 1
+                if self.visionPath != nil { await self.ensureVision() }
                 logger.info("[llm.local] rebuild ok ms=\(String(format: "%.0f", (CFAbsoluteTimeGetCurrent() - t0) * 1000)) count=\(self.rebuildCount)")
             } catch {
                 self.error = "Model rebuild failed: \(error.localizedDescription)"
@@ -473,6 +537,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let freed = ctx.modelSizeBytes
         let ckMB = MemoryBudget.mb(MemoryBudget.llmCheckpointBytes)
         stopGeneration()
+        dropVision()   // the projector first: it points at the model about to be freed
         llamaContext = nil
         prefixTurns = []
         historyStart = 0; historyAnchor = nil
@@ -503,6 +568,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             do {
                 try await loadModel(path: path, options: opts, isReload: true)
                 parkedForBackground = false
+                if visionPath != nil { await ensureVision() }
                 lastReloadMs = (CFAbsoluteTimeGetCurrent() - t0) * 1000
                 reloadCount += 1
                 onResidency?(.resident)
@@ -524,6 +590,11 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let dropped = MemoryBudget.llmCheckpointBytes
         lastWarningDroppedMB = MemoryBudget.mb(dropped)
         if let ctx = llamaContext { Task { await ctx.discardCheckpoints() } }
+        if isVisionLoaded {   // the projector is the largest thing that can be rebuilt on demand (`ensureVision`)
+            logger.warning("[vision] memory warning: projector freed")
+            dropVision()
+            visionDroppedByWarning = true
+        }
         MemoryBudget.llmCheckpointBytes = 0
         logger.warning("[mem] warning footprint_mb=\(MemoryBudget.mb(MemoryBudget.footprint())) available_mb=\(MemoryBudget.mb(MemoryBudget.available())) dropped_checkpoint_mb=\(lastWarningDroppedMB) n_ctx=\(nCtx) next_load_n_ctx_cap=\(cap)")
     }
@@ -690,14 +761,26 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             personaText = first.content
             conversation.removeFirst()
         }
+        // Images (V02): only the newest image set stays an image; with no projector they become text.
+        if conversation.contains(where: { !$0.images.isEmpty }) {
+            if await ensureVision() {
+                conversation = ImageHistory.collapseOlder(conversation)
+            } else {
+                logger.warning("[vision] no projector loaded: images in this turn are dropped")
+                conversation = ImageHistory.collapseAll(conversation)
+            }
+        }
+        let imageCosts = await ctx.imageCosts(conversation.flatMap(\.images))
+        func imageTokens(_ m: ChatMessage) -> Int { m.images.reduce(0) { $0 + (imageCosts[$1.id] ?? 258) } }
         var counts: [Int] = []
-        for m in conversation { counts.append(await ctx.tokenCount(m.content)) }
+        for m in conversation { counts.append(await ctx.tokenCount(m.content) + imageTokens(m)) }
         var hint = 0
         if historyStart > 0, historyStart < conversation.count,
            historyAnchor == "\(conversation[historyStart].role)|\(conversation[historyStart].content)" {
             hint = historyStart
         }
-        let windowStart = HistoryWindow.start(roles: conversation.map(\.role), tokens: counts, config: historyWindow, startHint: hint)
+        let windowStart = HistoryWindow.start(roles: conversation.map(\.role), tokens: counts, config: historyWindow, startHint: hint,
+                                              protectFrom: ImageHistory.newestImageIndex(conversation))
         historyStart = windowStart
         historyAnchor = windowStart < conversation.count ? "\(conversation[windowStart].role)|\(conversation[windowStart].content)" : nil
         let chat = Array(conversation[windowStart...])
@@ -707,13 +790,17 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
         let prefixTokens = prefix == nil ? 0 : await ctx.tokenCount(prefix ?? "")
         let fit = await ctx.fitPrompt(
-            template.fitInput(persona: personaText, protectedSuffix: protectedSuffix, history: chat, thinking: thinking),
+            template.fitInput(persona: personaText, protectedSuffix: protectedSuffix, history: chat, thinking: thinking,
+                               imageTokens: { imageCosts[$0.id] ?? 258 }),
             maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0) + prefixTokens)
-        let keptRoles = chat.suffix(fit.turns.count).map(\.role)
+        let keptMessages = Array(chat.suffix(fit.turns.count))
         var rendered: [ChatMessage] = [ChatMessage(role: .system, content: fit.persona + fit.suffix)]
         for (i, t) in fit.turns.enumerated() {
-            rendered.append(ChatMessage(role: i < keptRoles.count ? keptRoles[i] : .user, content: t.body))
+            // Images stay on their turn unless the fitter collapsed them to text.
+            let imgs = i < keptMessages.count && t.imageTokens > 0 ? keptMessages[i].images : []
+            rendered.append(ChatMessage(role: i < keptMessages.count ? keptMessages[i].role : .user, content: t.body, images: imgs))
         }
+        let promptImages = rendered.flatMap(\.images)
         var prompt = template.render(rendered, addGenerationPrompt: true, thinking: thinking)
         // M03: force the first mood tag. The assistant turn is opened with `[mood:` (R3-21 sentinel cut, after the
         // empty-think block where the template has one) and the model continues it. Thinking ON skips it (the
@@ -766,7 +853,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             // The context clears the KV, seeds a fresh sampler and re-arms the abort flag for this turn.
             // The context cap covers the answer AND the reasoning allowance; `budget` enforces each part.
             await ctx.setThreadOverride(threadOverride ?? (speechYield != nil ? Self.speechThreadCap(for: ctx.loadReport) : nil))
-            let stats = try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints)
+            let stats = try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints, images: promptImages)
             lastPrefix = stats
             turnPrefix = stats
             if prefillOnly, !stats.cancelled {

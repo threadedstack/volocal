@@ -532,6 +532,9 @@ final class VoicePipeline: ObservableObject {
         return true
     }
 
+    /// Images the next user turn carries (spec 4H); consumed by `handleUtterance`.
+    var pendingImages: [VisionImage] = []
+
     /// `fromASR`: a real end-of-utterance. The echo guard (R3-10) may drop it; injected text bypasses it.
     private func handleUtterance(_ rawText: String, fromASR: Bool = false) {
         var text = rawText
@@ -575,7 +578,9 @@ final class VoicePipeline: ObservableObject {
         guard tracker.phase == .listening else { return }
 
         // An interrupted turn leaves its user message dangling: merge instead of stacking user messages.
-        conversationHistory.appendUserMessage(text)
+        // Images attached for this turn (harness `attach_image`; camera modes, V04/V05) ride on the user message.
+        conversationHistory.appendUserMessage(text, images: pendingImages)
+        pendingImages = []
         currentTranscript = text
 
         // Forward partial transcript

@@ -45,6 +45,9 @@ struct ContextInitParams: Codable, Equatable, Sendable {
     }
 
     static let nCtxSteps = [1024, 2048, 4096]
+    /// n_ctx for a vision session (spec 4H): 2048 for on-request images (one image set per turn), 4096 when
+    /// continuous frames are on (up to 4 frames at 256 px plus the history). Both are `nCtxSteps` entries.
+    static func nCtx(forVisionContinuous continuous: Bool) -> Int { continuous ? 4096 : 2048 }
 
     /// 128 for very large vocabularies (Qwen3.5 ~248k: the logit reserve is ~254 MB at 256, ~508 MB at 512), else 256.
     static func defaultNUBatch(vocabSize: Int) -> Int { vocabSize > 150_000 ? 128 : 256 }
