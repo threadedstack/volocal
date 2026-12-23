@@ -15,7 +15,7 @@ enum HarnessCommandsCamera {
                 "permission": cam.permission.rawValue, "running": cam.isRunning, "shouldRun": cam.shouldRun,
                 "mode": cam.mode.rawValue, "position": cam.position.rawValue, "intervalMs": store.camera.intervalMs,
                 "framesPerSec": (cam.framesPerSec * 10).rounded() / 10, "framesProduced": cam.framesProduced,
-                "deliveringFrames": cam.isDeliveringFrames,
+                "deliveringFrames": cam.isDeliveringFrames, "forced": cam.forceRun, "blocker": cam.visionBlocker() ?? NSNull(),
                 "source": cam.fixtureNames == nil ? "sensor" : "files",
             ]
             if let s = cam.sensorSize { d["sensorSize"] = [s.width, s.height] }
@@ -25,9 +25,10 @@ enum HarnessCommandsCamera {
             return d
         }
 
-        // camera {mode?: off|onRequest|continuous, position?: front|back, intervalMs?: 50...5000}: sets Settings > Camera
-        // and waits until the session matches. It never asks for permission: use `camera_permission {request:true}`.
+        // camera {force?: Bool, mode?: off|onRequest|continuous, position?: front|back, intervalMs?: 50...5000}: sets Settings > Camera
+        // and waits until the session matches. `force` runs the sensor although the vision gate blocks (until V04 installs it). It never asks for permission: use `camera_permission {request:true}`.
         h.register("camera") { args in
+            if let f = args["force"] as? Bool { cam.forceRun = f }
             for (arg, key) in [("mode", "camera.mode"), ("position", "camera.position"), ("intervalMs", "camera.intervalMs")] {
                 if let v = args[arg] { try store.set(key: key, value: v) }
             }

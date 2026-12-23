@@ -83,6 +83,13 @@ final class CameraSettingsTests: XCTestCase {
         XCTAssertNil(cam.newestFrame(maxSide: 512), "no sensor frame before the camera runs")
     }
 
+    func testDefaultGateKeepsTheCameraOffUntilVisionInstallsIt() {
+        let (s, _) = store()
+        let cam = CameraService(settings: s, observeSystem: false)
+        XCTAssertNotNil(cam.visionBlocker(), "no vision gate yet: the model is treated as unable to see")
+        XCTAssertNotNil(CameraAvailability.reason(for: .onRequest, permission: .authorized, visionBlocker: cam.visionBlocker()))
+    }
+
     func testRotationAngles() {
         XCTAssertEqual(CameraService.rotationAngle(for: .portrait), 90)
         XCTAssertEqual(CameraService.rotationAngle(for: .portraitUpsideDown), 270)

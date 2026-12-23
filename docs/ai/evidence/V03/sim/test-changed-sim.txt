@@ -1,0 +1,88 @@
+TESTS (sim): running 46 changed suite(s) on the Simulator: AudibleHookTests BargeGateTests BlendTests BrainSettingsTests CameraSettingsTests ChatTemplatesTests DownloaderTests ExtrasTests FaceControllerTests FaceHomeTests FaceLayoutTests FaceRenderTests FaceSettingsTests FallbackTests GGUFTemplateTests GGUFValidatorTests HFClientTests HarnessSmokeTests HarnessTests LocalModelStoreTests MemoryEstimatorTests ModelCatalogTests ModelResolverTests ModelSentinelTests ModelSwapTests MoodExpressionTests MoodGalleryTests MoodTagParserTests NetworkGateTests OutputLevelTests PhaseTraceTests PromptFitterTests RemoteDiagnosticsTests RemoteProviderTests RemoteSettingsTests RemoteVisionTests SSEParserTests SegmentTimingTests SettingsShellTests SpeechPriorityTests StageDirectionTests ThermalGovernorTests UIRegistryCompletenessTests UtteranceEndpointerTests VoiceSettingsTests X05MatrixTests
+lint-logging OK
+scan-controls OK: 84 controls, all declared (drawer.mic, drawer.transcript, drawer.metrics, drawer.reset, drawer.settings, drawer.model.retry, face.toggleDrawer, model.retry, onboarding.download, onboarding.retry.\(type.rawValue), brain.back, brain.mode.\(BrainSettingsModel.modeID(m)), brain.models.open, brain.nctx.\(n), camera.interval, camera.permission.allow, camera.permission.openSettings, camera.mode.\(m.rawValue), camera.position.\(p.rawValue), face.overlay.transcript, face.overlay.metrics, face.accentHex, settings.face.openGallery, face.idleMotion, face.accent.\(p.id), face.orientation.\(o.rawValue), face.sleep.\(o.id), hf.search, hf.search.go, hf.repo.\(ModelRecord.uiID(m.id)), hf.more, hf.repo.close, hf.download.\(ModelRecord.uiID(f.path)), brain.hf.open, model.select.\(r.uiID), model.delete.\(r.uiID), model.swipe.\(r.uiID), model.download.\(ModelRecord.uiID(e.id)), models.import.sha256, models.import.pick, models.import.cancel, download.resume.\(ModelRecord.uiID(it.id)), download.pause.\(ModelRecord.uiID(it.id)), download.cancel.\(ModelRecord.uiID(it.id)), gallery.playAll, gallery.done, gallery.intensity.\(n), gallery.tile.\(mood.rawValue), persona.save, persona.reset, persona.delete, persona.name, persona.model, persona.temperature, persona.topP, persona.prompt, persona.select.\(p.id.uuidString), persona.duplicate.\(p.id.uuidString), persona.edit.\(p.id.uuidString), persona.models, persona.new, remote.baseURL, remote.serverType, remote.modelName, remote.fetchModels, remote.model.\(i), remote.apiKey, remote.timeout.dec, remote.timeout.inc, remote.test, brain.sampling.seed, brain.sampling.reset, brain.sampling.\(f.key), settings.done, settings.tab.\(tab.rawValue), brain.template.auto, brain.template.\(t.id), brain.thinking, brain.template.preview, voice.speed, voice.eou, voice.preview.\(name), voice.select.\(name), voice.download.\(name))
+ready http://100.119.72.125:8091/v1
+{"models":[{"name":"local","model":"local","modified_at":"","size":"","digest":"","type":"model","description":"","tags":[""],"capabilities":["completion","multimodal"],"parameters":"","details":{"parent_model":"","format":"gguf","family":"","families":[""],"parameter_size":"","quantization_level":""}}],"object":"list","data":[{"id":"local","aliases":["local"],"tags":[],"object":"model","architecture":{"input_modalities":["text","image","video"],"output_modalities":["text"]},"created":1797985842,"owned_by":"llamacpp","meta":{"vocab_type":2,"n_vocab":248320,"n_ctx":4096,"n_ctx_train":262144,"n_embd":2048,"n_params":1942653248,"size":1316734208,"ftype":"Q4_K - Small"}}]}
+ready http://100.119.72.125:8092/v1
+{"models":[{"name":"local","model":"local","modified_at":"","size":"","digest":"","type":"model","description":"","tags":[""],"capabilities":["completion"],"parameters":"","details":{"parent_model":"","format":"gguf","family":"","families":[""],"parameter_size":"","quantization_level":""}}],"object":"list","data":[{"id":"local","aliases":["local"],"tags":[],"object":"model","architecture":{"input_modalities":["text"],"output_modalities":["text"]},"created":1797985843,"owned_by":"llamacpp","meta":{"vocab_type":2,"n_vocab":248320,"n_ctx":4096,"n_ctx_train":262144,"n_embd":2048,"n_params":1942653248,"size":1316734208,"ftype":"Q4_K - Small"}}]}
+Test Case '-[VolocalTests.SSEParserTests testMultiByteCharacterSplitAcrossChunks]' passed (0.000 seconds).
+Test Case '-[VolocalTests.SSEParserTests testTrailingPartialLineAndUnterminatedEventAreFlushed]' passed (0.000 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Case '-[VolocalTests.SegmentTimingTests testAngleBracketMoodFormIsConsumedAndNotSpoken]' passed (0.331 seconds).
+Test Case '-[VolocalTests.SegmentTimingTests testInjectAssistantCharByChar]' passed (0.329 seconds).
+Test Case '-[VolocalTests.SegmentTimingTests testInterruptDropsPendingMoods]' passed (0.821 seconds).
+Test Case '-[VolocalTests.SegmentTimingTests testMidReplyTagSplitsAndAssociatesWithTheFollowingText]' passed (0.466 seconds).
+Test Case '-[VolocalTests.SegmentTimingTests testMoodFallsBackWhenNothingCouldBeSpoken]' passed (0.157 seconds).
+Test Case '-[VolocalTests.SegmentTimingTests testMoodFiresAtSegmentPlaybackStartInOrder]' passed (0.329 seconds).
+Test Case '-[VolocalTests.SegmentTimingTests testRestartCancelsInFlightSynthesisAndDropsItsMood]' passed (0.843 seconds).
+Test Case '-[VolocalTests.SegmentTimingTests testSilentSegmentCarriesItsMood]' passed (0.182 seconds).
+Test Case '-[VolocalTests.SegmentTimingTests testStageDirectionsAreNeverSpokenButStayInTheTranscript]' passed (0.308 seconds).
+Test Case '-[VolocalTests.SegmentTimingTests testTrailingMoodFiresAfterTheLastSegmentPlayed]' passed (0.179 seconds).
+	 Executed 10 tests, with 0 failures (0 unexpected) in 3.946 (3.954) seconds
+Test Case '-[VolocalTests.SettingsShellTests testClosingTheDrawerLeavesThePersonaEditor]' passed (0.022 seconds).
+Test Case '-[VolocalTests.SettingsShellTests testDrawerSettingsControlOpensTheShell]' passed (0.003 seconds).
+Test Case '-[VolocalTests.SettingsShellTests testOpenSelectsTabAndCloseDismisses]' passed (0.004 seconds).
+Test Case '-[VolocalTests.SettingsShellTests testTabsAreTheSettingsTabsInOrder]' passed (0.001 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.029 (0.032) seconds
+Test Case '-[VolocalTests.SpeechPriorityTests testClauseLimitAppliesWhenSynthesisIsSlowOrThermalSerial]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SpeechPriorityTests testLLMYieldsOnlyWhileSynthesisHasWorkAndTheQueuedAudioIsShort]' passed (0.000 seconds).
+Test Case '-[VolocalTests.SpeechPriorityTests testLLMYieldsToQueuedSpeechInThePipeline]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SpeechPriorityTests testLongSentenceSplitsAtClauseBoundariesWhenLimited]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SpeechPriorityTests testNextSentenceSynthesizesWhileThePreviousStillPlays]' passed (2.338 seconds).
+Test Case '-[VolocalTests.SpeechPriorityTests testSentencesStayWholeWithoutALimitOrUnderIt]' passed (0.003 seconds).
+Test Case '-[VolocalTests.SpeechPriorityTests testWaitIsBoundedSoAStuckSynthesisCannotFreezeTheLLM]' passed (0.154 seconds).
+Test Case '-[VolocalTests.SpeechPriorityTests testWaitReturnsAtOnceWhenNotBehindAndReleasesWhenSynthesisCatchesUp]' passed (0.071 seconds).
+	 Executed 8 tests, with 0 failures (0 unexpected) in 2.568 (2.573) seconds
+Test Case '-[VolocalTests.StageDirectionTests testActionSpanFilter]' passed (0.002 seconds).
+Test Case '-[VolocalTests.StageDirectionTests testAngleBracketTagParses]' passed (0.001 seconds).
+Test Case '-[VolocalTests.StageDirectionTests testFilterIsChunkInvariant]' passed (0.001 seconds).
+Test Case '-[VolocalTests.StageDirectionTests testNormalizeStripsStageDirectionsAndAngleTags]' passed (0.001 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.005 (0.007) seconds
+Test Case '-[VolocalTests.ThermalGovernorTests testASRLoopOpensOnSpeechResetsAndReplaysPreRoll]' passed (0.009 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testASRLoopSkipsQuietChunksWhenGatedAndFeedsEverythingWhenNot]' passed (0.012 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testASRLoopWithoutGateControlBehavesAsBefore]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testCooldownRemaining]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testDisabledGovernorReleasesEveryLever]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testGateDutyCycleUnderIdleNoiseIsUnder25Percent]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testGateForwardsDuringHangoverThenClosesAfterQuiet]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testGateOpensOnSpeechWithResetAndPreRoll]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testGateSpeechResetsHangoverAndTracksNoiseFloor]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testGateStaysClosedOnNoiseAndSkipsChunks]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testIdleAndSleepyFacePhasesAre15To30FpsAndCappedByLevel]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testNctxIsNeverALever]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testPolicyIsMonotonicAcrossLevels]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testPolicyTableMatchesPlan]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testRealFaceRendererFollowsTheGlowPolicy]' passed (0.062 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testReplyCapOnlyShortensAndLeavesOtherSamplingAlone]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testSleepyAndIdleFaceIntervalsFollowTheThermalCap]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testSystemLevelDrivesPolicyAndForceOverridesIt]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testThermalStateMapping]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testTransitionsAreRecordedOncePerChange]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testVADGateFlagFollowsPolicyAndForce]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ThermalGovernorTests testVADGateOnlyAppliesWhileAECIsActive]' passed (0.001 seconds).
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.101 (0.107) seconds
+Test Case '-[VolocalTests.UIRegistryCompletenessTests testManifestIsNonTrivialAndWellFormed]' passed (0.003 seconds).
+Test Case '-[VolocalTests.UIRegistryCompletenessTests testRegistryMatchesManifestBothWays]' passed (25.843 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 25.845 (25.846) seconds
+Test Case '-[VolocalTests.UtteranceEndpointerTests testArmingRule]' passed (0.001 seconds).
+Test Case '-[VolocalTests.UtteranceEndpointerTests testArmingStateFollowsPipelineAndPlayback]' passed (0.001 seconds).
+Test Case '-[VolocalTests.UtteranceEndpointerTests testLongDebounceKeepsPauseInOneUtterance]' passed (0.027 seconds).
+Test Case '-[VolocalTests.UtteranceEndpointerTests testNoSpeechNoEndpoint]' passed (0.005 seconds).
+Test Case '-[VolocalTests.UtteranceEndpointerTests testOneEndpointPerSilenceRunAndNoDoubleAfterModelEou]' passed (0.010 seconds).
+Test Case '-[VolocalTests.UtteranceEndpointerTests testShortDebounceSplitsSixHundredMsPause]' passed (0.029 seconds).
+Test Case '-[VolocalTests.UtteranceEndpointerTests testUnarmedAudioNeverEndsTheTurnButTracksSpeech]' passed (0.004 seconds).
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.077 (0.079) seconds
+Test Case '-[VolocalTests.VoiceSettingsTests testEouRangeAndDefault]' passed (0.002 seconds).
+Test Case '-[VolocalTests.VoiceSettingsTests testFallbackToDefaultCachedVoiceWhenPersistedIsMissing]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VoiceSettingsTests testOfflineDisablesOnlyVoicesNotOnDisk]' passed (0.000 seconds).
+Test Case '-[VolocalTests.VoiceSettingsTests testOnDiskIsPerVoiceFileAndIgnoresUnknownNames]' passed (0.002 seconds).
+Test Case '-[VolocalTests.VoiceSettingsTests testUnknownVoiceIsRejectedBeforeAnyDownload]' passed (0.003 seconds).
+Test Case '-[VolocalTests.VoiceSettingsTests testV1UnappliedEouDefaultMigratesTo300ButChosenValuesStay]' passed (0.001 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.009 (0.011) seconds
+Test Case '-[VolocalTests.X05MatrixTests testEveryArchitectureRendersItsGolden]' passed (0.022 seconds).
+Test Case '-[VolocalTests.X05MatrixTests testMoodPrefillContinuesTheGenerationPromptOnEveryArchitecture]' passed (0.003 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.025 (0.026) seconds
+	 Executed 448 tests, with 0 failures (0 unexpected) in 97.306 (97.493) seconds
+	 Executed 448 tests, with 0 failures (0 unexpected) in 97.306 (97.494) seconds
+** TEST SUCCEEDED **
+TESTS (sim): passed+recorded: 46  failed/not-run: none

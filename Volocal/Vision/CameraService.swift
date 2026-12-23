@@ -109,10 +109,16 @@ private final class CaptureEngine: NSObject, AVCaptureVideoDataOutputSampleBuffe
     private func configure(position wanted: AVCaptureDevice.Position) -> String? {
         guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: wanted)
                 ?? AVCaptureDevice.default(for: .video) else { return "no camera available" }
+        // The new input is made before the old one goes: a failed switch keeps the previous camera.
+        guard let input = try? AVCaptureDeviceInput(device: device) else { return "cannot open the \(wanted == .front ? "front" : "back") camera" }
         session.beginConfiguration()
         defer { session.commitConfiguration() }
-        for input in session.inputs { session.removeInput(input) }
-        guard let input = try? AVCaptureDeviceInput(device: device), session.canAddInput(input) else { return "cannot open the camera" }
+        let old = session.inputs
+        for i in old { session.removeInput(i) }
+        guard session.canAddInput(input) else {
+            for i in old where session.canAddInput(i) { session.addInput(i) }
+            return "cannot use the \(wanted == .front ? "front" : "back") camera"
+        }
         session.addInput(input)
         if !configured {
             session.sessionPreset = session.canSetSessionPreset(.vga640x480) ? .vga640x480 : .medium
@@ -133,7 +139,9 @@ private final class CaptureEngine: NSObject, AVCaptureVideoDataOutputSampleBuffe
     }
 }
 
-/// The camera (spec 4H "Camera capture"). One `AVCaptureSession`, video input only, so voice processing and echo
+/// The camera (spec 4H "Camera capture"). Sensor orientation assumed: the buffers of both cameras arrive in the sensor's
+/// native landscape-right orientation, not mirrored (no connection rotation or mirroring is set), so `rotationAngle`
+/// turns them upright and text stays readable. Proven by the upright frames `validation/v03.sh` saves. One `AVCaptureSession`, video input only, so voice processing and echo
 /// cancellation are untouched. It follows `SettingsStore.camera`: it runs only while the mode is not `off`, the app is
 /// in the foreground and permission is granted; a request for permission is made by `requestPermission()` (Camera
 /// settings, the debug launch argument), never implicitly.
@@ -156,7 +164,8 @@ final class CameraService: ObservableObject {
     /// in Camera settings. Installed by the vision engine.
     var visionStatus: () -> String? = { nil }
     /// Why the active model cannot see (nil when it can or is unknown); disables the modes in Camera settings.
-    var visionBlocker: () -> String? = { nil }
+    /// Until the vision engine installs the real gate the model is treated as unable to see, so the camera stays off.
+    var visionBlocker: () -> String? = { "Vision model not loaded" }
 
     var mode: CameraMode { config.mode }
     var position: CameraPosition { config.position }
@@ -179,6 +188,11 @@ final class CameraService: ObservableObject {
     private var frameTask: Task<Void, Never>?
     private var deliveredSequence = 0
     private var runningWanted = false
+    private var restartAttempts = 0
+    /// DEBUG harness override: run the sensor although the vision gate says the model cannot see.
+    var forceRun = false {
+        didSet { if forceRun != oldValue { reconcile() } }
+    }
     #if DEBUG
     private var fixture: Fixture?
     #endif
@@ -203,10 +217,11 @@ final class CameraService: ObservableObject {
             let msg = (n.userInfo?[AVCaptureSessionErrorKey] as? NSError)?.localizedDescription ?? "capture error"
             logger.error("[camera] runtime error: \(msg)")
             self?.lastError = msg
-            self?.reconcile(force: true)
+            self?.restartAfterError()
         }.store(in: &cancellables)
         nc.publisher(for: AVCaptureSession.didStartRunningNotification, object: engine.session).sink { [weak self] _ in
             self?.isRunning = true
+            self?.restartAttempts = 0
         }.store(in: &cancellables)
         nc.publisher(for: AVCaptureSession.didStopRunningNotification, object: engine.session).sink { [weak self] _ in
             self?.isRunning = false
@@ -254,7 +269,20 @@ final class CameraService: ObservableObject {
 
     /// Whether the session should be running right now.
     var shouldRun: Bool {
-        !Self.isTestHost && config.mode != .off && foreground && permission == .authorized && visionBlocker() == nil
+        !Self.isTestHost && config.mode != .off && foreground && permission == .authorized && (forceRun || visionBlocker() == nil)
+    }
+
+    /// Restarts the session after a runtime error: 1 s, 2 s, 4 s, 8 s, 8 s, then gives up (until a setting, the scene or
+    /// the permission changes, or a start succeeds and resets the count).
+    private func restartAfterError() {
+        guard restartAttempts < 5 else { logger.error("[camera] giving up after \(restartAttempts) restarts"); return }
+        let delay = min(8.0, pow(2.0, Double(restartAttempts)))
+        restartAttempts += 1
+        logger.info("[camera] restart attempt=\(restartAttempts) in \(delay)s")
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(delay * 1e9))
+            self?.reconcile(force: true)
+        }
     }
 
     /// Re-evaluates whether the camera should run (call when `visionBlocker` changes).

@@ -14,6 +14,7 @@ final class PixelBufferConverter: @unchecked Sendable {
     private var scaled = Scratch()
     private var rotated = Scratch()
     private var rgb = Scratch()
+    private var temp = Scratch()
 
     private struct Scratch {
         var p = UnsafeMutableRawPointer(bitPattern: 1)!
@@ -28,7 +29,7 @@ final class PixelBufferConverter: @unchecked Sendable {
         func release() { if capacity > 0 { free(p) } }
     }
 
-    deinit { scaled.release(); rotated.release(); rgb.release() }
+    deinit { scaled.release(); rotated.release(); rgb.release(); temp.release() }
 
     /// `pixelBuffer` must be `kCVPixelFormatType_32BGRA`; `rotation` is the clockwise angle (0, 90, 180, 270) that makes it
     /// upright. Returns nil for another format or on a vImage error.
@@ -51,7 +52,10 @@ final class PixelBufferConverter: @unchecked Sendable {
         var mid = vImage_Buffer(data: scaledP, height: vImagePixelCount(h), width: vImagePixelCount(w), rowBytes: w * 4)
         var rot = vImage_Buffer(data: rotatedP, height: vImagePixelCount(oh), width: vImagePixelCount(ow), rowBytes: ow * 4)
         var dst = vImage_Buffer(data: rgbP, height: vImagePixelCount(oh), width: vImagePixelCount(ow), rowBytes: ow * 3)
-        guard vImageScale_ARGB8888(&src, &mid, nil, vImage_Flags(kvImageHighQualityResampling)) == kvImageNoError else { return nil }
+        // Scratch for the scaler is sized by vImage and reused: no allocation per frame once warmed up.
+        let tempSize = vImageScale_ARGB8888(&src, &mid, nil, vImage_Flags(kvImageHighQualityResampling | kvImageGetTempBufferSize))
+        guard tempSize >= 0, let tempP = temp.ensure(max(1, tempSize)) else { return nil }
+        guard vImageScale_ARGB8888(&src, &mid, tempP, vImage_Flags(kvImageHighQualityResampling)) == kvImageNoError else { return nil }
         if quarter == 0 {
             guard vImageConvert_BGRA8888toRGB888(&mid, &dst, vImage_Flags(kvImageNoFlags)) == kvImageNoError else { return nil }
         } else {
