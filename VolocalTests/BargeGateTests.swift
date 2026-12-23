@@ -254,11 +254,13 @@ final class BargeGateTests: XCTestCase {
         XCTAssertFalse(reply.isOwnWords("he watched the darkness swallow"))
     }
 
-    func testJudgedWindowNeverReachesIntoTheGracePeriod() {
-        XCTAssertEqual(BargeGate.judgedWindow(8, now: 103, anchor: 100, graceMs: 1000), 2, accuracy: 1e-9)   // only after 101
-        XCTAssertEqual(BargeGate.judgedWindow(0.8, now: 103, anchor: 100, graceMs: 1000), 0.8, accuracy: 1e-9)
-        XCTAssertEqual(BargeGate.judgedWindow(8, now: 100.5, anchor: 100, graceMs: 1000), 0.05, accuracy: 1e-9)
-        XCTAssertEqual(BargeGate.judgedWindow(8, now: 103, anchor: 0, graceMs: 1000), 8)
+    func testJudgedWindowStartsOneOutputHoldAfterTheReplyBegan() {
+        XCTAssertEqual(BargeGate.judgedWindow(8, now: 103, anchor: 100, hold: 0.35), 2.65, accuracy: 1e-9)
+        XCTAssertEqual(BargeGate.judgedWindow(0.8, now: 103, anchor: 100, hold: 0.35), 0.8, accuracy: 1e-9)
+        XCTAssertEqual(BargeGate.judgedWindow(8, now: 100.2, anchor: 100, hold: 0.35), 0.05, accuracy: 1e-9)
+        XCTAssertEqual(BargeGate.judgedWindow(8, now: 103, anchor: 0, hold: 0.35), 8)
+        // A voice 0.5 s after the reply began, judged once the 1 s grace is over (1.2 s in): still inside the window.
+        XCTAssertGreaterThan(BargeGate.judgedWindow(8, now: 101.2, anchor: 100, hold: 0.35), 0.7)
     }
 
     func testOwnWordsEchoIsNotAnInterruption() {

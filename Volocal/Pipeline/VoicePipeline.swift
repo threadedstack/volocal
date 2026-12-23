@@ -640,7 +640,7 @@ final class VoicePipeline: ObservableObject {
         // Input from inside the grace period (the first second of a reply or after an engine restart) is never judged:
         // its first echo bucket has no output before it yet, so it would clear the gate as if a voice had come in.
         let anchor = max(sharedAudio.lastSpeechStartAt, sharedAudio.lastRestartAt)
-        window = BargeGate.judgedWindow(window, now: now, anchor: anchor, graceMs: g.config.graceMs)
+        window = BargeGate.judgedWindow(window, now: now, anchor: anchor, hold: g.config.outputWindowMs / 1000)
         let (inPeak, outPeak) = levels.alignedGateLevels(window: window, hold: g.config.outputWindowMs / 1000,
                                                          margin: g.config.margin, floor: g.config.inputFloor, at: now)
         lastGateInput = inPeak; lastGateOutput = outPeak; lastGateThreshold = g.threshold(outputPeak: outPeak)

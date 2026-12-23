@@ -35,7 +35,7 @@ $D cmd reset_chat >/dev/null
 # Other lanes persist per-model sampling and settings on the device: start from the product defaults. The plan
 # values (peak-hold 350 ms, margin 0.15, grace 1000 ms, 3 words) are asserted from the live config below.
 $D cmd set_sampling '{"reset":true}' >/dev/null
-for kv in 'audio.bargeMinWords:3' 'audio.bargeInputFloor:0.15' 'audio.bargeMargin:0.15' 'audio.bargeGraceMs:1000'; do
+for kv in 'audio.bargeMinWords:3' 'audio.bargeInputFloor:0.15' 'audio.bargeMargin:0.15' 'audio.bargeGraceMs:1000' 'audio.bargeNearEndMs:50'; do
   $D cmd set_setting "{\"key\":\"${kv%%:*}\",\"value\":${kv##*:}}" >/dev/null
 done
 $D cmd state > "$OUT/state-start.json"
