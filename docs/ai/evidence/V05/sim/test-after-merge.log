@@ -1,0 +1,64 @@
+TESTS (sim): running 8 changed suite(s) on the Simulator: AudibleHookTests FaceHomeTests FallbackTests PhaseTraceTests SegmentTimingTests SpeechPriorityTests StageDirectionTests UIRegistryCompletenessTests
+lint-logging OK
+scan-controls OK: 84 controls, all declared (drawer.mic, drawer.transcript, drawer.metrics, drawer.reset, drawer.settings, drawer.model.retry, face.toggleDrawer, model.retry, onboarding.download, onboarding.retry.\(type.rawValue), brain.back, brain.mode.\(BrainSettingsModel.modeID(m)), brain.models.open, brain.nctx.\(n), camera.interval, camera.permission.allow, camera.permission.openSettings, camera.mode.\(m.rawValue), camera.position.\(p.rawValue), face.overlay.transcript, face.overlay.metrics, face.accentHex, settings.face.openGallery, face.idleMotion, face.accent.\(p.id), face.orientation.\(o.rawValue), face.sleep.\(o.id), hf.search, hf.search.go, hf.repo.\(ModelRecord.uiID(m.id)), hf.more, hf.repo.close, hf.download.\(ModelRecord.uiID(f.path)), brain.hf.open, model.select.\(r.uiID), model.delete.\(r.uiID), model.swipe.\(r.uiID), model.download.\(ModelRecord.uiID(e.id)), models.import.sha256, models.import.pick, models.import.cancel, download.resume.\(ModelRecord.uiID(it.id)), download.pause.\(ModelRecord.uiID(it.id)), download.cancel.\(ModelRecord.uiID(it.id)), gallery.playAll, gallery.done, gallery.intensity.\(n), gallery.tile.\(mood.rawValue), persona.save, persona.reset, persona.delete, persona.name, persona.model, persona.temperature, persona.topP, persona.prompt, persona.select.\(p.id.uuidString), persona.duplicate.\(p.id.uuidString), persona.edit.\(p.id.uuidString), persona.models, persona.new, remote.baseURL, remote.serverType, remote.modelName, remote.fetchModels, remote.model.\(i), remote.apiKey, remote.timeout.dec, remote.timeout.inc, remote.test, brain.sampling.seed, brain.sampling.reset, brain.sampling.\(f.key), settings.done, settings.tab.\(tab.rawValue), brain.template.auto, brain.template.\(t.id), brain.thinking, brain.template.preview, voice.speed, voice.eou, voice.preview.\(name), voice.select.\(name), voice.download.\(name))
+2026-12-22 18:42:19.454155-0700 Volocal[38287:17350055] [camera] [camera] runtime error: The operation could not be completed
+Test Case '-[VolocalTests.AudibleHookTests testAudibleWaitsForPlayerStartAndForTheLeadAhead]' passed (3.338 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 3.338 (3.339) seconds
+Test Case '-[VolocalTests.FaceHomeTests testChipLabelFollowsModeAndRouteHealth]' passed (0.002 seconds).
+Test Case '-[VolocalTests.FaceHomeTests testDrawerToggles]' passed (0.002 seconds).
+Test Case '-[VolocalTests.FaceHomeTests testSceneCountersIncrementOncePerBackgroundForegroundCycle]' passed (0.004 seconds).
+Test Case '-[VolocalTests.FaceHomeTests testStreamedTokensAreCoalescedToTenHz]' passed (0.931 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.939 (0.940) seconds
+Test Case '-[VolocalTests.FallbackTests testBreakerOpensAfterTwoWarmFailuresAndCancelAloneNeverCounts]' passed (0.007 seconds).
+Test Case '-[VolocalTests.FallbackTests testColdFailureIsNotCountedAndBargeInCancelIsNeverAFailure]' passed (0.083 seconds).
+Test Case '-[VolocalTests.FallbackTests testFirstContentTimeoutRightAfterACancelDoesNotTripTheBreaker]' passed (0.520 seconds).
+Test Case '-[VolocalTests.FallbackTests testHttp4xxBeforeContentFallsBackAndFlagsConfigError]' passed (0.002 seconds).
+Test Case '-[VolocalTests.FallbackTests testLocalOnlyNeverBuildsTheRemote]' passed (0.052 seconds).
+Test Case '-[VolocalTests.FallbackTests testMidReplyFailureBeforeAnyAudioRestartsTheReply]' passed (0.002 seconds).
+Test Case '-[VolocalTests.FallbackTests testPipelineContinuationSpeaksEveryWordExactlyOnce]' passed (0.579 seconds).
+Test Case '-[VolocalTests.FallbackTests testReasoningOnlyRemoteIsGivenTheLongerBudgetThenFallsBack]' passed (0.507 seconds).
+Test Case '-[VolocalTests.FallbackTests testReasoningOnlyStreamThatEndsStillWaitsForTheReasoningBudget]' passed (0.508 seconds).
+Test Case '-[VolocalTests.FallbackTests testRemoteOnlySurfacesTheErrorWithoutFallback]' passed (0.002 seconds).
+Test Case '-[VolocalTests.FallbackTests testRemoteWinsCancelsHedgeAndStaysOk]' passed (0.162 seconds).
+Test Case '-[VolocalTests.FallbackTests testSlowFirstTokenFallsBackToLocalAndCancelsRemote]' passed (0.272 seconds).
+Test Case '-[VolocalTests.FallbackTests testStallPrefillsThenSwitchesWhenConfirmed]' passed (0.235 seconds).
+Test Case '-[VolocalTests.FallbackTests testStallRecoveredCancelsPrefillAndKeepsRemote]' passed (0.316 seconds).
+Test Case '-[VolocalTests.FallbackTests testStallSwitchesEarlyWhenQueuedAudioDrains]' passed (0.316 seconds).
+Test Case '-[VolocalTests.FallbackTests testTruncatedMidReplyAfterAudioBegunContinuesLocallyWithPrefix]' passed (0.003 seconds).
+Test Case '-[VolocalTests.FallbackTests testUnsupportedContinuationRestartsInstead]' passed (0.005 seconds).
+	 Executed 17 tests, with 0 failures (0 unexpected) in 3.570 (3.579) seconds
+Test Case '-[VolocalTests.PhaseTraceTests testInterruptDuringSpeechTracesSpeakingEndInterruptedListening]' passed (0.626 seconds).
+Test Case '-[VolocalTests.PhaseTraceTests testTraceIsCapped]' passed (0.002 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.628 (0.630) seconds
+Test Case '-[VolocalTests.SegmentTimingTests testAngleBracketMoodFormIsConsumedAndNotSpoken]' passed (0.324 seconds).
+Test Case '-[VolocalTests.SegmentTimingTests testInjectAssistantCharByChar]' passed (0.328 seconds).
+Test Case '-[VolocalTests.SegmentTimingTests testInterruptDropsPendingMoods]' passed (0.814 seconds).
+Test Case '-[VolocalTests.SegmentTimingTests testMidReplyTagSplitsAndAssociatesWithTheFollowingText]' passed (0.481 seconds).
+Test Case '-[VolocalTests.SegmentTimingTests testMoodFallsBackWhenNothingCouldBeSpoken]' passed (0.158 seconds).
+Test Case '-[VolocalTests.SegmentTimingTests testMoodFiresAtSegmentPlaybackStartInOrder]' passed (0.334 seconds).
+Test Case '-[VolocalTests.SegmentTimingTests testRestartCancelsInFlightSynthesisAndDropsItsMood]' passed (0.836 seconds).
+Test Case '-[VolocalTests.SegmentTimingTests testSilentSegmentCarriesItsMood]' passed (0.154 seconds).
+Test Case '-[VolocalTests.SegmentTimingTests testStageDirectionsAreNeverSpokenButStayInTheTranscript]' passed (0.310 seconds).
+Test Case '-[VolocalTests.SegmentTimingTests testTrailingMoodFiresAfterTheLastSegmentPlayed]' passed (0.186 seconds).
+	 Executed 10 tests, with 0 failures (0 unexpected) in 3.925 (3.933) seconds
+Test Case '-[VolocalTests.SpeechPriorityTests testClauseLimitAppliesWhenSynthesisIsSlowOrThermalSerial]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SpeechPriorityTests testLLMYieldsOnlyWhileSynthesisHasWorkAndTheQueuedAudioIsShort]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SpeechPriorityTests testLLMYieldsToQueuedSpeechInThePipeline]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SpeechPriorityTests testLongSentenceSplitsAtClauseBoundariesWhenLimited]' passed (0.001 seconds).
+Test Case '-[VolocalTests.SpeechPriorityTests testNextSentenceSynthesizesWhileThePreviousStillPlays]' passed (2.331 seconds).
+Test Case '-[VolocalTests.SpeechPriorityTests testSentencesStayWholeWithoutALimitOrUnderIt]' passed (0.002 seconds).
+Test Case '-[VolocalTests.SpeechPriorityTests testWaitIsBoundedSoAStuckSynthesisCannotFreezeTheLLM]' passed (0.156 seconds).
+Test Case '-[VolocalTests.SpeechPriorityTests testWaitReturnsAtOnceWhenNotBehindAndReleasesWhenSynthesisCatchesUp]' passed (0.073 seconds).
+	 Executed 8 tests, with 0 failures (0 unexpected) in 2.568 (2.575) seconds
+Test Case '-[VolocalTests.StageDirectionTests testActionSpanFilter]' passed (0.002 seconds).
+Test Case '-[VolocalTests.StageDirectionTests testAngleBracketTagParses]' passed (0.002 seconds).
+Test Case '-[VolocalTests.StageDirectionTests testFilterIsChunkInvariant]' passed (0.001 seconds).
+Test Case '-[VolocalTests.StageDirectionTests testNormalizeStripsStageDirectionsAndAngleTags]' passed (0.001 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.006 (0.009) seconds
+Test Case '-[VolocalTests.UIRegistryCompletenessTests testManifestIsNonTrivialAndWellFormed]' passed (0.005 seconds).
+Test Case '-[VolocalTests.UIRegistryCompletenessTests testRegistryMatchesManifestBothWays]' passed (25.565 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 25.569 (25.570) seconds
+	 Executed 48 tests, with 0 failures (0 unexpected) in 40.544 (40.584) seconds
+	 Executed 48 tests, with 0 failures (0 unexpected) in 40.544 (40.584) seconds
+** TEST SUCCEEDED **
+TESTS (sim): passed+recorded: 8  failed/not-run: none
