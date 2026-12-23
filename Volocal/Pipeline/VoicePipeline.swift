@@ -711,6 +711,8 @@ final class VoicePipeline: ObservableObject {
         case .reasoning:
             reasoningSignals += 1
             isReasoning = true
+        case .toolCallStarted:
+            break
         case .toolCalls(let calls):
             // Tool steps are run by the tool loop (V04a); until it lands no backend emits them.
             logger.info("[tool] calls=\(calls.map(\.name).joined(separator: ",")) (no tool loop yet)")

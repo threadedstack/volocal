@@ -17,8 +17,6 @@ struct OpenAIToolFormat: ToolFormat {
 
     /// The text a synthetic user message carries when result images have no user message to ride on.
     static let imageCarrierText = "(image from the tool result)"
-    /// The argument key a call carries when the server's arguments were not valid JSON (the loop answers it with an error).
-    static let invalidArgumentsKey = "_invalid_arguments"
 
     // MARK: Request
 
@@ -182,15 +180,6 @@ private struct PassThroughParser: ToolCallStreamParser {
     mutating func finish() -> [ToolParseEvent] { [] }
 }
 
-extension ToolCall {
-    /// The raw arguments text when the server's arguments were not valid JSON (the call is still delivered; the
-    /// loop answers it with an error result the model can read and fix).
-    var invalidArguments: String? {
-        guard args.count == 1, args[0].key == OpenAIToolFormat.invalidArgumentsKey, case .string(let s) = args[0].value else { return nil }
-        return s
-    }
-}
-
 /// Collects the streamed `tool_calls` deltas of one reply: by `index`, several calls at once, the name and the
 /// arguments arriving in pieces.
 struct OpenAIToolCallAccumulator {
@@ -199,12 +188,10 @@ struct OpenAIToolCallAccumulator {
     private var order: [Int] = []
     private var lastKey = -1
     private var nextAnonymous = 1000
-    private(set) var deltas = 0
     var isEmpty: Bool { slots.isEmpty }
 
     mutating func add(_ deltas: [[String: Any]]) {
         for d in deltas {
-            self.deltas += 1
             let fn = d["function"] as? [String: Any]
             let id = d["id"] as? String
             let key: Int
@@ -214,24 +201,35 @@ struct OpenAIToolCallAccumulator {
             lastKey = key
             if slots[key] == nil { slots[key] = Slot(); order.append(key) }
             if let id, !id.isEmpty { slots[key]!.id = id }
-            if let n = fn?["name"] as? String { slots[key]!.name += n }
-            if let a = fn?["arguments"] as? String { slots[key]!.arguments += a }
+            // The name arrives once; a repeat of the same name changes nothing.
+            if let n = fn?["name"] as? String, !n.isEmpty, slots[key]!.name.isEmpty { slots[key]!.name = n }
+            switch fn?["arguments"] {
+            case let a as String: slots[key]!.arguments += a
+            case nil, is NSNull: break
+            case let other?:
+                // A server that sends the arguments as an object or array instead of a JSON string (key order is its own).
+                if JSONSerialization.isValidJSONObject(other), let data = try? JSONSerialization.data(withJSONObject: other, options: [.sortedKeys]) {
+                    slots[key]!.arguments = String(decoding: data, as: UTF8.self)
+                }
+            }
         }
     }
 
-    /// The calls, by index order. `tools` tells which tools carry a `body` (taken out of the arguments).
+    /// The complete calls, by index order. A slot without a name is dropped. `tools` tells which tools carry a
+    /// `body` (taken out of the arguments).
     func calls(tools: [ToolSpec]) -> [ToolCall] {
         order.sorted().compactMap { k in
-            guard let s = slots[k] else { return nil }
+            guard let s = slots[k], !s.name.isEmpty else { return nil }
             let id = s.id.isEmpty ? nil : s.id
-            func make(args: [ToolArg], body: String?) -> ToolCall {
-                id.map { ToolCall(id: $0, name: s.name, args: args, body: body) } ?? ToolCall(name: s.name, args: args, body: body)
+            func make(args: [ToolArg] = [], body: String? = nil, invalid: String? = nil) -> ToolCall {
+                id.map { ToolCall(id: $0, name: s.name, args: args, body: body, invalidArguments: invalid) }
+                    ?? ToolCall(name: s.name, args: args, body: body, invalidArguments: invalid)
             }
             let raw = s.arguments.trimmingCharacters(in: .whitespacesAndNewlines)
-            if raw.isEmpty { return make(args: [], body: nil) }
+            if raw.isEmpty || raw == "null" { return make() }
             guard let v = OpenAIToolFormat.parseJSON(raw), case .object(var args) = v else {
                 logger.warning("[tool] remote call \(s.name) has invalid arguments (\(raw.count) chars)")
-                return make(args: [ToolArg(key: OpenAIToolFormat.invalidArgumentsKey, value: .string(raw))], body: nil)
+                return make(invalid: raw)
             }
             var body: String?
             if tools.first(where: { $0.name == s.name })?.schema.hasBody == true,
@@ -310,19 +308,26 @@ private struct OrderedJSONParser {
         return true
     }
 
+    /// JSON number grammar: -?(0|[1-9][0-9]*)(.[0-9]+)?([eE][+-]?[0-9]+)?
     private mutating func number() -> ToolValue? {
         let start = i
-        var isInt = true
+        func digits() -> Int { var n = 0; while i < b.count, b[i] >= 0x30, b[i] <= 0x39 { i += 1; n += 1 }; return n }
         if i < b.count, b[i] == UInt8(ascii: "-") { i += 1 }
-        while i < b.count {
-            let c = b[i]
-            if c >= 0x30 && c <= 0x39 { i += 1 }
-            else if c == UInt8(ascii: ".") || c == UInt8(ascii: "e") || c == UInt8(ascii: "E") || c == UInt8(ascii: "+") || c == UInt8(ascii: "-") { isInt = false; i += 1 }
-            else { break }
+        if i < b.count, b[i] == UInt8(ascii: "0") { i += 1 }
+        else if digits() == 0 { return nil }
+        var isInt = true
+        if i < b.count, b[i] == UInt8(ascii: ".") {
+            i += 1; isInt = false
+            if digits() == 0 { return nil }
         }
-        guard i > start, let text = String(bytes: b[start..<i], encoding: .utf8) else { return nil }
+        if i < b.count, b[i] == UInt8(ascii: "e") || b[i] == UInt8(ascii: "E") {
+            i += 1; isInt = false
+            if i < b.count, b[i] == UInt8(ascii: "+") || b[i] == UInt8(ascii: "-") { i += 1 }
+            if digits() == 0 { return nil }
+        }
+        guard let text = String(bytes: b[start..<i], encoding: .utf8) else { return nil }
         if isInt, let n = Int(text) { return .int(n) }
-        return Double(text).map { .number($0) }
+        return Double(text).flatMap { $0.isFinite ? .number($0) : nil }
     }
 
     private mutating func string() -> String? {

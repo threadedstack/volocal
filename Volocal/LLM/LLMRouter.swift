@@ -212,7 +212,8 @@ final class LLMRouter: LLMBackend {
                 switch e {
                 case .reasoning: if !gotContent { setStatus(.thinking, "remote thinking") }
                 case .token(let t) where !t.isEmpty && !gotContent: gotContent = true; setStatus(.ok, "")
-                case .toolCalls where !gotContent: gotContent = true; setStatus(.ok, "")   // a step with calls is a normal reply
+                // A step with calls is a normal reply: its first delta is the first content.
+                case .toolCalls where !gotContent, .toolCallStarted where !gotContent: gotContent = true; setStatus(.ok, "")
                 default: break
                 }
                 continuation.yield(e)
@@ -395,8 +396,9 @@ private final class RouteRun {
                     scheduleBudget(r.reasoningBudget)
                 }
                 send(.reasoning)
-            case .toolCalls:
-                // A step with calls is a complete reply, not an empty one: it counts as the first content.
+            case .toolCalls, .toolCallStarted:
+                // A step with calls is a complete reply, not an empty one: its first delta counts as the first content
+                // (a long call stream must not run into the first-content budget).
                 if !gotContent {
                     gotContent = true
                     budgetTask?.cancel(); hedgeTask?.cancel()

@@ -22,10 +22,9 @@ final class RemoteToolTests: XCTestCase {
                                       schema: ToolSchema(fields: [ToolField(name: "city", kind: .string, help: "the city name")]))
     static let timeSpec = ToolSpec(name: "get_time", description: "Get the current local time in a city.",
                                    schema: ToolSchema(fields: [ToolField(name: "city", kind: .string, help: "the city name")]))
-    /// The wording the remote model decides best with (short and concrete beat long lists of cases: tuned on the
-    /// calibration set, accepted on the held-out set); `LookTool` (V04a) uses the same text.
+    /// The wording `LookTool` uses (`LookToolText`).
     static let lookSpec = ToolSpec(name: "look",
-                                   description: "Take a picture with the phone camera and look at what is in front of it.",
+                                   description: LookToolText.description,
                                    schema: .none, final: true)
 
     private func params(max: Int = 200) -> SamplingParams {
@@ -57,8 +56,8 @@ final class RemoteToolTests: XCTestCase {
     // MARK: Request and history shape
 
     func testToolDefinitionsGolden() {
-        let json = OpenAIToolFormat.json(.array(OpenAIToolFormat().templateTools([Self.echoSpec, Self.lookSpec])))
-        XCTAssertEqual(json, #"[{"type":"function","function":{"name":"echo_args","description":"Echo the arguments back exactly. Use it whenever the user asks you to echo values.","parameters":{"type":"object","properties":{"text":{"type":"string","description":"the text"},"count":{"type":"integer","description":"how many"},"loud":{"type":"boolean"},"body":{"type":"string","description":"the code"}},"required":["text","count"]}}},{"type":"function","function":{"name":"look","description":"Take a picture with the phone camera and look at what is in front of it.","parameters":{"type":"object","properties":{}}}}]"#)
+        let json = OpenAIToolFormat.json(.array(OpenAIToolFormat().templateTools([Self.echoSpec, ToolSpec(name: "look", description: "Take a picture.", schema: .none)])))
+        XCTAssertEqual(json, #"[{"type":"function","function":{"name":"echo_args","description":"Echo the arguments back exactly. Use it whenever the user asks you to echo values.","parameters":{"type":"object","properties":{"text":{"type":"string","description":"the text"},"count":{"type":"integer","description":"how many"},"loud":{"type":"boolean"},"body":{"type":"string","description":"the code"}},"required":["text","count"]}}},{"type":"function","function":{"name":"look","description":"Take a picture.","parameters":{"type":"object","properties":{}}}}]"#)
     }
 
     func testNestedKindsBecomeJSONSchema() {
@@ -107,10 +106,11 @@ final class RemoteToolTests: XCTestCase {
         var cfg = RemoteServerConfig(); cfg.baseURL = "http://x:1/v1"; cfg.modelName = "m"; cfg.serverType = .llamaCpp
         let none = RemoteOpenAIProvider.requestBody(messages: history, params: params(), config: cfg, thinkingOff: true)
         XCTAssertNil(none["tools"]); XCTAssertNil(none["parallel_tool_calls"], "no tools: neither field is sent")
-        let withTools = RemoteOpenAIProvider.requestBody(messages: history, params: params(), config: cfg, thinkingOff: true, tools: [Self.echoSpec, Self.weatherSpec])
+        let tools = OpenAIToolFormat().templateTools([Self.echoSpec, Self.weatherSpec])
+        let withTools = RemoteOpenAIProvider.requestBody(messages: history, params: params(), config: cfg, thinkingOff: true, tools: tools)
         XCTAssertEqual(withTools["parallel_tool_calls"] as? Bool, true)
         XCTAssertEqual((withTools["tools"] as? [[String: Any]])?.count, 2)
-        let data = try XCTUnwrap(RemoteOpenAIProvider.encode(withTools, tools: [Self.echoSpec, Self.weatherSpec]))
+        let data = try XCTUnwrap(RemoteOpenAIProvider.encode(withTools, tools: tools))
         let text = String(decoding: data, as: UTF8.self)
         XCTAssertTrue(text.contains(#","tools":[{"type":"function","function":{"name":"echo_args""#), "tools are written from the ordered values: \(text.suffix(300))")
         XCTAssertTrue(text.contains(#""properties":{"text":{"type":"string","description":"the text"},"count":"#), "parameter order kept")
@@ -262,6 +262,129 @@ final class RemoteToolTests: XCTestCase {
         catch { XCTAssertEqual((error as? RemoteError)?.reason, "truncated") }
     }
 
+    // MARK: Cut-off steps, slow call streams, odd servers
+
+    private func finish(_ reason: String?) -> String { sse([:], finish: reason) }
+    private let done = "data: [DONE]\n\n"
+    private var oneCall: String { sse(["tool_calls": [tc(0, id: "c1", name: "get_weather", args: #"{"city":"Rome"}"#)]]) }
+
+    func testStopWithCallsStillDeliversThem() async throws {
+        let s = try await serve(oneCall + finish("stop") + done)
+        defer { s.stop() }
+        let r = try await steps(provider(base: s.base), [ChatMessage(role: .user, content: "x")], tools: [Self.weatherSpec])
+        XCTAssertEqual(r.calls.first?.map(\.name), ["get_weather"])
+    }
+
+    func testLengthDropsPartialCallsButKeepsText() async throws {
+        let s = try await serve(sse(["content": "Let me check. "]) + oneCall + finish("length") + done)
+        defer { s.stop() }
+        let r = try await steps(provider(base: s.base), [ChatMessage(role: .user, content: "x")], tools: [Self.weatherSpec])
+        XCTAssertEqual(r.text, "Let me check. ")
+        XCTAssertTrue(r.calls.isEmpty, "a cut-off step never yields calls")
+    }
+
+    func testLengthWithOnlyCallsFailsAsTruncated() async throws {
+        let s = try await serve(oneCall + finish("length") + done)
+        defer { s.stop() }
+        do { _ = try await steps(provider(base: s.base), [ChatMessage(role: .user, content: "x")], tools: [Self.weatherSpec]); XCTFail("expected truncated") }
+        catch { XCTAssertEqual((error as? RemoteError)?.reason, "truncated") }
+    }
+
+    func testDoneWithoutFinishReasonDropsCalls() async throws {
+        let s = try await serve(oneCall + done)
+        defer { s.stop() }
+        do { _ = try await steps(provider(base: s.base), [ChatMessage(role: .user, content: "x")], tools: [Self.weatherSpec]); XCTFail("expected truncated") }
+        catch { XCTAssertEqual((error as? RemoteError)?.reason, "truncated") }
+    }
+
+    func testContentAfterACallIsStillText() async throws {
+        let s = try await serve(oneCall + sse(["content": "Checking."]) + finish("tool_calls") + done)
+        defer { s.stop() }
+        let r = try await steps(provider(base: s.base), [ChatMessage(role: .user, content: "x")], tools: [Self.weatherSpec])
+        XCTAssertEqual(r.text, "Checking.")
+        XCTAssertEqual(r.calls.first?.count, 1)
+    }
+
+    func testAccumulatorEdgeCases() {
+        var a = OpenAIToolCallAccumulator()
+        // No index: a new id starts a new call, id-less pieces continue the last one; the name is taken once.
+        a.add([["id": "a", "function": ["name": "get_weather", "arguments": "{\"ci"]]])
+        a.add([["function": ["name": "get_weather", "arguments": "ty\":\"X\"}"]]])
+        a.add([["id": "b", "function": ["name": "get_time", "arguments": "null"]]])
+        var c2 = OpenAIToolCallAccumulator()
+        c2.add([["index": 7, "id": "n", "function": ["arguments": "{}"]]])           // no name: dropped
+        c2.add([["index": 8, "id": "o", "function": ["name": "get_time", "arguments": ["city": "Oslo"]]]])   // object arguments
+        let calls = a.calls(tools: []) + c2.calls(tools: [])
+        XCTAssertEqual(calls.map(\.id), ["a", "b", "o"])
+        XCTAssertEqual(calls[0].name, "get_weather", "a repeated name is not appended")
+        XCTAssertEqual(calls[0].args, [ToolArg(key: "city", value: .string("X"))])
+        XCTAssertEqual(calls[1].args, [], "arguments null = none")
+        XCTAssertNil(calls[1].invalidArguments)
+        XCTAssertEqual(calls[2].arg("city"), .string("Oslo"))
+        XCTAssertFalse(OpenAIToolCallAccumulator().calls(tools: []).count > 0)
+        // Valid JSON that is not an object is invalid arguments.
+        var b = OpenAIToolCallAccumulator()
+        b.add([["index": 0, "id": "z", "function": ["name": "t", "arguments": "[1]"]]])
+        XCTAssertEqual(b.calls(tools: []).first?.invalidArguments, "[1]")
+        XCTAssertEqual(b.calls(tools: []).first?.args, [])
+    }
+
+    func testInvalidArgumentsAreNeverWrittenBack() {
+        let c = ToolCall(id: "i", name: "t", args: [], invalidArguments: "{broken")
+        XCTAssertEqual(OpenAIToolFormat.argumentsJSON(c), "{}")
+    }
+
+    func testStrictNumbers() {
+        for bad in ["01", "1.", "-", "1e", ".5", "+1", "1e+", "--1", "0x10"] { XCTAssertNil(OpenAIToolFormat.parseJSON(bad), bad) }
+        XCTAssertEqual(OpenAIToolFormat.parseJSON("-0.5e+2"), .number(-50))
+        XCTAssertEqual(OpenAIToolFormat.parseJSON("0"), .int(0))
+        XCTAssertEqual(OpenAIToolFormat.parseJSON("-12"), .int(-12))
+        XCTAssertEqual(OpenAIToolFormat.parseJSON("12345678901234567890"), .number(12345678901234567890))
+    }
+
+    /// A long call stream (first delta early, the end late) is not "no first content": the router's budget (0.3 s) must
+    /// not fail it over, and the call arrives complete.
+    func testSlowCallStreamIsNotFailedOverByTheBudget() async throws {
+        let s = try LoopbackServer()
+        try await s.start()
+        defer { s.stop() }
+        s.steps = [.send(LoopbackServer.head()),
+                   .send(sse(["tool_calls": [tc(0, id: "c1", name: "echo_args", args: #"{"text":"a"#)]])), .wait(0.25),
+                   .send(sse(["tool_calls": [tc(0, args: #"b c"#)]])), .wait(0.25),
+                   .send(sse(["tool_calls": [tc(0, args: #"d","count":4}"#)]])), .wait(0.25),
+                   .send(finish("tool_calls") + done), .close]
+        let remote = provider(base: s.base)
+        let r = LLMRouter(local: local, makeRemote: { remote }, mode: { .remotePreferredWithLocalFallback }, firstContentBudget: { 0.3 })
+        r.hedgeDelay = 0.1
+        r.setStatus = { _, _ in }
+        r.hooks = RouteHooks(settle: { _ in }, segmentsBegun: { 0 }, peekPrefix: { "" }, commitPrefix: { "" }, audioNearlyDrained: { true })
+        var ev: [LLMEvent] = []
+        for try await e in r.streamResponse(messages: [ChatMessage(role: .user, content: "x")], params: params(), tools: [Self.echoSpec]) { ev.append(e) }
+        XCTAssertEqual(r.fallbackCount, 0)
+        XCTAssertEqual(local.fresh, 0)
+        XCTAssertEqual(r.lastRoute, "remote")
+        XCTAssertTrue(ev.contains(.toolCallStarted))
+        let calls = ev.compactMap { e -> [ToolCall]? in if case .toolCalls(let c) = e { return c } else { return nil } }.first
+        XCTAssertEqual(calls?.first?.arg("text"), .string("ab cd"))
+        XCTAssertEqual(calls?.first?.arg("count"), .int(4))
+    }
+
+    /// The stall watchdog also watches a reply that is only tool calls.
+    func testStallWatchdogCoversToolOnlyReplies() async throws {
+        let s = try LoopbackServer()
+        try await s.start()
+        defer { s.stop() }
+        s.steps = [.send(LoopbackServer.head()), .send(sse(["tool_calls": [tc(0, id: "c1", name: "get_weather", args: #"{"city":""#)]])),
+                   .wait(RemoteOpenAIProvider.stallGap + 0.4),
+                   .send(sse(["tool_calls": [tc(0, args: #"Rome"}"#)]])), .send(finish("tool_calls") + done), .close]
+        let p = provider(base: s.base)
+        var stalls: [RemoteStall] = []
+        p.onStall = { stalls.append($0) }
+        let r = try await steps(p, [ChatMessage(role: .user, content: "x")], tools: [Self.weatherSpec])
+        XCTAssertEqual(stalls, [.suspected, .recovered])
+        XCTAssertEqual(r.calls.first?.first?.arg("city"), .string("Rome"))
+    }
+
     // MARK: Router: tools on every path
 
     private var local = FakeLocal()
@@ -405,7 +528,7 @@ final class RemoteToolTests: XCTestCase {
     private func decide(_ set: [Phrase], name: String) async throws -> (correct: Int, falseLooks: Int, missed: [String]) {
         var correct = 0, falseLooks = 0
         var missed: [String] = []
-        let system = "You are a friendly voice companion on a phone with a camera. Keep answers short. Facts and general questions need no camera."
+        let system = LookToolText.systemLine
         for ph in set {
             let r = try await steps(provider(base: "\(Self.host):8091/v1", system: system), [ChatMessage(role: .user, content: ph.text)], tools: [Self.lookSpec], max: 60)
             let looked = r.calls.flatMap { $0 }.contains { $0.name == "look" }
