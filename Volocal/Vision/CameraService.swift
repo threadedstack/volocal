@@ -166,6 +166,8 @@ final class CameraService: ObservableObject {
     /// Why the active model cannot see (nil when it can or is unknown); disables the modes in Camera settings.
     /// Until the vision engine installs the real gate the model is treated as unable to see, so the camera stays off.
     var visionBlocker: () -> String? = { "Vision model not loaded" }
+    /// The action that downloads the active model's missing vision projector; nil when nothing can be downloaded.
+    var visionDownload: () -> (() -> Void)? = { nil }
 
     var mode: CameraMode { config.mode }
     var position: CameraPosition { config.position }

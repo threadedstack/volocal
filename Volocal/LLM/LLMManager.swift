@@ -61,9 +61,9 @@ final class LLMManager: ObservableObject {
 
     /// Full system prompt (persona + mood instruction). Remote providers MUST send this, never a raw persona,
     /// so the mood instruction reaches every model.
-    /// A `look` picture is in the conversation (set per turn from the messages).
-    private(set) var cameraLineActive = false
-    var systemPrompt: String { cameraLineActive ? composed.persona + PromptComposer.cameraLine + composed.suffix : composed.full }
+    var systemPrompt: String { composed.full }
+    /// The active backend's verbatim call text of the last tool step (nil: remote or none).
+    var lastToolCallText: String? { backend.lastToolCallText }
 
     init() {
         applyPrompt(composed)
@@ -174,8 +174,6 @@ final class LLMManager: ObservableObject {
             logger.info("[thermal] llm turn maxTokens=\(params.maxTokens) threads=\(thermal.policy.llmThreads.map(String.init) ?? "-")")
         }
         if backendOverride == nil, SettingsStore.shared.llm.mode == .localOnly { RouteStatus.shared.set(.ok) }
-        cameraLineActive = ImageHistory.newestImageIndex(messages).map { messages[$0].role == .tool } ?? false
-        local.cameraLineActive = cameraLineActive
         return backend.streamResponse(messages: messages, params: params, tools: tools)
     }
 

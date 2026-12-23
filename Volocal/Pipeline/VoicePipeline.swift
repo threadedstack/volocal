@@ -837,9 +837,9 @@ final class VoicePipeline: ObservableObject {
         rounds.record(results)
         toolSteps.append((calls, results))
         toolTurns += 1
-        // The stored call text is what the model generated; the spoken text keeps its mood tags for the next prompt.
-        let raw = proseRaw + (calls.compactMap(\.generated).first ?? "")
-        conversationHistory.appendToolStep(text: prose, rawText: raw.isEmpty ? nil : raw, calls: calls, results: results)
+        // The call markup is stored apart (`toolCallText`); the spoken text keeps its mood tags for the next prompt.
+        conversationHistory.appendToolStep(text: prose, rawText: proseRaw.isEmpty ? nil : proseRaw, calls: calls,
+                                           callText: llmManager.lastToolCallText, results: results)
         conversationHistory.releaseOlderImagePixels()
         currentResponse = ""
         rawResponse = ""

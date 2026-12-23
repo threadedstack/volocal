@@ -76,13 +76,9 @@ struct ToolCall: Equatable, Codable, Sendable, Identifiable {
     /// In the order the model wrote them.
     var args: [ToolArg] = []
     var body: String?
-    /// The call markup exactly as the model generated it (the whole step's calls, set on the step's first call by
-    /// a local backend). History stores it verbatim: recurrent KV cannot be rolled back, so the next prompt must
-    /// match what was decoded. nil (remote, tests) = the format renders the calls canonically.
-    var generated: String? = nil
     init(id: String = "call_" + UUID().uuidString.prefix(8).lowercased(), name: String,
-         args: [ToolArg] = [], body: String? = nil, generated: String? = nil) {
-        self.id = id; self.name = name; self.args = args; self.body = body; self.generated = generated
+         args: [ToolArg] = [], body: String? = nil) {
+        self.id = id; self.name = name; self.args = args; self.body = body
     }
     func arg(_ key: String) -> ToolValue? { args.first { $0.key == key }?.value }
 }

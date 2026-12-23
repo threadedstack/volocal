@@ -13,6 +13,8 @@ struct ConversationMessage: Identifiable {
     var toolCalls: [ToolCall] = []
     /// `tool` entry: one call's result. Kept in history like any turn.
     var toolResult: ToolResult? = nil
+    /// Assistant tool step: the call markup exactly as the model generated it (local), nil for a remote step.
+    var toolCallText: String? = nil
     let timestamp = Date()
 
     /// Carries a picture anywhere: on the turn itself or on a tool result (`look`).
@@ -41,10 +43,10 @@ extension Array where Element == ConversationMessage {
     }
 
     /// Appends one tool step (spec 4I): the assistant entry carrying its calls (`text` = what was spoken before
-    /// them, `rawText` = that text as the model wrote it plus the call markup verbatim), then one `tool` entry per
+    /// them, `rawText` = that text as the model wrote it, `callText` = the call markup verbatim, kept apart), then one `tool` entry per
     /// result in call order, each with its compact transcript line as `text`.
-    mutating func appendToolStep(text: String, rawText: String?, calls: [ToolCall], results: [ToolResult]) {
-        append(ConversationMessage(role: .assistant, text: text, rawText: rawText, toolCalls: calls))
+    mutating func appendToolStep(text: String, rawText: String?, calls: [ToolCall], callText: String? = nil, results: [ToolResult]) {
+        append(ConversationMessage(role: .assistant, text: text, rawText: rawText, toolCalls: calls, toolCallText: callText))
         for r in results {
             let line = ToolLoop.compactLine(call: calls.first { $0.id == r.callID }, result: r)
             append(ConversationMessage(role: .tool, text: line, toolResult: r))

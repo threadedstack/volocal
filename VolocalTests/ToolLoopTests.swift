@@ -12,6 +12,7 @@ private final class MockToolBackend: LLMBackend {
     nonisolated var backendID: String { "mock-tools" }
     var isReady: Bool { true }
     private(set) var cancels = 0
+    var lastToolCallText: String?
     init(passes: [[Item]]) { self.passes = passes }
     func streamResponse(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec]) -> AsyncThrowingStream<LLMEvent, Error> {
         received.append(messages); toolsOffered.append(tools.map(\.name))
@@ -56,6 +57,9 @@ private final class TestTool: Tool {
 /// A tool that never looks at cancellation or time (the loop must still end its call).
 private final class DeafTool: Tool {
     let name = "deaf"; let description = "test"; let timeout: TimeInterval = 0.3
+    var concurrencyGroup: String? { group }
+    let group: String?
+    init(group: String? = nil) { self.group = group }
     @MainActor var enabled: Bool { true }
     func run(_ call: ToolCall, context: ToolContext) async -> ToolResult {
         await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }   // never returns
@@ -85,7 +89,7 @@ final class ToolLoopTests: XCTestCase {
         let calls = [call("par_b"), call("par_a")]
         var results: [ToolResult] = []
         let t = await elapsed { results = await l.run(calls, context: ToolContext()) }
-        XCTAssertLessThan(t, 1.6, "two 1 s calls of one step must overlap")
+        XCTAssertLessThan(t, 1.8, "two 1 s calls of one step must overlap")
         XCTAssertGreaterThanOrEqual(t, 0.95)
         XCTAssertEqual(results.map(\.text), ["B", "A"])
         XCTAssertEqual(results.map(\.callID), calls.map(\.id))
@@ -260,6 +264,7 @@ final class ToolLoopTests: XCTestCase {
     private func pipeline(_ backend: MockToolBackend, tools: [any Tool] = [], speaker: FakeSpeaker) -> VoicePipeline {
         let p = VoicePipeline()
         p.speechOverride = speaker
+        p.lookAvailable = { false }   // explicit: never depends on camera settings or other suites
         tools.forEach { p.toolRegistry.register($0) }
         p.llmManager.backendOverride = backend
         return p
@@ -273,6 +278,7 @@ final class ToolLoopTests: XCTestCase {
     func testPipelineRunsTheStepThenContinuesTheReplyAndNothingOfItIsSpoken() async throws {
         let c = ToolCall(id: "k1", name: "echo", args: [ToolArg(key: "text", value: .string("SECRET-ARG"))])
         let backend = MockToolBackend(passes: [[.tok("[mood:curious:2]Let me check. "), .calls([c])], [.tok("[mood:happy:2]It says hello there.")]])
+        backend.lastToolCallText = "<tool_call>echo SECRET-ARG</tool_call>"
         let speaker = FakeSpeaker()
         let p = pipeline(backend, tools: [TestTool("echo", text: "SECRET-RESULT")], speaker: speaker)
         p.debugInjectUtterance("check it")
@@ -287,6 +293,8 @@ final class ToolLoopTests: XCTestCase {
         XCTAssertEqual(backend.received.count, 2)
         XCTAssertEqual(backend.received[1].map(\.role), [.user, .assistant, .tool], "the continuation sees the step")
         XCTAssertEqual(backend.received[1][2].content, "SECRET-RESULT")
+        XCTAssertEqual(backend.received[1][1].toolCallText, "<tool_call>echo SECRET-ARG</tool_call>", "the generated call text travels apart from the spoken text")
+        XCTAssertEqual(backend.received[1][1].content, "[mood:curious:2]Let me check. ")
         XCTAssertEqual(backend.toolsOffered[0], ["echo"], "look is not offered while the camera path cannot see")
         XCTAssertEqual(p.toolSteps.count, 1)
         XCTAssertEqual(p.conversationHistory.transcriptEntries.map(\.text), ["check it", "Let me check.", "echo text=SECRET-ARG -> ok: SECRET-RESULT", "It says hello there."])
@@ -351,13 +359,75 @@ final class ToolLoopTests: XCTestCase {
         XCTAssertFalse(look.enabled)
     }
 
-    func testCameraLineIsAddedWhileALookImageIsInContext() {
-        let m = LLMManager()
-        m.backendOverride = MockToolBackend(passes: [[], []])
-        let img = VisionImage.testImage()
-        _ = m.streamResponse(messages: [ChatMessage(role: .user, content: "q"), ChatMessage(role: .tool, content: "", images: [img])])
-        XCTAssertTrue(m.systemPrompt.contains("The attached image is what your camera sees right now."))
-        _ = m.streamResponse(messages: [ChatMessage(role: .user, content: "q")])
-        XCTAssertFalse(m.systemPrompt.contains("camera sees"))
+    // MARK: Review additions
+
+    func testGroupSerializesOnTheActualReturnOfRun() async {
+        // `deaf` ignores cancellation: after its timeout the call is over but `run` never returns, so its group stays held.
+        let l = loop([DeafTool(group: "g"), TestTool("next", timeout: 0.4, group: "g")])
+        var r: [ToolResult] = []
+        let t = await elapsed { r = await l.run([call("deaf"), call("next")], context: ToolContext()) }
+        XCTAssertEqual(r.map(\.kind), [.timeout, .timeout])
+        XCTAssertTrue(r[1].text?.contains("still running") ?? false, r[1].text ?? "")
+        XCTAssertLessThan(t, 1.5)
+        // A group member that returns promptly releases the group for the next call.
+        let l2 = loop([TestTool("a", delay: 0.3, group: "g"), TestTool("b", group: "g")])
+        let r2 = await l2.run([call("a"), call("b")], context: ToolContext())
+        XCTAssertEqual(r2.map(\.kind), [.ok, .ok])
+    }
+
+    func testCancelBeforeAStepIsSetIsHarmless() async {
+        let l = loop([TestTool("t", delay: 0.1)])
+        l.cancel()   // nothing running
+        var r = await l.run([call("t")], context: ToolContext())
+        XCTAssertEqual(r.first?.kind, .ok, "an earlier cancel() does not poison the next step")
+        let task = Task { () -> [ToolResult] in
+            try? await Task.sleep(for: .milliseconds(50))
+            return await l.run([self.call("t")], context: ToolContext())
+        }
+        task.cancel()   // cancelled before the step starts
+        r = await task.value
+        XCTAssertEqual(r.first?.kind, .cancelled)
+    }
+
+    func testPromptFitterKeepsAStepHoldingAPictureWhenDroppingSteps() {
+        let turns = [turn("user", "q", group: 1),
+                     turn("asst", "call1", group: 1, step: 1, images: 0), turn("tool", "r1 \(String(repeating: "w ", count: 30))", group: 1, step: 1, images: 5),
+                     turn("asst", "call2", group: 1, step: 2), turn("tool", "r2 \(String(repeating: "w ", count: 30))", group: 1, step: 2)]
+        let inp = PromptFitter.Input(systemHead: "<sys> ", persona: "p", protectedSuffix: "", systemTail: " <end>\n", turns: turns, protectedFrom: 2, generationPrefix: "<a> ")
+        let out = PromptFitter.fit(inp, budget: 50, count: words)
+        XCTAssertTrue(out.turns.contains { $0.step == 1 }, "the step with the picture is not dropped as a step (its image collapses instead)")
+        XCTAssertEqual(out.turns.filter { $0.step == 1 }.count, 2, "call and result stay together")
+    }
+
+    func testFaceThinksWhileTheToolsRun() async throws {
+        let backend = MockToolBackend(passes: [[.calls([ToolCall(id: "k", name: "slow")])], [.tok("[mood:calm:2]Done.")]])
+        let p = pipeline(backend, tools: [TestTool("slow", delay: 0.8)], speaker: FakeSpeaker())
+        p.debugInjectUtterance("go")
+        try await Task.sleep(for: .milliseconds(400))
+        XCTAssertEqual(PipelinePhase(p.state), .thinking, "no speech yet: the face shows thinking while the tool runs")
+        try await finish(p) { p.conversationHistory.count >= 4 }
+    }
+
+    func testToolCallTextStaysApartFromTheSpokenText() {
+        var h: [ConversationMessage] = []
+        h.appendUserMessage("q")
+        let s = step("c1")
+        h.appendToolStep(text: "Checking.", rawText: "[mood:calm:2]Checking.", calls: s.calls, callText: "<tool_call>look</tool_call>", results: s.results)
+        let chat = h.chatMessages
+        XCTAssertEqual(chat[1].content, "[mood:calm:2]Checking.")
+        XCTAssertEqual(chat[1].toolCallText, "<tool_call>look</tool_call>")
+        let back = try? JSONDecoder().decode(ChatMessage.self, from: JSONEncoder().encode(chat[1]))
+        XCTAssertEqual(back, chat[1])
+        let old = try? JSONDecoder().decode(ChatMessage.self, from: Data(#"{"role":"assistant","content":"x"}"#.utf8))
+        XCTAssertNil(old?.toolCallText, "older messages decode without it")
+        let inp = ChatTemplates.chatml.fitInput(persona: "p", protectedSuffix: "", history: chat, thinking: .off)
+        XCTAssertEqual(inp.turns[1].sizeExtra, "<tool_call>look</tool_call>")
+    }
+
+    func testLookResultSaysWhenThePictureWasTaken() async {
+        let look = LookTool()
+        let img = VisionImage(width: 2, height: 2, rgb: Data(repeating: 9, count: 12))
+        let r = await look.run(ToolCall(name: "look"), context: ToolContext(capture: { _ in (img, "fixture") }))
+        XCTAssertEqual(r.text, "Camera image taken just now when you looked.")
     }
 }

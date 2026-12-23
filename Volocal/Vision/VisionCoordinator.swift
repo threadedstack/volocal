@@ -92,6 +92,10 @@ final class VisionCoordinator {
     private func install() {
         camera.visionBlocker = { [weak self] in self?.currentGate.blocker }
         camera.visionStatus = { [weak self] in self?.currentGate.status }
+        camera.visionDownload = { [weak self] in
+            guard let self, self.currentGate.canDownload, let r = self.loadedRecord else { return nil }
+            return { [weak self] in self?.downloadProjector(r) }
+        }
         let trigger: () -> Void = { [weak self] in self?.reconcile() }
         settings.$camera.map(\.mode).removeDuplicates().sink { _ in trigger() }.store(in: &cancellables)
         settings.$llm.map(\.mode).removeDuplicates().sink { _ in trigger() }.store(in: &cancellables)

@@ -47,7 +47,22 @@ final class ToolLoop {
                 for unit in units {
                     group.addTask {
                         var out: [(Int, ToolResult)] = []
-                        for i in unit { out.append((i, await Self.execute(plan[i].call, tool: plan[i].tool, enabled: enabled[i], context: context))) }
+                        var previous: (name: String, done: Flag)?   // the last call of this group and whether its `run` has returned
+                        for i in unit {
+                            let p = plan[i]
+                            // A group's calls overlap never: the next waits until the previous `run` has actually returned
+                            // (a timed-out tool that ignores cancellation holds the group), for at most its own timeout.
+                            if let prev = previous, !prev.done.isSet, let tool = p.tool {
+                                if await !prev.done.wait(upTo: tool.timeout) {
+                                    out.append((i, ToolResult(callID: p.call.id, name: p.call.name, kind: .timeout,
+                                                              text: "\(prev.name) is still running (same group)")))
+                                    continue
+                                }
+                            }
+                            let done = Flag()
+                            out.append((i, await Self.execute(p.call, tool: p.tool, enabled: enabled[i], context: context, done: done)))
+                            if p.tool?.concurrencyGroup != nil { previous = (p.call.name, done) }
+                        }
                         return out
                     }
                 }
@@ -78,17 +93,21 @@ final class ToolLoop {
     // MARK: One call
 
     /// One call, bounded by the tool's timeout and cancellable at any moment, even when the tool ignores cancellation.
-    private nonisolated static func execute(_ call: ToolCall, tool: (any Tool)?, enabled: Bool, context: ToolContext) async -> ToolResult {
+    private nonisolated static func execute(_ call: ToolCall, tool: (any Tool)?, enabled: Bool, context: ToolContext, done: Flag) async -> ToolResult {
         func fail(_ kind: ToolResult.Kind, _ text: String, final: Bool = false) -> ToolResult {
             ToolResult(callID: call.id, name: call.name, kind: kind, text: text, final: final)
         }
-        guard let tool else { return fail(.refused, "unknown tool \(call.name)") }
-        guard enabled else { return fail(.refused, "\(call.name) is not available right now") }
-        if tool.requiresConfirmation { return fail(.refused, "needs confirmation") }
-        if tool.needsNetwork, !context.networkAllowed() { return fail(.refused, "the network is not available") }
-        if Task.isCancelled { return fail(.cancelled, "cancelled") }
+        guard let tool else { done.set(); return fail(.refused, "unknown tool \(call.name)") }
+        guard enabled else { done.set(); return fail(.refused, "\(call.name) is not available right now") }
+        if tool.requiresConfirmation { done.set(); return fail(.refused, "needs confirmation") }
+        if tool.needsNetwork, !context.networkAllowed() { done.set(); return fail(.refused, "the network is not available") }
+        if Task.isCancelled { done.set(); return fail(.cancelled, "cancelled") }
         let once = OneShot<ToolResult>()
-        let runner = Task { let r = await tool.run(call, context: context); once.resolve(r) }
+        let runner = Task {
+            let r = await tool.run(call, context: context)
+            if once.isResolved { logger.info("[tool] \(call.name) returned after its call ended") }
+            done.set(); once.resolve(r)
+        }
         let timer = Task {
             try? await Task.sleep(for: .seconds(tool.timeout))
             if !Task.isCancelled { once.resolve(fail(.timeout, "timed out after \(Int(tool.timeout.rounded())) s")) }
@@ -97,6 +116,10 @@ final class ToolLoop {
             once.resolve(fail(.cancelled, "cancelled")); runner.cancel(); timer.cancel()
         }
         runner.cancel(); timer.cancel()
+        if !done.isSet, r.kind == .timeout || r.kind == .cancelled {
+            // The tool did not stop when asked: its call is over but `run` is still going (it holds its group until it returns).
+            logger.warning("[tool] \(call.name) ignored cancellation after \(r.kind.rawValue): still running (leaked)")
+        }
         r.callID = call.id; r.name = call.name
         if let t = r.text { r.text = trim(t, limit: tool.maxResultChars) }
         if r.kind == .timeout || r.kind == .cancelled { r.images = [] }
@@ -121,11 +144,39 @@ final class ToolLoop {
     }
 }
 
+/// Set when a call's `run` has returned.
+final class Flag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+    var isSet: Bool { lock.lock(); defer { lock.unlock() }; return value }
+    func set() {
+        lock.lock(); value = true; let w = waiters; waiters = []; lock.unlock()
+        w.forEach { $0.resume() }
+    }
+    /// True once set; false when `seconds` pass first.
+    func wait(upTo seconds: TimeInterval) async -> Bool {
+        let once = OneShot<Bool>()
+        let a = Task { await self.untilSet(); once.resolve(true) }
+        let b = Task { try? await Task.sleep(for: .seconds(seconds)); once.resolve(false) }
+        let r = await withTaskCancellationHandler { await once.wait() } onCancel: { once.resolve(false) }
+        a.cancel(); b.cancel()
+        return r
+    }
+    private func untilSet() async {
+        await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+            lock.lock()
+            if value { lock.unlock(); c.resume() } else { waiters.append(c); lock.unlock() }
+        }
+    }
+}
+
 /// A value resolved once; later resolves are ignored.
 private final class OneShot<T: Sendable>: @unchecked Sendable {
     private let lock = NSLock()
     private var value: T?
     private var cont: CheckedContinuation<T, Never>?
+    var isResolved: Bool { lock.lock(); defer { lock.unlock() }; return value != nil }
     func resolve(_ v: T) {
         lock.lock()
         guard value == nil else { lock.unlock(); return }

@@ -18,6 +18,6 @@ final class LookTool: Tool {
             return ToolResult(callID: call.id, name: name, kind: .error, text: "the camera has no picture right now", final: true)
         }
         logger.info("[tool] look source=\(source) image=\(img.id.uuidString) size=\(img.width)x\(img.height)")
-        return ToolResult(callID: call.id, name: name, kind: .ok, text: "the camera picture is attached", images: [img], final: true)
+        return ToolResult(callID: call.id, name: name, kind: .ok, text: "Camera image taken just now when you looked.", images: [img], final: true)
     }
 }

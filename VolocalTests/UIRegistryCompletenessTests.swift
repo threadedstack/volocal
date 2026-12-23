@@ -99,7 +99,7 @@ final class UIRegistryCompletenessTests: XCTestCase {
         let faceTab = AnyView(FaceSettingsView())
         // V03: the Camera tab, continuous with the permission not asked yet (interval, Allow) and denied (Open iOS Settings).
         let cameraTab = AnyView(cameraSettings(permission: .notDetermined, mode: .continuous))
-        let cameraDenied = AnyView(cameraSettings(permission: .denied, mode: .onRequest))
+        let cameraDenied = AnyView(cameraSettings(permission: .denied, mode: .onRequest, download: true))
         // F07: the mood gallery (Play all, Done, intensity, one tile per mood).
         let gallery = AnyView(MoodGalleryView())
         return [(["Volocal/Models/OnboardingView.swift"], onboarding),
@@ -142,13 +142,14 @@ final class UIRegistryCompletenessTests: XCTestCase {
         return m
     }
 
-    private func cameraSettings(permission: CameraPermission, mode: CameraMode) -> CameraSettingsView {
+    private func cameraSettings(permission: CameraPermission, mode: CameraMode, download: Bool = false) -> CameraSettingsView {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("ui-camera-\(UUID().uuidString)")
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let settings = SettingsStore(fileURL: root.appendingPathComponent("settings.json"), keychain: Keychain(service: "com.threadedstack.volocal.tests.\(UUID().uuidString)"))
         settings.camera.mode = mode
         let camera = CameraService(settings: settings, observeSystem: false)
         camera.seedPermissionForTests(permission)
+        if download { camera.visionDownload = { {} } }   // the projector is missing: the Download action shows
         return CameraSettingsView(store: settings, camera: camera)
     }
 
