@@ -12,12 +12,15 @@ struct ChatMessage: Equatable, Codable, Sendable {
     var toolCalls: [ToolCall] = []
     /// `tool` message: the call this result answers.
     var toolCallID: String? = nil
+    /// Assistant tool step: the call markup the local model generated, verbatim. Renderers use it as the assistant content
+    /// when present, else render `toolCalls` through the format; never both. `content` then holds only spoken text.
+    var toolCallText: String? = nil
     /// How many of the LAST `images` are continuous camera frames (V05); they are introduced by `ChatTemplates.frameHint`.
     var frameCount = 0
 }
 
 extension ChatMessage {
-    private enum CodingKeys: String, CodingKey { case role, content, images, toolCalls, toolCallID, frameCount }
+    private enum CodingKeys: String, CodingKey { case role, content, images, toolCalls, toolCallID, toolCallText, frameCount }
     /// Lenient: messages encoded before images existed (fixtures, saved state) decode with no images.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -25,6 +28,7 @@ extension ChatMessage {
                   images: try c.decodeIfPresent([VisionImage].self, forKey: .images) ?? [],
                   toolCalls: try c.decodeIfPresent([ToolCall].self, forKey: .toolCalls) ?? [],
                   toolCallID: try c.decodeIfPresent(String.self, forKey: .toolCallID),
+                  toolCallText: try c.decodeIfPresent(String.self, forKey: .toolCallText),
                   frameCount: try c.decodeIfPresent(Int.self, forKey: .frameCount) ?? 0)
     }
 }
@@ -55,25 +59,25 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
     /// rendered as an OPEN assistant turn (no EOS) so generation continues from its text (mood-tag prefill
     /// M03, remote continuation R02); the Qwen empty-think block precedes the partial text when thinking is off.
     func render(_ messages: [ChatMessage], addGenerationPrompt: Bool = true,
-                thinking: ThinkingMode = .off, continueFinalAssistant: Bool = false) -> String {
-        var msgs = messages.map { ChatTemplates.renderable($0) }
+                thinking: ThinkingMode = .off, continueFinalAssistant: Bool = false, tooling: ToolPrompt? = nil) -> String {
+        var msgs = (tooling?.format.place(messages) ?? messages).map { ChatTemplates.renderable($0) }
         var prefill = ""
         var generationPrompt = addGenerationPrompt
         if style == .gguf, continueFinalAssistant, thinking == .off, let last = msgs.last, last.role == .assistant {
             // R3-21: generic sentinel cut; a template that swallows the sentinel disables the prefill.
             let head = Array(msgs.dropLast())
             if let r = ChatTemplates.renderContinuation(head, prefill: last.content, render: { m in
-                renderBody(m, generationPrompt: false, thinking: thinking)
+                renderBody(m, generationPrompt: false, thinking: thinking, tooling: tooling)
             }) { return r }
             logger.warning("[tmpl] prefill disabled reason=sentinel")
-            return renderBody(head, generationPrompt: true, thinking: thinking)
+            return renderBody(head, generationPrompt: true, thinking: thinking, tooling: tooling)
         }
         if continueFinalAssistant, let last = msgs.last, last.role == .assistant {
             prefill = last.content
             msgs.removeLast()
             generationPrompt = true
         }
-        return renderBody(msgs, generationPrompt: generationPrompt, thinking: thinking) + prefill
+        return renderBody(msgs, generationPrompt: generationPrompt, thinking: thinking, tooling: tooling) + prefill
     }
 
     /// False when the rendered text already carries the BOS (gemma, llama3, mistral): adding it again would
@@ -85,25 +89,28 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
     /// Stop strings for this template (see `StopWords.collect` for the GGUF/EOS-augmented list).
     var stops: [String] { stopWords }
 
-    private func renderBody(_ msgs: [ChatMessage], generationPrompt: Bool, thinking: ThinkingMode) -> String {
+    private func renderBody(_ given: [ChatMessage], generationPrompt: Bool, thinking: ThinkingMode, tooling: ToolPrompt? = nil) -> String {
         let prefill = thinkingPolicy.generationPrefill(thinking)
+        // A GGUF template renders tools itself (`GGUFTemplateRenderer`); presets get calls and results as plain messages.
+        var msgs = given
+        if style != .gguf, let t = tooling { msgs = t.markupMessages(given) }
         switch style {
         case .gguf:
-            guard let g = gguf else { return ChatTemplates.chatml.render(msgs, addGenerationPrompt: generationPrompt, thinking: thinking) }
+            guard let g = gguf else { return ChatTemplates.chatml.render(msgs, addGenerationPrompt: generationPrompt, thinking: thinking, tooling: tooling) }
             // Real history can trip a template's own checks (raise_exception on consecutive same-role turns or a
             // misplaced system message): retry with normalised messages, then the model's own sniffed preset,
             // and only then ChatML. Every failure is counted (`state.llm.templateRenderFailures`).
             do {
-                return try GGUFTemplateRenderer.render(g, msgs, addGenerationPrompt: generationPrompt, thinking: thinking)
+                return try GGUFTemplateRenderer.render(g, msgs, addGenerationPrompt: generationPrompt, thinking: thinking, tooling: tooling)
             } catch {
                 GGUFTemplateRenderer.noteRenderFailure(error)
                 let norm = GGUFTemplateRenderer.normalise(msgs)
-                if norm != msgs, let r = try? GGUFTemplateRenderer.render(g, norm, addGenerationPrompt: generationPrompt, thinking: thinking) { return r }
+                if norm != msgs, let r = try? GGUFTemplateRenderer.render(g, norm, addGenerationPrompt: generationPrompt, thinking: thinking, tooling: tooling) { return r }
                 let folded = GGUFTemplateRenderer.foldSystem(norm)
-                if folded != norm, let r = try? GGUFTemplateRenderer.render(g, folded, addGenerationPrompt: generationPrompt, thinking: thinking) { return r }
+                if folded != norm, let r = try? GGUFTemplateRenderer.render(g, folded, addGenerationPrompt: generationPrompt, thinking: thinking, tooling: tooling) { return r }
                 let preset = GGUFTemplateRenderer.sniffPreset(g.text)
                 logger.error("[tmpl] gguf render failed: \(error.localizedDescription); falling back to preset \(preset.id)")
-                return preset.render(msgs, addGenerationPrompt: generationPrompt, thinking: thinking)
+                return preset.render(msgs, addGenerationPrompt: generationPrompt, thinking: thinking, tooling: tooling)
             }
         case .chatml:
             var s = ""
@@ -121,7 +128,7 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
                 var content = m.content
                 if m.role == .system, !sawSystem, style == .llama32 { content = Self.llama32Preamble + content }
                 if m.role == .system { sawSystem = true }
-                s += "<|start_header_id|>\(m.role.rawValue)<|end_header_id|>\n\n\(content)<|eot_id|>"
+                s += "<|start_header_id|>\(m.role == .tool ? "ipython" : m.role.rawValue)<|end_header_id|>\n\n\(content)<|eot_id|>"
             }
             if generationPrompt { s += "<|start_header_id|>assistant<|end_header_id|>\n\n" + prefill }
             return s
@@ -169,16 +176,32 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
     /// into the first user turn are sized as if the system block were its own turn (a few tokens
     /// conservative); the final string always comes from `render`.
     func fitInput(persona: String, protectedSuffix: String, history: [ChatMessage],
-                  thinking: ThinkingMode, imageTokens: (VisionImage) -> Int = { _ in 0 }) -> PromptFitter.Input {
-        let probe = style == .gguf ? ggufFrames(thinking: thinking) : nil
+                  thinking: ThinkingMode, imageTokens: (VisionImage) -> Int = { _ in 0 },
+                  tooling: ToolPrompt? = nil) -> PromptFitter.Input {
+        let probe = style == .gguf ? ggufFrames(thinking: thinking, tooling: tooling) : nil
         func turn(_ m: ChatMessage) -> PromptFitter.Turn {
-            let f = probe?.frame(m.role) ?? frame(for: m.role)
+            // Tool steps: the call text is the assistant row's body; a result row has its own framing.
+            if let t = tooling, m.role == .assistant, !m.toolCalls.isEmpty || m.toolCallText != nil {
+                let f = probe?.call ?? frame(for: .assistant)
+                let calls = m.toolCallText ?? t.format.renderCalls(m.toolCalls.map(ChatTemplates.sanitized))
+                return .init(head: f.head, body: ChatTemplates.sanitize(m.content) + calls, tail: f.tail, imageTokens: 0)
+            }
+            let f = (tooling != nil && m.role == .tool ? probe?.tool : nil) ?? probe?.frame(m.role) ?? frame(for: m.role)
             return .init(head: f.head, body: ChatTemplates.sanitize(m.content), tail: f.tail,
-                         imageTokens: m.images.reduce(0) { $0 + imageTokens($1) } + (m.frameCount > 1 ? ChatTemplates.frameHintTokens : 0))
+                         imageTokens: m.images.reduce(0) { $0 + imageTokens($1) } + (m.frameCount > 1 ? ChatTemplates.frameHintTokens : 0),
+                         sizeExtra: m.toolCallText ?? m.toolCalls.map { c in c.name + " " + c.args.map { "\($0.key)=\($0.value.text)" }.joined(separator: " ") + (c.body ?? "") }.joined(separator: "\n"))
         }
         let sys = probe?.frame(.system) ?? frame(for: .system)
         let kept = history.filter { $0.role != .system }
         var turns = kept.map(turn)
+        // A user turn, its tool steps and its reply form one group; an assistant entry with calls and its results one step.
+        var group = 0, step = 0, inStep = false
+        for (i, m) in kept.enumerated() {
+            if m.role == .user { group += 1; inStep = false }
+            if m.role == .assistant { inStep = !m.toolCalls.isEmpty; if inStep { step += 1 } }
+            turns[i].group = group; turns[i].source = i
+            if inStep { turns[i].step = step }
+        }
         if turns.isEmpty { turns = [turn(ChatMessage(role: .user, content: ""))] }
         // The newest image set is protected like the newest turn: older turns go first, the images last.
         let protectedFrom = kept.lastIndex(where: { !$0.images.isEmpty })
@@ -195,12 +218,15 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
         var user: (head: String, tail: String)
         var assistant: (head: String, tail: String)
         var generationPrefix: String
+        /// Framing of an assistant step with calls and of a tool result (only when the turn has tools).
+        var call: (head: String, tail: String)?
+        var tool: (head: String, tail: String)?
         func frame(_ r: ChatMessage.Role) -> (head: String, tail: String) {
             switch r { case .system: return system; case .user, .tool: return user; case .assistant: return assistant }   // tool rows: sized as user until the V04 formats render them
         }
     }
 
-    private func ggufFrames(thinking: ThinkingMode) -> GGUFFrames {
+    private func ggufFrames(thinking: ThinkingMode, tooling: ToolPrompt? = nil) -> GGUFFrames {
         let m = ["VLCSYS", "VLCUS1", "VLCAS1", "VLCUS2"]
         let msgs = [ChatMessage(role: .system, content: m[0]), ChatMessage(role: .user, content: m[1]),
                     ChatMessage(role: .assistant, content: m[2]), ChatMessage(role: .user, content: m[3])]
@@ -217,7 +243,27 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
             cursor = hit.upperBound
         }
         parts.append(String(r[cursor...]))
-        return GGUFFrames(system: (parts[0], parts[1]), user: ("", parts[2]), assistant: ("", parts[3]), generationPrefix: parts[4])
+        var frames = GGUFFrames(system: (parts[0], parts[1]), user: ("", parts[2]), assistant: ("", parts[3]), generationPrefix: parts[4])
+        if let t = tooling { toolFrames(into: &frames, thinking: thinking, tooling: t) }
+        return frames
+    }
+
+    /// Framing of a tool step and a tool result, by rendering a conversation that has one and slicing between sentinels.
+    /// Everything between two rows goes to the earlier row's tail except the call and result heads, so sizes stay a few
+    /// tokens conservative.
+    private func toolFrames(into frames: inout GGUFFrames, thinking: ThinkingMode, tooling: ToolPrompt) {
+        let call = ToolCall(id: "vlc", name: "VLCCALL")
+        let msgs = [ChatMessage(role: .system, content: "VLCSYS"), ChatMessage(role: .user, content: "VLCUS1"),
+                    ChatMessage(role: .assistant, content: "", toolCalls: [call]),
+                    ChatMessage(role: .tool, content: "VLCTOOL", toolCallID: "vlc"), ChatMessage(role: .user, content: "VLCUS2")]
+        let r = renderBody(msgs, generationPrompt: true, thinking: thinking, tooling: ToolPrompt(format: tooling.format, tools: []))
+        guard let a = r.range(of: "VLCUS1"), let b = r.range(of: "VLCCALL", range: a.upperBound..<r.endIndex),
+              let c = r.range(of: "VLCTOOL", range: b.upperBound..<r.endIndex),
+              let d = r.range(of: "VLCUS2", range: c.upperBound..<r.endIndex) else { return }
+        let toCall = String(r[a.upperBound..<b.lowerBound])
+        let userTail = frames.user.tail
+        frames.call = (toCall.hasPrefix(userTail) ? String(toCall.dropFirst(userTail.count)) : toCall, "")
+        frames.tool = (String(r[b.upperBound..<c.lowerBound]), String(r[c.upperBound..<d.lowerBound]))
     }
 
     private func frame(for role: ChatMessage.Role) -> (head: String, tail: String) {
@@ -226,7 +272,7 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
         case .chatml: return ("<|im_start|>\(role.rawValue)\n", "<|im_end|>\n")
         case .llama3, .llama32:
             let pre = role == .system ? bos + (style == .llama32 ? Self.llama32Preamble : "") : ""
-            return (pre + "<|start_header_id|>\(role.rawValue)<|end_header_id|>\n\n", "<|eot_id|>")
+            return (pre + "<|start_header_id|>\(role == .tool ? "ipython" : role.rawValue)<|end_header_id|>\n\n", "<|eot_id|>")
         case .gemma:
             let r = role == .assistant ? "model" : "user"
             return ((role == .system ? bos : "") + "<start_of_turn>\(r)\n", "<end_of_turn>\n")
@@ -304,7 +350,25 @@ enum ChatTemplates {
     static func renderable(_ m: ChatMessage) -> ChatMessage {
         let frames = min(m.frameCount, m.images.count)
         return ChatMessage(role: m.role, content: MediaMarker.prefix(forImages: m.images.count - frames) + frameHint(frames)
-                           + MediaMarker.prefix(forImages: frames) + sanitize(m.content))
+                           + MediaMarker.prefix(forImages: frames) + sanitize(m.content),
+                           toolCalls: m.toolCalls.map(sanitized), toolCallID: m.toolCallID, toolCallText: m.toolCallText,
+                           frameCount: m.frameCount)
+    }
+
+    /// A call whose argument text can never become a control token when the history is rendered again.
+    static func sanitized(_ c: ToolCall) -> ToolCall {
+        func clean(_ v: ToolValue) -> ToolValue {
+            switch v {
+            case .string(let s): return .string(sanitize(s))
+            case .array(let a): return .array(a.map(clean))
+            case .object(let o): return .object(o.map { ToolArg(key: $0.key, value: clean($0.value)) })
+            default: return v
+            }
+        }
+        var c = c
+        c.args = c.args.map { ToolArg(key: $0.key, value: clean($0.value)) }
+        c.body = c.body.map(sanitize)
+        return c
     }
 
     /// Several images in one message are a run of camera frames (V05): without a word on what they are, the 2B model reads

@@ -177,8 +177,10 @@ cmd() {
   # so a failed copy never aborts here: the command id is deduplicated by the harness and the outbox poll decides.
   local copied=1
   copy_to "$f" "Documents/harness/inbox/$id.json" || copied=0
-  local deadline=$((SECONDS + timeout + 5))
+  local deadline=$((SECONDS + timeout + 5)) alive=$((SECONDS + 15))
   while [ $SECONDS -lt $deadline ]; do
+    # The app died (a crash): no result will come, so the command fails now instead of at its timeout.
+    if [ $SECONDS -ge $alive ]; then alive=$((SECONDS + 15)); app_running || break; fi
     if copy_from "Documents/harness/outbox/$id.json" "$TMP/$id.out.json" && [ -s "$TMP/$id.out.json" ]; then
       cat "$TMP/$id.out.json"; echo
       grep -q '"ok" : true' "$TMP/$id.out.json" || return 1

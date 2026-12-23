@@ -89,6 +89,13 @@ final class UnifiedModelManager: ObservableObject {
         }
     }
 
+    /// The search embedding model (context plan 4.9): fetched in the background once the three core models are
+    /// there. One attempt per launch; offline it stays "not downloaded" and nothing is asked of the network gate.
+    func downloadSearchModel() async {
+        guard allModelsReady, !NetworkGate.shared.isOffline else { return }
+        await EmbedderModel.shared.download()
+    }
+
     /// Every download starts here: offline it ends with a clear message and no request at all.
     private func gateDownloads() -> Bool {
         do { try NetworkGate.allow(.download); return true } catch {

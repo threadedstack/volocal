@@ -17,6 +17,16 @@ enum PromptFitter {
         var tail: String   // e.g. "<|im_end|>\n"
         /// Tokens of the images this turn carries (V02); 0 for a text turn or once the images were collapsed.
         var imageTokens = 0
+        /// The user turn this entry belongs to (a user turn, its tool steps and its reply share one id): whole groups
+        /// are dropped, never a user entry apart from its tool steps. nil = a turn on its own.
+        var group: Int? = nil
+        /// Tool step (an assistant entry with calls and its result entries share one id), nil for ordinary turns:
+        /// a step is dropped whole, never results without their call.
+        var step: Int? = nil
+        /// Index of the history message this turn came from (the fitter may drop turns from the middle).
+        var source = 0
+        /// Text counted toward the size but not part of the body (the rendered tool calls of a step).
+        var sizeExtra = ""
         var text: String { head + body + tail }
     }
 
@@ -58,7 +68,7 @@ enum PromptFitter {
 
         // Reserve room for the newest turn (at most half the budget) before sizing the system prompt.
         let prefixTokens = count(input.generationPrefix)
-        func cost(_ t: Turn) -> Int { count(t.text) + t.imageTokens }
+        func cost(_ t: Turn) -> Int { count(t.text) + t.imageTokens + (t.sizeExtra.isEmpty ? 0 : count(t.sizeExtra)) }
         let newestTokens = turns.last.map(cost) ?? 0
         let reserve = min(newestTokens + prefixTokens, budget / 2)
         let systemAllowed = max(budget - reserve, budget / 2)
@@ -96,9 +106,23 @@ enum PromptFitter {
         var tokens = turns.map(cost)
         var dropped = 0
         func total() -> Int { systemTokens + tokens.reduce(0, +) + prefixTokens }
+        // Whole groups go, oldest first; the newest group is never dropped as a whole.
         func dropOldest(upTo limit: Int) {
             while turns.count > 1 && total() > budget && dropped < limit {
-                turns.removeFirst(); tokens.removeFirst(); dropped += 1
+                guard let g = turns[0].group else { turns.removeFirst(); tokens.removeFirst(); dropped += 1; continue }
+                let n = turns.prefix { $0.group == g }.count
+                guard n < turns.count, dropped + n <= limit else { break }
+                turns.removeFirst(n); tokens.removeFirst(n); dropped += n
+            }
+            dropOldestStep(upTo: limit)
+        }
+        // The newest group alone is still too big: its oldest tool step goes (call and results together), the user entry stays.
+        func dropOldestStep(upTo limit: Int) {
+            // Never the step holding the newest turn (its results are what the reply continues from) or a picture.
+            func droppable(_ id: Int) -> Bool { id != turns.last?.step && !turns.contains { $0.step == id && $0.imageTokens > 0 } }
+            while total() > budget && dropped < limit, let s = turns.firstIndex(where: { $0.step.map(droppable) ?? false }), turns.count > 1 {
+                let id = turns[s].step
+                while let i = turns.firstIndex(where: { $0.step == id }) { turns.remove(at: i); tokens.remove(at: i); dropped += 1 }
             }
         }
         dropOldest(upTo: input.protectedFrom ?? Int.max)

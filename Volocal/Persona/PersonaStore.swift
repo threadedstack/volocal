@@ -251,6 +251,7 @@ final class PersonaStore: ObservableObject {
         applySeq += 1
         let seq = applySeq
         applyPending = true
+        NotificationCenter.default.post(name: .conversationSetupChanged, object: nil)
         defer { if seq == applySeq { applyPending = false } }
         let p = activePersona
         var report = PersonaApplyReport(persona: p.name)

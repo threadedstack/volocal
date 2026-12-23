@@ -116,6 +116,10 @@ struct CameraSettingsView: View {
                             .accessibilityIdentifier("camera.visionStatus")
                     }
                 }
+                if let download = camera.visionDownload() {
+                    Button("Download vision projector") { download() }
+                        .harnessControl(id: "camera.visionDownload") { download() }
+                }
             } header: {
                 Text("Status")
             }

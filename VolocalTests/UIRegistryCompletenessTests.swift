@@ -99,11 +99,14 @@ final class UIRegistryCompletenessTests: XCTestCase {
         let faceTab = AnyView(FaceSettingsView())
         // V03: the Camera tab, continuous with the permission not asked yet (interval, Allow) and denied (Open iOS Settings).
         let cameraTab = AnyView(cameraSettings(permission: .notDetermined, mode: .continuous))
-        let cameraDenied = AnyView(cameraSettings(permission: .denied, mode: .onRequest))
+        let cameraDenied = AnyView(cameraSettings(permission: .denied, mode: .onRequest, download: true))
         // T01: the Memory tab over an empty temp timeline (Erase memory) and with the confirmation showing.
         let memoryRecorder = TimelineRecorder(store: TimelineStore(url: FileManager.default.temporaryDirectory.appendingPathComponent("ui-timeline-\(UUID().uuidString)/timeline.sqlite")))
-        let memoryTab = AnyView(MemorySettingsView(timeline: memoryRecorder))
+        let memoryTab = AnyView(MemorySettingsView(timeline: memoryRecorder, search: EmbedderModel(observe: false, state: .downloading)))
         let memoryConfirm = AnyView(MemorySettingsView(timeline: memoryRecorder, confirming: true))
+        // T02: the search model row, not downloaded (Download) and ready (Remove).
+        let memorySearchReady = AnyView(MemorySettingsView(timeline: memoryRecorder, search: EmbedderModel(observe: false, state: .ready)))
+        let memorySearchMissing = AnyView(MemorySettingsView(timeline: memoryRecorder, search: EmbedderModel(observe: false, state: .notDownloaded)))
         // F07: the mood gallery (Play all, Done, intensity, one tile per mood).
         let gallery = AnyView(MoodGalleryView())
         return [(["Volocal/Models/OnboardingView.swift"], onboarding),
@@ -113,6 +116,8 @@ final class UIRegistryCompletenessTests: XCTestCase {
                 (["Volocal/Settings/CameraSettingsView.swift"], cameraDenied),
                 (["Volocal/Settings/MemorySettingsView.swift"], memoryTab),
                 (["Volocal/Settings/MemorySettingsView.swift"], memoryConfirm),
+                (["Volocal/Settings/MemorySettingsView.swift"], memorySearchReady),
+                (["Volocal/Settings/MemorySettingsView.swift"], memorySearchMissing),
                 (["Volocal/Settings/RemoteSettingsView.swift"], remoteView),
                 (["Volocal/Settings/VoiceSettingsView.swift"], voiceOn),
                 (["Volocal/Settings/VoiceSettingsView.swift"], voiceOff),
@@ -148,13 +153,14 @@ final class UIRegistryCompletenessTests: XCTestCase {
         return m
     }
 
-    private func cameraSettings(permission: CameraPermission, mode: CameraMode) -> CameraSettingsView {
+    private func cameraSettings(permission: CameraPermission, mode: CameraMode, download: Bool = false) -> CameraSettingsView {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("ui-camera-\(UUID().uuidString)")
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let settings = SettingsStore(fileURL: root.appendingPathComponent("settings.json"), keychain: Keychain(service: "com.threadedstack.volocal.tests.\(UUID().uuidString)"))
         settings.camera.mode = mode
         let camera = CameraService(settings: settings, observeSystem: false)
         camera.seedPermissionForTests(permission)
+        if download { camera.visionDownload = { {} } }   // the projector is missing: the Download action shows
         return CameraSettingsView(store: settings, camera: camera)
     }
 

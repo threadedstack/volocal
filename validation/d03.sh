@@ -84,7 +84,7 @@ c 16-resume.json download_model "{\"id\":\"$KEY\"}"
 c 17-p50.json await_progress "{\"id\":\"$KEY\",\"fraction\":0.5,\"timeout\":240}" 250
 expect "$EV/17-p50.json" 'r["state"]=="downloading" and r["resumedFromBytes"]>0' "download resumed from the kept .part (resumedFromBytes>0)"
 c 18-lock-status.json lock_status '{}'
-expect "$EV/18-lock-status.json" 'r["isIdleTimerDisabled"]' "idle timer disabled while downloading"
+expect "$EV/18-lock-status.json" 'r["isIdleTimerDisabled"] and "download" in r["awakeHolders"]' "idle timer disabled while downloading"
 xcrun devicectl device process launch --device "$DEV" --quiet com.apple.Preferences >/dev/null 2>&1 || fail "could not background the app"
 sleep 5
 xcrun devicectl device process launch --device "$DEV" --quiet "$BUNDLE" >/dev/null 2>&1 || fail "could not foreground the app"

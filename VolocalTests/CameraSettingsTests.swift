@@ -221,4 +221,30 @@ final class CameraSettingsTests: XCTestCase {
         XCTAssertEqual(got.count, n, "stopFrames stops the delivery")
         XCTAssertEqual(Set(got.map(\.id)).count, n)
     }
+
+    // MARK: vision projector download action
+
+    func testDownloadActionIsOfferedOnlyWhileTheProjectorCanBeDownloaded() {
+        let r = ModelRecord(id: "a/b/m.gguf", origin: .hf, displayName: "M", relativePath: "hf/a/b/m.gguf", sizeBytes: 1, params: nil,
+                            chatTemplateID: nil, ggufMeta: nil, addedAt: Date(), mmprojRelativePath: "hf/a/b/mmproj.gguf")
+        for (status, can) in [(LocalModelStore.ProjectorStatus.missing, true), (.failed, true), (.downloading, false), (.downloaded, false), (.notNeeded, false)] {
+            XCTAssertEqual(VisionCoordinator.gate(llmMode: .localOnly, record: r, projector: status).canDownload, can, "\(status)")
+        }
+        XCTAssertFalse(VisionCoordinator.gate(llmMode: .remoteOnly, record: r, projector: .missing).canDownload)
+        // Wired: the coordinator installs the action on the camera while the active model's projector is missing.
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("vis-dl-\(UUID().uuidString)")
+        dirs.append(root)
+        let store = LocalModelStore(files: ModelFileStore(root: root.appendingPathComponent("models")), file: root.appendingPathComponent("m.json"),
+                                    readMeta: { _, _ in throw GGUFError.badMagic }, cachedMeta: { _ in nil }, forgetActive: { _ in })
+        store.seedForTests(r)
+        let (settings, _) = self.store()
+        settings.llm.mode = .localOnly
+        settings.activeModelID = r.fileName
+        let cam = CameraService(settings: settings, observeSystem: false)
+        let coordinator = VisionCoordinator(llm: LLMManager(), camera: cam, store: store, settings: settings)
+        XCTAssertNotNil(cam.visionDownload(), "missing projector: the Download vision projector action exists")
+        XCTAssertEqual(coordinator.currentGate.canDownload, true)
+        settings.llm.mode = .remoteOnly
+        XCTAssertNil(cam.visionDownload(), "remote only: nothing to download")
+    }
 }

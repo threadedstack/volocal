@@ -40,9 +40,13 @@ protocol LLMBackend: AnyObject {
     func streamResponse(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec]) -> AsyncThrowingStream<LLMEvent, Error>
     /// Aborts the reply in flight, if any.
     func cancel()
+    /// The call markup of the step just emitted as `.toolCalls`, exactly as generated (local models); nil for a remote
+    /// step. Read by the pipeline right after the step; stored on the history entry as `toolCallText`.
+    var lastToolCallText: String? { get }
 }
 
 extension LLMBackend {
+    var lastToolCallText: String? { nil }
     /// A turn with no tools offered.
     func streamResponse(messages: [ChatMessage], params: SamplingParams) -> AsyncThrowingStream<LLMEvent, Error> {
         streamResponse(messages: messages, params: params, tools: [])
@@ -55,7 +59,7 @@ extension Array where Element == ConversationMessage {
         map { m in
             switch m.role {
             case .user: return ChatMessage(role: .user, content: m.rawText ?? m.text, images: m.images, frameCount: m.frameCount)
-            case .assistant: return ChatMessage(role: .assistant, content: m.rawText ?? m.text, images: m.images, toolCalls: m.toolCalls)
+            case .assistant: return ChatMessage(role: .assistant, content: m.rawText ?? m.text, images: m.images, toolCalls: m.toolCalls, toolCallText: m.toolCallText)
             case .tool: return ChatMessage(role: .tool, content: m.toolResult?.text ?? m.text, images: m.toolResult?.images ?? m.images,
                                            toolCallID: m.toolResult?.callID)
             }

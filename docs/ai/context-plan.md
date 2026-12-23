@@ -337,7 +337,7 @@ prompt has been built on the side and swapped in.
 ### 4.5 When background work runs
 
 One `IdleWork` scheduler owns it. One job at a time. It is built in T02 (break detection, one job at a time, the
-stop triggers, thermal and Low Power Mode pause) with embedding as its first job; C02 adds the engine jobs and C04
+stop triggers, Low Power Mode pause) with embedding as its first job; C02 adds the engine jobs and C04
 and T05 theirs.
 
 **A break is:** the app is active, the LLM is not generating, TTS has finished synthesising (playback of audio that is
@@ -355,8 +355,10 @@ summaries. While the reply is still playing, 2 to 5 run and prewarm follows when
   *confirmed* during playback (raw voice activity during playback does not stop it, because echo triggers that); a tap
   or typed input; Reset; a model, persona or context change; the router's hedge warm-up; the app resigning active. (The warm-up trigger is wired in C02 with the
   engine jobs; T02's embedding job is covered by the break rule, since a warm-up means the LLM is generating.)
+- After a confirmed barge-in nothing starts until the interrupting words are recognised (their first partial, or the
+  turn), for at most 3 s: playback has stopped by then, and without this the job would run again under the user's voice.
 - Stopped work keeps its progress. Reset and model/persona/context changes discard it.
-- **Thermal serious or critical, or Low Power Mode** (new observer next to `ThermalGovernor`): the running job pauses
+- **Low Power Mode** (new observer next to `ThermalGovernor`): the running job pauses
   at its next boundary and nothing new starts. The bounded read keeps every turn inside the window.
 - **Memory warning:** side sequence, job progress, checkpoints and the embedding model are dropped; everything in
   the timeline store stays. If the cap lowers the context size, the model reloads, the budget is recomputed and the next turn uses the
@@ -475,9 +477,13 @@ appears in a prompt twice.
   existing downloader (sha256 verified) in the background after the three core models are ready, only when
   `NetworkGate` allows downloads; offline the state stays "not downloaded", nothing is retried in a loop, and boot,
   turns and full-text search are unaffected. It is kept out of the Brain model list.
-- It is loaded in a break on first need, costs about 60 MB while loaded (measured in T02 and counted in the fit
-  check), runs on 2 CPU threads so STT and TTS keep theirs, and is freed on a memory warning and in the background.
-  A turn never waits for it.
+- It is loaded in a break: the first one after launch or after the background, and after a memory warning the
+  first one in which a search has asked for it or a turn waits for its vector. It costs about 60 MB while loaded
+  (measured in T02 and counted in the fit check: it is freed before a chat model loads, never counts against that
+  model's verdict, and is loaded again in the next break only when its memory fits beside the new model), runs on
+  2 CPU threads so STT and TTS keep theirs, and is freed on a memory warning and in the background. A chat model
+  load is not a break. A turn never waits for it: a search that finds it not loaded answers from
+  full text.
 - It is its own class with its own `llama_model` and `llama_context` (embeddings on, CLS pooling); from
   `LlamaContext` it shares only the reference-counted `llama_backend_init` / `llama_backend_free`. The spec rule
   "never two contexts resident" is about chat models during a swap and is reworded in `initial-spec.md` to say so:
@@ -596,7 +602,7 @@ model's pass and run time separately.
   filters; neighbour attached; live-window rows excluded; fusion order with a fake embedder; full-text-only when
   no vectors; vector BLOB round trip and cosine scan against a reference; the embedding file never appears as a chat
   model; scheduler with a fake job: runs only in a break, one at a time, stops on each trigger, ignores unconfirmed
-  voice activity during playback, pauses on thermal and Low Power Mode, resumes with progress kept; download
+  voice activity during playback, pauses in Low Power Mode, resumes with progress kept; download
   refused by the gate leaves the state "not downloaded".
 - **On-device validation:** `validation/t02.sh` (serial-audio): the embedding model downloads, verifies and loads
   next to the chat model; time per embedded text and loaded memory recorded; 500 seeded turns embedded in breaks
@@ -695,7 +701,7 @@ model's pass and run time separately.
   side cells hold the built prompt for every row of the 4.1 table.
 - **On-device validation:** `validation/c03.sh` (serial-audio): at each step, history seeded to fill the window plus
   live turns, Automatic recall off for the whole script; a fact planted early and still inside the window is recalled; the window step happens in a break and the
-  next turn reuses it in full; a vision turn at 4096; a full window with jobs paused (thermal serious set by the
+  next turn reuses it in full; a vision turn at 4096; a full window with jobs paused (Low Power Mode set by the
   harness) uses the bounded read and meets its target; memory warning and background return meet theirs; first token
   and first audio per turn against the C01 baseline; footprint within the estimate.
 - **Acceptance:** history used grows with the step as in the table; every turn within the 4.6 targets at every
@@ -766,7 +772,7 @@ model's pass and run time separately.
   C01 measures it and picks, per model, the first of three swap ways that works; the third (a second context on the
   same weights) uses only what the app already relies on.
 - **Full-window numbers are projections** until C01.
-- **Heat and battery:** background work is extra load. It pauses at thermal serious and in Low Power Mode; C04 records
+- **Heat and battery:** background work is extra load. It pauses in Low Power Mode; C04 records
   thermal state over its run.
 - **Memory:** side cells and larger checkpoints can make a large step unavailable on the heavy-KV models
   (Qwen3 1.7B, Llama 3.2 3B); the fit check and badge show that.

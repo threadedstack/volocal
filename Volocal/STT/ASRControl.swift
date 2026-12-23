@@ -58,7 +58,8 @@ enum ASRLoop {
         control: ASRResetControl,
         onReset: @Sendable (Double) -> Void = { _ in },
         onError: @Sendable (Error) -> Void = { _ in },
-        vad: VADGateControl? = nil
+        vad: VADGateControl? = nil,
+        holdOpen: @Sendable () -> Bool = { false }
     ) async {
         var gate = EnergyVADGate<PooledAudio>()
         var wasGating = false
@@ -73,7 +74,8 @@ enum ASRLoop {
             var feed = [item]
             if let vad, vad.enabled {
                 if !wasGating { gate.reset(); wasGating = true; logger.info("[stt] vad gate on") }
-                let out = gate.feed(item, rms: Self.rms(item.buffer), durationSec: Self.duration(item.buffer))
+                let out = holdOpen() ? gate.hold(item)
+                                     : gate.feed(item, rms: Self.rms(item.buffer), durationSec: Self.duration(item.buffer))
                 vad.note(gated: true, processed: out.forward.count > 0 ? 1 : 0, opened: out.reset)
                 if out.reset { await asr.reset(); logger.info("[stt] vad open preroll=\(out.forward.count - 1) floor=\(gate.noiseFloor)") }
                 feed = out.forward
@@ -114,6 +116,9 @@ enum ASRLoop {
 /// Those utterances end exactly as before the silence rule existed, on the model's own EOU, so the A02b barge-in gate
 /// and EchoGuard see the same text boundaries.
 struct SilenceArmingRule {
+    /// Whether the silence rule must treat an utterance as "began during speech" (never silence-ended). A voice the level
+    /// gate already confirmed as a barge-in is the user's, so it is not.
+    static func startedDuringSpeech(_ during: Bool, bargeConfirmed: Bool) -> Bool { during && !bargeConfirmed }
     static func armed(listening: Bool, playbackActive: Bool, msSincePlaybackEnd: Double?, utteranceStartedDuringSpeech: Bool,
                       tailMs: Double = EchoGuard.tailMs) -> Bool {
         guard listening, !playbackActive, !utteranceStartedDuringSpeech else { return false }
@@ -134,6 +139,18 @@ final class SilenceArming: @unchecked Sendable {
     func setListening(_ v: Bool) { state.withLock { $0.listening = v } }
     /// The utterance in progress began during/just after the assistant's speech (cleared when it ends).
     func setUtteranceDuringSpeech(_ v: Bool) { state.withLock { $0.duringSpeech = v } }
+
+    /// The energy gate stays open while the assistant plays and through the echo tail after it.
+    static func holdsGate(playbackActive: Bool, msSincePlaybackEnd: Double?, tailMs: Double = EchoGuard.tailMs) -> Bool {
+        if playbackActive { return true }
+        if let ms = msSincePlaybackEnd { return ms >= 0 && ms <= tailMs }
+        return false
+    }
+
+    func playbackHoldsGate(now: CFAbsoluteTime = CFAbsoluteTimeGetCurrent()) -> Bool {
+        let (speaking, endAt) = bridge.withLock { b in (b?.isSpeaking ?? false, b?.lastPlaybackEndAt ?? 0) }
+        return Self.holdsGate(playbackActive: speaking, msSincePlaybackEnd: endAt > 0 ? (now - endAt) * 1000 : nil)
+    }
 
     func isArmed(now: CFAbsoluteTime = CFAbsoluteTimeGetCurrent()) -> Bool {
         let s = state.withLock { $0 }

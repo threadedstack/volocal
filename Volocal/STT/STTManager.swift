@@ -103,6 +103,7 @@ final class STTManager: ObservableObject {
             await manager.setPartialCallback { [weak self] text in
                 Task { @MainActor in
                     guard let self, !self.isStopping else { return }
+                    if text != self.partialResult { logger.info("[stt] partial words=\(text.split(separator: " ").count) text=\(text)") }
                     self.partialResult = text
                     self.handlePartial(text, now: CFAbsoluteTimeGetCurrent())
                 }
@@ -197,6 +198,7 @@ final class STTManager: ObservableObject {
         let adapter = EouAsrAdapter(manager: asrManager!)
         let control = resetControl
         let vadControl = vad
+        let arming = silenceArming
         processingTask = Task(priority: .userInitiated) { [weak self] in
             await ASRLoop.run(
                 stream: stream, asr: adapter, control: control,
@@ -204,7 +206,10 @@ final class STTManager: ObservableObject {
                 onError: { err in
                     Task { @MainActor in self?.error = "STT error: \(err.localizedDescription)" }
                 },
-                vad: vadControl
+                vad: vadControl,
+                // While the assistant speaks (and through the echo tail) the recogniser runs continuously: the user's
+                // interrupting words must not be what opens a closed gate and cold-resets the ASR.
+                holdOpen: { arming.playbackHoldsGate() }
             )
         }
 

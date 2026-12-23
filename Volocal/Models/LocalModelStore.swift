@@ -167,7 +167,8 @@ final class LocalModelStore: ObservableObject {
         var out: [ModelRecord] = []
         // Projector files (`mmproj` GGUFs under `hf/`) are companions of a model, never models themselves.
         let projectorFiles = found.filter { !$0.isPartial && Self.isProjectorFile($0.relativePath) }
-        for e in found where !e.isPartial && !Self.isProjectorFile(e.relativePath) {
+        // The search embedding model (context plan 4.9) is not a chat model either.
+        for e in found where !e.isPartial && !Self.isProjectorFile(e.relativePath) && !EmbedderModel.isEmbedderFile(e.relativePath) {
             let rel = e.relativePath
             var r = records.first { $0.relativePath == rel } ?? makeRecord(rel: rel, bytes: e.bytes)
             r.sizeBytes = e.bytes
@@ -275,6 +276,17 @@ final class LocalModelStore: ObservableObject {
     func setChatTemplate(id: String, templateID: String?) {
         guard let i = records.firstIndex(where: { $0.id == id }) else { return }
         records[i].chatTemplateID = templateID
+        persist()
+    }
+
+    /// V04b: override (or with nil, clear) the model's native tool format; ids are `ToolFormatResolver.ids`.
+    func setToolFormat(id: String, formatID: String?) {
+        guard let i = records.firstIndex(where: { $0.id == id }) else { return }
+        if let f = formatID, !ToolFormatResolver.ids.contains(f) {
+            logger.warning("[tool] unknown format override \"\(f)\" for \(id) ignored")
+            return
+        }
+        records[i].toolFormat = formatID
         persist()
     }
 

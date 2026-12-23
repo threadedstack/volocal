@@ -29,7 +29,9 @@ enum HarnessCommands {
         HarnessCommandsGallery.install()
         HarnessCommandsVision.install(pipeline: pipeline)
         HarnessCommandsCamera.install(pipeline: pipeline)
+        HarnessCommandsTools.install(pipeline: pipeline)
         HarnessCommandsTimeline.install(pipeline: pipeline)
+        HarnessCommandsSearch.install(pipeline: pipeline)
 
         // A06: generic settings access.
         h.register("set_setting") { args in
@@ -668,6 +670,13 @@ enum HarnessCommands {
             pipeline.debugInjectUtterance(text)
             return "injected"
         }
+        // mic_isolate{on}: the real microphone reaches nothing (no words, no levels); injected audio is the only
+        // input. For checks that are not about acoustics, so speech in the room cannot take part in them.
+        h.register("mic_isolate") { args in
+            let on = (args["on"] as? Bool) ?? true
+            pipeline.sharedAudio.bridge.micIsolated = on
+            return ["isolated": on]
+        }
         // Feeds a WAV/AIFF from the app container (path relative to Documents) into the live
         // STT input stream at real-time pace, as if spoken into the mic. Starts listening if idle.
         h.register("inject_audio") { args in
@@ -942,7 +951,12 @@ enum HarnessCommands {
         bridge.micMuted = true
         defer { bridge.micMuted = false }
         let format = file.processingFormat
-        let chunk: AVAudioFrameCount = 4096
+        // A microphone delivers short buffers on a steady clock. 256 ms bursts, each followed by a relative sleep
+        // (the recogniser sees a burst, then a gap, and the sleeps' overshoot adds up on a busy phone), are not that
+        // stream: 20 ms chunks against an absolute deadline are.
+        let chunk: AVAudioFrameCount = AVAudioFrameCount(format.sampleRate * 0.02)
+        let clock = ContinuousClock()
+        var deadline = clock.now
         var frames = 0
         while file.framePosition < file.length {
             guard let buf = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: chunk) else { break }
@@ -953,7 +967,8 @@ enum HarnessCommands {
                 for c in 0..<Int(format.channelCount) { for i in 0..<Int(buf.frameLength) { ch[c][i] *= gain } }
             }
             bridge.ingestInjected(buf)   // STT stream AND the level estimator (A02b)
-            try await Task.sleep(for: .seconds(Double(buf.frameLength) / format.sampleRate))
+            deadline += .seconds(Double(buf.frameLength) / format.sampleRate)
+            try await clock.sleep(until: deadline)
         }
         // Trailing silence so end-of-utterance fires.
         if let silence = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: chunk) {
@@ -963,7 +978,8 @@ enum HarnessCommands {
             }
             for _ in 0..<Int(1.5 * format.sampleRate / Double(chunk)) {
                 bridge.ingestInjected(silence)
-                try await Task.sleep(for: .seconds(Double(chunk) / format.sampleRate))
+                deadline += .seconds(Double(chunk) / format.sampleRate)
+                try await clock.sleep(until: deadline)
             }
         }
         return ["frames": frames, "sampleRate": format.sampleRate]

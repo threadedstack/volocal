@@ -1,6 +1,7 @@
 import Foundation
 import Combine
 import os
+import UIKit
 
 private let logger = VLog.logger("pipeline")
 
@@ -14,6 +15,9 @@ final class VoicePipeline: ObservableObject {
     @Published var conversationHistory: [ConversationMessage] = []
     @Published var currentTranscript: String = ""
     @Published var currentResponse: String = ""
+    /// Everything the live turn's reply has said (or will say), kept after `currentResponse` is cleared when generation
+    /// ends: the speech lasts seconds longer, and the EchoGuard compares what the mic hears with it (A02b).
+    private var turnReply = TurnReply()
     @Published var loadingStatus: String?
     @Published var isReady: Bool = false
     @Published var partialTranscript: String = ""
@@ -135,6 +139,13 @@ final class VoicePipeline: ObservableObject {
     init() {
         thermal.nctxProvider = { [weak self] in self?.llmManager.local.context?.contextSize ?? 0 }
         setupCallbacks()
+        setupIdleWork()
+        toolRegistry.register(lookTool)
+        lookTool.enabledProvider = { [weak self] in self?.lookAvailable() ?? false }
+        if !Harness.isTestHost {
+            lookAvailable = { [weak self] in self?.vision.isLookActive ?? false }
+            _ = vision   // installs the vision gate on the camera and loads the projector when the camera mode wants it
+        }
         // Forward partial transcript from STT manager
         sttManager.$partialResult
             .receive(on: DispatchQueue.main)
@@ -142,6 +153,61 @@ final class VoicePipeline: ObservableObject {
     }
 
     var metrics: SystemMetrics?
+
+    // MARK: - Idle work (context plan 4.5)
+
+    /// Background jobs that run in the breaks of the conversation.
+    let idle = IdleWork()
+    #if DEBUG
+    /// Unit tests: the test host is not a foreground app.
+    var debugAppActive: Bool?
+    #endif
+
+    private var appActive: Bool {
+        #if DEBUG
+        if let debugAppActive { return debugAppActive }
+        #endif
+        return UIApplication.shared.applicationState == .active
+    }
+
+    private var idleSignals: IdleSignals {
+        IdleSignals(appActive: appActive,
+                    llmGenerating: generatingRevision != nil || llmManager.local.isGenerating,
+                    ttsSynthesising: speech.isSynthesizing || !segmentQueue.isEmpty,
+                    turnInProgress: tracker.phase == .processing,
+                    userSpeaking: !sttManager.partialResult.isEmpty && !sharedAudio.isSpeaking,
+                    modelLoading: llmManager.local.isLoadingModel,
+                    lowPower: PowerMonitor.shared.isLowPower)
+    }
+
+    /// Search vectors are written in the breaks from here on (called once the models are up).
+    func startMemorySearch(model: EmbedderModel = .shared) {
+        guard !idle.jobs.contains(where: { $0 is EmbeddingJob }) else { return }
+        idle.register(EmbeddingJob(store: TimelineRecorder.shared.store, model: model))
+        model.onChange = { [weak self] in self?.idle.poke() }
+        PowerMonitor.shared.onChange = { [weak self] in self?.idle.evaluate() }
+        NotificationCenter.default.addObserver(forName: .searchModelWanted, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.idle.poke() }
+        }
+        idle.poke()
+    }
+
+    private func setupIdleWork() {
+        idle.signals = { [weak self] in self?.idleSignals ?? IdleSignals(appActive: false) }
+        let nc = NotificationCenter.default
+        nc.publisher(for: .conversationSetupChanged).receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.idle.configurationChanged() }.store(in: &cancellables)
+        nc.publisher(for: UIApplication.willResignActiveNotification).receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.idle.appResignedActive() }.store(in: &cancellables)
+        nc.publisher(for: UIApplication.didBecomeActiveNotification).receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.idle.evaluate() }.store(in: &cancellables)
+    }
+
+    /// Row numbers of the live window: what the prompt already holds, so search leaves it out.
+    var liveWindowRows: [ClosedRange<Int64>] {
+        guard let first = conversationHistory.compactMap(\.seq).min(), let timeline else { return [] }
+        return [first...max(first, timeline.nextSeq - 1)]
+    }
 
     /// The saved conversation (context plan 4.8); nil = nothing is saved or restored.
     private(set) var timeline: TimelineRecorder?
@@ -264,6 +330,7 @@ final class VoicePipeline: ObservableObject {
     @Published private(set) var isRetryingLLM = false
 
     func toggleListening() {
+        idle.userInput()
         switch state {
         case .idle:
             guard isReady else {
@@ -297,6 +364,7 @@ final class VoicePipeline: ObservableObject {
         }
         timeline?.recordReset()
         clearLiveWindow()
+        idle.reset()
     }
 
     /// Erase memory (Settings): stops the turn and empties the live window; the recorder deletes what was saved.
@@ -312,6 +380,7 @@ final class VoicePipeline: ObservableObject {
 
     private func clearLiveWindow() {
         conversationHistory.removeAll()
+        removeWorkDirectory(); conversationID = UUID()
         llmManager.local.cancelWarm(); preDecodeSig = nil
         continuousFrames.reset()
         llmManager.local.resetConversationState()
@@ -370,6 +439,7 @@ final class VoicePipeline: ObservableObject {
 
     /// Cancels everything a turn owns (LLM, TTS, queue). Does not touch the tracker.
     private func cancelTurnWork() {
+        toolLoop.cancel()
         // A reply cut while it was being generated is saved with what it had so far (it does not join the live window).
         if !currentResponse.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             timeline?.recordAssistant(currentResponse, raw: rawResponse.isEmpty ? nil : rawResponse, meta: replyMeta(interrupted: true))
@@ -397,6 +467,7 @@ final class VoicePipeline: ObservableObject {
             continuousFrames.replyEnded(interrupted: true)
             logger.info("[turn] end reason=interrupted cause=\(reason.rawValue) rev=\(tracker.revision)")
             interruptEvents.send(reason)
+            idle.poke()
         }
         // Don't stop STT: mic stays open for barge-in. The ASR is NOT reset here: the interrupting words
         // must reach their own EOU; the ASR loop resets itself right after that EOU.
@@ -513,6 +584,7 @@ final class VoicePipeline: ObservableObject {
         if noUserExpected { selfInterrupts += 1 }
         utteranceContext?.gatePassed = true
         bargeConfirmed = true
+        idle.bargeInConfirmed()
         interrupt(.bargeIn)
         let latency = (CFAbsoluteTimeGetCurrent() - onset) * 1000
         lastBargeLatencyMs = latency
@@ -541,6 +613,7 @@ final class VoicePipeline: ObservableObject {
 
     /// First partial of an utterance: remember whether the assistant was (or just had been) speaking.
     private func noteFirstPartial() {
+        idle.speechStarted(playbackActive: sharedAudio.isSpeaking || tracker.phase == .speaking)
         llmManager.prewarmRemote()
         preDecodeFrames()
         let now = CFAbsoluteTimeGetCurrent()
@@ -552,7 +625,10 @@ final class VoicePipeline: ObservableObject {
         ctx.tailOnly = during && tracker.phase != .speaking && !sharedAudio.isSpeaking
         ctx.gatePassed = bargeConfirmed
         utteranceContext = ctx
-        sttManager.silenceArming.setUtteranceDuringSpeech(during)
+        // A voice the level gate already confirmed as a barge-in is the user's, not the assistant's echo: its end of
+        // utterance may come from silence too. Waiting for the model's own EOU alone left such an utterance open
+        // forever when the model never fired one, and the interrupting words never became a turn.
+        sttManager.silenceArming.setUtteranceDuringSpeech(SilenceArmingRule.startedDuringSpeech(during, bargeConfirmed: bargeConfirmed))
         firstPartialAt = now
         logger.info("[barge] utterance start during=\(during) tailOnly=\(ctx.tailOnly) msSincePlaybackEnd=\(since.map { String(Int($0)) } ?? "none") phase=\(String(describing: tracker.phase))")
         loggedRejects.removeAll()
@@ -570,13 +646,17 @@ final class VoicePipeline: ObservableObject {
         // The recognizer can deliver the words seconds after they were spoken (busy phone), when a fixed trailing
         // window is already silent: the window reaches back to the start of this utterance.
         let sinceStart = firstPartialAt > 0 ? now - firstPartialAt + BargeGate.utteranceLeadSeconds : 0
-        let window = min(max(g.config.inputWindowMs / 1000, sinceStart), PeakHoldRing.capacitySeconds - 0.1)
+        var window = min(max(g.config.inputWindowMs / 1000, sinceStart), PeakHoldRing.capacitySeconds - 0.1)
+        // Input from inside the grace period (the first second of a reply or after an engine restart) is never judged:
+        // its first echo bucket has no output before it yet, so it would clear the gate as if a voice had come in.
+        let anchor = max(sharedAudio.lastSpeechStartAt, sharedAudio.lastRestartAt)
+        window = BargeGate.judgedWindow(window, now: now, anchor: anchor, hold: g.config.outputWindowMs / 1000)
         let (inPeak, outPeak) = levels.alignedGateLevels(window: window, hold: g.config.outputWindowMs / 1000,
                                                          margin: g.config.margin, floor: g.config.inputFloor, at: now)
         lastGateInput = inPeak; lastGateOutput = outPeak; lastGateThreshold = g.threshold(outputPeak: outPeak)
         var verdict = g.evaluate(aecActive: sharedAudio.aecActive, now: now, lastTTSStart: sharedAudio.lastSpeechStartAt,
                                  lastRestart: sharedAudio.lastRestartAt, inputPeak: inPeak, outputPeak: outPeak)
-        if verdict == nil, wasActive, EchoGuard.isOwnWords(sttManager.partialSinceOnset, spoken: currentResponse) { verdict = .ownWords }
+        if verdict == nil, wasActive, turnReply.isOwnWords(sttManager.partialSinceOnset) { verdict = .ownWords }
         if let reason = verdict {
             gateRejects += 1
             lastGateReject = reason.rawValue
@@ -598,6 +678,49 @@ final class VoicePipeline: ObservableObject {
         lastBargeLatencyMs = latency
         logger.info("[barge] detected latency_ms=\(Int(latency)) input=\(String(format: "%.2f", inPeak)) output=\(String(format: "%.2f", outPeak)) threshold=\(String(format: "%.2f", self.lastGateThreshold)) self=\(noUserExpected)")
         return true
+    }
+
+    // MARK: - Tools (spec 4I)
+
+    let toolRegistry = ToolRegistry()
+    let lookTool = LookTool()
+    private(set) lazy var toolLoop = ToolLoop(registry: toolRegistry)
+    /// Wires the camera mode, the LLM mode and the projector (the vision gate, `look`'s `enabled`, the projector load).
+    private(set) lazy var vision = VisionCoordinator(llm: llmManager)
+    /// Whether `look` may be offered now (camera `onRequest` and the active path can see). Tests replace it.
+    var lookAvailable: () -> Bool = { false }
+    /// The capture `look` takes: the newest camera frame (or DEBUG fixture) and where it came from. Tests replace it.
+    var lookFrame: @Sendable (Int) async -> (image: VisionImage, source: String)? = { side in
+        let source = await MainActor.run { () -> String in
+            #if DEBUG
+            return CameraService.shared.fixtureNames == nil ? "camera" : "fixture"
+            #else
+            return "camera"
+            #endif
+        }
+        return await CameraService.shared.newestFrameOffMain(maxSide: side).map { ($0, source) }
+    }
+    /// One id per conversation; its scratch directory is `ToolContext.workDirectory` (removed with the conversation).
+    private(set) var conversationID = UUID()
+    var workDirectory: URL {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("tool-work", isDirectory: true).appendingPathComponent(conversationID.uuidString, isDirectory: true)
+    }
+    private func removeWorkDirectory() { try? FileManager.default.removeItem(at: workDirectory) }
+    /// Steps run in the last turn, in order: calls and results (harness `tool_state`, tests).
+    private(set) var toolSteps: [(calls: [ToolCall], results: [ToolResult])] = []
+    private(set) var toolTurns = 0
+
+    private func toolContext() -> ToolContext {
+        let dir = workDirectory
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let capture = lookFrame
+        return ToolContext(capture: { await capture($0) }, networkAllowed: { !NetworkGate.shared.isOffline }, workDirectory: dir)
+    }
+
+    /// The reply stream of the turn: the whole history, with the enabled tools while rounds remain.
+    private func replyStream(offerTools: Bool) -> AsyncThrowingStream<LLMEvent, Error> {
+        llmManager.streamResponse(messages: conversationHistory.chatMessages, tools: offerTools ? toolRegistry.enabledSpecs() : [])
     }
 
     /// Images the next user turn carries (spec 4H); consumed by `handleUtterance`.
@@ -649,6 +772,7 @@ final class VoicePipeline: ObservableObject {
 
     /// `fromASR`: a real end-of-utterance. The echo guard (R3-10) may drop it; injected text bypasses it.
     private func handleUtterance(_ rawText: String, fromASR: Bool = false) {
+        idle.turnStarted()
         var text = rawText
         if fromASR {
             // Words decoded before the interrupting voice began are the assistant's echo, not part of the turn.
@@ -713,7 +837,7 @@ final class VoicePipeline: ObservableObject {
         // The ASR is reset by its own processing task right after the EOU (not here).
         sttManager.resetForNextUtterance()
 
-        beginReply { [llm = llmManager, history = conversationHistory] in llm.streamResponse(messages: history.chatMessages) }
+        beginReply { [weak self] offerTools in self?.replyStream(offerTools: offerTools) ?? AsyncThrowingStream { $0.finish() } }
     }
 
     #if DEBUG
@@ -728,7 +852,7 @@ final class VoicePipeline: ObservableObject {
             let a = text.index(text.startIndex, offsetBy: $0), b = text.index(a, offsetBy: min(chunk, text.count - $0))
             return String(text[a..<b])
         }
-        beginReply {
+        beginReply { _ in
             AsyncThrowingStream { c in
                 let t = Task {
                     var think = ThinkFilter()
@@ -750,13 +874,17 @@ final class VoicePipeline: ObservableObject {
 
     /// Starts a reply turn: resets the per-turn state and streams `makeStream()` through the parser, the sentence
     /// buffer and the ordered speech queue.
-    private func beginReply(_ makeStream: @escaping @MainActor () -> AsyncThrowingStream<LLMEvent, Error>) {
+    private func beginReply(_ makeStream: @escaping @MainActor (_ offerTools: Bool) -> AsyncThrowingStream<LLMEvent, Error>) {
         let myRevision = tracker.beginTurn()
+        idle.turnStarted()
         bargeConfirmed = false
         eventsApplied = 0
         gapPending = false
         currentResponse = ""
+        turnReply.reset()
         resetMoodForTurn()
+        pendingToolCalls = nil
+        toolSteps = []
         sentenceBuffer.reset()
         segmentQueue.removeAll()
         updateClauseLimit()
@@ -787,15 +915,27 @@ final class VoicePipeline: ObservableObject {
             generatingRevision = myRevision
             speechHeldSince = nil
             sharedAudio.startLeadFloor = SharedAudioEngine.minLead
-            do {
-                for try await event in makeStream() {
-                    guard !Task.isCancelled, myRevision == turnRevision else { break }
-                    apply(event, revision: myRevision)
+            var rounds = ToolLoop.Rounds()
+            // One pass per model reply; a pass that ends in tool calls runs them, puts the step in the history and
+            // continues the reply (a fresh pass over the whole history) until it ends without calls.
+            while true {
+                pendingToolCalls = nil
+                let offer = rounds.offersTools
+                do {
+                    for try await event in makeStream(offer) {
+                        guard !Task.isCancelled, myRevision == turnRevision else { break }
+                        apply(event, revision: myRevision)
+                    }
+                } catch {
+                    guard !Task.isCancelled, myRevision == turnRevision else { return }
+                    logger.error("[llm.gen] stream failed: \(error.localizedDescription)")
+                    currentError = "The model failed: \(error.localizedDescription)"
                 }
-            } catch {
                 guard !Task.isCancelled, myRevision == turnRevision else { return }
-                logger.error("[llm.gen] stream failed: \(error.localizedDescription)")
-                currentError = "The model failed: \(error.localizedDescription)"
+                guard let calls = pendingToolCalls else { break }
+                pendingToolCalls = nil
+                guard offer else { logger.warning("[tool] calls ignored: no tool rounds left (\(calls.map(\.name).joined(separator: ",")))"); break }
+                guard await runToolStep(calls, rounds: &rounds, revision: myRevision) else { return }
             }
 
             guard !Task.isCancelled, myRevision == turnRevision else { return }
@@ -825,6 +965,7 @@ final class VoicePipeline: ObservableObject {
 
             // The queue was counted synchronously during append/flush, so completion is decided here or
             // in the last segment's completion, whichever comes last.
+            idle.poke()   // the reply is saved: work for the break that follows
             if tracker.generationEnded(revision: myRevision) != nil {
                 lastTurnEndMs = FileLogSink.monotonicMs()
                 continuousFrames.replyEnded()
@@ -846,6 +987,7 @@ final class VoicePipeline: ObservableObject {
         eventsApplied += 1
         switch event {
         case .token(let token):
+            if pendingToolCalls != nil { logger.info("[tool] token after calls dropped"); return }
             isReasoning = false
             if lastRawStream.count < 4000 { lastRawStream += token }
             handle(moodParser.feed(token))
@@ -855,8 +997,10 @@ final class VoicePipeline: ObservableObject {
         case .toolCallStarted:
             break
         case .toolCalls(let calls):
-            // Tool steps are run by the tool loop (V04a); until it lands no backend emits them.
-            logger.info("[tool] calls=\(calls.map(\.name).joined(separator: ",")) (no tool loop yet)")
+            // The reply pauses here: the pass ends, the tool loop runs the step, the reply continues (`runToolStep`).
+            // Nothing of the calls reaches the parsers, the speech queue or the transcript's reply.
+            logger.info("[tool] calls=\(calls.map(\.name).joined(separator: ","))")
+            if pendingToolCalls == nil { pendingToolCalls = calls }
         case .routeChanged(let to):
             activeRoute = to
             routeLog.append(to)
@@ -867,6 +1011,7 @@ final class VoicePipeline: ObservableObject {
             restartCount += 1
             isReasoning = false
             currentResponse = ""
+            turnReply.reset()
             rawResponse = ""
             sentenceBuffer.reset()
             actionFilter.reset()
@@ -894,6 +1039,34 @@ final class VoicePipeline: ObservableObject {
             onParserReset?(.continue)
             logger.info("[llm.reset] continue rev=\(revision)")
         }
+    }
+
+    /// Calls requested by the pass in flight (nil = none).
+    private var pendingToolCalls: [ToolCall]?
+
+    /// Runs one tool step between two passes of the reply. Text spoken before the calls is kept and spoken (it ends
+    /// the sentence, then the face thinks while the tools run); the step enters the history as an assistant entry with
+    /// its calls and one `tool` entry per result; the next pass starts with a fresh mood tag. Returns false when the
+    /// turn ended meanwhile (barge-in, background): the step is dropped.
+    private func runToolStep(_ calls: [ToolCall], rounds: inout ToolLoop.Rounds, revision: Int) async -> Bool {
+        handle(moodParser.finishForSpeech())
+        flushSpeechText()
+        let prose = currentResponse.trimmingCharacters(in: .whitespacesAndNewlines)
+        let proseRaw = rawResponse
+        let results = await toolLoop.run(calls, context: toolContext())
+        guard !Task.isCancelled, revision == turnRevision else { logger.info("[tool] turn ended during the tools: step dropped"); return false }
+        rounds.record(results)
+        toolSteps.append((calls, results))
+        toolTurns += 1
+        // The call markup is stored apart (`toolCallText`); the spoken text keeps its mood tags for the next prompt.
+        conversationHistory.appendToolStep(text: prose, rawText: proseRaw.isEmpty ? nil : proseRaw, calls: calls,
+                                           callText: llmManager.lastToolCallText, results: results)
+        conversationHistory.releaseOlderImagePixels()
+        currentResponse = ""
+        rawResponse = ""
+        moodParser.resetForNewTurn(expectTag: true)
+        actionFilter.reset()
+        return true
     }
 
     // MARK: - Route switches (R02)
@@ -954,6 +1127,7 @@ final class VoicePipeline: ObservableObject {
             switch chunk {
             case .text(let t):
                 currentResponse += t
+                turnReply.append(t)
                 rawResponse += t
                 sentenceBuffer.append(actionFilter.feed(t))
             case .mood(let m, let n):
@@ -1121,12 +1295,6 @@ final class VoicePipeline: ObservableObject {
     /// Trim conversation history to prevent context overflow.
     /// Keeps the most recent exchanges within maxHistoryEntries.
     private func trimHistory() {
-        while conversationHistory.count > maxHistoryEntries {
-            conversationHistory.removeFirst()
-            // Remove in pairs if possible to keep user/assistant aligned
-            if !conversationHistory.isEmpty && conversationHistory.first?.role == .assistant {
-                conversationHistory.removeFirst()
-            }
-        }
+        conversationHistory.trimEntries(limit: maxHistoryEntries)
     }
 }

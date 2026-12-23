@@ -241,6 +241,28 @@ final class BargeGateTests: XCTestCase {
     }
 
     /// The device failure: a loud echo of the story cleared the level gate between sentences and cut the reply.
+    /// Generation ends (the visible reply is cleared) while the last sentences are still playing: their echo is still own words.
+    func testOwnWordsStillDetectedAfterGenerationEndsWhileSpeechContinues() {
+        var reply = TurnReply()
+        var currentResponse = ""
+        for t in ["The keeper stood on the jagged rocks. ", "He watched the darkness swallow the horizon."] { reply.append(t); currentResponse += t }
+        currentResponse = ""   // generation finished: VoicePipeline clears the bubble text
+        XCTAssertTrue(currentResponse.isEmpty)
+        XCTAssertTrue(reply.isOwnWords("he watched the darkness swallow"))
+        XCTAssertFalse(reply.isOwnWords("stop wait tell me about the moon"))
+        reply.reset()
+        XCTAssertFalse(reply.isOwnWords("he watched the darkness swallow"))
+    }
+
+    func testJudgedWindowStartsOneOutputHoldAfterTheReplyBegan() {
+        XCTAssertEqual(BargeGate.judgedWindow(8, now: 103, anchor: 100, hold: 0.35), 2.65, accuracy: 1e-9)
+        XCTAssertEqual(BargeGate.judgedWindow(0.8, now: 103, anchor: 100, hold: 0.35), 0.8, accuracy: 1e-9)
+        XCTAssertEqual(BargeGate.judgedWindow(8, now: 100.2, anchor: 100, hold: 0.35), 0.05, accuracy: 1e-9)
+        XCTAssertEqual(BargeGate.judgedWindow(8, now: 103, anchor: 0, hold: 0.35), 8)
+        // A voice 0.5 s after the reply began, judged once the 1 s grace is over (1.2 s in): still inside the window.
+        XCTAssertGreaterThan(BargeGate.judgedWindow(8, now: 101.2, anchor: 100, hold: 0.35), 0.7)
+    }
+
     func testOwnWordsEchoIsNotAnInterruption() {
         let reply = "The storm outside was a wild, roaring beast of grey and green. Elliot stood on the high stone steps."
         XCTAssertTrue(EchoGuard.isOwnWords("elliot stood on the high", spoken: reply))
@@ -268,6 +290,28 @@ final class BargeGateTests: XCTestCase {
         XCTAssertEqual(e.above, 0, "residual echo 0.62 stays under output 0.9 - margin 0.15")
         XCTAssertFalse(NearEndDetector.isNearEnd(above: e.above, buckets: e.buckets))
         XCTAssertTrue(NearEndDetector.isNearEnd(above: v.above, buckets: v.buckets), "a voice at 0.85 clears it")
+    }
+
+    /// The mic is silent under playback (cancelled echo), then a voice arrives at 0.8: it must be noticed 50 ms in, so the
+    /// playback is ducked before the first word has gone by; one 25 ms spike is not speech.
+    func testVoiceOverSilentCancelledEchoIsNoticedAfter50ms() {
+        let cfg = BargeGateConfig()
+        XCTAssertEqual(cfg.nearEndMs, 50)
+        var out = PeakHoldRing(), mic = PeakHoldRing(), spike = PeakHoldRing()
+        for i in 0..<80 {
+            let t = 300.0 + Double(i) * 0.025
+            out.record(0.9, at: t)
+            mic.record(i >= 60 ? 0.8 : 0, at: t)       // voice from 301.5
+            spike.record(i == 60 ? 0.8 : 0, at: t)
+        }
+        func near(_ r: PeakHoldRing, _ now: Double) -> Bool {
+            let run = r.alignedRun(against: out, window: cfg.nearEndMs / 1000, hold: cfg.outputWindowMs / 1000, margin: cfg.margin, floor: cfg.inputFloor, at: now)
+            return NearEndDetector.isNearEnd(above: run.above, buckets: run.buckets)
+        }
+        XCTAssertFalse(near(mic, 301.5), "first bucket only")
+        XCTAssertTrue(near(mic, 301.55), "two buckets in: ducked")
+        XCTAssertFalse(near(spike, 301.55), "a single 25 ms spike is not speech")
+        XCTAssertFalse(near(spike, 301.6))
     }
 
     func testEchoReturnLowersTheGateToTheMeasuredEchoAndRaisesItForALeak() {

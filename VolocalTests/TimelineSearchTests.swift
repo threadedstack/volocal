@@ -1,0 +1,347 @@
+import XCTest
+@testable import Volocal
+
+// target: sim (query building, SQLite full text, vector scan and fusion with a fake embedder: no model, audio or performance dependency)
+@MainActor
+final class TimelineSearchTests: XCTestCase {
+    private var dirs: [URL] = []
+    private let day = 86_400.0
+    private let base = Date(timeIntervalSince1970: 1_800_000_000)
+
+    override func tearDown() {
+        for d in dirs { try? FileManager.default.removeItem(at: d) }
+        dirs = []
+        super.tearDown()
+    }
+
+    private func tempDir() -> URL {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent("search-tests-\(UUID().uuidString)")
+        dirs.append(d)
+        return d
+    }
+
+    private struct FakeEmbedder: QueryEmbedding {
+        let modelID = "fake"
+        var vectors: [String: [Float]] = [:]
+        func embedQuery(_ text: String) async -> [Float]? { vectors[text] }
+    }
+
+    /// A unit vector pointing mostly along `axis`.
+    private func unit(_ axis: Int, tilt: Float = 0) -> [Float] {
+        var v = [Float](repeating: 0, count: 8)
+        v[axis] = 1
+        v[(axis + 1) % 8] = tilt
+        MemoryEmbedder.normalize(&v)
+        return v
+    }
+
+    /// A store with the given rows, one per day starting at `base`. Rows with a vector get it under the fake model.
+    private func store(_ rows: [(TimelineTurn.Role, String, [Float]?)]) async throws -> TimelineStore {
+        let s = TimelineStore(url: tempDir().appendingPathComponent("timeline.sqlite"))
+        try await s.open()
+        for (i, row) in rows.enumerated() {
+            let t = TimelineTurn(seq: Int64(i + 1), id: UUID(), ts: base.addingTimeInterval(Double(i) * day), role: row.0, text: row.1, raw: nil, meta: TurnMeta())
+            try await s.append(t)
+            if let v = row.2 { try await s.putVector(kind: "turn", ref: String(t.seq), model: "fake", vector: v, ts: t.ts, seq: t.seq) }
+        }
+        return s
+    }
+
+    private let conversation: [(TimelineTurn.Role, String, [Float]?)] = [
+        (.user, "My sister Maya moved to Lisbon last spring.", nil),
+        (.assistant, "That is a big change for her.", nil),
+        (.user, "The garage door code is 4471.", nil),
+        (.assistant, "Noted, I will remember the code.", nil),
+        (.user, "I planted tomatoes in the garden today.", nil),
+        (.assistant, "Tomatoes like a lot of sun.", nil),
+    ]
+
+    // MARK: Query builder
+
+    func testQueryDropsStopWordsQuotesTermsAndPrefixesTheLast() {
+        XCTAssertEqual(SearchQuery.fts("What is the name of my sister?"), "\"name\" OR \"sister\"*")
+        XCTAssertEqual(SearchQuery.fts("Maya"), "\"maya\"*")
+        XCTAssertEqual(SearchQuery.fts("door code 4471"), "\"door\" OR \"code\" OR \"4471\"*")
+        XCTAssertEqual(SearchQuery.fts("maya MAYA Maya"), "\"maya\"*", "a repeated term is used once")
+        XCTAssertNil(SearchQuery.fts("the and of is"), "only stop words: no full-text query")
+        XCTAssertNil(SearchQuery.fts("  ?!  "))
+        XCTAssertLessThanOrEqual(SearchQuery.terms((0..<200).map { "word\($0)" }.joined(separator: " ")).prefix(24).count, 24)
+    }
+
+    func testHostileInputCannotActAsQuerySyntax() async throws {
+        let s = try await store(conversation)
+        let search = TimelineSearch(store: s, embedder: nil)
+        let hostile = ["\" OR \"", "NEAR(maya, 1) * ^ : -", "maya\" OR text:\"garage", "'; DROP TABLE turns; --", "(((", "a AND NOT b", "col:maya*", "\u{0}\u{1}🙂"]
+        for q in hostile {
+            if let fts = SearchQuery.fts(q) {
+                XCTAssertNil(fts.range(of: "[^\\p{L}\\p{N}\" *]|(?<!\")\\*", options: .regularExpression), "only quoted terms, OR and one prefix star: \(fts)")
+            }
+            _ = await search.search(q)
+        }
+        let turns = await s.count("turns")
+        XCTAssertEqual(turns, conversation.count, "nothing was changed by a query")
+        let out = await search.search("maya\" OR text:\"garage")
+        XCTAssertEqual(Set(out.hits.map(\.turn.seq)), [1, 3], "the words are searched as words")
+    }
+
+    // MARK: Full text
+
+    func testFullTextFindsAnExactNameAndANumberWithTheirNeighbour() async throws {
+        let s = try await store(conversation)
+        let search = TimelineSearch(store: s, embedder: nil)
+        let name = await search.search("Where does Maya live?")
+        XCTAssertEqual(name.hits.first?.turn.seq, 1)
+        XCTAssertEqual(name.hits.first?.neighbour?.seq, 2, "the reply that followed comes with it")
+        XCTAssertEqual(name.hits.first?.textRank, 1)
+        XCTAssertFalse(name.usedVectors)
+        let number = await search.search("4471")
+        XCTAssertEqual(number.hits.map(\.turn.seq), [3])
+        let reply = await search.search("sun")
+        XCTAssertEqual(reply.hits.first?.turn.seq, 6)
+        XCTAssertEqual(reply.hits.first?.neighbour?.seq, 5, "a reply brings the utterance it answered")
+        let prefix = await search.search("tomat")
+        XCTAssertEqual(Set(prefix.hits.map(\.turn.seq)).isSubset(of: [5, 6]), true)
+        XCTAssertFalse(prefix.hits.isEmpty, "the last term matches as a prefix")
+    }
+
+    func testAHitAndItsNeighbourAreReturnedOnce() async throws {
+        let s = try await store([(.user, "The garage code is 4471.", nil), (.assistant, "The garage code 4471 is noted.", nil)])
+        let out = await TimelineSearch(store: s, embedder: nil).search("garage code")
+        XCTAssertEqual(out.hits.count, 1)
+        XCTAssertNotNil(out.hits.first?.neighbour)
+    }
+
+    func testDateFiltersApplyToBothBranches() async throws {
+        var rows = conversation
+        rows[0].2 = unit(0); rows[2].2 = unit(0, tilt: 0.2); rows[4].2 = unit(0, tilt: 0.4)
+        let s = try await store(rows)
+        let search = TimelineSearch(store: s, embedder: FakeEmbedder(vectors: ["garden garage Maya": unit(0)]))
+        let all = await search.search("garden garage Maya", limit: 10)
+        XCTAssertEqual(Set(all.hits.map(\.turn.seq)), [1, 3, 5])
+        let from = await search.search("garden garage Maya", from: base.addingTimeInterval(1.5 * day), limit: 10)
+        XCTAssertEqual(Set(from.hits.map(\.turn.seq)), [3, 5], "rows before the start date are in neither branch")
+        let window = await search.search("garden garage Maya", from: base.addingTimeInterval(1.5 * day), to: base.addingTimeInterval(3.5 * day), limit: 10)
+        XCTAssertEqual(window.hits.map(\.turn.seq), [3])
+        XCTAssertEqual(window.vectorsScanned, 1)
+        let until = await search.search("garden garage Maya", to: base.addingTimeInterval(0.5 * day), limit: 10, mode: .vector)
+        XCTAssertEqual(until.hits.map(\.turn.seq), [1])
+    }
+
+    func testRowsOfTheLiveWindowAreNeverReturned() async throws {
+        var rows = conversation
+        for i in rows.indices { rows[i].2 = unit(0, tilt: Float(i) * 0.1) }
+        let s = try await store(rows)
+        let search = TimelineSearch(store: s, embedder: FakeEmbedder(vectors: ["garage code": unit(0)]))
+        let out = await search.search("garage code", limit: 10, excluding: [3...6])
+        XCTAssertEqual(Set(out.hits.map(\.turn.seq)).isDisjoint(with: [3, 4, 5, 6]), true)
+        XCTAssertEqual(out.vectorsScanned, 2)
+        XCTAssertFalse(out.hits.isEmpty)
+        let partial = await search.search("Maya", limit: 10, excluding: [2...6], mode: .text)
+        XCTAssertEqual(partial.hits.map(\.turn.seq), [1])
+        XCTAssertNil(partial.hits.first?.neighbour, "a neighbour that is already in the prompt is not repeated")
+    }
+
+    // MARK: Fusion
+
+    func testFusionOrderIsReciprocalRankWithEqualWeights() {
+        let fused = TimelineSearch.fuse(text: [10, 20, 30], vector: [30, 40, 10])
+        XCTAssertEqual(fused.map(\.seq), [30, 10, 40, 20], "found by both first; equal score and best rank: the newer row")
+        XCTAssertEqual(fused[1].score, 1 / 61.0 + 1 / 63.0, accuracy: 1e-12)
+        XCTAssertEqual(fused[1].textRank, 1)
+        XCTAssertEqual(fused[1].vectorRank, 3)
+        XCTAssertEqual(fused[3].score, 1 / 62.0, accuracy: 1e-12)
+        XCTAssertNil(fused[3].vectorRank)
+        XCTAssertEqual(TimelineSearch.fuse(text: [1, 2], vector: [3, 1]).map(\.seq), [1, 3, 2], "a better single rank wins a tie")
+        XCTAssertEqual(TimelineSearch.fuse(text: [], vector: [7, 8]).map(\.seq), [7, 8])
+        XCTAssertEqual(TimelineSearch.fuse(text: [5], vector: [6]).map(\.seq), [6, 5], "equal score and rank: the newer row")
+    }
+
+    func testAParaphraseIsFoundByItsVectorAndFusedWithTheWords() async throws {
+        var rows = conversation
+        rows[0].2 = unit(1)              // the planted turn: close to the query's vector, no shared word
+        rows[2].2 = unit(4)
+        rows[4].2 = unit(1, tilt: 0.9)   // second by vector, and the only full-text match
+        let s = try await store(rows)
+        let q = "Which sibling relocated to Portugal, tomatoes?"
+        let search = TimelineSearch(store: s, embedder: FakeEmbedder(vectors: [q: unit(1)]))
+        let textOnly = await search.search(q, mode: .text)
+        XCTAssertFalse(textOnly.hits.contains { $0.turn.seq == 1 }, "full text alone cannot find the paraphrase")
+        let out = await search.search(q)
+        XCTAssertTrue(out.usedVectors)
+        XCTAssertEqual(out.hits.map(\.turn.seq).prefix(2), [5, 1], "5 is found by both branches, 1 is the best vector match")
+        XCTAssertEqual(out.hits.first { $0.turn.seq == 1 }?.vectorRank, 1)
+        XCTAssertEqual(out.hits.first { $0.turn.seq == 1 }?.cosine ?? 0, 1, accuracy: 1e-5)
+        XCTAssertNotNil(out.hits.first?.textRank)
+    }
+
+    func testWithoutVectorsOrWithoutTheModelFullTextAnswersAlone() async throws {
+        let s = try await store(conversation)
+        let noModel = await TimelineSearch(store: s, embedder: FakeEmbedder()).search("Maya")   // embedQuery returns nil: not loaded
+        XCTAssertEqual(noModel.hits.first?.turn.seq, 1)
+        XCTAssertFalse(noModel.usedVectors)
+        let noVectors = await TimelineSearch(store: s, embedder: FakeEmbedder(vectors: ["Maya": unit(0)])).search("Maya")
+        XCTAssertEqual(noVectors.hits.first?.turn.seq, 1)
+        XCTAssertFalse(noVectors.usedVectors, "no row has a vector yet")
+        // A row found by its words only still reports its similarity once it has a vector.
+        try await s.putVector(kind: "turn", ref: "1", model: "fake", vector: unit(0, tilt: 1), ts: base, seq: 1)
+        try await s.putVector(kind: "turn", ref: "1", model: "other-model", vector: unit(3), ts: base, seq: 1)
+        let mixed = await TimelineSearch(store: s, embedder: FakeEmbedder(vectors: ["Maya": unit(0)])).search("Maya", excluding: [], mode: .text)
+        XCTAssertNil(mixed.hits.first?.cosine, "text mode does not embed the query")
+        let other = await s.vectorCount(model: "other-model")
+        XCTAssertEqual(other, 1)
+        let hybrid = await TimelineSearch(store: s, embedder: FakeEmbedder(vectors: ["Maya": unit(0)])).search("Maya")
+        XCTAssertEqual(hybrid.vectorsScanned, 1, "vectors of another model are not scanned")
+        XCTAssertEqual(hybrid.hits.first?.cosine ?? 0, 0.7071, accuracy: 1e-3)
+    }
+
+    // MARK: Vectors
+
+    func testVectorBlobRoundTripAndScanAgainstAReference() async throws {
+        let s = TimelineStore(url: tempDir().appendingPathComponent("timeline.sqlite"))
+        try await s.open()
+        var rng = SeededGenerator(seed: 42)
+        let n = 2_500, dims = 384   // more than two scan batches
+        var all: [[Float]] = []
+        try await s.transaction { store in
+            for i in 1...n {
+                var v = (0..<dims).map { _ in Float.random(in: -1...1, using: &rng) }
+                MemoryEmbedder.normalize(&v)
+                all.append(v)
+                try store.putVector(kind: "turn", ref: String(i), model: "m", vector: v, ts: self.base.addingTimeInterval(Double(i)), seq: Int64(i))
+            }
+        }
+        let back = try await s.vector(kind: "turn", ref: "1234", model: "m")
+        XCTAssertEqual(back, all[1233], "a stored vector reads back bit for bit")
+        var q = (0..<dims).map { _ in Float.random(in: -1...1, using: &rng) }
+        MemoryEmbedder.normalize(&q)
+        let reference = all.enumerated().map { (seq: Int64($0.offset + 1), cos: zip($0.element, q).reduce(Float(0)) { $0 + $1.0 * $1.1 }) }
+            .sorted { $0.cos > $1.cos }.prefix(30)
+        let scan = try await s.vectorCandidates(model: "m", query: q, from: nil, to: nil, excluding: [], limit: 30)
+        XCTAssertEqual(scan.scanned, n)
+        XCTAssertEqual(scan.top.map(\.seq), reference.map(\.seq))
+        for (a, b) in zip(scan.top, reference) { XCTAssertEqual(Float(a.score), b.cos, accuracy: 1e-4) }
+        let wrongSize = try await s.vectorCandidates(model: "m", query: Array(q.prefix(8)), from: nil, to: nil, excluding: [], limit: 30)
+        XCTAssertTrue(wrongSize.top.isEmpty, "a query of another size matches nothing")
+    }
+
+    func testOnlyTurnsOfThreeWordsOrMoreWaitForAVector() async throws {
+        let s = try await store([(.user, "Okay.", nil), (.assistant, "Sure thing", nil), (.user, "Tell me a story", nil), (.assistant, "Once upon a time there was a fox.", nil), (.reset, "", nil)])
+        let waiting = try await s.turnsWithoutVector(model: "fake", afterSeq: 0, limit: 10)
+        XCTAssertEqual(waiting.map(\.seq), [3, 4])
+        var backlog = await s.vectorBacklog(model: "fake")
+        XCTAssertEqual(backlog, 2)
+        try await s.putVector(kind: "turn", ref: "3", model: "fake", vector: unit(0), ts: base, seq: 3)
+        backlog = await s.vectorBacklog(model: "fake")
+        XCTAssertEqual(backlog, 1)
+        XCTAssertEqual(EmbeddingJob.wordCount("  two   words "), 2)
+    }
+
+    func testAStoredTextGivesWayOnlyWhileAJobRunIsStoppedOrAQueryWaits() {
+        let abort = EmbedAbort()
+        XCTAssertFalse(abort.stored)
+        let run = abort.beginRun()
+        abort.stop(run: run)
+        XCTAssertTrue(abort.stored, "idle work was stopped during the run")
+        abort.endRun(run)
+        XCTAssertFalse(abort.stored, "the stop ends with its run: the newest user turn is embedded at query time")
+        abort.stop(run: run)
+        XCTAssertFalse(abort.stored, "a stop that arrives after the run changes nothing")
+        abort.stopRun()
+        XCTAssertFalse(abort.stored, "no run in progress: nothing to stop")
+        let next = abort.beginRun()
+        abort.stopRun()
+        XCTAssertTrue(abort.requested, "the model is being freed: the run in progress stops")
+        abort.endRun(next)
+        // Two queries wait: stored texts give way until both have reached the model, loaded or not.
+        abort.queryRequested(); abort.queryRequested()
+        abort.queryArrived()
+        XCTAssertTrue(abort.stored)
+        abort.queryArrived()
+        XCTAssertFalse(abort.stored)
+        abort.queryArrived()
+        abort.queryRequested()
+        XCTAssertTrue(abort.queryWaiting, "an arrival that was never requested is not counted")
+    }
+
+    func testTheBacklogCountsWordsTheWayTheJobDoes() async throws {
+        let s = try await store([(.user, "three\twords\nhere", nil), (.user, "two     words", nil), (.user, " one ", nil)])
+        let waiting = try await s.turnsWithoutVector(model: "fake", afterSeq: 0, limit: 10)
+        XCTAssertEqual(waiting.map(\.seq), [1])
+        let backlog = await s.vectorBacklog(model: "fake")
+        XCTAssertEqual(backlog, 1)
+    }
+
+    func testAVectorIsNotWrittenForATurnThatWasErased() async throws {
+        let s = try await store([(.user, "Tell me a story", nil)])
+        let turn = try await s.turn(seq: 1)!
+        try await s.erase()
+        try await s.putVector(of: turn, model: "fake", vector: unit(0))
+        var count = await s.vectorCount(model: "fake")
+        XCTAssertEqual(count, 0, "a vector that arrives after Erase memory is dropped")
+        // A new row with the same number is another turn: it still waits for its own vector.
+        try await s.append(TimelineTurn(seq: 1, id: UUID(), ts: base, role: .user, text: "A different first turn", raw: nil, meta: TurnMeta()))
+        try await s.putVector(of: turn, model: "fake", vector: unit(0))
+        count = await s.vectorCount(model: "fake")
+        XCTAssertEqual(count, 0)
+        let backlog = await s.vectorBacklog(model: "fake")
+        XCTAssertEqual(backlog, 1)
+    }
+
+    func testAnOlderStoreGetsTheVectorColumns() async throws {
+        let url = tempDir().appendingPathComponent("timeline.sqlite")
+        let old = TimelineStore(url: url, migrations: Array(TimelineSchema.migrations.prefix(1)))
+        try await old.open()
+        try await old.append(TimelineTurn(seq: 1, id: UUID(), ts: base, role: .user, text: "A turn from before the update.", raw: nil, meta: TurnMeta()))
+        await old.close()
+        let s = TimelineStore(url: url)
+        try await s.open()
+        let version = await s.userVersion()
+        XCTAssertEqual(version, TimelineSchema.migrations.count)
+        try await s.putVector(kind: "turn", ref: "1", model: "fake", vector: unit(2), ts: base, seq: 1)
+        let out = await TimelineSearch(store: s, embedder: FakeEmbedder(vectors: ["q": unit(2)])).search("q", mode: .vector)
+        XCTAssertEqual(out.hits.map(\.turn.seq), [1])
+    }
+
+    // MARK: The model file
+
+    func testTheSearchModelFileIsNeverAChatModel() async throws {
+        let dir = tempDir()
+        let files = ModelFileStore(root: dir.appendingPathComponent("models"))
+        let embedder = files.finalURL(repo: EmbedderModel.repo, file: EmbedderModel.file)
+        let chat = files.finalURL(repo: "someone/chat-gguf", file: "chat-q4.gguf")
+        for u in [embedder, chat] {
+            try FileManager.default.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try GGUFBuilder.unknownArch().build().write(to: u)
+        }
+        let meta = GGUFMetadata(name: "fixture", arch: "llama", nParams: 260_000, sizeBytes: 0, nCtxTrain: 512, chatTemplate: nil,
+                                bosToken: nil, eosToken: nil, recommendedSampling: [:], tensorCount: 0, version: 3)
+        let models = LocalModelStore(files: files, file: dir.appendingPathComponent("models.json"), readMeta: { _, _ in meta },
+                                     cachedMeta: { _ in nil }, defaultModelPath: { nil }, forgetActive: { _ in })
+        models.refresh()
+        XCTAssertEqual(models.records.map(\.fileName), ["chat-q4.gguf"])
+        XCTAssertTrue(EmbedderModel.isEmbedderFile("hf/CompendiumLabs/bge-small-en-v1.5-gguf/BGE-small-en-v1.5-q8_0.gguf"))
+        XCTAssertFalse(EmbedderModel.isEmbedderFile("hf/x/bge-small-en-v1.5-f16.gguf"))
+    }
+
+    func testADownloadRefusedByTheGateLeavesTheModelNotDownloaded() async {
+        let files = ModelFileStore(root: tempDir().appendingPathComponent("models"))
+        var asked = 0
+        let model = EmbedderModel(files: files, observe: false, downloader: { asked += 1; return .shared },
+                                  gate: { throw NetworkGateError.offline(.download) })
+        XCTAssertEqual(model.state, .notDownloaded)
+        await model.download()
+        XCTAssertEqual(model.state, .notDownloaded)
+        XCTAssertEqual(model.downloadAttempts, 0)
+        XCTAssertEqual(asked, 0, "the downloader is never reached")
+        XCTAssertNil(model.path)
+        XCTAssertEqual(MemoryCopy.searchState(model.state), "Not downloaded")
+    }
+
+    func testTheSearchModelGivesWayWhenItDoesNotFitBesideTheChatModel() {
+        let model = EmbedderModel(files: ModelFileStore(root: tempDir()), observe: false, state: .ready)
+        let ceiling: UInt64 = 3_000 * 1_048_576
+        XCTAssertTrue(model.fits(beside: 2_000 * 1_048_576, ceilingBytes: ceiling))
+        XCTAssertFalse(model.fits(beside: UInt64(Double(ceiling) * 0.85) - 1_048_576, ceilingBytes: ceiling), "past the tight line with the search model added")
+        XCTAssertEqual(model.reserveBytes, model.residentBytes, "on the device and not loaded: counted")
+    }
+}

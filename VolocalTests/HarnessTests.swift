@@ -54,6 +54,19 @@ final class HarnessTests: XCTestCase {
         XCTAssertLessThan(pingEnd, slowEnd - 1000, "ping finished while the 2.5 s sleep was still running")
     }
 
+    /// A large command file is seen by the inbox poll while it is still being copied in.
+    func testCommandFileStillArrivingIsRunOnceComplete() async throws {
+        Harness.shared.start()
+        let id = "partial-\(UUID().uuidString.prefix(6))"
+        let data = try JSONSerialization.data(withJSONObject: ["id": id, "cmd": "ping", "args": [:]])
+        let url = Harness.shared.root.appendingPathComponent("inbox/\(id).json")
+        try data.prefix(data.count / 2).write(to: url)
+        try await Task.sleep(for: .milliseconds(500))
+        try data.write(to: url)
+        let out = try await readOutbox(id)
+        XCTAssertEqual(out["ok"] as? Bool, true)
+    }
+
     func testRedeliveredCommandIdRunsOnce() async throws {
         Harness.shared.start()
         var runs = 0

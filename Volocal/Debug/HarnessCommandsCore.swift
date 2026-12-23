@@ -118,7 +118,8 @@ enum HarnessCommandsCore {
             }
             return ["applicationState": appState, "scenePhases": scenes,
                     "protectedDataAvailable": app.isProtectedDataAvailable,
-                    "isIdleTimerDisabled": app.isIdleTimerDisabled]
+                    "isIdleTimerDisabled": app.isIdleTimerDisabled,
+                    "awakeHolders": SceneTracker.shared.awakeHolders.map(\.rawValue).sorted()]
         }
 
         // Whether the phone has a passcode at all (LocalAuthentication reports passcodeNotSet otherwise).

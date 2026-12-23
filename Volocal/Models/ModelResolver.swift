@@ -64,9 +64,13 @@ enum ModelFit: String, Sendable {
             if bytes > 0 { est = est.withVision(projectorBytes: bytes) }
         }
         let ceiling = MemoryBudget.ceiling()
-        let others = othersBytes(residentLLMBytes: residentLLMBytes)
+        // The search embedding model (context plan 4.9) gives way to the chat model: it is freed before a chat load
+        // and comes back only when it fits beside the new model, so it never counts against the chat model's verdict.
+        let search = EmbedderModel.shared
+        let others = othersBytes(residentLLMBytes: residentLLMBytes).saturatingSub(search.isLoaded ? search.residentBytes : 0)
         let f = classify(projectedBytes: others + est.totalBytes, ceilingBytes: ceiling)
-        logger.info("[model] fit id=\(r.id) need_mb=\(MemoryBudget.mb(est.totalBytes)) vision=\(withVision) others_mb=\(MemoryBudget.mb(others)) ceiling_mb=\(MemoryBudget.mb(ceiling)) src=\(est.source) fit=\(f.rawValue)")
+        let searchFits = search.fits(beside: others + est.totalBytes, ceilingBytes: ceiling)
+        logger.info("[model] fit id=\(r.id) need_mb=\(MemoryBudget.mb(est.totalBytes)) vision=\(withVision) others_mb=\(MemoryBudget.mb(others)) ceiling_mb=\(MemoryBudget.mb(ceiling)) src=\(est.source) fit=\(f.rawValue) search_mb=\(MemoryBudget.mb(search.residentBytes)) search=\(searchFits ? "hybrid" : "full-text")")
         return (f, MemoryBudget.mb(est.totalBytes), MemoryBudget.mb(ceiling.saturatingSub(others)))
     }
 }
