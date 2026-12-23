@@ -13,6 +13,8 @@ MAIN="$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')"
 mode=device; [ "$ROOT" = "$MAIN" ] && mode=gate
 case "${1:-}" in --sim) mode=sim; shift ;; --gate) mode=gate; shift ;; esac
 rec=(); [ $mode = sim ] && { rec=(--sim); export VOLOCAL_TARGET=sim; }
+# Review first: an iPhone run in a lane needs the lane's changes to have passed review (scripts/review.sh).
+[ $mode = device ] && { scripts/review.sh check || exit 1; }
 stale=$(python3 scripts/checks.py stale validations --target $mode)
 if [ $# -gt 0 ]; then want=" $* "; stale=$(for c in $stale; do [[ "$want" == *" ${c#val:} "* ]] && echo "$c"; done)
 else
