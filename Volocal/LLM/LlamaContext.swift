@@ -624,9 +624,10 @@ actor LlamaContext {
     @discardableResult
     func completionInit(text: String, maxTokens: Int = 512, addSpecial: Bool = true, sampling newSampling: SamplingParams? = nil,
                         reuse: Bool = false, hints: PrefixHints = PrefixHints(), images: [VisionImage] = [],
-                        stub: String? = nil) throws -> PrefillStats {
+                        stub: String? = nil, opener: String? = nil) throws -> PrefillStats {
         guard let context else { throw LlamaContextError.contextCreationFailed }
         storedDecision = nil
+        openerToken = opener.flatMap { Self.tokenize(vocab, $0, addSpecial: false).first }
         generationID &+= 1
         let id = generationID
         cancelState.rearm()
@@ -1186,24 +1187,38 @@ actor LlamaContext {
 
     /// The model's own top choice for the next token of generation `id` (the first position of a reply, straight after the
     /// prompt): the token and its text, control tokens shown. Nothing is sampled or decoded.
-    func topChoice(id: UInt64, force: Bool = false) -> (token: Int32, piece: String)? {
+    func topChoice(id: UInt64, force: Bool = false, forceOpener: Bool = true) -> (token: Int32, piece: String, pOpener: Double?)? {
         guard let context, id == generationID, !isDone else { return nil }
         if let d = storedDecision { return d }   // read at the last prompt token while the stub was prefilled with it
         guard let logits = llama_get_logits_ith(context, -1) else { return nil }
         guard let d = argmax(logits) else { return nil }
-        forcedToken = force ? d.token : nil
+        forcedToken = force ? ((forceOpener ? openerToken : nil) ?? d.token) : nil
         return d
     }
 
     /// The first-position top choice read during the prefill (stub prefilled in the same batch); nil otherwise.
-    private var storedDecision: (token: Int32, piece: String)?
-    private func argmax(_ logits: UnsafeMutablePointer<Float>) -> (token: Int32, piece: String)? {
+    private var storedDecision: (token: Int32, piece: String, pOpener: Double?)?
+    /// The first token of the call opener of this pass (its probability is the decision).
+    private var openerToken: llama_token?
+    /// Top choice, and the model's own probability (softmax of the logits read there) of the call opener's first token.
+    private func argmax(_ logits: UnsafeMutablePointer<Float>) -> (token: Int32, piece: String, pOpener: Double?)? {
         let n = Int(llama_vocab_n_tokens(vocab))
         guard n > 0 else { return nil }
         var bestIndex: vDSP_Length = 0, topValue: Float = 0
         vDSP_maxvi(logits, 1, &topValue, &bestIndex, vDSP_Length(n))
         let t = Int32(bestIndex)
-        return (t, String(decoding: Self.pieceBytes(vocab, t, special: true).bytes ?? [], as: UTF8.self))
+        var p: Double?
+        if let o = openerToken, Int(o) < n {
+            var shifted = [Float](repeating: 0, count: n)
+            var negTop = -topValue
+            vDSP_vsadd(logits, 1, &negTop, &shifted, 1, vDSP_Length(n))
+            var count = Int32(n)
+            vvexpf(&shifted, shifted, &count)
+            var sum: Float = 0
+            vDSP_sve(shifted, 1, &sum, vDSP_Length(n))
+            p = Double(shifted[Int(o)] / sum)
+        }
+        return (t, String(decoding: Self.pieceBytes(vocab, t, special: true).bytes ?? [], as: UTF8.self), p)
     }
 
     /// The vocabulary's BOS token id (-1 when it has none).

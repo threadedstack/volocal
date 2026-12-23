@@ -56,7 +56,7 @@ enum HarnessCommandsTools {
 
     private static func passJSON(_ r: LocalLlamaProvider.ToolPassReport?) -> Any {
         guard let r else { return NSNull() }
-        return ["format": r.format, "firstTop": r.firstTop ?? NSNull(), "firstWasCall": r.firstWasCall ?? NSNull(),
+        return ["format": r.format, "firstTop": r.firstTop ?? NSNull(), "pOpener": r.pOpener ?? NSNull(), "firstWasCall": r.firstWasCall ?? NSNull(),
                 "grammarArmed": r.grammarArmed, "grammarTriggered": r.grammarTriggered, "calls": r.calls] as [String: Any]
     }
 
@@ -89,13 +89,14 @@ enum HarnessCommandsTools {
             let local = pipeline.llmManager.local
             guard local.isModelLoaded else { throw HarnessError("llm not loaded") }
             guard let texts = args["texts"] as? [String] else { throw HarnessError("missing texts") }
+            if let th = args["threshold"] as? Double { NativeToolCalling.openerThreshold = th }
             let offered = specs(args, pipeline)
             guard !offered.isEmpty else { throw HarnessError("no tools on offer (tool_debug look:true)") }
             var rows: [[String: Any]] = []
             for t in texts {
                 let t0 = CFAbsoluteTimeGetCurrent()
                 let r = await local.decideFirstPosition(messages: [ChatMessage(role: .user, content: t)], params: local.sampling, tools: offered)
-                rows.append(["text": t, "call": r?.firstWasCall ?? NSNull(), "top": r?.firstTop ?? NSNull(), "ms": (CFAbsoluteTimeGetCurrent() - t0) * 1000])
+                rows.append(["text": t, "call": r?.firstWasCall ?? NSNull(), "p": r?.pOpener ?? NSNull(), "top": r?.firstTop ?? NSNull(), "ms": (CFAbsoluteTimeGetCurrent() - t0) * 1000])
             }
             return ["format": local.toolFormat().id, "tools": offered.map(\.name), "rows": rows]
         }

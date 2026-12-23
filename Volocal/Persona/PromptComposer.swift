@@ -19,7 +19,7 @@ enum PromptComposer {
     static func suffix(_ protectedSuffix: String, tools: [ToolSpec]) -> String {
         guard !tools.isEmpty else { return protectedSuffix }
         let lead = tools.contains { $0.name == "look" }
-            ? "If the user wants you to look at something, read text aloud, describe or identify something, call the look tool first, with no mood tag. For chat, feelings and questions, begin every reply with"
+            ? "If the user wants you to look at something, read text aloud, describe or identify something, call the look tool first, with no mood tag. Otherwise begin every reply with"
             : "If a tool is needed to answer, call it first, with no mood tag. Otherwise begin every reply with"
         return protectedSuffix.replacingOccurrences(of: "Begin every reply with", with: lead)
     }

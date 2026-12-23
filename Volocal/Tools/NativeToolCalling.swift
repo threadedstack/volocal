@@ -26,6 +26,16 @@ enum NativeToolCalling {
         String(zip(opener, stub).prefix { $0 == $1 }.map(\.0))
     }
 
+    /// The first-position decision is the model's own probability of the call opener (softmax of the logits read at the last prompt
+    /// token), not whether it is the single most likely token: the call is made when p(opener) reaches this. Calibrated on `tool-phrases.json`'s
+    /// core and calibration sets (`tool_decide` logs p for every phrase), never on the held-out set.
+    nonisolated(unsafe) static var openerThreshold = 0.5
+
+    static func isCall(p: Double?, piece: String, opener: String) -> Bool {
+        if let p { return p >= openerThreshold }
+        return startsCall(piece, opener: opener)
+    }
+
     // MARK: Grammar
 
     /// The text whose appearance starts the lazy grammar. Llama 3 writes a call as a bare JSON object, so the trigger is the part

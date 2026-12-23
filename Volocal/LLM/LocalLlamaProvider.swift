@@ -187,6 +187,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         var format = ""
         /// The model's top first choice, and whether it was the call opener (nil when no first-position check ran).
         var firstTop: String?
+        /// The model's probability for the call opener at the first position.
+        var pOpener: Double?
         var firstWasCall: Bool?
         var grammarArmed = false
         var grammarTriggered = false
@@ -945,7 +947,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             // stub share a first character, decides in two steps instead).
             let mergedStub: String? = (firstPosition && format.map { NativeToolCalling.sharedHead($0.callOpener, Self.moodPrefillStub).isEmpty } == true) ? Self.moodPrefillStub : nil
             func prefill(_ stub: String?) async throws -> PrefillStats {
-                try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints, images: promptImages, stub: stub)
+                try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints, images: promptImages, stub: stub, opener: firstPosition ? format?.callOpener : nil)
             }
             var stats = try await prefill(mergedStub)
             lastPrefix = stats
@@ -1120,9 +1122,10 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         defer { logger.info("[tool] first position decided ms=\(String(format: "%.0f", (CFAbsoluteTimeGetCurrent() - t0) * 1000))") }
         guard let first = await ctx.topChoice(id: id) else { return (false, "", false) }
         report.firstTop = first.piece
+        report.pOpener = first.pOpener
         if merged {
             // The stub is already in the context (prefilled with the prompt); only a call has to undo it.
-            let call = NativeToolCalling.startsCall(first.piece, opener: opener)
+            let call = NativeToolCalling.isCall(p: first.pOpener, piece: first.piece, opener: opener)
             report.firstWasCall = call
             logTop(report)
             return call ? (true, "", true) : (false, stub, false)
@@ -1138,11 +1141,11 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             guard let second = await ctx.topChoice(id: id) else { return (false, head, false) }
             report.firstTop = first.piece + second.piece
             if NativeToolCalling.startsCall(second.piece, opener: rest) {
-                _ = await ctx.topChoice(id: id, force: true)   // the model writes the call: its own top choice, not a sample
+                _ = await ctx.topChoice(id: id, force: true, forceOpener: false)   // the second step of the compact format: its own top choice
                 report.firstWasCall = true; logTop(report); return (true, head, false)
             }
-        } else if NativeToolCalling.startsCall(first.piece, opener: opener) {
-            _ = await ctx.topChoice(id: id, force: true)   // the model writes the call: its own top choice, not a sample
+        } else if NativeToolCalling.isCall(p: first.pOpener, piece: first.piece, opener: opener) {
+            _ = await ctx.topChoice(id: id, force: true)   // the model writes the call: the opener, not a sample
             report.firstWasCall = true; logTop(report); return (true, "", false)
         }
         let remaining = String(stub.dropFirst(head.count))
@@ -1154,7 +1157,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     }
 
     private func logTop(_ r: ToolPassReport) {
-        logger.info("[tool] first position top=\((r.firstTop ?? "").debugDescription) call=\(r.firstWasCall == true)")
+        logger.info("[tool] first position top=\((r.firstTop ?? "").debugDescription) p_opener=\(r.pOpener.map { String(format: "%.4f", $0) } ?? "-") call=\(r.firstWasCall == true)")
     }
 
     /// Rendered-text boundaries for the checkpoints (A07): everything before the FIRST user turn's content
