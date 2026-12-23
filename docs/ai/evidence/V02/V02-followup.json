@@ -1,0 +1,66 @@
+{
+  "cmd" : "vision_describe",
+  "endMs" : 296442667.22570801,
+  "id" : "c179798925929813",
+  "launch" : "20261222-182604-c434",
+  "ok" : true,
+  "result" : {
+    "answer" : "Red",
+    "ceilingMB" : 4096,
+    "height" : 512,
+    "image" : "red-circle.png",
+    "peakMB" : 1097.8,
+    "peakPctOfCeiling" : 26.800000000000001,
+    "turns" : [
+      {
+        "answer" : "Red",
+        "imageTokens" : 256,
+        "mode" : "full",
+        "prefillMs" : 1754.67625,
+        "prompt" : "What color is it?",
+        "reason" : "eog",
+        "reused" : 0,
+        "tokens" : 296
+      },
+      {
+        "answer" : "Circle",
+        "imageTokens" : 256,
+        "mode" : "checkpoint",
+        "prefillMs" : 109.28595799999999,
+        "prompt" : "And what shape?",
+        "reason" : "eog",
+        "reused" : 282,
+        "tokens" : 311
+      }
+    ],
+    "vision" : {
+      "droppedByWarning" : false,
+      "encodeCount" : 4,
+      "encoderBufferBytesConstant" : 16777216,
+      "firstEncodeFootprintDeltaMB" : 12.800000000000001,
+      "footprintMB" : 1097.8,
+      "gpu" : true,
+      "lastEncodeFootprintDeltaMB" : 5.7000000000000002,
+      "lastEncodeMs" : 818.17197799682617,
+      "lastEncodeTokens" : 256,
+      "lastPrefill" : {
+        "chunks" : 2,
+        "imageTokens" : 256,
+        "mode" : "checkpoint",
+        "ms" : 109.28595799999999,
+        "reused" : 282,
+        "tokens" : 311
+      },
+      "loaded" : true,
+      "loadFootprintDeltaMB" : 706.5,
+      "loadMs" : 274.88791942596436,
+      "marker" : "<__media_4ebc1b6be0e85b2d__>",
+      "mrope" : true,
+      "nCtx" : 1024,
+      "path" : "\/var\/mobile\/Containers\/Data\/Application\/71C3E32D-CA9A-4486-8249-21FA0FAFE577\/Documents\/models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/mmproj-Qwen_Qwen3.5-2B-f16.gguf",
+      "pendingImages" : 0
+    },
+    "width" : 512
+  },
+  "startMs" : 296440347.79387498
+}

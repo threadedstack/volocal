@@ -1,0 +1,76 @@
+{
+  "cmd" : "vision_session",
+  "endMs" : 296462056.00537503,
+  "id" : "c17979892702710",
+  "launch" : "20261222-182604-c434",
+  "ok" : true,
+  "result" : {
+    "full" : [
+      {
+        "answer" : "Red",
+        "imageTokens" : 256,
+        "mode" : "full",
+        "prefillMs" : 973.29449999999997,
+        "prompt" : "What color is the shape?",
+        "reason" : "eog",
+        "reused" : 0,
+        "tokens" : 297
+      },
+      {
+        "answer" : "Blue",
+        "imageTokens" : 256,
+        "mode" : "full",
+        "prefillMs" : 1076.6507079999999,
+        "prompt" : "And now what color is the shape?",
+        "reason" : "eog",
+        "reused" : 0,
+        "tokens" : 319
+      },
+      {
+        "answer" : "STOP",
+        "imageTokens" : 256,
+        "mode" : "full",
+        "prefillMs" : 1261.6260830000001,
+        "prompt" : "What does the text say?",
+        "reason" : "eog",
+        "reused" : 0,
+        "tokens" : 339
+      }
+    ],
+    "identical" : true,
+    "recurrent" : true,
+    "reuse" : [
+      {
+        "answer" : "Red",
+        "imageTokens" : 256,
+        "mode" : "full",
+        "prefillMs" : 1774.035083,
+        "prompt" : "What color is the shape?",
+        "reason" : "eog",
+        "reused" : 0,
+        "tokens" : 297
+      },
+      {
+        "answer" : "Blue",
+        "imageTokens" : 256,
+        "mode" : "checkpoint",
+        "prefillMs" : 1798.31125,
+        "prompt" : "And now what color is the shape?",
+        "reason" : "eog",
+        "reused" : 24,
+        "tokens" : 319
+      },
+      {
+        "answer" : "STOP",
+        "imageTokens" : 256,
+        "mode" : "checkpoint",
+        "prefillMs" : 1938.8197500000001,
+        "prompt" : "What does the text say?",
+        "reason" : "eog",
+        "reused" : 24,
+        "tokens" : 339
+      }
+    ]
+  },
+  "startMs" : 296451844.14720798
+}
