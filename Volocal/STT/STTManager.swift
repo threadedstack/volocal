@@ -103,6 +103,7 @@ final class STTManager: ObservableObject {
             await manager.setPartialCallback { [weak self] text in
                 Task { @MainActor in
                     guard let self, !self.isStopping else { return }
+                    if text != self.partialResult { logger.info("[stt] partial words=\(text.split(separator: " ").count) text=\(text)") }
                     self.partialResult = text
                     self.handlePartial(text, now: CFAbsoluteTimeGetCurrent())
                 }
