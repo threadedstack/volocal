@@ -1,19 +1,22 @@
 {
   "cmd" : "vision_describe",
-  "endMs" : 214019771.24966601,
-  "id" : "c17979854577755",
-  "launch" : "20261222-172144-da4a",
+  "endMs" : 215328557.57308301,
+  "id" : "c17979867727206",
+  "launch" : "20261222-174442-f8ca",
   "ok" : true,
   "result" : {
     "answer" : "Red",
+    "ceilingMB" : 2479.5999999999999,
     "height" : 512,
     "image" : "red-circle.png",
+    "peakMB" : 2093.5999999999999,
+    "peakPctOfCeiling" : 84.400000000000006,
     "turns" : [
       {
         "answer" : "Red",
         "imageTokens" : 256,
         "mode" : "full",
-        "prefillMs" : 28205.0625,
+        "prefillMs" : 24055.124,
         "prompt" : "What color is it?",
         "reason" : "eog",
         "reused" : 0,
@@ -23,7 +26,7 @@
         "answer" : "Circle",
         "imageTokens" : 256,
         "mode" : "checkpoint",
-        "prefillMs" : 3391.1832079999999,
+        "prefillMs" : 2307.6232500000001,
         "prompt" : "And what shape?",
         "reason" : "eog",
         "reused" : 282,
@@ -33,30 +36,31 @@
     "vision" : {
       "droppedByWarning" : false,
       "encodeCount" : 4,
-      "firstEncodeFootprintDeltaMB" : 40.899999999999999,
-      "footprintMB" : 2097,
+      "encoderBufferBytesConstant" : 67108864,
+      "firstEncodeFootprintDeltaMB" : 43.299999999999997,
+      "footprintMB" : 2093.4000000000001,
       "gpu" : false,
       "lastEncodeFootprintDeltaMB" : 5,
-      "lastEncodeMs" : 1339.2570018768311,
+      "lastEncodeMs" : 1237.373948097229,
       "lastEncodeTokens" : 256,
       "lastPrefill" : {
         "chunks" : 2,
         "imageTokens" : 256,
         "mode" : "checkpoint",
-        "ms" : 3391.1832079999999,
+        "ms" : 2307.6232500000001,
         "reused" : 282,
         "tokens" : 311
       },
       "loaded" : true,
       "loadFootprintDeltaMB" : 640.70000000000005,
-      "loadMs" : 557.46102333068848,
-      "marker" : "<__media_1405a906de2d0742__>",
+      "loadMs" : 220.95894813537598,
+      "marker" : "<__media_e515c47bbdc93a53__>",
       "mrope" : true,
       "nCtx" : 2048,
-      "path" : "\/Users\/lancetipton\/Library\/Developer\/CoreSimulator\/Devices\/071C13CE-C544-4860-9578-0DC6CA5B6E98\/data\/Containers\/Data\/Application\/A940C637-5CAE-4EBC-96A0-335B3BFA4866\/Documents\/models\/mmproj-Qwen_Qwen3.5-2B-f16.gguf",
+      "path" : "\/Users\/lancetipton\/Library\/Developer\/CoreSimulator\/Devices\/071C13CE-C544-4860-9578-0DC6CA5B6E98\/data\/Containers\/Data\/Application\/E5A2F190-111C-4668-9057-28B7F9C73931\/Documents\/models\/mmproj-Qwen_Qwen3.5-2B-f16.gguf",
       "pendingImages" : 0
     },
     "width" : 512
   },
-  "startMs" : 213987856.31891599
+  "startMs" : 215301945.26095799
 }

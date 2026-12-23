@@ -581,6 +581,7 @@ final class VoicePipeline: ObservableObject {
         // Images attached for this turn (harness `attach_image`; camera modes, V04/V05) ride on the user message.
         conversationHistory.appendUserMessage(text, images: pendingImages)
         pendingImages = []
+        conversationHistory.releaseOlderImagePixels()
         currentTranscript = text
 
         // Forward partial transcript

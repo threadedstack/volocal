@@ -18,6 +18,15 @@ struct ConversationMessage: Identifiable {
 }
 
 extension Array where Element == ConversationMessage {
+    /// Releases the pixels of every image except the newest image-bearing message's: older images are already
+    /// collapsed to `(camera image)` in the prompt (`ImageHistory`), so only their ids and sizes are kept.
+    mutating func releaseOlderImagePixels() {
+        guard let newest = lastIndex(where: { !$0.images.isEmpty }) else { return }
+        for i in 0..<newest where self[i].images.contains(where: { $0.hasPixels }) {
+            self[i].images = self[i].images.map { $0.withoutPixels() }
+        }
+    }
+
     /// Appends a user message; when the previous entry is also a user message (its turn was interrupted before
     /// any reply), merges the two so the history keeps strictly alternating roles.
     mutating func appendUserMessage(_ text: String, images: [VisionImage] = []) {

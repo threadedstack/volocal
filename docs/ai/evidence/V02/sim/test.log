@@ -1,0 +1,640 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/Volocal.xcodeproj -scheme Volocal -destination id=071C13CE-C544-4860-9578-0DC6CA5B6E98 -configuration Debug -derivedDataPath /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim -allowProvisioningUpdates "-only-testing:VolocalTests/ChatTemplatesTests" "-only-testing:VolocalTests/GGUFTemplateTests" "-only-testing:VolocalTests/ModelSwapTests" "-only-testing:VolocalTests/PromptFitterTests" "-only-testing:VolocalTests/RemoteVisionTests" "-only-testing:VolocalTests/VisionEngineTests" test
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  swift-nio: https://github.com/apple/swift-nio.git @ 2.96.0
+  swift-transformers: https://github.com/huggingface/swift-transformers @ 1.4.0
+  EventSource: https://github.com/mattt/EventSource.git @ 1.4.1
+  swift-system: https://github.com/apple/swift-system @ 1.6.4
+  swift-huggingface: https://github.com/huggingface/swift-huggingface.git @ 1.0.2
+  swift-asn1: https://github.com/apple/swift-asn1.git @ 1.5.1
+  swift-collections: https://github.com/apple/swift-collections.git @ 1.3.0
+  llama.swift: /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/vendor/llama.swift
+  yyjson: https://github.com/ibireme/yyjson.git @ 0.13.0
+  Jinja: https://github.com/huggingface/swift-jinja.git @ 3.4.0
+  FluidAudio: /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/vendor/FluidAudio
+  swift-crypto: https://github.com/apple/swift-crypto.git @ 4.2.0
+  swift-atomics: https://github.com/apple/swift-atomics.git @ 1.3.0
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (43 targets)
+    Target 'VolocalUITests' in project 'Volocal'
+        ➜ Explicit dependency on target 'Volocal' in project 'Volocal'
+    Target 'VolocalTests' in project 'Volocal'
+        ➜ Explicit dependency on target 'Volocal' in project 'Volocal'
+    Target 'Volocal' in project 'Volocal'
+        ➜ Explicit dependency on target 'LlamaSwift-product' in project 'llama.swift'
+        ➜ Explicit dependency on target 'FluidAudio-product' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'Jinja-product' in project 'Jinja'
+    Target 'FluidAudio-product' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'FluidAudio' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'FastClusterWrapper' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'MachTaskSelfWrapper' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'Tokenizers-product' in project 'swift-transformers'
+    Target 'FluidAudio' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'FastClusterWrapper' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'MachTaskSelfWrapper' in project 'FluidAudio'
+        ➜ Explicit dependency on target 'Tokenizers-product' in project 'swift-transformers'
+    Target 'Tokenizers-product' in project 'swift-transformers'
+        ➜ Explicit dependency on target 'Tokenizers' in project 'swift-transformers'
+        ➜ Explicit dependency on target 'Hub' in project 'swift-transformers'
+        ➜ Explicit dependency on target 'Jinja-product' in project 'Jinja'
+        ➜ Explicit dependency on target 'HuggingFace-product' in project 'swift-huggingface'
+        ➜ Explicit dependency on target 'OrderedCollections-product' in project 'swift-collections'
+        ➜ Explicit dependency on target 'Crypto-product' in project 'swift-crypto'
+        ➜ Explicit dependency on target 'yyjson-product' in project 'yyjson'
+    Target 'Tokenizers' in project 'swift-transformers'
+        ➜ Explicit dependency on target 'Hub' in project 'swift-transformers'
+        ➜ Explicit dependency on target 'Jinja-product' in project 'Jinja'
+        ➜ Explicit dependency on target 'HuggingFace-product' in project 'swift-huggingface'
+        ➜ Explicit dependency on target 'OrderedCollections-product' in project 'swift-collections'
+        ➜ Explicit dependency on target 'Crypto-product' in project 'swift-crypto'
+        ➜ Explicit dependency on target 'yyjson-product' in project 'yyjson'
+    Target 'Hub' in project 'swift-transformers'
+        ➜ Explicit dependency on target 'swift-transformers_Hub' in project 'swift-transformers'
+        ➜ Explicit dependency on target 'Jinja-product' in project 'Jinja'
+        ➜ Explicit dependency on target 'HuggingFace-product' in project 'swift-huggingface'
+        ➜ Explicit dependency on target 'OrderedCollections-product' in project 'swift-collections'
+        ➜ Explicit dependency on target 'Crypto-product' in project 'swift-crypto'
+        ➜ Explicit dependency on target 'yyjson-product' in project 'yyjson'
+    Target 'yyjson-product' in project 'yyjson'
+        ➜ Explicit dependency on target 'yyjson' in project 'yyjson'
+    Target 'yyjson' in project 'yyjson' (no dependencies)
+    Target 'HuggingFace-product' in project 'swift-huggingface'
+        ➜ Explicit dependency on target 'HuggingFace' in project 'swift-huggingface'
+        ➜ Explicit dependency on target 'EventSource-product' in project 'EventSource'
+        ➜ Explicit dependency on target 'Crypto-product' in project 'swift-crypto'
+    Target 'HuggingFace' in project 'swift-huggingface'
+        ➜ Explicit dependency on target 'EventSource-product' in project 'EventSource'
+        ➜ Explicit dependency on target 'Crypto-product' in project 'swift-crypto'
+    Target 'Crypto-product' in project 'swift-crypto'
+        ➜ Explicit dependency on target 'Crypto' in project 'swift-crypto'
+        ➜ Explicit dependency on target 'swift-crypto_Crypto' in project 'swift-crypto'
+    Target 'Crypto' in project 'swift-crypto'
+        ➜ Explicit dependency on target 'swift-crypto_Crypto' in project 'swift-crypto'
+    Target 'swift-crypto_Crypto' in project 'swift-crypto' (no dependencies)
+    Target 'EventSource-product' in project 'EventSource'
+        ➜ Explicit dependency on target 'EventSource' in project 'EventSource'
+        ➜ Explicit dependency on target 'NIOCore-product' in project 'swift-nio'
+    Target 'EventSource' in project 'EventSource'
+        ➜ Explicit dependency on target 'NIOCore-product' in project 'swift-nio'
+    Target 'NIOCore-product' in project 'swift-nio'
+        ➜ Explicit dependency on target 'NIOCore' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOAtomics' in project 'swift-nio'
+        ➜ Explicit dependency on target 'NIOConcurrencyHelpers' in project 'swift-nio'
+        ➜ Explicit dependency on target '_NIOBase64' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOOpenBSD' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIODarwin' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOLinux' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOWindows' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOWASI' in project 'swift-nio'
+        ➜ Explicit dependency on target '_NIODataStructures' in project 'swift-nio'
+        ➜ Explicit dependency on target 'DequeModule-product' in project 'swift-collections'
+        ➜ Explicit dependency on target 'Atomics-product' in project 'swift-atomics'
+    Target 'NIOCore' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOAtomics' in project 'swift-nio'
+        ➜ Explicit dependency on target 'NIOConcurrencyHelpers' in project 'swift-nio'
+        ➜ Explicit dependency on target '_NIOBase64' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOOpenBSD' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIODarwin' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOLinux' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOWindows' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOWASI' in project 'swift-nio'
+        ➜ Explicit dependency on target '_NIODataStructures' in project 'swift-nio'
+        ➜ Explicit dependency on target 'DequeModule-product' in project 'swift-collections'
+        ➜ Explicit dependency on target 'Atomics-product' in project 'swift-atomics'
+    Target 'Atomics-product' in project 'swift-atomics'
+        ➜ Explicit dependency on target 'Atomics' in project 'swift-atomics'
+        ➜ Explicit dependency on target '_AtomicsShims' in project 'swift-atomics'
+    Target 'Atomics' in project 'swift-atomics'
+        ➜ Explicit dependency on target '_AtomicsShims' in project 'swift-atomics'
+    Target '_AtomicsShims' in project 'swift-atomics' (no dependencies)
+    Target 'DequeModule-product' in project 'swift-collections'
+        ➜ Explicit dependency on target 'DequeModule' in project 'swift-collections'
+        ➜ Explicit dependency on target 'InternalCollectionsUtilities' in project 'swift-collections'
+    Target 'DequeModule' in project 'swift-collections'
+        ➜ Explicit dependency on target 'InternalCollectionsUtilities' in project 'swift-collections'
+    Target '_NIODataStructures' in project 'swift-nio' (no dependencies)
+    Target 'CNIOWASI' in project 'swift-nio' (no dependencies)
+    Target 'CNIOWindows' in project 'swift-nio' (no dependencies)
+    Target 'CNIOLinux' in project 'swift-nio' (no dependencies)
+    Target 'CNIODarwin' in project 'swift-nio' (no dependencies)
+    Target 'CNIOOpenBSD' in project 'swift-nio' (no dependencies)
+    Target '_NIOBase64' in project 'swift-nio' (no dependencies)
+    Target 'NIOConcurrencyHelpers' in project 'swift-nio'
+        ➜ Explicit dependency on target 'CNIOAtomics' in project 'swift-nio'
+    Target 'CNIOAtomics' in project 'swift-nio' (no dependencies)
+    Target 'Jinja-product' in project 'Jinja'
+        ➜ Explicit dependency on target 'Jinja' in project 'Jinja'
+        ➜ Explicit dependency on target 'OrderedCollections-product' in project 'swift-collections'
+    Target 'Jinja' in project 'Jinja'
+        ➜ Explicit dependency on target 'OrderedCollections-product' in project 'swift-collections'
+    Target 'OrderedCollections-product' in project 'swift-collections'
+        ➜ Explicit dependency on target 'OrderedCollections' in project 'swift-collections'
+        ➜ Explicit dependency on target 'InternalCollectionsUtilities' in project 'swift-collections'
+    Target 'OrderedCollections' in project 'swift-collections'
+        ➜ Explicit dependency on target 'InternalCollectionsUtilities' in project 'swift-collections'
+    Target 'InternalCollectionsUtilities' in project 'swift-collections' (no dependencies)
+    Target 'swift-transformers_Hub' in project 'swift-transformers' (no dependencies)
+    Target 'MachTaskSelfWrapper' in project 'FluidAudio' (no dependencies)
+    Target 'FastClusterWrapper' in project 'FluidAudio' (no dependencies)
+    Target 'LlamaSwift-product' in project 'llama.swift'
+        ➜ Explicit dependency on target 'LlamaSwift' in project 'llama.swift'
+    Target 'LlamaSwift' in project 'llama.swift' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/Volocal.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -o /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
+
+ProcessInfoPlistFile /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/swift-transformers_Hub.bundle/Info.plist /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/swift-transformers.build/Debug-iphonesimulator/swift-transformers_Hub-b.build/empty-swift-transformers_Hub.plist (in target 'swift-transformers_Hub' from project 'swift-transformers')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/SourcePackages/checkouts/swift-transformers
+    builtin-infoPlistUtility /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/swift-transformers.build/Debug-iphonesimulator/swift-transformers_Hub-b.build/empty-swift-transformers_Hub.plist -producttype com.apple.product-type.bundle -expandbuildsettings -format binary -platform iphonesimulator -o /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/swift-transformers_Hub.bundle/Info.plist
+
+ProcessInfoPlistFile /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/swift-crypto_Crypto.bundle/Info.plist /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/swift-crypto.build/Debug-iphonesimulator/swift-crypto_Crypto-b.build/empty-swift-crypto_Crypto.plist (in target 'swift-crypto_Crypto' from project 'swift-crypto')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/SourcePackages/checkouts/swift-crypto
+    builtin-infoPlistUtility /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/swift-crypto.build/Debug-iphonesimulator/swift-crypto_Crypto-b.build/empty-swift-crypto_Crypto.plist -producttype com.apple.product-type.bundle -expandbuildsettings -format binary -platform iphonesimulator -o /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/swift-crypto_Crypto.bundle/Info.plist
+
+MkDir /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    /bin/mkdir -p /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest
+
+MkDir /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    /bin/mkdir -p /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns
+
+ProcessProductPackaging /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/Volocal/Volocal.entitlements /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal.app.xcent (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    
+    Entitlements:
+    
+    {
+}
+    
+    builtin-productPackagingUtility /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/Volocal/Volocal.entitlements -entitlements -format xml -o /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal.app.xcent
+
+ProcessProductPackaging /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/Volocal/Volocal.entitlements /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal.app-Simulated.xcent (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    
+    Entitlements:
+    
+    {
+    "application-identifier" = "592V279XBW.com.threadedstack.volocal";
+    "com.apple.developer.kernel.increased-memory-limit" = 1;
+}
+    
+    builtin-productPackagingUtility /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/Volocal/Volocal.entitlements -entitlements -format xml -o /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal.app-Simulated.xcent
+
+ProcessProductPackagingDER /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal.app.xcent /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal.app.xcent.der (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    /usr/bin/derq query -f xml -i /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal.app.xcent -o /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal.app.xcent.der --raw
+
+ProcessProductPackagingDER /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal.app-Simulated.xcent /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal.app-Simulated.xcent.der (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    /usr/bin/derq query -f xml -i /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal.app-Simulated.xcent -o /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal.app-Simulated.xcent.der --raw
+
+Ld /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Volocal.debug.dylib normal (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator -F/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator -filelist /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Objects-normal/arm64/Volocal.LinkFileList -install_name @rpath/Volocal.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path -Xlinker -rpath -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/PackageFrameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Objects-normal/arm64/Volocal_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Objects-normal/arm64/Volocal_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Objects-normal/arm64/Volocal.swiftmodule -lc++ -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -framework llama -Xlinker -no_adhoc_codesign -o /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Volocal.debug.dylib
+
+ProcessInfoPlistFile /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Info.plist /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/Volocal/Info.plist (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    builtin-infoPlistUtility /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/Volocal/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/assetcatalog_generated_info.plist -scanforprivacyfile /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Frameworks/llama.framework -scanforprivacyfile /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/swift-crypto_Crypto.bundle -scanforprivacyfile /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/swift-transformers_Hub.bundle -o /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Info.plist
+
+ConstructStubExecutorLinkFileList /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal-ExecutorLinkFileList-normal-arm64.txt (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    construct-stub-executor-link-file-list /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Volocal.debug.dylib /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'Volocal' from project 'Volocal')
+
+Ld /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Volocal normal (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator -F/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @loader_path -Xlinker -rpath -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/PackageFrameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal-ExecutorLinkFileList-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal.app-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal.app-Simulated.xcent.der /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Volocal.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Volocal
+
+CopySwiftLibs /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Volocal.debug.dylib --scan-folder /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Frameworks --scan-folder /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns --scan-folder /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/SystemExtensions --scan-folder /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+ExtractAppIntentsMetadata (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name Volocal --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 17.0 --bundle-identifier com.threadedstack.volocal --output /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Volocal --dependency-file /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Objects-normal/arm64/Volocal_dependency_info.dat --stringsdata-file /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Objects-normal/arm64/Volocal.SwiftFileList --metadata-file-list /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal.DependencyMetadataFileList --static-metadata-file-list /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal.DependencyStaticMetadataFileList --swift-const-vals-list /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Objects-normal/arm64/Volocal.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-22 17:50:59.708 appintentsmetadataprocessor[39463:16939999] Starting App Intents metadata extraction
+2026-12-22 17:50:59.718 appintentsmetadataprocessor[39463:16939999] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+CopyPNGFile /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/blue-square.png /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/VolocalTests/Resources/vision/blue-square.png (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    /Applications/Xcode.app/Contents/Developer/usr/bin/copypng -compress -strip-PNG-text /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/VolocalTests/Resources/vision/blue-square.png /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/blue-square.png
+libpng warning: Warning: Input PNG does not have an 8 bit input depth.  Please convert your PNG to 8-bit for optimal performance on iPhone OS.
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/swift-transformers_Hub.bundle /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/swift-transformers_Hub.bundle (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/swift-transformers_Hub.bundle /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest
+
+Copy /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/swift-crypto_Crypto.bundle /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/swift-crypto_Crypto.bundle (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/swift-crypto_Crypto.bundle /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest
+
+Ld /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/VolocalTests normal (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -filelist /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path -Xlinker -rpath -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/PackageFrameworks -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -bundle_loader /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Volocal -Xlinker -object_path_lto -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests.swiftmodule -lc++ -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Volocal.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/VolocalTests
+
+CpResource /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/x05-templates.json /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/VolocalTests/Resources/x05-templates.json (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/VolocalTests/Resources/x05-templates.json /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest
+
+CopyPNGFile /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/stop-text.png /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/VolocalTests/Resources/vision/stop-text.png (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    /Applications/Xcode.app/Contents/Developer/usr/bin/copypng -compress -strip-PNG-text /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/VolocalTests/Resources/vision/stop-text.png /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/stop-text.png
+
+CpResource /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/control-manifest.json /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/VolocalTests/Resources/control-manifest.json (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/VolocalTests/Resources/control-manifest.json /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest
+
+ProcessInfoPlistFile /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/Info.plist /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/empty-VolocalTests.plist (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    builtin-infoPlistUtility /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/empty-VolocalTests.plist -producttype com.apple.product-type.bundle.unit-test -expandbuildsettings -format binary -platform iphonesimulator -scanforprivacyfile /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/swift-crypto_Crypto.bundle -scanforprivacyfile /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/swift-transformers_Hub.bundle -o /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/Info.plist
+
+CpResource /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/x05-render.json /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/validation/golden/x05-render.json (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/validation/golden/x05-render.json /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest
+
+CopyPNGFile /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/red-circle.png /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/VolocalTests/Resources/vision/red-circle.png (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    /Applications/Xcode.app/Contents/Developer/usr/bin/copypng -compress -strip-PNG-text /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/VolocalTests/Resources/vision/red-circle.png /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/red-circle.png
+libpng warning: Warning: Input PNG does not have an 8 bit input depth.  Please convert your PNG to 8-bit for optimal performance on iPhone OS.
+
+ExtractAppIntentsMetadata (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name VolocalTests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 17.0 --bundle-identifier com.threadedstack.volocal.tests --output /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/VolocalTests --dependency-file /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests_dependency_info.dat --stringsdata-file /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests.SwiftFileList --metadata-file-list /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/VolocalTests.DependencyMetadataFileList --static-metadata-file-list /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/VolocalTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/Objects-normal/arm64/VolocalTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-22 17:51:00.101 appintentsmetadataprocessor[39502:16940094] Starting App Intents metadata extraction
+2026-12-22 17:51:00.103 appintentsmetadataprocessor[39502:16940094] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+CopySwiftLibs /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/VolocalTests --scan-folder /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/Frameworks --scan-folder /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/PlugIns --scan-folder /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/SystemExtensions --scan-folder /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+AppIntentsSSUTraining (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/Info.plist --temp-dir-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/ssu --bundle-id com.threadedstack.volocal.tests --product-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest --extracted-metadata-path /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/Metadata.appintents --metadata-file-list /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/VolocalTests.build/VolocalTests.DependencyMetadataFileList --source-file /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest/Info.plist --archive-ssu-assets
+2026-12-22 17:51:00.128 appintentsnltrainingprocessor[39503:16940099] Parsing options for appintentsnltrainingprocessor
+2026-12-22 17:51:00.128 appintentsnltrainingprocessor[39503:16940099] Starting AppIntents SSU YAML Generation
+2026-12-22 17:51:00.130 appintentsnltrainingprocessor[39503:16940099] No AppShortcuts found - Skipping.
+
+CodeSign /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest
+
+RegisterExecutionPolicyException /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    builtin-RegisterExecutionPolicyException /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest
+
+Touch /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest (in target 'VolocalTests' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    /usr/bin/touch -c /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/PlugIns/VolocalTests.xctest
+
+CodeSign /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Volocal.debug.dylib (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/Volocal.debug.dylib
+
+CodeSign /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/__preview.dylib (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/__preview.dylib
+/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app/__preview.dylib: replacing existing signature
+
+CodeSign /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/Volocal.build/Debug-iphonesimulator/Volocal.build/Volocal.app.xcent --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app
+
+Validate /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app (in target 'Volocal' from project 'Volocal')
+    cd /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02
+    builtin-validationUtility /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Products/Debug-iphonesimulator/Volocal.app -shallow-bundle -infoplist-subpath Info.plist
+
+PruneExplicitPrecompiledModules /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+2026-12-22 17:51:05.785520-0700 Volocal[39621:16940758] [dl] migrate: removed duplicate flat Qwen_Qwen3.5-2B-Q4_K_S.gguf (hf copy is identical in size)
+2026-12-22 17:51:05.876785-0700 Volocal[39621:16940758] [thermal] [thermal] state=nominal fps=60 nctx=0 src=init system=nominal maxTokens=- threads=- serial=false cooldown_ms=0 vad=false
+2026-12-22 17:51:05.878738-0700 Volocal[39621:16940758] [prompt] [prompt] composed persona=Default chars=803
+2026-12-22 17:51:05.966399-0700 Volocal[39621:16940758] [ui] [ui] scene inactive
+2026-12-22 17:51:05.968704-0700 Volocal[39621:16940758] [tts] [tts] become_active
+2026-12-22 17:51:06.133569-0700 Volocal[39621:16940758] [ui] [ui] scene active backgroundCount=2 foregroundCount=2
+2026-12-22 17:51:06.135460-0700 Volocal[39621:16940758] [tts] [tts] become_active
+Test Suite 'Selected tests' started at 2026-12-22 17:51:06.177.
+Test Suite 'VolocalTests.xctest' started at 2026-12-22 17:51:06.178.
+Test Suite 'ChatTemplatesTests' started at 2026-12-22 17:51:06.178.
+Test Case '-[VolocalTests.ChatTemplatesTests testBOSAppearsExactlyOnceAndTokenizerDoesNotAddAnother]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testBOSAppearsExactlyOnceAndTokenizerDoesNotAddAnother]' passed (0.003 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testChatMLGolden]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testChatMLGolden]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testContinueFinalAssistantOpensTurnWithoutEOS]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testContinueFinalAssistantOpensTurnWithoutEOS]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testControlTokensInContentAreNeutralised]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testControlTokensInContentAreNeutralised]' passed (0.002 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testEveryStopStringSplitAtEveryByteBoundaryNeverLeaks]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testEveryStopStringSplitAtEveryByteBoundaryNeverLeaks]' passed (0.018 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testFitInputUsesTemplateFramingAndSanitises]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testFitInputUsesTemplateFramingAndSanitises]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testGemmaFoldsSystemIntoFirstUserTurnAndUsesModelRole]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testGemmaFoldsSystemIntoFirstUserTurnAndUsesModelRole]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testLlama32GoldenAddsFixedPreambleAndAlwaysHasSystem]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testLlama32GoldenAddsFixedPreambleAndAlwaysHasSystem]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testLlama3Golden]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testLlama3Golden]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testMistralGolden]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testMistralGolden]' passed (0.000 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testPartialStopPrefixIsReleasedWhenItDoesNotComplete]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testPartialStopPrefixIsReleasedWhenItDoesNotComplete]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testPhi3Golden]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testPhi3Golden]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testPipelineStartInsideThinkForOpenPrompt]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testPipelineStartInsideThinkForOpenPrompt]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testPipelineStopInsideThinkBlockEndsTurn]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testPipelineStopInsideThinkBlockEndsTurn]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testPipelineStopSplitNextToThinkTag]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testPipelineStopSplitNextToThinkTag]' passed (0.000 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testPipelineUnclosedThinkYieldsEmptyResponse]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testPipelineUnclosedThinkYieldsEmptyResponse]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testQwen3ThinkOffPrefillsEmptyBlockExactlyOnce]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testQwen3ThinkOffPrefillsEmptyBlockExactlyOnce]' passed (0.000 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testResolveFallsBackToChatML]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testResolveFallsBackToChatML]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testSanitizeIsIdempotentAndLeavesPlainTextAlone]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testSanitizeIsIdempotentAndLeavesPlainTextAlone]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testSanitizeNeutralisesThinkAndToolTags]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testSanitizeNeutralisesThinkAndToolTags]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testSentinelContinuationCutsTemplateSpecificTrailer]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testSentinelContinuationCutsTemplateSpecificTrailer]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testStopMatcherKeepsUnicode]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testStopMatcherKeepsUnicode]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testStopWordCollect]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testStopWordCollect]' passed (0.000 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testThinkFilterEmitsPartialTagThatNeverCompletes]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testThinkFilterEmitsPartialTagThatNeverCompletes]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testThinkFilterEmptyBlockLeavesNoWhitespace]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testThinkFilterEmptyBlockLeavesNoWhitespace]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testThinkFilterOtherTagsAndMultipleBlocks]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testThinkFilterOtherTagsAndMultipleBlocks]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testThinkFilterRemovesBlockAcrossAnyChunking]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testThinkFilterRemovesBlockAcrossAnyChunking]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testThinkFilterSplitTagBoundary]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testThinkFilterSplitTagBoundary]' passed (0.001 seconds).
+Test Case '-[VolocalTests.ChatTemplatesTests testThinkFilterUnclosedBlockDiscardedAtEndOfStream]' started.
+Test Case '-[VolocalTests.ChatTemplatesTests testThinkFilterUnclosedBlockDiscardedAtEndOfStream]' passed (0.001 seconds).
+Test Suite 'ChatTemplatesTests' passed at 2026-12-22 17:51:06.226.
+	 Executed 29 tests, with 0 failures (0 unexpected) in 0.039 (0.048) seconds
+Test Suite 'GGUFTemplateTests' started at 2026-12-22 17:51:06.226.
+Test Case '-[VolocalTests.GGUFTemplateTests testBosTokenRendersIntoPromptAndSuppressesTokenizerBos]' started.
+Test Case '-[VolocalTests.GGUFTemplateTests testBosTokenRendersIntoPromptAndSuppressesTokenizerBos]' passed (0.012 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testBrokenTemplateFallsBackToChatMLRender]' started.
+2026-12-22 17:51:06.246416-0700 Volocal[39621:16940758] [tmpl] [tmpl] gguf render failed: Parser error: Unexpected token for primary expression: closeStatement; falling back to preset chatml
+Test Case '-[VolocalTests.GGUFTemplateTests testBrokenTemplateFallsBackToChatMLRender]' passed (0.009 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testEnableThinkingKwargIsDerivedAndRouted]' started.
+Test Case '-[VolocalTests.GGUFTemplateTests testEnableThinkingKwargIsDerivedAndRouted]' passed (0.002 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testFingerprintIsStableAndWhitespaceTrimmed]' started.
+Test Case '-[VolocalTests.GGUFTemplateTests testFingerprintIsStableAndWhitespaceTrimmed]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testFitInputFramesForGGUFTemplateMatchPresetOverhead]' started.
+Test Case '-[VolocalTests.GGUFTemplateTests testFitInputFramesForGGUFTemplateMatchPresetOverhead]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testJinjaChatMLEqualsPresetGolden]' started.
+Test Case '-[VolocalTests.GGUFTemplateTests testJinjaChatMLEqualsPresetGolden]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testMarkerExtraction]' started.
+Test Case '-[VolocalTests.GGUFTemplateTests testMarkerExtraction]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testMarkerExtractionIncludesPlainTextDelimiters]' started.
+Test Case '-[VolocalTests.GGUFTemplateTests testMarkerExtractionIncludesPlainTextDelimiters]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testNormaliseAndFoldSystem]' started.
+Test Case '-[VolocalTests.GGUFTemplateTests testNormaliseAndFoldSystem]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testNoTemplateYieldsNoGGUFTemplate]' started.
+Test Case '-[VolocalTests.GGUFTemplateTests testNoTemplateYieldsNoGGUFTemplate]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testPlainTextDelimitersRuleDependsOnTheModelsOwnTemplate]' started.
+Test Case '-[VolocalTests.GGUFTemplateTests testPlainTextDelimitersRuleDependsOnTheModelsOwnTemplate]' passed (0.002 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testPrefillWithThinkingOnAppendsAfterGenerationPrompt]' started.
+Test Case '-[VolocalTests.GGUFTemplateTests testPrefillWithThinkingOnAppendsAfterGenerationPrompt]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testRaiseExceptionInTemplateFallsBack]' started.
+2026-12-22 17:51:06.267289-0700 Volocal[39621:16940758] [tmpl] [tmpl] gguf render failed: The operation couldn’t be completed. (Jinja.TemplateException error 1.); falling back to preset chatml
+Test Case '-[VolocalTests.GGUFTemplateTests testRaiseExceptionInTemplateFallsBack]' passed (0.009 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testSelectionPrefersJinjaThenFallsBackToPresetThenChatML]' started.
+2026-12-22 17:51:06.268972-0700 Volocal[39621:16941178] [gguf] [gguf] template selected id=gguf source=jinja rejected=[] markers=2
+2026-12-22 17:51:06.269401-0700 Volocal[39621:16941178] [gguf] [gguf] template mismatch id=gguf source=jinja rejected=[jinja:<|im_start|>|<|im_end|>,preset-sniff:<|im_start|>|<|im_end|>]
+2026-12-22 17:51:06.269559-0700 Volocal[39621:16941178] [gguf] [gguf] template selected id=chatml source=chatml rejected=[] markers=2
+Test Case '-[VolocalTests.GGUFTemplateTests testSelectionPrefersJinjaThenFallsBackToPresetThenChatML]' passed (0.002 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testSentinelContinuationForGGUFTemplate]' started.
+Test Case '-[VolocalTests.GGUFTemplateTests testSentinelContinuationForGGUFTemplate]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testSniffPreset]' started.
+Test Case '-[VolocalTests.GGUFTemplateTests testSniffPreset]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testStopWordsIncludeEosAndKnownTurnEnders]' started.
+Test Case '-[VolocalTests.GGUFTemplateTests testStopWordsIncludeEosAndKnownTurnEnders]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testStoreKeyIsContainerRelative]' started.
+Test Case '-[VolocalTests.GGUFTemplateTests testStoreKeyIsContainerRelative]' passed (0.000 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testStrictAlternationRetriesNormalisedNotChatML]' started.
+Test Case '-[VolocalTests.GGUFTemplateTests testStrictAlternationRetriesNormalisedNotChatML]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testTemplateWithoutKwargHasNoThinkPolicy]' started.
+Test Case '-[VolocalTests.GGUFTemplateTests testTemplateWithoutKwargHasNoThinkPolicy]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testUserTextCannotInjectControlTokensIntoGGUFTemplates]' started.
+Test Case '-[VolocalTests.GGUFTemplateTests testUserTextCannotInjectControlTokensIntoGGUFTemplates]' passed (0.001 seconds).
+Test Case '-[VolocalTests.GGUFTemplateTests testVerifyFlagsMarkersThatAreNotSingleTokens]' started.
+Test Case '-[VolocalTests.GGUFTemplateTests testVerifyFlagsMarkersThatAreNotSingleTokens]' passed (0.001 seconds).
+Test Suite 'GGUFTemplateTests' passed at 2026-12-22 17:51:06.279.
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.046 (0.053) seconds
+Test Suite 'ModelSwapTests' started at 2026-12-22 17:51:06.279.
+Test Case '-[VolocalTests.ModelSwapTests testALoadThatNeverReturnsTimesOutAndRevertsToThePreviousModel]' started.
+2026-12-22 17:51:06.306041-0700 Volocal[39621:16940758] [settings] [settings] loaded v=2 defaults=true corrupt=false path=settings.json
+2026-12-22 17:51:06.314159-0700 Volocal[39621:16940758] [model] [model] select id=b.gguf from=a.gguf fit=fits trusted=true
+2026-12-22 17:51:06.634000-0700 Volocal[39621:16940758] [model] [model] select failed id=b.gguf: the load did not finish in time
+2026-12-22 17:51:06.640674-0700 Volocal[39621:16940758] [model] [model] select reverted to=a.gguf
+Test Case '-[VolocalTests.ModelSwapTests testALoadThatNeverReturnsTimesOutAndRevertsToThePreviousModel]' passed (0.363 seconds).
+Test Case '-[VolocalTests.ModelSwapTests testAlreadyBadUntrustedModelIsSkipped]' started.
+2026-12-22 17:51:06.643749-0700 Volocal[39621:16940758] [settings] [settings] loaded v=2 defaults=true corrupt=false path=settings.json
+Test Case '-[VolocalTests.ModelSwapTests testAlreadyBadUntrustedModelIsSkipped]' passed (0.003 seconds).
+Test Case '-[VolocalTests.ModelSwapTests testBootFallsBackToTheDefaultWhenMissingOrTooBig]' started.
+2026-12-22 17:51:06.647528-0700 Volocal[39621:16940758] [settings] [settings] loaded v=2 defaults=true corrupt=false path=settings.json
+Test Case '-[VolocalTests.ModelSwapTests testBootFallsBackToTheDefaultWhenMissingOrTooBig]' passed (0.003 seconds).
+Test Case '-[VolocalTests.ModelSwapTests testBootLoadsThePersistedModelWhenDownloadedAndFitting]' started.
+2026-12-22 17:51:06.651029-0700 Volocal[39621:16940758] [settings] [settings] loaded v=2 defaults=true corrupt=false path=settings.json
+Test Case '-[VolocalTests.ModelSwapTests testBootLoadsThePersistedModelWhenDownloadedAndFitting]' passed (0.003 seconds).
+Test Case '-[VolocalTests.ModelSwapTests testCrashFlagWithAStaleSentinelIsAVerdictAtOnce]' started.
+2026-12-22 17:51:06.654466-0700 Volocal[39621:16940758] [settings] [settings] loaded v=2 defaults=true corrupt=false path=settings.json
+2026-12-22 17:51:06.656480-0700 Volocal[39621:16940758] [sentinel] [sentinel] clean launch=1
+2026-12-22 17:51:06.659140-0700 Volocal[39621:16940758] [sentinel] [sentinel] begin op=loading path=x.gguf
+2026-12-22 17:51:06.660174-0700 Volocal[39621:16940758] [sentinel] [sentinel] stale op=loading path=x.gguf consecutive=1 crashLog=true bad=true launch=2
+Test Case '-[VolocalTests.ModelSwapTests testCrashFlagWithAStaleSentinelIsAVerdictAtOnce]' passed (0.008 seconds).
+Test Case '-[VolocalTests.ModelSwapTests testCrashFlagWithoutASentinelDoesNotCondemnAnything]' started.
+2026-12-22 17:51:06.662992-0700 Volocal[39621:16940758] [settings] [settings] loaded v=2 defaults=true corrupt=false path=settings.json
+2026-12-22 17:51:06.664976-0700 Volocal[39621:16940758] [sentinel] [sentinel] clean launch=1
+Test Case '-[VolocalTests.ModelSwapTests testCrashFlagWithoutASentinelDoesNotCondemnAnything]' passed (0.004 seconds).
+Test Case '-[VolocalTests.ModelSwapTests testCrashLogWithOneStaleLaunchMarksAnUntrustedModelBadImmediately]' started.
+2026-12-22 17:51:06.667560-0700 Volocal[39621:16940758] [settings] [settings] loaded v=2 defaults=true corrupt=false path=settings.json
+Test Case '-[VolocalTests.ModelSwapTests testCrashLogWithOneStaleLaunchMarksAnUntrustedModelBadImmediately]' passed (0.003 seconds).
+Test Case '-[VolocalTests.ModelSwapTests testFailureRevertsToThePreviousModelAndRetryWorks]' started.
+2026-12-22 17:51:06.670906-0700 Volocal[39621:16940758] [settings] [settings] loaded v=2 defaults=true corrupt=false path=settings.json
+2026-12-22 17:51:06.672419-0700 Volocal[39621:16940758] [model] [model] select id=b.gguf from=a.gguf fit=fits trusted=true
+2026-12-22 17:51:06.679773-0700 Volocal[39621:16940758] [model] [model] select failed id=b.gguf: boom
+2026-12-22 17:51:06.686393-0700 Volocal[39621:16940758] [model] [model] select reverted to=a.gguf
+2026-12-22 17:51:06.687260-0700 Volocal[39621:16940758] [sentinel] [sentinel] clean launch=6
+2026-12-22 17:51:06.688296-0700 Volocal[39621:16940758] [model] [model] retry id=b.gguf
+2026-12-22 17:51:06.688386-0700 Volocal[39621:16940758] [model] [model] select id=b.gguf from=a.gguf fit=fits trusted=true
+2026-12-22 17:51:06.696535-0700 Volocal[39621:16940758] [model] [model] select done id=b.gguf ms=6
+Test Case '-[VolocalTests.ModelSwapTests testFailureRevertsToThePreviousModelAndRetryWorks]' passed (0.028 seconds).
+Test Case '-[VolocalTests.ModelSwapTests testLastGoodModelPersistsInSettings]' started.
+2026-12-22 17:51:06.699243-0700 Volocal[39621:16940758] [settings] [settings] loaded v=2 defaults=true corrupt=false path=settings.json
+2026-12-22 17:51:06.720925-0700 Volocal[39621:16940758] [settings] [settings] loaded v=2 migratedFrom=none path=settings.json apiKeySet=false
+Test Case '-[VolocalTests.ModelSwapTests testLastGoodModelPersistsInSettings]' passed (0.024 seconds).
+Test Case '-[VolocalTests.ModelSwapTests testRapidSelectABCEndsAtCAndNeverTwoResident]' started.
+2026-12-22 17:51:06.723725-0700 Volocal[39621:16940758] [settings] [settings] loaded v=2 defaults=true corrupt=false path=settings.json
+2026-12-22 17:51:06.725346-0700 Volocal[39621:16940758] [model] [model] select id=b.gguf from=a.gguf fit=fits trusted=true
+2026-12-22 17:51:06.747532-0700 Volocal[39621:16940758] [model] [model] select id=c.gguf from=none fit=fits trusted=true
+2026-12-22 17:51:06.761320-0700 Volocal[39621:16940758] [model] [model] select done id=c.gguf ms=12
+2026-12-22 17:51:06.808849-0700 Volocal[39621:16940758] [model] [model] select superseded id=b.gguf by=?
+Test Case '-[VolocalTests.ModelSwapTests testRapidSelectABCEndsAtCAndNeverTwoResident]' passed (0.088 seconds).
+Test Case '-[VolocalTests.ModelSwapTests testSelectingTheResidentModelIsANoOpUnlessForced]' started.
+2026-12-22 17:51:06.811730-0700 Volocal[39621:16940758] [settings] [settings] loaded v=2 defaults=true corrupt=false path=settings.json
+2026-12-22 17:51:06.813334-0700 Volocal[39621:16940758] [model] [model] select already id=a.gguf
+2026-12-22 17:51:06.813467-0700 Volocal[39621:16940758] [model] [model] select id=a.gguf from=a.gguf fit=fits trusted=true
+2026-12-22 17:51:06.821720-0700 Volocal[39621:16940758] [model] [model] select done id=a.gguf ms=6
+Test Case '-[VolocalTests.ModelSwapTests testSelectingTheResidentModelIsANoOpUnlessForced]' passed (0.012 seconds).
+Test Case '-[VolocalTests.ModelSwapTests testStaleSentinelOnATrustedModelRetriesItNeverMarksItBad]' started.
+2026-12-22 17:51:06.824189-0700 Volocal[39621:16940758] [settings] [settings] loaded v=2 defaults=true corrupt=false path=settings.json
+Test Case '-[VolocalTests.ModelSwapTests testStaleSentinelOnATrustedModelRetriesItNeverMarksItBad]' passed (0.003 seconds).
+Test Case '-[VolocalTests.ModelSwapTests testTemplateVerdictIsPersistedInTheModelRecord]' started.
+2026-12-22 17:51:06.827291-0700 Volocal[39621:16940758] [settings] [settings] loaded v=2 defaults=true corrupt=false path=settings.json
+Test Case '-[VolocalTests.ModelSwapTests testTemplateVerdictIsPersistedInTheModelRecord]' passed (0.014 seconds).
+Test Case '-[VolocalTests.ModelSwapTests testThreeInARowLastWins]' started.
+2026-12-22 17:51:06.841730-0700 Volocal[39621:16940758] [settings] [settings] loaded v=2 defaults=true corrupt=false path=settings.json
+2026-12-22 17:51:06.843468-0700 Volocal[39621:16940758] [model] [model] select id=a.gguf from=none fit=fits trusted=true
+2026-12-22 17:51:06.855579-0700 Volocal[39621:16940758] [model] [model] select id=b.gguf from=none fit=fits trusted=true
+2026-12-22 17:51:06.867697-0700 Volocal[39621:16940758] [model] [model] select id=c.gguf from=none fit=fits trusted=true
+2026-12-22 17:51:06.881373-0700 Volocal[39621:16940758] [model] [model] select done id=c.gguf ms=12
+2026-12-22 17:51:06.904196-0700 Volocal[39621:16940758] [model] [model] select superseded id=a.gguf by=?
+2026-12-22 17:51:06.919918-0700 Volocal[39621:16940758] [model] [model] select superseded id=b.gguf by=?
+Test Case '-[VolocalTests.ModelSwapTests testThreeInARowLastWins]' passed (0.081 seconds).
+Test Case '-[VolocalTests.ModelSwapTests testUntrustedModelIsTriedOnceMoreThenMarkedBadAndReplacedByTheLastGoodOne]' started.
+2026-12-22 17:51:06.922806-0700 Volocal[39621:16940758] [settings] [settings] loaded v=2 defaults=true corrupt=false path=settings.json
+Test Case '-[VolocalTests.ModelSwapTests testUntrustedModelIsTriedOnceMoreThenMarkedBadAndReplacedByTheLastGoodOne]' passed (0.003 seconds).
+Test Case '-[VolocalTests.ModelSwapTests testWontFitAndNotDownloadedAreRejectedWithoutUnloading]' started.
+2026-12-22 17:51:06.926320-0700 Volocal[39621:16940758] [settings] [settings] loaded v=2 defaults=true corrupt=false path=settings.json
+2026-12-22 17:51:06.927811-0700 Volocal[39621:16940758] [model] [model] select rejected id=big.gguf reason=wontFit
+2026-12-22 17:51:06.927918-0700 Volocal[39621:16940758] [model] [model] select rejected id=nope.gguf reason=notDownloaded
+Test Case '-[VolocalTests.ModelSwapTests testWontFitAndNotDownloadedAreRejectedWithoutUnloading]' passed (0.003 seconds).
+Test Suite 'ModelSwapTests' passed at 2026-12-22 17:51:06.929.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.645 (0.650) seconds
+Test Suite 'PromptFitterTests' started at 2026-12-22 17:51:06.929.
+Test Case '-[VolocalTests.PromptFitterTests testDropsOldestHistoryFirstAndKeepsNewest]' started.
+Test Case '-[VolocalTests.PromptFitterTests testDropsOldestHistoryFirstAndKeepsNewest]' passed (0.001 seconds).
+Test Case '-[VolocalTests.PromptFitterTests testFitsUnchangedWhenUnderBudget]' started.
+Test Case '-[VolocalTests.PromptFitterTests testFitsUnchangedWhenUnderBudget]' passed (0.001 seconds).
+Test Case '-[VolocalTests.PromptFitterTests testNeverDropsSystemPromptWhenHistoryDropped]' started.
+Test Case '-[VolocalTests.PromptFitterTests testNeverDropsSystemPromptWhenHistoryDropped]' passed (0.001 seconds).
+Test Case '-[VolocalTests.PromptFitterTests testNewestTurnCutFromFrontKeepsTail]' started.
+Test Case '-[VolocalTests.PromptFitterTests testNewestTurnCutFromFrontKeepsTail]' passed (0.001 seconds).
+Test Case '-[VolocalTests.PromptFitterTests testOversizedPersonaTruncatedButSuffixKeptLast]' started.
+Test Case '-[VolocalTests.PromptFitterTests testOversizedPersonaTruncatedButSuffixKeptLast]' passed (0.006 seconds).
+Test Case '-[VolocalTests.PromptFitterTests testSuffixLargerThanBudgetIsTruncatedAndFits]' started.
+Test Case '-[VolocalTests.PromptFitterTests testSuffixLargerThanBudgetIsTruncatedAndFits]' passed (0.001 seconds).
+Test Suite 'PromptFitterTests' passed at 2026-12-22 17:51:06.942.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.011 (0.013) seconds
+Test Suite 'RemoteVisionTests' started at 2026-12-22 17:51:06.943.
+Test Case '-[VolocalTests.RemoteVisionTests testBodyShapeOneImageAndSeveralFrames]' started.
+Test Case '-[VolocalTests.RemoteVisionTests testBodyShapeOneImageAndSeveralFrames]' passed (0.157 seconds).
+Test Case '-[VolocalTests.RemoteVisionTests testJPEGIsEncodedOncePerImage]' started.
+Test Case '-[VolocalTests.RemoteVisionTests testJPEGIsEncodedOncePerImage]' passed (0.064 seconds).
+Test Case '-[VolocalTests.RemoteVisionTests testLiveRedCircle]' started.
+2026-12-22 17:51:07.984126-0700 Volocal[39621:16940758] [llm.remote] [llm.remote] connect ms=716 ttft_ms=728 tokens=1 outcome=ok max_gap_ms=0
+[V06] red-circle answer: Red
+Test Case '-[VolocalTests.RemoteVisionTests testLiveRedCircle]' passed (0.827 seconds).
+Test Case '-[VolocalTests.RemoteVisionTests testLiveTwoFramesChange]' started.
+2026-12-22 17:51:09.263846-0700 Volocal[39621:16940758] [llm.remote] [llm.remote] connect ms=1093 ttft_ms=1102 tokens=8 outcome=ok max_gap_ms=14
+[V06] two-frames answer: The red circle became a blue square.
+Test Case '-[VolocalTests.RemoteVisionTests testLiveTwoFramesChange]' passed (1.273 seconds).
+Test Case '-[VolocalTests.RemoteVisionTests testServerWithoutProjectorFallsBackLocalWithImages]' started.
+2026-12-22 17:51:09.298390-0700 Volocal[39621:16940758] [route] [route] mode=remotePreferred try=remote
+2026-12-22 17:51:09.307514-0700 Volocal[39621:16940758] [llm.remote] [llm.remote] connect ms=5 ttft_ms=0 tokens=0 outcome=http5xx max_gap_ms=0
+2026-12-22 17:51:09.309292-0700 Volocal[39621:16940758] [route] [route] fallback reason=http5xx after_ms=11 phase=first
+2026-12-22 17:51:09.309791-0700 Volocal[39621:16940758] [route] [route] done route=local ms=11
+[V06] fallback route=local(fallback) reason=http5xx local answer=red
+Test Case '-[VolocalTests.RemoteVisionTests testServerWithoutProjectorFallsBackLocalWithImages]' passed (0.046 seconds).
+Test Suite 'RemoteVisionTests' passed at 2026-12-22 17:51:09.311.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 2.367 (2.368) seconds
+Test Suite 'VisionEngineTests' started at 2026-12-22 17:51:09.311.
+Test Case '-[VolocalTests.VisionEngineTests testChatMessageImagesRoundTripAndDecodeLeniently]' started.
+Test Case '-[VolocalTests.VisionEngineTests testChatMessageImagesRoundTripAndDecodeLeniently]' passed (0.002 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testCollapsedTurnHasNoMarker]' started.
+Test Case '-[VolocalTests.VisionEngineTests testCollapsedTurnHasNoMarker]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testContinuousVisionContextIsAStep]' started.
+Test Case '-[VolocalTests.VisionEngineTests testContinuousVisionContextIsAStep]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testDivergenceBeforeAtAndAfterAnImage]' started.
+Test Case '-[VolocalTests.VisionEngineTests testDivergenceBeforeAtAndAfterAnImage]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testEveryPresetRendersOneMarkerPerImageAndNeverFromText]' started.
+Test Case '-[VolocalTests.VisionEngineTests testEveryPresetRendersOneMarkerPerImageAndNeverFromText]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testHashKeepsTextHashesAndSeparatesImages]' started.
+Test Case '-[VolocalTests.VisionEngineTests testHashKeepsTextHashesAndSeparatesImages]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testHistoryWindowNeverStartsAfterTheNewestImageTurn]' started.
+Test Case '-[VolocalTests.VisionEngineTests testHistoryWindowNeverStartsAfterTheNewestImageTurn]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testImagesCollapseOnlyWhenNothingElseCanGo]' started.
+Test Case '-[VolocalTests.VisionEngineTests testImagesCollapseOnlyWhenNothingElseCanGo]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testImageTokensAreCounted]' started.
+Test Case '-[VolocalTests.VisionEngineTests testImageTokensAreCounted]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testMarkerFormat]' started.
+Test Case '-[VolocalTests.VisionEngineTests testMarkerFormat]' passed (0.000 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testMarkerInTranscriptTextIsNeutralised]' started.
+Test Case '-[VolocalTests.VisionEngineTests testMarkerInTranscriptTextIsNeutralised]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testNoImagesRendersExactlyAsBefore]' started.
+Test Case '-[VolocalTests.VisionEngineTests testNoImagesRendersExactlyAsBefore]' passed (0.000 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testOlderImagePixelsAreReleased]' started.
+Test Case '-[VolocalTests.VisionEngineTests testOlderImagePixelsAreReleased]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testOlderImageTurnsCollapseAndNewestKeepsImages]' started.
+Test Case '-[VolocalTests.VisionEngineTests testOlderImageTurnsCollapseAndNewestKeepsImages]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testOlderTurnsDropBeforeTheNewestImageSet]' started.
+Test Case '-[VolocalTests.VisionEngineTests testOlderTurnsDropBeforeTheNewestImageSet]' passed (0.000 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testPositionsAndCellsDiffer]' started.
+Test Case '-[VolocalTests.VisionEngineTests testPositionsAndCellsDiffer]' passed (0.000 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testQwen35JinjaTemplateRendersImageMarkersAndNeutralisesText]' started.
+Test Case '-[VolocalTests.VisionEngineTests testQwen35JinjaTemplateRendersImageMarkersAndNeutralisesText]' passed (0.008 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testSystemCheckpointHintStopsBeforeTheFirstImage]' started.
+Test Case '-[VolocalTests.VisionEngineTests testSystemCheckpointHintStopsBeforeTheFirstImage]' passed (0.001 seconds).
+Test Case '-[VolocalTests.VisionEngineTests testTextOnlyFittingIsUnchanged]' started.
+Test Case '-[VolocalTests.VisionEngineTests testTextOnlyFittingIsUnchanged]' passed (0.001 seconds).
+Test Suite 'VisionEngineTests' passed at 2026-12-22 17:51:09.337.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.021 (0.026) seconds
+Test Suite 'VolocalTests.xctest' passed at 2026-12-22 17:51:09.337.
+	 Executed 97 tests, with 0 failures (0 unexpected) in 3.129 (3.159) seconds
+Test Suite 'Selected tests' passed at 2026-12-22 17:51:09.337.
+	 Executed 97 tests, with 0 failures (0 unexpected) in 3.129 (3.160) seconds
+2026-12-22 17:51:09.632 xcodebuild[39393:16939524] [MT] IDETestOperationsObserverDebug: 9.260 elapsed -- Testing started completed.
+2026-12-22 17:51:09.632 xcodebuild[39393:16939524] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-22 17:51:09.632 xcodebuild[39393:16939524] [MT] IDETestOperationsObserverDebug: 9.260 sec, +9.260 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/lancetipton/keg-hub/external/apps/volocal-lanes/v02/build/DD-sim/Logs/Test/Test-Volocal-2026.12.22_17-50-55--0700.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

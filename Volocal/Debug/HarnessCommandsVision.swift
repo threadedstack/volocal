@@ -25,7 +25,7 @@ enum HarnessCommandsVision {
     static func state(_ llm: LocalLlamaProvider, pipeline: VoicePipeline) -> [String: Any] {
         var o: [String: Any] = ["loaded": llm.isVisionLoaded, "path": llm.visionPath ?? NSNull(),
                                 "droppedByWarning": llm.visionDroppedByWarning, "pendingImages": pipeline.pendingImages.count,
-                                "marker": MediaMarker.current, "footprintMB": MemoryBudget.mb(MemoryBudget.footprint())]
+                                "marker": MediaMarker.current, "encoderBufferBytesConstant": VisionFit.encoderBufferBytes, "footprintMB": MemoryBudget.mb(MemoryBudget.footprint())]
         if let v = llm.vision {
             o["gpu"] = v.useGPU
             o["mrope"] = v.decodesWithMRoPE
@@ -45,8 +45,8 @@ enum HarnessCommandsVision {
         return o
     }
 
-    /// Plays `turns` (user texts; the first carries `image`) through `llm.streamResponse` at temperature 0.
-    static func play(_ llm: LocalLlamaProvider, image: VisionImage, texts: [String], reuse: Bool, maxTokens: Int) async throws -> [[String: Any]] {
+    /// Plays `turns` (user text + optional image each) through `llm.streamResponse` at temperature 0.
+    static func play(_ llm: LocalLlamaProvider, turns: [(text: String, image: VisionImage?)], reuse: Bool, maxTokens: Int) async throws -> [[String: Any]] {
         let savedSampling = llm.sampling, savedReuse = llm.prefixReuseEnabled, savedPrefill = llm.moodPrefillOverride
         let savedPersona = llm.persona, savedSuffix = llm.protectedSuffix
         defer {
@@ -64,8 +64,8 @@ enum HarnessCommandsVision {
         if let ctx = llm.context { await ctx.discardCheckpoints(); await ctx.invalidateKV() }
         var history: [ChatMessage] = []
         var out: [[String: Any]] = []
-        for (i, t) in texts.enumerated() {
-            history.append(ChatMessage(role: .user, content: t, images: i == 0 ? [image] : []))
+        for (t, image) in turns {
+            history.append(ChatMessage(role: .user, content: t, images: image.map { [$0] } ?? []))
             var reply = ""
             for try await e in llm.streamResponse(messages: history, params: llm.sampling) {
                 if case .token(let tok) = e { reply += tok }
@@ -91,13 +91,17 @@ enum HarnessCommandsVision {
             let llm = pipeline.llmManager.local
             if (args["on"] as? Bool) == false {
                 await llm.unloadVision()
-                return state(llm, pipeline: pipeline)
+                var o = state(llm, pipeline: pipeline)
+                o["settledFootprintMB"] = MemoryBudget.mb(await MemoryBudget.settledFootprint())
+                return o
             }
             guard let spec = args["path"] as? String else { throw HarnessError("vision_load needs path (projector GGUF)") }
             let path = try HarnessCommandsGGUF.resolve(spec)
             guard FileManager.default.fileExists(atPath: path) else { throw HarnessError("projector not found: \(path)") }
             try await llm.loadVision(mmprojPath: path)
-            return state(llm, pipeline: pipeline)
+            var o = state(llm, pipeline: pipeline)
+            o["settledFootprintMB"] = MemoryBudget.mb(await MemoryBudget.settledFootprint())
+            return o
         }
 
         // One image + `prompt` at temperature 0, then each of `followups` as a text-only turn.
@@ -108,9 +112,17 @@ enum HarnessCommandsVision {
             let follow = (args["followups"] as? [String]) ?? []
             let img = try loadImage(spec)
             guard await llm.ensureVision() else { throw HarnessError("vision is not loaded (vision_load first)") }
-            let turns = try await play(llm, image: img, texts: [prompt] + follow, reuse: (args["reuse"] as? Bool) ?? true,
+            // Peak footprint over the whole call (encode + prefill + decode with every other model resident).
+            let sampler = MemoryBudget.PeakSampler()
+            sampler.start()
+            let turns = try await play(llm, turns: [(prompt, img)] + follow.map { ($0, nil) }, reuse: (args["reuse"] as? Bool) ?? true,
                                        maxTokens: (args["maxTokens"] as? Int) ?? 48)
+            let peak = sampler.stop()
+            let snap = MemoryBudget.snapshot()
+            let ceiling = (snap["ceilingMB"] as? Double) ?? 0
             return ["image": spec, "width": img.width, "height": img.height, "answer": turns.first?["answer"] ?? "", "turns": turns,
+                    "peakMB": MemoryBudget.mb(peak), "ceilingMB": ceiling,
+                    "peakPctOfCeiling": ceiling > 0 ? (MemoryBudget.mb(peak) / ceiling * 1000).rounded() / 10 : 0,
                     "vision": state(llm, pipeline: pipeline)] as [String: Any]
         }
 
@@ -123,12 +135,28 @@ enum HarnessCommandsVision {
             let img = try loadImage(spec)
             guard await llm.ensureVision() else { throw HarnessError("vision is not loaded (vision_load first)") }
             let tokens = (args["maxTokens"] as? Int) ?? 48
-            let reused = try await play(llm, image: img, texts: [prompt, follow], reuse: true, maxTokens: tokens)
-            let full = try await play(llm, image: img, texts: [prompt, follow], reuse: false, maxTokens: tokens)
-            let same = (reused.last?["answer"] as? String) == (full.last?["answer"] as? String)
-                && (reused.first?["answer"] as? String) == (full.first?["answer"] as? String)
+            let plan: [(text: String, image: VisionImage?)] = [(prompt, img), (follow, nil)]
+            let reused = try await play(llm, turns: plan, reuse: true, maxTokens: tokens)
+            let full = try await play(llm, turns: plan, reuse: false, maxTokens: tokens)
+            let same = reused.map { $0["answer"] as? String } == full.map { $0["answer"] as? String }
             return ["reuse": reused, "full": full, "identical": same, "turn2Mode": reused.last?["mode"] ?? "",
                     "turn2Reused": reused.last?["reused"] ?? 0, "recurrent": llm.context?.isRecurrent ?? false] as [String: Any]
+        }
+
+        // A session of turns, each with its own optional image: `turns:[{text, image?}]`. Played with state reuse and
+        // again with a full re-prefill every turn; the answers must be identical (temperature 0).
+        h.register("vision_session") { args in
+            let llm = pipeline.llmManager.local
+            guard let raw = args["turns"] as? [[String: Any]], !raw.isEmpty else { throw HarnessError("vision_session needs turns") }
+            let plan: [(text: String, image: VisionImage?)] = try raw.map { t in
+                (t["text"] as? String ?? "", try (t["image"] as? String).map { try loadImage($0) })
+            }
+            guard await llm.ensureVision() else { throw HarnessError("vision is not loaded (vision_load first)") }
+            let tokens = (args["maxTokens"] as? Int) ?? 32
+            let reused = try await play(llm, turns: plan, reuse: true, maxTokens: tokens)
+            let full = try await play(llm, turns: plan, reuse: false, maxTokens: tokens)
+            return ["reuse": reused, "full": full, "identical": reused.map { $0["answer"] as? String } == full.map { $0["answer"] as? String },
+                    "recurrent": llm.context?.isRecurrent ?? false] as [String: Any]
         }
 
         // Attaches the fixture to the NEXT user turn (consumed by `inject_transcript` / the next utterance).

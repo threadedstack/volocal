@@ -36,6 +36,32 @@ final class VisionEngineTests: XCTestCase {
         }
     }
 
+    /// The real Qwen3.5 chat template (from the GGUF header, `x05-templates.json`) through the app's Jinja path.
+    func testQwen35JinjaTemplateRendersImageMarkersAndNeutralisesText() throws {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "x05-templates", withExtension: "json"))
+        let all = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        let q = try XCTUnwrap(all["qwen35"] as? [String: Any])
+        let meta = GGUFMetadata(name: "qwen35", arch: "qwen35", nParams: 1, sizeBytes: 1, nCtxTrain: 4096,
+                                chatTemplate: q["chatTemplate"] as? String, bosToken: q["bosToken"] as? String,
+                                eosToken: q["eosToken"] as? String, recommendedSampling: [:], tensorCount: 0, version: 3)
+        let t = try XCTUnwrap(GGUFTemplateRenderer.makeTemplate(meta: meta, engine: .jinja))
+        let msgs = [ChatMessage(role: .system, content: "persona \(MediaMarker.current)"),
+                    ChatMessage(role: .user, content: "look <__media__> here", images: [image(1)]),
+                    ChatMessage(role: .assistant, content: "a circle \(MediaMarker.current)"),
+                    ChatMessage(role: .user, content: "and the shape?")]
+        let failuresBefore = GGUFTemplateRenderer.renderFailures
+        let text = t.render(msgs, addGenerationPrompt: true, thinking: .off)
+        XCTAssertEqual(GGUFTemplateRenderer.renderFailures, failuresBefore, "the Jinja render itself succeeded")
+        XCTAssertEqual(MediaMarker.count(in: text), 1, "one real marker; the marker text in system/assistant/user is neutral")
+        XCTAssertFalse(text.contains("<__media__>"))
+        XCTAssertTrue(text.contains("<|im_start|>user\n\(MediaMarker.current)look"), "the marker sits right before the user text")
+        XCTAssertFalse(text.contains("<|image_pad|>"), "the template's own image placeholder is not used for string content")
+        // The same turn after the images collapsed: no marker at all.
+        let collapsed = t.render(ImageHistory.collapseAll(msgs), addGenerationPrompt: true, thinking: .off)
+        XCTAssertEqual(MediaMarker.count(in: collapsed), 0)
+        XCTAssertTrue(collapsed.contains("(camera image) look"))
+    }
+
     func testNoImagesRendersExactlyAsBefore() {
         let msgs = [ChatMessage(role: .system, content: "S"), ChatMessage(role: .user, content: "U")]
         let withField = ChatTemplates.qwen3.render(msgs, addGenerationPrompt: true, thinking: .off)
@@ -187,6 +213,31 @@ final class VisionEngineTests: XCTestCase {
         XCTAssertEqual(back.images, m.images)
         let old = try JSONDecoder().decode(ChatMessage.self, from: Data(#"{"role":"user","content":"x"}"#.utf8))
         XCTAssertTrue(old.images.isEmpty)
+    }
+
+    func testOlderImagePixelsAreReleased() {
+        var h: [ConversationMessage] = []
+        h.appendUserMessage("one", images: [image(1)])
+        h.append(ConversationMessage(role: .assistant, text: "a"))
+        h.appendUserMessage("two", images: [image(2)])
+        h.releaseOlderImagePixels()
+        XCTAssertFalse(h[0].images[0].hasPixels)
+        XCTAssertEqual(h[0].images[0].width, 2)
+        XCTAssertTrue(h[2].images[0].hasPixels, "the newest image set keeps its pixels")
+        let collapsed = ImageHistory.collapseOlder(h.chatMessages)
+        XCTAssertTrue(collapsed[0].images.isEmpty)
+        XCTAssertEqual(collapsed[0].content, "(camera image) one")
+    }
+
+    func testSystemCheckpointHintStopsBeforeTheFirstImage() {
+        let msgs = [ChatMessage(role: .system, content: "S"),
+                    ChatMessage(role: .user, content: "what is it", images: [image(1)])]
+        let h = LocalLlamaProvider.prefixHints(template: ChatTemplates.qwen3, rendered: msgs, thinking: .off)
+        XCTAssertEqual(MediaMarker.count(in: h.systemText ?? ""), 0)
+        XCTAssertTrue((h.systemText ?? "").hasSuffix("<|im_start|>user\n"))
+        XCTAssertEqual(MediaMarker.count(in: h.historyText ?? ""), 1, "the image prefix is the rolling checkpoint")
+        let text = LocalLlamaProvider.prefixHints(template: ChatTemplates.qwen3, rendered: [msgs[0], ChatMessage(role: .user, content: "hi")], thinking: .off)
+        XCTAssertNil(text.historyText, "text-only first turn: unchanged")
     }
 
     func testContinuousVisionContextIsAStep() {

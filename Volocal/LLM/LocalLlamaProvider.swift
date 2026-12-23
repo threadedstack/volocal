@@ -207,7 +207,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private func releaseForSwap() async {
         guard llamaContext != nil else { return }
         stopGeneration()
-        dropVision()
+        await dropVisionNow()   // on the actor: after the cancelled prefill returned, before the model is freed
         llamaContext = nil
         ggufMeta = nil
         templateSelection = nil
@@ -440,8 +440,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// Frees the projector and forgets it.
     func unloadVision() async {
         visionPath = nil
-        dropVision()
-        await llamaContext?.freeVision()
+        await dropVisionNow()
     }
 
     /// Re-attaches the remembered projector when it was dropped (memory warning); true when vision is ready.
@@ -455,16 +454,40 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
     }
 
-    /// Frees the mtmd context now (synchronous; the remembered path stays for `ensureVision`).
-    private func dropVision() {
-        vision?.free()
+    /// Frees the mtmd context ON THE LLAMA ACTOR (after an encode/prefill in flight returns); the main actor never
+    /// waits on mtmd. The remembered path stays for `ensureVision`.
+    private func dropVisionNow() async {
         vision = nil
+        await llamaContext?.freeVision()
     }
 
-    /// n_ctx for a vision session (2048 on request, 4096 for continuous frames): reloads the model at that size
-    /// and re-attaches the projector. V05 wires it to the camera mode.
+    /// Synchronous callers: forget the projector now (nothing can use it from here) and free it on the actor
+    /// behind whatever the actor is doing; the queued free holds the context, so the model outlives it.
+    private func dropVision() {
+        vision = nil
+        if let ctx = llamaContext { ctx.cancel(); Task { await ctx.freeVision() } }
+    }
+
+    /// A memory warning arrived mid-turn: the projector goes when the turn is over (a turn with images must not
+    /// fail because of a warning).
+    private var visionDropPending = false
+    private func applyPendingVisionDrop() {
+        guard visionDropPending, !isGenerating else { return }
+        visionDropPending = false
+        if isVisionLoaded {
+            logger.warning("[vision] memory warning: projector freed after the turn")
+            dropVision()
+            visionDroppedByWarning = true
+        }
+    }
+
+    /// n_ctx for a vision session: `max(the user's n_ctx, 4096)` for continuous frames, the user's own value
+    /// otherwise. Reloads the model at that size and re-attaches the projector; waits for any turn in flight to
+    /// finish first (never cancels one). V05 wires it to the camera mode.
     func setVisionContinuous(_ continuous: Bool) async throws {
-        let want = ContextInitParams.nCtx(forVisionContinuous: continuous)
+        let user = contextParams.nCtx
+        let want = continuous ? max(user, ContextInitParams.nCtx(forVisionContinuous: true)) : user
+        while isGenerating { try await Task.sleep(for: .milliseconds(100)) }
         guard let path = loadedPath, var o = lastRequestedOptions, o.params.nCtx != want else { return }
         o.params.nCtx = want
         let projector = visionPath
@@ -503,7 +526,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let task = Task { @MainActor in
             let t0 = CFAbsoluteTimeGetCurrent()
             logger.warning("[llm.local] rebuild after decode failure path=\((path as NSString).lastPathComponent)")
-            self.dropVision()
+            await self.dropVisionNow()
             self.llamaContext = nil           // frees the weights before the new context exists
             try? await Task.sleep(for: .milliseconds(150))
             do {
@@ -591,9 +614,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         lastWarningDroppedMB = MemoryBudget.mb(dropped)
         if let ctx = llamaContext { Task { await ctx.discardCheckpoints() } }
         if isVisionLoaded {   // the projector is the largest thing that can be rebuilt on demand (`ensureVision`)
-            logger.warning("[vision] memory warning: projector freed")
-            dropVision()
-            visionDroppedByWarning = true
+            visionDropPending = true
+            if isGenerating { logger.warning("[vision] memory warning mid-turn: projector freed after the turn") }
+            applyPendingVisionDrop()
         }
         MemoryBudget.llmCheckpointBytes = 0
         logger.warning("[mem] warning footprint_mb=\(MemoryBudget.mb(MemoryBudget.footprint())) available_mb=\(MemoryBudget.mb(MemoryBudget.available())) dropped_checkpoint_mb=\(lastWarningDroppedMB) n_ctx=\(nCtx) next_load_n_ctx_cap=\(cap)")
@@ -727,6 +750,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                      continuation: AsyncThrowingStream<LLMEvent, Error>.Continuation) async {
         var failure: Error?
         defer { if let failure { continuation.finish(throwing: failure) } else { continuation.finish() } }
+        defer { applyPendingVisionDrop() }
         guard seq == turnSeq else { return }   // superseded before it started
         await rebuildContextIfFailed()
         if let t = reloadTask { await t.value }   // a turn asked for during the foreground reload waits for it
@@ -968,7 +992,13 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             return String(text[..<r.lowerBound])
         }
         guard let first = rendered.firstIndex(where: { $0.role == .user }), let last = rendered.lastIndex(where: { $0.role == .user }) else { return PrefixHints() }
-        return PrefixHints(systemText: boundary(upTo: first), historyText: last != first ? boundary(upTo: last) : nil)
+        // The system checkpoint never contains an image: it ends before the first user turn's media markers, so it
+        // stays valid however the images change (continuous frames). Image-bearing prefixes are only ever the
+        // rolling checkpoint (also for a single image turn: the next turn re-reads that image).
+        var system = boundary(upTo: first)
+        if let t = system, let r = t.range(of: MediaMarker.current) { system = String(t[..<r.lowerBound]) }
+        let rolling = last != first || !rendered[first].images.isEmpty
+        return PrefixHints(systemText: system, historyText: rolling ? boundary(upTo: last) : nil)
     }
 
     func stopGeneration() {

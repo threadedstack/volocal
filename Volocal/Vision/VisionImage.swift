@@ -47,6 +47,19 @@ struct VisionImage: Identifiable, Codable, Sendable, Hashable {
     static func == (a: VisionImage, b: VisionImage) -> Bool { a.id == b.id }
     func hash(into h: inout Hasher) { h.combine(id) }
 
+    /// True while the pixels are held (`withoutPixels()` releases them).
+    var hasPixels: Bool { rgb.count == width * height * 3 && !rgb.isEmpty }
+
+    /// The same image (id, size, time) without its pixels: what history keeps of an image the AI no longer sees,
+    /// so memory stays bounded over a long session. It can no longer be encoded or sent.
+    func withoutPixels() -> VisionImage {
+        VisionImage(id: id, width: width, height: height, strippedCapturedAt: capturedAt)
+    }
+
+    private init(id: UUID, width: Int, height: Int, strippedCapturedAt: TimeInterval) {
+        self.id = id; self.width = width; self.height = height; self.rgb = Data(); self.capturedAt = strippedCapturedAt
+    }
+
     /// Draws `image` scaled so its longest side is at most `maxSide` (never upscaled) and packs it as RGB.
     init?(cgImage image: CGImage, maxSide: Int, id: UUID = UUID(), capturedAt: TimeInterval = ProcessInfo.processInfo.systemUptime) {
         let scale = min(1, Double(maxSide) / Double(max(image.width, image.height)))

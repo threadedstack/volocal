@@ -46,17 +46,35 @@ if ! $D cmd vision_load "{\"on\":true,\"path\":\"models/$MMPROJ\"}" 120 > "$EV/V
   [ "$(shasum -a 256 "$MMPROJ_LOCAL" | cut -d' ' -f1)" = "$MMPROJ_SHA" ] || fail "projector sha256 mismatch"
   $D put "$MMPROJ_LOCAL" "Documents/models/$MMPROJ" > /dev/null
 fi
-$D cmd vision_load '{"on":false}' > /dev/null
 
-# --- load / free: footprint
-$D cmd memory > "$EV/V02-memory-before.json"
+# --- load / free: footprint (the baseline is the settled footprint with no projector)
+$D cmd vision_load '{"on":false}' > "$EV/V02-memory-before.json"
 $D cmd vision_load "{\"on\":true,\"path\":\"models/$MMPROJ\"}" 120 > "$EV/V02-load.json"
 expect "$EV/V02-load.json" 'r["loaded"] and r["mrope"] and r["loadMs"]>0 and r["loadFootprintDeltaMB"]>0' "projector loaded after the LLM (mtmd, M-RoPE)"
-$D cmd memory > "$EV/V02-memory-loaded.json"
+cp "$EV/V02-load.json" "$EV/V02-memory-loaded.json"
 
 # --- describe, temperature 0
 $D cmd vision_describe '{"path":"red-circle.png","prompt":"What color and shape is the main object?"}' 240 > "$EV/V02-describe-red.json"
 expect "$EV/V02-describe-red.json" '"red" in a(r["answer"]) and "circle" in a(r["answer"]) and r["turns"][0]["imageTokens"]>0 and r["vision"]["encodeCount"]>=1' "red-circle.png -> red + circle"
+# the first 512 px encode's footprint growth: the number V01's MemoryEstimator fit constant (VisionFit.encoderBufferBytes) is set from
+python3 -I - "$EV" <<'PY'
+import json,sys
+ev=sys.argv[1]
+r=json.load(open(f"{ev}/V02-describe-red.json"))["result"]
+v=r["vision"]
+out={"firstEncodeFootprintDeltaMB":v["firstEncodeFootprintDeltaMB"],"encodeTokens":v["lastEncodeTokens"],"imageSide":max(r["width"],r["height"]),
+     "constantNowBytes":v["encoderBufferBytesConstant"],"peakMB":r["peakMB"],"ceilingMB":r["ceilingMB"],"peakPctOfCeiling":r["peakPctOfCeiling"],
+     "loadFootprintDeltaMB":v["loadFootprintDeltaMB"]}
+json.dump(out,open(f"{ev}/V02-encode-footprint.json","w"),indent=1); print("encode footprint:",out)
+PY
+# peak footprint (STT + TTS + LLM + projector all resident on the phone) stays under 85% of the ceiling; reported in the Simulator
+if [ $SIM = 0 ]; then
+  python3 -I - "$EV/V02-encode-footprint.json" <<'PY' || fail "peak footprint with STT+TTS+LLM+projector is not under 85% of the ceiling"
+import json,sys
+o=json.load(open(sys.argv[1])); assert o["ceilingMB"]>0 and o["peakPctOfCeiling"]<85, o
+print("ok: peak", o["peakMB"], "MB =", o["peakPctOfCeiling"], "% of the ceiling")
+PY
+fi
 $D cmd vision_describe '{"path":"stop-text.png","prompt":"What does the text in the image say?"}' 240 > "$EV/V02-describe-stop.json"
 expect "$EV/V02-describe-stop.json" '"stop" in a(r["answer"])' "stop-text.png -> STOP"
 $D cmd vision_describe '{"path":"blue-square.png","prompt":"What color is the shape?"}' 240 > "$EV/V02-describe-blue.json"
@@ -75,7 +93,12 @@ expect "$EV/V02-followup.json" '"red" in a(r["turns"][0]["answer"]) and "circle"
 
 # --- checkpoint / seq_rm reuse equals a full re-prefill at temperature 0
 $D cmd vision_parity '{"path":"red-circle.png","prompt":"What color is it?","followup":"And what shape?"}' 400 > "$EV/V02-parity.json"
-expect "$EV/V02-parity.json" 'r["identical"] and r["turn2Mode"] in ("checkpoint","seq_rm") and r["turn2Reused"]>=r["reuse"][0]["imageTokens"]' "turn 2 with state reuse (>= the image tokens) == full re-prefill"
+expect "$EV/V02-parity.json" 'r["identical"] and r["turn2Mode"]==("checkpoint" if r["recurrent"] else "seq_rm") and r["turn2Reused"]>0' "turn 2 reuse (checkpoint on a recurrent model, seq_rm otherwise) == full re-prefill"
+
+# --- three turns, a different image each: the system checkpoint (which ends before any image) restores every turn
+$D cmd vision_session '{"turns":[{"text":"What color is the shape?","image":"red-circle.png"},{"text":"And now what color is the shape?","image":"blue-square.png"},{"text":"What does the text say?","image":"stop-text.png"}]}' 600 > "$EV/V02-session.json"
+expect "$EV/V02-session.json" 'r["identical"] and [a(t["answer"]) for t in r["reuse"]][0].count("red")>0 and "blue" in a(r["reuse"][1]["answer"]) and "stop" in a(r["reuse"][2]["answer"])' "3 turns, 3 images: right answers, reuse == full re-prefill"
+expect "$EV/V02-session.json" 'all(t["mode"]==("checkpoint" if r["recurrent"] else "seq_rm") for t in r["reuse"][1:]) and all(t["reused"]>0 for t in r["reuse"][1:])' "turns 2 and 3 restore saved state although their image changed"
 
 # --- the same two turns through the real pipeline (device: the speech models are resident)
 if [ $SIM = 0 ]; then
@@ -92,14 +115,13 @@ fi
 # --- free the projector: the footprint returns to where it started (within 50 MB)
 $D cmd vision_load '{"on":false}' > "$EV/V02-unload.json"
 expect "$EV/V02-unload.json" 'not r["loaded"]' "projector freed"
-sleep 1
-$D cmd memory > "$EV/V02-memory-after.json"
+cp "$EV/V02-unload.json" "$EV/V02-memory-after.json"
 python3 -I - "$EV" <<'PY' || fail "footprint after free is not within 50 MB of the start"
 import json,sys
 ev=sys.argv[1]
-b=json.load(open(f"{ev}/V02-memory-before.json"))["result"]["footprintMB"]
-l=json.load(open(f"{ev}/V02-memory-loaded.json"))["result"]["footprintMB"]
-a=json.load(open(f"{ev}/V02-memory-after.json"))["result"]["footprintMB"]
+b=json.load(open(f"{ev}/V02-memory-before.json"))["result"]["settledFootprintMB"]
+l=json.load(open(f"{ev}/V02-memory-loaded.json"))["result"]["settledFootprintMB"]
+a=json.load(open(f"{ev}/V02-memory-after.json"))["result"]["settledFootprintMB"]
 print(f"footprint MB: before={b} loaded={l} after={a}")
 assert l>b, "the projector adds footprint"
 assert abs(a-b)<=50, (b,a)
@@ -112,4 +134,5 @@ grep -q "\[vision\] load ms=.* footprint_delta_mb=" "$EV/V02-log-excerpt.txt" ||
 grep -q "\[vision\] encode ms=.* tokens=.* footprint_delta_mb=" "$EV/V02-log-excerpt.txt" || fail "no [vision] encode log"
 grep -q "\[vision\] prompt tokens=[0-9]*+[0-9]*" "$EV/V02-log-excerpt.txt" || fail "no [vision] prompt log"
 grep -q "mode=checkpoint\|mode=seq_rm" "$EV/V02-log-excerpt.txt" || fail "no state-reuse prefill in the log"
+grep -q "snapshot kind=system" "$EV/V02-log-excerpt.txt" || fail "no system checkpoint in the log"
 echo "V02 OK"

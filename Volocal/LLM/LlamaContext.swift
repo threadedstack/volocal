@@ -832,6 +832,7 @@ actor LlamaContext {
     func attachVision(mmprojPath: String) throws -> VisionContext {
         freeVision()
         let v = try VisionContext.load(mmprojPath: mmprojPath, model: model, nThreads: loadReport.nThreadsBatch > 0 ? loadReport.nThreadsBatch : loadReport.nThreads)
+        do { try v.checkUBatch(loadReport.nUBatch > 0 ? loadReport.nUBatch : chunkSize) } catch { v.free(); throw error }
         v.owner = self
         vision = v
         return v
