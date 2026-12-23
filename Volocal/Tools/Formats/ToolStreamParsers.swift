@@ -15,7 +15,7 @@ struct ReasoningTracker {
         let c = s.range(of: "</think>", options: .backwards)?.lowerBound
         switch (o, c) {
         case (nil, nil): break
-        case (let o?, nil): _ = o; open = true
+        case (_?, nil): open = true
         case (nil, _?): open = false
         case (let o?, let c?): open = o > c
         }
@@ -60,10 +60,16 @@ struct BlockStreamParser: ToolCallStreamParser {
     private var opener = ""
     private var afterCall = false
     private var pendingWS = ""
+    private var gap = ""
+    private var rawCall = ""
     private var reasoning: ReasoningTracker
     private(set) var dropped = 0
     /// The verbatim generated text of every call block (opener, body, closer), in order.
     private(set) var callSpans: [String] = []
+    /// Everything the model generated from the end of its spoken text to the end of its last call, byte for byte: the whitespace
+    /// before the first call, the call blocks and the whitespace between them. History for a local step is
+    /// `content + rawCallText` (the events trim that whitespace for display, so they must never be used to rebuild history).
+    var rawCallText: String { rawCall }
 
     init(thinking: ThinkingMode, matchOpener: @escaping (String) -> OpenerMatch, findCloser: @escaping (String) -> Range<String.Index>?,
          fallbackCloser: @escaping (String) -> Range<String.Index>? = { _ in nil }, parseBlock: @escaping (String) -> [ToolCall]?) {
@@ -101,8 +107,11 @@ struct BlockStreamParser: ToolCallStreamParser {
         var s = pendingWS + chunk
         pendingWS = ""
         if afterCall {
-            s = String(s.drop { $0.isWhitespace })
-            if s.isEmpty { return [] }
+            let rest = String(s.drop { $0.isWhitespace })
+            gap += String(s.dropLast(rest.count))
+            if rest.isEmpty { return [] }
+            s = rest
+            gap = ""
             afterCall = false
         }
         if !flush {
@@ -122,6 +131,8 @@ struct BlockStreamParser: ToolCallStreamParser {
                 switch matchOpener(buf) {
                 case .found(let r):
                     out += text(String(buf[..<r.lowerBound]))
+                    rawCall += afterCall ? gap : (rawCall.isEmpty ? pendingWS : "")
+                    gap = ""
                     pendingWS = ""
                     opener = String(buf[r])
                     buf = String(buf[r.upperBound...])
@@ -152,6 +163,7 @@ struct BlockStreamParser: ToolCallStreamParser {
             }
             let inner = String(buf[..<r.lowerBound])
             callSpans.append(opener + String(buf[..<r.upperBound]))
+            rawCall += callSpans[callSpans.count - 1]
             buf = String(buf[r.upperBound...])
             inBlock = false
             if let calls = parseBlock(inner), !calls.isEmpty {

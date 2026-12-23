@@ -182,7 +182,7 @@ def main():
                 try:
                     if json.load(urllib.request.urlopen("http://127.0.0.1:%d/health" % PORT, timeout=2)).get("status") == "ok": break
                 except Exception: time.sleep(1)
-            host_bos = post("/props", {}) if False else json.load(urllib.request.urlopen("http://127.0.0.1:%d/props" % PORT)).get("bos_token", "")
+            host_bos = json.load(urllib.request.urlopen("http://127.0.0.1:%d/props" % PORT)).get("bos_token", "")
             scs = scenarios(fam)
             golden[fam] = {}
             for name, sc in scs.items():

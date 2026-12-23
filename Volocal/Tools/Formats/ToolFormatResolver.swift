@@ -38,7 +38,7 @@ enum ToolFormatResolver {
     }
 
     /// The format for `id`; `templateText` tells whether the model's own template renders `tools` / `tool_calls`.
-    static func format(id: String, templateText: String?, conversationStart: Date = Date()) -> (any ToolFormat)? {
+    static func format(id: String, templateText: String?, conversationStart: Date) -> (any ToolFormat)? {
         let t = templateText ?? ""
         let tools = rendersTools(t), calls = rendersCalls(t)
         switch id {
@@ -77,7 +77,7 @@ enum ToolFormatResolver {
 
     /// Resolves and logs the format for a model. `conversationStart` is the date of the conversation's first turn (Llama 3 writes
     /// it in the system prompt, so it must not change while the conversation goes on).
-    static func resolve(templateText: String?, arch: String?, override: String? = nil, conversationStart: Date = Date()) -> any ToolFormat {
+    static func resolve(templateText: String?, arch: String?, override: String? = nil, conversationStart: Date) -> any ToolFormat {
         let c = choose(templateText: templateText, arch: arch, override: override)
         if let bad = c.ignoredOverride { logger.warning("[tool] unknown format override \"\(bad)\" ignored (known: \(ids.joined(separator: ", ")))") }
         logger.info("[tool] format=\(c.id) source=\(c.source) arch=\(arch ?? "")")

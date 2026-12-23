@@ -1,7 +1,5 @@
 import Foundation
 
-private let logger = VLog.logger("tool")
-
 /// Qwen3.5: `<tool_call><function=name><parameter=p>value</parameter></function></tool_call>`; results come back as
 /// `<tool_response>` blocks grouped in one user turn. The model's template renders `tools` and `tool_calls` itself.
 struct Qwen35ToolFormat: ToolFormat {

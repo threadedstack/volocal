@@ -125,7 +125,7 @@ final class ToolFormatTests: XCTestCase {
         let (_, text) = try Self.template(family, thinkKwarg: false)
         let choice = ToolFormatResolver.choose(templateText: text, arch: Self.arches[family])
         XCTAssertEqual(choice.id, Self.formatIDs[family], "\(family): format choice")
-        var format = try XCTUnwrap(ToolFormatResolver.format(id: choice.id, templateText: text))
+        var format = try XCTUnwrap(ToolFormatResolver.format(id: choice.id, templateText: text, conversationStart: Date()))
         if family == "llama" { format = Llama3ToolFormat(templateRendersTools: format.templateRendersTools, templateRendersCalls: format.templateRendersCalls, date: "26 Jul 2024") }
         // The real LFM2.5 template renders `tool_calls` itself; the older GGUF template does not.
         if family.hasPrefix("lfm2") { XCTAssertEqual(format.templateRendersCalls, family == "lfm25", family) }
@@ -181,7 +181,7 @@ final class ToolFormatTests: XCTestCase {
     /// A tool step with the model's own call text renders that text, once (never also through `tool_calls`).
     func testToolCallTextIsRenderedVerbatimAndOnce() throws {
         let (tpl, text) = try Self.template("qwen35", thinkKwarg: false)
-        let format = try XCTUnwrap(ToolFormatResolver.format(id: "qwen35", templateText: text))
+        let format = try XCTUnwrap(ToolFormatResolver.format(id: "qwen35", templateText: text, conversationStart: Date()))
         let call = ToolCall(id: "c1", name: "get_weather", args: [ToolArg(key: "city", value: .string("Paris"))])
         let raw = format.renderCalls([call])
         let msgs = [ChatMessage(role: .user, content: "w?"),
@@ -248,12 +248,12 @@ final class ToolFormatTests: XCTestCase {
 
     /// Events plus the verbatim call spans of one run.
     private func run(_ f: any ToolFormat, _ chunks: [String], thinking: ThinkingMode = .off, tools: [ToolSpec] = ToolFormatTests.tools)
-        -> (events: [ToolParseEvent], spans: [String]) {
+        -> (events: [ToolParseEvent], spans: [String], raw: String) {
         var p = f.makeParser(tools: tools, thinking: thinking)
         var out: [ToolParseEvent] = []
         for c in chunks { out += p.feed(c) }
         out += p.finish()
-        return (merged(out), (p as? BlockStreamParser)?.callSpans ?? [])
+        return (merged(out), (p as? BlockStreamParser)?.callSpans ?? [], (p as? BlockStreamParser)?.rawCallText ?? "")
     }
 
     func testParsersReadCanonicalCallsIncludingParallelAndBodies() {
@@ -307,11 +307,30 @@ final class ToolFormatTests: XCTestCase {
                 let spoken = r.events.compactMap { e -> String? in if case .text(let t) = e { return t } else { return nil } }.joined()
                 XCTAssertEqual(spoken, "let me look", "\(f.id) \(thinking): no text the model did not write")
             }
-            // A step rendered from that text re-renders exactly what was decoded.
-            let step = ChatMessage(role: .assistant, content: "", toolCalls: calls, toolCallText: rendered)
-            let out = ChatTemplates.chatml.render([ChatMessage(role: .user, content: "q"), step], addGenerationPrompt: false,
-                                                  tooling: ToolPrompt(format: f, tools: []))
-            XCTAssertTrue(out.contains("<|im_start|>assistant\n" + rendered + "<|im_end|>"), "\(f.id): history == decoded")
+        }
+    }
+
+    /// The history of a local step is `content + rawCallText`: whatever whitespace the model wrote between its spoken text and the
+    /// calls, and between calls, comes back byte for byte (no hard-coded separator), with spoken text before and after.
+    func testStepHistoryRoundTripsTheDecodedTextByteForByte() {
+        for f in formats() {
+            let rendered = f.renderCalls(stepCalls(f))
+            for (before, gap, after) in [("let me look", "\n", ""), ("let me look", "  \n\n", "\nok then"), ("", "", " done"), ("a", " ", "")] {
+                let decoded = before + gap + rendered + after
+                let r = run(f, [decoded])
+                let spoken = r.events.compactMap { e -> String? in if case .text(let t) = e { return t } else { return nil } }
+                if !before.isEmpty { XCTAssertEqual(spoken.first, before, "\(f.id): spoken text before the call") }
+                XCTAssertEqual(r.raw, gap + rendered, "\(f.id): raw call text keeps the whitespace in front of the calls")
+                let step = ChatMessage(role: .assistant, content: before, toolCalls: stepCalls(f), toolCallText: r.raw)
+                let out = ChatTemplates.chatml.render([ChatMessage(role: .user, content: "q"), step], addGenerationPrompt: false,
+                                                      tooling: ToolPrompt(format: f, tools: []))
+                XCTAssertTrue(out.contains("<|im_start|>assistant\n" + before + gap + rendered + "<|im_end|>"), "\(f.id): history == decoded \(decoded.debugDescription)")
+            }
+            // Whitespace between parallel calls is kept too.
+            if f.maxParallelCalls > 1 && f.id != "lfm2" {
+                let spaced = f.renderCalls([Self.callA]) + "\n\n  " + f.renderCalls([Self.callB])
+                XCTAssertEqual(run(f, ["x" + spaced]).raw, spaced, "\(f.id): gaps between calls")
+            }
         }
     }
 
@@ -518,7 +537,7 @@ final class ToolFormatTests: XCTestCase {
         XCTAssertEqual(ToolFormatResolver.choose(templateText: plain, arch: "smollm").id, "compact")
         XCTAssertEqual(ToolFormatResolver.choose(templateText: plain, arch: "qwen2").id, "hermes")
         XCTAssertEqual(ToolFormatResolver.choose(templateText: plain, arch: "qwen3moe").id, "hermes")
-        XCTAssertFalse(try XCTUnwrap(ToolFormatResolver.format(id: "hermes", templateText: plain)).templateRendersTools)
+        XCTAssertFalse(try XCTUnwrap(ToolFormatResolver.format(id: "hermes", templateText: plain, conversationStart: Date())).templateRendersTools)
         // Tool support is read from template constructs, not from words.
         XCTAssertFalse(ToolFormatResolver.rendersTools("{# the tools are described elsewhere #}{{ messages }} tools tool_calls"))
         XCTAssertTrue(ToolFormatResolver.rendersTools("{%- if tools %}x{% endif %}"))
@@ -532,8 +551,8 @@ final class ToolFormatTests: XCTestCase {
         let ignored = ToolFormatResolver.choose(templateText: text("qwen35"), arch: "qwen35", override: "nope")
         XCTAssertEqual(ignored.id, "qwen35")
         XCTAssertEqual(ignored.ignoredOverride, "nope", "an unknown override is reported, not silently dropped")
-        XCTAssertEqual(ToolFormatResolver.format(id: "lfm2", templateText: text("lfm2"))?.templateRendersCalls, false)
-        XCTAssertEqual(Set(ToolFormatResolver.ids.compactMap { ToolFormatResolver.format(id: $0, templateText: nil)?.id }), Set(ToolFormatResolver.ids))
+        XCTAssertEqual(ToolFormatResolver.format(id: "lfm2", templateText: text("lfm2"), conversationStart: Date())?.templateRendersCalls, false)
+        XCTAssertEqual(Set(ToolFormatResolver.ids.compactMap { ToolFormatResolver.format(id: $0, templateText: nil, conversationStart: Date())?.id }), Set(ToolFormatResolver.ids))
     }
 
     func testGemma3PromptFollowsGooglesCookbook() {
@@ -548,7 +567,7 @@ final class ToolFormatTests: XCTestCase {
         let llama30 = "{{ bos_token }}{% for m in messages %}<|start_header_id|>{{ m['role'] }}<|end_header_id|>\n\n{{ m['content'] }}<|eot_id|>{% endfor %}{% if add_generation_prompt %}<|start_header_id|>assistant<|end_header_id|>\n\n{% endif %}"
         let src = GGUFSource(engine: .jinja, text: llama30, bosToken: "<|begin_of_text|>", eosToken: "<|eot_id|>", thinkKwarg: nil)
         let tpl = ChatTemplate(id: "gguf", displayName: "l30", style: .gguf, bos: "<|begin_of_text|>", eos: "<|eot_id|>", stopWords: [], defaultSystemPrompt: "", thinkingPolicy: .none, gguf: src)
-        let f = try XCTUnwrap(ToolFormatResolver.format(id: "llama3", templateText: llama30))
+        let f = try XCTUnwrap(ToolFormatResolver.format(id: "llama3", templateText: llama30, conversationStart: Date()))
         XCTAssertFalse(f.templateRendersTools)
         let out = tpl.render(Array(step.prefix(4)), tooling: ToolPrompt(format: f, tools: Self.tools))
         XCTAssertTrue(out.contains("<|start_header_id|>ipython<|end_header_id|>\n\n\"sunny\"<|eot_id|>"), out)
@@ -620,7 +639,7 @@ final class ToolFormatTests: XCTestCase {
 
     func testFitInputSizesToolRows() throws {
         let (tpl, text) = try Self.template("qwen35", thinkKwarg: true)
-        let format = try XCTUnwrap(ToolFormatResolver.format(id: "qwen35", templateText: text))
+        let format = try XCTUnwrap(ToolFormatResolver.format(id: "qwen35", templateText: text, conversationStart: Date()))
         let input = tpl.fitInput(persona: "p", protectedSuffix: "", history: Array(step.dropFirst()), thinking: .off,
                                  tooling: ToolPrompt(format: format, tools: Self.tools))
         XCTAssertEqual(input.turns.count, 4)
