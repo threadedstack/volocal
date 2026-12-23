@@ -195,24 +195,25 @@ $D logpull x04-logs >/dev/null
 LOG=$(ls -t build/evidence/x04-logs/*.log | head -1)
 grep -E "\[thermal\]|\[fps\]|\[stt\] vad|\[stt\] eou|\[turn\]|llm.gen\] done|speak start" "$LOG" > "$EV/X04-thermal.log"
 for pat in "\[thermal\] state=serious fps=20 nctx=$NCTX0" "\[thermal\] state=critical fps=15 nctx=$NCTX0" "\[thermal\] llm turn maxTokens=96 threads=1" \
-           "\[thermal\] llm held for speech" "\[thermal\] cooldown ms=" "\[thermal\] llm turn maxTokens=48 threads=1" "\[stt\] vad gate on" "\[stt\] vad open preroll=" "\[stt\] eou text=.*[Ff]rance" "\[fps\] renderHz="; do
+           "\[thermal\] speech held for reply" "\[thermal\] cooldown ms=" "\[thermal\] llm turn maxTokens=48 threads=1" "\[stt\] vad gate on" "\[stt\] vad open preroll=" "\[stt\] eou text=.*[Ff]rance" "\[fps\] renderHz="; do
   grep -qE "$pat" "$EV/X04-thermal.log" || fail "log line missing: $pat"
 done
-# The serious-level policy really engaged speech priority: the LLM was held for speech while queued audio was short, and
-# only after the governor entered .serious (speech priority replaced the old "TTS waits for the whole reply" hold).
+# The serious-level policy really serialized decoding and speech: the reply was decoded first, with its sentences held back,
+# and only after the governor entered .serious (V05: interleaving them left 300-1400 ms pauses between sentences on a hot phone;
+# replaces the speech-priority hold of the LLM).
 python3 -I - "$EV/X04-thermal.log" <<'PY'
 import re,sys
 lines=open(sys.argv[1]).read().splitlines()
 serious=False; held=0
 for l in lines:
-    if "[thermal] state=serious" in l: serious=True
+    if "[thermal] state=serious" in l or "[thermal] state=critical" in l: serious=True
     elif "[thermal] state=nominal" in l or "[thermal] state=fair" in l: serious=False
-    elif "[thermal] llm held for speech" in l:
+    elif "[thermal] speech held for reply" in l:
         m=re.search(r"waited_ms=(\d+)",l)
-        assert serious and m and int(m.group(1))>=100, "held line outside serious/critical or without a wait: "+l
+        assert serious and m and int(m.group(1))>=100, "speech held outside serious/critical or without a wait: "+l
         held+=1
 assert held>=1, held
-print("LLM held for speech at serious/critical", held, "times")
+print("speech held for the decoded reply at serious/critical", held, "times")
 PY
 
 echo "X04 PASS"

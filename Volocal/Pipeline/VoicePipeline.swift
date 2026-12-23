@@ -58,6 +58,8 @@ final class VoicePipeline: ObservableObject {
     private var lastTurnEndMs: Double?
     /// Revision whose LLM stream is still running (serialized TTS waits for it at `.serious`).
     private var generatingRevision: Int?
+    /// When the first sentence of a serialized reply was queued and held back (`speechDeferredUntilReplyDone`).
+    private var speechHeldSince: Double?
     private var turnRevision: Int { tracker.revision }
     private var cancellables = Set<AnyCancellable>()
 
@@ -716,6 +718,10 @@ final class VoicePipeline: ObservableObject {
                 logger.info("[turn] end reason=complete rev=\(myRevision)")
             } else {
                 // Serialized mode held the queued sentences back until the reply finished: start speaking now.
+                if let since = speechHeldSince {
+                    logger.info("[thermal] speech held for reply waited_ms=\(Int((CFAbsoluteTimeGetCurrent() - since) * 1000)) queued=\(segmentQueue.count) state=\(thermal.level.label)")
+                    speechHeldSince = nil
+                }
                 processNextSegment(revision: myRevision)
             }
         }
@@ -873,7 +879,10 @@ final class VoicePipeline: ObservableObject {
         segmentsEmitted += 1
         if !segment.text.isEmpty { segmentObserver?(segment.text) }
         segmentQueue.append(segment)
-        if speechDeferredUntilReplyDone(revision) { return }   // spoken when the reply is complete (see below)
+        if speechDeferredUntilReplyDone(revision) {   // spoken when the reply is complete (see below)
+            if speechHeldSince == nil { speechHeldSince = CFAbsoluteTimeGetCurrent() }
+            return
+        }
         processNextSegment(revision: revision)
     }
 
