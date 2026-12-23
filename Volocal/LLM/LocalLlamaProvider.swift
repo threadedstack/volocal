@@ -947,7 +947,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             // stub share a first character, decides in two steps instead).
             let mergedStub: String? = (firstPosition && format.map { NativeToolCalling.sharedHead($0.callOpener, Self.moodPrefillStub).isEmpty } == true) ? Self.moodPrefillStub : nil
             func prefill(_ stub: String?) async throws -> PrefillStats {
-                try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints, images: promptImages, stub: stub, opener: firstPosition ? format?.callOpener : nil)
+                try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints, images: promptImages, stub: stub, opener: mergedStub != nil ? format?.callOpener : nil)
             }
             var stats = try await prefill(mergedStub)
             lastPrefix = stats
@@ -988,6 +988,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                         // its prefix) and prefill the rest of the prompt; the opener is then the model's own top choice.
                         stats = try await prefill(nil)
                         lastPrefix = stats; turnPrefix = stats
+                        guard !stats.cancelled else { if seq == turnSeq { isGenerating = false }; return }
                         _ = await ctx.topChoice(id: stats.id, force: true)
                     }
                 }
@@ -1125,7 +1126,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         report.pOpener = first.pOpener
         if merged {
             // The stub is already in the context (prefilled with the prompt); only a call has to undo it.
-            let call = NativeToolCalling.isCall(p: first.pOpener, piece: first.piece, opener: opener)
+            let call = NativeToolCalling.isCall(p: first.pOpener, piece: first.piece, opener: opener, stub: stub)
             report.firstWasCall = call
             logTop(report)
             return call ? (true, "", true) : (false, stub, false)
@@ -1144,7 +1145,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 _ = await ctx.topChoice(id: id, force: true, forceOpener: false)   // the second step of the compact format: its own top choice
                 report.firstWasCall = true; logTop(report); return (true, head, false)
             }
-        } else if NativeToolCalling.isCall(p: first.pOpener, piece: first.piece, opener: opener) {
+        } else if NativeToolCalling.isCall(p: first.pOpener, piece: first.piece, opener: opener, stub: stub) {
             _ = await ctx.topChoice(id: id, force: true)   // the model writes the call: the opener, not a sample
             report.firstWasCall = true; logTop(report); return (true, "", false)
         }

@@ -5,7 +5,6 @@ import Foundation
 @MainActor
 final class ToolLimits: ObservableObject {
     static let shared = ToolLimits()
-    static let range: ClosedRange<Double> = 1...600
     private static let key = "toolLimits.v1"
 
     /// Limits tools declare, by tool name (tools without one are absent).
@@ -34,8 +33,8 @@ final class ToolLimits: ObservableObject {
     func isChanged(_ name: String) -> Bool { overrides[name] != nil }
 
     func set(_ name: String, seconds: Double) {
-        guard declared[name] != nil else { return }
-        overrides[name] = min(max(seconds, Self.range.lowerBound), Self.range.upperBound)
+        guard declared[name] != nil, seconds > 0, seconds.isFinite else { return }
+        overrides[name] = seconds
         defaults.set(overrides, forKey: Self.key)
     }
     func reset(_ name: String) {

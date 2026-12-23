@@ -153,8 +153,11 @@ final class ToolLoopTests: XCTestCase {
         limits.set("lim", seconds: 3)
         XCTAssertEqual(limits.limit(for: t), 3)
         XCTAssertEqual(ToolLimits(defaults: defaults).overrides["lim"], 3, "persisted")
-        limits.set("lim", seconds: 9999)
-        XCTAssertEqual(limits.seconds(for: "lim"), ToolLimits.range.upperBound, "clamped")
+        limits.set("lim", seconds: 0)
+        limits.set("lim", seconds: -4)
+        XCTAssertEqual(limits.seconds(for: "lim"), 3, "only a value above zero is a limit")
+        limits.set("lim", seconds: 1800)
+        XCTAssertEqual(limits.seconds(for: "lim"), 1800, "no upper bound")
         limits.reset("lim")
         XCTAssertEqual(limits.limit(for: t), 20, "back to the tool's own value")
         limits.set("unknown", seconds: 5)
@@ -492,5 +495,6 @@ final class ToolLoopTests: XCTestCase {
         let img = VisionImage(width: 2, height: 2, rgb: Data(repeating: 9, count: 12))
         let r = await look.run(ToolCall(name: "look"), context: ToolContext(capture: { _ in (img, "fixture") }))
         XCTAssertEqual(r.text, LookToolText.resultNote)
+        XCTAssertEqual(LookToolText.resultNote, "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again.")
     }
 }

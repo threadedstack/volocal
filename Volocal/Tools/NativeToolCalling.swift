@@ -29,9 +29,17 @@ enum NativeToolCalling {
     /// The first-position decision is the model's own probability of the call opener (softmax of the logits read at the last prompt
     /// token), not whether it is the single most likely token: the call is made when p(opener) reaches this. Calibrated on `tool-phrases.json`'s
     /// core and calibration sets (`tool_decide` logs p for every phrase), never on the held-out set.
-    nonisolated(unsafe) static var openerThreshold = 0.35
+    static let calibratedThreshold = 0.35
+    #if DEBUG
+    nonisolated(unsafe) static var openerThreshold = calibratedThreshold   // `tool_decide {threshold}` calibrates with it
+    #else
+    static let openerThreshold = calibratedThreshold
+    #endif
 
-    static func isCall(p: Double?, piece: String, opener: String) -> Bool {
+    /// Whether the first position is a call. A format whose opener shares its first characters with the mood stub (compact `[call:` /
+    /// `[mood:`) has no single opener token whose probability means "call": it decides only by the two-step top choice (`startsCall`).
+    static func isCall(p: Double?, piece: String, opener: String, stub: String) -> Bool {
+        if !sharedHead(opener, stub).isEmpty { return startsCall(piece, opener: opener) }
         if let p { return p >= openerThreshold }
         return startsCall(piece, opener: opener)
     }

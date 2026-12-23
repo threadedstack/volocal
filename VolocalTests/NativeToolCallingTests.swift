@@ -29,6 +29,22 @@ final class NativeToolCallingTests: XCTestCase {
         XCTAssertFalse(NativeToolCalling.startsCall("Sure", opener: try format("llama3").callOpener))
     }
 
+    func testTheCallIsTheOpenersProbabilityAgainstTheThreshold() throws {
+        let qwen = try format("qwen35").callOpener, stub = "[mood:"
+        let th = NativeToolCalling.calibratedThreshold
+        XCTAssertTrue(NativeToolCalling.isCall(p: th, piece: "[m", opener: qwen, stub: stub), "at the threshold: a call, whatever the top token is")
+        XCTAssertTrue(NativeToolCalling.isCall(p: 0.9, piece: "[m", opener: qwen, stub: stub))
+        XCTAssertFalse(NativeToolCalling.isCall(p: th - 0.01, piece: "<tool_call>", opener: qwen, stub: stub), "below it: no call even when the opener is the top token")
+        XCTAssertFalse(NativeToolCalling.isCall(p: 0, piece: "[m", opener: qwen, stub: stub))
+        // No probability (not read): the top token decides.
+        XCTAssertTrue(NativeToolCalling.isCall(p: nil, piece: "<tool_call>", opener: qwen, stub: stub))
+        XCTAssertFalse(NativeToolCalling.isCall(p: nil, piece: "[m", opener: qwen, stub: stub))
+        // A format whose opener shares its start with the mood tag never uses the probability.
+        let compact = try format("compact").callOpener
+        XCTAssertFalse(NativeToolCalling.isCall(p: 0.99, piece: "Hello", opener: compact, stub: stub))
+        XCTAssertTrue(NativeToolCalling.isCall(p: 0.0, piece: "[", opener: compact, stub: stub))
+    }
+
     func testCompactOpenerSharesItsFirstCharacterWithTheMoodTag() throws {
         let compact = try format("compact")
         XCTAssertEqual(NativeToolCalling.sharedHead(compact.callOpener, "[mood:"), "[")

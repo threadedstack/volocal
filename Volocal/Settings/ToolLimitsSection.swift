@@ -7,24 +7,45 @@ struct ToolLimitsSection: View {
     var body: some View {
         if !limits.names.isEmpty {
             Section {
-                ForEach(limits.names, id: \.self) { name in
-                    HStack {
-                        Text(name)
-                        Spacer()
-                        TextField("seconds", text: Binding(get: { String(Int((limits.seconds(for: name) ?? 0).rounded())) },
-                                                           set: { if let v = Double($0) { limits.set(name, seconds: v) } }))
-                            .keyboardType(.numberPad).multilineTextAlignment(.trailing).frame(width: 70)
-                            .harnessControl(id: "tool.limit.\(name)", text: Binding(get: { String(Int((limits.seconds(for: name) ?? 0).rounded())) },
-                                                                                  set: { if let v = Double($0) { limits.set(name, seconds: v) } }))
-                        Text("s").foregroundStyle(.secondary)
-                        if limits.isChanged(name) { Button("Reset") { limits.reset(name) }.harnessControl(id: "tool.reset.\(name)") { limits.reset(name) } }
-                    }
-                }
+                ForEach(limits.names, id: \.self) { name in ToolLimitRow(name: name, limits: limits) }
             } header: {
                 Text("Tool time limits")
             } footer: {
                 Text("A tool with a limit is stopped when it runs longer than this.")
             }
         }
+    }
+}
+
+/// The text is the user's own while they edit (it can be cleared); it is validated and saved on submit, and a value that is not a number above
+/// zero goes back to the limit in force.
+private struct ToolLimitRow: View {
+    let name: String
+    @ObservedObject var limits: ToolLimits
+    @State private var text = ""
+    @FocusState private var focused: Bool
+
+    private var current: String { limits.seconds(for: name).map { String(Int($0.rounded())) } ?? "" }
+    private func commit() {
+        if let v = Double(text.trimmingCharacters(in: .whitespaces)), v > 0 { limits.set(name, seconds: v) }
+        text = current
+    }
+
+    var body: some View {
+        HStack {
+            Text(name)
+            Spacer()
+            TextField("seconds", text: $text)
+                .keyboardType(.numberPad).multilineTextAlignment(.trailing).frame(width: 90)
+                .focused($focused)
+                .onSubmit(commit)
+                .onChange(of: focused) { if !$0 { commit() } }
+                .harnessControl(id: "tool.limit.\(name)", text: Binding(get: { text }, set: { text = $0; commit() }))
+            Text("s").foregroundStyle(.secondary)
+            if limits.isChanged(name) {
+                Button("Reset") { limits.reset(name); text = current }.harnessControl(id: "tool.reset.\(name)") { limits.reset(name); text = current }
+            }
+        }
+        .onAppear { text = current }
     }
 }
