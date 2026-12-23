@@ -47,6 +47,10 @@ enum HarnessCommandsVision {
 
     /// Plays `turns` (user text + optional image each) through `llm.streamResponse` at temperature 0.
     static func play(_ llm: LocalLlamaProvider, turns: [(text: String, image: VisionImage?)], reuse: Bool, maxTokens: Int) async throws -> [[String: Any]] {
+        try await play(llm, turns: turns.map { ($0.text, $0.image.map { [$0] } ?? []) }, reuse: reuse, maxTokens: maxTokens)
+    }
+
+    static func play(_ llm: LocalLlamaProvider, turns: [(text: String, images: [VisionImage])], reuse: Bool, maxTokens: Int) async throws -> [[String: Any]] {
         let savedSampling = llm.sampling, savedReuse = llm.prefixReuseEnabled, savedPrefill = llm.moodPrefillOverride
         let savedPersona = llm.persona, savedSuffix = llm.protectedSuffix
         defer {
@@ -64,8 +68,8 @@ enum HarnessCommandsVision {
         if let ctx = llm.context { await ctx.discardCheckpoints(); await ctx.invalidateKV() }
         var history: [ChatMessage] = []
         var out: [[String: Any]] = []
-        for (t, image) in turns {
-            history.append(ChatMessage(role: .user, content: t, images: image.map { [$0] } ?? []))
+        for (t, images) in turns {
+            history.append(ChatMessage(role: .user, content: t, images: images))
             var reply = ""
             for try await e in llm.streamResponse(messages: history, params: llm.sampling) {
                 if case .token(let tok) = e { reply += tok }

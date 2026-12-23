@@ -25,6 +25,12 @@ ok=bool(eval(sys.argv[2]))
 print(("PASS " if ok else "FAIL ")+sys.argv[3]); sys.exit(0 if ok else 1)
 PY
 }
+# turn <name> <text> <reply file>: a full pipeline turn on the device; in the Simulator (no speech models) the same frames through the LLM (frame_turn).
+turn() {
+  if [ $SIM = 1 ]; then $D cmd frame_turn "{\"text\":\"$2\",\"maxTokens\":40}" 400 > "$EV/$3.json" 2>&1 || { echo "FAIL turn $1"; fail=1; }
+  else c "$1" inject_transcript "{\"text\":\"$2\"}"
+    $D cmd wait_turn '{"timeout":300}' 320 > "$EV/$3.json" 2>&1 || { echo "FAIL turn $1"; fail=1; }; fi
+}
 c() { local n="$1"; shift; $D cmd "$@" > "$EV/$n.json" 2>&1; }
 
 $D deploy > "$EV/deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
@@ -53,8 +59,7 @@ for ms in 1000 500 200 100; do
   sleep 2
   c "21-rate-$ms" frame_stats '{"seconds":10}' 40
   ck "$EV/21-rate-$ms.json" 'r["captured"]>0 and r["encoded"]>0 and r["failed"]==0' "interval $ms ms: frames captured and encoded"
-  c "22-turn-$ms" inject_transcript '{"text":"What do you see in front of you?"}'
-  $D cmd wait_turn '{"timeout":240}' 260 > "$EV/23-reply-$ms.json" 2>&1 || { echo "FAIL turn at $ms ms"; fail=1; }
+  turn "22-turn-$ms" "What do you see in front of you?" 23-reply-$ms
   c "24-turnstats-$ms" frame_stats '{"seconds":1}' 10
   ck "$EV/24-turnstats-$ms.json" 'r["lastTurnFrames"]>=1 and r["lastTurnTtftMs"]>0' "interval $ms ms: turn carried frames, ttft recorded"
 done
@@ -79,8 +84,7 @@ c 30-source camera_source '{"files":["red-circle.png","blue-square.png"],"cycleM
 c 31-reset reset_chat '{}'
 c 32-set camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$CHOSEN}" 240
 sleep 6
-c 33-turn inject_transcript '{"text":"What changed in front of you? Name the colors."}'
-$D cmd wait_turn '{"timeout":300}' 320 > "$EV/V05-turn.json" 2>&1 || { echo "FAIL conversation turn"; fail=1; }
+turn 33-turn "What changed in front of you? Name the colors." V05-turn
 c 34-stats frame_stats '{"seconds":1}' 10
 ck "$EV/34-stats.json" 'r["lastTurnFrames"]>=2' "turn carried >= 2 frames"
 ck "$EV/V05-turn.json" '"red" in a(str(r)) and "blue" in a(str(r))' "reply names red and blue"

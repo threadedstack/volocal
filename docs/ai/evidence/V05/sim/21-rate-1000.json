@@ -1,80 +1,80 @@
 {
   "cmd" : "frame_stats",
-  "endMs" : 217209116.50525001,
-  "id" : "c17979886698716",
-  "launch" : "20261222-181731-211b",
+  "endMs" : 217341809.39866599,
+  "id" : "c17979888016112",
+  "launch" : "20261222-181943-5dea",
   "ok" : true,
   "result" : {
-    "active" : false,
-    "captured" : 0,
-    "capturedPerSec" : 0,
-    "dropped" : 0,
-    "droppedPerSec" : 0,
-    "encoded" : 0,
-    "encodedPerSec" : 0,
-    "encodeMsP50" : 0,
-    "encodeMsP95" : 0,
+    "active" : true,
+    "captured" : 10,
+    "capturedPerSec" : 1,
+    "dropped" : 1,
+    "droppedPerSec" : 0.10000000000000001,
+    "encoded" : 9,
+    "encodedPerSec" : 0.90000000000000002,
+    "encodeMsP50" : 462.51893043518066,
+    "encodeMsP95" : 1232.0760488510132,
     "failed" : 0,
-    "intervalMs" : 0,
+    "intervalMs" : 1000,
     "lastTurnTtftMs" : 0,
     "llmMode" : "localOnly",
     "perSecond" : [
       {
-        "captured" : 0,
+        "captured" : 1,
+        "dropped" : 1,
+        "encoded" : 0
+      },
+      {
+        "captured" : 1,
+        "dropped" : 0,
+        "encoded" : 1
+      },
+      {
+        "captured" : 1,
+        "dropped" : 0,
+        "encoded" : 2
+      },
+      {
+        "captured" : 1,
         "dropped" : 0,
         "encoded" : 0
       },
       {
-        "captured" : 0,
+        "captured" : 1,
+        "dropped" : 0,
+        "encoded" : 1
+      },
+      {
+        "captured" : 1,
+        "dropped" : 0,
+        "encoded" : 2
+      },
+      {
+        "captured" : 1,
         "dropped" : 0,
         "encoded" : 0
       },
       {
-        "captured" : 0,
+        "captured" : 1,
         "dropped" : 0,
-        "encoded" : 0
+        "encoded" : 1
       },
       {
-        "captured" : 0,
+        "captured" : 1,
         "dropped" : 0,
-        "encoded" : 0
+        "encoded" : 1
       },
       {
-        "captured" : 0,
+        "captured" : 1,
         "dropped" : 0,
-        "encoded" : 0
-      },
-      {
-        "captured" : 0,
-        "dropped" : 0,
-        "encoded" : 0
-      },
-      {
-        "captured" : 0,
-        "dropped" : 0,
-        "encoded" : 0
-      },
-      {
-        "captured" : 0,
-        "dropped" : 0,
-        "encoded" : 0
-      },
-      {
-        "captured" : 0,
-        "dropped" : 0,
-        "encoded" : 0
-      },
-      {
-        "captured" : 0,
-        "dropped" : 0,
-        "encoded" : 0
+        "encoded" : 1
       }
     ],
     "seconds" : 10,
     "sensorFps" : 0,
     "source" : "files",
     "tokensPerFrame" : 66,
-    "windowFrames" : 0
+    "windowFrames" : 10
   },
-  "startMs" : 217199043.18629101
+  "startMs" : 217331766.93645799
 }

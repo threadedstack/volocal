@@ -106,6 +106,20 @@ enum HarnessCommandsCamera {
             if let t = cf.lastTurn { d["lastTurnFrames"] = t.frames; d["lastTurnTokens"] = t.tokens }
             return d
         }
+
+        // frame_turn {text, maxTokens?: 48}: one user turn through the local model at temperature 0, carrying the frames
+        // the continuous window selects (the same `takeTurnFrames` the pipeline uses), without STT/TTS (Simulator).
+        h.register("frame_turn") { args in
+            guard let text = args["text"] as? String else { throw HarnessError("frame_turn needs text") }
+            let llm = pipeline.llmManager.local
+            guard await llm.ensureVision() else { throw HarnessError("vision is not loaded (vision_load first)") }
+            let frames = pipeline.continuousFrames.takeTurnFrames()
+            let turns = try await HarnessCommandsVision.play(llm, turns: [(text, frames)], reuse: true, maxTokens: (args["maxTokens"] as? Int) ?? 48)
+            pipeline.continuousFrames.replyEnded()
+            var d = turns[0]
+            d["frames"] = frames.count; d["ttftMs"] = llm.lastTTFTms
+            return d
+        }
     }
 }
 #endif
