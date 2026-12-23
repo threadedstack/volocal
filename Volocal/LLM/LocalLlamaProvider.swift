@@ -1032,7 +1032,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 turn = String(template.render(m, addGenerationPrompt: false, thinking: thinking)[..<r.lowerBound])
             }
         }
-        if lastMsg.frameCount >= 3, last != first {
+        if lastMsg.frameCount >= 3 {
             var m = Array(rendered[0...last])
             m[last].images = Array(lastMsg.images.dropLast()); m[last].frameCount = lastMsg.frameCount - 1; m[last].content = marker
             let text = template.render(m, addGenerationPrompt: false, thinking: thinking)
