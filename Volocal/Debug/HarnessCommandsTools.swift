@@ -118,14 +118,16 @@ enum HarnessCommandsTools {
                 default: break
                 }
             }
-            // The reply opens with a valid mood tag, or (a reply that is a call) with the call itself.
-            var moodOK = false
-            if let r = out.range(of: #"^\[\s*mood\s*:\s*([a-z_]+)(:[1-3])?\s*\]"#, options: .regularExpression) {
+            // The reply opens with an explicit mood tag the app accepts (a name it does not know still resolves, `Mood.resolve`); `moodKnown`
+            // says the name is one of the vocabulary.
+            var moodOK = false, moodKnown = false
+            if let r = out.range(of: #"^\[\s*mood\s*:\s*([A-Za-z_ -]+)(:[1-3])?\s*\]"#, options: .regularExpression) {
                 let name = out[r].drop { $0 != ":" }.dropFirst().drop { $0 == " " }.prefix { $0 != ":" && $0 != "]" && $0 != " " }
-                moodOK = Mood.resolveExact(String(name)) != nil
+                moodOK = !name.isEmpty
+                moodKnown = Mood.resolveExact(String(name)) != nil
             }
-            return ["text": out, "moodOK": moodOK, "calls": calls.map(callJSON), "callText": local.lastToolCallText ?? NSNull(), "pass": passJSON(local.lastToolPass),
-                    "ttftMs": ttft, "ms": (CFAbsoluteTimeGetCurrent() - t0) * 1000]
+            return ["text": out, "moodOK": moodOK, "moodKnown": moodKnown, "calls": calls.map(callJSON), "callText": local.lastToolCallText ?? NSNull(), "pass": passJSON(local.lastToolPass),
+                    "ttftMs": local.lastTTFTms, "firstEventMs": ttft, "ms": (CFAbsoluteTimeGetCurrent() - t0) * 1000]
         }
 
         // set_tool_format {id?}: override the tool format of the loaded model (nil/empty = from its template).

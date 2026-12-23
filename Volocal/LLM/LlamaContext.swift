@@ -259,6 +259,8 @@ actor LlamaContext {
     /// The next token is this one, not a sample: a first-position decision was "the call opener", and a sampled first token
     /// (temperature, top-k) could differ from the model's top choice the decision was made on.
     private var forcedToken: llama_token?
+    /// Parsed lazy grammars by spec, never fed a token: each pass arms a clone (parsing a grammar is the slow part).
+    private var grammarTemplates: [ToolGrammarSpec: (sampler: UnsafeMutablePointer<llama_sampler>, token: llama_token?)] = [:]
     private var batch: llama_batch
     private let batchCapacity: Int
     private let chunkSize: Int
@@ -515,6 +517,7 @@ actor LlamaContext {
         if context != nil { Self.liveLock.withLock { Self.liveCount -= 1 } }
         if let sampling { llama_sampler_free(sampling) }
         if let grammarChain { llama_sampler_free(grammarChain) }
+        for t in grammarTemplates.values { llama_sampler_free(t.sampler) }
         vision?.free()   // before the model: the projector context points at it
         llama_batch_free(batch)
         if let context {
@@ -1082,7 +1085,7 @@ actor LlamaContext {
 
     /// What a pass needs to constrain a call: the format's GBNF, the text that starts a call, and the control tokens that
     /// must show as text.
-    struct ToolGrammarSpec: Sendable, Equatable {
+    struct ToolGrammarSpec: Sendable, Hashable {
         var grammar: String
         /// The text whose appearance starts the grammar (a single token when the literal is one, else the end of the generated text).
         var literal: String
@@ -1096,10 +1099,17 @@ actor LlamaContext {
     func armToolGrammar(id: UInt64, _ spec: ToolGrammarSpec) -> Bool {
         disarmToolGrammar()
         guard id == generationID, !isDone, !spec.grammar.isEmpty, !spec.literal.isEmpty else { return false }
-        guard let (lazy, trigger) = Self.makeLazyGrammar(vocab: vocab, spec) else {
+        let t0 = DispatchTime.now().uptimeNanoseconds
+        if grammarTemplates[spec] == nil, let built = Self.makeLazyGrammar(vocab: vocab, spec) {
+            if grammarTemplates.count >= 4 { for t in grammarTemplates.values { llama_sampler_free(t.sampler) }; grammarTemplates = [:] }
+            grammarTemplates[spec] = built
+        }
+        guard let template = grammarTemplates[spec], let lazy = llama_sampler_clone(template.sampler) else {
             logger.error("[tool] grammar rejected by llama.cpp (chars=\(spec.grammar.count)): the call is not constrained")
             return false
         }
+        let trigger = template.token
+        logger.info("[tool] grammar armed ms=\(String(format: "%.1f", Double(DispatchTime.now().uptimeNanoseconds - t0) / 1e6))")
         let chain = llama_sampler_chain_init(llama_sampler_chain_default_params())!
         llama_sampler_chain_add(chain, lazy)
         llama_sampler_chain_add(chain, llama_sampler_init_greedy())

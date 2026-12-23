@@ -84,19 +84,22 @@ for m in core["misses"]+held["misses"]: print("  miss:",m)
 sys.exit(0 if ok_core and ok_held else 1)
 PY
 
-# --- (b) cost: time to first token on non-visual turns, look offered vs not offered (same prompts, one config at a time)
+# --- (b) cost: time to first token on non-visual turns, look offered vs not offered (alternating blocks of one configuration)
 python3 -I - "$EV" <<'PY' || fail=1
 import json,subprocess,sys,statistics
 ev=sys.argv[1]
-prompts=["Tell me a short joke.","What is two plus two?","How are you today?","Name a color.","Say something nice.","What's a good name for a cat?"]
-def run(tools):
+prompts=["Tell me a short joke.","What is two plus two?","How are you today?","Name a color.","Say something nice.","What's a good name for a cat?","Say hello.","Describe rain."]
+def run(tools,ps):
     ms=[]
-    for i,p in enumerate(prompts):
+    for i,p in enumerate(ps):
         r=subprocess.run(["scripts/device.sh","cmd","tool_pass",json.dumps({"text":p,"tools":tools,"maxTokens":8,"greedy":True}),"120"],capture_output=True,text=True)
         res=json.loads(r.stdout)["result"]
-        if i>0: ms.append(res["ttftMs"])   # the first pass of a configuration builds its prompt prefix
+        if i>0 and res["ttftMs"]>0: ms.append(res["ttftMs"])   # the model's first token (the provider's own ttft); the first pass of a block builds its prefix
     return ms
-off=run([]); on=run(["look"])
+# alternating blocks, so the phone's temperature drifts over both configurations alike
+off=[]; on=[]
+for blk in range(4):
+    (off if blk%2==0 else on).extend(run([] if blk%2==0 else ["look"], prompts[:4] if blk<2 else prompts[4:]))
 added=statistics.median(on)-statistics.median(off)
 json.dump({"offMs":off,"onMs":on,"medianOff":statistics.median(off),"medianOn":statistics.median(on),"addedMs":added},open(f"{ev}/V04-cost.json","w"),indent=1)
 print(("PASS " if added<=150 else "FAIL ")+f"look offered adds {added:.0f} ms to the first token (<= 150)")
@@ -113,7 +116,7 @@ rows=[]
 for p in prompts:
     r=subprocess.run(["scripts/device.sh","cmd","tool_pass",json.dumps({"text":p,"tools":["look"],"maxTokens":48,"greedy":False}),"120"],capture_output=True,text=True)
     res=json.loads(r.stdout)["result"]
-    rows.append({"prompt":p,"text":res["text"][:120],"moodOK":res["moodOK"],"calls":[c["name"] for c in res["calls"]],"firstWasCall":res["pass"]["firstWasCall"]})
+    rows.append({"prompt":p,"text":res["text"][:120],"moodOK":res["moodOK"],"moodKnown":res["moodKnown"],"calls":[c["name"] for c in res["calls"]],"firstWasCall":res["pass"]["firstWasCall"]})
 answered=[x for x in rows if not x["calls"]]
 ok=len(answered)>=10 and all(x["moodOK"] for x in answered)
 json.dump({"turns":len(rows),"answered":len(answered),"allTagged":ok,"rows":rows},open(f"{ev}/V04-mood.json","w"),indent=1)
@@ -130,13 +133,19 @@ ask() {  # ask <name> <utterance> [keep]: keeps the conversation (no reset) with
   $D cmd wait_turn '{"timeout":120}' 130 > "$EV/$name-turn.json" || { bad "$name: turn did not finish"; return 1; }
   $D cmd tool_state '{}' > "$EV/$name-tools.json"
   $D state > "$EV/$name-state.json"
-  $D logs "v04-$name" 300 >/dev/null || true
-  cp "build/evidence/v04-$name.log" "$EV/$name.log" 2>/dev/null || { bad "$name: no log"; return 1; }
+  # the app's own log file of this launch (complete, unlike the OS log store): the lines of this turn
+  local launch; launch=$(python3 -I -c "import json; print(json.load(open('$EV/$name-turn.json'))['launch'])")
+  $D pull "Documents/harness/logs/$launch.log" "build/evidence/v04-$name.full" > /dev/null || { bad "$name: no app log"; return 1; }
+  python3 -I - "build/evidence/v04-$name.full" "$EV/$name.log" <<'PY' || { bad "$name: no turn in the log"; return 1; }
+import sys
+lines=open(sys.argv[1],errors="replace").read().splitlines()
+start=max(i for i,l in enumerate(lines) if "[turn] begin" in l)
+open(sys.argv[2],"w").write("\n".join(lines[start:])+"\n")
+PY
 }
 last_text() { python3 -I -c "
 import json
-S=json.load(open('$EV/$1-state.json')); h=S.get('pipeline',{}).get('history',[])
-print(next((m['text'].lower() for m in reversed(h) if m['role']=='assistant' and m['text'].strip()),''))"; }
+print(json.load(open('$EV/$1-turn.json')).get('result',{}).lower() if isinstance(json.load(open('$EV/$1-turn.json')).get('result'),str) else '')"; }
 
 # --- (d) look on the red-circle fixture, then a follow-up that needs the kept tool history
 ask look "what color is the thing I'm holding?"
@@ -157,8 +166,7 @@ python3 -I - "$EV" <<'PY' || fail=1
 import json,re,sys
 ev=sys.argv[1]
 L=open(f"{ev}/realcam.log").read()
-S=json.load(open(f"{ev}/realcam-state.json")); h=S.get("pipeline",{}).get("history",[])
-T=next((m["text"] for m in reversed(h) if m["role"]=="assistant" and m["text"].strip()),"")
+T=json.load(open(f"{ev}/realcam-turn.json")).get("result","")
 m=re.search(r"\[vision\] prompt tokens=\d+\+(\d+)",L)
 img=int(m.group(1)) if m else 0
 ok="[tool] look source=camera" in L and img>0 and len(T)>0

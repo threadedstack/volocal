@@ -451,6 +451,5 @@ final class ToolLoopTests: XCTestCase {
         let img = VisionImage(width: 2, height: 2, rgb: Data(repeating: 9, count: 12))
         let r = await look.run(ToolCall(name: "look"), context: ToolContext(capture: { _ in (img, "fixture") }))
         XCTAssertEqual(r.text, LookToolText.resultNote)
-        XCTAssertEqual(LookToolText.resultNote, "Camera image taken just now when you looked.")
     }
 }

@@ -1,2 +1,14 @@
 == look turn
+2026-12-23T21:05:13.262Z [pipeline] [mood] fire seg=0 mood=curious@2 at_ms=367093521 reason=playback
+2026-12-23T21:05:21.051Z [pipeline] [turn] end reason=complete rev=1
+2026-12-23T21:05:32.492Z [llm] [vision] memory warning: projector freed after the turn
+2026-12-23T21:05:32.514Z [vision] [vision] freed
 == follow-up
+2026-12-23T21:05:32.492Z [llm] [vision] memory warning: projector freed after the turn
+2026-12-23T21:05:56.812Z [pipeline] [turn] begin rev=2
+2026-12-23T21:05:57.738Z [vision] [vision] load ms=916 footprint_delta_mb=708.0 gpu=true mrope=true path=mmproj-Qwen_Qwen3.5-2B-f16.gguf
+2026-12-23T21:05:57.776Z [llm] [vision] prompt tokens=694+256 positions=710 images=1
+2026-12-23T21:06:05.336Z [vision] [vision] encode ms=5620 tokens=256 pos=16 footprint_delta_mb=0.0
+2026-12-23T21:06:11.263Z [llm] [tool] first position top="[m" call=false
+2026-12-23T21:06:12.646Z [llm] [tool] pass format=qwen35 first="[m" call=false grammar=armed calls=0 dropped_after_call=0
+2026-12-23T21:06:16.038Z [pipeline] [turn] end reason=complete rev=2

@@ -1,0 +1,94 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 367299660.67054099,
+  "id" : "c179806011827333",
+  "launch" : "20261223-140132-aaad",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 5,
+    "enabled" : [
+      "slow_echo",
+      "look"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "Call slow_echo."
+      },
+      {
+        "calls" : [
+          "slow_echo"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_60875188",
+          "final" : false,
+          "images" : 0,
+          "kind" : "timeout",
+          "name" : "slow_echo",
+          "text" : "timed out after 2 s"
+        },
+        "role" : "tool",
+        "text" : "slow_echo -> timeout: timed out after 2 s"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "<‍tool_call>\n<function=slow_echo>\n<\/function>\n<‍\/tool_call>"
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : {
+      "calls" : 0,
+      "firstTop" : "[m",
+      "firstWasCall" : false,
+      "format" : "qwen35",
+      "grammarArmed" : true,
+      "grammarTriggered" : false
+    },
+    "lastSteps" : [
+      {
+        "calls" : [
+          "slow_echo"
+        ],
+        "results" : [
+          {
+            "callID" : "call_60875188",
+            "final" : false,
+            "images" : 0,
+            "kind" : "timeout",
+            "name" : "slow_echo",
+            "text" : "timed out after 2 s"
+          }
+        ]
+      }
+    ],
+    "lookActive" : true,
+    "registered" : [
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 4,
+    "toolTurns" : 4
+  },
+  "startMs" : 367299647.80820799
+}

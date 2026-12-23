@@ -1096,6 +1096,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private func decideFirstPosition(ctx: LlamaContext, id: UInt64, format: any ToolFormat,
                                      report: inout ToolPassReport) async -> (isCall: Bool, head: String) {
         let stub = Self.moodPrefillStub, opener = format.callOpener
+        let t0 = CFAbsoluteTimeGetCurrent()
+        defer { logger.info("[tool] first position decided ms=\(String(format: "%.0f", (CFAbsoluteTimeGetCurrent() - t0) * 1000))") }
         guard let first = await ctx.topChoice(id: id) else { return (false, "") }
         report.firstTop = first.piece
         let shared = NativeToolCalling.sharedHead(opener, stub)
