@@ -1,0 +1,146 @@
+import Foundation
+import UIKit
+
+private let logger = VLog.logger("timeline")
+
+/// The pipeline's side of the saved conversation (context plan 4.8): numbers and saves each turn, restores the live
+/// window at launch, writes the reset marker and erases. Rows are numbered here, synchronously, so a message knows
+/// its id and `seq` at once; the writes then reach the store in that order through one queue and never block a turn.
+@MainActor
+final class TimelineRecorder: ObservableObject {
+    static let shared = TimelineRecorder(store: TimelineStore())
+
+    let store: TimelineStore
+    /// What the Memory tab shows; refreshed on open, erase and `refreshStats()`.
+    @Published private(set) var stats = TimelineStats()
+    /// Writes that failed (logged, counted, never surfaced to the turn).
+    @Published private(set) var writeErrors = 0
+    private(set) var isOpen = false
+    /// Row number of the next saved turn.
+    private(set) var nextSeq: Int64 = 1
+    /// Empties the live window (set by the pipeline); called by `erase()`.
+    var onErase: (() -> Void)?
+    #if DEBUG
+    /// Harness `timeline_saving{on}`: off = turns are not saved (the on/off timing comparison of T01).
+    var debugSavingOff = false
+    #endif
+
+    private typealias Op = @Sendable (TimelineStore) async throws -> Void
+    private let ops: AsyncStream<Op>.Continuation
+    private var lastRole: TimelineTurn.Role?
+    private var backgroundObserver: NSObjectProtocol?
+
+    init(store: TimelineStore) {
+        self.store = store
+        let (stream, continuation) = AsyncStream.makeStream(of: Op.self)
+        ops = continuation
+        Task.detached(priority: .utility) { [weak self] in
+            for await op in stream {
+                do { try await op(store) } catch {
+                    logger.error("[timeline] write failed: \(String(describing: error))")
+                    await self?.countWriteError()
+                }
+            }
+        }
+        backgroundObserver = NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [ops] _ in
+            ops.yield { await $0.checkpoint() }
+        }
+    }
+
+    deinit {
+        ops.finish()
+        if let backgroundObserver { NotificationCenter.default.removeObserver(backgroundObserver) }
+    }
+
+    private func countWriteError() { writeErrors += 1 }
+
+    // MARK: Open, restore
+
+    /// Opens the store and continues the numbering after its last row. A store that cannot be opened is logged and
+    /// counted: the conversation then runs unsaved, as before.
+    func open() async {
+        guard !isOpen else { return }
+        do {
+            try await store.open()
+            nextSeq = try await store.lastSeq() + 1
+            lastRole = try await store.lastTurns(limit: 1).last?.role
+            isOpen = true
+            await refreshStats()
+        } catch {
+            writeErrors += 1
+            logger.error("[timeline] open failed: \(String(describing: error))")
+        }
+    }
+
+    /// The live window as it was: the newest `limit` messages after the last reset marker, rebuilt through the same
+    /// append path as live turns.
+    func restoreWindow(limit: Int) async -> [ConversationMessage] {
+        await flush()
+        // A message can be several rows (merged utterances, an interrupted reply in between): read generously.
+        guard isOpen, let rows = try? await store.turnsAfterLastReset(limit: limit * 4) else { return [] }
+        var window: [ConversationMessage] = []
+        for row in rows { window.appendRestored(row) }
+        if window.count > limit { window.removeFirst(window.count - limit) }
+        // The window never starts in the middle of an exchange.
+        while let first = window.first, first.role != .user { window.removeFirst() }
+        logger.info("[timeline] restored messages=\(window.count) rows=\(rows.count)")
+        return window
+    }
+
+    // MARK: Saving
+
+    /// Saves a user utterance; the returned row gives the message its id, date and `seq` (nil = not saved).
+    @discardableResult
+    func recordUser(_ text: String, image: Bool = false, at ts: Date = Date()) -> TimelineTurn? {
+        record(.user, text: text, raw: nil, meta: TurnMeta(image: image ? true : nil), ts: ts)
+    }
+
+    /// Saves a reply: complete at the end of its generation, or the part generated so far when it was cut.
+    @discardableResult
+    func recordAssistant(_ text: String, raw: String?, meta: TurnMeta, at ts: Date = Date()) -> TimelineTurn? {
+        record(.assistant, text: text, raw: raw == text ? nil : raw, meta: meta, ts: ts)
+    }
+
+    /// Reset chat: the live window starts after this row. One marker is enough for an already empty window.
+    func recordReset() {
+        guard lastRole != nil, lastRole != .reset else { return }
+        record(.reset, text: "", raw: nil, meta: TurnMeta(), ts: Date())
+    }
+
+    @discardableResult
+    private func record(_ role: TimelineTurn.Role, text: String, raw: String?, meta: TurnMeta, ts: Date) -> TimelineTurn? {
+        guard isOpen else { return nil }
+        #if DEBUG
+        if debugSavingOff { return nil }
+        #endif
+        let turn = TimelineTurn(seq: nextSeq, id: UUID(), ts: ts, role: role, text: text, raw: raw, meta: meta)
+        nextSeq += 1
+        lastRole = role
+        ops.yield { try await $0.append(turn) }
+        return turn
+    }
+
+    /// Returns when every write queued so far has reached the store.
+    func flush() async {
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            ops.yield { _ in done.resume() }
+        }
+    }
+
+    // MARK: Erase, stats
+
+    /// Erase memory: empties the live window and deletes everything saved. Turns taken afterwards start a new timeline.
+    func erase() async {
+        onErase?()
+        guard isOpen else { return }
+        nextSeq = 1
+        lastRole = nil
+        ops.yield { try await $0.erase() }
+        await refreshStats()
+    }
+
+    func refreshStats() async {
+        await flush()
+        stats = await store.stats()
+    }
+}

@@ -1,0 +1,76 @@
+import SwiftUI
+
+/// Strings of the Memory tab (kept apart from the view so tests can read them).
+enum MemoryCopy {
+    static let about = "Every turn of the conversation is saved as text on this iPhone, so it continues where it stopped. Nothing is uploaded. No audio and no pictures are kept."
+    static let eraseDetail = "Deletes every saved turn, note and summary, and empties the current conversation. This cannot be undone."
+
+    static func statsLine(_ s: TimelineStats) -> String {
+        guard s.turns > 0, let first = s.firstTurn else { return "Nothing saved yet" }
+        var parts = ["\(s.turns) \(s.turns == 1 ? "turn" : "turns") since \(first.formatted(date: .abbreviated, time: .omitted))"]
+        if s.notes > 0 { parts.append("\(s.notes) \(s.notes == 1 ? "note" : "notes")") }
+        if s.summaries > 0 { parts.append("\(s.summaries) \(s.summaries == 1 ? "summary" : "summaries")") }
+        parts.append(ByteCountFormatter.string(fromByteCount: s.bytesOnDisk, countStyle: .file))
+        return parts.joined(separator: " · ")
+    }
+}
+
+/// The Memory tab: what is saved of the conversation, and Erase memory.
+struct MemorySettingsView: View {
+    @ObservedObject private var timeline: TimelineRecorder
+    @State private var confirming: Bool
+    @State private var erasing = false
+
+    init(timeline: TimelineRecorder = .shared, confirming: Bool = false) {
+        self.timeline = timeline
+        _confirming = State(initialValue: confirming)
+    }
+
+    private func erase() {
+        guard !erasing else { return }
+        erasing = true
+        Task {
+            await timeline.erase()
+            erasing = false
+            confirming = false
+        }
+    }
+
+    var body: some View {
+        List {
+            Section {
+                Text(MemoryCopy.statsLine(timeline.stats)).accessibilityIdentifier("memory.stats")
+                if timeline.writeErrors > 0 {
+                    Text("\(timeline.writeErrors) \(timeline.writeErrors == 1 ? "turn" : "turns") could not be saved.")
+                        .font(.footnote).foregroundStyle(.red).accessibilityIdentifier("memory.writeErrors")
+                }
+            } header: {
+                Text("Saved conversation")
+            } footer: {
+                Text(MemoryCopy.about)
+            }
+            .listRowBackground(Color.white.opacity(0.06))
+
+            Section {
+                if confirming {
+                    Button("Erase everything", role: .destructive) { erase() }
+                        .harnessControl(id: "memory.erase.confirm") { erase() }
+                        .disabled(erasing)
+                    Button("Cancel") { confirming = false }
+                        .harnessControl(id: "memory.erase.cancel") { confirming = false }
+                } else {
+                    Button("Erase memory", role: .destructive) { confirming = true }
+                        .harnessControl(id: "memory.erase") { confirming = true }
+                }
+            } footer: {
+                Text(MemoryCopy.eraseDetail)
+            }
+            .listRowBackground(Color.white.opacity(0.06))
+        }
+        .listSectionSpacing(.compact)
+        .scrollContentBackground(.hidden)
+        .foregroundStyle(.white)
+        .task { await timeline.refreshStats() }
+        .accessibilityIdentifier("settings.content.memory")
+    }
+}
