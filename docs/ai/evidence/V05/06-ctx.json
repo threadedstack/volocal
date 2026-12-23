@@ -1,21 +1,21 @@
 {
   "cmd" : "frame_stats",
-  "endMs" : 355099562.30199999,
-  "id" : "c179804791722979",
-  "launch" : "20261223-104320-b92b",
+  "endMs" : 371468688.01395798,
+  "id" : "c179806428629618",
+  "launch" : "20261223-151647-06ef",
   "ok" : true,
   "result" : {
     "active" : true,
-    "captured" : 4,
-    "capturedPerSec" : 4,
-    "contextTokens" : 4096,
-    "dropped" : 2,
-    "droppedPerSec" : 2,
-    "encoded" : 0,
-    "encodedPerSec" : 0,
-    "encodeMsMean" : 0,
-    "encodeMsP50" : 0,
-    "encodeMsP95" : 0,
+    "captured" : 10,
+    "capturedPerSec" : 10,
+    "contextTokens" : 47872,
+    "dropped" : 9,
+    "droppedPerSec" : 9,
+    "encoded" : 1,
+    "encodedPerSec" : 1,
+    "encodeMsMean" : 554.98802661895752,
+    "encodeMsP50" : 554.98802661895752,
+    "encodeMsP95" : 554.98802661895752,
     "failed" : 0,
     "intervalMs" : 100,
     "lastTurnPinMode" : "fresh",
@@ -26,19 +26,21 @@
     "llmMode" : "localOnly",
     "perSecond" : [
       {
-        "captured" : 4,
-        "dropped" : 2,
-        "encoded" : 0
+        "captured" : 10,
+        "dropped" : 9,
+        "encoded" : 1
       }
     ],
     "preDecodeCount" : 0,
+    "preDecodeSkips" : 0,
     "preDecodeWaitMs" : 0,
+    "prefillTokensPerSecond" : 0,
     "seconds" : 1,
-    "sensorFps" : 24.020679883924366,
+    "sensorFps" : 23.984298918280572,
     "source" : "sensor",
-    "thermal" : 2,
+    "thermal" : 1,
     "tokensPerFrame" : 194,
-    "windowFrames" : 4
+    "windowFrames" : 36
   },
-  "startMs" : 355098547.33487499
+  "startMs" : 371467684.26008302
 }

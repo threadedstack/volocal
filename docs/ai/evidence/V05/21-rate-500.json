@@ -1,30 +1,30 @@
 {
   "cmd" : "frame_stats",
-  "endMs" : 355240342.727166,
-  "id" : "c179804805112832",
-  "launch" : "20261223-104320-b92b",
+  "endMs" : 371595908.94529098,
+  "id" : "c179806440820439",
+  "launch" : "20261223-151647-06ef",
   "ok" : true,
   "result" : {
     "active" : true,
-    "captured" : 16,
+    "captured" : 12,
     "capturedPerSec" : 2,
-    "contextTokens" : 4096,
+    "contextTokens" : 47872,
     "dropped" : 12,
-    "droppedPerSec" : 1.5,
-    "encoded" : 5,
-    "encodedPerSec" : 0.625,
-    "encodeMsMean" : 1848.4723806381226,
-    "encodeMsP50" : 1455.5909633636475,
-    "encodeMsP95" : 3222.6729393005371,
+    "droppedPerSec" : 2,
+    "encoded" : 0,
+    "encodedPerSec" : 0,
+    "encodeMsMean" : 0,
+    "encodeMsP50" : 0,
+    "encodeMsP95" : 0,
     "failed" : 0,
     "intervalMs" : 500,
     "lastTurnFrames" : 3,
-    "lastTurnPinMode" : "newestSwapped",
+    "lastTurnPinMode" : "fresh",
     "lastTurnPrefillTokens" : 829,
-    "lastTurnPrefixMode" : "checkpoint",
-    "lastTurnReused" : 611,
+    "lastTurnPrefixMode" : "full",
+    "lastTurnReused" : 0,
     "lastTurnTokens" : 582,
-    "lastTurnTtftMs" : 4325.2190351486206,
+    "lastTurnTtftMs" : 5467.7590131759644,
     "llmMode" : "localOnly",
     "perSecond" : [
       {
@@ -35,47 +35,39 @@
       {
         "captured" : 2,
         "dropped" : 2,
-        "encoded" : 1
-      },
-      {
-        "captured" : 2,
-        "dropped" : 1,
         "encoded" : 0
       },
       {
         "captured" : 2,
-        "dropped" : 1,
-        "encoded" : 1
-      },
-      {
-        "captured" : 2,
         "dropped" : 2,
-        "encoded" : 1
-      },
-      {
-        "captured" : 2,
-        "dropped" : 1,
         "encoded" : 0
       },
       {
         "captured" : 2,
-        "dropped" : 1,
-        "encoded" : 1
+        "dropped" : 2,
+        "encoded" : 0
       },
       {
         "captured" : 2,
         "dropped" : 2,
-        "encoded" : 1
+        "encoded" : 0
+      },
+      {
+        "captured" : 2,
+        "dropped" : 2,
+        "encoded" : 0
       }
     ],
-    "preDecodeCount" : 2,
-    "preDecodeWaitMs" : 3846.2029695510864,
-    "seconds" : 8,
-    "sensorFps" : 24.051791203382258,
+    "preDecodeCount" : 1,
+    "preDecodeSkips" : 0,
+    "preDecodeWaitMs" : 0,
+    "prefillTokensPerSecond" : 254.84280278029402,
+    "seconds" : 6,
+    "sensorFps" : 23.994327341678364,
     "source" : "sensor",
     "thermal" : 2,
     "tokensPerFrame" : 194,
     "windowFrames" : 20
   },
-  "startMs" : 355232323.95424998
+  "startMs" : 371589889.94129097
 }

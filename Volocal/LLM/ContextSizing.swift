@@ -11,7 +11,12 @@ enum ContextSizing {
     /// llama.cpp pads the context to a multiple of this.
     static let granularity = 256
 
-    /// What fits: the KV cache may use what is left of `fitsFraction` of the memory ceiling after everything else (the app, speech
+    /// The share of the memory ceiling the projected total (others + weights + fixed costs + KV) may reach. Below the 0.70 that
+    /// still counts as "fits": iOS starts sending memory warnings (which free the vision projector) well before the ceiling.
+    /// Measured on the iPhone 13 Pro Max: a 47872-token context (projected 0.70) drew a warning every ~40 s, 4096 tokens (0.57) none.
+    static let budgetFraction = 0.60
+
+    /// What fits: the KV cache may use what is left of `budgetFraction` of the memory ceiling after everything else (the app, speech
     /// models, `reserveBytes` for the vision projector, the weights and the fixed costs). A model without a KV cache (no attention
     /// layers) is limited by its trained length alone.
     static func automatic(geometry: ModelGeometry?, trained: Int, weightsBytes: UInt64, params: ContextInitParams, anchorMB: Double?,
@@ -22,7 +27,7 @@ enum ContextSizing {
         guard perToken > 0 else { return trained }
         let base = MemoryEstimator.estimate(geometry: g, weightsBytes: weightsBytes, params: params, anchorMB: anchorMB)
         let used = othersBytes + reserveBytes + base.totalBytes - base.kvBytes   // everything but the KV cache
-        let budget = UInt64(ModelFit.fitsFraction * Double(ceilingBytes))
+        let budget = UInt64(budgetFraction * Double(ceilingBytes))
         let room = budget > used ? Double(budget - used) : 0
         let fitting = Int(room / perToken) / granularity * granularity
         return max(min(trained, minimum), min(trained, fitting))
