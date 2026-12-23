@@ -628,7 +628,7 @@ actor LlamaContext {
         guard let context else { throw LlamaContextError.contextCreationFailed }
         storedDecision = nil
         forcedToken = nil
-        openerToken = opener.flatMap { Self.tokenize(vocab, $0, addSpecial: false).first }
+        openerTokens = opener.map { openerTokenSet($0) } ?? []
         generationID &+= 1
         let id = generationID
         cancelState.rearm()
@@ -1198,8 +1198,23 @@ actor LlamaContext {
 
     /// The first-position top choice read during the prefill (stub prefilled in the same batch); nil otherwise.
     private var storedDecision: (token: Int32, piece: String, pOpener: Double?)?
-    /// The first token of the call opener of this pass (its probability is the decision).
-    private var openerToken: llama_token?
+    /// The tokens that start the call opener of this pass: every token whose text begins with it (Llama 3's `{` is mostly written as `{"`),
+    /// plus the first token of its tokenization. The sum of their probabilities is the decision.
+    private var openerTokens: [llama_token] = []
+    private var openerSets: [String: [llama_token]] = [:]
+    private var openerToken: llama_token? { openerTokens.first }
+    private func openerTokenSet(_ opener: String) -> [llama_token] {
+        if let s = openerSets[opener] { return s }
+        var set: [llama_token] = Self.tokenize(vocab, opener, addSpecial: false).prefix(1).map { $0 }
+        if !opener.isEmpty {
+            let bytes = Array(opener.utf8)
+            for t in 0..<llama_vocab_n_tokens(vocab) where !set.contains(t) {
+                if let p = Self.pieceBytes(vocab, t, special: true).bytes, p.count >= bytes.count, p.starts(with: bytes) { set.append(t) }
+            }
+        }
+        openerSets[opener] = set
+        return set
+    }
     /// Top choice, and the model's own probability (softmax of the logits read there) of the call opener's first token.
     private func argmax(_ logits: UnsafeMutablePointer<Float>) -> (token: Int32, piece: String, pOpener: Double?)? {
         let n = Int(llama_vocab_n_tokens(vocab))
@@ -1208,7 +1223,7 @@ actor LlamaContext {
         vDSP_maxvi(logits, 1, &topValue, &bestIndex, vDSP_Length(n))
         let t = Int32(bestIndex)
         var p: Double?
-        if let o = openerToken, Int(o) < n {
+        if !openerTokens.isEmpty {
             var shifted = [Float](repeating: 0, count: n)
             var negTop = -topValue
             vDSP_vsadd(logits, 1, &negTop, &shifted, 1, vDSP_Length(n))
@@ -1216,7 +1231,7 @@ actor LlamaContext {
             vvexpf(&shifted, shifted, &count)
             var sum: Float = 0
             vDSP_sve(shifted, 1, &sum, vDSP_Length(n))
-            p = Double(shifted[Int(o)] / sum)
+            p = Double(openerTokens.reduce(Float(0)) { $0 + (Int($1) < n ? shifted[Int($1)] : 0) } / sum)
         }
         return (t, String(decoding: Self.pieceBytes(vocab, t, special: true).bytes ?? [], as: UTF8.self), p)
     }

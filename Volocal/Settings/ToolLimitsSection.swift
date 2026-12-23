@@ -40,6 +40,7 @@ private struct ToolLimitRow: View {
                 .focused($focused)
                 .onSubmit(commit)
                 .onChange(of: focused) { if !$0 { commit() } }
+                .onChange(of: text) { if let v = Double($0.trimmingCharacters(in: .whitespaces)), v > 0, v != limits.seconds(for: name) { limits.set(name, seconds: v) } }
                 .harnessControl(id: "tool.limit.\(name)", text: Binding(get: { text }, set: { text = $0; commit() }))
             Text("s").foregroundStyle(.secondary)
             if limits.isChanged(name) {

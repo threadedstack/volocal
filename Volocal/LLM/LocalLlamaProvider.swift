@@ -980,6 +980,14 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                     report.format = format.id
                 }
                 var firstDecision: (isCall: Bool, head: String, reprefill: Bool)?
+                var abandoned = false   // the re-prefill after a call was cancelled: nothing more is generated, the turn ends below as any cancelled one
+                // Without the stub in the prefill (the compact format), the grammar is armed first so the text written for the decision reaches it.
+                func armGrammar() async {
+                    guard let format, !tools.isEmpty else { return }
+                    let spec = await Task.detached { NativeToolCalling.grammarSpec(format: format, tools: tools) }.value
+                    if let spec { report.grammarArmed = await ctx.armToolGrammar(id: stats.id, spec) }
+                }
+                if mergedStub == nil { await armGrammar() }
                 if firstPosition, let format {
                     let d = await decideFirstPosition(ctx: ctx, id: stats.id, format: format, merged: mergedStub != nil, report: &report)
                     firstDecision = d
@@ -987,15 +995,10 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                         // A call: the stub is not part of this reply. Restore the checkpoint before it (the same mechanism a turn uses for
                         // its prefix) and prefill the rest of the prompt; the opener is then the model's own top choice.
                         stats = try await prefill(nil)
-                        lastPrefix = stats; turnPrefix = stats
-                        guard !stats.cancelled else { if seq == turnSeq { isGenerating = false }; return }
-                        _ = await ctx.topChoice(id: stats.id, force: true)
+                        if stats.cancelled { abandoned = true } else { _ = await ctx.topChoice(id: stats.id, force: true) }
                     }
                 }
-                if let format, !tools.isEmpty {
-                    let spec = await Task.detached { NativeToolCalling.grammarSpec(format: format, tools: tools) }.value
-                    if let spec { report.grammarArmed = await ctx.armToolGrammar(id: stats.id, spec) }
-                }
+                if mergedStub != nil, !abandoned { await armGrammar() }
                 var decoder = Utf8StreamDecoder()
                 var pipe = OutputPipeline(stops: stops, startInsideThink: ThinkFilter.promptEndsInsideThink(prompt))
                 /// Decoder text -> stop matcher -> think filter -> tool parser -> consumer. Returns true when a stop string hit.
@@ -1018,7 +1021,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                     }
                 }
                 var yielded = 0.0
-                while !Task.isCancelled, seq == turnSeq {
+                while !Task.isCancelled, seq == turnSeq, !abandoned {
                     if let speechYield { yielded += await speechYield() }
                     guard !Task.isCancelled, seq == turnSeq else { break }
                     guard let token = await ctx.completionLoop(id: stats.id) else { break }
