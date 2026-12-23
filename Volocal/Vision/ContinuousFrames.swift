@@ -227,7 +227,7 @@ final class ContinuousFrames {
         lastTurn = (frames.count, frames.count * tpf)
         turnOpen = true
         lastTakeAt = now
-        logger.info("[vision] turn frames=\(frames.count) tokens=\(frames.count * tpf) merging=\(merging)")
+        logger.info("[vision] turn frames=\(frames.count) tokens=\(frames.count * tpf) merging=\(merging) pin=\(pinMode.rawValue) pinned=\(pinned?.frames.count ?? 0) sameSince=\(pinned.map { $0.since == since } ?? false)")
         if !frames.isEmpty { holdUntil = now + 3 }
         return frames
     }
