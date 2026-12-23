@@ -30,9 +30,9 @@ enum MemoryBudget {
     /// `phys_footprint` once it stopped moving (freed pages of a released model are returned lazily, fresh Metal
     /// buffers settle after init): sampled every `intervalMs` until three consecutive reads differ by < 0.5 MB, at
     /// most `maxMs`. Makes before/after load deltas comparable.
-    static func settledFootprint(intervalMs: Int = 100, maxMs: Int = 2000) async -> UInt64 {
+    static func settledFootprint(intervalMs: Int = 100, maxMs: Int = 2000, stableReads: Int = 3) async -> UInt64 {
         var last = footprint(), stable = 0, waited = 0
-        while stable < 3, waited < maxMs {
+        while stable < stableReads, waited < maxMs {
             try? await Task.sleep(for: .milliseconds(intervalMs))
             waited += intervalMs
             let now = footprint()

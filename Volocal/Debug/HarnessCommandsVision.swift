@@ -92,7 +92,8 @@ enum HarnessCommandsVision {
             if (args["on"] as? Bool) == false {
                 await llm.unloadVision()
                 var o = state(llm, pipeline: pipeline)
-                o["settledFootprintMB"] = MemoryBudget.mb(await MemoryBudget.settledFootprint())
+                // Freed Metal buffers are returned to the system about a second after the free: wait out that plateau.
+                o["settledFootprintMB"] = MemoryBudget.mb(await MemoryBudget.settledFootprint(maxMs: 8000, stableReads: 20))
                 return o
             }
             guard let spec = args["path"] as? String else { throw HarnessError("vision_load needs path (projector GGUF)") }
