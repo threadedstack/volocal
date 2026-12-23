@@ -35,11 +35,6 @@ case "${1:-}" in
     # The reviewer's run on the rebased lane is the iPhone proof (user: phone only at review), so a
     # post-merge gate never takes the phone. Gate agents: report "proved at review" and stop.
     case "$me" in gate-*) echo "NO PHONE FOR GATES: the item was proved on the iPhone at review after rebase; nothing to run"; exit 3 ;; esac
-    # The phone goes only to the run that merges an item (user: phone only at review; never an hour without a
-    # merge). Builders develop in their Simulator (test-changed.sh --sim / validate-changed.sh --sim), commit,
-    # and hand off: the reviewer runs the iPhone proof once. Fix rounds after a reject are the same.
-    case "$me" in verify-*|audiofix*|final-*|z01*) ;; *)
-      echo "NO PHONE FOR BUILDERS: build and check in your Simulator (--sim), commit, and finish; the reviewer runs the single iPhone proof"; exit 4 ;; esac
     if [ "$(owner_of)" = "$me" ]; then touch "$LOCK/owner"; echo "LOCKED by $me (refreshed)"; exit 0; fi
     qedit qjoin "$me" "$$"
     trap 'qedit qleave "$me"' EXIT
