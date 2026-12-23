@@ -158,6 +158,9 @@ changed or deleted by compaction; each layer is written once from its sources an
   before the first verbatim turn, each stretch of time shown at its highest finished level (period, else day, else
   note), newest first until M is used, printed oldest first with dates. What does not fit is left out of the prompt
   and is still found by search (4.9).
+- An entry (note or summary) is used only when its `last_seq` is below the `seq` of the first verbatim turn. One
+  that reaches into the verbatim turns is skipped, and the time before the cut is shown from the entries of the
+  next lower level that end before it; a turn is therefore never in the prompt both verbatim and summarised.
 
 Prompt layout:
 
@@ -447,7 +450,7 @@ is started for that model and turns run as today.
 ### 4.9 Search
 
 One function, `TimelineSearch.search(query, from, to, limit, excluded ranges)`, used by recall (4.10) and the
-memory tool (4.11). Both exclude the live window and the notes and summaries the memory block is showing, so nothing
+memory tool (4.11). Both exclude the live window and the notes, summaries and facts the memory block is showing, so nothing
 appears in a prompt twice.
 
 - **Full text:** FTS5 over turns, notes, summaries and facts, ranked by BM25. The query is built in code from the
@@ -553,7 +556,7 @@ Working next to the other session:
   whole implementation.
 
 Each item ends with its check passing on the iPhone. On-device runs use injected text turns, `seed_history` to fill
-windows and a 48-token reply cap; scripts that cover several models run one model per invocation and record each
+windows (from T01 it writes its turns through the timeline path, so seeded messages have rows and `seq`) and a 48-token reply cap; scripts that cover several models run one model per invocation and record each
 model's pass and run time separately.
 
 ### T01 Timeline store and the saved conversation
@@ -572,7 +575,8 @@ model's pass and run time separately.
   the restored window; Reset chat, relaunch: the window is empty and the rows are still there; a barge-in reply is
   saved as interrupted; Erase memory through its control: tables empty; `sqlite_version` and FTS5 recorded.
 - **Acceptance:** all of the above on the iPhone; the script times the same five turns with saving switched off by a
-  harness flag and on, in one session: first token with saving on is not above off + 50 ms.
+  harness flag and on, eight turns each in one session: the median first token with saving on is not above the
+  median with it off + 50 ms.
 
 ### T02 Search: full text, embeddings, hybrid
 
@@ -653,13 +657,12 @@ model's pass and run time separately.
 - **Files:** new `LLM/ContextBudget.swift` (pure budget of 4.1, used here to size the side cells; the window still uses
   today's 600 tokens until C03), `LlamaContext` (second sequence or second context as C01 decided, W separate from `n_ctx`, per-sequence
   state, job stop flag, swap), `ContextInitParams` + `MemoryEstimator` (side cells, checkpoints in the fit check),
-  `LocalLlamaProvider` (job entry point, prewarm, build-and-swap with the token-id check), new
-  `Pipeline/IdleWork.swift`, `VoicePipeline` (break detection, final-exchange signal, stop triggers), `LLMRouter`
-  (exclusion with hedge warm-up), `ThermalGovernor` (Low Power Mode).
-- **Tests (sim):** budget arithmetic for every row of the 4.1 table and the side-cell size for each; scheduler with a
-  fake job: runs only in a break, one at a time, stops on each trigger, ignores
-  unconfirmed voice activity during playback, pauses on thermal and Low Power Mode, resumes with progress kept;
-  prewarm waits for a final reply; build restarts from the last matching point when history changes.
+  `LocalLlamaProvider` (job entry point, prewarm, build-and-swap with the token-id check), changed
+  `Pipeline/IdleWork.swift` (built in T02; here the engine jobs: prewarm, side read, side build), `VoicePipeline`
+  (final-exchange signal for the prewarm; break detection and stop triggers exist since T02), `LLMRouter`
+  (exclusion with hedge warm-up).
+- **Tests (sim):** budget arithmetic for every row of the 4.1 table and the side-cell size for each; an engine job stops on each trigger and resumes with
+  its progress kept; prewarm waits for a final reply; build restarts from the last matching point when history changes.
 - **On-device validation:** `validation/c02.sh` (serial-audio), on Qwen3.5, one plain-KV model and a thinking-mode
   model, at today's 600-token window (a build is started by the existing window move and by `compact_now`-style
   harness command `side_build`):
@@ -676,9 +679,12 @@ model's pass and run time separately.
 ### C03 Budget, scaled window, bounded read
 
 - **Files:** `LLMBackend.swift` (HistoryWindow takes its limit from `ContextBudget`), `PromptFitter.swift` (memory field, cut
-  order), `LocalLlamaProvider` (budget, window step built on the side and swapped, both bounded-read cases),
+  order), new `LLM/ContextAssembler.swift` (system block + window from the budget; trigger at 75% of H and the tail of the
+  compaction step; the memory block is empty until C04), `LocalLlamaProvider` (budget, window step built on the side
+  and swapped, both bounded-read cases),
   `VoicePipeline` (remove the 80-entry cap, retention rule), `RemoteOpenAIProvider` + remote settings (window
-  detection, bound), `ContextInitParams` (8192 step, think reserve), `BrainSettingsModel/View`, `SettingsStore`.
+  detection, bound), `ContextInitParams` (8192 step, think reserve), `BrainSettingsModel/View` + `SettingsStore` (context step and
+  compaction trigger; the memory room stays at its 20% default until C04 adds its setting with Auto-compact).
 - **Tests (sim):** window start under the new limit; tail size at each trigger setting; a 120-entry
   conversation stays complete at 4096 and 8192; image turn counted and protected; fitter cut order; remote request
   bounded by `W_remote`; reduced-prompt contents and size for both bounded-read cases, including the longest persona;
@@ -694,12 +700,14 @@ model's pass and run time separately.
 ### C04 Auto-compaction
 
 - **Files:** new `Memory/MemoryBlock.swift` (notes, summaries and facts read from the timeline store and rendered within M),
-  `LLM/ContextAssembler.swift`, `LLM/CompactionJob.swift` (prompt, parsing, checks; notes and facts saved to the store),
+  changed `LLM/ContextAssembler.swift` (the memory block joins the system block; a note and the turns it covers never
+  together), new `LLM/CompactionJob.swift` (prompt, parsing, checks; notes and facts saved to the store),
   `TimelineSearch` + the embedding job (notes and facts are indexed for full text and embedded; recall and the tool
-  exclude the notes and summaries the memory block is showing); `PromptComposer` (memory block before the mood
+  exclude the notes, summaries and facts the memory block is showing); `PromptComposer` (memory block before the mood
   instruction), `VoicePipeline`, `LLMRouter` / `RemoteOpenAIProvider` (memory block and note requests on the remote
-  path), `SettingsStore` + Brain settings (4.7), harness commands (`memory_state`, `compact_now`).
-- **Tests (sim):** assembler never shows a note with the turns it covers; trigger and tail; parser and every rejection
+  path), `SettingsStore` + Brain settings (Auto-compact and Memory room), harness commands (`memory_state`, `compact_now`).
+- **Tests (sim):** assembler never shows a note with the turns it covers; a compaction step waits for the notes of the turns it moves out (or
+  moves them out without when Auto-compact is off); parser and every rejection
   rule; facts cap; image and tool exchanges in the job input; notes and facts survive a restart and Reset chat;
   remote note request and its local fallback; a note is found by search; nothing the memory block shows is recalled.
 - **On-device validation:** `validation/c04.sh <model>` (serial-audio), for every catalog model at its default step,
@@ -729,7 +737,8 @@ model's pass and run time separately.
   their room and a later summary for the rest of that day; period boundaries for 2 weeks and 1 month from the first
   turn; catch-up order after an absence; raw input when it fits, notes otherwise; **the input of a job never
   contains a level 2 or 3 summary**; parts cut at note boundaries cover the span exactly once; a summary is written
-  once and never rewritten; raw turns and notes are untouched; the memory block shows each stretch once at its
+  once and never rewritten; a day or period summary, or a note, whose span reaches into the verbatim turns is not
+  shown and the part before the cut is shown from the entries that end before it; raw turns and notes are untouched; the memory block shows each stretch once at its
   highest level and stays within M; changing the period affects only periods not yet summarised; summaries are
   written with auto-compact off.
 - **On-device validation:** `validation/t05.sh <model>` (serial-audio), each catalog model and the remote path. The
