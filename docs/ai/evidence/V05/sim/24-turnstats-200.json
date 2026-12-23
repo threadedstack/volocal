@@ -1,28 +1,30 @@
 {
   "cmd" : "frame_stats",
-  "endMs" : 217401224.79558301,
-  "id" : "c179798886927032",
-  "launch" : "20261222-181943-5dea",
+  "endMs" : 217987230.200333,
+  "id" : "c179798945516692",
+  "launch" : "20261222-182337-2ced",
   "ok" : true,
   "result" : {
     "active" : true,
     "captured" : 5,
     "capturedPerSec" : 5,
-    "dropped" : 4,
-    "droppedPerSec" : 4,
-    "encoded" : 1,
-    "encodedPerSec" : 1,
-    "encodeMsP50" : 1665.8320426940918,
-    "encodeMsP95" : 1665.8320426940918,
+    "dropped" : 5,
+    "droppedPerSec" : 5,
+    "encoded" : 0,
+    "encodedPerSec" : 0,
+    "encodeMsP50" : 0,
+    "encodeMsP95" : 0,
     "failed" : 0,
     "intervalMs" : 200,
-    "lastTurnTtftMs" : 0,
+    "lastTurnFrames" : 15,
+    "lastTurnTokens" : 990,
+    "lastTurnTtftMs" : 173559.61906909943,
     "llmMode" : "localOnly",
     "perSecond" : [
       {
         "captured" : 5,
-        "dropped" : 4,
-        "encoded" : 1
+        "dropped" : 5,
+        "encoded" : 0
       }
     ],
     "seconds" : 1,
@@ -31,5 +33,5 @@
     "tokensPerFrame" : 66,
     "windowFrames" : 50
   },
-  "startMs" : 217400216.5835
+  "startMs" : 217986224.20441601
 }

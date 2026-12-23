@@ -76,6 +76,14 @@ ok=[x for x in rows if x["dropsPerSec"]==0]
 doc={"source":src,"rows":rows,"defaultIntervalMs":(min(ok,key=lambda x:x["intervalMs"])["intervalMs"] if ok else None)}
 json.dump(doc,open(f"{ev}/V05-rates.json","w"),indent=1)
 print("rates:",json.dumps(doc))
+if src=="sensor":
+    t="| interval ms | capture fps | encoded fps | drops/s | encode ms p50 | encode ms p95 | frames/turn | ttft ms |\n|---|---|---|---|---|---|---|---|\n"
+    t+="\n".join(f"| {x['intervalMs']} | {x['captureFps']} | {x['encodedFps']} | {x['dropsPerSec']} | {x['encodeMsP50']} | {x['encodeMsP95']} | {x['turnFrames']} | {x['ttftMs']} |" for x in rows)
+    t+=f"\n\nDefault interval: {doc['defaultIntervalMs']} ms."
+    import re
+    sp=open("docs/ai/initial-spec.md").read()
+    sp=re.sub(r"<!-- V05-rates:begin -->.*?<!-- V05-rates:end -->","<!-- V05-rates:begin -->\n"+t+"\n<!-- V05-rates:end -->",sp,flags=re.S)
+    open("docs/ai/initial-spec.md","w").write(sp)
 PY
 CHOSEN=$(python3 -I -c "import json;print(json.load(open('$EV/V05-rates.json'))['defaultIntervalMs'] or 1000)")
 
