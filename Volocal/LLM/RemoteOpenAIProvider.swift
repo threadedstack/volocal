@@ -177,14 +177,16 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     /// The conversation as sent: our composed system prompt (persona + mood instruction) first unless the
     /// caller already supplied one.
     /// `tools`: the tools offered with this request; a server model told only to begin with a mood tag answers a question about
-    /// what it sees from guesses, so `look`'s lead goes in front of the composed prompt (measured: `look` called 9 of 10 times
+    /// what it sees from guesses, so `look`'s lead goes in front of a prompt that carries the mood instruction (measured: `look` called 9 of 10 times
     /// for "what color is the thing I'm holding?" against 1 of 3 without it).
     func wireMessages(_ messages: [ChatMessage], tools: [ToolSpec] = []) -> [ChatMessage] {
         // Result images ride on a user message; then only the newest image set stays.
         let messages = ImageHistory.collapseOlder(Self.format.place(messages))   // only the newest image set is sent as images, same as the local model
         if messages.first?.role == .system { return messages }
-        let lead = tools.contains { $0.name == "look" } ? LookToolText.remoteLead + "\n\n" : ""
-        return [ChatMessage(role: .system, content: lead + systemPrompt())] + messages
+        let prompt = systemPrompt()
+        // Only against the mood rule: it is what makes the model write a tag instead of calling.
+        let lead = tools.contains { $0.name == "look" } && prompt.contains(MoodPrompt.instruction()) ? LookToolText.remoteLead + "\n\n" : ""
+        return [ChatMessage(role: .system, content: lead + prompt)] + messages
     }
 
     // MARK: Streaming
