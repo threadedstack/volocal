@@ -9,11 +9,17 @@ struct ConversationMessage: Identifiable {
     var rawText: String? = nil
     /// What the AI saw with this user turn (spec 4H): an on-request capture or the turn's camera frames.
     var images: [VisionImage] = []
+    /// Assistant tool step (spec 4I): the calls it made. Kept in history like any turn.
+    var toolCalls: [ToolCall] = []
+    /// `tool` entry: one call's result. Kept in history like any turn.
+    var toolResult: ToolResult? = nil
     let timestamp = Date()
 
     enum Role {
         case user
         case assistant
+        /// A tool result (spec 4I).
+        case tool
     }
 }
 

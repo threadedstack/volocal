@@ -40,7 +40,14 @@ protocol LLMBackend: AnyObject {
 /// Maps the UI/pipeline conversation to the backend's message type.
 extension Array where Element == ConversationMessage {
     var chatMessages: [ChatMessage] {
-        map { ChatMessage(role: $0.role == .user ? .user : .assistant, content: $0.rawText ?? $0.text, images: $0.images) }
+        map { m in
+            switch m.role {
+            case .user: return ChatMessage(role: .user, content: m.rawText ?? m.text, images: m.images)
+            case .assistant: return ChatMessage(role: .assistant, content: m.rawText ?? m.text, images: m.images, toolCalls: m.toolCalls)
+            case .tool: return ChatMessage(role: .tool, content: m.toolResult?.text ?? m.text, images: m.toolResult?.images ?? m.images,
+                                           toolCallID: m.toolResult?.callID)
+            }
+        }
     }
 }
 

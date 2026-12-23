@@ -200,6 +200,7 @@
 		DC9965DB05702AA4749AC9B5 /* SettingsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = C623C0A67514B47504437D43 /* SettingsTab.swift */; };
 		DF035133F58FCFF58CB0A274 /* VoiceSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 846B372A904D413959D54722 /* VoiceSettingsView.swift */; };
 		E114A3AA7A46E64522842B82 /* FaceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE5C54B8945692EA2150C09B /* FaceController.swift */; };
+		E150CB4FB4432782993BB476 /* ToolTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEC9FD77BA66FE7B9BDF5836 /* ToolTypes.swift */; };
 		E37DBE9194EEE81565686A30 /* HFSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50E2BF5E0D027ED6D2D4649E /* HFSearchView.swift */; };
 		E3D279E7690E83F7E5B16D6C /* LLMManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2315FEB668579CE9B2410109 /* LLMManager.swift */; };
 		E40EAE8EDE4C7A527D7E6349 /* HarnessCommandsSampling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 790B516230166AE909E612C1 /* HarnessCommandsSampling.swift */; };
@@ -427,6 +428,7 @@
 		CD55CD53C6E932FD238993AA /* MetricsOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricsOverlay.swift; sourceTree = "<group>"; };
 		CDDBA3FCBFBC0F1F1D878A42 /* ImageEncoding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageEncoding.swift; sourceTree = "<group>"; };
 		CE03A372F0434EA0AF663D64 /* RemoteOpenAIProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteOpenAIProvider.swift; sourceTree = "<group>"; };
+		CEC9FD77BA66FE7B9BDF5836 /* ToolTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolTypes.swift; sourceTree = "<group>"; };
 		CF03D9010A834C3A7A06C1CF /* UIActionRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIActionRegistry.swift; sourceTree = "<group>"; };
 		CF15EB69EE8B905AFA2C912E /* RobotFaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RobotFaceView.swift; sourceTree = "<group>"; };
 		CFB2ED61869F7E562A17B067 /* VLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VLog.swift; sourceTree = "<group>"; };
@@ -500,6 +502,14 @@
 				D01AEF04131229C5D054FF59 /* PromptComposer.swift */,
 			);
 			path = Persona;
+			sourceTree = "<group>";
+		};
+		01678BA7BD09C73753C0D7A2 /* Tools */ = {
+			isa = PBXGroup;
+			children = (
+				CEC9FD77BA66FE7B9BDF5836 /* ToolTypes.swift */,
+			);
+			path = Tools;
 			sourceTree = "<group>";
 		};
 		0E2568D678EC3CD9F996A932 /* Models */ = {
@@ -890,6 +900,7 @@
 				396D22277ED6D7F5740E4856 /* Resources */,
 				6EF4642A98B321460E45E642 /* Settings */,
 				44A62F45AE2820BA006736A6 /* STT */,
+				01678BA7BD09C73753C0D7A2 /* Tools */,
 				C61468C778D1F601D02541B1 /* TTS */,
 				6B6ACB7D71839B9C6A316A83 /* Vision */,
 			);
@@ -1296,6 +1307,7 @@
 				A44D64EECBCFED8969696094 /* ThermalGovernor.swift in Sources */,
 				6E7277A4A8D91109FEBD5F36 /* ThinkFilter.swift in Sources */,
 				71D0F739E2C368503A6E636A /* ThinkingPolicy.swift in Sources */,
+				E150CB4FB4432782993BB476 /* ToolTypes.swift in Sources */,
 				F3EC34F472CF749B37B85CCB /* TranscriptModel.swift in Sources */,
 				34CA6DC9A2CCF4EEBA8447EC /* TurnTracker.swift in Sources */,
 				1AF07105709E859A67161390 /* UIActionRegistry.swift in Sources */,

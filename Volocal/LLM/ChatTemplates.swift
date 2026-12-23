@@ -3,20 +3,26 @@ import Foundation
 private let logger = VLog.logger("tmpl")
 
 struct ChatMessage: Equatable, Codable, Sendable {
-    enum Role: String, Codable, Sendable { case system, user, assistant }
+    enum Role: String, Codable, Sendable { case system, user, assistant, tool }
     var role: Role
     var content: String
     /// Images attached to this message, in order (spec 4H); rendered as one media marker each before `content`.
     var images: [VisionImage] = []
+    /// Assistant step: the tool calls it made (spec 4I), rendered by the active `ToolFormat`.
+    var toolCalls: [ToolCall] = []
+    /// `tool` message: the call this result answers.
+    var toolCallID: String? = nil
 }
 
 extension ChatMessage {
-    private enum CodingKeys: String, CodingKey { case role, content, images }
+    private enum CodingKeys: String, CodingKey { case role, content, images, toolCalls, toolCallID }
     /// Lenient: messages encoded before images existed (fixtures, saved state) decode with no images.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.init(role: try c.decode(Role.self, forKey: .role), content: try c.decode(String.self, forKey: .content),
-                  images: try c.decodeIfPresent([VisionImage].self, forKey: .images) ?? [])
+                  images: try c.decodeIfPresent([VisionImage].self, forKey: .images) ?? [],
+                  toolCalls: try c.decodeIfPresent([ToolCall].self, forKey: .toolCalls) ?? [],
+                  toolCallID: try c.decodeIfPresent(String.self, forKey: .toolCallID))
     }
 }
 
@@ -187,7 +193,7 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
         var assistant: (head: String, tail: String)
         var generationPrefix: String
         func frame(_ r: ChatMessage.Role) -> (head: String, tail: String) {
-            switch r { case .system: return system; case .user: return user; case .assistant: return assistant }
+            switch r { case .system: return system; case .user, .tool: return user; case .assistant: return assistant }   // tool rows: sized as user until the V04 formats render them
         }
     }
 
@@ -225,7 +231,7 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
         case .mistral:
             switch role {
             case .system: return (bos, "\n\n")
-            case .user: return ("[INST] ", " [/INST]")
+            case .user, .tool: return ("[INST] ", " [/INST]")
             case .assistant: return ("", "</s>")
             }
         }
