@@ -1,7 +1,30 @@
 import Combine
 import Foundation
+import UIKit
 
 private let logger = VLog.logger("vision")
+
+/// What the continuous-frame loop needs from the local model (a fake in tests).
+@MainActor
+protocol FrameEncoder: AnyObject {
+    var isVisionLoaded: Bool { get }
+    var isGenerating: Bool { get }
+    /// The app is resigning active / backgrounded: no GPU work.
+    var isInactive: Bool { get }
+    var visionPath: String? { get }
+    /// Encodes `image`; `ms` and `tokens` are the encoder's own time and image tokens, 0 when it was already encoded.
+    func encodeFrame(_ image: VisionImage) async throws -> (ms: Double, tokens: Int)
+    func setVisionContinuous(_ on: Bool) async throws
+}
+
+extension LocalLlamaProvider: FrameEncoder {
+    func encodeFrame(_ image: VisionImage) async throws -> (ms: Double, tokens: Int) {
+        guard let v = vision else { throw VisionError.notLoaded }
+        let before = v.encodeCount
+        _ = try await v.encode(image)
+        return v.encodeCount > before ? (v.lastEncodeMs, v.lastEncodeTokens) : (0, 0)
+    }
+}
 
 /// Continuous camera mode (spec 4H "Continuous", V05). While `camera.mode == .continuous` the camera delivers a 256 px frame
 /// every `intervalMs`. Frames go into the 10 s `FrameWindow`; on the local paths each is also run through the vision
@@ -11,7 +34,7 @@ private let logger = VLog.logger("vision")
 /// encoded on the phone. Remote paths get each frame's JPEG made at capture, so a request is not delayed by it.
 @MainActor
 final class ContinuousFrames {
-    private let local: LocalLlamaProvider
+    private let local: FrameEncoder
     private let camera: CameraService
     private let llmMode: () -> LLMMode
     private let speechBusy: () -> Bool
@@ -26,13 +49,14 @@ final class ContinuousFrames {
     private var pending: VisionImage?
     private var loop: Task<Void, Never>?
     private var transition: Task<Void, Never>?
+    private var foreground = true
     private var generation = 0
     private var lastReplyEnd: TimeInterval = 0
     /// Set when a turn took its frames, until its generation starts: the encoder stays out of the way of the prefill.
     private var holdUntil: TimeInterval = 0
     private var cancellables = Set<AnyCancellable>()
 
-    init(local: LocalLlamaProvider, camera: CameraService? = nil, llmMode: @escaping () -> LLMMode, speechBusy: @escaping () -> Bool) {
+    init(local: FrameEncoder, camera: CameraService? = nil, llmMode: @escaping () -> LLMMode, speechBusy: @escaping () -> Bool) {
         self.local = local
         self.camera = camera ?? CameraService.shared
         self.llmMode = llmMode
@@ -41,6 +65,7 @@ final class ContinuousFrames {
 
     /// Follows Settings > Camera (mode, interval).
     func follow(_ store: SettingsStore) {
+        observeScene()
         apply(store.camera)
         store.$camera.removeDuplicates().sink { [weak self] in self?.apply($0) }.store(in: &cancellables)
     }
@@ -56,23 +81,45 @@ final class ContinuousFrames {
         pending = nil
         if !want { camera.stopFrames(); window.clear() }
         let interval = settings.intervalMs
+        // Transitions run one at a time: the previous one (a model reload may be in flight) is cancelled and awaited first.
+        let previous = transition
+        previous?.cancel()
         transition = Task { [weak self] in
-            guard let self else { return }
+            await previous?.value
+            guard let self, gen == self.generation else { return }
             // n_ctx follows the mode (a vision session in continuous mode needs 4096); the reload waits for idle.
             if want != wasActive, self.local.visionPath != nil {
                 do { try await self.local.setVisionContinuous(want) } catch { logger.error("[vision] n_ctx switch failed: \(error.localizedDescription)") }
             }
             guard gen == self.generation, want else { return }
             self.camera.onFrame = { [weak self] in self?.received($0) }
-            self.camera.startFrames(intervalMs: interval, maxSide: VisionImageSize.frame)
+            self.startDelivery()
             logger.info("[vision] continuous on intervalMs=\(interval) llm=\(self.llmMode().rawValue)")
         }
         if !want { logger.info("[vision] continuous off") }
     }
 
+    private func startDelivery() {
+        guard active, foreground else { return }
+        camera.startFrames(intervalMs: intervalMs, maxSide: VisionImageSize.frame)
+    }
+
+    /// Frames stop in the background (no camera, no Metal) and resume on return.
+    func setForeground(_ on: Bool) {
+        guard foreground != on else { return }
+        foreground = on
+        if on { if transition != nil { startDelivery() } } else { camera.stopFrames(); pending = nil }
+    }
+
+    private func observeScene() {
+        let nc = NotificationCenter.default
+        nc.publisher(for: UIApplication.didEnterBackgroundNotification).sink { [weak self] _ in self?.setForeground(false) }.store(in: &cancellables)
+        nc.publisher(for: UIApplication.willEnterForegroundNotification).sink { [weak self] _ in self?.setForeground(true) }.store(in: &cancellables)
+    }
+
     // MARK: Capture
 
-    private func received(_ image: VisionImage) {
+    func received(_ image: VisionImage) {
         guard active else { return }
         stats.captured()
         window.add(image)
@@ -95,7 +142,7 @@ final class ContinuousFrames {
     }
 
     private var canEncode: Bool {
-        guard local.isVisionLoaded, !local.isGenerating, !speechBusy() else { return false }
+        guard foreground, local.isVisionLoaded, !local.isInactive, !local.isGenerating, !speechBusy() else { return false }
         if holdUntil > 0 {
             if ProcessInfo.processInfo.systemUptime < holdUntil { return false }
             holdUntil = 0
@@ -106,12 +153,12 @@ final class ContinuousFrames {
     private func encodeLoop() async {
         while pending != nil, !Task.isCancelled {
             guard canEncode else { try? await Task.sleep(for: .milliseconds(SpeechPriority.pollMs)); continue }
-            guard let image = pending, let vision = local.vision else { pending = nil; continue }
+            guard let image = pending else { break }
             pending = nil
-            let before = vision.encodeCount
             do {
-                _ = try await vision.encode(image)
-                if vision.encodeCount > before { stats.encoded(ms: vision.lastEncodeMs); measuredTokens = vision.lastEncodeTokens } else { stats.encoded(ms: 0) }
+                let r = try await local.encodeFrame(image)
+                stats.encoded(ms: r.ms)
+                if r.tokens > 0 { measuredTokens = r.tokens }
                 window.markEncoded(image.id)
             } catch {
                 stats.failed()
@@ -142,5 +189,11 @@ final class ContinuousFrames {
     }
 
     /// The reply of the current turn ended (or was cut): the next turn's frames start here.
+    #if DEBUG
+    /// Tests: runs as if Settings > Camera were continuous, without a camera.
+    func activateForTests() { active = true }
+    var encodeLoopIdle: Bool { loop == nil }
+    #endif
+
     func replyEnded() { lastReplyEnd = ProcessInfo.processInfo.systemUptime }
 }

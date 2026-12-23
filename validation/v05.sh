@@ -28,8 +28,12 @@ PY
 # turn <name> <text> <reply file>: a full pipeline turn on the device; in the Simulator (no speech models) the same frames through the LLM (frame_turn).
 turn() {
   if [ $SIM = 1 ]; then $D cmd frame_turn "{\"text\":\"$2\",\"maxTokens\":40}" 400 > "$EV/$3.json" 2>&1 || { echo "FAIL turn $1"; fail=1; }
-  else c "$1" inject_transcript "{\"text\":\"$2\"}"
-    $D cmd wait_turn '{"timeout":300}' 320 > "$EV/$3.json" 2>&1 || { echo "FAIL turn $1"; fail=1; }; fi
+  else
+    local aiff; aiff="$(scripts/make-utterance.sh "$2" --gap-ms 300 --out "build/utterances/v05-$1.aiff")"
+    $D push "$aiff" "Documents/harness/$(basename "$aiff")" > /dev/null || { echo "FAIL push $1"; fail=1; }
+    c "$1" inject_audio "{\"path\":\"$(basename "$aiff")\"}" 120
+    $D cmd wait_turn '{"timeout":300}' 320 > "$EV/$3.json" 2>&1 || { echo "FAIL turn $1"; fail=1; }
+  fi
 }
 c() { local n="$1"; shift; $D cmd "$@" > "$EV/$n.json" 2>&1; }
 
@@ -64,7 +68,7 @@ for ms in 1000 500 200 100; do
   ck "$EV/24-turnstats-$ms.json" 'r["lastTurnFrames"]>=1 and r["lastTurnTtftMs"]>0' "interval $ms ms: turn carried frames, ttft recorded"
 done
 python3 -I - "$EV" "$SRC" <<'PY' || fail=1
-import json,sys
+import json,sys,re
 ev,src=sys.argv[1],sys.argv[2]
 rows=[]
 for ms in (1000,500,200,100):
@@ -72,18 +76,31 @@ for ms in (1000,500,200,100):
     t=json.load(open(f"{ev}/24-turnstats-{ms}.json")); t=t.get("result",t)
     rows.append({"intervalMs":ms,"captureFps":round(r["capturedPerSec"],2),"encodedFps":round(r["encodedPerSec"],2),"dropsPerSec":round(r["droppedPerSec"],2),
                  "encodeMsP50":round(r["encodeMsP50"]),"encodeMsP95":round(r["encodeMsP95"]),"turnFrames":t["lastTurnFrames"],"turnTokens":t.get("lastTurnTokens"),"ttftMs":round(t["lastTurnTtftMs"])})
-ok=[x for x in rows if x["dropsPerSec"]==0]
-doc={"source":src,"rows":rows,"defaultIntervalMs":(min(ok,key=lambda x:x["intervalMs"])["intervalMs"] if ok else None)}
+base=rows[0]["encodeMsP50"]
+bad=[]
+for x in rows:
+    # saturation: the encoder keeps up with min(what the sensor delivers, what one encode at the 1000 ms speed allows)
+    expect=min(x["captureFps"],1000.0/max(base,1))
+    if x["encodedFps"] < 0.7*expect: bad.append(f"{x['intervalMs']} ms: encoded {x['encodedFps']} fps < 0.7*{expect:.2f}")
+    if x["encodeMsP50"] > 2*base: bad.append(f"{x['intervalMs']} ms: encode p50 {x['encodeMsP50']} ms > 2x {base} ms (1000 ms interval)")
+nodrop=[x for x in rows if x["dropsPerSec"]==0]
+best=min(nodrop,key=lambda x:x["intervalMs"]) if nodrop else max(rows,key=lambda x:(x["encodedFps"],-x["dropsPerSec"]))
+doc={"source":src,"rows":rows,"defaultIntervalMs":best["intervalMs"],"defaultReason":"smallest interval with no drops" if nodrop else "no interval without drops: highest encoded fps","saturationFailures":bad}
 json.dump(doc,open(f"{ev}/V05-rates.json","w"),indent=1)
 print("rates:",json.dumps(doc))
+for b in bad: print("FAIL rate collapse:",b)
 if src=="sensor":
     t="| interval ms | capture fps | encoded fps | drops/s | encode ms p50 | encode ms p95 | frames/turn | ttft ms |\n|---|---|---|---|---|---|---|---|\n"
     t+="\n".join(f"| {x['intervalMs']} | {x['captureFps']} | {x['encodedFps']} | {x['dropsPerSec']} | {x['encodeMsP50']} | {x['encodeMsP95']} | {x['turnFrames']} | {x['ttftMs']} |" for x in rows)
-    t+=f"\n\nDefault interval: {doc['defaultIntervalMs']} ms."
-    import re
+    t+=f"\n\nDefault interval: {doc['defaultIntervalMs']} ms ({doc['defaultReason']})."
     sp=open("docs/ai/initial-spec.md").read()
     sp=re.sub(r"<!-- V05-rates:begin -->.*?<!-- V05-rates:end -->","<!-- V05-rates:begin -->\n"+t+"\n<!-- V05-rates:end -->",sp,flags=re.S)
+    sp=re.sub(r"(\(setting `intervalMs`, 50–5000, default )[^)]*\)",lambda m:m.group(1)+str(doc["defaultIntervalMs"])+" ms)",sp)
     open("docs/ai/initial-spec.md","w").write(sp)
+    st=open("Volocal/App/SettingsStore.swift").read()
+    st=re.sub(r"static let defaultIntervalMs = \d+",f"static let defaultIntervalMs = {doc['defaultIntervalMs']}",st)
+    open("Volocal/App/SettingsStore.swift","w").write(st)
+sys.exit(1 if bad else 0)
 PY
 CHOSEN=$(python3 -I -c "import json;print(json.load(open('$EV/V05-rates.json'))['defaultIntervalMs'] or 1000)")
 

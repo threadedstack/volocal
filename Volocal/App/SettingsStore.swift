@@ -113,8 +113,11 @@ struct FaceSettings: Codable, Equatable, Sendable {
 struct CameraSettings: Codable, Equatable, Sendable {
     var mode: CameraMode = .onRequest
     var position: CameraPosition = .front
+    /// The default frame interval: the smallest the default model sustains with no drops (measured by `validation/v05.sh` on
+    /// the iPhone, which rewrites this constant and the spec's table). One constant, used everywhere.
+    static let defaultIntervalMs = 500
     /// Milliseconds between continuous frames.
-    var intervalMs = 500
+    var intervalMs = CameraSettings.defaultIntervalMs
 
     static let intervalRange = 50...5000
 

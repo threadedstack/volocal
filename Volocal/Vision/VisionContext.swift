@@ -59,8 +59,14 @@ final class PromptChunks: @unchecked Sendable {
 /// `LlamaContext` actor (or its deinit) calls them, so they never interleave with a generation step and the main
 /// actor never waits on them. The lock below guards only the pointer / cache bookkeeping (never held across mtmd work).
 final class VisionContext: @unchecked Sendable {
-    /// Encoded images kept for pre-encoding (V05) and re-use across turns.
-    static let cacheLimit = 32
+    /// Encoded images kept for pre-encoding (V05) and re-use across turns. Sized so every frame of the 10 s window stays a
+    /// hit (`FrameWindow.maxFrames` = 120; a 256 px frame is ~64 tokens x 2048 floats = 0.5 MB on Qwen3.5 2B, ~60 MB for
+    /// the window), bounded to 80 MB of embeddings in total (a 512 px capture is ~2 MB); the oldest encoding goes first.
+    static let cacheMaxCount = 128
+    static let cacheMaxBytes = 80 * 1024 * 1024
+    static func newCache() -> BoundedCache<EncodedImage> {
+        BoundedCache(maxCount: cacheMaxCount, maxBytes: cacheMaxBytes) { $0.embd.count * MemoryLayout<Float>.size }
+    }
 
     let mmprojPath: String
     let marker: String
@@ -80,8 +86,7 @@ final class VisionContext: @unchecked Sendable {
     private let lock = NSLock()
     private var mtmd: OpaquePointer?
     private let nEmbd: Int
-    private var cache: [String: EncodedImage] = [:]
-    private var order: [String] = []
+    private var cache = VisionContext.newCache()
     private var sizes: [String: (tokens: Int, pos: Int)] = [:]
     private var sizeOrder: [String] = []
     private(set) var nonCausal = false
@@ -144,7 +149,7 @@ final class VisionContext: @unchecked Sendable {
         lock.lock()
         let ctx = mtmd
         mtmd = nil
-        cache = [:]; order = []; sizes = [:]
+        cache.removeAll(); sizes = [:]
         lock.unlock()
         if let ctx { mtmd_free(ctx); logger.info("[vision] freed") }
     }
@@ -223,6 +228,9 @@ final class VisionContext: @unchecked Sendable {
     // MARK: Encoding
 
     /// The encoded image for `id` when already encoded.
+    /// Encodings held, and their embedding bytes.
+    var cacheStats: (count: Int, bytes: Int) { lock.lock(); defer { lock.unlock() }; return (cache.count, cache.bytes) }
+
     func cached(_ id: String) -> EncodedImage? {
         lock.lock(); defer { lock.unlock() }
         return cache[id]
@@ -271,16 +279,14 @@ final class VisionContext: @unchecked Sendable {
         if firstEncodeFootprintDeltaMB == nil { firstEncodeFootprintDeltaMB = delta }
         logger.info("[vision] encode ms=\(String(format: "%.0f", ms)) tokens=\(nTokens) pos=\(nPos) footprint_delta_mb=\(delta)")
         lock.lock()
-        cache[id] = e
-        order.append(id)
-        while order.count > Self.cacheLimit { cache[order.removeFirst()] = nil }
+        cache.set(id, e)
         lock.unlock()
         return e
     }
 
     /// Drops every cached encoding (memory warning).
     func dropCache() {
-        lock.lock(); cache = [:]; order = []; lock.unlock()
+        lock.lock(); cache.removeAll(); lock.unlock()
     }
 
     // MARK: Decoding (callers hold the LlamaContext actor)
