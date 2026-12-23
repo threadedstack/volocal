@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# V05 on-device validation: continuous frames ("video"). (1) frame-rate test: intervals 1000/500/200/100 ms, 10 s each with the real sensor
+# V05 on-device validation: continuous frames ("video"). (1) frame-rate test: intervals 2000/1000/500/200/100 ms, 10 s each with the real sensor
 # while listening -> captured/encoded/dropped per second + encode ms, then one turn per interval -> frames delivered + ttft; the
 # smallest interval with no drops is the default written into the spec. (2) conversation: red then blue fixture frames, "what changed in
 # front of you?" -> frames >= 2 and a reply naming red and blue. (3) speech: one long reply spoken while capture runs -> inter-segment gap
@@ -78,7 +78,7 @@ if [ $SIM = 0 ]; then
   echo "warm-up: thermal state $t after $i x 10 s (2 = serious)" | tee -a "$EV/thermal.txt"
 fi
 # Per interval: the rate over 10 s, then one short turn (reset_chat first, so ttft does not grow with the conversation) from the full window.
-for ms in 1000 500 200 100; do
+for ms in 2000 1000 500 200 100; do
   c "20-set-$ms" camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$ms}" 240
   sleep 2
   c "21-rate-$ms" frame_stats '{"seconds":8}' 40
@@ -93,7 +93,7 @@ python3 -I - "$EV" "$SRC" <<'PY' || fail=1
 import json,sys,re
 ev,src=sys.argv[1],sys.argv[2]
 rows=[]
-for ms in (1000,500,200,100):
+for ms in (2000,1000,500,200,100):
     r=json.load(open(f"{ev}/21-rate-{ms}.json")); r=r.get("result",r)
     t=json.load(open(f"{ev}/24-turnstats-{ms}.json")); t=t.get("result",t)
     rows.append({"intervalMs":ms,"captureFps":round(r["capturedPerSec"],2),"encodedFps":round(r["encodedPerSec"],2),"dropsPerSec":round(r["droppedPerSec"],2),
