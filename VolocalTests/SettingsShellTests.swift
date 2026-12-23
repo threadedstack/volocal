@@ -5,7 +5,7 @@ import XCTest
 @MainActor
 final class SettingsShellTests: XCTestCase {
     func testTabsAreTheSettingsTabsInOrder() {
-        XCTAssertEqual(SettingsTab.allCases.map(\.rawValue), ["brain", "persona", "remote", "voice", "face", "camera"])
+        XCTAssertEqual(SettingsTab.allCases.map(\.rawValue), ["brain", "persona", "remote", "voice", "face", "camera", "memory"])
         XCTAssertEqual(SettingsTab(word: "Remote"), .remote)
         XCTAssertNil(SettingsTab(word: "nope"))
     }

@@ -132,6 +132,7 @@ struct VolocalApp: App {
                             LocalModelStore.shared.host = pipeline.llmManager
                             await personas.applyActive(switchModel: false)
                             // `LLMManager` writes and clears the `loading <id>` sentinel around the load itself.
+                            await pipeline.attachTimeline(.shared)
                             await pipeline.configure(llmModelPath: boot.path ?? modelManager.llmModelPath, trusted: boot.trusted)
                             if let err = pipeline.currentError, !pipeline.isReady { selector.recordBootFailure(id: modelID, reason: err) }
                             else if pipeline.isReady, boot.path != nil { settings.lastGoodModelID = modelID }
@@ -147,6 +148,10 @@ struct VolocalApp: App {
                         .onAppear { FaceController.shared.bind(pipeline: pipeline) }
                         .overlay { MetricsOverlay().environmentObject(metrics) }
                 }
+            }
+            .task {
+                // The saved conversation is put back as soon as the app is up, before any model has loaded.
+                if !isTestHost { await pipeline.attachTimeline(.shared) }
             }
             #if DEBUG
             .task {

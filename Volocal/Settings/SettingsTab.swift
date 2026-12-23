@@ -3,7 +3,7 @@ import Foundation
 /// The tabs of the settings drawer, in display order. `rawValue` is the harness id (`open_settings{tab}`,
 /// `state.ui.settingsTab`) and the suffix of the control id `settings.tab.<rawValue>`.
 enum SettingsTab: String, CaseIterable, Identifiable, Sendable {
-    case brain, persona, remote, voice, face, camera
+    case brain, persona, remote, voice, face, camera, memory
 
     var id: String { rawValue }
 
@@ -15,6 +15,7 @@ enum SettingsTab: String, CaseIterable, Identifiable, Sendable {
         case .voice: return "Voice"
         case .face: return "Face"
         case .camera: return "Camera"
+        case .memory: return "Memory"
         }
     }
 
@@ -26,6 +27,7 @@ enum SettingsTab: String, CaseIterable, Identifiable, Sendable {
         case .voice: return "waveform"
         case .face: return "face.smiling"
         case .camera: return "camera"
+        case .memory: return "clock.arrow.circlepath"
         }
     }
 
@@ -38,6 +40,7 @@ enum SettingsTab: String, CaseIterable, Identifiable, Sendable {
         case .voice: return "Speech-to-text, text-to-speech and barge-in."
         case .face: return "Mood, expression and overlay settings."
         case .camera: return "Camera mode, which camera, frame interval and permission."
+        case .memory: return "The saved conversation and Erase memory."
         }
     }
 
