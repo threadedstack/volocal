@@ -18,6 +18,7 @@ MMPROJ=mmproj-Qwen_Qwen3.5-2B-f16.gguf
 MMPROJ_SHA=044a0ea136cca70711ae16e23b24d754b44eab6f2462d187aee4d7c7a9503d36
 MMPROJ_LOCAL="${VOLOCAL_MMPROJ:-$HOME/.cache/volocal-mac/$MMPROJ}"
 MODEL=Qwen_Qwen3.5-2B-Q4_K_S.gguf
+PROJ_REL="hf/bartowski/Qwen_Qwen3.5-2B-GGUF/$MMPROJ"   # where V01's in-app download puts it
 fail() { echo "FAIL: $*" >&2; exit 1; }
 # expect <file> <python expr over r (= result)> <description>
 expect() { python3 -I - "$1" "$2" "$3" <<'PY' || fail "$3 ($2 in $1)"
@@ -41,7 +42,8 @@ fi
 
 # --- fixtures and projector (V01's download supplies the projector in the app; the check pushes it when absent)
 for f in red-circle stop-text blue-square; do $D put "VolocalTests/Resources/vision/$f.png" "Documents/harness/vision/$f.png" > /dev/null; done
-if ! $D cmd vision_load "{\"on\":true,\"path\":\"models/$MMPROJ\"}" 120 > "$EV/V02-load.json" 2>&1; then
+if ! $D cmd vision_load "{\"on\":true,\"path\":\"$PROJ_REL\"}" 120 > "$EV/V02-load.json" 2>&1; then
+  PROJ_REL="models/$MMPROJ"
   [ -f "$MMPROJ_LOCAL" ] || { curl -fL --retry 3 -o "$MMPROJ_LOCAL" "https://huggingface.co/bartowski/Qwen_Qwen3.5-2B-GGUF/resolve/main/$MMPROJ"; }
   [ "$(shasum -a 256 "$MMPROJ_LOCAL" | cut -d' ' -f1)" = "$MMPROJ_SHA" ] || fail "projector sha256 mismatch"
   $D put "$MMPROJ_LOCAL" "Documents/models/$MMPROJ" > /dev/null
@@ -51,7 +53,7 @@ fi
 # first-turn buffers and checkpoints are already resident and only the projector is measured.
 $D cmd llm_conversation '{"prompts":["Say hi."],"reuse":true,"maxTokens":8,"greedy":true}' 240 > "$EV/V02-warm.json"
 $D cmd vision_load '{"on":false}' > "$EV/V02-memory-before.json"
-$D cmd vision_load "{\"on\":true,\"path\":\"models/$MMPROJ\"}" 120 > "$EV/V02-load.json"
+$D cmd vision_load "{\"on\":true,\"path\":\"$PROJ_REL\"}" 120 > "$EV/V02-load.json"
 expect "$EV/V02-load.json" 'r["loaded"] and r["mrope"] and r["loadMs"]>0 and r["loadFootprintDeltaMB"]>0' "projector loaded after the LLM (mtmd, M-RoPE)"
 cp "$EV/V02-load.json" "$EV/V02-memory-loaded.json"
 
