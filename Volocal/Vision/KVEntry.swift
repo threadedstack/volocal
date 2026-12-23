@@ -102,7 +102,7 @@ enum ImageHistory {
         guard let newest = messages.lastIndex(where: { !$0.images.isEmpty }) else { return messages }
         var out = messages
         for i in 0..<newest where !out[i].images.isEmpty {
-            out[i].images = []
+            out[i].images = []; out[i].frameCount = 0
             out[i].content = out[i].content.isEmpty ? collapsedText : collapsedText + " " + out[i].content
         }
         return out
@@ -113,7 +113,7 @@ enum ImageHistory {
         messages.map { m in
             guard !m.images.isEmpty else { return m }
             var c = m
-            c.images = []
+            c.images = []; c.frameCount = 0
             c.content = c.content.isEmpty ? collapsedText : collapsedText + " " + c.content
             return c
         }

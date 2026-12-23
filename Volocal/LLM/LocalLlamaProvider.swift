@@ -483,12 +483,12 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
     }
 
-    /// n_ctx for a vision session: `max(the user's n_ctx, 4096)` for continuous frames, the user's own value
-    /// otherwise. Reloads the model at that size and re-attaches the projector; waits for any turn in flight to
-    /// finish first (never cancels one). V05 wires it to the camera mode.
     /// n_ctx actually loaded (below the request after a memory-warning cap).
     var contextTokens: Int { llamaContext?.contextSize ?? contextParams.nCtx }
 
+    /// n_ctx for a vision session: `max(the user's n_ctx, 4096)` for continuous frames, the user's own value
+    /// otherwise. Reloads the model at that size and re-attaches the projector; waits for any turn in flight to
+    /// finish first (never cancels one). V05 wires it to the camera mode.
     func setVisionContinuous(_ continuous: Bool) async throws {
         let user = contextParams.nCtx
         let want = continuous ? max(user, ContextInitParams.nCtx(forVisionContinuous: true)) : user

@@ -14,7 +14,7 @@ protocol FrameEncoder: AnyObject {
     var visionPath: String? { get }
     /// n_ctx of the loaded model (it can sit below the continuous-mode request after a memory warning).
     var contextTokens: Int { get }
-    /// Encodes `image`; `ms` and `tokens` are the encoder's own time and image tokens, 0 when it was already encoded.
+    /// Encodes `image`; `ms` is the encoder's own time (0 when it was already encoded), `tokens` the image's tokens either way.
     func encodeFrame(_ image: VisionImage) async throws -> (ms: Double, tokens: Int)
     func setVisionContinuous(_ on: Bool) async throws
 }
@@ -23,8 +23,8 @@ extension LocalLlamaProvider: FrameEncoder {
     func encodeFrame(_ image: VisionImage) async throws -> (ms: Double, tokens: Int) {
         guard let v = vision else { throw VisionError.notLoaded }
         let before = v.encodeCount
-        _ = try await v.encode(image)
-        return v.encodeCount > before ? (v.lastEncodeMs, v.lastEncodeTokens) : (0, 0)
+        let e = try await v.encode(image)
+        return (v.encodeCount > before ? v.lastEncodeMs : 0, e.nTokens)
     }
 }
 
@@ -40,7 +40,6 @@ final class ContinuousFrames {
     private let camera: CameraService
     private let llmMode: () -> LLMMode
     private let speechBusy: () -> Bool
-    private let thermal: () -> ProcessInfo.ThermalState
 
     private(set) var window = FrameWindow()
     private(set) var stats = FrameStats()
@@ -53,21 +52,22 @@ final class ContinuousFrames {
     private var loop: Task<Void, Never>?
     private var transition: Task<Void, Never>?
     private var foreground = true
+    private var position: CameraPosition?
     /// Whether the local context is the larger continuous-mode one, as last switched; `ready`: the current transition finished.
     private var ctxContinuous = false
     private var ready = false
     private var generation = 0
     private var lastReplyEnd: TimeInterval = 0
     private var lastTakeAt: TimeInterval = 0
+    /// Where the open turn's frames start (the previous reply's end when its first take happened).
+    private var turnSince: TimeInterval = 0
     /// A take happened and its reply has not completed.
     private var turnOpen = false
     /// Set when a turn took its frames, until its generation starts: the encoder stays out of the way of the prefill.
     private var holdUntil: TimeInterval = 0
     private var cancellables = Set<AnyCancellable>()
 
-    init(local: FrameEncoder, camera: CameraService? = nil, llmMode: @escaping () -> LLMMode, speechBusy: @escaping () -> Bool,
-         thermal: @escaping () -> ProcessInfo.ThermalState = { ProcessInfo.processInfo.thermalState }) {
-        self.thermal = thermal
+    init(local: FrameEncoder, camera: CameraService? = nil, llmMode: @escaping () -> LLMMode, speechBusy: @escaping () -> Bool) {
         self.local = local
         self.camera = camera ?? CameraService.shared
         self.llmMode = llmMode
@@ -82,6 +82,11 @@ final class ContinuousFrames {
     }
 
     func apply(_ settings: CameraSettings) {
+        if settings.position != position {
+            // Frames of the other camera are another scene: they never ride on a turn.
+            position = settings.position
+            window.clear(); pending = nil
+        }
         let want = settings.mode == .continuous
         guard want != active || (want && settings.intervalMs != intervalMs) else { return }
         active = want
@@ -100,7 +105,7 @@ final class ContinuousFrames {
             guard let self, gen == self.generation else { return }
             // n_ctx follows the mode (a vision session in continuous mode needs 4096); the reload waits for idle.
             // The decision is against the context actually loaded, so a superseded transition never skips a needed reload.
-            if want != self.ctxContinuous, self.local.visionPath != nil {
+            if want != self.ctxContinuous, self.local.visionPath != nil, self.llmMode() != .remoteOnly {
                 do { try await self.local.setVisionContinuous(want); self.ctxContinuous = want }
                 catch { logger.error("[vision] n_ctx switch failed: \(error.localizedDescription)") }
             }
@@ -174,11 +179,6 @@ final class ContinuousFrames {
                 stats.encoded(ms: r.ms)
                 if r.tokens > 0 { measuredTokens = r.tokens }
                 window.markEncoded(image.id)
-                // Back-to-back encodes drive the phone from nominal to serious in ~30 s (encodes then run 1.5-2x slower): at
-                // serious/critical the encoder rests as long as it ran (50% duty), so continuous mode cannot heat itself into a stall.
-                if r.ms > 0, thermal().rawValue >= ProcessInfo.ThermalState.serious.rawValue {
-                    try? await Task.sleep(for: .milliseconds(Int(r.ms)))
-                }
             } catch {
                 stats.failed()
                 logger.error("[vision] frame encode failed: \(error.localizedDescription)")
@@ -194,35 +194,43 @@ final class ContinuousFrames {
     }
     private var measuredTokens = 0
 
-    /// The frames the next user turn carries (continuous mode only): those since the previous reply ended, within
-    /// the image budget. Marks the encoder to stay out of the way until the turn's generation starts.
-    func takeTurnFrames() -> [VisionImage] {
+    /// The frames the next user turn carries (continuous mode only): those since the previous reply ended (at most the
+    /// last 10 s), within the image budget. `merging`: the user's words continue an interrupted turn whose message has not
+    /// been answered; the frames are then re-selected over the whole merged span and replace that message's frames, so the
+    /// budget is never spent twice. Marks the encoder to stay out of the way until the turn's generation starts.
+    func takeTurnFrames(merging: Bool = false) -> [VisionImage] {
         guard active else { return [] }
         if llmMode() != .remoteOnly, !local.isVisionLoaded, local.visionPath == nil { return [] }
+        let now = ProcessInfo.processInfo.systemUptime
+        let since = merging && turnOpen ? turnSince : max(lastReplyEnd, merging ? 0 : lastTakeAt)
         let tpf = tokensPerFrame
-        let frames = window.select(since: lastReplyEnd, tokensPerFrame: tpf, budget: FrameWindow.budget(contextTokens: local.contextTokens))
-        // A second take in the same turn (the user's words arrived in two pieces and the first reply was cut) finds nothing new;
-        // the merged message keeps the first take's frames, so the turn's record stays.
-        if !(frames.isEmpty && turnOpen && lastTurn != nil) { lastTurn = (frames.count, frames.count * tpf) }
+        // A remote-only turn is not bounded by the local context (frames are not decoded on the phone).
+        let budget = llmMode() == .remoteOnly ? FrameWindow.imageBudget : FrameWindow.budget(contextTokens: local.contextTokens)
+        let frames = window.select(since: since, tokensPerFrame: tpf, budget: budget)
+        if !(merging && turnOpen) { turnSince = since }
+        lastTurn = (frames.count, frames.count * tpf)
         turnOpen = true
-        lastTakeAt = ProcessInfo.processInfo.systemUptime
-        logger.info("[vision] turn frames=\(frames.count) tokens=\(frames.count * tpf)")
-        if !frames.isEmpty { holdUntil = ProcessInfo.processInfo.systemUptime + 3 }
+        lastTakeAt = now
+        logger.info("[vision] turn frames=\(frames.count) tokens=\(frames.count * tpf) merging=\(merging)")
+        if !frames.isEmpty { holdUntil = now + 3 }
         return frames
     }
 
-    /// The reply of the current turn ended (or was cut): the next turn's frames start here.
+    /// The conversation was cleared: nothing carries over to the next turn.
+    func reset() {
+        lastReplyEnd = 0; lastTakeAt = 0; turnSince = 0; turnOpen = false; lastTurn = nil; holdUntil = 0
+    }
+
+    /// The reply of the current turn ended (`interrupted`: cut short by the user's next words).
+    func replyEnded(interrupted: Bool = false) {
+        if interrupted { return }   // the cut turn stays open: its frames were taken at `turnSince`, the next take continues from there
+        lastReplyEnd = ProcessInfo.processInfo.systemUptime
+        turnOpen = false
+    }
+
     #if DEBUG
     /// Tests: runs as if Settings > Camera were continuous, without a camera.
     func activateForTests() { active = true }
     var encodeLoopIdle: Bool { loop == nil }
     #endif
-
-    /// A reply cut short by the user's next words (`interrupted`) ends nothing the model has not seen: the next take starts
-    /// from this turn's own take, so the frames of the cut reply's time still go out and the cut turn stays open.
-    func replyEnded(interrupted: Bool = false) {
-        if interrupted { lastReplyEnd = max(lastReplyEnd, lastTakeAt); return }
-        lastReplyEnd = ProcessInfo.processInfo.systemUptime
-        turnOpen = false
-    }
 }

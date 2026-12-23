@@ -246,11 +246,25 @@ final class VisionEngineTests: XCTestCase {
         XCTAssertTrue(ContextInitParams.nCtxSteps.contains(ContextInitParams.nCtx(forVisionContinuous: true)))
     }
 
-    func testSeveralImagesAreLabelledAsCameraFrames() {
+    func testOnlyCameraFramesAreLabelled() {
         let img = VisionImage(width: 1, height: 1, rgb: Data([1, 2, 3]))
-        let one = ChatTemplates.renderable(ChatMessage(role: .user, content: "hi", images: [img])).content
-        let three = ChatTemplates.renderable(ChatMessage(role: .user, content: "hi", images: [img, img, img])).content
+        let one = ChatTemplates.renderable(ChatMessage(role: .user, content: "hi", images: [img], frameCount: 1)).content
+        let attached = ChatTemplates.renderable(ChatMessage(role: .user, content: "hi", images: [img, img])).content
+        let three = ChatTemplates.renderable(ChatMessage(role: .user, content: "hi", images: [img, img, img], frameCount: 3)).content
+        let mixed = ChatTemplates.renderable(ChatMessage(role: .user, content: "hi", images: [img, img, img], frameCount: 2)).content
         XCTAssertEqual(one, MediaMarker.prefix(forImages: 1) + "hi")
+        XCTAssertEqual(attached, MediaMarker.prefix(forImages: 2) + "hi", "images the user attached are not frames")
         XCTAssertEqual(three, ChatTemplates.frameHint(3) + MediaMarker.prefix(forImages: 3) + "hi")
+        XCTAssertEqual(mixed, MediaMarker.prefix(forImages: 1) + ChatTemplates.frameHint(2) + MediaMarker.prefix(forImages: 2) + "hi", "the hint sits in front of the frames only")
+    }
+
+    func testFitterCountsTheFrameHint() {
+        let img = VisionImage(width: 1, height: 1, rgb: Data([1, 2, 3]))
+        func tokens(_ frames: Int) -> Int {
+            let m = ChatMessage(role: .user, content: "hi", images: Array(repeating: img, count: 3), frameCount: frames)
+            return ChatTemplates.chatml.fitInput(persona: "P", protectedSuffix: "", history: [m], thinking: .off, imageTokens: { _ in 10 }).turns[0].imageTokens
+        }
+        XCTAssertEqual(tokens(0), 30)
+        XCTAssertEqual(tokens(3), 30 + ChatTemplates.frameHintTokens)
     }
 }

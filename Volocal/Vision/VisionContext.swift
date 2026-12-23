@@ -233,10 +233,10 @@ final class VisionContext: @unchecked Sendable {
 
     // MARK: Encoding
 
-    /// The encoded image for `id` when already encoded.
     /// Encodings held, and their embedding bytes.
     var cacheStats: (count: Int, bytes: Int) { lock.lock(); defer { lock.unlock() }; return (cache.count, cache.bytes) }
 
+    /// The encoded image for `id` when already encoded.
     func cached(_ id: String) -> EncodedImage? {
         lock.lock(); defer { lock.unlock() }
         return cache[id]

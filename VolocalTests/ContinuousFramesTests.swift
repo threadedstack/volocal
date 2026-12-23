@@ -76,16 +76,54 @@ final class ContinuousFramesTests: XCTestCase {
         XCTAssertTrue(cf.takeTurnFrames().isEmpty, "frames before the previous reply's end are not sent again")
     }
 
-    func testInterruptedTurnKeepsItsRecordAndNextTakeStartsAtTheLastTake() async {
+    func testMergedTurnReselectsOverTheWholeSpan() async {
         let enc = FakeEncoder()
         let cf = make(enc)
         for _ in 0..<3 { cf.received(frame()); try? await Task.sleep(for: .milliseconds(30)) }
         XCTAssertEqual(cf.takeTurnFrames().count, 3)
-        cf.replyEnded(interrupted: true)       // the user's next words cut the reply
+        cf.replyEnded(interrupted: true)       // the user's next words cut the turn before any reply
+        cf.received(frame())
+        XCTAssertEqual(cf.takeTurnFrames(merging: true).count, 4, "the merged message gets the whole span, once")
+        XCTAssertEqual(cf.lastTurn?.frames, 4)
+    }
+
+    func testTurnAfterACutReplyGetsOnlyNewFrames() async {
+        let enc = FakeEncoder()
+        let cf = make(enc)
+        for _ in 0..<3 { cf.received(frame()); try? await Task.sleep(for: .milliseconds(30)) }
+        XCTAssertEqual(cf.takeTurnFrames().count, 3)
+        cf.replyEnded(interrupted: true)       // a reply was already in the history
         XCTAssertTrue(cf.takeTurnFrames().isEmpty)
-        XCTAssertEqual(cf.lastTurn?.frames, 3, "the same turn's record is not overwritten by the empty second take")
         cf.received(frame())
         XCTAssertEqual(cf.takeTurnFrames().count, 1, "frames captured after the cut turn's take are new")
+    }
+
+    func testResetForgetsThePreviousTurn() async {
+        let enc = FakeEncoder()
+        let cf = make(enc)
+        cf.received(frame())
+        _ = cf.takeTurnFrames(); cf.replyEnded()
+        cf.reset()
+        XCTAssertNil(cf.lastTurn)
+        XCTAssertEqual(cf.takeTurnFrames().count, 1, "after a reset the window is available again")
+    }
+
+    func testMergingAnInterruptedMessageReplacesItsFramesInsteadOfAddingThem() {
+        let a = frame(), b = frame(), c = frame()
+        var h: [ConversationMessage] = []
+        h.appendUserMessage("what", images: [a, b], frameCount: 2)
+        h.appendUserMessage("do you see", images: [a, b, c], frameCount: 3)
+        XCTAssertEqual(h.count, 1)
+        XCTAssertEqual(h[0].text, "what do you see")
+        XCTAssertEqual(h[0].images.map(\.id), [a.id, b.id, c.id], "the span's frames, each once")
+        XCTAssertEqual(h[0].frameCount, 3)
+        // an attached image survives, in front of the frames
+        let att = frame()
+        var g: [ConversationMessage] = []
+        g.appendUserMessage("look", images: [att, a], frameCount: 1)
+        g.appendUserMessage("here", images: [a, b], frameCount: 2)
+        XCTAssertEqual(g[0].images.map(\.id), [att.id, a.id, b.id])
+        XCTAssertEqual(g[0].frameCount, 2)
     }
 
     func testFrameBudgetFollowsTheLoadedContext() {

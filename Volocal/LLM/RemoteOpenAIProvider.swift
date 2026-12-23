@@ -168,7 +168,8 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
         }
         let urls = m.images.compactMap { $0.jpegDataURL() }
         guard !urls.isEmpty else { return ["role": m.role.rawValue, "content": m.content] }
-        var parts: [[String: Any]] = [["type": "text", "text": m.content]]
+        // The same label the local prompt gives a run of camera frames.
+        var parts: [[String: Any]] = [["type": "text", "text": ChatTemplates.frameHint(min(m.frameCount, urls.count)) + m.content]]
         for u in urls { parts.append(["type": "image_url", "image_url": ["url": u]]) }
         return ["role": m.role.rawValue, "content": parts]
     }

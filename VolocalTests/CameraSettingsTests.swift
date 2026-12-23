@@ -25,7 +25,7 @@ final class CameraSettingsTests: XCTestCase {
         let c = CameraSettings()
         XCTAssertEqual(c.mode, .onRequest)
         XCTAssertEqual(c.position, .front)
-        XCTAssertEqual(c.intervalMs, 200, "the default V05 measured on the iPhone")
+        XCTAssertEqual(c.intervalMs, CameraSettings.defaultIntervalMs)
         XCTAssertEqual(store().0.camera, c)
     }
 
@@ -33,11 +33,11 @@ final class CameraSettingsTests: XCTestCase {
         let (a, file) = store()
         try a.set(key: "camera.mode", value: "continuous")
         try a.set(key: "camera.position", value: "back")
-        try a.set(key: "camera.intervalMs", value: 200)
+        try a.set(key: "camera.intervalMs", value: 350)
         let (b, _) = store(at: file)
         XCTAssertEqual(b.camera.mode, .continuous)
         XCTAssertEqual(b.camera.position, .back)
-        XCTAssertEqual(b.camera.intervalMs, 200)
+        XCTAssertEqual(b.camera.intervalMs, 350)
     }
 
     func testSetKeysRejectBadValues() {

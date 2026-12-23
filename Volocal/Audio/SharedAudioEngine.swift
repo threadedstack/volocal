@@ -941,11 +941,13 @@ final class SharedAudioEngine: ObservableObject {
     private(set) var starvations = 0
     private(set) var sentencePauses = 0
     private(set) var worstPauseSeconds = 0.0
+    /// Every audible silence since `resetPlaybackStats()` (seconds), the dropouts and the between-sentence pauses.
+    private(set) var pauseSeconds: [Double] = []
     private var chunksThisSentence = 0
     private var pausedAt = 0.0
     /// The queue emptied while a sentence was still being synthesized (a dropout), not at the end of a reply.
     private var ranDryMidSpeech = false
-    func resetPlaybackStats() { starvations = 0; sentencePauses = 0; worstPauseSeconds = 0 }
+    func resetPlaybackStats() { starvations = 0; sentencePauses = 0; worstPauseSeconds = 0; pauseSeconds = [] }
 
     /// TTS reports how much of the sentence is still to come and how fast it is being synthesized
     /// (already divided by the playback rate and derated by the caller).
@@ -977,7 +979,10 @@ final class SharedAudioEngine: ObservableObject {
 
     private func resumeAfterHold() {
         rebuffering = false
-        if pausedAt > 0 { worstPauseSeconds = max(worstPauseSeconds, CFAbsoluteTimeGetCurrent() - pausedAt); pausedAt = 0 }
+        if pausedAt > 0 {
+            let d = CFAbsoluteTimeGetCurrent() - pausedAt
+            worstPauseSeconds = max(worstPauseSeconds, d); pauseSeconds.append(d); pausedAt = 0
+        }
         ensurePlayerPlaying()
     }
 

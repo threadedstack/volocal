@@ -54,7 +54,7 @@ extension Array where Element == ConversationMessage {
     var chatMessages: [ChatMessage] {
         map { m in
             switch m.role {
-            case .user: return ChatMessage(role: .user, content: m.rawText ?? m.text, images: m.images)
+            case .user: return ChatMessage(role: .user, content: m.rawText ?? m.text, images: m.images, frameCount: m.frameCount)
             case .assistant: return ChatMessage(role: .assistant, content: m.rawText ?? m.text, images: m.images, toolCalls: m.toolCalls)
             case .tool: return ChatMessage(role: .tool, content: m.toolResult?.text ?? m.text, images: m.toolResult?.images ?? m.images,
                                            toolCallID: m.toolResult?.callID)

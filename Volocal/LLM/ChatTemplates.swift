@@ -12,17 +12,20 @@ struct ChatMessage: Equatable, Codable, Sendable {
     var toolCalls: [ToolCall] = []
     /// `tool` message: the call this result answers.
     var toolCallID: String? = nil
+    /// How many of the LAST `images` are continuous camera frames (V05); they are introduced by `ChatTemplates.frameHint`.
+    var frameCount = 0
 }
 
 extension ChatMessage {
-    private enum CodingKeys: String, CodingKey { case role, content, images, toolCalls, toolCallID }
+    private enum CodingKeys: String, CodingKey { case role, content, images, toolCalls, toolCallID, frameCount }
     /// Lenient: messages encoded before images existed (fixtures, saved state) decode with no images.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.init(role: try c.decode(Role.self, forKey: .role), content: try c.decode(String.self, forKey: .content),
                   images: try c.decodeIfPresent([VisionImage].self, forKey: .images) ?? [],
                   toolCalls: try c.decodeIfPresent([ToolCall].self, forKey: .toolCalls) ?? [],
-                  toolCallID: try c.decodeIfPresent(String.self, forKey: .toolCallID))
+                  toolCallID: try c.decodeIfPresent(String.self, forKey: .toolCallID),
+                  frameCount: try c.decodeIfPresent(Int.self, forKey: .frameCount) ?? 0)
     }
 }
 
@@ -171,7 +174,7 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
         func turn(_ m: ChatMessage) -> PromptFitter.Turn {
             let f = probe?.frame(m.role) ?? frame(for: m.role)
             return .init(head: f.head, body: ChatTemplates.sanitize(m.content), tail: f.tail,
-                         imageTokens: m.images.reduce(0) { $0 + imageTokens($1) })
+                         imageTokens: m.images.reduce(0) { $0 + imageTokens($1) } + (m.frameCount > 1 ? ChatTemplates.frameHintTokens : 0))
         }
         let sys = probe?.frame(.system) ?? frame(for: .system)
         let kept = history.filter { $0.role != .system }
@@ -299,12 +302,16 @@ enum ChatTemplates {
     /// A message as the template renders it: one media marker per image in front of the (neutralised) text, as
     /// llama.cpp's `common/chat.cpp` does. The images themselves travel separately, in the same order.
     static func renderable(_ m: ChatMessage) -> ChatMessage {
-        ChatMessage(role: m.role, content: frameHint(m.images.count) + MediaMarker.prefix(forImages: m.images.count) + sanitize(m.content))
+        let frames = min(m.frameCount, m.images.count)
+        return ChatMessage(role: m.role, content: MediaMarker.prefix(forImages: m.images.count - frames) + frameHint(frames)
+                           + MediaMarker.prefix(forImages: frames) + sanitize(m.content))
     }
 
     /// Several images in one message are a run of camera frames (V05): without a word on what they are, the 2B model reads
     /// them as something the user is describing instead of what it sees.
     static func frameHint(_ n: Int) -> String { n > 1 ? "(your camera frames, oldest first, newest last) " : "" }
+    /// Tokens the hint takes (an upper bound), counted by the prompt fitter.
+    static let frameHintTokens = 16
 
     /// Neutralises control-token strings (`<|im_end|>`, `<start_of_turn>`, `<|eot_id|>`, `[INST]` ...) in
     /// untrusted text by inserting a zero-width joiner after the first character, so tokenizing with

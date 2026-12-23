@@ -269,6 +269,7 @@ final class VoicePipeline: ObservableObject {
             stopListening()
         }
         conversationHistory.removeAll()
+        continuousFrames.reset()
         llmManager.local.resetConversationState()
         reasoningSignals = 0; restartCount = 0; continueCount = 0; routeLog = []
         utteranceContext = nil
@@ -548,7 +549,9 @@ final class VoicePipeline: ObservableObject {
     private(set) lazy var continuousFrames = ContinuousFrames(
         local: llmManager.local,
         llmMode: { SettingsStore.shared.llm.mode },
-        speechBusy: { [unowned self] in self.llmShouldYieldToSpeech() })
+        // The encoder shares the GPU with synthesis: it stays out for the whole reply (thinking, speaking, until playback has
+        // drained), not just while a sentence plays, or its encodes land in the gaps between sentences and make pauses.
+        speechBusy: { [unowned self] in self.tracker.isTurnActive || self.llmShouldYieldToSpeech() })
 
     /// `fromASR`: a real end-of-utterance. The echo guard (R3-10) may drop it; injected text bypasses it.
     private func handleUtterance(_ rawText: String, fromASR: Bool = false) {
@@ -594,7 +597,9 @@ final class VoicePipeline: ObservableObject {
 
         // An interrupted turn leaves its user message dangling: merge instead of stacking user messages.
         // Images attached for this turn (harness `attach_image`; camera modes, V04/V05) ride on the user message.
-        conversationHistory.appendUserMessage(text, images: pendingImages + continuousFrames.takeTurnFrames())
+        let merging = conversationHistory.last?.role == .user
+        let frames = continuousFrames.takeTurnFrames(merging: merging)
+        conversationHistory.appendUserMessage(text, images: pendingImages + frames, frameCount: frames.count)
         pendingImages = []
         conversationHistory.releaseOlderImagePixels()
         currentTranscript = text

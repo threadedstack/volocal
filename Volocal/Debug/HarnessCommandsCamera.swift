@@ -100,7 +100,7 @@ enum HarnessCommandsCamera {
                 "encodedPerSec": Double(end.encoded - start.encoded) / Double(seconds),
                 "droppedPerSec": Double(end.dropped - start.dropped) / Double(seconds),
                 "perSecond": perSecond, "encodeMsP50": FrameStats.percentile(ms, 0.5), "encodeMsP95": FrameStats.percentile(ms, 0.95),
-                "tokensPerFrame": cf.tokensPerFrame, "windowFrames": cf.window.count, "lastTurnTtftMs": local.lastTTFTms,
+                "tokensPerFrame": cf.tokensPerFrame, "contextTokens": local.contextTokens, "thermal": ProcessInfo.processInfo.thermalState.rawValue, "windowFrames": cf.window.count, "lastTurnTtftMs": local.lastTTFTms,
                 "sensorFps": cam.framesPerSec, "source": cam.fixtureNames == nil ? "sensor" : "files",
             ]
             if let t = cf.lastTurn { d["lastTurnFrames"] = t.frames; d["lastTurnTokens"] = t.tokens }
