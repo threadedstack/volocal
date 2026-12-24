@@ -628,7 +628,7 @@ actor LlamaContext {
         guard let context else { throw LlamaContextError.contextCreationFailed }
         storedDecision = nil
         forcedToken = nil
-        openerTokens = opener.map { openerTokenSet($0) } ?? []
+        openerTokens = opener.flatMap { Self.tokenize(vocab, $0, addSpecial: false).first }.map { [$0] } ?? []
         generationID &+= 1
         let id = generationID
         cancelState.rearm()
@@ -1198,23 +1198,10 @@ actor LlamaContext {
 
     /// The first-position top choice read during the prefill (stub prefilled in the same batch); nil otherwise.
     private var storedDecision: (token: Int32, piece: String, pOpener: Double?)?
-    /// The tokens that start the call opener of this pass: every token whose text begins with it (Llama 3's `{` is mostly written as `{"`),
-    /// plus the first token of its tokenization. The sum of their probabilities is the decision.
+    /// The call opener's own token (the first token of its tokenization): its probability is the decision.
     private var openerTokens: [llama_token] = []
-    private var openerSets: [String: [llama_token]] = [:]
     private var openerToken: llama_token? { openerTokens.first }
-    private func openerTokenSet(_ opener: String) -> [llama_token] {
-        if let s = openerSets[opener] { return s }
-        var set: [llama_token] = Self.tokenize(vocab, opener, addSpecial: false).prefix(1).map { $0 }
-        if !opener.isEmpty {
-            let bytes = Array(opener.utf8)
-            for t in 0..<llama_vocab_n_tokens(vocab) where !set.contains(t) {
-                if let p = Self.pieceBytes(vocab, t, special: true).bytes, p.count >= bytes.count, p.starts(with: bytes) { set.append(t) }
-            }
-        }
-        openerSets[opener] = set
-        return set
-    }
+
     /// Top choice, and the model's own probability (softmax of the logits read there) of the call opener's first token.
     private func argmax(_ logits: UnsafeMutablePointer<Float>) -> (token: Int32, piece: String, pOpener: Double?)? {
         let n = Int(llama_vocab_n_tokens(vocab))
