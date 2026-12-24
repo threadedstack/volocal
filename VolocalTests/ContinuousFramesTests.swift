@@ -6,7 +6,6 @@ private final class FakeEncoder: FrameEncoder {
     var isVisionLoaded = true
     var isInactive = false
     var isGenerating = false
-    var isDecoding: Bool { isGenerating }
     var visionPath: String? = "mmproj.gguf"
     var contextTokens = 4096
     private(set) var encoded: [UUID] = []
@@ -44,18 +43,6 @@ final class ContinuousFramesTests: XCTestCase {
         XCTAssertEqual(cf.stats.counters.encoded, 1)
         XCTAssertTrue(cf.window.isEncoded(c.id))
         XCTAssertEqual(cf.tokensPerFrame, 64 + 2, "the measured tokens of the last encode (+2), not a constant")
-    }
-
-    func testEncoderWaitsForAStepInFlightAndNeverStarvesAfterIt() async {
-        let enc = FakeEncoder(); enc.isGenerating = true
-        let cf = make(enc)
-        let a = frame()
-        cf.received(a)
-        try? await Task.sleep(for: .milliseconds(150))
-        XCTAssertTrue(enc.encoded.isEmpty, "the GPU is busy with a decode step: the frame waits for it")
-        enc.isGenerating = false
-        await wait { enc.encoded.count == 1 }
-        XCTAssertEqual(enc.encoded, [a.id])
     }
 
     func testNoEncodeWhileInactive() async {

@@ -10,8 +10,6 @@ protocol FrameEncoder: AnyObject {
     var isVisionLoaded: Bool { get }
     /// The app is resigning active / backgrounded: no GPU work.
     var isInactive: Bool { get }
-    /// A decode is running on the model (a reply, or a rolling step): the GPU is busy with it.
-    var isDecoding: Bool { get }
     var visionPath: String? { get }
     /// n_ctx of the loaded model (the frames of a turn are limited to what it holds).
     var contextTokens: Int { get }
@@ -20,7 +18,6 @@ protocol FrameEncoder: AnyObject {
 }
 
 extension LocalLlamaProvider: FrameEncoder {
-    var isDecoding: Bool { isGenerating || warming }
     func encodeFrame(_ image: VisionImage) async throws -> (ms: Double, tokens: Int) {
         guard let v = vision else { throw VisionError.notLoaded }
         let before = v.encodeCount
@@ -50,8 +47,6 @@ final class ContinuousFrames {
     private(set) var intervalMs = 0
 
     private var pending: VisionImage?
-    /// A frame is being encoded right now (a rolling decode step does not start meanwhile).
-    private(set) var encoding = false
     private var loop: Task<Void, Never>?
     private var transition: Task<Void, Never>?
     private var foreground = true
@@ -156,10 +151,7 @@ final class ContinuousFrames {
     }
 
     private var canEncode: Bool {
-        // The encoder and a decode step take turns on the GPU: run together each takes about three times as long and the two sets of
-        // compute buffers together made the system send memory warnings (which free the projector and every checkpoint). A roll step
-        // is one frame (about 1 s), so the encoder waits at most that long, and a roll step never starts while a frame is encoding.
-        guard foreground, local.isVisionLoaded, !local.isInactive, !local.isDecoding, !speechBusy() else { return false }
+        guard foreground, local.isVisionLoaded, !local.isInactive, !speechBusy() else { return false }
         return true
     }
 
@@ -168,16 +160,13 @@ final class ContinuousFrames {
             guard canEncode else { try? await Task.sleep(for: .milliseconds(SpeechPriority.pollMs)); continue }
             guard let image = pending else { break }
             pending = nil
-            encoding = true
             do {
                 let r = try await local.encodeFrame(image)
-                encoding = false
                 stats.encoded(ms: r.ms)
                 if r.tokens > 0 { measuredTokens = r.tokens }
                 window.markEncoded(image.id)
                 onFrameEncoded?()
             } catch {
-                encoding = false
                 stats.failed()
                 logger.error("[vision] frame encode failed: \(error.localizedDescription)")
             }
