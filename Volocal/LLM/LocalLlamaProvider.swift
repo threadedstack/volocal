@@ -732,7 +732,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         guard !isGenerating, !warming, llamaContext != nil, prefixReuseEnabled, !isInactive, !isBackgrounded else { return false }
         warming = true
         preDecodeCount += 1
-        let s = startStream(messages: messages, params: params, prefix: nil, prefillOnly: true)
+        let s = startStream(messages: messages, params: params, tools: [], prefix: nil, prefillOnly: true)
         warmWaiter = Task { @MainActor [weak self] in
             do { for try await _ in s {} } catch {}
             self?.warming = false
