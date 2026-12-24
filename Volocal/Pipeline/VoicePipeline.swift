@@ -254,6 +254,7 @@ final class VoicePipeline: ObservableObject {
         sttManager.sharedAudio = sharedAudio
         ttsManager.sharedAudio = sharedAudio
         ttsManager.isLLMBusy = { [weak self] in self?.llmManager.local.isGenerating ?? false }
+        llmManager.local.releaseVisionAfterPrefill = { [weak self] in self?.continuousFrames.active == true && SettingsStore.shared.llm.mode == .localOnly }
         llmManager.local.speechYield = { [weak self] in
             guard let self else { return 0 }
             return await SpeechPriority.waitWhileBehind { self.llmShouldYieldToSpeech() }
@@ -1204,7 +1205,6 @@ final class VoicePipeline: ObservableObject {
         guard myRevision == turnRevision, speakingTask == nil, !segmentQueue.isEmpty else { return }
         let seg = segmentQueue.removeFirst()
         guard tracker.segmentStarted(revision: myRevision) else { return }
-        if continuousFrames.active, SettingsStore.shared.llm.mode == .localOnly { llmManager.local.releaseVisionForSpeech() }
         let epoch = speech.playbackEpoch
         speakingTask = Task {
             let alive: @MainActor () -> Bool = { [unowned self] in if Task.isCancelled { return false }; return myRevision == self.turnRevision }

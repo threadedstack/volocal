@@ -168,7 +168,16 @@ The AI can see through the iPhone camera, with the local model or the remote LLM
 * **Image sizes:** an on-request image is downscaled to a longest side of 512 px (up to ~256 image tokens on Qwen3.5: 16 px patches, 2x2 merge); a continuous frame to 256 px (up to ~64 tokens; fewer for 4:3 and 16:9). The embedding cache holds the whole 10 s window (60 frames x 64 tokens x n_embd x 4 bytes, sized from the frame size) and the JPEG cache (remote) the window's JPEGs.
 * **Continuous frame-rate table (V05, measured by `validation/v05.sh` on the iPhone, default model, real sensor, 10 s per interval while listening):** the default `intervalMs` is the smallest interval with no drops. The block below is pasted from `docs/ai/evidence/V05/V05-rates.json` after a passing device run.
 <!-- V05-rates:begin -->
-(measured with 256 px frames by the next passing `validation/v05.sh` run)
+| interval ms | capture fps | encoded fps | drops/s | encode ms p50 | encode ms p95 | frames/turn | ttft ms |
+|---|---|---|---|---|---|---|---|
+| 5000 | 0.17 | 0.17 | 0 | 131 | 131 | 2 | 2483 |
+| 2000 | 0.5 | 0.5 | 0 | 137 | 141 | 4 | 185 |
+| 1000 | 1 | 1 | 0 | 133 | 140 | 7 | 238 |
+| 500 | 2 | 0.17 | 1.67 | 1840 | 1840 | 2 | 866 |
+| 200 | 5 | 0.17 | 4.67 | 1947 | 1947 | 2 | 849 |
+| 100 | 10 | 0.17 | 9.67 | 1803 | 1803 | 2 | 847 |
+
+Default interval: 1000 ms (smallest interval with no drops).
 <!-- V05-rates:end -->
 * **Context:** only the newest image set (the latest on-request image, or the latest turn's frames) stays in the prompt as images; older image turns become the text `(camera image)`. `PromptFitter` counts image tokens; the newest image set is protected like the newest user turn; older history is dropped first.
 * **Vision models (PocketPal port):** a model can see when it has a paired projector (`mmproj` GGUF).
