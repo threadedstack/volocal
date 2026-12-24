@@ -211,7 +211,7 @@ expect "$EV/51-state-saved.json" 'r["personaUI"]["saveError"] is None and r["per
 c 52-compose-after-ui-save.json compose_prompt '{}'
 expect "$EV/52-compose-after-ui-save.json" '"lighthouse" in r["persona"] and r["endsWithInstruction"]' "UI-edited prompt is the active persona prompt, instruction last"
 $D shot S03-editor >/dev/null && cp build/evidence/S03-editor.png "$EV/S03-editor.png" || true
-BIG2=$(python3 -c 'print("This persona prompt is far too long for the context window. " * 400)')
+BIG2=$(python3 -I -c "import sys; print('This persona prompt is far too long for the context window. ' * (int(sys.argv[1]) // 16 + 50))" "$NCTX")   # over 25% of the loaded n_ctx
 python3 -I - "$BIG2" > "$EV/53-big-args.json" <<'PY'
 import json,sys
 print(json.dumps({"id":"persona.prompt","text":sys.argv[1]}))
