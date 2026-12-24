@@ -90,6 +90,31 @@ private final class CaptureEngine: NSObject, AVCaptureVideoDataOutputSampleBuffe
         session.automaticallyConfiguresApplicationAudioSession = false
     }
 
+    /// Sensor frames per second the session delivers: only as many as the consumers read (an on-request picture is the newest frame,
+    /// a continuous frame is taken every interval). The sensor at its full rate keeps the ISP and the pixel-format conversion busy and
+    /// slows the speech and the language model sharing the SoC.
+    func setFrameRate(_ fps: Int) {
+        queue.async { [self] in
+            targetFPS = fps
+            applyFrameRate()
+        }
+    }
+    private var targetFPS = CaptureEngine.onRequestFPS
+    static let onRequestFPS = 5
+
+    /// Runs on `queue`.
+    private func applyFrameRate() {
+        guard let device = (session.inputs.first as? AVCaptureDeviceInput)?.device else { return }
+        let ranges = device.activeFormat.videoSupportedFrameRateRanges
+        guard let lo = ranges.map(\.minFrameRate).min(), let hi = ranges.map(\.maxFrameRate).max() else { return }
+        let fps = min(max(Double(targetFPS), lo), hi)
+        guard (try? device.lockForConfiguration()) != nil else { return }
+        let d = CMTime(value: 1, timescale: CMTimeScale(fps.rounded()))
+        device.activeVideoMinFrameDuration = d
+        device.activeVideoMaxFrameDuration = d
+        device.unlockForConfiguration()
+    }
+
     /// Starts (`run`) or stops the session; (re)points it at `position`. Calls `done(error)` on the session queue.
     func apply(run: Bool, position wanted: AVCaptureDevice.Position, done: @escaping @Sendable (String?) -> Void) {
         queue.async { [self] in
@@ -130,6 +155,7 @@ private final class CaptureEngine: NSObject, AVCaptureVideoDataOutputSampleBuffe
             configured = true
         }
         position = wanted
+        applyFrameRate()
         return nil
     }
 
@@ -385,6 +411,7 @@ final class CameraService: ObservableObject {
     /// delivery are skipped). Replaces a running delivery. Does not start the camera: the mode does.
     func startFrames(intervalMs: Int, maxSide: Int) {
         stopFrames()
+        engine.setFrameRate(min(30, max(CaptureEngine.onRequestFPS, 1000 / max(1, intervalMs))))
         let interval = UInt64(max(10, intervalMs)) * 1_000_000
         deliveredSequence = engine.slot.currentSequence
         frameTask = Task { @MainActor [weak self] in
@@ -415,6 +442,7 @@ final class CameraService: ObservableObject {
     func stopFrames() {
         guard frameTask != nil else { return }
         frameTask?.cancel(); frameTask = nil
+        engine.setFrameRate(CaptureEngine.onRequestFPS)
         logger.info("[camera] frames stop")
     }
 
