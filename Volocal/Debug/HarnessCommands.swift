@@ -583,9 +583,11 @@ enum HarnessCommands {
             }
             return out
         }
-        // last_remote_body: the newest remote chat request exactly as sent (image data URLs shortened).
-        h.register("last_remote_body") { _ in
+        // last_remote_body {raw?}: the newest remote chat request exactly as sent (image data URLs shortened unless raw).
+        h.register("last_remote_body") { args in
             guard let d = pipeline.llmManager.remoteIfBuilt?.debugLastRequestBody, var s = String(data: d, encoding: .utf8) else { throw HarnessError("no remote request yet") }
+            // `raw: true`: the images in full (saved off the device by the profiling script).
+            if (args["raw"] as? Bool) == true { return ["body": s] }
             if let re = try? NSRegularExpression(pattern: "data:image/[a-z]+;base64,[A-Za-z0-9+/=]+") { s = re.stringByReplacingMatches(in: s, range: NSRange(s.startIndex..., in: s), withTemplate: "data:image/jpeg;base64,IMG") }
             return ["body": s]
         }
