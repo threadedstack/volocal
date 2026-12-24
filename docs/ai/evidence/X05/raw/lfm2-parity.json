@@ -1,126 +1,126 @@
 {
   "cmd" : "llm_parity",
-  "endMs" : 383814485.86912501,
-  "id" : "c17980766206857",
-  "launch" : "20261223-183839-b60a",
+  "endMs" : 384637402.66987503,
+  "id" : "c179807744820369",
+  "launch" : "20261223-185136-24c0",
   "ok" : true,
   "result" : {
-    "arch" : "llama",
+    "arch" : "lfm2",
     "diffs" : [
 
     ],
     "equal" : true,
     "fullPrefill" : {
-      "arch" : "llama",
+      "arch" : "lfm2",
       "checkpointMB" : 0,
-      "footprintMB" : 2145.5,
-      "recurrent" : false,
+      "footprintMB" : 1783.9000000000001,
+      "recurrent" : true,
       "reuse" : false,
-      "snapshots" : 0,
-      "supportsPrefixReuse" : true,
+      "snapshots" : 3,
+      "supportsPrefixReuse" : false,
       "turns" : [
         {
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 9.9497499999999999,
+          "prefillMs" : 4.7740419999999997,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
-          "reply" : "[mood: warm] I say hello in a friendly, cheerful tone, \"Hello Sam, it's nice to meet you.\"",
+          "reply" : "[mood:proud] I'm glad you're here, Sam!",
           "reused" : 0,
-          "thermal" : 3,
-          "thermalLabel" : "critical",
-          "total" : 242,
-          "ttftMs" : 604.26008701324463
+          "thermal" : 2,
+          "thermalLabel" : "serious",
+          "total" : 237,
+          "ttftMs" : 562.72900104522705
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
           "mode" : "full",
-          "prefillMs" : 928.91283299999998,
+          "prefillMs" : 603.73337500000002,
           "prompt" : "What is a good name for a pet goldfish?",
-          "reason" : "max",
-          "reply" : "[mood: shy] I think a fitting name for a pet goldfish could be Finley, a simple yet elegant name that suits",
+          "reason" : "eog",
+          "reply" : "[mood:curious] A fun name could be \"Finley\" or \"Bubbles\"—what do you think?",
           "reused" : 0,
-          "thermal" : 3,
-          "thermalLabel" : "critical",
-          "total" : 289,
-          "ttftMs" : 1477.9360294342041
+          "thermal" : 2,
+          "thermalLabel" : "serious",
+          "total" : 273,
+          "ttftMs" : 724.10905361175537
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
           "mode" : "full",
-          "prefillMs" : 1494.7211669999999,
+          "prefillMs" : 956.46445800000004,
           "prompt" : "Tell me one fun fact about the moon.",
-          "reason" : "max",
-          "reply" : "[mood: excited] The moon is actually moving away from Earth at a rate of about 1.5 inches per year, which",
+          "reason" : "eog",
+          "reply" : "[mood:amazed] Did you know the moon has no atmosphere, so it reflects sunlight beautifully?",
           "reused" : 0,
-          "thermal" : 3,
-          "thermalLabel" : "critical",
-          "total" : 335,
-          "ttftMs" : 1947.7849006652832
+          "thermal" : 2,
+          "thermalLabel" : "serious",
+          "total" : 319,
+          "ttftMs" : 1393.497109413147
         }
       ]
     },
     "modes" : [
       "full",
-      "seq_rm",
-      "seq_rm"
+      "checkpoint",
+      "checkpoint"
     ],
     "withReuse" : {
-      "arch" : "llama",
-      "checkpointMB" : 0,
-      "footprintMB" : 2143.3000000000002,
-      "recurrent" : false,
+      "arch" : "lfm2",
+      "checkpointMB" : 6.3660964965820312,
+      "footprintMB" : 1783.3,
+      "recurrent" : true,
       "reuse" : true,
-      "snapshots" : 0,
-      "supportsPrefixReuse" : true,
+      "snapshots" : 3,
+      "supportsPrefixReuse" : false,
       "turns" : [
         {
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 5.5855420000000002,
+          "prefillMs" : 630.678042,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
-          "reply" : "[mood: warm] I say hello in a friendly, cheerful tone, \"Hello Sam, it's nice to meet you.\"",
+          "reply" : "[mood:proud] I'm glad you're here, Sam!",
           "reused" : 0,
-          "thermal" : 3,
-          "thermalLabel" : "critical",
-          "total" : 242,
-          "ttftMs" : 491.12808704376221
+          "thermal" : 2,
+          "thermalLabel" : "serious",
+          "total" : 237,
+          "ttftMs" : 725.55696964263916
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
-          "mode" : "seq_rm",
-          "prefillMs" : 3.1941670000000002,
+          "mode" : "checkpoint",
+          "prefillMs" : 129.08379199999999,
           "prompt" : "What is a good name for a pet goldfish?",
-          "reason" : "max",
-          "reply" : "[mood: shy] I think a fitting name for a pet goldfish could be Finley, a simple yet elegant name that suits",
-          "reused" : 265,
-          "thermal" : 3,
-          "thermalLabel" : "critical",
-          "total" : 289,
-          "ttftMs" : 101.94206237792969
+          "reason" : "eog",
+          "reply" : "[mood:curious] A fun name could be \"Finley\" or \"Bubbles\"—what do you think?",
+          "reused" : 215,
+          "thermal" : 2,
+          "thermalLabel" : "serious",
+          "total" : 273,
+          "ttftMs" : 232.19704627990723
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
-          "mode" : "seq_rm",
-          "prefillMs" : 7.7470840000000001,
+          "mode" : "checkpoint",
+          "prefillMs" : 129.87966700000001,
           "prompt" : "Tell me one fun fact about the moon.",
-          "reason" : "max",
-          "reply" : "[mood: excited] The moon is actually moving away from Earth at a rate of about 1.5 inches per year, which",
-          "reused" : 313,
-          "thermal" : 3,
-          "thermalLabel" : "critical",
-          "total" : 335,
-          "ttftMs" : 111.63604259490967
+          "reason" : "eog",
+          "reply" : "[mood:amazed] Did you know the moon has no atmosphere, so it reflects sunlight beautifully?",
+          "reused" : 253,
+          "thermal" : 2,
+          "thermalLabel" : "serious",
+          "total" : 319,
+          "ttftMs" : 240.36693572998047
         }
       ]
     }
   },
-  "startMs" : 383801412.33899999
+  "startMs" : 384628804.84712499
 }
