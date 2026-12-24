@@ -1,118 +1,57 @@
-265967028.1 20261222-095748-c29c INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-f16.gguf size=2006573568 part=0
-265967094.0 20261222-095748-c29c INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-f16.gguf need_mb=2304 free_mb=50477 part=0 ok
-265967467.5 20261222-095748-c29c INFO [dl] start bytes=2006573568
-265971834.0 20261222-095748-c29c INFO [dl] cancel id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-f16.gguf bytes=85192701 keepPartial=true
-265974287.5 20261222-095748-c29c INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-f16.gguf size=2006573568 part=85192701
-265974340.9 20261222-095748-c29c INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-f16.gguf need_mb=2215 free_mb=50086 part=85192701 ok
-265975157.0 20261222-095748-c29c INFO [dl] resume from=85192701 etag=ok
-265976600.5 20261222-095748-c29c INFO [dl] cancel id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-f16.gguf bytes=113124748 keepPartial=false
-282964754.4 20261222-144256-302d INFO [dl] queued id=acme/tiny-GGUF/tiny-Q4.gguf size=3145732 part=0
-282964756.7 20261222-144256-302d INFO [dl] preflight id=acme/tiny-GGUF/tiny-Q4.gguf need_mb=203 free_mb=9536 part=0 ok
-282964794.5 20261222-144256-302d INFO [dl] start bytes=3145732
-282964798.8 20261222-144256-302d ERROR [dl] verify failed id=acme/tiny-GGUF/tiny-Q4.gguf error=hashMismatch; part removed
-282964848.2 20261222-144256-302d INFO [dl] queued id=acme/tiny-GGUF/tiny-Q4.gguf size=3145732 part=0
-282964848.9 20261222-144256-302d INFO [dl] preflight id=acme/tiny-GGUF/tiny-Q4.gguf need_mb=203 free_mb=9536 part=0 ok
-282964851.6 20261222-144256-302d INFO [dl] start bytes=3145732
-282964854.8 20261222-144256-302d WARN [dl] transfer failed id=acme/tiny-GGUF/tiny-Q4.gguf error=network part=1572866
-282964854.9 20261222-144256-302d INFO [dl] transient network error: The network connection was lost.; retry 1 from part=1572866
-282965226.9 20261222-144256-302d INFO [dl] cancel id=acme/tiny-GGUF/tiny-Q4.gguf queued keepPartial=false
-282965320.5 20261222-144256-302d INFO [dl] queued id=acme/tiny-GGUF/tiny-Q4.gguf size=3145732 part=0
-282965322.1 20261222-144256-302d INFO [dl] preflight id=acme/tiny-GGUF/tiny-Q4.gguf need_mb=203 free_mb=9536 part=0 ok
-282965324.6 20261222-144256-302d WARN [dl] transfer failed id=acme/tiny-GGUF/tiny-Q4.gguf error=html part=0
-282965372.5 20261222-144256-302d INFO [dl] queued id=acme/tiny-GGUF/tiny-Q4.gguf size=3145732 part=0
-282965373.7 20261222-144256-302d INFO [dl] preflight id=acme/tiny-GGUF/tiny-Q4.gguf need_mb=203 free_mb=9536 part=0 ok
-282965375.5 20261222-144256-302d INFO [dl] start bytes=3145732
-282965427.1 20261222-144256-302d INFO [dl] app active: auto-resume
-282965427.1 20261222-144256-302d INFO [dl] pause id=acme/tiny-GGUF/tiny-Q4.gguf reason=inactive
-282965427.4 20261222-144256-302d INFO [dl] pause overtaken by active: resuming id=acme/tiny-GGUF/tiny-Q4.gguf bytes=589824
-282965427.8 20261222-144256-302d INFO [dl] preflight id=acme/tiny-GGUF/tiny-Q4.gguf need_mb=202 free_mb=9536 part=589824 ok
-282965431.2 20261222-144256-302d INFO [dl] resume from=589824 etag=ok
-282965672.3 20261222-144256-302d INFO [dl] verify gguf=ok size=ok sha256=ok id=acme/tiny-GGUF/tiny-Q4.gguf
-282965672.4 20261222-144256-302d INFO [dl] done ms=244 bytes=3145732 resumed_from=589824 mbps=10.0 cpu_pct=11
-282965763.6 20261222-144256-302d INFO [dl] queued id=acme/tiny-GGUF/tiny-Q4.gguf size=3145732 part=0
-282965765.0 20261222-144256-302d INFO [dl] preflight id=acme/tiny-GGUF/tiny-Q4.gguf need_mb=203 free_mb=9536 part=0 ok
-282965767.4 20261222-144256-302d INFO [dl] start bytes=3145732
-282965769.5 20261222-144256-302d INFO [dl] transient network error: The network connection was lost.; retry 1 from part=1258292
-282965769.5 20261222-144256-302d WARN [dl] transfer failed id=acme/tiny-GGUF/tiny-Q4.gguf error=network part=1258292
-282965780.9 20261222-144256-302d INFO [dl] preflight id=acme/tiny-GGUF/tiny-Q4.gguf need_mb=201 free_mb=9536 part=1258292 ok
-282965783.3 20261222-144256-302d INFO [dl] resume from=1258292 etag=ok
-282965786.3 20261222-144256-302d INFO [dl] done ms=5 bytes=3145732 resumed_from=1258292 mbps=339.5 cpu_pct=121
-282965786.3 20261222-144256-302d INFO [dl] verify gguf=ok size=ok sha256=ok id=acme/tiny-GGUF/tiny-Q4.gguf
-282965840.9 20261222-144256-302d INFO [dl] migrate legacy.gguf -> hf/acme/legacy-GGUF/legacy.gguf bytes=3145732
-282965889.5 20261222-144256-302d INFO [dl] queued id=acme/tiny-GGUF/tiny-Q4.gguf size=3145732 part=0
-282965890.3 20261222-144256-302d ERROR [dl] refuse id=acme/tiny-GGUF/tiny-Q4.gguf: no sha256
-282965938.6 20261222-144256-302d INFO [dl] queued id=acme/tiny-GGUF/tiny-Q4.gguf size=3145732 part=0
-282965939.9 20261222-144256-302d INFO [dl] preflight id=acme/tiny-GGUF/tiny-Q4.gguf need_mb=203 free_mb=9536 part=0 ok
-282965941.6 20261222-144256-302d INFO [dl] start bytes=3145732
-282966003.9 20261222-144256-302d INFO [dl] pause id=acme/tiny-GGUF/tiny-Q4.gguf reason=inactive
-282966004.5 20261222-144256-302d INFO [dl] paused id=acme/tiny-GGUF/tiny-Q4.gguf bytes=262144
-282966026.1 20261222-144256-302d INFO [dl] app active: auto-resume
-282966027.1 20261222-144256-302d INFO [dl] preflight id=acme/tiny-GGUF/tiny-Q4.gguf need_mb=203 free_mb=9536 part=262144 ok
-282966030.9 20261222-144256-302d INFO [dl] resume from=262144 etag=ok
-282966036.2 20261222-144256-302d INFO [dl] done ms=9 bytes=3145732 resumed_from=262144 mbps=304.9 cpu_pct=126
-282966036.2 20261222-144256-302d INFO [dl] verify gguf=ok size=ok sha256=ok id=acme/tiny-GGUF/tiny-Q4.gguf
-282966089.3 20261222-144256-302d INFO [dl] queued id=acme/tiny-GGUF/tiny-Q4.gguf size=3145732 part=0
-282966090.5 20261222-144256-302d WARN [dl] preflight id=acme/tiny-GGUF/tiny-Q4.gguf need_mb=203 free_mb=100 -> diskFull (part kept)
-282966093.2 20261222-144256-302d INFO [dl] queued id=acme/tiny-GGUF/tiny-Q4.gguf size=3145732 part=3144732
-282966094.3 20261222-144256-302d INFO [dl] preflight id=acme/tiny-GGUF/tiny-Q4.gguf need_mb=200 free_mb=250 part=3144732 ok
-282966097.3 20261222-144256-302d INFO [dl] resume from=3144732 etag=ok
-282966098.7 20261222-144256-302d INFO [dl] done ms=4 bytes=3145732 resumed_from=3144732 mbps=0.2 cpu_pct=107
-282966098.7 20261222-144256-302d INFO [dl] verify gguf=ok size=ok sha256=ok id=acme/tiny-GGUF/tiny-Q4.gguf
-282966147.9 20261222-144256-302d INFO [dl] relaunch resume id=acme/tiny-GGUF/tiny-Q4.gguf
-282966148.0 20261222-144256-302d INFO [dl] queued id=acme/tiny-GGUF/tiny-Q4.gguf size=3145732 part=0
-282966149.3 20261222-144256-302d INFO [dl] preflight id=acme/tiny-GGUF/tiny-Q4.gguf need_mb=203 free_mb=9536 part=0 ok
-282966151.3 20261222-144256-302d INFO [dl] start bytes=3145732
-282966155.9 20261222-144256-302d INFO [dl] done ms=6 bytes=3145732 resumed_from=0 mbps=459.1 cpu_pct=114
-282966155.9 20261222-144256-302d INFO [dl] verify gguf=ok size=ok sha256=ok id=acme/tiny-GGUF/tiny-Q4.gguf
-282966205.0 20261222-144256-302d INFO [dl] queued id=acme/tiny-GGUF/tiny-Q4.gguf size=3145732 part=0
-282966206.2 20261222-144256-302d INFO [dl] preflight id=acme/tiny-GGUF/tiny-Q4.gguf need_mb=203 free_mb=9536 part=0 skipped
-282966208.2 20261222-144256-302d INFO [dl] start bytes=3145732
-282966209.9 20261222-144256-302d WARN [dl] reserve stop free_mb=10 reserve_mb=64
-282966210.4 20261222-144256-302d WARN [dl] transfer failed id=acme/tiny-GGUF/tiny-Q4.gguf error=diskFull part=1315261
-282966211.4 20261222-144256-302d INFO [dl] queued id=acme/tiny-GGUF/tiny-Q4.gguf size=3145732 part=1315261
-282966212.5 20261222-144256-302d INFO [dl] preflight id=acme/tiny-GGUF/tiny-Q4.gguf need_mb=201 free_mb=9536 part=1315261 ok
-282966214.7 20261222-144256-302d INFO [dl] resume from=1315261 etag=ok
-282966217.3 20261222-144256-302d INFO [dl] done ms=4 bytes=3145732 resumed_from=1315261 mbps=369.6 cpu_pct=126
-282966217.3 20261222-144256-302d INFO [dl] verify gguf=ok size=ok sha256=ok id=acme/tiny-GGUF/tiny-Q4.gguf
-282966266.3 20261222-144256-302d INFO [dl] queued id=acme/tiny-GGUF/tiny-Q4.gguf size=3145732 part=0
-282966267.5 20261222-144256-302d INFO [dl] preflight id=acme/tiny-GGUF/tiny-Q4.gguf need_mb=203 free_mb=9536 part=0 ok
-282966269.3 20261222-144256-302d INFO [dl] start bytes=3145732
-282966271.4 20261222-144256-302d INFO [dl] transient network error: The network connection was lost.; retry 1 from part=1396973
-282966271.4 20261222-144256-302d WARN [dl] transfer failed id=acme/tiny-GGUF/tiny-Q4.gguf error=network part=1396973
-282966282.7 20261222-144256-302d INFO [dl] preflight id=acme/tiny-GGUF/tiny-Q4.gguf need_mb=201 free_mb=9536 part=1396973 ok
-282966285.0 20261222-144256-302d INFO [dl] resume from=0 etag=mismatch (server sent 200, restarting from zero; had 1396973)
-282966288.9 20261222-144256-302d INFO [dl] done ms=6 bytes=3145732 resumed_from=0 mbps=487.1 cpu_pct=120
-282966288.9 20261222-144256-302d INFO [dl] verify gguf=ok size=ok sha256=ok id=acme/tiny-GGUF/tiny-Q4.gguf
-282966340.6 20261222-144256-302d INFO [dl] queued id=acme/tiny-GGUF/tiny-Q4.gguf size=3150732 part=0
-282966341.9 20261222-144256-302d INFO [dl] preflight id=acme/tiny-GGUF/tiny-Q4.gguf need_mb=203 free_mb=9536 part=0 ok
-282966344.0 20261222-144256-302d INFO [dl] start bytes=3145732
-282966344.3 20261222-144256-302d WARN [dl] transfer failed id=acme/tiny-GGUF/tiny-Q4.gguf error=sizeMismatch part=0
-283867638.9 20261222-145804-3e61 INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=0
-283867682.6 20261222-145804-3e61 INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=1045 free_mb=59713 part=0 ok
-283868119.2 20261222-145804-3e61 INFO [dl] start bytes=806058240
-283880567.0 20261222-145804-3e61 INFO [dl] cancel id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf bytes=284864237 keepPartial=true
-284241301.8 20261222-145804-3e61 INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=284864237
-284241364.9 20261222-145804-3e61 INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=746 free_mb=1382 part=284864237 ok
-284242048.6 20261222-145804-3e61 INFO [dl] resume from=284864237 etag=ok
-284242893.7 20261222-145804-3e61 WARN [dl] write failed: The file couldn’t be saved because there isn’t enough space. -> diskFull
-284242896.5 20261222-145804-3e61 WARN [dl] transfer failed id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf error=diskFull part=298495725
-284245456.4 20261222-145804-3e61 INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=298495725
-284245501.0 20261222-145804-3e61 INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=732 free_mb=1373 part=298495725 skipped
-284245984.6 20261222-145804-3e61 INFO [dl] resume from=298495725 etag=ok
-284246398.9 20261222-145804-3e61 WARN [dl] write failed: The file couldn’t be saved because there isn’t enough space. -> diskFull
-284246403.1 20261222-145804-3e61 WARN [dl] transfer failed id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf error=diskFull part=301641453
-284260331.8 20261222-145804-3e61 INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=301641453
-284260395.6 20261222-145804-3e61 INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=729 free_mb=59456 part=301641453 ok
-284261038.5 20261222-145804-3e61 INFO [dl] resume from=301641453 etag=ok
-284268133.0 20261222-145804-3e61 INFO [dl] pause id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf reason=inactive
-284268153.4 20261222-145804-3e61 INFO [dl] paused id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf bytes=455125397
-284274014.8 20261222-145804-3e61 INFO [dl] app active: auto-resume
-284274042.1 20261222-145804-3e61 INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=568 free_mb=59456 part=455125397 ok
-284274754.0 20261222-145804-3e61 INFO [dl] resume from=455125397 etag=ok
-284282357.6 20261222-150502-fc47 INFO [dl] relaunch resume id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf
-284282359.4 20261222-150502-fc47 INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=612936085
-284282658.5 20261222-150502-fc47 INFO [dl] app active: auto-resume
-284282688.2 20261222-150502-fc47 INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=402 free_mb=59066 part=612936085 ok
-284283700.5 20261222-150502-fc47 INFO [dl] resume from=612936085 etag=ok
-284292344.1 20261222-150502-fc47 INFO [dl] done ms=9652 bytes=806058240 resumed_from=612936085 mbps=19.1 cpu_pct=47
-284292344.1 20261222-150502-fc47 INFO [dl] verify gguf=ok size=ok sha256=ok id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf
+395533651.5 20261223-215737-eedd INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-f16.gguf size=2006573568 part=0
+395533718.0 20261223-215737-eedd INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-f16.gguf need_mb=2304 free_mb=48774 part=0 ok
+395534096.2 20261223-215737-eedd INFO [dl] start bytes=2006573568
+395538594.0 20261223-215737-eedd INFO [dl] cancel id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-f16.gguf bytes=95371468 keepPartial=true
+395541659.8 20261223-215737-eedd INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-f16.gguf size=2006573568 part=95371468
+395541715.0 20261223-215737-eedd INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-f16.gguf need_mb=2204 free_mb=48657 part=95371468 ok
+395542463.5 20261223-215737-eedd INFO [dl] resume from=95371468 etag=ok
+395544607.9 20261223-215737-eedd INFO [dl] cancel id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-f16.gguf bytes=126793694 keepPartial=false
+396463863.9 20261223-221441-9cfc INFO [dl] queued id=bartowski/Qwen_Qwen3.5-2B-GGUF/mmproj-Qwen_Qwen3.5-2B-f16.gguf size=668227136 part=0
+396463892.4 20261223-221441-9cfc INFO [dl] preflight id=bartowski/Qwen_Qwen3.5-2B-GGUF/mmproj-Qwen_Qwen3.5-2B-f16.gguf need_mb=900 free_mb=47166 part=0 ok
+396464794.4 20261223-221441-9cfc INFO [dl] start bytes=668227136
+396491480.3 20261223-221441-9cfc INFO [dl] verify gguf=ok size=ok sha256=ok id=bartowski/Qwen_Qwen3.5-2B-GGUF/mmproj-Qwen_Qwen3.5-2B-f16.gguf
+396491480.4 20261223-221441-9cfc INFO [dl] done ms=27585 bytes=668227136 resumed_from=0 mbps=23.1 cpu_pct=53
+396564832.3 20261223-221609-3ddb INFO [dl] queued id=CompendiumLabs/bge-small-en-v1.5-gguf/bge-small-en-v1.5-q8_0.gguf size=36806944 part=0
+396564874.2 20261223-221609-3ddb INFO [dl] preflight id=CompendiumLabs/bge-small-en-v1.5-gguf/bge-small-en-v1.5-q8_0.gguf need_mb=238 free_mb=45926 part=0 ok
+396565362.7 20261223-221609-3ddb INFO [dl] start bytes=36806944
+396567050.5 20261223-221609-3ddb INFO [dl] verify gguf=ok size=ok sha256=ok id=CompendiumLabs/bge-small-en-v1.5-gguf/bge-small-en-v1.5-q8_0.gguf
+396567050.6 20261223-221609-3ddb INFO [dl] done ms=2169 bytes=36806944 resumed_from=0 mbps=16.2 cpu_pct=46
+396936402.2 20261223-221609-3ddb INFO [dl] app active: auto-resume
+396959259.4 20261223-221609-3ddb INFO [dl] queued id=CompendiumLabs/bge-small-en-v1.5-gguf/bge-small-en-v1.5-q8_0.gguf size=36806944 part=0
+396959315.2 20261223-221609-3ddb INFO [dl] preflight id=CompendiumLabs/bge-small-en-v1.5-gguf/bge-small-en-v1.5-q8_0.gguf need_mb=238 free_mb=45847 part=0 ok
+396959706.6 20261223-221609-3ddb INFO [dl] start bytes=36806944
+396961694.6 20261223-221609-3ddb INFO [dl] done ms=2377 bytes=36806944 resumed_from=0 mbps=14.8 cpu_pct=43
+396961694.6 20261223-221609-3ddb INFO [dl] verify gguf=ok size=ok sha256=ok id=CompendiumLabs/bge-small-en-v1.5-gguf/bge-small-en-v1.5-q8_0.gguf
+398799269.1 20261223-225338-ffd0 INFO [dl] migrate: removed duplicate flat mmproj-Qwen_Qwen3.5-2B-f16.gguf (hf copy is identical in size)
+398979677.5 20261223-225635-1e3e INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=0
+398979709.1 20261223-225635-1e3e INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=1045 free_mb=41784 part=0 ok
+398980215.5 20261223-225635-1e3e INFO [dl] start bytes=806058240
+398992588.6 20261223-225635-1e3e INFO [dl] cancel id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf bytes=293455195 keepPartial=true
+399395459.1 20261223-225635-1e3e INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=293455195
+399395521.1 20261223-225635-1e3e INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=737 free_mb=1142 part=293455195 ok
+399396881.0 20261223-225635-1e3e INFO [dl] resume from=293455195 etag=ok
+399398104.2 20261223-225635-1e3e WARN [dl] write failed: The file couldn’t be saved because there isn’t enough space. -> diskFull
+399398106.6 20261223-225635-1e3e WARN [dl] transfer failed id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf error=diskFull part=314688859
+399422498.9 20261223-225635-1e3e INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=314688859
+399422542.9 20261223-225635-1e3e INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=715 free_mb=1221 part=314688859 skipped
+399423258.4 20261223-225635-1e3e INFO [dl] resume from=314688859 etag=ok
+399427407.1 20261223-225635-1e3e WARN [dl] write failed: The file couldn’t be saved because there isn’t enough space. -> diskFull
+399427412.5 20261223-225635-1e3e WARN [dl] transfer failed id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf error=diskFull part=422167899
+399441735.7 20261223-225635-1e3e INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=422167899
+399441801.5 20261223-225635-1e3e INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=602 free_mb=42572 part=422167899 ok
+399442550.6 20261223-225635-1e3e INFO [dl] resume from=422167899 etag=ok
+399445655.9 20261223-225635-1e3e INFO [dl] pause id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf reason=inactive
+399445669.8 20261223-225635-1e3e INFO [dl] paused id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf bytes=480094091
+399451600.0 20261223-225635-1e3e INFO [dl] app active: auto-resume
+399451626.6 20261223-225635-1e3e INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=541 free_mb=42572 part=480094091 ok
+399452366.1 20261223-225635-1e3e INFO [dl] resume from=480094091 etag=ok
+399458227.7 20261223-230438-39ea INFO [dl] relaunch resume id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf
+399458228.4 20261223-230438-39ea INFO [dl] queued id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf size=806058240 part=614573963
+399458294.6 20261223-230438-39ea INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=400 free_mb=42572 part=614573963 ok
+399458527.0 20261223-230438-39ea INFO [dl] pause id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf reason=inactive
+399458924.0 20261223-230438-39ea INFO [dl] app active: auto-resume
+399459111.1 20261223-230438-39ea INFO [dl] pause overtaken by active: resuming id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf bytes=614573963
+399459140.0 20261223-230438-39ea INFO [dl] preflight id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf need_mb=400 free_mb=42572 part=614573963 ok
+399459954.3 20261223-230438-39ea INFO [dl] resume from=614573963 etag=ok
+399469178.3 20261223-230438-39ea INFO [dl] verify gguf=ok size=ok sha256=ok id=ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf
+399469178.4 20261223-230438-39ea INFO [dl] done ms=10037 bytes=806058240 resumed_from=614573963 mbps=18.2 cpu_pct=49

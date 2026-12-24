@@ -402,6 +402,12 @@ final class VoicePipeline: ObservableObject {
         if state == .idle { tracker.startListening() }
         handleUtterance(text)
     }
+
+    /// Harness hook: the mic feeds the ASR. `debugInjectUtterance` leaves the phase at `.listening` without STT running,
+    /// so a phase check alone cannot tell; this starts STT whenever it is not capturing (a no-op while it is).
+    func debugEnsureSTTListening() {
+        if state == .idle { toggleListening() } else if state == .listening, !sttManager.isListening { startListening() }
+    }
     #endif
 
     // MARK: - Pipeline Control

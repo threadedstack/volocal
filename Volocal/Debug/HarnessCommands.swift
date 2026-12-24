@@ -567,9 +567,12 @@ enum HarnessCommands {
                 c = fitted.composed
                 fitInfo = ["nCtx": n, "limit": PromptComposer.personaTokenLimit(nCtx: n), "truncated": fitted.truncated, "personaTokens": fitted.personaTokens]
             }
+            // The instruction the app sends: with tools on offer the composer rewrites its lead (`PromptComposer.suffix`).
+            let sent = PromptComposer.suffix(c.suffix, tools: pipeline.toolRegistry.enabledSpecs().map(\.forLocal))
+            let instruction = sent.hasPrefix(PromptComposer.separator) ? String(sent.dropFirst(PromptComposer.separator.count)) : sent
             var out: [String: Any] = [
-                "prompt": c.full, "persona": c.persona, "instruction": c.instruction,
-                "endsWithInstruction": c.full.hasSuffix(c.instruction), "chars": c.full.count,
+                "prompt": c.persona + sent, "persona": c.persona, "instruction": instruction,
+                "endsWithInstruction": (c.persona + sent).hasSuffix(instruction), "chars": (c.persona + sent).count,
                 "moodsListed": Mood.allCases.filter { c.instruction.range(of: "\\b\($0.rawValue)\\b", options: .regularExpression) != nil }.map(\.rawValue),
                 "moodCount": Mood.allCases.count,
             ]
@@ -867,6 +870,9 @@ enum HarnessCommands {
                     "firstAudioMs": ((cap.chunks.first?.t ?? t0) - t0) * 1000, "rateBusy": pipeline.ttsManager.rateBusy, "rateIdle": pipeline.ttsManager.rateIdle,
                     "maxGapMs": (gaps.max() ?? 0) * 1000, "gapsMs": gaps.map { max(0, $0) * 1000 }, "sumGapS": underruns.reduce(0, +), "sr": sr] as [String: Any]
         }
+        h.registerState("stt") {
+            ["error": pipeline.sttManager.error ?? "", "listening": pipeline.sttManager.isListening, "aecActive": pipeline.sharedAudio.aecActive]
+        }
         h.registerState("tts") {
             let tts = pipeline.ttsManager
             return ["error": tts.error ?? "", "isSpeaking": tts.isSpeaking, "failureCount": tts.failureCount,
@@ -941,7 +947,7 @@ enum HarnessCommands {
     private static func injectAudio(pipeline: VoicePipeline, rel: String, gain: Float = 1) async throws -> [String: Any] {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let file = try AVAudioFile(forReading: docs.appendingPathComponent(rel))
-        if pipeline.state == .idle { pipeline.toggleListening() }
+        pipeline.debugEnsureSTTListening()
         try await Task.sleep(for: .milliseconds(300))
         guard pipeline.sharedAudio.bridge.inputContinuation != nil else {
             throw HarnessError("STT input stream not active")

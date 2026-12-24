@@ -1,14 +1,15 @@
 {
   "cmd" : "tool_state",
-  "endMs" : 390537331.50241601,
-  "id" : "c179808335627664",
-  "launch" : "20261223-202950-8bbd",
+  "endMs" : 429212733.22266603,
+  "id" : "c179812203213410",
+  "launch" : "20261224-071442-c85f",
   "ok" : true,
   "result" : {
     "blocker" : null,
     "calls" : 5,
     "enabled" : [
-      "slow_echo"
+      "slow_echo",
+      "look"
     ],
     "format" : "qwen35",
     "history" : [
@@ -33,7 +34,7 @@
 
         ],
         "result" : {
-          "callID" : "call_29bd7211",
+          "callID" : "call_81f164a6",
           "final" : false,
           "images" : 0,
           "kind" : "timeout",
@@ -49,7 +50,7 @@
         ],
         "result" : null,
         "role" : "assistant",
-        "text" : "I had to wait a moment longer, but your question got me ready for the next one."
+        "text" : "I just waited for a long time and you asked for something."
       }
     ],
     "lastCallText" : null,
@@ -60,7 +61,7 @@
       "format" : "qwen35",
       "grammarArmed" : true,
       "grammarTriggered" : false,
-      "pOpener" : 0.060320284217596054
+      "pOpener" : 0.066544987261295319
     },
     "lastSteps" : [
       {
@@ -69,7 +70,7 @@
         ],
         "results" : [
           {
-            "callID" : "call_29bd7211",
+            "callID" : "call_81f164a6",
             "final" : false,
             "images" : 0,
             "kind" : "timeout",
@@ -79,7 +80,7 @@
         ]
       }
     ],
-    "lookActive" : false,
+    "lookActive" : true,
     "registered" : [
       "echo_args",
       "slow_echo",
@@ -90,5 +91,5 @@
     "steps" : 4,
     "toolTurns" : 4
   },
-  "startMs" : 390537319.79945803
+  "startMs" : 429212721.64508301
 }
