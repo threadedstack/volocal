@@ -1,8 +1,8 @@
 {
   "cmd" : "set_setting",
-  "endMs" : 294170255.60920799,
-  "id" : "c179798698930507",
-  "launch" : "20261222-174917-6eea",
+  "endMs" : 397131072.576666,
+  "id" : "c179808995012714",
+  "launch" : "20261223-222522-0c3a",
   "ok" : true,
   "result" : {
     "activeModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
@@ -16,11 +16,11 @@
       "bargeInputFloor" : 0.14999999999999999,
       "bargeMargin" : 0.14999999999999999,
       "bargeMinWords" : 3,
-      "bargeNearEndMs" : 100,
+      "bargeNearEndMs" : 50,
       "preferredIOBufferMs" : 10
     },
     "camera" : {
-      "intervalMs" : 500,
+      "intervalMs" : 2000,
       "mode" : "onRequest",
       "position" : "back"
     },
@@ -31,7 +31,7 @@
         "cacheTypeV" : "f16",
         "flashAttn" : "auto",
         "nBatch" : 512,
-        "nCtx" : 2048,
+        "nCtx" : 0,
         "nGpuLayers" : 99,
         "useMmap" : true
       }
@@ -82,34 +82,17 @@
       },
       "thinking" : "off"
     },
-    "loadedVersion" : 2,
+    "loadedVersion" : 4,
+    "loadingOverride" : null,
     "migratedFrom" : null,
     "recoveredFromCorruption" : false,
+    "recoveredOverride" : null,
     "remoteConfigProblem" : null,
     "samplingByModelID" : {
-      "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : {
-        "eta" : 0.10000000000000001,
-        "maxTokens" : 160,
-        "minP" : 0.050000000000000003,
-        "mirostat" : 0,
-        "penaltyFreq" : 0,
-        "penaltyLastN" : 64,
-        "penaltyPresent" : 0,
-        "penaltyRepeat" : 1,
-        "seed" : -1,
-        "stop" : [
 
-        ],
-        "tau" : 5,
-        "temperature" : 0.69999999999999996,
-        "thinkBudget" : 512,
-        "topK" : 40,
-        "topP" : 0.94999999999999996,
-        "typicalP" : 1
-      }
     },
     "saveCount" : 8,
-    "schemaVersion" : 2,
+    "schemaVersion" : 4,
     "staleSentinelAtLaunch" : null,
     "templateOverrideID" : "",
     "voice" : {
@@ -118,5 +101,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 294170245.36695802
+  "startMs" : 397131069.229541
 }

@@ -7,7 +7,7 @@
   "fullPrefill": {
    "arch": "qwen35",
    "checkpointMB": 0,
-   "footprintMB": 909,
+   "footprintMB": 914.9,
    "recurrent": true,
    "reuse": false,
    "snapshots": 3,
@@ -17,43 +17,43 @@
      "coolWaitS": 0,
      "historyKept": 1,
      "mode": "full",
-     "prefillMs": 805.542292,
+     "prefillMs": 428.85125,
      "prompt": "Hi, my name is Sam. Say hello in one sentence.",
      "reason": "eog",
      "reply": "[mood: happy] Hi Sam! It's so nice to meet you.",
      "reused": 0,
      "thermal": 2,
      "thermalLabel": "serious",
-     "total": 225,
-     "ttftMs": 1883.7289810180664
+     "total": 222,
+     "ttftMs": 814.0660524368286
     },
     {
      "coolWaitS": 0,
      "historyKept": 3,
      "mode": "full",
-     "prefillMs": 1517.609833,
+     "prefillMs": 1249.295291,
      "prompt": "What is a good name for a pet goldfish?",
      "reason": "eog",
      "reply": "[mood: curious] I love goldfish! How about \"Goldie\" or \"Bubbles\"?",
      "reused": 0,
      "thermal": 2,
      "thermalLabel": "serious",
-     "total": 262,
-     "ttftMs": 1716.3549661636353
+     "total": 259,
+     "ttftMs": 1414.7000312805176
     },
     {
      "coolWaitS": 0,
      "historyKept": 5,
      "mode": "full",
-     "prefillMs": 1160.001709,
+     "prefillMs": 2824.999042,
      "prompt": "Tell me one fun fact about the moon.",
      "reason": "eog",
      "reply": "[mood: amazed] Did you know the moon is actually a rocky, airless sphere with no atmosphere?",
      "reused": 0,
      "thermal": 2,
      "thermalLabel": "serious",
-     "total": 302,
-     "ttftMs": 1499.0439414978027
+     "total": 299,
+     "ttftMs": 3344.1519737243652
     }
    ]
   },
@@ -65,7 +65,7 @@
   "withReuse": {
    "arch": "qwen35",
    "checkpointMB": 44.17832565307617,
-   "footprintMB": 953,
+   "footprintMB": 959,
    "recurrent": true,
    "reuse": true,
    "snapshots": 3,
@@ -75,43 +75,43 @@
      "coolWaitS": 0,
      "historyKept": 1,
      "mode": "full",
-     "prefillMs": 676.297083,
+     "prefillMs": 681.122,
      "prompt": "Hi, my name is Sam. Say hello in one sentence.",
      "reason": "eog",
      "reply": "[mood: happy] Hi Sam! It's so nice to meet you.",
      "reused": 0,
      "thermal": 2,
      "thermalLabel": "serious",
-     "total": 225,
-     "ttftMs": 830.0280570983887
+     "total": 222,
+     "ttftMs": 836.5460634231567
     },
     {
      "coolWaitS": 0,
      "historyKept": 3,
      "mode": "checkpoint",
-     "prefillMs": 210.392,
+     "prefillMs": 194.438125,
      "prompt": "What is a good name for a pet goldfish?",
      "reason": "eog",
      "reply": "[mood: curious] I love goldfish! How about \"Goldie\" or \"Bubbles\"?",
      "reused": 200,
      "thermal": 2,
      "thermalLabel": "serious",
-     "total": 262,
-     "ttftMs": 383.1210136413574
+     "total": 259,
+     "ttftMs": 357.57505893707275
     },
     {
      "coolWaitS": 0,
      "historyKept": 5,
      "mode": "checkpoint",
-     "prefillMs": 261.186458,
+     "prefillMs": 197.054875,
      "prompt": "Tell me one fun fact about the moon.",
      "reason": "eog",
      "reply": "[mood: amazed] Did you know the moon is actually a rocky, airless sphere with no atmosphere?",
      "reused": 239,
      "thermal": 2,
      "thermalLabel": "serious",
-     "total": 302,
-     "ttftMs": 462.041974067688
+     "total": 299,
+     "ttftMs": 360.00001430511475
     }
    ]
   }

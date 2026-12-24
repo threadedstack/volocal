@@ -51,6 +51,8 @@ final class UnifiedModelManager: ObservableObject {
     init() {
         let d = ModelCatalog.bundled.defaultEntry
         ModelFileStore.shared.migrateLegacy(repo: d.hfRepo, file: d.hfFilename)
+        // Its projector too: a flat copy is moved under hf/<author>/<repo>/ like the model, never left flat (D03).
+        if let p = d.mmproj { ModelFileStore.shared.migrateLegacy(repo: p.hfRepo, file: p.hfFilename) }
         ModelRegistry.migrateLegacyTTS()
         checkExistingModels()
         // D04: a delete or import changes what is on disk (deleting the default returns the LLM card to "not downloaded").

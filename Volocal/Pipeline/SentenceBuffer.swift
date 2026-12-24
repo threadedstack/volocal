@@ -17,6 +17,21 @@ final class SentenceBuffer {
     var clauseLimit: Int?
     private static let minClauseChars = 24
 
+    /// True once the reply's first segment went out. Until then the first sentence is also cut at its first clause
+    /// boundary (`, ` or a dash after `minClauseChars`), so a long opening sentence (a remote model that writes
+    /// 100+ characters before its first full stop) starts speaking at its first clause, not after the whole sentence.
+    private var firstEmitted = false
+
+    private func emit(_ text: String) {
+        firstEmitted = true
+        onSentenceReady?(text)
+    }
+
+    private func splitFirstClause() {
+        guard !firstEmitted else { return }
+        splitAtClauses(limit: 0, once: true)
+    }
+
     /// Add a token to the buffer. May trigger onSentenceReady if a sentence boundary is found.
     func append(_ token: String) {
         buffer += token
@@ -27,7 +42,7 @@ final class SentenceBuffer {
                 .trimmingCharacters(in: .whitespacesAndNewlines)
 
             if !sentence.isEmpty {
-                onSentenceReady?(sentence)
+                emit(sentence)
             }
 
             let nextIndex = buffer.index(after: range.upperBound)
@@ -39,6 +54,7 @@ final class SentenceBuffer {
             }
         }
 
+        splitFirstClause()
         if let limit = clauseLimit { splitAtClauses(limit: limit) }
 
         // Force split if buffer exceeds max length
@@ -53,7 +69,7 @@ final class SentenceBuffer {
     func flush() {
         let remaining = buffer.trimmingCharacters(in: .whitespacesAndNewlines)
         if !remaining.isEmpty {
-            onSentenceReady?(remaining)
+            emit(remaining)
         }
         buffer = ""
     }
@@ -76,22 +92,25 @@ final class SentenceBuffer {
 
     /// Reset the buffer
     func reset() {
+        firstEmitted = false
         buffer = ""
     }
 
     // MARK: - Private
 
-    private func splitAtClauses(limit: Int) {
-        while buffer.count > limit {
+    /// `once`: the first clause boundary anywhere in the buffer (the first-segment rule) instead of the last one within `limit`.
+    private func splitAtClauses(limit: Int, once: Bool = false) {
+        while once || buffer.count > limit {
             var cut: String.Index?
             var offset = 0
             var i = buffer.startIndex
-            while i < buffer.endIndex, offset < limit {
+            while i < buffer.endIndex, once || offset < limit {
                 let ch = buffer[i]
                 let next = buffer.index(after: i)
                 if offset >= Self.minClauseChars, next < buffer.endIndex,
                    (ch == "," && buffer[next] == " ") || ch == "\u{2014}" || ch == "\u{2013}" {
                     cut = i
+                    if once { break }
                 }
                 i = next; offset += 1
             }
@@ -99,7 +118,8 @@ final class SentenceBuffer {
             let clause = String(buffer[buffer.startIndex...c]).trimmingCharacters(in: .whitespacesAndNewlines)
             let rest = String(buffer[buffer.index(after: c)...]).trimmingCharacters(in: .whitespaces)
             buffer = rest
-            if !clause.isEmpty { onSentenceReady?(clause) }
+            if !clause.isEmpty { emit(clause) }
+            if once { return }
         }
     }
 
@@ -164,7 +184,7 @@ final class SentenceBuffer {
         if splitIndex == buffer.startIndex {
             let cut = buffer.index(buffer.startIndex, offsetBy: maxChars)
             let sentence = String(buffer[buffer.startIndex..<cut]).trimmingCharacters(in: .whitespacesAndNewlines)
-            if !sentence.isEmpty { onSentenceReady?(sentence) }
+            if !sentence.isEmpty { emit(sentence) }
             buffer = String(buffer[cut...])
             return
         }
@@ -174,7 +194,7 @@ final class SentenceBuffer {
             let sentence = String(buffer[buffer.startIndex..<splitIndex])
                 .trimmingCharacters(in: .whitespacesAndNewlines)
             if !sentence.isEmpty {
-                onSentenceReady?(sentence)
+                emit(sentence)
             }
 
             let nextIndex = buffer.index(after: splitIndex)

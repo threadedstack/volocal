@@ -45,9 +45,16 @@
   },
   "headroom": {
     "jetsamLimitMB": 4096,
-    "largestWarningFreeResidentTotalMB": 2870,
-    "resident total": "footprint 1614.9 + weights 1255.7 at nCtx 47872 with every model and the projector up",
-    "headroomMB": 1226,
-    "rule": "nCtx = (launchLimit - headroom - others - projector - weights - nonKV) / kvBytesPerToken, capped at the trained length"
+    "measuredPoint": "47872 tokens, every model and the projector up, no warning in 60 s; the phone read footprint 1614.9 + weights 1255.7 = 2870.6 MB resident",
+    "formulaTotalAtThePointMB": {
+      "otherModels": 280,
+      "projectorAndEncoder": 653.3,
+      "weights (the file size the plan uses; llama_model_size is 1255.7)": 1266.2,
+      "nonKV": 73,
+      "kv": 561.0,
+      "sum": 2833.5
+    },
+    "headroomMB": 1262,
+    "rule": "headroom = limit - formula total at the measured point (4096 - 2833.5 = 1262.5, rounded down), so the default model's automatic size is the measured 47872; nCtx = (launchLimit - headroom - others - projector - weights - nonKV) / kvBytesPerToken, capped at the trained length"
   }
 }
