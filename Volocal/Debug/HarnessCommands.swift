@@ -867,6 +867,9 @@ enum HarnessCommands {
                     "firstAudioMs": ((cap.chunks.first?.t ?? t0) - t0) * 1000, "rateBusy": pipeline.ttsManager.rateBusy, "rateIdle": pipeline.ttsManager.rateIdle,
                     "maxGapMs": (gaps.max() ?? 0) * 1000, "sumGapS": underruns.reduce(0, +), "sr": sr] as [String: Any]
         }
+        h.registerState("stt") {
+            ["error": pipeline.sttManager.error ?? "", "listening": pipeline.sttManager.isListening, "aecActive": pipeline.sharedAudio.aecActive]
+        }
         h.registerState("tts") {
             let tts = pipeline.ttsManager
             return ["error": tts.error ?? "", "isSpeaking": tts.isSpeaking, "failureCount": tts.failureCount,
