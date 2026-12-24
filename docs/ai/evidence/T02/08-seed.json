@@ -1,41 +1,41 @@
 {
   "cmd" : "embed_backlog",
-  "endMs" : 396825189.80216599,
-  "id" : "c179808964316225",
-  "launch" : "20261223-221609-3ddb",
+  "endMs" : 405668538.11683297,
+  "id" : "c17980984872915",
+  "launch" : "20261224-004413-2245",
   "ok" : true,
   "result" : {
     "backlog" : 400,
-    "ceilingMB" : 4095.8000000000002,
+    "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 38.20490837097168,
+      "lastEmbedMs" : 35.777091979980469,
       "loaded" : true,
-      "loadMs" : 57.551026344299316,
+      "loadMs" : 58.14206600189209,
       "maxTokens" : 512,
-      "meanEmbedMs" : 20.241112697193618,
-      "residentMB" : 0.69999999999999996,
+      "meanEmbedMs" : 20.108695156631534,
+      "residentMB" : 1.6000000000000001,
       "texts" : 6035,
       "threads" : 2
     },
-    "footprintMB" : 953.10000000000002,
+    "footprintMB" : 928.79999999999995,
     "idle" : {
       "blocker" : null,
       "break" : true,
       "jobs" : [
         "embedding"
       ],
-      "lastStop" : "synthesising",
+      "lastStop" : "turn",
       "maxConcurrent" : 1,
       "paused" : false,
       "pending" : true,
       "running" : null,
       "runs" : {
-        "embedding" : 18
+        "embedding" : 20
       },
       "stops" : {
         "reset" : 4,
-        "synthesising" : 1,
+        "synthesising" : 3,
         "turn" : 4
       }
     },
@@ -43,7 +43,7 @@
       "cursor" : 6030,
       "embedded" : 6022,
       "failed" : 0,
-      "stoppedMidText" : 8
+      "stoppedMidText" : 9
     },
     "model" : {
       "downloadAttempts" : 1,
@@ -55,7 +55,7 @@
       "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
       "reserveMB" : 0,
-      "residentMB" : 0.69999999999999996,
+      "residentMB" : 1.6000000000000001,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -70,5 +70,5 @@
     "vectors" : 56022,
     "waitedMs" : 0
   },
-  "startMs" : 396824716.02424997
+  "startMs" : 405668063.259583
 }
