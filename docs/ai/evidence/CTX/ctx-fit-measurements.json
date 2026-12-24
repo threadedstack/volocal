@@ -49,12 +49,12 @@
     "formulaTotalAtThePointMB": {
       "otherModels": 280,
       "projectorAndEncoder": 653.3,
-      "weights": 1255.7,
+      "weights (the file size the plan uses; llama_model_size is 1255.7)": 1266.2,
       "nonKV": 73,
       "kv": 561.0,
-      "sum": 2823.0
+      "sum": 2833.5
     },
-    "headroomMB": 1273,
-    "rule": "headroom = limit - formula total at the measured point, so the formula returns 47872 for the measured case; nCtx = (launchLimit - headroom - others - projector - weights - nonKV) / kvBytesPerToken, capped at the trained length"
+    "headroomMB": 1262,
+    "rule": "headroom = limit - formula total at the measured point (4096 - 2833.5 = 1262.5, rounded down), so the default model's automatic size is the measured 47872; nCtx = (launchLimit - headroom - others - projector - weights - nonKV) / kvBytesPerToken, capped at the trained length"
   }
 }
