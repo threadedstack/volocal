@@ -58,6 +58,21 @@ final class SpeechPriorityTests: XCTestCase {
         }
     }
 
+    // A reply whose first sentence runs on (no full stop in 90+ characters) speaks its first clause at once; later
+    // sentences stay whole, and a reset re-arms the rule for the next reply.
+    func testFirstSentenceSpeaksAtItsFirstClause() {
+        let b = SentenceBuffer()
+        var out: [String] = []
+        b.onSentenceReady = { out.append($0) }
+        b.append("I would love to tell you a story, but I must admit that stories are best told with a friend to")
+        XCTAssertEqual(out, ["I would love to tell you a story,"])
+        b.append(" share, and so on, and so forth in one long breath. Next")
+        XCTAssertEqual(out, ["I would love to tell you a story,", "but I must admit that stories are best told with a friend to share, and so on, and so forth in one long breath."])
+        b.reset(); out = []
+        b.append("Another long opening line goes on and on, and then it keeps going without end")
+        XCTAssertEqual(out, ["Another long opening line goes on and on,"])
+    }
+
     // The next sentence is synthesized while the previous one still plays (the tail wait is interrupted), so the
     // player never waits for a whole sentence of start-up after the previous one ended.
     func testNextSentenceSynthesizesWhileThePreviousStillPlays() async throws {

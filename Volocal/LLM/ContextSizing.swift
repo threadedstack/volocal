@@ -13,10 +13,12 @@ enum ContextSizing {
     /// each the largest of the runs. Fixed numbers, so the automatic size never depends on what happens to be resident.
     static let otherModelsBytes: UInt64 = 280 * 1_048_576
 
-    /// Memory the app leaves unused: the jetsam limit (`MemoryBudget.launchLimit`) minus the largest resident total measured with no
-    /// memory warning. That total (footprint plus the mapped weights, with every model and the projector up) was 2870 MB at a
-    /// 47872-token context on the 4096 MB limit, so the headroom is 4096 - 2870 = 1226 MB (evidence file above).
-    static let headroomBytes: UInt64 = 1226 * 1_048_576
+    /// Memory the app leaves unused: the jetsam limit (`MemoryBudget.launchLimit`) minus the formula's own resident total at the
+    /// largest context measured with no memory warning (47872 tokens on the 4096 MB limit, every model and the projector up). With
+    /// the inputs the app really passes (the weights file 1266.2 MB, not llama's 1255.7 MB), that total is: other models 280 +
+    /// projector and encoder buffer 653.3 + weights 1266.2 + non-KV buffers 73 + KV 561.0 = 2833.5 MB, so the headroom is
+    /// 4096 - 2833.5 = 1262.5 MB, rounded down to 1262. The default model then gets the measured size (evidence file above).
+    static let headroomBytes: UInt64 = 1262 * 1_048_576
 
     /// What fits: the KV cache gets what is left of the launch limit after the headroom, the other models, the projector
     /// (`reserveBytes`), the weights and the fixed costs, divided by the KV bytes per token. All of it is a fixed number or comes from

@@ -1,0 +1,120 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 390517695.091416,
+  "id" : "c179808333624919",
+  "launch" : "20261223-202950-8bbd",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 4,
+    "enabled" : [
+      "par_a",
+      "par_b"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "Run par_a and par_b at the same time."
+      },
+      {
+        "calls" : [
+          "par_a",
+          "par_b"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_ccf35a9c",
+          "final" : false,
+          "images" : 0,
+          "kind" : "ok",
+          "name" : "par_a",
+          "text" : "par_a done"
+        },
+        "role" : "tool",
+        "text" : "par_a -> ok: par_a done"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_9e6e3ab2",
+          "final" : false,
+          "images" : 0,
+          "kind" : "ok",
+          "name" : "par_b",
+          "text" : "par_b done"
+        },
+        "role" : "tool",
+        "text" : "par_b -> ok: par_b done"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "Both par_a and par_b are done, so there's nothing left to wait for."
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : {
+      "calls" : 0,
+      "firstTop" : "Both",
+      "firstWasCall" : false,
+      "format" : "qwen35",
+      "grammarArmed" : true,
+      "grammarTriggered" : false,
+      "pOpener" : 0.00044791627442464232
+    },
+    "lastSteps" : [
+      {
+        "calls" : [
+          "par_a",
+          "par_b"
+        ],
+        "results" : [
+          {
+            "callID" : "call_ccf35a9c",
+            "final" : false,
+            "images" : 0,
+            "kind" : "ok",
+            "name" : "par_a",
+            "text" : "par_a done"
+          },
+          {
+            "callID" : "call_9e6e3ab2",
+            "final" : false,
+            "images" : 0,
+            "kind" : "ok",
+            "name" : "par_b",
+            "text" : "par_b done"
+          }
+        ]
+      }
+    ],
+    "lookActive" : false,
+    "registered" : [
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 3,
+    "toolTurns" : 3
+  },
+  "startMs" : 390517683.78762501
+}

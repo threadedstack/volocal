@@ -1,5 +1,6 @@
 import Foundation
 import LlamaSwift
+import Accelerate
 
 private let logger = VLog.logger("llm")
 
@@ -255,6 +256,21 @@ actor LlamaContext {
     /// The same vocab for `tokenCountNow`: read-only after init and valid while this actor is alive.
     nonisolated(unsafe) private let tokenizerVocab: OpaquePointer
     private var sampling: UnsafeMutablePointer<llama_sampler>?
+    /// V04d: the lazy tool-call grammar chain (grammar + greedy, no repetition penalties), armed per pass by `armToolGrammar`.
+    private var grammarChain: UnsafeMutablePointer<llama_sampler>?
+    /// Mirrors llama.cpp's own trigger test (the trigger token, or the generated text ending with the literal), so the
+    /// context knows when the grammar chain, not the main chain, must pick the next token.
+    private var grammarTriggered = false
+    private var triggerToken: llama_token?
+    private var triggerBytes: [UInt8] = []
+    private var triggerBuffer: [UInt8] = []
+    /// Control tokens that must show as text while tool calls are on offer (a call's `<|tool_call_start|>`).
+    private var specialRender: Set<llama_token> = []
+    /// The next token is this one, not a sample: a first-position decision was "the call opener", and a sampled first token
+    /// (temperature, top-k) could differ from the model's top choice the decision was made on.
+    private var forcedToken: llama_token?
+    /// Parsed lazy grammars by spec, never fed a token: each pass arms a clone (parsing a grammar is the slow part).
+    private var grammarTemplates: [ToolGrammarSpec: (sampler: UnsafeMutablePointer<llama_sampler>, token: llama_token?)] = [:]
     private var batch: llama_batch
     private let batchCapacity: Int
     private let chunkSize: Int
@@ -482,11 +498,15 @@ actor LlamaContext {
 
     /// Builds the sampler chain for `params` (see `SamplingParams.chainStages`). The old fixed
     /// presence-penalty-2.0 chain is gone: every value comes from `params`.
-    private static func makeSampler(vocab: OpaquePointer, params raw: SamplingParams, seed: UInt32?) -> UnsafeMutablePointer<llama_sampler> {
+    private static func makeSampler(vocab: OpaquePointer, params raw: SamplingParams, seed: UInt32?, ban: llama_token? = nil) -> UnsafeMutablePointer<llama_sampler> {
         let p = raw.clamped()
         let s = p.fixedSeed ?? seed ?? UInt32(LLAMA_DEFAULT_SEED)
         let nVocab = llama_vocab_n_tokens(vocab)
         let chain = llama_sampler_chain_init(llama_sampler_chain_default_params())!
+        if let ban {   // a pass that must not call a tool: the call opener can never be chosen
+            var bias = llama_logit_bias(token: ban, bias: -Float.infinity)
+            llama_sampler_chain_add(chain, llama_sampler_init_logit_bias(nVocab, 1, &bias))
+        }
         llama_sampler_chain_add(chain, llama_sampler_init_penalties(nVocab, Int32(p.penaltyLastN), Float(p.penaltyRepeat), Float(p.penaltyFreq), Float(p.penaltyPresent)))
         if p.mirostat == 0 {
             if p.topK > 0 { llama_sampler_chain_add(chain, llama_sampler_init_top_k(Int32(p.topK))) }
@@ -523,6 +543,8 @@ actor LlamaContext {
     deinit {
         if context != nil { Self.liveLock.withLock { Self.liveCount -= 1 } }
         if let sampling { llama_sampler_free(sampling) }
+        if let grammarChain { llama_sampler_free(grammarChain) }
+        for t in grammarTemplates.values { llama_sampler_free(t.sampler) }
         vision?.free()   // before the model: the projector context points at it
         llama_batch_free(batch)
         if let context {
@@ -628,8 +650,13 @@ actor LlamaContext {
     /// The returned `id` must be passed to `completionLoop(id:)`.
     @discardableResult
     func completionInit(text: String, maxTokens: Int = 512, addSpecial: Bool = true, sampling newSampling: SamplingParams? = nil,
-                        reuse: Bool = false, hints: PrefixHints = PrefixHints(), images: [VisionImage] = []) throws -> PrefillStats {
+                        reuse: Bool = false, hints: PrefixHints = PrefixHints(), images: [VisionImage] = [],
+                        stub: String? = nil, opener: String? = nil, banOpener: String? = nil) throws -> PrefillStats {
         guard let context else { throw LlamaContextError.contextCreationFailed }
+        storedDecision = nil
+        stubPrefilled = false
+        forcedToken = nil
+        openerTokens = opener.flatMap { Self.tokenize(vocab, $0, addSpecial: false).first }.map { [$0] } ?? []
         generationID &+= 1
         let id = generationID
         cancelState.rearm()
@@ -646,13 +673,14 @@ actor LlamaContext {
         kvExtraCells = 0
         if let newSampling { samplingParams = newSampling.clamped() }
         if let sampling { llama_sampler_free(sampling) }
-        sampling = Self.makeSampler(vocab: vocab, params: samplingParams, seed: seed)
+        disarmToolGrammar()   // the grammar is armed per pass, after the prompt is in
+        sampling = Self.makeSampler(vocab: vocab, params: samplingParams, seed: seed, ban: banOpener.flatMap { o in let k = Self.tokenize(vocab, o, addSpecial: false); return k.count == 1 ? k[0] : nil })   // only an opener that is one token: banning the first token of a longer one (`[`) would block ordinary text
         logger.info("[sampler] chain=\(samplingParams.chainDescription) temp=\(samplingParams.temperature) seed=\(samplingParams.seed) mirostat=\(samplingParams.mirostat)")
 
         // The prompt as entries: text tokens, and (V02) whole image chunks split out by `mtmd_tokenize`.
         // `addSpecial` is false when the rendered template already starts with its BOS (no double BOS).
         var promptChunks: PromptChunks?
-        let entries: [KVEntry]
+        var entries: [KVEntry]
         if images.isEmpty {
             entries = KVEntries.text(Self.tokenize(vocab, text, addSpecial: addSpecial))
         } else {
@@ -674,6 +702,11 @@ actor LlamaContext {
             resetMemory(context)
             throw LlamaContextError.decodeFailed
         }
+        // The first-position stub (V04d) rides in the same prefill: the model's top choice is read at the last prompt token, before it.
+        var stubTokens: [llama_token] = []
+        if let stub, !stub.isEmpty { stubTokens = Self.tokenize(vocab, stub, addSpecial: false); entries += KVEntries.text(stubTokens) }
+        let promptCount = entries.count - stubTokens.count
+        stubPrefilled = !stubTokens.isEmpty
         let nCtx = Int(llama_n_ctx(context))
         let total = KVEntries.cells(entries)         // KV cells the prompt occupies
         let totalPositions = KVEntries.positions(entries)
@@ -701,7 +734,7 @@ actor LlamaContext {
         var reusedEntries = 0
         if reuse {
             if supportsPrefixReuse, kvWasValid, !liveKV.isEmpty, let mem = llama_get_memory(context) {
-                let n = KVEntries.commonPrefix(liveKV, entries, limit: entries.count - 1)
+                let n = KVEntries.commonPrefix(liveKV, entries, limit: promptCount - 1)
                 if n > 0 {
                     var refused = false
                     #if DEBUG
@@ -715,7 +748,7 @@ actor LlamaContext {
                 }
             }
             if mode == .full {
-                for ck in [rollingCheckpoint, beforeLastFrameCheckpoint, turnCheckpoint, systemCheckpoint].compactMap({ $0 }).sorted(by: { $0.tokens > $1.tokens }) where ck.tokens < entries.count && ck.tokens > 0 {
+                for ck in [rollingCheckpoint, beforeLastFrameCheckpoint, turnCheckpoint, systemCheckpoint].compactMap({ $0 }).sorted(by: { $0.tokens > $1.tokens }) where ck.tokens < promptCount && ck.tokens > 0 {
                     guard KVEntries.hash(entries, count: ck.tokens) == ck.hash, startPos[ck.tokens] == ck.positions || ck.positions == 0 else {
                         logger.warning("[llm.prefix] checkpoint hash mismatch tokens=\(ck.tokens): skipped")
                         continue
@@ -749,7 +782,7 @@ actor LlamaContext {
                     guard k <= images.count, let vision, let pc = try? vision.tokenize(text: t, addSpecial: addSpecial, images: Array(images[0..<k])) else { return nil }
                     p = pc.entries
                 }
-                guard !p.isEmpty, p.count < entries.count, Array(entries[0..<p.count]) == p, !(p.last?.isImage ?? false) else { return nil }
+                guard !p.isEmpty, p.count < promptCount, Array(entries[0..<p.count]) == p, !(p.last?.isImage ?? false) else { return nil }
                 return p.count
             }
             let sys = boundary(hints.systemText)
@@ -804,13 +837,16 @@ actor LlamaContext {
                 llama_batch_clear(&batch)
                 for i in e..<end {
                     guard case .text(let tok) = entries[i] else { continue }
-                    let ok = llama_batch_add(&batch, capacity: batchCapacity, tok, Int32(nPast), [0], i == entries.count - 1)
+                    let ok = llama_batch_add(&batch, capacity: batchCapacity, tok, Int32(nPast), [0], i == entries.count - 1 || (!stubTokens.isEmpty && i == promptCount - 1))
                     precondition(ok, "chunk exceeds batch capacity")  // chunkSize <= n_batch by construction
                     nPast += 1
                 }
                 guard cancelState.enterDecode() else { return stats(cancelled: true) }
                 rc = llama_decode(context, batch)
                 cancelState.exitDecode()
+                if rc == 0, !stubTokens.isEmpty, promptCount - 1 >= e, promptCount - 1 < end, let logits = llama_get_logits_ith(context, Int32(promptCount - 1 - e)) {
+                    storedDecision = argmax(logits)
+                }
                 e = end
             }
             maxChunkMs = max(maxChunkMs, Double(DispatchTime.now().uptimeNanoseconds - t0) / 1e6)
@@ -828,6 +864,7 @@ actor LlamaContext {
         }
 
         nCur = Int32(nPast)
+        if let sampling { for t in stubTokens { llama_sampler_accept(sampling, t) } }
         kvEntries = entries
         kvExtraCells = KVEntries.extraCells(entries)
         return stats(cancelled: false)
@@ -944,14 +981,14 @@ actor LlamaContext {
     /// Raw piece bytes for `token`. Starts with `initialCapacity` bytes (128 in production); when llama
     /// reports the piece needs more it returns -(needed) and the call is retried with exactly that size.
     /// `retried` is true when that branch ran (A03/G1#10: forced by tests with a tiny initial capacity).
-    static func pieceBytes(_ vocab: OpaquePointer, _ token: llama_token, initialCapacity: Int = 128) -> (bytes: [UInt8]?, retried: Bool) {
+    static func pieceBytes(_ vocab: OpaquePointer, _ token: llama_token, initialCapacity: Int = 128, special: Bool = false) -> (bytes: [UInt8]?, retried: Bool) {
         var buf = [CChar](repeating: 0, count: max(1, initialCapacity))
-        var n = llama_token_to_piece(vocab, token, &buf, Int32(buf.count), 0, false)
+        var n = llama_token_to_piece(vocab, token, &buf, Int32(buf.count), 0, special)
         var retried = false
         if n < 0 {
             retried = true
             buf = [CChar](repeating: 0, count: Int(-n))
-            n = llama_token_to_piece(vocab, token, &buf, Int32(buf.count), 0, false)
+            n = llama_token_to_piece(vocab, token, &buf, Int32(buf.count), 0, special)
         }
         guard n >= 0 else { return (nil, retried) }
         return (buf[0..<Int(n)].map { UInt8(bitPattern: $0) }, retried)
@@ -1005,16 +1042,31 @@ actor LlamaContext {
             return nil
         }
 
-        let newTokenId = llama_sampler_sample(sampling, context, -1)
+        // V04d: once a call opener was generated the grammar chain (no repetition penalties) picks the tokens; the other
+        // chain still sees every token (`llama_sampler_sample` accepts only on the chain it sampled with).
+        let useGrammar = grammarChain != nil && grammarTriggered
+        let newTokenId: llama_token
+        if let forced = forcedToken {
+            forcedToken = nil
+            newTokenId = forced
+            llama_sampler_accept(sampling, forced)
+            if let grammarChain { llama_sampler_accept(grammarChain, forced) }
+        } else {
+            newTokenId = llama_sampler_sample(useGrammar ? grammarChain! : sampling, context, -1)
+            if let grammarChain {
+                if useGrammar { llama_sampler_accept(sampling, newTokenId) } else { llama_sampler_accept(grammarChain, newTokenId) }
+            }
+        }
 
         // Check for end of generation
         if llama_vocab_is_eog(vocab, newTokenId) {
             stop(.eog)
             return nil
         }
+        noteTrigger(newTokenId)
 
         // Convert token to text
-        guard let text = Self.pieceBytes(vocab, newTokenId).bytes else {
+        guard let text = Self.pieceBytes(vocab, newTokenId, special: specialRender.contains(newTokenId)).bytes else {
             stop(.error)
             return nil
         }
@@ -1070,7 +1122,149 @@ actor LlamaContext {
         // Keep the resident entries and the sampler history in step with the KV (prefix reuse / penalties).
         kvEntries.append(contentsOf: KVEntries.text(toks))
         if let sampling { for t in toks { llama_sampler_accept(sampling, t) } }
+        // Text the app injects is never call syntax: once the grammar has started it must not be fed (llama.cpp aborts on text the grammar rejects).
+        if let grammarChain, !grammarTriggered { for t in toks { llama_sampler_accept(grammarChain, t); noteTrigger(t) } }
         return toks.count
+    }
+
+    // MARK: Native tool calls (V04d)
+
+    /// What a pass needs to constrain a call: the format's GBNF, the text that starts a call, and the control tokens that
+    /// must show as text.
+    struct ToolGrammarSpec: Sendable, Hashable {
+        var grammar: String
+        /// The text whose appearance starts the grammar (a single token when the literal is one, else the end of the generated text).
+        var literal: String
+        var specialTexts: [String]
+    }
+
+    /// Arms the lazy grammar for the generation `id` (after its prompt is in): a chain of the grammar and a greedy pick, apart
+    /// from the main chain so a repetition penalty never bends the repeated syntax of a call. False when llama.cpp rejects
+    /// the grammar (the pass then runs unconstrained; the parser still reads the call).
+    @discardableResult
+    func armToolGrammar(id: UInt64, _ spec: ToolGrammarSpec) -> Bool {
+        disarmToolGrammar()
+        guard id == generationID, !isDone, !spec.grammar.isEmpty, !spec.literal.isEmpty else { return false }
+        let t0 = DispatchTime.now().uptimeNanoseconds
+        if grammarTemplates[spec] == nil, let built = Self.makeLazyGrammar(vocab: vocab, spec) {
+            if grammarTemplates.count >= 4 { for t in grammarTemplates.values { llama_sampler_free(t.sampler) }; grammarTemplates = [:] }
+            grammarTemplates[spec] = built
+        }
+        guard let template = grammarTemplates[spec], let lazy = llama_sampler_clone(template.sampler) else {
+            logger.error("[tool] grammar rejected by llama.cpp (chars=\(spec.grammar.count)): the call is not constrained")
+            return false
+        }
+        let trigger = template.token
+        logger.info("[tool] grammar armed ms=\(String(format: "%.1f", Double(DispatchTime.now().uptimeNanoseconds - t0) / 1e6))")
+        let chain = llama_sampler_chain_init(llama_sampler_chain_default_params())!
+        llama_sampler_chain_add(chain, lazy)
+        llama_sampler_chain_add(chain, llama_sampler_init_greedy())
+        grammarChain = chain
+        grammarTriggered = false
+        triggerToken = trigger
+        triggerBytes = Array(spec.literal.utf8)
+        triggerBuffer = []
+        specialRender = Set(spec.specialTexts.compactMap { t in
+            let k = Self.tokenize(vocab, t, addSpecial: false)
+            return k.count == 1 ? k[0] : nil
+        })
+        return true
+    }
+
+    /// The lazy grammar sampler of `spec` and its trigger token (nil unless the literal is a single token). The trigger is that
+    /// token, or generated text ending exactly with the literal (a pattern that must match the end of the output: a token that
+    /// overshoots the literal never starts the grammar, so llama.cpp is never fed text the grammar cannot take).
+    static func makeLazyGrammar(vocab: OpaquePointer, _ spec: ToolGrammarSpec) -> (sampler: UnsafeMutablePointer<llama_sampler>, token: llama_token?)? {
+        let single = tokenize(vocab, spec.literal, addSpecial: false)
+        var tokens: [llama_token] = single.count == 1 ? single : []
+        let pattern = "[\\s\\S]*?(" + regexEscape(spec.literal) + ")"
+        let lazy: UnsafeMutablePointer<llama_sampler>? = pattern.withCString { p in
+            var patterns: [UnsafePointer<CChar>?] = [p]
+            return patterns.withUnsafeMutableBufferPointer { pp in
+                tokens.withUnsafeMutableBufferPointer { tp in
+                    llama_sampler_init_grammar_lazy_patterns(vocab, spec.grammar, "root", pp.baseAddress, 1,
+                                                             tp.isEmpty ? nil : tp.baseAddress, tp.count)
+                }
+            }
+        }
+        guard let lazy else { return nil }
+        return (lazy, tokens.first)
+    }
+
+    /// Control tokens that must show as text on this pass (a call's `<|tool_call_start|>`), whether or not a grammar is armed.
+    func setSpecialRender(_ texts: [String]) {
+        specialRender = Set(texts.compactMap { t in
+            let k = Self.tokenize(vocab, t, addSpecial: false)
+            return k.count == 1 ? k[0] : nil
+        })
+    }
+
+    func disarmToolGrammar() {
+        if let grammarChain { llama_sampler_free(grammarChain) }
+        grammarChain = nil
+        grammarTriggered = false
+        triggerToken = nil
+        triggerBytes = []; triggerBuffer = []
+        specialRender = []
+    }
+
+    /// The grammar is armed, and whether a call opener started it.
+    var toolGrammarState: (armed: Bool, triggered: Bool) { (grammarChain != nil, grammarTriggered) }
+
+    /// llama.cpp's trigger test, mirrored: the trigger token, or generated text that now ends with the trigger literal.
+    private func noteTrigger(_ token: llama_token) {
+        guard grammarChain != nil, !grammarTriggered else { return }
+        if token == triggerToken { grammarTriggered = true; return }
+        guard !triggerBytes.isEmpty, let piece = Self.pieceBytes(vocab, token, special: true).bytes else { return }
+        triggerBuffer += piece
+        if triggerBuffer.count > 4 * triggerBytes.count { triggerBuffer.removeFirst(triggerBuffer.count - 2 * triggerBytes.count) }
+        if triggerBuffer.count >= triggerBytes.count, triggerBuffer.suffix(triggerBytes.count).elementsEqual(triggerBytes) { grammarTriggered = true }
+    }
+
+    private static func regexEscape(_ s: String) -> String {
+        var o = ""
+        for c in s { if "\\^$.|?*+()[]{}".contains(c) { o.append("\\") }; o.append(c) }
+        return o
+    }
+
+    /// The model's own top choice for the next token of generation `id` (the first position of a reply, straight after the
+    /// prompt): the token and its text, control tokens shown. Nothing is sampled or decoded.
+    func topChoice(id: UInt64, force: Bool = false, forceOpener: Bool = true) -> (token: Int32, piece: String, pOpener: Double?)? {
+        guard let context, id == generationID, !isDone else { return nil }
+        if let d = storedDecision { return d }   // read at the last prompt token while the stub was prefilled with it
+        if stubPrefilled { return nil }   // the last logits belong to the stub, not to the position the decision is read at
+        guard let logits = llama_get_logits_ith(context, -1) else { return nil }
+        guard let d = argmax(logits) else { return nil }
+        forcedToken = force ? ((forceOpener ? openerToken : nil) ?? d.token) : nil
+        return d
+    }
+
+    /// The first-position top choice read during the prefill (stub prefilled in the same batch); nil otherwise.
+    private var storedDecision: (token: Int32, piece: String, pOpener: Double?)?
+    private var stubPrefilled = false
+    /// The call opener's own token (the first token of its tokenization): its probability is the decision.
+    private var openerTokens: [llama_token] = []
+    private var openerToken: llama_token? { openerTokens.first }
+
+    /// Top choice, and the model's own probability (softmax of the logits read there) of the call opener's first token.
+    private func argmax(_ logits: UnsafeMutablePointer<Float>) -> (token: Int32, piece: String, pOpener: Double?)? {
+        let n = Int(llama_vocab_n_tokens(vocab))
+        guard n > 0 else { return nil }
+        var bestIndex: vDSP_Length = 0, topValue: Float = 0
+        vDSP_maxvi(logits, 1, &topValue, &bestIndex, vDSP_Length(n))
+        let t = Int32(bestIndex)
+        var p: Double?
+        if !openerTokens.isEmpty {
+            var shifted = [Float](repeating: 0, count: n)
+            var negTop = -topValue
+            vDSP_vsadd(logits, 1, &negTop, &shifted, 1, vDSP_Length(n))
+            var count = Int32(n)
+            vvexpf(&shifted, shifted, &count)
+            var sum: Float = 0
+            vDSP_sve(shifted, 1, &sum, vDSP_Length(n))
+            p = Double(openerTokens.reduce(Float(0)) { $0 + (Int($1) < n ? shifted[Int($1)] : 0) } / sum)
+        }
+        return (t, String(decoding: Self.pieceBytes(vocab, t, special: true).bytes ?? [], as: UTF8.self), p)
     }
 
     /// The vocabulary's BOS token id (-1 when it has none).

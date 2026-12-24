@@ -1,0 +1,29 @@
+== look turn
+390382489.0 20261223-202950-8bbd INFO [pipeline] [turn] begin rev=1
+390382492.4 20261223-202950-8bbd INFO [tool] [tool] format=qwen35 source=template arch=qwen35
+390382651.2 20261223-202950-8bbd INFO [llm] [tool] first position top="<tool_call>" p_opener=0.5779 call=true
+390382651.3 20261223-202950-8bbd INFO [llm] [tool] first position decided ms=0
+390382792.1 20261223-202950-8bbd INFO [llm] [tool] grammar armed ms=0.0
+390383861.6 20261223-202950-8bbd INFO [llm] [tool] pass format=qwen35 first="<tool_call>" call=true grammar=triggered calls=1 dropped_after_call=0
+390383861.9 20261223-202950-8bbd INFO [pipeline] [tool] calls=look
+390383906.3 20261223-202950-8bbd INFO [tool] [tool] look source=fixture image=D1BEF66E-E722-48FC-9572-1F8D1FEEE9E4 size=512x512
+390383906.7 20261223-202950-8bbd INFO [tool] [tool] look -> ok final=true chars=124 images=1
+390383918.5 20261223-202950-8bbd INFO [llm] [vision] prompt tokens=623+256 positions=639 images=1
+390385134.0 20261223-202950-8bbd INFO [vision] [vision] encode ms=1209 tokens=256 pos=16 footprint_delta_mb=13.5
+390390247.5 20261223-202950-8bbd INFO [pipeline] [mood] event=neutral@2 seg=0
+390395498.2 20261223-202950-8bbd INFO [pipeline] [mood] fire seg=0 mood=neutral@2 at_ms=390395496 reason=playback
+390396044.7 20261223-202950-8bbd WARN [llm] [vision] memory warning: projector freed after the turn
+390396061.4 20261223-202950-8bbd INFO [vision] [vision] freed
+390399184.8 20261223-202950-8bbd INFO [pipeline] [turn] end reason=complete rev=1
+== follow-up
+390409049.8 20261223-202950-8bbd INFO [pipeline] [turn] begin rev=2
+390410141.3 20261223-202950-8bbd INFO [vision] [vision] load ms=1088 footprint_delta_mb=702.4 gpu=true mrope=true path=mmproj-Qwen_Qwen3.5-2B-f16.gguf
+390410161.5 20261223-202950-8bbd INFO [llm] [vision] prompt tokens=654+256 positions=670 images=1
+390414599.4 20261223-202950-8bbd INFO [vision] [vision] encode ms=2602 tokens=256 pos=16 footprint_delta_mb=0.0
+390421525.6 20261223-202950-8bbd INFO [llm] [tool] first position top="[m" p_opener=0.1692 call=false
+390421526.0 20261223-202950-8bbd INFO [llm] [tool] first position decided ms=16
+390421544.6 20261223-202950-8bbd INFO [llm] [tool] grammar armed ms=1.5
+390422575.6 20261223-202950-8bbd INFO [llm] [tool] pass format=qwen35 first="[m" call=false grammar=armed calls=0 dropped_after_call=0
+390425665.6 20261223-202950-8bbd WARN [llm] [vision] memory warning: projector freed after the turn
+390425675.9 20261223-202950-8bbd INFO [vision] [vision] freed
+390426731.3 20261223-202950-8bbd INFO [pipeline] [turn] end reason=complete rev=2

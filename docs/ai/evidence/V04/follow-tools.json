@@ -1,0 +1,96 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 390428992.26516598,
+  "id" : "c179808324819871",
+  "launch" : "20261223-202950-8bbd",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 1,
+    "enabled" : [
+      "look"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "what color is the thing i'm holding"
+      },
+      {
+        "calls" : [
+          "look"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_1c2d2f36",
+          "final" : true,
+          "images" : 1,
+          "kind" : "ok",
+          "name" : "look",
+          "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
+        },
+        "role" : "tool",
+        "text" : "look -> ok"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "the thing I'm holding is a solid, bright red circle."
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "and what shape was it"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "it's a perfect circle."
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : {
+      "calls" : 0,
+      "firstTop" : "[m",
+      "firstWasCall" : false,
+      "format" : "qwen35",
+      "grammarArmed" : true,
+      "grammarTriggered" : false,
+      "pOpener" : 0.16923931241035461
+    },
+    "lastSteps" : [
+
+    ],
+    "lookActive" : false,
+    "registered" : [
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 1,
+    "toolTurns" : 1
+  },
+  "startMs" : 390428977.59149998
+}

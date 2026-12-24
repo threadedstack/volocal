@@ -11,6 +11,8 @@ private let logger = VLog.logger("tool")
 @MainActor
 final class ToolLoop {
     static let maxRounds = 3
+    /// `Duration` overflows near 1.7e20 s: a user-set limit longer than this is waited for as this long (about ten years).
+    nonisolated static let longestSleep: TimeInterval = 3e8
 
     /// The per-turn round counter: tools stay on offer for the next pass only while rounds remain and some result of
     /// the last step was not final.
@@ -40,9 +42,10 @@ final class ToolLoop {
         guard !calls.isEmpty else { return [] }
         stepsRun += 1; callsRun += calls.count
         let plan = calls.map { Plan(call: $0, tool: registry.tool(named: $0.name)) }
+        let limits = plan.map { p in p.tool.flatMap { ToolLimits.shared.limit(for: $0) } }
         let enabled = plan.map { $0.tool?.enabled ?? false }
         let units = Self.units(plan.map { $0.tool?.concurrencyGroup })
-        let t = Task { [plan, enabled, units] () -> [ToolResult] in
+        let t = Task { [plan, enabled, units, limits] () -> [ToolResult] in
             await withTaskGroup(of: [(Int, ToolResult)].self) { group in
                 for unit in units {
                     group.addTask {
@@ -52,8 +55,8 @@ final class ToolLoop {
                             let p = plan[i]
                             // A group's calls overlap never: the next waits until the previous `run` has actually returned
                             // (a timed-out tool that ignores cancellation holds the group), for at most its own timeout.
-                            if let prev = previous, !prev.done.isSet, let tool = p.tool {
-                                if await !prev.done.wait(upTo: tool.timeout) {
+                            if let prev = previous, !prev.done.isSet, p.tool != nil {
+                                if await !prev.done.wait(upTo: limits[i]) {
                                     if Task.isCancelled {
                                         out.append((i, ToolResult(callID: p.call.id, name: p.call.name, kind: .cancelled, text: "cancelled")))
                                         continue
@@ -64,7 +67,7 @@ final class ToolLoop {
                                 }
                             }
                             let done = Flag()
-                            out.append((i, await Self.execute(p.call, tool: p.tool, enabled: enabled[i], context: context, done: done)))
+                            out.append((i, await Self.execute(p.call, tool: p.tool, enabled: enabled[i], context: context, limit: limits[i], done: done)))
                             if p.tool?.concurrencyGroup != nil { previous = (p.call.name, done) }
                         }
                         return out
@@ -97,7 +100,7 @@ final class ToolLoop {
     // MARK: One call
 
     /// One call, bounded by the tool's timeout and cancellable at any moment, even when the tool ignores cancellation.
-    private nonisolated static func execute(_ call: ToolCall, tool: (any Tool)?, enabled: Bool, context: ToolContext, done: Flag) async -> ToolResult {
+    private nonisolated static func execute(_ call: ToolCall, tool: (any Tool)?, enabled: Bool, context: ToolContext, limit: TimeInterval?, done: Flag) async -> ToolResult {
         func fail(_ kind: ToolResult.Kind, _ text: String, final: Bool = false) -> ToolResult {
             ToolResult(callID: call.id, name: call.name, kind: kind, text: text, final: final)
         }
@@ -113,9 +116,11 @@ final class ToolLoop {
             if once.isResolved { logger.info("[tool] \(call.name) returned after its call ended") }
             done.set(); once.resolve(r)
         }
+        // Only a limit the tool declares (or the user set) ends a call; otherwise it runs until it finishes or is cancelled.
         let timer = Task {
-            try? await Task.sleep(for: .seconds(tool.timeout))
-            if !Task.isCancelled { once.resolve(fail(.timeout, "timed out after \(Int(tool.timeout.rounded())) s")) }
+            guard let limit else { return }
+            try? await Task.sleep(for: .seconds(min(limit, Self.longestSleep)))
+            if !Task.isCancelled { once.resolve(fail(.timeout, "timed out after \(String(format: "%g", limit)) s")) }
         }
         var r = await withTaskCancellationHandler { await once.wait() } onCancel: {
             once.resolve(fail(.cancelled, "cancelled")); runner.cancel(); timer.cancel()
@@ -160,10 +165,10 @@ final class Flag: @unchecked Sendable {
         w.forEach { $0.resume() }
     }
     /// True once set; false when `seconds` pass first.
-    func wait(upTo seconds: TimeInterval) async -> Bool {
+    func wait(upTo seconds: TimeInterval?) async -> Bool {
         let once = OneShot<Bool>()
         let a = Task { await self.untilSet(); once.resolve(true) }
-        let b = Task { try? await Task.sleep(for: .seconds(seconds)); once.resolve(false) }
+        let b = Task { if let seconds { try? await Task.sleep(for: .seconds(min(seconds, ToolLoop.longestSleep))); once.resolve(false) } }
         let r = await withTaskCancellationHandler { await once.wait() } onCancel: { once.resolve(false) }
         a.cancel(); b.cancel()
         return r

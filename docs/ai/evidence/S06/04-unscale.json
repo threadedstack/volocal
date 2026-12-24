@@ -1,8 +1,8 @@
 {
   "cmd" : "set_setting",
-  "endMs" : 290143820.36333299,
-  "id" : "c179798296330282",
-  "launch" : "20261222-164120-493b",
+  "endMs" : 396052403.70541602,
+  "id" : "c179808887119223",
+  "launch" : "20261223-220525-d5fa",
   "ok" : true,
   "result" : {
     "activeModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
@@ -16,8 +16,13 @@
       "bargeInputFloor" : 0.14999999999999999,
       "bargeMargin" : 0.14999999999999999,
       "bargeMinWords" : 3,
-      "bargeNearEndMs" : 100,
+      "bargeNearEndMs" : 50,
       "preferredIOBufferMs" : 10
+    },
+    "camera" : {
+      "intervalMs" : 2000,
+      "mode" : "off",
+      "position" : "front"
     },
     "catalogRefresh" : false,
     "ctxByModelID" : {
@@ -26,7 +31,7 @@
         "cacheTypeV" : "f16",
         "flashAttn" : "auto",
         "nBatch" : 512,
-        "nCtx" : 2048,
+        "nCtx" : 0,
         "nGpuLayers" : 99,
         "useMmap" : true
       }
@@ -77,15 +82,17 @@
       },
       "thinking" : "off"
     },
-    "loadedVersion" : 2,
+    "loadedVersion" : 4,
+    "loadingOverride" : null,
     "migratedFrom" : null,
     "recoveredFromCorruption" : false,
+    "recoveredOverride" : null,
     "remoteConfigProblem" : null,
     "samplingByModelID" : {
 
     },
     "saveCount" : 17,
-    "schemaVersion" : 2,
+    "schemaVersion" : 4,
     "staleSentinelAtLaunch" : null,
     "templateOverrideID" : "",
     "voice" : {
@@ -94,5 +101,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 290143812.29583299
+  "startMs" : 396052396.44845802
 }

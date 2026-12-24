@@ -34,7 +34,7 @@ private final class TestTool: Tool {
     let name: String
     let description = "test"
     let delay: TimeInterval
-    let timeout: TimeInterval
+    let timeout: TimeInterval?
     let concurrencyGroup: String?
     let requiresConfirmation: Bool
     let needsNetwork: Bool
@@ -43,7 +43,7 @@ private final class TestTool: Tool {
     let text: String
     @MainActor var on = true
     @MainActor var enabled: Bool { on }
-    init(_ name: String, delay: TimeInterval = 0, timeout: TimeInterval = 10, group: String? = nil, confirm: Bool = false,
+    init(_ name: String, delay: TimeInterval = 0, timeout: TimeInterval? = nil, group: String? = nil, confirm: Bool = false,
          network: Bool = false, final: Bool = false, maxChars: Int = 1500, text: String = "ok") {
         self.name = name; self.delay = delay; self.timeout = timeout; self.concurrencyGroup = group; self.requiresConfirmation = confirm
         self.needsNetwork = network; self.final = final; self.maxResultChars = maxChars; self.text = text
@@ -56,7 +56,7 @@ private final class TestTool: Tool {
 
 /// A tool that never looks at cancellation or time (the loop must still end its call).
 private final class DeafTool: Tool {
-    let name = "deaf"; let description = "test"; let timeout: TimeInterval = 0.3
+    let name = "deaf"; let description = "test"; let timeout: TimeInterval? = 0.3
     var concurrencyGroup: String? { group }
     let group: String?
     init(group: String? = nil) { self.group = group }
@@ -127,6 +127,51 @@ final class ToolLoopTests: XCTestCase {
         let t = await elapsed { results = await l.run([call("slow"), call("deaf")], context: ToolContext()) }
         XCTAssertEqual(results.map(\.kind), [.timeout, .timeout])
         XCTAssertLessThan(t, 1.5)
+    }
+
+    func testAToolWithoutADeclaredLimitHasNoLimitInForceAndIsStillCancellable() async {
+        XCTAssertNil(TestTool("any").timeout)
+        XCTAssertNil(LookTool().timeout, "look declares no limit")
+        XCTAssertNil(ToolLimits.shared.limit(for: TestTool("any")), "no declared limit: none in force")
+        let l = loop([TestTool("long", delay: 1.2, text: "done")])   // longer than the old 10 s default would matter only if one existed
+        let r = await l.run([call("long")], context: ToolContext())
+        XCTAssertEqual(r.map(\.kind), [.ok])
+        // still cancellable at any moment
+        let l2 = loop([TestTool("forever", delay: 600)])
+        let task = Task { await l2.run([call("forever")], context: ToolContext()) }
+        try? await Task.sleep(for: .milliseconds(150))
+        l2.cancel()
+        let c = await task.value
+        XCTAssertEqual(c.map(\.kind), [.cancelled])
+    }
+
+    func testADeclaredLimitIsUserConfigurablePersistedAndResettable() async {
+        let defaults = UserDefaults(suiteName: "ToolLimitsTests-\(UUID().uuidString)")!
+        let limits = ToolLimits(defaults: defaults)
+        let t = TestTool("lim", delay: 30, timeout: 20)
+        limits.declare("lim", 20)
+        XCTAssertEqual(limits.limit(for: t), 20)
+        limits.set("lim", seconds: 3)
+        XCTAssertEqual(limits.limit(for: t), 3)
+        XCTAssertEqual(ToolLimits(defaults: defaults).overrides["lim"], 3, "persisted")
+        limits.set("lim", seconds: 0)
+        limits.set("lim", seconds: -4)
+        XCTAssertEqual(limits.seconds(for: "lim"), 3, "only a value above zero is a limit")
+        limits.set("lim", seconds: 1800)
+        XCTAssertEqual(limits.seconds(for: "lim"), 1800, "no upper bound")
+        limits.reset("lim")
+        XCTAssertEqual(limits.limit(for: t), 20, "back to the tool's own value")
+        limits.set("unknown", seconds: 5)
+        XCTAssertNil(limits.seconds(for: "unknown"), "only a tool that declares a limit has one")
+        // the loop uses the user's value
+        ToolLimits.shared.declare("userlim", 30)
+        ToolLimits.shared.set("userlim", seconds: 1)
+        defer { ToolLimits.shared.reset("userlim"); ToolLimits.shared.declare("userlim", nil) }
+        let l = loop([TestTool("userlim", delay: 30, timeout: 30)])
+        var r: [ToolResult] = []
+        let el = await elapsed { r = await l.run([call("userlim")], context: ToolContext()) }
+        XCTAssertEqual(r.map(\.kind), [.timeout])
+        XCTAssertLessThan(el, 4)
     }
 
     func testBargeInCancelsRunningCalls() async {
@@ -451,6 +496,6 @@ final class ToolLoopTests: XCTestCase {
         let img = VisionImage(width: 2, height: 2, rgb: Data(repeating: 9, count: 12))
         let r = await look.run(ToolCall(name: "look"), context: ToolContext(capture: { _ in (img, "fixture") }))
         XCTAssertEqual(r.text, LookToolText.resultNote)
-        XCTAssertEqual(LookToolText.resultNote, "Camera image taken just now when you looked.")
+        XCTAssertEqual(LookToolText.resultNote, "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again.")
     }
 }

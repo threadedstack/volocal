@@ -55,7 +55,9 @@ ck "$EV/05-state.json" 'r["personaUI"]["editing"]=="'"$ID"'" and r["personaUI"][
 shot S03-editor
 
 # 25% limit blocks the save; nothing written.
-BIG=$(python3 -I -c "print('This persona prompt is far too long for the context window. '*400)")
+# Over 25% of the loaded n_ctx (automatic per model), so the prompt is sized from it
+NCTX=$($D state | python3 -I -c "import json,sys; s=json.load(sys.stdin); s=s.get('result',s); print(s['llm']['context']['nCtx'])")
+BIG=$(python3 -I -c "import sys; print('This persona prompt is far too long for the context window. ' * (int(sys.argv[1]) // 16 + 50))" "$NCTX")
 c 06-big ui_set_text "{\"id\":\"persona.prompt\",\"text\":\"$BIG\"}"; sleep 1
 c 06-save ui_action '{"id":"persona.save"}'; sleep 1
 st 06-state

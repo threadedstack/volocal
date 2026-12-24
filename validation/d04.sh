@@ -70,7 +70,7 @@ echo "ok: devicectl listing shows the file gone"
 
 $D logpull d04-logs > /dev/null
 grep -rh '\[models\]' build/evidence/d04-logs | sort -n > "$EV/D04-log.txt"
-for pat in "imported size=$REAL_SIZE arch=llama" "deleted id=local/stories260K.gguf freed=$REAL_SIZE active=true fallback=$DEFAULT"; do
+for pat in "imported size=$REAL_SIZE arch=llama" "deleted id=local/stories260K.gguf freed=$REAL_SIZE projector=0 active=true fallback=$DEFAULT"; do
   grep -Fq "$pat" "$EV/D04-log.txt" || fail "log lacks: $pat"
 done
 echo "ok: [models] log lines present"

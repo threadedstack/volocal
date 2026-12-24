@@ -6,10 +6,10 @@ private let logger = VLog.logger("tool")
 final class LookTool: Tool {
     let name = "look"
     let description = LookToolText.description
+    let localDescription: String? = LookToolText.localDescription
     /// Camera mode `onRequest` and the active path can see (set by the pipeline).
     @MainActor var enabledProvider: () -> Bool = { false }
     @MainActor var enabled: Bool { enabledProvider() }
-    let timeout: TimeInterval = 5
     let final = true
 
     func run(_ call: ToolCall, context: ToolContext) async -> ToolResult {

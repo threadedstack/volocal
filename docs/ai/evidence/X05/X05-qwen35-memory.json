@@ -2,7 +2,7 @@
  "arch": "qwen35",
  "loadedModel": "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
  "memory": {
-  "availableMB": 3168.2,
+  "availableMB": 3159.4,
   "bootCeilingMB": 4096,
   "bootOrder": [
    "stt",
@@ -10,15 +10,15 @@
    "llm",
    "embedder"
   ],
-  "bootPeakMB": 1653.3,
+  "bootPeakMB": 1662.1,
   "bootPeakPass": true,
-  "bootPeakPctOfCeiling": 40.4,
+  "bootPeakPctOfCeiling": 40.6,
   "ceilingMB": 4096,
   "components": {
    "embedder": 0,
-   "llm": 710.7,
-   "stt": 116.9,
-   "tts": 54.5
+   "llm": 710.6,
+   "stt": 105.1,
+   "tts": 70.5
   },
   "coreMLFirst": true,
   "entitled": true,
@@ -31,7 +31,7 @@
    "ggml-org/gemma-3-1b-it-GGUF/gemma-3-1b-it-Q4_K_M.gguf": "fits",
    "unsloth/Qwen3-1.7B-GGUF/Qwen3-1.7B-Q4_K_M.gguf": "fits"
   },
-  "footprintMB": 927.8,
+  "footprintMB": 936.6,
   "lifecycle": {
    "backgroundUnloads": 0,
    "isInactive": false,
@@ -45,26 +45,26 @@
   },
   "llm": {
    "estimate": {
-    "actualMB": 6.3,
+    "actualMB": 0,
     "arch": "qwen35",
-    "errorPercent": 10486.1,
+    "errorPercent": null,
     "estMB": 670,
     "source": "anchored"
    },
    "loaded": true,
-   "measuredResidentMB": 408.1,
+   "measuredResidentMB": 0,
    "nCtx": 50944,
    "parkedForBackground": false
   },
   "llmCheckpointMB": 21.6,
   "llmModelSizeMB": 1255.7,
   "noLLMCeilingMB": 4096,
-  "othersMB": 195.4,
+  "othersMB": 204.3,
   "perComponent": {
-   "llm": 710.7,
+   "llm": 710.6,
    "llmCheckpoint": 21.6,
-   "stt": 116.9,
-   "tts": 54.5
+   "stt": 105.1,
+   "tts": 70.5
   },
   "physicalMemoryMB": 5639.9
  }

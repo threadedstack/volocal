@@ -1,8 +1,8 @@
 {
   "cmd" : "llm_parity",
-  "endMs" : 386733324.93904102,
-  "id" : "c179807954114337",
-  "launch" : "20261223-192834-70ac",
+  "endMs" : 398498070.00320798,
+  "id" : "c179809130629385",
+  "launch" : "20261223-224405-9267",
   "ok" : true,
   "result" : {
     "arch" : "llama",
@@ -13,7 +13,7 @@
     "fullPrefill" : {
       "arch" : "llama",
       "checkpointMB" : 0,
-      "footprintMB" : 2164.5999999999999,
+      "footprintMB" : 2165.0999999999999,
       "recurrent" : false,
       "reuse" : false,
       "snapshots" : 0,
@@ -23,43 +23,43 @@
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 10.386791000000001,
+          "prefillMs" : 11.103125,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
-          "reply" : "[mood: warm] I say hello in a friendly, cheerful tone, \"Hello Sam, it's nice to meet you.\"",
+          "reply" : "Hello Sam, I'm Sam, and I'm happy to be speaking with you today.",
           "reused" : 0,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 242,
-          "ttftMs" : 555.07397651672363
+          "total" : 239,
+          "ttftMs" : 571.77293300628662
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
           "mode" : "full",
-          "prefillMs" : 619.88220799999999,
+          "prefillMs" : 753.94387500000005,
           "prompt" : "What is a good name for a pet goldfish?",
-          "reason" : "max",
-          "reply" : "[mood: shy] I think a fitting name for a pet goldfish could be Finley, a simple yet elegant name that suits",
+          "reason" : "eog",
+          "reply" : "I think Finley would be a great name for a pet goldfish, it's a playful and fitting choice.",
           "reused" : 0,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 289,
-          "ttftMs" : 828.90999317169189
+          "total" : 278,
+          "ttftMs" : 889.67597484588623
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
           "mode" : "full",
-          "prefillMs" : 2558.7985829999998,
+          "prefillMs" : 3868.6649170000001,
           "prompt" : "Tell me one fun fact about the moon.",
           "reason" : "max",
-          "reply" : "[mood: excited] The moon is actually moving away from Earth at a rate of about 1.5 inches per year, which",
+          "reply" : "The moon is actually moving away from Earth at a rate of about 1.5 inches per year, which is why",
           "reused" : 0,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 335,
-          "ttftMs" : 3777.5959968566895
+          "total" : 320,
+          "ttftMs" : 4414.7899150848389
         }
       ]
     },
@@ -71,7 +71,7 @@
     "withReuse" : {
       "arch" : "llama",
       "checkpointMB" : 0,
-      "footprintMB" : 2162.1999999999998,
+      "footprintMB" : 2176.1999999999998,
       "recurrent" : false,
       "reuse" : true,
       "snapshots" : 0,
@@ -81,46 +81,46 @@
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 6.0465840000000002,
+          "prefillMs" : 6.6171670000000002,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
-          "reply" : "[mood: warm] I say hello in a friendly, cheerful tone, \"Hello Sam, it's nice to meet you.\"",
+          "reply" : "Hello Sam, I'm Sam, and I'm happy to be speaking with you today.",
           "reused" : 0,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 242,
-          "ttftMs" : 486.59002780914307
+          "total" : 239,
+          "ttftMs" : 490.91100692749023
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
           "mode" : "seq_rm",
-          "prefillMs" : 5.6001250000000002,
+          "prefillMs" : 3.334292,
           "prompt" : "What is a good name for a pet goldfish?",
-          "reason" : "max",
-          "reply" : "[mood: shy] I think a fitting name for a pet goldfish could be Finley, a simple yet elegant name that suits",
-          "reused" : 265,
+          "reason" : "eog",
+          "reply" : "I think Finley would be a great name for a pet goldfish, it's a playful and fitting choice.",
+          "reused" : 257,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 289,
-          "ttftMs" : 106.43601417541504
+          "total" : 278,
+          "ttftMs" : 97.873926162719727
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
           "mode" : "seq_rm",
-          "prefillMs" : 7.167916,
+          "prefillMs" : 2.7080410000000001,
           "prompt" : "Tell me one fun fact about the moon.",
           "reason" : "max",
-          "reply" : "[mood: excited] The moon is actually moving away from Earth at a rate of about 1.5 inches per year, which",
-          "reused" : 313,
+          "reply" : "The moon is actually moving away from Earth at a rate of about 1.5 inches per year, which is why",
+          "reused" : 301,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 335,
-          "ttftMs" : 106.3539981842041
+          "total" : 320,
+          "ttftMs" : 107.39302635192871
         }
       ]
     }
   },
-  "startMs" : 386722293.90566599
+  "startMs" : 398486790.368958
 }

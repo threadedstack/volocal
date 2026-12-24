@@ -138,7 +138,9 @@ $D cmd inject_transcript '{"text":"Say hello again."}' >/dev/null; $D cmd wait_t
 
 # --- 25% of n_ctx save block: nothing is written
 c 26-count-before.json persona_crud '{"op":"list"}'
-BIG=$(python3 -c 'print("lorem ipsum dolor " * 400)')
+# Over 25% of the loaded n_ctx (the size is per model and automatic, so the prompt is sized from it)
+NCTX=$($D state | python3 -I -c "import json,sys; s=json.load(sys.stdin); s=s.get('result',s); print(s['llm']['context']['nCtx'])")
+BIG=$(python3 -I -c "import sys; print('lorem ipsum dolor ' * (int(sys.argv[1]) // 8 + 100))" "$NCTX")
 c 27-save-blocked.json persona_crud "{\"op\":\"create\",\"name\":\"Big\",\"prompt\":\"$BIG\"}"
 expect "$EV/27-save-blocked.json" 'r["ok"]==False and r["error"]=="persona.saveBlocked"' "oversized prompt returns persona.saveBlocked"
 c 28-count-after.json persona_crud '{"op":"list"}'
@@ -209,7 +211,7 @@ expect "$EV/51-state-saved.json" 'r["personaUI"]["saveError"] is None and r["per
 c 52-compose-after-ui-save.json compose_prompt '{}'
 expect "$EV/52-compose-after-ui-save.json" '"lighthouse" in r["persona"] and r["endsWithInstruction"]' "UI-edited prompt is the active persona prompt, instruction last"
 $D shot S03-editor >/dev/null && cp build/evidence/S03-editor.png "$EV/S03-editor.png" || true
-BIG2=$(python3 -c 'print("This persona prompt is far too long for the context window. " * 400)')
+BIG2=$(python3 -I -c "import sys; print('This persona prompt is far too long for the context window. ' * (int(sys.argv[1]) // 16 + 50))" "$NCTX")   # over 25% of the loaded n_ctx
 python3 -I - "$BIG2" > "$EV/53-big-args.json" <<'PY'
 import json,sys
 print(json.dumps({"id":"persona.prompt","text":sys.argv[1]}))

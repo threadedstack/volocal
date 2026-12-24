@@ -150,6 +150,10 @@ final class LLMRouter: LLMBackend {
 
     // MARK: LLMBackend
 
+    /// Whether the last tool step came from the on-device model (its generated call text is kept) or from the remote one.
+    fileprivate var stepFromLocal = false
+    var lastToolCallText: String? { stepFromLocal ? local.lastToolCallText : nil }
+
     func streamResponse(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec]) -> AsyncThrowingStream<LLMEvent, Error> {
         supersede()
         runSeq += 1
@@ -197,7 +201,10 @@ final class LLMRouter: LLMBackend {
         logger.info("[route] mode=localOnly try=local")
         lastRoute = "local"
         setStatus(.ok, "")
-        for try await e in local.streamResponse(messages: messages, params: params, tools: tools) { continuation.yield(e) }
+        for try await e in local.streamResponse(messages: messages, params: params, tools: tools) {
+            if case .toolCalls = e { stepFromLocal = true }
+            continuation.yield(e)
+        }
     }
 
     private func runRemoteOnly(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec],
@@ -216,6 +223,7 @@ final class LLMRouter: LLMBackend {
                 case .toolCalls where !gotContent, .toolCallStarted where !gotContent: gotContent = true; setStatus(.ok, "")
                 default: break
                 }
+                if case .toolCalls = e { stepFromLocal = false }
                 continuation.yield(e)
             }
             if !Task.isCancelled { coordinator.recordSuccess(now()); setStatus(.ok, "") }
@@ -233,6 +241,7 @@ final class LLMRouter: LLMBackend {
 
     fileprivate var localBackend: RoutableLocal { local }
     fileprivate var routeHooks: RouteHooks? { hooks }
+    fileprivate func markStep(fromLocal: Bool) { stepFromLocal = fromLocal }
 }
 
 /// One `.remotePreferredWithLocalFallback` turn: a serial state machine over timer, stall and stream signals.
@@ -416,6 +425,7 @@ private final class RouteRun {
                     r.setStatus(.ok, "")
                     logger.info("[route] remote first content ms=\(ms())")
                 }
+                if case .toolCalls = ev { r.markStep(fromLocal: false) }
                 send(ev)
             default:
                 send(ev)
@@ -485,6 +495,7 @@ private final class RouteRun {
 
         case .local(let g, let ev):
             guard g == localGen, onLocal else { return false }
+            if case .toolCalls = ev { r.markStep(fromLocal: true) }
             send(ev)
             return false
 

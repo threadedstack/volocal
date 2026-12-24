@@ -12,6 +12,23 @@ enum PromptComposer {
     (1 to 3 concise sentences). Never use markdown, bullet points, asterisks, or emojis because your words \
     are spoken aloud.
     """
+    /// The protected suffix of a turn with tools on offer (V04d): the mood instruction with a call allowed first. Without it the
+    /// instruction ("Begin every reply with a mood tag") outweighs the model's own wish to call a tool; the sentence names what
+    /// the model should call for, in the words of the tool, and was tuned on `tool-phrases.json` (calibration set) and accepted on
+    /// the held-out set (`validation/v04.sh`). The instruction's own text is unchanged.
+    #if DEBUG
+    nonisolated(unsafe) static var debugLead: String?
+    #endif
+    static func suffix(_ protectedSuffix: String, tools: [ToolSpec]) -> String {
+        guard !tools.isEmpty else { return protectedSuffix }
+        #if DEBUG
+        if let o = debugLead { return protectedSuffix.replacingOccurrences(of: "Begin every reply with", with: o) }
+        #endif
+        let lead = tools.contains { $0.name == "look" }
+            ? "If the user wants you to look at something, read text aloud, describe or identify something, call the look tool first, with no mood tag. Otherwise begin every reply with"
+            : "If a tool is needed to answer, call it first, with no mood tag. Otherwise begin every reply with"
+        return protectedSuffix.replacingOccurrences(of: "Begin every reply with", with: lead)
+    }
     /// Separator between persona and instruction (part of the protected suffix so the fitter never cuts it).
     static let separator = "\n\n"
 
