@@ -74,8 +74,7 @@ for blk in range(4):
     (off if blk%2==0 else on).extend(run([] if blk%2==0 else ["look"], prompts[:4] if blk<2 else prompts[4:]))
 added=statistics.median(on)-statistics.median(off)
 import os
-thermal=json.loads(subprocess.run(["scripts/device.sh","state"],capture_output=True,text=True).stdout).get("result",{}).get("thermal",{})
-json.dump({"thermalState":thermal.get("state"),"llmThreads":thermal.get("llmThreads"),"offMs":off,"onMs":on,"medianOff":statistics.median(off),"medianOn":statistics.median(on),"addedMs":added},open(f"{ev}/V04-cost.json","w"),indent=1)
+json.dump({"offMs":off,"onMs":on,"medianOff":statistics.median(off),"medianOn":statistics.median(on),"addedMs":added},open(f"{ev}/V04-cost.json","w"),indent=1)
 print(("PASS " if added<=150 else "FAIL ")+f"look offered adds {added:.0f} ms to the first token (<= 150)")
 sys.exit(0 if added<=150 else 1)
 PY
