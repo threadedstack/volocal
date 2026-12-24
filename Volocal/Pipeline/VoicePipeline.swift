@@ -751,7 +751,7 @@ final class VoicePipeline: ObservableObject {
     /// the state the earlier frames left. The words of the turn, and the newest frame, are all that remain to decode at its end.
     /// The turn never waits for a step: it cancels one in flight (`handleUtterance`) and restores what finished steps left.
     private func rollTick() {
-        guard rollTask == nil, !tracker.isTurnActive, !llmShouldYieldToSpeech(), SettingsStore.shared.llm.mode == .localOnly,
+        guard rollTask == nil, !tracker.isTurnActive, !speech.isSynthesizing, segmentQueue.isEmpty, !sharedAudio.isSpeaking, SettingsStore.shared.llm.mode == .localOnly,
               conversationHistory.last?.role != .user, continuousFrames.active,
               llmManager.local.isVisionLoaded, !llmManager.local.isGenerating, !llmManager.local.warming else { return }
         let key = rollKey

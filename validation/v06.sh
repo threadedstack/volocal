@@ -41,7 +41,7 @@ check() {
   python3 -I - "$EV" "$1" "$2" <<'PY' || exit 1
 import json,sys
 ev,name,expr=sys.argv[1:4]
-S=json.load(open(f"{ev}/{name}-state.json")); L=open(f"{ev}/{name}.log").read()
+S=json.load(open(f"{ev}/{name}-state.json")); S=S.get("result",S); L=open(f"{ev}/{name}.log").read()
 hist=S.get("pipeline",{}).get("history",[])
 T=next((m["text"].lower() for m in reversed(hist) if m["role"]=="assistant"),"")
 ok=eval(expr)
@@ -61,22 +61,22 @@ $D cmd set_llm_mode '{"mode":"remotePreferredWithLocalFallback"}' >/dev/null
 $D cmd camera '{"force":true,"mode":"onRequest"}' 240 >/dev/null   # the look tool exists only while the camera is on request or continuous
 $D cmd camera_source '{"files":["red-circle.png"]}' >/dev/null
 ask remote-look "what color is the thing I'm holding?"
-check remote-look '"[tool] look source=" in L and S["llm"]["backend"]=="remote" and "red" in T'
+check remote-look 'S["tools"]["calls"]>=1 and "look" in json.dumps(S["tools"]["lastSteps"]) and S["llm"]["activeRoute"]=="remote" and "red" in T'
 
 $D cmd camera '{"force":true,"mode":"continuous","intervalMs":1000}' 240 >/dev/null
 $D cmd camera_source '{"files":["red-circle.png","blue-square.png"]}' >/dev/null
 ask remote-frames "what changed in front of you?"
-check remote-frames 'S["llm"]["backend"]=="remote" and "red" in T and "blue" in T'
+check remote-frames 'S["llm"]["activeRoute"]=="remote" and "red" in T and "blue" in T'
 
 $D cmd camera '{"force":true,"mode":"onRequest"}' 240 >/dev/null
 $D cmd camera_source '{}' >/dev/null
 $D cmd set_llm_mode '{"mode":"remoteOnly"}' >/dev/null
 ask remote-realcam "what do you see?"
-check remote-realcam 'S["llm"]["backend"]=="remote" and len(T)>0'
+check remote-realcam 'S["llm"]["activeRoute"]=="remote" and len(T)>0'
 
 VOLOCAL_LLM_MMPROJ=none scripts/mac-llm-server.sh restart >/dev/null 2>&1 || fail "mac server (no projector)"
 $D cmd set_llm_mode '{"mode":"remotePreferredWithLocalFallback"}' >/dev/null
 $D cmd camera_source '{"files":["red-circle.png"]}' >/dev/null
 ask fallback "what color is the thing I'm holding?"
-check fallback '"[route] fallback reason=http" in L and S["llm"]["backend"]!="remote" and "red" in T'
+check fallback '"[route] fallback reason=http" in L and S["llm"]["activeRoute"]!="remote" and "red" in T'
 echo "V06 on-device validation: all steps passed"

@@ -1,16 +1,53 @@
-2026-12-23T22:39:54.989Z [harness] [harness] done id=c179806558325092 cmd=state ok=true ms=11174.5
-2026-12-23T22:39:55.002Z [face] [face] blink dt=12.2s
-2026-12-23T22:39:55.005Z [llm] [vision] memory warning: projector freed after the turn
-2026-12-23T22:39:55.005Z [llm] [mem] warning footprint_mb=1318.3 available_mb=2777.7 dropped_checkpoint_mb=0.0 n_ctx=14592
-2026-12-23T22:39:55.005Z [embed] [embed] release reason=memory-warning
-2026-12-23T22:39:55.027Z [audio] [audio.in] interval_ms=10.0 p95=10.4 max=12.9 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=166 stream_drops=0
-2026-12-23T22:39:55.100Z [llm] [mem] warning footprint_mb=1335.4 available_mb=2760.6 dropped_checkpoint_mb=0.0 n_ctx=14592
-2026-12-23T22:39:55.108Z [vision] [vision] freed
-2026-12-23T22:39:55.111Z [embed] [embed] freed texts=2
-2026-12-23T22:39:59.063Z [stt] [stt] vad open preroll=4 floor=0.0011493332
-2026-12-23T22:40:00.718Z [face] [face] blink dt=5.7s
-2026-12-23T22:40:02.122Z [stt] [stt] vad open preroll=4 floor=0.00074156816
-2026-12-23T22:40:05.037Z [audio] [audio.in] interval_ms=10.0 p95=10.3 max=11.1 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=166 stream_drops=0
-2026-12-23T22:40:06.168Z [face] [face] blink dt=5.5s
-2026-12-23T22:40:09.985Z [face] [face] blink dt=3.8s
-2026-12-23T22:40:10.791Z [harness] [harness] cmd id=c179806560431955 cmd=logs t=372791028.5
+2026-12-24T01:06:29.914Z [pipeline] [mood] fire seg=0 mood=neutral@2 at_ms=381570154 reason=playback
+2026-12-24T01:06:30.198Z [face] [face] blink dt=3.9s
+2026-12-24T01:06:30.650Z [tts] [tts.stage] chars=44 frames=28 prefill_ms=899 flowlm_ms=1160 flowdec_ms=487 mimi_ms=599 wall_ms=2655 llmBusy=false
+2026-12-24T01:06:30.650Z [tts] [tts.rt] audioS=2.24 rate=0.84 llmBusy=false
+2026-12-24T01:06:30.650Z [tts] speak generation done: 28 chunks
+2026-12-24T01:06:30.650Z [tts] speak end
+2026-12-24T01:06:30.650Z [tts] [tts.in] raw="Let me check what is in front of you." normalized="Let me check what is in front of you."
+2026-12-24T01:06:30.651Z [tts] speak start: "Let me check what is in front of you."
+2026-12-24T01:06:30.653Z [tts] [tts.stage] setup_ms=2
+2026-12-24T01:06:30.789Z [pipeline] [tts] start seg=1 begun=2
+2026-12-24T01:06:31.738Z [tts] [tts.stage] chars=37 frames=28 prefill_ms=54 flowlm_ms=700 flowdec_ms=329 mimi_ms=443 wall_ms=1085 llmBusy=false
+2026-12-24T01:06:31.738Z [tts] [tts.rt] audioS=2.24 rate=2.06 llmBusy=false
+2026-12-24T01:06:31.738Z [tts] speak generation done: 28 chunks
+2026-12-24T01:06:31.738Z [tts] speak end
+2026-12-24T01:06:31.738Z [tts] [tts.in] raw="It's a bright red circle!" normalized="It's a bright red circle!"
+2026-12-24T01:06:31.739Z [tts] speak start: "It's a bright red circle!"
+2026-12-24T01:06:31.740Z [tts] [tts.stage] setup_ms=1
+2026-12-24T01:06:31.839Z [pipeline] [tts] start seg=2 begun=3
+2026-12-24T01:06:32.503Z [tts] [tts.stage] chars=25 frames=20 prefill_ms=34 flowlm_ms=495 flowdec_ms=233 mimi_ms=319 wall_ms=762 llmBusy=false
+2026-12-24T01:06:32.503Z [tts] [tts.rt] audioS=1.60 rate=2.10 llmBusy=false
+2026-12-24T01:06:32.503Z [tts] speak generation done: 20 chunks
+2026-12-24T01:06:32.503Z [tts] speak end
+2026-12-24T01:06:32.503Z [tts] [tts.in] raw="I can see it now." normalized="I can see it now."
+2026-12-24T01:06:32.504Z [tts] speak start: "I can see it now."
+2026-12-24T01:06:32.504Z [tts] [tts.stage] setup_ms=1
+2026-12-24T01:06:32.590Z [pipeline] [tts] start seg=3 begun=4
+2026-12-24T01:06:33.116Z [tts] [tts.stage] chars=17 frames=16 prefill_ms=22 flowlm_ms=407 flowdec_ms=182 mimi_ms=248 wall_ms=611 llmBusy=false
+2026-12-24T01:06:33.116Z [tts] [tts.rt] audioS=1.28 rate=2.09 llmBusy=false
+2026-12-24T01:06:33.116Z [tts] speak generation done: 16 chunks
+2026-12-24T01:06:33.116Z [tts] speak end
+2026-12-24T01:06:33.237Z [idle] [idle] run job=embedding
+2026-12-24T01:06:34.319Z [pipeline] [mood] fire seg=2 mood=happy@2 at_ms=381574564 reason=playback
+2026-12-24T01:06:34.334Z [audio] [audio.in] interval_ms=10.0 p95=10.7 max=19.3 level_step_ms=10.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+2026-12-24T01:06:34.848Z [face] [face] blink dt=4.6s
+2026-12-24T01:06:37.198Z [face] [face] phase=speaking->listening
+2026-12-24T01:06:37.199Z [pipeline] [turn] end reason=complete rev=3
+2026-12-24T01:06:37.368Z [harness] [harness] done id=c179807438819920 cmd=wait_turn ok=true ms=8410.7
+2026-12-24T01:06:38.711Z [harness] [harness] cmd id=c179807439826164 cmd=state t=381578956.5
+2026-12-24T01:06:49.881Z [harness] [harness] done id=c179807439826164 cmd=state ok=true ms=11165.0
+2026-12-24T01:06:49.895Z [face] [face] blink dt=15.0s
+2026-12-24T01:06:49.898Z [llm] [vision] memory warning: projector freed after the turn
+2026-12-24T01:06:49.899Z [llm] [mem] warning footprint_mb=1287.5 available_mb=2808.5 dropped_checkpoint_mb=0.0 n_ctx=12544
+2026-12-24T01:06:49.899Z [embed] [embed] release reason=memory-warning
+2026-12-24T01:06:49.930Z [audio] [audio.in] interval_ms=10.2 p95=10.3 max=78.7 level_step_ms=10.1 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=39 stream_drops=0
+2026-12-24T01:06:50.016Z [llm] [mem] warning footprint_mb=1304.8 available_mb=2791.2 dropped_checkpoint_mb=0.0 n_ctx=12544
+2026-12-24T01:06:50.029Z [vision] [vision] freed
+2026-12-24T01:06:50.031Z [embed] [embed] freed texts=3
+2026-12-24T01:06:53.749Z [face] [face] blink dt=3.9s
+2026-12-24T01:06:54.095Z [stt] [stt] vad open preroll=4 floor=0.0004367154
+2026-12-24T01:06:57.716Z [face] [face] blink dt=4.0s
+2026-12-24T01:06:59.934Z [audio] [audio.in] interval_ms=10.0 p95=10.3 max=10.8 level_step_ms=10.1 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=39 stream_drops=0
+2026-12-24T01:07:02.500Z [face] [face] blink dt=4.8s
+2026-12-24T01:07:04.107Z [harness] [harness] cmd id=c179807441927808 cmd=logs t=381604351.8
