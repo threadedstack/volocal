@@ -263,7 +263,8 @@ final class SamplingParamsTests: XCTestCase {
     // MARK: Context creation
 
     func testLoadReportDefaultsForQwen35() async throws {
-        let ctx = try LlamaContext.create(path: modelPath(), options: LlamaLoadOptions())
+        var o = LlamaLoadOptions(); o.contextSize = 2048   // the footprint bound below is for a small context; the default size is the automatic one
+        let ctx = try LlamaContext.create(path: modelPath(), options: o)
         let r = ctx.loadReport
         XCTAssertEqual(r.nUBatch, 128, "vocab > 150k")
         XCTAssertEqual(r.nThreads, 2)
