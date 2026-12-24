@@ -51,9 +51,10 @@ $D cmd open_settings '{"tab":"brain"}' >/dev/null
 $D cmd ui_set_text '{"id":"brain.nctx.value","text":"8192"}' >/dev/null
 $D cmd ui_action '{"id":"brain.nctx.apply"}' 200 >/dev/null
 wait_loaded 8192
+$D cmd set_setting '{"key":"llm.mode","value":"localOnly"}' >/dev/null
 $D cmd inject_transcript '{"text":"Say the word ready."}' >/dev/null
-$D cmd wait_turn '{"timeout":90}' 100 >/dev/null
-st ctx1-answered
+# the marker clears when the first reply ends
+for _ in $(seq 1 90); do st ctx1-answered; python3 -I -c "import json,sys; d=json.load(open('$EV/ctx1-answered.json')); sys.exit(0 if d.get('result',d)['settings']['loadingOverride'] is None else 1)" && break; done
 ck "$EV/ctx1-answered.json" "r['settings']['loadingOverride'] is None" "the marker is cleared after the first reply"
 relaunch
 st ctx1-kept

@@ -587,6 +587,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     func reloadAfterBackground() {
         guard parkedForBackground, reloadTask == nil, let path = loadedPath, let opts = Self.optionsForReload(requested: lastRequestedOptions, loaded: lastLoadOptions) else { return }
         let t0 = CFAbsoluteTimeGetCurrent()
+        SettingsStore.shared.beginOverrideLoad(modelID: (path as NSString).lastPathComponent)   // a reload runs the same size: same marker
         onResidency?(.reloading)
         reloadTask = Task { @MainActor in
             defer { reloadTask = nil }

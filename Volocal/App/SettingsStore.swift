@@ -602,7 +602,7 @@ final class SettingsStore: ObservableObject {
 
     /// Before a load at a size the user chose: the marker stays until the model has produced a reply (`endOverrideLoad`).
     func beginOverrideLoad(modelID: String) {
-        guard let v = ctxByModelID[modelID]?.nCtx, v > 0 else { return }
+        guard let v = ctxByModelID[modelID]?.nCtx, v > 0 else { endOverrideLoad(); return }   // the newest load owns the marker
         loadingOverride = OverrideMarker(modelID: modelID, value: v)
         logger.info("[settings] override marker begin model=\(modelID) n_ctx=\(v)")
     }
