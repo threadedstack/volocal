@@ -252,7 +252,7 @@ final class ContinuousFrames {
 
     /// The state now holds `image` too (its decode finished); after a `restart` it holds only that frame.
     func commitRoll(_ image: VisionImage, key: Int, restart: Bool = false) {
-        guard key == rollKey, restart || (rolled.last.map { $0.capturedAt < image.capturedAt } ?? true) else { return }
+        guard key == rollKey, !turnOpen, restart || (rolled.last.map { $0.capturedAt < image.capturedAt } ?? true) else { return }
         if restart { rolled = [image] } else { rolled.append(image) }
     }
 

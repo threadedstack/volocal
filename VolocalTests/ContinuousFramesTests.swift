@@ -201,6 +201,17 @@ final class ContinuousFramesTests: XCTestCase {
         XCTAssertEqual(cf3.lastPinMode, .fresh)
     }
 
+    func testTurnReusesRolledFramesThatAgedOutOfTheWindow() async {
+        var t = 100.0
+        let enc = FakeEncoder(); let cf = make(enc); cf.clock = { t }
+        let a = await capture(cf, enc, now: t, age: 1)
+        _ = cf.nextRoll(key: 5); cf.commitRoll(a, key: 5)
+        t += 15                                              // idle: the rolled frame is older than the window now
+        let b = await capture(cf, enc, now: t)
+        XCTAssertEqual(cf.takeTurnFrames(rollKey: 5).map(\.id), [a.id, b.id], "the decoded frame is reused, the newest is added")
+        XCTAssertEqual(cf.lastPinMode, .newestSwapped)
+    }
+
     func testFrameBudgetFollowsTheLoadedContext() {
         XCTAssertEqual(FrameWindow.budget(contextTokens: 4096), FrameWindow.imageBudget)
         XCTAssertEqual(FrameWindow.budget(contextTokens: 1024), 256)
