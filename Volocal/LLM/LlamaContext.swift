@@ -1091,7 +1091,8 @@ actor LlamaContext {
         // Keep the resident entries and the sampler history in step with the KV (prefix reuse / penalties).
         kvEntries.append(contentsOf: KVEntries.text(toks))
         if let sampling { for t in toks { llama_sampler_accept(sampling, t) } }
-        if let grammarChain { for t in toks { llama_sampler_accept(grammarChain, t); noteTrigger(t) } }
+        // Text the app injects is never call syntax: once the grammar has started it must not be fed (llama.cpp aborts on text the grammar rejects).
+        if let grammarChain, !grammarTriggered { for t in toks { llama_sampler_accept(grammarChain, t); noteTrigger(t) } }
         return toks.count
     }
 
