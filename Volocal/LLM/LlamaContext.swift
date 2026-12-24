@@ -665,7 +665,7 @@ actor LlamaContext {
         if let newSampling { samplingParams = newSampling.clamped() }
         if let sampling { llama_sampler_free(sampling) }
         disarmToolGrammar()   // the grammar is armed per pass, after the prompt is in
-        sampling = Self.makeSampler(vocab: vocab, params: samplingParams, seed: seed, ban: banOpener.flatMap { Self.tokenize(vocab, $0, addSpecial: false).first })
+        sampling = Self.makeSampler(vocab: vocab, params: samplingParams, seed: seed, ban: banOpener.flatMap { o in let k = Self.tokenize(vocab, o, addSpecial: false); return k.count == 1 ? k[0] : nil })   // only an opener that is one token: banning the first token of a longer one (`[`) would block ordinary text
         logger.info("[sampler] chain=\(samplingParams.chainDescription) temp=\(samplingParams.temperature) seed=\(samplingParams.seed) mirostat=\(samplingParams.mirostat)")
 
         // The prompt as entries: text tokens, and (V02) whole image chunks split out by `mtmd_tokenize`.
