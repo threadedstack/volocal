@@ -472,6 +472,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private(set) var visionPath: String?
     private(set) var visionDroppedByWarning = false
     var isVisionLoaded: Bool { vision?.isLoaded == true }
+    /// The encoded-image cache (harness `frame_stats`).
+    var visionCacheStats: (count: Int, bytes: Int)? { vision?.cacheStats }
 
     /// Loads the projector at `mmprojPath` for the loaded model (V01 supplies the path). Replaces any projector
     /// already attached.

@@ -105,6 +105,9 @@ enum HarnessCommandsCamera {
             ]
             let lp = local.lastPrefix
             d["preDecodeCount"] = local.preDecodeCount
+            d["footprintMB"] = MemoryBudget.mb(MemoryBudget.footprint())
+            d["embedCache"] = local.visionCacheStats.map { ["count": $0.count, "mb": Double($0.bytes) / 1_048_576] } ?? NSNull()
+            d["checkpointMB"] = MemoryBudget.mb(MemoryBudget.llmCheckpointBytes)
             d["lastTurnPinMode"] = cf.lastPinMode.rawValue
             d["lastTurnPrefixMode"] = lp?.mode.rawValue ?? "none"
             d["lastTurnReused"] = lp?.reused ?? 0
