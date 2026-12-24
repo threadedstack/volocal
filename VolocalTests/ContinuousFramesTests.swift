@@ -186,7 +186,11 @@ final class ContinuousFramesTests: XCTestCase {
         let y = await capture(cf2, enc, now: t)
         let step = cf2.nextRoll(key: 1)
         XCTAssertEqual(step?.rolled.count, 0, "the oldest rolled frame left the 10 s window")
+        XCTAssertEqual(step?.restart, true)
         XCTAssertEqual(step?.next.id, y.id)
+        XCTAssertEqual(cf2.rolled.map(\.id), [x.id], "the old state stays in use until its replacement is decoded")
+        cf2.commitRoll(y, key: 1, restart: true)
+        XCTAssertEqual(cf2.rolled.map(\.id), [y.id])
         // a merge selects over the merged span
         let cf3 = make(enc); cf3.clock = { t }
         let z = await capture(cf3, enc, now: t, age: 1)

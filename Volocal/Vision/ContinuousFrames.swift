@@ -196,7 +196,7 @@ final class ContinuousFrames {
         pinMode = .fresh
         // The frames decoded while the user spoke (the rolling state) ride on the turn as they are, with only the newest frame
         // added: that one frame and the words are all the turn still decodes.
-        if !merging, let key, key == rollKey, let last = rolled.last, let first = rolled.first, first.capturedAt >= now - FrameWindow.windowSeconds,
+        if !merging, let key, key == rollKey, let last = rolled.last,
            rolled.count <= max(1, min(FrameWindow.maxFramesPerTurn, budget / max(1, tpf))) {
             frames = rolled
             pinMode = .same
@@ -209,7 +209,7 @@ final class ContinuousFrames {
         lastTurn = (frames.count, frames.count * tpf)
         turnOpen = true
         lastTakeAt = now
-        logger.info("[vision] turn frames=\(frames.count) tokens=\(frames.count * tpf) merging=\(merging) pin=\(pinMode.rawValue) rolled=\(rolled.count)")
+        logger.info("[vision] turn frames=\(frames.count) tokens=\(frames.count * tpf) merging=\(merging) pin=\(pinMode.rawValue) rolled=\(rolled.count) keyMatch=\(key.map { $0 == rollKey } ?? false) rolledAge=\(rolled.first.map { Int(now - $0.capturedAt) } ?? -1)")
         return frames
     }
 
@@ -232,26 +232,28 @@ final class ContinuousFrames {
 
     /// The next frame to decode into the rolling state, with the frames already in it: the newest encoded frame after the last
     /// one rolled. `key` identifies what the state was built on (history, persona, attached images): another key starts it
-    /// over. A state holds at most one frame fewer than a turn carries (the turn adds its own newest); its oldest frame aging out
-    /// of the 10 s window starts it over from the newest. nil when there is nothing to add.
-    func nextRoll(key: Int) -> (rolled: [VisionImage], next: VisionImage)? {
+    /// over. A state holds at most one frame fewer than a turn carries (the turn adds its own newest). When its oldest frame has
+    /// left the 10 s window the state is rebuilt from the newest frame (`restart`); the old state stays in use until that
+    /// replacement has been decoded, so a turn that arrives meanwhile still reuses it. nil when there is nothing to add.
+    func nextRoll(key: Int) -> (rolled: [VisionImage], next: VisionImage, restart: Bool)? {
         guard active, !turnOpen else { return nil }
         if key != rollKey { rolled = []; rollKey = key }
         let now = clock()
-        if let first = rolled.first, first.capturedAt < now - FrameWindow.windowSeconds { rolled = [] }
+        let restart = rolled.first.map { $0.capturedAt < now - FrameWindow.windowSeconds } ?? false
+        let base = restart ? [] : rolled
         let budget = llmMode() == .remoteOnly ? FrameWindow.imageBudget : FrameWindow.budget(contextTokens: local.contextTokens)
         let capacity = min(FrameWindow.maxFramesPerTurn, max(1, budget / max(1, tokensPerFrame))) - 1
-        guard rolled.count < capacity else { return nil }
+        guard base.count < capacity else { return nil }
         let since = max(lastReplyEnd, lastTakeAt, now - FrameWindow.windowSeconds)
         let after = rolled.last?.capturedAt ?? -.infinity
         guard let next = window.entries.last(where: { $0.encoded && $0.image.capturedAt >= since && $0.image.capturedAt > after })?.image else { return nil }
-        return (rolled, next)
+        return (base, next, restart)
     }
 
-    /// The state now holds `image` too (its decode finished).
-    func commitRoll(_ image: VisionImage, key: Int) {
-        guard key == rollKey, rolled.last.map({ $0.capturedAt < image.capturedAt }) ?? true else { return }
-        rolled.append(image)
+    /// The state now holds `image` too (its decode finished); after a `restart` it holds only that frame.
+    func commitRoll(_ image: VisionImage, key: Int, restart: Bool = false) {
+        guard key == rollKey, restart || (rolled.last.map { $0.capturedAt < image.capturedAt } ?? true) else { return }
+        if restart { rolled = [image] } else { rolled.append(image) }
     }
 
     /// The conversation was cleared: nothing carries over to the next turn.

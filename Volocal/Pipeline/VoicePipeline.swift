@@ -761,7 +761,7 @@ final class VoicePipeline: ObservableObject {
             guard let self else { return }
             self.rollTask = nil
             if local.warmCount > before {
-                self.continuousFrames.commitRoll(step.next, key: key)
+                self.continuousFrames.commitRoll(step.next, key: key, restart: step.restart)
                 self.rollTick()
             }
         }
