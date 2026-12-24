@@ -244,6 +244,9 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                 if !cfg.apiKey.isEmpty { req.setValue("Bearer \(cfg.apiKey)", forHTTPHeaderField: "Authorization") }
                 // Per-packet idle timeout only; the time-to-first-content budget is the router's (R02) separate race.
                 req.timeoutInterval = timeout
+                // A newer request (race, fallback) cancels this one and invalidates its session: a task must not be created on an
+                // invalidated session (URLSession raises). The body used to be built before the task started, which left no time for that.
+                guard !Task.isCancelled else { continuation.finish(); return }
                 await Self.run(session: session, request: req, tools: tools, continuation: continuation, progress: { n in
                     Task { @MainActor in
                         guard let self, self.seq == mySeq else { return }
