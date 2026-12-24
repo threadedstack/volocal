@@ -291,8 +291,9 @@ final class MoodTagParserTests: XCTestCase {
         XCTAssertEqual(Mood.resolveExact("amused"), .playful)
         XCTAssertEqual(Mood.resolveExact("Stern"), .determined)
         XCTAssertEqual(Mood.resolveExact("shaky"), .anxious)
-        XCTAssertEqual(Mood.resolveExact("nervous and anxious"), .anxious)
-        XCTAssertNil(Mood.resolveExact("two unrelated words"))
+        XCTAssertNil(Mood.resolveExact("nervous and anxious"), "a phrase is not a name")
+        XCTAssertEqual(Mood.resolve("nervous and anxious"), .anxious)
+        XCTAssertEqual(Mood.resolve("very happy indeed"), .neutral, "a phrase with any other word is no list")
         XCTAssertNil(Mood.resolveBare("pride"), "an ordinary noun stays text as a bare [word]")
     }
 }
