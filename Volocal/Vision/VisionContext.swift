@@ -251,7 +251,7 @@ final class VisionContext: @unchecked Sendable {
     /// not queue behind generation or the rolling decode on the `LlamaContext` actor, and nothing waits on it on the main thread.
     func encode(_ image: VisionImage) async throws -> EncodedImage {
         if let c = cached(image.id.uuidString) { return c }
-        return try await Task.detached(priority: .utility) { [self] in try encodeNow(image) }.value
+        return try await Task.detached(priority: .userInitiated) { [self] in try encodeNow(image) }.value
     }
 
     /// Synchronous encode; callers hold the `LlamaContext` actor.
