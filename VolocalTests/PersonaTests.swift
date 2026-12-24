@@ -206,7 +206,7 @@ final class PersonaTests: XCTestCase {
         let (p, _, d) = make(llm: LLMManager())
         let before = try Data(contentsOf: d.appendingPathComponent("personas.json"))
         let limit = p.tokenLimit
-        XCTAssertEqual(limit, PromptComposer.personaTokenLimit(nCtx: 2048))
+        XCTAssertEqual(limit, PromptComposer.personaTokenLimit(nCtx: p.contextTokens))
         let big = String(repeating: "x", count: limit * 3 + 30)
         do { _ = try await p.create(name: "Big", prompt: big); XCTFail() } catch let e as PersonaError {
             XCTAssertEqual(e.code, "persona.saveBlocked")

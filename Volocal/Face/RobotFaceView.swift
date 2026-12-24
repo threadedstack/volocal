@@ -1,25 +1,20 @@
 import SwiftUI
 
-/// F04: the robot face. A `TimelineView` (<= 60 fps, capped by the X04 ThermalGovernor) drives one `Canvas` on black; each frame advances the
+/// F04: the robot face. A `TimelineView` (60 fps) drives one `Canvas` on black; each frame advances the
 /// `FaceController` (F03's controller replaces it) and draws `ExpressionParams` through `FaceShapes`. It reads no
 /// pipeline text and publishes nothing per frame.
 struct RobotFaceView: View {
     let holder: FaceController
     /// Reference-type drawing state, created once with the view's identity.
     @State private var scratch = FaceScratch()
-    /// X04: the frame interval and the glow quality come from the governor for the current thermal level and face
-    /// activity. The governor publishes only on a change, so this body is not re-evaluated per frame.
-    @ObservedObject private var governor = ThermalGovernor.shared
     @Environment(\.scenePhase) private var scenePhase
 
     private static let refreshSlack: TimeInterval = 0.004
 
     var body: some View {
-        let activity: FaceActivity = governor.faceSleepy ? .sleepy : (governor.faceIdle ? .idle : .active)
-        let glow = governor.policy.glow
         // A display refresh can arrive a hair earlier than the nominal period; with the interval set to exactly one
         // period that refresh is skipped and the frame lasts two. The slack keeps every refresh of the target rate.
-        TimelineView(.animation(minimumInterval: governor.faceInterval(activity) - Self.refreshSlack, paused: scenePhase != .active)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 60 - Self.refreshSlack, paused: scenePhase != .active)) { timeline in
             Canvas(opaque: true, rendersAsynchronously: false) { ctx, size in
                 #if DEBUG
                 FaceFrameStats.shared.begin()
@@ -28,7 +23,7 @@ struct RobotFaceView: View {
                 #endif
                 let now = holder.drawClock(timeline.date.timeIntervalSinceReferenceDate)
                 let p = holder.tick(now: now)
-                FaceShapes.draw(&ctx, size: size, p: p, accent: holder.accent, now: now, scratch: scratch, glow: glow)
+                FaceShapes.draw(&ctx, size: size, p: p, accent: holder.accent, now: now, scratch: scratch)
             }
         }
         .background(Color.black)

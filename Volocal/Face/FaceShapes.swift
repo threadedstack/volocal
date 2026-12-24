@@ -37,7 +37,7 @@ enum FaceShapes {
     }
 
     static func draw(_ ctx: inout GraphicsContext, size: CGSize, p: ExpressionParams, accent: (r: Float, g: Float, b: Float),
-                     now: Double, scratch: FaceScratch, glow quality: GlowQuality = .full) {
+                     now: Double, scratch: FaceScratch) {
         let layout = FaceLayout(size)
         let W = layout.W
         scratch.bg = Path()
@@ -75,10 +75,9 @@ enum FaceShapes {
             let visTop = rect.minY + up * h, visBottom = rect.maxY - low * h
 
             // Glow: layered rounded rects of decreasing alpha around the visible part of the eye.
-            if visBottom - visTop > 1, p.glow > 0.01, quality != .off {
-                // X04: full = 3 layers, simplified = 1 layer (thermal fair/serious), off = none (critical).
-                for i in 1...(quality == .full ? 3 : 1) {
-                    let grow = glowR * CGFloat(i) / (quality == .full ? 3 : 2)
+            if visBottom - visTop > 1, p.glow > 0.01 {
+                for i in 1...3 {
+                    let grow = glowR * CGFloat(i) / 3
                     let a = 0.26 * Double(min(p.glow, 1.2)) / Double(i)
                     scratch.glow = Path()
                     scratch.glow.addRoundedRect(in: CGRect(x: rect.minX - grow, y: visTop - grow, width: w + 2 * grow, height: visBottom - visTop + 2 * grow),

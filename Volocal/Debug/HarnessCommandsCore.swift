@@ -90,7 +90,8 @@ enum HarnessCommandsCore {
             let start = FileLogSink.monotonicMs()
             let deadline = Date().addingTimeInterval(timeout)
             while Date() < deadline {
-                if pipeline.isReady && !PersonaStore.shared.applyPending {
+                let llm = pipeline.llmManager.local
+                if pipeline.isReady && !PersonaStore.shared.applyPending && !llm.parkedForBackground && !llm.reloadInFlight {
                     return ["ready": true, "waitedMs": FileLogSink.monotonicMs() - start,
                             "blockedAttempts": OfflineGuard.shared.blockedAttempts]
                 }

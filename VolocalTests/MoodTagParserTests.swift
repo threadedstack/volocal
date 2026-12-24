@@ -285,4 +285,15 @@ final class MoodTagParserTests: XCTestCase {
         XCTAssertEqual(TTSText.normalize("Hi ["), "Hi")
         XCTAssertEqual(TTSText.normalize("a ] b"), "a b")
     }
+
+    func testNearMissNamesSmallModelsWriteResolve() {
+        XCTAssertEqual(Mood.resolveExact("amazement"), .amazed)
+        XCTAssertEqual(Mood.resolveExact("amused"), .playful)
+        XCTAssertEqual(Mood.resolveExact("Stern"), .determined)
+        XCTAssertEqual(Mood.resolveExact("shaky"), .anxious)
+        XCTAssertNil(Mood.resolveExact("nervous and anxious"), "a phrase is not a name")
+        XCTAssertEqual(Mood.resolve("nervous and anxious"), .anxious)
+        XCTAssertEqual(Mood.resolve("very happy indeed"), .neutral, "a phrase with any other word is no list")
+        XCTAssertNil(Mood.resolveBare("pride"), "an ordinary noun stays text as a bare [word]")
+    }
 }

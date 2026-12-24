@@ -266,10 +266,10 @@ actor LlamaContext {
     private var samplingParams: SamplingParams
     nonisolated let loadReport: ContextLoadReport
 
-    /// X04: threads in force now (gen, batch); nil until the first override.
+    /// Threads in force now (gen, batch); nil until the first override.
     private(set) var appliedThreads: (gen: Int, batch: Int)?
 
-    /// Runs generation and batch decode on `n` threads (the thermal lever); nil restores the load-time counts.
+    /// Runs generation and batch decode on `n` threads (the speech yield cap); nil restores the load-time counts.
     func setThreadOverride(_ n: Int?) {
         guard let context else { return }
         let gen = n.map { max(1, $0) } ?? loadReport.nThreads
@@ -335,7 +335,7 @@ actor LlamaContext {
     nonisolated let modelSizeBytes: UInt64
 
     /// Create a new LlamaContext by loading a GGUF model file.
-    static func create(path: String, contextSize: UInt32 = 2048) throws -> LlamaContext {
+    static func create(path: String, contextSize: UInt32 = 0) throws -> LlamaContext {
         var o = LlamaLoadOptions()
         o.contextSize = contextSize
         return try create(path: path, options: o)
@@ -377,7 +377,7 @@ actor LlamaContext {
         let geometry = ModelGeometry.read(path: path)
         let auto = wanted.nCtx > 0 ? 0 : ContextSizing.automatic(
             geometry: geometry, trained: trained, weightsBytes: UInt64(llama_model_size(model)), params: wanted, anchorMB: options.anchorMB,
-            ceilingBytes: MemoryBudget.ceiling(), othersBytes: MemoryBudget.footprint(), reserveBytes: options.reserveBytes)
+            reserveBytes: options.reserveBytes)
         wanted.nCtx = ContextSizing.effective(userValue: wanted.nCtx, automatic: auto, trained: trained)
         logger.info("[llm.local] n_ctx=\(wanted.nCtx) automatic=\(auto) trained=\(trained) reserve_mb=\(MemoryBudget.mb(options.reserveBytes))")
 
@@ -831,12 +831,6 @@ actor LlamaContext {
         kvEntries = entries
         kvExtraCells = KVEntries.extraCells(entries)
         return stats(cancelled: false)
-    }
-
-    /// Encodes `image` now (pre-encoding, V05). Runs on this actor, so never during a generation step.
-    func encodeImage(_ image: VisionImage) throws -> EncodedImage {
-        guard let vision else { throw VisionError.notLoaded }
-        return try vision.encodeNow(image)
     }
 
     /// Prompt tokens each image takes (image tokens plus the begin/end tokens around it), by image id, for

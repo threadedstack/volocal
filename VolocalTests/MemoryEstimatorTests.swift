@@ -2,7 +2,7 @@ import XCTest
 @testable import Volocal
 
 // target: sim (pure arithmetic, UserDefaults and the bundled catalog; no model or device memory)
-/// D05: estimator golden values, the fit classes and the n_ctx step-down after a memory warning.
+/// D05: estimator golden values, the fit classes.
 final class MemoryEstimatorTests: XCTestCase {
     private let mb: UInt64 = 1_048_576
 

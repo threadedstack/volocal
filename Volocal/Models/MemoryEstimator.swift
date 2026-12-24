@@ -92,7 +92,7 @@ enum MemoryEstimator {
         }
         let ub = params.resolvedNUBatch(vocabSize: g.nVocab)
         let kvPerToken = kvBytesPerToken(g, params: params)
-        var e = MemoryEstimate(weightsBytes: weightsBytes, kvBytes: UInt64(kvPerToken * Double(params.nCtx > 0 ? params.nCtx : ContextSizing.minimum)),   // automatic = not yet decided: the smallest context
+        var e = MemoryEstimate(weightsBytes: weightsBytes, kvBytes: UInt64(kvPerToken * Double(params.nCtx > 0 ? params.nCtx : anchorNCtx)),   // automatic = not yet decided: the size the anchor was measured at
                                computeBytes: UInt64(ub) * UInt64(g.nVocab) * 4, recurrentBytes: UInt64(g.recurrentBytes),
                                fixedBytes: fixedOverheadBytes, source: "formula")
         // Anchored: the catalog entry carries the `phys_footprint` growth measured on the iPhone for the default

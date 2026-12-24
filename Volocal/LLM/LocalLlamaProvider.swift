@@ -46,6 +46,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private(set) var lastReloadMs = 0.0
     private(set) var reloadCount = 0
     private var reloadTask: Task<Void, Never>?
+    /// True from the return to the foreground until the model (and its projector) are back.
+    var reloadInFlight: Bool { reloadTask != nil }
     private(set) var memoryWarnings = 0
     private(set) var lastWarningDroppedMB = 0.0
     /// Estimator prediction vs the footprint growth measured around the last `llama_init_from_model`.
@@ -67,8 +69,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private(set) var samplingIsUserSet = false
     /// Context-creation parameters used by the next `loadModel` (A06 persists them per model).
     var contextParams = ContextInitParams() { didSet { BrainChange.post() } }
-    /// X04: LLM thread count for the next turn (nil = the load-time counts). Set by the thermal policy.
-    var threadOverride: Int?
     /// Speech priority: awaited before every decode step; returns the seconds the LLM waited so synthesis could run
     /// (excluded from the reported tokens/s). Set by the pipeline; nil = never yield.
     var speechYield: (@MainActor () async -> Double)?
@@ -204,12 +204,24 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         observers.forEach(NotificationCenter.default.removeObserver)
     }
 
+    /// Work queued on the resident context from synchronous code (projector free, checkpoint drop). Each task holds the context, so
+    /// a swap waits for them: the old context is then really gone before the new one is created, never alive beside it.
+    private var contextWork: [Task<Void, Never>] = []
+    private func trackContextWork(_ t: Task<Void, Never>) { contextWork.append(t) }
+
+    /// Waits for that queued work, so nothing keeps the old context alive into the next load.
+    private func drainContextWork() async {
+        let queued = contextWork; contextWork = []
+        for t in queued { await t.value }
+    }
+
     /// Frees the resident context BEFORE a new one is created (never two weight sets in memory) and gives the
     /// allocator 100 ms to return the pages.
     private func releaseForSwap() async {
-        guard llamaContext != nil else { return }
+        guard llamaContext != nil else { await drainContextWork(); return }
         stopGeneration()
         await dropVisionNow()   // on the actor: after the cancelled prefill returned, before the model is freed
+        await drainContextWork()
         llamaContext = nil
         ggufMeta = nil
         templateSelection = nil
@@ -226,9 +238,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     }
 
     /// `trusted` = the shipped default or a catalog model (R3-24): never permanently blocked by the sentinel.
-    /// A bad verdict or a stale load sentinel makes the load retry ONCE with a smaller n_ctx/n_ubatch; a
-    /// thrown error on the first trusted attempt is also retried once the same way. Untrusted files
-    /// (imports) stay hard-blocked after 2 consecutive stale launches.
+    /// Untrusted files (imports) stay hard-blocked after 2 consecutive stale launches.
     func loadModel(path: String, options: LlamaLoadOptions, trusted: Bool = true, isReload: Bool = false) async throws {
         NotificationCenter.default.post(name: .conversationSetupChanged, object: nil)
         loadsInFlight += 1
@@ -270,6 +280,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             throw CancellationError()
         }
         let footprintBase = await MemoryBudget.settledFootprint()   // the previous weights are gone: base of this load's delta
+        logger.info("[llm.local] old context freed before the new one is created footprint_mb=\(MemoryBudget.mb(footprintBase)) live_contexts=\(LlamaContext.liveContexts)")
         let metalCold = !MetalRuntime.isWarm   // this load is the process's first Metal user: it pays the runtime init
         var base = options
         // R2: a quantized KV cache is pointless on hybrid architectures (tiny KV): keep f16 there.
@@ -289,6 +300,10 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         if let m = entry?.mmproj { base.reserveBytes = UInt64(m.sizeBytes) + MemoryEstimator.visionEncoderBufferBytes }
         else if let v = visionPath, let n = (try? FileManager.default.attributesOfItem(atPath: v)[.size] as? NSNumber)?.uint64Value {
             base.reserveBytes = n + MemoryEstimator.visionEncoderBufferBytes
+        }
+        // Automatic context size: decided here with the same plan the settings and the memory gate use, then never changed.
+        if base.params.nCtx <= 0 {
+            base.params.nCtx = ModelFit.contextPlan(ModelResolver.resolve(path), params: base.params.normalized(), residentLLMBytes: 0).automatic
         }
         let opts = base
         let sentinel = ModelSentinel.shared
@@ -411,7 +426,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
 
     /// The libmtmd context for the loaded model's projector; nil = text only. Loaded after the LLM and freed
     /// before it unloads (swap, background park, rebuild, memory warning).
-    private(set) var vision: VisionContext?
+    private(set) var vision: VisionContext? { didSet { MemoryBudget.visionBytes = vision.map { UInt64($0.loadFootprintDeltaMB * 1_048_576) } ?? 0 } }
     /// The projector the caller asked for (kept across a background park and a memory-warning drop so it can be
     /// re-attached); nil after a model swap, a different model's projector is no use.
     private(set) var visionPath: String?
@@ -460,7 +475,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// behind whatever the actor is doing; the queued free holds the context, so the model outlives it.
     private func dropVision() {
         vision = nil
-        if let ctx = llamaContext { ctx.cancel(); Task { await ctx.freeVision() } }
+        if let ctx = llamaContext { ctx.cancel(); trackContextWork(Task { await ctx.freeVision() }) }
     }
 
     /// A memory warning arrived mid-turn: the projector goes when the turn is over (a turn with images must not
@@ -476,8 +491,11 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
     }
 
-    /// n_ctx actually loaded.
-    var contextTokens: Int { llamaContext?.contextSize ?? (contextParams.nCtx > 0 ? contextParams.nCtx : ContextSizing.minimum) }
+    /// n_ctx actually loaded; with no model loaded, the size the active model will get (its user value or the automatic one).
+    var contextTokens: Int {
+        if let c = llamaContext { return c.contextSize }
+        return contextParams.nCtx > 0 ? contextParams.nCtx : ModelFit.plannedContext(forModelID: SettingsStore.shared.activeModelID)
+    }
 
     // MARK: - Lifecycle (R2: backgrounding while generating)
 
@@ -560,8 +578,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
     }
 
-    /// A reload starts from what was asked for (the cap and the crash-reduction are re-applied by the load), never
-    /// from the already-capped options of the context that was parked.
+    /// A reload starts from what was asked for (the size decided when the model loaded), never
+    /// from anything else.
     nonisolated static func optionsForReload(requested: LlamaLoadOptions?, loaded: LlamaLoadOptions?) -> LlamaLoadOptions? { requested ?? loaded }
 
     /// Re-creates the context after a background unload; the elapsed ms (foreground to ready) is
@@ -569,6 +587,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     func reloadAfterBackground() {
         guard parkedForBackground, reloadTask == nil, let path = loadedPath, let opts = Self.optionsForReload(requested: lastRequestedOptions, loaded: lastLoadOptions) else { return }
         let t0 = CFAbsoluteTimeGetCurrent()
+        SettingsStore.shared.beginOverrideLoad(modelID: (path as NSString).lastPathComponent)   // a reload runs the same size: same marker
         onResidency?(.reloading)
         reloadTask = Task { @MainActor in
             defer { reloadTask = nil }
@@ -588,14 +607,13 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
     }
 
-    /// `didReceiveMemoryWarning`: nothing is unloaded. Drops the prefix checkpoints (recreated by the next turn)
-    /// (the context size is never changed).
+    /// `didReceiveMemoryWarning`: nothing is unloaded. Drops the prefix checkpoints (recreated by the next turn).
     func handleMemoryWarning() {
         memoryWarnings += 1
         let nCtx = llamaContext?.contextSize ?? contextParams.nCtx
         let dropped = MemoryBudget.llmCheckpointBytes
         lastWarningDroppedMB = MemoryBudget.mb(dropped)
-        if let ctx = llamaContext { Task { await ctx.discardCheckpoints() } }
+        if let ctx = llamaContext { trackContextWork(Task { await ctx.discardCheckpoints() }) }
         if isVisionLoaded {   // the projector is the largest thing that can be rebuilt on demand (`ensureVision`)
             visionDropPending = true
             if isGenerating { logger.warning("[vision] memory warning mid-turn: projector freed after the turn") }
@@ -881,7 +899,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         do {
             // The context clears the KV, seeds a fresh sampler and re-arms the abort flag for this turn.
             // The context cap covers the answer AND the reasoning allowance; `budget` enforces each part.
-            await ctx.setThreadOverride(threadOverride ?? (speechYield != nil ? Self.speechThreadCap(for: ctx.loadReport) : nil))
+            await ctx.setThreadOverride(speechYield != nil ? Self.speechThreadCap(for: ctx.loadReport) : nil)
             let stats = try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints, images: promptImages)
             if !prefillOnly { lastPrefix = stats }   // a pre-decode step is not the turn the harness reports on
             turnPrefix = stats
@@ -975,6 +993,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let ckBytes = await ctx.checkpointBytes
         if llamaContext === ctx { MemoryBudget.llmCheckpointBytes = UInt64(ckBytes) }
         logger.info("[llm.gen] done id=\(seq) tokens=\(tokenCount) think_tokens=\(thinkTokensUsed) tps=\(String(format: "%.2f", tps)) reason=\(reason.rawValue)")
+        if tokenCount > 0 { SettingsStore.shared.endOverrideLoad() }   // the model ran at its context size and answered
         if seq == turnSeq {
             isGenerating = false
             lastReason = reason.rawValue

@@ -90,6 +90,9 @@ final class VisionContext: @unchecked Sendable {
     /// The `LlamaContext` actor encodes and decodes run on (set when the context attaches this one).
     weak var owner: LlamaContext?
     private let lock = NSLock()
+    /// One encoder run at a time (mtmd keeps a single output buffer), whichever thread runs it: the continuous-frame encoder runs on
+    /// its own queue, never on the `LlamaContext` actor, so it never waits behind a decode.
+    private let encodeLock = NSLock()
     private var mtmd: OpaquePointer?
     private let nEmbd: Int
     private var cache: BoundedCache<EncodedImage>
@@ -153,6 +156,7 @@ final class VisionContext: @unchecked Sendable {
 
     /// Frees the mtmd context (and the cached chunks). Idempotent; waits for an encode in flight.
     func free() {
+        encodeLock.lock(); defer { encodeLock.unlock() }
         lock.lock()
         let ctx = mtmd
         mtmd = nil
@@ -243,12 +247,11 @@ final class VisionContext: @unchecked Sendable {
         return cache[id]
     }
 
-    /// Encodes `image` (a no-op returning the cached result when it was encoded before). Runs on the
-    /// `LlamaContext` actor that owns this context, so it never interleaves with a generation step.
+    /// Encodes `image` (a no-op returning the cached result when it was encoded before) on a background thread: the encoder does
+    /// not queue behind generation or the rolling decode on the `LlamaContext` actor, and nothing waits on it on the main thread.
     func encode(_ image: VisionImage) async throws -> EncodedImage {
         if let c = cached(image.id.uuidString) { return c }
-        guard let llama = owner else { throw VisionError.notLoaded }
-        return try await llama.encodeImage(image)
+        return try await Task.detached(priority: .utility) { [self] in try encodeNow(image) }.value
     }
 
     /// Synchronous encode; callers hold the `LlamaContext` actor.
@@ -263,6 +266,7 @@ final class VisionContext: @unchecked Sendable {
     /// Runs the vision encoder on an image chunk and keeps the result (embeddings copied at once: mtmd reuses
     /// one output buffer for every encode).
     func encodeChunk(_ chunk: OpaquePointer, id: String) throws -> EncodedImage {
+        encodeLock.lock(); defer { encodeLock.unlock() }
         if let c = cached(id) { return c }
         guard let ctx = pointer() else { throw VisionError.notLoaded }
         let t0 = CFAbsoluteTimeGetCurrent()

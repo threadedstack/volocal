@@ -4,14 +4,11 @@ import XCTest
 @MainActor
 private final class FakeEncoder: FrameEncoder {
     var isVisionLoaded = true
-    var isGenerating = false
     var isInactive = false
     var visionPath: String? = "mmproj.gguf"
     var contextTokens = 4096
     private(set) var encoded: [UUID] = []
-    private(set) var generatingDuringEncode = false
     func encodeFrame(_ image: VisionImage) async throws -> (ms: Double, tokens: Int) {
-        if isGenerating || isInactive { generatingDuringEncode = true }
         encoded.append(image.id)
         return (5, 64)
     }
@@ -31,13 +28,13 @@ final class ContinuousFramesTests: XCTestCase {
     }
 
     func testNewestFrameWinsAndDropsAreCounted() async {
-        let enc = FakeEncoder(); enc.isGenerating = true
+        let enc = FakeEncoder(); enc.isInactive = true
         let cf = make(enc)
         let a = frame(), b = frame(), c = frame()
         cf.received(a); cf.received(b); cf.received(c)
         try? await Task.sleep(for: .milliseconds(150))
-        XCTAssertTrue(enc.encoded.isEmpty, "nothing is encoded while a reply generates")
-        enc.isGenerating = false
+        XCTAssertTrue(enc.encoded.isEmpty)
+        enc.isInactive = false
         await wait { enc.encoded.count == 1 }
         XCTAssertEqual(enc.encoded, [c.id])
         XCTAssertEqual(cf.stats.counters.captured, 3)
@@ -45,7 +42,6 @@ final class ContinuousFramesTests: XCTestCase {
         XCTAssertEqual(cf.stats.counters.encoded, 1)
         XCTAssertTrue(cf.window.isEncoded(c.id))
         XCTAssertEqual(cf.tokensPerFrame, 64 + 2, "the measured tokens of the last encode (+2), not a constant")
-        XCTAssertFalse(enc.generatingDuringEncode)
     }
 
     func testNoEncodeWhileInactive() async {

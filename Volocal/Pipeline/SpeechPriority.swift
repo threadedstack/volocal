@@ -34,8 +34,8 @@ enum SpeechPriority {
     /// Longest text (characters) one synthesis call should get. Synthesis slower than real time makes every call
     /// start with a rebuffer of about `audio * (1/rate - 1)`; short calls keep each such pause short and place it at a
     /// clause boundary. nil = leave sentences whole (synthesis comfortably faster than real time).
-    static func clauseLimit(rateIdle: Double, serialize: Bool) -> Int? {
-        if serialize || rateIdle < 1.15 { return 80 }
+    static func clauseLimit(rateIdle: Double) -> Int? {
+        if rateIdle < 1.15 { return 80 }
         return nil
     }
 }

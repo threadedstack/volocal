@@ -42,6 +42,13 @@ enum Mood: String, CaseIterable, Codable, Sendable {
         "comforted": .relieved, "reassured": .relieved, "calm": .relieved, "relaxed": .relieved, "peaceful": .relieved,
         "goofy": .silly, "wacky": .silly, "zany": .silly, "ridiculous": .silly, "funny": .silly,
         "listening": .attentive, "alert": .attentive, "engaged": .attentive, "focused_on_you": .attentive,
+        // Noun and near-miss forms small models write instead of the listed adjective.
+        "happiness": .happy, "excitement": .excited, "surprise": .surprised, "amazement": .amazed, "amused": .playful, "amusement": .playful,
+        "fear": .scared, "anxiety": .anxious, "nervousness": .anxious, "shaky": .anxious, "sadness": .sad, "anger": .angry,
+        "annoyance": .annoyed, "frustration": .frustrated, "confusion": .confused, "curiosity": .curious, "boredom": .bored,
+        "embarrassment": .embarrassed, "pride": .proud, "relief": .relieved, "disappointment": .disappointed, "loneliness": .lonely,
+        "determination": .determined, "stern": .determined, "serious": .determined, "shyness": .shy, "tiredness": .tired,
+        "skepticism": .skeptical, "scepticism": .skeptical, "affection": .love, "warmth": .warm, "playfulness": .playful,
         "normal": .neutral, "default": .neutral, "calm_neutral": .neutral, "none": .neutral,
     ]
 
@@ -51,6 +58,15 @@ enum Mood: String, CaseIterable, Codable, Sendable {
         let w = normalize(word)
         if let m = Mood(rawValue: w) { return m }
         return aliases[w]
+    }
+
+    /// A list of known moods joined by "and", "or" or a comma ("nervous and anxious"): its first mood. Any other word in it and
+    /// it is no list.
+    static func resolveList(_ phrase: String) -> Mood? {
+        let words = normalize(phrase).split(whereSeparator: { !$0.isLetter && $0 != "_" }).map(String.init).filter { $0 != "and" && $0 != "or" }
+        guard words.count > 1 else { return nil }
+        let found = words.map { Mood(rawValue: $0) ?? aliases[$0] }
+        return found.contains(where: { $0 == nil }) ? nil : found[0]
     }
 
     /// True when `w` (lowercased) is a prefix of a canonical name or alias; `MoodTagParser` holds a bare
@@ -66,6 +82,9 @@ enum Mood: String, CaseIterable, Codable, Sendable {
         "none", "default", "normal", "fun", "funny", "alert", "calm", "focused", "stuck", "meh", "down", "kind",
         "content", "alone", "listening", "engaged", "driven", "reserved", "wonder", "joy", "mad", "sleeping",
         "crying", "smiling", "resolved", "tense", "concerned", "interested",
+        "amused", "shaky", "happiness", "excitement", "surprise", "amazement", "amusement", "fear", "anxiety", "nervousness", "sadness", "anger", "annoyance",
+        "frustration", "confusion", "curiosity", "boredom", "embarrassment", "pride", "relief", "disappointment", "loneliness",
+        "determination", "stern", "serious", "shyness", "tiredness", "skepticism", "scepticism", "affection", "warmth", "playfulness",
     ]
 
     /// Bare `[word]` resolution: canonical name, or an alias that is not an ordinary word (`bareDenied`).
@@ -82,7 +101,7 @@ enum Mood: String, CaseIterable, Codable, Sendable {
     static func resolve(_ word: String) -> Mood {
         let w = normalize(word)
         guard !w.isEmpty else { return .neutral }
-        if let m = resolveExact(w) { return m }
+        if let m = resolveExact(w) ?? resolveList(w) { return m }
         // Unique prefix (at least 2 characters) over canonical names and aliases.
         if w.count >= 2 {
             let hits = Set(table.filter { $0.key.hasPrefix(w) }.map(\.value))

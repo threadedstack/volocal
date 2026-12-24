@@ -3,34 +3,37 @@ import Foundation
 private let logger = VLog.logger("mem")
 
 /// The context size of a model (spec 4A, memory): the user's own value for that model when set, otherwise the automatic one,
-/// `min(trained length, what fits in memory)`, computed once when the model loads and never lowered afterwards.
+/// `min(trained length, what fits in memory)`, computed once when the model loads.
 enum ContextSizing {
-    /// A prompt needs room for the persona, the history and the reply: the automatic size is never below this (or the trained
-    /// length when that is smaller).
-    static let minimum = 2048
     /// llama.cpp pads the context to a multiple of this.
     static let granularity = 256
 
-    /// The share of the memory ceiling the projected total (others + weights + fixed costs + KV) may reach. Below the 0.70 that
-    /// still counts as "fits": iOS starts sending memory warnings (which free the vision projector) well before the ceiling.
-    /// Measured on the iPhone 13 Pro Max: a 47872-token context (projected 0.70) drew a warning every ~40 s, 4096 tokens (0.57) none.
-    static let budgetFraction = 0.60
+    /// What stays resident beside the chat model, measured on the iPhone 13 Pro Max (docs/ai/evidence/CTX/ctx-fit-measurements.json):
+    /// the app before any model (46 MB), speech recognition (129 MB), speech synthesis (78 MB) and the search embedder (27 MB),
+    /// each the largest of the runs. Fixed numbers, so the automatic size never depends on what happens to be resident.
+    static let otherModelsBytes: UInt64 = 280 * 1_048_576
 
-    /// What fits: the KV cache may use what is left of `budgetFraction` of the memory ceiling after everything else (the app, speech
-    /// models, `reserveBytes` for the vision projector, the weights and the fixed costs). A model without a KV cache (no attention
-    /// layers) is limited by its trained length alone.
+    /// Memory the app leaves unused: the jetsam limit (`MemoryBudget.launchLimit`) minus the largest resident total measured with no
+    /// memory warning. That total (footprint plus the mapped weights, with every model and the projector up) was 2870 MB at a
+    /// 47872-token context on the 4096 MB limit, so the headroom is 4096 - 2870 = 1226 MB (evidence file above).
+    static let headroomBytes: UInt64 = 1226 * 1_048_576
+
+    /// What fits: the KV cache gets what is left of the launch limit after the headroom, the other models, the projector
+    /// (`reserveBytes`), the weights and the fixed costs, divided by the KV bytes per token. All of it is a fixed number or comes from
+    /// the GGUF, so a model gets the same size at boot, after a reload and after a relaunch. A model without a KV cache (no
+    /// attention layers) is limited by its trained length alone.
     static func automatic(geometry: ModelGeometry?, trained: Int, weightsBytes: UInt64, params: ContextInitParams, anchorMB: Double?,
-                          ceilingBytes: UInt64, othersBytes: UInt64, reserveBytes: UInt64 = 0) -> Int {
-        let trained = trained > 0 ? trained : minimum
-        guard let g = geometry else { return min(trained, minimum) }
+                          reserveBytes: UInt64 = 0, limitBytes: UInt64 = MemoryBudget.launchLimit) -> Int {
+        // No geometry means no KV numbers to size from; the model's own trained length is all there is.
+        guard let g = geometry else { return trained }
         let perToken = MemoryEstimator.kvBytesPerToken(g, params: params)
-        guard perToken > 0 else { return trained }
+        guard perToken > 0 else { return trained }   // no KV cache to grow
         let base = MemoryEstimator.estimate(geometry: g, weightsBytes: weightsBytes, params: params, anchorMB: anchorMB)
-        let used = othersBytes + reserveBytes + base.totalBytes - base.kvBytes   // everything but the KV cache
-        let budget = UInt64(budgetFraction * Double(ceilingBytes))
+        let used = otherModelsBytes + reserveBytes + base.totalBytes - base.kvBytes   // everything but the KV cache
+        let budget = limitBytes > headroomBytes ? limitBytes - headroomBytes : 0
         let room = budget > used ? Double(budget - used) : 0
         let fitting = Int(room / perToken) / granularity * granularity
-        return max(min(trained, minimum), min(trained, fitting))
+        return trained > 0 ? min(trained, max(granularity, fitting)) : max(granularity, fitting)
     }
 
     /// The size a load uses: the user's value (at most the trained length) or the automatic one.

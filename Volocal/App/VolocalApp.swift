@@ -11,6 +11,7 @@ struct VolocalApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        _ = MemoryBudget.launchLimit   // the limit is read before any model loads
         #if DEBUG
         // `-VolocalOffline 1`: in-process network kill from process start (offline-first proof).
         OfflineGuard.shared.configureFromLaunchArguments()
@@ -123,6 +124,9 @@ struct VolocalApp: App {
                                 fit: { ModelFit.classify($0, residentLLMBytes: 0).fit })
                             logger.info("[model] boot file=\(boot.file) persisted=\(settings.activeModelID.isEmpty ? "-" : settings.activeModelID) trusted=\(boot.trusted) badMarked=\(boot.markedBad ?? "-") notice=\(boot.notice ?? "-")")
                             selector.noteBoot(boot)
+                            if let r = settings.recoveredOverride {
+                                selector.noteContextRecovery(size: r.value, automatic: ModelFit.plannedContext(forModelID: r.modelID))
+                            }
                             let modelID = boot.file
                             if settings.activeModelID != modelID { settings.activeModelID = modelID }
                             settings.apply(to: pipeline, modelID: modelID)

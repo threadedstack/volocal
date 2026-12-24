@@ -15,30 +15,38 @@ final class ContextSizingTests: XCTestCase {
                       nVocab: 128256, recurrentBytes: 0, contextLength: 131_072)
     }
 
+    private let limit: UInt64 = 4096 * 1_048_576   // the iPhone 13 Pro Max's jetsam limit
+    private func auto(_ g: ModelGeometry, trained: Int, weights: UInt64, anchor: Double? = nil, reserve: UInt64 = 0, limit: UInt64? = nil) -> Int {
+        ContextSizing.automatic(geometry: g, trained: trained, weightsBytes: weights, params: ContextInitParams(), anchorMB: anchor,
+                                reserveBytes: reserve, limitBytes: limit ?? self.limit)
+    }
+
     func testFewAttentionLayersMakeALongContextCheap() {
-        let q = ContextSizing.automatic(geometry: qwen, trained: 262_144, weightsBytes: 1_300 * mb, params: ContextInitParams(), anchorMB: 97,
-                                        ceilingBytes: 4_000 * mb, othersBytes: 1_000 * mb)
-        let l = ContextSizing.automatic(geometry: llama, trained: 131_072, weightsBytes: 1_300 * mb, params: ContextInitParams(), anchorMB: nil,
-                                        ceilingBytes: 4_000 * mb, othersBytes: 1_000 * mb)
+        let q = auto(qwen, trained: 262_144, weights: 1_300 * mb, anchor: 97)
+        let l = auto(llama, trained: 131_072, weights: 1_300 * mb)
         XCTAssertGreaterThan(q, 2 * l, "the same room holds far more tokens of the hybrid model")
         XCTAssertEqual(q % 256, 0)
     }
 
-    func testNeverAboveTheTrainedLengthNorBelowTheMinimum() {
-        XCTAssertEqual(ContextSizing.automatic(geometry: qwen, trained: 8192, weightsBytes: 1_300 * mb, params: ContextInitParams(), anchorMB: nil,
-                                               ceilingBytes: 4_000 * mb, othersBytes: 500 * mb), 8192)
-        XCTAssertEqual(ContextSizing.automatic(geometry: llama, trained: 131_072, weightsBytes: 3_000 * mb, params: ContextInitParams(), anchorMB: nil,
-                                               ceilingBytes: 4_000 * mb, othersBytes: 2_000 * mb), ContextSizing.minimum, "no room: the minimum")
-        XCTAssertEqual(ContextSizing.automatic(geometry: llama, trained: 1024, weightsBytes: 3_000 * mb, params: ContextInitParams(), anchorMB: nil,
-                                               ceilingBytes: 4_000 * mb, othersBytes: 2_000 * mb), 1024, "a model trained for less")
+    func testDefaultModelWithItsProjectorLandsOnTheMeasuredPoint() {
+        // Measured on the phone: 47872 tokens with every model and the projector up is the largest size with no memory warning.
+        let n = auto(qwen, trained: 262_144, weights: 1_256 * mb, anchor: 97, reserve: 669 * mb)
+        XCTAssertEqual(Double(n), 47_872, accuracy: 2_500)
+    }
+
+    func testABiggerLimitGivesABiggerContext() {
+        XCTAssertGreaterThan(auto(qwen, trained: 262_144, weights: 1_256 * mb, anchor: 97, limit: 6144 * mb),
+                             auto(qwen, trained: 262_144, weights: 1_256 * mb, anchor: 97), "a bigger limit gives a bigger context")
+    }
+
+    func testNeverAboveTheTrainedLengthAndNeverBelowOnePaddingUnit() {
+        XCTAssertEqual(auto(qwen, trained: 8192, weights: 1_300 * mb), 8192)
+        XCTAssertEqual(auto(llama, trained: 131_072, weights: 3_000 * mb), ContextSizing.granularity, "no room: one padding unit")
+        XCTAssertEqual(auto(llama, trained: 1024, weights: 800 * mb), 1024, "a model trained for less")
     }
 
     func testReservedBytesShrinkTheContext() {
-        func size(_ reserve: UInt64) -> Int {
-            ContextSizing.automatic(geometry: llama, trained: 131_072, weightsBytes: 800 * mb, params: ContextInitParams(), anchorMB: nil,
-                                    ceilingBytes: 4_000 * mb, othersBytes: 500 * mb, reserveBytes: reserve)
-        }
-        XCTAssertGreaterThan(size(0), size(700 * mb))
+        XCTAssertGreaterThan(auto(llama, trained: 131_072, weights: 800 * mb), auto(llama, trained: 131_072, weights: 800 * mb, reserve: 700 * mb))
     }
 
     func testUserValueWinsButNeverPastTheTrainedLength() {

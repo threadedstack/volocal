@@ -88,11 +88,12 @@ enum HarnessCommandsPersona {
             guard let key = args["id"] as? String else { throw HarnessError("missing id") }
             let r = ModelResolver.resolve(key)
             let llm = pipeline.llmManager
-            let nCtx = (args["nCtx"] as? Int) ?? llm.local.context?.contextSize ?? llm.local.contextParams.nCtx
             var res = r
             var bytes = r.fileBytes
             if let b = (args["fileBytes"] as? NSNumber)?.uint64Value { bytes = b; res = ModelResolution(id: r.id, entry: CatalogEntry(model: r.id, displayName: r.id, quant: "", hfRepo: "x/x", hfFilename: r.id, params: 0, sizeBytes: Int64(b), sha256: nil, minRamGB: 0, thinking: false, chatTemplateHint: "", recommendedSampling: nil, tags: []), path: nil) }
             let v = ModelFit.classify(res, residentLLMBytes: llm.local.modelSizeBytes)
+            let p = (SettingsStore.shared.contextParams(forModelID: ((res.path ?? res.id) as NSString).lastPathComponent) ?? ContextInitParams()).normalized()
+            let nCtx = ModelFit.contextPlan(res, params: p, residentLLMBytes: llm.local.modelSizeBytes).effective
             return ["id": r.id, "catalogID": r.entry?.model ?? NSNull(), "onDisk": r.path != nil, "fileMB": MemoryBudget.mb(bytes), "nCtx": nCtx,
                     "fit": v.fit.rawValue, "needMB": v.needMB, "headroomMB": v.headroomMB,
                     "loadState": llm.loadState.label] as [String: Any]

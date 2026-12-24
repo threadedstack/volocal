@@ -40,6 +40,31 @@ final class BrainSettingsTests: XCTestCase {
         XCTAssertEqual(BrainSettingsModel.modeID(.remotePreferredWithLocalFallback), "remotePreferred")
     }
 
+    func testContextOverridePersistsPerModelUpToTheTrainedLengthAndResetsToAutomatic() async {
+        let t = make()
+        let file = t.model.activeFileName
+        let trained = t.model.trainedNCtx
+        XCTAssertGreaterThan(trained, 0, "the default model's catalog entry carries its trained length")
+        XCTAssertEqual(t.model.userNCtx, 0, "automatic until the user sets one")
+        await t.model.setNCtx(trained)
+        XCTAssertEqual(t.settings.contextParams(forModelID: file)?.nCtx, trained, "any size up to the trained length is allowed")
+        XCTAssertEqual(t.model.userNCtx, trained)
+        let again = SettingsStore(fileURL: t.file, keychain: Keychain(service: "com.threadedstack.volocal.tests.\(UUID().uuidString)"))
+        XCTAssertEqual(again.contextParams(forModelID: file)?.nCtx, trained, "survives a relaunch")
+        await t.model.setNCtx(trained + 1)
+        XCTAssertEqual(t.model.userNCtx, trained, "past the trained length is refused")
+        await t.model.setNCtx(0)
+        XCTAssertEqual(t.model.userNCtx, 0, "Reset to automatic")
+    }
+
+    func testContextWarningOnlyPastWhatFits() {
+        let t = make()
+        let auto = t.model.autoNCtx
+        XCTAssertNil(t.model.contextWarning(0))
+        XCTAssertNil(t.model.contextWarning(auto))
+        XCTAssertNotNil(t.model.contextWarning(auto + 256))
+    }
+
     func testSamplingEditsClampPersistPerModelAndResetRestoresModelDefaults() {
         let t = make()
         let file = t.model.activeFileName

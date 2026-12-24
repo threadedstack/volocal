@@ -119,8 +119,7 @@ final class ModelSelector: ObservableObject {
     static func isTrusted(_ r: ModelResolution) -> Bool { r.entry != nil }
 
     @discardableResult
-    /// `allowOverMemory`: the user chose a context size past what fits (warned in Settings): the memory gate does not stop the load.
-    func select(_ key: String, force: Bool = false, allowOverMemory: Bool = false) async -> SelectOutcome {
+    func select(_ key: String, force: Bool = false) async -> SelectOutcome {
         guard let host else { return .rejected(id: key, reason: "noHost") }
         let r = resolve(key)
         guard let path = r.path else {
@@ -139,7 +138,7 @@ final class ModelSelector: ObservableObject {
         }
         // Memory gate before anything is unloaded: a model that cannot fit next to STT+TTS is never loaded.
         let verdict = fit(r, host.modelSizeBytes)
-        if verdict == .wontFit, !allowOverMemory {
+        if verdict == .wontFit {
             logger.warning("[model] select rejected id=\(id) reason=wontFit")
             return .rejected(id: id, reason: "wontFit")
         }
@@ -244,6 +243,12 @@ final class ModelSelector: ObservableObject {
 
     /// Records why boot picked the model it did (surfaced in the drawer and `state.model`).
     func noteBoot(_ d: BootDecision) { notice = d.notice }
+
+    /// The previous launch died while running a context size the user set: tell the user it is automatic again.
+    func noteContextRecovery(size: Int, automatic: Int) {
+        let text = "Context size \(size) was too large for this phone and was reset to automatic (\(automatic))."
+        notice = [notice, text].compactMap { $0 }.joined(separator: " ")
+    }
 
     /// Boot-time failure (the load threw): remember it so the Retry action has a target.
     func recordBootFailure(id: String, reason: String) {

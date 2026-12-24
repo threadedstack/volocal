@@ -246,7 +246,7 @@ final class SharedAudioEngine: ObservableObject {
     @Published var isRunning: Bool = false
     @Published var error: String?
     /// True when hardware echo cancellation (voice processing) is active on the live engine.
-    @Published private(set) var aecActive: Bool = false { didSet { ThermalGovernor.shared.aecActiveFlag.set(aecActive) } }
+    @Published private(set) var aecActive: Bool = false
     @Published private(set) var micPermission: MicPermission = .undetermined
 
     private var engine: AVAudioEngine?

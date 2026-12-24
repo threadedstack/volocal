@@ -228,7 +228,7 @@ final class BrainSettingsModel: ObservableObject {
         return BrainFit(fit: f, needMB: MemoryBudget.mb(e.totalBytes), headroomMB: MemoryBudget.mb(head))
     }
 
-    private var othersBytes: UInt64 { ModelFit.othersBytes(residentLLMBytes: llm?.modelSizeBytes ?? 0) }
+    private var othersBytes: UInt64 { ModelFit.othersBytes(residentLLMBytes: llm?.modelSizeBytes ?? 0) + MemoryBudget.visionBytes }
 
     func resolution(_ r: ModelRecord) -> ModelResolution {
         ModelResolution(id: r.fileName, entry: catalog.entry(filename: r.fileName), path: store.url(for: r).path)
@@ -255,7 +255,7 @@ final class BrainSettingsModel: ObservableObject {
 
     /// A Hugging Face file has no geometry yet: the coarse estimate (weights plus a flat allowance).
     func fit(hfFile f: HFFile, nCtx n: Int? = nil) -> BrainFit {
-        let c = n ?? ContextSizing.minimum   // no header yet: the smallest context the app runs
+        let c = n ?? 0   // no header yet: no geometry, so the context size does not enter the estimate
         let key = "h|\(f.path)|\(f.size)|\(c)"
         if let v = fitCache[key] { return v }
         let est = MemoryEstimator.estimate(geometry: nil, weightsBytes: UInt64(max(0, f.size)), params: params(nCtx: c))
@@ -292,7 +292,7 @@ final class BrainSettingsModel: ObservableObject {
         guard llm.isModelLoaded, let r = activeRecord else { say("Context \(shown) is used the next time the model loads."); return }
         activating = r.fileName
         defer { activating = nil }
-        switch await selector.select(r.fileName, force: true, allowOverMemory: true) {
+        switch await selector.select(r.fileName, force: true) {
         case .selected, .already: say("Context size set to \(shown) tokens.")
         case .superseded: say("Superseded by a newer model change.")
         case .rejected(_, let reason): say("Reload at \(shown) tokens refused: \(reason)", error: true)
@@ -302,7 +302,7 @@ final class BrainSettingsModel: ObservableObject {
 
     /// The warning for a context size past what fits in memory (nil when it fits, or when automatic).
     func contextWarning(_ n: Int) -> String? {
-        guard n > 0, n > autoNCtx else { return nil }
+        guard n > 0, autoNCtx > 0, n > autoNCtx else { return nil }
         return "\(n) tokens is more than fits in memory next to the speech models (\(autoNCtx) fit): the app may be stopped by the system."
     }
 

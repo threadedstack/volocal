@@ -119,7 +119,7 @@ final class PersonaStore: ObservableObject {
     /// n_ctx the next prompt will run against: the loaded context, else the configured one.
     var contextTokens: Int {
         if let c = llm?.local.context { return c.contextSize }
-        return llm?.local.contextTokens ?? ContextSizing.minimum
+        return llm?.local.contextTokens ?? ModelFit.plannedContext(forModelID: SettingsStore.shared.activeModelID)
     }
     var tokenLimit: Int { PromptComposer.personaTokenLimit(nCtx: contextTokens) }
 

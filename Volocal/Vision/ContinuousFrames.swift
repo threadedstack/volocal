@@ -8,7 +8,6 @@ private let logger = VLog.logger("vision")
 @MainActor
 protocol FrameEncoder: AnyObject {
     var isVisionLoaded: Bool { get }
-    var isGenerating: Bool { get }
     /// The app is resigning active / backgrounded: no GPU work.
     var isInactive: Bool { get }
     var visionPath: String? { get }
@@ -151,7 +150,7 @@ final class ContinuousFrames {
     }
 
     private var canEncode: Bool {
-        guard foreground, local.isVisionLoaded, !local.isInactive, !local.isGenerating, !speechBusy() else { return false }
+        guard foreground, local.isVisionLoaded, !local.isInactive, !speechBusy() else { return false }
         return true
     }
 

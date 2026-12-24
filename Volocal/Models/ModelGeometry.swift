@@ -62,5 +62,13 @@ struct ModelGeometry: Codable, Equatable, Sendable {
     }
 
     /// Geometry of a downloaded GGUF (pure-Swift header walk).
-    static func read(path: String) -> ModelGeometry? { (try? GGUFValidator.validate(path: path))?.geometry }
+    static func read(path: String) -> ModelGeometry? {
+        cacheLock.lock(); if let g = cache[path] { cacheLock.unlock(); return g }; cacheLock.unlock()
+        guard let g = (try? GGUFValidator.validate(path: path))?.geometry else { return nil }
+        cacheLock.lock(); cache[path] = g; cacheLock.unlock()
+        return g
+    }
+    /// A downloaded file never changes, so its header is walked once.
+    private static let cacheLock = NSLock()
+    nonisolated(unsafe) private static var cache: [String: ModelGeometry] = [:]
 }

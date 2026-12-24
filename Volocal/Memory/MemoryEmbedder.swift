@@ -4,6 +4,13 @@ import LlamaSwift
 
 private let logger = VLog.logger("embed")
 
+/// Lock-protected boolean readable from any thread.
+final class AtomicFlag: @unchecked Sendable {
+    private let lock = OSAllocatedUnfairLock(initialState: false)
+    func set(_ v: Bool) { lock.withLock { $0 = v } }
+    var value: Bool { lock.withLock { $0 } }
+}
+
 struct EmbedderError: Error, CustomStringConvertible {
     let description: String
     init(_ d: String) { description = d }
