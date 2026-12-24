@@ -46,6 +46,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private(set) var lastReloadMs = 0.0
     private(set) var reloadCount = 0
     private var reloadTask: Task<Void, Never>?
+    /// True from the return to the foreground until the model (and its projector) are back.
+    var reloadInFlight: Bool { reloadTask != nil }
     private(set) var memoryWarnings = 0
     private(set) var lastWarningDroppedMB = 0.0
     /// Estimator prediction vs the footprint growth measured around the last `llama_init_from_model`.
@@ -204,10 +206,17 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
 
     /// Frees the resident context BEFORE a new one is created (never two weight sets in memory) and gives the
     /// allocator 100 ms to return the pages.
+    /// Work queued on the resident context from synchronous code (projector free, checkpoint drop). Each task holds the context, so
+    /// a swap waits for them: the old context is then really gone before the new one is created, never alive beside it.
+    private var contextWork: [Task<Void, Never>] = []
+    private func trackContextWork(_ t: Task<Void, Never>) { contextWork.append(t) }
+
     private func releaseForSwap() async {
         guard llamaContext != nil else { return }
         stopGeneration()
         await dropVisionNow()   // on the actor: after the cancelled prefill returned, before the model is freed
+        let queued = contextWork; contextWork = []
+        for t in queued { await t.value }
         llamaContext = nil
         ggufMeta = nil
         templateSelection = nil
@@ -266,6 +275,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             throw CancellationError()
         }
         let footprintBase = await MemoryBudget.settledFootprint()   // the previous weights are gone: base of this load's delta
+        logger.info("[llm.local] old context freed before the new one is created footprint_mb=\(MemoryBudget.mb(footprintBase)) live_contexts=\(LlamaContext.liveContexts)")
         let metalCold = !MetalRuntime.isWarm   // this load is the process's first Metal user: it pays the runtime init
         var base = options
         // R2: a quantized KV cache is pointless on hybrid architectures (tiny KV): keep f16 there.
@@ -460,7 +470,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// behind whatever the actor is doing; the queued free holds the context, so the model outlives it.
     private func dropVision() {
         vision = nil
-        if let ctx = llamaContext { ctx.cancel(); Task { await ctx.freeVision() } }
+        if let ctx = llamaContext { ctx.cancel(); trackContextWork(Task { await ctx.freeVision() }) }
     }
 
     /// A memory warning arrived mid-turn: the projector goes when the turn is over (a turn with images must not
@@ -597,7 +607,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let nCtx = llamaContext?.contextSize ?? contextParams.nCtx
         let dropped = MemoryBudget.llmCheckpointBytes
         lastWarningDroppedMB = MemoryBudget.mb(dropped)
-        if let ctx = llamaContext { Task { await ctx.discardCheckpoints() } }
+        if let ctx = llamaContext { trackContextWork(Task { await ctx.discardCheckpoints() }) }
         if isVisionLoaded {   // the projector is the largest thing that can be rebuilt on demand (`ensureVision`)
             visionDropPending = true
             if isGenerating { logger.warning("[vision] memory warning mid-turn: projector freed after the turn") }
