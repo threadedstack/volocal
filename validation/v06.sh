@@ -64,7 +64,7 @@ ask remote-look "what color is the thing I'm holding?"
 check remote-look 'S["tools"]["calls"]>=1 and "look" in json.dumps(S["tools"]["lastSteps"]) and S["llm"]["activeRoute"]=="remote" and "red" in T'
 
 $D cmd camera '{"force":true,"mode":"continuous","intervalMs":1000}' 240 >/dev/null
-$D cmd camera_source '{"files":["red-circle.png","blue-square.png"]}' >/dev/null
+$D cmd camera_source '{"files":["red-circle.png","blue-square.png"],"cycleMs":1500}' >/dev/null
 ask remote-frames "what changed in front of you?"
 check remote-frames 'S["llm"]["activeRoute"]=="remote" and "red" in T and "blue" in T'
 
