@@ -18,10 +18,10 @@ enum MemoryBudget {
     static func footprint() -> UInt64 { footprintProvider() }
     static func available() -> UInt64 { availableProvider() }
 
-    /// Jetsam ceiling for this process right now: what we hold plus what the OS will still give us.
     /// The app's real limit, taken once at launch before any model loads: `phys_footprint` plus `os_proc_available_memory()`.
     static let launchLimit: UInt64 = ceiling()
 
+    /// Jetsam ceiling for this process right now: what we hold plus what the OS will still give us.
     static func ceiling() -> UInt64 { ceiling(footprint: footprint(), available: available()) }
 
     static func ceiling(footprint: UInt64, available: UInt64) -> UInt64 {

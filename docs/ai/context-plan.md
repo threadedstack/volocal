@@ -645,7 +645,7 @@ model's pass and run time separately.
 
 - **Design:** harness commands plus the engine probe code they need (second sequence, swaps, trim, prewarm boundary),
   which C02 keeps and builds on. `select_model` gains `force`; `ctx_probe` gains `nSeqMax`, `kvUnified`, `swaFull`. A
-  `ctx_matrix` command runs, for one model per invocation and per step (1024 / 2048 / 4096 / 8192):
+  `ctx_matrix` command runs, for one model per invocation and per context size given to it:
   - footprint and fit, with side cells; a step the fit check refuses is recorded as "refused";
   - reading speed at a full window; first token and first audio for a normal turn with reuse at a full window
     (the baseline at 2048 on today's build); the same with a full read;
@@ -693,7 +693,7 @@ model's pass and run time separately.
   compaction step; the memory block is empty until C04), `LocalLlamaProvider` (budget, window step built on the side
   and swapped, both bounded-read cases),
   `VoicePipeline` (remove the 80-entry cap, retention rule), `RemoteOpenAIProvider` + remote settings (window
-  detection, bound), `ContextInitParams` (8192 step, think reserve), `BrainSettingsModel/View` + `SettingsStore` (context step and
+  detection, bound), `ContextInitParams` (think reserve), `BrainSettingsModel/View` + `SettingsStore` (context step and
   compaction trigger; the memory room stays at its 20% default until C04 adds its setting with Auto-compact).
 - **Tests (sim):** window start under the new limit; tail size at each trigger setting; a 120-entry
   conversation stays complete at 4096 and 8192; image turn counted and protected; fitter cut order; remote request
@@ -793,7 +793,7 @@ model's pass and run time separately.
 3. Notes are written at every break; the prompt itself changes in one large step, built on a side sequence and swapped.
 4. When the full prompt is not ready a turn uses a reduced prompt: at most about one second of extra reading when the
    window is full, and the system block plus about one second after the model state was lost.
-5. 8192 step added; each model defaults to its largest recommended step.
+5. Each model's context size is its own: automatic (the trained length or what fits) or the user's value.
 6. Think reserve becomes min(512, W/4).
 7. Remote gets a context window of its own (auto-detected, default 8192).
 8. Every turn is saved on the phone in one never-ending timeline (SQLite, included in the device backup); raw turns

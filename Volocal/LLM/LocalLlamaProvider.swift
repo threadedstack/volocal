@@ -204,19 +204,24 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         observers.forEach(NotificationCenter.default.removeObserver)
     }
 
-    /// Frees the resident context BEFORE a new one is created (never two weight sets in memory) and gives the
-    /// allocator 100 ms to return the pages.
     /// Work queued on the resident context from synchronous code (projector free, checkpoint drop). Each task holds the context, so
     /// a swap waits for them: the old context is then really gone before the new one is created, never alive beside it.
     private var contextWork: [Task<Void, Never>] = []
     private func trackContextWork(_ t: Task<Void, Never>) { contextWork.append(t) }
 
-    private func releaseForSwap() async {
-        guard llamaContext != nil else { return }
-        stopGeneration()
-        await dropVisionNow()   // on the actor: after the cancelled prefill returned, before the model is freed
+    /// Waits for that queued work, so nothing keeps the old context alive into the next load.
+    private func drainContextWork() async {
         let queued = contextWork; contextWork = []
         for t in queued { await t.value }
+    }
+
+    /// Frees the resident context BEFORE a new one is created (never two weight sets in memory) and gives the
+    /// allocator 100 ms to return the pages.
+    private func releaseForSwap() async {
+        guard llamaContext != nil else { await drainContextWork(); return }
+        stopGeneration()
+        await dropVisionNow()   // on the actor: after the cancelled prefill returned, before the model is freed
+        await drainContextWork()
         llamaContext = nil
         ggufMeta = nil
         templateSelection = nil
@@ -601,7 +606,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
     }
 
-    /// `didReceiveMemoryWarning`: nothing is unloaded. Drops the prefix checkpoints (recreated by the next turn)
+    /// `didReceiveMemoryWarning`: nothing is unloaded. Drops the prefix checkpoints (recreated by the next turn).
     func handleMemoryWarning() {
         memoryWarnings += 1
         let nCtx = llamaContext?.contextSize ?? contextParams.nCtx

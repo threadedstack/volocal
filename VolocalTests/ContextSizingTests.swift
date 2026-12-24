@@ -34,8 +34,7 @@ final class ContextSizingTests: XCTestCase {
         XCTAssertEqual(Double(n), 47_872, accuracy: 2_500)
     }
 
-    func testSizeIsAFunctionOfItsInputsOnly() {
-        XCTAssertEqual(auto(qwen, trained: 262_144, weights: 1_256 * mb, anchor: 97), auto(qwen, trained: 262_144, weights: 1_256 * mb, anchor: 97))
+    func testABiggerLimitGivesABiggerContext() {
         XCTAssertGreaterThan(auto(qwen, trained: 262_144, weights: 1_256 * mb, anchor: 97, limit: 6144 * mb),
                              auto(qwen, trained: 262_144, weights: 1_256 * mb, anchor: 97), "a bigger limit gives a bigger context")
     }

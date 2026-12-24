@@ -56,7 +56,7 @@ final class VoicePipeline: ObservableObject {
         phaseTrace.append((FileLogSink.monotonicMs(), label))
         if phaseTrace.count > 200 { phaseTrace.removeFirst(phaseTrace.count - 200) }
     }
-    /// Revision whose LLM stream is still running .
+    /// Revision whose LLM stream is still running.
     private var generatingRevision: Int?
     private var turnRevision: Int { tracker.revision }
     private var cancellables = Set<AnyCancellable>()

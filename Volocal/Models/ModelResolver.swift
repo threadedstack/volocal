@@ -58,7 +58,9 @@ enum ModelFit: String, Sendable {
         let projector = r.projectorBytes > 0 ? r.projectorBytes : (r.entry?.mmproj.map { UInt64($0.sizeBytes) } ?? UInt64(max(rec?.mmprojSizeBytes ?? 0, 0)))
         let geo = r.path.flatMap { ModelGeometry.read(path: $0) } ?? r.entry?.geometry
         let trained = geo?.contextLength ?? 0
-        let auto = ContextSizing.automatic(geometry: geo, trained: trained, weightsBytes: r.fileBytes, params: params, anchorMB: r.entry?.measuredLoadMB,
+        // A load keeps f16 KV on hybrid architectures, so the plan sizes them that way too.
+        let sized = geo.map { ContextInitParams.hybridArchitectures.contains($0.arch) } == true ? params.withF16KV() : params
+        let auto = ContextSizing.automatic(geometry: geo, trained: trained, weightsBytes: r.fileBytes, params: sized, anchorMB: r.entry?.measuredLoadMB,
                                            reserveBytes: projector > 0 ? projector + MemoryEstimator.visionEncoderBufferBytes : 0)
         return (auto, trained, ContextSizing.effective(userValue: params.nCtx, automatic: auto, trained: trained), ceiling, others, projector)
     }

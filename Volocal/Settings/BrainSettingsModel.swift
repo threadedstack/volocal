@@ -302,7 +302,7 @@ final class BrainSettingsModel: ObservableObject {
 
     /// The warning for a context size past what fits in memory (nil when it fits, or when automatic).
     func contextWarning(_ n: Int) -> String? {
-        guard n > 0, n > autoNCtx else { return nil }
+        guard n > 0, autoNCtx > 0, n > autoNCtx else { return nil }
         return "\(n) tokens is more than fits in memory next to the speech models (\(autoNCtx) fit): the app may be stopped by the system."
     }
 
