@@ -78,6 +78,8 @@ final class VisionContext: @unchecked Sendable {
     let marker: String
     let useGPU: Bool
     let nThreads: Int
+    /// Milliseconds the last `encodeNow` spent in clip preprocessing (tokenize); 0 when the chunk came from a prompt tokenize.
+    private var tokenizeMs = 0.0
     private(set) var loadMs = 0.0
     private(set) var loadFootprintDeltaMB = 0.0
     private(set) var lastEncodeMs = 0.0
@@ -259,7 +261,9 @@ final class VisionContext: @unchecked Sendable {
         if let c = cached(image.id.uuidString) { return c }
         encodeLock.lock(); defer { encodeLock.unlock() }   // `free()` waits on it: the context cannot go while this tokenizes
         guard let ctx = pointer() else { throw VisionError.notLoaded }
-        let pc = try tokenizeLocked(ctx, text: marker, addSpecial: false, images: [image])
+        let tTok = CFAbsoluteTimeGetCurrent()
+        let pc = try tokenizeLocked(ctx, text: marker, addSpecial: false, images: [image])   // clip preprocess (resize, normalise) on the CPU
+        tokenizeMs = (CFAbsoluteTimeGetCurrent() - tTok) * 1000
         guard let (idx, _) = pc.entries.enumerated().first(where: { $0.element.isImage }), let chunk = pc.imageChunks[idx] else { throw VisionError.noImageChunk }
         return try encodeChunkLocked(chunk, id: image.id.uuidString)
     }
@@ -268,6 +272,7 @@ final class VisionContext: @unchecked Sendable {
     /// one output buffer for every encode).
     func encodeChunk(_ chunk: OpaquePointer, id: String) throws -> EncodedImage {
         encodeLock.lock(); defer { encodeLock.unlock() }
+        tokenizeMs = 0   // the chunk came from the prompt's own tokenize
         return try encodeChunkLocked(chunk, id: id)
     }
 
@@ -278,7 +283,9 @@ final class VisionContext: @unchecked Sendable {
         let t0 = CFAbsoluteTimeGetCurrent()
         let before = MemoryBudget.footprint()
         guard let copy = mtmd_input_chunk_copy(chunk) else { throw VisionError.noImageChunk }
+        let tEnc = CFAbsoluteTimeGetCurrent()
         let rc = mtmd_encode_chunk(ctx, copy)
+        let encMs = (CFAbsoluteTimeGetCurrent() - tEnc) * 1000
         guard rc == 0, let out = mtmd_get_output_embd(ctx) else {
             mtmd_input_chunk_free(copy)
             logger.error("[vision] encode failed rc=\(rc)")
@@ -286,7 +293,9 @@ final class VisionContext: @unchecked Sendable {
         }
         let nTokens = Int(mtmd_input_chunk_get_n_tokens(copy))
         let nPos = Int(mtmd_input_chunk_get_n_pos(copy))
+        let tCopy = CFAbsoluteTimeGetCurrent()
         let embd = Array(UnsafeBufferPointer(start: out, count: nTokens * nEmbd))
+        let copyMs = (CFAbsoluteTimeGetCurrent() - tCopy) * 1000
         let uuid = UUID(uuidString: id) ?? UUID()
         let e = EncodedImage(id: uuid, chunk: copy, embd: embd, nTokens: nTokens, nPos: nPos)
         let ms = (CFAbsoluteTimeGetCurrent() - t0) * 1000
@@ -294,7 +303,7 @@ final class VisionContext: @unchecked Sendable {
         let delta = after > before ? MemoryBudget.mb(after - before) : 0
         lastEncodeMs = ms; lastEncodeTokens = nTokens; lastEncodeFootprintDeltaMB = delta; encodeCount += 1
         if firstEncodeFootprintDeltaMB == nil { firstEncodeFootprintDeltaMB = delta }
-        logger.info("[vision] encode ms=\(String(format: "%.0f", ms)) tokens=\(nTokens) pos=\(nPos) footprint_delta_mb=\(delta) thermal=\(ProcessInfo.processInfo.thermalState.rawValue) avail_mb=\(MemoryBudget.mb(MemoryBudget.available()))")
+        logger.info("[vision] encode ms=\(String(format: "%.0f", ms)) tokens=\(nTokens) pos=\(nPos) footprint_delta_mb=\(delta) thermal=\(ProcessInfo.processInfo.thermalState.rawValue) avail_mb=\(MemoryBudget.mb(MemoryBudget.available())) phases tok_ms=\(String(format: "%.0f", tokenizeMs)) gpu_ms=\(String(format: "%.0f", encMs)) copy_ms=\(String(format: "%.0f", copyMs)) gpu=\(useGPU) n_threads=\(nThreads) qos=\(Thread.current.qualityOfService.rawValue)")
         lock.lock()
         cache.set(id, e)
         lock.unlock()
