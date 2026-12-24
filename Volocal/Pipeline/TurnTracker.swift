@@ -31,6 +31,8 @@ struct TurnTracker: Equatable {
     enum EndReason: String { case complete, interrupted }
 
     private(set) var revision = 0
+    /// Turns started (a barge-in or cancel bumps `revision` but starts no turn).
+    private(set) var turnsBegun = 0
     private(set) var phase: PipelineState = .idle
     private(set) var generationFinished = false
     /// Segments queued or in flight for the live turn.
@@ -53,6 +55,7 @@ struct TurnTracker: Equatable {
     /// Starts a new turn and returns its revision. Any previous turn becomes stale.
     mutating func beginTurn() -> Int {
         revision += 1
+        turnsBegun += 1
         generationFinished = false
         pendingSegments = 0
         phase = .processing

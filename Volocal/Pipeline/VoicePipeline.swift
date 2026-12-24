@@ -59,6 +59,10 @@ final class VoicePipeline: ObservableObject {
     /// Revision whose LLM stream is still running.
     private var generatingRevision: Int?
     private var turnRevision: Int { tracker.revision }
+    #if DEBUG
+    /// Turns started so far, for the harness's `wait_turn`.
+    var debugTurnsBegun: Int { tracker.turnsBegun }
+    #endif
     private var cancellables = Set<AnyCancellable>()
 
     /// Maximum conversation entries kept for the UI/session (system prompt excluded). The prompt itself is

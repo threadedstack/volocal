@@ -8,6 +8,9 @@ import UIKit
 @MainActor
 enum HarnessCommands {
     private static var installed = false
+    /// Turns begun and last history entry when the last `inject_transcript`/`inject_audio` started: `wait_turn` waits for
+    /// a turn begun after it to end. Cleared by `wait_turn`, `reset_chat` and `seed_history`.
+    static var harnessTurnMark: (turns: Int, lastID: UUID?)?
 
     static func install(modelManager: UnifiedModelManager, pipeline: VoicePipeline, metrics: SystemMetrics) {
         guard !installed else { return }
@@ -677,6 +680,7 @@ enum HarnessCommands {
         h.register("inject_transcript") { args in
             guard let text = args["text"] as? String else { throw HarnessError("missing text") }
             guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
+            harnessTurnMark = (pipeline.debugTurnsBegun, pipeline.conversationHistory.last?.id)
             pipeline.debugInjectUtterance(text)
             return "injected"
         }
@@ -692,6 +696,7 @@ enum HarnessCommands {
         h.register("inject_audio") { args in
             guard let rel = args["path"] as? String else { throw HarnessError("missing path") }
             guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
+            harnessTurnMark = (pipeline.debugTurnsBegun, pipeline.conversationHistory.last?.id)
             return try await injectAudio(pipeline: pipeline, rel: rel)
         }
         // A02b: a quiet user who starts speaking inside the post-playback tail (playback already over, first ASR
@@ -916,6 +921,7 @@ enum HarnessCommands {
             return live
         }
         h.register("reset_chat") { _ in
+            harnessTurnMark = nil
             pipeline.resetChat()
             return "reset"
         }
@@ -925,7 +931,17 @@ enum HarnessCommands {
             let start = Date()
             try await Task.sleep(for: .milliseconds(300))
             while Date().timeIntervalSince(start) < timeout {
-                if pipeline.state == .listening || pipeline.state == .idle { return pipeline.conversationHistory.last?.text ?? "" }
+                // After an inject, the turn is done only when a turn started after it has ended: the state is still `listening`
+                // while the injected words are being recognised, and the last entry is then the user's own question. The reply
+                // is the last entry only if that turn added it; a turn that ended without a reply returns "".
+                if pipeline.state == .listening || pipeline.state == .idle {
+                    guard let m = harnessTurnMark else { return pipeline.conversationHistory.last?.text ?? "" }
+                    if pipeline.debugTurnsBegun > m.turns {
+                        harnessTurnMark = nil
+                        let last = pipeline.conversationHistory.last
+                        return last?.role == .assistant && last?.id != m.lastID ? (last?.text ?? "") : ""
+                    }
+                }
                 try await Task.sleep(for: .milliseconds(200))
             }
             throw HarnessError("timeout waiting for turn; state=\(pipeline.state)")
