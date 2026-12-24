@@ -192,8 +192,10 @@ final class CameraService: ObservableObject {
 
     /// Called on the main actor with each converted frame while `startFrames` is active.
     var onFrame: ((VisionImage) -> Void)?
-    /// False while a frame would be of no use (a reply is under way: the next turn only takes frames captured after it): the
-    /// conversion (scale, rotate, pack) is then not done at all, since it competes with the speech for the CPU.
+    /// False while a reply is under way: a turn takes the frames captured after the previous reply ended, so frames captured during
+    /// one are not the ones the next turn needs (after a barge-in the merged turn simply has no frames from the cut reply, and the
+    /// frames captured while the user speaks again). The conversion (scale, rotate, pack) is then not done, since it competes with
+    /// the speech for the CPU.
     var wantsFrame: () -> Bool = { true }
     /// A one-line state of the vision model ("Qwen3.5 2B vision ready", "Projector downloading 40%"); nil hides the row
     /// in Camera settings. Installed by the vision engine.
