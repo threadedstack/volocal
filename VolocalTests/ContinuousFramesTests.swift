@@ -320,7 +320,7 @@ final class ContinuousFramesTests: XCTestCase {
     }
 
     func testEveryFrameOfTheWindowStaysACacheHit() {
-        // every frame of the window at the size a 512 px frame takes (200 tokens) must be resident at any embedding width (2048 on the 2B, 4096 on larger projectors).
+        // every frame of the window at the size a 256 px frame takes (64 tokens plus its 2 begin/end tokens) must be resident at any embedding width (2048 on the 2B, 4096 on larger projectors).
         for nEmbd in [2048, 4096] {
             var cache = BoundedCache<Int>(maxCount: VisionContext.cacheMaxCount, maxBytes: VisionContext.cacheMaxBytes(nEmbd: nEmbd)) { $0 }
             var w = FrameWindow()
