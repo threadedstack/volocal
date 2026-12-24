@@ -627,6 +627,7 @@ actor LlamaContext {
                         stub: String? = nil, opener: String? = nil) throws -> PrefillStats {
         guard let context else { throw LlamaContextError.contextCreationFailed }
         storedDecision = nil
+        stubPrefilled = false
         forcedToken = nil
         openerTokens = opener.flatMap { Self.tokenize(vocab, $0, addSpecial: false).first }.map { [$0] } ?? []
         generationID &+= 1
@@ -678,6 +679,7 @@ actor LlamaContext {
         var stubTokens: [llama_token] = []
         if let stub, !stub.isEmpty { stubTokens = Self.tokenize(vocab, stub, addSpecial: false); entries += KVEntries.text(stubTokens) }
         let promptCount = entries.count - stubTokens.count
+        stubPrefilled = !stubTokens.isEmpty
         let nCtx = Int(llama_n_ctx(context))
         let total = KVEntries.cells(entries)         // KV cells the prompt occupies
         let totalPositions = KVEntries.positions(entries)
@@ -1189,7 +1191,8 @@ actor LlamaContext {
     /// prompt): the token and its text, control tokens shown. Nothing is sampled or decoded.
     func topChoice(id: UInt64, force: Bool = false, forceOpener: Bool = true) -> (token: Int32, piece: String, pOpener: Double?)? {
         guard let context, id == generationID, !isDone else { return nil }
-        if let d = storedDecision { return d }   // read at the last prompt token while the stub was prefilled with it
+        if let d = storedDecision { return d }
+        if stubPrefilled { return nil }   // the last logits belong to the stub, not to the position the decision is read at   // read at the last prompt token while the stub was prefilled with it
         guard let logits = llama_get_logits_ith(context, -1) else { return nil }
         guard let d = argmax(logits) else { return nil }
         forcedToken = force ? ((forceOpener ? openerToken : nil) ?? d.token) : nil
@@ -1198,6 +1201,7 @@ actor LlamaContext {
 
     /// The first-position top choice read during the prefill (stub prefilled in the same batch); nil otherwise.
     private var storedDecision: (token: Int32, piece: String, pOpener: Double?)?
+    private var stubPrefilled = false
     /// The call opener's own token (the first token of its tokenization): its probability is the decision.
     private var openerTokens: [llama_token] = []
     private var openerToken: llama_token? { openerTokens.first }

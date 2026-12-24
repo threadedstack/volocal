@@ -25,7 +25,7 @@ private struct ToolLimitRow: View {
     @State private var text = ""
     @FocusState private var focused: Bool
 
-    private var current: String { limits.seconds(for: name).map { String(Int($0.rounded())) } ?? "" }
+    private var current: String { limits.seconds(for: name).map { String(format: "%g", $0) } ?? "" }
     private func commit() {
         if let v = Double(text.trimmingCharacters(in: .whitespaces)), v > 0 { limits.set(name, seconds: v) }
         text = current
@@ -36,7 +36,7 @@ private struct ToolLimitRow: View {
             Text(name)
             Spacer()
             TextField("seconds", text: $text)
-                .keyboardType(.numberPad).multilineTextAlignment(.trailing).frame(width: 90)
+                .keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(width: 90)
                 .focused($focused)
                 .onSubmit(commit)
                 .onChange(of: focused) { if !$0 { commit() } }

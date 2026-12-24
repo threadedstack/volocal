@@ -995,6 +995,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                         // A call: the stub is not part of this reply. Restore the checkpoint before it (the same mechanism a turn uses for
                         // its prefix) and prefill the rest of the prompt; the opener is then the model's own top choice.
                         stats = try await prefill(nil)
+                        turnPrefix = stats; lastPrefix = stats
                         if stats.cancelled { abandoned = true } else { _ = await ctx.topChoice(id: stats.id, force: true) }
                     }
                 }
@@ -1124,7 +1125,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let stub = Self.moodPrefillStub, opener = format.callOpener
         let t0 = CFAbsoluteTimeGetCurrent()
         defer { logger.info("[tool] first position decided ms=\(String(format: "%.0f", (CFAbsoluteTimeGetCurrent() - t0) * 1000))") }
-        guard let first = await ctx.topChoice(id: id) else { return (false, "", false) }
+        guard let first = await ctx.topChoice(id: id) else { return (false, merged ? stub : "", false) }   // merged: the stub is in the context
         report.firstTop = first.piece
         report.pOpener = first.pOpener
         if merged {
