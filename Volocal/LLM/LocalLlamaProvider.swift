@@ -480,6 +480,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     func loadVision(mmprojPath: String) async throws {
         guard let ctx = llamaContext else { throw VisionError.notLoaded }
         visionDropPending = false   // a stale deferred drop must not free the projector attached now
+        await visionFree?.value
         vision = nil
         let v = try await ctx.attachVision(mmprojPath: mmprojPath)
         guard llamaContext === ctx else { v.free(); throw CancellationError() }   // the model was swapped meanwhile
@@ -517,27 +518,33 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// behind whatever the actor is doing; the queued free holds the context, so the model outlives it.
     private func dropVision() {
         vision = nil
-        if let ctx = llamaContext { ctx.cancel(); trackContextWork(Task { await ctx.freeVision() }) }
+        if let ctx = llamaContext {
+            ctx.cancel()
+            let free = Task { await ctx.freeVision() }
+            visionFree = free
+            trackContextWork(free)
+        }
     }
 
-    /// A reply starts to speak: the projector (~700 MB) is only needed to encode images, and none is encoded or decoded from here until the
-    /// reply is over. Its memory goes now, not after the OS has warned: with it resident the speech models are paged out and every sentence
-    /// pays to bring them back. The next frame, or any pass that carries images (a look tool result), reloads it (`ensureVision`).
+    /// A reply starts to speak in continuous mode on the local model: the projector (~700 MB) is not needed again until the next frame
+    /// or image turn, and with it resident the speech models were paged out (TTS prefill 900-1600 ms per sentence). It goes through the
+    /// deferred drop: never while a generation runs, right away when none does. `ensureVision` reloads it.
     func releaseVisionForSpeech() {
-        guard isVisionLoaded, visionPath != nil, let ctx = llamaContext else { return }
-        vision = nil
-        trackContextWork(Task { await ctx.freeVision() })
-        logger.info("[vision] projector freed while the reply speaks")
+        guard isVisionLoaded, visionPath != nil else { return }
+        visionDropPending = true
+        applyPendingVisionDrop()
     }
 
     /// A memory warning arrived mid-turn: the projector goes when the turn is over (a turn with images must not
     /// fail because of a warning).
     private var visionDropPending = false
+    /// The last queued projector free: a load waits for it, so a free never lands after the projector it was queued before.
+    private var visionFree: Task<Void, Never>?
     private func applyPendingVisionDrop() {
         guard visionDropPending, !isGenerating else { return }
         visionDropPending = false
         if isVisionLoaded {
-            logger.warning("[vision] memory warning: projector freed after the turn")
+            logger.info("[vision] projector freed after the turn")
             dropVision()
             visionDroppedByWarning = true
         }
