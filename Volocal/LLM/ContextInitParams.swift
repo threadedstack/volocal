@@ -12,8 +12,9 @@ enum FlashAttnMode: String, Codable, Sendable, CaseIterable {
 /// Context-creation parameters (A05). Persisted per model (A06 `ctxByModelID`); `nil` means "pick for this
 /// model/device" (n_ubatch from the vocabulary size, threads from the offload state).
 struct ContextInitParams: Codable, Equatable, Sendable {
-    /// Window size; UI steps 1024 / 2048 / 4096.
-    var nCtx = 2048
+    /// The user's context size for this model; 0 = automatic (`ContextSizing`: the trained length or what fits in memory,
+    /// whichever is smaller, computed once at load). Any value up to the model's trained length is allowed.
+    var nCtx = 0
     var nBatch = 512
     /// R2: an explicit memory lever (the worst-case graph reserve holds an `n_ubatch x n_vocab x 4 B` logit
     /// tensor). nil = `defaultNUBatch(vocabSize:)`.
@@ -44,11 +45,6 @@ struct ContextInitParams: Codable, Equatable, Sendable {
         useMmap = (try? c.decodeIfPresent(Bool.self, forKey: .useMmap)) ?? d.useMmap
     }
 
-    static let nCtxSteps = [1024, 2048, 4096]
-    /// n_ctx for a vision session (spec 4H): 2048 for on-request images (one image set per turn), 4096 when
-    /// continuous frames are on (up to 4 frames at 256 px plus the history). Both are `nCtxSteps` entries.
-    static func nCtx(forVisionContinuous continuous: Bool) -> Int { continuous ? 4096 : 2048 }
-
     /// 128 for very large vocabularies (Qwen3.5 ~248k: the logit reserve is ~254 MB at 256, ~508 MB at 512), else 256.
     static func defaultNUBatch(vocabSize: Int) -> Int { vocabSize > 150_000 ? 128 : 256 }
 
@@ -71,7 +67,7 @@ struct ContextInitParams: Codable, Equatable, Sendable {
     /// (a quantized V cache requires it; `auto` can switch it off per backend and make context creation fail).
     func normalized() -> ContextInitParams {
         var p = self
-        p.nCtx = Swift.min(32768, Swift.max(256, nCtx))
+        p.nCtx = nCtx <= 0 ? 0 : Swift.max(256, nCtx)
         p.nBatch = Swift.min(4096, Swift.max(32, nBatch))
         if let u = nUBatch { p.nUBatch = Swift.min(Swift.max(1, u), p.nBatch) }
         p.nGpuLayers = Swift.max(0, nGpuLayers)

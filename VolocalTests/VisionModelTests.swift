@@ -373,8 +373,8 @@ final class VisionModelTests: XCTestCase {
     func testClassifyWithVisionUsesTheResolutionsProjectorSize() {
         let r = ModelResolver.resolve(ModelCatalog.bundled.defaultEntry.hfFilename)
         XCTAssertEqual(r.projectorBytes, 668_227_136)
-        let text = ModelFit.classify(r, nCtx: 2048, residentLLMBytes: 0)
-        let vis = ModelFit.classify(r, nCtx: 2048, residentLLMBytes: 0, withVision: true)
+        let text = ModelFit.classify(r, residentLLMBytes: 0)
+        let vis = ModelFit.classify(r, residentLLMBytes: 0, withVision: true)
         XCTAssertEqual(vis.needMB - text.needMB, MemoryBudget.mb(668_227_136 + MemoryEstimator.visionEncoderBufferBytes), accuracy: 1.5)
     }
 }

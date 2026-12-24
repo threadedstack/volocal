@@ -189,7 +189,7 @@ final class SamplingParamsTests: XCTestCase {
         var p = ContextInitParams(); p.nCtx = 4096; p.nUBatch = 64; p.cacheTypeK = .q8_0
         XCTAssertEqual(try JSONDecoder().decode(ContextInitParams.self, from: JSONEncoder().encode(p)), p)
         let a = try ContextInitParams().applying(["nCtx": 99999, "cacheTypeV": "q8_0"])
-        XCTAssertEqual(a.nCtx, 32768); XCTAssertEqual(a.flashAttn, .enabled)
+        XCTAssertEqual(a.nCtx, 99999); XCTAssertEqual(a.flashAttn, .enabled)
         XCTAssertThrowsError(try ContextInitParams().applying(["cacheTypeV": "q3"]))
         XCTAssertThrowsError(try ContextInitParams().applying(["bogus": 1]))
     }
@@ -263,7 +263,8 @@ final class SamplingParamsTests: XCTestCase {
     // MARK: Context creation
 
     func testLoadReportDefaultsForQwen35() async throws {
-        let ctx = try LlamaContext.create(path: modelPath(), options: LlamaLoadOptions())
+        var o = LlamaLoadOptions(); o.contextSize = 2048   // the footprint bound below is for a small context; the default size is the automatic one
+        let ctx = try LlamaContext.create(path: modelPath(), options: o)
         let r = ctx.loadReport
         XCTAssertEqual(r.nUBatch, 128, "vocab > 150k")
         XCTAssertEqual(r.nThreads, 2)

@@ -215,6 +215,10 @@ struct LlamaLoadOptions: Sendable {
     /// nil = random seed each turn; a value makes sampling reproducible (tests). `sampling.seed >= 0` wins.
     var seed: UInt32? = nil
     var vocabOnly = false
+    /// Bytes to leave free for what loads beside the model (the vision projector) when the context size is computed.
+    var reserveBytes: UInt64 = 0
+    /// The catalog's measured load growth for this model (anchors the memory estimate), if it has one.
+    var anchorMB: Double?
     #if DEBUG
     /// Test hook: skip `ContextInitParams.normalized()` so an illegal KV/FA combination reaches llama.cpp.
     var skipNormalize = false
@@ -272,10 +276,10 @@ actor LlamaContext {
     private var samplingParams: SamplingParams
     nonisolated let loadReport: ContextLoadReport
 
-    /// X04: threads in force now (gen, batch); nil until the first override.
+    /// Threads in force now (gen, batch); nil until the first override.
     private(set) var appliedThreads: (gen: Int, batch: Int)?
 
-    /// Runs generation and batch decode on `n` threads (the thermal lever); nil restores the load-time counts.
+    /// Runs generation and batch decode on `n` threads (the speech yield cap); nil restores the load-time counts.
     func setThreadOverride(_ n: Int?) {
         guard let context else { return }
         let gen = n.map { max(1, $0) } ?? loadReport.nThreads
@@ -338,7 +342,7 @@ actor LlamaContext {
     nonisolated let modelSizeBytes: UInt64
 
     /// Create a new LlamaContext by loading a GGUF model file.
-    static func create(path: String, contextSize: UInt32 = 2048) throws -> LlamaContext {
+    static func create(path: String, contextSize: UInt32 = 0) throws -> LlamaContext {
         var o = LlamaLoadOptions()
         o.contextSize = contextSize
         return try create(path: path, options: o)
@@ -348,9 +352,9 @@ actor LlamaContext {
         retainBackend()
 
         #if DEBUG
-        let wanted = options.skipNormalize ? options.params : options.params.normalized()
+        var wanted = options.skipNormalize ? options.params : options.params.normalized()
         #else
-        let wanted = options.params.normalized()
+        var wanted = options.params.normalized()
         #endif
         var modelParams = llama_model_default_params()
         #if targetEnvironment(simulator)
@@ -373,6 +377,16 @@ actor LlamaContext {
 
         let vocabSize = Int(llama_vocab_n_tokens(llama_model_get_vocab(model)))
         report.vocabSize = vocabSize
+
+        // The context size is decided here, once: the user's value for this model (at most the trained length), else the
+        // automatic one: min(trained length, what fits in memory next to everything else that is resident).
+        let trained = Int(llama_model_n_ctx_train(model))
+        let geometry = ModelGeometry.read(path: path)
+        let auto = wanted.nCtx > 0 ? 0 : ContextSizing.automatic(
+            geometry: geometry, trained: trained, weightsBytes: UInt64(llama_model_size(model)), params: wanted, anchorMB: options.anchorMB,
+            reserveBytes: options.reserveBytes)
+        wanted.nCtx = ContextSizing.effective(userValue: wanted.nCtx, automatic: auto, trained: trained)
+        logger.info("[llm.local] n_ctx=\(wanted.nCtx) automatic=\(auto) trained=\(trained) reserve_mb=\(MemoryBudget.mb(options.reserveBytes))")
 
         func ggml(_ t: KVCacheType) -> ggml_type {
             switch t {

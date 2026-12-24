@@ -15,12 +15,14 @@ struct ModelGeometry: Codable, Equatable, Sendable {
     var nVocab: Int
     /// Recurrent/conv state held by the non-attention layers, f32, summed over layers.
     var recurrentBytes: Int
+    /// The context length the model was trained for (`<arch>.context_length`); nil when the header does not say.
+    var contextLength: Int?
 
     /// GGUF key suffixes (after `<arch>.`) read from the header.
     static let wantedSuffixes: Set<String> = [
         "block_count", "embedding_length", "attention.head_count", "attention.head_count_kv", "attention.key_length",
         "attention.value_length", "full_attention_interval", "ssm.state_size", "ssm.inner_size", "ssm.conv_kernel",
-        "ssm.group_count", "shortconv.l_cache",
+        "ssm.group_count", "shortconv.l_cache", "context_length",
     ]
     static let vocabKey = "tokenizer.ggml.tokens"
 
@@ -55,9 +57,18 @@ struct ModelGeometry: Codable, Equatable, Sendable {
             }
         }
         return ModelGeometry(arch: arch, nLayer: nLayer, nEmbd: nEmbd, attnLayers: max(0, attn), kvHeads: kvHeads,
-                             keyLength: max(1, keyLen), valueLength: max(1, valLen), nVocab: nVocab, recurrentBytes: rec)
+                             keyLength: max(1, keyLen), valueLength: max(1, valLen), nVocab: nVocab, recurrentBytes: rec,
+                             contextLength: v("context_length")?.first.map(Int.init).flatMap { $0 > 0 ? $0 : nil })
     }
 
     /// Geometry of a downloaded GGUF (pure-Swift header walk).
-    static func read(path: String) -> ModelGeometry? { (try? GGUFValidator.validate(path: path))?.geometry }
+    static func read(path: String) -> ModelGeometry? {
+        cacheLock.lock(); if let g = cache[path] { cacheLock.unlock(); return g }; cacheLock.unlock()
+        guard let g = (try? GGUFValidator.validate(path: path))?.geometry else { return nil }
+        cacheLock.lock(); cache[path] = g; cacheLock.unlock()
+        return g
+    }
+    /// A downloaded file never changes, so its header is walked once.
+    private static let cacheLock = NSLock()
+    nonisolated(unsafe) private static var cache: [String: ModelGeometry] = [:]
 }

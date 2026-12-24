@@ -98,4 +98,17 @@ final class UtteranceEndpointerTests: XCTestCase {
         a.setListening(false)
         XCTAssertFalse(a.isArmed(now: CFAbsoluteTimeGetCurrent() + 2))
     }
+
+    func testSilenceEndsAConfirmedBargeUtteranceStartedInTheTail() {
+        let during = SilenceArmingRule.startedDuringSpeech(true, bargeConfirmed: true)
+        XCTAssertFalse(during)
+        func armed(_ d: Bool, _ ms: Double) -> Bool {
+            SilenceArmingRule.armed(listening: true, playbackActive: false, msSincePlaybackEnd: ms, utteranceStartedDuringSpeech: d)
+        }
+        XCTAssertFalse(armed(during, 431), "still inside the 600 ms tail")
+        XCTAssertTrue(armed(during, 700), "past the tail: silence may end the utterance")
+        let echo = SilenceArmingRule.startedDuringSpeech(true, bargeConfirmed: false)
+        XCTAssertTrue(echo)
+        XCTAssertFalse(armed(echo, 5000), "an unconfirmed utterance that began in the tail ends only on the model's EOU")
+    }
 }

@@ -46,6 +46,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private(set) var lastReloadMs = 0.0
     private(set) var reloadCount = 0
     private var reloadTask: Task<Void, Never>?
+    /// True from the return to the foreground until the model (and its projector) are back.
+    var reloadInFlight: Bool { reloadTask != nil }
     private(set) var memoryWarnings = 0
     private(set) var lastWarningDroppedMB = 0.0
     /// Estimator prediction vs the footprint growth measured around the last `llama_init_from_model`.
@@ -67,8 +69,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private(set) var samplingIsUserSet = false
     /// Context-creation parameters used by the next `loadModel` (A06 persists them per model).
     var contextParams = ContextInitParams() { didSet { BrainChange.post() } }
-    /// X04: LLM thread count for the next turn (nil = the load-time counts). Set by the thermal policy.
-    var threadOverride: Int?
     /// Speech priority: awaited before every decode step; returns the seconds the LLM waited so synthesis could run
     /// (excluded from the reported tokens/s). Set by the pipeline; nil = never yield.
     var speechYield: (@MainActor () async -> Double)?
@@ -160,8 +160,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private(set) var templateSelection: TemplateSelection?
     private var loadedPath: String?
     private var lastLoadOptions: LlamaLoadOptions?
-    /// The options the caller asked for, before the memory-warning n_ctx cap and the sentinel reduction. A reload
-    /// after a background unload starts from these, so a cleared cap restores the requested n_ctx.
+    /// The options the caller asked for. A reload after a background unload starts from these.
     private var lastRequestedOptions: LlamaLoadOptions?
     private var rebuildTask: Task<Void, Never>?
     /// Contexts rebuilt after a failed decode (harness/tests).
@@ -172,43 +171,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private(set) var lastThinkStripped = 0
     private(set) var lastStopMatched: String?
     private(set) var lastPrompt = ""
-
-    // MARK: Native tool calling (V04d)
-
-    /// Tool format id chosen by the user for the loaded model ("" = from its template and architecture).
-    var toolFormatOverride = "" { didSet { toolFormatCache = nil } }
-    /// The day the conversation started (Llama 3 writes it in the system prompt; it must not move while the conversation goes on).
-    private var conversationStart = Date()
-    private var toolFormatCache: (key: String, format: any ToolFormat)?
-    /// The call markup of the step just emitted as `.toolCalls`, exactly as the model generated it.
-    private(set) var lastToolCallText: String?
-    /// What the last tool-enabled pass did (harness `tool_state`, tests).
-    struct ToolPassReport: Equatable {
-        var format = ""
-        /// The model's top first choice, and whether it was the call opener (nil when no first-position check ran).
-        var firstTop: String?
-        /// The model's probability for the call opener at the first position.
-        var pOpener: Double?
-        var firstWasCall: Bool?
-        var grammarArmed = false
-        var grammarTriggered = false
-        var calls = 0
-    }
-    private(set) var lastToolPass: ToolPassReport?
-
-    /// The format the loaded model's tool calls are written in (logged once per model: `[tool] format=`).
-    func toolFormat() -> any ToolFormat {
-        // A harness/test override wins; else the model's own record (Settings > Brain, `LocalModelStore.setToolFormat`).
-        let file = loadedPath.map { ($0 as NSString).lastPathComponent }
-        let stored = file.flatMap { f in LocalModelStore.shared.records.first { $0.fileName == f }?.toolFormat }
-        let override = toolFormatOverride.isEmpty ? stored : toolFormatOverride
-        let key = "\(loadedPath ?? "")|\(template.id)|\(override ?? "")"
-        if let c = toolFormatCache, c.key == key { return c.format }
-        let f = ToolFormatResolver.resolve(templateText: ggufMeta?.chatTemplate, arch: ggufMeta?.arch,
-                                           override: override, conversationStart: conversationStart)
-        toolFormatCache = (key, f)
-        return f
-    }
 
     init() {
         let nc = NotificationCenter.default
@@ -242,12 +204,24 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         observers.forEach(NotificationCenter.default.removeObserver)
     }
 
+    /// Work queued on the resident context from synchronous code (projector free, checkpoint drop). Each task holds the context, so
+    /// a swap waits for them: the old context is then really gone before the new one is created, never alive beside it.
+    private var contextWork: [Task<Void, Never>] = []
+    private func trackContextWork(_ t: Task<Void, Never>) { contextWork.append(t) }
+
+    /// Waits for that queued work, so nothing keeps the old context alive into the next load.
+    private func drainContextWork() async {
+        let queued = contextWork; contextWork = []
+        for t in queued { await t.value }
+    }
+
     /// Frees the resident context BEFORE a new one is created (never two weight sets in memory) and gives the
     /// allocator 100 ms to return the pages.
     private func releaseForSwap() async {
-        guard llamaContext != nil else { return }
+        guard llamaContext != nil else { await drainContextWork(); return }
         stopGeneration()
         await dropVisionNow()   // on the actor: after the cancelled prefill returned, before the model is freed
+        await drainContextWork()
         llamaContext = nil
         ggufMeta = nil
         templateSelection = nil
@@ -264,9 +238,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     }
 
     /// `trusted` = the shipped default or a catalog model (R3-24): never permanently blocked by the sentinel.
-    /// A bad verdict or a stale load sentinel makes the load retry ONCE with a smaller n_ctx/n_ubatch; a
-    /// thrown error on the first trusted attempt is also retried once the same way. Untrusted files
-    /// (imports) stay hard-blocked after 2 consecutive stale launches.
+    /// Untrusted files (imports) stay hard-blocked after 2 consecutive stale launches.
     func loadModel(path: String, options: LlamaLoadOptions, trusted: Bool = true, isReload: Bool = false) async throws {
         NotificationCenter.default.post(name: .conversationSetupChanged, object: nil)
         loadsInFlight += 1
@@ -308,14 +280,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             throw CancellationError()
         }
         let footprintBase = await MemoryBudget.settledFootprint()   // the previous weights are gone: base of this load's delta
+        logger.info("[llm.local] old context freed before the new one is created footprint_mb=\(MemoryBudget.mb(footprintBase)) live_contexts=\(LlamaContext.liveContexts)")
         let metalCold = !MetalRuntime.isWarm   // this load is the process's first Metal user: it pays the runtime init
         var base = options
-        // D05: after a system memory warning the next load runs at a smaller n_ctx.
-        let capped = MemoryPressure.effectiveNCtx(requested: base.params.nCtx)
-        if capped < base.params.nCtx {
-            logger.warning("[mem] n_ctx \(base.params.nCtx) -> \(capped) (memory warning cap)")
-            base.params.nCtx = capped
-        }
         // R2: a quantized KV cache is pointless on hybrid architectures (tiny KV): keep f16 there.
         if base.params.cacheTypeK.isQuantized || base.params.cacheTypeV.isQuantized,
            ContextInitParams.hybridArchitectures.contains(meta.arch) {
@@ -327,27 +294,25 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             sampling.maxTokens = SamplingParams.voiceDefault.maxTokens
         }
         base.sampling = sampling
-        var opts = base
-        let sentinel = ModelSentinel.shared
-        let diedInLoad = trusted && SettingsStore.shared.consumeStaleLoadRetry(file: path)
-        if trusted, diedInLoad || sentinel.isBad(path) || sentinel.consecutive(path, op: "loading") >= 1 {
-            opts = Self.reducedOptions(base)
-            sentinel.clearVerdict(path: path)
-            logger.warning("[llm.load] previous launch died loading this model: retry with n_ctx=\(opts.contextSize) n_ubatch=\(opts.nUBatch ?? 0)")
+        // What loads beside the model and anchors its memory estimate (the catalog's measured growth).
+        let entry = ModelCatalog.bundled.entry(filename: (path as NSString).lastPathComponent)
+        base.anchorMB = entry?.measuredLoadMB
+        if let m = entry?.mmproj { base.reserveBytes = UInt64(m.sizeBytes) + MemoryEstimator.visionEncoderBufferBytes }
+        else if let v = visionPath, let n = (try? FileManager.default.attributesOfItem(atPath: v)[.size] as? NSNumber)?.uint64Value {
+            base.reserveBytes = n + MemoryEstimator.visionEncoderBufferBytes
         }
+        // Automatic context size: decided here with the same plan the settings and the memory gate use, then never changed.
+        if base.params.nCtx <= 0 {
+            base.params.nCtx = ModelFit.contextPlan(ModelResolver.resolve(path), params: base.params.normalized(), residentLLMBytes: 0).automatic
+        }
+        let opts = base
+        let sentinel = ModelSentinel.shared
         func attempt(_ o: LlamaLoadOptions) async throws -> LlamaContext {
             contextsBeingCreated += 1
             defer { contextsBeingCreated -= 1 }
             return try await Task.detached { try sentinel.guarded(op: "loading", path: path, enforce: !trusted) { try LlamaContext.create(path: path, options: o) } }.value
         }
-        let created: LlamaContext
-        do {
-            created = try await attempt(opts)
-        } catch where trusted && opts.contextSize == base.contextSize {
-            let r = Self.reducedOptions(base)
-            logger.warning("[llm.load] load failed (\(error.localizedDescription)): retry once with n_ctx=\(r.contextSize) n_ubatch=\(r.nUBatch ?? 0)")
-            created = try await attempt(r)
-        }
+        let created = try await attempt(opts)
         // A newer load/unload arrived while this context was being created: drop it, the newest request wins.
         guard myLoad == loadGeneration else {
             logger.info("[llm.local] load superseded after create path=\((path as NSString).lastPathComponent)")
@@ -355,8 +320,11 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             throw CancellationError()
         }
         llamaContext = created
-        lastLoadOptions = opts
-        lastRequestedOptions = options
+        // A rebuild or a reload after the background parks loads exactly the context size decided now.
+        var resolved = opts; resolved.params.nCtx = created.contextSize
+        var requested = options; requested.params.nCtx = created.contextSize
+        lastLoadOptions = resolved
+        lastRequestedOptions = requested
         if let prev = loadedPath, prev != path { userTemplateID = "" }   // the chosen preset was for the previous model
         if loadedPath != path { autoTemplate = true }   // a user-chosen preset belongs to the previous model
         ggufMeta = meta
@@ -396,14 +364,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         logger.info("[mem] est=\(rep.estimateMB) actual=\(rep.actualMB) err=\(rep.errorPercent.map { String($0) } ?? "n/a")% arch=\(rep.arch) n_ctx=\(r.nCtx) n_ubatch=\(r.nUBatch) init_mb=\(r.measuredResidentMB) weights_mb=\(MemoryBudget.mb(est.weightsBytes))")
     }
 
-    nonisolated static func reducedOptions(_ o: LlamaLoadOptions) -> LlamaLoadOptions {
-        var r = o
-        r.contextSize = max(512, min(o.contextSize, 1024))
-        r.nUBatch = min(o.nUBatch ?? 64, 64)
-        r.nBatch = min(o.nBatch, 256)
-        return r
-    }
-
     /// Picks the template for the loaded model from its GGUF (exact llama template, Jinja, sniffed preset,
     /// ChatML), each checked against the model's own tokenizer (R3-22), and persists the verdict.
     func selectGGUFTemplate() async {
@@ -441,7 +401,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     }
 
     /// New conversation: the history-window hint belongs to the old one.
-    func resetConversationState() { historyStart = 0; historyAnchor = nil; conversationStart = Date(); toolFormatCache = nil }
+    func resetConversationState() { historyStart = 0; historyAnchor = nil }
 
     func unloadModel() {
         NotificationCenter.default.post(name: .conversationSetupChanged, object: nil)
@@ -466,7 +426,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
 
     /// The libmtmd context for the loaded model's projector; nil = text only. Loaded after the LLM and freed
     /// before it unloads (swap, background park, rebuild, memory warning).
-    private(set) var vision: VisionContext?
+    private(set) var vision: VisionContext? { didSet { MemoryBudget.visionBytes = vision.map { UInt64($0.loadFootprintDeltaMB * 1_048_576) } ?? 0 } }
     /// The projector the caller asked for (kept across a background park and a memory-warning drop so it can be
     /// re-attached); nil after a model swap, a different model's projector is no use.
     private(set) var visionPath: String?
@@ -515,7 +475,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// behind whatever the actor is doing; the queued free holds the context, so the model outlives it.
     private func dropVision() {
         vision = nil
-        if let ctx = llamaContext { ctx.cancel(); Task { await ctx.freeVision() } }
+        if let ctx = llamaContext { ctx.cancel(); trackContextWork(Task { await ctx.freeVision() }) }
     }
 
     /// A memory warning arrived mid-turn: the projector goes when the turn is over (a turn with images must not
@@ -531,18 +491,10 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
     }
 
-    /// n_ctx for a vision session: `max(the user's n_ctx, 4096)` for continuous frames, the user's own value
-    /// otherwise. Reloads the model at that size and re-attaches the projector; waits for any turn in flight to
-    /// finish first (never cancels one). V05 wires it to the camera mode.
-    func setVisionContinuous(_ continuous: Bool) async throws {
-        let user = contextParams.nCtx
-        let want = continuous ? max(user, ContextInitParams.nCtx(forVisionContinuous: true)) : user
-        while isGenerating { try await Task.sleep(for: .milliseconds(100)) }
-        guard let path = loadedPath, var o = lastRequestedOptions, o.params.nCtx != want else { return }
-        o.params.nCtx = want
-        let projector = visionPath
-        try await loadModel(path: path, options: o, isReload: true)
-        if let projector { try await loadVision(mmprojPath: projector) }
+    /// n_ctx actually loaded; with no model loaded, the size the active model will get (its user value or the automatic one).
+    var contextTokens: Int {
+        if let c = llamaContext { return c.contextSize }
+        return contextParams.nCtx > 0 ? contextParams.nCtx : ModelFit.plannedContext(forModelID: SettingsStore.shared.activeModelID)
     }
 
     // MARK: - Lifecycle (R2: backgrounding while generating)
@@ -626,8 +578,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
     }
 
-    /// A reload starts from what was asked for (the cap and the crash-reduction are re-applied by the load), never
-    /// from the already-capped options of the context that was parked.
+    /// A reload starts from what was asked for (the size decided when the model loaded), never
+    /// from anything else.
     nonisolated static func optionsForReload(requested: LlamaLoadOptions?, loaded: LlamaLoadOptions?) -> LlamaLoadOptions? { requested ?? loaded }
 
     /// Re-creates the context after a background unload; the elapsed ms (foreground to ready) is
@@ -654,22 +606,20 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
     }
 
-    /// `didReceiveMemoryWarning`: nothing is unloaded. Drops the prefix checkpoints (recreated by the next turn)
-    /// and steps the n_ctx cap down for the next load (2048 -> 1024), persisted for the next launch.
+    /// `didReceiveMemoryWarning`: nothing is unloaded. Drops the prefix checkpoints (recreated by the next turn).
     func handleMemoryWarning() {
         memoryWarnings += 1
         let nCtx = llamaContext?.contextSize ?? contextParams.nCtx
-        let cap = MemoryPressure.recordWarning(currentNCtx: nCtx)
         let dropped = MemoryBudget.llmCheckpointBytes
         lastWarningDroppedMB = MemoryBudget.mb(dropped)
-        if let ctx = llamaContext { Task { await ctx.discardCheckpoints() } }
+        if let ctx = llamaContext { trackContextWork(Task { await ctx.discardCheckpoints() }) }
         if isVisionLoaded {   // the projector is the largest thing that can be rebuilt on demand (`ensureVision`)
             visionDropPending = true
             if isGenerating { logger.warning("[vision] memory warning mid-turn: projector freed after the turn") }
             applyPendingVisionDrop()
         }
         MemoryBudget.llmCheckpointBytes = 0
-        logger.warning("[mem] warning footprint_mb=\(MemoryBudget.mb(MemoryBudget.footprint())) available_mb=\(MemoryBudget.mb(MemoryBudget.available())) dropped_checkpoint_mb=\(lastWarningDroppedMB) n_ctx=\(nCtx) next_load_n_ctx_cap=\(cap)")
+        logger.warning("[mem] warning footprint_mb=\(MemoryBudget.mb(MemoryBudget.footprint())) available_mb=\(MemoryBudget.mb(MemoryBudget.available())) dropped_checkpoint_mb=\(lastWarningDroppedMB) n_ctx=\(nCtx)")
     }
 
     func didBecomeActive() {
@@ -702,7 +652,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// A new call supersedes the previous one: the old stream is aborted and finishes without
     /// yielding another token, and the new stream only ever contains its own tokens.
     func streamResponse(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec]) -> AsyncThrowingStream<LLMEvent, Error> {
-        startStream(messages: messages, params: params, tools: tools, prefix: nil, prefillOnly: false)
+        startStream(messages: messages, params: params, prefix: nil, prefillOnly: false)
     }
 
     /// R02: answers the SAME reply from where another backend stopped. `prefix` is the clean text + accepted mood
@@ -710,7 +660,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// The prefix is never re-emitted. Throws `ContinuationError.unsupported` (before any token) when the template
     /// cannot place it; the router then restarts the reply instead.
     func streamContinuation(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec], prefix: String) -> AsyncThrowingStream<LLMEvent, Error> {
-        startStream(messages: messages, params: params, tools: tools, prefix: prefix, prefillOnly: false)
+        startStream(messages: messages, params: params, prefix: prefix, prefillOnly: false)
     }
 
     enum ContinuationError: Error, LocalizedError {
@@ -725,7 +675,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     func warm(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec] = [], prefix: String? = nil) {
         guard supportsHedge, !isGenerating else { return }
         warming = true
-        let s = startStream(messages: messages, params: params, tools: tools, prefix: prefix, prefillOnly: true)
+        let s = startStream(messages: messages, params: params, prefix: prefix, prefillOnly: true)
         warmWaiter = Task { @MainActor [weak self] in
             do { for try await _ in s {} } catch {}
             self?.warming = false
@@ -748,7 +698,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     }
     var supportsHedge: Bool { llamaContext?.supportsPrefixReuse == true && prefixReuseEnabled && !isInactive && !isBackgrounded }
 
-    private func startStream(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec], prefix: String?, prefillOnly: Bool, decideOnly: Bool = false) -> AsyncThrowingStream<LLMEvent, Error> {
+    private func startStream(messages: [ChatMessage], params: SamplingParams, prefix: String?, prefillOnly: Bool) -> AsyncThrowingStream<LLMEvent, Error> {
         turnSeq += 1
         let seq = turnSeq
         let previous = generationTask
@@ -765,7 +715,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 // ordering deterministic without blocking the caller).
                 await previous?.value
                 guard let self else { continuation.finish(); return }
-                await self.run(seq: seq, messages: messages, params: params, tools: tools, prefix: prefix, prefillOnly: prefillOnly, decideOnly: decideOnly, continuation: continuation)
+                await self.run(seq: seq, messages: messages, params: params, prefix: prefix, prefillOnly: prefillOnly, continuation: continuation)
             }
             generationTask = task
             continuation.onTermination = { [weak self] _ in
@@ -796,9 +746,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         #endif
     }
 
-    private func run(seq: UInt64, messages: [ChatMessage], params: SamplingParams, tools offered: [ToolSpec] = [], prefix: String? = nil, prefillOnly: Bool = false, decideOnly: Bool = false,
+    private func run(seq: UInt64, messages: [ChatMessage], params: SamplingParams, prefix: String? = nil, prefillOnly: Bool = false,
                      continuation: AsyncThrowingStream<LLMEvent, Error>.Continuation) async {
-        let tools = offered.map(\.forLocal)   // the wording tuned for the on-device model
         var failure: Error?
         defer { if let failure { continuation.finish(throwing: failure) } else { continuation.finish() } }
         defer { applyPendingVisionDrop() }
@@ -820,7 +769,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         lastStopMatched = nil
         lastThinkStripped = 0
         error = nil
-        if !prefillOnly { lastToolCallText = nil; lastToolPass = nil }
 
         // Fit the conversation to the window using the template's per-role framing (oldest history dropped,
         // persona tail truncated, never the protected suffix), then render the final prompt with the template.
@@ -846,11 +794,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 conversation = ImageHistory.collapseAll(conversation)
             }
         }
-        // Tools (V04d): the tool section and the history's calls and results are written in the model's own format. A history
-        // that holds tool steps needs the format even on a pass that offers no tools (after a final result).
-        let hasToolHistory = conversation.contains { $0.role == .tool || !$0.toolCalls.isEmpty || $0.toolCallText != nil }
-        let format: (any ToolFormat)? = (!tools.isEmpty || hasToolHistory) ? toolFormat() : nil
-        let tooling: ToolPrompt? = format.map { ToolPrompt(format: $0, tools: tools) }
         let imageCosts = await ctx.imageCosts(conversation.flatMap(\.images))
         func imageTokens(_ m: ChatMessage) -> Int { m.images.reduce(0) { $0 + (imageCosts[$1.id] ?? 258) } }
         var counts: [Int] = []
@@ -870,12 +813,10 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             logger.info("[llm.history] window start=\(windowStart) kept=\(chat.count) of=\(conversation.count) max_turns=\(historyWindow.maxTurns) max_tokens=\(historyWindow.maxTokens)")
         }
         let prefixTokens = prefix == nil ? 0 : await ctx.tokenCount(prefix ?? "")
-        // The tool section the template writes into the system prompt is not part of the persona the fitter counts: reserve it.
-        let toolTokens = tools.isEmpty ? 0 : await ctx.tokenCount(ToolFormats.toolsJSON(tools).joined(separator: "\n")) + 160
         let fit = await ctx.fitPrompt(
-            template.fitInput(persona: personaText, protectedSuffix: PromptComposer.suffix(protectedSuffix, tools: tools), history: chat, thinking: thinking,
-                               imageTokens: { imageCosts[$0.id] ?? 258 }, tooling: tooling),
-            maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0) + prefixTokens + toolTokens)
+            template.fitInput(persona: personaText, protectedSuffix: protectedSuffix, history: chat, thinking: thinking,
+                               imageTokens: { imageCosts[$0.id] ?? 258 }),
+            maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0) + prefixTokens)
         var rendered: [ChatMessage] = [ChatMessage(role: .system, content: fit.persona + fit.suffix)]
         for t in fit.turns {
             // The turn keeps its role, tool calls and call id; images stay unless the fitter collapsed them to text.
@@ -885,15 +826,14 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             rendered.append(m)
         }
         let promptImages = rendered.flatMap(\.images)
-        var prompt = template.render(rendered, addGenerationPrompt: true, thinking: thinking, tooling: tooling)
+        var prompt = template.render(rendered, addGenerationPrompt: true, thinking: thinking)
         // M03: force the first mood tag. The assistant turn is opened with `[mood:` (R3-21 sentinel cut, after the
         // empty-think block where the template has one) and the model continues it. Thinking ON skips it (the
         // reasoning has to come first); a template that cannot place it disables it (`[tmpl] prefill disabled`).
         var prefillStub: String?
-        var firstPosition = false
         if let prefix {
             let withPrefix = template.render(rendered + [ChatMessage(role: .assistant, content: prefix)],
-                                             addGenerationPrompt: true, thinking: thinking, continueFinalAssistant: true, tooling: tooling)
+                                             addGenerationPrompt: true, thinking: thinking, continueFinalAssistant: true)
             // A template may trim the open turn's trailing whitespace; the model then simply starts with it.
             let placed = ChatTemplates.sanitize(prefix).trimmingCharacters(in: .whitespacesAndNewlines)
             guard withPrefix.hasSuffix(placed) || withPrefix.trimmingCharacters(in: .whitespacesAndNewlines).hasSuffix(placed) else {
@@ -903,14 +843,10 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 return
             }
             prompt = withPrefix
-        } else if moodPrefillActive, !tools.isEmpty, thinking == .off {
-            // First position of a tool-enabled pass (spec 4I): the prompt is prefilled as it is; the model's own top choice decides
-            // between a call and the mood tag once it is in (below). Nothing is generated and undone.
-            firstPosition = true
         } else if moodPrefillActive {
             if thinking == .off {
                 let withStub = template.render(rendered + [ChatMessage(role: .assistant, content: Self.moodPrefillStub)],
-                                               addGenerationPrompt: true, thinking: thinking, continueFinalAssistant: true, tooling: tooling)
+                                               addGenerationPrompt: true, thinking: thinking, continueFinalAssistant: true)
                 if withStub.hasSuffix(Self.moodPrefillStub) { prompt = withStub; prefillStub = Self.moodPrefillStub }
                 else { logger.warning("[mood] prefill disabled reason=template") }
             } else {
@@ -919,7 +855,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
         let addSpecial = template.addSpecial(forRendered: prompt)
         lastPrompt = prompt
-        let hints = ctx.supportsPrefixReuse || !prefixReuseEnabled ? PrefixHints() : Self.prefixHints(template: template, rendered: rendered, thinking: thinking, tooling: tooling)
+        let hints = ctx.supportsPrefixReuse || !prefixReuseEnabled ? PrefixHints() : Self.prefixHints(template: template, rendered: rendered, thinking: thinking)
         if fit.droppedTurns > 0 || fit.personaTruncated || fit.newestTurnTruncated || fit.suffixTruncated {
             logger.warning("[llm.prefill] truncated dropped_turns=\(fit.droppedTurns) persona_truncated=\(fit.personaTruncated) newest_truncated=\(fit.newestTurnTruncated) suffix_truncated=\(fit.suffixTruncated) tokens=\(fit.tokens) n_ctx=\(ctx.contextSize)")
         }
@@ -941,15 +877,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         do {
             // The context clears the KV, seeds a fresh sampler and re-arms the abort flag for this turn.
             // The context cap covers the answer AND the reasoning allowance; `budget` enforces each part.
-            await ctx.setThreadOverride(threadOverride ?? (speechYield != nil ? Self.speechThreadCap(for: ctx.loadReport) : nil))
-            // First position of a tool-enabled pass: the mood stub is prefilled in the same batch and the model's top choice is read at
-            // the last prompt token, before it, so a turn that makes no call pays nothing extra (the compact format, whose call and
-            // stub share a first character, decides in two steps instead).
-            let mergedStub: String? = (firstPosition && format.map { NativeToolCalling.sharedHead($0.callOpener, Self.moodPrefillStub).isEmpty } == true) ? Self.moodPrefillStub : nil
-            func prefill(_ stub: String?) async throws -> PrefillStats {
-                try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints, images: promptImages, stub: stub, opener: mergedStub != nil ? format?.callOpener : nil)
-            }
-            var stats = try await prefill(mergedStub)
+            await ctx.setThreadOverride(speechYield != nil ? Self.speechThreadCap(for: ctx.loadReport) : nil)
+            let stats = try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints, images: promptImages)
             lastPrefix = stats
             turnPrefix = stats
             if prefillOnly, !stats.cancelled {
@@ -959,71 +888,23 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 if seq == turnSeq { isGenerating = false }
                 return
             }
-            if decideOnly, !stats.cancelled {
-                // Harness (`tool_decide`): the first-position decision of this prompt and nothing else.
-                var report = ToolPassReport()
-                if let format, !tools.isEmpty { _ = await decideFirstPosition(ctx: ctx, id: stats.id, format: format, merged: mergedStub != nil, report: &report) }
-                lastToolPass = report
-                await ctx.endGeneration(id: stats.id)
-                if seq == turnSeq { isGenerating = false }
-                return
-            }
             if !stats.cancelled {
                 // The prefilled stub is part of the reply as far as the consumer is concerned: the parser sees
                 // `[mood:` + what the model continues with.
                 if let stub = prefillStub { continuation.yield(.token(stub)); response += stub }
-                // Tools (V04d): the pass's parser, the lazy call grammar, and the first-position decision.
-                var toolPass: NativeToolPass?
-                var report = ToolPassReport()
-                if let format, !tools.isEmpty {
-                    toolPass = NativeToolPass(format: format, tools: tools, thinking: thinking)
-                    report.format = format.id
-                }
-                var firstDecision: (isCall: Bool, head: String, reprefill: Bool)?
-                var abandoned = false   // the re-prefill after a call was cancelled: nothing more is generated, the turn ends below as any cancelled one
-                // Without the stub in the prefill (the compact format), the grammar is armed first so the text written for the decision reaches it.
-                func armGrammar() async {
-                    guard let format, !tools.isEmpty else { return }
-                    let spec = await Task.detached { NativeToolCalling.grammarSpec(format: format, tools: tools) }.value
-                    if let spec { report.grammarArmed = await ctx.armToolGrammar(id: stats.id, spec) }
-                    await ctx.setSpecialRender(NativeToolCalling.specialTexts(format))   // the opener must reach the parser even when no grammar armed
-                }
-                if mergedStub == nil { await armGrammar() }
-                if firstPosition, let format {
-                    let d = await decideFirstPosition(ctx: ctx, id: stats.id, format: format, merged: mergedStub != nil, report: &report)
-                    firstDecision = d
-                    if d.reprefill {
-                        // A call: the stub is not part of this reply. Restore the checkpoint before it (the same mechanism a turn uses for
-                        // its prefix) and prefill the rest of the prompt; the opener is then the model's own top choice.
-                        stats = try await prefill(nil)
-                        turnPrefix = stats; lastPrefix = stats
-                        if stats.cancelled { abandoned = true } else { _ = await ctx.topChoice(id: stats.id, force: true) }
-                    }
-                }
-                if mergedStub != nil, !abandoned { await armGrammar() }
                 var decoder = Utf8StreamDecoder()
                 var pipe = OutputPipeline(stops: stops, startInsideThink: ThinkFilter.promptEndsInsideThink(prompt))
-                /// Decoder text -> stop matcher -> think filter -> tool parser -> consumer. Returns true when a stop string hit.
+                /// Decoder text -> stop matcher -> think filter -> consumer. Returns true when a stop string hit.
                 func emit(_ raw: String, flush: Bool = false) -> Bool {
-                    var out = pipe.feed(raw, flush: flush)
-                    if toolPass != nil { out = toolPass!.feed(out) }
-                    if flush, toolPass != nil { out += toolPass!.finish() }
+                    let out = pipe.feed(raw, flush: flush)
                     if !out.isEmpty {
                         if ttftMs == nil { ttftMs = (CFAbsoluteTimeGetCurrent() - turnStart) * 1000 }
                         continuation.yield(.token(out)); response += out
                     }
                     return pipe.stopped
                 }
-                if let d = firstDecision {
-                    if d.isCall {
-                        // The model opens a call: any text both openers share (the compact format's `[`) belongs to the call.
-                        if !d.head.isEmpty { _ = emit(d.head) }
-                    } else if !d.head.isEmpty {
-                        continuation.yield(.token(d.head)); response += d.head
-                    }
-                }
                 var yielded = 0.0
-                while !Task.isCancelled, seq == turnSeq, !abandoned {
+                while !Task.isCancelled, seq == turnSeq {
                     if let speechYield { yielded += await speechYield() }
                     guard !Task.isCancelled, seq == turnSeq else { break }
                     guard let token = await ctx.completionLoop(id: stats.id) else { break }
@@ -1061,18 +942,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                     if !stoppedByStopWord { _ = emit(decoder.flush(), flush: true) }
                 }
                 thinkTokensUsed = budget.think
-                if let toolPass, !Task.isCancelled, seq == turnSeq {
-                    if stoppedByStopWord { _ = emit("", flush: true) }   // a stop string ended the pass: release what the parser holds
-                    let st = await ctx.toolGrammarState
-                    report.grammarTriggered = st.triggered
-                    report.calls = toolPass.calls.count
-                    lastToolPass = report
-                    logger.info("[tool] pass format=\(report.format) first=\(report.firstTop.map { "\($0.debugDescription) call=\(report.firstWasCall == true)" } ?? "-") grammar=\(report.grammarArmed ? (st.triggered ? "triggered" : "armed") : "off") calls=\(toolPass.calls.count) dropped_after_call=\(toolPass.droppedAfterCall)")
-                    if !toolPass.calls.isEmpty {
-                        lastToolCallText = toolPass.rawCallText
-                        continuation.yield(.toolCalls(toolPass.calls))
-                    }
-                }
                 if seq == turnSeq {
                     lastThinkStripped = pipe.think.strippedChars
                     logger.info("[think] stripped chars=\(pipe.think.strippedChars) blocks=\(pipe.think.blocks)")
@@ -1110,73 +979,16 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
     }
 
-    /// What the model would do first on `messages` with `tools` on offer: write a call or the mood tag. Nothing is generated.
-    func decideFirstPosition(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec]) async -> ToolPassReport? {
-        lastToolPass = nil
-        let s = startStream(messages: messages, params: params, tools: tools, prefix: nil, prefillOnly: false, decideOnly: true)
-        do { for try await _ in s {} } catch { return nil }
-        return lastToolPass
-    }
-
-    /// The first position of a tool-enabled reply (spec 4I): a call when the model's own probability of the call opener reaches the
-    /// threshold (`NativeToolCalling.isCall`; the compact format, whose opener shares `[` with the stub, decides by its two-step top
-    /// choice). A call returns `reprefill` (the stub prefilled with the prompt is dropped by prefilling again) and the opener is
-    /// forced; otherwise `head` is the stub already in the context, or text written for it. Nothing the model generated is undone.
-    private func decideFirstPosition(ctx: LlamaContext, id: UInt64, format: any ToolFormat, merged: Bool = false,
-                                     report: inout ToolPassReport) async -> (isCall: Bool, head: String, reprefill: Bool) {
-        let stub = Self.moodPrefillStub, opener = format.callOpener
-        let t0 = CFAbsoluteTimeGetCurrent()
-        defer { logger.info("[tool] first position decided ms=\(String(format: "%.0f", (CFAbsoluteTimeGetCurrent() - t0) * 1000))") }
-        guard let first = await ctx.topChoice(id: id) else { return (false, merged ? stub : "", false) }   // merged: the stub is in the context
-        report.firstTop = first.piece
-        report.pOpener = first.pOpener
-        if merged {
-            // The stub is already in the context (prefilled with the prompt); only a call has to undo it.
-            let call = NativeToolCalling.isCall(p: first.pOpener, piece: first.piece, opener: opener, stub: stub)
-            report.firstWasCall = call
-            logTop(report)
-            return call ? (true, "", true) : (false, stub, false)
-        }
-        let shared = NativeToolCalling.sharedHead(opener, stub)
-        var head = ""
-        var rest = opener
-        if !shared.isEmpty, NativeToolCalling.startsCall(first.piece, opener: shared) {
-            // The first token cannot tell the call from the mood tag (`[`): write what they share, then ask again.
-            guard await ctx.injectText(id: id, shared) > 0 else { return (false, "", false) }
-            head = shared
-            rest = String(opener.dropFirst(shared.count))
-            guard let second = await ctx.topChoice(id: id) else { return (false, head, false) }
-            report.firstTop = first.piece + second.piece
-            if NativeToolCalling.startsCall(second.piece, opener: rest) {
-                _ = await ctx.topChoice(id: id, force: true, forceOpener: false)   // the second step of the compact format: its own top choice
-                report.firstWasCall = true; logTop(report); return (true, head, false)
-            }
-        } else if NativeToolCalling.isCall(p: first.pOpener, piece: first.piece, opener: opener, stub: stub) {
-            _ = await ctx.topChoice(id: id, force: true)   // the model writes the call: the opener, not a sample
-            report.firstWasCall = true; logTop(report); return (true, "", false)
-        }
-        let remaining = String(stub.dropFirst(head.count))
-        if await ctx.injectText(id: id, remaining) > 0 { head += remaining }
-        else { logger.warning("[mood] first-position stub not placed (no room)") }
-        report.firstWasCall = false
-        logTop(report)
-        return (false, head, false)
-    }
-
-    private func logTop(_ r: ToolPassReport) {
-        logger.info("[tool] first position top=\((r.firstTop ?? "").debugDescription) p_opener=\(r.pOpener.map { String(format: "%.4f", $0) } ?? "-") call=\(r.firstWasCall == true)")
-    }
-
     /// Rendered-text boundaries for the checkpoints (A07): everything before the FIRST user turn's content
     /// (persona + mood instruction = the system checkpoint) and before the LAST user turn's content (the
     /// clean-history checkpoint). Found by rendering with a marker in place of that user message, so the text is
     /// exactly what the real prompt contains. `LlamaContext` verifies each is a token-prefix of the prompt.
-    nonisolated static func prefixHints(template: ChatTemplate, rendered: [ChatMessage], thinking: ThinkingMode, tooling: ToolPrompt? = nil) -> PrefixHints {
+    nonisolated static func prefixHints(template: ChatTemplate, rendered: [ChatMessage], thinking: ThinkingMode) -> PrefixHints {
         let marker = "\u{E000}VLPREFIXMARK\u{E000}"
         func boundary(upTo i: Int) -> String? {
             var m = Array(rendered[0...i])
             m[i].content = marker
-            let text = template.render(m, addGenerationPrompt: false, thinking: thinking, tooling: tooling)
+            let text = template.render(m, addGenerationPrompt: false, thinking: thinking)
             guard let r = text.range(of: marker) else { return nil }
             return String(text[..<r.lowerBound])
         }

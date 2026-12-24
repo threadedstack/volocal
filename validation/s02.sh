@@ -61,7 +61,7 @@ c 01-open open_settings '{"tab":"brain"}'
 st 01-state
 ck "$EV/01-state.json" "r['ui']['settingsTab']=='brain' and r['ui']['brain']['page']=='main' and r['settings']['llm']['mode']=='localOnly'" "Brain tab open on its main page, mode Local only by default"
 tree 01-tree
-ck "$EV/01-tree.json" 'all(any(e["id"]==i for e in r) for i in ["brain.mode.localOnly","brain.mode.remotePreferred","brain.mode.remoteOnly","brain.models.open","brain.nctx.1024","brain.nctx.2048","brain.nctx.4096","brain.sampling.temperature","brain.sampling.reset","brain.template.auto","brain.template.gemma","brain.thinking","brain.template.preview"])' "ui_tree lists the Brain controls (every section is on screen)"
+ck "$EV/01-tree.json" 'all(any(e["id"]==i for e in r) for i in ["brain.mode.localOnly","brain.mode.remotePreferred","brain.mode.remoteOnly","brain.models.open","brain.nctx.value","brain.nctx.apply","brain.nctx.reset","brain.sampling.temperature","brain.sampling.reset","brain.template.auto","brain.template.gemma","brain.thinking","brain.template.preview"])' "ui_tree lists the Brain controls (every section is on screen)"
 ck "$EV/01-state.json" "r['ui']['brain']['fit'] is not None and r['ui']['brain']['activeModel']=='$DEFAULT'" "active model row with a fit verdict"
 shot S02-brain
 
@@ -110,20 +110,25 @@ c 05-reset ui_action '{"id":"brain.sampling.reset"}'
 st 05-state-reset
 ck "$EV/05-state-reset.json" "r['llm']['samplingIsUserSet'] is False and '$DEFAULT' not in r['settings']['samplingByModelID'] and r['llm']['sampling']['topP']!=0.8" "Reset to model defaults restores the model's sampling"
 
-# --- n_ctx and the fit badge
-c 06-ctx-small ui_action '{"id":"brain.nctx.1024"}' 120
+# --- n_ctx override, the fit badge and Reset to automatic
+c 06-ctx-small ui_set_text '{"id":"brain.nctx.value","text":"1024"}'
+c 06-ctx-apply ui_action '{"id":"brain.nctx.apply"}' 120
 c 06-ready wait_ready '{"timeout":120}' 140
-wait_brain 06-state "r['nCtx']==1024 and r['loadState']=='ready'" 60 || echo "FAIL n_ctx 1024 never became ready"
+wait_brain 06-state "r['nCtx']==1024 and r['nCtxUser']==1024 and r['loadState']=='ready'" 60 || echo "FAIL n_ctx 1024 never became ready"
 cp "$EV/06-state.json" "$EV/06-state-1024.json"
-c 06-ctx-default ui_action '{"id":"brain.nctx.2048"}' 120
-wait_brain 06-state "r['nCtx']==2048 and r['loadState']=='ready'" 60 || echo "FAIL n_ctx 2048 never became ready"
-python3 -I - "$EV/06-state-1024.json" "$EV/06-state.json" <<'PY' || fail=1
+c 06-ctx-big ui_set_text '{"id":"brain.nctx.value","text":"8192"}'
+c 06-ctx-apply-big ui_action '{"id":"brain.nctx.apply"}' 120
+wait_brain 06-state "r['nCtx']==8192 and r['nCtxUser']==8192 and r['loadState']=='ready'" 60 || echo "FAIL n_ctx 8192 never became ready"
+cp "$EV/06-state.json" "$EV/06-state-8192.json"
+c 06-ctx-reset ui_action '{"id":"brain.nctx.reset"}' 120
+wait_brain 06-state "r['nCtxUser']==0 and r['nCtx']==r['nCtxAuto'] and r['loadState']=='ready'" 90 || echo "FAIL Reset to automatic never restored the automatic n_ctx"
+python3 -I - "$EV/06-state-1024.json" "$EV/06-state-8192.json" "$EV/06-state.json" <<'PY' || fail=1
 import json,sys
-a=json.load(open(sys.argv[1])); b=json.load(open(sys.argv[2]))
-a=a.get("result",a); b=b.get("result",b)
+a,b,r=[json.load(open(p)) for p in sys.argv[1:4]]
+a=a.get("result",a); b=b.get("result",b); r=r.get("result",r)
 fa=a["ui"]["brain"]["fit"]; fb=b["ui"]["brain"]["fit"]
-ok=a["llm"]["contextParams"]["nCtx"]==1024 and fa["needMB"]<fb["needMB"] and a["settings"]["ctxByModelID"]
-print(("PASS " if ok else "FAIL ")+"n_ctx 1024 reloads the model with a smaller fit estimate (%s MB -> %s MB at 2048)" % (fa["needMB"], fb["needMB"])); sys.exit(0 if ok else 1)
+ok=a["llm"]["contextParams"]["nCtx"]==1024 and fa["needMB"]<fb["needMB"] and a["settings"]["ctxByModelID"] and r["ui"]["brain"]["nCtx"]==r["ui"]["brain"]["nCtxAuto"] and r["ui"]["brain"]["nCtxUser"]==0
+print(("PASS " if ok else "FAIL ")+"n_ctx override 1024 -> 8192 grows the fit estimate (%s MB -> %s MB), persisted per model, and Reset to automatic restores the automatic size (%s)" % (fa["needMB"], fb["needMB"], r["ui"]["brain"]["nCtx"])); sys.exit(0 if ok else 1)
 PY
 
 # --- model manager

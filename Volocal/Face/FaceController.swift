@@ -54,8 +54,6 @@ final class FaceController: ObservableObject {
 
     var clock: FaceClock
     var extrasOff = false
-    /// False for a preview controller (the gallery's): it must not flip the global thermal governor's sleepy flag.
-    var drivesGovernor = true
     /// Seconds idle before the face falls asleep; 0 = never.
     var sleepAfter: Double = 120 {
         didSet {
@@ -143,7 +141,6 @@ final class FaceController: ObservableObject {
         dirty = true
         if changed, newMood == .surprised || newMood == .amazed || newMood == .scared { trigger(.doubleTake, at: now) }
         noteActivity(now)
-        updateGovernor()
     }
 
     /// The pipeline's state changed. The mood relaxes a few seconds after the assistant stops speaking.
@@ -206,13 +203,8 @@ final class FaceController: ObservableObject {
         phaseSince = now
         if p == .sleepy { sleepStart = now }
         dirty = true
-        updateGovernor()
     }
 
-    private func updateGovernor() {
-        // X04/F05: only the asleep face throttles; the sleepy MOOD in conversation does not (the loading view sets it explicitly).
-        if drivesGovernor { ThermalGovernor.shared.faceSleepy = (phase == .sleepy) }
-    }
 
     private func startBlink(_ now: Double, dur: Double) {
         blinkStart = now

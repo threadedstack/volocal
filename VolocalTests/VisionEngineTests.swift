@@ -239,10 +239,4 @@ final class VisionEngineTests: XCTestCase {
         let text = LocalLlamaProvider.prefixHints(template: ChatTemplates.qwen3, rendered: [msgs[0], ChatMessage(role: .user, content: "hi")], thinking: .off)
         XCTAssertNil(text.historyText, "text-only first turn: unchanged")
     }
-
-    func testContinuousVisionContextIsAStep() {
-        XCTAssertEqual(ContextInitParams.nCtx(forVisionContinuous: false), 2048)
-        XCTAssertEqual(ContextInitParams.nCtx(forVisionContinuous: true), 4096)
-        XCTAssertTrue(ContextInitParams.nCtxSteps.contains(ContextInitParams.nCtx(forVisionContinuous: true)))
-    }
 }

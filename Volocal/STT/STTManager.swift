@@ -76,9 +76,6 @@ final class STTManager: ObservableObject {
     /// after the EOU, before the next buffer, never by a free-floating MainActor `Task`.
     private let resetControl = ASRResetControl()
 
-    /// X04: energy-VAD gate control (shared flag from the ThermalGovernor) and the duty-cycle statistics.
-    let vad = VADGateControl(flag: ThermalGovernor.shared.vadGateFlag, aecFlag: ThermalGovernor.shared.aecActiveFlag)
-
     /// Chunks (85 ms each) the audio stream keeps when the ASR lags: ~2.7 s. Barge-in speech must never be the audio
     /// that gets discarded while the LLM and the synthesiser load the phone; 8 (680 ms) was too short for that.
     static let streamCapacity = 32
@@ -197,19 +194,13 @@ final class STTManager: ObservableObject {
 
         let adapter = EouAsrAdapter(manager: asrManager!)
         let control = resetControl
-        let vadControl = vad
-        let arming = silenceArming
         processingTask = Task(priority: .userInitiated) { [weak self] in
             await ASRLoop.run(
                 stream: stream, asr: adapter, control: control,
                 onReset: { lag in logger.info("[stt] reset applied lag_ms=\(String(format: "%.1f", lag))") },
                 onError: { err in
                     Task { @MainActor in self?.error = "STT error: \(err.localizedDescription)" }
-                },
-                vad: vadControl,
-                // While the assistant speaks (and through the echo tail) the recogniser runs continuously: the user's
-                // interrupting words must not be what opens a closed gate and cold-resets the ASR.
-                holdOpen: { arming.playbackHoldsGate() }
+                }
             )
         }
 

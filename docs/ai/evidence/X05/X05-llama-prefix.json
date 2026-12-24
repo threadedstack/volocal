@@ -7,7 +7,7 @@
   "fullPrefill": {
    "arch": "llama",
    "checkpointMB": 0,
-   "footprintMB": 337,
+   "footprintMB": 2145.5,
    "recurrent": false,
    "reuse": false,
    "snapshots": 0,
@@ -17,43 +17,43 @@
      "coolWaitS": 0,
      "historyKept": 1,
      "mode": "full",
-     "prefillMs": 6.994708,
+     "prefillMs": 9.128458,
      "prompt": "Hi, my name is Sam. Say hello in one sentence.",
      "reason": "eog",
      "reply": "[mood: warm] I say hello in a friendly, cheerful tone, \"Hello Sam, it's nice to meet you.\"",
      "reused": 0,
-     "thermal": 2,
-     "thermalLabel": "serious",
+     "thermal": 3,
+     "thermalLabel": "critical",
      "total": 242,
-     "ttftMs": 672.0649003982544
+     "ttftMs": 576.1270523071289
     },
     {
      "coolWaitS": 0,
      "historyKept": 3,
      "mode": "full",
-     "prefillMs": 4066.394167,
+     "prefillMs": 700.095917,
      "prompt": "What is a good name for a pet goldfish?",
      "reason": "max",
      "reply": "[mood: shy] I think a fitting name for a pet goldfish could be Finley, a simple yet elegant name that suits",
      "reused": 0,
-     "thermal": 2,
-     "thermalLabel": "serious",
+     "thermal": 3,
+     "thermalLabel": "critical",
      "total": 289,
-     "ttftMs": 4988.984942436218
+     "ttftMs": 951.2180089950562
     },
     {
      "coolWaitS": 0,
      "historyKept": 5,
      "mode": "full",
-     "prefillMs": 970.795458,
+     "prefillMs": 5115.615458,
      "prompt": "Tell me one fun fact about the moon.",
      "reason": "max",
      "reply": "[mood: excited] The moon is actually moving away from Earth at a rate of about 1.5 inches per year, which",
      "reused": 0,
-     "thermal": 2,
-     "thermalLabel": "serious",
+     "thermal": 3,
+     "thermalLabel": "critical",
      "total": 335,
-     "ttftMs": 1350.4350185394287
+     "ttftMs": 5815.456032752991
     }
    ]
   },
@@ -65,7 +65,7 @@
   "withReuse": {
    "arch": "llama",
    "checkpointMB": 0,
-   "footprintMB": 336.7,
+   "footprintMB": 2142.9,
    "recurrent": false,
    "reuse": true,
    "snapshots": 0,
@@ -75,43 +75,43 @@
      "coolWaitS": 0,
      "historyKept": 1,
      "mode": "full",
-     "prefillMs": 6.030834,
+     "prefillMs": 7.05575,
      "prompt": "Hi, my name is Sam. Say hello in one sentence.",
      "reason": "eog",
      "reply": "[mood: warm] I say hello in a friendly, cheerful tone, \"Hello Sam, it's nice to meet you.\"",
      "reused": 0,
-     "thermal": 2,
-     "thermalLabel": "serious",
+     "thermal": 3,
+     "thermalLabel": "critical",
      "total": 242,
-     "ttftMs": 489.86196517944336
+     "ttftMs": 497.51102924346924
     },
     {
      "coolWaitS": 0,
      "historyKept": 3,
      "mode": "seq_rm",
-     "prefillMs": 6.50375,
+     "prefillMs": 6.953041,
      "prompt": "What is a good name for a pet goldfish?",
      "reason": "max",
      "reply": "[mood: shy] I think a fitting name for a pet goldfish could be Finley, a simple yet elegant name that suits",
      "reused": 265,
-     "thermal": 2,
-     "thermalLabel": "serious",
+     "thermal": 3,
+     "thermalLabel": "critical",
      "total": 289,
-     "ttftMs": 114.4939661026001
+     "ttftMs": 103.89506816864014
     },
     {
      "coolWaitS": 0,
      "historyKept": 5,
      "mode": "seq_rm",
-     "prefillMs": 8.454667,
+     "prefillMs": 5.668375,
      "prompt": "Tell me one fun fact about the moon.",
      "reason": "max",
      "reply": "[mood: excited] The moon is actually moving away from Earth at a rate of about 1.5 inches per year, which",
      "reused": 313,
-     "thermal": 2,
-     "thermalLabel": "serious",
+     "thermal": 3,
+     "thermalLabel": "critical",
      "total": 335,
-     "ttftMs": 117.15400218963623
+     "ttftMs": 107.15997219085693
     }
    ]
   }

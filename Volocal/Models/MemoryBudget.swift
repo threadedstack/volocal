@@ -18,6 +18,9 @@ enum MemoryBudget {
     static func footprint() -> UInt64 { footprintProvider() }
     static func available() -> UInt64 { availableProvider() }
 
+    /// The app's real limit, taken once at launch before any model loads: `phys_footprint` plus `os_proc_available_memory()`.
+    static let launchLimit: UInt64 = ceiling()
+
     /// Jetsam ceiling for this process right now: what we hold plus what the OS will still give us.
     static func ceiling() -> UInt64 { ceiling(footprint: footprint(), available: available()) }
 
@@ -165,6 +168,9 @@ enum MemoryBudget {
     /// Bytes held by the loaded LLM's prefix checkpoints (A07; heap, so they count toward phys_footprint). Updated after
     /// each turn, zeroed on unload and on a memory warning (D05).
     nonisolated(unsafe) static var llmCheckpointBytes: UInt64 = 0
+    /// The loaded vision projector's footprint growth (0 when none is loaded): the context plan counts the projector itself, so it is
+    /// taken out of what else is resident.
+    nonisolated(unsafe) static var visionBytes: UInt64 = 0
 
     /// Decision 5(g): the boot peak must stay at or below this fraction of the ceiling.
     static let bootPeakLimitFraction = 0.85

@@ -24,7 +24,6 @@ struct ModelLoadingView: View {
         .statusBarHidden(true)
         .onAppear {
             FaceController.shared.apply(mood: .sleepy, intensity: 3)
-            ThermalGovernor.shared.faceSleepy = true   // X04: the asleep (loading) face draws at the 15 fps ceiling; the sleepy MOOD in conversation does not
         }
     }
 

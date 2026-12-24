@@ -58,8 +58,7 @@ final class ModelSwapTests: XCTestCase {
         fits = ["big.gguf": .wontFit]
         selector = ModelSelector(settings: { [unowned self] in settings },
                                  resolve: { [unowned self] in resolution($0) },
-                                 fit: { [unowned self] r, _, _ in fits[(r.path.map { ($0 as NSString).lastPathComponent }) ?? r.id] ?? .fits },
-                                 nCtx: { _ in 2048 })
+                                 fit: { [unowned self] r, _ in fits[(r.path.map { ($0 as NSString).lastPathComponent }) ?? r.id] ?? .fits })
         selector.host = host
         host.active = "a.gguf"; host.size = 1000; host.resident = 1
         settings.activeModelID = "a.gguf"
@@ -188,7 +187,7 @@ final class ModelSwapTests: XCTestCase {
         let (d, marked) = boot(active: "b.gguf", stale: LoadingSentinel(modelID: "b.gguf", staleLaunches: 5))
         XCTAssertEqual(d.file, "b.gguf")
         XCTAssertTrue(marked.isEmpty)
-        XCTAssertTrue(d.notice?.contains("smaller context") == true)
+        XCTAssertTrue(d.notice?.contains("loading it again") == true)
     }
 
     func testUntrustedModelIsTriedOnceMoreThenMarkedBadAndReplacedByTheLastGoodOne() {

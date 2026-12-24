@@ -28,7 +28,7 @@ work of the other session.
 
 | Fact | Value | Source |
 |---|---|---|
-| Context steps | 1024 / 2048 / 4096, default 2048, per model | `ContextInitParams.swift:16,47` |
+| Context size | automatic per model (trained length or what fits), user override per model | `ContextSizing.swift`, `ContextInitParams.swift` |
 | History the local model sees | last 6 turns or 600 tokens, fixed at every step | `LLMBackend.swift:51` |
 | History kept in RAM | 80 entries, oldest dropped | `VoicePipeline.swift:67,943` |
 | History the remote model sees | everything in RAM, no token bound | `RemoteOpenAIProvider.swift:148` |
@@ -139,8 +139,8 @@ The table is without a tool block; C03 re-derives it with the tools that are on 
   (4.8). Notes refer to turns by their timeline id, never by index.
 - **Recalled snippets** (4.10) count against the memory room: what the memory block and the recall block of the
   newest message use together never exceeds M.
-- **An 8192 step is added**, capped at the model's trained length, with the fit check. The memory-pressure cap steps
-  8192 → 4096 → 2048 → 1024 as today's does. Continuous vision keeps its `max(chosen, 4096)` rule.
+- **The context size is the model's own**: automatic (the trained length or what fits in memory), or the user's value up to
+  the trained length, with the fit check as a warning.
 - **Remote path:** bounded by the same budget with its own window `W_remote`: detected from the server where it reports
   one (llama.cpp `/props`, Ollama `/api/show`, LM Studio model info), otherwise a per-endpoint setting with default
   8192 (choices 4096 / 8192 / 16384 / 32768). Tokens are counted with the local tokenizer when a model is loaded,
@@ -358,7 +358,7 @@ summaries. While the reply is still playing, 2 to 5 run and prewarm follows when
 - After a confirmed barge-in nothing starts until the interrupting words are recognised (their first partial, or the
   turn), for at most 3 s: playback has stopped by then, and without this the job would run again under the user's voice.
 - Stopped work keeps its progress. Reset and model/persona/context changes discard it.
-- **Low Power Mode** (new observer next to `ThermalGovernor`): the running job pauses
+- **Low Power Mode** (a new observer): the running job pauses
   at its next boundary and nothing new starts. The bounded read keeps every turn inside the window.
 - **Memory warning:** side sequence, job progress, checkpoints and the embedding model are dropped; everything in
   the timeline store stays. If the cap lowers the context size, the model reloads, the budget is recomputed and the next turn uses the
@@ -392,7 +392,7 @@ demoted. Other steps stay selectable with a badge saying why (memory, slower fir
 
 ### 4.7 Settings (Brain tab, stored per model)
 
-- **Context window:** 1024 / 2048 / 4096 / 8192 with the memory badge and the first-reply badge.
+- **Context window:** automatic per model, or the user's value up to the trained length, with the memory badge and the first-reply badge.
 - **Auto-compact:** on / off (default on). Off = the prompt carries no memory block and the oldest turns simply
   leave the window; the timeline's notes and summaries are still written (4.3).
 - **Compact when recent history is … full:** 60 / 75 / 90% (default 75).
@@ -593,7 +593,7 @@ model's pass and run time separately.
 - **Files:** new `Memory/TimelineSearch.swift` (query builder, BM25 branch, vector scan, fusion, neighbours),
   `Memory/MemoryEmbedder.swift` (embedding context, pooling, normalisation, load and free),
   `Memory/EmbedderModel.swift` (download spec, state), `Pipeline/IdleWork.swift` (the scheduler of 4.5 with the
-  embedding job) and the Low Power Mode observer next to `ThermalGovernor`; changed `VoicePipeline` (break and stop
+  embedding job) and the Low Power Mode observer; changed `VoicePipeline` (break and stop
   signals), `LlamaContext` (backend refcount shared with the
   embedder), `LocalModelStore` (the embedding file is not a chat model), `MemoryEstimator`/`ModelResolver` (its
   memory in the fit check), `UnifiedModelManager` (background download after the core models), Memory tab (search
@@ -645,7 +645,7 @@ model's pass and run time separately.
 
 - **Design:** harness commands plus the engine probe code they need (second sequence, swaps, trim, prewarm boundary),
   which C02 keeps and builds on. `select_model` gains `force`; `ctx_probe` gains `nSeqMax`, `kvUnified`, `swaFull`. A
-  `ctx_matrix` command runs, for one model per invocation and per step (1024 / 2048 / 4096 / 8192):
+  `ctx_matrix` command runs, for one model per invocation and per context size given to it:
   - footprint and fit, with side cells; a step the fit check refuses is recorded as "refused";
   - reading speed at a full window; first token and first audio for a normal turn with reuse at a full window
     (the baseline at 2048 on today's build); the same with a full read;
@@ -693,7 +693,7 @@ model's pass and run time separately.
   compaction step; the memory block is empty until C04), `LocalLlamaProvider` (budget, window step built on the side
   and swapped, both bounded-read cases),
   `VoicePipeline` (remove the 80-entry cap, retention rule), `RemoteOpenAIProvider` + remote settings (window
-  detection, bound), `ContextInitParams` (8192 step, think reserve), `BrainSettingsModel/View` + `SettingsStore` (context step and
+  detection, bound), `ContextInitParams` (think reserve), `BrainSettingsModel/View` + `SettingsStore` (context step and
   compaction trigger; the memory room stays at its 20% default until C04 adds its setting with Auto-compact).
 - **Tests (sim):** window start under the new limit; tail size at each trigger setting; a 120-entry
   conversation stays complete at 4096 and 8192; image turn counted and protected; fitter cut order; remote request
@@ -793,7 +793,7 @@ model's pass and run time separately.
 3. Notes are written at every break; the prompt itself changes in one large step, built on a side sequence and swapped.
 4. When the full prompt is not ready a turn uses a reduced prompt: at most about one second of extra reading when the
    window is full, and the system block plus about one second after the model state was lost.
-5. 8192 step added; each model defaults to its largest recommended step.
+5. Each model's context size is its own: automatic (the trained length or what fits) or the user's value.
 6. Think reserve becomes min(512, W/4).
 7. Remote gets a context window of its own (auto-detected, default 8192).
 8. Every turn is saved on the phone in one never-ending timeline (SQLite, included in the device backup); raw turns
