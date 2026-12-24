@@ -48,10 +48,9 @@ $D cmd mic_isolate '{"on":true}' >/dev/null
 # --- the projector (V01's download puts it in place; the check pushes it when absent) and the fixtures
 for f in red-circle blue-square; do $D put "VolocalTests/Resources/vision/$f.png" "Documents/harness/vision/$f.png" > /dev/null; done
 if ! $D cmd vision_load "{\"on\":true,\"path\":\"$PROJ_REL\"}" 120 > "$EV/V04-vision.json" 2>&1; then
-  PROJ_REL="models/$MMPROJ"
   [ -f "$MMPROJ_LOCAL" ] || curl -fL --retry 3 -o "$MMPROJ_LOCAL" "https://huggingface.co/bartowski/Qwen_Qwen3.5-2B-GGUF/resolve/main/$MMPROJ"
   [ "$(shasum -a 256 "$MMPROJ_LOCAL" | cut -d' ' -f1)" = "$MMPROJ_SHA" ] || die "projector sha256 mismatch"
-  $D put "$MMPROJ_LOCAL" "Documents/models/$MMPROJ" > /dev/null
+  $D put "$MMPROJ_LOCAL" "Documents/$PROJ_REL" > /dev/null   # under hf/<author>/<repo>/ like a download, never flat
   $D cmd vision_load "{\"on\":true,\"path\":\"$PROJ_REL\"}" 120 > "$EV/V04-vision.json" || die "vision_load"
 fi
 $D cmd tool_debug '{"look":true}' > "$EV/01-debug.json"
