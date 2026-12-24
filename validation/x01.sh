@@ -30,6 +30,7 @@ trap cleanup EXIT
 AIFF=$(scripts/make-utterance.sh "Tell me a short joke" --gap-ms 400) || { echo "FAIL make-utterance"; exit 1; }
 $D deploy > "$EV/deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
 c 00-online wait_ready '{"timeout":300}' 320
+$D cmd set_setting '{"key":"debug.moodPrefill","value":true}' > /dev/null   # the production setting: p01 leaves it off in the persisted settings
 $D push "$AIFF" Documents/x01-joke.aiff >/dev/null
 
 # 1. Cold boot offline, then a full conversation. Nothing may even try the network.
