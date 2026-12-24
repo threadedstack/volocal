@@ -9,6 +9,7 @@ private final class FakeEncoder: FrameEncoder {
     var visionPath: String? = "mmproj.gguf"
     var contextTokens = 4096
     private(set) var encoded: [UUID] = []
+    var visionLoadCount = 1
     private(set) var reloads = 0
     func ensureVisionLoaded() async -> Bool { reloads += 1; isVisionLoaded = true; return true }
     func encodeFrame(_ image: VisionImage) async throws -> (ms: Double, tokens: Int) {

@@ -471,6 +471,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// re-attached); nil after a model swap, a different model's projector is no use.
     private(set) var visionPath: String?
     private(set) var visionDroppedByWarning = false
+    /// Projectors attached so far: a new one has an empty embedding cache.
+    private(set) var visionLoadCount = 0
     var isVisionLoaded: Bool { vision?.isLoaded == true }
     /// The encoded-image cache (harness `frame_stats`).
     var visionCacheStats: (count: Int, bytes: Int)? { vision?.cacheStats }
@@ -485,6 +487,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let v = try await ctx.attachVision(mmprojPath: mmprojPath)
         guard llamaContext === ctx else { v.free(); throw CancellationError() }   // the model was swapped meanwhile
         vision = v
+        visionLoadCount += 1
         visionPath = mmprojPath
         visionDroppedByWarning = false
     }
@@ -1035,6 +1038,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                     if d.reprefill {
                         // A call: the stub is not part of this reply. Restore the checkpoint before it (the same mechanism a turn uses for
                         // its prefix) and prefill the rest of the prompt; the opener is then the model's own top choice.
+                        if !promptImages.isEmpty { _ = await ensureVision() }   // the projector went after the first prefill: this one needs the images again
                         stats = try await prefill(nil)
                         turnPrefix = stats; lastPrefix = stats
                         if stats.cancelled { abandoned = true } else { _ = await ctx.topChoice(id: stats.id, force: true) }
