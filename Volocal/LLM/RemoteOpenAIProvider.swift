@@ -323,6 +323,9 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                             progress: @escaping @Sendable (Int) -> Void,
                             stall: @escaping @Sendable (RemoteStall) -> Void,
                             report: @escaping @Sendable (RemoteTurnStats) async -> Void) async {
+        // On the main actor with no suspension before `session.bytes`: a newer request cancels this task before it invalidates the
+        // session (`cancelActive`), so a cancelled task never creates a task on an invalidated session (URLSession raises).
+        guard !Task.isCancelled else { continuation.finish(); return }
         var stats = RemoteTurnStats()
         let t0 = Date()
         func ms(_ d: Date = Date()) -> Int { Int(d.timeIntervalSince(t0) * 1000) }
