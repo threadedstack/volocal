@@ -1200,9 +1200,7 @@ final class VoicePipeline: ObservableObject {
         guard myRevision == turnRevision, speakingTask == nil, !segmentQueue.isEmpty else { return }
         let seg = segmentQueue.removeFirst()
         guard tracker.segmentStarted(revision: myRevision) else { return }
-        // A roll step still decoding when speech starts is dropped: speech has the SoC.
-        if llmManager.local.warming { llmManager.local.cancelWarm() }
-        llmManager.local.releaseVisionForSpeech()
+        if continuousFrames.active, SettingsStore.shared.llm.mode == .localOnly { llmManager.local.releaseVisionForSpeech() }
         let epoch = speech.playbackEpoch
         speakingTask = Task {
             let alive: @MainActor () -> Bool = { [unowned self] in if Task.isCancelled { return false }; return myRevision == self.turnRevision }

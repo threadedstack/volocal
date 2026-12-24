@@ -76,8 +76,9 @@ final class ContinuousFramesTests: XCTestCase {
         cf.activateForTests()
         cf.received(frame())
         await wait { cf.encodeLoopIdle }
+        XCTAssertTrue(cf.encodeLoopIdle)
         speaking = false
-        try? await Task.sleep(for: .milliseconds(150))
+        await Task.yield()
         XCTAssertTrue(enc.encoded.isEmpty, "the frame that met the speech is gone, not encoded after it")
         XCTAssertEqual(cf.stats.counters.dropped, 1)
         XCTAssertFalse(cf.isEncoding)
