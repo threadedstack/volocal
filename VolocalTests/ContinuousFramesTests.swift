@@ -6,6 +6,7 @@ private final class FakeEncoder: FrameEncoder {
     var isVisionLoaded = true
     var isInactive = false
     var isGenerating = false
+    var isDecoding: Bool { isGenerating }
     var visionPath: String? = "mmproj.gguf"
     var contextTokens = 4096
     private(set) var encoded: [UUID] = []

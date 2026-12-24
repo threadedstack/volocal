@@ -77,16 +77,6 @@ enum HarnessCommandsCamera {
 
         // frame_stats {seconds?: 10}: frames captured / encoded / dropped over the next `seconds` (per second and in total),
         // the encode time p50/p95, and what the last turn carried (frames, image tokens, ttft_ms).
-        // TEMPORARY diagnostic (speech pauses): diag_cam {deliver: false} stops the frame delivery loop (session keeps running);
-        // {convert: false} keeps the loop but converts nothing; {poll: false} makes the encoder queue ignore frames.
-        h.register("diag_cam") { args in
-            let cam = CameraService.shared
-            if (args["deliver"] as? Bool) == false { cam.stopFrames() }
-            if (args["convert"] as? Bool) == false { cam.wantsFrame = { false } }
-            if (args["poll"] as? Bool) == false { cam.onFrame = nil }
-            return ["ok": true]
-        }
-
         h.register("frame_stats") { args in
             let cf = pipeline.continuousFrames
             let seconds = max(1, min(120, (args["seconds"] as? Int) ?? 10))
