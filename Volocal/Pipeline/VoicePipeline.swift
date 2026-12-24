@@ -730,7 +730,7 @@ final class VoicePipeline: ObservableObject {
         llmMode: { SettingsStore.shared.llm.mode },
         // The encoder shares the GPU with synthesis: it stays out for the whole reply (thinking, speaking, until playback has
         // drained), not just while a sentence plays, or its encodes land in the gaps between sentences and make pauses.
-        speechBusy: { [unowned self] in self.tracker.isTurnActive || self.llmShouldYieldToSpeech() },
+        speechBusy: { [unowned self] in self.tracker.isTurnActive || self.llmShouldYieldToSpeech() || self.speech.isSynthesizing || self.sharedAudio.isSpeaking },
         // Frames are still captured while the model decodes, but none is encoded: encode and decode never start together.
         decodeBusy: { [unowned self] in self.llmManager.local.isGenerating || self.llmManager.local.warming })
 
@@ -1200,6 +1200,9 @@ final class VoicePipeline: ObservableObject {
         guard myRevision == turnRevision, speakingTask == nil, !segmentQueue.isEmpty else { return }
         let seg = segmentQueue.removeFirst()
         guard tracker.segmentStarted(revision: myRevision) else { return }
+        // A roll step still decoding when speech starts is dropped: speech has the SoC.
+        if llmManager.local.warming { llmManager.local.cancelWarm() }
+        llmManager.local.releaseVisionForSpeech()
         let epoch = speech.playbackEpoch
         speakingTask = Task {
             let alive: @MainActor () -> Bool = { [unowned self] in if Task.isCancelled { return false }; return myRevision == self.turnRevision }

@@ -520,6 +520,16 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         if let ctx = llamaContext { ctx.cancel(); trackContextWork(Task { await ctx.freeVision() }) }
     }
 
+    /// A reply starts to speak: the projector (~700 MB) is only needed to encode images, and none is encoded or decoded from here until the
+    /// reply is over. Its memory goes now, not after the OS has warned: with it resident the speech models are paged out and every sentence
+    /// pays to bring them back. The next turn with images, or the next frame, reloads it (`ensureVision`).
+    func releaseVisionForSpeech() {
+        guard isVisionLoaded, visionPath != nil, let ctx = llamaContext else { return }
+        vision = nil
+        trackContextWork(Task { await ctx.freeVision() })
+        logger.info("[vision] projector freed while the reply speaks")
+    }
+
     /// A memory warning arrived mid-turn: the projector goes when the turn is over (a turn with images must not
     /// fail because of a warning).
     private var visionDropPending = false
