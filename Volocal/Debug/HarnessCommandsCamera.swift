@@ -72,7 +72,21 @@ enum HarnessCommandsCamera {
             let names = (args["files"] as? [String]) ?? []
             let urls = names.map { $0.hasPrefix("/") ? URL(fileURLWithPath: $0) : visionDir.appendingPathComponent($0) }
             try cam.useFixtureFrames(urls, cycleMs: (args["cycleMs"] as? Int) ?? 0)
+            pipeline.continuousFrames.clearWindow()   // another scene: the old source's frames are not part of it
             return state()
+        }
+
+        // wait_frames {count?: 1, timeout?: 60}: returns once `count` more frames were encoded (continuous mode), i.e. frames are flowing.
+        h.register("wait_frames") { args in
+            let cf = pipeline.continuousFrames
+            let want = max(1, (args["count"] as? Int) ?? 1)
+            let timeout = Double((args["timeout"] as? Int) ?? 60)
+            let start = cf.stats.counters.encoded, t0 = Date()
+            while cf.stats.counters.encoded - start < want {
+                if Date().timeIntervalSince(t0) > timeout { throw HarnessError("wait_frames: \(cf.stats.counters.encoded - start)/\(want) frames encoded in \(Int(timeout)) s") }
+                try await Task.sleep(for: .milliseconds(100))
+            }
+            return ["encoded": cf.stats.counters.encoded - start, "windowFrames": cf.window.count]
         }
 
         // frame_stats {seconds?: 10}: frames captured / encoded / dropped over the next `seconds` (per second and in total),

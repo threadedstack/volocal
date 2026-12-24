@@ -278,6 +278,8 @@ final class ContinuousFrames {
     }
 
     #if DEBUG
+    /// Harness: the camera's source changed (another scene): the frames of the old one leave the window.
+    func clearWindow() { window.clear(); pending = nil }
     /// Tests: runs as if Settings > Camera were continuous, without a camera.
     func activateForTests() { active = true }
     var encodeLoopIdle: Bool { loop == nil }

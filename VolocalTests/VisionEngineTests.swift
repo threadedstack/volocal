@@ -240,6 +240,16 @@ final class VisionEngineTests: XCTestCase {
         XCTAssertNil(text.historyText, "text-only first turn: unchanged")
     }
 
+    func testSystemCheckpointHintStopsBeforeTheFrameHint() {
+        let sys = ChatMessage(role: .system, content: "S")
+        let frames = [ChatMessage(role: .user, content: "", images: [image(1), image(2)], frameCount: 2)]
+        let plain = [ChatMessage(role: .user, content: "hi")]
+        let a = LocalLlamaProvider.prefixHints(template: ChatTemplates.qwen3, rendered: [sys] + frames, thinking: .off)
+        let b = LocalLlamaProvider.prefixHints(template: ChatTemplates.qwen3, rendered: [sys] + plain, thinking: .off)
+        XCTAssertEqual(a.systemText, b.systemText, "the same system checkpoint with or without frames in the first turn")
+        XCTAssertFalse((a.systemText ?? "").contains("camera frames"))
+    }
+
     func testOnlyCameraFramesAreLabelled() {
         let img = VisionImage(width: 1, height: 1, rgb: Data([1, 2, 3]))
         let one = ChatTemplates.renderable(ChatMessage(role: .user, content: "hi", images: [img], frameCount: 1)).content
