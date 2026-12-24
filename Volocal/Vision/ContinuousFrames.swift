@@ -38,12 +38,16 @@ final class ContinuousFrames {
     private let camera: CameraService
     private let llmMode: () -> LLMMode
     private let speechBusy: () -> Bool
+    /// The model is decoding (a reply, a hedge prefill or a roll step): frames are still captured (newest wins, drops counted), none is encoded.
+    private let decodeBusy: () -> Bool
 
     private(set) var window = FrameWindow()
     private(set) var stats = FrameStats()
     /// What the last turn carried (`frame_stats`).
     private(set) var lastTurn: (frames: Int, tokens: Int)?
     private(set) var active = false
+    /// An encode is running on the GPU: a roll step (decode) does not start meanwhile.
+    private(set) var isEncoding = false
     private(set) var intervalMs = 0
 
     private var pending: VisionImage?
@@ -62,11 +66,12 @@ final class ContinuousFrames {
     private var turnOpen = false
     private var cancellables = Set<AnyCancellable>()
 
-    init(local: FrameEncoder, camera: CameraService? = nil, llmMode: @escaping () -> LLMMode, speechBusy: @escaping () -> Bool) {
+    init(local: FrameEncoder, camera: CameraService? = nil, llmMode: @escaping () -> LLMMode, speechBusy: @escaping () -> Bool, decodeBusy: @escaping () -> Bool = { false }) {
         self.local = local
         self.camera = camera ?? CameraService.shared
         self.llmMode = llmMode
         self.speechBusy = speechBusy
+        self.decodeBusy = decodeBusy
     }
 
     /// Follows Settings > Camera (mode, interval).
@@ -151,7 +156,7 @@ final class ContinuousFrames {
     }
 
     private var canEncode: Bool {
-        guard foreground, local.isVisionLoaded, !local.isInactive, !speechBusy() else { return false }
+        guard foreground, local.isVisionLoaded, !local.isInactive, !speechBusy(), !decodeBusy() else { return false }
         return true
     }
 
@@ -161,7 +166,9 @@ final class ContinuousFrames {
             guard let image = pending else { break }
             pending = nil
             do {
-                let r = try await local.encodeFrame(image)
+                isEncoding = true
+                let r: (ms: Double, tokens: Int)
+                do { r = try await local.encodeFrame(image); isEncoding = false } catch { isEncoding = false; throw error }
                 stats.encoded(ms: r.ms)
                 if r.tokens > 0 { measuredTokens = r.tokens }
                 window.markEncoded(image.id)

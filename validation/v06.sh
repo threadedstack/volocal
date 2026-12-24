@@ -25,16 +25,24 @@ cleanup() {
 trap cleanup EXIT
 
 push() { $D push "$1" "Documents/harness/vision/$(basename "$1")" >/dev/null || fail "push $1"; }
+# The app's per-launch file log, flushed and pulled; prints its line count / copies the lines after <mark> to the turn's log evidence.
+latest_log() { $D cmd log_flush >/dev/null 2>&1; rm -rf "$ROOT/build/evidence/v06-logs"; $D logpull v06-logs >/dev/null 2>&1; ls "$ROOT"/build/evidence/v06-logs/*.log 2>/dev/null | sort | tail -1; }
+log_lines() { local f; f="$(latest_log)"; [ -n "$f" ] && wc -l < "$f" | tr -d ' ' || echo 0; }
+pull_log() { local f; f="$(latest_log)"; [ -n "$f" ] || fail "$1: no log"; tail -n +"$(( $2 + 1 ))" "$f" > "$EV/$1.log"; [ -s "$EV/$1.log" ] || fail "$1: empty log"; }
 ask() {  # ask <name> <utterance>  -> state + log evidence
   local name="$1" text="$2"
   $D cmd reset_route >/dev/null; $D cmd reset_chat >/dev/null
+  local mark; mark="$(log_lines)"
   local aiff; aiff="$(scripts/make-utterance.sh "$text" --gap-ms 300 --out "build/utterances/v06-$name.aiff")"
   $D push "$aiff" "Documents/$(basename "$aiff")" >/dev/null || fail "push utterance $name"   # inject_audio reads it from the app's Documents
   $D cmd inject_audio "{\"path\":\"$(basename "$aiff")\"}" 90 > "$EV/$name-inject.json" || fail "inject $name"
-  $D cmd wait_turn '{"timeout":120}' 130 > "$EV/$name-turn.json" || fail "$name: turn did not finish"
+  local turn_ok=1
+  $D cmd wait_turn '{"timeout":120}' 130 > "$EV/$name-turn.json" || turn_ok=0
   $D state > "$EV/$name-state.json"
-  $D logs "v06-$name" 200 >/dev/null || true
-  cp "build/evidence/v06-$name.log" "$EV/$name.log" 2>/dev/null || fail "$name: no log"
+  # The log of this turn comes from the app's file log sink (the persistent per-launch file: the OSLog export came back empty after
+  # a slow fallback turn), cut at where it stood before the request, and kept even when the turn failed.
+  pull_log "$name" "$mark"
+  [ $turn_ok = 1 ] || fail "$name: turn did not finish"
 }
 # check <name> <python expr over S (state json), L (log text), T (last assistant text, lowercase)>
 check() {

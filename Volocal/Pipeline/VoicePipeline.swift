@@ -724,7 +724,9 @@ final class VoicePipeline: ObservableObject {
         llmMode: { SettingsStore.shared.llm.mode },
         // The encoder shares the GPU with synthesis: it stays out for the whole reply (thinking, speaking, until playback has
         // drained), not just while a sentence plays, or its encodes land in the gaps between sentences and make pauses.
-        speechBusy: { [unowned self] in self.tracker.isTurnActive || self.llmShouldYieldToSpeech() })
+        speechBusy: { [unowned self] in self.tracker.isTurnActive || self.llmShouldYieldToSpeech() },
+        // Frames are still captured while the model decodes, but none is encoded: encode and decode never start together.
+        decodeBusy: { [unowned self] in self.llmManager.local.isGenerating || self.llmManager.local.warming })
 
     // MARK: Rolling decode (V05)
 
@@ -744,7 +746,7 @@ final class VoicePipeline: ObservableObject {
     /// the state the earlier frames left. The words of the turn, and the newest frame, are all that remain to decode at its end.
     /// The turn never waits for a step: it cancels one in flight (`handleUtterance`) and restores what finished steps left.
     private func rollTick() {
-        guard rollTask == nil, !tracker.isTurnActive, !speech.isSynthesizing, segmentQueue.isEmpty, !sharedAudio.isSpeaking, SettingsStore.shared.llm.mode == .localOnly,
+        guard rollTask == nil, !tracker.isTurnActive, !llmShouldYieldToSpeech(), !continuousFrames.isEncoding, !speech.isSynthesizing, segmentQueue.isEmpty, !sharedAudio.isSpeaking, SettingsStore.shared.llm.mode == .localOnly,
               conversationHistory.last?.role != .user, continuousFrames.active,
               llmManager.local.isVisionLoaded, !llmManager.local.isGenerating, !llmManager.local.warming else { return }
         let key = rollKey

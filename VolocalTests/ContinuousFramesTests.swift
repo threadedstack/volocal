@@ -45,6 +45,28 @@ final class ContinuousFramesTests: XCTestCase {
         XCTAssertEqual(cf.tokensPerFrame, 64 + 2, "the measured tokens of the last encode (+2), not a constant")
     }
 
+    func testNoEncodeWhileTheModelIsBusyAndFramesAreDropped() async {
+        var busy = true
+        let enc = FakeEncoder()
+        let cam = CameraService(observeSystem: false)
+        let cf = ContinuousFrames(local: enc, camera: cam, llmMode: { .localOnly }, speechBusy: { false }, decodeBusy: { busy })
+        cf.activateForTests()
+        var st = CameraSettings(); st.mode = .continuous
+        cf.apply(st)
+        await wait { cam.onFrame != nil }
+        XCTAssertTrue(cam.wantsFrame(), "capture stays on while the model decodes: frames are dropped, not missed")
+        let a = frame(), b = frame()
+        cf.received(a); cf.received(b)
+        try? await Task.sleep(for: .milliseconds(150))
+        XCTAssertTrue(enc.encoded.isEmpty, "no encode while a decode has the GPU")
+        XCTAssertFalse(cf.isEncoding)
+        busy = false
+        await wait { enc.encoded.count == 1 }
+        XCTAssertEqual(enc.encoded, [b.id], "the newest frame wins")
+        XCTAssertEqual(cf.stats.counters.dropped, 1)
+        XCTAssertFalse(cf.isEncoding)
+    }
+
     func testNoEncodeWhileInactive() async {
         let enc = FakeEncoder(); enc.isInactive = true
         let cf = make(enc)
