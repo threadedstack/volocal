@@ -9,6 +9,8 @@ private final class FakeEncoder: FrameEncoder {
     var visionPath: String? = "mmproj.gguf"
     var contextTokens = 4096
     private(set) var encoded: [UUID] = []
+    private(set) var reloads = 0
+    func ensureVisionLoaded() async -> Bool { reloads += 1; isVisionLoaded = true; return true }
     func encodeFrame(_ image: VisionImage) async throws -> (ms: Double, tokens: Int) {
         encoded.append(image.id)
         return (5, 64)
@@ -100,6 +102,16 @@ final class ContinuousFramesTests: XCTestCase {
         await wait { cf.encodeLoopIdle }
         XCTAssertEqual(cf.window.count, 0)
         XCTAssertTrue(enc.encoded.isEmpty)
+    }
+
+    func testAProjectorFreedByAMemoryWarningIsReloadedBeforeTheNextEncode() async {
+        let enc = FakeEncoder(); enc.isVisionLoaded = false
+        let cf = make(enc)
+        let a = frame()
+        cf.received(a)
+        await wait { enc.encoded.count == 1 }
+        XCTAssertEqual(enc.reloads, 1)
+        XCTAssertEqual(enc.encoded, [a.id], "the frame is encoded once the projector is back")
     }
 
     func testNoEncodeWhileInactive() async {

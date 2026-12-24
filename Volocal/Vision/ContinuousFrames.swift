@@ -11,6 +11,8 @@ protocol FrameEncoder: AnyObject {
     /// The app is resigning active / backgrounded: no GPU work.
     var isInactive: Bool { get }
     var visionPath: String? { get }
+    /// Re-attaches the projector when a memory warning freed it (it is remembered); true when it is loaded.
+    func ensureVisionLoaded() async -> Bool
     /// n_ctx of the loaded model (the frames of a turn are limited to what it holds).
     var contextTokens: Int { get }
     /// Encodes `image`; `ms` is the encoder's own time (0 when it was already encoded), `tokens` the image's tokens either way.
@@ -18,6 +20,7 @@ protocol FrameEncoder: AnyObject {
 }
 
 extension LocalLlamaProvider: FrameEncoder {
+    func ensureVisionLoaded() async -> Bool { await ensureVision() }
     func encodeFrame(_ image: VisionImage) async throws -> (ms: Double, tokens: Int) {
         guard let v = vision else { throw VisionError.notLoaded }
         let before = v.encodeCount
@@ -192,7 +195,7 @@ final class ContinuousFrames {
     }
 
     private var canEncode: Bool {
-        guard foreground, local.isVisionLoaded, !local.isInactive, !speechBusy(), !decodeBusy() else { return false }
+        guard foreground, local.isVisionLoaded || local.visionPath != nil, !local.isInactive, !speechBusy(), !decodeBusy() else { return false }
         return true
     }
 
@@ -200,6 +203,13 @@ final class ContinuousFrames {
         while pending != nil || pendingFrame != nil, !Task.isCancelled {
             guard canEncode else { try? await Task.sleep(for: .milliseconds(SpeechPriority.pollMs)); continue }
             isEncoding = true   // the conversion of the frame it takes is part of the encoder's work
+            // A memory warning frees the projector; the encoder needs it back before it takes a frame.
+            if !local.isVisionLoaded, !(await local.ensureVisionLoaded()) {
+                isEncoding = false
+                if pending != nil || pendingFrame != nil { stats.failed() }
+                pending = nil; pendingFrame = nil
+                continue
+            }
             var taken = pending
             pending = nil
             if taken == nil, let frame = pendingFrame {
