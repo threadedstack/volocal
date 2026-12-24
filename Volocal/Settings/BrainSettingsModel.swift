@@ -198,8 +198,7 @@ final class BrainSettingsModel: ObservableObject {
     /// The user's context size for the active model (0 = automatic).
     var userNCtx: Int { settings.contextParams(forModelID: activeFileName)?.nCtx ?? 0 }
     /// What the active model gets when the user sets nothing: min(trained length, what fits in memory).
-    /// While the model is loaded at the automatic size this is the size it really got (the plan is computed once, at load).
-    var autoNCtx: Int { userNCtx == 0 && llm?.isModelLoaded == true ? (llm?.local.contextTokens ?? contextPlan.automatic) : contextPlan.automatic }
+    var autoNCtx: Int { contextPlan.automatic }
     /// The longest context the active model was trained for (0 = the file does not say).
     var trainedNCtx: Int { contextPlan.trained }
 

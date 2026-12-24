@@ -368,7 +368,7 @@ actor LlamaContext {
         let geometry = ModelGeometry.read(path: path)
         let auto = wanted.nCtx > 0 ? 0 : ContextSizing.automatic(
             geometry: geometry, trained: trained, weightsBytes: UInt64(llama_model_size(model)), params: wanted, anchorMB: options.anchorMB,
-            ceilingBytes: MemoryBudget.ceiling(), othersBytes: MemoryBudget.footprint(), reserveBytes: options.reserveBytes)
+            reserveBytes: options.reserveBytes)
         wanted.nCtx = ContextSizing.effective(userValue: wanted.nCtx, automatic: auto, trained: trained)
         logger.info("[llm.local] n_ctx=\(wanted.nCtx) automatic=\(auto) trained=\(trained) reserve_mb=\(MemoryBudget.mb(options.reserveBytes))")
 

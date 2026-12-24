@@ -11,6 +11,7 @@ struct VolocalApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        _ = MemoryBudget.launchLimit   // the limit is read before any model loads
         #if DEBUG
         // `-VolocalOffline 1`: in-process network kill from process start (offline-first proof).
         OfflineGuard.shared.configureFromLaunchArguments()

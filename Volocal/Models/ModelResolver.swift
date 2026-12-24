@@ -59,7 +59,7 @@ enum ModelFit: String, Sendable {
         let geo = r.path.flatMap { ModelGeometry.read(path: $0) } ?? r.entry?.geometry
         let trained = geo?.contextLength ?? 0
         let auto = ContextSizing.automatic(geometry: geo, trained: trained, weightsBytes: r.fileBytes, params: params, anchorMB: r.entry?.measuredLoadMB,
-                                           ceilingBytes: ceiling, othersBytes: others, reserveBytes: projector > 0 ? projector + MemoryEstimator.visionEncoderBufferBytes : 0)
+                                           reserveBytes: projector > 0 ? projector + MemoryEstimator.visionEncoderBufferBytes : 0)
         return (auto, trained, ContextSizing.effective(userValue: params.nCtx, automatic: auto, trained: trained), ceiling, others, projector)
     }
 
