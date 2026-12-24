@@ -39,6 +39,9 @@ c() { local n="$1"; shift; $D cmd "$@" > "$EV/$n.json" 2>&1; }
 
 $D deploy > "$EV/deploy.log" 2>&1 || die "deploy"
 c 00-ready wait_ready '{"timeout":240}' 260
+DEF="$(python3 -I -c "import json;d=json.load(open('Volocal/Resources/model-catalog.json'));print(d['defaultID'].split('/')[-1])")"
+c 00-model select_model "{\"id\":\"$DEF\"}" 240   # the decisions are calibrated for the default Qwen3.5 2B
+c 00-ready2 wait_ready '{"timeout":240}' 260
 ck "$EV/00-ready.json" 'True' "app ready"
 $D cmd mic_isolate '{"on":true}' >/dev/null
 
