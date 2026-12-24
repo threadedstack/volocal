@@ -170,6 +170,7 @@ final class LLMManager: ObservableObject {
     /// `tools` are the tools this pass may call; `renderTools` are the definitions the on-device prompt always carries.
     func streamResponse(messages: [ChatMessage], tools: [ToolSpec] = [], renderTools: [ToolSpec] = []) -> AsyncThrowingStream<LLMEvent, Error> {
         local.promptTools = renderTools
+        if SettingsStore.shared.llm.mode != .localOnly { remote.promptTools = renderTools }
         if backendOverride == nil, SettingsStore.shared.llm.mode == .localOnly { RouteStatus.shared.set(.ok) }
         return backend.streamResponse(messages: messages, params: local.sampling, tools: tools)
     }

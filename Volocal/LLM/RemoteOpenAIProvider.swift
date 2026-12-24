@@ -175,12 +175,23 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
 
     /// The conversation as sent: our composed system prompt (persona + mood instruction) first unless the
     /// caller already supplied one.
-    func wireMessages(_ messages: [ChatMessage]) -> [ChatMessage] {
+    /// `tools`: the tools offered with this request. The system text is composed exactly as the local prompt is for them
+    /// (`PromptComposer.suffix`), so a server renders the same system turn as the on-device model.
+    func wireMessages(_ messages: [ChatMessage], tools: [ToolSpec] = []) -> [ChatMessage] {
         // Result images ride on a user message; then only the newest image set stays.
         let messages = ImageHistory.collapseOlder(Self.format.place(messages))   // only the newest image set is sent as images, same as the local model
         if messages.first?.role == .system { return messages }
-        return [ChatMessage(role: .system, content: systemPrompt())] + messages
+        return [ChatMessage(role: .system, content: PromptComposer.suffix(systemPrompt(), tools: tools.map(\.forLocal)))] + messages
     }
+
+    #if DEBUG
+    /// Harness `last_remote_body`: the JSON of the newest request, as sent.
+    var debugLastRequestBody: Data?
+    #endif
+
+    /// The definitions every request carries, as the on-device prompt does on every pass (the pass that follows a tool result offers no
+    /// call, but the prompt still holds the tools): sent when a request offers none.
+    var promptTools: [ToolSpec] = []
 
     // MARK: Streaming
 
@@ -205,8 +216,11 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                 continuation.finish(throwing: RemoteError.network(error.localizedDescription))
                 return
             }
-            let toolValues = Self.format.templateTools(tools)   // once per request
-            let wired = wireMessages(messages)
+            let promptTools = tools.isEmpty ? self.promptTools : tools
+            // The tool block is the local model's: the same wording and the same JSON, so the server's own template renders what the
+            // on-device template does (`ToolSpec.forLocal`, `openAIFunction`).
+            let toolValues = promptTools.map(\.forLocal).map(\.openAIFunction)   // once per request
+            let wired = wireMessages(messages, tools: promptTools)
             let thinkingOffNow = thinkingOff()
             let timeout = requestTimeout
             let sc = URLSessionConfiguration.ephemeral
@@ -229,6 +243,9 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                     continuation.finish(throwing: RemoteError.badURL("request body"))
                     return
                 }
+                #if DEBUG
+                await MainActor.run { self?.debugLastRequestBody = data }
+                #endif
                 var req = URLRequest(url: url)
                 req.httpMethod = "POST"
                 req.httpBody = data

@@ -583,6 +583,12 @@ enum HarnessCommands {
             }
             return out
         }
+        // last_remote_body: the newest remote chat request exactly as sent (image data URLs shortened).
+        h.register("last_remote_body") { _ in
+            guard let d = pipeline.llmManager.remoteIfBuilt?.debugLastRequestBody, var s = String(data: d, encoding: .utf8) else { throw HarnessError("no remote request yet") }
+            if let re = try? NSRegularExpression(pattern: "data:image/[a-z]+;base64,[A-Za-z0-9+/=]+") { s = re.stringByReplacingMatches(in: s, range: NSRange(s.startIndex..., in: s), withTemplate: "data:image/jpeg;base64,IMG") }
+            return ["body": s]
+        }
         h.register("last_prompt") { _ in ["lastPrompt": pipeline.llmManager.local.lastPrompt] }
         h.register("render_prompt") { args in
             // `preview: true` (S02): the sample conversation of the Brain tab through the template and thinking mode in force now,

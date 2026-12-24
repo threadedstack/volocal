@@ -34,6 +34,20 @@ final class RemoteVisionTests: XCTestCase {
 
     // MARK: Request shape
 
+    func testRemoteCarriesTheSameSystemTextAndToolBlockAsTheLocalPrompt() throws {
+        let look = LookTool().spec
+        let composed = PromptComposer.compose()
+        let p = RemoteOpenAIProvider(config: { RemoteServerConfig() }, systemPrompt: { composed.full })
+        let wired = p.wireMessages([ChatMessage(role: .user, content: "what am I holding?")], tools: [look])
+        XCTAssertEqual(wired[0].content, composed.persona + PromptComposer.suffix(composed.suffix, tools: [look.forLocal]),
+                       "the system text is composed as the local prompt composes it")
+        XCTAssertTrue(wired[0].content.contains("call the look tool first, with no mood tag"))
+        let tool = look.forLocal.openAIFunction
+        let json = OpenAIToolFormat.json(.array([tool]))
+        XCTAssertTrue(json.contains(LookToolText.localDescription), "the local model's tool description")
+        XCTAssertTrue(json.contains(#""required":[]"#), "the empty required list the local tool block has")
+    }
+
     func testWireCollapsesOlderImagesToText() throws {
         let red = try fixture("red-circle"), blue = try fixture("blue-square")
         let msgs = [ChatMessage(role: .user, content: "first", images: [red]),

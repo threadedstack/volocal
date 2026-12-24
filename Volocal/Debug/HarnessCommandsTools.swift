@@ -133,6 +133,24 @@ enum HarnessCommandsTools {
                     "prompt": local.lastPrompt, "ttftMs": local.lastTTFTms, "firstEventMs": ttft, "ms": (CFAbsoluteTimeGetCurrent() - t0) * 1000]
         }
 
+        // remote_pass {text, tools?: [String], maxTokens?: Int}: the same one-pass reply through the remote backend (the request the router
+        // would send), for prompt parity with `tool_pass`; read the request with `last_remote_body`.
+        h.register("remote_pass") { args in
+            guard let text = args["text"] as? String else { throw HarnessError("missing text") }
+            var p = pipeline.llmManager.local.sampling
+            p.maxTokens = (args["maxTokens"] as? Int) ?? 40
+            p.temperature = 0
+            var out = "", calls: [ToolCall] = []
+            for try await e in pipeline.llmManager.remote.streamResponse(messages: [ChatMessage(role: .user, content: text)], params: p, tools: specs(args, pipeline)) {
+                switch e {
+                case .token(let t): out += t
+                case .toolCalls(let c): calls += c
+                default: break
+                }
+            }
+            return ["text": out, "calls": calls.map(callJSON)]
+        }
+
         // set_tool_format {id?}: override the tool format of the loaded model (nil/empty = from its template).
         h.register("set_tool_format") { args in
             pipeline.llmManager.local.toolFormatOverride = (args["id"] as? String) ?? ""
