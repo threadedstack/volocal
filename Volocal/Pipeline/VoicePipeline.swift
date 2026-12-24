@@ -254,7 +254,6 @@ final class VoicePipeline: ObservableObject {
         sttManager.sharedAudio = sharedAudio
         ttsManager.sharedAudio = sharedAudio
         ttsManager.isLLMBusy = { [weak self] in self?.llmManager.local.isGenerating ?? false }
-        llmManager.local.releaseVisionAfterPrefill = { [weak self] in self?.continuousFrames.active == true && SettingsStore.shared.llm.mode == .localOnly }
         llmManager.local.speechYield = { [weak self] in
             guard let self else { return 0 }
             return await SpeechPriority.waitWhileBehind { self.llmShouldYieldToSpeech() }

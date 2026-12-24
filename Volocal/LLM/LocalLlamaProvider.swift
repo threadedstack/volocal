@@ -480,7 +480,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     func loadVision(mmprojPath: String) async throws {
         guard let ctx = llamaContext else { throw VisionError.notLoaded }
         visionDropPending = false   // a stale deferred drop must not free the projector attached now
-        await visionFree?.value
         vision = nil
         let v = try await ctx.attachVision(mmprojPath: mmprojPath)
         guard llamaContext === ctx else { v.free(); throw CancellationError() }   // the model was swapped meanwhile
@@ -518,41 +517,17 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// behind whatever the actor is doing; the queued free holds the context, so the model outlives it.
     private func dropVision() {
         vision = nil
-        if let ctx = llamaContext {
-            ctx.cancel()
-            let free = Task { await ctx.freeVision() }
-            visionFree = free
-            trackContextWork(free)
-        }
-    }
-
-    /// Asked at the end of a turn's prefill: true in continuous mode on the local model. The prefill has taken the turn's images into the
-    /// model's state, and the ~700 MB projector is not needed again until the next frame or image turn; with it resident through the reply
-    /// the speech models were paged out (TTS prefill 900-1600 ms per sentence).
-    var releaseVisionAfterPrefill: (@MainActor () -> Bool)?
-
-    /// Frees the projector once the prefill is done and the decode has not started (the generation owns the actor then: no encode, no
-    /// chunk decode is in flight). A later pass or frame reloads it through `ensureVision`, which waits for this free.
-    private func freeVisionAfterPrefill(_ ctx: LlamaContext) async {
-        guard releaseVisionAfterPrefill?() == true, isVisionLoaded, visionPath != nil else { return }
-        vision = nil
-        let free = Task { await ctx.freeVision() }
-        visionFree = free
-        trackContextWork(free)
-        await free.value
-        logger.info("[vision] projector freed after the prefill")
+        if let ctx = llamaContext { ctx.cancel(); trackContextWork(Task { await ctx.freeVision() }) }
     }
 
     /// A memory warning arrived mid-turn: the projector goes when the turn is over (a turn with images must not
     /// fail because of a warning).
     private var visionDropPending = false
-    /// The last queued projector free: a load waits for it, so a free never lands after the projector it was queued before.
-    private var visionFree: Task<Void, Never>?
     private func applyPendingVisionDrop() {
         guard visionDropPending, !isGenerating else { return }
         visionDropPending = false
         if isVisionLoaded {
-            logger.info("[vision] projector freed after the turn")
+            logger.warning("[vision] memory warning: projector freed after the turn")
             dropVision()
             visionDroppedByWarning = true
         }
@@ -1007,7 +982,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 if seq == turnSeq { isGenerating = false }
                 return
             }
-            if !stats.cancelled { await freeVisionAfterPrefill(ctx) }
             if !stats.cancelled {
                 // The prefilled stub is part of the reply as far as the consumer is concerned: the parser sees
                 // `[mood:` + what the model continues with.
@@ -1035,7 +1009,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                     if d.reprefill {
                         // A call: the stub is not part of this reply. Restore the checkpoint before it (the same mechanism a turn uses for
                         // its prefix) and prefill the rest of the prompt; the opener is then the model's own top choice.
-                        if !promptImages.isEmpty { _ = await ensureVision() }   // the projector went after the first prefill: this one needs the images again
                         stats = try await prefill(nil)
                         turnPrefix = stats; lastPrefix = stats
                         if stats.cancelled { abandoned = true } else { _ = await ctx.topChoice(id: stats.id, force: true) }

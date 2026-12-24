@@ -1,0 +1,7 @@
+Speech while capturing: same session, same story prompt, silences at the player (ms), lane/v05 64a430bb, phone as it was.
+camera off:            [479, 387, 1015, 1570]   TTS rate 0.99
+on request:            [1070, 1121]             TTS rate 1.06   (projector resident the whole reply)
+continuous 1000 ms:    [877, 1219, 543]         TTS rate 1.28
+camera off:            [400, 1836, 715, 1464]   TTS rate 1.24
+continuous 1000 ms:    [710, 958]               TTS rate 1.20
+The camera is not what makes the pauses: camera-off replies pause as long as continuous ones (no stutter inside a sentence, no memory warnings, avail_mb 2300-2470 with the projector loaded); the pauses are the model writing the next sentence (3.35 tok/s in the v05 check run) slower than the speech plays.
