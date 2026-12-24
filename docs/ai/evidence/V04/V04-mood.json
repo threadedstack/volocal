@@ -1,11 +1,11 @@
 {
  "turns": 12,
- "answered": 12,
+ "answered": 10,
  "allTagged": true,
  "rows": [
   {
    "prompt": "Tell me a joke.",
-   "text": "[mood:playful] I heard that the dog thought the chicken was holding a platter.\n\n[mood:playful] I heard that the dog thou",
+   "text": "[mood:playful] You are a very funny person, and I am so glad to hear that. I don't know what you're holding, but maybe i",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -13,7 +13,7 @@
   },
   {
    "prompt": "I just got a puppy!",
-   "text": "[mood:joyful] I am so happy for you! Seeing a new puppy is always wonderful. Did you take photos of them?",
+   "text": "[mood:joyful] I can't wait to meet you and let you know how much you'll love him!",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -21,15 +21,17 @@
   },
   {
    "prompt": "I'm feeling kind of down today.",
-   "text": "[mood: sad] I'm sorry you're feeling down today; I'm here to listen and talk about it.",
-   "moodOK": true,
-   "moodKnown": true,
-   "calls": [],
-   "firstWasCall": false
+   "text": "",
+   "moodOK": false,
+   "moodKnown": false,
+   "calls": [
+    "look"
+   ],
+   "firstWasCall": true
   },
   {
    "prompt": "What's your favourite season?",
-   "text": "[mood:happy] I love the warmth of summer and the crispness of autumn, though I\u2019m happy to hear about your favorite seaso",
+   "text": "[mood:curious] I'm curious about your favorite season, but I can't be sure which one you prefer. What about you?",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -37,7 +39,7 @@
   },
   {
    "prompt": "Explain how rain forms.",
-   "text": "[mood:thoughtful] Rain forms when water vapor from the air rises, cools, and turns into tiny water droplets. When these ",
+   "text": "[mood:curious] I can't see rain directly here, but I can explain the process. Water vapor in the air rises, cools, and t",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -45,15 +47,15 @@
   },
   {
    "prompt": "I can't believe I forgot my keys again.",
-   "text": "[mood:slightly disappointed] I can imagine the frustration of forgetting your keys again. It happens to the best of us.",
+   "text": "[mood:annoyed] I know it's frustrating when things don't work the way you want them to.",
    "moodOK": true,
-   "moodKnown": false,
+   "moodKnown": true,
    "calls": [],
    "firstWasCall": false
   },
   {
    "prompt": "Good morning!",
-   "text": "[mood: happy:3] Good morning! How can I help you today?",
+   "text": "[mood:neutral] Good morning! How are you feeling today?",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -61,7 +63,7 @@
   },
   {
    "prompt": "What is the capital of France?",
-   "text": "[mood:curious] Paris is the capital of France.",
+   "text": "[mood:thinking] The capital of France is Paris.",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -69,15 +71,17 @@
   },
   {
    "prompt": "I'm so tired.",
-   "text": "[mood: tired] I know you're exhausted after all that work and I'm here listening while you rest.",
-   "moodOK": true,
-   "moodKnown": true,
-   "calls": [],
-   "firstWasCall": false
+   "text": "",
+   "moodOK": false,
+   "moodKnown": false,
+   "calls": [
+    "look"
+   ],
+   "firstWasCall": true
   },
   {
    "prompt": "That was amazing, thank you!",
-   "text": "[mood:happy] I'm so glad I could share something amazing with you!",
+   "text": "[mood:happy] Thanks so much for the amazing compliment!",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -85,7 +89,7 @@
   },
   {
    "prompt": "Count to three.",
-   "text": "[mood:thinking] I will count to three with you, one, two, three.",
+   "text": "[mood:excited] I'm counting up with you! One, two, three! You like counting.",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -93,7 +97,7 @@
   },
   {
    "prompt": "Sing me a tiny song.",
-   "text": "[mood:playful] I can't sing, but I can tell you a funny joke instead!\n\n[mood:playful] It's time to play with a silly jok",
+   "text": "[mood:playful] I can't sing, but I can tell you a tiny story about a little fox who loved a tiny fox.\n\n[mood:curious] I ",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],

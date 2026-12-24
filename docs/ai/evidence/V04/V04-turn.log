@@ -1,24 +1,25 @@
 == look turn
-390382489.0 20261223-202950-8bbd INFO [pipeline] [turn] begin rev=1
-390382492.4 20261223-202950-8bbd INFO [tool] [tool] format=qwen35 source=template arch=qwen35
-390382651.2 20261223-202950-8bbd INFO [llm] [tool] first position top="<tool_call>" p_opener=0.5779 call=true
-390382651.3 20261223-202950-8bbd INFO [llm] [tool] first position decided ms=0
-390382792.1 20261223-202950-8bbd INFO [llm] [tool] grammar armed ms=0.0
-390383861.6 20261223-202950-8bbd INFO [llm] [tool] pass format=qwen35 first="<tool_call>" call=true grammar=triggered calls=1 dropped_after_call=0
-390383861.9 20261223-202950-8bbd INFO [pipeline] [tool] calls=look
-390383906.3 20261223-202950-8bbd INFO [tool] [tool] look source=fixture image=D1BEF66E-E722-48FC-9572-1F8D1FEEE9E4 size=512x512
-390383906.7 20261223-202950-8bbd INFO [tool] [tool] look -> ok final=true chars=124 images=1
-390383918.5 20261223-202950-8bbd INFO [llm] [vision] prompt tokens=623+256 positions=639 images=1
-390385134.0 20261223-202950-8bbd INFO [vision] [vision] encode ms=1209 tokens=256 pos=16 footprint_delta_mb=13.5
-390390247.5 20261223-202950-8bbd INFO [pipeline] [mood] event=neutral@2 seg=0
-390395498.2 20261223-202950-8bbd INFO [pipeline] [mood] fire seg=0 mood=neutral@2 at_ms=390395496 reason=playback
-390396044.7 20261223-202950-8bbd WARN [llm] [vision] memory warning: projector freed after the turn
-390396061.4 20261223-202950-8bbd INFO [vision] [vision] freed
-390399184.8 20261223-202950-8bbd INFO [pipeline] [turn] end reason=complete rev=1
+429048021.0 20261224-071442-c85f INFO [pipeline] [turn] begin rev=1
+429048024.8 20261224-071442-c85f INFO [tool] [tool] format=qwen35 source=template arch=qwen35
+429048176.7 20261224-071442-c85f INFO [llm] [tool] first position top="<tool_call>" p_opener=0.5779 call=true
+429048176.8 20261224-071442-c85f INFO [llm] [tool] first position decided ms=0
+429048313.3 20261224-071442-c85f INFO [llm] [tool] grammar armed ms=0.0
+429049362.4 20261224-071442-c85f INFO [llm] [tool] pass format=qwen35 first="<tool_call>" call=true grammar=triggered calls=1 dropped_after_call=0
+429049362.7 20261224-071442-c85f INFO [pipeline] [tool] calls=look
+429049409.7 20261224-071442-c85f INFO [tool] [tool] look source=fixture image=07376E67-F669-4E75-8503-5A9155099979 size=512x512
+429049410.2 20261224-071442-c85f INFO [tool] [tool] look -> ok final=true chars=124 images=1
+429049422.3 20261224-071442-c85f INFO [llm] [vision] prompt tokens=623+256 positions=639 images=1
+429050598.8 20261224-071442-c85f INFO [vision] [vision] encode ms=1170 tokens=256 pos=16 footprint_delta_mb=15.7
+429055233.4 20261224-071442-c85f INFO [pipeline] [mood] event=curious@2 seg=0
+429061324.8 20261224-071442-c85f INFO [pipeline] [mood] fire seg=0 mood=curious@2 at_ms=429061323 reason=playback
+429067153.0 20261224-071442-c85f INFO [pipeline] [turn] end reason=complete rev=1
 == follow-up
-406391966.8 20261224-005744-b0b3 INFO [pipeline] [turn] begin rev=1
-406392143.7 20261224-005744-b0b3 INFO [llm] [tool] first position top="[" p_opener=0.2052 call=false
-406392143.7 20261224-005744-b0b3 INFO [llm] [tool] first position decided ms=0
-406392144.9 20261224-005744-b0b3 INFO [llm] [tool] grammar armed ms=0.0
-406395617.2 20261224-005744-b0b3 INFO [llm] [tool] pass format=qwen35 first="[" call=false grammar=armed calls=0 dropped_after_call=0
-406400501.2 20261224-005744-b0b3 INFO [pipeline] [turn] end reason=complete rev=1
+429077418.0 20261224-071442-c85f INFO [pipeline] [turn] begin rev=2
+429077434.3 20261224-071442-c85f INFO [llm] [vision] prompt tokens=668+256 positions=684 images=1
+429078941.6 20261224-071442-c85f INFO [llm] [tool] first position top="[m" p_opener=0.1831 call=false
+429078941.9 20261224-071442-c85f INFO [llm] [tool] first position decided ms=1
+429078942.7 20261224-071442-c85f INFO [llm] [tool] grammar armed ms=0.0
+429079657.3 20261224-071442-c85f INFO [llm] [tool] pass format=qwen35 first="[m" call=false grammar=armed calls=0 dropped_after_call=0
+429083187.9 20261224-071442-c85f WARN [llm] [vision] memory warning: projector freed after the turn
+429083211.8 20261224-071442-c85f INFO [vision] [vision] freed
+429083226.0 20261224-071442-c85f INFO [pipeline] [turn] end reason=complete rev=2
