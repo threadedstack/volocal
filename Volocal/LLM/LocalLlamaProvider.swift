@@ -986,6 +986,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                     guard let format, !tools.isEmpty else { return }
                     let spec = await Task.detached { NativeToolCalling.grammarSpec(format: format, tools: tools) }.value
                     if let spec { report.grammarArmed = await ctx.armToolGrammar(id: stats.id, spec) }
+                    await ctx.setSpecialRender(NativeToolCalling.specialTexts(format))   // the opener must reach the parser even when no grammar armed
                 }
                 if mergedStub == nil { await armGrammar() }
                 if firstPosition, let format {

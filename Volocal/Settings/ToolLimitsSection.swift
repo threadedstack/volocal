@@ -27,7 +27,7 @@ private struct ToolLimitRow: View {
 
     private var current: String { limits.seconds(for: name).map { String(format: "%g", $0) } ?? "" }
     private func commit() {
-        if let v = Double(text.trimmingCharacters(in: .whitespaces)), v > 0, String(format: "%g", v) != current { limits.set(name, seconds: v) }
+        if let v = Double(text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")), v > 0, String(format: "%g", v) != current { limits.set(name, seconds: v) }
         text = current
     }
 

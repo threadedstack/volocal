@@ -11,6 +11,8 @@ private let logger = VLog.logger("tool")
 @MainActor
 final class ToolLoop {
     static let maxRounds = 3
+    /// `Duration` overflows near 1.7e20 s: a user-set limit longer than this is waited for as this long (about ten years).
+    nonisolated static let longestSleep: TimeInterval = 3e8
 
     /// The per-turn round counter: tools stay on offer for the next pass only while rounds remain and some result of
     /// the last step was not final.
@@ -117,8 +119,8 @@ final class ToolLoop {
         // Only a limit the tool declares (or the user set) ends a call; otherwise it runs until it finishes or is cancelled.
         let timer = Task {
             guard let limit else { return }
-            try? await Task.sleep(for: .seconds(limit))
-            if !Task.isCancelled { once.resolve(fail(.timeout, "timed out after \(Int(limit.rounded())) s")) }
+            try? await Task.sleep(for: .seconds(min(limit, Self.longestSleep)))
+            if !Task.isCancelled { once.resolve(fail(.timeout, "timed out after \(String(format: "%g", limit)) s")) }
         }
         var r = await withTaskCancellationHandler { await once.wait() } onCancel: {
             once.resolve(fail(.cancelled, "cancelled")); runner.cancel(); timer.cancel()
@@ -166,7 +168,7 @@ final class Flag: @unchecked Sendable {
     func wait(upTo seconds: TimeInterval?) async -> Bool {
         let once = OneShot<Bool>()
         let a = Task { await self.untilSet(); once.resolve(true) }
-        let b = Task { if let seconds { try? await Task.sleep(for: .seconds(seconds)); once.resolve(false) } }
+        let b = Task { if let seconds { try? await Task.sleep(for: .seconds(min(seconds, ToolLoop.longestSleep))); once.resolve(false) } }
         let r = await withTaskCancellationHandler { await once.wait() } onCancel: { once.resolve(false) }
         a.cancel(); b.cancel()
         return r

@@ -1160,6 +1160,14 @@ actor LlamaContext {
         return (lazy, tokens.first)
     }
 
+    /// Control tokens that must show as text on this pass (a call's `<|tool_call_start|>`), whether or not a grammar is armed.
+    func setSpecialRender(_ texts: [String]) {
+        specialRender = Set(texts.compactMap { t in
+            let k = Self.tokenize(vocab, t, addSpecial: false)
+            return k.count == 1 ? k[0] : nil
+        })
+    }
+
     func disarmToolGrammar() {
         if let grammarChain { llama_sampler_free(grammarChain) }
         grammarChain = nil
@@ -1192,8 +1200,8 @@ actor LlamaContext {
     /// prompt): the token and its text, control tokens shown. Nothing is sampled or decoded.
     func topChoice(id: UInt64, force: Bool = false, forceOpener: Bool = true) -> (token: Int32, piece: String, pOpener: Double?)? {
         guard let context, id == generationID, !isDone else { return nil }
-        if let d = storedDecision { return d }
-        if stubPrefilled { return nil }   // the last logits belong to the stub, not to the position the decision is read at   // read at the last prompt token while the stub was prefilled with it
+        if let d = storedDecision { return d }   // read at the last prompt token while the stub was prefilled with it
+        if stubPrefilled { return nil }   // the last logits belong to the stub, not to the position the decision is read at
         guard let logits = llama_get_logits_ith(context, -1) else { return nil }
         guard let d = argmax(logits) else { return nil }
         forcedToken = force ? ((forceOpener ? openerToken : nil) ?? d.token) : nil
