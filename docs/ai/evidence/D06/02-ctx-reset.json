@@ -1,8 +1,8 @@
 {
   "cmd" : "set_setting",
-  "endMs" : 284476342.30637503,
-  "id" : "c179797729515432",
-  "launch" : "20261222-150542-b412",
+  "endMs" : 383014691.00241601,
+  "id" : "c179807583314766",
+  "launch" : "20261223-182901-5eae",
   "ok" : true,
   "result" : {
     "activeModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
@@ -16,8 +16,13 @@
       "bargeInputFloor" : 0.14999999999999999,
       "bargeMargin" : 0.14999999999999999,
       "bargeMinWords" : 3,
-      "bargeNearEndMs" : 100,
+      "bargeNearEndMs" : 50,
       "preferredIOBufferMs" : 10
+    },
+    "camera" : {
+      "intervalMs" : 5000,
+      "mode" : "off",
+      "position" : "front"
     },
     "catalogRefresh" : false,
     "ctxByModelID" : {
@@ -26,19 +31,19 @@
         "cacheTypeV" : "f16",
         "flashAttn" : "auto",
         "nBatch" : 512,
-        "nCtx" : 2048,
+        "nCtx" : 0,
         "nGpuLayers" : 99,
         "useMmap" : true
       }
     },
     "debug" : {
-      "moodPrefill" : false,
+      "moodPrefill" : true,
       "sleepScale" : 1
     },
     "face" : {
       "accentHex" : "#4FC3F7",
       "idleMotion" : true,
-      "metricsOverlay" : true,
+      "metricsOverlay" : false,
       "orientation" : "auto",
       "sleepAfterSec" : 120,
       "transcript" : false
@@ -77,7 +82,7 @@
       },
       "thinking" : "off"
     },
-    "loadedVersion" : 2,
+    "loadedVersion" : 4,
     "migratedFrom" : null,
     "recoveredFromCorruption" : false,
     "remoteConfigProblem" : null,
@@ -85,7 +90,7 @@
 
     },
     "saveCount" : 5,
-    "schemaVersion" : 2,
+    "schemaVersion" : 4,
     "staleSentinelAtLaunch" : null,
     "templateOverrideID" : "",
     "voice" : {
@@ -94,5 +99,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 284476334.91104102
+  "startMs" : 383014683.68995798
 }
