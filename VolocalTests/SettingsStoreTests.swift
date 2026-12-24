@@ -343,9 +343,13 @@ final class SettingsStoreTests: XCTestCase {
         s.beginOverrideLoad(modelID: "other")
         XCTAssertNil(s.loadingOverride, "no marker for a model on automatic")
         s.beginOverrideLoad(modelID: "m")
-        XCTAssertEqual(store(f).loadingOverride, OverrideMarker(modelID: "m", value: 8192), "on disk before the load")
+        func onDisk() throws -> [String: Any]? {
+            (try JSONSerialization.jsonObject(with: Data(contentsOf: f.file)) as? [String: Any])?["loadingOverride"] as? [String: Any]
+        }
+        XCTAssertEqual(try onDisk()?["modelID"] as? String, "m", "on disk before the load")
+        XCTAssertEqual(try onDisk()?["value"] as? Int, 8192)
         s.endOverrideLoad()
-        XCTAssertNil(store(f).loadingOverride)
+        XCTAssertNil(try onDisk())
     }
 
     func testUnreadableFileIsNotOverwritten() throws {
