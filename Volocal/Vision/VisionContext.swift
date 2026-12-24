@@ -294,7 +294,7 @@ final class VisionContext: @unchecked Sendable {
         let delta = after > before ? MemoryBudget.mb(after - before) : 0
         lastEncodeMs = ms; lastEncodeTokens = nTokens; lastEncodeFootprintDeltaMB = delta; encodeCount += 1
         if firstEncodeFootprintDeltaMB == nil { firstEncodeFootprintDeltaMB = delta }
-        logger.info("[vision] encode ms=\(String(format: "%.0f", ms)) tokens=\(nTokens) pos=\(nPos) footprint_delta_mb=\(delta)")
+        logger.info("[vision] encode ms=\(String(format: "%.0f", ms)) tokens=\(nTokens) pos=\(nPos) footprint_delta_mb=\(delta) thermal=\(ProcessInfo.processInfo.thermalState.rawValue) avail_mb=\(MemoryBudget.mb(MemoryBudget.available()))")
         lock.lock()
         cache.set(id, e)
         lock.unlock()

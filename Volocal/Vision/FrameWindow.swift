@@ -54,8 +54,11 @@ struct FrameWindow: Sendable {
     /// Frames a turn carries: those captured since `since` (the previous reply's end; never older than the window),
     /// at most `imageBudget / tokensPerFrame` of them, evenly spaced over what is available, oldest first, the newest
     /// always included.
-    func select(since: TimeInterval, now: TimeInterval = ProcessInfo.processInfo.systemUptime, tokensPerFrame: Int, budget: Int = FrameWindow.imageBudget) -> [VisionImage] {
-        Self.pick(entries.map(\.image), since: max(since, now - Self.windowSeconds), tokensPerFrame: tokensPerFrame, budget: budget)
+    /// `encodedOnly` (the local paths): only frames the encoder already did, plus the single newest frame if it is still pending;
+    /// any other unencoded frame is left out, so the turn never encodes more than that one.
+    func select(since: TimeInterval, now: TimeInterval = ProcessInfo.processInfo.systemUptime, tokensPerFrame: Int, budget: Int = FrameWindow.imageBudget, encodedOnly: Bool = false) -> [VisionImage] {
+        let candidates = encodedOnly ? entries.enumerated().filter { $0.element.encoded || $0.offset == entries.count - 1 }.map(\.element.image) : entries.map(\.image)
+        return Self.pick(candidates, since: max(since, now - Self.windowSeconds), tokensPerFrame: tokensPerFrame, budget: budget)
     }
 
     /// Image tokens a turn may spend given the loaded context: the system prompt and history (~512) and the reply (256) stay.

@@ -114,6 +114,16 @@ final class ContinuousFramesTests: XCTestCase {
         XCTAssertEqual(enc.encoded, [a.id], "the frame is encoded once the projector is back")
     }
 
+    func testTurnTakesOnlyEncodedFramesAndTheNewestPendingOne() {
+        var w = FrameWindow()
+        let imgs = (0..<5).map { _ in VisionImage(width: 1, height: 1, rgb: Data([1, 2, 3])) }
+        for i in imgs { w.add(i, now: ProcessInfo.processInfo.systemUptime) }
+        w.markEncoded(imgs[0].id); w.markEncoded(imgs[2].id)       // 1 and 3 never got encoded; 4 (the newest) is still pending
+        let got = w.select(since: 0, tokensPerFrame: 100, budget: 1000, encodedOnly: true).map(\.id)
+        XCTAssertEqual(Set(got), Set([imgs[0].id, imgs[2].id, imgs[4].id]), "unencoded frames other than the newest are left out, never encoded on the turn path")
+        XCTAssertEqual(w.select(since: 0, tokensPerFrame: 100, budget: 1000).count, 3, "(cap of 3 per turn)")
+    }
+
     func testNoEncodeWhileInactive() async {
         let enc = FakeEncoder(); enc.isInactive = true
         let cf = make(enc)

@@ -255,7 +255,7 @@ final class ContinuousFrames {
         let tpf = tokensPerFrame
         // A remote-only turn is not bounded by the local context (frames are not decoded on the phone).
         let budget = llmMode() == .remoteOnly ? FrameWindow.imageBudget : FrameWindow.budget(contextTokens: local.contextTokens)
-        var frames = window.select(since: since, now: now, tokensPerFrame: tpf, budget: budget)
+        var frames = window.select(since: since, now: now, tokensPerFrame: tpf, budget: budget, encodedOnly: llmMode() != .remoteOnly)
         pinMode = .fresh
         // The frames decoded while the user spoke (the rolling state) ride on the turn as they are, with only the newest frame
         // added: that one frame and the words are all the turn still decodes.
