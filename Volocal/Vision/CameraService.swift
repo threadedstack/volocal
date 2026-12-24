@@ -192,6 +192,9 @@ final class CameraService: ObservableObject {
 
     /// Called on the main actor with each converted frame while `startFrames` is active.
     var onFrame: ((VisionImage) -> Void)?
+    /// False while a frame would be of no use (a reply is under way: the next turn only takes frames captured after it): the
+    /// conversion (scale, rotate, pack) is then not done at all, since it competes with the speech for the CPU.
+    var wantsFrame: () -> Bool = { true }
     /// A one-line state of the vision model ("Qwen3.5 2B vision ready", "Projector downloading 40%"); nil hides the row
     /// in Camera settings. Installed by the vision engine.
     var visionStatus: () -> String? = { nil }
@@ -428,6 +431,7 @@ final class CameraService: ObservableObject {
                 #else
                 let fromFixture = false
                 #endif
+                guard self.wantsFrame() else { continue }
                 guard fromFixture || self.engine.slot.currentSequence != self.deliveredSequence,
                       let got = await self.newestFrameAndSequence(maxSide: maxSide) else { continue }
                 if Task.isCancelled { return }

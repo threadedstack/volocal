@@ -101,6 +101,7 @@ final class ContinuousFrames {
             guard gen == self.generation, want else { return }
             self.ready = true
             self.camera.onFrame = { [weak self] in self?.received($0) }
+            self.camera.wantsFrame = { [weak self] in !(self?.speechBusy() ?? false) }
             self.startDelivery()
             logger.info("[vision] continuous on intervalMs=\(interval) llm=\(self.llmMode().rawValue)")
         }

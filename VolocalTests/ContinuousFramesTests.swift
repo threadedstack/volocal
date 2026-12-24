@@ -212,6 +212,18 @@ final class ContinuousFramesTests: XCTestCase {
         XCTAssertEqual(cf.lastPinMode, .newestSwapped)
     }
 
+    func testNoFrameIsConvertedWhileAReplyIsUnderWay() async {
+        var busy = false
+        let cam = CameraService(observeSystem: false)
+        let cf = ContinuousFrames(local: FakeEncoder(), camera: cam, llmMode: { .localOnly }, speechBusy: { busy })
+        var s = CameraSettings(); s.mode = .continuous
+        cf.apply(s)
+        await wait { cam.onFrame != nil }
+        XCTAssertTrue(cam.wantsFrame())
+        busy = true
+        XCTAssertFalse(cam.wantsFrame(), "a frame captured during the reply is never used by a turn: it is not converted")
+    }
+
     func testFrameBudgetFollowsTheLoadedContext() {
         XCTAssertEqual(FrameWindow.budget(contextTokens: 4096), FrameWindow.imageBudget)
         XCTAssertEqual(FrameWindow.budget(contextTokens: 1024), 256)
