@@ -30,8 +30,9 @@ final class ContextSizingTests: XCTestCase {
 
     func testDefaultModelWithItsProjectorLandsOnTheMeasuredPoint() {
         // Measured on the phone: 47872 tokens with every model and the projector up is the largest size with no memory warning.
-        let n = auto(qwen, trained: 262_144, weights: 1_256 * mb, anchor: 97, reserve: 669 * mb)
-        XCTAssertEqual(Double(n), 47_872, accuracy: 2_500)
+        // The device's own inputs: weights 1255.7 MB, projector 653.3 MB (file plus the 16 MB encoder buffer), anchor 97 MB.
+        let n = auto(qwen, trained: 262_144, weights: UInt64(1255.7 * Double(mb)), anchor: 97, reserve: UInt64(653.3 * Double(mb)))
+        XCTAssertEqual(Double(n), 47_872, accuracy: Double(ContextSizing.granularity))
     }
 
     func testABiggerLimitGivesABiggerContext() {
