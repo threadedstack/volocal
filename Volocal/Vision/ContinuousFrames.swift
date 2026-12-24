@@ -201,6 +201,12 @@ final class ContinuousFrames {
 
     private func encodeLoop() async {
         while pending != nil || pendingFrame != nil, !Task.isCancelled {
+            // Speech has the SoC: a frame waiting for it is dropped (the next one is captured fresh), not encoded after the speech.
+            if speechBusy() {
+                if pending != nil || pendingFrame != nil { stats.dropped() }
+                pending = nil; pendingFrame = nil
+                break
+            }
             guard canEncode else { try? await Task.sleep(for: .milliseconds(SpeechPriority.pollMs)); continue }
             isEncoding = true   // the conversion of the frame it takes is part of the encoder's work
             // A memory warning frees the projector; the encoder needs it back before it takes a frame.
