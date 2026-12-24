@@ -1117,9 +1117,10 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         return lastToolPass
     }
 
-    /// The first position of a tool-enabled reply, decided by the model's own scores (spec 4I): its top choice is the format's
-    /// call opener -> the model writes the call (`isCall`); anything else -> `[mood:` is written for it, decoded into the context so
-    /// nothing is generated and undone. `head` is text already put into the context (for a call, only text both openers share).
+    /// The first position of a tool-enabled reply (spec 4I): a call when the model's own probability of the call opener reaches the
+    /// threshold (`NativeToolCalling.isCall`; the compact format, whose opener shares `[` with the stub, decides by its two-step top
+    /// choice). A call returns `reprefill` (the stub prefilled with the prompt is dropped by prefilling again) and the opener is
+    /// forced; otherwise `head` is the stub already in the context, or text written for it. Nothing the model generated is undone.
     private func decideFirstPosition(ctx: LlamaContext, id: UInt64, format: any ToolFormat, merged: Bool = false,
                                      report: inout ToolPassReport) async -> (isCall: Bool, head: String, reprefill: Bool) {
         let stub = Self.moodPrefillStub, opener = format.callOpener

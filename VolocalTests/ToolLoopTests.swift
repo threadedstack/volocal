@@ -129,9 +129,10 @@ final class ToolLoopTests: XCTestCase {
         XCTAssertLessThan(t, 1.5)
     }
 
-    func testAToolWithoutADeclaredLimitRunsUntilItFinishesOrIsCancelled() async {
+    func testAToolWithoutADeclaredLimitHasNoLimitInForceAndIsStillCancellable() async {
         XCTAssertNil(TestTool("any").timeout)
         XCTAssertNil(LookTool().timeout, "look declares no limit")
+        XCTAssertNil(ToolLimits.shared.limit(for: TestTool("any")), "no declared limit: none in force")
         let l = loop([TestTool("long", delay: 1.2, text: "done")])   // longer than the old 10 s default would matter only if one existed
         let r = await l.run([call("long")], context: ToolContext())
         XCTAssertEqual(r.map(\.kind), [.ok])

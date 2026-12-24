@@ -4,8 +4,9 @@ private let logger = VLog.logger("tool")
 
 /// The local model's own tool calling (spec 4I): everything one pass of a tool-enabled turn needs besides the model itself.
 ///
-/// - The first position of the reply is decided by the model's own scores (`startsCall`): its top choice is the format's call
-///   opener -> it writes the call; anything else -> `[mood:` is written for it (decoded, never undone).
+/// - The first position of the reply is decided by the model's own probability of the format's call opener (`isCall`: p(opener) at
+///   the last prompt token >= `calibratedThreshold`) -> it writes the call (the opener token is forced); anything else -> the `[mood:`
+///   stub prefilled with the prompt stays. The compact format decides by its two-step top choice (`startsCall`).
 /// - Once an opener is generated the rest of the call is generated under the format's lazy grammar (`grammarSpec`).
 /// - The streamed text goes through the format's parser (`NativeToolPass`): text is passed on, calls are collected, and the
 ///   exact generated call text is kept for the history.
