@@ -168,4 +168,43 @@ final class NativeToolCallingTests: XCTestCase {
         XCTAssertTrue(hit.constrained, "the call grammar starts once the text ends with {\"name\":")
         XCTAssertNil(hit.triggerToken)
     }
+
+    // MARK: The prompt of a whole look turn
+
+    /// The final pass after `look`: Qwen3.5's own template renders the tools block, the user turn, the call step (the call once, as the model
+    /// wrote it), the tool response with the picture marker and the reply prefix. Byte for byte.
+    func testTheFinalPassOfALookTurnIsTheTrainedFormatWithTheCallOnce() throws {
+        let texts = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "tool-golden-templates", withExtension: "json"))
+        let tree = try XCTUnwrap(ToolJSON.parse(String(contentsOf: texts, encoding: .utf8)))
+        guard case .object(let fams) = tree, case .object(let q)? = fams.first(where: { $0.key == "qwen35" })?.value,
+              case .string(let templateText)? = q.first(where: { $0.key == "chatTemplate" })?.value else { return XCTFail("no qwen35 template") }
+        let src = GGUFSource(engine: .jinja, text: templateText, bosToken: "", eosToken: "<|im_end|>", thinkKwarg: "enable_thinking")
+        let tpl = ChatTemplate(id: "gguf", displayName: "qwen35", style: .gguf, bos: "", eos: "<|im_end|>", stopWords: [], defaultSystemPrompt: "",
+                               thinkingPolicy: .none, gguf: src)
+        let format = try XCTUnwrap(ToolFormatResolver.format(id: "qwen35", templateText: templateText, conversationStart: Date()))
+        let call = "<tool_call>\n<function=look>\n</function>\n</tool_call>"
+        let img = VisionImage(width: 2, height: 2, rgb: Data(repeating: 9, count: 12))
+        // The turns as the provider assembles them: the fitter's body of the call step holds the call markup (sizing only).
+        let source = [ChatMessage(role: .user, content: "What am I holding?"),
+                      ChatMessage(role: .assistant, content: "", toolCalls: [ToolCall(id: "c1", name: "look")], toolCallText: call),
+                      ChatMessage(role: .tool, content: LookToolText.resultNote, images: [img], toolCallID: "c1")]
+        let fittedBodies = ["What am I holding?", ChatTemplates.sanitize("") + call, LookToolText.resultNote]
+        var messages = [ChatMessage(role: .system, content: "You are a test persona.")]
+        for (m, b) in zip(source, fittedBodies) { messages.append(LocalLlamaProvider.fittedMessage(m, body: b, keepImages: true)) }
+        let spec = LookTool().spec.forLocal
+        let out = tpl.render(messages + [ChatMessage(role: .assistant, content: "[mood:")], addGenerationPrompt: true, thinking: .off,
+                             continueFinalAssistant: true, tooling: ToolPrompt(format: format, tools: [spec]))
+        XCTAssertFalse(out.contains("\u{200D}"), "no neutralised markup in the prompt")
+        XCTAssertEqual(out.components(separatedBy: "<function=look>").count - 1, 1, "the call is written once")
+        XCTAssertEqual(out.components(separatedBy: "<tools>").count - 1, 1, "the tools block is in the final pass")
+        XCTAssertFalse(out.contains("[mood:neutral"), "no made-up mood in front of the call")
+        let tools = "<|im_start|>system\n# Tools\n\nYou have access to the following functions:\n\n<tools>\n"
+            + ToolFormats.toolsJSON([spec]).joined(separator: "\n") + "\n</tools>"
+        XCTAssertTrue(out.hasPrefix(tools))
+        let tail = try XCTUnwrap(out.components(separatedBy: "</IMPORTANT>\n\n").last)
+        XCTAssertEqual(tail.components(separatedBy: "<tool_call>").count - 1, 1, "exactly one tool_call block after the tools section")
+        XCTAssertEqual(tail, "You are a test persona.<|im_end|>\n<|im_start|>user\nWhat am I holding?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+                       + call + "<|im_end|>\n<|im_start|>user\n<tool_response>\n" + MediaMarker.prefix(forImages: 1) + LookToolText.resultNote
+                       + "\n</tool_response><|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n[mood:")
+    }
 }

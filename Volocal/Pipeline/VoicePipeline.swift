@@ -699,7 +699,7 @@ final class VoicePipeline: ObservableObject {
 
     /// The reply stream of the turn: the whole history, with the enabled tools while rounds remain.
     private func replyStream(offerTools: Bool) -> AsyncThrowingStream<LLMEvent, Error> {
-        llmManager.streamResponse(messages: conversationHistory.chatMessages, tools: offerTools ? toolRegistry.enabledSpecs() : [])
+        llmManager.streamResponse(messages: conversationHistory.chatMessages, tools: offerTools ? toolRegistry.enabledSpecs() : [], renderTools: toolRegistry.enabledSpecs())
     }
 
     /// Images the next user turn carries (spec 4H); consumed by `handleUtterance`.
@@ -828,6 +828,7 @@ final class VoicePipeline: ObservableObject {
             // continues the reply (a fresh pass over the whole history) until it ends without calls.
             while true {
                 pendingToolCalls = nil
+                passTokens = 0
                 let offer = rounds.offersTools
                 do {
                     for try await event in makeStream(offer) {
@@ -890,6 +891,7 @@ final class VoicePipeline: ObservableObject {
         switch event {
         case .token(let token):
             if pendingToolCalls != nil { logger.info("[tool] token after calls dropped"); return }
+            passTokens += 1
             isReasoning = false
             if lastRawStream.count < 4000 { lastRawStream += token }
             handle(moodParser.feed(token))
@@ -945,13 +947,17 @@ final class VoicePipeline: ObservableObject {
 
     /// Calls requested by the pass in flight (nil = none).
     private var pendingToolCalls: [ToolCall]?
+    /// Tokens the pass in flight has put into the reply (a pass that is only a call has none: no mood is made up for it).
+    private var passTokens = 0
 
     /// Runs one tool step between two passes of the reply. Text spoken before the calls is kept and spoken (it ends
     /// the sentence, then the face thinks while the tools run); the step enters the history as an assistant entry with
     /// its calls and one `tool` entry per result; the next pass starts with a fresh mood tag. Returns false when the
     /// turn ended meanwhile (barge-in, background): the step is dropped.
     private func runToolStep(_ calls: [ToolCall], rounds: inout ToolLoop.Rounds, revision: Int) async -> Bool {
-        handle(moodParser.finishForSpeech())
+        // A pass that is only a call has written nothing for the mood parser: finishing it would make up a neutral mood tag, which would
+        // then sit in front of the call in the history. The step starts with the call, as the model wrote it.
+        if passTokens > 0 { handle(moodParser.finishForSpeech()) }
         flushSpeechText()
         let prose = currentResponse.trimmingCharacters(in: .whitespacesAndNewlines)
         let proseRaw = rawResponse

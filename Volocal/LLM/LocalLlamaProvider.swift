@@ -181,6 +181,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private var toolFormatCache: (key: String, format: any ToolFormat)?
     /// The call markup of the step just emitted as `.toolCalls`, exactly as the model generated it.
     private(set) var lastToolCallText: String?
+    /// The tools the conversation's prompt always carries (their definitions are written on every pass, so the prompt stays in the model's
+    /// trained format and its prefix and checkpoints match); a pass offered no tools still renders them and cannot call one.
+    var promptTools: [ToolSpec] = []
     /// What the last tool-enabled pass did (harness `tool_state`, tests).
     struct ToolPassReport: Equatable {
         var format = ""
@@ -786,6 +789,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private func run(seq: UInt64, messages: [ChatMessage], params: SamplingParams, tools offered: [ToolSpec] = [], prefix: String? = nil, prefillOnly: Bool = false, decideOnly: Bool = false,
                      continuation: AsyncThrowingStream<LLMEvent, Error>.Continuation) async {
         let tools = offered.map(\.forLocal)   // the wording tuned for the on-device model
+        let renderTools = (tools.isEmpty ? promptTools : offered).map(\.forLocal)   // written into the prompt on every pass
         var failure: Error?
         defer { if let failure { continuation.finish(throwing: failure) } else { continuation.finish() } }
         defer { applyPendingVisionDrop() }
@@ -836,8 +840,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         // Tools (V04d): the tool section and the history's calls and results are written in the model's own format. A history
         // that holds tool steps needs the format even on a pass that offers no tools (after a final result).
         let hasToolHistory = conversation.contains { $0.role == .tool || !$0.toolCalls.isEmpty || $0.toolCallText != nil }
-        let format: (any ToolFormat)? = (!tools.isEmpty || hasToolHistory) ? toolFormat() : nil
-        let tooling: ToolPrompt? = format.map { ToolPrompt(format: $0, tools: tools) }
+        let format: (any ToolFormat)? = (!renderTools.isEmpty || hasToolHistory) ? toolFormat() : nil
+        let tooling: ToolPrompt? = format.map { ToolPrompt(format: $0, tools: renderTools) }
         let imageCosts = await ctx.imageCosts(conversation.flatMap(\.images))
         func imageTokens(_ m: ChatMessage) -> Int { m.images.reduce(0) { $0 + (imageCosts[$1.id] ?? 258) } }
         var counts: [Int] = []
@@ -858,18 +862,16 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
         let prefixTokens = prefix == nil ? 0 : await ctx.tokenCount(prefix ?? "")
         // The tool section the template writes into the system prompt is not part of the persona the fitter counts: reserve it.
-        let toolTokens = tools.isEmpty ? 0 : await ctx.tokenCount(ToolFormats.toolsJSON(tools).joined(separator: "\n")) + 160
+        let toolTokens = renderTools.isEmpty ? 0 : await ctx.tokenCount(ToolFormats.toolsJSON(renderTools).joined(separator: "\n")) + 160
         let fit = await ctx.fitPrompt(
-            template.fitInput(persona: personaText, protectedSuffix: PromptComposer.suffix(protectedSuffix, tools: tools), history: chat, thinking: thinking,
+            template.fitInput(persona: personaText, protectedSuffix: PromptComposer.suffix(protectedSuffix, tools: renderTools), history: chat, thinking: thinking,
                                imageTokens: { imageCosts[$0.id] ?? 258 }, tooling: tooling),
             maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0) + prefixTokens + toolTokens)
         var rendered: [ChatMessage] = [ChatMessage(role: .system, content: fit.persona + fit.suffix)]
         for t in fit.turns {
             // The turn keeps its role, tool calls and call id; images stay unless the fitter collapsed them to text.
-            var m = chat.indices.contains(t.source) ? chat[t.source] : ChatMessage(role: .user, content: "")
-            m.content = t.body
-            if t.imageTokens == 0 { m.images = [] }
-            rendered.append(m)
+            rendered.append(Self.fittedMessage(chat.indices.contains(t.source) ? chat[t.source] : ChatMessage(role: .user, content: ""),
+                                               body: t.body, keepImages: t.imageTokens != 0))
         }
         let promptImages = rendered.flatMap(\.images)
         var prompt = template.render(rendered, addGenerationPrompt: true, thinking: thinking, tooling: tooling)
@@ -934,7 +936,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             // stub share a first character, decides in two steps instead).
             let mergedStub: String? = (firstPosition && format.map { NativeToolCalling.sharedHead($0.callOpener, Self.moodPrefillStub).isEmpty } == true) ? Self.moodPrefillStub : nil
             func prefill(_ stub: String?) async throws -> PrefillStats {
-                try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints, images: promptImages, stub: stub, opener: mergedStub != nil ? format?.callOpener : nil)
+                try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints, images: promptImages, stub: stub, opener: mergedStub != nil ? format?.callOpener : nil,
+                                          banOpener: (tools.isEmpty && !renderTools.isEmpty) ? format?.callOpener : nil)
             }
             var stats = try await prefill(mergedStub)
             lastPrefix = stats
@@ -1095,6 +1098,15 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             lastTokenCount = tokenCount
             lastTurnID = seq
         }
+    }
+
+    /// A turn as the fitter sized it. The fitter's body of an assistant tool step is its spoken text plus the call markup (for sizing);
+    /// the message keeps its spoken text only, because the call is rendered once, from `toolCallText` (or `toolCalls`), by the template.
+    nonisolated static func fittedMessage(_ source: ChatMessage, body: String, keepImages: Bool) -> ChatMessage {
+        var m = source
+        if !(source.role == .assistant && (!source.toolCalls.isEmpty || source.toolCallText != nil)) { m.content = body }
+        if !keepImages { m.images = [] }
+        return m
     }
 
     /// What the model would do first on `messages` with `tools` on offer: write a call or the mood tag. Nothing is generated.

@@ -489,11 +489,15 @@ actor LlamaContext {
 
     /// Builds the sampler chain for `params` (see `SamplingParams.chainStages`). The old fixed
     /// presence-penalty-2.0 chain is gone: every value comes from `params`.
-    private static func makeSampler(vocab: OpaquePointer, params raw: SamplingParams, seed: UInt32?) -> UnsafeMutablePointer<llama_sampler> {
+    private static func makeSampler(vocab: OpaquePointer, params raw: SamplingParams, seed: UInt32?, ban: llama_token? = nil) -> UnsafeMutablePointer<llama_sampler> {
         let p = raw.clamped()
         let s = p.fixedSeed ?? seed ?? UInt32(LLAMA_DEFAULT_SEED)
         let nVocab = llama_vocab_n_tokens(vocab)
         let chain = llama_sampler_chain_init(llama_sampler_chain_default_params())!
+        if let ban {   // a pass that must not call a tool: the call opener can never be chosen
+            var bias = llama_logit_bias(token: ban, bias: -Float.infinity)
+            llama_sampler_chain_add(chain, llama_sampler_init_logit_bias(nVocab, 1, &bias))
+        }
         llama_sampler_chain_add(chain, llama_sampler_init_penalties(nVocab, Int32(p.penaltyLastN), Float(p.penaltyRepeat), Float(p.penaltyFreq), Float(p.penaltyPresent)))
         if p.mirostat == 0 {
             if p.topK > 0 { llama_sampler_chain_add(chain, llama_sampler_init_top_k(Int32(p.topK))) }
@@ -638,7 +642,7 @@ actor LlamaContext {
     @discardableResult
     func completionInit(text: String, maxTokens: Int = 512, addSpecial: Bool = true, sampling newSampling: SamplingParams? = nil,
                         reuse: Bool = false, hints: PrefixHints = PrefixHints(), images: [VisionImage] = [],
-                        stub: String? = nil, opener: String? = nil) throws -> PrefillStats {
+                        stub: String? = nil, opener: String? = nil, banOpener: String? = nil) throws -> PrefillStats {
         guard let context else { throw LlamaContextError.contextCreationFailed }
         storedDecision = nil
         stubPrefilled = false
@@ -661,7 +665,7 @@ actor LlamaContext {
         if let newSampling { samplingParams = newSampling.clamped() }
         if let sampling { llama_sampler_free(sampling) }
         disarmToolGrammar()   // the grammar is armed per pass, after the prompt is in
-        sampling = Self.makeSampler(vocab: vocab, params: samplingParams, seed: seed)
+        sampling = Self.makeSampler(vocab: vocab, params: samplingParams, seed: seed, ban: banOpener.flatMap { Self.tokenize(vocab, $0, addSpecial: false).first })
         logger.info("[sampler] chain=\(samplingParams.chainDescription) temp=\(samplingParams.temperature) seed=\(samplingParams.seed) mirostat=\(samplingParams.mirostat)")
 
         // The prompt as entries: text tokens, and (V02) whole image chunks split out by `mtmd_tokenize`.
