@@ -244,6 +244,12 @@ final class ModelSelector: ObservableObject {
     /// Records why boot picked the model it did (surfaced in the drawer and `state.model`).
     func noteBoot(_ d: BootDecision) { notice = d.notice }
 
+    /// The previous launch died while running a context size the user set: tell the user it is automatic again.
+    func noteContextRecovery(size: Int, automatic: Int) {
+        let text = "Context size \(size) was too large for this phone and was reset to automatic (\(automatic))."
+        notice = [notice, text].compactMap { $0 }.joined(separator: " ")
+    }
+
     /// Boot-time failure (the load threw): remember it so the Retry action has a target.
     func recordBootFailure(id: String, reason: String) {
         failure = ModelFailure(id: id, reason: reason)
