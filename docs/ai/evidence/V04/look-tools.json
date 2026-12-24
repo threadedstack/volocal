@@ -1,77 +1,33 @@
 {
   "cmd" : "tool_state",
-  "endMs" : 390400685.13733298,
-  "id" : "c179808321928145",
-  "launch" : "20261223-202950-8bbd",
+  "endMs" : 406383830.82654101,
+  "id" : "c17980992037896",
+  "launch" : "20261224-005744-b0b3",
   "ok" : true,
   "result" : {
     "blocker" : null,
-    "calls" : 1,
+    "calls" : 0,
     "enabled" : [
       "look"
     ],
     "format" : "qwen35",
     "history" : [
-      {
-        "calls" : [
 
-        ],
-        "result" : null,
-        "role" : "user",
-        "text" : "what color is the thing i'm holding"
-      },
-      {
-        "calls" : [
-          "look"
-        ],
-        "result" : null,
-        "role" : "assistant",
-        "text" : ""
-      },
-      {
-        "calls" : [
-
-        ],
-        "result" : {
-          "callID" : "call_1c2d2f36",
-          "final" : true,
-          "images" : 1,
-          "kind" : "ok",
-          "name" : "look",
-          "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
-        },
-        "role" : "tool",
-        "text" : "look -> ok"
-      },
-      {
-        "calls" : [
-
-        ],
-        "result" : null,
-        "role" : "assistant",
-        "text" : "the thing I'm holding is a solid, bright red circle."
-      }
     ],
     "lastCallText" : null,
-    "lastPass" : null,
+    "lastPass" : {
+      "calls" : 0,
+      "firstTop" : "[m",
+      "firstWasCall" : false,
+      "format" : "qwen35",
+      "grammarArmed" : true,
+      "grammarTriggered" : false,
+      "pOpener" : 0.021621281281113625
+    },
     "lastSteps" : [
-      {
-        "calls" : [
-          "look"
-        ],
-        "results" : [
-          {
-            "callID" : "call_1c2d2f36",
-            "final" : true,
-            "images" : 1,
-            "kind" : "ok",
-            "name" : "look",
-            "text" : "Here is the picture the camera just took. Answer the user from it; the picture is the result, so do not call the tool again."
-          }
-        ]
-      }
+
     ],
-    "lookActive" : false,
+    "lookActive" : true,
     "registered" : [
       "echo_args",
       "slow_echo",
@@ -79,8 +35,8 @@
       "par_b",
       "look"
     ],
-    "steps" : 1,
-    "toolTurns" : 1
+    "steps" : 0,
+    "toolTurns" : 0
   },
-  "startMs" : 390400676.39300001
+  "startMs" : 406383809.723041
 }

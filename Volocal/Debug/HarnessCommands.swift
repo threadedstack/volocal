@@ -568,7 +568,7 @@ enum HarnessCommands {
                 fitInfo = ["nCtx": n, "limit": PromptComposer.personaTokenLimit(nCtx: n), "truncated": fitted.truncated, "personaTokens": fitted.personaTokens]
             }
             // The instruction the app sends: with tools on offer the composer rewrites its lead (`PromptComposer.suffix`).
-            let sent = PromptComposer.suffix(c.suffix, tools: pipeline.llmManager.local.promptTools.map(\.forLocal))
+            let sent = PromptComposer.suffix(c.suffix, tools: pipeline.toolRegistry.enabledSpecs().map(\.forLocal))
             let instruction = sent.hasPrefix(PromptComposer.separator) ? String(sent.dropFirst(PromptComposer.separator.count)) : sent
             var out: [String: Any] = [
                 "prompt": c.persona + sent, "persona": c.persona, "instruction": instruction,

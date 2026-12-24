@@ -1,16 +1,58 @@
 {
  "core": {
   "n": 12,
-  "correct": 12,
+  "correct": 10,
   "falseLooks": 0,
-  "misses": [],
-  "medianMs": 182.7520728111267
+  "misses": [
+   {
+    "text": "read this for me",
+    "want": "look",
+    "top": "["
+   },
+   {
+    "text": "what do you see?",
+    "want": "look",
+    "top": "[m"
+   }
+  ],
+  "medianMs": 165.07649421691895
  },
  "heldout": {
   "n": 36,
-  "correct": 36,
+  "correct": 30,
   "falseLooks": 0,
-  "misses": [],
-  "medianMs": 248.72946739196777
+  "misses": [
+   {
+    "text": "what colour is the cup in my hand?",
+    "want": "look",
+    "top": "<tool_call>"
+   },
+   {
+    "text": "do you see anything on the desk?",
+    "want": "look",
+    "top": "<tool_call>"
+   },
+   {
+    "text": "what does this look like to you?",
+    "want": "look",
+    "top": "<tool_call>"
+   },
+   {
+    "text": "how many people are in front of you?",
+    "want": "look",
+    "top": "[m"
+   },
+   {
+    "text": "what am I wearing today?",
+    "want": "look",
+    "top": "[m"
+   },
+   {
+    "text": "what about now?",
+    "want": "look",
+    "top": "[m"
+   }
+  ],
+  "medianMs": 166.60594940185547
  }
 }
