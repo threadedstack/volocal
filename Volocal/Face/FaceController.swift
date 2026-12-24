@@ -141,7 +141,6 @@ final class FaceController: ObservableObject {
         dirty = true
         if changed, newMood == .surprised || newMood == .amazed || newMood == .scared { trigger(.doubleTake, at: now) }
         noteActivity(now)
-        updateGovernor()
     }
 
     /// The pipeline's state changed. The mood relaxes a few seconds after the assistant stops speaking.
@@ -204,12 +203,8 @@ final class FaceController: ObservableObject {
         phaseSince = now
         if p == .sleepy { sleepStart = now }
         dirty = true
-        updateGovernor()
     }
 
-    private func updateGovernor() {
-        // X04/F05: only the asleep face throttles; the sleepy MOOD in conversation does not (the loading view sets it explicitly).
-    }
 
     private func startBlink(_ now: Double, dur: Double) {
         blinkStart = now

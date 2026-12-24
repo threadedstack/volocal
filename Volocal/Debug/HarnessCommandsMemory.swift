@@ -1,6 +1,5 @@
 #if DEBUG
 import Foundation
-import Metal
 import UIKit
 
 /// D05 harness: the `memory` report (per-component deltas, estimator vs actual, fit per catalog model, the
@@ -28,10 +27,6 @@ enum HarnessCommandsMemory {
         let ceiling = MemoryBudget.ceiling()
         let others = ModelFit.othersBytes(residentLLMBytes: llm.modelSizeBytes)
         out["othersMB"] = MemoryBudget.mb(others)
-        if let d = MTLCreateSystemDefaultDevice() {
-            out["gpuAllocatedMB"] = MemoryBudget.mb(UInt64(d.currentAllocatedSize))
-            out["gpuWorkingSetMB"] = MemoryBudget.mb(UInt64(d.recommendedMaxWorkingSetSize))
-        }
         var fit: [String: String] = [:]
         var detail: [String: Any] = [:]
         for e in catalog.entries {

@@ -440,7 +440,7 @@ Legend: [T] = TDD, tests written first. Tests live in `VolocalTests/` and run vi
   - **Evidence:** 99 PNGs; contact sheet generated on the Mac (`scripts/contact-sheet.sh`, ImageMagick via brew); log `[gallery] done count=99`; all unique image hashes per mood (script compares sha1 -> at least 33 distinct per intensity set).
 
 #### F08 Orientation: portrait and landscape, with a lock
-- **Files:** N `Face/FaceLayout.swift`, `App/OrientationController.swift`, `VolocalTests/FaceLayoutTests.swift`, `validation/f08.sh`, `validation/f08p.sh`; M `project.yml` (+ regenerated `Volocal/Info.plist`, `Volocal.xcodeproj/project.pbxproj`), `Face/FaceShapes.swift`, `Face/FaceExtras.swift`, `App/SettingsStore.swift`, `App/VolocalApp.swift`, `App/FaceHomeView.swift`, `App/DrawerOverlay.swift`, `App/ModelLoadingView.swift`, `Pipeline/PipelineView.swift`, `Models/OnboardingView.swift`, `Settings/FaceSettingsView.swift`, `Settings/MoodGalleryView.swift`, `App/ThermalChip.swift`, `App/ContentView.swift`, `Debug/MetricsOverlay.swift`, `Debug/HarnessCommandsFace.swift` (`ui_frames`, `rotate`, `await_orientation`, `seed_history`, `onboarding_scroll`, the new `state.ui` fields), `Debug/HarnessFrames.swift` (N), `App/ColumnGrid.swift` (N), `Settings/SettingsRootView.swift`, `VolocalTests/SettingsStoreTests.swift`, `docs/ai/initial-spec.md`.
+- **Files:** N `Face/FaceLayout.swift`, `App/OrientationController.swift`, `VolocalTests/FaceLayoutTests.swift`, `validation/f08.sh`, `validation/f08p.sh`; M `project.yml` (+ regenerated `Volocal/Info.plist`, `Volocal.xcodeproj/project.pbxproj`), `Face/FaceShapes.swift`, `Face/FaceExtras.swift`, `App/SettingsStore.swift`, `App/VolocalApp.swift`, `App/FaceHomeView.swift`, `App/DrawerOverlay.swift`, `App/ModelLoadingView.swift`, `Pipeline/PipelineView.swift`, `Models/OnboardingView.swift`, `Settings/FaceSettingsView.swift`, `Settings/MoodGalleryView.swift`, `App/ContentView.swift`, `Debug/MetricsOverlay.swift`, `Debug/HarnessCommandsFace.swift` (`ui_frames`, `rotate`, `await_orientation`, `seed_history`, `onboarding_scroll`, the new `state.ui` fields), `Debug/HarnessFrames.swift` (N), `App/ColumnGrid.swift` (N), `Settings/SettingsRootView.swift`, `VolocalTests/SettingsStoreTests.swift`, `docs/ai/initial-spec.md`.
 - **Deps:** F06, F07, S06.
 - **Acceptance:**
   1. The app runs in portrait, landscape-left and landscape-right on the iPhone (`UISupportedInterfaceOrientations` lists the three).
@@ -895,7 +895,7 @@ Pure-logic items with no device UI (F01, F02, M01, M02, SSE parser) can be writt
 - (R2) XCUITest on a physical device depends on a per-device UI Automation setting: best-effort only (H01).
 - (R2) Hosted unit tests would boot the whole app and a second LLM: test-host guard (H01).
 
-- (R3) New risks: TTS real-time under concurrent LLM decode (R3-6 gate and mitigation ladder); rolling prefix checkpoint and bounded history (R3-7); perf measured on the optimised `Perf` build only (R3-18); echo-sourced turns (R3-10); idle-listening thermals (R3-8).
+- (R3) New risks: TTS real-time under concurrent LLM decode (R3-6 gate and mitigation ladder); rolling prefix checkpoint and bounded history (R3-7); perf measured on the optimised `Perf` build only (R3-18); echo-sourced turns (R3-10); idle listening.
 
 ## 6. Review log
 

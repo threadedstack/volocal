@@ -4,7 +4,6 @@
 # covers: scripts/perf-run.sh Volocal/Debug/HarnessCommandsPerf.swift Volocal/Face Volocal/App/FaceHomeView.swift
 # covers: Volocal/Debug/MetricsOverlay.swift
 # serial-audio
-# real-thermal
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 SECONDS_RUN="${SECONDS_RUN:-120}" TRACE_S=30 exec scripts/perf-run.sh

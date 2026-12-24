@@ -56,7 +56,7 @@ final class VoicePipeline: ObservableObject {
         phaseTrace.append((FileLogSink.monotonicMs(), label))
         if phaseTrace.count > 200 { phaseTrace.removeFirst(phaseTrace.count - 200) }
     }
-    /// Revision whose LLM stream is still running (serialized TTS waits for it at `.serious`).
+    /// Revision whose LLM stream is still running .
     private var generatingRevision: Int?
     private var turnRevision: Int { tracker.revision }
     private var cancellables = Set<AnyCancellable>()
@@ -877,7 +877,7 @@ final class VoicePipeline: ObservableObject {
             if tracker.generationEnded(revision: myRevision) != nil {
                 logger.info("[turn] end reason=complete rev=\(myRevision)")
             } else {
-                // Serialized mode held the queued sentences back until the reply finished: start speaking now.
+                // Segments queued while the reply was still streaming: start speaking now.
                 processNextSegment(revision: myRevision)
             }
         }

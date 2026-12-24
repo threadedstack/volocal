@@ -30,7 +30,7 @@ echo "== deploy"; $D deploy >/dev/null || { echo "FAIL deploy"; exit 1; }
 $D cmd wait_ready '{"timeout":300}' 310 > "$OUT/wait_ready.json" 2>&1 || { echo "FAIL wait_ready"; exit 1; }
 MAC_SAY_VOL=${MAC_SAY_VOL:-40}  # 28 was not picked up by the phone microphone at all (no utterance started); 45 was too loud for the room
 MAC_VOL0=$(osascript -e 'output volume of (get volume settings)' 2>/dev/null || echo 38)
-trap '[ -f "$(git worktree list --porcelain | awk "/^worktree /{print \$2; exit}")/build/MAC_QUIET" ] || osascript -e "set volume output volume ${MAC_VOL0}" >/dev/null 2>&1; $D cmd set_aec "{\"enabled\":true}" >/dev/null 2>&1; $D cmd set_thermal "{\"state\":\"clear\"}" >/dev/null 2>&1; $D cmd set_sampling "{\"reset\":true}" >/dev/null 2>&1; $D cmd reset_chat >/dev/null 2>&1' EXIT
+trap '[ -f "$(git worktree list --porcelain | awk "/^worktree /{print \$2; exit}")/build/MAC_QUIET" ] || osascript -e "set volume output volume ${MAC_VOL0}" >/dev/null 2>&1; $D cmd set_aec "{\"enabled\":true}" >/dev/null 2>&1; $D cmd set_sampling "{\"reset\":true}" >/dev/null 2>&1; $D cmd reset_chat >/dev/null 2>&1' EXIT
 $D cmd reset_chat >/dev/null
 # Other lanes persist per-model sampling and settings on the device: start from the product defaults. The plan
 # values (peak-hold 350 ms, margin 0.15, grace 1000 ms, 3 words) are asserted from the live config below.

@@ -260,10 +260,10 @@ actor LlamaContext {
     private var samplingParams: SamplingParams
     nonisolated let loadReport: ContextLoadReport
 
-    /// X04: threads in force now (gen, batch); nil until the first override.
+    /// Threads in force now (gen, batch); nil until the first override.
     private(set) var appliedThreads: (gen: Int, batch: Int)?
 
-    /// Runs generation and batch decode on `n` threads (the thermal lever); nil restores the load-time counts.
+    /// Runs generation and batch decode on `n` threads (the speech yield cap); nil restores the load-time counts.
     func setThreadOverride(_ n: Int?) {
         guard let context else { return }
         let gen = n.map { max(1, $0) } ?? loadReport.nThreads

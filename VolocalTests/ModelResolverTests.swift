@@ -33,12 +33,10 @@ final class ModelResolverTests: XCTestCase {
         defer { store.setContextParams(before, forModelID: r.id) }
         var q = ContextInitParams(); q.nCtx = 32768
         store.setContextParams(q, forModelID: r.id)
-        let small = ModelFit.classify(r, residentLLMBytes: 0).needMB
         var p = q; p.nBatch = 4096; p.nUBatch = 4096
         store.setContextParams(p, forModelID: r.id)
         let big = ModelFit.classify(r, residentLLMBytes: 0)
         XCTAssertGreaterThan(big.needMB, 4096, "n_ubatch 4096 x 262144 vocab x 4 B of logits (4 GB) is counted")
-        _ = small
         XCTAssertEqual(big.fit, .wontFit)
     }
 }
