@@ -127,6 +127,7 @@ private final class CaptureEngine: NSObject, AVCaptureVideoDataOutputSampleBuffe
                 if let err = configure(position: wanted) { return done(err) }
             }
             if !session.isRunning { session.startRunning() }
+            applyFrameRate()   // after the configuration committed: the preset can reset the frame durations
             done(nil)
         }
     }
@@ -155,7 +156,6 @@ private final class CaptureEngine: NSObject, AVCaptureVideoDataOutputSampleBuffe
             configured = true
         }
         position = wanted
-        applyFrameRate()
         return nil
     }
 

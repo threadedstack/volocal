@@ -260,4 +260,5 @@ final class VisionEngineTests: XCTestCase {
         }
         XCTAssertEqual(tokens(0), 30)
         XCTAssertEqual(tokens(3), 30 + ChatTemplates.frameHintTokens)
+    }
 }

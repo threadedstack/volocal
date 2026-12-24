@@ -257,16 +257,22 @@ final class VisionContext: @unchecked Sendable {
     /// Synchronous encode; callers hold the `LlamaContext` actor.
     func encodeNow(_ image: VisionImage) throws -> EncodedImage {
         if let c = cached(image.id.uuidString) { return c }
+        encodeLock.lock(); defer { encodeLock.unlock() }   // `free()` waits on it: the context cannot go while this tokenizes
         guard let ctx = pointer() else { throw VisionError.notLoaded }
         let pc = try tokenizeLocked(ctx, text: marker, addSpecial: false, images: [image])
         guard let (idx, _) = pc.entries.enumerated().first(where: { $0.element.isImage }), let chunk = pc.imageChunks[idx] else { throw VisionError.noImageChunk }
-        return try encodeChunk(chunk, id: image.id.uuidString)
+        return try encodeChunkLocked(chunk, id: image.id.uuidString)
     }
 
     /// Runs the vision encoder on an image chunk and keeps the result (embeddings copied at once: mtmd reuses
     /// one output buffer for every encode).
     func encodeChunk(_ chunk: OpaquePointer, id: String) throws -> EncodedImage {
         encodeLock.lock(); defer { encodeLock.unlock() }
+        return try encodeChunkLocked(chunk, id: id)
+    }
+
+    /// The caller holds `encodeLock`.
+    private func encodeChunkLocked(_ chunk: OpaquePointer, id: String) throws -> EncodedImage {
         if let c = cached(id) { return c }
         guard let ctx = pointer() else { throw VisionError.notLoaded }
         let t0 = CFAbsoluteTimeGetCurrent()

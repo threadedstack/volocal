@@ -26,11 +26,11 @@ extension LocalLlamaProvider: FrameEncoder {
     }
 }
 
-/// Continuous camera mode (spec 4H "Continuous", V05). While `camera.mode == .continuous` the camera delivers a 256 px frame
+/// Continuous camera mode (spec 4H "Continuous", V05). While `camera.mode == .continuous` the camera delivers a 512 px frame
 /// every `intervalMs`. Frames go into the 10 s `FrameWindow`; on the local paths each is also run through the vision
-/// encoder as it arrives, so a turn decodes cached embeddings only. The encoder shares the `LlamaContext` actor with
-/// generation and waits while a reply is generating or speech needs the SoC (`SpeechPriority.llmShouldYield`); while it
-/// waits the newest frame replaces the pending one and the older one counts as dropped. In `remoteOnly` nothing is
+/// encoder as it arrives (on its own thread, never behind a decode on the `LlamaContext` actor), and the model state is rolled
+/// forward frame by frame (`nextRoll`). The encoder stays out while a reply is under way or speech needs the SoC
+/// (`SpeechPriority.llmShouldYield`); while it waits the newest frame replaces the pending one and the older one counts as dropped. In `remoteOnly` nothing is
 /// encoded on the phone. Remote paths get each frame's JPEG made at capture, so a request is not delayed by it.
 @MainActor
 final class ContinuousFrames {

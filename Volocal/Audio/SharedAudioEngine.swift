@@ -947,8 +947,6 @@ final class SharedAudioEngine: ObservableObject {
         return min(max(remaining * (1 / r - 1), minLead), maxLead)
     }
     static let minLead = 0.3, maxLead = 10.0
-    /// What every sentence start costs a player that is already running ahead of synthesis (setup, first chunk), seconds.
-    static let sentenceStartCost = 0.25
 
     /// Current start threshold (seconds of queued audio), from the outlook TTS reports with every chunk.
     private(set) var holdSeconds = SharedAudioEngine.minLead

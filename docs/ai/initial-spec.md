@@ -176,7 +176,7 @@ The AI can see through the iPhone camera, with the local model or the remote LLM
 | 200 | 5 | 0.75 | 4.25 | 1778 | 1232 / 4076 | 3 | 10620 |
 | 100 | 10 | 0.62 | 9.38 | 1703 | 1298 / 3217 | 3 | 10357 |
 
-Default interval: 2000 ms (smallest interval with no drops). Measured on an iPhone 13 Pro Max (Qwen3.5 2B, the automatic context size, 512 px frames, real sensor); a 512 px encode takes ~0.6 s at low duty and 1.3-1.9 s sustained. Frames per turn are 3 (the cap). Speech was measured right after the table with capture at the default interval: 0 pauses and 0 underruns over 24 s of audio (at serious the thermal policy decodes the reply first, then speaks it).
+Default interval: 2000 ms (smallest interval with no drops). Measured on an iPhone 13 Pro Max (Qwen3.5 2B, the automatic context size, 512 px frames, real sensor); a 512 px encode takes ~0.6 s at low duty and 1.3-1.9 s sustained. Frames per turn are 3 (the cap). Speech was measured right after the table with capture at the default interval: 0 pauses and 0 underruns over 24 s of audio.
 <!-- V05-rates:end -->
 * **Context:** only the newest image set (the latest on-request image, or the latest turn's frames) stays in the prompt as images; older image turns become the text `(camera image)`. `PromptFitter` counts image tokens; the newest image set is protected like the newest user turn; older history is dropped first.
 * **Vision models (PocketPal port):** a model can see when it has a paired projector (`mmproj` GGUF).
