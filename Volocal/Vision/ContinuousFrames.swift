@@ -51,6 +51,11 @@ final class ContinuousFrames {
     private(set) var intervalMs = 0
 
     private var pending: VisionImage?
+    /// The newest captured frame, not yet converted: only the frame the encoder picks up is ever converted (newest wins).
+    private var pendingFrame: CapturedFrame?
+    private var remoteConverting = false
+    /// Bumped whenever the frames in flight stop belonging to the current scene (camera, mode or interval changed; the app left the foreground).
+    private var sceneEpoch = 0
     private var loop: Task<Void, Never>?
     private var transition: Task<Void, Never>?
     private var foreground = true
@@ -85,7 +90,7 @@ final class ContinuousFrames {
         if settings.position != position {
             // Frames of the other camera are another scene: they never ride on a turn.
             position = settings.position
-            window.clear(); pending = nil
+            window.clear(); pending = nil; pendingFrame = nil; sceneEpoch += 1
         }
         let want = settings.mode == .continuous
         guard want != active || (want && settings.intervalMs != intervalMs) else { return }
@@ -93,8 +98,9 @@ final class ContinuousFrames {
         ready = false
         intervalMs = settings.intervalMs
         generation += 1
+        sceneEpoch += 1
         let gen = generation
-        pending = nil
+        pending = nil; pendingFrame = nil
         if !want { camera.stopFrames(); window.clear() }
         let interval = settings.intervalMs
         // Transitions run one at a time: the previous one (a model reload may be in flight) is cancelled and awaited first.
@@ -105,7 +111,7 @@ final class ContinuousFrames {
             guard let self, gen == self.generation else { return }
             guard gen == self.generation, want else { return }
             self.ready = true
-            self.camera.onFrame = { [weak self] in self?.received($0) }
+            self.camera.onFrame = { [weak self] in self?.receivedFrame($0) }
             self.camera.wantsFrame = { [weak self] in !(self?.speechBusy() ?? false) }
             self.startDelivery()
             logger.info("[vision] continuous on intervalMs=\(interval) llm=\(self.llmMode().rawValue)")
@@ -122,7 +128,7 @@ final class ContinuousFrames {
     func setForeground(_ on: Bool) {
         guard foreground != on else { return }
         foreground = on
-        if on { if ready || transition == nil { startDelivery() } } else { camera.stopFrames(); pending = nil }
+        if on { if ready || transition == nil { startDelivery() } } else { camera.stopFrames(); pending = nil; pendingFrame = nil; sceneEpoch += 1 }
     }
 
     private func observeScene() {
@@ -133,18 +139,48 @@ final class ContinuousFrames {
 
     // MARK: Capture
 
+    /// The camera's newest frame, still unconverted. On the local paths it waits as the single pending frame (a newer one replaces it
+    /// and counts as dropped) and is converted when the encoder takes it. `remoteOnly` has no encoder: its frames are converted
+    /// at once, for the window and their JPEGs.
+    func receivedFrame(_ frame: CapturedFrame) {
+        guard active else { return }
+        if llmMode() == .remoteOnly {
+            // One conversion at a time (each holds a sensor buffer): a frame arriving meanwhile is dropped, the newest wins.
+            guard !remoteConverting else { stats.captured(); stats.dropped(); return }
+            remoteConverting = true
+            let gen = sceneEpoch
+            Task {
+                let image = await frame.convert()
+                remoteConverting = false
+                if let image, gen == sceneEpoch { received(image) }
+            }
+            return
+        }
+        stats.captured()
+        if pendingFrame != nil || pending != nil { stats.dropped() }
+        pending = nil
+        pendingFrame = frame
+        kick()
+    }
+
+    /// A converted frame (remote-only delivery; tests).
     func received(_ image: VisionImage) {
         guard active else { return }
         stats.captured()
-        window.add(image, now: clock())
-        let mode = llmMode()
-        if mode != .localOnly {
-            Task.detached(priority: .utility) { _ = image.jpegData() }
-        }
-        guard mode != .remoteOnly else { return }
-        if pending != nil { stats.dropped() }
+        admit(image)
+        guard llmMode() != .remoteOnly else { return }
+        if pending != nil || pendingFrame != nil { stats.dropped() }
+        pendingFrame = nil
         pending = image
         kick()
+    }
+
+    /// The frame enters the 10 s window (and gets its JPEG ready when a remote path may use it).
+    private func admit(_ image: VisionImage) {
+        window.add(image, now: clock())
+        if llmMode() != .localOnly {
+            Task.detached(priority: .utility) { _ = image.jpegData() }
+        }
     }
 
     private func kick() {
@@ -161,12 +197,21 @@ final class ContinuousFrames {
     }
 
     private func encodeLoop() async {
-        while pending != nil, !Task.isCancelled {
+        while pending != nil || pendingFrame != nil, !Task.isCancelled {
             guard canEncode else { try? await Task.sleep(for: .milliseconds(SpeechPriority.pollMs)); continue }
-            guard let image = pending else { break }
+            isEncoding = true   // the conversion of the frame it takes is part of the encoder's work
+            var taken = pending
             pending = nil
+            if taken == nil, let frame = pendingFrame {
+                pendingFrame = nil
+                let gen = sceneEpoch
+                taken = await frame.convert()
+                // The camera, the mode or the app's state changed during the conversion: the frame belongs to the old scene.
+                if gen != sceneEpoch || !active || !foreground { taken = nil }
+                if let t = taken { admit(t) }
+            }
+            guard let image = taken else { isEncoding = false; continue }
             do {
-                isEncoding = true
                 let r: (ms: Double, tokens: Int)
                 do { r = try await local.encodeFrame(image); isEncoding = false } catch { isEncoding = false; throw error }
                 stats.encoded(ms: r.ms)
@@ -279,7 +324,7 @@ final class ContinuousFrames {
 
     #if DEBUG
     /// Harness: the camera's source changed (another scene): the frames of the old one leave the window.
-    func clearWindow() { window.clear(); pending = nil }
+    func clearWindow() { window.clear(); pending = nil; pendingFrame = nil; sceneEpoch += 1 }
     /// Tests: runs as if Settings > Camera were continuous, without a camera.
     func activateForTests() { active = true }
     var encodeLoopIdle: Bool { loop == nil }

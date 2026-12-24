@@ -210,10 +210,11 @@ final class CameraSettingsTests: XCTestCase {
         let url = try XCTUnwrap(bundle.url(forResource: "red-circle", withExtension: "png") ?? bundle.url(forResource: "red-circle", withExtension: "png", subdirectory: "vision"))
         try cam.useFixtureFrames([url], cycleMs: 0)
         var got: [VisionImage] = []
-        cam.onFrame = { got.append($0) }
+        cam.onFrame = { f in Task { @MainActor in if let i = await f.convert() { got.append(i) } } }
         cam.startFrames(intervalMs: 50, maxSide: 256)
         try await Task.sleep(nanoseconds: 600_000_000)
         cam.stopFrames()
+        try await Task.sleep(nanoseconds: 100_000_000)   // conversions already started finish
         let n = got.count
         XCTAssertGreaterThanOrEqual(n, 5)
         XCTAssertLessThanOrEqual(n, 13)

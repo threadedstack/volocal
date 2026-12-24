@@ -115,7 +115,7 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
 
     /// The request as bytes. `tools` is written from the ordered values (parameter order is meaningful to the
     /// model and the server's template), everything else with sorted keys.
-    static func encode(_ body: [String: Any], tools: [ToolValue]) -> Data? {
+    nonisolated static func encode(_ body: [String: Any], tools: [ToolValue]) -> Data? {
         var b = body
         b.removeValue(forKey: "tools")
         guard var data = try? JSONSerialization.data(withJSONObject: b, options: [.sortedKeys]) else { return nil }
@@ -128,7 +128,7 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     }
 
     /// The JSON body of one chat request. llama.cpp-only fields go out only for `serverType == .llamaCpp`.
-    static func requestBody(messages: [ChatMessage], params: SamplingParams, config: RemoteServerConfig, thinkingOff: Bool,
+    nonisolated static func requestBody(messages: [ChatMessage], params: SamplingParams, config: RemoteServerConfig, thinkingOff: Bool,
                             tools: [ToolValue] = []) -> [String: Any] {
         let p = params.clamped()
         var body: [String: Any] = [
@@ -156,7 +156,7 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
 
     /// One message as OpenAI JSON. Text-only stays a plain string; a message with images becomes content parts,
     /// the text first and then each image as a base64 JPEG data URL, in order (spec 4H).
-    static func wireMessage(_ m: ChatMessage) -> [String: Any] {
+    nonisolated static func wireMessage(_ m: ChatMessage) -> [String: Any] {
         if m.role == .tool {
             return ["role": "tool", "tool_call_id": m.toolCallID ?? "", "content": m.content]
         }
@@ -213,27 +213,37 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                 return
             }
             let toolValues = Self.format.templateTools(tools)   // once per request
-            let body = Self.requestBody(messages: wireMessages(messages, tools: tools), params: params, config: cfg, thinkingOff: thinkingOff(), tools: toolValues)
-            guard let data = Self.encode(body, tools: toolValues) else {
-                continuation.finish(throwing: RemoteError.badURL("request body"))
-                return
-            }
-            var req = URLRequest(url: url)
-            req.httpMethod = "POST"
-            req.httpBody = data
-            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            req.setValue("text/event-stream", forHTTPHeaderField: "Accept")
-            if !cfg.apiKey.isEmpty { req.setValue("Bearer \(cfg.apiKey)", forHTTPHeaderField: "Authorization") }
-            // Per-packet idle timeout only; the time-to-first-content budget is the router's (R02) separate race.
-            req.timeoutInterval = requestTimeout
-
+            let wired = wireMessages(messages, tools: tools)
+            let thinkingOffNow = thinkingOff()
+            let timeout = requestTimeout
             let sc = URLSessionConfiguration.ephemeral
             sc.waitsForConnectivity = false
-            sc.timeoutIntervalForRequest = requestTimeout
+            sc.timeoutIntervalForRequest = timeout
             let session = URLSession(configuration: sc)
             activeSession = session
 
             let task = Task.detached { [weak self] in
+                // The JPEGs, base64 and JSON of the images are made here, off the main actor: the router's first-content budget is
+                // already running, and a body built on a busy main actor used up part of it.
+                let body = Self.requestBody(messages: wired, params: params, config: cfg, thinkingOff: thinkingOffNow, tools: toolValues)
+                guard let data = Self.encode(body, tools: toolValues) else {
+                    await MainActor.run {
+                        guard let self, self.seq == mySeq else { return }
+                        self.activeTask = nil
+                        self.activeSession = nil
+                    }
+                    session.invalidateAndCancel()
+                    continuation.finish(throwing: RemoteError.badURL("request body"))
+                    return
+                }
+                var req = URLRequest(url: url)
+                req.httpMethod = "POST"
+                req.httpBody = data
+                req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                req.setValue("text/event-stream", forHTTPHeaderField: "Accept")
+                if !cfg.apiKey.isEmpty { req.setValue("Bearer \(cfg.apiKey)", forHTTPHeaderField: "Authorization") }
+                // Per-packet idle timeout only; the time-to-first-content budget is the router's (R02) separate race.
+                req.timeoutInterval = timeout
                 await Self.run(session: session, request: req, tools: tools, continuation: continuation, progress: { n in
                     Task { @MainActor in
                         guard let self, self.seq == mySeq else { return }

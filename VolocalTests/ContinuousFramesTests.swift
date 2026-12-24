@@ -67,6 +67,41 @@ final class ContinuousFramesTests: XCTestCase {
         XCTAssertFalse(cf.isEncoding)
     }
 
+    func testOnlyTheFrameTheEncoderTakesIsConverted() async {
+        let enc = FakeEncoder(); enc.isInactive = true
+        let cf = make(enc)
+        var converted: [Int] = []
+        func frame(_ n: Int) -> CapturedFrame { CapturedFrame(sequence: n) { converted.append(n); return VisionImage(width: 1, height: 1, rgb: Data([1, 2, 3])) } }
+        cf.receivedFrame(frame(1)); cf.receivedFrame(frame(2)); cf.receivedFrame(frame(3))
+        try? await Task.sleep(for: .milliseconds(150))
+        XCTAssertTrue(converted.isEmpty, "nothing is converted while the encoder cannot take a frame")
+        enc.isInactive = false
+        await wait { enc.encoded.count == 1 }
+        XCTAssertEqual(converted, [3], "newest wins: only the frame the encoder took was converted")
+        XCTAssertEqual(cf.stats.counters.captured, 3)
+        XCTAssertEqual(cf.stats.counters.dropped, 2)
+        XCTAssertEqual(cf.window.count, 1)
+    }
+
+    func testAFrameConvertedAcrossASceneChangeIsNotAdmitted() async {
+        let enc = FakeEncoder()
+        let cf = make(enc)
+        var release: CheckedContinuation<Void, Never>?
+        let started = expectation(description: "conversion started")
+        let frame = CapturedFrame(sequence: 1) {
+            started.fulfill()
+            await withCheckedContinuation { release = $0 }
+            return VisionImage(width: 1, height: 1, rgb: Data([1, 2, 3]))
+        }
+        cf.receivedFrame(frame)
+        await fulfillment(of: [started], timeout: 5)
+        cf.clearWindow()               // the camera changed while the frame was being converted
+        release?.resume()
+        await wait { cf.encodeLoopIdle }
+        XCTAssertEqual(cf.window.count, 0)
+        XCTAssertTrue(enc.encoded.isEmpty)
+    }
+
     func testNoEncodeWhileInactive() async {
         let enc = FakeEncoder(); enc.isInactive = true
         let cf = make(enc)

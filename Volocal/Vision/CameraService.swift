@@ -165,6 +165,13 @@ private final class CaptureEngine: NSObject, AVCaptureVideoDataOutputSampleBuffe
     }
 }
 
+/// The newest sensor (or fixture) frame at one delivery, not yet converted.
+struct CapturedFrame {
+    let sequence: Int
+    /// Scales, rotates and packs the frame to the delivery's `maxSide` off the main actor; nil when it cannot be converted.
+    let convert: @MainActor () async -> VisionImage?
+}
+
 /// A pixel buffer handed to a detached conversion (the buffer is immutable once the sensor delivered it).
 private struct PixelBufferBox: @unchecked Sendable {
     let buffer: CVPixelBuffer
@@ -180,7 +187,7 @@ private struct PixelBufferBox: @unchecked Sendable {
 ///
 /// API for the vision features (V04 `[look]`, V05 continuous frames):
 /// - `newestFrameOffMain(maxSide:)`: the newest frame, upright for the current interface orientation, downscaled to `maxSide`.
-/// - `onFrame` + `startFrames(intervalMs:maxSide:)` / `stopFrames()`: a converted frame every interval.
+/// - `onFrame` + `startFrames(intervalMs:maxSide:)` / `stopFrames()`: the newest captured frame every interval, converted only when the receiver takes it (`CapturedFrame.convert`).
 /// - `framesPerSec`, `permission`, `mode`, `position`, `isRunning`.
 @MainActor
 final class CameraService: ObservableObject {
@@ -190,8 +197,10 @@ final class CameraService: ObservableObject {
     @Published private(set) var isRunning = false
     @Published private(set) var lastError: String?
 
-    /// Called on the main actor with each converted frame while `startFrames` is active.
-    var onFrame: ((VisionImage) -> Void)?
+    /// Called on the main actor with the newest captured frame every interval while `startFrames` is active. The frame is only a
+    /// reference to the sensor buffer: the scale, rotate and pack happen when the receiver calls `convert()` (a frame nobody takes
+    /// is never converted, so it costs no CPU or GPU).
+    var onFrame: ((CapturedFrame) -> Void)?
     /// False while a reply is under way: a turn takes the frames captured after the previous reply ended, so frames captured during
     /// one are not the ones the next turn needs (after a barge-in the merged turn simply has no frames from the cut reply, and the
     /// frames captured while the user speaks again). The conversion (scale, rotate, pack) is then not done, since it competes with
@@ -390,24 +399,34 @@ final class CameraService: ObservableObject {
     /// The look tool and the continuous delivery use this one.
     func newestFrameOffMain(maxSide: Int) async -> VisionImage? { await newestFrameAndSequence(maxSide: maxSide)?.image }
 
-    /// The converted frame with the sensor sequence it came from (continuous delivery marks that one as delivered).
+    /// The converted frame with the sensor sequence it came from.
     func newestFrameAndSequence(maxSide: Int) async -> (image: VisionImage, sequence: Int)? {
+        guard let frame = capturedFrame(maxSide: maxSide), let img = await frame.convert() else { return nil }
+        return (img, frame.sequence)
+    }
+
+    /// A reference to the newest frame; its conversion runs only when `convert` is called.
+    func capturedFrame(maxSide: Int) -> CapturedFrame? {
         #if DEBUG
         if let f = fixture {
-            guard let img = await Task.detached(priority: .userInitiated, operation: { f.frame(maxSide: maxSide) }).value else { return nil }
-            note(img); return (img, engine.slot.currentSequence)
+            let seq = engine.slot.currentSequence
+            return CapturedFrame(sequence: seq) { [weak self] in
+                guard let img = await Task.detached(priority: .userInitiated, operation: { f.frame(maxSide: maxSide) }).value else { return nil }
+                self?.note(img); return img
+            }
         }
         #endif
         guard let latest = engine.slot.latest() else { return nil }
         let rotation = Self.rotationAngle(for: interfaceOrientation)
         let conv = converter
         let box = PixelBufferBox(latest.buffer)
-        let img = await Task.detached(priority: .userInitiated) {
-            conv.convert(box.buffer, maxSide: maxSide, rotation: rotation, capturedAt: latest.stamp)
-        }.value
-        guard let img else { return nil }
-        note(img)
-        return (img, latest.sequence)
+        return CapturedFrame(sequence: latest.sequence) { [weak self] in
+            let img = await Task.detached(priority: .userInitiated) {
+                conv.convert(box.buffer, maxSide: maxSide, rotation: rotation, capturedAt: latest.stamp)
+            }.value
+            if let img { self?.note(img) }
+            return img
+        }
     }
 
     private func note(_ img: VisionImage) { lastFrameSize = (img.width, img.height); framesProduced += 1 }
@@ -435,11 +454,9 @@ final class CameraService: ObservableObject {
                 #endif
                 guard self.wantsFrame() else { continue }
                 guard fromFixture || self.engine.slot.currentSequence != self.deliveredSequence,
-                      let got = await self.newestFrameAndSequence(maxSide: maxSide) else { continue }
-                if Task.isCancelled { return }
-                let img = got.image
-                self.deliveredSequence = got.sequence
-                self.onFrame?(img)
+                      let frame = self.capturedFrame(maxSide: maxSide) else { continue }
+                self.deliveredSequence = frame.sequence
+                self.onFrame?(frame)
             }
         }
         logger.info("[camera] frames start intervalMs=\(intervalMs) maxSide=\(maxSide)")
