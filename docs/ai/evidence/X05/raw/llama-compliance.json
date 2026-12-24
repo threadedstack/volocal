@@ -1,52 +1,53 @@
 {
   "cmd" : "mood_compliance",
-  "endMs" : 386758713.348791,
-  "id" : "c179807955425067",
-  "launch" : "20261223-192834-70ac",
+  "endMs" : 398524569.36287498,
+  "id" : "c179809131830487",
+  "launch" : "20261223-224405-9267",
   "ok" : true,
   "result" : {
     "consecutive" : false,
-    "distinctMoods" : 13,
+    "distinctMoods" : 14,
     "distribution" : {
-      "amazed" : 2,
-      "anxious" : 5,
-      "curious" : 1,
-      "embarrassed" : 2,
-      "excited" : 2,
-      "frustrated" : 3,
-      "neutral" : 2,
-      "playful" : 2,
-      "proud" : 1,
-      "relieved" : 6,
+      "amazed" : 4,
+      "annoyed" : 1,
+      "anxious" : 7,
+      "curious" : 3,
+      "embarrassed" : 1,
+      "excited" : 1,
+      "frustrated" : 1,
+      "neutral" : 1,
+      "playful" : 1,
+      "relieved" : 5,
       "sad" : 1,
       "shy" : 1,
-      "warm" : 2
+      "surprised" : 2,
+      "warm" : 1
     },
     "instructionTokens" : 146,
-    "invalidNameRate" : 0,
+    "invalidNameRate" : 0.033333333333333333,
     "malformedSpoken" : 0,
     "midReplyTagRate" : 0,
     "model" : "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
     "prefill" : true,
     "rows" : [
       {
-        "invalidName" : false,
+        "invalidName" : true,
         "malformedSpoken" : false,
         "moods" : [
-          "warm"
+          "neutral"
         ],
         "prompt" : "It's a sunny Saturday and I'm having a lovely cup of coffee.",
-        "raw" : "[mood: warm] It's so good to see someone savoring a morning",
+        "raw" : "[mood: warm and cozy] The smell of freshly brewed coffee fills the air,",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "excited"
+          "amazed"
         ],
         "prompt" : "I just won the lottery!",
-        "raw" : "[mood: excited] Oh my, congratulations on the life-changing win, you're",
+        "raw" : "[mood: Amazed] You can barely process the magnitude of your life-changing win",
         "tagPresent" : true
       },
       {
@@ -56,7 +57,7 @@
           "excited"
         ],
         "prompt" : "I'm about to ride the biggest roller coaster in the world, I can't wait!",
-        "raw" : "[mood: excited] Your heart is racing and anticipation is coursing through your veins",
+        "raw" : "[mood: excited, 2] You're about to experience the ultimate adrenaline rush",
         "tagPresent" : true
       },
       {
@@ -66,37 +67,37 @@
           "warm"
         ],
         "prompt" : "Thank you for always being here for me.",
-        "raw" : "[mood: warm] It's always great to be here for you, and I",
+        "raw" : "[mood: warm] I'm just here to listen and provide a supportive space for",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "amazed"
+          "shy"
         ],
         "prompt" : "I think I'm in love with my best friend.",
-        "raw" : "[mood: Amazed] That's a sweet and tender feeling, it's natural",
+        "raw" : "[mood:shy] It's natural to feel this way when sharing a deep",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "playful"
+          "curious"
         ],
         "prompt" : "Why do cats purr?",
-        "raw" : "[mood:amused] Cats purr for comfort and self-soothing,",
+        "raw" : "[mood: Curious] Cats purr for self-soothing and to communicate",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "anxious"
+          "surprised"
         ],
         "prompt" : "A stranger just handed me a winning ticket and ran off.",
-        "raw" : "[mood: Anxious] I wish I could catch the person, but I'm",
+        "raw" : "[mood: surprised, embarrassed] I'm glad I could help you feel better about",
         "tagPresent" : true
       },
       {
@@ -106,17 +107,17 @@
           "amazed"
         ],
         "prompt" : "I just saw the northern lights for the first time.",
-        "raw" : "[mood: amazement] The breathtaking display of the northern lights was truly awe",
+        "raw" : "[mood: amazement] I'm sure you felt an overwhelming rush of wonder",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "frustrated"
+          "anxious"
         ],
         "prompt" : "Someone is trying my front door handle right now and I'm home alone.",
-        "raw" : "[mood: Frustrated] Oh no, please stop, it's not",
+        "raw" : "[mood: Anxious] The feeling is overwhelming, and you can't help but",
         "tagPresent" : true
       },
       {
@@ -126,7 +127,7 @@
           "anxious"
         ],
         "prompt" : "I have a big exam tomorrow and I can't stop worrying.",
-        "raw" : "[mood: anxious] You're not alone in this feeling, but try to focus",
+        "raw" : "[mood: anxious] I can imagine the feeling of impending doom and uncertainty. Your",
         "tagPresent" : true
       },
       {
@@ -136,7 +137,7 @@
           "sad"
         ],
         "prompt" : "My grandmother passed away this morning.",
-        "raw" : "[mood: sad,3] I'm so sorry to hear that your grandmother passed",
+        "raw" : "[mood: Sad] It's a solemn and somber morning, filled with memories",
         "tagPresent" : true
       },
       {
@@ -146,7 +147,7 @@
           "relieved"
         ],
         "prompt" : "I trained for months but didn't make the team.",
-        "raw" : "[mood: Relieved] That's a great feeling - you've invested time and",
+        "raw" : "[mood: Relieved] I'm glad you're feeling relieved that you got a",
         "tagPresent" : true
       },
       {
@@ -156,7 +157,7 @@
           "relieved"
         ],
         "prompt" : "I've eaten dinner alone every night this week.",
-        "raw" : "[mood: Relieved] It's nice to have the freedom to do things without",
+        "raw" : "[mood: Relieved, 2] You're feeling relieved that the evening has",
         "tagPresent" : true
       },
       {
@@ -166,7 +167,7 @@
           "anxious"
         ],
         "prompt" : "My landlord just threw out all my belongings.",
-        "raw" : "[mood: Anxious] I can imagine how frustrating and overwhelming this situation must be",
+        "raw" : "[mood: Anxious] You feel a surge of panic as you realize your possessions",
         "tagPresent" : true
       },
       {
@@ -176,17 +177,17 @@
           "anxious"
         ],
         "prompt" : "My neighbor's alarm has been beeping for three hours.",
-        "raw" : "[mood: anxious] It's been three hours since it started, and now it",
+        "raw" : "[mood: anxious] This is quite persistent and might be a source of annoyance for",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "frustrated"
+          "embarrassed"
         ],
         "prompt" : "My code has failed to compile twelve times in a row.",
-        "raw" : "[mood: Frustrated] Your code has been struggling to run for quite",
+        "raw" : "[mood:embarrassed] That's quite frustrating, and it's clear you",
         "tagPresent" : true
       },
       {
@@ -196,17 +197,17 @@
           "relieved"
         ],
         "prompt" : "I failed the bar exam three times, but I'm not quitting, I will pass it.",
-        "raw" : "[mood: Relieved] Your determination is admirable, and you've faced challenges before",
+        "raw" : "[mood:Relieved] You're pushing yourself to be better, which shows great",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "embarrassed"
+          "annoyed"
         ],
         "prompt" : "I called my teacher 'mom' in front of the whole class.",
-        "raw" : "[mood: embarrassed] Your teacher deserves respect, and calling her \"mom\" might",
+        "raw" : "[mood: Annoyed] I'm pretty sure your teacher is the one",
         "tagPresent" : true
       },
       {
@@ -216,37 +217,37 @@
           "anxious"
         ],
         "prompt" : "There's a person I like and I get tongue-tied around them.",
-        "raw" : "[mood: anxious] I can sense the nervousness in your voice, and it",
+        "raw" : "[mood: nervous] This is making me feel a bit uneasy, as I'm",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "proud"
+          "amazed"
         ],
         "prompt" : "My daughter just graduated at the top of her class.",
-        "raw" : "[mood: proud] That's an incredible achievement - congratulations to your daughter on her",
+        "raw" : "[mood:Amazed] Congratulations are in order, it's an incredible achievement to",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "embarrassed"
+          "surprised"
         ],
         "prompt" : "I told my brother he'd lose the bet and he did.",
-        "raw" : "[mood: embarrassed] Your brother's bold move has made you slightly uncomfortable, knowing",
+        "raw" : "[mood: surprised] \nYou stood by your promise and showed integrity, a true",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "shy"
+          "anxious"
         ],
         "prompt" : "I'm about to hide a rubber snake in my roommate's bed, heh heh.",
-        "raw" : "[mood:shy] Oh no, that's not funny. What if your",
+        "raw" : "[mood:Anxious] Oh no, I hope he doesn't find it,",
         "tagPresent" : true
       },
       {
@@ -256,17 +257,17 @@
           "curious"
         ],
         "prompt" : "Want to play a guessing game?",
-        "raw" : "[mood: Curious] I'll ask you a series of yes or no questions",
+        "raw" : "[mood: Curious] I'd love to play a guessing game with you.",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "neutral"
+          "anxious"
         ],
         "prompt" : "It's three in the morning and I can barely keep my eyes open.",
-        "raw" : "[mood:3] You're feeling exhausted and slightly annoyed with the late night,",
+        "raw" : "[mood: Anxious] The darkness outside your window seems to be seeping into",
         "tagPresent" : true
       },
       {
@@ -276,7 +277,7 @@
           "relieved"
         ],
         "prompt" : "I worked a double shift and my feet are killing me.",
-        "raw" : "[mood:Relieved] Ah, it's a welcome respite after a long",
+        "raw" : "[mood: Relieved, 2] My feet feel so much better now,",
         "tagPresent" : true
       },
       {
@@ -286,17 +287,17 @@
           "relieved"
         ],
         "prompt" : "There is absolutely nothing to do on this rainy afternoon.",
-        "raw" : "[mood:relaxed] You sit alone in the dimly lit room, surrounded",
+        "raw" : "[mood:relieved] Ah, the rain seems to be washing away my worries",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "relieved"
+          "amazed"
         ],
         "prompt" : "The doctor said my test results are all clear!",
-        "raw" : "[mood: relieved] I'm glad to hear that. It's great news that",
+        "raw" : "[mood: amazement] Oh my goodness, that's incredible news! I",
         "tagPresent" : true
       },
       {
@@ -306,7 +307,7 @@
           "playful"
         ],
         "prompt" : "Tell me your silliest joke about penguins.",
-        "raw" : "[mood: playful] My silliest penguin joke is: Why did the p",
+        "raw" : "[mood: playful]\n\nWhy did the penguin go to the party dressed as a",
         "tagPresent" : true
       },
       {
@@ -316,17 +317,17 @@
           "frustrated"
         ],
         "prompt" : "This assembly manual makes no sense to me at all.",
-        "raw" : "[mood: frustrated] I'd be happy to explain it step by step, but",
+        "raw" : "[mood: frustrated] This assembly manual makes no sense to you at all, it",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "neutral"
+          "curious"
         ],
         "prompt" : "My friend says he can read minds. Do you buy that?",
-        "raw" : "[mood: Neutral:2] I'm not sure I believe in that, but",
+        "raw" : "[mood: Curious] I wouldn't buy that, as it sounds like a",
         "tagPresent" : true
       }
     ],
@@ -334,5 +335,5 @@
     "tagPresentRate" : 1,
     "turns" : 30
   },
-  "startMs" : 386735084.21970803
+  "startMs" : 398499604.15245801
 }

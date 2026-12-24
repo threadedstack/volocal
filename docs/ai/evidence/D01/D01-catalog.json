@@ -1,8 +1,8 @@
 {
   "cmd" : "list_models",
-  "endMs" : 194787664.77175,
-  "id" : "c17978876073829",
-  "launch" : "20261221-141223-f3c7",
+  "endMs" : 392581613.76720798,
+  "id" : "c179808540011340",
+  "launch" : "20261223-210941-b0f2",
   "ok" : true,
   "result" : {
     "active" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
@@ -18,9 +18,11 @@
           "ceilingBytes" : 4294967296,
           "estimate" : {
             "computeMB" : 39.299999999999997,
+            "encoderMB" : 0,
             "fixedMB" : 13.4,
             "footprintMB" : 97,
             "kvMB" : 24,
+            "projectorMB" : 0,
             "recurrentMB" : 20.300000000000001,
             "source" : "anchored",
             "totalMB" : 1363.2,
@@ -52,9 +54,11 @@
           "ceilingBytes" : 4294967296,
           "estimate" : {
             "computeMB" : 39.299999999999997,
+            "encoderMB" : 0,
             "fixedMB" : 13.4,
             "footprintMB" : 97,
             "kvMB" : 24,
+            "projectorMB" : 0,
             "recurrentMB" : 20.300000000000001,
             "source" : "anchored",
             "totalMB" : 1428.5,
@@ -85,9 +89,11 @@
           "ceilingBytes" : 4294967296,
           "estimate" : {
             "computeMB" : 74.200000000000003,
+            "encoderMB" : 0,
             "fixedMB" : 13.4,
             "footprintMB" : 311.5,
             "kvMB" : 224,
+            "projectorMB" : 0,
             "recurrentMB" : 0,
             "source" : "formula",
             "totalMB" : 1367.5999999999999,
@@ -118,9 +124,11 @@
           "ceilingBytes" : 4294967296,
           "estimate" : {
             "computeMB" : 128,
+            "encoderMB" : 0,
             "fixedMB" : 13.4,
             "footprintMB" : 193.40000000000001,
             "kvMB" : 52,
+            "projectorMB" : 0,
             "recurrentMB" : 0,
             "source" : "formula",
             "totalMB" : 962.10000000000002,
@@ -151,9 +159,11 @@
           "ceilingBytes" : 4294967296,
           "estimate" : {
             "computeMB" : 58.600000000000001,
+            "encoderMB" : 0,
             "fixedMB" : 13.4,
             "footprintMB" : 136,
             "kvMB" : 64,
+            "projectorMB" : 0,
             "recurrentMB" : 0,
             "source" : "anchored",
             "totalMB" : 906.29999999999995,
@@ -184,9 +194,11 @@
           "ceilingBytes" : 4294967296,
           "estimate" : {
             "computeMB" : 125.3,
+            "encoderMB" : 0,
             "fixedMB" : 13.4,
             "footprintMB" : 362.60000000000002,
             "kvMB" : 224,
+            "projectorMB" : 0,
             "recurrentMB" : 0,
             "source" : "formula",
             "totalMB" : 2288.4000000000001,
@@ -216,9 +228,11 @@
           "ceilingBytes" : 4294967296,
           "estimate" : {
             "computeMB" : 125,
+            "encoderMB" : 0,
             "fixedMB" : 13.4,
             "footprintMB" : 170.69999999999999,
             "kvMB" : 32,
+            "projectorMB" : 0,
             "recurrentMB" : 0.29999999999999999,
             "source" : "formula",
             "totalMB" : 1767.5999999999999,
@@ -245,11 +259,34 @@
     ],
     "identifier" : "iPhone14,3",
     "local" : {
-      "freeBytes" : 51242682990,
+      "freeBytes" : 46549920522,
       "importing" : false,
       "models" : [
         {
-          "addedAt" : 1797880156.347286,
+          "addedAt" : 1797899922.0619249,
+          "displayName" : "gemma-3-1b-it-Q8_0",
+          "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q8_0.gguf",
+          "meta" : {
+            "arch" : "gemma3",
+            "hasTemplate" : true,
+            "name" : "Gemma 3 1b It",
+            "nCtxTrain" : 32768,
+            "nParams" : 999885952,
+            "paramsLabel" : "1.0B",
+            "tensorCount" : 340,
+            "version" : 3
+          },
+          "origin" : "hf",
+          "params" : 999885952,
+          "paramsLabel" : "1.0B",
+          "projectorStatus" : "not_needed",
+          "relativePath" : "hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q8_0.gguf",
+          "sizeBytes" : 1069306368,
+          "uiID" : "ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q8_0.gguf",
+          "visionCapable" : false
+        },
+        {
+          "addedAt" : 1797977112.115406,
           "displayName" : "Gemma 3 1B",
           "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
           "meta" : {
@@ -265,6 +302,7 @@
           "origin" : "preset",
           "params" : 999885952,
           "paramsLabel" : "1.0B",
+          "projectorStatus" : "not_needed",
           "relativePath" : "hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
           "sizeBytes" : 806058240,
           "templateVerdict" : {
@@ -275,7 +313,8 @@
             "source" : "llama_chat_apply",
             "templateID" : "gguf"
           },
-          "uiID" : "ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q4_K_M.gguf"
+          "uiID" : "ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q4_K_M.gguf",
+          "visionCapable" : false
         },
         {
           "addedAt" : 1797865751.0827169,
@@ -291,9 +330,12 @@
             "tensorCount" : 335,
             "version" : 3
           },
+          "mmprojRelativePath" : "hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/mmproj-Qwen_Qwen3.5-2B-f16.gguf",
+          "mmprojSizeBytes" : 668227136,
           "origin" : "preset",
           "params" : 1942653248,
           "paramsLabel" : "1.9B",
+          "projectorStatus" : "downloaded",
           "relativePath" : "hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf",
           "sizeBytes" : 1327696992,
           "templateVerdict" : {
@@ -304,11 +346,12 @@
             "source" : "jinja",
             "templateID" : "gguf"
           },
-          "uiID" : "bartowski_Qwen_Qwen3.5-2B-GGUF_Qwen_Qwen3.5-2B-Q4_K_S.gguf"
+          "uiID" : "bartowski_Qwen_Qwen3.5-2B-GGUF_Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+          "visionCapable" : true
         }
       ],
       "partialBytes" : 0,
-      "totalBytes" : 2133755232
+      "totalBytes" : 3203061600
     },
     "ramBand" : "4-6",
     "ramBytes" : 5913853952,
@@ -319,9 +362,11 @@
           "ceilingBytes" : 4294967296,
           "estimate" : {
             "computeMB" : 39.299999999999997,
+            "encoderMB" : 0,
             "fixedMB" : 13.4,
             "footprintMB" : 97,
             "kvMB" : 24,
+            "projectorMB" : 0,
             "recurrentMB" : 20.300000000000001,
             "source" : "anchored",
             "totalMB" : 1363.2,
@@ -353,9 +398,11 @@
           "ceilingBytes" : 4294967296,
           "estimate" : {
             "computeMB" : 128,
+            "encoderMB" : 0,
             "fixedMB" : 13.4,
             "footprintMB" : 193.40000000000001,
             "kvMB" : 52,
+            "projectorMB" : 0,
             "recurrentMB" : 0,
             "source" : "formula",
             "totalMB" : 962.10000000000002,
@@ -386,9 +433,11 @@
           "ceilingBytes" : 4294967296,
           "estimate" : {
             "computeMB" : 58.600000000000001,
+            "encoderMB" : 0,
             "fixedMB" : 13.4,
             "footprintMB" : 136,
             "kvMB" : 64,
+            "projectorMB" : 0,
             "recurrentMB" : 0,
             "source" : "anchored",
             "totalMB" : 906.29999999999995,
@@ -419,9 +468,11 @@
           "ceilingBytes" : 4294967296,
           "estimate" : {
             "computeMB" : 74.200000000000003,
+            "encoderMB" : 0,
             "fixedMB" : 13.4,
             "footprintMB" : 311.5,
             "kvMB" : 224,
+            "projectorMB" : 0,
             "recurrentMB" : 0,
             "source" : "formula",
             "totalMB" : 1367.5999999999999,
@@ -452,9 +503,11 @@
           "ceilingBytes" : 4294967296,
           "estimate" : {
             "computeMB" : 39.299999999999997,
+            "encoderMB" : 0,
             "fixedMB" : 13.4,
             "footprintMB" : 97,
             "kvMB" : 24,
+            "projectorMB" : 0,
             "recurrentMB" : 20.300000000000001,
             "source" : "anchored",
             "totalMB" : 1428.5,
@@ -485,9 +538,11 @@
           "ceilingBytes" : 4294967296,
           "estimate" : {
             "computeMB" : 125,
+            "encoderMB" : 0,
             "fixedMB" : 13.4,
             "footprintMB" : 170.69999999999999,
             "kvMB" : 32,
+            "projectorMB" : 0,
             "recurrentMB" : 0.29999999999999999,
             "source" : "formula",
             "totalMB" : 1767.5999999999999,
@@ -517,9 +572,11 @@
           "ceilingBytes" : 4294967296,
           "estimate" : {
             "computeMB" : 125.3,
+            "encoderMB" : 0,
             "fixedMB" : 13.4,
             "footprintMB" : 362.60000000000002,
             "kvMB" : 224,
+            "projectorMB" : 0,
             "recurrentMB" : 0,
             "source" : "formula",
             "totalMB" : 2288.4000000000001,
@@ -556,5 +613,5 @@
     },
     "socClass" : "mid"
   },
-  "startMs" : 194787589.24879101
+  "startMs" : 392581539.428083
 }
