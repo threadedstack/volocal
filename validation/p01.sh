@@ -138,7 +138,9 @@ $D cmd inject_transcript '{"text":"Say hello again."}' >/dev/null; $D cmd wait_t
 
 # --- 25% of n_ctx save block: nothing is written
 c 26-count-before.json persona_crud '{"op":"list"}'
-BIG=$(python3 -c 'print("lorem ipsum dolor " * 400)')
+# Over 25% of the loaded n_ctx (the size is per model and automatic, so the prompt is sized from it)
+NCTX=$($D state | python3 -I -c "import json,sys; s=json.load(sys.stdin); s=s.get('result',s); print(s['llm']['context']['nCtx'])")
+BIG=$(python3 -I -c "import sys; print('lorem ipsum dolor ' * (int(sys.argv[1]) // 8 + 100))" "$NCTX")
 c 27-save-blocked.json persona_crud "{\"op\":\"create\",\"name\":\"Big\",\"prompt\":\"$BIG\"}"
 expect "$EV/27-save-blocked.json" 'r["ok"]==False and r["error"]=="persona.saveBlocked"' "oversized prompt returns persona.saveBlocked"
 c 28-count-after.json persona_crud '{"op":"list"}'
