@@ -25,8 +25,8 @@ enum PromptComposer {
         if let o = debugLead { return protectedSuffix.replacingOccurrences(of: "Begin every reply with", with: o) }
         #endif
         let lead = tools.contains { $0.name == "look" }
-            ? "If the user wants you to look at something, read text aloud, describe or identify something, call the look tool first, with no mood tag. Otherwise begin every reply with"
-            : "If a tool is needed to answer, call it first, with no mood tag. Otherwise begin every reply with"
+            ? "If the user wants you to look at something, read text aloud, describe or identify something, call the look tool first, with no mood tag. For anything else, including every question you can answer from your own knowledge, do not call a tool: answer normally and begin every reply with"
+            : "If a tool is needed to answer, call it first, with no mood tag. Otherwise answer normally and begin every reply with"
         return protectedSuffix.replacingOccurrences(of: "Begin every reply with", with: lead)
     }
     /// Separator between persona and instruction (part of the protected suffix so the fitter never cuts it).

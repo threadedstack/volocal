@@ -941,7 +941,7 @@ enum HarnessCommands {
     private static func injectAudio(pipeline: VoicePipeline, rel: String, gain: Float = 1) async throws -> [String: Any] {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let file = try AVAudioFile(forReading: docs.appendingPathComponent(rel))
-        if pipeline.state == .idle { pipeline.toggleListening() }
+        pipeline.debugEnsureSTTListening()
         try await Task.sleep(for: .milliseconds(300))
         guard pipeline.sharedAudio.bridge.inputContinuation != nil else {
             throw HarnessError("STT input stream not active")
