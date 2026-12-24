@@ -563,8 +563,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
     }
 
-    /// A reload starts from what was asked for (the cap and the crash-reduction are re-applied by the load), never
-    /// from the already-capped options of the context that was parked.
+    /// A reload starts from what was asked for (the size decided when the model loaded), never
+    /// from anything else.
     nonisolated static func optionsForReload(requested: LlamaLoadOptions?, loaded: LlamaLoadOptions?) -> LlamaLoadOptions? { requested ?? loaded }
 
     /// Re-creates the context after a background unload; the elapsed ms (foreground to ready) is
