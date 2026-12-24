@@ -3,17 +3,17 @@
  "q8_0": {
   "arch": "lfm2",
   "decodeTokens": 17,
-  "decodeTokensPerSecond": 32.60261307279093,
-  "footprintAfterGenMB": 298.8,
-  "footprintAfterMB": 923.1,
-  "footprintBeforeMB": 897.1,
+  "decodeTokensPerSecond": 32.593735638851676,
+  "footprintAfterGenMB": 950.9,
+  "footprintAfterMB": 947.3,
+  "footprintBeforeMB": 921.2,
   "footprintDeltaMB": 26,
-  "genOverBeforeMB": 0,
-  "maxChunkMs": 1.484167,
+  "genOverBeforeMB": 29.7,
+  "maxChunkMs": 1.492334,
   "model": "LFM2.5-1.2B-Instruct-Q4_K_M.gguf",
   "prefillChunks": 1,
-  "prefillMs": 1.498541,
-  "prefillTokensPerSecond": 95426.1511697044,
+  "prefillMs": 1.507459,
+  "prefillTokensPerSecond": 94861.6181269275,
   "promptTokens": 143,
   "reply": "The quick brown fox jumps over the lazy dog near the river bank. Say hello.",
   "report": {
@@ -30,7 +30,7 @@
    "retriedF16": false,
    "vocabSize": 65536
   },
-  "ttftMs": 310.11704099178314
+  "ttftMs": 313.31170803308487
  },
  "quality": {
   "arch": "lfm2",
@@ -47,7 +47,7 @@
      "cacheTypeK": "f16",
      "cacheTypeV": "f16",
      "flashAttn": "auto",
-     "measuredResidentMB": 5.2,
+     "measuredResidentMB": 24.3,
      "nBatch": 512,
      "nCtx": 2048,
      "nGpuLayers": 99,
@@ -67,7 +67,7 @@
      "cacheTypeK": "q8_0",
      "cacheTypeV": "q8_0",
      "flashAttn": "enabled",
-     "measuredResidentMB": 12.7,
+     "measuredResidentMB": 12.9,
      "nBatch": 512,
      "nCtx": 2048,
      "nGpuLayers": 99,
@@ -85,17 +85,17 @@
  "retry": {
   "arch": "lfm2",
   "decodeTokens": 17,
-  "decodeTokensPerSecond": 32.84981930398564,
-  "footprintAfterGenMB": 926.7,
-  "footprintAfterMB": 924.5,
-  "footprintBeforeMB": 924.2,
-  "footprintDeltaMB": 0.3,
-  "genOverBeforeMB": 2.5,
-  "maxChunkMs": 1.226333,
+  "decodeTokensPerSecond": 32.719565947859614,
+  "footprintAfterGenMB": 922.6,
+  "footprintAfterMB": 920.3,
+  "footprintBeforeMB": 920,
+  "footprintDeltaMB": 0.4,
+  "genOverBeforeMB": 2.7,
+  "maxChunkMs": 1.239125,
   "model": "LFM2.5-1.2B-Instruct-Q4_K_M.gguf",
   "prefillChunks": 1,
-  "prefillMs": 1.241041,
-  "prefillTokensPerSecond": 115225.84668838499,
+  "prefillMs": 1.253875,
+  "prefillTokensPerSecond": 114046.45598644203,
   "promptTokens": 143,
   "reply": "The quick brown fox jumps over the lazy dog near the river bank. Say hello.",
   "report": {
@@ -112,6 +112,6 @@
    "retriedF16": true,
    "vocabSize": 65536
   },
-  "ttftMs": 311.2047500014305
+  "ttftMs": 313.4308329820633
  }
 }

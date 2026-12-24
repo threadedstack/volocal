@@ -3,17 +3,17 @@
  "q8_0": {
   "arch": "gemma3",
   "decodeTokens": 48,
-  "decodeTokensPerSecond": 26.566104217514212,
-  "footprintAfterGenMB": 347.5,
-  "footprintAfterMB": 980.6,
-  "footprintBeforeMB": 916.8,
-  "footprintDeltaMB": 63.7,
+  "decodeTokensPerSecond": 26.576793134855638,
+  "footprintAfterGenMB": 331.5,
+  "footprintAfterMB": 963.9,
+  "footprintBeforeMB": 900.2,
+  "footprintDeltaMB": 63.8,
   "genOverBeforeMB": 0,
-  "maxChunkMs": 227.67775,
+  "maxChunkMs": 187.115458,
   "model": "gemma-3-1b-it-Q4_K_M.gguf",
   "prefillChunks": 2,
-  "prefillMs": 230.32875,
-  "prefillTokensPerSecond": 699.0008846051567,
+  "prefillMs": 189.632917,
+  "prefillTokensPerSecond": 849.0087193037273,
   "promptTokens": 161,
   "reply": "<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n",
   "report": {
@@ -30,7 +30,7 @@
    "retriedF16": false,
    "vocabSize": 262144
   },
-  "ttftMs": 345.3617920279503
+  "ttftMs": 307.13841700553894
  },
  "quality": {
   "arch": "gemma3",
@@ -47,7 +47,7 @@
      "cacheTypeK": "f16",
      "cacheTypeV": "f16",
      "flashAttn": "auto",
-     "measuredResidentMB": 53.3,
+     "measuredResidentMB": 52,
      "nBatch": 512,
      "nCtx": 2048,
      "nGpuLayers": 99,
@@ -67,7 +67,7 @@
      "cacheTypeK": "q8_0",
      "cacheTypeV": "q8_0",
      "flashAttn": "enabled",
-     "measuredResidentMB": 0.5,
+     "measuredResidentMB": 0,
      "nBatch": 512,
      "nCtx": 2048,
      "nGpuLayers": 99,
@@ -85,24 +85,24 @@
  "retry": {
   "arch": "gemma3",
   "decodeTokens": 48,
-  "decodeTokensPerSecond": 28.06835591325081,
-  "footprintAfterGenMB": 382.8,
-  "footprintAfterMB": 1007.4,
-  "footprintBeforeMB": 963,
-  "footprintDeltaMB": 44.4,
+  "decodeTokensPerSecond": 28.378864895891844,
+  "footprintAfterGenMB": 415,
+  "footprintAfterMB": 1007.8,
+  "footprintBeforeMB": 955.3,
+  "footprintDeltaMB": 52.4,
   "genOverBeforeMB": 0,
-  "maxChunkMs": 194.835542,
+  "maxChunkMs": 188.844583,
   "model": "gemma-3-1b-it-Q4_K_M.gguf",
   "prefillChunks": 2,
-  "prefillMs": 196.852208,
-  "prefillTokensPerSecond": 817.8724619639521,
+  "prefillMs": 190.753125,
+  "prefillTokensPerSecond": 844.0228698743466,
   "promptTokens": 161,
   "reply": "<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n<think>\n\n</think>\n\n",
   "report": {
    "cacheTypeK": "f16",
    "cacheTypeV": "f16",
    "flashAttn": "auto",
-   "measuredResidentMB": 44.1,
+   "measuredResidentMB": 52,
    "nBatch": 512,
    "nCtx": 2048,
    "nGpuLayers": 99,
@@ -112,6 +112,6 @@
    "retriedF16": true,
    "vocabSize": 262144
   },
-  "ttftMs": 310.80158400535583
+  "ttftMs": 303.5084590315819
  }
 }

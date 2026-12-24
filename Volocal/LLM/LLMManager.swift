@@ -135,6 +135,7 @@ final class LLMManager: ObservableObject {
         // D06 crash-loop guard: flushed BEFORE the load, cleared when it returns (any clean outcome). Covers
         // boot, select, persona switches and imports alike because they all load through here.
         SettingsStore.shared.beginLoading(modelID: id)
+        SettingsStore.shared.beginOverrideLoad(modelID: id)   // cleared after the first reply, or when the load fails cleanly
         defer {
             if pendingModelID == id { pendingModelID = nil }
             if mySeq == loadSeq { SettingsStore.shared.endLoading() }
@@ -155,6 +156,7 @@ final class LLMManager: ObservableObject {
         } catch {
             loadState = local.isModelLoaded ? .ready(loadedModelID ?? id) : .failed("\(error.localizedDescription)")
             logger.error("[model] load id=\(id) failed via=\(verb): \(error.localizedDescription)")
+            if mySeq == loadSeq { SettingsStore.shared.endOverrideLoad() }
             throw error
         }
     }

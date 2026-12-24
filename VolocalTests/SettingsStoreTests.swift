@@ -321,6 +321,37 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertEqual(store(f).contextParams(forModelID: "k")?.nCtx, 4096, "a size the user chose stays")
     }
 
+    func testOverrideMarkerLeftByADeadLaunchResetsTheSizeToAutomatic() throws {
+        let f = fresh()
+        let v: [String: Any] = ["schemaVersion": SettingsDocument.currentSchemaVersion,
+                                "ctxByModelID": ["m": ["nCtx": 262_144, "nBatch": 256], "k": ["nCtx": 4096]],
+                                "loadingOverride": ["modelID": "m", "value": 262_144]]
+        try JSONSerialization.data(withJSONObject: v).write(to: f.file)
+        let s = store(f)
+        XCTAssertEqual(s.recoveredOverride, OverrideMarker(modelID: "m", value: 262_144))
+        XCTAssertEqual(s.contextParams(forModelID: "m")?.nCtx, 0, "automatic again")
+        XCTAssertEqual(s.contextParams(forModelID: "m")?.nBatch, 256, "the model's other load settings stay")
+        XCTAssertEqual(s.contextParams(forModelID: "k")?.nCtx, 4096, "another model's size stays")
+        XCTAssertNil(s.loadingOverride)
+        XCTAssertNil(store(f).recoveredOverride, "the notice is for one launch only")
+    }
+
+    func testOverrideMarkerIsWrittenBeforeALoadAndClearedAfterTheFirstReply() throws {
+        let f = fresh()
+        let s = store(f)
+        s.setContextParams({ var p = ContextInitParams(); p.nCtx = 8192; return p }(), forModelID: "m")
+        s.beginOverrideLoad(modelID: "other")
+        XCTAssertNil(s.loadingOverride, "no marker for a model on automatic")
+        s.beginOverrideLoad(modelID: "m")
+        func onDisk() throws -> [String: Any]? {
+            (try JSONSerialization.jsonObject(with: Data(contentsOf: f.file)) as? [String: Any])?["loadingOverride"] as? [String: Any]
+        }
+        XCTAssertEqual(try onDisk()?["modelID"] as? String, "m", "on disk before the load")
+        XCTAssertEqual(try onDisk()?["value"] as? Int, 8192)
+        s.endOverrideLoad()
+        XCTAssertNil(try onDisk())
+    }
+
     func testUnreadableFileIsNotOverwritten() throws {
         let f = fresh()
         try FileManager.default.createDirectory(at: f.file, withIntermediateDirectories: true)   // a directory: read fails, not "missing"

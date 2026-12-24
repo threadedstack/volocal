@@ -1,11 +1,11 @@
 {
   "cmd" : "memory",
-  "endMs" : 383745263.37954098,
-  "id" : "c179807656427869",
-  "launch" : "20261223-183839-b60a",
+  "endMs" : 386714493.988083,
+  "id" : "c17980795331848",
+  "launch" : "20261223-192834-70ac",
   "ok" : true,
   "result" : {
-    "availableMB" : 2964.9000000000001,
+    "availableMB" : 2951,
     "bootCeilingMB" : 4096,
     "bootOrder" : [
       "stt",
@@ -13,15 +13,15 @@
       "llm",
       "embedder"
     ],
-    "bootPeakMB" : 939,
+    "bootPeakMB" : 1653.3,
     "bootPeakPass" : true,
-    "bootPeakPctOfCeiling" : 22.899999999999999,
+    "bootPeakPctOfCeiling" : 40.399999999999999,
     "ceilingMB" : 4096,
     "components" : {
-      "embedder" : 0,
-      "llm" : 702.39999999999998,
-      "stt" : 104.5,
-      "tts" : 73.200000000000003
+      "embedder" : 1.8,
+      "llm" : 710.70000000000005,
+      "stt" : 116.90000000000001,
+      "tts" : 54.5
     },
     "coreMLFirst" : true,
     "entitled" : true,
@@ -34,7 +34,7 @@
       "LiquidAI\/LFM2.5-2.6B-GGUF\/LFM2.5-2.6B-Q4_K_M.gguf" : "fits",
       "unsloth\/Qwen3-1.7B-GGUF\/Qwen3-1.7B-Q4_K_M.gguf" : "fits"
     },
-    "footprintMB" : 1131.0999999999999,
+    "footprintMB" : 1145,
     "lifecycle" : {
       "backgroundUnloads" : 0,
       "isInactive" : false,
@@ -48,28 +48,28 @@
     },
     "llm" : {
       "estimate" : {
-        "actualMB" : 862.70000000000005,
+        "actualMB" : 258.19999999999999,
         "arch" : "gemma3",
-        "errorPercent" : 12.800000000000001,
+        "errorPercent" : 277,
         "estMB" : 973.39999999999998,
         "source" : "formula"
       },
       "loaded" : true,
-      "measuredResidentMB" : 854.29999999999995,
+      "measuredResidentMB" : 833.5,
       "nCtx" : 32768,
       "parkedForBackground" : false
     },
     "llmCheckpointMB" : 0,
     "llmModelSizeMB" : 1255.7,
     "noLLMCeilingMB" : 4096,
-    "othersMB" : 428.69999999999999,
+    "othersMB" : 0,
     "perComponent" : {
-      "llm" : 702.39999999999998,
+      "llm" : 710.70000000000005,
       "llmCheckpoint" : 0,
-      "stt" : 104.5,
-      "tts" : 73.200000000000003
+      "stt" : 116.90000000000001,
+      "tts" : 54.5
     },
     "physicalMemoryMB" : 5639.8999999999996
   },
-  "startMs" : 383745262.03937501
+  "startMs" : 386714492.66412503
 }

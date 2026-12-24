@@ -627,6 +627,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     func reloadAfterBackground() {
         guard parkedForBackground, reloadTask == nil, let path = loadedPath, let opts = Self.optionsForReload(requested: lastRequestedOptions, loaded: lastLoadOptions) else { return }
         let t0 = CFAbsoluteTimeGetCurrent()
+        SettingsStore.shared.beginOverrideLoad(modelID: (path as NSString).lastPathComponent)   // a reload runs the same size: same marker
         onResidency?(.reloading)
         reloadTask = Task { @MainActor in
             defer { reloadTask = nil }
@@ -1092,6 +1093,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let ckBytes = await ctx.checkpointBytes
         if llamaContext === ctx { MemoryBudget.llmCheckpointBytes = UInt64(ckBytes) }
         logger.info("[llm.gen] done id=\(seq) tokens=\(tokenCount) think_tokens=\(thinkTokensUsed) tps=\(String(format: "%.2f", tps)) reason=\(reason.rawValue)")
+        if tokenCount > 0 { SettingsStore.shared.endOverrideLoad() }   // the model ran at its context size and answered
         if seq == turnSeq {
             isGenerating = false
             lastReason = reason.rawValue

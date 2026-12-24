@@ -188,6 +188,13 @@ struct DebugSettings: Codable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey { case moodPrefill, sleepScale }
 }
 
+/// Written (and flushed) before a model loads with a context size the user chose, cleared once the model has produced a reply.
+/// One found at launch means the previous process died with that size.
+struct OverrideMarker: Codable, Equatable, Sendable {
+    var modelID: String
+    var value: Int
+}
+
 /// D06 crash-loop guard: written (and flushed) BEFORE a model load, cleared when the load returns. One found
 /// at launch means the previous process died mid-load; `staleLaunches` counts consecutive such launches.
 struct LoadingSentinel: Codable, Equatable, Sendable {
@@ -259,6 +266,7 @@ struct SettingsDocument: Codable, Equatable, Sendable {
     var samplingByModelID: [String: SamplingParams] = [:]
     var ctxByModelID: [String: ContextInitParams] = [:]
     var loadingModelSentinel: LoadingSentinel?
+    var loadingOverride: OverrideMarker?
     /// D06: the last model that finished loading; the fallback when the active one is marked bad.
     var lastGoodModelID = ""
 
@@ -266,7 +274,7 @@ struct SettingsDocument: Codable, Equatable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case schemaVersion, llm, voice, face, camera, audio, debug, activeModelID, activePersonaID, templateOverrideID, catalogRefresh
-        case samplingByModelID, ctxByModelID, loadingModelSentinel, lastGoodModelID
+        case samplingByModelID, ctxByModelID, loadingModelSentinel, loadingOverride, lastGoodModelID
     }
 
     init(from decoder: Decoder) throws {
@@ -286,6 +294,7 @@ struct SettingsDocument: Codable, Equatable, Sendable {
         samplingByModelID = c.lenientDict(SamplingParams.self, .samplingByModelID)
         ctxByModelID = c.lenientDict(ContextInitParams.self, .ctxByModelID).mapValues { $0.normalized() }
         loadingModelSentinel = (try? c.decodeIfPresent(LoadingSentinel.self, forKey: .loadingModelSentinel)) ?? nil
+        loadingOverride = (try? c.decodeIfPresent(OverrideMarker.self, forKey: .loadingOverride)) ?? nil
         lastGoodModelID = c.lenient(String.self, .lastGoodModelID, d.lastGoodModelID)
     }
 }
@@ -392,6 +401,9 @@ final class SettingsStore: ObservableObject {
     @Published private(set) var samplingByModelID: [String: SamplingParams] { didSet { save() } }
     @Published private(set) var ctxByModelID: [String: ContextInitParams] { didSet { save() } }
     @Published private(set) var loadingModelSentinel: LoadingSentinel? { didSet { save() } }
+    @Published private(set) var loadingOverride: OverrideMarker? { didSet { save() } }
+    /// The context size the previous launch died with: it is back to automatic now and the user is told (`ModelSelector.noteContextRecovery`).
+    private(set) var recoveredOverride: OverrideMarker?
     @Published var lastGoodModelID: String { didSet { save() } }
 
     let fileURL: URL
@@ -482,6 +494,14 @@ final class SettingsStore: ObservableObject {
         ctxByModelID = doc.ctxByModelID
         loadingModelSentinel = sentinel
         lastGoodModelID = doc.lastGoodModelID
+        if let m = doc.loadingOverride {   // the previous process died while running a model at the user's own context size
+            var p = ctxByModelID[m.modelID] ?? ContextInitParams()
+            p.nCtx = 0
+            ctxByModelID[m.modelID] = p
+            recoveredOverride = m
+            logger.warning("[settings] previous launch died with context size \(m.value) on \(m.modelID): back to automatic")
+        }
+        loadingOverride = nil
 
         var key = ""
         do { key = try keychain.get(account: Self.accountAPIKey) ?? "" } catch {
@@ -499,7 +519,7 @@ final class SettingsStore: ObservableObject {
         } else {
             logger.info("[settings] loaded v=\(SettingsDocument.currentSchemaVersion) defaults=true corrupt=\(corrupt) path=\(fileURL.lastPathComponent)")
         }
-        if !readFailed && (from != nil || version == nil || staleSentinelAtLaunch != nil) { save() }
+        if !readFailed && (from != nil || version == nil || staleSentinelAtLaunch != nil || recoveredOverride != nil) { save() }
     }
 
     // MARK: Persistence
@@ -519,6 +539,7 @@ final class SettingsStore: ObservableObject {
         d.samplingByModelID = samplingByModelID
         d.ctxByModelID = ctxByModelID
         d.loadingModelSentinel = loadingModelSentinel
+        d.loadingOverride = loadingOverride
         d.lastGoodModelID = lastGoodModelID
         return d
     }
@@ -577,6 +598,19 @@ final class SettingsStore: ObservableObject {
         if let staleLaunches { s.staleLaunches = staleLaunches }
         loadingModelSentinel = s
         logger.info("[settings] sentinel begin model=\(modelID) staleLaunches=\(s.staleLaunches)")
+    }
+
+    /// Before a load at a size the user chose: the marker stays until the model has produced a reply (`endOverrideLoad`).
+    func beginOverrideLoad(modelID: String) {
+        guard let v = ctxByModelID[modelID]?.nCtx, v > 0 else { endOverrideLoad(); return }   // the newest load owns the marker
+        loadingOverride = OverrideMarker(modelID: modelID, value: v)
+        logger.info("[settings] override marker begin model=\(modelID) n_ctx=\(v)")
+    }
+
+    func endOverrideLoad() {
+        guard loadingOverride != nil else { return }
+        loadingOverride = nil
+        logger.info("[settings] override marker cleared")
     }
 
     func endLoading() {
@@ -759,6 +793,8 @@ final class SettingsStore: ObservableObject {
         out["loadedVersion"] = loadedVersion ?? NSNull()
         out["migratedFrom"] = migratedFrom ?? NSNull()
         out["recoveredFromCorruption"] = recoveredFromCorruption
+        out["loadingOverride"] = loadingOverride.map { ["modelID": $0.modelID, "value": $0.value] } ?? NSNull()
+        out["recoveredOverride"] = recoveredOverride.map { ["modelID": $0.modelID, "value": $0.value] } ?? NSNull()
         out["staleSentinelAtLaunch"] = staleSentinelAtLaunch.map { ["modelID": $0.modelID, "staleLaunches": $0.staleLaunches] } ?? NSNull()
         out["saveCount"] = saveCount
         out["lastSaveError"] = lastSaveError ?? NSNull()
