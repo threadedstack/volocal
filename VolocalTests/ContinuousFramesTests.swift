@@ -69,6 +69,20 @@ final class ContinuousFramesTests: XCTestCase {
         XCTAssertFalse(cf.isEncoding)
     }
 
+    func testAFrameWaitingForSpeechIsDroppedNotEncodedAfterIt() async {
+        var speaking = true
+        let enc = FakeEncoder()
+        let cf = ContinuousFrames(local: enc, camera: CameraService(observeSystem: false), llmMode: { .localOnly }, speechBusy: { speaking })
+        cf.activateForTests()
+        cf.received(frame())
+        await wait { cf.encodeLoopIdle }
+        speaking = false
+        try? await Task.sleep(for: .milliseconds(150))
+        XCTAssertTrue(enc.encoded.isEmpty, "the frame that met the speech is gone, not encoded after it")
+        XCTAssertEqual(cf.stats.counters.dropped, 1)
+        XCTAssertFalse(cf.isEncoding)
+    }
+
     func testOnlyTheFrameTheEncoderTakesIsConverted() async {
         let enc = FakeEncoder(); enc.isInactive = true
         let cf = make(enc)

@@ -522,7 +522,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
 
     /// A reply starts to speak: the projector (~700 MB) is only needed to encode images, and none is encoded or decoded from here until the
     /// reply is over. Its memory goes now, not after the OS has warned: with it resident the speech models are paged out and every sentence
-    /// pays to bring them back. The next turn with images, or the next frame, reloads it (`ensureVision`).
+    /// pays to bring them back. The next frame, or any pass that carries images (a look tool result), reloads it (`ensureVision`).
     func releaseVisionForSpeech() {
         guard isVisionLoaded, visionPath != nil, let ctx = llamaContext else { return }
         vision = nil
