@@ -168,25 +168,18 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
         }
         let urls = m.images.compactMap { $0.jpegDataURL() }
         guard !urls.isEmpty else { return ["role": m.role.rawValue, "content": m.content] }
-        // The same label the local prompt gives a run of camera frames.
-        var parts: [[String: Any]] = [["type": "text", "text": ChatTemplates.frameHint(min(m.frameCount, urls.count)) + m.content]]
+        var parts: [[String: Any]] = [["type": "text", "text": m.content]]
         for u in urls { parts.append(["type": "image_url", "image_url": ["url": u]]) }
         return ["role": m.role.rawValue, "content": parts]
     }
 
     /// The conversation as sent: our composed system prompt (persona + mood instruction) first unless the
     /// caller already supplied one.
-    /// `tools`: the tools offered with this request; a server model told only to begin with a mood tag answers a question about
-    /// what it sees from guesses, so `look`'s lead goes in front of a prompt that carries the mood instruction (measured: `look` called 9 of 10 times
-    /// for "what color is the thing I'm holding?" against 1 of 3 without it).
-    func wireMessages(_ messages: [ChatMessage], tools: [ToolSpec] = []) -> [ChatMessage] {
+    func wireMessages(_ messages: [ChatMessage]) -> [ChatMessage] {
         // Result images ride on a user message; then only the newest image set stays.
         let messages = ImageHistory.collapseOlder(Self.format.place(messages))   // only the newest image set is sent as images, same as the local model
         if messages.first?.role == .system { return messages }
-        let prompt = systemPrompt()
-        // Only against the mood rule: it is what makes the model write a tag instead of calling.
-        let lead = tools.contains { $0.name == "look" } && prompt.contains(MoodPrompt.instruction()) ? LookToolText.remoteLead + "\n\n" : ""
-        return [ChatMessage(role: .system, content: lead + prompt)] + messages
+        return [ChatMessage(role: .system, content: systemPrompt())] + messages
     }
 
     // MARK: Streaming
@@ -213,7 +206,7 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                 return
             }
             let toolValues = Self.format.templateTools(tools)   // once per request
-            let wired = wireMessages(messages, tools: tools)
+            let wired = wireMessages(messages)
             let thinkingOffNow = thinkingOff()
             let timeout = requestTimeout
             let sc = URLSessionConfiguration.ephemeral

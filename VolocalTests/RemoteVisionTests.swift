@@ -70,7 +70,7 @@ final class RemoteVisionTests: XCTestCase {
         XCTAssertNotNil(try? JSONSerialization.data(withJSONObject: body), "the whole body serializes")
     }
 
-    func testMultiFrameTurnCarriesTheSameHintAsTheLocalPrompt() throws {
+    func testMultiFrameTurnCarriesNoTextBeyondTheUsersWords() throws {
         let red = try fixture("red-circle"), blue = try fixture("blue-square")
         let msgs = [ChatMessage(role: .system, content: "SYS"),
                     ChatMessage(role: .user, content: "what changed?", images: [red, blue], frameCount: 2),
@@ -78,7 +78,7 @@ final class RemoteVisionTests: XCTestCase {
         let body = RemoteOpenAIProvider.requestBody(messages: msgs, params: params(), config: config(port: 1), thinkingOff: true)
         let wire = try XCTUnwrap(body["messages"] as? [[String: Any]])
         let parts = try XCTUnwrap(wire[1]["content"] as? [[String: Any]])
-        XCTAssertEqual(parts[0]["text"] as? String, ChatTemplates.frameHint(2) + "what changed?")
+        XCTAssertEqual(parts[0]["text"] as? String, "what changed?")
         XCTAssertEqual(parts.count, 3)
         // one frame, or images the user attached, carry no hint
         let single = RemoteOpenAIProvider.wireMessage(ChatMessage(role: .user, content: "x", images: [red], frameCount: 1))

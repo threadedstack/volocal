@@ -15,7 +15,7 @@ struct ChatMessage: Equatable, Codable, Sendable {
     /// Assistant tool step: the call markup the local model generated, verbatim. Renderers use it as the assistant content
     /// when present, else render `toolCalls` through the format; never both. `content` then holds only spoken text.
     var toolCallText: String? = nil
-    /// How many of the LAST `images` are continuous camera frames (V05); they are introduced by `ChatTemplates.frameHint`.
+    /// How many of the LAST `images` are continuous camera frames (V05); they sit last, after any image the user attached.
     var frameCount = 0
 }
 
@@ -188,7 +188,7 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
             }
             let f = (tooling != nil && m.role == .tool ? probe?.tool : nil) ?? probe?.frame(m.role) ?? frame(for: m.role)
             return .init(head: f.head, body: ChatTemplates.sanitize(m.content), tail: f.tail,
-                         imageTokens: m.images.reduce(0) { $0 + imageTokens($1) } + (m.frameCount > 1 ? ChatTemplates.frameHintTokens : 0),
+                         imageTokens: m.images.reduce(0) { $0 + imageTokens($1) },
                          sizeExtra: m.toolCallText ?? m.toolCalls.map { c in c.name + " " + c.args.map { "\($0.key)=\($0.value.text)" }.joined(separator: " ") + (c.body ?? "") }.joined(separator: "\n"))
         }
         let sys = probe?.frame(.system) ?? frame(for: .system)
@@ -348,9 +348,7 @@ enum ChatTemplates {
     /// A message as the template renders it: one media marker per image in front of the (neutralised) text, as
     /// llama.cpp's `common/chat.cpp` does. The images themselves travel separately, in the same order.
     static func renderable(_ m: ChatMessage) -> ChatMessage {
-        let frames = min(m.frameCount, m.images.count)
-        return ChatMessage(role: m.role, content: MediaMarker.prefix(forImages: m.images.count - frames) + frameHint(m.frameCount)
-                           + MediaMarker.prefix(forImages: frames) + sanitize(m.content),
+        ChatMessage(role: m.role, content: MediaMarker.prefix(forImages: m.images.count) + sanitize(m.content),
                            toolCalls: m.toolCalls.map(sanitized), toolCallID: m.toolCallID, toolCallText: m.toolCallText,
                            frameCount: m.frameCount)
     }
@@ -370,12 +368,6 @@ enum ChatTemplates {
         c.body = c.body.map(sanitize)
         return c
     }
-
-    /// Several images in one message are a run of camera frames (V05): without a word on what they are, the 2B model reads
-    /// them as something the user is describing instead of what it sees.
-    static func frameHint(_ n: Int) -> String { n > 1 ? "(these are your own camera frames, oldest first, newest last; answer from what you see in them) " : "" }
-    /// Tokens the hint takes (an upper bound), counted by the prompt fitter.
-    static let frameHintTokens = 16
 
     /// Neutralises control-token strings (`<|im_end|>`, `<start_of_turn>`, `<|eot_id|>`, `[INST]` ...) in
     /// untrusted text by inserting a zero-width joiner after the first character, so tokenizing with

@@ -1209,12 +1209,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         // stays valid however the images change (continuous frames). Image-bearing prefixes are only ever the
         // rolling checkpoint (also for a single image turn: the next turn re-reads that image).
         var system = boundary(upTo: first)
-        // Nor does it contain the frame hint (it sits in front of the frames of a continuous turn): the checkpoint must be the same
-        // text whether or not the first user turn carries frames, or a conversation that starts with frames never reuses it.
-        if let t = system {
-            let cuts = [t.range(of: MediaMarker.current)?.lowerBound, t.range(of: ChatTemplates.frameHint(2))?.lowerBound].compactMap { $0 }
-            if let c = cuts.min() { system = String(t[..<c]) }
-        }
+        if let t = system, let r = t.range(of: MediaMarker.current) { system = String(t[..<r.lowerBound]) }
         let rolling = last != first || !rendered[first].images.isEmpty
         // V05 frames: the last user turn's own boundaries. `turnText` ends before its frames (and hint); `beforeLastFrameText`
         // keeps all but its newest frame (two frames or more, so the hint is the same text as in the full prompt).
