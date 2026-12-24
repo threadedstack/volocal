@@ -1,12 +1,12 @@
 {
   "cmd" : "tool_state",
-  "endMs" : 376669179.769916,
-  "id" : "c17980694882723",
-  "launch" : "20261223-163829-f2ae",
+  "endMs" : 379466316.79941601,
+  "id" : "c179807228518099",
+  "launch" : "20261223-172517-3552",
   "ok" : true,
   "result" : {
     "blocker" : null,
-    "calls" : 6,
+    "calls" : 5,
     "enabled" : [
       "slow_echo",
       "look"
@@ -34,30 +34,7 @@
 
         ],
         "result" : {
-          "callID" : "call_9da31217",
-          "final" : false,
-          "images" : 0,
-          "kind" : "timeout",
-          "name" : "slow_echo",
-          "text" : "timed out after 2 s"
-        },
-        "role" : "tool",
-        "text" : "slow_echo -> timeout: timed out after 2 s"
-      },
-      {
-        "calls" : [
-          "slow_echo"
-        ],
-        "result" : null,
-        "role" : "assistant",
-        "text" : "<‍tool_call>\n<function=slow_echo>\n<\/function>\n<‍\/tool_call>"
-      },
-      {
-        "calls" : [
-
-        ],
-        "result" : {
-          "callID" : "call_99d4639e",
+          "callID" : "call_5252f188",
           "final" : false,
           "images" : 0,
           "kind" : "timeout",
@@ -84,7 +61,7 @@
       "format" : "qwen35",
       "grammarArmed" : true,
       "grammarTriggered" : false,
-      "pOpener" : 0.00067490263609215617
+      "pOpener" : 0.0020638683345168829
     },
     "lastSteps" : [
       {
@@ -93,22 +70,7 @@
         ],
         "results" : [
           {
-            "callID" : "call_9da31217",
-            "final" : false,
-            "images" : 0,
-            "kind" : "timeout",
-            "name" : "slow_echo",
-            "text" : "timed out after 2 s"
-          }
-        ]
-      },
-      {
-        "calls" : [
-          "slow_echo"
-        ],
-        "results" : [
-          {
-            "callID" : "call_99d4639e",
+            "callID" : "call_5252f188",
             "final" : false,
             "images" : 0,
             "kind" : "timeout",
@@ -126,8 +88,8 @@
       "par_b",
       "look"
     ],
-    "steps" : 5,
-    "toolTurns" : 5
+    "steps" : 4,
+    "toolTurns" : 4
   },
-  "startMs" : 376669169.10433298
+  "startMs" : 379466304.71625
 }

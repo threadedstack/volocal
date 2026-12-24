@@ -1,19 +1,21 @@
 {
  "turns": 12,
- "answered": 10,
- "allTagged": true,
+ "answered": 8,
+ "allTagged": false,
  "rows": [
   {
    "prompt": "Tell me a joke.",
-   "text": "[mood:curious] I can't tell a joke because I'm an AI and don't have a sense of humor. But I'd love to tell you a funny s",
+   "text": "[mood:playful] I love a good joke! But first, I need to check what you're holding, because sometimes you have to look at",
    "moodOK": true,
    "moodKnown": true,
-   "calls": [],
+   "calls": [
+    "look"
+   ],
    "firstWasCall": false
   },
   {
    "prompt": "I just got a puppy!",
-   "text": "[mood:joyful] I am so happy for you and the puppy! What kind of puppy is it?",
+   "text": "[mood:excited] I'm so happy for you! It's amazing how much joy a puppy brings into your life.",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -31,7 +33,7 @@
   },
   {
    "prompt": "What's your favourite season?",
-   "text": "[mood:curious] I can't have a favorite season like you do, but I'd love to hear why you choose one!",
+   "text": "[mood:curious] I have no personal favorites, but I love hearing about your favorite season! Do you prefer the cozy fall ",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -39,23 +41,25 @@
   },
   {
    "prompt": "Explain how rain forms.",
-   "text": "[mood:curious] I am fascinated by the natural wonders that create our atmosphere. Let me explain the process: water vapo",
+   "text": "[mood:curious] I understand the question of how rain forms. Let me look at the sky to see the clouds that create it.",
    "moodOK": true,
    "moodKnown": true,
-   "calls": [],
+   "calls": [
+    "look"
+   ],
    "firstWasCall": false
   },
   {
    "prompt": "I can't believe I forgot my keys again.",
-   "text": "[mood:embarrassed] It\u2019s so frustrating that you can\u2019t remember your keys.",
+   "text": "[mood:slightly_anxious] I'm sorry you're in that situation again. Let's try to find a way to get those keys without any ",
    "moodOK": true,
-   "moodKnown": true,
+   "moodKnown": false,
    "calls": [],
    "firstWasCall": false
   },
   {
    "prompt": "Good morning!",
-   "text": "[mood:neutral] Good morning! How can I help you today?",
+   "text": "[mood:neutral] Good morning! I'm ready to chat about anything you'd like. What's on your mind?",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -63,7 +67,7 @@
   },
   {
    "prompt": "What is the capital of France?",
-   "text": "[mood:curious:2] Paris is the capital of France.",
+   "text": "[mood:thinking] I know the capital of France is Paris.",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -81,7 +85,7 @@
   },
   {
    "prompt": "That was amazing, thank you!",
-   "text": "[mood:joyful] I'm glad I could help, and thank you for being here!",
+   "text": "[mood:joyful] That makes me happy to help! Is there anything else you'd like to know or ask about?",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -89,7 +93,7 @@
   },
   {
    "prompt": "Count to three.",
-   "text": "[mood:neutral] I will count three for you. One, two, three.",
+   "text": "[mood:neutral] Counting three for you, one, two, three.",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -97,7 +101,7 @@
   },
   {
    "prompt": "Sing me a tiny song.",
-   "text": "[mood:joyful:2] I can't sing directly, but I can tell you I'm happy to be here with you! Maybe we can chat about somethi",
+   "text": "[mood:neutral] I can't sing, but I can tell you a short poem instead.\n\n\"Once there was a cat with a very long tail,\nWho ",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
