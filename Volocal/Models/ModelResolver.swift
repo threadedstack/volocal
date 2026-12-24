@@ -41,7 +41,7 @@ enum ModelFit: String, Sendable {
     /// Everything resident that is not the LLM (app, STT, TTS), since a swap unloads the old LLM first.
     @MainActor
     static func othersBytes(residentLLMBytes: UInt64) -> UInt64 {
-        MemoryBudget.footprint().saturatingSub(residentLLMBytes > 0 ? (MemoryBudget.componentDeltas["llm"] ?? 0) + MemoryBudget.llmCheckpointBytes : 0)
+        MemoryBudget.footprint().saturatingSub((residentLLMBytes > 0 ? (MemoryBudget.componentDeltas["llm"] ?? 0) + MemoryBudget.llmCheckpointBytes : 0) + MemoryBudget.visionBytes)
     }
 
     /// The context a load of `r` will use (the user's value for the model, else the automatic size), with what it was computed from.
@@ -85,7 +85,8 @@ enum ModelFit: String, Sendable {
         let file = ((r.path ?? r.id) as NSString).lastPathComponent
         var params = (SettingsStore.shared.contextParams(forModelID: file) ?? ContextInitParams()).normalized()
         let plan = contextPlan(r, params: params, residentLLMBytes: residentLLMBytes)
-        let ceiling = plan.ceiling, others = plan.others, projector = plan.projector
+        let ceiling = plan.ceiling, projector = plan.projector
+        let others = plan.others + (withVision ? 0 : MemoryBudget.visionBytes)   // a loaded projector is resident either way
         // The memory gate judges the model at its automatic context size: a larger size the user chose is warned about in Settings
         // and allowed, so it never makes the gate reject or replace the model.
         params.nCtx = plan.automatic

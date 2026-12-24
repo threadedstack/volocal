@@ -1,0 +1,14 @@
+{
+  "device": "iPhone 13 Pro Max (iPhone14,3), ceiling 4096 MB (entitled), Metal recommendedMaxWorkingSetSize 4096 MB",
+  "model": "Qwen3.5 2B Q4_K_S (6 attention layers, 2 KV heads, key/value length 256, f16 KV = 12288 bytes per token), weights 1255.7 MB",
+  "state": "STT + TTS + LLM + embedder + vision projector loaded (projector footprint growth 684-708 MB), idle, 60 s watched, loaded by booting with the stored size",
+  "points": [
+    {"nCtx": 4096,  "footprintMB": 1096.4, "gpuAllocatedMB": 2055.5, "warningsIn60s": 0},
+    {"nCtx": 12544, "footprintMB": 1193.0, "gpuAllocatedMB": 2176.3, "warningsIn60s": 0},
+    {"nCtx": 24576, "footprintMB": 1350.6, "gpuAllocatedMB": 2317.3, "warningsIn60s": 0},
+    {"nCtx": 47872, "footprintMB": 1614.9, "gpuAllocatedMB": 2579.4, "warningsIn60s": 0}
+  ],
+  "slopeBytesPerToken": {"footprint": 12100, "gpuAllocated": 12300, "ggufKV": 12288},
+  "reading": "Growth with n_ctx is the KV cache and nothing else: the GGUF number (12288 B/token) matches the measured slope to 1%. Mapped weights are not in phys_footprint, so the resident total is footprint + weights: 2351 MB (0.574 of the ceiling) at 4096 and 2870 MB (0.70) at 47872.",
+  "reloadWarnings": "Reloading in place (unload, then load) drew 2-4 memory warnings each time at footprints of 450-1100 MB; the projector was freed by them (footprint fell to 448 MB)."
+}

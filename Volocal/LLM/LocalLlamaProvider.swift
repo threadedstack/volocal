@@ -411,7 +411,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
 
     /// The libmtmd context for the loaded model's projector; nil = text only. Loaded after the LLM and freed
     /// before it unloads (swap, background park, rebuild, memory warning).
-    private(set) var vision: VisionContext?
+    private(set) var vision: VisionContext? { didSet { MemoryBudget.visionBytes = vision.map { UInt64($0.loadFootprintDeltaMB * 1_048_576) } ?? 0 } }
     /// The projector the caller asked for (kept across a background park and a memory-warning drop so it can be
     /// re-attached); nil after a model swap, a different model's projector is no use.
     private(set) var visionPath: String?

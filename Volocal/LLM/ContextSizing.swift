@@ -8,11 +8,13 @@ enum ContextSizing {
     /// llama.cpp pads the context to a multiple of this.
     static let granularity = 256
 
-    /// The share of the memory ceiling that the projected total (others + weights + fixed costs + KV) may reach. It is below the
-    /// 0.70 of `ModelFit.fitsFraction` because iOS sends memory warnings (which free the vision projector) before the jetsam
-    /// ceiling is reached. Measured on the iPhone 13 Pro Max (ceiling 4096 MB, entitled): an automatic 47872-token context projected
-    /// at 0.70 of the ceiling drew a warning every ~40 s, a 4096-token context projected at 0.57 drew none. 0.60 is the largest
-    /// share kept clear of the warning side of that measurement; the loaded size is checked for warnings on the phone.
+    /// The share of the memory ceiling that the projected resident total (everything else + weights + fixed costs + KV) may reach.
+    /// The model behind it is measured (docs/ai/evidence/CTX/ctx-fit-measurements.json, iPhone 13 Pro Max, ceiling 4096 MB): with all
+    /// models and the vision projector up, growth with n_ctx is the KV cache alone (measured 12.1-12.3 KB per token against the
+    /// GGUF's 12288), and the resident total (footprint + the mapped weights) is 0.574 of the ceiling at 4096 tokens and 0.70 at
+    /// 47872. The V05 run with the continuous camera drew a memory warning every ~40 s at 0.70 and none at 0.574 (the evidence
+    /// bracket); 0.60 is the share just above the warning-free point. What the continuous camera adds beyond the projector (its
+    /// session and frame cache) is not in this total: it goes in through `reserveBytes` when that feature supplies its measured size.
     static let budgetFraction = 0.60
 
     /// What fits: the KV cache may use what is left of `budgetFraction` of the memory ceiling after everything else (the app, speech
