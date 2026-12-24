@@ -533,7 +533,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
 
     /// Frees the projector once the prefill is done and the decode has not started (the generation owns the actor then: no encode, no
     /// chunk decode is in flight). A later pass or frame reloads it through `ensureVision`, which waits for this free.
-    private func releaseVisionAfterPrefill(_ ctx: LlamaContext) async {
+    private func freeVisionAfterPrefill(_ ctx: LlamaContext) async {
         guard releaseVisionAfterPrefill?() == true, isVisionLoaded, visionPath != nil else { return }
         vision = nil
         let free = Task { await ctx.freeVision() }
@@ -1007,7 +1007,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 if seq == turnSeq { isGenerating = false }
                 return
             }
-            if !stats.cancelled { await releaseVisionAfterPrefill(ctx) }
+            if !stats.cancelled { await freeVisionAfterPrefill(ctx) }
             if !stats.cancelled {
                 // The prefilled stub is part of the reply as far as the consumer is concerned: the parser sees
                 // `[mood:` + what the model continues with.

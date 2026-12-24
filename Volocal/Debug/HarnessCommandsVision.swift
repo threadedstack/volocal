@@ -90,12 +90,6 @@ enum HarnessCommandsVision {
         h.registerState("vision") { [unowned pipeline] in state(pipeline.llmManager.local, pipeline: pipeline) }
         h.register("vision_state") { _ in state(pipeline.llmManager.local, pipeline: pipeline) }
 
-        // vision_release_after_prefill {on: Bool}: the A/B for the projector release after a turn's prefill (continuous local mode); off = it stays resident.
-        h.register("vision_release_after_prefill") { args in
-            let on = (args["on"] as? Bool) ?? true
-            pipeline.llmManager.local.releaseVisionAfterPrefill = on ? { pipeline.continuousFrames.active && SettingsStore.shared.llm.mode == .localOnly } : { false }
-            return ["on": on]
-        }
         // Loads (`on:true`, `path` = the projector GGUF) or frees (`on:false`) the projector of the loaded model.
         h.register("vision_load") { args in
             let llm = pipeline.llmManager.local
