@@ -13,8 +13,6 @@ protocol FrameEncoder: AnyObject {
     var visionPath: String? { get }
     /// Re-attaches the projector when a memory warning freed it (it is remembered); true when it is loaded.
     func ensureVisionLoaded() async -> Bool
-    /// Projectors attached so far: frames encoded by an earlier one are no longer cached.
-    var visionLoadCount: Int { get }
     /// n_ctx of the loaded model (the frames of a turn are limited to what it holds).
     var contextTokens: Int { get }
     /// Encodes `image`; `ms` is the encoder's own time (0 when it was already encoded), `tokens` the image's tokens either way.
@@ -243,15 +241,6 @@ final class ContinuousFrames {
         }
     }
 
-    private var seenVisionLoads = 0
-    /// The embeddings live in the projector's cache: once it was freed or replaced, frames flagged encoded are not cached any more and a
-    /// turn must not count them (it would encode them on its own path).
-    private func forgetEncodedIfProjectorChanged() {
-        guard llmMode() != .remoteOnly else { return }
-        let loads = local.visionLoadCount
-        if loads != seenVisionLoads || !local.isVisionLoaded { seenVisionLoads = loads; window.clearEncoded(); rolled = [] }
-    }
-
     // MARK: Turns
 
     /// Image tokens a frame takes: measured from the last encode, a default before any.
@@ -266,7 +255,6 @@ final class ContinuousFrames {
     /// budget is never spent twice.
     func takeTurnFrames(merging: Bool = false, rollKey key: Int? = nil) -> [VisionImage] {
         guard active else { return [] }
-        forgetEncodedIfProjectorChanged()
         if llmMode() != .remoteOnly, !local.isVisionLoaded, local.visionPath == nil { return [] }
         let now = clock()
         let since = merging && turnOpen ? turnSince : max(lastReplyEnd, merging ? 0 : lastTakeAt)
@@ -318,7 +306,6 @@ final class ContinuousFrames {
     /// replacement has been decoded, so a turn that arrives meanwhile still reuses it. nil when there is nothing to add.
     func nextRoll(key: Int) -> (rolled: [VisionImage], next: VisionImage, restart: Bool)? {
         guard active, !turnOpen else { return nil }
-        forgetEncodedIfProjectorChanged()
         if key != rollKey { rolled = []; rollKey = key }
         let now = clock()
         let restart = rolled.first.map { $0.capturedAt < now - FrameWindow.windowSeconds } ?? false

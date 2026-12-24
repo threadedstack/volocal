@@ -471,8 +471,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// re-attached); nil after a model swap, a different model's projector is no use.
     private(set) var visionPath: String?
     private(set) var visionDroppedByWarning = false
-    /// Projectors attached so far: a new one has an empty embedding cache.
-    private(set) var visionLoadCount = 0
     var isVisionLoaded: Bool { vision?.isLoaded == true }
     /// The encoded-image cache (harness `frame_stats`).
     var visionCacheStats: (count: Int, bytes: Int)? { vision?.cacheStats }
@@ -487,7 +485,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let v = try await ctx.attachVision(mmprojPath: mmprojPath)
         guard llamaContext === ctx else { v.free(); throw CancellationError() }   // the model was swapped meanwhile
         vision = v
-        visionLoadCount += 1
         visionPath = mmprojPath
         visionDroppedByWarning = false
     }

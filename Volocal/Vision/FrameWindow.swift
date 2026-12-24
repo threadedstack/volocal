@@ -35,8 +35,6 @@ struct FrameWindow: Sendable {
         if let i = entries.lastIndex(where: { $0.image.id == id }) { entries[i].encoded = true }
     }
 
-    mutating func clearEncoded() { for i in entries.indices { entries[i].encoded = false } }
-
     func contains(_ id: UUID) -> Bool { entries.contains { $0.image.id == id } }
 
     func isEncoded(_ id: UUID) -> Bool { entries.first { $0.image.id == id }?.encoded ?? false }
