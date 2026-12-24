@@ -1211,8 +1211,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         var system = boundary(upTo: first)
         if let t = system, let r = t.range(of: MediaMarker.current) { system = String(t[..<r.lowerBound]) }
         let rolling = last != first || !rendered[first].images.isEmpty
-        // V05 frames: the last user turn's own boundaries. `turnText` ends before its frames (and hint); `beforeLastFrameText`
-        // keeps all but its newest frame (two frames or more, so the hint is the same text as in the full prompt).
+        // V05 frames: the last user turn's own boundaries. `turnText` ends before its frames; `beforeLastFrameText`
+        // keeps all but its newest frame (a turn with two frames or more).
         var turn: String?, preLast: String?
         let lastMsg = rendered[last]
         if lastMsg.images.count >= 1, last != first {
@@ -1223,7 +1223,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             }
         }
         // The turn up to its last frame, whatever the later frame is: the state the rolling pre-decode left (frames decoded while
-        // the user spoke) and the one a turn with a new newest frame restores. `frameCount` stays, so the hint is the same text.
+        // the user spoke) and the one a turn with a new newest frame restores. the message keeps its `frameCount`, so it is the same message but for its last image.
         if lastMsg.frameCount >= 2, lastMsg.images.count >= 1 {
             var m = Array(rendered[0...last])
             m[last].images = Array(lastMsg.images.dropLast()); m[last].content = marker

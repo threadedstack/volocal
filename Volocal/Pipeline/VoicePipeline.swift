@@ -759,7 +759,7 @@ final class VoicePipeline: ObservableObject {
         guard let step = continuousFrames.nextRoll(key: key) else { return }
         let frames = step.rolled + [step.next]
         var user = ConversationMessage(role: .user, text: "", images: frames)
-        user.frameCount = frames.count + 1   // the turn adds its own newest frame: the same hint text precedes the frames
+        user.frameCount = frames.count + 1   // the turn adds its own newest frame
         let local = llmManager.local
         let before = local.warmCount
         guard local.preDecode(messages: (conversationHistory + [user]).chatMessages, params: local.sampling) else { return }
