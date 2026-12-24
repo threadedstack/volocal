@@ -1,15 +1,14 @@
 {
   "cmd" : "tool_state",
-  "endMs" : 379466316.79941601,
-  "id" : "c179807228518099",
-  "launch" : "20261223-172517-3552",
+  "endMs" : 390537331.50241601,
+  "id" : "c179808335627664",
+  "launch" : "20261223-202950-8bbd",
   "ok" : true,
   "result" : {
     "blocker" : null,
     "calls" : 5,
     "enabled" : [
-      "slow_echo",
-      "look"
+      "slow_echo"
     ],
     "format" : "qwen35",
     "history" : [
@@ -34,15 +33,15 @@
 
         ],
         "result" : {
-          "callID" : "call_5252f188",
+          "callID" : "call_29bd7211",
           "final" : false,
           "images" : 0,
           "kind" : "timeout",
           "name" : "slow_echo",
-          "text" : "timed out after 2 s"
+          "text" : "timed out after 1.5 s"
         },
         "role" : "tool",
-        "text" : "slow_echo -> timeout: timed out after 2 s"
+        "text" : "slow_echo -> timeout: timed out after 1.5 s"
       },
       {
         "calls" : [
@@ -50,18 +49,18 @@
         ],
         "result" : null,
         "role" : "assistant",
-        "text" : "<‍tool_call>\n<function=slow_echo>\n<\/function>\n<‍\/tool_call>"
+        "text" : "I had to wait a moment longer, but your question got me ready for the next one."
       }
     ],
     "lastCallText" : null,
     "lastPass" : {
       "calls" : 0,
-      "firstTop" : "[m",
+      "firstTop" : "I",
       "firstWasCall" : false,
       "format" : "qwen35",
       "grammarArmed" : true,
       "grammarTriggered" : false,
-      "pOpener" : 0.0020638683345168829
+      "pOpener" : 0.060320284217596054
     },
     "lastSteps" : [
       {
@@ -70,17 +69,17 @@
         ],
         "results" : [
           {
-            "callID" : "call_5252f188",
+            "callID" : "call_29bd7211",
             "final" : false,
             "images" : 0,
             "kind" : "timeout",
             "name" : "slow_echo",
-            "text" : "timed out after 2 s"
+            "text" : "timed out after 1.5 s"
           }
         ]
       }
     ],
-    "lookActive" : true,
+    "lookActive" : false,
     "registered" : [
       "echo_args",
       "slow_echo",
@@ -91,5 +90,5 @@
     "steps" : 4,
     "toolTurns" : 4
   },
-  "startMs" : 379466304.71625
+  "startMs" : 390537319.79945803
 }
