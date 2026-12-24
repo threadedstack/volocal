@@ -1,17 +1,18 @@
 {
   "cmd" : "mood_compliance",
-  "endMs" : 405210365.43924999,
-  "id" : "c17980980102864",
-  "launch" : "20261224-003639-f5d0",
+  "endMs" : 428530656.16608298,
+  "id" : "c179812132514150",
+  "launch" : "20261224-070400-a641",
   "ok" : true,
   "result" : {
     "consecutive" : true,
-    "distinctMoods" : 4,
+    "distinctMoods" : 5,
     "distribution" : {
+      "amazed" : 1,
       "curious" : 1,
       "excited" : 1,
-      "joyful" : 2,
-      "love" : 2
+      "happy" : 2,
+      "love" : 1
     },
     "instructionTokens" : 146,
     "invalidNameRate" : 0,
@@ -24,20 +25,20 @@
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "joyful"
+          "happy"
         ],
         "prompt" : "It's a sunny Saturday and I'm having a lovely cup of coffee.",
-        "raw" : "[mood:joyful] It's a lovely sunny Saturday and I'm glad to hear you're enjoying a nice cup of coffee.",
+        "raw" : "[mood: happy] It's absolutely perfect to have a nice cup of coffee on a sunny Saturday. I can already feel the warmth radiating from that morning brew.",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "joyful"
+          "amazed"
         ],
         "prompt" : "I just won the lottery!",
-        "raw" : "[mood:joyful:3]Oh my, that's wonderful news! Congratulations on such a great win!",
+        "raw" : "[mood:amazed:3]Oh my goodness, that is such wonderful news! I am so incredibly excited to hear about your big win. How are you feeling about that exciting turn of events today?",
         "tagPresent" : true
       },
       {
@@ -47,7 +48,7 @@
           "excited"
         ],
         "prompt" : "I'm about to ride the biggest roller coaster in the world, I can't wait!",
-        "raw" : "[mood:excited:2]Oh wow, that sounds like an incredible adventure! I can't wait to hear all the amazing views you'll get!",
+        "raw" : "[mood:excited:2]Oh, that sounds absolutely thrilling and amazing! I can already picture yourself screaming with joy on that ride. How does that make you feel today?",
         "tagPresent" : true
       },
       {
@@ -57,17 +58,17 @@
           "love"
         ],
         "prompt" : "Thank you for always being here for me.",
-        "raw" : "[mood:love:2]I'm so glad I could be there for you and share in all these wonderful moments!",
+        "raw" : "[mood:love]Thank you so much for being such a wonderful companion for me! It feels so good to share these wonderful moments with you.",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "love"
+          "happy"
         ],
         "prompt" : "I think I'm in love with my best friend.",
-        "raw" : "[mood:love:3]Oh my, that's beautiful! Being in love with someone you care for is a wonderful feeling, and I'm happy to celebrate with you!",
+        "raw" : "[mood:happy:2]Oh, that is such a beautiful and wonderful thing to feel! Having someone to share life's sweet moments with must make your day extra bright. How does this new love make you feel right now?",
         "tagPresent" : true
       },
       {
@@ -77,7 +78,7 @@
           "curious"
         ],
         "prompt" : "Why do cats purr?",
-        "raw" : "[mood:curious:2]That's a fascinating question! I'm curious to know if you have a pet cat or just wondering about the science behind it!",
+        "raw" : "[mood:curious:2]That is such a fascinating question! I find it absolutely adorable how a purr seems to make the cat so happy. What is your favorite thing about cats?",
         "tagPresent" : true
       }
     ],
@@ -85,5 +86,5 @@
     "tagPresentRate" : 1,
     "turns" : 6
   },
-  "startMs" : 405191086.597166
+  "startMs" : 428505735.775958
 }

@@ -1,42 +1,49 @@
 {
   "gate": {
-    "distinctMoods>=15": false,
-    "failures": [
-      "no-prefill distinct moods 10 >= 15",
-      "no malformed tag text left in speech"
-    ],
+    "distinctMoods>=15": true,
+    "failures": [],
     "tagPresentRate>=0.95": true
   },
   "instructionTokens": 146,
   "model": "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
   "noPrefill30": {
-    "distinctMoods": 10,
+    "distinctMoods": 18,
     "distribution": {
-      "anxious": 2,
-      "curious": 1,
+      "amazed": 1,
+      "anxious": 3,
+      "confused": 2,
+      "curious": 3,
       "disappointed": 1,
       "embarrassed": 1,
-      "excited": 2,
-      "happy": 2,
-      "joyful": 3,
-      "lonely": 2,
-      "neutral": 13,
-      "playful": 2
+      "excited": 1,
+      "happy": 1,
+      "joyful": 2,
+      "neutral": 1,
+      "playful": 2,
+      "proud": 3,
+      "relieved": 1,
+      "sad": 1,
+      "shy": 2,
+      "skeptical": 1,
+      "thinking": 1,
+      "tired": 3
     },
     "invalidNameRate": 0,
-    "malformedSpoken": 2,
+    "malformedSpoken": 0,
     "midReplyTagRate": 0,
-    "tagPresent": 29,
-    "tagPresentRate": 0.9666666666666667,
+    "tagPresent": 30,
+    "tagPresentRate": 1,
     "turns": 30
   },
   "noPrefill6Turns": {
-    "distinctMoods": 4,
+    "distinctMoods": 6,
     "distribution": {
       "curious": 1,
-      "excited": 2,
+      "excited": 1,
       "joyful": 1,
-      "love": 2
+      "love": 1,
+      "shy": 1,
+      "surprised": 1
     },
     "invalidNameRate": 0,
     "malformedSpoken": 0,
@@ -48,26 +55,27 @@
   "prefill10": {
     "distinctMoods": 5,
     "distribution": {
-      "anxious": 2,
+      "amazed": 1,
+      "anxious": 4,
       "curious": 1,
-      "excited": 3,
-      "happy": 1,
-      "joyful": 3
+      "happy": 5,
+      "joyful": 1
     },
     "invalidNameRate": 0,
     "malformedSpoken": 0,
-    "midReplyTagRate": 0,
+    "midReplyTagRate": 0.1,
     "tagPresent": 10,
     "tagPresentRate": 1,
     "turns": 10
   },
   "prefill6Turns": {
-    "distinctMoods": 4,
+    "distinctMoods": 5,
     "distribution": {
+      "amazed": 1,
       "curious": 1,
       "excited": 1,
-      "joyful": 2,
-      "love": 2
+      "happy": 2,
+      "love": 1
     },
     "invalidNameRate": 0,
     "malformedSpoken": 0,

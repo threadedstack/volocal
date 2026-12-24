@@ -1,17 +1,19 @@
 {
   "cmd" : "mood_compliance",
-  "endMs" : 405163154.74449998,
-  "id" : "c17980979611375",
-  "launch" : "20261224-003639-f5d0",
+  "endMs" : 428470354.59600002,
+  "id" : "c17981212669006",
+  "launch" : "20261224-070400-a641",
   "ok" : true,
   "result" : {
     "consecutive" : true,
-    "distinctMoods" : 4,
+    "distinctMoods" : 6,
     "distribution" : {
       "curious" : 1,
-      "excited" : 2,
+      "excited" : 1,
       "joyful" : 1,
-      "love" : 2
+      "love" : 1,
+      "shy" : 1,
+      "surprised" : 1
     },
     "instructionTokens" : 146,
     "invalidNameRate" : 0,
@@ -27,17 +29,17 @@
           "joyful"
         ],
         "prompt" : "It's a sunny Saturday and I'm having a lovely cup of coffee.",
-        "raw" : "[mood:joyful] It's a lovely sunny Saturday and I'm enjoying a perfect cup of coffee with you.",
+        "raw" : "[mood:joyful] It's a wonderful way to start the weekend, and I love a good cup of coffee too. ☕",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "excited"
+          "surprised"
         ],
         "prompt" : "I just won the lottery!",
-        "raw" : "[mood:excited:3]Oh my, that's incredible news! I'm so happy for you and can't wait to hear all the details!",
+        "raw" : "[mood:surprised:3]That is absolutely incredible news for you! Congratulations on such a huge win! 🎉",
         "tagPresent" : true
       },
       {
@@ -47,7 +49,7 @@
           "excited"
         ],
         "prompt" : "I'm about to ride the biggest roller coaster in the world, I can't wait!",
-        "raw" : "[mood:excited:3]That sounds amazing! I can't wait to hear all the details about the ride, it must be incredible!",
+        "raw" : "[mood:excited:2]Oh, that sounds like the best adventure you could ever imagine! How fast can you go?",
         "tagPresent" : true
       },
       {
@@ -57,17 +59,17 @@
           "love"
         ],
         "prompt" : "Thank you for always being here for me.",
-        "raw" : "[mood:love:2]Thank you so much for being here with me today. I'm so glad we could share such wonderful moments.",
+        "raw" : "[mood:love:2]Thank you so much, and I'm so glad I can be here to listen and chat with you.",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "love"
+          "shy"
         ],
         "prompt" : "I think I'm in love with my best friend.",
-        "raw" : "[mood:love:2]That's such a beautiful thing to feel, and I'm so happy to hear about your connection.",
+        "raw" : "[mood:shy:2]Oh wow, that's such a sweet and wonderful realization! I hope your best friend is as happy and happy as you are! 🌟",
         "tagPresent" : true
       },
       {
@@ -77,7 +79,7 @@
           "curious"
         ],
         "prompt" : "Why do cats purr?",
-        "raw" : "[mood:curious:3]Oh, the ancient question about cats' purr! That’s fascinating to know.",
+        "raw" : "[mood:curious:3]That's a fascinating question! Scientists still debate exactly why, but it's clearly one of their favorite ways to communicate happiness. 🐱✨",
         "tagPresent" : true
       }
     ],
@@ -85,5 +87,5 @@
     "tagPresentRate" : 1,
     "turns" : 6
   },
-  "startMs" : 405141830.667458
+  "startMs" : 428447352.47483301
 }
