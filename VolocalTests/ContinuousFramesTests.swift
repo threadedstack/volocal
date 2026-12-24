@@ -121,7 +121,7 @@ final class ContinuousFramesTests: XCTestCase {
         w.markEncoded(imgs[0].id); w.markEncoded(imgs[2].id)       // 1 and 3 never got encoded; 4 (the newest) is still pending
         let got = w.select(since: 0, tokensPerFrame: 100, budget: 1000, encodedOnly: true).map(\.id)
         XCTAssertEqual(Set(got), Set([imgs[0].id, imgs[2].id, imgs[4].id]), "unencoded frames other than the newest are left out, never encoded on the turn path")
-        XCTAssertEqual(w.select(since: 0, tokensPerFrame: 100, budget: 1000).count, 3, "(cap of 3 per turn)")
+        XCTAssertEqual(w.select(since: 0, tokensPerFrame: 100, budget: 1000).count, 5, "(without the filter all 5 are within the budget)")
     }
 
     func testNoEncodeWhileInactive() async {
@@ -153,8 +153,8 @@ final class ContinuousFramesTests: XCTestCase {
         XCTAssertEqual(cf.takeTurnFrames().count, 3)
         cf.replyEnded(interrupted: true)       // the user's next words cut the turn before any reply
         cf.received(frame())
-        XCTAssertEqual(cf.takeTurnFrames(merging: true).count, 3, "the merged message gets one selection over the whole span (4 frames, cap 3), not 3 + 3")
-        XCTAssertEqual(cf.lastTurn?.frames, 3)
+        XCTAssertEqual(cf.takeTurnFrames(merging: true).count, 4, "the merged message gets one selection over the whole span (4 frames, all within the budget), not 3 + 1 again")
+        XCTAssertEqual(cf.lastTurn?.frames, 4)
     }
 
     func testTurnAfterACutReplyGetsOnlyNewFrames() async {
@@ -209,7 +209,8 @@ final class ContinuousFramesTests: XCTestCase {
 
     func testRollTakesInOneEncodedFrameAtATimeAndStopsOneShortOfTheTurnsFrames() async {
         let t = 100.0
-        let enc = FakeEncoder(); let cf = make(enc); cf.clock = { t }
+        let enc = FakeEncoder(); enc.contextTokens = 966   // image budget 198 = 3 frames of 66 tokens
+        let cf = make(enc); cf.clock = { t }
         XCTAssertNil(cf.nextRoll(key: 1), "no frame yet")
         let a = await capture(cf, enc, now: t, age: 4)
         XCTAssertEqual(cf.nextRoll(key: 1)?.next.id, a.id)
@@ -310,11 +311,12 @@ final class ContinuousFramesTests: XCTestCase {
         XCTAssertEqual(FrameWindow.budget(contextTokens: 512), 0)
     }
 
-    func testTurnFramesFitAMemoryCappedContext() {
+    func testTurnFramesFitAMemoryCappedContext() async {
         let enc = FakeEncoder(); enc.contextTokens = 1024
         let cf = make(enc)
-        for _ in 0..<30 { cf.received(frame()) }
-        XCTAssertEqual(cf.takeTurnFrames().count, 256 / FrameWindow.defaultTokensPerFrame, "no more frames than the 1024-token context keeps (the fitter would collapse them to text)")
+        cf.clock = { 100 }
+        for i in 0..<8 { _ = await capture(cf, enc, now: 100, age: Double(8 - i) * 0.5) }
+        XCTAssertEqual(cf.takeTurnFrames().count, 256 / cf.tokensPerFrame, "no more frames than the 1024-token context keeps (the fitter would collapse them to text)")
     }
 
     func testEveryFrameOfTheWindowStaysACacheHit() {

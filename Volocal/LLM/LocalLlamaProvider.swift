@@ -1217,7 +1217,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
         let rolling = last != first || !rendered[first].images.isEmpty
         // V05 frames: the last user turn's own boundaries. `turnText` ends before its frames (and hint); `beforeLastFrameText`
-        // keeps all but its newest frame (three frames or more, so the hint is the same text as in the full prompt).
+        // keeps all but its newest frame (two frames or more, so the hint is the same text as in the full prompt).
         var turn: String?, preLast: String?
         let lastMsg = rendered[last]
         if lastMsg.images.count >= 1, last != first {

@@ -39,21 +39,30 @@ final class FrameWindowTests: XCTestCase {
     }
 
     func testBudgetCapEvenlySpacedWithNewestIncluded() {
-        // 774 / 300 = 2 frames out of 10: the oldest and the newest.
+        // 1024 / 400 = 2 frames out of 10: the oldest and the newest.
         let times = (0..<10).map { 90.5 + Double($0) * 0.9 }
         let w = window(times, now: 100)
-        let out = w.select(since: 0, now: 100, tokensPerFrame: 300)
+        let out = w.select(since: 0, now: 100, tokensPerFrame: 400)
         XCTAssertEqual(out.map(\.capturedAt), [times[0], times[9]])
     }
 
-    func testAtMostThreeFramesPerTurnEvenlySpacedNewestIncluded() {
+    func testBudgetOverTokensPerFrameFramesEvenlySpacedNewestIncluded() {
         let times = (0..<20).map { 90.2 + Double($0) * 0.45 }
         let w = window(times, now: 100)
-        let out = w.select(since: 0, now: 100, tokensPerFrame: 50)   // 774/50 = 15 fit the budget, the cap is 3
-        XCTAssertEqual(FrameWindow.maxFramesPerTurn, 3)
-        XCTAssertEqual(out.map(\.capturedAt), [0, 10, 19].map { times[$0] })
+        let out = w.select(since: 0, now: 100, tokensPerFrame: 66)   // 1024 / 66 = 15 of the 20 frames
+        XCTAssertEqual(FrameWindow.imageBudget, 1024)
+        XCTAssertEqual(FrameWindow.maxFramesPerTurn, 16)
+        XCTAssertEqual(out.count, 15)
+        XCTAssertEqual(out.first?.capturedAt, times[0])
         XCTAssertEqual(out.last?.capturedAt, times[19])
-        XCTAssertEqual(FrameWindow.imageBudget, 3 * 258)
+        let idx = (0..<15).map { Int((Double($0) * 19.0 / 14.0).rounded()) }
+        XCTAssertEqual(out.map(\.capturedAt), idx.map { times[$0] }, "evenly spaced over the window")
+    }
+
+    func testAtMostSixteenFramesAt64Tokens() {
+        let times = (0..<40).map { 90.2 + Double($0) * 0.2 }
+        let w = window(times, now: 100)
+        XCTAssertEqual(w.select(since: 0, now: 100, tokensPerFrame: 64).count, 16)
     }
 
     func testBudgetOfOneKeepsOnlyTheNewest() {

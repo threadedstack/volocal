@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 /// Bounded LRU of JPEG encodings keyed by image id and quality, so a frame is encoded once however many
 /// requests (race, failover, later turns) carry it. Bounded by total bytes.
 final class JPEGCache: @unchecked Sendable {
-    /// 16 MB holds the JPEGs of the whole frame window (60 frames of 512 px at ~100 KB at most = ~6 MB) and a few captures.
+    /// 16 MB holds the JPEGs of the whole frame window (60 frames of 256 px at ~30 KB at most = ~2 MB) and a few captures.
     static let shared = JPEGCache(limitBytes: 16 * 1024 * 1024)
 
     private struct Key: Hashable { let id: UUID; let q: Int }

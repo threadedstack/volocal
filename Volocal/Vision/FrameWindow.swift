@@ -5,13 +5,13 @@ import Foundation
 struct FrameWindow: Sendable {
     /// How far back a turn may look.
     static let windowSeconds = 10.0
-    /// Image tokens one turn may spend on frames: room for `maxFramesPerTurn` frames of the projector's largest image (`image_max_tokens` 256, a
-    /// square frame; a 4:3 sensor frame takes ~192), so the cap of 3 is always reachable.
-    static let imageBudget = maxFramesPerTurn * (256 + 2)
-    /// Frames one turn carries at most: more only cost time to first token (20 frames were ~17 s on the iPhone); fewer, sharper frames.
-    static let maxFramesPerTurn = 3
-    /// Hard cap on held frames: the encoder sustains at most ~7 frames/s, so 60 cover the 10 s window; a 512 px RGB frame is
-    /// ~590 KB (35 MB in all). Faster capture than that only thins the oldest end of the window.
+    /// Image tokens one turn may spend on frames (spec 4H "Continuous"): 1024, so a smaller interval gives the model more frames per turn,
+    /// up to 16 at 64 tokens each.
+    static let imageBudget = 1024
+    /// The most frames a turn can carry: `imageBudget` at the 64 tokens of a square 256 px frame.
+    static let maxFramesPerTurn = imageBudget / 64
+    /// Hard cap on held frames: the encoder sustains at most ~7 frames/s, so 60 cover the 10 s window; a 256 px RGB frame is
+    /// ~200 KB (12 MB in all). Faster capture than that only thins the oldest end of the window.
     static let maxFrames = 60
     /// Image tokens one frame takes before any has been measured (afterwards `ContinuousFrames.tokensPerFrame` is the measured value).
     static let defaultTokensPerFrame = VisionImageSize.frameTokensEstimate + 2

@@ -393,8 +393,8 @@ final class CameraService: ObservableObject {
     }
 
     /// The newest frame, upright for the current interface orientation (portrait or landscape) and downscaled so its longest side
-    /// is at most `maxSide` (`VisionImageSize.request` 512 for a capture, `.frame` 512 for video). Each call returns a new
-    /// `VisionImage` (new id); nil while no frame has arrived (camera off, starting or denied). Converted OFF the main actor (the vImage scale, rotate and RGB pack of a 512 px frame is real work: it never
+    /// is at most `maxSide` (`VisionImageSize.request` 512 for a capture, `.frame` 256 for video). Each call returns a new
+    /// `VisionImage` (new id); nil while no frame has arrived (camera off, starting or denied). Converted OFF the main actor (the vImage scale, rotate and RGB pack of a 256-512 px frame is real work: it never
     /// runs on the UI thread). Only the orientation is read on main; the finished `VisionImage` comes back to the caller.
     /// The look tool and the continuous delivery use this one.
     func newestFrameOffMain(maxSide: Int) async -> VisionImage? { await newestFrameAndSequence(maxSide: maxSide)?.image }

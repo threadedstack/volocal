@@ -19,8 +19,8 @@ enum CameraPosition: String, Codable, CaseIterable, Sendable {
 enum VisionImageSize {
     /// On-request capture: up to ~256 image tokens on Qwen3.5.
     static let request = 512
-    /// Continuous frame: the same 512 px as a capture, about 192 image tokens on Qwen3.5 (fewer, sharper frames).
-    static let frame = 512
+    /// Continuous frame (spec 4H "Image sizes"): 256 px, about 64 image tokens on Qwen3.5 (48 for 4:3); on-request images stay 512 px.
+    static let frame = 256
     /// Image tokens one frame of `frame` px takes before any has been measured (16 px patches, 2x2 merge, 4:3): 16 x 12.
     static let frameTokensEstimate = (frame / 32) * (frame * 3 / 4 / 32)
 }

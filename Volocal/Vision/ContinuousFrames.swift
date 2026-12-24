@@ -29,7 +29,7 @@ extension LocalLlamaProvider: FrameEncoder {
     }
 }
 
-/// Continuous camera mode (spec 4H "Continuous", V05). While `camera.mode == .continuous` the camera delivers a 512 px frame
+/// Continuous camera mode (spec 4H "Continuous", V05). While `camera.mode == .continuous` the camera delivers a 256 px frame
 /// every `intervalMs`. Frames go into the 10 s `FrameWindow`; on the local paths each is also run through the vision
 /// encoder as it arrives (on its own thread, never behind a decode on the `LlamaContext` actor), and the model state is rolled
 /// forward frame by frame (`nextRoll`). The encoder stays out while a reply is under way or speech needs the SoC

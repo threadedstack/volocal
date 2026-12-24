@@ -60,13 +60,13 @@ final class PromptChunks: @unchecked Sendable {
 /// actor never waits on them. The lock below guards only the pointer / cache bookkeeping (never held across mtmd work).
 final class VisionContext: @unchecked Sendable {
     /// Encoded images kept for pre-encoding (V05) and re-use across turns. Sized from the frame size so every frame of the 10 s
-    /// window (`FrameWindow.maxFrames` = 60) stays a hit: a 512 px frame is ~192 tokens (up to `image_max_tokens` 256), so
-    /// 60 x 258 x n_embd x 4 bytes (2048 on Qwen3.5 2B: ~127 MB; 4096: ~254 MB), plus 16 MB for on-request captures.
+    /// window (`FrameWindow.maxFrames` = 60) stays a hit: a 256 px frame is up to 64 tokens, so
+    /// 60 x 66 x n_embd x 4 bytes (2048 on Qwen3.5 2B: ~32 MB; 4096: ~65 MB), plus 16 MB for on-request captures.
     static let cacheMaxCount = 128
-    /// The projector's largest image (a square frame; a 4:3 sensor frame takes ~192): `image_max_tokens`.
+    /// The projector's largest image (a square 512 px on-request image): `image_max_tokens`.
     static let imageMaxTokens = 256
-    /// Image tokens one continuous frame may take (plus its begin/end tokens), for the byte cap.
-    static let cacheFrameTokens = imageMaxTokens + 2
+    /// Image tokens one continuous frame may take (a square 256 px frame: 64, plus its begin/end tokens), for the byte cap.
+    static let cacheFrameTokens = 64 + 2
     static func cacheMaxBytes(nEmbd: Int) -> Int {
         FrameWindow.maxFrames * cacheFrameTokens * max(nEmbd, 1) * MemoryLayout<Float>.size + 16 * 1024 * 1024
     }
