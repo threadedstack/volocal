@@ -1,74 +1,74 @@
 {
   "cmd" : "ckpt_warning",
-  "endMs" : 535408944.68845803,
-  "id" : "c17982282286468",
-  "launch" : "20261225-124923-7233",
+  "endMs" : 535977687.839333,
+  "id" : "c179822879730908",
+  "launch" : "20261225-125838-6a9a",
   "ok" : true,
   "result" : {
     "after" : {
-      "availableMB" : 3110.1999999999998,
+      "availableMB" : 2420,
       "checkpoints" : [
         {
           "kind" : "system",
-          "mb" : 26.800000000000001,
-          "tokens" : 641
+          "mb" : 28.300000000000001,
+          "tokens" : 767
         },
         {
           "kind" : "rolling",
-          "mb" : 27.600000000000001,
-          "tokens" : 709
+          "mb" : 29.199999999999999,
+          "tokens" : 848
         }
       ],
-      "footprintMB" : 985.79999999999995,
-      "projectorLoaded" : false
+      "footprintMB" : 1676,
+      "projectorLoaded" : true
     },
     "before" : {
-      "availableMB" : 3110.1999999999998,
-      "footprintMB" : 985.79999999999995
+      "availableMB" : 2420,
+      "footprintMB" : 1676
     },
     "beforeState" : {
-      "availableMB" : 3110.1999999999998,
+      "availableMB" : 2420,
       "checkpoints" : [
         {
           "kind" : "system",
-          "mb" : 26.800000000000001,
-          "tokens" : 641
+          "mb" : 28.300000000000001,
+          "tokens" : 767
         },
         {
           "kind" : "rolling",
-          "mb" : 27.600000000000001,
-          "tokens" : 709
+          "mb" : 29.199999999999999,
+          "tokens" : 848
         }
       ],
-      "footprintMB" : 985.79999999999995,
-      "projectorLoaded" : false
+      "footprintMB" : 1676,
+      "projectorLoaded" : true
     },
     "detail" : {
-      "availableMB" : 3110.1999999999998,
-      "checkpointMB" : 54.399999999999999,
+      "availableMB" : 2420,
+      "checkpointMB" : 57.5,
       "checkpoints" : [
         {
           "kind" : "system",
-          "mb" : 26.800000000000001,
-          "tokens" : 641
+          "mb" : 28.300000000000001,
+          "tokens" : 767
         },
         {
           "kind" : "rolling",
-          "mb" : 27.600000000000001,
-          "tokens" : 709
+          "mb" : 29.199999999999999,
+          "tokens" : 848
         }
       ],
       "excessMB" : 0,
-      "footprintMB" : 985.79999999999995,
+      "footprintMB" : 1676,
       "limitMB" : 4096,
       "pendingReturnMB" : 0,
-      "plannedAvailableMB" : 3107.0999999999999,
+      "plannedAvailableMB" : 2407.4000000000001,
       "plannedFootprintMB" : 1438.3,
-      "projectorMB" : 0,
-      "projectorRebuildSeconds" : 0,
-      "readTokensPerSecond" : 200,
+      "projectorMB" : 711.89999999999998,
+      "projectorRebuildSeconds" : 0.83999999999999997,
+      "readTokensPerSecond" : 220,
       "rebuildSeconds" : 0,
-      "settledExtraMB" : -503.77774810791016,
+      "settledExtraMB" : 192.88967132568359,
       "settledExtraRecorded" : true,
       "shed" : [
 
@@ -79,27 +79,27 @@
     "releasedHeldMB" : 0,
     "returnedAfterS" : 0,
     "settled" : {
-      "availableMB" : 3110.1999999999998,
-      "footprintMB" : 985.79999999999995
+      "availableMB" : 2420,
+      "footprintMB" : 1676
     },
     "settledLog" : [
       {
-        "keptMB" : -506.47930145263672,
-        "key" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf#1327696992|36864|text",
-        "observedMB" : -506.47930145263672
+        "keptMB" : 185.432861328125,
+        "key" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf#1327696992|36864|proj",
+        "observedMB" : 185.432861328125
       },
       {
-        "keptMB" : -503.77774810791016,
-        "key" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf#1327696992|36864|text",
-        "observedMB" : -503.77774810791016
+        "keptMB" : 192.88967132568359,
+        "key" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf#1327696992|36864|proj",
+        "observedMB" : 192.88967132568359
       },
       {
-        "keptMB" : -503.77774810791016,
-        "key" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf#1327696992|36864|text",
-        "observedMB" : -506.83321380615234
+        "keptMB" : 192.88967132568359,
+        "key" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf#1327696992|36864|proj",
+        "observedMB" : 178.66614151000977
       }
     ],
     "warnings" : 1
   },
-  "startMs" : 535408634.28829098
+  "startMs" : 535977372.26958299
 }
