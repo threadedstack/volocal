@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# covers: Volocal/Tools/NativeToolCalling.swift Volocal/Tools/Formats Volocal/Tools/MemoryTool.swift Volocal/Tools/ToolLoop.swift Volocal/Tools/ToolTypes.swift Volocal/Pipeline/VoicePipeline+MemoryTool.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Debug/HarnessCommandsSearch.swift Volocal/Debug/HarnessCommandsTimeline.swift
+# covers: docs/ai/evidence/T04/call-calibration.json Volocal/Tools/NativeToolCalling.swift Volocal/Tools/Formats Volocal/Tools/MemoryTool.swift Volocal/Tools/ToolLoop.swift Volocal/Tools/ToolTypes.swift Volocal/Pipeline/VoicePipeline+MemoryTool.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Debug/HarnessCommandsSearch.swift Volocal/Debug/HarnessCommandsTimeline.swift
 # serial-audio
 # T04 on-device validation (the memory tool, local model): turns planted days ago and left outside the live window
 # (`timeline_seed` ends with Reset chat) are found by `memory_tool_run` (dated lines, no cut; date arguments; a bad
@@ -172,6 +172,27 @@ while i<len(b):
 ok=same and order and any(m["role"]=="tool" for m in b)
 print(("PASS " if ok else "FAIL ")+"the restored window holds the tool step: same ids for the user, result and reply entries, the step by its text and calls, results in call order"); sys.exit(0 if ok else 1)
 PY
+
+# 6. A false call costs a turn but not its answer: the unrelated phrase of the committed calibration table that calls the tool most strongly (read from the
+# table), asked as a real turn against a memory that holds nothing relevant. The reply must be there and say nothing of an empty or failed search; the
+# first-word delay and whether the tool was called are recorded (recorded, not bounded).
+PHRASE=$(python3 -I - <<'PY'
+import json
+d=json.load(open("docs/ai/evidence/T04/call-calibration.json"))
+th=d["memoryOnlyThreshold"]["value"]
+rows=[r for r in d["table"]["memory"] if r["set"]!="heldout" and r["expect"]=="none" and r["p"]>=th]
+print(max(rows,key=lambda r:r["p"])["text"])
+PY
+)
+[ -n "$PHRASE" ] || { echo "FAIL no false-call phrase in the calibration table"; fail=1; }
+c 06-reset reset_chat '{}'
+c 06-turn timeline_turn "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$PHRASE")" 150
+c 06-tools tool_state '{}'
+ck "$EV/local-06-turn.json" 'len(r["reply"].strip())>0' "a false call still answers: the reply to \"$PHRASE\" is not empty"
+ck "$EV/local-06-turn.json" 'not any(w in r["reply"].lower() for w in ("nothing found","not found","couldn\x27t find","could not find","failed","unable to search","no results","no matches"))' "the reply says nothing of an empty or failed search"
+CALLED=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); print(any("search_memory" in s["calls"] for s in r["lastSteps"]))' "$EV/local-06-tools.json")
+FIRSTWORD=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); print(round(r["firstTokenMs"]))' "$EV/local-06-turn.json")
+echo "RECORDED the false-call turn: tool called=$CALLED, first-word delay ${FIRSTWORD} ms (recorded, not bounded)"
 
 restore; trap - EXIT
 [ $fail = 0 ] && echo "T04 on-device validation (local): all steps passed" || { echo "T04 on-device validation (local): FAILED"; exit 1; }
