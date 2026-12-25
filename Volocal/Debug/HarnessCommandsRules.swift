@@ -15,7 +15,9 @@ enum HarnessCommandsRules {
             var route: Any = NSNull()
             switch sheet.route { case .new?: route = "new"; case .edit(let id)?: route = id.uuidString; case nil: break }
             return ["presented": SettingsSheetState.shared.isPresented && SettingsSheetState.shared.tab == .rules, "route": route,
-                    "saveError": sheet.saveError ?? NSNull()] as [String: Any]
+                    "saveError": sheet.saveError ?? NSNull(),
+                    // The rows the tab marks "Not in use" (`rule.notInUse.<id>`): the same `isInUse` the list view reads.
+                    "notInUse": RuleStore.shared.rules.filter { $0.enabled && !RuleStore.shared.isInUse($0.id) }.map { $0.id.uuidString }] as [String: Any]
         }
 
         // fill_window {filler?}: appends plain exchanges without the model until no kept message carries a topic-rules block; reports the window limits

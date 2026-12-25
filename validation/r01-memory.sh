@@ -173,4 +173,26 @@ c 40-edit ui_action "{\"id\":\"rule.edit.$(python3 -I -c 'import json;d=json.loa
 c 40-delete ui_action '{"id":"rule.delete"}'
 c 40-state rules_state '{}'
 ck "$EV/${PFX}40-state.json" 'r["count"]==0 and r["memoryRules"]==[]' "deleting it in the tab leaves no memory-writing rule"
+
+# 5. A memory-writing rule too large for the writer is left out and reported; the rule that fits stays in. The size comes from the capacity the harness
+# reports for this path's writer (one word is at least one token, so capacity+1 words never fit).
+c 50-cap memory_state "{\"route\":\"$ROUTE\"}"
+CAP=$(j 50-cap 'r["noteCapacity"] or 0')
+if [ "$CAP" -gt 0 ] 2>/dev/null; then
+  BIG=$(python3 -I -c "print(' '.join(['w']*($CAP+1)))")
+  c 50-fit rules_state "{\"op\":\"add\",\"text\":\"$RULE\",\"memory\":true}"
+  c 50-big rules_state "{\"op\":\"add\",\"text\":\"$BIG\",\"memory\":true}"
+  BIGID=$(python3 -I -c 'import json;d=json.load(open("'"$EV/${PFX}50-big.json"'"));print(d.get("result",d)["rules"][1]["id"])')
+  pass 51
+  c 51-state rules_state '{}'
+  ck "$EV/${PFX}51-state.json" 'len(r["memoryRulesLeftOut"])==1 and r["memoryRulesLeftOut"][0].startswith("w w w") and r["memoryRulesInPrompt"]==["'"$RULE"'"]' "rules_state lists the rule too large for the writer as left out, and the fitting rule as in the prompt"
+  ck "$EV/${PFX}51-ms.json" 'r["noteJob"]["rulesUsed"]==1 and r["noteJob"]["lastSystem"].endswith("'"$RULE"'") and "w w w w w w" not in r["noteJob"]["lastSystem"]' "the note request carries the fitting rule and not the one left out"
+  ck "$EV/${PFX}51-ms.json" 'r["noteJob"]["accepted"]>'"$BEFORE"'' "a note was still written"
+  scripts/device.sh cmd open_settings '{"tab":"rules"}' > "$EV/${PFX}51-tab.json" 2>&1
+  c 51-tab state '{}'
+  ck "$EV/${PFX}51-tab.json" 'r["rulesUI"]["presented"] and r["rulesUI"]["notInUse"]==["'"$BIGID"'"]' "the Rules tab marks the left-out rule, and only it, as not in use (rule.notInUse.<id>)"
+else
+  echo "FAIL the harness reports no capacity for the $ROUTE writer"; fail=1
+fi
+c 52-clear rules_state '{"op":"clear"}'
 echo "R01c-$PATHKIND $([ $fail = 0 ] && echo PASS || echo FAIL)"; exit $fail

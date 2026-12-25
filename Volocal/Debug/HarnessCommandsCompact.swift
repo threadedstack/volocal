@@ -41,6 +41,9 @@ enum HarnessCommandsCompact {
                 "noteTokens": ctx.entries.map { ["id": $0.id.uuidString, "level": $0.level.rawValue, "first": $0.firstSeq, "last": $0.lastSeq, "tokens": count($0.text)] as [String: Any] },
                 "historyStart": local.historyStart, "nCtx": local.contextTokens,
             ]
+            // What a note request may take in the writer of a path (`route`: local | remote): the room the memory-writing rules are sized for.
+            let writers = pipeline.noteWriters(answeredBy: args["route"] as? String)
+            out["noteCapacity"] = (await writers.first?.promptCapacity()).map { $0 as Any } ?? NSNull()
             let budget = await pipeline.llmManager.budgetReport().budget
             out["mem"] = budget.memory; out["budget"] = budget.json
             // The newest exchange (from the last user message to the end), the terms the lookup check sets the window from (4.14 of the lookup in the plan).
