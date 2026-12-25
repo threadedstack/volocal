@@ -24,6 +24,16 @@ if [ "${1:-}" = baseline ]; then
   [ -x "$DROOT/scripts/device.sh" ] || { echo "FAIL $DROOT is not a checkout of the app"; exit 1; }
   [ ! -f "$DROOT/Volocal/LLM/ContextBudget.swift" ] || { echo "FAIL $DROOT already has the C03 code: the baseline is main's"; exit 1; }
 elif [ -n "${1:-}" ]; then BASE="$1"; fi
+# The baseline is main's bytes, made ONLY by the `baseline` key above (main's checkout built and driven on the phone: `last_prompt` and
+# `tool_pass` need the model, so the simulator cannot produce it). The check never writes it. It stops here, before anything is installed,
+# unless the file exists, records the commit it was made at, and that commit is an ancestor of main and has no C03 code.
+if [ $MODE = check ]; then
+  [ -f "$BASE" ] || { echo "FAIL no baseline at $BASE: run 'validation/c03-budget.sh baseline <main-checkout> $BASE' (it builds and drives main's checkout)"; exit 1; }
+  BC=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1])).get('_commit',''))" "$BASE")
+  [ -n "$BC" ] || { echo "FAIL $BASE records no commit: it was not made by the baseline key"; exit 1; }
+  git merge-base --is-ancestor "$BC" main || { echo "FAIL the baseline's commit $BC is not an ancestor of main"; exit 1; }
+  git cat-file -e "$BC:Volocal/LLM/ContextBudget.swift" 2>/dev/null && { echo "FAIL the baseline's commit $BC already has the C03 code: it is not main's bytes"; exit 1; }
+fi
 d() { (cd "$DROOT" && scripts/device.sh "$@"); }   # the baseline builds and drives main's checkout, the check the lane's
 fail=0
 ck() { python3 -I - "$1" "$2" "$3" <<'PY' || fail=1
@@ -178,15 +188,21 @@ if [ $MODE = check ]; then
   ck "$EV/01-budget.json" "$ARITH" "H equals the arithmetic at the override size"
 fi
 c 01-llm2 llm_config '{"maxTokens":48}'
-if [ $MODE = baseline ]; then echo "baseline written to $BASE"; [ $fail = 0 ] || exit 1; exit 0; fi
+if [ $MODE = baseline ]; then
+  python3 -I - "$BASE" "$(git -C "$DROOT" rev-parse HEAD)" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1])); d["_commit"]=sys.argv[2]; json.dump(d,open(sys.argv[1],"w"),indent=1,sort_keys=True)
+PY
+  echo "baseline written to $BASE"; [ $fail = 0 ] || exit 1; exit 0
+fi
 [ -f "$BASE" ] || { echo "FAIL no baseline at $BASE: run 'validation/c03-budget.sh baseline <main-checkout> <file>'"; exit 1; }
 python3 -I - "$BASE" "$HASHFILE" <<'PY' || fail=1
 import json,sys
 b=json.load(open(sys.argv[1])); n=json.load(open(sys.argv[2])); ok=True
-for k in sorted(b):
+for k in sorted(k for k in b if not k.startswith("_")):
     same=b[k]==n.get(k); ok&=same
     print(("PASS " if same else "FAIL ")+f"prompt {k}: {n.get(k,{}).get('chars')} chars, sha256 {'equals main' if same else 'DIFFERS from main (main: '+str(b[k]['chars'])+' chars)'}")
-sys.exit(0 if ok and set(b)==set(n) else 1)
+sys.exit(0 if ok and {k for k in b if not k.startswith("_")}==set(n) else 1)
 PY
 
 # 2. Back to the automatic size.
