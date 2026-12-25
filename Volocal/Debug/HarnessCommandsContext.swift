@@ -23,6 +23,14 @@ struct UncheckedBox<T>: @unchecked Sendable {
 @MainActor
 enum HarnessCommandsContext {
     static func install(pipeline: VoicePipeline) {
+        // Removes the staged full-depth state file (the script calls it on every path out of a part that wrote or used it).
+        Harness.shared.register("ctx_state_delete") { args in
+            let name = (args["file"] as? String) ?? "harness/c01-state.bin"
+            let url = HarnessCommandsDownload.documents.appendingPathComponent(name)
+            let existed = FileManager.default.fileExists(atPath: url.path)
+            try? FileManager.default.removeItem(at: url)
+            return ["file": name, "existed": existed, "exists": FileManager.default.fileExists(atPath: url.path)] as [String: Any]
+        }
         Harness.shared.register("ctx_models") { _ in ["models": installedModels()] }
         // The identity of the installed build: SHA-256 over every regular file of the .app (paths sorted, each with its own hash), the
         // same digest scripts compute over the build they just made.
@@ -515,7 +523,9 @@ enum HarnessCommandsContext {
         let m = try resolveModel(args)
         let llm = pipeline.llmManager.local
         let doMechanism = (args["mechanism"] as? Bool) ?? true, doEngine = (args["engine"] as? Bool) ?? true
-        let doSingle = (args["single"] as? Bool) ?? true, doUnified = (args["unified"] as? Bool) ?? true
+        let doSingle = (args["single"] as? Bool) ?? true, doUnified = (args["unified"] as? Bool) ?? true, doCtxB = (args["ctxb"] as? Bool) ?? true
+        let stateURL = (args["stateFile"] as? String).map { HarnessCommandsDownload.documents.appendingPathComponent($0) }
+        let expectDepth = (args["expectDepth"] as? Int) ?? 0, expectBuild = (args["expectBuild"] as? Int) ?? 0
         // The engine part needs the model loaded in the app at its automatic size (the loaded size is what is measured); the app's
         // loaded file is `loadedModelID` (`ModelRegistry.llmModelPath` is always the default model's file).
         let loadedFile = pipeline.llmManager.loadedModelID.map { ($0 as NSString).lastPathComponent }
@@ -545,14 +555,14 @@ enum HarnessCommandsContext {
             var out: [String: Any] = [:]
             if doMechanism { out["mechanism"] = try await mechanismBody(pm, meta: meta, m: m, nCtx: small, gen: 24, base: mechBase) }
             if doEngine {
-                out["engine"] = try await engineBody(pipeline, pm: pm, meta: meta, path: m.path, nCtx: nCtx, small: small, gen: gen, audio: audio, base: base, sysTokens: sysTokens, reply: reply, allowance: allowance, single: doSingle, unified: doUnified)
+                out["engine"] = try await engineBody(pipeline, pm: pm, meta: meta, path: m.path, nCtx: nCtx, small: small, gen: gen, audio: audio, base: base, sysTokens: sysTokens, reply: reply, allowance: allowance, single: doSingle, ctxb: doCtxB, unified: doUnified, stateFile: stateURL, expectDepth: expectDepth, expectBuild: expectBuild)
             }
             return out
         }
     }
 
     static func engineBody(_ pipeline: VoicePipeline, pm: ProbeModel, meta: GGUFMetadata, path: String, nCtx: Int, small: Int, gen: Int, audio: String?,
-                           base: ContextInitParams, sysTokens: Int, reply: Int, allowance: UInt64, single: Bool = true, unified: Bool = true) async throws -> [String: Any] {
+                           base: ContextInitParams, sysTokens: Int, reply: Int, allowance: UInt64, single: Bool = true, ctxb: Bool = true, unified: Bool = true, stateFile: URL? = nil, expectDepth: Int = 0, expectBuild: Int = 0) async throws -> [String: Any] {
         do {
             let sel = await GGUFTemplateRenderer.select(meta: meta) { pm.tokenize($0).count }
             var seg = try segments(pm: pm, template: sel.template, nCtx: small)
@@ -567,6 +577,8 @@ enum HarnessCommandsContext {
                                       "footprintParkedMB": MemoryBudget.mb(fp0), "weightsMB": MemoryBudget.mb(pm.weightsBytes)]
             for g in [sttRequest, sttStarted, sttEnded] { g.clear() }
             var saved = UncheckedBox<[UInt8]?>(nil)
+            // The state is staged through a file only when the part that uses it is another invocation (single without the unified part).
+            let stagedOut: URL? = (single && !unified) ? stateFile : nil
             if single {
                 // Copy and restore time of the four checkpoint kinds at the small size, where the buffers surely fit.
                 let phaseA = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<[String: Any]> in
@@ -577,15 +589,25 @@ enum HarnessCommandsContext {
                 // The full automatic size: reading speed with the window full, footprint at the trigger, the four checkpoint kinds.
                 let phaseB = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<([String: Any], [UInt8]?)> in
                     let (pm, seg) = box.value
-                    return UncheckedBox(try runFullSingle(pm, seg: seg, nCtx: nCtx, system: sysTokens, reply: reply, gen: gen, allowance: allowance))
+                    return UncheckedBox(try runFullSingle(pm, seg: seg, nCtx: nCtx, system: sysTokens, reply: reply, gen: gen, allowance: allowance, withCtxB: ctxb, stateFile: stagedOut))
                 }.value
                 out.merge(phaseB.value.0) { $1 }
                 saved = UncheckedBox(phaseB.value.1)
             }
+            if ctxb && !single {
+                guard let stateFile, expectDepth > 0, expectBuild > 0 else { throw HarnessError("the second-context part needs the staged state and the single part's depth and build") }
+                let r = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<[String: Any]> in
+                    let (pm, seg) = box.value
+                    return UncheckedBox(try runCtxBOnly(pm, seg: seg, nCtx: nCtx, depth: expectDepth, build: expectBuild, gen: gen, stateFile: stateFile))
+                }.value
+                out.merge(r.value) { $1 }
+            }
             guard unified else { out["availableMB"] = MemoryBudget.mb(MemoryBudget.available()); out["footprintPeakMB"] = MemoryBudget.mb(peak.value); return out }
             // The unified buffer at the same depth, with the stop trials; the STT injection plays beside the second set.
             let plan = (out["trigger"] as? [String: Any]) ?? [:]
-            let depth = (plan["depth"] as? Int) ?? 0, B = (plan["buildTokens"] as? Int) ?? 0
+            // Alone, the unified part takes the single part's depth and build (from its evidence) instead of deriving its own.
+            let depth = (plan["depth"] as? Int) ?? expectDepth, B = (plan["buildTokens"] as? Int) ?? expectBuild
+            let stagedIn: URL? = single ? nil : stateFile
             let injection = Task { @MainActor () -> [String: Any] in
                 while !sttRequest.isSet, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(20)) }
                 guard let audio, !Task.isCancelled else { return ["status": "not run"] }
@@ -602,7 +624,7 @@ enum HarnessCommandsContext {
             defer { injection.cancel() }
             let phaseC = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<[String: Any]> in
                 let (pm, seg) = box.value
-                return UncheckedBox(try runFullUnified(pm, seg: seg, nCtx: nCtx, depth: depth, build: B, gen: gen, withSTT: audio != nil, saved: saved.value, system: sysTokens, reply: reply))
+                return UncheckedBox(try runFullUnified(pm, seg: seg, nCtx: nCtx, depth: depth, build: B, gen: gen, withSTT: audio != nil, saved: saved.value, system: sysTokens, reply: reply, stateFile: stagedIn))
             }.value
             sttRequest.set()
             var inj = await injection.value
@@ -650,7 +672,7 @@ enum HarnessCommandsContext {
 
     /// The single-sequence context at the automatic size, filled to the trigger of 4.4: reading speed by depth, footprint, the sizes
     /// of the four checkpoint kinds (sizes only, no buffer), a turn at the full window, a second context building beside it.
-    nonisolated static func runFullSingle(_ pm: ProbeModel, seg: Segments, nCtx: Int, system: Int, reply: Int, gen: Int, allowance: UInt64) throws -> ([String: Any], [UInt8]?) {
+    nonisolated static func runFullSingle(_ pm: ProbeModel, seg: Segments, nCtx: Int, system: Int, reply: Int, gen: Int, allowance: UInt64, withCtxB: Bool = true, stateFile: URL? = nil) throws -> ([String: Any], [UInt8]?) {
         var o: [String: Any] = [:]
         var kept: [UInt8]?
         let fp0 = MemoryBudget.footprint()
@@ -721,6 +743,17 @@ enum HarnessCommandsContext {
         let g = try c.generate(seq: 0, from: pos + seg.query.count, maxTokens: gen, stopAtEOG: false)
         o["turnAtFullWindow"] = ["tokensRead": seg.query.count, "readMs": rounded(rq.ms), "firstTokenMs": rounded(rq.ms + g.firstTokenMs),
                                  "replyTokens": g.tokens.count, "replyTokensAsked": gen, "replyTokensPerSecond": rounded(g.decodeTokensPerSecond)]
+        // The full-depth state is staged through the app container when the unified or second-context part runs as another invocation: written
+        // here, read back there; the copy cost is its own cell.
+        if let stateFile {
+            guard let buf = kept else { throw HarnessError("the full-depth state did not fit beside the context (see checkpointsAtFull): it cannot be staged") }
+            try FileManager.default.createDirectory(at: stateFile.deletingLastPathComponent(), withIntermediateDirectories: true)
+            let t0 = DispatchTime.now().uptimeNanoseconds
+            try Data(buf).write(to: stateFile, options: .atomic)
+            o["stagedState"] = ["mb": MemoryBudget.mb(UInt64(buf.count)), "writeMs": rounded(ms(t0)), "depth": plan.depth, "buildTokens": plan.buildTokens, "file": stateFile.lastPathComponent]
+            kept = nil
+        }
+        if withCtxB {
         // Mechanism 3 at full size: a second context sized to the build, building beside the full sequence 0.
         let nB = ((plan.buildTokens + seg.query.count + gen + c.chunk + 255) / 256) * 256
         let fpBefore = MemoryBudget.footprint()
@@ -731,12 +764,40 @@ enum HarnessCommandsContext {
         o["secondContextAtFull"] = ["nCtx": cb.nCtx, "createdMB": cb.createdMB, "buildTokens": build.count, "buildMs": rounded(rb.ms),
                                     "readTokensPerSecond": rounded(rb.tokensPerSecond), "footprintMB": MemoryBudget.mb(fpWith),
                                     "growthOverFullSingleMB": MemoryBudget.mb(fpWith > fpBefore ? fpWith - fpBefore : 0)]
+        }
         return (o, kept)
+    }
+
+    /// The staged state restored into a single context at the automatic size, and a second context building beside it: the footprint with
+    /// a second context at the full window, in an invocation of its own. `depth` and `build` are the single part's (checked against the state).
+    nonisolated static func runCtxBOnly(_ pm: ProbeModel, seg: Segments, nCtx: Int, depth: Int, build B: Int, gen: Int, stateFile: URL) throws -> [String: Any] {
+        var o: [String: Any] = [:]
+        let fp0 = MemoryBudget.footprint()
+        let c = try pm.makeContext(contextParams(nCtx: nCtx, base: seg.base))
+        let t0 = DispatchTime.now().uptimeNanoseconds
+        let data = try Data(contentsOf: stateFile, options: .mappedIfSafe)
+        let readMs = ms(t0)
+        guard let setMs = c.stateSet([UInt8](data), into: 0), c.seqPosMax(0) == depth - 1 else {
+            throw HarnessError("the staged state did not restore to depth \(depth) (position max \(c.seqPosMax(0)))")
+        }
+        o["stateCopy"] = ["readMs": rounded(readMs), "restoreMs": rounded(setMs), "mb": MemoryBudget.mb(UInt64(data.count)), "depth": depth]
+        let fill = Array(fillExchanges(pm, count: B / 150 + 8).flatMap { $0 }.prefix(B))
+        let nB = ((B + seg.query.count + gen + c.chunk + 255) / 256) * 256
+        let fpBefore = MemoryBudget.footprint()
+        let cb = try pm.makeContext(contextParams(nCtx: nB, base: seg.base))
+        let rb = try cb.read(fill, seq: 0, from: 0)
+        let fpWith = MemoryBudget.footprint()
+        o["footprintFullSingleMB"] = MemoryBudget.mb(fpBefore)
+        o["footprintFullSingleOverParkedMB"] = MemoryBudget.mb(fpBefore > fp0 ? fpBefore - fp0 : 0)
+        o["secondContextAtFull"] = ["nCtx": cb.nCtx, "createdMB": cb.createdMB, "buildTokens": fill.count, "buildMs": rounded(rb.ms),
+                                    "readTokensPerSecond": rounded(rb.tokensPerSecond), "footprintMB": MemoryBudget.mb(fpWith),
+                                    "growthOverFullSingleMB": MemoryBudget.mb(fpWith > fpBefore ? fpWith - fpBefore : 0)]
+        return o
     }
 
     /// The unified two-sequence context at the same depth: sequence 0 filled by reading, a build of the trigger's size on sequence 1,
     /// footprint, reply speed, and the stop latency of one prefill chunk alone and with the STT injection running.
-    nonisolated static func runFullUnified(_ pm: ProbeModel, seg: Segments, nCtx: Int, depth depthIn: Int, build BIn: Int, gen: Int, withSTT: Bool, saved: [UInt8]?, system: Int, reply: Int) throws -> [String: Any] {
+    nonisolated static func runFullUnified(_ pm: ProbeModel, seg: Segments, nCtx: Int, depth depthIn: Int, build BIn: Int, gen: Int, withSTT: Bool, saved: [UInt8]?, system: Int, reply: Int, stateFile: URL? = nil) throws -> [String: Any] {
         var o: [String: Any] = [:]
         var depth = depthIn, B = BIn
         let fp0 = MemoryBudget.footprint()
@@ -761,7 +822,17 @@ enum HarnessCommandsContext {
         fill = Array(fill.prefix(depth))
         // Sequence 0 comes from the single context's state where that buffer was kept; else it is read again.
         var restored = false
-        if let saved, let setMs = uni.stateSet(saved, into: 0), uni.seqPosMax(0) == depth - 1 { restored = true; o["restoreIntoUnifiedMs"] = rounded(setMs) }
+        var source = saved
+        if let stateFile, depthIn > 0 {
+            let t0 = DispatchTime.now().uptimeNanoseconds
+            let data = try Data(contentsOf: stateFile, options: .mappedIfSafe)
+            o["stateCopyRead"] = ["readMs": rounded(ms(t0)), "mb": MemoryBudget.mb(UInt64(data.count))]
+            source = [UInt8](data)
+        }
+        if let source, let setMs = uni.stateSet(source, into: 0) {
+            guard uni.seqPosMax(0) == depth - 1 else { throw HarnessError("the staged state restored to position \(uni.seqPosMax(0)), not the single part's depth \(depth)") }
+            restored = true; o["restoreIntoUnifiedMs"] = rounded(setMs)
+        } else if stateFile != nil { throw HarnessError("the staged state could not be restored into the unified context") }
         if !restored { if already == 0 { uni.clearSeq(0) }; _ = try uni.read(Array(fill[already...]), seq: 0, from: already) }
         o["unifiedFilledFrom"] = restored ? "single context state" : "read again"
         let fpFull = MemoryBudget.footprint()
@@ -921,6 +992,8 @@ enum HarnessCommandsContext {
         if phase == "b", let aMs = args["aPrefillMs"] as? Double {
             first["coldWindowReadMsSum"] = r1(aMs + ((first["prefillMs"] as? Double) ?? 0))
             first["coldWindowReadMsSumOf"] = "phase a's pre-decode prefill + this turn's prefill (a sum of two measured parts, not one read)"
+            first["coldFirstAudioMsSum"] = r1(aMs + ((first["firstAudioMs"] as? Double) ?? 0))
+            first["coldFirstAudioMsSumOf"] = "phase a's pre-decode prefill + this turn's first audio from the end of the utterance (a sum of two measured parts, not one turn)"
         }
         rows["turnFullRead"] = first
         rows["turnLostState"] = ["sameMeasurementAs": "turnFullRead",
@@ -957,6 +1030,7 @@ enum HarnessCommandsContext {
     static func spokenTurn(_ pipeline: VoicePipeline, _ rel: String, limitS: Double = 540) async throws -> [String: Any] {
         let llm = pipeline.llmManager.local
         let a = pipeline.sharedAudio
+        let began = Date()
         let before = pipeline.debugTurnsBegun
         a.startCapture()
         a.resetPlaybackStats()
@@ -973,7 +1047,7 @@ enum HarnessCommandsContext {
         guard pipeline.debugTurnsBegun > before else { throw HarnessError("the recording \(rel) started no turn (transcript not recognised)") }
         let st = llm.lastPrefix
         let heard = pipeline.conversationHistory.last(where: { $0.role == .user })?.text ?? ""
-        return ["firstAudioMs": cap.chunks.first.map { r1(($0.t - speechEnd) * 1000) } ?? -1, "firstTokenMs": r1(llm.lastTTFTms),
+        return ["firstAudioMs": cap.chunks.first.map { r1(($0.t - speechEnd) * 1000) } ?? -1, "firstTokenMs": r1(llm.lastTTFTms), "wallS": r1(Date().timeIntervalSince(began)),
                 "heard": heard, "promptTokens": st?.tokens ?? 0, "mode": st?.mode.rawValue ?? "", "reused": st?.reused ?? 0, "prefillMs": r1(st?.ms ?? 0),
                 "readTokensPerSecond": r1((st?.ms ?? 0) > 0 ? Double((st?.tokens ?? 0) - (st?.reused ?? 0)) / ((st?.ms ?? 1) / 1000) : 0),
                 "historyKept": llm.lastHistoryKept, "reason": llm.lastReason, "footprintMB": MemoryBudget.mb(MemoryBudget.footprint()),

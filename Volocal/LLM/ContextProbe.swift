@@ -272,6 +272,7 @@ final class ProbeContext {
                 guard let chunkPtr = pc.imageChunks[i] else { throw ProbeError.tokenize }
                 let c0 = DispatchTime.now().uptimeNanoseconds
                 let r = try vision.decodeImage(chunk: chunkPtr, id: id, lctx: ctx, nPast: nPast, nBatch: chunk, seq: seq)
+                llama_synchronize(ctx)   // the image decode is timed to the end of its GPU work
                 guard r.rc == 0 else { throw ProbeError.decode(r.rc) }
                 imageMs.append(Double(DispatchTime.now().uptimeNanoseconds - c0) / 1e6)
                 nPast = r.newNPast

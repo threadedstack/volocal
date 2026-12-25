@@ -6,7 +6,7 @@
 #             position shift and the notes inserted; a second sequence in a unified buffer; a second context on the same weights; the
 #             three swap ways; seq_rm back to the system boundary; the prewarm boundary and its first-token gain; the same with an image
 #             where the catalog gives the model a projector.
-#   single/uni  Engine baselines (`full` = both) at the loaded automatic size (the model selected in the app, its LLM then parked): reading speed with the
+#   single/ctxb/uni  Engine baselines (`full` = all three) at the loaded automatic size (the model selected in the app, its LLM then parked): reading speed with the
 #             window full; footprint at the trigger of 4.4 on one sequence, with a second context and with a unified build; the four
 #             checkpoint kinds (copy and restore time at the full window where they fit, at a small size always); reply speed on one
 #             sequence and on the unified buffer; the stop latency of one prefill chunk alone and with STT running on an injected recording.
@@ -25,7 +25,7 @@
 # covers: Volocal/LLM/ContextProbe.swift Volocal/LLM/LlamaContext.swift Volocal/LLM/ContextInitParams.swift Volocal/LLM/ContextSizing.swift Volocal/LLM/LocalLlamaProvider.swift
 # covers: Volocal/Vision/VisionContext.swift Volocal/Pipeline/VoicePipeline.swift
 # covers: Volocal/Debug/HarnessCommandsContext.swift Volocal/Debug/HarnessCommands.swift Volocal/Debug/HarnessCommandsModels.swift Volocal/Debug/HarnessCommandsSampling.swift Volocal/Debug/HarnessCommandsTimeline.swift
-# covers: scripts/c01-calibration.py scripts/c01-model.py scripts/c01-lib.sh scripts/make-utterance.sh
+# covers: scripts/c01-calibration.py scripts/c01-model.py scripts/c01-keys.json scripts/c01-times.json scripts/c01-lib.sh scripts/make-utterance.sh
 # serial-audio
 # Needs the device lock (VOLOCAL_LOCK_OWNER). Evidence -> docs/ai/evidence/C01/<key>-*.json; merged into Volocal/Resources/context-calibration.json.
 # Every setting the run changes (mic isolation, LLM mode, timeline saving, the model's context size, the history window, the history cap,
@@ -39,9 +39,12 @@ export CONFIG="${CONFIG:-Perf}"
 fail=0
 . scripts/c01-lib.sh
 c01_resolve "${1:-}"
+PART="${C01_PART:-$PART}"   # a diagnostic run may force the parts (e.g. the staged single, then ctxb+uni, on the default model)
 TAG="${PART//+/-}"
-# `full` is `single` + `uni`: the engine baselines on one sequence, and on the unified buffer with the stop trials.
-has() { case "$1" in single|uni) [[ "+$PART+" == *"+$1+"* || "+$PART+" == *"+full+"* ]] ;; *) [[ "+$PART+" == *"+$1+"* ]] ;; esac; }
+# `full` is `single` + `ctxb` + `uni`: the engine baselines on one sequence, with a second context, and on the unified buffer with the stop trials.
+# Split over invocations (a model whose window read is long), the full-depth state is staged through the app container: `single` writes it
+# (its copy cost is a cell of its own), `ctxb` and `uni` read it back; `uni` (last) deletes it, and any failure deletes it too.
+has() { case "$1" in single|ctxb|uni) [[ "+$PART+" == *"+$1+"* || "+$PART+" == *"+full+"* ]] ;; *) [[ "+$PART+" == *"+$1+"* ]] ;; esac; }
 DEF="$(python3 -I -c "import json;d=json.load(open('Volocal/Resources/model-catalog.json'));print(d['defaultID'].split('/')[-1])")"
 TURN_LIMIT="${C01_TURN_LIMIT_S:-540}"   # the one place the turns command's own limit is set: its wait and the harness call both use it
 NCTX="${C01_NCTX:-4096}"          # the user-override size of the override part
@@ -80,7 +83,10 @@ if bad:
 print("restore verified: %s loaded at its automatic size" % dflt)
 PY
   }
-  if has turnsa; then echo "left loaded for turnsb: the default model is not selected again"; exit $rc; fi
+  # The staged state file: removed by the last part that uses it (`uni`) and on any failure of a part that wrote or read it.
+  if { has single || has ctxb || has uni; } && { [ $rc != 0 ] || has uni; }; then $D cmd ctx_state_delete '{}' > "$EV/$KEY-restore-state-file.json" 2>&1; fi
+  # `turnsa` leaves the model loaded for `turnsb` only when it succeeded; a failed or abandoned `turnsa` puts the user's model selection back.
+  if has turnsa && [ $rc = 0 ]; then echo "left loaded for turnsb: the default model is not selected again"; exit $rc; fi
   if ! verify 0; then
     $D cmd select_model "{\"id\":\"$DEF\",\"force\":true}" 300 > "$EV/$KEY-restore-select.json" 2>&1
     verify 1 || rc=1
@@ -169,7 +175,7 @@ fi
 
 # Parts at the automatic size: no user value for this model.
 $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":null}" >/dev/null
-if { has mech && ! has single && ! has uni && ! has turns && ! has turnsa && ! has turnsb; } || has turnsb; then :
+if { has mech && ! has single && ! has ctxb && ! has uni && ! has turns && ! has turnsa && ! has turnsb; } || has turnsb; then :
 else $D cmd select_model "{\"id\":\"$FILE\",\"force\":true}" 300 > "$EV/$KEY-select.json" 2>&1; fi
 if has turns; then
   $D cmd ctx_matrix "{\"part\":\"turns\",\"audios\":$AUD,\"limitS\":$TURN_LIMIT}" $((TURN_LIMIT+20)) > "$EV/$KEY-turns.json" 2>&1 || { echo "FAIL ctx_matrix turns: $(head -c 300 "$EV/$KEY-turns.json")"; exit 1; }
@@ -189,10 +195,20 @@ PY
 )" || { echo "FAIL cannot read what turnsa left ($AEV)"; exit 1; }
   $D cmd ctx_matrix "{\"part\":\"turns\",\"phase\":\"b\",\"audios\":$AUD,\"limitS\":$TURN_LIMIT,${BARGS:1}" $((TURN_LIMIT+20)) > "$EV/$KEY-turns.json" 2>&1 || { echo "FAIL ctx_matrix turns phase b: $(head -c 400 "$EV/$KEY-turns.json")"; exit 1; }
 fi
-if has mech || has single || has uni; then
-  MECHB=false; ENGB=false; SINGB=false; UNIB=false; has mech && MECHB=true; has single && SINGB=true; has uni && UNIB=true
-  { has single || has uni; } && ENGB=true
-  $D cmd ctx_matrix "{\"part\":\"probe\",\"file\":\"$FILE\",\"nCtx\":$MECH,\"mechanism\":$MECHB,\"engine\":$ENGB,\"single\":$SINGB,\"unified\":$UNIB,\"audio\":\"c01-stt.aiff\"}" 560 > "$EV/$KEY-probe.json" 2>&1 || { echo "FAIL ctx_matrix probe: $(head -c 300 "$EV/$KEY-probe.json")"; exit 1; }
+if has mech || has single || has ctxb || has uni; then
+  MECHB=false; ENGB=false; SINGB=false; CTXBB=false; UNIB=false; has mech && MECHB=true; has single && SINGB=true; has ctxb && CTXBB=true; has uni && UNIB=true
+  { has single || has ctxb || has uni; } && ENGB=true
+  EXTRA=""
+  # The state file is used when a part that writes it and a part that reads it are different invocations.
+  if { has single && ! has uni; } || { { has ctxb || has uni; } && ! has single; }; then EXTRA="$EXTRA,\"stateFile\":\"harness/c01-state.bin\""; fi
+  if { has ctxb || has uni; } && ! has single; then
+    # The single part's depth and build, from its evidence: the same trigger, not one derived again here.
+    SEV="$(ls -t "$EV"/"$BASEKEY"*-baseline.json 2>/dev/null | while read -r f; do python3 -I -c "import json,sys;d=json.load(open('$f'));r=d.get('result',d);sys.exit(0 if 'stagedState' in r.get('engine',{}) else 1)" && { echo "$f"; break; }; done)"
+    [ -n "$SEV" ] || { echo "FAIL no single part has staged its state for this model (run the single part first)"; exit 1; }
+    read -r E_DEPTH E_BUILD < <(python3 -I -c "import json;d=json.load(open('$SEV'));t=d.get('result',d)['engine']['stagedState'];print(t['depth'],t['buildTokens'])")
+    EXTRA="$EXTRA,\"expectDepth\":$E_DEPTH,\"expectBuild\":$E_BUILD"
+  fi
+  $D cmd ctx_matrix "{\"part\":\"probe\",\"file\":\"$FILE\",\"nCtx\":$MECH,\"mechanism\":$MECHB,\"engine\":$ENGB,\"single\":$SINGB,\"ctxb\":$CTXBB,\"unified\":$UNIB,\"audio\":\"c01-stt.aiff\"$EXTRA}" 560 > "$EV/$KEY-probe.json" 2>&1 || { echo "FAIL ctx_matrix probe: $(head -c 300 "$EV/$KEY-probe.json")"; exit 1; }
 fi
 rm -f "$EV/$KEY-probe.json.stale"
 python3 -I - "$EV" "$KEY" "$BASEKEY" "$PART" <<'PY'
@@ -225,18 +241,29 @@ else
   ck "$M" 'r["vision"]["status"]=="notApplicable"' "the catalog gives this model no projector: vision not applicable"
 fi
 fi
+# The spread bound: a window read's band speeds differ by the depth effect, measured 243 tok/s (first 3,104 tokens) against 113 tok/s (the next
+# 25,608) on qwen3.5-2b, a ratio of 2.2 (docs/ai/evidence/C01/qwen3.5-2b-q4_k_s+full-baseline.json); twice that, rounded up, is the bound: 5. The
+# artifact this guards against read 300x apart (a decode timed before its GPU work ended).
+SPREAD=5
 if has single; then
 echo "== engine baselines, one sequence ($BASEKEY, automatic size)"
-ck "$B" '(lambda big: len(big)>=1 and r["engine"]["trigger"]["depth"]>0 and min(b["tokensPerSecond"] for b in big)<=r["engine"]["readTokensPerSecondFull"]<=max(b["tokensPerSecond"] for b in big) and max(b["tokensPerSecond"] for b in big)<=10*min(b["tokensPerSecond"] for b in big) and abs(sum(b["tokens"] for b in big)/(sum(b["ms"] for b in big)/1000)-r["engine"]["readTokensPerSecondFull"])<1)([b for b in r["engine"]["fill"]["bands"] if b["tokens"]>=r["engine"]["single"]["chunk"]])' "reading speed with the window full is tokens over time across the bands of at least one chunk, inside the spread of those bands (no band more than 10x another)"
+ck "$B" '(lambda big: len(big)>=1 and r["engine"]["trigger"]["depth"]>0 and min(b["tokensPerSecond"] for b in big)<=r["engine"]["readTokensPerSecondFull"]<=max(b["tokensPerSecond"] for b in big) and max(b["tokensPerSecond"] for b in big)<='"$SPREAD"'*min(b["tokensPerSecond"] for b in big) and abs(sum(b["tokens"] for b in big)/(sum(b["ms"] for b in big)/1000)-r["engine"]["readTokensPerSecondFull"])<1)([b for b in r["engine"]["fill"]["bands"] if b["tokens"]>=r["engine"]["single"]["chunk"]])' "reading speed with the window full is tokens over time across the bands of at least one chunk, inside the spread of those bands (no band more than ${SPREAD}x another)"
 ck "$B" 'sorted(c["kind"] for c in r["engine"]["checkpointsSmall"]["kinds"])==sorted(["system","rolling","turn","beforeLastFrame"]) and all(c.get("restoreMs") is not None and c["mb"]>0 for c in r["engine"]["checkpointsSmall"]["kinds"])' "four checkpoint kinds: size, copy and restore time at the small size"
 ck "$B" 'sorted(c["kind"] for c in r["engine"]["checkpointsAtFull"])==sorted(["system","rolling","turn","beforeLastFrame"]) and all((c["fits"] and c.get("restoreMs") is not None and c.get("getMs") is not None) or (not c["fits"] and c["refused"] and c["availableMB"]>0 and c["marginMB"]>0) for c in r["engine"]["checkpointsAtFull"])' "four checkpoint kinds at the full window: copy and restore time, or the refusal with the memory numbers"
 ck "$B" 'not r["engine"]["recurrent"] or all(c["fits"] and c.get("restoreMs") is not None and c.get("getMs") is not None for c in r["engine"]["checkpointsAtFull"])' "hybrid model: the four checkpoint kinds at the full window have a measured copy and restore time (no refusal)"
-ck "$B" 'r["engine"]["footprintFullSingleMB"]>0 and r["engine"]["secondContextAtFull"]["footprintMB"]>0' "footprint at the trigger: one sequence, with a second context"
+ck "$B" 'r["engine"]["footprintFullSingleMB"]>0' "footprint at the trigger on one sequence"
 ck "$B" 'r["engine"]["turnAtFullWindow"]["replyTokens"]==r["engine"]["turnAtFullWindow"]["replyTokensAsked"] and r["engine"]["turnAtFullWindow"]["replyTokensPerSecond"]>0' "reply speed on one sequence at the full window: every asked token decoded"
+if ! has uni; then ck "$B" 'r["engine"]["stagedState"]["mb"]>0 and r["engine"]["stagedState"]["writeMs"]>0' "the full-depth state was staged through the app container (its write cost recorded)"; fi
+fi
+if has ctxb; then
+echo "== engine baselines, second context ($BASEKEY, automatic size)"
+ck "$B" 'r["engine"]["secondContextAtFull"]["footprintMB"]>0 and r["engine"]["secondContextAtFull"]["buildTokens"]>0' "footprint at the trigger with a second context"
+if ! has single; then ck "$B" 'r["engine"]["stateCopy"]["restoreMs"]>0 and r["engine"]["stateCopy"]["readMs"]>=0 and r["engine"]["stateCopy"]["depth"]==int("'"$E_DEPTH"'")' "the staged state was read back and restored to the single part's depth (the state-copy cost is its own cell)"; fi
 fi
 if has uni; then
 echo "== engine baselines, unified buffer ($BASEKEY, automatic size)"
 ck "$B" 'r["engine"]["footprintFullUnifiedMB"]>0 and r["engine"]["buildOnUnified"]["footprintMB"]>0' "footprint at the trigger with a unified build"
+if ! has single; then ck "$B" 'r["engine"]["unifiedFilledFrom"]=="single context state" and r["engine"]["restoreIntoUnifiedMs"]>0 and r["engine"]["stateCopyRead"]["readMs"]>=0 and r["engine"]["buildOnUnified"]["tokens"]==int("'"$E_BUILD"'") and r["engine"]["buildOnUnified"]["mainPositionMax"]==int("'"$E_DEPTH"'")-1' "the unified part used the single part's staged state, depth and build (not a trigger of its own); the state-copy cost is its own cell"; fi
 ck "$B" 'r["engine"]["turnAtFullWindowUnified"]["replyTokens"]==r["engine"]["turnAtFullWindowUnified"]["replyTokensAsked"] and r["engine"]["turnAtFullWindowUnified"]["replyTokensPerSecond"]>0' "reply speed on the unified buffer at the full window: every asked token decoded"
 ck "$B" 'r["engine"]["stopAlone"]["n"]>=3 and r["engine"]["stopWithSTT"]["n"]>=3' "stop latency of one prefill chunk, alone and with STT running"
 ck "$B" 'r["engine"]["sttInjection"]["error"] is None and r["engine"]["sttInjection"]["trialsInside"]>=3' "the injection ran without error and at least 3 stop trials ran inside the spoken utterance"
