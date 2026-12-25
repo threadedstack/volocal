@@ -22,12 +22,18 @@ RESTATE = {
 }
 REPLIES = ["Got it.", "Noted, thanks for telling me.", "I'll remember that.", "Understood.", "Thanks, that's helpful to know.", "Okay, I've got that."]
 
-def prepare(R, Q, texts, mterms):
-    """The statistics every rule reads: CSLS scores with the hub mean over all other rows, their spread, and the term-kind matches."""
-    N = len(R)
-    rr = (R @ R.sum(axis=0) - np.einsum("ij,ij->i", R, R)) / (N - 1)
+def prepare(R, Q, texts, mterms, pool=None):
+    """The statistics every rule reads: CSLS scores with the hub mean over all other rows, their spread, and the term-kind matches.
+    `pool`: the rows searched are the first `pool`; the newest rows (the live window) are searched out but stay in every row's hub mean, and the
+    query's mean, the spread, the drop and the term-kind matches see the pool only (what the app does)."""
+    Ntotal = len(R)
+    pool = Ntotal if pool is None else pool
+    rr = (R @ R.sum(axis=0) - np.einsum("ij,ij->i", R, R)) / (Ntotal - 1)
     C = Q @ R.T
-    S = 2 * C - C.mean(axis=1, keepdims=True) - rr[None, :]
+    hq = C[:, :pool].mean(axis=1, keepdims=True)
+    S = (2 * C - hq - rr[None, :])[:, :pool]
+    N = pool
+    R, rr, C, texts = R[:pool], rr[:pool], C[:, :pool], texts[:pool]
     sd = S.std(axis=1)
     db = sqlite3.connect(":memory:")
     db.execute("CREATE VIRTUAL TABLE s USING fts5(text, tokenize='porter unicode61')")
@@ -79,7 +85,9 @@ def evaluate(P, name, cut, pos_facts, neg_ids, npos, nneg_offset):
     found, pos_stat = [], []
     for i in range(npos):
         stat, group = rule(P, i, name)
-        rows = pos_facts[i]
+        rows = [r for r in pos_facts[i] if r < P["N"]]
+        if not rows:   # the fact is in the live window: it is in the prompt, not recalled
+            found.append(False); pos_stat.append(-np.inf); continue
         kind_ok = bool(P["kind"][i, rows].any())
         hit = bool(group & set(rows))
         found.append(kind_ok or (hit and stat >= cut)); pos_stat.append(stat if hit else -np.inf)
@@ -118,12 +126,12 @@ def run(gguf, cache, results, Rbase, basetexts, Q, queries, POS, UNREL, RELABEL,
         idx = np.arange(n)
         mat = np.where((idx % 2 == 0)[:, None], fvA[idx // 2], fvB[idx // 2])
         return mat, [textsA[i // 2] if i % 2 == 0 else textsB[i // 2] for i in idx]
-    def config(fam, N, extra_vecs=None, extra_texts=None):
+    def config(fam, N, extra_vecs=None, extra_texts=None, pool=None):
         extra_texts = extra_texts or []
         n = N - nbase - len(extra_texts)
         F, T = family(fam, n)
         R = np.vstack([Rbase] + ([extra_vecs] if extra_vecs is not None and len(extra_texts) else []) + [F])
-        return prepare(R, Q, basetexts + extra_texts + T, mterms)
+        return prepare(R, Q, basetexts + extra_texts + T, mterms, pool)
     pos_rows = [list(tgt[i]) for i in range(npos)]
     RULES = ["gap", "dedupe", "a", "b", "c1"]
     # ---- H: fair padding, the shipped gap rule -------------------------------------------------------------------------------------------
@@ -209,7 +217,10 @@ def run(gguf, cache, results, Rbase, basetexts, Q, queries, POS, UNREL, RELABEL,
     root = pathlib.Path(__file__).resolve().parents[2]
     calib = {"embedder": {"id": EMB_ID, "file": "bge-small-en-v1.5-q8_0.gguf", "sha256": hashlib.sha256(open(gguf, "rb").read()).hexdigest()},
              "vectors": "phone" if PHONE else "mac", "rule": "gap after the largest drop on the hub-corrected cosine, or term kind", "depth": J["depthName"],
-             "cut": J["cutExact"], "cutRounded": J["cut"], "definition": J["figures"]["definition"], "calibrationRows": len(basetexts), "positives": npos, "unrelated": len(neg_h),
+             "cut": J["cutExact"], "cutRounded": J["cut"], "cutDerivation": J["cutDerivation"],
+             "strictLabelsBesideHeadline": {"headline": {"unrelatedAcceptedBase92": J["figures"]["base 92"]["unrelatedAccepted"], "unrelatedAcceptedMixed4000": J["figures"]["mixed 4000"]["unrelatedAccepted"]},
+                                            "strict": {"base 92": J["figures"]["base 92"]["strict"], "mixed 4000": J["figures"]["mixed 4000"]["strict"]},
+                                            "relabelledPassing": {"base 92": J["figures"]["base 92"]["relabelledPassing"], "mixed 4000": J["figures"]["mixed 4000"]["relabelledPassing"]}}, "definition": J["figures"]["definition"], "calibrationRows": len(basetexts), "positives": npos, "unrelated": len(neg_h),
              "positivesFoundAtBase92": J["figures"]["base 92"]["positivesFound"], "positivesFoundAtMixed4000": J["figures"]["mixed 4000"]["positivesFound"],
              "scripts": "scripts/fixtures/recall-rules3.py, recall-rules3-ext.py, recall-filler2.py; evidence rules3-results.json (J_shippedRule)"}
     json.dump(calib, open(root / "docs/ai/evidence/T03/calibration.json", "w"), indent=1)
@@ -220,6 +231,8 @@ def run(gguf, cache, results, Rbase, basetexts, Q, queries, POS, UNREL, RELABEL,
                "positives": [{"query": i, "factRows": pos_rows[i]} for i in range(npos)], "unrelated": [npos + j for j in neg_h], "relabelled": [npos + j for j, q in enumerate(UNREL) if q in RELABEL],
                "cut": J["cutExact"], "depth": J["depthName"], "foundAtBase92": [bool(x) for x in found92], "unrelatedAcceptedAtBase92": int(sum(uacc92))}
     json.dump(fixture, open(root / "VolocalTests/Resources/recall-calibration-vectors.json", "w"), separators=(",", ":"))
+    # the word-piece count of every query term as `llama-tokenize --no-bos --no-parse-special` gives it: the app's `wordPieces` must agree
+    json.dump({"embedder": EMB_ID, "counts": {t: wordpieces(gguf, t) for q in queries for t in terms(q)}}, open(root / "VolocalTests/Resources/recall-wordpieces.json", "w"), indent=1, sort_keys=True)
     results["I_repeatedFacts"] = {"facts": facts, "factPositives": len(fact_q), "rules": {"gap": "best minus second", "dedupe": "gap to the best row of different text", "a": "gap to the best row outside the best row's near neighbours",
                                   "b": "gap to the first row after the largest drop in the sorted top scores", "c1": "like (a), against the mean of the next ceil(sqrt N) rows outside the group"}, "perRule": table}
 
@@ -265,8 +278,15 @@ def run_j(c):
     free = [l for l in DEPTHS if "sqrt" not in l]
     best_free = max(free, key=total)
     win = best_free if total(best_free) >= sq - 2 else "(ii) top ceil(sqrt N)+1"
-    rname = DEPTHS[win]; cut = out["depths"][win]["cutForZeroEverywhere"]
-    out["totalsOverConfigs"] = {l: total(l) for l in DEPTHS}; out["winner"] = win; out["cut"] = cut; out["cutExact"] = out["depths"][win]["cutExact"]; out["depthName"] = rname
+    rname = DEPTHS[win]
+    # The cut: the middle between the highest unrelated gap and the lowest accepted positive gap above it, over every configuration.
+    ustar = max(max(v[1]) for k, v in stats.items() if k[0] == rname)
+    above = [x for k, v in stats.items() if k[0] == rname for x in v[0] if np.isfinite(x) and x > ustar]
+    lowest = min(above)
+    cut = (ustar + lowest) / 2
+    out["cutDerivation"] = {"highestUnrelatedGap": float(ustar), "lowestAcceptedPositiveGapAboveIt": float(lowest), "cut": float(cut), "halfMargin": float((lowest - ustar) / 2),
+                            "zeroOnlyCut": float(ustar + 1e-9)}
+    out["totalsOverConfigs"] = {l: total(l) for l in DEPTHS}; out["winner"] = win; out["cut"] = cut; out["cutExact"] = float(cut); out["depthName"] = rname
     # ---- figures for the winner ---------------------------------------------------------------------------------------------------------
     def categories():
         def cat(q, kind, word):
@@ -322,20 +342,52 @@ def run_j(c):
         margin[f"{f} {n}"] = {"lowestAcceptedPositive": round(float(min(acc)), 3) if acc else None, "highestUnrelated": round(float(max(ustat)), 3)}
     G["marginAtShippedCut"] = margin
     cost = {}
-    for n in (4_000, 40_000):
+    for n in (92, 400, 4_000, 40_000):
         M = np.random.default_rng(1).standard_normal((n, Rbase.shape[1])).astype(np.float32); M /= np.linalg.norm(M, axis=1, keepdims=True)
         q = M[0]; rrs = (M @ M.sum(axis=0) - 1) / (n - 1)
-        def one():
+        def one():   # as the app does it: one scan, the hub correction, the mean and spread, the rows above the mean sorted, the largest drop
             cs = M @ q; sc = 2 * cs - cs.mean() - rrs; sdv = sc.std()
-            if rname == "bd_mean":
-                top = np.sort(sc[sc > sc.mean()])[::-1]
-            elif rname == "bd_all": top = np.sort(sc)[::-1]
-            else:
-                k = int(math.ceil(math.sqrt(n))) + 1; top = np.sort(np.partition(sc, -k)[-k:])[::-1]
+            top = np.sort(sc[sc > sc.mean()])[::-1]
             d = top[:-1] - top[1:]; i = int(d.argmax()); return (top[0] - top[i + 1]) / sdv
+        reps = 200 if n < 4_000 else 30
         t = time.perf_counter()
-        for _ in range(30): one()
-        cost[str(n)] = round((time.perf_counter() - t) / 30 * 1000, 3)
+        for _ in range(reps): one()
+        cost[str(n)] = round((time.perf_counter() - t) / reps * 1000, 3)
     G["perQueryMs"] = cost
+    # the cut by the midpoint rule fitted on one half and counted on the other (30 random half splits, the cut is the only thing re-fitted)
+    hp2, hn2 = [], []
+    P92 = get("base", 92); P4 = get("mixed", 4_000)
+    for P in (P92, P4):
+        _, ps, us, _ = evaluate(P, rname, math.inf, pos_rows, neg_h, npos, npos)
+        kp = [bool(P["kind"][i, pos_rows[i]].any()) for i in range(npos)]
+        a_, b_ = [], []
+        for _ in range(30):
+            ip, ineg = list(range(npos)), list(range(len(neg_h))); rng.shuffle(ip); rng.shuffle(ineg)
+            trn_u = [us[j] for j in ineg[:len(ineg) // 2]]; trn_p = [ps[i] for i in ip[:npos // 2] if np.isfinite(ps[i])]
+            u_ = max(trn_u); l_ = [x for x in trn_p if x > u_]
+            c_ = (u_ + min(l_)) / 2 if l_ else u_ + 1e-9
+            tp, tn = ip[npos // 2:], ineg[len(ineg) // 2:]
+            a_.append(sum(kp[i] or ps[i] >= c_ for i in tp) / len(tp)); b_.append(sum(bool(P["kind"][npos + neg_h[j]].any()) or us[j] >= c_ for j in tn) / len(tn))
+        hp2.append(round(statistics.mean(a_), 3)); hn2.append(round(statistics.mean(b_), 3))
+    G["heldOutMidpointCut"] = {"base 92": {"positivesFraction": hp2[0], "unrelatedAcceptedFraction": hn2[0]}, "mixed 4000": {"positivesFraction": hp2[1], "unrelatedAcceptedFraction": hn2[1]}}
+    # the newest K rows are the live window: searched out, but in every row's hub mean
+    excl = {}
+    plan = [(2, [1]), (3, [1, 2]), (5, [1, 2, 3]), (24, [2, 8, 16]), (92, [2, 10, 40])]
+    for n, ks in plan:
+        for k in ks:
+            P = prepare(Rbase[:n], Q, basetexts[:n], mterms, n - k)
+            pr = [[r for r in pos_rows[i] if r < n] or [0] for i in range(npos)]
+            eligible = [i for i in range(npos) if any(r < n - k for r in pos_rows[i])]
+            found, _, us, uacc = evaluate(P, rname, cut, pr, neg_h, npos, npos)
+            excl[f"N={n} K={k}"] = {"rowsSearched": n - k, "positivesEligible": len(eligible), "positivesFound": sum(found[i] for i in eligible), "unrelatedAccepted": sum(uacc),
+                                    "highestUnrelatedGap": round(float(max([x for x in us if np.isfinite(x)] or [float("nan")])), 3)}
+    for n, ks in [(400, [10, 50, 360]), (4_000, [10, 50, 360])]:
+        for k in ks:
+            P = config("mixed", n, None, None, n - k)
+            eligible = [i for i in range(npos) if any(r < n - k for r in pos_rows[i])]
+            found, _, us, uacc = evaluate(P, rname, cut, pos_rows, neg_h, npos, npos)
+            excl[f"N={n} K={k}"] = {"rowsSearched": n - k, "positivesEligible": len(eligible), "positivesFound": sum(found[i] for i in eligible), "unrelatedAccepted": sum(uacc),
+                                    "highestUnrelatedGap": round(float(max(us)), 3)}
+    G["liveWindowExcluded"] = excl
     out["figures"] = G
     return out
