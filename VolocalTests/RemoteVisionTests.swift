@@ -127,7 +127,7 @@ final class RemoteVisionTests: XCTestCase {
     }
 
     func testLiveTwoFramesChange() async throws {
-        let msgs = [ChatMessage(role: .user, content: "These are two camera frames, oldest first. What changed between the two images? Name the color of the shape in each image.",
+        let msgs = [ChatMessage(role: .user, content: "These are two camera frames, oldest first. What changed between the two images?",
                                 images: [try fixture("red-circle"), try fixture("blue-square")])]
         let answer = try await ask(remote(port: 8091), msgs)
         print("[V06] two-frames answer: \(answer)")
