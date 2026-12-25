@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 479583453.20458299,
-  "id" : "c179817240129861",
-  "launch" : "20261224-211953-f5ac",
+  "endMs" : 504874551.856125,
+  "id" : "c17981976935190",
+  "launch" : "20261225-042125-91fa",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -56,7 +56,7 @@
       "blocker" : null,
       "deliveringFrames" : false,
       "forced" : false,
-      "framesPerSec" : 5,
+      "framesPerSec" : 10,
       "framesProduced" : 0,
       "intervalMs" : 1000,
       "mode" : "onRequest",
@@ -122,8 +122,8 @@
         "zzz" : 0
       },
       "drift" : {
-        "x" : -0.04938463494181633,
-        "y" : 0.0026175028178840876
+        "x" : -0.009630187414586544,
+        "y" : -0.021616250276565552
       },
       "extras" : {
         "angerMark" : 0,
@@ -203,8 +203,8 @@
         "eyeH" : 1,
         "eyeSpacing" : 1,
         "eyeW" : 1,
-        "gazeX" : -0.01930820569396019,
-        "gazeY" : 0.092099517583847046,
+        "gazeX" : 0.020446240901947021,
+        "gazeY" : 0.067865766584873199,
         "glow" : 0.60000002384185791,
         "hearts" : 0,
         "lidTilt" : 0,
@@ -215,7 +215,7 @@
         "pupil" : 1,
         "question" : 0,
         "sparkles" : 0,
-        "squash" : 0.006400667130947113,
+        "squash" : 0.0019020361360162497,
         "sweat" : 0,
         "tears" : 0,
         "tintB" : 1,
@@ -234,7 +234,7 @@
         "x" : 0.03007642924785614,
         "y" : 0.089482016861438751
       },
-      "secondsToSleep" : 111.50847601890564,
+      "secondsToSleep" : 111.91780602931976,
       "settleMs" : 250,
       "sleepAfter" : 120,
       "target" : {
@@ -302,7 +302,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 1027,
+        "launches" : 1092,
         "pending" : {
 
         },
@@ -331,7 +331,7 @@
     },
     "launch" : {
       "config" : "Debug",
-      "id" : "20261224-211953-f5ac",
+      "id" : "20261225-042125-91fa",
       "inflight" : [
         "state"
       ],
@@ -339,8 +339,8 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261224-211953-f5ac.log",
-        "linesWritten" : 15,
+        "file" : "20261225-042125-91fa.log",
+        "linesWritten" : 16,
         "pending" : 0
       },
       "offline" : true,
@@ -351,8 +351,8 @@
         "jobsHeld" : 0,
         "jobsRunning" : 0,
         "mainBlocked" : false,
-        "mainTickAgeMs" : 1112.9370830059052,
-        "monoMs" : 479583452.85391599,
+        "mainTickAgeMs" : 1176.4665830135345,
+        "monoMs" : 504874551.45895803,
         "queued" : [
 
         ],
@@ -410,31 +410,32 @@
       "maxTokens" : 160,
       "measuredResident" : {
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 23.699999999999999,
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 44.100000000000001,
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 52,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 4.4000000000000004,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=4096|ub=128|k=q8_0|v=q8_0|fa=true" : 55.399999999999999,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=24576|ub=128|k=f16|v=f16|fa=false" : 0,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=25088|ub=128|k=f16|v=f16|fa=false" : 639.10000000000002,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=25344|ub=128|k=f16|v=f16|fa=false" : 0,
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 834.89999999999998,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 836,
         "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 0,
-        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 0.20000000000000001,
-        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 12.699999999999999,
+        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 24.199999999999999,
+        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 0,
         "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 25.699999999999999,
         "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=128000|ub=256|k=f16|v=f16|fa=false" : 1500.9000000000001,
-        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 32,
-        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 0,
-        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 34.100000000000001,
-        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 68.099999999999994,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 33.600000000000001,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 64,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 0,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 67.5,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=50432|ub=256|k=f16|v=f16|fa=false" : 1576.5,
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=54528|ub=256|k=f16|v=f16|fa=false" : 1705.5999999999999,
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=55808|ub=256|k=f16|v=f16|fa=false" : 1748.5,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=256|ub=128|k=f16|v=f16|fa=false" : 24,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=256|ub=128|k=f16|v=q8_0|fa=true" : 3.5,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=256|ub=128|k=q8_0|v=f16|fa=false" : 2.2999999999999998,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 25.699999999999999,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 4.5,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=64|k=f16|v=f16|fa=false" : 32.899999999999999,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 31.5,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 31.600000000000001,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=q8_0|v=f16|fa=false" : 9.1999999999999993,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1280|ub=128|k=f16|v=f16|fa=false" : 19.300000000000001,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1536|ub=128|k=f16|v=f16|fa=false" : 38.200000000000003,
@@ -446,10 +447,10 @@
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=false" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=false" : 0,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 0.10000000000000001,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=3072|ub=128|k=f16|v=f16|fa=false" : 36,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=4096|ub=128|k=f16|v=f16|fa=false" : 52.700000000000003,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=4096|ub=128|k=q8_0|v=q8_0|fa=true" : 25.600000000000001,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=4096|ub=128|k=f16|v=f16|fa=false" : 67.599999999999994,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=4096|ub=128|k=q8_0|v=q8_0|fa=true" : 25.5,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=5632|ub=128|k=q8_0|v=q8_0|fa=true" : 54.399999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=8192|ub=128|k=f16|v=f16|fa=false" : 96.099999999999994,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=10752|ub=128|k=f16|v=f16|fa=false" : 126.09999999999999,
@@ -475,7 +476,7 @@
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=30208|ub=128|k=f16|v=f16|fa=false" : 354.19999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=31488|ub=128|k=f16|v=f16|fa=false" : 369.19999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 419.80000000000001,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=36864|ub=128|k=f16|v=f16|fa=false" : 452.39999999999998,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=36864|ub=128|k=f16|v=f16|fa=false" : 452.30000000000001,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=47872|ub=128|k=f16|v=f16|fa=false" : 608.79999999999995,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=50944|ub=128|k=f16|v=f16|fa=false" : 618.10000000000002,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=75520|ub=128|k=f16|v=f16|fa=false" : 887.79999999999995,
@@ -487,7 +488,7 @@
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=80896|ub=128|k=f16|v=f16|fa=false" : 1012.6,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=81152|ub=128|k=f16|v=f16|fa=false" : 973.70000000000005,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=83200|ub=128|k=f16|v=f16|fa=true" : 997.39999999999998,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=86528|ub=128|k=f16|v=f16|fa=false" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=86528|ub=128|k=f16|v=f16|fa=false" : 19.300000000000001,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=86528|ub=128|k=f16|v=f16|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=97536|ub=128|k=f16|v=f16|fa=false" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=97536|ub=128|k=f16|v=f16|fa=true" : 0,
@@ -503,11 +504,11 @@
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=105216|ub=128|k=f16|v=f16|fa=false" : 1253.5,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=105472|ub=128|k=f16|v=q8_0|fa=false" : 946.79999999999995,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=106752|ub=128|k=f16|v=f16|fa=false" : 1275.0999999999999,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=f16|v=f16|fa=false" : 4.2000000000000002,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=f16|v=q8_0|fa=false" : 4.2000000000000002,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=f16|v=f16|fa=false" : 19.399999999999999,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=f16|v=q8_0|fa=false" : 23.899999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=f16|v=q8_0|fa=true" : 0,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=q8_0|v=f16|fa=false" : 0,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=q8_0|v=f16|fa=true" : 3.3999999999999999,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=q8_0|v=f16|fa=false" : 19.300000000000001,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=q8_0|v=f16|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=127232|ub=128|k=f16|v=f16|fa=false" : 1504.5999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=127232|ub=128|k=f16|v=q8_0|fa=false" : 4.2000000000000002,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=127232|ub=128|k=f16|v=q8_0|fa=true" : 0,
@@ -522,8 +523,8 @@
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=146176|ub=128|k=q8_0|v=q8_0|fa=false" : 911,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=148992|ub=128|k=f16|v=f16|fa=false" : 1770.0999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=148992|ub=128|k=q8_0|v=q8_0|fa=false" : 928.60000000000002,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=162816|ub=128|k=f16|v=f16|fa=false" : 1920.7,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=162816|ub=128|k=q8_0|v=q8_0|fa=false" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=162816|ub=128|k=f16|v=f16|fa=false" : 1917.8,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=162816|ub=128|k=q8_0|v=q8_0|fa=false" : 0.80000000000000004,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=162816|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=183552|ub=128|k=f16|v=f16|fa=false" : 2146.8000000000002,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=183552|ub=128|k=q8_0|v=q8_0|fa=false" : 1176.4000000000001,
@@ -535,9 +536,9 @@
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 10,
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=4096|k=f16|v=f16|fa=false" : 23.100000000000001,
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 9.0999999999999996,
-        "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 126.90000000000001,
+        "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 838.70000000000005,
         "models\/local\/stories260K.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 0.10000000000000001,
-        "models\/local\/stories260K.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 1.3,
+        "models\/local\/stories260K.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 1.3999999999999999,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 4.2000000000000002,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 0,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 45.700000000000003,
@@ -605,7 +606,7 @@
       "tokensPerSecond" : 0
     },
     "localModels" : {
-      "freeBytes" : 53007909295,
+      "freeBytes" : 38104856647,
       "importing" : false,
       "models" : [
         {
@@ -632,33 +633,15 @@
           "visionCapable" : false
         },
         {
-          "addedAt" : 1798109644.5692339,
+          "addedAt" : 1798197351.0307431,
           "displayName" : "Gemma 3 1B",
           "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
-          "meta" : {
-            "arch" : "gemma3",
-            "hasTemplate" : true,
-            "name" : "Gemma 3 1b It",
-            "nCtxTrain" : 32768,
-            "nParams" : 999885952,
-            "paramsLabel" : "1.0B",
-            "tensorCount" : 340,
-            "version" : 3
-          },
           "origin" : "preset",
           "params" : 999885952,
           "paramsLabel" : "1.0B",
           "projectorStatus" : "not_needed",
           "relativePath" : "hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
           "sizeBytes" : 806058240,
-          "templateVerdict" : {
-            "mismatched" : [
-
-            ],
-            "ok" : true,
-            "source" : "llama_chat_apply",
-            "templateID" : "gguf"
-          },
           "uiID" : "ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q4_K_M.gguf",
           "visionCapable" : false
         },
@@ -700,7 +683,7 @@
       "totalBytes" : 3203061600
     },
     "memory" : {
-      "availableMB" : 4075.0999999999999,
+      "availableMB" : 4073.3000000000002,
       "bootCeilingMB" : 0,
       "bootOrder" : [
 
@@ -714,7 +697,7 @@
       },
       "coreMLFirst" : false,
       "entitled" : true,
-      "footprintMB" : 20.899999999999999,
+      "footprintMB" : 22.699999999999999,
       "llmCheckpointMB" : 0,
       "llmModelSizeMB" : 0,
       "noLLMCeilingMB" : 0,
@@ -724,9 +707,9 @@
       "components" : {
 
       },
-      "cpuPercent" : 4.1999999999999993,
+      "cpuPercent" : 3.9999999999999996,
       "gpuMemoryMB" : 0.0625,
-      "memoryMB" : 20.798583984375,
+      "memoryMB" : 22.751708984375,
       "thermal" : "Serious"
     },
     "model" : {
@@ -748,7 +731,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 1027,
+        "launches" : 1092,
         "pending" : {
 
         },
@@ -855,11 +838,27 @@
       "history" : [
         {
           "role" : "user",
-          "text" : "Call slow_echo."
+          "text" : "Say hello in one short sentence."
         },
         {
           "role" : "assistant",
-          "text" : "It's like the echo is waiting for me to say something first."
+          "text" : "hello there, I'm ready to chat about whatever you're thinking today."
+        },
+        {
+          "role" : "user",
+          "text" : "What is a good name for a pet goldfish?"
+        },
+        {
+          "role" : "assistant",
+          "text" : "how about a name like \"Midas\" or \"Spongebob\"? I'd love to hear your favorite choice!"
+        },
+        {
+          "role" : "user",
+          "text" : "Name two colors that go well with green."
+        },
+        {
+          "role" : "assistant",
+          "text" : "you could try shades like teal or coral to create a beautiful contrast with the green."
         },
         {
           "role" : "user",
@@ -867,20 +866,20 @@
         },
         {
           "role" : "assistant",
-          "text" : "It's Paris, but I think I'll confirm it with a quick look at the map first."
+          "text" : "the capital of France is Paris, a place I'd love to visit someday."
         },
         {
           "role" : "user",
-          "text" : "me a short joke"
+          "text" : "tell me a short joke"
         },
         {
           "role" : "assistant",
-          "text" : "Why don't eggs tell jokes? Because they might crack up!"
+          "text" : "why did the chicken cross the road? to get to the other side where the dinner was!"
         }
       ],
       "isReady" : false,
-      "lastAssistant" : "Why don't eggs tell jokes? Because they might crack up!",
-      "lastAssistantRaw" : "[mood:playful:2]Why don't eggs tell jokes? Because they might crack up!",
+      "lastAssistant" : "why did the chicken cross the road? to get to the other side where the dinner was!",
+      "lastAssistantRaw" : "[mood:neutral:1]why did the chicken cross the road? to get to the other side where the dinner was!",
       "lastRawStream" : "",
       "lastTTSInput" : "",
       "loadingStatus" : "",
@@ -902,6 +901,28 @@
       "segmentsBegun" : 0,
       "state" : "idle"
     },
+    "rules" : {
+      "always" : [
+        "Alpha."
+      ],
+      "block" : "Always follow these rules:\n\nAlpha.",
+      "count" : 1,
+      "file" : "rules.json",
+      "inUse" : null,
+      "recoveredFromCorruption" : false,
+      "rules" : [
+        {
+          "enabled" : true,
+          "id" : "3FD58152-647C-4286-BE92-82E4469A2E0C",
+          "text" : "Alpha."
+        }
+      ]
+    },
+    "rulesUI" : {
+      "presented" : false,
+      "route" : null,
+      "saveError" : null
+    },
     "search" : {
       "job" : {
 
@@ -915,8 +936,8 @@
         "loaded" : false,
         "measured" : true,
         "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
-        "reserveMB" : 14.300000000000001,
-        "residentMB" : 14.300000000000001,
+        "reserveMB" : 13.5,
+        "residentMB" : 13.5,
         "sizeBytes" : 36806944,
         "state" : "ready"
       }
@@ -943,6 +964,15 @@
       },
       "catalogRefresh" : false,
       "ctxByModelID" : {
+        "Llama-3.2-1B-Instruct-Q4_K_M.gguf" : {
+          "cacheTypeK" : "f16",
+          "cacheTypeV" : "f16",
+          "flashAttn" : "auto",
+          "nBatch" : 512,
+          "nCtx" : 1024,
+          "nGpuLayers" : 99,
+          "useMmap" : true
+        },
         "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : {
           "cacheTypeK" : "f16",
           "cacheTypeV" : "f16",
@@ -973,6 +1003,7 @@
         "mode" : "localOnly",
         "remote" : {
           "baseURL" : "http:\/\/100.119.72.125:8080\/v1",
+          "contextWindow" : 0,
           "modelName" : "local",
           "serverType" : "llamaCpp",
           "timeoutSeconds" : 2.5
@@ -1024,10 +1055,10 @@
       "listening" : false
     },
     "timeline" : {
-      "nextSeq" : 26,
+      "nextSeq" : 106,
       "open" : true,
       "saving" : true,
-      "turns" : 20,
+      "turns" : 92,
       "writeErrors" : 0
     },
     "tools" : {
@@ -1044,7 +1075,7 @@
           ],
           "result" : null,
           "role" : "user",
-          "text" : "Call slow_echo."
+          "text" : "Say hello in one short sentence."
         },
         {
           "calls" : [
@@ -1052,7 +1083,39 @@
           ],
           "result" : null,
           "role" : "assistant",
-          "text" : "It's like the echo is waiting for me to say something first."
+          "text" : "hello there, I'm ready to chat about whatever you're thinking today."
+        },
+        {
+          "calls" : [
+
+          ],
+          "result" : null,
+          "role" : "user",
+          "text" : "What is a good name for a pet goldfish?"
+        },
+        {
+          "calls" : [
+
+          ],
+          "result" : null,
+          "role" : "assistant",
+          "text" : "how about a name like \"Midas\" or \"Spongebob\"? I'd love to hear your favorite choice!"
+        },
+        {
+          "calls" : [
+
+          ],
+          "result" : null,
+          "role" : "user",
+          "text" : "Name two colors that go well with green."
+        },
+        {
+          "calls" : [
+
+          ],
+          "result" : null,
+          "role" : "assistant",
+          "text" : "you could try shades like teal or coral to create a beautiful contrast with the green."
         },
         {
           "calls" : [
@@ -1068,7 +1131,7 @@
           ],
           "result" : null,
           "role" : "assistant",
-          "text" : "It's Paris, but I think I'll confirm it with a quick look at the map first."
+          "text" : "the capital of France is Paris, a place I'd love to visit someday."
         },
         {
           "calls" : [
@@ -1076,7 +1139,7 @@
           ],
           "result" : null,
           "role" : "user",
-          "text" : "me a short joke"
+          "text" : "tell me a short joke"
         },
         {
           "calls" : [
@@ -1084,7 +1147,7 @@
           ],
           "result" : null,
           "role" : "assistant",
-          "text" : "Why don't eggs tell jokes? Because they might crack up!"
+          "text" : "why did the chicken cross the road? to get to the other side where the dinner was!"
         }
       ],
       "lastCallText" : null,
@@ -1117,15 +1180,16 @@
       "suppressedCount" : 0
     },
     "ui" : {
-      "backgroundCount" : 78,
+      "backgroundCount" : 82,
       "brain" : {
         "activeModel" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
         "backend" : "local",
+        "budgetLine" : "Budget: not measured yet",
         "downloads" : [
 
         ],
         "fit" : {
-          "headroomMB" : 4075.4000000000001,
+          "headroomMB" : 4073.5,
           "needMB" : 1790.3,
           "verdict" : "fits"
         },
@@ -1199,7 +1263,7 @@
           "typicalP" : 1
         },
         "storage" : {
-          "free" : 53007901103,
+          "free" : 38104856647,
           "models" : 3203061600,
           "partial" : 0
         },
@@ -1212,13 +1276,13 @@
       "chip" : "Local",
       "drawerVisible" : false,
       "eyeSpan" : [
-        34.240000000000009,
-        393.75999999999999
+        313.19999999999999,
+        612.79999999999995
       ],
-      "foregroundCount" : 78,
+      "foregroundCount" : 82,
       "idleTimerDisabled" : true,
       "metricsVisible" : false,
-      "orientation" : "portrait",
+      "orientation" : "landscape",
       "orientationLock" : "auto",
       "remote" : {
         "error" : null,
@@ -1235,17 +1299,17 @@
       },
       "route" : "ok",
       "safeArea" : [
-        47,
         0,
-        34,
-        0
+        47,
+        20,
+        47
       ],
       "screen" : "loading",
       "settingsPresented" : false,
       "settingsTab" : null,
       "size" : [
-        428,
-        926
+        926,
+        428
       ],
       "statusDot" : false,
       "supportedOrientations" : [
@@ -1255,13 +1319,13 @@
       ],
       "transcriptVisible" : false
     },
-    "uptime" : 8.5818600654602051,
+    "uptime" : 8.217642068862915,
     "vision" : {
       "droppedByWarning" : false,
       "encoderBufferBytesConstant" : 16777216,
-      "footprintMB" : 20.899999999999999,
+      "footprintMB" : 22.600000000000001,
       "loaded" : false,
-      "marker" : "<__media_7404a20299377f13__>",
+      "marker" : "<__media_593f6955a75df532__>",
       "nCtx" : 0,
       "path" : null,
       "pendingImages" : 0
@@ -1281,5 +1345,5 @@
       "speed" : 1
     }
   },
-  "startMs" : 479582368.823125
+  "startMs" : 504873465.50375003
 }
