@@ -342,8 +342,8 @@ The harness command `knowledge_run` and the stand-in server `brave-stub.py` are 
 - **iPhone check (`validation/k05.sh`):**
   0. Set up: the fixture pack is copied to the phone and installed (`knowledge_install`), and the key from `~/.config/tdsk` is set through the harness. The phone runs the app's default model, the trained Qwen3.5-2B.
   1. A fact question the fixture pack covers returns `web` online (live Brave) and `offline` with results when the network is cut. A question no installed pack covers returns `{"source": "offline", "results": []}` with the network cut. With the network cut, the tools on offer still include `knowledge_search`. The network is cut with the app's existing offline switch (`OfflineGuard`), which the project's offline proof uses.
-  2. One spoken fact question: the model calls `knowledge_search`, the result reaches it, and the reply says what the result says. The same turn is run once more with a remote model answering.
-  3. The contract's check 4, with its own phrase: with a photo of a tortoise as the camera's source, ask "How long do these live?". Expect `look`, then `knowledge_search`, then one spoken reply. The same turn is run once more with a remote model answering.
+  2. One spoken fact question: the model calls `knowledge_search`, the result reaches it, and the reply says what the result says. The same turn is run once more with a remote model answering, with the same expectations.
+  3. The contract's check 4, with its own phrase: with a photo of a tortoise as the camera's source, ask "How long do these live?". Expect `look`, then `knowledge_search`, then one spoken reply. The same turn is run once more with a remote model answering, with the same expectations.
   4. The checks of section 10 run again: `c03-budget.sh`, `t04.sh`, `t04-remote.sh`, `v04.sh`, `v06.sh`.
 - **Deps:** K01, K02, K04.
 
