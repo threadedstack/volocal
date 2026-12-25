@@ -70,8 +70,8 @@ def need(c,m):
 # (a) the settled state
 da=A["detail"]
 need(A["warnings"]==1,"(a) the handler did not run once")
-need(A["before"]["projectorLoaded"] is True,"(a) the projector was not loaded at the settled state")
-need(any(c["kind"]=="rolling" for c in A["before"]["checkpoints"]),"(a) no rolling checkpoint was held after 3 turns")
+need(A["beforeState"]["projectorLoaded"] is True,"(a) the projector was not loaded at the settled state")
+need(any(c["kind"]=="rolling" for c in A["beforeState"]["checkpoints"]),"(a) no rolling checkpoint was held after 3 turns")
 need(da["settledExtraRecorded"] is True,"(a) the app had recorded no settled extra")
 need(da["shed"]==[],"(a) the settled state shed %s (excess %s MB)"%(da["shed"],da["excessMB"]))
 need(any(c["kind"]=="rolling" for c in A["after"]["checkpoints"]),"(a) the rolling checkpoint did not survive")
