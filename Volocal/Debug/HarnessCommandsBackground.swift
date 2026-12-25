@@ -68,6 +68,62 @@ enum HarnessCommandsBackground {
             return ["swapped": local.background.swaps + local.background.inPlaceRewrites > swapsBefore, "background": local.background.json] as [String: Any]
         }
 
+        // Main's limits on the live history (a few turns and a few hundred tokens in the window, 80 entries in RAM) would hide a full window: lifted
+        // while a check holds the window full, and put back by `on:false` (C03 part 2 deletes them, and this with them). `historyCapLifted` is
+        // recorded in the evidence.
+        var saved: (window: HistoryWindow.Config, cap: Int?)?
+        h.register("history_lift") { args in
+            if (args["on"] as? Bool) == false {
+                if let s = saved { local.historyWindow = s.window; pipeline.debugHistoryEntryLimit = s.cap }
+                saved = nil
+            } else if saved == nil {
+                saved = (local.historyWindow, pipeline.debugHistoryEntryLimit)
+                local.historyWindow.maxTurns = local.contextTokens
+                local.historyWindow.maxTokens = local.contextTokens
+                local.historyWindow.slackTurns = 0
+                pipeline.debugHistoryEntryLimit = Int.max
+            }
+            return ["historyCapLifted": saved != nil, "maxTurns": local.historyWindow.maxTurns, "maxTokens": local.historyWindow.maxTokens] as [String: Any]
+        }
+
+        // Seeds `exchanges` exchanges of `messageTokens` tokens each (measured with the loaded tokenizer) in front of what the conversation
+        // holds (`keep`), so a window can be filled to a size the arithmetic names. No LLM, no speech.
+        h.register("bg_seed") { args in
+            guard let ctx = local.context else { throw HarnessError("no model loaded") }
+            let n = (args["exchanges"] as? Int) ?? 0
+            let per = max(1, (args["messageTokens"] as? Int) ?? 90)
+            let first = (args["first"] as? Int) ?? 0
+            var msgs: [(ConversationMessage.Role, String)] = []
+            if (args["keep"] as? Bool) == true { msgs = pipeline.conversationHistory.map { ($0.role, $0.rawText ?? $0.text) } }
+            for i in 0..<n {
+                msgs.append((.user, HarnessCommandsContext.ProbeText.passage("history user \(first + i)", tokens: per, count: { ctx.tokenCountNow($0) })))
+                msgs.append((.assistant, HarnessCommandsContext.ProbeText.passage("history reply \(first + i)", tokens: per, count: { ctx.tokenCountNow($0) })))
+            }
+            pipeline.debugSeedHistory(msgs)
+            return ["messages": pipeline.conversationHistory.count, "exchanges": pipeline.conversationHistory.filter { $0.role == .user }.count] as [String: Any]
+        }
+
+        // The last reply's stored text changes (what a barge-in leaves once the text has settled): a build in progress goes back to the last
+        // prompt position that still matches.
+        h.register("bg_edit_last") { args in
+            guard let text = args["text"] as? String, let i = pipeline.conversationHistory.lastIndex(where: { $0.role == .assistant }) else { throw HarnessError("needs text and a reply in the history") }
+            pipeline.conversationHistory[i].rawText = text   // what the prompt re-reads
+            pipeline.conversationHistory[i].tokens = nil
+            pipeline.idle.poke()
+            return ["edited": i] as [String: Any]
+        }
+
+        // One spoken turn (an injected recording in Documents) timed from the end of the utterance, with what the audio did and the job
+        // scheduler's stops (`HarnessCommandsContext.spokenTurn`).
+        h.register("bg_turn") { args in
+            guard let rel = args["audio"] as? String else { throw HarnessError("needs audio") }
+            var o = try await HarnessCommandsContext.spokenTurn(pipeline, rel, limitS: (args["limitS"] as? Double) ?? 300)
+            o["underruns"] = pipeline.sharedAudio.starvations
+            o["stops"] = pipeline.idle.stops
+            o["lastStop"] = pipeline.idle.lastStopReason ?? NSNull()
+            return o
+        }
+
         // Drops a build in progress and the step the harness asked for.
         h.register("side_build_cancel") { _ in
             local.background.resetBuild()

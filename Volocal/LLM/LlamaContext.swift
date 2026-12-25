@@ -895,6 +895,10 @@ actor LlamaContext {
             if rc == 2 || (rc != 0 && cancelState.isAborted) {
                 return stats(cancelled: true)
             }
+            if rc == 1, hasSideSequence {   // no slot even with the build gone: the prompt does not fit the shared buffer
+                prefixValid = false
+                throw LlamaContextError.promptTooLong
+            }
             guard rc >= 0 else {
                 prefixValid = false
                 cancelState.markFailed()

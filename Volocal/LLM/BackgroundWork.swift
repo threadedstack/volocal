@@ -28,6 +28,13 @@ final class BackgroundWork {
     var secondCells = 0
     var secondRefused = false
 
+    /// What the build in progress has cost so far (reset at the swap): the cells it read, the time the reads took, the most the app's
+    /// footprint reached while it was in place.
+    private(set) var buildCells = 0
+    private(set) var buildReadMs = 0.0
+    private(set) var buildFootprintMB = 0.0
+    private(set) var lastBuild: [String: Any]?
+
     // Counters for the harness and the tests.
     private(set) var swaps = 0
     private(set) var inPlaceRewrites = 0
@@ -48,9 +55,18 @@ final class BackgroundWork {
         readCells += cells; readMs += ms
     }
 
-    func resetBuild() { current = nil; forcedLeaving = nil; secondCells = 0; secondRefused = false }
+    func resetBuild() { current = nil; forcedLeaving = nil; secondCells = 0; secondRefused = false; buildCells = 0; buildReadMs = 0; buildFootprintMB = 0 }
 
-    func noteSwap(_ r: JobSwapReport) { swaps += 1; lastSwap = r; resetBuild() }
+    func noteBuildRead(cells: Int, ms: Double, footprintMB: Double) {
+        buildCells += cells; buildReadMs += ms; buildFootprintMB = max(buildFootprintMB, footprintMB)
+    }
+
+    func noteSwap(_ r: JobSwapReport) {
+        swaps += 1; lastSwap = r
+        lastBuild = ["cellsRead": buildCells, "readMs": buildReadMs, "footprintMB": buildFootprintMB, "buildTokens": current?.plan.build ?? NSNull(),
+                     "k": current?.plan.k ?? NSNull(), "leaving": current?.plan.leaving ?? NSNull(), "forced": current?.forced ?? false]
+        resetBuild()
+    }
     func noteInPlace() { inPlaceRewrites += 1; resetBuild() }
     func notePlan(_ p: CompactionStep.Plan, path: StepPath) { lastPlan = p; lastStepPath = path }
 
@@ -64,6 +80,8 @@ final class BackgroundWork {
         if let p = lastPlan {
             o["plan"] = ["due": p.due, "leaving": p.leaving, "build": p.build, "k": p.k ?? NSNull(), "threshold": p.threshold, "path": lastStepPath?.rawValue ?? NSNull()] as [String: Any]
         }
+        o["build"] = ["cellsRead": buildCells, "readMs": buildReadMs, "footprintMB": buildFootprintMB] as [String: Any]
+        if let b = lastBuild { o["lastBuild"] = b }
         if let s = lastSwap { o["lastSwap"] = ["way": s.way.rawValue, "ms": s.ms, "entries": s.entries, "positions": s.positions] as [String: Any] }
         return o
     }
@@ -297,6 +315,7 @@ extension LocalLlamaProvider: BackgroundEngine {
         }
         let p = try await ctx.jobAdvance(lane, target: target, maxChunks: 1)
         background.noteRead(cells: p.cellsRead, ms: p.ms)
+        if lane == .build { background.noteBuildRead(cells: p.cellsRead, ms: p.ms, footprintMB: MemoryBudget.mb(MemoryBudget.footprint())) }
         if llamaContext === ctx { MemoryBudget.llmCheckpointBytes = UInt64(await ctx.checkpointBytes) }
         return p
     }
