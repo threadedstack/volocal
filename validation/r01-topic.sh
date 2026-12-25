@@ -4,6 +4,8 @@
 # R01b on-device check (context plan 4.13, estimated 5 minutes): a topic rule is injected beside a message about its topic only, once per
 # window, is followed on that turn, is absent off-topic, after the window moved on and when switched off, is injected again after
 # Erase memory (the index is rebuilt); the mood tag is on every reply. Evidence -> docs/ai/evidence/R01/.
+# Worst case (per-step caps, plus deploy and the ready wait): 6 real turns at 60 s = 360, 2 backlog waits at 30 = 60, fill_window 20 (in practice under 5),
+# step 8: seed 30 + backlog wait 30 + 15 probes at 4 = 120; total 560 s. Typical run about 150 s.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 EV="$ROOT/docs/ai/evidence/R01"; mkdir -p "$EV"
@@ -14,6 +16,7 @@ d=json.load(open(sys.argv[1])); r=d.get("result",d) if isinstance(d,dict) else d
 ok=bool(eval(sys.argv[2]))
 print(("PASS " if ok else "FAIL ")+sys.argv[3]); sys.exit(0 if ok else 1)
 PY
+  echo "step $1: $((SECONDS-t0)) s on the phone"
 }
 c() { local n="$1"; shift; scripts/device.sh cmd "$@" > "$EV/$n.json" 2>&1; }
 # A name the search model splits into several word pieces: the term-kind rule decides, which a single topic phrase needs (the gap statistic needs two rows).
@@ -67,14 +70,14 @@ c 00-clear rules_state '{"op":"clear"}'
 
 # 1. A topic rule: stored with its phrase, indexed as a row of its own kind (text row at once, vector in an idle break), not an always-rule.
 c 01-add rules_state "$(python3 -I -c 'import json,sys; print(json.dumps({"op":"add","text":sys.argv[1],"topic":sys.argv[2]}))' "$RULE" "$TOPIC")"
-c 01-wait embed_backlog '{"wait":true,"timeout":120}' 150   # the idle breaks write the phrase's vector
+c 01-wait embed_backlog '{"wait":true,"timeout":30}' 40   # the idle breaks write the phrase's vector
 c 01-index rules_state '{}'
 ck "$EV/01-index.json" 'r["count"]==1 and r["always"]==[] and r["topicRules"][0]["topic"]=="'"$TOPIC"'" and r["rules"][0]["topic"]=="'"$TOPIC"'"' "the rule is stored with its topic and is not an always-rule"
 ck "$EV/01-index.json" 'r["rules"][0]["id"] in r["topicIndex"]["texts"] and r["rules"][0]["id"] in r["topicIndex"]["vectors"]' "the phrase is indexed: a text row and a vector"
 ck "$EV/01-index.json" 'r["budget"]["rul"]==0' "a topic rule is not in the system prompt: rul is 0"
 HEAD=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("result",d)["topicHeader"])' "$EV/01-index.json")
 [ -n "$HEAD" ] || { echo "FAIL could not read the rules header"; exit 1; }
-say() { c "$1" timeline_turn "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$2")" 120; c "$1-state" state '{}'; c "$1-req" last_prompt '{}'
+say() { local t0=$SECONDS; c "$1" timeline_turn "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$2")" 60; c "$1-state" state '{}'; c "$1-req" last_prompt '{}'
   python3 -I - "$EV/$1-req.json" "$HEAD" > "$EV/$1-count.json" <<'PY'
 
 import json,sys
@@ -98,15 +101,11 @@ mood 03 "on the topic"
 # 4. Once per window: its text is still in a message the window keeps, so the next turn on the topic does not carry it again.
 say 04 "$ON2"
 ck "$EV/04-count.json" 'r["n"]==1' "once per window: still one block in the request"
-# 5. A rule whose carrying message has left the prompt window is injected again: plain turns until the harness says no kept message
-# carries it, then a turn on the topic.
-gone=0
-for i in $(seq 1 14); do
-  say 05-fill$i "$OFF"
-  c 05-win$i rules_state '{}'
-  if python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get("result",d)["topicBlocksInWindow"]==[] else 1)' "$EV/05-win$i.json"; then gone=1; break; fi
-done
-[ $gone = 1 ] && echo "PASS the message that carried the rule left the prompt window" || { echo "FAIL the message that carried the rule never left the window"; fail=1; }
+# 5. A rule whose carrying message has left the prompt window is injected again. The carrier is put out of the window without model turns
+# (`fill_window` appends plain exchanges until no message the window keeps carries the block; its bound is the window arithmetic, so it
+# does not depend on how large the window is), then one real turn on the topic must carry the rule again.
+c 05-fill fill_window '{}' 20
+ck "$EV/05-fill.json" 'r["carriedInWindow"]==0 and r["added"]<=r["bound"] and r["start"]>0' "the carrying message is before the window start (window: maxTurns, maxTokens, H as reported; added within the bound)"
 say 05 "$ON"
 ck "$EV/05-count.json" 'r["n"]==1' "after its message left the window: the rule block is injected again (the only one in the request)"
 ck "$EV/05.json" 'r["reply"].upper().find("KUMQUAT")>=0' "after its message left the window: the reply follows the rule"
@@ -120,7 +119,7 @@ c 06-on rules_state '{"op":"enable","target":1}'
 # 7. Settings, not memory: Erase memory writes the phrase back (the breaks index its vector), and the rule still fires.
 c 07-reset reset_chat '{}'
 c 07-erase timeline_erase '{}'
-c 07-wait embed_backlog '{"wait":true,"timeout":120}' 150
+c 07-wait embed_backlog '{"wait":true,"timeout":30}' 40
 c 07-index rules_state '{}'
 ck "$EV/07-index.json" 'r["rules"][0]["id"] in r["topicIndex"]["texts"] and r["rules"][0]["id"] in r["topicIndex"]["vectors"]' "after Erase memory the phrase is indexed again"
 say 07 "$ON"
@@ -131,12 +130,12 @@ ck "$EV/07.json" 'r["reply"].upper().find("KUMQUAT")>=0' "after Erase memory the
 # is recorded (context plan 4.13: topic-phrase rows added to the calibration set) in docs/ai/evidence/R01/calibration.json.
 c 08-reset reset_chat '{}'
 c 08-erase timeline_erase '{}'
-c 08-seed timeline_seed "$(python3 -I scripts/fixtures/recall-seed.py seed)" 60
+c 08-seed timeline_seed "$(python3 -I scripts/fixtures/recall-seed.py seed)" 30
 c 08-clear rules_state '{"op":"clear"}'
 for spec in "my dog|Rule dog." "cooking dinner|Rule dinner." "my vacation plans|Rule vacation."; do
   c 08-add rules_state "$(python3 -I -c 'import json,sys; t=sys.argv[1].split("|"); print(json.dumps({"op":"add","text":t[1],"topic":t[0]}))' "$spec")"
 done
-c 08-embedded embed_backlog '{"wait":true,"timeout":120}' 150
+c 08-embedded embed_backlog '{"wait":true,"timeout":30}' 40
 c 08-rules rules_state '{}'
 python3 -I - "$EV" <<'PY' > "$EV/08-utterances.txt"
 import json

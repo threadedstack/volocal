@@ -509,6 +509,28 @@ final class VoicePipeline: ObservableObject {
         }
     }
 
+    /// Harness `fill_window`: appends plain exchanges (saved like live turns, no model, no speech) until no message the prompt window keeps carries
+    /// a topic-rules block, so the carrier is before the window start. The bound is the window arithmetic: the window cannot hold more than
+    /// `max(maxTurns, H)` exchanges (a message is at least one token), so one more than that ends it whatever limits the window has.
+    func debugFillWindow(filler: String) async -> [String: Any] {
+        let report = await llmManager.budgetReport()
+        let cfg = llmManager.local.historyWindow
+        let bound = max(cfg.maxTurns, report.budget.historyRoom) + 1
+        var added = 0
+        while added < bound, !(await topicBlocksInWindow()).isEmpty {
+            for role in [ConversationMessage.Role.user, .assistant] {
+                let text = "\(filler) \(added)"
+                let row = role == .user ? timeline?.recordUser(text) : timeline?.recordAssistant(text, raw: nil, meta: TurnMeta())
+                conversationHistory.append(ConversationMessage(id: row?.id ?? UUID(), role: role, text: text, timestamp: row?.ts ?? Date(), seq: row?.seq))
+                countTokens(rowText: text, seq: row?.seq)
+            }
+            added += 1
+        }
+        let start = await llmManager.windowStart(conversation: conversationHistory.chatMessages).start
+        return ["added": added, "bound": bound, "maxTurns": cfg.maxTurns, "maxTokens": cfg.maxTokens, "historyRoom": report.budget.historyRoom,
+                "start": start, "messages": conversationHistory.count, "carriedInWindow": await topicBlocksInWindow().count]
+    }
+
     /// Harness hook: run a full turn from injected text, bypassing STT.
     func debugInjectUtterance(_ text: String) {
         if state == .idle { tracker.startListening() }

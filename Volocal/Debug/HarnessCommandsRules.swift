@@ -18,6 +18,12 @@ enum HarnessCommandsRules {
                     "saveError": sheet.saveError ?? NSNull()] as [String: Any]
         }
 
+        // fill_window {filler?}: appends plain exchanges without the model until no kept message carries a topic-rules block; reports the window limits
+        // in force (`maxTurns`, `maxTokens`, `historyRoom`), the window start, how many exchanges it took and the bound derived from them.
+        h.register("fill_window") { args in
+            await pipeline.debugFillWindow(filler: (args["filler"] as? String) ?? "Plain filler talk about nothing in particular.")
+        }
+
         // rules_state {op?: add (id? keeps a rule's identity when it is put back; topic? ties it to a topic phrase)|enable|disable|clear, target (uuid or 1-based position), text, enabled, topic}: the rules, the always-rules block the prompts carry (all that are on, before the fit), which of them
         //              the local and the remote prompt carry, and the budget terms (`rul`, `sys`, `H`).
         h.register("rules_state") { args in

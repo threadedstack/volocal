@@ -290,6 +290,21 @@ final class TopicRuleTests: XCTestCase {
         XCTAssertEqual(kept.count, 1, "the window keeps only the new block: the first message is outside it")
     }
 
+    func testFillWindowPutsTheCarrierOutOfTheWindowWithinTheWindowArithmeticAndTheNextTurnCarriesTheRuleAgain() async throws {
+        let (on, phrase) = rule("garage", "Be careful with the door.")
+        let (p, _, mock) = try await pipeline(rules: [(on, phrase)])
+        p.llmManager.local.historyWindow = HistoryWindow.Config(maxTurns: 3, maxTokens: 1_000_000, slackTurns: 0)
+        try await say(p, "What was the garage door code?")
+        let carried = await p.topicBlocksInWindow()
+        XCTAssertEqual(carried.count, 1)
+        let r = await p.debugFillWindow(filler: "Plain filler talk.")
+        XCTAssertEqual(r["carriedInWindow"] as? Int, 0)
+        XCTAssertLessThanOrEqual(try XCTUnwrap(r["added"] as? Int), try XCTUnwrap(r["bound"] as? Int))
+        XCTAssertGreaterThan(try XCTUnwrap(r["start"] as? Int), 0)
+        try await say(p, "One more garage question.")
+        XCTAssertTrue(try XCTUnwrap(mock.received.last?.last?.content).hasPrefix(RulesBlock.topicHeader + "\n"))
+    }
+
     func testAMessageWithRulesAndNoRecallIsCountedAsItsFullPromptTextAndOneWithoutIsCountedAsItsWords() async throws {
         let (on, phrase) = rule("garage", "Be careful with the door.")
         let (p, r, _) = try await pipeline(rules: [(on, phrase)])
