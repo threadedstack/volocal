@@ -20,7 +20,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private var generationTask: Task<Void, Never>?
     /// Monotonic id of the newest `generate` call. Everything a task publishes is gated on it, so a
     /// superseded task can never touch `response`/`isGenerating` or yield into the new stream.
-    private var turnSeq: UInt64 = 0
+    private(set) var turnSeq: UInt64 = 0
     private var activeSeq: UInt64 = 0
     private(set) var isBackgrounded = false
     /// True between willResignActive and didBecomeActive: no turn may start (or keep prefilling) then.
@@ -839,6 +839,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         lastWarningFootprintMB = MemoryBudget.mb(MemoryBudget.footprint())
         lastWarningAvailableMB = MemoryBudget.mb(MemoryBudget.available())
         lastWarningProjectorLoaded = isVisionLoaded
+        dropBackgroundState()   // the running job stops and the build lane goes (4.5)
         if let ctx = llamaContext { trackContextWork(Task { await ctx.discardCheckpoints() }) }
         if isVisionLoaded {   // the projector is the largest thing that can be rebuilt on demand (`ensureVision`)
             visionDropPending = true

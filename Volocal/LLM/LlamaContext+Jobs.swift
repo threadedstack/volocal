@@ -35,6 +35,9 @@ struct JobTarget: Sendable {
     var images: [VisionImage]
     /// Where the system block ends and where the history ends (text prefixes of `renderA`): the checkpoints models that cannot trim take.
     var hints: PrefixHints
+    /// The most entries the live lane may read to reach the target (the prewarm reads the last exchange, never the window: after a lost
+    /// sequence the first turn reads it, 4.4 "Bounded read"). nil: no limit (the build lane).
+    var readLimit: Int? = nil
 
     /// Same target, same key: the tokenisation is made once per distinct target.
     var key: Int {
@@ -65,6 +68,8 @@ struct JobProgress: Sendable {
     var backedFrom: Int?
     var backedTo: Int?
     var restored: CheckpointKind?
+    /// The live lane was asked to read more than the limit of the target: nothing was read.
+    var refused = false
 }
 
 struct JobSwapReport: Sendable {
@@ -137,6 +142,7 @@ extension LlamaContext {
         let want = (max(cells, 1) + ContextSizing.granularity - 1) / ContextSizing.granularity * ContextSizing.granularity
         if jobs.second != nil, jobs.secondCells >= want { return jobs.secondMB }
         freeSecondContext()
+        jobs.build = BuildLane()   // what the build held lived in the context just freed
         var c = llama_context_default_params()
         let r = loadReport
         c.n_ctx = UInt32(want)
@@ -168,6 +174,22 @@ extension LlamaContext {
 
     /// Drops the build lane (its cells, its checkpoints, the second context) and the cached target: Reset, a model, persona or context
     /// change, a memory warning, a stopped-for-good job.
+    /// The one entry the memory warning and the lane that sheds memory use (4.5): the running job stops (the flag), and the build lane, its
+    /// checkpoints and the second context are dropped. Sequence 0 and its checkpoints are untouched.
+    func shedBuild() {
+        jobStop.set()
+        discardJobs()
+    }
+
+    /// Bytes of the live system and rolling checkpoints: what the build's own two checkpoints will take.
+    var liveCheckpointBytes: Int { [systemCheckpoint, rollingCheckpoint].reduce(0) { $0 + ($1?.data.count ?? 0) } }
+
+    /// Bytes the build holds that dropping it frees: the second context (cells in sequence 1 of the shared buffer free nothing) and the
+    /// build's own checkpoints.
+    var buildSheddableBytes: Int {
+        [jobs.build.system, jobs.build.rolling].reduce(0) { $0 + ($1?.data.count ?? 0) } + Int(jobs.secondMB * 1_048_576)
+    }
+
     func discardJobs() {
         if let context, let mem = llama_get_memory(context), hasSideSequence { _ = llama_memory_seq_rm(mem, 1, -1, -1) }
         jobs.build = BuildLane()
@@ -309,6 +331,7 @@ extension LlamaContext {
         let held = lane == .live ? kvEntries : jobs.build.entries
         var done = KVEntries.commonPrefix(held, rt.entries, limit: rt.entries.count)
         if held.count > done { done = rewind(lane, ctx: ctx, seq: seq, target: rt, to: done, progress: &p) }
+        if lane == .live, let limit = target.readLimit, rt.entries.count - done > limit { p.refused = true; p.done = done; return p }
         func store(_ n: Int) {
             let e = Array(rt.entries[0..<n])
             if lane == .live { kvEntries = e; kvExtraCells = KVEntries.extraCells(e) } else { jobs.build.entries = e }
@@ -402,6 +425,7 @@ extension LlamaContext {
     /// it is and the next turn reads what it needs. The prompt must be the live one (a turn that is not in flight).
     func jobRewriteInPlace(target: JobTarget) throws -> JobProgress? {
         var p = JobProgress()
+        guard !jobStop.isSet, !cancelState.isSuspended else { return nil }
         guard let context, let mem = llama_get_memory(context), let rt = try resolve(target) else { throw JobError.noTarget }
         guard !turnLive, prefixValid, !kvEntries.isEmpty, jobs.mechanism == .inPlace, llama_memory_can_shift(mem) else { return nil }
         let old = kvEntries
@@ -460,6 +484,7 @@ extension LlamaContext {
     /// Moves the finished build to sequence 0 (4.4). The token ids are compared first: the build must hold exactly `target`. The turn
     /// that arrives during the swap waits (the actor); `report.ms` is that wait. Checkpoints for sequence 0 are those the build took.
     func jobSwap(target: JobTarget) throws -> JobSwapReport? {
+        guard !jobStop.isSet, !cancelState.isSuspended else { return nil }   // a turn started or the app resigned: sequence 0 stays as the turn was fitted on it
         guard let context, let rt = try resolve(target), !turnLive, jobs.build.entries == rt.entries,
               let (src, srcSeq) = place(.build), let memMain = llama_get_memory(context) else { return nil }
         let started = DispatchTime.now().uptimeNanoseconds
@@ -479,10 +504,12 @@ extension LlamaContext {
         case .seqCopy where jobs.mechanism == .sharedCells:
             _ = llama_memory_seq_rm(memMain, 0, -1, -1)
             llama_memory_seq_cp(memMain, srcSeq, 0, -1, -1)
-            ok = Int(llama_memory_seq_pos_max(memMain, 0)) == positions - 1
+            ok = true
         default:
             ok = copyState()
         }
+        // Every way is verified: sequence 0 ends at the position the build ended at.
+        ok = ok && Int(llama_memory_seq_pos_max(memMain, 0)) == positions - 1
         guard ok else {
             // Sequence 0 may be half-written: it is cleared and the next turn reads what it needs.
             _ = llama_memory_seq_rm(memMain, 0, -1, -1)

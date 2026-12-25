@@ -13,11 +13,13 @@
 #   spoken turns: first token and first audio not worse than the C01 baseline (4.6), no audio underruns (AU03), and the turn that interrupts a build
 #     reported with the stop latency.
 # Usage: validation/c02.sh <model key>   (scripts/c01-model.py --list; the three keys of the per-model line)
-# per-model: echo qwen3.5-2b-q4_k_s llama-3.2-1b-q4_k_m qwen3-1.7b-q4_k_m
+# per-model: python3 scripts/c02-model.py --list c02
+# Two parts per model, each under the derived limit (scripts/c02-model.py --times): `<key>` (steps 1-6: prewarm, build, swap, stops, barge-in, memory
+# warning and return) and `<key>+spoken` (step 7). The install is c01@0-install's.
 # covers: Volocal/LLM/ContextBudget.swift Volocal/LLM/LlamaContext.swift Volocal/LLM/LlamaContext+Jobs.swift Volocal/LLM/BackgroundWork.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LLMRouter.swift
 # covers: Volocal/LLM/ContextProbe.swift Volocal/LLM/ContextInitParams.swift Volocal/LLM/PromptAssembly.swift Volocal/Pipeline/IdleWork.swift Volocal/Pipeline/VoicePipeline.swift
 # covers: Volocal/Debug/HarnessCommandsBackground.swift Volocal/Debug/HarnessCommandsContext.swift Volocal/Resources/context-calibration.json
-# covers: scripts/c01-model.py scripts/c01-lib.sh scripts/make-utterance.sh
+# covers: scripts/c01-model.py scripts/c01-lib.sh scripts/c02-model.py scripts/make-utterance.sh
 # serial-audio
 # Needs the device lock (VOLOCAL_LOCK_OWNER). Evidence -> docs/ai/evidence/C02/<key>-*.json.
 # Every setting the run changes (LLM mode, mic isolation, camera, timeline saving, the model's context size, reply length, the
@@ -30,7 +32,9 @@ DEV="${VOLOCAL_DEVICE:-3D3E58F9-30DF-581B-8251-D89C9A52B24B}"
 export CONFIG="${CONFIG:-Perf}"
 fail=0
 . scripts/c01-lib.sh
-c01_resolve "${1:-}"
+RAW="${1:-}"; PART=main; case "$RAW" in *+spoken) PART=spoken ;; esac
+c01_resolve "${RAW%%+*}"
+KEY="$RAW"
 NCTX="${C02_NCTX:-4096}"            # the user-override size (the one C01 measured its override baseline at)
 DEF="$(python3 -I -c "import json;d=json.load(open('Volocal/Resources/model-catalog.json'));print(d['defaultID'].split('/')[-1])")"
 TURN_LIMIT="${C02_TURN_LIMIT_S:-120}"
@@ -49,7 +53,14 @@ import json,sys
 m=json.load(open("Volocal/Resources/context-calibration.json"))["models"].get(sys.argv[1],{})
 sys.exit(0 if m.get("mechanism") in (1,2,3) else 1)
 PY
-$D deploy > "$EV/$KEY-deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
+# The build is installed once per batch by c01@0-install (this lane's fingerprint and the .app's identity are recorded there): this check fails
+# unless the phone still runs that build.
+D=scripts/device.sh
+phone_identity() { $D cmd build_identity 2>/dev/null | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(d.get('result',d)['sha256'])" 2>/dev/null; }
+$D ensure >/dev/null 2>&1
+PHONE="$(phone_identity)"
+read -r WANT WANTFP < "$ROOT/build/c01-installed.identity" 2>/dev/null || WANT=""
+[ -n "$WANT" ] && [ "$PHONE" = "$WANT" ] && [ "$(scripts/review.sh fingerprint)" = "$WANTFP" ] || { echo "FAIL the phone does not run this lane's current build: run c01@0-install first"; exit 1; }
 $D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
 c01_require_installed
 
@@ -102,19 +113,23 @@ d=json.load(open(sys.argv[1])); r=d.get("result",d)
 print(max(2, int(r["H"]*0.5)//(2*60)))
 PY
 )"
-c seed bg_seed "{\"exchanges\":$EXCH,\"messageTokens\":60}"
 turn() { c "$1" timeline_turn "{\"text\":\"$2\",\"timeout\":$TURN_LIMIT}" $((TURN_LIMIT+20)); }
+
+if [ $PART = main ]; then
+c seed bg_seed "{\"exchanges\":$EXCH,\"messageTokens\":60}"
 turn t1 "Say hello in one short sentence."
 turn t2 "Tell me one small thing about the number two, in one short sentence."
-
 # 2. Prewarm: once the reply is final, the break reads the stored form of the last exchange up to the next user message.
 c w1 bg_wait '{"for":"prewarm","timeout":120}' 140
 ck "$EV/$KEY-w1.json" 'r["reached"]' "the prewarm finished in the break after the reply"
 c st1 bg_state
 BOUND="$(j st1 'r["lanes"]["live"]')"
-turn t3 "And one more small thing about the number three, in one short sentence."
+T3="And one more small thing about the number three, in one short sentence."
+turn t3 "$T3"
 c st2 bg_state
-ck "$EV/$KEY-st2.json" 'r["lastPrefix"]["reused"]==int("'"$BOUND"'") and int("'"$BOUND"'")>0 and r["lastPrefix"]["total"]>r["lastPrefix"]["reused"]' "after a prewarm the turn reused exactly what the prewarm read ($BOUND of the prompt's tokens): it read only its new message"
+c tail bg_tail "{\"skip\":$BOUND}"
+ck "$EV/$KEY-st2.json" 'r["lastPrefix"]["reused"]==int("'"$BOUND"'") and int("'"$BOUND"'")>0 and r["lastPrefix"]["total"]>r["lastPrefix"]["reused"]' "after a prewarm the turn reused exactly what the prewarm read ($BOUND of the prompt's tokens)"
+ck "$EV/$KEY-tail.json" 'r["tail"].startswith("'"$T3"'") and r["tokens"]==int("'"$(j st2 'r["lastPrefix"]["total"]-r["lastPrefix"]["reused"]')"'")' "reused == promptTokens - new user tokens: what the turn read is the new user message and what follows it, $(j tail 'r["tokens"]') tokens"
 
 # 3. A build is started (side_build); a turn injected while it is being read: sequence 0 is reused in full and the job later finishes from its progress.
 c w2 bg_wait '{"for":"prewarm","timeout":120}' 140
@@ -126,7 +141,11 @@ if [ $INPLACE = 0 ]; then
   c w3 bg_wait '{"for":"build","timeout":60}' 80
   ck "$EV/$KEY-w3.json" 'r["reached"]' "the build is being read (cells in the build lane)"
 fi
-turn t4 "Tell me a small thing about the number four, in one short sentence."
+# The turn is injected while the build is being read (its prefill), and at its first token (its decode) the build still holds its cells.
+c t4 timeline_turn '{"text":"Tell me a small thing about the number four, in one short sentence.","until":"firstToken"}' 140
+c st4d bg_state
+if [ $INPLACE = 0 ]; then ck "$EV/$KEY-st4d.json" 'r["lanes"]["build"]>0' "while the turn decodes its reply the build's cells are still resident beside it (the job stopped, its progress kept)"; fi
+c wt4 wait_turn '{"timeout":120}' 140
 c st4 bg_state
 ck "$EV/$KEY-st4.json" 'r["lastPrefix"]["reused"]>=int("'"$LIVE3"'") and r["idle"]["stops"].get("turn",0)>=1' "a turn injected during the build: sequence 0 was reused in full ($LIVE3 tokens) and the job was stopped by the turn"
 c w4 bg_wait "{\"for\":\"swap\",\"after\":$SWAPS3,\"timeout\":180}" 200
@@ -143,26 +162,31 @@ turn t5 "Tell me a small thing about the number five, in one short sentence."
 c st6 bg_state
 ck "$EV/$KEY-st6.json" 'r["lastPrefix"]["reused"]>=int("'"$ENT"'")-1 and int("'"$ENT"'")>0' "the next turn after the swap reused the swapped prompt ($ENT tokens)"
 
-# 5. A reply whose stored text changes during a build (what a barge-in leaves): the build goes back to the last matching point.
+# 5. A real barge-in during a build: the reply being spoken is cut by the user's voice (the path validation/a02b.sh drives); the build reads only final
+#    exchanges, so it takes the cut reply as it was stored, and the swapped prompt is the canonical render.
 if [ $INPLACE = 0 ]; then
+  push() { xcrun devicectl device copy to --device "$DEV" --domain-type appDataContainer --domain-identifier com.threadedstack.volocal --source "$1" --destination "Documents/$2" --quiet >/dev/null 2>&1; }
+  push "$(scripts/make-utterance.sh "Stop wait tell me about the moon" --gap-ms 300 --rate 150 --out build/utterances/c02-stop.aiff)" c02-stop.aiff || { echo "FAIL copy the barge recording"; exit 1; }
   c w6 bg_wait '{"for":"prewarm","timeout":120}' 140
-  c st7 bg_state; SWAPS7="$(j st7 'r["swaps"]')"; R7="$(j st7 'r["jobs"]["build-read"]["restarts"]')"
-  c bgseed2 bg_seed "{\"exchanges\":$EXCH,\"messageTokens\":60,\"keep\":true,\"first\":1000}"
-  turn t6 "Say hello once more in one short sentence."
-  c w7 bg_wait '{"for":"prewarm","timeout":120}' 140
+  c st7 bg_state; SWAPS7="$(j st7 'r["swaps"]')"
+  $D cmd toggle_listening >/dev/null
+  $D cmd inject_transcript '{"text":"Tell me a long story about a dragon who learns to bake bread in a mountain village, with at least fifteen sentences."}' >/dev/null
+  c wb wait_burst '{"timeout":60,"minBurstMs":1300}' 70
   c sb2 side_build '{"leaving":2}' 30
-  c w8 bg_wait '{"for":"build","timeout":60}' 80
-  c edit bg_edit_last '{"text":"[mood:neutral:1] I changed what I said, and this is the stored text now."}'
+  c bargein inject_audio '{"path":"c02-stop.aiff"}' 60
   c w9 bg_wait "{\"for\":\"swap\",\"after\":$SWAPS7,\"timeout\":240}" 260
   c st8 bg_state
-  ck "$EV/$KEY-w9.json" 'r["reached"]' "the build with the changed reply was swapped"
-  ck "$EV/$KEY-st8.json" 'r["jobs"]["build-read"]["restarts"]>int("'"$R7"'")' "the build went back to the last matching point when the reply changed"
-  ENT8="$(j st8 'r["lastSwap"]["entries"]')"
+  ck "$EV/$KEY-w9.json" 'r["reached"]' "the build was swapped after the real barge-in"
   c w10 bg_wait '{"for":"prewarm","timeout":120}' 140
+  ENT8="$(j st8 'r["lastSwap"]["entries"]')"
+  c st8b bg_state
+  ck "$EV/$KEY-st8b.json" 'r["idle"]["stops"].get("barge-in",0)>=1' "the job was stopped by the confirmed barge-in"
+  $D cmd wait_turn '{"timeout":120}' 140 >/dev/null 2>&1
   turn t7 "Tell me a small thing about the number six, in one short sentence."
   c st9 bg_state; c lp last_prompt
-  ck "$EV/$KEY-st9.json" 'r["lastPrefix"]["reused"]>=int("'"$ENT8"'")-1' "the swapped prompt equals the canonical render: the next turn reused all $ENT8 tokens of it"
-  ck "$EV/$KEY-lp.json" '"I changed what I said" in r["lastPrompt"]' "the prompt carries the changed reply"
+  ck "$EV/$KEY-st9.json" 'r["lastPrefix"]["reused"]>=int("'"$ENT8"'")-1' "the swapped prompt equals the canonical render of the cut reply: the next turn reused all $ENT8 tokens of it"
+  ck "$EV/$KEY-lp.json" '"stop wait tell me about the" in r["lastPrompt"].lower()' "the prompt carries the words that cut the reply"
+  $D cmd toggle_listening >/dev/null
 fi
 
 # 6. A memory warning mid-job, mid-conversation, and background and return: the next turn answers and stays in the window; no raw-window rebuild.
@@ -183,11 +207,23 @@ $D cmd wait_ready '{"timeout":120}' 140 >/dev/null 2>&1
 turn t9 "Tell me a small thing about the number eight, in one short sentence."
 c st12 bg_state
 ck "$EV/$KEY-t9.json" 'len(r["reply"])>0' "background and return: the next turn answered"
-ck "$EV/$KEY-st12.json" 'r["lastPrefix"]["total"]<=r["nCtx"] and r["jobs"]["build-read"]["tokensRead"]==int("'"$READ11"'")' "the first reply after the lost sequence stayed in the window and no rebuild job read the window (the fitter's cut, as on main)"
+c bud2 budget_state
+ck "$EV/$KEY-st12.json" 'r["lastPrefix"]["total"]<=r["nCtx"] and r["jobs"]["build-read"]["tokensRead"]==int("'"$READ11"'")' "after the lost sequence no rebuild job read the window"
+python3 -I - "$EV/$KEY-st12.json" "$EV/$KEY-bud2.json" <<'PY' || fail=1
+import json,sys
+ld=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
+st,b=ld(sys.argv[1]),ld(sys.argv[2])
+ok=st["lastPrefix"]["total"]<=st["nCtx"]-b["R"]
+print(("PASS " if ok else "FAIL ")+"with no notes (Auto-compact off) the first turn after the lost sequence takes the fitter's cut: its prompt (%d) is inside the window less the reply reserve (%d - %d), as on main"%(st["lastPrefix"]["total"],st["nCtx"],b["R"]))
+sys.exit(0 if ok else 1)
+PY
 turn t10 "And a small thing about the number nine, in one short sentence."
 c st13 bg_state
 ck "$EV/$KEY-st13.json" 'r["lastPrefix"]["reused"]>0.5*r["lastPrefix"]["total"]' "the turn after it read only its new message and the history in use regrows by turns (reused $(j st13 'r["lastPrefix"]["reused"]') of $(j st13 'r["lastPrefix"]["total"]'))"
 
+fi
+
+if [ $PART = spoken ]; then
 # 7. Spoken turns: first token and first audio against the C01 baseline, audio underruns, and the turn that interrupts a build.
 Q=("Say hello in one short sentence." "Tell me one small thing about the number two, in one short sentence." "And one more small thing about the number three, in one short sentence." "What about the number four, in one short sentence?" "And the number five, in one short sentence.")
 for i in 0 1 2 3 4; do
@@ -235,4 +271,5 @@ print("REPORT the turn that interrupted the build: first token %.0f ms (%.0f ms 
 json.dump({"normal":turns,"interrupting":extra,"baseline":b,"spread":spread},open(f"{ev}/{key}-spoken.json","w"),indent=1)
 sys.exit(0 if ok else 1)
 PY
+fi
 exit $fail

@@ -13,6 +13,9 @@ final class BackgroundWork {
     /// Set by the pipeline: the conversation as the next turn sends it, and whether every exchange in it is final.
     var messages: (() -> [ChatMessage])?
     var exchangesFinal: () -> Bool = { true }
+    /// Counts every change of the history; the rendered prompts the jobs poll for are cached on it (and on what else a prompt depends on).
+    var revision: () -> Int = { 0 }
+    var targetCache: (key: Int, value: (target: JobTarget, windowStart: Int)?)?
     /// `b`: the measured break time per exchange of this conversation (`IdleWork.breaks`).
     var breakSeconds: () -> Double? = { nil }
 
@@ -87,23 +90,6 @@ final class BackgroundWork {
     }
 }
 
-/// The fit check of mechanism 3's second context (4.4): its memory is counted against what the app may use.
-enum SecondContextFit {
-    /// The second context fits when what the app holds now plus what the context adds stays within the launch limit less the headroom
-    /// of `ContextSizing`.
-    static func fits(extraBytes: UInt64, footprint: UInt64, limit: UInt64 = MemoryBudget.launchLimit) -> Bool {
-        let budget = limit > ContextSizing.headroomBytes ? limit - ContextSizing.headroomBytes : 0
-        return footprint + extraBytes <= budget
-    }
-
-    /// Bytes a context of `cells` adds on these weights: its KV cache, the logit reserve and the recurrent state (no weights, no tokenizer).
-    static func bytes(geometry: ModelGeometry?, params: ContextInitParams, cells: Int) -> UInt64 {
-        var p = params; p.nCtx = cells; p.nSeqMax = 1; p.kvUnified = false
-        let e = MemoryEstimator.estimate(geometry: geometry, weightsBytes: 0, params: p)
-        return e.kvBytes + e.computeBytes + e.recurrentBytes
-    }
-}
-
 // MARK: - The provider's side of the jobs
 
 extension LocalLlamaProvider: BackgroundEngine {
@@ -170,24 +156,25 @@ extension LocalLlamaProvider: BackgroundEngine {
         return StepInputs(window: w, budget: b, fixed: b.system + b.rules + b.tools + b.template + b.memory, free: b.historyRoom - w.history, exchange: e, measurements: m)
     }
 
-    /// The plan for `path` over the inputs; for the second context the fit check of its memory decides which bound is used (4.4).
-    private func stepPlan(_ i: StepInputs, path: StepPath) -> (plan: CompactionStep.Plan, path: StepPath)? {
+    /// Bytes the build's own checkpoints add (4.4: the checkpoints of two sequences are in the fit check): a model that cannot trim takes the system
+    /// and rolling checkpoints on the build's sequence too, each as large as the live ones.
+    private func buildCheckpointBytes(_ ctx: LlamaContext) async -> UInt64 {
+        guard !ctx.trimsInPlace else { return 0 }
+        return UInt64(await ctx.liveCheckpointBytes)
+    }
+
+    /// The plan for `path` over the inputs. A second context is held to what the fit check allows at this moment (`MemoryEstimator`): a
+    /// shorter tail that fits it is built when the whole one does not.
+    private func stepPlan(_ ctx: LlamaContext, _ i: StepInputs, path: StepPath) async -> CompactionStep.Plan? {
         // In place and remote need only `e` (due when `free < e`, `B` is 0); the rebuild paths need `v` and `b` too.
         guard let m = i.measurements ?? (path == .inPlace || path == .remote ? StepMeasurements(exchange: i.exchange, readSpeed: 0, breakSeconds: 0) : nil) else { return nil }
-        var path = path
-        var plan = CompactionStep.plan(path: path, free: i.free, fixed: i.fixed, exchanges: i.window.exchangeTokens, notes: [], m)
+        var limit: Int?
         if path == .secondContext {
-            // The second context's memory is counted at the measured build size; refused: the shared-cell bound is the safe side.
-            let cells = plan.build + (plan.k ?? 0) * Int(i.exchange.rounded(.up))
-            background.secondCells = cells
-            let fits = SecondContextFit.fits(extraBytes: SecondContextFit.bytes(geometry: loadedGeometry, params: loadedParams, cells: cells), footprint: MemoryBudget.footprint())
-            background.secondRefused = !fits
-            if !fits {
-                path = .sharedCells
-                plan = CompactionStep.plan(path: .sharedCells, free: i.free, fixed: i.fixed, exchanges: i.window.exchangeTokens, notes: [], m)
-            }
+            limit = MemoryEstimator.maxBuildContextCells(geometry: loadedGeometry, params: loadedParams, extraBytes: await buildCheckpointBytes(ctx), footprint: MemoryBudget.footprint())
         }
-        return (plan, path)
+        let plan = CompactionStep.plan(path: path, free: i.free, fixed: i.fixed, exchanges: i.window.exchangeTokens, notes: [], m, cellLimit: limit)
+        if path == .secondContext { background.secondCells = plan.cells; background.secondRefused = !plan.fits }
+        return plan
     }
 
     /// The step that is due, or the one in progress; nil when none (4.4: the arithmetic over the measured quantities).
@@ -223,7 +210,8 @@ extension LocalLlamaProvider: BackgroundEngine {
             background.current = step
             return step
         }
-        guard let (plan, path) = stepPlan(i, path: StepPath(mech)) else { return nil }
+        let path = StepPath(mech)
+        guard let plan = await stepPlan(ctx, i, path: path) else { return nil }
         background.notePlan(plan, path: path)
         guard plan.due, plan.leaving > 0 || path == .inPlace else { return nil }
         let (at, anchor) = keep(plan.leaving)
@@ -251,8 +239,8 @@ extension LocalLlamaProvider: BackgroundEngine {
             "exchanges": i.window.exchangeTokens.count, "exchangeTokens": i.window.exchangeTokens, "e": i.exchange, "windowStart": i.window.start,
             "v": i.measurements?.readSpeed ?? NSNull(), "b": i.measurements?.breakSeconds ?? NSNull(),
         ]
-        if let (plan, used) = stepPlan(i, path: chosen) {
-            o["plan"] = ["due": plan.due, "leaving": plan.leaving, "build": plan.build, "k": plan.k ?? NSNull(), "threshold": plan.threshold, "path": used.rawValue] as [String: Any]
+        if let plan = await stepPlan(ctx, i, path: chosen) {
+            o["plan"] = ["due": plan.due, "leaving": plan.leaving, "build": plan.build, "k": plan.k ?? NSNull(), "threshold": plan.threshold, "path": chosen.rawValue, "cells": plan.cells, "fits": plan.fits] as [String: Any]
         }
         return o
     }
@@ -264,6 +252,19 @@ extension LocalLlamaProvider: BackgroundEngine {
     private func boundaryTarget(hint explicit: Int?, finalOnly: Bool = false) async -> (target: JobTarget, windowStart: Int)? {
         guard let ctx = llamaContext, let source = background.messages, !isInactive, !isBackgrounded, prefixReuseEnabled else { return nil }
         _ = source
+        var h = Hasher()
+        h.combine(background.revision()); h.combine(persona); h.combine(protectedSuffix); h.combine(alwaysRuleTexts); h.combine(promptTools.map(\.name))
+        h.combine(template.id); h.combine(thinking.rawValue); h.combine(explicit); h.combine(finalOnly); h.combine(finalOnly && !background.exchangesFinal())
+        h.combine(historyStart); h.combine(historyAnchor); h.combine(ctx.contextSize); h.combine(sampling.maxTokens); h.combine(lastTemplateTokens)
+        h.combine(isVisionLoaded); h.combine(prefixReuseEnabled)
+        let cacheKey = h.finalize()
+        if let c = background.targetCache, c.key == cacheKey { return c.value }
+        let value = await renderBoundary(ctx, hint: explicit, finalOnly: finalOnly)
+        background.targetCache = (cacheKey, value)
+        return value
+    }
+
+    private func renderBoundary(_ ctx: LlamaContext, hint explicit: Int?, finalOnly: Bool) async -> (target: JobTarget, windowStart: Int)? {
         guard var conversation = liveConversation(), conversation.contains(where: { $0.role == .user }), conversation.last?.role == .assistant else { return nil }
         let template = self.template, thinking = self.thinking
         // The build reads only final exchanges (4.4): the one still being spoken is read after it becomes final.
@@ -284,6 +285,9 @@ extension LocalLlamaProvider: BackgroundEngine {
         if let explicit { hint = explicit }
         else if historyStart > 0, historyStart < conversation.count, historyAnchor == "\(conversation[historyStart].role)|\(conversation[historyStart].content)" { hint = historyStart }
         // The budget terms exactly as a turn computes them (`run`), with nothing prefixed and no continuation.
+        // What the prewarm may read: the newest exchange (measured), never the window.
+        let lastUser = conversation.indices.dropLast().last(where: { conversation[$0].role == .user }) ?? 0
+        let exchangeTokens = counts[lastUser..<(conversation.count - 1)].reduce(0, +) + 3 * (await perMessageTemplateTokens() ?? 0)
         let rulesList = Array(alwaysRuleTexts.prefix(ruleSelection(window: ctx.contextSize)))
         let sysText = ChatTemplates.sanitize(rulesList.isEmpty ? persona : persona + PromptComposer.separator + RulesBlock.render(rulesList))
             + PromptComposer.suffix(protectedSuffix, tools: renderTools)
@@ -308,7 +312,7 @@ extension LocalLlamaProvider: BackgroundEngine {
         guard !prefix.isEmpty else { return nil }
         let hints = ctx.trimsInPlace ? PrefixHints() : Self.prefixHints(template: template, rendered: built.rendered, thinking: thinking, tooling: tooling)
         let target = JobTarget(renderA: built.prompt, renderB: promptB, prefixText: prefix, addSpecial: template.addSpecial(forRendered: built.prompt),
-                               images: built.rendered.flatMap(\.images), hints: hints)
+                               images: built.rendered.flatMap(\.images), hints: hints, readLimit: finalOnly ? nil : exchangeTokens)
         return (target, built.windowStart)
     }
 
@@ -328,10 +332,13 @@ extension LocalLlamaProvider: BackgroundEngine {
         guard let ctx = llamaContext, !isInactive else { throw JobError.noLane }
         if lane == .build, background.mechanism == .secondContext {
             let want = background.secondCells
-            guard SecondContextFit.fits(extraBytes: SecondContextFit.bytes(geometry: loadedGeometry, params: loadedParams, cells: want), footprint: MemoryBudget.footprint()) else {
+            guard want > 0, MemoryEstimator.fitsBuild(extraBytes: MemoryEstimator.buildContextBytes(geometry: loadedGeometry, params: loadedParams, cells: want) + (await buildCheckpointBytes(ctx)),
+                                                      footprint: MemoryBudget.footprint()) else {
                 var p = JobProgress(); p.noRoom = true; return p
             }
             _ = try await ctx.jobEnsureSecondContext(cells: want)
+        } else if lane == .build, !MemoryEstimator.fitsBuild(extraBytes: await buildCheckpointBytes(ctx), footprint: MemoryBudget.footprint()) {
+            var p = JobProgress(); p.noRoom = true; return p   // the build's checkpoints do not fit beside what the app holds
         }
         let p = try await ctx.jobAdvance(lane, target: target, maxChunks: 1)
         background.noteRead(cells: p.cellsRead, ms: p.ms)
@@ -341,10 +348,11 @@ extension LocalLlamaProvider: BackgroundEngine {
     }
 
     func swapBuild(_ step: BuildStep, _ target: JobTarget) async throws -> JobSwapReport? {
+        let turn = turnSeq
         guard let ctx = llamaContext, let report = try await ctx.jobSwap(target: target) else { return nil }
-        // The next turn's window starts where the build's does, so its prompt is the swapped one plus the new message.
-        historyStart = step.keepFrom
-        historyAnchor = step.anchor
+        // The next turn's window starts where the build's does, so its prompt is the swapped one plus the new message. A turn that started
+        // during the await computed its own window: it is left alone.
+        if turn == turnSeq { historyStart = step.keepFrom; historyAnchor = step.anchor }
         background.noteSwap(report)
         if llamaContext === ctx { MemoryBudget.llmCheckpointBytes = UInt64(await ctx.checkpointBytes) }
         logger.info("[bg] swapped way=\(report.way.rawValue) ms=\(String(format: "%.1f", report.ms)) entries=\(report.entries) window_start=\(step.keepFrom)")
@@ -352,9 +360,9 @@ extension LocalLlamaProvider: BackgroundEngine {
     }
 
     func rewriteInPlace(_ step: BuildStep, _ target: JobTarget) async throws -> Bool {
+        let turn = turnSeq
         guard let ctx = llamaContext, try await ctx.jobRewriteInPlace(target: target) != nil else { return false }
-        historyStart = step.keepFrom
-        historyAnchor = step.anchor
+        if turn == turnSeq { historyStart = step.keepFrom; historyAnchor = step.anchor }
         background.noteInPlace()
         logger.info("[bg] rewritten in place window_start=\(step.keepFrom)")
         return true
@@ -368,6 +376,6 @@ extension LocalLlamaProvider: BackgroundEngine {
     /// The model, persona, context or conversation changed: the build is dropped (4.5).
     func dropBackgroundState() {
         background.resetBuild()
-        if let ctx = llamaContext { trackContextWork(Task { await ctx.discardJobs() }) }
+        if let ctx = llamaContext { trackContextWork(Task { await ctx.shedBuild() }) }
     }
 }

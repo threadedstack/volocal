@@ -21,7 +21,10 @@ PY
 }
 scripts/mac-llm-server.sh status >/dev/null 2>&1 || scripts/mac-llm-server.sh start
 curl -sf "$BASE/v1/models" >/dev/null || { echo "FAIL the Mac's llama-server does not answer"; exit 1; }
-$D deploy > "$EV/remote-deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
+phone_identity() { $D cmd build_identity 2>/dev/null | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(d.get('result',d)['sha256'])" 2>/dev/null; }
+$D ensure >/dev/null 2>&1
+read -r WANT WANTFP < "$ROOT/build/c01-installed.identity" 2>/dev/null || WANT=""
+[ -n "$WANT" ] && [ "$(phone_identity)" = "$WANT" ] && [ "$(scripts/review.sh fingerprint)" = "$WANTFP" ] || { echo "FAIL the phone does not run this lane's current build: run c01@0-install first"; exit 1; }
 $D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
 c settings0 get_settings
 MODE0="$(python3 -I -c "import json;d=json.load(open('$EV/remote-settings0.json'));print(d.get('result',d)['llm']['mode'])")"

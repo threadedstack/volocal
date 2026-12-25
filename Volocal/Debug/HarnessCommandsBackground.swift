@@ -36,6 +36,8 @@ enum HarnessCommandsBackground {
             }
             out["historyStart"] = local.historyStart
             out["historyKept"] = local.lastHistoryKept
+            out["historyMessages"] = pipeline.conversationHistory.count
+            out["model"] = pipeline.llmManager.loadedModelID ?? ""
             out["footprintMB"] = MemoryBudget.mb(MemoryBudget.footprint())
             out["memoryWarnings"] = local.memoryWarnings
             return out
@@ -143,14 +145,14 @@ enum HarnessCommandsBackground {
             return ["added": count, "untilDue": added, "meanExchangeTokens": e, "messages": pipeline.conversationHistory.count] as [String: Any]
         }
 
-        // The last reply's stored text changes (what a barge-in leaves once the text has settled): a build in progress goes back to the last
-        // prompt position that still matches.
-        h.register("bg_edit_last") { args in
-            guard let text = args["text"] as? String, let i = pipeline.conversationHistory.lastIndex(where: { $0.role == .assistant }) else { throw HarnessError("needs text and a reply in the history") }
-            pipeline.conversationHistory[i].rawText = text   // what the prompt re-reads
-            pipeline.conversationHistory[i].tokens = nil
-            pipeline.idle.poke()
-            return ["edited": i] as [String: Any]
+        // The text of the last prompt from token `skip` on, tokenised as the turn read it: what a turn that reused `skip` tokens read.
+        h.register("bg_tail") { args in
+            guard let ctx = local.context else { throw HarnessError("no model loaded") }
+            let skip = (args["skip"] as? Int) ?? 0
+            let prompt = local.lastPrompt
+            let pieces = await ctx.pieces(of: prompt).pieces
+            let tail = pieces.dropFirst(skip).reduce(into: Data()) { $0.append(contentsOf: $1) }
+            return ["tail": String(decoding: tail, as: UTF8.self), "tokens": max(0, pieces.count - skip), "promptTokens": pieces.count] as [String: Any]
         }
 
         // One spoken turn (an injected recording in Documents) timed from the end of the utterance, with what the audio did and the job

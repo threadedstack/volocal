@@ -448,7 +448,7 @@ final class PrewarmJob: IdleJob {
                 return worked
             }
             if p.tokensRead > 0 { worked = true; reads += 1; tokensRead += p.tokensRead }
-            if p.stopped || p.noRoom { return worked }
+            if p.stopped || p.noRoom || p.refused { return worked }
             if p.complete { doneKey = t.key; return worked }
             if p.chunks == 0, p.backedFrom == nil { return worked }
         }

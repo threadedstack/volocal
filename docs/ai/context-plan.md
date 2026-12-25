@@ -1257,11 +1257,11 @@ rebuilt: the request is cut to the window per request by the fitter, and the ste
   `v`, `b`, `e`, `free`; an engine job (a fake engine in the simulator, which has no model) stops on each trigger and
   resumes with its progress kept; prewarm waits for a final reply; the build restarts from the last matching point when
   history changes.
-- **On-device validation:** `validation/c02.sh <model>` (serial-audio, one model per invocation; estimated 8 minutes,
+- **On-device validation:** `validation/c02.sh <model>` (serial-audio, one model per invocation, in two parts, `<model>` and `<model>+spoken`, each under the limit `scripts/c02-model.py --times` derives from C01's measured rates,
   windows filled at a small user-override size where the criterion is not about size), invoked three times: on Qwen3.5,
-  on the plain-KV catalog model and on the thinking-mode catalog model. `validation/c02-full.sh <model>` (serial-audio, one model per invocation; estimated 6 minutes: seeding the
-  automatic 36,864 window up to the trigger reads about 28,000 tokens, 70 s at 400 tok/s, the build reads `B`, about 17 s
-  in the example of 4.4, plus the swap and five timed turns) runs **one full-size step on the device**: the window is
+  on the plain-KV catalog model and on the thinking-mode catalog model. `validation/c02-full.sh <model>` (serial-audio, one model per invocation, in two parts that run one after the other, `+fill` and `+step`: seeding the
+  automatic 36,864 window up to the trigger reads about 28,000 tokens, 233 s at the measured 120 tok/s, the build reads `B`, 14,000 to 17,000 tokens
+  at the measured speed of a build, about 130 s, plus the swap and the timed turns; each part is under the limit `scripts/c02-model.py --times` derives) runs **one full-size step on the device**: the window is
   seeded at the automatic size, the trigger is reached, the build is made and swapped; it records `B`, `k`, the build
   time, the footprint with the build in place, and the first-word delay before, during and after the step.
   `validation/c02-remote.sh` (estimated 3 minutes):

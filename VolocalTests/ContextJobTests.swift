@@ -1,0 +1,85 @@
+import XCTest
+@testable import Volocal
+
+/// C02 engine jobs on the real model (the iPhone: the Simulator has none): the build lane, the second context and the swap guards (4.4).
+@MainActor
+final class ContextJobTests: XCTestCase {
+    private func modelPath() throws -> String {
+        try XCTUnwrap(ModelRegistry.llmModelPath, "Qwen3.5-2B GGUF missing from the app container (run download_models)")
+    }
+
+    private func make(_ mechanism: BuildMechanism, way: SwapWay = .seqCopy, seqs: Int = 1) throws -> LlamaContext {
+        var o = LlamaLoadOptions()
+        o.contextSize = 2048
+        o.buildMechanism = mechanism; o.swapWay = way
+        if mechanism == .sharedCells { o.params.nSeqMax = 2; o.params.kvUnified = true }
+        return try LlamaContext.create(path: modelPath(), options: o)
+    }
+
+    /// A prompt of `n` filler sentences: both renders end where the user's text begins.
+    private func target(_ n: Int) -> JobTarget {
+        let head = "<|im_start|>system\nYou are terse.<|im_end|>\n" + (0..<n).map { "<|im_start|>user\nQuestion \($0)?<|im_end|>\n<|im_start|>assistant\nAnswer \($0).<|im_end|>\n" }.joined() + "<|im_start|>user\n"
+        return JobTarget(renderA: head + "Alpha<|im_end|>\n<|im_start|>assistant\n", renderB: head + "Zulu<|im_end|>\n<|im_start|>assistant\n", prefixText: head,
+                         addSpecial: false, images: [], hints: PrefixHints())
+    }
+
+    private func build(_ ctx: LlamaContext, _ t: JobTarget) async throws {
+        while true { let p = try await ctx.jobAdvance(.build, target: t, maxChunks: 8); if p.complete { return }; XCTAssertFalse(p.stopped || p.noRoom) }
+    }
+
+    func testRegrowingTheSecondContextDropsWhatTheBuildHeld() async throws {
+        let ctx = try make(.secondContext)
+        _ = try await ctx.jobEnsureSecondContext(cells: 256)
+        try await build(ctx, target(6))
+        let held = await ctx.jobResident(.build)
+        XCTAssertGreaterThan(held, 0)
+        _ = try await ctx.jobEnsureSecondContext(cells: 1024)   // regrown: the old context, and what the build held in it, are gone
+        let after = await ctx.jobResident(.build)
+        XCTAssertEqual(after, 0, "the build never claims entries resident in an empty context")
+        try await build(ctx, target(6))
+        let swap = try await ctx.jobSwap(target: target(6))
+        XCTAssertNotNil(swap)
+        XCTAssertEqual(swap?.way, .contextStateCopy)
+    }
+
+    func testASwapNeverReplacesSequenceZeroAfterAStopOrASuspend() async throws {
+        let ctx = try make(.sharedCells)
+        let t = target(6)
+        try await build(ctx, t)
+        ctx.jobStop.set()   // a turn started
+        let refused = try await ctx.jobSwap(target: t)
+        XCTAssertNil(refused)
+        let live = await ctx.jobResident(.live)
+        XCTAssertEqual(live, 0, "sequence 0 is as the turn was fitted on it")
+        ctx.jobStop.clear()
+        ctx.cancelState.suspend()
+        let suspended = try await ctx.jobSwap(target: t)
+        XCTAssertNil(suspended)
+        ctx.cancelState.resume()
+        let done = try await ctx.jobSwap(target: t)
+        XCTAssertNotNil(done)
+        let after = await ctx.jobResident(.live)
+        XCTAssertGreaterThan(after, 0)
+    }
+
+    func testAnInPlaceRewriteAlsoRefusesAfterAStop() async throws {
+        let ctx = try make(.inPlace)
+        ctx.jobStop.set()
+        let r = try await ctx.jobRewriteInPlace(target: target(4))
+        XCTAssertNil(r)
+    }
+
+    func testTheShedEntryStopsTheJobAndDropsTheBuild() async throws {
+        let ctx = try make(.secondContext)
+        _ = try await ctx.jobEnsureSecondContext(cells: 512)
+        try await build(ctx, target(4))
+        let before = await ctx.buildSheddableBytes
+        XCTAssertGreaterThan(before, 0, "the second context's memory is a shed candidate")
+        await ctx.shedBuild()
+        XCTAssertTrue(ctx.jobStop.isSet)
+        let held = await ctx.jobResident(.build)
+        let bytes = await ctx.buildSheddableBytes
+        XCTAssertEqual(held, 0)
+        XCTAssertEqual(bytes, 0)
+    }
+}

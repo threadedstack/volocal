@@ -15,7 +15,9 @@ enum RecallPipelineCounters { nonisolated(unsafe) static var blocksBuilt = 0 }
 @MainActor
 final class VoicePipeline: ObservableObject {
     @Published private(set) var state: PipelineState = .idle
-    @Published var conversationHistory: [ConversationMessage] = []
+    @Published var conversationHistory: [ConversationMessage] = [] { didSet { historyRevision &+= 1 } }
+    /// Counts every change of the history: what the background jobs cache their rendered prompts on (4.5).
+    private(set) var historyRevision = 0
     @Published var currentTranscript: String = ""
     @Published var currentResponse: String = ""
     /// Everything the live turn's reply has said (or will say), kept after `currentResponse` is cleared when generation
@@ -206,6 +208,7 @@ final class VoicePipeline: ObservableObject {
         let local = llmManager.local
         local.background.messages = { [weak self] in self?.conversationHistory.chatMessages ?? [] }
         local.background.exchangesFinal = { [weak self] in self?.exchangesFinal ?? false }
+        local.background.revision = { [weak self] in self?.historyRevision ?? 0 }
         local.background.breakSeconds = { [weak self] in self?.idle.breaks.mean }
         let final: () -> Bool = { [weak self] in self?.exchangesFinal ?? false }
         idle.register(PrewarmJob(engine: local, exchangesFinal: final))

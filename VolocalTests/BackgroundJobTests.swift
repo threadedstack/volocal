@@ -19,6 +19,7 @@ final class BackgroundJobTests: XCTestCase {
         var discards = 0
         var rewrites = 0
         var swapAttempts = 0
+        var refuse = false   // the live lane is asked to read more than a prewarm may (a lost sequence)
         var onAdvance: (() -> Void)?
         /// A read takes this long (a chunk of the real engine), so a test can look at a job that is running.
         var delay: Duration?
@@ -36,6 +37,7 @@ final class BackgroundJobTests: XCTestCase {
             var held = lane == .live ? live : build
             var p = JobProgress()
             p.total = want.count
+            if refuse, lane == .live { p.refused = true; return p }
             var common = 0
             while common < min(held.count, want.count), held[common] == want[common] { common += 1 }
             if held.count > common { p.backedFrom = held.count; p.backedTo = common; held = Array(held[0..<common]) }
@@ -108,6 +110,17 @@ final class BackgroundJobTests: XCTestCase {
         w.poke()
         await wait("second prewarm") { e.live == e.prompt }
         XCTAssertEqual(job.reads, reads + 1)
+    }
+
+    func testPrewarmNeverReadsTheWindowAfterALostSequence() async {
+        let e = FakeEngine(); e.prompt = Array(0..<10); e.refuse = true
+        let job = PrewarmJob(engine: e, exchangesFinal: { true })
+        let w = scheduler(); w.register(job)
+        w.poke()
+        await wait("pass over") { !w.pending }
+        XCTAssertTrue(e.live.isEmpty, "nothing was read: the first turn reads what the fitter keeps (4.4, bounded read)")
+        XCTAssertNil(job.doneKey)
+        XCTAssertEqual(job.reads, 0)
     }
 
     // MARK: Triggers
@@ -282,14 +295,48 @@ final class BackgroundJobTests: XCTestCase {
         XCTAssertGreaterThan(w.breaks.mean ?? -1, 0)
     }
 
-    // MARK: Fit check of the second context
+    // MARK: Fit check at the trigger (MemoryEstimator)
 
-    func testSecondContextFitCountsItsMemoryAgainstTheLimitLessTheHeadroom() {
+    func testBuildFitCountsItsMemoryAgainstTheLimitLessTheHeadroom() {
         let limit: UInt64 = 4096 * 1_048_576
         let budget = limit - ContextSizing.headroomBytes
-        XCTAssertTrue(SecondContextFit.fits(extraBytes: 100, footprint: budget - 100, limit: limit))
-        XCTAssertFalse(SecondContextFit.fits(extraBytes: 101, footprint: budget - 100, limit: limit))
-        XCTAssertFalse(SecondContextFit.fits(extraBytes: 1, footprint: 0, limit: ContextSizing.headroomBytes))
+        XCTAssertEqual(MemoryEstimator.buildBudget(limit: limit), budget)
+        XCTAssertTrue(MemoryEstimator.fitsBuild(extraBytes: 100, footprint: budget - 100, limit: limit))
+        XCTAssertFalse(MemoryEstimator.fitsBuild(extraBytes: 101, footprint: budget - 100, limit: limit))
+        XCTAssertFalse(MemoryEstimator.fitsBuild(extraBytes: 1, footprint: 0, limit: ContextSizing.headroomBytes))
+    }
+
+    func testMaxBuildContextCellsFollowsWhatIsLeft() {
+        let g = ModelGeometry(arch: "llama", nLayer: 16, nEmbd: 2048, attnLayers: 16, kvHeads: 8, keyLength: 64, valueLength: 64, nVocab: 128_000, recurrentBytes: 0, contextLength: 8192)
+        let p = ContextInitParams()
+        let limit: UInt64 = 4096 * 1_048_576
+        let budget = MemoryEstimator.buildBudget(limit: limit)
+        let perCell = MemoryEstimator.kvBytesPerToken(g, params: p)
+        let fixed = MemoryEstimator.buildContextBytes(geometry: g, params: p, cells: 0)
+        let room = UInt64(perCell * 4096)
+        let cells = MemoryEstimator.maxBuildContextCells(geometry: g, params: p, extraBytes: 0, footprint: budget - fixed - room, limit: limit)
+        XCTAssertEqual(Double(cells), 4096, accuracy: Double(ContextSizing.granularity))
+        XCTAssertEqual(MemoryEstimator.maxBuildContextCells(geometry: g, params: p, extraBytes: 0, footprint: budget, limit: limit), 0)
+        // The build's checkpoints take from the same room.
+        XCTAssertLessThan(MemoryEstimator.maxBuildContextCells(geometry: g, params: p, extraBytes: room / 2, footprint: budget - fixed - room, limit: limit), cells)
+    }
+
+    func testASecondContextTheMemoryCannotHoldBuildsAShorterTail() {
+        let x = StepMeasurements(exchange: 100, readSpeed: 400, breakSeconds: 8)
+        let ex = Array(repeating: 100, count: 40)
+        let whole = CompactionStep.plan(path: .secondContext, free: 150, fixed: 500, exchanges: ex, notes: [], x)
+        XCTAssertTrue(whole.due); XCTAssertTrue(whole.fits)
+        XCTAssertEqual(whole.cells, whole.build + Int((whole.k.map { Double($0) * 100 } ?? 100).rounded(.up)))
+        // A limit of half of that: the tail shrinks to the largest run whose cells fit, never below the newest exchange.
+        let cut = CompactionStep.plan(path: .secondContext, free: 150, fixed: 500, exchanges: ex, notes: [], x, cellLimit: whole.cells / 2)
+        XCTAssertTrue(cut.due); XCTAssertTrue(cut.fits)
+        XCTAssertGreaterThan(cut.leaving, whole.leaving)
+        XCTAssertLessThanOrEqual(cut.cells, whole.cells / 2)
+        XCTAssertGreaterThan(CompactionStep.plan(path: .secondContext, free: 150, fixed: 500, exchanges: ex, notes: [], x, cellLimit: Int.max).cells, 0)
+        // Not even the newest exchange fits: due, and not buildable.
+        let none = CompactionStep.plan(path: .secondContext, free: 150, fixed: 500, exchanges: ex, notes: [], x, cellLimit: 10)
+        XCTAssertTrue(none.due); XCTAssertFalse(none.fits)
+        XCTAssertEqual(none.leaving, ex.count - 1)
     }
 
     func testCalibrationTellsTheMechanismAndASwapWay() throws {
