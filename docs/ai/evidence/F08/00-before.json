@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 453561598.262375,
-  "id" : "c179822503226439",
-  "launch" : "20261225-115711-0ed5",
+  "endMs" : 454808029.26570803,
+  "id" : "c179822627821766",
+  "launch" : "20261225-121758-1a77",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -119,8 +119,8 @@
         "zzz" : 0
       },
       "drift" : {
-        "x" : -0.01180729828774929,
-        "y" : -0.029653739184141159
+        "x" : 0.046833451837301254,
+        "y" : -0.029720164835453033
       },
       "extras" : {
         "angerMark" : 0,
@@ -200,8 +200,8 @@
         "eyeH" : 1,
         "eyeSpacing" : 1,
         "eyeW" : 1,
-        "gazeX" : -0.01180729828774929,
-        "gazeY" : -0.029653739184141159,
+        "gazeX" : 0.046833451837301254,
+        "gazeY" : -0.029720164835453033,
         "glow" : 0.60000002384185791,
         "hearts" : 0,
         "lidTilt" : 0,
@@ -212,7 +212,7 @@
         "pupil" : 1,
         "question" : 0,
         "sparkles" : 0,
-        "squash" : 4.593256744556129e-05,
+        "squash" : 0.010800584219396114,
         "sweat" : 0,
         "tears" : 0,
         "tintB" : 1,
@@ -231,7 +231,7 @@
         "x" : 0,
         "y" : 0
       },
-      "secondsToSleep" : 119.40275549888611,
+      "secondsToSleep" : 119.49512350559235,
       "settleMs" : 250,
       "sleepAfter" : 120,
       "target" : {
@@ -299,7 +299,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 2,
+        "launches" : 9,
         "pending" : {
 
         },
@@ -332,7 +332,7 @@
     },
     "launch" : {
       "config" : "Debug",
-      "id" : "20261225-115711-0ed5",
+      "id" : "20261225-121758-1a77",
       "inflight" : [
         "state"
       ],
@@ -340,7 +340,7 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261225-115711-0ed5.log",
+        "file" : "20261225-121758-1a77.log",
         "linesWritten" : 17,
         "pending" : 0
       },
@@ -352,8 +352,8 @@
         "jobsHeld" : 0,
         "jobsRunning" : 0,
         "mainBlocked" : false,
-        "mainTickAgeMs" : 115.60287499427795,
-        "monoMs" : 453561597.19712502,
+        "mainTickAgeMs" : 107.57929199934006,
+        "monoMs" : 454808028.14862502,
         "queued" : [
 
         ],
@@ -466,7 +466,7 @@
       "tokensPerSecond" : 0
     },
     "localModels" : {
-      "freeBytes" : 53989330944,
+      "freeBytes" : 55513444352,
       "importing" : false,
       "models" : [
 
@@ -489,7 +489,7 @@
       },
       "coreMLFirst" : false,
       "entitled" : true,
-      "footprintMB" : 18.399999999999999,
+      "footprintMB" : 18.300000000000001,
       "llmCheckpointMB" : 0,
       "llmModelSizeMB" : 0,
       "noLLMCeilingMB" : 0,
@@ -499,9 +499,9 @@
       "components" : {
 
       },
-      "cpuPercent" : 81.40000000000002,
+      "cpuPercent" : 72.299999999999983,
       "gpuMemoryMB" : 0,
-      "memoryMB" : 18.424095153808594,
+      "memoryMB" : 18.345947265625,
       "thermal" : "Nominal"
     },
     "model" : {
@@ -523,7 +523,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 2,
+        "launches" : 9,
         "pending" : {
 
         },
@@ -631,7 +631,10 @@
       "currentTranscript" : "",
       "error" : "",
       "history" : [
-
+        {
+          "role" : "user",
+          "text" : "Tell me a long story about a robot who learns to paint with watercolours on a rainy afternoon."
+        }
       ],
       "isReady" : false,
       "lastAssistant" : "",
@@ -667,6 +670,9 @@
       "inUse" : null,
       "recoveredFromCorruption" : false,
       "rules" : [
+
+      ],
+      "topicRules" : [
 
       ]
     },
@@ -797,13 +803,13 @@
     },
     "timeline" : {
       "autoRecall" : true,
-      "nextSeq" : 1,
+      "nextSeq" : 4,
       "open" : true,
       "recall" : {
 
       },
       "saving" : true,
-      "turns" : 0,
+      "turns" : 3,
       "writeErrors" : 0
     },
     "tools" : {
@@ -814,7 +820,14 @@
       ],
       "format" : null,
       "history" : [
+        {
+          "calls" : [
 
+          ],
+          "result" : null,
+          "role" : "user",
+          "text" : "Tell me a long story about a robot who learns to paint with watercolours on a rainy afternoon."
+        }
       ],
       "lastCallText" : null,
       "lastPass" : null,
@@ -847,7 +860,7 @@
       "suppressedCount" : 0
     },
     "ui" : {
-      "backgroundCount" : 1,
+      "backgroundCount" : 4,
       "brain" : {
         "activeModel" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
         "autoCompact" : true,
@@ -857,7 +870,7 @@
 
         ],
         "fit" : {
-          "headroomMB" : 2461.1999999999998,
+          "headroomMB" : 2461,
           "needMB" : 1361.3,
           "verdict" : "fits"
         },
@@ -905,7 +918,7 @@
           "typicalP" : 1
         },
         "storage" : {
-          "free" : 53989330944,
+          "free" : 55513444352,
           "models" : 0,
           "partial" : 0
         },
@@ -921,7 +934,7 @@
         35.200000000000017,
         404.79999999999995
       ],
-      "foregroundCount" : 1,
+      "foregroundCount" : 4,
       "idleTimerDisabled" : true,
       "metricsVisible" : false,
       "orientation" : "portrait",
@@ -961,13 +974,13 @@
       ],
       "transcriptVisible" : false
     },
-    "uptime" : 0.6331859827041626,
+    "uptime" : 0.53260898590087891,
     "vision" : {
       "droppedByWarning" : false,
       "encoderBufferBytesConstant" : 16777216,
-      "footprintMB" : 18.399999999999999,
+      "footprintMB" : 18.199999999999999,
       "loaded" : false,
-      "marker" : "<__media_57f93e0320fe5f49__>",
+      "marker" : "<__media_e13560c7e57a3a92__>",
       "nCtx" : 0,
       "path" : null,
       "pendingImages" : 0
@@ -987,5 +1000,5 @@
       "speed" : 1
     }
   },
-  "startMs" : 453561530.68620801
+  "startMs" : 454807955.63887501
 }

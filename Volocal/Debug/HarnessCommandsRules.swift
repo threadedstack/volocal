@@ -19,7 +19,7 @@ enum HarnessCommandsRules {
         }
 
         // fill_window {filler?}: appends plain exchanges without the model until no kept message carries a topic-rules block; reports the window limits
-        // in force (`maxTurns`, `maxTokens`, `historyRoom`), the window start, how many exchanges it took and the bound derived from them.
+        // in force (`historyRoom`), the window start, how many exchanges it took and the bound derived from them.
         h.register("fill_window") { args in
             await pipeline.debugFillWindow(filler: (args["filler"] as? String) ?? "Plain filler talk about nothing in particular.")
         }

@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 453567481.743541,
-  "id" : "c179822503820485",
-  "launch" : "20261225-115711-0ed5",
+  "endMs" : 454813176.94199997,
+  "id" : "c17982262834406",
+  "launch" : "20261225-121758-1a77",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -118,8 +118,8 @@
         "zzz" : 0
       },
       "drift" : {
-        "x" : -0.01180729828774929,
-        "y" : -0.029653739184141159
+        "x" : 0.046833451837301254,
+        "y" : -0.029720164835453033
       },
       "extras" : {
         "angerMark" : 0,
@@ -199,8 +199,8 @@
         "eyeH" : 1,
         "eyeSpacing" : 1,
         "eyeW" : 1,
-        "gazeX" : -0.15128389000892639,
-        "gazeY" : -0.0342671237885952,
+        "gazeX" : -0.092643126845359802,
+        "gazeY" : -0.034333549439907074,
         "glow" : 0.60000002384185791,
         "hearts" : 0,
         "lidTilt" : 0,
@@ -211,7 +211,7 @@
         "pupil" : 1,
         "question" : 0,
         "sparkles" : 0,
-        "squash" : 4.593256744556129e-05,
+        "squash" : 0.010800584219396114,
         "sweat" : 0,
         "tears" : 0,
         "tintB" : 1,
@@ -227,10 +227,10 @@
 
       ],
       "saccade" : {
-        "x" : -0.13947659730911255,
-        "y" : -0.0046133846044540405
+        "x" : -0.13947658240795135,
+        "y" : -0.0046133850701153278
       },
-      "secondsToSleep" : 113.44940543174744,
+      "secondsToSleep" : 114.27644217014313,
       "settleMs" : 250,
       "sleepAfter" : 120,
       "target" : {
@@ -298,7 +298,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 2,
+        "launches" : 9,
         "pending" : {
 
         },
@@ -331,7 +331,7 @@
     },
     "launch" : {
       "config" : "Debug",
-      "id" : "20261225-115711-0ed5",
+      "id" : "20261225-121758-1a77",
       "inflight" : [
         "state"
       ],
@@ -339,7 +339,7 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261225-115711-0ed5.log",
+        "file" : "20261225-121758-1a77.log",
         "linesWritten" : 33,
         "pending" : 0
       },
@@ -351,8 +351,8 @@
         "jobsHeld" : 0,
         "jobsRunning" : 0,
         "mainBlocked" : false,
-        "mainTickAgeMs" : 21.503333985805511,
-        "monoMs" : 453567481.47925001,
+        "mainTickAgeMs" : 4.3430420160293579,
+        "monoMs" : 454813176.69337499,
         "queued" : [
 
         ],
@@ -465,7 +465,7 @@
       "tokensPerSecond" : 0
     },
     "localModels" : {
-      "freeBytes" : 53989441536,
+      "freeBytes" : 55512326144,
       "importing" : false,
       "models" : [
 
@@ -488,7 +488,7 @@
       },
       "coreMLFirst" : false,
       "entitled" : true,
-      "footprintMB" : 18.5,
+      "footprintMB" : 18.699999999999999,
       "llmCheckpointMB" : 0,
       "llmModelSizeMB" : 0,
       "noLLMCeilingMB" : 0,
@@ -498,9 +498,9 @@
       "components" : {
 
       },
-      "cpuPercent" : 5.6999999999999993,
+      "cpuPercent" : 7.6000000000000005,
       "gpuMemoryMB" : 0,
-      "memoryMB" : 18.470970153808594,
+      "memoryMB" : 18.720947265625,
       "thermal" : "Nominal"
     },
     "model" : {
@@ -522,7 +522,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 2,
+        "launches" : 9,
         "pending" : {
 
         },
@@ -630,7 +630,10 @@
       "currentTranscript" : "",
       "error" : "",
       "history" : [
-
+        {
+          "role" : "user",
+          "text" : "Tell me a long story about a robot who learns to paint with watercolours on a rainy afternoon."
+        }
       ],
       "isReady" : false,
       "lastAssistant" : "",
@@ -666,6 +669,9 @@
       "inUse" : null,
       "recoveredFromCorruption" : false,
       "rules" : [
+
+      ],
+      "topicRules" : [
 
       ]
     },
@@ -796,13 +802,13 @@
     },
     "timeline" : {
       "autoRecall" : true,
-      "nextSeq" : 1,
+      "nextSeq" : 4,
       "open" : true,
       "recall" : {
 
       },
       "saving" : true,
-      "turns" : 0,
+      "turns" : 3,
       "writeErrors" : 0
     },
     "tools" : {
@@ -813,7 +819,14 @@
       ],
       "format" : null,
       "history" : [
+        {
+          "calls" : [
 
+          ],
+          "result" : null,
+          "role" : "user",
+          "text" : "Tell me a long story about a robot who learns to paint with watercolours on a rainy afternoon."
+        }
       ],
       "lastCallText" : null,
       "lastPass" : null,
@@ -846,7 +859,7 @@
       "suppressedCount" : 0
     },
     "ui" : {
-      "backgroundCount" : 1,
+      "backgroundCount" : 4,
       "brain" : {
         "activeModel" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
         "autoCompact" : true,
@@ -856,7 +869,7 @@
 
         ],
         "fit" : {
-          "headroomMB" : 2461.1999999999998,
+          "headroomMB" : 2461,
           "needMB" : 1361.3,
           "verdict" : "fits"
         },
@@ -904,7 +917,7 @@
           "typicalP" : 1
         },
         "storage" : {
-          "free" : 53989441536,
+          "free" : 55512326144,
           "models" : 0,
           "partial" : 0
         },
@@ -920,7 +933,7 @@
         324,
         632
       ],
-      "foregroundCount" : 1,
+      "foregroundCount" : 4,
       "idleTimerDisabled" : true,
       "metricsVisible" : false,
       "orientation" : "landscape",
@@ -959,13 +972,13 @@
       ],
       "transcriptVisible" : false
     },
-    "uptime" : 6.5798389911651611,
+    "uptime" : 5.7498030662536621,
     "vision" : {
       "droppedByWarning" : false,
       "encoderBufferBytesConstant" : 16777216,
-      "footprintMB" : 18.5,
+      "footprintMB" : 18.699999999999999,
       "loaded" : false,
-      "marker" : "<__media_57f93e0320fe5f49__>",
+      "marker" : "<__media_e13560c7e57a3a92__>",
       "nCtx" : 0,
       "path" : null,
       "pendingImages" : 0
@@ -985,5 +998,5 @@
       "speed" : 1
     }
   },
-  "startMs" : 453567477.477
+  "startMs" : 454813172.93054098
 }
