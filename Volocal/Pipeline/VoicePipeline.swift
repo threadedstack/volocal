@@ -994,13 +994,39 @@ final class VoicePipeline: ObservableObject {
         return report
     }
 
+    /// The whole recall (the query's embedding, the scan of every stored vector, the gate, the term-kind search and the block) under the one
+    /// bound the user set: "Longest wait for memory" (4.7), or the model's median first-word delay while none is set. When it passes before
+    /// the recall has finished, the turn goes on without recall (the search is cancelled and its result dropped) and nothing is waited for.
+    /// With no wait set and none measured yet, no bound applies. The block's own `⌊v × w⌋` ceiling inside it is unchanged.
+    private func recallWithinWait(for query: String, newest: TimelineTurn?) async -> RecallReport? {
+        guard let wait = RecallCeiling.wait(user: recallWaitSetting(), median: recallMeasurements().delays.median) else {
+            return await recallReport(for: query, newest: newest)
+        }
+        final class Once { var done = false }
+        let once = Once()
+        return await withCheckedContinuation { (cont: CheckedContinuation<RecallReport?, Never>) in
+            let work = Task { @MainActor in
+                let report = await self.recallReport(for: query, newest: newest)
+                if !once.done { once.done = true; cont.resume(returning: report) }
+            }
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(wait))
+                if !once.done { once.done = true; work.cancel(); cont.resume(returning: nil) }
+            }
+        }
+    }
+
     /// Runs before the reply to the newest user message starts: puts the recalled lines on that message and saves
     /// them on the row of the utterance they were searched for. A message that already carries a block keeps it.
     private func recall(for row: TimelineTurn?) async {
         guard let message = conversationHistory.last, message.role == .user else { return }
         guard recallEnabled() else { lastRecall = RecallReport(skipped: "off", query: message.text, seq: row?.seq); return }
         guard message.recall == nil else { lastRecall = RecallReport(skipped: "kept", query: message.text, seq: row?.seq); return }
-        let report = await recallReport(for: message.text, newest: row)
+        guard let report = await recallWithinWait(for: message.text, newest: row) else {
+            lastRecall = RecallReport(skipped: "wait passed", query: message.text, seq: row?.seq)
+            logger.info("[recall] skipped: the longest wait for memory passed before the search finished")
+            return
+        }
         // Only the message the search was run for takes the block: a newer utterance has its own turn.
         guard !Task.isCancelled, let i = conversationHistory.indices.last, conversationHistory[i].id == message.id,
               conversationHistory[i].text == message.text else { return }

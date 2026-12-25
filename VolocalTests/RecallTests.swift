@@ -538,6 +538,29 @@ final class RecallTests: XCTestCase {
         XCTAssertEqual(rows.map { $0.meta.recall }, [nil, block])
     }
 
+    func testTheWholeRecallIsUnderTheLongestWaitAndTheTurnGoesOnWithoutItWhenItPasses() async throws {
+        let q = "When does my sibling get married?"
+        // A search that takes 600 ms against a wait of 0.1 s: the turn does not wait for it and carries no block.
+        let (p, _, _, mock) = try await pipeline(embedder: FakeEmbedder(vectors: [q: unit(0, tilt: 0.2)], delayMs: 600))
+        p.recallWaitSetting = { 0.1 }
+        let t0 = Date()
+        try await say(p, q)
+        XCTAssertLessThan(Date().timeIntervalSince(t0), 0.55, "the turn did not wait for the 600 ms search")
+        XCTAssertEqual(mock.received.last?.last?.content, q, "no block when the wait passed")
+        XCTAssertEqual(p.lastRecall?.skipped, "wait passed")
+        XCTAssertNil(p.conversationHistory[0].recall)
+        // The same search with a wait that is long enough finds the block.
+        let (p2, _, _, mock2) = try await pipeline(embedder: FakeEmbedder(vectors: [q: unit(0, tilt: 0.2)], delayMs: 150))
+        p2.recallWaitSetting = { 5 }
+        try await say(p2, q)
+        XCTAssertTrue(try XCTUnwrap(mock2.received.last?.last?.content).hasPrefix(RecallBlock.header))
+        // With no wait set and none measured, nothing bounds the recall (the block still has its own ceiling).
+        let (p3, _, _, mock3) = try await pipeline(embedder: FakeEmbedder(vectors: [q: unit(0, tilt: 0.2)], delayMs: 150))
+        p3.recallWaitSetting = { nil }
+        try await say(p3, q)
+        XCTAssertTrue(try XCTUnwrap(mock3.received.last?.last?.content).hasPrefix(RecallBlock.header))
+    }
+
     func testASearchOvertakenByTheNextUtteranceAddsNothingOfItsOwn() async throws {
         let (p, r, _, mock) = try await pipeline()
         p.recallEmbedder = FakeEmbedder(delayMs: 200)
