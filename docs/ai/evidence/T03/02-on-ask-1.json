@@ -1,45 +1,45 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 537315365.57433295,
-  "id" : "c179823013114043",
-  "launch" : "20261225-132034-9c1b",
+  "endMs" : 538816965.23341596,
+  "id" : "c179823163012206",
+  "launch" : "20261225-134534-1d6c",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 1019.3166666431352,
+    "firstTokenMs" : 1120.6582916202024,
     "history" : 8,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 811,
-      "total" : 955
+      "reused" : 951,
+      "total" : 1104
     },
     "recall" : {
       "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-07, the user said: My dog is called Biscuit and he is a three year old beagle.\n2026-12-07, you replied: Biscuit sounds adorable.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
-      "ceiling" : 16569,
+      "ceiling" : 17186,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
-      "freeCells" : 35966,
-      "gap" : 4.4039152218139197,
+      "freeCells" : 35817,
+      "gap" : 4.3980833126458387,
       "gapRows" : [
-        21
+        9
       ],
       "passed" : 1,
       "query" : "What do I call my beagle?",
-      "readSpeed" : 276.16422978855832,
+      "readSpeed" : 286.43719530306839,
       "rows" : [
-        21,
-        22
+        9,
+        10
       ],
       "rowsSearched" : 94,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 37.204249994829297,
-      "seq" : 115,
-      "spread" : 0.11764168139754007,
+      "searchMs" : 39.129124954342842,
+      "seq" : 103,
+      "spread" : 0.11748961584295892,
       "termRows" : [
-        21
+        9
       ],
       "tokens" : 91,
       "top" : [
@@ -48,12 +48,18 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 48.620041692629457,
+      "totalMs" : 51.437958260066807,
       "used" : 2,
       "waitSeconds" : 60
     },
-    "reply" : "You call your beagle Biscuit!",
-    "totalMs" : 3568.2372500887141
+    "reply" : "Your beagle is named Biscuit, and I'll keep it safe for you.",
+    "toolCalls" : [
+
+    ],
+    "toolResults" : [
+
+    ],
+    "totalMs" : 5846.5490832459182
   },
-  "startMs" : 537311796.55495799
+  "startMs" : 538811117.86783302
 }

@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 537693021.46558297,
-  "id" : "c179823051217070",
-  "launch" : "20261225-132814-9016",
+  "endMs" : 539227754.35070801,
+  "id" : "c17982320463811",
+  "launch" : "20261225-135347-ea9d",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -48,7 +48,7 @@
       "outputPeak" : 0,
       "playerTapInstalled" : true,
       "selfInterrupts" : 0,
-      "sinceRestartMs" : 18297.592043876648,
+      "sinceRestartMs" : 20144.773006439209,
       "sinceTTSStartMs" : null,
       "tailKept" : 0
     },
@@ -56,14 +56,18 @@
       "blocker" : null,
       "deliveringFrames" : false,
       "forced" : false,
-      "framesPerSec" : 0,
+      "framesPerSec" : 10,
       "framesProduced" : 0,
       "intervalMs" : 1000,
-      "mode" : "off",
+      "mode" : "onRequest",
       "permission" : "authorized",
       "position" : "front",
-      "running" : false,
-      "shouldRun" : false,
+      "running" : true,
+      "sensorSize" : [
+        640,
+        480
+      ],
+      "shouldRun" : true,
       "source" : "sensor"
     },
     "device" : {
@@ -91,7 +95,7 @@
         "dLowerLid" : 0,
         "dPupil" : 0,
         "dUpperLid" : 0,
-        "eyeH" : 1,
+        "eyeH" : 0.99999994039535522,
         "eyeSpacing" : 1,
         "eyeW" : 1,
         "gazeX" : 0,
@@ -110,7 +114,7 @@
         "sweat" : 0,
         "tears" : 0,
         "tintB" : 1,
-        "tintG" : 1,
+        "tintG" : 0.99999994039535522,
         "tintR" : 0.99999994039535522,
         "tremble" : 0,
         "upperLid" : 1.4012984643248171e-45,
@@ -118,8 +122,8 @@
         "zzz" : 1.4012984643248171e-45
       },
       "drift" : {
-        "x" : -0.049264442175626755,
-        "y" : 0.024175893515348434
+        "x" : 0.024512208998203278,
+        "y" : 0.014306499622762203
       },
       "extras" : {
         "angerMark" : 0,
@@ -196,11 +200,11 @@
         "dLowerLid" : 0,
         "dPupil" : 0,
         "dUpperLid" : 0,
-        "eyeH" : 1,
+        "eyeH" : 0.99999994039535522,
         "eyeSpacing" : 1,
         "eyeW" : 1,
-        "gazeX" : 0.073830157518386841,
-        "gazeY" : 0.02658342570066452,
+        "gazeX" : 0.0057808123528957367,
+        "gazeY" : 0.077644295990467072,
         "glow" : 0.60000002384185791,
         "hearts" : 0,
         "lidTilt" : -1.4012984643248171e-45,
@@ -211,11 +215,11 @@
         "pupil" : 1,
         "question" : 0,
         "sparkles" : 0,
-        "squash" : 0.0094539467245340347,
+        "squash" : -0.0058504096232354641,
         "sweat" : 0,
         "tears" : 0,
         "tintB" : 1,
-        "tintG" : 1,
+        "tintG" : 0.99999994039535522,
         "tintR" : 0.99999994039535522,
         "tremble" : 0,
         "upperLid" : 1.4012984643248171e-45,
@@ -227,10 +231,10 @@
 
       ],
       "saccade" : {
-        "x" : 0.12309460341930389,
-        "y" : 0.0024075331166386604
+        "x" : -0.018731396645307541,
+        "y" : 0.063337795436382294
       },
-      "secondsToSleep" : 112.83964622020721,
+      "secondsToSleep" : 112.96280324459076,
       "settleMs" : 250,
       "sleepAfter" : 120,
       "target" : {
@@ -346,7 +350,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 1295,
+        "launches" : 1305,
         "pending" : {
 
         },
@@ -376,7 +380,7 @@
     },
     "launch" : {
       "config" : "Debug",
-      "id" : "20261225-132814-9016",
+      "id" : "20261225-135347-ea9d",
       "inflight" : [
         "state"
       ],
@@ -384,8 +388,8 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261225-132814-9016.log",
-        "linesWritten" : 79,
+        "file" : "20261225-135347-ea9d.log",
+        "linesWritten" : 82,
         "pending" : 0
       },
       "offline" : false,
@@ -396,8 +400,8 @@
         "jobsHeld" : 0,
         "jobsRunning" : 0,
         "mainBlocked" : false,
-        "mainTickAgeMs" : 627.6553750038147,
-        "monoMs" : 537693021.10037506,
+        "mainTickAgeMs" : 747.85137498378754,
+        "monoMs" : 539227753.60566604,
         "queued" : [
 
         ],
@@ -416,7 +420,7 @@
         "cacheTypeK" : "f16",
         "cacheTypeV" : "f16",
         "flashAttn" : "auto",
-        "measuredResidentMB" : 458.60000000000002,
+        "measuredResidentMB" : 477.89999999999998,
         "nBatch" : 512,
         "nCtx" : 36864,
         "nGpuLayers" : 99,
@@ -451,8 +455,8 @@
       "isGenerating" : false,
       "isInactive" : false,
       "isModelLoaded" : true,
-      "lastLoadFootprintMB" : 764.70000000000005,
-      "lastLoadMs" : 964.28000926971436,
+      "lastLoadFootprintMB" : 786.10000000000002,
+      "lastLoadMs" : 1062.4779462814331,
       "lastPromptChars" : 0,
       "lastPromptHash" : "1505",
       "lastPromptTail" : "",
@@ -537,7 +541,7 @@
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=30208|ub=128|k=f16|v=f16|fa=false" : 354.19999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=31488|ub=128|k=f16|v=f16|fa=false" : 369.19999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 419.80000000000001,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=36864|ub=128|k=f16|v=f16|fa=false" : 458.60000000000002,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=36864|ub=128|k=f16|v=f16|fa=false" : 477.89999999999998,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=47872|ub=128|k=f16|v=f16|fa=false" : 608.79999999999995,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=50944|ub=128|k=f16|v=f16|fa=false" : 618.10000000000002,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=75520|ub=128|k=f16|v=f16|fa=false" : 887.79999999999995,
@@ -666,7 +670,7 @@
       "tokensPerSecond" : 0
     },
     "localModels" : {
-      "freeBytes" : 33263404413,
+      "freeBytes" : 50620934685,
       "importing" : false,
       "models" : [
         {
@@ -753,7 +757,7 @@
       "totalBytes" : 3203061600
     },
     "memory" : {
-      "availableMB" : 3312.5999999999999,
+      "availableMB" : 2618.6999999999998,
       "bootCeilingMB" : 4096,
       "bootOrder" : [
         "stt",
@@ -761,19 +765,19 @@
         "llm",
         "embedder"
       ],
-      "bootPeakMB" : 764.70000000000005,
+      "bootPeakMB" : 1498.8,
       "bootPeakPass" : true,
-      "bootPeakPctOfCeiling" : 18.699999999999999,
+      "bootPeakPctOfCeiling" : 36.600000000000001,
       "ceilingMB" : 4096,
       "components" : {
-        "embedder" : 44,
-        "llm" : 526.5,
-        "stt" : 101.09999999999999,
-        "tts" : 72
+        "embedder" : 14.699999999999999,
+        "llm" : 548.10000000000002,
+        "stt" : 106.59999999999999,
+        "tts" : 70.900000000000006
       },
       "coreMLFirst" : true,
       "entitled" : true,
-      "footprintMB" : 783.39999999999998,
+      "footprintMB" : 1477.3,
       "llmCheckpointMB" : 0,
       "llmModelSizeMB" : 1255.7,
       "noLLMCeilingMB" : 4096,
@@ -781,12 +785,12 @@
     },
     "metrics" : {
       "components" : {
-        "LLM (llama.cpp)" : 526.48567962646484,
-        "STT (Parakeet EOU)" : 101.07839965820312
+        "LLM (llama.cpp)" : 1260.7674560546875,
+        "STT (Parakeet EOU)" : 106.62532043457031
       },
-      "cpuPercent" : 20.5,
-      "gpuMemoryMB" : 1822.53125,
-      "memoryMB" : 783.36305236816406,
+      "cpuPercent" : 20.500000000000004,
+      "gpuMemoryMB" : 2449.21875,
+      "memoryMB" : 1477.1292037963867,
       "thermal" : "Serious"
     },
     "model" : {
@@ -808,7 +812,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 1295,
+        "launches" : 1305,
         "pending" : {
 
         },
@@ -979,7 +983,7 @@
         "measured" : true,
         "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
         "reserveMB" : 0,
-        "residentMB" : 44,
+        "residentMB" : 14.699999999999999,
         "sizeBytes" : 36806944,
         "state" : "ready"
       }
@@ -1001,7 +1005,7 @@
       },
       "camera" : {
         "intervalMs" : 1000,
-        "mode" : "off",
+        "mode" : "onRequest",
         "position" : "front"
       },
       "catalogRefresh" : false,
@@ -1118,7 +1122,8 @@
       "blocker" : null,
       "calls" : 0,
       "enabled" : [
-        "search_memory"
+        "search_memory",
+        "look"
       ],
       "format" : "qwen35",
       "history" : [
@@ -1129,7 +1134,7 @@
       "lastSteps" : [
 
       ],
-      "lookActive" : false,
+      "lookActive" : true,
       "registered" : [
         "search_memory",
         "echo_args",
@@ -1164,7 +1169,7 @@
 
         ],
         "fit" : {
-          "headroomMB" : 3839.3000000000002,
+          "headroomMB" : 3166.6999999999998,
           "needMB" : 1771.2,
           "verdict" : "fits"
         },
@@ -1185,7 +1190,7 @@
           {
             "active" : false,
             "bytes" : 1069306368,
-            "fit" : "fits",
+            "fit" : "tight",
             "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q8_0.gguf",
             "name" : "gemma-3-1b-it-Q8_0",
             "needMB" : 1993.0999999999999,
@@ -1238,7 +1243,7 @@
           "typicalP" : 1
         },
         "storage" : {
-          "free" : 33263404413,
+          "free" : 50620934685,
           "models" : 3203061600,
           "partial" : 0
         },
@@ -1294,15 +1299,24 @@
       ],
       "transcriptVisible" : false
     },
-    "uptime" : 18.325885057449341,
+    "uptime" : 20.157091975212097,
     "vision" : {
       "droppedByWarning" : false,
+      "encodeCount" : 0,
       "encoderBufferBytesConstant" : 16777216,
-      "footprintMB" : 783.29999999999995,
-      "loaded" : false,
-      "marker" : "<__media_4774e031dacdc263__>",
+      "firstEncodeFootprintDeltaMB" : null,
+      "footprintMB" : 1477.2,
+      "gpu" : true,
+      "lastEncodeFootprintDeltaMB" : 0,
+      "lastEncodeMs" : 0,
+      "lastEncodeTokens" : 0,
+      "loaded" : true,
+      "loadFootprintDeltaMB" : 708.20000000000005,
+      "loadMs" : 904.59394454956055,
+      "marker" : "<__media_45d0345a62a80b95__>",
+      "mrope" : true,
       "nCtx" : 36864,
-      "path" : null,
+      "path" : "\/var\/mobile\/Containers\/Data\/Application\/D358A5E3-7B0D-45D1-BA79-C97C219B12D5\/Documents\/models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/mmproj-Qwen_Qwen3.5-2B-f16.gguf",
       "pendingImages" : 0
     },
     "voice" : {
@@ -1326,5 +1340,5 @@
       "speed" : 1
     }
   },
-  "startMs" : 537692426.99533296
+  "startMs" : 539227099.50145805
 }
