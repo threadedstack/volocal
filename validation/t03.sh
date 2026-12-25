@@ -27,7 +27,7 @@ print(("PASS " if ok else "FAIL ")+sys.argv[3]); sys.exit(0 if ok else 1)
 PY
 }
 c() { local n="$1"; shift; $D cmd "$@" > "$EV/$n.json" 2>&1; }
-ASK=("What's my locker combination?" "What do I call my beagle?" "When is Dana getting married?")
+ASK=(); while IFS= read -r q; do ASK+=("$q"); done < <(python3 -I $F ask)   # one list for both paths: scripts/fixtures/recall-seed.py
 PLAIN=("Tell me a joke." "What's the capital of Australia?" "What is the speed of light?")
 BOTH="What do I call my beagle and when is Dana getting married?"
 # pass <name>: Reset chat, then plain and asking turns in turn; the prefix state after each is kept.

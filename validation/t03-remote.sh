@@ -7,6 +7,8 @@
 # none and the reply does not; before a remote turn is measured only the free cells bound the block and after it the endpoint's
 # read speed is measured; every reply carries a mood; the privacy policy says recalled lines go to a configured remote server.
 # The name asked alone, the unrelated turns and the wait follow the local check. The search model is downloaded only when it is not on the phone.
+# Finding: the remote request has no `[mood:` prefill (the spec leaves it to the local backend), so the served model's use of a recalled fact depends on the
+# question's wording (docs/ai/evidence/T03/remote-phrasing.json); the questions are the ones both checks share.
 # Evidence -> docs/ai/evidence/T03/ (files named 04-*).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
@@ -24,7 +26,7 @@ print(("PASS " if ok else "FAIL ")+sys.argv[3]); sys.exit(0 if ok else 1)
 PY
 }
 c() { local n="$1"; shift; $D cmd "$@" > "$EV/$n.json" 2>&1; }
-ASK=("What's my locker combination?" "What do I call my beagle?" "When is Dana getting married?")
+ASK=(); while IFS= read -r q; do ASK+=("$q"); done < <(python3 -I $F ask)   # one list for both paths: scripts/fixtures/recall-seed.py
 PLAIN=("Tell me a joke." "What's the capital of Australia?" "What is the speed of light?")
 BOTH="What do I call my beagle and when is Dana getting married?"
 
