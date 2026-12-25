@@ -6,16 +6,22 @@
   scripts/c01-model.py --times        prints every key with its estimated minutes
 
 A key is `<model>-<quant>` in lower case (qwen3.5-2b-q4_k_s, ...); the catalog file name is accepted too.
-Parts: `full` = the turns at the automatic size and the probe in one invocation; `probe` = mechanism and engine baselines only;
-`<key>+turns` = the turns at the automatic size only; `<default key>+override` = the default model's turns at the user-override size.
-A model whose single invocation would take more than LIMIT_MIN minutes at the pessimistic read speed READ_TPS is split into `<key>`
-(probe) and `<key>+turns`. The estimate is the step arithmetic of validation/c01.sh's header, with n from the catalog geometry and the
-fit of ContextSizing (approximate: weights, KV bytes per token, the 280 MB of other models, 73 MB of buffers, the 653 MB projector,
-and the 1,391 MB headroom against the 4,096 MB limit)."""
+Parts: mech (mechanism at a small size), full (engine baselines at the automatic size), turns (the app's own turns), override.
+`<default key>+override` = the default model's turns at the user-override size.
+The parts of a model (mech, full, turns) are grouped into the fewest invocations that each fit LIMIT_S; the first group is `<key>`, the
+others `<key>+<parts>`. The estimate uses n from the catalog geometry and the fit of ContextSizing (approximate: weights, KV bytes per
+token, the 280 MB of other models, 73 MB of buffers, the 653 MB projector and the 1,391 MB headroom against the 4,096 MB limit) and the
+speeds measured on the phone."""
 import json, os, sys
 
-READ_TPS = 280.0      # pessimistic read speed (tokens/s) for every model; the default model measures 327 to 417
-LIMIT_MIN = 8.0       # one invocation stays under this, so it is under the 10-minute cap with room
+# Speeds measured on the phone (Perf build, qwen3.5-2b-q4_k_s, docs/ai/evidence/C01): filling the window to the trigger depth (28,518
+# tokens) read at 147 tok/s on average (187 over the first 3,100, 133 deeper); a 6,090-token build read 79 tok/s in a second context and
+# 108 tok/s on the side sequence of the full unified buffer. Other models scale by parameter count (gemma-3-1b measured 285 tok/s over a
+# 32,000-token window read, as 147 x 1.88 / 1.0 predicts).
+FILL_TPS = 147.0      # tokens/s at 1.88 B parameters, averaged over a window fill
+CTX_BUILD = 79.0      # second-context build, same scale
+UNI_BUILD = 108.0     # unified side build, same scale
+LIMIT_S = 520         # one invocation stays under this: the 600 s cap with a minute of margin
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 cat = json.load(open(os.path.join(ROOT, "Volocal", "Resources", "model-catalog.json")))
@@ -32,33 +38,47 @@ def window(e):
     return min(g["contextLength"], int(room / kv / 256) * 256) if room > 0 and kv > 0 else 0
 
 
-def minutes(e, is_default):
+SETUP = 80   # seconds every invocation pays: build and identity check, settings, recordings, the forced select and read-back at the end
+
+
+def seconds(e, is_default):
     n = window(e)
-    read = n / READ_TPS / 60                         # one read of the whole window
+    scale = 1.88e9 / e["params"]
+    vf, vc, vu = FILL_TPS * scale, CTX_BUILD * scale, UNI_BUILD * scale
+    depth, build = 0.78 * n, 0.165 * n               # the trigger depth and build size measured at the default model's n
     reuse = 3 if is_default else 2
-    setup = 0.5 + 0.25 + 0.3                         # build and identity check, select, recordings
-    turns = setup + read + reuse * 0.3
-    probe = (setup + 0.1 + (1.1 if e.get("mmproj") else 0.6) + 0.2     # weights, mechanism at 2,048 cells, small checkpoints
-             + 0.8 * read + 0.1 + 2 * 0.18 * read + 0.3 + 0.4)           # fill to the trigger, copies, two builds, trials
-    return {"turns": turns, "probe": probe, "full": turns + probe - setup}
+    return {
+        "mech": 5 + (130 if e.get("mmproj") else 90),                                          # weights, mechanism at 2,048 cells (+ image)
+        "full": 5 + 10 + depth / vf + 10 + build / vc + build / vu + 45 + 15,                  # fill, ckpt copies, two builds, trials, select
+        "turns": 10 + 15 + (n - 900) / vf + reuse * 25,                                        # seed, select, the window read, reuse turns
+    }
+
+
+def groups(e, is_default):
+    """Contiguous groups of the parts mech, full, turns, fewest groups first, each within LIMIT_S (setup counted once per group)."""
+    s = seconds(e, is_default)
+    order = ["mech", "full", "turns"]
+    options = [[order], [order[:2], order[2:]], [order[:1], order[1:]], [[p] for p in order]]
+    for opt in options:
+        costs = [SETUP + sum(s[p] for p in g) for g in opt]
+        if all(c <= LIMIT_S for c in costs):
+            return [(g, c) for g, c in zip(opt, costs)]
+    return [([p], SETUP + s[p]) for p in order]
 
 
 def parts():
     out = {}
     for k, e in keys.items():
-        m = minutes(e, k == default_key)
-        if m["full"] > LIMIT_MIN:
-            out[k] = ("probe", m["probe"]); out[k + "+turns"] = ("turns", m["turns"])
-        else:
-            out[k] = ("full", m["full"])
-    out[default_key + "+override"] = ("override", 0.5 + 0.25 + 0.3 + 0.2 + 0.9)
+        for i, (g, c) in enumerate(groups(e, k == default_key)):
+            out[k if i == 0 else k + "+" + "+".join(g)] = ("+".join(g), c)
+    out[default_key + "+override"] = ("override", SETUP + 10 + 3 * 25 + 4096 / FILL_TPS)
     return out
 
 
 if len(sys.argv) < 2 or sys.argv[1] == "--list":
     print("\n".join(parts())); sys.exit(0)
 if sys.argv[1] == "--times":
-    for k, (p, t) in parts().items(): print(f"{k:34s} {p:9s} {t:4.1f} min")
+    for k, (p, t) in parts().items(): print(f"{k:34s} {p:16s} {t:4.0f} s")
     sys.exit(0)
 k = sys.argv[1].lower()
 if k not in parts():

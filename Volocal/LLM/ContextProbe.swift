@@ -280,8 +280,9 @@ final class ProbeContext {
         return (nPast, Double(DispatchTime.now().uptimeNanoseconds - t0) / 1e6, imageMs)
     }
 
-    /// Greedy continuation of `seq` from position `pos` (the sequence's last read token carries the logits).
-    func generate(seq: Int32, from pos: Int, maxTokens: Int) throws -> ProbeGeneration {
+    /// Greedy continuation of `seq` from position `pos` (the sequence's last read token carries the logits). With `stopAtEOG` false the
+    /// end-of-generation token does not stop it, so a speed measurement always decodes `maxTokens` tokens.
+    func generate(seq: Int32, from pos: Int, maxTokens: Int, stopAtEOG: Bool = true) throws -> ProbeGeneration {
         let chain = llama_sampler_chain_init(llama_sampler_chain_default_params())!
         llama_sampler_chain_add(chain, llama_sampler_init_greedy())
         defer { llama_sampler_free(chain) }
@@ -292,7 +293,7 @@ final class ProbeContext {
         while g.tokens.count < maxTokens {
             let t = llama_sampler_sample(chain, ctx, -1)
             if g.tokens.isEmpty { tFirst = DispatchTime.now().uptimeNanoseconds; g.firstTokenMs = Double(tFirst - t0) / 1e6 }
-            if owner.isEOG(t) { break }
+            if stopAtEOG, owner.isEOG(t) { break }
             g.tokens.append(t)
             if g.tokens.count >= maxTokens { break }
             batch.n_tokens = 1

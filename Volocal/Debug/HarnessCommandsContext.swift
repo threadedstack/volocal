@@ -166,7 +166,8 @@ enum HarnessCommandsContext {
                 var v: [String: Any] = [:]
                 section("vision", &v) {
                     guard let projector = vision else { throw HarnessError("the projector of this model is not on the phone") }
-                    return try runVision(pm, mmproj: projector, seg: seg, nCtx: nCtx, gen: gen)
+                    // The prompt with an image (a 512 px image is a few hundred cells) sits beside the conversation in a shared buffer: twice the cells.
+                    return try runVision(pm, mmproj: projector, seg: seg, nCtx: nCtx * 2, gen: gen)
                 }
                 o["vision"] = v["vision"]
             } else {
@@ -509,10 +510,16 @@ enum HarnessCommandsContext {
         try requireIsolatedMic(pipeline)
         let m = try resolveModel(args)
         let llm = pipeline.llmManager.local
-        guard llm.isModelLoaded, let loaded = llm.loadReport, let live = llm.context, (ModelRegistry.llmModelPath.map { ($0 as NSString).lastPathComponent } ?? "") == m.file else {
-            throw HarnessError("ctx_matrix probe: select \(m.file) in the app first (select_model)")
+        let doMechanism = (args["mechanism"] as? Bool) ?? true, doEngine = (args["engine"] as? Bool) ?? true
+        // The engine part needs the model loaded in the app at its automatic size (the loaded size is what is measured); the app's
+        // loaded file is `loadedModelID` (`ModelRegistry.llmModelPath` is always the default model's file).
+        let loadedFile = pipeline.llmManager.loadedModelID.map { ($0 as NSString).lastPathComponent }
+        if doEngine, !(llm.isModelLoaded && loadedFile == m.file) {
+            throw HarnessError("ctx_matrix probe: select \(m.file) in the app first (select_model); the app has \(loadedFile ?? "no model") loaded")
         }
-        let nCtx = loaded.nCtx
+        let loaded = llm.loadReport
+        let live = llm.context
+        let nCtx = loaded?.nCtx ?? 0
         let small = (args["nCtx"] as? Int) ?? 4096
         let gen = (args["reply"] as? Int) ?? 32
         let audio = args["audio"] as? String
@@ -520,19 +527,22 @@ enum HarnessCommandsContext {
         var base = llm.contextParams
         base.nCtx = nCtx
         let mechBase = SettingsStore.shared.ctxByModelID[m.file] ?? ContextInitParams()
-        let sysTokens = live.tokenCountNow(llm.persona + llm.protectedSuffix)
+        let sysTokens = live?.tokenCountNow(llm.persona + llm.protectedSuffix) ?? 0
         let reply = llm.maxTokens
         // The checkpoints the app holds at this depth are already inside the headroom (the fit check counts them as resident).
-        let allowance = UInt64(await live.checkpointBytes)
+        let allowance = UInt64(await live?.checkpointBytes ?? 0)
         // The recogniser runs and its final transcripts are dropped: no turn starts, nothing reaches the history or the timeline.
         pipeline.debugDropFinals = true
         defer { pipeline.debugDropFinals = false }
         // The target is not loaded again afterwards: the next step of the script selects what it needs.
         return try await HarnessCommandsSampling.withActiveModelParked(pipeline: pipeline, reload: false) {
             let pm = try ProbeModel(path: m.path)
-            let mech = try await mechanismBody(pm, meta: meta, m: m, nCtx: small, gen: 24, base: mechBase)
-            let eng = try await engineBody(pipeline, pm: pm, meta: meta, path: m.path, nCtx: nCtx, small: small, gen: gen, audio: audio, base: base, sysTokens: sysTokens, reply: reply, allowance: allowance)
-            return ["mechanism": mech, "engine": eng] as [String: Any]
+            var out: [String: Any] = [:]
+            if doMechanism { out["mechanism"] = try await mechanismBody(pm, meta: meta, m: m, nCtx: small, gen: 24, base: mechBase) }
+            if doEngine {
+                out["engine"] = try await engineBody(pipeline, pm: pm, meta: meta, path: m.path, nCtx: nCtx, small: small, gen: gen, audio: audio, base: base, sysTokens: sysTokens, reply: reply, allowance: allowance)
+            }
+            return out
         }
     }
 
@@ -548,7 +558,7 @@ enum HarnessCommandsContext {
             let box = UncheckedBox((pm, seg))
             let fp0 = MemoryBudget.footprint()
             var out: [String: Any] = ["model": (path as NSString).lastPathComponent, "arch": meta.arch, "nCtx": nCtx, "smallCtx": small,
-                                      "build": HarnessCommandsSampling.buildConfig, "contextParams": base.json, "systemTokens": sysTokens, "replyReserve": reply,
+                                      "build": HarnessCommandsSampling.buildConfig, "recurrent": pm.isRecurrent, "contextParams": base.json, "systemTokens": sysTokens, "replyReserve": reply,
                                       "footprintParkedMB": MemoryBudget.mb(fp0), "weightsMB": MemoryBudget.mb(pm.weightsBytes)]
             for g in [sttRequest, sttStarted, sttEnded] { g.clear() }
             // Copy and restore time of the four checkpoint kinds at the small size, where the buffers surely fit.
@@ -694,7 +704,7 @@ enum HarnessCommandsContext {
         o["footprintFullSingleMB"] = MemoryBudget.mb(MemoryBudget.footprint())
         o["footprintFullSingleOverParkedMB"] = MemoryBudget.mb(MemoryBudget.footprint() > fp0 ? MemoryBudget.footprint() - fp0 : 0)
         let rq = try c.read(seg.query, seq: 0, from: pos)
-        let g = try c.generate(seq: 0, from: pos + seg.query.count, maxTokens: gen)
+        let g = try c.generate(seq: 0, from: pos + seg.query.count, maxTokens: gen, stopAtEOG: false)
         o["turnAtFullWindow"] = ["tokensRead": seg.query.count, "readMs": rounded(rq.ms), "firstTokenMs": rounded(rq.ms + g.firstTokenMs),
                                  "replyTokensPerSecond": rounded(g.decodeTokensPerSecond)]
         // Mechanism 3 at full size: a second context sized to the build, building beside the full sequence 0.
@@ -736,7 +746,7 @@ enum HarnessCommandsContext {
                                "footprintMB": MemoryBudget.mb(fpBuild), "growthOverFullUnifiedMB": MemoryBudget.mb(fpBuild > fpFull ? fpBuild - fpFull : 0),
                                "sidePositionMax": uni.seqPosMax(1), "mainPositionMax": uni.seqPosMax(0), "growthOverParkedMB": MemoryBudget.mb(fpBuild > fp0 ? fpBuild - fp0 : 0)]
         let rq = try uni.read(seg.query, seq: 0, from: depth)
-        let g = try uni.generate(seq: 0, from: depth + seg.query.count, maxTokens: gen)
+        let g = try uni.generate(seq: 0, from: depth + seg.query.count, maxTokens: gen, stopAtEOG: false)
         o["turnAtFullWindowUnified"] = ["tokensRead": seg.query.count, "readMs": rounded(rq.ms), "firstTokenMs": rounded(rq.ms + g.firstTokenMs),
                                         "replyTokensPerSecond": rounded(g.decodeTokensPerSecond)]
         // Stop latency: the flag is set partway through a chunk of the side build; the read returns at the chunk boundary.
@@ -755,7 +765,7 @@ enum HarnessCommandsContext {
             return (r.stopped && stop.setTime > 0 ? Double(back &- stop.setTime) / 1e6 : nil, [start, end])
         }
         var alone: [Double] = []
-        for i in 0..<6 { if let l = try trial(i).latency { alone.append(l) } }
+        for i in 0..<4 { if let l = try trial(i).latency { alone.append(l) } }
         o["stopAlone"] = ProbeStats.summary(alone).merging(["chunkTokens": uni.chunk, "chunkMs": rounded(rb.maxChunkMs)]) { $1 }
         if withSTT {
             sttRequest.set()
@@ -793,7 +803,9 @@ enum HarnessCommandsContext {
         // size so the prompt fitter's own cut is the only limit. Put back, with the chat reset, on every path out.
         let savedWindow = llm.historyWindow
         pipeline.debugDropFinals = false
-        defer { llm.historyWindow = savedWindow; pipeline.resetChat() }
+        // Main's cap on the live history (80 entries) would cut the window after the first turn: lifted while the window is held full.
+        pipeline.debugHistoryEntryLimit = Int.max
+        defer { llm.historyWindow = savedWindow; pipeline.debugHistoryEntryLimit = nil; pipeline.resetChat() }
         llm.historyWindow.maxTurns = n
         llm.historyWindow.maxTokens = n
         // Fill the history to what the window holds beside the persona, the reply reserve and one exchange for each turn measured.

@@ -70,6 +70,8 @@ final class VoicePipeline: ObservableObject {
     var debugTurnsBegun: Int { tracker.turnsBegun }
     /// C01 harness: the recogniser runs and its final transcripts are dropped (no turn, nothing in the history or the timeline).
     var debugDropFinals = false
+    /// C01 harness: the live history cap while a baseline holds the window full (main caps it at `maxHistoryEntries`); nil = main's cap.
+    var debugHistoryEntryLimit: Int?
     private(set) var debugDroppedFinals: [String] = []
     #endif
     private var cancellables = Set<AnyCancellable>()
@@ -1281,6 +1283,10 @@ final class VoicePipeline: ObservableObject {
     /// Trim conversation history to prevent context overflow.
     /// Keeps the most recent exchanges within maxHistoryEntries.
     private func trimHistory() {
+        #if DEBUG
+        conversationHistory.trimEntries(limit: debugHistoryEntryLimit ?? maxHistoryEntries)
+        #else
         conversationHistory.trimEntries(limit: maxHistoryEntries)
+        #endif
     }
 }
