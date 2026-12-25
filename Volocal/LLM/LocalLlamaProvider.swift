@@ -867,6 +867,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// (first load, reload, another model file) starts with none, so its first recording replaces what an earlier load stored.
     private var settledThisLoad: [String: Int64] = [:]
     var settledDefaults: UserDefaults = .standard
+    /// What each recording observed and what was kept (at most 16, oldest first): harness evidence.
+    private(set) var settledLog: [[String: Any]] = []
 
     /// After a completed turn: what the process holds beyond the plan and its checkpoints, for the current state (`SettledExtra`). Read once the
     /// footprint has settled (`MemoryBudget.settledFootprint`: the buffers of the turn and of the speech are let go within seconds of its end, so
@@ -887,6 +889,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     func settle(_ extra: Int64, key: String) {
         let kept = SettledExtra.merged(previous: settledThisLoad[key], observed: extra)
         settledThisLoad[key] = kept
+        settledLog.append(["key": key, "observedMB": Double(extra) / 1_048_576, "keptMB": Double(kept) / 1_048_576])
+        if settledLog.count > 16 { settledLog.removeFirst() }
         SettledExtra.record(kept, key: key, defaults: settledDefaults)
         logger.info("[mem] settled extra_mb=\(Double(kept) / 1_048_576) observed_mb=\(Double(extra) / 1_048_576) key=\(key)")
     }
