@@ -572,7 +572,8 @@ proves recall and the mood tag at the loaded size.
   *auto*: until C01 merges, the median first-word delay of the model's own normal turns (turns that carried no recall block and no
   topic rule, so the wait does not feed on itself; per endpoint on the remote path), and only the free cells bound a block until one
   exists; C01 adds the model's baseline first-word delay from its calibration file (gaps row T03.2); Q01 later replaces it by the value it
-  derives (4.14). The user's value wins. The setting is read by recall (4.10), the memory tool (4.11) and the topic rules
+  derives (4.14); T03's iPhone runs give Q01 this input: the automatic wait gave 0.372 to 0.478 s and a bound of 94 to 107 tokens,
+  against about 96 tokens for a block holding one ordinary saved exchange (`docs/ai/evidence/T03/02-exact-on.json`). The user's value wins. The setting is read by recall (4.10), the memory tool (4.11) and the topic rules
   (4.13).
 - **Rules** (item 13): the list of rules, 4.13.
 - **Summarise history every:** 2 weeks / 1 month (default 2 weeks).
