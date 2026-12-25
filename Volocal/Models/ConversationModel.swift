@@ -101,7 +101,8 @@ extension Array where Element == ConversationMessage {
                                         timestamp: row?.ts ?? Date(), seq: row?.seq, recall: row?.meta.recall)
             m.frameCount = Swift.min(frameCount, images.count)
             // A saved picture restores as the collapsed-image text, which the stored count did not include.
-            if row?.meta.image != true { m.tokens = row?.meta.tokens; m.tokenizer = row?.meta.tokenizer }
+            // A recalled message restores without it: the stored count is of the words alone, the prompt text has the block in front.
+            if row?.meta.image != true, row?.meta.recall == nil { m.tokens = row?.meta.tokens; m.tokenizer = row?.meta.tokenizer }
             append(m)
         }
     }

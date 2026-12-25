@@ -1063,6 +1063,9 @@ final class VoicePipeline: ObservableObject {
         lastRecall = report
         guard let block = report.block else { return }
         conversationHistory[i].recall = block.text
+        // The count made when the message was accepted is of the words alone: what the model reads now has the block in front, and the provider
+        // counts that once (`keepCounts` stores it against the prompt text).
+        conversationHistory[i].tokens = nil; conversationHistory[i].tokenizer = nil
         if let row { timeline?.attachRecall(block.text, to: row) }
         logger.info("[recall] rows=\(block.rows.count) tokens=\(block.tokens) searched=\(report.rowsSearched) gap=\(report.gap.map { String(format: "%.2f", $0) } ?? "none") ms=\(Int(report.totalMs))")
     }

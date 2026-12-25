@@ -35,6 +35,7 @@ PY
 # Automatic recall is off for the run: the checks here are about the rules, and a recalled earlier reply that followed a rule would put the rule's word
 # in the prompt on its own. The setting is read first and put back.
 ORIGRECALL=$(python3 -I -c "import json; d=json.load(open('$EV/00-orig.json')); print(str(d.get('result',d)['settings']['memory']['autoRecall']).lower())")
+[ -n "$ORIGRECALL" ] || { echo "FAIL could not read memory.autoRecall before changing it"; exit 1; }
 ORIGMIC=false   # the app was just deployed: it starts with the microphone not isolated
 restore() {
   scripts/device.sh cmd rules_state '{"op":"clear"}' > "$EV/exit-clear.json" 2>&1

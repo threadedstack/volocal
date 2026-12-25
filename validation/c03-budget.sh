@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# covers: validation/c03-prompt-baseline.json Volocal/LLM/ContextBudget.swift Volocal/LLM/ContextBudgetReader.swift Volocal/LLM/RemoteUsage.swift Volocal/LLM/PromptAssembly.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LLMBackend.swift Volocal/LLM/ChatTemplates.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Settings/BrainSettingsModel.swift Volocal/Settings/BrainSettingsView.swift Volocal/Debug/HarnessCommandsBudget.swift Volocal/Debug/HarnessCommandsRules.swift Volocal/Persona
+# covers: validation/c03-prompt-baseline.json VolocalTests/Resources/memory-tool-section.txt Volocal/LLM/ContextBudget.swift Volocal/LLM/ContextBudgetReader.swift Volocal/LLM/RemoteUsage.swift Volocal/LLM/PromptAssembly.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LLMBackend.swift Volocal/LLM/ChatTemplates.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Settings/BrainSettingsModel.swift Volocal/Settings/BrainSettingsView.swift Volocal/Debug/HarnessCommandsBudget.swift Volocal/Debug/HarnessCommandsRules.swift Volocal/Persona
 # serial-audio
 # C03 part 1 on-device check. The prompts the model reads are unchanged: a short seeded conversation (two exchanges and one fixed question,
 # nothing for the fitter to cut) and a tool-bearing prompt; each rendered prompt's sha256 and length equal the baseline produced by the same steps on
@@ -8,8 +8,7 @@
 # the section itself must offer `search_memory` and nothing else. The fitter is proven separately: a seeded conversation that fills the window AND makes
 # it drop turns (a user override of 1024 tokens and a reply setting that leaves room for the persona, the tool section and a few turns; the camera is
 # off, so the turn is one pass with no call and no result). Main's figure for the old fitter case (640-token reply, no tool section) is kept in the baseline
-# file as `_before_t04_full-override` (not compared: no tool section was on offer when it was made). Automatic recall is off for the run (a recalled
-# message carries no stored count by design, which is not what this check measures) and put back. Also: `budget_state` equals the arithmetic
+# file as `_before_t04_full-override` (not compared: no tool section was on offer when it was made). Also: `budget_state` equals the arithmetic
 # H = n - sys - rul - tools - mem - rec - R - T at both sizes; every turn's rows carry meta.tokens and a turn tokenises no text the window
 # already holds; the Brain tab's line shows the terms; the remote window follows the user's value and then the local n.
 #   validation/c03-budget.sh baseline <main-checkout> <out.json>
@@ -83,7 +82,7 @@ ORIGTOK=$(python3 -I -c "import json; d=json.load(open('$EV/00-tok0.json')); pri
 [ -n "$ORIGTOK" ] || { echo "FAIL could not read the reply setting before changing it"; exit 1; }
 # The user's own custom rules would add to every prompt compared with main's: they are set aside for the run (the rule store is emptied)
 # and put back, in order and as they were switched, on every exit. Baseline mode drives main's build, which has no rules.
-RULESCHANGED=0; PREFILLCHANGED=0; RECALLCHANGED=0; RECALL=""
+RULESCHANGED=0; PREFILLCHANGED=0
 CAMMODE=""; CAMCHANGED=0; TOKCHANGED=1; PREFILL=""
 # On every exit path (a failed step, a signal, the end) the settings this run changed go back to what they were.
 restore() {
@@ -97,7 +96,6 @@ for x in r["rules"]: print(json.dumps({"op":"add","id":x["id"],"text":x["text"],
 PY
   fi
   [ "$PREFILLCHANGED" = 1 ] && [ -n "$PREFILL" ] && d cmd set_setting "{\"key\":\"debug.moodPrefill\",\"value\":$PREFILL}" > "$EV/exit-prefill.json" 2>&1
-  [ "$RECALLCHANGED" = 1 ] && [ -n "$RECALL" ] && d cmd set_setting "{\"key\":\"memory.autoRecall\",\"value\":$RECALL}" > "$EV/exit-recall.json" 2>&1
   [ "$TOKCHANGED" = 1 ] && d cmd llm_config "{\"maxTokens\":$ORIGTOK}" > "$EV/exit-tokens.json" 2>&1
   return 0
 }
@@ -115,12 +113,6 @@ PREFILL=$(python3 -I -c "import json; d=json.load(open('$EV/00-st.json')); print
 [ -n "$PREFILL" ] || { echo "FAIL could not read debug.moodPrefill before changing it"; exit 1; }
 PREFILLCHANGED=1
 c 00-prefill-off set_setting '{"key":"debug.moodPrefill","value":false}'
-if [ $MODE = check ]; then
-  RECALL=$(python3 -I -c "import json; d=json.load(open('$EV/00-st.json')); print(str(d.get('result',d)['settings']['memory']['autoRecall']).lower())" 2>/dev/null)
-  [ -n "$RECALL" ] || { echo "FAIL could not read memory.autoRecall before changing it"; exit 1; }
-  RECALLCHANGED=1
-  c 00-recall-off set_setting '{"key":"memory.autoRecall","value":false}'
-fi
 c 00-llm llm_config '{"maxTokens":48}'
 c 00-open open_settings '{"tab":"brain"}'
 ARITH='r["H"]==max(0,r["n"]-r["sys"]-r["rul"]-r["tools"]-r["mem"]-r["rec"]-r["R"]-r["T"]) and r["free"]==r["H"]-r["h"]'
@@ -197,6 +189,10 @@ d=json.load(open(sys.argv[3])); short=(d.get("result",d)).get("lastPrompt") or d
 head="<|im_start|>system\n"; end="</IMPORTANT>\n\n"
 assert short.startswith(head+"# Tools"), "the short prompt does not start with the tool section"
 cut=short.index(end)+len(end)
+section=short[len(head):cut-2]   # through </IMPORTANT>, without the blank line after it
+golden=open("VolocalTests/Resources/memory-tool-section.txt").read()
+print(("PASS " if section==golden else "FAIL ")+"the memory tool's section on the phone is the pinned one (VolocalTests/Resources/memory-tool-section.txt)")
+ok&=section==golden
 bare=head+short[cut:]
 n["short"]={"sha256":hashlib.sha256(bare.encode()).hexdigest(),"chars":len(bare)}
 for k in sorted(k for k in b if not k.startswith("_")):

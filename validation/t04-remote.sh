@@ -32,7 +32,8 @@ sset() { local n="$1"; c "$n" set_setting "$2"; python3 -I -c 'import json,sys; 
 relaunch() { $D terminate > /dev/null; $D launch > "$EV/remote-$1-launch.log" 2>&1; c "$1-ready" wait_ready '{"timeout":240}' 260; c "$1-isolate" mic_isolate '{"on":true}'; }
 
 # What this script changes is put back on exit.
-MODE=$($D cmd get_settings '{}' 2>/dev/null | python3 -I -c 'import json,sys; d=json.load(sys.stdin); print(d["result"]["llm"]["mode"])' 2>/dev/null || echo localOnly)
+MODE=$($D cmd get_settings '{}' 2>/dev/null | python3 -I -c 'import json,sys; d=json.load(sys.stdin); print(d["result"]["llm"]["mode"])' 2>/dev/null)
+[ -n "$MODE" ] || { echo "FAIL could not read the LLM mode before changing it"; exit 1; }
 restore() {
   sset 99-recall '{"key":"memory.autoRecall","value":true}'
   sset 99-wait '{"key":"memory.longestWaitSeconds","value":"auto"}'

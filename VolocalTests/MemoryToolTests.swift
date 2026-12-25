@@ -600,4 +600,12 @@ final class MemoryToolTests: XCTestCase {
         XCTAssertEqual(rows.last?.role, .tool)
         XCTAssertEqual(rows.last?.meta.tool?.call.name, "search_memory")
     }
+
+    /// The section of the prompt that offers the memory tool, pinned: the file is what `validation/c03-budget.sh` compares the phone's rendered section with.
+    func testTheMemoryToolSectionIsPinned() throws {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Resources/memory-tool-section.txt")
+        let golden = try String(contentsOf: file, encoding: .utf8)
+        let p = VoicePipeline()
+        XCTAssertEqual(Qwen35ToolFormat().systemBlock([p.memoryTool.spec]), golden)
+    }
 }
