@@ -179,6 +179,9 @@ BOTH = "What do I call my beagle and when is Dana getting married?"
 def smallwait(one_path, big_path):
     """The wait that fits one exchange but not both: the middle between their measured block sizes, at the measured read speed."""
     one, big = load(one_path), load(big_path)
+    if big["tokens"] <= one["tokens"]:
+        print(f"no wait fits between one exchange ({one['tokens']} tokens) and both ({big['tokens']} tokens): the two blocks are the same size", file=sys.stderr)
+        sys.exit(1)
     print(round((one["tokens"] + big["tokens"]) / 2 / big["readSpeed"], 3))
 
 def timebound(ev, name="05"):
@@ -197,10 +200,10 @@ def remote(ev):
     for i, (q, fact) in enumerate(ASK):
         t, s = load(f"{ev}/04-ask-{i}.json"), load(f"{ev}/04-state.json")
         rec = t["recall"]
-        check(t["backend"] == "remote" and s["llm"]["remote"]["outcome"] == "ok" and s["llm"]["sampling"]["temperature"] == 0 and fact in t["reply"].lower() and rec["used"] > 0,
-              f"Mac server, recall on, \"{q}\": the reply holds \"{fact}\"")
-    body = load(f"{ev}/04-body.json")["body"]
-    check("[Facts you remember about the user from earlier conversations" in body and "[End of memory]" in body, "the request sent to the Mac server carries the recall block")
+        check(t["backend"] == "remote" and s["llm"]["remote"]["outcome"] == "ok" and s["llm"]["sampling"]["temperature"] == 0 and rec["used"] > 0, f"Mac server, recall on, \"{q}\": answered by the server, with a block")
+        msgs = json.loads(load(f"{ev}/04-body-{i}.json")["body"])["messages"]
+        check(any(m["role"] == "user" and m["content"] == rec["block"] + "\n" + q for m in msgs), f"Mac server, recall on, \"{q}\": the request's user message is the block RecallBlock rendered for those hits, then the question")
+        check(fact in t["reply"].lower(), f"Mac server, recall on, \"{q}\": the reply holds \"{fact}\"")
     off = load(f"{ev}/04-off-ask-0.json")
     check(ASK[0][1] not in off["reply"].lower(), f"Mac server, recall off, \"{ASK[0][0]}\": the reply does not hold \"{ASK[0][1]}\"")
     off_body = load(f"{ev}/04-off-body.json")["body"]
@@ -233,6 +236,7 @@ if __name__ == "__main__":
     if cmd == "seed":
         print(json.dumps({"turns": [{"role": "user" if i % 2 == 0 else "assistant", "text": t, "daysAgo": 20 - i * 0.2} for i, t in enumerate(rows92())]}))
     elif cmd == "probes": print(json.dumps({"texts": [q["text"] for q in fixture()["queries"]], "survey": 5}))
+    elif cmd == "ask": print("\n".join(q for q, _ in ASK))
     elif cmd == "dumpargs": print(json.dumps(committed_args()))
     elif cmd == "drift": drift(sys.argv[2], sys.argv[3])
     elif cmd == "hubcost": hubcost(sys.argv[2], sys.argv[3])

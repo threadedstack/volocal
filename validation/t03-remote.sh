@@ -3,10 +3,13 @@
 # covers: Volocal/Debug/HarnessCommands.swift Volocal/Debug/HarnessCommandsSearch.swift Volocal/Debug/HarnessCommandsTimeline.swift Volocal/App/SettingsStore.swift scripts/fixtures/recall-seed.py docs/privacy-policy.html
 # serial-audio
 # T03 on-device validation (automatic recall, the remote path): the saved facts are outside the live window; with the Mac server
-# answering, the request it receives carries the recall block and each reply holds the fact; with recall off the request carries
+# answering, the request it receives carries the recall block, exactly as RecallBlock rendered it for those hits, in front of the question, and each
+# reply holds the fact; with recall off the request carries
 # none and the reply does not; before a remote turn is measured only the free cells bound the block and after it the endpoint's
 # read speed is measured; every reply carries a mood; the privacy policy says recalled lines go to a configured remote server.
 # The name asked alone, the unrelated turns and the wait follow the local check. The search model is downloaded only when it is not on the phone.
+# The remote request has no `[mood:` prefill (the spec leaves it to the local backend); the block's "Answer the question below from these facts" line is what
+# makes the served model use it (docs/ai/evidence/T03/remote-phrasing.json, wording-results.json).
 # Evidence -> docs/ai/evidence/T03/ (files named 04-*).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
@@ -24,7 +27,7 @@ print(("PASS " if ok else "FAIL ")+sys.argv[3]); sys.exit(0 if ok else 1)
 PY
 }
 c() { local n="$1"; shift; $D cmd "$@" > "$EV/$n.json" 2>&1; }
-ASK=("What's my locker combination?" "What do I call my beagle?" "When is Dana getting married?")
+ASK=(); while IFS= read -r q; do ASK+=("$q"); done < <(python3 -I $F ask)   # one list for both paths: scripts/fixtures/recall-seed.py
 PLAIN=("Tell me a joke." "What's the capital of Australia?" "What is the speed of light?")
 BOTH="What do I call my beagle and when is Dana getting married?"
 
@@ -67,7 +70,7 @@ ck "$EV/04-notes.json" 'r["notes"]==0 and r["summaries"]==0 and r["facts"]==0' "
 c 04-remote set_remote "{\"baseURL\":\"$BASE/v1\",\"modelName\":\"local\"}"
 c 04-mode set_llm_mode '{"mode":"remoteOnly"}'
 c 04-reset reset_chat '{}'
-for i in 0 1 2; do c "04-ask-$i" timeline_turn "{\"text\":\"${ASK[$i]}\"}" 90; done
+for i in 0 1 2; do c "04-ask-$i" timeline_turn "{\"text\":\"${ASK[$i]}\"}" 90; c "04-body-$i" last_remote_body '{}'; done
 c 04-body last_remote_body '{}'
 c 04-state state
 c 04-rows timeline_rows '{"last":6}'
