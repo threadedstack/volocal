@@ -762,9 +762,9 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   | Positives | 37 | 44 / 43 / 42 | 37 / 35 / 33 | 42 / 35 / 32 |
 
   The term-kind rule alone accepts 22 of 61 positives, 0 unrelated and 1 of the 22 relabelled queries at every configuration.
-  **Margins at the shipped cut** (lowest accepted positive's gap minus the cut, then the cut minus the highest unrelated gap at the committed vectors):
-  base 92 0.047 / 0.361; household 400 0.075 / 0.460; household 4000 0.088 / 0.248; household 40000 0.012 / 0.214; topics 400 0.028 / 0.450; topics 4000 0.149 / 0.026; topics 40000 0.042 / 0.400; mixed 400 0.025 / 0.857; mixed 4000 0.026 / 0.794; mixed 40000 0.180 / 0.964. The smallest positive-side margin is 0.012 (household 40000); the smallest unrelated-side margin is 0.026, and the cut's half margin
-  under the measured noise is 0.0011. **Figures at base 92 and at mixed 4,000 rows** (the two configurations the shipped rule's detail is measured for), strict
+  **Margins at the shipped cut** (lowest accepted positive's gap minus the cut, then the cut minus the highest unrelated gap), two measurements.
+  *At the committed vectors* (`marginAtShippedCutAtTheCommittedVectors`): base 92 0.047 / 0.361; household 400 0.075 / 0.460; household 4000 0.088 / 0.248; household 40000 0.012 / 0.214; topics 400 0.028 / 0.450; topics 4000 0.149 / 0.026; topics 40000 0.042 / 0.400; mixed 400 0.025 / 0.857; mixed 4000 0.026 / 0.794; mixed 40000 0.180 / 0.964. *Under the measured noise* (`marginAtShippedCutUnderNoise`, 5 trials per configuration): base 92 0.0166 / 0.3219; household 400 0.0201 / 0.4266; household 4000 0.0490 / 0.1844; household 40000 0.0024 / 0.1941; topics 400 0.0086 / 0.3920; topics 4000 0.0074 / 0.0011; topics 40000 0.0185 / 0.3600; mixed 400 0.0319 / 0.8350; mixed 4000 0.0090 / 0.7569; mixed 40000 0.0074 / 0.9491. The tightest is
+  topics 4000 under noise: the highest unrelated gap 3.1539 against the cut 3.1550 (margin 0.0011, the cut's half margin 0.0011); the smallest positive-side margin under noise is 0.0024 (household 40000). **Figures at base 92 and at mixed 4,000 rows** (the two configurations the shipped rule's detail is measured for), strict
   original labels beside the headline:
 
   | | Base 92 | Mixed 4,000 |
@@ -778,12 +778,12 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   | Positives found | 37/61 | 35/61 |
   | Unrelated accepted (headline, relabelled set) | 0/59 | 0/59 |
   | Held-out over 30 random half splits, cut refitted at the zero-only cut: positives found, unrelated accepted | 74.5%, 3.8% | 66.3%, 3.3% |
-  | Held-out, the cut taken as the midpoint on the fitting half (`heldOutMidpointCut`): positives found, unrelated accepted | 72.7%, 4.0% | 68.9%, 5.2% |
+  | Held-out with the shipped derivation re-fitted on each fitting half (`heldOutShippedDerivation`, 30 splits, the test half counted at the committed noiseless vectors): positives found, unrelated accepted | 63%, 0.3% | 57%, 0.0% |
   | Relabelled queries that pass | 2/22 | 4/22 |
   | Strict original labels (91 unrelated): accepted at the shipped cut | 2/91 | 4/91 |
   | Strict labels: at the refit cut (3.7399 / 3.878) positives and unrelated accepted | 28 and 1 | 30 and 1 |
 
-  The held-out leakage is plain: on unseen splits about 4 to 5 in a hundred unrelated queries are accepted with the shipped cut. **Phone against Mac** (`phoneVsMacDrift`, 152 queries at the 92 calibration rows). The vectors: the smallest cosine between the Mac's and the phone's
+  The held-out leakage, plainly: re-fitting the zero-only cut on half of the unrelated queries accepts about 3 to 4 in a hundred of the other half; re-fitting the shipped derivation accepts 0.3% at 92 rows and 0.0% at 4,000, at the price of finding 63% and 57% of the positives. **Phone against Mac** (`phoneVsMacDrift`, 152 queries at the 92 calibration rows). The vectors: the smallest cosine between the Mac's and the phone's
   vector of the same text is 0.99977 (mean 0.99989); the difference has norm at most 0.0215 (mean 0.0149) and an rms of
   0.00076 per component. The decisions: **no decision differs between the Mac's vectors and the phone's** (0 of 152 flip), and the
   nearest query to the cut on the phone's vectors is **0.0472** from it; the full table by distance to the cut is in `calibration.json`.
@@ -794,7 +794,7 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   With the filler alone perturbed (an independent draw, 5 trials, 760 decisions per size, 6,840 in all): topics 4000: unrelated accepted 1; mixed 4000: relabelled accepted 1; mixed 40000: positive accepted 2; 0 at the other six sizes; so
   **1 unrelated query accepted of 6,840** (topics 4,000 rows). Two phone dumps of the same texts are bit-identical (largest vector difference
   0.0, 0 of 152 decisions flip). **"0 unrelated accepted" is a measurement, not a guarantee:** it is what was counted on this
-  calibration set, at these vectors and this noise; the held-out figures above (about 4 to 5 in a hundred unrelated accepted on unseen splits) and the strict-label
+  calibration set, at these vectors and this noise; the held-out figures above and the strict-label
   figures (2 of 91 and 4 of 91 unrelated accepted at the shipped cut) sit beside it, and a different embedder build needs the fit again.
   **Rejected,**
   with the numbers (the best-minus-second family at its own cut for zero unrelated everywhere; the padded positives for
@@ -816,27 +816,31 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   | cosine alone at 0.596; cosine or the per-term BM25 at 3.064 | 46/61 with 24/69 unrelated; 49/61 with 41/69 (92 rows, Mac vectors) |
   | text idf by term without the row length; cosine against the best clause of a row | 0/61; 2/61 and 2 to 3 times the vectors |
 
+  **The evidence statement** committed with the cut (`evidenceStatement`, machine-written): "Measured on this 92-row calibration set with 61 positives and 59 relabelled-unrelated queries, filler seeded as committed, noise 0.00076 per component, 5 trials. The cut was placed above the highest unrelated gap in those trials, so '0 unrelated' holds for that sample by construction, not as a guarantee. An independent filler draw accepted 1 of 6,840 unrelated (a single query shifted by 0.044, against a half-margin of 0.0011). Strict labels: 2/91 and 4/91 accepted. Held-out splits: 0.003 and 0.000 unrelated accepted."
   **Limits of the measurement.** 16 variants were compared on one set, and the held-out splits re-fit only the cut, not the
   choice of rule. The relabelling of 22 queries that first looked unrelated and really match a saved turn is partly judgement,
   so the strict-label figures sit beside the relabelled ones. Zero unrelated accepted holds against these two filler
   families; a real timeline can differ, and T05's seeded run re-measures it. The positive-side margin is small (0.027
   spreads), so the cut separates the committed set and is not a guarantee for an unseen utterance.
 - **Cost.** *NumPy on the Mac* (the measuring script): per query the unsorted scan of all stored vectors with the hub correction,
-  the spread and the sort of the rows above the mean, 0.022 ms at 92 rows, 0.024 at 400, 0.099 at 4,000 and 2.035 at 40,000 (`perQueryMsNumpyOnMac`); rebuilding the
-  sum from the stored vectors 0.51 ms at 4,000 rows and 5.57 ms at 40,000. *Swift as written, Debug build in the iOS Simulator on the Mac*
+  the spread and the sort of the rows above the mean, 0.021 ms at 92 rows, 0.023 at 400, 0.098 at 4,000 and 2.051 at 40,000 (`perQueryMsNumpyOnMac`); rebuilding the
+  sum from the stored vectors 1.3 ms at 4,000 rows and 5.7 ms at 40,000. *Swift as written, Debug build in the iOS Simulator on the Mac*
   (`docs/ai/evidence/T03/hub-cost-sim.json`, harness `hub_cost`; a simulator figure, not the phone's), at 92 / 400 / 4,000 / 40,000 rows: one
   recall scan with the hub and the gap decision, including reading every stored vector from SQLite, 0.704 / 1.370 / 8.517 / 79.7 ms; a write
   (the vector added to `Σ` in the row's transaction) 0.151 / 0.179 / 0.145 / 0.171 ms; a delete 0.273 / 0.143 / 0.278 / 0.133 ms; a rebuild of `Σ` from the
   vectors 3.701 / 15.2 / 145.2 / 1491.5 ms. The phone's figures are recorded by `t03.sh` (`hub_cost`) in
   `docs/ai/evidence/T03/hub-cost-phone.json`. Erase memory drops `Σ`, and an embedder change rebuilds it with the re-embedding the plan
   already has (4.9).
-- **The wait bounds the whole recall.** The whole of recall (the query embedding, the scan of every stored vector, the gate, the term
-  search and the block) is raced against the one wait: the user's setting "Longest wait for memory", else the median first-word delay
-  the app has measured for the model's own normal turns (the C01 baseline later, gaps row T03.2). When the wait passes before recall has
-  finished, the turn proceeds without recall (the search is cancelled and its result dropped, recorded as `wait passed`) and nothing
-  is waited for. With no wait set and none measured, nothing bounds it, and the block's own `⌊v × w⌋` ceiling inside it is unchanged.
-  The per-turn cost of recall is therefore the query embedding, the scan of the cost line above, the gate, the term search and the
-  block, all under that wait; `t03.sh` records the embedding and scan times of every recall turn on the phone.
+- **The wait bounds the whole recall, as built.** The whole of recall (the query embedding, the scan of every stored vector, the
+  gate, the term search and the block) is raced against the one wait: the user's setting "Longest wait for memory", else the median
+  first-word delay the app has measured for the model's own normal turns (the C01 baseline later, gaps row T03.2). Whichever finishes
+  first wins and stops the other: when recall wins, the timer is stopped; when the wait passes first, the turn proceeds without recall
+  (recorded as `wait passed`), the recall is cancelled and its result dropped, and nothing is waited for. The recall checks for
+  cancellation after the embedding, after each batch of the scan, before the term search and before the block, so cancelled work
+  stops. A turn that is itself cut (a barge-in, a newer turn) cancels the recall with it. With no wait set and none measured, nothing
+  bounds the recall, and the block's own `⌊v × w⌋` ceiling inside it is unchanged. The per-turn cost of recall is therefore the query
+  embedding, the scan of the cost line above, the gate, the term search and the block, all under that wait; `t03.sh` records the
+  embedding and scan times of every recall turn on the phone.
 - **When recall is skipped.** The code skips recall for the turn, recording the reason, when there is no calibration, when the
   calibration is for another embedding model than the loaded one, or when the embedding model is not loaded; the turn does not
   wait, the model loads in the next break, and no new mechanism is added.
@@ -1078,7 +1082,7 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
   then; the statistic is undefined at `N` = 2 (fewer than two rows above the mean) and with fewer than two rows above the mean; a fact stated in 0, 1, 2 and 4 turns (different and identical text) is
   found by the rows above the largest drop; the behaviour at `N` = 2, 3, 5 and 24 matches the evidence; the term-kind rule accepts a multi-piece name that the row's text matches and rejects a one-piece word, with no
   cut, and prefix matching gives the same result; with the embedder not loaded recall is skipped and the turn does not wait;
-  a message that passes neither rule adds nothing; when the wait passes before the recall has finished the turn goes on without recall and the search is cancelled (the result dropped), and with no wait set or measured nothing bounds it; the committed set at the shipped cut accepts none of the unrelated queries
+  a message that passes neither rule adds nothing; when the wait passes before the recall has finished the turn goes on without recall, the recall is cancelled (checked after the embedding, per scan batch, before the term search and before the block) and its result dropped; the winner stops the timer; a cut turn cancels the recall; with no wait set or measured nothing bounds it; the committed set at the shipped cut accepts none of the unrelated queries
   at any padded `N`, and the counts of accepted positives equal the evidence file; the calibration evidence names the embedder
   id and the check fails for another; the block holds whole lines only and every
   hit the gate passes is in it while the free cells allow; a hit that does not fit is left out and a shorter one is
