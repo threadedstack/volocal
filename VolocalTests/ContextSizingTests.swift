@@ -221,3 +221,22 @@ final class WarningAccountingTests: XCTestCase {
         XCTAssertEqual(held, 1000 * 1_048_576)
     }
 }
+
+// target: sim
+@MainActor
+final class PromptToolsSourceTests: XCTestCase {
+    func testBetweenTurnsThePromptToolsAreTheOnesOnOfferNow() {
+        let llm = LocalLlamaProvider()
+        let memory = ToolSpec(name: "search_memory", description: "", schema: .none)
+        let look = ToolSpec(name: "look", description: "", schema: .none)
+        XCTAssertEqual(llm.promptTools, [])                        // no source: what a turn set (nothing yet)
+        var offered = [memory]
+        llm.toolSource = { offered }
+        XCTAssertEqual(llm.promptTools.map(\.name), ["search_memory"])   // before the first turn the budget already counts the memory tool
+        offered = [look, memory]                                   // the camera was switched on
+        XCTAssertEqual(llm.promptTools.map(\.name), ["look", "search_memory"])
+        llm.promptTools = [memory]                                 // a turn's own setting is kept as the fallback
+        llm.toolSource = nil
+        XCTAssertEqual(llm.promptTools.map(\.name), ["search_memory"])
+    }
+}

@@ -78,7 +78,7 @@ c 00-ready wait_ready '{"timeout":240}' 260
 c 00-isolate mic_isolate '{"on":true}'
 c 00-mode set_llm_mode '{"mode":"localOnly"}'
 c 00-erase timeline_erase '{}'
-c 00-tok llm_config '{}'; ORIGTOK=$(val 00-tok "r['maxTokens']")
+c 00-tok llm_config '{}'; ORIGTOK=$(val 00-tok "r['maxTokens']" 2>/dev/null) || { echo "FAIL could not read the reply setting before changing it: $(head -c 300 "$EV/p2-00-tok.json")"; exit 1; }
 c 00-settings get_settings '{}'; ORIGRECALL=$(val 00-settings "str(r.get('memory',{}).get('autoRecall',True)).lower()" 2>/dev/null || echo true)
 trap restore EXIT
 c 00-llm llm_config '{"maxTokens":48,"greedy":true}'

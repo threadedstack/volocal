@@ -149,6 +149,7 @@ final class VoicePipeline: ObservableObject {
         llmManager.local.onTokensCounted = { [weak self] fresh, tokenizer in self?.keepCounts(fresh, tokenizer: tokenizer) }
         toolRegistry.register(lookTool)
         toolRegistry.register(memoryTool)
+        llmManager.local.toolSource = { [unowned self] in self.toolRegistry.enabledSpecs() }
         lookTool.enabledProvider = { [weak self] in self?.lookAvailable() ?? false }
         if !Harness.isTestHost {
             lookAvailable = { [weak self] in self?.vision.isLookActive ?? false }
