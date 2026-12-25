@@ -221,6 +221,32 @@ final class MoodTagParserTests: XCTestCase {
         XCTAssertEqual(got.first, .mood(.happy, intensity: 2))
         XCTAssertTrue(got.contains { if case let .text(t) = $0 { return t.contains(junk) }; return false })
     }
+    /// X05 gate (Llama 3.2): the reply `[mood: Relieved, feeling a sense of relief ...` never closes its tag. The mood name is
+    /// the tag; the prose after it is the reply. No bracket or keyword reaches the spoken text.
+    func testOverlongTagWithMoodNameIsConsumedNotSpoken() {
+        let reply = "[mood: Relieved, feeling a sense of relief wash over you after a long"
+        let want: [C] = [.mood(.relieved, intensity: 2), .text("feeling a sense of relief wash over you after a long")]
+        expect(reply, want)
+        expect("[mood:happy]Hi " + reply, [.mood(.happy, intensity: 2), .text("Hi"), .mood(.relieved, intensity: 2), .text(" feeling a sense of relief wash over you after a long")])
+        var p = MoodTagParser()
+        let spoken = (p.feed(reply) + p.finishForSpeech()).compactMap { c -> String? in if case let .text(t) = c { return t } else { return nil } }.joined()
+        XCTAssertEqual(spoken, "feeling a sense of relief wash over you after a long")
+    }
+    func testOverlongTagVariants() {
+        let prose = "feeling a sense of relief wash over you after a long"
+        // A closer that arrives after the hold limit is dropped, never spoken; every split point agrees.
+        expect("[mood: Relieved, feeling a sense of relief w] tail", [.mood(.relieved, intensity: 2), .text("feeling a sense of relief w tail")])
+        // The closer exactly at offset 41 is still a normal closed tag, whole or char by char.
+        let at41 = "[mood: Relieved, feeling a sense of relie] tail"
+        XCTAssertEqual(at41.firstIndex(of: "]").map { at41.distance(from: at41.startIndex, to: $0) }, 41)
+        expect(at41, [.mood(.neutral, intensity: 2), .text("tail")])
+        // Intensity written after the name.
+        expect("[mood: Relieved:3, \(prose)", [.mood(.relieved, intensity: 3), .text(prose)])
+        // A first word that is no mood: the opener is still never spoken.
+        expect("[mood: feeling relieved after a long walk home today", [.mood(.neutral, intensity: 2), .text("feeling relieved after a long walk home today")])
+        // Only the square-bracket form takes this path.
+        XCTAssertTrue(Self.parse("(mood: Relieved, \(prose)").contains { if case let .text(t) = $0 { return t.contains("(mood:") }; return false })
+    }
     func testHoldNeverExceedsLimit() {
         var p = MoodTagParser()
         _ = p.feed("[mood:happy]")

@@ -20,7 +20,8 @@ enum ParsedChunk: Equatable {
 /// - Whitespace: text is preserved byte for byte, except around a removed tag: the whitespace is collapsed into ONE
 ///   separator (the whitespace before the tag, else after it) that is kept only when text continues on both sides,
 ///   so joining `.text` chunks never fuses words. Whitespace-only holds are capped at `maxWS` characters.
-/// - An unterminated tag at end of stream (or cut by maxTokens) is dropped and logged, never spoken.
+/// - An unterminated tag at end of stream (or cut by maxTokens) is dropped and logged, never spoken. A `[mood:` run that
+///   passes `maxHold` without `]` is consumed up to its mood name (`overlongTag`) and the prose after it is spoken.
 struct MoodTagParser {
     static let maxHold = 40
     static let maxWS = 64
@@ -31,6 +32,7 @@ struct MoodTagParser {
     private var skipLeading = false              // just consumed a tag: drop following whitespace
     private var sep: [Character] = []            // boundary whitespace kept between text runs on either side of a tag
     private var hasText = false                  // non-whitespace text already emitted this turn
+    private var strayCloser = false              // an overlong `[mood:` opener was consumed: its `]` may still arrive and is dropped, never spoken
 
     init(expectTag: Bool = true, prefilled: String? = nil) {
         startPhase = expectTag
@@ -41,7 +43,7 @@ struct MoodTagParser {
     /// and drops any partial tag. `prefilled` is text the local backend already put in the assistant turn
     /// (e.g. `"[mood:"`), which the model continues.
     mutating func resetForNewTurn(expectTag: Bool, prefilled: String? = nil) {
-        pending = []; heldWS = []; skipLeading = false; sep = []; hasText = false
+        pending = []; heldWS = []; skipLeading = false; sep = []; hasText = false; strayCloser = false
         startPhase = expectTag
         if expectTag, let p = prefilled { pending = Array(p) }
     }
@@ -74,6 +76,7 @@ struct MoodTagParser {
         case none                                   // not a tag: first character is plain text
         case partial                                // could still become a tag; need more input
         case full(length: Int, mood: Mood, intensity: Int)
+        case overlong(length: Int, mood: Mood, intensity: Int)   // `[mood:` past maxHold with no `]`: the opener (and a leading mood name) is the tag, the rest is prose
         case dropped(length: Int)                   // `[mood` run that can never close: discard
         case note(length: Int)                      // `[continuing...]` model-invented stage note: consumed, no mood change
     }
@@ -124,6 +127,16 @@ struct MoodTagParser {
                     skipLeading = true
                     i += len
                     continue loop
+                case let .overlong(len, mood, intensity):
+                    noteTagBoundary()
+                    flushText()
+                    out.append(.mood(mood, intensity: intensity))
+                    startPhase = false
+                    skipLeading = true
+                    strayCloser = true
+                    logger.info("[mood.parse] overlong tag opener consumed chars=\(len)")
+                    i += len
+                    continue loop
                 case let .note(len):
                     noteTagBoundary()
                     logger.info("[mood.parse] stage note consumed chars=\(len)")
@@ -140,6 +153,10 @@ struct MoodTagParser {
                 }
             }
             // Plain character.
+            if strayCloser {
+                if c == "]" { strayCloser = false; i += 1; continue }   // the closer of the overlong tag, arriving late
+                if c == "[" { strayCloser = false }
+            }
             if startPhase {
                 flushText()
                 out.append(.mood(.neutral, intensity: 2))
@@ -208,17 +225,41 @@ struct MoodTagParser {
             if ch == "[" {   // a new tag opens inside: the earlier one can never close
                 return .dropped(length: j - start)
             }
-            if j - start > Self.maxHold { return .none }   // too long: plain text (logged by caller via none path)
+            if j - start > Self.maxHold { return overlongTag(afterKeyword: afterKw, start: start, open: open) }
             j += 1
         }
         if j >= n {
             if final { return .dropped(length: n - start) }
-            return n - start > Self.maxHold ? .none : .partial
+            return n - start > Self.maxHold + 1 ? overlongTag(afterKeyword: afterKw, start: start, open: open) : .partial
         }
         let inner = String(pending[afterKw..<j])
         let (mood, intensity) = Self.parseInner(inner)
         guard let len = closeLength(tagEnd: j, start: start, stars: stars, final: final) else { return .partial }
         return .full(length: len, mood: mood, intensity: intensity)
+    }
+
+    /// A `[mood:` run that passed `maxHold` without a closer: the model wrote its tag and went on in prose
+    /// (`[mood: Relieved, feeling a sense of relief ...`). The opener, a leading exact mood name (else neutral), an optional
+    /// `:N` intensity and one `,`/`;` are the tag; the prose after it is spoken, and a late `]` is dropped (`strayCloser`).
+    /// Only the `[` form: the junk after `[mood:` is never spoken as a bracket or keyword.
+    private func overlongTag(afterKeyword: Int, start: Int, open: Character) -> Match {
+        guard open == "[" else { return .none }
+        let n = pending.count
+        var i = afterKeyword
+        while i < n, pending[i] == ":" || pending[i] == "=" || pending[i] == " " { i += 1 }
+        let wordStart = i
+        while i < n, pending[i].isLetter || pending[i] == "_" || pending[i] == "-" { i += 1 }
+        guard i > wordStart, i < n, let mood = Mood.resolveExact(String(pending[wordStart..<i])) else {
+            return .overlong(length: wordStart - start, mood: .neutral, intensity: 2)
+        }
+        var intensity = 2
+        if pending[i] == ":" {
+            var d = i + 1
+            while d < n, pending[d].isNumber { d += 1 }
+            if d > i + 1, d < n { intensity = min(3, max(1, Int(String(pending[(i + 1)..<d])) ?? 2)); i = d }
+        }
+        if pending[i] == "," || pending[i] == ";" { i += 1 }
+        return .overlong(length: i - start, mood: mood, intensity: intensity)
     }
 
     private func bareWord(from wordStart: Int, open: Character, close: Character, start: Int, stars: Int, final: Bool) -> Match {
