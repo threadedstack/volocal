@@ -25,6 +25,9 @@ UNI_BUILD = 108.0     # unified side build, same scale
 CAP_S = 600
 
 
+INSTALL_EXTRA = 0.0
+
+
 def derived_limit():
     """The seconds an estimate may reach: the cap divided by the worst measured overrun (measured/estimated, installs excluded) and by the
     run-to-run spread of the same key and part, both from scripts/c01-times.json. With no runs the cap is cut by a tenth."""
@@ -33,11 +36,15 @@ def derived_limit():
     except Exception:
         return int(CAP_S / 1.1)
     over = max([r["measuredS"] / r["estimatedS"] for r in runs if not r.get("install")] + [1.0])
+    # The first key of a batch also pays the install of the build (measured against its estimate); the cap is cut by it before the ratio is applied.
+    install_extra = max([r["measuredS"] - r["estimatedS"] for r in runs if r.get("install")] + [0.0])
+    global INSTALL_EXTRA
+    INSTALL_EXTRA = install_extra
     spread = 0.0
     for k in {(r["key"], r["part"], r.get("variant")) for r in runs}:
         m = [r["measuredS"] for r in runs if (r["key"], r["part"], r.get("variant")) == k and not r.get("install")]
         if len(m) > 1: spread = max(spread, (max(m) - min(m)) / min(m))
-    return int(CAP_S / (over + spread))
+    return int((CAP_S - install_extra) / (over + spread))
 
 
 LIMIT_S = derived_limit()   # one invocation stays under this
@@ -183,11 +190,15 @@ if len(sys.argv) < 2 or sys.argv[1] == "--list":
     print("\n".join(parts())); sys.exit(0)
 if sys.argv[1] == "--freeze":
     t = {k: {"parts": p, "estimateS": round(c)} for k, (p, c) in computed_parts().items()}
-    json.dump({"_comment": "Frozen by `scripts/c01-model.py --freeze`: check names (c01@<key>) and their parts. Re-freeze only on purpose; the estimates are those at freeze time, LIMIT_S %d." % LIMIT_S, "keys": t},
+    pairs = {k: k[:-len("+turnsa")] + "+turnsb" for k in t if k.endswith("+turnsa")}
+    json.dump({"pairs": pairs, "_comment": "Pairs are ordered: the first leaves the model loaded for the second, and runs right before it. Frozen by `scripts/c01-model.py --freeze`: check names (c01@<key>) and their parts. Re-freeze only on purpose; the estimates are those at freeze time, LIMIT_S %d." % LIMIT_S, "keys": t},
               open(FROZEN, "w"), indent=1)
     print("froze", len(t), "keys"); sys.exit(0)
 if sys.argv[1] == "--times":
-    for k, (p, t) in parts().items(): print(f"{k:34s} {p:16s} {t:4.0f} s{'  OVER the limit: needs a measured speed' if t > LIMIT_S else ''}")
+    for k, (p, t) in parts().items():
+        measured = bool(pinned_groups(k.split("+")[0])) and not k.endswith("+override")   # a part that has been run: its seconds are measured
+        limit = (CAP_S - INSTALL_EXTRA) if measured else LIMIT_S
+        print(f"{k:34s} {p:16s} {t:4.0f} s{'  OVER the limit: needs a measured speed' if t > limit else ''}")
     sys.exit(0)
 k = sys.argv[1].lower()
 if k not in parts():
