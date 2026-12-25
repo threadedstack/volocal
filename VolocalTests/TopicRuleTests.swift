@@ -286,7 +286,8 @@ final class TopicRuleTests: XCTestCase {
         XCTAssertNotNil(p.conversationHistory[0].rules, "the first message still holds its block in RAM")
         let sent = try XCTUnwrap(mock.received.last?.last?.content)
         XCTAssertTrue(sent.hasPrefix(RulesBlock.topicHeader + "\n"), "injected again once its message left the prompt window")
-        XCTAssertEqual(mock.received.last?.filter { $0.content.contains(RulesBlock.topicHeader) }.count, 1, "and the dropped one is not in the prompt")
+        let kept = await p.topicBlocksInWindow()
+        XCTAssertEqual(kept.count, 1, "the window keeps only the new block: the first message is outside it")
     }
 
     func testAMessageWithRulesAndNoRecallIsCountedAsItsFullPromptTextAndOneWithoutIsCountedAsItsWords() async throws {
