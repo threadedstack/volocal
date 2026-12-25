@@ -1,0 +1,100 @@
+{
+  "cmd" : "ctx_matrix",
+  "endMs" : 493717159.68695801,
+  "id" : "c17981863465446",
+  "launch" : "20261225-011022-331d",
+  "ok" : true,
+  "result" : {
+    "arch" : "gemma3",
+    "build" : "Perf",
+    "checkpointMB" : 0,
+    "footprintMB" : 1336.5999999999999,
+    "liveCheckpoints" : [
+
+    ],
+    "model" : "gemma-3-1b-it-Q4_K_M.gguf",
+    "nCtx" : 32768,
+    "recurrent" : false,
+    "seededExchanges" : 171,
+    "seededTokens" : 31730,
+    "turns" : {
+      "turnAfterFullRead" : {
+        "firstAudioMs" : 25005.400000000001,
+        "firstTokenMs" : 24239.5,
+        "heard" : "tell me one small thing about the number two in one short sentence",
+        "historyKept" : 81,
+        "mode" : "seq_rm",
+        "prefillMs" : 22425,
+        "promptTokens" : 7970,
+        "readTokensPerSecond" : 346.69999999999999,
+        "reason" : "eog",
+        "reused" : 195,
+        "utteranceEndToSpeechStartMs" : 4700.3999999999996
+      },
+      "turnFullRead" : {
+        "firstAudioMs" : 116014.5,
+        "firstTokenMs" : 114544.5,
+        "heard" : "what did we talk about most recently answer in one short sentence",
+        "historyKept" : 343,
+        "mode" : "full",
+        "prefillMs" : 113277,
+        "promptTokens" : 32247,
+        "readTokensPerSecond" : 284.69999999999999,
+        "reason" : "eog",
+        "reused" : 0,
+        "utteranceEndToSpeechStartMs" : 4771.3999999999996
+      },
+      "turnLostState" : {
+        "sameMeasurementAs" : "turnFullRead",
+        "why" : "on this build a lost sequence 0 is re-read as the whole window; the step-form prompt of 4.4 does not exist yet"
+      },
+      "turnReuse" : [
+        {
+          "firstAudioMs" : 25005.400000000001,
+          "firstTokenMs" : 24239.5,
+          "heard" : "tell me one small thing about the number two in one short sentence",
+          "historyKept" : 81,
+          "mode" : "seq_rm",
+          "prefillMs" : 22425,
+          "promptTokens" : 7970,
+          "readTokensPerSecond" : 346.69999999999999,
+          "reason" : "eog",
+          "reused" : 195,
+          "utteranceEndToSpeechStartMs" : 4700.3999999999996
+        },
+        {
+          "firstAudioMs" : 23271.799999999999,
+          "firstTokenMs" : 22189.700000000001,
+          "heard" : "and one more small thing about the number three in one short sentence",
+          "historyKept" : 81,
+          "mode" : "seq_rm",
+          "prefillMs" : 21772.900000000001,
+          "promptTokens" : 7816,
+          "readTokensPerSecond" : 349.89999999999998,
+          "reason" : "eog",
+          "reused" : 197,
+          "utteranceEndToSpeechStartMs" : 4660.1000000000004
+        }
+      ],
+      "turnReuseSummary" : {
+        "firstAudioMs" : {
+          "max" : 25005.400000000001,
+          "mean" : 24138.599999999999,
+          "min" : 23271.799999999999,
+          "n" : 2,
+          "p50" : 23271.799999999999,
+          "p95" : 25005.400000000001
+        },
+        "firstTokenMs" : {
+          "max" : 24239.5,
+          "mean" : 23214.599999999999,
+          "min" : 22189.700000000001,
+          "n" : 2,
+          "p50" : 22189.700000000001,
+          "p95" : 24239.5
+        }
+      }
+    }
+  },
+  "startMs" : 493526568.79329097
+}

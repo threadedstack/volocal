@@ -1228,11 +1228,13 @@ over context steps. Whatever its outcome, the budget of 4.1 does not change.
   - a job on the second place, then a turn on sequence 0 with unchanged reuse; the swap ways of 4.4 with the time each
     takes; `seq_rm` back to the system boundary; repeated for a vision context, with image encode time;
   - prewarm: boundary found by the two-render method on each template, and first token with and without it.
-- **Scripts (one model per invocation):** `validation/c01-mechanism.sh <model>` (estimated 5 minutes: the mechanism,
-  swap, trim and prewarm probes run at a small user-override size, which exists on main and fills in seconds, because
-  they prove criteria of mechanism, not of size) and `validation/c01-baseline.sh <model>` (estimated 8 minutes: the
-  reading speed, the baselines and the stop latency at the automatic size; the full-window reads are done once each, at
-  about 1.5 minutes per full read of 36,864 tokens at 400 tok/s).
+- **Scripts (one model per invocation):** `validation/c01.sh <model-key>` (estimated 8 minutes: the mechanism, swap, trim and prewarm
+  probes run first at a small user-override size, which exists on main and fills in seconds, because they prove criteria of
+  mechanism, not of size; then the reading speed, the baselines and the stop latency at the automatic size, on the same load of the
+  weights; the full-window reads are done once each, at about 1.5 minutes per full read of 36,864 tokens at 400 tok/s).
+- **Harness lifts of main's limits (C01 only):** the turns the baselines measure hold the window full, so the harness lifts main's 80-entry cap on the
+  live history and opens the history window to `n` while they run (`historyCapLifted: true` in the evidence). C03 part 2 deletes the cap; the
+  lift goes with it. The camera stays as the user has it (default on request, projector resident); a camera-off run is an extra recorded variant.
 - **Evidence:** `docs/ai/evidence/C01/` JSON per model, `Volocal/Resources/context-calibration.json` (trim accepted,
   mechanism and swap way, per model).
 - **Acceptance:** every cell above is measured on the iPhone (Perf build) for every catalog model; a mechanism is
@@ -1437,7 +1439,7 @@ Runs after T05 and every item before it, because the defaults depend on the fini
 | Request (section 1) | Design | Item | Acceptance criterion | Script |
 |---|---|---|---|---|
 | 1 History window scales with the context | 4.1 | C03 parts 1 and 2 | history used equals `H`, complete in RAM up to `H`, no turn above `n` | `c03.sh`, `c03-remote.sh` |
-| 2 First-word delay measured at every size; room from real numbers | 4.6, 4.1, 4.10 | C01, then C02 to C04 | delay measured at the automatic size of each model and one override size; recall and tool bounds are the free cells | `c01-baseline.sh`, rows in `c02.sh`, `c03.sh`, `c04.sh` |
+| 2 First-word delay measured at every size; room from real numbers | 4.6, 4.1, 4.10 | C01, then C02 to C04 | delay measured at the automatic size of each model and one override size; recall and tool bounds are the free cells | `c01.sh`, rows in `c02.sh`, `c03.sh`, `c04.sh` |
 | 3 Automatic compaction, configurable, per model | 4.3, 4.7 | C04 | Auto-compact on/off changes behaviour; notes complete | `c04.sh` |
 | 4 Carry as much context as possible | 4.4 | C02, C03 part 2 | history in use reaches the trigger of 4.4, not less; steps at the trigger | `c02.sh`, `c02-full.sh`, sim arithmetic tests |
 | 5 Background, at every break, inside the window | 4.4, 4.5 | C02, C04 | interrupt target met; sequence 0 reused in full; swapped prompt reused | `c02.sh`, `c02-full.sh`, `c02-remote.sh`, `c04.sh` |

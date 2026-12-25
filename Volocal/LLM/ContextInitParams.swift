@@ -26,6 +26,12 @@ struct ContextInitParams: Codable, Equatable, Sendable {
     var cacheTypeV: KVCacheType = .f16
     var flashAttn: FlashAttnMode = .auto
     var useMmap = true
+    /// C01: sequences the context holds (the conversation, plus a side sequence for background work). 1 = today.
+    var nSeqMax = 1
+    /// C01: one KV buffer shared by all sequences (`n_ctx` is then the total over them).
+    var kvUnified = false
+    /// C01: full-size cache for sliding-window models. nil = llama.cpp's own default.
+    var swaFull: Bool?
 
     init() {}
 
@@ -43,6 +49,9 @@ struct ContextInitParams: Codable, Equatable, Sendable {
         cacheTypeV = (try? c.decodeIfPresent(KVCacheType.self, forKey: .cacheTypeV)) ?? d.cacheTypeV
         flashAttn = (try? c.decodeIfPresent(FlashAttnMode.self, forKey: .flashAttn)) ?? d.flashAttn
         useMmap = (try? c.decodeIfPresent(Bool.self, forKey: .useMmap)) ?? d.useMmap
+        nSeqMax = (try? c.decodeIfPresent(Int.self, forKey: .nSeqMax)) ?? d.nSeqMax
+        kvUnified = (try? c.decodeIfPresent(Bool.self, forKey: .kvUnified)) ?? d.kvUnified
+        swaFull = (try? c.decodeIfPresent(Bool.self, forKey: .swaFull)) ?? nil
     }
 
     /// 128 for very large vocabularies (Qwen3.5 ~248k: the logit reserve is ~254 MB at 256, ~508 MB at 512), else 256.
@@ -71,6 +80,7 @@ struct ContextInitParams: Codable, Equatable, Sendable {
         p.nBatch = Swift.min(4096, Swift.max(32, nBatch))
         if let u = nUBatch { p.nUBatch = Swift.min(Swift.max(1, u), p.nBatch) }
         p.nGpuLayers = Swift.max(0, nGpuLayers)
+        p.nSeqMax = Swift.max(1, nSeqMax)
         if let t = nThreads { p.nThreads = Swift.min(16, Swift.max(1, t)) }
         if let t = nThreadsBatch { p.nThreadsBatch = Swift.min(16, Swift.max(1, t)) }
         if p.cacheTypeK.isQuantized || p.cacheTypeV.isQuantized { p.flashAttn = .enabled }
@@ -105,7 +115,8 @@ struct ContextInitParams: Codable, Equatable, Sendable {
     var json: [String: Any] {
         ["nCtx": nCtx, "nBatch": nBatch, "nUBatch": nUBatch ?? NSNull(), "nThreads": nThreads ?? NSNull(),
          "nThreadsBatch": nThreadsBatch ?? NSNull(), "nGpuLayers": nGpuLayers, "cacheTypeK": cacheTypeK.rawValue,
-         "cacheTypeV": cacheTypeV.rawValue, "flashAttn": flashAttn.rawValue, "useMmap": useMmap]
+         "cacheTypeV": cacheTypeV.rawValue, "flashAttn": flashAttn.rawValue, "useMmap": useMmap,
+         "nSeqMax": nSeqMax, "kvUnified": kvUnified, "swaFull": swaFull ?? NSNull()]
     }
 
     func applying(_ json: [String: Any], normalize: Bool = true) throws -> ContextInitParams {
@@ -130,6 +141,9 @@ struct ContextInitParams: Codable, Equatable, Sendable {
             case "cacheTypeV": p.cacheTypeV = try str(k, v, KVCacheType.self)
             case "flashAttn": p.flashAttn = try str(k, v, FlashAttnMode.self)
             case "useMmap": p.useMmap = (v as? Bool) ?? true
+            case "nSeqMax": p.nSeqMax = try int(k, v)
+            case "kvUnified": p.kvUnified = (v as? Bool) ?? false
+            case "swaFull": p.swaFull = v is NSNull ? nil : (v as? Bool)
             default: throw SamplingError.unknownKey(k)
             }
         }

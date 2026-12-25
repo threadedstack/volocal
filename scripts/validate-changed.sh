@@ -16,7 +16,7 @@ rec=(); [ $mode = sim ] && { rec=(--sim); export VOLOCAL_TARGET=sim; }
 # Review first: an iPhone run in a lane needs the lane's changes to have passed review (scripts/review.sh).
 [ $mode = device ] && { scripts/review.sh check || exit 1; }
 stale=$(python3 scripts/checks.py stale validations --target $mode)
-if [ $# -gt 0 ]; then want=" $* "; stale=$(for c in $stale; do [[ "$want" == *" ${c#val:} "* ]] && echo "$c"; done)
+if [ $# -gt 0 ]; then want=" $* "; stale=$(for c in $stale; do n="${c#val:}"; [[ "$want" == *" $n "* || "$want" == *" ${n%%@*} "* ]] && echo "$c"; done)   # a per-model check is selected by its full name or by the script name
 else
   # A check being repaired by its own fixer (listed in the main repo's build/held-checks) runs only when named
   # explicitly, so other reviews don't replay a known failure that isn't theirs.
@@ -28,11 +28,11 @@ mkdir -p build/evidence/validation-runs
 # An XCTest run ends the installed app; validations talk to the live app, so make sure it is running first.
 scripts/device.sh ensure >&2 || { echo "VALIDATION: cannot launch the app on the device"; exit 1; }
 conc=(); serial=()
-for c in $stale; do n="${c#val:}"; grep -q '^# serial-audio' "validation/$n.sh" && serial+=("$n") || conc+=("$n"); done
+for c in $stale; do n="${c#val:}"; grep -q '^# serial-audio' "validation/${n%%@*}.sh" && serial+=("$n") || conc+=("$n"); done
 RC="$(mktemp -d)"
 # Each script gets VALIDATION_BUDGET_S seconds (default 600); over = FAIL.
 BUDGET="${VALIDATION_BUDGET_S:-600}"
-run() { local t0=$SECONDS b="$BUDGET"; timeout -k 10 "$b" bash "validation/$1.sh" > "build/evidence/validation-runs/$1.log" 2>&1; local rc=$?
+run() { local t0=$SECONDS b="$BUDGET" arg=""; [[ "$1" == *@* ]] && arg="${1#*@}"; timeout -k 10 "$b" bash "validation/${1%%@*}.sh" $arg > "build/evidence/validation-runs/$1.log" 2>&1; local rc=$?
   [ $rc = 124 ] && echo "OVER BUDGET: exceeded ${b}s" >> "build/evidence/validation-runs/$1.log"
   # A pass is recorded the moment the check finishes, so an interrupted session never loses it.
   [ $rc = 0 ] && python3 scripts/checks.py record ${rec[@]+"${rec[@]}"} "val:$1" >/dev/null

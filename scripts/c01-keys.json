@@ -1,0 +1,92 @@
+{
+ "pairs": {
+  "lfm2.5-2.6b-q4_k_m+turnsa": "lfm2.5-2.6b-q4_k_m+turnsb"
+ },
+ "_comment": "Pairs are ordered: the first leaves the model loaded for the second, and runs right before it. Frozen by `scripts/c01-model.py --freeze`: check names (c01@<key>) and their parts. Re-freeze only on purpose; the estimates are those at freeze time, LIMIT_S 553.",
+ "keys": {
+  "0-install": {
+   "parts": "install",
+   "estimateS": 100
+  },
+  "qwen3.5-2b-q4_k_s": {
+   "parts": "mech",
+   "estimateS": 215
+  },
+  "qwen3.5-2b-q4_k_s+full": {
+   "parts": "full",
+   "estimateS": 492
+  },
+  "qwen3.5-2b-q4_k_s+turns": {
+   "parts": "turns",
+   "estimateS": 481
+  },
+  "qwen3.5-2b-q4_k_m": {
+   "parts": "mech",
+   "estimateS": 215
+  },
+  "qwen3.5-2b-q4_k_m+full": {
+   "parts": "full",
+   "estimateS": 428
+  },
+  "qwen3.5-2b-q4_k_m+turns": {
+   "parts": "turns",
+   "estimateS": 441
+  },
+  "qwen3-1.7b-q4_k_m": {
+   "parts": "mech+full",
+   "estimateS": 374
+  },
+  "qwen3-1.7b-q4_k_m+turns": {
+   "parts": "turns",
+   "estimateS": 273
+  },
+  "gemma-3-1b-q4_k_m": {
+   "parts": "mech+full",
+   "estimateS": 415
+  },
+  "gemma-3-1b-q4_k_m+turns": {
+   "parts": "turns",
+   "estimateS": 324
+  },
+  "llama-3.2-1b-q4_k_m": {
+   "parts": "mech",
+   "estimateS": 175
+  },
+  "llama-3.2-1b-q4_k_m+full": {
+   "parts": "full",
+   "estimateS": 461
+  },
+  "llama-3.2-1b-q4_k_m+turns": {
+   "parts": "turns",
+   "estimateS": 481
+  },
+  "llama-3.2-3b-q4_k_m": {
+   "parts": "mech+full+turns",
+   "estimateS": 444
+  },
+  "lfm2.5-2.6b-q4_k_m": {
+   "parts": "mech",
+   "estimateS": 175
+  },
+  "lfm2.5-2.6b-q4_k_m+single": {
+   "parts": "single",
+   "estimateS": 499
+  },
+  "lfm2.5-2.6b-q4_k_m+ctxb+uni": {
+   "parts": "ctxb+uni",
+   "estimateS": 450
+  },
+  "lfm2.5-2.6b-q4_k_m+turnsa": {
+   "parts": "turnsa",
+   "estimateS": 454
+  },
+  "lfm2.5-2.6b-q4_k_m+turnsb": {
+   "parts": "turnsb",
+   "estimateS": 479
+  },
+  "qwen3.5-2b-q4_k_s+override": {
+   "parts": "override",
+   "estimateS": 193
+  }
+ }
+}
