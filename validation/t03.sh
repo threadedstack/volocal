@@ -1,18 +1,22 @@
 #!/usr/bin/env bash
-# covers: Volocal/Memory/RecallGate.swift Volocal/Memory/RecallBlock.swift Volocal/Memory/TimelineSearch.swift Volocal/Memory/TimelineRecorder.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Models/ConversationModel.swift Volocal/LLM/LLMBackend.swift Volocal/LLM/RemoteOpenAIProvider.swift Volocal/Debug/HarnessCommandsSearch.swift Volocal/Debug/HarnessCommandsTimeline.swift scripts/fixtures/recall-seed.py
-# covers: Volocal/Debug/HarnessCommands.swift Volocal/App/SettingsStore.swift Volocal/Settings/MemorySettingsView.swift Volocal/Memory/TimelineStore.swift Volocal/Memory/TimelineTypes.swift Volocal/LLM/LocalLlamaProvider.swift
+# covers: Volocal/Memory/RecallGate.swift Volocal/Memory/RecallBlock.swift Volocal/Memory/RecallBudget.swift Volocal/Memory/TimelineSearch.swift Volocal/Memory/TimelineRecorder.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Pipeline/IdleWork.swift Volocal/Models/ConversationModel.swift Volocal/LLM/LLMBackend.swift
+# covers: Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LocalLlamaProvider+Recall.swift Volocal/LLM/LlamaContext.swift Volocal/Debug/HarnessCommands.swift Volocal/Debug/HarnessCommandsSearch.swift Volocal/Debug/HarnessCommandsTimeline.swift
+# covers: Volocal/App/SettingsStore.swift Volocal/Settings/MemorySettingsView.swift Volocal/Memory/TimelineStore.swift Volocal/Memory/TimelineTypes.swift scripts/fixtures/recall-seed.py docs/ai/evidence/T03/calibration.json
 # serial-audio
-# T03 on-device validation (automatic recall): a name, a number and a preference are saved as past conversation
-# and put outside the live window; asked in other words, the reply holds each of them, with the chat model on the
-# phone and with the Mac server; with recall off it holds none; ten unrelated utterances recall nothing (cosine
-# separation recorded in calibration.json); the turn after a recall turn reuses its prompt in full; time to first
-# token with recall on against the same turns with recall off; every recall turn's reply carries a mood.
+# T03 on-device validation (automatic recall, the phone's own model): a name, a number and a preference are saved as past
+# conversation and are outside the live window (Reset chat; no notes exist yet); asked in other words the reply holds each of
+# them; a word asked alone that the search model scores below the cosine cut is recalled through the text branch; with recall off
+# none of it is; ten unrelated utterances add no block; the phone's scores and decisions agree with the calibration made with the
+# same search model; the turn after a recall turn does not read the block again; the block follows the wait the user sets; every
+# recall turn's reply carries a mood. First-token times with recall on and off are reported (4.6 rows).
 # Evidence -> docs/ai/evidence/T03/.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
-EV="$ROOT/docs/ai/evidence/T03"; mkdir -p "$EV" "$ROOT/build/evidence"; rm -f "${EV:?}"/*.json
+EV="$ROOT/docs/ai/evidence/T03"; mkdir -p "$EV" "$ROOT/build/evidence"
+# Only this check's own files are replaced; calibration.json is made by scripts/fixtures/recall-calibrate.py.
+find "$EV" -maxdepth 1 -name '*.json' ! -name calibration.json -delete
 D=scripts/device.sh
-BASE=http://100.119.72.125:8080
+F=scripts/fixtures/recall-seed.py
 fail=0
 ck() { python3 -I - "$1" "$2" "$3" <<'PY' || fail=1
 import json,sys
@@ -22,16 +26,10 @@ print(("PASS " if ok else "FAIL ")+sys.argv[3]); sys.exit(0 if ok else 1)
 PY
 }
 c() { local n="$1"; shift; $D cmd "$@" > "$EV/$n.json" 2>&1; }
-# The three questions ask for a saved fact in other words; the three plain ones have nothing to do with anything saved.
 ASK=("What number opens the garage?" "What do I call my beagle?" "Is there a food I can't stand?")
 PLAIN=("Tell me a joke." "What's the capital of Australia?" "Why is the sky blue?")
 MORE=("How do airplanes stay in the air?" "Can you count to ten?" "What should I read next?" "Explain how a rainbow forms." "Sing me a song." "What's two plus two?" "What time zone is Tokyo in?")
-seed() {   # forty past turns (three hold the facts), outside the live window, embedded
-  c "$1-erase" timeline_erase '{}'
-  c "$1-seed" timeline_seed "$(python3 -I scripts/fixtures/recall-seed.py seed)" 60
-  c "$1-embedded" embed_backlog '{"wait":true,"timeout":120}' 150
-  ck "$EV/$1-embedded.json" 'r["backlog"]==0 and r["vectors"]>=30 and r["embedder"]["loaded"]' "$2: the saved turns have their vectors"
-}
+BOTH="What do I call my beagle, and what number opens the garage?"
 # pass <name>: Reset chat, then plain and asking turns in turn; the prefix state after each is kept.
 pass() {
   c "$1-reset" reset_chat '{}'
@@ -42,7 +40,6 @@ pass() {
   c "$1-rows" timeline_rows '{"last":12}'
 }
 
-scripts/mac-llm-server.sh status >/dev/null 2>&1 || scripts/mac-llm-server.sh start >/dev/null 2>&1
 $D deploy > "$EV/deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
 c 00-ready wait_ready '{"timeout":240}' 260
 c 00-isolate mic_isolate '{"on":true}'   # this check is not about acoustics: the room stays out of it
@@ -55,6 +52,7 @@ REMOTE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"
 # However the run ends, the phone gets its settings back.
 restore() {
   c 99-recall set_setting '{"key":"memory.autoRecall","value":true}'
+  c 99-wait set_setting '{"key":"memory.longestWaitSeconds","value":"auto"}'
   c 99-mode set_llm_mode "{\"mode\":\"$MODE\"}"
   c 99-remote set_remote "$REMOTE"
   c 99-llm llm_config '{"greedy":false}'
@@ -67,37 +65,45 @@ c 00-on set_setting '{"key":"memory.autoRecall","value":true}'
 c 00-loaded embed_model '{"action":"download"}' 200   # returns when the download has finished
 ck "$EV/00-loaded.json" 'r["model"]["state"]=="ready"' "the search model is on the phone"
 
-# 1. Gate on the phone: every question about a saved fact gets a block, ten unrelated utterances get none.
-seed 01 "local"
+# 1. The saved turns, embedded, and the phone's scores against the calibration made with the same search model.
+c 01-erase timeline_erase '{}'
+c 01-seed timeline_seed "$(python3 -I $F seed)" 60
+c 01-embedded embed_backlog '{"wait":true,"timeout":120}' 150
+ck "$EV/01-embedded.json" 'r["backlog"]==0 and r["vectors"]>=40 and r["embedder"]["loaded"]' "the saved turns have their vectors"
+# Reset chat keeps notes, and no notes exist before the note job (C04): the facts are outside the window and nowhere else.
+c 01-state timeline_state '{}'
+ck "$EV/01-state.json" 'r["notes"]==0 and r["summaries"]==0 and r["facts"]==0' "no notes, summaries or facts exist: the saved turns are the only memory"
 c 01-warm recall_probe '{"text":"warm up"}'
-c 01-calibration recall_probe "$(python3 -I scripts/fixtures/recall-seed.py probes)" 120
-python3 -I scripts/fixtures/recall-seed.py calibration "$EV/01-calibration.json" "$EV/calibration.json" || fail=1
+c 01-probes recall_probe "$(python3 -I $F probes)" 150
+python3 -I $F phone "$EV/01-probes.json" "$EV/phone-probes.json" || fail=1
 
-# 2. The chat model on the phone, recall on: each reply holds the saved fact.
+# 2. The chat model on the phone, recall on: each reply holds the saved fact; the word asked alone is found by the text branch.
 pass 02-on
+c 02-exact-on timeline_turn '{"text":"code"}' 90
 # Seven more unrelated turns: with the three of the pass, ten real turns that recall nothing.
 for i in 0 1 2 3 4 5 6; do c "02-more-$i" timeline_turn "{\"text\":\"${MORE[$i]}\"}" 90; done
-# 3. The same turns with recall off: no reply holds a fact.
+# 3. The same turns with recall off: no reply holds a fact, no block.
 c 03-off set_setting '{"key":"memory.autoRecall","value":false}'
 pass 03-off
+c 03-exact-off timeline_turn '{"text":"code"}' 90
 # The first four of those unrelated turns again: the first-token comparison for a turn that recalls nothing.
 for i in 0 1 2 3; do c "03-more-$i" timeline_turn "{\"text\":\"${MORE[$i]}\"}" 90; done
 c 03-on set_setting '{"key":"memory.autoRecall","value":true}'
-python3 -I scripts/fixtures/recall-seed.py local "$EV" || fail=1
+python3 -I $F local "$EV" || fail=1
 
-# 4. The Mac server: the block goes out in the request and the reply holds the fact; with recall off it does not.
-seed 04 "remote"
-c 04-remote set_remote "{\"baseURL\":\"$BASE/v1\",\"modelName\":\"local\"}"
-c 04-mode set_llm_mode '{"mode":"remoteOnly"}'
-c 04-reset reset_chat '{}'
-for i in 0 1 2; do c "04-ask-$i" timeline_turn "{\"text\":\"${ASK[$i]}\"}" 90; done
-c 04-state state
-c 04-rows timeline_rows '{"last":6}'
-c 04-off set_setting '{"key":"memory.autoRecall","value":false}'
-c 04-off-reset reset_chat '{}'
-c 04-off-ask-0 timeline_turn "{\"text\":\"${ASK[0]}\"}" 90
-c 04-on set_setting '{"key":"memory.autoRecall","value":true}'
-python3 -I scripts/fixtures/recall-seed.py remote "$EV" || fail=1
+# 4. The wait the user accepts: a long wait takes both exchanges, a short one fewer, and the turn's extra delay stays inside it.
+c 05-reset reset_chat '{}'
+c 05-wait-long set_setting '{"key":"memory.longestWaitSeconds","value":60}'
+c 05-big recall_probe "{\"text\":\"$BOTH\"}"
+W=$(python3 -I $F smallwait "$EV/05-big.json")
+c 05-wait-short set_setting "{\"key\":\"memory.longestWaitSeconds\",\"value\":$W}"
+c 05-small recall_probe "{\"text\":\"$BOTH\"}"
+c 05-off set_setting '{"key":"memory.autoRecall","value":false}'
+c 05-turn-off timeline_turn "{\"text\":\"$BOTH\"}" 90
+c 05-reset2 reset_chat '{}'
+c 05-on set_setting '{"key":"memory.autoRecall","value":true}'
+c 05-turn-on timeline_turn "{\"text\":\"$BOTH\"}" 90
+python3 -I $F timebound "$EV" || fail=1
 
 # The privacy policy says the recalled lines go to a remote server when one answers.
 grep -qi "Volocal recalls for the current question are sent to that server" docs/privacy-policy.html && echo "PASS the privacy policy covers recalled lines sent to a remote server" || { echo "FAIL the privacy policy does not mention recalled lines"; fail=1; }

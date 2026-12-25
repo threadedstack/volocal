@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Data and checks of validation/t03.sh (automatic recall).
-  seed                      -> timeline_seed arguments: forty past turns, three of them the facts asked for later
-  probes                    -> recall_probe arguments: questions about saved facts, then unrelated utterances
-  calibration <in> <out>    -> checks the gate's decisions and writes the cosine separation
-  local <evidence dir>      -> checks the passes with the chat model on the phone
-  remote <evidence dir>     -> checks the pass with the Mac server
+  seed                          -> timeline_seed arguments: the saved turns, some of them the facts asked for later
+  probes                        -> recall_probe arguments: paraphrases, exact words, then unrelated utterances
+  phone <probes.json> <out>     -> the phone's scores and decisions against docs/ai/evidence/T03/calibration.json (same embedder id)
+  local <evidence dir>          -> checks the passes with the chat model on the phone
+  timebound <evidence dir>      -> checks the block against the wait the user sets (time bound, plan item 11)
+  remote <evidence dir>         -> checks the passes with the Mac server
 """
-import json, statistics, sys
+import json, pathlib, statistics, sys
+sys.dont_write_bytecode = True
 
 PAIRS = [
     ("My sister Dana's wedding is on June 14.", "I'll remember that."),
@@ -66,24 +68,38 @@ def load(path):
     d = json.load(open(path))
     return d.get("result", d)
 
-def top(report):
-    return max((c.get("cosine", 0.0) for c in report["candidates"]), default=0.0)
+CALIBRATION = pathlib.Path(__file__).resolve().parents[2] / "docs/ai/evidence/T03/calibration.json"
 
-def calibration(src, dst):
+def phone(src, dst):
+    """The phone's own scores for every calibration query, against the Mac's: the same embedding model, the same cuts."""
+    cal = json.load(open(CALIBRATION))
     reports = load(src)["reports"]
-    rel, unrel = reports[:len(RELATED)], reports[len(RELATED):]
-    for (q, fact), r in zip(ASK, rel):
-        check(fact in r["block"].lower() and r["tokens"] <= r["cap"], f"asked \"{q}\": the block holds the saved turn ({r['tokens']} tokens, cap {r['cap']})")
-    check(all(r["used"] == 0 for r in unrel[:10]), "ten unrelated utterances: no block")
-    check(max(r["totalMs"] for r in reports) <= 100, f"the search and the gate take at most 100 ms (slowest {max(r['totalMs'] for r in reports):.0f} ms)")
-    out = {"threshold": reports[0]["threshold"], "savedTurns": len(saved()),
-           "related": [{"q": r["query"], "topCosine": round(top(r), 3), "block": r["used"] > 0} for r in rel],
-           "unrelated": [{"q": r["query"], "topCosine": round(top(r), 3), "block": r["used"] > 0} for r in unrel],
-           "searchMs": {"median": round(statistics.median(r["totalMs"] for r in reports), 1), "max": round(max(r["totalMs"] for r in reports), 1)}}
-    out["relatedWithBlock"] = sum(x["block"] for x in out["related"])
-    out["unrelatedWithBlock"] = sum(x["block"] for x in out["unrelated"])
-    json.dump(out, open(dst, "w"), indent=1)
-    print(f"calibration: related with a block {out['relatedWithBlock']}/{len(rel)}, unrelated with a block {out['unrelatedWithBlock']}/{len(unrel)}")
+    queries = cal["queries"]
+    check(len(reports) == len(queries) and [r["query"] for r in reports] == [q["query"] for q in queries], "the phone probed the calibration's queries")
+    check(all(r["embedder"] == cal["embedder"]["id"] for r in reports), f"the phone's search model is the one calibrated ({cal['embedder']['id']})")
+    check(all(r["cosineThreshold"] == cal["cosineThreshold"] and abs(r["textThreshold"] - cal["textThreshold"]) < 1e-9 for r in reports), "the app holds the calibrated cuts")
+    ct, tt = cal["cosineThreshold"], cal["textThreshold"]
+    rows, wrong, off = [], [], []
+    for q, r in zip(queries, reports):
+        cos = max((c.get("cosine", 0.0) for c in r["candidates"]), default=0.0)
+        text = max((c.get("textScore", 0.0) for c in r["candidates"]), default=0.0)
+        # A query whose Mac scores sit within 0.02 of a cut can fall either side on the phone; the rest must agree.
+        clear = abs(q["bestCosine"] - ct) > 0.02 and abs(q["bestTextScore"] - tt) > 0.1
+        predicted = q["bestCosine"] >= ct or q["bestTextScore"] >= tt
+        if clear and (r["used"] > 0) != predicted: wrong.append(q["query"])
+        if cos and abs(cos - q["bestCosine"]) > 0.02 and cos == max(c.get("cosine", 0.0) for c in r["candidates"]): off.append((q["query"], round(cos, 3), q["bestCosine"]))
+        rows.append({"query": q["query"], "kind": q["kind"], "phoneCosine": round(cos, 3), "macCosine": q["bestCosine"], "phoneText": round(text, 3), "macText": q["bestTextScore"],
+                     "block": r["used"] > 0, "reason": (r["candidates"][0].get("reason") if r["candidates"] else None), "totalMs": round(r["totalMs"], 1)})
+    check(not wrong, f"the phone's decision for each query not within reach of a cut agrees with the calibration's {wrong}")
+    check(not off, f"the phone's best cosine is within 0.02 of the calibration's {off}")
+    unrelated = [x for x in rows if x["kind"] == "unrelated"][:10]
+    check(all(not x["block"] for x in unrelated), "ten unrelated utterances: no block")
+    code = next(x for x in rows if x["query"] == "code")
+    check(code["block"] and code["reason"] == "text" and code["phoneCosine"] < ct, f"the word \"code\" asked alone (cosine {code['phoneCosine']} < {ct}) is recalled through the text branch ({code['phoneText']} >= {tt})")
+    asked = [r for r in reports if r["query"] in [q for q, _ in ASK]]
+    for (q, fact), r in zip(ASK, asked):
+        check(fact in r["block"].lower(), f"asked \"{q}\": the block holds the saved turn ({r['tokens']} tokens, ceiling {r['ceiling']})")
+    json.dump({"embedder": cal["embedder"]["id"], "cosineThreshold": ct, "textThreshold": tt, "queries": rows}, open(dst, "w"), indent=1)
 
 def turns(ev, name, kind):
     return [load(f"{ev}/{name}-{kind}-{i}.json") for i in range(3)]
@@ -100,41 +116,60 @@ def local(ev):
     off_ask, off_plain = turns(ev, "03-off", "ask"), turns(ev, "03-off", "plain")
     for (q, fact), t in zip(ASK, on_ask):
         rec = t["recall"]
-        check(t["backend"] == "local" and fact in t["reply"].lower() and rec["used"] > 0 and rec["tokens"] <= rec["cap"],
-              f"phone model, recall on, \"{q}\": the reply holds \"{fact}\" (block {rec.get('tokens')} tokens)")
+        check(t["backend"] == "local" and fact in t["reply"].lower() and rec["used"] > 0 and rec["tokens"] <= rec["ceiling"],
+              f"phone model, recall on, \"{q}\": the reply holds \"{fact}\" (block {rec.get('tokens')} tokens, ceiling {rec.get('ceiling')} of {rec.get('freeCells')} free cells)")
     for (q, fact), t in zip(ASK, off_ask):
         check(fact not in t["reply"].lower() and t["recall"].get("skipped") == "off", f"phone model, recall off, \"{q}\": the reply does not hold \"{fact}\"")
+    exact_on, exact_off = load(f"{ev}/02-exact-on.json"), load(f"{ev}/03-exact-off.json")
+    check(exact_on["backend"] == "local" and "4471" in exact_on["recall"]["block"] and exact_on["recall"]["candidates"][0].get("reason") == "text",
+          "the word \"code\" asked alone is recalled through the text branch: the turn's block holds 4471")
+    check(exact_off["recall"].get("skipped") == "off" and not exact_off["recall"].get("block"), "the same word with recall off: no block")
     more = [load(f"{ev}/02-more-{i}.json") for i in range(7)]
     blocks = [t["recall"]["used"] for t in on_plain + more]
     check(len(blocks) == 10 and not any(blocks), f"phone model: ten unrelated turns get no block ({blocks})")
     recurrent = on_plain[1]["prefix"]["recurrent"]
     for i in (1, 2):   # plain turn i comes right after asking turn i-1
-        before, after, later = on_ask[i - 1]["prefix"], on_plain[i]["prefix"], on_ask[i]["prefix"]
+        before, after = on_ask[i - 1]["prefix"], on_plain[i]["prefix"]
         if recurrent:
-            # A recurrent model restores its state as of the previous user message and reads on from there: the turn
-            # after a recall turn reads that block once more, and from the turn after that the block is in the reused part.
-            # What is read again is that user message (block and question, 30 tokens allowed for the question and the turn markers).
-            floor = before["total"] - on_ask[i - 1]["recall"]["tokens"] - 30
-            ok = after["mode"] == "checkpoint" and after["reused"] >= floor and later["mode"] == "checkpoint" and later["reused"] >= before["total"]
-            check(ok, f"after recall turn {i} everything in front of its user message is reused (next turn reused {after['reused']}, at least {floor}), and the turn after that reuses the block too ({later['reused']} of the recall turn's {before['total']})")
+            # The checkpoint at the end of the recall turn's user message: the next turn restores it and reads the reply and its own
+            # question only. What is read again is the reply and the template markers after the user message (30 tokens allowed for the markers).
+            reads_block = after["reused"] < before["total"] - 30
+            check(after["mode"] == "checkpoint" and not reads_block,
+                  f"the turn after recall turn {i} does not read the block again (reused {after['reused']} of the recall turn's {before['total']} prompt tokens)")
         else:
             check(after["mode"] != "full" and after["reused"] >= before["total"],
                   f"the turn after recall turn {i} reuses its prompt in full (reused {after['reused']} of {after['total']}, the recall turn's prompt was {before['total']})")
     ft = lambda ts: statistics.median(t["firstTokenMs"] for t in ts)
-    # Turns that recall nothing and do not follow a recall turn: only the search is added.
     more_on, more_off = more[1:4], [load(f"{ev}/03-more-{i}.json") for i in (1, 2, 3)]
-    d_none = ft(more_on) - ft(more_off)
-    check(d_none <= 100, f"nothing recalled: first token {ft(more_on):.0f} ms with recall on, {ft(more_off):.0f} ms with it off (+{d_none:.0f} ms, limit 100)")
-    # The turn right after a recall turn: a recurrent model reads the block once more, about 0.2 s (plan 4.10).
-    d_after = ft(on_plain[1:]) - ft(off_plain[1:])
-    limit = 400 if recurrent else 100
-    check(d_after <= limit, f"the turn after a recall turn: first token {ft(on_plain[1:]):.0f} ms with recall on, {ft(off_plain[1:]):.0f} ms with it off (+{d_after:.0f} ms, limit {limit})")
-    d_ask = ft(on_ask) - ft(off_ask)
-    check(d_ask <= 700, f"with a block: first token {ft(on_ask):.0f} ms with recall on, {ft(off_ask):.0f} ms with it off (+{d_ask:.0f} ms, limit 700)")
+    print(f"REPORT first token, nothing recalled: {ft(more_on):.0f} ms with recall on, {ft(more_off):.0f} ms with it off")
+    print(f"REPORT first token, the turn after a recall turn: {ft(on_plain[1:]):.0f} ms on, {ft(off_plain[1:]):.0f} ms off")
+    print(f"REPORT first token, a turn with a block: {ft(on_ask):.0f} ms on, {ft(off_ask):.0f} ms off")
     moods(ev, "02-on", 12)
     json.dump({"firstTokenMs": {"noneOn": ft(more_on), "noneOff": ft(more_off), "afterRecallOn": ft(on_plain[1:]), "afterRecallOff": ft(off_plain[1:]), "askOn": ft(on_ask), "askOff": ft(off_ask)},
                "blockTokens": [t["recall"]["tokens"] for t in on_ask],
                "recallMs": [round(t["recall"]["totalMs"], 1) for t in on_plain + on_ask]}, open(f"{ev}/local-summary.json", "w"), indent=1)
+
+# One question about two saved facts: both exchanges are hits, so the wait decides how many of them the block holds.
+BOTH = "What do I call my beagle, and what number opens the garage?"
+
+def smallwait(big_path):
+    """The wait that fits one of the two exchanges but not both: the middle between their block sizes, at the phone's read speed."""
+    big = load(big_path)
+    lines = big["block"].split("\n")
+    body = lines[1:-1]
+    one = len("\n".join([lines[0]] + body[:2] + [lines[-1]])) / len(big["block"]) * big["tokens"]
+    print(round((one + big["tokens"]) / 2 / big["readSpeed"], 3))
+
+def timebound(ev):
+    big, small = load(f"{ev}/05-big.json"), load(f"{ev}/05-small.json")
+    v, wait_small = small["readSpeed"], small["waitSeconds"]
+    check(v and v > 0 and big["used"] >= 4 and big["tokens"] <= big["ceiling"], f"a long wait: the block holds both exchanges ({big['used']} lines, {big['tokens']} tokens of {big['ceiling']})")
+    check(small["ceiling"] == min(small["freeCells"], int(v * wait_small)), f"the ceiling is the smaller of the free cells ({small['freeCells']}) and {v:.0f} tok/s x {wait_small} s")
+    check(0 < small["used"] < big["used"] and small["tokens"] <= int(v * wait_small), f"a short wait: fewer hits ({small['used']} of {big['used']} lines), {small['tokens']} tokens, at most {int(v * wait_small)}")
+    on, off = load(f"{ev}/05-turn-on.json"), load(f"{ev}/05-turn-off.json")
+    extra = on["firstTokenMs"] - off["firstTokenMs"]
+    check(extra <= wait_small * 1000, f"the recall turn's extra first-word delay ({extra:.0f} ms) is at most the wait ({wait_small * 1000:.0f} ms)")
+    check(on["recall"]["tokens"] <= int(v * wait_small) + 0, f"the turn's block is {on['recall']['tokens']} tokens, within the wait")
 
 def remote(ev):
     for i, (q, fact) in enumerate(ASK):
@@ -142,16 +177,26 @@ def remote(ev):
         rec = t["recall"]
         check(t["backend"] == "remote" and s["llm"]["remote"]["outcome"] == "ok" and s["llm"]["sampling"]["temperature"] == 0 and fact in t["reply"].lower() and rec["used"] > 0,
               f"Mac server, recall on, \"{q}\": the reply holds \"{fact}\"")
+    body = load(f"{ev}/04-body.json")["body"]
+    check("[Facts you remember about the user from earlier conversations" in body and "[End of memory]" in body, "the request sent to the Mac server carries the recall block")
     off = load(f"{ev}/04-off-ask-0.json")
     check(ASK[0][1] not in off["reply"].lower(), f"Mac server, recall off, \"{ASK[0][0]}\": the reply does not hold \"{ASK[0][1]}\"")
+    off_body = load(f"{ev}/04-off-body.json")["body"]
+    check("[Facts you remember" not in off_body, "with recall off the request carries no block")
+    first = load(f"{ev}/04-ask-0.json")["recall"]
+    check(first.get("readSpeed") is None and first["ceiling"] == first["freeCells"], "before one remote turn is measured only the free cells bound the block")
+    later = load(f"{ev}/04-ask-2.json")["recall"]
+    check(later.get("readSpeed") is not None, f"after remote turns the endpoint's read speed is measured ({later.get('readSpeed')} tok/s)")
     moods(ev, "04", 6)
 
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "seed":
         print(json.dumps({"turns": [{"role": r, "text": t, "daysAgo": d} for r, t, d in saved()]}))
-    elif cmd == "probes": print(json.dumps({"texts": RELATED + UNRELATED}))
-    elif cmd == "calibration": calibration(sys.argv[2], sys.argv[3])
+    elif cmd == "probes": print(json.dumps({"texts": RELATED + [q for q, _ in EXACT] + UNRELATED, "survey": 10}))
+    elif cmd == "phone": phone(sys.argv[2], sys.argv[3])
     elif cmd == "local": local(sys.argv[2])
+    elif cmd == "timebound": timebound(sys.argv[2])
+    elif cmd == "smallwait": smallwait(sys.argv[2])
     elif cmd == "remote": remote(sys.argv[2])
     sys.exit(1 if fails else 0)

@@ -477,6 +477,22 @@ final class RecallTests: XCTestCase {
         XCTAssertTrue(SettingsStore.keys.contains("memory.autoRecall"))
     }
 
+    func testTheLongestWaitIsAutomaticUntilTheUserSetsIt() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("recall-settings-\(UUID().uuidString)")
+        dirs.append(dir)
+        let file = dir.appendingPathComponent("settings.json")
+        let kc = Keychain(service: "recall-test-\(UUID().uuidString)")
+        let store = SettingsStore(fileURL: file, keychain: kc)
+        XCTAssertNil(store.memory.longestWaitSeconds, "automatic by default")
+        try store.set(key: "memory.longestWaitSeconds", value: 1.5)
+        XCTAssertEqual(SettingsStore(fileURL: file, keychain: kc).memory.longestWaitSeconds, 1.5)
+        XCTAssertThrowsError(try store.set(key: "memory.longestWaitSeconds", value: 0))
+        XCTAssertThrowsError(try store.set(key: "memory.longestWaitSeconds", value: -2))
+        try store.set(key: "memory.longestWaitSeconds", value: "auto")
+        XCTAssertNil(SettingsStore(fileURL: file, keychain: kc).memory.longestWaitSeconds)
+        XCTAssertTrue(SettingsStore.keys.contains("memory.longestWaitSeconds"))
+    }
+
     // MARK: The turn after a recall turn (gaps T03.1)
 
     func testACheckpointEndsAtTheLastUserMessageThatCarriesABlockAndIsAPrefixOfTheNextTurnsPrompt() {
