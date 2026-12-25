@@ -145,7 +145,15 @@ def local(ev):
         check(t["backend"] == "local" and fact in t["reply"].lower() and rec["used"] > 0 and rec["tokens"] <= rec["ceiling"],
               f"phone model, recall on, \"{q}\": the reply holds \"{fact}\" (block {rec.get('tokens')} tokens, ceiling {rec.get('ceiling')} of {rec.get('freeCells')} free cells)")
     for (q, fact), t in zip(ASK, off_ask):
-        check(fact not in t["reply"].lower() and t["recall"].get("skipped") == "off", f"phone model, recall off, \"{q}\": the reply does not hold \"{fact}\"")
+        # Plan 4.11 (context-plan.md, "recall off, tool on"): the memory tool is always on; with recall off the model may call `search_memory` and use
+        # the fact. So with recall off the fact reaches the reply ONLY through a `search_memory` call: no call, the reply does not hold it; a call, its
+        # result holds it. Either way recall itself was skipped.
+        called = "search_memory" in t.get("toolCalls", [])
+        results = " ".join(r["text"] for r in t.get("toolResults", []) if r.get("name") == "search_memory").lower()
+        if called:
+            check(t["recall"].get("skipped") == "off" and fact in results, f"phone model, recall off, \"{q}\": the model called search_memory and its result holds \"{fact}\" (the fact came by the tool)")
+        else:
+            check(fact not in t["reply"].lower() and t["recall"].get("skipped") == "off", f"phone model, recall off, \"{q}\": no search_memory call, the reply does not hold \"{fact}\"")
     exact_on, exact_off = load(f"{ev}/02-exact-on.json"), load(f"{ev}/03-exact-off.json")
     check(exact_on["backend"] == "local" and "0142" in exact_on["recall"]["block"] and exact_on["recall"]["termRows"],
           "the name \"Zbigniew\" asked alone is recalled by the term-kind rule: the turn's block holds 0142")
@@ -205,8 +213,16 @@ def remote(ev):
         check(any(m["role"] == "user" and m["content"] == rec["block"] + "\n" + q for m in msgs), f"Mac server, recall on, \"{q}\": the request's user message is the block RecallBlock rendered for those hits, then the question")
         check(fact in t["reply"].lower(), f"Mac server, recall on, \"{q}\": the reply holds \"{fact}\"")
     off = load(f"{ev}/04-off-ask-0.json")
-    check(ASK[0][1] not in off["reply"].lower(), f"Mac server, recall off, \"{ASK[0][0]}\": the reply does not hold \"{ASK[0][1]}\"")
     off_body = load(f"{ev}/04-off-body.json")["body"]
+    # Plan 4.11 (context-plan.md, "recall off, tool on"): the memory tool is always on; with recall off the model may call `search_memory` and use the
+    # fact. So with recall off the fact reaches the reply ONLY through a `search_memory` call in the request's history.
+    off_msgs = json.loads(off_body)["messages"]
+    call_ids = {c["id"] for m in off_msgs for c in m.get("tool_calls", []) if c["function"]["name"] == "search_memory"}
+    results = " ".join(str(m.get("content", "")) for m in off_msgs if m.get("role") == "tool" and m.get("tool_call_id") in call_ids).lower()
+    if call_ids:
+        check(ASK[0][1] in results, f"Mac server, recall off, \"{ASK[0][0]}\": the model called search_memory and its result holds \"{ASK[0][1]}\" (the fact came by the tool)")
+    else:
+        check(ASK[0][1] not in off["reply"].lower(), f"Mac server, recall off, \"{ASK[0][0]}\": no search_memory call, the reply does not hold \"{ASK[0][1]}\"")
     check("[Facts you remember" not in off_body, "with recall off the request carries no block")
     first = load(f"{ev}/04-ask-0.json")["recall"]
     check(first.get("readSpeed") is None and first["ceiling"] == first["freeCells"], "before one remote turn is measured only the free cells bound the block")

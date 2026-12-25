@@ -143,6 +143,10 @@ enum HarnessCommandsTimeline {
                     let llm = pipeline.llmManager.local
                     out["backend"] = pipeline.activeRoute
                     out["recall"] = pipeline.lastRecall?.json ?? [:]
+                    // The tool steps of this turn: each call's name and what its result said (a recall-off check reads whether the fact came by the tool).
+                    let steps = history.dropFirst(before)
+                    out["toolCalls"] = steps.flatMap { $0.toolCalls.map(\.name) }
+                    out["toolResults"] = steps.compactMap { m in m.toolResult.map { ["name": $0.name, "text": $0.text ?? ""] } }
                     if let st = llm.lastPrefix {
                         out["prefix"] = ["mode": st.mode.rawValue, "reused": st.reused, "total": st.tokens, "recurrent": llm.context?.isRecurrent ?? false] as [String: Any]
                     }
