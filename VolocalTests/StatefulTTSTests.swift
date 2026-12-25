@@ -37,6 +37,76 @@ final class StatefulTTSTests: XCTestCase {
         XCTAssertFalse(Prefill.fits(.init(start: 0, count: 4, position: 497), capacity: 512))   // pads to 16 slots
     }
 
+    // MARK: the step function's input layer
+
+    func testInputLayerIsLinearWithNaNAsBOS() {
+        // 2 outputs, 3 inputs. The NaN element takes the BOS value.
+        let layer = PocketTtsStatefulModel.InputLayer(weight: [1, 2, 3, 0.5, 0, -1], bias: [10, 20])
+        XCTAssertEqual(layer.inputs, 3)
+        XCTAssertEqual(layer.outputs, 2)
+        var out = [Float](repeating: 0, count: 2)
+        layer.apply(latent: [2, .nan, 4], bos: [7, 8, 9], into: &out)
+        XCTAssertEqual(out, [40, 17])   // 10 + 1·2 + 2·8 + 3·4 and 20 + 0.5·2 + 0·8 − 1·4
+    }
+
+    /// A model folder with a `prefill` and a `step` function that both declare `linear_0_bias_0` (as the real
+    /// model does), each with its own blob in the weight file.
+    private func makeModel(stepBiasType: String = "fp32", sentinel: UInt32 = 0xDEAD_BEEF, byteCount: UInt64? = nil) throws -> URL {
+        let dir = try tempDir()
+        var bin = Data(count: 64)
+        func blob(_ values: [Float]) -> Int {
+            let offset = bin.count
+            var header = Data(count: 64)
+            header.withUnsafeMutableBytes {
+                $0.storeBytes(of: sentinel, as: UInt32.self)
+                $0.storeBytes(of: byteCount ?? UInt64(values.count * 4), toByteOffset: 8, as: UInt64.self)
+                $0.storeBytes(of: UInt64(offset + 64), toByteOffset: 16, as: UInt64.self)
+            }
+            bin.append(header)
+            values.withUnsafeBufferPointer { bin.append(Data(buffer: $0)) }
+            return offset
+        }
+        let prefillBias = blob([9, 9, 9]), weight = blob([1, 2, 3, 4, 5, 6]), stepBias = blob([0.5, -0.5])
+        func const(_ type: String, _ shape: String, _ name: String, _ offset: Int) -> String {
+            "            tensor<\(type), \(shape)> \(name) = const()[name = string(\"\(name)\"), val = tensor<\(type), \(shape)>(BLOBFILE(path = string(\"@model_path/weights/weight.bin\"), offset = uint64(\(offset))))];"
+        }
+        let mil = [
+            "program(1.3)", "{",
+            "    func prefill<ios18>(tensor<fp32, [1, 16, 1024]> cond) {",
+            const("fp32", "[3]", "linear_0_bias_0", prefillBias),
+            "    }",
+            "    func step<ios18>(tensor<fp32, [32]> bos_emb) {",
+            const("fp32", "[2, 3]", "input_linear_weight", weight),
+            const(stepBiasType, "[2]", "linear_0_bias_0", stepBias),
+            "            tensor<fp32, [1, 1, 2]> x_1 = linear(bias = linear_0_bias_0, weight = input_linear_weight, x = input_1)[name = string(\"linear_0\")];",
+            "    }", "}",
+        ].joined(separator: "\n")
+        try FileManager.default.createDirectory(at: dir.appendingPathComponent("weights"), withIntermediateDirectories: true)
+        try Data(mil.utf8).write(to: dir.appendingPathComponent("model.mil"))
+        try bin.write(to: dir.appendingPathComponent("weights/weight.bin"))
+        return dir
+    }
+
+    func testInputLayerIsReadFromTheStepFunction() throws {
+        let layer = try PocketTtsStatefulModel.stepInputLayer(modelURL: try makeModel())
+        XCTAssertEqual(layer.weight, [1, 2, 3, 4, 5, 6])
+        XCTAssertEqual(layer.bias, [0.5, -0.5])   // the step function's constant, not prefill's of the same name
+    }
+
+    func testUnreadableInputLayerFailsTheLoad() throws {
+        typealias E = PocketTtsStatefulModel.InputLayerError
+        XCTAssertThrowsError(try PocketTtsStatefulModel.stepInputLayer(modelURL: try makeModel(stepBiasType: "fp16"))) {
+            XCTAssertEqual($0 as? E, .notFound("linear_0_bias_0"))
+        }
+        XCTAssertThrowsError(try PocketTtsStatefulModel.stepInputLayer(modelURL: try makeModel(sentinel: 1))) {
+            XCTAssertEqual($0 as? E, .badBlob("linear_0_bias_0"))
+        }
+        // A size field larger than the file fails the load like any other bad blob.
+        XCTAssertThrowsError(try PocketTtsStatefulModel.stepInputLayer(modelURL: try makeModel(byteCount: 0xFFFF_FFFF_FFFF_FFF8))) {
+            XCTAssertEqual($0 as? E, .badBlob("linear_0_bias_0"))
+        }
+    }
+
     func testAssetNamesAreFlattened() {
         XCTAssertEqual(PocketTtsStatefulModel.files.map(\.asset), [
             "flowlm_stateful__coremldata.bin", "flowlm_stateful__metadata.json", "flowlm_stateful__model.mil",

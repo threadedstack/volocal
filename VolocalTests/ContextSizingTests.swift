@@ -29,13 +29,14 @@ final class ContextSizingTests: XCTestCase {
     }
 
     func testDefaultModelWithItsProjectorLandsOnTheMeasuredPoint() throws {
-        // Measured on the phone: 47872 tokens with every model and the projector up is the largest size with no memory warning.
+        // Measured on the phone: 36864 tokens with every model and the projector up is the largest size at which it keeps the voice
+        // model in memory while speaking with the camera on (47872 pages all the time).
         // The inputs the app passes for the default model: the catalog's file size and projector (plus the encoder buffer), anchor 97 MB.
         let e = try XCTUnwrap(ModelCatalog.bundled.entries.first { $0.hfFilename == "Qwen_Qwen3.5-2B-Q4_K_S.gguf" })
         let projector = try XCTUnwrap(e.mmproj).sizeBytes
         let n = auto(try XCTUnwrap(e.geometry), trained: try XCTUnwrap(try XCTUnwrap(e.geometry).contextLength), weights: UInt64(e.sizeBytes),
                      anchor: e.measuredLoadMB, reserve: UInt64(projector) + MemoryEstimator.visionEncoderBufferBytes)
-        XCTAssertEqual(Double(n), 47_872, accuracy: Double(ContextSizing.granularity))
+        XCTAssertEqual(Double(n), 36_864, accuracy: Double(ContextSizing.granularity))
     }
 
     func testABiggerLimitGivesABiggerContext() {

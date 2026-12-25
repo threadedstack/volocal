@@ -19,6 +19,18 @@ enum SpeechPriority {
         speechHasWork && leadSeconds < comfortLead
     }
 
+    /// Queued audio (playback seconds) below which text released now is heard only after the player ran dry: a segment
+    /// is audible 0.16-0.25 s after its text is released (measured on the iPhone 13 Pro Max), and the rule is looked
+    /// at once per token.
+    static let dryLead = 0.5
+
+    /// True when the player is about to fall silent in the middle of a reply: nothing is in synthesis or waiting for
+    /// it and the audio queued is nearly played. The sentence being written is then spoken from its first clause on
+    /// (`SentenceBuffer.speechRunsDry`), as the reply's first sentence is.
+    static func speechRunsDry(speechHasWork: Bool, leadSeconds: Double) -> Bool {
+        !speechHasWork && leadSeconds < dryLead
+    }
+
     /// Waits while `shouldYield()` holds (polling), at most `maxYieldSeconds`. Returns the seconds waited.
     @MainActor
     static func waitWhileBehind(pollMs: Int = SpeechPriority.pollMs, maxSeconds: Double = SpeechPriority.maxYieldSeconds,

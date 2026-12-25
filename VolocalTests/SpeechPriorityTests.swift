@@ -73,6 +73,43 @@ final class SpeechPriorityTests: XCTestCase {
         XCTAssertEqual(out, ["Another long opening line goes on and on,"])
     }
 
+    func testSpeechRunsDryOnlyWithNothingInWorkAndLittleAudioQueued() {
+        let d = SpeechPriority.speechRunsDry
+        XCTAssertTrue(d(false, 0), "the player is dry and nothing is coming")
+        XCTAssertTrue(d(false, SpeechPriority.dryLead - 0.1))
+        XCTAssertFalse(d(false, SpeechPriority.dryLead + 0.1), "audio still queued: the sentence stays whole")
+        XCTAssertFalse(d(true, 0), "a segment is in synthesis or waiting: it is heard next")
+    }
+
+    // A later sentence stays whole while audio is queued, and is spoken from its first clause on when the player is
+    // about to fall silent (a short sentence followed by a long one).
+    func testLaterSentenceSpeaksAtItsFirstClauseWhenThePlayerRunsDry() {
+        let b = SentenceBuffer()
+        var out: [String] = []
+        var dry = false
+        b.onSentenceReady = { out.append($0) }
+        b.speechRunsDry = { dry }
+        b.append("He kept the light. The storm that night was the worst he had ever seen, but")
+        XCTAssertEqual(out, ["He kept the light."], "audio queued: the second sentence waits for its end")
+        dry = true
+        b.append(" he")
+        XCTAssertEqual(out, ["He kept the light.", "The storm that night was the worst he had ever seen,"])
+        dry = false
+        b.append(" climbed the stairs, one by one, and lit the lamp. Then")
+        XCTAssertEqual(out.last, "but he climbed the stairs, one by one, and lit the lamp.")
+        XCTAssertEqual(out.count, 3)
+    }
+
+    func testParagraphBreakAfterAFullStopEndsTheSentence() {
+        let b = SentenceBuffer()
+        var out: [String] = []
+        b.onSentenceReady = { out.append($0) }
+        b.append("The lamp was lit.\n\nThe ships came home. \n And")
+        XCTAssertEqual(out, ["The lamp was lit.", "The ships came home."])
+        b.append(" he slept.\n\nthe end")
+        XCTAssertEqual(out.count, 2, "no capital after the break: not taken for a sentence end")
+    }
+
     // The next sentence is synthesized while the previous one still plays (the tail wait is interrupted), so the
     // player never waits for a whole sentence of start-up after the previous one ended.
     func testNextSentenceSynthesizesWhileThePreviousStillPlays() async throws {
@@ -89,6 +126,41 @@ final class SpeechPriorityTests: XCTestCase {
         let first = try XCTUnwrap(speaker.speakAt["The first sentence is here."])
         let second = try XCTUnwrap(speaker.speakAt["The second one follows."])
         XCTAssertLessThan(second.timeIntervalSince(first), 0.8, "second sentence waited for the first to finish playing")
+    }
+
+    // A segment taken off the queue is speech work from that moment, before the speaker reports synthesis.
+    func testSegmentHandedToTheSpeakerCountsAsSpeechWork() async throws {
+        let speaker = FakeSpeaker()
+        speaker.firstFrameDelayMs = 300
+        let p = VoicePipeline()
+        p.speechOverride = speaker
+        p.llmManager.backendOverride = ScriptedBackend(script: ["tok:The first sentence is here. "])
+        p.debugInjectUtterance("hi")
+        let end = Date().addingTimeInterval(10)
+        while Date() < end, !speaker.log.contains(where: { $0.hasPrefix("speak:") }) { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertFalse(speaker.isSynthesizing)
+        XCTAssertTrue(p.llmShouldYieldToSpeech(), "the sentence is with the speaker: the LLM waits its turn")
+        while Date() < end, !(p.state == .listening || p.state == .idle) { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertFalse(p.llmShouldYieldToSpeech(), "the sentence is spoken: nothing left to wait for")
+    }
+
+    // In the pipeline: with no audio queued and nothing in synthesis the second sentence is spoken from its first clause;
+    // with audio queued it stays whole.
+    func testLaterSentenceIsCutAtItsFirstClauseOnlyWhenThePlayerRunsDry() async throws {
+        for (lead, expected) in [(0.0, ["He kept the light.", "The storm that night was the worst he had ever seen,", "but he climbed on."]),
+                                 (2.0, ["He kept the light.", "The storm that night was the worst he had ever seen, but he climbed on."])] {
+            let speaker = FakeSpeaker()
+            speaker.queuedLeadSeconds = lead
+            let p = VoicePipeline()
+            p.speechOverride = speaker
+            let backend = ScriptedBackend(script: ["tok:He kept the light. ", "tok:The storm that night was the worst he had ever seen, but ", "tok:he climbed on. "])
+            backend.delayMs = 150
+            p.llmManager.backendOverride = backend
+            p.debugInjectUtterance("hi")
+            let end = Date().addingTimeInterval(10)
+            while Date() < end, !(p.state == .listening || p.state == .idle) || speaker.scheduledTexts.count < expected.count { try await Task.sleep(for: .milliseconds(20)) }
+            XCTAssertEqual(speaker.scheduledTexts, expected, "lead \(lead)")
+        }
     }
 
     func testLLMYieldsToQueuedSpeechInThePipeline() {

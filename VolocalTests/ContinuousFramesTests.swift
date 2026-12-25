@@ -281,11 +281,11 @@ final class ContinuousFramesTests: XCTestCase {
         t += 11
         let y = await capture(cf2, enc, now: t)
         let step = cf2.nextRoll(key: 1)
-        XCTAssertEqual(step?.rolled.count, 0, "the oldest rolled frame left the 10 s window")
+        XCTAssertEqual(step?.rolled.count, 0, "the oldest rolled frame left the 10 s window, and no other is recent")
         XCTAssertEqual(step?.restart, true)
         XCTAssertEqual(step?.next.id, y.id)
         XCTAssertEqual(cf2.rolled.map(\.id), [x.id], "the old state stays in use until its replacement is decoded")
-        cf2.commitRoll(y, key: 1, restart: true)
+        cf2.commitRoll(y, key: 1, rebuiltOn: [])
         XCTAssertEqual(cf2.rolled.map(\.id), [y.id])
         // a merge selects over the merged span
         let cf3 = make(enc); cf3.clock = { t }
@@ -295,6 +295,51 @@ final class ContinuousFramesTests: XCTestCase {
         XCTAssertNil(cf3.nextRoll(key: 1), "no rolling while a turn is open")
         _ = cf3.takeTurnFrames(merging: true, rollKey: 1)
         XCTAssertEqual(cf3.lastPinMode, .fresh)
+    }
+
+    func testRebuiltStateKeepsItsFramesOfTheWindowsNewerHalf() async {
+        var t = 100.0
+        let enc = FakeEncoder(); let cf = make(enc); cf.clock = { t }
+        var rolled: [VisionImage] = []
+        for at in [100.0, 104, 107, 109] {                   // one frame decoded into the state at each of these times
+            t = at
+            let f = await capture(cf, enc, now: t)
+            XCTAssertEqual(cf.nextRoll(key: 1)?.next.id, f.id)
+            cf.commitRoll(f, key: 1); rolled.append(f)
+        }
+        t = 111                                              // the first frame is 11 s old
+        let e = await capture(cf, enc, now: t)
+        let step = cf.nextRoll(key: 1)
+        XCTAssertEqual(step?.restart, true)
+        XCTAssertEqual(step?.rolled.map(\.id), [rolled[2].id, rolled[3].id], "the frames of the last 5 s stay")
+        XCTAssertEqual(step?.next.id, e.id)
+        cf.commitRoll(e, key: 1, rebuiltOn: step?.rolled)
+        XCTAssertEqual(cf.takeTurnFrames(rollKey: 1).map(\.id), [rolled[2].id, rolled[3].id, e.id], "a turn right after the rebuild sees what changed")
+        XCTAssertEqual(cf.lastPinMode, .same)
+    }
+
+    func testRebuildKeepsTheFramesThatDecodeWithinOneFrameInterval() async {
+        // Frames every second; `stepSeconds`: what each one-frame step takes. The frames kept by the rebuild at t = 111.
+        func kept(stepSeconds: Double) async -> (kept: [UUID]?, recent: [UUID]) {
+            var t = 100.0
+            let enc = FakeEncoder(); let cf = make(enc); cf.clock = { t }
+            cf.activateForTests(intervalMs: 1000)
+            var ids: [UUID] = []
+            for at in [100.0, 107, 108, 109] {
+                t = at
+                let f = await capture(cf, enc, now: t)
+                _ = cf.nextRoll(key: 1)
+                t += stepSeconds
+                cf.commitRoll(f, key: 1); ids.append(f.id)
+            }
+            t = 111
+            _ = await capture(cf, enc, now: t)
+            return (cf.nextRoll(key: 1)?.rolled.map(\.id), Array(ids.dropFirst()))
+        }
+        let slow = await kept(stepSeconds: 0.4)              // 2 frames decode in a second: one kept, and the next
+        XCTAssertEqual(slow.kept, [slow.recent[2]], "a longer rebuild would still be decoding when a second frame arrives")
+        let fast = await kept(stepSeconds: 0.2)              // 5 frames decode in a second: all 3 of the newer half
+        XCTAssertEqual(fast.kept, fast.recent)
     }
 
     func testTurnReusesRolledFramesThatAgedOutOfTheWindow() async {

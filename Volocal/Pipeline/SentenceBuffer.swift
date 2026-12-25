@@ -27,8 +27,13 @@ final class SentenceBuffer {
         onSentenceReady?(text)
     }
 
+    /// Set by the pipeline: true while the audio queued is about to end and nothing is in synthesis or waiting for it
+    /// (`SpeechPriority.speechRunsDry`). The first-segment rule then applies to the sentence in the buffer too: speech
+    /// goes on with its first clause instead of falling silent until the whole sentence is written.
+    var speechRunsDry: (() -> Bool)?
+
     private func splitFirstClause() {
-        guard !firstEmitted else { return }
+        guard !firstEmitted || speechRunsDry?() == true else { return }
         splitAtClauses(limit: 0, once: true)
     }
 
@@ -145,13 +150,9 @@ final class SentenceBuffer {
             // Period: only split if next char is uppercase (avoids Dr., 3.14, U.S.)
             if char == "." {
                 if nextChar == " " || nextChar == "\n" {
-                    // Check if char after space is uppercase
-                    let afterSpace = buffer.index(after: nextIndex)
-                    if afterSpace < buffer.endIndex {
-                        let charAfter = buffer[afterSpace]
-                        if charAfter.isUppercase {
-                            return i..<nextIndex
-                        }
+                    // Check if the char after the spaces and line breaks (a paragraph break is several) is uppercase
+                    if let charAfter = buffer[nextIndex...].first(where: { !$0.isWhitespace }), charAfter.isUppercase {
+                        return i..<nextIndex
                     }
                     // Also split on period + quote
                 } else if nextChar == "\"" || nextChar == "\u{201D}" {

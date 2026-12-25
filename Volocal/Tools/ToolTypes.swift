@@ -67,8 +67,8 @@ struct ToolSpec: Equatable, Codable, Sendable {
     var schema: ToolSchema
     /// Its results end the tool rounds (e.g. `look`): the spoken reply follows.
     var final = false
-    /// A wording tuned for the small on-device model, used instead of `description` when the local model is offered the tool
-    /// (a remote server is offered `description`).
+    /// A wording tuned for the small on-device model, used instead of `description` when a model is offered the tool (a remote
+    /// server is sent the same tool block as the local prompt holds, `RemoteOpenAIProvider`).
     var localDescription: String?
     /// The spec as the on-device model sees it.
     var forLocal: ToolSpec { var t = self; if let d = localDescription { t.description = d }; return t }

@@ -39,6 +39,12 @@ final class VoicePipeline: ObservableObject {
     private var pendingMood: MoodCue?
     private var actionFilter = ActionSpanFilter()
     private var speakingTask: Task<Void, Never>?
+    /// The segment taken off the queue whose synthesis has not returned yet (its ticket; nil = none). It covers the moment
+    /// between a segment leaving the queue and `speech.isSynthesizing` turning true inside `speak`.
+    private var segmentInWork: Int?
+    private var segmentTickets = 0
+    /// A segment is in synthesis or waiting for it.
+    private var speechHasWork: Bool { segmentInWork != nil || speech.isSynthesizing || !segmentQueue.isEmpty }
     /// Turn bookkeeping (revision, pending segments, completion). Every mutation re-publishes `state`.
     private var tracker = TurnTracker() {
         didSet {
@@ -170,7 +176,7 @@ final class VoicePipeline: ObservableObject {
     private var idleSignals: IdleSignals {
         IdleSignals(appActive: appActive,
                     llmGenerating: generatingRevision != nil || llmManager.local.isGenerating,
-                    ttsSynthesising: speech.isSynthesizing || !segmentQueue.isEmpty,
+                    ttsSynthesising: speechHasWork,
                     turnInProgress: tracker.phase == .processing,
                     userSpeaking: !sttManager.partialResult.isEmpty && !sharedAudio.isSpeaking,
                     modelLoading: llmManager.local.isLoadingModel,
@@ -453,6 +459,7 @@ final class VoicePipeline: ObservableObject {
         generationTask = nil
         speakingTask?.cancel()
         speakingTask = nil
+        segmentInWork = nil
         segmentQueue.removeAll()
         pendingMood = nil
         actionFilter.reset()
@@ -773,7 +780,7 @@ final class VoicePipeline: ObservableObject {
             guard let self else { return }
             self.rollTask = nil
             if local.warmCount > before {
-                self.continuousFrames.commitRoll(step.next, key: key, restart: step.restart)
+                self.continuousFrames.commitRoll(step.next, key: key, rebuiltOn: step.restart ? step.rolled : nil)
                 self.rollTick()
             }
         }
@@ -890,6 +897,7 @@ final class VoicePipeline: ObservableObject {
         toolSteps = []
         sentenceBuffer.reset()
         segmentQueue.removeAll()
+        segmentInWork = nil
         updateClauseLimit()
         logger.info("[turn] begin rev=\(myRevision)")
 
@@ -897,6 +905,12 @@ final class VoicePipeline: ObservableObject {
         // queued for a turn that was interrupted in between.
         sentenceBuffer.onSentenceReady = { [weak self] sentence in
             MainActor.assumeIsolated { self?.handleSentence(sentence, revision: myRevision) }
+        }
+        sentenceBuffer.speechRunsDry = { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self else { return false }
+                return SpeechPriority.speechRunsDry(speechHasWork: self.speechHasWork, leadSeconds: self.speech.queuedLeadSeconds)
+            }
         }
 
         generationTask = Task {
@@ -1006,6 +1020,7 @@ final class VoicePipeline: ObservableObject {
             if speakingTask != nil {
                 speakingTask?.cancel()
                 speakingTask = nil
+                segmentInWork = nil
                 speech.stop()
                 dropped += 1
             }
@@ -1196,8 +1211,7 @@ final class VoicePipeline: ObservableObject {
     /// `SpeechPriority`). Replaces the old "TTS waits for the whole reply" serialization, which delayed the first word
     /// by the full generation time and still left every later sentence to play catch-up.
     func llmShouldYieldToSpeech() -> Bool {
-        return SpeechPriority.llmShouldYield(speechHasWork: speech.isSynthesizing || !segmentQueue.isEmpty,
-                                      leadSeconds: speech.queuedLeadSeconds)
+        return SpeechPriority.llmShouldYield(speechHasWork: speechHasWork, leadSeconds: speech.queuedLeadSeconds)
     }
 
     private func processNextSegment(revision myRevision: Int) {
@@ -1205,11 +1219,15 @@ final class VoicePipeline: ObservableObject {
         let seg = segmentQueue.removeFirst()
         guard tracker.segmentStarted(revision: myRevision) else { return }
         let epoch = speech.playbackEpoch
+        segmentTickets += 1
+        let ticket = segmentTickets
+        segmentInWork = ticket
         speakingTask = Task {
             let alive: @MainActor () -> Bool = { [unowned self] in if Task.isCancelled { return false }; return myRevision == self.turnRevision }
             if TTSText.normalize(seg.text).isEmpty {
                 // Nothing to say (a trailing tag, `*sighs*`, emoji only): its mood fires when the audio before it is done.
                 logger.info("[tts] skip seg=\(seg.index) reason=no-speakable-text")
+                if segmentInWork == ticket { segmentInWork = nil }
                 await speech.finishPlayback()
                 guard alive() else { return }
                 fireMood(seg, revision: myRevision, reason: "silent")
@@ -1221,6 +1239,7 @@ final class VoicePipeline: ObservableObject {
                 // generated so the next is synthesized while this one plays (no per-sentence gap). The LLM decodes while
                 // this runs and yields to it while the queued audio is short (`SpeechPriority`). The last sentence waits for playback.
                 let stats = await speech.speak(seg.text, waitForPlayback: debugSerialTTS, epoch: epoch, hooks: hooks)
+                if segmentInWork == ticket { segmentInWork = nil }
                 guard alive() else { return }
                 if stats.chunks == 0 { fireMood(seg, revision: myRevision, reason: "nospeech") }   // failed, timed out, skipped
             }

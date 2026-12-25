@@ -298,31 +298,44 @@ final class ContinuousFrames {
     /// completed steps add to it (`commitRoll`).
     private(set) var rolled: [VisionImage] = []
     private var rollKey = 0
+    /// When the step in flight started, and what the last finished step took per frame it decoded.
+    private var rollStartedAt: TimeInterval = 0
+    private var rollSecondsPerFrame = 0.0
 
     /// The next frame to decode into the rolling state, with the frames already in it: the newest encoded frame after the last
     /// one rolled. `key` identifies what the state was built on (history, persona, attached images): another key starts it
     /// over. A state holds at most one frame fewer than a turn carries (the turn adds its own newest). When its oldest frame has
-    /// left the 10 s window the state is rebuilt from the newest frame (`restart`); the old state stays in use until that
-    /// replacement has been decoded, so a turn that arrives meanwhile still reuses it. nil when there is nothing to add.
+    /// left the 10 s window the state is rebuilt (`restart`) from the next frame and the frames it keeps: its own of the window's
+    /// newer half (`FrameWindow.rebuildKeepSeconds`), as many of the most recent as decode, with the next frame, within one frame
+    /// interval at the last step's pace, so that the encoder is back before a second frame arrives. The old state stays in use
+    /// until that replacement has been decoded, so a turn that arrives meanwhile still reuses it. nil when there is nothing to add.
     func nextRoll(key: Int) -> (rolled: [VisionImage], next: VisionImage, restart: Bool)? {
         guard active, !turnOpen else { return nil }
         if key != rollKey { rolled = []; rollKey = key }
         let now = clock()
         let restart = rolled.first.map { $0.capturedAt < now - FrameWindow.windowSeconds } ?? false
-        let base = restart ? [] : rolled
         let budget = llmMode() == .remoteOnly ? FrameWindow.imageBudget : FrameWindow.budget(contextTokens: local.contextTokens)
         let capacity = min(FrameWindow.maxFramesPerTurn, max(1, budget / max(1, tokensPerFrame))) - 1
+        var base = rolled
+        if restart {
+            let recent = rolled.filter { $0.capturedAt >= now - FrameWindow.rebuildKeepSeconds }
+            let fit = rollSecondsPerFrame > 0 && intervalMs > 0 ? Int(Double(intervalMs) / 1000 / rollSecondsPerFrame) : recent.count + 1
+            base = Array(recent.suffix(max(0, fit - 1)))
+        }
         guard base.count < capacity else { return nil }
         let since = max(lastReplyEnd, lastTakeAt, now - FrameWindow.windowSeconds)
         let after = rolled.last?.capturedAt ?? -.infinity
         guard let next = window.entries.last(where: { $0.encoded && $0.image.capturedAt >= since && $0.image.capturedAt > after })?.image else { return nil }
+        rollStartedAt = now
         return (base, next, restart)
     }
 
-    /// The state now holds `image` too (its decode finished); after a `restart` it holds only that frame.
-    func commitRoll(_ image: VisionImage, key: Int, restart: Bool = false) {
-        guard key == rollKey, !turnOpen, restart || (rolled.last.map { $0.capturedAt < image.capturedAt } ?? true) else { return }
-        if restart { rolled = [image] } else { rolled.append(image) }
+    /// The state now holds `image` too (its decode finished). `rebuiltOn`: the step was a `restart`, and the state holds the
+    /// frames it kept and `image`.
+    func commitRoll(_ image: VisionImage, key: Int, rebuiltOn kept: [VisionImage]? = nil) {
+        guard key == rollKey, !turnOpen, kept != nil || (rolled.last.map { $0.capturedAt < image.capturedAt } ?? true) else { return }
+        if let kept { rolled = kept + [image] } else { rolled.append(image) }
+        rollSecondsPerFrame = (clock() - rollStartedAt) / Double((kept?.count ?? 0) + 1)
     }
 
     /// The conversation was cleared: nothing carries over to the next turn.
@@ -342,7 +355,7 @@ final class ContinuousFrames {
     /// Harness: the camera's source changed (another scene): the frames of the old one leave the window.
     func clearWindow() { window.clear(); pending = nil; pendingFrame = nil; sceneEpoch += 1 }
     /// Tests: runs as if Settings > Camera were continuous, without a camera.
-    func activateForTests() { active = true }
+    func activateForTests(intervalMs: Int = 0) { active = true; self.intervalMs = intervalMs }
     var encodeLoopIdle: Bool { loop == nil }
     #endif
 }

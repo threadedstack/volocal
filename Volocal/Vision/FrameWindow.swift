@@ -5,6 +5,9 @@ import Foundation
 struct FrameWindow: Sendable {
     /// How far back a turn may look.
     static let windowSeconds = 10.0
+    /// A rolled state that is rebuilt keeps its frames no older than this: half the window, so the oldest frame it keeps has at
+    /// least that long before it leaves the window, and the next rebuild is at least that far away.
+    static let rebuildKeepSeconds = windowSeconds / 2
     /// Image tokens one turn may spend on frames (spec 4H "Continuous"): 1024, so a smaller interval gives the model more frames per turn,
     /// up to 16 at 64 tokens each.
     static let imageBudget = 1024

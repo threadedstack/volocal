@@ -22,10 +22,8 @@ final class RemoteToolTests: XCTestCase {
                                       schema: ToolSchema(fields: [ToolField(name: "city", kind: .string, help: "the city name")]))
     static let timeSpec = ToolSpec(name: "get_time", description: "Get the current local time in a city.",
                                    schema: ToolSchema(fields: [ToolField(name: "city", kind: .string, help: "the city name")]))
-    /// The wording `LookTool` uses (`LookToolText`).
-    static let lookSpec = ToolSpec(name: "look",
-                                   description: LookToolText.description,
-                                   schema: .none, final: true)
+    /// The look tool as the app offers it (`LookTool`): the request carries its on-device wording (`ToolSpec.forLocal`).
+    static let lookSpec = LookTool().spec
 
     private func params(max: Int = 200) -> SamplingParams {
         var p = SamplingParams.voiceDefault
@@ -528,7 +526,8 @@ final class RemoteToolTests: XCTestCase {
     private func decide(_ set: [Phrase], name: String) async throws -> (correct: Int, falseLooks: Int, missed: [String]) {
         var correct = 0, falseLooks = 0
         var missed: [String] = []
-        let system = "You are a friendly voice companion on a phone with a camera. Keep answers short. Facts and general questions need no camera."
+        // The system text the app sends: the default persona and the mood instruction (the provider adds the look lead).
+        let system = PromptComposer.compose().full
         for ph in set {
             let r = try await steps(provider(base: "\(Self.host):8091/v1", system: system), [ChatMessage(role: .user, content: ph.text)], tools: [Self.lookSpec], max: 60)
             let looked = r.calls.flatMap { $0 }.contains { $0.name == "look" }
