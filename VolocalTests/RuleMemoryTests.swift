@@ -179,7 +179,8 @@ final class RuleMemoryTests: XCTestCase {
         _ = try rules.add(text: "Keep every price.", memory: true)
         _ = await job.run(stop: IdleStop())
         XCTAssertEqual(w.requests.count, first, "notes already written are never rewritten")
-        XCTAssertEqual(try await s.entries().map(\.text), notes)
+        let after = try await s.entries().map(\.text)
+        XCTAssertEqual(after, notes)
         // The exchange noted afterwards gets the rule.
         try await s.append(TimelineTurn(seq: 5, id: UUID(), ts: t0.addingTimeInterval(5), role: .user, text: "question later words here"))
         try await s.append(TimelineTurn(seq: 6, id: UUID(), ts: t0.addingTimeInterval(6), role: .assistant, text: "answer later words here"))
@@ -206,12 +207,14 @@ final class RuleMemoryTests: XCTestCase {
         // Without the rule the three exchanges are one chunk.
         let s0 = try await timeline(exchanges: 3), w0 = writer()
         _ = await job(s0, w0, rules: []).run(stop: IdleStop())
-        XCTAssertEqual(try await s0.entries().map(\.firstSeq), [1], "one chunk of the three exchanges")
+        let seq0 = try await s0.entries().map(\.firstSeq)
+        XCTAssertEqual(seq0, [1], "one chunk of the three exchanges")
         // With it the same chunk no longer fits the cells, and each exchange is noted on its own.
         let s1 = try await timeline(exchanges: 3), w1 = writer()
         let j1 = job(s1, w1, rules: rules.memoryTexts)
         for _ in 0..<3 { _ = await j1.run(stop: IdleStop()) }
-        XCTAssertEqual(try await s1.entries().map(\.firstSeq), [1, 3, 5])
+        let seq1 = try await s1.entries().map(\.firstSeq)
+        XCTAssertEqual(seq1, [1, 3, 5])
         XCTAssertGreaterThanOrEqual(need(try XCTUnwrap(w1.requests.first)), cells, "the first request, of the whole chunk, did not fit")
     }
 }
