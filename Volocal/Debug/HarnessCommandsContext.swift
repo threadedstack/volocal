@@ -1038,7 +1038,7 @@ enum HarnessCommandsContext {
         o["turns"] = rows
         o["memoryWarningsDuringTurns"] = llm.memoryWarnings - warnings0
         o["lastWarning"] = ["footprintMB": llm.lastWarningFootprintMB, "availableMB": llm.lastWarningAvailableMB, "droppedCheckpointMB": llm.lastWarningDroppedMB,
-                            "projectorLoaded": llm.lastWarningProjectorLoaded]
+                            "projectorLoaded": llm.lastWarningProjectorLoaded, "shed": llm.lastWarningShed, "detail": llm.lastWarningDetail, "history": llm.warningHistory]
         // The checkpoints the app itself took at this depth: size, copy time when taken, restore time now.
         o["liveCheckpoints"] = await ctx.checkpointCosts()
         o["checkpointMB"] = Double(await ctx.checkpointBytes) / 1_048_576

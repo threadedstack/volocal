@@ -22,6 +22,7 @@ enum HarnessCommands {
         HarnessCommandsSampling.install(pipeline: pipeline)
         HarnessCommandsMatrix.install(pipeline: pipeline)
         HarnessCommandsContext.install(pipeline: pipeline)
+        HarnessCommandsCkpt.install(pipeline: pipeline)
         HarnessCommandsCatalog.install()
         HarnessCommandsHF.install()
         HarnessCommandsDownload.install()

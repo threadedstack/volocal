@@ -306,6 +306,27 @@ final class BackgroundJobTests: XCTestCase {
         XCTAssertFalse(MemoryEstimator.fitsBuild(extraBytes: 1, footprint: 0, limit: ContextSizing.headroomBytes))
     }
 
+    // MARK: The build's bytes are shed candidates of the memory warning (same rule as the checkpoints and the projector)
+
+    func testTheBuildIsOneMoreCandidateOfTheCheapestCoveringSet() {
+        let mb: UInt64 = 1_048_576
+        let cks = [WarningShedding.Checkpoint(kind: .system, tokens: 253, bytes: 56 * mb), WarningShedding.Checkpoint(kind: .rolling, tokens: 30_780, bytes: 357 * mb)]
+        // The system checkpoint (56 MB) alone does not cover 58 MB; the build progress costs 6 s of reading again; the rolling checkpoint 30,527 tokens at 100 tok/s; the projector 8 s.
+        let covered = WarningShedding.plan(excess: 58 * mb, checkpoints: cks, projectorBytes: 684 * mb, projectorRebuildSeconds: 8, readTokensPerSecond: 100,
+                                           buildBytes: 60 * mb, buildRebuildSeconds: 6)
+        XCTAssertTrue(covered.dropBuild, "the build covers the excess for the least reading")
+        XCTAssertTrue(covered.dropCheckpoints.isEmpty); XCTAssertFalse(covered.dropProjector)
+        XCTAssertEqual(covered.freedBytes, 60 * mb)
+        // More than the build frees: the next cheapest member joins it, by the same rule.
+        let more = WarningShedding.plan(excess: 100 * mb, checkpoints: cks, projectorBytes: 684 * mb, projectorRebuildSeconds: 8, readTokensPerSecond: 100,
+                                        buildBytes: 60 * mb, buildRebuildSeconds: 6)
+        XCTAssertTrue(more.freedBytes >= 100 * mb)
+        // Nothing to cover, nothing dropped; a build with no bytes (cells in the shared buffer free nothing) is never a candidate.
+        XCTAssertEqual(WarningShedding.plan(excess: 0, checkpoints: cks, projectorBytes: 0, projectorRebuildSeconds: 0, readTokensPerSecond: 100, buildBytes: 60 * mb, buildRebuildSeconds: 6), WarningShedding.Plan())
+        let none = WarningShedding.plan(excess: 58 * mb, checkpoints: cks, projectorBytes: 0, projectorRebuildSeconds: 0, readTokensPerSecond: 100, buildBytes: 0, buildRebuildSeconds: 6)
+        XCTAssertFalse(none.dropBuild)
+    }
+
     func testCalibrationTellsTheMechanismAndASwapWay() throws {
         let c = try ContextCalibration.decode(Data(#"{"version":1,"models":{"m":{"arch":"a","mechanism":2,"swapWay":1,"systemTrimAccepted":false},"n":{"arch":"b"}}}"#.utf8))
         XCTAssertEqual(c.models["m"]?.buildMechanism, .sharedCells)

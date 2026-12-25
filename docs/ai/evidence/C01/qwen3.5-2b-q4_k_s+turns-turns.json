@@ -1,25 +1,101 @@
 {
   "cmd" : "ctx_matrix",
-  "endMs" : 503361309.29079098,
-  "id" : "c179819582025310",
-  "launch" : "20261225-034848-680c",
+  "endMs" : 507926272.3955,
+  "id" : "c179820041020667",
+  "launch" : "20261225-050441-5aa7",
   "ok" : true,
   "result" : {
     "arch" : "qwen35",
-    "availableMB" : 3109,
+    "availableMB" : 2042.3,
     "build" : "Perf",
     "camera" : "onRequest",
-    "checkpointMB" : 0,
-    "footprintMB" : 987,
+    "checkpointMB" : 429.53107070922852,
+    "footprintMB" : 2053.6999999999998,
     "historyCapLifted" : true,
     "lastWarning" : {
-      "availableMB" : 2024.8,
-      "droppedCheckpointMB" : 25.600000000000001,
-      "footprintMB" : 2071.1999999999998,
-      "projectorLoaded" : true
+      "availableMB" : 2034.2,
+      "detail" : {
+        "availableMB" : 2034.2,
+        "checkpointMB" : 428.10000000000002,
+        "checkpoints" : [
+          {
+            "kind" : "system",
+            "mb" : 25.600000000000001,
+            "tokens" : 541
+          },
+          {
+            "kind" : "rolling",
+            "mb" : 402.5,
+            "tokens" : 32649
+          }
+        ],
+        "excessMB" : 0,
+        "footprintMB" : 2061.8000000000002,
+        "observedExtraMB" : 195.5,
+        "plannedAvailableMB" : 2009.5999999999999,
+        "plannedFootprintMB" : 1438.3,
+        "projectorMB" : 719.89999999999998,
+        "readTokensPerSecond" : 125,
+        "rebuildSeconds" : 0,
+        "settledExtraMB" : 220,
+        "shed" : [
+
+        ],
+        "shedMB" : 0
+      },
+      "droppedCheckpointMB" : 0,
+      "footprintMB" : 2061.8000000000002,
+      "history" : [
+        {
+          "availableMB" : 2034.2,
+          "checkpointMB" : 428.10000000000002,
+          "checkpoints" : [
+            {
+              "kind" : "system",
+              "mb" : 25.600000000000001,
+              "tokens" : 541
+            },
+            {
+              "kind" : "rolling",
+              "mb" : 402.5,
+              "tokens" : 32649
+            }
+          ],
+          "excessMB" : 0,
+          "footprintMB" : 2061.8000000000002,
+          "observedExtraMB" : 195.5,
+          "plannedAvailableMB" : 2009.5999999999999,
+          "plannedFootprintMB" : 1438.3,
+          "projectorMB" : 719.89999999999998,
+          "readTokensPerSecond" : 125,
+          "rebuildSeconds" : 0,
+          "settledExtraMB" : 220,
+          "shed" : [
+
+          ],
+          "shedMB" : 0
+        }
+      ],
+      "projectorLoaded" : true,
+      "shed" : [
+
+      ]
     },
     "liveCheckpoints" : [
-
+      {
+        "copyMs" : 115.40000000000001,
+        "kind" : "system",
+        "mb" : 25.600000000000001,
+        "restoreMs" : 22.800000000000001,
+        "tokens" : 541
+      },
+      {
+        "copyMs" : 777.70000000000005,
+        "kind" : "rolling",
+        "mb" : 403.89999999999998,
+        "restoreMs" : 506.30000000000001,
+        "tokens" : 32770
+      }
     ],
     "memoryWarningsDuringTurns" : 1,
     "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
@@ -27,8 +103,7 @@
     "phase" : "all",
     "projectorLoadedAtStart" : true,
     "recurrent" : true,
-    "reuseNotRun" : "the rolling checkpoint was dropped (memory warning) after the turn that read the window: the next turn would re-read the whole window",
-    "rollingCheckpointKeptAfterFullRead" : false,
+    "rollingCheckpointKeptAfterFullRead" : true,
     "seededExchanges" : 166,
     "seededTokens" : 30780,
     "seedPlan" : {
@@ -39,45 +114,106 @@
     },
     "turns" : {
       "turnAfterFullRead" : {
-
+        "availableMB" : 2043.9000000000001,
+        "firstAudioMs" : 4466.3000000000002,
+        "firstTokenMs" : 1223.0999999999999,
+        "footprintMB" : 2052.0999999999999,
+        "heard" : "tell me one small thing about the number two in one short sentence",
+        "historyKept" : 335,
+        "memoryWarningsSoFar" : 1,
+        "mode" : "checkpoint",
+        "prefillMs" : 924.39999999999998,
+        "projectorLoaded" : true,
+        "promptTokens" : 32735,
+        "readTokensPerSecond" : 93,
+        "reason" : "eog",
+        "reused" : 32649,
+        "utteranceEndToSpeechStartMs" : 4687.6999999999998,
+        "wallS" : 24.600000000000001
       },
       "turnFullRead" : {
-        "availableMB" : 3109,
-        "firstAudioMs" : 329995.90000000002,
-        "firstTokenMs" : 326769.40000000002,
-        "footprintMB" : 987,
+        "availableMB" : 2048.4000000000001,
+        "firstAudioMs" : 263676.79999999999,
+        "firstTokenMs" : 261527.89999999999,
+        "footprintMB" : 2047.5999999999999,
         "heard" : "what did we talk about most recently and answer in one short sentence",
         "historyKept" : 333,
         "memoryWarningsSoFar" : 1,
         "mode" : "full",
-        "prefillMs" : 326113.20000000001,
-        "projectorLoaded" : false,
-        "promptTokens" : 32671,
-        "readTokensPerSecond" : 100.2,
+        "prefillMs" : 261331.60000000001,
+        "projectorLoaded" : true,
+        "promptTokens" : 32674,
+        "readTokensPerSecond" : 125,
         "reason" : "eog",
         "reused" : 0,
-        "utteranceEndToSpeechStartMs" : 4573.1999999999998
+        "utteranceEndToSpeechStartMs" : 4573.5,
+        "wallS" : 279.5
       },
       "turnLostState" : {
         "sameMeasurementAs" : "turnFullRead",
         "why" : "on this build a lost sequence 0 is re-read as the whole window; the step-form prompt of 4.4 does not exist yet"
       },
       "turnReuse" : [
-
+        {
+          "availableMB" : 2043.9000000000001,
+          "firstAudioMs" : 4466.3000000000002,
+          "firstTokenMs" : 1223.0999999999999,
+          "footprintMB" : 2052.0999999999999,
+          "heard" : "tell me one small thing about the number two in one short sentence",
+          "historyKept" : 335,
+          "memoryWarningsSoFar" : 1,
+          "mode" : "checkpoint",
+          "prefillMs" : 924.39999999999998,
+          "projectorLoaded" : true,
+          "promptTokens" : 32735,
+          "readTokensPerSecond" : 93,
+          "reason" : "eog",
+          "reused" : 32649,
+          "utteranceEndToSpeechStartMs" : 4687.6999999999998,
+          "wallS" : 24.600000000000001
+        },
+        {
+          "availableMB" : 2042.4000000000001,
+          "firstAudioMs" : 6088.8000000000002,
+          "firstTokenMs" : 2412.5,
+          "footprintMB" : 2053.5999999999999,
+          "heard" : "and one more small thing about the number three in one short sentence",
+          "historyKept" : 337,
+          "memoryWarningsSoFar" : 1,
+          "mode" : "checkpoint",
+          "prefillMs" : 1168,
+          "projectorLoaded" : true,
+          "promptTokens" : 32795,
+          "readTokensPerSecond" : 72.799999999999997,
+          "reason" : "eog",
+          "reused" : 32710,
+          "utteranceEndToSpeechStartMs" : 4662.1000000000004,
+          "wallS" : 20.800000000000001
+        }
       ],
       "turnReuseSummary" : {
         "firstAudioMs" : {
-          "n" : 0
+          "max" : 6088.8000000000002,
+          "mean" : 5277.6000000000004,
+          "min" : 4466.3000000000002,
+          "n" : 2,
+          "p50" : 4466.3000000000002,
+          "p95" : 6088.8000000000002
         },
         "firstTokenMs" : {
-          "n" : 0
+          "max" : 2412.5,
+          "mean" : 1817.8,
+          "min" : 1223.0999999999999,
+          "n" : 2,
+          "p50" : 1223.0999999999999,
+          "p95" : 2412.5
         }
       }
     },
     "warmup" : {
-      "firstAudioMs" : 3666.5999999999999,
-      "heard" : "say hello in one short sentence"
+      "firstAudioMs" : 3115.5999999999999,
+      "heard" : "sayho in one short sentence"
     }
   },
-  "startMs" : 503000532.12983298
+  "startMs" : 507591505.88570797
 }

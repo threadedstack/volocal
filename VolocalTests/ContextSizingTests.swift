@@ -66,3 +66,134 @@ final class ContextSizingTests: XCTestCase {
         XCTAssertEqual(g?.contextLength, 40_960)
     }
 }
+
+// target: sim
+final class WarningSheddingTests: XCTestCase {
+    private let mb: UInt64 = 1_048_576
+    private func cks() -> [WarningShedding.Checkpoint] {
+        [.init(kind: .system, tokens: 253, bytes: 56 * mb), .init(kind: .rolling, tokens: 30_780, bytes: 357 * mb)]
+    }
+
+    func testNothingFreedAtTheDesignPoint() {
+        // the plan 1438.3 MB, checkpoints 413 MB held, the app measured 200 MB beyond them: planned available = 4096 - (1438.3 + 413 + 200)
+        let plannedFootprint = UInt64(1438.3 * 1_048_576.0)
+        let pa = WarningShedding.plannedAvailable(limitBytes: 4096 * mb, plannedFootprintBytes: plannedFootprint, checkpointBytes: 413 * mb, extraBytes: Int64(200 * mb))
+        XCTAssertEqual(Double(pa) / 1_048_576, 4096 - 1438.3 - 413 - 200, accuracy: 0.01)
+        XCTAssertEqual(WarningShedding.excess(availableBytes: pa, plannedAvailableBytes: pa), 0)
+        XCTAssertEqual(WarningShedding.excess(availableBytes: pa - 100 * mb, plannedAvailableBytes: pa), 100 * mb)
+        // nothing measured yet: extra 0, the plan is stricter by exactly that much
+        let none = WarningShedding.plannedAvailable(limitBytes: 4096 * mb, plannedFootprintBytes: plannedFootprint, checkpointBytes: 413 * mb, extraBytes: 0)
+        XCTAssertEqual(none - pa, 200 * mb)
+        // a negative extra (the projector the plan counts is not loaded) raises the planned available memory
+        let neg = WarningShedding.plannedAvailable(limitBytes: 4096 * mb, plannedFootprintBytes: plannedFootprint, checkpointBytes: 0, extraBytes: -Int64(700 * mb))
+        XCTAssertEqual(Double(neg) / 1_048_576, 4096 - 1438.3 + 700, accuracy: 0.01)
+        XCTAssertEqual(WarningShedding.plan(excess: 0, checkpoints: cks(), projectorBytes: 684 * mb, projectorRebuildSeconds: 2, readTokensPerSecond: 100), WarningShedding.Plan())
+    }
+
+    func testSettledExtraIsKeptPerModelSizeAndProjectorState() {
+        let d = UserDefaults(suiteName: "ckpt.test.\(UUID().uuidString)")!
+        let k1 = SettledExtra.key(model: "m.gguf", nCtx: 36864, projectorLoaded: true)
+        let k2 = SettledExtra.key(model: "m.gguf", nCtx: 36864, projectorLoaded: false)
+        let k3 = SettledExtra.key(model: "m.gguf", nCtx: 4096, projectorLoaded: true)
+        XCTAssertNil(SettledExtra.read(key: k1, defaults: d))
+        SettledExtra.record(Int64(200 * mb), key: k1, defaults: d)
+        SettledExtra.record(-Int64(500 * mb), key: k2, defaults: d)
+        SettledExtra.record(Int64(150 * mb), key: k1, defaults: d)   // the latest of the current load
+        XCTAssertEqual(SettledExtra.read(key: k1, defaults: d), Int64(150 * mb))
+        XCTAssertEqual(SettledExtra.read(key: k2, defaults: d), -Int64(500 * mb))
+        XCTAssertNil(SettledExtra.read(key: k3, defaults: d))
+        XCTAssertEqual(SettledExtra.observed(footprint: 2000 * mb, plannedFootprint: 1400 * mb, checkpoints: 400 * mb), Int64(200 * mb))
+    }
+
+    func testEqualCostFreesFewerBytes() {
+        // two sets with the same rebuild cost (0 s: nothing to re-read, no projector): the one that frees fewer bytes wins
+        let c = [WarningShedding.Checkpoint(kind: .turn, tokens: 100, bytes: 50 * mb), WarningShedding.Checkpoint(kind: .beforeLastFrame, tokens: 100, bytes: 80 * mb)]
+        let p = WarningShedding.plan(excess: 40 * mb, checkpoints: c, projectorBytes: 0, projectorRebuildSeconds: 0, readTokensPerSecond: 100)
+        XCTAssertEqual(p.dropCheckpoints, [.turn])
+    }
+
+    func testTheHandlerSheddsNothingInsideTheDesignPoint() async {
+        // wired through the provider: with no model loaded there is nothing to shed, the warning is counted and the detail stays empty
+        let llm = await MainActor.run { LocalLlamaProvider() }
+        await MainActor.run { llm.handleMemoryWarning() }
+        let (n, shed) = await MainActor.run { (llm.memoryWarnings, llm.lastWarningShed) }
+        XCTAssertEqual(n, 1)
+        XCTAssertTrue(shed.isEmpty)
+    }
+
+    func testProjectorGoesBeforeAnyCheckpointWhenItCoversTheExcess() {
+        let p = WarningShedding.plan(excess: 632 * mb, checkpoints: cks(), projectorBytes: 684 * mb, projectorRebuildSeconds: 2, readTokensPerSecond: 100)
+        XCTAssertTrue(p.dropProjector)
+        XCTAssertTrue(p.dropCheckpoints.isEmpty)
+    }
+
+    func testCheapCheckpointBeforeTheRollingOneWhenNoProjector() {
+        let p = WarningShedding.plan(excess: 40 * mb, checkpoints: cks(), projectorBytes: 0, projectorRebuildSeconds: 0, readTokensPerSecond: 100)
+        XCTAssertEqual(p.dropCheckpoints, [.system])
+        XCTAssertEqual(p.rebuildSeconds, 0, accuracy: 0.01)   // the rolling one stays: the next turn restores it, nothing is re-read
+    }
+
+    func testRollingGoesOnlyWhenNothingCheaperCovers() {
+        let p = WarningShedding.plan(excess: 300 * mb, checkpoints: cks(), projectorBytes: 0, projectorRebuildSeconds: 0, readTokensPerSecond: 100)
+        XCTAssertEqual(p.dropCheckpoints, [.rolling])
+        XCTAssertEqual(p.rebuildSeconds, (30_780 - 253) / 100, accuracy: 0.01)
+    }
+
+    func testEverythingWhenNothingCoversTheExcess() {
+        let p = WarningShedding.plan(excess: 5000 * mb, checkpoints: cks(), projectorBytes: 684 * mb, projectorRebuildSeconds: 2, readTokensPerSecond: 100)
+        XCTAssertTrue(p.dropProjector)
+        XCTAssertEqual(p.dropCheckpoints, [.system, .rolling])
+    }
+}
+
+
+// target: sim
+@MainActor
+final class WarningAccountingTests: XCTestCase {
+    private let mb: UInt64 = 1_048_576
+
+    func testPendingReturnShrinksAsTheFootprintFallsAndClearsAboveTheShed() {
+        let p = PendingReturn(footprintAtShed: 2000 * mb, bytes: 700 * mb)
+        XCTAssertEqual(p.pending(footprintNow: 2000 * mb - 200 * mb), 500 * mb)
+        XCTAssertEqual(p.pending(footprintNow: 1300 * mb), 0)
+        XCTAssertEqual(p.pending(footprintNow: 2000 * mb), 700 * mb)   // at its value at the shed: nothing has come back yet, all of it is pending
+        XCTAssertEqual(p.pending(footprintNow: 2000 * mb + 1), 0)       // above it: the memory was used again
+        XCTAssertEqual(p.pending(footprintNow: 2300 * mb), 0)       // above it: used again
+    }
+
+    func testAShedAwaitingReturnIsClearedWhenATurnStartsAndWhenTheProjectorIsLoaded() async {
+        let llm = LocalLlamaProvider()
+        llm.debugSetShedAwaitingReturn(PendingReturn(footprintAtShed: 2000 * mb, bytes: 700 * mb))
+        llm.turnStarting()
+        XCTAssertNil(llm.shedAwaitingReturn)
+        llm.debugSetShedAwaitingReturn(PendingReturn(footprintAtShed: 2000 * mb, bytes: 700 * mb))
+        _ = await llm.ensureVision()
+        XCTAssertNil(llm.shedAwaitingReturn)
+        llm.debugSetShedAwaitingReturn(PendingReturn(footprintAtShed: 2000 * mb, bytes: 700 * mb))
+        try? await llm.loadVision(mmprojPath: "/nonexistent")
+        XCTAssertNil(llm.shedAwaitingReturn)
+    }
+
+    func testTheSettledExtraOfALoadOnlyLowersAndANewLoadStartsOver() {
+        let llm = LocalLlamaProvider()
+        llm.settledDefaults = UserDefaults(suiteName: "ckpt.settle.\(UUID().uuidString)")!
+        let key = SettledExtra.key(model: "m.gguf#1", nCtx: 4096, projectorLoaded: true)
+        llm.settle(Int64(200 * mb), key: key)
+        llm.settle(Int64(260 * mb), key: key)      // a transient peak does not raise it
+        XCTAssertEqual(llm.debugSettledExtra(key: key), Int64(200 * mb))
+        llm.settle(Int64(150 * mb), key: key)
+        XCTAssertEqual(llm.debugSettledExtra(key: key), Int64(150 * mb))
+        llm.debugStartLoad()                        // a reload
+        llm.settle(Int64(230 * mb), key: key)
+        XCTAssertEqual(llm.debugSettledExtra(key: key), Int64(230 * mb))
+        let other = SettledExtra.key(model: "m.gguf#2", nCtx: 4096, projectorLoaded: true)   // another file under the same name
+        XCTAssertNil(llm.debugSettledExtra(key: other))
+        // the turn's peak (30 MB above where the footprint settles) would be recorded as a 30 MB larger extra; the settled reading is what is recorded
+        let peak = SettledExtra.observed(footprint: 1730 * mb, plannedFootprint: 1000 * mb, checkpoints: 50 * mb)
+        let settled = SettledExtra.observed(footprint: 1700 * mb, plannedFootprint: 1000 * mb, checkpoints: 50 * mb)
+        XCTAssertEqual(peak - settled, Int64(30 * mb))
+        XCTAssertEqual(SettledExtra.merged(previous: settled, observed: settled), settled)
+        XCTAssertEqual(SettledExtra.merged(previous: nil, observed: 5), 5)
+        XCTAssertEqual(SettledExtra.merged(previous: 3, observed: 5), 3)
+    }
+}
