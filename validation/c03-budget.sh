@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# covers: validation/c03-prompt-baseline.json VolocalTests/Resources/memory-tool-section.txt Volocal/LLM/ContextBudget.swift Volocal/LLM/ContextBudgetReader.swift Volocal/LLM/RemoteUsage.swift Volocal/LLM/PromptAssembly.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LLMBackend.swift Volocal/LLM/ChatTemplates.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Settings/BrainSettingsModel.swift Volocal/Settings/BrainSettingsView.swift Volocal/Debug/HarnessCommandsBudget.swift Volocal/Debug/HarnessCommandsRules.swift Volocal/Persona
+# covers: validation/c03-prompt-baseline.json VolocalTests/Resources/memory-tool-section.txt VolocalTests/Resources/memory-tool-lead.txt Volocal/LLM/ContextBudget.swift Volocal/LLM/ContextBudgetReader.swift Volocal/LLM/RemoteUsage.swift Volocal/LLM/PromptAssembly.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LLMBackend.swift Volocal/LLM/ChatTemplates.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Settings/BrainSettingsModel.swift Volocal/Settings/BrainSettingsView.swift Volocal/Debug/HarnessCommandsBudget.swift Volocal/Debug/HarnessCommandsRules.swift Volocal/Persona
 # serial-audio
 # C03 part 1 on-device check. The prompts the model reads are unchanged: a short seeded conversation (two exchanges and one fixed question,
 # nothing for the fitter to cut) and a tool-bearing prompt; each rendered prompt's sha256 and length equal the baseline produced by the same steps on
@@ -194,6 +194,10 @@ golden=open("VolocalTests/Resources/memory-tool-section.txt").read()
 print(("PASS " if section==golden else "FAIL ")+"the memory tool's section on the phone is the pinned one (VolocalTests/Resources/memory-tool-section.txt)")
 ok&=section==golden
 bare=head+short[cut:]
+# With any tool on offer the mood instruction carries the existing tool lead (PromptComposer.suffix): put the instruction's own wording back, once.
+lead=open("VolocalTests/Resources/memory-tool-lead.txt").read()
+assert bare.count(lead)==1, f"the tool lead occurs {bare.count(lead)} times in the short prompt, not once"
+bare=bare.replace(lead,"Begin every reply with")
 n["short"]={"sha256":hashlib.sha256(bare.encode()).hexdigest(),"chars":len(bare)}
 for k in sorted(k for k in b if not k.startswith("_")):
     same=b[k]==n.get(k); ok&=same

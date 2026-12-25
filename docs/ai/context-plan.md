@@ -932,6 +932,7 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   the existing wrapper; there is no protocol of its own. On the remote path it goes through the OpenAI tools adapter.
   It is registered at app start, always enabled; its tokens are part of `tools` in 4.1.
 - Its result is saved as a `tool` row of the timeline with its exchange (4.8).
+- With the memory tool always on offer, the mood instruction always carries the existing tool lead (V04d's wording in `PromptComposer.suffix`: "If a tool is needed to answer, call it first, with no mood tag. Otherwise begin every reply with"; with `look` on offer, its own lead): no new prompt text, and the instruction's own text is unchanged.
 - The tool loop (V04a), the local native formats (V04d) and the remote adapter are on main, so T04 proves it end to end.
 
 ### 4.12 Privacy

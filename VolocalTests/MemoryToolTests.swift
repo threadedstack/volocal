@@ -608,4 +608,21 @@ final class MemoryToolTests: XCTestCase {
         let p = VoicePipeline()
         XCTAssertEqual(Qwen35ToolFormat().systemBlock([p.memoryTool.spec]), golden)
     }
+
+    /// With the memory tool always on offer the mood instruction carries the existing tool lead (V04d's wording, no new text). The file is what
+    /// `validation/c03-budget.sh` puts back to the instruction's own wording before comparing with main's prompt.
+    func testTheMoodInstructionCarriesTheExistingToolLeadWhenTheMemoryToolIsOnOffer() throws {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Resources/memory-tool-lead.txt")
+        let lead = try String(contentsOf: file, encoding: .utf8)
+        let instruction = MoodPrompt.instruction()
+        XCTAssertTrue(instruction.contains("Begin every reply with"))
+        let memory = VoicePipeline().memoryTool.spec
+        XCTAssertEqual(PromptComposer.suffix(instruction, tools: [memory]), instruction.replacingOccurrences(of: "Begin every reply with", with: lead))
+        XCTAssertEqual(lead.count, 74 + "begin every reply with".count)
+        let look = LookTool().spec
+        let withLook = PromptComposer.suffix(instruction, tools: [look, memory])
+        XCTAssertEqual(withLook, instruction.replacingOccurrences(of: "Begin every reply with", with: "If the user wants you to look at something, read text aloud, describe or identify something, call the look tool first, with no mood tag. Otherwise begin every reply with"))
+        XCTAssertEqual(PromptComposer.suffix(instruction, tools: []), instruction, "no tools: the instruction is unchanged")
+        XCTAssertEqual(instruction.components(separatedBy: lead).count, 1, "the instruction itself has none of it")
+    }
 }

@@ -39,6 +39,7 @@ restore() {
   sset 99-wait '{"key":"memory.longestWaitSeconds","value":"auto"}'
   c 99-mode set_llm_mode "{\"mode\":\"$MODE\"}"
   c 99-remote set_remote "{\"baseURL\":\"$BASE\"}"
+  c 99-llm llm_config '{"greedy":false}'
   c 99-erase timeline_erase '{}'
 }
 trap restore EXIT
@@ -47,7 +48,11 @@ scripts/mac-llm-server.sh status >/dev/null 2>&1 || scripts/mac-llm-server.sh st
 $D deploy > "$EV/remote-deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
 c 00-ready wait_ready '{"timeout":240}' 260
 c 00-isolate mic_isolate '{"on":true}'   # this check is not about acoustics: the room stays out of it
-c 00-llm llm_config '{"maxTokens":160}'
+# The reply is read for a saved fact, so sampling is taken out of it (the same prompt gives the same reply), as t03-remote does; put back on exit.
+c 00-llm-before llm_config '{}'
+BEFORE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"]; print([r["maxTokens"], r["temperature"], r["userSet"]])' "$EV/remote-00-llm-before.json")
+[ -n "$BEFORE" ] || { echo "FAIL could not read the sampling settings before changing them"; exit 1; }
+c 00-llm llm_config '{"maxTokens":160,"greedy":true}'
 c 00-erase timeline_erase '{}'
 sset 00-recall '{"key":"memory.autoRecall","value":false}'
 c 00-remote set_remote "{\"baseURL\":\"$BASE\",\"modelName\":\"local\"}"
@@ -141,4 +146,5 @@ print(("PASS " if ok else "FAIL ")+"the restored window holds the tool step: sam
 PY
 
 restore; trap - EXIT
+ck "$EV/remote-99-llm.json" "[r['maxTokens'], r['temperature'], r['userSet']] == $BEFORE" "the reply cap and sampling are back as they were before the check"
 [ $fail = 0 ] && echo "T04 on-device validation (remote): all steps passed" || { echo "T04 on-device validation (remote): FAILED"; exit 1; }
