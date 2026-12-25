@@ -737,13 +737,16 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   `rules3-results.json` (the shipped rule's figures are under `J_shippedRule`; `G_chosenRule` and `H_fairPadding` belong to best
   minus second). `rules-results.json` and `rules2-results.json` were measured on the Mac's vectors; `rules3-results.json` on
   the phone's vectors for the 92 calibration rows and the queries and the Mac's for the filler. **The cut** is fitted once, on
-  the phone's vectors (`"vectors": "phone"` in `calibration.json`), as the midpoint between the highest unrelated gap over every
-  configuration (3.1288) and the lowest accepted positive gap above it (3.1504): **3.1395729**, a half margin
-  of 0.0108 each side (the cut that lets no unrelated through and nothing more is 3.1288). **Depth of the drop search, compared on
+  the phone's vectors (`"vectors": "phone"` in `calibration.json`), and under the measured Mac-against-phone noise: the
+  calibration vectors are perturbed with random noise of the measured per-component spread (0.00076, 5 trials per
+  configuration), the highest unrelated gap seen under that noise is 3.1539 and the lowest accepted positive gap above it
+  is 3.1561, and the cut is their midpoint: **3.1550** (3.1549873), a half margin of 0.0011 each side. (At the committed
+  vectors without noise the highest unrelated gap is 3.1288 and the lowest accepted positive above it 3.1504, whose midpoint is
+  3.1396; the cut that lets no unrelated through under the noise and nothing more is 3.1539.) **Depth of the drop search, compared on
   all ten configurations** (base 92 rows, and N = 400, 4,000, 40,000 for each of household, topics and mixed; positives found of
   61 summed over the configurations; the facts-restated test plants 15 facts in 0, 1, 2 or 4 restating turns, 30 fact queries):
 
-  | Depth | Cut for zero unrelated | Positives over the configurations | Facts found, different text, 0 / 1 / 2 / 4 restatements |
+  | Depth | Cut for zero unrelated (committed vectors) | Positives over the configurations | Facts found, different text, 0 / 1 / 2 / 4 restatements |
   |---|---|---|---|
   | (i) all rows | 10.6549 | 220 (22/61 in each: the term-kind rule only) | 9 / 9 / 9 / 9 |
   | (ii) the top `⌈√N⌉ + 1` scores | 3.1288 | 380 | 18 / 20 / 19 / 18 |
@@ -751,7 +754,7 @@ user's words and adds the relevant hits itself. No decision by the model and no 
 
   (iii) gives exactly the numbers of (ii) and needs no picked width, so it is shipped; (i) puts so many weak rows in the list
   that the drop is found far down and the cut rises until only the term-kind rule is left. With identical text restated, (ii)
-  and (iii) find 18 of 30 at every count. Shipped rule at the shipped cut, positives found of 61 (unrelated accepted 0 of 59 in
+  and (iii) find 18 of 30 at every count. Shipped rule at the shipped cut (3.1550; `positivesAtTheCutPerConfiguration`), positives found of 61 (unrelated accepted 0 of 59 in
   every cell):
 
   | Configuration | 92 | household 400 / 4,000 / 40,000 | topics 400 / 4,000 / 40,000 | mixed 400 / 4,000 / 40,000 |
@@ -759,10 +762,9 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   | Positives | 37 | 44 / 43 / 42 | 37 / 35 / 33 | 42 / 35 / 32 |
 
   The term-kind rule alone accepts 22 of 61 positives, 0 unrelated and 1 of the 22 relabelled queries at every configuration.
-  **Margins at the shipped cut** (lowest accepted positive's gap minus the cut, then the cut minus the highest unrelated gap):
-  base 92 0.062 / 0.346; household 400 0.090 / 0.445; household 4000 0.103 / 0.233; household 40000 0.027 / 0.199; topics 400 0.043 / 0.435; topics 4000 0.164 / 0.011; topics 40000 0.057 / 0.385; mixed 400 0.040 / 0.842; mixed 4000 0.041 / 0.779; mixed 40000 0.195 / 0.949. The smallest positive-side margin is 0.027 (household 40000); the cut sits at the midpoint of the largest
-  unrelated gap and the lowest accepted positive above it, topics at 4,000 rows being where the highest unrelated gap is.
-  **Figures at base 92 and at mixed 4,000 rows** (the two configurations the shipped rule's detail is measured for), strict
+  **Margins at the shipped cut** (lowest accepted positive's gap minus the cut, then the cut minus the highest unrelated gap at the committed vectors):
+  base 92 0.047 / 0.361; household 400 0.075 / 0.460; household 4000 0.088 / 0.248; household 40000 0.012 / 0.214; topics 400 0.028 / 0.450; topics 4000 0.149 / 0.026; topics 40000 0.042 / 0.400; mixed 400 0.025 / 0.857; mixed 4000 0.026 / 0.794; mixed 40000 0.180 / 0.964. The smallest positive-side margin is 0.012 (household 40000); the smallest unrelated-side margin is 0.026, and the cut's half margin
+  under the measured noise is 0.0011. **Figures at base 92 and at mixed 4,000 rows** (the two configurations the shipped rule's detail is measured for), strict
   original labels beside the headline:
 
   | | Base 92 | Mixed 4,000 |
@@ -776,23 +778,24 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   | Positives found | 37/61 | 35/61 |
   | Unrelated accepted (headline, relabelled set) | 0/59 | 0/59 |
   | Held-out over 30 random half splits, cut refitted at the zero-only cut: positives found, unrelated accepted | 74.5%, 3.8% | 66.3%, 3.3% |
-  | Held-out with the shipped midpoint cut: positives found, unrelated accepted | 72.7%, 4.0% | 68.9%, 5.2% |
+  | Held-out, the cut taken as the midpoint on the fitting half (`heldOutMidpointCut`): positives found, unrelated accepted | 72.7%, 4.0% | 68.9%, 5.2% |
   | Relabelled queries that pass | 2/22 | 4/22 |
   | Strict original labels (91 unrelated): accepted at the shipped cut | 2/91 | 4/91 |
   | Strict labels: at the refit cut (3.7399 / 3.878) positives and unrelated accepted | 28 and 1 | 30 and 1 |
 
   The held-out leakage is plain: on unseen splits about 4 to 5 in a hundred unrelated queries are accepted with the shipped cut. **Phone against Mac** (`phoneVsMacDrift`, 152 queries at the 92 calibration rows). The vectors: the smallest cosine between the Mac's and the phone's
   vector of the same text is 0.99977 (mean 0.99989); the difference has norm at most 0.0215 (mean 0.0149) and an rms of
-  0.00076 per component (for unit vectors the norm is `√(2(1−cos))`, and the rms is that over `√384`). The decisions: **no
-  decision differs between the Mac's vectors and the phone's** (0 of 152 flip), and the nearest query to the cut on the phone's vectors is
-  **0.0626** from it ("Who is my heart doctor?", gap 3.2201 on the Mac and 3.2022 on the phone, both accepted); the
-  full table of queries by distance to the cut is in `calibration.json`. Perturbing the phone's vectors with random noise of a
-  given per-component spread (20 trials, seed 20261225, 3040 decisions each): 0 of 3,040 decisions flip at 0.0001, 0 at 0.0003 and 0 at
-  0.00076 (the measured Mac-against-phone rms), and 9 flip at 0.003. At the padded sizes, with the filler perturbed by the measured
-  difference (5 trials, 760 decisions per size): topics 4000 2, mixed 4000 3, mixed 40000 1 flip, and 0 at the other six sizes. Two phone dumps of the same texts are
-  bit-identical (largest vector difference 0.0, 0 of 152 decisions flip). So the cut is fitted on the phone's vectors, and it
-  holds there with a measured distance of 0.0626 from the nearest calibration query, at the measured vector difference; a few
-  decisions at the padded sizes can flip under a difference of that size, and a different embedder build needs the fit again.
+  0.00076 per component. The decisions: **no decision differs between the Mac's vectors and the phone's** (0 of 152 flip), and the
+  nearest query to the cut on the phone's vectors is **0.0472** from it; the full table by distance to the cut is in `calibration.json`.
+  Perturbing the phone's vectors with random noise of a given per-component spread (20 trials, 3,040 decisions each): 0 decisions flip at
+  0.0001, 0 at 0.0003 and 0 at 0.00076 (the measured spread), and 12 flip at 0.003 (all 12 positives lost). **Flips by kind and direction at the shipped cut**, with the
+  calibration rows and the filler both perturbed by the measured difference (5 trials, 600 decisions per configuration, 10
+  configurations): unrelated accepted 0, unrelated lost 0, positives lost 4, positives gained 6.
+  With the filler alone perturbed (an independent draw, 5 trials, 760 decisions per size, 6,840 in all): topics 4000: unrelated accepted 1; mixed 4000: relabelled accepted 1; mixed 40000: positive accepted 2; 0 at the other six sizes; so
+  **1 unrelated query accepted of 6,840** (topics 4,000 rows). Two phone dumps of the same texts are bit-identical (largest vector difference
+  0.0, 0 of 152 decisions flip). **"0 unrelated accepted" is a measurement, not a guarantee:** it is what was counted on this
+  calibration set, at these vectors and this noise; the held-out figures above (about 4 to 5 in a hundred unrelated accepted on unseen splits) and the strict-label
+  figures (2 of 91 and 4 of 91 unrelated accepted at the shipped cut) sit beside it, and a different embedder build needs the fit again.
   **Rejected,**
   with the numbers (the best-minus-second family at its own cut for zero unrelated everywhere; the padded positives for
   household, topics and mixed at N = 400 / 4,000 / 40,000):
@@ -819,7 +822,7 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   families; a real timeline can differ, and T05's seeded run re-measures it. The positive-side margin is small (0.027
   spreads), so the cut separates the committed set and is not a guarantee for an unseen utterance.
 - **Cost.** *NumPy on the Mac* (the measuring script): per query the unsorted scan of all stored vectors with the hub correction,
-  the spread and the sort of the rows above the mean, 0.021 ms at 92 rows, 0.025 at 400, 0.098 at 4,000 and 2.022 at 40,000 (`perQueryMsNumpyOnMac`); rebuilding the
+  the spread and the sort of the rows above the mean, 0.022 ms at 92 rows, 0.024 at 400, 0.099 at 4,000 and 2.035 at 40,000 (`perQueryMsNumpyOnMac`); rebuilding the
   sum from the stored vectors 0.51 ms at 4,000 rows and 5.57 ms at 40,000. *Swift as written, Debug build in the iOS Simulator on the Mac*
   (`docs/ai/evidence/T03/hub-cost-sim.json`, harness `hub_cost`; a simulator figure, not the phone's), at 92 / 400 / 4,000 / 40,000 rows: one
   recall scan with the hub and the gap decision, including reading every stored vector from SQLite, 0.704 / 1.370 / 8.517 / 79.7 ms; a write
@@ -827,6 +830,13 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   vectors 3.701 / 15.2 / 145.2 / 1491.5 ms. The phone's figures are recorded by `t03.sh` (`hub_cost`) in
   `docs/ai/evidence/T03/hub-cost-phone.json`. Erase memory drops `Σ`, and an embedder change rebuilds it with the re-embedding the plan
   already has (4.9).
+- **The wait bounds the whole recall.** The whole of recall (the query embedding, the scan of every stored vector, the gate, the term
+  search and the block) is raced against the one wait: the user's setting "Longest wait for memory", else the median first-word delay
+  the app has measured for the model's own normal turns (the C01 baseline later, gaps row T03.2). When the wait passes before recall has
+  finished, the turn proceeds without recall (the search is cancelled and its result dropped, recorded as `wait passed`) and nothing
+  is waited for. With no wait set and none measured, nothing bounds it, and the block's own `⌊v × w⌋` ceiling inside it is unchanged.
+  The per-turn cost of recall is therefore the query embedding, the scan of the cost line above, the gate, the term search and the
+  block, all under that wait; `t03.sh` records the embedding and scan times of every recall turn on the phone.
 - **When recall is skipped.** The code skips recall for the turn, recording the reason, when there is no calibration, when the
   calibration is for another embedding model than the loaded one, or when the embedding model is not loaded; the turn does not
   wait, the model loads in the next break, and no new mechanism is added.
@@ -1068,7 +1078,7 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
   then; the statistic is undefined at `N` = 2 (fewer than two rows above the mean) and with fewer than two rows above the mean; a fact stated in 0, 1, 2 and 4 turns (different and identical text) is
   found by the rows above the largest drop; the behaviour at `N` = 2, 3, 5 and 24 matches the evidence; the term-kind rule accepts a multi-piece name that the row's text matches and rejects a one-piece word, with no
   cut, and prefix matching gives the same result; with the embedder not loaded recall is skipped and the turn does not wait;
-  a message that passes neither rule adds nothing; the committed set at the shipped cut accepts none of the unrelated queries
+  a message that passes neither rule adds nothing; when the wait passes before the recall has finished the turn goes on without recall and the search is cancelled (the result dropped), and with no wait set or measured nothing bounds it; the committed set at the shipped cut accepts none of the unrelated queries
   at any padded `N`, and the counts of accepted positives equal the evidence file; the calibration evidence names the embedder
   id and the check fails for another; the block holds whole lines only and every
   hit the gate passes is in it while the free cells allow; a hit that does not fit is left out and a shorter one is
