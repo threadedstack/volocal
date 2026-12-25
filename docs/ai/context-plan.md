@@ -950,7 +950,7 @@ correction in section 7.
   size and whether it fits. Editing an always-rule changes
   the system prompt, so it costs one prefix rebuild like a persona edit (the step-form prompt of 4.4 on a model with notes).
   Its measured size is `rul` in 4.1.
-  When the rules do not all fit the window next to the persona's floor, the mood instruction, the tools and the reply setting, they are included in list order, each whole, while they fit (the same arithmetic as `H`); the first that does not fit and every rule after it are left out of that prompt, never cut, and the mood instruction is never cut because of rules. The list and the editor show which rules are not in use, and `rul` counts only those in the prompt. The remote path selects the same way against the remote window.
+  When the rules do not all fit the window next to the persona as it would be cut without rules, the mood instruction, the tools and the reply setting, they are included in list order, each whole, while they fit (the same arithmetic as `H`); the first that does not fit and every rule after it are left out of that prompt, never cut, and the mood instruction is never cut because of rules. The list and the editor show which rules are not in use, and `rul` counts only those in the prompt. The remote path selects the same way against the remote window.
 - **Topic.** The user names a topic phrase. The rule is injected beside the newest user message for the turn when that
   message passes the same union gate as recall (4.10) against the topic phrase. The topic phrase is indexed as a row of its
   own kind in the search table (full text and vector, written when the rule is saved) and is never returned by recall or the

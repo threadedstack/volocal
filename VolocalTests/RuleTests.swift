@@ -10,9 +10,16 @@ final class RuleTests: XCTestCase {
         RuleStore(fileURL: FileManager.default.temporaryDirectory.appendingPathComponent("rules-\(UUID().uuidString)/rules.json"))
     }
 
+    /// The remote window the user set for this test (put back afterwards).
+    private func remoteWindow(_ tokens: Int) throws {
+        let store = SettingsStore.shared, before = store.llm.remote.contextWindow
+        try store.set(key: "llm.remote.contextWindow", value: tokens)
+        addTeardownBlock { try? store.set(key: "llm.remote.contextWindow", value: before) }
+    }
+
     private func remote(_ llm: LLMManager) -> RemoteOpenAIProvider {
         RemoteOpenAIProvider(config: { RemoteServerConfig() }, systemPrompt: { llm.systemPrompt },
-                             systemParts: { (llm.composed.persona, llm.composed.rules, llm.composed.suffix) })
+                             systemParts: { (llm.composed.persona, RulesBlock.render(Array(llm.alwaysRules.prefix(llm.remoteRuleCount()))), llm.composed.suffix) })
     }
 
     // MARK: No rules: nothing changes
@@ -111,6 +118,7 @@ final class RuleTests: XCTestCase {
     }
 
     func testARuleThatHoldsThePhraseIsKeptAsWrittenAndTheInstructionStaysLast() throws {
+        try remoteWindow(36_864)
         let s = store(); let llm = LLMManager(); s.llm = llm
         let phrase = "Begin every reply with"
         try s.add(text: "Say it: \(phrase) a joke.")
@@ -124,6 +132,7 @@ final class RuleTests: XCTestCase {
     // MARK: Both paths
 
     func testRulesReachTheRemoteRequest() throws {
+        try remoteWindow(36_864)
         let s = store(); let llm = LLMManager(); s.llm = llm
         try s.add(text: "Always end with the word kumquat.")
         let p = remote(llm)
@@ -162,44 +171,38 @@ final class RuleTests: XCTestCase {
                            turns: [PromptFitter.Turn(head: "<u>", body: "hello there", tail: "</u>")], generationPrefix: "<a>")
     }
 
-    func testTheFitterCutsThePersonaAsBeforeAndNeverTheRules() {
+    func testTheFitterCutsThePersonaAsWithoutRulesAndKeepsTheRulesWhole() {
         let count = PromptUnchangedTests.count
         let rules = ["First rule, kept whole.", "Second rule, kept whole."]
+        let plain = PromptFitter.fit(fitInput([]), budget: 300, count: count)
         let out = PromptFitter.fit(fitInput(rules), budget: 300, count: count)
-        XCTAssertEqual(out.rulesUsed, 2)
+        XCTAssertTrue(plain.personaTruncated)
+        XCTAssertEqual(out.persona, plain.persona, "the persona is cut exactly as main cuts it: the rules never take room from it")
         XCTAssertEqual(out.rules, PromptComposer.separator + RulesBlock.render(rules))
         XCTAssertTrue(out.prompt.contains(RulesBlock.render(rules)), "the rules are whole")
-        XCTAssertTrue(out.prompt.contains(Self.instruction))
-        XCTAssertTrue(out.personaTruncated)
-        XCTAssertTrue(Self.rulesPersona.hasPrefix(out.persona) && out.persona.count < Self.rulesPersona.count)
-        // The persona is cut by the fitter's own rule: the longest prefix whose system block leaves room for the newest turn.
-        let rest = count("<u>hello there</u>") + count("<a>")
-        func system(_ p: String) -> Int { count("<s>" + p + out.rules + Self.instruction + "</s>") }
-        XCTAssertLessThanOrEqual(system(out.persona) + rest, 300)
-        XCTAssertGreaterThan(system(String(Self.rulesPersona.prefix(out.persona.count + 1))) + rest, 300)
+        XCTAssertEqual(out.suffix, Self.instruction, "the instruction is never cut because of rules")
+        XCTAssertFalse(out.suffixTruncated)
     }
 
-    func testInATinyWindowTheInstructionSurvivesAndOnlyWholeRulesThatFitAreIn() {
+    /// A system block built as the app builds it, over the fake tokenizer.
+    private func system(_ persona: String, _ rulesPart: String) -> String { "<s>" + persona + rulesPart + Self.instruction + "</s>" }
+
+    func testTheSelectionTakesWholeRulesInOrderAndNeverCutsThePersonaForThem() {
         let count = PromptUnchangedTests.count
         let a = "Rule A, short.", b = "Rule B, short.", c = String(repeating: "Rule C is very long indeed. ", count: 40)
-        // A budget that holds the instruction and the two short rules, not the long one.
-        let budget = 70
-        let out = PromptFitter.fit(fitInput([a, b, c]), budget: budget, count: count)
-        XCTAssertEqual(out.rulesUsed, 2)
-        XCTAssertFalse(out.suffixTruncated)
-        XCTAssertEqual(out.suffix, Self.instruction, "the mood instruction is byte for byte")
-        XCTAssertEqual(out.rules, PromptComposer.separator + RulesBlock.render([a, b]), "the fitting rules, whole and in order")
-        XCTAssertFalse(out.prompt.contains("Rule C"), "the one that does not fit is absent, not cut")
-        XCTAssertTrue(out.prompt.hasSuffix(Self.instruction + "</s><u>hello there</u><a>"))
-        // A rule after one that does not fit is not in either (the list order is the priority).
-        let order = PromptFitter.fit(fitInput([c, a]), budget: budget, count: count)
-        XCTAssertEqual(order.rulesUsed, 0)
-        XCTAssertEqual(order.rules, "")
-        XCTAssertEqual(order.suffix, Self.instruction)
-        // So small that even the instruction alone does not fit: it is main's cut, and no rule is in.
-        let tiny = PromptFitter.fit(fitInput([a]), budget: 12, count: count)
-        XCTAssertEqual(tiny.rulesUsed, 0)
-        XCTAssertEqual(tiny.rules, "")
+        let short = "You are terse."
+        func used(_ rules: [String], persona: String, allowed: Int) -> Int { RulesBlock.select(rules, persona: persona, allowed: allowed, count: count, system: system) }
+        let both = count(system(short, RulesBlock.part([a, b])))
+        XCTAssertEqual(used([a, b, c], persona: short, allowed: both), 2, "the fitting rules are in, the one that does not fit is out whole")
+        XCTAssertEqual(used([a, b, c], persona: short, allowed: both - 1), 1)
+        XCTAssertEqual(used([c, a], persona: short, allowed: both), 0, "after one that does not fit nothing is in: the list order is the priority")
+        XCTAssertEqual(used([], persona: short, allowed: 10_000), 0)
+        // A persona that overflows is cut as without rules, which fills the allowance: there is no room left for a rule that would
+        // fit only if the persona were cut further.
+        let allowed = 60
+        XCTAssertGreaterThan(count(system(Self.rulesPersona, "")), allowed)
+        XCTAssertEqual(used([a], persona: Self.rulesPersona, allowed: allowed), 0)
+        XCTAssertGreaterThan(count(system(String(Self.rulesPersona.prefix(10)), RulesBlock.part([a]))), 0)
     }
 
     /// `fit` with no rules is main's: the prompts of `PromptFitter` at 8a32f42c for the same input, as sha256 (a persona that overflows,
@@ -227,6 +230,69 @@ final class RuleTests: XCTestCase {
         }
     }
 
+    func testPromptRulAndRulesStateAgreeWhenTheRuleFitsOnlyIfThePersonaWereCut() async throws {
+        let rule = "Keep it short."
+        let persona = String(repeating: "You are a friendly companion who talks a lot. ", count: 60)
+        let p = LocalLlamaProvider()
+        p.persona = persona
+        p.alwaysRuleTexts = [rule]
+        p.protectedSuffix = PromptComposer.separator + MoodPrompt.instruction()
+        // The window leaves the persona less than it needs: the persona is cut (as without rules) and a rule would fit only by cutting it more.
+        let window = 700
+        let snap = await p.budgetSnapshot(window: window)
+        XCTAssertEqual(snap.budget.rulesUsed, 0)
+        XCTAssertEqual(snap.budget.rules, 0, "rul counts only what is in the prompt")
+        XCTAssertEqual(p.ruleSelection(window: window), 0)
+        // The fitter's persona is main's cut: the same input without rules and with the (empty) selection give the same bytes.
+        let count = PromptUnchangedTests.count
+        func fit(_ rules: [String]) -> PromptFitter.Output {
+            PromptFitter.fit(PromptFitter.Input(systemHead: "<s>", persona: persona, ruleTexts: rules, protectedSuffix: p.protectedSuffix, systemTail: "</s>",
+                                                turns: [PromptFitter.Turn(head: "<u>", body: "hi", tail: "</u>")], generationPrefix: "<a>"),
+                             budget: 300, count: count)
+        }
+        let chosen = Array(p.alwaysRuleTexts.prefix(p.ruleSelection(window: window)))
+        XCTAssertEqual(fit(chosen).prompt, fit([]).prompt)
+        // With room, the rule is in everywhere at once.
+        let roomy = await p.budgetSnapshot(window: 36_864)
+        XCTAssertEqual(roomy.budget.rulesUsed, 1)
+        XCTAssertGreaterThan(roomy.budget.rules, 0)
+        XCTAssertEqual(p.ruleSelection(window: 36_864), 1)
+    }
+
+    func testTheSelectionFollowsTheToolSetAtOnce() {
+        let p = LocalLlamaProvider()
+        p.persona = "You are terse."
+        p.protectedSuffix = PromptComposer.separator + MoodPrompt.instruction()
+        p.alwaysRuleTexts = ["Short rule."]
+        var differs = false
+        for window in stride(from: 300, through: 4_000, by: 1) {
+            p.promptTools = []
+            let without = p.ruleSelection(window: window)
+            p.promptTools = [LookTool().spec]
+            let with = p.ruleSelection(window: window)
+            XCTAssertLessThanOrEqual(with, without, "a tool takes room: it never lets a rule in")
+            if with < without { differs = true; break }
+        }
+        XCTAssertTrue(differs, "a window exists where offering the look tool leaves the rule out: the tool terms are measured on every ask")
+    }
+
+    func testRemoteOnlyWithNoLocalModelLeavesOutARuleThatDoesNotFitTheRemoteWindow() throws {
+        let store = SettingsStore.shared
+        let before = store.llm.remote.contextWindow
+        defer { try? store.set(key: "llm.remote.contextWindow", value: before) }
+        let s = self.store(); let llm = LLMManager(); s.llm = llm
+        XCTAssertNil(llm.local.context, "no local model is loaded")
+        try s.add(text: String(repeating: "A long rule that will not fit. ", count: 40))
+        try store.set(key: "llm.remote.contextWindow", value: 600)
+        XCTAssertEqual(llm.remoteRuleCount(), 0)
+        let sent = remote(llm).wireMessages([ChatMessage(role: .user, content: "hi")])[0].content
+        XCTAssertFalse(sent.contains("A long rule"), "the rule is left out whole")
+        XCTAssertTrue(sent.hasSuffix(llm.composed.suffix), "the instruction is present")
+        try store.set(key: "llm.remote.contextWindow", value: 36_864)
+        XCTAssertEqual(llm.remoteRuleCount(), 1)
+        XCTAssertTrue(remote(llm).wireMessages([ChatMessage(role: .user, content: "hi")])[0].content.contains("A long rule"))
+    }
+
     func testTheBudgetReportsWhichRulesAreInAndWhenTheTermsDoNotFit() async {
         let p = LocalLlamaProvider()
         p.persona = "You are terse."
@@ -252,7 +318,7 @@ final class RuleTests: XCTestCase {
         try s.add(text: "Short rule.")
         try s.add(text: String(repeating: "A long rule. ", count: 400))
         XCTAssertEqual(llm.local.ruleSelection(window: 36_864), 2)
-        XCTAssertEqual(llm.local.ruleSelection(window: 1_024), 1, "the short one is in, the long one out whole")
+        XCTAssertEqual(llm.local.ruleSelection(window: 2_048), 1, "the short one is in, the long one out whole")
         XCTAssertEqual(llm.local.ruleSelection(window: 64), 0)
     }
 

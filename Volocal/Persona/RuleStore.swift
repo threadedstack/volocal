@@ -156,23 +156,26 @@ final class RuleStore: ObservableObject {
         return rules.filter(\.enabled).firstIndex { $0.id == id }.map { $0 < used } ?? false
     }
 
-    /// The size of `text` and where it stands against the loaded model now: whether it fits the free cells, and whether it would be in
-    /// the prompt at all (`inPrompt`: every rule before it is in and it fits the room the persona floor, the instruction, the tools and the
-    /// reply leave). A rule that is already on is already inside `rul`, so its saved size is added back first. nil without a budget.
+    /// The size of `text` and where it stands against the loaded model now: whether it fits the free cells, and whether it would be in the
+    /// prompt (`inPrompt`): the one rule selection (`RulesBlock.select`, through the provider) over the rules that are on with this text in
+    /// its place, or last when it is new. A rule that is already on is already inside `rul`, so its saved size is added back to the free
+    /// cells first. nil without a budget.
     func fit(text: String, savedID: UUID?) async -> (tokens: Int, free: Int, fits: Bool, inPrompt: Bool)? {
         guard let llm else { return nil }
         let report = await llm.budgetReport()
         guard report.measured else { return nil }
-        let b = report.budget
-        var room = b.free, allowance = b.roomBeforeHistory
+        var room = report.budget.free
+        var texts = alwaysTexts
+        var position = texts.count   // a new rule is last
         let enabled = rules.filter(\.enabled)
-        var position = enabled.count   // a new rule is last
         if let id = savedID, let saved = rule(id: id), saved.enabled, let p = enabled.firstIndex(where: { $0.id == id }) {
             position = p
-            if p < b.rulesUsed { let t = tokens(of: saved.text); room += t; allowance += t }
-        }
+            if p < report.budget.rulesUsed { room += tokens(of: saved.text) }
+            texts[p] = PromptComposer.sanitizePersona(text)
+        } else { texts.append(PromptComposer.sanitizePersona(text)) }
         let n = tokens(of: text)
-        return (n, room, n <= room, position <= b.rulesUsed && n <= allowance)
+        let used = llm.local.ruleSelection(window: report.budget.window, rules: texts)
+        return (n, room, n <= room, used > position)
     }
 
     // MARK: Persistence

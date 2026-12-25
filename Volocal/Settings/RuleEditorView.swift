@@ -56,7 +56,7 @@ struct RuleEditorView: View {
         let probe = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !probe.isEmpty else { sizeLine = "0 tokens"; return }
         if let f = await store.fit(text: text, savedID: ruleID) {
-            if !f.inPrompt { sizeLine = "\(f.tokens) tokens, not in use: it does not fit the window next to the persona floor, the mood instruction, the tools and the reply setting" }
+            if !f.inPrompt { sizeLine = "\(f.tokens) tokens, not in use: it does not fit the window next to the persona, the mood instruction, the tools and the reply setting" }
             else { sizeLine = f.fits ? "\(f.tokens) tokens, fits (\(f.free) cells free)" : "\(f.tokens) tokens, in use, but the history has no free cells left (\(f.free))" }
         } else {
             sizeLine = "\(store.tokens(of: text)) tokens"

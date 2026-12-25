@@ -103,7 +103,6 @@ final class LLMManager: ObservableObject {
         let cfg = settings.llm.remote
         let loaded = local.context != nil, n = local.contextTokens
         let window = RemoteWindow.resolve(reported: RemoteWindowLookup.cached(cfg), user: cfg.contextWindow, local: loaded ? n : nil, planned: n).tokens
-        if local.lastTerms == nil { Task { _ = await local.budgetSnapshot(window: window) } }   // the tool and template terms for the next request
         return local.ruleSelection(window: window)
     }
 
