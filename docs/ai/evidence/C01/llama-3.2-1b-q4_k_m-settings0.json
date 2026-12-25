@@ -1,8 +1,8 @@
 {
   "cmd" : "get_settings",
-  "endMs" : 494008911.168208,
-  "id" : "c179818682828911",
-  "launch" : "20261225-011908-b1aa",
+  "endMs" : 539968912.34937501,
+  "id" : "c17982327887988",
+  "launch" : "20261225-135733-4f22",
   "ok" : true,
   "result" : {
     "activeModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
@@ -26,6 +26,17 @@
     },
     "catalogRefresh" : false,
     "ctxByModelID" : {
+      "Llama-3.2-1B-Instruct-Q4_K_M.gguf" : {
+        "cacheTypeK" : "f16",
+        "cacheTypeV" : "f16",
+        "flashAttn" : "auto",
+        "kvUnified" : false,
+        "nBatch" : 512,
+        "nCtx" : 1024,
+        "nGpuLayers" : 99,
+        "nSeqMax" : 1,
+        "useMmap" : true
+      },
       "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : {
         "cacheTypeK" : "f16",
         "cacheTypeV" : "f16",
@@ -39,7 +50,7 @@
       }
     },
     "debug" : {
-      "moodPrefill" : false,
+      "moodPrefill" : true,
       "sleepScale" : 1
     },
     "face" : {
@@ -58,6 +69,7 @@
       "mode" : "localOnly",
       "remote" : {
         "baseURL" : "http:\/\/100.119.72.125:8080\/v1",
+        "contextWindow" : 0,
         "modelName" : "local",
         "serverType" : "llamaCpp",
         "timeoutSeconds" : 2.5
@@ -86,6 +98,9 @@
     },
     "loadedVersion" : 4,
     "loadingOverride" : null,
+    "memory" : {
+      "autoRecall" : true
+    },
     "migratedFrom" : null,
     "recoveredFromCorruption" : false,
     "recoveredOverride" : null,
@@ -93,7 +108,7 @@
     "samplingByModelID" : {
 
     },
-    "saveCount" : 3,
+    "saveCount" : 23,
     "schemaVersion" : 4,
     "staleSentinelAtLaunch" : null,
     "templateOverrideID" : "",
@@ -103,5 +118,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 494008904.73295802
+  "startMs" : 539968910.52929103
 }

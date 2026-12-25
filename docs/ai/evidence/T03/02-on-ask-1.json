@@ -1,12 +1,12 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 529926307.248541,
-  "id" : "c17982227396773",
-  "launch" : "20261225-111725-282d",
+  "endMs" : 538816965.23341596,
+  "id" : "c179823163012206",
+  "launch" : "20261225-134534-1d6c",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 1116.7584999930114,
+    "firstTokenMs" : 1120.6582916202024,
     "history" : 8,
     "prefix" : {
       "mode" : "checkpoint",
@@ -16,30 +16,30 @@
     },
     "recall" : {
       "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-07, the user said: My dog is called Biscuit and he is a three year old beagle.\n2026-12-07, you replied: Biscuit sounds adorable.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
-      "ceiling" : 16972,
+      "ceiling" : 17186,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
       "freeCells" : 35817,
-      "gap" : 4.3980833425907608,
+      "gap" : 4.3980833126458387,
       "gapRows" : [
-        22
+        9
       ],
       "passed" : 1,
       "query" : "What do I call my beagle?",
-      "readSpeed" : 282.87989620146112,
+      "readSpeed" : 286.43719530306839,
       "rows" : [
-        22,
-        23
+        9,
+        10
       ],
       "rowsSearched" : 94,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 39.670499972999096,
-      "seq" : 116,
-      "spread" : 0.1174896150430156,
+      "searchMs" : 39.129124954342842,
+      "seq" : 103,
+      "spread" : 0.11748961584295892,
       "termRows" : [
-        22
+        9
       ],
       "tokens" : 91,
       "top" : [
@@ -48,12 +48,18 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 52.732249954715371,
+      "totalMs" : 51.437958260066807,
       "used" : 2,
       "waitSeconds" : 60
     },
     "reply" : "Your beagle is named Biscuit, and I'll keep it safe for you.",
-    "totalMs" : 5949.1783750709146
+    "toolCalls" : [
+
+    ],
+    "toolResults" : [
+
+    ],
+    "totalMs" : 5846.5490832459182
   },
-  "startMs" : 529920357.347875
+  "startMs" : 538811117.86783302
 }

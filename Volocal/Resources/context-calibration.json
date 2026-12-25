@@ -2,14 +2,13 @@
   "models": {
     "qwen3.5-2b-q4_k_s": {
       "arch": "qwen35",
-      "baseline": {
-        "firstAudioMs": 4466.3,
-        "firstTokenMs": 1223.1,
-        "footprintMB": 2063.4,
-        "nCtx": 36864,
-        "readTokensPerSecond": 120,
-        "stopLatencyMs": 2732.8
-      }
+      "inPlaceReplyIdentical": false,
+      "mechanism": 2,
+      "prewarmBoundaryExact": true,
+      "prewarmGainMs": 570.6,
+      "swapWay": 1,
+      "systemTrimAccepted": false,
+      "trimAccepted": false
     }
   },
   "version": 1

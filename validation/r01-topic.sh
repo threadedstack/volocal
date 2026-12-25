@@ -10,6 +10,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 EV="$ROOT/docs/ai/evidence/R01"; mkdir -p "$EV"
 fail=0
+t0=$SECONDS   # the start of the run: `say` shadows it with its own for the steps it times
 ck() { python3 -I - "$1" "$2" "$3" <<'PY' || fail=1
 import json,sys
 d=json.load(open(sys.argv[1])); r=d.get("result",d) if isinstance(d,dict) else d

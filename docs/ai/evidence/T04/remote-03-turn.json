@@ -1,12 +1,12 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 530382442.71937501,
-  "id" : "c179822319411908",
-  "launch" : "20261225-112545-c3a0",
+  "endMs" : 539264744.29358304,
+  "id" : "c17982320773445",
+  "launch" : "20261225-135347-ea9d",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 825.04579157102853,
+    "firstTokenMs" : 733.09804173186421,
     "history" : 4,
     "recall" : {
       "block" : "",
@@ -44,7 +44,16 @@
       "used" : 0
     },
     "reply" : "I remember you told me your axolotl's name is Gwendolyn Fizzwick. It's a lovely name for a small creature.",
-    "totalMs" : 8221.9417915912345
+    "toolCalls" : [
+      "search_memory"
+    ],
+    "toolResults" : [
+      {
+        "name" : "search_memory",
+        "text" : "[2026-12-20, user] The name of my pet axolotl is Gwendolyn Fizzwick.\n[2026-12-20, assistant] Gwendolyn Fizzwick, what a wonderful name for an axolotl."
+      }
+    ],
+    "totalMs" : 7121.3429167401046
   },
-  "startMs" : 530374220.35045803
+  "startMs" : 539257622.04004097
 }

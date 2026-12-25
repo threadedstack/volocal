@@ -1254,6 +1254,7 @@ over context steps. Whatever its outcome, the budget of 4.1 does not change.
   - a job on the second place, then a turn on sequence 0 with unchanged reuse; the swap ways of 4.4 with the time each
     takes; `seq_rm` back to the system boundary; repeated for a vision context, with image encode time;
   - prewarm: boundary found by the two-render method on each template, and first token with and without it.
+- **Scope (user decision 2026-12-25, docs/ai/gaps.md C01.2):** the keys that exist are `0-install` and the default model's (`qwen3.5-2b-q4_k_s`: mech, `+full`, `+turns`, `+override`), listed in `validation/scope.json`; the other catalog models are measured later. The acceptance "for every catalog model" below holds for the default model until then.
 - **Scripts (one model per invocation):** `validation/c01.sh <model-key>` (estimated 8 minutes: the mechanism, swap, trim and prewarm
   probes run first at a small user-override size, which exists on main and fills in seconds, because they prove criteria of
   mechanism, not of size; then the reading speed, the baselines and the stop latency at the automatic size, on the same load of the
