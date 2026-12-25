@@ -78,6 +78,23 @@ ORIGTOK=$(python3 -I -c "import json; d=json.load(open('$EV/00-tok0.json')); pri
 # The user's own custom rules would add to every prompt compared with main's: they are set aside for the run (the rule store is emptied)
 # and put back, in order and as they were switched, on every exit. Baseline mode drives main's build, which has no rules.
 RULESCHANGED=0; PREFILLCHANGED=0
+CAMMODE=""; CAMCHANGED=0; TOKCHANGED=1; PREFILL=""
+# On every exit path (a failed step, a signal, the end) the settings this run changed go back to what they were.
+restore() {
+  [ "$CAMCHANGED" = 1 ] && [ -n "$CAMMODE" ] && d cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}" > "$EV/exit-camera.json" 2>&1
+  if [ "$RULESCHANGED" = 1 ]; then
+    d cmd rules_state '{"op":"clear"}' > "$EV/exit-rules-clear.json" 2>&1
+    python3 -I - "$EV/00-rules0.json" <<'PY' | while IFS= read -r line; do d cmd rules_state "$line" >> "$EV/exit-rules.json" 2>&1; done
+import json,sys
+d=json.load(open(sys.argv[1])); r=d.get("result",d)
+for x in r["rules"]: print(json.dumps({"op":"add","id":x["id"],"text":x["text"],"enabled":x["enabled"]}))
+PY
+  fi
+  [ "$PREFILLCHANGED" = 1 ] && [ -n "$PREFILL" ] && d cmd set_setting "{\"key\":\"debug.moodPrefill\",\"value\":$PREFILL}" > "$EV/exit-prefill.json" 2>&1
+  [ "$TOKCHANGED" = 1 ] && d cmd llm_config "{\"maxTokens\":$ORIGTOK}" > "$EV/exit-tokens.json" 2>&1
+  return 0
+}
+trap restore EXIT
 if [ $MODE = check ]; then
   c 00-rules0 rules_state '{}'
   python3 -I -c "import json; d=json.load(open('$EV/00-rules0.json')); assert d.get('result',d)['count']>=0" 2>/dev/null || { echo "FAIL could not read the custom rules before setting them aside"; exit 1; }
@@ -91,23 +108,6 @@ PREFILL=$(python3 -I -c "import json; d=json.load(open('$EV/00-st.json')); print
 [ -n "$PREFILL" ] || { echo "FAIL could not read debug.moodPrefill before changing it"; exit 1; }
 PREFILLCHANGED=1
 c 00-prefill-off set_setting '{"key":"debug.moodPrefill","value":false}'
-CAMMODE=""; CAMCHANGED=0; TOKCHANGED=1
-# On every exit path (a failed step, a signal, the end) the settings this run changed go back to what they were.
-restore() {
-  [ "$CAMCHANGED" = 1 ] && [ -n "$CAMMODE" ] && d cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}" > "$EV/exit-camera.json" 2>&1
-  if [ "$RULESCHANGED" = 1 ]; then
-    d cmd rules_state '{"op":"clear"}' > "$EV/exit-rules-clear.json" 2>&1
-    python3 -I - "$EV/00-rules0.json" <<'PY' | while IFS= read -r line; do d cmd rules_state "$line" >> "$EV/exit-rules.json" 2>&1; done
-import json,sys
-d=json.load(open(sys.argv[1])); r=d.get("result",d)
-for x in r["rules"]: print(json.dumps({"op":"add","text":x["text"],"enabled":x["enabled"]}))
-PY
-  fi
-  [ "$PREFILLCHANGED" = 1 ] && d cmd set_setting "{\"key\":\"debug.moodPrefill\",\"value\":$PREFILL}" > "$EV/exit-prefill.json" 2>&1
-  [ "$TOKCHANGED" = 1 ] && d cmd llm_config "{\"maxTokens\":$ORIGTOK}" > "$EV/exit-tokens.json" 2>&1
-  return 0
-}
-trap restore EXIT
 c 00-llm llm_config '{"maxTokens":48}'
 c 00-open open_settings '{"tab":"brain"}'
 ARITH='r["H"]==max(0,r["n"]-r["sys"]-r["rul"]-r["tools"]-r["mem"]-r["rec"]-r["R"]-r["T"]) and r["free"]==r["H"]-r["h"]'

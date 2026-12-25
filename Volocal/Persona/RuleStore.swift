@@ -17,17 +17,20 @@ struct Rule: Codable, Identifiable, Equatable, Sendable {
 
 enum RuleError: Error, Equatable, CustomStringConvertible, LocalizedError {
     case emptyText
+    case duplicateID(String)
     case notFound(String)
 
     var code: String {
         switch self {
         case .emptyText: return "rule.emptyText"
+        case .duplicateID: return "rule.duplicateID"
         case .notFound: return "rule.notFound"
         }
     }
     var description: String {
         switch self {
         case .emptyText: return "\(code): the rule has no text"
+        case .duplicateID(let k): return "\(code): a rule with id '\(k)' exists"
         case .notFound(let k): return "\(code): no rule '\(k)'"
         }
     }
@@ -79,9 +82,10 @@ final class RuleStore: ObservableObject {
     // MARK: CRUD
 
     @discardableResult
-    func add(text: String, enabled: Bool = true) throws -> Rule {
+    func add(text: String, enabled: Bool = true, id: UUID = UUID()) throws -> Rule {
         let t = try Self.cleaned(text)
-        let r = Rule(text: t, enabled: enabled)
+        guard rule(id: id) == nil else { throw RuleError.duplicateID(id.uuidString) }
+        let r = Rule(id: id, text: t, enabled: enabled)
         rules.append(r)
         changed()
         logger.info("[rules] add id=\(r.id.uuidString) chars=\(t.count)")
