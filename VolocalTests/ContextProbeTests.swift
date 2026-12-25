@@ -113,11 +113,11 @@ final class ContextProbeTests: XCTestCase {
 
     func testCalibrationRoundTripAndMerge() throws {
         var c = ContextCalibration()
-        c.merge(model: "qwen35", .init(arch: "qwen35", trimAccepted: false, systemTrimAccepted: false, mechanism: 2, swapWay: 1,
+        c.merge(model: "qwen35", .init(arch: "qwen35", trimAccepted: nil, systemTrimAccepted: false, mechanism: 2, swapWay: 1,
                                        prewarmBoundaryExact: true, prewarmGainMs: 40, baseline: nil))
         c.models["qwen35"]?.baseline = .init(nCtx: 36864, readTokensPerSecond: 400, firstTokenMs: 900, firstAudioMs: 1500, stopLatencyMs: 120, footprintMB: 2700)
         // A later mechanism run replaces the verdict and keeps the baseline measured before it.
-        c.merge(model: "qwen35", .init(arch: "qwen35", trimAccepted: false, systemTrimAccepted: false, mechanism: 3, swapWay: 2,
+        c.merge(model: "qwen35", .init(arch: "qwen35", trimAccepted: nil, systemTrimAccepted: false, mechanism: 3, swapWay: 2,
                                        prewarmBoundaryExact: true, prewarmGainMs: 55, baseline: nil))
         XCTAssertEqual(c.models["qwen35"]?.mechanism, 3)
         XCTAssertEqual(c.models["qwen35"]?.baseline?.nCtx, 36864)
@@ -125,14 +125,60 @@ final class ContextProbeTests: XCTestCase {
         XCTAssertEqual(back, c)
     }
 
+    /// What `scripts/c01-calibration.py` writes: a baseline-only entry carries no trim verdict; a mechanism entry carries no baseline.
+    func testCalibrationEntriesAsTheMergeScriptWritesThem() throws {
+        let json = #"""
+        {"version":1,"models":{
+          "qwen3.5-2b-q4_k_s":{"arch":"qwen35","trimAccepted":false,"systemTrimAccepted":false,"mechanism":2,"swapWay":1,"prewarmBoundaryExact":true,"prewarmGainMs":41.5,
+            "baseline":{"nCtx":36864,"firstTokenMs":900,"firstAudioMs":1500,"readTokensPerSecond":400,"stopLatencyMs":120,"footprintMB":2700},
+            "baselineOverride":{"nCtx":4096,"firstTokenMs":300,"firstAudioMs":800}},
+          "gemma-3-1b-q4_k_m":{"arch":"gemma3","baseline":{"nCtx":32768,"firstTokenMs":500}}}}
+        """#
+        let c = try ContextCalibration.decode(Data(json.utf8))
+        let q = try XCTUnwrap(c.models["qwen3.5-2b-q4_k_s"])
+        XCTAssertEqual(q.mechanism, 2)
+        XCTAssertEqual(q.baseline?.nCtx, 36864)
+        XCTAssertEqual(q.baselineOverride?.nCtx, 4096)
+        XCTAssertEqual(BuildMechanism(rawValue: try XCTUnwrap(q.mechanism)), .sharedCells)
+        XCTAssertEqual(SwapWay(rawValue: try XCTUnwrap(q.swapWay)), .seqCopy)
+        let g = try XCTUnwrap(c.models["gemma-3-1b-q4_k_m"])
+        XCTAssertNil(g.trimAccepted, "a baseline-only entry has no trim verdict, not an invented false")
+        XCTAssertNil(g.mechanism)
+        XCTAssertEqual(try ContextCalibration.decode(c.encoded()), c)
+    }
+
     func testShippedCalibrationFileDecodes() throws {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "context-calibration", withExtension: "json"), "context-calibration.json is a bundle resource")
         let c = try ContextCalibration.decode(Data(contentsOf: url))
         XCTAssertEqual(c.version, 1)
         for (key, m) in c.models {
+            XCTAssertFalse(m.arch.isEmpty, key)
             if let way = m.swapWay { XCTAssertNotNil(SwapWay(rawValue: way), key) }
             if let mech = m.mechanism { XCTAssertNotNil(BuildMechanism(rawValue: mech), key) }
         }
+    }
+
+    // MARK: The trigger of 4.4
+
+    /// The worked example of 4.4: H = 35,944, e = 200, 40-token notes, v·b = 3,200, 190-token system block, 570 tokens of fixed blocks.
+    func testTriggerReproducesThePlansWorkedExample() throws {
+        XCTAssertEqual(BuildTrigger.k(build: 6680, exchange: 200, readPerBreak: 3200), 3)
+        XCTAssertEqual(BuildTrigger.k(build: 6680, exchange: 200, readPerBreak: 200), nil, "the breaks give less reading than the conversation adds")
+        let r = try XCTUnwrap(BuildTrigger.due(window: 35_944, system: 190, fixed: 570, exchange: 200, note: 40, readPerBreak: 3200))
+        XCTAssertEqual(r.k, 3)
+        XCTAssertEqual(r.coveredExchanges, 139)
+        XCTAssertEqual(r.depth, 28_200, "the first whole exchange past the plan's 28,064")
+        XCTAssertEqual(r.buildTokens, 190 + 570 + 139 * 40 + 400)
+        XCTAssertLessThan(35_944 - r.depth, r.buildTokens + 2 * r.k * 200)
+        XCTAssertGreaterThanOrEqual(35_944 - (r.depth - 200), (190 + 570 + 138 * 40 + 400) + 2 * 3 * 200 - 1, "one exchange earlier it was not yet due")
+    }
+
+    func testTriggerMovesEarlierWhenReadingIsSlowerAndNeverPastTheWindow() throws {
+        let fast = try XCTUnwrap(BuildTrigger.due(window: 20_000, system: 190, fixed: 0, exchange: 200, note: 40, readPerBreak: 6400))
+        let slow = try XCTUnwrap(BuildTrigger.due(window: 20_000, system: 190, fixed: 0, exchange: 200, note: 40, readPerBreak: 1000))
+        XCTAssertLessThan(slow.depth, fast.depth)
+        XCTAssertLessThanOrEqual(fast.depth, 20_000)
+        XCTAssertNil(BuildTrigger.due(window: 0, system: 190, fixed: 0, exchange: 200, note: 40, readPerBreak: 1000))
     }
 
     // MARK: Context params for the probes

@@ -68,6 +68,9 @@ final class VoicePipeline: ObservableObject {
     #if DEBUG
     /// Turns started so far, for the harness's `wait_turn`.
     var debugTurnsBegun: Int { tracker.turnsBegun }
+    /// C01 harness: the recogniser runs and its final transcripts are dropped (no turn, nothing in the history or the timeline).
+    var debugDropFinals = false
+    private(set) var debugDroppedFinals: [String] = []
     #endif
     private var cancellables = Set<AnyCancellable>()
 
@@ -502,6 +505,9 @@ final class VoicePipeline: ObservableObject {
         sttManager.onSpeechDetected = { [weak self] in self?.speechDetected() ?? true }
         sttManager.onUtteranceCompleted = { [weak self] text in
             Task { @MainActor in
+                #if DEBUG
+                if let self, self.debugDropFinals { self.debugDroppedFinals.append(text); return }
+                #endif
                 self?.handleUtterance(text, fromASR: true)
             }
         }

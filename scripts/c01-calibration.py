@@ -29,7 +29,7 @@ def main():
         pw = r.get("prewarm", {})
         cur.update({
             "arch": r.get("arch", cur.get("arch", "")),
-            "trimAccepted": bool(v.get("trimAccepted", False)),
+            "trimAccepted": v.get("trimAccepted"),
             "systemTrimAccepted": v.get("systemTrimAccepted"),
             "mechanism": v.get("mechanism"),
             "swapWay": v.get("swapWay"),
@@ -38,23 +38,27 @@ def main():
         })
     elif kind == "baseline":
         e, t = r.get("engine", {}), r.get("turns", {})
-        reuse = (t.get("turns", {}).get("turnReuseSummary", {}) or {})
-        stop = [x for x in (e.get("stopAlone", {}).get("max"), e.get("stopWithSTT", {}).get("max")) if x is not None]
         cur.setdefault("arch", e.get("arch", t.get("arch", "")))
-        cur.setdefault("trimAccepted", False)
-        cur["baseline"] = {
-            "nCtx": e.get("nCtx", t.get("nCtx", 0)),
-            "readTokensPerSecond": e.get("readTokensPerSecondFull"),
-            "firstTokenMs": (reuse.get("firstTokenMs") or {}).get("p50"),
-            "firstAudioMs": (reuse.get("firstAudioMs") or {}).get("p50"),
-            "stopLatencyMs": max(stop) if stop else None,
-            "footprintMB": e.get("footprintFullSingleMB"),
-        }
+
+        def turns_baseline(t, e=None):
+            reuse = (t.get("turns", {}).get("turnReuseSummary", {}) or {})
+            b = {
+                "nCtx": t.get("nCtx", 0),
+                "firstTokenMs": (reuse.get("firstTokenMs") or {}).get("p50"),
+                "firstAudioMs": (reuse.get("firstAudioMs") or {}).get("p50"),
+            }
+            if e:
+                stop = [x for x in (e.get("stopAlone", {}).get("max"), e.get("stopWithSTT", {}).get("max")) if x is not None]
+                b.update({"readTokensPerSecond": e.get("readTokensPerSecondFull"),
+                          "stopLatencyMs": max(stop) if stop else None, "footprintMB": e.get("footprintFullSingleMB")})
+            return {k: v for k, v in b.items() if v is not None}
+
+        cur["baseline"] = turns_baseline(t, e)
+        if r.get("turnsOverride"):
+            cur["baselineOverride"] = turns_baseline(r["turnsOverride"])
     else:
         sys.exit("kind: mechanism | baseline")
     cur = {k: v for k, v in cur.items() if v is not None}
-    if "baseline" in cur:
-        cur["baseline"] = {k: v for k, v in cur["baseline"].items() if v is not None}
     models[key] = cur
     cal["version"] = 1
     with open(PATH, "w") as f:

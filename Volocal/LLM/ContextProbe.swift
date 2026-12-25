@@ -193,6 +193,9 @@ final class ProbeContext {
 
     // MARK: State copy
 
+    /// Bytes a snapshot of `seq` would take, without making one (`llama_state_seq_get_size`).
+    func stateSize(_ seq: Int32) -> Int { llama_state_seq_get_size(ctx, seq) }
+
     /// A snapshot of one sequence (`llama_state_seq_get_data`).
     func stateGet(_ seq: Int32) -> (data: [UInt8], ms: Double)? {
         let t0 = DispatchTime.now().uptimeNanoseconds
@@ -398,6 +401,43 @@ enum PrewarmBoundary {
     static let userTextB = "Zulu: what are you doing?"
 }
 
+/// The trigger of 4.4 over measured quantities: a compaction step is due when `free < B + 2·k·e`, with `k` the smallest integer
+/// with `k ≥ (B + k·e) / (v·b)`. `B` is the build: the system block, the fixed blocks, the notes of the covered exchanges and
+/// the uncovered tail (the newest two exchanges).
+enum BuildTrigger {
+    struct Result: Equatable {
+        /// Tokens of raw history in the window when the step first falls due.
+        var depth: Int
+        /// The build size at that depth.
+        var buildTokens: Int
+        var k: Int
+        var coveredExchanges: Int
+    }
+
+    /// `k = ⌈B / (v·b − e)⌉`; nil when the breaks give less reading than the conversation adds (`v·b ≤ e`).
+    static func k(build: Int, exchange e: Int, readPerBreak vb: Double) -> Int? {
+        guard vb > Double(e), e > 0 else { return nil }
+        return max(1, Int((Double(build) / (vb - Double(e))).rounded(.up)))
+    }
+
+    /// Walks the window one exchange at a time and returns the first depth at which the step is due. `window` is `H` of 4.1 with
+    /// everything but the raw history already taken out; `fixed` is what the build carries besides the system block and the notes
+    /// (tools, the turn's own tokens, the memory block as it is). nil when the window fills before a step falls due.
+    static func due(window H: Int, system: Int, fixed: Int, exchange e: Int, note: Int, readPerBreak vb: Double) -> Result? {
+        guard e > 0, H > 0 else { return nil }
+        var x = 1
+        while x * e <= H {
+            let covered = max(0, x - 2)
+            let B = system + fixed + covered * note + 2 * e
+            let free = H - x * e
+            let need = k(build: B, exchange: e, readPerBreak: vb).map { B + 2 * $0 * e } ?? B
+            if free < need { return Result(depth: x * e, buildTokens: B, k: k(build: B, exchange: e, readPerBreak: vb) ?? 0, coveredExchanges: covered) }
+            x += 1
+        }
+        return nil
+    }
+}
+
 enum ProbeStats {
     /// Nearest-rank percentile (0 for an empty list).
     static func percentile(_ v: [Double], _ p: Double) -> Double {
@@ -431,8 +471,8 @@ struct ContextCalibration: Codable, Equatable, Sendable {
 
     struct Model: Codable, Equatable, Sendable {
         var arch: String
-        /// Partial `seq_rm` of covered exchanges, position shift and notes insert accepted and equal to a fresh prefill.
-        var trimAccepted: Bool
+        /// Partial `seq_rm` of the covered exchanges, the position shift and the notes insert were accepted and left the positions as a fresh prompt has them.
+        var trimAccepted: Bool?
         /// `seq_rm` back to the end of the system block accepted.
         var systemTrimAccepted: Bool?
         var mechanism: Int?
@@ -440,6 +480,8 @@ struct ContextCalibration: Codable, Equatable, Sendable {
         var prewarmBoundaryExact: Bool?
         var prewarmGainMs: Double?
         var baseline: Baseline?
+        /// The same turns at the one user-override size (measured for one model).
+        var baselineOverride: Baseline?
     }
 
     var version = 1
@@ -449,6 +491,7 @@ struct ContextCalibration: Codable, Equatable, Sendable {
     mutating func merge(model name: String, _ other: Model) {
         var m = other
         if m.baseline == nil { m.baseline = models[name]?.baseline }
+        if m.baselineOverride == nil { m.baselineOverride = models[name]?.baselineOverride }
         models[name] = m
     }
 
