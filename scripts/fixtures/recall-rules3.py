@@ -84,7 +84,7 @@ def main(gguf, dst, cache):
     # A dump of the phone's own embeddings (harness `embed_dump`) replaces the calibration rows' and queries' vectors; the filler stays the Mac's.
     import os
     if os.environ.get("RECALL_PHONE_DUMP"):
-        dump = json.load(open(os.environ["RECALL_PHONE_DUMP"]))
+        dump = json.load(open(os.environ["RECALL_PHONE_DUMP"])); dump = dump.get("result", dump)
         rv = [dump["rows"][t] for _, _, t in rows]; qv = [dump["queries"][q] for q in queries]
         extm_phone = True
     else:

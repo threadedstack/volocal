@@ -223,7 +223,7 @@ def run(gguf, cache, results, Rbase, basetexts, Q, queries, POS, UNREL, RELABEL,
                                             "relabelledPassing": {"base 92": J["figures"]["base 92"]["relabelledPassing"], "mixed 4000": J["figures"]["mixed 4000"]["relabelledPassing"]}}, "definition": J["figures"]["definition"], "calibrationRows": len(basetexts), "positives": npos, "unrelated": len(neg_h),
              "positivesFoundAtBase92": J["figures"]["base 92"]["positivesFound"], "positivesFoundAtMixed4000": J["figures"]["mixed 4000"]["positivesFound"],
              "scripts": "scripts/fixtures/recall-rules3.py, recall-rules3-ext.py, recall-filler2.py; evidence rules3-results.json (J_shippedRule)"}
-    json.dump(calib, open(root / "docs/ai/evidence/T03/calibration.json", "w"), indent=1)
+    json.dump(calib, open(root / "docs/ai/evidence/T03/calibration.json", "w"), indent=1, default=lambda o: o.item())
     P92 = prepare(Rbase, Q, basetexts, mterms)
     found92, _, ustat92, uacc92 = evaluate(P92, J["depthName"], J["cutExact"], pos_rows, neg_h, npos, npos)
     fixture = {"embedder": EMB_ID, "rows": [{"role": "user" if i % 2 == 0 else "assistant", "text": t, "vector": [round(float(x), 6) for x in Rbase[i]]} for i, t in enumerate(basetexts)],

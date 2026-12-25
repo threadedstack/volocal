@@ -4,16 +4,58 @@
   "file": "bge-small-en-v1.5-q8_0.gguf",
   "sha256": "ec38e8da142596baa913124ae50550de284b6916bf59577ef2f0cb9660c2f514"
  },
- "vectors": "mac",
+ "vectors": "phone",
  "rule": "gap after the largest drop on the hub-corrected cosine, or term kind",
  "depth": "bd_mean",
- "cut": 3.1400926709904664,
- "cutRounded": 3.1401,
+ "cut": 3.139572931847873,
+ "cutRounded": 3.139572931847873,
+ "cutDerivation": {
+  "highestUnrelatedGap": 3.128794957079128,
+  "lowestAcceptedPositiveGapAboveIt": 3.1503509066166173,
+  "cut": 3.139572931847873,
+  "halfMargin": 0.010777974768744647,
+  "zeroOnlyCut": 3.128794958079128
+ },
+ "strictLabelsBesideHeadline": {
+  "headline": {
+   "unrelatedAcceptedBase92": "0/59",
+   "unrelatedAcceptedMixed4000": "0/59"
+  },
+  "strict": {
+   "base 92": {
+    "unrelatedAcceptedAtCut": "2/91",
+    "refitCut": 3.7399,
+    "positivesAtRefit": 28,
+    "unrelatedAcceptedAtRefit": 1
+   },
+   "mixed 4000": {
+    "unrelatedAcceptedAtCut": "4/91",
+    "refitCut": 3.878,
+    "positivesAtRefit": 30,
+    "unrelatedAcceptedAtRefit": 1
+   }
+  },
+  "relabelledPassing": {
+   "base 92": "2/22",
+   "mixed 4000": "4/22"
+  }
+ },
  "definition": "gap g = (s(best) - s(first row after the largest drop)) / spread, s = 2 cos - hq - hr, hub means over all other rows; depth: (iii) rows above the query's mean",
  "calibrationRows": 92,
  "positives": 61,
  "unrelated": 59,
  "positivesFoundAtBase92": "37/61",
- "positivesFoundAtMixed4000": "34/61",
- "scripts": "scripts/fixtures/recall-rules3.py, recall-rules3-ext.py, recall-filler2.py; evidence rules3-results.json (J_shippedRule)"
+ "positivesFoundAtMixed4000": "35/61",
+ "scripts": "scripts/fixtures/recall-rules3.py, recall-rules3-ext.py, recall-filler2.py; evidence rules3-results.json (J_shippedRule)",
+ "phoneVsMacDrift": {
+  "queriesCompared": 152,
+  "maxAbsGapDifference": 1.2643647634795494,
+  "meanAbsGapDifference": 0.049347941748537044,
+  "rowsMinCosineMacVsPhone": 0.999830992552774,
+  "queriesMinCosineMacVsPhone": 0.9997694423041981,
+  "halfMarginOfTheCut": 0.010777974768744647,
+  "decisionsThatFlipAtTheCut": 0,
+  "flippedQueries": [],
+  "marginOverDrift": 0.00852441880702489
+ }
 }

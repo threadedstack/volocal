@@ -146,12 +146,21 @@ final class RecallTests: XCTestCase {
         XCTAssertFalse(two.passes(cut: 0))
     }
 
-    func testTheCommittedCalibrationNamesThisEmbedderAndACut() throws {
+    func testTheCommittedCalibrationNamesThisEmbedderAndACutWithAMeasuredMargin() throws {
         let c = try XCTUnwrap(RecallCalibration.shipped)
         XCTAssertEqual(c.embedder.id, EmbedderModel.modelID, "another embedding model needs the fit run again")
         XCTAssertEqual(c.embedder.sha256, EmbedderModel.sha256)
         XCTAssertEqual(c.depth, "bd_mean")
-        XCTAssertEqual(c.cut, 3.1400926709904664, accuracy: 1e-9)
+        XCTAssertEqual(c.vectors, "phone", "the cut is fitted on the phone's own vectors for the calibration rows and queries")
+        // The cut is the middle between the highest unrelated gap and the lowest accepted positive gap above it, over every measured configuration.
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "calibration", withExtension: "json"))
+        let raw = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        let d = try XCTUnwrap(raw["cutDerivation"] as? [String: Any])
+        let low = try XCTUnwrap(d["highestUnrelatedGap"] as? Double), high = try XCTUnwrap(d["lowestAcceptedPositiveGapAboveIt"] as? Double)
+        XCTAssertEqual(c.cut, (low + high) / 2, accuracy: 1e-12)
+        XCTAssertLessThan(low, c.cut); XCTAssertLessThan(c.cut, high)
+        XCTAssertNotNil(raw["strictLabelsBesideHeadline"], "the strict-label figures sit beside the headline")
+        XCTAssertNotNil(raw["phoneVsMacDrift"], "the measured drift between the phone's and the Mac's vectors is recorded")
     }
 
     // The committed calibration set (92 saved turns, 61 positives, the unrelated queries) with the Mac's vectors: the app's own code path (running sums,
