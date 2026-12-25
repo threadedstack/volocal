@@ -3,7 +3,7 @@ import Foundation
 import QuartzCore
 import UIKit
 
-/// T02/T03/T04 harness commands: `memory_search`, `memory_tool_run`, `recall_probe`, `embed_probe`, `embed_backlog`, `embed_model`, `set_low_power`,
+/// T02/T03/T04 harness commands: `memory_search`, `memory_tool_run`, `memory_tool_bounds`, `recall_probe`, `embed_probe`, `embed_backlog`, `embed_model`, `set_low_power`,
 /// `idle_state`, and the `idle` and `search` state sections.
 @MainActor
 enum HarnessCommandsSearch {
@@ -79,6 +79,14 @@ enum HarnessCommandsSearch {
             let text = r.text ?? ""
             let tokens = pipeline.llmManager.local.context?.tokenCountNow(text) ?? (text.utf8.count + 2) / 3
             return ["kind": r.kind.rawValue, "text": text, "chars": text.count, "tokens": tokens,
+                    "bound": await pipeline.memoryTool.bound().map { $0 as Any } ?? NSNull()] as [String: Any]
+        }
+
+        // memory_tool_bounds: what bounds a `search_memory` result now: the measured read speed, the wait in force and the free cells (nil = not known).
+        h.register("memory_tool_bounds") { _ in
+            let wait = RecallCeiling.wait(user: pipeline.recallWaitSetting(), median: pipeline.recallMeasurements().delays.median)
+            return ["readSpeed": pipeline.recallMeasurements().speed.tokensPerSecond.map { $0 as Any } ?? NSNull(),
+                    "wait": wait.map { $0 as Any } ?? NSNull(),
                     "bound": await pipeline.memoryTool.bound().map { $0 as Any } ?? NSNull()] as [String: Any]
         }
 

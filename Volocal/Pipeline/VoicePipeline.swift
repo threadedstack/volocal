@@ -1008,22 +1008,29 @@ final class VoicePipeline: ObservableObject {
     /// the recall has finished, the turn goes on without recall (the search is cancelled and its result dropped) and nothing is waited for.
     /// With no wait set and none measured yet, no bound applies. The block's own `⌊v × w⌋` ceiling inside it is unchanged.
     private func recallWithinWait(for query: String, newest: TimelineTurn?) async -> RecallReport? {
-        await withinWait { await self.recallReport(for: query, newest: newest) }
-    }
-
-    /// The one wait of memory reads (4.7, 4.10, 4.11): `work` raced against the user's "Longest wait for memory", else the model's median
-    /// first-word delay. The first to finish decides; the loser is cancelled (a finished search does not leave its timer sleeping, a late
-    /// search does not go on). nil = the wait passed first, or the calling task was cancelled. With no wait set and none measured yet,
-    /// no bound applies and the calling task's own cancellation reaches `work`.
-    func withinWait<T: Sendable>(_ work: @escaping @MainActor () async -> T) async -> T? {
-        guard let wait = RecallCeiling.wait(user: recallWaitSetting(), median: recallMeasurements().delays.median) else { return await work() }
-        let race = WaitRace<T>()
+        guard let wait = RecallCeiling.wait(user: recallWaitSetting(), median: recallMeasurements().delays.median) else {
+            return await recallReport(for: query, newest: newest)   // no bound: the calling task's own cancellation reaches it
+        }
+        final class Race: @unchecked Sendable {
+            var done = false
+            var work: Task<Void, Never>?
+            var timer: Task<Void, Never>?
+            var cont: CheckedContinuation<RecallReport?, Never>?
+            /// The first to finish decides; the other is cancelled (a finished search does not leave its timer sleeping, a late search does not go on).
+            @MainActor func finish(_ report: RecallReport?) {
+                guard !done else { return }
+                done = true
+                work?.cancel(); timer?.cancel()
+                cont?.resume(returning: report)
+            }
+        }
+        let race = Race()
         return await withTaskCancellationHandler {
-            await withCheckedContinuation { (cont: CheckedContinuation<T?, Never>) in
+            await withCheckedContinuation { (cont: CheckedContinuation<RecallReport?, Never>) in
                 race.cont = cont
                 race.work = Task { @MainActor in
-                    let value = await work()
-                    race.finish(Task.isCancelled ? nil : value)
+                    let report = await self.recallReport(for: query, newest: newest)
+                    race.finish(Task.isCancelled ? nil : report)
                 }
                 race.timer = Task { @MainActor in
                     try? await Task.sleep(for: .seconds(wait))
@@ -1031,7 +1038,7 @@ final class VoicePipeline: ObservableObject {
                 }
             }
         } onCancel: {
-            // The turn was cut (a barge-in, a newer utterance): the work goes with it.
+            // The turn was cut (a barge-in, a newer utterance): the recall work goes with it.
             Task { @MainActor in race.finish(nil) }
         }
     }
@@ -1487,19 +1494,5 @@ final class VoicePipeline: ObservableObject {
     /// Keeps the most recent exchanges within maxHistoryEntries.
     private func trimHistory() {
         conversationHistory.trimEntries(limit: maxHistoryEntries)
-    }
-}
-
-/// The first of a piece of work and its timer to finish decides (`VoicePipeline.withinWait`); the other is cancelled.
-private final class WaitRace<T: Sendable>: @unchecked Sendable {
-    var done = false
-    var work: Task<Void, Never>?
-    var timer: Task<Void, Never>?
-    var cont: CheckedContinuation<T?, Never>?
-    @MainActor func finish(_ value: T?) {
-        guard !done else { return }
-        done = true
-        work?.cancel(); timer?.cancel()
-        cont?.resume(returning: value)
     }
 }

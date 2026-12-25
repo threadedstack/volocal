@@ -70,12 +70,30 @@ for i in range(12):
 print(json.dumps({"turns":t,"reset":True}))
 PY
 )"
-# A first turn makes the endpoint's read speed known; then the wait is set small and the call's result is within the bound.
+# A first turn makes the read speed known. The wait is then derived from it: twice what the larger of one squirrel hit and one axolotl hit
+# takes to read, so the bound fits at least one hit and is far below the whole squirrel result.
 c 02-warm timeline_turn '{"text":"Say hello in one short sentence."}' 90
 c 02-reset reset_chat '{}'
-sset 02-wait '{"key":"memory.longestWaitSeconds","value":0.05}'
+sset 02-wait-large '{"key":"memory.longestWaitSeconds","value":600}'
+c 02-one-s memory_tool_run '{"query":"squirrel feeder seeds","limit":1}'
+c 02-one-a memory_tool_run '{"query":"name of my pet axolotl","limit":1}'
+c 02-speed memory_tool_bounds '{}'
+WAIT=$(python3 -I - "$EV/remote-02-one-s.json" "$EV/remote-02-one-a.json" "$EV/remote-02-speed.json" <<'PY'
+import json,sys
+def r(p):
+    d=json.load(open(p)); return d.get("result",d)
+t=max(r(sys.argv[1])["tokens"],r(sys.argv[2])["tokens"]); v=r(sys.argv[3])["readSpeed"]
+print(round(max(0.001,2*t/v),3))
+PY
+)
+echo "wait derived from the measured read speed: ${WAIT}s"
+sset 02-wait-small "{\"key\":\"memory.longestWaitSeconds\",\"value\":$WAIT}"
+c 02-bounds memory_tool_bounds '{}'
+ck2 "$EV/remote-02-bounds.json" "$EV/remote-02-one-s.json" 'a["bound"] is not None and a["bound"]>=b["tokens"]' "the bound in force fits at least one hit"
 c 02-small memory_tool_run '{"query":"squirrel feeder seeds"}'
-ck "$EV/remote-02-small.json" 'r["bound"] is not None and r["tokens"]<=r["bound"]' "with the wait set small the call's result is within the bound (a bound exists on the remote path)"
+ck "$EV/remote-02-small.json" 'r["bound"] is not None and 0<r["tokens"]<=r["bound"]' "with the wait set small the call's result is within the bound (a bound exists on the remote path)"
+c 02-bounds-e2e memory_tool_bounds '{}'
+ck "$EV/remote-02-bounds-e2e.json" 'r["bound"] is not None' "the bound is in force for the model turn that follows"
 
 # 3. End to end through the OpenAI tools adapter: the server's model calls the tool and answers from the result.
 c 03-reset reset_chat '{}'

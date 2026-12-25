@@ -90,16 +90,34 @@ for i in range(12):
 print(json.dumps({"turns":t,"reset":True}))
 PY
 )"
-# A first turn makes the model's read speed known; then the wait is set small (0.25 s) and large (600 s).
+# A first turn makes the read speed known. The wait is then derived from it: twice what the larger of one squirrel hit and one axolotl hit
+# takes to read, so the bound fits at least one hit and is far below the whole squirrel result.
 c 03-warm timeline_turn '{"text":"Say hello in one short sentence."}' 90
 c 03-reset reset_chat '{}'
-sset 03-wait-small '{"key":"memory.longestWaitSeconds","value":0.25}'
+sset 03-wait-large '{"key":"memory.longestWaitSeconds","value":600}'
+c 03-one-s memory_tool_run '{"query":"squirrel feeder seeds","limit":1}'
+c 03-one-a memory_tool_run '{"query":"name of my pet axolotl","limit":1}'
+c 03-speed memory_tool_bounds '{}'
+WAIT=$(python3 -I - "$EV/local-03-one-s.json" "$EV/local-03-one-a.json" "$EV/local-03-speed.json" <<'PY'
+import json,sys
+def r(p):
+    d=json.load(open(p)); return d.get("result",d)
+t=max(r(sys.argv[1])["tokens"],r(sys.argv[2])["tokens"]); v=r(sys.argv[3])["readSpeed"]
+print(round(max(0.001,2*t/v),3))
+PY
+)
+echo "wait derived from the measured read speed: ${WAIT}s"
+sset 03-wait-small "{\"key\":\"memory.longestWaitSeconds\",\"value\":$WAIT}"
+c 03-bounds memory_tool_bounds '{}'
+ck2 "$EV/local-03-bounds.json" "$EV/local-03-one-s.json" 'a["bound"] is not None and a["bound"]>=b["tokens"]' "the bound in force fits at least one hit"
 c 03-small memory_tool_run '{"query":"squirrel feeder seeds"}'
 sset 03-wait-large '{"key":"memory.longestWaitSeconds","value":600}'
 c 03-big memory_tool_run '{"query":"squirrel feeder seeds"}'
-ck "$EV/local-03-small.json" 'r["bound"] is not None and 0<r["tokens"]<=r["bound"]' "with the wait set small the call's result is within the bound (a bound exists)"
+ck "$EV/local-03-small.json" 'r["bound"] is not None and 0<r["tokens"]<=r["bound"]' "with the wait set small the call's result is within the bound"
 ck2 "$EV/local-03-small.json" "$EV/local-03-big.json" 'b["bound"] is not None and b["tokens"]<=b["bound"] and a["tokens"]<b["tokens"] and a["bound"]<b["bound"]' "a longer wait admits more, still within its bound"
-sset 03-wait-e2e '{"key":"memory.longestWaitSeconds","value":0.25}'
+sset 03-wait-e2e "{\"key\":\"memory.longestWaitSeconds\",\"value\":$WAIT}"
+c 03-bounds-e2e memory_tool_bounds '{}'
+ck "$EV/local-03-bounds-e2e.json" 'r["bound"] is not None' "the bound is in force for the model turn that follows"
 
 # 4. End to end on the phone: the model asks for the fact with the tool, in its own native format, and answers from the result.
 c 04-reset reset_chat '{}'

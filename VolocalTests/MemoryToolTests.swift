@@ -220,24 +220,85 @@ final class MemoryToolTests: XCTestCase {
         let wait = await MemoryTool(sources: p.memoryToolSources()).bound()
         XCTAssertNotNil(wait)
         XCTAssertLessThanOrEqual(wait ?? .max, 800, "read speed 400 tok/s times the 2 s wait")
-        let early = Date(timeIntervalSince1970: 100), late = Date(timeIntervalSince1970: 200)
-        func hit(_ seq: Int64, _ ts: Date) -> MemoryHit { MemoryHit(turn: TimelineTurn(seq: seq, id: UUID(), ts: ts, role: .user, text: "x"), score: 1) }
-        let kept = VoicePipeline.within([hit(1, early), hit(2, late)], from: Date(timeIntervalSince1970: 150), to: nil)
-        XCTAssertEqual(kept.map(\.turn.seq), [2], "the days narrow the rows that passed the gate")
     }
 
-    func testTheWaitRacesTheWholeSearchWithRealCancellation() async throws {
+    // MARK: The seam over an open timeline
+
+    private struct SeamEmbedder: QueryEmbedding {
+        let modelID = EmbedderModel.modelID
+        var vectors: [String: [Float]] = [:]
+        func embedQuery(_ text: String) async -> [Float]? { vectors[text] ?? SeamEmbedder.far }
+        func wordPieces(_ words: [String]) async -> [Int]? { words.map { _ in 1 } }
+        static var far: [Float] { var v = [Float](repeating: 0, count: 64); v[63] = 1; return v }
+    }
+
+    private func axis(_ i: Int) -> [Float] { var v = [Float](repeating: 0, count: 64); v[i] = 1; return v }
+
+    /// Fifty filler exchanges, half ten days back and half a day ago, and, a day ago, one about a sister and one about a garage code, then Reset chat.
+    private func seamPipeline(embedder: SeamEmbedder?) async throws -> (VoicePipeline, TimelineTurn) {
+        let r = TimelineRecorder(store: TimelineStore(url: url()))
+        await r.open()
+        let old = base.addingTimeInterval(-10 * day), recent = base.addingTimeInterval(-day)
+        for i in 0..<50 {
+            let at = i < 25 ? old : recent   // both ranges hold enough rows for the gap rule to exist
+            r.recordUser("Filler number \(i) says nothing at all.", at: at)
+            r.recordAssistant("Reply number \(i) says nothing either.", raw: nil, meta: TurnMeta(), at: at)
+        }
+        let sister = try XCTUnwrap(r.recordUser("My sister Dana's wedding is on June 14.", at: recent))
+        r.recordAssistant("I'll remember that.", raw: nil, meta: TurnMeta(), at: recent)
+        r.recordUser("The garage door code is 4471.", at: recent)
+        r.recordAssistant("Noted.", raw: nil, meta: TurnMeta(), at: recent)
+        r.recordReset()
+        await r.flush()
+        var state: UInt64 = 7
+        func noise() -> Float { state = state &* 6364136223846793005 &+ 1442695040888963407; return Float(Int64(bitPattern: state >> 11) % 2001 - 1000) / 1000 }
+        for t in try await r.store.turns(fromSeq: 1, limit: 1_000) where t.role == .user || t.role == .assistant {
+            var v: [Float]
+            if t.seq == sister.seq { v = axis(0) } else { v = (0..<64).map { _ in noise() }; MemoryEmbedder.normalize(&v) }
+            try await r.store.putVector(kind: "turn", ref: String(t.seq), model: EmbedderModel.modelID, vector: v, ts: t.ts, seq: t.seq)
+        }
         let p = VoicePipeline()
-        p.recallWaitSetting = { 0.2 }
-        let finished = Flag()
-        let started = Date()
-        let value: Int? = await p.withinWait { try? await Task.sleep(for: .seconds(30)); finished.set(); return 1 }
-        XCTAssertNil(value, "the wait passed first")
-        XCTAssertLessThan(Date().timeIntervalSince(started), 5)
-        XCTAssertFalse(finished.isSet, "the late search was cancelled, not left running")
-        p.recallWaitSetting = { 30 }
-        let quick: Int? = await p.withinWait { 7 }
-        XCTAssertEqual(quick, 7)
+        p.recallEmbedder = embedder
+        await p.attachTimeline(r)
+        return (p, sister)
+    }
+
+    func testTheSeamWithTheSearchModelReturnsTheRowsThatPassTheGate() async throws {
+        let (p, sister) = try await seamPipeline(embedder: SeamEmbedder(vectors: ["what is my sister's wedding date": axis(0)]))
+        let hits = try await p.memoryToolSearch("what is my sister's wedding date", from: nil, to: nil, limit: nil)
+        XCTAssertEqual(hits.first?.turn.seq, sister.seq)
+        XCTAssertLessThan(hits.count, 5, "the gate, not every ranked row")
+    }
+
+    func testTheSeamWithoutTheSearchModelAnswersFromFullTextAndALimitReturnsExactlyThatMany() async throws {
+        let (p, _) = try await seamPipeline(embedder: nil)
+        let all = try await p.memoryToolSearch("garage door code", from: nil, to: nil, limit: nil)
+        XCTAssertTrue(all.contains { $0.turn.text.contains("4471") }, "no gate without the model: the full-text ranking, ungated")
+        for n in [1, 3, 7] {
+            let few = try await p.memoryToolSearch("number says nothing", from: nil, to: nil, limit: n)
+            XCTAssertEqual(few.count, n)
+        }
+    }
+
+    func testTheDatesNarrowTheScanTheGateIsComputedOver() async throws {
+        let (p, sister) = try await seamPipeline(embedder: SeamEmbedder(vectors: ["what is my sister's wedding date": axis(0)]))
+        let q = "what is my sister's wedding date"
+        let inside = try await p.memoryToolSearch(q, from: base.addingTimeInterval(-2 * day), to: base, limit: nil)
+        XCTAssertEqual(inside.first?.turn.seq, sister.seq)
+        let outside = try await p.memoryToolSearch(q, from: base.addingTimeInterval(-12 * day), to: base.addingTimeInterval(-9 * day), limit: nil)
+        XCTAssertFalse(outside.contains { $0.turn.seq == sister.seq }, "a row outside the days is not searched")
+        XCTAssertTrue(outside.allSatisfy { $0.turn.ts < base.addingTimeInterval(-9 * day) })
+        let ranked = try await p.memoryToolSearch("garage door code", from: base.addingTimeInterval(-12 * day), to: base.addingTimeInterval(-9 * day), limit: 3)
+        XCTAssertTrue(ranked.allSatisfy { $0.turn.ts < base.addingTimeInterval(-9 * day) })
+    }
+
+    func testACutTurnStopsTheSeamSearch() async throws {
+        let (p, _) = try await seamPipeline(embedder: SeamEmbedder())
+        for limit in [nil, 3] as [Int?] {
+            let t = Task { try await p.memoryToolSearch("garage door code", from: nil, to: nil, limit: limit) }
+            t.cancel()
+            do { _ = try await t.value; XCTFail("a cancelled search must not return hits") } catch is CancellationError {} catch { XCTFail("\(error)") }
+        }
     }
 
     func testAFailedSearchIsAnErrorResultNeverNothingFound() async throws {
