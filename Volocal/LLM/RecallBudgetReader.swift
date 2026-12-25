@@ -15,7 +15,7 @@ extension LLMManager {
         } else {
             window = await resolvedWindow(settings: settings)
         }
-        var budget = await local.budgetSnapshot(window: window.tokens).budget
+        var budget = forPath(await local.budgetSnapshot(window: window.tokens).budget, settings: settings)
         guard let newest = conversation.last else { return budget }
         let ctx = local.context
         let costs = await ctx?.imageCosts(conversation.flatMap(\.images)) ?? [:]

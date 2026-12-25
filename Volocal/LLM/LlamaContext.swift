@@ -696,6 +696,7 @@ actor LlamaContext {
                         reuse: Bool = false, hints: PrefixHints = PrefixHints(), images: [VisionImage] = [],
                         stub: String? = nil, opener: String? = nil, banOpener: String? = nil) throws -> PrefillStats {
         guard let context else { throw LlamaContextError.contextCreationFailed }
+        if jobs.note?.inLiveSequence == true { dropNote(keepProgress: false) }   // a note job reading behind the live prompt gives its cells back first
         turnLive = false
         storedDecision = nil
         stubPrefilled = false
@@ -759,7 +760,7 @@ actor LlamaContext {
             throw LlamaContextError.promptTooLong
         }
         // A turn that arrives with no room beside the build in the shared cells takes them: the build yields (4.4), nothing waits.
-        if hasSideSequence, !jobs.build.entries.isEmpty, total + KVEntries.cells(jobs.build.entries) >= nCtx { discardJobs() }
+        if hasSideSequence, sideInUse, total + sideCells >= nCtx { discardJobs() }
         // Never let the reply overrun the window.
         let room = nCtx - total
         if room < self.maxTokens {
@@ -893,7 +894,7 @@ actor LlamaContext {
                 }
                 guard cancelState.enterDecode() else { return stats(cancelled: true) }
                 rc = llama_decode(context, batch)
-                if rc == 1, hasSideSequence, !jobs.build.entries.isEmpty { discardJobs(); rc = llama_decode(context, batch) }   // no slot beside the build: it yields its cells
+                if rc == 1, hasSideSequence, sideInUse { discardJobs(); rc = llama_decode(context, batch) }   // no slot beside the build: it yields its cells
                 cancelState.exitDecode()
                 if rc == 0, !stubTokens.isEmpty, promptCount - 1 >= e, promptCount - 1 < end, let logits = llama_get_logits_ith(context, Int32(promptCount - 1 - e)) {
                     storedDecision = argmax(logits)
@@ -1193,7 +1194,7 @@ actor LlamaContext {
             return nil
         }
         var rc = llama_decode(context, batch)
-        if rc == 1, hasSideSequence, !jobs.build.entries.isEmpty { discardJobs(); rc = llama_decode(context, batch) }   // no slot beside the build: it yields its cells
+        if rc == 1, hasSideSequence, sideInUse { discardJobs(); rc = llama_decode(context, batch) }   // no slot beside the build: it yields its cells
         cancelState.exitDecode()
         if rc != 0 {
             // Aborted (2) or any failure while a cancel/background abort is pending is a cancel, never decodeFailed.

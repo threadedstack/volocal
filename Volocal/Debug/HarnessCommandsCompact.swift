@@ -39,9 +39,23 @@ enum HarnessCommandsCompact {
                 "noteTokens": ctx.entries.map { ["id": $0.id.uuidString, "level": $0.level.rawValue, "first": $0.firstSeq, "last": $0.lastSeq, "tokens": count($0.text)] as [String: Any] },
                 "historyStart": local.historyStart, "nCtx": local.contextTokens,
             ]
-            let budget = await local.budgetSnapshot().budget
+            let budget = await pipeline.llmManager.budgetReport().budget
             out["mem"] = budget.memory; out["budget"] = budget.json
+            // The newest exchange (from the last user message to the end), the terms the lookup check sets the window from (4.14 of the lookup in the plan).
+            let msgs = pipeline.conversationHistory.chatMessages
+            if let u = msgs.lastIndex(where: { $0.role == .user }) { out["newestExchange"] = msgs[u...].reduce(0) { $0 + count($1.content) } }
             if let first = pipeline.conversationHistory.first { out["firstMessageSeq"] = first.seq.map { $0 as Any } ?? NSNull() }
+            // The block the next prompt would carry, read from what is saved now for the live window at the loaded size (before any question is asked).
+            if (args["preview"] as? Bool) == true, local.memory?.enabled == true {
+                let conv = pipeline.conversationHistory.chatMessages
+                let counts = conv.map { count($0.content) }
+                let roomBase = budget.window - budget.system - budget.rules - budget.tools - budget.reply - budget.template
+                let newest = conv.lastIndex(where: { $0.role == .user }).map { counts[$0...].reduce(0, +) } ?? 0
+                let rules = Array(local.alwaysRuleTexts.prefix(local.ruleSelection(window: budget.window)))
+                let cost = local.memoryCost(persona: local.persona, rules: rules, tools: local.promptTools.map(\.forLocal), count: local.tokenCounter)
+                let settled = local.settleMemory(conversation: conv, counts: counts, hint: 0, protectFrom: nil, roomBase: roomBase, newest: newest, snapshot: nil, cost: cost)
+                out["preview"] = blockJSON(settled.part, count: count).merging(["windowStart": settled.start]) { a, _ in a }
+            }
             if let needle = args["find"] as? String {
                 let prompt = local.lastPrompt
                 let memory = local.memoryPart?.block.text ?? ""

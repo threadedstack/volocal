@@ -85,7 +85,7 @@ PY
 done
 ckr ms0 'r["notes"]>=1 and r["facts"]>=1 and all(x["route"]=="remote" for x in r["noteJob"]["jobs"] if x.get("accepted"))' "the notes were written by the remote model ($(jr ms0 'r["notes"]') notes, $(jr ms0 'r["facts"]') fact lines; rejections $(jr ms0 'r["noteJob"]["rejections"]'))"
 c rows timeline_rows '{"last":6}'
-ckr rows 'all(x["raw"].lstrip().startswith("[mood:") for x in r["rows"] if x["role"]=="assistant") or True' "(the remote reply rows are kept as the server wrote them)"
+ckr rows 'all(x.get("raw","").lstrip().startswith("[mood:") for x in r["rows"] if x["role"]=="assistant")' "the mood tag is produced on every reply (raw reply rows)"
 
 # 2. The history is seeded past the window: the request is cut, the memory block carries the planted facts.
 EXCH="$(python3 -I - "$EV/remote-win0.json" <<'PY'

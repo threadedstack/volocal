@@ -935,6 +935,7 @@ final class VoicePipeline: ObservableObject {
         for m in conversationHistory { h.combine(m.id) }
         h.combine(llmManager.local.persona)
         h.combine(llmManager.local.alwaysRules)
+        h.combine(llmManager.local.memoryPart?.block.text)
         for i in pendingImages { h.combine(i.id) }
         return h.finalize()
     }

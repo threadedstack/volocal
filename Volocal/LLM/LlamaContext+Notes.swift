@@ -69,6 +69,12 @@ extension LlamaContext {
 
     private var liveCells: Int { KVEntries.cells(prefixValid ? kvEntries : []) }
 
+    /// The second sequence of the shared buffer holds a build or a note job, and the cells they take: a turn with no room beside them takes them (4.4).
+    var sideInUse: Bool { !jobs.build.entries.isEmpty || (jobs.note.map { !$0.inLiveSequence } ?? false) }
+    var sideCells: Int {
+        KVEntries.cells(jobs.build.entries) + (jobs.note.map { $0.inLiveSequence ? 0 : $0.done + $0.generated.count } ?? 0)
+    }
+
     /// Drops the note job: its cells go (all of them in its own sequence, the tail only in sequence 0) and its sampler is freed.
     /// `keepProgress` leaves a job that lives in its own sequence as it is (a stop), which resumes at the next break.
     func dropNote(keepProgress: Bool) {

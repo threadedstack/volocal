@@ -40,23 +40,6 @@ print(json.dumps(eval(sys.argv[2])))
 PY
 }
 turn() { c "$1" timeline_turn "{\"text\":\"$2\",\"timeout\":$TURN_LIMIT}" $((TURN_LIMIT+20)); }
-# Waits (inside the phone) until the notes cover every complete exchange, or the limit passes.
-notes_done() {   # <tag>
-  local t0=$SECONDS
-  while [ $((SECONDS-t0)) -lt "$NOTES_LIMIT" ]; do
-    $D cmd bg_wait '{"for":"idle","timeout":20}' 40 > /dev/null 2>&1
-    c "$1" memory_state
-    python3 -I - "$EV/$KEY-$1.json" "$EV/$KEY-ts.json" <<'PY' && return 0
-import json,sys
-ld=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
-m=ld(sys.argv[1]); open(sys.argv[2],"w").write(json.dumps(m))
-# Every complete exchange is noted: the last note ends at the row before the newest exchange's user row.
-sys.exit(0 if m["noteJob"]["accepted"]>0 and m["coveredThrough"]>=m.get("lastCompleteRow",0) else 1)
-PY
-  done
-  return 1
-}
-
 # 0. The phone runs this lane's build, the model is on it, and the settings to put back are read.
 phone_identity() { $D cmd build_identity 2>/dev/null | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(d.get('result',d)['sha256'])" 2>/dev/null; }
 $D ensure >/dev/null 2>&1
@@ -112,7 +95,7 @@ turn p2 "My locker number is 4417, please remember it."
 turn p3 "My favourite colour is green."
 for t in p1 p2 p3; do ck "$EV/$KEY-$t.json" 'len(r["reply"])>0' "planted exchange $t answered"; done
 c rows timeline_rows '{"last":6}'
-ck "$EV/$KEY-rows.json" 'all(x["raw"].lstrip().startswith("[mood:") for x in r["rows"] if x["role"]=="assistant")' "the mood tag is produced on every reply (raw reply rows)"
+ck "$EV/$KEY-rows.json" 'all(x.get("raw","").lstrip().startswith("[mood:") for x in r["rows"] if x["role"]=="assistant")' "the mood tag is produced on every reply (raw reply rows)"
 # The notes of the planted exchanges are written in the breaks (the writer is this model).
 c ts0 timeline_state
 LAST="$(j ts0 'r["nextSeq"]-1')"
@@ -140,7 +123,6 @@ PY
 echo "  (to ship it: scripts/c01-calibration.py chunk $BASEKEY $EV/$KEY-c.json)"
 
 # 3. History seeded so the planted exchanges are only in the memory block; live turns follow.
-c cal calibration_baseline 2>/dev/null || true
 V="$(python3 -I - "$BASEKEY" <<'PY'
 import json,sys
 m=json.load(open("Volocal/Resources/context-calibration.json"))["models"].get(sys.argv[1],{})
@@ -164,7 +146,7 @@ ck "$EV/$KEY-q1.json" 'r["prefix"]["total"]<=int("'"$N"'")' "the prompt ($(j q1 
 turn q2 "What is my locker number?"
 ck "$EV/$KEY-q2.json" '"4417" in r["reply"]' "the number comes back too"
 c rows2 timeline_rows '{"last":4}'
-ck "$EV/$KEY-rows2.json" 'all(x["raw"].lstrip().startswith("[mood:") for x in r["rows"] if x["role"]=="assistant")' "the mood tag is produced on every reply after compaction"
+ck "$EV/$KEY-rows2.json" 'all(x.get("raw","").lstrip().startswith("[mood:") for x in r["rows"] if x["role"]=="assistant")' "the mood tag is produced on every reply after compaction"
 
 # 4. Auto-compact off: the prompt has no memory block and the reply does not know; on again: it does.
 $D cmd set_setting "{\"key\":\"autoCompactByModelID.$FILE\",\"value\":false}" >/dev/null

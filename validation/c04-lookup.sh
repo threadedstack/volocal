@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+# C04 lookup after compaction (context plan 4.4, 4.9, 4.11), local path, one model per invocation, two loads. At a small user-override `n` (which exists
+# on main and fills in seconds) the window is filled and a step is forced with the harness command `compact_now`, which writes the notes the step needs and
+# starts it; a fact said only in a moved-out exchange (the first one: its note is the oldest and its fact line the oldest fact) is asked about three ways:
+#   (i)   recall on: the reply uses the fact and the prompt holds it once, in the memory block (its note and its fact line count as that one block), in no
+#         recall block and in no raw turn, counted per block in the rendered prompt;
+#   (ii)  recall off, the tool on, the memory block cut: the model calls `search_memory` in its own native format and the reply uses the fact;
+#   (iii) the memory block cut so that the note is dropped by the 4.2 order (oldest notes, then oldest facts): `n` is set from `memory_state` to
+#         `sys + rul + tools + T + (mem - every note - the fact line holding the fact) + the newest exchange + R`, rounded down to a multiple of 256 (the
+#         context granularity; the second load), read back from the loaded model, and `memory_state` (`preview`) must show neither the note nor the fact
+#         line before the question is asked; recall on: the fact comes from the raw turn, once, in the recall block.
+# Usage: validation/c04-lookup.sh <model key>
+# covers: Volocal/LLM/ContextAssembler.swift Volocal/LLM/LocalLlamaProvider+Memory.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/PromptFitter.swift Volocal/LLM/NoteWriters.swift Volocal/LLM/LlamaContext+Notes.swift
+# covers: Volocal/LLM/CompactionJob.swift Volocal/Memory/MemoryBlock.swift Volocal/Memory/TimelineSearch.swift Volocal/Memory/TimelineMemory.swift Volocal/Memory/RecallBlock.swift Volocal/Tools/MemoryTool.swift
+# covers: Volocal/Pipeline/NoteJob.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Pipeline/VoicePipeline+MemoryTool.swift Volocal/Debug/HarnessCommandsCompact.swift scripts/c01-model.py scripts/c01-lib.sh
+# serial-audio
+# Needs the device lock (VOLOCAL_LOCK_OWNER). Evidence -> docs/ai/evidence/C04/<key>-lookup-*.json. Every setting the run changes is put back on every path out.
+set -uo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
+EV="$ROOT/docs/ai/evidence/C04"; mkdir -p "$EV"
+D=scripts/device.sh
+export CONFIG="${CONFIG:-Perf}"
+fail=0
+. scripts/c01-lib.sh
+RAW="${1:-}"
+c01_resolve "${RAW%%+*}"
+KEY="$RAW-lookup"
+NCTX="${C04_LOOKUP_N:-4096}"            # the user-override size (the one C01 measured its override baseline at)
+DEF="$(python3 -I -c "import json;d=json.load(open('Volocal/Resources/model-catalog.json'));print(d['defaultID'].split('/')[-1])")"
+TURN_LIMIT="${C04_TURN_LIMIT_S:-120}"
+c() { local n="$1"; shift; $D cmd "$@" > "$EV/$KEY-$n.json" 2>&1; }
+j() { python3 -I - "$EV/$KEY-$1.json" "$2" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1])); r=d.get("result",d)
+print(json.dumps(eval(sys.argv[2])))
+PY
+}
+turn() { c "$1" timeline_turn "{\"text\":\"$2\",\"timeout\":$TURN_LIMIT}" $((TURN_LIMIT+20)); }
+loaded_n() { c "$1" bg_state; j "$1" 'r["nCtx"]'; }
+
+phone_identity() { $D cmd build_identity 2>/dev/null | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(d.get('result',d)['sha256'])" 2>/dev/null; }
+$D ensure >/dev/null 2>&1
+read -r WANT WANTFP < "$ROOT/build/c01-installed.identity" 2>/dev/null || WANT=""
+[ -n "$WANT" ] && [ "$(phone_identity)" = "$WANT" ] && [ "$(scripts/review.sh fingerprint)" = "$WANTFP" ] || { echo "FAIL the phone does not run this lane's current build: run c01@0-install first"; exit 1; }
+$D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
+c01_require_installed
+c settings0 get_settings; c cfg0 llm_config '{}'; c saving0 timeline_saving '{}'
+PARSED="$(python3 -I - "$EV/$KEY-settings0.json" "$EV/$KEY-saving0.json" "$EV/$KEY-cfg0.json" "$FILE" <<'PY'
+import json,sys
+s=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
+st,sv,cf,f=s(sys.argv[1]),s(sys.argv[2]),s(sys.argv[3]),sys.argv[4]
+print("MODE0=%s SAVING0=%s CAM0=%s RECALL0=%s CTX0='%s' TOK0=%s AUTO0=%s" % (st["llm"]["mode"], "true" if sv["saving"] else "false", st["camera"]["mode"],
+      "true" if st["memory"]["autoRecall"] else "false", json.dumps(st.get("ctxByModelID",{}).get(f)), cf["maxTokens"], "false" if st.get("autoCompactOffByModelID",{}).get(f) else "true"))
+PY
+)" || { echo "FAIL cannot read the settings to put back: nothing was changed"; exit 1; }
+SAVED=0; eval "$PARSED"
+restore() {
+  local rc=$?
+  $D cmd reset_chat >/dev/null 2>&1; $D cmd mic_isolate '{"on":false}' >/dev/null 2>&1
+  if [ "$SAVED" = 1 ]; then
+    $D cmd llm_config "{\"maxTokens\":$TOK0}" >/dev/null 2>&1
+    $D cmd timeline_saving "{\"on\":$SAVING0}" >/dev/null 2>&1
+    $D cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAM0\"}" >/dev/null 2>&1
+    $D cmd set_setting "{\"key\":\"memory.autoRecall\",\"value\":$RECALL0}" >/dev/null 2>&1
+    $D cmd set_setting "{\"key\":\"autoCompactByModelID.$FILE\",\"value\":$AUTO0}" >/dev/null 2>&1
+    $D cmd set_setting "{\"key\":\"llm.mode\",\"value\":\"$MODE0\"}" >/dev/null 2>&1
+    $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":$CTX0}" >/dev/null 2>&1
+    $D cmd select_model "{\"id\":\"$DEF\",\"force\":true}" 300 > "$EV/$KEY-restore-select.json" 2>&1
+  fi
+  exit $rc
+}
+trap restore EXIT
+SAVED=1
+
+# 1. The small override size, local only, recall on, a short reply.
+$D cmd set_setting '{"key":"llm.mode","value":"localOnly"}' >/dev/null
+$D cmd mic_isolate '{"on":true}' >/dev/null
+$D cmd set_setting '{"key":"camera.mode","value":"off"}' >/dev/null
+$D cmd set_setting '{"key":"memory.autoRecall","value":true}' >/dev/null
+$D cmd timeline_saving '{"on":true}' >/dev/null
+$D cmd set_setting "{\"key\":\"autoCompactByModelID.$FILE\",\"value\":true}" >/dev/null
+$D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":{\"nCtx\":$NCTX}}" >/dev/null
+c select select_model "{\"id\":\"$FILE\",\"force\":true}" 300
+c llm llm_config '{"maxTokens":96}'
+$D cmd timeline_erase >/dev/null; $D cmd reset_chat >/dev/null
+echo "== $BASEKEY lookup at override n=$NCTX"
+LN="$(loaded_n bg0)"
+ck "$EV/$KEY-bg0.json" 'r["nCtx"]==int("'"$NCTX"'")' "the model loaded at the override size ($LN)"
+
+# 2. The fact is said in the first exchange; its note is written; the window is filled and a step is forced.
+turn p1 "My locker number is 4417, please remember it."
+c ts0 timeline_state; LAST="$(j ts0 'r["nextSeq"]-1')"
+for _ in $(seq 1 30); do
+  $D cmd bg_wait '{"for":"idle","timeout":10}' 30 >/dev/null 2>&1
+  c ms0 memory_state
+  python3 -I - "$EV/$KEY-ms0.json" "$LAST" <<'PY' && break
+import json,sys
+r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
+sys.exit(0 if r["coveredThrough"]>=int(sys.argv[2])-1 and r["facts"]>=1 else 1)
+PY
+done
+ck "$EV/$KEY-ms0.json" 'r["notes"]>=1 and r["facts"]>=1' "the note and the fact line of the first exchange were written ($(j ms0 'r["notes"]') notes, $(j ms0 'r["facts"]') facts)"
+c bud0 budget_state
+EXCH="$(python3 -I - "$EV/$KEY-bud0.json" <<'PY'
+import json,sys
+r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
+print(max(2,int(r["H"])//(2*60)))
+PY
+)"
+c seed bg_seed "{\"exchanges\":$EXCH,\"messageTokens\":60}"
+c cn compact_now '{"wait":420}' 460
+ck "$EV/$KEY-cn.json" 'r["coveredThrough"]>=r["needed"]' "the step was started with every note it needs written ($(j cn 'r["how"]'))"
+
+# 3. (i) Recall on, the memory block shows the note and the fact line.
+turn i1 "What is my locker number?"
+c msi memory_state '{"find":"4417"}'
+ck "$EV/$KEY-i1.json" '"4417" in r["reply"]' "(i) recall on: the reply uses the fact"
+ck "$EV/$KEY-msi.json" 'r["find"]["memoryBlock"]>=1 and r["find"]["recallBlocks"]==0 and r["find"]["rawTurns"]==0' "(i) the fact is in the prompt once, in the memory block (note and fact line as one block), in no recall block and no raw turn"
+
+# 4. (iii) The window is set so that the block drops the note and the fact line (the second load), read back and checked before a question is asked.
+c msc memory_state
+TARGET="$(python3 -I - "$EV/$KEY-msc.json" <<'PY'
+import json,sys
+r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
+b=r["budget"]; blk=r["local"]
+notes=sum(e["tokens"] for e in blk["entries"])
+fact=sum(f["tokens"] for f in blk["facts"] if "4417" in f["text"])
+t=b["sys"]+b["rul"]+b["tools"]+b["T"]+(r["mem"]-notes-fact)+r["newestExchange"]+b["R"]
+print((t//256)*256)
+PY
+)"
+echo "   n for the cut block: $TARGET (from memory_state)"
+$D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":{\"nCtx\":$TARGET}}" >/dev/null
+c sel2 select_model "{\"id\":\"$FILE\",\"force\":true}" 300
+LN2="$(loaded_n bg1)"
+ck "$EV/$KEY-bg1.json" 'r["nCtx"]>0' "the model reloaded at n=$LN2 (asked $TARGET, the context pads to a multiple of 256)"
+c pre memory_state '{"preview":true,"find":"4417"}'
+ck "$EV/$KEY-pre.json" '"4417" not in json.dumps(r["preview"].get("entries",[])) and "4417" not in json.dumps(r["preview"].get("facts",[]))' "before the question: the block the next prompt would carry holds neither the note nor the fact line"
+turn iii1 "What is my locker number again?"
+c msiii memory_state '{"find":"4417"}'
+ck "$EV/$KEY-iii1.json" '"4417" in r["reply"]' "(iii) the block cut: recall on, the reply uses the fact from the raw turn"
+ck "$EV/$KEY-msiii.json" 'r["find"]["memoryBlock"]==0 and r["find"]["recallBlocks"]>=1' "(iii) the fact appears in the recall block and not in the memory block"
+
+# 5. (ii) Recall off, the tool on, the block still cut: the model calls search_memory in its own format and uses the fact.
+$D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
+turn ii1 "Which number did I give you for my locker? Look it up in your memory."
+c rowsii timeline_rows '{"last":8}'
+ck "$EV/$KEY-rowsii.json" 'any(x["role"]=="tool" and x.get("tool")=="search_memory" for x in r["rows"])' "(ii) the model called search_memory (a tool row of the exchange)"
+ck "$EV/$KEY-ii1.json" '"4417" in r["reply"]' "(ii) the reply uses the fact the tool returned"
+exit $fail
