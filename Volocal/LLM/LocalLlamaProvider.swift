@@ -776,6 +776,19 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     }
 
     /// The key of the settled extra for the model loaded now, in the state it is in now.
+    /// What the last shed freed that the system has not handed back yet: the allocator and Metal return memory a while after a free, so the
+    /// footprint (and `os_proc_available_memory`) still count it. Counted as returned by how far available memory has risen since the shed was
+    /// decided; the rest is on its way back and is not excess (a second warning in that window must not shed again for it).
+    private var shedAwaitingReturn: (availableAtShed: UInt64, bytes: UInt64)?
+    private func pendingReturnBytes() -> UInt64 {
+        guard let p = shedAwaitingReturn else { return 0 }
+        let avail = MemoryBudget.available()
+        let returned = avail > p.availableAtShed ? avail - p.availableAtShed : 0
+        let pending = p.bytes > returned ? p.bytes - returned : 0
+        if pending == 0 { shedAwaitingReturn = nil }
+        return pending
+    }
+
     private var settledExtraKey: String? {
         guard let name = tokenizerID, let n = llamaContext?.contextSize else { return nil }
         return SettledExtra.key(model: name, nCtx: n, projectorLoaded: isVisionLoaded)
@@ -784,7 +797,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// After a completed turn: what the process holds beyond the plan and its checkpoints, for the current state (`SettledExtra`).
     private func recordSettledExtra(checkpointBytes: UInt64) {
         guard !isGenerating, plannedFootprintBytes > 0, let key = settledExtraKey else { return }
-        let extra = SettledExtra.observed(footprint: MemoryBudget.footprint(), plannedFootprint: plannedFootprintBytes, checkpoints: checkpointBytes)
+        let extra = SettledExtra.observed(footprint: { let f = MemoryBudget.footprint(), p = pendingReturnBytes(); return f > p ? f - p : 0 }(), plannedFootprint: plannedFootprintBytes, checkpoints: checkpointBytes)
         SettledExtra.record(extra, key: key)
         logger.info("[mem] settled extra_mb=\(MemoryBudget.mb(UInt64(max(extra, 0)))) negative=\(extra < 0) key=\(key)")
     }
@@ -797,7 +810,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             let recorded = settledExtraKey.flatMap { SettledExtra.read(key: $0) }
             let extra = recorded ?? 0
             let plannedAvail = WarningShedding.plannedAvailable(limitBytes: MemoryBudget.launchLimit, plannedFootprintBytes: plannedFootprintBytes, checkpointBytes: ckBytes, extraBytes: extra)
-            let excess = WarningShedding.excess(availableBytes: available, plannedAvailableBytes: plannedAvail)
+            let pending = pendingReturnBytes()
+            let excess = WarningShedding.excess(availableBytes: available + pending, plannedAvailableBytes: plannedAvail)
             let projector = isVisionLoaded ? MemoryBudget.visionBytes : 0
             // Losing the projector also loses the images it had encoded: re-encoding them costs their count times the last measured encode.
             let projectorSeconds = ((vision?.loadMs ?? 0) + Double(vision?.cacheStats.count ?? 0) * (vision?.lastEncodeMs ?? 0)) / 1000
@@ -811,11 +825,12 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 visionDropPending = true
                 applyPendingVisionDrop()
             }
+            if plan.freedBytes > 0 { shedAwaitingReturn = (available, plan.freedBytes + pending) }
             lastWarningDroppedMB = MemoryBudget.mb(plan.freedBytes - (plan.dropProjector ? projector : 0))
             lastWarningShed = (plan.dropProjector ? ["projector"] : []) + plan.dropCheckpoints.map(\.rawValue).sorted()
             lastWarningDetail = ["shed": lastWarningShed, "shedMB": MemoryBudget.mb(plan.freedBytes), "excessMB": MemoryBudget.mb(excess),
                                  "limitMB": MemoryBudget.mb(MemoryBudget.launchLimit), "plannedAvailableMB": MemoryBudget.mb(plannedAvail),
-                                 "availableMB": MemoryBudget.mb(available), "footprintMB": MemoryBudget.mb(footprint),
+                                 "availableMB": MemoryBudget.mb(available), "footprintMB": MemoryBudget.mb(footprint), "pendingReturnMB": MemoryBudget.mb(pending),
                                  "plannedFootprintMB": MemoryBudget.mb(plannedFootprintBytes), "checkpointMB": MemoryBudget.mb(ckBytes),
                                  "settledExtraMB": Double(extra) / 1_048_576, "settledExtraRecorded": recorded != nil,
                                  "projectorMB": MemoryBudget.mb(projector), "projectorRebuildSeconds": (projectorSeconds * 100).rounded() / 100,

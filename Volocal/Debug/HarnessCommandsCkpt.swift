@@ -7,6 +7,8 @@ import Foundation
 enum HarnessCommandsCkpt {
     /// The held allocation (pages filled with random bytes, so they are resident and not compressible away).
     private static var held: (ptr: UnsafeMutableRawPointer, bytes: Int)?
+    /// Where the warning history stood, and what the process had available, when the allocation was made.
+    private static var atHold: (index: Int, readings: [String: Any])?
 
     private static func readings() -> [String: Any] {
         ["footprintMB": MemoryBudget.mb(MemoryBudget.footprint()), "availableMB": MemoryBudget.mb(MemoryBudget.available())]
@@ -27,30 +29,38 @@ enum HarnessCommandsCkpt {
         let llm = pipeline.llmManager.local
         // ckpt_warning: the provider's own handler, run to its end; readings and checkpoints before and after.
         h.register("ckpt_warning") { _ in
-            let before = await state(llm)
+            // After a hold the system may already have warned for it (the handler ran by itself): that warning is the one reported, the
+            // handler is not run again on top of it. Otherwise the handler is run here, once, on the state the app is in.
+            let natural = atHold.map { llm.warningHistory.count > $0.index } ?? false
+            let before = natural ? (atHold?.readings ?? readings()) : readings()
+            let beforeState = await state(llm)
+            let index = atHold?.index ?? llm.warningHistory.count
             let n0 = llm.memoryWarnings
-            await llm.handleMemoryWarningAndWait()
+            if !natural { await llm.handleMemoryWarningAndWait() }
+            let detail = llm.warningHistory.count > index ? llm.warningHistory[index] : llm.lastWarningDetail
             let after = await state(llm)
             // What a free hands back reaches `os_proc_available_memory` when the allocator and Metal let go of it: read until the excess is
-            // back (the script's own measure of what the shed freed) or the system has not returned them within 20 s.
-            let excessMB = (llm.lastWarningDetail["excessMB"] as? Double) ?? 0
+            // back (the script's own measure of what the shed freed) or the system has not returned it within 20 s.
+            let excessMB = (detail["excessMB"] as? Double) ?? 0
             let a0 = (before["availableMB"] as? Double) ?? 0
             let t0 = Date()
             while MemoryBudget.mb(MemoryBudget.available()) < a0 + excessMB, Date().timeIntervalSince(t0) < 20 { try await Task.sleep(for: .milliseconds(50)) }
-            return ["before": before, "after": after, "settled": readings(), "returnedAfterS": (Date().timeIntervalSince(t0) * 10).rounded() / 10,
-                    "warnings": llm.memoryWarnings - n0, "detail": llm.lastWarningDetail] as [String: Any]
+            return ["before": before, "beforeState": beforeState, "after": after, "settled": readings(), "returnedAfterS": (Date().timeIntervalSince(t0) * 10).rounded() / 10,
+                    "warnings": llm.memoryWarnings - n0, "natural": natural, "detail": detail] as [String: Any]
         }
         // ckpt_hold {mb}: holds `mb` MB of resident memory (replacing any held); 0 releases it.
         h.register("ckpt_hold") { args in
             let mb = (args["mb"] as? Int) ?? 0
             let before = readings()
             if let p = held { p.ptr.deallocate(); held = nil }
+            atHold = nil
             if mb > 0 {
                 let bytes = mb * 1_048_576
                 let p = UnsafeMutableRawPointer.allocate(byteCount: bytes, alignment: 16384)
                 arc4random_buf(p, bytes)
                 held = (p, bytes)
             }
+            if mb > 0 { atHold = (llm.warningHistory.count, readings()) }
             return ["before": before, "after": readings(), "heldMB": held.map { $0.bytes / 1_048_576 } ?? 0] as [String: Any]
         }
         // ckpt_turn {audio}: one spoken turn (an injected recording), as `ctx_matrix` runs them.

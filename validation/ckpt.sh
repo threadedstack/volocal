@@ -4,7 +4,8 @@
 #  (a) the settled state: nothing is shed, the rolling checkpoint is kept, the next turn runs in checkpoint mode;
 #  (b) the footprint put over the plan by a known amount (`ckpt_hold`: a real resident allocation, released on every path out): the shed set covers
 #      it and is the cheapest set that does, and the bytes it freed are confirmed by this script's own before/after `os_proc_available_memory`
-#      readings (not the app's detail arithmetic); the rolling checkpoint is kept and the next turn runs in checkpoint mode.
+#      readings (not the app's detail arithmetic) once the system has handed them back (the hold may itself draw the system's warning; that real
+#      warning is the one asserted, else the handler is run here); the rolling checkpoint is kept and the next turn runs in checkpoint mode.
 # The natural warning at a full window (the c01 `+turns` run) is separate evidence (docs/ai/evidence/C01/), not re-run here.
 # Usage: validation/ckpt.sh install   (build, install and launch; once per batch)    validation/ckpt.sh   (the check; under 600 s, no fixed sleeps)
 # target: device
@@ -79,9 +80,8 @@ drift=da["excessMB"]
 # (b) a known amount over the plan
 heldMB=H["before"]["availableMB"]-H["after"]["availableMB"]
 need(heldMB>=X-1,"(b) the held allocation took %.1f MB of available memory, asked %s"%(heldMB,X))
-db=B["detail"]; a1=B["before"]["availableMB"]; a2=B["settled"]["availableMB"]
+db=B["detail"]; a1=H["after"]["availableMB"]; a2=B["settled"]["availableMB"]
 slack=max(0.0,A["before"]["availableMB"]-da["plannedAvailableMB"])   # how far inside the plan the settled state sat before the hold (what the turn that recorded the plan held transiently)
-need(abs(a1-H["after"]["availableMB"])<=3,"(b) available memory moved %.1f MB between the hold and the warning"%abs(a1-H["after"]["availableMB"]))
 need(len(db["shed"])>0,"(b) nothing was shed with the footprint %.0f MB over the plan"%heldMB)
 freed=a2-a1
 need(freed>=db["excessMB"]-1,"(b) the readings show %.1f MB freed, the excess was %s MB (returned after %s s)"%(freed,db["excessMB"],B["returnedAfterS"]))

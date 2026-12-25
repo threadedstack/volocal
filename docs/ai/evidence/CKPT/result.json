@@ -1,26 +1,30 @@
 {
- "elapsedS": 108,
- "heldMB": 300.6,
- "freedMB": 652.2,
+ "elapsedS": 79,
+ "heldMB": 300.3,
+ "freedMB": 638.1,
  "driftMB": 0,
  "shedA": [],
  "shedB": [
-  "projector"
+  "rolling",
+  "system"
  ],
- "excessB": 266.3,
+ "excessB": 902.2,
  "turnA": {
   "mode": "checkpoint",
-  "reused": 615,
-  "promptTokens": 689,
-  "prefillMs": 332.3
+  "reused": 610,
+  "promptTokens": 677,
+  "prefillMs": 324.7
  },
  "turnB": {
-  "mode": "checkpoint",
-  "reused": 665,
-  "promptTokens": 734,
-  "prefillMs": 332
+  "mode": "full",
+  "reused": 0,
+  "promptTokens": 719,
+  "prefillMs": 2266.3
  },
  "failures": [
-  "(b) the app's excess 266.3 MB is not the 300.6 MB held less the 0.0 MB the settled state sat inside the plan"
+  "(b) the readings show 638.1 MB freed, the excess was 902.2 MB (returned after 1.2 s)",
+  "(b) the app's excess 902.2 MB is not the 300.3 MB held less the 31.2 MB the settled state sat inside the plan",
+  "(b) shed ['rolling', 'system'] is not the cheapest covering set None",
+  "(b) the next turn was not in checkpoint mode: {'mode': 'full', 'reused': 0, 'promptTokens': 719}"
  ]
 }
