@@ -166,6 +166,44 @@ final class VoicePipeline: ObservableObject {
 
     /// Background jobs that run in the breaks of the conversation.
     let idle = IdleWork()
+
+    // MARK: - Memory (context plan 4.2, 4.3)
+
+    /// The notes, summaries and facts the prompt can carry.
+    let memoryContext = MemoryContext(store: TimelineRecorder.shared.store)
+    private(set) lazy var localNoteWriter = LocalNoteWriter(provider: llmManager.local)
+    private(set) lazy var remoteNoteWriter = RemoteNoteWriter(config: { SettingsStore.shared.llm.remote }, thinkingOff: { [unowned self] in self.llmManager.local.thinking == .off })
+
+    /// Who writes the next note (4.3): the model that is answering. A remote conversation asks the remote model first and the local one
+    /// writes it when the request fails; a local one is the local model's.
+    func noteWriters() -> [NoteWriter] {
+        var out: [NoteWriter] = []
+        if SettingsStore.shared.llm.mode != .localOnly { out.append(remoteNoteWriter) }
+        if llmManager.local.isReady { out.append(localNoteWriter) }
+        return out
+    }
+
+    /// Tokens of a text with the loaded tokenizer; with none, the bytes (never fewer than the tokens).
+    func noteTokens(_ text: String) -> Int {
+        llmManager.local.context?.tokenCountNow(text) ?? ContextBudget.estimate(text, charsPerToken: nil)
+    }
+
+    /// A compaction step is due or being built: it takes the second place before a note job does (4.5).
+    func stepPending() async -> Bool {
+        let local = llmManager.local
+        guard local.background.mechanism != nil else { return false }
+        if local.background.current != nil { return true }
+        return await local.buildStep() != nil
+    }
+
+    /// A note was saved: the prompt can carry it from the next step, and it gets its vector in a break.
+    func notesWritten() {
+        Task { @MainActor in
+            await memoryContext.refresh()
+            await timeline?.refreshStats()
+            idle.poke()
+        }
+    }
     #if DEBUG
     /// Unit tests: the test host is not a foreground app.
     var debugAppActive: Bool?
@@ -214,6 +252,14 @@ final class VoicePipeline: ObservableObject {
         let final: () -> Bool = { [weak self] in self?.exchangesFinal ?? false }
         idle.register(PrewarmJob(engine: local, exchangesFinal: final))
         idle.register(BuildReadJob(engine: local, exchangesFinal: final))
+        // The memory (4.2, 4.3): the prompt reads the notes through `memoryContext`, and the note job writes them in the breaks, after the
+        // compaction read and before the embedding.
+        local.memory = memoryContext
+        memoryContext.autoCompact = { SettingsStore.shared.autoCompact(forModelID: SettingsStore.shared.activeModelID) }
+        idle.register(NoteJob(store: TimelineRecorder.shared.store, writers: { [weak self] in self?.noteWriters() ?? [] },
+                              count: { [weak self] in self?.noteTokens($0) ?? ContextBudget.estimate($0, charsPerToken: nil) }, lastFinal: final,
+                              stepPending: { [weak self] in await self?.stepPending() ?? false },
+                              onWritten: { [weak self] in self?.notesWritten() }))
         llmManager.router.beforeLocalWarm = { [weak self] in await self?.idle.hedgeWarmupSettled() }
     }
 
@@ -232,7 +278,7 @@ final class VoicePipeline: ObservableObject {
     /// The rows the prompt's memory block shows (the entries it holds and every row their spans cover): context plan 4.9
     /// leaves them out of search too, since they are in the prompt as that entry. The notes and memory block (C04, T05)
     /// set this; until they exist nothing is shown and it is empty.
-    var memoryShownRows: () -> [ClosedRange<Int64>] = { [] }
+    lazy var memoryShownRows: () -> [ClosedRange<Int64>] = { [unowned self] in self.llmManager.shownMemory().ranges }
 
     /// What search leaves out because the prompt already shows it: the live window and the memory block's spans.
     var searchExclusions: [ClosedRange<Int64>] { liveWindowRows + memoryShownRows() }
@@ -255,7 +301,9 @@ final class VoicePipeline: ObservableObject {
             guard let self else { return }
             self.timeline = recorder
             recorder.onErase = { [weak self] in self?.clearConversation() }
+            recorder.onErased = { [weak self] in Task { @MainActor in await self?.memoryContext.refresh() } }
             await recorder.open()
+            await self.memoryContext.refresh()
             let restored = await recorder.restoreWindow(tokens: self.llmManager.local.contextTokens)
             // A turn taken while the store was being read comes after the restored ones, and only once.
             let live = Set(self.conversationHistory.map(\.id))

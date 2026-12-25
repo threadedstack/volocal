@@ -22,6 +22,8 @@ final class TimelineRecorder: ObservableObject {
     private(set) var nextSeq: Int64 = 1
     /// Empties the live window (set by the pipeline); called by `erase()`.
     var onErase: (() -> Void)?
+    /// Called once the store has been erased (the notes and facts the prompt held are gone).
+    var onErased: (() -> Void)?
     #if DEBUG
     /// Harness `timeline_saving{on}`: off = turns are not saved (the on/off timing comparison of T01).
     var debugSavingOff = false
@@ -198,6 +200,7 @@ final class TimelineRecorder: ObservableObject {
         lastRole = nil
         ops.yield { try await $0.erase() }
         await refreshStats()
+        onErased?()
         if stats.turns > 0 { lastRole = (try? await store.lastTurns(limit: 1))?.last?.role }
     }
 

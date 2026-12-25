@@ -96,6 +96,12 @@ final class LLMManager: ObservableObject {
         local.protectedSuffix = c.suffix
     }
 
+    /// What search leaves out because the prompts show it (4.9): the rows of the memory block the path that answers carries. A remote conversation
+    /// carries the remote request's block, the others the local prompt's.
+    func shownMemory() -> MemoryShown {
+        MemoryShown(parts: [SettingsStore.shared.llm.mode == .localOnly ? local.memoryPart : remoteCut.memory].compactMap { $0 })
+    }
+
     /// The user's always-rules that are on, in list order (R01a); they sit after the persona in the prompt of both paths.
     private(set) var alwaysRules: [String] = []
 

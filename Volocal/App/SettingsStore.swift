@@ -290,6 +290,8 @@ struct SettingsDocument: Codable, Equatable, Sendable {
     var catalogRefresh = false
     var samplingByModelID: [String: SamplingParams] = [:]
     var ctxByModelID: [String: ContextInitParams] = [:]
+    /// Auto-compact (context plan 4.7), per model: only the models it is switched off for are stored (the default is on).
+    var autoCompactOffByModelID: [String: Bool] = [:]
     var loadingModelSentinel: LoadingSentinel?
     var loadingOverride: OverrideMarker?
     /// D06: the last model that finished loading; the fallback when the active one is marked bad.
@@ -299,7 +301,7 @@ struct SettingsDocument: Codable, Equatable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case schemaVersion, llm, voice, face, camera, audio, debug, memory, activeModelID, activePersonaID, templateOverrideID, catalogRefresh
-        case samplingByModelID, ctxByModelID, loadingModelSentinel, loadingOverride, lastGoodModelID
+        case samplingByModelID, ctxByModelID, autoCompactOffByModelID, loadingModelSentinel, loadingOverride, lastGoodModelID
     }
 
     init(from decoder: Decoder) throws {
@@ -319,6 +321,7 @@ struct SettingsDocument: Codable, Equatable, Sendable {
         catalogRefresh = c.lenient(Bool.self, .catalogRefresh, d.catalogRefresh)
         samplingByModelID = c.lenientDict(SamplingParams.self, .samplingByModelID)
         ctxByModelID = c.lenientDict(ContextInitParams.self, .ctxByModelID).mapValues { $0.normalized() }
+        autoCompactOffByModelID = c.lenientDict(Bool.self, .autoCompactOffByModelID)
         loadingModelSentinel = (try? c.decodeIfPresent(LoadingSentinel.self, forKey: .loadingModelSentinel)) ?? nil
         loadingOverride = (try? c.decodeIfPresent(OverrideMarker.self, forKey: .loadingOverride)) ?? nil
         lastGoodModelID = c.lenient(String.self, .lastGoodModelID, d.lastGoodModelID)
@@ -427,6 +430,7 @@ final class SettingsStore: ObservableObject {
     @Published var catalogRefresh: Bool { didSet { save() } }
     @Published private(set) var samplingByModelID: [String: SamplingParams] { didSet { save() } }
     @Published private(set) var ctxByModelID: [String: ContextInitParams] { didSet { save() } }
+    @Published private(set) var autoCompactOffByModelID: [String: Bool] { didSet { save() } }
     @Published private(set) var loadingModelSentinel: LoadingSentinel? { didSet { save() } }
     @Published private(set) var loadingOverride: OverrideMarker? { didSet { save() } }
     /// The context size the previous launch died with: it is back to automatic now and the user is told (`ModelSelector.noteContextRecovery`).
@@ -520,6 +524,7 @@ final class SettingsStore: ObservableObject {
         catalogRefresh = doc.catalogRefresh
         samplingByModelID = doc.samplingByModelID
         ctxByModelID = doc.ctxByModelID
+        autoCompactOffByModelID = doc.autoCompactOffByModelID
         loadingModelSentinel = sentinel
         lastGoodModelID = doc.lastGoodModelID
         if let m = doc.loadingOverride {   // the previous process died while running a model at the user's own context size
@@ -567,6 +572,7 @@ final class SettingsStore: ObservableObject {
         d.catalogRefresh = catalogRefresh
         d.samplingByModelID = samplingByModelID
         d.ctxByModelID = ctxByModelID
+        d.autoCompactOffByModelID = autoCompactOffByModelID
         d.loadingModelSentinel = loadingModelSentinel
         d.loadingOverride = loadingOverride
         d.lastGoodModelID = lastGoodModelID
@@ -617,6 +623,9 @@ final class SettingsStore: ObservableObject {
     func setSampling(_ p: SamplingParams?, forModelID id: String) { samplingByModelID[id] = p?.clamped() }
     func contextParams(forModelID id: String) -> ContextInitParams? { ctxByModelID[id] }
     func setContextParams(_ p: ContextInitParams?, forModelID id: String) { ctxByModelID[id] = p?.normalized() }
+    /// Auto-compact (4.7): on unless the user switched it off for this model.
+    func autoCompact(forModelID id: String) -> Bool { autoCompactOffByModelID[id] != true }
+    func setAutoCompact(_ on: Bool, forModelID id: String) { autoCompactOffByModelID[id] = on ? nil : true }
 
     // MARK: Crash-loop sentinel (D06)
 
@@ -683,7 +692,7 @@ final class SettingsStore: ObservableObject {
         "audio.preferredIOBufferMs", "audio.bargeMinWords", "audio.bargeInputFloor", "audio.bargeMargin", "audio.bargeGraceMs", "audio.bargeNearEndMs", "audio.bargeDuckGain", "audio.bargeDuckHoldMs", "debug.moodPrefill", "debug.sleepScale",
         "memory.autoRecall", "memory.longestWaitSeconds",
         "activeModelID", "activePersonaID", "templateOverrideID", "catalogRefresh",
-        "samplingByModelID.<id>", "ctxByModelID.<id>",
+        "samplingByModelID.<id>", "ctxByModelID.<id>", "autoCompactByModelID.<id>",
     ]
 
     /// Sets one setting by dotted key with validation. `face.sleepAfterSec` accepts a number or "off" (= 0).
@@ -808,6 +817,9 @@ final class SettingsStore: ObservableObject {
                 if value is NSNull { setContextParams(nil, forModelID: id); return }
                 guard let o = value as? [String: Any] else { throw bad("object or null") }
                 setContextParams(try (contextParams(forModelID: id) ?? ContextInitParams()).applying(o), forModelID: id)
+            } else if key.hasPrefix("autoCompactByModelID.") {
+                let id = String(key.dropFirst("autoCompactByModelID.".count)); guard !id.isEmpty else { throw bad("model id") }
+                setAutoCompact(try bool(), forModelID: id)
             } else {
                 throw SettingsError.unknownKey(key)
             }

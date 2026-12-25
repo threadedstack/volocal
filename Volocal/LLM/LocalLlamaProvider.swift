@@ -417,6 +417,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
         llamaContext = created
         background.configure(calibrated)
+        memoryPart = nil   // the cells and the tokenizer are new: the memory block is built again for the first prompt
         configureJobs(created)
         loadedParams = opts.params
         loadedParams.nCtx = created.contextSize
