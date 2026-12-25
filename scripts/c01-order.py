@@ -11,7 +11,9 @@ the new build), and batch 2 runs every other key; each verifies the recorded bui
 import json, os
 
 keys = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "c01-keys.json")))
-names = list(keys["keys"])
+scope_file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "validation", "scope.json")
+scope = json.load(open(scope_file)).get("c01") if os.path.exists(scope_file) else None   # validation/scope.json: the keys that exist
+names = [k for k in keys["keys"] if scope is None or k in scope]
 first = ["0-install"] + [k for k in names if k != "0-install" and "mech" in keys["keys"][k]["parts"].split("+")]
 rest = [k for k in names if k not in first]
 print("batch 1 (mech keys: evidence only, one reviewed build):")

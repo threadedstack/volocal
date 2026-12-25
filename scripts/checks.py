@@ -29,7 +29,7 @@ Target (where a check may run during development):
   checks.py deps <check>                    show the files a check depends on
   checks.py fp <check>
 """
-import hashlib, os, re, subprocess, sys
+import hashlib, json, os, re, subprocess, sys
 
 ROOT = subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], text=True).strip()
 PASSES = os.path.join(ROOT, 'validation', 'passes')
@@ -95,6 +95,11 @@ def suites():
 
 _VALIDATIONS = None
 
+def _scope():
+    """validation/scope.json: for a `# per-model:` script, the only keys that exist (the user can narrow a script's models; absent = all)."""
+    p = os.path.join(ROOT, 'validation', 'scope.json')
+    return {k: v for k, v in json.load(open(p)).items() if not k.startswith('_')} if os.path.exists(p) else {}
+
 def validations():
     """validation/<name>.sh is check `val:<name>`. A script with a header `# per-model: <command>` runs once per model: the command (run
     from the repo root) prints the model keys, and each key is its own check `val:<name>@<key>`, passed and recorded separately; the script
@@ -112,7 +117,9 @@ def validations():
             keys = subprocess.check_output(m.group(1), shell=True, cwd=ROOT, text=True, stderr=subprocess.STDOUT).split()
         except (subprocess.CalledProcessError, OSError) as e:
             sys.exit(f"{f}: the '# per-model:' command failed ({m.group(1)}): {getattr(e, 'output', e)}")
+        scope = _scope().get(name)
         for key in keys:
+            if scope is not None and key not in scope: continue
             out['val:%s@%s' % (name, key)] = f
     _VALIDATIONS = out
     return out
@@ -205,6 +212,9 @@ def main():
         print(target(a[1]))
     elif a[0] == 'deps':
         print('\n'.join(deps(a[1], g)))
+    elif a[0] == 'known':   # every check name in the form build/failed-checks stores it: test:<Suite> and the validation name without `val:`
+        for n in sorted(suites()): print(n)
+        for n in sorted(validations()): print(n[4:])
     elif a[0] == 'fp':
         print(fp(a[1], g))
     else:
