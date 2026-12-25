@@ -208,7 +208,8 @@ actor MemoryEmbedder: QueryEmbedding {
     }
 
     /// How many word pieces the model's tokenizer splits each word into, special tokens left out; nil while the model is not loaded.
-    func wordPieces(_ words: [String]) -> [Int]? {
+    /// `async` like the protocol requirement: a sync method here would lose, in an async caller, to the protocol's default (which answers nil).
+    func wordPieces(_ words: [String]) async -> [Int]? {
         guard let vocab else { return nil }
         return words.map { word in
             let utf8 = Array(word.utf8CString.dropLast())

@@ -707,7 +707,8 @@ final class RecallTests: XCTestCase {
     func testThePolicySaysRecalledLinesGoToAConfiguredRemoteServer() throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("docs/privacy-policy.html")
         let html = try String(contentsOf: url, encoding: .utf8)
-        XCTAssertTrue(html.contains("any earlier parts of the conversation that Volocal recalls for the current question are sent to that server"))
+        XCTAssertTrue(html.contains("any earlier parts of the conversation that Volocal recalls for the current question"))
+        XCTAssertTrue(html.contains("are sent to that server so it can answer"))
         XCTAssertTrue(html.contains("Nothing is sent to it when the remote model is off"))
     }
 }
