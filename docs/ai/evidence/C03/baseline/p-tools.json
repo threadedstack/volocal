@@ -1,0 +1,30 @@
+{
+  "cmd" : "tool_pass",
+  "endMs" : 509314912.41758299,
+  "id" : "c17982021278080",
+  "launch" : "20261225-053401-11c6",
+  "ok" : true,
+  "result" : {
+    "calls" : [
+
+    ],
+    "callText" : null,
+    "firstEventMs" : -1,
+    "moodKnown" : false,
+    "moodOK" : false,
+    "ms" : 7568.5689449310303,
+    "pass" : {
+      "calls" : 0,
+      "firstTop" : null,
+      "firstWasCall" : null,
+      "format" : "qwen35",
+      "grammarArmed" : true,
+      "grammarTriggered" : true,
+      "pOpener" : null
+    },
+    "prompt" : "<|im_start|>system\n# Tools\n\nYou have access to the following functions:\n\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"look\", \"description\": \"Look through the phone camera at what is in front of the user right now, and read any text there. Call it when the user asks what you see, asks you to look at, read aloud, describe or identify something, or asks about something they hold, show or point at. Do not call it for facts, searches, or sayings like see you later.\", \"parameters\": {\"type\": \"object\", \"properties\": {}, \"required\": []}}}\n<\/tools>\n\nIf you choose to call a function ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n<\/parameter>\n<parameter=example_parameter_2>\nThis is the value for the second parameter\nthat can span\nmultiple lines\n<\/parameter>\n<\/function>\n<\/tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: an inner <function=...><\/function> block must be nested within <tool_call><\/tool_call> XML tags\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n<\/IMPORTANT>\n\nYou are a friendly, natural conversational companion running on a desk device. Keep replies short (1 to 3 concise sentences). Never use markdown, bullet points, asterisks, or emojis because your words are spoken aloud.\n\nIf the user wants you to look at something, read text aloud, describe or identify something, call the look tool first, with no mood tag. Otherwise begin every reply with a mood tag [mood:NAME] (or [mood:NAME:3] for intensity 1-3) naming the most specific feeling behind it: proud, embarrassed, relieved, anxious, lonely, annoyed, amazed and shy are as valid as happy or sad. NAME is one of: neutral, attentive, thinking, curious, happy, joyful, excited, warm, love, relieved, proud, playful, silly, mischievous, smug, surprised, amazed, sad, disappointed, lonely, angry, annoyed, frustrated, scared, anxious, confused, skeptical, determined, embarrassed, shy, sleepy, tired, bored. Add a new tag mid-reply if your feeling changes.<|im_end|>\n<|im_start|>user\nWhat do you see right now?<|im_end|>\n<|im_start|>assistant\n<think>\n\n<\/think>\n\n",
+    "text" : "",
+    "ttftMs" : -1
+  },
+  "startMs" : 509307342.831958
+}
