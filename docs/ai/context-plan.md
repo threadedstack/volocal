@@ -980,10 +980,10 @@ the local path, with the step due when `free < e` (4.4); the note request goes t
 12. Memories reach the model two ways: automatic recall on every turn (no model decision) and the `search_memory`
     tool. Recalled snippets ride on the newest user message, not the system block, so prompt reuse is kept.
 13. An interrupted reply is saved (flagged) although it is not put back into the live window.
-15. `PromptComposer.personaTokenLimit` (a quarter of `n` on main) is left unchanged: it belongs to the persona feature and
-    was not named in the instruction (the history window, the entry cap, the recall cap and the budget).
 14. The recall gate's reference phrases are an English wording heuristic for relevance (not a capacity); their hit rate
     is recorded in the T03 evidence next to the cosine threshold.
+15. `PromptComposer.personaTokenLimit` (a quarter of `n` on main) is left unchanged: it belongs to the persona feature and
+    was not named in the instruction (the history window, the entry cap, the recall cap and the budget).
 
 ## 8. Sources
 
