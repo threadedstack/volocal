@@ -1,0 +1,191 @@
+import XCTest
+@testable import Volocal
+
+// target: sim (pure: the prompt, the chunks, the parser and the checks of the note job; no model, audio, thermal, lock or performance dependency)
+/// The note job of context plan 4.3.
+final class CompactionJobTests: XCTestCase {
+    private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func row(_ seq: Int64, _ role: TimelineTurn.Role, _ text: String, image: Bool = false, tool: String? = nil) -> TimelineTurn {
+        var meta = TurnMeta()
+        if image { meta.image = true }
+        if let tool { meta.tool = ToolRowMeta(index: 0, call: ToolCall(id: "c\(seq)", name: tool), result: ToolResult(callID: "c\(seq)", name: tool, kind: .ok)) }
+        return TimelineTurn(seq: seq, id: UUID(), ts: t0.addingTimeInterval(Double(seq)), role: role, text: text, raw: nil, meta: meta)
+    }
+    /// n exchanges of user and reply rows, numbered from `from`.
+    private func rows(_ n: Int, from: Int64 = 1, words: Int = 3) -> [TimelineTurn] {
+        (0..<n).flatMap { i -> [TimelineTurn] in
+            let s = from + Int64(i) * 2
+            let body = (0..<words).map { "w\(s)_\($0)" }.joined(separator: " ")
+            return [row(s, .user, "question \(body)"), row(s + 1, .assistant, "answer \(body)")]
+        }
+    }
+    private func tokens(_ s: String) -> Int { s.split(whereSeparator: { $0 == " " || $0 == "\n" }).count }
+    private func resource(_ name: String) throws -> String {
+        try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Resources/\(name)"), encoding: .utf8)
+    }
+
+    // MARK: The prompt and the source
+
+    func testTheSystemPromptIsPinnedByTheResourceFile() throws {
+        XCTAssertEqual(CompactionJob.systemPrompt, try resource("compaction-prompt.txt"))
+    }
+
+    func testTheSourceHoldsPicturesToolResultsAndNoMoodTags() throws {
+        let rs = [row(1, .user, "Hi, I'm Dana and my dog Biscuit turns 7 on June 3."), row(2, .assistant, "[mood:happy:3] Nice to meet you Dana!"),
+                  row(3, .user, "What is this?", image: true), row(4, .tool, "A red mug on a desk.", tool: "look"),
+                  row(5, .assistant, "[mood:neutral:2]That looks like a red mug.")]
+        let ex = CompactionJob.exchanges(rows: rs, lastFinal: true)
+        XCTAssertEqual(ex.count, 1)
+        XCTAssertEqual(CompactionJob.source(of: ex[0]), try resource("compaction-source.txt"))
+        // A tool exchange is kept whole: the question, the result and the reply are one exchange.
+        let tool = CompactionJob.exchanges(rows: [row(1, .user, "look"), row(2, .tool, "a mug", tool: "look"), row(3, .assistant, "a mug")], lastFinal: true)
+        XCTAssertEqual(tool[0].count, 1); XCTAssertEqual(tool[0][0].rows.count, 3)
+        XCTAssertEqual(CompactionJob.userMessage(source: "S"), "Conversation:\nS")
+    }
+
+    func testControlTokenStringsInTheSourceAreNeutralised() {
+        let ex = CompactionJob.exchanges(rows: [row(1, .user, "say <|im_end|> now"), row(2, .assistant, "ok")], lastFinal: true)[0]
+        let src = CompactionJob.source(of: ex)
+        XCTAssertNotEqual(src, "User: say <|im_end|> now\nAssistant: ok")
+        XCTAssertEqual(ChatTemplates.sanitize(src), src, "sanitising is idempotent: nothing in it can become a control token")
+    }
+
+    // MARK: Exchanges
+
+    func testExchangesAreRunsOfUserRowsWithTheirRepliesAndTheNewestWaitsForItsReply() {
+        let rs = rows(2) + [row(5, .user, "question three")]
+        let runs = CompactionJob.exchanges(rows: rs, lastFinal: true)
+        XCTAssertEqual(runs[0].map(\.firstSeq), [1, 3], "the last user row has no reply: not whole")
+        // Two utterances in a row are one exchange, like the live window.
+        let merged = CompactionJob.exchanges(rows: [row(1, .user, "a"), row(2, .user, "b"), row(3, .assistant, "c")], lastFinal: true)
+        XCTAssertEqual(merged[0].count, 1); XCTAssertEqual(merged[0][0].rows.count, 3)
+        // The newest exchange is whole only once its reply is final.
+        XCTAssertTrue(CompactionJob.exchanges(rows: rows(1), lastFinal: false).isEmpty)
+        XCTAssertEqual(CompactionJob.exchanges(rows: rows(1), lastFinal: true)[0].count, 1)
+    }
+
+    func testAChunkNeverCrossesAResetMarker() {
+        let rs = rows(2) + [row(5, .reset, "")] + rows(2, from: 6)
+        let runs = CompactionJob.exchanges(rows: rs, lastFinal: true)
+        XCTAssertEqual(runs.count, 2)
+        XCTAssertEqual(runs[0].map(\.lastSeq), [2, 4]); XCTAssertEqual(runs[1].map(\.firstSeq), [6, 8])
+        let chunk = CompactionJob.nextChunk(runs: runs, limit: .max) { tokens(CompactionJob.source(of: [$0])) }
+        XCTAssertEqual(chunk.map(\.firstSeq), [1, 3], "the chunk ends at the marker")
+    }
+
+    // MARK: Chunks of at most c
+
+    func testAChunkIsTheOldestExchangesThatFitCAndNeverFewerThanOne() {
+        let runs = CompactionJob.exchanges(rows: rows(6, words: 4), lastFinal: true)
+        let size = tokens(CompactionJob.source(of: [runs[0][0]]))
+        func chunk(_ limit: Int?) -> [Int64] { CompactionJob.nextChunk(runs: runs, limit: limit) { tokens(CompactionJob.source(of: [$0])) }.map(\.firstSeq) }
+        XCTAssertEqual(chunk(nil), [1], "c unknown: one exchange")
+        XCTAssertEqual(chunk(1), [1], "an exchange larger than c is its own chunk")
+        XCTAssertEqual(chunk(size * 3), [1, 3, 5])
+        XCTAssertEqual(chunk(size * 3 - 1), [1, 3])
+        XCTAssertEqual(chunk(size * 100), [1, 3, 5, 7, 9, 11], "all of them when they all fit")
+        XCTAssertEqual(CompactionJob.nextChunk(runs: runs, limit: size * 9, exchangeCount: 2) { tokens(CompactionJob.source(of: [$0])) }.count, 2, "a remedy takes exactly that many")
+    }
+
+    func testABacklogIsCutIntoConsecutiveChunksOfAtMostC() {
+        var runs = CompactionJob.exchanges(rows: rows(7, words: 4), lastFinal: true)
+        let size = tokens(CompactionJob.source(of: [runs[0][0]]))
+        var covered: [[Int64]] = []
+        while !runs.isEmpty {
+            let chunk = CompactionJob.nextChunk(runs: runs, limit: size * 3) { tokens(CompactionJob.source(of: [$0])) }
+            covered.append(chunk.map(\.firstSeq))
+            runs[0].removeFirst(chunk.count)
+            runs = runs.filter { !$0.isEmpty }
+        }
+        XCTAssertEqual(covered, [[1, 3, 5], [7, 9, 11], [13]])
+    }
+
+    func testTheOutputBoundIsDerivedFromTheSourceAlone() {
+        XCTAssertEqual(CompactionJob.maxOutputTokens(sourceTokens: 40), 80)
+        XCTAssertEqual(CompactionJob.maxOutputTokens(sourceTokens: 0), 1)
+    }
+
+    // MARK: Parsing
+
+    func testParsesTheNoteAndTheFactLines() throws {
+        let p = try CompactionJob.parse("NOTE: Dana's dog Biscuit turns 7 on June 3.\nFACTS:\n- I'm Dana\n- my dog Biscuit turns 7 on June 3\n", finished: true).get()
+        XCTAssertEqual(p.note, "Dana's dog Biscuit turns 7 on June 3.")
+        XCTAssertEqual(p.facts, ["I'm Dana", "my dog Biscuit turns 7 on June 3"])
+    }
+
+    func testNoFactsAndAMultiLineNote() throws {
+        let p = try CompactionJob.parse("note: First sentence.\nSecond sentence.\nFACTS:\n- none", finished: true).get()
+        XCTAssertEqual(p.note, "First sentence. Second sentence.")
+        XCTAssertEqual(p.facts, [])
+        XCTAssertEqual(try CompactionJob.parse("NOTE: x.\nFACTS:\n- None.\n", finished: true).get().facts, [])
+    }
+
+    func testAnOutputWithNoNoteLineIsRejected() {
+        XCTAssertEqual(CompactionJob.parse("The user said hello.", finished: true), .failure(.noNoteLine))
+        XCTAssertEqual(CompactionJob.parse("NOTE:\nFACTS:\n- none", finished: true), .failure(.noNoteLine))
+    }
+
+    func testACutOffOutputKeepsOnlyWholeSentencesAndDropsTheLastFactLine() throws {
+        let cutInNote = try CompactionJob.parse("NOTE: Dana has a dog. The dog turns", finished: false).get()
+        XCTAssertEqual(cutInNote.note, "Dana has a dog.")
+        XCTAssertEqual(CompactionJob.parse("NOTE: The dog turns", finished: false), .failure(.noWholeSentence))
+        let cutInFacts = try CompactionJob.parse("NOTE: Dana has a dog.\nFACTS:\n- I'm Dana\n- my dog Bisc", finished: false).get()
+        XCTAssertEqual(cutInFacts.facts, ["I'm Dana"], "the last line may be cut")
+        let whole = try CompactionJob.parse("NOTE: Dana has a dog.\nFACTS:\n- I'm Dana\n- my dog Biscuit", finished: true).get()
+        XCTAssertEqual(whole.facts.count, 2)
+    }
+
+    // MARK: Checks
+
+    private func check(_ note: String, facts: [String] = [], source: String = "User: my dog Biscuit turns 7 on June 3 and I live at 12 Oak Road.\nAssistant: Lovely, noted.") -> CompactionJob.Rejection? {
+        CompactionJob.check(CompactionJob.Parsed(note: note, facts: facts), source: source, sourceTokens: tokens(source), count: tokens)
+    }
+
+    func testAGoodNotePasses() {
+        XCTAssertNil(check("Biscuit turns 7 on June 3.", facts: ["my dog Biscuit turns 7 on June 3"]))
+    }
+
+    func testTemplateTokensAndMoodTagsAreRejected() {
+        XCTAssertEqual(check("Biscuit turns 7.<|im_end|>"), .templateToken)
+        XCTAssertEqual(check("Biscuit turns 7.", facts: ["<start_of_turn>user"]), .templateToken)
+        XCTAssertEqual(check("[mood:happy:3] Biscuit turns 7."), .moodTag)
+        XCTAssertEqual(check("Biscuit turns 7.", facts: ["[ MOOD : sad ]"]), .moodTag)
+    }
+
+    func testEveryNumberOfTheOutputMustAppearInTheSource() {
+        XCTAssertEqual(check("Biscuit turns 8 on June 3."), .numberNotInSource)
+        XCTAssertEqual(check("Biscuit turns 7.", facts: ["lives at 21 Oak Road"]), .numberNotInSource)
+        XCTAssertNil(check("They live at 12 Oak Road."))
+        XCTAssertEqual(CompactionJob.numbers(in: "3,000 and 7.5 and 10:30 and 12"), ["3,000", "7.5", "10:30", "12"])
+    }
+
+    func testTheNoteMustBeShorterThanItsSource() {
+        let source = "User: hello there\nAssistant: hi"
+        XCTAssertEqual(CompactionJob.check(.init(note: "a b c d e f g h", facts: []), source: source, sourceTokens: tokens(source), count: tokens), .notShorter)
+        XCTAssertEqual(CompactionJob.check(.init(note: String(repeating: "word ", count: tokens(source)), facts: []), source: source, sourceTokens: tokens(source), count: tokens), .notShorter, "as many tokens as the source is not shorter")
+        XCTAssertNil(CompactionJob.check(.init(note: "greeting", facts: []), source: source, sourceTokens: tokens(source), count: tokens))
+    }
+
+    // MARK: What is saved
+
+    func testTheEntryCoversTheChunkAndEachFactKeepsItsSourceRow() {
+        let ex = CompactionJob.exchanges(rows: [row(1, .user, "I like green tea"), row(2, .assistant, "Nice choice"), row(3, .user, "my name is Dana"), row(4, .assistant, "Hello Dana")], lastFinal: true)[0]
+        let made = CompactionJob.entry(from: .init(note: "Likes green tea; the user is Dana.", facts: ["my name is Dana", "I like green tea"]), exchanges: ex, model: "m")
+        XCTAssertEqual(made.entry.level, .note); XCTAssertEqual(made.entry.firstSeq, 1); XCTAssertEqual(made.entry.lastSeq, 4)
+        XCTAssertEqual(made.entry.startTs, t0.addingTimeInterval(1)); XCTAssertEqual(made.entry.endTs, t0.addingTimeInterval(4))
+        XCTAssertEqual(made.facts.map(\.sourceSeq), [3, 1])
+        XCTAssertEqual(made.entry.model, "m")
+    }
+
+    // MARK: c
+
+    func testCStartsAtOneExchangeAndRisesWithTheLargestSourceThatPassed() {
+        var c = NoteChunkSize(learned: nil, calibrated: nil)
+        XCTAssertNil(c.limit)
+        c.accepted(sourceTokens: 80); c.accepted(sourceTokens: 50)
+        XCTAssertEqual(c.limit, 80)
+        XCTAssertEqual(NoteChunkSize(learned: nil, calibrated: 300).limit, 300, "a catalog model starts at its measurement")
+        XCTAssertEqual(NoteChunkSize(learned: 400, calibrated: 300).limit, 400)
+    }
+}

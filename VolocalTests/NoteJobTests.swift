@@ -1,0 +1,287 @@
+import XCTest
+@testable import Volocal
+
+// target: sim (the note job over a fake writer and a temporary store: no model, audio, thermal, lock or performance dependency)
+/// The note job of context plan 4.3, 4.5: written in the breaks, in order, saved with their facts, the remedies after a rejection, `c`, and the
+/// remote writer with the local fallback.
+@MainActor
+final class NoteJobTests: XCTestCase {
+    private var dirs: [URL] = []
+    private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+    override func tearDown() {
+        for d in dirs { try? FileManager.default.removeItem(at: d) }
+        dirs = []
+        super.tearDown()
+    }
+
+    private func tokens(_ s: String) -> Int { s.split(whereSeparator: { $0 == " " || $0 == "\n" }).count }
+
+    /// A writer that answers from `answer`, which sees the request.
+    private final class Writer: NoteWriter {
+        let route: String
+        var modelID: String?
+        var calibratedChunk: Int?
+        var requests: [NoteRequest] = []
+        var answer: (NoteRequest) -> NoteWriteResult
+        init(route: String = "local", model: String? = "model.gguf", answer: @escaping (NoteRequest) -> NoteWriteResult) { self.route = route; modelID = model; self.answer = answer }
+        func write(_ r: NoteRequest, stop: IdleStop) async -> NoteWriteResult { requests.append(r); return answer(r) }
+        static func note(_ text: String = "A short note.", facts: [String] = []) -> NoteWriteResult {
+            .written(NoteOutput(text: "NOTE: \(text)\nFACTS:\n" + (facts.isEmpty ? "- none" : facts.map { "- \($0)" }.joined(separator: "\n")), finished: true, tokens: nil))
+        }
+    }
+
+    private func store(rows: Int, exchangeWords: Int = 6) async throws -> TimelineStore {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent("notejob-\(UUID().uuidString)")
+        dirs.append(d)
+        let s = TimelineStore(url: d.appendingPathComponent("timeline.sqlite"))
+        try await s.open()
+        for i in 0..<rows {
+            let seq = Int64(i * 2 + 1)
+            let body = (0..<exchangeWords).map { "word\(i)x\($0)" }.joined(separator: " ")
+            try await s.append(TimelineTurn(seq: seq, id: UUID(), ts: t0.addingTimeInterval(Double(seq)), role: .user, text: "question \(body)"))
+            try await s.append(TimelineTurn(seq: seq + 1, id: UUID(), ts: t0.addingTimeInterval(Double(seq + 1)), role: .assistant, text: "answer \(body)"))
+        }
+        return s
+    }
+
+    private func job(_ s: TimelineStore, _ writers: [NoteWriter], final: Bool = true, pending: Bool = false, written: @escaping () -> Void = {}) -> NoteJob {
+        NoteJob(store: s, writers: { writers }, count: { [self] in tokens($0) }, lastFinal: { final }, stepPending: { pending }, onWritten: written)
+    }
+
+    // MARK: Written in order
+
+    func testTheNotesFormAPrefixOfTheTimelineOneExchangeAtATimeWhileCIsUnknown() async throws {
+        let s = try await store(rows: 4)
+        let w = Writer { _ in Writer.note() }
+        var calls = 0
+        let j = job(s, [w], written: { calls += 1 })
+        let worked = await j.run(stop: IdleStop())
+        XCTAssertTrue(worked)
+        let entries = try await s.entries()
+        XCTAssertEqual(entries.map(\.firstSeq), [1, 3, 5, 7])
+        XCTAssertEqual(entries.map(\.lastSeq), [2, 4, 6, 8])
+        XCTAssertTrue(entries.allSatisfy { $0.level == .note && $0.model == "model.gguf" })
+        let noted = try await s.lastNotedSeq()
+        XCTAssertEqual(noted, 8)
+        XCTAssertEqual(calls, 4)
+        let more = await j.hasWork()
+        XCTAssertFalse(more)
+    }
+
+    func testEachRequestCarriesTheFixedPromptTheSourceAndTheBoundDerivedFromTheSource() async throws {
+        let s = try await store(rows: 1)
+        let w = Writer { _ in Writer.note() }
+        _ = await job(s, [w]).run(stop: IdleStop())
+        let r = try XCTUnwrap(w.requests.first)
+        XCTAssertEqual(r.system, CompactionJob.systemPrompt)
+        XCTAssertTrue(r.user.hasPrefix("Conversation:\nUser: question word0x0"))
+        let src = r.user.replacingOccurrences(of: "Conversation:\n", with: "")
+        XCTAssertEqual(r.maxTokens, 2 * tokens(src))
+    }
+
+    func testTheNewestExchangeWaitsForItsReplyToBeFinal() async throws {
+        let s = try await store(rows: 3)
+        let w = Writer { _ in Writer.note() }
+        _ = await job(s, [w], final: false).run(stop: IdleStop())
+        let e = try await s.entries()
+        XCTAssertEqual(e.map(\.lastSeq), [2, 4], "the last exchange is not noted before its reply is final")
+    }
+
+    func testNothingStartsWhileAStepHoldsTheSecondPlace() async throws {
+        let s = try await store(rows: 2)
+        let w = Writer { _ in Writer.note() }
+        let j = job(s, [w], pending: true)
+        let work = await j.hasWork()
+        XCTAssertFalse(work)
+        _ = await j.run(stop: IdleStop())
+        XCTAssertTrue(w.requests.isEmpty)
+    }
+
+    func testAChunkNeverCrossesAResetMarker() async throws {
+        let s = try await store(rows: 2)
+        try await s.append(TimelineTurn(seq: 5, id: UUID(), ts: t0.addingTimeInterval(5), role: .reset, text: ""))
+        try await s.append(TimelineTurn(seq: 6, id: UUID(), ts: t0.addingTimeInterval(6), role: .user, text: "after the reset one two three"))
+        try await s.append(TimelineTurn(seq: 7, id: UUID(), ts: t0.addingTimeInterval(7), role: .assistant, text: "reply one two three four"))
+        let w = Writer { _ in Writer.note() }
+        let j = job(s, [w])
+        j.discardProgress()
+        // c is known and large: the chunk is still cut at the marker.
+        try await s.setMetaValue(NoteChunkSize.key(model: "model.gguf"), "100000")
+        _ = await j.run(stop: IdleStop())
+        let e = try await s.entries()
+        XCTAssertEqual(e.map { [$0.firstSeq, $0.lastSeq] }, [[1, 4], [6, 7]])
+    }
+
+    // MARK: Facts
+
+    func testFactsAreSavedWithTheirSourceRowAndDeDuplicated() async throws {
+        let s = try await store(rows: 2)
+        try await s.append(TimelineTurn(seq: 5, id: UUID(), ts: t0.addingTimeInterval(5), role: .user, text: "my name is Dana"))
+        try await s.append(TimelineTurn(seq: 6, id: UUID(), ts: t0.addingTimeInterval(6), role: .assistant, text: "Nice to meet you"))
+        var n = 0
+        let w = Writer { _ in n += 1; return Writer.note("The user gave a name.", facts: n == 3 ? ["my name is Dana", "My name is Dana!"] : []) }
+        _ = await job(s, [w]).run(stop: IdleStop())
+        let f = try await s.facts()
+        XCTAssertEqual(f.map(\.text), ["my name is Dana"], "a line that matches a stored fact is dropped")
+        XCTAssertEqual(f.first?.sourceSeq, 5, "the fact keeps the row it was said in")
+    }
+
+    // MARK: Rejections and their remedies
+
+    func testARejectedNoteSavesNothingAndIsRetriedAtALaterBreakWithOneMoreExchangeWhenItWasTooShort() async throws {
+        let s = try await store(rows: 4, exchangeWords: 3)
+        // A note of ten words is never shorter than an exchange of ten tokens, but is shorter than two.
+        let w = Writer { _ in Writer.note("one two three four five six seven eight nine ten") }
+        let j = job(s, [w])
+        let first = await j.run(stop: IdleStop())
+        XCTAssertFalse(first, "a rejection ends the pass: it is retried at a later break")
+        var e = try await s.entries()
+        XCTAssertTrue(e.isEmpty)
+        XCTAssertEqual(j.rejections["notShorter"], 1)
+        _ = await j.run(stop: IdleStop())
+        e = try await s.entries()
+        XCTAssertEqual(e.map { [$0.firstSeq, $0.lastSeq] }, [[1, 4], [5, 8]], "the next attempt took one more exchange and passed, and c then held two")
+        XCTAssertEqual(j.chunkSize(model: "model.gguf")?.learned, w.requests.last.map { tokens($0.user.replacingOccurrences(of: "Conversation:\n", with: "")) })
+    }
+
+    func testAChunkOfSeveralExchangesThatFailsAContentCheckIsSplitIntoSingleExchanges() async throws {
+        let s = try await store(rows: 3)
+        try await s.setMetaValue(NoteChunkSize.key(model: "model.gguf"), "100000")
+        var calls = 0
+        let w = Writer { _ in calls += 1; return calls == 1 ? Writer.note("It was 99 degrees.") : Writer.note() }
+        let j = job(s, [w])
+        _ = await j.run(stop: IdleStop())
+        XCTAssertEqual(j.rejections["numberNotInSource"], 1)
+        var e = try await s.entries()
+        XCTAssertTrue(e.isEmpty)
+        _ = await j.run(stop: IdleStop())
+        e = try await s.entries()
+        XCTAssertEqual(e.first.map { [$0.firstSeq, $0.lastSeq] }, [1, 2], "split into its single exchanges")
+        XCTAssertEqual(e.last?.lastSeq, 6, "and the rest follows")
+    }
+
+    func testAnOutputCutOffByTheBoundKeepsWholeSentencesOrIsRejected() async throws {
+        let s = try await store(rows: 1)
+        let w = Writer { _ in .written(NoteOutput(text: "NOTE: Short one. And a cut", finished: false, tokens: nil)) }
+        _ = await job(s, [w]).run(stop: IdleStop())
+        let e = try await s.entries()
+        XCTAssertEqual(e.map(\.text), ["Short one."])
+    }
+
+    // MARK: c
+
+    func testCRisesWithTheLargestAcceptedSourceIsSavedAndUsedAfterARestart() async throws {
+        let s = try await store(rows: 6, exchangeWords: 5)
+        let w = Writer { _ in Writer.note() }
+        let j = job(s, [w])
+        _ = await j.run(stop: IdleStop())
+        let learned = try XCTUnwrap(j.chunkSize(model: "model.gguf")?.learned)
+        let stored = await s.metaValue(NoteChunkSize.key(model: "model.gguf"))
+        XCTAssertEqual(stored, String(learned))
+        // After a restart the job knows c: a backlog of five exchanges is cut into chunks of at most c.
+        for i in 6..<11 {
+            let seq = Int64(i * 2 + 1)
+            let body = (0..<5).map { "word\(i)x\($0)" }.joined(separator: " ")
+            try await s.append(TimelineTurn(seq: seq, id: UUID(), ts: t0.addingTimeInterval(Double(seq)), role: .user, text: "question \(body)"))
+            try await s.append(TimelineTurn(seq: seq + 1, id: UUID(), ts: t0.addingTimeInterval(Double(seq + 1)), role: .assistant, text: "answer \(body)"))
+        }
+        let w2 = Writer { _ in Writer.note() }
+        _ = await job(s, [w2]).run(stop: IdleStop())
+        for r in w2.requests { XCTAssertLessThanOrEqual(tokens(r.user.replacingOccurrences(of: "Conversation:\n", with: "")), learned + 0, "no chunk is above c") }
+        let e = try await s.entries()
+        XCTAssertEqual(e.last?.lastSeq, 22)
+    }
+
+    func testACatalogModelStartsAtItsCalibratedC() async throws {
+        let s = try await store(rows: 5, exchangeWords: 5)
+        let w = Writer { _ in Writer.note() }
+        w.calibratedChunk = 100000
+        _ = await job(s, [w]).run(stop: IdleStop())
+        XCTAssertEqual(w.requests.count, 1, "one chunk holds the whole backlog")
+        let e = try await s.entries()
+        XCTAssertEqual(e.map { [$0.firstSeq, $0.lastSeq] }, [[1, 10]])
+    }
+
+    // MARK: Stops, the remote writer and its fallback
+
+    func testAStoppedJobSavesNothingAndTheNextBreakStartsAgain() async throws {
+        let s = try await store(rows: 2)
+        var stopNow = true
+        let w = Writer { _ in stopNow ? .stopped : Writer.note() }
+        let j = job(s, [w])
+        _ = await j.run(stop: IdleStop())
+        var e = try await s.entries()
+        XCTAssertTrue(e.isEmpty)
+        stopNow = false
+        _ = await j.run(stop: IdleStop())
+        e = try await s.entries()
+        XCTAssertEqual(e.count, 2)
+    }
+
+    func testTheRemoteModelWritesTheNoteAndTheLocalOneDoesNotRun() async throws {
+        let s = try await store(rows: 1)
+        let remote = Writer(route: "remote", model: "remote:big") { _ in Writer.note("Remote wrote this.") }
+        let local = Writer { _ in Writer.note("Local wrote this.") }
+        _ = await job(s, [remote, local]).run(stop: IdleStop())
+        let e = try await s.entries()
+        XCTAssertEqual(e.map(\.text), ["Remote wrote this."]); XCTAssertEqual(e.first?.model, "remote:big")
+        XCTAssertTrue(local.requests.isEmpty)
+    }
+
+    func testAFailedRemoteRequestFallsBackToTheLocalModelWithTheSameRequest() async throws {
+        let s = try await store(rows: 1)
+        let remote = Writer(route: "remote", model: "remote:big") { _ in .failed("HTTP 503") }
+        let local = Writer { _ in Writer.note("Local wrote this.") }
+        let j = job(s, [remote, local])
+        _ = await j.run(stop: IdleStop())
+        let e = try await s.entries()
+        XCTAssertEqual(e.map(\.text), ["Local wrote this."]); XCTAssertEqual(e.first?.model, "model.gguf")
+        XCTAssertEqual(remote.requests, local.requests, "the same prompt and source")
+        XCTAssertEqual(j.failures, 1)
+    }
+
+    func testWithNoWriterThereIsNoWork() async throws {
+        let s = try await store(rows: 1)
+        let j = job(s, [])
+        let work = await j.hasWork()
+        XCTAssertFalse(work)
+    }
+
+    // MARK: The remote request
+
+    func testTheRemoteWriterReadsTheWholeAnswerAndItsFinishReason() async throws {
+        let server = try LoopbackServer()
+        try await server.start()
+        defer { server.stop() }
+        server.steps = [.send(LoopbackServer.head()), .send(LoopbackServer.chunk("NOTE: A short ")), .send(LoopbackServer.chunk("note.\nFACTS:\n- none", finish: "stop")),
+                        .send("data: [DONE]\r\n\r\n"), .close]
+        var cfg = RemoteServerConfig()
+        cfg.baseURL = server.base; cfg.modelName = "big"; cfg.timeoutSeconds = 5
+        let writer = RemoteNoteWriter(config: { cfg }, thinkingOff: { true })
+        let result = await writer.write(NoteRequest(system: "SYS", user: "Conversation:\nUser: hi", maxTokens: 77), stop: IdleStop())
+        guard case .written(let out) = result else { return XCTFail("\(result)") }
+        XCTAssertEqual(out.text, "NOTE: A short note.\nFACTS:\n- none"); XCTAssertTrue(out.finished)
+        let req = try XCTUnwrap(server.requests.first)
+        let body = try XCTUnwrap(req.components(separatedBy: "\r\n\r\n").last?.data(using: .utf8))
+        let obj = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
+        XCTAssertEqual(obj["max_tokens"] as? Int, 77)
+        XCTAssertEqual(obj["temperature"] as? Double, 0, "the lowest temperature")
+        XCTAssertNil(obj["tools"])
+        let messages = try XCTUnwrap(obj["messages"] as? [[String: Any]])
+        XCTAssertEqual(messages.map { $0["role"] as? String }, ["system", "user"])
+        XCTAssertEqual(messages[0]["content"] as? String, "SYS")
+    }
+
+    func testTheRemoteWriterReportsALengthCutAndAServerError() async throws {
+        let server = try LoopbackServer()
+        try await server.start()
+        defer { server.stop() }
+        var cfg = RemoteServerConfig()
+        cfg.baseURL = server.base; cfg.timeoutSeconds = 5
+        let writer = RemoteNoteWriter(config: { cfg }, thinkingOff: { true })
+        server.steps = [.send(LoopbackServer.head()), .send(LoopbackServer.chunk("NOTE: Cut off", finish: "length")), .send("data: [DONE]\r\n\r\n"), .close]
+        if case .written(let out) = await writer.write(NoteRequest(system: "s", user: "u", maxTokens: 3), stop: IdleStop()) { XCTAssertFalse(out.finished) } else { XCTFail("no answer") }
+        server.steps = [.send(LoopbackServer.head("503 Service Unavailable", type: "application/json")), .send("{\"error\":{\"message\":\"busy\"}}"), .close]
+        if case .failed = await writer.write(NoteRequest(system: "s", user: "u", maxTokens: 3), stop: IdleStop()) {} else { XCTFail("expected a failure") }
+    }
+}

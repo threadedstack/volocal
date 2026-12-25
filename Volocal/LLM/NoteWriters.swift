@@ -81,17 +81,18 @@ final class RemoteNoteWriter: NoteWriter {
 }
 
 extension RemoteOpenAIProvider {
-    /// One whole answer (`stream: false`): the text, whether the server ended it (`finish_reason` other than `length`), and its reported
-    /// completion tokens. No tool, no mood handling and no request of a turn is touched: a turn's stream, stats and read measurements are not used.
+    /// One whole answer: the text, whether the server ended it (a `finish_reason` other than `length`), and its reported completion tokens. The
+    /// reply is read as a stream so the endpoint's own timeout (idle time between packets) means what it does for a turn; nothing of a turn is touched:
+    /// its stream, its stats and its read measurements are not used, and no tool is offered.
     nonisolated static func complete(messages: [ChatMessage], params: SamplingParams, config cfg: RemoteServerConfig, thinkingOff: Bool) async throws -> NoteOutput {
         guard let url = endpoint(base: cfg.baseURL, path: "chat/completions") else { throw RemoteError.badURL(cfg.baseURL) }
-        var body = requestBody(messages: messages, params: params, config: cfg, thinkingOff: thinkingOff, includeUsage: false)
-        body["stream"] = false
+        let body = requestBody(messages: messages, params: params, config: cfg, thinkingOff: thinkingOff, includeUsage: true)
         guard let data = encode(body, tools: []) else { throw RemoteError.badURL("request body") }
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.httpBody = data
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.setValue("text/event-stream", forHTTPHeaderField: "Accept")
         if !cfg.apiKey.isEmpty { req.setValue("Bearer \(cfg.apiKey)", forHTTPHeaderField: "Authorization") }
         req.timeoutInterval = cfg.timeoutSeconds
         let sc = URLSessionConfiguration.ephemeral
@@ -99,14 +100,26 @@ extension RemoteOpenAIProvider {
         sc.timeoutIntervalForRequest = cfg.timeoutSeconds
         let session = URLSession(configuration: sc)
         defer { session.finishTasksAndInvalidate() }
-        let (bytes, resp) = try await session.data(for: req)
+        let (bytes, resp) = try await session.bytes(for: req)
         guard let http = resp as? HTTPURLResponse, http.statusCode == 200 else {
-            throw RemoteError.http(status: (resp as? HTTPURLResponse)?.statusCode ?? 0, detail: errorDetail([UInt8](bytes)))
+            var detail = [UInt8]()
+            for try await b in bytes { detail.append(b); if detail.count > 4096 { break } }
+            throw RemoteError.http(status: (resp as? HTTPURLResponse)?.statusCode ?? 0, detail: errorDetail(detail))
         }
-        guard let json = try JSONSerialization.jsonObject(with: bytes) as? [String: Any],
-              let choice = (json["choices"] as? [[String: Any]])?.first, let message = choice["message"] as? [String: Any],
-              let content = message["content"] as? String else { throw RemoteError.network("no answer in the reply") }
-        let usage = (json["usage"] as? [String: Any])?["completion_tokens"] as? Int
-        return NoteOutput(text: content, finished: (choice["finish_reason"] as? String) != "length", tokens: usage)
+        var text = "", finish: String?, tokens: Int?
+        for try await line in bytes.lines {
+            try Task.checkCancellation()
+            guard line.hasPrefix("data:") else { continue }
+            let payload = line.dropFirst(5).trimmingCharacters(in: .whitespaces)
+            if payload == "[DONE]" { break }
+            guard let obj = try? JSONSerialization.jsonObject(with: Data(payload.utf8)) as? [String: Any] else { continue }
+            if let err = obj["error"] as? [String: Any] { throw RemoteError.server((err["message"] as? String) ?? "server error") }
+            if let u = obj["usage"] as? [String: Any], let c = u["completion_tokens"] as? Int { tokens = c }
+            guard let choice = (obj["choices"] as? [[String: Any]])?.first else { continue }
+            if let delta = choice["delta"] as? [String: Any], let c = delta["content"] as? String { text += c }
+            if let f = choice["finish_reason"] as? String { finish = f }
+        }
+        guard finish != nil else { throw RemoteError.truncated }
+        return NoteOutput(text: text, finished: finish != "length", tokens: tokens)
     }
 }
