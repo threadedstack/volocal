@@ -14,11 +14,14 @@ extension VoicePipeline {
                 if let failure = out.error { throw MemorySearchError.failed(failure) }
                 return out.hits
             },
-            // T03: the per-branch score gate of 4.10 (`MemoryHit.cosine`, `MemoryHit.textScore`). Until T03 is integrated every ranked hit passes.
+            // T03 (waits for it): the per-branch score gate of 4.10 (`MemoryHit.cosine` and `MemoryHit.textScore` against the measured thresholds).
             passesGate: { _ in true },
-            // C03: `ContextBudget.free`, the cells left in the window after the history in use.
-            freeCells: { nil },
-            // C01 / T03: the loaded model's measured read speed, and the Memory tab's "Longest wait for memory".
+            // 4.1: the cells left in the window of the path that answers (the local context, or the remote window), `ContextBudget.free`.
+            freeCells: { [weak self] in
+                guard let self else { return nil }
+                return await self.llmManager.budgetReport().budget.free
+            },
+            // Wait for T03 (the "Longest wait for memory" setting) and C01 (the model's measured read speed).
             readSpeed: { nil },
             longestWait: { nil },
             // The loaded model's tokenizer; with none loaded (a remote-only setup) the byte count, which is never below the real count for English.

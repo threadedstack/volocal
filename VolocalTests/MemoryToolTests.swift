@@ -204,6 +204,14 @@ final class MemoryToolTests: XCTestCase {
         XCTAssertEqual(lines(from), ["[2026-12-03, user] tomato midnight"])
     }
 
+    func testThePipelinesToolIsBoundedByTheFreeCellsOfTheBudget() async throws {
+        let p = VoicePipeline()
+        let bound = await p.memoryTool.bound()
+        let free = await p.llmManager.budgetReport().budget.free
+        XCTAssertNotNil(bound, "the wired tool always has the free cells to bound it")
+        XCTAssertEqual(bound, free)
+    }
+
     func testAFailedSearchIsAnErrorResultNeverNothingFound() async throws {
         for failure in [MemorySearchError.timelineUnavailable, .failed("disk")] {
             let broken = MemoryTool.Sources(search: { _, _, _, _ in throw failure }, passesGate: { _ in true }, freeCells: { nil },
