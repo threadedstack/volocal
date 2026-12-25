@@ -291,6 +291,7 @@ turns:   the newest whole exchanges that fit H; the newest user message may carr
     rewrite chain that drifts.
   - **Spans that exceed `c`** are cut at note boundaries into consecutive parts, each written once as its own summary
     of that level. The memory block and search treat them like any other span.
+  - A span whose only input is a single note is not summarised: that note stands for the span.
   - Facts are carried by code, never through the model. A rejected summary is retried at a later break.
   - Days and periods that ended while the app was closed are caught up in the breaks after the next launch, oldest
     first.

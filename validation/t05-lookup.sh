@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# T05 lookup after a day summary and after a period summary (context plan 4.3, 4.9, 4.11), local path, one model per invocation. The seed of
-# validation/t05.sh is reused: it left the five weeks and their summaries on the phone. Two facts have no fact line and are held by one note each:
+# T05 lookup after a day summary and after a period summary (context plan 4.3, 4.9, 4.11), local path, one model per invocation. The five-week seed of
+# validation/t05.sh is used (seeded here when absent). Two facts have no fact line and are held by one note each:
 # the Madeira ferry gate (said 6 days ago, in the period that is not over, so only its DAY summary stands for it in the memory block) and the bicycle
 # frame number (said 32 days ago, in a finished period, so only the PERIOD summary stands for it). For each of the two:
 #   (i)   recall on, the summary shown: the reply uses the fact and the prompt holds it once, in the memory block, in no recall block and in no raw turn,
@@ -10,11 +10,11 @@
 #         to a multiple of 256 as in c04-lookup.sh (a second load, read back), and `memory_state` (`preview`) must show that the block does not hold the
 #         fact before the question is asked; the model calls `search_memory` in its own native format and the reply uses the fact;
 #   (iii) the summary cut, recall on: the raw turn is found by recall (the fact in the recall block, not in the memory block).
-# Usage: validation/t05-lookup.sh <model key>
+# Usage: validation/t05-lookup.sh <model key>   (seeds and rolls up the five weeks itself when they are not on the phone; erases them on exit, as t03.sh does)
 # covers: Volocal/Memory/RollupPlanner.swift Volocal/Memory/RollupJob.swift Volocal/LLM/ContextAssembler.swift Volocal/LLM/LocalLlamaProvider+Memory.swift Volocal/LLM/PromptFitter.swift
 # covers: Volocal/Memory/MemoryBlock.swift Volocal/Memory/TimelineSearch.swift Volocal/Memory/TimelineMemory.swift Volocal/Memory/RecallBlock.swift Volocal/Tools/MemoryTool.swift
 # covers: Volocal/Pipeline/VoicePipeline.swift Volocal/Pipeline/VoicePipeline+MemoryTool.swift Volocal/Debug/HarnessCommandsCompact.swift Volocal/Debug/HarnessCommandsRollup.swift
-# covers: scripts/fixtures/t05-seed.py scripts/c01-model.py scripts/c01-lib.sh
+# covers: scripts/fixtures/t05-seed.py scripts/t05-seed.sh scripts/c01-model.py scripts/c01-lib.sh
 # serial-audio
 # Needs the device lock (VOLOCAL_LOCK_OWNER). Evidence -> docs/ai/evidence/T05/<key>-lookup-*.json. Every setting the run changes is put back on every path out.
 set -uo pipefail
@@ -55,7 +55,7 @@ PY
 SAVED=0; eval "$PARSED"
 restore() {
   local rc=$?
-  $D cmd reset_chat >/dev/null 2>&1; $D cmd mic_isolate '{"on":false}' >/dev/null 2>&1
+  $D cmd timeline_erase >/dev/null 2>&1; $D cmd reset_chat >/dev/null 2>&1; $D cmd mic_isolate '{"on":false}' >/dev/null 2>&1
   if [ "$SAVED" = 1 ]; then
     $D cmd llm_config "{\"maxTokens\":$TOK0}" >/dev/null 2>&1
     $D cmd timeline_saving "{\"on\":$SAVING0}" >/dev/null 2>&1
@@ -82,8 +82,11 @@ $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":null}" >/dev/null
 c select select_model "{\"id\":\"$FILE\",\"force\":true}" 300
 c llm llm_config '{"maxTokens":96}'
 $D cmd reset_chat >/dev/null
+. scripts/t05-seed.sh
+TAG="$KEY"; ROUTE=local
+t05_ensure || fail=1
 c ru rollup_state
-ck "$EV/$KEY-ru.json" 'r["nothingDue"] and any(s["level"]==2 for s in r["summaries"]) and any(s["level"]==3 for s in r["summaries"])' "the seed of t05.sh is on the phone with its day and period summaries (run validation/t05.sh $RAW first)"
+ck "$EV/$KEY-ru.json" 'r["nothingDue"] and any(s["level"]==2 for s in r["summaries"]) and any(s["level"]==3 for s in r["summaries"])' "the five-week seed is on the phone with its day and period summaries (seeded here when absent)"
 c eb embed_backlog '{"wait":true,"timeout":240}' 270
 ck "$EV/$KEY-eb.json" 'r["backlog"]==0 and r["embedder"]["loaded"]' "every turn, note and summary has its search vector"
 DAYFACT="3961"; PERFACT="5528"

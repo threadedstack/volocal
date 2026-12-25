@@ -48,7 +48,7 @@ SAVED=0; eval "$PARSED"
 restore() {
   local rc=$?
   $D cmd rollup_clock '{}' >/dev/null 2>&1
-  $D cmd reset_chat >/dev/null 2>&1
+  $D cmd timeline_erase >/dev/null 2>&1; $D cmd reset_chat >/dev/null 2>&1
   if [ "$SAVED" = 1 ]; then
     $D cmd set_remote "$REMOTE0" >/dev/null 2>&1; $D cmd set_llm_mode "{\"mode\":\"$MODE0\"}" >/dev/null 2>&1
     $D cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAM0\"}" >/dev/null 2>&1

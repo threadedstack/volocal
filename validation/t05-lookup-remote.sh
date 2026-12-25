@@ -9,7 +9,7 @@
 #         including the summary) + the newest exchange + R` rounded down to a multiple of 256, which the server reports and `budget_state` reads back;
 #         the request's memory block must not hold the fact: the model calls `search_memory` and the reply uses the fact;
 #   (iii) the summary cut, recall on: the raw turn is found by recall.
-# covers: Volocal/LLM/RemoteHistoryCut.swift Volocal/LLM/RemoteOpenAIProvider.swift Volocal/LLM/LLMManager.swift Volocal/LLM/ContextAssembler.swift Volocal/Memory/MemoryBlock.swift
+# covers: scripts/t05-seed.sh Volocal/LLM/RemoteHistoryCut.swift Volocal/LLM/RemoteOpenAIProvider.swift Volocal/LLM/LLMManager.swift Volocal/LLM/ContextAssembler.swift Volocal/Memory/MemoryBlock.swift
 # covers: Volocal/Memory/RollupPlanner.swift Volocal/Memory/RollupJob.swift Volocal/Memory/TimelineSearch.swift Volocal/Tools/MemoryTool.swift Volocal/Pipeline/VoicePipeline.swift
 # covers: Volocal/Pipeline/VoicePipeline+MemoryTool.swift Volocal/Debug/HarnessCommandsCompact.swift scripts/fixtures/t05-seed.py scripts/mac-llm-server.sh
 # serial-audio
@@ -54,7 +54,7 @@ SAVED=0; eval "$PARSED"
 restore() {
   local rc=$?
   $SRV stop >/dev/null 2>&1
-  $D cmd reset_chat >/dev/null 2>&1
+  $D cmd timeline_erase >/dev/null 2>&1; $D cmd reset_chat >/dev/null 2>&1
   if [ "$SAVED" = 1 ]; then
     $D cmd set_remote "$REMOTE0" >/dev/null 2>&1; $D cmd set_llm_mode "{\"mode\":\"$MODE0\"}" >/dev/null 2>&1
     $D cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAM0\"}" >/dev/null 2>&1
@@ -71,8 +71,15 @@ $D cmd set_setting '{"key":"camera.mode","value":"off"}' >/dev/null
 $D cmd set_setting '{"key":"memory.autoRecall","value":true}' >/dev/null
 $D cmd set_setting "{\"key\":\"autoCompactByModelID.$MODEL0\",\"value\":true}" >/dev/null
 $D cmd reset_chat >/dev/null
+. scripts/t05-seed.sh
+TAG=remote-lookup; ROUTE=remote; BASEKEY=remote
+$D cmd set_remote "{\"baseURL\":\"http://$HOST:8080/v1\",\"modelName\":\"local\"}" >/dev/null
+scripts/mac-llm-server.sh status >/dev/null 2>&1 || scripts/mac-llm-server.sh start
+$D cmd set_llm_mode '{"mode":"remoteOnly"}' >/dev/null
+t05_ensure || fail=1
+$D cmd set_llm_mode '{"mode":"localOnly"}' >/dev/null
 c ru rollup_state
-ckr ru 'r["nothingDue"] and any(s["level"]==2 for s in r["summaries"]) and any(s["level"]==3 for s in r["summaries"])' "the seed of t05-remote.sh is on the phone with its summaries (run validation/t05-remote.sh first)"
+ckr ru 'r["nothingDue"] and any(s["level"]==2 for s in r["summaries"]) and any(s["level"]==3 for s in r["summaries"])' "the five-week seed is on the phone with its summaries written by the remote model (seeded here when absent)"
 c eb embed_backlog '{"wait":true,"timeout":240}' 270
 ckr eb 'r["backlog"]==0 and r["embedder"]["loaded"]' "every turn, note and summary has its search vector"
 turn w0 "Say hello in one short sentence."

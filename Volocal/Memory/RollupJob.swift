@@ -96,6 +96,8 @@ final class RollupJob: IdleJob {
         if known != nil, let raw = await rawSource(d, limit: c) {
             return Plan(due: d, notes: d.notes, raw: true, source: raw.source, sourceTokens: raw.tokens, limit: c, writers: ws)
         }
+        // A span whose only input is a single note is not summarised: that note stands for the span (4.3).
+        if d.notes.count == 1 { return nil }
         let part = RollupPlanner.firstPart(of: d.notes, limit: c, tokens: count)
         let source = CompactionJob.source(ofNotes: part)
         return Plan(due: d, notes: part, raw: false, source: source, sourceTokens: count(source), limit: c, writers: ws)

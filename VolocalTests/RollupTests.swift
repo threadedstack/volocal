@@ -353,6 +353,36 @@ final class RollupTests: XCTestCase {
         XCTAssertTrue(w.requests.isEmpty)
     }
 
+    func testASpanWhoseOnlyInputIsASingleNoteIsNotSummarisedAndTheNoteStandsForIt() async throws {
+        let s = try await store(days: 2, perDay: 1)
+        let w = Writer()
+        let one = try await s.entries().filter { $0.firstSeq <= 2 }
+        let c = tokens(CompactionJob.source(ofNotes: one)) // the day's raw turns (about twice the note) do not fit c: the input would be that one note
+        let j = job(s, [w], c: c, now: at(day: 1, hour: 12))
+        let has = await j.hasWork()
+        XCTAssertFalse(has)
+        _ = await j.run(stop: IdleStop())
+        _ = await j.run(stop: IdleStop())
+        XCTAssertTrue(w.requests.isEmpty, "no job, so nothing is retried at a later break")
+        let all = try await s.entries()
+        let block = ContextAssembler.block(entries: all, facts: [], firstVerbatimSeq: 100, allowed: .max, timeZone: utc.timeZone, cost: tokens)
+        XCTAssertEqual(block.entries.map { $0.level }, [.note, .note], "the block shows the note for that stretch")
+        // When the raw turns fit c the input is the raw turns, and a single-note day is summarised.
+        let j2 = job(s, [w], c: 10_000, now: at(day: 1, hour: 12))
+        _ = await j2.run(stop: IdleStop())
+        XCTAssertEqual(w.requests.count, 1)
+        // A period over such days still gets its summary: its span holds many notes, so it is not a single-note span.
+        let s3 = try await store(days: 16, perDay: 1)
+        let w3 = Writer()
+        let j3 = job(s3, [w3], c: c, now: at(day: 15, hour: 12))
+        _ = await j3.run(stop: IdleStop())
+        let periods = try await s3.entries().filter { $0.level == .period }
+        XCTAssertFalse(periods.isEmpty)
+        XCTAssertEqual(periods.first?.firstSeq, 1)
+        let days3 = try await s3.entries().filter { $0.level == .day }
+        XCTAssertTrue(days3.isEmpty, "no single-note day was summarised")
+    }
+
     func testSummariesAreWrittenWithAutoCompactOff() async throws {
         let store = SettingsStore.shared
         let was = store.autoCompact(forModelID: "model.gguf")

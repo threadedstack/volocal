@@ -57,7 +57,7 @@ SAVED=0; eval "$PARSED"
 restore() {
   local rc=$?
   $D cmd rollup_clock '{}' >/dev/null 2>&1
-  $D cmd reset_chat >/dev/null 2>&1; $D cmd mic_isolate '{"on":false}' >/dev/null 2>&1
+  $D cmd timeline_erase >/dev/null 2>&1; $D cmd reset_chat >/dev/null 2>&1; $D cmd mic_isolate '{"on":false}' >/dev/null 2>&1
   if [ "$SAVED" = 1 ]; then
     $D cmd llm_config "{\"maxTokens\":$TOK0}" >/dev/null 2>&1
     $D cmd timeline_saving "{\"on\":$SAVING0}" >/dev/null 2>&1
