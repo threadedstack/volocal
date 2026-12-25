@@ -31,12 +31,12 @@ enum HarnessCommandsCkpt {
             let n0 = llm.memoryWarnings
             await llm.handleMemoryWarningAndWait()
             let after = await state(llm)
-            // What a free hands back reaches `os_proc_available_memory` when the allocator and Metal let go of it: read until the shed bytes are
+            // What a free hands back reaches `os_proc_available_memory` when the allocator and Metal let go of it: read until the excess is
             // back (the script's own measure of what the shed freed) or the system has not returned them within 20 s.
-            let shedMB = (llm.lastWarningDetail["shedMB"] as? Double) ?? 0
+            let excessMB = (llm.lastWarningDetail["excessMB"] as? Double) ?? 0
             let a0 = (before["availableMB"] as? Double) ?? 0
             let t0 = Date()
-            while MemoryBudget.mb(MemoryBudget.available()) < a0 + shedMB - 1, Date().timeIntervalSince(t0) < 20 { try await Task.sleep(for: .milliseconds(50)) }
+            while MemoryBudget.mb(MemoryBudget.available()) < a0 + excessMB, Date().timeIntervalSince(t0) < 20 { try await Task.sleep(for: .milliseconds(50)) }
             return ["before": before, "after": after, "settled": readings(), "returnedAfterS": (Date().timeIntervalSince(t0) * 10).rounded() / 10,
                     "warnings": llm.memoryWarnings - n0, "detail": llm.lastWarningDetail] as [String: Any]
         }

@@ -80,8 +80,7 @@ drift=da["excessMB"]
 heldMB=H["before"]["availableMB"]-H["after"]["availableMB"]
 need(heldMB>=X-1,"(b) the held allocation took %.1f MB of available memory, asked %s"%(heldMB,X))
 db=B["detail"]; a1=B["before"]["availableMB"]; a2=B["settled"]["availableMB"]
-slack=max(0.0,da["plannedAvailableMB"]-A["before"]["availableMB"])*-1 if da["plannedAvailableMB"]<A["before"]["availableMB"] else 0.0
-slack=abs(slack)   # how far inside the plan the settled state sat before the hold (the app's own planned available vs the reading)
+slack=max(0.0,A["before"]["availableMB"]-da["plannedAvailableMB"])   # how far inside the plan the settled state sat before the hold (what the turn that recorded the plan held transiently)
 need(abs(a1-H["after"]["availableMB"])<=3,"(b) available memory moved %.1f MB between the hold and the warning"%abs(a1-H["after"]["availableMB"]))
 need(len(db["shed"])>0,"(b) nothing was shed with the footprint %.0f MB over the plan"%heldMB)
 freed=a2-a1
