@@ -47,6 +47,7 @@ enum HarnessCommandsRules {
             let llm = pipeline.llmManager
             var out = store.stateJSON()
             out["ok"] = true
+            out["topicHeader"] = RulesBlock.topicHeader
             out["localPersonaSide"] = llm.local.personaSide
             out["systemPrompt"] = llm.systemPrompt
             let report = await llm.budgetReport()

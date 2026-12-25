@@ -190,7 +190,8 @@ final class TopicRuleTests: XCTestCase {
         let saved = try await r.store.turnsAfterLastReset(limit: 10)
         XCTAssertEqual(saved.first?.text, "What was the garage door code?")
         XCTAssertEqual(saved.first?.meta.rules, p.conversationHistory[0].rules, "saved with the row")
-        XCTAssertEqual(try await r.store.ftsMatchCount("\"careful\""), 0, "the rule is not indexed as conversation")
+        let careful = try await r.store.ftsMatchCount("\"careful\"")
+        XCTAssertEqual(careful, 0, "the rule is not indexed as conversation")
         // Off-topic: nothing.
         try await say(p, "Tell me a joke about cats.")
         XCTAssertEqual(mock.received.last?.last?.content, "Tell me a joke about cats.")
