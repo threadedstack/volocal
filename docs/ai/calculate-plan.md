@@ -628,7 +628,7 @@ Two new checks, built like `t04.sh` and `t04-remote.sh`. Both carry `# covers:` 
 - the tool is on offer (step 1 of both checks)
 - the tool runs through the app's tool loop on the phone and returns the right lines (step 2 of `calc.sh`)
 - the definition is in the local prompt and in the remote request exactly as the task gives it (step 3 of `calc.sh`, step 2 of `calc-remote.sh`)
-- the result is handed to the next pass and the reply is spoken: the code that does it is the code `t04.sh` proves with `search_memory` and a real model, and test 11 proves it for `calculate` with a scripted model
+- the result is handed to the next pass and the reply is spoken: the code that does it is the code `t04.sh` (local) and `t04-remote.sh` (remote) prove with `search_memory` and a real model, and test 11 proves it for `calculate` with a scripted model
 
 When a real model does call `calculate`, the step proves the hand-over with that model too. Until one does, that part is a record and not an assertion.
 
