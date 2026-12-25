@@ -209,14 +209,17 @@ struct MemorySettings: Codable, Equatable, Sendable {
     /// Longest wait for memory (item 11): the most seconds the user accepts the model reading recalled memory before it can
     /// reply. nil = auto: the running median of the first-word delay of this model's own normal turns.
     var longestWaitSeconds: Double?
+    /// Summarise history every (4.3, 4.7): the length of the stretch a period summary covers. A period already summarised keeps its summary when this changes.
+    var summariseEvery: RollupPeriod = .twoWeeks
 
     init() {}
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         autoRecall = c.lenient(Bool.self, .autoRecall, true)
         longestWaitSeconds = (try? c.decodeIfPresent(Double.self, forKey: .longestWaitSeconds)).flatMap { $0 }.flatMap { $0 > 0 ? $0 : nil }
+        summariseEvery = c.lenient(RollupPeriod.self, .summariseEvery, .twoWeeks)
     }
-    private enum CodingKeys: String, CodingKey { case autoRecall, longestWaitSeconds }
+    private enum CodingKeys: String, CodingKey { case autoRecall, longestWaitSeconds, summariseEvery }
 }
 
 /// D06 crash-loop guard: written (and flushed) BEFORE a model load, cleared when the load returns. One found
@@ -690,7 +693,7 @@ final class SettingsStore: ObservableObject {
         "face.accentHex", "face.transcript", "face.metricsOverlay", "face.sleepAfterSec", "face.idleMotion", "face.orientation",
         "camera.mode", "camera.position", "camera.intervalMs",
         "audio.preferredIOBufferMs", "audio.bargeMinWords", "audio.bargeInputFloor", "audio.bargeMargin", "audio.bargeGraceMs", "audio.bargeNearEndMs", "audio.bargeDuckGain", "audio.bargeDuckHoldMs", "debug.moodPrefill", "debug.sleepScale",
-        "memory.autoRecall", "memory.longestWaitSeconds",
+        "memory.autoRecall", "memory.longestWaitSeconds", "memory.summariseEvery",
         "activeModelID", "activePersonaID", "templateOverrideID", "catalogRefresh",
         "samplingByModelID.<id>", "ctxByModelID.<id>", "autoCompactByModelID.<id>",
     ]
@@ -802,6 +805,9 @@ final class SettingsStore: ObservableObject {
                 let n = try num(); guard n > 0 else { throw bad("a number of seconds above 0, or \"auto\"") }
                 memory.longestWaitSeconds = n
             }
+        case "memory.summariseEvery":
+            guard let p = RollupPeriod(rawValue: try str()) else { throw bad("\"2weeks\" or \"1month\"") }
+            memory.summariseEvery = p
         case "activeModelID": activeModelID = try str()
         case "activePersonaID": activePersonaID = try str()
         case "templateOverrideID": activeTemplateOverride(try str())

@@ -200,6 +200,18 @@ final class VoicePipeline: ObservableObject {
         return await local.buildStep() != nil
     }
 
+    #if DEBUG
+    /// The clock of the scheduled summaries, moved by the harness (`rollup_clock`); nil = the real clock.
+    var debugNow: Date?
+    #endif
+    private var rollupNow: Date? {
+        #if DEBUG
+        return debugNow
+        #else
+        return nil
+        #endif
+    }
+
     /// A note was saved: the prompt can carry it from the next step, and it gets its vector in a break.
     func notesWritten() {
         Task { @MainActor in
@@ -270,6 +282,17 @@ final class VoicePipeline: ObservableObject {
                               stepPending: { [weak self] in await self?.stepPending() ?? false },
                               onWritten: { [weak self] in self?.notesWritten() },
                               rules: { RuleStore.shared.memoryTexts }, onRulesUsed: { RuleStore.shared.memoryUsed = $0 }))
+        // The scheduled summaries (4.3) run last, in the breaks after the embedding.
+        if let notes = idle.jobs.compactMap({ $0 as? NoteJob }).first {
+            idle.register(RollupJob(store: TimelineRecorder.shared.store, writers: { [weak self] in self?.noteWriters(answeredBy: $0) ?? [] },
+                                    limit: { await notes.size(for: $0).limit },
+                                    count: { [weak self] in self?.noteTokens($0) ?? ContextBudget.estimate($0, charsPerToken: nil) },
+                                    now: { [weak self] in self?.rollupNow ?? Date() }, period: { SettingsStore.shared.memory.summariseEvery },
+                                    overflow: { [weak self] in self?.llmManager.overflowFirstVerbatimSeq() },
+                                    stepPending: { [weak self] in await self?.stepPending() ?? false },
+                                    onWritten: { [weak self] in self?.notesWritten() },
+                                    rules: { RuleStore.shared.memoryTexts }, onRulesUsed: { RuleStore.shared.memoryUsed = $0 }))
+        }
         llmManager.router.beforeLocalWarm = { [weak self] in await self?.idle.hedgeWarmupSettled() }
     }
 

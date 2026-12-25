@@ -102,6 +102,14 @@ final class LLMManager: ObservableObject {
         MemoryShown(parts: [SettingsStore.shared.llm.mode == .localOnly ? local.memoryPart : remoteCut.memory].compactMap { $0 })
     }
 
+    /// The row of the first verbatim exchange of the prompt in use when its memory block had to cut entries for room, else nil: the notes are
+    /// leaving the next exchange without room, so the current day's oldest notes are folded early (4.3).
+    func overflowFirstVerbatimSeq() -> Int64? {
+        let part = SettingsStore.shared.llm.mode == .localOnly ? local.memoryPart : remoteCut.memory
+        guard let part, part.block.cutEntries > 0 else { return nil }
+        return part.firstVerbatimSeq
+    }
+
     /// The user's always-rules that are on, in list order (R01a); they sit after the persona in the prompt of both paths.
     private(set) var alwaysRules: [String] = []
 

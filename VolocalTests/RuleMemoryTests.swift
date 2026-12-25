@@ -257,4 +257,71 @@ final class RuleMemoryTests: XCTestCase {
         let n = try await s.entries().count
         XCTAssertEqual(n, 0)
     }
+
+    // MARK: The day and period summary jobs
+
+    private var utc: Calendar { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!; return c }
+    private let base = Date(timeIntervalSince1970: 1_798_761_600)
+
+    /// `days` days of one exchange each, with its note, dated inside their day.
+    private func rollupStore(days: Int) async throws -> TimelineStore {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent("rulemem-ru-\(UUID().uuidString)")
+        dirs.append(d)
+        let s = TimelineStore(url: d.appendingPathComponent("timeline.sqlite"))
+        try await s.open()
+        for day in 0..<days {
+            let seq = Int64(day * 2 + 1), ts = base.addingTimeInterval(Double(day) * 86_400 + 3600)
+            let body = (0..<8).map { "d\(day)w\($0)" }.joined(separator: " ")
+            try await s.append(TimelineTurn(seq: seq, id: UUID(), ts: ts, role: .user, text: "question \(body)"))
+            try await s.append(TimelineTurn(seq: seq + 1, id: UUID(), ts: ts.addingTimeInterval(30), role: .assistant, text: "answer \(body)"))
+            _ = try await s.putNote(MemoryEntry(id: UUID(), level: .note, startTs: ts, endTs: ts.addingTimeInterval(30), firstSeq: seq, lastSeq: seq + 1, text: "note of day \(day) about \(body)"), facts: [])
+        }
+        return s
+    }
+
+    private func rollup(_ s: TimelineStore, _ w: Writer, c: Int?, rules: [String], used: @escaping (Int) -> Void = { _ in }) -> RollupJob {
+        RollupJob(store: s, writers: { _ in [w] }, limit: { _ in c }, count: { [self] in tokens($0) }, now: { [self] in base.addingTimeInterval(15.5 * 86_400) },
+                  calendar: { [self] in utc }, period: { .twoWeeks }, rules: { rules }, onRulesUsed: used)
+    }
+
+    /// A period's notes make a period summary request; with a small `c` the periods' raw turns do not fit, so the notes are the source.
+    private func rollupRequests(rules: [String], capacity: Int? = nil, used: @escaping (Int) -> Void = { _ in }) async throws -> (day: [NoteRequest], period: [NoteRequest]) {
+        let s = try await rollupStore(days: 16)
+        let w = Writer(route: "local"); w.capacity = capacity
+        let j = rollup(s, w, c: 40, rules: rules, used: used)
+        _ = await j.run(stop: IdleStop())
+        let levels = j.jobs.compactMap { $0["level"] as? Int }
+        XCTAssertEqual(levels.count, w.requests.count)
+        return (zip(levels, w.requests).filter { $0.0 == 2 }.map(\.1), zip(levels, w.requests).filter { $0.0 == 3 }.map(\.1))
+    }
+
+    func testWithNoMemoryRuleADayAndAPeriodRequestIsThePinnedPromptByteForByte() async throws {
+        let r = try await rollupRequests(rules: [])
+        XCTAssertFalse(r.day.isEmpty); XCTAssertFalse(r.period.isEmpty)
+        let pinned = try resource("compaction-prompt.txt")
+        for q in r.day + r.period { XCTAssertEqual(q.system, pinned) }
+    }
+
+    func testWithAMemoryRuleADayAndAPeriodRequestCarryItAfterThePinnedPrompt() async throws {
+        let block = RulesBlock.renderMemory(["Keep every price."])
+        let r = try await rollupRequests(rules: ["Keep every price."])
+        XCTAssertFalse(r.day.isEmpty); XCTAssertFalse(r.period.isEmpty)
+        let want = try resource("compaction-prompt.txt") + "\n\n" + block
+        for q in r.day + r.period { XCTAssertEqual(q.system, want) }
+    }
+
+    func testTheSummaryRulesFitBesideASingleNoteWholeInListOrderAndTheRestAreReported() async throws {
+        let list = ["Keep every price.", (0..<80).map { "longrule\($0)" }.joined(separator: " "), "Third."]
+        // Capacity: the smallest unit is one note; the first rule fits beside it, the long one does not, and the third comes after it.
+        let probe = try await rollupRequests(rules: [list[0]])
+        let cap = tokens(probe.day[0].system) + tokens(probe.day[0].user) + probe.day[0].maxTokens + 20
+        var reported: [Int] = []
+        let r = try await rollupRequests(rules: list, capacity: cap, used: { reported.append($0) })
+        XCTAssertFalse(r.day.isEmpty)
+        for q in r.day + r.period {
+            XCTAssertTrue(q.system.hasSuffix(RulesBlock.renderMemory([list[0]])))
+            XCTAssertFalse(q.system.contains("longrule0"))
+        }
+        XCTAssertTrue(reported.allSatisfy { $0 == 1 })
+    }
 }

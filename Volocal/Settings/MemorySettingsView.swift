@@ -9,6 +9,8 @@ enum MemoryCopy {
 
     static let waitDetail = "The longest you accept the AI reading memory before it starts to reply. Automatic follows how long this AI takes to start answering normally. Recalled memory is cut to what the AI can read in that time."
 
+    static let summariseDetail = "Day summaries are written once a day is over. Period summaries fold everything older into one summary per period, counted from your first saved turn. A period that is already summarised stays as it is when you change this."
+
     static let searchDetail = "A 37 MB model that lets search find a past turn by its meaning, not only by its words. It runs on this iPhone. Without it search uses the words alone."
 
     static func searchState(_ s: EmbedderModel.State) -> String {
@@ -68,6 +70,12 @@ struct MemorySettingsView: View {
         if let now = status.autoWait { store.memory.longestWaitSeconds = now; waitEntry = String(now) } else { waitEntry = "" }
     }
 
+    private func cycleSummariseEvery() {
+        let all = RollupPeriod.allCases
+        let i = all.firstIndex(of: store.memory.summariseEvery) ?? 0
+        store.memory.summariseEvery = all[(i + 1) % all.count]
+    }
+
     /// The typed number of seconds: kept only when it is above zero.
     private var waitText: Binding<String> {
         Binding(get: { waitEntry }, set: { text in
@@ -80,6 +88,11 @@ struct MemorySettingsView: View {
         List {
             Section {
                 Text(MemoryCopy.statsLine(timeline.stats)).accessibilityIdentifier("memory.stats")
+                Button { cycleSummariseEvery() } label: {
+                    HStack { Text("Summarise history every"); Spacer(); Text(store.memory.summariseEvery.label).foregroundStyle(.secondary) }
+                }
+                .accessibilityHint(MemoryCopy.summariseDetail)
+                .harnessControl(id: "memory.summariseEvery") { cycleSummariseEvery() }
                 if timeline.writeErrors > 0 {
                     Text("\(timeline.writeErrors) \(timeline.writeErrors == 1 ? "turn" : "turns") could not be saved.")
                         .font(.footnote).foregroundStyle(.red).accessibilityIdentifier("memory.writeErrors")

@@ -291,6 +291,7 @@ turns:   the newest whole exchanges that fit H; the newest user message may carr
     rewrite chain that drifts.
   - **Spans that exceed `c`** are cut at note boundaries into consecutive parts, each written once as its own summary
     of that level. The memory block and search treat them like any other span.
+  - A span whose only input is a single note is not summarised: that note stands for the span.
   - Facts are carried by code, never through the model. A rejected summary is retried at a later break.
   - Days and periods that ended while the app was closed are caught up in the breaks after the next launch, oldest
     first.
@@ -988,7 +989,7 @@ correction in section 7.
   writer can take (the cells of the local second place, the remote window), counted with the writing model's tokenizer; a chunk that no longer fits
   with them is retried as single exchanges, as after a rejection, so a note is always written. A rule that does not fit, and every rule after it, is
   left out of that request and shown as the always-rules are (`memoryRulesLeftOut` in `rules_state`, "Not in use" in the Rules tab). The bound and
-  the checks of 4.3 use the source alone, never the rules.
+  the checks of 4.3 use the source alone, never the rules. The day and period summary jobs build their request the same way (`NoteWriting.build`), the rules sized beside the smallest source a summary can fall back to: one note (a part is never fewer than one, 4.3); a source that does not fit the first writer with them gives way to the notes, then to fewer notes.
 - **Both paths.** Always-rules and topic rules are part of the prompt on the local and the remote path. The note and summary
   requests carry the memory-writing rules on both. When a remote LLM is configured, rule text is sent to that server, and
   `docs/privacy-policy.html` says so (checked in R01, as the recall line is in T03).

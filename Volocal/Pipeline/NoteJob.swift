@@ -108,7 +108,8 @@ final class NoteJob: IdleJob {
         var sourceTokens: Int
     }
 
-    private func size(for writer: NoteWriter) async -> NoteChunkSize {
+    /// `c` of a writer's model (4.3), read from the store on first use. The roll-up jobs (T05) size their input with the same value.
+    func size(for writer: NoteWriter) async -> NoteChunkSize {
         guard let id = writer.modelID else { return NoteChunkSize(learned: nil, calibrated: writer.calibratedChunk) }
         if let s = sizes[id] { return s }
         let learned = await store.metaValue(NoteChunkSize.key(model: id)).flatMap(Int.init)
@@ -164,39 +165,23 @@ final class NoteJob: IdleJob {
             // chunk that does not fit the first writer with them is retried as single exchanges, as after a rejection.
             let all = rules()
             let single = CompactionJob.source(of: [plan.chunk[0]])
-            func build(for w: NoteWriter, source: String, tokens: Int) async -> (NoteRequest, Int) {
-                let used = CompactionJob.fittingRules(all, source: single, capacity: await w.promptCapacity(), count: count)
-                return (CompactionJob.request(source: source, sourceTokens: tokens, rules: Array(all.prefix(used))), used)
-            }
             if plan.chunk.count > 1, let cap = await first.promptCapacity() {
-                let r = await build(for: first, source: plan.source, tokens: plan.sourceTokens).0
+                let r = await NoteWriting.build(for: first, source: plan.source, sourceTokens: plan.sourceTokens, unit: single, rules: all, count: count).0
                 if count(r.system) + count(r.user) + r.maxTokens >= cap { override = (plan.chunk[0].firstSeq, 1); continue }
             }
             let t0 = IdleWork.clock()
-            var output: NoteOutput?
-            var by: NoteWriter?
-            for w in ws {
-                let (request, used) = await build(for: w, source: plan.source, tokens: plan.sourceTokens)
-                lastSystem = request.system; rulesUsed = used; onRulesUsed(used)
-                switch await w.write(request, stop: stop) {
-                case .written(let o): output = o; by = w
-                case .stopped: return worked
-                case .unavailable(let why): logger.info("[notes] \(w.route) unavailable: \(why)")
-                case .failed(let why): failures += 1; logger.warning("[notes] \(w.route) failed: \(why)")
-                }
-                if output != nil { break }
-            }
-            guard let output, let by else { return worked }   // every writer refused: the next break tries again
+            let attempt = await NoteWriting.attempt(ws, stop: stop, build: { await NoteWriting.build(for: $0, source: plan.source, sourceTokens: plan.sourceTokens, unit: single, rules: all, count: count) },
+                                                    sent: { [self] r, used in lastSystem = r.system; rulesUsed = used; onRulesUsed(used) })
+            failures += attempt.failures
+            guard case .written(let output, let by) = attempt.result else { return worked }   // stopped, or every writer refused: the next break tries again
             let seconds = IdleWork.clock() - t0
             let chunk = plan.chunk
             var record: [String: Any] = ["exchanges": chunk.count, "sourceTokens": plan.sourceTokens, "seconds": seconds, "route": by.route,
                                          "first": chunk[0].firstSeq, "last": chunk[chunk.count - 1].lastSeq, "cut": !output.finished]
-            let verdict = CompactionJob.parse(output.text, finished: output.finished)
             var rejection: CompactionJob.Rejection?
-            switch verdict {
+            switch CompactionJob.verdict(output, source: plan.source, sourceTokens: plan.sourceTokens, count: count) {
             case .failure(let r): rejection = r
             case .success(let parsed):
-                rejection = CompactionJob.check(parsed, source: plan.source, sourceTokens: plan.sourceTokens, count: count)
                 if rejection == nil {
                     let made = CompactionJob.entry(from: parsed, exchanges: chunk, model: by.modelID)
                     do {
@@ -254,5 +239,47 @@ final class NoteJob: IdleJob {
     var json: [String: Any] {
         ["accepted": accepted, "rejections": rejections, "failures": failures, "facts": factsSaved,
          "c": sizes.mapValues { $0.limit ?? NSNull() as Any }, "jobs": jobs, "lastSystem": lastSystem ?? NSNull(), "rulesUsed": rulesUsed ?? NSNull()]
+    }
+}
+
+/// Hands a request to the writers in order and returns the first answer (4.3: the model that answers writes, the local model when a request
+/// fails). The note job and the roll-up jobs write through it.
+@MainActor
+enum NoteWriting {
+    enum Result {
+        case written(NoteOutput, NoteWriter)
+        /// A stop request ended the job.
+        case stopped
+        /// Every writer was unavailable or failed.
+        case refused
+    }
+    struct Attempt {
+        var result: Result
+        /// Writers that failed (not merely unavailable).
+        var failures: Int
+    }
+
+    /// The request one writer gets, and how many of the memory-writing `rules` it carries (4.13): the first, whole, in list order, that fit beside
+    /// `unit`, the smallest source the job can fall back to (a single exchange for the note job, a single note for a roll-up), in what that writer
+    /// can take, counted with the writing model's tokenizer. THE rule selection of every job that writes a memory entry.
+    static func build(for w: NoteWriter, source: String, sourceTokens: Int, unit: String, rules: [String], count: (String) -> Int) async -> (NoteRequest, Int) {
+        let used = CompactionJob.fittingRules(rules, source: unit, capacity: await w.promptCapacity(), count: count)
+        return (CompactionJob.request(source: source, sourceTokens: sourceTokens, rules: Array(rules.prefix(used))), used)
+    }
+
+    /// Tries the writers in order with the request each is given; `sent` sees every request before it is written.
+    static func attempt(_ writers: [NoteWriter], stop: IdleStop, build: (NoteWriter) async -> (NoteRequest, Int), sent: (NoteRequest, Int) -> Void = { _, _ in }) async -> Attempt {
+        var failures = 0
+        for w in writers {
+            let (request, used) = await build(w)
+            sent(request, used)
+            switch await w.write(request, stop: stop) {
+            case .written(let o): return Attempt(result: .written(o, w), failures: failures)
+            case .stopped: return Attempt(result: .stopped, failures: failures)
+            case .unavailable(let why): logger.info("[notes] \(w.route) unavailable: \(why)")
+            case .failed(let why): failures += 1; logger.warning("[notes] \(w.route) failed: \(why)")
+            }
+        }
+        return Attempt(result: .refused, failures: failures)
     }
 }

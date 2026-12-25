@@ -52,9 +52,11 @@ enum HarnessCommandsTimeline {
             return ["rows": rows.map(rowJSON), "count": rows.count] as [String: Any]
         }
 
-        // timeline_seed {turns: [{role: user|assistant, text, daysAgo?|ts?, raw?, interrupted?, vector?: [Float]}], vectorModel?, randomVectorDim?, reset?: Bool}:
-        // writes dated rows (and their vectors) as past conversation. Ends with Reset chat unless reset=false, so the
-        // rows are outside the live window.
+        // timeline_seed {turns: [{role: user|assistant, text, daysAgo?|ts?, raw?, route?, interrupted?, vector?: [Float]}], notes?: [{from, to, text}],
+        // facts?: [{text, turn}], vectorModel?, randomVectorDim?, reset?: Bool}:
+        // writes dated rows (and their vectors) as past conversation. `notes` are level 1 entries over the seeded rows `from...to` (indices into
+        // `turns`, both included), `facts` lines about the seeded row `turn`; with randomVectorDim their vectors are seeded too. Ends with Reset
+        // chat unless reset=false, so the rows are outside the live window.
         h.register("timeline_seed") { args in
             guard rec.isOpen else { throw HarnessError("the timeline is not open") }
             guard let list = args["turns"] as? [[String: Any]] else { throw HarnessError("timeline_seed needs turns: [{role, text}]") }
@@ -62,6 +64,7 @@ enum HarnessCommandsTimeline {
             let randomDim = Int((args["randomVectorDim"] as? Double) ?? 0)
             var vectors: [(Int64, Date, [Float])] = []
             var first: Int64?, last: Int64?
+            var seeded: [(seq: Int64, ts: Date)] = []
             for t in list {
                 guard let text = t["text"] as? String, let role = t["role"] as? String, role == "user" || role == "assistant" else {
                     throw HarnessError("each turn needs role: user|assistant and text")
@@ -70,8 +73,9 @@ enum HarnessCommandsTimeline {
                 if let v = t["ts"] as? Double { ts = Date(timeIntervalSince1970: v) }
                 if let v = t["daysAgo"] as? Double { ts = Date().addingTimeInterval(-v * 86_400) }
                 let row = role == "user" ? rec.recordUser(text, at: ts)
-                    : rec.recordAssistant(text, raw: t["raw"] as? String, meta: TurnMeta(interrupted: (t["interrupted"] as? Bool) == true ? true : nil), at: ts)
+                    : rec.recordAssistant(text, raw: t["raw"] as? String, meta: TurnMeta(route: t["route"] as? String, interrupted: (t["interrupted"] as? Bool) == true ? true : nil), at: ts)
                 guard let row else { throw HarnessError("saving is off") }
+                seeded.append((row.seq, ts))
                 first = first ?? row.seq
                 last = row.seq
                 if let v = t["vector"] as? [Double] {
@@ -90,9 +94,35 @@ enum HarnessCommandsTimeline {
                     for (seq, ts, v) in batch { try store.putVector(kind: "turn", ref: String(seq), model: model, vector: v, ts: ts, seq: seq) }
                 }
             }
+            var notes = 0, facts = 0
+            for n in (args["notes"] as? [[String: Any]]) ?? [] {
+                guard let a = (n["from"] as? Double).map(Int.init), let b = (n["to"] as? Double).map(Int.init), let text = n["text"] as? String,
+                      seeded.indices.contains(a), seeded.indices.contains(b), a <= b else { throw HarnessError("each note needs from <= to (seeded row indices) and text") }
+                let entry = MemoryEntry(id: UUID(), level: .note, startTs: seeded[a].ts, endTs: seeded[b].ts, firstSeq: seeded[a].seq, lastSeq: seeded[b].seq,
+                                        text: text, model: "seed", sourceLevel: 0)
+                if try await rec.store.putEntry(entry) { notes += 1 }
+            }
+            var factLines: [(text: String, sourceSeq: Int64, ts: Date)] = []
+            for f in (args["facts"] as? [[String: Any]]) ?? [] {
+                guard let text = f["text"] as? String, let i = (f["turn"] as? Double).map(Int.init), seeded.indices.contains(i) else { throw HarnessError("each fact needs text and turn (a seeded row index)") }
+                factLines.append((text, seeded[i].seq, seeded[i].ts))
+            }
+            if !factLines.isEmpty { facts = try await rec.store.putFacts(factLines).count }
+            if randomDim > 0, notes + facts > 0 {
+                let missing = try await rec.store.entriesWithoutVector(model: model, limit: Int.max)
+                try await rec.store.transaction { store in
+                    for e in missing {
+                        var v = (0..<randomDim).map { _ in Float.random(in: -1...1) }
+                        let norm = v.reduce(0) { $0 + $1 * $1 }.squareRoot()
+                        if norm > 0 { v = v.map { $0 / norm } }
+                        try store.putEntryVector(e, model: model, vector: v)
+                    }
+                }
+            }
+            await pipeline.memoryContext.refresh()
             if (args["reset"] as? Bool) != false { pipeline.resetChat() }
             await rec.refreshStats()
-            return ["ok": true, "rows": list.count, "vectors": vectors.count, "firstSeq": first ?? 0, "lastSeq": last ?? 0] as [String: Any]
+            return ["ok": true, "rows": list.count, "vectors": vectors.count, "notes": notes, "facts": facts, "firstSeq": first ?? 0, "lastSeq": last ?? 0] as [String: Any]
         }
 
         // timeline_erase: Erase memory without the Settings control.

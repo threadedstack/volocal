@@ -7,7 +7,7 @@
 # turn's prompt. Evidence -> docs/ai/evidence/R01c/.
 # Usage: validation/r01-memory.sh <model key>   (scripts/c01-model.py --list): the model that writes the note on the local path. The remote path (validation/r01-memory-remote.sh) takes none.
 # per-model: python3 scripts/c01-model.py --list
-# When T05's day and period summary jobs exist they are asserted here too (see the end of this script).
+# The day and the period summary prompts carry the rule too (they use the same request builder and writer as the note job).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 PATHKIND="${R01C_PATH:-local}"
@@ -142,10 +142,35 @@ ck "$EV/${PFX}31-ms.json" 'any("green" in x["text"].lower() for x in r["noteText
 
 # 4. The rule is deleted in the tab.
 c 40-on rules_state '{"op":"enable","target":1}'
+# 4. The rule, on, is in the prompt of a day summary and of a period summary: three exchanges with their notes are seeded into a day long past (so its
+# day and its two-week period are over), and the scheduled summaries are written from them by the writing model of this path.
+python3 -I - "$ROUTE" > "$ROOT/build/r01c-seed.json" <<'PY'
+import json,sys,time
+from datetime import datetime, timedelta
+route=sys.argv[1]
+mid=time.mktime((datetime.now().replace(hour=0,minute=0,second=0,microsecond=0)-timedelta(days=30)).timetuple())
+ex=[("Today I spent 25 minutes walking with Mira.","That sounds like a good use of 25 minutes with Mira.","The user spent 25 minutes walking with Mira."),
+    ("Then I baked bread for 40 minutes.","Baking bread for 40 minutes sounds lovely.","The user baked bread for 40 minutes."),
+    ("Later I read about volcanoes for 15 minutes.","Reading about volcanoes for 15 minutes is a fine way to end the day.","The user read about volcanoes for 15 minutes.")]
+turns,notes=[],[]
+for j,(u,r,n) in enumerate(ex):
+    a=len(turns); ts=mid+36000+j*600
+    turns+= [{"role":"user","text":u,"ts":ts},{"role":"assistant","text":r,"ts":ts+30,"route":route}]
+    notes.append({"from":a,"to":a+1,"text":n})
+print(json.dumps({"turns":turns,"notes":notes,"facts":[],"reset":True}))
+PY
+c 41-erase timeline_erase '{}'
+c 41-seed timeline_seed "$(cat "$ROOT/build/r01c-seed.json")" 120
+rm -f "$ROOT/build/r01c-seed.json"
+for _ in $(seq 1 20); do
+  c 41-ru rollup_state '{"poke":true}'
+  scripts/device.sh cmd bg_wait '{"for":"idle","timeout":10}' 30 >/dev/null 2>&1
+  [ "$(j 41-ru 'r["nothingDue"] and r["accepted"]>=2')" = true ] && break
+done
+ck "$EV/${PFX}41-ru.json" 'any(x["level"]==2 and x.get("accepted") for x in r["jobs"]) and any(x["level"]==3 and x.get("accepted") for x in r["jobs"])' "a day summary and a period summary were written by the $ROUTE model and passed the checks"
+ck "$EV/${PFX}41-ru.json" 'all(x["system"].endswith("'"$RULE"'") and "The user has set these rules" in x["system"] and x["rulesUsed"]==1 and x["route"]=="'"$ROUTE"'" for x in r["jobs"])' "the rule text is in the prompt of every day and period summary job, after the fixed prompt"
 c 40-edit ui_action "{\"id\":\"rule.edit.$(python3 -I -c 'import json;d=json.load(open("'"$EV/${PFX}40-on.json"'"));print(d.get("result",d)["rules"][0]["id"])')\"}"
 c 40-delete ui_action '{"id":"rule.delete"}'
 c 40-state rules_state '{}'
 ck "$EV/${PFX}40-state.json" 'r["count"]==0 and r["memoryRules"]==[]' "deleting it in the tab leaves no memory-writing rule"
-# T05 (when its day and period summary jobs are in this tree): the same rule, on, is in the prompt of a day job and of a period job.
-# Asserted through `memory_state` -> `summaryJobs[].system` (CompactionJob.request is the one place that composes every such prompt).
 echo "R01c-$PATHKIND $([ $fail = 0 ] && echo PASS || echo FAIL)"; exit $fail
