@@ -1,6 +1,13 @@
 {
- "_comment": "Frozen by `scripts/c01-model.py --freeze`: check names (c01@<key>) and their parts. Re-freeze only on purpose; the estimates are those at freeze time, LIMIT_S 553.",
+ "pairs": {
+  "lfm2.5-2.6b-q4_k_m+turnsa": "lfm2.5-2.6b-q4_k_m+turnsb"
+ },
+ "_comment": "Pairs are ordered: the first leaves the model loaded for the second, and runs right before it. Frozen by `scripts/c01-model.py --freeze`: check names (c01@<key>) and their parts. Re-freeze only on purpose; the estimates are those at freeze time, LIMIT_S 553.",
  "keys": {
+  "0-install": {
+   "parts": "install",
+   "estimateS": 100
+  },
   "qwen3.5-2b-q4_k_s": {
    "parts": "mech",
    "estimateS": 215

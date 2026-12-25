@@ -17,10 +17,9 @@
 #             left (failing loudly otherwise), then runs the measured turns. The cold whole-window read time is the sum of the two measured parts.
 #   override  (default model only) the same turns at one user-override size.
 # Usage: validation/c01.sh <key>   (keys: scripts/c01-model.py --list; validate-changed runs one check per key). `<model>+<parts>` runs those parts.
-# The app is installed only when what is on the phone differs from what was just built: the identity is a SHA-256 over the whole .app
-# (every regular file, sorted by path, each with its own hash). The install is `install` + `launch` (not `deploy`, whose own per-worktree
-# stamp can skip the install); the identity is read again and a difference FAILs. Models are put on the phone by scripts/c01-prepare.sh,
-# outside these checks.
+# The build is installed once per batch by the first key, `0-install` (build, `install` + `launch`, whole-.app identity read back and recorded);
+# every other key installs nothing and fails with "run c01@0-install first" unless the phone still runs that build. Models are put on the phone by
+# scripts/c01-prepare.sh, outside these checks.
 # per-model: python3 scripts/c01-model.py --list
 # covers: Volocal/LLM/ContextProbe.swift Volocal/LLM/LlamaContext.swift Volocal/LLM/ContextInitParams.swift Volocal/LLM/ContextSizing.swift Volocal/LLM/LocalLlamaProvider.swift
 # covers: Volocal/Vision/VisionContext.swift Volocal/Pipeline/VoicePipeline.swift
@@ -39,7 +38,6 @@ export CONFIG="${CONFIG:-Perf}"
 fail=0
 . scripts/c01-lib.sh
 c01_resolve "${1:-}"
-PART="${C01_PART:-$PART}"   # a diagnostic run may force the parts (e.g. the staged single, then ctxb+uni, on the default model)
 TAG="${PART//+/-}"
 # `full` is `single` + `ctxb` + `uni`: the engine baselines on one sequence, with a second context, and on the unified buffer with the stop trials.
 # Split over invocations (a model whose window read is long), the full-depth state is staged through the app container: `single` writes it
@@ -86,7 +84,7 @@ PY
   # The staged state file: removed by the last part that uses it (`uni`) and on any failure of a part that wrote or read it.
   if { has single || has ctxb || has uni; } && { [ $rc != 0 ] || has uni; }; then $D cmd ctx_state_delete '{}' > "$EV/$KEY-restore-state-file.json" 2>&1; fi
   # `turnsa` leaves the model loaded for `turnsb` only when it succeeded; a failed or abandoned `turnsa` puts the user's model selection back.
-  if has turnsa && [ $rc = 0 ]; then echo "left loaded for turnsb: the default model is not selected again"; exit $rc; fi
+  if has turnsa && [ $rc = 0 ]; then touch "$ROOT/build/c01-turnsa-pending"; echo "left loaded for turnsb (the next invocation restores the selection if it is not turnsb)"; exit $rc; fi
   if ! verify 0; then
     $D cmd select_model "{\"id\":\"$DEF\",\"force\":true}" 300 > "$EV/$KEY-restore-select.json" 2>&1
     verify 1 || rc=1
@@ -95,20 +93,33 @@ PY
 }
 trap restore EXIT
 
-# The app is installed only when what is on the phone differs from what was just built.
-$D build > "$EV/$BASEKEY-build.log" 2>&1 || { echo "FAIL build"; exit 1; }
-APP="$ROOT/build/DerivedData/Build/Products/$CONFIG-iphoneos/Volocal.app"
-LOCAL="$(cd "$APP" && find . -type f | LC_ALL=C sort | while IFS= read -r f; do printf '%s %s\n' "$f" "$(shasum -a 256 < "$f" | cut -d' ' -f1)"; done | shasum -a 256 | cut -d' ' -f1)"
+# The build is installed once per batch, by `0-install` (the first key). It builds, installs (`install` + `launch`, not `deploy`, whose own
+# per-worktree stamp can skip an install), reads the installed build's identity back (a SHA-256 over every regular file of the .app, sorted by
+# path) and records it with this lane's fingerprint. Every other key installs nothing: it fails unless the phone still runs that build.
+IDENT="$ROOT/build/c01-installed.identity"
 phone_identity() { $D cmd build_identity 2>/dev/null | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(d.get('result',d)['sha256'])" 2>/dev/null; }
-PHONE=""; $D ensure >/dev/null 2>&1 && PHONE="$(phone_identity)"
-if [ -n "$PHONE" ] && [ "$PHONE" = "$LOCAL" ]; then echo "install skipped: the phone runs the build just made ($CONFIG)"
-else
-  $D install > "$EV/$BASEKEY-install.log" 2>&1 || { echo "FAIL install"; exit 1; }
-  $D launch >> "$EV/$BASEKEY-install.log" 2>&1 || { echo "FAIL launch"; exit 1; }
-  $D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
-  PHONE="$(phone_identity)"
-  [ "$PHONE" = "$LOCAL" ] || { echo "FAIL the installed build is not the one just built: built $LOCAL, on the phone ${PHONE:-unreadable}"; exit 1; }
+if [ "$PART" = install ]; then
+  trap - EXIT
+  $D build > "$EV/0-install-build.log" 2>&1 || { echo "FAIL build"; exit 1; }
+  APP="$ROOT/build/DerivedData/Build/Products/$CONFIG-iphoneos/Volocal.app"
+  LOCAL="$(cd "$APP" && find . -type f | LC_ALL=C sort | while IFS= read -r f; do printf '%s %s\n' "$f" "$(shasum -a 256 < "$f" | cut -d' ' -f1)"; done | shasum -a 256 | cut -d' ' -f1)"
+  PHONE=""; $D ensure >/dev/null 2>&1 && PHONE="$(phone_identity)"
+  if [ -n "$PHONE" ] && [ "$PHONE" = "$LOCAL" ]; then echo "install skipped: the phone runs the build just made ($CONFIG)"
+  else
+    $D install > "$EV/0-install.log" 2>&1 || { echo "FAIL install"; exit 1; }
+    $D launch >> "$EV/0-install.log" 2>&1 || { echo "FAIL launch"; exit 1; }
+    $D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
+    PHONE="$(phone_identity)"
+    [ "$PHONE" = "$LOCAL" ] || { echo "FAIL the installed build is not the one just built: built $LOCAL, on the phone ${PHONE:-unreadable}"; exit 1; }
+  fi
+  printf '%s %s\n' "$LOCAL" "$(scripts/review.sh fingerprint)" > "$IDENT"
+  echo "PASS the phone runs this lane's build ($CONFIG, identity ${LOCAL:0:12})"
+  exit 0
 fi
+$D ensure >/dev/null 2>&1
+PHONE="$(phone_identity)"
+read -r WANT WANTFP < "$IDENT" 2>/dev/null || WANT=""
+[ -n "$WANT" ] && [ "$PHONE" = "$WANT" ] && [ "$(scripts/review.sh fingerprint)" = "$WANTFP" ] || { echo "FAIL the phone does not run this lane's current build: run c01@0-install first (phone ${PHONE:0:12}, installed by 0-install ${WANT:0:12})"; exit 1; }
 $D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
 c01_require_installed
 $D cmd get_settings > "$EV/$KEY-settings0.json" 2>&1
@@ -124,6 +135,15 @@ print("MODE0=%s SAVING0=%s CTX0=%s CAM0=%s SAVED=1" % (mode, "true" if saving el
 PY
 )" || { echo "FAIL cannot read the settings to put back (get_settings / timeline_saving): nothing was changed"; exit 1; }
 eval "$PARSED"
+# The staged state file is removed by every invocation that neither reads it (ctxb, uni) nor is `single`, which writes a new one:
+# a `single` that passed and was never followed by `ctxb` or `uni` leaves nothing behind for the next key.
+if has single || { ! has ctxb && ! has uni; }; then $D cmd ctx_state_delete '{}' > "$EV/$KEY-prologue-state-file.json" 2>&1; fi
+# A `turnsa` that passed leaves its model loaded for `turnsb` (the ordered pair in scripts/c01-keys.json). Any other invocation that finds that
+# pending first puts the user's model selection back.
+PENDING="$ROOT/build/c01-turnsa-pending"
+if [ -f "$PENDING" ] && ! has turnsb; then
+  $D cmd select_model "{\"id\":\"$DEF\",\"force\":true}" 300 > "$EV/$KEY-prologue-select.json" 2>&1 && rm -f "$PENDING"
+fi
 $D cmd set_setting '{"key":"llm.mode","value":"localOnly"}' >/dev/null
 $D cmd mic_isolate '{"on":true}' >/dev/null
 # The camera stays as the user has it (default: on request, the projector resident). C01_CAMERA_OFF=1 runs the turns with it off as an extra variant
@@ -184,6 +204,7 @@ if has turnsa; then
   $D cmd ctx_matrix "{\"part\":\"turns\",\"phase\":\"a\",\"audios\":$AUD,\"limitS\":$TURN_LIMIT}" $((TURN_LIMIT+20)) > "$EV/$KEY-turns.json" 2>&1 || { echo "FAIL ctx_matrix turns phase a: $(head -c 300 "$EV/$KEY-turns.json")"; exit 1; }
 fi
 if has turnsb; then
+  rm -f "$ROOT/build/c01-turnsa-pending"   # consumed: turnsb is the pair's second half
   # `turnsa` must have just run: what it left is read from its evidence and verified against the app before anything is measured.
   AEV="$EV/$BASEKEY+turnsa-turns.json"
   [ -s "$AEV" ] || { echo "FAIL turnsb needs turnsa to have run first: $AEV is missing"; exit 1; }
@@ -241,10 +262,10 @@ else
   ck "$M" 'r["vision"]["status"]=="notApplicable"' "the catalog gives this model no projector: vision not applicable"
 fi
 fi
-# The spread bound: a window read's band speeds differ by the depth effect, measured 243 tok/s (first 3,104 tokens) against 113 tok/s (the next
-# 25,608) on qwen3.5-2b, a ratio of 2.2 (docs/ai/evidence/C01/qwen3.5-2b-q4_k_s+full-baseline.json); twice that, rounded up, is the bound: 5. The
-# artifact this guards against read 300x apart (a decode timed before its GPU work ended).
-SPREAD=5
+# The spread bound: a window read's band speeds differ by the depth effect; the recorded ratios of fast to slow band (scripts/c01-times.json,
+# `bandRatios`: 243 against 113 tok/s on qwen3.5-2b, 2.2), widened by the largest run-to-run spread of repeated runs and rounded up, is the bound (`c01-model.py --spread-bound`). The artifact it guards against read 300x apart
+# (a decode timed before its GPU work ended).
+SPREAD="$(python3 -I scripts/c01-model.py --spread-bound)"
 if has single; then
 echo "== engine baselines, one sequence ($BASEKEY, automatic size)"
 ck "$B" '(lambda big: len(big)>=1 and r["engine"]["trigger"]["depth"]>0 and min(b["tokensPerSecond"] for b in big)<=r["engine"]["readTokensPerSecondFull"]<=max(b["tokensPerSecond"] for b in big) and max(b["tokensPerSecond"] for b in big)<='"$SPREAD"'*min(b["tokensPerSecond"] for b in big) and abs(sum(b["tokens"] for b in big)/(sum(b["ms"] for b in big)/1000)-r["engine"]["readTokensPerSecondFull"])<1)([b for b in r["engine"]["fill"]["bands"] if b["tokens"]>=r["engine"]["single"]["chunk"]])' "reading speed with the window full is tokens over time across the bands of at least one chunk, inside the spread of those bands (no band more than ${SPREAD}x another)"

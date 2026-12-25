@@ -17,6 +17,7 @@ LEDGER="$ROOT/build/c01-downloaded.txt"; mkdir -p "$ROOT/build"; touch "$LEDGER"
 GB=1073741824
 cmdj() { $D cmd "$@" 2>/dev/null | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(json.dumps(d.get('result',d)))"; }
 status() {
+  echo "staged state file: $(cmdj ctx_state_info '{}' | python3 -I -c "import json,sys;d=json.load(sys.stdin);print('%.1f MB (%s)' % (d['mb'], d['identity']) if d['exists'] else 'none')")"
   python3 -I - "$(cmdj ctx_models '{}')" "$(cmdj disk_free '{}')" "$LEDGER" <<'PY'
 import json,sys
 models=json.loads(sys.argv[1])["models"]; disk=json.loads(sys.argv[2]); led=open(sys.argv[3]).read().split()

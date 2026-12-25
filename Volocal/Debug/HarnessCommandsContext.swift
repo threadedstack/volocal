@@ -29,7 +29,16 @@ enum HarnessCommandsContext {
             let url = HarnessCommandsDownload.documents.appendingPathComponent(name)
             let existed = FileManager.default.fileExists(atPath: url.path)
             try? FileManager.default.removeItem(at: url)
+            try? FileManager.default.removeItem(at: identityURL(url))
             return ["file": name, "existed": existed, "exists": FileManager.default.fileExists(atPath: url.path)] as [String: Any]
+        }
+        // The staged state file: its size and what it was written for (nothing when there is none).
+        Harness.shared.register("ctx_state_info") { args in
+            let name = (args["file"] as? String) ?? "harness/c01-state.bin"
+            let url = HarnessCommandsDownload.documents.appendingPathComponent(name)
+            let bytes = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int) ?? nil
+            let id = (try? Data(contentsOf: identityURL(url))).flatMap { try? JSONSerialization.jsonObject(with: $0) }
+            return ["file": name, "exists": bytes != nil, "bytes": bytes ?? 0, "mb": MemoryBudget.mb(UInt64(bytes ?? 0)), "identity": id ?? NSNull()] as [String: Any]
         }
         Harness.shared.register("ctx_models") { _ in ["models": installedModels()] }
         // The identity of the installed build: SHA-256 over every regular file of the .app (paths sorted, each with its own hash), the
@@ -589,7 +598,7 @@ enum HarnessCommandsContext {
                 // The full automatic size: reading speed with the window full, footprint at the trigger, the four checkpoint kinds.
                 let phaseB = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<([String: Any], [UInt8]?)> in
                     let (pm, seg) = box.value
-                    return UncheckedBox(try runFullSingle(pm, seg: seg, nCtx: nCtx, system: sysTokens, reply: reply, gen: gen, allowance: allowance, withCtxB: ctxb, stateFile: stagedOut))
+                    return UncheckedBox(try runFullSingle(pm, seg: seg, nCtx: nCtx, system: sysTokens, reply: reply, gen: gen, allowance: allowance, withCtxB: ctxb, stateFile: stagedOut, modelFile: (path as NSString).lastPathComponent))
                 }.value
                 out.merge(phaseB.value.0) { $1 }
                 saved = UncheckedBox(phaseB.value.1)
@@ -598,7 +607,7 @@ enum HarnessCommandsContext {
                 guard let stateFile, expectDepth > 0, expectBuild > 0 else { throw HarnessError("the second-context part needs the staged state and the single part's depth and build") }
                 let r = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<[String: Any]> in
                     let (pm, seg) = box.value
-                    return UncheckedBox(try runCtxBOnly(pm, seg: seg, nCtx: nCtx, depth: expectDepth, build: expectBuild, gen: gen, stateFile: stateFile))
+                    return UncheckedBox(try runCtxBOnly(pm, seg: seg, nCtx: nCtx, depth: expectDepth, build: expectBuild, gen: gen, stateFile: stateFile, modelFile: (path as NSString).lastPathComponent))
                 }.value
                 out.merge(r.value) { $1 }
             }
@@ -624,7 +633,7 @@ enum HarnessCommandsContext {
             defer { injection.cancel() }
             let phaseC = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<[String: Any]> in
                 let (pm, seg) = box.value
-                return UncheckedBox(try runFullUnified(pm, seg: seg, nCtx: nCtx, depth: depth, build: B, gen: gen, withSTT: audio != nil, saved: saved.value, system: sysTokens, reply: reply, stateFile: stagedIn))
+                return UncheckedBox(try runFullUnified(pm, seg: seg, nCtx: nCtx, depth: depth, build: B, gen: gen, withSTT: audio != nil, saved: saved.value, system: sysTokens, reply: reply, stateFile: stagedIn, modelFile: (path as NSString).lastPathComponent))
             }.value
             sttRequest.set()
             var inj = await injection.value
@@ -672,7 +681,7 @@ enum HarnessCommandsContext {
 
     /// The single-sequence context at the automatic size, filled to the trigger of 4.4: reading speed by depth, footprint, the sizes
     /// of the four checkpoint kinds (sizes only, no buffer), a turn at the full window, a second context building beside it.
-    nonisolated static func runFullSingle(_ pm: ProbeModel, seg: Segments, nCtx: Int, system: Int, reply: Int, gen: Int, allowance: UInt64, withCtxB: Bool = true, stateFile: URL? = nil) throws -> ([String: Any], [UInt8]?) {
+    nonisolated static func runFullSingle(_ pm: ProbeModel, seg: Segments, nCtx: Int, system: Int, reply: Int, gen: Int, allowance: UInt64, withCtxB: Bool = true, stateFile: URL? = nil, modelFile: String = "") throws -> ([String: Any], [UInt8]?) {
         var o: [String: Any] = [:]
         var kept: [UInt8]?
         let fp0 = MemoryBudget.footprint()
@@ -749,7 +758,9 @@ enum HarnessCommandsContext {
             guard let buf = kept else { throw HarnessError("the full-depth state did not fit beside the context (see checkpointsAtFull): it cannot be staged") }
             try FileManager.default.createDirectory(at: stateFile.deletingLastPathComponent(), withIntermediateDirectories: true)
             let t0 = DispatchTime.now().uptimeNanoseconds
+            try? FileManager.default.removeItem(at: identityURL(stateFile))
             try Data(buf).write(to: stateFile, options: .atomic)
+            try JSONSerialization.data(withJSONObject: ["modelFile": modelFile, "nCtx": nCtx, "depth": plan.depth, "build": plan.buildTokens, "bytes": buf.count] as [String: Any]).write(to: identityURL(stateFile), options: .atomic)
             o["stagedState"] = ["mb": MemoryBudget.mb(UInt64(buf.count)), "writeMs": rounded(ms(t0)), "depth": plan.depth, "buildTokens": plan.buildTokens, "file": stateFile.lastPathComponent]
             kept = nil
         }
@@ -768,15 +779,33 @@ enum HarnessCommandsContext {
         return (o, kept)
     }
 
+    /// `c01-state.json` beside the staged state: what the state was written for.
+    nonisolated static func identityURL(_ stateFile: URL) -> URL { stateFile.deletingLastPathComponent().appendingPathComponent("c01-state.json") }
+
+    /// A reader of the staged state asserts all five facts of its identity before the state is restored, and throws otherwise.
+    nonisolated static func verifyStagedState(_ stateFile: URL, modelFile: String, nCtx: Int, depth: Int, build: Int, bytes: Int) throws {
+        guard let raw = try? Data(contentsOf: identityURL(stateFile)), let id = (try? JSONSerialization.jsonObject(with: raw)) as? [String: Any] else {
+            throw HarnessError("the staged state has no identity file (c01-state.json): it was not written by the single part")
+        }
+        var wrong: [String] = []
+        if (id["modelFile"] as? String) != modelFile { wrong.append("model \(id["modelFile"] ?? "?") != \(modelFile)") }
+        if (id["nCtx"] as? Int) != nCtx { wrong.append("n_ctx \(id["nCtx"] ?? "?") != \(nCtx)") }
+        if (id["depth"] as? Int) != depth { wrong.append("depth \(id["depth"] ?? "?") != \(depth)") }
+        if (id["build"] as? Int) != build { wrong.append("build \(id["build"] ?? "?") != \(build)") }
+        if (id["bytes"] as? Int) != bytes { wrong.append("bytes \(id["bytes"] ?? "?") != \(bytes)") }
+        guard wrong.isEmpty else { throw HarnessError("the staged state is not this run's: " + wrong.joined(separator: "; ")) }
+    }
+
     /// The staged state restored into a single context at the automatic size, and a second context building beside it: the footprint with
     /// a second context at the full window, in an invocation of its own. `depth` and `build` are the single part's (checked against the state).
-    nonisolated static func runCtxBOnly(_ pm: ProbeModel, seg: Segments, nCtx: Int, depth: Int, build B: Int, gen: Int, stateFile: URL) throws -> [String: Any] {
+    nonisolated static func runCtxBOnly(_ pm: ProbeModel, seg: Segments, nCtx: Int, depth: Int, build B: Int, gen: Int, stateFile: URL, modelFile: String) throws -> [String: Any] {
         var o: [String: Any] = [:]
         let fp0 = MemoryBudget.footprint()
         let c = try pm.makeContext(contextParams(nCtx: nCtx, base: seg.base))
         let t0 = DispatchTime.now().uptimeNanoseconds
         let data = try Data(contentsOf: stateFile, options: .mappedIfSafe)
         let readMs = ms(t0)
+        try verifyStagedState(stateFile, modelFile: modelFile, nCtx: nCtx, depth: depth, build: B, bytes: data.count)
         guard let setMs = c.stateSet([UInt8](data), into: 0), c.seqPosMax(0) == depth - 1 else {
             throw HarnessError("the staged state did not restore to depth \(depth) (position max \(c.seqPosMax(0)))")
         }
@@ -797,7 +826,7 @@ enum HarnessCommandsContext {
 
     /// The unified two-sequence context at the same depth: sequence 0 filled by reading, a build of the trigger's size on sequence 1,
     /// footprint, reply speed, and the stop latency of one prefill chunk alone and with the STT injection running.
-    nonisolated static func runFullUnified(_ pm: ProbeModel, seg: Segments, nCtx: Int, depth depthIn: Int, build BIn: Int, gen: Int, withSTT: Bool, saved: [UInt8]?, system: Int, reply: Int, stateFile: URL? = nil) throws -> [String: Any] {
+    nonisolated static func runFullUnified(_ pm: ProbeModel, seg: Segments, nCtx: Int, depth depthIn: Int, build BIn: Int, gen: Int, withSTT: Bool, saved: [UInt8]?, system: Int, reply: Int, stateFile: URL? = nil, modelFile: String = "") throws -> [String: Any] {
         var o: [String: Any] = [:]
         var depth = depthIn, B = BIn
         let fp0 = MemoryBudget.footprint()
@@ -827,6 +856,7 @@ enum HarnessCommandsContext {
             let t0 = DispatchTime.now().uptimeNanoseconds
             let data = try Data(contentsOf: stateFile, options: .mappedIfSafe)
             o["stateCopyRead"] = ["readMs": rounded(ms(t0)), "mb": MemoryBudget.mb(UInt64(data.count))]
+            try verifyStagedState(stateFile, modelFile: modelFile, nCtx: nCtx, depth: depthIn, build: BIn, bytes: data.count)
             source = [UInt8](data)
         }
         if let source, let setMs = uni.stateSet(source, into: 0) {
