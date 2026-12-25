@@ -126,6 +126,7 @@ final class RuleStore: ObservableObject {
     private func changed() {
         save()
         push()
+        Task { await refreshUse() }
     }
 
     private func push() { llm?.setAlwaysRules(alwaysTexts) }
@@ -139,18 +140,39 @@ final class RuleStore: ObservableObject {
         return ContextBudget.estimate(s, charsPerToken: nil)
     }
 
-    /// Whether `text` fits the free cells of the loaded model now. A rule that is already on is already inside `rul`, so its
-    /// saved size is added back to the free cells before the new size is compared. `systemFits` is whether the system block with the
-    /// rule fits the window at all (before any history); when it does not, the prompt fitter cuts the persona, never the rules.
-    /// nil without a budget to compare to.
-    func fit(text: String, savedID: UUID?) async -> (tokens: Int, free: Int, fits: Bool, systemFits: Bool)? {
+    /// How many of the rules that are on the prompt carries, whole and in list order (the budget's `rulesUsed`), as of the last refresh;
+    /// nil before the first. The rules after those are left out whole because they do not fit the window.
+    @Published private(set) var inUse: Int?
+
+    func refreshUse() async {
+        guard let llm else { return }
+        inUse = (await llm.budgetReport()).budget.rulesUsed
+    }
+
+    /// Whether the rule is in the prompt: false only when a refresh says the window has no room for it.
+    func isInUse(_ id: UUID) -> Bool {
+        guard let r = rule(id: id), r.enabled else { return false }
+        guard let used = inUse else { return true }
+        return rules.filter(\.enabled).firstIndex { $0.id == id }.map { $0 < used } ?? false
+    }
+
+    /// The size of `text` and where it stands against the loaded model now: whether it fits the free cells, and whether it would be in
+    /// the prompt at all (`inPrompt`: every rule before it is in and it fits the room the persona floor, the instruction, the tools and the
+    /// reply leave). A rule that is already on is already inside `rul`, so its saved size is added back first. nil without a budget.
+    func fit(text: String, savedID: UUID?) async -> (tokens: Int, free: Int, fits: Bool, inPrompt: Bool)? {
         guard let llm else { return nil }
         let report = await llm.budgetReport()
         guard report.measured else { return nil }
-        var room = report.budget.free, allowance = report.budget.roomBeforeHistory
-        if let id = savedID, let saved = rule(id: id), saved.enabled { let t = tokens(of: saved.text); room += t; allowance += t }
+        let b = report.budget
+        var room = b.free, allowance = b.roomBeforeHistory
+        let enabled = rules.filter(\.enabled)
+        var position = enabled.count   // a new rule is last
+        if let id = savedID, let saved = rule(id: id), saved.enabled, let p = enabled.firstIndex(where: { $0.id == id }) {
+            position = p
+            if p < b.rulesUsed { let t = tokens(of: saved.text); room += t; allowance += t }
+        }
         let n = tokens(of: text)
-        return (n, room, n <= room, n <= allowance)
+        return (n, room, n <= room, position <= b.rulesUsed && n <= allowance)
     }
 
     // MARK: Persistence
@@ -206,7 +228,7 @@ final class RuleStore: ObservableObject {
     // MARK: State
 
     func stateJSON() -> [String: Any] {
-        ["count": rules.count, "rules": rules.map(\.json), "always": alwaysTexts, "block": RulesBlock.render(alwaysTexts),
+        ["count": rules.count, "rules": rules.map(\.json), "always": alwaysTexts, "inUse": inUse ?? NSNull(), "block": RulesBlock.render(alwaysTexts),
          "recoveredFromCorruption": recoveredFromCorruption, "file": fileURL.lastPathComponent]
     }
 }

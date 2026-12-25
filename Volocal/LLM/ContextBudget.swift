@@ -29,6 +29,9 @@ struct ContextBudget: Equatable, Sendable {
     var history = 0
     /// The tokens of the newest user message (already inside `history`; shown on its own).
     var incoming = 0
+    /// Of the always-rules that are on, how many the prompt carries (the first ones, whole) and how many there are.
+    var rulesUsed = 0
+    var rulesTotal = 0
 
     /// What the terms leave of the window before the history, below zero when they do not fit together (the system block with the
     /// always-rules, the tools, the reply reserve and the template are then more than the window).
@@ -52,7 +55,7 @@ struct ContextBudget: Equatable, Sendable {
 
     var json: [String: Any] {
         ["n": window, "sys": system, "rul": rules, "tools": tools, "mem": memory, "rec": recall, "R": reply, "T": template,
-         "H": historyRoom, "fits": termsFit, "h": history, "u": incoming, "free": free, "line": line]
+         "H": historyRoom, "fits": termsFit, "rulesUsed": rulesUsed, "rulesTotal": rulesTotal, "h": history, "u": incoming, "free": free, "line": line]
     }
 
     // MARK: Message token counts

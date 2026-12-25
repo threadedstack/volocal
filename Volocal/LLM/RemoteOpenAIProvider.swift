@@ -196,8 +196,8 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
         if messages.first?.role == .system { return messages }
         let specs = tools.map(\.forLocal)
         var system = PromptComposer.suffix(systemPrompt(), tools: specs)
-        if let parts = systemParts?(), !parts.rules.isEmpty {
-            system = PromptComposer.suffix(parts.persona, tools: specs) + PromptComposer.separator + parts.rules + PromptComposer.suffix(parts.suffix, tools: specs)
+        if let parts = systemParts?() {
+            system = PromptComposer.suffix(parts.persona, tools: specs) + (parts.rules.isEmpty ? "" : PromptComposer.separator + parts.rules) + PromptComposer.suffix(parts.suffix, tools: specs)
         }
         return [ChatMessage(role: .system, content: system)] + messages
     }

@@ -186,7 +186,7 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
     /// Per-role wrapping used to size the prompt (A01 `PromptFitter`). Templates that fold the system text
     /// into the first user turn are sized as if the system block were its own turn (a few tokens
     /// conservative); the final string always comes from `render`.
-    func fitInput(persona: String, rules: String = "", protectedSuffix: String, history: [ChatMessage],
+    func fitInput(persona: String, rules: [String] = [], protectedSuffix: String, history: [ChatMessage],
                   thinking: ThinkingMode, imageTokens: (VisionImage) -> Int = { _ in 0 },
                   tooling: ToolPrompt? = nil) -> PromptFitter.Input {
         let probe = style == .gguf ? ggufFrames(thinking: thinking, tooling: tooling) : nil
@@ -216,7 +216,7 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
         if turns.isEmpty { turns = [turn(ChatMessage(role: .user, content: ""))] }
         // The newest image set is protected like the newest turn: older turns go first, the images last.
         let protectedFrom = kept.lastIndex(where: { !$0.images.isEmpty })
-        return .init(systemHead: sys.head, persona: ChatTemplates.sanitize(persona), rules: ChatTemplates.sanitize(rules),
+        return .init(systemHead: sys.head, persona: ChatTemplates.sanitize(persona), ruleTexts: rules.map(ChatTemplates.sanitize),
                      protectedSuffix: ChatTemplates.sanitize(protectedSuffix), systemTail: sys.tail, turns: turns, protectedFrom: protectedFrom,
                      generationPrefix: probe?.generationPrefix ?? (frame(for: .assistant).head + thinkingPolicy.generationPrefill(thinking)))
     }

@@ -33,8 +33,9 @@ enum PromptFitter {
     struct Input {
         var systemHead: String
         var persona: String
-        /// The user's always-rules after the persona, with their separator, or "". Counted in the system block, never cut.
-        var rules = ""
+        /// The user's always-rules that are on, in list order. The fitter puts in the longest prefix of them, each whole, that fits next to
+        /// the instruction (`RulesBlock.prefixCount`); it never cuts a rule, and never cuts the instruction because of them.
+        var ruleTexts: [String] = []
         var protectedSuffix: String
         var systemTail: String
         var turns: [Turn]            // oldest ... newest
@@ -56,16 +57,18 @@ enum PromptFitter {
         /// persona and suffix, and the kept turns (oldest dropped, newest possibly cut).
         var persona = ""
         var suffix = ""
-        /// The always-rules as given (the fitter never cuts them).
+        /// The always-rules in the prompt (with their separator, or "") and how many of the input's rules that is.
         var rules = ""
+        var rulesUsed = 0
         var turns: [Turn] = []
     }
 
     static func fit(_ input: Input, budget: Int, count: (String) -> Int) -> Output {
         var suffix = input.protectedSuffix
         var suffixTruncated = false
+        var rulesPart = ""
         func system(_ persona: String) -> String {
-            input.systemHead + persona + input.rules + suffix + input.systemTail
+            input.systemHead + persona + rulesPart + suffix + input.systemTail
         }
         var turns = input.turns
         var newestTruncated = false
@@ -77,6 +80,13 @@ enum PromptFitter {
         let reserve = min(newestTokens + prefixTokens, budget / 2)
         let systemAllowed = max(budget - reserve, budget / 2)
 
+        // The rules that fit with no persona at all (the persona's floor) and the instruction; the persona is then cut as it always was.
+        var rulesUsed = 0
+        if !input.ruleTexts.isEmpty {
+            func part(_ rules: [String]) -> String { rules.isEmpty ? "" : PromptComposer.separator + RulesBlock.render(rules) }
+            rulesUsed = RulesBlock.prefixCount(input.ruleTexts) { rulesPart = part($0); return count(system("")) <= systemAllowed }
+            rulesPart = part(Array(input.ruleTexts[0..<rulesUsed]))
+        }
         var persona = input.persona
         var personaTruncated = false
         if count(system(persona)) > systemAllowed {
@@ -160,6 +170,6 @@ enum PromptFitter {
         let prompt = systemText + turns.map(\.text).joined() + input.generationPrefix
         return Output(prompt: prompt, tokens: total(), droppedTurns: dropped,
                       personaTruncated: personaTruncated, newestTurnTruncated: newestTruncated,
-                      suffixTruncated: suffixTruncated, imagesCollapsed: imagesCollapsed, persona: persona, suffix: suffix, rules: input.rules, turns: turns)
+                      suffixTruncated: suffixTruncated, imagesCollapsed: imagesCollapsed, persona: persona, suffix: suffix, rules: rulesPart, rulesUsed: rulesUsed, turns: turns)
     }
 }

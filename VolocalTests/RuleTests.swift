@@ -1,3 +1,4 @@
+import CryptoKit
 import XCTest
 @testable import Volocal
 
@@ -142,7 +143,7 @@ final class RuleTests: XCTestCase {
         let template = ChatTemplates.qwen3
         let built = await LocalLlamaProvider.assemble(
             conversation: [ChatMessage(role: .user, content: "hello")], counts: [2], hint: 0, historyWindow: HistoryWindow.Config(),
-            persona: llm.local.personaSide, protectedSuffix: c.suffix, renderTools: [], tooling: nil, template: template, thinking: .off,
+            persona: llm.composed.persona, rules: llm.alwaysRules, protectedSuffix: c.suffix, renderTools: [], tooling: nil, template: template, thinking: .off,
             onWindow: { _, _ in }, reserve: { 100 }, imageTokens: { _ in 0 },
             fit: { input, reserve in PromptFitter.fit(input, budget: 8_000 - reserve, count: { PromptUnchangedTests.count($0) }) })
         let prompt = built.prompt
@@ -154,47 +155,106 @@ final class RuleTests: XCTestCase {
 
     // MARK: Too big for the window
 
+    private static let rulesPersona = (0..<400).map { "persona\($0)" }.joined(separator: " ")
+    private static let instruction = PromptComposer.separator + "INSTRUCTION: begin with a mood tag"
+    private func fitInput(_ rules: [String], persona: String = RuleTests.rulesPersona) -> PromptFitter.Input {
+        PromptFitter.Input(systemHead: "<s>", persona: persona, ruleTexts: rules, protectedSuffix: Self.instruction, systemTail: "</s>",
+                           turns: [PromptFitter.Turn(head: "<u>", body: "hello there", tail: "</u>")], generationPrefix: "<a>")
+    }
+
     func testTheFitterCutsThePersonaAsBeforeAndNeverTheRules() {
         let count = PromptUnchangedTests.count
-        let persona = (0..<400).map { "persona\($0)" }.joined(separator: " ")
-        let rules = RulesBlock.render(["First rule, kept whole.", "Second rule, kept whole."])
-        let turn = PromptFitter.Turn(head: "<u>", body: "hello there", tail: "</u>")
-        func input(rules: String) -> PromptFitter.Input {
-            PromptFitter.Input(systemHead: "<s>", persona: persona, rules: rules, protectedSuffix: PromptComposer.separator + "INSTRUCTION", systemTail: "</s>",
-                               turns: [turn], generationPrefix: "<a>")
-        }
-        let budget = 300
-        let out = PromptFitter.fit(input(rules: PromptComposer.separator + rules), budget: budget, count: count)
+        let rules = ["First rule, kept whole.", "Second rule, kept whole."]
+        let out = PromptFitter.fit(fitInput(rules), budget: 300, count: count)
+        XCTAssertEqual(out.rulesUsed, 2)
+        XCTAssertEqual(out.rules, PromptComposer.separator + RulesBlock.render(rules))
+        XCTAssertTrue(out.prompt.contains(RulesBlock.render(rules)), "the rules are whole")
+        XCTAssertTrue(out.prompt.contains(Self.instruction))
         XCTAssertTrue(out.personaTruncated)
-        XCTAssertEqual(out.rules, PromptComposer.separator + rules)
-        XCTAssertTrue(out.prompt.contains(rules), "the rules are whole")
-        XCTAssertTrue(out.prompt.contains("INSTRUCTION"))
-        XCTAssertTrue(persona.hasPrefix(out.persona) && out.persona.count < persona.count)
+        XCTAssertTrue(Self.rulesPersona.hasPrefix(out.persona) && out.persona.count < Self.rulesPersona.count)
         // The persona is cut by the fitter's own rule: the longest prefix whose system block leaves room for the newest turn.
-        let rest = count(turn.text) + count("<a>")
-        func system(_ p: String) -> Int { count("<s>" + p + PromptComposer.separator + rules + PromptComposer.separator + "INSTRUCTION" + "</s>") }
-        XCTAssertLessThanOrEqual(system(out.persona) + rest, budget)
-        XCTAssertGreaterThan(system(String(persona.prefix(out.persona.count + 1))) + rest, budget)
-        // With no rules the fitter's output is what it was.
-        let plain = PromptFitter.fit(input(rules: ""), budget: budget, count: count)
-        XCTAssertEqual(plain.rules, "")
-        XCTAssertTrue(plain.prompt.hasPrefix("<s>" + plain.persona + PromptComposer.separator + "INSTRUCTION</s>"))
-        XCTAssertGreaterThan(plain.persona.count, out.persona.count, "the rules took room from the persona, not the other way round")
+        let rest = count("<u>hello there</u>") + count("<a>")
+        func system(_ p: String) -> Int { count("<s>" + p + out.rules + Self.instruction + "</s>") }
+        XCTAssertLessThanOrEqual(system(out.persona) + rest, 300)
+        XCTAssertGreaterThan(system(String(Self.rulesPersona.prefix(out.persona.count + 1))) + rest, 300)
     }
 
-    func testTheBudgetSaysWhenTheTermsDoNotFit() async {
+    func testInATinyWindowTheInstructionSurvivesAndOnlyWholeRulesThatFitAreIn() {
+        let count = PromptUnchangedTests.count
+        let a = "Rule A, short.", b = "Rule B, short.", c = String(repeating: "Rule C is very long indeed. ", count: 40)
+        // A budget that holds the instruction and the two short rules, not the long one.
+        let budget = 70
+        let out = PromptFitter.fit(fitInput([a, b, c]), budget: budget, count: count)
+        XCTAssertEqual(out.rulesUsed, 2)
+        XCTAssertFalse(out.suffixTruncated)
+        XCTAssertEqual(out.suffix, Self.instruction, "the mood instruction is byte for byte")
+        XCTAssertEqual(out.rules, PromptComposer.separator + RulesBlock.render([a, b]), "the fitting rules, whole and in order")
+        XCTAssertFalse(out.prompt.contains("Rule C"), "the one that does not fit is absent, not cut")
+        XCTAssertTrue(out.prompt.hasSuffix(Self.instruction + "</s><u>hello there</u><a>"))
+        // A rule after one that does not fit is not in either (the list order is the priority).
+        let order = PromptFitter.fit(fitInput([c, a]), budget: budget, count: count)
+        XCTAssertEqual(order.rulesUsed, 0)
+        XCTAssertEqual(order.rules, "")
+        XCTAssertEqual(order.suffix, Self.instruction)
+        // So small that even the instruction alone does not fit: it is main's cut, and no rule is in.
+        let tiny = PromptFitter.fit(fitInput([a]), budget: 12, count: count)
+        XCTAssertEqual(tiny.rulesUsed, 0)
+        XCTAssertEqual(tiny.rules, "")
+    }
+
+    /// `fit` with no rules is main's: the prompts of `PromptFitter` at 8a32f42c for the same input, as sha256 (a persona that overflows,
+    /// the history cut, and the last resort that cuts the instruction).
+    func testWithNoRulesTheFitterEqualsMains() {
+        let count = PromptUnchangedTests.count
+        let persona = (0..<300).map { "persona\($0)" }.joined(separator: " ")
+        let turns = [PromptFitter.Turn(head: "<u>", body: "older question about things", tail: "</u>", group: 1, source: 0),
+                     PromptFitter.Turn(head: "<a>", body: "older answer", tail: "</a>", group: 1, source: 1),
+                     PromptFitter.Turn(head: "<u>", body: "hello there", tail: "</u>", group: 2, source: 2)]
+        let input = PromptFitter.Input(systemHead: "<s>", persona: persona, protectedSuffix: "\n\nINSTRUCTION: begin with a mood tag", systemTail: "</s>",
+                                       turns: turns, generationPrefix: "<a>")
+        let main: [(budget: Int, tokens: Int, personaChars: Int, suffixCut: Bool, sha: String)] = [
+            (300, 300, 1133, false, "6a83a2ceebc381d72bc15aef959937e4f72a2827e232970aa99e31156f7f377a"),
+            (120, 120, 413, false, "c0cb7bccc04cea4ed8e9e39989e7764da40aceb411edd6c32e2723dac14e70e8"),
+            (40, 40, 93, false, "5934b65ecc6ab81bf05e956d002320818a4d0b17bb367e2b5ef16dfe2a338402"),
+            (12, 12, 0, true, "1c14af958208e02340ce8d4a3b700e6b954d34a47370dc730482171c765f29f0")]
+        for m in main {
+            let o = PromptFitter.fit(input, budget: m.budget, count: count)
+            XCTAssertEqual(o.tokens, m.tokens, "budget \(m.budget)")
+            XCTAssertEqual(o.persona.count, m.personaChars, "budget \(m.budget)")
+            XCTAssertEqual(o.suffixTruncated, m.suffixCut, "budget \(m.budget)")
+            XCTAssertEqual(SHA256.hash(data: Data(o.prompt.utf8)).map { String(format: "%02x", $0) }.joined(), m.sha, "budget \(m.budget)")
+            XCTAssertEqual(o.rules, ""); XCTAssertEqual(o.rulesUsed, 0)
+        }
+    }
+
+    func testTheBudgetReportsWhichRulesAreInAndWhenTheTermsDoNotFit() async {
         let p = LocalLlamaProvider()
         p.persona = "You are terse."
-        p.alwaysRules = RulesBlock.render([String(repeating: "A long rule. ", count: 200)])
-        let small = await p.budgetSnapshot(window: 256)
-        XCTAssertFalse(small.budget.termsFit)
-        XCTAssertEqual(small.budget.json["fits"] as? Bool, false)
-        XCTAssertEqual(small.budget.historyRoom, 0)
+        let short = "Short rule.", long = String(repeating: "A long rule. ", count: 200)
+        p.alwaysRuleTexts = [short, long, short]
+        let small = await p.budgetSnapshot(window: 1_024)
+        XCTAssertEqual(small.budget.rulesTotal, 3)
+        XCTAssertEqual(small.budget.rulesUsed, 1, "the short one is in, the long one is out whole, and so is everything after it")
+        XCTAssertTrue(small.budget.termsFit)
+        XCTAssertEqual(small.budget.json["rulesUsed"] as? Int, 1)
+        XCTAssertEqual(small.budget.rules, (PromptComposer.separator + RulesBlock.render([short])).utf8.count, "rul is only what is in the prompt")
         let big = await p.budgetSnapshot(window: 36_864)
-        XCTAssertTrue(big.budget.termsFit)
+        XCTAssertEqual(big.budget.rulesUsed, 3)
+        XCTAssertEqual(p.ruleSelection(window: 1_024), 1, "the remote path's selection is the same arithmetic against its own window")
+        XCTAssertEqual(p.ruleSelection(window: 36_864), 3)
+        let none = await p.budgetSnapshot(window: 64)   // not even the instruction-free system block and the reply reserve fit
+        XCTAssertEqual(none.budget.rulesUsed, 0)
+        XCTAssertFalse(none.budget.termsFit)
     }
 
-    // MARK: The budget
+    func testTheRemoteSelectionIsTheSameArithmeticAgainstItsOwnWindow() throws {
+        let s = store(); let llm = LLMManager(); s.llm = llm
+        try s.add(text: "Short rule.")
+        try s.add(text: String(repeating: "A long rule. ", count: 400))
+        XCTAssertEqual(llm.local.ruleSelection(window: 36_864), 2)
+        XCTAssertEqual(llm.local.ruleSelection(window: 1_024), 1, "the short one is in, the long one out whole")
+        XCTAssertEqual(llm.local.ruleSelection(window: 64), 0)
+    }
 
     func testRulTermIsMeasuredAndSubtractedFromTheHistoryRoom() async throws {
         let p = LocalLlamaProvider()
@@ -202,7 +262,7 @@ final class RuleTests: XCTestCase {
         let none = await p.budgetSnapshot(window: 4_096)
         XCTAssertEqual(none.budget.rules, 0)
         let block = RulesBlock.render(["Always end with the word kumquat.", "Never mention the weather."])
-        p.alwaysRules = block
+        p.alwaysRuleTexts = ["Always end with the word kumquat.", "Never mention the weather."]
         let with = await p.budgetSnapshot(window: 4_096)
         XCTAssertGreaterThan(with.budget.rules, 0)
         XCTAssertEqual(with.budget.system, none.budget.system, "sys is the system block without the rules")

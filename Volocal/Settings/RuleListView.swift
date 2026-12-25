@@ -28,8 +28,14 @@ struct RuleListView: View {
                             Toggle("On", isOn: Binding(get: { r.enabled }, set: { set(r.id, $0) }))
                                 .labelsHidden()
                                 .harnessControl(id: "rule.toggle.\(r.id.uuidString)") { set(r.id, !r.enabled) }
-                            Text(r.text).font(.subheadline).lineLimit(3)
-                                .foregroundStyle(r.enabled ? Color.primary : Color.secondary)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(r.text).font(.subheadline).lineLimit(3)
+                                    .foregroundStyle(r.enabled ? Color.primary : Color.secondary)
+                                if r.enabled, !store.isInUse(r.id) {
+                                    Text("Not in use: it does not fit the window.").font(.caption).foregroundStyle(.orange)
+                                        .accessibilityIdentifier("rule.notInUse.\(r.id.uuidString)")
+                                }
+                            }
                             Spacer(minLength: 4)
                             Button { move(r.id, -1) } label: { Image(systemName: "arrow.up") }
                                 .buttonStyle(.borderless)
@@ -49,6 +55,7 @@ struct RuleListView: View {
                     Text(message).font(.footnote).foregroundStyle(.red).accessibilityIdentifier("rule.message")
                 }
             }
+            .task { await store.refreshUse() }
             .navigationTitle("Rules")
             .navigationDestination(item: $sheet.route) { route in
                 switch route {

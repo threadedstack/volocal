@@ -54,13 +54,6 @@ c 00-set set_remote "{\"baseURL\":\"$BASE/v1\",\"modelName\":\"local\"}"
 c 00-mode set_llm_mode '{"mode":"remoteOnly"}'
 c 00-reset reset_chat '{}'
 c 00-clear rules_state '{"op":"clear"}'
-c 00-isolate mic_isolate '{"on":true}'
-c 00-set set_remote "{\"baseURL\":\"$BASE/v1\",\"modelName\":\"local\"}"
-c 00-mode set_llm_mode '{"mode":"remoteOnly"}'
-c 00-reset reset_chat '{}'
-c 00-clear rules_state '{"op":"clear"}'
-restore() { scripts/device.sh cmd rules_state '{"op":"clear"}' > "$EV/remote-exit-rules.json" 2>&1; scripts/device.sh cmd set_llm_mode '{"mode":"localOnly"}' > "$EV/remote-exit-mode.json" 2>&1; }
-trap restore EXIT
 
 # Without rules the request's system text is the composed prompt with nothing added.
 c 01-turn timeline_turn '{"text":"Say hello in one short sentence."}' 120

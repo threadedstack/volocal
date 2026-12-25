@@ -18,8 +18,8 @@ enum HarnessCommandsRules {
                     "saveError": sheet.saveError ?? NSNull()] as [String: Any]
         }
 
-        // rules_state {op?: add|enable|disable|clear, target (uuid or 1-based position), text, enabled}: the rules, the always-rules block the prompts carry (local persona side and the composed system
-        //              prompt the remote path sends), and the budget terms (`rul`, `sys`, `H`).
+        // rules_state {op?: add|enable|disable|clear, target (uuid or 1-based position), text, enabled}: the rules, the always-rules block the prompts carry (all that are on, before the fit), which of them
+        //              the local and the remote prompt carry, and the budget terms (`rul`, `sys`, `H`).
         h.register("rules_state") { args in
             let store = RuleStore.shared
             @MainActor func target() throws -> Rule {
@@ -45,7 +45,12 @@ enum HarnessCommandsRules {
             out["ok"] = true
             out["localPersonaSide"] = llm.local.personaSide
             out["systemPrompt"] = llm.systemPrompt
-            out["budget"] = (await llm.budgetReport()).json
+            let report = await llm.budgetReport()
+            out["budget"] = report.json
+            // Which rules are in the prompt: the first `rulesUsed` of those that are on (whole, in list order); the rest do not fit.
+            out["rulesInPrompt"] = Array(store.alwaysTexts.prefix(report.budget.rulesUsed))
+            out["rulesLeftOut"] = Array(store.alwaysTexts.dropFirst(report.budget.rulesUsed))
+            out["remoteRulesInPrompt"] = Array(store.alwaysTexts.prefix(llm.remoteRuleCount()))
             return out
         }
     }

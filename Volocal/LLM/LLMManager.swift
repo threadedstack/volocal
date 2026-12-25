@@ -18,7 +18,7 @@ final class LLMManager: ObservableObject {
         let r = RemoteOpenAIProvider(
             config: { SettingsStore.shared.llm.remote },
             systemPrompt: { [unowned self] in self.systemPrompt },
-            systemParts: { [unowned self] in (self.composed.persona, self.composed.rules, self.composed.suffix) },
+            systemParts: { [unowned self] in (self.composed.persona, RulesBlock.render(Array(self.alwaysRules.prefix(self.remoteRuleCount()))), self.composed.suffix) },
             thinkingOff: { [unowned self] in self.local.thinking == .off })
         remoteIfBuilt = r
         return r
@@ -89,12 +89,23 @@ final class LLMManager: ObservableObject {
         c.rules = RulesBlock.render(alwaysRules)
         composed = c
         local.persona = c.persona
-        local.alwaysRules = c.rules
+        local.alwaysRuleTexts = alwaysRules
         local.protectedSuffix = c.suffix
     }
 
     /// The user's always-rules that are on, in list order (R01a); they sit after the persona in the prompt of both paths.
     private(set) var alwaysRules: [String] = []
+
+    /// How many of the always-rules a remote request carries: the same whole-rules selection as the local prompt, against the remote
+    /// window (what the server reports, else the user's value, else the local `n`).
+    func remoteRuleCount(settings: SettingsStore = .shared) -> Int {
+        guard !alwaysRules.isEmpty else { return 0 }
+        let cfg = settings.llm.remote
+        let loaded = local.context != nil, n = local.contextTokens
+        let window = RemoteWindow.resolve(reported: RemoteWindowLookup.cached(cfg), user: cfg.contextWindow, local: loaded ? n : nil, planned: n).tokens
+        if local.lastTerms == nil { Task { _ = await local.budgetSnapshot(window: window) } }   // the tool and template terms for the next request
+        return local.ruleSelection(window: window)
+    }
 
     /// Installs the always-rules on the composed prompt in force (`RuleStore` calls it after every change).
     func setAlwaysRules(_ texts: [String]) {

@@ -16,7 +16,7 @@ extension LocalLlamaProvider {
     /// `onWindow` runs right after the window is chosen, before anything is awaited, as `run` wrote its window state; `reserve`
     /// is awaited after it, as the prefix and tool tokens were.
     static func assemble(conversation: [ChatMessage], counts: [Int], hint: Int, historyWindow: HistoryWindow.Config, persona: String,
-                         rules: String = "", protectedSuffix: String, renderTools: [ToolSpec], tooling: ToolPrompt?, template: ChatTemplate, thinking: ThinkingMode,
+                         rules: [String] = [], protectedSuffix: String, renderTools: [ToolSpec], tooling: ToolPrompt?, template: ChatTemplate, thinking: ThinkingMode,
                          onWindow: (_ windowStart: Int, _ kept: Int) -> Void, reserve: () async -> Int, imageTokens: (VisionImage) -> Int,
                          fit fitter: (PromptFitter.Input, Int) async -> PromptFitter.Output) async -> Assembled {
         let windowStart = HistoryWindow.start(roles: conversation.map(\.role), tokens: counts, config: historyWindow, startHint: hint,
