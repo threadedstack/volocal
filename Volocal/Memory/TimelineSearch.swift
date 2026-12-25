@@ -170,7 +170,8 @@ struct TimelineSearch: Sendable {
         do {
             let hub = try await store.hubSum(model: embedder.modelID, dim: q.count)
             let t1 = clock.now
-            let scan = try await store.vectorCandidates(model: embedder.modelID, query: q, from: nil, to: nil, excluding: excluding, hub: hub)
+            // Unsorted: the gap rule sorts the rows above the mean itself, and the cosine order is needed only for the few rows that pass.
+            let scan = try await store.vectorCandidates(model: embedder.modelID, query: q, from: nil, to: nil, excluding: excluding, hub: hub, sortedByScore: false)
             out.scanMs = (clock.now - t1).ms
             out.rowsSearched = scan.scanned
             out.decision = RecallGate.decide(scan.ranked)
@@ -190,7 +191,8 @@ struct TimelineSearch: Sendable {
             let passing = out.gapRows.union(out.termRows)
             guard !passing.isEmpty else { return out }
             let text = try await store.textCandidates(matches: matches, from: nil, to: nil, excluding: excluding)
-            let fused = Self.fuse(text: text, vector: scan.ranked).filter { passing.contains($0.seq) }
+            let byCosine = scan.ranked.sorted { $0.score != $1.score ? $0.score > $1.score : $0.seq > $1.seq }
+            let fused = Self.fuse(text: text, vector: byCosine).filter { passing.contains($0.seq) }
             out.hits = try await store.resolve(fused, limit: nil, excluding: excluding)
         } catch {
             logger.error("[recall] failed: \(String(describing: error))")
@@ -309,7 +311,7 @@ extension TimelineStore {
     /// Embedding branch: scans every stored vector of `model` in batches (Accelerate, no index) and returns every turn
     /// scored, most similar first. Vectors are L2-normalised when written, so the dot product is the cosine.
     func vectorCandidates(model: String, query: [Float], from: Date?, to: Date?, excluding: [ClosedRange<Int64>],
-                          hub: HubSum? = nil) throws -> (ranked: [Candidate], scanned: Int) {
+                          hub: HubSum? = nil, sortedByScore: Bool = true) throws -> (ranked: [Candidate], scanned: Int) {
         let dim = query.count
         guard dim > 0 else { return ([], 0) }
         let s = try statement("""
@@ -358,7 +360,7 @@ extension TimelineStore {
             if filled == batchRows { flush() }
         }
         flush()
-        all.sort { $0.score != $1.score ? $0.score > $1.score : $0.seq > $1.seq }
+        if sortedByScore { all.sort { $0.score != $1.score ? $0.score > $1.score : $0.seq > $1.seq } }
         return (all, scanned)
     }
 
