@@ -793,6 +793,10 @@ Shared contract on main: `Volocal/Tools/ToolTypes.swift` (`ToolValue`, `ToolFiel
   remote. `validation/c04.sh`, `c04-lookup.sh`, `c04-remote.sh`, `c04-lookup-remote.sh`.
 - **T05 Scheduled compaction:** day and period summaries; lookup after a day and a period summary. `validation/t05.sh`,
   `t05-lookup.sh`, `t05-remote.sh`, `t05-lookup-remote.sh`. The plan ends section 5 with a coverage table of the request.
+- **R01 Custom rules:** always-rules (after C03 part 1), topic rules (after T03), memory-writing rules (after C04 and T05).
+  `validation/r01*.sh`.
+- **Q01 Defaults from measurement:** the nearly full window against a short one, per catalog model; derives the per-model
+  window default, Auto-compact and the wait. `validation/q01-short.sh`, `q01-full.sh`.
 
 #### Z01 Spec/docs sync
 - **Files:** M `docs/ai/initial-spec.md` (decisions: 33-mood vocabulary, ATS decision, fallback mid-turn policy, resume design, NetworkGate), `CLAUDE.md` (harness commands registry link); N `docs/ai/validation-report.md` (Phase 4).
