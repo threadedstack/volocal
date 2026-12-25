@@ -11,11 +11,9 @@ final class MemoryTool: Tool {
     /// (`VoicePipeline.memoryToolSources`).
     struct Sources: Sendable {
         /// The search of 4.9 over the saved conversation outside the live window and outside what the memory block shows,
-        /// best hit first. `limit` nil = every match, ranked.
+        /// best hit first. `limit` nil = the hits that pass the relevance gate of 4.10 (the gate lives with the search, `VoicePipeline+MemoryTool`).
         /// Throws when the timeline is not available or the search failed: that is an error to tell the model, never "nothing found".
         var search: @Sendable (_ query: String, _ from: Date?, _ to: Date?, _ limit: Int?) async throws -> [MemoryHit]
-        /// Whether a hit passes the relevance gate of 4.10 (used when the model gives no `limit`).
-        var passesGate: @Sendable (MemoryHit) -> Bool
         /// Cells the prompt has left for the result (4.1); nil = not known.
         var freeCells: @Sendable () async -> Int?
         /// The model's measured prompt-read speed, tokens per second; nil = not measured yet.
@@ -68,13 +66,14 @@ final class MemoryTool: Tool {
         }
         var hits: [MemoryHit]
         do { hits = try await sources.search(query, from, to, limit) } catch {
-            if Task.isCancelled { return result(.cancelled, "cancelled") }
+            if Task.isCancelled || error is CancellationError { return result(.cancelled, "cancelled") }
+            if let e = error as? MemorySearchError, e == .waitPassed { return result(.timeout, MemoryToolText.waitPassed) }
             logger.error("[tool] search_memory failed: \(String(describing: error))")
             return result(.error, MemoryToolText.searchFailed)
         }
         if Task.isCancelled { return result(.cancelled, "cancelled") }
         // With a limit the model asked for that many; without one the hits that pass the relevance gate.
-        if let limit { hits = Array(hits.prefix(limit)) } else { hits = hits.filter(sources.passesGate) }
+        if let limit { hits = Array(hits.prefix(limit)) }
         let bound = await self.bound()
         if Task.isCancelled { return result(.cancelled, "cancelled") }
         let text = await render(hits, bound: bound)
@@ -135,6 +134,8 @@ final class MemoryTool: Tool {
 enum MemorySearchError: Error, Equatable {
     case timelineUnavailable
     case failed(String)
+    /// The user's longest wait for memory passed before the search finished.
+    case waitPassed
 }
 
 /// The words `search_memory` shows the model: its description and argument help (new prompt text of this feature, here
@@ -148,6 +149,7 @@ enum MemoryToolText {
     static let nothingFound = "nothing found"
     static let queryRequired = "query is required: the words to look for, as text"
     static let fromAfterTo = "from is after to"
+    static let waitPassed = "the search took longer than the wait set for reading memory, so nothing was added"
     static let searchFailed = "the saved conversation could not be searched right now"
     static let badLimit = "limit must be a whole number, 1 or more"
     static func badDate(_ field: String) -> String { "\(field) must be a day like 2026-12-02" }

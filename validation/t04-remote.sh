@@ -35,7 +35,7 @@ relaunch() { $D terminate > /dev/null; $D launch > "$EV/remote-$1-launch.log" 2>
 MODE=$($D cmd get_settings '{}' 2>/dev/null | python3 -I -c 'import json,sys; d=json.load(sys.stdin); print(d["result"]["llm"]["mode"])' 2>/dev/null || echo localOnly)
 restore() {
   sset 99-recall '{"key":"memory.autoRecall","value":true}'
-  sset 99-wait '{"key":"memory.longestWait","value":"auto"}'
+  sset 99-wait '{"key":"memory.longestWaitSeconds","value":"auto"}'
   c 99-mode set_llm_mode "{\"mode\":\"$MODE\"}"
   c 99-remote set_remote "{\"baseURL\":\"$BASE\"}"
   c 99-erase timeline_erase '{}'
@@ -73,7 +73,7 @@ PY
 # A first turn makes the endpoint's read speed known; then the wait is set small and the call's result is within the bound.
 c 02-warm timeline_turn '{"text":"Say hello in one short sentence."}' 90
 c 02-reset reset_chat '{}'
-sset 02-wait '{"key":"memory.longestWait","value":0.05}'
+sset 02-wait '{"key":"memory.longestWaitSeconds","value":0.05}'
 c 02-small memory_tool_run '{"query":"squirrel feeder seeds"}'
 ck "$EV/remote-02-small.json" 'r["bound"] is not None and r["tokens"]<=r["bound"]' "with the wait set small the call's result is within the bound (a bound exists on the remote path)"
 

@@ -47,9 +47,10 @@ final class MemoryToolTests: XCTestCase {
                          free: Int? = nil, speed: Double? = nil, wait: TimeInterval? = nil) -> MemoryTool.Sources {
         MemoryTool.Sources(
             search: { q, from, to, limit in
-                await TimelineSearch(store: s, embedder: nil).search(q, from: from, to: to, limit: limit ?? Int.max, excluding: excluding).hits
+                let hits = await TimelineSearch(store: s, embedder: nil).search(q, from: from, to: to, limit: limit ?? Int.max, excluding: excluding).hits
+                return limit == nil ? hits.filter(gate) : hits   // the contract of the real source: no limit = the gated hits
             },
-            passesGate: gate, freeCells: { free }, readSpeed: { speed }, longestWait: { wait },
+            freeCells: { free }, readSpeed: { speed }, longestWait: { wait },
             tokens: { wordCount($0) })
     }
 
@@ -207,14 +208,41 @@ final class MemoryToolTests: XCTestCase {
     func testThePipelinesToolIsBoundedByTheFreeCellsOfTheBudget() async throws {
         let p = VoicePipeline()
         let bound = await p.memoryTool.bound()
-        let free = await p.llmManager.budgetReport().budget.free
+        let free = await p.llmManager.recallBudget(conversation: []).free
         XCTAssertNotNil(bound, "the wired tool always has the free cells to bound it")
         XCTAssertEqual(bound, free)
     }
 
+    func testTheWiredToolReadsTheSharedMeasurementsAndWait() async throws {
+        let p = VoicePipeline()
+        p.recallWaitSetting = { 2 }
+        p.recallMeasurements = { var m = ReadMeasurements(); m.speed.add(tokens: 400, seconds: 1); return m }
+        let wait = await MemoryTool(sources: p.memoryToolSources()).bound()
+        XCTAssertNotNil(wait)
+        XCTAssertLessThanOrEqual(wait ?? .max, 800, "read speed 400 tok/s times the 2 s wait")
+        let early = Date(timeIntervalSince1970: 100), late = Date(timeIntervalSince1970: 200)
+        func hit(_ seq: Int64, _ ts: Date) -> MemoryHit { MemoryHit(turn: TimelineTurn(seq: seq, id: UUID(), ts: ts, role: .user, text: "x"), score: 1) }
+        let kept = VoicePipeline.within([hit(1, early), hit(2, late)], from: Date(timeIntervalSince1970: 150), to: nil)
+        XCTAssertEqual(kept.map(\.turn.seq), [2], "the days narrow the rows that passed the gate")
+    }
+
+    func testTheWaitRacesTheWholeSearchWithRealCancellation() async throws {
+        let p = VoicePipeline()
+        p.recallWaitSetting = { 0.2 }
+        let finished = Flag()
+        let started = Date()
+        let value: Int? = await p.withinWait { try? await Task.sleep(for: .seconds(30)); finished.set(); return 1 }
+        XCTAssertNil(value, "the wait passed first")
+        XCTAssertLessThan(Date().timeIntervalSince(started), 5)
+        XCTAssertFalse(finished.isSet, "the late search was cancelled, not left running")
+        p.recallWaitSetting = { 30 }
+        let quick: Int? = await p.withinWait { 7 }
+        XCTAssertEqual(quick, 7)
+    }
+
     func testAFailedSearchIsAnErrorResultNeverNothingFound() async throws {
         for failure in [MemorySearchError.timelineUnavailable, .failed("disk")] {
-            let broken = MemoryTool.Sources(search: { _, _, _, _ in throw failure }, passesGate: { _ in true }, freeCells: { nil },
+            let broken = MemoryTool.Sources(search: { _, _, _, _ in throw failure }, freeCells: { nil },
                                             readSpeed: { nil }, longestWait: { nil }, tokens: { _ in 0 })
             let r = await run(MemoryTool(sources: broken), [q("anything")])
             XCTAssertEqual(r.kind, .error)
@@ -322,7 +350,7 @@ final class MemoryToolTests: XCTestCase {
     func testCancellingTheCallEndsItWithoutATimeout() async throws {
         let searchStarted = Flag()
         let slow = MemoryTool.Sources(search: { _, _, _, _ in searchStarted.set(); try await Task.sleep(for: .seconds(60)); return [] },
-                                      passesGate: { _ in true }, freeCells: { nil }, readSpeed: { nil }, longestWait: { nil }, tokens: { _ in 0 })
+                                      freeCells: { nil }, readSpeed: { nil }, longestWait: { nil }, tokens: { _ in 0 })
         let t = MemoryTool(sources: slow)
         let reg = ToolRegistry(); reg.register(t)
         let l = ToolLoop(registry: reg)

@@ -34,7 +34,7 @@ relaunch() { $D terminate > /dev/null; $D launch > "$EV/local-$1-launch.log" 2>&
 # What this script changes is put back on exit.
 restore() {
   sset 99-recall '{"key":"memory.autoRecall","value":true}'
-  sset 99-wait '{"key":"memory.longestWait","value":"auto"}'
+  sset 99-wait '{"key":"memory.longestWaitSeconds","value":"auto"}'
   c 99-mode set_llm_mode '{"mode":"localOnly"}'
   c 99-erase timeline_erase '{}'
 }
@@ -93,13 +93,13 @@ PY
 # A first turn makes the model's read speed known; then the wait is set small (0.25 s) and large (600 s).
 c 03-warm timeline_turn '{"text":"Say hello in one short sentence."}' 90
 c 03-reset reset_chat '{}'
-sset 03-wait-small '{"key":"memory.longestWait","value":0.25}'
+sset 03-wait-small '{"key":"memory.longestWaitSeconds","value":0.25}'
 c 03-small memory_tool_run '{"query":"squirrel feeder seeds"}'
-sset 03-wait-large '{"key":"memory.longestWait","value":600}'
+sset 03-wait-large '{"key":"memory.longestWaitSeconds","value":600}'
 c 03-big memory_tool_run '{"query":"squirrel feeder seeds"}'
 ck "$EV/local-03-small.json" 'r["bound"] is not None and 0<r["tokens"]<=r["bound"]' "with the wait set small the call's result is within the bound (a bound exists)"
 ck2 "$EV/local-03-small.json" "$EV/local-03-big.json" 'b["bound"] is not None and b["tokens"]<=b["bound"] and a["tokens"]<b["tokens"] and a["bound"]<b["bound"]' "a longer wait admits more, still within its bound"
-sset 03-wait-e2e '{"key":"memory.longestWait","value":0.25}'
+sset 03-wait-e2e '{"key":"memory.longestWaitSeconds","value":0.25}'
 
 # 4. End to end on the phone: the model asks for the fact with the tool, in its own native format, and answers from the result.
 c 04-reset reset_chat '{}'
