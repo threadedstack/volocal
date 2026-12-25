@@ -1,0 +1,118 @@
+{
+ "turns": {
+  "arch": "qwen35",
+  "build": "Perf",
+  "checkpointMB": 426.3970718383789,
+  "footprintMB": 1435.4,
+  "liveCheckpoints": [
+   {
+    "copyMs": 277.8,
+    "kind": "system",
+    "mb": 21.6,
+    "restoreMs": 15.4,
+    "tokens": 200
+   },
+   {
+    "copyMs": 424.7,
+    "kind": "rolling",
+    "mb": 404.8,
+    "restoreMs": 45.2,
+    "tokens": 32844
+   }
+  ],
+  "memoryWarningsDuringTurns": 0,
+  "model": "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+  "nCtx": 36864,
+  "recurrent": true,
+  "seededExchanges": 168,
+  "seededTokens": 31160,
+  "seedPlan": {
+   "room": 35626,
+   "systemAndQuestionTokens": 222,
+   "tokensPerExchange": 212,
+   "toolTokens": 0
+  },
+  "turns": {
+   "turnAfterFullRead": {
+    "firstAudioMs": 3281.7,
+    "firstTokenMs": 1089.5,
+    "heard": "tell me one small thing about the number two in one short sentence",
+    "historyKept": 339,
+    "mode": "checkpoint",
+    "prefillMs": 649.5,
+    "promptTokens": 32816,
+    "readTokensPerSecond": 172.4,
+    "reason": "eog",
+    "reused": 32704,
+    "utteranceEndToSpeechStartMs": 4687.8
+   },
+   "turnFullRead": {
+    "firstAudioMs": 247755.5,
+    "firstTokenMs": 245695.4,
+    "heard": "what did we talk about most recently and answer in one short sentence",
+    "historyKept": 337,
+    "mode": "full",
+    "prefillMs": 245121.6,
+    "promptTokens": 32726,
+    "readTokensPerSecond": 133.5,
+    "reason": "eog",
+    "reused": 0,
+    "utteranceEndToSpeechStartMs": 4574.1
+   },
+   "turnLostState": {
+    "sameMeasurementAs": "turnFullRead",
+    "why": "on this build a lost sequence 0 is re-read as the whole window; the step-form prompt of 4.4 does not exist yet"
+   },
+   "turnReuse": [
+    {
+     "firstAudioMs": 3281.7,
+     "firstTokenMs": 1089.5,
+     "heard": "tell me one small thing about the number two in one short sentence",
+     "historyKept": 339,
+     "mode": "checkpoint",
+     "prefillMs": 649.5,
+     "promptTokens": 32816,
+     "readTokensPerSecond": 172.4,
+     "reason": "eog",
+     "reused": 32704,
+     "utteranceEndToSpeechStartMs": 4687.8
+    },
+    {
+     "firstAudioMs": 1998,
+     "firstTokenMs": 878.2,
+     "heard": "and one more small thing about the number three in one short sentence",
+     "historyKept": 341,
+     "mode": "checkpoint",
+     "prefillMs": 429.8,
+     "promptTokens": 32866,
+     "readTokensPerSecond": 167.5,
+     "reason": "eog",
+     "reused": 32794,
+     "utteranceEndToSpeechStartMs": 4658.8
+    }
+   ],
+   "turnReuseSummary": {
+    "firstAudioMs": {
+     "max": 3281.7,
+     "mean": 2639.9,
+     "min": 1998,
+     "n": 2,
+     "p50": 1998,
+     "p95": 3281.7
+    },
+    "firstTokenMs": {
+     "max": 1089.5,
+     "mean": 983.9,
+     "min": 878.2,
+     "n": 2,
+     "p50": 878.2,
+     "p95": 1089.5
+    }
+   }
+  },
+  "warmup": {
+   "firstAudioMs": 1488.6,
+   "heard": "say hello in one short sentence"
+  }
+ }
+}
