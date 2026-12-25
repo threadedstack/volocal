@@ -43,6 +43,9 @@ enum RemoteWindowLookup {
         Task { _ = await reported(cfg, refresh: true) }
     }
 
+    /// What the server was last asked and answered, without asking (nil: not asked yet, or it reported nothing).
+    static func cached(_ cfg: RemoteServerConfig) -> Int? { known[cfg.baseURL + "|" + cfg.modelName] ?? nil }
+
     static func forget() { known.removeAll() }
 }
 

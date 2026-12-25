@@ -91,6 +91,7 @@ final class RecallTests: XCTestCase {
             }
         }
         let p = VoicePipeline()
+        p.llmManager.local.contextParams.nCtx = 36_864   // no model is loaded: the size the active model would get
         p.recallEmbedder = embedder
         p.recallEnabled = { true }
         await p.attachTimeline(r)

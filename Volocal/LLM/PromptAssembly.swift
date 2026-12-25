@@ -21,7 +21,7 @@ extension LocalLlamaProvider {
     /// from the fitter's reserve and the prompt is fitted again, so the prompt always stays inside the context with no margin typed in.
     /// `finalPrompt` renders what the turn will really send (the continuation or the mood prefill included); nil: the plain render.
     static func assemble(conversation: [ChatMessage], counts: [Int], hint: Int, room: Int, persona: String,
-                         protectedSuffix: String, renderTools: [ToolSpec], tooling: ToolPrompt?, template: ChatTemplate, thinking: ThinkingMode,
+                         rules: [String] = [], protectedSuffix: String, renderTools: [ToolSpec], tooling: ToolPrompt?, template: ChatTemplate, thinking: ThinkingMode,
                          onWindow: (_ windowStart: Int, _ kept: Int) -> Void, reserve: () async -> Int, imageTokens: (VisionImage) -> Int,
                          fit fitter: (PromptFitter.Input, Int) async -> PromptFitter.Output,
                          limit: Int, promptTokens: (String) async -> Int,
@@ -35,10 +35,10 @@ extension LocalLlamaProvider {
         var previous: Int?
         while true {
             let fit = await fitter(
-                template.fitInput(persona: persona, protectedSuffix: PromptComposer.suffix(protectedSuffix, tools: renderTools), history: chat, thinking: thinking,
+                template.fitInput(persona: persona, rules: rules, protectedSuffix: PromptComposer.suffix(protectedSuffix, tools: renderTools), history: chat, thinking: thinking,
                                    imageTokens: imageTokens, tooling: tooling),
                 fitReserve + over)
-            var rendered: [ChatMessage] = [ChatMessage(role: .system, content: fit.persona + fit.suffix)]
+            var rendered: [ChatMessage] = [ChatMessage(role: .system, content: fit.persona + fit.rules + fit.suffix)]
             for t in fit.turns {
                 // The turn keeps its role, tool calls and call id; images stay unless the fitter collapsed them to text.
                 rendered.append(fittedMessage(chat.indices.contains(t.source) ? chat[t.source] : ChatMessage(role: .user, content: ""),

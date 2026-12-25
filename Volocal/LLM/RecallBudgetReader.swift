@@ -11,7 +11,7 @@ extension LLMManager {
         guard let newest = conversation.last else { return budget }
         let ctx = local.context
         let costs = await ctx?.imageCosts(conversation.flatMap(\.images)) ?? [:]
-        func imageTokens(_ m: ChatMessage) -> Int { m.images.reduce(0) { $0 + (costs[$1.id] ?? 258) } }
+        func imageTokens(_ m: ChatMessage) -> Int { m.images.reduce(0) { $0 + (costs[$1.id] ?? LlamaContext.imageFallbackTokens) } }
         let counts = await ContextBudget.messageTokens(conversation, tokenizer: local.tokenizerID, imageTokens: imageTokens, count: { text in
             if let ctx { return await ctx.tokenCount(text) }
             return ContextBudget.estimate(text, charsPerToken: nil)

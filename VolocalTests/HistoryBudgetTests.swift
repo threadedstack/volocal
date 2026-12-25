@@ -67,13 +67,19 @@ final class HistoryBudgetTests: XCTestCase {
         // The fitter's budget is the context less exactly what the reserve closure returns: nothing is added on top.
         var seen: [Int] = []
         let composed = PromptComposer.compose()
+        let tools = [LookTool().spec.forLocal]
+        // The measured block: the whole tool section the template adds to a prompt, counted.
+        let messages = [ChatMessage(role: .system, content: "s"), ChatMessage(role: .user, content: "")]
+        let reserved = Self.count(ChatTemplates.qwen3.render(messages, addGenerationPrompt: true, thinking: .off, tooling: ToolPrompt(format: HermesToolFormat(), tools: tools)))
+            - Self.count(ChatTemplates.qwen3.render(messages, addGenerationPrompt: true, thinking: .off, tooling: nil))
+        XCTAssertGreaterThan(reserved, 0, "the tools add a measured block")
         let conversation = Self.exchanges(3) + [ChatMessage(role: .user, content: "newest")]
         _ = await LocalLlamaProvider.assemble(
             conversation: conversation, counts: conversation.map { Self.count($0.content) }, hint: 0, room: 100_000, persona: composed.persona,
-            protectedSuffix: composed.suffix, renderTools: [], tooling: nil, template: ChatTemplates.qwen3, thinking: .off, onWindow: { _, _ in },
-            reserve: { 777 }, imageTokens: { _ in 0 }, fit: { input, reserve in seen.append(reserve); return PromptFitter.fit(input, budget: 100_000, count: Self.count) },
+            protectedSuffix: composed.suffix, renderTools: tools, tooling: ToolPrompt(format: HermesToolFormat(), tools: tools), template: ChatTemplates.qwen3, thinking: .off, onWindow: { _, _ in },
+            reserve: { reserved }, imageTokens: { _ in 0 }, fit: { input, reserve in seen.append(reserve); return PromptFitter.fit(input, budget: 100_000, count: Self.count) },
             limit: 100_000, promptTokens: { Self.count($0) })
-        XCTAssertEqual(seen, [777])
+        XCTAssertEqual(seen, [reserved], "the fitter is given the measured block, not a fixed allowance on top")
     }
 
     // MARK: RAM: complete up to the window, nothing before it
@@ -143,5 +149,19 @@ final class HistoryBudgetTests: XCTestCase {
             for n in names where text.contains(n) { found.append("\(url.lastPathComponent): \(n)") }
         }
         XCTAssertEqual(found, [])
+        // The numbers at their former sites: the fixed 600-token and 6-turn caps, the 80-entry cap and restore limit, the fitter's tool
+        // allowance of 160 and its slack of 8.
+        func source(_ path: String) throws -> String { try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8) }
+        let former: [(String, [String])] = [
+            ("LLM/LLMBackend.swift", ["= 600", "= 6", "= 2\n"]),
+            ("Pipeline/VoicePipeline.swift", ["= 80", "limit: 80"]),
+            ("LLM/LocalLlamaProvider.swift", ["+ 160", "joined(separator: \"\\n\")) + 160"]),
+            ("LLM/LlamaContext.swift", ["= 8\n", "- 8)"]),
+            ("Memory/TimelineRecorder.swift", ["limit * 4", "limit: 80"]),
+        ]
+        for (path, numbers) in former {
+            let text = try source(path)
+            for n in numbers { XCTAssertFalse(text.contains(n), "\(path) still has \(n)") }
+        }
     }
 }

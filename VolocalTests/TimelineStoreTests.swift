@@ -235,6 +235,7 @@ final class TimelineStoreTests: XCTestCase {
         let u = url()
         let r = await recorder(u)
         let pipeline = VoicePipeline()
+        pipeline.llmManager.local.contextParams.nCtx = 36_864   // no model is loaded: the size the active model would get
         await pipeline.attachTimeline(r)
         await pipeline.attachTimeline(r)   // the second caller (app start has two) changes nothing
         pipeline.debugSeedHistory([(.user, "old question"), (.assistant, "old answer")])
@@ -259,6 +260,7 @@ final class TimelineStoreTests: XCTestCase {
         // Everything is before the last reset: the window of a new launch is empty.
         await r.store.close()
         let second = VoicePipeline()
+        second.llmManager.local.contextParams.nCtx = 36_864   // no model is loaded: the size the active model would get
         await second.attachTimeline(await recorder(u))
         XCTAssertTrue(second.conversationHistory.isEmpty)
     }
@@ -267,6 +269,7 @@ final class TimelineStoreTests: XCTestCase {
         let u = url()
         let r = await recorder(u)
         let pipeline = VoicePipeline()
+        pipeline.llmManager.local.contextParams.nCtx = 36_864   // no model is loaded: the size the active model would get
         await pipeline.attachTimeline(r)
         pipeline.debugSeedHistory([(.user, "my cat is Mango"), (.assistant, "noted")])
         let live = pipeline.conversationHistory
@@ -274,6 +277,8 @@ final class TimelineStoreTests: XCTestCase {
         await r.store.close()
 
         let second = VoicePipeline()
+
+        second.llmManager.local.contextParams.nCtx = 36_864   // no model is loaded: the size the active model would get
         await second.attachTimeline(await recorder(u))
         XCTAssertEqual(second.conversationHistory.map(\.id), live.map(\.id))
         XCTAssertEqual(second.conversationHistory.map(\.seq), live.map(\.seq))

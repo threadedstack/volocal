@@ -58,6 +58,33 @@ final class PromptUnchangedTests: XCTestCase {
 
     static func format(for t: ChatTemplate) -> any ToolFormat { t.id == ChatTemplates.llama3.id ? Llama3ToolFormat() : HermesToolFormat() }
 
+    /// One local prompt as `LocalLlamaProvider.run` builds it for `messages` at context `nCtx`: the window, the fitter (with the measured
+    /// tool block, no allowance) and the template. `window` and `dropped` are where the window began and how many turns the fitter then dropped.
+    static func render(_ c: Case, messages: [ChatMessage], nCtx: Int, prepare: (ChatMessage) -> ChatMessage = { $0 }) async -> (window: Int, dropped: Int, prompt: String) {
+        let composed = PromptComposer.compose()
+        let params = SamplingParams.voiceDefault
+        let conversation = messages.map(prepare)
+        let tooling = c.tools.isEmpty ? nil : ToolPrompt(format: format(for: c.template), tools: c.tools)
+        let counts = await Self.counts(conversation, imageTokens: { _ in 0 })
+        // The budget terms as the provider measures them (context plan 4.1): the tool block as the template renders it, the room H.
+        let system = composed.persona + PromptComposer.suffix(composed.suffix, tools: c.tools)
+        let withTools = c.template.render([ChatMessage(role: .system, content: system), ChatMessage(role: .user, content: "")], addGenerationPrompt: true, thinking: .off, tooling: tooling)
+        let withoutTools = c.template.render([ChatMessage(role: .system, content: system), ChatMessage(role: .user, content: "")], addGenerationPrompt: true, thinking: .off, tooling: nil)
+        let toolTokens = c.tools.isEmpty ? 0 : max(0, count(withTools) - count(withoutTools))
+        let reply = ContextBudget.replyReserve(params, thinking: .off)
+        let room = max(0, nCtx - count(system) - toolTokens - reply)
+        var windowStart = -1
+        let built = await LocalLlamaProvider.assemble(
+            conversation: conversation, counts: counts, hint: 0, room: room, persona: composed.persona,
+            protectedSuffix: composed.suffix, renderTools: c.tools, tooling: tooling, template: c.template, thinking: .off,
+            onWindow: { start, _ in windowStart = start }, reserve: { reply + toolTokens }, imageTokens: { _ in 0 },
+            fit: { input, reserve in PromptFitter.fit(input, budget: max(8, nCtx - reserve), count: { count($0) }) },
+            limit: nCtx - reply, promptTokens: { count($0) })
+        let stubbed = c.tools.isEmpty ? LocalLlamaProvider.stubbedPrompt(rendered: built.rendered, stub: LocalLlamaProvider.moodPrefillStub, template: c.template,
+                                                                       thinking: .off, tooling: tooling) : nil
+        return (windowStart, built.fit.droppedTurns, stubbed ?? built.prompt)
+    }
+
     /// The local prompts and remote request bodies of the set, by name. `prepare` lets a test change the messages first (a cached count).
     static func prompts(prepare: (ChatMessage) -> ChatMessage = { $0 }) async -> [String: String] {
         var out: [String: String] = [:]
@@ -66,24 +93,9 @@ final class PromptUnchangedTests: XCTestCase {
         for c in cases {
             let conversation = c.messages.map(prepare)
             let tooling = c.tools.isEmpty ? nil : ToolPrompt(format: format(for: c.template), tools: c.tools)
-            let counts = await Self.counts(conversation, imageTokens: { _ in 0 })
-            // The budget terms as the provider measures them (context plan 4.1): the tool block as the template renders it, the room H.
-            let system = composed.persona + PromptComposer.suffix(composed.suffix, tools: c.tools)
-            let withTools = c.template.render([ChatMessage(role: .system, content: system), ChatMessage(role: .user, content: "")], addGenerationPrompt: true, thinking: .off, tooling: tooling)
-            let withoutTools = c.template.render([ChatMessage(role: .system, content: system), ChatMessage(role: .user, content: "")], addGenerationPrompt: true, thinking: .off, tooling: nil)
-            let toolTokens = c.tools.isEmpty ? 0 : max(0, count(withTools) - count(withoutTools))
-            let reply = ContextBudget.replyReserve(params, thinking: .off)
-            let room = max(0, c.nCtx - count(system) - toolTokens - reply)
-            var windowStart = -1
-            let built = await LocalLlamaProvider.assemble(
-                conversation: conversation, counts: counts, hint: 0, room: room, persona: composed.persona,
-                protectedSuffix: composed.suffix, renderTools: c.tools, tooling: tooling, template: c.template, thinking: .off,
-                onWindow: { start, _ in windowStart = start }, reserve: { reply + toolTokens }, imageTokens: { _ in 0 },
-                fit: { input, reserve in PromptFitter.fit(input, budget: max(8, c.nCtx - reserve), count: { count($0) }) },
-                limit: c.nCtx - reply, promptTokens: { count($0) })
-            let stubbed = c.tools.isEmpty ? LocalLlamaProvider.stubbedPrompt(rendered: built.rendered, stub: LocalLlamaProvider.moodPrefillStub, template: c.template,
-                                                                           thinking: .off, tooling: tooling) : nil
-            out["local/\(c.name)"] = "window=\(windowStart) dropped=\(built.fit.droppedTurns)\n" + (stubbed ?? built.prompt)
+            _ = tooling
+            let r = await render(c, messages: c.messages, nCtx: c.nCtx, prepare: prepare)
+            out["local/\(c.name)"] = "window=\(r.window) dropped=\(r.dropped)\n" + r.prompt
             let toolValues = c.tools.map(\.forLocal).map(\.openAIFunction)
             let body = RemoteOpenAIProvider.requestBody(messages: [ChatMessage(role: .system, content: composed.full)] + conversation, params: params,
                                                         config: RemoteServerConfig(), thinkingOff: true, tools: toolValues)
@@ -92,32 +104,34 @@ final class PromptUnchangedTests: XCTestCase {
         return out
     }
 
-    /// What the window changes is the history between the system block and the newest turn; everything else is main's, byte for byte.
-    /// Cases whose conversation fits the window (`short-*`) and every remote body are compared whole; for the others (`full-*`, `tool-*`:
-    /// the window is now the budget's room, not 6 turns and 600 tokens) the system block and the newest turn must still be main's.
-    private static func windowChanged(_ key: String) -> Bool { key.hasPrefix("local/") && !key.contains("/short-") }
-
+    /// The wording is main's over the WHOLE prompt. Main's window kept the last 6 turns or 600 tokens; this code keeps what the budget's room
+    /// holds. So each local case is checked two ways: (1) the conversation main's window kept (the golden's `window=` and `dropped=` give where
+    /// it began), rendered by this code with room for all of it, equals main's golden prompt byte for byte; (2) the whole conversation at the case's
+    /// own context follows the new rule: the prompt is inside the context less the reply reserve, the window and the fitter keep the newest turn,
+    /// and at 36,864 nothing of the conversation is cut. Remote bodies are compared whole.
     func testPromptsEqualMains() async throws {
         let got = await Self.prompts()
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "prompt-golden", withExtension: "json"), "prompt-golden.json is missing from the test bundle")
         let golden = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: String])
         XCTAssertEqual(Set(golden.keys), Set(got.keys))
-        let composed = PromptComposer.compose()
-        for (k, v) in got.sorted(by: { $0.key < $1.key }) {
-            guard Self.windowChanged(k) else { XCTAssertEqual(golden[k], v, "\(k) differs from main's"); continue }
-            let old = try XCTUnwrap(golden[k])
-            // The system block: the persona, and (with no tools) the mood instruction; with tools the tool section follows the suffix.
-            let system = k.contains("/tool-") ? [composed.persona] : [composed.persona, composed.suffix]
-            for text in system { XCTAssertTrue(v.contains(text) && old.contains(text), "\(k): the system block is main's") }
-            let tail = (k.contains("/tool-") ? "thanks" : "the newest question")
-            let oldTail = String(old[old.range(of: tail, options: .backwards)!.lowerBound...])
-            XCTAssertTrue(v.hasSuffix(oldTail), "\(k): the newest turn and what follows it are main's")
-            if k.contains("/tool-") { XCTAssertTrue(v.contains("<tool_call>") || v.contains("tool_call") || v.contains("look"), "\(k): the tool block is there") }
+        let reply = ContextBudget.replyReserve(SamplingParams.voiceDefault, thinking: .off)
+        for c in Self.cases {
+            XCTAssertEqual(golden["remote/\(c.name)"], got["remote/\(c.name)"], "remote/\(c.name) differs from main's")
+            let old = try XCTUnwrap(golden["local/\(c.name)"])
+            let header = old.prefix { $0 != "\n" }
+            let nums = header.split(separator: " ").compactMap { Int($0.split(separator: "=")[1]) }
+            let (oldWindow, oldDropped) = (nums[0], nums[1])
+            let oldBody = String(old.dropFirst(header.count + 1))
+            // (1) main's kept conversation, byte for byte.
+            let replay = await Self.render(c, messages: Array(c.messages[(oldWindow + oldDropped)...]), nCtx: 1_000_000)
+            XCTAssertEqual(replay.prompt, oldBody, "local/\(c.name): main's kept turns render to main's prompt")
+            // (2) the new rule on the whole conversation.
+            let now = await Self.render(c, messages: c.messages, nCtx: c.nCtx)
+            XCTAssertLessThanOrEqual(Self.count(now.prompt), c.nCtx - reply, "local/\(c.name): the prompt is inside the context less the reply reserve")
+            XCTAssertTrue(now.prompt.contains(String(c.messages.last!.content.prefix(12))), "local/\(c.name): the newest turn is in the prompt")
+            if c.name.hasSuffix("36864") { XCTAssertEqual(now.window + now.dropped, 0, "local/\(c.name): the whole conversation fits 36,864") }
+            if c.name.hasPrefix("full-") && c.name.hasSuffix("1024") { XCTAssertGreaterThan(now.window + now.dropped, 0, "local/\(c.name): 1,024 cuts the long conversation") }
         }
-        // The set really exercises a full window and a tool step: at the automatic size nothing of the long conversation is cut, at a small
-        // size the window cuts by the room.
-        XCTAssertTrue(got["local/full-qwen3-36864"]?.hasPrefix("window=0 ") == true, "36,864 holds the whole conversation")
-        XCTAssertTrue(got["local/full-qwen3-1024"]?.hasPrefix("window=0 ") == false, "1,024 cuts the long conversation")
         XCTAssertTrue(got["local/tool-qwen3-36864"]?.contains("<tool_call>") == true)
         XCTAssertTrue(got["remote/tool-qwen3-36864"]?.contains("\"tools\"") == true, "the remote body carries the tools array")
     }

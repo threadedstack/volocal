@@ -950,6 +950,7 @@ correction in section 7.
   size and whether it fits. Editing an always-rule changes
   the system prompt, so it costs one prefix rebuild like a persona edit (the step-form prompt of 4.4 on a model with notes).
   Its measured size is `rul` in 4.1.
+  When the rules do not all fit the window next to the persona as it would be cut without rules, the mood instruction, the tools and the reply setting, they are included in list order, each whole, while they fit (the same arithmetic as `H`); the first that does not fit and every rule after it are left out of that prompt, never cut, and the mood instruction is never cut because of rules. The list and the editor show which rules are not in use, and `rul` counts only those in the prompt. The remote path selects the same way against the remote window.
 - **Topic.** The user names a topic phrase. The rule is injected beside the newest user message for the turn when that
   message passes the same union gate as recall (4.10) against the topic phrase. The topic phrase is indexed as a row of its
   own kind in the search table (full text and vector, written when the rule is saved) and is never returned by recall or the
@@ -1400,7 +1401,7 @@ for the summaries. R01b and R01c are parts of R01, not deferrals: R01 stays open
   off-topic one and when switched off; topic phrases never come back from recall or the tool; a topic rule still fires after Erase memory (the index is rebuilt) and after an embedder change; a topic rule is injected once per window and again after its message left it; topic rules and the recall block
   share the two ceilings, rules first, whole only; the carrier survives merge and restore. R01c: the rule text is in the note
   job prompt and in the day and period job prompts, and not in the prompt of a normal turn.
-- **On-device validation:** `validation/r01.sh` (local; estimated 5 minutes) and `validation/r01-remote.sh` (estimated 4):
+- **On-device validation:** `validation/r01a.sh` (local; estimated 5 minutes) and `validation/r01a-remote.sh` (estimated 4):
   an always-rule (a distinctive instruction) is followed on every turn, is absent when off, and the mood tag is present on
   every reply; the privacy policy states that rule text is sent to a configured remote server. After T03:
   `validation/r01-topic.sh` (estimated 5) and `validation/r01-topic-remote.sh` (estimated 4): a topic rule is followed on the
@@ -1453,7 +1454,7 @@ Runs after T05 and every item before it, because the defaults depend on the fini
 | Agreed: privacy policy rewritten | 4.12 | T01, T02, T03 | the policy states local storage, backup, erase, the embedding download and snippets sent to a remote server | policy test, `t03-remote.sh` |
 | 11 Time bound on what is read before the reply | 4.10, 4.11, 4.7 | T03, T04 | recall block and tool result within `min(free cells, v × wait)`, whole hits, highest ranked first | `t03.sh`, `t04.sh` and the remote ones |
 | 12 Quality and speed with a nearly full window; defaults from evidence | 4.14 | Q01 | derived defaults recorded; the user's override wins | `q01-short.sh`, `q01-full.sh`, `q01-compact.sh` |
-| 13 Custom rules injected at the right times | 4.13 | R01a, R01b, R01c | followed on the turn it applies to, absent when off or off-topic, present in the note job prompt; local and remote | `r01.sh`, `r01-topic.sh`, `r01-memory.sh` and the remote ones |
+| 13 Custom rules injected at the right times | 4.13 | R01a, R01b, R01c | followed on the turn it applies to, absent when off or off-topic, present in the note job prompt; local and remote | `r01a.sh`, `r01-topic.sh`, `r01-memory.sh` and the remote ones |
 | Lookup after compaction | 4.2, 4.9 to 4.11 | C04, T05 | the three-way lookup after a step, a day summary and a period summary, local and remote; the prompt holds the fact once | `c04-lookup.sh`, `c04-lookup-remote.sh`, `t05-lookup.sh`, `t05-lookup-remote.sh` |
 
 ## 6. Risks

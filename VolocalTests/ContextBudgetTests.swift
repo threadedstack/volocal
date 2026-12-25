@@ -334,6 +334,7 @@ final class ContextBudgetTests: XCTestCase {
         let (r, dir) = await recorder()
         defer { try? FileManager.default.removeItem(at: dir) }
         let p = VoicePipeline()
+        p.llmManager.local.contextParams.nCtx = 36_864   // no model is loaded: the size the active model would get
         await p.attachTimeline(r)
         p.debugTokenCounter = ({ $0.split(separator: " ").count }, "injected.gguf")
         p.currentResponse = "Sure, I was about to"
