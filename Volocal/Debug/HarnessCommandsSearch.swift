@@ -141,7 +141,11 @@ enum HarnessCommandsSearch {
                     let n = await TopicIndex.needsWork(store: rec.store, phrases: pipeline.topicPhrasesSource(), model: EmbedderModel.modelID)
                     return n.text || n.vectors
                 }
-                while await rec.store.vectorBacklog(model: EmbedderModel.modelID) > 0 || (await topicsPending()) {
+                func pending() async -> Bool {
+                    if await rec.store.vectorBacklog(model: EmbedderModel.modelID) > 0 { return true }
+                    return await topicsPending()
+                }
+                while await pending() {
                     guard CACurrentMediaTime() - t0 < timeout else { throw HarnessError("timeout: backlog=\(await rec.store.vectorBacklog(model: EmbedderModel.modelID)) idle=\(pipeline.idle.json)") }
                     // Counting the backlog reads every turn, on the store the job writes through: poll slowly.
                     try await Task.sleep(for: .seconds(1))
