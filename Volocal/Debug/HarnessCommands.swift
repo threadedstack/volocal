@@ -231,7 +231,7 @@ enum HarnessCommands {
             return ["enabled": enabled, "aecActive": a.aecActive, "engineRunning": ok] as [String: Any]
         }
         // A02b: plays a long reply with the assistant's own output looped back into the STT input at `echoGain`
-        // (default 0.25, an AEC-residual-like echo; 0 = silent mic). The mic is muted, so no user speaks:
+        // (default 0.25, an AEC-residual-like echo; 0 = silent mic). The mic is muted and isolated (no words, no levels), so no user speaks:
         // `noUser:true` (default) makes any accepted barge-in count as a self-interrupt. With a gain louder than the
         // output and `noUser:false` it is the positive control (a barge-in must be detected).
         h.register("level_trace") { args in
@@ -250,10 +250,15 @@ enum HarnessCommands {
             try await Task.sleep(for: .milliseconds(500))
             let before = (self0: pipeline.selfInterrupts, barge: pipeline.bargeIns, echo: pipeline.echoRejects, gate: pipeline.gateRejects,
                           users: pipeline.conversationHistory.filter { $0.role == .user }.count)
+            // Muted alone stops the room's words reaching the recogniser, but its LEVELS still reach the gate: a loud
+            // room then clears the gate in the silent gaps of the reply (output 0, mic 0.3-0.5) and counts as a
+            // self-interrupt. Isolated, the only input is the loopback of the reply itself.
+            let wasIsolated = a.bridge.micIsolated
             a.bridge.micMuted = true
+            a.bridge.micIsolated = true
             a.bridge.echoGain = gain
             pipeline.noUserExpected = noUser
-            defer { a.bridge.echoGain = nil; a.bridge.micMuted = false; pipeline.noUserExpected = false }
+            defer { a.bridge.echoGain = nil; a.bridge.micIsolated = wasIsolated; a.bridge.micMuted = false; pipeline.noUserExpected = false }
             pipeline.debugInjectUtterance(prompt)
             let t0 = Date()
             var spoke = false

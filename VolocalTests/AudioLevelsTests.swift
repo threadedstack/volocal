@@ -184,6 +184,21 @@ final class AudioLevelsTests: XCTestCase {
         XCTAssertEqual(bridge.poolFreeCount, AudioBufferPool.defaultSlots)
     }
 
+    /// `self_interrupt_test` mutes AND isolates the mic: the room's level never reaches the gate, while the injected
+    /// loopback of the reply still does.
+    func testMutedIsolatedMicPublishesNoLevelsButInjectedAudioDoes() {
+        let bridge = AudioBridge()
+        bridge.resetPool(format: fmt(48_000))
+        bridge.micMuted = true
+        bridge.micIsolated = true
+        bridge.ingest(buffer(rate: 48_000, frames: 1024, fill: { _ in 0.3 }))
+        XCTAssertEqual(bridge.levels.snapshot.inputUpdates, 0)
+        XCTAssertEqual(bridge.levels.inputPeak(window: 1, at: CFAbsoluteTimeGetCurrent() + 0.1), 0)
+        bridge.ingestInjected(buffer(rate: 48_000, frames: 1024, fill: { _ in 0.1 }), yieldToSTT: false)
+        XCTAssertGreaterThan(bridge.levels.snapshot.inputUpdates, 0)
+        XCTAssertGreaterThan(bridge.levels.inputPeak(window: 1, at: CFAbsoluteTimeGetCurrent() + 0.1), 0)   // injected buffers are stamped at their end
+    }
+
     /// Muting mid-chunk discards the partial chunk (and returns its slot) so stale audio never splices into STT.
     func testMuteAndClearDiscardPartialChunk() async {
         let bridge = AudioBridge()
