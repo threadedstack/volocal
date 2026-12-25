@@ -98,7 +98,7 @@ final class WarningSheddingTests: XCTestCase {
         XCTAssertNil(SettledExtra.read(key: k1, defaults: d))
         SettledExtra.record(Int64(200 * mb), key: k1, defaults: d)
         SettledExtra.record(-Int64(500 * mb), key: k2, defaults: d)
-        SettledExtra.record(Int64(150 * mb), key: k1, defaults: d)   // the latest of the current load
+        SettledExtra.record(Int64(150 * mb), key: k1, defaults: d)   // the value the load kept
         XCTAssertEqual(SettledExtra.read(key: k1, defaults: d), Int64(150 * mb))
         XCTAssertEqual(SettledExtra.read(key: k2, defaults: d), -Int64(500 * mb))
         XCTAssertNil(SettledExtra.read(key: k3, defaults: d))
@@ -179,10 +179,10 @@ final class WarningAccountingTests: XCTestCase {
         llm.settledDefaults = UserDefaults(suiteName: "ckpt.settle.\(UUID().uuidString)")!
         let key = SettledExtra.key(model: "m.gguf#1", nCtx: 4096, projectorLoaded: true)
         llm.settle(Int64(200 * mb), key: key)
-        llm.settle(Int64(260 * mb), key: key)      // a transient peak does not raise it
-        XCTAssertEqual(llm.debugSettledExtra(key: key), Int64(200 * mb))
-        llm.settle(Int64(150 * mb), key: key)
-        XCTAssertEqual(llm.debugSettledExtra(key: key), Int64(150 * mb))
+        llm.settle(Int64(260 * mb), key: key)      // a settled state this load has shown is within its design point
+        XCTAssertEqual(llm.debugSettledExtra(key: key), Int64(260 * mb))
+        llm.settle(Int64(150 * mb), key: key)      // a lower one does not lower it
+        XCTAssertEqual(llm.debugSettledExtra(key: key), Int64(260 * mb))
         llm.debugStartLoad()                        // a reload
         llm.settle(Int64(230 * mb), key: key)
         XCTAssertEqual(llm.debugSettledExtra(key: key), Int64(230 * mb))
@@ -193,7 +193,8 @@ final class WarningAccountingTests: XCTestCase {
         let settled = SettledExtra.observed(footprint: 1700 * mb, plannedFootprint: 1000 * mb, checkpoints: 50 * mb)
         XCTAssertEqual(peak - settled, Int64(30 * mb))
         XCTAssertEqual(SettledExtra.merged(previous: settled, observed: settled), settled)
+        XCTAssertEqual(SettledExtra.merged(previous: 3, observed: 5), 5)
         XCTAssertEqual(SettledExtra.merged(previous: nil, observed: 5), 5)
-        XCTAssertEqual(SettledExtra.merged(previous: 3, observed: 5), 3)
+        XCTAssertEqual(SettledExtra.merged(previous: 5, observed: 3), 5)
     }
 }

@@ -1,24 +1,33 @@
 {
   "cmd" : "ckpt_warning",
-  "endMs" : 531126307.979083,
-  "id" : "c179822382514997",
-  "launch" : "20261225-113531-d593",
+  "endMs" : 533017468.26800001,
+  "id" : "c17982258358434",
+  "launch" : "20261225-120905-92bf",
   "ok" : true,
   "result" : {
     "after" : {
-      "availableMB" : 2854.3000000000002,
+      "availableMB" : 2248.5999999999999,
       "checkpoints" : [
-
+        {
+          "kind" : "system",
+          "mb" : 28.300000000000001,
+          "tokens" : 767
+        },
+        {
+          "kind" : "rolling",
+          "mb" : 29.600000000000001,
+          "tokens" : 877
+        }
       ],
-      "footprintMB" : 1241.7,
+      "footprintMB" : 1847.4000000000001,
       "projectorLoaded" : false
     },
     "before" : {
-      "availableMB" : 2854.3000000000002,
-      "footprintMB" : 1241.7
+      "availableMB" : 2248.5999999999999,
+      "footprintMB" : 1847.4000000000001
     },
     "beforeState" : {
-      "availableMB" : 2854.3000000000002,
+      "availableMB" : 2248.5999999999999,
       "checkpoints" : [
         {
           "kind" : "system",
@@ -27,16 +36,16 @@
         },
         {
           "kind" : "rolling",
-          "mb" : 30.699999999999999,
-          "tokens" : 973
+          "mb" : 29.600000000000001,
+          "tokens" : 877
         }
       ],
-      "footprintMB" : 1241.7,
-      "projectorLoaded" : false
+      "footprintMB" : 1847.4000000000001,
+      "projectorLoaded" : true
     },
     "detail" : {
-      "availableMB" : 2854.3000000000002,
-      "checkpointMB" : 59,
+      "availableMB" : 2248.5999999999999,
+      "checkpointMB" : 57.799999999999997,
       "checkpoints" : [
         {
           "kind" : "system",
@@ -45,36 +54,57 @@
         },
         {
           "kind" : "rolling",
-          "mb" : 30.699999999999999,
-          "tokens" : 973
+          "mb" : 29.600000000000001,
+          "tokens" : 877
         }
       ],
-      "excessMB" : 197.90000000000001,
-      "footprintMB" : 1241.7,
+      "excessMB" : 174.09999999999999,
+      "footprintMB" : 1847.4000000000001,
       "limitMB" : 4096,
       "pendingReturnMB" : 0,
-      "plannedAvailableMB" : 3052.1999999999998,
+      "plannedAvailableMB" : 2422.6999999999998,
       "plannedFootprintMB" : 1438.3,
-      "projectorMB" : 0,
-      "projectorRebuildSeconds" : 0,
-      "readTokensPerSecond" : 209,
-      "rebuildSeconds" : 4.7000000000000002,
-      "settledExtraMB" : -453.40439224243164,
+      "projectorMB" : 709.79999999999995,
+      "projectorRebuildSeconds" : 0.81999999999999995,
+      "readTokensPerSecond" : 211,
+      "rebuildSeconds" : 0.80000000000000004,
+      "settledExtraMB" : 177.23290252685547,
       "settledExtraRecorded" : true,
       "shed" : [
-        "rolling",
-        "system"
+        "projector"
       ],
-      "shedMB" : 59
+      "shedMB" : 709.79999999999995
     },
     "natural" : false,
-    "releasedHeldMB" : 178,
-    "returnedAfterS" : 120,
+    "releasedHeldMB" : 177,
+    "returnedAfterS" : 1.6000000000000001,
     "settled" : {
-      "availableMB" : 3096.5,
-      "footprintMB" : 999.5
+      "availableMB" : 2890.5,
+      "footprintMB" : 1205.5
     },
+    "settledLog" : [
+      {
+        "keptMB" : 184.82355499267578,
+        "key" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf#1327696992|36864|proj",
+        "observedMB" : 184.82355499267578
+      },
+      {
+        "keptMB" : 179.733642578125,
+        "key" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf#1327696992|36864|proj",
+        "observedMB" : 179.733642578125
+      },
+      {
+        "keptMB" : 177.23290252685547,
+        "key" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf#1327696992|36864|proj",
+        "observedMB" : 177.23290252685547
+      },
+      {
+        "keptMB" : 177.23290252685547,
+        "key" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf#1327696992|36864|proj",
+        "observedMB" : 182.99766540527344
+      }
+    ],
     "warnings" : 1
   },
-  "startMs" : 531005947.53341597
+  "startMs" : 533015574.35554099
 }

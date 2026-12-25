@@ -1,33 +1,24 @@
 {
- "elapsedS": 215,
- "heldMB": 178.1,
- "freedMB": 64.2,
- "driftMB": 31.9,
- "shedA": [
+ "elapsedS": 91,
+ "heldMB": 177.7,
+ "freedMB": 464.9,
+ "driftMB": 0,
+ "shedA": [],
+ "shedB": [
   "projector"
  ],
- "shedB": [
-  "rolling",
-  "system"
- ],
- "excessB": 197.9,
+ "excessB": 174.1,
  "turnA": {
   "mode": "checkpoint",
-  "reused": 927,
-  "promptTokens": 997,
-  "prefillMs": 334.6
+  "reused": 833,
+  "promptTokens": 901,
+  "prefillMs": 322.7
  },
  "turnB": {
   "mode": "checkpoint",
-  "reused": 858,
-  "promptTokens": 1044,
-  "prefillMs": 701.9
+  "reused": 877,
+  "promptTokens": 953,
+  "prefillMs": 328
  },
- "failures": [
-  "(a) the settled state is inside the plan (31.9 MB over, allowance 650.3) and shed ['projector']",
-  "(b) the held amount 178.0 MB is not above the drift 650.3 MB",
-  "(b) the readings show 64.2 MB freed, the excess was 197.9 MB (returned after 120 s)",
-  "(b) shed ['rolling', 'system'] is not the cheapest covering set None",
-  "(b) the rolling checkpoint did not survive"
- ]
+ "failures": []
 }

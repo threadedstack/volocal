@@ -863,7 +863,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         return SettledExtra.key(model: "\(name)#\(size)", nCtx: n, projectorLoaded: isVisionLoaded)
     }
 
-    /// The settled extra recorded during this load, per key: a later recording in the same load can only lower it (`SettledExtra.merged`); a load
+    /// The settled extra recorded during this load, per key: a later recording in the same load can only raise it to the largest settled value shown (`SettledExtra.merged`); a load
     /// (first load, reload, another model file) starts with none, so its first recording replaces what an earlier load stored.
     private var settledThisLoad: [String: Int64] = [:]
     var settledDefaults: UserDefaults = .standard
@@ -885,7 +885,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
     }
 
-    /// Keeps the smallest settled extra of the load for `key` and stores it.
+    /// Keeps the largest settled extra of the load for `key` and stores it.
     func settle(_ extra: Int64, key: String) {
         let kept = SettledExtra.merged(previous: settledThisLoad[key], observed: extra)
         settledThisLoad[key] = kept
