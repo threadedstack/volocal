@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# covers: Volocal/Memory/RecallGate.swift Volocal/Memory/RecallBlock.swift Volocal/Memory/RecallBudget.swift Volocal/Memory/TimelineSearch.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Models/ConversationModel.swift Volocal/LLM/LLMBackend.swift Volocal/LLM/RemoteOpenAIProvider.swift
+# covers: Volocal/Memory/RecallGate.swift Volocal/Memory/RecallBlock.swift Volocal/Memory/RecallBudget.swift Volocal/Memory/TimelineSearch.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Models/ConversationModel.swift Volocal/LLM/LLMBackend.swift Volocal/LLM/RemoteOpenAIProvider.swift Volocal/LLM/RecallBudgetReader.swift Volocal/Memory/TimelineHub.swift
 # covers: Volocal/Debug/HarnessCommands.swift Volocal/Debug/HarnessCommandsSearch.swift Volocal/Debug/HarnessCommandsTimeline.swift Volocal/App/SettingsStore.swift scripts/fixtures/recall-seed.py docs/privacy-policy.html
 # serial-audio
 # T03 on-device validation (automatic recall, the remote path): the saved facts are outside the live window; with the Mac server
