@@ -58,11 +58,12 @@ extension Array where Element == ConversationMessage {
     /// Appends one tool step (spec 4I): the assistant entry carrying its calls (`text` = what was spoken before
     /// them, `rawText` = that text as the model wrote it, `callText` = the call markup verbatim, kept apart), then one `tool` entry per
     /// result in call order, each with its compact transcript line as `text`.
-    mutating func appendToolStep(text: String, rawText: String?, calls: [ToolCall], callText: String? = nil, results: [ToolResult]) {
+    mutating func appendToolStep(text: String, rawText: String?, calls: [ToolCall], callText: String? = nil, results: [ToolResult], rows: [TimelineTurn?] = []) {
         append(ConversationMessage(role: .assistant, text: text, rawText: rawText, toolCalls: calls, toolCallText: callText))
-        for r in results {
+        for (i, r) in results.enumerated() {
             let line = ToolLoop.compactLine(call: calls.first { $0.id == r.callID }, result: r)
-            append(ConversationMessage(role: .tool, text: line, toolResult: r))
+            let row = i < rows.count ? rows[i] : nil
+            append(ConversationMessage(id: row?.id ?? UUID(), role: .tool, text: line, toolResult: r, timestamp: row?.ts ?? Date(), seq: row?.seq))
         }
     }
 
@@ -102,7 +103,7 @@ extension Array where Element == ConversationMessage {
     }
 
     /// Appends one saved row the way the live conversation took it (context plan 4.8): utterances merge exactly as
-    /// they did live, a reply cut by a barge-in is not part of the window, markers add nothing. A picture is restored
+    /// they did live, a reply cut by a barge-in is not part of the window, a tool row is its step, markers add nothing. A picture is restored
     /// as the text the prompt shows for an older image (no pixels are saved).
     mutating func appendRestored(_ row: TimelineTurn) {
         switch row.role {
@@ -114,7 +115,21 @@ extension Array where Element == ConversationMessage {
             var m = ConversationMessage(id: row.id, role: .assistant, text: row.text, rawText: row.raw, timestamp: row.ts, seq: row.seq)
             m.tokens = row.meta.tokens; m.tokenizer = row.meta.tokenizer
             append(m)
-        case .tool, .reset:
+        case .tool:
+            // A step's rows are consecutive: the first opens it (what was spoken before the calls, the calls' markup), the others add their call.
+            guard let t = row.meta.tool else { return }
+            var result = t.result
+            result.text = row.text
+            let line = ToolLoop.compactLine(call: t.call, result: result)
+            let message = ConversationMessage(id: row.id, role: .tool, text: line, toolResult: result, timestamp: row.ts, seq: row.seq)
+            if t.index == 0 || !(lastIndex { $0.role == .assistant }.map { !self[$0].toolCalls.isEmpty } ?? false) {
+                append(ConversationMessage(role: .assistant, text: t.prose ?? "", rawText: t.rawProse, toolCalls: [t.call], toolCallText: t.callText))
+                append(message)
+            } else if let a = lastIndex(where: { $0.role == .assistant }) {
+                self[a].toolCalls.append(t.call)
+                append(message)
+            }
+        case .reset:
             break
         }
     }

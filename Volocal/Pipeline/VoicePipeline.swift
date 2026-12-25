@@ -145,6 +145,7 @@ final class VoicePipeline: ObservableObject {
         setupIdleWork()
         llmManager.local.onTokensCounted = { [weak self] fresh, tokenizer in self?.keepCounts(fresh, tokenizer: tokenizer) }
         toolRegistry.register(lookTool)
+        toolRegistry.register(memoryTool)
         lookTool.enabledProvider = { [weak self] in self?.lookAvailable() ?? false }
         if !Harness.isTestHost {
             lookAvailable = { [weak self] in self?.vision.isLookActive ?? false }
@@ -772,6 +773,8 @@ final class VoicePipeline: ObservableObject {
 
     let toolRegistry = ToolRegistry()
     let lookTool = LookTool()
+    /// `search_memory`: the saved conversation outside the live window (always offered; its sources are in `VoicePipeline+MemoryTool`).
+    private(set) lazy var memoryTool = MemoryTool(sources: memoryToolSources())
     private(set) lazy var toolLoop = ToolLoop(registry: toolRegistry)
     /// Wires the camera mode, the LLM mode and the projector (the vision gate, `look`'s `enabled`, the projector load).
     private(set) lazy var vision = VisionCoordinator(llm: llmManager)
@@ -1144,8 +1147,11 @@ final class VoicePipeline: ObservableObject {
         toolSteps.append((calls, results))
         toolTurns += 1
         // The call markup is stored apart (`toolCallText`); the spoken text keeps its mood tags for the next prompt.
+        // Each result is saved as a row of its own, between the question and the reply, and restored with its exchange.
+        let rows = timeline?.recordToolStep(calls: calls, results: results, prose: prose, rawProse: proseRaw.isEmpty ? nil : proseRaw,
+                                            callText: llmManager.lastToolCallText) ?? []
         conversationHistory.appendToolStep(text: prose, rawText: proseRaw.isEmpty ? nil : proseRaw, calls: calls,
-                                           callText: llmManager.lastToolCallText, results: results)
+                                           callText: llmManager.lastToolCallText, results: results, rows: rows)
         conversationHistory.releaseOlderImagePixels()
         currentResponse = ""
         rawResponse = ""

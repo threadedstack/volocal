@@ -151,7 +151,7 @@ actor TimelineStore {
         bind(s, 6, t.raw)
         bind(s, 7, t.meta.isEmpty ? nil : String(data: (try? JSONEncoder().encode(t.meta)) ?? Data(), encoding: .utf8))
         try step(s)
-        if t.role != .reset, !t.text.isEmpty {
+        if t.role == .user || t.role == .assistant, !t.text.isEmpty {   // tool results and markers are not searched
             let f = try statement("INSERT INTO search(text, kind, ref, ts) VALUES(?, 'turn', ?, ?)")
             bind(f, 1, t.text)
             bind(f, 2, String(t.seq))

@@ -36,6 +36,8 @@ struct TurnMeta: Codable, Equatable, Sendable {
     var tokens: Int?
     /// What counted `tokens`: the model file name, or `remote:<model>` for a server's usage.
     var tokenizer: String?
+    /// A `tool` row: the call it answers, how it ended and the step it belongs to (`text` is the result as the tool returned it).
+    var tool: ToolRowMeta?
 
     var isEmpty: Bool { self == TurnMeta() }
 }
@@ -54,4 +56,18 @@ struct TimelineStats: Equatable, Sendable {
 struct TimelineError: Error, CustomStringConvertible {
     let description: String
     init(_ d: String) { description = d }
+}
+
+/// What a `tool` row keeps besides the result text, so a restored window holds the step as it ran (context plan 4.8).
+struct ToolRowMeta: Codable, Equatable, Sendable {
+    /// Place of this result in its step (the calls the model made in one pass): the rows of a step are consecutive, in call order.
+    var index: Int
+    var call: ToolCall
+    /// The result without its text (the row's `text` is that) and without pixels.
+    var result: ToolResult
+    /// Only on the first row of a step (`index` 0): what was spoken before the calls, as shown and as the model wrote it, and the call
+    /// markup exactly as generated (a local step).
+    var prose: String?
+    var rawProse: String?
+    var callText: String?
 }

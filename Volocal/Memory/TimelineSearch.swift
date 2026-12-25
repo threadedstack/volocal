@@ -299,10 +299,15 @@ extension TimelineStore {
     func neighbour(of t: TimelineTurn) throws -> TimelineTurn? {
         switch t.role {
         case .user:
-            let next = try turns(fromSeq: t.seq + 1, limit: 1).first
-            return next?.role == .assistant ? next : nil
+            // Tool rows sit between a question and its reply.
+            let s = try statement("SELECT seq FROM turns WHERE seq > ? AND role != 'tool' ORDER BY seq LIMIT 1")
+            sqlite3_bind_int64(s, 1, t.seq)
+            let next: Int64? = sqlite3_step(s) == SQLITE_ROW ? sqlite3_column_int64(s, 0) : nil
+            sqlite3_reset(s)
+            guard let next, let row = try turn(seq: next), row.role == .assistant else { return nil }
+            return row
         case .assistant:
-            let s = try statement("SELECT seq FROM turns WHERE seq < ? ORDER BY seq DESC LIMIT 1")
+            let s = try statement("SELECT seq FROM turns WHERE seq < ? AND role != 'tool' ORDER BY seq DESC LIMIT 1")
             sqlite3_bind_int64(s, 1, t.seq)
             let previous: Int64? = sqlite3_step(s) == SQLITE_ROW ? sqlite3_column_int64(s, 0) : nil
             sqlite3_reset(s)

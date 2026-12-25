@@ -1,0 +1,395 @@
+import XCTest
+@testable import Volocal
+
+private func wordCount(_ text: String) -> Int { text.split(whereSeparator: { $0.isWhitespace }).count }
+
+// target: sim (the tool over a temporary store with full-text search, the registry, the request body and the saved rows: no model, audio or performance dependency)
+@MainActor
+final class MemoryToolTests: XCTestCase {
+    private var dirs: [URL] = []
+    private let day = 86_400.0
+    private var utc: Calendar { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!; return c }
+    /// 2026-12-02 12:00 UTC.
+    private let base = Date(timeIntervalSince1970: 1_796_212_800)
+
+    override func tearDown() {
+        for d in dirs { try? FileManager.default.removeItem(at: d) }
+        dirs = []
+        super.tearDown()
+    }
+
+    private func url() -> URL {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent("memtool-tests-\(UUID().uuidString)")
+        dirs.append(d)
+        return d.appendingPathComponent("timeline.sqlite")
+    }
+
+    /// One pair of rows per day from `base`: user and reply.
+    private func store(_ rows: [(TimelineTurn.Role, String)]) async throws -> TimelineStore {
+        let s = TimelineStore(url: url())
+        try await s.open()
+        for (i, row) in rows.enumerated() {
+            try await s.append(TimelineTurn(seq: Int64(i + 1), id: UUID(), ts: base.addingTimeInterval(Double(i / 2) * day), role: row.0, text: row.1))
+        }
+        return s
+    }
+
+    /// Words stand in for tokens: the bound arithmetic is what is tested.
+    private func words(_ text: String) -> Int { wordCount(text) }
+
+    private func sources(_ s: TimelineStore, excluding: [ClosedRange<Int64>] = [], gate: @escaping @Sendable (MemoryHit) -> Bool = { _ in true },
+                         free: Int? = nil, speed: Double? = nil, wait: TimeInterval? = nil) -> MemoryTool.Sources {
+        MemoryTool.Sources(
+            search: { q, from, to, limit in
+                await TimelineSearch(store: s, embedder: nil).search(q, from: from, to: to, limit: limit ?? Int.max, excluding: excluding).hits
+            },
+            passesGate: gate, freeCells: { free }, readSpeed: { speed }, longestWait: { wait },
+            tokens: { wordCount($0) })
+    }
+
+    private func tool(_ s: TimelineStore, excluding: [ClosedRange<Int64>] = [], gate: @escaping @Sendable (MemoryHit) -> Bool = { _ in true },
+                      free: Int? = nil, speed: Double? = nil, wait: TimeInterval? = nil) -> MemoryTool {
+        MemoryTool(calendar: utc, sources: sources(s, excluding: excluding, gate: gate, free: free, speed: speed, wait: wait))
+    }
+
+    private func run(_ t: MemoryTool, _ args: [ToolArg]) async -> ToolResult { await t.run(ToolCall(name: t.name, args: args), context: ToolContext()) }
+    private func q(_ s: String) -> ToolArg { ToolArg(key: "query", value: .string(s)) }
+    private func limit(_ n: Int) -> ToolArg { ToolArg(key: "limit", value: .int(n)) }
+    private func lines(_ r: ToolResult) -> [String] { (r.text ?? "").split(separator: "\n").map(String.init) }
+
+    private let past: [(TimelineTurn.Role, String)] = [
+        (.user, "My sister Dana's wedding is on June 14."), (.assistant, "I'll remember that."),
+        (.user, "The garage door code is 4471."), (.assistant, "Noted, the code is safe with me."),
+        (.user, "I planted tomatoes in the garden."), (.assistant, "Tomatoes like a lot of sun."),
+    ]
+
+    // MARK: Schema and spec
+
+    func testSchemaAndSpec() {
+        let t = MemoryTool(sources: sources(TimelineStore(url: url())))
+        XCTAssertEqual(t.name, "search_memory")
+        XCTAssertEqual(t.schema.fields.map(\.name), ["query", "from", "to", "limit"])
+        XCTAssertEqual(t.schema.fields.map(\.required), [true, false, false, false])
+        XCTAssertEqual(t.schema.fields.map(\.kind), [.string, .string, .string, .int])
+        XCTAssertFalse(t.schema.hasBody)
+        XCTAssertFalse(t.sideEffects); XCTAssertFalse(t.needsNetwork); XCTAssertFalse(t.final); XCTAssertFalse(t.requiresConfirmation)
+        XCTAssertNil(t.timeout, "no time constant: a barge-in or the end of the turn ends the call")
+        XCTAssertNil(ToolLimits.shared.limit(for: t))
+        XCTAssertEqual(t.maxResultChars, Int.max, "the loop's trim never cuts a result the budget already bounded")
+        XCTAssertTrue(t.enabled)
+        XCTAssertTrue(t.description.contains("earlier"), "tells the model when to call it")
+        XCTAssertEqual(t.spec, ToolSpec(name: "search_memory", description: t.description, schema: t.schema, final: false))
+    }
+
+    // MARK: Results
+
+    func testACallReturnsDatedWholeLinesWithTheNeighbour() async throws {
+        let r = await run(tool(try await store(past)), [q("garage door code")])
+        XCTAssertEqual(r.kind, .ok)
+        XCTAssertEqual(r.text, "[2026-12-03, user] The garage door code is 4471.\n[2026-12-03, assistant] Noted, the code is safe with me.")
+        XCTAssertFalse(r.final)
+    }
+
+    func testTheResultIsNotCutByTheLoopsDefaultTrimAndNoLineIsCut() async throws {
+        let long = String(repeating: "garden notes ", count: 400)   // 5,200 characters in one line
+        let s = try await store((0..<10).map { ($0 % 2 == 0 ? .user : .assistant, "garden \($0) " + long) })
+        let reg = ToolRegistry(); let t = tool(s); reg.register(t)
+        let results = await ToolLoop(registry: reg).run([ToolCall(name: t.name, args: [q("garden")])], context: ToolContext())
+        let r = try XCTUnwrap(results.first)
+        let text = try XCTUnwrap(r.text)
+        XCTAssertGreaterThan(text.count, 1500)
+        XCTAssertFalse(text.contains("(truncated)"))
+        XCTAssertEqual(lines(r).count, 10)
+        XCTAssertTrue(lines(r).allSatisfy { $0.hasSuffix("garden notes") }, "every line is whole")
+    }
+
+    func testTheLiveWindowIsLeftOut() async throws {
+        let r = await run(tool(try await store(past), excluding: [3...6]), [q("garage door code")])
+        XCTAssertEqual(r.text, "nothing found")
+    }
+
+    func testNothingFound() async throws {
+        let t = tool(try await store(past))
+        for query in ["submarine", "the and of"] {
+            let r = await run(t, [q(query)])
+            XCTAssertEqual(r.kind, .ok, query)
+            XCTAssertEqual(r.text, "nothing found", query)
+        }
+    }
+
+    // MARK: Limit, gate and dates
+
+    func testTheModelsLimitSetsHowManyHitsAndSkipsTheGate() async throws {
+        let s = try await store((0..<20).map { ($0 % 2 == 0 ? .user : .assistant, "tomato note \($0)") })
+        let t = tool(s, gate: { _ in false })
+        let none = await run(t, [q("tomato")])
+        XCTAssertEqual(none.text, "nothing found", "without a limit only the hits that pass the gate")
+        let one = await run(t, [q("tomato"), limit(1)])
+        XCTAssertEqual(lines(one).count, 2, "one hit: the matched turn and its neighbour")
+        let three = await run(t, [q("tomato"), limit(3)])
+        XCTAssertEqual(lines(three).count, 6)
+        let many = await run(t, [q("tomato"), limit(500)])
+        XCTAssertGreaterThan(lines(many).count, 6, "the model's own number, not a fixed one")
+        let asNumber = await run(t, [q("tomato"), ToolArg(key: "limit", value: .number(2))])
+        XCTAssertEqual(lines(asNumber).count, 4)
+    }
+
+    func testWithoutALimitTheHitsThatPassTheGate() async throws {
+        let s = try await store(past)
+        let all = await run(tool(s, gate: { _ in true }), [q("wedding garage tomatoes")])
+        XCTAssertEqual(lines(all).count, 6)
+        let gated = await run(tool(s, gate: { $0.turn.text.contains("garage") }), [q("wedding garage tomatoes")])
+        XCTAssertEqual(lines(gated), ["[2026-12-03, user] The garage door code is 4471.", "[2026-12-03, assistant] Noted, the code is safe with me."])
+    }
+
+    func testDateArgumentsFilterByDayInclusive() async throws {
+        let t = tool(try await store(past))   // pairs on 12-02, 12-03, 12-04
+        func days(_ args: [ToolArg]) async -> Set<String> {
+            let r = await run(t, [q("wedding garage tomatoes code garden")] + args)
+            return Set(lines(r).map { String($0.dropFirst().prefix(10)) })
+        }
+        let all = await days([])
+        XCTAssertEqual(all, ["2026-12-02", "2026-12-03", "2026-12-04"])
+        let only = await days([ToolArg(key: "from", value: .string("2026-12-03")), ToolArg(key: "to", value: .string("2026-12-03"))])
+        XCTAssertEqual(only, ["2026-12-03"], "the whole of the day, both ends")
+        let after = await days([ToolArg(key: "from", value: .string("2026-12-04"))])
+        XCTAssertEqual(after, ["2026-12-04"])
+        let before = await days([ToolArg(key: "to", value: .string("2026-12-02T23:59:59Z"))])
+        XCTAssertEqual(before, ["2026-12-02"], "a date and time is taken as given")
+        let none = await run(t, [q("garage"), ToolArg(key: "to", value: .string("2026-12-01"))])
+        XCTAssertEqual(none.text, "nothing found")
+    }
+
+    func testBadArgumentsGiveAnErrorResult() async throws {
+        let t = tool(try await store(past))
+        let cases: [[ToolArg]] = [
+            [], [q("")], [q("   ")], [ToolArg(key: "query", value: .int(4))],
+            [q("garage"), ToolArg(key: "from", value: .string("last tuesday"))],
+            [q("garage"), ToolArg(key: "from", value: .string("2026-13-40"))],
+            [q("garage"), ToolArg(key: "to", value: .int(5))],
+            [q("garage"), ToolArg(key: "from", value: .string("2026-12-04")), ToolArg(key: "to", value: .string("2026-12-02"))],
+            [q("garage"), ToolArg(key: "limit", value: .string("lots"))],
+            [q("garage"), limit(0)], [q("garage"), limit(-3)],
+            [q("garage"), ToolArg(key: "limit", value: .number(2.5))],
+        ]
+        for args in cases {
+            let r = await run(t, args)
+            XCTAssertEqual(r.kind, .error, "\(args)")
+            XCTAssertFalse((r.text ?? "").isEmpty, "the model can read what to fix: \(args)")
+        }
+        // Through the loop an unparsable call is answered as an error too, and the tool is not run.
+        let reg = ToolRegistry(); reg.register(t)
+        var bad = ToolCall(name: t.name); bad.invalidArguments = "{oops"
+        let r = await ToolLoop(registry: reg).run([bad], context: ToolContext())
+        XCTAssertEqual(r.first?.kind, .error)
+    }
+
+    // MARK: The two ceilings
+
+    /// Ten hits, each a pair of lines of 5 and 3 words after the 3-word prefix of its date and speaker: the sizes are exact.
+    private func sized() async throws -> TimelineStore {
+        try await store((0..<10).flatMap { i in [(TimelineTurn.Role.user, "tomato one two \(i)"), (.assistant, "ok noted")] })
+    }
+
+    func testTheFreeCellsBoundTheResultInWholeHits() async throws {
+        let s = try await sized()
+        let unbounded = await run(tool(s), [q("tomato")])
+        XCTAssertEqual(lines(unbounded).count, 20)
+        let each = words(lines(unbounded).prefix(2).joined(separator: "\n"))   // tokens of one hit
+        for cells in [each, each + 1, 3 * each - 1, 3 * each, 7 * each] {
+            let r = await run(tool(s, free: cells), [q("tomato")])
+            XCTAssertLessThanOrEqual(words(r.text ?? ""), cells)
+            XCTAssertEqual(lines(r).count % 2, 0, "whole hits only")
+            XCTAssertEqual(lines(r).count / 2, min(10, cells / each), "as many whole hits as fit")
+        }
+        let tooSmall = await run(tool(s, free: each - 1), [q("tomato")])
+        XCTAssertEqual(tooSmall.text, "nothing found", "no hit fits")
+        let none = await run(tool(s, free: 0), [q("tomato")])
+        XCTAssertEqual(none.text, "nothing found")
+    }
+
+    func testTheWaitBoundsTheResultAsReadSpeedTimesWait() async throws {
+        let s = try await sized()
+        let sizeRun = await run(tool(s), [q("tomato")])
+        let each = words(lines(sizeRun).prefix(2).joined(separator: "\n"))
+        let r = await run(tool(s, speed: Double(each) * 2, wait: 1.5), [q("tomato")])   // 3 hits' worth
+        XCTAssertEqual(lines(r).count / 2, 3)
+        XCTAssertLessThanOrEqual(words(r.text ?? ""), Int(Double(each) * 2 * 1.5))
+        // The smaller of the two wins.
+        let both = await run(tool(s, free: 2 * each, speed: 1000, wait: 10), [q("tomato")])
+        XCTAssertLessThanOrEqual(words(both.text ?? ""), 2 * each)
+        let both2 = await run(tool(s, free: 50 * each, speed: Double(each), wait: 1), [q("tomato")])
+        XCTAssertLessThanOrEqual(words(both2.text ?? ""), each)
+        XCTAssertEqual(lines(both2).count, 2)
+    }
+
+    func testAQuantityNotMeasuredYetDoesNotBound() async throws {
+        let s = try await sized()
+        // No read speed yet: only the free cells.
+        let a = await run(tool(s, free: 4 * 10, speed: nil, wait: 1), [q("tomato")])
+        XCTAssertLessThanOrEqual(words(a.text ?? ""), 40)
+        XCTAssertGreaterThan(lines(a).count, 0)
+        // No wait set or derived yet: only the free cells.
+        let b = await run(tool(s, free: 1000, speed: 5, wait: nil), [q("tomato")])
+        XCTAssertEqual(lines(b).count, 20)
+        // Neither known: nothing bounds.
+        let c = await run(tool(s), [q("tomato")])
+        XCTAssertEqual(lines(c).count, 20)
+    }
+
+    func testTheModelsLimitStillRespectsBothCeilings() async throws {
+        let s = try await sized()
+        let sizeRun = await run(tool(s), [q("tomato")])
+        let each = words(lines(sizeRun).prefix(2).joined(separator: "\n"))
+        let r = await run(tool(s, free: 2 * each, speed: 1, wait: 1000), [q("tomato"), limit(5)])
+        XCTAssertLessThanOrEqual(lines(r).count / 2, 2, "the wait is the user's, not the model's to waive")
+        XCTAssertLessThanOrEqual(words(r.text ?? ""), 2 * each)
+        let fewer = await run(tool(s, free: 100 * each), [q("tomato"), limit(3)])
+        XCTAssertEqual(lines(fewer).count / 2, 3, "the limit still sets how many")
+    }
+
+    func testAHitThatDoesNotFitIsSkippedAndTheNextShorterOneTried() async throws {
+        let s = try await store([(.user, "tomato " + String(repeating: "big ", count: 50)), (.assistant, "ok"), (.user, "tomato small"), (.assistant, "ok")])
+        let r = await run(tool(s, free: 12), [q("tomato")])
+        XCTAssertEqual(lines(r), ["[2026-12-03, user] tomato small", "[2026-12-03, assistant] ok"])
+    }
+
+    func testBestHitsComeFirst() async throws {
+        let s = try await store([(.user, "alpha"), (.assistant, "x1"), (.user, "alpha beta gamma"), (.assistant, "x2")])
+        let r = await run(tool(s), [q("alpha beta gamma")])
+        XCTAssertTrue(lines(r).first?.contains("alpha beta gamma") ?? false, "the better match is first")
+    }
+
+    // MARK: Cancelling
+
+    func testCancellingTheCallEndsItWithoutATimeout() async throws {
+        let slow = MemoryTool.Sources(search: { _, _, _, _ in try? await Task.sleep(for: .seconds(60)); return [] },
+                                      passesGate: { _ in true }, freeCells: { nil }, readSpeed: { nil }, longestWait: { nil }, tokens: { _ in 0 })
+        let t = MemoryTool(sources: slow)
+        let reg = ToolRegistry(); reg.register(t)
+        let l = ToolLoop(registry: reg)
+        let started = Date()
+        async let result = l.run([ToolCall(name: t.name, args: [q("anything")])], context: ToolContext())
+        try await Task.sleep(for: .milliseconds(150))
+        l.cancel()
+        let r = await result
+        XCTAssertEqual(r.first?.kind, .cancelled)
+        XCTAssertLessThan(Date().timeIntervalSince(started), 5)
+    }
+
+    // MARK: Registry and request
+
+    func testTheSpecIsOfferedThroughTheRegistryAndTheRemoteRequestAndEveryFormat() throws {
+        let p = VoicePipeline()
+        p.lookAvailable = { false }
+        XCTAssertTrue(p.toolRegistry.enabledSpecs().map(\.name).contains("search_memory"), "always enabled")
+        let spec = try XCTUnwrap(p.toolRegistry.enabledSpecs().first { $0.name == "search_memory" })
+        XCTAssertEqual(spec, p.memoryTool.spec)
+
+        // Remote: the OpenAI tools adapter writes it into the request body.
+        var cfg = RemoteServerConfig(); cfg.baseURL = "http://x:1/v1"; cfg.modelName = "m"; cfg.serverType = .llamaCpp
+        let values = OpenAIToolFormat().templateTools([spec])
+        let body = RemoteOpenAIProvider.requestBody(messages: [], params: .voiceDefault, config: cfg, thinkingOff: true, tools: values)
+        let tools = try XCTUnwrap(body["tools"] as? [[String: Any]])
+        let fn = try XCTUnwrap(tools.first?["function"] as? [String: Any])
+        XCTAssertEqual(fn["name"] as? String, "search_memory")
+        let params = try XCTUnwrap(fn["parameters"] as? [String: Any])
+        XCTAssertEqual((params["properties"] as? [String: Any])?.keys.sorted(), ["from", "limit", "query", "to"])
+        XCTAssertEqual(params["required"] as? [String], ["query"])
+        let data = try XCTUnwrap(RemoteOpenAIProvider.encode(body, tools: values))
+        XCTAssertTrue(String(decoding: data, as: UTF8.self).contains(#""name":"search_memory""#))
+
+        // Local: every family's native format renders the same spec (a template path or the system block).
+        for format in [Qwen35ToolFormat() as any ToolFormat, HermesToolFormat(), Llama3ToolFormat(), LFM2ToolFormat(), Gemma3ToolFormat(), CompactToolFormat()] {
+            let text = format.systemBlock([spec]) + format.templateTools([spec]).map(\.text).joined()
+            XCTAssertTrue(text.contains("search_memory"), format.id)
+        }
+        // A call in the family's own format parses back into the tool's arguments.
+        let call = ToolCall(id: "c", name: "search_memory", args: [ToolArg(key: "query", value: .string("axolotl")), ToolArg(key: "limit", value: .int(2))])
+        var parser = Qwen35ToolFormat().makeParser(tools: [spec], thinking: .off)
+        let events = parser.feed(Qwen35ToolFormat().renderCalls([call])) + parser.finish()
+        let parsed = events.compactMap { e -> ToolCall? in if case .call(let c) = e { return c } else { return nil } }
+        XCTAssertEqual(parsed.first?.name, "search_memory")
+        XCTAssertEqual(parsed.first?.args, call.args)
+    }
+
+    func testTheWordingLivesInOnePlace() throws {
+        let t = MemoryTool(sources: sources(TimelineStore(url: url())))
+        XCTAssertEqual(t.description, MemoryToolText.description)
+        XCTAssertEqual(t.schema.fields.map(\.help), [MemoryToolText.queryHelp, MemoryToolText.fromHelp, MemoryToolText.toHelp, MemoryToolText.limitHelp])
+        XCTAssertNil(t.localDescription, "one wording for the device and a remote server")
+    }
+
+    // MARK: Tool results as rows
+
+    private func recorder() async -> TimelineRecorder {
+        let r = TimelineRecorder(store: TimelineStore(url: url()))
+        await r.open()
+        return r
+    }
+
+    func testAToolStepIsSavedAsRowsAndRestoredWithItsExchangeInOrder() async throws {
+        let r = await recorder()
+        r.recordUser("what did I say about the code and the wedding")
+        let c1 = ToolCall(id: "c1", name: "search_memory", args: [ToolArg(key: "query", value: .string("code"))])
+        let c2 = ToolCall(id: "c2", name: "search_memory", args: [ToolArg(key: "query", value: .string("wedding"))])
+        let long = String(repeating: "result line ", count: 300)   // far past the loop's old default
+        let res1 = ToolResult(callID: "c1", name: "search_memory", kind: .ok, text: long)
+        let res2 = ToolResult(callID: "c2", name: "search_memory", kind: .error, text: "from is after to")
+        let rows = r.recordToolStep(calls: [c1, c2], results: [res1, res2], prose: "Let me check.", rawProse: "[mood:curious:2]Let me check.", callText: "<tool_call>x</tool_call>")
+        r.recordAssistant("It is 4471.", raw: "[mood:calm:2]It is 4471.", meta: TurnMeta(mood: "calm:2"))
+        await r.flush()
+        let saved = try await r.store.turns()
+        XCTAssertEqual(saved.map(\.role), [.user, .tool, .tool, .assistant], "the rows sit between the question and the reply, in call order")
+        XCTAssertEqual(saved[1].text, long, "the text as the tool returned it, nothing cut")
+        XCTAssertEqual(saved[2].text, "from is after to")
+        XCTAssertEqual(rows.compactMap { $0?.seq }, [saved[1].seq, saved[2].seq])
+
+        let window = await r.restoreWindow(limit: 80)
+        XCTAssertEqual(window.map(\.role), [.user, .assistant, .tool, .tool, .assistant], "one step: one assistant entry with both calls")
+        XCTAssertEqual(window[1].toolCalls, [c1, c2])
+        XCTAssertEqual(window[1].text, "Let me check.")
+        XCTAssertEqual(window[1].rawText, "[mood:curious:2]Let me check.")
+        XCTAssertEqual(window[1].toolCallText, "<tool_call>x</tool_call>")
+        XCTAssertEqual(window[2].toolResult, res1)
+        XCTAssertEqual(window[3].toolResult, res2)
+        XCTAssertEqual(window[2].id, saved[1].id)
+        XCTAssertEqual(window[3].seq, saved[2].seq)
+        let prompt = window.chatMessages
+        XCTAssertEqual(prompt.map(\.role), [.user, .assistant, .tool, .tool, .assistant], "a prompt the model can read again")
+        XCTAssertEqual(prompt[2].toolCallID, "c1"); XCTAssertEqual(prompt[3].toolCallID, "c2")
+        XCTAssertEqual(prompt[2].content, long)
+    }
+
+    func testTwoStepsOfOneTurnAndATurnAfterThemRestoreInOrder() async throws {
+        let r = await recorder()
+        r.recordUser("first question")
+        for n in 1...2 {
+            let c = ToolCall(id: "k\(n)", name: "search_memory")
+            r.recordToolStep(calls: [c], results: [ToolResult(callID: c.id, name: c.name, kind: .ok, text: "r\(n)")], prose: "", rawProse: nil, callText: nil)
+        }
+        r.recordAssistant("answer", raw: nil, meta: TurnMeta())
+        r.recordUser("second question")
+        r.recordAssistant("second answer", raw: nil, meta: TurnMeta())
+        await r.flush()
+        let window = await r.restoreWindow(limit: 80)
+        XCTAssertEqual(window.map(\.role), [.user, .assistant, .tool, .assistant, .tool, .assistant, .user, .assistant])
+        XCTAssertEqual(window.compactMap { $0.toolResult?.text }, ["r1", "r2"])
+        XCTAssertEqual(window[1].toolCalls.map(\.id), ["k1"]); XCTAssertEqual(window[3].toolCalls.map(\.id), ["k2"])
+    }
+
+    func testToolRowsAreNotSearchedAndDoNotSplitAnExchange() async throws {
+        let r = await recorder()
+        r.recordUser("what is the garage door code")
+        let c = ToolCall(id: "c1", name: "search_memory")
+        r.recordToolStep(calls: [c], results: [ToolResult(callID: "c1", name: "search_memory", kind: .ok, text: "[2026-12-02, user] The garage door code is 4471.")], prose: "", rawProse: nil, callText: nil)
+        r.recordAssistant("It is 4471.", raw: nil, meta: TurnMeta())
+        await r.flush()
+        let out = await TimelineSearch(store: r.store, embedder: nil).search("4471 garage")
+        XCTAssertEqual(out.hits.count, 1, "the exchange is one hit")
+        let hit = try XCTUnwrap(out.hits.first)
+        XCTAssertNotEqual(hit.turn.role, .tool, "a tool row is never a hit")
+        XCTAssertEqual(Set([hit.turn.text, hit.neighbour?.text ?? ""]), ["what is the garage door code", "It is 4471."],
+                       "the question and its reply belong together with the tool row between them")
+    }
+}

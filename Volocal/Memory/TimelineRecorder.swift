@@ -107,6 +107,19 @@ final class TimelineRecorder: ObservableObject {
         ops.yield { try await $0.setTokens(seq: seq, tokens: tokens, tokenizer: tokenizer) }
     }
 
+    /// Saves one tool step: one row of role `tool` per result, in call order, each with its result text exactly as the
+    /// tool returned it (after the loop's own handling). The rows come between the question and the reply.
+    @discardableResult
+    func recordToolStep(calls: [ToolCall], results: [ToolResult], prose: String, rawProse: String?, callText: String?, at ts: Date = Date()) -> [TimelineTurn?] {
+        results.enumerated().map { i, r in
+            var meta = r
+            meta.text = nil
+            let tool = ToolRowMeta(index: i, call: calls.first { $0.id == r.callID } ?? ToolCall(id: r.callID, name: r.name), result: meta,
+                                   prose: i == 0 ? prose : nil, rawProse: i == 0 ? rawProse : nil, callText: i == 0 ? callText : nil)
+            return record(.tool, text: r.text ?? "", raw: nil, meta: TurnMeta(tool: tool), ts: ts)
+        }
+    }
+
     /// Reset chat: the live window starts after this row. One marker is enough for an already empty window.
     func recordReset() {
         guard lastRole != nil, lastRole != .reset else { return }
