@@ -330,6 +330,23 @@ final class ContextBudgetTests: XCTestCase {
         XCTAssertEqual(window.map(\.tokenizer), ["m.gguf", "m.gguf"])
     }
 
+    func testAReplyCutShortIsSavedWithItsCount() async throws {
+        let (r, dir) = await recorder()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let p = VoicePipeline()
+        await p.attachTimeline(r)
+        p.debugTokenCounter = ({ $0.split(separator: " ").count }, "injected.gguf")
+        p.currentResponse = "Sure, I was about to"
+        p.testSetState(.processing)
+        p.resetChat()   // cuts the reply in flight, the way a barge-in or a cancel does
+        await r.flush()
+        let rows = try await r.store.lastTurns(limit: 3)
+        let cut = try XCTUnwrap(rows.first { $0.role == .assistant })
+        XCTAssertEqual(cut.meta.interrupted, true)
+        XCTAssertEqual(cut.meta.tokens, 5, "a cut reply's row is counted like any other")
+        XCTAssertEqual(cut.meta.tokenizer, "injected.gguf")
+    }
+
     func testMergedAndPictureMessagesDoNotTakeARowsCount() {
         var rows: [ConversationMessage] = []
         let first = TimelineTurn(seq: 1, id: UUID(), ts: Date(), role: .user, text: "one", raw: nil, meta: TurnMeta(tokens: 1, tokenizer: "m"))

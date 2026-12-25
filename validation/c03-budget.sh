@@ -90,7 +90,7 @@ python3 -I - "$EV" <<'PY' || fail=1
 import json,sys
 ev=sys.argv[1]
 def r(n): d=json.load(open(f"{ev}/{n}.json")); return d.get("result",d)
-kept=r("ov-state")["llm"]["historyKept"]
+kept=r("ov-state")["llm"]["prefix"]["historyKept"]
 prompt=r("ov-prompt")["lastPrompt"]
 inprompt=prompt.count("<|im_start|>")-2
 ok=0<inprompt<kept
@@ -130,7 +130,9 @@ ck "$EV/03-budget.json" 'r["path"]=="local" and r["measured"] and r["windowSourc
 ck "$EV/03-budget.json" "$ARITH" "H equals n - sys - rul - tools - mem - rec - R - T, free equals H - h"
 ck "$EV/03-budget.json" 'r["R"]==r["reserve"]["maxTokens"]+(r["reserve"]["thinkBudget"] if r["reserve"]["thinking"]=="on" else 0)' "R is the user's reply setting (and thinking allowance when on)"
 ck "$EV/03-budget.json" 'r["sys"]>0 and r["T"]>0 and r["h"]>0 and r["rul"]==0 and r["mem"]==0 and r["rec"]==0' "sys, T and the history are measured; rules, memory and recall are zero until they exist"
-ck "$EV/03-budget.json" 'len(r["rows"])>=6 and all(x["tokens"] is not None and x["tokens"]>0 and x["tokenizer"]==r["tokenizer"] for x in r["rows"])' "every saved row carries meta.tokens counted by the loaded tokenizer"
+# Plan 4.1 (line "Each message's token count is cached (`meta.tokens`...)") and C03 part 1 ("each message's token count is recorded in
+# `meta.tokens`"): the message rows, user and assistant, carry it; a `reset` marker has no text and no count.
+ck "$EV/03-budget.json" 'len([x for x in r["rows"] if x["role"]!="reset"])>=6 and all(x["tokens"] is not None and x["tokens"]>0 and x["tokenizer"]==r["tokenizer"] for x in r["rows"] if x["role"]!="reset")' "every saved message row (user and assistant, a cut reply included) carries meta.tokens counted by the loaded tokenizer"
 ck "$EV/03-budget.json" 'r["lastTurn"]["tokenized"]==0 and r["lastTurn"]["cached"]>=5 and r["history"]["counted"]==r["history"]["messages"]' "the last turn tokenised no message text: every message carried its count"
 c 03-open open_settings '{"tab":"brain"}'
 for _ in $(seq 1 30); do c 03-state state '{}'; python3 -I - "$EV/03-state.json" <<'PY' && break

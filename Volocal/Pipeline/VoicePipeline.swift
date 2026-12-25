@@ -405,13 +405,32 @@ final class VoicePipeline: ObservableObject {
     /// `meta.tokens` (the same number when the row is the whole message). With no model loaded the counts come from the server's
     /// usage instead (`countFromUsage`), or from the provider when the message is first needed.
     private func countTokens(rowText: String, seq: Int64?) {
-        guard let ctx = llmManager.local.context, let tokenizer = llmManager.local.tokenizerID, !conversationHistory.isEmpty else { return }
+        guard let counter = tokenCounter(), !conversationHistory.isEmpty else { return }
         let i = conversationHistory.count - 1
         let text = conversationHistory[i].rawText ?? conversationHistory[i].text
-        let n = ctx.tokenCountNow(text)
+        let n = counter.count(text)
         conversationHistory[i].tokens = n
-        conversationHistory[i].tokenizer = tokenizer
-        if let seq { timeline?.recordTokens(seq: seq, tokens: rowText == text ? n : ctx.tokenCountNow(rowText), tokenizer: tokenizer) }
+        conversationHistory[i].tokenizer = counter.tokenizer
+        if let seq { timeline?.recordTokens(seq: seq, tokens: rowText == text ? n : counter.count(rowText), tokenizer: counter.tokenizer) }
+    }
+
+    /// The loaded model's tokenizer as a counter, nil with no model loaded.
+    private func tokenCounter() -> (count: (String) -> Int, tokenizer: String)? {
+        #if DEBUG
+        if let c = debugTokenCounter { return c }
+        #endif
+        guard let ctx = llmManager.local.context, let tokenizer = llmManager.local.tokenizerID else { return nil }
+        return ({ ctx.tokenCountNow($0) }, tokenizer)
+    }
+    #if DEBUG
+    /// Unit tests: a tokenizer for the rows, with no model loaded.
+    var debugTokenCounter: (count: (String) -> Int, tokenizer: String)?
+    #endif
+
+    /// A reply row saved when the reply was cut short gets its count like every other row.
+    private func countRow(_ row: TimelineTurn?, text: String) {
+        guard let row, let counter = tokenCounter() else { return }
+        timeline?.recordTokens(seq: row.seq, tokens: counter.count(text), tokenizer: counter.tokenizer)
     }
 
     /// The previous remote turns' usage, to take a user message's count from the difference of two turns' `prompt_tokens`.
@@ -510,7 +529,8 @@ final class VoicePipeline: ObservableObject {
         remoteLedger.forget()
         // A reply cut while it was being generated is saved with what it had so far (it does not join the live window).
         if !currentResponse.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            timeline?.recordAssistant(currentResponse, raw: rawResponse.isEmpty ? nil : rawResponse, meta: replyMeta(interrupted: true))
+            let row = timeline?.recordAssistant(currentResponse, raw: rawResponse.isEmpty ? nil : rawResponse, meta: replyMeta(interrupted: true))
+            countRow(row, text: rawResponse.isEmpty ? currentResponse : rawResponse)
         }
         speech.stop()
         llmManager.cancel()
