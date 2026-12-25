@@ -510,8 +510,8 @@ summaries. While the reply is still playing, 2 to 5 run and prewarm follows when
 - **Memory warning:** side sequence, job progress, checkpoints and the embedding model are dropped; everything in
   the timeline store stays. If the memory cap lowers the context size, the model reloads, the budget is recomputed and
   the next turn uses the bounded read.
-- **Background:** the model is freed as today. On return the model reloads and the full prompt is rebuilt in the break;
-  a turn that arrives first uses the bounded read.
+- **Background:** the model is freed as today. On return the model reloads and the first reply reads the step-form
+  prompt (4.4).
 - **Router:** the hedge warm-up and idle jobs are mutually exclusive through the scheduler; a warm-up stops the job
   first. Jobs never run while a turn is being answered on either path.
 
@@ -620,7 +620,7 @@ findable, which is how a fact whose note was cut still reaches the model.
   Without the embedding model, or for rows that have no vector yet, the full-text branch alone answers. T02 merged with a
   depth of 30 per branch, a minimum of three words for a turn to be embedded and a default limit of 5; T03 removes all
   three (`TimelineSearch.branchTop`, `EmbeddingJob.minWords`, the default `limit`).
-- **Results:** each hit is `{id, date, speaker or level, text}` with its cosine and BM25 rank; a turn hit comes with its
+- **Results:** each hit is `{id, date, speaker or level, text}` with its cosine, its text score (the per-term BM25 above) and both ranks; a turn hit comes with its
   neighbour (the reply to a user turn, the question before a reply). A hit on a summary carries its
   `first_seq..last_seq`, so the exact turns can be fetched. Date filters (`from`, `to`) apply to both branches.
 - **The embedding model** is not a chat model. File: `bge-small-en-v1.5-q8_0.gguf` from
@@ -645,16 +645,23 @@ findable, which is how a fact whose note was cut still reaches the model.
 On every user turn, before the prompt is built, the app searches the timeline outside the live window with the
 user's words and adds the relevant hits itself. No decision by the model and no extra model pass.
 
-- **Gate (no model call):** relevance is decided on the raw score of each branch, not on the fused rank. A hit enters the
-  recall block only if its cosine similarity to the query is at or above the threshold calibrated in T03; a full-text
-  match enters only if its own vector also passes. Where no vectors exist (the embedding model is not downloaded), the same
-  calibration is done on the BM25 score and recorded beside the cosine one, and the BM25 threshold decides. These
-  thresholds are measured calibrations of relevance with their evidence files, not size limits: each is the value that
-  best separates two measured sets, questions asked in other words about a saved fact and unrelated utterances, scored
-  against the saved turns. The values and both score lists are recorded in `docs/ai/evidence/T03/calibration.json`, and
-  T05 re-runs the calibration on its five-week seed and records the block-size distribution
-  (`docs/ai/evidence/T05/calibration.json`); the code names the later file when it differs, because a threshold measured on
-  forty turns must hold on weeks of turns. Most turns recall nothing and pay only the search.
+- **Gate (no model call):** relevance is decided on the raw score of each branch, not on the fused rank, and the branches are
+  joined by union. A hit enters the recall block if its cosine similarity to the query is at or above the cosine threshold,
+  **or** its text score is at or above the text threshold. Both thresholds are calibrated in T03 from evidence, with vectors
+  present (the text threshold is not only a fallback for a phone without the embedding model; without vectors it is the only
+  gate). The calibration set contains exact names and numbers asked alone ("what's Zbigniew's number?", which scores low
+  against a long turn by cosine and is found by the text branch), paraphrases of saved facts, and unrelated messages. Each
+  threshold is the value that best separates its measured positives from its measured negatives. They are measured
+  calibrations of relevance with their evidence files, not size limits.
+- **The text score.** FTS5's `bm25()` is a sum over the query's terms and depends on the corpus, so it is normalised per
+  matched term: `textScore = −bm25(row) / m`, with `m` the number of distinct query terms the row matches (a second FTS5
+  query over the candidate rows, one term at a time, so it uses the same tokeniser); the mean contribution of a matched
+  term, where a rare name has a high inverse document frequency and scores high. The value calibrated on the small seed is
+  proved on the five-week seed: T05 re-runs both calibrations on it, records the block-size distribution
+  (`docs/ai/evidence/T05/calibration.json`) and the code names the later file when it differs. If the value does not hold
+  there, the calibration evidence is what changes, not a picked number.
+- **Re-measured, not hand-set.** The calibration evidence records the embedding model's id; a different id fails the T03
+  check until the calibration has been re-run. Most turns recall nothing and pay only the search.
 - **What is added:** every hit that passes the gate, ordered by fused rank, each with the other half of its exchange, as
   whole dated lines (no line is cut), in a block in front of the user's text in the newest user message. Zero hits: no
   block and no change to the prompt. One hit: a block of that hit. Equal scores: hits with the same raw score pass or
@@ -770,8 +777,10 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
 
 ### T03 Automatic recall
 
-- **Files:** `Memory/RecallGate.swift` (the measured cosine threshold and, for a model without vectors, the measured BM25 threshold; the
-  reference-phrase rule is removed because the gate now decides on the raw score alone), `Memory/RecallBlock.swift` (the
+- **Files:** `Memory/RecallGate.swift` (the measured cosine threshold and the measured text threshold, joined by union; the
+  reference-phrase rule is removed because the text branch gate gives exact matches a path on every message),
+  `Memory/TimelineSearch.swift` and `Memory/TimelineTypes.swift` (`MemoryHit` carries `textScore`, the per-term BM25, set from
+  the candidate's score through `fuse` and `resolve`; main carries only `textRank` and `cosine`), `Memory/RecallBlock.swift` (the
   one place of the recall wording; builds whole lines within the free cells of 4.10, no hit count, no character cut);
   changed `Memory/TimelineSearch.swift` (no candidate depth, no default limit) and `Pipeline/IdleWork.swift` (`EmbeddingJob`: every
   saved turn with text is embedded, the backlog of shorter turns is embedded in the breaks), `Models/ConversationModel.swift`
@@ -782,19 +791,25 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
   `state.timeline`). It starts from branch `t03-saved` (commit 20792ef2) rebased on main; its
   fixed hit count, token cap, line cut and per-hit halving are removed and the free cells of 4.1 bound the block. The
   free cells come from `ContextBudget` (C03), so T03 is built in parallel with C03 and integrates after it.
-- **Tests (sim):** gate decisions on the cosine and, without vectors, on the BM25 score; the block holds whole lines only and every
+- **Tests (sim):** gate decisions on the union of the cosine and the text score, and on the text score alone without
+  vectors; an exact name whose cosine is below the cosine threshold and whose text score passes is recalled; `textScore`
+  is carried through `fuse` and `resolve`; the per-term normalisation gives the same score for the same match in a small
+  and a large corpus of equal term statistics; the calibration evidence names the embedder id and the check fails for
+  another; the block holds whole lines only and every
   hit the gate passes is in it while the free cells allow; a hit that does not fit is left out and a shorter one is
   tried; the result changes with the free cells; the block is in the prompt form and not in the shown text or the saved
   `text`; it stays on its message on later turns (identical prompt prefix) and through a merge and a restore; nothing
   from the live window is recalled; recall off adds nothing; the remote request body carries the block; a search ranks every
   matching row and a one-word turn gets a vector (no candidate depth, no minimum, no default limit); the gate
-  decides on the raw cosine (a full-text match whose own vector fails is left out), on the BM25 score
-  where no vectors exist, with zero hits (no block), with one hit and with tied scores (all kept); an OR-joined match
+  decides on the union of the cosine threshold and the text threshold (an exact name that scores below the cosine
+  threshold but passes the text threshold is recalled; a message that passes neither adds nothing), on the text score alone
+  where no vectors exist, the per-term text score of 4.10, with zero hits (no block), with one hit and with tied scores (all kept); an OR-joined match
   over several weeks of seeded turns adds only the hits that pass.
 - **On-device validation:** `validation/t03.sh` (serial-audio, local; estimated 6 minutes) and `validation/t03-remote.sh`
   (estimated 4 minutes), both: a name, a number and a
   preference planted, then Reset chat (they are now outside the window); asked in other words: the reply contains
-  each; with recall off it does not; unrelated turns: no block added, and the threshold calibration written to
+  each; an exact name asked alone (a short query the embedder scores below the cosine threshold, as the calibration
+  evidence shows) is recalled through the text branch; with recall off it does not; unrelated turns: no block added, and the threshold calibration written to
   `docs/ai/evidence/T03/calibration.json`; the turn after a recall turn reuses its prompt in full (the checkpoint at the
   end of the user message; gaps T03.1); first token for no-recall and recall turns against the same turns with recall
   off in the same session (the 4.6 rows, reported); the mood tag is present on recall turns.
@@ -1140,8 +1155,11 @@ the local path, with the step due when `free < e` (4.4); the note request goes t
 12. Memories reach the model two ways: automatic recall on every turn (no model decision) and the `search_memory`
     tool. Recalled snippets ride on the newest user message, not the system block, so prompt reuse is kept.
 13. An interrupted reply is saved (flagged) although it is not put back into the live window.
-14. The recall thresholds (cosine, and BM25 where no vectors exist) are measured calibrations of relevance with their
-    evidence files (T03, re-run in T05), not size limits; the size of a block is bounded only by the free cells.
+14. The recall gate is the union of two measured thresholds, cosine and per-term BM25, each gating its own branch; they are
+    calibrations of relevance with their evidence files (T03, re-run in T05 and when the embedder id changes), not size
+    limits; the size of a block is bounded only by the free cells. The rev 6 reference-phrase rule is replaced by the text
+    branch gate: it was the only path for exact matches and passed every full-text match, which at real timeline sizes
+    fills the free cells; the branch gate gives exact matches a path on every message and passes only those that score.
 15. `PromptComposer.personaTokenLimit` (a quarter of `n` on main) is left unchanged: it belongs to the persona feature and
     was not named in the instruction (the history window, the entry cap, the recall cap and the budget).
 
