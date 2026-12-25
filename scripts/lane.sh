@@ -27,7 +27,8 @@ case "$cmd" in
     until mkdir "$MAIN/build/merge.lock" 2>/dev/null; do sleep 3; done
     trap 'rm -rf "$MAIN/build/merge.lock"' EXIT
     git -C "$WT" rebase main || { git -C "$WT" rebase --abort; echo "REBASE CONFLICT: resolve in $WT (git rebase main), re-validate, then integrate again"; exit 1; }
-    git -C "$MAIN" merge --ff-only -q "lane/$name" && echo "INTEGRATED lane/$name -> main @ $(git -C "$MAIN" rev-parse --short HEAD)"
+    git -C "$MAIN" merge --ff-only -q "lane/$name" || { echo "MERGE FAILED: main could not fast-forward to lane/$name (see git's message above); the lane is untouched"; exit 1; }
+    echo "INTEGRATED lane/$name -> main @ $(git -C "$MAIN" rev-parse --short HEAD)"
     # Merged: free the lane's build output and Simulator (several GB each); runtimes and device support stay.
     rm -rf "$WT/build"; xcrun simctl shutdown "Volocal-$name" 2>/dev/null; xcrun simctl delete "Volocal-$name" 2>/dev/null; true ;;
   remove) [ -d "$WT" ] && (cd "$WT" && scripts/sim.sh delete) || true
