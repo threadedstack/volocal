@@ -1,0 +1,111 @@
+{
+  "cmd" : "bg_state",
+  "endMs" : 546432807.74079096,
+  "id" : "c179823925219273",
+  "launch" : "20261225-154529-4265",
+  "ok" : true,
+  "result" : {
+    "build" : {
+      "cellsRead" : 0,
+      "footprintMB" : 0,
+      "readMs" : 0
+    },
+    "exchangesFinal" : true,
+    "footprintMB" : 1048,
+    "forced" : null,
+    "historyKept" : 3,
+    "historyMessages" : 140,
+    "historyStart" : 0,
+    "idle" : {
+      "blocker" : null,
+      "break" : true,
+      "breakSamples" : 1,
+      "breakSeconds" : 5.8539792082738131,
+      "jobs" : [
+        "prewarm",
+        "build-read",
+        "notes",
+        "topics",
+        "embedding",
+        "rollup"
+      ],
+      "lastStop" : "configuration",
+      "maxConcurrent" : 1,
+      "paused" : false,
+      "pending" : false,
+      "running" : null,
+      "runs" : {
+        "embedding" : 2,
+        "prewarm" : 2
+      },
+      "stops" : {
+        "configuration" : 1
+      }
+    },
+    "inPlaceRewrites" : 0,
+    "jobs" : {
+      "build-read" : {
+        "restarts" : 0,
+        "swaps" : 0,
+        "tokensRead" : 0
+      },
+      "notes" : {
+        "accepted" : 0,
+        "c" : {
+          "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : 147
+        },
+        "facts" : 0,
+        "failures" : 0,
+        "jobs" : [
+
+        ],
+        "lastSystem" : null,
+        "rejections" : {
+
+        },
+        "rulesUsed" : null
+      },
+      "prewarm" : {
+        "doneKey" : -8595080511589298915,
+        "reads" : 2,
+        "tokensRead" : 73
+      }
+    },
+    "lanes" : {
+      "build" : 0,
+      "buildCells" : 0,
+      "checkpointBytes" : 57081524,
+      "contextCells" : 36864,
+      "live" : 714,
+      "liveCells" : 714,
+      "sideSequence" : true,
+      "trimsInPlace" : false
+    },
+    "lastPrefix" : {
+      "maxChunkMs" : 127.166541,
+      "mode" : "checkpoint",
+      "ms" : 127.171584,
+      "reused" : 669,
+      "total" : 694
+    },
+    "mechanism" : 2,
+    "mechanismLabel" : "second sequence in shared cells",
+    "memoryWarnings" : 0,
+    "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "nCtx" : 36864,
+    "plan" : {
+      "build" : 713,
+      "due" : false,
+      "k" : 1,
+      "leaving" : 0,
+      "path" : "sharedCells",
+      "threshold" : 766
+    },
+    "readCells" : 757,
+    "readTokensPerSecond" : 293.7643472086628,
+    "stepInProgress" : false,
+    "swaps" : 0,
+    "swapWay" : 1
+  },
+  "startMs" : 546432806.30108297
+}

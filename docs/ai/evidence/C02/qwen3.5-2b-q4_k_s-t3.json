@@ -1,64 +1,61 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 544474212.28283298,
-  "id" : "c179823728811940",
-  "launch" : "20261225-144100-593e",
+  "endMs" : 546663973.93466604,
+  "id" : "c179823947924498",
+  "launch" : "20261225-154529-4265",
   "ok" : true,
   "result" : {
-    "backend" : "local",
-    "firstTokenMs" : 911.71925002709031,
-    "history" : 4,
+    "backend" : "remote",
+    "firstTokenMs" : 519.50254174880683,
+    "history" : 8,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 779,
-      "total" : 900
+      "reused" : 994,
+      "total" : 1021
     },
     "recall" : {
-      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-25, the user said: And one small thing about the number two, in one short sentence.\n2026-12-25, you replied: Two is a simple number, just like the lantern.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
-      "ceiling" : 240,
+      "block" : "",
+      "ceiling" : 0,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
-      "freeCells" : 1149,
-      "gap" : 4.3616893681342859,
+      "freeCells" : 0,
       "gapRows" : [
-        99
+
       ],
-      "passed" : 1,
+      "passed" : 0,
       "query" : "And one more small thing about the number three, in one short sentence.",
-      "readSpeed" : 113.40266869696714,
       "rows" : [
-        99,
-        100
+
       ],
-      "rowsSearched" : 100,
+      "rowsSearched" : 0,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 46.223624958656728,
-      "spread" : 0.10539703489626212,
+      "searchMs" : 43.55641664005816,
+      "spread" : 0,
       "termRows" : [
 
       ],
-      "tokens" : 93,
+      "tokens" : 0,
       "top" : [
 
       ],
       "topicMatched" : [
 
       ],
-      "totalMs" : 53.416041657328606,
-      "used" : 2,
-      "waitSeconds" : 2.1172510385513306
+      "totalMs" : 43.55920827947557,
+      "undefined" : "fewer than two rows",
+      "used" : 0
     },
-    "reply" : "Three is a simple number, just like the lantern.",
+    "reply" : "Three is the number that always comes after two.",
     "toolCalls" : [
 
     ],
     "toolResults" : [
 
     ],
-    "totalMs" : 5131.7650834098458
+    "totalMs" : 4675.9406250203028
   },
-  "startMs" : 544469079.77529097
+  "startMs" : 546659297.51787496
 }

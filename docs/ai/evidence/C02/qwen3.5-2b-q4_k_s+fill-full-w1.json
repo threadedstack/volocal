@@ -1,0 +1,62 @@
+{
+  "cmd" : "bg_wait",
+  "endMs" : 546431755.974208,
+  "id" : "c17982388519526",
+  "launch" : "20261225-154529-4265",
+  "ok" : true,
+  "result" : {
+    "background" : {
+      "build" : {
+        "cellsRead" : 0,
+        "footprintMB" : 0,
+        "readMs" : 0
+      },
+      "forced" : null,
+      "inPlaceRewrites" : 0,
+      "mechanism" : 2,
+      "mechanismLabel" : "second sequence in shared cells",
+      "plan" : {
+        "build" : 713,
+        "due" : false,
+        "k" : 1,
+        "leaving" : 0,
+        "path" : "sharedCells",
+        "threshold" : 766
+      },
+      "readCells" : 757,
+      "readTokensPerSecond" : 293.7643472086628,
+      "stepInProgress" : false,
+      "swaps" : 0,
+      "swapWay" : 1
+    },
+    "idle" : {
+      "blocker" : null,
+      "break" : true,
+      "breakSamples" : 1,
+      "breakSeconds" : 5.8539792082738131,
+      "jobs" : [
+        "prewarm",
+        "build-read",
+        "notes",
+        "topics",
+        "embedding",
+        "rollup"
+      ],
+      "lastStop" : "configuration",
+      "maxConcurrent" : 1,
+      "paused" : false,
+      "pending" : false,
+      "running" : null,
+      "runs" : {
+        "embedding" : 2,
+        "prewarm" : 2
+      },
+      "stops" : {
+        "configuration" : 1
+      }
+    },
+    "reached" : false,
+    "waitedMs" : 400007.12394714355
+  },
+  "startMs" : 546031730.93449998
+}
