@@ -1,8 +1,8 @@
 {
   "cmd" : "get_settings",
-  "endMs" : 502871811.61183298,
-  "id" : "c179819569131124",
-  "launch" : "20261225-034035-e16f",
+  "endMs" : 542549899.37237501,
+  "id" : "c179823536914729",
+  "launch" : "20261225-144100-593e",
   "ok" : true,
   "result" : {
     "activeModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
@@ -18,6 +18,9 @@
       "bargeMinWords" : 3,
       "bargeNearEndMs" : 50,
       "preferredIOBufferMs" : 10
+    },
+    "autoCompactOffByModelID" : {
+
     },
     "camera" : {
       "intervalMs" : 1000,
@@ -36,10 +39,21 @@
         "nGpuLayers" : 99,
         "nSeqMax" : 1,
         "useMmap" : true
+      },
+      "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : {
+        "cacheTypeK" : "f16",
+        "cacheTypeV" : "f16",
+        "flashAttn" : "auto",
+        "kvUnified" : false,
+        "nBatch" : 512,
+        "nCtx" : 0,
+        "nGpuLayers" : 99,
+        "nSeqMax" : 1,
+        "useMmap" : true
       }
     },
     "debug" : {
-      "moodPrefill" : false,
+      "moodPrefill" : true,
       "sleepScale" : 1
     },
     "face" : {
@@ -58,6 +72,7 @@
       "mode" : "localOnly",
       "remote" : {
         "baseURL" : "http:\/\/100.119.72.125:8080\/v1",
+        "contextWindow" : 0,
         "modelName" : "local",
         "serverType" : "llamaCpp",
         "timeoutSeconds" : 2.5
@@ -86,6 +101,10 @@
     },
     "loadedVersion" : 4,
     "loadingOverride" : null,
+    "memory" : {
+      "autoRecall" : true,
+      "summariseEvery" : "2weeks"
+    },
     "migratedFrom" : null,
     "recoveredFromCorruption" : false,
     "recoveredOverride" : null,
@@ -103,5 +122,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 502871809.71633297
+  "startMs" : 542549897.655375
 }
