@@ -14,7 +14,7 @@ enum ParsedChunk: Equatable {
 /// - Start of turn: holds ONLY while the buffered text is whitespace or a prefix of a tag, and releases at the
 ///   first character that cannot belong to one (no speech delay). No tag -> `.mood(.neutral, 2)` + text intact.
 /// - Mid stream: a `[` (or `(`, `*` wrapper) is held only while it can still become a tag; otherwise it is
-///   released as text at once. Holds never exceed `maxHold` characters.
+///   released as text at once. A `[mood` run is held for at most `maxHold + 1` (41) characters: the 42nd character decides (closer: tag, `[`: dropped, anything else: `overlongTag`).
 /// - `[mood ...]` / `(mood ...)` / `<mood ...>` spans are always consumed (invalid value -> closest mood or neutral); a bare
 ///   `[word]` is consumed only on an EXACT canonical name or alias (`Mood.resolveExact`).
 /// - Whitespace: text is preserved byte for byte, except around a removed tag: the whitespace is collapsed into ONE
