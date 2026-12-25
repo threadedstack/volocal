@@ -65,7 +65,7 @@ enum HarnessCommandsCompact {
             var lastSeqs: [Int64?] = []
             for (i, u) in users.enumerated() { lastSeqs.append(pipeline.conversationHistory[(i + 1 < users.count ? users[i + 1] : pipeline.conversationHistory.count) - 1].seq) }
             let needed = lastSeqs.dropLast().compactMap { $0 }.max() ?? 0
-            func covered() async -> Bool { await pipeline.memoryContext.refresh(); return pipeline.memoryContext.coveredThrough >= needed }
+            @MainActor func covered() async -> Bool { await pipeline.memoryContext.refresh(); return pipeline.memoryContext.coveredThrough >= needed }
             while Date().timeIntervalSince(t0) < timeout, !(await covered()) {
                 pipeline.idle.poke()
                 try await Task.sleep(for: .milliseconds(250))
