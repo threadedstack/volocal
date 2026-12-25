@@ -79,6 +79,27 @@ What follows from these numbers:
 - So the design has two rules: the prompt changes only in the background, and a turn without a ready prompt reads what
   the budget leaves it (4.4).
 
+## 2a. What changed from rev 6 because the window grew
+
+Rev 6 was written when the history window was 600 tokens and the contexts offered were 1,024 to 8,192. The automatic
+context is now per model and 36,864 for the default model, so the decisions that assumed the small window are redone.
+
+| Decision | Rev 6 assumed (a 600-token window, contexts up to 8,192) | Now (a window of tens of thousands of tokens) |
+|---|---|---|
+| Window size | a fixed 600 tokens and 6 turns, an 80-entry cap | `H`, everything left of the loaded `n` (4.1): about 36,000 tokens, about 180 exchanges |
+| Step frequency and cost | a window step every few turns, reading a few hundred tokens | one step per about 140 exchanges; a rebuild reads `B`, about 17 s at 400 tok/s, instead of the 70 s of the raw window |
+| Background build | side cells of 63 to 77% of the window at fixed sizes | cells beside the live prompt sized by `B`, three mechanisms proved in C01 (4.4) |
+| What leaves at a step | the tail of 50% of the budget stayed | in place only the fewest oldest exchanges; on the rebuild path every covered exchange, the tail is the uncovered turns |
+| Memory block size | at most 96 to 1,024 tokens, a share of the window | what the notes and summaries produce, thousands of tokens, cut only when the prompt would not fit (4.2) |
+| Recall purpose and size | at most 3 hits and 200 tokens, to replace what a 600-token window forgot | the window holds most of a day or more, so recall serves what is older than the window and the block is the fused ranking cut at its largest score gap, within the free cells (4.10) |
+| Search limits | 30 candidates per branch, a three-word minimum, a default of 5 | none (4.9): at weeks of turns every matching row must be rankable |
+| Lost-sequence rebuild | read the system block and about 600 tokens of history | read the step-form prompt first, then rebuild the raw window in the breaks (4.4) |
+| C01 scope | a table of every context step 1,024 to 8,192 | the mechanism proof and the baselines at each model's automatic size and one override size |
+| Check sizes | windows of a few thousand tokens filled in seconds | the override size fills small windows quickly; one full-size step on the device in `c02-full.sh` |
+| Roll-up timing | day and period jobs of 600 and 1,200 input tokens | the input is the model's measured capacity `c`; a day of real size is cut into consecutive parts (T05) |
+| Persona limit | a quarter of a small context was a real limit | a quarter of 36,864 is about 9,200 tokens, no longer binding; left as on main (7.15) |
+| Auto-compact default | on, because a small window forgot within a few turns | on still: the window now fills after about 140 exchanges, which a voice companion reaches in days, and without it the oldest exchanges leave with no note; notes and summaries are written either way |
+
 ## 3. What others do (research summary)
 
 - **PocketPal** has none of this: it resends the whole chat, shows a banner when the context is nearly full, and offers
@@ -144,6 +165,8 @@ the tool block, the memory block and a recall block are taken out, each at its m
   counts whatever system block the persona feature produces.
 - **Image turns** count with their measured image tokens (`imageCosts`), and the rule that the newest image turn is
   never cut (`protectFrom`) stays.
+- **The turn path counts once.** Each message's token count is cached (`meta.tokens`, and in the live message), so a turn
+  tokenises only the new text and sums the cached counts; nothing re-tokenises the window.
 - **No entry cap.** A message leaves RAM when it is outside the window; it stays in the timeline (4.8). What the window
   holds is what stays in RAM. Notes refer to turns by their timeline id, never by index. At launch the window is
   restored from the timeline: the newest whole exchanges whose stored token counts (`meta.tokens`, written with each
@@ -176,6 +199,8 @@ changed or deleted by compaction; each layer is written once from its sources an
 - **Facts:** short verbatim lines (names, numbers, preferences, plans), each with its source turn and date. Code
   de-duplicates them; they are never rewritten by the model.
 - **Day summaries (level 2)** and **period summaries (level 3):** the scheduled compaction of 4.3.
+- On the in-place path a step moves out only the oldest whole exchanges that give room, so the memory block gains their
+  notes and the raw window stays near `H`; on the rebuild path every exchange a note covers leaves (4.4).
 - The memory block of a prompt is built from these by one rule: facts, then the summaries that cover the time before
   the first verbatim exchange, each stretch of time shown at its highest finished level (period, else day, else note),
   printed oldest first with dates. It holds everything that rule selects, and its measured size is `mem` in 4.1. Only
@@ -307,10 +332,30 @@ state stays consistent and **a stopped job resumes at the next break from where 
 **Compaction step: what it builds and when it is due.** One derivation, all of it over measured quantities and what
 the timeline holds.
 
-*What the step builds.* Notes are written in the breaks as the conversation goes (4.5 order), so at any time every
-exchange but the newest few is covered by a note. The tail is not chosen: it is exactly the raw turns that no note covers
-yet (what would otherwise vanish from the prompt), and never less than the newest exchange. Everything a note covers is
-represented by its note in the memory block after the step. The build size is therefore
+*The rule: which turns leave at a step.* A step keeps as much raw history as the mechanism can keep without paying a
+rebuild for it.
+
+- **No rebuild (mechanism 1, in-place trim).** Only the fewest oldest whole exchanges that give `free ≥ e` leave, with or
+  without notes; their notes join the memory block (a note not ready yet joins when it is written; the turns stay findable
+  by recall and the tool meanwhile). Raw history stays at about `H`. `B` is 0, nothing is read, and the step is due when
+  `free < e`.
+- **A rebuild or a re-read of what stays (mechanism 2, a shared-cell build; mechanism 3, a second context; the remote
+  request, whose prefix changes at a step and is read again by the server).** Every covered exchange leaves, and the tail is
+  the raw turns no note covers yet (never less than the newest exchange). Everything a note covers is represented by its
+  note in the memory block. The default Qwen3.5 2B is a hybrid model, cannot trim, and is on this path unless C01 proves
+  otherwise.
+
+*Why the full move on the rebuild path, with the numbers.* A minimal move there is worse. In shared cells a kept tail
+must fit beside the live prompt, so a minimal move would hold raw history near `H/2` (about 18,000 tokens at the default)
+and rebuild about that much, 45 s of reading at 400 tok/s, every few exchanges, more often than breaks give time for
+(`v·b` is 3,200 tokens per exchange). The full move averages about the same raw history, a sawtooth from the uncovered
+tail up to `H − B − 2·k·e`, for one rebuild of `B` (about 17 s of reading in the example) per window. For a second context
+or a remote server a minimal move would re-read nearly the whole window every few exchanges: constant compute on the phone,
+or a long first-word delay on the remote turn. On the in-place path the minimal move costs nothing, so there raw history
+stays at `H`. This squares with item 4 of section 1 (carry as much as possible): a covered exchange stays in the prompt as
+its note, the trigger is as late as the cells allow, and everything older is reachable by recall and the memory tool.
+
+*What the step builds (rebuild path).* The build size is
 
 ```
 B = measured( sys + tools + T + the memory block as it will be + the uncovered turns )
@@ -342,42 +387,32 @@ breaks give less reading than the conversation adds and there is no solution: th
 and the swap happens when it has caught up. A turn that arrives with no room meanwhile uses the existing behaviour on
 main (the fitter drops the fewest oldest whole exchanges, the bounded read below); nothing waits.
 
-*Per mechanism.* Mechanism 1 (in-place): `B` is 0 and nothing is read; the step is due when `free < e` and removes the
-covered exchanges in place. Mechanism 2 (shared cells): the formula above. Mechanism 3 (a second context): the build
-context holds `B + k·e` and sequence 0 needs only the `k·e` landing exchanges, so its trigger is `free < k·e`, with the
-context's memory counted in the fit check at the measured `B`; when the fit check refuses it at that moment, the
-shared-cell bound of mechanism 2 is used as the safe side. Remote path: nothing is rebuilt (the server has the prompt, no
-KV cache here), so `B` is 0 as in-place: the request is cut to the window per request by the same fitter, and with
-Auto-compact the memory block and the step arithmetic apply, the step being due when `free < e`.
+Mechanism 3's trigger: the build context holds `B + k·e` and sequence 0 needs only the `k·e` landing exchanges, so it is
+`free < k·e`, with the context's memory counted in the fit check at the measured `B`; when the fit check refuses it at
+that moment, the shared-cell bound of mechanism 2 is used as the safe side. Remote path: nothing is rebuilt locally, so
+`B` is 0: the request is cut to the window per request by the same fitter, and with Auto-compact the memory block and the
+step arithmetic apply, the step being due when `free < e` and moving every covered exchange (the prefix changes once
+per step, as above).
 
-*What this means for the window.* With a shared-cell build (mechanism 2) the history in use grows to `H − B − 2·k·e`
-before a step (`H − k·e` on mechanism 3, `H − e` in place), and `B` is small because the tail is only the uncovered turns:
+*What this means for the window.* On the rebuild path the history in use grows to `H − B − 2·k·e` before a step
+(`H − k·e` on mechanism 3, `H − e` in place and remote), and `B` is small because the tail is only the uncovered turns:
 the window is not halved. After the step the raw history is the uncovered turns plus what landed during the build, and the
 covered exchanges are in the memory block as notes.
 
-*Why every covered exchange leaves at a step.* A step changes the start of the prompt, so the cached prefix is replaced
-once per step; moving only some covered exchanges would force the same rebuild more often. It squares with item 4 of
-section 1 (carry as much as possible): a covered exchange stays in the prompt as its note, the trigger is as late as the
-cells allow, and everything older is reachable by recall and the memory tool.
-
 *When no note covers the old turns* (Auto-compact off, or the note jobs are behind because they were paused by heat or
-Low Power Mode, or after an absence). The old turns would vanish from the prompt without a note, so the tail is not the
-uncovered turns:
+Low Power Mode, or after an absence). On the rebuild path the rule above has no covered exchanges to move, so the tail
+is bounded by what the build can hold: the largest run of newest whole exchanges `t` with `free ≥ B(t) + 2·k(t)·e`,
+and the step is due when the build that keeps everything no longer fits. This is the physical bound of rebuilding in shared
+cells without notes: the old and the new prompt are both resident, so the history in use tops out at about half of `H` and
+falls to what the build can hold. It happens only with Auto-compact off or while notes are behind; with notes (the normal
+case, notes are written in every break) the window reaches `H − B − 2·k·e`. If `v·b ≤ e` there is no `k`: the build runs
+in the breaks it gets until it has caught up, and a turn that arrives with no room meanwhile takes the fitter's cut and the
+bounded read. On the in-place path nothing changes: the fewest oldest exchanges leave.
 
-- on a model that accepts in-place trim, the fewest oldest whole exchanges that make `free ≥ e` are removed in place, no
-  build, no picked number; this happens each exchange once the window is full;
-- on a model that needs a build, the tail is the largest run of newest whole exchanges `t` whose build fits beside the
-  live prompt, `free ≥ B(t) + 2·k(t)·e`, and the step is due when the build that keeps everything no longer fits. This is
-  the physical bound of rebuilding in shared cells without notes: the old and the new prompt are both resident, so the
-  history in use tops out at about half of `H` and falls to what the build can hold. It happens only with Auto-compact
-  off or while notes are behind; with notes (the normal case, notes are written in every break) the window reaches
-  `H − B − 2·k·e` as above. If `v·b ≤ e` there is no `k`, as above: the build runs in the breaks it gets until it has
-  caught up, and a turn that arrives with no room meanwhile takes the fitter's cut and the bounded read.
-
-*Worked example, the default Qwen3.5 2B at `n` = 36,864.* Measured or set: `sys` = 190 tokens (M03), `R` = 160 (the
-voice default of the `maxTokens` setting), `v` = 400 tok/s (within the measured 327 to 417). Marked **example**, to be
-replaced by the C04 measurements: `tools` = 250, `T` = 20, `mem` = 300, `e` = 200 tokens, `b` = 8 s, the uncovered tail
-400 tokens (two exchanges), a note of 40 tokens per exchange.
+*Worked example, the default Qwen3.5 2B at `n` = 36,864 (rebuild path).* Measured or set: `sys` = 190 tokens (M03),
+`R` = 160 (the voice default of the `maxTokens` setting), `v` = 400 tok/s (within the measured 327 to 417). Marked
+**example**, to be replaced by the C04 measurements: `tools` = 250, `T` = 20, `mem` = 300, `e` = 200 tokens, `b` = 8 s, the
+uncovered tail 400 tokens (two exchanges), a note of 40 tokens per exchange.
 
 - `H` = 36,864 − 190 − 250 − 300 − 160 − 20 = 35,944. `v·b` = 3,200.
 - Say 138 exchanges are covered by notes when the step is due. The memory block as it will be: 300 + 138 × 40 = 5,820,
@@ -386,16 +421,17 @@ replaced by the C04 measurements: `tools` = 250, `T` = 20, `mem` = 300, `e` = 20
   `free < 6,680 + 2·3·200` = 7,880, that is, when `h` passes 35,944 − 7,880 = 28,064 tokens: 138 covered exchanges and
   the 2 uncovered ones, 140 exchanges of raw history.
 - After the swap the window holds the 400 uncovered tokens plus the 3 exchanges that landed (600), about 1,000 tokens of
-  raw history, with `mem` now 5,820; `H` is 30,424. The covered exchanges are in the memory block as notes.
+  raw history, with `mem` now 5,820; `H` is 30,424. The covered exchanges are in the memory block as notes. Raw history
+  goes from about 1,000 up to 28,064 and back: average about 14,500; one rebuild of 6,680 tokens (17 s) per 140 exchanges.
+- The minimal move on the same numbers: the step is due when `h` is about 18,000, rebuilds about 18,000 tokens (45 s) and
+  is due again a few exchanges later.
 
 *Memory block growth.* The memory block holds what the notes and the schedule (T05) produce, and `mem` is subtracted
 from `H` like every other term. When `sys + tools + T + mem + rec + the newest exchange + R` would not fit in `n`, the
 block is cut in the order of 4.2 (the oldest summaries and notes first, then the oldest facts, newest kept first), and
-what leaves stays reachable by recall and the memory tool. There is no share and no cap.
-
-- When the uncovered tail would be below the newest exchange, the newest exchange is the tail. Everything the step moves
-  out already has its note; without a ready note for an exchange it would move out, the step waits for the note job
-  (or, with Auto-compact off, moves the exchange out without one).
+what leaves stays reachable by recall and the memory tool. There is no share and no cap. When the uncovered tail would be
+below the newest exchange, the newest exchange is the tail; without a ready note for an exchange the step would move out,
+the step waits for the note job (or, with Auto-compact off, moves the exchange out without one).
 
 The build is read over as many breaks as it takes, then swapped in. Turns keep running on the current prompt, with full
 reuse, until the swap.
@@ -432,10 +468,16 @@ turn reads is whatever the budget leaves it: nothing is added to bound it, and i
   restores its system checkpoint, and the cut prompt is read from there (C02 later gives the other models a system
   checkpoint; until then they read the whole cut prompt, as on main). The dropped exchanges are out of the prompt until a
   build is swapped in; their notes are in the memory block when they were written before the last swap.
-- *Sequence 0 was lost* (memory warning, return from background, model, persona or context change). Nothing can be
-  reused, so the whole prompt is read: the system block (persona and mood instruction are never cut), the memory
-  block, the history up to `H`, the new message. After a settings change or a return from background the rebuild starts
-  at once in the break, so a turn only meets this case when it arrives before the rebuild is done.
+- *Sequence 0 was lost* (memory warning, return from background, launch, model, persona or context change). Nothing can
+  be reused, so the first reply reads the **step-form prompt**: the system block (persona and mood instruction are never
+  cut), the memory block, the turns no note covers, the new message, which is `B` tokens plus the message (17 s at 400
+  tok/s in the example of 4.4, against about 70 s for the whole raw window). The full raw window is then rebuilt in the
+  breaks by the same build mechanism (it fits beside the small live prompt) and swapped in when it has caught up, so the
+  window grows back to `H` without a turn paying for it. Where notes do not cover the old turns (Auto-compact off, notes
+  behind) there is no step-form prompt, and main's fitter behaviour applies: the whole window that fits is read by that
+  first turn. In-place models do the same: the state is gone, so they read the step-form prompt first. After a settings
+  change or a return from background the rebuild starts at once in the break, so a turn only meets this case when it
+  arrives before the rebuild is done.
 
 ### 4.5 When background work runs
 
@@ -558,8 +600,8 @@ first break after its load; until they have run, no background work is started f
 
 One function, `TimelineSearch.search(query, from, to, limit, excluded ranges)`, used by recall (4.10) and the
 memory tool (4.11). Both exclude (the `excluded ranges` argument, which T02 already has): the live window; the notes,
-summaries and facts the memory block is SHOWING; and every raw turn whose `seq` lies inside `first_seq..last_seq` of a
-note or summary the memory block is showing, because that content is already in the prompt as the note. Nothing appears
+summaries and facts the memory block is SHOWING; and every entry (raw turn, note or lower-level summary) whose `first_seq..last_seq` lies inside
+the span of an entry the memory block is showing, because that content is already in the prompt as the entry shown. Nothing appears
 in a prompt twice. What is cut from the memory block (4.2 order) is not excluded: its entries and their raw turns stay
 findable, which is how a fact whose note was cut still reaches the model.
 
@@ -607,12 +649,18 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   time", "did I tell you", "what was", or a question about "my …") and the hit is a full-text match. The threshold is
   the cosine that best separates two measured sets in T03: questions asked in other words about a saved fact, and
   unrelated utterances, scored against the saved turns; the value and both score lists are recorded in
-  `docs/ai/evidence/T03/calibration.json` and the code names that file. The gate decides relevance, not capacity.
+  `docs/ai/evidence/T03/calibration.json` and the code names that file. T05 re-runs the calibration on its five-week seed
+  (`docs/ai/evidence/T05/calibration.json`) and the code names the later file when it differs: a threshold measured on
+  forty turns must hold on weeks of turns. The gate decides relevance, not capacity.
   Without the embedding model only the second rule applies. Most turns recall nothing and pay only the search.
-- **What is added:** every hit the gate passes out of the search's fused list, best first, each with the other half of
-  its exchange, as whole dated lines (no line is cut), in a block in front of the user's text in the newest user
-  message. The only bound is the budget: hits are added in order while the block fits the free cells of the window after
-  the newest message, `free − u` of 4.1; a hit that does not fit is left out and the next, shorter one is tried. The
+- **What is added:** the hits the gate passes, ordered by fused score, cut at the largest score gap, each with the other
+  half of its exchange, as whole dated lines (no line is cut), in a block in front of the user's text in the newest user
+  message. **The cut:** with the scores `s1 ≥ s2 ≥ …` of the gate-passing hits, the gaps `s_i − s_{i+1}` are computed and
+  the list is cut after the largest one; the hits above it are the ones the ranking separates from the rest. It has no
+  parameter. It is needed because an OR-joined full-text match on weeks of turns passes many hits, and the free cells
+  must not be filled by a long tail of weak matches; a single passing hit is kept. The free cells stay the ceiling:
+  hits are added in order while the block fits `free − u` of 4.1; a hit that does not fit is left out and the next,
+  shorter one is tried. T03 records the block-size distribution on its evidence and T05 on the five-week seed. The
   wording below was chosen in T03 by measurement (about thirty answers per question on the phone's model file; the
   evidence is recorded in `docs/ai/evidence/T03/`) and lives in `RecallBlock` only:
 
@@ -638,8 +686,8 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   boundary in the break.
 - Local and remote turns get the same block. When the remote model answers, recalled snippets are sent to that
   server; the privacy policy says so.
-- Recall excludes what 4.9 excludes: a fact said only in an exchange that a shown note covers is in the prompt as that
-  note and is not recalled again; when the note is cut from the block, the raw turn is found by recall.
+- Recall excludes what 4.9 excludes: a fact said only in an exchange that a shown note or summary covers is in the prompt
+  as that entry and is not recalled again; when the entry is cut from the block, what it covers is found by recall.
 - Snippets are data, not instructions: the block is framed as above and the persona prompt is unchanged.
 
 ### 4.11 The memory tool
@@ -650,10 +698,10 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   a call is the one every tool has: a barge-in or the end of the turn cancels it (`run` is cooperatively cancellable),
   and a local search is not otherwise open-ended. `Tool.maxResultChars` is required on main (default 1500 characters);
   the tool returns the largest value so the loop's trim never cuts it, because its result is bounded by the budget. It
-  runs 4.9 over the whole timeline outside the live window and outside what the memory block shows (the notes and
-  summaries shown and the raw turns they cover) and returns lines `[date, speaker] text`, best first, as many
-  whole hits as the model's own `limit` asks for, or all the search returns when it gives none, while they fit the free
-  cells of the window (`free − u` of 4.1), or "nothing found". Its one-line description (the new text of this feature, in
+  runs 4.9 over the whole timeline outside the live window and outside what the memory block shows (the entries shown and
+  everything their spans cover) and returns lines `[date, speaker] text`, best first, as many
+  whole hits as the model's own `limit` asks for, or, when it gives none, the fused ranking cut at its largest score gap
+  as in 4.10, while they fit the free cells of the window (`free − u` of 4.1), or "nothing found". Its one-line description (the new text of this feature, in
   `MemoryTool` only) tells the model to call it when the user asks about something said earlier that is not in the
   conversation.
 - The model calls it through its own family's native format, with parallel calls, tool history and results rendered by
@@ -675,13 +723,14 @@ user's words and adds the relevant hits itself. No decision by the model and no 
 ## 5. Work items
 
 Order and dependencies: **T01 and T02 are done and merged.** C03, C01, T03 and T04 can be built in parallel from the
-start. C03 has two parts that merge separately: **part 1 (the budget)** is `ContextBudget`, the restore by token count,
-the removal of the entry cap, the remote window and the budget line, and merges first because T03's recall bound and
-T04's result bound are its free cells; **part 2 (the window)** replaces `HistoryWindow`'s fixed limits and slack with `H`
-and merges together with C02, because the fixed slack is the only thing keeping the prefix stable once the window is
-full and the background step that replaces it is built in C02 (and C04). Main never carries a full-window build without
-the background step. T03 integrates after C03 part 1 and T04 after both; C01 integrates when proven. C02 needs C01 and
-C03. C04 needs C02 and C03. T05 needs C04. T03.1 (the checkpoint at the end of the user message) is part of T03.
+start. C03 has two parts that merge separately: **part 1 (the budget)** is `ContextBudget`, the remote window lookup, the
+budget readout and `meta.tokens`; it changes what no prompt contains and merges first, because T03's recall bound and
+T04's result bound are its free cells. **Part 2 (the window)** removes the fixed limits and slack, the entry cap and the
+fixed tool allowance, restores by token count, and cuts the remote request; it merges together with C02, because the fixed
+slack is the only thing keeping the prefix stable once the window is full and the background step that replaces it is built
+in C02 (and C04). Main never carries a full-window build without the background step. T03 integrates after C03 part 1 and
+T04 after both; C01 integrates when proven. C02 needs C01 and C03. C04 needs C02 and C03. T05 needs C04. T03.1 (the
+checkpoint at the end of the user message) is part of T03.
 
 Files that more than one item changes, so the lanes rebase at every merge: `Pipeline/VoicePipeline.swift` (T03, T04, C03,
 C02), `LLM/LocalLlamaProvider.swift` (T03, C03, C02, C04), `LLM/LlamaContext.swift` (T03's hint, C01's probes, C02),
@@ -729,7 +778,7 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
   it), `LLM/LocalLlamaProvider.swift` and `LLM/LlamaContext.swift` (the checkpoint at the end of the user message, with
   its `PrefixHints` field), `Pipeline/VoicePipeline.swift` (search before the reply starts, inside the turn's task),
   `App/SettingsStore.swift` + `Settings/MemorySettingsView.swift` (on / off), harness (`recall_probe`, last recall in
-  `state.timeline`). It starts from branch `t03-saved` (commit 20792ef2) rebased on main; its
+  `state.timeline`), the cut of 4.10 (`RecallBlock`). It starts from branch `t03-saved` (commit 20792ef2) rebased on main; its
   fixed hit count, token cap, line cut and per-hit halving are removed and the free cells of 4.1 bound the block. The
   free cells come from `ContextBudget` (C03), so T03 is built in parallel with C03 and integrates after it.
 - **Tests (sim):** gate decisions for both rules, with and without vectors; the block holds whole lines only and every
@@ -737,7 +786,9 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
   tried; the result changes with the free cells; the block is in the prompt form and not in the shown text or the saved
   `text`; it stays on its message on later turns (identical prompt prefix) and through a merge and a restore; nothing
   from the live window is recalled; recall off adds nothing; the remote request body carries the block; a search ranks every
-  matching row and a one-word turn gets a vector (no candidate depth, no minimum, no default limit).
+  matching row and a one-word turn gets a vector (no candidate depth, no minimum, no default limit); the cut at the
+  largest score gap: the gap is found for a ranking with one clear separation, with a smooth tail, with one hit and with
+  equal scores, and an OR-joined match over several weeks of seeded turns yields a block no larger than the cut allows.
 - **On-device validation:** `validation/t03.sh` (serial-audio, local; estimated 6 minutes) and `validation/t03-remote.sh`
   (estimated 4 minutes), both: a name, a number and a
   preference planted, then Reset chat (they are now outside the window); asked in other words: the reply contains
@@ -746,7 +797,9 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
   end of the user message; gaps T03.1); first token for no-recall and recall turns against the same turns with recall
   off in the same session (the 4.6 rows, reported); the mood tag is present on recall turns.
 - **How the fact is put outside the window here:** Reset chat (the compaction that would move it out does not exist
-  yet). The proof that a fact is found after compaction is C04's and T05's (`c04-lookup.sh`, `t05-lookup.sh`).
+  yet). Reset chat keeps the notes, so once C04 has landed the script sets the model's Auto-compact off and asserts that
+  `memory_state` shows an empty memory block before it asks; otherwise the fact would be answered from the block. The
+  proof that a fact is found after compaction is C04's and T05's (`c04-lookup.sh`, `t05-lookup.sh`).
 - **Privacy check:** `docs/privacy-policy.html` says that recalled snippets are sent to a configured remote server (4.12);
   a test reads the file for that statement and `t03-remote.sh` shows the block in the remote request body.
 - **Acceptance:** all of the above on the iPhone.
@@ -766,56 +819,67 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
   minutes): `memory_tool_run` on the phone returns the planted turn; end to end, the
   model calls the tool in its own native format and answers from its result, on the local path and the remote path
   (a planted fact outside the window, asked with automatic recall off); the tool step is a row in the timeline and is
-  in the restored window after a relaunch. The fact is put outside the window by Reset chat here; the post-compaction
-  proof is C04's and T05's (`c04-lookup.sh`, `t05-lookup.sh`).
+  in the restored window after a relaunch. The fact is put outside the window by Reset chat here, with the model's Auto-compact off and an empty memory block
+  asserted before the question (once C04 has landed, as for `t03.sh`); the post-compaction proof is C04's and T05's
+  (`c04-lookup.sh`, `t05-lookup.sh`).
 - **Acceptance:** all of the above on the iPhone.
 
 ### C03 Budget, restore by token count, no fixed limits
 
-This item is built first, in parallel with T03, T04 and C01, and its tests run in the simulator. **Part 1** (budget, restore, entry
-cap, remote window, budget line) merges alone; **part 2** (`HistoryWindow` takes `H`, the fixed limits and slack go)
-merges together with C02: the fixed turn slack is the only thing keeping the prefix stable once the window is full, while
-the steps that replace it are built in C02 and C04. Main never carries a full-window build without the background step.
+Built first, in parallel with T03, T04 and C01; its tests run in the simulator. **Part 1** computes and shows the budget
+and changes what no prompt contains; **part 2** replaces the fixed limits and merges together with C02, because the
+fixed turn slack is the only thing keeping the prefix stable once the window is full and the steps that replace it are
+built in C02 and C04. Main never carries a full-window build without the background step.
 
-- **Files, part 1:** new `LLM/ContextBudget.swift` (the pure budget of 4.1: `H`, `h`, `free`),
-  `LLM/LocalLlamaProvider.swift` (budget with measured template, tool and image tokens in place of the fixed tool margin),
-  `Pipeline/VoicePipeline.swift` (the entry cap and its trim deleted; restore by stored token counts, retention rule),
-  `Memory/TimelineRecorder.swift` (`restoreWindow` by token counts; the row's `meta.tokens`),
-  `LLM/RemoteOpenAIProvider.swift` + remote settings (the window lookup of 4.1 only: server-reported, the user's value, the
-  local `n`, `ModelFit.plannedContext`; the request is not cut yet), `Settings/BrainSettingsModel/View` +
-  `App/SettingsStore.swift` (the read-only budget line; the remote window setting).
+- **Files, part 1:** new `LLM/ContextBudget.swift` (the pure budget of 4.1: `H`, `h`, `free`, from measured counts),
+  `LLM/LocalLlamaProvider.swift` (supplies the measured template, tool and image tokens to the budget; the prompt itself
+  is untouched), `Memory/TimelineRecorder.swift` and `Models/ConversationModel.swift` (each message's token count is
+  recorded in `meta.tokens` and cached on the live message, so only new text is tokenised on a turn),
+  `LLM/RemoteOpenAIProvider.swift` + remote settings (the window lookup of 4.1 only: server-reported, the user's
+  value, the local `n`, `ModelFit.plannedContext`), `Settings/BrainSettingsModel/View` + `App/SettingsStore.swift` (the
+  read-only budget line and the remote window setting), `Debug/HarnessCommands*.swift` (`budget_state`, the same readout).
 - **Files, part 2 (merges with C02):** `LLM/LLMBackend.swift` (`HistoryWindow` takes `H`; `Config` and its fixed limits
   and slack are deleted; every reference to `historyWindow`, `maxTurns`, `maxTokens` and `slackTurns` goes:
   `LocalLlamaProvider.swift` (the property, the call and its log line), `Debug/HarnessCommands.swift` and
   `Debug/HarnessCommandsLLM.swift` (the state field and the setter), the comment in `Pipeline/VoicePipeline.swift`, and
   the tests in `LocalProviderTests`, `VisionEngineTests` and `ToolLoopTests`; a grep for the four names must come back
-  empty), `LLM/PromptFitter.swift` (memory field, cut order; existing persona handling unchanged),
-  `LLM/LocalLlamaProvider.swift` (the bounded read of 4.4 for a full window and for a lost sequence),
-  `LLM/RemoteOpenAIProvider.swift` (the request cut to the window per request by the same fitter). The remote cut is in
-  part 2 because, without the step that replaces the fixed slack, cutting per request would drop the oldest exchange on
-  every turn and defeat the server's prefix cache.
+  empty), `Pipeline/VoicePipeline.swift` (`maxHistoryEntries` and `trimEntries` deleted) with `Models/ConversationModel.swift`
+  (`trimEntries`), `Memory/TimelineRecorder.swift` (`restoreWindow` by stored token counts, rows without counts counted as
+  in 4.1), `LLM/LocalLlamaProvider.swift` (the fixed tool allowance of the fitter replaced by the measured tool block; the
+  bounded reads and the step-form prompt of 4.4), `LLM/PromptFitter.swift` (memory field, cut order; existing persona
+  handling unchanged), `LLM/RemoteOpenAIProvider.swift` (the request cut to the window per request by the same fitter).
+  The entry-cap removal, the fitter allowance and the remote cut are in part 2 because each changes what a prompt or a
+  remote request contains, and without the step that replaces the fixed slack the remote cut would drop the oldest
+  exchange on every turn and defeat the server's prefix cache.
 - **Tests (sim), part 1:** `H` for every term changing (persona, tools, memory, recall, reply and thinking settings,
   template); remote window lookup: server-reported, then the user's value, then the local `n`, then
-  `ModelFit.plannedContext`; restore by token counts, including rows with no `meta.tokens`; the entry cap is gone and
-  a conversation of several hundred entries stays complete in RAM; the budget line shows the terms.
-- **Tests (sim), part 2:** the window start under `H`, cut only by `H`; image turn counted and protected; fitter cut
-  order; the bounded read drops the fewest oldest whole exchanges; the remote request is cut to its window per request;
-  no hard-coded limit remains (a test reads the sources for the removed names and numbers).
+  `ModelFit.plannedContext`; `meta.tokens` is written and a turn tokenises only the new text; the budget line shows the
+  terms; the rendered prompts of a fixed set of conversations are byte-identical to main's (nothing changes what any
+  prompt contains).
+- **Tests (sim), part 2:** the entry cap is gone and a conversation of several hundred entries stays complete in RAM;
+  restore by token counts, including rows with no `meta.tokens`; the window start under `H`, cut only by `H`; image turn
+  counted and protected; fitter cut order and the measured tool allowance; the bounded read drops the fewest oldest whole
+  exchanges; the step-form prompt after a lost sequence; the remote request is cut to its window per request; no
+  hard-coded limit remains (a test reads the sources for the removed names and numbers).
 - **On-device validation:** C03 does not wait for C01: its first step, before any code changes, is to run the same turns
   on main's build and record its own baseline (`docs/ai/evidence/C03/baseline.json`: first token and first audio of a
   normal turn, of a bounded-read turn and of a lost-sequence turn at the loaded size), and the new code is checked
-  against that. Two scripts, each under 10 minutes:
-  - `validation/c03.sh` (serial-audio, local; estimated 6 minutes): the window criteria (history equals `H`, a fact
-    planted early is recalled, the vision turn, the full-window bounded read, the lost sequence, the restore) are proved
-    at a small user-override size, which exists on main and fills in seconds, so a check loads a small context and fills
-    it quickly; only the footprint and one normal turn at the automatic size need the full window, read once (about 1.5
-    minutes at 400 tok/s). Automatic recall off; the full-window bounded read is measured on the new code and reported
-    with the size of what it read, since main cannot produce that row; a normal turn with its prefix reused is compared
-    with the recorded baseline.
-  - `validation/c03-remote.sh` (serial-audio, remote against the Mac server with its reported window; estimated
-    4 minutes): the conversation is budgeted by that window; with the server's report removed the local `n` is used.
-- **Acceptance, part 1:** `H` as the arithmetic gives it, the budget line, the remote window lookup, restore by token
-  count, no entry cap. **Part 2:** history used equals `H`; no turn exceeds `n`; local and remote both cut by the budget.
+  against that. Each script is under 10 minutes:
+  - `validation/c03-budget.sh` (serial-audio, local; part 1; estimated 3 minutes): `budget_state` equals the arithmetic at
+    the automatic size and at one override size; `meta.tokens` is recorded; a normal turn's first token and first audio
+    are not worse than the baseline.
+  - `validation/c03.sh` (serial-audio, local; part 2; estimated 6 minutes): the window criteria (history equals `H`, a
+    fact planted early is recalled, the vision turn, the full-window bounded read, the lost sequence's step-form prompt,
+    the restore) are proved at a small user-override size, which exists on main and fills in seconds, so a check loads a
+    small context and fills it quickly; only the footprint and one normal turn at the automatic size need the full
+    window, read once (about 1.5 minutes at 400 tok/s). Automatic recall off; the full-window bounded read is measured on
+    the new code and reported with the size of what it read, since main cannot produce that row; a normal turn with its
+    prefix reused is compared with the recorded baseline.
+  - `validation/c03-remote.sh` (serial-audio, remote against the Mac server with its reported window; part 2; estimated
+    4 minutes): the conversation is cut to that window per request; with the server's report removed the local `n` is
+    used; the request bytes before the cut are identical from turn to turn.
+- **Acceptance, part 1:** `H` as the arithmetic gives it, the budget line, the remote window lookup, `meta.tokens`,
+  prompts unchanged. **Part 2:** history used equals `H`; no turn exceeds `n`; local and remote both cut by the budget.
 
 ### C01 Prove the background-build mechanism and measure the baselines
 
@@ -836,6 +900,8 @@ over context steps. Whatever its outcome, the budget of 4.1 does not change.
   - mechanism 2: a unified two-sequence context where the side sequence takes only the cells it uses; footprint with
     sequence 0 filled and a build of measured size running, against the single-sequence measurement of the same `n`;
   - mechanism 3: a second context on the same weights sized to a build, its memory and speed;
+  - footprint at full size: the automatic `n` filled (sequence 0 at the trigger of 4.4), with a build in place on each
+    mechanism that has one, against the single-sequence measurement of the same `n`;
   - the baselines on main's build: reading speed `v` with the window full; first token and first audio of a normal turn
     with reuse at a full window; of a turn after a full read; of a turn that has lost its state; checkpoint size and
     copy and restore time for the four checkpoint kinds at a full window;
@@ -872,11 +938,20 @@ rebuilt: the request is cut to the window per request by the fitter, and the ste
   history changes.
 - **On-device validation:** `validation/c02.sh <model>` (serial-audio, one model per invocation; estimated 8 minutes,
   windows filled at a small user-override size where the criterion is not about size), invoked three times: on Qwen3.5,
-  on the plain-KV catalog model and on the thinking-mode catalog model. `validation/c02-remote.sh` (estimated 3 minutes):
+  on the plain-KV catalog model and on the thinking-mode catalog model. `validation/c02-full.sh <model>` (serial-audio, one model per invocation; estimated 6 minutes: seeding the
+  automatic 36,864 window up to the trigger reads about 28,000 tokens, 70 s at 400 tok/s, the build reads `B`, about 17 s
+  in the example of 4.4, plus the swap and five timed turns) runs **one full-size step on the device**: the window is
+  seeded at the automatic size, the trigger is reached, the build is made and swapped; it records `B`, `k`, the build
+  time, the footprint with the build in place, and the first-word delay before, during and after the step.
+  `validation/c02-remote.sh` (estimated 3 minutes):
   the remote request is cut to its window per request, the request bytes before the cut stay identical from turn to
   turn between steps (the server's prefix cache is kept), and a step is due when `free < e` with `B` = 0. Each local
   invocation checks (a build is started by a harness command `side_build`):
   - after a prewarm, `reused == promptTokens − new user tokens`;
+  - **lost sequence:** after a memory warning and after a background return at a full window, the first reply's prompt is
+    the step-form prompt (the measured prompt tokens equal `B` plus the new message, not the whole window), the full raw
+    window is rebuilt in the breaks and swapped in, and the turn after the swap reads only its new message; with
+    Auto-compact off the first turn takes the fitter's cut, as on main;
   - a turn injected during the build's prefill and during its decode, sequence 0 is reused in full, and the job later
     finishes from its saved progress;
   - a prompt built in the background and swapped is reused in full by the next turn;
@@ -918,13 +993,18 @@ the local path, with the step due when `free < e` (4.4); the note request goes t
     - turns injected back to back: the conversation stays inside the window and the targets;
     - first token and first audio per turn against the C01 baseline (pass criterion), including turns that interrupt a job;
     - Auto-compact on/off in Settings changes behaviour as described;
-    - after a relaunch the notes and facts are in the first prompt and the planted items are still recalled.
-  - `validation/c04-lookup.sh <model>` (serial-audio; estimated 7 minutes): **lookup after compaction.** At a small
-    user-override `n` (which exists on main and fills in seconds) the window is filled and a step runs; a fact said only
+    - after a relaunch the notes and facts are in the first prompt and the planted items are still recalled;
+    - raw turn and note counts are unchanged by the steps (raw turns are never deleted).
+  - `validation/c04-lookup.sh <model>` (serial-audio; estimated 9 minutes, two loads): **lookup after compaction.** At a small
+    user-override `n` (which exists on main and fills in seconds) the window is filled and a step is forced with the
+    harness command `compact_now`, which starts a step now and waits for the notes the step needs; a fact said only
     in a moved-out exchange is asked about three ways: (i) recall on: the reply uses the fact and the prompt contains it
     once (its note, and no recall block for the same turns); (ii) recall off, tool on: the model calls `search_memory` in
     its own native format and the reply uses the fact; (iii) the memory block cut so that the note is dropped by the 4.2
-    order (a smaller `n`): the fact comes from the raw turn by recall, and the prompt contains it once.
+    order: the scenario holds a known number of notes (`memory_state` reports the measured block and each note's size), and
+    the harness sets the override `n` to `sys + tools + T + (mem − the oldest note) + the newest exchange + R` as
+    measured, so the oldest note, the one covering the fact, no longer fits; changing `n` reloads the model (1.5 to 2.1
+    s measured), which is the second load; the fact comes from the raw turn by recall, and the prompt contains it once.
   - `validation/c04-remote.sh` (estimated 5 minutes): the compaction criteria above on the remote path with the window
     the Mac server reports; the note request goes to the remote model with the local fallback.
   - `validation/c04-lookup-remote.sh` (estimated 5 minutes): the same three-way lookup on the remote path.
@@ -937,7 +1017,10 @@ the local path, with the step due when `free < e` (4.4); the note request goes t
   (highest finished level per stretch), `Pipeline/IdleWork.swift` (job order 4.5), `Settings/MemorySettingsView.swift` +
   `App/SettingsStore.swift` (period), `Memory/TimelineSearch.swift` (summaries indexed and embedded), harness
   (`rollup_state`, clock override; `timeline_seed` also takes notes and facts).
-- **Tests (sim):** planner: a finished day with notes is due, the current day is not; early fold when notes would leave
+- **Tests (sim):** exclusion: recall and the tool leave out every entry (raw turn, note or lower-level summary) whose
+  span lies inside the span of a summary the block shows, and find them again when that summary is cut from the block;
+  the recall calibration re-run on the five-week seed records the threshold and the block-size distribution
+  (`docs/ai/evidence/T05/calibration.json`); planner: a finished day with notes is due, the current day is not; early fold when notes would leave
   the next exchange without room and a later summary for the rest of that day; period boundaries for 2 weeks and 1
   month from the first turn; catch-up order after an absence; raw input when it fits `c`, notes otherwise; **the input of
   a job never contains a level 2 or 3 summary**; parts cut at note boundaries cover the span exactly once; a summary is
@@ -947,7 +1030,8 @@ the local path, with the step due when `free < e` (4.4); the note request goes t
   not yet summarised; summaries are written with auto-compact off.
 - **On-device validation:** one model per invocation for the local scripts, each under 10 minutes:
   - `validation/t05.sh <model>` (serial-audio; estimated 8 minutes) for each catalog model. The seed is five weeks on a
-    moved clock: ten days with three exchanges each, their notes, facts and vectors seeded, a name, a number and a plan
+    moved clock: ten days with three exchanges each, one further day of real size (enough notes to exceed the measured
+    capacity `c`, so the cut into consecutive parts runs on the phone), their notes, facts and vectors seeded, a name, a number and a plan
     planted in week 1, and one seeded day left without notes so that one real note job, one day job and the period jobs
     all run on the phone. The app runs injected turns with short breaks until `rollup_state` reports nothing due:
     - a day summary for every finished day and period summaries covering both finished 2-week periods, each shorter than
@@ -976,8 +1060,8 @@ the local path, with the step due when `free < e` (4.4); the note request goes t
 | 1 History window scales with the context | 4.1 | C03 parts 1 and 2 | history used equals `H`, complete in RAM up to `H`, no turn above `n` | `c03.sh`, `c03-remote.sh` |
 | 2 First-word delay measured at every size; room from real numbers | 4.6, 4.1, 4.10 | C01, then C02 to C04 | delay measured at the automatic size of each model and one override size; recall and tool bounds are the free cells | `c01-baseline.sh`, rows in `c02.sh`, `c03.sh`, `c04.sh` |
 | 3 Automatic compaction, configurable, per model | 4.3, 4.7 | C04 | Auto-compact on/off changes behaviour; notes complete | `c04.sh` |
-| 4 Carry as much context as possible | 4.4 | C02, C03 part 2 | history in use reaches the trigger of 4.4, not less; steps at the trigger | `c02.sh`, sim arithmetic tests |
-| 5 Background, at every break, inside the window | 4.4, 4.5 | C02, C04 | interrupt target met; sequence 0 reused in full; swapped prompt reused | `c02.sh`, `c02-remote.sh`, `c04.sh` |
+| 4 Carry as much context as possible | 4.4 | C02, C03 part 2 | history in use reaches the trigger of 4.4, not less; steps at the trigger | `c02.sh`, `c02-full.sh`, sim arithmetic tests |
+| 5 Background, at every break, inside the window | 4.4, 4.5 | C02, C04 | interrupt target met; sequence 0 reused in full; swapped prompt reused | `c02.sh`, `c02-full.sh`, `c02-remote.sh`, `c04.sh` |
 | 6 Saved permanently, one timeline, by id | 4.8 | T01 (done) | rows survive relaunch; window restored | `t01.sh` |
 | 7 Scheduled compaction, two weeks or a month | 4.3 | T05 | day and period summaries written once, within checks | `t05.sh`, `t05-remote.sh` |
 | 8 Search by full text and embeddings; memory tool | 4.9, 4.11 | T02 (done), T03, T04 | paraphrase and exact-name finds; the model calls the tool and answers from it | `t02.sh`, `t04.sh`, `t04-remote.sh` |
@@ -1014,13 +1098,16 @@ the local path, with the step due when `free < e` (4.4); the note request goes t
 
 ## 7. Decisions worth a look in review
 
-1. The history window is all of `n`. With a shared-cell build the history in use grows to `H − B − 2·k·e` before a step
-   (`H − k·e` with a second context), and `B` is small because the tail is only the turns no note covers; with in-place trim (where C01
-   proves the model accepts it) there is no `B` and it is the first choice.
-2. The tail is not chosen: it is the turns no note covers yet, and never less than the newest exchange. Everything a note
-   covers leaves the raw window and is represented by its note in the memory block: the prefix changes once per step, a
-   partial move would force the same rebuild more often, and the notes keep the content in the prompt (item 4). Without
-   notes (Auto-compact off, note jobs behind) the physical bound of a shared-cell build applies (4.4).
+1. The history window is all of `n`. On the rebuild path (shared-cell build) the history in use grows to
+   `H − B − 2·k·e` before a step (`H − k·e` with a second context, `H − e` in place and on the remote path), and with the
+   in-place path raw history stays at about `H`.
+2. Which turns leave at a step: a step keeps as much raw history as the mechanism can keep without paying a rebuild for
+   it. In place, only the fewest oldest exchanges leave. On the rebuild path (a shared-cell build, a second context, a remote
+   request whose prefix changes) every covered exchange leaves, because a minimal move there would hold raw history near
+   `H/2` and rebuild about that much every few exchanges (45 s of reading against breaks of `v·b` = 3,200 tokens per
+   exchange), while the full move averages about the same raw history for one rebuild of `B` (17 s in the example) per
+   window; a covered exchange stays in the prompt as its note (item 4 of section 1). The default Qwen3.5 2B is hybrid and
+   on the build path unless C01 proves otherwise. Without notes the physical bound of a shared-cell build applies (4.4).
 3. `e` is the mean size of the exchanges in the window, not the last exchange, so one long or short exchange does not
    move the trigger. The factor 2 in `free < B + 2·k·e` is the landing exchanges counted once in the live sequence and
    once in the build's catch-up (4.4).
