@@ -7,6 +7,9 @@
 # is over n less the reply reserve, and a normal turn with its prefix reused is not worse than the baseline main's build produced
 # (docs/ai/evidence/C03/baseline.json: first token and first audio, plus the baseline's own spread). The read is about 36,000 tokens at the measured
 # 120 tok/s (five minutes), which is why this is a part of its own.
+# Time: about 570 s: deploy 22 s and setup 100 s (as c03.sh's last run measured them), about 300 s for the read (36,000 tokens at the measured
+# 120 tok/s, scripts/c01-times.json), and 6 timed turns at 25 s each (scripts/c01-model.py's figure for a turn). Over 600 s is a failure: the
+# fix is a faster read or fewer relaunches, never fewer criteria.
 #   The baseline (docs/ai/evidence/C03/baseline.json: normal, bounded-read and lost-sequence turns) is committed evidence made once by
 #   scripts/c03-baseline.sh from the pinned pre-C03 commit 4dfb9eef. This check asserts the file exists, that its `_commit` is that commit and an
 #   ancestor of main, and compares a normal turn with it. The baseline's normal turns run on a near-empty chat; the check's run after the

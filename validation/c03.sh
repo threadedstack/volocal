@@ -2,17 +2,12 @@
 # covers: Volocal/LLM/LLMBackend.swift Volocal/LLM/PromptAssembly.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LlamaContext.swift Volocal/LLM/ContextBudget.swift Volocal/LLM/RecallBudgetReader.swift
 # covers: Volocal/Pipeline/VoicePipeline.swift Volocal/Models/ConversationModel.swift Volocal/Memory/TimelineRecorder.swift Volocal/Memory/TimelineStore.swift Volocal/Debug/HarnessCommandsBudget.swift Volocal/Debug/HarnessCommandsTimeline.swift
 # serial-audio
-# C03 part 2 on-device check (local path): the window is what the budget leaves. At a small user-override size (fills in seconds): the
-# history in use is the room H less less than one exchange, no prompt is over n less the reply reserve, RAM holds exactly the window, a fact
-# planted early is answered while the window holds it, a picture turn is counted (its measured image tokens are in h), a
-# relaunch restores the newest whole exchanges that fit n and the next turn's window is H again. At the automatic size: the window is
-# filled and the full-window read is measured and reported with the size of what it read; a normal turn with its prefix reused is not worse
-# than the baseline main's build produced (docs/ai/evidence/C03/baseline.json: first token and first audio, plus the baseline's own spread).
-#   The baseline (docs/ai/evidence/C03/baseline.json: normal, bounded-read and lost-sequence turns) is committed evidence made once by
-#   scripts/c03-baseline.sh from the pinned pre-C03 commit 4dfb9eef. This check asserts the file exists, that its `_commit` is that commit and an
-#   ancestor of main, and compares a normal turn with it. The baseline's normal turns run on a near-empty chat; the check's run after the
-#   full-window fill. That is the comparison the plan asks for: "a normal turn with its prefix reused is compared with the recorded baseline"
-#   (context plan, C03 validation, line 1195-1196): with the prefix reused a normal turn reads only its new message, whatever the history holds.
+# C03 part 2 on-device check (local path), at a small user-override size (derived from the budget, it fills in seconds): the window is what the
+# budget leaves; the history in use is the room H less less than one exchange, no prompt is over n less the reply reserve, RAM holds exactly the
+# window, a fact planted early is answered while the window holds it, a picture turn is counted (its measured image tokens are in h), a relaunch
+# restores the newest whole exchanges that fit n and the next turn's window is H again. The automatic size (the filled window, its read, and a
+# normal turn against the baseline) is validation/c03-full.sh: that read alone does not fit this part.
+# Time: about 270 s (the last run reached the end of step 1 at 253 s of its own clock: deploy 22 s, setup and load 100 s, steps 1a to 1d 130 s).
 # Evidence -> docs/ai/evidence/C03/ (files named p2-*).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
