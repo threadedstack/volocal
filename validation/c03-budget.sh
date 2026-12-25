@@ -2,7 +2,7 @@
 # covers: validation/c03-prompt-baseline.json Volocal/LLM/ContextBudget.swift Volocal/LLM/ContextBudgetReader.swift Volocal/LLM/RemoteUsage.swift Volocal/LLM/PromptAssembly.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LLMBackend.swift Volocal/LLM/ChatTemplates.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Settings/BrainSettingsModel.swift Volocal/Settings/BrainSettingsView.swift Volocal/Debug/HarnessCommandsBudget.swift
 # serial-audio
 # C03 part 1 on-device check. The prompts the model reads are unchanged: a seeded conversation that fills the window AND makes the fitter
-# drop turns (a user override of 1024 tokens with a long reply setting), and a tool-bearing prompt; each rendered prompt's sha256 and
+# drop turns (a user override of 1024 tokens with a long reply setting; the camera is off, so the turn is one pass with no tool and no sampled reply in any compared prompt), and a tool-bearing prompt; each rendered prompt's sha256 and
 # length equal the baseline produced by the same steps on main's build. Also: `budget_state` equals the arithmetic
 # H = n - sys - rul - tools - mem - rec - R - T at both sizes; every turn's rows carry meta.tokens and a turn tokenises no text the window
 # already holds; the Brain tab's line shows the terms; the remote window follows the user's value and then the local n.
@@ -11,7 +11,7 @@
 #       with its own scripts/device.sh and derived data, driven only with harness commands that exist on main. Writes the prompt hashes to
 #       <out.json> (commit it as validation/c03-prompt-baseline.json). Run it from the lane; the lane's code is not installed.
 #   validation/c03-budget.sh [<baseline.json>]   the check, on the lane's build; defaults to validation/c03-prompt-baseline.json
-# What main exposes for this: `seed_history` (user and assistant messages, no tool steps), `timeline_turn`, `state` (llm.historyKept),
+# What main exposes for this: `seed_history` (user and assistant messages, no tool steps), `timeline_turn`, `set_setting` (camera.mode), `state` (llm.prefix.historyKept),
 # `last_prompt` and `tool_pass` (a tool-bearing prompt). It has no command that seeds a tool step into the history, so that case is the
 # sim test's (PromptUnchangedTests).
 # Evidence -> docs/ai/evidence/C03/.
@@ -80,7 +80,13 @@ ARITH='r["H"]==max(0,r["n"]-r["sys"]-r["rul"]-r["tools"]-r["mem"]-r["rec"]-r["R"
 c 01-set ui_set_text '{"id":"brain.nctx.value","text":"1024"}'
 c 01-apply ui_action '{"id":"brain.nctx.apply"}' 200
 loaded 01-wait 1024
-c 01-llm llm_config '{"maxTokens":512}'
+c 01-llm llm_config '{"maxTokens":640}'
+# No tool is offered in the turn whose prompt is compared: with the camera off the model has no `look` to call, so the turn is ONE pass
+# and `last_prompt` is the prompt that was sent, never a second pass built on a sampled reply (a call and its result). The prompt of a
+# tool-bearing pass is compared separately below with `tool_pass`, which renders from the user message alone.
+c 01-cam0 state '{}'
+CAMMODE=$(python3 -I -c "import json; d=json.load(open('$EV/01-cam0.json')); print(d.get('result',d)['settings']['camera']['mode'])")
+c 01-camoff set_setting '{"key":"camera.mode","value":"off"}'
 c ov-seed seed_history "$SEED"
 c ov-turn timeline_turn '{"text":"What was the very first question I asked?","until":"firstToken"}' 90
 c ov-prompt last_prompt '{}'
@@ -93,11 +99,16 @@ def r(n): d=json.load(open(f"{ev}/{n}.json")); return d.get("result",d)
 kept=r("ov-state")["llm"]["prefix"]["historyKept"]
 prompt=r("ov-prompt")["lastPrompt"]
 inprompt=prompt.count("<|im_start|>")-2
-ok=0<inprompt<kept
+# One pass, nothing a reply could have left in it: no tool section, no call, no result, and the fixed question is the last message.
+last=prompt[prompt.rfind("<|im_start|>user"):]
+single="<tools>" not in prompt and "<tool_call>" not in prompt and last.startswith("<|im_start|>user\nWhat was the very first question I asked?<|im_end|>")
+print(("PASS " if single else "FAIL ")+"the compared prompt is the single pass sent for the fixed question")
+ok=single and 0<inprompt<kept
 print(("PASS " if ok else "FAIL ")+f"the fitter dropped turns the window had kept: {kept} kept by the window, {inprompt} in the prompt")
 sys.exit(0 if ok else 1)
 PY
 c ov-stop reset_chat '{}'
+c 01-camback set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}"
 c tool-pass tool_pass '{"text":"What do you see right now?","tools":["look"],"maxTokens":1,"greedy":true}' 90
 HASHFILE="$EV/prompts-$MODE.json"; [ $MODE = baseline ] && HASHFILE="$BASE"
 hashes "$HASHFILE" || { echo "FAIL could not read the prompts"; exit 1; }
