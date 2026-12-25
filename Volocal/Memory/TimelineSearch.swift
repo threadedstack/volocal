@@ -78,10 +78,6 @@ protocol QueryEmbedding: Sendable {
     func wordPieces(_ words: [String]) async -> [Int]?
 }
 
-extension QueryEmbedding {
-    func wordPieces(_ words: [String]) async -> [Int]? { nil }
-}
-
 /// Search over the saved conversation (context plan 4.9): full text (BM25) and embeddings (cosine), every matching
 /// row of each fused by reciprocal rank. Used by recall and the memory tool.
 struct TimelineSearch: Sendable {

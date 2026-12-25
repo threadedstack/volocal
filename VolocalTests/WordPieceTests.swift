@@ -19,6 +19,10 @@ final class WordPieceTests: XCTestCase {
         let words = expected.counts.keys.sorted()
         let pieces = await embedder.wordPieces(words)
         let got = try XCTUnwrap(pieces)
+        // The same through the protocol, as the app's recall calls it: no default can answer in its place.
+        let asProtocol: QueryEmbedding = embedder
+        let viaProtocol = await asProtocol.wordPieces(words)
+        XCTAssertEqual(viaProtocol, got, "the protocol path gives the same pieces")
         var differing: [String] = []
         for (w, n) in zip(words, got) where expected.counts[w] != n { differing.append("\(w): app \(n), script \(expected.counts[w] ?? -1)") }
         XCTAssertTrue(differing.isEmpty, "word-piece counts that differ: \(differing)")
