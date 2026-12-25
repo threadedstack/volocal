@@ -40,6 +40,8 @@ targets:
       - path: Volocal
       - path: Volocal/PrivacyInfo.xcprivacy
         buildPhase: resources
+      - path: docs/ai/evidence/T03/calibration.json   # the committed recall calibration (context plan 4.10): the app reads its cut from here
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.threadedstack.volocal

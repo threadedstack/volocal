@@ -26,16 +26,27 @@ final class RecallTests: XCTestCase {
         return (r, u)
     }
 
+    /// The search model of a test: a vector per query (a far one for any other), the word pieces of chosen words (one for the rest), and a
+    /// switch for "not loaded".
     private struct FakeEmbedder: QueryEmbedding {
-        let modelID = "fake"
+        let modelID = EmbedderModel.modelID
         var vectors: [String: [Float]] = [:]
-        func embedQuery(_ text: String) async -> [Float]? { vectors[text] }
+        var pieces: [String: Int] = ["garage": 2, "wedding": 2]
+        var loaded = true
+        var delayMs = 0
+        func embedQuery(_ text: String) async -> [Float]? {
+            if delayMs > 0 { try? await Task.sleep(for: .milliseconds(delayMs)) }
+            guard loaded else { return nil }
+            return vectors[text] ?? Self.far
+        }
+        func wordPieces(_ words: [String]) async -> [Int]? { loaded ? words.map { pieces[$0] ?? 1 } : nil }
+        static var far: [Float] { var v = [Float](repeating: 0, count: 64); v[63] = 1; return v }
     }
 
     private func unit(_ axis: Int, tilt: Float = 0) -> [Float] {
-        var v = [Float](repeating: 0, count: 8)
+        var v = [Float](repeating: 0, count: 64)
         v[axis] = 1
-        v[(axis + 1) % 8] = tilt
+        v[(axis + 1) % 64] = tilt
         MemoryEmbedder.normalize(&v)
         return v
     }
@@ -44,19 +55,18 @@ final class RecallTests: XCTestCase {
         TimelineTurn(seq: seq, id: UUID(), ts: day, role: role, text: text, raw: nil, meta: TurnMeta())
     }
 
-    private func hit(_ seq: Int64, _ text: String, cosine: Float? = nil, textScore: Double? = nil, neighbour: TimelineTurn? = nil) -> MemoryHit {
-        MemoryHit(turn: turn(seq, .user, text), neighbour: neighbour, score: 1, textRank: textScore == nil ? nil : 1, textScore: textScore,
-                  vectorRank: cosine == nil ? nil : 1, cosine: cosine)
+    private func hit(_ seq: Int64, _ text: String, cosine: Float? = nil, neighbour: TimelineTurn? = nil) -> MemoryHit {
+        MemoryHit(turn: turn(seq, .user, text), neighbour: neighbour, score: 1, textRank: nil, vectorRank: cosine == nil ? nil : 1, cosine: cosine)
     }
 
     private func words(_ s: String) -> Int { s.split(whereSeparator: { $0 == " " || $0 == "\n" }).count }
 
     /// A pipeline over a timeline that already holds one old exchange about a sister and one about a garage code,
     /// both before a Reset chat. The sister turn has a vector; the query vectors are set per test.
-    private func pipeline(embedder: FakeEmbedder?, url: URL? = nil) async throws -> (VoicePipeline, TimelineRecorder, URL, ScriptedBackend) {
+    private func pipeline(embedder: FakeEmbedder? = FakeEmbedder(), url: URL? = nil) async throws -> (VoicePipeline, TimelineRecorder, URL, ScriptedBackend) {
         let (r, u) = await recorder(url)
         if url == nil {
-            // A hundred rows of unrelated talk: a word said once is rare in them, as in a real timeline.
+            // A hundred rows of unrelated talk, each with a seeded random vector.
             for i in 0..<50 {
                 r.recordUser("Filler number \(i) says nothing at all.", at: day)
                 r.recordAssistant("Reply number \(i) says nothing either.", raw: nil, meta: TurnMeta(), at: day)
@@ -67,7 +77,18 @@ final class RecallTests: XCTestCase {
             r.recordAssistant("Noted.", raw: nil, meta: TurnMeta(), at: day)
             r.recordReset()
             await r.flush()
-            try await r.store.putVector(kind: "turn", ref: String(sister.seq), model: "fake", vector: unit(0), ts: day, seq: sister.seq)
+            var state: UInt64 = 42
+            func noise() -> Float { state = state &* 6364136223846793005 &+ 1442695040888963407; return Float(Int64(bitPattern: state >> 11) % 2001 - 1000) / 1000 }
+            let all = try await r.store.turns(fromSeq: 1, limit: 1_000)
+            for t in all where t.role == .user || t.role == .assistant {
+                var v: [Float]
+                switch t.seq {
+                case sister.seq: v = unit(0)
+                case sister.seq + 2: v = unit(1)
+                default: v = (0..<64).map { _ in noise() }; MemoryEmbedder.normalize(&v)
+                }
+                try await r.store.putVector(kind: "turn", ref: String(t.seq), model: EmbedderModel.modelID, vector: v, ts: day, seq: t.seq)
+            }
         }
         let p = VoicePipeline()
         p.recallEmbedder = embedder
@@ -89,49 +110,108 @@ final class RecallTests: XCTestCase {
 
     // MARK: Gate
 
-    func testTheGateIsTheUnionOfTheCosineAndTheTextThreshold() {
-        let c = RecallGate.cosineThreshold, t = RecallGate.textThreshold
-        XCTAssertEqual(RecallGate.reason(cosine: c, textScore: nil), .similar)
-        XCTAssertEqual(RecallGate.reason(cosine: c - 0.01, textScore: t), .text, "below the cosine threshold, the text score passes it")
-        XCTAssertEqual(RecallGate.reason(cosine: c + 0.1, textScore: t - 1), .similar, "the cosine passes it alone")
-        XCTAssertNil(RecallGate.reason(cosine: c - 0.01, textScore: t - 0.01), "a hit that passes neither adds nothing")
-        XCTAssertNil(RecallGate.reason(cosine: nil, textScore: nil))
-        XCTAssertEqual(RecallGate.select([hit(1, "a", cosine: c - 0.1), hit(2, "b", cosine: c), hit(3, "c", cosine: 0.1, textScore: t)]).map(\.turn.seq), [2, 3])
+    private func candidates(_ cos: [Double], hub: [Double]? = nil) -> [TimelineStore.Candidate] {
+        cos.enumerated().map { TimelineStore.Candidate(seq: Int64($0.offset + 1), score: $0.element, hub: hub?[$0.offset] ?? 0) }
     }
 
-    func testWithoutVectorsOnlyTheTextScoreDecides() {
-        XCTAssertNil(RecallGate.reason(for: hit(1, "a", textScore: RecallGate.textThreshold - 0.1)))
-        XCTAssertEqual(RecallGate.reason(for: hit(2, "b", textScore: RecallGate.textThreshold)), .text)
+    func testTheGapAfterTheLargestDropPassesTheRowsAboveTheDrop() {
+        // Three rows say the same thing (near-duplicates), then a long way down: the gap to the second row would be tiny.
+        let mids = (0..<30).map { 0.20 + Double($0) * 0.002 }, lows = (0..<300).map { Double($0 % 17) * 0.005 }
+        let cos = [0.90, 0.89, 0.88] + mids + lows
+        let d = RecallGate.decide(candidates(cos))
+        XCTAssertEqual(d.aboveDrop, [1, 2, 3])
+        XCTAssertGreaterThan(try XCTUnwrap(d.gap), 3.14)
+        XCTAssertTrue(d.passes(cut: 3.14))
+        XCTAssertEqual(d.rowsAbove(cut: 3.14), [1, 2, 3])
+        XCTAssertTrue(d.rowsAbove(cut: 1_000).isEmpty, "below the cut nothing passes")
     }
 
-    func testTiedScoresPassOrFailTogether() {
-        let tied = (1...5).map { hit(Int64($0), "t\($0)", cosine: RecallGate.cosineThreshold) }
-        XCTAssertEqual(RecallGate.select(tied).count, 5, "no hit count: every tied hit is kept")
-        XCTAssertTrue(RecallGate.select(tied.map { var h = $0; h.cosine = RecallGate.cosineThreshold - 0.001; return h }).isEmpty)
+    func testAHubRowWithTheHighestPlainCosineFailsWhileATrueMatchPasses() {
+        // Row 1 is near everything (hub mean 0.55): its plain cosine is the highest, its corrected score is not.
+        var cos = [0.60, 0.56] + [Double](repeating: 0.20, count: 40)
+        var hub = [0.55, 0.05] + [Double](repeating: 0.05, count: 40)
+        let d = RecallGate.decide(candidates(cos, hub: hub))
+        XCTAssertEqual(d.aboveDrop.first, 2, "the true match tops the corrected scores")
+        cos[1] = 0.20; hub[1] = 0.05
+        XCTAssertFalse(RecallGate.decide(candidates(cos, hub: hub)).passes(cut: 3.14), "with no true match the hub row alone does not pass")
     }
 
-    /// `docs/ai/evidence/T03/calibration.json`, found from this file's place in the repository.
-    private func calibration() throws -> [String: Any] {
-        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("docs/ai/evidence/T03/calibration.json")
-        return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+    func testTheStatisticDoesNotExistWhereItHasNoDropOrNoSpread() {
+        XCTAssertNotNil(RecallGate.decide([]).undefined)
+        XCTAssertNotNil(RecallGate.decide(candidates([0.9])).undefined, "one row")
+        XCTAssertNil(RecallGate.decide(candidates([0.9])).gap)
+        XCTAssertEqual(RecallGate.decide(candidates([0.4, 0.4, 0.4, 0.4])).undefined, "no spread: every row scores alike")
+        let two = RecallGate.decide(candidates([0.9, 0.1]))
+        XCTAssertNil(two.gap, "two rows: only one is above the mean, so there is no drop to find")
+        XCTAssertFalse(two.passes(cut: 0))
     }
 
-    func testTheThresholdsAreTheOnesTheCalibrationMeasuredWithThisEmbeddingModel() throws {
-        let c = try calibration()
-        let embedder = try XCTUnwrap(c["embedder"] as? [String: Any])
-        XCTAssertEqual(embedder["id"] as? String, RecallGate.calibratedEmbedder, "another embedding model needs the calibration run again")
-        XCTAssertEqual(embedder["sha256"] as? String, EmbedderModel.sha256)
-        XCTAssertEqual(try XCTUnwrap(c["cosineThreshold"] as? Double), Double(RecallGate.cosineThreshold), accuracy: 1e-6)
-        XCTAssertEqual(try XCTUnwrap(c["textThreshold"] as? Double), RecallGate.textThreshold, accuracy: 1e-6)
+    func testTheCommittedCalibrationNamesThisEmbedderAndACut() throws {
+        let c = try XCTUnwrap(RecallCalibration.shipped)
+        XCTAssertEqual(c.embedder.id, EmbedderModel.modelID, "another embedding model needs the fit run again")
+        XCTAssertEqual(c.embedder.sha256, EmbedderModel.sha256)
+        XCTAssertEqual(c.depth, "bd_mean")
+        XCTAssertEqual(c.cut, 3.1400926709904664, accuracy: 1e-9)
     }
 
-    func testTheCalibrationHoldsExactNamesParaphrasesAndUnrelatedMessages() throws {
-        let queries = try XCTUnwrap(calibration()["queries"] as? [[String: Any]])
-        let kinds = Dictionary(grouping: queries) { $0["kind"] as? String ?? "" }
-        XCTAssertGreaterThanOrEqual(kinds["exact"]?.count ?? 0, 5)
-        XCTAssertGreaterThanOrEqual(kinds["paraphrase"]?.count ?? 0, 10)
-        XCTAssertGreaterThanOrEqual(kinds["unrelated"]?.count ?? 0, 10)
-        XCTAssertTrue(queries.contains { ($0["query"] as? String) == "What's Zbigniew's number?" })
+    // The committed calibration set (92 saved turns, 61 positives, the unrelated queries) with the Mac's vectors: the app's own code path (running sums,
+    // corrected scores, the drop, the spread, the term-kind rule over FTS) must give the script's answers at N = 92.
+    private struct Fixture: Decodable {
+        struct Row: Decodable { let role: String; let text: String; let vector: [Float] }
+        struct Query: Decodable { let text: String; let vector: [Float]; let multiPieceTerms: [String] }
+        struct Positive: Decodable { let query: Int; let factRows: [Int] }
+        let embedder: String; let rows: [Row]; let queries: [Query]; let positives: [Positive]; let unrelated: [Int]; let relabelled: [Int]
+        let cut: Double; let foundAtBase92: [Bool]; let unrelatedAcceptedAtBase92: Int
+    }
+    private struct FixtureEmbedder: QueryEmbedding {
+        let modelID = EmbedderModel.modelID
+        let fixture: Fixture
+        func embedQuery(_ text: String) async -> [Float]? { fixture.queries.first { $0.text == text }?.vector }
+        func wordPieces(_ words: [String]) async -> [Int]? {
+            let known = Set(fixture.queries.flatMap(\.multiPieceTerms))
+            return words.map { known.contains($0) ? 2 : 1 }
+        }
+    }
+
+    func testTheCommittedSetAtTheShippedCutGivesTheScriptsCounts() async throws {
+        let url = try XCTUnwrap(Bundle(for: RecallTests.self).url(forResource: "recall-calibration-vectors", withExtension: "json"))
+        let fx = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
+        XCTAssertEqual(fx.embedder, EmbedderModel.modelID)
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("recall-fx-\(UUID().uuidString)")
+        dirs.append(dir)
+        let store = TimelineStore(url: dir.appendingPathComponent("timeline.sqlite"))
+        try await store.open()
+        for (i, row) in fx.rows.enumerated() {
+            let t = TimelineTurn(seq: Int64(i + 1), id: UUID(), ts: day.addingTimeInterval(Double(i)), role: row.role == "user" ? .user : .assistant, text: row.text, raw: nil, meta: TurnMeta())
+            try await store.append(t)
+            try await store.putVector(kind: "turn", ref: String(t.seq), model: EmbedderModel.modelID, vector: row.vector, ts: t.ts, seq: t.seq)
+        }
+        let cal = RecallCalibration(embedder: .init(id: EmbedderModel.modelID, sha256: EmbedderModel.sha256), vectors: "mac", depth: "bd_mean", cut: fx.cut)
+        let search = TimelineSearch(store: store, embedder: FixtureEmbedder(fixture: fx))
+        var found: [Bool] = []
+        for pos in fx.positives {
+            let out = await search.recall(fx.queries[pos.query].text, calibration: cal)
+            let rows = Set(out.hits.flatMap { [$0.turn.seq - 1] + ($0.neighbour.map { [$0.seq - 1] } ?? []) })
+            found.append(!rows.isDisjoint(with: pos.factRows.map(Int64.init)))
+        }
+        XCTAssertEqual(found, fx.foundAtBase92, "positives found")
+        XCTAssertEqual(found.filter { $0 }.count, 37)
+        var accepted = 0
+        for u in fx.unrelated { if !(await search.recall(fx.queries[u].text, calibration: cal)).hits.isEmpty { accepted += 1 } }
+        XCTAssertEqual(accepted, fx.unrelatedAcceptedAtBase92)
+        XCTAssertEqual(accepted, 0, "no unrelated query is accepted")
+        let wrong = RecallCalibration(embedder: .init(id: "another-model", sha256: ""), vectors: "mac", depth: "bd_mean", cut: fx.cut)
+        let skipped = await search.recall(fx.queries[0].text, calibration: wrong)
+        XCTAssertEqual(skipped.skipped, "calibration is for another embedding model")
+    }
+
+    func testTheTermKindRuleAcceptsAMultiPieceNameTheRowMatchesAndRejectsAOnePieceWord() async throws {
+        let (p, _, _, mock) = try await pipeline(embedder: FakeEmbedder(pieces: ["4471": 3, "garage": 1]))
+        try await say(p, "4471")
+        XCTAssertTrue(try XCTUnwrap(mock.received.last?.last?.content).contains("The garage door code is 4471."))
+        XCTAssertEqual(p.lastRecall?.termRows.count, 1)
+        try await say(p, "garage")
+        XCTAssertEqual(mock.received.last?.last?.content, "garage", "a one-piece word is no name")
     }
 
     // MARK: Ceiling
@@ -245,7 +325,7 @@ final class RecallTests: XCTestCase {
     }
 
     func testTiedHitsAreAllKept() throws {
-        let b = try XCTUnwrap(RecallBlock.build(hits: (0..<4).map { hit(Int64($0 + 1), "tied fact \($0)", cosine: RecallGate.cosineThreshold) }, ceiling: 1_000, count: words, timeZone: utc))
+        let b = try XCTUnwrap(RecallBlock.build(hits: (0..<4).map { hit(Int64($0 + 1), "tied fact \($0)", cosine: 0.7) }, ceiling: 1_000, count: words, timeZone: utc))
         XCTAssertEqual(b.rows, [1, 2, 3, 4])
     }
 
@@ -301,8 +381,9 @@ final class RecallTests: XCTestCase {
         XCTAssertTrue(sent.content.hasSuffix(RecallBlock.footer + "\n" + q))
         XCTAssertEqual(p.conversationHistory[0].text, q, "the transcript shows only the user's words")
         XCTAssertEqual(p.lastRecall?.block?.rows.count, 2)
-        XCTAssertEqual(p.lastRecall?.candidates.first?.reason, .similar)
         let report = try XCTUnwrap(p.lastRecall)
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(report.gap), report.cut, "found by the gap after the largest drop")
+        XCTAssertEqual(report.gapRows.count, 1)
         XCTAssertGreaterThan(report.freeCells, 0)
         XCTAssertEqual(report.ceiling, report.freeCells, "nothing measured yet: only the free cells bound the block")
         XCTAssertLessThanOrEqual(report.block?.tokens ?? .max, report.ceiling)
@@ -328,7 +409,7 @@ final class RecallTests: XCTestCase {
         let live = p.conversationHistory.chatMessages
         await r.flush()
         await r.store.close()
-        let (again, _, _, _) = try await pipeline(embedder: nil, url: u)
+        let (again, _, _, _) = try await pipeline(embedder: FakeEmbedder(), url: u)
         XCTAssertEqual(again.conversationHistory.chatMessages, live, "a restored window renders the same prompt")
         XCTAssertEqual(again.conversationHistory.map(\.text), [q, "Okay.", "Thanks.", "Okay."])
     }
@@ -343,27 +424,21 @@ final class RecallTests: XCTestCase {
         XCTAssertEqual(p.lastRecall?.block, nil)
     }
 
-    func testWithoutTheSearchModelAnExactWordMatchPassesOnItsTextScoreAndAPlainTurnRecallsNothing() async throws {
-        let (p, _, _, mock) = try await pipeline(embedder: nil)
+    func testWithTheSearchModelNotLoadedRecallIsSkippedAndTheTurnDoesNotWait() async throws {
+        let (p, _, _, mock) = try await pipeline(embedder: FakeEmbedder(loaded: false))
+        let t0 = Date()
         try await say(p, "Garage door code 4471")
-        let sent = try XCTUnwrap(mock.received.last?.last?.content)
-        XCTAssertTrue(sent.contains(", the user said: The garage door code is 4471.\n"), sent)
-        XCTAssertEqual(p.lastRecall?.usedVectors, false)
-        XCTAssertEqual(p.lastRecall?.candidates.first?.reason, .text)
+        XCTAssertLessThan(Date().timeIntervalSince(t0), 2, "the turn does not wait for the model")
+        XCTAssertEqual(mock.received.last?.last?.content, "Garage door code 4471", "no block is added")
+        XCTAssertEqual(p.lastRecall?.skipped, "embedder not loaded")
+    }
+
+    func testAMessageThatPassesNeitherRuleAddsNothing() async throws {
+        let (p, _, _, mock) = try await pipeline()
         try await say(p, "The kitchen is cold today.")
         XCTAssertEqual(mock.received.last?.last?.content, "The kitchen is cold today.")
         XCTAssertNil(p.lastRecall?.block)
-    }
-
-    func testAnExactWordWhoseCosineIsBelowTheThresholdIsRecalledThroughTheTextBranch() async throws {
-        let q = "Garage code 4471"
-        let (p, _, _, mock) = try await pipeline(embedder: FakeEmbedder(vectors: [q: unit(5)]))   // far from the one saved vector
-        try await say(p, q)
-        let top = try XCTUnwrap(p.lastRecall?.candidates.first)
-        XCTAssertEqual(top.reason, .text)
-        XCTAssertLessThan(top.hit.cosine ?? 0, RecallGate.cosineThreshold)
-        XCTAssertTrue(try XCTUnwrap(mock.received.last?.last?.content).contains("The garage door code is 4471."))
-        XCTAssertEqual(p.lastRecall?.usedVectors, true)
+        XCTAssertNil(p.lastRecall?.skipped)
     }
 
     func testWhatTheMemoryBlockShowsIsNotRecalledAgain() async throws {
@@ -400,7 +475,7 @@ final class RecallTests: XCTestCase {
 
     func testRecallOffAddsNothing() async throws {
         let q = "What was the garage door code?"
-        let (p, r, _, mock) = try await pipeline(embedder: nil)
+        let (p, r, _, mock) = try await pipeline()
         p.recallEnabled = { false }
         try await say(p, q)
         XCTAssertEqual(mock.received.last?.last?.content, q)
@@ -412,7 +487,7 @@ final class RecallTests: XCTestCase {
     }
 
     func testAnUtteranceMergedIntoADanglingMessageKeepsItsBlockOrSearchesTheMergedText() async throws {
-        let (p, r, _, mock) = try await pipeline(embedder: nil)
+        let (p, r, _, mock) = try await pipeline()
         mock.delayMs = 300
         // Cut before any reply: the user message is left dangling with its block.
         p.debugInjectUtterance("What was the garage door code?")
@@ -430,29 +505,25 @@ final class RecallTests: XCTestCase {
     }
 
     func testAMergedMessageWithoutABlockIsSearchedWithTheMergedTextAndTheBlockIsSavedOnTheNewestRow() async throws {
-        let (p, r, _, mock) = try await pipeline(embedder: nil)
+        let (p, r, _, mock) = try await pipeline()
         mock.delayMs = 300
         p.debugInjectUtterance("The kitchen is cold today.")   // nothing recalled; cut before any reply
         for _ in 0..<200 where mock.received.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
         XCTAssertNil(p.conversationHistory.last?.recall)
         mock.delayMs = 0
-        try await say(p, "What was the door code?")
-        XCTAssertEqual(p.conversationHistory[0].text, "The kitchen is cold today. What was the door code?")
+        try await say(p, "What was the garage door code?")
+        XCTAssertEqual(p.conversationHistory[0].text, "The kitchen is cold today. What was the garage door code?")
         let block = try XCTUnwrap(p.conversationHistory[0].recall)
         XCTAssertTrue(block.contains("4471"))
-        XCTAssertEqual(p.lastRecall?.query, "The kitchen is cold today. What was the door code?")
+        XCTAssertEqual(p.lastRecall?.query, "The kitchen is cold today. What was the garage door code?")
         await r.flush()
         let rows = try await r.store.turnsAfterLastReset(limit: 10).filter { $0.role == .user }
         XCTAssertEqual(rows.map { $0.meta.recall }, [nil, block])
     }
 
     func testASearchOvertakenByTheNextUtteranceAddsNothingOfItsOwn() async throws {
-        struct SlowEmbedder: QueryEmbedding {
-            let modelID = "fake"
-            func embedQuery(_ text: String) async -> [Float]? { try? await Task.sleep(for: .milliseconds(200)); return nil }
-        }
-        let (p, r, _, mock) = try await pipeline(embedder: nil)
-        p.recallEmbedder = SlowEmbedder()
+        let (p, r, _, mock) = try await pipeline()
+        p.recallEmbedder = FakeEmbedder(delayMs: 200)
         p.debugInjectUtterance("What was the garage door code?")
         try await Task.sleep(for: .milliseconds(40))   // the first search is still running
         try await say(p, "Never mind the wedding.")

@@ -873,26 +873,29 @@ final class VoicePipeline: ObservableObject {
     lazy var recallMeasurements: () -> ReadMeasurements = { [unowned self] in
         SettingsStore.shared.llm.mode == .localOnly ? llmManager.local.readMeasurements : (llmManager.remoteIfBuilt?.readMeasurements ?? ReadMeasurements())
     }
+    /// The calibration the gate runs on (the committed file, in the bundle).
+    var recallCalibration: RecallCalibration? = RecallCalibration.shipped
     /// The Memory tab's "Longest wait for memory": nil = automatic.
     var recallWaitSetting: () -> Double? = { SettingsStore.shared.memory.longestWaitSeconds }
 
-    /// Searches the saved conversation outside what the prompt already shows for `query` and builds the block the gate lets
-    /// through, within the ceiling of free cells and wait (4.10). `newest` is the saved row of the utterance, when the query
-    /// is one. `survey`: also lists that many best-ranked hits with their raw scores whether or not they pass (the probe).
-    func recallReport(for query: String, newest: TimelineTurn? = nil, survey: Int? = nil) async -> RecallReport {
+    /// Runs recall for `query` (context plan 4.10): the gap rule and the term-kind rule over the saved turns outside what the prompt already
+    /// shows, then the block within the ceiling of free cells and wait. `newest` is the saved row of the utterance, when the query is one.
+    /// `survey`: also lists that many best rows by corrected score (the probe). Without the search model loaded nothing is searched.
+    func recallReport(for query: String, newest: TimelineTurn? = nil, survey: Int = 0) async -> RecallReport {
         var report = RecallReport(query: query, seq: newest?.seq)
         RecallStatus.shared.autoWait = recallMeasurements().delays.median
         guard let timeline, timeline.isOpen else { report.skipped = "no timeline"; return report }
         let t0 = CACurrentMediaTime()
-        let search = TimelineSearch(store: timeline.store, embedder: recallEmbedder)
-        let exclusions = searchExclusions
-        let out = await search.search(query, gate: RecallGate.passes, excluding: exclusions, newest: newest)
+        let out = await TimelineSearch(store: timeline.store, embedder: recallEmbedder)
+            .recall(query, calibration: recallCalibration, excluding: searchExclusions, newest: newest, survey: survey)
         report.searchMs = (CACurrentMediaTime() - t0) * 1000
-        report.usedVectors = out.usedVectors
-        report.ranked = out.ranked
+        report.skipped = out.skipped
+        report.rowsSearched = out.rowsSearched
+        report.gap = out.decision.gap; report.spread = out.decision.spread; report.undefined = out.decision.undefined
+        report.cut = recallCalibration?.cut ?? 0
+        report.gapRows = out.gapRows.sorted(); report.termRows = out.termRows.sorted()
         report.passed = out.hits.count
-        let listed = survey == nil ? out : await search.search(query, limit: survey, excluding: exclusions)
-        report.candidates = listed.hits.map { .init(hit: $0, reason: RecallGate.reason(for: $0)) }
+        report.top = out.top.map { ["seq": $0.seq, "cosine": $0.cosine, "hub": $0.hub, "corrected": $0.corrected] }
         if !out.hits.isEmpty {
             var conversation = conversationHistory.chatMessages
             if newest == nil { conversation.append(ChatMessage(role: .user, content: query)) }
@@ -924,7 +927,7 @@ final class VoicePipeline: ObservableObject {
         guard let block = report.block else { return }
         conversationHistory[i].recall = block.text
         if let row { timeline?.attachRecall(block.text, to: row) }
-        logger.info("[recall] rows=\(block.rows.count) tokens=\(block.tokens) vectors=\(report.usedVectors) ms=\(Int(report.totalMs))")
+        logger.info("[recall] rows=\(block.rows.count) tokens=\(block.tokens) searched=\(report.rowsSearched) gap=\(report.gap.map { String(format: "%.2f", $0) } ?? "none") ms=\(Int(report.totalMs))")
     }
 
     #if DEBUG

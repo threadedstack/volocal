@@ -46,6 +46,8 @@ enum TimelineSchema {
 /// The saved conversation (context plan 4.8): one SQLite database, one never-ending timeline. Every access goes
 /// through this actor, so no SQL runs on the main thread.
 actor TimelineStore {
+    /// The running vector sum of each search model's stored turn vectors (context plan 4.10), see `hubSum`.
+    var hubCache: [String: HubSum] = [:]
     static var defaultURL: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("timeline", isDirectory: true).appendingPathComponent("timeline.sqlite")
@@ -221,6 +223,7 @@ actor TimelineStore {
 
     /// Saves one embedding (`kind` = turn / note / summary / fact, `ref` = its seq or id), replacing an older one.
     func putVector(kind: String, ref: String, model: String, vector: [Float], ts: Date, seq: Int64) throws {
+        let old = kind == "turn" ? try self.vector(kind: kind, ref: ref, model: model) : nil
         let s = try statement("INSERT OR REPLACE INTO vectors(kind, ref, model, dim, vec, ts, seq) VALUES(?,?,?,?,?,?,?)")
         bind(s, 1, kind)
         bind(s, 2, ref)
@@ -230,6 +233,7 @@ actor TimelineStore {
         sqlite3_bind_double(s, 6, ts.timeIntervalSince1970)
         sqlite3_bind_int64(s, 7, seq)
         try step(s)
+        if kind == "turn" { try hubAdjust(model: model, removing: old, adding: vector) }
     }
 
     /// The search vector of a saved turn. A turn erased in the meantime gets none, so a vector never outlives its row.
@@ -246,7 +250,18 @@ actor TimelineStore {
         sqlite3_bind_int64(s, 6, turn.seq)
         sqlite3_bind_int64(s, 7, turn.seq)
         bind(s, 8, turn.id.uuidString)
+        let old = try self.vector(kind: "turn", ref: String(turn.seq), model: model)
         try step(s)
+        if sqlite3_changes(db) > 0 { try hubAdjust(model: model, removing: old, adding: vector) }
+    }
+
+    /// Removes the vector of one saved turn (its hub contribution is taken out of the running sum).
+    func deleteVector(seq: Int64, model: String) throws {
+        let old = try vector(kind: "turn", ref: String(seq), model: model)
+        let s = try statement("DELETE FROM vectors WHERE kind = 'turn' AND ref = ? AND model = ?")
+        bind(s, 1, String(seq)); bind(s, 2, model)
+        try step(s)
+        if old != nil { try hubAdjust(model: model, removing: old, adding: nil) }
     }
 
     /// Runs `body` in one transaction (bulk writes).
@@ -274,6 +289,7 @@ actor TimelineStore {
             try? run("ROLLBACK")
             throw error
         }
+        hubCache = [:]   // the sums were rows of `meta`: gone with them
         try run("VACUUM")
         checkpoint()
         logger.info("[timeline] erased")

@@ -207,6 +207,17 @@ actor MemoryEmbedder: QueryEmbedding {
         return v
     }
 
+    /// How many word pieces the model's tokenizer splits each word into, special tokens left out; nil while the model is not loaded.
+    func wordPieces(_ words: [String]) -> [Int]? {
+        guard let vocab else { return nil }
+        return words.map { word in
+            let utf8 = Array(word.utf8CString.dropLast())
+            guard !utf8.isEmpty else { return 0 }
+            let need = -llama_tokenize(vocab, utf8, Int32(utf8.count), nil, 0, false, false)
+            return max(0, Int(need))
+        }
+    }
+
     var snapshot: [String: Any] {
         ["loaded": isLoaded, "dims": dims, "maxTokens": maxTokens, "loadMs": loadMs, "residentMB": MemoryBudget.mb(residentBytes),
          "texts": textsEmbedded, "lastEmbedMs": lastEmbedMs,

@@ -53,7 +53,6 @@ enum HarnessCommandsSearch {
                 if let r = hit.textRank { d["textRank"] = r }
                 if let r = hit.vectorRank { d["vectorRank"] = r }
                 if let c = hit.cosine { d["cosine"] = Double(c) }
-                if let t = hit.textScore { d["textScore"] = t }
                 if let n = hit.neighbour { d["neighbour"] = turnJSON(n) }
                 return d
             }
@@ -179,17 +178,28 @@ enum HarnessCommandsSearch {
 
         h.registerState("idle") { pipeline.idle.json }
         // recall_probe {text | texts: [String], survey?: 10}: what automatic recall would add for each text as the next utterance
-        // (search outside the live window, the raw scores and the gate's decision for the best `survey` hits, the block and
-        // its tokens). Changes nothing.
+        // (the gate's rows searched, the gap after the largest drop and the cut, the rows each rule passed, the best rows by corrected score, the
+        // block and its tokens). Changes nothing.
         h.register("recall_probe") { args in
             await rec.flush()
+            let survey = (args["survey"] as? Int) ?? 10
             if let texts = args["texts"] as? [String] {
                 var reports: [[String: Any]] = []
-                for text in texts { reports.append(await pipeline.recallReport(for: text, survey: (args["survey"] as? Int) ?? 10).json) }
+                for text in texts { reports.append(await pipeline.recallReport(for: text, survey: survey).json) }
                 return ["reports": reports]
             }
             guard let text = args["text"] as? String else { throw HarnessError("missing text") }
-            return await pipeline.recallReport(for: text, survey: (args["survey"] as? Int) ?? 10).json
+            return await pipeline.recallReport(for: text, survey: survey).json
+        }
+        // embed_dump {rows: [String], queries: [String]}: the phone's own embeddings of the calibration rows (as stored) and queries (with the
+        // search prefix), the input of `scripts/fixtures/recall-rules3.py` (env RECALL_PHONE_DUMP) that fits the cut on the phone's vectors.
+        h.register("embed_dump") { args in
+            guard let rows = args["rows"] as? [String], let queries = args["queries"] as? [String] else { throw HarnessError("embed_dump needs rows and queries") }
+            guard embedder.loadedFlag.value else { throw HarnessError("the search model is not loaded") }
+            var out: [String: [String: [Float]]] = ["rows": [:], "queries": [:]]
+            for t in rows { out["rows"]![t] = try await embedder.embed(t, query: false) }
+            for q in queries { out["queries"]![q] = try await embedder.embed(q, query: true) }
+            return ["embedder": EmbedderModel.modelID, "rows": out["rows"]!, "queries": out["queries"]!] as [String: Any]
         }
 
         h.registerState("search") { ["model": model.snapshot, "job": job()?.json ?? [:]] as [String: Any] }

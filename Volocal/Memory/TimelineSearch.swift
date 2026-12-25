@@ -41,17 +41,6 @@ enum SearchQuery {
     }
 }
 
-/// The FTS5 term score and what a single matching term can reach in a corpus, for the attainable-fraction form of the text score
-/// (context plan 4.10). FTS5 BM25: `idf = ln((N - df + 0.5) / (df + 0.5))`, times `(k1 + 1) tf / (tf + k1 (1 - b + b dl / avgdl))`
-/// with `k1 = 1.2`, `b = 0.75`; in a row of average length with one occurrence the score is the idf.
-enum TextScore {
-    static let k1 = 1.2
-    static func idf(df: Int, rows: Int) -> Double { max(1e-6, log((Double(rows - df) + 0.5) / (Double(df) + 0.5))) }
-    /// The most one term can score: a term in one row only, many times over (`tf` large).
-    static func attainable(rows: Int) -> Double { idf(df: 1, rows: rows) * (k1 + 1) }
-    static func fraction(of score: Double, rows: Int) -> Double { score / attainable(rows: rows) }
-}
-
 /// One search result (context plan 4.9).
 struct MemoryHit: Equatable, Sendable {
     /// The saved turn that matched.
@@ -62,9 +51,6 @@ struct MemoryHit: Equatable, Sendable {
     var score: Double
     /// Rank in the full-text branch (1 = best), nil = the row has no full-text match.
     var textRank: Int?
-    /// The full-text branch's raw score: the mean BM25 contribution of the query terms the row matches,
-    /// `-bm25(row) / m` (context plan 4.10). nil = no full-text match.
-    var textScore: Double?
     /// Rank in the embedding branch, and the cosine similarity to the query (nil = the row has no vector).
     var vectorRank: Int?
     var cosine: Float?
@@ -88,6 +74,12 @@ struct SearchOutcome: Sendable {
 protocol QueryEmbedding: Sendable {
     var modelID: String { get }
     func embedQuery(_ text: String) async -> [Float]?
+    /// The number of word pieces the embedding model's own tokenizer splits each word into (no special tokens); nil when the model is not loaded.
+    func wordPieces(_ words: [String]) async -> [Int]?
+}
+
+extension QueryEmbedding {
+    func wordPieces(_ words: [String]) async -> [Int]? { nil }
 }
 
 /// Search over the saved conversation (context plan 4.9): full text (BM25) and embeddings (cosine), every matching
@@ -108,10 +100,8 @@ struct TimelineSearch: Sendable {
     ///   - excluding: row numbers the prompt already shows (the live window, and the spans of what a memory block shows);
     ///     never returned, and no row inside them is a hit's neighbour.
     ///   - limit: how many hits to return; nil returns every hit that passes `gate`.
-    ///   - gate: decides on a row's raw scores (cosine, text score) before it is read back, so a timeline of any size
-    ///     reads only the rows that pass. nil lets every ranked row through.
     ///   - newest: the user turn the query is, when it is one: its own vector is written now instead of in a break.
-    func search(_ query: String, from: Date? = nil, to: Date? = nil, limit: Int? = nil, gate: ((Float?, Double?) -> Bool)? = nil,
+    func search(_ query: String, from: Date? = nil, to: Date? = nil, limit: Int? = nil,
                 excluding: [ClosedRange<Int64>] = [], mode: Mode = .hybrid, newest: TimelineTurn? = nil) async -> SearchOutcome {
         defer { if let newest { remember(newest) } }
         var out = SearchOutcome()
@@ -133,7 +123,7 @@ struct TimelineSearch: Sendable {
                 out.embedMs = (clock.now - t0).ms
                 if let q {
                     let t1 = clock.now
-                    let scan = try await store.vectorCandidates(model: embedder.modelID, query: q, from: from, to: to, excluding: excluding)
+                    let scan = try await store.vectorCandidates(model: embedder.modelID, query: q, from: from, to: to, excluding: excluding, hub: nil)
                     out.scanMs = (clock.now - t1).ms
                     vector = scan.ranked
                     out.vectorsScanned = scan.scanned
@@ -144,10 +134,66 @@ struct TimelineSearch: Sendable {
             out.vectorCandidates = vector.count
             let fused = Self.fuse(text: text, vector: vector)
             out.ranked = fused.count
-            let passing = gate.map { g in fused.filter { g($0.cosine, $0.textScore) } } ?? fused
-            out.hits = try await store.resolve(passing, limit: limit, excluding: excluding)
+            out.hits = try await store.resolve(fused, limit: limit, excluding: excluding)
         } catch {
             logger.error("[search] failed: \(String(describing: error))")
+        }
+        return out
+    }
+
+    /// What one recall search found and why (context plan 4.10).
+    struct RecallOutcome: Sendable {
+        /// Why recall was skipped (`embedder not loaded`, `calibration is for another embedding model`); nil = searched.
+        var skipped: String?
+        var hits: [MemoryHit] = []
+        var decision = RecallGate.Decision(rows: 0)
+        /// The rows only the term-kind rule passed, and the rows above the drop that passed by the gap.
+        var termRows: Set<Int64> = []
+        var gapRows: Set<Int64> = []
+        var rowsSearched = 0
+        var embedMs = 0.0, scanMs = 0.0
+        /// The best rows by corrected score with their cosine, hub mean and corrected score, for the probe.
+        var top: [(seq: Int64, cosine: Double, hub: Double, corrected: Double)] = []
+    }
+
+    /// Recall: the gap rule and the term-kind rule over the stored turns outside `excluding`, best first by fused rank. Needs the embedding model
+    /// (its vectors and its vocabulary); without it nothing is searched and the turn does not wait.
+    func recall(_ query: String, calibration: RecallCalibration?, excluding: [ClosedRange<Int64>] = [], newest: TimelineTurn? = nil, survey: Int = 0) async -> RecallOutcome {
+        defer { if let newest { remember(newest) } }
+        var out = RecallOutcome()
+        guard let embedder, let calibration else { out.skipped = "no calibration"; return out }
+        guard calibration.embedder.id == embedder.modelID else { out.skipped = "calibration is for another embedding model"; return out }
+        let clock = ContinuousClock()
+        let t0 = clock.now
+        guard let q = await embedder.embedQuery(query) else { out.skipped = "embedder not loaded"; return out }
+        out.embedMs = (clock.now - t0).ms
+        do {
+            let hub = try await store.hubSum(model: embedder.modelID, dim: q.count)
+            let t1 = clock.now
+            let scan = try await store.vectorCandidates(model: embedder.modelID, query: q, from: nil, to: nil, excluding: excluding, hub: hub)
+            out.scanMs = (clock.now - t1).ms
+            out.rowsSearched = scan.scanned
+            out.decision = RecallGate.decide(scan.ranked)
+            out.gapRows = Set(out.decision.rowsAbove(cut: calibration.cut))
+            if survey > 0 {
+                let hq = scan.ranked.isEmpty ? 0 : scan.ranked.reduce(0) { $0 + $1.score } / Double(scan.ranked.count)
+                out.top = scan.ranked.map { (seq: $0.seq, cosine: $0.score, hub: $0.hub, corrected: 2 * $0.score - hq - $0.hub) }.sorted { $0.corrected > $1.corrected }.prefix(survey).map { $0 }
+            }
+            // The term-kind rule: query terms that split into several word pieces, and the rows their (prefix on the last term) match finds.
+            let matches = SearchQuery.termMatches(query)
+            let words = SearchQuery.terms(query)
+            var kindMatches: [String] = []
+            if let pieces = await embedder.wordPieces(words) {
+                for (i, n) in pieces.enumerated() where n > 1 && i < matches.count { kindMatches.append(matches[i]) }
+            }
+            out.termRows = try await store.termRows(matches: kindMatches, excluding: excluding)
+            let passing = out.gapRows.union(out.termRows)
+            guard !passing.isEmpty else { return out }
+            let text = try await store.textCandidates(matches: matches, from: nil, to: nil, excluding: excluding)
+            let fused = Self.fuse(text: text, vector: scan.ranked).filter { passing.contains($0.seq) }
+            out.hits = try await store.resolve(fused, limit: nil, excluding: excluding)
+        } catch {
+            logger.error("[recall] failed: \(String(describing: error))")
         }
         return out
     }
@@ -168,8 +214,7 @@ struct TimelineSearch: Sendable {
         var score: Double
         var textRank: Int?
         var vectorRank: Int?
-        /// The branches' raw scores for the row: `-bm25 / m` and the cosine.
-        var textScore: Double?
+        /// The embedding branch's raw score for the row: its cosine to the query.
         var cosine: Float?
     }
 
@@ -179,7 +224,6 @@ struct TimelineSearch: Sendable {
         var bySeq: [Int64: Fused] = [:]
         for (i, c) in text.enumerated() where bySeq[c.seq]?.textRank == nil {
             bySeq[c.seq, default: Fused(seq: c.seq, score: 0)].textRank = i + 1
-            bySeq[c.seq]!.textScore = c.score
             bySeq[c.seq]!.score += 1 / (rrfK + Double(i + 1))
         }
         for (i, c) in vector.enumerated() where bySeq[c.seq]?.vectorRank == nil {
@@ -206,58 +250,66 @@ extension TimelineStore {
     /// A row of one search branch, best first.
     struct Candidate: Equatable, Sendable {
         var seq: Int64
-        /// The branch's raw score, higher is better: the text branch's `-bm25 / m` or the cosine similarity.
+        /// The embedding branch's cosine similarity (higher is better); 0 for a full-text row, which has only its rank.
         var score: Double
+        /// The row's hub mean: the mean cosine of the row to every other stored row (`TimelineHub.swift`); 0 when not asked for.
+        var hub: Double = 0
     }
 
     private func rangeFilter(_ column: String, _ ranges: [ClosedRange<Int64>]) -> String {
         ranges.map { _ in " AND NOT (\(column) BETWEEN ? AND ?)" }.joined()
     }
 
-    /// Full-text branch: every saved turn that matches any of the query's terms, best BM25 first. Each carries
-    /// `textScore = -bm25(row) / m`, with `m` the number of distinct query terms the row matches (one FTS5 query per
-    /// term, the same tokeniser, so `m` is how many of those answers hold the row).
+    /// Full-text branch: every saved turn that matches any of the query's terms, best BM25 first (its rank is all the branch gives).
     func textCandidates(matches: [String], from: Date?, to: Date?, excluding: [ClosedRange<Int64>]) throws -> [Candidate] {
-        let filter = "kind = 'turn' AND CAST(ts AS REAL) BETWEEN ? AND ?\(rangeFilter("CAST(ref AS INTEGER)", excluding))"
-        func bind(_ s: OpaquePointer, from i0: Int32) {
-            sqlite3_bind_double(s, i0, from?.timeIntervalSince1970 ?? -.greatestFiniteMagnitude)
-            sqlite3_bind_double(s, i0 + 1, to?.timeIntervalSince1970 ?? .greatestFiniteMagnitude)
-            var i = i0 + 2
-            for r in excluding {
-                sqlite3_bind_int64(s, i, r.lowerBound); sqlite3_bind_int64(s, i + 1, r.upperBound); i += 2
-            }
-        }
-        var matched: [Int64: Int] = [:]
-        for term in matches {
-            let s = try statement("SELECT CAST(ref AS INTEGER) FROM search WHERE search MATCH ? AND \(filter)")
-            defer { sqlite3_reset(s) }
-            self.bind(s, 1, term)
-            bind(s, from: 2)
-            while true {
-                let rc = sqlite3_step(s)
-                if rc == SQLITE_DONE { break }
-                guard rc == SQLITE_ROW else { throw lastError("full-text search") }
-                matched[sqlite3_column_int64(s, 0), default: 0] += 1
-            }
-        }
-        let s = try statement("SELECT CAST(ref AS INTEGER), rank FROM search WHERE search MATCH ? AND \(filter) ORDER BY rank")
+        guard !matches.isEmpty else { return [] }
+        let s = try statement("SELECT CAST(ref AS INTEGER) FROM search WHERE search MATCH ? AND \(turnFilter(excluding)) ORDER BY rank")
         defer { sqlite3_reset(s) }
-        self.bind(s, 1, matches.joined(separator: " OR "))
-        bind(s, from: 2)
+        bind(s, 1, matches.joined(separator: " OR "))
+        bindTurnFilter(s, from: 2, from, to, excluding)
         var out: [Candidate] = []
         while true {
             let rc = sqlite3_step(s)
             if rc == SQLITE_DONE { break }
             guard rc == SQLITE_ROW else { throw lastError("full-text search") }
-            let seq = sqlite3_column_int64(s, 0)
-            out.append(Candidate(seq: seq, score: -sqlite3_column_double(s, 1) / Double(max(1, matched[seq] ?? 1))))
+            out.append(Candidate(seq: sqlite3_column_int64(s, 0), score: 0))
         }
         return out
     }
 
+    /// The saved turns any of `matches` (one FTS5 expression per term) finds: the rows the term-kind rule looks at.
+    func termRows(matches: [String], excluding: [ClosedRange<Int64>]) throws -> Set<Int64> {
+        var out = Set<Int64>()
+        for m in matches {
+            let s = try statement("SELECT CAST(ref AS INTEGER) FROM search WHERE search MATCH ? AND \(turnFilter(excluding))")
+            defer { sqlite3_reset(s) }
+            bind(s, 1, m)
+            bindTurnFilter(s, from: 2, nil, nil, excluding)
+            while true {
+                let rc = sqlite3_step(s)
+                if rc == SQLITE_DONE { break }
+                guard rc == SQLITE_ROW else { throw lastError("full-text search") }
+                out.insert(sqlite3_column_int64(s, 0))
+            }
+        }
+        return out
+    }
+
+    private func turnFilter(_ excluding: [ClosedRange<Int64>]) -> String {
+        "kind = 'turn' AND CAST(ts AS REAL) BETWEEN ? AND ?\(rangeFilter("CAST(ref AS INTEGER)", excluding))"
+    }
+
+    private func bindTurnFilter(_ s: OpaquePointer, from i0: Int32, _ from: Date?, _ to: Date?, _ excluding: [ClosedRange<Int64>]) {
+        sqlite3_bind_double(s, i0, from?.timeIntervalSince1970 ?? -.greatestFiniteMagnitude)
+        sqlite3_bind_double(s, i0 + 1, to?.timeIntervalSince1970 ?? .greatestFiniteMagnitude)
+        var i = i0 + 2
+        for r in excluding { sqlite3_bind_int64(s, i, r.lowerBound); sqlite3_bind_int64(s, i + 1, r.upperBound); i += 2 }
+    }
+
     /// Embedding branch: scans every stored vector of `model` in batches (Accelerate, no index) and returns every turn
     /// scored, most similar first. Vectors are L2-normalised when written, so the dot product is the cosine.
-    func vectorCandidates(model: String, query: [Float], from: Date?, to: Date?, excluding: [ClosedRange<Int64>]) throws -> (ranked: [Candidate], scanned: Int) {
+    func vectorCandidates(model: String, query: [Float], from: Date?, to: Date?, excluding: [ClosedRange<Int64>],
+                          hub: HubSum? = nil) throws -> (ranked: [Candidate], scanned: Int) {
         let dim = query.count
         guard dim > 0 else { return ([], 0) }
         let s = try statement("""
@@ -281,11 +333,16 @@ extension TimelineStore {
         var scores = [Float](repeating: 0, count: batchRows)
         var all: [Candidate] = []
         var scanned = 0, filled = 0
+        // Each row's hub mean is `(v · Σ - 1) / (N - 1)` over all N stored rows of the model, with Σ their running sum.
+        let sumF = hub.map { $0.sum.map { Float($0) } }
+        var hubDots = [Float](repeating: 0, count: batchRows)
+        let others = Double(max(1, (hub?.count ?? 1) - 1))
 
         func flush() {
             guard filled > 0 else { return }
             vDSP_mmul(matrix, 1, query, 1, &scores, 1, vDSP_Length(filled), 1, vDSP_Length(dim))
-            for r in 0..<filled { all.append(Candidate(seq: seqs[r], score: Double(scores[r]))) }
+            if let sumF { vDSP_mmul(matrix, 1, sumF, 1, &hubDots, 1, vDSP_Length(filled), 1, vDSP_Length(dim)) }
+            for r in 0..<filled { all.append(Candidate(seq: seqs[r], score: Double(scores[r]), hub: sumF == nil ? 0 : (Double(hubDots[r]) - 1) / others)) }
             scanned += filled
             filled = 0
         }
@@ -318,7 +375,7 @@ extension TimelineStore {
             let neighbour = try neighbour(of: turn).flatMap { n in excluding.contains { $0.contains(n.seq) } ? nil : n }
             shown.insert(turn.seq)
             if let neighbour { shown.insert(neighbour.seq) }
-            hits.append(MemoryHit(turn: turn, neighbour: neighbour, score: f.score, textRank: f.textRank, textScore: f.textScore,
+            hits.append(MemoryHit(turn: turn, neighbour: neighbour, score: f.score, textRank: f.textRank,
                                   vectorRank: f.vectorRank, cosine: f.cosine))
         }
         return hits

@@ -19,6 +19,9 @@ src = open(HERE / "recall-rules.py").read().replace('if __name__ == "__main__":\
 ns = {"__file__": str(HERE / "recall-rules.py"), "__name__": "rules"}
 exec(compile(src, "rules", "exec"), ns)
 POS, UNREL, RELABEL, build, terms, wordpieces, QP = (ns[k] for k in ("POS", "UNREL", "RELABEL", "build", "terms", "wordpieces", "QP"))
+if len(sys.argv) > 1 and sys.argv[1] == "dump-args":   # the arguments of the harness command `embed_dump`: the calibration rows and queries
+    print(json.dumps({"rows": [t for u, a in ns["seed"].PAIRS + ns["EXTRA"] for t in (u, a)], "queries": [q for q, _, _ in POS] + UNREL}))
+    sys.exit(0)
 NS = [92, 400, 1_000, 4_000, 10_000, 40_000]
 
 # ---- filler: everyday companion talk, seeded --------------------------------------------------------------------------

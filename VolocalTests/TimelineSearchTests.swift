@@ -161,51 +161,16 @@ final class TimelineSearchTests: XCTestCase {
         XCTAssertEqual(TimelineSearch.fuse(text: cands([5]), vector: cands([6])).map(\.seq), [6, 5], "equal score and rank: the newer row")
     }
 
-    func testBothRawScoresAreCarriedThroughFuseAndResolve() async throws {
-        let fused = TimelineSearch.fuse(text: cands([10, 20], [4.5, 2.5]), vector: cands([20, 30], [0.8, 0.3]))
-        XCTAssertEqual(fused.first { $0.seq == 20 }?.textScore, 2.5)
+    func testTheCosineIsCarriedThroughFuseAndResolve() async throws {
+        let fused = TimelineSearch.fuse(text: cands([10, 20]), vector: cands([20, 30], [0.8, 0.3]))
         XCTAssertEqual(try XCTUnwrap(fused.first { $0.seq == 20 }?.cosine), 0.8, accuracy: 1e-6)
         XCTAssertNil(fused.first { $0.seq == 10 }?.cosine)
-        XCTAssertNil(fused.first { $0.seq == 30 }?.textScore)
         let s = try await store(conversation)
-        let hits = try await s.resolve(TimelineSearch.fuse(text: cands([1], [3.25]), vector: cands([1], [0.7])))
-        XCTAssertEqual(hits.first?.textScore, 3.25)
+        let hits = try await s.resolve(TimelineSearch.fuse(text: cands([1]), vector: cands([1], [0.7])))
         XCTAssertEqual(try XCTUnwrap(hits.first?.cosine), 0.7, accuracy: 1e-6)
     }
 
-    // MARK: Text score
-
-    /// `rows` rows of four words each, `df` of them holding the word "zbigniew": every row has the average length.
-    private func uniformCorpus(rows: Int, df: Int) async throws -> TimelineStore {
-        try await store((1...rows).map { (.user, $0 <= df ? "call zbigniew about \($0)" : "other words in \($0)", nil) })
-    }
-
-    func testTheTextScoreIsTheFTS5TermScoreForASingleTermMatch() async throws {
-        // In a row of average length the FTS5 term score is its idf: ln((N - df + 0.5) / (df + 0.5)).
-        for (n, df) in [(40, 1), (4_000, 100)] {   // the same share of rows holds the word
-            let s = try await uniformCorpus(rows: n, df: df)
-            let out = await TimelineSearch(store: s, embedder: nil).search("zbigniew", mode: .text)
-            XCTAssertEqual(out.hits.count, df)
-            let expected = log((Double(n - df) + 0.5) / (Double(df) + 0.5))
-            let score = try XCTUnwrap(out.hits.first?.textScore)
-            XCTAssertEqual(score, expected, accuracy: 1e-6, "corpus of \(n) rows, \(df) with the word")
-            XCTAssertEqual(TextScore.idf(df: df, rows: n), expected, accuracy: 1e-12)
-            // The attainable fraction: the score over the most one term can score in a corpus of this size, `idf(df = 1) (k1 + 1)`.
-            XCTAssertEqual(TextScore.fraction(of: score, rows: n), expected / (log((Double(n) - 0.5) / 1.5) * 2.2), accuracy: 1e-9)
-        }
-    }
-
-    func testTheTextScoreIsTheMeanOverTheTermsARowMatches() async throws {
-        let s = try await store((1...40).map { (.user, $0 == 1 ? "call zbigniew about harvest" : ($0 == 2 ? "other words in two" : "other words in \($0)"), nil) })
-        let one = await TimelineSearch(store: s, embedder: nil).search("zbigniew", mode: .text)
-        let both = await TimelineSearch(store: s, embedder: nil).search("zbigniew harvest", mode: .text)
-        let withMiss = await TimelineSearch(store: s, embedder: nil).search("zbigniew harvest nothing", mode: .text)
-        XCTAssertEqual(try XCTUnwrap(both.hits.first?.textScore), try XCTUnwrap(one.hits.first?.textScore), accuracy: 1e-6,
-                       "two terms of equal weight: the mean is the single term's score, not the sum")
-        XCTAssertEqual(try XCTUnwrap(withMiss.hits.first?.textScore), try XCTUnwrap(both.hits.first?.textScore), accuracy: 1e-6, "a term the row does not match is not counted")
-    }
-
-    func testASearchRanksEveryMatchingRowAndAGateReadsOnlyThePassingOnes() async throws {
+    func testASearchRanksEveryMatchingRowWithNoDepthAndNoDefaultLimit() async throws {
         let s = try await store((1...120).map { (.user, "kitchen story number \($0)", $0 % 2 == 0 ? unit(0, tilt: Float($0) * 0.01) : unit(3)) })
         let search = TimelineSearch(store: s, embedder: FakeEmbedder(vectors: ["kitchen": unit(0)]))
         let all = await search.search("kitchen")
@@ -213,10 +178,6 @@ final class TimelineSearchTests: XCTestCase {
         XCTAssertEqual(all.textCandidates, 120)
         XCTAssertEqual(all.vectorCandidates, 120)
         XCTAssertEqual(all.hits.count, 120, "no default limit")
-        let gated = await search.search("kitchen", gate: { cosine, _ in (cosine ?? 0) > 0.99 })
-        XCTAssertFalse(gated.hits.isEmpty)
-        XCTAssertTrue(gated.hits.allSatisfy { ($0.cosine ?? 0) > 0.99 })
-        XCTAssertEqual(gated.ranked, 120)
         let limited = await search.search("kitchen", limit: 3)
         XCTAssertEqual(limited.hits.count, 3)
     }
@@ -257,6 +218,54 @@ final class TimelineSearchTests: XCTestCase {
         let hybrid = await TimelineSearch(store: s, embedder: FakeEmbedder(vectors: ["Maya": unit(0)])).search("Maya")
         XCTAssertEqual(hybrid.vectorsScanned, 1, "vectors of another model are not scanned")
         XCTAssertEqual(hybrid.hits.first?.cosine ?? 0, 0.7071, accuracy: 1e-3)
+    }
+
+    // MARK: Hub sums
+
+    private func sumOf(_ vs: [[Float]]) -> [Double] { (0..<8).map { i in vs.reduce(0) { $0 + Double($1[i]) } } }
+
+    func testTheRunningHubSumEqualsARecomputationAfterWritesDeletesAndErase() async throws {
+        let vs = [unit(0), unit(1, tilt: 0.3), unit(2), unit(0, tilt: 0.5)]
+        let s = try await store(vs.enumerated().map { (.user, "turn number \($0.offset)", $0.element) })
+        var hub = try await s.hubSum(model: "fake", dim: 8)
+        XCTAssertEqual(hub.count, 4)
+        for (a, b) in zip(hub.sum, sumOf(vs)) { XCTAssertEqual(a, b, accuracy: 1e-6) }
+        // a replaced vector takes its old one out first
+        let moved = unit(3)
+        try await s.putVector(kind: "turn", ref: "1", model: "fake", vector: moved, ts: base, seq: 1)
+        hub = try await s.hubSum(model: "fake", dim: 8)
+        for (a, b) in zip(hub.sum, sumOf([moved] + Array(vs.dropFirst()))) { XCTAssertEqual(a, b, accuracy: 1e-6) }
+        XCTAssertEqual(hub.count, 4)
+        try await s.deleteVector(seq: 2, model: "fake")
+        hub = try await s.hubSum(model: "fake", dim: 8)
+        XCTAssertEqual(hub.count, 3)
+        for (a, b) in zip(hub.sum, sumOf([moved, vs[2], vs[3]])) { XCTAssertEqual(a, b, accuracy: 1e-6) }
+        let rebuilt = try await s.rebuildHub(model: "fake", dim: 8)
+        for (a, b) in zip(rebuilt.sum, hub.sum) { XCTAssertEqual(a, b, accuracy: 1e-6) }
+        // a sum that no longer matches the stored vectors is rebuilt when read
+        try await s.run("INSERT OR REPLACE INTO meta(key, value) VALUES('hub.fake', '99:AAAA')")
+        await s.dropHubCache()
+        let healed = try await s.hubSum(model: "fake", dim: 8)
+        XCTAssertEqual(healed.count, 3)
+        // another embedding model starts from its own vectors
+        let other = try await s.hubSum(model: "other-model", dim: 8)
+        XCTAssertEqual(other.count, 0)
+        try await s.erase()
+        let empty = try await s.hubSum(model: "fake", dim: 8)
+        XCTAssertEqual(empty.count, 0)
+        XCTAssertEqual(empty.sum, [Double](repeating: 0, count: 8))
+    }
+
+    func testARowsHubMeanIsItsMeanCosineToTheOtherRowsAndExcludesTheRowItself() async throws {
+        let vs = [unit(0), unit(0, tilt: 0.6), unit(4), unit(5, tilt: 0.2)]
+        let s = try await store(vs.enumerated().map { (.user, "turn number \($0.offset)", $0.element) })
+        let hub = try await s.hubSum(model: "fake", dim: 8)
+        let scan = try await s.vectorCandidates(model: "fake", query: unit(0), from: nil, to: nil, excluding: [], hub: hub)
+        for c in scan.ranked {
+            let me = vs[Int(c.seq) - 1]
+            let others = vs.enumerated().filter { $0.offset != Int(c.seq) - 1 }.map { zip(me, $0.element).reduce(Float(0)) { $0 + $1.0 * $1.1 } }
+            XCTAssertEqual(c.hub, Double(others.reduce(0, +)) / Double(others.count), accuracy: 1e-5, "row \(c.seq)")
+        }
     }
 
     // MARK: Vectors

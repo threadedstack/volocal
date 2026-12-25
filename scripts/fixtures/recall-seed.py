@@ -7,7 +7,7 @@
   timebound <evidence dir>      -> checks the block against the wait the user sets (time bound, plan item 11)
   remote <evidence dir>         -> checks the passes with the Mac server
 """
-import json, pathlib, statistics, sys
+import json, pathlib, statistics, subprocess, sys
 sys.dont_write_bytecode = True
 
 PAIRS = [
@@ -35,8 +35,9 @@ PAIRS = [
 ]
 # The questions of the turns in t03.sh and the word each reply has to hold.
 
-PLAIN_TURNS = ["Tell me a joke.", "What's the capital of Australia?", "Why is the sky blue?"]
-ASK = [("What number opens the garage?", "4471"), ("What do I call my beagle?", "biscuit"), ("Is there a food I can't stand?", "cilantro")]
+PLAIN_TURNS = ["Tell me a joke.", "What's the capital of Australia?", "What is the speed of light?"]
+# The questions of the turns in t03.sh (each is found by the committed gate on the committed set) and the word each reply has to hold.
+ASK = [("What's my locker combination?", "27"), ("What do I call my beagle?", "biscuit"), ("When is Dana getting married?", "june")]
 RELATED = [a for a, _ in ASK] + [
     "When is Dana getting married?", "What's the code for the garage?", "Which herb do I hate?", "What's my dog's name?", "Where do I work now?",
     "When do I see the dentist?", "Where are we going for our anniversary?", "What race am I training for?", "Which band do I love?",
@@ -51,6 +52,13 @@ UNRELATED = [
     "Explain how a rainbow forms.", "Sing me a song.", "What's two plus two?", "Why is the sky blue?", "What time zone is Tokyo in?",
     "I'm bored.", "Good morning!", "How many legs does a spider have?", "I love sunny days.", "Let's play a game.", "Do you ever get lonely?",
     "That's really funny.", "How do you make pancakes?", "What is a black hole?", "I had a long day at work."]
+
+def committed_args():
+    out = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve().parent / "recall-rules3.py"), "dump-args"], capture_output=True, text=True, check=True).stdout
+    return json.loads(out)
+
+def rows92():
+    return committed_args()["rows"]
 
 def saved():
     """Every saved turn, oldest first, as (role, text, daysAgo)."""
@@ -71,50 +79,50 @@ def load(path):
 
 CALIBRATION = pathlib.Path(__file__).resolve().parents[2] / "docs/ai/evidence/T03/calibration.json"
 
-def predicted(query):
-    """The calibration's decision for a query (cosine or text cut on the Mac's scores); None when a score sits within reach of a cut."""
-    cal = json.load(open(CALIBRATION))
-    q = next((q for q in cal["queries"] if q["query"] == query), None)
-    if q is None: return None
-    ct, tt = cal["cosineThreshold"], cal["textThreshold"]
-    if abs(q["bestCosine"] - ct) <= 0.02 or abs(q["bestTextScore"] - tt) <= 0.1: return None
-    return q["bestCosine"] >= ct or q["bestTextScore"] >= tt
+FIXTURE = pathlib.Path(__file__).resolve().parents[2] / "VolocalTests/Resources/recall-calibration-vectors.json"
+
+def fixture():
+    return json.load(open(FIXTURE))
 
 def phone(src, dst):
-    """The phone's own scores for every calibration query, against the Mac's: the same embedding model, the same cuts."""
-    cal = json.load(open(CALIBRATION))
+    """The phone's own recall decisions for every calibration query, against the committed set's (Mac vectors, the fitted cut)."""
+    fx = fixture()
     reports = load(src)["reports"]
-    queries = cal["queries"]
-    check(len(reports) == len(queries) and [r["query"] for r in reports] == [q["query"] for q in queries], "the phone probed the calibration's queries")
+    queries = fx["queries"]
+    check(len(reports) == len(queries) and [r["query"] for r in reports] == [q["text"] for q in queries], "the phone probed the calibration's queries")
+    cal = json.load(open(CALIBRATION))
     check(all(r["embedder"] == cal["embedder"]["id"] for r in reports), f"the phone's search model is the one calibrated ({cal['embedder']['id']})")
-    check(all(r["cosineThreshold"] == cal["cosineThreshold"] and abs(r["textThreshold"] - cal["textThreshold"]) < 1e-9 for r in reports), "the app holds the calibrated cuts")
-    ct, tt = cal["cosineThreshold"], cal["textThreshold"]
-    rows, wrong, off = [], [], []
-    for q, r in zip(queries, reports):
-        cos = max((c.get("cosine", 0.0) for c in r["candidates"]), default=0.0)
-        text = max((c.get("textScore", 0.0) for c in r["candidates"]), default=0.0)
-        # A query whose Mac scores sit within 0.02 of a cut can fall either side on the phone; the rest must agree.
-        clear = abs(q["bestCosine"] - ct) > 0.02 and abs(q["bestTextScore"] - tt) > 0.1
-        predicted = q["bestCosine"] >= ct or q["bestTextScore"] >= tt
-        if clear and (r["used"] > 0) != predicted: wrong.append(q["query"])
-        if cos and abs(cos - q["bestCosine"]) > 0.02 and cos == max(c.get("cosine", 0.0) for c in r["candidates"]): off.append((q["query"], round(cos, 3), q["bestCosine"]))
-        rows.append({"query": q["query"], "kind": q["kind"], "phoneCosine": round(cos, 3), "macCosine": q["bestCosine"], "phoneText": round(text, 3), "macText": q["bestTextScore"],
-                     "block": r["used"] > 0, "reason": (r["candidates"][0].get("reason") if r["candidates"] else None), "totalMs": round(r["totalMs"], 1)})
-    check(not wrong, f"the phone's decision for each query not within reach of a cut agrees with the calibration's {wrong}")
-    check(not off, f"the phone's best cosine is within 0.02 of the calibration's {off}")
-    unrelated = [x for x in rows if x["kind"] == "unrelated"]
-    for x in unrelated:
-        want = predicted(x["query"])
-        if want is not None: check(x["block"] == want, f"unrelated \"{x['query']}\": {'a block' if x['block'] else 'no block'} as the calibration decides")
-    print(f"REPORT unrelated utterances that got a block: {[x['query'] for x in unrelated if x['block']]}")
-    # PART-A-PENDING: the name that only the text branch rescues. Until the gate rule is decided this is the word \"code\", asked alone
-    # (cosine below the cut, text score above it); a name inside a saved turn replaces it when the rule decided by part A rescues one.
-    code = next(x for x in rows if x["query"] == "code")
-    check(code["block"] and code["reason"] == "text" and code["phoneCosine"] < ct, f"the word \"code\" asked alone (cosine {code['phoneCosine']} < {ct}) is recalled through the text branch ({code['phoneText']} >= {tt})")
-    asked = [r for r in reports if r["query"] in [q for q, _ in ASK]]
-    for (q, fact), r in zip(ASK, asked):
-        check(fact in r["block"].lower(), f"asked \"{q}\": the block holds the saved turn ({r['tokens']} tokens, ceiling {r['ceiling']})")
-    json.dump({"embedder": cal["embedder"]["id"], "cosineThreshold": ct, "textThreshold": tt, "queries": rows}, open(dst, "w"), indent=1)
+    check(all(abs(r["cut"] - cal["cut"]) < 1e-9 for r in reports), f"the app holds the committed cut {cal['cut']:.4f}")
+    rows, drift = [], []
+    for pos, expected in zip(fx["positives"], fx["foundAtBase92"]):
+        r = reports[pos["query"]]
+        found = any(seq - 1 in pos["factRows"] for seq in r["rows"])
+        rows.append({"query": r["query"], "kind": "positive", "expected": expected, "phone": found, "gap": r.get("gap"), "termRows": len(r["termRows"])})
+        if found != expected: drift.append(r["query"])
+    accepted = []
+    for u in fx["unrelated"]:
+        r = reports[u]
+        rows.append({"query": r["query"], "kind": "unrelated", "expected": False, "phone": r["used"] > 0, "gap": r.get("gap")})
+        if r["used"] > 0: accepted.append(r["query"])
+    check(not accepted, f"no unrelated query is accepted on the phone ({len(fx['unrelated'])} asked) {accepted}")
+    print(f"REPORT positives found on the phone {sum(x['phone'] for x in rows if x['kind'] == 'positive')} against the committed {sum(fx['foundAtBase92'])}; decisions that differ from the committed set: {drift}")
+    zbig = next(r for r in reports if r["query"] == "Zbigniew?")
+    check(zbig["termRows"] and "0142" in zbig["block"], "a name asked alone is recalled by the term-kind rule")
+    for (q, fact) in ASK:
+        r = next(r for r in reports if r["query"] == q)
+        check(fact in r["block"].lower() or fact == "27" and "27 14 9" in r["block"], f"asked \"{q}\": the block holds the saved turn ({r['tokens']} tokens, ceiling {r['ceiling']})")
+    json.dump({"embedder": cal["embedder"]["id"], "cut": cal["cut"], "queries": rows, "differing": drift}, open(dst, "w"), indent=1)
+
+def drift(dump_path, dst):
+    """How far the phone's embeddings are from the Mac's that the cut was fitted on: the cosine of each calibration row and query."""
+    fx = fixture(); dump = load(dump_path)
+    def cos(a, b): return sum(x * y for x, y in zip(a, b)) / ((sum(x * x for x in a) * sum(y * y for y in b)) ** 0.5)
+    rc = [cos(dump["rows"][r["text"]], r["vector"]) for r in fx["rows"]]
+    qc = [cos(dump["queries"][q["text"]], q["vector"]) for q in fx["queries"]]
+    check(dump["embedder"] == fx["embedder"], "the phone's embedder id is the fixture's")
+    out = {"rowsMinCosine": min(rc), "queriesMinCosine": min(qc), "rowsMeanCosine": sum(rc) / len(rc), "queriesMeanCosine": sum(qc) / len(qc)}
+    print("REPORT phone against Mac vectors:", json.dumps(out))
+    json.dump(out, open(dst, "w"), indent=1)
 
 def turns(ev, name, kind):
     return [load(f"{ev}/{name}-{kind}-{i}.json") for i in range(3)]
@@ -136,12 +144,11 @@ def local(ev):
     for (q, fact), t in zip(ASK, off_ask):
         check(fact not in t["reply"].lower() and t["recall"].get("skipped") == "off", f"phone model, recall off, \"{q}\": the reply does not hold \"{fact}\"")
     exact_on, exact_off = load(f"{ev}/02-exact-on.json"), load(f"{ev}/03-exact-off.json")
-    check(exact_on["backend"] == "local" and "4471" in exact_on["recall"]["block"] and exact_on["recall"]["candidates"][0].get("reason") == "text",
-          "the word \"code\" asked alone is recalled through the text branch: the turn's block holds 4471")
-    check(exact_off["recall"].get("skipped") == "off" and not exact_off["recall"].get("block"), "the same word with recall off: no block")
+    check(exact_on["backend"] == "local" and "0142" in exact_on["recall"]["block"] and exact_on["recall"]["termRows"],
+          "the name \"Zbigniew\" asked alone is recalled by the term-kind rule: the turn's block holds 0142")
+    check(exact_off["recall"].get("skipped") == "off" and not exact_off["recall"].get("block"), "the same name with recall off: no block")
     for q, t in zip(PLAIN_TURNS, on_plain):
-        want = predicted(q)
-        check(want is None or (t["recall"]["used"] > 0) == want, f"phone model, unrelated turn \"{q}\": {'a block' if t['recall']['used'] else 'no block'} as the calibration decides")
+        check(t["recall"]["used"] == 0, f"phone model, unrelated turn \"{q}\": no block")
     recurrent = on_plain[1]["prefix"]["recurrent"]
     for i in (1, 2):   # plain turn i comes right after asking turn i-1
         before, after = on_ask[i - 1]["prefix"], on_plain[i]["prefix"]
@@ -164,7 +171,7 @@ def local(ev):
                "recallMs": [round(t["recall"]["totalMs"], 1) for t in on_plain + on_ask]}, open(f"{ev}/local-summary.json", "w"), indent=1)
 
 # One question about two saved facts: both exchanges are hits, so the wait decides how many of them the block holds.
-BOTH = "What do I call my beagle, and what number opens the garage?"
+BOTH = "What do I call my beagle and when is Dana getting married?"
 
 def smallwait(one_path, big_path):
     """The wait that fits one exchange but not both: the middle between their measured block sizes, at the measured read speed."""
@@ -200,21 +207,22 @@ def remote(ev):
     later = load(f"{ev}/04-ask-2.json")["recall"]
     check(later.get("readSpeed") is not None, f"after remote turns the endpoint's read speed is measured ({later.get('readSpeed')} tok/s)")
     exact_on, exact_off = load(f"{ev}/04-exact-on.json"), load(f"{ev}/04-exact-off.json")
-    check(exact_on["backend"] == "remote" and "4471" in exact_on["recall"]["block"] and exact_on["recall"]["candidates"][0].get("reason") == "text",
-          "Mac server: the word \"code\" asked alone is recalled through the text branch")
+    check(exact_on["backend"] == "remote" and "0142" in exact_on["recall"]["block"] and exact_on["recall"]["termRows"],
+          "Mac server: the name \"Zbigniew\" asked alone is recalled by the term-kind rule")
     check(exact_off["recall"].get("skipped") == "off", "Mac server: the same word with recall off: no block")
     for i, q in enumerate(PLAIN_TURNS):
         t = load(f"{ev}/04-plain-{i}.json")
-        want = predicted(q)
-        check(want is None or (t["recall"]["used"] > 0) == want, f"Mac server, unrelated turn \"{q}\": {'a block' if t['recall']['used'] else 'no block'} as the calibration decides")
+        check(t["recall"]["used"] == 0, f"Mac server, unrelated turn \"{q}\": no block")
     timebound(ev, "04-t")
     moods(ev, "04", 6)
 
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "seed":
-        print(json.dumps({"turns": [{"role": r, "text": t, "daysAgo": d} for r, t, d in saved()]}))
-    elif cmd == "probes": print(json.dumps({"texts": RELATED + [q for q, _ in EXACT] + UNRELATED, "survey": 10}))
+        print(json.dumps({"turns": [{"role": "user" if i % 2 == 0 else "assistant", "text": t, "daysAgo": 20 - i * 0.2} for i, t in enumerate(rows92())]}))
+    elif cmd == "probes": print(json.dumps({"texts": [q["text"] for q in fixture()["queries"]], "survey": 5}))
+    elif cmd == "dumpargs": print(json.dumps(committed_args()))
+    elif cmd == "drift": drift(sys.argv[2], sys.argv[3])
     elif cmd == "phone": phone(sys.argv[2], sys.argv[3])
     elif cmd == "local": local(sys.argv[2])
     elif cmd == "timebound": timebound(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "05")

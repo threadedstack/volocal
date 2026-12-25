@@ -93,11 +93,10 @@ enum RecallBlock {
 
 /// What one recall did: shown in `state.timeline.recall` and returned by `recall_probe`.
 struct RecallReport: Sendable {
-    /// Why nothing was searched (`off`, `kept` = the message already carries a block, `no timeline`); nil = searched.
+    /// Why nothing was searched (`off`, `kept` = the message already carries a block, `no timeline`, `embedder not loaded`, ...); nil = searched.
     var skipped: String?
     var query = ""
     var seq: Int64?
-    var usedVectors = false
     var searchMs = 0.0
     var totalMs = 0.0
     /// The block's ceiling in tokens and what it came from: the free cells, the measured read speed, the wait.
@@ -105,35 +104,30 @@ struct RecallReport: Sendable {
     var freeCells = 0
     var readSpeed: Double?
     var waitSeconds: Double?
-    var candidates: [Candidate] = []
-    /// Rows the two branches ranked, and how many passed the gate.
-    var ranked = 0
+    /// The gate: rows searched, the gap after the largest drop (nil where the statistic does not exist), the cut, the rows it passed and
+    /// the rows only the term-kind rule passed.
+    var rowsSearched = 0
+    var gap: Double?
+    var spread = 0.0
+    var undefined: String?
+    var cut = 0.0
+    var gapRows: [Int64] = []
+    var termRows: [Int64] = []
+    /// The best rows by corrected score (probe only).
+    var top: [[String: Any]] = []
     var passed = 0
     var block: RecallBlock.Built?
 
-    struct Candidate: Sendable {
-        var hit: MemoryHit
-        var reason: RecallGate.Reason?
-    }
-
     var json: [String: Any] {
-        var d: [String: Any] = ["query": query, "usedVectors": usedVectors, "searchMs": searchMs, "totalMs": totalMs, "ranked": ranked, "passed": passed,
-                                "ceiling": ceiling, "freeCells": freeCells, "cosineThreshold": Double(RecallGate.cosineThreshold),
-                                "textThreshold": RecallGate.textThreshold, "embedder": RecallGate.calibratedEmbedder,
-                                "used": block?.rows.count ?? 0, "tokens": block?.tokens ?? 0, "rows": block?.rows ?? [], "block": block?.text ?? ""]
+        var d: [String: Any] = ["query": query, "searchMs": searchMs, "totalMs": totalMs, "rowsSearched": rowsSearched, "passed": passed, "cut": cut,
+                                "ceiling": ceiling, "freeCells": freeCells, "gapRows": gapRows, "termRows": termRows, "spread": spread, "embedder": RecallCalibration.shipped?.embedder.id ?? "",
+                                "used": block?.rows.count ?? 0, "tokens": block?.tokens ?? 0, "rows": block?.rows ?? [], "block": block?.text ?? "", "top": top]
+        if let gap { d["gap"] = gap }
+        if let undefined { d["undefined"] = undefined }
         if let readSpeed { d["readSpeed"] = readSpeed }
         if let waitSeconds { d["waitSeconds"] = waitSeconds }
         if let skipped { d["skipped"] = skipped }
         if let seq { d["seq"] = seq }
-        d["candidates"] = candidates.map { c -> [String: Any] in
-            var h: [String: Any] = ["seq": c.hit.turn.seq, "speaker": c.hit.turn.role.rawValue, "text": c.hit.turn.text, "score": c.hit.score]
-            if let r = c.hit.textRank { h["textRank"] = r }
-            if let r = c.hit.vectorRank { h["vectorRank"] = r }
-            if let x = c.hit.cosine { h["cosine"] = Double(x) }
-            if let x = c.hit.textScore { h["textScore"] = x }
-            if let r = c.reason { h["reason"] = r.rawValue }
-            return h
-        }
         return d
     }
 }

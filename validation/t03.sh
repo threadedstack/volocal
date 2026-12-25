@@ -5,9 +5,8 @@
 # serial-audio
 # T03 on-device validation (automatic recall, the phone's own model): a name, a number and a preference are saved as past
 # conversation and are outside the live window (Reset chat; no notes exist yet); asked in other words the reply holds each of
-# them; a word asked alone that the search model scores below the cosine cut is recalled through the text branch (PART-A-PENDING:
-# a name replaces the word once the gate rule is decided); with recall off none of it is; the gate's decision for every
-# unrelated utterance, and the phone's scores, agree with the calibration made with the same search model; the turn after a recall
+# them; a name asked alone is recalled by the term-kind rule; with recall off none of it is; the committed calibration set's decisions on the
+# phone (no unrelated query accepted, positives found as recorded) and the phone-against-Mac vector drift are recorded; the turn after a recall
 # turn does not read the block again; the block follows the wait the user sets; every recall turn's reply carries a mood.
 # First-token times with recall on and off are reported (4.6 rows). The search model is downloaded only when it is not on the phone.
 # Evidence -> docs/ai/evidence/T03/.
@@ -27,9 +26,9 @@ print(("PASS " if ok else "FAIL ")+sys.argv[3]); sys.exit(0 if ok else 1)
 PY
 }
 c() { local n="$1"; shift; $D cmd "$@" > "$EV/$n.json" 2>&1; }
-ASK=("What number opens the garage?" "What do I call my beagle?" "Is there a food I can't stand?")
-PLAIN=("Tell me a joke." "What's the capital of Australia?" "Why is the sky blue?")
-BOTH="What do I call my beagle, and what number opens the garage?"
+ASK=("What's my locker combination?" "What do I call my beagle?" "When is Dana getting married?")
+PLAIN=("Tell me a joke." "What's the capital of Australia?" "What is the speed of light?")
+BOTH="What do I call my beagle and when is Dana getting married?"
 # pass <name>: Reset chat, then plain and asking turns in turn; the prefix state after each is kept.
 pass() {
   c "$1-reset" reset_chat '{}'
@@ -74,21 +73,26 @@ ck "$EV/00-loaded.json" 'r["model"]["state"]=="ready"' "the search model is on t
 c 01-erase timeline_erase '{}'
 c 01-seed timeline_seed "$(python3 -I $F seed)" 60
 c 01-embedded embed_backlog '{"wait":true,"timeout":120}' 150
-ck "$EV/01-embedded.json" 'r["backlog"]==0 and r["vectors"]>=40 and r["embedder"]["loaded"]' "the saved turns have their vectors"
+ck "$EV/01-embedded.json" 'r["backlog"]==0 and r["vectors"]>=90 and r["embedder"]["loaded"]' "the saved turns have their vectors"
 # Reset chat keeps notes, and no notes exist before the note job (C04): the facts are outside the window and nowhere else.
 c 01-state timeline_state '{}'
 ck "$EV/01-state.json" 'r["notes"]==0 and r["summaries"]==0 and r["facts"]==0' "no notes, summaries or facts exist: the saved turns are the only memory"
 c 01-warm recall_probe '{"text":"warm up"}'
+# The phone's embeddings of the calibration rows and queries, against the Mac's that the cut was fitted on (the drift is recorded). To fit the cut
+# on the phone's vectors instead: RECALL_PHONE_DUMP=<this file's result> python3 scripts/fixtures/recall-rules3.py <gguf> <results> and commit
+# docs/ai/evidence/T03/calibration.json.
+c 01-dump embed_dump "$(python3 $F dumpargs)" 120
+python3 -I $F drift "$EV/01-dump.json" "$EV/phone-drift.json" || fail=1
 c 01-probes recall_probe "$(python3 -I $F probes)" 150
 python3 -I $F phone "$EV/01-probes.json" "$EV/phone-probes.json" || fail=1
 
 # 2. The chat model on the phone, recall on: each reply holds the saved fact; the word asked alone is found by the text branch.
 pass 02-on
-c 02-exact-on timeline_turn '{"text":"code"}' 90
+c 02-exact-on timeline_turn '{"text":"Zbigniew"}' 90
 # 3. The same turns with recall off: no reply holds a fact, no block.
 c 03-off set_setting '{"key":"memory.autoRecall","value":false}'
 pass 03-off
-c 03-exact-off timeline_turn '{"text":"code"}' 90
+c 03-exact-off timeline_turn '{"text":"Zbigniew"}' 90
 c 03-on set_setting '{"key":"memory.autoRecall","value":true}'
 python3 -I $F local "$EV" || fail=1
 

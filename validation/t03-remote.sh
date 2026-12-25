@@ -6,8 +6,7 @@
 # answering, the request it receives carries the recall block and each reply holds the fact; with recall off the request carries
 # none and the reply does not; before a remote turn is measured only the free cells bound the block and after it the endpoint's
 # read speed is measured; every reply carries a mood; the privacy policy says recalled lines go to a configured remote server.
-# The word asked alone, the unrelated turns and the wait follow the local check (PART-A-PENDING: the word becomes a name once the
-# gate rule is decided). The search model is downloaded only when it is not on the phone.
+# The name asked alone, the unrelated turns and the wait follow the local check. The search model is downloaded only when it is not on the phone.
 # Evidence -> docs/ai/evidence/T03/ (files named 04-*).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
@@ -25,9 +24,9 @@ print(("PASS " if ok else "FAIL ")+sys.argv[3]); sys.exit(0 if ok else 1)
 PY
 }
 c() { local n="$1"; shift; $D cmd "$@" > "$EV/$n.json" 2>&1; }
-ASK=("What number opens the garage?" "What do I call my beagle?" "Is there a food I can't stand?")
-PLAIN=("Tell me a joke." "What's the capital of Australia?" "Why is the sky blue?")
-BOTH="What do I call my beagle, and what number opens the garage?"
+ASK=("What's my locker combination?" "What do I call my beagle?" "When is Dana getting married?")
+PLAIN=("Tell me a joke." "What's the capital of Australia?" "What is the speed of light?")
+BOTH="What do I call my beagle and when is Dana getting married?"
 
 scripts/mac-llm-server.sh status >/dev/null 2>&1 || scripts/mac-llm-server.sh start >/dev/null 2>&1
 $D deploy > "$EV/r00-deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
@@ -60,7 +59,7 @@ ck "$EV/r00-loaded.json" 'r["model"]["state"]=="ready"' "the search model is on 
 c 04-erase timeline_erase '{}'
 c 04-seed timeline_seed "$(python3 -I $F seed)" 60
 c 04-embedded embed_backlog '{"wait":true,"timeout":120}' 150
-ck "$EV/04-embedded.json" 'r["backlog"]==0 and r["vectors"]>=40 and r["embedder"]["loaded"]' "the saved turns have their vectors"
+ck "$EV/04-embedded.json" 'r["backlog"]==0 and r["vectors"]>=90 and r["embedder"]["loaded"]' "the saved turns have their vectors"
 c 04-notes timeline_state '{}'
 ck "$EV/04-notes.json" 'r["notes"]==0 and r["summaries"]==0 and r["facts"]==0' "no notes, summaries or facts exist: the saved turns are the only memory"
 
@@ -79,9 +78,9 @@ c 04-off-body last_remote_body '{}'
 c 04-on set_setting '{"key":"memory.autoRecall","value":true}'
 # The word asked alone, recall on and off; unrelated turns.
 c 04-exact-reset reset_chat '{}'
-c 04-exact-on timeline_turn '{"text":"code"}' 90
+c 04-exact-on timeline_turn '{"text":"Zbigniew"}' 90
 c 04-exact-off-set set_setting '{"key":"memory.autoRecall","value":false}'
-c 04-exact-off timeline_turn '{"text":"code"}' 90
+c 04-exact-off timeline_turn '{"text":"Zbigniew"}' 90
 c 04-exact-on-set set_setting '{"key":"memory.autoRecall","value":true}'
 for i in 0 1 2; do c "04-plain-$i" timeline_turn "{\"text\":\"${PLAIN[$i]}\"}" 90; done
 # The wait: one exchange alone and both together with a long wait, then a wait between their sizes.
