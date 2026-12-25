@@ -1,0 +1,1828 @@
+{
+ "embedder": {
+  "id": "bge-small-en-v1.5-q8_0",
+  "file": "bge-small-en-v1.5-q8_0.gguf",
+  "sha256": "ec38e8da142596baa913124ae50550de284b6916bf59577ef2f0cb9660c2f514"
+ },
+ "vectors": "phone",
+ "rule": "gap after the largest drop on the hub-corrected cosine, or term kind",
+ "depth": "bd_mean",
+ "cut": 3.1549872653504707,
+ "cutRounded": 3.1549872653504707,
+ "cutDerivation": {
+  "measuredNoisePerComponent": 0.000763471577898963,
+  "noiseTrialsPerConfiguration": 5,
+  "highestUnrelatedGapAtTheCommittedVectors": 3.128794957079128,
+  "lowestAcceptedPositiveAboveItAtTheCommittedVectors": 3.1503509066166173,
+  "plainMidpointAtTheCommittedVectors": 3.139572931847873,
+  "highestUnrelatedGap": 3.153885514737193,
+  "lowestAcceptedPositiveGapAboveIt": 3.1560890159637487,
+  "cut": 3.1549872653504707,
+  "halfMargin": 0.0011017506132777743,
+  "zeroOnlyCut": 3.1538855157371932
+ },
+ "strictLabelsBesideHeadline": {
+  "headline": {
+   "unrelatedAcceptedBase92": "0/59",
+   "unrelatedAcceptedMixed4000": "0/59"
+  },
+  "strict": {
+   "base 92": {
+    "unrelatedAcceptedAtCut": "2/91",
+    "refitCut": 3.7399,
+    "positivesAtRefit": 28,
+    "unrelatedAcceptedAtRefit": 1
+   },
+   "mixed 4000": {
+    "unrelatedAcceptedAtCut": "4/91",
+    "refitCut": 3.878,
+    "positivesAtRefit": 30,
+    "unrelatedAcceptedAtRefit": 1
+   }
+  },
+  "relabelledPassing": {
+   "base 92": "2/22",
+   "mixed 4000": "4/22"
+  }
+ },
+ "definition": "gap g = (s(best) - s(first row after the largest drop)) / spread, s = 2 cos - hq - hr, hub means over all other rows; depth: (iii) rows above the query's mean",
+ "calibrationRows": 92,
+ "positives": 61,
+ "unrelated": 59,
+ "positivesFoundAtBase92": "37/61",
+ "positivesFoundAtMixed4000": "35/61",
+ "scripts": "scripts/fixtures/recall-rules3.py, recall-rules3-ext.py, recall-filler2.py; evidence rules3-results.json (J_shippedRule)",
+ "phoneVsMacDrift": {
+  "queriesCompared": 152,
+  "cut": 3.1549872653504707,
+  "perVectorDifference": {
+   "minCosineMacVsPhone": 0.999769304397,
+   "meanCosine": 0.9998881208679958,
+   "maxNorm": 0.02147359606586656,
+   "meanNorm": 0.014860192374321362,
+   "rmsPerComponent": 0.0007634715749568951,
+   "derivation": "for unit vectors the difference has norm sqrt(2(1-cos)); the rms per component is that over sqrt(384)"
+  },
+  "smallestDistanceToCutOnPhone": 0.0472,
+  "nearestQueries": [
+   {
+    "query": "Who is my heart doctor?",
+    "macGap": 3.2201,
+    "phoneGap": 3.2022,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.0472,
+    "absGapChange": 0.0179
+   },
+   {
+    "query": "Subaru Outback",
+    "macGap": 3.2246,
+    "phoneGap": 3.2619,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.107,
+    "absGapChange": 0.0373
+   },
+   {
+    "query": "What is Pepper afraid of?",
+    "macGap": 3.0413,
+    "phoneGap": 3.0415,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.1135,
+    "absGapChange": 0.0002
+   },
+   {
+    "query": "What number opens the garage?",
+    "macGap": 3.0146,
+    "phoneGap": 3.0322,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.1228,
+    "absGapChange": 0.0176
+   },
+   {
+    "query": "cilantro",
+    "macGap": 3.3209,
+    "phoneGap": 3.3192,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.1642,
+    "absGapChange": 0.0017
+   },
+   {
+    "query": "How do I water a cactus?",
+    "macGap": 2.9923,
+    "phoneGap": 2.9859,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.1691,
+    "absGapChange": 0.0064
+   }
+  ],
+  "queriesThatCouldFlip": [],
+  "largestAbsGapChangeAmongThem": 0.0,
+  "decisionsFlippedMacVsPhone": 0,
+  "fullTableSortedByDistanceToCut": [
+   {
+    "query": "Who is my heart doctor?",
+    "macGap": 3.2201,
+    "phoneGap": 3.2022,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.0472,
+    "absGapChange": 0.0179
+   },
+   {
+    "query": "Subaru Outback",
+    "macGap": 3.2246,
+    "phoneGap": 3.2619,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.107,
+    "absGapChange": 0.0373
+   },
+   {
+    "query": "What is Pepper afraid of?",
+    "macGap": 3.0413,
+    "phoneGap": 3.0415,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.1135,
+    "absGapChange": 0.0002
+   },
+   {
+    "query": "What number opens the garage?",
+    "macGap": 3.0146,
+    "phoneGap": 3.0322,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.1228,
+    "absGapChange": 0.0176
+   },
+   {
+    "query": "cilantro",
+    "macGap": 3.3209,
+    "phoneGap": 3.3192,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.1642,
+    "absGapChange": 0.0017
+   },
+   {
+    "query": "How do I water a cactus?",
+    "macGap": 2.9923,
+    "phoneGap": 2.9859,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.1691,
+    "absGapChange": 0.0064
+   },
+   {
+    "query": "How did my grandparents meet?",
+    "macGap": 2.8744,
+    "phoneGap": 2.9645,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.1905,
+    "absGapChange": 0.0901
+   },
+   {
+    "query": "What medicine am I allergic to?",
+    "macGap": 2.879,
+    "phoneGap": 2.8659,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.2891,
+    "absGapChange": 0.0131
+   },
+   {
+    "query": "Where are we going for our anniversary?",
+    "macGap": 2.8711,
+    "phoneGap": 2.8571,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.2978,
+    "absGapChange": 0.014
+   },
+   {
+    "query": "Who is Dr. Okonkwo?",
+    "macGap": 3.4486,
+    "phoneGap": 3.4738,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.3188,
+    "absGapChange": 0.0252
+   },
+   {
+    "query": "Lisbon",
+    "macGap": 2.8236,
+    "phoneGap": 2.8157,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.3393,
+    "absGapChange": 0.008
+   },
+   {
+    "query": "I feel sad",
+    "macGap": 2.7763,
+    "phoneGap": 2.7941,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.3609,
+    "absGapChange": 0.0178
+   },
+   {
+    "query": "cello",
+    "macGap": 3.5421,
+    "phoneGap": 3.5161,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.3611,
+    "absGapChange": 0.0261
+   },
+   {
+    "query": "Denver",
+    "macGap": 3.5226,
+    "phoneGap": 3.5306,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.3756,
+    "absGapChange": 0.008
+   },
+   {
+    "query": "When does my plane to Colorado leave?",
+    "macGap": 3.5667,
+    "phoneGap": 3.5452,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.3902,
+    "absGapChange": 0.0215
+   },
+   {
+    "query": "What kind of car do I drive?",
+    "macGap": 2.7347,
+    "phoneGap": 2.7466,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.4083,
+    "absGapChange": 0.0119
+   },
+   {
+    "query": "How much is my rent going up?",
+    "macGap": 3.576,
+    "phoneGap": 3.569,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.4141,
+    "absGapChange": 0.007
+   },
+   {
+    "query": "Which city does my cousin live in?",
+    "macGap": 3.5865,
+    "phoneGap": 3.5753,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.4203,
+    "absGapChange": 0.0111
+   },
+   {
+    "query": "What race am I training for?",
+    "macGap": 3.6001,
+    "phoneGap": 3.5819,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.427,
+    "absGapChange": 0.0182
+   },
+   {
+    "query": "What does my daughter want to borrow?",
+    "macGap": 3.6118,
+    "phoneGap": 3.6105,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.4555,
+    "absGapChange": 0.0013
+   },
+   {
+    "query": "Tell me something interesting",
+    "macGap": 2.6147,
+    "phoneGap": 2.6674,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.4876,
+    "absGapChange": 0.0527
+   },
+   {
+    "query": "How big is Jupiter?",
+    "macGap": 2.5721,
+    "phoneGap": 2.6136,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.5414,
+    "absGapChange": 0.0415
+   },
+   {
+    "query": "27 14 9",
+    "macGap": 3.7223,
+    "phoneGap": 3.712,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.557,
+    "absGapChange": 0.0103
+   },
+   {
+    "query": "Okonkwo",
+    "macGap": 2.5762,
+    "phoneGap": 2.5902,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.5648,
+    "absGapChange": 0.014
+   },
+   {
+    "query": "Dana",
+    "macGap": 2.6549,
+    "phoneGap": 2.5801,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.5749,
+    "absGapChange": 0.0748
+   },
+   {
+    "query": "Is the cello hard to learn?",
+    "macGap": 3.7577,
+    "phoneGap": 3.7399,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.5849,
+    "absGapChange": 0.0179
+   },
+   {
+    "query": "What colour is the sunset on Mars?",
+    "macGap": 2.52,
+    "phoneGap": 2.5139,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.6411,
+    "absGapChange": 0.0061
+   },
+   {
+    "query": "What's Zbigniew's number?",
+    "macGap": 2.4892,
+    "phoneGap": 2.4666,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.6883,
+    "absGapChange": 0.0226
+   },
+   {
+    "query": "Does Ingrid have a licence?",
+    "macGap": 2.433,
+    "phoneGap": 2.4618,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.6932,
+    "absGapChange": 0.0287
+   },
+   {
+    "query": "Do you like music?",
+    "macGap": 2.483,
+    "phoneGap": 2.4601,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.6949,
+    "absGapChange": 0.0229
+   },
+   {
+    "query": "What's the best way to read faster?",
+    "macGap": 2.4747,
+    "phoneGap": 2.4084,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.7466,
+    "absGapChange": 0.0663
+   },
+   {
+    "query": "Gdansk",
+    "macGap": 3.903,
+    "phoneGap": 3.9188,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.7638,
+    "absGapChange": 0.0158
+   },
+   {
+    "query": "What time is my Denver flight?",
+    "macGap": 3.9571,
+    "phoneGap": 3.9428,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.7878,
+    "absGapChange": 0.0143
+   },
+   {
+    "query": "Which band do I love?",
+    "macGap": 3.9597,
+    "phoneGap": 3.9596,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.8046,
+    "absGapChange": 0.0001
+   },
+   {
+    "query": "What's the wifi password?",
+    "macGap": 4.0313,
+    "phoneGap": 4.0701,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.9151,
+    "absGapChange": 0.0388
+   },
+   {
+    "query": "I feel lonely",
+    "macGap": 2.2048,
+    "phoneGap": 2.2087,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.9463,
+    "absGapChange": 0.0039
+   },
+   {
+    "query": "When is Dana getting married?",
+    "macGap": 4.1017,
+    "phoneGap": 4.11,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.955,
+    "absGapChange": 0.0083
+   },
+   {
+    "query": "What am I bringing to the barbecue?",
+    "macGap": 2.2254,
+    "phoneGap": 2.1965,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.9585,
+    "absGapChange": 0.0289
+   },
+   {
+    "query": "What's the capital of Australia?",
+    "macGap": 2.1112,
+    "phoneGap": 2.1836,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.9714,
+    "absGapChange": 0.0724
+   },
+   {
+    "query": "4471",
+    "macGap": 4.1426,
+    "phoneGap": 4.1376,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.9826,
+    "absGapChange": 0.005
+   },
+   {
+    "query": "When do I see the dentist?",
+    "macGap": 2.1653,
+    "phoneGap": 2.1723,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.9827,
+    "absGapChange": 0.007
+   },
+   {
+    "query": "Who is coming to fix my sink?",
+    "macGap": 2.1055,
+    "phoneGap": 2.1524,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.0026,
+    "absGapChange": 0.0469
+   },
+   {
+    "query": "Why do cats purr?",
+    "macGap": 2.1555,
+    "phoneGap": 2.1435,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.0115,
+    "absGapChange": 0.012
+   },
+   {
+    "query": "Where does Anselm live?",
+    "macGap": 4.2416,
+    "phoneGap": 4.1668,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 1.0118,
+    "absGapChange": 0.0748
+   },
+   {
+    "query": "How far is Denver from Chicago?",
+    "macGap": 2.1141,
+    "phoneGap": 2.1268,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.0282,
+    "absGapChange": 0.0126
+   },
+   {
+    "query": "I'm bored.",
+    "macGap": 2.1195,
+    "phoneGap": 2.1249,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.0301,
+    "absGapChange": 0.0054
+   },
+   {
+    "query": "What did Mr. Henderson say about the sink?",
+    "macGap": 4.2025,
+    "phoneGap": 4.2142,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 1.0592,
+    "absGapChange": 0.0118
+   },
+   {
+    "query": "sunflower88",
+    "macGap": 4.2632,
+    "phoneGap": 4.2496,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 1.0946,
+    "absGapChange": 0.0136
+   },
+   {
+    "query": "Is there a food I can't stand?",
+    "macGap": 1.9835,
+    "phoneGap": 2.0204,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.1346,
+    "absGapChange": 0.0369
+   },
+   {
+    "query": "What do I call my beagle?",
+    "macGap": 4.2912,
+    "phoneGap": 4.322,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 1.167,
+    "absGapChange": 0.0308
+   },
+   {
+    "query": "What are the Kowalskis doing?",
+    "macGap": 1.9969,
+    "phoneGap": 1.9468,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.2082,
+    "absGapChange": 0.0501
+   },
+   {
+    "query": "How many legs does a spider have?",
+    "macGap": 1.9813,
+    "phoneGap": 1.9436,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.2113,
+    "absGapChange": 0.0376
+   },
+   {
+    "query": "code",
+    "macGap": 2.0498,
+    "phoneGap": 1.9385,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.2165,
+    "absGapChange": 0.1112
+   },
+   {
+    "query": "Zbigniew?",
+    "macGap": 1.9477,
+    "phoneGap": 1.9294,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.2256,
+    "absGapChange": 0.0183
+   },
+   {
+    "query": "What career change am I considering?",
+    "macGap": 1.9373,
+    "phoneGap": 1.923,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.2319,
+    "absGapChange": 0.0143
+   },
+   {
+    "query": "Goodbye",
+    "macGap": 1.8834,
+    "phoneGap": 1.9047,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.2503,
+    "absGapChange": 0.0214
+   },
+   {
+    "query": "What instrument am I learning?",
+    "macGap": 1.9084,
+    "phoneGap": 1.9038,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.2512,
+    "absGapChange": 0.0046
+   },
+   {
+    "query": "Is it going to rain tomorrow?",
+    "macGap": 1.8508,
+    "phoneGap": 1.8632,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.2918,
+    "absGapChange": 0.0124
+   },
+   {
+    "query": "What should I read next?",
+    "macGap": 1.8498,
+    "phoneGap": 1.8328,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.3222,
+    "absGapChange": 0.017
+   },
+   {
+    "query": "Who is Wilhelmina?",
+    "macGap": 1.863,
+    "phoneGap": 1.8203,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.3347,
+    "absGapChange": 0.0426
+   },
+   {
+    "query": "How many continents are there?",
+    "macGap": 1.8049,
+    "phoneGap": 1.8103,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.3447,
+    "absGapChange": 0.0054
+   },
+   {
+    "query": "Why is the sky blue?",
+    "macGap": 1.8023,
+    "phoneGap": 1.7871,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.3679,
+    "absGapChange": 0.0152
+   },
+   {
+    "query": "How does a battery work?",
+    "macGap": 1.766,
+    "phoneGap": 1.7758,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.3792,
+    "absGapChange": 0.0098
+   },
+   {
+    "query": "How do vaccines work?",
+    "macGap": 1.7763,
+    "phoneGap": 1.7631,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.3919,
+    "absGapChange": 0.0132
+   },
+   {
+    "query": "Can you recommend a book?",
+    "macGap": 1.6569,
+    "phoneGap": 1.7281,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.4269,
+    "absGapChange": 0.0712
+   },
+   {
+    "query": "How tall is Mount Everest?",
+    "macGap": 1.7378,
+    "phoneGap": 1.7204,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.4346,
+    "absGapChange": 0.0174
+   },
+   {
+    "query": "Biscuit",
+    "macGap": 4.6016,
+    "phoneGap": 4.6142,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 1.4592,
+    "absGapChange": 0.0126
+   },
+   {
+    "query": "Good morning!",
+    "macGap": 1.6973,
+    "phoneGap": 1.6955,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.4595,
+    "absGapChange": 0.0018
+   },
+   {
+    "query": "How many days are in a leap year?",
+    "macGap": 1.628,
+    "phoneGap": 1.6665,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.4885,
+    "absGapChange": 0.0385
+   },
+   {
+    "query": "Anselm",
+    "macGap": 4.6995,
+    "phoneGap": 4.6585,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 1.5035,
+    "absGapChange": 0.041
+   },
+   {
+    "query": "Radiohead?",
+    "macGap": 4.6923,
+    "phoneGap": 4.6704,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 1.5154,
+    "absGapChange": 0.0219
+   },
+   {
+    "query": "What did Priyanka say?",
+    "macGap": 1.6138,
+    "phoneGap": 1.6359,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.5191,
+    "absGapChange": 0.0221
+   },
+   {
+    "query": "What did I do at the lake?",
+    "macGap": 1.6023,
+    "phoneGap": 1.6313,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.5237,
+    "absGapChange": 0.029
+   },
+   {
+    "query": "Ingrid",
+    "macGap": 1.5997,
+    "phoneGap": 1.6248,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.5302,
+    "absGapChange": 0.0251
+   },
+   {
+    "query": "I'm stressed",
+    "macGap": 1.6049,
+    "phoneGap": 1.5887,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.5663,
+    "absGapChange": 0.0161
+   },
+   {
+    "query": "How do I make potato salad?",
+    "macGap": 1.4597,
+    "phoneGap": 1.5474,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.6076,
+    "absGapChange": 0.0877
+   },
+   {
+    "query": "Tell me a fun fact",
+    "macGap": 1.5696,
+    "phoneGap": 1.5358,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.6192,
+    "absGapChange": 0.0338
+   },
+   {
+    "query": "Tomasz",
+    "macGap": 1.5464,
+    "phoneGap": 1.5315,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.6235,
+    "absGapChange": 0.0149
+   },
+   {
+    "query": "penicillin",
+    "macGap": 4.8097,
+    "phoneGap": 4.7964,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 1.6414,
+    "absGapChange": 0.0133
+   },
+   {
+    "query": "What causes thunder?",
+    "macGap": 1.4994,
+    "phoneGap": 1.4916,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.6634,
+    "absGapChange": 0.0077
+   },
+   {
+    "query": "Hey, how are you?",
+    "macGap": 1.4781,
+    "phoneGap": 1.4689,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.6861,
+    "absGapChange": 0.0093
+   },
+   {
+    "query": "Wilhelmina",
+    "macGap": 1.4882,
+    "phoneGap": 1.4656,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.6894,
+    "absGapChange": 0.0227
+   },
+   {
+    "query": "What is a black hole?",
+    "macGap": 1.4447,
+    "phoneGap": 1.4622,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.6928,
+    "absGapChange": 0.0174
+   },
+   {
+    "query": "What's two plus two?",
+    "macGap": 1.4498,
+    "phoneGap": 1.4444,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.7106,
+    "absGapChange": 0.0054
+   },
+   {
+    "query": "I'm a little anxious",
+    "macGap": 1.41,
+    "phoneGap": 1.4246,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.7304,
+    "absGapChange": 0.0146
+   },
+   {
+    "query": "What is a good game to play with kids?",
+    "macGap": 0.6899,
+    "phoneGap": 1.414,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.741,
+    "absGapChange": 0.7241
+   },
+   {
+    "query": "I had a long day at work.",
+    "macGap": 1.3925,
+    "phoneGap": 1.4027,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.7523,
+    "absGapChange": 0.0103
+   },
+   {
+    "query": "See you later",
+    "macGap": 1.4121,
+    "phoneGap": 1.3931,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.7619,
+    "absGapChange": 0.019
+   },
+   {
+    "query": "How long does it take to boil an egg?",
+    "macGap": 1.371,
+    "phoneGap": 1.3826,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.7724,
+    "absGapChange": 0.0116
+   },
+   {
+    "query": "What is my cat scared of?",
+    "macGap": 1.4052,
+    "phoneGap": 1.3818,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.7732,
+    "absGapChange": 0.0234
+   },
+   {
+    "query": "What is an eclipse?",
+    "macGap": 1.3627,
+    "phoneGap": 1.3485,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.8065,
+    "absGapChange": 0.0141
+   },
+   {
+    "query": "What do you think about robots?",
+    "macGap": 1.377,
+    "phoneGap": 1.3394,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.8156,
+    "absGapChange": 0.0376
+   },
+   {
+    "query": "What's my locker combination?",
+    "macGap": 4.9467,
+    "phoneGap": 4.9781,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 1.8231,
+    "absGapChange": 0.0314
+   },
+   {
+    "query": "I'm nervous about tomorrow",
+    "macGap": 1.2738,
+    "phoneGap": 1.2841,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.8709,
+    "absGapChange": 0.0103
+   },
+   {
+    "query": "Summarise the plot of Romeo and Juliet.",
+    "macGap": 1.268,
+    "phoneGap": 1.2306,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.9244,
+    "absGapChange": 0.0374
+   },
+   {
+    "query": "Translate hello into Spanish.",
+    "macGap": 1.2155,
+    "phoneGap": 1.2108,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.9442,
+    "absGapChange": 0.0047
+   },
+   {
+    "query": "Let's play a game.",
+    "macGap": 1.179,
+    "phoneGap": 1.2032,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.9518,
+    "absGapChange": 0.0242
+   },
+   {
+    "query": "Pepper",
+    "macGap": 1.0962,
+    "phoneGap": 1.1646,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.9904,
+    "absGapChange": 0.0684
+   },
+   {
+    "query": "What is the speed of light?",
+    "macGap": 1.1623,
+    "phoneGap": 1.1374,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.0176,
+    "absGapChange": 0.0249
+   },
+   {
+    "query": "Name three primary colours.",
+    "macGap": 1.1111,
+    "phoneGap": 1.1311,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.0239,
+    "absGapChange": 0.0199
+   },
+   {
+    "query": "Do you ever get lonely?",
+    "macGap": 1.103,
+    "phoneGap": 1.116,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.039,
+    "absGapChange": 0.013
+   },
+   {
+    "query": "Where can I buy a new phone?",
+    "macGap": 1.1373,
+    "phoneGap": 1.1121,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.0429,
+    "absGapChange": 0.0252
+   },
+   {
+    "query": "Can you help me think?",
+    "macGap": 1.182,
+    "phoneGap": 1.1056,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.0494,
+    "absGapChange": 0.0764
+   },
+   {
+    "query": "Thank you so much",
+    "macGap": 1.0383,
+    "phoneGap": 1.0782,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.0768,
+    "absGapChange": 0.0399
+   },
+   {
+    "query": "Who wrote Hamlet?",
+    "macGap": 1.0469,
+    "phoneGap": 1.0427,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.1123,
+    "absGapChange": 0.0043
+   },
+   {
+    "query": "I love sunny days.",
+    "macGap": 1.023,
+    "phoneGap": 1.0258,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.1292,
+    "absGapChange": 0.0027
+   },
+   {
+    "query": "What is the boiling point of water?",
+    "macGap": 1.0189,
+    "phoneGap": 1.0222,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.1328,
+    "absGapChange": 0.0033
+   },
+   {
+    "query": "Vienna",
+    "macGap": 1.3243,
+    "phoneGap": 1.0219,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.1331,
+    "absGapChange": 0.3024
+   },
+   {
+    "query": "I'm sleepy",
+    "macGap": 1.0201,
+    "phoneGap": 1.0122,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.1428,
+    "absGapChange": 0.0079
+   },
+   {
+    "query": "What does a plumber charge?",
+    "macGap": 1.0034,
+    "phoneGap": 1.0011,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.1539,
+    "absGapChange": 0.0023
+   },
+   {
+    "query": "Sing me a song.",
+    "macGap": 1.0194,
+    "phoneGap": 0.9982,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.1568,
+    "absGapChange": 0.0212
+   },
+   {
+    "query": "Let's talk about space",
+    "macGap": 0.9657,
+    "phoneGap": 0.9763,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.1787,
+    "absGapChange": 0.0106
+   },
+   {
+    "query": "Who invented the telephone?",
+    "macGap": 0.9582,
+    "phoneGap": 0.9389,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.2161,
+    "absGapChange": 0.0193
+   },
+   {
+    "query": "What is the meaning of life?",
+    "macGap": 0.9047,
+    "phoneGap": 0.9181,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.2369,
+    "absGapChange": 0.0134
+   },
+   {
+    "query": "What's up?",
+    "macGap": 0.8997,
+    "phoneGap": 0.9169,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.2381,
+    "absGapChange": 0.0173
+   },
+   {
+    "query": "Hello!",
+    "macGap": 0.9575,
+    "phoneGap": 0.9135,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.2415,
+    "absGapChange": 0.044
+   },
+   {
+    "query": "How do bees make honey?",
+    "macGap": 0.9865,
+    "phoneGap": 0.9091,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.2459,
+    "absGapChange": 0.0774
+   },
+   {
+    "query": "Explain photosynthesis.",
+    "macGap": 0.91,
+    "phoneGap": 0.9003,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.2547,
+    "absGapChange": 0.0097
+   },
+   {
+    "query": "Where do I work now?",
+    "macGap": 0.4471,
+    "phoneGap": 0.8898,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.2652,
+    "absGapChange": 0.4427
+   },
+   {
+    "query": "What time zone is Tokyo in?",
+    "macGap": 0.8932,
+    "phoneGap": 0.8871,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.2679,
+    "absGapChange": 0.0061
+   },
+   {
+    "query": "I'm so happy today",
+    "macGap": 0.8917,
+    "phoneGap": 0.8819,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.2731,
+    "absGapChange": 0.0099
+   },
+   {
+    "query": "That's really funny.",
+    "macGap": 0.8516,
+    "phoneGap": 0.8798,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.2751,
+    "absGapChange": 0.0282
+   },
+   {
+    "query": "Thanks!",
+    "macGap": 0.8708,
+    "phoneGap": 0.8658,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.2892,
+    "absGapChange": 0.005
+   },
+   {
+    "query": "Hi there",
+    "macGap": 0.8458,
+    "phoneGap": 0.8528,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.3022,
+    "absGapChange": 0.0069
+   },
+   {
+    "query": "What's your favourite colour?",
+    "macGap": 0.7736,
+    "phoneGap": 0.8111,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.3439,
+    "absGapChange": 0.0375
+   },
+   {
+    "query": "Can you count to ten?",
+    "macGap": 0.7797,
+    "phoneGap": 0.786,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.369,
+    "absGapChange": 0.0063
+   },
+   {
+    "query": "What's a good recipe for dinner?",
+    "macGap": 0.7477,
+    "phoneGap": 0.7705,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.3845,
+    "absGapChange": 0.0228
+   },
+   {
+    "query": "How's the weather?",
+    "macGap": 0.7573,
+    "phoneGap": 0.7692,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.3858,
+    "absGapChange": 0.0119
+   },
+   {
+    "query": "Priyanka",
+    "macGap": 0.7921,
+    "phoneGap": 0.7643,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.3907,
+    "absGapChange": 0.0277
+   },
+   {
+    "query": "Which herb do I hate?",
+    "macGap": 0.781,
+    "phoneGap": 0.7635,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.3915,
+    "absGapChange": 0.0175
+   },
+   {
+    "query": "How do magnets work?",
+    "macGap": 0.7502,
+    "phoneGap": 0.76,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.395,
+    "absGapChange": 0.0098
+   },
+   {
+    "query": "Kowalskis",
+    "macGap": 1.9786,
+    "phoneGap": 0.7142,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.4407,
+    "absGapChange": 1.2644
+   },
+   {
+    "query": "What is the largest ocean?",
+    "macGap": 1.4492,
+    "phoneGap": 0.7105,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.4445,
+    "absGapChange": 0.7387
+   },
+   {
+    "query": "How do airplanes stay in the air?",
+    "macGap": 0.7239,
+    "phoneGap": 0.7057,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.4493,
+    "absGapChange": 0.0182
+   },
+   {
+    "query": "I'm excited!",
+    "macGap": 0.7218,
+    "phoneGap": 0.699,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.4559,
+    "absGapChange": 0.0227
+   },
+   {
+    "query": "I feel great",
+    "macGap": 0.6956,
+    "phoneGap": 0.6908,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.4641,
+    "absGapChange": 0.0048
+   },
+   {
+    "query": "What is the tallest animal?",
+    "macGap": 0.6298,
+    "phoneGap": 0.6745,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.4805,
+    "absGapChange": 0.0447
+   },
+   {
+    "query": "Tell me a joke.",
+    "macGap": 0.6741,
+    "phoneGap": 0.6569,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.4981,
+    "absGapChange": 0.0172
+   },
+   {
+    "query": "Good evening",
+    "macGap": 0.6473,
+    "phoneGap": 0.6556,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.4994,
+    "absGapChange": 0.0083
+   },
+   {
+    "query": "Henderson",
+    "macGap": 1.215,
+    "phoneGap": 0.6337,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.5213,
+    "absGapChange": 0.5813
+   },
+   {
+    "query": "Why do we dream?",
+    "macGap": 0.5575,
+    "phoneGap": 0.6272,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.5278,
+    "absGapChange": 0.0698
+   },
+   {
+    "query": "Who painted the Mona Lisa?",
+    "macGap": 0.5716,
+    "phoneGap": 0.5987,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.5563,
+    "absGapChange": 0.0271
+   },
+   {
+    "query": "I'm really angry",
+    "macGap": 0.5448,
+    "phoneGap": 0.5059,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.6491,
+    "absGapChange": 0.0389
+   },
+   {
+    "query": "What does DNA stand for?",
+    "macGap": 0.4651,
+    "phoneGap": 0.5016,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.6533,
+    "absGapChange": 0.0365
+   },
+   {
+    "query": "How do you make pancakes?",
+    "macGap": 0.4878,
+    "phoneGap": 0.4988,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.6562,
+    "absGapChange": 0.011
+   },
+   {
+    "query": "Good night",
+    "macGap": 0.4858,
+    "phoneGap": 0.4928,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.6622,
+    "absGapChange": 0.0069
+   },
+   {
+    "query": "What is a haiku?",
+    "macGap": 0.5261,
+    "phoneGap": 0.4822,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.6727,
+    "absGapChange": 0.0439
+   },
+   {
+    "query": "Explain how a rainbow forms.",
+    "macGap": 0.5112,
+    "phoneGap": 0.4772,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.6778,
+    "absGapChange": 0.034
+   },
+   {
+    "query": "Should I wear a coat today?",
+    "macGap": 0.4985,
+    "phoneGap": 0.473,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.682,
+    "absGapChange": 0.0255
+   },
+   {
+    "query": "Who won the match last night?",
+    "macGap": 0.3992,
+    "phoneGap": 0.3633,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.7917,
+    "absGapChange": 0.0359
+   },
+   {
+    "query": "What is inflation?",
+    "macGap": 0.2606,
+    "phoneGap": 0.2838,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.8712,
+    "absGapChange": 0.0232
+   },
+   {
+    "query": "What is the square root of 144?",
+    "macGap": 0.2599,
+    "phoneGap": 0.2761,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 2.8789,
+    "absGapChange": 0.0162
+   }
+  ],
+  "perturbationOfThePhoneVectors": {
+   "trials": 20,
+   "seed": 20261225,
+   "perComponentSigma": {
+    "0.00010": {
+     "flips": 0,
+     "decisions": 3040,
+     "byKindAndDirection": {
+      "positive accepted": 0,
+      "positive lost": 0,
+      "unrelated accepted": 0,
+      "unrelated lost": 0,
+      "relabelled accepted": 0,
+      "relabelled lost": 0
+     },
+     "isMeasuredMacVsPhoneMagnitude": false,
+     "records": []
+    },
+    "0.00030": {
+     "flips": 0,
+     "decisions": 3040,
+     "byKindAndDirection": {
+      "positive accepted": 0,
+      "positive lost": 0,
+      "unrelated accepted": 0,
+      "unrelated lost": 0,
+      "relabelled accepted": 0,
+      "relabelled lost": 0
+     },
+     "isMeasuredMacVsPhoneMagnitude": false,
+     "records": []
+    },
+    "0.00076": {
+     "flips": 0,
+     "decisions": 3040,
+     "byKindAndDirection": {
+      "positive accepted": 0,
+      "positive lost": 0,
+      "unrelated accepted": 0,
+      "unrelated lost": 0,
+      "relabelled accepted": 0,
+      "relabelled lost": 0
+     },
+     "isMeasuredMacVsPhoneMagnitude": true,
+     "records": []
+    },
+    "0.00300": {
+     "flips": 12,
+     "decisions": 3040,
+     "byKindAndDirection": {
+      "positive accepted": 0,
+      "positive lost": 12,
+      "unrelated accepted": 0,
+      "unrelated lost": 0,
+      "relabelled accepted": 0,
+      "relabelled lost": 0
+     },
+     "isMeasuredMacVsPhoneMagnitude": false,
+     "records": [
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Who is my heart doctor?",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2022,
+       "gapAfter": 3.1447
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Subaru Outback",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2619,
+       "gapAfter": 3.1376
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Who is my heart doctor?",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2022,
+       "gapAfter": 3.1337
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Who is my heart doctor?",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2022,
+       "gapAfter": 3.1086
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Who is my heart doctor?",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2022,
+       "gapAfter": 3.1423
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Who is my heart doctor?",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2022,
+       "gapAfter": 3.1468
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Who is my heart doctor?",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2022,
+       "gapAfter": 3.1387
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Who is my heart doctor?",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2022,
+       "gapAfter": 3.148
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Who is my heart doctor?",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2022,
+       "gapAfter": 3.0963
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Who is my heart doctor?",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2022,
+       "gapAfter": 3.0771
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Subaru Outback",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2619,
+       "gapAfter": 3.1071
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Who is my heart doctor?",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2022,
+       "gapAfter": 3.0239
+      }
+     ]
+    }
+   }
+  },
+  "paddedSizesFillerPerturbedByTheMeasuredDifference": {
+   "household 400": {
+    "flips": 0,
+    "decisions": 760,
+    "trials": 5,
+    "byKindAndDirection": {
+     "positive accepted": 0,
+     "positive lost": 0,
+     "unrelated accepted": 0,
+     "unrelated lost": 0,
+     "relabelled accepted": 0,
+     "relabelled lost": 0
+    },
+    "records": []
+   },
+   "household 4000": {
+    "flips": 0,
+    "decisions": 760,
+    "trials": 5,
+    "byKindAndDirection": {
+     "positive accepted": 0,
+     "positive lost": 0,
+     "unrelated accepted": 0,
+     "unrelated lost": 0,
+     "relabelled accepted": 0,
+     "relabelled lost": 0
+    },
+    "records": []
+   },
+   "household 40000": {
+    "flips": 0,
+    "decisions": 760,
+    "trials": 5,
+    "byKindAndDirection": {
+     "positive accepted": 0,
+     "positive lost": 0,
+     "unrelated accepted": 0,
+     "unrelated lost": 0,
+     "relabelled accepted": 0,
+     "relabelled lost": 0
+    },
+    "records": []
+   },
+   "topics 400": {
+    "flips": 0,
+    "decisions": 760,
+    "trials": 5,
+    "byKindAndDirection": {
+     "positive accepted": 0,
+     "positive lost": 0,
+     "unrelated accepted": 0,
+     "unrelated lost": 0,
+     "relabelled accepted": 0,
+     "relabelled lost": 0
+    },
+    "records": []
+   },
+   "topics 4000": {
+    "flips": 1,
+    "decisions": 760,
+    "trials": 5,
+    "byKindAndDirection": {
+     "positive accepted": 0,
+     "positive lost": 0,
+     "unrelated accepted": 1,
+     "unrelated lost": 0,
+     "relabelled accepted": 0,
+     "relabelled lost": 0
+    },
+    "records": [
+     {
+      "where": "topics 4000",
+      "query": "How do bees make honey?",
+      "kind": "unrelated",
+      "direction": "accepted",
+      "gapBefore": 3.1288,
+      "gapAfter": 3.1729
+     }
+    ]
+   },
+   "topics 40000": {
+    "flips": 0,
+    "decisions": 760,
+    "trials": 5,
+    "byKindAndDirection": {
+     "positive accepted": 0,
+     "positive lost": 0,
+     "unrelated accepted": 0,
+     "unrelated lost": 0,
+     "relabelled accepted": 0,
+     "relabelled lost": 0
+    },
+    "records": []
+   },
+   "mixed 400": {
+    "flips": 0,
+    "decisions": 760,
+    "trials": 5,
+    "byKindAndDirection": {
+     "positive accepted": 0,
+     "positive lost": 0,
+     "unrelated accepted": 0,
+     "unrelated lost": 0,
+     "relabelled accepted": 0,
+     "relabelled lost": 0
+    },
+    "records": []
+   },
+   "mixed 4000": {
+    "flips": 1,
+    "decisions": 760,
+    "trials": 5,
+    "byKindAndDirection": {
+     "positive accepted": 0,
+     "positive lost": 0,
+     "unrelated accepted": 0,
+     "unrelated lost": 0,
+     "relabelled accepted": 1,
+     "relabelled lost": 0
+    },
+    "records": [
+     {
+      "where": "mixed 4000",
+      "query": "I'm bored.",
+      "kind": "relabelled",
+      "direction": "accepted",
+      "gapBefore": 3.1327,
+      "gapAfter": 3.159
+     }
+    ]
+   },
+   "mixed 40000": {
+    "flips": 2,
+    "decisions": 760,
+    "trials": 5,
+    "byKindAndDirection": {
+     "positive accepted": 2,
+     "positive lost": 0,
+     "unrelated accepted": 0,
+     "unrelated lost": 0,
+     "relabelled accepted": 0,
+     "relabelled lost": 0
+    },
+    "records": [
+     {
+      "where": "mixed 40000",
+      "query": "What do I call my beagle?",
+      "kind": "positive",
+      "direction": "accepted",
+      "gapBefore": 3.1504,
+      "gapAfter": 3.1715
+     },
+     {
+      "where": "mixed 40000",
+      "query": "What do I call my beagle?",
+      "kind": "positive",
+      "direction": "accepted",
+      "gapBefore": 3.1504,
+      "gapAfter": 3.167
+     }
+    ]
+   }
+  },
+  "phoneRunToRun": {
+   "maxPerVectorNorm": 0.0,
+   "vectorsIdentical": true,
+   "maxAbsGapChange": 0.0,
+   "decisionsFlipped": 0,
+   "decisions": 152,
+   "firstRunVsCommittedMaxNorm": 6.012130737469201e-06
+  }
+ },
+ "evidenceStatement": "Measured on this 92-row calibration set with 61 positives and 59 relabelled-unrelated queries, filler seeded as committed, noise 0.00076 per component, 5 trials. The cut was placed above the highest unrelated gap in those trials, so '0 unrelated' holds for that sample by construction, not as a guarantee. An independent filler draw accepted 1 of 6,840 unrelated (a single query shifted by 0.044, against a half-margin of 0.0011). Strict labels: 2/91 and 4/91 accepted. Held-out splits: 0.003 and 0.000 unrelated accepted."
+}

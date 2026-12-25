@@ -11,6 +11,7 @@ enum HarnessCommands {
     /// Turns begun and last history entry when the last `inject_transcript`/`inject_audio` started: `wait_turn` waits for
     /// a turn begun after it to end. Cleared by `wait_turn`, `reset_chat` and `seed_history`.
     static var harnessTurnMark: (turns: Int, lastID: UUID?)?
+    private static var savedSampling: (SamplingParams, Bool)?
 
     static func install(modelManager: UnifiedModelManager, pipeline: VoicePipeline, metrics: SystemMetrics) {
         guard !installed else { return }
@@ -377,8 +378,20 @@ enum HarnessCommands {
         h.register("llm_config") { args in
             let llm = pipeline.llmManager.local
             if let p = args["persona"] as? String { llm.persona = p }
+            // greedy: true takes sampling out of the replies (a check that reads a reply for a fact); false puts back
+            // the sampling, reply cap and user-set flag as they were before it, so it goes last in a restore.
+            let greedy = args["greedy"] as? Bool
+            if greedy == true, Self.savedSampling == nil { Self.savedSampling = (llm.sampling, llm.samplingIsUserSet) }
             if let m = args["maxTokens"] as? Int { llm.maxTokens = m }
-            return ["maxTokens": llm.maxTokens, "personaChars": llm.persona.count]
+            if greedy == true {
+                var s = llm.sampling
+                s.temperature = 0; s.topK = 1; s.seed = 1
+                llm.setSampling(s, userSet: false)
+            } else if greedy == false, let saved = Self.savedSampling {
+                llm.restoreSampling(saved.0, userSet: saved.1)
+                Self.savedSampling = nil
+            }
+            return ["maxTokens": llm.maxTokens, "personaChars": llm.persona.count, "temperature": llm.sampling.temperature, "userSet": llm.samplingIsUserSet]
         }
         // A02a: stops the engine like the OS does AND posts the interruption notification (began, then
         // ended+shouldResume), then asserts the input tap rate recovers and exactly one restart happened.

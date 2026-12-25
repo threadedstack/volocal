@@ -60,6 +60,7 @@ final class TimelineSearchTests: XCTestCase {
 
     func testQueryDropsStopWordsQuotesTermsAndPrefixesTheLast() {
         XCTAssertEqual(SearchQuery.fts("What is the name of my sister?"), "\"name\" OR \"sister\"*")
+        XCTAssertEqual(SearchQuery.termMatches("door code 4471"), ["\"door\"", "\"code\"", "\"4471\"*"])
         XCTAssertEqual(SearchQuery.fts("Maya"), "\"maya\"*")
         XCTAssertEqual(SearchQuery.fts("door code 4471"), "\"door\" OR \"code\" OR \"4471\"*")
         XCTAssertEqual(SearchQuery.fts("maya MAYA Maya"), "\"maya\"*", "a repeated term is used once")
@@ -143,17 +144,42 @@ final class TimelineSearchTests: XCTestCase {
 
     // MARK: Fusion
 
+    private func cands(_ seqs: [Int64], _ scores: [Double]? = nil) -> [TimelineStore.Candidate] {
+        seqs.enumerated().map { TimelineStore.Candidate(seq: $1, score: scores?[$0] ?? 0) }
+    }
+
     func testFusionOrderIsReciprocalRankWithEqualWeights() {
-        let fused = TimelineSearch.fuse(text: [10, 20, 30], vector: [30, 40, 10])
+        let fused = TimelineSearch.fuse(text: cands([10, 20, 30]), vector: cands([30, 40, 10]))
         XCTAssertEqual(fused.map(\.seq), [30, 10, 40, 20], "found by both first; equal score and best rank: the newer row")
         XCTAssertEqual(fused[1].score, 1 / 61.0 + 1 / 63.0, accuracy: 1e-12)
         XCTAssertEqual(fused[1].textRank, 1)
         XCTAssertEqual(fused[1].vectorRank, 3)
         XCTAssertEqual(fused[3].score, 1 / 62.0, accuracy: 1e-12)
         XCTAssertNil(fused[3].vectorRank)
-        XCTAssertEqual(TimelineSearch.fuse(text: [1, 2], vector: [3, 1]).map(\.seq), [1, 3, 2], "a better single rank wins a tie")
-        XCTAssertEqual(TimelineSearch.fuse(text: [], vector: [7, 8]).map(\.seq), [7, 8])
-        XCTAssertEqual(TimelineSearch.fuse(text: [5], vector: [6]).map(\.seq), [6, 5], "equal score and rank: the newer row")
+        XCTAssertEqual(TimelineSearch.fuse(text: cands([1, 2]), vector: cands([3, 1])).map(\.seq), [1, 3, 2], "a better single rank wins a tie")
+        XCTAssertEqual(TimelineSearch.fuse(text: [], vector: cands([7, 8])).map(\.seq), [7, 8])
+        XCTAssertEqual(TimelineSearch.fuse(text: cands([5]), vector: cands([6])).map(\.seq), [6, 5], "equal score and rank: the newer row")
+    }
+
+    func testTheCosineIsCarriedThroughFuseAndResolve() async throws {
+        let fused = TimelineSearch.fuse(text: cands([10, 20]), vector: cands([20, 30], [0.8, 0.3]))
+        XCTAssertEqual(try XCTUnwrap(fused.first { $0.seq == 20 }?.cosine), 0.8, accuracy: 1e-6)
+        XCTAssertNil(fused.first { $0.seq == 10 }?.cosine)
+        let s = try await store(conversation)
+        let hits = try await s.resolve(TimelineSearch.fuse(text: cands([1]), vector: cands([1], [0.7])))
+        XCTAssertEqual(try XCTUnwrap(hits.first?.cosine), 0.7, accuracy: 1e-6)
+    }
+
+    func testASearchRanksEveryMatchingRowWithNoDepthAndNoDefaultLimit() async throws {
+        let s = try await store((1...120).map { (.user, "kitchen story number \($0)", $0 % 2 == 0 ? unit(0, tilt: Float($0) * 0.01) : unit(3)) })
+        let search = TimelineSearch(store: s, embedder: FakeEmbedder(vectors: ["kitchen": unit(0)]))
+        let all = await search.search("kitchen")
+        XCTAssertEqual(all.ranked, 120, "no candidate depth: every row both branches match is ranked")
+        XCTAssertEqual(all.textCandidates, 120)
+        XCTAssertEqual(all.vectorCandidates, 120)
+        XCTAssertEqual(all.hits.count, 120, "no default limit")
+        let limited = await search.search("kitchen", limit: 3)
+        XCTAssertEqual(limited.hits.count, 3)
     }
 
     func testAParaphraseIsFoundByItsVectorAndFusedWithTheWords() async throws {
@@ -194,6 +220,74 @@ final class TimelineSearchTests: XCTestCase {
         XCTAssertEqual(hybrid.hits.first?.cosine ?? 0, 0.7071, accuracy: 1e-3)
     }
 
+    // MARK: Hub sums
+
+    private func sumOf(_ vs: [[Float]]) -> [Double] { (0..<8).map { i in vs.reduce(0) { $0 + Double($1[i]) } } }
+
+    func testTheRunningHubSumEqualsARecomputationAfterWritesDeletesAndErase() async throws {
+        let vs = [unit(0), unit(1, tilt: 0.3), unit(2), unit(0, tilt: 0.5)]
+        let s = try await store(vs.enumerated().map { (.user, "turn number \($0.offset)", $0.element) })
+        var hub = try await s.hubSum(model: "fake", dim: 8)
+        XCTAssertEqual(hub.count, 4)
+        for (a, b) in zip(hub.sum, sumOf(vs)) { XCTAssertEqual(a, b, accuracy: 1e-6) }
+        // a replaced vector takes its old one out first
+        let moved = unit(3)
+        try await s.putVector(kind: "turn", ref: "1", model: "fake", vector: moved, ts: base, seq: 1)
+        hub = try await s.hubSum(model: "fake", dim: 8)
+        for (a, b) in zip(hub.sum, sumOf([moved] + Array(vs.dropFirst()))) { XCTAssertEqual(a, b, accuracy: 1e-6) }
+        XCTAssertEqual(hub.count, 4)
+        try await s.deleteVector(seq: 2, model: "fake")
+        hub = try await s.hubSum(model: "fake", dim: 8)
+        XCTAssertEqual(hub.count, 3)
+        for (a, b) in zip(hub.sum, sumOf([moved, vs[2], vs[3]])) { XCTAssertEqual(a, b, accuracy: 1e-6) }
+        let rebuilt = try await s.rebuildHub(model: "fake", dim: 8)
+        for (a, b) in zip(rebuilt.sum, hub.sum) { XCTAssertEqual(a, b, accuracy: 1e-6) }
+        // a sum that no longer matches the stored vectors is rebuilt when read
+        try await s.run("INSERT OR REPLACE INTO meta(key, value) VALUES('hub.fake', '99:AAAA')")
+        await s.dropHubCache()
+        let healed = try await s.hubSum(model: "fake", dim: 8)
+        XCTAssertEqual(healed.count, 3)
+        // another embedding model starts from its own vectors
+        let other = try await s.hubSum(model: "other-model", dim: 8)
+        XCTAssertEqual(other.count, 0)
+        try await s.erase()
+        let empty = try await s.hubSum(model: "fake", dim: 8)
+        XCTAssertEqual(empty.count, 0)
+        XCTAssertEqual(empty.sum, [Double](repeating: 0, count: 8))
+    }
+
+    func testARolledBackWriteLeavesNoTraceInTheRunningSum() async throws {
+        let s = try await store([(.user, "first turn here", unit(0)), (.assistant, "second turn here", unit(1))])
+        let before = try await s.hubSum(model: "fake", dim: 8)
+        struct Boom: Error {}
+        let (a5, a6, at) = (unit(5), unit(6), base)
+        do {
+            try await s.transaction { st in
+                try st.putVector(kind: "turn", ref: "1", model: "fake", vector: a5, ts: at, seq: 1)   // a replaced vector
+                try st.putVector(kind: "turn", ref: "9", model: "fake", vector: a6, ts: at, seq: 9)
+                throw Boom()
+            }
+            XCTFail("the transaction should have thrown")
+        } catch is Boom {}
+        let after = try await s.hubSum(model: "fake", dim: 8)
+        XCTAssertEqual(after.count, before.count)
+        for (a, b) in zip(after.sum, before.sum) { XCTAssertEqual(a, b, accuracy: 1e-9) }
+        let again = try await s.rebuildHub(model: "fake", dim: 8)
+        for (a, b) in zip(again.sum, after.sum) { XCTAssertEqual(a, b, accuracy: 1e-6) }
+    }
+
+    func testARowsHubMeanIsItsMeanCosineToTheOtherRowsAndExcludesTheRowItself() async throws {
+        let vs = [unit(0), unit(0, tilt: 0.6), unit(4), unit(5, tilt: 0.2)]
+        let s = try await store(vs.enumerated().map { (.user, "turn number \($0.offset)", $0.element) })
+        let hub = try await s.hubSum(model: "fake", dim: 8)
+        let scan = try await s.vectorCandidates(model: "fake", query: unit(0), from: nil, to: nil, excluding: [], hub: hub)
+        for c in scan.ranked {
+            let me = vs[Int(c.seq) - 1]
+            let others = vs.enumerated().filter { $0.offset != Int(c.seq) - 1 }.map { zip(me, $0.element).reduce(Float(0)) { $0 + $1.0 * $1.1 } }
+            XCTAssertEqual(c.hub, Double(others.reduce(0, +)) / Double(others.count), accuracy: 1e-5, "row \(c.seq)")
+        }
+    }
+
     // MARK: Vectors
 
     func testVectorBlobRoundTripAndScanAgainstAReference() async throws {
@@ -215,25 +309,25 @@ final class TimelineSearchTests: XCTestCase {
         var q = (0..<dims).map { _ in Float.random(in: -1...1, using: &rng) }
         MemoryEmbedder.normalize(&q)
         let reference = all.enumerated().map { (seq: Int64($0.offset + 1), cos: zip($0.element, q).reduce(Float(0)) { $0 + $1.0 * $1.1 }) }
-            .sorted { $0.cos > $1.cos }.prefix(30)
-        let scan = try await s.vectorCandidates(model: "m", query: q, from: nil, to: nil, excluding: [], limit: 30)
+            .sorted { $0.cos > $1.cos }
+        let scan = try await s.vectorCandidates(model: "m", query: q, from: nil, to: nil, excluding: [])
         XCTAssertEqual(scan.scanned, n)
-        XCTAssertEqual(scan.top.map(\.seq), reference.map(\.seq))
-        for (a, b) in zip(scan.top, reference) { XCTAssertEqual(Float(a.score), b.cos, accuracy: 1e-4) }
-        let wrongSize = try await s.vectorCandidates(model: "m", query: Array(q.prefix(8)), from: nil, to: nil, excluding: [], limit: 30)
-        XCTAssertTrue(wrongSize.top.isEmpty, "a query of another size matches nothing")
+        XCTAssertEqual(scan.ranked.count, n, "every scored vector is ranked")
+        XCTAssertEqual(scan.ranked.map(\.seq), reference.map(\.seq))
+        for (a, b) in zip(scan.ranked, reference) { XCTAssertEqual(Float(a.score), b.cos, accuracy: 1e-4) }
+        let wrongSize = try await s.vectorCandidates(model: "m", query: Array(q.prefix(8)), from: nil, to: nil, excluding: [])
+        XCTAssertTrue(wrongSize.ranked.isEmpty, "a query of another size matches nothing")
     }
 
-    func testOnlyTurnsOfThreeWordsOrMoreWaitForAVector() async throws {
-        let s = try await store([(.user, "Okay.", nil), (.assistant, "Sure thing", nil), (.user, "Tell me a story", nil), (.assistant, "Once upon a time there was a fox.", nil), (.reset, "", nil)])
+    func testEveryTurnWithTextWaitsForAVectorAndOneWordIsEnough() async throws {
+        let s = try await store([(.user, "Okay.", nil), (.assistant, "Sure thing", nil), (.user, "Tell me a story", nil), (.assistant, "Once upon a time there was a fox.", nil), (.user, "  \n ", nil), (.reset, "", nil)])
         let waiting = try await s.turnsWithoutVector(model: "fake", afterSeq: 0, limit: 10)
-        XCTAssertEqual(waiting.map(\.seq), [3, 4])
+        XCTAssertEqual(waiting.map(\.seq), [1, 2, 3, 4], "no minimum of words; a turn with no text has nothing to embed")
         var backlog = await s.vectorBacklog(model: "fake")
-        XCTAssertEqual(backlog, 2)
-        try await s.putVector(kind: "turn", ref: "3", model: "fake", vector: unit(0), ts: base, seq: 3)
+        XCTAssertEqual(backlog, 4)
+        try await s.putVector(kind: "turn", ref: "1", model: "fake", vector: unit(0), ts: base, seq: 1)
         backlog = await s.vectorBacklog(model: "fake")
-        XCTAssertEqual(backlog, 1)
-        XCTAssertEqual(EmbeddingJob.wordCount("  two   words "), 2)
+        XCTAssertEqual(backlog, 3)
     }
 
     func testAStoredTextGivesWayOnlyWhileAJobRunIsStoppedOrAQueryWaits() {
@@ -261,14 +355,6 @@ final class TimelineSearchTests: XCTestCase {
         abort.queryArrived()
         abort.queryRequested()
         XCTAssertTrue(abort.queryWaiting, "an arrival that was never requested is not counted")
-    }
-
-    func testTheBacklogCountsWordsTheWayTheJobDoes() async throws {
-        let s = try await store([(.user, "three\twords\nhere", nil), (.user, "two     words", nil), (.user, " one ", nil)])
-        let waiting = try await s.turnsWithoutVector(model: "fake", afterSeq: 0, limit: 10)
-        XCTAssertEqual(waiting.map(\.seq), [1])
-        let backlog = await s.vectorBacklog(model: "fake")
-        XCTAssertEqual(backlog, 1)
     }
 
     func testAVectorIsNotWrittenForATurnThatWasErased() async throws {
