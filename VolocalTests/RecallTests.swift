@@ -387,6 +387,50 @@ final class RecallTests: XCTestCase {
 
     // MARK: Carrier
 
+    func testARecalledMessageCarriesTheCountOfItsPromptTextAndIsCountedOnce() async throws {
+        let q = "When does my sibling get married?"
+        let (p, r, u, _) = try await pipeline(embedder: FakeEmbedder(vectors: [q: unit(0, tilt: 0.2)]))
+        p.debugTokenCounter = ({ $0.split(separator: " ").count }, "test-tokenizer")
+        try await say(p, q)
+        let message = try XCTUnwrap(p.conversationHistory.first { $0.role == .user })
+        XCTAssertNotNil(message.recall, "the turn recalled")
+        XCTAssertNil(message.tokens, "the count made at acceptance is of the words alone: it is not what the model reads")
+        XCTAssertNil(p.conversationHistory.chatMessages[0].tokens)
+        // The provider counts the prompt text once and hands the count back (what the local provider does for a message without one).
+        let prompt = message.promptText
+        XCTAssertEqual(prompt, message.recall! + "\n" + q)
+        p.llmManager.local.onTokensCounted?([(id: message.id, tokens: 123, content: prompt)], "test-tokenizer")
+        let carried = p.conversationHistory.chatMessages[0]
+        XCTAssertEqual(carried.tokens, 123, "the count of the prompt text, which the next turn's provider takes as it is")
+        XCTAssertEqual(carried.tokenizer, "test-tokenizer")
+        var counted = 0
+        let counts = await ContextBudget.messageTokens(p.conversationHistory.chatMessages, tokenizer: "test-tokenizer", imageTokens: { _ in 0 }, count: { _ in counted += 1; return 1 })
+        XCTAssertEqual(counts[0], 123)
+        XCTAssertEqual(counted, 0, "no message is counted again: the recalled one and the reply carry theirs")
+        // A restore does not bring back the words-only count for a recalled message.
+        await r.flush()
+        let again = VoicePipeline()
+        again.debugTokenCounter = ({ $0.split(separator: " ").count }, "test-tokenizer")
+        await again.attachTimeline(TimelineRecorder(store: TimelineStore(url: u)))
+        let restored = try XCTUnwrap(again.conversationHistory.first { $0.role == .user })
+        XCTAssertNotNil(restored.recall)
+        XCTAssertNil(restored.tokens)
+    }
+
+    func testAnUtteranceMergedIntoARecalledMessageDoesNotCarryTheCountOfTheWordsAlone() async throws {
+        let (p, _, _, _) = try await pipeline()
+        p.debugTokenCounter = ({ $0.split(separator: " ").count }, "test-tokenizer")
+        p.conversationHistory.appendUserMessage("first words")
+        p.conversationHistory[0].recall = "[block]"
+        // The next utterance merges into the dangling recalled message (the interrupted turn left it without a reply).
+        p.conversationHistory.appendUserMessage("and more")
+        p.debugCountLastMessage()
+        XCTAssertEqual(p.conversationHistory.count, 1)
+        XCTAssertNotNil(p.conversationHistory[0].recall)
+        XCTAssertNil(p.conversationHistory[0].tokens, "the words alone are not what the model reads")
+        XCTAssertNil(p.conversationHistory.chatMessages[0].tokens)
+    }
+
     func testTheBlockIsInThePromptFormOnly() {
         var history: [ConversationMessage] = []
         history.appendUserMessage("When is it?")
