@@ -1,8 +1,8 @@
 {
   "cmd" : "set_setting",
-  "endMs" : 529281356.64249998,
-  "id" : "c17982221017636",
-  "launch" : "20261225-110511-a1e8",
+  "endMs" : 536950709.10908306,
+  "id" : "c179822977012889",
+  "launch" : "20261225-131331-64d6",
   "ok" : true,
   "result" : {
     "activeModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
@@ -21,7 +21,7 @@
     },
     "camera" : {
       "intervalMs" : 1000,
-      "mode" : "onRequest",
+      "mode" : "off",
       "position" : "front"
     },
     "catalogRefresh" : false,
@@ -30,18 +30,22 @@
         "cacheTypeK" : "f16",
         "cacheTypeV" : "f16",
         "flashAttn" : "auto",
+        "kvUnified" : false,
         "nBatch" : 512,
         "nCtx" : 1024,
         "nGpuLayers" : 99,
+        "nSeqMax" : 1,
         "useMmap" : true
       },
       "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : {
         "cacheTypeK" : "f16",
         "cacheTypeV" : "f16",
         "flashAttn" : "auto",
+        "kvUnified" : false,
         "nBatch" : 512,
         "nCtx" : 0,
         "nGpuLayers" : 99,
+        "nSeqMax" : 1,
         "useMmap" : true
       }
     },
@@ -95,7 +99,7 @@
     "loadedVersion" : 4,
     "loadingOverride" : null,
     "memory" : {
-      "autoRecall" : true
+      "autoRecall" : false
     },
     "migratedFrom" : null,
     "recoveredFromCorruption" : false,
@@ -114,5 +118,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 529281349.52625
+  "startMs" : 536950705.28570795
 }

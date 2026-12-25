@@ -32,7 +32,9 @@ $D ensure >/dev/null 2>&1
 $D cmd wait_ready '{"timeout":240}' 260 >/dev/null 2>&1
 $D cmd get_settings > "$EV/settings0.json" 2>&1
 MODE0="$(python3 -I -c "import json;d=json.load(open('$EV/settings0.json'));print(d.get('result',d)['llm']['mode'])")" || { echo "FAIL cannot read llm.mode"; exit 1; }
+CAM0="$(python3 -I -c "import json;d=json.load(open('$EV/settings0.json'));print(d.get('result',d)['camera']['mode'])")" || { echo "FAIL cannot read camera.mode"; exit 1; }
 restore() {
+  $D cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAM0\"}" >/dev/null 2>&1
   $D cmd ckpt_hold '{"mb":0}' >/dev/null 2>&1
   $D cmd reset_chat >/dev/null 2>&1
   $D cmd mic_isolate '{"on":false}' >/dev/null 2>&1
@@ -46,6 +48,8 @@ for i in 0 1 2 3 4; do
     --source "$(scripts/make-utterance.sh "${Q[$i]}" --gap-ms 300 --rate 170 --out build/utterances/ckpt-q$i.aiff)" --destination Documents/ckpt-q$i.aiff --quiet >/dev/null 2>&1 \
     || { echo "FAIL copy recording $i"; exit 1; }
 done
+# The projector must be resident (the camera on request, the default: another check may have left it off); put back on every path out.
+$D cmd set_setting '{"key":"camera.mode","value":"onRequest"}' >/dev/null
 $D cmd set_setting '{"key":"llm.mode","value":"localOnly"}' >/dev/null
 $D cmd mic_isolate '{"on":true}' >/dev/null
 # The model is loaded again so the projector is resident (a shed leaves it dropped until a vision turn needs it) and every run starts from the same state.

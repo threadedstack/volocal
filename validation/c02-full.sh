@@ -11,7 +11,7 @@
 # covers: Volocal/LLM/ContextBudget.swift Volocal/LLM/LlamaContext.swift Volocal/LLM/LlamaContext+Jobs.swift Volocal/LLM/BackgroundWork.swift Volocal/LLM/LocalLlamaProvider.swift
 # covers: Volocal/LLM/ContextProbe.swift Volocal/LLM/ContextInitParams.swift Volocal/LLM/ContextSizing.swift Volocal/Pipeline/IdleWork.swift Volocal/Pipeline/VoicePipeline.swift
 # covers: Volocal/Debug/HarnessCommandsBackground.swift Volocal/Debug/HarnessCommandsContext.swift Volocal/Resources/context-calibration.json
-# covers: scripts/c01-model.py scripts/c01-lib.sh scripts/c02-model.py scripts/make-utterance.sh
+# covers: scripts/c01-install-check.sh scripts/c01-model.py scripts/c01-lib.sh scripts/c02-model.py scripts/make-utterance.sh
 # serial-audio
 # Needs the device lock (VOLOCAL_LOCK_OWNER). Evidence -> docs/ai/evidence/C02/<key>-full-*.json.
 set -uo pipefail
@@ -42,13 +42,9 @@ import json,sys
 m=json.load(open("Volocal/Resources/context-calibration.json"))["models"].get(sys.argv[1],{})
 sys.exit(0 if m.get("mechanism") in (1,2,3) else 1)
 PY
-# The build is installed once per batch by c01@0-install (this lane's fingerprint and the .app's identity are recorded there): this check fails
-# unless the phone still runs that build.
-phone_identity() { $D cmd build_identity 2>/dev/null | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(d.get('result',d)['sha256'])" 2>/dev/null; }
-$D ensure >/dev/null 2>&1
-PHONE="$(phone_identity)"
-read -r WANT WANTFP < "$ROOT/build/c01-installed.identity" 2>/dev/null || WANT=""
-[ -n "$WANT" ] && [ "$PHONE" = "$WANT" ] && [ "$(scripts/review.sh fingerprint)" = "$WANTFP" ] || { echo "FAIL the phone does not run this lane's current build: run c01@0-install first"; exit 1; }
+# The build and its bundled C01 calibration are installed by c01@0-install; this check fails unless the phone still runs that build and the calibration in the tree is the one bundled in it ("reinstall").
+. scripts/c01-install-check.sh
+c01_require_install calibration
 $D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
 c01_require_installed
 if [ $PART = step ]; then
