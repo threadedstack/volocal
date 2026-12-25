@@ -63,7 +63,7 @@ final class RollupTests: XCTestCase {
         XCTAssertEqual(early.count, 1)
         XCTAssertTrue(early[0].early)
         XCTAssertEqual(early[0].notes.map(\.firstSeq), [1, 3, 5], "the note that reaches the verbatim rows waits: the rest of the day gets its own summary later")
-        XCTAssertTrue(due(Array(notes.prefix(1)), now: now, verbatim: 7).isEmpty, "one note makes no room")
+        XCTAssertEqual(due(Array(notes.prefix(1)), now: now, verbatim: 7).count, 1, "the plan folds the oldest notes of the day, however many")
         // The rest, later: the first summary stands and the remaining note is the next summary of the day.
         let later = due(notes + [summary(.day, 1, 6)], now: at(day: 6), verbatim: nil)
         XCTAssertEqual(later.first?.notes.map(\.firstSeq), [7])
@@ -320,14 +320,27 @@ final class RollupTests: XCTestCase {
         XCTAssertEqual(j.failures, 1)
     }
 
-    func testNothingIsWrittenForAWriterWhoseCIsNotKnownAndOtherDuesStillRun() async throws {
+    func testAWriterWhoseCIsNotKnownStartsAtTheSmallestUnitOneNoteAndNoRawTurns() async throws {
         let s = try await store(days: 2)
         let w = Writer()
         let j = job(s, [w], c: nil, now: at(day: 1, hour: 12))
-        let has = await j.hasWork()
-        XCTAssertFalse(has)
         _ = await j.run(stop: IdleStop())
-        XCTAssertTrue(w.requests.isEmpty)
+        let r = try XCTUnwrap(w.requests.first)
+        XCTAssertFalse(r.user.contains("User:"))
+        XCTAssertEqual(r.user.components(separatedBy: "\n").count, 2, "one note")
+        XCTAssertEqual(CompactionJob.request(source: "S", sourceTokens: 3), NoteRequest(system: CompactionJob.systemPrompt, user: "Conversation:\nS", maxTokens: 3))
+    }
+
+    func testTheFallbackWriterTakesTheSourceSizedForTheFirstWriterAsTheNoteJobDoes() async throws {
+        let s = try await store(days: 2, route: "remote")
+        let remote = Writer(route: "remote", model: "remote:big") { _ in .failed("down") }
+        let local = Writer(route: "local")
+        let j = RollupJob(store: s, writers: { _ in [remote, local] }, limit: { w in w.route == "remote" ? 10_000 : 5 }, count: { [self] in tokens($0) },
+                          now: { [self] in at(day: 1, hour: 12) }, calendar: { [self] in utc }, period: { .twoWeeks })
+        _ = await j.run(stop: IdleStop())
+        XCTAssertEqual(remote.requests.first, local.requests.first, "one request, the same bytes, whoever takes it")
+        let e = try await s.entries().filter { $0.level == .day }
+        XCTAssertEqual(e.count, 1)
     }
 
     func testNothingStartsWhileACompactionStepHoldsTheSecondPlace() async throws {

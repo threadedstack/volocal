@@ -143,8 +143,7 @@ final class NoteJob: IdleJob {
             let ws = writers(route)
             guard let first = ws.first else { return worked }
             var size = await size(for: first)
-            let request = NoteRequest(system: CompactionJob.systemPrompt, user: CompactionJob.userMessage(source: plan.source),
-                                      maxTokens: CompactionJob.maxOutputTokens(sourceTokens: plan.sourceTokens))
+            let request = CompactionJob.request(source: plan.source, sourceTokens: plan.sourceTokens)
             let t0 = IdleWork.clock()
             let attempt = await NoteWriting.attempt(ws, request, stop: stop)
             failures += attempt.failures

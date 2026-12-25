@@ -88,8 +88,12 @@ final class RollupJob: IdleJob {
         // The model that answered the span writes its summary (4.3): the route of its last reply.
         let route = (try? await store.replyRoute(atOrBefore: d.lastSeq)) ?? nil
         let ws = writers(route)
-        guard let probe = ws.first, let c = await limit(probe), c > 0 else { return nil }
-        if let raw = await rawSource(d, limit: c) {
+        // The writer is sized as the note job sizes it (`c` of the first writer); a model whose `c` is not known yet starts at the smallest unit (4.3):
+        // no raw turns, one note.
+        guard let probe = ws.first else { return nil }
+        let known = await limit(probe)
+        let c = known ?? 0
+        if known != nil, let raw = await rawSource(d, limit: c) {
             return Plan(due: d, notes: d.notes, raw: true, source: raw.source, sourceTokens: raw.tokens, limit: c, writers: ws)
         }
         let part = RollupPlanner.firstPart(of: d.notes, limit: c, tokens: count)
@@ -103,13 +107,14 @@ final class RollupJob: IdleJob {
         var rows: [TimelineTurn] = []
         var from = d.firstSeq
         while from <= d.lastSeq {
-            guard let page = try? await store.turns(fromSeq: from, limit: 200), !page.isEmpty else { break }
+            // Every row that is not a marker is at least one token, so `limit` rows are enough to know the source is over `limit`.
+            guard let page = try? await store.turns(fromSeq: from, limit: max(1, limit)), !page.isEmpty else { break }
             rows += page.filter { $0.seq <= d.lastSeq }
             from = (page.last?.seq ?? d.lastSeq) + 1
             let source = CompactionJob.source(of: CompactionJob.exchanges(rows: rows, lastFinal: true).flatMap { $0 })
             let tokens = count(source)
             if tokens > limit { return nil }
-            if from > d.lastSeq || page.count < 200 { return (source, tokens) }
+            if from > d.lastSeq || page.count < max(1, limit) { return (source, tokens) }
         }
         let source = CompactionJob.source(of: CompactionJob.exchanges(rows: rows, lastFinal: true).flatMap { $0 })
         let tokens = count(source)
@@ -131,8 +136,7 @@ final class RollupJob: IdleJob {
             }
             guard let p = next else { return worked }
             tried.insert(p.due.key)
-            let request = NoteRequest(system: CompactionJob.systemPrompt, user: CompactionJob.userMessage(source: p.source),
-                                      maxTokens: CompactionJob.maxOutputTokens(sourceTokens: p.sourceTokens))
+            let request = CompactionJob.request(source: p.source, sourceTokens: p.sourceTokens)
             let t0 = IdleWork.clock()
             let attempt = await NoteWriting.attempt(p.writers, request, stop: stop)
             failures += attempt.failures

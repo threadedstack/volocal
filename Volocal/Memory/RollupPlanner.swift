@@ -83,12 +83,11 @@ enum RollupPlanner {
         }
         out.sort { ($0.end, $0.level.rawValue, $0.firstSeq) < ($1.end, $1.level.rawValue, $1.firstSeq) }
 
-        // The current day, early: its oldest notes that end before the first verbatim exchange, when the block is being cut. One summary of a single
-        // note makes no room, so two notes are the least.
+        // The current day, early: its oldest notes that end before the first verbatim exchange, when the block is being cut.
         if let verbatimSeq {
             let today = calendar.startOfDay(for: now)
             let list = notes.filter { !under(days, $0) && calendar.startOfDay(for: $0.startTs) == today && $0.lastSeq < verbatimSeq }
-            if list.count >= 2 { out.append(RollupDue(level: .day, notes: list, early: true, end: now)) }
+            if !list.isEmpty { out.append(RollupDue(level: .day, notes: list, early: true, end: now)) }
         }
         return out
     }

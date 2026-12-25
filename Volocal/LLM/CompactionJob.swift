@@ -49,6 +49,12 @@ enum CompactionJob {
     /// The user message of a job: the lead, then the source.
     static func userMessage(source: String) -> String { sourceLead + "\n" + source }
 
+    /// The request of a job over `source` (the note job and the roll-up jobs share it): the fixed system prompt, the user message of the source, and the
+    /// output bound.
+    static func request(source: String, sourceTokens: Int) -> NoteRequest {
+        NoteRequest(system: systemPrompt, user: userMessage(source: source), maxTokens: maxOutputTokens(sourceTokens: sourceTokens))
+    }
+
     // MARK: Exchanges and chunks
 
     /// A whole exchange: the user's utterance(s), whatever the model did for them (tool steps) and its reply.
