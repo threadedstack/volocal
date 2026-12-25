@@ -107,8 +107,8 @@ def r(n): d=json.load(open(f"{ev}/{n}.json")); return d.get("result",d)
 ft=[r(f"t-n{i}")["firstTokenMs"] for i in range(3)]; fa=[r(f"t-a{i}")["firstAudioMs"] for i in range(3)]
 med=lambda v: sorted(v)[1]
 res={"_commit":commit,"build":"pre-C03","median":med(ft),"spread":max(ft)-min(ft),"audioMedian":med(fa),"audioSpread":max(fa)-min(fa),"firstTokenMs":ft,"firstAudioMs":fa,
-     "boundedRead":{"firstTokenMs":r("t-b")["firstTokenMs"],"firstAudioMs":r("t-ba")["firstAudioMs"],"promptTokens":r("t-b")["prefix"]["total"]},
-     "lostSequence":{"firstTokenMs":r("t-l")["firstTokenMs"],"firstAudioMs":r("t-la")["firstAudioMs"],"promptTokens":r("t-l")["prefix"]["total"]}}
+     "boundedRead":{"firstTokenMs":r("t-b")["firstTokenMs"],"firstAudioMs":r("t-ba")["firstAudioMs"],"promptTokens":r("t-b").get("prefix",{}).get("total")},
+     "lostSequence":{"firstTokenMs":r("t-l")["firstTokenMs"],"firstAudioMs":r("t-la")["firstAudioMs"],"promptTokens":r("t-l").get("prefix",{}).get("total")}}
 json.dump(res,open(out,"w"),indent=1,sort_keys=True); print(res)
 PY
 }
