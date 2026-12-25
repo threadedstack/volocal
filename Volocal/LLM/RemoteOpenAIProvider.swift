@@ -128,8 +128,10 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     }
 
     /// The JSON body of one chat request. llama.cpp-only fields go out only for `serverType == .llamaCpp`.
+    /// `callsAllowed` false: the pass after the last tool round. The tools stay in the prompt and the reply is the spoken one: a
+    /// llama.cpp server gets the call opener's token banned (`openerToken`, as the local sampler bans it), any other `tool_choice: none`.
     nonisolated static func requestBody(messages: [ChatMessage], params: SamplingParams, config: RemoteServerConfig, thinkingOff: Bool,
-                            tools: [ToolValue] = []) -> [String: Any] {
+                            tools: [ToolValue] = [], callsAllowed: Bool = true, openerToken: Int? = nil) -> [String: Any] {
         let p = params.clamped()
         var body: [String: Any] = [
             "model": config.modelName,
@@ -142,6 +144,10 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
         if !tools.isEmpty {
             body["tools"] = tools.map { OpenAIToolFormat.foundation($0) }
             body["parallel_tool_calls"] = true
+            if !callsAllowed {
+                if config.serverType != .llamaCpp { body["tool_choice"] = "none" }
+                else if let openerToken { body["logit_bias"] = [[openerToken, false] as [Any]] }
+            }
         }
         if !p.stop.isEmpty { body["stop"] = p.stop }
         if p.seed >= 0 { body["seed"] = p.seed }
@@ -193,6 +199,65 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     /// call, but the prompt still holds the tools): sent when a request offers none.
     var promptTools: [ToolSpec] = []
 
+    // MARK: The call opener's token (llama.cpp)
+
+    /// A llama.cpp server's own endpoints (`/props`, `/tokenize`) sit beside `/v1`, not under it.
+    nonisolated static func serverRoot(base: String) -> String? {
+        guard var s = normalizeBase(base) else { return nil }
+        if s.hasSuffix("/v1") { s.removeLast(3) }
+        return s
+    }
+
+    /// The one token that opens a tool call in the server model's own format: its template (`/props`) names the format as a
+    /// local model's does (`ToolFormatResolver`), its tokenizer (`/tokenize`) gives the opener. nil when the template names no
+    /// format or the opener is not one token (banning the first token of a longer one would block ordinary text).
+    nonisolated static func openerToken(config cfg: RemoteServerConfig, timeout: TimeInterval) async throws -> Int? {
+        guard let root = serverRoot(base: cfg.baseURL), let props = URL(string: root + "/props"), let tokenize = URL(string: root + "/tokenize") else {
+            throw RemoteError.badURL(cfg.baseURL)
+        }
+        let sc = URLSessionConfiguration.ephemeral
+        sc.waitsForConnectivity = false
+        sc.timeoutIntervalForRequest = timeout
+        let session = URLSession(configuration: sc)
+        defer { session.finishTasksAndInvalidate() }
+        func answer(_ request: URLRequest) async throws -> [String: Any] {
+            var req = request
+            if !cfg.apiKey.isEmpty { req.setValue("Bearer \(cfg.apiKey)", forHTTPHeaderField: "Authorization") }
+            let (data, resp) = try await session.data(for: req)
+            let status = (resp as? HTTPURLResponse)?.statusCode ?? 0
+            guard status == 200, let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                throw RemoteError.http(status: status, detail: req.url?.path ?? "")
+            }
+            return object
+        }
+        let template = try await answer(URLRequest(url: props))["chat_template"] as? String
+        let choice = ToolFormatResolver.choose(templateText: template, arch: nil)
+        guard choice.source == "template", let format = ToolFormatResolver.format(id: choice.id, templateText: template, conversationStart: Date()) else { return nil }
+        var req = URLRequest(url: tokenize)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try JSONSerialization.data(withJSONObject: ["content": format.callOpener, "parse_special": true])
+        let tokens = try await answer(req)["tokens"] as? [Int] ?? []
+        return tokens.count == 1 ? tokens[0] : nil
+    }
+
+    /// The servers already asked, by base URL and model. A lookup that failed is not kept: the next such pass asks again.
+    private var openerTokens: [String: Int?] = [:]
+
+    private func openerToken(_ cfg: RemoteServerConfig, timeout: TimeInterval) async -> Int? {
+        let key = cfg.baseURL + "|" + cfg.modelName
+        if let known = openerTokens[key] { return known }
+        do {
+            let token = try await Self.openerToken(config: cfg, timeout: timeout)
+            openerTokens.updateValue(token, forKey: key)
+            logger.info("[llm.remote] call opener token=\(token.map(String.init) ?? "none")")
+            return token
+        } catch {
+            logger.warning("[llm.remote] call opener lookup failed: \(error.localizedDescription)")
+            return nil
+        }
+    }
+
     // MARK: Streaming
 
     /// Idle timeout per packet (seconds); tests shorten it.
@@ -232,7 +297,12 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
             let task = Task.detached { [weak self] in
                 // The JPEGs, base64 and JSON of the images are made here, off the main actor: the router's first-content budget is
                 // already running, and a body built on a busy main actor used up part of it.
-                let body = Self.requestBody(messages: wired, params: params, config: cfg, thinkingOff: thinkingOffNow, tools: toolValues)
+                // No round left (the caller offers no tools, the prompt still shows them): the model may not open another call.
+                let callsAllowed = !tools.isEmpty
+                var openerToken: Int?
+                if !callsAllowed, !toolValues.isEmpty, cfg.serverType == .llamaCpp { openerToken = await self?.openerToken(cfg, timeout: timeout) }
+                let body = Self.requestBody(messages: wired, params: params, config: cfg, thinkingOff: thinkingOffNow, tools: toolValues,
+                                            callsAllowed: callsAllowed, openerToken: openerToken)
                 guard let data = Self.encode(body, tools: toolValues) else {
                     await MainActor.run {
                         guard let self, self.seq == mySeq else { return }

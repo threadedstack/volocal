@@ -476,7 +476,46 @@ final class RemoteToolTests: XCTestCase {
 
     // MARK: Live against the Mac server (llama-server --jinja, Qwen3.5 2B)
 
+    func testPassAfterTheLastRoundMayNotCall() throws {
+        var cfg = RemoteServerConfig(); cfg.baseURL = "http://x:1/v1"; cfg.modelName = "m"; cfg.serverType = .llamaCpp
+        let tools = OpenAIToolFormat().templateTools([Self.echoSpec])
+        func body(_ allowed: Bool, token: Int? = nil) -> [String: Any] {
+            RemoteOpenAIProvider.requestBody(messages: history, params: params(), config: cfg, thinkingOff: true, tools: tools, callsAllowed: allowed, openerToken: token)
+        }
+        let offered = body(true, token: 9)
+        XCTAssertNil(offered["logit_bias"]); XCTAssertNil(offered["tool_choice"])
+        let last = body(false, token: 9)
+        XCTAssertEqual((last["tools"] as? [[String: Any]])?.count, 1, "the prompt still shows the tools")
+        XCTAssertNil(last["tool_choice"], "llama.cpp still writes a call as text under `none`")
+        let sent = String(decoding: try XCTUnwrap(RemoteOpenAIProvider.encode(last, tools: tools)), as: UTF8.self)
+        XCTAssertTrue(sent.contains(#""logit_bias":[[9,false]]"#), "the opener's token can never be sampled: \(sent.prefix(300))")
+        XCTAssertNil(body(false)["logit_bias"], "an opener that is not one token is not banned")
+        cfg.serverType = .openAI
+        let strict = body(false, token: 9)
+        XCTAssertEqual(strict["tool_choice"] as? String, "none"); XCTAssertNil(strict["logit_bias"])
+        XCTAssertEqual(RemoteOpenAIProvider.serverRoot(base: "http://x:1"), "http://x:1")
+        XCTAssertEqual(RemoteOpenAIProvider.serverRoot(base: "http://x:1/v1/"), "http://x:1")
+    }
+
     private var live: RemoteOpenAIProvider { provider(base: "\(Self.host):8091/v1") }
+
+    /// After the last round the Mac server's model answers in words, however plainly it is asked to call: the request bans the
+    /// one token its own tokenizer gives for the call opener.
+    func testLiveNoCallAfterTheLastRound() async throws {
+        var cfg = RemoteServerConfig(); cfg.baseURL = "\(Self.host):8091/v1"; cfg.modelName = "local"; cfg.serverType = .llamaCpp
+        let found = try await RemoteOpenAIProvider.openerToken(config: cfg, timeout: 10)
+        let token = try XCTUnwrap(found, "Qwen3.5 opens a call with one token")
+        let p = live
+        p.promptTools = [Self.lookSpec]
+        for ask in ["Use the look tool now.", "Look again, right now.", "Call look and tell me what is in front of you."] {
+            let r = try await steps(p, [ChatMessage(role: .user, content: ask)], tools: [], max: 60)
+            print("[V06] no round left ask=\(ask.debugDescription) text=\(r.text.debugDescription) calls=\(r.calls.count)")
+            XCTAssertTrue(r.calls.isEmpty, "no call: \(r.calls)")
+            XCTAssertFalse(r.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "a spoken reply")
+            let sent = String(decoding: try XCTUnwrap(p.debugLastRequestBody), as: UTF8.self)
+            XCTAssertTrue(sent.contains(#""logit_bias":[[\#(token),false]]"#) && sent.contains(#""name":"look""#), "the ban and the tools are both sent")
+        }
+    }
 
     /// Values come back exactly: a string with spaces and punctuation, an int and a multi-line body with brackets; then
     /// the result goes back in history and the model answers in words.

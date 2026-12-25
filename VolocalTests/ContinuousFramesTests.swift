@@ -318,9 +318,10 @@ final class ContinuousFramesTests: XCTestCase {
         XCTAssertEqual(cf.lastPinMode, .same)
     }
 
-    func testRebuildKeepsTheFramesThatDecodeWithinOneFrameInterval() async {
-        // Frames every second; `stepSeconds`: what each one-frame step takes. The frames kept by the rebuild at t = 111.
-        func kept(stepSeconds: Double) async -> (kept: [UUID]?, recent: [UUID]) {
+    func testRebuildKeepsTheFramesThatDecodeBeforeASecondFrameArrives() async {
+        // Frames every second; `stepSeconds`: what each one-frame step takes; `age`: how long ago the next frame was captured
+        // when the rebuild starts at t = 111. Returns the frames the rebuild keeps, and the three of the window's newer half.
+        func kept(stepSeconds: Double, age: Double) async -> (kept: [UUID]?, recent: [UUID]) {
             var t = 100.0
             let enc = FakeEncoder(); let cf = make(enc); cf.clock = { t }
             cf.activateForTests(intervalMs: 1000)
@@ -333,13 +334,15 @@ final class ContinuousFramesTests: XCTestCase {
                 cf.commitRoll(f, key: 1); ids.append(f.id)
             }
             t = 111
-            _ = await capture(cf, enc, now: t)
+            _ = await capture(cf, enc, now: t, age: age)
             return (cf.nextRoll(key: 1)?.rolled.map(\.id), Array(ids.dropFirst()))
         }
-        let slow = await kept(stepSeconds: 0.4)              // 2 frames decode in a second: one kept, and the next
-        XCTAssertEqual(slow.kept, [slow.recent[2]], "a longer rebuild would still be decoding when a second frame arrives")
-        let fast = await kept(stepSeconds: 0.2)              // 5 frames decode in a second: all 3 of the newer half
+        let slow = await kept(stepSeconds: 0.8, age: 0)      // 2 s until the second arrival: two frames decode, one kept and the next
+        XCTAssertEqual(slow.kept, [slow.recent[2]], "a longer rebuild would still be decoding when the second frame arrives")
+        let fast = await kept(stepSeconds: 0.3, age: 0)      // six frames decode in 2 s: all 3 of the newer half
         XCTAssertEqual(fast.kept, fast.recent)
+        let late = await kept(stepSeconds: 0.3, age: 1.3)    // the next frame waited 1.3 s for the encoder: 0.7 s left, two frames
+        XCTAssertEqual(late.kept, [late.recent[2]])
     }
 
     func testTurnReusesRolledFramesThatAgedOutOfTheWindow() async {

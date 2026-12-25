@@ -60,6 +60,24 @@ FORCE='"force":true,'
 # --- 1. frame-rate test (real sensor; fixture frames in the Simulator)
 if [ $SIM = 1 ]; then c 10-source camera_source '{"files":["red-circle.png","blue-square.png"],"cycleMs":2000}'; SRC=fixture
 else c 10-source camera_source '{}'; c 10-perm camera_permission '{}'; SRC=sensor; fi
+# --- 3. speech while capture runs (real audio: device only), with capture at the shipped interval.
+if [ $SIM = 0 ]; then
+  c 40-source camera_source '{}'
+  c 40-set camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$SHIPPED}" 240
+  c 40-flow wait_frames '{"count":1,"timeout":60}' 70
+  c 41-speech tts_capture '{"llm":"Tell me a story about a lighthouse keeper in exactly five sentences, each at least twelve words long."}' 300
+  cp "$EV/41-speech.json" "$EV/V05-tts.json"
+  python3 -I - "$EV/V05-tts.json" <<'PY' || fail=1
+import json,sys
+d=json.load(open(sys.argv[1])); r=d.get("result",d)
+# Real silences the listener hears, measured at the player (SharedAudioEngine): every pause between sentences and every dropout
+# inside one. `underruns` = the player ran dry inside a sentence.
+g=sorted(r.get("pausesMs",[])); p95=g[min(len(g)-1,int(len(g)*0.95))] if g else 0
+ok=r["chunks"]>0 and r["audioS"]>=10 and r["underruns"]==0 and p95<=150
+print(("PASS" if ok else "FAIL"),"speech while capturing: %d pauses %s ms, inter-segment pause p95 %.0f ms (<=150), underruns %s (==0), worst %.0f ms, audio %.1f s"%(len(g),[round(x) for x in g],p95,r["underruns"],r["worstPauseMs"],r["audioS"])); sys.exit(0 if ok else 1)
+PY
+fi
+
 c 05-continuous camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":100}" 240
 c 06-ctx frame_stats '{"seconds":1}' 10
 # The context is the model's computed size, decided once at load (min of its trained length and what fits in memory; the user's own value
@@ -114,25 +132,6 @@ PY
 CHOSEN=$(python3 -I -c "import json;print(json.load(open('$EV/V05-rates.json'))['defaultIntervalMs'] or 1000)")
 # The shipped default is the measured one: CameraSettings.defaultIntervalMs (SettingsStore.swift) must equal it.
 if [ "$SHIPPED" = "$CHOSEN" ]; then echo "PASS shipped default interval $SHIPPED ms = measured"; else echo "FAIL shipped default interval $SHIPPED ms != measured $CHOSEN ms (set CameraSettings.defaultIntervalMs from docs/ai/evidence/V05/V05-rates.json)"; fail=1; fi
-
-# --- 3. speech while capture runs (real audio: device only), right after the rate test, with capture at the shipped interval.
-if [ $SIM = 0 ]; then
-  c 40-source camera_source '{}'
-  c 40-set camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$SHIPPED}" 240
-  c 40-flow wait_frames '{"count":1,"timeout":60}' 70
-  c 41-speech tts_capture '{"llm":"Tell me a story about a lighthouse keeper in exactly five sentences, each at least twelve words long."}' 300
-  cp "$EV/41-speech.json" "$EV/V05-tts.json"
-  python3 -I - "$EV/V05-tts.json" <<'PY' || fail=1
-import json,sys
-d=json.load(open(sys.argv[1])); r=d.get("result",d)
-# Real silences the listener hears, measured at the player (SharedAudioEngine): every pause between sentences and every dropout
-# inside one. `underruns` = the player ran dry inside a sentence.
-g=sorted(r.get("pausesMs",[])); p95=g[min(len(g)-1,int(len(g)*0.95))] if g else 0
-ok=r["chunks"]>0 and r["audioS"]>=10 and r["underruns"]==0 and p95<=150
-print(("PASS" if ok else "FAIL"),"speech while capturing: %d pauses %s ms, inter-segment pause p95 %.0f ms (<=150), underruns %s (==0), worst %.0f ms, audio %.1f s"%(len(g),[round(x) for x in g],p95,r["underruns"],r["worstPauseMs"],r["audioS"])); sys.exit(0 if ok else 1)
-PY
-fi
-
 
 # --- 2. conversation: red then blue
 # the colour changes every 1.5 intervals (never a divisor of the interval, or every sample would land on the same colour)

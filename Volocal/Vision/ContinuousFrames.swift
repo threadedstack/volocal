@@ -306,9 +306,10 @@ final class ContinuousFrames {
     /// one rolled. `key` identifies what the state was built on (history, persona, attached images): another key starts it
     /// over. A state holds at most one frame fewer than a turn carries (the turn adds its own newest). When its oldest frame has
     /// left the 10 s window the state is rebuilt (`restart`) from the next frame and the frames it keeps: its own of the window's
-    /// newer half (`FrameWindow.rebuildKeepSeconds`), as many of the most recent as decode, with the next frame, within one frame
-    /// interval at the last step's pace, so that the encoder is back before a second frame arrives. The old state stays in use
-    /// until that replacement has been decoded, so a turn that arrives meanwhile still reuses it. nil when there is nothing to add.
+    /// newer half (`FrameWindow.rebuildKeepSeconds`), as many of the most recent as decode, with the next frame and at the last
+    /// step's pace, before the second frame after the next one arrives. The first of those two waits for the encoder, so that
+    /// the encoder is back before the second. The old state stays in use until that replacement has been decoded, so a turn that
+    /// arrives meanwhile still reuses it. nil when there is nothing to add.
     func nextRoll(key: Int) -> (rolled: [VisionImage], next: VisionImage, restart: Bool)? {
         guard active, !turnOpen else { return nil }
         if key != rollKey { rolled = []; rollKey = key }
@@ -316,16 +317,17 @@ final class ContinuousFrames {
         let restart = rolled.first.map { $0.capturedAt < now - FrameWindow.windowSeconds } ?? false
         let budget = llmMode() == .remoteOnly ? FrameWindow.imageBudget : FrameWindow.budget(contextTokens: local.contextTokens)
         let capacity = min(FrameWindow.maxFramesPerTurn, max(1, budget / max(1, tokensPerFrame))) - 1
-        var base = rolled
-        if restart {
-            let recent = rolled.filter { $0.capturedAt >= now - FrameWindow.rebuildKeepSeconds }
-            let fit = rollSecondsPerFrame > 0 && intervalMs > 0 ? Int(Double(intervalMs) / 1000 / rollSecondsPerFrame) : recent.count + 1
-            base = Array(recent.suffix(max(0, fit - 1)))
-        }
-        guard base.count < capacity else { return nil }
         let since = max(lastReplyEnd, lastTakeAt, now - FrameWindow.windowSeconds)
         let after = rolled.last?.capturedAt ?? -.infinity
         guard let next = window.entries.last(where: { $0.encoded && $0.image.capturedAt >= since && $0.image.capturedAt > after })?.image else { return nil }
+        var base = rolled
+        if restart {
+            let recent = rolled.filter { $0.capturedAt >= now - FrameWindow.rebuildKeepSeconds }
+            let untilSecondArrival = next.capturedAt + 2 * Double(intervalMs) / 1000 - now
+            let fit = rollSecondsPerFrame > 0 && intervalMs > 0 ? Int(untilSecondArrival / rollSecondsPerFrame) : recent.count + 1
+            base = Array(recent.suffix(max(0, fit - 1)))
+        }
+        guard base.count < capacity else { return nil }
         rollStartedAt = now
         return (base, next, restart)
     }
