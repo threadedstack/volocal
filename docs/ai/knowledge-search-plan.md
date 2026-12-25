@@ -1,0 +1,497 @@
+# knowledge_search: spec and plan
+
+Status: **draft for approval, nothing built.** Lane `ks` (worktree `../volocal-lanes/ks`, branch `lane/ks`, from main `e39bf385`).
+
+Scope, from the task document: the `knowledge_search` tool and its registration, the Brave web search behind it, the offline search behind it, and knowledge packs (format, download, install, remove, the screen for them). Nothing else.
+
+Fixed by the user and not open in this plan:
+
+- The tool definition and the five return shapes, character for character.
+- Offline search uses **the memory search's embedding model, process, search and storage**. No second implementation.
+- The Brave key is not shipped in the app.
+- Prompt and tool wording already on main does not change.
+
+Words used below:
+
+- **Passage**: 20 to 55 words of an article, whole sentences.
+- **Vector**: the 384 numbers the search model turns a text into.
+- **Closeness**: the cosine of two vectors, from 0 (unrelated) to 1 (same meaning). It is the number memory search already ranks by.
+- **Rank fusion**: how memory search merges its keyword list and its vector list into one. Each list gives a row 1 / (60 + its place); the sums decide the order.
+
+---
+
+## 1. Decisions, and three things that are not settled
+
+| Question | Decision |
+|---|---|
+| Brave key | **User-supplied key**, typed in Settings, kept in the Keychain. The small-server option and its tradeoffs are in section 4. |
+| Web timeout | **2 seconds** for the whole request, then offline search. A phone that knows it is offline skips the web with no wait. |
+| Embedding model | The model memory search already loads (`bge-small-en-v1.5`, the same file, settings and query prefix). No second model. |
+| Embedding search in SQLite | The memory search's own way: vectors as float32 blobs in an ordinary table, scanned with Apple's Accelerate maths library. **No SQLite vector extension** (section 11 lists the ones looked at). |
+| Where passages live | A second database file, `knowledge.sqlite`, opened by the same store class, with the same two search tables. |
+| Hybrid search | The memory search's keyword branch, vector branch and rank fusion, reused. One stage is new: candidate articles are picked first and only their passages are scanned (section 6). |
+| Packs | A **General** pack (999 articles) offered at first launch, plus **11 topic packs**. Full article text from Wikipedia's Vital Articles lists. |
+| Hosting | Release assets of a public GitHub repo, with a small catalog file the app reads. |
+| Settings | A new **Knowledge** tab: web key, packs, search over installed packs, credits. |
+
+**Not settled:**
+
+1. **Which Brave endpoint.** The task asks for a comparison on about 30 real questions. It has not been run: it needs a Brave key, a key needs a Brave account with a payment card, and there is none on this Mac. From Brave's documentation alone the pick is LLM Context. That is a reading of the docs, not the comparison. The comparison is the first step of item K01 and the plan is written so either endpoint drops in.
+2. **The minimum score stops only one kind of unanswerable question.** Measured: a question on a subject the packs do not hold gets an empty list. A question about a subject the packs do hold, asking a fact that is not in the article, cannot be told apart from a good answer by any score tried. A cut strict enough to stop those threw away 9 of 28 right answers. The plan proposes the cut that keeps the right answers (section 7).
+3. **The article stage is new code beside the shared search.** With every pack installed there are about 2 million passages, and the shared scan would take about 2.5 seconds per search. The task itself asks "how the best articles for a query are found". The stage uses the same model, the same table and the same scan, but memory search has no such stage today. Section 6 says exactly what is shared and what is new.
+
+---
+
+## 2. The tool
+
+`Volocal/Tools/KnowledgeTool.swift`, a `Tool` like `LookTool`.
+
+- `name = "knowledge_search"`, the description from the task document, one required string field `query` with no help text. `ToolJSON.openAIFunction` (`Volocal/Tools/Formats/ToolJSON.swift:349-358`) then renders the definition exactly as given. A test compares the rendered string with the literal, byte for byte.
+- Always offered (`enabled` true, `needsNetwork` false), so it is on offer offline and `ToolLoop.execute` never refuses it.
+- Not `final`: the model speaks after reading the result.
+- No per-tool timeout. The only time limit is the web timeout inside the tool.
+- `maxResultChars = Int.max`. The default (1500) would append "... (truncated)" and break the JSON. The tool bounds its own output: at most 3 results of one passage each.
+- Registered in `VoicePipeline` next to `lookTool` (`Volocal/Pipeline/VoicePipeline.swift:150`). It runs on the phone on both the local and the remote LLM path, through the existing tool loop. Registration is the last step (item K05), because it changes every prompt (section 12, item 1).
+
+### What it returns
+
+One line of JSON written with `ToolJSON.dumps` (the `", "` and `": "` spacing of the examples), through the existing tool-result path. The error line goes out as result kind `error`; the model sees the same text either way.
+
+| Case | Return |
+|---|---|
+| Web has a useful match | `{"source": "web", "results": [{"title": "...", "text": "..."}]}` |
+| Web works, no useful match | `{"source": "web", "results": []}` |
+| Web unreachable, packs have a match | `{"source": "offline", "results": [{"title": "...", "text": "..."}]}` |
+| Web unreachable, packs have no match | `{"source": "offline", "results": []}` |
+| No web answer, and no pack installed or the search cannot run | `{"error": "web search unavailable, no offline knowledge available"}` |
+
+- 1 to 3 results, best first. Only `title` and `text`.
+- `text` is one passage of about 20 to 55 words, copied as it is. Nothing is cut out of a sentence or reworded, and the app does not add years of its own.
+- **The year, and its limit.** A year the source gives in the same passage as the fact ("As of 2025, ...") stays. A year the source gives a few sentences away is not in the result. K01 reports how many of the 6 changing-fact questions keep their year, for the web; K02 reports the same for the packs.
+- A result that does not pass the minimum score is never sent. Fewer than 3, or none, is a normal outcome.
+- No pack names, scores or download hints.
+- The task allows "any short, true message". One line is used for every such case. The example's wording is not used because it would be untrue twice: "no connection" when the phone is online and no key is set, and "installed" when packs are installed but the search cannot run (below).
+
+### Order
+
+1. If the phone knows it is offline (`NetworkGate.shared.isOffline`) or no key is set, skip the web. With no key the answer comes from the packs and says `offline`, also when the phone is online.
+2. Otherwise ask Brave. HTTP 200 with a readable body is "web works": return `web`, with results or an empty list. This does **not** fall through to the packs.
+3. Anything else is "web unreachable": timeout, no route, any status other than 200 (bad key, used-up quota, plan errors, server errors), an unreadable body. Search the packs.
+4. No pack installed, or the search cannot run: the error line.
+
+### When the offline search cannot run
+
+The search needs the search model in memory. The app frees it in the background, on a memory warning, and when a chat model loads (`Volocal/Memory/EmbedderModel.swift:149-190`). The tool asks for it again before searching (`EmbedderModel.shared.loadIfPossible()`, 38 to 75 ms measured). If the model is not on the phone, or the phone has no room for it at that moment, the tool returns the error line. It does not fall back to keyword-only search: the minimum score is a vector score, so without the model nothing could be judged.
+
+---
+
+## 3. Web source: Brave
+
+`Volocal/Knowledge/BraveSearch.swift`: one request, one parser, one shaping function.
+
+**The two candidates, exactly as the task names them:**
+
+- A, LLM Context: `GET https://api.search.brave.com/res/v1/llm/context`, `q`, `context_threshold_mode=strict`, `maximum_number_of_urls=3`.
+- B, Web Search: `GET https://api.search.brave.com/res/v1/web/search`, `q`, `text_decorations=false`, `extra_snippets=true`, reading `description` and `extra_snippets` of the first 3 results.
+
+Both send the key in the `X-Subscription-Token` header.
+
+**Shaping a response into results** (the same for both). For each returned page, in Brave's order, up to 3:
+
+1. Drop text that is JSON or table data (Brave's docs: a snippet "may contain plain text OR JSON-serialized structured data").
+2. Split the rest into passages with the splitter the packs use (section 5). A passage over 55 words is dropped, as for the packs.
+3. Take the passage that holds the most of the query's words (the word rule memory search uses, `SearchQuery.terms`). A page whose best passage holds none is dropped.
+4. `title` is the page title Brave returns.
+
+If nothing is left: `{"source": "web", "results": []}`.
+
+**The comparison.** About 30 real questions through A and B with the same shaping: 20 plain facts, 6 facts that change (is the year still in the text), 4 with no answer (does the list come back empty). Scored per endpoint: answer present in result 1 and in results 1 to 3, empty list on the no-answer questions, share of unusable snippets, words per text, time to answer. `scripts/knowledge/brave-compare.py` runs it; the scores and the recommendation go in `docs/ai/evidence/K01/`. Only scores are kept, not Brave's text (terms, below). **Not run yet: no key** (section 1).
+
+**From Brave's documentation, read 2026-12-25:**
+
+| | LLM Context | Web Search |
+|---|---|---|
+| Price | $5 per 1,000 requests | $5 per 1,000 requests |
+| Free use | about $5 of credit a month (about 1,000 requests); a payment card is required | same |
+| Text returned | chunks of the page chosen for the query; length not documented | `description`, plus up to 5 `extra_snippets` on plans that include them (on other plans the option is ignored without an error) |
+| Relevance filter | `strict` / `balanced` / `lenient` / `disabled` | none |
+| Speed, Brave's own figure | under 600 ms for 9 requests in 10 | not stated |
+
+Sources: [LLM Context](https://api-dashboard.search.brave.com/documentation/services/llm-context) and its [reference](https://api-dashboard.search.brave.com/api-reference/ai/llm_context/get), [Web Search](https://api-dashboard.search.brave.com/documentation/services/web-search) and its [reference](https://api-dashboard.search.brave.com/api-reference/web/search/get), [pricing](https://api-dashboard.search.brave.com/documentation/pricing), [rate limiting](https://api-dashboard.search.brave.com/documentation/guides/rate-limiting), [terms of service](https://api-dashboard.search.brave.com/documentation/resources/terms-of-service), [speed figure](https://brave.com/blog/most-powerful-search-api-for-ai/).
+
+Why the docs point to LLM Context: it is the only one with a relevance filter (which is what "no useful match" needs), and its text does not depend on the plan.
+
+**Storage terms.** Results may not be stored, cached or built into a database "other than transient storage required for operation" of the app, and may not be used to train or evaluate AI models. The tool keeps nothing: no cache, no log of result text. What the rest of the app does with tool results is outside this task (section 12, item 4).
+
+**Timeout: 2 seconds** for the whole request. Brave states under 600 ms for 9 in 10; a first connection on mobile data adds a few hundred ms. Past 2 seconds the packs answer sooner than more waiting would. One constant, not a setting.
+
+**Network gate.** `NetworkGate` (`Volocal/App/NetworkGate.swift:6-11`) knows two kinds of traffic, `download` and `remote`. Web search becomes a third, `search`, with its message in `NetworkGateError` (`:19-25`), so it is counted and refused like the others. The tool checks `isOffline` first and makes no attempt offline, so the app's offline proof (`validation/x01.sh`, zero blocked attempts) stays clean.
+
+---
+
+## 4. The Brave key
+
+| | User-supplied key (recommended) | Small server |
+|---|---|---|
+| How it works | The user creates a Brave account and pastes the key in Settings → Knowledge. Kept in the Keychain, sent only to Brave. | The app calls a small server (for example a Cloudflare Worker) that holds one key and forwards the request. |
+| Who pays | The user. Brave's monthly credit covers about 1,000 searches. | The owner: $5 per 1,000 searches, for every user. |
+| Works out of the box | No. Without a key the tool goes straight to the packs. | Yes. |
+| Privacy | Queries go from the phone to Brave only. | Queries pass through the server. |
+| Abuse | Not possible: each key is its user's own. | The server's address is in the app, so it needs its own protection (Apple's App Attest, which proves a request comes from the real app, and per-device limits), or anyone can spend the key. |
+| Brave's terms | Fits: one customer, one key. | Unclear. The key must not be shared and results not redistributed; Brave has not said a shared proxy is allowed. |
+| To build | A key field and a Keychain entry. | A server, its deployment, its monitoring and the protection above. |
+
+Recommended, and the only one this plan builds: the user-supplied key. No server, no cost to the owner, clearly inside the terms.
+
+---
+
+## 5. Knowledge packs
+
+### Topics
+
+Source: English Wikipedia's Vital Articles lists (editors' ranked lists of the most important articles), full article text.
+
+| Pack | Articles | Download | On the phone |
+|---|---|---|---|
+| **General** (level 3: the 999 most important articles of all fields) | 999 | 0.41 GB | 0.57 GB |
+| People | 1,913 | 0.64 GB | 0.90 GB |
+| History | 701 | 0.24 GB | 0.33 GB |
+| Geography | 1,198 | 0.40 GB | 0.56 GB |
+| Arts | 701 | 0.24 GB | 0.33 GB |
+| Everyday life | 476 | 0.16 GB | 0.22 GB |
+| Philosophy and religion | 442 | 0.15 GB | 0.21 GB |
+| Society and social sciences | 941 | 0.32 GB | 0.44 GB |
+| Biology and health sciences | 1,504 | 0.51 GB | 0.71 GB |
+| Physical sciences | 1,109 | 0.37 GB | 0.52 GB |
+| Mathematics | 300 | 0.10 GB | 0.14 GB |
+| Technology | 726 | 0.24 GB | 0.34 GB |
+
+- The 11 topics are the 11 sections of level 4 (10,011 articles).
+- All sizes are **estimates** from two samples of 200 random articles each: level 4 articles average 194 passages (0.34 MB to download, 0.47 MB on the phone); level 3 articles are longer, 236 passages (0.41 MB and 0.57 MB). Topics will differ from the average, and the figures are rounded. The builder writes each pack's true sizes into the catalog; those are the ones that count and the ones the app shows.
+- Level 3's articles are also in level 4. The builder leaves them out of the topic packs so nothing is stored twice; the topic rows above show whole sections, so the real topic packs are about 1,000 articles smaller in total.
+- **General is offered at first launch**, not bundled (0.41 GB is too much inside the app). The first-launch screen gets one row, "Offline knowledge: General", with both sizes and a switch that starts on. It downloads in the background after the core models and the search model, as the search model does today (`Volocal/App/VolocalApp.swift:149`), under the rules model downloads already follow (no rule about Wi-Fi or mobile data is added), and never holds up the first conversation. Anyone who skips it, or already has the app, finds it first in Settings → Knowledge.
+
+### Size of 10,000 full articles
+
+Measured on 200 random level 4 articles (plain text from Wikipedia's API, 2026-12-25): 6,110 words and 194 passages per article on average, 31.5 words per passage. So 10,000 articles are about 1.94 million passages.
+
+| Part | Download | On the phone |
+|---|---|---|
+| Text | 387 MB | 387 MB |
+| Keyword index | not downloaded; built at install | 225 MB (116 bytes per passage, measured) |
+| Embeddings (384 float32 numbers = 1,536 bytes per passage) | 2.98 GB | 4.03 GB (2,077 bytes per row in the memory search's table, measured) |
+| Article vectors, article rows and the lookup index on the vector rows | about 20 MB | about 50 MB (estimated, not measured) |
+| **Total** | **about 3.4 GB** | **about 4.7 GB** |
+
+Embeddings are about 86% of an installed pack. That follows from two fixed points: full article text, and the memory search's storage. Smaller vectors are possible (section 11) but would change memory search too, so they are not in this plan.
+
+### Passages
+
+- Whole sentences are added until the passage has at least 20 words; a sentence that would take it past 55 starts the next one.
+- A single sentence longer than 55 words becomes a passage of its own. It stays in the pack, so the article text is complete, but a passage over 55 words is never returned as a result. The builder reports how many there are per pack.
+- The same rule runs in the pack builder (Python) and on the phone (Swift, for web text). One fixture file of inputs and expected passages is checked by both.
+- The article title is stored with every passage through its article row (title, source link, licence, revision id), and is what `title` returns.
+
+### Pack file
+
+One SQLite file per pack (`<id>.vkp`), not compressed: vectors do not compress and text is a tenth of the file.
+
+| Table | Holds |
+|---|---|
+| `meta` | pack format version (1), pack id and title, model name (`bge-small-en-v1.5-q8_0`), model version (the hash of the model file), vector size (384), data date, article and passage counts |
+| `articles` | title, source URL, licence, revision id, first and last passage number, the article's own vector (section 6) |
+| `passages` | passage number, text, vector |
+
+**Refused:** a pack whose format version, model name, model version or vector size differ from the app's own search model (`Volocal/Memory/EmbedderModel.swift:12-24`). The same four values are in the catalog, so a pack that would be refused is shown as not usable and cannot be downloaded.
+
+### Catalog and hosting
+
+- A public repo, `threadedstack/volocal-knowledge`. Pack files are **release assets**: files inside a repo are limited to 100 MiB, release assets go up to 2 GiB each and download without sign-in. The largest pack is about 0.64 GB. The repo's README carries the licence and credit below.
+- `packs.json` in the repo lists each pack: id, title, article count, download size, installed size, checksum (sha256), the four values above, data date, URL. The app reads it when the Knowledge tab opens.
+- Downloads go through the existing `ModelDownloader` (resume, checksum, free-space check, network gate). Today it refuses everything that is not a `.gguf` model file (`Volocal/Models/ModelFileStore.swift:19-25`, `Volocal/Models/ModelDownloader.swift:456-460`), so it gets a second kind of file, a pack: SQLite header instead of the model header, its own directory, never listed under Brain.
+- Creating that repo and publishing Wikipedia-derived packs is a public act. It happens in item K03, after approval.
+
+### Install and remove
+
+- **Size before download**: each row shows download and installed size. The free-space check before download covers both plus a tenth (the pack file and its copy exist together during install).
+- **The search model comes with the first pack.** If it is not on the phone, downloading a pack downloads it too (36.8 MB), so installed packs are never unusable for lack of it.
+- **Install** gives the pack a block of passage numbers and a block of article numbers after the last ones in use, records both in `packs` (with the pack's title, counts, sizes and data date), and copies the rows into `knowledge.sqlite` in batches: text and keyword entries into `search`, passage and article vectors into `vectors`, articles into `articles`. A passage's number is its row id in the keyword table, so reading the text of 3 results and limiting a search to some articles are direct lookups, not scans. Then it deletes the pack file. Progress is shown. A pack is searched only once its `packs` row says `ready`; an install cut off by a kill is cleaned up at the next launch.
+- **Remove** deletes the pack's text, keyword entries and passage vectors by its block of passage numbers, its article rows and article vectors by its block of article numbers, then its `packs` row. The freed space goes back to the phone (SQLite's incremental vacuum, a setting made when the file is created that lets freed pages be released without rewriting the file). From the first moment of removal the pack is no longer searched.
+- Measured on the Mac for 500,000 passages: copy 3.5 s, keyword index 8.5 s, delete 8.7 s. The largest pack is 371,000 passages. There are no phone figures yet; item K04 measures install and remove on the iPhone.
+
+### Credit and licence
+
+Wikipedia text is CC BY-SA 4.0: give credit, link the licence, say the text was changed, and share under the same licence.
+
+- Each article row keeps its source URL, licence and revision id.
+- Settings → Knowledge → Credits: text from Wikipedia, the licence name with its link, "split into passages", the data date, and per pack a link to its article list in the packs repo.
+- Each result of the Settings search shows the article title with its source link.
+- The packs repo states the same licence.
+- The JSON given to the model carries no credit (only `title` and `text`).
+
+### Pack builder (Mac)
+
+`scripts/knowledge/build-pack.py`: reads a Vital Articles list, fetches each article's plain text and revision id from Wikipedia's API one request at a time, drops headings and the reference sections, splits the text, embeds the passages with `llama-embedding` and the settings `scripts/fixtures/recall-calibrate.py` uses for the memory calibration (same model file, on the CPU), and writes the pack file and its catalog entry. Passages get no prefix; only queries do, as in memory search. Measured speed: 120 passages a second, so General takes about 33 minutes and all packs about 5 hours of Mac time in the background.
+
+---
+
+## 6. Offline search
+
+### What is shared with memory search, and what is new
+
+| Part | Status |
+|---|---|
+| The search model, how it is loaded, the query prefix (`MemoryEmbedder`, `EmbedderModel`) | Shared as it is. |
+| The store class (`TimelineStore`): opening, statements, transactions | Shared. Opened on a second file with a knowledge schema. |
+| The `vectors` table and the `search` keyword table | Same columns and same keyword settings in both files (`Volocal/Memory/TimelineStore.swift:25-28, 33-34`). A test compares the columns of both. |
+| Keyword branch and vector branch (`textCandidates`, `vectorCandidates`, `Volocal/Memory/TimelineSearch.swift:273-375`) | Shared, with three added parameters: which `kind` of row (today fixed to `'turn'`), "only these row ranges" (today the code can only exclude ranges, `:268`), and a limit on the keyword branch. The defaults leave memory search's SQL as it is, and its existing tests must pass untouched. |
+| Query words (`SearchQuery`), rank fusion (`TimelineSearch.fuse`) | Shared as they are. |
+| `packs` and `articles` tables; an index on `vectors(kind, seq)` | **New**, in the knowledge file only. |
+| The article stage (below) and one vector per article | **New.** It calls the shared branches; memory search has no such stage. If memory search ever needs it, it can call the same code. |
+| Turning ranked rows into results (title, passage, cut) | **New**; memory search's version returns conversation turns. |
+
+Why a second file and not the timeline file: pack passages in the timeline's keyword table would change the word statistics memory search ranks with and slow it down, and the timeline file is part of the device backup (gigabytes of Wikipedia do not belong there). `knowledge.sqlite` gets its own `knowledge/` directory, excluded from backup; `TimelineStore` marks its directory as backed up today (`:114-122`), so that becomes an option, as does the vacuum setting of section 5. The store's `erase()` is never called on this file.
+
+Why one knowledge file and not one per pack: one keyword index gives scores that compare across packs, which "merged into one ranked list" needs.
+
+### Why an article stage
+
+The shared scan reads every vector: 72 ms for 56,022 vectors, measured on the iPhone. General alone (236,000 passages) would be about 0.3 seconds; every pack (about 2 million) about 2.5 seconds, and several times that right after launch. So the scan is pointed at the passages of a few candidate articles. One way of searching is used at every size.
+
+### How a search runs
+
+1. **Keyword list.** The shared keyword branch over all installed passages, best first, top 200.
+2. **Candidate articles.** Two orders of articles are merged with the shared rank fusion: the order in which articles first appear in the keyword list, and the order by closeness of the query vector to **one vector per article**. The top 10 articles go on. The article vector is the normalised average of the article's passage vectors, made by the pack builder and stored in the same `vectors` table (`kind = 'article'`). Finding the closest articles is the shared scan, over about 10,000 rows when every pack is installed.
+3. **Vector list.** The shared scan over the passages of those 10 articles only (about 2,000 to 5,000 rows).
+4. **One ranked list.** The shared `fuse(keyword list, vector list)`, both limited to those articles. The top 3 that pass the minimum score (section 7) and are not over 55 words are returned.
+
+Steps 1 and 2 are how the best articles for a query are found; steps 3 and 4 find the passage inside them. The embedding search reaches every installed pack through the article vectors, and the keyword search through the one index.
+
+### Measured (Mac, 2026-12-25)
+
+200 full level 4 articles (38,795 passages), embedded with the memory search's model file (hash checked). 40 questions whose answer is in one known passage (20 in an article's intro, 20 in its body) and 20 with no answer in the sample. Half the questions are worded as a person asks, half as the short queries a small model writes.
+
+| Method | Answer is result 1 | Answer in results 1 to 3 | Right article among the candidates |
+|---|---|---|---|
+| The shared search as it is: scan of every passage, fused with keywords | 28 of 40 | 31 of 40 | not applicable |
+| With the article stage, 3 / 5 / 10 / 20 candidate articles | 28 of 40 | 31 of 40 | 40 of 40 |
+| Keyword search alone | 20 of 40 | 29 of 40 | |
+| Vector search alone (scan of every passage) | 30 of 40 | 34 of 40 | |
+
+- **The article stage gave the same results as the shared search without it**, at every number of candidate articles, and the right article was always among them. It is there for speed only; it does not change what is found.
+- The two kinds of article vector tried (title plus intro embedded, or the average of the passage vectors) gave the same results. The average needs no extra embedding, so it is the choice.
+- **On this sample the vector search alone did a little better than the hybrid** (34 against 31). The task asks for hybrid, and the keyword branch is also what finds candidate articles, so hybrid stays. 40 questions are too few to call the difference real; K02 measures it again on real packs and reports it.
+- Keyword search over 2,017,340 passages on the Mac: 46 ms typical, 115 ms for the slowest 1 in 20, 160 ms worst.
+
+The scripts, the 60 questions and the result tables of this sample are in `docs/ai/evidence/K02/sample/`.
+
+**What this does not show.** 200 articles are not 10,000: finding the right article gets harder as packs are added. And every time above is a Mac time except the two phone figures quoted. K02 repeats the quality measurement on the real General pack plus one topic pack, and measures the times on the iPhone.
+
+### Time per search on the iPhone
+
+| Step | Time | Where the figure comes from |
+|---|---|---|
+| Loading the search model, if it was freed | 38 to 75 ms | measured on the iPhone by the memory work |
+| Query embedding | about 35 ms | measured on the iPhone by the memory work |
+| Article scan (10,000 vectors) and passage scan (up to 5,000) | about 20 ms | worked out from 72 ms per 56,022 vectors, measured on the iPhone |
+| Keyword search | not known | 46 to 160 ms on the Mac at 2 million passages |
+
+The whole search is measured in K02 on the iPhone with the chat model loaded.
+
+### How it is tested
+
+- **Unit (Simulator):** a small fixture pack and a fake embedder: order of results, the article stage, fusion, the cut, passage number blocks after install and remove.
+- **iPhone:** the fixture pack with the real model: known questions return the same top passage as the Mac run of the same questions (which shows the phone's query vectors agree with the pack's), and questions on uncovered subjects return an empty list.
+- **Quality (Mac script, real packs):** the question set of section 7 gives the share of answers found in result 1 and in results 1 to 3, and the share of unanswerable questions that come back empty. These numbers are the record of how good the search is.
+
+### The embedding model
+
+| | |
+|---|---|
+| Model | `bge-small-en-v1.5`, 33.4 million parameters, 384 numbers per vector, MIT licence. The one memory search uses; nothing is recommended beside it. |
+| File | 8-bit GGUF, 36.8 MB, already downloaded by the app for memory search |
+| Memory on the iPhone | 5.7 to 31.9 MB measured by the memory work; the app sets 60 MB aside for it until it has measured a load (`EmbedderModel.swift:24`) |
+| Speed on the iPhone | query embedding about 35 ms, on the CPU with 2 threads, measured inside a memory search |
+| With Qwen loaded | The figures above are the memory work's. The same two numbers are measured again in K02 during a `knowledge_search` call with Qwen3.5-2B loaded. On this 6 GB phone the app often frees the search model when the chat model loads; section 2 says what the tool does then. |
+
+---
+
+## 7. The minimum score
+
+**What is scored.** Each result's closeness to the query, the number the shared fusion already carries for every row (`Fused.cosine`). A result is sent only if its own closeness is at or above the cut; results 2 and 3 are judged alone and never fill space.
+
+**Why not memory recall's own rule.** Memory search has a rule for when a recalled row is good enough (`Volocal/Memory/RecallGate.swift`: the size of the largest drop in the corrected scores). It was tried on the same sample with the same formula. A cut that rejects every uncovered-subject question keeps 21 of 28 right answers with it, against 28 of 28 with plain closeness (`sample/gate_test.txt`). So the fitted number is a plain closeness, kept in a calibration file of the same form as memory recall's.
+
+**What the sample shows.** Closeness of the top result for the 60 questions of section 6 (lowest / middle / highest):
+
+| Group | Closeness |
+|---|---|
+| Right passage on top (28 questions) | 0.676 / 0.792 / 0.886 |
+| Subject not in the packs at all (10) | 0.413 / 0.575 / 0.662 |
+| Subject is in the packs, the asked fact is not (10) | 0.615 / 0.721 / 0.773 |
+
+- **A question about something the packs do not hold was rejected every time**: each scored below every right answer. The gap is small (0.662 against 0.676) and rests on 10 questions, and the cut was read off the same questions it is judged on. It is a result to confirm on real packs, not a guarantee.
+- **A question about a subject the packs hold, asking a fact that is missing, cannot be rejected by score.** Five scores were tried (closeness, best closeness of the top 3, closeness against the average of the scanned passages, the fusion score, the share of query words in the passage). All overlap with right answers. A cut that stops all ten (0.773) also throws away 9 of the 28 right answers.
+
+**The rule proposed.** The cut is the lowest value at which no question about an uncovered subject gets a result. About 0.67 on the sample. With it, on the sample: all 28 questions whose right passage was on top kept it; all 10 uncovered-subject questions return `results: []`; the 10 missing-fact questions return a passage about the right subject that does not hold the fact. For those the model has to do what it is trained to do with a result that does not answer: say it does not know.
+
+The strict rule (no unanswerable question ever gets a result) is the same code with a higher number. On the sample it costs a third of the right answers, which is why it is not the proposal. The task's line "never send weak matches" argues for the strict rule; this is the one place where the plan weighs that against losing right answers, and the choice is a single number in the calibration file.
+
+**How the real cut is fitted (item K02).**
+
+- On the real General pack plus one topic pack, not on the sample.
+- Question set `scripts/knowledge/questions.json`: 120 answerable (answer text and article recorded; half in article intros and half in bodies; half worded as a person asks and half as the short queries a small model writes), 40 on subjects in no pack, 40 on covered subjects with a missing fact. Each is checked by program against the pack text. The 60-question sample was too small to tell one-question differences from chance, hence 200.
+- `scripts/knowledge/calibrate.py` runs the search of section 6 on the Mac with the same model file and writes `docs/ai/evidence/K02/calibration.json`: the cut, the model name and version, the pack format, and how many of each group are kept and rejected. The app reads the cut from that bundled file, as memory recall reads its own (`project.yml:43`).
+- The rule always gives a cut. What it costs in right answers on the real packs is reported with it.
+- The cut belongs to one model and one pack format. A pack built with another is refused (section 5), so the cut never meets vectors it was not fitted on.
+
+---
+
+## 8. Settings → Knowledge
+
+A new tab `knowledge` after `memory` (`Volocal/Settings/SettingsTab.swift:6`).
+
+1. **Web search.** Brave key field (saved to the Keychain, shown masked, with Remove), and one status line: "On", or "No key: answers come from offline packs only".
+2. **Packs.** General first, then the topics. Each row: title, article count, download and installed size, data date, and Download / progress with Cancel / Remove. A pack that does not match the app's search model is shown as not usable. Without a connection the catalog cannot be read: the list then shows the installed packs from the phone's own `packs` rows, each with Remove.
+3. **Search.** A text field that runs the offline search over the installed packs and lists what the tool would return: title, passage, source link. **A reading to confirm:** the task says "search the available packs there". It is read here as searching the content of the packs on the phone. The other reading, a filter over the list of packs to download, is not built: the list has 12 rows.
+4. **Credits.** As in section 5.
+
+Every control carries `.harnessControl(id:)`, as the project requires; the control list is regenerated.
+
+---
+
+## 9. Work items
+
+Each item: code, adversarial review, `scripts/review.sh pass`, then its tests and its iPhone check, once. K01, K02 and K03 start together, each in its own lane. K03's first step is the two fixtures (the splitter's inputs and expected passages, and a fixture pack of a few articles); K01's splitter test and K02's tests use them. K02's calibration and its iPhone check wait for K03's General pack. K04 follows K02 and K03. K05 is last.
+
+The harness command `knowledge_run` and the stand-in server `brave-stub.py` are test tools: the first runs the tool on the phone without a spoken turn, the second produces the answers Brave cannot be made to give on demand (a used-up quota, a server error, a slow reply).
+
+### K01: the tool and the web source
+
+- **Files:** `Volocal/Tools/KnowledgeTool.swift` (N), `Volocal/Knowledge/BraveSearch.swift` (N), `Volocal/Knowledge/PassageSplitter.swift` (N), `Volocal/App/NetworkGate.swift` (M: kind `search`), `Volocal/Debug/HarnessCommandsKnowledge.swift` (N: `knowledge_run {query}`; set the key; point the web address at the stand-in, debug builds only), `Volocal/Debug/HarnessCommands.swift` (M: wire), `scripts/knowledge/brave-compare.py`, `brave-questions.json`, `brave-stub.py` (N), tests `VolocalTests/KnowledgeToolTests.swift`, `BraveSearchTests.swift`, `PassageSplitterTests.swift` (N).
+- **First step:** the endpoint comparison (needs the key).
+- **Tests (Simulator):** the rendered definition equals the literal; each of the five cases returns exactly its JSON, with the web and the packs faked; "web works, no match" never touches the packs; every unreachable cause reaches the packs; the line is never truncated; request shape, parsing and shaping (unusable snippets dropped, 20 to 55 words, sentences whole, at most 3); the splitter fixture.
+- **iPhone check (`validation/k01.sh`):** `knowledge_run` against the stand-in: a match, no match, and each unreachable cause (with no pack installed these end in the error line); a reply slower than the timeout falls back within it; with the network cut, no attempt is made. With a real key: one live question returns `web`.
+- **Deps:** K03's splitter fixture. The comparison and the live question need a Brave key.
+
+### K02: offline search
+
+- **Files:** `Volocal/Knowledge/KnowledgeStore.swift` (N: schema, copying a pack file's rows in and deleting them, articles, results), `Volocal/Knowledge/KnowledgeSearch.swift` (N: article stage, fusion, cut), `Volocal/Memory/TimelineSearch.swift` (M: the three parameters), `Volocal/Memory/TimelineStore.swift` (M: the two open options), `scripts/knowledge/calibrate.py`, `questions.json` (N), `docs/ai/evidence/K02/calibration.json` (N, bundled), `project.yml` (M: bundle it), tests `VolocalTests/KnowledgeSearchTests.swift`, `KnowledgeStoreTests.swift` (N).
+- **Tests (Simulator):** both files have the same search-table columns; order of results, the article stage, fusion and the cut on the fixture pack with a fake embedder; nothing below the cut is returned; the existing memory search tests pass unchanged.
+- **iPhone check (`validation/k02.sh`):** the fixture pack with the real search model, the fitted cut and the chat model loaded: answerable questions return the same top passage as on the Mac; uncovered questions return an empty list; with the search model removed the error line comes back; time per search and the search model's memory.
+- **Deps:** K03: the fixture pack for the tests, the General pack for the calibration and so for the iPhone check.
+
+### K03: pack builder, packs, hosting
+
+- **Files:** `scripts/knowledge/build-pack.py`, `vital-lists.py`, `test-splitter.py` (N), fixtures `VolocalTests/Resources/passage-fixture.json`, `knowledge-fixture.vkp` (N). Outside the repo: the public repo `threadedstack/volocal-knowledge` with `packs.json`, the release assets and the licence text.
+- **Check (Mac, in the builder):** every pack opens; its counts match its `meta`; its hash matches the catalog; a sample of its vectors matches a fresh embedding; its passages follow the splitter fixture.
+- **On the iPhone:** this item has no app code. Its packs are proven on the phone by K04's check, which downloads and installs them.
+- **Deps:** none.
+
+### K04: download, install, remove, the Settings screen
+
+- **Files:** `Volocal/Knowledge/KnowledgePacks.swift` (N: catalog, download, starting install and remove in the store, state for the screen), `Volocal/Models/ModelDownloader.swift`, `Volocal/Models/ModelFileStore.swift` (M: the pack file kind), `Volocal/Settings/KnowledgeSettingsView.swift` (N), `Volocal/Settings/SettingsTab.swift`, `Volocal/Settings/SettingsRootView.swift` (M: the tab), `Volocal/Models/OnboardingView.swift`, `Volocal/Models/UnifiedModelManager.swift`, `Volocal/App/SettingsStore.swift` (M: the first-launch offer), tests `VolocalTests/KnowledgePacksTests.swift`, `KnowledgeSettingsTests.swift` (N), `VolocalTests/SettingsShellTests.swift` (M: the tab list at line 8), `VolocalTests/Resources/control-manifest.json` (M: regenerated).
+- **Tests (Simulator):** installing the fixture pack makes its facts searchable and removing it takes them away (no text, keyword or vector row left, file smaller); a pack with another model name, model version, vector size or format is refused; an install cut off is cleaned up; sizes are shown before download; the tab, its controls, the key field and the credits exist.
+- **iPhone check (`validation/k04.sh`):** download General from the real host, install it, search it from the Settings screen, remove it, search again (gone, space returned); install and remove times.
+- **Deps:** K02, K03.
+
+### K05: registration and the whole thing on the iPhone
+
+- **Files:** `Volocal/Pipeline/VoicePipeline.swift` (M: register the tool), `validation/k05.sh` (N), `docs/ai/initial-spec.md`, `docs/ai/plan.md`, `docs/ai/gaps.md` (M: record the feature, as the project rules require for every decision).
+- **iPhone check:** the same fact question online returns `web` (live Brave, needs the key) and with the network cut returns `offline`, or an empty list when no installed pack covers it. The network is cut with the app's existing offline switch (`OfflineGuard`), which the project's offline proof uses. Airplane Mode itself is not part of the scripted check, because a script cannot switch it. Then one spoken fact question on the local path and one on the remote path: the model calls the tool, the result reaches it, the reply says what the result says.
+- **Deps:** K01, K02, K04, and the decision on section 12, item 1.
+
+### Definition of done, mapped
+
+| # | Done when | Proven by |
+|---|---|---|
+| 1 | Each of the five cases returns exactly the JSON shown, with a test for each | K01 tests (all five); on the iPhone K01 (web cases, error) and K02 (offline cases) |
+| 2 | Online returns `web`; offline returns `offline` or an empty list | K05, with a real Brave key |
+| 3 | Installing a pack makes its facts searchable; removing takes them away | K04 tests and iPhone check |
+| 4 | Settings: install the packs, search them | K04 |
+| 5 | Existing tests pass; only approved files are touched | `scripts/test-changed.sh`, the list in section 10, and section 12, item 1 |
+
+---
+
+## 10. Proposed file list
+
+**New**
+
+- `Volocal/Tools/KnowledgeTool.swift`
+- `Volocal/Knowledge/KnowledgeStore.swift`, `KnowledgeSearch.swift`, `KnowledgePacks.swift`, `PassageSplitter.swift`, `BraveSearch.swift`
+- `Volocal/Settings/KnowledgeSettingsView.swift`
+- `Volocal/Debug/HarnessCommandsKnowledge.swift`
+- `VolocalTests/KnowledgeToolTests.swift`, `KnowledgeSearchTests.swift`, `KnowledgeStoreTests.swift`, `KnowledgePacksTests.swift`, `KnowledgeSettingsTests.swift`, `BraveSearchTests.swift`, `PassageSplitterTests.swift`
+- `VolocalTests/Resources/knowledge-fixture.vkp`, `passage-fixture.json`
+- `scripts/knowledge/build-pack.py`, `vital-lists.py`, `test-splitter.py`, `calibrate.py`, `questions.json`, `brave-compare.py`, `brave-questions.json`, `brave-stub.py`
+- `validation/k01.sh`, `k02.sh`, `k04.sh`, `k05.sh`, and their pass records under `validation/passes/`
+- `docs/ai/knowledge-search-plan.md`, `docs/ai/evidence/K01/`, `K02/`, `K04/`, `K05/`
+
+**Changed**
+
+| File | Change |
+|---|---|
+| `Volocal/Pipeline/VoicePipeline.swift` | register the tool |
+| `Volocal/Memory/TimelineSearch.swift` | three parameters on the two search branches; defaults keep memory search as it is |
+| `Volocal/Memory/TimelineStore.swift` | two options when a file is opened: excluded from backup, incremental vacuum |
+| `Volocal/App/NetworkGate.swift` | network kind `search` and its message |
+| `Volocal/Models/ModelDownloader.swift`, `ModelFileStore.swift` | the pack file kind |
+| `Volocal/Settings/SettingsTab.swift`, `SettingsRootView.swift` | the Knowledge tab |
+| `Volocal/Models/OnboardingView.swift`, `UnifiedModelManager.swift`, `Volocal/App/SettingsStore.swift` | the first-launch offer of General |
+| `Volocal/Debug/HarnessCommands.swift` | wire the harness commands |
+| `VolocalTests/SettingsShellTests.swift`, `VolocalTests/Resources/control-manifest.json` | the tab list and the regenerated control list |
+| `project.yml`, `Volocal.xcodeproj/project.pbxproj` | bundle the calibration file; the project file is regenerated when files are added |
+| `docs/ai/initial-spec.md`, `docs/ai/plan.md`, `docs/ai/gaps.md` | record the feature |
+
+**Outside the repo:** the public repo `threadedstack/volocal-knowledge`.
+
+**Not on the list, waiting for a yes or no** (section 12): the other items' checks in item 1, and `docs/privacy-policy.html` in item 5.
+
+---
+
+## 11. Looked at and not chosen
+
+| Option | Why not |
+|---|---|
+| A SQLite vector extension (the seven looked at are listed under this table) | Each would be a second vector store beside memory search's, which the user ruled out. On their own merits none is ahead either: see the list. |
+| A different embedding model (e5-small-v2 and nomic-embed score about 9 points higher on question answering) | A second model in memory beside the chat model, and a second process. Ruled out by the user. |
+| Smaller vectors (8-bit, 16-bit, or 1-bit with a second pass) | Would cut a 10,000-article library from about 4.7 GB to about 1.5 to 2.7 GB. It changes the storage memory search shares, and the quality loss for this model is not measured. A separate decision for both features. |
+| Storing vectors 1,024 to a row | 26% smaller and about 3 times faster to scan, but it changes how memory search writes and deletes single rows. Also a decision for both features. |
+| No article stage: the plain shared scan | Fine up to about one General pack (0.3 s); about 2.5 s with every pack. |
+| Candidate articles from keywords only, no article vectors | Simpler, and equal on the sample. But then the vector search never looks beyond the articles keywords found, and the task asks for embedding search across all installed packs. |
+| One SQLite file per pack | Install and remove would be instant, but each pack would have its own keyword index with scores that do not compare, so no single ranked list. |
+| Intro-only packs | 20 times smaller, but the task asks for full article text. |
+| Compressed pack files | Text is a tenth of a pack and vectors do not compress. |
+
+**The SQLite vector extensions looked at** (their pages read 2026-12-25; not verified: how much each adds to the app's size, and whether libSQL and vec1 build for iOS):
+
+| Extension | State | On the iPhone | How it searches |
+|---|---|---|---|
+| [sqlite-vec](https://github.com/asg017/sqlite-vec/releases) | v0.1.9 | no ready-made build; must be compiled into the app | scans every vector, the same work the app already does; its faster approximate search is alpha |
+| [sqlite-vss](https://github.com/asg017/sqlite-vss) | no longer developed | none | a Faiss index that must fit in memory |
+| [sqlite-vector](https://github.com/sqliteai/sqlite-vector) | 1.2.0 | a 380 KB framework, but it needs extension loading, which the system SQLite does not allow | scan only |
+| [vectorlite](https://github.com/1yefuwang1/vectorlite) | beta | no iOS build | an index held in memory |
+| [usearch](https://github.com/unum-cloud/usearch) | Swift package | yes | an index beside SQLite; no delete of single entries |
+| [libSQL](https://turso.tech/blog/approximate-nearest-neighbor-search-with-diskann-in-libsql) | released | no Swift driver found | replaces the system SQLite altogether |
+| [SQLite's vec1](https://sqlite.org/vec1/doc/trunk/doc/vec1intro.md) | v0.8 | one C file to compile in | approximate search, float32 only |
+
+Of these sqlite-vec is the strongest candidate, and its exact search is the scan the app already has. So the best way to add embedding search to SQLite here is the one memory search uses: no extension.
+
+---
+
+## 12. Outside the scope: found, reported, not fixed
+
+1. **Existing checks assume no tool is offered on an ordinary turn.** `knowledge_search` is always offered, so the system prompt of every turn gains a tool block and the mood instruction takes its "call it first" opening (`Volocal/Persona/PromptComposer.swift:22-31`). Found by reading, not by running:
+   - `validation/c03-budget.sh:138-144` asserts `"<tools>" not in prompt`; `:57-68` compares the prompt's hash with `validation/c03-prompt-baseline.json`.
+   - `validation/p01.sh:96-103` looks for the plain mood instruction in the last prompt.
+   - `validation/v04.sh:130-178` runs whole turns, and `scripts/fixtures/tool-phrases.json` holds fact questions ("who painted the Mona Lisa?") that expect **no** call.
+   - `VolocalTests/ToolLoopTests.swift:353` expects the offered list to be exactly `["echo"]`.
+   - `docs/ai/initial-spec.md:229`: "with no memory and nothing recalled the prompt is byte-identical."
+   - The automatic wait of the memory recall work was measured on prompts without a tool block.
+
+   These need new expected values. That is a change to other items' checks, so K05 (registration) waits for a yes on those edits. K01 to K04 do not touch any prompt and are not held up.
+2. **`look` ends the turn** (`Volocal/Tools/LookTool.swift`, `final = true`; `Volocal/Tools/ToolLoop.swift`, `Rounds.record`). The trained pattern "look, then knowledge_search" cannot happen while that holds.
+3. **The call-or-reply threshold** (`Volocal/Tools/NativeToolCalling.swift:33`, `calibratedThreshold = 0.35`) was fitted with only `look` on offer. Whether it lets fact questions through to `knowledge_search` shows in K05; if it does not, that is a report, not a fix.
+4. **Brave's storage terms and the conversation history.** `ConversationModel.appendToolStep` (`Volocal/Models/ConversationModel.swift:64-70`) keeps tool result text in the history, and the memory tool work (lane `t04`, not merged) saves tool rows to the timeline database. Saved Brave results may count as storing them. Training on real Brave results would conflict with the terms outright.
+5. **The privacy policy becomes untrue.** `docs/privacy-policy.html` says "Apart from model downloads and the optional remote language model above, the app sends nothing over the network." With this feature the query goes to Brave when a key is set, and packs come from GitHub. One sentence fixes it; it is not on the file list until approved.
+6. **No Brave key on this Mac.** Without one: no endpoint comparison, no live `web` answer on the iPhone, so definition-of-done item 2 cannot be closed. Everything else can be built and proven.
