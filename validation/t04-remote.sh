@@ -34,7 +34,9 @@ relaunch() { $D terminate > /dev/null; $D launch > "$EV/remote-$1-launch.log" 2>
 # What this script changes is put back on exit.
 MODE=$($D cmd get_settings '{}' 2>/dev/null | python3 -I -c 'import json,sys; d=json.load(sys.stdin); print(d["result"]["llm"]["mode"])' 2>/dev/null)
 [ -n "$MODE" ] || { echo "FAIL could not read the LLM mode before changing it"; exit 1; }
+CAMMODE=""; CAMCHANGED=0
 restore() {
+  [ "$CAMCHANGED" = 1 ] && [ -n "$CAMMODE" ] && c 99-camera set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}"
   sset 99-recall '{"key":"memory.autoRecall","value":true}'
   sset 99-wait '{"key":"memory.longestWaitSeconds","value":"auto"}'
   c 99-mode set_llm_mode "{\"mode\":\"$MODE\"}"
@@ -54,6 +56,12 @@ BEFORE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"
 [ -n "$BEFORE" ] || { echo "FAIL could not read the sampling settings before changing them"; exit 1; }
 c 00-llm llm_config '{"maxTokens":160,"greedy":true}'
 c 00-erase timeline_erase '{}'
+# The camera is off for the run: `look` is not on offer, so the question's wording cannot send the model to the camera; the setting is read first and put back.
+c 00-cam0 state '{}'
+CAMMODE=$(python3 -I -c "import json; d=json.load(open('$EV/remote-00-cam0.json')); print(d.get('result',d)['settings']['camera']['mode'])" 2>/dev/null)
+[ -n "$CAMMODE" ] || { echo "FAIL could not read camera.mode before changing it"; exit 1; }
+CAMCHANGED=1
+c 00-camoff set_setting '{"key":"camera.mode","value":"off"}'
 sset 00-recall '{"key":"memory.autoRecall","value":false}'
 c 00-remote set_remote "{\"baseURL\":\"$BASE\",\"modelName\":\"local\"}"
 c 00-mode set_llm_mode '{"mode":"remoteOnly"}'
@@ -104,10 +112,14 @@ ck "$EV/remote-02-bounds-e2e.json" 'r["bound"] is not None' "the bound is in for
 
 # 3. End to end through the OpenAI tools adapter: the server's model calls the tool and answers from the result.
 c 03-reset reset_chat '{}'
+c 03-offered tool_state '{}'
+ck "$EV/remote-03-offered.json" 'r["enabled"]==["search_memory"]' "the tools on offer for the model turn are exactly search_memory"
 c 03-turn timeline_turn '{"text":"What did I tell you earlier about the name of my pet axolotl? It is not in this conversation, so look it up."}' 150
 c 03-tools tool_state '{}'
+c 03-body last_remote_body '{}'   # the follow-up request after the tool result, as sent: evidence for a failure
 c 03-state state '{}'
 c 03-rows timeline_rows '{"last":8}'
+ck "$EV/remote-03-tools.json" 'all(c=="search_memory" for s in r["lastSteps"] for c in s["calls"])' "every call the model made is search_memory"
 ck "$EV/remote-03-tools.json" 'any("search_memory" in s["calls"] for s in r["lastSteps"])' "the remote model called search_memory"
 ck "$EV/remote-03-tools.json" 'any(x["name"]=="search_memory" and x["kind"]=="ok" and "Fizzwick" in (x["text"] or "") for s in r["lastSteps"] for x in s["results"])' "the tool result holds the planted turn"
 ck "$EV/remote-03-turn.json" '"fizzwick" in r["reply"].lower() or "gwendolyn" in r["reply"].lower()' "the reply answers from the result"

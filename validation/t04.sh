@@ -32,7 +32,9 @@ sset() { local n="$1"; c "$n" set_setting "$2"; python3 -I -c 'import json,sys; 
 relaunch() { $D terminate > /dev/null; $D launch > "$EV/local-$1-launch.log" 2>&1; c "$1-ready" wait_ready '{"timeout":240}' 260; c "$1-isolate" mic_isolate '{"on":true}'; }
 
 # What this script changes is put back on exit.
+CAMMODE=""; CAMCHANGED=0
 restore() {
+  [ "$CAMCHANGED" = 1 ] && [ -n "$CAMMODE" ] && c 99-camera set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}"
   sset 99-recall '{"key":"memory.autoRecall","value":true}'
   sset 99-wait '{"key":"memory.longestWaitSeconds","value":"auto"}'
   c 99-mode set_llm_mode '{"mode":"localOnly"}'
@@ -46,6 +48,12 @@ c 00-isolate mic_isolate '{"on":true}'   # this check is not about acoustics: th
 c 00-mode set_llm_mode '{"mode":"localOnly"}'
 c 00-llm llm_config '{"maxTokens":160}'
 c 00-erase timeline_erase '{}'
+# The camera is off for the run: `look` is not on offer, so the question's wording cannot send the model to the camera; the setting is read first and put back.
+c 00-cam0 state '{}'
+CAMMODE=$(python3 -I -c "import json; d=json.load(open('$EV/local-00-cam0.json')); print(d.get('result',d)['settings']['camera']['mode'])" 2>/dev/null)
+[ -n "$CAMMODE" ] || { echo "FAIL could not read camera.mode before changing it"; exit 1; }
+CAMCHANGED=1
+c 00-camoff set_setting '{"key":"camera.mode","value":"off"}'
 # The facts must reach the model through the tool alone: automatic recall off (the setting exists once T03 is in this tree).
 sset 00-recall '{"key":"memory.autoRecall","value":false}'
 
@@ -122,9 +130,12 @@ ck "$EV/local-03-bounds-e2e.json" 'r["bound"] is not None' "the bound is in forc
 
 # 4. End to end on the phone: the model asks for the fact with the tool, in its own native format, and answers from the result.
 c 04-reset reset_chat '{}'
+c 04-offered tool_state '{}'
+ck "$EV/local-04-offered.json" 'r["enabled"]==["search_memory"]' "the tools on offer for the model turn are exactly search_memory"
 c 04-turn timeline_turn '{"text":"What did I tell you earlier about the name of my pet axolotl? It is not in this conversation, so look it up."}' 150
 c 04-tools tool_state '{}'
 c 04-rows timeline_rows '{"last":8}'
+ck "$EV/local-04-tools.json" 'all(c=="search_memory" for s in r["lastSteps"] for c in s["calls"])' "every call the model made is search_memory"
 ck "$EV/local-04-tools.json" 'any("search_memory" in s["calls"] for s in r["lastSteps"])' "the model called search_memory"
 ck "$EV/local-04-tools.json" 'r["format"] is not None and any(s["calls"] for s in r["lastSteps"])' "the local model wrote the call in its own native format"
 ck "$EV/local-04-tools.json" 'any(x["name"]=="search_memory" and x["kind"]=="ok" and "Fizzwick" in (x["text"] or "") for s in r["lastSteps"] for x in s["results"])' "the tool result holds the planted turn"
