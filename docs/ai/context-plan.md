@@ -674,7 +674,8 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   present (the text threshold is not only a fallback for a phone without the embedding model; without vectors it is the only
   gate). The calibration set contains exact names and numbers asked alone ("what's Zbigniew's number?", which scores low
   against a long turn by cosine and is found by the text branch), paraphrases of saved facts, and unrelated messages. Each
-  threshold is the value that best separates its measured positives from its measured negatives. They are measured
+  The calibration set also holds topic-phrase rows (4.13): R01b adds them to the set, re-runs both thresholds' check and records it in
+  `docs/ai/evidence/R01/calibration.json`; the thresholds change only through evidence. Each threshold is the value that best separates its measured positives from its measured negatives. They are measured
   calibrations of relevance with their evidence files, not size limits.
 - **The text score.** FTS5's `bm25()` is a sum over the query's terms and depends on the corpus, so it is normalised per
   matched term: `textScore = −bm25(row) / m`, with `m` the number of distinct query terms the row matches (one FTS5 query per query
