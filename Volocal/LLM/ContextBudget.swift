@@ -54,13 +54,14 @@ struct ContextBudget: Equatable, Sendable {
 
     /// The tokens of each message as the window sees them: the cached count when the message carries one counted by this
     /// `tokenizer`, otherwise counted now; images at their measured cost. Only text without a count is tokenised.
+    /// `counted` is called with the index and text tokens of each message tokenised now, so the caller can keep the count.
     static func messageTokens(_ messages: [ChatMessage], tokenizer: String?, imageTokens: (ChatMessage) -> Int,
-                              count: (String) async -> Int) async -> [Int] {
+                              count: (String) async -> Int, counted: ((Int, Int) -> Void)? = nil) async -> [Int] {
         var out: [Int] = []
         out.reserveCapacity(messages.count)
-        for m in messages {
+        for (i, m) in messages.enumerated() {
             let text: Int
-            if let t = m.tokens, let id = tokenizer, m.tokenizer == id { text = t } else { text = await count(m.content) }
+            if let t = m.tokens, let id = tokenizer, m.tokenizer == id { text = t } else { text = await count(m.content); counted?(i, text) }
             out.append(text + imageTokens(m))
         }
         return out
@@ -117,13 +118,17 @@ enum RemoteWindow {
         return n.intValue
     }
 
-    /// llama.cpp `/props`: the running context of a slot.
+    /// llama.cpp `/props`: the context of ONE slot, which is what a conversation gets. Verified on the Mac's llama-server (build 13368,
+    /// `-c 8192 --parallel 2`): `default_generation_settings.n_ctx` = 4096 and `total_slots` = 2. A server that only reports a
+    /// top-level `n_ctx` is read as the total across `total_slots`.
     static func parseProps(_ body: [String: Any]) -> Int? {
         if let d = body["default_generation_settings"] as? [String: Any], let n = int(d["n_ctx"]) { return n }
-        return int(body["n_ctx"])
+        guard let total = int(body["n_ctx"]) else { return nil }
+        return total / max(1, int(body["total_slots"]) ?? 1)
     }
 
-    /// `/v1/models` (llama.cpp): `meta.n_ctx` of the entry for `model`, or of the only entry.
+    /// `/v1/models` (llama.cpp): `meta.n_ctx` of the entry for `model`, or of the only entry. Read after `/props`: the same build
+    /// reports 4096 here too, but other builds report the context across all slots, which no single conversation gets.
     static func parseModels(_ models: [RemoteModelInfo], model: String) -> Int? {
         if let m = models.first(where: { $0.id == model }) { return m.nCtx }
         return models.count == 1 ? models[0].nCtx : nil
@@ -141,8 +146,9 @@ enum RemoteWindow {
         int(body["loaded_context_length"]) ?? int(body["max_context_length"])
     }
 
-    /// Asks the server in the order of the dialects above. nil when no endpoint answers with a size.
-    static func fetch(config cfg: RemoteServerConfig, timeout: TimeInterval = 5) async -> Int? {
+    /// Asks the server: `/props` (per-slot), `/v1/models`, Ollama, LM Studio. nil when no endpoint answers with a size.
+    static func fetch(config cfg: RemoteServerConfig) async -> Int? {
+        let timeout = cfg.timeoutSeconds   // the endpoint's own setting
         guard RemoteDiagnostics.validate(cfg) == nil, (try? NetworkGate.allow(.remote)) != nil,
               let root = RemoteOpenAIProvider.serverRoot(base: cfg.baseURL) else { return nil }
         let sc = URLSessionConfiguration.ephemeral
@@ -162,8 +168,8 @@ enum RemoteWindow {
             guard let (data, resp) = try? await session.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200 else { return nil }
             return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
         }
-        if let models = try? await RemoteDiagnostics.listModels(config: cfg, timeout: timeout), let n = parseModels(models, model: cfg.modelName) { return n }
         if let b = await get("/props"), let n = parseProps(b) { return n }
+        if let models = try? await RemoteDiagnostics.listModels(config: cfg, timeout: timeout), let n = parseModels(models, model: cfg.modelName) { return n }
         if let b = await get("/api/show", post: ["model": cfg.modelName]), let n = parseOllamaShow(b) { return n }
         if let id = cfg.modelName.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
            let b = await get("/api/v0/models/" + id), let n = parseLMStudio(b) { return n }

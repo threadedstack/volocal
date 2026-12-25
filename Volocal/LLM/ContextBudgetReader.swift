@@ -24,14 +24,16 @@ struct BudgetReport: Sendable {
 /// The server's reported windows by endpoint and model. A lookup that fails is not kept: the next one asks again.
 @MainActor
 enum RemoteWindowLookup {
-    private static var known: [String: Int] = [:]
+    /// The answer per endpoint and model, `.some(nil)` when the server was asked and reported nothing: it is not asked again until
+    /// `refresh` (Test connection, the harness) or the endpoint changes, so the Brain tab never probes the network on every redraw.
+    private static var known: [String: Int?] = [:]
 
     static func reported(_ cfg: RemoteServerConfig, refresh: Bool = false) async -> Int? {
         let key = cfg.baseURL + "|" + cfg.modelName
-        if !refresh, let n = known[key] { return n }
-        guard let n = await RemoteWindow.fetch(config: cfg) else { return nil }
-        known[key] = n
-        logger.info("[budget] remote window reported=\(n) endpoint=\(cfg.baseURL)")
+        if !refresh, let answer = known[key] { return answer }
+        let n = await RemoteWindow.fetch(config: cfg)
+        known.updateValue(n, forKey: key)
+        logger.info("[budget] remote window reported=\(n.map(String.init) ?? "none") endpoint=\(cfg.baseURL)")
         return n
     }
 

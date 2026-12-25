@@ -58,6 +58,8 @@ struct RemoteTurnStats: Equatable, Sendable {
     var reasoningDeltas = 0
     var outcome = ""
     var maxGapMs = 0
+    /// The server's reported token counts for this request, when it sent them.
+    var usage: RemoteUsage?
 }
 
 /// `LLMBackend` for any OpenAI-compatible chat server (llama.cpp `llama-server`, Ollama, LM Studio, OpenAI...).
@@ -459,6 +461,7 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                     if let err = obj["error"] as? [String: Any] {
                         throw RemoteError.server((err["message"] as? String) ?? "error")
                     }
+                    if let u = obj["usage"] as? [String: Any], let usage = RemoteUsage(u) { stats.usage = usage }
                     guard let choice = (obj["choices"] as? [[String: Any]])?.first else { continue }
                     if let delta = choice["delta"] as? [String: Any] {
                         let reasoning = (delta["reasoning_content"] as? String) ?? (delta["reasoning"] as? String)

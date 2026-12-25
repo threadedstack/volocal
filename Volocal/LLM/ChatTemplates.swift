@@ -21,6 +21,8 @@ struct ChatMessage: Equatable, Codable, Sendable {
     /// encoded. Whoever changes `content` clears it.
     var tokens: Int? = nil
     var tokenizer: String? = nil
+    /// The history message this was made from (not encoded, not part of equality): lets the provider hand a new count back.
+    var sourceID: UUID? = nil
 
     static func == (a: ChatMessage, b: ChatMessage) -> Bool {
         a.role == b.role && a.content == b.content && a.images == b.images && a.toolCalls == b.toolCalls && a.toolCallID == b.toolCallID

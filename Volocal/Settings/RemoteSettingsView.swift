@@ -35,6 +35,7 @@ final class RemoteSettingsModel: ObservableObject {
         guard token == testToken else { return }
         result = r
         if r.ok { models = r.models }
+        RemoteWindowLookup.forget()   // a server that was silent may report its window now
         testing = false
     }
 

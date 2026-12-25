@@ -66,6 +66,7 @@ final class ContextBudgetTests: XCTestCase {
     func testServerReportsOfEachDialectAreRead() {
         XCTAssertEqual(RemoteWindow.parseProps(["default_generation_settings": ["n_ctx": 16_384]]), 16_384)
         XCTAssertEqual(RemoteWindow.parseProps(["n_ctx": 2_048]), 2_048)
+        XCTAssertEqual(RemoteWindow.parseProps(["n_ctx": 8_192, "total_slots": 2]), 4_096, "a total across slots is split")
         XCTAssertNil(RemoteWindow.parseProps(["x": 1]))
         XCTAssertEqual(RemoteWindow.parseOllamaShow(["model_info": ["general.architecture": "llama", "llama.context_length": 131_072, "other.context_length": 5]]), 131_072)
         XCTAssertEqual(RemoteWindow.parseOllamaShow(["model_info": ["qwen2.context_length": 32_768]]), 32_768)
@@ -88,14 +89,37 @@ final class ContextBudgetTests: XCTestCase {
         var cfg = RemoteServerConfig()
         cfg.baseURL = server.base + "/v1"
         server.steps = body(#"{"data":[{"id":"local","meta":{"n_ctx":4096}}]}"#)
-        let fromModels = await RemoteWindow.fetch(config: cfg, timeout: 5)
+        let fromModels = await RemoteWindow.fetch(config: cfg)
         XCTAssertEqual(fromModels, 4_096)
         server.steps = body(#"{"data":[{"id":"local"}],"default_generation_settings":{"n_ctx":6144}}"#)
-        let fromProps = await RemoteWindow.fetch(config: cfg, timeout: 5)
+        let fromProps = await RemoteWindow.fetch(config: cfg)
         XCTAssertEqual(fromProps, 6_144)
+        // Two slots: /props reports one slot's context, /v1/models the total. The slot's is the conversation's window.
+        server.steps = body(#"{"default_generation_settings":{"n_ctx":4096},"total_slots":2,"data":[{"id":"local","meta":{"n_ctx":8192}}]}"#)
+        let perSlot = await RemoteWindow.fetch(config: cfg)
+        XCTAssertEqual(perSlot, 4_096)
         server.steps = body(#"{"data":[{"id":"local"}]}"#)
-        let none = await RemoteWindow.fetch(config: cfg, timeout: 5)
+        let none = await RemoteWindow.fetch(config: cfg)
         XCTAssertNil(none)
+    }
+
+    func testAFailedLookupIsNotAskedAgainUntilRefreshed() async throws {
+        let server = try LoopbackServer()
+        try await server.start()
+        defer { server.stop() }
+        server.steps = [.send(LoopbackServer.head("200 OK", type: "application/json").replacingOccurrences(of: "Connection: close", with: "Content-Length: 2\r\nConnection: close")), .send("{}"), .close]
+        var cfg = RemoteServerConfig()
+        cfg.baseURL = server.base + "/v1"
+        RemoteWindowLookup.forget()
+        let first = await RemoteWindowLookup.reported(cfg)
+        XCTAssertNil(first)
+        let asked = server.requests.count
+        XCTAssertGreaterThan(asked, 0)
+        _ = await RemoteWindowLookup.reported(cfg)
+        _ = await RemoteWindowLookup.reported(cfg)
+        XCTAssertEqual(server.requests.count, asked, "redraws do not probe the network")
+        _ = await RemoteWindowLookup.reported(cfg, refresh: true)
+        XCTAssertGreaterThan(server.requests.count, asked)
     }
 
     func testWindowOfTheConversationFollowsTheMode() async throws {
@@ -193,6 +217,72 @@ final class ContextBudgetTests: XCTestCase {
         let chat = [m, a].chatMessages
         XCTAssertEqual(chat.map(\.tokens), [1, 7])
         XCTAssertEqual(chat[1].content, "[mood:happy:2] hi", "the count is of the text the prompt carries")
+    }
+
+    // MARK: The server's usage
+
+    func testUsageIsReadFromAChunk() {
+        let u = RemoteUsage(["prompt_tokens": 120, "completion_tokens": 40, "completion_tokens_details": ["reasoning_tokens": 15]])
+        XCTAssertEqual(u, RemoteUsage(promptTokens: 120, completionTokens: 40, reasoningTokens: 15))
+        XCTAssertNil(RemoteUsage(["total_tokens": 3]))
+        XCTAssertNil(RemoteUsage(["prompt_tokens": 5, "completion_tokens": 2])?.reasoningTokens)
+    }
+
+    func testReplyCountIsCompletionLessReasoning() {
+        XCTAssertEqual(RemoteCountLedger.replyTokens(RemoteUsage(completionTokens: 40, reasoningTokens: 15), thinks: true), 25)
+        XCTAssertEqual(RemoteCountLedger.replyTokens(RemoteUsage(completionTokens: 40), thinks: false), 40)
+        XCTAssertNil(RemoteCountLedger.replyTokens(RemoteUsage(completionTokens: 40), thinks: true), "reasoning unreported and the model thinks: nothing is written")
+        XCTAssertNil(RemoteCountLedger.replyTokens(RemoteUsage(completionTokens: 10, reasoningTokens: 10), thinks: true))
+        XCTAssertNil(RemoteCountLedger.replyTokens(RemoteUsage(promptTokens: 9), thinks: false))
+    }
+
+    func testUserCountIsThePromptGrowthLessTheReply() {
+        var l = RemoteCountLedger()
+        let first = l.note(RemoteUsage(promptTokens: 200, completionTokens: 30), thinks: false)
+        XCTAssertEqual(first.reply, 30)
+        XCTAssertNil(first.user, "the first turn has no previous turn to subtract")
+        let second = l.note(RemoteUsage(promptTokens: 255, completionTokens: 20), thinks: false)
+        XCTAssertEqual(second.user, 255 - 200 - 30)
+        XCTAssertEqual(second.reply, 20)
+        let third = l.note(RemoteUsage(promptTokens: 300, completionTokens: 12), thinks: false)
+        XCTAssertEqual(third.user, 300 - 255 - 20)
+        l.forget()
+        XCTAssertNil(l.note(RemoteUsage(promptTokens: 400, completionTokens: 5), thinks: false).user, "a reset conversation starts over")
+        // A turn whose reply cannot be counted breaks the chain.
+        _ = l.note(RemoteUsage(promptTokens: 450, completionTokens: 5), thinks: true)
+        XCTAssertNil(l.note(RemoteUsage(promptTokens: 500, completionTokens: 5), thinks: false).user)
+    }
+
+    func testTheProviderKeepsTheUsageOfAStreamWithoutAskingForIt() async throws {
+        let server = try LoopbackServer()
+        try await server.start()
+        defer { server.stop() }
+        let last = #"{"choices":[{"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":77,"completion_tokens":9,"completion_tokens_details":{"reasoning_tokens":4}}}"#
+        server.steps = [.send(LoopbackServer.head()), .send(LoopbackServer.chunk("Hello there.")), .send("data: \(last)\n\n"), .send("data: [DONE]\n\n"), .close]
+        var cfg = RemoteServerConfig()
+        cfg.baseURL = server.base + "/v1"
+        let remote = RemoteOpenAIProvider(config: { cfg }, systemPrompt: { "sys" }, thinkingOff: { true })
+        for try await _ in remote.streamResponse(messages: [ChatMessage(role: .user, content: "hi")], params: SamplingParams.voiceDefault) {}
+        XCTAssertEqual(remote.lastStats.usage, RemoteUsage(promptTokens: 77, completionTokens: 9, reasoningTokens: 4))
+        let body = String(decoding: remote.debugLastRequestBody ?? Data(), as: UTF8.self)
+        XCTAssertFalse(body.contains("stream_options"), "the request is not changed to get usage")
+    }
+
+    // MARK: The snapshot follows the settings
+
+    func testWithoutAModelTheBudgetFollowsThePersonaAndTheReplySetting() async {
+        let p = LocalLlamaProvider()
+        p.persona = "short"
+        let a = await p.budgetSnapshot(window: 4_096)
+        XCTAssertFalse(a.measured)
+        p.persona = String(repeating: "longer persona text ", count: 20)
+        var s = SamplingParams.voiceDefault
+        s.maxTokens = 321
+        p.setSampling(s)
+        let b = await p.budgetSnapshot(window: 4_096)
+        XCTAssertGreaterThan(b.budget.system, a.budget.system)
+        XCTAssertEqual(b.budget.reply, 321)
+        XCTAssertEqual(b.budget.window, 4_096)
     }
 
     // MARK: meta.tokens
