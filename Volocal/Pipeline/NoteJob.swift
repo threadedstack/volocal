@@ -1,0 +1,222 @@
+import Foundation
+
+private let logger = VLog.logger("idle")
+
+/// One request of the note job: the fixed prompt and the source, and the bound on what comes back (4.3).
+struct NoteRequest: Equatable, Sendable {
+    var system: String
+    var user: String
+    /// The most tokens the writer may generate: `CompactionJob.maxOutputTokens` of the source.
+    var maxTokens: Int
+}
+
+struct NoteOutput: Equatable, Sendable {
+    var text: String
+    /// The writer ended the text itself; false = the bound cut it off.
+    var finished: Bool
+    /// The writer's own count of the generated tokens, when it has one (a server's reported usage).
+    var tokens: Int?
+}
+
+enum NoteWriteResult: Equatable, Sendable {
+    case written(NoteOutput)
+    /// A stop request ended the job; its progress is kept by the writer where it can be.
+    case stopped
+    /// The writer could not take the request now (no model loaded, no room in the cells): another writer, or a later break.
+    case unavailable(String)
+    case failed(String)
+}
+
+/// Who writes a note: the model that answers (4.3). Local turns, the local model; remote turns, the remote model with a plain request.
+@MainActor
+protocol NoteWriter: AnyObject {
+    /// `local` or `remote`.
+    var route: String { get }
+    /// The model that writes: the local model file, or `remote:<model name>`. A note records it; `c` is kept per writer model.
+    var modelID: String? { get }
+    /// The calibration file's `c` for this model (the catalog models' planted-fact measurement), when it has one.
+    var calibratedChunk: Int? { get }
+    func write(_ request: NoteRequest, stop: IdleStop) async -> NoteWriteResult
+}
+
+/// Order 30 (4.5): writes the notes. At every break the final exchanges that have no note yet are noted, one chunk at a time; a backlog is cut at
+/// exchange boundaries into consecutive chunks of at most `c` (4.3). Notes and the facts of their job are saved in one transaction and the
+/// next job starts from there, so the notes always form a prefix of the timeline. A stopped job keeps nothing but what the writer keeps
+/// (its generation resumes where it stopped) and the next break starts it again.
+@MainActor
+final class NoteJob: IdleJob {
+    nonisolated static let jobName = "notes"
+    let name = NoteJob.jobName
+    let order = 30
+
+    private let store: TimelineStore
+    private let writers: () -> [NoteWriter]
+    private let count: (String) -> Int
+    private let lastFinal: () -> Bool
+    /// A compaction step is due or in progress: it uses the second place first (4.5 order), so no note job starts.
+    private let stepPending: () async -> Bool
+    private let onWritten: () -> Void
+
+    // What the last passes did, for the harness and the checks.
+    private(set) var accepted = 0
+    private(set) var rejections: [String: Int] = [:]
+    private(set) var failures = 0
+    private(set) var factsSaved = 0
+    private(set) var jobs: [[String: Any]] = []
+    /// `c` per writer model, read from the store on first use.
+    private var sizes: [String: NoteChunkSize] = [:]
+    /// After a rejection the next attempt at the same head takes this many exchanges.
+    private var override: (first: Int64, count: Int)?
+    /// A chunk that could not be made shorter than its source with every exchange there is: waits for one more.
+    private var waitingFor: (first: Int64, available: Int)?
+
+    init(store: TimelineStore, writers: @escaping () -> [NoteWriter], count: @escaping (String) -> Int, lastFinal: @escaping () -> Bool,
+         stepPending: @escaping () async -> Bool = { false }, onWritten: @escaping () -> Void = {}) {
+        self.store = store
+        self.writers = writers
+        self.count = count
+        self.lastFinal = lastFinal
+        self.stepPending = stepPending
+        self.onWritten = onWritten
+    }
+
+    // MARK: What is next
+
+    struct Plan {
+        var chunk: [CompactionJob.Exchange]
+        var available: Int
+        var source: String
+        var sourceTokens: Int
+    }
+
+    private func size(for writer: NoteWriter) async -> NoteChunkSize {
+        guard let id = writer.modelID else { return NoteChunkSize(learned: nil, calibrated: writer.calibratedChunk) }
+        if let s = sizes[id] { return s }
+        let learned = await store.metaValue(NoteChunkSize.key(model: id)).flatMap(Int.init)
+        let s = NoteChunkSize(learned: learned, calibrated: writer.calibratedChunk)
+        sizes[id] = s
+        return s
+    }
+
+    /// The oldest run's exchanges without a note, as the next chunk: as many whole exchanges as fit `c`, at least one.
+    func nextPlan(limit: Int?) async -> Plan? {
+        let after = (try? await store.lastNotedSeq()) ?? 0
+        var asked = 2
+        while true {
+            guard let rows = try? await store.turns(fromSeq: after + 1, limit: asked) else { return nil }
+            let exhausted = rows.count < asked
+            var runs = CompactionJob.exchanges(rows: rows, lastFinal: lastFinal())
+            // Rows that stopped short of the end of the timeline may stop inside the last exchange: it is whole only when more rows were read.
+            if !exhausted, var last = runs.popLast() { last.removeLast(); if !last.isEmpty { runs.append(last) } }
+            // The rows read show the chunk when the oldest run has an exchange past it (or there are no more rows).
+            let run = runs.first ?? []
+            let head = run.first?.firstSeq
+            let forced = override.flatMap { $0.first == head ? $0.count : nil }
+            let chunk = CompactionJob.nextChunk(runs: runs, limit: limit, exchangeCount: forced) { count(CompactionJob.source(of: [$0])) }
+            if !chunk.isEmpty, exhausted || run.count > chunk.count || runs.count > 1 {
+                let source = CompactionJob.source(of: chunk)
+                if let w = waitingFor, w.first == chunk.first?.firstSeq, run.count <= w.available { return nil }
+                return Plan(chunk: chunk, available: run.count, source: source, sourceTokens: count(source))
+            }
+            if exhausted { return nil }
+            asked *= 2
+        }
+    }
+
+    func hasWork() async -> Bool {
+        guard !writers().isEmpty, !(await stepPending()) else { return false }
+        let limit = await size(for: writers()[0]).limit
+        return await nextPlan(limit: limit) != nil
+    }
+
+    // MARK: Running
+
+    func run(stop: IdleStop) async -> Bool {
+        var worked = false
+        while !stop.requested {
+            let ws = writers()
+            guard let first = ws.first, !(await stepPending()) else { return worked }
+            var size = await size(for: first)
+            guard let plan = await nextPlan(limit: size.limit) else { return worked }
+            let request = NoteRequest(system: CompactionJob.systemPrompt, user: CompactionJob.userMessage(source: plan.source),
+                                      maxTokens: CompactionJob.maxOutputTokens(sourceTokens: plan.sourceTokens))
+            let t0 = IdleWork.clock()
+            var output: NoteOutput?
+            var by: NoteWriter?
+            for w in ws {
+                switch await w.write(request, stop: stop) {
+                case .written(let o): output = o; by = w
+                case .stopped: return worked
+                case .unavailable(let why): logger.info("[notes] \(w.route) unavailable: \(why)")
+                case .failed(let why): failures += 1; logger.warning("[notes] \(w.route) failed: \(why)")
+                }
+                if output != nil { break }
+            }
+            guard let output, let by else { return worked }   // every writer refused: the next break tries again
+            let seconds = IdleWork.clock() - t0
+            let chunk = plan.chunk
+            var record: [String: Any] = ["exchanges": chunk.count, "sourceTokens": plan.sourceTokens, "seconds": seconds, "route": by.route,
+                                         "first": chunk[0].firstSeq, "last": chunk[chunk.count - 1].lastSeq, "cut": !output.finished]
+            let verdict = CompactionJob.parse(output.text, finished: output.finished)
+            var rejection: CompactionJob.Rejection?
+            switch verdict {
+            case .failure(let r): rejection = r
+            case .success(let parsed):
+                rejection = CompactionJob.check(parsed, source: plan.source, sourceTokens: plan.sourceTokens, count: count)
+                if rejection == nil {
+                    let made = CompactionJob.entry(from: parsed, exchanges: chunk, model: by.modelID)
+                    do {
+                        let r = try await store.putNote(made.entry, facts: made.facts)
+                        factsSaved += r.facts.count
+                        accepted += 1
+                        override = nil; waitingFor = nil
+                        size.accepted(sourceTokens: plan.sourceTokens)
+                        if let id = by.modelID {
+                            sizes[id] = size
+                            if let c = size.learned { try? await store.setMetaValue(NoteChunkSize.key(model: id), String(c)) }
+                        }
+                        record["noteTokens"] = count(parsed.note); record["facts"] = r.facts.count; record["accepted"] = true
+                        remember(record)
+                        onWritten()
+                        worked = true
+                        continue
+                    } catch {
+                        failures += 1
+                        logger.error("[notes] save failed: \(String(describing: error))")
+                        return worked
+                    }
+                }
+            }
+            // Rejected: nothing is saved, and the next break tries again with the remedy of 4.3.
+            let r = rejection!
+            rejections[r.rawValue, default: 0] += 1
+            record["accepted"] = false; record["rejection"] = r.rawValue
+            remember(record)
+            let head = chunk[0].firstSeq
+            switch r {
+            case .notShorter, .noWholeSentence:
+                // The source was too short for this model to write a shorter note, or the output was cut: one more exchange joins it.
+                if plan.available > chunk.count { override = (head, chunk.count + 1) } else { waitingFor = (head, plan.available) }
+            default:
+                override = (head, 1)   // split into its single exchanges
+            }
+            logger.info("[notes] rejected \(r.rawValue) exchanges=\(chunk.count) source_tokens=\(plan.sourceTokens)")
+            return false
+        }
+        return worked
+    }
+
+    private func remember(_ record: [String: Any]) {
+        jobs.append(record)
+    }
+
+    /// Reset chat or a model/persona/context change: the remedies of a rejection were for a conversation or model that is gone.
+    func discardProgress() { override = nil; waitingFor = nil }
+
+    func chunkSize(model: String) -> NoteChunkSize? { sizes[model] }
+
+    var json: [String: Any] {
+        ["accepted": accepted, "rejections": rejections, "failures": failures, "facts": factsSaved,
+         "c": sizes.mapValues { $0.limit ?? NSNull() as Any }, "jobs": jobs]
+    }
+}

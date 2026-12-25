@@ -489,6 +489,9 @@ struct ContextCalibration: Codable, Equatable, Sendable {
         var baseline: Baseline?
         /// The same turns at the one user-override size (measured for one model).
         var baselineOverride: Baseline?
+        /// `c` (4.3): the largest source, in tokens, a note of this model passed the checks with, measured by C04's planted-fact run. Absent: the model
+        /// starts at one exchange and learns it (`NoteChunkSize`).
+        var noteChunkTokens: Int?
     }
 
     var version = 1
