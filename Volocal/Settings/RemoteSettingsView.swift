@@ -77,6 +77,11 @@ struct RemoteSettingsView: View {
 
     private var baseURL: Binding<String> { Binding(get: { store.llm.remote.baseURL }, set: { store.llm.remote.baseURL = $0 }) }
     private var modelName: Binding<String> { Binding(get: { store.llm.remote.modelName }, set: { store.llm.remote.modelName = $0 }) }
+    /// Tokens of the endpoint's window, "" = automatic. Used when the server does not report one.
+    private var contextWindow: Binding<String> {
+        Binding(get: { store.llm.remote.contextWindow > 0 ? String(store.llm.remote.contextWindow) : "" },
+                set: { store.llm.remote.contextWindow = max(0, Int($0.trimmingCharacters(in: .whitespaces)) ?? 0) })
+    }
     private var apiKey: Binding<String> { Binding(get: { store.llm.remote.apiKey }, set: { store.llm.remote.apiKey = $0 }) }
 
     var body: some View {
@@ -140,6 +145,13 @@ struct RemoteSettingsView: View {
                         .buttonStyle(.borderless)
                         .harnessControl(id: "remote.timeout.inc") { bumpTimeout(0.5) }
                 }
+            }
+            Section("Context window") {
+                TextField("automatic", text: contextWindow)
+                    .keyboardType(.numberPad)
+                    .harnessControl(id: "remote.contextWindow", text: contextWindow)
+                Text("The window of this server's model in tokens. The server's own report wins; with neither, the phone model's context size is used.")
+                    .font(.footnote).foregroundStyle(.secondary)
             }
             Section("Connection") {
                 Button { Task { await model.test(store: store) } } label: {

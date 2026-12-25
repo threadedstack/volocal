@@ -398,12 +398,25 @@ final class VoicePipeline: ObservableObject {
     /// Unit tests: put the published state in a given phase without running a turn.
     func testSetState(_ s: PipelineState) { state = s }
 
+    /// Counts the newest message's text once with the loaded tokenizer, so the window never tokenises it again (context plan 4.1):
+    /// the live message keeps the count of the text the prompt carries, and the saved row (`rowText`, one utterance) gets its own
+    /// in `meta.tokens`. Nothing happens with no model loaded; the provider then counts the message when it is first needed.
+    private func countTokens(rowText: String, seq: Int64?) {
+        guard let ctx = llmManager.local.context, let tokenizer = llmManager.local.tokenizerID, !conversationHistory.isEmpty else { return }
+        let i = conversationHistory.count - 1
+        conversationHistory[i].tokens = ctx.tokenCountNow(conversationHistory[i].rawText ?? conversationHistory[i].text)
+        conversationHistory[i].tokenizer = tokenizer
+        if let seq { timeline?.recordTokens(seq: seq, tokens: ctx.tokenCountNow(rowText), tokenizer: tokenizer) }
+    }
+
     /// Harness `seed_history`: replaces the live window with `messages`, saved like live turns after a reset marker.
     func debugSeedHistory(_ messages: [(ConversationMessage.Role, String)]) {
         resetChat()
-        conversationHistory = messages.map { role, text in
+        conversationHistory = []
+        for (role, text) in messages {
             let row = role == .user ? timeline?.recordUser(text) : timeline?.recordAssistant(text, raw: nil, meta: TurnMeta())
-            return ConversationMessage(id: row?.id ?? UUID(), role: role, text: text, timestamp: row?.ts ?? Date(), seq: row?.seq)
+            conversationHistory.append(ConversationMessage(id: row?.id ?? UUID(), role: role, text: text, timestamp: row?.ts ?? Date(), seq: row?.seq))
+            countTokens(rowText: text, seq: row?.seq)
         }
     }
 
@@ -837,6 +850,7 @@ final class VoicePipeline: ObservableObject {
         // A roll step in flight is cancelled: the turn does not wait for it.
         if llmManager.local.warming { llmManager.local.cancelWarm() }
         conversationHistory.appendUserMessage(text, images: pendingImages + frames, frameCount: frames.count, row: row)
+        countTokens(rowText: text, seq: row?.seq)
         pendingImages = []
         conversationHistory.releaseOlderImagePixels()
         currentTranscript = text
@@ -958,6 +972,7 @@ final class VoicePipeline: ObservableObject {
                 let assistantMessage = ConversationMessage(id: row?.id ?? UUID(), role: .assistant, text: currentResponse, rawText: raw,
                                                            timestamp: row?.ts ?? Date(), seq: row?.seq)
                 conversationHistory.append(assistantMessage)
+                countTokens(rowText: raw ?? currentResponse, seq: row?.seq)
                 trimHistory()
             }
             // Clear so the partial response bubble disappears

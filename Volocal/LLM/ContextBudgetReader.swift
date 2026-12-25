@@ -1,0 +1,59 @@
+import Foundation
+
+private let logger = VLog.logger("llm")
+
+/// What `budget_state` and the Brain tab's budget line show: the budget of the path that answers (context plan 4.1, 4.7).
+struct BudgetReport: Sendable {
+    var budget: ContextBudget
+    /// The terms were counted with the loaded tokenizer (false: no model is loaded, counts are UTF-8 bytes).
+    var measured: Bool
+    /// `local`, or `remote` when the mode sends the conversation to a server.
+    var path: String
+    /// Where `budget.window` came from.
+    var source: WindowSource
+    /// The local context the fallback runs with (always the local `n`).
+    var localWindow: Int
+
+    var json: [String: Any] {
+        var o = budget.json
+        o["measured"] = measured; o["path"] = path; o["windowSource"] = source.rawValue; o["localN"] = localWindow
+        return o
+    }
+}
+
+/// The server's reported windows by endpoint and model. A lookup that fails is not kept: the next one asks again.
+@MainActor
+enum RemoteWindowLookup {
+    private static var known: [String: Int] = [:]
+
+    static func reported(_ cfg: RemoteServerConfig, refresh: Bool = false) async -> Int? {
+        let key = cfg.baseURL + "|" + cfg.modelName
+        if !refresh, let n = known[key] { return n }
+        guard let n = await RemoteWindow.fetch(config: cfg) else { return nil }
+        known[key] = n
+        logger.info("[budget] remote window reported=\(n) endpoint=\(cfg.baseURL)")
+        return n
+    }
+
+    static func forget() { known.removeAll() }
+}
+
+extension LLMManager {
+    /// The window of the conversation the next turn sends: the local context in `.localOnly`; with a server in the mode, the
+    /// remote window of 4.1 (reported, else the user's value, else the local `n`, else the planned size).
+    func resolvedWindow(settings: SettingsStore = .shared, refresh: Bool = false) async -> ResolvedWindow {
+        let cfg = settings.llm.remote
+        let loaded = local.context != nil
+        let n = local.contextTokens
+        guard settings.llm.mode != .localOnly else { return ResolvedWindow(tokens: n, source: loaded ? .local : .planned) }
+        let reported = await RemoteWindowLookup.reported(cfg, refresh: refresh)
+        return RemoteWindow.resolve(reported: reported, user: cfg.contextWindow, local: loaded ? n : nil, planned: n)
+    }
+
+    func budgetReport(settings: SettingsStore = .shared, refresh: Bool = false) async -> BudgetReport {
+        let window = await resolvedWindow(settings: settings, refresh: refresh)
+        let snap = await local.budgetSnapshot(window: window.tokens)
+        return BudgetReport(budget: snap.budget, measured: snap.measured, path: settings.llm.mode == .localOnly ? "local" : "remote",
+                            source: window.source, localWindow: local.contextTokens)
+    }
+}

@@ -26,8 +26,11 @@ struct RemoteServerConfig: Codable, Equatable, Sendable {
     var apiKey = ""
     var timeoutSeconds: TimeInterval = 2.5
     var serverType: RemoteServerType = .llamaCpp
+    /// The context window of this endpoint's model in tokens, used when the server does not report one; 0 = automatic (the
+    /// loaded local model's size, context plan 4.1).
+    var contextWindow = 0
 
-    private enum CodingKeys: String, CodingKey { case baseURL, modelName, timeoutSeconds, serverType }
+    private enum CodingKeys: String, CodingKey { case baseURL, modelName, timeoutSeconds, serverType, contextWindow }
 
     init() {}
     init(from decoder: Decoder) throws {
@@ -37,6 +40,7 @@ struct RemoteServerConfig: Codable, Equatable, Sendable {
         modelName = c.lenient(String.self, .modelName, d.modelName)
         timeoutSeconds = c.lenient(TimeInterval.self, .timeoutSeconds, d.timeoutSeconds)
         serverType = c.lenient(RemoteServerType.self, .serverType, d.serverType)
+        contextWindow = c.lenient(Int.self, .contextWindow, d.contextWindow)
     }
 }
 
@@ -650,7 +654,7 @@ final class SettingsStore: ObservableObject {
     // MARK: Generic access (harness `set_setting` / `get_settings`, S-items)
 
     static let keys: [String] = [
-        "llm.mode", "llm.localModelID", "llm.remote.baseURL", "llm.remote.modelName", "llm.remote.apiKey", "llm.remote.timeoutSeconds", "llm.remote.serverType", "llm.thinking",
+        "llm.mode", "llm.localModelID", "llm.remote.baseURL", "llm.remote.modelName", "llm.remote.apiKey", "llm.remote.timeoutSeconds", "llm.remote.serverType", "llm.remote.contextWindow", "llm.thinking",
         "voice.voiceName", "voice.speed", "voice.eouDebounceMs",
         "face.accentHex", "face.transcript", "face.metricsOverlay", "face.sleepAfterSec", "face.idleMotion", "face.orientation",
         "camera.mode", "camera.position", "camera.intervalMs",
@@ -690,6 +694,9 @@ final class SettingsStore: ObservableObject {
         case "llm.remote.serverType":
             guard let t = RemoteServerType(rawValue: try str()) else { throw bad("one of \(RemoteServerType.allCases.map(\.rawValue))") }
             llm.remote.serverType = t
+        case "llm.remote.contextWindow":
+            let n = try num(); guard n >= 0, n == n.rounded(), n <= Double(Int32.max) else { throw bad("whole tokens, 0 = automatic") }
+            llm.remote.contextWindow = Int(n)
         case "llm.thinking":
             guard let m = ThinkingMode(rawValue: try str()) else { throw bad("one of \(ThinkingMode.allCases.map(\.rawValue))") }
             llm.thinking = m

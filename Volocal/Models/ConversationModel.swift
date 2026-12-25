@@ -22,6 +22,10 @@ struct ConversationMessage: Identifiable {
     var timestamp = Date()
     /// Row number of the message's first utterance in the saved timeline; nil when it has no row.
     var seq: Int64? = nil
+    /// Tokens of the text the prompt carries for this message (`rawText ?? text`), counted by `tokenizer`; nil = not counted yet.
+    /// Images are not in it: they are counted by their own measured cost. Set once and kept, so a turn tokenises only new text.
+    var tokens: Int? = nil
+    var tokenizer: String? = nil
 
     /// Carries a picture anywhere: on the turn itself or on a tool result (`look`).
     var hasImages: Bool { !images.isEmpty || !(toolResult?.images.isEmpty ?? true) }
@@ -88,6 +92,8 @@ extension Array where Element == ConversationMessage {
             var m = ConversationMessage(id: row?.id ?? UUID(), role: .user, text: text, images: images,
                                         timestamp: row?.ts ?? Date(), seq: row?.seq)
             m.frameCount = Swift.min(frameCount, images.count)
+            // A saved picture restores as the collapsed-image text, which the stored count did not include.
+            if row?.meta.image != true { m.tokens = row?.meta.tokens; m.tokenizer = row?.meta.tokenizer }
             append(m)
         }
     }
@@ -102,7 +108,9 @@ extension Array where Element == ConversationMessage {
             appendUserMessage(shown, row: row)
         case .assistant:
             guard row.meta.interrupted != true else { return }
-            append(ConversationMessage(id: row.id, role: .assistant, text: row.text, rawText: row.raw, timestamp: row.ts, seq: row.seq))
+            var m = ConversationMessage(id: row.id, role: .assistant, text: row.text, rawText: row.raw, timestamp: row.ts, seq: row.seq)
+            m.tokens = row.meta.tokens; m.tokenizer = row.meta.tokenizer
+            append(m)
         case .tool, .reset:
             break
         }
