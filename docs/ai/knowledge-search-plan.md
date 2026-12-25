@@ -80,7 +80,7 @@ One line of JSON written with `ToolJSON.dumps` (the `", "` and `": "` spacing of
 | No web answer, and no pack installed or the pack search throws an error | `{"error": "web search unavailable, no offline knowledge available"}` |
 
 - 1 to 3 results, best first. Only `title` and `text`.
-- `text` is one passage of about 20 to 55 words, copied as it is. Nothing is cut out of a sentence or reworded.
+- `text` is one passage of about 20 to 55 words, copied as it is (a web passage as it is after step 1 of the shaping in section 3). Nothing is cut out of a sentence or reworded.
 - A year the source gives in the same passage as the fact ("As of 2025, ...") stays in the text. A K01 test sends a result whose text starts "As of 2025, ..." through the tool and finds it unchanged in the JSON.
 - A result that does not pass the minimum score is never sent (web: section 3; packs: section 6). Fewer than 3, or none, is a normal outcome.
 - No pack names, scores or download hints.
