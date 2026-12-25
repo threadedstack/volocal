@@ -148,7 +148,7 @@ final class RollupTests: XCTestCase {
     }
 
     /// `days` days of `perDay` exchanges each, one note per exchange (two rows each, `words` words a row). Rows are dated inside their day.
-    private func store(days: Int, perDay: Int = 3, words: Int = 8, notes: Bool = true, route: String? = nil) async throws -> TimelineStore {
+    private func store(days: Int, perDay: Int = 3, words: Int = 8, notes: Bool = true, route: String? = nil, noteWords: [Int]? = nil) async throws -> TimelineStore {
         let d = FileManager.default.temporaryDirectory.appendingPathComponent("rollup-\(UUID().uuidString)")
         dirs.append(d)
         let s = TimelineStore(url: d.appendingPathComponent("timeline.sqlite"))
@@ -164,7 +164,7 @@ final class RollupTests: XCTestCase {
                 try await s.append(reply)
                 if notes {
                     _ = try await s.putNote(MemoryEntry(id: UUID(), level: .note, startTs: ts, endTs: ts.addingTimeInterval(30), firstSeq: seq, lastSeq: seq + 1,
-                                                        text: "note of day \(day) exchange \(j) about \(body)"), facts: [])
+                                                        text: noteWords.map { w in (0..<w[j % w.count]).map { "x\(j)w\($0)" }.joined(separator: " ") } ?? "note of day \(day) exchange \(j) about \(body)"), facts: [])
                 }
                 seq += 2
             }
@@ -320,27 +320,63 @@ final class RollupTests: XCTestCase {
         XCTAssertEqual(j.failures, 1)
     }
 
-    func testAWriterWhoseCIsNotKnownStartsAtTheSmallestUnitOneNoteAndNoRawTurns() async throws {
+    func testAWriterWhoseCIsNotKnownStartsAtTheSmallestUnitSoEveryPartIsOneNoteAndNoneIsSent() async throws {
         let s = try await store(days: 2)
         let w = Writer()
         let j = job(s, [w], c: nil, now: at(day: 1, hour: 12))
+        let has = await j.hasWork()
+        XCTAssertFalse(has)
         _ = await j.run(stop: IdleStop())
-        let r = try XCTUnwrap(w.requests.first)
-        XCTAssertFalse(r.user.contains("User:"))
-        XCTAssertEqual(r.user.components(separatedBy: "\n").count, 2, "one note")
+        XCTAssertTrue(w.requests.isEmpty, "a one-note part is never sent: the note stands for it")
+        let dueNow = await j.due()
+        XCTAssertTrue(dueNow.isEmpty, "and the due is finished, not retried at every break")
         XCTAssertEqual(CompactionJob.request(source: "S", sourceTokens: 3), NoteRequest(system: CompactionJob.systemPrompt, user: "Conversation:\nS", maxTokens: 3))
     }
 
-    func testTheFallbackWriterTakesTheSourceSizedForTheFirstWriterAsTheNoteJobDoes() async throws {
+    func testANoteLargerThanCStandsForItsPartAndTheCutGoesOnWithTheNotesAfterIt() async throws {
+        let s = try await store(days: 2, notes: true, noteWords: [30, 5, 5])
+        let w = Writer()
+        let j = job(s, [w], c: 19, now: at(day: 1, hour: 12))
+        _ = await j.run(stop: IdleStop())
+        let all = try await s.entries()
+        let days = all.filter { $0.level == .day }
+        XCTAssertEqual(days.map { [$0.firstSeq, $0.lastSeq] }, [[3, 6]], "the two small notes are summarised, the large one is not")
+        XCTAssertEqual(w.requests.count, 1)
+        let more = await j.due()
+        XCTAssertTrue(more.isEmpty, "the due finished")
+        _ = await j.run(stop: IdleStop())
+        XCTAssertEqual(w.requests.count, 1, "nothing is retried at a later break")
+        let block = ContextAssembler.block(entries: all, facts: [], firstVerbatimSeq: 100, allowed: .max, timeZone: utc.timeZone, cost: tokens)
+        XCTAssertEqual(Array(block.entries.map { $0.level }.prefix(2)), [.note, .day], "the note for its stretch, the summary for the rest (day two's notes follow)")
+        // Every note larger than c: nothing is sent and the due is finished.
+        let s2 = try await store(days: 2, notes: true, noteWords: [30])
+        let w2 = Writer()
+        let j2 = job(s2, [w2], c: 19, now: at(day: 1, hour: 12))
+        _ = await j2.run(stop: IdleStop())
+        XCTAssertTrue(w2.requests.isEmpty)
+        let none = await j2.due()
+        XCTAssertTrue(none.isEmpty)
+    }
+
+    func testAPartIsCutForTheWriterThatWritesItSoAFallbackWithASmallerCWritesPartsAndNothingRepeats() async throws {
         let s = try await store(days: 2, route: "remote")
+        let notes = try await s.entries().filter { $0.firstSeq <= 4 }
+        let small = tokens(CompactionJob.source(ofNotes: notes))   // two notes
         let remote = Writer(route: "remote", model: "remote:big") { _ in .failed("down") }
         let local = Writer(route: "local")
-        let j = RollupJob(store: s, writers: { _ in [remote, local] }, limit: { w in w.route == "remote" ? 10_000 : 5 }, count: { [self] in tokens($0) },
+        let j = RollupJob(store: s, writers: { _ in [remote, local] }, limit: { w in w.route == "remote" ? 10_000 : small }, count: { [self] in tokens($0) },
                           now: { [self] in at(day: 1, hour: 12) }, calendar: { [self] in utc }, period: { .twoWeeks })
         _ = await j.run(stop: IdleStop())
-        XCTAssertEqual(remote.requests.first, local.requests.first, "one request, the same bytes, whoever takes it")
+        XCTAssertEqual(remote.requests.count, 2, "the remote writer is asked once per part")
+        XCTAssertEqual(local.requests.count, 2)
+        XCTAssertNotEqual(remote.requests[0].user, local.requests[0].user, "the part is cut again for the local writer")
+        XCTAssertLessThanOrEqual(tokens(local.requests[0].user.replacingOccurrences(of: "Conversation:\n", with: "")), small)
         let e = try await s.entries().filter { $0.level == .day }
-        XCTAssertEqual(e.count, 1)
+        XCTAssertEqual(e.map { [$0.firstSeq, $0.lastSeq] }, [[1, 4], [5, 6]], "two notes cut for the local c, then the last exchange from its raw turns")
+        XCTAssertEqual(e.map { $0.model }, ["model.gguf", "model.gguf"], "written by the local writer")
+        let before = remote.requests.count + local.requests.count
+        _ = await j.run(stop: IdleStop())
+        XCTAssertEqual(remote.requests.count + local.requests.count, before, "nothing repeats at the next break")
     }
 
     func testNothingStartsWhileACompactionStepHoldsTheSecondPlace() async throws {
@@ -372,9 +408,9 @@ final class RollupTests: XCTestCase {
         _ = await j2.run(stop: IdleStop())
         XCTAssertEqual(w.requests.count, 1)
         // A period over such days still gets its summary: its span holds many notes, so it is not a single-note span.
-        let s3 = try await store(days: 16, perDay: 1)
+        let s3 = try await store(days: 16, perDay: 1, noteWords: [5])
         let w3 = Writer()
-        let j3 = job(s3, [w3], c: c, now: at(day: 15, hour: 12))
+        let j3 = job(s3, [w3], c: 15, now: at(day: 15, hour: 12))   // a day's raw turns (20 tokens) do not fit; three notes (15 tokens) do
         _ = await j3.run(stop: IdleStop())
         let periods = try await s3.entries().filter { $0.level == .period }
         XCTAssertFalse(periods.isEmpty)

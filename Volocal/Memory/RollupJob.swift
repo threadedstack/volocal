@@ -55,8 +55,8 @@ final class RollupJob: IdleJob {
 
     // MARK: What is due
 
-    /// The days and periods due now, oldest first.
-    func due() async -> [RollupDue] {
+    /// The days and periods due now, oldest first, as the planner has them: before the writers' own limits are looked at.
+    private func plannedDues() async -> [RollupDue] {
         guard let entries = try? await store.entries() else { return [] }
         let first = try? await store.firstTurnDate()
         let unnoted = try? await store.firstUnnotedDate()
@@ -64,43 +64,69 @@ final class RollupJob: IdleJob {
                                  calendar: calendar(), verbatimSeq: overflow())
     }
 
+    /// The writers of a due: the model that answered the span writes its summary (4.3), the route of its last reply.
+    private func writersOf(_ d: RollupDue) async -> [NoteWriter] {
+        writers((try? await store.replyRoute(atOrBefore: d.lastSeq)) ?? nil)
+    }
+
+    /// The days and periods due now, oldest first. A due whose every note stands for its part (below) is finished and is not listed.
+    func due() async -> [RollupDue] {
+        var out: [RollupDue] = []
+        for d in await plannedDues() {
+            if let w = await writersOf(d).first, case .stands = await resolve(d, for: w) { continue }
+            out.append(d)
+        }
+        return out
+    }
+
     func hasWork() async -> Bool {
         if await stepPending() { return false }
-        for d in await due() { if await plan(d) != nil { return true } }
+        for d in await plannedDues() {
+            for w in await writersOf(d) { if case .plan = await resolve(d, for: w) { return true } }
+        }
         return false
     }
 
     /// What one summary is written from.
     struct Plan {
         var due: RollupDue
-        /// The notes it covers: all of the due's notes for a raw source, the first part of them for a notes source.
+        /// The notes it covers: all of the notes left for a raw source, the first part of them for a notes source.
         var notes: [MemoryEntry]
         var raw: Bool
         var source: String
         var sourceTokens: Int
         var limit: Int
-        var writers: [NoteWriter]
     }
 
-    /// The input of a due: the raw turns of the span when they fit `c`, otherwise the first part of its notes. nil when no writer can take it (no
-    /// model ready, or `c` of the model not known yet).
-    private func plan(_ d: RollupDue) async -> Plan? {
-        // The model that answered the span writes its summary (4.3): the route of its last reply.
-        let route = (try? await store.replyRoute(atOrBefore: d.lastSeq)) ?? nil
-        let ws = writers(route)
-        // The writer is sized as the note job sizes it (`c` of the first writer); a model whose `c` is not known yet starts at the smallest unit (4.3):
-        // no raw turns, one note.
-        guard let probe = ws.first else { return nil }
-        let known = await limit(probe)
+    enum Resolution {
+        case plan(Plan)
+        /// Every note left stands for its stretch: no writer is asked and the due is finished.
+        case stands
+        /// No writer can take it now.
+        case unavailable
+    }
+
+    /// The input of a due for one writer, cut for that writer's `c` (4.3): the raw turns of what is left when they fit `c`, otherwise the first part of
+    /// its notes. A span whose only input is a single note is not summarised: that note stands for the span; the same holds for a part that is one
+    /// note (a note larger than `c`, or a model whose `c` is not known yet, which starts at the smallest unit): it stands for that part and the cut
+    /// goes on with the notes after it, so the due still finishes.
+    private func resolve(_ d: RollupDue, for writer: NoteWriter) async -> Resolution {
+        let known = await limit(writer)
         let c = known ?? 0
-        if known != nil, let raw = await rawSource(d, limit: c) {
-            return Plan(due: d, notes: d.notes, raw: true, source: raw.source, sourceTokens: raw.tokens, limit: c, writers: ws)
+        var notes = d.notes
+        while !notes.isEmpty {
+            var rest = d
+            rest.notes = notes
+            if known != nil, let raw = await rawSource(rest, limit: c) {
+                return .plan(Plan(due: d, notes: notes, raw: true, source: raw.source, sourceTokens: raw.tokens, limit: c))
+            }
+            if notes.count == 1 { return .stands }
+            let part = RollupPlanner.firstPart(of: notes, limit: c, tokens: count)
+            if part.count == 1 { notes.removeFirst(); continue }
+            let source = CompactionJob.source(ofNotes: part)
+            return .plan(Plan(due: d, notes: part, raw: false, source: source, sourceTokens: count(source), limit: c))
         }
-        // A span whose only input is a single note is not summarised: that note stands for the span (4.3).
-        if d.notes.count == 1 { return nil }
-        let part = RollupPlanner.firstPart(of: d.notes, limit: c, tokens: count)
-        let source = CompactionJob.source(ofNotes: part)
-        return Plan(due: d, notes: part, raw: false, source: source, sourceTokens: count(source), limit: c, writers: ws)
+        return .stands
     }
 
     /// The source of the raw turns of the span, nil when it does not fit `limit`. The rows are read page by page and the reading stops as soon as the
@@ -131,23 +157,29 @@ final class RollupJob: IdleJob {
         var tried: Set<String> = []
         while !stop.requested {
             if await stepPending() { return worked }
-            var next: Plan?
-            for d in await due() where !tried.contains(d.key) {
-                if let p = await plan(d) { next = p; break }
+            var written: (Plan, NoteOutput, NoteWriter, Double)?
+            var stopped = false
+            findNext: for d in await plannedDues() where !tried.contains(d.key) {
                 tried.insert(d.key)
+                // A part is cut for the writer that writes it: when the first writer fails, the part is cut again for the next one.
+                for w in await writersOf(d) {
+                    guard case .plan(let p) = await resolve(d, for: w) else { continue }
+                    let request = CompactionJob.request(source: p.source, sourceTokens: p.sourceTokens)
+                    let t0 = IdleWork.clock()
+                    let attempt = await NoteWriting.attempt([w], request, stop: stop)
+                    failures += attempt.failures
+                    switch attempt.result {
+                    case .stopped: stopped = true; break findNext
+                    case .refused: continue
+                    case .written(let output, let by): written = (p, output, by, IdleWork.clock() - t0); break findNext
+                    }
+                }
             }
-            guard let p = next else { return worked }
-            tried.insert(p.due.key)
-            let request = CompactionJob.request(source: p.source, sourceTokens: p.sourceTokens)
-            let t0 = IdleWork.clock()
-            let attempt = await NoteWriting.attempt(p.writers, request, stop: stop)
-            failures += attempt.failures
-            switch attempt.result {
-            case .stopped: return worked
-            case .refused: continue
-            case .written(let output, let by):
+            if stopped { return worked }
+            guard let (p, output, by, seconds) = written else { return worked }
+            do {
                 var record: [String: Any] = ["level": p.due.level.rawValue, "early": p.due.early, "input": p.raw ? "raw" : "notes", "notes": p.notes.count,
-                                             "sourceTokens": p.sourceTokens, "seconds": IdleWork.clock() - t0, "route": by.route,
+                                             "sourceTokens": p.sourceTokens, "seconds": seconds, "route": by.route,
                                              "first": p.notes.first?.firstSeq ?? 0, "last": p.notes.last?.lastSeq ?? 0, "cut": !output.finished,
                                              "part": p.notes.count < p.due.notes.count]
                 switch CompactionJob.verdict(output, source: p.source, sourceTokens: p.sourceTokens, count: count, facts: false) {
@@ -167,6 +199,7 @@ final class RollupJob: IdleJob {
                         jobs.append(record)
                         onWritten()
                         worked = true
+                        tried.remove(p.due.key)   // what is left of the stretch (after a note that stands) goes on in this pass
                     } catch {
                         failures += 1
                         logger.error("[rollup] save failed: \(String(describing: error))")
