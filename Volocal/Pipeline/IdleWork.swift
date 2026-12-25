@@ -297,17 +297,16 @@ final class IdleWork {
 
 // MARK: - Embedding job
 
-/// Writes the search vector of every saved turn of at least three words (context plan 4.9), one text at a time.
+/// Writes the search vector of every saved turn that has text (context plan 4.9), one text at a time.
 @MainActor
 final class EmbeddingJob: IdleJob {
     let name = "embedding"
     let order = 40
-    nonisolated static let minWords = 3
 
     private let store: TimelineStore
     private let model: EmbedderModel
     private let embedder: MemoryEmbedder
-    /// Rows up to here have their vector or were skipped. Kept in memory: a relaunch looks at the short rows again.
+    /// Rows up to here have their vector.
     private var cursor: Int64 = 0
     private(set) var embedded = 0
     private(set) var failed = 0
@@ -324,12 +323,7 @@ final class EmbeddingJob: IdleJob {
     }
 
     private func nextRows(_ limit: Int) async -> [TimelineTurn] {
-        while true {
-            guard let rows = try? await store.turnsWithoutVector(model: embedder.modelID, afterSeq: cursor, limit: limit), !rows.isEmpty else { return [] }
-            let wanted = rows.filter { Self.wordCount($0.text) >= Self.minWords }
-            if !wanted.isEmpty { return wanted }
-            cursor = rows[rows.count - 1].seq   // only short rows in this page: look further
-        }
+        (try? await store.turnsWithoutVector(model: embedder.modelID, afterSeq: cursor, limit: limit)) ?? []
     }
 
     func hasWork() async -> Bool {

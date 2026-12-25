@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The settings drawer: a sheet over the face with a tab strip (Brain / Persona / Remote / Voice / Face / Camera).
+/// The settings drawer: a sheet over the face with a tab strip (Brain / Persona / Rules / Remote / Voice / Face / Camera).
 /// Dark, like the face. Each tab's screen is its own view.
 struct SettingsRootView: View {
     @ObservedObject private var state = SettingsSheetState.shared
@@ -59,6 +59,7 @@ struct SettingsRootView: View {
         switch state.tab {
         case .brain: BrainSettingsView()
         case .persona: PersonaListView()
+        case .rules: RuleListView()
         case .voice: VoiceSettingsView()
         case .remote: RemoteSettingsView()
         case .face: FaceSettingsView()

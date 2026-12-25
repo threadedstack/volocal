@@ -172,7 +172,7 @@ enum PrefixMode: String, Sendable {
 /// Rendered-text prefixes the caller wants snapshotted while the prompt is prefilled (A07, R3-7). Each text
 /// must be a token-prefix of the final prompt or it is ignored. `systemText` ends where the first user turn
 /// begins (persona + mood instruction); `historyText` ends where the LAST user turn begins (clean history).
-enum CheckpointKind: String, Sendable { case system, rolling, turn, beforeLastFrame }
+enum CheckpointKind: String, Sendable { case system, rolling, turn, beforeLastFrame, userEnd }
 
 struct PrefixHints: Sendable, Equatable {
     var systemText: String?
@@ -181,6 +181,9 @@ struct PrefixHints: Sendable, Equatable {
     var turnText: String?
     /// V05: the last user turn up to its last frame (the checkpoint a turn whose newest frame changed restores).
     var beforeLastFrameText: String?
+    /// T03.1: the end of the last user message's text (the last token of what the user said, recalled lines included). The
+    /// turn after one whose message carried a recall block restores it and reads only the reply.
+    var userEndText: String?
 }
 
 struct PrefillStats: Sendable {
@@ -346,6 +349,8 @@ actor LlamaContext {
     /// V05 frame checkpoints: the start of the last user turn (before its frames), and the turn up to its last frame.
     var turnCheckpoint: StateCheckpoint?
     var beforeLastFrameCheckpoint: StateCheckpoint?
+    /// T03.1: the end of the last user message, taken when that message carries a recall block.
+    var userEndCheckpoint: StateCheckpoint?
     /// Last prefill's prefix facts (harness/tests).
     private(set) var lastPrefix: PrefillStats?
     var snapshotCount = 0
@@ -651,6 +656,11 @@ actor LlamaContext {
         Self.tokenize(vocab, text, addSpecial: false).count
     }
 
+    /// Tokens the prompt `text` really takes in the context: tokenised exactly as `completionInit` reads it (BOS where the template adds one).
+    func promptTokenCount(_ text: String, addSpecial: Bool) -> Int {
+        Self.tokenize(vocab, text, addSpecial: addSpecial).count
+    }
+
     static func tokenize(_ vocab: OpaquePointer, _ text: String, addSpecial: Bool) -> [llama_token] {
         let utf8 = text.utf8CString
         let len = Int32(utf8.count - 1)
@@ -668,12 +678,10 @@ actor LlamaContext {
         return Array(tokens.prefix(max(0, Int(actual))))
     }
 
-    static let fitSlackTokens = 8
-
-    /// Fits a ChatML-style prompt into `n_ctx - maxTokens` (see `PromptFitter`), using the loaded tokenizer.
-    func fitPrompt(_ input: PromptFitter.Input, maxTokens: Int) -> PromptFitter.Output {
-        // Slack: the fitter counts parts without BOS/boundary merges, completionInit tokenizes the whole text.
-        let budget = max(8, contextSize - maxTokens - Self.fitSlackTokens)
+    /// Fits a ChatML-style prompt into `n_ctx - reserve` (see `PromptFitter`), using the loaded tokenizer. `reserve` is what the
+    /// turn keeps free: the reply, the thinking allowance, the continuation prefix and the measured tool block.
+    func fitPrompt(_ input: PromptFitter.Input, reserve: Int) -> PromptFitter.Output {
+        let budget = max(8, contextSize - reserve)
         return PromptFitter.fit(input, budget: budget) { [vocab] in Self.tokenize(vocab, $0, addSpecial: false).count }
     }
 
@@ -788,7 +796,7 @@ actor LlamaContext {
                 }
             }
             if mode == .full {
-                for ck in [rollingCheckpoint, beforeLastFrameCheckpoint, turnCheckpoint, systemCheckpoint].compactMap({ $0 }).sorted(by: { $0.tokens > $1.tokens }) where ck.tokens < promptCount && ck.tokens > 0 {
+                for ck in [rollingCheckpoint, beforeLastFrameCheckpoint, turnCheckpoint, userEndCheckpoint, systemCheckpoint].compactMap({ $0 }).sorted(by: { $0.tokens > $1.tokens }) where ck.tokens < promptCount && ck.tokens > 0 {
                     guard KVEntries.hash(entries, count: ck.tokens) == ck.hash, startPos[ck.tokens] == ck.positions || ck.positions == 0 else {
                         logger.warning("[llm.prefix] checkpoint hash mismatch tokens=\(ck.tokens): skipped")
                         continue
@@ -827,11 +835,12 @@ actor LlamaContext {
             }
             let sys = boundary(hints.systemText)
             let hist = boundary(hints.historyText)
-            let turn = boundary(hints.turnText), preLast = boundary(hints.beforeLastFrameText)
+            let turn = boundary(hints.turnText), preLast = boundary(hints.beforeLastFrameText), userEnd = boundary(hints.userEndText)
             if let sys, sys > reusedEntries { marks.append((sys, .system)) }
             if let turn, turn > reusedEntries, turn != sys { marks.append((turn, .turn)) }
             if let preLast, preLast > reusedEntries, preLast != sys, preLast != turn { marks.append((preLast, .beforeLastFrame)) }
             if let hist, hist > reusedEntries, hist != sys, hist != preLast { marks.append((hist, .rolling)) }
+            if let userEnd, userEnd > reusedEntries, ![sys, turn, preLast, hist].contains(userEnd) { marks.append((userEnd, .userEnd)) }
             marks.sort { $0.entry < $1.entry }
         }
 
@@ -918,10 +927,15 @@ actor LlamaContext {
 
     /// Prompt tokens each image takes (image tokens plus the begin/end tokens around it), by image id, for
     /// fitting. Falls back to the `image_max_tokens` cap when an image cannot be measured.
+    /// What an image costs when it cannot be measured (no projector, or the measure failed): the projector's own `image_max_tokens`
+    /// cap of 256 plus the begin and end tokens around it. The one source of that number: every place that prices an image without
+    /// a measurement uses this.
+    static let imageFallbackTokens = 256 + 2
+
     func imageCosts(_ images: [VisionImage]) -> [UUID: Int] {
         var out: [UUID: Int] = [:]
         for img in images where out[img.id] == nil {
-            out[img.id] = ((try? vision?.measure(img))?.tokens ?? 256) + 2
+            out[img.id] = ((try? vision?.measure(img))?.tokens ?? Self.imageFallbackTokens - 2) + 2
         }
         return out
     }
@@ -975,6 +989,7 @@ actor LlamaContext {
         case .rolling: rollingCheckpoint = ck
         case .turn: turnCheckpoint = ck
         case .beforeLastFrame: beforeLastFrameCheckpoint = ck
+        case .userEnd: userEndCheckpoint = ck
         }
         snapshotCount += 1
         let ms = Double(DispatchTime.now().uptimeNanoseconds - t0) / 1e6
@@ -1003,7 +1018,7 @@ actor LlamaContext {
 
     /// Total bytes held by the snapshots (counts toward phys_footprint and D05).
     var checkpointBytes: Int {
-        [systemCheckpoint, rollingCheckpoint, turnCheckpoint, beforeLastFrameCheckpoint, jobs.build.system, jobs.build.rolling].reduce(0) { $0 + ($1?.data.count ?? 0) }
+        [systemCheckpoint, rollingCheckpoint, turnCheckpoint, beforeLastFrameCheckpoint, userEndCheckpoint, jobs.build.system, jobs.build.rolling].reduce(0) { $0 + ($1?.data.count ?? 0) }
             + Int(jobs.secondMB * 1_048_576)   // a build context's memory counts like a checkpoint's (the fit check, 4.4)
     }
 
@@ -1031,6 +1046,7 @@ actor LlamaContext {
         beforeLastFrameCheckpoint = nil
         jobs.build.system = nil
         jobs.build.rolling = nil
+        userEndCheckpoint = nil
     }
 
     /// Forces the next prefill to start from scratch without touching the snapshots (test/harness parity runs).

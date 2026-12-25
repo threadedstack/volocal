@@ -938,19 +938,11 @@ enum HarnessCommandsContext {
         let audios = Array(all.dropFirst())   // the first recording is the warm-up's (unused in phase b)
         let n = loaded.nCtx
         var o: [String: Any] = ["nCtx": n, "model": pipeline.llmManager.loadedModelID ?? "", "arch": llm.ggufMeta?.arch ?? "", "build": HarnessCommandsSampling.buildConfig,
-                                 "recurrent": ctx.isRecurrent, "phase": phase, "camera": SettingsStore.shared.camera.mode.rawValue, "historyCapLifted": true,
+                                 "recurrent": ctx.isRecurrent, "phase": phase, "camera": SettingsStore.shared.camera.mode.rawValue,
                                  "projectorLoadedAtStart": llm.isVisionLoaded]
-        // Main's history window (a few turns, a few hundred tokens) would hide the window being full: it is opened to the loaded
-        // size so the prompt fitter's own cut is the only limit. Put back, with the chat reset, on every path out.
-        let savedWindow = llm.historyWindow
         pipeline.debugDropFinals = false
-        // Main's cap on the live history (80 entries) would cut the window after the first turn: lifted while the window is held full
-        // (until C03 part 2 deletes the cap).
-        pipeline.debugHistoryEntryLimit = Int.max
-        defer { llm.historyWindow = savedWindow; pipeline.debugHistoryEntryLimit = nil; pipeline.resetChat() }
-        llm.historyWindow.maxTurns = n
-        llm.historyWindow.maxTokens = n
-        // Fill the history to what the prompt fitter holds: its budget is `n − maxTokens − slack`, and the prompt carries the system block
+        defer { pipeline.resetChat() }
+        // Fill the history to what the prompt fitter holds: its budget is `n − the reply reserve`, and the prompt carries the system block
         // (persona and the instruction as sent with the tools), the tool section it reserves (the tools' JSON + 160) and the template's own
         // markup. All of it is measured here with the loaded tokenizer and template, then one exchange is left for each measured turn: a
         // seed that the fitter has to cut shifts the prefix on every turn and every turn re-reads the window.
@@ -969,7 +961,7 @@ enum HarnessCommandsContext {
         }
         let base = renderedTokens(0)
         let perExchange = max(1, (renderedTokens(8) - base) / 8)
-        let room = n - llm.maxTokens - LlamaContext.fitSlackTokens - toolTokens - base - perExchange * (audios.count + 1)
+        let room = n - llm.maxTokens - toolTokens - base - perExchange * (audios.count + 1)
         let i = max(0, room / perExchange)
         var msgs: [(ConversationMessage.Role, String)] = []
         var total = 0

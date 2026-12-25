@@ -20,7 +20,7 @@
 # covers: scripts/c01-model.py scripts/c01-lib.sh scripts/make-utterance.sh
 # serial-audio
 # Needs the device lock (VOLOCAL_LOCK_OWNER). Evidence -> docs/ai/evidence/C02/<key>-*.json.
-# Every setting the run changes (LLM mode, mic isolation, camera, timeline saving, the model's context size, reply length, the history lift, the
+# Every setting the run changes (LLM mode, mic isolation, camera, timeline saving, the model's context size, reply length, the
 # chat) is put back on every path out.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
@@ -65,7 +65,7 @@ PY
 SAVED=0; eval "$PARSED"
 restore() {
   local rc=$?
-  $D cmd history_lift '{"on":false}' >/dev/null 2>&1; $D cmd side_build_cancel >/dev/null 2>&1
+  $D cmd side_build_cancel >/dev/null 2>&1
   $D cmd reset_chat >/dev/null 2>&1; $D cmd mic_isolate '{"on":false}' >/dev/null 2>&1
   if [ "$SAVED" = 1 ]; then
     $D cmd llm_config "{\"maxTokens\":$TOK0}" >/dev/null 2>&1
@@ -80,7 +80,7 @@ restore() {
 trap restore EXIT
 SAVED=1
 
-# 1. The model at the override size, the history window lifted, a short reply setting.
+# 1. The model at the override size, a short reply setting.
 $D cmd set_setting '{"key":"llm.mode","value":"localOnly"}' >/dev/null
 $D cmd mic_isolate '{"on":true}' >/dev/null
 $D cmd set_setting '{"key":"camera.mode","value":"off"}' >/dev/null
@@ -88,12 +88,10 @@ $D cmd timeline_saving '{"on":false}' >/dev/null
 $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":{\"nCtx\":$NCTX}}" >/dev/null
 c select select_model "{\"id\":\"$FILE\",\"force\":true}" 300
 c llm llm_config '{"maxTokens":64}'
-c lift history_lift '{"on":true}'
 $D cmd reset_chat >/dev/null
 c s0 bg_state
 echo "== $BASEKEY at n=$NCTX"
 ck "$EV/$KEY-s0.json" 'r["mechanism"] is not None and r["nCtx"]==int("'"$NCTX"'")' "the model loaded at the override size with a proven mechanism: $(j s0 'r["mechanismLabel"]')"
-ck "$EV/$KEY-lift.json" 'r["historyCapLifted"]' "the history window and the 80-entry cap are lifted for the run (historyCapLifted)"
 MECH="$(j s0 'r["mechanism"]')"
 
 # A conversation of whole exchanges filling about half of the window, then the turns that follow are real ones through the LLM.

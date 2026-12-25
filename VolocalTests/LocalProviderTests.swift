@@ -15,9 +15,10 @@ final class LocalProviderTests: XCTestCase {
         return p
     }
 
-    private func provider(_ path: String, seed: UInt32? = 7) async throws -> LocalLlamaProvider {
+    private func provider(_ path: String, seed: UInt32? = 7, nCtx: Int? = nil) async throws -> LocalLlamaProvider {
         let p = LocalLlamaProvider()
         var o = LlamaLoadOptions(); o.seed = seed
+        if let nCtx { o.params.nCtx = nCtx }
         try await p.loadModel(path: path, options: o)
         var s = SamplingParams.voiceDefault
         s.temperature = 0; s.topK = 1; s.maxTokens = 24
@@ -41,40 +42,41 @@ final class LocalProviderTests: XCTestCase {
 
     // MARK: HistoryWindow (pure)
 
-    func testHistoryWindowKeepsEverythingUnderTheCaps() {
+    func testHistoryWindowKeepsEverythingThatFitsTheRoom() {
         let roles: [ChatMessage.Role] = [.user, .assistant, .user]
-        XCTAssertEqual(HistoryWindow.start(roles: roles, tokens: [10, 10, 10], config: .init()), 0)
+        XCTAssertEqual(HistoryWindow.start(roles: roles, tokens: [10, 10, 10], room: 30), 0)
+        XCTAssertEqual(HistoryWindow.start(roles: roles, tokens: [10, 10, 10], room: 1_000_000), 0, "nothing but the room limits the window")
     }
 
-    func testHistoryWindowDropsWholeTurnsWithSlackAndStaysPut() {
-        // 8 turns of 10 tokens, cap 6 turns: first violation drops to fit then 2 extra turns.
+    func testHistoryWindowDropsTheFewestOldestWholeTurnsAndStaysPut() {
+        // 8 turns of 10 tokens each.
         var roles: [ChatMessage.Role] = []
         for _ in 0..<7 { roles += [.user, .assistant] }
-        roles.append(.user)   // 7 answered turns + the new user message = 8 turns
+        roles.append(.user)   // 7 answered turns + the new user message
         let tokens = [Int](repeating: 10, count: roles.count)
-        let cfg = HistoryWindow.Config(maxTurns: 6, maxTokens: 600, slackTurns: 2)
-        let s1 = HistoryWindow.start(roles: roles, tokens: tokens, config: cfg)
+        // Room for 55 tokens: the newest five whole-ish turns (4 exchanges of 20 + the new message = 90 > 55; 2 exchanges + new = 50).
+        let s1 = HistoryWindow.start(roles: roles, tokens: tokens, room: 55)
         XCTAssertEqual(roles[s1], .user)
         XCTAssertEqual(s1 % 2, 0, "whole turns only")
-        let turnsKept = roles[s1...].filter { $0 == .user }.count
-        XCTAssertEqual(turnsKept, 4, "6-turn cap exceeded: drop to 6 then 2 more of slack")
-        // Next turn (one more exchange) fits with the SAME start: the prefix did not move.
+        XCTAssertEqual(tokens[s1...].reduce(0, +), 50, "the fewest oldest exchanges leave: the window is cut only by the room, no slack")
+        // One more exchange does not fit any more: the start moves by exactly one exchange.
         let roles2 = roles + [.assistant, .user]
-        let s2 = HistoryWindow.start(roles: roles2, tokens: [Int](repeating: 10, count: roles2.count), config: cfg, startHint: s1)
-        XCTAssertEqual(s2, s1)
+        let tokens2 = [Int](repeating: 10, count: roles2.count)
+        XCTAssertEqual(HistoryWindow.start(roles: roles2, tokens: tokens2, room: 55, startHint: s1), s1 + 2)
+        // With room for the longer window the start stays where it was: the prefix did not move.
+        XCTAssertEqual(HistoryWindow.start(roles: roles2, tokens: tokens2, room: 70, startHint: s1), s1)
     }
 
-    func testHistoryWindowTokenCapAndNewestTurnAlwaysKept() {
+    func testHistoryWindowNewestTurnAlwaysKept() {
         let roles: [ChatMessage.Role] = [.user, .assistant, .user, .assistant, .user]
-        let cfg = HistoryWindow.Config(maxTurns: 6, maxTokens: 100, slackTurns: 0)
-        XCTAssertEqual(HistoryWindow.start(roles: roles, tokens: [50, 50, 50, 50, 50], config: cfg), 4)
+        XCTAssertEqual(HistoryWindow.start(roles: roles, tokens: [50, 50, 50, 50, 50], room: 150), 2, "an exchange and the new message fit")
         // A single oversized newest message is still kept (the fitter truncates it).
-        XCTAssertEqual(HistoryWindow.start(roles: [.user], tokens: [5000], config: cfg), 0)
-        XCTAssertEqual(HistoryWindow.start(roles: [.user, .assistant, .user], tokens: [10, 10, 5000], config: cfg), 2)
+        XCTAssertEqual(HistoryWindow.start(roles: [.user], tokens: [5000], room: 100), 0)
+        XCTAssertEqual(HistoryWindow.start(roles: [.user, .assistant, .user], tokens: [10, 10, 5000], room: 100), 2)
     }
 
     func testHistoryWindowStaleHintAfterReset() {
-        XCTAssertEqual(HistoryWindow.start(roles: [.user], tokens: [5], config: .init(), startHint: 12), 0)
+        XCTAssertEqual(HistoryWindow.start(roles: [.user], tokens: [5], room: 100, startHint: 12), 0)
     }
 
     func testCheckpointHashIsPrefixSpecific() {
@@ -245,18 +247,21 @@ final class LocalProviderTests: XCTestCase {
         XCTAssertEqual(afterAbort, freshAnswer)
     }
 
-    func testHistoryWindowBoundsThePromptAndKeepsPrefixStable() async throws {
-        let p = try await provider(modelPath())
-        p.historyWindow = .init(maxTurns: 3, maxTokens: 600, slackTurns: 1)
+    /// A small user-override context fills in a few turns: the window is cut by the budget's room alone, the prompt stays inside the
+    /// context, and the newest turn is always there.
+    func testHistoryWindowIsCutByTheRoomAndTheNewestTurnIsKept() async throws {
+        let p = try await provider(modelPath(), nCtx: 512)
+        let ctx = try XCTUnwrap(p.context)
         var h: [ChatMessage] = []
         var kept: [Int] = []
-        for i in 0..<6 {
+        for i in 0..<14 {
             _ = try await reply(p, &h, "Say the number \(i).")
             kept.append(p.lastHistoryKept)
+            let used = await ctx.tokenCount(p.lastPrompt)
+            XCTAssertLessThanOrEqual(used, Int(ctx.contextSize) - p.maxTokens, "the prompt stays inside the context, the reply reserve free")
         }
-        XCTAssertLessThanOrEqual(kept.max() ?? 99, 5, "3 turns cap = at most 5 messages with the new user message: \(kept)")
-        XCTAssertTrue(kept.contains { $0 < kept.count * 2 })
-        XCTAssertTrue(p.lastPrompt.contains("Say the number 5."))
+        XCTAssertLessThan(kept.last ?? 99, h.count, "the oldest turns left the window: \(kept)")
+        XCTAssertTrue(p.lastPrompt.contains("Say the number 13."))
         XCTAssertFalse(p.lastPrompt.contains("Say the number 0."), "oldest turn dropped from the prompt")
     }
 
@@ -356,10 +361,9 @@ final class LocalProviderTests: XCTestCase {
 
     // Review fix: the history-window hint does not leak into a new conversation.
     func testResetConversationKeepsAllTurnsOfNewChat() async throws {
-        let p = try await provider(modelPath())
-        p.historyWindow = .init(maxTurns: 2, maxTokens: 600, slackTurns: 0)
+        let p = try await provider(modelPath(), nCtx: 512)
         var h: [ChatMessage] = []
-        for i in 0..<5 { _ = try await reply(p, &h, "Say the number \(i).") }
+        for i in 0..<14 { _ = try await reply(p, &h, "Say the number \(i).") }
         XCTAssertLessThan(p.lastHistoryKept, h.count)
         p.resetConversationState()
         var h2: [ChatMessage] = []
@@ -368,7 +372,7 @@ final class LocalProviderTests: XCTestCase {
         XCTAssertEqual(p.lastHistoryKept, 3, "both turns of the new chat are kept")
         // without an explicit reset a stale anchor must not drop turns either
         var h3: [ChatMessage] = []
-        for i in 0..<5 { _ = try await reply(p, &h3, "Count \(i).") }
+        for i in 0..<14 { _ = try await reply(p, &h3, "Count \(i).") }
         var h4: [ChatMessage] = []
         _ = try await reply(p, &h4, "Fresh start.")
         _ = try await reply(p, &h4, "Second question.")

@@ -279,7 +279,7 @@ final class LlamaContextTests: XCTestCase {
                 systemTail: "<|im_end|>\n",
                 turns: [.init(head: "<|im_start|>user\n", body: "Hello there!", tail: "<|im_end|>\n")],
                 generationPrefix: "<|im_start|>assistant\n<think>\n</think>\n"),
-            maxTokens: 160)
+            reserve: 160)
         XCTAssertTrue(fit.personaTruncated)
         XCTAssertLessThanOrEqual(fit.tokens, 1024 - 160)
         XCTAssertTrue(fit.prompt.contains(instruction), "mood instruction kept")

@@ -325,7 +325,7 @@ final class ContextBudgetTests: XCTestCase {
         XCTAssertEqual(rows.map(\.meta.tokens), [2, 9])
         XCTAssertEqual(rows[1].meta.mood, "happy:2", "the other meta fields are kept")
         XCTAssertEqual(rows[1].meta.tokenizer, "m.gguf")
-        let window = await r.restoreWindow(limit: 10)
+        let window = await r.restoreWindow(tokens: 36_864)
         XCTAssertEqual(window.map(\.tokens), [2, 9])
         XCTAssertEqual(window.map(\.tokenizer), ["m.gguf", "m.gguf"])
     }
@@ -334,6 +334,7 @@ final class ContextBudgetTests: XCTestCase {
         let (r, dir) = await recorder()
         defer { try? FileManager.default.removeItem(at: dir) }
         let p = VoicePipeline()
+        p.llmManager.local.contextParams.nCtx = 36_864   // no model is loaded: the size the active model would get
         await p.attachTimeline(r)
         p.debugTokenCounter = ({ $0.split(separator: " ").count }, "injected.gguf")
         p.currentResponse = "Sure, I was about to"

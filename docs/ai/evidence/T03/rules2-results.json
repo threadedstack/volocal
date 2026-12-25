@@ -1,0 +1,825 @@
+{
+ "saved": 92,
+ "positives": 61,
+ "unrelated": 69,
+ "relabelled": 22,
+ "kSqrtN": 10,
+ "table": [
+  {
+   "rule": "cosine",
+   "rows": "all rows",
+   "cut": 0.7912,
+   "positives": "4/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.146,
+   "heldOutUnrelatedAccepted": 0.02
+  },
+  {
+   "rule": "cosine UNION term kind",
+   "rows": "all rows",
+   "cut": 0.7912,
+   "positives": "25/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.466,
+   "heldOutUnrelatedAccepted": 0.032
+  },
+  {
+   "rule": "cosine",
+   "rows": "user rows only",
+   "cut": 0.7912,
+   "positives": "2/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.111,
+   "heldOutUnrelatedAccepted": 0.017
+  },
+  {
+   "rule": "cosine UNION term kind",
+   "rows": "user rows only",
+   "cut": 0.7912,
+   "positives": "24/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.466,
+   "heldOutUnrelatedAccepted": 0.031
+  },
+  {
+   "rule": "6a cos - row hub (k=sqrtN)",
+   "rows": "all rows",
+   "cut": 0.1265,
+   "positives": "27/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.528,
+   "heldOutUnrelatedAccepted": 0.03
+  },
+  {
+   "rule": "6a cos - row hub (k=sqrtN) UNION term kind",
+   "rows": "all rows",
+   "cut": 0.1265,
+   "positives": "39/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.701,
+   "heldOutUnrelatedAccepted": 0.035
+  },
+  {
+   "rule": "6a cos - row hub (k=sqrtN)",
+   "rows": "user rows only",
+   "cut": 0.1265,
+   "positives": "27/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.502,
+   "heldOutUnrelatedAccepted": 0.017
+  },
+  {
+   "rule": "6a cos - row hub (k=sqrtN) UNION term kind",
+   "rows": "user rows only",
+   "cut": 0.1265,
+   "positives": "39/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.704,
+   "heldOutUnrelatedAccepted": 0.043
+  },
+  {
+   "rule": "6b cos - row hub (k=all rows)",
+   "rows": "all rows",
+   "cut": 0.2694,
+   "positives": "18/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.458,
+   "heldOutUnrelatedAccepted": 0.044
+  },
+  {
+   "rule": "6b cos - row hub (k=all rows) UNION term kind",
+   "rows": "all rows",
+   "cut": 0.2694,
+   "positives": "32/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.633,
+   "heldOutUnrelatedAccepted": 0.037
+  },
+  {
+   "rule": "6b cos - row hub (k=all rows)",
+   "rows": "user rows only",
+   "cut": 0.2694,
+   "positives": "16/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.394,
+   "heldOutUnrelatedAccepted": 0.03
+  },
+  {
+   "rule": "6b cos - row hub (k=all rows) UNION term kind",
+   "rows": "user rows only",
+   "cut": 0.2694,
+   "positives": "31/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.617,
+   "heldOutUnrelatedAccepted": 0.035
+  },
+  {
+   "rule": "6c cos - query hub (k=sqrtN)",
+   "rows": "all rows",
+   "cut": 0.1941,
+   "positives": "25/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.51,
+   "heldOutUnrelatedAccepted": 0.03
+  },
+  {
+   "rule": "6c cos - query hub (k=sqrtN) UNION term kind",
+   "rows": "all rows",
+   "cut": 0.1941,
+   "positives": "37/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.644,
+   "heldOutUnrelatedAccepted": 0.022
+  },
+  {
+   "rule": "6c cos - query hub (k=sqrtN)",
+   "rows": "user rows only",
+   "cut": 0.1941,
+   "positives": "23/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.49,
+   "heldOutUnrelatedAccepted": 0.03
+  },
+  {
+   "rule": "6c cos - query hub (k=sqrtN) UNION term kind",
+   "rows": "user rows only",
+   "cut": 0.1941,
+   "positives": "36/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.708,
+   "heldOutUnrelatedAccepted": 0.042
+  },
+  {
+   "rule": "6d CSLS (k=sqrtN)",
+   "rows": "all rows",
+   "cut": 0.2821,
+   "positives": "34/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.574,
+   "heldOutUnrelatedAccepted": 0.02
+  },
+  {
+   "rule": "6d CSLS (k=sqrtN) UNION term kind",
+   "rows": "all rows",
+   "cut": 0.2821,
+   "positives": "43/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.742,
+   "heldOutUnrelatedAccepted": 0.026
+  },
+  {
+   "rule": "6d CSLS (k=sqrtN)",
+   "rows": "user rows only",
+   "cut": 0.2821,
+   "positives": "33/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.595,
+   "heldOutUnrelatedAccepted": 0.037
+  },
+  {
+   "rule": "6d CSLS (k=sqrtN) UNION term kind",
+   "rows": "user rows only",
+   "cut": 0.2821,
+   "positives": "42/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.717,
+   "heldOutUnrelatedAccepted": 0.032
+  },
+  {
+   "rule": "6e CSLS (k=all rows)",
+   "rows": "all rows",
+   "cut": 0.5885,
+   "positives": "23/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.459,
+   "heldOutUnrelatedAccepted": 0.026
+  },
+  {
+   "rule": "6e CSLS (k=all rows) UNION term kind",
+   "rows": "all rows",
+   "cut": 0.5885,
+   "positives": "35/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.662,
+   "heldOutUnrelatedAccepted": 0.037
+  },
+  {
+   "rule": "6e CSLS (k=all rows)",
+   "rows": "user rows only",
+   "cut": 0.5885,
+   "positives": "21/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.403,
+   "heldOutUnrelatedAccepted": 0.016
+  },
+  {
+   "rule": "6e CSLS (k=all rows) UNION term kind",
+   "rows": "user rows only",
+   "cut": 0.5885,
+   "positives": "34/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.632,
+   "heldOutUnrelatedAccepted": 0.032
+  },
+  {
+   "rule": "7a z (stats over all rows)",
+   "rows": "all rows",
+   "cut": 4.9914,
+   "positives": "28/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.527,
+   "heldOutUnrelatedAccepted": 0.02
+  },
+  {
+   "rule": "7a z (stats over all rows) UNION term kind",
+   "rows": "all rows",
+   "cut": 4.9914,
+   "positives": "38/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.673,
+   "heldOutUnrelatedAccepted": 0.028
+  },
+  {
+   "rule": "7a z (stats over all rows)",
+   "rows": "user rows only",
+   "cut": 4.9914,
+   "positives": "26/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.492,
+   "heldOutUnrelatedAccepted": 0.017
+  },
+  {
+   "rule": "7a z (stats over all rows) UNION term kind",
+   "rows": "user rows only",
+   "cut": 4.9914,
+   "positives": "37/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.662,
+   "heldOutUnrelatedAccepted": 0.02
+  },
+  {
+   "rule": "7b z (stats over user rows)",
+   "rows": "all rows",
+   "cut": 5.5724,
+   "positives": "2/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.189,
+   "heldOutUnrelatedAccepted": 0.019
+  },
+  {
+   "rule": "7b z (stats over user rows) UNION term kind",
+   "rows": "all rows",
+   "cut": 5.5724,
+   "positives": "23/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.51,
+   "heldOutUnrelatedAccepted": 0.035
+  },
+  {
+   "rule": "7b z (stats over user rows)",
+   "rows": "user rows only",
+   "cut": 4.1904,
+   "positives": "32/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.602,
+   "heldOutUnrelatedAccepted": 0.044
+  },
+  {
+   "rule": "7b z (stats over user rows) UNION term kind",
+   "rows": "user rows only",
+   "cut": 4.1904,
+   "positives": "41/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.73,
+   "heldOutUnrelatedAccepted": 0.038
+  },
+  {
+   "rule": "7c z(6a) stats all",
+   "rows": "all rows",
+   "cut": 4.5661,
+   "positives": "27/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.47,
+   "heldOutUnrelatedAccepted": 0.028
+  },
+  {
+   "rule": "7c z(6a) stats all UNION term kind",
+   "rows": "all rows",
+   "cut": 4.5661,
+   "positives": "37/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.615,
+   "heldOutUnrelatedAccepted": 0.024
+  },
+  {
+   "rule": "7c z(6a) stats all",
+   "rows": "user rows only",
+   "cut": 4.5661,
+   "positives": "26/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.444,
+   "heldOutUnrelatedAccepted": 0.02
+  },
+  {
+   "rule": "7c z(6a) stats all UNION term kind",
+   "rows": "user rows only",
+   "cut": 4.5661,
+   "positives": "36/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.617,
+   "heldOutUnrelatedAccepted": 0.034
+  },
+  {
+   "rule": "7d z(6a) stats user",
+   "rows": "all rows",
+   "cut": 4.3715,
+   "positives": "23/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.401,
+   "heldOutUnrelatedAccepted": 0.033
+  },
+  {
+   "rule": "7d z(6a) stats user UNION term kind",
+   "rows": "all rows",
+   "cut": 4.3715,
+   "positives": "33/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.562,
+   "heldOutUnrelatedAccepted": 0.022
+  },
+  {
+   "rule": "7d z(6a) stats user",
+   "rows": "user rows only",
+   "cut": 4.3715,
+   "positives": "22/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.427,
+   "heldOutUnrelatedAccepted": 0.033
+  },
+  {
+   "rule": "7d z(6a) stats user UNION term kind",
+   "rows": "user rows only",
+   "cut": 4.3715,
+   "positives": "32/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.563,
+   "heldOutUnrelatedAccepted": 0.026
+  },
+  {
+   "rule": "7c z(6b) stats all",
+   "rows": "all rows",
+   "cut": 4.9726,
+   "positives": "30/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.516,
+   "heldOutUnrelatedAccepted": 0.029
+  },
+  {
+   "rule": "7c z(6b) stats all UNION term kind",
+   "rows": "all rows",
+   "cut": 4.9726,
+   "positives": "39/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.687,
+   "heldOutUnrelatedAccepted": 0.037
+  },
+  {
+   "rule": "7c z(6b) stats all",
+   "rows": "user rows only",
+   "cut": 4.9726,
+   "positives": "28/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.483,
+   "heldOutUnrelatedAccepted": 0.012
+  },
+  {
+   "rule": "7c z(6b) stats all UNION term kind",
+   "rows": "user rows only",
+   "cut": 4.9726,
+   "positives": "38/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.658,
+   "heldOutUnrelatedAccepted": 0.034
+  },
+  {
+   "rule": "7d z(6b) stats user",
+   "rows": "all rows",
+   "cut": 4.9674,
+   "positives": "15/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.36,
+   "heldOutUnrelatedAccepted": 0.035
+  },
+  {
+   "rule": "7d z(6b) stats user UNION term kind",
+   "rows": "all rows",
+   "cut": 4.9674,
+   "positives": "28/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.53,
+   "heldOutUnrelatedAccepted": 0.026
+  },
+  {
+   "rule": "7d z(6b) stats user",
+   "rows": "user rows only",
+   "cut": 4.6207,
+   "positives": "22/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.422,
+   "heldOutUnrelatedAccepted": 0.025
+  },
+  {
+   "rule": "7d z(6b) stats user UNION term kind",
+   "rows": "user rows only",
+   "cut": 4.6207,
+   "positives": "32/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.592,
+   "heldOutUnrelatedAccepted": 0.03
+  },
+  {
+   "rule": "7c z(6d) stats all",
+   "rows": "all rows",
+   "cut": 4.7202,
+   "positives": "38/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.658,
+   "heldOutUnrelatedAccepted": 0.033
+  },
+  {
+   "rule": "7c z(6d) stats all UNION term kind",
+   "rows": "all rows",
+   "cut": 4.7202,
+   "positives": "46/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.788,
+   "heldOutUnrelatedAccepted": 0.038
+  },
+  {
+   "rule": "7c z(6d) stats all",
+   "rows": "user rows only",
+   "cut": 4.5477,
+   "positives": "38/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.64,
+   "heldOutUnrelatedAccepted": 0.031
+  },
+  {
+   "rule": "7c z(6d) stats all UNION term kind",
+   "rows": "user rows only",
+   "cut": 4.5477,
+   "positives": "46/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.762,
+   "heldOutUnrelatedAccepted": 0.038
+  },
+  {
+   "rule": "7d z(6d) stats user",
+   "rows": "all rows",
+   "cut": 5.2509,
+   "positives": "7/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.292,
+   "heldOutUnrelatedAccepted": 0.021
+  },
+  {
+   "rule": "7d z(6d) stats user UNION term kind",
+   "rows": "all rows",
+   "cut": 5.2509,
+   "positives": "24/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.577,
+   "heldOutUnrelatedAccepted": 0.033
+  },
+  {
+   "rule": "7d z(6d) stats user",
+   "rows": "user rows only",
+   "cut": 4.3208,
+   "positives": "32/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.606,
+   "heldOutUnrelatedAccepted": 0.032
+  },
+  {
+   "rule": "7d z(6d) stats user UNION term kind",
+   "rows": "user rows only",
+   "cut": 4.3208,
+   "positives": "42/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.768,
+   "heldOutUnrelatedAccepted": 0.035
+  },
+  {
+   "rule": "7c z(6e) stats all",
+   "rows": "all rows",
+   "cut": 4.9876,
+   "positives": "36/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.625,
+   "heldOutUnrelatedAccepted": 0.025
+  },
+  {
+   "rule": "7c z(6e) stats all UNION term kind",
+   "rows": "all rows",
+   "cut": 4.9876,
+   "positives": "45/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.752,
+   "heldOutUnrelatedAccepted": 0.03
+  },
+  {
+   "rule": "7c z(6e) stats all",
+   "rows": "user rows only",
+   "cut": 4.9876,
+   "positives": "33/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.602,
+   "heldOutUnrelatedAccepted": 0.033
+  },
+  {
+   "rule": "7c z(6e) stats all UNION term kind",
+   "rows": "user rows only",
+   "cut": 4.9876,
+   "positives": "43/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.743,
+   "heldOutUnrelatedAccepted": 0.019
+  },
+  {
+   "rule": "7d z(6e) stats user",
+   "rows": "all rows",
+   "cut": 5.6523,
+   "positives": "2/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.375,
+   "heldOutUnrelatedAccepted": 0.03
+  },
+  {
+   "rule": "7d z(6e) stats user UNION term kind",
+   "rows": "all rows",
+   "cut": 5.6523,
+   "positives": "23/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.57,
+   "heldOutUnrelatedAccepted": 0.031
+  },
+  {
+   "rule": "7d z(6e) stats user",
+   "rows": "user rows only",
+   "cut": 4.4199,
+   "positives": "32/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.587,
+   "heldOutUnrelatedAccepted": 0.027
+  },
+  {
+   "rule": "7d z(6e) stats user UNION term kind",
+   "rows": "user rows only",
+   "cut": 4.4199,
+   "positives": "41/61",
+   "unrelatedAccepted": "0/69",
+   "heldOutPositives": 0.747,
+   "heldOutUnrelatedAccepted": 0.033
+  }
+ ],
+ "best": {
+  "rule": "7c z(6d) stats all UNION term kind",
+  "rows": "all rows",
+  "cut": 4.7202,
+  "positives": 46,
+  "unrelated": 0,
+  "heldOutPositives": 0.788,
+  "heldOutUnrelatedAccepted": 0.038
+ },
+ "byKind": {
+  "name or word alone": {
+   "total": 15,
+   "found": 11,
+   "missed": [
+    "Pepper",
+    "Ingrid",
+    "Lisbon",
+    "code"
+   ]
+  },
+  "number alone": {
+   "total": 3,
+   "found": 3,
+   "missed": []
+  },
+  "name or word alone (in a long turn)": {
+   "total": 7,
+   "found": 5,
+   "missed": [
+    "Vienna",
+    "Henderson"
+   ]
+  },
+  "name inside a question (in a long turn)": {
+   "total": 5,
+   "found": 5,
+   "missed": []
+  },
+  "name inside a question": {
+   "total": 6,
+   "found": 6,
+   "missed": []
+  },
+  "paraphrase": {
+   "total": 25,
+   "found": 16,
+   "missed": [
+    "What is my cat scared of?",
+    "What did I do at the lake?",
+    "What career change am I considering?",
+    "What am I bringing to the barbecue?",
+    "Who is coming to fix my sink?",
+    "Is there a food I can't stand?",
+    "Which herb do I hate?",
+    "Where do I work now?",
+    "What kind of car do I drive?"
+   ]
+  }
+ },
+ "relabelledPassing": 8,
+ "relabelledExamples": [
+  {
+   "query": "I'm bored.",
+   "passes": true,
+   "savedTurn": "I'm bored of this show.",
+   "about": "I'm bored of this show."
+  },
+  {
+   "query": "Tell me something interesting",
+   "passes": true,
+   "savedTurn": "Tell me something interesting about octopuses.",
+   "about": "Tell me something interesting about octopuses."
+  },
+  {
+   "query": "Do you like music?",
+   "passes": true,
+   "savedTurn": "Do you like jazz?",
+   "about": "Do you like jazz? / my favourite band is Radiohead"
+  }
+ ],
+ "relabelledAll": [
+  {
+   "query": "What should I read next?",
+   "passes": false,
+   "savedTurn": null,
+   "about": "I read a chapter of my novel before bed."
+  },
+  {
+   "query": "Why is the sky blue?",
+   "passes": false,
+   "savedTurn": null,
+   "about": "The sky looked orange at sunset."
+  },
+  {
+   "query": "I'm bored.",
+   "passes": true,
+   "savedTurn": "I'm bored of this show.",
+   "about": "I'm bored of this show."
+  },
+  {
+   "query": "Good morning!",
+   "passes": false,
+   "savedTurn": null,
+   "about": "Good morning, I made coffee."
+  },
+  {
+   "query": "I love sunny days.",
+   "passes": false,
+   "savedTurn": null,
+   "about": "The weather was sunny this morning"
+  },
+  {
+   "query": "Let's play a game.",
+   "passes": false,
+   "savedTurn": null,
+   "about": "We played cards after dinner"
+  },
+  {
+   "query": "That's really funny.",
+   "passes": false,
+   "savedTurn": null,
+   "about": "I watched a funny video about cats."
+  },
+  {
+   "query": "I had a long day at work.",
+   "passes": false,
+   "savedTurn": null,
+   "about": "I had a long meeting at the office"
+  },
+  {
+   "query": "How's the weather?",
+   "passes": false,
+   "savedTurn": null,
+   "about": "The weather was sunny this morning but it rained"
+  },
+  {
+   "query": "Tell me something interesting",
+   "passes": true,
+   "savedTurn": "Tell me something interesting about octopuses.",
+   "about": "Tell me something interesting about octopuses."
+  },
+  {
+   "query": "Do you like music?",
+   "passes": true,
+   "savedTurn": "Do you like jazz?",
+   "about": "Do you like jazz? / my favourite band is Radiohead"
+  },
+  {
+   "query": "What's a good recipe for dinner?",
+   "passes": false,
+   "savedTurn": null,
+   "about": "I think I'll make pasta for dinner."
+  },
+  {
+   "query": "How do I water a cactus?",
+   "passes": true,
+   "savedTurn": "Can you remind me to water the plants?",
+   "about": "Can you remind me to water the plants?"
+  },
+  {
+   "query": "What's the best way to read faster?",
+   "passes": true,
+   "savedTurn": "What's a good way to fall asleep faster?",
+   "about": "I read a chapter of my novel before bed."
+  },
+  {
+   "query": "Is it going to rain tomorrow?",
+   "passes": false,
+   "savedTurn": null,
+   "about": "it rained after lunch / the weather was rainy this week"
+  },
+  {
+   "query": "What colour is the sunset on Mars?",
+   "passes": true,
+   "savedTurn": "The sky looked orange at sunset.",
+   "about": "The sky looked orange at sunset."
+  },
+  {
+   "query": "What is a good game to play with kids?",
+   "passes": false,
+   "savedTurn": null,
+   "about": "We played cards after dinner"
+  },
+  {
+   "query": "Why do cats purr?",
+   "passes": false,
+   "savedTurn": null,
+   "about": "I watched a funny video about cats."
+  },
+  {
+   "query": "How do I make potato salad?",
+   "passes": false,
+   "savedTurn": null,
+   "about": "I promised to bring a potato salad"
+  },
+  {
+   "query": "What does a plumber charge?",
+   "passes": true,
+   "savedTurn": "The plumber, Mr. Henderson, said the leak under the bathroom sink needs a new valve and he",
+   "about": "The plumber, Mr. Henderson, said the leak under the bathroom sink needs a new valve"
+  },
+  {
+   "query": "Is the cello hard to learn?",
+   "passes": true,
+   "savedTurn": "I'm learning the cello.",
+   "about": "I'm learning the cello."
+  },
+  {
+   "query": "How far is Denver from Chicago?",
+   "passes": false,
+   "savedTurn": null,
+   "about": "My flight to Denver leaves at 6:40 on Friday."
+  }
+ ],
+ "strictLabels": {
+  "cut": 5.8963,
+  "positives": 25,
+  "unrelated": 1,
+  "heldOutPositives": 0.506,
+  "heldOutUnrelatedAccepted": 0.025,
+  "unrelatedTotal": 91
+ },
+ "costOnThisMac": {
+  "4000": {
+   "scan (cosine of the query against every stored vector), ms": 0.042,
+   "z-score and cut over the scores (mean, spread, max), ms": 0.016,
+   "query hub, mean of the k best (partial sort), ms": 0.012,
+   "write: cosine of the new row against all, add to every row's running sum (k = all rows, exact), ms": 0.042,
+   "write: update every row's k-nearest mean (k = sqrtN; compares against each row's kth best), ms": 0.004,
+   "from scratch: all rows' neighbour means (N x N product), ms": 23.203
+  },
+  "40000": {
+   "scan (cosine of the query against every stored vector), ms": 1.47,
+   "z-score and cut over the scores (mean, spread, max), ms": 0.057,
+   "query hub, mean of the k best (partial sort), ms": 0.16,
+   "write: cosine of the new row against all, add to every row's running sum (k = all rows, exact), ms": 1.47,
+   "write: update every row's k-nearest mean (k = sqrtN; compares against each row's kth best), ms": 0.024,
+   "from scratch: all rows' neighbour means (N x N product), ms": 1214.5
+  }
+ }
+}

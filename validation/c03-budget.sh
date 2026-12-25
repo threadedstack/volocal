@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# covers: validation/c03-prompt-baseline.json Volocal/LLM/ContextBudget.swift Volocal/LLM/ContextBudgetReader.swift Volocal/LLM/RemoteUsage.swift Volocal/LLM/PromptAssembly.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LLMBackend.swift Volocal/LLM/ChatTemplates.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Settings/BrainSettingsModel.swift Volocal/Settings/BrainSettingsView.swift Volocal/Debug/HarnessCommandsBudget.swift
+# covers: validation/c03-prompt-baseline.json Volocal/LLM/ContextBudget.swift Volocal/LLM/ContextBudgetReader.swift Volocal/LLM/RemoteUsage.swift Volocal/LLM/PromptAssembly.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LLMBackend.swift Volocal/LLM/ChatTemplates.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Settings/BrainSettingsModel.swift Volocal/Settings/BrainSettingsView.swift Volocal/Debug/HarnessCommandsBudget.swift Volocal/Debug/HarnessCommandsRules.swift Volocal/Persona
 # serial-audio
 # C03 part 1 on-device check. The prompts the model reads are unchanged: a seeded conversation that fills the window AND makes the fitter
 # drop turns (a user override of 1024 tokens with a long reply setting; the camera is off, so the turn is one pass with no tool and no sampled reply in any compared prompt), and a tool-bearing prompt; each rendered prompt's sha256 and
@@ -24,6 +24,16 @@ if [ "${1:-}" = baseline ]; then
   [ -x "$DROOT/scripts/device.sh" ] || { echo "FAIL $DROOT is not a checkout of the app"; exit 1; }
   [ ! -f "$DROOT/Volocal/LLM/ContextBudget.swift" ] || { echo "FAIL $DROOT already has the C03 code: the baseline is main's"; exit 1; }
 elif [ -n "${1:-}" ]; then BASE="$1"; fi
+# The baseline is main's bytes, made ONLY by the `baseline` key above (main's checkout built and driven on the phone: `last_prompt` and
+# `tool_pass` need the model, so the simulator cannot produce it). The check never writes it. It stops here, before anything is installed,
+# unless the file exists, records the commit it was made at, and that commit is an ancestor of main and has no C03 code.
+if [ $MODE = check ]; then
+  [ -f "$BASE" ] || { echo "FAIL no baseline at $BASE: run 'validation/c03-budget.sh baseline <main-checkout> $BASE' (it builds and drives main's checkout)"; exit 1; }
+  BC=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1])).get('_commit',''))" "$BASE")
+  [ -n "$BC" ] || { echo "FAIL $BASE records no commit: it was not made by the baseline key"; exit 1; }
+  git merge-base --is-ancestor "$BC" main || { echo "FAIL the baseline's commit $BC is not an ancestor of main"; exit 1; }
+  git cat-file -e "$BC:Volocal/LLM/ContextBudget.swift" 2>/dev/null && { echo "FAIL the baseline's commit $BC already has the C03 code: it is not main's bytes"; exit 1; }
+fi
 d() { (cd "$DROOT" && scripts/device.sh "$@"); }   # the baseline builds and drives main's checkout, the check the lane's
 fail=0
 ck() { python3 -I - "$1" "$2" "$3" <<'PY' || fail=1
@@ -61,7 +71,7 @@ ev,out=sys.argv[1:3]
 def p(n):
     d=json.load(open(f"{ev}/{n}.json")); r=d.get("result",d); return r.get("lastPrompt") or r["prompt"]
 res={}
-for case,f in (("full-override","ov-prompt"),("tools","tool-pass")):
+for case,f in (("short","short-prompt"),("tools","tool-pass")):
     t=p(f); res[case]={"sha256":hashlib.sha256(t.encode()).hexdigest(),"chars":len(t)}
 json.dump(res,open(out,"w"),indent=1,sort_keys=True); print(res)
 PY
@@ -75,23 +85,43 @@ c 00-erase timeline_erase '{}'
 c 00-tok0 llm_config '{}'
 ORIGTOK=$(python3 -I -c "import json; d=json.load(open('$EV/00-tok0.json')); print(d.get('result',d)['maxTokens'])" 2>/dev/null)
 [ -n "$ORIGTOK" ] || { echo "FAIL could not read the reply setting before changing it"; exit 1; }
-CAMMODE=""; CAMCHANGED=0; TOKCHANGED=1
+# The user's own custom rules would add to every prompt compared with main's: they are set aside for the run (the rule store is emptied)
+# and put back, in order and as they were switched, on every exit. Baseline mode drives main's build, which has no rules.
+RULESCHANGED=0; PREFILLCHANGED=0
+CAMMODE=""; CAMCHANGED=0; TOKCHANGED=1; PREFILL=""
 # On every exit path (a failed step, a signal, the end) the settings this run changed go back to what they were.
 restore() {
   [ "$CAMCHANGED" = 1 ] && [ -n "$CAMMODE" ] && d cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}" > "$EV/exit-camera.json" 2>&1
+  if [ "$RULESCHANGED" = 1 ]; then
+    d cmd rules_state '{"op":"clear"}' > "$EV/exit-rules-clear.json" 2>&1
+    python3 -I - "$EV/00-rules0.json" <<'PY' | while IFS= read -r line; do d cmd rules_state "$line" >> "$EV/exit-rules.json" 2>&1; done
+import json,sys
+d=json.load(open(sys.argv[1])); r=d.get("result",d)
+for x in r["rules"]: print(json.dumps({"op":"add","id":x["id"],"text":x["text"],"enabled":x["enabled"]}))
+PY
+  fi
+  [ "$PREFILLCHANGED" = 1 ] && [ -n "$PREFILL" ] && d cmd set_setting "{\"key\":\"debug.moodPrefill\",\"value\":$PREFILL}" > "$EV/exit-prefill.json" 2>&1
   [ "$TOKCHANGED" = 1 ] && d cmd llm_config "{\"maxTokens\":$ORIGTOK}" > "$EV/exit-tokens.json" 2>&1
   return 0
 }
 trap restore EXIT
+if [ $MODE = check ]; then
+  c 00-rules0 rules_state '{}'
+  python3 -I -c "import json; d=json.load(open('$EV/00-rules0.json')); assert d.get('result',d)['count']>=0" 2>/dev/null || { echo "FAIL could not read the custom rules before setting them aside"; exit 1; }
+  RULESCHANGED=1
+  c 00-rules-off rules_state '{"op":"clear"}'
+fi
+# The compared prompts are the plain ones, with no `[mood:` prefill opened in the assistant turn (main's baseline was taken that way):
+# the setting is read, switched off for the run and put back on every exit, so the comparison never depends on what an earlier check left.
+c 00-st state '{}'
+PREFILL=$(python3 -I -c "import json; d=json.load(open('$EV/00-st.json')); print(str(d.get('result',d)['settings']['debug']['moodPrefill']).lower())" 2>/dev/null)
+[ -n "$PREFILL" ] || { echo "FAIL could not read debug.moodPrefill before changing it"; exit 1; }
+PREFILLCHANGED=1
+c 00-prefill-off set_setting '{"key":"debug.moodPrefill","value":false}'
 c 00-llm llm_config '{"maxTokens":48}'
 c 00-open open_settings '{"tab":"brain"}'
 ARITH='r["H"]==max(0,r["n"]-r["sys"]-r["rul"]-r["tools"]-r["mem"]-r["rec"]-r["R"]-r["T"]) and r["free"]==r["H"]-r["h"]'
 
-# 1. The window fills and the fitter cuts: a small user-override size and a long reply setting leave the fitter less than the window holds.
-c 01-set ui_set_text '{"id":"brain.nctx.value","text":"1024"}'
-c 01-apply ui_action '{"id":"brain.nctx.apply"}' 200
-loaded 01-wait 1024
-c 01-llm llm_config '{"maxTokens":640}'
 # No tool is offered in the turn whose prompt is compared: with the camera off the model has no `look` to call, so the turn is ONE pass
 # and `last_prompt` is the prompt that was sent, never a second pass built on a sampled reply (a call and its result). The prompt of a
 # tool-bearing pass is compared separately below with `tool_pass`, which renders from the user message alone.
@@ -100,12 +130,33 @@ CAMMODE=$(python3 -I -c "import json; d=json.load(open('$EV/01-cam0.json')); pri
 [ -n "$CAMMODE" ] || { echo "FAIL could not read camera.mode before changing it"; exit 1; }
 CAMCHANGED=1
 c 01-camoff set_setting '{"key":"camera.mode","value":"off"}'
+# 0. A prompt the window does not cut, at the automatic size: two exchanges seeded, one fixed question. Its sha256 equals main's byte for byte.
+SEED2=$(python3 -I - <<'PY'
+import json
+m=[]
+for i in range(2):
+    m.append({"role":"user","text":f"Question {i}: tell me one small fact about the number {i*7+3}, in plain words, please."})
+    m.append({"role":"assistant","text":f"[mood:happy:2] Fact {i}: the number {i*7+3} is a number you can count to, and that is all I will say about it."})
+print(json.dumps({"messages":m}))
+PY
+)
+c short-seed seed_history "$SEED2"
+c short-turn timeline_turn '{"text":"What was the very first question I asked?","until":"firstToken"}' 90
+c short-prompt last_prompt '{}'
+c short-stop reset_chat '{}'
+
+# 1. The window fills and the fitter cuts: a small user-override size and a long reply setting leave the fitter less than the window holds.
+c 01-set ui_set_text '{"id":"brain.nctx.value","text":"1024"}'
+c 01-apply ui_action '{"id":"brain.nctx.apply"}' 200
+loaded 01-wait 1024
+c 01-llm llm_config '{"maxTokens":640}'
 c ov-seed seed_history "$SEED"
 c ov-turn timeline_turn '{"text":"What was the very first question I asked?","until":"firstToken"}' 90
 c ov-prompt last_prompt '{}'
 c ov-state state '{}'
 # The window kept `historyKept` messages; the prompt holds the ones the fitter left: its role markers less the system block and the open reply.
-python3 -I - "$EV" <<'PY' || fail=1
+[ $MODE = check ] && c ov-budget budget_state '{}'
+python3 -I - "$EV" "$MODE" <<'PY' || fail=1
 import json,sys
 ev=sys.argv[1]
 def r(n): d=json.load(open(f"{ev}/{n}.json")); return d.get("result",d)
@@ -116,8 +167,14 @@ inprompt=prompt.count("<|im_start|>")-2
 last=prompt[prompt.rfind("<|im_start|>user"):]
 single="<tools>" not in prompt and "<tool_call>" not in prompt and last.startswith("<|im_start|>user\nWhat was the very first question I asked?<|im_end|>")
 print(("PASS " if single else "FAIL ")+"the compared prompt is the single pass sent for the fixed question")
-ok=single and 0<inprompt<kept
-print(("PASS " if ok else "FAIL ")+f"the fitter dropped turns the window had kept: {kept} kept by the window, {inprompt} in the prompt")
+if sys.argv[2]=="baseline":
+    ok=single and 0<inprompt<kept   # main's window kept more than its fitter left
+    print(("PASS " if ok else "FAIL ")+f"main's fitter dropped turns its window had kept: {kept} kept by the window, {inprompt} in the prompt")
+else:
+    # Part 2: the window is the room, so the fitter drops nothing the window kept, and no turn is over n less the reply reserve.
+    b=r("ov-budget"); total=r("ov-state")["llm"]["prefix"]["lastTotal"]
+    ok=single and inprompt==kept and total<=b["n"]-b["R"]
+    print(("PASS " if ok else "FAIL ")+f"the prompt holds exactly what the window kept ({inprompt} of {kept}) and {total} <= n {b['n']} - R {b['R']}")
 sys.exit(0 if ok else 1)
 PY
 c ov-stop reset_chat '{}'
@@ -131,15 +188,21 @@ if [ $MODE = check ]; then
   ck "$EV/01-budget.json" "$ARITH" "H equals the arithmetic at the override size"
 fi
 c 01-llm2 llm_config '{"maxTokens":48}'
-if [ $MODE = baseline ]; then echo "baseline written to $BASE"; [ $fail = 0 ] || exit 1; exit 0; fi
+if [ $MODE = baseline ]; then
+  python3 -I - "$BASE" "$(git -C "$DROOT" rev-parse HEAD)" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1])); d["_commit"]=sys.argv[2]; json.dump(d,open(sys.argv[1],"w"),indent=1,sort_keys=True)
+PY
+  echo "baseline written to $BASE"; [ $fail = 0 ] || exit 1; exit 0
+fi
 [ -f "$BASE" ] || { echo "FAIL no baseline at $BASE: run 'validation/c03-budget.sh baseline <main-checkout> <file>'"; exit 1; }
 python3 -I - "$BASE" "$HASHFILE" <<'PY' || fail=1
 import json,sys
 b=json.load(open(sys.argv[1])); n=json.load(open(sys.argv[2])); ok=True
-for k in sorted(b):
+for k in sorted(k for k in b if not k.startswith("_")):
     same=b[k]==n.get(k); ok&=same
     print(("PASS " if same else "FAIL ")+f"prompt {k}: {n.get(k,{}).get('chars')} chars, sha256 {'equals main' if same else 'DIFFERS from main (main: '+str(b[k]['chars'])+' chars)'}")
-sys.exit(0 if ok and set(b)==set(n) else 1)
+sys.exit(0 if ok and {k for k in b if not k.startswith("_")}==set(n) else 1)
 PY
 
 # 2. Back to the automatic size.
@@ -153,7 +216,8 @@ c 03-budget budget_state '{"rows":12}'
 ck "$EV/03-budget.json" 'r["path"]=="local" and r["measured"] and r["windowSource"]=="local" and r["n"]==r["localN"]' "the window is the loaded context"
 ck "$EV/03-budget.json" "$ARITH" "H equals n - sys - rul - tools - mem - rec - R - T, free equals H - h"
 ck "$EV/03-budget.json" 'r["R"]==r["reserve"]["maxTokens"]+(r["reserve"]["thinkBudget"] if r["reserve"]["thinking"]=="on" else 0)' "R is the user's reply setting (and thinking allowance when on)"
-ck "$EV/03-budget.json" 'r["sys"]>0 and r["T"]>0 and r["h"]>0 and r["rul"]==0 and r["mem"]==0 and r["rec"]==0' "sys, T and the history are measured; rules, memory and recall are zero until they exist"
+ck "$EV/03-budget.json" 'r["sys"]>0 and r["T"]>0 and r["h"]>0 and r["mem"]==0 and r["rec"]==0' "sys, T and the history are measured; memory and recall are zero until they exist"
+ck "$EV/03-budget.json" 'r["rul"]==0' "rul is 0 with the rules off"
 # Plan 4.1 (line "Each message's token count is cached (`meta.tokens`...)") and C03 part 1 ("each message's token count is recorded in
 # `meta.tokens`"): the message rows, user and assistant, carry it; a `reset` marker has no text and no count.
 ck "$EV/03-budget.json" 'len([x for x in r["rows"] if x["role"]!="reset"])>=6 and all(x["tokens"] is not None and x["tokens"]>0 and x["tokenizer"]==r["tokenizer"] for x in r["rows"] if x["role"]!="reset")' "every saved message row (user and assistant, a cut reply included) carries meta.tokens counted by the loaded tokenizer"
@@ -166,6 +230,22 @@ sys.exit(0 if r["ui"]["brain"]["budgetLine"].startswith("Budget: n ") else 1)
 PY
 done
 ck "$EV/03-state.json" 'all(t in r["ui"]["brain"]["budgetLine"] for t in ("sys ","rules ","tools ","mem ","rec ","R ","T ","H ","h ","free "))' "the Brain tab's budget line shows every term and h of H"
+
+# 3b. With one rule on, rul is what that rule adds to the system block, measured with the loaded tokenizer (the composed prompt's tokens
+# with the rule less without it).
+c 03b-t0 compose_prompt '{}'
+c 03b-add rules_state '{"op":"add","text":"Keep every reply under twenty words."}'
+c 03b-t1 compose_prompt '{}'
+c 03b-budget budget_state '{}'
+python3 -I - "$EV" <<'PY' || fail=1
+import json,sys
+ev=sys.argv[1]
+def r(n): d=json.load(open(f"{ev}/{n}.json")); return d.get("result",d)
+t0,t1,b=r("03b-t0")["tokens"],r("03b-t1")["tokens"],r("03b-budget")
+ok=b["rul"]>0 and b["rul"]==t1-t0 and b["rulesUsed"]==1
+print(("PASS " if ok else "FAIL ")+f"with one rule on, rul {b['rul']} equals the measured tokens it adds ({t1} - {t0})"); sys.exit(0 if ok else 1)
+PY
+c 03b-off rules_state '{"op":"clear"}'
 
 # 4. The remote window: the user's value, then the local n (no server is asked: the address is closed).
 c 04-url set_setting '{"key":"llm.remote.baseURL","value":"http://127.0.0.1:9/v1"}'

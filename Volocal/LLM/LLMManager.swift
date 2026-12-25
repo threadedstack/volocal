@@ -13,12 +13,16 @@ final class LLMManager: ObservableObject {
     var backendOverride: LLMBackend?
     /// The OpenAI-compatible remote backend (R01). Built on first use, so `.localOnly` never constructs it.
     private(set) var remoteIfBuilt: RemoteOpenAIProvider?
+    /// Where the remote request's window began and what the last request measured (`cutForRemote`).
+    let remoteCut = RemoteHistoryCut()
     var remote: RemoteOpenAIProvider {
         if let r = remoteIfBuilt { return r }
         let r = RemoteOpenAIProvider(
             config: { SettingsStore.shared.llm.remote },
             systemPrompt: { [unowned self] in self.systemPrompt },
+            systemParts: { [unowned self] in (self.composed.persona, RulesBlock.render(Array(self.alwaysRules.prefix(self.remoteRuleCount()))), self.composed.suffix) },
             thinkingOff: { [unowned self] in self.local.thinking == .off })
+        r.cutHistory = { [unowned self] in await self.cutForRemote($0) }
         remoteIfBuilt = r
         return r
     }
@@ -84,9 +88,31 @@ final class LLMManager: ObservableObject {
 
     /// Installs a composed prompt on the local provider (persona text + protected mood-instruction suffix).
     func applyPrompt(_ c: PromptComposer.Composed) {
+        var c = c
+        c.rules = RulesBlock.render(alwaysRules)
         composed = c
         local.persona = c.persona
+        local.alwaysRuleTexts = alwaysRules
         local.protectedSuffix = c.suffix
+    }
+
+    /// The user's always-rules that are on, in list order (R01a); they sit after the persona in the prompt of both paths.
+    private(set) var alwaysRules: [String] = []
+
+    /// How many of the always-rules a remote request carries: the same whole-rules selection as the local prompt, against the remote
+    /// window (what the server reports, else the user's value, else the local `n`).
+    func remoteRuleCount(settings: SettingsStore = .shared) -> Int {
+        guard !alwaysRules.isEmpty else { return 0 }
+        let cfg = settings.llm.remote
+        let loaded = local.context != nil, n = local.contextTokens
+        let window = RemoteWindow.resolve(reported: RemoteWindowLookup.cached(cfg), user: cfg.contextWindow, local: loaded ? n : nil, planned: n).tokens
+        return local.ruleSelection(window: window)
+    }
+
+    /// Installs the always-rules on the composed prompt in force (`RuleStore` calls it after every change).
+    func setAlwaysRules(_ texts: [String]) {
+        alwaysRules = texts
+        applyPrompt(composed)
     }
 
     /// Token overhead of the composed prompt with the loaded tokenizer (`[prompt] tokens= instr_tokens=`), nil without a model.
@@ -170,6 +196,8 @@ final class LLMManager: ObservableObject {
     /// `tools` are the tools this pass may call; `renderTools` are the definitions the on-device prompt always carries.
     func streamResponse(messages: [ChatMessage], tools: [ToolSpec] = [], renderTools: [ToolSpec] = []) -> AsyncThrowingStream<LLMEvent, Error> {
         local.promptTools = renderTools
+        // Each pass starts with no window recorded: the providers that run it set theirs (`retainedID`).
+        local.clearRetained(); remoteCut.retainedID = nil
         if SettingsStore.shared.llm.mode != .localOnly { remote.promptTools = renderTools }
         if backendOverride == nil, SettingsStore.shared.llm.mode == .localOnly { RouteStatus.shared.set(.ok) }
         return backend.streamResponse(messages: messages, params: local.sampling, tools: tools)

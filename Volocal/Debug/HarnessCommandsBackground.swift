@@ -100,24 +100,6 @@ enum HarnessCommandsBackground {
             return ["reached": ok, "waitedMs": Date().timeIntervalSince(t0) * 1000, "background": local.background.json, "idle": pipeline.idle.json] as [String: Any]
         }
 
-        // Main's limits on the live history (a few turns and a few hundred tokens in the window, 80 entries in RAM) would hide a full window: lifted
-        // while a check holds the window full, and put back by `on:false` (C03 part 2 deletes them, and this with them). `historyCapLifted` is
-        // recorded in the evidence.
-        var saved: (window: HistoryWindow.Config, cap: Int?)?
-        h.register("history_lift") { args in
-            if (args["on"] as? Bool) == false {
-                if let s = saved { local.historyWindow = s.window; pipeline.debugHistoryEntryLimit = s.cap }
-                saved = nil
-            } else if saved == nil {
-                saved = (local.historyWindow, pipeline.debugHistoryEntryLimit)
-                local.historyWindow.maxTurns = local.contextTokens
-                local.historyWindow.maxTokens = local.contextTokens
-                local.historyWindow.slackTurns = 0
-                pipeline.debugHistoryEntryLimit = Int.max
-            }
-            return ["historyCapLifted": saved != nil, "maxTurns": local.historyWindow.maxTurns, "maxTokens": local.historyWindow.maxTokens] as [String: Any]
-        }
-
         // Seeds `exchanges` exchanges of `messageTokens` tokens each (measured with the loaded tokenizer) in front of what the conversation
         // holds (`keep`), so a window can be filled to a size the arithmetic names. No LLM, no speech.
         h.register("bg_seed") { args in

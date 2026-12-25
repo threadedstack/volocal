@@ -133,7 +133,7 @@ extension LocalLlamaProvider: BackgroundEngine {
     private func currentWindow(_ ctx: LlamaContext) async -> Window? {
         guard let conversation = liveConversation(), conversation.count >= 2, conversation.last?.role == .assistant else { return nil }
         let costs = await ctx.imageCosts(conversation.flatMap(\.images))
-        let counts = await ContextBudget.messageTokens(conversation, tokenizer: tokenizerID, imageTokens: { m in m.images.reduce(0) { $0 + (costs[$1.id] ?? 258) } },
+        let counts = await ContextBudget.messageTokens(conversation, tokenizer: tokenizerID, imageTokens: { m in m.images.reduce(0) { $0 + (costs[$1.id] ?? LlamaContext.imageFallbackTokens) } },
                                                        count: { await ctx.tokenCount($0) })
         var start = 0
         if historyStart > 0, historyStart < conversation.count, historyAnchor == "\(conversation[historyStart].role)|\(conversation[historyStart].content)" { start = historyStart }
@@ -278,21 +278,28 @@ extension LocalLlamaProvider: BackgroundEngine {
         let format: (any ToolFormat)? = (!renderTools.isEmpty || hasToolHistory) ? toolFormat() : nil
         let tooling: ToolPrompt? = format.map { ToolPrompt(format: $0, tools: renderTools) }
         let costs = await ctx.imageCosts(conversation.flatMap(\.images))
-        func imageTokens(_ m: ChatMessage) -> Int { m.images.reduce(0) { $0 + (costs[$1.id] ?? 258) } }
+        func imageTokens(_ m: ChatMessage) -> Int { m.images.reduce(0) { $0 + (costs[$1.id] ?? LlamaContext.imageFallbackTokens) } }
         let counts = await ContextBudget.messageTokens(conversation, tokenizer: tokenizerID, imageTokens: imageTokens, count: { await ctx.tokenCount($0) })
         var hint = 0
         if let explicit { hint = explicit }
         else if historyStart > 0, historyStart < conversation.count, historyAnchor == "\(conversation[historyStart].role)|\(conversation[historyStart].content)" { hint = historyStart }
+        // The budget terms exactly as a turn computes them (`run`), with nothing prefixed and no continuation.
+        let rulesList = Array(alwaysRuleTexts.prefix(ruleSelection(window: ctx.contextSize)))
+        let sysText = ChatTemplates.sanitize(rulesList.isEmpty ? persona : persona + PromptComposer.separator + RulesBlock.render(rulesList))
+            + PromptComposer.suffix(protectedSuffix, tools: renderTools)
+        let sysTokens = await ctx.tokenCount(sysText)
+        let toolTokens = await renderedToolTokens(renderTools, system: sysText, ctx: ctx)
         let params = sampling
+        let replyReserve = ContextBudget.replyReserve(params, thinking: thinking)
+        let room = max(0, ctx.contextSize - sysTokens - toolTokens - replyReserve - lastTemplateTokens)
         let built = await Self.assemble(
-            conversation: conversation, counts: counts, hint: hint, historyWindow: historyWindow, persona: persona, protectedSuffix: protectedSuffix,
+            conversation: conversation, counts: counts, hint: hint, room: room, persona: persona, rules: rulesList, protectedSuffix: protectedSuffix,
             renderTools: renderTools, tooling: tooling, template: template, thinking: thinking, onWindow: { _, _ in },
-            reserve: {
-                let toolTokens = renderTools.isEmpty ? 0 : await ctx.tokenCount(ToolFormats.toolsJSON(renderTools).joined(separator: "\n")) + 160
-                return params.maxTokens + (thinking == .on ? params.thinkBudget : 0) + toolTokens
-            },
-            imageTokens: { costs[$0.id] ?? 258 },
-            fit: { await ctx.fitPrompt($0, maxTokens: $1) })
+            reserve: { replyReserve + toolTokens },
+            imageTokens: { costs[$0.id] ?? LlamaContext.imageFallbackTokens },
+            fit: { await ctx.fitPrompt($0, reserve: $1) },
+            limit: ctx.contextSize - replyReserve,
+            promptTokens: { await ctx.promptTokenCount($0, addSpecial: template.addSpecial(forRendered: $0)) })
         guard built.rendered.last?.role == .user else { return nil }
         var other = built.rendered
         other[other.count - 1].content = PrewarmBoundary.userTextB

@@ -28,14 +28,13 @@ MODE0="$(python3 -I -c "import json;d=json.load(open('$EV/remote-settings0.json'
 REMOTE0="$(python3 -I -c "import json;d=json.load(open('$EV/remote-settings0.json'));print(json.dumps(d.get('result',d)['llm']['remote']))")"
 restore() {
   local rc=$?
-  $D cmd history_lift '{"on":false}' >/dev/null 2>&1; $D cmd reset_chat >/dev/null 2>&1
+  $D cmd reset_chat >/dev/null 2>&1
   $D cmd set_remote "$REMOTE0" >/dev/null 2>&1; $D cmd set_llm_mode "{\"mode\":\"$MODE0\"}" >/dev/null 2>&1
   exit $rc
 }
 trap restore EXIT
 $D cmd set_remote "{\"baseURL\":\"$BASE/v1\",\"modelName\":\"local\"}" >/dev/null
 $D cmd set_llm_mode '{"mode":"remoteOnly"}' >/dev/null
-$D cmd history_lift '{"on":true}' >/dev/null
 $D cmd reset_chat >/dev/null
 c win0 budget_state '{"refresh":true}'
 ckr win0 'r["path"]=="remote" and r["windowSource"]=="server"' "the remote window is the one the server reports ($(python3 -I -c "import json;d=json.load(open('$EV/remote-win0.json'));print(d.get('result',d)['n'])"))"

@@ -58,6 +58,10 @@ struct RemoteTurnStats: Equatable, Sendable {
     var reasoningDeltas = 0
     var outcome = ""
     var maxGapMs = 0
+    /// What the server says it read for this prompt (llama.cpp `timings.prompt_n` / `prompt_ms`): tokens it processed, which leaves
+    /// out a prefix it had cached, and the time that took. Zero when the server reports none.
+    var promptTokens = 0
+    var promptMs = 0.0
     /// The server's reported token counts for this request, when it sent them.
     var usage: RemoteUsage?
 }
@@ -75,6 +79,9 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
 
     private let config: () -> RemoteServerConfig
     private let systemPrompt: () -> String
+    /// The system text in its parts (persona, the user's rules block, mood instruction) when the rules sit between the other two; the
+    /// tool lead rewrites the persona and the instruction as it always has and the rules are put in after, as the user wrote them.
+    private let systemParts: (() -> (persona: String, rules: String, suffix: String))?
     private let thinkingOff: () -> Bool
     /// Called on the MainActor for stall transitions of the reply in flight.
     var onStall: ((RemoteStall) -> Void)?
@@ -88,9 +95,11 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     private var activeSession: URLSession?
     private var seq: UInt64 = 0
 
-    init(config: @escaping () -> RemoteServerConfig, systemPrompt: @escaping () -> String, thinkingOff: @escaping () -> Bool = { true }) {
+    init(config: @escaping () -> RemoteServerConfig, systemPrompt: @escaping () -> String,
+         systemParts: (() -> (persona: String, rules: String, suffix: String))? = nil, thinkingOff: @escaping () -> Bool = { true }) {
         self.config = config
         self.systemPrompt = systemPrompt
+        self.systemParts = systemParts
         self.thinkingOff = thinkingOff
     }
 
@@ -189,7 +198,12 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
         // Result images ride on a user message; then only the newest image set stays.
         let messages = ImageHistory.collapseOlder(Self.format.place(messages))   // only the newest image set is sent as images, same as the local model
         if messages.first?.role == .system { return messages }
-        return [ChatMessage(role: .system, content: PromptComposer.suffix(systemPrompt(), tools: tools.map(\.forLocal)))] + messages
+        let specs = tools.map(\.forLocal)
+        var system = PromptComposer.suffix(systemPrompt(), tools: specs)
+        if let parts = systemParts?() {
+            system = PromptComposer.suffix(parts.persona, tools: specs) + (parts.rules.isEmpty ? "" : PromptComposer.separator + parts.rules) + PromptComposer.suffix(parts.suffix, tools: specs)
+        }
+        return [ChatMessage(role: .system, content: system)] + messages
     }
 
     #if DEBUG
@@ -200,6 +214,9 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     /// The definitions every request carries, as the on-device prompt does on every pass (the pass that follows a tool result offers no
     /// call, but the prompt still holds the tools): sent when a request offers none.
     var promptTools: [ToolSpec] = []
+
+    /// Cuts the conversation of a request to the remote window (`LLMManager.cutForRemote`); nil sends it whole.
+    var cutHistory: (([ChatMessage]) async -> [ChatMessage])?
 
     // MARK: The call opener's token (llama.cpp)
 
@@ -289,6 +306,9 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
             // on-device template does (`ToolSpec.forLocal`, `openAIFunction`).
             let toolValues = promptTools.map(\.forLocal).map(\.openAIFunction)   // once per request
             let wired = wireMessages(messages, tools: promptTools)
+            let cut = cutHistory
+            let carriedRecall = messages.last(where: { $0.role == .user }).map { RecallBlock.carriesBlock($0.content) } ?? false
+            let measurementKey = Self.measurementKey(cfg)
             let thinkingOffNow = thinkingOff()
             let timeout = requestTimeout
             let sc = URLSessionConfiguration.ephemeral
@@ -304,7 +324,8 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                 let callsAllowed = !tools.isEmpty
                 var openerToken: Int?
                 if !callsAllowed, !toolValues.isEmpty, cfg.serverType == .llamaCpp { openerToken = await self?.openerToken(cfg, timeout: timeout) }
-                let body = Self.requestBody(messages: wired, params: params, config: cfg, thinkingOff: thinkingOffNow, tools: toolValues,
+                let sent = await cut?(wired) ?? wired
+                let body = Self.requestBody(messages: sent, params: params, config: cfg, thinkingOff: thinkingOffNow, tools: toolValues,
                                             callsAllowed: callsAllowed, openerToken: openerToken)
                 guard let data = Self.encode(body, tools: toolValues) else {
                     await MainActor.run {
@@ -345,6 +366,7 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                     await MainActor.run {
                         guard let self, self.seq == mySeq else { return }
                         self.lastStats = stats
+                        self.record(stats, carriedRecall: carriedRecall, key: measurementKey)
                         self.activeTask = nil
                         self.activeSession = nil
                         logger.info("[llm.remote] connect ms=\(stats.connectMs) ttft_ms=\(stats.ttftMs) tokens=\(stats.tokens) outcome=\(stats.outcome) max_gap_ms=\(stats.maxGapMs)")
@@ -358,6 +380,23 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                 session.invalidateAndCancel()
             }
         }
+    }
+
+    /// Read speed and first-word delays of the configured endpoint and model (context plan 4.10), by endpoint and model name.
+    private var measured: [String: ReadMeasurements] = [:]
+    var readMeasurements: ReadMeasurements { measured[Self.measurementKey(config())] ?? ReadMeasurements() }
+    private static func measurementKey(_ c: RemoteServerConfig) -> String { c.baseURL + "|" + c.modelName }
+
+    /// A finished request: the server's processed prompt tokens over its prompt time is the endpoint's read speed; a turn that
+    /// read no recalled memory also counts as a normal turn's first-word delay.
+    private func record(_ stats: RemoteTurnStats, carriedRecall: Bool, key: String) {
+        guard stats.outcome == "ok", stats.ttftMs > 0 else { return }
+        var m = measured[key] ?? ReadMeasurements()
+        // The read speed is the server's own: the tokens it processed over the time that took. A prefix it served from its cache is not
+        // among them, and a server that reports no timings leaves the speed unmeasured.
+        m.speed.add(tokens: stats.promptTokens, seconds: stats.promptMs / 1000)
+        if !carriedRecall { m.delays.add(Double(stats.ttftMs) / 1000) }
+        measured[key] = m
     }
 
     func cancel() { cancelActive(log: true) }
@@ -461,6 +500,9 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                     guard let d = payload.data(using: .utf8), let obj = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] else { continue }
                     if let err = obj["error"] as? [String: Any] {
                         throw RemoteError.server((err["message"] as? String) ?? "error")
+                    }
+                    if let t = obj["timings"] as? [String: Any], let n = (t["prompt_n"] as? NSNumber)?.intValue, let ms = (t["prompt_ms"] as? NSNumber)?.doubleValue {
+                        stats.promptTokens = n; stats.promptMs = ms
                     }
                     if let u = obj["usage"] as? [String: Any], let usage = RemoteUsage(u) { stats.usage = usage }
                     guard let choice = (obj["choices"] as? [[String: Any]])?.first else { continue }

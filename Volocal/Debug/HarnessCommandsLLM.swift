@@ -158,14 +158,6 @@ enum HarnessCommandsLLM {
                     "peakContexts": LlamaContext.peakLiveContexts, "liveContexts": LlamaContext.liveContexts] as [String: Any]
         }
 
-        h.register("llm_history_window") { args in
-            let llm = pipeline.llmManager.local
-            if let t = args["maxTurns"] as? Int { llm.historyWindow.maxTurns = max(1, t) }
-            if let t = args["maxTokens"] as? Int { llm.historyWindow.maxTokens = max(16, t) }
-            if let t = args["slackTurns"] as? Int { llm.historyWindow.slackTurns = max(0, t) }
-            return ["maxTurns": llm.historyWindow.maxTurns, "maxTokens": llm.historyWindow.maxTokens, "slackTurns": llm.historyWindow.slackTurns]
-        }
-
         h.register("llm_prefix_reuse") { args in
             let llm = pipeline.llmManager.local
             if let b = args["enabled"] as? Bool { llm.prefixReuseEnabled = b }

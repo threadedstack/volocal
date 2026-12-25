@@ -47,7 +47,7 @@ PY
 SAVED=0; eval "$PARSED"
 restore() {
   local rc=$?
-  $D cmd history_lift '{"on":false}' >/dev/null 2>&1; $D cmd side_build_cancel >/dev/null 2>&1
+  $D cmd side_build_cancel >/dev/null 2>&1
   $D cmd reset_chat >/dev/null 2>&1; $D cmd mic_isolate '{"on":false}' >/dev/null 2>&1
   if [ "$SAVED" = 1 ]; then
     $D cmd llm_config "{\"maxTokens\":$TOK0}" >/dev/null 2>&1
@@ -70,12 +70,10 @@ $D cmd timeline_saving '{"on":false}' >/dev/null
 $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":null}" >/dev/null
 c select select_model "{\"id\":\"$FILE\",\"force\":true}" 300
 c llm llm_config '{"maxTokens":64}'
-c lift history_lift '{"on":true}'
 $D cmd reset_chat >/dev/null
 c s0 bg_state
 echo "== full-size step ($BASEKEY)"
 ck "$EV/$KEY-full-s0.json" 'r["mechanism"] is not None' "the model loaded at the automatic size ($(j s0 'r["nCtx"]')) with a proven mechanism: $(j s0 'r["mechanismLabel"]')"
-ck "$EV/$KEY-full-lift.json" 'r["historyCapLifted"]' "the history window and the 80-entry cap are lifted for the run (historyCapLifted)"
 
 Q=("Say hello in one short sentence." "Tell me one small thing about the number two, in one short sentence." "And one more small thing about the number three, in one short sentence." "What about the number four, in one short sentence?" "And the number five, in one short sentence." "Last one, the number six, in one short sentence.")
 for i in 0 1 2 3 4 5; do

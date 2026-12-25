@@ -33,6 +33,9 @@ enum PromptFitter {
     struct Input {
         var systemHead: String
         var persona: String
+        /// The always-rules the prompt carries, in list order, as `RulesBlock.select` chose them for this window. The fitter puts them in
+        /// whole after the persona; the persona is cut exactly as it is without rules, and the instruction is never cut because of them.
+        var ruleTexts: [String] = []
         var protectedSuffix: String
         var systemTail: String
         var turns: [Turn]            // oldest ... newest
@@ -54,14 +57,31 @@ enum PromptFitter {
         /// persona and suffix, and the kept turns (oldest dropped, newest possibly cut).
         var persona = ""
         var suffix = ""
+        /// The always-rules in the prompt (with their separator, or "") and how many of the input's rules that is.
+        var rules = ""
+        var rulesUsed = 0
         var turns: [Turn] = []
+    }
+
+    /// The persona as the fitter keeps it: whole when the system block fits `allowed`, else the longest prefix (in Characters) whose
+    /// system block fits. `system` builds the block around a persona (with no rules: the rules never take room from the persona).
+    static func keptPersona(_ persona: String, allowed: Int, count: (String) -> Int, system: (String) -> String) -> (persona: String, truncated: Bool) {
+        guard count(system(persona)) > allowed else { return (persona, false) }
+        let chars = Array(persona)
+        var lo = 0, hi = chars.count
+        while lo < hi {
+            let mid = (lo + hi + 1) / 2
+            if count(system(String(chars[0..<mid]))) <= allowed { lo = mid } else { hi = mid - 1 }
+        }
+        return (String(chars[0..<lo]), true)
     }
 
     static func fit(_ input: Input, budget: Int, count: (String) -> Int) -> Output {
         var suffix = input.protectedSuffix
         var suffixTruncated = false
+        var rulesPart = ""
         func system(_ persona: String) -> String {
-            input.systemHead + persona + suffix + input.systemTail
+            input.systemHead + persona + rulesPart + suffix + input.systemTail
         }
         var turns = input.turns
         var newestTruncated = false
@@ -73,19 +93,8 @@ enum PromptFitter {
         let reserve = min(newestTokens + prefixTokens, budget / 2)
         let systemAllowed = max(budget - reserve, budget / 2)
 
-        var persona = input.persona
-        var personaTruncated = false
-        if count(system(persona)) > systemAllowed {
-            personaTruncated = true
-            // Largest persona prefix (in Characters) whose system prompt fits.
-            let chars = Array(persona)
-            var lo = 0, hi = chars.count
-            while lo < hi {
-                let mid = (lo + hi + 1) / 2
-                if count(system(String(chars[0..<mid]))) <= systemAllowed { lo = mid } else { hi = mid - 1 }
-            }
-            persona = String(chars[0..<lo])
-        }
+        // The persona is cut as it is with no rules (the rules are added after, whole: they never cost the persona anything).
+        let (persona, personaTruncated) = keptPersona(input.persona, allowed: systemAllowed, count: count, system: system)
         // Last resort: even with no persona the system prompt does not fit (oversized mood instruction or tiny
         // budget). Keep the END of the suffix (the final instruction) so the prompt is never over budget.
         if persona.isEmpty && count(system("")) > systemAllowed {
@@ -99,6 +108,7 @@ enum PromptFitter {
             }
             suffix = String(chars[(chars.count - lo)...])
         }
+        rulesPart = RulesBlock.part(input.ruleTexts)
         let systemText = system(persona)
         let systemTokens = count(systemText)
 
@@ -156,6 +166,6 @@ enum PromptFitter {
         let prompt = systemText + turns.map(\.text).joined() + input.generationPrefix
         return Output(prompt: prompt, tokens: total(), droppedTurns: dropped,
                       personaTruncated: personaTruncated, newestTurnTruncated: newestTruncated,
-                      suffixTruncated: suffixTruncated, imagesCollapsed: imagesCollapsed, persona: persona, suffix: suffix, turns: turns)
+                      suffixTruncated: suffixTruncated, imagesCollapsed: imagesCollapsed, persona: persona, suffix: suffix, rules: rulesPart, rulesUsed: input.ruleTexts.count, turns: turns)
     }
 }
