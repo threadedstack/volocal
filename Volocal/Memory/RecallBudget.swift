@@ -47,15 +47,6 @@ enum RecallCeiling {
     }
 }
 
-/// The cells left in the window for a recall block: `H₀ − h − u` of context plan 4.10, with
-/// `H₀ = n − system − template − reply reserve` (4.1; the template figure holds the tool block, the role markers and the
-/// mood prefill). Everything measured by the caller on the loaded model. One place: `ContextBudget` (C03) replaces it.
-enum RecallRoom {
-    static func freeCells(contextTokens n: Int, system: Int, template: Int, reserve: Int, history: Int, newest: Int) -> Int {
-        max(0, n - system - template - reserve - history - newest)
-    }
-}
-
 /// What the app has measured of one model: how fast it reads prompts and how long its normal turns take to the first word.
 struct ReadMeasurements: Equatable, Sendable {
     var speed = ReadSpeed()

@@ -211,11 +211,11 @@
 		ABFCB28B1D40295C8EF4657A /* MoodWiringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF5965C4D6731DE3C2960885 /* MoodWiringTests.swift */; };
 		AD3D4316B05A99C3049AC3E6 /* ImageEncoding.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDDBA3FCBFBC0F1F1D878A42 /* ImageEncoding.swift */; };
 		ADE6BC42E739B5BBFA52A5A2 /* BrainSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A5A084CC244B04711C7D90 /* BrainSettingsTests.swift */; };
+		B0D66A7E49782E07F9975461 /* RecallBudgetReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AF05B559DDDC43FAC9AF1BD /* RecallBudgetReader.swift */; };
 		B10EE34AFA0019E536331B29 /* TemplatePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1D3D308F9DC16FB58CFEC2 /* TemplatePickerView.swift */; };
 		B3013885D43B75DFF4F4D24C /* MemoryBudget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5220ED54EFE6F8955C6D1EA5 /* MemoryBudget.swift */; };
 		B420568F29E99144A1408C7B /* DownloaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E07BAFBC654B1885B8CBC7D /* DownloaderTests.swift */; };
 		B4A80A81C810B18DDA1DC655 /* TimelineTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 189E6E34F42C609E42D14C9D /* TimelineTypes.swift */; };
-		B6290BB3AB8E83CCB0D672A0 /* LocalLlamaProvider+Recall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3986984EFB77DBAF741D9C8C /* LocalLlamaProvider+Recall.swift */; };
 		B6ED3619699A8A10DF275F8B /* ModelSwapTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EEFED452D9BAABDD85CDC1 /* ModelSwapTests.swift */; };
 		B8B1EFE94A36BB592F72A953 /* bartowski_Llama-3.2-1B-Instruct-GGUF.json in Resources */ = {isa = PBXBuildFile; fileRef = E452DBE78EBFFF74DFDCB723 /* bartowski_Llama-3.2-1B-Instruct-GGUF.json */; };
 		B8D1E692FF99834C559E3E20 /* SSEParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87B29DABE7FA353F908EDE7F /* SSEParser.swift */; };
@@ -368,6 +368,7 @@
 		283D6E4A9DEB5C4969B4021A /* StatefulTTSTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatefulTTSTests.swift; sourceTree = "<group>"; };
 		290E146B5AB29B6040243F33 /* MoodExpressions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodExpressions.swift; sourceTree = "<group>"; };
 		291266CACA92E5C922EAEAD6 /* ModelRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelRegistry.swift; sourceTree = "<group>"; };
+		2AF05B559DDDC43FAC9AF1BD /* RecallBudgetReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecallBudgetReader.swift; sourceTree = "<group>"; };
 		2B313A14A2A00227F247F5EF /* tool-golden-templates.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "tool-golden-templates.json"; sourceTree = "<group>"; };
 		2B6B189BB680EF1C79BCE706 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		2D01146685F0E698CDCBB3D1 /* HFClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HFClient.swift; sourceTree = "<group>"; };
@@ -384,7 +385,6 @@
 		37F5BBD8DFFDDA0C6521F150 /* ModelSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelSelector.swift; sourceTree = "<group>"; };
 		3824A2FC7D7981D8D8CB4FD0 /* PhaseTraceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhaseTraceTests.swift; sourceTree = "<group>"; };
 		39006C6173D4FBF6105EB5B4 /* ModelListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelListView.swift; sourceTree = "<group>"; };
-		3986984EFB77DBAF741D9C8C /* LocalLlamaProvider+Recall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LocalLlamaProvider+Recall.swift"; sourceTree = "<group>"; };
 		3B184454DC14F7D2296E3439 /* GGUFValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GGUFValidator.swift; sourceTree = "<group>"; };
 		3BBF9BD5F45C22152DD7E6D0 /* PromptFitter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptFitter.swift; sourceTree = "<group>"; };
 		3C1CBB6B28018390505B1086 /* SpeechPriorityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechPriorityTests.swift; sourceTree = "<group>"; };
@@ -1019,10 +1019,10 @@
 				2315FEB668579CE9B2410109 /* LLMManager.swift */,
 				01A11670FA808E651313DD4A /* LLMRouter.swift */,
 				CCAF921360FBAE1B5DC2DFB9 /* LocalLlamaProvider.swift */,
-				3986984EFB77DBAF741D9C8C /* LocalLlamaProvider+Recall.swift */,
 				B23D27464A28E8469DC03565 /* ModelSentinel.swift */,
 				F17698CAD8E32C17B7D25E4B /* PromptAssembly.swift */,
 				3BBF9BD5F45C22152DD7E6D0 /* PromptFitter.swift */,
+				2AF05B559DDDC43FAC9AF1BD /* RecallBudgetReader.swift */,
 				CCDC24CD5200C980F790F626 /* RemoteDiagnostics.swift */,
 				CE03A372F0434EA0AF663D64 /* RemoteOpenAIProvider.swift */,
 				420EBB268E04472A89D67DF5 /* RemoteUsage.swift */,
@@ -1516,7 +1516,6 @@
 				499DD9E4B2ECFCCAA79DBA0A /* Llama3ToolFormat.swift in Sources */,
 				57CDC8721D4682FA2D0ED0B1 /* LlamaContext.swift in Sources */,
 				3986BC58B25A10F4CA3A04AA /* LoadEstimateReport.swift in Sources */,
-				B6290BB3AB8E83CCB0D672A0 /* LocalLlamaProvider+Recall.swift in Sources */,
 				9A5B7347517E90E9A25E8390 /* LocalLlamaProvider.swift in Sources */,
 				5253DB6F4FB7D4AFD8EBCABC /* LocalModelStore.swift in Sources */,
 				7EB53C288ED42D33E1218C44 /* LookTool.swift in Sources */,
@@ -1561,6 +1560,7 @@
 				31B07FED1D0A739BE7C350B7 /* Qwen35ToolFormat.swift in Sources */,
 				883F52EA8A1E068872918382 /* RecallBlock.swift in Sources */,
 				14A9364113506771DB9089AE /* RecallBudget.swift in Sources */,
+				B0D66A7E49782E07F9975461 /* RecallBudgetReader.swift in Sources */,
 				FAAE19847E085DE84E7F3831 /* RecallGate.swift in Sources */,
 				31830BCF882507BBA3C8F8A3 /* RemoteDiagnostics.swift in Sources */,
 				CBBCA1656C1A58A5ADA0DF16 /* RemoteOpenAIProvider.swift in Sources */,

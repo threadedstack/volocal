@@ -248,9 +248,17 @@ final class RecallTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(delays.median), 0.75, accuracy: 1e-9)
     }
 
-    func testFreeCellsAreTheLoadedContextLessWhatThePromptHolds() {
-        XCTAssertEqual(RecallRoom.freeCells(contextTokens: 36_864, system: 190, template: 60, reserve: 160, history: 3_000, newest: 40), 33_414)
-        XCTAssertEqual(RecallRoom.freeCells(contextTokens: 1_000, system: 190, template: 60, reserve: 160, history: 3_000, newest: 40), 0)
+    func testTheFreeCellsAreTheBudgetsHistoryRoomLessTheHistoryAndTheNewestMessage() async throws {
+        let (p, _, _, _) = try await pipeline()
+        let conversation = [ChatMessage(role: .user, content: String(repeating: "word ", count: 40)), ChatMessage(role: .assistant, content: "ok"),
+                            ChatMessage(role: .user, content: "and now?")]
+        let b = await p.llmManager.recallBudget(conversation: conversation)
+        XCTAssertEqual(b.window, 8_192, "no model is loaded: the size the active model would get")
+        XCTAssertEqual(b.recall, 0)
+        XCTAssertEqual(b.free, b.historyRoom - b.history)
+        XCTAssertGreaterThan(b.history, b.incoming)
+        XCTAssertGreaterThan(b.incoming, 0)
+        XCTAssertLessThan(b.free, b.historyRoom)
     }
 
     // MARK: Block

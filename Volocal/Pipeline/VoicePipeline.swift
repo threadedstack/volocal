@@ -981,7 +981,7 @@ final class VoicePipeline: ObservableObject {
             var conversation = conversationHistory.chatMessages
             if newest == nil { conversation.append(ChatMessage(role: .user, content: query)) }
             let m = recallMeasurements()
-            report.freeCells = await llmManager.local.recallFreeCells(conversation: conversation, remote: SettingsStore.shared.llm.mode != .localOnly)
+            report.freeCells = await llmManager.recallBudget(conversation: conversation).free
             report.readSpeed = m.speed.tokensPerSecond
             report.waitSeconds = RecallCeiling.wait(user: recallWaitSetting(), median: m.delays.median)
             report.ceiling = RecallCeiling.tokens(freeCells: report.freeCells, readSpeed: report.readSpeed, wait: report.waitSeconds)
