@@ -50,6 +50,10 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     var reloadInFlight: Bool { reloadTask != nil }
     private(set) var memoryWarnings = 0
     private(set) var lastWarningDroppedMB = 0.0
+    /// What the phone showed at the last memory warning (C01 evidence): the footprint, the memory still available to the app, and whether the projector was resident.
+    private(set) var lastWarningFootprintMB = 0.0
+    private(set) var lastWarningAvailableMB = 0.0
+    private(set) var lastWarningProjectorLoaded = false
     /// Estimator prediction vs the footprint growth measured around the last `llama_init_from_model`.
     private(set) var lastEstimate: LoadEstimateReport?
     /// Reports parking/reload to `LLMManager` (load state).
@@ -655,6 +659,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let nCtx = llamaContext?.contextSize ?? contextParams.nCtx
         let dropped = MemoryBudget.llmCheckpointBytes
         lastWarningDroppedMB = MemoryBudget.mb(dropped)
+        lastWarningFootprintMB = MemoryBudget.mb(MemoryBudget.footprint())
+        lastWarningAvailableMB = MemoryBudget.mb(MemoryBudget.available())
+        lastWarningProjectorLoaded = isVisionLoaded
         if let ctx = llamaContext { trackContextWork(Task { await ctx.discardCheckpoints() }) }
         if isVisionLoaded {   // the projector is the largest thing that can be rebuilt on demand (`ensureVision`)
             visionDropPending = true

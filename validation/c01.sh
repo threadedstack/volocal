@@ -12,6 +12,9 @@
 #             sequence and on the unified buffer; the stop latency of one prefill chunk alone and with STT running on an injected recording.
 #   turns     The app's own turns with the window full, timed from the end of an injected spoken utterance: the turn that reads the window
 #             (also the lost-state turn on this build), and the turns after it.
+#   turnsa / turnsb  A window read that does not fit one invocation is split over two: `turnsa` reads the first half of the history through the
+#             app's own pre-decode and leaves the model loaded; `turnsb` verifies the loaded model, n_ctx and the exact token count `turnsa`
+#             left (failing loudly otherwise), then runs the measured turns. The cold whole-window read time is the sum of the two measured parts.
 #   override  (default model only) the same turns at one user-override size.
 # Usage: validation/c01.sh <key>   (keys: scripts/c01-model.py --list; validate-changed runs one check per key). `<model>+<parts>` runs those parts.
 # The app is installed only when what is on the phone differs from what was just built: the identity is a SHA-256 over the whole .app
@@ -40,6 +43,7 @@ TAG="${PART//+/-}"
 # `full` is `single` + `uni`: the engine baselines on one sequence, and on the unified buffer with the stop trials.
 has() { case "$1" in single|uni) [[ "+$PART+" == *"+$1+"* || "+$PART+" == *"+full+"* ]] ;; *) [[ "+$PART+" == *"+$1+"* ]] ;; esac; }
 DEF="$(python3 -I -c "import json;d=json.load(open('Volocal/Resources/model-catalog.json'));print(d['defaultID'].split('/')[-1])")"
+TURN_LIMIT="${C01_TURN_LIMIT_S:-540}"   # the one place the turns command's own limit is set: its wait and the harness call both use it
 NCTX="${C01_NCTX:-4096}"          # the user-override size of the override part
 MECH="${C01_MECH_NCTX:-2048}"     # the small size the mechanism probes run at (they prove criteria of mechanism, not of size)
 MODE0=""; SAVING0=""; CTX0="null"; CAM0=""; SAVED=0
@@ -76,6 +80,7 @@ if bad:
 print("restore verified: %s loaded at its automatic size" % dflt)
 PY
   }
+  if has turnsa; then echo "left loaded for turnsb: the default model is not selected again"; exit $rc; fi
   if ! verify 0; then
     $D cmd select_model "{\"id\":\"$DEF\",\"force\":true}" 300 > "$EV/$KEY-restore-select.json" 2>&1
     verify 1 || rc=1
@@ -115,14 +120,14 @@ PY
 eval "$PARSED"
 $D cmd set_setting '{"key":"llm.mode","value":"localOnly"}' >/dev/null
 $D cmd mic_isolate '{"on":true}' >/dev/null
-# The turns are text turns: the camera (and with it the vision projector, 653 MB resident) is off while they run. With it on, the 402 MB
-# rolling checkpoint of a full window draws a memory warning that drops the checkpoint, and the next turn re-reads the window.
-if has turns || has override; then $D cmd set_setting '{"key":"camera.mode","value":"off"}' >/dev/null; fi
+# The camera stays as the user has it (default: on request, the projector resident). C01_CAMERA_OFF=1 runs the turns with it off as an extra variant
+# (recorded as `camera` in the evidence), to show what the projector costs.
+if [ "${C01_CAMERA_OFF:-0}" = 1 ] && { has turns || has turnsa || has turnsb || has override; }; then $D cmd set_setting '{"key":"camera.mode","value":"off"}' >/dev/null; fi
 $D cmd timeline_saving '{"on":false}' >/dev/null
 
 # The spoken turns: one that reads the window, then the turns that reuse it (3 on the default model, 2 on the others).
 AUD="[]"
-if has turns || has override; then
+if has turns || has turnsa || has turnsb || has override; then
   NTURNS=4          # a warm-up turn, the full-read turn and 2 turns that reuse it (the override part adds a third)
   has override && NTURNS=5
   Q=("Say hello in one short sentence." "What did we talk about most recently and answer in one short sentence" "Tell me one small thing about the number two, in one short sentence."
@@ -149,7 +154,7 @@ if has override; then
   # The default model's turns at the user-override size.
   $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":{\"nCtx\":$NCTX}}" >/dev/null
   $D cmd select_model "{\"id\":\"$FILE\",\"force\":true}" 300 > "$EV/$KEY-select-override.json" 2>&1
-  $D cmd ctx_matrix "{\"part\":\"turns\",\"audios\":$AUD}" 300 > "$EV/$KEY-turns-override.json" 2>&1 || { echo "FAIL ctx_matrix turns (override size): $(head -c 300 "$EV/$KEY-turns-override.json")"; exit 1; }
+  $D cmd ctx_matrix "{\"part\":\"turns\",\"audios\":$AUD,\"limitS\":300}" 320 > "$EV/$KEY-turns-override.json" 2>&1 || { echo "FAIL ctx_matrix turns (override size): $(head -c 300 "$EV/$KEY-turns-override.json")"; exit 1; }
   python3 -I - "$EV" "$KEY" <<'PY'
 import json,sys
 ev,key=sys.argv[1:3]
@@ -164,16 +169,32 @@ fi
 
 # Parts at the automatic size: no user value for this model.
 $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":null}" >/dev/null
-if has mech && ! has single && ! has uni && ! has turns; then :
+if { has mech && ! has single && ! has uni && ! has turns && ! has turnsa && ! has turnsb; } || has turnsb; then :
 else $D cmd select_model "{\"id\":\"$FILE\",\"force\":true}" 300 > "$EV/$KEY-select.json" 2>&1; fi
 if has turns; then
-  $D cmd ctx_matrix "{\"part\":\"turns\",\"audios\":$AUD}" 560 > "$EV/$KEY-turns.json" 2>&1 || { echo "FAIL ctx_matrix turns: $(head -c 300 "$EV/$KEY-turns.json")"; exit 1; }
+  $D cmd ctx_matrix "{\"part\":\"turns\",\"audios\":$AUD,\"limitS\":$TURN_LIMIT}" $((TURN_LIMIT+20)) > "$EV/$KEY-turns.json" 2>&1 || { echo "FAIL ctx_matrix turns: $(head -c 300 "$EV/$KEY-turns.json")"; exit 1; }
+fi
+if has turnsa; then
+  $D cmd ctx_matrix "{\"part\":\"turns\",\"phase\":\"a\",\"audios\":$AUD,\"limitS\":$TURN_LIMIT}" $((TURN_LIMIT+20)) > "$EV/$KEY-turns.json" 2>&1 || { echo "FAIL ctx_matrix turns phase a: $(head -c 300 "$EV/$KEY-turns.json")"; exit 1; }
+fi
+if has turnsb; then
+  # `turnsa` must have just run: what it left is read from its evidence and verified against the app before anything is measured.
+  AEV="$EV/$BASEKEY+turnsa-turns.json"
+  [ -s "$AEV" ] || { echo "FAIL turnsb needs turnsa to have run first: $AEV is missing"; exit 1; }
+  BARGS="$(python3 -I - "$AEV" "$FILE" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1])); r=d.get("result",d)
+print(json.dumps({"expectTokens":r["leftTokens"],"expectNCtx":r["nCtx"],"expectModel":sys.argv[2],"aPrefillMs":r["a"]["prefillMs"]}))
+PY
+)" || { echo "FAIL cannot read what turnsa left ($AEV)"; exit 1; }
+  $D cmd ctx_matrix "{\"part\":\"turns\",\"phase\":\"b\",\"audios\":$AUD,\"limitS\":$TURN_LIMIT,${BARGS:1}" $((TURN_LIMIT+20)) > "$EV/$KEY-turns.json" 2>&1 || { echo "FAIL ctx_matrix turns phase b: $(head -c 400 "$EV/$KEY-turns.json")"; exit 1; }
 fi
 if has mech || has single || has uni; then
   MECHB=false; ENGB=false; SINGB=false; UNIB=false; has mech && MECHB=true; has single && SINGB=true; has uni && UNIB=true
   { has single || has uni; } && ENGB=true
   $D cmd ctx_matrix "{\"part\":\"probe\",\"file\":\"$FILE\",\"nCtx\":$MECH,\"mechanism\":$MECHB,\"engine\":$ENGB,\"single\":$SINGB,\"unified\":$UNIB,\"audio\":\"c01-stt.aiff\"}" 560 > "$EV/$KEY-probe.json" 2>&1 || { echo "FAIL ctx_matrix probe: $(head -c 300 "$EV/$KEY-probe.json")"; exit 1; }
 fi
+rm -f "$EV/$KEY-probe.json.stale"
 python3 -I - "$EV" "$KEY" "$BASEKEY" "$PART" <<'PY'
 import json,sys,os
 ev,key,base,part=sys.argv[1:5]
@@ -206,29 +227,33 @@ fi
 fi
 if has single; then
 echo "== engine baselines, one sequence ($BASEKEY, automatic size)"
-ck "$B" 'r["engine"]["readTokensPerSecondFull"]>0 and len(r["engine"]["fill"]["bands"])>=3 and r["engine"]["trigger"]["depth"]>0' "reading speed with the window full; trigger depth derived from the measured speed and exchange size"
+ck "$B" '(lambda big: len(big)>=1 and r["engine"]["trigger"]["depth"]>0 and min(b["tokensPerSecond"] for b in big)<=r["engine"]["readTokensPerSecondFull"]<=max(b["tokensPerSecond"] for b in big) and max(b["tokensPerSecond"] for b in big)<=10*min(b["tokensPerSecond"] for b in big) and abs(sum(b["tokens"] for b in big)/(sum(b["ms"] for b in big)/1000)-r["engine"]["readTokensPerSecondFull"])<1)([b for b in r["engine"]["fill"]["bands"] if b["tokens"]>=r["engine"]["single"]["chunk"]])' "reading speed with the window full is tokens over time across the bands of at least one chunk, inside the spread of those bands (no band more than 10x another)"
 ck "$B" 'sorted(c["kind"] for c in r["engine"]["checkpointsSmall"]["kinds"])==sorted(["system","rolling","turn","beforeLastFrame"]) and all(c.get("restoreMs") is not None and c["mb"]>0 for c in r["engine"]["checkpointsSmall"]["kinds"])' "four checkpoint kinds: size, copy and restore time at the small size"
 ck "$B" 'sorted(c["kind"] for c in r["engine"]["checkpointsAtFull"])==sorted(["system","rolling","turn","beforeLastFrame"]) and all((c["fits"] and c.get("restoreMs") is not None and c.get("getMs") is not None) or (not c["fits"] and c["refused"] and c["availableMB"]>0 and c["marginMB"]>0) for c in r["engine"]["checkpointsAtFull"])' "four checkpoint kinds at the full window: copy and restore time, or the refusal with the memory numbers"
 ck "$B" 'not r["engine"]["recurrent"] or all(c["fits"] and c.get("restoreMs") is not None and c.get("getMs") is not None for c in r["engine"]["checkpointsAtFull"])' "hybrid model: the four checkpoint kinds at the full window have a measured copy and restore time (no refusal)"
 ck "$B" 'r["engine"]["footprintFullSingleMB"]>0 and r["engine"]["secondContextAtFull"]["footprintMB"]>0' "footprint at the trigger: one sequence, with a second context"
-ck "$B" 'r["engine"]["turnAtFullWindow"]["replyTokensPerSecond"]>0' "reply speed on one sequence at the full window"
+ck "$B" 'r["engine"]["turnAtFullWindow"]["replyTokens"]==r["engine"]["turnAtFullWindow"]["replyTokensAsked"] and r["engine"]["turnAtFullWindow"]["replyTokensPerSecond"]>0' "reply speed on one sequence at the full window: every asked token decoded"
 fi
 if has uni; then
 echo "== engine baselines, unified buffer ($BASEKEY, automatic size)"
 ck "$B" 'r["engine"]["footprintFullUnifiedMB"]>0 and r["engine"]["buildOnUnified"]["footprintMB"]>0' "footprint at the trigger with a unified build"
-ck "$B" 'r["engine"]["turnAtFullWindowUnified"]["replyTokensPerSecond"]>0' "reply speed on the unified buffer at the full window"
+ck "$B" 'r["engine"]["turnAtFullWindowUnified"]["replyTokens"]==r["engine"]["turnAtFullWindowUnified"]["replyTokensAsked"] and r["engine"]["turnAtFullWindowUnified"]["replyTokensPerSecond"]>0' "reply speed on the unified buffer at the full window: every asked token decoded"
 ck "$B" 'r["engine"]["stopAlone"]["n"]>=3 and r["engine"]["stopWithSTT"]["n"]>=3' "stop latency of one prefill chunk, alone and with STT running"
 ck "$B" 'r["engine"]["sttInjection"]["error"] is None and r["engine"]["sttInjection"]["trialsInside"]>=3' "the injection ran without error and at least 3 stop trials ran inside the spoken utterance"
 fi
-if has turns; then
+if has turns || has turnsb; then
 echo "== turns ($BASEKEY, automatic size)"
 ck "$B" '('"$TURN"')(r["turns"]["turns"]["turnFullRead"]) and r["turns"]["turns"]["turnFullRead"]["promptTokens"]>0.5*r["turns"]["nCtx"]' "the full-read turn (also the lost-state turn) read a window-sized prompt; first audio timed from the end of the spoken utterance"
-ck "$B" 'all(('"$TURN"')(t) and t["reused"]>0.5*r["turns"]["nCtx"] for t in r["turns"]["turns"]["turnReuse"])' "normal turns at the full window (the first is the turn after the full read) reuse the state and reach first audio"
+ck "$B" 'len(r["turns"]["turns"]["turnReuse"])>=2 and all(('"$TURN"')(t) and t["reused"]>0.5*r["turns"]["nCtx"] for t in r["turns"]["turns"]["turnReuse"])' "normal turns at the full window (the first is the turn after the full read) reuse the state and reach first audio"
 ck "$B" 'not r["turns"]["recurrent"] or (lambda t: {"system","rolling"} <= {c["kind"] for c in t if c.get("restoreMs") is not None and c.get("copyMs") is not None})(r["turns"]["liveCheckpoints"])' "hybrid model: the app's own system and rolling checkpoints at the full window have a copy and restore time"
+fi
+if has turnsa; then
+echo "== turns, first half ($BASEKEY)"
+ck "$EV/$KEY-turns.json" 'r["leftTokens"]>0 and r["a"]["prefillMs"]>0' "the first half of the window was read through the pre-decode and left a rolling checkpoint of the exact token count recorded"
 fi
 if has single && has turns; then ck "$B" 'r["turns"]["nCtx"]==r["engine"]["nCtx"]' "turns and engine ran at the same loaded size"; fi
 if [ $fail = 0 ]; then
   has mech && python3 -I scripts/c01-calibration.py mechanism "$BASEKEY" "$M"
-  if has single || has uni || has turns; then python3 -I scripts/c01-calibration.py baseline "$BASEKEY" "$B"; fi
+  if has single || has uni || has turns || has turnsb; then python3 -I scripts/c01-calibration.py baseline "$BASEKEY" "$B"; fi
 fi
 exit $fail

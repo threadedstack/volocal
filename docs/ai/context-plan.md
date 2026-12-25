@@ -1056,6 +1056,9 @@ over context steps. Whatever its outcome, the budget of 4.1 does not change.
   probes run first at a small user-override size, which exists on main and fills in seconds, because they prove criteria of
   mechanism, not of size; then the reading speed, the baselines and the stop latency at the automatic size, on the same load of the
   weights; the full-window reads are done once each, at about 1.5 minutes per full read of 36,864 tokens at 400 tok/s).
+- **Harness lifts of main's limits (C01 only):** the turns the baselines measure hold the window full, so the harness lifts main's 80-entry cap on the
+  live history and opens the history window to `n` while they run (`historyCapLifted: true` in the evidence). C03 part 2 deletes the cap; the
+  lift goes with it. The camera stays as the user has it (default on request, projector resident); a camera-off run is an extra recorded variant.
 - **Evidence:** `docs/ai/evidence/C01/` JSON per model, `Volocal/Resources/context-calibration.json` (trim accepted,
   mechanism and swap way, per model).
 - **Acceptance:** every cell above is measured on the iPhone (Perf build) for every catalog model; a mechanism is

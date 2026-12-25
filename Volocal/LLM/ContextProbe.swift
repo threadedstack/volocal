@@ -240,6 +240,7 @@ final class ProbeContext {
             }
             let c0 = DispatchTime.now().uptimeNanoseconds
             let rc = llama_decode(ctx, batch)
+            llama_synchronize(ctx)   // decode returns before the GPU is done: a chunk is timed to its end
             guard rc == 0 else { throw ProbeError.decode(rc) }
             r.maxChunkMs = max(r.maxChunkMs, Double(DispatchTime.now().uptimeNanoseconds - c0) / 1e6)
             r.chunks += 1
@@ -303,6 +304,7 @@ final class ProbeContext {
             batch.seq_id[0]![0] = seq
             batch.logits[0] = 1
             let rc = llama_decode(ctx, batch)
+            llama_synchronize(ctx)
             guard rc == 0 else { throw ProbeError.decode(rc) }
             at += 1
         }

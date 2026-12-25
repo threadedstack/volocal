@@ -42,18 +42,40 @@ def window(e):
 SETUP = 80   # seconds every invocation pays: build and identity check, settings, recordings, the forced select and read-back at the end
 
 
-def seconds(e, is_default):
+EVIDENCE = os.path.join(ROOT, "docs", "ai", "evidence", "C01")
+# The default model's measured depth factor: a window fill (147 tok/s) against its small-context read speed in the mech part (about 276 tok/s).
+DEPTH_FACTOR = 147.0 / 276.0
+
+
+def measured_shallow(key):
+    """The model's own read speed measured in its mech part (tokens/s at the small size), if that part has run."""
+    try:
+        d = json.load(open(os.path.join(EVIDENCE, f"{key}-mechanism.json")))
+        return float(d.get("result", d)["secondContext"]["readTokensPerSecond"])
+    except Exception:
+        return None
+
+
+def seconds(e, is_default, key=None):
     n = window(e)
-    scale = 1.88e9 / e["params"]
+    shallow = measured_shallow(key) if key else None
+    # With a measured mech-part speed the model's speeds come from it (scaled by the default model's measured ratios); otherwise from the
+    # default model's speeds scaled by parameter count (an estimate, replaced as soon as the model's mech part has run).
+    scale = (shallow * DEPTH_FACTOR / FILL_TPS) if shallow else 1.88e9 / e["params"]
     vf, vc, vu = FILL_TPS * scale, CTX_BUILD * scale, UNI_BUILD * scale
     depth, build = 0.78 * n, 0.165 * n               # the trigger depth and build size measured at the default model's n
     reuse = 2
-    return {
+    read_turn = (n - 900) / (TURN_TPS * scale)
+    out = {
         "mech": 5 + (130 if e.get("mmproj") else 90),                                          # weights, mechanism at 2,048 cells (+ image)
         "single": 5 + 10 + depth / vf + 10 + build / vc + 15,                                  # small ckpts, fill, ckpt copies, second-context build, select
         "uni": 5 + depth / vf + build / vu + 45 + 15,                                          # fill again, unified build, trials, select
-        "turns": 10 + 15 + (n - 900) / (TURN_TPS * scale) + reuse * 25,                        # seed, select, the window read, reuse turns
+        "turns": 10 + 15 + read_turn + reuse * 25,                                              # seed, select, the window read, reuse turns
+        # A window read that does not fit one invocation is split in halves over two (the app stays loaded between them).
+        "turnsa": 10 + 15 + 10 + read_turn / 2,                                                 # seed, select, warm-up, half the read
+        "turnsb": 10 + read_turn / 2 + reuse * 25,                                              # verify, the other half, reuse turns
     }
+    return out
 
 
 ORDER = ["mech", "single", "uni", "turns"]
@@ -77,26 +99,33 @@ def name(g):
     return "+".join(g).replace("single+uni", "full")
 
 
-def groups(e, is_default):
+def groups(e, is_default, key=None):
     """Contiguous groups of the parts, fewest groups first, each within LIMIT_S (setup counted once per group). `single` and `uni` stay
     together as `full` unless `full` alone does not fit. A part that does not fit alone is returned as its own group and flagged by
     --times (OVER): it needs a faster measured speed or a smaller cell."""
     s = seconds(e, is_default)
-    n = window(e); scale = 1.88e9 / e["params"]
+    n = window(e); shallow = measured_shallow(key) if key else None
+    scale = (shallow * DEPTH_FACTOR / FILL_TPS) if shallow else 1.88e9 / e["params"]
     # Together, the unified context is restored from the single context's state: no second fill.
     s["full"] = s["single"] + 0.165 * n / (UNI_BUILD * scale) + 45
-    for order in (["mech", "full", "turns"], ORDER):
+    # `turns` as one part when it fits an invocation alone, otherwise `turnsa` then `turnsb`, each its own invocation and consecutive.
+    turn_parts = ["turns"] if SETUP + s["turns"] <= LIMIT_S else ["turnsa", "turnsb"]
+    for order in (["mech", "full"], ["mech", "single", "uni"]):
         for opt in partitions(order):
-            costs = [SETUP + sum(s[p] for p in g) for g in opt]
-            if all(c <= LIMIT_S for c in costs):
-                return [(g, c) for g, c in zip(opt, costs)]
-    return [([p], SETUP + s[p]) for p in ORDER]
+            head = [(g, SETUP + sum(s[p] for p in g)) for g in opt]
+            if all(c <= LIMIT_S for _, c in head):
+                tail = [([p], SETUP + s[p]) for p in turn_parts]
+                # `turns` may share an invocation with the engine part when both fit together.
+                if turn_parts == ["turns"] and head and SETUP + sum(s[p] for p in head[-1][0]) + s["turns"] <= LIMIT_S:
+                    return head[:-1] + [(head[-1][0] + ["turns"], SETUP + sum(s[p] for p in head[-1][0]) + s["turns"])]
+                return head + tail
+    return [([p], SETUP + s[p]) for p in ["mech", "single", "uni"] + turn_parts]
 
 
 def parts():
     out = {}
     for k, e in keys.items():
-        for i, (g, c) in enumerate(groups(e, k == default_key)):
+        for i, (g, c) in enumerate(groups(e, k == default_key, k)):
             out[k if i == 0 else k + "+" + name(g)] = (name(g), c)
     out[default_key + "+override"] = ("override", SETUP + 10 + 3 * 25 + 4096 / FILL_TPS)
     return out

@@ -862,7 +862,7 @@ actor LlamaContext {
             guard rc >= 0 else {
                 prefixValid = false
                 cancelState.markFailed()
-                logger.error("[llm.prefill] decode_failed rc=\(rc) chunk=\(chunks) tokens=\(total)")
+                logger.error("[llm.prefill] decode_failed rc=\(rc) chunk=\(chunks) tokens=\(total) footprint_mb=\(MemoryBudget.mb(MemoryBudget.footprint())) available_mb=\(MemoryBudget.mb(MemoryBudget.available()))")
                 throw LlamaContextError.decodeFailed
             }
             if let m = marks.first(where: { $0.entry == e }) { snapshot(context, entries: entries, count: e, positions: nPast, kind: m.kind) }
@@ -1113,7 +1113,7 @@ actor LlamaContext {
         if rc != 0 {
             // Aborted (2) or any failure while a cancel/background abort is pending is a cancel, never decodeFailed.
             if rc == 2 || cancelState.isAborted { stop(.cancel) } else {
-                logger.error("[llm.gen] decode_failed rc=\(rc) n_cur=\(nCur)")
+                logger.error("[llm.gen] decode_failed rc=\(rc) n_cur=\(nCur) footprint_mb=\(MemoryBudget.mb(MemoryBudget.footprint())) available_mb=\(MemoryBudget.mb(MemoryBudget.available()))")
                 cancelState.markFailed()
                 stop(.error)
             }

@@ -166,8 +166,8 @@ enum HarnessCommandsContext {
                 var v: [String: Any] = [:]
                 section("vision", &v) {
                     guard let projector = vision else { throw HarnessError("the projector of this model is not on the phone") }
-                    // The prompt with an image (a 512 px image is a few hundred cells) sits beside the conversation in a shared buffer: twice the cells.
-                    return try runVision(pm, mmproj: projector, seg: seg, nCtx: nCtx * 2, gen: gen)
+                    // The prompt with an image sits beside the conversation in a shared buffer: runVision sizes the cells from the measured tokens.
+                    return try runVision(pm, mmproj: projector, seg: seg, nCtx: nCtx, gen: gen)
                 }
                 o["vision"] = v["vision"]
             } else {
@@ -417,14 +417,18 @@ enum HarnessCommandsContext {
     }
 
     nonisolated static func runVision(_ pm: ProbeModel, mmproj: String, seg: Segments, nCtx: Int, gen: Int) throws -> [String: Any] {
-        let uni = try pm.makeContext(contextParams(nCtx: nCtx, base: seg.base, seqs: 2, unified: true, swaFull: pm.swaWindow > 0 ? true : nil))
         let v = try VisionContext.load(mmprojPath: mmproj, model: pm.model, nThreads: ContextInitParams().resolvedThreads().batch)
         defer { v.free() }
-        try v.checkUBatch(uni.chunk)
         let image = gradientImage(VisionImageSize.request)
         let text = seg.sysText + seg.memText + MediaMarker.current + seg.notesText + seg.keptText + seg.lastText
         let pc = try v.tokenize(text: text, addSpecial: seg.addSpecial, images: [image])
         let Q = seg.query
+        // The cells both sequences need at once, from measured token counts: the conversation, the question and the reply on sequence 0,
+        // the prompt with its image on the side sequence, one chunk of slack; rounded up to the 256 llama pads a context to.
+        let need = seg.original.count + Q.count + gen + KVEntries.cells(pc.entries) + Q.count + gen + 128
+        let cells = max(nCtx, ((need + 255) / 256) * 256)
+        let uni = try pm.makeContext(contextParams(nCtx: cells, base: seg.base, seqs: 2, unified: true, swaFull: pm.swaWindow > 0 ? true : nil))
+        try v.checkUBatch(uni.chunk)
         var o: [String: Any] = ["imageTokens": pc.imageTokens, "textTokens": pc.textTokens, "image": "\(image.width)x\(image.height)"]
         // Reference: the prompt with the image read on sequence 0 from scratch; the first decode includes the encode.
         uni.clear()
@@ -669,7 +673,7 @@ enum HarnessCommandsContext {
         let u = max(1, e / 2)
         let marks: [(String, Int)] = [("system", min(system, plan.depth)), ("rolling", plan.depth - 2 * u), ("turn", plan.depth - u), ("beforeLastFrame", plan.depth)]
         var pos = warm.done
-        var bands: [[String: Any]] = [["from": 0, "to": pos, "tokensPerSecond": rounded(warm.tokensPerSecond), "maxChunkMs": rounded(warm.maxChunkMs)]]
+        var bands: [[String: Any]] = [["from": 0, "to": pos, "tokens": warm.done, "ms": rounded(warm.ms), "tokensPerSecond": rounded(warm.tokensPerSecond), "maxChunkMs": rounded(warm.maxChunkMs)]]
         var kinds: [[String: Any]] = []
         // What the app leaves unused is main's headroom, of which the checkpoints the app itself holds are already part (the fit check
         // counts them as resident): the system and the rolling checkpoint of this depth, or what the app holds now if that is more.
@@ -680,7 +684,7 @@ enum HarnessCommandsContext {
         for (kind, depth) in marks {
             if depth > pos {
                 let rd = try c.read(Array(fill[pos..<depth]), seq: 0, from: pos)
-                bands.append(["from": pos, "to": depth, "tokensPerSecond": rounded(rd.tokensPerSecond), "maxChunkMs": rounded(rd.maxChunkMs)])
+                bands.append(["from": pos, "to": depth, "tokens": rd.done, "ms": rounded(rd.ms), "tokensPerSecond": rounded(rd.tokensPerSecond), "maxChunkMs": rounded(rd.maxChunkMs)])
                 pos = depth
             }
             // Size, and copy and restore time whenever the buffer fits in what is available beside the margin; else the refusal with numbers.
@@ -704,14 +708,19 @@ enum HarnessCommandsContext {
                         "readTokensPerSecondUsed": rounded(warm.tokensPerSecond), "noteTokensPerExchange": max(1, e / planExampleNoteDivisor),
                         "breakSeconds": planExampleBreakSeconds, "window": nCtx - system - reply - seg.query.count, "turnTokens": seg.query.count, "toolsTokens": 0, "memTokens": 0]
         o["fill"] = ["tokens": plan.depth, "ms": rounded(ms(tFill)), "bands": bands]
-        o["readTokensPerSecondFull"] = bands.last?["tokensPerSecond"] ?? 0
+        // Reading speed with the window full: tokens over time across the bands that are at least one chunk (a decode is timed to the end
+        // of its GPU work); the band speeds are kept so the spread can be checked.
+        let big = bands.filter { ($0["tokens"] as? Int ?? 0) >= c.chunk }
+        let bigTokens = big.reduce(0) { $0 + ($1["tokens"] as? Int ?? 0) }, bigMs = big.reduce(0.0) { $0 + ($1["ms"] as? Double ?? 0) }
+        o["readTokensPerSecondFull"] = bigMs > 0 ? rounded(Double(bigTokens) / (bigMs / 1000)) : 0
+        o["readBandsUsed"] = big.count
         o["checkpointsAtFull"] = kinds
         o["footprintFullSingleMB"] = MemoryBudget.mb(MemoryBudget.footprint())
         o["footprintFullSingleOverParkedMB"] = MemoryBudget.mb(MemoryBudget.footprint() > fp0 ? MemoryBudget.footprint() - fp0 : 0)
         let rq = try c.read(seg.query, seq: 0, from: pos)
         let g = try c.generate(seq: 0, from: pos + seg.query.count, maxTokens: gen, stopAtEOG: false)
         o["turnAtFullWindow"] = ["tokensRead": seg.query.count, "readMs": rounded(rq.ms), "firstTokenMs": rounded(rq.ms + g.firstTokenMs),
-                                 "replyTokensPerSecond": rounded(g.decodeTokensPerSecond)]
+                                 "replyTokens": g.tokens.count, "replyTokensAsked": gen, "replyTokensPerSecond": rounded(g.decodeTokensPerSecond)]
         // Mechanism 3 at full size: a second context sized to the build, building beside the full sequence 0.
         let nB = ((plan.buildTokens + seg.query.count + gen + c.chunk + 255) / 256) * 256
         let fpBefore = MemoryBudget.footprint()
@@ -767,7 +776,7 @@ enum HarnessCommandsContext {
         let rq = try uni.read(seg.query, seq: 0, from: depth)
         let g = try uni.generate(seq: 0, from: depth + seg.query.count, maxTokens: gen, stopAtEOG: false)
         o["turnAtFullWindowUnified"] = ["tokensRead": seg.query.count, "readMs": rounded(rq.ms), "firstTokenMs": rounded(rq.ms + g.firstTokenMs),
-                                        "replyTokensPerSecond": rounded(g.decodeTokensPerSecond)]
+                                        "replyTokens": g.tokens.count, "replyTokensAsked": gen, "replyTokensPerSecond": rounded(g.decodeTokensPerSecond)]
         // Stop latency: the flag is set partway through a chunk of the side build; the read returns at the chunk boundary.
         let stop = ProbeStop()
         let probe = Array(build.prefix(max(uni.chunk * 6, uni.chunk)))
@@ -808,25 +817,34 @@ enum HarnessCommandsContext {
 
     // MARK: - turns (the app's own turns at the loaded size)
 
+    /// `ctx_matrix{part:"turns", audios, limitS?, phase?: "all" | "a" | "b", expectTokens?, expectNCtx?, expectModel?, aPrefillMs?}`.
+    /// `phase` splits a window read that does not fit one invocation: `a` reads the first half of the history through the app's own
+    /// pre-decode (the real path) and leaves the context loaded with its rolling checkpoint; `b` first checks the loaded model, the size
+    /// and the exact token count `a` left, then runs the measured turns, the first of which reads the other half.
     static func turns(_ pipeline: VoicePipeline, _ args: [String: Any]) async throws -> Any {
         try requireIsolatedMic(pipeline)
         let llm = pipeline.llmManager.local
         guard llm.isModelLoaded, let ctx = llm.context, let loaded = llm.loadReport else { throw HarnessError("ctx_matrix turns: model not loaded") }
+        let phase = (args["phase"] as? String) ?? "all"
+        let limitS = (args["limitS"] as? Double) ?? 540
         guard let all = args["audios"] as? [String], all.count >= 3 else {
-            throw HarnessError("ctx_matrix turns: audios needs at least three recordings (a warm-up, the turn that reads the window, the turns that reuse it)")
+            throw HarnessError("ctx_matrix turns: audios needs a warm-up, the turn that reads the window and the turns that reuse it")
         }
         // The first recording is a warm-up turn at an empty history: the speech model loads on first use, and loading it beside a full
         // window and its checkpoints draws a memory warning that drops them. A phone in use has spoken before; the measured turns are the rest.
-        let warmup = all[0]
-        let audios = Array(all.dropFirst())
+        // (Phase `b` follows phase `a` on the same running app: no warm-up.)
+        let warmup = phase == "b" ? nil : all[0]
+        let audios = Array(all.dropFirst())   // the first recording is the warm-up's (unused in phase b)
         let n = loaded.nCtx
         var o: [String: Any] = ["nCtx": n, "model": pipeline.llmManager.loadedModelID ?? "", "arch": llm.ggufMeta?.arch ?? "", "build": HarnessCommandsSampling.buildConfig,
-                                 "recurrent": ctx.isRecurrent]
+                                 "recurrent": ctx.isRecurrent, "phase": phase, "camera": SettingsStore.shared.camera.mode.rawValue, "historyCapLifted": true,
+                                 "projectorLoadedAtStart": llm.isVisionLoaded]
         // Main's history window (a few turns, a few hundred tokens) would hide the window being full: it is opened to the loaded
         // size so the prompt fitter's own cut is the only limit. Put back, with the chat reset, on every path out.
         let savedWindow = llm.historyWindow
         pipeline.debugDropFinals = false
-        // Main's cap on the live history (80 entries) would cut the window after the first turn: lifted while the window is held full.
+        // Main's cap on the live history (80 entries) would cut the window after the first turn: lifted while the window is held full
+        // (until C03 part 2 deletes the cap).
         pipeline.debugHistoryEntryLimit = Int.max
         defer { llm.historyWindow = savedWindow; pipeline.debugHistoryEntryLimit = nil; pipeline.resetChat() }
         llm.historyWindow.maxTurns = n
@@ -855,39 +873,88 @@ enum HarnessCommandsContext {
         var msgs: [(ConversationMessage.Role, String)] = []
         var total = 0
         for k in 0..<i { let (u, a) = exchangeTexts(k); msgs.append((.user, u)); msgs.append((.assistant, a)); total += tokens(u) + tokens(a) }
-        pipeline.resetChat()
-        let warm = try await spokenTurn(pipeline, warmup)
-        o["warmup"] = ["firstAudioMs": warm["firstAudioMs"] ?? 0, "heard": warm["heard"] ?? ""]
-        let warnings0 = llm.memoryWarnings
-        pipeline.debugSeedHistory(msgs)
         o["seededExchanges"] = i
         o["seededTokens"] = total
         o["seedPlan"] = ["systemAndQuestionTokens": base, "tokensPerExchange": perExchange, "toolTokens": toolTokens, "room": room]
+        if let warmup {
+            pipeline.resetChat()
+            let warm = try await spokenTurn(pipeline, warmup, limitS: limitS)
+            o["warmup"] = ["firstAudioMs": warm["firstAudioMs"] ?? 0, "heard": warm["heard"] ?? ""]
+        }
+        let warnings0 = llm.memoryWarnings
+
+        if phase == "a" {
+            // The first half of the history, read through the app's own pre-decode: the context is left loaded, with its rolling checkpoint
+            // right before the user's words.
+            let half = i / 2
+            pipeline.debugSeedHistory(Array(msgs.prefix(2 * half)))
+            await ctx.invalidateKV(); await ctx.discardCheckpoints()
+            let empty = ConversationMessage(role: .user, text: "")
+            guard llm.preDecode(messages: (pipeline.conversationHistory + [empty]).chatMessages, params: llm.sampling) else { throw HarnessError("phase a: the pre-decode did not start") }
+            await llm.finishWarm()
+            let st = llm.lastPrefix
+            let left = await ctx.rollingCheckpoint?.tokens ?? 0
+            guard left > 0 else { throw HarnessError("phase a: the pre-decode left no rolling checkpoint (memory warnings \(llm.memoryWarnings - warnings0))") }
+            o["a"] = ["exchanges": half, "promptTokens": st?.tokens ?? 0, "prefillMs": r1(st?.ms ?? 0), "rollingTokens": left, "mode": st?.mode.rawValue ?? ""]
+            o["leftTokens"] = left
+            o["memoryWarningsDuringTurns"] = llm.memoryWarnings - warnings0
+            o["footprintMB"] = MemoryBudget.mb(MemoryBudget.footprint()); o["availableMB"] = MemoryBudget.mb(MemoryBudget.available())
+            return o
+        }
+        if phase == "b" {
+            // What `a` left must be what is here: the same model, the same size and exactly the token count `a` reported.
+            let left = await ctx.rollingCheckpoint?.tokens ?? 0
+            guard let model = args["expectModel"] as? String, (pipeline.llmManager.loadedModelID ?? "").hasSuffix(model) else { throw HarnessError("phase b: the loaded model is not the one phase a loaded") }
+            guard let eN = args["expectNCtx"] as? Int, eN == n else { throw HarnessError("phase b: n_ctx \(n) is not phase a's \(args["expectNCtx"] ?? "?")") }
+            guard let eT = args["expectTokens"] as? Int, eT == left else { throw HarnessError("phase b: the rolling checkpoint holds \(left) tokens, phase a left \(args["expectTokens"] ?? "?")") }
+            o["verifiedFromA"] = ["model": model, "nCtx": n, "rollingTokens": left]
+            pipeline.debugSeedHistory(msgs)
+        } else {
+            pipeline.debugSeedHistory(msgs)
+            // The first turn starts with nothing resident (sequence 0 lost: memory emptied, checkpoints gone).
+            await ctx.invalidateKV(); await ctx.discardCheckpoints()
+        }
         var rows: [String: Any] = [:]
-        // The first turn starts with nothing resident (sequence 0 lost: memory emptied, checkpoints gone). On this build that reads the
-        // whole window, so it is both the "turn that reads the whole window" and the "turn that has lost its state".
-        await ctx.invalidateKV(); await ctx.discardCheckpoints()
-        rows["turnFullRead"] = try await spokenTurn(pipeline, audios[0])
+        // On this build a lost sequence 0 is re-read as the whole window, so the first turn is both the "turn that reads the whole window" and
+        // the "turn that has lost its state".
+        var first = try await spokenTurn(pipeline, audios[0], limitS: limitS)
+        if phase == "b", let aMs = args["aPrefillMs"] as? Double {
+            first["coldWindowReadMsSum"] = r1(aMs + ((first["prefillMs"] as? Double) ?? 0))
+            first["coldWindowReadMsSumOf"] = "phase a's pre-decode prefill + this turn's prefill (a sum of two measured parts, not one read)"
+        }
+        rows["turnFullRead"] = first
         rows["turnLostState"] = ["sameMeasurementAs": "turnFullRead",
                                  "why": "on this build a lost sequence 0 is re-read as the whole window; the step-form prompt of 4.4 does not exist yet"]
         var reuse: [[String: Any]] = []
-        for a in audios.dropFirst() { reuse.append(try await spokenTurn(pipeline, a)) }
+        // A hybrid model reuses its state only through the rolling checkpoint. If a memory warning dropped it, the next turn would re-read the
+        // whole window (minutes): that is recorded with the numbers, and the turn is not started.
+        let rollingNow = await ctx.rollingCheckpoint?.tokens ?? 0
+        let checkpointKept = !ctx.isRecurrent || rollingNow > 0
+        o["rollingCheckpointKeptAfterFullRead"] = checkpointKept
+        if checkpointKept {
+            for a in audios.dropFirst() { reuse.append(try await spokenTurn(pipeline, a, limitS: limitS)) }
+        } else {
+            o["reuseNotRun"] = "the rolling checkpoint was dropped (memory warning) after the turn that read the window: the next turn would re-read the whole window"
+        }
         rows["turnReuse"] = reuse
         rows["turnAfterFullRead"] = reuse.first ?? [:]
         rows["turnReuseSummary"] = ["firstTokenMs": ProbeStats.summary(reuse.compactMap { $0["firstTokenMs"] as? Double }),
                                     "firstAudioMs": ProbeStats.summary(reuse.compactMap { $0["firstAudioMs"] as? Double })]
         o["turns"] = rows
         o["memoryWarningsDuringTurns"] = llm.memoryWarnings - warnings0
+        o["lastWarning"] = ["footprintMB": llm.lastWarningFootprintMB, "availableMB": llm.lastWarningAvailableMB, "droppedCheckpointMB": llm.lastWarningDroppedMB,
+                            "projectorLoaded": llm.lastWarningProjectorLoaded]
         // The checkpoints the app itself took at this depth: size, copy time when taken, restore time now.
         o["liveCheckpoints"] = await ctx.checkpointCosts()
         o["checkpointMB"] = Double(await ctx.checkpointBytes) / 1_048_576
         o["footprintMB"] = MemoryBudget.mb(MemoryBudget.footprint())
+        o["availableMB"] = MemoryBudget.mb(MemoryBudget.available())
         return o
     }
 
     /// One real turn through the real audio path: a recording is played into the recogniser (mic isolated), and the delays are timed
     /// from the end of the utterance (the last speech frame), the first-word delay of 4.6.
-    static func spokenTurn(_ pipeline: VoicePipeline, _ rel: String) async throws -> [String: Any] {
+    static func spokenTurn(_ pipeline: VoicePipeline, _ rel: String, limitS: Double = 540) async throws -> [String: Any] {
         let llm = pipeline.llmManager.local
         let a = pipeline.sharedAudio
         let before = pipeline.debugTurnsBegun
@@ -898,7 +965,7 @@ enum HarnessCommandsContext {
         let speechEnd = (inj["speechEndAt"] as? Double) ?? CFAbsoluteTimeGetCurrent()
         let start = Date()
         // The turn that reads the whole window takes minutes; the wait ends when the turn does, bounded by the command's own limit.
-        while Date().timeIntervalSince(start) < 540 {
+        while Date().timeIntervalSince(start) < limitS {
             if pipeline.debugTurnsBegun > before, pipeline.state == .listening || pipeline.state == .idle { break }
             try await Task.sleep(for: .milliseconds(100))
         }
@@ -909,7 +976,8 @@ enum HarnessCommandsContext {
         return ["firstAudioMs": cap.chunks.first.map { r1(($0.t - speechEnd) * 1000) } ?? -1, "firstTokenMs": r1(llm.lastTTFTms),
                 "heard": heard, "promptTokens": st?.tokens ?? 0, "mode": st?.mode.rawValue ?? "", "reused": st?.reused ?? 0, "prefillMs": r1(st?.ms ?? 0),
                 "readTokensPerSecond": r1((st?.ms ?? 0) > 0 ? Double((st?.tokens ?? 0) - (st?.reused ?? 0)) / ((st?.ms ?? 1) / 1000) : 0),
-                "historyKept": llm.lastHistoryKept, "reason": llm.lastReason, "utteranceEndToSpeechStartMs": r1((speechEnd - ((inj["startedAt"] as? Double) ?? speechEnd)) * 1000)]
+                "historyKept": llm.lastHistoryKept, "reason": llm.lastReason, "footprintMB": MemoryBudget.mb(MemoryBudget.footprint()),
+                "availableMB": MemoryBudget.mb(MemoryBudget.available()), "memoryWarningsSoFar": llm.memoryWarnings, "projectorLoaded": llm.isVisionLoaded, "utteranceEndToSpeechStartMs": r1((speechEnd - ((inj["startedAt"] as? Double) ?? speechEnd)) * 1000)]
     }
 
     /// `ctx_models`: which catalog files are on the phone.
