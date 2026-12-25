@@ -22,7 +22,25 @@ FILL_TPS = 147.0      # tokens/s at 1.88 B parameters, averaged over a window fi
 TURN_TPS = 100.0      # the app's own turn reading the whole window (36,347 tokens in 360 s), same scale
 CTX_BUILD = 79.0      # second-context build, same scale
 UNI_BUILD = 108.0     # unified side build, same scale
-LIMIT_S = 520         # one invocation stays under this: the 600 s cap with a minute of margin
+CAP_S = 600
+
+
+def derived_limit():
+    """The seconds an estimate may reach: the cap divided by the worst measured overrun (measured/estimated, installs excluded) and by the
+    run-to-run spread of the same key and part, both from scripts/c01-times.json. With no runs the cap is cut by a tenth."""
+    try:
+        runs = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "c01-times.json")))["runs"]
+    except Exception:
+        return int(CAP_S / 1.1)
+    over = max([r["measuredS"] / r["estimatedS"] for r in runs if not r.get("install")] + [1.0])
+    spread = 0.0
+    for k in {(r["key"], r["part"], r.get("variant")) for r in runs}:
+        m = [r["measuredS"] for r in runs if (r["key"], r["part"], r.get("variant")) == k and not r.get("install")]
+        if len(m) > 1: spread = max(spread, (max(m) - min(m)) / min(m))
+    return int(CAP_S / (over + spread))
+
+
+LIMIT_S = derived_limit()   # one invocation stays under this
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 cat = json.load(open(os.path.join(ROOT, "Volocal", "Resources", "model-catalog.json")))
@@ -39,7 +57,7 @@ def window(e):
     return min(g["contextLength"], int(room / kv / 256) * 256) if room > 0 and kv > 0 else 0
 
 
-SETUP = 80   # seconds every invocation pays: build and identity check, settings, recordings, the forced select and read-back at the end
+SETUP = 80   # seconds every invocation pays (first estimate; the measured/estimated ratios of scripts/c01-times.json carry any error into LIMIT_S): build and identity check, settings, recordings, the forced select and read-back at the end
 
 
 EVIDENCE = os.path.join(ROOT, "docs", "ai", "evidence", "C01")
@@ -64,12 +82,14 @@ def seconds(e, is_default, key=None):
     scale = (shallow * DEPTH_FACTOR / FILL_TPS) if shallow else 1.88e9 / e["params"]
     vf, vc, vu = FILL_TPS * scale, CTX_BUILD * scale, UNI_BUILD * scale
     depth, build = 0.78 * n, 0.165 * n               # the trigger depth and build size measured at the default model's n
-    reuse = 2
+    reuse = 2           # reuse turns (a turn is about 25 s from the utterance to the end of the reply: first estimate, same correction)
     read_turn = (n - 900) / (TURN_TPS * scale)
+    stage = 3 + 0.0002 * n   # writing or reading the staged state file: seconds, from its size (about 12-16 KB a token)
     out = {
         "mech": 5 + (130 if e.get("mmproj") else 90),                                          # weights, mechanism at 2,048 cells (+ image)
-        "single": 5 + 10 + depth / vf + 10 + build / vc + 15,                                  # small ckpts, fill, ckpt copies, second-context build, select
-        "uni": 5 + depth / vf + build / vu + 45 + 15,                                          # fill again, unified build, trials, select
+        "single": 5 + 10 + depth / vf + 10 + 15 + stage,                                       # small ckpts, fill, ckpt copies, select, state written
+        "ctxb": 5 + stage + 10 + build / vc + 15,                                              # state read and restored, second-context build, select
+        "uni": 5 + stage + build / vu + 45 + 15,                                               # state read and restored, unified build, trials, select
         "turns": 10 + 15 + read_turn + reuse * 25,                                              # seed, select, the window read, reuse turns
         # A window read that does not fit one invocation is split in halves over two (the app stays loaded between them).
         "turnsa": 10 + 15 + 10 + read_turn / 2,                                                 # seed, select, warm-up, half the read
@@ -78,7 +98,7 @@ def seconds(e, is_default, key=None):
     return out
 
 
-ORDER = ["mech", "single", "uni", "turns"]
+ORDER = ["mech", "single", "ctxb", "uni"]
 
 
 def partitions(items):
@@ -96,21 +116,37 @@ def partitions(items):
 
 
 def name(g):
-    return "+".join(g).replace("single+uni", "full")
+    return "+".join(g).replace("single+ctxb+uni", "full")
+
+
+def pinned_groups(key):
+    try:
+        t = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "c01-times.json")))["pinned"].get(key)
+    except Exception:
+        return None
+    return t
 
 
 def groups(e, is_default, key=None):
-    """Contiguous groups of the parts, fewest groups first, each within LIMIT_S (setup counted once per group). `single` and `uni` stay
-    together as `full` unless `full` alone does not fit. A part that does not fit alone is returned as its own group and flagged by
-    --times (OVER): it needs a faster measured speed or a smaller cell."""
-    s = seconds(e, is_default)
+    """Contiguous groups of the parts, fewest groups first, each within LIMIT_S (setup counted once per group). `single`, `ctxb` and `uni`
+    stay together as `full` (one fill, the state kept in memory) unless `full` alone does not fit; split, the full-depth state is staged
+    through the app container. A part that does not fit alone is returned as its own group and flagged by --times (OVER)."""
+    s = seconds(e, is_default, key)
     n = window(e); shallow = measured_shallow(key) if key else None
     scale = (shallow * DEPTH_FACTOR / FILL_TPS) if shallow else 1.88e9 / e["params"]
-    # Together, the unified context is restored from the single context's state: no second fill.
-    s["full"] = s["single"] + 0.165 * n / (UNI_BUILD * scale) + 45
+    # Together there is no staging and the unified context is restored from the single context's state: no second fill.
+    s["full"] = s["single"] - 3 - 0.0002 * n + 0.165 * n / (CTX_BUILD * scale) + 0.165 * n / (UNI_BUILD * scale) + 45
+    pin = pinned_groups(key)
+    if pin:   # a grouping that has been run on the phone keeps its check names, and its measured seconds replace the estimates
+        runs = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "c01-times.json")))["runs"]
+
+        def cost(g):
+            m = [r["measuredS"] for r in runs if r["key"] == key and r["part"] == "+".join(g) and not r.get("install") and not r.get("variant")]
+            return max(m) if m else SETUP + sum(s[p] for p in g)
+        return [(g, cost(g)) for g in pin]
     # `turns` as one part when it fits an invocation alone, otherwise `turnsa` then `turnsb`, each its own invocation and consecutive.
     turn_parts = ["turns"] if SETUP + s["turns"] <= LIMIT_S else ["turnsa", "turnsb"]
-    for order in (["mech", "full"], ["mech", "single", "uni"]):
+    for order in (["mech", "full"], ORDER):
         for opt in partitions(order):
             head = [(g, SETUP + sum(s[p] for p in g)) for g in opt]
             if all(c <= LIMIT_S for _, c in head):
@@ -119,10 +155,13 @@ def groups(e, is_default, key=None):
                 if turn_parts == ["turns"] and head and SETUP + sum(s[p] for p in head[-1][0]) + s["turns"] <= LIMIT_S:
                     return head[:-1] + [(head[-1][0] + ["turns"], SETUP + sum(s[p] for p in head[-1][0]) + s["turns"])]
                 return head + tail
-    return [([p], SETUP + s[p]) for p in ["mech", "single", "uni"] + turn_parts]
+    return [([p], SETUP + s[p]) for p in ORDER + turn_parts]
 
 
-def parts():
+FROZEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c01-keys.json")
+
+
+def computed_parts():
     out = {}
     for k, e in keys.items():
         for i, (g, c) in enumerate(groups(e, k == default_key, k)):
@@ -131,8 +170,22 @@ def parts():
     return out
 
 
+def parts():
+    """The keys, their parts and estimates: the committed table scripts/c01-keys.json when there is one (so a check name never changes after a
+    run), else computed. `--freeze` writes the table from the current estimates."""
+    if os.path.exists(FROZEN):
+        t = json.load(open(FROZEN))["keys"]
+        return {k: (v["parts"], v["estimateS"]) for k, v in t.items()}
+    return computed_parts()
+
+
 if len(sys.argv) < 2 or sys.argv[1] == "--list":
     print("\n".join(parts())); sys.exit(0)
+if sys.argv[1] == "--freeze":
+    t = {k: {"parts": p, "estimateS": round(c)} for k, (p, c) in computed_parts().items()}
+    json.dump({"_comment": "Frozen by `scripts/c01-model.py --freeze`: check names (c01@<key>) and their parts. Re-freeze only on purpose; the estimates are those at freeze time, LIMIT_S %d." % LIMIT_S, "keys": t},
+              open(FROZEN, "w"), indent=1)
+    print("froze", len(t), "keys"); sys.exit(0)
 if sys.argv[1] == "--times":
     for k, (p, t) in parts().items(): print(f"{k:34s} {p:16s} {t:4.0f} s{'  OVER the limit: needs a measured speed' if t > LIMIT_S else ''}")
     sys.exit(0)
