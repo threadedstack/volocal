@@ -79,6 +79,9 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
 
     private let config: () -> RemoteServerConfig
     private let systemPrompt: () -> String
+    /// The system text in its parts (persona, the user's rules block, mood instruction) when the rules sit between the other two; the
+    /// tool lead rewrites the persona and the instruction as it always has and the rules are put in after, as the user wrote them.
+    private let systemParts: (() -> (persona: String, rules: String, suffix: String))?
     private let thinkingOff: () -> Bool
     /// Called on the MainActor for stall transitions of the reply in flight.
     var onStall: ((RemoteStall) -> Void)?
@@ -92,9 +95,11 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     private var activeSession: URLSession?
     private var seq: UInt64 = 0
 
-    init(config: @escaping () -> RemoteServerConfig, systemPrompt: @escaping () -> String, thinkingOff: @escaping () -> Bool = { true }) {
+    init(config: @escaping () -> RemoteServerConfig, systemPrompt: @escaping () -> String,
+         systemParts: (() -> (persona: String, rules: String, suffix: String))? = nil, thinkingOff: @escaping () -> Bool = { true }) {
         self.config = config
         self.systemPrompt = systemPrompt
+        self.systemParts = systemParts
         self.thinkingOff = thinkingOff
     }
 
@@ -193,7 +198,12 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
         // Result images ride on a user message; then only the newest image set stays.
         let messages = ImageHistory.collapseOlder(Self.format.place(messages))   // only the newest image set is sent as images, same as the local model
         if messages.first?.role == .system { return messages }
-        return [ChatMessage(role: .system, content: PromptComposer.suffix(systemPrompt(), tools: tools.map(\.forLocal)))] + messages
+        let specs = tools.map(\.forLocal)
+        var system = PromptComposer.suffix(systemPrompt(), tools: specs)
+        if let parts = systemParts?() {
+            system = PromptComposer.suffix(parts.persona, tools: specs) + (parts.rules.isEmpty ? "" : PromptComposer.separator + parts.rules) + PromptComposer.suffix(parts.suffix, tools: specs)
+        }
+        return [ChatMessage(role: .system, content: system)] + messages
     }
 
     #if DEBUG

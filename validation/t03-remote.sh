@@ -92,7 +92,7 @@ c 04-t-wait-short set_setting "{\"key\":\"memory.longestWaitSeconds\",\"value\":
 c 04-t-small recall_probe "{\"text\":\"$BOTH\"}"
 python3 -I $F remote "$EV" || fail=1
 
-grep -qi "Volocal recalls for the current question are sent to that server" docs/privacy-policy.html && echo "PASS the privacy policy covers recalled lines sent to a remote server" || { echo "FAIL the privacy policy does not mention recalled lines"; fail=1; }
+grep -qi "that Volocal recalls for the current question" docs/privacy-policy.html && grep -qi "are sent to that server so it can answer" docs/privacy-policy.html && echo "PASS the privacy policy covers recalled lines sent to a remote server" || { echo "FAIL the privacy policy does not mention recalled lines"; fail=1; }
 
 restore; trap - EXIT
 ck "$EV/r99-llm.json" "[r['maxTokens'], r['temperature'], r['userSet']] == $BEFORE" "the reply cap and sampling are back as they were before the check"

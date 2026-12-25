@@ -24,6 +24,7 @@ final class TimelineSearchTests: XCTestCase {
         let modelID = "fake"
         var vectors: [String: [Float]] = [:]
         func embedQuery(_ text: String) async -> [Float]? { vectors[text] }
+        func wordPieces(_ words: [String]) async -> [Int]? { nil }
     }
 
     /// A unit vector pointing mostly along `axis`.
