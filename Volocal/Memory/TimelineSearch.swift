@@ -151,13 +151,21 @@ struct TimelineSearch: Sendable {
         var gapRows: Set<Int64> = []
         var rowsSearched = 0
         var embedMs = 0.0, scanMs = 0.0
+        /// The topic rules whose phrase the utterance passes (context plan 4.13), in the order they were asked for, and the gate's decision over
+        /// the phrases (the gap rule needs two or more) with the ones only the term-kind rule passed.
+        var topicRefs: [String] = []
+        var topicDecision = RecallGate.Decision(rows: 0)
+        var topicTermRefs: Set<String> = []
         /// The best rows by corrected score with their cosine, hub mean and corrected score, for the probe.
         var top: [(seq: Int64, cosine: Double, hub: Double, corrected: Double)] = []
     }
 
     /// Recall: the gap rule and the term-kind rule over the stored turns outside `excluding`, best first by fused rank. Needs the embedding model
     /// (its vectors and its vocabulary); without it nothing is searched and the turn does not wait.
-    func recall(_ query: String, calibration: RecallCalibration?, from: Date? = nil, to: Date? = nil, excluding: [ClosedRange<Int64>] = [], newest: TimelineTurn? = nil, survey: Int = 0) async -> RecallOutcome {
+    /// `topics`: the topic rules to gate with the same query (the rule ids that are on, in list order): the same union gate over their phrases,
+    /// the one query embedding shared. `memory: false` runs only that (the Memory tab's switch is for recalled memory, not for rules).
+    func recall(_ query: String, calibration: RecallCalibration?, from: Date? = nil, to: Date? = nil, excluding: [ClosedRange<Int64>] = [], newest: TimelineTurn? = nil, survey: Int = 0,
+                memory: Bool = true, topics: [String] = []) async -> RecallOutcome {
         defer { if let newest { remember(newest) } }
         var out = RecallOutcome()
         guard let embedder, let calibration else { out.skipped = "no calibration"; return out }
@@ -175,6 +183,26 @@ struct TimelineSearch: Sendable {
             let scan = try await store.vectorCandidates(model: embedder.modelID, query: q, from: from, to: to, excluding: excluding, hub: hub, sortedByScore: false)
             out.scanMs = (clock.now - t1).ms
             try Task.checkCancellation()
+            if !topics.isEmpty {
+                // The gate over the search table's rows with the topic phrases among them (context plan 4.13, 4.10): the stored turns outside the
+                // live window and the phrases of the rules that are on (negative row numbers), each phrase with its hub mean against the stored
+                // turns. A phrase that passes injects its rule; the turns that pass belong to recall, not to this.
+                let rows = try await store.topicCandidates(model: embedder.modelID, query: q, refs: topics, hub: hub)
+                let phrases = rows.enumerated().map { TimelineStore.Candidate(seq: -Int64($0.offset + 1), score: $0.element.score, hub: $0.element.hub) }
+                let decision = RecallGate.decide(scan.ranked + phrases)
+                out.topicDecision = decision
+                var passing = Set(decision.rowsAbove(cut: calibration.cut).filter { $0 < 0 }.map { rows[Int(-$0 - 1)].ref })
+                let matches = SearchQuery.termMatches(query), words = SearchQuery.terms(query)
+                var kindMatches: [String] = []
+                if let pieces = await embedder.wordPieces(words) {
+                    for (i, n) in pieces.enumerated() where n > 1 && i < matches.count { kindMatches.append(matches[i]) }
+                }
+                out.topicTermRefs = try await store.topicTermRefs(matches: kindMatches, refs: topics)
+                passing.formUnion(out.topicTermRefs)
+                out.topicRefs = topics.filter { passing.contains($0) }
+                try Task.checkCancellation()
+            }
+            guard memory else { return out }
             out.rowsSearched = scan.scanned
             out.decision = RecallGate.decide(scan.ranked)
             out.gapRows = Set(out.decision.rowsAbove(cut: calibration.cut))
@@ -450,7 +478,7 @@ extension TimelineStore {
     }
 
     func vectorCount(model: String) -> Int {
-        guard let s = try? statement("SELECT COUNT(*) FROM vectors WHERE model = ?") else { return 0 }
+        guard let s = try? statement("SELECT COUNT(*) FROM vectors WHERE kind = 'turn' AND model = ?") else { return 0 }
         defer { sqlite3_reset(s) }
         bind(s, 1, model)
         return sqlite3_step(s) == SQLITE_ROW ? Int(sqlite3_column_int64(s, 0)) : 0

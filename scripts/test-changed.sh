@@ -27,8 +27,11 @@ log="$ROOT/build/logs/test.log"
 [ -s "$log" ] || { echo "TESTS: no test log produced, nothing recorded"; exit 1; }
 passed=(); failed=()
 for c in $stale; do s="${c#test:}"
-  if grep -qE "Test Suite '$s' passed" "$log"; then passed+=("$c")
-  else failed+=("$s"); fi
+  # A test that crashes the host leaves "started" with no result; xcodebuild restarts the host and the suite still prints "passed".
+  started=$(grep -cE "Test Case '-\[[A-Za-z_]+\.$s [^]]+\]' started" "$log" || true)
+  ended=$(grep -cE "Test Case '-\[[A-Za-z_]+\.$s [^]]+\]' (passed|failed)" "$log" || true)
+  if grep -qE "Test Suite '$s' passed" "$log" && [ "$started" = "$ended" ]; then passed+=("$c")
+  else failed+=("$s"); [ "$started" = "$ended" ] || echo "TESTS ($mode): $s crashed in $((started-ended)) test(s)"; fi
 done
 [ ${#passed[@]} -gt 0 ] && python3 scripts/checks.py record ${rec[@]+"${rec[@]}"} "${passed[@]}" >/dev/null
 if [ $mode != sim ]; then touch build/failed-checks; grep -v '^test:' build/failed-checks > build/failed-checks.tmp || true; mv build/failed-checks.tmp build/failed-checks

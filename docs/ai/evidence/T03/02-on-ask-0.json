@@ -1,12 +1,12 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 531429135.02537501,
-  "id" : "c17982242418881",
-  "launch" : "20261225-114242-5d49",
+  "endMs" : 529911389.793791,
+  "id" : "c17982227238455",
+  "launch" : "20261225-111725-282d",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 1028.7568749627098,
+    "firstTokenMs" : 1035.0913750007749,
     "history" : 4,
     "prefix" : {
       "mode" : "checkpoint",
@@ -16,25 +16,28 @@
     },
     "recall" : {
       "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-14, the user said: My locker combination is 27 14 9.\n2026-12-14, you replied: I'll keep it safe.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
-      "ceiling" : 18586,
+      "ceiling" : 18352,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
       "freeCells" : 35994,
-      "gap" : 5.0211027668152823,
+      "gap" : 5.0211027065185334,
       "gapRows" : [
-        59
+        60
       ],
       "passed" : 1,
       "query" : "What's my locker combination?",
-      "readSpeed" : 309.78066629300849,
+      "readSpeed" : 305.8722258356438,
       "rows" : [
-        59,
-        60
+        60,
+        61
       ],
       "rowsSearched" : 94,
-      "searchMs" : 36.891916650347412,
-      "seq" : 111,
-      "spread" : 0.11705398953552584,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 37.726875045336783,
+      "seq" : 112,
+      "spread" : 0.11705399094118819,
       "termRows" : [
 
       ],
@@ -42,12 +45,15 @@
       "top" : [
 
       ],
-      "totalMs" : 49.004124943166971,
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 50.17900001257658,
       "used" : 2,
       "waitSeconds" : 60
     },
     "reply" : "Your locker combination is 27 14 9, and I'll keep it safe for you.",
-    "totalMs" : 7275.6498749367893
+    "totalMs" : 7222.2692916402593
   },
-  "startMs" : 531421858.67341602
+  "startMs" : 529904166.88529098
 }

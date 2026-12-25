@@ -59,7 +59,7 @@ extension Array where Element == ConversationMessage {
     var chatMessages: [ChatMessage] {
         map { m in
             switch m.role {
-            case .user: return ChatMessage(role: .user, content: RecallBlock.prompt(recall: m.recall, text: m.rawText ?? m.text), images: m.images, frameCount: m.frameCount,
+            case .user: return ChatMessage(role: .user, content: RecallBlock.prompt(recall: m.recall, rules: m.rules, text: m.rawText ?? m.text), images: m.images, frameCount: m.frameCount,
                                             tokens: m.tokens, tokenizer: m.tokenizer, sourceID: m.id)
             case .assistant: return ChatMessage(role: .assistant, content: m.rawText ?? m.text, images: m.images, toolCalls: m.toolCalls, toolCallText: m.toolCallText,
                                                 tokens: m.tokens, tokenizer: m.tokenizer, sourceID: m.id)

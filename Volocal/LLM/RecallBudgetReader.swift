@@ -17,6 +17,17 @@ extension LLMManager {
         }
         var budget = await local.budgetSnapshot(window: window.tokens).budget
         guard let newest = conversation.last else { return budget }
+        let (counts, start) = await windowStart(conversation: conversation)
+        budget.history = counts[start...].reduce(0, +)
+        budget.incoming = counts.last ?? 0
+        budget.recall = 0
+        _ = newest
+        return budget
+    }
+
+    /// The message counts of `conversation` and the index of the first message the prompt window keeps (`HistoryWindow.start`): what is
+    /// before it is not in the prompt (the free cells, and the topic rules a dropped message carried).
+    func windowStart(conversation: [ChatMessage]) async -> (counts: [Int], start: Int) {
         let ctx = local.context
         let costs = await ctx?.imageCosts(conversation.flatMap(\.images)) ?? [:]
         func imageTokens(_ m: ChatMessage) -> Int { m.images.reduce(0) { $0 + (costs[$1.id] ?? 258) } }
@@ -26,10 +37,6 @@ extension LLMManager {
         })
         let start = HistoryWindow.start(roles: conversation.map(\.role), tokens: counts, config: local.historyWindow, startHint: 0,
                                         protectFrom: ImageHistory.newestImageIndex(conversation))
-        budget.history = counts[start...].reduce(0, +)
-        budget.incoming = counts.last ?? 0
-        budget.recall = 0
-        _ = newest
-        return budget
+        return (counts, start)
     }
 }
