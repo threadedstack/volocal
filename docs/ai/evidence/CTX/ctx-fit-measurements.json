@@ -45,16 +45,62 @@
   },
   "headroom": {
     "jetsamLimitMB": 4096,
-    "measuredPoint": "47872 tokens, every model and the projector up, no warning in 60 s; the phone read footprint 1614.9 + weights 1255.7 = 2870.6 MB resident",
+    "measuredPoint": "36864 tokens, every model and the projector up, camera on and speaking: the largest size measured that stays out of the constant paging seen at 47872 (see paging); 47872 draws no memory warning in 60 s",
     "formulaTotalAtThePointMB": {
       "otherModels": 280,
       "projectorAndEncoder": 653.3,
       "weights (the file size the plan uses; llama_model_size is 1255.7)": 1266.2,
       "nonKV": 73,
-      "kv": 561.0,
-      "sum": 2833.5
+      "kv": 432.0,
+      "sum": 2704.5
     },
-    "headroomMB": 1262,
-    "rule": "headroom = limit - formula total at the measured point (4096 - 2833.5 = 1262.5, rounded down), so the default model's automatic size is the measured 47872; nCtx = (launchLimit - headroom - others - projector - weights - nonKV) / kvBytesPerToken, capped at the trained length"
+    "headroomMB": 1391,
+    "rule": "headroom = limit - formula total at the measured point (4096 - 2704.5 = 1391.5, rounded down), so the default model's automatic size is the measured 36864; nCtx = (launchLimit - headroom - others - projector - weights - nonKV) / kvBytesPerToken, capped at the trained length"
+  },
+  "paging": {
+    "date": "2026-12-24",
+    "state": "STT + TTS + LLM + projector loaded, camera continuous at 1000 ms, speaking; iPhone 13 Pro Max, 5640 MB physical, thermal state Critical; read once a second from host_statistics64 and getrusage (temporary logging, not in the app)",
+    "why": "No memory warning is drawn at 47872, but the phone has too little free memory left: it pages and compresses in more than half of the seconds and, after launch, reads the voice model's weights back from disk at the start of a sentence.",
+    "afterLaunch": {
+      "procedure": "launch, camera on, three sentences spoken by the voice alone, one spoken LLM turn",
+      "firstVoiceCallPerSentenceMs": {
+        "47872": "800-1000, about 18000 pages read from disk each time",
+        "32768": "32-56, almost none read",
+        "20480": "30-54, none read",
+        "8192": "31-36, none read"
+      }
+    },
+    "steady": {
+      "procedure": "launch, camera on, two sentences, then the measured window: spoken LLM turn, two sentences, spoken LLM turn",
+      "points": [
+        {
+          "nCtx": 47872,
+          "wiredMB": 3665,
+          "compressionsPerS": 1018,
+          "secondsOver500PageInsOrCompressions": "37 of 68",
+          "voiceFirstCallsOver200ms": "1 of 19"
+        },
+        {
+          "nCtx": 36864,
+          "wiredMB": 3526,
+          "compressionsPerS": 403,
+          "secondsOver500PageInsOrCompressions": "13 of 66",
+          "voiceFirstCallsOver200ms": "0 of 18"
+        },
+        {
+          "nCtx": 28160,
+          "wiredMB": 3438,
+          "compressionsPerS": 60,
+          "secondsOver500PageInsOrCompressions": "4 of 58"
+        },
+        {
+          "nCtx": 24576,
+          "wiredMB": 3388,
+          "compressionsPerS": 168,
+          "secondsOver500PageInsOrCompressions": "11 of 64"
+        }
+      ]
+    },
+    "reading": "After launch the voice model's first call of a sentence is slow at 47872 (its weights are read back from disk) and is not at 32768 or below. In steady state 47872 pages in 37 of 68 seconds, against 13 of 66 at 36864, where none of 18 first voice calls was slow. 36864 is the largest size measured that stays out of the constant paging; sizes between 36864 and 47872 were not measured, and each size was run once."
   }
 }
