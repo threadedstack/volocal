@@ -14,6 +14,7 @@ enum HarnessCommandsBackground {
             for j in pipeline.idle.jobs {
                 if let p = j as? PrewarmJob { o[p.name] = p.json }
                 if let b = j as? BuildReadJob { o[b.name] = b.json }
+                if let n = j as? NoteJob { o[n.name] = n.json }
             }
             return o
         }

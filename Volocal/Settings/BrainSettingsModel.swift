@@ -536,6 +536,19 @@ final class BrainSettingsModel: ObservableObject {
         changed()
     }
 
+    /// Auto-compact (4.7) of the active model: on = the prompt carries the memory block and the window moves in steps; off = no memory block and the
+    /// oldest exchanges simply leave the window. The notes and summaries are written either way.
+    var autoCompact: Bool { settings.autoCompact(forModelID: settings.activeModelID) }
+
+    func setAutoCompact(_ on: Bool) {
+        settings.setAutoCompact(on, forModelID: settings.activeModelID)
+        llm?.local.memoryPart = nil
+        llm?.remoteCut.memory = nil
+        NotificationCenter.default.post(name: .conversationSetupChanged, object: nil)
+        logger.info("[ui] auto-compact=\(on) model=\(settings.activeModelID)")
+        changed()
+    }
+
     var thinking: ThinkingMode { llm?.local.thinking ?? settings.llm.thinking }
     var thinkingSupported: Bool { activeTemplate.thinkingPolicy != .none }
 
@@ -572,6 +585,7 @@ final class BrainSettingsModel: ObservableObject {
         o["fit"] = a.map { ["verdict": $0.fit.rawValue, "needMB": $0.needMB, "headroomMB": $0.headroomMB] as [String: Any] } ?? NSNull()
         o["budgetLine"] = budgetLine; o["nCtxAuto"] = autoNCtx; o["nCtxUser"] = userNCtx; o["nCtxTrained"] = trainedNCtx
         o["nCtxWarning"] = contextWarning(userNCtx) ?? NSNull()
+        o["autoCompact"] = autoCompact
         o["models"] = store.records.map { r -> [String: Any] in
             let f = fit(r)
             return ["id": r.id, "uiID": r.uiID, "name": r.displayName, "bytes": r.sizeBytes, "active": isActive(r), "fit": f.fit.rawValue, "needMB": f.needMB]
