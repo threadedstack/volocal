@@ -16,7 +16,7 @@ rec=(); [ $mode = sim ] && { rec=(--sim); export VOLOCAL_TARGET=sim; }
 # Review first: an iPhone run in a lane needs the lane's changes to have passed review (scripts/review.sh).
 [ $mode = device ] && { scripts/review.sh check || exit 1; }
 stale=$(python3 scripts/checks.py stale validations --target $mode)
-if [ $# -gt 0 ]; then want=" $* "; stale=$(for c in $stale; do [[ "$want" == *" ${c#val:} "* ]] && echo "$c"; done)
+if [ $# -gt 0 ]; then want=" $* "; stale=$(for c in $stale; do n="${c#val:}"; [[ "$want" == *" $n "* || "$want" == *" ${n%%@*} "* ]] && echo "$c"; done)   # a per-model check is selected by its full name or by the script name
 else
   # A check being repaired by its own fixer (listed in the main repo's build/held-checks) runs only when named
   # explicitly, so other reviews don't replay a known failure that isn't theirs.

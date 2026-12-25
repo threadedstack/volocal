@@ -93,10 +93,14 @@ def suites():
             out['test:' + m.group(1)] = f
     return out
 
+_VALIDATIONS = None
+
 def validations():
     """validation/<name>.sh is check `val:<name>`. A script with a header `# per-model: <command>` runs once per model: the command (run
     from the repo root) prints the model keys, and each key is its own check `val:<name>@<key>`, passed and recorded separately; the script
-    gets the key as its first argument."""
+    gets the key as its first argument. Computed once per process."""
+    global _VALIDATIONS
+    if _VALIDATIONS is not None: return _VALIDATIONS
     out = {}
     for f in files('validation', '.sh'):
         name = os.path.basename(f)[:-3]
@@ -104,8 +108,13 @@ def validations():
         if not m:
             out['val:' + name] = f
             continue
-        for key in subprocess.check_output(m.group(1), shell=True, cwd=ROOT, text=True).split():
+        try:
+            keys = subprocess.check_output(m.group(1), shell=True, cwd=ROOT, text=True, stderr=subprocess.STDOUT).split()
+        except (subprocess.CalledProcessError, OSError) as e:
+            sys.exit(f"{f}: the '# per-model:' command failed ({m.group(1)}): {getattr(e, 'output', e)}")
+        for key in keys:
             out['val:%s@%s' % (name, key)] = f
+    _VALIDATIONS = out
     return out
 
 def roots_for(check):

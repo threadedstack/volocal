@@ -17,6 +17,20 @@ def load(p):
     return d.get("result", d)
 
 
+def turns_baseline(t, e=None):
+    reuse = (t.get("turns", {}).get("turnReuseSummary", {}) or {})
+    b = {
+        "nCtx": t.get("nCtx", 0),
+        "firstTokenMs": (reuse.get("firstTokenMs") or {}).get("p50"),
+        "firstAudioMs": (reuse.get("firstAudioMs") or {}).get("p50"),
+    }
+    if e:
+        stop = [x for x in (e.get("stopAlone", {}).get("max"), e.get("stopWithSTT", {}).get("max")) if x is not None]
+        b.update({"readTokensPerSecond": e.get("readTokensPerSecondFull"),
+                  "stopLatencyMs": max(stop) if stop else None, "footprintMB": e.get("footprintFullSingleMB")})
+    return {k: v for k, v in b.items() if v is not None}
+
+
 def main():
     kind, key, src = sys.argv[1:4]
     cal = json.load(open(PATH))
@@ -43,24 +57,13 @@ def main():
         e, t = r.get("engine", {}), r.get("turns", {})
         cur.setdefault("arch", e.get("arch", t.get("arch", "")))
 
-        def turns_baseline(t, e=None):
-            reuse = (t.get("turns", {}).get("turnReuseSummary", {}) or {})
-            b = {
-                "nCtx": t.get("nCtx", 0),
-                "firstTokenMs": (reuse.get("firstTokenMs") or {}).get("p50"),
-                "firstAudioMs": (reuse.get("firstAudioMs") or {}).get("p50"),
-            }
-            if e:
-                stop = [x for x in (e.get("stopAlone", {}).get("max"), e.get("stopWithSTT", {}).get("max")) if x is not None]
-                b.update({"readTokensPerSecond": e.get("readTokensPerSecondFull"),
-                          "stopLatencyMs": max(stop) if stop else None, "footprintMB": e.get("footprintFullSingleMB")})
-            return {k: v for k, v in b.items() if v is not None}
-
         cur["baseline"] = turns_baseline(t, e)
-        if r.get("turnsOverride"):
-            cur["baselineOverride"] = turns_baseline(r["turnsOverride"])
+    elif kind == "override":
+        t = r.get("turnsOverride", {})
+        cur.setdefault("arch", t.get("arch", ""))
+        cur["baselineOverride"] = turns_baseline(t)
     else:
-        sys.exit("kind: mechanism | baseline")
+        sys.exit("kind: mechanism | baseline | override")
     cur = {k: v for k, v in cur.items() if v is not None}
     models[key] = cur
     cal["version"] = 1

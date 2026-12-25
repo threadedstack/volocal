@@ -1,5 +1,6 @@
 #if DEBUG
 import Foundation
+import CryptoKit
 import LlamaSwift
 
 private let logger = VLog.logger("harness")
@@ -23,6 +24,11 @@ struct UncheckedBox<T>: @unchecked Sendable {
 enum HarnessCommandsContext {
     static func install(pipeline: VoicePipeline) {
         Harness.shared.register("ctx_models") { _ in ["models": installedModels()] }
+        // The identity of the installed build: SHA-256 of the app's executable, compared by scripts with the one they just built.
+        Harness.shared.register("build_identity") { _ in
+            guard let url = Bundle.main.executableURL, let data = try? Data(contentsOf: url, options: .mappedIfSafe) else { throw HarnessError("cannot read the executable") }
+            return ["sha256": SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined(), "config": HarnessCommandsSampling.buildConfig] as [String: Any]
+        }
         Harness.shared.register("ctx_matrix") { args in
             switch (args["part"] as? String) ?? "probe" {
             case "probe": return try await probe(pipeline, args)
@@ -507,19 +513,22 @@ enum HarnessCommandsContext {
         let mechBase = SettingsStore.shared.ctxByModelID[m.file] ?? ContextInitParams()
         let sysTokens = live.tokenCountNow(llm.persona + llm.protectedSuffix)
         let reply = llm.maxTokens
+        // The checkpoints the app holds at this depth are already inside the headroom (the fit check counts them as resident).
+        let allowance = UInt64(await live.checkpointBytes)
         // The recogniser runs and its final transcripts are dropped: no turn starts, nothing reaches the history or the timeline.
         pipeline.debugDropFinals = true
         defer { pipeline.debugDropFinals = false }
-        return try await HarnessCommandsSampling.withActiveModelParked(pipeline: pipeline) {
+        // The target is not loaded again afterwards: the next step of the script selects what it needs.
+        return try await HarnessCommandsSampling.withActiveModelParked(pipeline: pipeline, reload: false) {
             let pm = try ProbeModel(path: m.path)
             let mech = try await mechanismBody(pm, meta: meta, m: m, nCtx: small, gen: 24, base: mechBase)
-            let eng = try await engineBody(pipeline, pm: pm, meta: meta, path: m.path, nCtx: nCtx, small: small, gen: gen, audio: audio, base: base, sysTokens: sysTokens, reply: reply)
+            let eng = try await engineBody(pipeline, pm: pm, meta: meta, path: m.path, nCtx: nCtx, small: small, gen: gen, audio: audio, base: base, sysTokens: sysTokens, reply: reply, allowance: allowance)
             return ["mechanism": mech, "engine": eng] as [String: Any]
         }
     }
 
     static func engineBody(_ pipeline: VoicePipeline, pm: ProbeModel, meta: GGUFMetadata, path: String, nCtx: Int, small: Int, gen: Int, audio: String?,
-                           base: ContextInitParams, sysTokens: Int, reply: Int) async throws -> [String: Any] {
+                           base: ContextInitParams, sysTokens: Int, reply: Int, allowance: UInt64) async throws -> [String: Any] {
         do {
             let sel = await GGUFTemplateRenderer.select(meta: meta) { pm.tokenize($0).count }
             var seg = try segments(pm: pm, template: sel.template, nCtx: small)
@@ -542,7 +551,7 @@ enum HarnessCommandsContext {
             // The full automatic size: reading speed with the window full, footprint at the trigger, the four checkpoint kinds.
             let phaseB = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<([String: Any], [UInt8]?)> in
                 let (pm, seg) = box.value
-                return UncheckedBox(try runFullSingle(pm, seg: seg, nCtx: nCtx, system: sysTokens, reply: reply, gen: gen))
+                return UncheckedBox(try runFullSingle(pm, seg: seg, nCtx: nCtx, system: sysTokens, reply: reply, gen: gen, allowance: allowance))
             }.value
             out.merge(phaseB.value.0) { $1 }
             let saved = UncheckedBox(phaseB.value.1)
@@ -613,7 +622,7 @@ enum HarnessCommandsContext {
 
     /// The single-sequence context at the automatic size, filled to the trigger of 4.4: reading speed by depth, footprint, the sizes
     /// of the four checkpoint kinds (sizes only, no buffer), a turn at the full window, a second context building beside it.
-    nonisolated static func runFullSingle(_ pm: ProbeModel, seg: Segments, nCtx: Int, system: Int, reply: Int, gen: Int) throws -> ([String: Any], [UInt8]?) {
+    nonisolated static func runFullSingle(_ pm: ProbeModel, seg: Segments, nCtx: Int, system: Int, reply: Int, gen: Int, allowance: UInt64) throws -> ([String: Any], [UInt8]?) {
         var o: [String: Any] = [:]
         var kept: [UInt8]?
         let fp0 = MemoryBudget.footprint()
@@ -638,7 +647,9 @@ enum HarnessCommandsContext {
         var pos = warm.done
         var bands: [[String: Any]] = [["from": 0, "to": pos, "tokensPerSecond": rounded(warm.tokensPerSecond), "maxChunkMs": rounded(warm.maxChunkMs)]]
         var kinds: [[String: Any]] = []
-        let margin = ContextSizing.headroomBytes      // what the app leaves unused (main's own headroom): a buffer never takes it
+        // What the app leaves unused is main's headroom, of which the checkpoints the app itself holds at this depth are already part:
+        // a buffer may use the headroom less that allowance.
+        let margin = ContextSizing.headroomBytes > allowance ? ContextSizing.headroomBytes - allowance : 0
         let tFill = DispatchTime.now().uptimeNanoseconds
         for (kind, depth) in marks {
             if depth > pos {
@@ -649,7 +660,7 @@ enum HarnessCommandsContext {
             // Size, and copy and restore time whenever the buffer fits in what is available beside the margin; else the refusal with numbers.
             let size = UInt64(c.stateSize(0))
             let available = MemoryBudget.available()
-            var row: [String: Any] = ["kind": kind, "tokens": pos, "mb": MemoryBudget.mb(size), "availableMB": MemoryBudget.mb(available), "marginMB": MemoryBudget.mb(margin)]
+            var row: [String: Any] = ["kind": kind, "tokens": pos, "mb": MemoryBudget.mb(size), "availableMB": MemoryBudget.mb(available), "marginMB": MemoryBudget.mb(margin), "headroomMB": MemoryBudget.mb(ContextSizing.headroomBytes), "allowanceMB": MemoryBudget.mb(allowance)]
             if size + margin <= available, let snap = c.stateGet(0) {
                 row["fits"] = true
                 row["getMs"] = rounded(snap.ms)
@@ -805,6 +816,8 @@ enum HarnessCommandsContext {
         rows["turnReuseSummary"] = ["firstTokenMs": ProbeStats.summary(reuse.compactMap { $0["firstTokenMs"] as? Double }),
                                     "firstAudioMs": ProbeStats.summary(reuse.compactMap { $0["firstAudioMs"] as? Double })]
         o["turns"] = rows
+        // The checkpoints the app itself took at this depth: size, copy time when taken, restore time now.
+        o["liveCheckpoints"] = await ctx.checkpointCosts()
         o["checkpointMB"] = Double(await ctx.checkpointBytes) / 1_048_576
         o["footprintMB"] = MemoryBudget.mb(MemoryBudget.footprint())
         return o

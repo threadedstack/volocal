@@ -3,7 +3,8 @@
 c01_resolve() {   # $1 = key
   KEY="${1:-}"
   [ -n "$KEY" ] || { echo "usage: $0 <model key>; keys:"; python3 -I scripts/c01-model.py --list | sed 's/^/  /'; exit 2; }
-  read -r FILE ROLE KIND < <(python3 -I scripts/c01-model.py "$KEY") || exit 2
+  read -r FILE ROLE KIND PART < <(python3 -I scripts/c01-model.py "$KEY") || exit 2
+  BASEKEY="${KEY%+override}"
 }
 # Fails, naming the model, when its catalog file is not on the phone.
 c01_require_installed() {
