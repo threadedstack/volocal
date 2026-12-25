@@ -35,6 +35,14 @@ private func llama_batch_add(
 
 // MARK: - Cancellation / decode gate
 
+/// Whether the model's cache refuses a partial `seq_rm` (readable from any thread: the provider decides on prefix hints with it).
+final class TrimState: @unchecked Sendable {
+    private let lock = NSLock()
+    private var flag = false
+    var refused: Bool { lock.lock(); defer { lock.unlock() }; return flag }
+    func refuse() { lock.lock(); flag = true; lock.unlock() }
+}
+
 /// A `llama_state_seq_get_data` snapshot of sequence 0 after exactly `tokens` prompt tokens, keyed by the hash of
 /// that token prefix (A07).
 struct StateCheckpoint: Sendable {
@@ -230,6 +238,9 @@ struct LlamaLoadOptions: Sendable {
     #if DEBUG
     /// Test hook: skip `ContextInitParams.normalized()` so an illegal KV/FA combination reaches llama.cpp.
     var skipNormalize = false
+    /// What C01 proved for the model (4.4): which mechanism gives a background build its cells, and how the build moves to sequence 0.
+    var buildMechanism: BuildMechanism?
+    var swapWay: SwapWay = .seqCopy
     #endif
 
     var contextSize: UInt32 {
@@ -252,9 +263,9 @@ struct LlamaLoadOptions: Sendable {
 /// Thread-safe actor wrapping the llama.cpp C API for on-device LLM inference.
 /// Based on the official llama.cpp SwiftUI example (LibLlama.swift).
 actor LlamaContext {
-    private var model: OpaquePointer
-    private var context: OpaquePointer?
-    private var vocab: OpaquePointer
+    var model: OpaquePointer
+    var context: OpaquePointer?
+    var vocab: OpaquePointer
     /// The same vocab for `tokenCountNow`: read-only after init and valid while this actor is alive.
     nonisolated(unsafe) private let tokenizerVocab: OpaquePointer
     private var sampling: UnsafeMutablePointer<llama_sampler>?
@@ -273,12 +284,20 @@ actor LlamaContext {
     private var forcedToken: llama_token?
     /// Parsed lazy grammars by spec, never fed a token: each pass arms a clone (parsing a grammar is the slow part).
     private var grammarTemplates: [ToolGrammarSpec: (sampler: UnsafeMutablePointer<llama_sampler>, token: llama_token?)] = [:]
-    private var batch: llama_batch
-    private let batchCapacity: Int
-    private let chunkSize: Int
-    private var nCur: Int32 = 0
+    var batch: llama_batch
+    let batchCapacity: Int
+    let chunkSize: Int
+    var nCur: Int32 = 0
     private var nDecode: Int32 = 0
     private var isDone: Bool = false
+    /// A turn's generation is under way (its prompt is read and it is not finished): background jobs never touch the context then.
+    var turnLive = false
+    /// The context holds a side sequence (`n_seq_max` > 1): a turn clears only its own sequence (4.4).
+    nonisolated let hasSideSequence: Bool
+    /// Background work state (4.4): the build lane, the job stop flag, the cached target. See `LlamaContext+Jobs.swift`.
+    var jobs = JobState()
+    /// The job stop flag: set from any thread, checked between prefill chunks. It never touches the turn abort flag or `prefixValid`.
+    nonisolated let jobStop = JobStop()
     private var maxTokens: Int = 512
     private var seed: UInt32?
     private var samplingParams: SamplingParams
@@ -302,30 +321,34 @@ actor LlamaContext {
     /// Incremented by every `completionInit`/`clear()`; `completionLoop(id:)` yields nothing for a stale id.
     private(set) var generationID: UInt64 = 0
     /// False after an abort/cancel: the KV cache holds a partial prompt/reply and must not be reused (R3-14).
-    private(set) var prefixValid = true
+    var prefixValid = true
     private(set) var lastReason: GenerationReason?
 
     nonisolated let cancelState = LlamaCancelState()
     nonisolated let contextSize: Int
 
     /// Tokens whose K/V (or recurrent state) is resident now: the last prompt plus the accepted reply tokens.
-    private var kvEntries: [KVEntry] = []
+    var kvEntries: [KVEntry] = []
     /// KV cells beyond positions held by images (M-RoPE image tokens share positions): the window is
     /// `nCur + kvExtraCells` cells full.
-    private var kvExtraCells = 0
+    var kvExtraCells = 0
     /// A07: true when the architecture can drop a KV tail with `llama_memory_seq_rm`. Recurrent and hybrid
     /// models (qwen35, LFM2.5) cannot roll their state back, so they use checkpoints (the primary design).
     nonisolated let supportsPrefixReuse: Bool
+    /// Whether a partial `seq_rm` is accepted here: false from the start where C01 found it refused (`systemTrimAccepted`), and from the
+    /// first refusal on (a sliding-window cache). Such a model takes the system and rolling checkpoints exactly as the hybrid ones (4.4).
+    nonisolated let trim = TrimState()
+    nonisolated var trimsInPlace: Bool { supportsPrefixReuse && !trim.refused }
     nonisolated let isRecurrent: Bool
     /// System-only snapshot and the rolling clean-history snapshot (R3-7).
-    private(set) var systemCheckpoint: StateCheckpoint?
-    private(set) var rollingCheckpoint: StateCheckpoint?
+    var systemCheckpoint: StateCheckpoint?
+    var rollingCheckpoint: StateCheckpoint?
     /// V05 frame checkpoints: the start of the last user turn (before its frames), and the turn up to its last frame.
-    private(set) var turnCheckpoint: StateCheckpoint?
-    private(set) var beforeLastFrameCheckpoint: StateCheckpoint?
+    var turnCheckpoint: StateCheckpoint?
+    var beforeLastFrameCheckpoint: StateCheckpoint?
     /// Last prefill's prefix facts (harness/tests).
     private(set) var lastPrefix: PrefillStats?
-    private(set) var snapshotCount = 0
+    var snapshotCount = 0
 
     // Static ref-counted backend init/free — called once, not per instance
     private static var backendRefCount = 0
@@ -397,6 +420,8 @@ actor LlamaContext {
             geometry: geometry, trained: trained, weightsBytes: UInt64(llama_model_size(model)), params: wanted, anchorMB: options.anchorMB,
             reserveBytes: options.reserveBytes)
         wanted.nCtx = ContextSizing.effective(userValue: wanted.nCtx, automatic: auto, trained: trained)
+        // llama.cpp advises a full-size cache for a sliding-window model that holds two sequences (4.4); the estimator counts the larger cache.
+        if wanted.nSeqMax > 1, llama_model_n_swa(model) > 0 { wanted.swaFull = true }
         logger.info("[llm.local] n_ctx=\(wanted.nCtx) automatic=\(auto) trained=\(trained) reserve_mb=\(MemoryBudget.mb(options.reserveBytes))")
 
         func ggml(_ t: KVCacheType) -> ggml_type {
@@ -478,6 +503,9 @@ actor LlamaContext {
         let recurrent = llama_model_is_recurrent(model) || llama_model_is_hybrid(model)
         self.isRecurrent = recurrent
         self.supportsPrefixReuse = !recurrent
+        self.hasSideSequence = options.params.nSeqMax > 1
+        self.jobs.mechanism = options.buildMechanism
+        self.jobs.swapWay = options.swapWay
         self.model = model
         self.context = context
         let nBatch = report.nBatch > 0 ? report.nBatch : options.params.nBatch
@@ -551,6 +579,7 @@ actor LlamaContext {
         if let grammarChain { llama_sampler_free(grammarChain) }
         for t in grammarTemplates.values { llama_sampler_free(t.sampler) }
         vision?.free()   // before the model: the projector context points at it
+        Self.freeJobContext(jobs.second)
         llama_batch_free(batch)
         if let context {
             llama_set_abort_callback(context, nil, nil)
@@ -622,7 +651,7 @@ actor LlamaContext {
         Self.tokenize(vocab, text, addSpecial: false).count
     }
 
-    private static func tokenize(_ vocab: OpaquePointer, _ text: String, addSpecial: Bool) -> [llama_token] {
+    static func tokenize(_ vocab: OpaquePointer, _ text: String, addSpecial: Bool) -> [llama_token] {
         let utf8 = text.utf8CString
         let len = Int32(utf8.count - 1)
         guard len > 0 else { return [] }
@@ -658,6 +687,7 @@ actor LlamaContext {
                         reuse: Bool = false, hints: PrefixHints = PrefixHints(), images: [VisionImage] = [],
                         stub: String? = nil, opener: String? = nil, banOpener: String? = nil) throws -> PrefillStats {
         guard let context else { throw LlamaContextError.contextCreationFailed }
+        turnLive = false
         storedDecision = nil
         stubPrefilled = false
         forcedToken = nil
@@ -738,17 +768,20 @@ actor LlamaContext {
         var mode = PrefixMode.full
         var reusedEntries = 0
         if reuse {
-            if supportsPrefixReuse, kvWasValid, !liveKV.isEmpty, let mem = llama_get_memory(context) {
+            if trimsInPlace, kvWasValid, !liveKV.isEmpty, let mem = llama_get_memory(context) {
                 let n = KVEntries.commonPrefix(liveKV, entries, limit: promptCount - 1)
                 if n > 0 {
                     var refused = false
+                    var refusedByFault = false
                     #if DEBUG
                     refused = faults.contains(.seqRmFails)   // test hook: SWA-style seq_rm refusal
+                    refusedByFault = refused
                     #endif
                     if !refused, llama_memory_seq_rm(mem, 0, Int32(startPos[n]), -1) {
                         mode = .seqRm; reusedEntries = n
                     } else {
                         logger.warning("[llm.prefix] seq_rm refused at pos=\(startPos[n]): falling back")
+                        if !refusedByFault { trim.refuse() }
                     }
                 }
             }
@@ -776,7 +809,7 @@ actor LlamaContext {
         // Boundaries (entry indices, always chunk boundaries) to snapshot while prefilling (recurrent models
         // only: elsewhere `seq_rm` serves). Each hint is re-split into entries and must be a prefix of the prompt.
         var marks: [(entry: Int, kind: CheckpointKind)] = []
-        if reuse, !supportsPrefixReuse {
+        if reuse, !trimsInPlace {
             func boundary(_ t: String?) -> Int? {
                 guard let t, !t.isEmpty else { return nil }
                 let p: [KVEntry]
@@ -872,6 +905,7 @@ actor LlamaContext {
         if let sampling { for t in stubTokens { llama_sampler_accept(sampling, t) } }
         kvEntries = entries
         kvExtraCells = KVEntries.extraCells(entries)
+        turnLive = true
         return stats(cancelled: false)
     }
 
@@ -908,7 +942,10 @@ actor LlamaContext {
 
     /// Clears the whole KV/recurrent memory (sequence 0) and forgets which tokens were resident.
     private func resetMemory(_ context: OpaquePointer) {
-        if let memory = llama_get_memory(context) { llama_memory_clear(memory, false) }
+        if let memory = llama_get_memory(context) {
+            // A turn clears only its own sequence: the build in the side sequence stays (4.4).
+            if hasSideSequence { _ = llama_memory_seq_rm(memory, 0, -1, -1) } else { llama_memory_clear(memory, false) }
+        }
         kvEntries = []; kvExtraCells = 0
     }
 
@@ -958,7 +995,9 @@ actor LlamaContext {
     }
 
     /// Total bytes held by the snapshots (counts toward phys_footprint and D05).
-    var checkpointBytes: Int { [systemCheckpoint, rollingCheckpoint, turnCheckpoint, beforeLastFrameCheckpoint].reduce(0) { $0 + ($1?.data.count ?? 0) } }
+    var checkpointBytes: Int {
+        [systemCheckpoint, rollingCheckpoint, turnCheckpoint, beforeLastFrameCheckpoint, jobs.build.system, jobs.build.rolling].reduce(0) { $0 + ($1?.data.count ?? 0) }
+    }
 
     #if DEBUG
     /// Test hooks (A07 failure paths): force the three restore/reuse failures without a corrupt model.
@@ -982,6 +1021,8 @@ actor LlamaContext {
         rollingCheckpoint = nil
         turnCheckpoint = nil
         beforeLastFrameCheckpoint = nil
+        jobs.build.system = nil
+        jobs.build.rolling = nil
     }
 
     /// Forces the next prefill to start from scratch without touching the snapshots (test/harness parity runs).
@@ -1310,6 +1351,7 @@ actor LlamaContext {
 
     private func stop(_ reason: GenerationReason) {
         isDone = true
+        turnLive = false
         lastReason = reason
         if reason == .cancel || reason == .error { prefixValid = false; kvEntries = []; kvExtraCells = 0 }
         if reason == .cancel {
@@ -1342,6 +1384,8 @@ actor LlamaContext {
         nCur = 0
         nDecode = 0
         isDone = true
+        turnLive = false
+        discardJobs()
     }
 }
 

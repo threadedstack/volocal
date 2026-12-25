@@ -82,10 +82,42 @@ struct IdleSignals: Equatable {
     }
 }
 
+/// `b` of the step arithmetic (4.4): the measured break time per exchange of this conversation, the mean idle time between a reply
+/// becoming final and the next utterance being accepted, after the jobs that run before the build read (the prewarm).
+struct BreakMeter: Equatable, Sendable {
+    private(set) var count = 0
+    private var total = 0.0
+    private var finalAt: Double?
+    private var busy = 0.0
+
+    /// The mean break, nil until the first exchange has been followed by an utterance.
+    var mean: Double? { count > 0 ? total / Double(count) : nil }
+    /// A reply became final at `t` (seconds on one clock).
+    mutating func replyFinal(at t: Double) { finalAt = t; busy = 0 }
+    /// A job that runs before the build read used `seconds` of the open break.
+    mutating func higherPriorityJob(seconds: Double) { if finalAt != nil { busy += max(0, seconds) } }
+    /// The next utterance was accepted at `t`: the break is over and counted.
+    mutating func utteranceAccepted(at t: Double) {
+        guard let f = finalAt else { return }
+        total += max(0, t - f - busy)
+        count += 1
+        finalAt = nil; busy = 0
+    }
+    /// Reset chat starts a new conversation: the measurement starts over.
+    mutating func reset() { self = BreakMeter() }
+}
+
 /// Runs background jobs in the breaks of the conversation, one at a time, and gets out of the way the moment the
 /// conversation needs the phone (context plan 4.5).
 @MainActor
 final class IdleWork {
+    /// Jobs that run before the compaction read (order below this) take their time out of the break `b` measures.
+    nonisolated static let buildReadOrder = 20
+    /// The measured break time per exchange (4.4).
+    private(set) var breaks = BreakMeter()
+    nonisolated static func clock() -> Double { ProcessInfo.processInfo.systemUptime }
+    /// A reply became final: played to its end, or cut by a barge-in or a tap (the break begins).
+    func replyBecameFinal() { breaks.replyFinal(at: Self.clock()); poke() }
     /// Set by the pipeline.
     var signals: () -> IdleSignals = { IdleSignals() }
     /// How often the conditions are looked at again while work is waiting or running.
@@ -154,13 +186,19 @@ final class IdleWork {
     }
     /// A tap or typed input.
     func userInput() { requestStop("input") }
-    func turnStarted() { bargeInAt = nil; requestStop("turn") }
+    func turnStarted() { bargeInAt = nil; breaks.utteranceAccepted(at: Self.clock()); requestStop("turn") }
     /// The router warms the local model for a hedged remote turn.
     func hedgeWarmup() { requestStop("hedge-warmup") }
+    /// The router is about to warm the local model: the running job stops first and the call returns when it has (4.5: the warm-up and
+    /// the idle jobs are mutually exclusive through the scheduler).
+    func hedgeWarmupSettled() async {
+        hedgeWarmup()
+        await settle()
+    }
     func appResignedActive() { requestStop("inactive") }
 
     /// Reset chat: running work stops and partial work is discarded.
-    func reset() { discard("reset") }
+    func reset() { breaks.reset(); discard("reset") }
     /// The model, persona or context size changed.
     func configurationChanged() { discard("configuration") }
 
@@ -221,7 +259,9 @@ final class IdleWork {
             concurrent += 1
             maxConcurrent = max(maxConcurrent, concurrent)
             logger.info("[idle] run job=\(job.name)")
+            let t0 = Self.clock()
             let worked = await job.run(stop: stop)
+            if job.order < Self.buildReadOrder { breaks.higherPriorityJob(seconds: Self.clock() - t0) }
             concurrent -= 1
             runningJob = nil
             if !worked { idle.insert(ObjectIdentifier(job)) }
@@ -250,7 +290,8 @@ final class IdleWork {
         let s = signals()
         return ["running": runningJob ?? NSNull(), "pending": pending, "break": s.isBreak, "paused": s.isPaused,
                 "blocker": s.blocker ?? NSNull(), "runs": runs, "stops": stops, "lastStop": lastStopReason ?? NSNull(),
-                "maxConcurrent": maxConcurrent, "jobs": jobs.map(\.name)]
+                "maxConcurrent": maxConcurrent, "jobs": jobs.map(\.name),
+                "breakSeconds": breaks.mean ?? NSNull(), "breakSamples": breaks.count]
     }
 }
 
@@ -339,4 +380,145 @@ final class EmbeddingJob: IdleJob {
     func discardProgress() {}
 
     var json: [String: Any] { ["embedded": embedded, "failed": failed, "stoppedMidText": stoppedMidText, "cursor": cursor] }
+}
+
+// MARK: - Engine jobs (context plan 4.4, 4.5)
+
+/// A compaction step: what is built, from where, and why it is due.
+struct BuildStep: Equatable, Sendable {
+    var path: StepPath
+    var plan: CompactionStep.Plan
+    /// The message index the next prompt's history starts at, and the content anchor of that message (the window start the next turn
+    /// uses once the build is in place).
+    var keepFrom: Int
+    var anchor: String?
+    /// Started by the harness (`side_build`), not by the trigger.
+    var forced = false
+}
+
+/// What the prewarm and the build read need from the local model: the provider, or a fake in the tests.
+@MainActor
+protocol BackgroundEngine: AnyObject {
+    /// Connects `stop` to the engine's job stop flag (cleared first): a stop request sets it from any thread.
+    func attach(stop: IdleStop)
+    /// The prompt the next turn starts with, up to the user's text (the boundary of 4.4); nil when there is nothing to read ahead.
+    func prewarmTarget() async -> JobTarget?
+    /// Reads one chunk of `target` into `lane`.
+    func advance(_ lane: JobLane, _ target: JobTarget) async throws -> JobProgress
+    /// The step that is due, or the one in progress; nil when none.
+    func buildStep() async -> BuildStep?
+    /// The prompt the step builds, rendered now (the check before every chunk and before the swap).
+    func buildTarget(_ step: BuildStep) async -> JobTarget?
+    /// Moves the finished build to sequence 0; the next turn's window starts where the step's does.
+    func swapBuild(_ step: BuildStep, _ target: JobTarget) async throws -> JobSwapReport?
+    /// Mechanism 1: sequence 0 is rewritten in place.
+    func rewriteInPlace(_ step: BuildStep, _ target: JobTarget) async throws -> Bool
+    /// Drops the build and its progress.
+    func discardBuild() async
+}
+
+/// Order 10: once the reply is final, reads the stored form of the last exchange up to the start of the next user message (4.4), so the
+/// next turn reads only its new message. Models that cannot trim take the exchange-boundary checkpoint there.
+@MainActor
+final class PrewarmJob: IdleJob {
+    let name = "prewarm"
+    let order = 10
+    private let engine: BackgroundEngine
+    /// Every exchange is final (played to its end or cut by a barge-in, stored text settled).
+    private let exchangesFinal: () -> Bool
+    /// The last target read to its end: nothing is left to do until the conversation changes.
+    private(set) var doneKey: Int?
+    private(set) var reads = 0
+    private(set) var tokensRead = 0
+
+    init(engine: BackgroundEngine, exchangesFinal: @escaping () -> Bool) {
+        self.engine = engine
+        self.exchangesFinal = exchangesFinal
+    }
+
+    func hasWork() async -> Bool {
+        guard exchangesFinal(), let t = await engine.prewarmTarget() else { return false }
+        return t.key != doneKey
+    }
+
+    func run(stop: IdleStop) async -> Bool {
+        engine.attach(stop: stop)
+        var worked = false
+        while !stop.requested {
+            // The prompt is rendered again before every chunk: a changed reply or history sends the read back to the last match.
+            guard exchangesFinal(), let t = await engine.prewarmTarget(), t.key != doneKey else { return worked }
+            let p: JobProgress
+            do { p = try await engine.advance(.live, t) } catch {
+                logger.error("[idle] prewarm failed: \(error.localizedDescription)")
+                return worked
+            }
+            if p.tokensRead > 0 { worked = true; reads += 1; tokensRead += p.tokensRead }
+            if p.stopped || p.noRoom { return worked }
+            if p.complete { doneKey = t.key; return worked }
+            if p.chunks == 0, p.backedFrom == nil { return worked }
+        }
+        return worked
+    }
+
+    func discardProgress() { doneKey = nil }
+
+    var json: [String: Any] { ["reads": reads, "tokensRead": tokensRead, "doneKey": doneKey ?? NSNull()] }
+}
+
+/// Order 20: reads the next prompt for a due compaction step in the breaks (4.4) and swaps it in. Stopped work keeps its progress in the
+/// engine and goes on at the next break; the prompt is rendered again before every chunk and before the swap, and the swap happens only
+/// when every exchange is final.
+@MainActor
+final class BuildReadJob: IdleJob {
+    let name = "build-read"
+    let order = IdleWork.buildReadOrder
+    private let engine: BackgroundEngine
+    private let exchangesFinal: () -> Bool
+    private(set) var swaps = 0
+    private(set) var tokensRead = 0
+    private(set) var restarts = 0
+
+    init(engine: BackgroundEngine, exchangesFinal: @escaping () -> Bool) {
+        self.engine = engine
+        self.exchangesFinal = exchangesFinal
+    }
+
+    func hasWork() async -> Bool { await engine.buildStep() != nil }
+
+    func run(stop: IdleStop) async -> Bool {
+        engine.attach(stop: stop)
+        var worked = false
+        while !stop.requested {
+            guard let step = await engine.buildStep(), let target = await engine.buildTarget(step) else { return worked }
+            do {
+                if step.path == .inPlace {
+                    // The live prompt itself changes: only when every exchange is final.
+                    guard exchangesFinal() else { return worked }
+                    if try await engine.rewriteInPlace(step, target) { swaps += 1; return true }
+                    return worked
+                }
+                let p = try await engine.advance(.build, target)
+                if p.tokensRead > 0 { worked = true; tokensRead += p.tokensRead }
+                if p.backedFrom != nil { restarts += 1 }
+                if p.stopped || p.noRoom { return worked }
+                if p.complete {
+                    guard exchangesFinal() else { return worked }
+                    // The check before the swap: the prompt rendered again must be the one that was read.
+                    guard let again = await engine.buildTarget(step), again.key == target.key else { continue }
+                    if try await engine.swapBuild(step, again) != nil { swaps += 1; return true }
+                    return worked
+                }
+                if p.chunks == 0, p.backedFrom == nil { return worked }
+            } catch {
+                logger.error("[idle] build read failed: \(error.localizedDescription)")
+                return worked
+            }
+        }
+        return worked
+    }
+
+    /// Reset, or a model, persona or context change: the build no longer applies.
+    func discardProgress() { Task { @MainActor in await engine.discardBuild() } }
+
+    var json: [String: Any] { ["swaps": swaps, "tokensRead": tokensRead, "restarts": restarts] }
 }

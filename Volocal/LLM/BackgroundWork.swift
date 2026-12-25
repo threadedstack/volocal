@@ -1,0 +1,293 @@
+import Foundation
+
+private let logger = VLog.logger("llm")
+
+/// The state of the background work of the local model (context plan 4.4): what C01 proved for the loaded model, the measured reading
+/// speed, the step in progress. The provider drives it; the idle scheduler's jobs (`PrewarmJob`, `BuildReadJob`) call the provider.
+@MainActor
+final class BackgroundWork {
+    /// What C01 proved for the loaded model; nil when nothing is proven (then nothing is built; the prewarm needs no mechanism).
+    private(set) var calibration: ContextCalibration.Model?
+    private(set) var mechanism: BuildMechanism?
+
+    /// Set by the pipeline: the conversation as the next turn sends it, and whether every exchange in it is final.
+    var messages: (() -> [ChatMessage])?
+    var exchangesFinal: () -> Bool = { true }
+    /// `b`: the measured break time per exchange of this conversation (`IdleWork.breaks`).
+    var breakSeconds: () -> Double? = { nil }
+
+    // The measured prefill speed `v`: tokens read over the time the reads took, since the load. It exists from the first prompt read.
+    private(set) var readCells = 0
+    private var readMs = 0.0
+    var readSpeed: Double? { readMs > 0 && readCells > 0 ? Double(readCells) / (readMs / 1000) : nil }
+
+    /// The step in progress (its window start is fixed until it is swapped or dropped), and a step the harness asked for.
+    var current: BuildStep?
+    var forcedLeaving: Int?
+    /// The size the second context was last created for (mechanism 3) and whether the fit check refused it at the last trigger.
+    var secondCells = 0
+    var secondRefused = false
+
+    // Counters for the harness and the tests.
+    private(set) var swaps = 0
+    private(set) var inPlaceRewrites = 0
+    private(set) var lastSwap: JobSwapReport?
+    private(set) var lastPlan: CompactionStep.Plan?
+    private(set) var lastStepPath: StepPath?
+
+    func configure(_ model: ContextCalibration.Model?) {
+        calibration = model
+        mechanism = model?.buildMechanism
+        resetBuild()
+        readCells = 0; readMs = 0
+        swaps = 0; inPlaceRewrites = 0; lastSwap = nil; lastPlan = nil; lastStepPath = nil
+    }
+
+    func noteRead(cells: Int, ms: Double) {
+        guard cells > 0, ms > 0 else { return }
+        readCells += cells; readMs += ms
+    }
+
+    func resetBuild() { current = nil; forcedLeaving = nil; secondCells = 0; secondRefused = false }
+
+    func noteSwap(_ r: JobSwapReport) { swaps += 1; lastSwap = r; resetBuild() }
+    func noteInPlace() { inPlaceRewrites += 1; resetBuild() }
+    func notePlan(_ p: CompactionStep.Plan, path: StepPath) { lastPlan = p; lastStepPath = path }
+
+    var json: [String: Any] {
+        var o: [String: Any] = [
+            "mechanism": mechanism?.rawValue ?? NSNull(), "mechanismLabel": mechanism?.label ?? NSNull(),
+            "swapWay": mechanism != nil ? (calibration?.swapWayProven.rawValue ?? NSNull()) : NSNull(),
+            "readCells": readCells, "readTokensPerSecond": readSpeed ?? NSNull(), "swaps": swaps, "inPlaceRewrites": inPlaceRewrites,
+            "stepInProgress": current != nil, "forced": forcedLeaving ?? NSNull(),
+        ]
+        if let p = lastPlan {
+            o["plan"] = ["due": p.due, "leaving": p.leaving, "build": p.build, "k": p.k ?? NSNull(), "threshold": p.threshold, "path": lastStepPath?.rawValue ?? NSNull()] as [String: Any]
+        }
+        if let s = lastSwap { o["lastSwap"] = ["way": s.way.rawValue, "ms": s.ms, "entries": s.entries, "positions": s.positions] as [String: Any] }
+        return o
+    }
+}
+
+/// The fit check of mechanism 3's second context (4.4): its memory is counted against what the app may use.
+enum SecondContextFit {
+    /// The second context fits when what the app holds now plus what the context adds stays within the launch limit less the headroom
+    /// of `ContextSizing`.
+    static func fits(extraBytes: UInt64, footprint: UInt64, limit: UInt64 = MemoryBudget.launchLimit) -> Bool {
+        let budget = limit > ContextSizing.headroomBytes ? limit - ContextSizing.headroomBytes : 0
+        return footprint + extraBytes <= budget
+    }
+
+    /// Bytes a context of `cells` adds on these weights: its KV cache, the logit reserve and the recurrent state (no weights, no tokenizer).
+    static func bytes(geometry: ModelGeometry?, params: ContextInitParams, cells: Int) -> UInt64 {
+        var p = params; p.nCtx = cells; p.nSeqMax = 1; p.kvUnified = false
+        let e = MemoryEstimator.estimate(geometry: geometry, weightsBytes: 0, params: p)
+        return e.kvBytes + e.computeBytes + e.recurrentBytes
+    }
+}
+
+// MARK: - The provider's side of the jobs
+
+extension LocalLlamaProvider: BackgroundEngine {
+    /// The tokens of each message in the conversation as the window sees them, and the groups the arithmetic works on: an exchange is
+    /// a user message and everything up to the next one.
+    private struct Window {
+        var start: Int
+        var starts: [Int]            // message index where each exchange of the window starts
+        var exchangeTokens: [Int]
+        var history: Int
+        var conversation: [ChatMessage]
+    }
+
+    /// The window as the next turn would hold it now: the start the last turn used (the hint), the exchanges after it, their tokens.
+    /// The live conversation as a turn would send it: older images collapsed to text. nil with an image and no projector (a turn would
+    /// load it; nothing is read ahead for that).
+    private func liveConversation() -> [ChatMessage]? {
+        guard let conversation = background.messages?() else { return nil }
+        guard conversation.contains(where: { !$0.images.isEmpty }) else { return conversation }
+        return isVisionLoaded ? ImageHistory.collapseOlder(conversation) : nil
+    }
+
+    func configureJobs(_ ctx: LlamaContext) {
+        if background.calibration?.systemTrimAccepted == false { ctx.trim.refuse() }   // C01 found the trim refused: the system and rolling checkpoints, as the hybrid models have them
+    }
+
+    private func currentWindow(_ ctx: LlamaContext) async -> Window? {
+        guard let conversation = liveConversation(), conversation.count >= 2, conversation.last?.role == .assistant else { return nil }
+        let costs = await ctx.imageCosts(conversation.flatMap(\.images))
+        let counts = await ContextBudget.messageTokens(conversation, tokenizer: tokenizerID, imageTokens: { m in m.images.reduce(0) { $0 + (costs[$1.id] ?? 258) } },
+                                                       count: { await ctx.tokenCount($0) })
+        var start = 0
+        if historyStart > 0, historyStart < conversation.count, historyAnchor == "\(conversation[historyStart].role)|\(conversation[historyStart].content)" { start = historyStart }
+        let users = conversation.indices.filter { $0 >= start && conversation[$0].role == .user }
+        guard !users.isEmpty else { return nil }
+        var tokens: [Int] = []
+        for (i, s) in users.enumerated() {
+            let end = i + 1 < users.count ? users[i + 1] : conversation.count
+            tokens.append(counts[s..<end].reduce(0, +))
+        }
+        return Window(start: start, starts: users, exchangeTokens: tokens, history: tokens.reduce(0, +), conversation: conversation)
+    }
+
+    /// The step that is due, or the one in progress; nil when none (4.4: the arithmetic over the measured quantities).
+    func buildStep() async -> BuildStep? {
+        guard let ctx = llamaContext, background.mechanism != nil, !isInactive, !isBackgrounded, !isGenerating, prefixReuseEnabled else { return nil }
+        if var cur = background.current {
+            // In progress: the window start stays where the step put it. Its message may have moved (older rows restored in front).
+            if let conversation = liveConversation(), let anchor = cur.anchor {
+                if conversation.indices.contains(cur.keepFrom), "\(conversation[cur.keepFrom].role)|\(conversation[cur.keepFrom].content)" == anchor { return cur }
+                guard let i = conversation.firstIndex(where: { "\($0.role)|\($0.content)" == anchor }) else { background.resetBuild(); return nil }
+                cur.keepFrom = i
+                background.current = cur
+                return cur
+            }
+            return cur
+        }
+        guard let w = await currentWindow(ctx), let mech = background.mechanism else { return nil }
+        let snap = await budgetSnapshot()
+        guard snap.measured else { return nil }
+        let b = snap.budget
+        let fixed = b.system + b.rules + b.tools + b.template + b.memory
+        let free = b.historyRoom - w.history
+        let count = w.exchangeTokens.count
+        let e = Double(w.history) / Double(count)
+        func keep(_ leaving: Int) -> (Int, String?) {
+            let i = w.starts[min(max(0, leaving), count - 1)]
+            return (i, "\(w.conversation[i].role)|\(w.conversation[i].content)")
+        }
+        // The harness asked for a step now (`side_build`): the exchanges that leave are the ones it named.
+        if let forced = background.forcedLeaving {
+            let leaving = min(max(1, forced), max(1, count - 1))
+            guard count >= 2 else { return nil }
+            let kept = fixed + w.exchangeTokens[leaving...].reduce(0, +)
+            if mech == .secondContext { background.secondCells = kept + Int(e.rounded(.up)) }   // the build and one exchange landing
+            let (i, anchor) = keep(leaving)
+            let step = BuildStep(path: StepPath(mech), plan: CompactionStep.Plan(due: true, leaving: leaving, build: mech == .inPlace ? 0 : kept, k: nil, threshold: 0),
+                                 keepFrom: i, anchor: anchor, forced: true)
+            background.current = step
+            return step
+        }
+        guard let v = background.readSpeed, let breakSeconds = background.breakSeconds(), breakSeconds > 0 else { return nil }
+        let m = StepMeasurements(exchange: e, readSpeed: v, breakSeconds: breakSeconds)
+        var path = StepPath(mech)
+        var plan = CompactionStep.plan(path: path, free: free, fixed: fixed, exchanges: w.exchangeTokens, notes: [], m)
+        if path == .secondContext {
+            // The second context's memory is counted at the measured build size; refused: the shared-cell bound is the safe side.
+            let cells = plan.build + (plan.k ?? 0) * Int(e.rounded(.up))
+            background.secondCells = cells
+            let fits = SecondContextFit.fits(extraBytes: SecondContextFit.bytes(geometry: loadedGeometry, params: loadedParams, cells: cells), footprint: MemoryBudget.footprint())
+            background.secondRefused = !fits
+            if !fits {
+                path = .sharedCells
+                plan = CompactionStep.plan(path: .sharedCells, free: free, fixed: fixed, exchanges: w.exchangeTokens, notes: [], m)
+            }
+        }
+        background.notePlan(plan, path: path)
+        guard plan.due, plan.leaving > 0 || path == .inPlace else { return nil }
+        let (i, anchor) = keep(plan.leaving)
+        let step = BuildStep(path: StepPath(mech), plan: plan, keepFrom: i, anchor: anchor)
+        background.current = step
+        logger.info("[bg] step due path=\(path.rawValue) leaving=\(plan.leaving) build=\(plan.build) k=\(plan.k.map(String.init) ?? "-") free=\(free) threshold=\(Int(plan.threshold)) e=\(Int(e)) v=\(Int(v)) b=\(String(format: "%.1f", breakSeconds))")
+        return step
+    }
+
+    // MARK: Targets
+
+    /// The prompt the next turn starts with, up to the user's text, for the conversation as it is now (4.4): the next prompt rendered with
+    /// two different user texts by the render a real turn uses; the boundary of the two is what a prewarm or a build reads.
+    private func boundaryTarget(hint explicit: Int?) async -> (target: JobTarget, windowStart: Int)? {
+        guard let ctx = llamaContext, let source = background.messages, !isInactive, !isBackgrounded, prefixReuseEnabled else { return nil }
+        _ = source
+        guard var conversation = liveConversation(), conversation.contains(where: { $0.role == .user }), conversation.last?.role == .assistant else { return nil }
+        let template = self.template, thinking = self.thinking
+        conversation.append(ChatMessage(role: .user, content: PrewarmBoundary.userTextA))
+        let renderTools = promptTools.map(\.forLocal)
+        let hasToolHistory = conversation.contains { $0.role == .tool || !$0.toolCalls.isEmpty || $0.toolCallText != nil }
+        let format: (any ToolFormat)? = (!renderTools.isEmpty || hasToolHistory) ? toolFormat() : nil
+        let tooling: ToolPrompt? = format.map { ToolPrompt(format: $0, tools: renderTools) }
+        let costs = await ctx.imageCosts(conversation.flatMap(\.images))
+        func imageTokens(_ m: ChatMessage) -> Int { m.images.reduce(0) { $0 + (costs[$1.id] ?? 258) } }
+        let counts = await ContextBudget.messageTokens(conversation, tokenizer: tokenizerID, imageTokens: imageTokens, count: { await ctx.tokenCount($0) })
+        var hint = 0
+        if let explicit { hint = explicit }
+        else if historyStart > 0, historyStart < conversation.count, historyAnchor == "\(conversation[historyStart].role)|\(conversation[historyStart].content)" { hint = historyStart }
+        let params = sampling
+        let built = await Self.assemble(
+            conversation: conversation, counts: counts, hint: hint, historyWindow: historyWindow, persona: persona, protectedSuffix: protectedSuffix,
+            renderTools: renderTools, tooling: tooling, template: template, thinking: thinking, onWindow: { _, _ in },
+            reserve: {
+                let toolTokens = renderTools.isEmpty ? 0 : await ctx.tokenCount(ToolFormats.toolsJSON(renderTools).joined(separator: "\n")) + 160
+                return params.maxTokens + (thinking == .on ? params.thinkBudget : 0) + toolTokens
+            },
+            imageTokens: { costs[$0.id] ?? 258 },
+            fit: { await ctx.fitPrompt($0, maxTokens: $1) })
+        guard built.rendered.last?.role == .user else { return nil }
+        var other = built.rendered
+        other[other.count - 1].content = PrewarmBoundary.userTextB
+        let promptB = template.render(other, addGenerationPrompt: true, thinking: thinking, tooling: tooling)
+        let prefix = PrewarmBoundary.commonPrefix(built.prompt, promptB)
+        guard !prefix.isEmpty else { return nil }
+        let hints = ctx.trimsInPlace ? PrefixHints() : Self.prefixHints(template: template, rendered: built.rendered, thinking: thinking, tooling: tooling)
+        let target = JobTarget(renderA: built.prompt, renderB: promptB, prefixText: prefix, addSpecial: template.addSpecial(forRendered: built.prompt),
+                               images: built.rendered.flatMap(\.images), hints: hints)
+        return (target, built.windowStart)
+    }
+
+    func prewarmTarget() async -> JobTarget? { await boundaryTarget(hint: nil)?.target }
+
+    func buildTarget(_ step: BuildStep) async -> JobTarget? { await boundaryTarget(hint: step.keepFrom)?.target }
+
+    // MARK: Running
+
+    func attach(stop: IdleStop) {
+        guard let ctx = llamaContext else { return }
+        ctx.jobStop.clear()
+        stop.onRequest { ctx.jobStop.set() }
+    }
+
+    func advance(_ lane: JobLane, _ target: JobTarget) async throws -> JobProgress {
+        guard let ctx = llamaContext, !isInactive else { throw JobError.noLane }
+        if lane == .build, background.mechanism == .secondContext {
+            let want = background.secondCells
+            guard SecondContextFit.fits(extraBytes: SecondContextFit.bytes(geometry: loadedGeometry, params: loadedParams, cells: want), footprint: MemoryBudget.footprint()) else {
+                var p = JobProgress(); p.noRoom = true; return p
+            }
+            _ = try await ctx.jobEnsureSecondContext(cells: want)
+        }
+        let p = try await ctx.jobAdvance(lane, target: target, maxChunks: 1)
+        background.noteRead(cells: p.cellsRead, ms: p.ms)
+        if llamaContext === ctx { MemoryBudget.llmCheckpointBytes = UInt64(await ctx.checkpointBytes) }
+        return p
+    }
+
+    func swapBuild(_ step: BuildStep, _ target: JobTarget) async throws -> JobSwapReport? {
+        guard let ctx = llamaContext, let report = try await ctx.jobSwap(target: target) else { return nil }
+        // The next turn's window starts where the build's does, so its prompt is the swapped one plus the new message.
+        historyStart = step.keepFrom
+        historyAnchor = step.anchor
+        background.noteSwap(report)
+        if llamaContext === ctx { MemoryBudget.llmCheckpointBytes = UInt64(await ctx.checkpointBytes) }
+        logger.info("[bg] swapped way=\(report.way.rawValue) ms=\(String(format: "%.1f", report.ms)) entries=\(report.entries) window_start=\(step.keepFrom)")
+        return report
+    }
+
+    func rewriteInPlace(_ step: BuildStep, _ target: JobTarget) async throws -> Bool {
+        guard let ctx = llamaContext, try await ctx.jobRewriteInPlace(target: target) != nil else { return false }
+        historyStart = step.keepFrom
+        historyAnchor = step.anchor
+        background.noteInPlace()
+        logger.info("[bg] rewritten in place window_start=\(step.keepFrom)")
+        return true
+    }
+
+    func discardBuild() async {
+        background.resetBuild()
+        await llamaContext?.discardJobs()
+    }
+
+    /// The model, persona, context or conversation changed: the build is dropped (4.5).
+    func dropBackgroundState() {
+        background.resetBuild()
+        if let ctx = llamaContext { trackContextWork(Task { await ctx.discardJobs() }) }
+    }
+}

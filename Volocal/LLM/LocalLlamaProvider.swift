@@ -16,13 +16,13 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     @Published var error: String?
     @Published var tokensPerSecond: Double = 0
 
-    private var llamaContext: LlamaContext?
+    private(set) var llamaContext: LlamaContext?
     private var generationTask: Task<Void, Never>?
     /// Monotonic id of the newest `generate` call. Everything a task publishes is gated on it, so a
     /// superseded task can never touch `response`/`isGenerating` or yield into the new stream.
     private var turnSeq: UInt64 = 0
     private var activeSeq: UInt64 = 0
-    private var isBackgrounded = false
+    private(set) var isBackgrounded = false
     /// True between willResignActive and didBecomeActive: no turn may start (or keep prefilling) then.
     private(set) var isInactive = false
     private var observers: [NSObjectProtocol] = []
@@ -109,13 +109,19 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// Facts about the last context creation (n_ubatch, threads, KV types, retry, measured resident MB).
     var loadReport: ContextLoadReport? { llamaContext?.loadReport }
 
+    /// Background work (context plan 4.4): what C01 proved for the loaded model, the measured prefill speed, the step in progress.
+    let background = BackgroundWork()
+    /// The geometry and the context parameters of the loaded model: the fit check of a second context needs them.
+    private(set) var loadedGeometry: ModelGeometry?
+    private(set) var loadedParams = ContextInitParams()
+
     /// Voice-mode history cap (R3-7): last `maxTurns` turns or `maxTokens` tokens, whichever is smaller.
     var historyWindow = HistoryWindow.Config()
     /// Start index the previous turn used (hysteresis: keeps the token prefix stable between cuts).
-    private var historyStart = 0
+    var historyStart = 0
     /// Content anchor of the message at `historyStart`: the hint is only honoured when that message is still at
     /// that index (a reset chat or a front-trimmed history makes it stale, then the window restarts at 0).
-    private var historyAnchor: String?
+    var historyAnchor: String?
     /// Tail of the serialized load chain: a load starts only after every earlier load has finished.
     private var loadTail: Task<Void, Never>?
     /// Prefix reuse (A07). `false` forces a full re-prefill every turn (parity runs, harness `prefix_mode`).
@@ -251,7 +257,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// Work queued on the resident context from synchronous code (projector free, checkpoint drop). Each task holds the context, so
     /// a swap waits for them: the old context is then really gone before the new one is created, never alive beside it.
     private var contextWork: [Task<Void, Never>] = []
-    private func trackContextWork(_ t: Task<Void, Never>) { contextWork.append(t) }
+    func trackContextWork(_ t: Task<Void, Never>) { contextWork.append(t) }
 
     /// Waits for that queued work, so nothing keeps the old context alive into the next load.
     private func drainContextWork() async {
@@ -345,6 +351,11 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         else if let v = visionPath, let n = (try? FileManager.default.attributesOfItem(atPath: v)[.size] as? NSNumber)?.uint64Value {
             base.reserveBytes = n + MemoryEstimator.visionEncoderBufferBytes
         }
+        // What C01 proved for this model: with a second sequence in the unified buffer (mechanism 2) the context holds two sequences in one
+        // buffer, so `n_ctx` stays the total the conversation may use (4.4).
+        let calibrated = ContextCalibration.bundled.model(forFile: (path as NSString).lastPathComponent)
+        if calibrated?.buildMechanism == .sharedCells { base.params.nSeqMax = 2; base.params.kvUnified = true }
+        base.buildMechanism = calibrated?.buildMechanism; base.swapWay = calibrated?.swapWayProven ?? .seqCopy
         // Automatic context size: decided here with the same plan the settings and the memory gate use, then never changed.
         if base.params.nCtx <= 0 {
             base.params.nCtx = ModelFit.contextPlan(ModelResolver.resolve(path), params: base.params.normalized(), residentLLMBytes: 0).automatic
@@ -364,6 +375,10 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             throw CancellationError()
         }
         llamaContext = created
+        background.configure(calibrated)
+        configureJobs(created)
+        loadedParams = opts.params
+        loadedParams.nCtx = created.contextSize
         // A rebuild or a reload after the background parks loads exactly the context size decided now.
         var resolved = opts; resolved.params.nCtx = created.contextSize
         var requested = options; requested.params.nCtx = created.contextSize
@@ -393,6 +408,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         p.nCtx = r.nCtx; p.nBatch = r.nBatch; p.nUBatch = r.nUBatch
         p.cacheTypeK = r.cacheTypeK; p.cacheTypeV = r.cacheTypeV; p.flashAttn = r.flashAttn
         let geo = await Task.detached { ModelGeometry.read(path: path) }.value
+        loadedGeometry = geo
         let est = MemoryEstimator.estimate(geometry: geo, weightsBytes: context.modelSizeBytes, params: p,
                                            anchorMB: ModelResolver.entry(for: (path as NSString).lastPathComponent)?.measuredLoadMB,
                                            metalCold: metalCold)
@@ -446,7 +462,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     }
 
     /// New conversation: the history-window hint belongs to the old one.
-    func resetConversationState() { historyStart = 0; historyAnchor = nil; conversationStart = Date(); toolFormatCache = nil }
+    func resetConversationState() { historyStart = 0; historyAnchor = nil; conversationStart = Date(); toolFormatCache = nil; dropBackgroundState() }
 
     func unloadModel() {
         NotificationCenter.default.post(name: .conversationSetupChanged, object: nil)
@@ -631,6 +647,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         guard let ctx = llamaContext else { return }
         let wasGenerating = isGenerating
         let t0 = CFAbsoluteTimeGetCurrent()
+        ctx.jobStop.set()   // a background job stops with the app (4.4)
         // Sticky abort: a turn still between `fitPrompt` and `completionInit` cannot re-arm it away.
         ctx.cancelState.suspend()
         generationTask?.cancel()
@@ -660,6 +677,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 let created = try await Task.detached { try LlamaContext.create(path: path, options: opts) }.value
                 created.cancelState.resume()
                 self.llamaContext = created
+                self.configureJobs(created)
                 self.prefixTurns = []
                 self.rebuildCount += 1
                 if self.visionPath != nil { await self.ensureVision() }
@@ -846,6 +864,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     var supportsHedge: Bool { llamaContext?.supportsPrefixReuse == true && prefixReuseEnabled && !isInactive && !isBackgrounded }
 
     private func startStream(messages: [ChatMessage], params: SamplingParams, tools: [ToolSpec], prefix: String?, prefillOnly: Bool, decideOnly: Bool = false) -> AsyncThrowingStream<LLMEvent, Error> {
+        llamaContext?.jobStop.set()   // a turn (or a hedge prefill) never runs beside a background job (4.4)
         turnSeq += 1
         let seq = turnSeq
         let previous = generationTask
@@ -1033,7 +1052,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let addSpecial = template.addSpecial(forRendered: prompt)
         lastPrompt = prompt
         if !prefillOnly { lastBudgetCapture?.prompt = prompt }
-        let hints = ctx.supportsPrefixReuse || !prefixReuseEnabled ? PrefixHints() : Self.prefixHints(template: template, rendered: rendered, thinking: thinking, tooling: tooling)
+        let hints = ctx.trimsInPlace || !prefixReuseEnabled ? PrefixHints() : Self.prefixHints(template: template, rendered: rendered, thinking: thinking, tooling: tooling)
         if fit.droppedTurns > 0 || fit.personaTruncated || fit.newestTurnTruncated || fit.suffixTruncated {
             logger.warning("[llm.prefill] truncated dropped_turns=\(fit.droppedTurns) persona_truncated=\(fit.personaTruncated) newest_truncated=\(fit.newestTurnTruncated) suffix_truncated=\(fit.suffixTruncated) tokens=\(fit.tokens) n_ctx=\(ctx.contextSize)")
         }
@@ -1065,6 +1084,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                                           banOpener: (tools.isEmpty && !renderTools.isEmpty) ? format?.callOpener : nil)
             }
             var stats = try await prefill(mergedStub)
+            if !stats.cancelled { background.noteRead(cells: stats.tokens - stats.reused, ms: stats.ms) }   // `v` of the step arithmetic: measured from the first read
             if !prefillOnly { lastPrefix = stats }   // a pre-decode step is not the turn the harness reports on
             turnPrefix = stats
             if prefillOnly, !stats.cancelled {

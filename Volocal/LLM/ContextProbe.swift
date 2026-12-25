@@ -420,8 +420,7 @@ enum BuildTrigger {
 
     /// `k = ⌈B / (v·b − e)⌉`; nil when the breaks give less reading than the conversation adds (`v·b ≤ e`).
     static func k(build: Int, exchange e: Int, readPerBreak vb: Double) -> Int? {
-        guard vb > Double(e), e > 0 else { return nil }
-        return max(1, Int((Double(build) / (vb - Double(e))).rounded(.up)))
+        CompactionStep.k(build: build, exchange: Double(e), readPerBreak: vb)
     }
 
     /// Walks the window one exchange at a time and returns the first depth at which the step is due. `window` is `H` of 4.1 with
@@ -510,4 +509,30 @@ struct ContextCalibration: Codable, Equatable, Sendable {
         e.outputFormatting = [.prettyPrinted, .sortedKeys]
         return try e.encode(self)
     }
+}
+
+// MARK: - Calibration, read at load (C02)
+
+extension ContextCalibration {
+    /// The bundled file, read once. A missing or malformed file reads as empty: no model has a proven mechanism then, and nothing is built.
+    static let bundled: ContextCalibration = {
+        final class Token {}
+        guard let url = Bundle(for: Token.self).url(forResource: "context-calibration", withExtension: "json"),
+              let data = try? Data(contentsOf: url), let c = try? decode(data) else { return ContextCalibration() }
+        return c
+    }()
+
+    /// The catalog key of C01's scripts for a model file (`<model>-<quant>`, lower case); nil for a file the catalog does not know.
+    static func key(forFile file: String) -> String? {
+        ModelCatalog.bundled.entry(filename: file).map { "\($0.model)-\($0.quant)".lowercased() }
+    }
+
+    func model(forFile file: String) -> Model? { Self.key(forFile: file).flatMap { models[$0] } }
+}
+
+extension ContextCalibration.Model {
+    /// What C01 proved: the mechanism that gives a build its cells and how the build moves to sequence 0. nil mechanism: nothing proven
+    /// for this model, so no build is made (the prewarm needs no mechanism).
+    var buildMechanism: BuildMechanism? { mechanism.flatMap(BuildMechanism.init(rawValue:)) }
+    var swapWayProven: SwapWay { swapWay.flatMap(SwapWay.init(rawValue:)) ?? .seqCopy }
 }
