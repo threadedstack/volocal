@@ -45,7 +45,7 @@ Words used below:
 - Not `final`: the model speaks after reading the result.
 - No per-tool timeout. The only time limit is the web timeout inside the tool.
 - `maxResultChars = Int.max`. The default (1500) would append "... (truncated)" and break the JSON. The tool bounds its own output: at most 3 results of one passage each.
-- Registered in `VoicePipeline` next to `lookTool` (`Volocal/Pipeline/VoicePipeline.swift:150`). Nothing in this feature depends on the LLM mode: the tool, the web search, the packs and the Knowledge tab all run on the phone and are the same in local and in remote mode. The mode only decides which model reads the result, through the existing tool loop. Registration is the last step (item K05), because it puts a tool block into prompts that have none today (section 12, item 1).
+- Registered in `VoicePipeline` next to `lookTool` (`Volocal/Pipeline/VoicePipeline.swift:150`). It runs through the existing tool loop. Registration is the last step (item K05), because it puts a tool block into prompts that have none today (section 12).
 
 ### What it returns
 
@@ -461,7 +461,7 @@ The harness command `knowledge_run` and the stand-in server `brave-stub.py` are 
 
 - **Files:** `Volocal/Pipeline/VoicePipeline.swift` (M: register the tool), `validation/k05.sh` (N), `docs/ai/initial-spec.md`, `docs/ai/plan.md`, `docs/ai/gaps.md` (M: record the feature, as the project rules require for every decision).
 - **iPhone check:** the same fact question online returns `web` (live Brave) and with the network cut returns `offline`, or an empty list when no installed pack covers it. The network is cut with the app's existing offline switch (`OfflineGuard`), which the project's offline proof uses. Airplane Mode itself is not part of the scripted check, because a script cannot switch it. Then one spoken fact question on the local path and one on the remote path: the model calls the tool, the result reaches it, the reply says what the result says.
-- **Deps:** K01, K02, K04, and the decision on section 12, item 1.
+- **Deps:** K01, K02, K04, and the decision on section 12.
 
 ### Definition of done, mapped
 
@@ -471,7 +471,7 @@ The harness command `knowledge_run` and the stand-in server `brave-stub.py` are 
 | 2 | Online returns `web`; offline returns `offline` or an empty list | K05 |
 | 3 | Installing a pack makes its facts searchable; removing takes them away | K04 tests and iPhone check |
 | 4 | Settings: install the packs, filter the list of packs | K04 |
-| 5 | Existing tests pass; only approved files are touched | `scripts/test-changed.sh`, the list in section 10, and section 12, item 1 |
+| 5 | Existing tests pass; only approved files are touched | `scripts/test-changed.sh`, the list in section 10, and section 12 |
 
 ---
 
@@ -509,7 +509,7 @@ The harness command `knowledge_run` and the stand-in server `brave-stub.py` are 
 
 **Outside the repo:** the public repo `threadedstack/volocal-knowledge`.
 
-**Not on the list, waiting for a yes or no** (section 12, item 1): `validation/c03-budget.sh` and its baseline `validation/c03-prompt-baseline.json`.
+**Not on the list, waiting for a yes or no** (section 12): `validation/c03-budget.sh` and its baseline `validation/c03-prompt-baseline.json`.
 
 ---
 
@@ -543,14 +543,12 @@ Of these sqlite-vec is the strongest candidate, and its exact search is the scan
 
 ---
 
-## 12. Outside the scope: found, reported, not fixed
+## 12. An existing check that registration changes
 
-1. **One check relies on a turn with no tool on offer.** Today the only tool is `look`. It is offered when all of these hold (`Volocal/Vision/VisionCoordinator.swift:85-89`): the camera mode is "on request", which is the default (`Volocal/App/SettingsStore.swift:118`); nothing blocks vision (`currentGate.blocker`); and the app is set to remote only, or the local model has its vision file (that dependence on the LLM mode is item 4 below). Otherwise (camera off or continuous, vision blocked, a local model without a vision file) no tool is offered and the prompt has no tool block. `knowledge_search` is offered always, so those prompts gain a tool block, and the mood instruction takes its "call it first" opening with it (`Volocal/Persona/PromptComposer.swift:22-31`). Found by reading, not by running:
-   - `validation/c03-budget.sh:120-142` switches the camera off to get a turn without a tool and asserts `"<tools>" not in prompt`; `:57-68` and `:160-168` hash that prompt and compare it with `validation/c03-prompt-baseline.json`. With `knowledge_search` registered the phone has no such turn. This check needs new expected values. That is a change to another item's check, so K05 (registration) waits for a yes on it.
-   - `validation/v04.sh:164-178` runs a whole spoken turn, which will have two tools on offer where it has one. What it expects does not change; whether it still passes is known when it runs.
-   - Not affected: the unit tests (in the test host the tool is off unless a test turns it on, section 2), and the checks that name their tools to the harness commands `tool_pass` and `tool_decide` (`Volocal/Debug/HarnessCommandsTools.swift:69-72`).
+Today some turns have no tool on offer, and their prompt has no tool block. `knowledge_search` is always offered, so every prompt gains a tool block, and the mood instruction takes its "call it first" opening with it (`Volocal/Persona/PromptComposer.swift:22-31`). Found by reading, not by running:
 
-   K00 to K04 do not touch any prompt and are not held up.
-2. **`look` ends the turn** (`Volocal/Tools/LookTool.swift`, `final = true`; `Volocal/Tools/ToolLoop.swift`, `Rounds.record`). The trained pattern "look, then knowledge_search" cannot happen while that holds.
-3. **Two things were set with `look` as the only tool.** With `look` among the tools the mood instruction opens "If the user wants you to look at something, read text aloud, describe or identify something, call the look tool first, with no mood tag. Otherwise begin every reply with" (`Volocal/Persona/PromptComposer.swift:28-30`), which names no other tool. And the call-or-reply threshold (`Volocal/Tools/NativeToolCalling.swift:33`, `calibratedThreshold = 0.35`) was fitted with only `look` on offer. The wording and the number are not changed by this plan. Whether fact questions reach `knowledge_search` with both tools on offer shows in K05; if they do not, that is a report, not a fix.
-4. **`look` depends on the LLM mode.** In remote-only mode `look` is offered with no local vision file, because the pictures go to the server (`Volocal/Vision/VisionCoordinator.swift:33-35, 88`, and `:140`, which loads no local vision file in that mode). In local mode it needs the local model's vision file: with a text-only local model, or while that file is missing, downloading or failed, `look` is not offered (`:40-50`). The vision file does download with a model by default (`Volocal/Models/ModelDownloader.swift:131, 154`). This is the camera work's code, not this plan's; reported because every feature has to exist in local mode.
+- `validation/c03-budget.sh:120-142` sets up a turn without a tool and asserts `"<tools>" not in prompt`; `:57-68` and `:160-168` hash that prompt and compare it with `validation/c03-prompt-baseline.json`. With `knowledge_search` registered the phone has no such turn. This check needs new expected values. That is a change to another item's check, so K05 (registration) waits for a yes on it.
+- `validation/v04.sh:164-178` runs a whole spoken turn, which will have two tools on offer where it has one. What it expects does not change; whether it still passes is known when it runs.
+- Not affected: the unit tests (in the test host the tool is off unless a test turns it on, section 2), and the checks that name their tools to the harness commands `tool_pass` and `tool_decide` (`Volocal/Debug/HarnessCommandsTools.swift:69-72`).
+
+K00 to K04 do not touch any prompt and are not held up.
