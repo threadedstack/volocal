@@ -144,6 +144,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private var measured: [String: ReadMeasurements] = [:]
     var readMeasurements: ReadMeasurements { measured[loadedPath ?? ""] ?? ReadMeasurements() }
     private(set) var lastHistoryKept = 0
+    /// How many turns the fitter dropped after the window was chosen on the last prompt (0 when the window is what was sent).
+    private(set) var lastFitDropped = 0
     private(set) var prefixTurns: [[String: Any]] = []
     /// Last load: wall ms and phys_footprint after (MB).
     private(set) var lastLoadMs = 0.0
@@ -1076,34 +1078,53 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let prefixTokens = prefix == nil ? 0 : await ctx.tokenCount(prefix ?? "")
         let replyReserve = ContextBudget.replyReserve(params, thinking: thinking)
         let room = max(0, ctx.contextSize - sysTokens - toolTokens - replyReserve - prefixTokens - lastTemplateTokens)
-        let built = await Self.assemble(
-            conversation: conversation, counts: counts, hint: hint, room: room, persona: personaText, rules: rulesList, protectedSuffix: protectedSuffix,
-            renderTools: renderTools, tooling: tooling, template: template, thinking: thinking,
-            onWindow: { windowStart, kept in
-                // A pre-decode (prefillOnly) leaves the window state alone: the turn that follows computes it itself.
-                if !prefillOnly {
-                    historyStart = windowStart
-                    historyAnchor = windowStart < conversation.count ? "\(conversation[windowStart].role)|\(conversation[windowStart].content)" : nil
-                    retainedID = conversation[windowStart].sourceID
-                }
-                lastHistoryKept = kept
-                if windowStart > 0 {
-                    logger.info("[llm.history] window start=\(windowStart) kept=\(kept) of=\(conversation.count) room=\(room)")
-                }
-            },
-            reserve: { replyReserve + prefixTokens + toolTokens },
-            imageTokens: { imageCosts[$0.id] ?? LlamaContext.imageFallbackTokens },
-            fit: { await ctx.fitPrompt($0, reserve: $1) },
-            limit: ctx.contextSize - replyReserve,
-            promptTokens: { await ctx.promptTokenCount($0, addSpecial: template.addSpecial(forRendered: $0)) },
-            finalPrompt: { rendered in
-                if let prefix {
-                    return template.render(rendered + [ChatMessage(role: .assistant, content: prefix)],
-                                           addGenerationPrompt: true, thinking: thinking, continueFinalAssistant: true, tooling: tooling)
-                }
-                guard self.moodPrefillActive, tools.isEmpty, thinking == .off else { return nil }
-                return Self.stubbedPrompt(rendered: rendered, stub: Self.moodPrefillStub, template: template, thinking: thinking, tooling: tooling)
-            })
+        func buildPrompt(room: Int) async -> Assembled {
+            await Self.assemble(
+                conversation: conversation, counts: counts, hint: hint, room: room, persona: personaText, rules: rulesList, protectedSuffix: protectedSuffix,
+                renderTools: renderTools, tooling: tooling, template: template, thinking: thinking,
+                onWindow: { windowStart, kept in
+                    // A pre-decode (prefillOnly) leaves the window state alone: the turn that follows computes it itself.
+                    if !prefillOnly {
+                        historyStart = windowStart
+                        historyAnchor = windowStart < conversation.count ? "\(conversation[windowStart].role)|\(conversation[windowStart].content)" : nil
+                        retainedID = conversation[windowStart].sourceID
+                    }
+                    lastHistoryKept = kept
+                    if windowStart > 0 {
+                        logger.info("[llm.history] window start=\(windowStart) kept=\(kept) of=\(conversation.count) room=\(room)")
+                    }
+                },
+                reserve: { replyReserve + prefixTokens + toolTokens },
+                imageTokens: { imageCosts[$0.id] ?? LlamaContext.imageFallbackTokens },
+                fit: { await ctx.fitPrompt($0, reserve: $1) },
+                limit: ctx.contextSize - replyReserve,
+                promptTokens: { await ctx.promptTokenCount($0, addSpecial: template.addSpecial(forRendered: $0)) },
+                finalPrompt: { rendered in
+                    if let prefix {
+                        return template.render(rendered + [ChatMessage(role: .assistant, content: prefix)],
+                                               addGenerationPrompt: true, thinking: thinking, continueFinalAssistant: true, tooling: tooling)
+                    }
+                    guard self.moodPrefillActive, tools.isEmpty, thinking == .off else { return nil }
+                    return Self.stubbedPrompt(rendered: rendered, stub: Self.moodPrefillStub, template: template, thinking: thinking, tooling: tooling)
+                })
+        }
+        var built = await buildPrompt(room: room)
+        // The first prompt of a conversation has no template tokens measured yet (or the previous prompt had fewer messages): while the fitter
+        // has to drop turns the window kept, the window is chosen again with the template tokens this prompt measured, until the window is what
+        // is sent. It terminates: each pass has a smaller room than the one before (it stops when the room no longer shrinks, which is the case
+        // of a newest turn that alone does not fit).
+        var usedRoom = room
+        while built.fit.droppedTurns > 0 {
+            var extraTokens = 0
+            for t in built.fit.turns where !t.sizeExtra.isEmpty { extraTokens += await ctx.tokenCount(t.sizeExtra) }
+            let keptSum = built.fit.turns.map { built.windowStart + $0.source }.filter { counts.indices.contains($0) }.reduce(0) { $0 + counts[$1] }
+            lastTemplateTokens = max(0, built.tokens - sysTokens - toolTokens - keptSum - extraTokens)
+            let next = max(0, ctx.contextSize - sysTokens - toolTokens - replyReserve - prefixTokens - lastTemplateTokens)
+            guard next < usedRoom else { break }
+            usedRoom = next
+            built = await buildPrompt(room: next)
+        }
+        lastFitDropped = built.fit.droppedTurns
         let windowStart = built.windowStart, chat = built.chat, fit = built.fit, rendered = built.rendered
         let promptImages = rendered.flatMap(\.images)
         if !prefillOnly {

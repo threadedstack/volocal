@@ -92,8 +92,6 @@ final class PromptUnchangedTests: XCTestCase {
         let params = SamplingParams.voiceDefault
         for c in cases {
             let conversation = c.messages.map(prepare)
-            let tooling = c.tools.isEmpty ? nil : ToolPrompt(format: format(for: c.template), tools: c.tools)
-            _ = tooling
             let r = await render(c, messages: c.messages, nCtx: c.nCtx, prepare: prepare)
             out["local/\(c.name)"] = "window=\(r.window) dropped=\(r.dropped)\n" + r.prompt
             let toolValues = c.tools.map(\.forLocal).map(\.openAIFunction)

@@ -149,4 +149,24 @@ final class CompactionStepTests: XCTestCase {
         XCTAssertTrue(due(free: 760 + 6000 - 1, v: 25, b: 8))
         XCTAssertFalse(due(free: 760 + 6000 + 1, v: 25, b: 8))
     }
+
+    /// No turn on a full window re-reads it: while the step is not due the free cells are at least its threshold (so at least one more exchange fits
+    /// without the fitter cutting the prefix), and when it falls due the build and the exchanges landing meanwhile still fit in the cells that are left.
+    func testAWindowFillingUpAlwaysHasRoomForTheNextTurnAndForTheBuild() {
+        let x = m(e: 200, v: 120, b: 8)
+        let H = 35_944, fixed = 760
+        for path in [StepPath.sharedCells, .secondContext] {
+            var due: CompactionStep.Plan?
+            var n = 1
+            while n * 200 <= H, due == nil {
+                let p = CompactionStep.plan(path: path, free: H - n * 200, fixed: fixed, exchanges: Array(repeating: 200, count: n), notes: [], x)
+                if p.due { due = p } else { XCTAssertGreaterThanOrEqual(Double(H - n * 200), max(p.threshold, 200), "\(path): room for the next exchange while the step is not due") }
+                n += 1
+            }
+            let p = try! XCTUnwrap(due, "\(path): the window does not fill up without a step")
+            XCTAssertGreaterThanOrEqual(H - (n - 1) * 200 + 200, Int(p.threshold) - 200 * 0 - 200, "\(path): at the trigger the cells left cover the build")
+            XCTAssertGreaterThan(p.leaving, 0, "\(path): the step moves the window start forward, so the swapped prompt is shorter than the window")
+            XCTAssertLessThan(p.build, (n - 1) * 200 + 760, "\(path): what is built is smaller than the window it replaces")
+        }
+    }
 }

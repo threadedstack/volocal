@@ -272,7 +272,7 @@ final class ContextBudgetTests: XCTestCase {
         XCTAssertNil(l.note(RemoteUsage(promptTokens: 500, completionTokens: 5), thinks: false).user)
     }
 
-    func testTheProviderKeepsTheUsageOfAStreamWithoutAskingForIt() async throws {
+    func testTheProviderAsksForTheUsageOfAStreamAndKeepsIt() async throws {
         let server = try LoopbackServer()
         try await server.start()
         defer { server.stop() }
@@ -284,7 +284,40 @@ final class ContextBudgetTests: XCTestCase {
         for try await _ in remote.streamResponse(messages: [ChatMessage(role: .user, content: "hi")], params: SamplingParams.voiceDefault) {}
         XCTAssertEqual(remote.lastStats.usage, RemoteUsage(promptTokens: 77, completionTokens: 9, reasoningTokens: 4))
         let body = String(decoding: remote.debugLastRequestBody ?? Data(), as: UTF8.self)
-        XCTAssertFalse(body.contains("stream_options"), "the request is not changed to get usage")
+        XCTAssertTrue(body.contains(#""stream_options":{"include_usage":true}"#), "the request asks the server for its token counts")
+        // The calibration of the remote cut reads that usage: its prompt tokens less what the request's parts counted to, per message.
+        let usage = try XCTUnwrap(remote.lastStats.usage?.promptTokens)
+        XCTAssertEqual(RemoteHistoryCut.perMessageTokens(usagePrompt: usage, counted: (tokens: 47, messages: 10)), 3)
+        XCTAssertEqual(RemoteHistoryCut.perMessageTokens(usagePrompt: 40, counted: (tokens: 47, messages: 10)), 0, "never negative")
+        XCTAssertNil(RemoteHistoryCut.perMessageTokens(usagePrompt: nil, counted: (tokens: 47, messages: 10)), "no usage: the loaded template's markers are used instead")
+        XCTAssertNil(RemoteHistoryCut.perMessageTokens(usagePrompt: 77, counted: nil))
+    }
+
+    func testAServerThatRejectsStreamOptionsIsAskedAgainWithoutThemAndRemembered() async throws {
+        let server = try LoopbackServer()
+        try await server.start()
+        defer { server.stop() }
+        server.stepsFor = { request in
+            if request.contains("stream_options") {
+                return [.send(LoopbackServer.head("400 Bad Request", type: "application/json") + #"{"error":{"message":"unknown field: stream_options"}}"#), .close]
+            }
+            return [.send(LoopbackServer.head()), .send(LoopbackServer.chunk("Hello there.", finish: "stop")), .send("data: [DONE]\n\n"), .close]
+        }
+        var cfg = RemoteServerConfig()
+        cfg.baseURL = server.base + "/v1"
+        let remote = RemoteOpenAIProvider(config: { cfg }, systemPrompt: { "sys" }, thinkingOff: { true })
+        var text = ""
+        for try await e in remote.streamResponse(messages: [ChatMessage(role: .user, content: "hi")], params: SamplingParams.voiceDefault) {
+            if case .token(let t) = e { text += t }
+        }
+        XCTAssertEqual(text, "Hello there.", "the reply still streams")
+        XCTAssertEqual(server.requests.count, 2, "once with the field, once without")
+        XCTAssertTrue(server.requests[0].contains("stream_options"))
+        XCTAssertFalse(server.requests[1].contains("stream_options"))
+        // The next request to this endpoint goes without the field at once.
+        for try await _ in remote.streamResponse(messages: [ChatMessage(role: .user, content: "again")], params: SamplingParams.voiceDefault) {}
+        XCTAssertEqual(server.requests.count, 3)
+        XCTAssertFalse(server.requests[2].contains("stream_options"), "remembered for the endpoint")
     }
 
     // MARK: The snapshot follows the settings

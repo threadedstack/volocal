@@ -300,15 +300,32 @@ extension LocalLlamaProvider: BackgroundEngine {
         let toolTokens = await renderedToolTokens(renderTools, system: sysText, ctx: ctx)
         let params = sampling
         let replyReserve = ContextBudget.replyReserve(params, thinking: thinking)
-        let room = max(0, ctx.contextSize - sysTokens - toolTokens - replyReserve - lastTemplateTokens)
-        let built = await Self.assemble(
-            conversation: conversation, counts: counts, hint: hint, room: room, persona: persona, rules: rulesList, protectedSuffix: protectedSuffix,
-            renderTools: renderTools, tooling: tooling, template: template, thinking: thinking, onWindow: { _, _ in },
-            reserve: { replyReserve + toolTokens },
-            imageTokens: { costs[$0.id] ?? LlamaContext.imageFallbackTokens },
-            fit: { await ctx.fitPrompt($0, reserve: $1) },
-            limit: ctx.contextSize - replyReserve,
-            promptTokens: { await ctx.promptTokenCount($0, addSpecial: template.addSpecial(forRendered: $0)) })
+        func buildPrompt(room: Int) async -> Assembled {
+            await Self.assemble(
+                conversation: conversation, counts: counts, hint: hint, room: room, persona: persona, rules: rulesList, protectedSuffix: protectedSuffix,
+                renderTools: renderTools, tooling: tooling, template: template, thinking: thinking, onWindow: { _, _ in },
+                reserve: { replyReserve + toolTokens },
+                imageTokens: { costs[$0.id] ?? LlamaContext.imageFallbackTokens },
+                fit: { await ctx.fitPrompt($0, reserve: $1) },
+                limit: ctx.contextSize - replyReserve,
+                promptTokens: { await ctx.promptTokenCount($0, addSpecial: template.addSpecial(forRendered: $0)) })
+        }
+        // As a turn does (`run`): while the fitter drops turns the window kept, the window is chosen again with the template tokens this
+        // prompt measured (kept local here: a job never writes turn state).
+        var templateTokens = lastTemplateTokens
+        let room = max(0, ctx.contextSize - sysTokens - toolTokens - replyReserve - templateTokens)
+        var built = await buildPrompt(room: room)
+        var usedRoom = room
+        while built.fit.droppedTurns > 0 {
+            var extraTokens = 0
+            for t in built.fit.turns where !t.sizeExtra.isEmpty { extraTokens += await ctx.tokenCount(t.sizeExtra) }
+            let keptSum = built.fit.turns.map { built.windowStart + $0.source }.filter { counts.indices.contains($0) }.reduce(0) { $0 + counts[$1] }
+            templateTokens = max(0, built.tokens - sysTokens - toolTokens - keptSum - extraTokens)
+            let next = max(0, ctx.contextSize - sysTokens - toolTokens - replyReserve - templateTokens)
+            guard next < usedRoom else { break }
+            usedRoom = next
+            built = await buildPrompt(room: next)
+        }
         guard built.rendered.last?.role == .user else { return nil }
         var other = built.rendered
         other[other.count - 1].content = PrewarmBoundary.userTextB

@@ -6,11 +6,10 @@
 # length equal the baseline produced by the same steps on main's build. Also: `budget_state` equals the arithmetic
 # H = n - sys - rul - tools - mem - rec - R - T at both sizes; every turn's rows carry meta.tokens and a turn tokenises no text the window
 # already holds; the Brain tab's line shows the terms; the remote window follows the user's value and then the local n.
-#   validation/c03-budget.sh baseline <main-checkout> <out.json>
-#       BUILDS AND INSTALLS MAIN'S CODE: <main-checkout> is a checkout of main (4dfb9eef or later without the C03 code), built and deployed
-#       with its own scripts/device.sh and derived data, driven only with harness commands that exist on main. Writes the prompt hashes to
-#       <out.json> (commit it as validation/c03-prompt-baseline.json). Run it from the lane; the lane's code is not installed.
-#   validation/c03-budget.sh [<baseline.json>]   the check, on the lane's build; defaults to validation/c03-prompt-baseline.json
+#   The baseline (validation/c03-prompt-baseline.json) is committed evidence made once by scripts/c03-baseline.sh from the pinned pre-C03
+#   commit 4dfb9eef (the last commit before C03 part 1, no ContextBudget.swift). This check only asserts it exists, that its `_commit` is that
+#   commit and an ancestor of main, and then compares the lane's prompts with it. The prompts compared are `short` (two seeded exchanges at the
+#   automatic size, one fixed question) and `tools` (`tool_pass`), both at the automatic size and with the camera, rules and mood prefill off.
 # What main exposes for this: `seed_history` (user and assistant messages, no tool steps), `timeline_turn`, `set_setting` (camera.mode), `state` (llm.prefix.historyKept),
 # `last_prompt` and `tool_pass` (a tool-bearing prompt). It has no command that seeds a tool step into the history, so that case is the
 # sim test's (PromptUnchangedTests).
@@ -19,21 +18,13 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 EV="$ROOT/docs/ai/evidence/C03"; mkdir -p "$EV"
 MODE=check; BASE="$ROOT/validation/c03-prompt-baseline.json"; DROOT="$ROOT"
-if [ "${1:-}" = baseline ]; then
-  MODE=baseline; DROOT="$(cd "${2:?baseline needs the main checkout}" && pwd)"; BASE="${3:?baseline needs the file to write}"
-  [ -x "$DROOT/scripts/device.sh" ] || { echo "FAIL $DROOT is not a checkout of the app"; exit 1; }
-  [ ! -f "$DROOT/Volocal/LLM/ContextBudget.swift" ] || { echo "FAIL $DROOT already has the C03 code: the baseline is main's"; exit 1; }
-elif [ -n "${1:-}" ]; then BASE="$1"; fi
-# The baseline is main's bytes, made ONLY by the `baseline` key above (main's checkout built and driven on the phone: `last_prompt` and
-# `tool_pass` need the model, so the simulator cannot produce it). The check never writes it. It stops here, before anything is installed,
-# unless the file exists, records the commit it was made at, and that commit is an ancestor of main and has no C03 code.
-if [ $MODE = check ]; then
-  [ -f "$BASE" ] || { echo "FAIL no baseline at $BASE: run 'validation/c03-budget.sh baseline <main-checkout> $BASE' (it builds and drives main's checkout)"; exit 1; }
-  BC=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1])).get('_commit',''))" "$BASE")
-  [ -n "$BC" ] || { echo "FAIL $BASE records no commit: it was not made by the baseline key"; exit 1; }
-  git merge-base --is-ancestor "$BC" main || { echo "FAIL the baseline's commit $BC is not an ancestor of main"; exit 1; }
-  git cat-file -e "$BC:Volocal/LLM/ContextBudget.swift" 2>/dev/null && { echo "FAIL the baseline's commit $BC already has the C03 code: it is not main's bytes"; exit 1; }
-fi
+PIN="$(cat "$ROOT/scripts/c03-pin")"
+# Before anything is installed: the baseline exists, was made at the pinned commit, and that commit is main's ancestor with no C03 code.
+[ -f "$BASE" ] || { echo "FAIL no baseline at $BASE: scripts/c03-baseline.sh $PIN prompts makes it"; exit 1; }
+BC=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1])).get('_commit',''))" "$BASE")
+[ "$BC" = "$PIN" ] || { echo "FAIL $BASE was made at '$BC', not at the pinned commit $PIN"; exit 1; }
+git merge-base --is-ancestor "$BC" main || { echo "FAIL the baseline's commit $BC is not an ancestor of main"; exit 1; }
+git cat-file -e "$BC:Volocal/LLM/ContextBudget.swift" 2>/dev/null && { echo "FAIL the baseline's commit $BC already has the C03 code"; exit 1; }
 d() { (cd "$DROOT" && scripts/device.sh "$@"); }   # the baseline builds and drives main's checkout, the check the lane's
 fail=0
 ck() { python3 -I - "$1" "$2" "$3" <<'PY' || fail=1
@@ -144,6 +135,7 @@ c short-seed seed_history "$SEED2"
 c short-turn timeline_turn '{"text":"What was the very first question I asked?","until":"firstToken"}' 90
 c short-prompt last_prompt '{}'
 c short-stop reset_chat '{}'
+c tool-pass tool_pass '{"text":"What do you see right now?","tools":["look"],"maxTokens":1,"greedy":true}' 90
 
 # 1. The window fills and the fitter cuts: a small user-override size and a long reply setting leave the fitter less than the window holds.
 c 01-set ui_set_text '{"id":"brain.nctx.value","text":"1024"}'
@@ -167,20 +159,15 @@ inprompt=prompt.count("<|im_start|>")-2
 last=prompt[prompt.rfind("<|im_start|>user"):]
 single="<tools>" not in prompt and "<tool_call>" not in prompt and last.startswith("<|im_start|>user\nWhat was the very first question I asked?<|im_end|>")
 print(("PASS " if single else "FAIL ")+"the compared prompt is the single pass sent for the fixed question")
-if sys.argv[2]=="baseline":
-    ok=single and 0<inprompt<kept   # main's window kept more than its fitter left
-    print(("PASS " if ok else "FAIL ")+f"main's fitter dropped turns its window had kept: {kept} kept by the window, {inprompt} in the prompt")
-else:
-    # Part 2: the window is the room, so the fitter drops nothing the window kept, and no turn is over n less the reply reserve.
-    b=r("ov-budget"); total=r("ov-state")["llm"]["prefix"]["lastTotal"]
-    ok=single and inprompt==kept and total<=b["n"]-b["R"]
-    print(("PASS " if ok else "FAIL ")+f"the prompt holds exactly what the window kept ({inprompt} of {kept}) and {total} <= n {b['n']} - R {b['R']}")
+# Part 2: the window is the room, so the fitter drops nothing the window kept, and no turn is over n less the reply reserve.
+b=r("ov-budget"); total=r("ov-state")["llm"]["prefix"]["lastTotal"]
+ok=single and inprompt==kept and total<=b["n"]-b["R"]
+print(("PASS " if ok else "FAIL ")+f"the prompt holds exactly what the window kept ({inprompt} of {kept}) and {total} <= n {b['n']} - R {b['R']}")
 sys.exit(0 if ok else 1)
 PY
 c ov-stop reset_chat '{}'
 c 01-camback set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}"; CAMCHANGED=0
-c tool-pass tool_pass '{"text":"What do you see right now?","tools":["look"],"maxTokens":1,"greedy":true}' 90
-HASHFILE="$EV/prompts-$MODE.json"; [ $MODE = baseline ] && HASHFILE="$BASE"
+HASHFILE="$EV/prompts-$MODE.json"
 hashes "$HASHFILE" || { echo "FAIL could not read the prompts"; exit 1; }
 if [ $MODE = check ]; then
   c 01-budget budget_state '{}'
@@ -188,14 +175,6 @@ if [ $MODE = check ]; then
   ck "$EV/01-budget.json" "$ARITH" "H equals the arithmetic at the override size"
 fi
 c 01-llm2 llm_config '{"maxTokens":48}'
-if [ $MODE = baseline ]; then
-  python3 -I - "$BASE" "$(git -C "$DROOT" rev-parse HEAD)" <<'PY'
-import json,sys
-d=json.load(open(sys.argv[1])); d["_commit"]=sys.argv[2]; json.dump(d,open(sys.argv[1],"w"),indent=1,sort_keys=True)
-PY
-  echo "baseline written to $BASE"; [ $fail = 0 ] || exit 1; exit 0
-fi
-[ -f "$BASE" ] || { echo "FAIL no baseline at $BASE: run 'validation/c03-budget.sh baseline <main-checkout> <file>'"; exit 1; }
 python3 -I - "$BASE" "$HASHFILE" <<'PY' || fail=1
 import json,sys
 b=json.load(open(sys.argv[1])); n=json.load(open(sys.argv[2])); ok=True

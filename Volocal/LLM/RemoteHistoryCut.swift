@@ -18,6 +18,15 @@ final class RemoteHistoryCut {
     func reset() { start = 0; anchor = nil; retainedID = nil; lastCounted = nil }
 }
 
+extension RemoteHistoryCut {
+    /// What the server's template adds per message: its reported prompt tokens less what the request's parts counted to, over the messages
+    /// it carried. nil when the server sent no usage (then the loaded template's markers are used) or no request was counted yet.
+    static func perMessageTokens(usagePrompt: Int?, counted: (tokens: Int, messages: Int)?) -> Int? {
+        guard let usagePrompt, let counted, counted.messages > 0 else { return nil }
+        return Int((Double(max(0, usagePrompt - counted.tokens)) / Double(counted.messages)).rounded(.up))
+    }
+}
+
 extension LLMManager {
     /// The conversation of one remote request, cut to the remote window (context plan 4.1): the newest whole exchanges that fit the
     /// history room `H` of that window, by the same `HistoryWindow` the local prompt uses. The system block stays first. The start only
@@ -48,8 +57,8 @@ extension LLMManager {
         // What the template adds per message: the server's own report when it sent one (its prompt tokens less what the parts counted
         // to), else the loaded template's role markers.
         let perMessage: Int
-        if let usage = remoteIfBuilt?.lastStats.usage?.promptTokens, let last = remoteCut.lastCounted, last.messages > 0 {
-            perMessage = Int((Double(max(0, usage - last.tokens)) / Double(last.messages)).rounded(.up))
+        if let measured = RemoteHistoryCut.perMessageTokens(usagePrompt: remoteIfBuilt?.lastStats.usage?.promptTokens, counted: remoteCut.lastCounted) {
+            perMessage = measured
         } else {
             perMessage = await local.perMessageTemplateTokens() ?? 0
         }

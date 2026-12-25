@@ -43,7 +43,9 @@ MODE=$(val 00-settings "r['llm']['mode']")
 REMOTE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"]["llm"]["remote"]; print(json.dumps({"baseURL": r["baseURL"], "modelName": r["modelName"]}))' "$EV/r2-00-settings.json")
 CTXWIN=$(val 00-settings "r['llm']['remote'].get('contextWindow',0)")
 c 00-tok llm_config '{}'; ORIGTOK=$(val 00-tok "r['maxTokens']")
+ORIGRECALL=$(val 00-settings "str(r.get('memory',{}).get('autoRecall',True)).lower()" 2>/dev/null || echo true)
 restore() {
+  c 99-recall set_setting "{\"key\":\"memory.autoRecall\",\"value\":${ORIGRECALL:-true}}"
   c 99-mode set_llm_mode "{\"mode\":\"$MODE\"}"
   c 99-remote set_remote "$REMOTE"
   c 99-win set_setting "{\"key\":\"llm.remote.contextWindow\",\"value\":$CTXWIN}"
@@ -53,6 +55,7 @@ restore() {
 trap restore EXIT
 c 00-llm llm_config '{"maxTokens":48,"greedy":true}'
 c 00-erase timeline_erase '{}'
+c 00-recall set_setting '{"key":"memory.autoRecall","value":false}'   # no recall block: the cut is of the conversation itself
 c 00-win set_setting '{"key":"llm.remote.contextWindow","value":0}'
 c 00-remote set_remote "{\"baseURL\":\"$BASE/v1\",\"modelName\":\"local\"}"
 c 00-mode set_llm_mode '{"mode":"remoteOnly"}'
@@ -96,20 +99,31 @@ c 03-s0 state '{}'
 c 03-budget budget_state '{}'
 c 03-t1 timeline_turn '{"text":"Name another colour."}' 120
 c 03-b1 last_remote_body '{}'
-python3 -I - "$EV" "$NEED" <<'PY' || fail=1
-import json,sys
-ev,need=sys.argv[1],int(sys.argv[2])
+python3 -I - "$EV" "$NEED" "$BASE" <<'PY' || fail=1
+import json,sys,urllib.request
+ev,need,base=sys.argv[1],int(sys.argv[2]),sys.argv[3]
 def r(n): d=json.load(open(f"{ev}/r2-{n}.json")); return d.get("result",d)
 def body(n): return json.loads(r(n)["body"])["messages"]
-b0,b1,s,bud=body("03-b0"),body("03-b1"),r("03-s0")["remote"],r("03-budget")
+b0,b1,bud=body("03-b0"),body("03-b1"),r("03-budget")
+def post(path,obj):
+    q=urllib.request.Request(base+path,data=json.dumps(obj).encode(),headers={"Content-Type":"application/json"})
+    return json.load(urllib.request.urlopen(q,timeout=60))
+# The server's own count of the request it was sent, made independently of the usage it reported: its template applied to the messages, then
+# its tokenizer over the result.
+sent=json.loads(r("03-b0")["body"]); tpl={"messages":sent["messages"]}
+for k in ("tools","chat_template_kwargs"):
+    if k in sent: tpl[k]=sent[k]
 per=2*bud["history"]["tokens"]/max(1,bud["history"]["messages"])   # tokens of one exchange, measured
-used=s["usagePromptTokens"]; n=bud["n"]; R=bud["R"]
+counted=len(post("/tokenize",{"content":post("/apply-template",tpl)["prompt"],"parse_special":True})["tokens"]); n=bud["n"]; R=bud["R"]
+reported=r("03-s0")["llm"]["remote"]["usagePromptTokens"]
+used=counted
 ok=[]
 def chk(name,cond,detail): ok.append(cond); print(("PASS " if cond else "FAIL ")+name+" "+detail)
 chk("the request was cut: it carries fewer messages than the conversation",len(b0)<2*need+2,f"{len(b0)} of {2*need+2}")
-chk("the server's own prompt token count is inside the window less the reply reserve",isinstance(used,int) and used<=n-R,f"{used} of n {n} - R {R}")
+chk("the server's own token count of the request is inside the window less the reply reserve",used<=n-R,f"{used} of n {n} - R {R}")
+chk("the server reported its usage and it equals its own tokenizer's count of the same request",isinstance(reported,int) and reported==counted,f"reported {reported}, counted {counted}")
 chk("the cut falls on a whole exchange",b0[0]["role"]=="system" and b0[1]["role"]=="user",f"{b0[0]['role']},{b0[1]['role']}")
-chk("the cut keeps as much as fits: one more exchange would not",isinstance(used,int) and used+per>n-R,f"{used} + one exchange {per:.0f} > {n-R}")
+chk("the cut keeps as much as fits: one more exchange would not",used+per>n-R,f"{used} + one exchange {per:.0f} > {n-R}")
 # The next request: the cut moved forward by whole exchanges only (what is kept is the newest).
 k0=len([m for m in b0 if m["role"]=="user"]); k1=len([m for m in b1 if m["role"]=="user"])
 chk("the next request keeps the newest turns and is still cut to the window",b1[-1]["role"]=="user" and k1<=k0+1,f"user turns {k0} then {k1}")
