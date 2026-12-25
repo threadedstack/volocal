@@ -7,7 +7,7 @@
 #      readings (not the app's detail arithmetic) once the system has handed them back (the hold may itself draw the system's warning; that real
 #      warning is the one asserted, else the handler is run here); the rolling checkpoint is kept and the next turn runs in checkpoint mode.
 # The natural warning at a full window (the c01 `+turns` run) is separate evidence (docs/ai/evidence/C01/), not re-run here.
-# Usage: validation/ckpt.sh install   (build, install and launch; once per batch)    validation/ckpt.sh   (the check; under 600 s, no fixed sleeps)
+# Usage: validation/ckpt.sh   (deploys the build like the other checks; under 600 s, no fixed sleeps)
 # target: device
 # covers: Volocal/LLM/WarningShedding.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LlamaContext.swift Volocal/Debug/HarnessCommandsCkpt.swift
 # covers: Volocal/Debug/HarnessCommandsContext.swift Volocal/Debug/HarnessCommandsMemory.swift Volocal/Debug/HarnessCommands.swift scripts/make-utterance.sh
@@ -17,21 +17,19 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 D=scripts/device.sh
 DEV="${VOLOCAL_DEVICE:-3D3E58F9-30DF-581B-8251-D89C9A52B24B}"
-export CONFIG="${CONFIG:-Perf}"
 EV="$ROOT/docs/ai/evidence/CKPT"; mkdir -p "$EV" "$ROOT/build/utterances"
-IDENT="$ROOT/build/ckpt-installed.fp"
-if [ "${1:-}" = install ]; then
-  $D build > "$EV/install-build.log" 2>&1 || { echo "FAIL build"; exit 1; }
-  $D install > "$EV/install.log" 2>&1 || { echo "FAIL install"; exit 1; }
-  $D launch >> "$EV/install.log" 2>&1 || { echo "FAIL launch"; exit 1; }
+# The build is put on the phone the way the other checks do (`device.sh deploy`: builds and installs only when the sources changed). Another lane's
+# install can replace it afterwards, so the harness command this check needs is probed and the built app installed again when it is missing.
+$D deploy > "$EV/deploy.log" 2>&1 || { echo "FAIL deploy: $(tail -3 "$EV/deploy.log")"; exit 1; }
+$D cmd wait_ready '{"timeout":240}' 260 >/dev/null 2>&1
+if ! $D cmd ckpt_hold '{"mb":0}' >/dev/null 2>&1; then
+  $D install >> "$EV/deploy.log" 2>&1 && $D launch >> "$EV/deploy.log" 2>&1
   $D cmd wait_ready '{"timeout":240}' 260 >/dev/null 2>&1
-  scripts/review.sh fingerprint > "$IDENT"; echo "PASS installed the build of this lane"; exit 0
+  $D cmd ckpt_hold '{"mb":0}' >/dev/null 2>&1 || { echo "FAIL the phone does not run this lane's build (no ckpt_hold)"; exit 1; }
 fi
-[ -s "$IDENT" ] && [ "$(cat "$IDENT")" = "$(scripts/review.sh fingerprint)" ] || { echo "FAIL the phone does not run this lane's current build: run validation/ckpt.sh install first"; exit 1; }
 START=$SECONDS
 $D ensure >/dev/null 2>&1
 $D cmd wait_ready '{"timeout":240}' 260 >/dev/null 2>&1
-$D cmd ckpt_hold '{"mb":0}' >/dev/null 2>&1 || { echo "FAIL the phone does not run this lane's build (no ckpt_hold): run validation/ckpt.sh install"; exit 1; }
 $D cmd get_settings > "$EV/settings0.json" 2>&1
 MODE0="$(python3 -I -c "import json;d=json.load(open('$EV/settings0.json'));print(d.get('result',d)['llm']['mode'])")" || { echo "FAIL cannot read llm.mode"; exit 1; }
 restore() {

@@ -302,6 +302,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private func releaseForSwap() async {
         guard llamaContext != nil else { await drainContextWork(); return }
         stopGeneration()
+        dropBackgroundState()   // the job stops and the build lane and its second context go before the old context is waited for (queued, so drained below)
         await dropVisionNow()   // on the actor: after the cancelled prefill returned, before the model is freed
         await drainContextWork()
         llamaContext = nil
@@ -910,9 +911,11 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// footprint has settled (`MemoryBudget.settledFootprint`: the buffers of the turn and of the speech are let go within seconds of its end, so
     /// the footprint at the turn's end is a peak, not the state the app settles to); dropped when another turn started or the model changed meanwhile.
     private func recordSettledExtraAfterSettle(_ ctx: LlamaContext, turn: UInt64) {
-        Task { @MainActor [weak self] in
+        // The context is held weakly: this task outlives the turn by the settle wait, and a swap or unload in that time must free the old context
+        // before the new one is created, not when the wait ends.
+        Task { @MainActor [weak self, weak ctx] in
             let settled = await MemoryBudget.settledFootprint()
-            guard let self, !self.isGenerating, self.turnSeq == turn, self.llamaContext === ctx, self.plannedFootprintBytes > 0, let key = self.settledExtraKey else { return }
+            guard let self, let ctx, !self.isGenerating, self.turnSeq == turn, self.llamaContext === ctx, self.plannedFootprintBytes > 0, let key = self.settledExtraKey else { return }
             let ck = UInt64(await ctx.checkpointBytes)
             let p = self.pendingReturnBytes()
             self.settle(SettledExtra.observed(footprint: settled > p ? settled - p : 0, plannedFootprint: self.plannedFootprintBytes, checkpoints: ck), key: key)
