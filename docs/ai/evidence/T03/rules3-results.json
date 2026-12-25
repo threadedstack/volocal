@@ -1007,12 +1007,12 @@
   },
   "sumsRebuildFromScratch": {
    "4000": {
-    "computeSumsMs": 0.52,
-    "readVectorsFromSQLiteMs": 3.1
+    "computeSumsMs": 0.5,
+    "readVectorsFromSQLiteMs": 2.0
    },
    "40000": {
-    "computeSumsMs": 5.98,
-    "readVectorsFromSQLiteMs": 39.6
+    "computeSumsMs": 5.68,
+    "readVectorsFromSQLiteMs": 39.5
    }
   }
  },
@@ -1176,6 +1176,250 @@
     "positivesAtRefit": "33/61"
    }
   ]
+ },
+ "J_shippedRule": {
+  "depths": {
+   "(i) all rows": {
+    "cutForZeroEverywhere": 10.6082,
+    "cutExact": 10.608246831152524,
+    "positives": {
+     "base 92": "22/61 (unrelated 0)",
+     "household 400": "22/61 (unrelated 0)",
+     "household 4000": "22/61 (unrelated 0)",
+     "household 40000": "22/61 (unrelated 0)",
+     "topics 400": "22/61 (unrelated 0)",
+     "topics 4000": "22/61 (unrelated 0)",
+     "topics 40000": "22/61 (unrelated 0)",
+     "mixed 400": "22/61 (unrelated 0)",
+     "mixed 4000": "22/61 (unrelated 0)",
+     "mixed 40000": "22/61 (unrelated 0)"
+    },
+    "factsFound": {
+     "different 0": "9/30",
+     "different 1": "9/30",
+     "different 2": "9/30",
+     "different 4": "9/30",
+     "identical 0": "9/30",
+     "identical 1": "9/30",
+     "identical 2": "9/30",
+     "identical 4": "9/30"
+    }
+   },
+   "(ii) top ceil(sqrt N)+1": {
+    "cutForZeroEverywhere": 3.1401,
+    "cutExact": 3.1400926709904664,
+    "positives": {
+     "base 92": "37/61 (unrelated 0)",
+     "household 400": "44/61 (unrelated 0)",
+     "household 4000": "43/61 (unrelated 0)",
+     "household 40000": "42/61 (unrelated 0)",
+     "topics 400": "37/61 (unrelated 0)",
+     "topics 4000": "35/61 (unrelated 0)",
+     "topics 40000": "33/61 (unrelated 0)",
+     "mixed 400": "42/61 (unrelated 0)",
+     "mixed 4000": "34/61 (unrelated 0)",
+     "mixed 40000": "32/61 (unrelated 0)"
+    },
+    "factsFound": {
+     "different 0": "18/30",
+     "different 1": "20/30",
+     "different 2": "19/30",
+     "different 4": "17/30",
+     "identical 0": "18/30",
+     "identical 1": "18/30",
+     "identical 2": "18/30",
+     "identical 4": "18/30"
+    }
+   },
+   "(iii) rows above the query's mean": {
+    "cutForZeroEverywhere": 3.1401,
+    "cutExact": 3.1400926709904664,
+    "positives": {
+     "base 92": "37/61 (unrelated 0)",
+     "household 400": "44/61 (unrelated 0)",
+     "household 4000": "43/61 (unrelated 0)",
+     "household 40000": "42/61 (unrelated 0)",
+     "topics 400": "37/61 (unrelated 0)",
+     "topics 4000": "35/61 (unrelated 0)",
+     "topics 40000": "33/61 (unrelated 0)",
+     "mixed 400": "42/61 (unrelated 0)",
+     "mixed 4000": "34/61 (unrelated 0)",
+     "mixed 40000": "32/61 (unrelated 0)"
+    },
+    "factsFound": {
+     "different 0": "18/30",
+     "different 1": "20/30",
+     "different 2": "19/30",
+     "different 4": "17/30",
+     "identical 0": "18/30",
+     "identical 1": "18/30",
+     "identical 2": "18/30",
+     "identical 4": "18/30"
+    }
+   }
+  },
+  "totalsOverConfigs": {
+   "(i) all rows": 220,
+   "(ii) top ceil(sqrt N)+1": 379,
+   "(iii) rows above the query's mean": 379
+  },
+  "winner": "(iii) rows above the query's mean",
+  "cut": 3.1401,
+  "cutExact": 3.1400926709904664,
+  "depthName": "bd_mean",
+  "figures": {
+   "definition": "gap g = (s(best) - s(first row after the largest drop)) / spread, s = 2 cos - hq - hr, hub means over all other rows; depth: (iii) rows above the query's mean",
+   "base 92": {
+    "positivesFound": "37/61",
+    "byKind": {
+     "name or word alone": {
+      "found": 10,
+      "missed": 5
+     },
+     "number alone": {
+      "found": 3,
+      "missed": 0
+     },
+     "name or word alone (long turn)": {
+      "found": 5,
+      "missed": 2
+     },
+     "name inside a question (long turn)": {
+      "found": 5,
+      "missed": 0
+     },
+     "name inside a question": {
+      "found": 4,
+      "missed": 2
+     },
+     "paraphrase": {
+      "found": 10,
+      "missed": 15
+     }
+    },
+    "unrelatedAccepted": "0/59",
+    "heldOutPositivesFraction": 0.753,
+    "heldOutUnrelatedAcceptedFraction": 0.038,
+    "relabelledPassing": "2/22",
+    "strict": {
+     "unrelatedAcceptedAtCut": "2/91",
+     "refitCut": 3.7577,
+     "positivesAtRefit": 28,
+     "unrelatedAcceptedAtRefit": 1
+    }
+   },
+   "mixed 4000": {
+    "positivesFound": "34/61",
+    "byKind": {
+     "name or word alone": {
+      "found": 9,
+      "missed": 6
+     },
+     "number alone": {
+      "found": 3,
+      "missed": 0
+     },
+     "name or word alone (long turn)": {
+      "found": 5,
+      "missed": 2
+     },
+     "name inside a question (long turn)": {
+      "found": 4,
+      "missed": 1
+     },
+     "name inside a question": {
+      "found": 5,
+      "missed": 1
+     },
+     "paraphrase": {
+      "found": 8,
+      "missed": 17
+     }
+    },
+    "unrelatedAccepted": "0/59",
+    "heldOutPositivesFraction": 0.663,
+    "heldOutUnrelatedAcceptedFraction": 0.033,
+    "relabelledPassing": "4/22",
+    "strict": {
+     "unrelatedAcceptedAtCut": "4/91",
+     "refitCut": 3.8954,
+     "positivesAtRefit": 30,
+     "unrelatedAcceptedAtRefit": 1
+    }
+   },
+   "firstRows": {
+    "2": {
+     "positivesWithRowPresent": 2,
+     "positivesAccepted": 0,
+     "unrelatedAccepted": 0,
+     "maxGap": NaN
+    },
+    "3": {
+     "positivesWithRowPresent": 5,
+     "positivesAccepted": 1,
+     "unrelatedAccepted": 0,
+     "maxGap": 1.154
+    },
+    "5": {
+     "positivesWithRowPresent": 7,
+     "positivesAccepted": 3,
+     "unrelatedAccepted": 0,
+     "maxGap": 1.854
+    },
+    "24": {
+     "positivesWithRowPresent": 22,
+     "positivesAccepted": 12,
+     "unrelatedAccepted": 0,
+     "maxGap": 3.557
+    }
+   },
+   "marginAtShippedCut": {
+    "base 92": {
+     "lowestAcceptedPositive": 3.22,
+     "highestUnrelated": 2.776
+    },
+    "household 400": {
+     "lowestAcceptedPositive": 3.315,
+     "highestUnrelated": 2.671
+    },
+    "household 4000": {
+     "lowestAcceptedPositive": 3.331,
+     "highestUnrelated": 2.779
+    },
+    "household 40000": {
+     "lowestAcceptedPositive": 3.181,
+     "highestUnrelated": 2.843
+    },
+    "topics 400": {
+     "lowestAcceptedPositive": 3.282,
+     "highestUnrelated": 2.682
+    },
+    "topics 4000": {
+     "lowestAcceptedPositive": 3.319,
+     "highestUnrelated": 3.14
+    },
+    "topics 40000": {
+     "lowestAcceptedPositive": 3.189,
+     "highestUnrelated": 2.774
+    },
+    "mixed 400": {
+     "lowestAcceptedPositive": 3.184,
+     "highestUnrelated": 2.303
+    },
+    "mixed 4000": {
+     "lowestAcceptedPositive": 3.16,
+     "highestUnrelated": 2.309
+    },
+    "mixed 40000": {
+     "lowestAcceptedPositive": 3.43,
+     "highestUnrelated": 2.209
+    }
+   },
+   "perQueryMs": {
+    "4000": 0.152,
+    "40000": 2.154
+   }
+  }
  },
  "I_repeatedFacts": {
   "facts": [
@@ -1793,16 +2037,16 @@
  },
  "F_cost": {
   "4000": {
-   "per query: scan, CSLS with k = all rows, z, max, ms": 0.067,
-   "per write: scan of the new row against all rows (its hub sum), plus adding that cosine to every row's running sum, ms": 0.041,
-   "per delete: scan of the deleted vector, subtract from every remaining row's running sum, ms": 0.041,
-   "per write, k = ceil(sqrt N): the scan plus a compare with each row's k-th best (their lists then change), ms": 0.044
+   "per query: scan, CSLS with k = all rows, z, max, ms": 0.075,
+   "per write: scan of the new row against all rows (its hub sum), plus adding that cosine to every row's running sum, ms": 0.05,
+   "per delete: scan of the deleted vector, subtract from every remaining row's running sum, ms": 0.05,
+   "per write, k = ceil(sqrt N): the scan plus a compare with each row's k-th best (their lists then change), ms": 0.053
   },
   "40000": {
-   "per query: scan, CSLS with k = all rows, z, max, ms": 1.567,
-   "per write: scan of the new row against all rows (its hub sum), plus adding that cosine to every row's running sum, ms": 1.484,
-   "per delete: scan of the deleted vector, subtract from every remaining row's running sum, ms": 1.441,
-   "per write, k = ceil(sqrt N): the scan plus a compare with each row's k-th best (their lists then change), ms": 1.444
+   "per query: scan, CSLS with k = all rows, z, max, ms": 1.59,
+   "per write: scan of the new row against all rows (its hub sum), plus adding that cosine to every row's running sum, ms": 1.503,
+   "per delete: scan of the deleted vector, subtract from every remaining row's running sum, ms": 1.46,
+   "per write, k = ceil(sqrt N): the scan plus a compare with each row's k-th best (their lists then change), ms": 1.505
   }
  }
 }

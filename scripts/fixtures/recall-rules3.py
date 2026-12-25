@@ -78,6 +78,14 @@ def main(gguf, dst, cache):
     cache = pathlib.Path(cache); cache.mkdir(parents=True, exist_ok=True)
     rows, db_base, pieces, rv, pv, qv, queries = build(gguf)
     nbase, npos = len(rows), len(POS)
+    # A dump of the phone's own embeddings (harness `embed_dump`) replaces the calibration rows' and queries' vectors; the filler stays the Mac's.
+    import os
+    if os.environ.get("RECALL_PHONE_DUMP"):
+        dump = json.load(open(os.environ["RECALL_PHONE_DUMP"]))
+        rv = [dump["rows"][t] for _, _, t in rows]; qv = [dump["queries"][q] for q in queries]
+        extm_phone = True
+    else:
+        extm_phone = False
     banned = {t for q, _, w in POS for t in terms(q) + [w]}
     filler = make_filler(NS[-1] - nbase, banned)
     texts = [t for _, t in filler]
@@ -337,6 +345,7 @@ def main(gguf, dst, cache):
     results["G_chosenRule"] = G
     ext = importlib.util.spec_from_file_location("ext", HERE / "recall-rules3-ext.py"); extm = importlib.util.module_from_spec(ext); ext.loader.exec_module(extm)
     f2 = importlib.util.spec_from_file_location("f2", HERE / "recall-filler2.py"); f2m = importlib.util.module_from_spec(f2); f2.loader.exec_module(f2m)
+    extm.PHONE = extm_phone
     extm.run(gguf, cache, results, Rall[:nbase], alltext[:nbase], Q, queries, POS, UNREL, RELABEL, tgt, neg_ids, Rall[nbase:], alltext[nbase:], terms, wordpieces,
              embed_cached, banned, CUT, f2m, NS)
 
