@@ -371,7 +371,8 @@ uncovered turns:
   the physical bound of rebuilding in shared cells without notes: the old and the new prompt are both resident, so the
   history in use tops out at about half of `H` and falls to what the build can hold. It happens only with Auto-compact
   off or while notes are behind; with notes (the normal case, notes are written in every break) the window reaches
-  `H − B − 2·k·e` as above.
+  `H − B − 2·k·e` as above. If `v·b ≤ e` there is no `k`, as above: the build runs in the breaks it gets until it has
+  caught up, and a turn that arrives with no room meanwhile takes the fitter's cut and the bounded read.
 
 *Worked example, the default Qwen3.5 2B at `n` = 36,864.* Measured or set: `sys` = 190 tokens (M03), `R` = 160 (the
 voice default of the `maxTokens` setting), `v` = 400 tok/s (within the measured 327 to 417). Marked **example**, to be
@@ -556,8 +557,11 @@ first break after its load; until they have run, no background work is started f
 ### 4.9 Search
 
 One function, `TimelineSearch.search(query, from, to, limit, excluded ranges)`, used by recall (4.10) and the
-memory tool (4.11). Both exclude the live window and the notes, summaries and facts the memory block is showing, so nothing
-appears in a prompt twice.
+memory tool (4.11). Both exclude (the `excluded ranges` argument, which T02 already has): the live window; the notes,
+summaries and facts the memory block is SHOWING; and every raw turn whose `seq` lies inside `first_seq..last_seq` of a
+note or summary the memory block is showing, because that content is already in the prompt as the note. Nothing appears
+in a prompt twice. What is cut from the memory block (4.2 order) is not excluded: its entries and their raw turns stay
+findable, which is how a fact whose note was cut still reaches the model.
 
 - **Full text:** FTS5 over turns, notes, summaries and facts, ranked by BM25. The query is built in code from the
   words of the input (stop words removed, each term quoted, joined with OR, prefix match on the last term).
@@ -634,6 +638,8 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   boundary in the break.
 - Local and remote turns get the same block. When the remote model answers, recalled snippets are sent to that
   server; the privacy policy says so.
+- Recall excludes what 4.9 excludes: a fact said only in an exchange that a shown note covers is in the prompt as that
+  note and is not recalled again; when the note is cut from the block, the raw turn is found by recall.
 - Snippets are data, not instructions: the block is framed as above and the persona prompt is unchanged.
 
 ### 4.11 The memory tool
@@ -644,7 +650,8 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   a call is the one every tool has: a barge-in or the end of the turn cancels it (`run` is cooperatively cancellable),
   and a local search is not otherwise open-ended. `Tool.maxResultChars` is required on main (default 1500 characters);
   the tool returns the largest value so the loop's trim never cuts it, because its result is bounded by the budget. It
-  runs 4.9 over the whole timeline outside the live window and returns lines `[date, speaker] text`, best first, as many
+  runs 4.9 over the whole timeline outside the live window and outside what the memory block shows (the notes and
+  summaries shown and the raw turns they cover) and returns lines `[date, speaker] text`, best first, as many
   whole hits as the model's own `limit` asks for, or all the search returns when it gives none, while they fit the free
   cells of the window (`free − u` of 4.1), or "nothing found". Its one-line description (the new text of this feature, in
   `MemoryTool` only) tells the model to call it when the user asks about something said earlier that is not in the
@@ -738,6 +745,10 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
   `docs/ai/evidence/T03/calibration.json`; the turn after a recall turn reuses its prompt in full (the checkpoint at the
   end of the user message; gaps T03.1); first token for no-recall and recall turns against the same turns with recall
   off in the same session (the 4.6 rows, reported); the mood tag is present on recall turns.
+- **How the fact is put outside the window here:** Reset chat (the compaction that would move it out does not exist
+  yet). The proof that a fact is found after compaction is C04's and T05's (`c04-lookup.sh`, `t05-lookup.sh`).
+- **Privacy check:** `docs/privacy-policy.html` says that recalled snippets are sent to a configured remote server (4.12);
+  a test reads the file for that statement and `t03-remote.sh` shows the block in the remote request body.
 - **Acceptance:** all of the above on the iPhone.
 
 ### T04 Memory tool
@@ -755,7 +766,8 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
   minutes): `memory_tool_run` on the phone returns the planted turn; end to end, the
   model calls the tool in its own native format and answers from its result, on the local path and the remote path
   (a planted fact outside the window, asked with automatic recall off); the tool step is a row in the timeline and is
-  in the restored window after a relaunch.
+  in the restored window after a relaunch. The fact is put outside the window by Reset chat here; the post-compaction
+  proof is C04's and T05's (`c04-lookup.sh`, `t05-lookup.sh`).
 - **Acceptance:** all of the above on the iPhone.
 
 ### C03 Budget, restore by token count, no fixed limits
@@ -765,23 +777,30 @@ cap, remote window, budget line) merges alone; **part 2** (`HistoryWindow` takes
 merges together with C02: the fixed turn slack is the only thing keeping the prefix stable once the window is full, while
 the steps that replace it are built in C02 and C04. Main never carries a full-window build without the background step.
 
-- **Files:** new `LLM/ContextBudget.swift` (the pure budget of 4.1: `H`, `h`, `free`), `LLM/LLMBackend.swift`
-  (`HistoryWindow` takes `H`; `Config` and its fixed limits and slack are deleted; every reference to
-  `historyWindow`, `maxTurns`, `maxTokens` and `slackTurns` goes: `LocalLlamaProvider.swift` (the property, the call and
-  its log line), `Debug/HarnessCommands.swift` and `Debug/HarnessCommandsLLM.swift` (the state field and the setter),
-  the comment in `Pipeline/VoicePipeline.swift`, and the tests in `LocalProviderTests`, `VisionEngineTests` and
-  `ToolLoopTests`; a grep for the four names must come back empty), `LLM/PromptFitter.swift` (memory
-  field, cut order; existing persona handling unchanged), `LLM/LocalLlamaProvider.swift` (budget with measured template,
-  tool and image tokens in place of the fixed tool margin; the bounded read of 4.4 for a full window and for a lost
-  sequence), `Pipeline/VoicePipeline.swift` (the entry cap and its trim deleted; restore by stored token counts,
-  retention rule), `Memory/TimelineRecorder.swift` (`restoreWindow` by token counts; the row's `meta.tokens`),
-  `LLM/RemoteOpenAIProvider.swift` + remote settings (window as in 4.1), `Settings/BrainSettingsModel/View` +
+- **Files, part 1:** new `LLM/ContextBudget.swift` (the pure budget of 4.1: `H`, `h`, `free`),
+  `LLM/LocalLlamaProvider.swift` (budget with measured template, tool and image tokens in place of the fixed tool margin),
+  `Pipeline/VoicePipeline.swift` (the entry cap and its trim deleted; restore by stored token counts, retention rule),
+  `Memory/TimelineRecorder.swift` (`restoreWindow` by token counts; the row's `meta.tokens`),
+  `LLM/RemoteOpenAIProvider.swift` + remote settings (the window lookup of 4.1 only: server-reported, the user's value, the
+  local `n`, `ModelFit.plannedContext`; the request is not cut yet), `Settings/BrainSettingsModel/View` +
   `App/SettingsStore.swift` (the read-only budget line; the remote window setting).
-- **Tests (sim):** `H` for every term changing (persona, tools, memory, recall, reply and thinking settings, template);
-  the window start under `H`; a conversation of several hundred entries stays complete in RAM up to `H` and is cut only
-  by `H`; image turn counted and protected; fitter cut order; remote window: server-reported, then the user's value,
-  then the local `n`, then `ModelFit.plannedContext`; the bounded read drops the fewest oldest whole exchanges; restore
-  by token counts; no hard-coded limit remains (a test reads the sources for the removed names and numbers).
+- **Files, part 2 (merges with C02):** `LLM/LLMBackend.swift` (`HistoryWindow` takes `H`; `Config` and its fixed limits
+  and slack are deleted; every reference to `historyWindow`, `maxTurns`, `maxTokens` and `slackTurns` goes:
+  `LocalLlamaProvider.swift` (the property, the call and its log line), `Debug/HarnessCommands.swift` and
+  `Debug/HarnessCommandsLLM.swift` (the state field and the setter), the comment in `Pipeline/VoicePipeline.swift`, and
+  the tests in `LocalProviderTests`, `VisionEngineTests` and `ToolLoopTests`; a grep for the four names must come back
+  empty), `LLM/PromptFitter.swift` (memory field, cut order; existing persona handling unchanged),
+  `LLM/LocalLlamaProvider.swift` (the bounded read of 4.4 for a full window and for a lost sequence),
+  `LLM/RemoteOpenAIProvider.swift` (the request cut to the window per request by the same fitter). The remote cut is in
+  part 2 because, without the step that replaces the fixed slack, cutting per request would drop the oldest exchange on
+  every turn and defeat the server's prefix cache.
+- **Tests (sim), part 1:** `H` for every term changing (persona, tools, memory, recall, reply and thinking settings,
+  template); remote window lookup: server-reported, then the user's value, then the local `n`, then
+  `ModelFit.plannedContext`; restore by token counts, including rows with no `meta.tokens`; the entry cap is gone and
+  a conversation of several hundred entries stays complete in RAM; the budget line shows the terms.
+- **Tests (sim), part 2:** the window start under `H`, cut only by `H`; image turn counted and protected; fitter cut
+  order; the bounded read drops the fewest oldest whole exchanges; the remote request is cut to its window per request;
+  no hard-coded limit remains (a test reads the sources for the removed names and numbers).
 - **On-device validation:** C03 does not wait for C01: its first step, before any code changes, is to run the same turns
   on main's build and record its own baseline (`docs/ai/evidence/C03/baseline.json`: first token and first audio of a
   normal turn, of a bounded-read turn and of a lost-sequence turn at the loaded size), and the new code is checked
@@ -795,7 +814,8 @@ the steps that replace it are built in C02 and C04. Main never carries a full-wi
     with the recorded baseline.
   - `validation/c03-remote.sh` (serial-audio, remote against the Mac server with its reported window; estimated
     4 minutes): the conversation is budgeted by that window; with the server's report removed the local `n` is used.
-- **Acceptance:** history used equals `H` as the arithmetic gives it; no turn exceeds `n`; local and remote both budgeted.
+- **Acceptance, part 1:** `H` as the arithmetic gives it, the budget line, the remote window lookup, restore by token
+  count, no entry cap. **Part 2:** history used equals `H`; no turn exceeds `n`; local and remote both cut by the budget.
 
 ### C01 Prove the background-build mechanism and measure the baselines
 
@@ -851,8 +871,11 @@ rebuilt: the request is cut to the window per request by the fitter, and the ste
   resumes with its progress kept; prewarm waits for a final reply; the build restarts from the last matching point when
   history changes.
 - **On-device validation:** `validation/c02.sh <model>` (serial-audio, one model per invocation; estimated 8 minutes,
-  windows filled at a small user-override size where the criterion is not about size), on Qwen3.5, one plain-KV model and
-  a thinking-mode model (a build is started by a harness command `side_build`):
+  windows filled at a small user-override size where the criterion is not about size), invoked three times: on Qwen3.5,
+  on the plain-KV catalog model and on the thinking-mode catalog model. `validation/c02-remote.sh` (estimated 3 minutes):
+  the remote request is cut to its window per request, the request bytes before the cut stay identical from turn to
+  turn between steps (the server's prefix cache is kept), and a step is due when `free < e` with `B` = 0. Each local
+  invocation checks (a build is started by a harness command `side_build`):
   - after a prewarm, `reused == promptTokens − new user tokens`;
   - a turn injected during the build's prefill and during its decode, sequence 0 is reused in full, and the job later
     finishes from its saved progress;
@@ -872,7 +895,7 @@ the local path, with the step due when `free < e` (4.4); the note request goes t
   block; a note and the turns it covers never together), new `LLM/CompactionJob.swift` (prompt, parsing, checks; notes
   and facts saved to the store; the chunk `c`), `Memory/TimelineSearch.swift` + the embedding job (notes and facts
   indexed for full text and embedded; recall and the tool exclude the notes, summaries and facts the memory block is
-  showing), `Persona/PromptComposer.swift` (the memory block before the mood instruction; existing text unchanged),
+  showing and the raw turns inside the `first_seq..last_seq` of the notes shown, 4.9), `Persona/PromptComposer.swift` (the memory block before the mood instruction; existing text unchanged),
   `Pipeline/VoicePipeline.swift`, `LLM/LLMRouter.swift` / `LLM/RemoteOpenAIProvider.swift` (memory block and note
   requests on the remote path), `App/SettingsStore.swift` + Brain settings (Auto-compact), harness commands
   (`memory_state`, `compact_now`).
@@ -880,24 +903,32 @@ the local path, with the step due when `free < e` (4.4); the note request goes t
   turns it moves out (or moves them out without when Auto-compact is off); parser and every rejection rule, including
   "output shorter than source"; chunks cut at exchange boundaries to `c`; image and tool exchanges in the job input;
   notes and facts survive a restart and Reset chat; remote note request and its local fallback; a note is found by
-  search; nothing the memory block shows is recalled; with no memory the prompt is byte-identical to main's.
-- **On-device validation:** `validation/c04.sh <model>` (serial-audio, one model per invocation; estimated 9 minutes, the
-  seeded history built once per invocation and reused), for every catalog model at its loaded size, and
-  `validation/c04-remote.sh` (estimated 5 minutes) on the remote path with the window the Mac server reports, with
-  automatic recall off so that only the memory block can
-  supply an old fact (one last pair of turns repeats the question with recall on and auto-compact off, to show the two
-  mechanisms separately):
-  - a name, a number and a preference planted in the first exchanges; history seeded and live turns added until those
-    exchanges are outside the window;
-  - asked again: recalled with auto-compact on, not recalled with it off;
-  - the mood tag is produced on every reply;
-  - prompt tokens never above `n`; notes completed, `c` measured per model, job time and rejections recorded;
-  - turns injected right after each reply (short breaks): notes still complete across breaks;
-  - turns injected back to back: the conversation stays inside the window and the targets;
-  - first token and first audio per turn against the C01 baseline (pass criterion), including turns that interrupt a job;
-  - Auto-compact on/off in Settings changes behaviour as described;
-  - after a relaunch the notes and facts are in the first prompt and the planted items are still recalled.
-- **Acceptance:** all of the above on the iPhone.
+  search; nothing the memory block shows is recalled, and neither are the raw turns a shown note covers; when a note is
+  cut from the block by the 4.2 order, its entry and its raw turns are found again; with no memory the prompt is
+  byte-identical to main's.
+- **On-device validation:** four scripts, each under 10 minutes, one model per invocation for the local ones:
+  - `validation/c04.sh <model>` (serial-audio; estimated 8 minutes; for every catalog model at its loaded size, the
+    seeded history built once and reused; automatic recall off so only the memory block can supply an old fact):
+    - a name, a number and a preference planted in the first exchanges; history seeded and live turns added until those
+      exchanges are outside the window;
+    - asked again: recalled with auto-compact on, not with it off;
+    - the mood tag is produced on every reply;
+    - prompt tokens never above `n`; notes completed, `c` measured per model, job time and rejections recorded;
+    - turns injected right after each reply (short breaks): notes still complete across breaks;
+    - turns injected back to back: the conversation stays inside the window and the targets;
+    - first token and first audio per turn against the C01 baseline (pass criterion), including turns that interrupt a job;
+    - Auto-compact on/off in Settings changes behaviour as described;
+    - after a relaunch the notes and facts are in the first prompt and the planted items are still recalled.
+  - `validation/c04-lookup.sh <model>` (serial-audio; estimated 7 minutes): **lookup after compaction.** At a small
+    user-override `n` (which exists on main and fills in seconds) the window is filled and a step runs; a fact said only
+    in a moved-out exchange is asked about three ways: (i) recall on: the reply uses the fact and the prompt contains it
+    once (its note, and no recall block for the same turns); (ii) recall off, tool on: the model calls `search_memory` in
+    its own native format and the reply uses the fact; (iii) the memory block cut so that the note is dropped by the 4.2
+    order (a smaller `n`): the fact comes from the raw turn by recall, and the prompt contains it once.
+  - `validation/c04-remote.sh` (estimated 5 minutes): the compaction criteria above on the remote path with the window
+    the Mac server reports; the note request goes to the remote model with the local fallback.
+  - `validation/c04-lookup-remote.sh` (estimated 5 minutes): the same three-way lookup on the remote path.
+- **Acceptance:** all of the above on the iPhone, including the three lookups, local and remote.
 
 ### T05 Scheduled compaction: day and period summaries
 
@@ -914,19 +945,50 @@ the local path, with the step due when `free < e` (4.4); the note request goes t
   not shown and the part before the cut is shown from the entries that end before it; raw turns and notes are
   untouched; the memory block shows each stretch once at its highest level; changing the period affects only periods
   not yet summarised; summaries are written with auto-compact off.
-- **On-device validation:** `validation/t05.sh <model>` (serial-audio, one model per invocation; estimated 9 minutes) for each catalog model, and
-  `validation/t05-remote.sh` (estimated 5 minutes) for the remote path. The
-  seed is five weeks on a moved clock: ten days with three exchanges each, their notes, facts and vectors seeded, a
-  name, a number and a plan planted in week 1, and one seeded day left without notes so that one real note job, one
-  day job and the period jobs all run on the phone. The app runs injected turns with short breaks until
-  `rollup_state` reports nothing due:
-  - a day summary for every finished day and period summaries covering both finished 2-week periods, each shorter than
-    its source, passing the checks, each citing its span;
-  - raw turn and note counts unchanged;
-  - with automatic recall off, the week-1 items are answered from the memory block; with the window made too small to
-    hold the memory block (a harness override of `n`) and recall on, through recall;
-  - turns during roll-up jobs meet the interrupt target.
+- **On-device validation:** one model per invocation for the local scripts, each under 10 minutes:
+  - `validation/t05.sh <model>` (serial-audio; estimated 8 minutes) for each catalog model. The seed is five weeks on a
+    moved clock: ten days with three exchanges each, their notes, facts and vectors seeded, a name, a number and a plan
+    planted in week 1, and one seeded day left without notes so that one real note job, one day job and the period jobs
+    all run on the phone. The app runs injected turns with short breaks until `rollup_state` reports nothing due:
+    - a day summary for every finished day and period summaries covering both finished 2-week periods, each shorter than
+      its source, passing the checks, each citing its span;
+    - raw turn and note counts unchanged;
+    - with automatic recall off, the week-1 items are answered from the memory block;
+    - turns during roll-up jobs meet the interrupt target.
+  - `validation/t05-lookup.sh <model>` (serial-audio; estimated 7 minutes): **lookup after a day summary and after a
+    period summary.** The seed of the first script is reused. For a fact covered only by a day summary, and again for a
+    fact covered only by a period summary (the finer entries cut from the block by the 4.2 order, or the window made too
+    small by a harness override of `n`): with recall on the reply uses the fact and the prompt contains it once; with
+    recall off and the tool on the model calls `search_memory` and the reply uses the fact; with the summary itself cut
+    from the block, the raw turn is found by recall.
+  - `validation/t05-remote.sh` (estimated 5 minutes): the remote model writes the notes and the day and period summaries
+    for the same seed; each summary is shorter than its source, passes the same checks (whole sentences, every number
+    present in the source, no template tokens), cites its span, is written once; a failed remote request falls back to the
+    local model and the summary is still written; raw turn and note counts unchanged; the memory block shows each stretch
+    once at its highest level.
+  - `validation/t05-lookup-remote.sh` (estimated 5 minutes): the lookup scenario of `t05-lookup.sh` on the remote path.
 - **Acceptance:** all of the above on the iPhone.
+
+### Coverage of the request
+
+| Request (section 1) | Design | Item | Acceptance criterion | Script |
+|---|---|---|---|---|
+| 1 History window scales with the context | 4.1 | C03 parts 1 and 2 | history used equals `H`, complete in RAM up to `H`, no turn above `n` | `c03.sh`, `c03-remote.sh` |
+| 2 First-word delay measured at every size; room from real numbers | 4.6, 4.1, 4.10 | C01, then C02 to C04 | delay measured at the automatic size of each model and one override size; recall and tool bounds are the free cells | `c01-baseline.sh`, rows in `c02.sh`, `c03.sh`, `c04.sh` |
+| 3 Automatic compaction, configurable, per model | 4.3, 4.7 | C04 | Auto-compact on/off changes behaviour; notes complete | `c04.sh` |
+| 4 Carry as much context as possible | 4.4 | C02, C03 part 2 | history in use reaches the trigger of 4.4, not less; steps at the trigger | `c02.sh`, sim arithmetic tests |
+| 5 Background, at every break, inside the window | 4.4, 4.5 | C02, C04 | interrupt target met; sequence 0 reused in full; swapped prompt reused | `c02.sh`, `c02-remote.sh`, `c04.sh` |
+| 6 Saved permanently, one timeline, by id | 4.8 | T01 (done) | rows survive relaunch; window restored | `t01.sh` |
+| 7 Scheduled compaction, two weeks or a month | 4.3 | T05 | day and period summaries written once, within checks | `t05.sh`, `t05-remote.sh` |
+| 8 Search by full text and embeddings; memory tool | 4.9, 4.11 | T02 (done), T03, T04 | paraphrase and exact-name finds; the model calls the tool and answers from it | `t02.sh`, `t04.sh`, `t04-remote.sh` |
+| 9 Rev 5 still applies: budget, rolling window, summarising in the background | 4.1, 4.3, 4.4 | C03, C02, C04 | as items 1, 4 and 5 | as above |
+| 10 No hard-coded limits | whole document | C03 part 2, T03 | the source grep finds none of the removed names; search has no depth, minimum or default limit | sim tests of C03 and T03 |
+| Agreed: automatic recall besides the tool | 4.10 | T03 | planted facts recalled after Reset chat; none with recall off | `t03.sh`, `t03-remote.sh` |
+| Agreed: raw turns never deleted | 4.2, 4.8 | C04, T05 | raw turn and note counts unchanged by compaction | `c04.sh`, `t05.sh` |
+| Agreed: Reset clears the live window only; Erase memory wipes the timeline | 4.8 | T01 (done) | rows remain after Reset; tables empty after Erase | `t01.sh` |
+| Agreed: pictures saved as the text of the exchange | 4.8, 4.3 | T01 (done), C04 | no pixels stored; an image exchange enters a note as text | `t01.sh`, sim tests of C04 |
+| Agreed: privacy policy rewritten | 4.12 | T01, T02, T03 | the policy states local storage, backup, erase, the embedding download and snippets sent to a remote server | policy test, `t03-remote.sh` |
+| Lookup after compaction | 4.2, 4.9 to 4.11 | C04, T05 | the three-way lookup after a step, a day summary and a period summary, local and remote; the prompt holds the fact once | `c04-lookup.sh`, `c04-lookup-remote.sh`, `t05-lookup.sh`, `t05-lookup-remote.sh` |
 
 ## 6. Risks
 
@@ -952,8 +1014,8 @@ the local path, with the step due when `free < e` (4.4); the note request goes t
 
 ## 7. Decisions worth a look in review
 
-1. The history window is all of `n`. With a shared-cell build or a second context the window grows to `n − B − 2·k·e`
-   before a step, and `B` is small because the tail is only the turns no note covers; with in-place trim (where C01
+1. The history window is all of `n`. With a shared-cell build the history in use grows to `H − B − 2·k·e` before a step
+   (`H − k·e` with a second context), and `B` is small because the tail is only the turns no note covers; with in-place trim (where C01
    proves the model accepts it) there is no `B` and it is the first choice.
 2. The tail is not chosen: it is the turns no note covers yet, and never less than the newest exchange. Everything a note
    covers leaves the raw window and is represented by its note in the memory block: the prefix changes once per step, a

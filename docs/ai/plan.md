@@ -771,8 +771,8 @@ Shared contract on main: `Volocal/Tools/ToolTypes.swift` (`ToolValue`, `ToolFiel
 - The design, the files, the tests, the on-device validation and the acceptance of each of these items are in
   `docs/ai/context-plan.md` (rev 7), section 5. No hard-coded limits: the history window, the recall size and the
   compaction step come from the loaded context, the user's settings and measured quantities. T01 and T02 are done.
-  Dependencies: C03, C01, T03 and T04 are built in parallel; C03 part 1 (budget) merges first, C03 part 2 (the window)
-  merges together with C02; T03 integrates after C03 part 1 and T04 after C03 part 1 and T03 (search without limits);
+  Dependencies: C03, C01, T03 and T04 are built in parallel; C03 part 1 (budget, remote window lookup) merges first, C03
+  part 2 (the window, the remote per-request cut) merges together with C02; T03 integrates after C03 part 1 and T04 after C03 part 1 and T03 (search without limits);
   C02 needs C01 and C03; C04 needs C02 and C03; T05 needs C04.
 - **T01 Timeline store and the saved conversation:** `Volocal/Memory/` (SQLite + FTS5 store, recorder), every turn
   saved by id, the conversation restored at launch, Reset chat as a marker row, Erase memory in the new Memory tab,
@@ -788,8 +788,10 @@ Shared contract on main: `Volocal/Tools/ToolTypes.swift` (`ToolValue`, `ToolFiel
   `IdleWork` engine jobs. `validation/c02.sh`.
 - **C03 Budget, restore by token count, no fixed limits:** `LLM/ContextBudget.swift`; `HistoryWindow` takes the budget's
   `H`; the fixed turn and token limits, the entry cap and the tool margin are deleted. `validation/c03.sh`.
-- **C04 Auto-compaction:** memory block, note jobs, facts. `validation/c04.sh`.
-- **T05 Scheduled compaction:** day and period summaries. `validation/t05.sh`.
+- **C04 Auto-compaction:** memory block, note jobs, facts; lookup after compaction (recall, tool, cut block), local and
+  remote. `validation/c04.sh`, `c04-lookup.sh`, `c04-remote.sh`, `c04-lookup-remote.sh`.
+- **T05 Scheduled compaction:** day and period summaries; lookup after a day and a period summary. `validation/t05.sh`,
+  `t05-lookup.sh`, `t05-remote.sh`, `t05-lookup-remote.sh`. The plan ends section 5 with a coverage table of the request.
 
 #### Z01 Spec/docs sync
 - **Files:** M `docs/ai/initial-spec.md` (decisions: 33-mood vocabulary, ATS decision, fallback mid-turn policy, resume design, NetworkGate), `CLAUDE.md` (harness commands registry link); N `docs/ai/validation-report.md` (Phase 4).
