@@ -75,15 +75,34 @@ final class WarningSheddingTests: XCTestCase {
     }
 
     func testNothingFreedAtTheDesignPoint() {
-        // the plan: 280 + 653.3 + 505 = 1438.3 MB, checkpoints 413 MB held: planned available = 4096 - (1438.3 + 413 + 220)
+        // the plan 1438.3 MB, checkpoints 413 MB held, the app measured 200 MB beyond them: planned available = 4096 - (1438.3 + 413 + 200)
         let plannedFootprint = UInt64(1438.3 * 1_048_576.0)
-        let pa = WarningShedding.plannedAvailable(limitBytes: 4096 * mb, plannedFootprintBytes: plannedFootprint, checkpointBytes: 413 * mb)
-        XCTAssertEqual(Double(pa) / 1_048_576, 4096 - 1438.3 - 413 - 220, accuracy: 0.01)
-        // measured at the warning: available 2024.8 and 2026.2 MB: inside
-        XCTAssertEqual(WarningShedding.excess(availableBytes: UInt64(2024.8 * 1_048_576.0), plannedAvailableBytes: pa), 0)
-        // 100 MB more resident than the design point is short by exactly 100 MB
+        let pa = WarningShedding.plannedAvailable(limitBytes: 4096 * mb, plannedFootprintBytes: plannedFootprint, checkpointBytes: 413 * mb, extraBytes: Int64(200 * mb))
+        XCTAssertEqual(Double(pa) / 1_048_576, 4096 - 1438.3 - 413 - 200, accuracy: 0.01)
+        XCTAssertEqual(WarningShedding.excess(availableBytes: pa, plannedAvailableBytes: pa), 0)
         XCTAssertEqual(WarningShedding.excess(availableBytes: pa - 100 * mb, plannedAvailableBytes: pa), 100 * mb)
+        // nothing measured yet: extra 0, the plan is stricter by exactly that much
+        let none = WarningShedding.plannedAvailable(limitBytes: 4096 * mb, plannedFootprintBytes: plannedFootprint, checkpointBytes: 413 * mb, extraBytes: 0)
+        XCTAssertEqual(none - pa, 200 * mb)
+        // a negative extra (the projector the plan counts is not loaded) raises the planned available memory
+        let neg = WarningShedding.plannedAvailable(limitBytes: 4096 * mb, plannedFootprintBytes: plannedFootprint, checkpointBytes: 0, extraBytes: -Int64(700 * mb))
+        XCTAssertEqual(Double(neg) / 1_048_576, 4096 - 1438.3 + 700, accuracy: 0.01)
         XCTAssertEqual(WarningShedding.plan(excess: 0, checkpoints: cks(), projectorBytes: 684 * mb, projectorRebuildSeconds: 2, readTokensPerSecond: 100), WarningShedding.Plan())
+    }
+
+    func testSettledExtraIsKeptPerModelSizeAndProjectorState() {
+        let d = UserDefaults(suiteName: "ckpt.test.\(UUID().uuidString)")!
+        let k1 = SettledExtra.key(model: "m.gguf", nCtx: 36864, projectorLoaded: true)
+        let k2 = SettledExtra.key(model: "m.gguf", nCtx: 36864, projectorLoaded: false)
+        let k3 = SettledExtra.key(model: "m.gguf", nCtx: 4096, projectorLoaded: true)
+        XCTAssertNil(SettledExtra.read(key: k1, defaults: d))
+        SettledExtra.record(Int64(200 * mb), key: k1, defaults: d)
+        SettledExtra.record(-Int64(500 * mb), key: k2, defaults: d)
+        SettledExtra.record(Int64(150 * mb), key: k1, defaults: d)   // the latest of the current load
+        XCTAssertEqual(SettledExtra.read(key: k1, defaults: d), Int64(150 * mb))
+        XCTAssertEqual(SettledExtra.read(key: k2, defaults: d), -Int64(500 * mb))
+        XCTAssertNil(SettledExtra.read(key: k3, defaults: d))
+        XCTAssertEqual(SettledExtra.observed(footprint: 2000 * mb, plannedFootprint: 1400 * mb, checkpoints: 400 * mb), Int64(200 * mb))
     }
 
     func testEqualCostFreesFewerBytes() {

@@ -525,7 +525,7 @@ summaries. While the reply is still playing, 2 to 5 run and prewarm follows when
   read keeps every turn inside the window.
 - **Memory warning:** side sequence, job progress and the embedding model are dropped; the projector and the checkpoints are
   dropped only for the distance the process is beyond its design point (the plan's footprint, the checkpoints it holds and the
-  measured extra of a settled window; available memory below the limit minus those), the cheapest to rebuild first (projector, then the checkpoints by the tokens their loss makes the next
+  extra the app measured at its settled state; available memory below the limit minus those), the cheapest to rebuild first (projector, then the checkpoints by the tokens their loss makes the next
   turn read again at the measured reading speed; the rolling one last), and nothing when the floor is kept. Everything in
   the timeline store stays. If the memory cap lowers the context size, the model reloads, the budget is recomputed and
   the next turn uses the bounded read.

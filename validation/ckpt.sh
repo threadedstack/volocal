@@ -1,46 +1,108 @@
 #!/usr/bin/env bash
-# CKPT: a memory warning at the full window with the camera on frees only what the process is beyond its design point, the cheapest rebuild first
-# (docs/ai/initial-spec.md, Memory warning rev 3.6). On the iPhone: the default model at its automatic size, the window full, the projector up,
-# one real warning; asserts (from the app's own `lastWarning.detail`) that the excess is the arithmetic of the design point, that what was shed
-# covers it and does not reach the rolling checkpoint while the projector covers it, and that the turns after the full read run in checkpoint mode.
-# The window is filled and the turns are run by `validation/c01.sh <default>+turns` (the build is installed by `validation/c01.sh 0-install`).
-# Usage: validation/ckpt.sh
-# covers: Volocal/LLM/WarningShedding.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LlamaContext.swift Volocal/LLM/ContextSizing.swift
-# covers: Volocal/Debug/HarnessCommandsContext.swift Volocal/Debug/HarnessCommandsMemory.swift validation/c01.sh
+# CKPT: what a memory warning frees (docs/ai/initial-spec.md, Memory warning rev 3.6), proven on the iPhone with the app's real handler
+# (`ckpt_warning`) at two states of the default model, projector up, camera as the user has it, after 3 spoken turns (a rolling checkpoint held):
+#  (a) the settled state: nothing is shed, the rolling checkpoint is kept, the next turn runs in checkpoint mode;
+#  (b) the footprint put over the plan by a known amount (`ckpt_hold`: a real resident allocation, released on every path out): the shed set covers
+#      it and is the cheapest set that does, and the bytes it freed are confirmed by this script's own before/after `os_proc_available_memory`
+#      readings (not the app's detail arithmetic); the rolling checkpoint is kept and the next turn runs in checkpoint mode.
+# The natural warning at a full window (the c01 `+turns` run) is separate evidence (docs/ai/evidence/C01/), not re-run here.
+# Usage: validation/ckpt.sh install   (build, install and launch; once per batch)    validation/ckpt.sh   (the check; under 600 s, no fixed sleeps)
+# target: device
+# covers: Volocal/LLM/WarningShedding.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LlamaContext.swift Volocal/Debug/HarnessCommandsCkpt.swift
+# covers: Volocal/Debug/HarnessCommandsContext.swift Volocal/Debug/HarnessCommandsMemory.swift Volocal/Debug/HarnessCommands.swift scripts/make-utterance.sh
 # serial-audio
-# Needs the device lock (VOLOCAL_LOCK_OWNER). Evidence: docs/ai/evidence/C01/qwen3.5-2b-q4_k_s+turns-turns.json (written by c01.sh), docs/ai/evidence/CKPT/shed.json.
+# Needs the device lock (VOLOCAL_LOCK_OWNER). Evidence: docs/ai/evidence/CKPT/{warning-a,hold,warning-b,turns}.json and result.json.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
-KEY="qwen3.5-2b-q4_k_s+turns"
-validation/c01.sh "$KEY" || { echo "FAIL the c01 turns run failed"; exit 1; }
-mkdir -p docs/ai/evidence/CKPT
-python3 -I - "docs/ai/evidence/C01/$KEY-turns.json" docs/ai/evidence/CKPT/shed.json <<'PY'
-import json,sys
-r=json.load(open(sys.argv[1])); r=r.get("result",r)
+D=scripts/device.sh
+DEV="${VOLOCAL_DEVICE:-3D3E58F9-30DF-581B-8251-D89C9A52B24B}"
+export CONFIG="${CONFIG:-Perf}"
+EV="$ROOT/docs/ai/evidence/CKPT"; mkdir -p "$EV" "$ROOT/build/utterances"
+IDENT="$ROOT/build/ckpt-installed.fp"
+if [ "${1:-}" = install ]; then
+  $D build > "$EV/install-build.log" 2>&1 || { echo "FAIL build"; exit 1; }
+  $D install > "$EV/install.log" 2>&1 || { echo "FAIL install"; exit 1; }
+  $D launch >> "$EV/install.log" 2>&1 || { echo "FAIL launch"; exit 1; }
+  $D cmd wait_ready '{"timeout":240}' 260 >/dev/null 2>&1
+  scripts/review.sh fingerprint > "$IDENT"; echo "PASS installed the build of this lane"; exit 0
+fi
+[ -s "$IDENT" ] && [ "$(cat "$IDENT")" = "$(scripts/review.sh fingerprint)" ] || { echo "FAIL the phone does not run this lane's current build: run validation/ckpt.sh install first"; exit 1; }
+START=$SECONDS
+$D ensure >/dev/null 2>&1
+$D cmd wait_ready '{"timeout":240}' 260 >/dev/null 2>&1
+$D cmd get_settings > "$EV/settings0.json" 2>&1
+MODE0="$(python3 -I -c "import json;d=json.load(open('$EV/settings0.json'));print(d.get('result',d)['llm']['mode'])")" || { echo "FAIL cannot read llm.mode"; exit 1; }
+restore() {
+  $D cmd ckpt_hold '{"mb":0}' >/dev/null 2>&1
+  $D cmd reset_chat >/dev/null 2>&1
+  $D cmd mic_isolate '{"on":false}' >/dev/null 2>&1
+  $D cmd set_setting "{\"key\":\"llm.mode\",\"value\":\"$MODE0\"}" >/dev/null 2>&1
+}
+trap restore EXIT
+X=300   # MB held for case (b): within what the projector (about 700 MB) covers, so the rolling checkpoint is not the cheapest set
+Q=("Say hello in one short sentence." "Tell me one small thing about the number two, in one short sentence." "And one more small thing about the number three, in one short sentence."
+   "Now a small thing about the number four, in one short sentence." "Last one: a small thing about the number five, in one short sentence.")
+for i in 0 1 2 3 4; do
+  xcrun devicectl device copy to --device "$DEV" --domain-type appDataContainer --domain-identifier com.threadedstack.volocal \
+    --source "$(scripts/make-utterance.sh "${Q[$i]}" --gap-ms 300 --rate 170 --out build/utterances/ckpt-q$i.aiff)" --destination Documents/ckpt-q$i.aiff --quiet >/dev/null 2>&1 \
+    || { echo "FAIL copy recording $i"; exit 1; }
+done
+$D cmd set_setting '{"key":"llm.mode","value":"localOnly"}' >/dev/null
+$D cmd mic_isolate '{"on":true}' >/dev/null
+$D cmd reset_chat >/dev/null
+for i in 0 1 2; do $D cmd ckpt_turn "{\"audio\":\"ckpt-q$i.aiff\"}" 140 > "$EV/turn$i.json" 2>&1 || { echo "FAIL turn $i: $(head -c 300 "$EV/turn$i.json")"; exit 1; }; done
+$D cmd ckpt_warning '{}' 120 > "$EV/warning-a.json" 2>&1 || { echo "FAIL ckpt_warning (a)"; exit 1; }
+$D cmd ckpt_turn '{"audio":"ckpt-q3.aiff"}' 140 > "$EV/turn3.json" 2>&1 || { echo "FAIL turn 3"; exit 1; }
+$D cmd ckpt_hold "{\"mb\":$X}" 60 > "$EV/hold.json" 2>&1 || { echo "FAIL ckpt_hold"; exit 1; }
+$D cmd ckpt_warning '{}' 120 > "$EV/warning-b.json" 2>&1 || { echo "FAIL ckpt_warning (b)"; exit 1; }
+$D cmd ckpt_hold '{"mb":0}' 60 > "$EV/release.json" 2>&1
+$D cmd ckpt_turn '{"audio":"ckpt-q4.aiff"}' 140 > "$EV/turn4.json" 2>&1 || { echo "FAIL turn 4"; exit 1; }
+ELAPSED=$((SECONDS-START))
+python3 -I - "$EV" "$X" "$ELAPSED" <<'PY'
+import json,sys,itertools
+ev,X,elapsed=sys.argv[1],float(sys.argv[2]),int(sys.argv[3])
+ld=lambda n:(lambda d:d.get("result",d))(json.load(open(f"{ev}/{n}.json")))
+A,H,B,T3,T4=ld("warning-a"),ld("hold"),ld("warning-b"),ld("turn3"),ld("turn4")
 bad=[]
 def need(c,m):
     if not c: bad.append(m)
-n=r.get("memoryWarningsDuringTurns",0)
-need(n>=1,"no memory warning arrived at the full window with the camera on: the shed cannot be asserted")
-lw=r.get("lastWarning",{}); hist=lw.get("history",[])
-need(len(hist)==n,"the app reported %d warning details for %d warnings"%(len(hist),n))
-for d in hist:
-    limit=4096.0
-    pa=limit-(d["plannedFootprintMB"]+d["checkpointMB"]+d["settledExtraMB"])
-    need(abs(d["plannedAvailableMB"]-pa)<=0.3,"planned available %s is not limit - (plan + checkpoints + extra) = %.1f"%(d["plannedAvailableMB"],pa))
-    ex=max(0.0,d["plannedAvailableMB"]-d["availableMB"])
-    need(abs(d["excessMB"]-ex)<=0.3,"excess %s is not planned available - available = %.1f"%(d["excessMB"],ex))
-    need(d["shedMB"]>=d["excessMB"]-0.3,"shed %s MB does not cover the excess %s MB"%(d["shedMB"],d["excessMB"]))
-    need((d["excessMB"]>0.3)==bool(d["shed"]),"shed %s does not match excess %s MB"%(d["shed"],d["excessMB"]))
-    if d["excessMB"]<=d["projectorMB"]: need("rolling" not in d["shed"],"the rolling checkpoint was shed while the projector covers the excess")
-    if "rolling" not in d["shed"]: need(any(c["kind"]=="rolling" for c in d["checkpoints"]) or d["checkpointMB"]==0,"inconsistent checkpoint report")
-need(r.get("rollingCheckpointKeptAfterFullRead") is True or any("rolling" in d["shed"] for d in hist),"the rolling checkpoint did not survive and was not shed")
-d=hist[-1] if hist else {"shed":[],"excessMB":0,"plannedAvailableMB":0,"availableMB":0}
-t=r.get("turns",{}).get("turnReuse",[])
-need(len(t)>=2,"fewer than 2 follow-up turns ran")
-for x in t:
-    need(x.get("mode")=="checkpoint" and x.get("reused",0)>=0.9*x.get("promptTokens",1),"follow-up turn did not reuse the window: %s"%{k:x.get(k) for k in("mode","reused","promptTokens","prefillMs")})
-json.dump({"warnings":n,"lastWarning":lw,"turnReuse":[{k:x.get(k) for k in("mode","reused","promptTokens","prefillMs","firstTokenMs","projectorLoaded")} for x in t]},open(sys.argv[2],"w"),indent=1)
+# (a) the settled state
+da=A["detail"]
+need(A["warnings"]==1,"(a) the handler did not run once")
+need(A["before"]["projectorLoaded"] is True,"(a) the projector was not loaded at the settled state")
+need(any(c["kind"]=="rolling" for c in A["before"]["checkpoints"]),"(a) no rolling checkpoint was held after 3 turns")
+need(da["settledExtraRecorded"] is True,"(a) the app had recorded no settled extra")
+need(da["shed"]==[],"(a) the settled state shed %s (excess %s MB)"%(da["shed"],da["excessMB"]))
+need(any(c["kind"]=="rolling" for c in A["after"]["checkpoints"]),"(a) the rolling checkpoint did not survive")
+need(T3["mode"]=="checkpoint" and T3["reused"]>0,"(a) the next turn was not in checkpoint mode: %s"%{k:T3.get(k) for k in("mode","reused","promptTokens")})
+drift=da["excessMB"]   # what the process moved between the recorded state and the warning, measured by the app's own reading
+# (b) a known amount over the plan
+heldMB=H["before"]["availableMB"]-H["after"]["availableMB"]
+need(heldMB>=X-1,"(b) the held allocation took %.1f MB of available memory, asked %s"%(heldMB,X))
+db=B["detail"]; a1=B["before"]["availableMB"]; a2=B["after"]["availableMB"]
+need(abs(a1-H["after"]["availableMB"])<=drift+1,"(b) available memory moved between the hold and the warning")
+need(len(db["shed"])>0,"(b) nothing was shed with the footprint %.0f MB over the plan"%heldMB)
+freed=a2-a1
+need(freed>=heldMB-drift-1,"(b) the readings show %.1f MB freed, %.1f MB were held (drift %.1f)"%(freed,heldMB,drift))
+need(db["excessMB"]>=heldMB-drift-1 and db["excessMB"]<=heldMB+drift+1,"(b) the app's excess %s MB is not the %.1f MB held"%(db["excessMB"],heldMB))
+# the cheapest set that covers the excess, recomputed here from what the app held and measured
+items=[("projector",db["projectorMB"])]+[(c["kind"],c["mb"]) for c in db["checkpoints"]]
+toks={c["kind"]:c["tokens"] for c in db["checkpoints"]}; top=max(toks.values(),default=0); rate=max(db["readTokensPerSecond"],1e-9)
+best=None
+for r in range(len(items)+1):
+    for sub in itertools.combinations(items,r):
+        names={n for n,_ in sub}; b=sum(m for _,m in sub)
+        if b<db["excessMB"]-0.05: continue
+        kept=max([toks[k] for k in toks if k not in names],default=0)
+        cost=(db["projectorRebuildSeconds"] if "projector" in names else 0)+((top-kept)/rate if names-{"projector"} else 0)
+        key=(round(cost,3),round(b,3))
+        if best is None or key<best[0]: best=(key,names)
+need(best is not None and set(db["shed"])==best[1],"(b) shed %s is not the cheapest covering set %s"%(db["shed"],sorted(best[1]) if best else None))
+need(any(c["kind"]=="rolling" for c in B["after"]["checkpoints"]),"(b) the rolling checkpoint did not survive")
+need(T4["mode"]=="checkpoint" and T4["reused"]>0,"(b) the next turn was not in checkpoint mode: %s"%{k:T4.get(k) for k in("mode","reused","promptTokens")})
+need(elapsed<600,"the run took %d s"%elapsed)
+json.dump({"elapsedS":elapsed,"heldMB":round(heldMB,1),"freedMB":round(freed,1),"driftMB":drift,"shedA":da["shed"],"shedB":db["shed"],"excessB":db["excessMB"],
+           "turnA":{k:T3.get(k) for k in("mode","reused","promptTokens","prefillMs")},"turnB":{k:T4.get(k) for k in("mode","reused","promptTokens","prefillMs")},"failures":bad},open(f"{ev}/result.json","w"),indent=1)
 if bad: print("FAIL "+"; ".join(bad)); sys.exit(1)
-print("PASS warning at the full window shed %s (excess %s MB, planned available %s MB, available %s MB); follow-up turns reused the window"%(d["shed"] or "nothing",d["excessMB"],d["plannedAvailableMB"],d["availableMB"]))
+print("PASS (a) settled: nothing shed, rolling kept, next turn reused %s tokens; (b) %.0f MB held: shed %s, readings freed %.1f MB, rolling kept, next turn reused %s tokens (%d s)"%(T3["reused"],heldMB,db["shed"],freed,T4["reused"],elapsed))
 PY

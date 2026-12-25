@@ -751,6 +751,18 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// (reloaded on demand, the window untouched) before any checkpoint, the rolling checkpoint (a whole-window re-read) last.
     /// Decided when the context is free (behind a turn in flight), from the distance then.
     func handleMemoryWarning() {
+        guard let ctx = beginWarning() else { return }
+        trackContextWork(Task { @MainActor in await shedForWarning(ctx) })
+    }
+
+    /// The same warning, run to its end (harness): the shed decided, applied, and the projector's free finished.
+    func handleMemoryWarningAndWait() async {
+        guard let ctx = beginWarning() else { return }
+        await shedForWarning(ctx)
+        await drainContextWork()
+    }
+
+    private func beginWarning() -> LlamaContext? {
         memoryWarnings += 1
         let nCtx = llamaContext?.contextSize ?? contextParams.nCtx
         lastWarningDroppedMB = 0
@@ -760,12 +772,31 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         lastWarningAvailableMB = MemoryBudget.mb(MemoryBudget.available())
         lastWarningProjectorLoaded = isVisionLoaded
         logger.warning("[mem] warning footprint_mb=\(lastWarningFootprintMB) available_mb=\(lastWarningAvailableMB) n_ctx=\(nCtx)")
-        guard let ctx = llamaContext else { return }
-        trackContextWork(Task { @MainActor in
+        return llamaContext
+    }
+
+    /// The key of the settled extra for the model loaded now, in the state it is in now.
+    private var settledExtraKey: String? {
+        guard let name = tokenizerID, let n = llamaContext?.contextSize else { return nil }
+        return SettledExtra.key(model: name, nCtx: n, projectorLoaded: isVisionLoaded)
+    }
+
+    /// After a completed turn: what the process holds beyond the plan and its checkpoints, for the current state (`SettledExtra`).
+    private func recordSettledExtra(checkpointBytes: UInt64) {
+        guard !isGenerating, plannedFootprintBytes > 0, let key = settledExtraKey else { return }
+        let extra = SettledExtra.observed(footprint: MemoryBudget.footprint(), plannedFootprint: plannedFootprintBytes, checkpoints: checkpointBytes)
+        SettledExtra.record(extra, key: key)
+        logger.info("[mem] settled extra_mb=\(MemoryBudget.mb(UInt64(max(extra, 0)))) negative=\(extra < 0) key=\(key)")
+    }
+
+    private func shedForWarning(_ ctx: LlamaContext) async {
+        do {
             let held = await ctx.checkpointSummary()
             let ckBytes = held.checkpoints.reduce(UInt64(0)) { $0 + $1.bytes }
             let available = MemoryBudget.available(), footprint = MemoryBudget.footprint()
-            let plannedAvail = WarningShedding.plannedAvailable(limitBytes: MemoryBudget.launchLimit, plannedFootprintBytes: plannedFootprintBytes, checkpointBytes: ckBytes)
+            let recorded = settledExtraKey.flatMap { SettledExtra.read(key: $0) }
+            let extra = recorded ?? 0
+            let plannedAvail = WarningShedding.plannedAvailable(limitBytes: MemoryBudget.launchLimit, plannedFootprintBytes: plannedFootprintBytes, checkpointBytes: ckBytes, extraBytes: extra)
             let excess = WarningShedding.excess(availableBytes: available, plannedAvailableBytes: plannedAvail)
             let projector = isVisionLoaded ? MemoryBudget.visionBytes : 0
             // Losing the projector also loses the images it had encoded: re-encoding them costs their count times the last measured encode.
@@ -782,19 +813,18 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             }
             lastWarningDroppedMB = MemoryBudget.mb(plan.freedBytes - (plan.dropProjector ? projector : 0))
             lastWarningShed = (plan.dropProjector ? ["projector"] : []) + plan.dropCheckpoints.map(\.rawValue).sorted()
-            let planned = plannedFootprintBytes + ckBytes
-            let observedExtra = footprint > planned ? footprint - planned : 0
             lastWarningDetail = ["shed": lastWarningShed, "shedMB": MemoryBudget.mb(plan.freedBytes), "excessMB": MemoryBudget.mb(excess),
-                                 "plannedAvailableMB": MemoryBudget.mb(plannedAvail), "availableMB": MemoryBudget.mb(available), "footprintMB": MemoryBudget.mb(footprint),
+                                 "limitMB": MemoryBudget.mb(MemoryBudget.launchLimit), "plannedAvailableMB": MemoryBudget.mb(plannedAvail),
+                                 "availableMB": MemoryBudget.mb(available), "footprintMB": MemoryBudget.mb(footprint),
                                  "plannedFootprintMB": MemoryBudget.mb(plannedFootprintBytes), "checkpointMB": MemoryBudget.mb(ckBytes),
-                                 "settledExtraMB": MemoryBudget.mb(WarningShedding.settledExtraBytes), "observedExtraMB": MemoryBudget.mb(observedExtra),
-                                 "projectorMB": MemoryBudget.mb(projector), "rebuildSeconds": (plan.rebuildSeconds * 10).rounded() / 10,
-                                 "readTokensPerSecond": held.readTokensPerSecond.rounded(),
+                                 "settledExtraMB": Double(extra) / 1_048_576, "settledExtraRecorded": recorded != nil,
+                                 "projectorMB": MemoryBudget.mb(projector), "projectorRebuildSeconds": (projectorSeconds * 100).rounded() / 100,
+                                 "rebuildSeconds": (plan.rebuildSeconds * 10).rounded() / 10, "readTokensPerSecond": held.readTokensPerSecond.rounded(),
                                  "checkpoints": held.checkpoints.map { ["kind": $0.kind.rawValue, "tokens": $0.tokens, "mb": MemoryBudget.mb($0.bytes)] as [String: Any] }]
             warningHistory.append(lastWarningDetail)
             if warningHistory.count > 16 { warningHistory.removeFirst() }
-            logger.warning("[mem] warning shed excess_mb=\(MemoryBudget.mb(excess)) planned_available_mb=\(MemoryBudget.mb(plannedAvail)) available_mb=\(MemoryBudget.mb(available)) checkpoint_mb=\(MemoryBudget.mb(ckBytes)) observed_extra_mb=\(MemoryBudget.mb(observedExtra)) shed=\(lastWarningShed.joined(separator: ",")) rebuild_s=\(String(format: "%.1f", plan.rebuildSeconds))")
-        })
+            logger.warning("[mem] warning shed excess_mb=\(MemoryBudget.mb(excess)) planned_available_mb=\(MemoryBudget.mb(plannedAvail)) available_mb=\(MemoryBudget.mb(available)) checkpoint_mb=\(MemoryBudget.mb(ckBytes)) extra_recorded=\(recorded != nil) shed=\(lastWarningShed.joined(separator: ",")) rebuild_s=\(String(format: "%.1f", plan.rebuildSeconds))")
+        }
     }
 
     func didBecomeActive() {
@@ -1269,6 +1299,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             lastReason = reason.rawValue
             lastTokenCount = tokenCount
             lastTurnID = seq
+            if reason != .cancel && reason != .error && llamaContext === ctx { recordSettledExtra(checkpointBytes: UInt64(ckBytes)) }
         }
     }
 

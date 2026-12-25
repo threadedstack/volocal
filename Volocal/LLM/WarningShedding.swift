@@ -20,19 +20,14 @@ enum WarningShedding {
         var rebuildSeconds = 0.0
     }
 
-    /// What is resident at a settled full window beyond what the sizing counts and beyond the checkpoints, measured on the iPhone 13 Pro Max
-    /// (default model, projector up, camera on, the window full, at the moment the system's own warning arrived, so before anything was
-    /// shed): footprint minus (`otherModelsBytes` + projector and encoder buffer + the estimate's own footprint) minus the checkpoints held.
-    /// Run 1: 2071.2 - (280 + 653.3 + 505.0) - 413.0 = 219.9 MB; run 2: 2069.8 - (280 + 653.3 + 505.0) - 429.1 = 202.4 MB
-    /// (docs/ai/evidence/CKPT/design-point.json). The largest of the runs, rounded up to a whole MB, as `ContextSizing.otherModelsBytes` is.
-    static let settledExtraBytes: UInt64 = 220 * 1_048_576
-
-    /// The available memory of a process at its design point: the limit minus what the plan puts in the footprint (`plannedFootprintBytes` =
-    /// other models + projector and encoder buffer + the estimate's footprint, the terms `ContextSizing.automatic` counts, with the mapped
-    /// weights outside it as the estimate's `footprintBytes` is), the checkpoints it holds, and the measured extra of a settled window.
-    static func plannedAvailable(limitBytes: UInt64, plannedFootprintBytes: UInt64, checkpointBytes: UInt64) -> UInt64 {
-        let used = plannedFootprintBytes + checkpointBytes + settledExtraBytes
-        return limitBytes > used ? limitBytes - used : 0
+    /// The design point's available memory: the limit minus what the plan puts in the footprint (`plannedFootprintBytes` = other models +
+    /// projector and encoder buffer + the estimate's footprint, the terms `ContextSizing.automatic` counts, the mapped weights outside it as
+    /// the estimate's `footprintBytes` is), the checkpoints held now, and `extraBytes`: what the app itself measured resident beyond those two
+    /// (`SettledExtra`; 0 until it has measured, which sheds more: the safe side). Signed: with the projector not loaded the plan is above
+    /// what is resident.
+    static func plannedAvailable(limitBytes: UInt64, plannedFootprintBytes: UInt64, checkpointBytes: UInt64, extraBytes: Int64) -> UInt64 {
+        let used = Int64(clamping: plannedFootprintBytes) + Int64(clamping: checkpointBytes) + extraBytes
+        return used < Int64(clamping: limitBytes) ? UInt64(Int64(clamping: limitBytes) - max(used, 0)) : 0
     }
 
     /// How far the process is short of its design point: 0 inside it (a warning at the design point frees nothing), and exactly what it
@@ -67,5 +62,32 @@ enum WarningShedding {
             best = p
         }
         return best ?? fallback
+    }
+}
+
+
+/// What the loaded model holds beyond the plan and its checkpoints (compute buffers, dirty weight pages, image cache, allocator slack): it grows
+/// with the model and the context size, so the app measures it. Recorded after every completed turn (no generation in flight; the checkpoints
+/// of that turn made, the speech and the camera running as in use): `footprint - plannedFootprint - checkpoints held`. That state is the
+/// reference because it is the one the app settles to between turns, with everything the next turn reuses resident. One value per
+/// (model file, n_ctx, projector loaded or not), the latest of the current load kept, in the app's own storage so a relaunch has it.
+enum SettledExtra {
+    static let storeKey = "warningSettledExtraBytes"
+
+    static func key(model: String, nCtx: Int, projectorLoaded: Bool) -> String { "\(model)|\(nCtx)|\(projectorLoaded ? "proj" : "text")" }
+
+    static func observed(footprint: UInt64, plannedFootprint: UInt64, checkpoints: UInt64) -> Int64 {
+        Int64(clamping: footprint) - Int64(clamping: plannedFootprint) - Int64(clamping: checkpoints)
+    }
+
+    static func record(_ bytes: Int64, key: String, defaults: UserDefaults = .standard) {
+        var d = (defaults.dictionary(forKey: storeKey) as? [String: Double]) ?? [:]
+        d[key] = Double(bytes)
+        defaults.set(d, forKey: storeKey)
+    }
+
+    /// The recorded value for `key`; nil before the app has measured one.
+    static func read(key: String, defaults: UserDefaults = .standard) -> Int64? {
+        ((defaults.dictionary(forKey: storeKey) as? [String: Double])?[key]).map { Int64($0) }
     }
 }

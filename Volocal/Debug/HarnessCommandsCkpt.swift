@@ -1,0 +1,57 @@
+#if DEBUG
+import Foundation
+
+/// CKPT harness (validation/ckpt.sh): the real memory-warning handler run once at the state the app is in, a real allocation held to put
+/// the footprint a known amount over the plan, and one spoken turn.
+@MainActor
+enum HarnessCommandsCkpt {
+    /// The held allocation (pages filled with random bytes, so they are resident and not compressible away).
+    private static var held: (ptr: UnsafeMutableRawPointer, bytes: Int)?
+
+    private static func readings() -> [String: Any] {
+        ["footprintMB": MemoryBudget.mb(MemoryBudget.footprint()), "availableMB": MemoryBudget.mb(MemoryBudget.available())]
+    }
+
+    private static func state(_ llm: LocalLlamaProvider) async -> [String: Any] {
+        var o = readings()
+        o["projectorLoaded"] = llm.isVisionLoaded
+        if let ctx = llm.context {
+            let s = await ctx.checkpointSummary()
+            o["checkpoints"] = s.checkpoints.map { ["kind": $0.kind.rawValue, "tokens": $0.tokens, "mb": MemoryBudget.mb($0.bytes)] as [String: Any] }
+        } else { o["checkpoints"] = [] as [Any] }
+        return o
+    }
+
+    static func install(pipeline: VoicePipeline) {
+        let h = Harness.shared
+        let llm = pipeline.llmManager.local
+        // ckpt_warning: the provider's own handler, run to its end; readings and checkpoints before and after.
+        h.register("ckpt_warning") { _ in
+            let before = await state(llm)
+            let n0 = llm.memoryWarnings
+            await llm.handleMemoryWarningAndWait()
+            return ["before": before, "after": await state(llm), "warnings": llm.memoryWarnings - n0, "detail": llm.lastWarningDetail] as [String: Any]
+        }
+        // ckpt_hold {mb}: holds `mb` MB of resident memory (replacing any held); 0 releases it.
+        h.register("ckpt_hold") { args in
+            let mb = (args["mb"] as? Int) ?? 0
+            let before = readings()
+            if let p = held { p.ptr.deallocate(); held = nil }
+            if mb > 0 {
+                let bytes = mb * 1_048_576
+                let p = UnsafeMutableRawPointer.allocate(byteCount: bytes, alignment: 16384)
+                arc4random_buf(p, bytes)
+                held = (p, bytes)
+            }
+            return ["before": before, "after": readings(), "heldMB": held.map { $0.bytes / 1_048_576 } ?? 0] as [String: Any]
+        }
+        // ckpt_turn {audio}: one spoken turn (an injected recording), as `ctx_matrix` runs them.
+        h.register("ckpt_turn") { args in
+            guard let a = args["audio"] as? String else { throw HarnessError("ckpt_turn needs audio") }
+            var r = try await HarnessCommandsContext.spokenTurn(pipeline, a, limitS: (args["limitS"] as? Double) ?? 120)
+            r["state"] = await state(llm)
+            return r
+        }
+    }
+}
+#endif
