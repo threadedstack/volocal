@@ -1481,7 +1481,7 @@ final class VoicePipeline: ObservableObject {
 
     /// A message leaves RAM when the window that was just used no longer holds it (context plan 4.1): everything in front of the
     /// message the newest prompt began at, by the providers that answered the last pass. It stays in the saved timeline.
-    private func dropOutsideWindow() {
+    func dropOutsideWindow() {
         let starts = [llmManager.local.retainedID, llmManager.remoteIfBuilt == nil ? nil : llmManager.remoteCut.retainedID].compactMap { $0 }
         guard !starts.isEmpty else { return }
         // The earliest start of the paths that ran: a fallback to the other path must still find its window.

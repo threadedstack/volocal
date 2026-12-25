@@ -242,11 +242,9 @@ final class ToolLoopTests: XCTestCase {
     func testHistoryWindowKeepsWholeTurnsWithTheirToolSteps() {
         let roles: [ChatMessage.Role] = [.user, .assistant, .tool, .assistant, .user, .assistant, .tool, .assistant, .user]
         let tokens = [10, 5, 5, 10, 10, 5, 5, 10, 10]
-        var cfg = HistoryWindow.Config(); cfg.maxTurns = 2; cfg.slackTurns = 0; cfg.maxTokens = 1000
-        let s = HistoryWindow.start(roles: roles, tokens: tokens, config: cfg)
+        let s = HistoryWindow.start(roles: roles, tokens: tokens, room: 40)
         XCTAssertEqual(s, 4, "starts at a user entry: the first turn's call and result go together")
-        cfg.maxTurns = 6; cfg.maxTokens = 30
-        let t = HistoryWindow.start(roles: roles, tokens: tokens, config: cfg)
+        let t = HistoryWindow.start(roles: roles, tokens: tokens, room: 30)
         XCTAssertEqual(roles[t], .user)
     }
 
@@ -299,19 +297,8 @@ final class ToolLoopTests: XCTestCase {
         XCTAssertEqual(collapsed[2].content, "(camera image) ok")
         XCTAssertEqual(collapsed[6].images.count, 1)
         let start = HistoryWindow.start(roles: collapsed.map(\.role), tokens: Array(repeating: 100, count: collapsed.count),
-                                        config: .init(maxTurns: 1, maxTokens: 50, slackTurns: 0), protectFrom: ImageHistory.newestImageIndex(collapsed))
+                                        room: 50, protectFrom: ImageHistory.newestImageIndex(collapsed))
         XCTAssertEqual(start, 4, "the window never starts after the user turn holding the look image")
-    }
-
-    func testTrimEntriesNeverLeavesAToolStepWithoutItsTurn() {
-        var h: [ConversationMessage] = []
-        h.appendUserMessage("q")
-        let s = step("c1"); h.appendToolStep(text: "", rawText: nil, calls: s.calls, results: s.results)
-        h.append(ConversationMessage(role: .assistant, text: "a"))
-        h.appendUserMessage("q2")
-        h.append(ConversationMessage(role: .assistant, text: "b"))
-        h.trimEntries(limit: 4)
-        XCTAssertEqual(h.map(\.role), [.user, .assistant], "the cut falls inside the first turn: the rest of it goes too")
     }
 
     // MARK: Pipeline

@@ -1016,7 +1016,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                     return template.render(rendered + [ChatMessage(role: .assistant, content: prefix)],
                                            addGenerationPrompt: true, thinking: thinking, continueFinalAssistant: true, tooling: tooling)
                 }
-                guard moodPrefillActive, tools.isEmpty, thinking == .off else { return nil }
+                guard self.moodPrefillActive, tools.isEmpty, thinking == .off else { return nil }
                 return Self.stubbedPrompt(rendered: rendered, stub: Self.moodPrefillStub, template: template, thinking: thinking, tooling: tooling)
             })
         let windowStart = built.windowStart, chat = built.chat, fit = built.fit, rendered = built.rendered

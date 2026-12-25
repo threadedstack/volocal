@@ -80,7 +80,7 @@ final class TimelineStoreTests: XCTestCase {
         let u1 = try XCTUnwrap(r.recordUser("my dog is called Biscuit"))
         let a1 = try XCTUnwrap(r.recordAssistant("Nice name.", raw: "[mood:happy:2]Nice name.", meta: TurnMeta(mood: "happy:2")))
         r.recordUser("what")
-        let window = await r.restoreWindow(limit: 80)
+        let window = await r.restoreWindow(tokens: 36_864)
         XCTAssertEqual(window.map(\.text), ["my dog is called Biscuit", "Nice name.", "what"])
         XCTAssertEqual(window.map(\.seq), [u1.seq, a1.seq, a1.seq + 1])
         XCTAssertEqual(window[0].id, u1.id)
@@ -113,27 +113,69 @@ final class TimelineStoreTests: XCTestCase {
 
         // A relaunch rebuilds the same window from the rows.
         let again = await recorder(u)
-        let restored = await again.restoreWindow(limit: 80)
+        let restored = await again.restoreWindow(tokens: 36_864)
         XCTAssertEqual(restored.map(\.text), ["turn on the lights"])
         XCTAssertEqual(restored[0].id, first.id)
         XCTAssertEqual(restored[0].seq, first.seq)
         XCTAssertEqual(again.nextSeq, second.seq + 1)
     }
 
-    func testRestoreKeepsTheNewestMessagesAndStartsOnAUserTurn() async throws {
+    func testRestoreKeepsTheNewestWholeExchangesThatFitTheTokens() async throws {
         let r = await recorder(url())
         for i in 0..<6 {
-            r.recordUser("q\(i)")
+            let u = try XCTUnwrap(r.recordUser("q\(i)"))
+            let a = try XCTUnwrap(r.recordAssistant("a\(i)", raw: nil, meta: TurnMeta()))
+            r.recordTokens(seq: u.seq, tokens: 10, tokenizer: "m.gguf")
+            r.recordTokens(seq: a.seq, tokens: 10, tokenizer: "m.gguf")
+        }
+        let window = await r.restoreWindow(tokens: 45)
+        XCTAssertEqual(window.map(\.text), ["q4", "a4", "q5", "a5"], "two exchanges of 20 fit 45; a third would be 60")
+        let all = await r.restoreWindow(tokens: 120)
+        XCTAssertEqual(all.count, 12, "every exchange fits: nothing but the tokens limits the restore")
+    }
+
+    func testRestoreOfSeveralHundredMessagesIsComplete() async throws {
+        let r = await recorder(url())
+        for i in 0..<400 {
+            let u = try XCTUnwrap(r.recordUser("q\(i)"))
+            let a = try XCTUnwrap(r.recordAssistant("a\(i)", raw: nil, meta: TurnMeta()))
+            r.recordTokens(seq: u.seq, tokens: 5, tokenizer: "m.gguf")
+            r.recordTokens(seq: a.seq, tokens: 5, tokenizer: "m.gguf")
+        }
+        let window = await r.restoreWindow(tokens: 36_864)
+        XCTAssertEqual(window.count, 800, "no entry cap")
+        XCTAssertEqual(window.first?.text, "q0")
+    }
+
+    func testRowsWithoutCountsAreCountedByTheRatioOfTheRowsThatHaveOne() async throws {
+        let r = await recorder(url())
+        // Ten characters per token in the rows that have a count.
+        for i in 0..<3 {
+            let u = try XCTUnwrap(r.recordUser(String(repeating: "x", count: 100)))
+            r.recordTokens(seq: u.seq, tokens: 10, tokenizer: "m.gguf")
             r.recordAssistant("a\(i)", raw: nil, meta: TurnMeta())
         }
-        let window = await r.restoreWindow(limit: 5)
-        XCTAssertEqual(window.map(\.text), ["q4", "a4", "q5", "a5"])
+        // Rows saved before counts existed: 200 characters each, about 20 tokens at that ratio.
+        r.recordUser(String(repeating: "y", count: 200))
+        r.recordAssistant(String(repeating: "z", count: 200), raw: nil, meta: TurnMeta())
+        let window = await r.restoreWindow(tokens: 45)
+        XCTAssertEqual(window.map { String($0.text.prefix(1)) }, ["y", "z"], "the newest exchange (about 40 tokens) fits, the one before does not")
+    }
+
+    func testRowsWithoutAnyCountAreCountedByBytesAndNeverTakeMoreThanFits() async throws {
+        let r = await recorder(url())
+        for _ in 0..<4 {
+            r.recordUser(String(repeating: "q", count: 10))
+            r.recordAssistant(String(repeating: "a", count: 10), raw: nil, meta: TurnMeta())
+        }
+        let window = await r.restoreWindow(tokens: 45)
+        XCTAssertEqual(window.count, 4, "20 bytes an exchange: two exchanges fit 45 tokens")
     }
 
     func testAPictureTurnIsRestoredAsTextOnly() async throws {
         let r = await recorder(url())
         r.recordUser("what is this", image: true)
-        let window = await r.restoreWindow(limit: 80)
+        let window = await r.restoreWindow(tokens: 36_864)
         XCTAssertEqual(window.map(\.text), ["(camera image) what is this"])
         XCTAssertTrue(window[0].images.isEmpty)
         let rows = try await r.store.turns()
@@ -166,7 +208,7 @@ final class TimelineStoreTests: XCTestCase {
         let before = r.nextSeq
         let next = try XCTUnwrap(r.recordUser("hello again"))
         XCTAssertEqual(next.seq, before)
-        let window = await r.restoreWindow(limit: 80)
+        let window = await r.restoreWindow(tokens: 36_864)
         XCTAssertEqual(window.map(\.text), ["hello again"])
         XCTAssertEqual(r.writeErrors, 0)
     }

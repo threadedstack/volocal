@@ -76,18 +76,20 @@ final class TimelineRecorder: ObservableObject {
     /// most `tokens` (the loaded or planned context), rebuilt through the same append path as live turns. A row's count is the one saved
     /// with it (`meta.tokens`); a row saved before counts existed is counted with the characters per token of the rows that have a
     /// count, or with its UTF-8 bytes when none has (a token is at least one byte, so this never takes more than fits). The provider
-    /// then applies the exact history room, with the loaded tokenizer, to what is restored.
+    /// then applies the exact history room, with the loaded tokenizer, to what is restored. With no context size known (`tokens` is 0:
+    /// no model resolves yet) nothing can be measured against, so the whole saved conversation is restored and the first turn cuts it.
     func restoreWindow(tokens: Int) async -> [ConversationMessage] {
         await flush()
-        // Every message is at least one token, so the newest `tokens` rows always cover what can fit.
-        guard isOpen, let rows = try? await store.turnsAfterLastReset(limit: max(1, tokens)) else { return [] }
+        let room = tokens > 0 ? tokens : Int.max
+        // Every message is at least one token, so the newest `room` rows always cover what can fit.
+        guard isOpen, let rows = try? await store.turnsAfterLastReset(limit: room) else { return [] }
         var window: [ConversationMessage] = []
         for row in rows { window.appendRestored(row) }
         let ratio = ContextBudget.charsPerToken(window)
         let counts = window.map { m in m.tokens ?? max(1, ContextBudget.estimate(m.rawText ?? m.text, charsPerToken: ratio)) }
         let start = HistoryWindow.start(roles: window.map { m -> ChatMessage.Role in
             switch m.role { case .user: return .user; case .assistant: return .assistant; case .tool: return .tool }
-        }, tokens: counts, room: tokens)
+        }, tokens: counts, room: room)
         window.removeFirst(start)
         // The window never starts in the middle of an exchange.
         while let first = window.first, first.role != .user { window.removeFirst() }

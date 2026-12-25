@@ -201,10 +201,9 @@ final class VisionEngineTests: XCTestCase {
     func testHistoryWindowNeverStartsAfterTheNewestImageTurn() {
         let roles: [ChatMessage.Role] = [.user, .assistant, .user, .assistant, .user, .assistant, .user]
         let tokens = [10, 10, 300, 10, 10, 10, 10]
-        var cfg = HistoryWindow.Config(); cfg.maxTurns = 2; cfg.maxTokens = 100; cfg.slackTurns = 0
-        XCTAssertEqual(HistoryWindow.start(roles: roles, tokens: tokens, config: cfg), 4, "no image: the window keeps the last two turns")
-        XCTAssertEqual(HistoryWindow.start(roles: roles, tokens: tokens, config: cfg, protectFrom: 2), 2, "the image turn stays in")
-        XCTAssertEqual(HistoryWindow.start(roles: roles, tokens: tokens, config: cfg, protectFrom: 6), 4, "an image in the newest turn changes nothing")
+        XCTAssertEqual(HistoryWindow.start(roles: roles, tokens: tokens, room: 30), 4, "no image: the room holds the last two turns")
+        XCTAssertEqual(HistoryWindow.start(roles: roles, tokens: tokens, room: 30, protectFrom: 2), 2, "the image turn stays in")
+        XCTAssertEqual(HistoryWindow.start(roles: roles, tokens: tokens, room: 30, protectFrom: 6), 4, "an image in the newest turn changes nothing")
     }
 
     func testChatMessageImagesRoundTripAndDecodeLeniently() throws {

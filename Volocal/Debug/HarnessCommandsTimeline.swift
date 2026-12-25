@@ -125,7 +125,8 @@ enum HarnessCommandsTimeline {
             guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
             let timeout = (args["timeout"] as? Double) ?? 60
             let stopAtFirst = (args["until"] as? String) == "firstToken"
-            let before = pipeline.conversationHistory.count
+            // The newest message before the turn: a window that is full drops from the front, so the count does not grow.
+            let before = pipeline.conversationHistory.last?.id
             let t0 = CACurrentMediaTime()
             pipeline.debugInjectUtterance(text)
             var first: Double?
@@ -135,7 +136,7 @@ enum HarnessCommandsTimeline {
                     if stopAtFirst { return ["firstTokenMs": (CACurrentMediaTime() - t0) * 1000, "partial": pipeline.currentResponse] as [String: Any] }
                 }
                 let history = pipeline.conversationHistory
-                if history.count > before, history.last?.role == .assistant, pipeline.state == .listening || pipeline.state == .idle {
+                if history.last?.id != before, history.last?.role == .assistant, pipeline.state == .listening || pipeline.state == .idle {
                     var out: [String: Any] = ["reply": history.last?.text ?? "", "totalMs": (CACurrentMediaTime() - t0) * 1000, "history": history.count]
                     if let first { out["firstTokenMs"] = (first - t0) * 1000 }
                     let llm = pipeline.llmManager.local

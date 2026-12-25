@@ -162,7 +162,8 @@ enum HarnessCommands {
                 "backendReady": pipeline.llmManager.backend.isReady,
                 "remote": pipeline.llmManager.remoteIfBuilt.map { r in
                     ["requests": r.requestCount, "connectMs": r.lastStats.connectMs, "ttftMs": r.lastStats.ttftMs, "tokens": r.lastStats.tokens,
-                     "reasoningDeltas": r.lastStats.reasoningDeltas, "outcome": r.lastStats.outcome, "maxGapMs": r.lastStats.maxGapMs] as [String: Any]
+                     "reasoningDeltas": r.lastStats.reasoningDeltas, "outcome": r.lastStats.outcome, "maxGapMs": r.lastStats.maxGapMs,
+                     "usagePromptTokens": r.lastStats.usage?.promptTokens ?? NSNull()] as [String: Any]
                 } ?? NSNull(),
                 "activeRoute": pipeline.activeRoute,
                 "prefix": prefix,

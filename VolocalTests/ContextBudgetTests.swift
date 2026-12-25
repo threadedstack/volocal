@@ -325,7 +325,7 @@ final class ContextBudgetTests: XCTestCase {
         XCTAssertEqual(rows.map(\.meta.tokens), [2, 9])
         XCTAssertEqual(rows[1].meta.mood, "happy:2", "the other meta fields are kept")
         XCTAssertEqual(rows[1].meta.tokenizer, "m.gguf")
-        let window = await r.restoreWindow(limit: 10)
+        let window = await r.restoreWindow(tokens: 36_864)
         XCTAssertEqual(window.map(\.tokens), [2, 9])
         XCTAssertEqual(window.map(\.tokenizer), ["m.gguf", "m.gguf"])
     }

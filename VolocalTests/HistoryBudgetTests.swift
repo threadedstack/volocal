@@ -1,0 +1,147 @@
+import XCTest
+@testable import Volocal
+
+/// C03 part 2 (context plan 4.1): the history window is whatever is left of the loaded context, the prompt is cut to it and measured whole,
+/// the conversation stays complete in RAM up to the window, and the remote request is cut to the remote window.
+// target: sim (pure arithmetic and logic over an injected tokenizer: no model, audio, thermal, lock or performance dependency)
+@MainActor
+final class HistoryBudgetTests: XCTestCase {
+    private static func count(_ s: String) -> Int { (s.utf8.count + 3) / 4 }
+    private static func words(_ n: Int, _ tag: String) -> String { (0..<n).map { "\(tag)\($0)" }.joined(separator: " ") }
+    private static func exchanges(_ n: Int, words per: Int = 30) -> [ChatMessage] {
+        (0..<n).flatMap { i in
+            [ChatMessage(role: .user, content: "q\(i) " + words(per, "u\(i)_")), ChatMessage(role: .assistant, content: "[mood:happy:2] a\(i) " + words(per, "a\(i)_"))]
+        }
+    }
+
+    // MARK: Assembly: the room, the whole-prompt measure, the fewest oldest exchanges
+
+    private func assemble(_ conversation: [ChatMessage], room: Int, limit: Int, fitCount: @escaping (String) -> Int = HistoryBudgetTests.count,
+                          tokens: (String) -> Int = HistoryBudgetTests.count) async -> LocalLlamaProvider.Assembled {
+        let composed = PromptComposer.compose()
+        let counts = conversation.map { Self.count($0.content) }
+        return await LocalLlamaProvider.assemble(
+            conversation: conversation, counts: counts, hint: 0, room: room, persona: composed.persona, protectedSuffix: composed.suffix,
+            renderTools: [], tooling: nil, template: ChatTemplates.qwen3, thinking: .off, onWindow: { _, _ in }, reserve: { 20 }, imageTokens: { _ in 0 },
+            fit: { input, reserve in PromptFitter.fit(input, budget: max(8, limit + 20 - reserve), count: fitCount) },
+            limit: limit, promptTokens: { tokens($0) })
+    }
+
+    func testTheWindowHoldsEverythingTheRoomAllowsAndNothingElse() async {
+        let conversation = Self.exchanges(60) + [ChatMessage(role: .user, content: "newest")]
+        let big = await assemble(conversation, room: 1_000_000, limit: 1_000_000)
+        XCTAssertEqual(big.windowStart, 0, "no turn count or token count limits the window")
+        XCTAssertEqual(big.chat.count, conversation.count)
+        let counts = conversation.map { Self.count($0.content) }
+        let room = counts.reduce(0, +) / 2
+        let half = await assemble(conversation, room: room, limit: 1_000_000)
+        XCTAssertLessThanOrEqual(counts[half.windowStart...].reduce(0, +), room, "history used is at most the room")
+        XCTAssertGreaterThan(counts[(half.windowStart - 2)...].reduce(0, +), room, "and one more exchange would not fit: only the room cut it")
+    }
+
+    func testThePromptIsMeasuredWholeAndRefittedWhenItsPartsUndercount() async {
+        // The fitter's counter reads a fifth of what the whole prompt costs: without the whole-prompt measure the prompt would overflow.
+        let conversation = Self.exchanges(40) + [ChatMessage(role: .user, content: "newest")]
+        let limit = 700
+        let built = await assemble(conversation, room: 1_000_000, limit: limit, fitCount: { Self.count($0) / 5 })
+        XCTAssertLessThanOrEqual(Self.count(built.prompt), limit, "the prompt stays inside the context less the reply reserve")
+        XCTAssertEqual(built.tokens, Self.count(built.prompt))
+        XCTAssertEqual(built.rendered.last?.content, "newest", "the newest turn is kept")
+    }
+
+    func testBoundedReadDropsTheFewestOldestWholeExchanges() async {
+        let conversation = Self.exchanges(30) + [ChatMessage(role: .user, content: "newest")]
+        let limit = 900
+        let built = await assemble(conversation, room: 1_000_000, limit: limit)
+        XCTAssertLessThanOrEqual(built.tokens, limit)
+        XCTAssertGreaterThan(built.fit.droppedTurns, 0)
+        XCTAssertEqual(built.fit.droppedTurns % 2, 0, "whole exchanges")
+        XCTAssertEqual(built.rendered[1].role, .user, "the prompt starts on a user turn")
+        // The fewest: room for one more exchange keeps one more.
+        let exchange = Self.count(conversation[0].content) + Self.count(conversation[1].content) + 16
+        let more = await assemble(conversation, room: 1_000_000, limit: limit + exchange)
+        XCTAssertEqual(more.fit.droppedTurns, built.fit.droppedTurns - 2)
+    }
+
+    func testTheReserveIsTheMeasuredToolBlockNotAFixedAllowance() async {
+        // The fitter's budget is the context less exactly what the reserve closure returns: nothing is added on top.
+        var seen: [Int] = []
+        let composed = PromptComposer.compose()
+        let conversation = Self.exchanges(3) + [ChatMessage(role: .user, content: "newest")]
+        _ = await LocalLlamaProvider.assemble(
+            conversation: conversation, counts: conversation.map { Self.count($0.content) }, hint: 0, room: 100_000, persona: composed.persona,
+            protectedSuffix: composed.suffix, renderTools: [], tooling: nil, template: ChatTemplates.qwen3, thinking: .off, onWindow: { _, _ in },
+            reserve: { 777 }, imageTokens: { _ in 0 }, fit: { input, reserve in seen.append(reserve); return PromptFitter.fit(input, budget: 100_000, count: Self.count) },
+            limit: 100_000, promptTokens: { Self.count($0) })
+        XCTAssertEqual(seen, [777])
+    }
+
+    // MARK: RAM: complete up to the window, nothing before it
+
+    func testSeveralHundredEntriesStayCompleteInRAM() {
+        let pipeline = VoicePipeline()
+        pipeline.conversationHistory = (0..<600).map { ConversationMessage(role: $0 % 2 == 0 ? .user : .assistant, text: "m\($0)") }
+        pipeline.dropOutsideWindow()
+        XCTAssertEqual(pipeline.conversationHistory.count, 600, "no entry cap: with no window recorded nothing leaves RAM")
+    }
+
+    func testOnlyWhatIsInFrontOfTheWindowLeavesRAM() {
+        let pipeline = VoicePipeline()
+        pipeline.conversationHistory = (0..<600).map { ConversationMessage(role: $0 % 2 == 0 ? .user : .assistant, text: "m\($0)") }
+        let start = pipeline.conversationHistory[400].id
+        _ = pipeline.llmManager.remote
+        pipeline.llmManager.remoteCut.retainedID = start
+        pipeline.dropOutsideWindow()
+        XCTAssertEqual(pipeline.conversationHistory.count, 200)
+        XCTAssertEqual(pipeline.conversationHistory.first?.id, start)
+        XCTAssertEqual(pipeline.conversationHistory.first?.role, .user, "it still starts on a user turn")
+    }
+
+    // MARK: The remote request is cut to its window
+
+    private func remoteSetup(n: Int) -> LLMManager {
+        let m = LLMManager()
+        m.local.contextParams.nCtx = n
+        return m
+    }
+
+    func testTheRemoteRequestIsCutToTheWindowAndKeepsItsBytesFromTurnToTurn() async {
+        let m = remoteSetup(n: 2_000)
+        let system = ChatMessage(role: .system, content: "sys")
+        let conversation = Self.exchanges(40, words: 12) + [ChatMessage(role: .user, content: "newest")]
+        let sent = await m.cutForRemote([system] + conversation)
+        XCTAssertEqual(sent.first?.role, .system)
+        XCTAssertEqual(sent.last?.content, "newest")
+        XCTAssertLessThan(sent.count, conversation.count + 1, "the conversation is cut to the window")
+        XCTAssertEqual(sent[1].role, .user, "on a whole exchange")
+        let start = m.remoteCut.start
+        XCTAssertGreaterThan(start, 0)
+        // One more exchange, and room for it: the cut does not move, so the bytes in front of the new turn are the same.
+        m.local.contextParams.nCtx = 3_000
+        let next = conversation.dropLast() + [ChatMessage(role: .assistant, content: "reply"), ChatMessage(role: .user, content: "newest 2")]
+        let again = await m.cutForRemote([system] + next)
+        XCTAssertEqual(m.remoteCut.start, start)
+        XCTAssertEqual(Array(again.prefix(sent.count)).map(\.content).dropLast(), Array(sent).map(\.content).dropLast())
+    }
+
+    func testARemoteWindowThatHoldsEverythingSendsEverything() async {
+        let m = remoteSetup(n: 1_000_000)
+        let conversation = Self.exchanges(40, words: 12) + [ChatMessage(role: .user, content: "newest")]
+        let sent = await m.cutForRemote(conversation)
+        XCTAssertEqual(sent.count, conversation.count)
+    }
+
+    // MARK: No hard-coded limit remains
+
+    func testTheRemovedNamesAreGoneFromTheSources() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Volocal")
+        let names = ["maxHistoryEntries", "trimEntries", "trimHistory", "slackTurns", "fitSlackTokens", "HistoryWindow.Config", "historyWindow", "maxTurns", "restoreWindow(limit"]
+        var found: [String] = []
+        let files = try XCTUnwrap(FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil))
+        for case let url as URL in files where url.pathExtension == "swift" {
+            let text = try String(contentsOf: url, encoding: .utf8)
+            for n in names where text.contains(n) { found.append("\(url.lastPathComponent): \(n)") }
+        }
+        XCTAssertEqual(found, [])
+    }
+}
