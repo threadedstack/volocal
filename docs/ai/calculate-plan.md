@@ -26,8 +26,8 @@ The calculator itself (sections 2 and 4 to 8) depends on neither. How the tool j
 
 The training contract given to the knowledge search session ("what must match the Qwen3.5-2B training", v2, 2026-12-25) does not settle it either way. It defines `look` and `knowledge_search` and does not name `calculate`. Its lines that bear on it:
 
-- "A sum, chat, feelings or an opinion: reply with no call", and its check "ask for a sum. Neither should trigger a tool". Both are written for the two tools it defines.
-- "A timer, the weather or another tool's job: call that tool", and "Other tools use the same shape."
+- "A sum, chat, feelings or an opinion" gets "Reply with no call", and one of its checks asks for a sum and says "Neither should trigger a tool." Both are written for the two tools it defines.
+- "A timer, the weather or another tool's job" gets "Call that tool", and "Other tools use the same shape."
 - The `knowledge_search` description: "Do not call it for sums, chat, opinions, or things another tool does."
 
 The knowledge search session was asked and does not know whether the model was trained on `calculate`.
