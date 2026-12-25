@@ -10,7 +10,7 @@ Rule choice was made on this one set; held-out splits (recall-rules.py, recall-r
 """
 import sys
 sys.dont_write_bytecode = True
-import json, math, pathlib, random, re, statistics, subprocess, time
+import importlib.util, json, math, pathlib, random, re, statistics, subprocess, time
 import numpy as np
 from statistics import NormalDist
 
@@ -335,6 +335,10 @@ def main(gguf, dst, cache):
         rebuild[str(n)] = {"computeSumsMs": round(compute, 2), "readVectorsFromSQLiteMs": round(read, 1)}
     G["sumsRebuildFromScratch"] = rebuild
     results["G_chosenRule"] = G
+    ext = importlib.util.spec_from_file_location("ext", HERE / "recall-rules3-ext.py"); extm = importlib.util.module_from_spec(ext); ext.loader.exec_module(extm)
+    f2 = importlib.util.spec_from_file_location("f2", HERE / "recall-filler2.py"); f2m = importlib.util.module_from_spec(f2); f2.loader.exec_module(f2m)
+    extm.run(gguf, cache, results, Rall[:nbase], alltext[:nbase], Q, queries, POS, UNREL, RELABEL, tgt, neg_ids, Rall[nbase:], alltext[nbase:], terms, wordpieces,
+             embed_cached, banned, CUT, f2m, NS)
 
     # ---- F: cost ---------------------------------------------------------------------------------------------------------------------
     cost = {}
@@ -355,7 +359,7 @@ def main(gguf, dst, cache):
             "per write, k = ceil(sqrt N): the scan plus a compare with each row's k-th best (their lists then change), ms": ms(lambda: (M @ q > rrs).sum())}
     results["F_cost"] = cost
     json.dump(results, open(dst, "w"), indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o))
-    print(json.dumps({k: results[k] for k in ("A_headline", "B_kAllVsSqrt", "D_termKind", "C_undefined", "E_margin_allRows", "E_margin_gapAllRows", "F_cost")}, indent=1, default=lambda o: o.item())[:9000])
+    print(json.dumps({k: results[k] for k in ("A_headline", "B_kAllVsSqrt", "D_termKind", "C_undefined", "E_margin_allRows", "E_margin_gapAllRows", "H_fairPadding", "I_repeatedFacts", "F_cost")}, indent=1, default=lambda o: o.item())[:9000])
     for k, v in results["A_statistics"].items():
         print(k, v["params"]); [print("   ", r) for r in v["perN"]]
 

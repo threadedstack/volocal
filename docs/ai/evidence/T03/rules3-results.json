@@ -1007,27 +1007,802 @@
   },
   "sumsRebuildFromScratch": {
    "4000": {
-    "computeSumsMs": 0.51,
-    "readVectorsFromSQLiteMs": 3.0
+    "computeSumsMs": 0.52,
+    "readVectorsFromSQLiteMs": 3.1
    },
    "40000": {
-    "computeSumsMs": 5.61,
-    "readVectorsFromSQLiteMs": 35.5
+    "computeSumsMs": 5.98,
+    "readVectorsFromSQLiteMs": 39.6
+   }
+  }
+ },
+ "H_fairPadding": {
+  "secondFamilyFrames": 312,
+  "secondFamilyDistinctUserRows": 5673,
+  "rowsOfSecondFamily": 39908,
+  "unrelatedExcludedAsRealMatches": 10,
+  "excluded": [
+   {
+    "query": "Do you ever get lonely?",
+    "rowsSharingTwoTerms": 11,
+    "rowsAtCosine085": 0,
+    "example": "I get lonely whenever I think about tomorrow."
+   },
+   {
+    "query": "Good evening",
+    "rowsSharingTwoTerms": 107,
+    "rowsAtCosine085": 0,
+    "example": "A good playlist makes any chore easier. That sounds like a lovely evening of music."
+   },
+   {
+    "query": "Good night",
+    "rowsSharingTwoTerms": 666,
+    "rowsAtCosine085": 0,
+    "example": "That sounds like a good film night. Maybe pick a comedy next."
+   },
+   {
+    "query": "I'm so happy today",
+    "rowsSharingTwoTerms": 69,
+    "rowsAtCosine085": 0,
+    "example": "I'm sore all over from volleyball today."
+   },
+   {
+    "query": "I'm nervous about tomorrow",
+    "rowsSharingTwoTerms": 40,
+    "rowsAtCosine085": 9,
+    "example": "I'm trying not to feel gloomy about tomorrow."
+   },
+   {
+    "query": "I'm excited!",
+    "rowsSharingTwoTerms": 38,
+    "rowsAtCosine085": 0,
+    "example": "My colleague says I should rest when I'm excited."
+   },
+   {
+    "query": "I'm a little anxious",
+    "rowsSharingTwoTerms": 133,
+    "rowsAtCosine085": 7,
+    "example": "I'm a little calm but mostly fine."
+   },
+   {
+    "query": "I feel lonely",
+    "rowsSharingTwoTerms": 32,
+    "rowsAtCosine085": 26,
+    "example": "It's strange how lonely I feel last night."
+   },
+   {
+    "query": "Should I wear a coat today?",
+    "rowsSharingTwoTerms": 12,
+    "rowsAtCosine085": 0,
+    "example": "I need a warmer coat for today."
+   },
+   {
+    "query": "Who won the match last night?",
+    "rowsSharingTwoTerms": 1160,
+    "rowsAtCosine085": 0,
+    "example": "The nurse said my numbers looked fine last night."
+   }
+  ],
+  "unrelatedKept": 59,
+  "table": [
+   {
+    "family": "household",
+    "N": 400,
+    "positivesAtShippedCut": "40/61",
+    "unrelatedAcceptedAtShippedCut": "0/59",
+    "highestUnrelatedGap": 2.565,
+    "lowestAcceptedPositiveGap": 2.869,
+    "refitCutForZero": 2.565,
+    "positivesAtRefit": "41/61"
+   },
+   {
+    "family": "household",
+    "N": 4000,
+    "positivesAtShippedCut": "40/61",
+    "unrelatedAcceptedAtShippedCut": "0/59",
+    "highestUnrelatedGap": 2.779,
+    "lowestAcceptedPositiveGap": 2.975,
+    "refitCutForZero": 2.779,
+    "positivesAtRefit": "40/61"
+   },
+   {
+    "family": "household",
+    "N": 40000,
+    "positivesAtShippedCut": "40/61",
+    "unrelatedAcceptedAtShippedCut": "0/59",
+    "highestUnrelatedGap": 2.843,
+    "lowestAcceptedPositiveGap": 2.967,
+    "refitCutForZero": 2.843,
+    "positivesAtRefit": "40/61"
+   },
+   {
+    "family": "topics",
+    "N": 400,
+    "positivesAtShippedCut": "35/61",
+    "unrelatedAcceptedAtShippedCut": "0/59",
+    "highestUnrelatedGap": 2.299,
+    "lowestAcceptedPositiveGap": 2.916,
+    "refitCutForZero": 2.299,
+    "positivesAtRefit": "40/61"
+   },
+   {
+    "family": "topics",
+    "N": 4000,
+    "positivesAtShippedCut": "33/61",
+    "unrelatedAcceptedAtShippedCut": "0/59",
+    "highestUnrelatedGap": 2.495,
+    "lowestAcceptedPositiveGap": 3.319,
+    "refitCutForZero": 2.495,
+    "positivesAtRefit": "37/61"
+   },
+   {
+    "family": "topics",
+    "N": 40000,
+    "positivesAtShippedCut": "32/61",
+    "unrelatedAcceptedAtShippedCut": "0/59",
+    "highestUnrelatedGap": 2.295,
+    "lowestAcceptedPositiveGap": 2.934,
+    "refitCutForZero": 2.295,
+    "positivesAtRefit": "34/61"
+   },
+   {
+    "family": "mixed",
+    "N": 400,
+    "positivesAtShippedCut": "40/61",
+    "unrelatedAcceptedAtShippedCut": "0/59",
+    "highestUnrelatedGap": 2.303,
+    "lowestAcceptedPositiveGap": 2.858,
+    "refitCutForZero": 2.303,
+    "positivesAtRefit": "40/61"
+   },
+   {
+    "family": "mixed",
+    "N": 4000,
+    "positivesAtShippedCut": "34/61",
+    "unrelatedAcceptedAtShippedCut": "0/59",
+    "highestUnrelatedGap": 2.291,
+    "lowestAcceptedPositiveGap": 3.096,
+    "refitCutForZero": 2.291,
+    "positivesAtRefit": "39/61"
+   },
+   {
+    "family": "mixed",
+    "N": 40000,
+    "positivesAtShippedCut": "31/61",
+    "unrelatedAcceptedAtShippedCut": "0/59",
+    "highestUnrelatedGap": 2.209,
+    "lowestAcceptedPositiveGap": 2.974,
+    "refitCutForZero": 2.209,
+    "positivesAtRefit": "33/61"
+   }
+  ]
+ },
+ "I_repeatedFacts": {
+  "facts": [
+   "dana",
+   "4471",
+   "zbigniew",
+   "biscuit",
+   "cilantro",
+   "radiohead",
+   "penicillin",
+   "lisbon",
+   "subaru",
+   "dentist",
+   "marathon",
+   "rent",
+   "cello",
+   "denver",
+   "locker"
+  ],
+  "factPositives": 30,
+  "rules": {
+   "gap": "best minus second",
+   "dedupe": "gap to the best row of different text",
+   "a": "gap to the best row outside the best row's near neighbours",
+   "b": "gap to the first row after the largest drop in the sorted top scores",
+   "c1": "like (a), against the mean of the next ceil(sqrt N) rows outside the group"
+  },
+  "perRule": {
+   "gap": {
+    "cutForZeroEverywhere": 2.843,
+    "repeatedFacts": [
+     {
+      "restatements": 0,
+      "identicalText": false,
+      "factPositivesFound": "18/30",
+      "allPositivesFound": "34/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 1,
+      "identicalText": false,
+      "factPositivesFound": "9/30",
+      "allPositivesFound": "25/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 2,
+      "identicalText": false,
+      "factPositivesFound": "9/30",
+      "allPositivesFound": "25/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 4,
+      "identicalText": false,
+      "factPositivesFound": "9/30",
+      "allPositivesFound": "25/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 0,
+      "identicalText": true,
+      "factPositivesFound": "18/30",
+      "allPositivesFound": "34/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 1,
+      "identicalText": true,
+      "factPositivesFound": "9/30",
+      "allPositivesFound": "25/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 2,
+      "identicalText": true,
+      "factPositivesFound": "9/30",
+      "allPositivesFound": "25/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 4,
+      "identicalText": true,
+      "factPositivesFound": "9/30",
+      "allPositivesFound": "25/61",
+      "unrelatedAccepted": 0
+     }
+    ],
+    "padded": [
+     {
+      "family": "household",
+      "N": 400,
+      "positives": 40,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "household",
+      "N": 4000,
+      "positives": 40,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "household",
+      "N": 40000,
+      "positives": 40,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "topics",
+      "N": 400,
+      "positives": 35,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "topics",
+      "N": 4000,
+      "positives": 33,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "topics",
+      "N": 40000,
+      "positives": 32,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "mixed",
+      "N": 400,
+      "positives": 40,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "mixed",
+      "N": 4000,
+      "positives": 34,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "mixed",
+      "N": 40000,
+      "positives": 31,
+      "unrelatedAccepted": 0
+     }
+    ]
+   },
+   "dedupe": {
+    "cutForZeroEverywhere": 2.843,
+    "repeatedFacts": [
+     {
+      "restatements": 0,
+      "identicalText": false,
+      "factPositivesFound": "18/30",
+      "allPositivesFound": "34/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 1,
+      "identicalText": false,
+      "factPositivesFound": "13/30",
+      "allPositivesFound": "29/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 2,
+      "identicalText": false,
+      "factPositivesFound": "9/30",
+      "allPositivesFound": "25/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 4,
+      "identicalText": false,
+      "factPositivesFound": "9/30",
+      "allPositivesFound": "25/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 0,
+      "identicalText": true,
+      "factPositivesFound": "18/30",
+      "allPositivesFound": "34/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 1,
+      "identicalText": true,
+      "factPositivesFound": "18/30",
+      "allPositivesFound": "34/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 2,
+      "identicalText": true,
+      "factPositivesFound": "18/30",
+      "allPositivesFound": "34/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 4,
+      "identicalText": true,
+      "factPositivesFound": "18/30",
+      "allPositivesFound": "34/61",
+      "unrelatedAccepted": 0
+     }
+    ],
+    "padded": [
+     {
+      "family": "household",
+      "N": 400,
+      "positives": 40,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "household",
+      "N": 4000,
+      "positives": 40,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "household",
+      "N": 40000,
+      "positives": 40,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "topics",
+      "N": 400,
+      "positives": 35,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "topics",
+      "N": 4000,
+      "positives": 33,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "topics",
+      "N": 40000,
+      "positives": 32,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "mixed",
+      "N": 400,
+      "positives": 40,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "mixed",
+      "N": 4000,
+      "positives": 34,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "mixed",
+      "N": 40000,
+      "positives": 31,
+      "unrelatedAccepted": 0
+     }
+    ]
+   },
+   "a": {
+    "cutForZeroEverywhere": 3.087,
+    "repeatedFacts": [
+     {
+      "restatements": 0,
+      "identicalText": false,
+      "factPositivesFound": "19/30",
+      "allPositivesFound": "35/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 1,
+      "identicalText": false,
+      "factPositivesFound": "20/30",
+      "allPositivesFound": "36/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 2,
+      "identicalText": false,
+      "factPositivesFound": "19/30",
+      "allPositivesFound": "35/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 4,
+      "identicalText": false,
+      "factPositivesFound": "15/30",
+      "allPositivesFound": "31/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 0,
+      "identicalText": true,
+      "factPositivesFound": "19/30",
+      "allPositivesFound": "35/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 1,
+      "identicalText": true,
+      "factPositivesFound": "18/30",
+      "allPositivesFound": "34/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 2,
+      "identicalText": true,
+      "factPositivesFound": "18/30",
+      "allPositivesFound": "34/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 4,
+      "identicalText": true,
+      "factPositivesFound": "18/30",
+      "allPositivesFound": "34/61",
+      "unrelatedAccepted": 0
+     }
+    ],
+    "padded": [
+     {
+      "family": "household",
+      "N": 400,
+      "positives": 41,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "household",
+      "N": 4000,
+      "positives": 41,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "household",
+      "N": 40000,
+      "positives": 40,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "topics",
+      "N": 400,
+      "positives": 34,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "topics",
+      "N": 4000,
+      "positives": 34,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "topics",
+      "N": 40000,
+      "positives": 32,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "mixed",
+      "N": 400,
+      "positives": 40,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "mixed",
+      "N": 4000,
+      "positives": 35,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "mixed",
+      "N": 40000,
+      "positives": 31,
+      "unrelatedAccepted": 0
+     }
+    ]
+   },
+   "b": {
+    "cutForZeroEverywhere": 3.14,
+    "repeatedFacts": [
+     {
+      "restatements": 0,
+      "identicalText": false,
+      "factPositivesFound": "18/30",
+      "allPositivesFound": "34/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 1,
+      "identicalText": false,
+      "factPositivesFound": "20/30",
+      "allPositivesFound": "36/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 2,
+      "identicalText": false,
+      "factPositivesFound": "19/30",
+      "allPositivesFound": "36/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 4,
+      "identicalText": false,
+      "factPositivesFound": "17/30",
+      "allPositivesFound": "34/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 0,
+      "identicalText": true,
+      "factPositivesFound": "18/30",
+      "allPositivesFound": "34/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 1,
+      "identicalText": true,
+      "factPositivesFound": "18/30",
+      "allPositivesFound": "34/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 2,
+      "identicalText": true,
+      "factPositivesFound": "18/30",
+      "allPositivesFound": "34/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 4,
+      "identicalText": true,
+      "factPositivesFound": "18/30",
+      "allPositivesFound": "34/61",
+      "unrelatedAccepted": 0
+     }
+    ],
+    "padded": [
+     {
+      "family": "household",
+      "N": 400,
+      "positives": 44,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "household",
+      "N": 4000,
+      "positives": 43,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "household",
+      "N": 40000,
+      "positives": 42,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "topics",
+      "N": 400,
+      "positives": 37,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "topics",
+      "N": 4000,
+      "positives": 35,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "topics",
+      "N": 40000,
+      "positives": 33,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "mixed",
+      "N": 400,
+      "positives": 42,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "mixed",
+      "N": 4000,
+      "positives": 34,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "mixed",
+      "N": 40000,
+      "positives": 32,
+      "unrelatedAccepted": 0
+     }
+    ]
+   },
+   "c1": {
+    "cutForZeroEverywhere": 5.155,
+    "repeatedFacts": [
+     {
+      "restatements": 0,
+      "identicalText": false,
+      "factPositivesFound": "15/30",
+      "allPositivesFound": "32/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 1,
+      "identicalText": false,
+      "factPositivesFound": "16/30",
+      "allPositivesFound": "33/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 2,
+      "identicalText": false,
+      "factPositivesFound": "17/30",
+      "allPositivesFound": "34/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 4,
+      "identicalText": false,
+      "factPositivesFound": "17/30",
+      "allPositivesFound": "34/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 0,
+      "identicalText": true,
+      "factPositivesFound": "15/30",
+      "allPositivesFound": "32/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 1,
+      "identicalText": true,
+      "factPositivesFound": "15/30",
+      "allPositivesFound": "32/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 2,
+      "identicalText": true,
+      "factPositivesFound": "14/30",
+      "allPositivesFound": "31/61",
+      "unrelatedAccepted": 0
+     },
+     {
+      "restatements": 4,
+      "identicalText": true,
+      "factPositivesFound": "14/30",
+      "allPositivesFound": "31/61",
+      "unrelatedAccepted": 0
+     }
+    ],
+    "padded": [
+     {
+      "family": "household",
+      "N": 400,
+      "positives": 36,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "household",
+      "N": 4000,
+      "positives": 33,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "household",
+      "N": 40000,
+      "positives": 34,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "topics",
+      "N": 400,
+      "positives": 29,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "topics",
+      "N": 4000,
+      "positives": 32,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "topics",
+      "N": 40000,
+      "positives": 29,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "mixed",
+      "N": 400,
+      "positives": 35,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "mixed",
+      "N": 4000,
+      "positives": 32,
+      "unrelatedAccepted": 0
+     },
+     {
+      "family": "mixed",
+      "N": 40000,
+      "positives": 27,
+      "unrelatedAccepted": 0
+     }
+    ]
    }
   }
  },
  "F_cost": {
   "4000": {
-   "per query: scan, CSLS with k = all rows, z, max, ms": 0.069,
-   "per write: scan of the new row against all rows (its hub sum), plus adding that cosine to every row's running sum, ms": 0.044,
-   "per delete: scan of the deleted vector, subtract from every remaining row's running sum, ms": 0.044,
-   "per write, k = ceil(sqrt N): the scan plus a compare with each row's k-th best (their lists then change), ms": 0.066
+   "per query: scan, CSLS with k = all rows, z, max, ms": 0.067,
+   "per write: scan of the new row against all rows (its hub sum), plus adding that cosine to every row's running sum, ms": 0.041,
+   "per delete: scan of the deleted vector, subtract from every remaining row's running sum, ms": 0.041,
+   "per write, k = ceil(sqrt N): the scan plus a compare with each row's k-th best (their lists then change), ms": 0.044
   },
   "40000": {
-   "per query: scan, CSLS with k = all rows, z, max, ms": 1.607,
-   "per write: scan of the new row against all rows (its hub sum), plus adding that cosine to every row's running sum, ms": 1.437,
-   "per delete: scan of the deleted vector, subtract from every remaining row's running sum, ms": 1.425,
-   "per write, k = ceil(sqrt N): the scan plus a compare with each row's k-th best (their lists then change), ms": 1.454
+   "per query: scan, CSLS with k = all rows, z, max, ms": 1.567,
+   "per write: scan of the new row against all rows (its hub sum), plus adding that cosine to every row's running sum, ms": 1.484,
+   "per delete: scan of the deleted vector, subtract from every remaining row's running sum, ms": 1.441,
+   "per write, k = ceil(sqrt N): the scan plus a compare with each row's k-th best (their lists then change), ms": 1.444
   }
  }
 }
