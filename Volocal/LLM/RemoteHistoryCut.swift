@@ -73,7 +73,7 @@ extension LLMManager {
         var persona = system?.content ?? "", protected = ""
         if !suffix.isEmpty, persona.hasSuffix(suffix) { persona = String(persona.dropLast(suffix.count)); protected = suffix }
         let hasToolSteps = kept.contains { $0.role == .tool || !$0.toolCalls.isEmpty }
-        var input = local.template.fitInput(persona: persona, protectedSuffix: protected, history: kept, thinking: .off, imageTokens: imageTokens,
+        var input = local.template.fitInput(persona: persona, protectedSuffix: protected, history: kept, thinking: .off, imageTokens: { costs[$0.id] ?? LlamaContext.imageFallbackTokens },
                                             tooling: hasToolSteps ? ToolPrompt(format: local.toolFormat(), tools: tools) : nil)
         input.systemHead = ""; input.systemTail = ""; input.generationPrefix = ""
         for i in input.turns.indices { input.turns[i].head = ""; input.turns[i].tail = "" }
@@ -96,7 +96,7 @@ extension LLMManager {
             if t.body == ChatTemplates.sanitize(source[t.source].content) { m.content = source[t.source].content }
             return m
         }
-        let head = system.map { [ChatMessage(role: .system, content: fit.persona + fit.suffix)] } ?? []
+        let head = system.map { _ in [ChatMessage(role: .system, content: fit.persona + fit.suffix)] } ?? []
         if start > 0 || fit.droppedTurns > 0 || fit.newestTurnTruncated {
             logger.info("[llm.remote] window start=\(start) kept=\(kept.count) of=\(conversation.count) room=\(room) n=\(window.tokens) source=\(window.source.rawValue) fitted_dropped=\(fit.droppedTurns) newest_truncated=\(fit.newestTurnTruncated)")
         }
