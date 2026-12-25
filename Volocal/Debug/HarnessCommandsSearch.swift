@@ -3,7 +3,7 @@ import Foundation
 import QuartzCore
 import UIKit
 
-/// T02 harness commands: `memory_search`, `memory_tool_run`, `embed_probe`, `embed_backlog`, `embed_model`, `set_low_power`,
+/// T02/T03/T04 harness commands: `memory_search`, `memory_tool_run`, `recall_probe`, `embed_probe`, `embed_backlog`, `embed_model`, `set_low_power`,
 /// `idle_state`, and the `idle` and `search` state sections.
 @MainActor
 enum HarnessCommandsSearch {
@@ -42,11 +42,11 @@ enum HarnessCommandsSearch {
             }
             let from = (args["from"] as? Double).map { Date(timeIntervalSince1970: $0) }
             let to = (args["to"] as? Double).map { Date(timeIntervalSince1970: $0) }
-            let excluding = (args["excludeLive"] as? Bool) == true ? pipeline.liveWindowRows : []
+            let excluding = (args["excludeLive"] as? Bool) == true ? pipeline.searchExclusions : []
             let t0 = CACurrentMediaTime()
             var newest: TimelineTurn?
             if let seq = args["newestSeq"] as? Int { newest = try await rec.store.turn(seq: Int64(seq)) }
-            let out = await TimelineSearch.live.search(query, from: from, to: to, limit: (args["limit"] as? Int) ?? 5, excluding: excluding, mode: mode, newest: newest)
+            let out = await TimelineSearch.live.search(query, from: from, to: to, limit: args["limit"] as? Int, excluding: excluding, mode: mode, newest: newest)
             let hits: [[String: Any]] = out.hits.map { hit in
                 var d = turnJSON(hit.turn)
                 d["score"] = hit.score
@@ -197,6 +197,84 @@ enum HarnessCommandsSearch {
         h.register("idle_state") { _ in await stateJSON() }
 
         h.registerState("idle") { pipeline.idle.json }
+        // recall_probe {text | texts: [String], survey?: 10}: what automatic recall would add for each text as the next utterance
+        // (the gate's rows searched, the gap after the largest drop and the cut, the rows each rule passed, the best rows by corrected score, the
+        // block and its tokens). Changes nothing.
+        h.register("recall_probe") { args in
+            await rec.flush()
+            let survey = (args["survey"] as? Int) ?? 10
+            if let texts = args["texts"] as? [String] {
+                var reports: [[String: Any]] = []
+                for text in texts { reports.append(await pipeline.recallReport(for: text, survey: survey).json) }
+                return ["reports": reports]
+            }
+            guard let text = args["text"] as? String else { throw HarnessError("missing text") }
+            return await pipeline.recallReport(for: text, survey: survey).json
+        }
+        // hub_cost {rows: N, writes?: 50, dim?: 384}: the cost of the running hub sum on a scratch store of N random unit vectors: one write (a row, its
+        // vector and the running sum in one transaction) and one delete, in ms, averaged over `writes`; and one recall scan (`vectorCandidates`
+        // with the hub, unsorted) plus the gap decision. Touches no saved conversation.
+        h.register("hub_cost") { args in
+            let n = (args["rows"] as? Int) ?? 4_000, writes = (args["writes"] as? Int) ?? 50, dim = (args["dim"] as? Int) ?? 384
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("hub-cost-\(UUID().uuidString)/timeline.sqlite")
+            defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+            let store = TimelineStore(url: url)
+            try await store.open()
+            var rng = SystemRandomNumberGenerator()
+            func randomUnit() -> [Float] {
+                var v = (0..<dim).map { _ in Float.random(in: -1...1, using: &rng) }
+                MemoryEmbedder.normalize(&v)
+                return v
+            }
+            let model = "hub-cost", day = Date()
+            try await store.transaction { st in
+                for i in 1...n {
+                    let t = TimelineTurn(seq: Int64(i), id: UUID(), ts: day, role: .user, text: "row \(i)", raw: nil, meta: TurnMeta())
+                    try st.append(t)
+                    try st.putVector(kind: "turn", ref: String(i), model: model, vector: randomUnit(), ts: day, seq: Int64(i))
+                }
+            }
+            _ = try await store.hubSum(model: model, dim: dim)
+            var writeMs = 0.0, deleteMs = 0.0
+            for i in 1...writes {
+                let seq = Int64(n + i)
+                let t = TimelineTurn(seq: seq, id: UUID(), ts: day, role: .user, text: "new \(i)", raw: nil, meta: TurnMeta())
+                try await store.append(t)
+                let v = randomUnit()
+                let t0 = CACurrentMediaTime()
+                try await store.putVector(of: t, model: model, vector: v)
+                writeMs += (CACurrentMediaTime() - t0) * 1000
+            }
+            for i in 1...writes {
+                let t0 = CACurrentMediaTime()
+                try await store.deleteVector(seq: Int64(n + i), model: model)
+                deleteMs += (CACurrentMediaTime() - t0) * 1000
+            }
+            var scanMs = 0.0
+            let q = randomUnit()
+            for _ in 0..<5 {
+                let t0 = CACurrentMediaTime()
+                let hub = try await store.hubSum(model: model, dim: dim)
+                let scan = try await store.vectorCandidates(model: model, query: q, from: nil, to: nil, excluding: [], hub: hub, sortedByScore: false)
+                _ = RecallGate.decide(scan.ranked)
+                scanMs += (CACurrentMediaTime() - t0) * 1000
+            }
+            let t1 = CACurrentMediaTime()
+            let rebuilt = try await store.rebuildHub(model: model, dim: dim)
+            let rebuildMs = (CACurrentMediaTime() - t1) * 1000
+            return ["rows": n, "writeMs": writeMs / Double(writes), "deleteMs": deleteMs / Double(writes), "queryMs": scanMs / 5, "rebuildSumsMs": rebuildMs, "count": rebuilt.count] as [String: Any]
+        }
+        // embed_dump {rows: [String], queries: [String]}: the phone's own embeddings of the calibration rows (as stored) and queries (with the
+        // search prefix), the input of `scripts/fixtures/recall-rules3.py` (env RECALL_PHONE_DUMP) that fits the cut on the phone's vectors.
+        h.register("embed_dump") { args in
+            guard let rows = args["rows"] as? [String], let queries = args["queries"] as? [String] else { throw HarnessError("embed_dump needs rows and queries") }
+            guard embedder.loadedFlag.value else { throw HarnessError("the search model is not loaded") }
+            var out: [String: [String: [Float]]] = ["rows": [:], "queries": [:]]
+            for t in rows { out["rows"]![t] = try await embedder.embed(t, query: false) }
+            for q in queries { out["queries"]![q] = try await embedder.embed(q, query: true) }
+            return ["embedder": EmbedderModel.modelID, "rows": out["rows"]!, "queries": out["queries"]!] as [String: Any]
+        }
+
         h.registerState("search") { ["model": model.snapshot, "job": job()?.json ?? [:]] as [String: Any] }
     }
 }

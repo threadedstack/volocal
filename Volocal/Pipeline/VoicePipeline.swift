@@ -9,6 +9,9 @@ private let logger = VLog.logger("pipeline")
 /// Listens for completed utterances from STT, generates LLM responses,
 /// buffers into sentences, and sends to TTS for playback.
 /// Supports barge-in: user can speak while AI is talking to interrupt.
+/// Test hook: how many recall blocks were built.
+enum RecallPipelineCounters { nonisolated(unsafe) static var blocksBuilt = 0 }
+
 @MainActor
 final class VoicePipeline: ObservableObject {
     @Published private(set) var state: PipelineState = .idle
@@ -208,7 +211,15 @@ final class VoicePipeline: ObservableObject {
             .sink { [weak self] _ in self?.idle.evaluate() }.store(in: &cancellables)
     }
 
-    /// Row numbers of the live window: what the prompt already holds, so search leaves it out.
+    /// The rows the prompt's memory block shows (the entries it holds and every row their spans cover): context plan 4.9
+    /// leaves them out of search too, since they are in the prompt as that entry. The notes and memory block (C04, T05)
+    /// set this; until they exist nothing is shown and it is empty.
+    var memoryShownRows: () -> [ClosedRange<Int64>] = { [] }
+
+    /// What search leaves out because the prompt already shows it: the live window and the memory block's spans.
+    var searchExclusions: [ClosedRange<Int64>] { liveWindowRows + memoryShownRows() }
+
+    /// Row numbers of the live window: search leaves it out.
     var liveWindowRows: [ClosedRange<Int64>] {
         guard let first = conversationHistory.compactMap(\.seq).min(), let timeline else { return [] }
         return [first...max(first, timeline.nextSeq - 1)]
@@ -931,7 +942,126 @@ final class VoicePipeline: ObservableObject {
         // The ASR is reset by its own processing task right after the EOU (not here).
         sttManager.resetForNextUtterance()
 
-        beginReply { [weak self] offerTools in self?.replyStream(offerTools: offerTools) ?? AsyncThrowingStream { $0.finish() } }
+        // The prompt is built after recall has had its say, so the block is in this turn's request.
+        beginReply(prepare: { [self] in await recall(for: row) }) { [weak self] offerTools in self?.replyStream(offerTools: offerTools) ?? AsyncThrowingStream { $0.finish() } }
+    }
+
+    // MARK: - Automatic recall (context plan 4.10)
+
+    /// Gives a query its vector; nil at once while the search model is not loaded (the turn then uses full text only).
+    var recallEmbedder: QueryEmbedding? = MemoryEmbedder.shared
+    /// The Memory tab's switch.
+    var recallEnabled: () -> Bool = { SettingsStore.shared.memory.autoRecall }
+    /// What the last user turn's recall did.
+    private(set) var lastRecall: RecallReport?
+
+    /// The measurements of the model that will answer: the loaded phone model for `localOnly`, the configured endpoint
+    /// otherwise (the remote answers first in `remotePreferredWithLocalFallback`).
+    lazy var recallMeasurements: () -> ReadMeasurements = { [unowned self] in
+        SettingsStore.shared.llm.mode == .localOnly ? llmManager.local.readMeasurements : (llmManager.remoteIfBuilt?.readMeasurements ?? ReadMeasurements())
+    }
+    /// The calibration the gate runs on (the committed file, in the bundle).
+    var recallCalibration: RecallCalibration? = RecallCalibration.shipped
+    /// The Memory tab's "Longest wait for memory": nil = automatic.
+    var recallWaitSetting: () -> Double? = { SettingsStore.shared.memory.longestWaitSeconds }
+
+    /// Runs recall for `query` (context plan 4.10): the gap rule and the term-kind rule over the saved turns outside what the prompt already
+    /// shows, then the block within the ceiling of free cells and wait. `newest` is the saved row of the utterance, when the query is one.
+    /// `survey`: also lists that many best rows by corrected score (the probe). Without the search model loaded nothing is searched.
+    func recallReport(for query: String, newest: TimelineTurn? = nil, survey: Int = 0) async -> RecallReport {
+        var report = RecallReport(query: query, seq: newest?.seq)
+        RecallStatus.shared.autoWait = recallMeasurements().delays.median
+        guard let timeline, timeline.isOpen else { report.skipped = "no timeline"; return report }
+        let t0 = CACurrentMediaTime()
+        let out = await TimelineSearch(store: timeline.store, embedder: recallEmbedder)
+            .recall(query, calibration: recallCalibration, excluding: searchExclusions, newest: newest, survey: survey)
+        report.searchMs = (CACurrentMediaTime() - t0) * 1000
+        report.skipped = out.skipped
+        report.rowsSearched = out.rowsSearched
+        report.gap = out.decision.gap; report.spread = out.decision.spread; report.undefined = out.decision.undefined
+        report.cut = recallCalibration?.cut ?? 0
+        report.gapRows = out.gapRows.sorted(); report.termRows = out.termRows.sorted()
+        report.passed = out.hits.count
+        if Task.isCancelled { report.skipped = "cancelled"; return report }
+        report.top = out.top.map { ["seq": $0.seq, "cosine": $0.cosine, "hub": $0.hub, "corrected": $0.corrected] }
+        if !out.hits.isEmpty {
+            var conversation = conversationHistory.chatMessages
+            if newest == nil { conversation.append(ChatMessage(role: .user, content: query)) }
+            let m = recallMeasurements()
+            report.freeCells = await llmManager.recallBudget(conversation: conversation).free
+            report.readSpeed = m.speed.tokensPerSecond
+            report.waitSeconds = RecallCeiling.wait(user: recallWaitSetting(), median: m.delays.median)
+            report.ceiling = RecallCeiling.tokens(freeCells: report.freeCells, readSpeed: report.readSpeed, wait: report.waitSeconds)
+            let tokenizer = llmManager.local.context
+            let hits = out.hits, ceiling = report.ceiling
+            // Thousands of hits are counted off the main actor.
+            if Task.isCancelled { report.skipped = "cancelled"; return report }
+            RecallPipelineCounters.blocksBuilt += 1
+            report.block = await Task.detached { RecallBlock.build(hits: hits, ceiling: ceiling) { tokenizer?.tokenCountNow($0) ?? RecallBlock.estimatedTokens($0) } }.value
+        }
+        report.totalMs = (CACurrentMediaTime() - t0) * 1000
+        return report
+    }
+
+    /// The whole recall (the query's embedding, the scan of every stored vector, the gate, the term-kind search and the block) under the one
+    /// bound the user set: "Longest wait for memory" (4.7), or the model's median first-word delay while none is set. When it passes before
+    /// the recall has finished, the turn goes on without recall (the search is cancelled and its result dropped) and nothing is waited for.
+    /// With no wait set and none measured yet, no bound applies. The block's own `⌊v × w⌋` ceiling inside it is unchanged.
+    private func recallWithinWait(for query: String, newest: TimelineTurn?) async -> RecallReport? {
+        guard let wait = RecallCeiling.wait(user: recallWaitSetting(), median: recallMeasurements().delays.median) else {
+            return await recallReport(for: query, newest: newest)   // no bound: the calling task's own cancellation reaches it
+        }
+        final class Race: @unchecked Sendable {
+            var done = false
+            var work: Task<Void, Never>?
+            var timer: Task<Void, Never>?
+            var cont: CheckedContinuation<RecallReport?, Never>?
+            /// The first to finish decides; the other is cancelled (a finished search does not leave its timer sleeping, a late search does not go on).
+            @MainActor func finish(_ report: RecallReport?) {
+                guard !done else { return }
+                done = true
+                work?.cancel(); timer?.cancel()
+                cont?.resume(returning: report)
+            }
+        }
+        let race = Race()
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { (cont: CheckedContinuation<RecallReport?, Never>) in
+                race.cont = cont
+                race.work = Task { @MainActor in
+                    let report = await self.recallReport(for: query, newest: newest)
+                    race.finish(Task.isCancelled ? nil : report)
+                }
+                race.timer = Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(wait))
+                    if !Task.isCancelled { race.finish(nil) }
+                }
+            }
+        } onCancel: {
+            // The turn was cut (a barge-in, a newer utterance): the recall work goes with it.
+            Task { @MainActor in race.finish(nil) }
+        }
+    }
+
+    /// Runs before the reply to the newest user message starts: puts the recalled lines on that message and saves
+    /// them on the row of the utterance they were searched for. A message that already carries a block keeps it.
+    private func recall(for row: TimelineTurn?) async {
+        guard let message = conversationHistory.last, message.role == .user else { return }
+        guard recallEnabled() else { lastRecall = RecallReport(skipped: "off", query: message.text, seq: row?.seq); return }
+        guard message.recall == nil else { lastRecall = RecallReport(skipped: "kept", query: message.text, seq: row?.seq); return }
+        guard let report = await recallWithinWait(for: message.text, newest: row) else {
+            lastRecall = RecallReport(skipped: "wait passed", query: message.text, seq: row?.seq)
+            logger.info("[recall] skipped: the longest wait for memory passed before the search finished")
+            return
+        }
+        // Only the message the search was run for takes the block: a newer utterance has its own turn.
+        guard !Task.isCancelled, let i = conversationHistory.indices.last, conversationHistory[i].id == message.id,
+              conversationHistory[i].text == message.text else { return }
+        lastRecall = report
+        guard let block = report.block else { return }
+        conversationHistory[i].recall = block.text
+        if let row { timeline?.attachRecall(block.text, to: row) }
+        logger.info("[recall] rows=\(block.rows.count) tokens=\(block.tokens) searched=\(report.rowsSearched) gap=\(report.gap.map { String(format: "%.2f", $0) } ?? "none") ms=\(Int(report.totalMs))")
     }
 
     #if DEBUG
@@ -968,7 +1098,8 @@ final class VoicePipeline: ObservableObject {
 
     /// Starts a reply turn: resets the per-turn state and streams `makeStream()` through the parser, the sentence
     /// buffer and the ordered speech queue.
-    private func beginReply(_ makeStream: @escaping @MainActor (_ offerTools: Bool) -> AsyncThrowingStream<LLMEvent, Error>) {
+    /// `prepare` runs first, inside the turn (a barge-in cancels it): the prompt is built once it has returned.
+    private func beginReply(prepare: (@MainActor () async -> Void)? = nil, _ makeStream: @escaping @MainActor (_ offerTools: Bool) -> AsyncThrowingStream<LLMEvent, Error>) {
         let myRevision = tracker.beginTurn()
         idle.turnStarted()
         bargeConfirmed = false
@@ -998,6 +1129,10 @@ final class VoicePipeline: ObservableObject {
         }
 
         generationTask = Task {
+            if let prepare {
+                await prepare()
+                guard !Task.isCancelled, myRevision == turnRevision else { return }
+            }
             generatingRevision = myRevision
             var rounds = ToolLoop.Rounds()
             // One pass per model reply; a pass that ends in tool calls runs them, puts the step in the history and

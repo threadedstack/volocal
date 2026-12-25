@@ -46,6 +46,12 @@ enum TimelineSchema {
 /// The saved conversation (context plan 4.8): one SQLite database, one never-ending timeline. Every access goes
 /// through this actor, so no SQL runs on the main thread.
 actor TimelineStore {
+    /// The running vector sum of each search model's stored turn vectors (context plan 4.10), see `hubSum`.
+    var hubCache: [String: HubSum] = [:]
+    /// The models whose running sum was checked against the stored vectors in this process (see `hubSum`).
+    var hubChecked = Set<String>()
+    /// True inside `atomic`: a row write and its hub sum share one transaction.
+    var inTransaction = false
     static var defaultURL: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("timeline", isDirectory: true).appendingPathComponent("timeline.sqlite")
@@ -80,7 +86,7 @@ actor TimelineStore {
         }
         db = handle
         sqlite3_busy_timeout(handle, 2000)
-        // words(text): the number of whitespace-separated words, the same count the embedding job uses.
+        // words(text): the number of whitespace-separated words; a turn with none has nothing to embed.
         sqlite3_create_function(handle, "words", 1, SQLITE_UTF8 | SQLITE_DETERMINISTIC, nil, { ctx, _, argv in
             guard let c = argv?[0].flatMap({ sqlite3_value_text($0) }) else { return sqlite3_result_int64(ctx, 0) }
             sqlite3_result_int64(ctx, Int64(EmbeddingJob.wordCount(String(cString: c))))
@@ -160,6 +166,14 @@ actor TimelineStore {
         }
     }
 
+    /// Records the lines recalled for a user utterance in its `meta` (JSON, so the token count written after the row stays).
+    func setRecall(seq: Int64, block: String) throws {
+        let s = try statement("UPDATE turns SET meta = json_set(COALESCE(meta, '{}'), '$.recall', ?) WHERE seq = ?")
+        bind(s, 1, block)
+        sqlite3_bind_int64(s, 2, seq)
+        try step(s)
+    }
+
     /// Records the token count of a row's text in its `meta` (JSON, so every other field stays as it is).
     func setTokens(seq: Int64, tokens: Int, tokenizer: String) throws {
         let s = try statement("UPDATE turns SET meta = json_set(COALESCE(meta, '{}'), '$.tokens', ?, '$.tokenizer', ?) WHERE seq = ?")
@@ -222,6 +236,11 @@ actor TimelineStore {
 
     /// Saves one embedding (`kind` = turn / note / summary / fact, `ref` = its seq or id), replacing an older one.
     func putVector(kind: String, ref: String, model: String, vector: [Float], ts: Date, seq: Int64) throws {
+        try atomic { try putVectorRow(kind: kind, ref: ref, model: model, vector: vector, ts: ts, seq: seq) }
+    }
+
+    private func putVectorRow(kind: String, ref: String, model: String, vector: [Float], ts: Date, seq: Int64) throws {
+        let old = kind == "turn" ? try self.vector(kind: kind, ref: ref, model: model) : nil
         let s = try statement("INSERT OR REPLACE INTO vectors(kind, ref, model, dim, vec, ts, seq) VALUES(?,?,?,?,?,?,?)")
         bind(s, 1, kind)
         bind(s, 2, ref)
@@ -231,10 +250,15 @@ actor TimelineStore {
         sqlite3_bind_double(s, 6, ts.timeIntervalSince1970)
         sqlite3_bind_int64(s, 7, seq)
         try step(s)
+        if kind == "turn" { try hubAdjust(model: model, removing: old, adding: vector) }
     }
 
     /// The search vector of a saved turn. A turn erased in the meantime gets none, so a vector never outlives its row.
     func putVector(of turn: TimelineTurn, model: String, vector: [Float]) throws {
+        try atomic { try putTurnVector(of: turn, model: model, vector: vector) }
+    }
+
+    private func putTurnVector(of turn: TimelineTurn, model: String, vector: [Float]) throws {
         let s = try statement("""
             INSERT OR REPLACE INTO vectors(kind, ref, model, dim, vec, ts, seq)
             SELECT 'turn', ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM turns WHERE seq = ? AND id = ?)
@@ -247,17 +271,44 @@ actor TimelineStore {
         sqlite3_bind_int64(s, 6, turn.seq)
         sqlite3_bind_int64(s, 7, turn.seq)
         bind(s, 8, turn.id.uuidString)
+        let old = try self.vector(kind: "turn", ref: String(turn.seq), model: model)
         try step(s)
+        if sqlite3_changes(db) > 0 { try hubAdjust(model: model, removing: old, adding: vector) }
+    }
+
+    /// Removes the vector of one saved turn (its hub contribution is taken out of the running sum).
+    func deleteVector(seq: Int64, model: String) throws {
+        try atomic { try deleteVectorRow(seq: seq, model: model) }
+    }
+
+    private func deleteVectorRow(seq: Int64, model: String) throws {
+        let old = try vector(kind: "turn", ref: String(seq), model: model)
+        let s = try statement("DELETE FROM vectors WHERE kind = 'turn' AND ref = ? AND model = ?")
+        bind(s, 1, String(seq)); bind(s, 2, model)
+        try step(s)
+        if old != nil { try hubAdjust(model: model, removing: old, adding: nil) }
     }
 
     /// Runs `body` in one transaction (bulk writes).
     func transaction(_ body: (isolated TimelineStore) throws -> Void) throws {
+        try atomic { try body(self) }
+    }
+
+    /// Runs `body` in one transaction, or inside the one already open. A rollback also drops the cached hub sums, which the failed writes had
+    /// already changed in memory: the next read takes the committed ones from `meta`.
+    func atomic<T>(_ body: () throws -> T) throws -> T {
+        if inTransaction { return try body() }
         try run("BEGIN")
+        inTransaction = true
         do {
-            try body(self)
+            let r = try body()
             try run("COMMIT")
+            inTransaction = false
+            return r
         } catch {
+            hubCache = [:]
             try? run("ROLLBACK")
+            inTransaction = false
             throw error
         }
     }
@@ -275,6 +326,8 @@ actor TimelineStore {
             try? run("ROLLBACK")
             throw error
         }
+        hubCache = [:]   // the sums were rows of `meta`: gone with them
+        hubChecked = []
         try run("VACUUM")
         checkpoint()
         logger.info("[timeline] erased")

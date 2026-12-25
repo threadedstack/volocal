@@ -1,0 +1,27 @@
+import Foundation
+
+extension LLMManager {
+    /// The budget of the next turn with the live conversation in it (context plan 4.1, 4.10): the window of the path that will answer (the remote
+    /// window of 4.1 on a remote mode), the system block, tools, reply reserve and template as `ContextBudget` measures them, and the history the
+    /// window keeps with the newest message counted as `incoming`. `free` is `H₀ − h − u` with `rec` = 0, the room a recall block may take.
+    /// `conversation` is the whole live conversation ending in the newest user message, without a recall block.
+    func recallBudget(conversation: [ChatMessage], settings: SettingsStore = .shared) async -> ContextBudget {
+        let window = await resolvedWindow(settings: settings)
+        var budget = await local.budgetSnapshot(window: window.tokens).budget
+        guard let newest = conversation.last else { return budget }
+        let ctx = local.context
+        let costs = await ctx?.imageCosts(conversation.flatMap(\.images)) ?? [:]
+        func imageTokens(_ m: ChatMessage) -> Int { m.images.reduce(0) { $0 + (costs[$1.id] ?? 258) } }
+        let counts = await ContextBudget.messageTokens(conversation, tokenizer: local.tokenizerID, imageTokens: imageTokens, count: { text in
+            if let ctx { return await ctx.tokenCount(text) }
+            return ContextBudget.estimate(text, charsPerToken: nil)
+        })
+        let start = HistoryWindow.start(roles: conversation.map(\.role), tokens: counts, config: local.historyWindow, startHint: 0,
+                                        protectFrom: ImageHistory.newestImageIndex(conversation))
+        budget.history = counts[start...].reduce(0, +)
+        budget.incoming = counts.last ?? 0
+        budget.recall = 0
+        _ = newest
+        return budget
+    }
+}
