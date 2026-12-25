@@ -40,6 +40,11 @@ RC="$(mktemp -d)"
 BUDGET="${VALIDATION_BUDGET_S:-600}"
 run() { local t0=$SECONDS b="$BUDGET" arg=""; [[ "$1" == *@* ]] && arg="${1#*@}"; timeout -k 10 "$b" bash "validation/${1%%@*}.sh" $arg > "build/evidence/validation-runs/$1.log" 2>&1; local rc=$?
   [ $rc = 124 ] && echo "OVER BUDGET: exceeded ${b}s" >> "build/evidence/validation-runs/$1.log"
+  # A shell that aborted on its own error (an unbound variable, a bad substitution, a command that does not exist) can still exit 0 when the script has
+  # an EXIT trap: the exit code is not trusted when bash itself reported an error in the check's own file. Fail closed.
+  if [ $rc = 0 ] && err="$(scripts/shell-errors.sh "${1%%@*}" "build/evidence/validation-runs/$1.log")" && [ -n "$err" ]; then
+    rc=1; printf 'SHELL ERROR in the check (bash reported it; the exit code 0 is not trusted):\n%s\n' "$err" >> "build/evidence/validation-runs/$1.log"
+  fi
   # A pass is recorded the moment the check finishes, so an interrupted session never loses it.
   [ $rc = 0 ] && python3 scripts/checks.py record ${rec[@]+"${rec[@]}"} "val:$1" >/dev/null
   echo $((SECONDS - t0)) > "$RC/$1.secs"; echo $rc > "$RC/$1"; }
