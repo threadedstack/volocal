@@ -69,7 +69,8 @@ final class RuleTests: XCTestCase {
         let fit = await PromptComposer.composeFitted(persona: "short persona", nCtx: 1024, count: count)
         XCTAssertFalse(fit.truncated)
         llm.applyPrompt(fit.composed)
-        XCTAssertGreaterThan(await count(rule), PromptComposer.personaTokenLimit(nCtx: 1024))
+        let ruleTokens = await count(rule)
+        XCTAssertGreaterThan(ruleTokens, PromptComposer.personaTokenLimit(nCtx: 1024))
         XCTAssertEqual(llm.composed.rules, RulesBlock.render([rule.trimmingCharacters(in: .whitespaces)]), "the rule is in the prompt in full")
         XCTAssertEqual(llm.composed.persona, "short persona")
     }
