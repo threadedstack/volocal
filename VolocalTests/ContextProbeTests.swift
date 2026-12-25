@@ -42,9 +42,10 @@ final class ContextProbeTests: XCTestCase {
             }
             return out
         }
-        let r = PrewarmBoundary.analyze(renderA: "<u>Alpha", renderB: "<u>Zulu", tokenize: tok)
-        XCTAssertEqual(r.prefixText, "<u>")
-        XCTAssertTrue(r.exact)                       // "<u>" ends before ">"? the fusing is ">A": here ">" is part of the prefix
+        let r = PrewarmBoundary.analyze(renderA: "<u>\nAlpha", renderB: "<u>\nZulu", tokenize: tok)
+        XCTAssertEqual(r.prefixText, "<u>\n")
+        XCTAssertTrue(r.exact)
+        XCTAssertEqual(r.boundaryTokens, 4)
         let fused = PrewarmBoundary.analyze(renderA: ">Alpha", renderB: ">Zulu", tokenize: tok)
         XCTAssertEqual(fused.prefixText, ">")
         XCTAssertEqual(fused.commonTokens, 0)
