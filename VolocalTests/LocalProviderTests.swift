@@ -247,6 +247,11 @@ final class LocalProviderTests: XCTestCase {
         XCTAssertEqual(afterAbort, freshAnswer)
     }
 
+    /// A turn of about 45 tokens (the replies are as short as 2): with the system block of this provider (a one-line persona, no mood instruction)
+    /// a 512-token context holds about 9 of them, so the 14 turns below overflow the room (the one-line turns of before, 14 of them, took about
+    /// 280 tokens and fit, so the window was never cut).
+    private func padded(_ i: Int) -> String { "Say the number \(i). This sentence only takes up room in the window, as a long turn does, and it says nothing else of any use at all to anyone." }
+
     /// A small user-override context fills in a few turns: the window is cut by the budget's room alone, the prompt stays inside the
     /// context, and the newest turn is always there.
     func testHistoryWindowIsCutByTheRoomAndTheNewestTurnIsKept() async throws {
@@ -255,7 +260,7 @@ final class LocalProviderTests: XCTestCase {
         var h: [ChatMessage] = []
         var kept: [Int] = []
         for i in 0..<14 {
-            _ = try await reply(p, &h, "Say the number \(i).")
+            _ = try await reply(p, &h, padded(i))
             kept.append(p.lastHistoryKept)
             let used = await ctx.tokenCount(p.lastPrompt)
             XCTAssertLessThanOrEqual(used, Int(ctx.contextSize) - p.maxTokens, "the prompt stays inside the context, the reply reserve free")
@@ -363,7 +368,7 @@ final class LocalProviderTests: XCTestCase {
     func testResetConversationKeepsAllTurnsOfNewChat() async throws {
         let p = try await provider(modelPath(), nCtx: 512)
         var h: [ChatMessage] = []
-        for i in 0..<14 { _ = try await reply(p, &h, "Say the number \(i).") }
+        for i in 0..<14 { _ = try await reply(p, &h, padded(i)) }
         XCTAssertLessThan(p.lastHistoryKept, h.count)
         p.resetConversationState()
         var h2: [ChatMessage] = []
