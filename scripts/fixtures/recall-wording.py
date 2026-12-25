@@ -10,7 +10,8 @@ answer. The local form is the same prompt with the assistant turn opened by `[mo
 exchange of each fact, in each candidate wording; the questions are the committed set's paraphrases of the three planted facts. An answer holds
 the fact when it contains the fact's token ("27", "biscuit", "june").
 The baseline and the two earlier variants (the first header with bare labels, and the current header with bare labels) are the ones the
-measurement recorded in RecallBlock.swift tried; the rest change only the header sentence, the labels, or the order of the two lines.
+measurement recorded in RecallBlock.swift tried; the next four change only the header sentence, the labels, or the order of the two lines; the last three change the structure:
+where the block sits (after the question; with an explicit 'answer from these facts' line; as its own message before the question). Re-run it whenever RecallBlock changes.
 """
 import sys
 sys.dont_write_bytecode = True
@@ -35,6 +36,10 @@ WORDINGS = {
     "header says to answer from them": dict(header="[Facts you remember about the user from earlier conversations; answer from them when the question is about them]", user="the user said", reply="you replied", order="ur"),
     "labels 'the user told you' / 'you answered'": dict(header=HEADER, user="the user told you", reply="you answered", order="ur"),
     "reply line first, then the user line": dict(header=HEADER, user="the user said", reply="you replied", order="ru"),
+    # structural candidates: where the block sits in the request (the current wording, a different place)
+    "structure: the block after the question": dict(header=HEADER, user="the user said", reply="you replied", order="ur", layout="after"),
+    "structure: an 'answer from it' line before the question": dict(header=HEADER, user="the user said", reply="you replied", order="ur", layout="explicit"),
+    "structure: the block as its own message before the question": dict(header=HEADER, user="the user said", reply="you replied", order="ur", layout="own"),
 }
 SAMPLING = {"temperature": 0.7, "top_p": 0.95, "top_k": 40, "min_p": 0.05, "repeat_penalty": 1.0}
 
@@ -46,7 +51,12 @@ def block(w, fact):
 def ask(w, fact, form, seed):
     b = copy.deepcopy(BASE)
     b.update(SAMPLING); b["seed"] = seed; b["stream"] = False; b["max_tokens"] = 80
-    b["messages"] = [b["messages"][0], {"role": "user", "content": block(w, fact) + "\n" + fact[1]}]
+    blk, q, layout = block(w, fact), fact[1], w.get("layout", "joined")
+    if layout == "own": users = [{"role": "user", "content": blk}, {"role": "user", "content": q}]
+    elif layout == "after": users = [{"role": "user", "content": q + "\n" + blk}]
+    elif layout == "explicit": users = [{"role": "user", "content": blk + "\nAnswer the question below from these facts when it is about them.\n" + q}]
+    else: users = [{"role": "user", "content": blk + "\n" + q}]
+    b["messages"] = [b["messages"][0]] + users
     if form == "local": b["messages"].append({"role": "assistant", "content": "[mood:"})
     req = urllib.request.Request(URL, json.dumps(b).encode(), {"Content-Type": "application/json"})
     try:
@@ -68,7 +78,7 @@ def main(dst, n):
     for name, forms in table.items():
         for form, c in forms.items(): c["fraction"] = round(c["holds"] / max(1, c["answers"]), 3)
     out = {"model": "Qwen_Qwen3.5-2B-Q4_K_S.gguf on the Mac llama-server", "answersPerQuestion": n, "sampling": SAMPLING, "questions": [f[1] for f in FACTS],
-           "wordings": {k: {"header": v["header"], "labels": [v["user"], v["reply"]], "order": "user line then reply line" if v["order"] == "ur" else "reply line then user line"} for k, v in WORDINGS.items()},
+           "wordings": {k: {"header": v["header"], "labels": [v["user"], v["reply"]], "order": "user line then reply line" if v["order"] == "ur" else "reply line then user line", "layout": v.get("layout", "joined")} for k, v in WORDINGS.items()},
            "results": table}
     json.dump(out, open(dst, "w"), indent=1)
     for name, forms in table.items(): print(f"{name:55s} remote {forms['remote']['fraction']:.3f}  local {forms['local']['fraction']:.3f}")

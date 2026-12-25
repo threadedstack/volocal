@@ -874,10 +874,14 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   ceilings and come first. The wording below was chosen in T03 by measurement (about thirty answers per question on the
   phone's model file; the evidence is recorded in `docs/ai/evidence/T03/`) and lives in `RecallBlock` only. It was measured again on
   the remote form (the request as the app sends it, tools on offer and no `[mood:` prefill) against the local form (the same prompt with the
-  prefill) with seven wordings, 30 answers per question and path over the committed paraphrases of the three planted facts, at the app's sampling, on
-  the Mac server (the same GGUF): the wording below holds the fact in 0.656 of the remote answers (14/30, 20/30, 25/30) and 0.856 of the local ones
-  (22/30, 25/30, 30/30); the best other wording is 0.689 remote and 0.867 local, within the noise of 90 answers, so none replaces it
-  (`scripts/fixtures/recall-wording.py`, `docs/ai/evidence/T03/wording-results.json`, `remote-phrasing.json`):
+  prefill) with ten candidates, 30 answers per question and path over the three questions, at the app's sampling, on the Mac server (the same
+  GGUF). The wording below holds the fact in 0.656 of the remote answers (14/30, 20/30, 25/30) and 0.856 of the local ones (22/30, 25/30, 30/30).
+  The six candidates that change only the header, the labels or the order of the two lines are within the noise of 90 answers (best 0.678 remote,
+  0.856 local). Of the three that change the structure, the block after the question (0.556 remote, 0.678 local) and the block as its own message
+  (0.411, 0.811) are worse, and an explicit line "Answer the question below from these facts when it is about them." between the block and the
+  question is clearly better: 0.844 remote and 0.967 local. That candidate is not adopted here: it changes the text the user message carries and
+  needs its own decision (plan review). `scripts/fixtures/recall-wording.py` is re-run whenever `RecallBlock` changes
+  (`docs/ai/evidence/T03/wording-results.json`, `remote-phrasing.json`):
 
   ```
   [Facts you remember about the user from earlier conversations, use them if they help]
@@ -1105,7 +1109,7 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
   receives carries the recall block, in front of the question, exactly as `RecallBlock` rendered it for those hits, and with recall off it carries
   none and the reply does not hold the fact; the three recall-on replies are recorded with whether each holds its fact, not asserted, because
   what the server's model does with the block is measured where it runs: 0.656 of the answers hold the fact on the remote form against 0.856 on
-  the local form (the figures of 4.10, `scripts/fixtures/recall-wording.py`), recorded as measured, not a target. The cause is that the remote
+  the local form (the figures of 4.10, `scripts/fixtures/recall-wording.py`, re-run whenever `RecallBlock` changes), recorded as measured, not a target. The cause is that the remote
   request has no `[mood:` prefill: with tools on offer the prefill decision needs the model's own scores (spec lines 207 and 208), which a
   server does not give; evidence `docs/ai/evidence/T03/remote-phrasing.json` (the request replayed without the tools, or with the prefill, and
   the rendered prompts compared). An exact name asked alone, a real name from the committed set that the term-kind rule catches, is recalled; with recall off it does not; `embed_dump` writes the phone's embeddings of the calibration rows and queries; the cut in
