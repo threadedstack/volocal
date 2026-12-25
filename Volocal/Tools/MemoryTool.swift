@@ -12,7 +12,8 @@ final class MemoryTool: Tool {
     struct Sources: Sendable {
         /// The search of 4.9 over the saved conversation outside the live window and outside what the memory block shows,
         /// best hit first. `limit` nil = every match, ranked.
-        var search: @Sendable (_ query: String, _ from: Date?, _ to: Date?, _ limit: Int?) async -> [MemoryHit]
+        /// Throws when the timeline is not available or the search failed: that is an error to tell the model, never "nothing found".
+        var search: @Sendable (_ query: String, _ from: Date?, _ to: Date?, _ limit: Int?) async throws -> [MemoryHit]
         /// Whether a hit passes the relevance gate of 4.10 (used when the model gives no `limit`).
         var passesGate: @Sendable (MemoryHit) -> Bool
         /// Cells the prompt has left for the result (4.1); nil = not known.
@@ -61,12 +62,16 @@ final class MemoryTool: Tool {
         if let v = call.arg("limit"), v != .null {
             switch v {
             case .int(let i): limit = i
-            case .number(let d) where d == d.rounded() && abs(d) < 1e9: limit = Int(d)
             default: return result(.error, MemoryToolText.badLimit)
             }
             guard let l = limit, l >= 1 else { return result(.error, MemoryToolText.badLimit) }
         }
-        var hits = await sources.search(query, from, to, limit)
+        var hits: [MemoryHit]
+        do { hits = try await sources.search(query, from, to, limit) } catch {
+            if Task.isCancelled { return result(.cancelled, "cancelled") }
+            logger.error("[tool] search_memory failed: \(String(describing: error))")
+            return result(.error, MemoryToolText.searchFailed)
+        }
         if Task.isCancelled { return result(.cancelled, "cancelled") }
         // With a limit the model asked for that many; without one the hits that pass the relevance gate.
         if let limit { hits = Array(hits.prefix(limit)) } else { hits = hits.filter(sources.passesGate) }
@@ -90,14 +95,20 @@ final class MemoryTool: Tool {
     /// Whole hits, best first, each as its dated lines in the order they were said; a hit that does not fit within `bound`
     /// tokens is left out and the next, shorter one is tried.
     func render(_ hits: [MemoryHit], bound: Int?) async -> String {
-        var out = "", seen = Set<Int64>()
+        var out = "", seen = Set<Int64>(), used = 0
+        // Each block is counted once; the newline between blocks costs what it costs.
+        let separator = bound == nil ? 0 : await sources.tokens("\n")
         for hit in hits {
             let turns = [hit.turn, hit.neighbour].compactMap { $0 }.filter { !seen.contains($0.seq) }.sorted { $0.seq < $1.seq }
             guard !turns.isEmpty else { continue }
             let block = turns.map { "[\(day($0.ts)), \($0.role.rawValue)] " + $0.text.split(whereSeparator: \.isNewline).joined(separator: " ").trimmingCharacters(in: .whitespaces) }.joined(separator: "\n")
-            let next = out.isEmpty ? block : out + "\n" + block
-            if let bound, await sources.tokens(next) > bound { continue }
-            out = next
+            var cost = 0
+            if let bound {
+                cost = await sources.tokens(block) + (out.isEmpty ? 0 : separator)
+                if used + cost > bound { continue }
+            }
+            used += cost
+            out = out.isEmpty ? block : out + "\n" + block
             turns.forEach { seen.insert($0.seq) }
         }
         return out
@@ -108,21 +119,22 @@ final class MemoryTool: Tool {
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 
-    /// A day (`2026-12-02`: its start, or its last moment for an end date) or an ISO 8601 date and time.
+    /// A day like `2026-12-02`: its first instant, or for an end date the last instant before the next day starts.
     private func parse(_ text: String, endOfDay: Bool) -> Date? {
-        let s = text.trimmingCharacters(in: .whitespaces)
-        let parts = s.split(separator: "-", omittingEmptySubsequences: false)
-        if parts.count == 3, parts[0].count == 4, parts[1].count <= 2, parts[2].count <= 2,
-           let y = Int(parts[0]), let m = Int(parts[1]), let d = Int(parts[2]) {
-            guard let start = calendar.date(from: DateComponents(year: y, month: m, day: d)),
-                  calendar.dateComponents([.year, .month, .day], from: start) == DateComponents(year: y, month: m, day: d) else { return nil }
-            return endOfDay ? calendar.date(byAdding: .day, value: 1, to: start)?.addingTimeInterval(-0.001) : start
-        }
-        let plain = ISO8601DateFormatter()
-        let fractional = ISO8601DateFormatter()
-        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return plain.date(from: s) ?? fractional.date(from: s)
+        let parts = text.trimmingCharacters(in: .whitespaces).split(separator: "-", omittingEmptySubsequences: false)
+        guard parts.count == 3, parts[0].count == 4, parts[1].count <= 2, parts[2].count <= 2,
+              let y = Int(parts[0]), let m = Int(parts[1]), let d = Int(parts[2]),
+              let start = calendar.date(from: DateComponents(year: y, month: m, day: d)),
+              calendar.dateComponents([.year, .month, .day], from: start) == DateComponents(year: y, month: m, day: d) else { return nil }
+        guard endOfDay else { return start }
+        return calendar.date(byAdding: .day, value: 1, to: start).map { Date(timeIntervalSince1970: $0.timeIntervalSince1970.nextDown) }
     }
+}
+
+/// Why a search could not answer (the tool tells the model it failed, never that nothing was found).
+enum MemorySearchError: Error, Equatable {
+    case timelineUnavailable
+    case failed(String)
 }
 
 /// The words `search_memory` shows the model: its description and argument help (new prompt text of this feature, here
@@ -136,6 +148,7 @@ enum MemoryToolText {
     static let nothingFound = "nothing found"
     static let queryRequired = "query is required: the words to look for, as text"
     static let fromAfterTo = "from is after to"
+    static let searchFailed = "the saved conversation could not be searched right now"
     static let badLimit = "limit must be a whole number, 1 or more"
-    static func badDate(_ field: String) -> String { "\(field) must be a date like 2026-12-02" }
+    static func badDate(_ field: String) -> String { "\(field) must be a day like 2026-12-02" }
 }

@@ -122,13 +122,14 @@ extension Array where Element == ConversationMessage {
             result.text = row.text
             let line = ToolLoop.compactLine(call: t.call, result: result)
             let message = ConversationMessage(id: row.id, role: .tool, text: line, toolResult: result, timestamp: row.ts, seq: row.seq)
-            if t.index == 0 || !(lastIndex { $0.role == .assistant }.map { !self[$0].toolCalls.isEmpty } ?? false) {
+            if t.index == 0 {
                 append(ConversationMessage(role: .assistant, text: t.prose ?? "", rawText: t.rawProse, toolCalls: [t.call], toolCallText: t.callText))
                 append(message)
-            } else if let a = lastIndex(where: { $0.role == .assistant }) {
+            } else if let last, last.role == .tool || (last.role == .assistant && !last.toolCalls.isEmpty),
+                      let a = lastIndex(where: { $0.role == .assistant }) {
                 self[a].toolCalls.append(t.call)
                 append(message)
-            }
+            }   // else: a row whose step starts before the rows read (a cut in the middle of a step): it has no place in the window
         case .reset:
             break
         }

@@ -1,6 +1,12 @@
 import XCTest
 @testable import Volocal
 
+private final class Counter: @unchecked Sendable {
+    private let lock = NSLock(); private var n = 0
+    func bump() { lock.lock(); n += 1; lock.unlock() }
+    var value: Int { lock.lock(); defer { lock.unlock() }; return n }
+}
+
 private func wordCount(_ text: String) -> Int { text.split(whereSeparator: { $0.isWhitespace }).count }
 
 // target: sim (the tool over a temporary store with full-text search, the registry, the request body and the saved rows: no model, audio or performance dependency)
@@ -131,7 +137,7 @@ final class MemoryToolTests: XCTestCase {
         let many = await run(t, [q("tomato"), limit(500)])
         XCTAssertGreaterThan(lines(many).count, 6, "the model's own number, not a fixed one")
         let asNumber = await run(t, [q("tomato"), ToolArg(key: "limit", value: .number(2))])
-        XCTAssertEqual(lines(asNumber).count, 4)
+        XCTAssertEqual(asNumber.kind, .error, "a whole number only")
     }
 
     func testWithoutALimitTheHitsThatPassTheGate() async throws {
@@ -154,8 +160,8 @@ final class MemoryToolTests: XCTestCase {
         XCTAssertEqual(only, ["2026-12-03"], "the whole of the day, both ends")
         let after = await days([ToolArg(key: "from", value: .string("2026-12-04"))])
         XCTAssertEqual(after, ["2026-12-04"])
-        let before = await days([ToolArg(key: "to", value: .string("2026-12-02T23:59:59Z"))])
-        XCTAssertEqual(before, ["2026-12-02"], "a date and time is taken as given")
+        let before = await days([ToolArg(key: "to", value: .string("2026-12-02"))])
+        XCTAssertEqual(before, ["2026-12-02"])
         let none = await run(t, [q("garage"), ToolArg(key: "to", value: .string("2026-12-01"))])
         XCTAssertEqual(none.text, "nothing found")
     }
@@ -167,6 +173,8 @@ final class MemoryToolTests: XCTestCase {
             [q("garage"), ToolArg(key: "from", value: .string("last tuesday"))],
             [q("garage"), ToolArg(key: "from", value: .string("2026-13-40"))],
             [q("garage"), ToolArg(key: "to", value: .int(5))],
+            [q("garage"), ToolArg(key: "to", value: .string("2026-12-02T23:59:59Z"))],
+            [q("garage"), ToolArg(key: "limit", value: .number(2))],
             [q("garage"), ToolArg(key: "from", value: .string("2026-12-04")), ToolArg(key: "to", value: .string("2026-12-02"))],
             [q("garage"), ToolArg(key: "limit", value: .string("lots"))],
             [q("garage"), limit(0)], [q("garage"), limit(-3)],
@@ -182,6 +190,47 @@ final class MemoryToolTests: XCTestCase {
         var bad = ToolCall(name: t.name); bad.invalidArguments = "{oops"
         let r = await ToolLoop(registry: reg).run([bad], context: ToolContext())
         XCTAssertEqual(r.first?.kind, .error)
+    }
+
+    func testTheEndDayStopsAtTheStartOfTheNextDay() async throws {
+        let s = TimelineStore(url: url()); try await s.open()
+        let midnight = utc.date(from: DateComponents(year: 2026, month: 12, day: 3))!
+        try await s.append(TimelineTurn(seq: 1, id: UUID(), ts: midnight.addingTimeInterval(-0.0005), role: .user, text: "tomato late"))
+        try await s.append(TimelineTurn(seq: 2, id: UUID(), ts: midnight, role: .user, text: "tomato midnight"))
+        let t = tool(s)
+        let upTo = await run(t, [q("tomato"), ToolArg(key: "to", value: .string("2026-12-02"))])
+        XCTAssertEqual(lines(upTo), ["[2026-12-02, user] tomato late"], "the last instant of the day is in, the first of the next is out")
+        let from = await run(t, [q("tomato"), ToolArg(key: "from", value: .string("2026-12-03"))])
+        XCTAssertEqual(lines(from), ["[2026-12-03, user] tomato midnight"])
+    }
+
+    func testAFailedSearchIsAnErrorResultNeverNothingFound() async throws {
+        for failure in [MemorySearchError.timelineUnavailable, .failed("disk")] {
+            let broken = MemoryTool.Sources(search: { _, _, _, _ in throw failure }, passesGate: { _ in true }, freeCells: { nil },
+                                            readSpeed: { nil }, longestWait: { nil }, tokens: { _ in 0 })
+            let r = await run(MemoryTool(sources: broken), [q("anything")])
+            XCTAssertEqual(r.kind, .error)
+            XCTAssertEqual(r.text, MemoryToolText.searchFailed)
+            XCTAssertNotEqual(r.text, MemoryToolText.nothingFound)
+        }
+        // The search itself reports a store it could not read.
+        let closed = TimelineStore(url: url())   // never opened
+        let out = await TimelineSearch(store: closed, embedder: nil).search("tomato")
+        XCTAssertNotNil(out.error)
+        // And the pipeline's source says so when no saved conversation is open.
+        let p = VoicePipeline()
+        let r = await run(p.memoryTool, [q("anything")])
+        XCTAssertEqual(r.kind, .error)
+        XCTAssertEqual(r.text, MemoryToolText.searchFailed)
+    }
+
+    func testEachBlockIsCountedOnce() async throws {
+        let s = try await sized()
+        let counter = Counter()
+        var src = sources(s, free: 100_000)
+        src.tokens = { counter.bump(); return wordCount($0) }
+        _ = await run(MemoryTool(calendar: utc, sources: src), [q("tomato")])
+        XCTAssertLessThanOrEqual(counter.value, 10 + 1, "one count per hit and one for the separator, not one per hit over the growing text")
     }
 
     // MARK: The two ceilings
@@ -263,18 +312,20 @@ final class MemoryToolTests: XCTestCase {
     // MARK: Cancelling
 
     func testCancellingTheCallEndsItWithoutATimeout() async throws {
-        let slow = MemoryTool.Sources(search: { _, _, _, _ in try? await Task.sleep(for: .seconds(60)); return [] },
+        let searchStarted = Flag()
+        let slow = MemoryTool.Sources(search: { _, _, _, _ in searchStarted.set(); try await Task.sleep(for: .seconds(60)); return [] },
                                       passesGate: { _ in true }, freeCells: { nil }, readSpeed: { nil }, longestWait: { nil }, tokens: { _ in 0 })
         let t = MemoryTool(sources: slow)
         let reg = ToolRegistry(); reg.register(t)
         let l = ToolLoop(registry: reg)
-        let started = Date()
+        let began0 = Date()
         async let result = l.run([ToolCall(name: t.name, args: [q("anything")])], context: ToolContext())
-        try await Task.sleep(for: .milliseconds(150))
+        let began = await searchStarted.wait(upTo: 10)
+        XCTAssertTrue(began, "the search has started before it is cancelled")
         l.cancel()
         let r = await result
         XCTAssertEqual(r.first?.kind, .cancelled)
-        XCTAssertLessThan(Date().timeIntervalSince(started), 5)
+        XCTAssertLessThan(Date().timeIntervalSince(began0), 5)
     }
 
     // MARK: Registry and request
@@ -391,5 +442,65 @@ final class MemoryToolTests: XCTestCase {
         XCTAssertNotEqual(hit.turn.role, .tool, "a tool row is never a hit")
         XCTAssertEqual(Set([hit.turn.text, hit.neighbour?.text ?? ""]), ["what is the garage door code", "It is 4471."],
                        "the question and its reply belong together with the tool row between them")
+    }
+
+    func testACrashThatLeavesOnlyAPrefixOfAStepRestoresThatPrefix() async throws {
+        let r = await recorder()
+        r.recordUser("question")
+        let c1 = ToolCall(id: "c1", name: "search_memory"), c2 = ToolCall(id: "c2", name: "search_memory")
+        r.recordToolStep(calls: [c1, c2], results: [ToolResult(callID: "c1", name: "search_memory", kind: .ok, text: "one"),
+                                                    ToolResult(callID: "c2", name: "search_memory", kind: .ok, text: "two")], prose: "", rawProse: nil, callText: nil)
+        await r.flush()
+        // The second row never reached the disk.
+        let rows = try await r.store.turns()
+        let again = TimelineRecorder(store: TimelineStore(url: url()))
+        await again.open()
+        for row in rows.prefix(2) { try await again.store.append(row) }
+        let window = await again.restoreWindow(limit: 80)
+        XCTAssertEqual(window.map(\.role), [.user, .assistant, .tool])
+        XCTAssertEqual(window[1].toolCalls.map(\.id), ["c1"])
+        XCTAssertEqual(window.chatMessages.map(\.role), [.user, .assistant, .tool])
+    }
+
+    func testARowOfAStepThatStartsBeforeTheRowsReadIsLeftOut() async throws {
+        let r = await recorder()
+        r.recordUser("first")
+        let c1 = ToolCall(id: "c1", name: "search_memory"), c2 = ToolCall(id: "c2", name: "search_memory")
+        r.recordToolStep(calls: [c1, c2], results: [ToolResult(callID: "c1", name: "search_memory", kind: .ok, text: "one"),
+                                                    ToolResult(callID: "c2", name: "search_memory", kind: .ok, text: "two")], prose: "", rawProse: nil, callText: nil)
+        r.recordAssistant("a1", raw: nil, meta: TurnMeta())
+        for i in 2...5 { r.recordUser("u\(i)"); r.recordAssistant("a\(i)", raw: nil, meta: TurnMeta()) }
+        await r.flush()
+        // The rows read start at the second result of the step (limit 2 reads 8 rows from the end: tool 2, a1, u2 ... a5 is 11 rows).
+        let window = await r.restoreWindow(limit: 3)
+        XCTAssertEqual(window.first?.role, .user)
+        XCTAssertFalse(window.contains { $0.role == .tool }, "no orphan result at the start")
+        var direct: [ConversationMessage] = []
+        let rows = try await r.store.turns()
+        direct.appendRestored(rows[2])   // the second result alone
+        XCTAssertTrue(direct.isEmpty)
+    }
+
+    func testAnInterruptedReplyAfterSavedToolRowsIsNotPartOfTheWindow() async throws {
+        let r = await recorder()
+        r.recordUser("question")
+        let c = ToolCall(id: "c1", name: "search_memory")
+        r.recordToolStep(calls: [c], results: [ToolResult(callID: "c1", name: "search_memory", kind: .ok, text: "found")], prose: "Looking.", rawProse: nil, callText: nil)
+        r.recordAssistant("The answer is", raw: nil, meta: TurnMeta(interrupted: true))
+        await r.flush()
+        let window = await r.restoreWindow(limit: 80)
+        XCTAssertEqual(window.map(\.role), [.user, .assistant, .tool], "the step stays, the cut reply does not")
+        XCTAssertEqual(window[1].text, "Looking.")
+    }
+
+    func testAResultWithoutItsCallIsKeptAndSurfaced() async throws {
+        let r = await recorder()
+        r.recordUser("q")
+        r.recordToolStep(calls: [], results: [ToolResult(callID: "x", name: "search_memory", kind: .ok, text: "t")], prose: "", rawProse: nil, callText: nil)
+        await r.flush()
+        XCTAssertEqual(r.toolStepMismatches, 1)
+        let rows = try await r.store.turns()
+        XCTAssertEqual(rows.last?.role, .tool)
+        XCTAssertEqual(rows.last?.meta.tool?.call.name, "search_memory")
     }
 }

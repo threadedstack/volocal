@@ -15,6 +15,8 @@ final class TimelineRecorder: ObservableObject {
     @Published private(set) var stats = TimelineStats()
     /// Writes that failed (logged, counted, never surfaced to the turn).
     @Published private(set) var writeErrors = 0
+    /// Tool results saved with no call of their id in their step (logged; never expected).
+    private(set) var toolStepMismatches = 0
     private(set) var isOpen = false
     /// Row number of the next saved turn.
     private(set) var nextSeq: Int64 = 1
@@ -114,7 +116,9 @@ final class TimelineRecorder: ObservableObject {
         results.enumerated().map { i, r in
             var meta = r
             meta.text = nil
-            let tool = ToolRowMeta(index: i, call: calls.first { $0.id == r.callID } ?? ToolCall(id: r.callID, name: r.name), result: meta,
+            // A result with no call of its id is kept (name only) and surfaced, never dropped quietly.
+            let call = calls.first { $0.id == r.callID } ?? { toolStepMismatches += 1; logger.error("[timeline] tool result \(r.callID) has no call in its step"); return ToolCall(id: r.callID, name: r.name) }()
+            let tool = ToolRowMeta(index: i, call: call, result: meta,
                                    prose: i == 0 ? prose : nil, rawProse: i == 0 ? rawProse : nil, callText: i == 0 ? callText : nil)
             return record(.tool, text: r.text ?? "", raw: nil, meta: TurnMeta(tool: tool), ts: ts)
         }

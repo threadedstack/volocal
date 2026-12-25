@@ -358,6 +358,32 @@ final class ToolLoopTests: XCTestCase {
         XCTAssertEqual(second.conversationHistory[2].toolResult?.text, big)
     }
 
+    func testAParallelStepIsSavedInCallOrderAndRestoredAsOneStep() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("toolrows-par-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let u = dir.appendingPathComponent("timeline.sqlite")
+        let rec = TimelineRecorder(store: TimelineStore(url: u))
+        let a = ToolCall(id: "ka", name: "par_a"), b = ToolCall(id: "kb", name: "par_b")
+        let backend = MockToolBackend(passes: [[.tok("[mood:curious:2]Checking. "), .calls([b, a])], [.tok("[mood:happy:2]Both done.")]])
+        let p = pipeline(backend, tools: [TestTool("par_a", delay: 0.3, text: "A"), TestTool("par_b", delay: 0.1, text: "B")], speaker: FakeSpeaker())
+        await p.attachTimeline(rec)
+        p.debugInjectUtterance("do both")
+        try await finish(p) { p.conversationHistory.count >= 5 && p.conversationHistory.last?.role == .assistant }
+        await rec.flush()
+        let rows = try await rec.store.turns()
+        XCTAssertEqual(rows.map(\.role), [.user, .tool, .tool, .assistant])
+        XCTAssertEqual(rows[1...2].map { $0.meta.tool?.call.id }, ["kb", "ka"], "call order, not finishing order")
+        XCTAssertEqual(rows[1...2].map(\.text), ["B", "A"])
+        await rec.store.close()
+        let second = VoicePipeline()
+        await second.attachTimeline(TimelineRecorder(store: TimelineStore(url: u)))
+        XCTAssertEqual(second.conversationHistory.map(\.role), [.user, .assistant, .tool, .tool, .assistant])
+        XCTAssertEqual(second.conversationHistory[1].toolCalls.map(\.id), ["kb", "ka"])
+        XCTAssertEqual(second.conversationHistory[1].text, "Checking.")
+        XCTAssertEqual(second.conversationHistory[2...3].compactMap { $0.toolResult?.callID }, ["kb", "ka"])
+        XCTAssertEqual(second.conversationHistory.chatMessages.map(\.role), p.conversationHistory.chatMessages.map(\.role))
+    }
+
     func testPipelineRunsTheStepThenContinuesTheReplyAndNothingOfItIsSpoken() async throws {
         let c = ToolCall(id: "k1", name: "echo", args: [ToolArg(key: "text", value: .string("SECRET-ARG"))])
         let backend = MockToolBackend(passes: [[.tok("[mood:curious:2]Let me check. "), .calls([c])], [.tok("[mood:happy:2]It says hello there.")]])

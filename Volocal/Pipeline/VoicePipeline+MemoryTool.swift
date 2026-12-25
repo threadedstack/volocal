@@ -8,11 +8,11 @@ extension VoicePipeline {
             // 4.9 over the whole timeline outside the live window. The memory block's entries and their spans (4.9) join
             // the excluded ranges when the memory block exists (C04).
             search: { [weak self] query, from, to, limit in
-                guard let self else { return [] }
-                guard let store = await self.timeline?.store else { return [] }
-                let excluded = await self.liveWindowRows
-                return await TimelineSearch(store: store, embedder: MemoryEmbedder.shared)
-                    .search(query, from: from, to: to, limit: limit ?? Int.max, excluding: excluded).hits
+                guard let self, let (store, excluded) = await self.searchTarget() else { throw MemorySearchError.timelineUnavailable }
+                let out = await TimelineSearch(store: store, embedder: MemoryEmbedder.shared)
+                    .search(query, from: from, to: to, limit: limit ?? Int.max, excluding: excluded)
+                if let failure = out.error { throw MemorySearchError.failed(failure) }
+                return out.hits
             },
             // T03: the per-branch score gate of 4.10 (`MemoryHit.cosine`, `MemoryHit.textScore`). Until T03 is integrated every ranked hit passes.
             passesGate: { _ in true },
@@ -25,5 +25,13 @@ extension VoicePipeline {
             tokens: { [weak self] text in
                 await MainActor.run { self?.llmManager.local.context?.tokenCountNow(text) } ?? (text.utf8.count + 2) / 3
             })
+    }
+}
+
+extension VoicePipeline {
+    /// The store to search and the rows to leave out; nil when the saved conversation is not open.
+    @MainActor fileprivate func searchTarget() -> (TimelineStore, [ClosedRange<Int64>])? {
+        guard let timeline, timeline.isOpen else { return nil }
+        return (timeline.store, liveWindowRows)
     }
 }

@@ -54,6 +54,8 @@ struct SearchOutcome: Sendable {
     var hits: [MemoryHit] = []
     /// False = the full-text branch answered alone (no embedding model loaded, or no vectors).
     var usedVectors = false
+    /// Set when the search itself failed (the store could not be read): `hits` is then empty because of the failure, not because nothing matched.
+    var error: String?
     var textCandidates = 0
     var vectorCandidates = 0
     var vectorsScanned = 0
@@ -130,6 +132,7 @@ struct TimelineSearch: Sendable {
             out.hits = hits
         } catch {
             logger.error("[search] failed: \(String(describing: error))")
+            out.error = String(describing: error)
         }
         return out
     }
