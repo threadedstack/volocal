@@ -523,7 +523,10 @@ summaries. While the reply is still playing, 2 to 5 run and prewarm follows when
 - Stopped work keeps its progress. Reset and model/persona/context changes discard it.
 - **Low Power Mode** (a new observer): the running job pauses at its next boundary and nothing new starts. The bounded
   read keeps every turn inside the window.
-- **Memory warning:** side sequence, job progress, checkpoints and the embedding model are dropped; everything in
+- **Memory warning:** side sequence, job progress and the embedding model are dropped; the projector and the checkpoints are
+  dropped only for the distance the process is short of the floor the sizing keeps (available memory below the headroom
+  plus the weights), the cheapest to rebuild first (projector, then the checkpoints by the tokens their loss makes the next
+  turn read again at the measured reading speed; the rolling one last), and nothing when the floor is kept. Everything in
   the timeline store stays. If the memory cap lowers the context size, the model reloads, the budget is recomputed and
   the next turn uses the bounded read.
 - **Background:** the model is freed as today. On return the model reloads and, where notes cover the old turns, the first reply reads the step-form
