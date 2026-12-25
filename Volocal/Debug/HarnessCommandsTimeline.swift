@@ -17,6 +17,7 @@ enum HarnessCommandsTimeline {
             if let v = t.meta.route { d["route"] = v }
             if t.meta.interrupted == true { d["interrupted"] = true }
             if t.meta.image == true { d["image"] = true }
+            if let t = t.meta.tool { d["tool"] = t.call.name; d["toolKind"] = t.result.kind.rawValue; d["toolIndex"] = t.index }
             return d
         }
 
