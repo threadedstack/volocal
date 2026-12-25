@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 454823011.41637498,
-  "id" : "c179822629323468",
-  "launch" : "20261225-121758-1a77",
+  "endMs" : 456886136.36037499,
+  "id" : "c17982283566841",
+  "launch" : "20261225-125217-039c",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -78,7 +78,7 @@
       "accent" : "#4FC3F7",
       "current" : {
         "angerMark" : 0,
-        "blinkRate" : 6.3168341523244977e-29,
+        "blinkRate" : 1.0777276628183523e-31,
         "blinkSpeed" : 1,
         "blush" : 0,
         "browAngle" : 0,
@@ -118,8 +118,8 @@
         "zzz" : 0
       },
       "drift" : {
-        "x" : 0.046833451837301254,
-        "y" : -0.029720164835453033
+        "x" : -0.045450057834386826,
+        "y" : 0.018818123266100883
       },
       "extras" : {
         "angerMark" : 0,
@@ -183,7 +183,7 @@
       "mood" : "amazed",
       "output" : {
         "angerMark" : 0,
-        "blinkRate" : 6.3168341523244977e-29,
+        "blinkRate" : 1.0777276628183523e-31,
         "blinkSpeed" : 1,
         "blush" : 0,
         "browAngle" : 0,
@@ -199,8 +199,8 @@
         "eyeH" : 1.7250000238418579,
         "eyeSpacing" : 1,
         "eyeW" : 1.434999942779541,
-        "gazeX" : -0.021760914474725723,
-        "gazeY" : -0.12283238768577576,
+        "gazeX" : -0.063688881695270538,
+        "gazeY" : 0.081944316625595093,
         "glow" : 1.5,
         "hearts" : 0,
         "lidTilt" : 0,
@@ -211,7 +211,7 @@
         "pupil" : 1.6000000238418579,
         "question" : 0,
         "sparkles" : 1,
-        "squash" : 0.010800584219396114,
+        "squash" : 0.0091858617961406708,
         "sweat" : 0,
         "tears" : 0,
         "tintB" : 1,
@@ -227,10 +227,10 @@
 
       ],
       "saccade" : {
-        "x" : -0.068594366312026978,
-        "y" : -0.093112222850322723
+        "x" : -0.018238821998238564,
+        "y" : 0.06312619149684906
       },
-      "secondsToSleep" : 118.03319418430328,
+      "secondsToSleep" : 117.81516492366791,
       "settleMs" : 160,
       "sleepAfter" : 120,
       "target" : {
@@ -298,7 +298,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 9,
+        "launches" : 2,
         "pending" : {
 
         },
@@ -315,7 +315,8 @@
       "jobs" : [
         "prewarm",
         "build-read",
-        "notes"
+        "notes",
+        "rollup"
       ],
       "lastStop" : null,
       "maxConcurrent" : 0,
@@ -331,7 +332,7 @@
     },
     "launch" : {
       "config" : "Debug",
-      "id" : "20261225-121758-1a77",
+      "id" : "20261225-125217-039c",
       "inflight" : [
         "state"
       ],
@@ -339,8 +340,8 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261225-121758-1a77.log",
-        "linesWritten" : 57,
+        "file" : "20261225-125217-039c.log",
+        "linesWritten" : 58,
         "pending" : 0
       },
       "offline" : false,
@@ -351,8 +352,8 @@
         "jobsHeld" : 0,
         "jobsRunning" : 0,
         "mainBlocked" : false,
-        "mainTickAgeMs" : 55.937000036239624,
-        "monoMs" : 454823011.14920801,
+        "mainTickAgeMs" : 79.393208980560303,
+        "monoMs" : 456886136.100375,
         "queued" : [
 
         ],
@@ -465,7 +466,7 @@
       "tokensPerSecond" : 0
     },
     "localModels" : {
-      "freeBytes" : 55511764992,
+      "freeBytes" : 44666941440,
       "importing" : false,
       "models" : [
 
@@ -488,7 +489,7 @@
       },
       "coreMLFirst" : false,
       "entitled" : true,
-      "footprintMB" : 23.100000000000001,
+      "footprintMB" : 25.600000000000001,
       "llmCheckpointMB" : 0,
       "llmModelSizeMB" : 0,
       "noLLMCeilingMB" : 0,
@@ -498,9 +499,9 @@
       "components" : {
 
       },
-      "cpuPercent" : 9.2000000000000011,
+      "cpuPercent" : 12.300000000000001,
       "gpuMemoryMB" : 0,
-      "memoryMB" : 23.142936706542969,
+      "memoryMB" : 25.627288818359375,
       "thermal" : "Nominal"
     },
     "model" : {
@@ -522,7 +523,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 9,
+        "launches" : 2,
         "pending" : {
 
         },
@@ -784,7 +785,8 @@
       "loadedVersion" : 4,
       "loadingOverride" : null,
       "memory" : {
-        "autoRecall" : true
+        "autoRecall" : true,
+        "summariseEvery" : "2weeks"
       },
       "migratedFrom" : null,
       "recoveredFromCorruption" : false,
@@ -810,13 +812,13 @@
     },
     "timeline" : {
       "autoRecall" : true,
-      "nextSeq" : 8,
+      "nextSeq" : 4,
       "open" : true,
       "recall" : {
 
       },
       "saving" : true,
-      "turns" : 3,
+      "turns" : 0,
       "writeErrors" : 0
     },
     "tools" : {
@@ -883,7 +885,7 @@
       "suppressedCount" : 0
     },
     "ui" : {
-      "backgroundCount" : 4,
+      "backgroundCount" : 2,
       "brain" : {
         "activeModel" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
         "autoCompact" : true,
@@ -893,7 +895,7 @@
 
         ],
         "fit" : {
-          "headroomMB" : 2461,
+          "headroomMB" : 2461.3000000000002,
           "needMB" : 1361.3,
           "verdict" : "fits"
         },
@@ -941,7 +943,7 @@
           "typicalP" : 1
         },
         "storage" : {
-          "free" : 55511764992,
+          "free" : 44666941440,
           "models" : 0,
           "partial" : 0
         },
@@ -957,7 +959,7 @@
         324,
         632
       ],
-      "foregroundCount" : 4,
+      "foregroundCount" : 2,
       "idleTimerDisabled" : true,
       "metricsVisible" : true,
       "orientation" : "landscape",
@@ -996,13 +998,13 @@
       ],
       "transcriptVisible" : true
     },
-    "uptime" : 15.584095001220703,
+    "uptime" : 18.734897017478943,
     "vision" : {
       "droppedByWarning" : false,
       "encoderBufferBytesConstant" : 16777216,
-      "footprintMB" : 23.100000000000001,
+      "footprintMB" : 25.600000000000001,
       "loaded" : false,
-      "marker" : "<__media_e13560c7e57a3a92__>",
+      "marker" : "<__media_7dd5a5ec228b5534__>",
       "nCtx" : 0,
       "path" : null,
       "pendingImages" : 0
@@ -1022,5 +1024,5 @@
       "speed" : 1
     }
   },
-  "startMs" : 454823007.25795799
+  "startMs" : 456886130.39129102
 }
