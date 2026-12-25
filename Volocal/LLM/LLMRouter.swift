@@ -54,6 +54,9 @@ final class LLMRouter: LLMBackend {
     /// Time to the first non-empty content token before the remote is abandoned.
     var firstContentBudget: () -> TimeInterval
     var hooks: RouteHooks?
+    /// Awaited before the router warms the local model for a hedged remote turn (4.5): the idle scheduler stops its running job and returns
+    /// once it has, so the warm-up and a background job are never on the context together.
+    var beforeLocalWarm: (() async -> Void)?
     var setStatus: (RouteStatus.Kind, String) -> Void = { RouteStatus.shared.set($0, detail: $1) }
     var now: () -> Date = Date.init
 
@@ -457,6 +460,7 @@ private final class RouteRun {
 
         case .hedge:
             guard !gotContent, !onLocal, local.supportsHedge else { return false }
+            await r.beforeLocalWarm?()
             local.warm(messages: messages, params: params, tools: tools, prefix: nil)
             logger.info("[route] hedge prefill started after_ms=\(ms())")
             return false
@@ -469,7 +473,7 @@ private final class RouteRun {
                 await r.routeHooks?.settle(emitted)
                 let prefix = r.routeHooks?.peekPrefix() ?? ""
                 logger.info("[route] stall suspected after_ms=\(ms()) prefix_chars=\(prefix.count)")
-                if local.supportsHedge, !prefix.isEmpty { local.warm(messages: messages, params: params, tools: tools, prefix: prefix) }
+                if local.supportsHedge, !prefix.isEmpty { await r.beforeLocalWarm?(); local.warm(messages: messages, params: params, tools: tools, prefix: prefix) }
                 tickTask?.cancel()
                 tickTask = Task { @MainActor [sc] in
                     while !Task.isCancelled {

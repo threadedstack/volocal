@@ -201,8 +201,25 @@ final class VoicePipeline: ObservableObject {
         idle.poke()
     }
 
+    /// Every exchange is final (4.4): the reply played to its end or was cut by a barge-in or a tap, and the stored text has settled.
+    private var exchangesFinal: Bool { !tracker.isTurnActive && generatingRevision == nil && !llmManager.local.isGenerating }
+
+    /// The engine jobs of 4.4: the prewarm after a final reply, then the read for a due compaction step. They need the loaded model's
+    /// conversation, so they are registered once the pipeline exists and read it through the provider.
+    private func setupEngineJobs() {
+        let local = llmManager.local
+        local.background.messages = { [weak self] in self?.conversationHistory.chatMessages ?? [] }
+        local.background.exchangesFinal = { [weak self] in self?.exchangesFinal ?? false }
+        local.background.breakSeconds = { [weak self] in self?.idle.breaks.mean }
+        let final: () -> Bool = { [weak self] in self?.exchangesFinal ?? false }
+        idle.register(PrewarmJob(engine: local, exchangesFinal: final))
+        idle.register(BuildReadJob(engine: local, exchangesFinal: final))
+        llmManager.router.beforeLocalWarm = { [weak self] in await self?.idle.hedgeWarmupSettled() }
+    }
+
     private func setupIdleWork() {
         idle.signals = { [weak self] in self?.idleSignals ?? IdleSignals(appActive: false) }
+        setupEngineJobs()
         let nc = NotificationCenter.default
         nc.publisher(for: .conversationSetupChanged).receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.idle.configurationChanged() }.store(in: &cancellables)
@@ -560,7 +577,7 @@ final class VoicePipeline: ObservableObject {
             continuousFrames.replyEnded(interrupted: true)
             logger.info("[turn] end reason=interrupted cause=\(reason.rawValue) rev=\(tracker.revision)")
             interruptEvents.send(reason)
-            idle.poke()
+            idle.replyBecameFinal()   // cut short: final, and the break begins
         }
         // Don't stop STT: mic stays open for barge-in. The ASR is NOT reset here: the interrupting words
         // must reach their own EOU; the ASR loop resets itself right after that EOU.
@@ -1067,6 +1084,7 @@ final class VoicePipeline: ObservableObject {
             if tracker.generationEnded(revision: myRevision) != nil {
                 continuousFrames.replyEnded()
                 logger.info("[turn] end reason=complete rev=\(myRevision)")
+                idle.replyBecameFinal()
             } else {
                 // Segments queued while the reply was still streaming: start speaking now.
                 processNextSegment(revision: myRevision)
@@ -1357,6 +1375,7 @@ final class VoicePipeline: ObservableObject {
             if tracker.segmentFinished(revision: myRevision) != nil {
                 continuousFrames.replyEnded()
                 logger.info("[turn] end reason=complete rev=\(myRevision)")
+                idle.replyBecameFinal()   // played to its end: final, and the break begins
                 return
             }
             processNextSegment(revision: myRevision)

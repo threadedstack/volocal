@@ -129,6 +129,49 @@ extension LocalLlamaProvider: BackgroundEngine {
         return Window(start: start, starts: users, exchangeTokens: tokens, history: tokens.reduce(0, +), conversation: conversation)
     }
 
+    /// Everything the arithmetic of 4.4 reads, measured now: the budget terms, the window and its exchanges, and `e`, `v`, `b`.
+    private struct StepInputs {
+        var window: Window
+        var budget: ContextBudget
+        var fixed: Int
+        var free: Int
+        var exchange: Double
+        var measurements: StepMeasurements?
+    }
+
+    private func stepInputs(_ ctx: LlamaContext, window: Int? = nil) async -> StepInputs? {
+        guard let w = await currentWindow(ctx) else { return nil }
+        let snap = await budgetSnapshot(window: window)
+        guard snap.measured else { return nil }
+        let b = snap.budget
+        let e = Double(w.history) / Double(w.exchangeTokens.count)
+        var m: StepMeasurements?
+        if let v = background.readSpeed, let breakSeconds = background.breakSeconds(), breakSeconds > 0 {
+            m = StepMeasurements(exchange: e, readSpeed: v, breakSeconds: breakSeconds)
+        }
+        return StepInputs(window: w, budget: b, fixed: b.system + b.rules + b.tools + b.template + b.memory, free: b.historyRoom - w.history, exchange: e, measurements: m)
+    }
+
+    /// The plan for `path` over the inputs; for the second context the fit check of its memory decides which bound is used (4.4).
+    private func stepPlan(_ i: StepInputs, path: StepPath) -> (plan: CompactionStep.Plan, path: StepPath)? {
+        // In place and remote need only `e` (due when `free < e`, `B` is 0); the rebuild paths need `v` and `b` too.
+        guard let m = i.measurements ?? (path == .inPlace || path == .remote ? StepMeasurements(exchange: i.exchange, readSpeed: 0, breakSeconds: 0) : nil) else { return nil }
+        var path = path
+        var plan = CompactionStep.plan(path: path, free: i.free, fixed: i.fixed, exchanges: i.window.exchangeTokens, notes: [], m)
+        if path == .secondContext {
+            // The second context's memory is counted at the measured build size; refused: the shared-cell bound is the safe side.
+            let cells = plan.build + (plan.k ?? 0) * Int(i.exchange.rounded(.up))
+            background.secondCells = cells
+            let fits = SecondContextFit.fits(extraBytes: SecondContextFit.bytes(geometry: loadedGeometry, params: loadedParams, cells: cells), footprint: MemoryBudget.footprint())
+            background.secondRefused = !fits
+            if !fits {
+                path = .sharedCells
+                plan = CompactionStep.plan(path: .sharedCells, free: i.free, fixed: i.fixed, exchanges: i.window.exchangeTokens, notes: [], m)
+            }
+        }
+        return (plan, path)
+    }
+
     /// The step that is due, or the one in progress; nil when none (4.4: the arithmetic over the measured quantities).
     func buildStep() async -> BuildStep? {
         guard let ctx = llamaContext, background.mechanism != nil, !isInactive, !isBackgrounded, !isGenerating, prefixReuseEnabled else { return nil }
@@ -143,52 +186,50 @@ extension LocalLlamaProvider: BackgroundEngine {
             }
             return cur
         }
-        guard let w = await currentWindow(ctx), let mech = background.mechanism else { return nil }
-        let snap = await budgetSnapshot()
-        guard snap.measured else { return nil }
-        let b = snap.budget
-        let fixed = b.system + b.rules + b.tools + b.template + b.memory
-        let free = b.historyRoom - w.history
+        guard let mech = background.mechanism, let i = await stepInputs(ctx) else { return nil }
+        let w = i.window
         let count = w.exchangeTokens.count
-        let e = Double(w.history) / Double(count)
         func keep(_ leaving: Int) -> (Int, String?) {
-            let i = w.starts[min(max(0, leaving), count - 1)]
-            return (i, "\(w.conversation[i].role)|\(w.conversation[i].content)")
+            let at = w.starts[min(max(0, leaving), count - 1)]
+            return (at, "\(w.conversation[at].role)|\(w.conversation[at].content)")
         }
         // The harness asked for a step now (`side_build`): the exchanges that leave are the ones it named.
         if let forced = background.forcedLeaving {
-            let leaving = min(max(1, forced), max(1, count - 1))
             guard count >= 2 else { return nil }
-            let kept = fixed + w.exchangeTokens[leaving...].reduce(0, +)
-            if mech == .secondContext { background.secondCells = kept + Int(e.rounded(.up)) }   // the build and one exchange landing
-            let (i, anchor) = keep(leaving)
+            let leaving = min(max(1, forced), count - 1)
+            let kept = i.fixed + w.exchangeTokens[leaving...].reduce(0, +)
+            if mech == .secondContext { background.secondCells = kept + Int(i.exchange.rounded(.up)) }   // the build and one exchange landing
+            let (at, anchor) = keep(leaving)
             let step = BuildStep(path: StepPath(mech), plan: CompactionStep.Plan(due: true, leaving: leaving, build: mech == .inPlace ? 0 : kept, k: nil, threshold: 0),
-                                 keepFrom: i, anchor: anchor, forced: true)
+                                 keepFrom: at, anchor: anchor, forced: true)
             background.current = step
             return step
         }
-        guard let v = background.readSpeed, let breakSeconds = background.breakSeconds(), breakSeconds > 0 else { return nil }
-        let m = StepMeasurements(exchange: e, readSpeed: v, breakSeconds: breakSeconds)
-        var path = StepPath(mech)
-        var plan = CompactionStep.plan(path: path, free: free, fixed: fixed, exchanges: w.exchangeTokens, notes: [], m)
-        if path == .secondContext {
-            // The second context's memory is counted at the measured build size; refused: the shared-cell bound is the safe side.
-            let cells = plan.build + (plan.k ?? 0) * Int(e.rounded(.up))
-            background.secondCells = cells
-            let fits = SecondContextFit.fits(extraBytes: SecondContextFit.bytes(geometry: loadedGeometry, params: loadedParams, cells: cells), footprint: MemoryBudget.footprint())
-            background.secondRefused = !fits
-            if !fits {
-                path = .sharedCells
-                plan = CompactionStep.plan(path: .sharedCells, free: free, fixed: fixed, exchanges: w.exchangeTokens, notes: [], m)
-            }
-        }
+        guard let (plan, path) = stepPlan(i, path: StepPath(mech)) else { return nil }
         background.notePlan(plan, path: path)
         guard plan.due, plan.leaving > 0 || path == .inPlace else { return nil }
-        let (i, anchor) = keep(plan.leaving)
-        let step = BuildStep(path: StepPath(mech), plan: plan, keepFrom: i, anchor: anchor)
+        let (at, anchor) = keep(plan.leaving)
+        let step = BuildStep(path: StepPath(mech), plan: plan, keepFrom: at, anchor: anchor)
         background.current = step
-        logger.info("[bg] step due path=\(path.rawValue) leaving=\(plan.leaving) build=\(plan.build) k=\(plan.k.map(String.init) ?? "-") free=\(free) threshold=\(Int(plan.threshold)) e=\(Int(e)) v=\(Int(v)) b=\(String(format: "%.1f", breakSeconds))")
+        logger.info("[bg] step due path=\(path.rawValue) leaving=\(plan.leaving) build=\(plan.build) k=\(plan.k.map(String.init) ?? "-") free=\(i.free) threshold=\(Int(plan.threshold)) e=\(Int(i.exchange)) v=\(Int(i.measurements?.readSpeed ?? 0)) b=\(String(format: "%.1f", i.measurements?.breakSeconds ?? 0))")
         return step
+    }
+
+    /// The arithmetic of 4.4 over what is measured now, with nothing changed (harness `step_state`): the inputs, and the plan for `path`
+    /// (the loaded model's mechanism by default; `remote` runs it with `B` = 0 over the remote window `window`).
+    func stepReport(path: StepPath?, window: Int? = nil) async -> [String: Any] {
+        guard let ctx = llamaContext else { return ["error": "no model loaded"] }
+        guard let i = await stepInputs(ctx, window: window) else { return ["error": "no conversation window (needs a finished exchange)"] }
+        let chosen = path ?? background.mechanism.map(StepPath.init) ?? .remote
+        var o: [String: Any] = [
+            "path": chosen.rawValue, "n": i.budget.window, "H": i.budget.historyRoom, "h": i.window.history, "free": i.free, "fixed": i.fixed,
+            "exchanges": i.window.exchangeTokens.count, "exchangeTokens": i.window.exchangeTokens, "e": i.exchange, "windowStart": i.window.start,
+            "v": i.measurements?.readSpeed ?? NSNull(), "b": i.measurements?.breakSeconds ?? NSNull(),
+        ]
+        if let (plan, used) = stepPlan(i, path: chosen) {
+            o["plan"] = ["due": plan.due, "leaving": plan.leaving, "build": plan.build, "k": plan.k ?? NSNull(), "threshold": plan.threshold, "path": used.rawValue] as [String: Any]
+        }
+        return o
     }
 
     // MARK: Targets

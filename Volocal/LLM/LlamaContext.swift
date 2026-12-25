@@ -749,6 +749,8 @@ actor LlamaContext {
             resetMemory(context)
             throw LlamaContextError.promptTooLong
         }
+        // A turn that arrives with no room beside the build in the shared cells takes them: the build yields (4.4), nothing waits.
+        if hasSideSequence, !jobs.build.entries.isEmpty, total + KVEntries.cells(jobs.build.entries) >= nCtx { discardJobs() }
         // Never let the reply overrun the window.
         let room = nCtx - total
         if room < self.maxTokens {
@@ -881,6 +883,7 @@ actor LlamaContext {
                 }
                 guard cancelState.enterDecode() else { return stats(cancelled: true) }
                 rc = llama_decode(context, batch)
+                if rc == 1, hasSideSequence, !jobs.build.entries.isEmpty { discardJobs(); rc = llama_decode(context, batch) }   // no slot beside the build: it yields its cells
                 cancelState.exitDecode()
                 if rc == 0, !stubTokens.isEmpty, promptCount - 1 >= e, promptCount - 1 < end, let logits = llama_get_logits_ith(context, Int32(promptCount - 1 - e)) {
                     storedDecision = argmax(logits)
@@ -997,6 +1000,7 @@ actor LlamaContext {
     /// Total bytes held by the snapshots (counts toward phys_footprint and D05).
     var checkpointBytes: Int {
         [systemCheckpoint, rollingCheckpoint, turnCheckpoint, beforeLastFrameCheckpoint, jobs.build.system, jobs.build.rolling].reduce(0) { $0 + ($1?.data.count ?? 0) }
+            + Int(jobs.secondMB * 1_048_576)   // a build context's memory counts like a checkpoint's (the fit check, 4.4)
     }
 
     #if DEBUG
@@ -1149,7 +1153,8 @@ actor LlamaContext {
             stop(.cancel)
             return nil
         }
-        let rc = llama_decode(context, batch)
+        var rc = llama_decode(context, batch)
+        if rc == 1, hasSideSequence, !jobs.build.entries.isEmpty { discardJobs(); rc = llama_decode(context, batch) }   // no slot beside the build: it yields its cells
         cancelState.exitDecode()
         if rc != 0 {
             // Aborted (2) or any failure while a cancel/background abort is pending is a cancel, never decodeFailed.
