@@ -14,6 +14,20 @@ enum HarnessCommandsCkpt {
         ["footprintMB": MemoryBudget.mb(MemoryBudget.footprint()), "availableMB": MemoryBudget.mb(MemoryBudget.available())]
     }
 
+    /// The footprint right after a turn is above where it settles (buffers of the turn and of the speech let go within seconds): read until four
+    /// readings a quarter second apart agree within 0.5 MB, or 30 s have passed. Returns the seconds it took.
+    private static func settle() async throws -> Double {
+        let t0 = Date()
+        var last: [Double] = []
+        while Date().timeIntervalSince(t0) < 30 {
+            last.append(MemoryBudget.mb(MemoryBudget.footprint()))
+            if last.count > 4 { last.removeFirst() }
+            if last.count == 4, let lo = last.min(), let hi = last.max(), hi - lo <= 0.5 { break }
+            try await Task.sleep(for: .milliseconds(250))
+        }
+        return (Date().timeIntervalSince(t0) * 10).rounded() / 10
+    }
+
     private static func state(_ llm: LocalLlamaProvider) async -> [String: Any] {
         var o = readings()
         o["projectorLoaded"] = llm.isVisionLoaded
@@ -32,6 +46,7 @@ enum HarnessCommandsCkpt {
             // After a hold the system may already have warned for it (the handler ran by itself): that warning is the one reported, the
             // handler is not run again on top of it. Otherwise the handler is run here, once, on the state the app is in.
             let natural = atHold.map { llm.warningHistory.count > $0.index } ?? false
+            let settledAfterS = natural ? 0 : try await settle()
             let before = natural ? (atHold?.readings ?? readings()) : readings()
             let beforeState = await state(llm)
             let index = atHold?.index ?? llm.warningHistory.count
@@ -41,16 +56,22 @@ enum HarnessCommandsCkpt {
             let after = await state(llm)
             // What a free hands back reaches `os_proc_available_memory` when the allocator and Metal let go of it: read until the excess is
             // back (the script's own measure of what the shed freed) or the system has not returned it within 20 s.
+            // The held allocation is let go as soon as the handler is done: while it is held the system keeps warning for it, and those warnings
+            // are not what is measured here. Its bytes come back with it, so the shed's own are what rises beyond them.
+            let heldMB = held.map { $0.bytes / 1_048_576 } ?? 0
+            if let p = held { p.ptr.deallocate(); held = nil }
+            atHold = nil
             let excessMB = (detail["excessMB"] as? Double) ?? 0
             let a0 = (before["availableMB"] as? Double) ?? 0
             let t0 = Date()
-            while MemoryBudget.mb(MemoryBudget.available()) < a0 + excessMB, Date().timeIntervalSince(t0) < 20 { try await Task.sleep(for: .milliseconds(50)) }
+            while MemoryBudget.mb(MemoryBudget.available()) < a0 + Double(heldMB) + excessMB, Date().timeIntervalSince(t0) < 20 { try await Task.sleep(for: .milliseconds(50)) }
             return ["before": before, "beforeState": beforeState, "after": after, "settled": readings(), "returnedAfterS": (Date().timeIntervalSince(t0) * 10).rounded() / 10,
-                    "warnings": llm.memoryWarnings - n0, "natural": natural, "detail": detail] as [String: Any]
+                    "warnings": llm.memoryWarnings - n0, "natural": natural, "releasedHeldMB": heldMB, "settledAfterS": settledAfterS, "detail": detail] as [String: Any]
         }
         // ckpt_hold {mb}: holds `mb` MB of resident memory (replacing any held); 0 releases it.
         h.register("ckpt_hold") { args in
             let mb = (args["mb"] as? Int) ?? 0
+            if mb > 0 { _ = try await settle() }
             let before = readings()
             if let p = held { p.ptr.deallocate(); held = nil }
             atHold = nil
