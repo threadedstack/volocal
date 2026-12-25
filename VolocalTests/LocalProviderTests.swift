@@ -252,6 +252,22 @@ final class LocalProviderTests: XCTestCase {
     /// 280 tokens and fit, so the window was never cut).
     private func padded(_ i: Int) -> String { "Say the number \(i). This sentence only takes up room in the window, as a long turn does, and it says nothing else of any use at all to anyone." }
 
+    /// The first prompt of a conversation has no template tokens measured: a long seeded history must still come out as the window, with the
+    /// fitter dropping nothing the window kept.
+    func testTheFirstPromptOfALongHistoryIsExactlyTheWindow() async throws {
+        let p = try await provider(modelPath(), nCtx: 512)
+        var h: [ChatMessage] = []
+        for i in 0..<30 {
+            h.append(ChatMessage(role: .user, content: padded(i)))
+            h.append(ChatMessage(role: .assistant, content: "[mood:happy:2] Noted number \(i)."))
+        }
+        _ = try await reply(p, &h, "And the one before it?")
+        XCTAssertEqual(p.lastFitDropped, 0, "the fitter dropped nothing the window kept")
+        let inPrompt = p.lastPrompt.components(separatedBy: "<|im_start|>").count - 1 - 2   // the system block and the open assistant turn
+        XCTAssertEqual(p.lastHistoryKept, inPrompt, "the window is what is in the prompt")
+        XCTAssertLessThan(p.lastHistoryKept, h.count, "the long history was cut")
+    }
+
     /// A small user-override context fills in a few turns: the window is cut by the budget's room alone, the prompt stays inside the
     /// context, and the newest turn is always there.
     func testHistoryWindowIsCutByTheRoomAndTheNewestTurnIsKept() async throws {

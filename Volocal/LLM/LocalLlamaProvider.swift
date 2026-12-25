@@ -134,6 +134,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private var measured: [String: ReadMeasurements] = [:]
     var readMeasurements: ReadMeasurements { measured[loadedPath ?? ""] ?? ReadMeasurements() }
     private(set) var lastHistoryKept = 0
+    /// How many turns the fitter dropped after the window was chosen on the last prompt (0 when the window is what was sent).
+    private(set) var lastFitDropped = 0
     private(set) var prefixTurns: [[String: Any]] = []
     /// Last load: wall ms and phys_footprint after (MB).
     private(set) var lastLoadMs = 0.0
@@ -1079,15 +1081,22 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 })
         }
         var built = await buildPrompt(room: room)
-        // The first prompt of a conversation has no template tokens measured yet (or the previous prompt had fewer messages): if the fitter
-        // then had to drop turns the window kept, the window is chosen again with what this prompt measured, so the window is what is sent.
-        if built.fit.droppedTurns > 0 {
+        // The first prompt of a conversation has no template tokens measured yet (or the previous prompt had fewer messages): while the fitter
+        // has to drop turns the window kept, the window is chosen again with the template tokens this prompt measured, until the window is what
+        // is sent. It terminates: each pass has a smaller room than the one before (it stops when the room no longer shrinks, which is the case
+        // of a newest turn that alone does not fit).
+        var usedRoom = room
+        while built.fit.droppedTurns > 0 {
             var extraTokens = 0
             for t in built.fit.turns where !t.sizeExtra.isEmpty { extraTokens += await ctx.tokenCount(t.sizeExtra) }
             let keptSum = built.fit.turns.map { built.windowStart + $0.source }.filter { counts.indices.contains($0) }.reduce(0) { $0 + counts[$1] }
             lastTemplateTokens = max(0, built.tokens - sysTokens - toolTokens - keptSum - extraTokens)
-            built = await buildPrompt(room: max(0, ctx.contextSize - sysTokens - toolTokens - replyReserve - prefixTokens - lastTemplateTokens))
+            let next = max(0, ctx.contextSize - sysTokens - toolTokens - replyReserve - prefixTokens - lastTemplateTokens)
+            guard next < usedRoom else { break }
+            usedRoom = next
+            built = await buildPrompt(room: next)
         }
+        lastFitDropped = built.fit.droppedTurns
         let windowStart = built.windowStart, chat = built.chat, fit = built.fit, rendered = built.rendered
         let promptImages = rendered.flatMap(\.images)
         if !prefillOnly {

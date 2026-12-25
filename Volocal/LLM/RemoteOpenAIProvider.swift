@@ -148,6 +148,8 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
             "model": config.modelName,
             "messages": messages.map { wireMessage($0) },
             "stream": true,
+            // The server then ends the stream with a chunk of its own token counts (`usage`): the request is not otherwise changed to get it.
+            "stream_options": ["include_usage": true],
             "temperature": p.temperature,
             "top_p": p.topP,
             "max_tokens": p.maxTokens,

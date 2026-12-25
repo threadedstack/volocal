@@ -108,16 +108,20 @@ b0,b1,bud=body("03-b0"),body("03-b1"),r("03-budget")
 def post(path,obj):
     q=urllib.request.Request(base+path,data=json.dumps(obj).encode(),headers={"Content-Type":"application/json"})
     return json.load(urllib.request.urlopen(q,timeout=60))
-# The server's own count of the request it was sent: its template applied to the messages, then its tokenizer over the result (the server
-# sends no usage unless asked, and the app's request is not changed to get it).
+# The server's own count of the request it was sent, made independently of the usage it reported: its template applied to the messages, then
+# its tokenizer over the result.
 sent=json.loads(r("03-b0")["body"]); tpl={"messages":sent["messages"]}
-if "tools" in sent: tpl["tools"]=sent["tools"]
+for k in ("tools","chat_template_kwargs"):
+    if k in sent: tpl[k]=sent[k]
 per=2*bud["history"]["tokens"]/max(1,bud["history"]["messages"])   # tokens of one exchange, measured
-used=len(post("/tokenize",{"content":post("/apply-template",tpl)["prompt"],"parse_special":True})["tokens"]); n=bud["n"]; R=bud["R"]
+counted=len(post("/tokenize",{"content":post("/apply-template",tpl)["prompt"],"parse_special":True})["tokens"]); n=bud["n"]; R=bud["R"]
+reported=r("03-s0")["llm"]["remote"]["usagePromptTokens"]
+used=counted
 ok=[]
 def chk(name,cond,detail): ok.append(cond); print(("PASS " if cond else "FAIL ")+name+" "+detail)
 chk("the request was cut: it carries fewer messages than the conversation",len(b0)<2*need+2,f"{len(b0)} of {2*need+2}")
 chk("the server's own token count of the request is inside the window less the reply reserve",used<=n-R,f"{used} of n {n} - R {R}")
+chk("the server reported its usage and it equals its own tokenizer's count of the same request",isinstance(reported,int) and reported==counted,f"reported {reported}, counted {counted}")
 chk("the cut falls on a whole exchange",b0[0]["role"]=="system" and b0[1]["role"]=="user",f"{b0[0]['role']},{b0[1]['role']}")
 chk("the cut keeps as much as fits: one more exchange would not",used+per>n-R,f"{used} + one exchange {per:.0f} > {n-R}")
 # The next request: the cut moved forward by whole exchanges only (what is kept is the newest).
