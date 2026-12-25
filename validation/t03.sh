@@ -108,6 +108,8 @@ c 05-small recall_probe "{\"text\":\"$BOTH\"}"
 python3 -I $F timebound "$EV" 05 || fail=1
 fi
 c 05-wait-back set_setting "{\"key\":\"memory.longestWaitSeconds\",\"value\":$WAIT0}"
+# Steps 2 and 3 test the rules that pick hits, not the time bound (step 05): a long wait leaves the free cells as the only bound.
+c 02-wait set_setting '{"key":"memory.longestWaitSeconds","value":60}'
 
 # 2. The chat model on the phone, recall on: each reply holds the saved fact; the word asked alone is found by the text branch.
 pass 02-on
@@ -117,6 +119,7 @@ c 03-off set_setting '{"key":"memory.autoRecall","value":false}'
 pass 03-off
 c 03-exact-off timeline_turn '{"text":"Zbigniew"}' 90
 c 03-on set_setting '{"key":"memory.autoRecall","value":true}'
+c 03-wait-back set_setting "{\"key\":\"memory.longestWaitSeconds\",\"value\":$WAIT0}"
 python3 -I $F local "$EV" || fail=1
 
 # The privacy policy says the recalled lines go to a remote server when one answers.
