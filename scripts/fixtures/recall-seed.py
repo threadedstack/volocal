@@ -37,7 +37,7 @@ PAIRS = [
 
 PLAIN_TURNS = ["Tell me a joke.", "What's the capital of Australia?", "What is the speed of light?"]
 # The questions of the turns in t03.sh (each is found by the committed gate on the committed set) and the word each reply has to hold.
-ASK = [("What is my locker combination?", "27"), ("What do I call my beagle?", "biscuit"), ("When is Dana getting married?", "june")]
+ASK = [("What's my locker combination?", "27"), ("What do I call my beagle?", "biscuit"), ("When is Dana getting married?", "june")]
 RELATED = [a for a, _ in ASK] + [
     "When is Dana getting married?", "What's the code for the garage?", "Which herb do I hate?", "What's my dog's name?", "Where do I work now?",
     "When do I see the dentist?", "Where are we going for our anniversary?", "What race am I training for?", "Which band do I love?",
