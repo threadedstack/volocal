@@ -66,3 +66,42 @@ final class ContextSizingTests: XCTestCase {
         XCTAssertEqual(g?.contextLength, 40_960)
     }
 }
+
+// target: sim
+final class WarningSheddingTests: XCTestCase {
+    private let mb: UInt64 = 1_048_576
+    private func cks() -> [WarningShedding.Checkpoint] {
+        [.init(kind: .system, tokens: 253, bytes: 56 * mb), .init(kind: .rolling, tokens: 30_780, bytes: 357 * mb)]
+    }
+
+    func testNoExcessWhenTheFloorIsKept() {
+        // available 2025 MB with the weights 1266 MB: floor 1391 + 1266 = 2657 MB: short by 632 MB
+        XCTAssertEqual(WarningShedding.excess(availableBytes: 2025 * mb, weightsBytes: 1266 * mb), 632 * mb)
+        XCTAssertEqual(WarningShedding.excess(availableBytes: 2700 * mb, weightsBytes: 1266 * mb), 0)
+        XCTAssertEqual(WarningShedding.plan(excess: 0, checkpoints: cks(), projectorBytes: 684 * mb, projectorRebuildSeconds: 2, readTokensPerSecond: 100), WarningShedding.Plan())
+    }
+
+    func testProjectorGoesBeforeAnyCheckpointWhenItCoversTheExcess() {
+        let p = WarningShedding.plan(excess: 632 * mb, checkpoints: cks(), projectorBytes: 684 * mb, projectorRebuildSeconds: 2, readTokensPerSecond: 100)
+        XCTAssertTrue(p.dropProjector)
+        XCTAssertTrue(p.dropCheckpoints.isEmpty)
+    }
+
+    func testCheapCheckpointBeforeTheRollingOneWhenNoProjector() {
+        let p = WarningShedding.plan(excess: 40 * mb, checkpoints: cks(), projectorBytes: 0, projectorRebuildSeconds: 0, readTokensPerSecond: 100)
+        XCTAssertEqual(p.dropCheckpoints, [.system])
+        XCTAssertEqual(p.rebuildSeconds, 0, accuracy: 0.01)   // the rolling one stays: the next turn restores it, nothing is re-read
+    }
+
+    func testRollingGoesOnlyWhenNothingCheaperCovers() {
+        let p = WarningShedding.plan(excess: 300 * mb, checkpoints: cks(), projectorBytes: 0, projectorRebuildSeconds: 0, readTokensPerSecond: 100)
+        XCTAssertEqual(p.dropCheckpoints, [.rolling])
+        XCTAssertEqual(p.rebuildSeconds, (30_780 - 253) / 100, accuracy: 0.01)
+    }
+
+    func testEverythingWhenNothingCoversTheExcess() {
+        let p = WarningShedding.plan(excess: 5000 * mb, checkpoints: cks(), projectorBytes: 684 * mb, projectorRebuildSeconds: 2, readTokensPerSecond: 100)
+        XCTAssertTrue(p.dropProjector)
+        XCTAssertEqual(p.dropCheckpoints, [.system, .rolling])
+    }
+}

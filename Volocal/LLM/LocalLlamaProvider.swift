@@ -54,6 +54,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private(set) var lastWarningFootprintMB = 0.0
     private(set) var lastWarningAvailableMB = 0.0
     private(set) var lastWarningProjectorLoaded = false
+    /// What the last warning freed (projector, checkpoint kinds); empty when the process was inside the floor.
+    private(set) var lastWarningShed: [String] = []
     /// Estimator prediction vs the footprint growth measured around the last `llama_init_from_model`.
     private(set) var lastEstimate: LoadEstimateReport?
     /// Reports parking/reload to `LLMManager` (load state).
@@ -732,23 +734,39 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
     }
 
-    /// `didReceiveMemoryWarning`: nothing is unloaded. Drops the prefix checkpoints (recreated by the next turn).
+    /// `didReceiveMemoryWarning`: nothing is unloaded. The warning is the system's; what the process is short of is the distance to the floor the
+    /// context sizing keeps (`WarningShedding.excess`), and only that much is freed, the cheapest to rebuild first (`WarningShedding.plan`):
+    /// the projector (reloaded on demand, the window untouched) before any checkpoint, and the rolling checkpoint (a whole-window re-read) last.
+    /// Decided when the context is free (behind a turn in flight), from the distance then.
     func handleMemoryWarning() {
         memoryWarnings += 1
         let nCtx = llamaContext?.contextSize ?? contextParams.nCtx
-        let dropped = MemoryBudget.llmCheckpointBytes
-        lastWarningDroppedMB = MemoryBudget.mb(dropped)
+        lastWarningDroppedMB = 0
+        lastWarningShed = []
         lastWarningFootprintMB = MemoryBudget.mb(MemoryBudget.footprint())
         lastWarningAvailableMB = MemoryBudget.mb(MemoryBudget.available())
         lastWarningProjectorLoaded = isVisionLoaded
-        if let ctx = llamaContext { trackContextWork(Task { await ctx.discardCheckpoints() }) }
-        if isVisionLoaded {   // the projector is the largest thing that can be rebuilt on demand (`ensureVision`)
-            visionDropPending = true
-            if isGenerating { logger.warning("[vision] memory warning mid-turn: projector freed after the turn") }
-            applyPendingVisionDrop()
-        }
-        MemoryBudget.llmCheckpointBytes = 0
-        logger.warning("[mem] warning footprint_mb=\(MemoryBudget.mb(MemoryBudget.footprint())) available_mb=\(MemoryBudget.mb(MemoryBudget.available())) dropped_checkpoint_mb=\(lastWarningDroppedMB) n_ctx=\(nCtx)")
+        logger.warning("[mem] warning footprint_mb=\(lastWarningFootprintMB) available_mb=\(lastWarningAvailableMB) n_ctx=\(nCtx)")
+        guard let ctx = llamaContext else { return }
+        let weights = loadedPath.flatMap { (try? FileManager.default.attributesOfItem(atPath: $0)[.size] as? UInt64) } ?? ctx.modelSizeBytes
+        trackContextWork(Task { @MainActor in
+            let held = await ctx.checkpointSummary()
+            let excess = WarningShedding.excess(availableBytes: MemoryBudget.available(), weightsBytes: weights)
+            let projector = isVisionLoaded ? MemoryBudget.visionBytes : 0
+            let plan = WarningShedding.plan(excess: excess, checkpoints: held.checkpoints, projectorBytes: projector,
+                                            projectorRebuildSeconds: (vision?.loadMs ?? 0) / 1000, readTokensPerSecond: held.readTokensPerSecond)
+            if !plan.dropCheckpoints.isEmpty {
+                await ctx.discardCheckpoints(plan.dropCheckpoints)
+                if llamaContext === ctx { MemoryBudget.llmCheckpointBytes = UInt64(await ctx.checkpointBytes) }
+            }
+            if plan.dropProjector {
+                visionDropPending = true
+                applyPendingVisionDrop()
+            }
+            lastWarningDroppedMB = MemoryBudget.mb(plan.freedBytes - (plan.dropProjector ? projector : 0))
+            lastWarningShed = (plan.dropProjector ? ["projector"] : []) + plan.dropCheckpoints.map(\.rawValue).sorted()
+            logger.warning("[mem] warning shed excess_mb=\(MemoryBudget.mb(excess)) available_mb=\(MemoryBudget.mb(MemoryBudget.available())) shed=\(lastWarningShed.joined(separator: ",")) rebuild_s=\(String(format: "%.1f", plan.rebuildSeconds))")
+        })
     }
 
     func didBecomeActive() {
