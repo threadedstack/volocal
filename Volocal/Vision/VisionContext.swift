@@ -321,14 +321,14 @@ final class VisionContext: @unchecked Sendable {
 
     /// Decodes `chunk` (an image chunk from `tokenize`) into `lctx` at `nPast` using the cached embeddings,
     /// encoding first when there are none. Returns the new `nPast`.
-    func decodeImage(chunk: OpaquePointer, id: String, lctx: OpaquePointer, nPast: Int, nBatch: Int) throws -> (newNPast: Int, encodedNow: Bool, rc: Int32) {
+    func decodeImage(chunk: OpaquePointer, id: String, lctx: OpaquePointer, nPast: Int, nBatch: Int, seq: Int32 = 0) throws -> (newNPast: Int, encodedNow: Bool, rc: Int32) {
         let had = cached(id) != nil
         let enc = try encodeChunk(chunk, id: id)
         guard let ctx = pointer() else { throw VisionError.notLoaded }
         var newPast: llama_pos = 0
         // The helper only reads the embeddings; no copy.
         let rc = enc.embd.withUnsafeBufferPointer { b in
-            mtmd_helper_decode_image_chunk(ctx, lctx, chunk, UnsafeMutablePointer(mutating: b.baseAddress), llama_pos(nPast), 0, Int32(nBatch), &newPast, nil, nil)
+            mtmd_helper_decode_image_chunk(ctx, lctx, chunk, UnsafeMutablePointer(mutating: b.baseAddress), llama_pos(nPast), seq, Int32(nBatch), &newPast, nil, nil)
         }
         return (Int(newPast), !had, rc)
     }

@@ -20,6 +20,7 @@ enum HarnessCommands {
         HarnessCommandsGGUF.install(pipeline: pipeline)
         HarnessCommandsSampling.install(pipeline: pipeline)
         HarnessCommandsMatrix.install(pipeline: pipeline)
+        HarnessCommandsContext.install(pipeline: pipeline)
         HarnessCommandsCatalog.install()
         HarnessCommandsHF.install()
         HarnessCommandsDownload.install()
@@ -973,7 +974,7 @@ enum HarnessCommands {
     }
 
     /// Feeds a WAV/AIFF from Documents into the live STT input at real-time pace (mic muted meanwhile).
-    private static func injectAudio(pipeline: VoicePipeline, rel: String, gain: Float = 1) async throws -> [String: Any] {
+    static func injectAudio(pipeline: VoicePipeline, rel: String, gain: Float = 1) async throws -> [String: Any] {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let file = try AVAudioFile(forReading: docs.appendingPathComponent(rel))
         pipeline.debugEnsureSTTListening()

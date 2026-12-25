@@ -71,7 +71,7 @@ enum HarnessCommandsModels {
                 Task { @MainActor in _ = await selector.select(id) }
                 return ["queued": true, "id": id] as [String: Any]
             }
-            var o = (await selector.select(id)).json
+            var o = (await selector.select(id, force: (args["force"] as? Bool) ?? false)).json
             o["loadState"] = pipeline.llmManager.loadState.label
             o["loaded"] = pipeline.llmManager.loadedModelID ?? ""
             o["residentCount"] = LlamaContext.liveContexts

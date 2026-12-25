@@ -418,6 +418,9 @@ actor LlamaContext {
             c.n_threads_batch = Int32(threads.batch)
             c.type_k = ggml(p.cacheTypeK)
             c.type_v = ggml(p.cacheTypeV)
+            c.n_seq_max = UInt32(p.nSeqMax)
+            c.kv_unified = p.kvUnified
+            if let full = p.swaFull { c.swa_full = full }
             switch p.flashAttn {
             case .auto: c.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_AUTO
             case .enabled: c.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED
