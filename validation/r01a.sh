@@ -80,19 +80,20 @@ python3 -I - "$EV/02-prompt.json" "$EV/01-add.json" <<'PY' || fail=1
 import json,sys
 def r(p): d=json.load(open(p)); return d.get("result",d)
 prompt=r(sys.argv[1])["lastPrompt"]; s=r(sys.argv[2]); side=s["localPersonaSide"]
-a=prompt.find(side); instr=prompt.find("Begin every reply with")
-ok=a>=0 and side.endswith(s["block"]) and a+len(side)<=instr
+a=prompt.find(side); instr=prompt.find("mood tag [mood:NAME]")   # the instruction (its lead is rewritten while a tool is on offer)
+ok=a>=0 and instr>=0 and side.endswith(s["block"]) and a+len(side)<=instr
 print(("PASS " if ok else "FAIL ")+"the prompt the model read has the persona, the rule, then the mood instruction"); sys.exit(0 if ok else 1)
 PY
 
 # 3. Switched off: absent from the prompt and the reply, rul 0, the mood tag still there.
 c 03-off rules_state '{"op":"disable","target":1}'
 ck "$EV/03-off.json" 'r["count"]==1 and r["always"]==[] and r["block"]=="" and r["budget"]["rul"]==0' "off: kept in the list, no block, rul is 0"
+c 03-reset reset_chat '{}'   # the earlier replies end with the word: the history would teach it
 c 03-turn timeline_turn '{"text":"Say hello in one short sentence."}' 120
 c 03-state state '{}'
 c 03-prompt last_prompt '{}'
 ck "$EV/03-turn.json" 'r["reply"].upper().find("KUMQUAT")<0' "off: the reply does not follow the rule"
-ck "$EV/03-prompt.json" '"KUMQUAT" not in r["lastPrompt"]' "off: the rule is not in the prompt"
+ck "$EV/03-prompt.json" '"End every reply with the single word" not in r["lastPrompt"] and "KUMQUAT" not in r["lastPrompt"]' "off: the rule is not in the prompt"
 ck "$EV/03-state.json" 'r["pipeline"]["lastAssistantRaw"].lstrip().lower().startswith("[mood:")' "off: the reply starts with a mood tag"
 
 # 4. Settings, not memory: Reset chat and Erase memory leave the rules alone.
@@ -106,7 +107,7 @@ ck "$EV/04-after.json" 'r["count"]==1 and r["rules"][0]["enabled"] and r["rules"
 c 05-open open_settings '{"tab":"rules"}'
 for _ in $(seq 1 40); do c 05-ui state '{}'; python3 -I - "$EV/05-ui.json" <<'PY' && break
 import json,sys
-d=json.load(open(sys.argv[1])); r=d.get("result",d); sys.exit(0 if r["rulesUI"]["presented"] and "rule.new" in json.dumps(r["ui"]["controls"]) else 1)
+d=json.load(open(sys.argv[1])); r=d.get("result",d); sys.exit(0 if r["rulesUI"]["presented"] else 1)
 PY
 done
 ck "$EV/05-ui.json" 'r["rulesUI"]["presented"]' "the Rules tab is open"

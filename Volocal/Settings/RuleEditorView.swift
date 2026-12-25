@@ -6,15 +6,18 @@ struct RuleEditorView: View {
     let ruleID: UUID?
     @ObservedObject private var store: RuleStore
     @ObservedObject private var sheet = RuleSheetState.shared
-    @State private var text = ""
-    @State private var enabled = true
-    @State private var loaded = false
+    @State private var text: String
+    @State private var enabled: Bool
     @State private var saved = false
     @State private var sizeLine = ""
 
     init(ruleID: UUID?, store: RuleStore = .shared) {
         self.ruleID = ruleID
         self.store = store
+        // The fields start as the saved rule, so a text set at once (the harness) is never overwritten by a later load.
+        let saved = ruleID.flatMap { store.rule(id: $0) }
+        _text = State(initialValue: saved?.text ?? "")
+        _enabled = State(initialValue: saved?.enabled ?? true)
     }
 
     var body: some View {
@@ -39,17 +42,10 @@ struct RuleEditorView: View {
               footer: { Text("The model follows this in every reply. It is sent to the remote server when one is set up.") }
         }
         .navigationTitle(ruleID == nil ? "New rule" : "Rule")
-        .task { load() }
+        .onAppear { sheet.saveError = nil }
         .onChange(of: text) { _, _ in saved = false }
         .onChange(of: enabled) { _, _ in saved = false }
         .task(id: text) { await measure() }
-    }
-
-    private func load() {
-        guard !loaded else { return }
-        loaded = true
-        sheet.saveError = nil
-        if let id = ruleID, let r = store.rule(id: id) { text = r.text; enabled = r.enabled }
     }
 
     private func measure() async {

@@ -75,16 +75,17 @@ import json,sys
 def r(p): d=json.load(open(p)); return d.get("result",d)
 body=json.loads(r(sys.argv[1])["body"]); sysmsg=body["messages"][0]; add=r(sys.argv[2])
 text=sysmsg["content"]; rules=add["block"]
-a=text.find(rules); instr=text.find("Begin every reply with")
-ok=sysmsg["role"]=="system" and a>0 and a+len(rules)<=instr
+a=text.find(rules); instr=text.find("mood tag [mood:NAME]")   # the instruction (its lead is rewritten while a tool is on offer)
+ok=sysmsg["role"]=="system" and a>0 and instr>=0 and a+len(rules)<=instr
 print(("PASS " if ok else "FAIL ")+"the request's system message has the persona, the rule, then the mood instruction, "); sys.exit(0 if ok else 1)
 PY
 
 c 05-off rules_state '{"op":"disable","target":1}'
+c 05-reset reset_chat '{}'   # the earlier replies end with the word: the history would teach it
 c 05-turn timeline_turn '{"text":"Say hello in one short sentence."}' 120
 c 05-state state '{}'
 c 05-body last_remote_body '{}'
 ck "$EV/remote-05-turn.json" 'r["reply"].upper().find("KUMQUAT")<0' "off: the remote reply does not follow the rule"
-ck "$EV/remote-05-body.json" '"KUMQUAT" not in r["body"]' "off: the rule is not in the request"
+ck "$EV/remote-05-body.json" '"End every reply with the single word" not in r["body"] and "KUMQUAT" not in r["body"]' "off: the rule is not in the request"
 ck "$EV/remote-05-state.json" 'r["pipeline"]["lastAssistantRaw"].lstrip().lower().startswith("[mood:")' "off: the remote reply starts with a mood tag"
 echo "R01a-remote $([ $fail = 0 ] && echo PASS || echo FAIL)"; exit $fail
