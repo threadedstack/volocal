@@ -56,14 +56,18 @@ enum RecallBlock {
         return t
     }
 
-    private static func render(_ lines: [String]) -> String { ([header] + lines + [footer, instruction]).joined(separator: "\n") }
+    private static func render(_ lines: [String], answerLine: Bool) -> String {
+        ([header] + lines + [footer] + (answerLine ? [instruction] : [])).joined(separator: "\n")
+    }
 
     /// Builds the block for `hits` (best first, already through the gate) within `ceiling` tokens. A hit is the matched
     /// turn with the other half of its exchange (oldest first inside the hit); only whole hits go in, in rank order, and one that
     /// does not fit is left out and the next, shorter one is tried. Each line is counted once; the walk ends when no further line
-    /// can fit. Nil when nothing fits.
+    /// can fit. Nil when nothing fits. The hits are fitted against the ceiling as the block was before the answer line existed (header, whole hit
+    /// lines, footer); the answer line is added only when the block with it still fits, and is the first thing given up: a fact without the line is
+    /// used (0.656 of remote answers, 0.856 of local ones) and no block is not (0), and a hit is never dropped to make room for it.
     static func build(hits: [MemoryHit], ceiling: Int, count: (String) -> Int, timeZone: TimeZone = .current) -> Built? {
-        let frame = count(render([]))
+        let frame = count(render([], answerLine: false))
         guard ceiling > frame else { return nil }
         func usable(_ t: TimelineTurn) -> Bool { (t.role == .user || t.role == .assistant) && !clean(t.text).isEmpty }
         var lines: [String] = [], rows: [Int64] = [], seen = Set<Int64>()
@@ -82,14 +86,16 @@ enum RecallBlock {
             for t in turns { seen.insert(t.seq); rows.append(t.seq) }
         }
         guard !lines.isEmpty else { return nil }
-        var text = render(lines)
+        var text = render(lines, answerLine: false)
         var tokens = count(text)
         // The per-line counts add up to the block's count to within the joins; the block itself is what must fit.
         while tokens > ceiling, lines.count > 1 {
             lines.removeLast(); rows.removeLast()
-            text = render(lines); tokens = count(text)
+            text = render(lines, answerLine: false); tokens = count(text)
         }
         guard tokens <= ceiling else { return nil }
+        let withLine = render(lines, answerLine: true), withLineTokens = count(withLine)
+        if withLineTokens <= ceiling { text = withLine; tokens = withLineTokens }
         return Built(text: text, tokens: tokens, rows: rows.sorted())
     }
 }

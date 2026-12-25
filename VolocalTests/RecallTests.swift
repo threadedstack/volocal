@@ -297,7 +297,7 @@ final class RecallTests: XCTestCase {
         XCTAssertEqual(b.tokens, words(b.text), "its tokens are part of the block's size")
         XCTAssertFalse(RecallBlock.prompt(recall: nil, text: "When is it?").contains(RecallBlock.instruction))
         XCTAssertTrue(RecallBlock.prompt(recall: b.text, text: "When is it?").hasSuffix(RecallBlock.instruction + "\nWhen is it?"))
-        XCTAssertNil(RecallBlock.build(hits: [hit(1, "x", cosine: 0.9)], ceiling: words(RecallBlock.header + "\n" + RecallBlock.footer + "\n" + RecallBlock.instruction), count: words, timeZone: utc),
+        XCTAssertNil(RecallBlock.build(hits: [hit(1, "x", cosine: 0.9)], ceiling: words(RecallBlock.header + "\n" + RecallBlock.footer), count: words, timeZone: utc),
                      "a ceiling the framing alone fills holds no hit")
     }
 
@@ -325,15 +325,23 @@ final class RecallTests: XCTestCase {
         XCTAssertNil(RecallBlock.build(hits: [], ceiling: 1_000, count: words, timeZone: utc), "zero hits: no block")
     }
 
-    func testTheFramingLineCountsAgainstTheTimeBoundSoAHitThatFitWithoutItNoLongerFitsOnATightWait() throws {
+    func testTheAnswerLineIsTheFirstThingGivenUpAndAHitIsNeverDroppedForIt() throws {
         let h = hit(1, "I ran into my old neighbour Zbigniew at the market today and he gave me his new phone number, 555 0142.", cosine: 0.9,
                     neighbour: turn(2, .assistant, "Nice to catch up with an old neighbour."))
         let full = try XCTUnwrap(RecallBlock.build(hits: [h], ceiling: 1_000, count: words, timeZone: utc))
-        let withoutLine = words(full.text.replacingOccurrences(of: "\n" + RecallBlock.instruction, with: ""))
-        XCTAssertLessThan(withoutLine, full.tokens)
-        // A ceiling that held the block before the line was added (the wait's v x w on the phone: 107 tokens against 96 and 110) holds no block now.
-        XCTAssertNil(RecallBlock.build(hits: [h], ceiling: full.tokens - 1, count: words, timeZone: utc), "the line is read before the reply: it is inside the bound")
-        XCTAssertEqual(try XCTUnwrap(RecallBlock.build(hits: [h], ceiling: full.tokens, count: words, timeZone: utc)).tokens, full.tokens)
+        XCTAssertEqual(full.text.components(separatedBy: RecallBlock.instruction).count, 2, "a roomy bound: the line exactly once")
+        let without = words(full.text.replacingOccurrences(of: "\n" + RecallBlock.instruction, with: ""))
+        XCTAssertLessThan(without, full.tokens)
+        // A bound the hit fits but the line does not (the phone: 107 tokens against 96 without the line and 110 with it): the block holds the hit, not the line.
+        let tight = try XCTUnwrap(RecallBlock.build(hits: [h], ceiling: full.tokens - 1, count: words, timeZone: utc))
+        XCTAssertEqual(tight.rows, [1, 2])
+        XCTAssertFalse(tight.text.contains(RecallBlock.instruction))
+        XCTAssertEqual(tight.tokens, without)
+        XCTAssertTrue(tight.text.hasSuffix(RecallBlock.footer))
+        XCTAssertEqual(try XCTUnwrap(RecallBlock.build(hits: [h], ceiling: full.tokens, count: words, timeZone: utc)).text, full.text, "exactly fitting: the line stays")
+        // Not even the hit fits: no block, and so never the line alone.
+        XCTAssertNil(RecallBlock.build(hits: [h], ceiling: without - 1, count: words, timeZone: utc))
+        XCTAssertNil(RecallBlock.build(hits: [], ceiling: 1_000, count: words, timeZone: utc))
     }
 
     func testTheBlockFollowsTheCeiling() throws {

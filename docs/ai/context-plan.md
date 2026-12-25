@@ -880,7 +880,9 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   0.678 remote, 0.856 local); the block after the question (0.556, 0.678) and as its own message (0.411, 0.811) are worse; the explicit line
   "Answer the question below from these facts when it is about them." after the block is clearly better and is the form shipped: 0.844 remote
   (23/30, 27/30, 26/30) and 0.967 local (28/30, 29/30, 30/30). The line is part of the block (its tokens are counted with it in `rec`, the ceiling
-  and the saved block). `scripts/fixtures/recall-wording.py` is re-run whenever `RecallBlock` changes
+  and the saved block) but it is the first thing given up: the hits are fitted against the ceiling and the free cells as the block was without it, and the line
+  is added only if the block with it still fits both, because a fact without the line is used (0.656 remote, 0.856 local) and no block is not (0);
+  a hit is never dropped to make room for it. `scripts/fixtures/recall-wording.py` is re-run whenever `RecallBlock` changes
   (`docs/ai/evidence/T03/wording-results.json`, `remote-phrasing.json`):
 
   ```
