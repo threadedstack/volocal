@@ -10,13 +10,15 @@
 # than the baseline main's build produced (docs/ai/evidence/C03/baseline.json: first token and first audio, plus the baseline's own spread).
 #   The baseline (docs/ai/evidence/C03/baseline.json: normal, bounded-read and lost-sequence turns) is committed evidence made once by
 #   scripts/c03-baseline.sh from the pinned pre-C03 commit 4dfb9eef. This check asserts the file exists, that its `_commit` is that commit and an
-#   ancestor of main, and compares a normal turn with it.
+#   ancestor of main, and compares a normal turn with it. The baseline's normal turns run on a near-empty chat; the check's run after the
+#   full-window fill. That is the comparison the plan asks for: "a normal turn with its prefix reused is compared with the recorded baseline"
+#   (context plan, C03 validation, line 1195-1196): with the prefix reused a normal turn reads only its new message, whatever the history holds.
 # Evidence -> docs/ai/evidence/C03/ (files named p2-*).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 EV="$ROOT/docs/ai/evidence/C03"; mkdir -p "$EV"
 MODE=check; DROOT="$ROOT"
-PIN=4dfb9eefb52a26938dea8bc6d5c06a47994acba7
+PIN="$(cat "$ROOT/scripts/c03-pin")"
 BASE="$EV/baseline.json"
 d() { (cd "$DROOT" && scripts/device.sh "$@"); }
 fail=0

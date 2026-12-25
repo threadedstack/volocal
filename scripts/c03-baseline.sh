@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Produces the C03 baselines: main's bytes and timings from the pinned commit BEFORE C03 part 1, as committed evidence.
 #   scripts/c03-baseline.sh <commit> [prompts|turns|both]
-# <commit> must be 4dfb9eef (4dfb9eefb52a26938dea8bc6d5c06a47994acba7), the last commit before C03 part 1: it has no
+# <commit> must be the commit in scripts/c03-pin (4dfb9eef), the last commit before C03 part 1: it has no
 # Volocal/LLM/ContextBudget.swift. The script refuses any other commit that has that file (current main has it) and any commit that is not an
 # ancestor of main. It builds the commit in a temporary git worktree (removed on exit), installs and drives it on the phone with the harness
 # commands that commit has, and writes
@@ -12,7 +12,7 @@
 # The phone keeps the old build afterwards; it is never uninstalled. Not a check: it lives in scripts/, outside checks.py.
 set -uo pipefail
 LANE="$(cd "$(dirname "$0")/.." && pwd)"; cd "$LANE"
-PIN=4dfb9eefb52a26938dea8bc6d5c06a47994acba7
+PIN="$(cat "$LANE/scripts/c03-pin")"   # the one place the pinned commit is written
 COMMIT="$(git rev-parse "${1:?commit}^{commit}")"; HALF="${2:-both}"
 [ "$COMMIT" = "$PIN" ] || { echo "FAIL the baseline is made at the pinned commit $PIN, not $COMMIT"; exit 1; }
 git merge-base --is-ancestor "$COMMIT" main || { echo "FAIL $COMMIT is not an ancestor of main"; exit 1; }
@@ -94,7 +94,9 @@ run_turns() {
   c t-reset reset_chat '{}'
   for i in 0 1 2; do c "t-n$i" timeline_turn "{\"text\":\"Say one short sentence about the number $i.\"}" 90; done
   for i in 0 1 2; do c "t-a$i" tts_capture "{\"llm\":\"Say one short sentence about the number $i.\",\"serial\":true}" 150; done
-  seed t-seed 30   # under the pinned build's 80-entry cap, so timeline_turn there still sees the history grow
+  # 30 exchanges (60 messages): the pinned build keeps at most 80 entries, so a larger seed leaves the history length unchanged and its
+  # timeline_turn never sees the reply arrive.
+  seed t-seed 30
   c t-b timeline_turn '{"text":"Say one short sentence about the number 9."}' 90
   c t-ba tts_capture '{"llm":"Say one short sentence about the number 10.","serial":true}' 150
   c t-off llm_prefix_reuse '{"enabled":false}'
@@ -107,8 +109,8 @@ def r(n): d=json.load(open(f"{ev}/{n}.json")); return d.get("result",d)
 ft=[r(f"t-n{i}")["firstTokenMs"] for i in range(3)]; fa=[r(f"t-a{i}")["firstAudioMs"] for i in range(3)]
 med=lambda v: sorted(v)[1]
 res={"_commit":commit,"build":"pre-C03","median":med(ft),"spread":max(ft)-min(ft),"audioMedian":med(fa),"audioSpread":max(fa)-min(fa),"firstTokenMs":ft,"firstAudioMs":fa,
-     "boundedRead":{"firstTokenMs":r("t-b")["firstTokenMs"],"firstAudioMs":r("t-ba")["firstAudioMs"],"promptTokens":r("t-b").get("prefix",{}).get("total")},
-     "lostSequence":{"firstTokenMs":r("t-l")["firstTokenMs"],"firstAudioMs":r("t-la")["firstAudioMs"],"promptTokens":r("t-l").get("prefix",{}).get("total")}}
+     "boundedRead":{"firstTokenMs":r("t-b")["firstTokenMs"],"firstAudioMs":r("t-ba")["firstAudioMs"]},
+     "lostSequence":{"firstTokenMs":r("t-l")["firstTokenMs"],"firstAudioMs":r("t-la")["firstAudioMs"]}}
 json.dump(res,open(out,"w"),indent=1,sort_keys=True); print(res)
 PY
 }

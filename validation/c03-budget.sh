@@ -18,7 +18,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 EV="$ROOT/docs/ai/evidence/C03"; mkdir -p "$EV"
 MODE=check; BASE="$ROOT/validation/c03-prompt-baseline.json"; DROOT="$ROOT"
-PIN=4dfb9eefb52a26938dea8bc6d5c06a47994acba7
+PIN="$(cat "$ROOT/scripts/c03-pin")"
 # Before anything is installed: the baseline exists, was made at the pinned commit, and that commit is main's ancestor with no C03 code.
 [ -f "$BASE" ] || { echo "FAIL no baseline at $BASE: scripts/c03-baseline.sh $PIN prompts makes it"; exit 1; }
 BC=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1])).get('_commit',''))" "$BASE")
@@ -159,11 +159,10 @@ inprompt=prompt.count("<|im_start|>")-2
 last=prompt[prompt.rfind("<|im_start|>user"):]
 single="<tools>" not in prompt and "<tool_call>" not in prompt and last.startswith("<|im_start|>user\nWhat was the very first question I asked?<|im_end|>")
 print(("PASS " if single else "FAIL ")+"the compared prompt is the single pass sent for the fixed question")
-if True:
-    # Part 2: the window is the room, so the fitter drops nothing the window kept, and no turn is over n less the reply reserve.
-    b=r("ov-budget"); total=r("ov-state")["llm"]["prefix"]["lastTotal"]
-    ok=single and inprompt==kept and total<=b["n"]-b["R"]
-    print(("PASS " if ok else "FAIL ")+f"the prompt holds exactly what the window kept ({inprompt} of {kept}) and {total} <= n {b['n']} - R {b['R']}")
+# Part 2: the window is the room, so the fitter drops nothing the window kept, and no turn is over n less the reply reserve.
+b=r("ov-budget"); total=r("ov-state")["llm"]["prefix"]["lastTotal"]
+ok=single and inprompt==kept and total<=b["n"]-b["R"]
+print(("PASS " if ok else "FAIL ")+f"the prompt holds exactly what the window kept ({inprompt} of {kept}) and {total} <= n {b['n']} - R {b['R']}")
 sys.exit(0 if ok else 1)
 PY
 c ov-stop reset_chat '{}'
