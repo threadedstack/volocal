@@ -36,6 +36,9 @@ val() { python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); r=d.get(
 # Settings this run changes go back on every exit path.
 restore() {
   [ -n "${CAMMODE:-}" ] && d cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}" > "$EV/p2-exit-camera.json" 2>&1
+  # The Brain tab must be on screen for its reset control to exist (a relaunch closes Settings): without it the override stays on the phone and
+  # every later check starts on a window too small for its terms.
+  d cmd open_settings '{"tab":"brain"}' > "$EV/p2-exit-open.json" 2>&1
   d cmd ui_action '{"id":"brain.nctx.reset"}' > "$EV/p2-exit-nctx.json" 2>&1
   d cmd llm_config "{\"maxTokens\":${ORIGTOK:-160}}" > "$EV/p2-exit-tokens.json" 2>&1
   d cmd set_setting "{\"key\":\"memory.autoRecall\",\"value\":${ORIGRECALL:-true}}" > "$EV/p2-exit-recall.json" 2>&1
