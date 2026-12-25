@@ -68,14 +68,18 @@ final class PromptUnchangedTests: XCTestCase {
             let tooling = c.tools.isEmpty ? nil : ToolPrompt(format: format(for: c.template), tools: c.tools)
             let counts = await Self.counts(conversation, imageTokens: { _ in 0 })
             let toolTokens = c.tools.isEmpty ? 0 : count(ToolFormats.toolsJSON(c.tools).joined(separator: "\n")) + 160
+            var windowStart = -1
             let built = await LocalLlamaProvider.assemble(
                 conversation: conversation, counts: counts, hint: 0, historyWindow: HistoryWindow.Config(), persona: composed.persona,
                 protectedSuffix: composed.suffix, renderTools: c.tools, tooling: tooling, template: c.template, thinking: .off,
-                fitReserve: params.maxTokens + toolTokens, imageTokens: { _ in 0 }, moodStub: c.tools.isEmpty ? LocalLlamaProvider.moodPrefillStub : nil,
+                onWindow: { start, _ in windowStart = start }, reserve: { params.maxTokens + toolTokens }, imageTokens: { _ in 0 },
                 fit: { input, reserve in PromptFitter.fit(input, budget: max(8, c.nCtx - reserve - LlamaContext.fitSlackTokens), count: { count($0) }) })
-            out["local/\(c.name)"] = "window=\(built.windowStart) dropped=\(built.fit.droppedTurns)\n" + (built.stubbed ?? built.prompt)
+            let stubbed = c.tools.isEmpty ? LocalLlamaProvider.stubbedPrompt(rendered: built.rendered, stub: LocalLlamaProvider.moodPrefillStub, template: c.template,
+                                                                           thinking: .off, tooling: tooling) : nil
+            out["local/\(c.name)"] = "window=\(windowStart) dropped=\(built.fit.droppedTurns)\n" + (stubbed ?? built.prompt)
+            let toolValues = c.tools.map(\.forLocal).map(\.openAIFunction)
             let body = RemoteOpenAIProvider.requestBody(messages: [ChatMessage(role: .system, content: composed.full)] + conversation, params: params,
-                                                        config: RemoteServerConfig(), thinkingOff: true)
+                                                        config: RemoteServerConfig(), thinkingOff: true, tools: toolValues)
             out["remote/\(c.name)"] = String(decoding: (try? JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])) ?? Data(), as: UTF8.self)
         }
         return out
@@ -90,5 +94,6 @@ final class PromptUnchangedTests: XCTestCase {
         // The set really exercises a full window and a tool step.
         XCTAssertTrue(got["local/full-qwen3-36864"]?.hasPrefix("window=0 ") == false, "the window cut the long conversation")
         XCTAssertTrue(got["local/tool-qwen3-36864"]?.contains("<tool_call>") == true)
+        XCTAssertTrue(got["remote/tool-qwen3-36864"]?.contains("\"tools\"") == true, "the remote body carries the tools array")
     }
 }

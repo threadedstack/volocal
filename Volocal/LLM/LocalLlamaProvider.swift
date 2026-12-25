@@ -564,7 +564,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     }
     private(set) var lastBudgetCapture: BudgetCapture?
     /// Called with the counts the provider had to make itself and the tokenizer that made them (the pipeline stores them on its messages).
-    var onTokensCounted: (([(id: UUID, tokens: Int)], String) -> Void)?
+    var onTokensCounted: (([(id: UUID, tokens: Int, content: String)], String) -> Void)?
     /// The last turn's message counts: texts tokenised now, and messages that carried their count (harness `budget_state`, tests).
     private(set) var lastMessageCounts = (tokenized: 0, cached: 0)
 
@@ -946,10 +946,10 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         func imageTokens(_ m: ChatMessage) -> Int { m.images.reduce(0) { $0 + (imageCosts[$1.id] ?? 258) } }
         // Only text without a count of this model's tokenizer is tokenised; the others carry theirs (`meta.tokens`).
         var tokenized = 0
-        var fresh: [(id: UUID, tokens: Int)] = []
+        var fresh: [(id: UUID, tokens: Int, content: String)] = []
         let counts = await ContextBudget.messageTokens(conversation, tokenizer: tokenizerID, imageTokens: imageTokens,
                                                        count: { tokenized += 1; return await ctx.tokenCount($0) },
-                                                       counted: { i, n in if let id = conversation[i].sourceID { fresh.append((id, n)) } })
+                                                       counted: { i, n in if let id = conversation[i].sourceID { fresh.append((id, n, conversation[i].content)) } })
         // A count made now (a new model's tokenizer, a message that came without one) goes back to the history: it is made once.
         if !fresh.isEmpty, let id = tokenizerID { onTokensCounted?(fresh, id) }
         if !prefillOnly { lastMessageCounts = (tokenized: tokenized, cached: conversation.count - tokenized) }
@@ -958,26 +958,29 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
            historyAnchor == "\(conversation[historyStart].role)|\(conversation[historyStart].content)" {
             hint = historyStart
         }
-        let prefixTokens = prefix == nil ? 0 : await ctx.tokenCount(prefix ?? "")
-        // The tool section the template writes into the system prompt is not part of the persona the fitter counts: reserve it.
-        let toolTokens = renderTools.isEmpty ? 0 : await ctx.tokenCount(ToolFormats.toolsJSON(renderTools).joined(separator: "\n")) + 160
-        let stubWanted = prefix == nil && moodPrefillActive && tools.isEmpty && thinking == .off
         let built = await Self.assemble(
             conversation: conversation, counts: counts, hint: hint, historyWindow: historyWindow, persona: personaText, protectedSuffix: protectedSuffix,
             renderTools: renderTools, tooling: tooling, template: template, thinking: thinking,
-            fitReserve: params.maxTokens + (thinking == .on ? params.thinkBudget : 0) + prefixTokens + toolTokens,
-            imageTokens: { imageCosts[$0.id] ?? 258 }, moodStub: stubWanted ? Self.moodPrefillStub : nil,
+            onWindow: { windowStart, kept in
+                // A pre-decode (prefillOnly) leaves the window state alone: the turn that follows computes it itself.
+                if !prefillOnly {
+                    historyStart = windowStart
+                    historyAnchor = windowStart < conversation.count ? "\(conversation[windowStart].role)|\(conversation[windowStart].content)" : nil
+                }
+                lastHistoryKept = kept
+                if windowStart > 0 {
+                    logger.info("[llm.history] window start=\(windowStart) kept=\(kept) of=\(conversation.count) max_turns=\(historyWindow.maxTurns) max_tokens=\(historyWindow.maxTokens)")
+                }
+            },
+            reserve: {
+                let prefixTokens = prefix == nil ? 0 : await ctx.tokenCount(prefix ?? "")
+                // The tool section the template writes into the system prompt is not part of the persona the fitter counts: reserve it.
+                let toolTokens = renderTools.isEmpty ? 0 : await ctx.tokenCount(ToolFormats.toolsJSON(renderTools).joined(separator: "\n")) + 160
+                return params.maxTokens + (thinking == .on ? params.thinkBudget : 0) + prefixTokens + toolTokens
+            },
+            imageTokens: { imageCosts[$0.id] ?? 258 },
             fit: { await ctx.fitPrompt($0, maxTokens: $1) })
         let windowStart = built.windowStart, chat = built.chat, fit = built.fit, rendered = built.rendered
-        // A pre-decode (prefillOnly) leaves the window state alone: the turn that follows computes it itself.
-        if !prefillOnly {
-            historyStart = windowStart
-            historyAnchor = windowStart < conversation.count ? "\(conversation[windowStart].role)|\(conversation[windowStart].content)" : nil
-        }
-        lastHistoryKept = chat.count
-        if windowStart > 0 {
-            logger.info("[llm.history] window start=\(windowStart) kept=\(chat.count) of=\(conversation.count) max_turns=\(historyWindow.maxTurns) max_tokens=\(historyWindow.maxTokens)")
-        }
         let promptImages = rendered.flatMap(\.images)
         if !prefillOnly {
             // What the budget measures later (`budgetSnapshot`): the parts of this prompt, counted on demand, never on the turn path.
@@ -1012,7 +1015,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             firstPosition = true
         } else if moodPrefillActive {
             if thinking == .off {
-                if let withStub = built.stubbed { prompt = withStub; prefillStub = Self.moodPrefillStub }
+                if let withStub = Self.stubbedPrompt(rendered: rendered, stub: Self.moodPrefillStub, template: template, thinking: thinking, tooling: tooling) {
+                    prompt = withStub; prefillStub = Self.moodPrefillStub
+                }
                 else { logger.warning("[mood] prefill disabled reason=template") }
             } else {
                 logger.info("[mood] prefill skipped reason=thinking-on")

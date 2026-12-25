@@ -24,7 +24,8 @@ struct RemoteUsage: Equatable, Sendable {
 /// Turns a remote conversation's reported usage into per-message counts (context plan 4.1, 4.8) when no local tokenizer is loaded.
 /// The reply's count is `completion_tokens` less `reasoning_tokens`; with reasoning unreported and a model that thinks, no count is
 /// written (completion would include text that is not stored). A user message's count is this turn's `prompt_tokens` less the previous
-/// turn's `prompt_tokens` and reply count, so it needs the previous turn: the first message of a conversation gets none.
+/// turn's `prompt_tokens` and reply count, so it needs the previous turn: the first message of a conversation gets none. It is an
+/// UPPER BOUND: the difference also holds the template's per-message tokens (role markers) that a tokenizer count of the text does not.
 struct RemoteCountLedger: Equatable, Sendable {
     private var previous: (prompt: Int, reply: Int)?
 

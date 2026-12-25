@@ -1,5 +1,5 @@
-prompt-golden.json was produced by running PromptUnchangedTests.prompts() (the test body in this directory's parent, with the
-counting block replaced by a plain per-message count) at commit 4dfb9eef (main before C03), in a throwaway worktree. The
-history window, fitter and template steps were taken from LocalLlamaProvider.run at that commit unchanged and placed in
+prompt-golden.json is produced by scripts/make-prompt-golden.sh at commit 4dfb9eef (main before C03): it runs
+PromptUnchangedTests.prompts() in a throwaway worktree at that commit, with the counting block replaced by a plain per-message count.
+The history window, fitter and template steps are those of LocalLlamaProvider.run at that commit, placed unchanged in
 PromptAssembly.swift (LocalLlamaProvider.assemble); the remote bodies come from RemoteOpenAIProvider.requestBody at that commit.
-The test only reads this file.
+The test only reads the golden.

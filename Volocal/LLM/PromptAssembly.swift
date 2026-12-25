@@ -8,20 +8,22 @@ extension LocalLlamaProvider {
         var fit: PromptFitter.Output
         var rendered: [ChatMessage]
         var prompt: String
-        /// The prompt with the mood prefill opened (`moodStub`), nil when no stub was asked for or the template cannot place it.
-        var stubbed: String?
     }
 
     /// The window, fitter and template steps of a turn, moved out of `run` unchanged so a test can drive them with an injected
     /// tokenizer. `counts` are the tokens of each message of `conversation` (images included), `fitReserve` what the fitter keeps
     /// free (reply, thinking allowance, continuation prefix, tool allowance), `fit` the fitter bound to the loaded context.
+    /// `onWindow` runs right after the window is chosen, before anything is awaited, as `run` wrote its window state; `reserve`
+    /// is awaited after it, as the prefix and tool tokens were.
     static func assemble(conversation: [ChatMessage], counts: [Int], hint: Int, historyWindow: HistoryWindow.Config, persona: String,
                          protectedSuffix: String, renderTools: [ToolSpec], tooling: ToolPrompt?, template: ChatTemplate, thinking: ThinkingMode,
-                         fitReserve: Int, imageTokens: (VisionImage) -> Int, moodStub: String?,
+                         onWindow: (_ windowStart: Int, _ kept: Int) -> Void, reserve: () async -> Int, imageTokens: (VisionImage) -> Int,
                          fit fitter: (PromptFitter.Input, Int) async -> PromptFitter.Output) async -> Assembled {
         let windowStart = HistoryWindow.start(roles: conversation.map(\.role), tokens: counts, config: historyWindow, startHint: hint,
                                               protectFrom: ImageHistory.newestImageIndex(conversation))
         let chat = Array(conversation[windowStart...])
+        onWindow(windowStart, chat.count)
+        let fitReserve = await reserve()
         let fit = await fitter(
             template.fitInput(persona: persona, protectedSuffix: PromptComposer.suffix(protectedSuffix, tools: renderTools), history: chat, thinking: thinking,
                                imageTokens: imageTokens, tooling: tooling),
@@ -33,12 +35,13 @@ extension LocalLlamaProvider {
                                           body: t.body, keepImages: t.imageTokens != 0))
         }
         let prompt = template.render(rendered, addGenerationPrompt: true, thinking: thinking, tooling: tooling)
-        var stubbed: String?
-        if let stub = moodStub {
-            let withStub = template.render(rendered + [ChatMessage(role: .assistant, content: stub)],
-                                           addGenerationPrompt: true, thinking: thinking, continueFinalAssistant: true, tooling: tooling)
-            if withStub.hasSuffix(stub) { stubbed = withStub }
-        }
-        return Assembled(windowStart: windowStart, chat: chat, fit: fit, rendered: rendered, prompt: prompt, stubbed: stubbed)
+        return Assembled(windowStart: windowStart, chat: chat, fit: fit, rendered: rendered, prompt: prompt)
+    }
+
+    /// The prompt with the mood prefill opened (M03), nil when the template cannot place it.
+    static func stubbedPrompt(rendered: [ChatMessage], stub: String, template: ChatTemplate, thinking: ThinkingMode, tooling: ToolPrompt?) -> String? {
+        let withStub = template.render(rendered + [ChatMessage(role: .assistant, content: stub)],
+                                       addGenerationPrompt: true, thinking: thinking, continueFinalAssistant: true, tooling: tooling)
+        return withStub.hasSuffix(stub) ? withStub : nil
     }
 }

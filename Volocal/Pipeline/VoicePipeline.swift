@@ -445,9 +445,10 @@ final class VoicePipeline: ObservableObject {
 
     /// The provider counted messages itself (another model's tokenizer, a message that had no count): keep the counts on the
     /// live messages so the next turn does not count them again.
-    private func keepCounts(_ fresh: [(id: UUID, tokens: Int)], tokenizer: String) {
+    private func keepCounts(_ fresh: [(id: UUID, tokens: Int, content: String)], tokenizer: String) {
         for f in fresh {
-            guard let i = conversationHistory.firstIndex(where: { $0.id == f.id }) else { continue }
+            // Only a count of the very text the history message sends (a collapsed picture turn has different text).
+            guard let i = conversationHistory.firstIndex(where: { $0.id == f.id }), conversationHistory[i].promptText == f.content else { continue }
             conversationHistory[i].tokens = f.tokens
             conversationHistory[i].tokenizer = tokenizer
         }

@@ -33,8 +33,15 @@ final class ContextBudgetModelTests: XCTestCase {
         XCTAssertEqual(a.budget.tools, 0)
         p.promptTools = [LookTool().spec]
         let c = await p.budgetSnapshot()
-        let json = await p.context?.tokenCount(ToolFormats.toolsJSON([LookTool().spec.forLocal]).joined(separator: "\n")) ?? 0
-        XCTAssertGreaterThanOrEqual(c.budget.tools, json, "the rendered section is at least the JSON of the tools")
+        // The whole rendered section: the same two-message prompt with and without the tools, tokenised.
+        let sys = ChatTemplates.sanitize(p.persona) + PromptComposer.suffix(p.protectedSuffix, tools: [LookTool().spec.forLocal])
+        let messages = [ChatMessage(role: .system, content: sys), ChatMessage(role: .user, content: "")]
+        let ctx = try XCTUnwrap(p.context)
+        let with = await ctx.tokenCount(p.template.render(messages, addGenerationPrompt: true, thinking: p.thinking, tooling: ToolPrompt(format: p.toolFormat(), tools: [LookTool().spec.forLocal])))
+        let without = await ctx.tokenCount(p.template.render(messages, addGenerationPrompt: true, thinking: p.thinking, tooling: nil))
+        XCTAssertEqual(c.budget.tools, with - without, "the tool term is the whole rendered section")
+        let json = await ctx.tokenCount(ToolFormats.toolsJSON([LookTool().spec.forLocal]).joined(separator: "\n"))
+        XCTAssertGreaterThan(c.budget.tools, json, "the section is more than the JSON of the tools")
         XCTAssertGreaterThan(c.budget.system, 0)
     }
 }

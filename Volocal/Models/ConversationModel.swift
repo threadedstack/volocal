@@ -27,6 +27,9 @@ struct ConversationMessage: Identifiable {
     var tokens: Int? = nil
     var tokenizer: String? = nil
 
+    /// The text the prompt carries for this message (what `chatMessages` sends as content).
+    var promptText: String { role == .tool ? (toolResult?.text ?? text) : (rawText ?? text) }
+
     /// Carries a picture anywhere: on the turn itself or on a tool result (`look`).
     var hasImages: Bool { !images.isEmpty || !(toolResult?.images.isEmpty ?? true) }
 

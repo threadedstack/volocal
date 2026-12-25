@@ -272,6 +272,7 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
         liveTokens = 0
         let mySeq = seq
         let cfg = config()
+        RemoteWindowLookup.retryIfUnreported(cfg)
         return AsyncThrowingStream { continuation in
             guard let url = Self.endpoint(base: cfg.baseURL, path: "chat/completions") else {
                 lastStats = RemoteTurnStats(outcome: "badurl")

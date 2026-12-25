@@ -122,6 +122,25 @@ final class ContextBudgetTests: XCTestCase {
         XCTAssertGreaterThan(server.requests.count, asked)
     }
 
+    func testAnUnreportedLookupIsRetriedWhenARemoteTurnStarts() async throws {
+        let server = try LoopbackServer()
+        try await server.start()
+        defer { server.stop() }
+        server.steps = [.send(LoopbackServer.head("200 OK", type: "application/json").replacingOccurrences(of: "Connection: close", with: "Content-Length: 2\r\nConnection: close")), .send("{}"), .close]
+        var cfg = RemoteServerConfig()
+        cfg.baseURL = server.base + "/v1"
+        RemoteWindowLookup.forget()
+        _ = await RemoteWindowLookup.reported(cfg)
+        let asked = server.requests.count
+        let body = #"{"default_generation_settings":{"n_ctx":4096},"total_slots":1}"#
+        server.steps = [.send(LoopbackServer.head("200 OK", type: "application/json").replacingOccurrences(of: "Connection: close", with: "Content-Length: \(body.utf8.count)\r\nConnection: close")), .send(body), .close]
+        RemoteWindowLookup.retryIfUnreported(cfg)   // what a remote turn's start does
+        for _ in 0..<100 where server.requests.count == asked { try await Task.sleep(for: .milliseconds(50)) }
+        try await Task.sleep(for: .milliseconds(200))
+        let now = await RemoteWindowLookup.reported(cfg)
+        XCTAssertEqual(now, 4_096, "the server came up: the next answer is its window")
+    }
+
     func testWindowOfTheConversationFollowsTheMode() async throws {
         let server = try LoopbackServer()
         try await server.start()

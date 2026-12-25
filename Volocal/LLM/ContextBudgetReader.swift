@@ -37,6 +37,12 @@ enum RemoteWindowLookup {
         return n
     }
 
+    /// A remote turn is starting and the server was asked before and reported nothing (it may have been down): ask again, once, off the turn.
+    static func retryIfUnreported(_ cfg: RemoteServerConfig) {
+        guard let answer = known[cfg.baseURL + "|" + cfg.modelName], answer == nil else { return }
+        Task { _ = await reported(cfg, refresh: true) }
+    }
+
     static func forget() { known.removeAll() }
 }
 
