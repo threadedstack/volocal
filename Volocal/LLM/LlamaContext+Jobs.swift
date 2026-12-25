@@ -121,6 +121,8 @@ struct JobState {
     var resolved: ResolvedTarget?
     /// Footprint the second context added when it was created (counted by the fit check).
     var secondMB = 0.0
+    /// The note job in progress (4.3, `LlamaContext+Notes.swift`): it reads and writes in the same second place as the build.
+    var note: NoteLane?
 }
 
 extension LlamaContext {
@@ -170,7 +172,7 @@ extension LlamaContext {
     }
 
     func freeSecondContext() {
-        if let s = jobs.second { llama_free(s) }
+        if let s = jobs.second { dropNote(keepProgress: false); llama_free(s) }
         jobs.second = nil; jobs.secondCells = 0; jobs.secondMB = 0
     }
 
@@ -193,6 +195,7 @@ extension LlamaContext {
     }
 
     func discardJobs() {
+        dropNote(keepProgress: false)
         if let context, let mem = llama_get_memory(context), hasSideSequence { _ = llama_memory_seq_rm(mem, 1, -1, -1) }
         jobs.build = BuildLane()
         jobs.resolved = nil
@@ -324,6 +327,7 @@ extension LlamaContext {
         guard let rt = try resolve(target) else { throw JobError.noTarget }
         p.total = rt.entries.count
         guard let (ctx, seq) = place(lane) else { throw JobError.noLane }
+        if lane == .build { dropNote(keepProgress: false) }   // a note job in this place yields it: the step comes first (4.5 order)
         let laneCells = lane == .build && jobs.mechanism == .secondContext ? Int(llama_n_ctx(ctx)) : nCtx
         guard !turnLive, !jobStop.isSet, !cancelState.isSuspended else { p.stopped = true; p.done = jobResident(lane); return p }
 

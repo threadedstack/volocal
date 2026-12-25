@@ -536,7 +536,7 @@ actor LlamaContext {
 
     /// Builds the sampler chain for `params` (see `SamplingParams.chainStages`). The old fixed
     /// presence-penalty-2.0 chain is gone: every value comes from `params`.
-    private static func makeSampler(vocab: OpaquePointer, params raw: SamplingParams, seed: UInt32?, ban: llama_token? = nil) -> UnsafeMutablePointer<llama_sampler> {
+    static func makeSampler(vocab: OpaquePointer, params raw: SamplingParams, seed: UInt32?, ban: llama_token? = nil) -> UnsafeMutablePointer<llama_sampler> {
         let p = raw.clamped()
         let s = p.fixedSeed ?? seed ?? UInt32(LLAMA_DEFAULT_SEED)
         let nVocab = llama_vocab_n_tokens(vocab)
@@ -584,6 +584,7 @@ actor LlamaContext {
         if let grammarChain { llama_sampler_free(grammarChain) }
         for t in grammarTemplates.values { llama_sampler_free(t.sampler) }
         vision?.free()   // before the model: the projector context points at it
+        if let s = jobs.note?.sampler { llama_sampler_free(s) }
         Self.freeJobContext(jobs.second)
         llama_batch_free(batch)
         if let context {
