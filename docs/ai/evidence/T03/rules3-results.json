@@ -1007,12 +1007,12 @@
   },
   "sumsRebuildFromScratch": {
    "4000": {
-    "computeSumsMs": 0.51,
-    "readVectorsFromSQLiteMs": 3.2
+    "computeSumsMs": 0.86,
+    "readVectorsFromSQLiteMs": 2.8
    },
    "40000": {
-    "computeSumsMs": 5.57,
-    "readVectorsFromSQLiteMs": 35.1
+    "computeSumsMs": 5.87,
+    "readVectorsFromSQLiteMs": 38.0
    }
   }
  },
@@ -1259,11 +1259,126 @@
    }
   },
   "cutDerivation": {
-   "highestUnrelatedGap": 3.128794957079128,
-   "lowestAcceptedPositiveGapAboveIt": 3.1503509066166173,
-   "cut": 3.139572931847873,
-   "halfMargin": 0.010777974768744647,
-   "zeroOnlyCut": 3.128794958079128
+   "measuredNoisePerComponent": 0.000763471577898963,
+   "noiseTrialsPerConfiguration": 5,
+   "highestUnrelatedGapAtTheCommittedVectors": 3.128794957079128,
+   "lowestAcceptedPositiveAboveItAtTheCommittedVectors": 3.1503509066166173,
+   "plainMidpointAtTheCommittedVectors": 3.139572931847873,
+   "highestUnrelatedGap": 3.153885514737193,
+   "lowestAcceptedPositiveGapAboveIt": 3.1560890159637487,
+   "cut": 3.1549872653504707,
+   "halfMargin": 0.0011017506132777743,
+   "zeroOnlyCut": 3.1538855157371932
+  },
+  "noiseFlipsAtTheCut": {
+   "trialsPerConfiguration": 5,
+   "decisionsPerConfiguration": 600,
+   "byKindAndDirection": {
+    "positive accepted": 6,
+    "positive lost": 4,
+    "unrelated accepted": 0,
+    "unrelated lost": 0
+   },
+   "perConfiguration": {
+    "household 400": 1,
+    "household 40000": 1,
+    "topics 400": 1,
+    "topics 4000": 4,
+    "mixed 400": 1,
+    "mixed 40000": 2
+   },
+   "flips": [
+    {
+     "configuration": "household 400",
+     "trial": 1,
+     "query": "What's Zbigniew's number?",
+     "kind": "positive",
+     "direction": "lost",
+     "gapBefore": 3.1648,
+     "gapAfter": 3.1457
+    },
+    {
+     "configuration": "household 40000",
+     "trial": 4,
+     "query": "What medicine am I allergic to?",
+     "kind": "positive",
+     "direction": "lost",
+     "gapBefore": 3.1666,
+     "gapAfter": 3.1273
+    },
+    {
+     "configuration": "topics 400",
+     "trial": 2,
+     "query": "Dana",
+     "kind": "positive",
+     "direction": "lost",
+     "gapBefore": 3.1828,
+     "gapAfter": 3.1407
+    },
+    {
+     "configuration": "topics 4000",
+     "trial": 0,
+     "query": "What's Zbigniew's number?",
+     "kind": "positive",
+     "direction": "accepted",
+     "gapBefore": 3.1528,
+     "gapAfter": 3.1667
+    },
+    {
+     "configuration": "topics 4000",
+     "trial": 1,
+     "query": "What's Zbigniew's number?",
+     "kind": "positive",
+     "direction": "accepted",
+     "gapBefore": 3.1528,
+     "gapAfter": 3.1624
+    },
+    {
+     "configuration": "topics 4000",
+     "trial": 2,
+     "query": "What's Zbigniew's number?",
+     "kind": "positive",
+     "direction": "accepted",
+     "gapBefore": 3.1528,
+     "gapAfter": 3.1917
+    },
+    {
+     "configuration": "topics 4000",
+     "trial": 3,
+     "query": "What's Zbigniew's number?",
+     "kind": "positive",
+     "direction": "accepted",
+     "gapBefore": 3.1528,
+     "gapAfter": 3.1811
+    },
+    {
+     "configuration": "mixed 400",
+     "trial": 2,
+     "query": "Where are we going for our anniversary?",
+     "kind": "positive",
+     "direction": "lost",
+     "gapBefore": 3.1805,
+     "gapAfter": 3.1302
+    },
+    {
+     "configuration": "mixed 40000",
+     "trial": 2,
+     "query": "What do I call my beagle?",
+     "kind": "positive",
+     "direction": "accepted",
+     "gapBefore": 3.1504,
+     "gapAfter": 3.1624
+    },
+    {
+     "configuration": "mixed 40000",
+     "trial": 4,
+     "query": "What do I call my beagle?",
+     "kind": "positive",
+     "direction": "accepted",
+     "gapBefore": 3.1504,
+     "gapAfter": 3.1972
+    }
+   ]
   },
   "totalsOverConfigs": {
    "(i) all rows": 220,
@@ -1271,9 +1386,71 @@
    "(iii) rows above the query's mean": 380
   },
   "winner": "(iii) rows above the query's mean",
-  "cut": 3.139572931847873,
-  "cutExact": 3.139572931847873,
+  "cut": 3.1549872653504707,
+  "cutExact": 3.1549872653504707,
   "depthName": "bd_mean",
+  "positivesAtTheCutPerConfiguration": {
+   "base 92": {
+    "positivesFound": 37,
+    "positives": 61,
+    "unrelatedAccepted": 0,
+    "unrelatedTotal": 59
+   },
+   "household 400": {
+    "positivesFound": 44,
+    "positives": 61,
+    "unrelatedAccepted": 0,
+    "unrelatedTotal": 59
+   },
+   "household 4000": {
+    "positivesFound": 43,
+    "positives": 61,
+    "unrelatedAccepted": 0,
+    "unrelatedTotal": 59
+   },
+   "household 40000": {
+    "positivesFound": 42,
+    "positives": 61,
+    "unrelatedAccepted": 0,
+    "unrelatedTotal": 59
+   },
+   "topics 400": {
+    "positivesFound": 37,
+    "positives": 61,
+    "unrelatedAccepted": 0,
+    "unrelatedTotal": 59
+   },
+   "topics 4000": {
+    "positivesFound": 35,
+    "positives": 61,
+    "unrelatedAccepted": 0,
+    "unrelatedTotal": 59
+   },
+   "topics 40000": {
+    "positivesFound": 33,
+    "positives": 61,
+    "unrelatedAccepted": 0,
+    "unrelatedTotal": 59
+   },
+   "mixed 400": {
+    "positivesFound": 42,
+    "positives": 61,
+    "unrelatedAccepted": 0,
+    "unrelatedTotal": 59
+   },
+   "mixed 4000": {
+    "positivesFound": 35,
+    "positives": 61,
+    "unrelatedAccepted": 0,
+    "unrelatedTotal": 59
+   },
+   "mixed 40000": {
+    "positivesFound": 32,
+    "positives": 61,
+    "unrelatedAccepted": 0,
+    "unrelatedTotal": 59
+   }
+  },
   "figures": {
    "definition": "gap g = (s(best) - s(first row after the largest drop)) / spread, s = 2 cos - hq - hr, hub means over all other rows; depth: (iii) rows above the query's mean",
    "base 92": {
@@ -1422,6 +1599,12 @@
      "highestUnrelated": 2.191
     }
    },
+   "perQueryMsNumpyOnMac": {
+    "92": 0.022,
+    "400": 0.024,
+    "4000": 0.099,
+    "40000": 2.035
+   },
    "heldOutMidpointCut": {
     "base 92": {
      "positivesFraction": 0.727,
@@ -1559,12 +1742,6 @@
      "unrelatedAccepted": 0,
      "highestUnrelatedGap": 2.362
     }
-   },
-   "perQueryMsNumpyOnMac": {
-    "92": 0.021,
-    "400": 0.025,
-    "4000": 0.098,
-    "40000": 2.022
    }
   }
  },
@@ -2219,10 +2396,10 @@
    }
   },
   "perQueryNumpyOnMac": {
-   "92": 0.021,
-   "400": 0.025,
-   "4000": 0.098,
-   "40000": 2.022
+   "92": 0.022,
+   "400": 0.024,
+   "4000": 0.099,
+   "40000": 2.035
   },
   "phone": "recorded by validation/t03.sh (harness hub_cost) in docs/ai/evidence/T03/hub-cost-phone.json"
  }

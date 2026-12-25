@@ -30,6 +30,18 @@ unit = lambda A: A / np.linalg.norm(A, axis=-1, keepdims=True)
 Rm = np.array([r["vector"] for r in mac["rows"]], dtype=np.float64); Qm = np.array([q["vector"] for q in mac["queries"]], dtype=np.float64)
 Rp = np.array([phone["rows"][t] for t in texts], dtype=np.float64); Qp = np.array([phone["queries"][t] for t in qtexts], dtype=np.float64)
 nq = len(qtexts)
+posidx = {p["query"] for p in mac["positives"]}; unrelidx = set(mac["unrelated"]); relabidx = set(mac["relabelled"])
+kind_of = lambda i: "positive" if i in posidx else "unrelated" if i in unrelidx else "relabelled"
+def flip_records(before_g, after_g, where):
+    """Every decision that changed: query, kind, direction (accepted: it passes now; lost: it no longer passes), gap before and after."""
+    out = []
+    for i in range(nq):
+        b = bool(np.isfinite(before_g[i]) and before_g[i] >= cut); a = bool(np.isfinite(after_g[i]) and after_g[i] >= cut)
+        if a != b: out.append({"where": where, "query": qtexts[i], "kind": kind_of(i), "direction": "accepted" if a else "lost",
+                               "gapBefore": round(float(before_g[i]), 4) if np.isfinite(before_g[i]) else None, "gapAfter": round(float(after_g[i]), 4) if np.isfinite(after_g[i]) else None})
+    return out
+def summarize(flips):
+    return {f"{k} {d}": sum(1 for x in flips if x["kind"] == k and x["direction"] == d) for k in ("positive", "unrelated", "relabelled") for d in ("accepted", "lost")}
 
 def gaps(R, Q, texts_=None, pool=None):
     P = ext.prepare(R, Q, texts_ or [""] * len(R), [[] for _ in range(len(Q))], pool)
@@ -58,11 +70,11 @@ base = decisions(gp)
 sig = [1e-4, 3e-4, sigma_measured, 3e-3]
 pert = {}
 for s in sig:
-    flips = total = 0
+    recs = []; total = 0
     for _ in range(20):
         R2 = unit(Rp + rng.normal(0, s, Rp.shape)); Q2 = unit(Qp + rng.normal(0, s, Qp.shape))
-        flips += int((decisions(gaps(R2, Q2)) != base).sum()); total += nq
-    pert[f"{s:.5f}"] = {"flips": flips, "decisions": total, "isMeasuredMacVsPhoneMagnitude": s == sigma_measured}
+        recs += flip_records(gp, gaps(R2, Q2), f"calibration rows, sigma {s:.5f}"); total += nq
+    pert[f"{s:.5f}"] = {"flips": len(recs), "decisions": total, "byKindAndDirection": summarize(recs), "isMeasuredMacVsPhoneMagnitude": s == sigma_measured, "records": recs}
 drift["perturbationOfThePhoneVectors"] = {"trials": 20, "seed": 20261225, "perComponentSigma": pert}
 # 3. padded sizes: Mac filler perturbed by the measured difference
 cache = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
@@ -76,13 +88,13 @@ if cache and (cache / "filler.npy").exists() and (cache / "filler2.npy").exists(
             elif fam == "topics": F = fb[:m]
             else:
                 idx = np.arange(m); F = np.where((idx % 2 == 0)[:, None], fa[idx // 2], fb[idx // 2])
-            ref = decisions(gaps(np.vstack([Rp, F]), Qp))
-            flips = total = 0
+            ref = gaps(np.vstack([Rp, F]), Qp)
+            recs = []; total = 0
             trials = 5
             for _ in range(trials):
                 F2 = unit(F + rng.normal(0, sigma_measured, F.shape))
-                flips += int((decisions(gaps(np.vstack([Rp, F2]), Qp)) != ref).sum()); total += nq
-            padded[f"{fam} {n}"] = {"flips": flips, "decisions": total, "trials": trials}
+                recs += flip_records(ref, gaps(np.vstack([Rp, F2]), Qp), f"{fam} {n}"); total += nq
+            padded[f"{fam} {n}"] = {"flips": len(recs), "decisions": total, "trials": trials, "byKindAndDirection": summarize(recs), "records": recs}
     drift["paddedSizesFillerPerturbedByTheMeasuredDifference"] = padded
 # 4. run-to-run
 if len(sys.argv) > 3:
@@ -97,4 +109,13 @@ if len(sys.argv) > 3:
                               "firstRunVsCommittedMaxNorm": float(np.linalg.norm(np.vstack([R1 - Rp, Q1 - Qp]), axis=1).max())}
 print(json.dumps({k: v for k, v in drift.items() if k != "fullTableSortedByDistanceToCut"}, indent=1, default=lambda o: o.item()))
 cal["phoneVsMacDrift"] = drift
+# The evidence, worded from the recorded counts.
+j = json.load(open(EV / "rules3-results.json"))["J_shippedRule"]
+nf = j["noiseFlipsAtTheCut"]; pad = drift.get("paddedSizesFillerPerturbedByTheMeasuredDifference", {})
+pad_unrel = sum(v["byKindAndDirection"]["unrelated accepted"] for v in pad.values()); pad_dec = sum(v["decisions"] for v in pad.values())
+cal["evidenceStatement"] = (f"0 of {j['positivesAtTheCutPerConfiguration']['base 92']['unrelatedTotal']} unrelated queries accepted at the committed vectors in all {len(j['positivesAtTheCutPerConfiguration'])} configurations. "
+    f"Under the measured Mac-to-phone noise ({nf['trialsPerConfiguration']} trials per configuration, {nf['decisionsPerConfiguration']} decisions each): "
+    f"{nf['byKindAndDirection']['unrelated accepted']} unrelated accepted, {nf['byKindAndDirection']['positive lost']} positives lost, {nf['byKindAndDirection']['positive accepted']} gained; the cut sits above the highest unrelated gap seen under that noise. "
+    f"With the filler alone perturbed (an independent draw): {pad_unrel} unrelated accepted of {pad_dec} decisions.")
+print(cal["evidenceStatement"])
 json.dump(cal, open(EV / "calibration.json", "w"), indent=1, default=lambda o: o.item())

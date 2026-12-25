@@ -22,7 +22,7 @@ RESTATE = {
 }
 REPLIES = ["Got it.", "Noted, thanks for telling me.", "I'll remember that.", "Understood.", "Thanks, that's helpful to know.", "Okay, I've got that."]
 
-def prepare(R, Q, texts, mterms, pool=None):
+def prepare(R, Q, texts, mterms, pool=None, with_kind=True):
     """The statistics every rule reads: CSLS scores with the hub mean over all other rows, their spread, and the term-kind matches.
     `pool`: the rows searched are the first `pool`; the newest rows (the live window) are searched out but stay in every row's hub mean, and the
     query's mean, the spread, the drop and the term-kind matches see the pool only (what the app does)."""
@@ -35,13 +35,14 @@ def prepare(R, Q, texts, mterms, pool=None):
     N = pool
     R, rr, C, texts = R[:pool], rr[:pool], C[:, :pool], texts[:pool]
     sd = S.std(axis=1)
-    db = sqlite3.connect(":memory:")
-    db.execute("CREATE VIRTUAL TABLE s USING fts5(text, tokenize='porter unicode61')")
-    db.executemany("INSERT INTO s(rowid, text) VALUES (?, ?)", [(i + 1, t) for i, t in enumerate(texts)])
     kind = np.zeros((len(Q), N), bool)
-    for qi, ts in enumerate(mterms):
-        for t in ts:
-            for (rid,) in db.execute("SELECT rowid FROM s WHERE s MATCH ?", ('"%s"' % t,)): kind[qi, rid - 1] = True
+    if with_kind:
+        db = sqlite3.connect(":memory:")
+        db.execute("CREATE VIRTUAL TABLE s USING fts5(text, tokenize='porter unicode61')")
+        db.executemany("INSERT INTO s(rowid, text) VALUES (?, ?)", [(i + 1, t) for i, t in enumerate(texts)])
+        for qi, ts in enumerate(mterms):
+            for t in ts:
+                for (rid,) in db.execute("SELECT rowid FROM s WHERE s MATCH ?", ('"%s"' % t,)): kind[qi, rid - 1] = True
     return {"R": R, "S": S, "sd": np.where(sd == 0, np.inf, sd), "rr": rr, "kind": kind, "texts": texts, "N": N, "C": C}
 
 def rule(P, q, name):
@@ -126,12 +127,15 @@ def run(gguf, cache, results, Rbase, basetexts, Q, queries, POS, UNREL, RELABEL,
         idx = np.arange(n)
         mat = np.where((idx % 2 == 0)[:, None], fvA[idx // 2], fvB[idx // 2])
         return mat, [textsA[i // 2] if i % 2 == 0 else textsB[i // 2] for i in idx]
-    def config(fam, N, extra_vecs=None, extra_texts=None, pool=None):
+    def config(fam, N, extra_vecs=None, extra_texts=None, pool=None, noise=None):
         extra_texts = extra_texts or []
         n = N - nbase - len(extra_texts)
         F, T = family(fam, n)
         R = np.vstack([Rbase] + ([extra_vecs] if extra_vecs is not None and len(extra_texts) else []) + [F])
-        return prepare(R, Q, basetexts + extra_texts + T, mterms, pool)
+        if noise is None: return prepare(R, Q, basetexts + extra_texts + T, mterms, pool)
+        sigma, nrng = noise   # every vector (the calibration rows and queries and the filler) moved by the measured Mac-to-phone difference
+        unit = lambda A: A / np.linalg.norm(A, axis=-1, keepdims=True)
+        return prepare(unit(R + nrng.normal(0, sigma, R.shape)), unit(Q + nrng.normal(0, sigma, Q.shape)), basetexts + extra_texts + T, mterms, pool, with_kind=False)
     pos_rows = [list(tgt[i]) for i in range(npos)]
     RULES = ["gap", "dedupe", "a", "b", "c1"]
     # ---- H: fair padding, the shipped gap rule -------------------------------------------------------------------------------------------
@@ -210,7 +214,7 @@ def run(gguf, cache, results, Rbase, basetexts, Q, queries, POS, UNREL, RELABEL,
         table[r] = {"cutForZeroEverywhere": round(float(cuts[r]), 3), "repeatedFacts": rows_, "padded": pad}
         print("I", r, table[r]["cutForZeroEverywhere"], [x["factPositivesFound"] for x in rows_], [p["positives"] for p in pad], flush=True)
     ctx = dict(P_cfg=None, H_cfg=H_cfg, config=config, npos=npos, neg_h=neg_h, pos_rows=pos_rows, Rbase=Rbase, basetexts=basetexts, Q=Q, mterms=mterms, POS=POS, UNREL=UNREL,
-               RELABEL=RELABEL, neg_ids=neg_ids, I_cfgs=I_cfgs)
+               RELABEL=RELABEL, neg_ids=neg_ids, I_cfgs=I_cfgs, family=family)
     results["J_shippedRule"] = run_j(ctx)
     J = results["J_shippedRule"]
     import hashlib
@@ -239,7 +243,7 @@ def run(gguf, cache, results, Rbase, basetexts, Q, queries, POS, UNREL, RELABEL,
 
 def run_j(c):
     """J: the depth of the drop search for the shipped rule (b), then every figure measured for the old gap, for the winning depth."""
-    import statistics, random, time
+    import statistics, random, time, json, pathlib
     P_cfg, H_cfg, config, prepare_, evaluate_ = c["P_cfg"], c["H_cfg"], c["config"], prepare, evaluate
     npos, neg_h, pos_rows, Rbase, basetexts, Q, mterms = c["npos"], c["neg_h"], c["pos_rows"], c["Rbase"], c["basetexts"], c["Q"], c["mterms"]
     POS, UNREL, RELABEL, neg_ids = c["POS"], c["UNREL"], c["RELABEL"], c["neg_ids"]
@@ -279,13 +283,54 @@ def run_j(c):
     best_free = max(free, key=total)
     win = best_free if total(best_free) >= sq - 2 else "(ii) top ceil(sqrt N)+1"
     rname = DEPTHS[win]
+    # Noise: the measured Mac-to-phone difference (rms per component of the unit-vector differences) applied to every vector, 5 trials per
+    # configuration, fixed seed. The unrelated gaps under that noise and the accepted positives under it feed the cut.
+    noise_runs = {}
+    mac_path = pathlib.Path(__file__).resolve().parents[2] / "docs/ai/evidence/T03/calibration-vectors-mac.json"
+    sigma = None
+    if PHONE and mac_path.exists():
+        mac = json.load(open(mac_path))
+        Rm = np.array([r["vector"] for r in mac["rows"]], dtype=np.float64); Qm = np.array([q["vector"] for q in mac["queries"]], dtype=np.float64)
+        sigma = float(np.sqrt(np.mean(np.vstack([Rm - Rbase, Qm - Q]) ** 2)))
+        nrng = np.random.default_rng(20261225)
+        trials = 5
+        for f, n in cfgs:
+            for t in range(trials):
+                if f == "base":
+                    unit_ = lambda A: A / np.linalg.norm(A, axis=-1, keepdims=True)
+                    P = prepare(unit_(Rbase + nrng.normal(0, sigma, Rbase.shape)), unit_(Q + nrng.normal(0, sigma, Q.shape)), basetexts, mterms, with_kind=False)
+                else:
+                    P = config(f, n, None, None, None, (sigma, nrng))
+                _, ps, us, _ = evaluate(P, rname, math.inf, pos_rows, neg_h, npos, npos)
+                stats[(rname, "noise", f, n, t)] = (ps, us); noise_runs[(f, n, t)] = (ps, us)
+            print("J noise", f, n, flush=True)
     # The cut: the middle between the highest unrelated gap and the lowest accepted positive gap above it, over every configuration.
     ustar = max(max(v[1]) for k, v in stats.items() if k[0] == rname)
     above = [x for k, v in stats.items() if k[0] == rname for x in v[0] if np.isfinite(x) and x > ustar]
     lowest = min(above)
     cut = (ustar + lowest) / 2
-    out["cutDerivation"] = {"highestUnrelatedGap": float(ustar), "lowestAcceptedPositiveGapAboveIt": float(lowest), "cut": float(cut), "halfMargin": float((lowest - ustar) / 2),
+    ustar_clean = max(max(v[1]) for k, v in stats.items() if k[0] == rname and "noise" not in k)
+    above_clean = [x for k, v in stats.items() if k[0] == rname and "noise" not in k for x in v[0] if np.isfinite(x) and x > ustar_clean]
+    out["cutDerivation"] = {"measuredNoisePerComponent": sigma, "noiseTrialsPerConfiguration": 5 if sigma else 0,
+                            "highestUnrelatedGapAtTheCommittedVectors": float(ustar_clean), "lowestAcceptedPositiveAboveItAtTheCommittedVectors": float(min(above_clean)),
+                            "plainMidpointAtTheCommittedVectors": float((ustar_clean + min(above_clean)) / 2),
+                            "highestUnrelatedGap": float(ustar), "lowestAcceptedPositiveGapAboveIt": float(lowest), "cut": float(cut), "halfMargin": float((lowest - ustar) / 2),
                             "zeroOnlyCut": float(ustar + 1e-9)}
+    fin = lambda x: round(float(x), 4) if np.isfinite(x) else None
+    flips = []
+    for (f_, n_, t_), (ps_, us_) in noise_runs.items():
+        ref = stats[(rname, f_, n_)]
+        for i in range(npos):
+            b_, a_ = ref[0][i] >= cut, ps_[i] >= cut
+            if a_ != b_: flips.append({"configuration": f"{f_} {n_}", "trial": t_, "query": POS[i][0], "kind": "positive", "direction": "accepted" if a_ else "lost", "gapBefore": fin(ref[0][i]), "gapAfter": fin(ps_[i])})
+        for j in range(len(neg_h)):
+            b_, a_ = ref[1][j] >= cut, us_[j] >= cut
+            if a_ != b_: flips.append({"configuration": f"{f_} {n_}", "trial": t_, "query": UNREL[neg_h[j]], "kind": "unrelated", "direction": "accepted" if a_ else "lost", "gapBefore": fin(ref[1][j]), "gapAfter": fin(us_[j])})
+    perconf = {}
+    for fl in flips: perconf[fl["configuration"]] = perconf.get(fl["configuration"], 0) + 1
+    out["noiseFlipsAtTheCut"] = {"trialsPerConfiguration": 5 if sigma else 0, "decisionsPerConfiguration": 5 * (npos + len(neg_h)) if sigma else 0,
+                                 "byKindAndDirection": {f"{k} {d}": sum(1 for x in flips if x["kind"] == k and x["direction"] == d) for k in ("positive", "unrelated") for d in ("accepted", "lost")},
+                                 "perConfiguration": perconf, "flips": flips}
     out["totalsOverConfigs"] = {l: total(l) for l in DEPTHS}; out["winner"] = win; out["cut"] = cut; out["cutExact"] = float(cut); out["depthName"] = rname
     # ---- figures for the winner ---------------------------------------------------------------------------------------------------------
     def categories():
@@ -389,5 +434,9 @@ def run_j(c):
             excl[f"N={n} K={k}"] = {"rowsSearched": n - k, "positivesEligible": len(eligible), "positivesFound": sum(found[i] for i in eligible), "unrelatedAccepted": sum(uacc),
                                     "highestUnrelatedGap": round(float(max(us)), 3)}
     G["liveWindowExcluded"] = excl
+    out["positivesAtTheCutPerConfiguration"] = {}
+    for f, n in cfgs:
+        fnd_, _, us_, ua_ = evaluate(get(f, n), rname, cut, pos_rows, neg_h, npos, npos)
+        out["positivesAtTheCutPerConfiguration"][f"{f} {n}"] = {"positivesFound": int(sum(fnd_)), "positives": npos, "unrelatedAccepted": int(sum(ua_)), "unrelatedTotal": len(neg_h)}
     out["figures"] = G
     return out

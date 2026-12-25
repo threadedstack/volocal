@@ -7,14 +7,19 @@
  "vectors": "phone",
  "rule": "gap after the largest drop on the hub-corrected cosine, or term kind",
  "depth": "bd_mean",
- "cut": 3.139572931847873,
- "cutRounded": 3.139572931847873,
+ "cut": 3.1549872653504707,
+ "cutRounded": 3.1549872653504707,
  "cutDerivation": {
-  "highestUnrelatedGap": 3.128794957079128,
-  "lowestAcceptedPositiveGapAboveIt": 3.1503509066166173,
-  "cut": 3.139572931847873,
-  "halfMargin": 0.010777974768744647,
-  "zeroOnlyCut": 3.128794958079128
+  "measuredNoisePerComponent": 0.000763471577898963,
+  "noiseTrialsPerConfiguration": 5,
+  "highestUnrelatedGapAtTheCommittedVectors": 3.128794957079128,
+  "lowestAcceptedPositiveAboveItAtTheCommittedVectors": 3.1503509066166173,
+  "plainMidpointAtTheCommittedVectors": 3.139572931847873,
+  "highestUnrelatedGap": 3.153885514737193,
+  "lowestAcceptedPositiveGapAboveIt": 3.1560890159637487,
+  "cut": 3.1549872653504707,
+  "halfMargin": 0.0011017506132777743,
+  "zeroOnlyCut": 3.1538855157371932
  },
  "strictLabelsBesideHeadline": {
   "headline": {
@@ -49,7 +54,7 @@
  "scripts": "scripts/fixtures/recall-rules3.py, recall-rules3-ext.py, recall-filler2.py; evidence rules3-results.json (J_shippedRule)",
  "phoneVsMacDrift": {
   "queriesCompared": 152,
-  "cut": 3.139572931847873,
+  "cut": 3.1549872653504707,
   "perVectorDifference": {
    "minCosineMacVsPhone": 0.999769304397,
    "meanCosine": 0.9998881208679958,
@@ -58,7 +63,7 @@
    "rmsPerComponent": 0.0007634715749568951,
    "derivation": "for unit vectors the difference has norm sqrt(2(1-cos)); the rms per component is that over sqrt(384)"
   },
-  "smallestDistanceToCutOnPhone": 0.0626,
+  "smallestDistanceToCutOnPhone": 0.0472,
   "nearestQueries": [
    {
     "query": "Who is my heart doctor?",
@@ -66,8 +71,17 @@
     "phoneGap": 3.2022,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 0.0626,
+    "distanceToCutOnPhone": 0.0472,
     "absGapChange": 0.0179
+   },
+   {
+    "query": "Subaru Outback",
+    "macGap": 3.2246,
+    "phoneGap": 3.2619,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.107,
+    "absGapChange": 0.0373
    },
    {
     "query": "What is Pepper afraid of?",
@@ -75,7 +89,7 @@
     "phoneGap": 3.0415,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.0981,
+    "distanceToCutOnPhone": 0.1135,
     "absGapChange": 0.0002
    },
    {
@@ -84,17 +98,17 @@
     "phoneGap": 3.0322,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.1074,
+    "distanceToCutOnPhone": 0.1228,
     "absGapChange": 0.0176
    },
    {
-    "query": "Subaru Outback",
-    "macGap": 3.2246,
-    "phoneGap": 3.2619,
+    "query": "cilantro",
+    "macGap": 3.3209,
+    "phoneGap": 3.3192,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 0.1224,
-    "absGapChange": 0.0373
+    "distanceToCutOnPhone": 0.1642,
+    "absGapChange": 0.0017
    },
    {
     "query": "How do I water a cactus?",
@@ -102,17 +116,8 @@
     "phoneGap": 2.9859,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.1537,
+    "distanceToCutOnPhone": 0.1691,
     "absGapChange": 0.0064
-   },
-   {
-    "query": "How did my grandparents meet?",
-    "macGap": 2.8744,
-    "phoneGap": 2.9645,
-    "macPasses": false,
-    "phonePasses": false,
-    "distanceToCutOnPhone": 0.1751,
-    "absGapChange": 0.0901
    }
   ],
   "queriesThatCouldFlip": [],
@@ -125,8 +130,17 @@
     "phoneGap": 3.2022,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 0.0626,
+    "distanceToCutOnPhone": 0.0472,
     "absGapChange": 0.0179
+   },
+   {
+    "query": "Subaru Outback",
+    "macGap": 3.2246,
+    "phoneGap": 3.2619,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.107,
+    "absGapChange": 0.0373
    },
    {
     "query": "What is Pepper afraid of?",
@@ -134,7 +148,7 @@
     "phoneGap": 3.0415,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.0981,
+    "distanceToCutOnPhone": 0.1135,
     "absGapChange": 0.0002
    },
    {
@@ -143,17 +157,17 @@
     "phoneGap": 3.0322,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.1074,
+    "distanceToCutOnPhone": 0.1228,
     "absGapChange": 0.0176
    },
    {
-    "query": "Subaru Outback",
-    "macGap": 3.2246,
-    "phoneGap": 3.2619,
+    "query": "cilantro",
+    "macGap": 3.3209,
+    "phoneGap": 3.3192,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 0.1224,
-    "absGapChange": 0.0373
+    "distanceToCutOnPhone": 0.1642,
+    "absGapChange": 0.0017
    },
    {
     "query": "How do I water a cactus?",
@@ -161,7 +175,7 @@
     "phoneGap": 2.9859,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.1537,
+    "distanceToCutOnPhone": 0.1691,
     "absGapChange": 0.0064
    },
    {
@@ -170,17 +184,8 @@
     "phoneGap": 2.9645,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.1751,
+    "distanceToCutOnPhone": 0.1905,
     "absGapChange": 0.0901
-   },
-   {
-    "query": "cilantro",
-    "macGap": 3.3209,
-    "phoneGap": 3.3192,
-    "macPasses": true,
-    "phonePasses": true,
-    "distanceToCutOnPhone": 0.1796,
-    "absGapChange": 0.0017
    },
    {
     "query": "What medicine am I allergic to?",
@@ -188,7 +193,7 @@
     "phoneGap": 2.8659,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.2737,
+    "distanceToCutOnPhone": 0.2891,
     "absGapChange": 0.0131
    },
    {
@@ -197,17 +202,8 @@
     "phoneGap": 2.8571,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.2824,
+    "distanceToCutOnPhone": 0.2978,
     "absGapChange": 0.014
-   },
-   {
-    "query": "Lisbon",
-    "macGap": 2.8236,
-    "phoneGap": 2.8157,
-    "macPasses": false,
-    "phonePasses": false,
-    "distanceToCutOnPhone": 0.3239,
-    "absGapChange": 0.008
    },
    {
     "query": "Who is Dr. Okonkwo?",
@@ -215,8 +211,17 @@
     "phoneGap": 3.4738,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 0.3342,
+    "distanceToCutOnPhone": 0.3188,
     "absGapChange": 0.0252
+   },
+   {
+    "query": "Lisbon",
+    "macGap": 2.8236,
+    "phoneGap": 2.8157,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.3393,
+    "absGapChange": 0.008
    },
    {
     "query": "I feel sad",
@@ -224,7 +229,7 @@
     "phoneGap": 2.7941,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.3455,
+    "distanceToCutOnPhone": 0.3609,
     "absGapChange": 0.0178
    },
    {
@@ -233,7 +238,7 @@
     "phoneGap": 3.5161,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 0.3765,
+    "distanceToCutOnPhone": 0.3611,
     "absGapChange": 0.0261
    },
    {
@@ -242,17 +247,8 @@
     "phoneGap": 3.5306,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 0.391,
+    "distanceToCutOnPhone": 0.3756,
     "absGapChange": 0.008
-   },
-   {
-    "query": "What kind of car do I drive?",
-    "macGap": 2.7347,
-    "phoneGap": 2.7466,
-    "macPasses": false,
-    "phonePasses": false,
-    "distanceToCutOnPhone": 0.3929,
-    "absGapChange": 0.0119
    },
    {
     "query": "When does my plane to Colorado leave?",
@@ -260,8 +256,17 @@
     "phoneGap": 3.5452,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 0.4056,
+    "distanceToCutOnPhone": 0.3902,
     "absGapChange": 0.0215
+   },
+   {
+    "query": "What kind of car do I drive?",
+    "macGap": 2.7347,
+    "phoneGap": 2.7466,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 0.4083,
+    "absGapChange": 0.0119
    },
    {
     "query": "How much is my rent going up?",
@@ -269,7 +274,7 @@
     "phoneGap": 3.569,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 0.4295,
+    "distanceToCutOnPhone": 0.4141,
     "absGapChange": 0.007
    },
    {
@@ -278,7 +283,7 @@
     "phoneGap": 3.5753,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 0.4358,
+    "distanceToCutOnPhone": 0.4203,
     "absGapChange": 0.0111
    },
    {
@@ -287,7 +292,7 @@
     "phoneGap": 3.5819,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 0.4424,
+    "distanceToCutOnPhone": 0.427,
     "absGapChange": 0.0182
    },
    {
@@ -296,7 +301,7 @@
     "phoneGap": 3.6105,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 0.4709,
+    "distanceToCutOnPhone": 0.4555,
     "absGapChange": 0.0013
    },
    {
@@ -305,7 +310,7 @@
     "phoneGap": 2.6674,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.4722,
+    "distanceToCutOnPhone": 0.4876,
     "absGapChange": 0.0527
    },
    {
@@ -314,8 +319,17 @@
     "phoneGap": 2.6136,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.5259,
+    "distanceToCutOnPhone": 0.5414,
     "absGapChange": 0.0415
+   },
+   {
+    "query": "27 14 9",
+    "macGap": 3.7223,
+    "phoneGap": 3.712,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.557,
+    "absGapChange": 0.0103
    },
    {
     "query": "Okonkwo",
@@ -323,7 +337,7 @@
     "phoneGap": 2.5902,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.5494,
+    "distanceToCutOnPhone": 0.5648,
     "absGapChange": 0.014
    },
    {
@@ -332,17 +346,8 @@
     "phoneGap": 2.5801,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.5595,
+    "distanceToCutOnPhone": 0.5749,
     "absGapChange": 0.0748
-   },
-   {
-    "query": "27 14 9",
-    "macGap": 3.7223,
-    "phoneGap": 3.712,
-    "macPasses": true,
-    "phonePasses": true,
-    "distanceToCutOnPhone": 0.5724,
-    "absGapChange": 0.0103
    },
    {
     "query": "Is the cello hard to learn?",
@@ -350,7 +355,7 @@
     "phoneGap": 3.7399,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 0.6003,
+    "distanceToCutOnPhone": 0.5849,
     "absGapChange": 0.0179
    },
    {
@@ -359,7 +364,7 @@
     "phoneGap": 2.5139,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.6257,
+    "distanceToCutOnPhone": 0.6411,
     "absGapChange": 0.0061
    },
    {
@@ -368,7 +373,7 @@
     "phoneGap": 2.4666,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.6729,
+    "distanceToCutOnPhone": 0.6883,
     "absGapChange": 0.0226
    },
    {
@@ -377,7 +382,7 @@
     "phoneGap": 2.4618,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.6778,
+    "distanceToCutOnPhone": 0.6932,
     "absGapChange": 0.0287
    },
    {
@@ -386,7 +391,7 @@
     "phoneGap": 2.4601,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.6794,
+    "distanceToCutOnPhone": 0.6949,
     "absGapChange": 0.0229
    },
    {
@@ -395,7 +400,7 @@
     "phoneGap": 2.4084,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.7312,
+    "distanceToCutOnPhone": 0.7466,
     "absGapChange": 0.0663
    },
    {
@@ -404,7 +409,7 @@
     "phoneGap": 3.9188,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 0.7792,
+    "distanceToCutOnPhone": 0.7638,
     "absGapChange": 0.0158
    },
    {
@@ -413,7 +418,7 @@
     "phoneGap": 3.9428,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 0.8032,
+    "distanceToCutOnPhone": 0.7878,
     "absGapChange": 0.0143
    },
    {
@@ -422,7 +427,7 @@
     "phoneGap": 3.9596,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 0.82,
+    "distanceToCutOnPhone": 0.8046,
     "absGapChange": 0.0001
    },
    {
@@ -431,7 +436,7 @@
     "phoneGap": 4.0701,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 0.9305,
+    "distanceToCutOnPhone": 0.9151,
     "absGapChange": 0.0388
    },
    {
@@ -440,8 +445,17 @@
     "phoneGap": 2.2087,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.9309,
+    "distanceToCutOnPhone": 0.9463,
     "absGapChange": 0.0039
+   },
+   {
+    "query": "When is Dana getting married?",
+    "macGap": 4.1017,
+    "phoneGap": 4.11,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.955,
+    "absGapChange": 0.0083
    },
    {
     "query": "What am I bringing to the barbecue?",
@@ -449,7 +463,7 @@
     "phoneGap": 2.1965,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.9431,
+    "distanceToCutOnPhone": 0.9585,
     "absGapChange": 0.0289
    },
    {
@@ -458,8 +472,17 @@
     "phoneGap": 2.1836,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.956,
+    "distanceToCutOnPhone": 0.9714,
     "absGapChange": 0.0724
+   },
+   {
+    "query": "4471",
+    "macGap": 4.1426,
+    "phoneGap": 4.1376,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 0.9826,
+    "absGapChange": 0.005
    },
    {
     "query": "When do I see the dentist?",
@@ -467,17 +490,8 @@
     "phoneGap": 2.1723,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.9673,
+    "distanceToCutOnPhone": 0.9827,
     "absGapChange": 0.007
-   },
-   {
-    "query": "When is Dana getting married?",
-    "macGap": 4.1017,
-    "phoneGap": 4.11,
-    "macPasses": true,
-    "phonePasses": true,
-    "distanceToCutOnPhone": 0.9704,
-    "absGapChange": 0.0083
    },
    {
     "query": "Who is coming to fix my sink?",
@@ -485,7 +499,7 @@
     "phoneGap": 2.1524,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.9872,
+    "distanceToCutOnPhone": 1.0026,
     "absGapChange": 0.0469
    },
    {
@@ -494,17 +508,17 @@
     "phoneGap": 2.1435,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 0.9961,
+    "distanceToCutOnPhone": 1.0115,
     "absGapChange": 0.012
    },
    {
-    "query": "4471",
-    "macGap": 4.1426,
-    "phoneGap": 4.1376,
+    "query": "Where does Anselm live?",
+    "macGap": 4.2416,
+    "phoneGap": 4.1668,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 0.998,
-    "absGapChange": 0.005
+    "distanceToCutOnPhone": 1.0118,
+    "absGapChange": 0.0748
    },
    {
     "query": "How far is Denver from Chicago?",
@@ -512,7 +526,7 @@
     "phoneGap": 2.1268,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.0128,
+    "distanceToCutOnPhone": 1.0282,
     "absGapChange": 0.0126
    },
    {
@@ -521,17 +535,8 @@
     "phoneGap": 2.1249,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.0146,
+    "distanceToCutOnPhone": 1.0301,
     "absGapChange": 0.0054
-   },
-   {
-    "query": "Where does Anselm live?",
-    "macGap": 4.2416,
-    "phoneGap": 4.1668,
-    "macPasses": true,
-    "phonePasses": true,
-    "distanceToCutOnPhone": 1.0272,
-    "absGapChange": 0.0748
    },
    {
     "query": "What did Mr. Henderson say about the sink?",
@@ -539,7 +544,7 @@
     "phoneGap": 4.2142,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 1.0747,
+    "distanceToCutOnPhone": 1.0592,
     "absGapChange": 0.0118
    },
    {
@@ -548,7 +553,7 @@
     "phoneGap": 4.2496,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 1.11,
+    "distanceToCutOnPhone": 1.0946,
     "absGapChange": 0.0136
    },
    {
@@ -557,7 +562,7 @@
     "phoneGap": 2.0204,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.1192,
+    "distanceToCutOnPhone": 1.1346,
     "absGapChange": 0.0369
    },
    {
@@ -566,7 +571,7 @@
     "phoneGap": 4.322,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 1.1824,
+    "distanceToCutOnPhone": 1.167,
     "absGapChange": 0.0308
    },
    {
@@ -575,7 +580,7 @@
     "phoneGap": 1.9468,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.1928,
+    "distanceToCutOnPhone": 1.2082,
     "absGapChange": 0.0501
    },
    {
@@ -584,7 +589,7 @@
     "phoneGap": 1.9436,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.1959,
+    "distanceToCutOnPhone": 1.2113,
     "absGapChange": 0.0376
    },
    {
@@ -593,7 +598,7 @@
     "phoneGap": 1.9385,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.2011,
+    "distanceToCutOnPhone": 1.2165,
     "absGapChange": 0.1112
    },
    {
@@ -602,7 +607,7 @@
     "phoneGap": 1.9294,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.2102,
+    "distanceToCutOnPhone": 1.2256,
     "absGapChange": 0.0183
    },
    {
@@ -611,7 +616,7 @@
     "phoneGap": 1.923,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.2165,
+    "distanceToCutOnPhone": 1.2319,
     "absGapChange": 0.0143
    },
    {
@@ -620,7 +625,7 @@
     "phoneGap": 1.9047,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.2348,
+    "distanceToCutOnPhone": 1.2503,
     "absGapChange": 0.0214
    },
    {
@@ -629,7 +634,7 @@
     "phoneGap": 1.9038,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.2358,
+    "distanceToCutOnPhone": 1.2512,
     "absGapChange": 0.0046
    },
    {
@@ -638,7 +643,7 @@
     "phoneGap": 1.8632,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.2764,
+    "distanceToCutOnPhone": 1.2918,
     "absGapChange": 0.0124
    },
    {
@@ -647,7 +652,7 @@
     "phoneGap": 1.8328,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.3067,
+    "distanceToCutOnPhone": 1.3222,
     "absGapChange": 0.017
    },
    {
@@ -656,7 +661,7 @@
     "phoneGap": 1.8203,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.3193,
+    "distanceToCutOnPhone": 1.3347,
     "absGapChange": 0.0426
    },
    {
@@ -665,7 +670,7 @@
     "phoneGap": 1.8103,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.3293,
+    "distanceToCutOnPhone": 1.3447,
     "absGapChange": 0.0054
    },
    {
@@ -674,7 +679,7 @@
     "phoneGap": 1.7871,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.3525,
+    "distanceToCutOnPhone": 1.3679,
     "absGapChange": 0.0152
    },
    {
@@ -683,7 +688,7 @@
     "phoneGap": 1.7758,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.3638,
+    "distanceToCutOnPhone": 1.3792,
     "absGapChange": 0.0098
    },
    {
@@ -692,7 +697,7 @@
     "phoneGap": 1.7631,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.3765,
+    "distanceToCutOnPhone": 1.3919,
     "absGapChange": 0.0132
    },
    {
@@ -701,7 +706,7 @@
     "phoneGap": 1.7281,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.4114,
+    "distanceToCutOnPhone": 1.4269,
     "absGapChange": 0.0712
    },
    {
@@ -710,8 +715,17 @@
     "phoneGap": 1.7204,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.4192,
+    "distanceToCutOnPhone": 1.4346,
     "absGapChange": 0.0174
+   },
+   {
+    "query": "Biscuit",
+    "macGap": 4.6016,
+    "phoneGap": 4.6142,
+    "macPasses": true,
+    "phonePasses": true,
+    "distanceToCutOnPhone": 1.4592,
+    "absGapChange": 0.0126
    },
    {
     "query": "Good morning!",
@@ -719,7 +733,7 @@
     "phoneGap": 1.6955,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.4441,
+    "distanceToCutOnPhone": 1.4595,
     "absGapChange": 0.0018
    },
    {
@@ -728,44 +742,8 @@
     "phoneGap": 1.6665,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.4731,
+    "distanceToCutOnPhone": 1.4885,
     "absGapChange": 0.0385
-   },
-   {
-    "query": "Biscuit",
-    "macGap": 4.6016,
-    "phoneGap": 4.6142,
-    "macPasses": true,
-    "phonePasses": true,
-    "distanceToCutOnPhone": 1.4746,
-    "absGapChange": 0.0126
-   },
-   {
-    "query": "What did Priyanka say?",
-    "macGap": 1.6138,
-    "phoneGap": 1.6359,
-    "macPasses": false,
-    "phonePasses": false,
-    "distanceToCutOnPhone": 1.5037,
-    "absGapChange": 0.0221
-   },
-   {
-    "query": "What did I do at the lake?",
-    "macGap": 1.6023,
-    "phoneGap": 1.6313,
-    "macPasses": false,
-    "phonePasses": false,
-    "distanceToCutOnPhone": 1.5083,
-    "absGapChange": 0.029
-   },
-   {
-    "query": "Ingrid",
-    "macGap": 1.5997,
-    "phoneGap": 1.6248,
-    "macPasses": false,
-    "phonePasses": false,
-    "distanceToCutOnPhone": 1.5148,
-    "absGapChange": 0.0251
    },
    {
     "query": "Anselm",
@@ -773,7 +751,7 @@
     "phoneGap": 4.6585,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 1.5189,
+    "distanceToCutOnPhone": 1.5035,
     "absGapChange": 0.041
    },
    {
@@ -782,8 +760,35 @@
     "phoneGap": 4.6704,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 1.5308,
+    "distanceToCutOnPhone": 1.5154,
     "absGapChange": 0.0219
+   },
+   {
+    "query": "What did Priyanka say?",
+    "macGap": 1.6138,
+    "phoneGap": 1.6359,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.5191,
+    "absGapChange": 0.0221
+   },
+   {
+    "query": "What did I do at the lake?",
+    "macGap": 1.6023,
+    "phoneGap": 1.6313,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.5237,
+    "absGapChange": 0.029
+   },
+   {
+    "query": "Ingrid",
+    "macGap": 1.5997,
+    "phoneGap": 1.6248,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.5302,
+    "absGapChange": 0.0251
    },
    {
     "query": "I'm stressed",
@@ -791,7 +796,7 @@
     "phoneGap": 1.5887,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.5508,
+    "distanceToCutOnPhone": 1.5663,
     "absGapChange": 0.0161
    },
    {
@@ -800,7 +805,7 @@
     "phoneGap": 1.5474,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.5921,
+    "distanceToCutOnPhone": 1.6076,
     "absGapChange": 0.0877
    },
    {
@@ -809,7 +814,7 @@
     "phoneGap": 1.5358,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.6038,
+    "distanceToCutOnPhone": 1.6192,
     "absGapChange": 0.0338
    },
    {
@@ -818,17 +823,8 @@
     "phoneGap": 1.5315,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.608,
+    "distanceToCutOnPhone": 1.6235,
     "absGapChange": 0.0149
-   },
-   {
-    "query": "What causes thunder?",
-    "macGap": 1.4994,
-    "phoneGap": 1.4916,
-    "macPasses": false,
-    "phonePasses": false,
-    "distanceToCutOnPhone": 1.6479,
-    "absGapChange": 0.0077
    },
    {
     "query": "penicillin",
@@ -836,8 +832,17 @@
     "phoneGap": 4.7964,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 1.6568,
+    "distanceToCutOnPhone": 1.6414,
     "absGapChange": 0.0133
+   },
+   {
+    "query": "What causes thunder?",
+    "macGap": 1.4994,
+    "phoneGap": 1.4916,
+    "macPasses": false,
+    "phonePasses": false,
+    "distanceToCutOnPhone": 1.6634,
+    "absGapChange": 0.0077
    },
    {
     "query": "Hey, how are you?",
@@ -845,7 +850,7 @@
     "phoneGap": 1.4689,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.6707,
+    "distanceToCutOnPhone": 1.6861,
     "absGapChange": 0.0093
    },
    {
@@ -854,7 +859,7 @@
     "phoneGap": 1.4656,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.674,
+    "distanceToCutOnPhone": 1.6894,
     "absGapChange": 0.0227
    },
    {
@@ -863,7 +868,7 @@
     "phoneGap": 1.4622,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.6774,
+    "distanceToCutOnPhone": 1.6928,
     "absGapChange": 0.0174
    },
    {
@@ -872,7 +877,7 @@
     "phoneGap": 1.4444,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.6952,
+    "distanceToCutOnPhone": 1.7106,
     "absGapChange": 0.0054
    },
    {
@@ -881,7 +886,7 @@
     "phoneGap": 1.4246,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.715,
+    "distanceToCutOnPhone": 1.7304,
     "absGapChange": 0.0146
    },
    {
@@ -890,7 +895,7 @@
     "phoneGap": 1.414,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.7256,
+    "distanceToCutOnPhone": 1.741,
     "absGapChange": 0.7241
    },
    {
@@ -899,7 +904,7 @@
     "phoneGap": 1.4027,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.7368,
+    "distanceToCutOnPhone": 1.7523,
     "absGapChange": 0.0103
    },
    {
@@ -908,7 +913,7 @@
     "phoneGap": 1.3931,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.7465,
+    "distanceToCutOnPhone": 1.7619,
     "absGapChange": 0.019
    },
    {
@@ -917,7 +922,7 @@
     "phoneGap": 1.3826,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.757,
+    "distanceToCutOnPhone": 1.7724,
     "absGapChange": 0.0116
    },
    {
@@ -926,7 +931,7 @@
     "phoneGap": 1.3818,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.7578,
+    "distanceToCutOnPhone": 1.7732,
     "absGapChange": 0.0234
    },
    {
@@ -935,7 +940,7 @@
     "phoneGap": 1.3485,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.791,
+    "distanceToCutOnPhone": 1.8065,
     "absGapChange": 0.0141
    },
    {
@@ -944,7 +949,7 @@
     "phoneGap": 1.3394,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.8002,
+    "distanceToCutOnPhone": 1.8156,
     "absGapChange": 0.0376
    },
    {
@@ -953,7 +958,7 @@
     "phoneGap": 4.9781,
     "macPasses": true,
     "phonePasses": true,
-    "distanceToCutOnPhone": 1.8385,
+    "distanceToCutOnPhone": 1.8231,
     "absGapChange": 0.0314
    },
    {
@@ -962,7 +967,7 @@
     "phoneGap": 1.2841,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.8555,
+    "distanceToCutOnPhone": 1.8709,
     "absGapChange": 0.0103
    },
    {
@@ -971,7 +976,7 @@
     "phoneGap": 1.2306,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.909,
+    "distanceToCutOnPhone": 1.9244,
     "absGapChange": 0.0374
    },
    {
@@ -980,7 +985,7 @@
     "phoneGap": 1.2108,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.9288,
+    "distanceToCutOnPhone": 1.9442,
     "absGapChange": 0.0047
    },
    {
@@ -989,7 +994,7 @@
     "phoneGap": 1.2032,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.9364,
+    "distanceToCutOnPhone": 1.9518,
     "absGapChange": 0.0242
    },
    {
@@ -998,7 +1003,7 @@
     "phoneGap": 1.1646,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 1.975,
+    "distanceToCutOnPhone": 1.9904,
     "absGapChange": 0.0684
    },
    {
@@ -1007,7 +1012,7 @@
     "phoneGap": 1.1374,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.0022,
+    "distanceToCutOnPhone": 2.0176,
     "absGapChange": 0.0249
    },
    {
@@ -1016,7 +1021,7 @@
     "phoneGap": 1.1311,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.0085,
+    "distanceToCutOnPhone": 2.0239,
     "absGapChange": 0.0199
    },
    {
@@ -1025,7 +1030,7 @@
     "phoneGap": 1.116,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.0236,
+    "distanceToCutOnPhone": 2.039,
     "absGapChange": 0.013
    },
    {
@@ -1034,7 +1039,7 @@
     "phoneGap": 1.1121,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.0275,
+    "distanceToCutOnPhone": 2.0429,
     "absGapChange": 0.0252
    },
    {
@@ -1043,7 +1048,7 @@
     "phoneGap": 1.1056,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.034,
+    "distanceToCutOnPhone": 2.0494,
     "absGapChange": 0.0764
    },
    {
@@ -1052,7 +1057,7 @@
     "phoneGap": 1.0782,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.0614,
+    "distanceToCutOnPhone": 2.0768,
     "absGapChange": 0.0399
    },
    {
@@ -1061,7 +1066,7 @@
     "phoneGap": 1.0427,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.0969,
+    "distanceToCutOnPhone": 2.1123,
     "absGapChange": 0.0043
    },
    {
@@ -1070,7 +1075,7 @@
     "phoneGap": 1.0258,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.1138,
+    "distanceToCutOnPhone": 2.1292,
     "absGapChange": 0.0027
    },
    {
@@ -1079,7 +1084,7 @@
     "phoneGap": 1.0222,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.1174,
+    "distanceToCutOnPhone": 2.1328,
     "absGapChange": 0.0033
    },
    {
@@ -1088,7 +1093,7 @@
     "phoneGap": 1.0219,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.1177,
+    "distanceToCutOnPhone": 2.1331,
     "absGapChange": 0.3024
    },
    {
@@ -1097,7 +1102,7 @@
     "phoneGap": 1.0122,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.1274,
+    "distanceToCutOnPhone": 2.1428,
     "absGapChange": 0.0079
    },
    {
@@ -1106,7 +1111,7 @@
     "phoneGap": 1.0011,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.1385,
+    "distanceToCutOnPhone": 2.1539,
     "absGapChange": 0.0023
    },
    {
@@ -1115,7 +1120,7 @@
     "phoneGap": 0.9982,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.1414,
+    "distanceToCutOnPhone": 2.1568,
     "absGapChange": 0.0212
    },
    {
@@ -1124,7 +1129,7 @@
     "phoneGap": 0.9763,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.1633,
+    "distanceToCutOnPhone": 2.1787,
     "absGapChange": 0.0106
    },
    {
@@ -1133,7 +1138,7 @@
     "phoneGap": 0.9389,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.2007,
+    "distanceToCutOnPhone": 2.2161,
     "absGapChange": 0.0193
    },
    {
@@ -1142,7 +1147,7 @@
     "phoneGap": 0.9181,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.2215,
+    "distanceToCutOnPhone": 2.2369,
     "absGapChange": 0.0134
    },
    {
@@ -1151,7 +1156,7 @@
     "phoneGap": 0.9169,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.2227,
+    "distanceToCutOnPhone": 2.2381,
     "absGapChange": 0.0173
    },
    {
@@ -1160,7 +1165,7 @@
     "phoneGap": 0.9135,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.2261,
+    "distanceToCutOnPhone": 2.2415,
     "absGapChange": 0.044
    },
    {
@@ -1169,7 +1174,7 @@
     "phoneGap": 0.9091,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.2305,
+    "distanceToCutOnPhone": 2.2459,
     "absGapChange": 0.0774
    },
    {
@@ -1178,7 +1183,7 @@
     "phoneGap": 0.9003,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.2393,
+    "distanceToCutOnPhone": 2.2547,
     "absGapChange": 0.0097
    },
    {
@@ -1187,7 +1192,7 @@
     "phoneGap": 0.8898,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.2497,
+    "distanceToCutOnPhone": 2.2652,
     "absGapChange": 0.4427
    },
    {
@@ -1196,7 +1201,7 @@
     "phoneGap": 0.8871,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.2525,
+    "distanceToCutOnPhone": 2.2679,
     "absGapChange": 0.0061
    },
    {
@@ -1205,7 +1210,7 @@
     "phoneGap": 0.8819,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.2577,
+    "distanceToCutOnPhone": 2.2731,
     "absGapChange": 0.0099
    },
    {
@@ -1214,7 +1219,7 @@
     "phoneGap": 0.8798,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.2597,
+    "distanceToCutOnPhone": 2.2751,
     "absGapChange": 0.0282
    },
    {
@@ -1223,7 +1228,7 @@
     "phoneGap": 0.8658,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.2737,
+    "distanceToCutOnPhone": 2.2892,
     "absGapChange": 0.005
    },
    {
@@ -1232,7 +1237,7 @@
     "phoneGap": 0.8528,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.2868,
+    "distanceToCutOnPhone": 2.3022,
     "absGapChange": 0.0069
    },
    {
@@ -1241,7 +1246,7 @@
     "phoneGap": 0.8111,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.3285,
+    "distanceToCutOnPhone": 2.3439,
     "absGapChange": 0.0375
    },
    {
@@ -1250,7 +1255,7 @@
     "phoneGap": 0.786,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.3536,
+    "distanceToCutOnPhone": 2.369,
     "absGapChange": 0.0063
    },
    {
@@ -1259,7 +1264,7 @@
     "phoneGap": 0.7705,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.3691,
+    "distanceToCutOnPhone": 2.3845,
     "absGapChange": 0.0228
    },
    {
@@ -1268,7 +1273,7 @@
     "phoneGap": 0.7692,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.3704,
+    "distanceToCutOnPhone": 2.3858,
     "absGapChange": 0.0119
    },
    {
@@ -1277,7 +1282,7 @@
     "phoneGap": 0.7643,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.3752,
+    "distanceToCutOnPhone": 2.3907,
     "absGapChange": 0.0277
    },
    {
@@ -1286,7 +1291,7 @@
     "phoneGap": 0.7635,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.3761,
+    "distanceToCutOnPhone": 2.3915,
     "absGapChange": 0.0175
    },
    {
@@ -1295,7 +1300,7 @@
     "phoneGap": 0.76,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.3796,
+    "distanceToCutOnPhone": 2.395,
     "absGapChange": 0.0098
    },
    {
@@ -1304,7 +1309,7 @@
     "phoneGap": 0.7142,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.4253,
+    "distanceToCutOnPhone": 2.4407,
     "absGapChange": 1.2644
    },
    {
@@ -1313,7 +1318,7 @@
     "phoneGap": 0.7105,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.4291,
+    "distanceToCutOnPhone": 2.4445,
     "absGapChange": 0.7387
    },
    {
@@ -1322,7 +1327,7 @@
     "phoneGap": 0.7057,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.4338,
+    "distanceToCutOnPhone": 2.4493,
     "absGapChange": 0.0182
    },
    {
@@ -1331,7 +1336,7 @@
     "phoneGap": 0.699,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.4405,
+    "distanceToCutOnPhone": 2.4559,
     "absGapChange": 0.0227
    },
    {
@@ -1340,7 +1345,7 @@
     "phoneGap": 0.6908,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.4487,
+    "distanceToCutOnPhone": 2.4641,
     "absGapChange": 0.0048
    },
    {
@@ -1349,7 +1354,7 @@
     "phoneGap": 0.6745,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.4651,
+    "distanceToCutOnPhone": 2.4805,
     "absGapChange": 0.0447
    },
    {
@@ -1358,7 +1363,7 @@
     "phoneGap": 0.6569,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.4827,
+    "distanceToCutOnPhone": 2.4981,
     "absGapChange": 0.0172
    },
    {
@@ -1367,7 +1372,7 @@
     "phoneGap": 0.6556,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.484,
+    "distanceToCutOnPhone": 2.4994,
     "absGapChange": 0.0083
    },
    {
@@ -1376,7 +1381,7 @@
     "phoneGap": 0.6337,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.5059,
+    "distanceToCutOnPhone": 2.5213,
     "absGapChange": 0.5813
    },
    {
@@ -1385,7 +1390,7 @@
     "phoneGap": 0.6272,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.5123,
+    "distanceToCutOnPhone": 2.5278,
     "absGapChange": 0.0698
    },
    {
@@ -1394,7 +1399,7 @@
     "phoneGap": 0.5987,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.5409,
+    "distanceToCutOnPhone": 2.5563,
     "absGapChange": 0.0271
    },
    {
@@ -1403,7 +1408,7 @@
     "phoneGap": 0.5059,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.6336,
+    "distanceToCutOnPhone": 2.6491,
     "absGapChange": 0.0389
    },
    {
@@ -1412,7 +1417,7 @@
     "phoneGap": 0.5016,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.6379,
+    "distanceToCutOnPhone": 2.6533,
     "absGapChange": 0.0365
    },
    {
@@ -1421,7 +1426,7 @@
     "phoneGap": 0.4988,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.6408,
+    "distanceToCutOnPhone": 2.6562,
     "absGapChange": 0.011
    },
    {
@@ -1430,7 +1435,7 @@
     "phoneGap": 0.4928,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.6468,
+    "distanceToCutOnPhone": 2.6622,
     "absGapChange": 0.0069
    },
    {
@@ -1439,7 +1444,7 @@
     "phoneGap": 0.4822,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.6573,
+    "distanceToCutOnPhone": 2.6727,
     "absGapChange": 0.0439
    },
    {
@@ -1448,7 +1453,7 @@
     "phoneGap": 0.4772,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.6623,
+    "distanceToCutOnPhone": 2.6778,
     "absGapChange": 0.034
    },
    {
@@ -1457,7 +1462,7 @@
     "phoneGap": 0.473,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.6665,
+    "distanceToCutOnPhone": 2.682,
     "absGapChange": 0.0255
    },
    {
@@ -1466,7 +1471,7 @@
     "phoneGap": 0.3633,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.7763,
+    "distanceToCutOnPhone": 2.7917,
     "absGapChange": 0.0359
    },
    {
@@ -1475,7 +1480,7 @@
     "phoneGap": 0.2838,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.8558,
+    "distanceToCutOnPhone": 2.8712,
     "absGapChange": 0.0232
    },
    {
@@ -1484,7 +1489,7 @@
     "phoneGap": 0.2761,
     "macPasses": false,
     "phonePasses": false,
-    "distanceToCutOnPhone": 2.8635,
+    "distanceToCutOnPhone": 2.8789,
     "absGapChange": 0.0162
    }
   ],
@@ -1495,22 +1500,155 @@
     "0.00010": {
      "flips": 0,
      "decisions": 3040,
-     "isMeasuredMacVsPhoneMagnitude": false
+     "byKindAndDirection": {
+      "positive accepted": 0,
+      "positive lost": 0,
+      "unrelated accepted": 0,
+      "unrelated lost": 0,
+      "relabelled accepted": 0,
+      "relabelled lost": 0
+     },
+     "isMeasuredMacVsPhoneMagnitude": false,
+     "records": []
     },
     "0.00030": {
      "flips": 0,
      "decisions": 3040,
-     "isMeasuredMacVsPhoneMagnitude": false
+     "byKindAndDirection": {
+      "positive accepted": 0,
+      "positive lost": 0,
+      "unrelated accepted": 0,
+      "unrelated lost": 0,
+      "relabelled accepted": 0,
+      "relabelled lost": 0
+     },
+     "isMeasuredMacVsPhoneMagnitude": false,
+     "records": []
     },
     "0.00076": {
      "flips": 0,
      "decisions": 3040,
-     "isMeasuredMacVsPhoneMagnitude": true
+     "byKindAndDirection": {
+      "positive accepted": 0,
+      "positive lost": 0,
+      "unrelated accepted": 0,
+      "unrelated lost": 0,
+      "relabelled accepted": 0,
+      "relabelled lost": 0
+     },
+     "isMeasuredMacVsPhoneMagnitude": true,
+     "records": []
     },
     "0.00300": {
-     "flips": 9,
+     "flips": 12,
      "decisions": 3040,
-     "isMeasuredMacVsPhoneMagnitude": false
+     "byKindAndDirection": {
+      "positive accepted": 0,
+      "positive lost": 12,
+      "unrelated accepted": 0,
+      "unrelated lost": 0,
+      "relabelled accepted": 0,
+      "relabelled lost": 0
+     },
+     "isMeasuredMacVsPhoneMagnitude": false,
+     "records": [
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Who is my heart doctor?",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2022,
+       "gapAfter": 3.1447
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Subaru Outback",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2619,
+       "gapAfter": 3.1376
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Who is my heart doctor?",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2022,
+       "gapAfter": 3.1337
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Who is my heart doctor?",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2022,
+       "gapAfter": 3.1086
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Who is my heart doctor?",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2022,
+       "gapAfter": 3.1423
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Who is my heart doctor?",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2022,
+       "gapAfter": 3.1468
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Who is my heart doctor?",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2022,
+       "gapAfter": 3.1387
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Who is my heart doctor?",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2022,
+       "gapAfter": 3.148
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Who is my heart doctor?",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2022,
+       "gapAfter": 3.0963
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Who is my heart doctor?",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2022,
+       "gapAfter": 3.0771
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Subaru Outback",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2619,
+       "gapAfter": 3.1071
+      },
+      {
+       "where": "calibration rows, sigma 0.00300",
+       "query": "Who is my heart doctor?",
+       "kind": "positive",
+       "direction": "lost",
+       "gapBefore": 3.2022,
+       "gapAfter": 3.0239
+      }
+     ]
     }
    }
   },
@@ -1518,47 +1656,163 @@
    "household 400": {
     "flips": 0,
     "decisions": 760,
-    "trials": 5
+    "trials": 5,
+    "byKindAndDirection": {
+     "positive accepted": 0,
+     "positive lost": 0,
+     "unrelated accepted": 0,
+     "unrelated lost": 0,
+     "relabelled accepted": 0,
+     "relabelled lost": 0
+    },
+    "records": []
    },
    "household 4000": {
     "flips": 0,
     "decisions": 760,
-    "trials": 5
+    "trials": 5,
+    "byKindAndDirection": {
+     "positive accepted": 0,
+     "positive lost": 0,
+     "unrelated accepted": 0,
+     "unrelated lost": 0,
+     "relabelled accepted": 0,
+     "relabelled lost": 0
+    },
+    "records": []
    },
    "household 40000": {
     "flips": 0,
     "decisions": 760,
-    "trials": 5
+    "trials": 5,
+    "byKindAndDirection": {
+     "positive accepted": 0,
+     "positive lost": 0,
+     "unrelated accepted": 0,
+     "unrelated lost": 0,
+     "relabelled accepted": 0,
+     "relabelled lost": 0
+    },
+    "records": []
    },
    "topics 400": {
     "flips": 0,
     "decisions": 760,
-    "trials": 5
+    "trials": 5,
+    "byKindAndDirection": {
+     "positive accepted": 0,
+     "positive lost": 0,
+     "unrelated accepted": 0,
+     "unrelated lost": 0,
+     "relabelled accepted": 0,
+     "relabelled lost": 0
+    },
+    "records": []
    },
    "topics 4000": {
-    "flips": 2,
+    "flips": 1,
     "decisions": 760,
-    "trials": 5
+    "trials": 5,
+    "byKindAndDirection": {
+     "positive accepted": 0,
+     "positive lost": 0,
+     "unrelated accepted": 1,
+     "unrelated lost": 0,
+     "relabelled accepted": 0,
+     "relabelled lost": 0
+    },
+    "records": [
+     {
+      "where": "topics 4000",
+      "query": "How do bees make honey?",
+      "kind": "unrelated",
+      "direction": "accepted",
+      "gapBefore": 3.1288,
+      "gapAfter": 3.1729
+     }
+    ]
    },
    "topics 40000": {
     "flips": 0,
     "decisions": 760,
-    "trials": 5
+    "trials": 5,
+    "byKindAndDirection": {
+     "positive accepted": 0,
+     "positive lost": 0,
+     "unrelated accepted": 0,
+     "unrelated lost": 0,
+     "relabelled accepted": 0,
+     "relabelled lost": 0
+    },
+    "records": []
    },
    "mixed 400": {
     "flips": 0,
     "decisions": 760,
-    "trials": 5
+    "trials": 5,
+    "byKindAndDirection": {
+     "positive accepted": 0,
+     "positive lost": 0,
+     "unrelated accepted": 0,
+     "unrelated lost": 0,
+     "relabelled accepted": 0,
+     "relabelled lost": 0
+    },
+    "records": []
    },
    "mixed 4000": {
-    "flips": 3,
-    "decisions": 760,
-    "trials": 5
-   },
-   "mixed 40000": {
     "flips": 1,
     "decisions": 760,
-    "trials": 5
+    "trials": 5,
+    "byKindAndDirection": {
+     "positive accepted": 0,
+     "positive lost": 0,
+     "unrelated accepted": 0,
+     "unrelated lost": 0,
+     "relabelled accepted": 1,
+     "relabelled lost": 0
+    },
+    "records": [
+     {
+      "where": "mixed 4000",
+      "query": "I'm bored.",
+      "kind": "relabelled",
+      "direction": "accepted",
+      "gapBefore": 3.1327,
+      "gapAfter": 3.159
+     }
+    ]
+   },
+   "mixed 40000": {
+    "flips": 2,
+    "decisions": 760,
+    "trials": 5,
+    "byKindAndDirection": {
+     "positive accepted": 2,
+     "positive lost": 0,
+     "unrelated accepted": 0,
+     "unrelated lost": 0,
+     "relabelled accepted": 0,
+     "relabelled lost": 0
+    },
+    "records": [
+     {
+      "where": "mixed 40000",
+      "query": "What do I call my beagle?",
+      "kind": "positive",
+      "direction": "accepted",
+      "gapBefore": 3.1504,
+      "gapAfter": 3.1715
+     },
+     {
+      "where": "mixed 40000",
+      "query": "What do I call my beagle?",
+      "kind": "positive",
+      "direction": "accepted",
+      "gapBefore": 3.1504,
+      "gapAfter": 3.167
+     }
+    ]
    }
   },
   "phoneRunToRun": {
@@ -1569,5 +1823,6 @@
    "decisions": 152,
    "firstRunVsCommittedMaxNorm": 6.012130737469201e-06
   }
- }
+ },
+ "evidenceStatement": "0 of 59 unrelated queries accepted at the committed vectors in all 10 configurations. Under the measured Mac-to-phone noise (5 trials per configuration, 600 decisions each): 0 unrelated accepted, 4 positives lost, 6 gained; the cut sits above the highest unrelated gap seen under that noise. With the filler alone perturbed (an independent draw): 1 unrelated accepted of 6840 decisions."
 }
