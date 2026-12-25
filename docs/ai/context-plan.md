@@ -569,9 +569,9 @@ proves recall and the mood tag at the loaded size.
 
 - **Automatic recall:** on / off (default on).
 - **Longest wait for memory** (item 11): the longest the user accepts the model reading memory before it can reply. Default
-  *auto*: the model's baseline first-word delay recorded by C01 in the calibration file (for another GGUF, the running
-  median of its own first-word delay on turns that carried no recall block and no topic rule, so the wait does not feed on
-  itself; for the remote path the same median per endpoint; until one exists only the free cells bound), replaced by the value Q01
+  *auto*: until C01 merges, the median first-word delay of the model's own normal turns (turns that carried no recall block and no
+  topic rule, so the wait does not feed on itself; per endpoint on the remote path), and only the free cells bound a block until one
+  exists; C01 adds the model's baseline first-word delay from its calibration file (gaps row T03.2); Q01 later replaces it by the value it
   derives (4.14). The user's value wins. The setting is read by recall (4.10), the memory tool (4.11) and the topic rules
   (4.13).
 - **Rules** (item 13): the list of rules, 4.13.
@@ -723,7 +723,7 @@ user's words and adds the relevant hits itself. No decision by the model and no 
 - **Where the statistic does not exist, only the term-kind rule decides.** Fewer than two candidate rows; `σ` = 0 (every row
   scores alike); fewer than two rows above the mean (no drop to find). At `N` = 2 there is only one row above the mean, so the
   statistic never exists there. The first rows of the calibration timeline: `N` = 2: 2 positives present, 0 accepted, largest gap undefined; `N` = 3: 5 positives present, 1 accepted, largest gap 1.168; `N` = 5: 7 positives present, 3 accepted, largest gap 1.85; `N` = 24: 22 positives present, 12 accepted, largest gap 3.537; 0 unrelated accepted at each (`maxGap`
-  is undefined where the statistic does not exist).
+  and the highest unrelated gap are `null` in the JSON where the statistic does not exist).
 - **How it was measured.** The calibration set is committed: 92 saved turns, 61 positive queries (exact names and numbers
   asked alone, a name inside a question, the same in a long turn, paraphrases) and **59 unrelated queries**. The original set
   had 69; ten of them ("Do you ever get lonely?", "Good evening", "Good night", "I'm so happy today", "I'm nervous about
@@ -781,12 +781,19 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   | Strict original labels (91 unrelated): accepted at the shipped cut | 2/91 | 4/91 |
   | Strict labels: at the refit cut (3.7399 / 3.878) positives and unrelated accepted | 28 and 1 | 30 and 1 |
 
-  The held-out leakage is plain: on unseen splits about 4 to 5 in a hundred unrelated queries are accepted with the shipped cut. Phone against Mac, at
-  the 92 calibration rows over 152 queries (`phoneVsMacDrift`): the smallest cosine between the Mac's and
-  the phone's vector of the same text is 0.99983 for rows and 0.99977 for queries; the gap differs by 0.0493 on average
-  and by at most **1.2644** (the cut's half margin is 0.0108, the ratio 0.0085); **0 decisions flip** at the cut. The
-  drift is larger than the half margin, so a cut fitted on the Mac's vectors would not be safe on the phone; the cut holds
-  because it is fitted on the phone's vectors, and the same must be done again for another phone's embedder build. **Rejected,**
+  The held-out leakage is plain: on unseen splits about 4 to 5 in a hundred unrelated queries are accepted with the shipped cut. **Phone against Mac** (`phoneVsMacDrift`, 152 queries at the 92 calibration rows). The vectors: the smallest cosine between the Mac's and the phone's
+  vector of the same text is 0.99977 (mean 0.99989); the difference has norm at most 0.0215 (mean 0.0149) and an rms of
+  0.00076 per component (for unit vectors the norm is `√(2(1−cos))`, and the rms is that over `√384`). The decisions: **no
+  decision differs between the Mac's vectors and the phone's** (0 of 152 flip), and the nearest query to the cut on the phone's vectors is
+  **0.0626** from it ("Who is my heart doctor?", gap 3.2201 on the Mac and 3.2022 on the phone, both accepted); the
+  full table of queries by distance to the cut is in `calibration.json`. Perturbing the phone's vectors with random noise of a
+  given per-component spread (20 trials, seed 20261225, 3040 decisions each): 0 of 3,040 decisions flip at 0.0001, 0 at 0.0003 and 0 at
+  0.00076 (the measured Mac-against-phone rms), and 9 flip at 0.003. At the padded sizes, with the filler perturbed by the measured
+  difference (5 trials, 760 decisions per size): topics 4000 2, mixed 4000 3, mixed 40000 1 flip, and 0 at the other six sizes. Two phone dumps of the same texts are
+  bit-identical (largest vector difference 0.0, 0 of 152 decisions flip). So the cut is fitted on the phone's vectors, and it
+  holds there with a measured distance of 0.0626 from the nearest calibration query, at the measured vector difference; a few
+  decisions at the padded sizes can flip under a difference of that size, and a different embedder build needs the fit again.
+  **Rejected,**
   with the numbers (the best-minus-second family at its own cut for zero unrelated everywhere; the padded positives for
   household, topics and mixed at N = 400 / 4,000 / 40,000):
 
@@ -811,13 +818,15 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   so the strict-label figures sit beside the relabelled ones. Zero unrelated accepted holds against these two filler
   families; a real timeline can differ, and T05's seeded run re-measures it. The positive-side margin is small (0.027
   spreads), so the cut separates the committed set and is not a guarantee for an unseen utterance.
-- **Cost** (on the Mac): per query the unsorted scan of all stored vectors with the hub correction, the spread and the sort of the
-  rows above the mean, as coded, 0.021 ms at 92 rows, 0.025 at 400, 0.098 at 4,000 and 2.022 at 40,000 (`J_shippedRule`, `perQueryMs`). A write adds one vector to `Σ` and a
-  delete subtracts it, in the row's transaction (cost of the order of the vector's dimension; the `F_cost` write and delete
-  figures, 0.044 ms at 4,000 rows and 1.529 ms at 40,000, measure a per-row design the code does not use; the
-  phone's write cost is measured in `t03.sh`). Rebuilding `Σ` from the stored vectors is 0.51 ms at 4,000 rows and
-  5.57 ms at 40,000 (reading the vectors from SQLite 3.2 ms and 35.1 ms); Erase memory drops it, and an embedder
-  change rebuilds it with the re-embedding the plan already has (4.9).
+- **Cost.** *NumPy on the Mac* (the measuring script): per query the unsorted scan of all stored vectors with the hub correction,
+  the spread and the sort of the rows above the mean, 0.021 ms at 92 rows, 0.025 at 400, 0.098 at 4,000 and 2.022 at 40,000 (`perQueryMsNumpyOnMac`); rebuilding the
+  sum from the stored vectors 0.51 ms at 4,000 rows and 5.57 ms at 40,000. *Swift as written, Debug build in the iOS Simulator on the Mac*
+  (`docs/ai/evidence/T03/hub-cost-sim.json`, harness `hub_cost`; a simulator figure, not the phone's), at 92 / 400 / 4,000 / 40,000 rows: one
+  recall scan with the hub and the gap decision, including reading every stored vector from SQLite, 0.704 / 1.370 / 8.517 / 79.7 ms; a write
+  (the vector added to `Σ` in the row's transaction) 0.151 / 0.179 / 0.145 / 0.171 ms; a delete 0.273 / 0.143 / 0.278 / 0.133 ms; a rebuild of `Σ` from the
+  vectors 3.701 / 15.2 / 145.2 / 1491.5 ms. The phone's figures are recorded by `t03.sh` (`hub_cost`) in
+  `docs/ai/evidence/T03/hub-cost-phone.json`. Erase memory drops `Σ`, and an embedder change rebuilds it with the re-embedding the plan
+  already has (4.9).
 - **When recall is skipped.** The code skips recall for the turn, recording the reason, when there is no calibration, when the
   calibration is for another embedding model than the loaded one, or when the embedding model is not loaded; the turn does not
   wait, the model loads in the next break, and no new mechanism is added.
