@@ -1260,7 +1260,7 @@ rebuilt: the request is cut to the window per request by the fitter, and the ste
 - **On-device validation:** `validation/c02.sh <model>` (serial-audio, one model per invocation, in two parts, `<model>` and `<model>+spoken`, each under the limit `scripts/c02-model.py --times` derives from C01's measured rates,
   windows filled at a small user-override size where the criterion is not about size), invoked three times: on Qwen3.5,
   on the plain-KV catalog model and on the thinking-mode catalog model. `validation/c02-full.sh <model>` (serial-audio, one model per invocation, in two parts that run one after the other, `+fill` and `+step`: seeding the
-  automatic 36,864 window up to the trigger reads about 28,000 tokens, 233 s at the measured 120 tok/s, the build reads `B`, 14,000 to 17,000 tokens
+  automatic 36,864 window up to the trigger reads about 21,000 tokens (the depth at the trigger, from the arithmetic of 4.4), about 175 s at the measured 120 tok/s (`scripts/c02-model.py`, from `scripts/c01-times.json`), the build reads `B`, 14,000 to 17,000 tokens
   at the measured speed of a build, about 130 s, plus the swap and the timed turns; each part is under the limit `scripts/c02-model.py --times` derives) runs **one full-size step on the device**: the window is
   seeded at the automatic size, the trigger is reached, the build is made and swapped; it records `B`, `k`, the build
   time, the footprint with the build in place, and the first-word delay before, during and after the step.
