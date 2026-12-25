@@ -133,6 +133,10 @@ private struct ContextSizeControls: View {
             }
             Text("A longer context remembers more of the conversation and uses more memory. The model reloads when you change it.")
                 .font(.footnote).foregroundStyle(.secondary)
+            Text(model.budgetLine)
+                .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                .accessibilityIdentifier("brain.budget")
+                .task(id: model.tick) { await model.refreshBudget() }
         }
     }
 

@@ -143,6 +143,7 @@ final class VoicePipeline: ObservableObject {
     init() {
         setupCallbacks()
         setupIdleWork()
+        llmManager.local.onTokensCounted = { [weak self] fresh, tokenizer in self?.keepCounts(fresh, tokenizer: tokenizer) }
         toolRegistry.register(lookTool)
         lookTool.enabledProvider = { [weak self] in self?.lookAvailable() ?? false }
         if !Harness.isTestHost {
@@ -391,6 +392,7 @@ final class VoicePipeline: ObservableObject {
 
     private func clearLiveWindow() {
         conversationHistory.removeAll()
+        remoteLedger.forget()
         removeWorkDirectory(); conversationID = UUID()
         llmManager.local.cancelWarm()
         continuousFrames.reset()
@@ -406,12 +408,87 @@ final class VoicePipeline: ObservableObject {
     /// Unit tests: put the published state in a given phase without running a turn.
     func testSetState(_ s: PipelineState) { state = s }
 
+    /// Counts the newest message's text once with the loaded tokenizer, so the window never tokenises it again (context plan 4.1):
+    /// the live message keeps the count of the text the prompt carries, and the saved row (`rowText`, one utterance) gets its own in
+    /// `meta.tokens` (the same number when the row is the whole message). With no model loaded the counts come from the server's
+    /// usage instead (`countFromUsage`), or from the provider when the message is first needed.
+    private func countTokens(rowText: String, seq: Int64?) {
+        guard let counter = tokenCounter(), !conversationHistory.isEmpty else { return }
+        let i = conversationHistory.count - 1
+        let text = conversationHistory[i].rawText ?? conversationHistory[i].text
+        let n = counter.count(text)
+        conversationHistory[i].tokens = n
+        conversationHistory[i].tokenizer = counter.tokenizer
+        if let seq { timeline?.recordTokens(seq: seq, tokens: rowText == text ? n : counter.count(rowText), tokenizer: counter.tokenizer) }
+    }
+
+    /// The loaded model's tokenizer as a counter, nil with no model loaded.
+    private func tokenCounter() -> (count: (String) -> Int, tokenizer: String)? {
+        #if DEBUG
+        if let c = debugTokenCounter { return c }
+        #endif
+        guard let ctx = llmManager.local.context, let tokenizer = llmManager.local.tokenizerID else { return nil }
+        return ({ ctx.tokenCountNow($0) }, tokenizer)
+    }
+    #if DEBUG
+    /// Unit tests: a tokenizer for the rows, with no model loaded.
+    var debugTokenCounter: (count: (String) -> Int, tokenizer: String)?
+    #endif
+
+    /// A reply row saved when the reply was cut short gets its count like every other row.
+    private func countRow(_ row: TimelineTurn?, text: String) {
+        guard let row, let counter = tokenCounter() else { return }
+        timeline?.recordTokens(seq: row.seq, tokens: counter.count(text), tokenizer: counter.tokenizer)
+    }
+
+    /// The previous remote turns' usage, to take a user message's count from the difference of two turns' `prompt_tokens`.
+    private var remoteLedger = RemoteCountLedger()
+    /// The newest saved user utterance, to know whether a live message is that one row or several merged.
+    private var lastUserRow: (seq: Int64, text: String)?
+
+    /// A remote reply with no local tokenizer loaded: counts from the server's reported usage (`RemoteCountLedger`), stored on the
+    /// live messages and in the rows as `remote:<model>`.
+    private func countFromUsage(replySeq: Int64?) {
+        let last = conversationHistory.count - 1
+        guard llmManager.local.context == nil, activeRoute == "remote", last >= 1, conversationHistory[last].role == .assistant,
+              conversationHistory[last - 1].role == .user, let usage = llmManager.remoteIfBuilt?.lastStats.usage else {
+            remoteLedger.forget()
+            return
+        }
+        let stats = llmManager.remoteIfBuilt?.lastStats ?? RemoteTurnStats()
+        let tokenizer = "remote:" + SettingsStore.shared.llm.remote.modelName
+        let counted = remoteLedger.note(usage, thinks: stats.reasoningDeltas > 0 || llmManager.local.thinking == .on)
+        if let r = counted.reply {
+            conversationHistory[last].tokens = r; conversationHistory[last].tokenizer = tokenizer
+            if let replySeq { timeline?.recordTokens(seq: replySeq, tokens: r, tokenizer: tokenizer) }
+        }
+        if let u = counted.user {
+            conversationHistory[last - 1].tokens = u; conversationHistory[last - 1].tokenizer = tokenizer
+            if let row = lastUserRow, conversationHistory[last - 1].seq == row.seq, conversationHistory[last - 1].text == row.text {
+                timeline?.recordTokens(seq: row.seq, tokens: u, tokenizer: tokenizer)
+            }
+        }
+    }
+
+    /// The provider counted messages itself (another model's tokenizer, a message that had no count): keep the counts on the
+    /// live messages so the next turn does not count them again.
+    private func keepCounts(_ fresh: [(id: UUID, tokens: Int, content: String)], tokenizer: String) {
+        for f in fresh {
+            // Only a count of the very text the history message sends (a collapsed picture turn has different text).
+            guard let i = conversationHistory.firstIndex(where: { $0.id == f.id }), conversationHistory[i].promptText == f.content else { continue }
+            conversationHistory[i].tokens = f.tokens
+            conversationHistory[i].tokenizer = tokenizer
+        }
+    }
+
     /// Harness `seed_history`: replaces the live window with `messages`, saved like live turns after a reset marker.
     func debugSeedHistory(_ messages: [(ConversationMessage.Role, String)]) {
         resetChat()
-        conversationHistory = messages.map { role, text in
+        conversationHistory = []
+        for (role, text) in messages {
             let row = role == .user ? timeline?.recordUser(text) : timeline?.recordAssistant(text, raw: nil, meta: TurnMeta())
-            return ConversationMessage(id: row?.id ?? UUID(), role: role, text: text, timestamp: row?.ts ?? Date(), seq: row?.seq)
+            conversationHistory.append(ConversationMessage(id: row?.id ?? UUID(), role: role, text: text, timestamp: row?.ts ?? Date(), seq: row?.seq))
+            countTokens(rowText: text, seq: row?.seq)
         }
     }
 
@@ -457,9 +534,11 @@ final class VoicePipeline: ObservableObject {
     /// Cancels everything a turn owns (LLM, TTS, queue). Does not touch the tracker.
     private func cancelTurnWork() {
         toolLoop.cancel()
+        remoteLedger.forget()
         // A reply cut while it was being generated is saved with what it had so far (it does not join the live window).
         if !currentResponse.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            timeline?.recordAssistant(currentResponse, raw: rawResponse.isEmpty ? nil : rawResponse, meta: replyMeta(interrupted: true))
+            let row = timeline?.recordAssistant(currentResponse, raw: rawResponse.isEmpty ? nil : rawResponse, meta: replyMeta(interrupted: true))
+            countRow(row, text: rawResponse.isEmpty ? currentResponse : rawResponse)
         }
         speech.stop()
         llmManager.cancel()
@@ -845,6 +924,8 @@ final class VoicePipeline: ObservableObject {
         // A roll step in flight is cancelled: the turn does not wait for it.
         if llmManager.local.warming { llmManager.local.cancelWarm() }
         conversationHistory.appendUserMessage(text, images: pendingImages + frames, frameCount: frames.count, row: row)
+        countTokens(rowText: text, seq: row?.seq)
+        if let row { lastUserRow = (row.seq, text) }
         pendingImages = []
         conversationHistory.releaseOlderImagePixels()
         currentTranscript = text
@@ -1043,6 +1124,8 @@ final class VoicePipeline: ObservableObject {
                 let assistantMessage = ConversationMessage(id: row?.id ?? UUID(), role: .assistant, text: currentResponse, rawText: raw,
                                                            timestamp: row?.ts ?? Date(), seq: row?.seq)
                 conversationHistory.append(assistantMessage)
+                countTokens(rowText: raw ?? currentResponse, seq: row?.seq)
+                countFromUsage(replySeq: row?.seq)
                 trimHistory()
             }
             // Clear so the partial response bubble disappears

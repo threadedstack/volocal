@@ -134,6 +134,25 @@ final class BrainSettingsModel: ObservableObject {
         tick &+= 1
     }
 
+    /// The live budget of the path that answers (context plan 4.1), shown as one read-only line under the context size.
+    @Published private(set) var budget: BudgetReport?
+    private var budgetSeq = 0
+
+    func refreshBudget() async {
+        guard let llm else { return }
+        budgetSeq += 1
+        let seq = budgetSeq
+        let report = await llm.budgetReport(settings: settings)
+        if seq == budgetSeq { budget = report }
+    }
+
+    /// The line itself: `n`, the terms, and `h` of `H`; says where the window came from when it is not the local one.
+    var budgetLine: String {
+        guard let b = budget else { return "Budget: not measured yet" }
+        let source = b.path == "remote" ? " (remote window: \(b.source.rawValue))" : ""
+        return "Budget: " + b.budget.line + source + (b.measured ? "" : ", estimated until the model is loaded")
+    }
+
     private func say(_ s: String?, error: Bool = false) {
         message = s
         messageIsError = error
@@ -551,7 +570,7 @@ final class BrainSettingsModel: ObservableObject {
                                                          "free": ModelFileStore.freeForImportantUsage()],
         ]
         o["fit"] = a.map { ["verdict": $0.fit.rawValue, "needMB": $0.needMB, "headroomMB": $0.headroomMB] as [String: Any] } ?? NSNull()
-        o["nCtxAuto"] = autoNCtx; o["nCtxUser"] = userNCtx; o["nCtxTrained"] = trainedNCtx
+        o["budgetLine"] = budgetLine; o["nCtxAuto"] = autoNCtx; o["nCtxUser"] = userNCtx; o["nCtxTrained"] = trainedNCtx
         o["nCtxWarning"] = contextWarning(userNCtx) ?? NSNull()
         o["models"] = store.records.map { r -> [String: Any] in
             let f = fit(r)

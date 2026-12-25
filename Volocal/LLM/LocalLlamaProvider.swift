@@ -378,6 +378,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         if loadedPath != path { autoTemplate = true }   // a user-chosen preset belongs to the previous model
         ggufMeta = meta
         loadedPath = path
+        lastBudgetCapture = nil
         if autoTemplate { await selectGGUFTemplate() }
         applyUserTemplate()
         liveContextsAtLastCreate = LlamaContext.liveContexts
@@ -463,6 +464,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         ggufMeta = nil
         templateSelection = nil
         loadedPath = nil
+        lastBudgetCapture = nil
     }
 
     /// `llama_model_size` of the loaded model in bytes (0 when none is loaded).
@@ -542,10 +544,87 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
     }
 
+    /// Names the tokenizer that counted a message (`ChatMessage.tokenizer`): the loaded model file.
+    var tokenizerID: String? { loadedPath.map { ($0 as NSString).lastPathComponent } }
+
     /// n_ctx actually loaded; with no model loaded, the size the active model will get (its user value or the automatic one).
     var contextTokens: Int {
         if let c = llamaContext { return c.contextSize }
         return contextParams.nCtx > 0 ? contextParams.nCtx : ModelFit.plannedContext(forModelID: SettingsStore.shared.activeModelID)
+    }
+
+    // MARK: - The budget (context plan 4.1)
+
+    /// The parts of the last prompt, kept so the budget can be measured on demand (Settings, harness) without counting anything
+    /// on the turn path.
+    struct BudgetCapture {
+        var systemText: String
+        var toolSpecs: [ToolSpec]
+        /// Tokens of the kept messages' text, of their images, and the texts of their rendered tool calls.
+        var messageTokens: Int
+        var imageTokens: Int
+        var extraTexts: [String]
+        /// Tokens of the newest user message.
+        var incoming: Int
+        /// The final prompt text (with the mood prefill), set once rendered.
+        var prompt = ""
+        /// Tokens of `prompt`, counted the first time a snapshot needs them.
+        var promptTokens: Int?
+    }
+    private(set) var lastBudgetCapture: BudgetCapture?
+    /// Called with the counts the provider had to make itself and the tokenizer that made them (the pipeline stores them on its messages).
+    var onTokensCounted: (([(id: UUID, tokens: Int, content: String)], String) -> Void)?
+    /// The last turn's message counts: texts tokenised now, and messages that carried their count (harness `budget_state`, tests).
+    private(set) var lastMessageCounts = (tokenized: 0, cached: 0)
+
+    /// The system block as the next prompt would carry it, from the current persona and tool settings.
+    private func currentSystemText(tools: [ToolSpec]) -> String {
+        ChatTemplates.sanitize(persona) + PromptComposer.suffix(protectedSuffix, tools: tools)
+    }
+
+    /// Tokens the rendered tool section adds to a prompt with this system block: the template's whole tool section, wrapper
+    /// text included, found as the difference between the same two-message prompt with and without the tools.
+    private func renderedToolTokens(_ tools: [ToolSpec], system: String, ctx: LlamaContext) async -> Int {
+        guard !tools.isEmpty else { return 0 }
+        let messages = [ChatMessage(role: .system, content: system), ChatMessage(role: .user, content: "")]
+        let with = template.render(messages, addGenerationPrompt: true, thinking: thinking, tooling: ToolPrompt(format: toolFormat(), tools: tools))
+        let without = template.render(messages, addGenerationPrompt: true, thinking: thinking, tooling: nil)
+        let withTokens = await ctx.tokenCount(with), withoutTokens = await ctx.tokenCount(without)
+        return max(0, withTokens - withoutTokens)
+    }
+
+    /// The budget of the loaded model for `window` (the local context by default; the remote window on the remote path).
+    /// `sys`, `tools` and `R` come from the current settings; `T` is the last prompt's tokens minus its own system block, tool
+    /// section and messages (before the first turn, the overhead of a one-message conversation). With no model loaded nothing can
+    /// be tokenised and the counts are UTF-8 bytes (never fewer than the real tokens); `measured` is false then.
+    func budgetSnapshot(window: Int? = nil) async -> (budget: ContextBudget, measured: Bool) {
+        let n = window ?? contextTokens
+        let reply = ContextBudget.replyReserve(sampling, thinking: thinking)
+        let tools = promptTools.map(\.forLocal)
+        let sysText = currentSystemText(tools: tools)
+        guard let ctx = llamaContext else {
+            return (ContextBudget(window: n, system: ContextBudget.estimate(sysText, charsPerToken: nil), reply: reply), false)
+        }
+        let sys = await ctx.tokenCount(sysText)
+        let toolTokens = await renderedToolTokens(tools, system: sysText, ctx: ctx)
+        var c: BudgetCapture
+        if let cap = lastBudgetCapture { c = cap } else {
+            let probe = template.render([ChatMessage(role: .system, content: sysText), ChatMessage(role: .user, content: "")], addGenerationPrompt: true,
+                                        thinking: thinking, tooling: tools.isEmpty ? nil : ToolPrompt(format: toolFormat(), tools: tools))
+            c = BudgetCapture(systemText: sysText, toolSpecs: tools, messageTokens: 0, imageTokens: 0, extraTexts: [], incoming: 0, prompt: probe)
+        }
+        // What that prompt held, counted as it was then.
+        let thenSys = c.systemText == sysText ? sys : await ctx.tokenCount(c.systemText)
+        let thenTools = c.toolSpecs == tools && c.systemText == sysText ? toolTokens : await renderedToolTokens(c.toolSpecs, system: c.systemText, ctx: ctx)
+        var extras = 0
+        for t in c.extraTexts { extras += await ctx.tokenCount(t) }
+        let total: Int
+        if let known = c.promptTokens { total = known } else { total = await ctx.tokenCount(c.prompt) }
+        if lastBudgetCapture != nil, lastBudgetCapture?.prompt == c.prompt { lastBudgetCapture?.promptTokens = total }
+        let templateTokens = max(0, total - thenSys - thenTools - c.messageTokens - extras)
+        let budget = ContextBudget(window: n, system: sys, tools: toolTokens, reply: reply, template: templateTokens,
+                                   history: c.messageTokens + c.imageTokens + extras, incoming: c.incoming)
+        return (budget, true)
     }
 
     // MARK: - Lifecycle (R2: backgrounding while generating)
@@ -874,40 +953,54 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let tooling: ToolPrompt? = format.map { ToolPrompt(format: $0, tools: renderTools) }
         let imageCosts = await ctx.imageCosts(conversation.flatMap(\.images))
         func imageTokens(_ m: ChatMessage) -> Int { m.images.reduce(0) { $0 + (imageCosts[$1.id] ?? 258) } }
-        var counts: [Int] = []
-        for m in conversation { counts.append(await ctx.tokenCount(m.content) + imageTokens(m)) }
+        // Only text without a count of this model's tokenizer is tokenised; the others carry theirs (`meta.tokens`).
+        var tokenized = 0
+        var fresh: [(id: UUID, tokens: Int, content: String)] = []
+        let counts = await ContextBudget.messageTokens(conversation, tokenizer: tokenizerID, imageTokens: imageTokens,
+                                                       count: { tokenized += 1; return await ctx.tokenCount($0) },
+                                                       counted: { i, n in if let id = conversation[i].sourceID { fresh.append((id, n, conversation[i].content)) } })
+        // A count made now (a new model's tokenizer, a message that came without one) goes back to the history: it is made once.
+        if !fresh.isEmpty, let id = tokenizerID { onTokensCounted?(fresh, id) }
+        if !prefillOnly { lastMessageCounts = (tokenized: tokenized, cached: conversation.count - tokenized) }
         var hint = 0
         if historyStart > 0, historyStart < conversation.count,
            historyAnchor == "\(conversation[historyStart].role)|\(conversation[historyStart].content)" {
             hint = historyStart
         }
-        let windowStart = HistoryWindow.start(roles: conversation.map(\.role), tokens: counts, config: historyWindow, startHint: hint,
-                                              protectFrom: ImageHistory.newestImageIndex(conversation))
-        // A pre-decode (prefillOnly) leaves the window state alone: the turn that follows computes it itself.
-        if !prefillOnly {
-            historyStart = windowStart
-            historyAnchor = windowStart < conversation.count ? "\(conversation[windowStart].role)|\(conversation[windowStart].content)" : nil
-        }
-        let chat = Array(conversation[windowStart...])
-        lastHistoryKept = chat.count
-        if windowStart > 0 {
-            logger.info("[llm.history] window start=\(windowStart) kept=\(chat.count) of=\(conversation.count) max_turns=\(historyWindow.maxTurns) max_tokens=\(historyWindow.maxTokens)")
-        }
-        let prefixTokens = prefix == nil ? 0 : await ctx.tokenCount(prefix ?? "")
-        // The tool section the template writes into the system prompt is not part of the persona the fitter counts: reserve it.
-        let toolTokens = renderTools.isEmpty ? 0 : await ctx.tokenCount(ToolFormats.toolsJSON(renderTools).joined(separator: "\n")) + 160
-        let fit = await ctx.fitPrompt(
-            template.fitInput(persona: personaText, protectedSuffix: PromptComposer.suffix(protectedSuffix, tools: renderTools), history: chat, thinking: thinking,
-                               imageTokens: { imageCosts[$0.id] ?? 258 }, tooling: tooling),
-            maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0) + prefixTokens + toolTokens)
-        var rendered: [ChatMessage] = [ChatMessage(role: .system, content: fit.persona + fit.suffix)]
-        for t in fit.turns {
-            // The turn keeps its role, tool calls and call id; images stay unless the fitter collapsed them to text.
-            rendered.append(Self.fittedMessage(chat.indices.contains(t.source) ? chat[t.source] : ChatMessage(role: .user, content: ""),
-                                               body: t.body, keepImages: t.imageTokens != 0))
-        }
+        let built = await Self.assemble(
+            conversation: conversation, counts: counts, hint: hint, historyWindow: historyWindow, persona: personaText, protectedSuffix: protectedSuffix,
+            renderTools: renderTools, tooling: tooling, template: template, thinking: thinking,
+            onWindow: { windowStart, kept in
+                // A pre-decode (prefillOnly) leaves the window state alone: the turn that follows computes it itself.
+                if !prefillOnly {
+                    historyStart = windowStart
+                    historyAnchor = windowStart < conversation.count ? "\(conversation[windowStart].role)|\(conversation[windowStart].content)" : nil
+                }
+                lastHistoryKept = kept
+                if windowStart > 0 {
+                    logger.info("[llm.history] window start=\(windowStart) kept=\(kept) of=\(conversation.count) max_turns=\(historyWindow.maxTurns) max_tokens=\(historyWindow.maxTokens)")
+                }
+            },
+            reserve: {
+                let prefixTokens = prefix == nil ? 0 : await ctx.tokenCount(prefix ?? "")
+                // The tool section the template writes into the system prompt is not part of the persona the fitter counts: reserve it.
+                let toolTokens = renderTools.isEmpty ? 0 : await ctx.tokenCount(ToolFormats.toolsJSON(renderTools).joined(separator: "\n")) + 160
+                return params.maxTokens + (thinking == .on ? params.thinkBudget : 0) + prefixTokens + toolTokens
+            },
+            imageTokens: { imageCosts[$0.id] ?? 258 },
+            fit: { await ctx.fitPrompt($0, maxTokens: $1) })
+        let windowStart = built.windowStart, chat = built.chat, fit = built.fit, rendered = built.rendered
         let promptImages = rendered.flatMap(\.images)
-        var prompt = template.render(rendered, addGenerationPrompt: true, thinking: thinking, tooling: tooling)
+        if !prefillOnly {
+            // What the budget measures later (`budgetSnapshot`): the parts of this prompt, counted on demand, never on the turn path.
+            let kept = fit.turns.map { windowStart + $0.source }.filter { counts.indices.contains($0) }
+            lastBudgetCapture = BudgetCapture(
+                systemText: fit.persona + fit.suffix, toolSpecs: renderTools,
+                messageTokens: kept.reduce(0) { $0 + counts[$1] - imageTokens(conversation[$1]) }, imageTokens: kept.reduce(0) { $0 + imageTokens(conversation[$1]) },
+                extraTexts: fit.turns.map(\.sizeExtra).filter { !$0.isEmpty },
+                incoming: conversation.last.map { $0.role == .user ? counts[counts.count - 1] : 0 } ?? 0)
+        }
+        var prompt = built.prompt
         // M03: force the first mood tag. The assistant turn is opened with `[mood:` (R3-21 sentinel cut, after the
         // empty-think block where the template has one) and the model continues it. Thinking ON skips it (the
         // reasoning has to come first); a template that cannot place it disables it (`[tmpl] prefill disabled`).
@@ -931,9 +1024,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             firstPosition = true
         } else if moodPrefillActive {
             if thinking == .off {
-                let withStub = template.render(rendered + [ChatMessage(role: .assistant, content: Self.moodPrefillStub)],
-                                               addGenerationPrompt: true, thinking: thinking, continueFinalAssistant: true, tooling: tooling)
-                if withStub.hasSuffix(Self.moodPrefillStub) { prompt = withStub; prefillStub = Self.moodPrefillStub }
+                if let withStub = Self.stubbedPrompt(rendered: rendered, stub: Self.moodPrefillStub, template: template, thinking: thinking, tooling: tooling) {
+                    prompt = withStub; prefillStub = Self.moodPrefillStub
+                }
                 else { logger.warning("[mood] prefill disabled reason=template") }
             } else {
                 logger.info("[mood] prefill skipped reason=thinking-on")
@@ -941,6 +1034,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         }
         let addSpecial = template.addSpecial(forRendered: prompt)
         lastPrompt = prompt
+        if !prefillOnly { lastBudgetCapture?.prompt = prompt }
         let hints = ctx.supportsPrefixReuse || !prefixReuseEnabled ? PrefixHints() : Self.prefixHints(template: template, rendered: rendered, thinking: thinking, tooling: tooling)
         if fit.droppedTurns > 0 || fit.personaTruncated || fit.newestTurnTruncated || fit.suffixTruncated {
             logger.warning("[llm.prefill] truncated dropped_turns=\(fit.droppedTurns) persona_truncated=\(fit.personaTruncated) newest_truncated=\(fit.newestTurnTruncated) suffix_truncated=\(fit.suffixTruncated) tokens=\(fit.tokens) n_ctx=\(ctx.contextSize)")

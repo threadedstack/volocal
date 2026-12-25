@@ -22,6 +22,13 @@ struct ConversationMessage: Identifiable {
     var timestamp = Date()
     /// Row number of the message's first utterance in the saved timeline; nil when it has no row.
     var seq: Int64? = nil
+    /// Tokens of the text the prompt carries for this message (`rawText ?? text`), counted by `tokenizer`; nil = not counted yet.
+    /// Images are not in it: they are counted by their own measured cost. Set once and kept, so a turn tokenises only new text.
+    var tokens: Int? = nil
+    var tokenizer: String? = nil
+
+    /// The text the prompt carries for this message (what `chatMessages` sends as content).
+    var promptText: String { role == .tool ? (toolResult?.text ?? text) : role == .user ? RecallBlock.prompt(recall: recall, text: rawText ?? text) : (rawText ?? text) }
     /// Lines recalled from the saved conversation for this user message (context plan 4.10). The prompt shows them in
     /// front of `text`; the transcript does not.
     var recall: String? = nil
@@ -92,6 +99,8 @@ extension Array where Element == ConversationMessage {
             var m = ConversationMessage(id: row?.id ?? UUID(), role: .user, text: text, images: images,
                                         timestamp: row?.ts ?? Date(), seq: row?.seq, recall: row?.meta.recall)
             m.frameCount = Swift.min(frameCount, images.count)
+            // A saved picture restores as the collapsed-image text, which the stored count did not include.
+            if row?.meta.image != true { m.tokens = row?.meta.tokens; m.tokenizer = row?.meta.tokenizer }
             append(m)
         }
     }
@@ -106,7 +115,9 @@ extension Array where Element == ConversationMessage {
             appendUserMessage(shown, row: row)
         case .assistant:
             guard row.meta.interrupted != true else { return }
-            append(ConversationMessage(id: row.id, role: .assistant, text: row.text, rawText: row.raw, timestamp: row.ts, seq: row.seq))
+            var m = ConversationMessage(id: row.id, role: .assistant, text: row.text, rawText: row.raw, timestamp: row.ts, seq: row.seq)
+            m.tokens = row.meta.tokens; m.tokenizer = row.meta.tokenizer
+            append(m)
         case .tool, .reset:
             break
         }

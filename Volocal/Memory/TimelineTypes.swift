@@ -33,6 +33,11 @@ struct TurnMeta: Codable, Equatable, Sendable {
     var image: Bool?
     /// The lines automatic recall put in front of this utterance in the prompt (context plan 4.10).
     var recall: String?
+    /// Tokens of the row's text as the prompt carries it (the raw reply when there is one), counted by `tokenizer`: the
+    /// loaded model's own tokenizer, or the server's reported usage. Written after the row (context plan 4.1, 4.8).
+    var tokens: Int?
+    /// What counted `tokens`: the model file name, or `remote:<model>` for a server's usage.
+    var tokenizer: String?
 
     var isEmpty: Bool { self == TurnMeta() }
 }

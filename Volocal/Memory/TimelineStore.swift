@@ -162,11 +162,20 @@ actor TimelineStore {
         }
     }
 
-    /// Replaces the `meta` of a saved row.
-    func setMeta(seq: Int64, meta: TurnMeta) throws {
-        let s = try statement("UPDATE turns SET meta = ? WHERE seq = ?")
-        bind(s, 1, meta.isEmpty ? nil : String(data: (try? JSONEncoder().encode(meta)) ?? Data(), encoding: .utf8))
+    /// Records the lines recalled for a user utterance in its `meta` (JSON, so the token count written after the row stays).
+    func setRecall(seq: Int64, block: String) throws {
+        let s = try statement("UPDATE turns SET meta = json_set(COALESCE(meta, '{}'), '$.recall', ?) WHERE seq = ?")
+        bind(s, 1, block)
         sqlite3_bind_int64(s, 2, seq)
+        try step(s)
+    }
+
+    /// Records the token count of a row's text in its `meta` (JSON, so every other field stays as it is).
+    func setTokens(seq: Int64, tokens: Int, tokenizer: String) throws {
+        let s = try statement("UPDATE turns SET meta = json_set(COALESCE(meta, '{}'), '$.tokens', ?, '$.tokenizer', ?) WHERE seq = ?")
+        sqlite3_bind_int64(s, 1, Int64(tokens))
+        bind(s, 2, tokenizer)
+        sqlite3_bind_int64(s, 3, seq)
         try step(s)
     }
 

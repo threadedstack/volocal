@@ -62,6 +62,8 @@ struct RemoteTurnStats: Equatable, Sendable {
     /// out a prefix it had cached, and the time that took. Zero when the server reports none.
     var promptTokens = 0
     var promptMs = 0.0
+    /// The server's reported token counts for this request, when it sent them.
+    var usage: RemoteUsage?
 }
 
 /// `LLMBackend` for any OpenAI-compatible chat server (llama.cpp `llama-server`, Ollama, LM Studio, OpenAI...).
@@ -274,6 +276,7 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
         liveTokens = 0
         let mySeq = seq
         let cfg = config()
+        RemoteWindowLookup.retryIfUnreported(cfg)
         return AsyncThrowingStream { continuation in
             guard let url = Self.endpoint(base: cfg.baseURL, path: "chat/completions") else {
                 lastStats = RemoteTurnStats(outcome: "badurl")
@@ -486,6 +489,7 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                     if let t = obj["timings"] as? [String: Any], let n = (t["prompt_n"] as? NSNumber)?.intValue, let ms = (t["prompt_ms"] as? NSNumber)?.doubleValue {
                         stats.promptTokens = n; stats.promptMs = ms
                     }
+                    if let u = obj["usage"] as? [String: Any], let usage = RemoteUsage(u) { stats.usage = usage }
                     guard let choice = (obj["choices"] as? [[String: Any]])?.first else { continue }
                     if let delta = choice["delta"] as? [String: Any] {
                         let reasoning = (delta["reasoning_content"] as? String) ?? (delta["reasoning"] as? String)

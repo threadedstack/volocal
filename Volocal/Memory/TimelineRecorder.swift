@@ -104,9 +104,13 @@ final class TimelineRecorder: ObservableObject {
     /// Saves the lines recalled for a user utterance on its row, so a restored window renders the same prompt.
     func attachRecall(_ block: String, to row: TimelineTurn) {
         guard isOpen else { return }
-        var meta = row.meta
-        meta.recall = block
-        ops.yield { try await $0.setMeta(seq: row.seq, meta: meta) }
+        ops.yield { try await $0.setRecall(seq: row.seq, block: block) }
+    }
+
+    /// Writes the token count of a saved row into its `meta` (after the row itself: the queue is in order).
+    func recordTokens(seq: Int64, tokens: Int, tokenizer: String) {
+        guard isOpen else { return }
+        ops.yield { try await $0.setTokens(seq: seq, tokens: tokens, tokenizer: tokenizer) }
     }
 
     /// Reset chat: the live window starts after this row. One marker is enough for an already empty window.
