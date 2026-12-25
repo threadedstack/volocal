@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # covers: Volocal/Persona Volocal/LLM/CompactionJob.swift Volocal/LLM/NoteWriters.swift Volocal/Pipeline/NoteJob.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Settings/RuleListView.swift Volocal/Settings/RuleEditorView.swift Volocal/Debug/HarnessCommandsRules.swift Volocal/Debug/HarnessCommandsCompact.swift VolocalTests/Resources/compaction-prompt.txt
 # serial-audio
-# R01c on-device check (context plan 4.13, 4.3), local path (R01C_PATH=remote runs it against the Mac's llama-server: validation/r01c-remote.sh):
+# R01c on-device check (context plan 4.13, 4.3), local path (R01C_PATH=remote runs it against the Mac's llama-server: validation/r01-memory-remote.sh):
 # a memory-writing rule made in the Rules tab is in the note job's prompt and the note follows it (keeps what it asks for, leaves out what it excludes) with the
 # checks of 4.3 still passing; with the rule switched off the note job's prompt is the fixed one byte for byte and the note does not follow it; the rule is in no
 # turn's prompt. Evidence -> docs/ai/evidence/R01c/.
