@@ -11,6 +11,8 @@ final class LoopbackServer: @unchecked Sendable {
     private var _requests: [String] = []
     private var _closedByClient = false
     var steps: [Step] = []
+    /// When set, the script of a request is chosen from its text (headers and body); otherwise `steps`.
+    var stepsFor: (@Sendable (String) -> [Step])?
     private(set) var port: UInt16 = 0
 
     var requests: [String] { lock.lock(); defer { lock.unlock() }; return _requests }
@@ -46,19 +48,19 @@ final class LoopbackServer: @unchecked Sendable {
                    buf.count >= text.distance(from: text.startIndex, to: r.upperBound)
                        + (text.lowercased().components(separatedBy: "content-length: ").dropFirst().first.flatMap({ Int($0.prefix { $0.isNumber }) }) ?? 0) {
                     lock.lock(); _requests.append(text); lock.unlock()
-                    respond(c)
+                    respond(c, text)
                 } else if err == nil { readRequest() }
             }
         }
         readRequest()
     }
 
-    private func respond(_ c: NWConnection) {
+    private func respond(_ c: NWConnection, _ request: String) {
         // Watch for the client going away while we stream.
         c.receive(minimumIncompleteLength: 1, maximumLength: 1) { [self] _, _, isComplete, err in
             if isComplete || err != nil { lock.lock(); _closedByClient = true; lock.unlock() }
         }
-        let script = steps
+        let script = stepsFor?(request) ?? steps
         Task {
             for s in script {
                 switch s {
