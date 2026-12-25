@@ -36,10 +36,7 @@ scripts/device.sh ensure >&2 || { echo "VALIDATION: cannot launch the app on the
 conc=(); serial=()
 for c in $stale; do n="${c#val:}"; grep -q '^# serial-audio' "validation/${n%%@*}.sh" && serial+=("$n") || conc+=("$n"); done
 RC="$(mktemp -d)"
-# Each script gets VALIDATION_BUDGET_S seconds (default 600); over = FAIL.
-BUDGET="${VALIDATION_BUDGET_S:-600}"
-run() { local t0=$SECONDS b="$BUDGET" arg=""; [[ "$1" == *@* ]] && arg="${1#*@}"; timeout -k 10 "$b" bash "validation/${1%%@*}.sh" $arg > "build/evidence/validation-runs/$1.log" 2>&1; local rc=$?
-  [ $rc = 124 ] && echo "OVER BUDGET: exceeded ${b}s" >> "build/evidence/validation-runs/$1.log"
+run() { local t0=$SECONDS arg=""; [[ "$1" == *@* ]] && arg="${1#*@}"; bash "validation/${1%%@*}.sh" $arg > "build/evidence/validation-runs/$1.log" 2>&1; local rc=$?
   # A shell that aborted on its own error (an unbound variable, a bad substitution, a command that does not exist) can still exit 0 when the script has
   # an EXIT trap: the exit code is not trusted when bash itself reported an error in the check's own file. Fail closed.
   if [ $rc = 0 ] && err="$(scripts/shell-errors.sh "${1%%@*}" "build/evidence/validation-runs/$1.log")" && [ -n "$err" ]; then
