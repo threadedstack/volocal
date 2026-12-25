@@ -56,10 +56,26 @@ final class TopicRuleTests: XCTestCase {
         p.topicRulesSource = { rules.map(\.0) }
         p.topicPhrasesSource = { rules.map(\.1) }
         await p.attachTimeline(r)
-        let mock = ScriptedBackend(script: ["tok:Okay."])
+        let mock = ScriptedBackend(script: ["tok:" + String(repeating: "Okay. ", count: 70)])
         p.llmManager.backendOverride = mock
         p.llmManager.local.contextParams.nCtx = 8_192
         return (p, r, mock)
+    }
+
+    /// Sets the context so the history room (`H`, 4.1) is `room` tokens: with no model loaded the terms are fixed, so the room moves one for one with n.
+    private func setRoom(_ p: VoicePipeline, _ room: Int) async {
+        let local = p.llmManager.local
+        local.contextParams.nCtx = 36_864
+        let h0 = await p.llmManager.budgetReport().budget.historyRoom
+        local.contextParams.nCtx = max(256, 36_864 - h0 + room)
+    }
+
+    /// The room that keeps the newest `keep` messages of the conversation with `next` appended, and not the whole exchange before them: their
+    /// counts (UTF-8 bytes with no model) plus half of the message in front of them, which is more than the block the new message will carry.
+    private func roomKeeping(_ p: VoicePipeline, _ keep: Int, next: String) async -> Int {
+        let conv = p.conversationHistory.chatMessages + [ChatMessage(role: .user, content: next)]
+        let counts = await ContextBudget.messageTokens(conv, tokenizer: nil, imageTokens: { _ in 0 }, count: { ContextBudget.estimate($0, charsPerToken: nil) })
+        return counts.suffix(keep).reduce(0, +) + counts[counts.count - keep - 1] / 2
     }
 
     private func say(_ p: VoicePipeline, _ text: String) async throws {
@@ -272,16 +288,6 @@ final class TopicRuleTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(mock.received.last?.last?.content).hasPrefix(RulesBlock.topicHeader + "\n"), "the index was rebuilt: the term-kind rule finds the rule again")
     }
 
-    /// Sizes the window so it holds exactly the newest `messages` messages now in the conversation: the loaded context is the fixed terms plus their tokens
-    /// (the window is whatever the budget leaves, so a small window is a small context).
-    private func narrowWindow(_ p: VoicePipeline, toNewest messages: Int, roomForABlock: Bool = false) async {
-        let conv = p.conversationHistory.chatMessages
-        let b = await p.llmManager.budgetReport().budget
-        let counts = await p.llmManager.windowStart(conversation: conv, room: Int.max / 2).counts
-        // Room is left for one message that carries a rules block (the largest message there is), which the next turn may add.
-        p.llmManager.local.contextParams.nCtx = b.window - b.historyRoom + counts.suffix(messages).reduce(0, +) + (roomForABlock ? (counts.max() ?? 0) : 0)
-    }
-
     func testARuleIsInjectedOncePerWindowAndAgainWhenItsMessageLeftThePromptWindow() async throws {
         let (on, phrase) = rule("garage", "Be careful with the door.")
         let (p, _, mock) = try await pipeline(rules: [(on, phrase)])
@@ -289,9 +295,9 @@ final class TopicRuleTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(mock.received.last?.last?.content).hasPrefix(RulesBlock.topicHeader + "\n"))
         try await say(p, "And the garage light?")
         XCTAssertEqual(mock.received.last?.last?.content, "And the garage light?", "its message is still in the window: not again")
-        // The prompt window now keeps only the newest two exchanges.
-        await narrowWindow(p, toNewest: 4)
-        // The third turn pushes the first out of the window; the message is still in the conversation, but the model no longer sees it.
+        // The third turn pushes the first out of the window (the room keeps its last three messages); the message is still in the conversation, but
+        // the model no longer sees it.
+        await setRoom(p, await roomKeeping(p, 3, next: "One more garage question."))
         try await say(p, "One more garage question.")
         XCTAssertNotNil(p.conversationHistory[0].rules, "the first message still holds its block in RAM")
         let sent = try XCTUnwrap(mock.received.last?.last?.content)
@@ -304,7 +310,7 @@ final class TopicRuleTests: XCTestCase {
         let (on, phrase) = rule("garage", "Be careful with the door.")
         let (p, _, mock) = try await pipeline(rules: [(on, phrase)])
         try await say(p, "What was the garage door code?")
-        await narrowWindow(p, toNewest: 2, roomForABlock: true)
+        await setRoom(p, await roomKeeping(p, 4, next: "One more garage question."))   // about two exchanges
         let carried = await p.topicBlocksInWindow()
         XCTAssertEqual(carried.count, 1)
         let r = await p.debugFillWindow(filler: "Plain filler talk.")
@@ -312,8 +318,7 @@ final class TopicRuleTests: XCTestCase {
         XCTAssertLessThanOrEqual(try XCTUnwrap(r["added"] as? Int), try XCTUnwrap(r["bound"] as? Int))
         XCTAssertGreaterThan(try XCTUnwrap(r["start"] as? Int), 0)
         try await say(p, "One more garage question.")
-        let sentLast = try XCTUnwrap(mock.received.last?.last?.content)
-        XCTAssertTrue(sentLast.hasPrefix(RulesBlock.topicHeader + "\n"), "sent: \(sentLast.prefix(80)) count=\(mock.received.count)")
+        XCTAssertTrue(try XCTUnwrap(mock.received.last?.last?.content).hasPrefix(RulesBlock.topicHeader + "\n"))
     }
 
     func testAMessageWithRulesAndNoRecallIsCountedAsItsFullPromptTextAndOneWithoutIsCountedAsItsWords() async throws {

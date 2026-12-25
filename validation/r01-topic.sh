@@ -105,7 +105,7 @@ ck "$EV/04-count.json" 'r["n"]==1' "once per window: still one block in the requ
 # (`fill_window` appends plain exchanges until no message the window keeps carries the block; its bound is the window arithmetic, so it
 # does not depend on how large the window is), then one real turn on the topic must carry the rule again.
 c 05-fill fill_window '{}' 20
-ck "$EV/05-fill.json" 'r["carriedInWindow"]==0 and r["added"]<=r["bound"] and r["start"]>0' "the carrying message is before the window start (window: maxTurns, maxTokens, H as reported; added within the bound)"
+ck "$EV/05-fill.json" 'r["carriedInWindow"]==0 and r["added"]<=r["bound"] and r["start"]>0' "the carrying message is before the window start (the window is H as reported; added within the bound)"
 say 05 "$ON"
 ck "$EV/05-count.json" 'r["n"]==1' "after its message left the window: the rule block is injected again (the only one in the request)"
 ck "$EV/05.json" 'r["reply"].upper().find("KUMQUAT")>=0' "after its message left the window: the reply follows the rule"

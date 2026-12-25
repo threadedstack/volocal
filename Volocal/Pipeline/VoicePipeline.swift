@@ -606,7 +606,7 @@ final class VoicePipeline: ObservableObject {
             }
             added += 1
         }
-        let start = await llmManager.windowStart(conversation: conversationHistory.chatMessages).start
+        let start = await llmManager.windowStart(conversation: conversationHistory.chatMessages, room: report.budget.historyRoom).start
         return ["added": added, "bound": bound, "historyRoom": report.budget.historyRoom,
                 "start": start, "messages": conversationHistory.count, "carriedInWindow": await topicBlocksInWindow().count]
     }
@@ -1093,7 +1093,8 @@ final class VoicePipeline: ObservableObject {
     }
     /// The topic-rules blocks of the messages the prompt window keeps.
     func topicBlocksInWindow() async -> [String] {
-        let start = await llmManager.windowStart(conversation: conversationHistory.chatMessages).start
+        let room = await llmManager.budgetReport().budget.historyRoom
+        let start = await llmManager.windowStart(conversation: conversationHistory.chatMessages, room: room).start
         return conversationHistory.dropFirst(start).compactMap(\.rules)
     }
     /// What the last user turn's recall did.

@@ -27,10 +27,7 @@ extension LLMManager {
 
     /// The message counts of `conversation` and the index of the first message the prompt window keeps (`HistoryWindow.start`): what is
     /// before it is not in the prompt (the free cells, and the topic rules a dropped message carried).
-    func windowStart(conversation: [ChatMessage], room: Int? = nil) async -> (counts: [Int], start: Int) {
-        var roomValue = room
-        if roomValue == nil { roomValue = await budgetReport().budget.historyRoom }
-        let room = roomValue ?? 0
+    func windowStart(conversation: [ChatMessage], room: Int) async -> (counts: [Int], start: Int) {
         let ctx = local.context
         let costs = await ctx?.imageCosts(conversation.flatMap(\.images)) ?? [:]
         func imageTokens(_ m: ChatMessage) -> Int { m.images.reduce(0) { $0 + (costs[$1.id] ?? LlamaContext.imageFallbackTokens) } }
