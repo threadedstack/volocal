@@ -7,7 +7,7 @@
 
 A key is `<model>-<quant>` in lower case (qwen3.5-2b-q4_k_s, ...); the catalog file name is accepted too.
 Parts: mech (mechanism at a small size), single and uni (engine baselines at the automatic size on one sequence and on the unified buffer; `full` = both), turns (the app's own turns), override.
-`<default key>+override` = the default model's turns at the user-override size.
+`<default key>+override` = the default model's turns at the user-override size. `0-install` installs the build (once per batch).
 The parts of a model (mech, full, turns) are grouped into the fewest invocations that each fit LIMIT_S; the first group is `<key>`, the
 others `<key>+<parts>`. The estimate uses n from the catalog geometry and the fit of ContextSizing (approximate: weights, KV bytes per
 token, the 280 MB of other models, 73 MB of buffers, the 653 MB projector and the 1,391 MB headroom against the 4,096 MB limit) and the
@@ -25,7 +25,25 @@ UNI_BUILD = 108.0     # unified side build, same scale
 CAP_S = 600
 
 
-INSTALL_EXTRA = 0.0
+def run_spread():
+    """The largest run-to-run spread of repeats of one key and part (installs and variants excluded), from scripts/c01-times.json."""
+    try:
+        runs = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "c01-times.json")))["runs"]
+    except Exception:
+        return 0.0
+    spread = 0.0
+    for k in {(r["key"], r["part"], r.get("variant")) for r in runs}:
+        m = [r["measuredS"] for r in runs if (r["key"], r["part"], r.get("variant")) == k and not r.get("install")]
+        if len(m) > 1: spread = max(spread, (max(m) - min(m)) / min(m))
+    return spread
+
+
+def band_spread_bound():
+    """The most one band of a window read may differ from another: the largest recorded fast/slow band ratio, widened by the run-to-run
+    spread, rounded up (scripts/c01-times.json `bandRatios`)."""
+    import math
+    r = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "c01-times.json")))["bandRatios"]
+    return math.ceil(max(b["fast"] / b["slow"] for b in r) * (1 + run_spread()))
 
 
 def derived_limit():
@@ -36,15 +54,11 @@ def derived_limit():
     except Exception:
         return int(CAP_S / 1.1)
     over = max([r["measuredS"] / r["estimatedS"] for r in runs if not r.get("install")] + [1.0])
-    # The first key of a batch also pays the install of the build (measured against its estimate); the cap is cut by it before the ratio is applied.
-    install_extra = max([r["measuredS"] - r["estimatedS"] for r in runs if r.get("install")] + [0.0])
-    global INSTALL_EXTRA
-    INSTALL_EXTRA = install_extra
     spread = 0.0
     for k in {(r["key"], r["part"], r.get("variant")) for r in runs}:
         m = [r["measuredS"] for r in runs if (r["key"], r["part"], r.get("variant")) == k and not r.get("install")]
         if len(m) > 1: spread = max(spread, (max(m) - min(m)) / min(m))
-    return int((CAP_S - install_extra) / (over + spread))
+    return int(CAP_S / (over + spread))
 
 
 LIMIT_S = derived_limit()   # one invocation stays under this
@@ -169,7 +183,8 @@ FROZEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c01-keys.json
 
 
 def computed_parts():
-    out = {}
+    # The build is installed once per batch by its own first key (it sorts before every model key); no other key installs.
+    out = {"0-install": ("install", 100)}
     for k, e in keys.items():
         for i, (g, c) in enumerate(groups(e, k == default_key, k)):
             out[k if i == 0 else k + "+" + name(g)] = (name(g), c)
@@ -188,6 +203,8 @@ def parts():
 
 if len(sys.argv) < 2 or sys.argv[1] == "--list":
     print("\n".join(parts())); sys.exit(0)
+if sys.argv[1] == "--spread-bound":
+    print(band_spread_bound()); sys.exit(0)
 if sys.argv[1] == "--freeze":
     t = {k: {"parts": p, "estimateS": round(c)} for k, (p, c) in computed_parts().items()}
     pairs = {k: k[:-len("+turnsa")] + "+turnsb" for k in t if k.endswith("+turnsa")}
@@ -197,10 +214,12 @@ if sys.argv[1] == "--freeze":
 if sys.argv[1] == "--times":
     for k, (p, t) in parts().items():
         measured = bool(pinned_groups(k.split("+")[0])) and not k.endswith("+override")   # a part that has been run: its seconds are measured
-        limit = (CAP_S - INSTALL_EXTRA) if measured else LIMIT_S
+        limit = CAP_S if measured else LIMIT_S
         print(f"{k:34s} {p:16s} {t:4.0f} s{'  OVER the limit: needs a measured speed' if t > limit else ''}")
     sys.exit(0)
 k = sys.argv[1].lower()
+if k == "0-install":
+    print("none other text install"); sys.exit(0)
 if k not in parts():
     base = k.split("+")[0]
     hit = next((kk for kk, e in keys.items() if e["hfFilename"].lower() == base), None)

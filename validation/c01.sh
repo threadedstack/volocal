@@ -17,10 +17,9 @@
 #             left (failing loudly otherwise), then runs the measured turns. The cold whole-window read time is the sum of the two measured parts.
 #   override  (default model only) the same turns at one user-override size.
 # Usage: validation/c01.sh <key>   (keys: scripts/c01-model.py --list; validate-changed runs one check per key). `<model>+<parts>` runs those parts.
-# The app is installed only when what is on the phone differs from what was just built: the identity is a SHA-256 over the whole .app
-# (every regular file, sorted by path, each with its own hash). The install is `install` + `launch` (not `deploy`, whose own per-worktree
-# stamp can skip the install); the identity is read again and a difference FAILs. Models are put on the phone by scripts/c01-prepare.sh,
-# outside these checks.
+# The build is installed once per batch by the first key, `0-install` (build, `install` + `launch`, whole-.app identity read back and recorded);
+# every other key installs nothing and fails with "run c01@0-install first" unless the phone still runs that build. Models are put on the phone by
+# scripts/c01-prepare.sh, outside these checks.
 # per-model: python3 scripts/c01-model.py --list
 # covers: Volocal/LLM/ContextProbe.swift Volocal/LLM/LlamaContext.swift Volocal/LLM/ContextInitParams.swift Volocal/LLM/ContextSizing.swift Volocal/LLM/LocalLlamaProvider.swift
 # covers: Volocal/Vision/VisionContext.swift Volocal/Pipeline/VoicePipeline.swift
@@ -94,20 +93,33 @@ PY
 }
 trap restore EXIT
 
-# The app is installed only when what is on the phone differs from what was just built.
-$D build > "$EV/$BASEKEY-build.log" 2>&1 || { echo "FAIL build"; exit 1; }
-APP="$ROOT/build/DerivedData/Build/Products/$CONFIG-iphoneos/Volocal.app"
-LOCAL="$(cd "$APP" && find . -type f | LC_ALL=C sort | while IFS= read -r f; do printf '%s %s\n' "$f" "$(shasum -a 256 < "$f" | cut -d' ' -f1)"; done | shasum -a 256 | cut -d' ' -f1)"
+# The build is installed once per batch, by `0-install` (the first key). It builds, installs (`install` + `launch`, not `deploy`, whose own
+# per-worktree stamp can skip an install), reads the installed build's identity back (a SHA-256 over every regular file of the .app, sorted by
+# path) and records it with this lane's fingerprint. Every other key installs nothing: it fails unless the phone still runs that build.
+IDENT="$ROOT/build/c01-installed.identity"
 phone_identity() { $D cmd build_identity 2>/dev/null | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(d.get('result',d)['sha256'])" 2>/dev/null; }
-PHONE=""; $D ensure >/dev/null 2>&1 && PHONE="$(phone_identity)"
-if [ -n "$PHONE" ] && [ "$PHONE" = "$LOCAL" ]; then echo "install skipped: the phone runs the build just made ($CONFIG)"
-else
-  $D install > "$EV/$BASEKEY-install.log" 2>&1 || { echo "FAIL install"; exit 1; }
-  $D launch >> "$EV/$BASEKEY-install.log" 2>&1 || { echo "FAIL launch"; exit 1; }
-  $D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
-  PHONE="$(phone_identity)"
-  [ "$PHONE" = "$LOCAL" ] || { echo "FAIL the installed build is not the one just built: built $LOCAL, on the phone ${PHONE:-unreadable}"; exit 1; }
+if [ "$PART" = install ]; then
+  trap - EXIT
+  $D build > "$EV/0-install-build.log" 2>&1 || { echo "FAIL build"; exit 1; }
+  APP="$ROOT/build/DerivedData/Build/Products/$CONFIG-iphoneos/Volocal.app"
+  LOCAL="$(cd "$APP" && find . -type f | LC_ALL=C sort | while IFS= read -r f; do printf '%s %s\n' "$f" "$(shasum -a 256 < "$f" | cut -d' ' -f1)"; done | shasum -a 256 | cut -d' ' -f1)"
+  PHONE=""; $D ensure >/dev/null 2>&1 && PHONE="$(phone_identity)"
+  if [ -n "$PHONE" ] && [ "$PHONE" = "$LOCAL" ]; then echo "install skipped: the phone runs the build just made ($CONFIG)"
+  else
+    $D install > "$EV/0-install.log" 2>&1 || { echo "FAIL install"; exit 1; }
+    $D launch >> "$EV/0-install.log" 2>&1 || { echo "FAIL launch"; exit 1; }
+    $D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
+    PHONE="$(phone_identity)"
+    [ "$PHONE" = "$LOCAL" ] || { echo "FAIL the installed build is not the one just built: built $LOCAL, on the phone ${PHONE:-unreadable}"; exit 1; }
+  fi
+  printf '%s %s\n' "$LOCAL" "$(scripts/review.sh fingerprint)" > "$IDENT"
+  echo "PASS the phone runs this lane's build ($CONFIG, identity ${LOCAL:0:12})"
+  exit 0
 fi
+$D ensure >/dev/null 2>&1
+PHONE="$(phone_identity)"
+read -r WANT WANTFP < "$IDENT" 2>/dev/null || WANT=""
+[ -n "$WANT" ] && [ "$PHONE" = "$WANT" ] && [ "$(scripts/review.sh fingerprint)" = "$WANTFP" ] || { echo "FAIL the phone does not run this lane's current build: run c01@0-install first (phone ${PHONE:0:12}, installed by 0-install ${WANT:0:12})"; exit 1; }
 $D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
 c01_require_installed
 $D cmd get_settings > "$EV/$KEY-settings0.json" 2>&1
@@ -251,9 +263,9 @@ else
 fi
 fi
 # The spread bound: a window read's band speeds differ by the depth effect; the recorded ratios of fast to slow band (scripts/c01-times.json,
-# `bandRatios`: 243 against 113 tok/s on qwen3.5-2b, 2.2) doubled and rounded up are the bound. The artifact it guards against read 300x apart
+# `bandRatios`: 243 against 113 tok/s on qwen3.5-2b, 2.2), widened by the largest run-to-run spread of repeated runs and rounded up, is the bound (`c01-model.py --spread-bound`). The artifact it guards against read 300x apart
 # (a decode timed before its GPU work ended).
-SPREAD="$(python3 -I -c "import json,math;r=json.load(open('scripts/c01-times.json'))['bandRatios'];print(math.ceil(2*max(b['fast']/b['slow'] for b in r)))")"
+SPREAD="$(python3 -I scripts/c01-model.py --spread-bound)"
 if has single; then
 echo "== engine baselines, one sequence ($BASEKEY, automatic size)"
 ck "$B" '(lambda big: len(big)>=1 and r["engine"]["trigger"]["depth"]>0 and min(b["tokensPerSecond"] for b in big)<=r["engine"]["readTokensPerSecondFull"]<=max(b["tokensPerSecond"] for b in big) and max(b["tokensPerSecond"] for b in big)<='"$SPREAD"'*min(b["tokensPerSecond"] for b in big) and abs(sum(b["tokens"] for b in big)/(sum(b["ms"] for b in big)/1000)-r["engine"]["readTokensPerSecondFull"])<1)([b for b in r["engine"]["fill"]["bands"] if b["tokens"]>=r["engine"]["single"]["chunk"]])' "reading speed with the window full is tokens over time across the bands of at least one chunk, inside the spread of those bands (no band more than ${SPREAD}x another)"
