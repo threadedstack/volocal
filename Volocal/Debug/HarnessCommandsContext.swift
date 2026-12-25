@@ -511,6 +511,7 @@ enum HarnessCommandsContext {
         let m = try resolveModel(args)
         let llm = pipeline.llmManager.local
         let doMechanism = (args["mechanism"] as? Bool) ?? true, doEngine = (args["engine"] as? Bool) ?? true
+        let doSingle = (args["single"] as? Bool) ?? true, doUnified = (args["unified"] as? Bool) ?? true
         // The engine part needs the model loaded in the app at its automatic size (the loaded size is what is measured); the app's
         // loaded file is `loadedModelID` (`ModelRegistry.llmModelPath` is always the default model's file).
         let loadedFile = pipeline.llmManager.loadedModelID.map { ($0 as NSString).lastPathComponent }
@@ -540,14 +541,14 @@ enum HarnessCommandsContext {
             var out: [String: Any] = [:]
             if doMechanism { out["mechanism"] = try await mechanismBody(pm, meta: meta, m: m, nCtx: small, gen: 24, base: mechBase) }
             if doEngine {
-                out["engine"] = try await engineBody(pipeline, pm: pm, meta: meta, path: m.path, nCtx: nCtx, small: small, gen: gen, audio: audio, base: base, sysTokens: sysTokens, reply: reply, allowance: allowance)
+                out["engine"] = try await engineBody(pipeline, pm: pm, meta: meta, path: m.path, nCtx: nCtx, small: small, gen: gen, audio: audio, base: base, sysTokens: sysTokens, reply: reply, allowance: allowance, single: doSingle, unified: doUnified)
             }
             return out
         }
     }
 
     static func engineBody(_ pipeline: VoicePipeline, pm: ProbeModel, meta: GGUFMetadata, path: String, nCtx: Int, small: Int, gen: Int, audio: String?,
-                           base: ContextInitParams, sysTokens: Int, reply: Int, allowance: UInt64) async throws -> [String: Any] {
+                           base: ContextInitParams, sysTokens: Int, reply: Int, allowance: UInt64, single: Bool = true, unified: Bool = true) async throws -> [String: Any] {
         do {
             let sel = await GGUFTemplateRenderer.select(meta: meta) { pm.tokenize($0).count }
             var seg = try segments(pm: pm, template: sel.template, nCtx: small)
@@ -561,19 +562,23 @@ enum HarnessCommandsContext {
                                       "build": HarnessCommandsSampling.buildConfig, "recurrent": pm.isRecurrent, "contextParams": base.json, "systemTokens": sysTokens, "replyReserve": reply,
                                       "footprintParkedMB": MemoryBudget.mb(fp0), "weightsMB": MemoryBudget.mb(pm.weightsBytes)]
             for g in [sttRequest, sttStarted, sttEnded] { g.clear() }
-            // Copy and restore time of the four checkpoint kinds at the small size, where the buffers surely fit.
-            let phaseA = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<[String: Any]> in
-                let (pm, seg) = box.value
-                return UncheckedBox(try runCheckpoints(pm, seg: seg, nCtx: small, system: sysTokens, reply: reply))
-            }.value
-            out["checkpointsSmall"] = phaseA.value
-            // The full automatic size: reading speed with the window full, footprint at the trigger, the four checkpoint kinds.
-            let phaseB = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<([String: Any], [UInt8]?)> in
-                let (pm, seg) = box.value
-                return UncheckedBox(try runFullSingle(pm, seg: seg, nCtx: nCtx, system: sysTokens, reply: reply, gen: gen, allowance: allowance))
-            }.value
-            out.merge(phaseB.value.0) { $1 }
-            let saved = UncheckedBox(phaseB.value.1)
+            var saved = UncheckedBox<[UInt8]?>(nil)
+            if single {
+                // Copy and restore time of the four checkpoint kinds at the small size, where the buffers surely fit.
+                let phaseA = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<[String: Any]> in
+                    let (pm, seg) = box.value
+                    return UncheckedBox(try runCheckpoints(pm, seg: seg, nCtx: small, system: sysTokens, reply: reply))
+                }.value
+                out["checkpointsSmall"] = phaseA.value
+                // The full automatic size: reading speed with the window full, footprint at the trigger, the four checkpoint kinds.
+                let phaseB = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<([String: Any], [UInt8]?)> in
+                    let (pm, seg) = box.value
+                    return UncheckedBox(try runFullSingle(pm, seg: seg, nCtx: nCtx, system: sysTokens, reply: reply, gen: gen, allowance: allowance))
+                }.value
+                out.merge(phaseB.value.0) { $1 }
+                saved = UncheckedBox(phaseB.value.1)
+            }
+            guard unified else { out["availableMB"] = MemoryBudget.mb(MemoryBudget.available()); out["footprintPeakMB"] = MemoryBudget.mb(peak.value); return out }
             // The unified buffer at the same depth, with the stop trials; the STT injection plays beside the second set.
             let plan = (out["trigger"] as? [String: Any]) ?? [:]
             let depth = (plan["depth"] as? Int) ?? 0, B = (plan["buildTokens"] as? Int) ?? 0
@@ -593,7 +598,7 @@ enum HarnessCommandsContext {
             defer { injection.cancel() }
             let phaseC = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<[String: Any]> in
                 let (pm, seg) = box.value
-                return UncheckedBox(try runFullUnified(pm, seg: seg, nCtx: nCtx, depth: depth, build: B, gen: gen, withSTT: audio != nil, saved: saved.value))
+                return UncheckedBox(try runFullUnified(pm, seg: seg, nCtx: nCtx, depth: depth, build: B, gen: gen, withSTT: audio != nil, saved: saved.value, system: sysTokens, reply: reply))
             }.value
             sttRequest.set()
             var inj = await injection.value
@@ -722,19 +727,33 @@ enum HarnessCommandsContext {
 
     /// The unified two-sequence context at the same depth: sequence 0 filled by reading, a build of the trigger's size on sequence 1,
     /// footprint, reply speed, and the stop latency of one prefill chunk alone and with the STT injection running.
-    nonisolated static func runFullUnified(_ pm: ProbeModel, seg: Segments, nCtx: Int, depth: Int, build B: Int, gen: Int, withSTT: Bool, saved: [UInt8]?) throws -> [String: Any] {
+    nonisolated static func runFullUnified(_ pm: ProbeModel, seg: Segments, nCtx: Int, depth depthIn: Int, build BIn: Int, gen: Int, withSTT: Bool, saved: [UInt8]?, system: Int, reply: Int) throws -> [String: Any] {
         var o: [String: Any] = [:]
-        guard depth > 0, B > 0 else { return ["error": "no trigger depth from the single-sequence phase"] }
+        var depth = depthIn, B = BIn
         let fp0 = MemoryBudget.footprint()
         let uni = try pm.makeContext(contextParams(nCtx: nCtx, base: seg.base, seqs: 2, unified: true, swaFull: pm.swaWindow > 0 ? true : nil))
         var fill: [Int32] = []
         var i = 0
+        var already = 0
+        if depth == 0 {
+            // No single-sequence phase ran in this invocation: the trigger is derived here, from the speed of the first reads on sequence 0.
+            let first = fillExchanges(pm, count: 16)
+            let e = first.reduce(0) { $0 + $1.count } / first.count
+            fill = first.flatMap { $0 }; i = 16
+            let warm = try uni.read(fill, seq: 0, from: 0)
+            already = fill.count
+            guard let plan = trigger(n: nCtx, system: system, reply: reply, turn: seg.query.count, exchange: e, tokensPerSecond: warm.tokensPerSecond) else {
+                return ["error": "no trigger depth: the window fills before a step falls due"]
+            }
+            depth = plan.depth; B = plan.buildTokens
+            o["trigger"] = ["depth": plan.depth, "buildTokens": plan.buildTokens, "k": plan.k, "exchangeTokens": e, "readTokensPerSecondUsed": rounded(warm.tokensPerSecond)]
+        }
         while fill.count < depth { for u in fillExchanges(pm, count: 16, startingAt: i) { fill += u }; i += 16 }
         fill = Array(fill.prefix(depth))
         // Sequence 0 comes from the single context's state where that buffer was kept; else it is read again.
         var restored = false
         if let saved, let setMs = uni.stateSet(saved, into: 0), uni.seqPosMax(0) == depth - 1 { restored = true; o["restoreIntoUnifiedMs"] = rounded(setMs) }
-        if !restored { uni.clearSeq(0); _ = try uni.read(fill, seq: 0, from: 0) }
+        if !restored { if already == 0 { uni.clearSeq(0) }; _ = try uni.read(Array(fill[already...]), seq: 0, from: already) }
         o["unifiedFilledFrom"] = restored ? "single context state" : "read again"
         let fpFull = MemoryBudget.footprint()
         o["unifiedCreatedMB"] = uni.createdMB

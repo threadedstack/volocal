@@ -6,7 +6,7 @@
   scripts/c01-model.py --times        prints every key with its estimated minutes
 
 A key is `<model>-<quant>` in lower case (qwen3.5-2b-q4_k_s, ...); the catalog file name is accepted too.
-Parts: mech (mechanism at a small size), full (engine baselines at the automatic size), turns (the app's own turns), override.
+Parts: mech (mechanism at a small size), single and uni (engine baselines at the automatic size on one sequence and on the unified buffer; `full` = both), turns (the app's own turns), override.
 `<default key>+override` = the default model's turns at the user-override size.
 The parts of a model (mech, full, turns) are grouped into the fewest invocations that each fit LIMIT_S; the first group is `<key>`, the
 others `<key>+<parts>`. The estimate uses n from the catalog geometry and the fit of ContextSizing (approximate: weights, KV bytes per
@@ -50,28 +50,54 @@ def seconds(e, is_default):
     reuse = 2
     return {
         "mech": 5 + (130 if e.get("mmproj") else 90),                                          # weights, mechanism at 2,048 cells (+ image)
-        "full": 5 + 10 + depth / vf + 10 + build / vc + build / vu + 45 + 15,                  # fill, ckpt copies, two builds, trials, select
-        "turns": 10 + 15 + (n - 900) / (TURN_TPS * scale) + reuse * 25,                         # seed, select, the window read, reuse turns
+        "single": 5 + 10 + depth / vf + 10 + build / vc + 15,                                  # small ckpts, fill, ckpt copies, second-context build, select
+        "uni": 5 + depth / vf + build / vu + 45 + 15,                                          # fill again, unified build, trials, select
+        "turns": 10 + 15 + (n - 900) / (TURN_TPS * scale) + reuse * 25,                        # seed, select, the window read, reuse turns
     }
 
 
+ORDER = ["mech", "single", "uni", "turns"]
+
+
+def partitions(items):
+    """Every split of `items` into contiguous groups, fewest groups first."""
+    n = len(items)
+    out = []
+    for mask in range(1 << (n - 1)):
+        groups, cur = [], [items[0]]
+        for i in range(1, n):
+            if mask >> (i - 1) & 1: groups.append(cur); cur = []
+            cur.append(items[i])
+        groups.append(cur)
+        out.append(groups)
+    return sorted(out, key=len)
+
+
+def name(g):
+    return "+".join(g).replace("single+uni", "full")
+
+
 def groups(e, is_default):
-    """Contiguous groups of the parts mech, full, turns, fewest groups first, each within LIMIT_S (setup counted once per group)."""
+    """Contiguous groups of the parts, fewest groups first, each within LIMIT_S (setup counted once per group). `single` and `uni` stay
+    together as `full` unless `full` alone does not fit. A part that does not fit alone is returned as its own group and flagged by
+    --times (OVER): it needs a faster measured speed or a smaller cell."""
     s = seconds(e, is_default)
-    order = ["mech", "full", "turns"]
-    options = [[order], [order[:2], order[2:]], [order[:1], order[1:]], [[p] for p in order]]
-    for opt in options:
-        costs = [SETUP + sum(s[p] for p in g) for g in opt]
-        if all(c <= LIMIT_S for c in costs):
-            return [(g, c) for g, c in zip(opt, costs)]
-    return [([p], SETUP + s[p]) for p in order]
+    n = window(e); scale = 1.88e9 / e["params"]
+    # Together, the unified context is restored from the single context's state: no second fill.
+    s["full"] = s["single"] + 0.165 * n / (UNI_BUILD * scale) + 45
+    for order in (["mech", "full", "turns"], ORDER):
+        for opt in partitions(order):
+            costs = [SETUP + sum(s[p] for p in g) for g in opt]
+            if all(c <= LIMIT_S for c in costs):
+                return [(g, c) for g, c in zip(opt, costs)]
+    return [([p], SETUP + s[p]) for p in ORDER]
 
 
 def parts():
     out = {}
     for k, e in keys.items():
         for i, (g, c) in enumerate(groups(e, k == default_key)):
-            out[k if i == 0 else k + "+" + "+".join(g)] = ("+".join(g), c)
+            out[k if i == 0 else k + "+" + name(g)] = (name(g), c)
     out[default_key + "+override"] = ("override", SETUP + 10 + 3 * 25 + 4096 / FILL_TPS)
     return out
 
@@ -79,7 +105,7 @@ def parts():
 if len(sys.argv) < 2 or sys.argv[1] == "--list":
     print("\n".join(parts())); sys.exit(0)
 if sys.argv[1] == "--times":
-    for k, (p, t) in parts().items(): print(f"{k:34s} {p:16s} {t:4.0f} s")
+    for k, (p, t) in parts().items(): print(f"{k:34s} {p:16s} {t:4.0f} s{'  OVER the limit: needs a measured speed' if t > LIMIT_S else ''}")
     sys.exit(0)
 k = sys.argv[1].lower()
 if k not in parts():

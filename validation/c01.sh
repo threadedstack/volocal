@@ -6,7 +6,7 @@
 #             position shift and the notes inserted; a second sequence in a unified buffer; a second context on the same weights; the
 #             three swap ways; seq_rm back to the system boundary; the prewarm boundary and its first-token gain; the same with an image
 #             where the catalog gives the model a projector.
-#   full      Engine baselines at the loaded automatic size (the model selected in the app, its LLM then parked): reading speed with the
+#   single/uni  Engine baselines (`full` = both) at the loaded automatic size (the model selected in the app, its LLM then parked): reading speed with the
 #             window full; footprint at the trigger of 4.4 on one sequence, with a second context and with a unified build; the four
 #             checkpoint kinds (copy and restore time at the full window where they fit, at a small size always); reply speed on one
 #             sequence and on the unified buffer; the stop latency of one prefill chunk alone and with STT running on an injected recording.
@@ -37,7 +37,8 @@ fail=0
 . scripts/c01-lib.sh
 c01_resolve "${1:-}"
 TAG="${PART//+/-}"
-has() { [[ "+$PART+" == *"+$1+"* ]]; }
+# `full` is `single` + `uni`: the engine baselines on one sequence, and on the unified buffer with the stop trials.
+has() { case "$1" in single|uni) [[ "+$PART+" == *"+$1+"* || "+$PART+" == *"+full+"* ]] ;; *) [[ "+$PART+" == *"+$1+"* ]] ;; esac; }
 DEF="$(python3 -I -c "import json;d=json.load(open('Volocal/Resources/model-catalog.json'));print(d['defaultID'].split('/')[-1])")"
 NCTX="${C01_NCTX:-4096}"          # the user-override size of the override part
 MECH="${C01_MECH_NCTX:-2048}"     # the small size the mechanism probes run at (they prove criteria of mechanism, not of size)
@@ -137,7 +138,7 @@ if has turns || has override; then
 fi
 # The recording the STT trials run beside: each trial lasts about two chunk times (a chunk in a full unified buffer is seconds), so the
 # speech is about 12 s: long enough for the three trials that must fall inside it.
-if has full; then
+if has uni; then
   xcrun devicectl device copy to --device "$DEV" --domain-type appDataContainer --domain-identifier com.threadedstack.volocal \
     --source "$(scripts/make-utterance.sh "Tell me a long story about a robot who learns to paint on a rainy afternoon, and describe every colour and every brush stroke with care." --gap-ms 300 --rate 150 --out build/utterances/c01-stt.aiff)" \
     --destination Documents/c01-stt.aiff --quiet >/dev/null 2>&1 || { echo "FAIL copy the STT recording"; exit 1; }
@@ -163,14 +164,15 @@ fi
 
 # Parts at the automatic size: no user value for this model.
 $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":null}" >/dev/null
-if has mech && ! has full && ! has turns; then :
+if has mech && ! has single && ! has uni && ! has turns; then :
 else $D cmd select_model "{\"id\":\"$FILE\",\"force\":true}" 300 > "$EV/$KEY-select.json" 2>&1; fi
 if has turns; then
   $D cmd ctx_matrix "{\"part\":\"turns\",\"audios\":$AUD}" 560 > "$EV/$KEY-turns.json" 2>&1 || { echo "FAIL ctx_matrix turns: $(head -c 300 "$EV/$KEY-turns.json")"; exit 1; }
 fi
-if has mech || has full; then
-  MECHB=false; FULLB=false; has mech && MECHB=true; has full && FULLB=true
-  $D cmd ctx_matrix "{\"part\":\"probe\",\"file\":\"$FILE\",\"nCtx\":$MECH,\"mechanism\":$MECHB,\"engine\":$FULLB,\"audio\":\"c01-stt.aiff\"}" 560 > "$EV/$KEY-probe.json" 2>&1 || { echo "FAIL ctx_matrix probe: $(head -c 300 "$EV/$KEY-probe.json")"; exit 1; }
+if has mech || has single || has uni; then
+  MECHB=false; ENGB=false; SINGB=false; UNIB=false; has mech && MECHB=true; has single && SINGB=true; has uni && UNIB=true
+  { has single || has uni; } && ENGB=true
+  $D cmd ctx_matrix "{\"part\":\"probe\",\"file\":\"$FILE\",\"nCtx\":$MECH,\"mechanism\":$MECHB,\"engine\":$ENGB,\"single\":$SINGB,\"unified\":$UNIB,\"audio\":\"c01-stt.aiff\"}" 560 > "$EV/$KEY-probe.json" 2>&1 || { echo "FAIL ctx_matrix probe: $(head -c 300 "$EV/$KEY-probe.json")"; exit 1; }
 fi
 python3 -I - "$EV" "$KEY" "$BASEKEY" "$PART" <<'PY'
 import json,sys,os
@@ -202,14 +204,19 @@ else
   ck "$M" 'r["vision"]["status"]=="notApplicable"' "the catalog gives this model no projector: vision not applicable"
 fi
 fi
-if has full; then
-echo "== engine baselines ($BASEKEY, automatic size)"
+if has single; then
+echo "== engine baselines, one sequence ($BASEKEY, automatic size)"
 ck "$B" 'r["engine"]["readTokensPerSecondFull"]>0 and len(r["engine"]["fill"]["bands"])>=3 and r["engine"]["trigger"]["depth"]>0' "reading speed with the window full; trigger depth derived from the measured speed and exchange size"
 ck "$B" 'sorted(c["kind"] for c in r["engine"]["checkpointsSmall"]["kinds"])==sorted(["system","rolling","turn","beforeLastFrame"]) and all(c.get("restoreMs") is not None and c["mb"]>0 for c in r["engine"]["checkpointsSmall"]["kinds"])' "four checkpoint kinds: size, copy and restore time at the small size"
 ck "$B" 'sorted(c["kind"] for c in r["engine"]["checkpointsAtFull"])==sorted(["system","rolling","turn","beforeLastFrame"]) and all((c["fits"] and c.get("restoreMs") is not None and c.get("getMs") is not None) or (not c["fits"] and c["refused"] and c["availableMB"]>0 and c["marginMB"]>0) for c in r["engine"]["checkpointsAtFull"])' "four checkpoint kinds at the full window: copy and restore time, or the refusal with the memory numbers"
 ck "$B" 'not r["engine"]["recurrent"] or all(c["fits"] and c.get("restoreMs") is not None and c.get("getMs") is not None for c in r["engine"]["checkpointsAtFull"])' "hybrid model: the four checkpoint kinds at the full window have a measured copy and restore time (no refusal)"
-ck "$B" 'r["engine"]["footprintFullSingleMB"]>0 and r["engine"]["secondContextAtFull"]["footprintMB"]>0 and r["engine"]["footprintFullUnifiedMB"]>0 and r["engine"]["buildOnUnified"]["footprintMB"]>0' "footprint at the trigger: one sequence, with a second context, with a unified build"
-ck "$B" 'r["engine"]["turnAtFullWindow"]["replyTokensPerSecond"]>0 and r["engine"]["turnAtFullWindowUnified"]["replyTokensPerSecond"]>0' "reply speed on one sequence and on the unified buffer"
+ck "$B" 'r["engine"]["footprintFullSingleMB"]>0 and r["engine"]["secondContextAtFull"]["footprintMB"]>0' "footprint at the trigger: one sequence, with a second context"
+ck "$B" 'r["engine"]["turnAtFullWindow"]["replyTokensPerSecond"]>0' "reply speed on one sequence at the full window"
+fi
+if has uni; then
+echo "== engine baselines, unified buffer ($BASEKEY, automatic size)"
+ck "$B" 'r["engine"]["footprintFullUnifiedMB"]>0 and r["engine"]["buildOnUnified"]["footprintMB"]>0' "footprint at the trigger with a unified build"
+ck "$B" 'r["engine"]["turnAtFullWindowUnified"]["replyTokensPerSecond"]>0' "reply speed on the unified buffer at the full window"
 ck "$B" 'r["engine"]["stopAlone"]["n"]>=3 and r["engine"]["stopWithSTT"]["n"]>=3' "stop latency of one prefill chunk, alone and with STT running"
 ck "$B" 'r["engine"]["sttInjection"]["error"] is None and r["engine"]["sttInjection"]["trialsInside"]>=3' "the injection ran without error and at least 3 stop trials ran inside the spoken utterance"
 fi
@@ -219,9 +226,9 @@ ck "$B" '('"$TURN"')(r["turns"]["turns"]["turnFullRead"]) and r["turns"]["turns"
 ck "$B" 'all(('"$TURN"')(t) and t["reused"]>0.5*r["turns"]["nCtx"] for t in r["turns"]["turns"]["turnReuse"])' "normal turns at the full window (the first is the turn after the full read) reuse the state and reach first audio"
 ck "$B" 'not r["turns"]["recurrent"] or (lambda t: {"system","rolling"} <= {c["kind"] for c in t if c.get("restoreMs") is not None and c.get("copyMs") is not None})(r["turns"]["liveCheckpoints"])' "hybrid model: the app's own system and rolling checkpoints at the full window have a copy and restore time"
 fi
-if has full && has turns; then ck "$B" 'r["turns"]["nCtx"]==r["engine"]["nCtx"]' "turns and engine ran at the same loaded size"; fi
+if has single && has turns; then ck "$B" 'r["turns"]["nCtx"]==r["engine"]["nCtx"]' "turns and engine ran at the same loaded size"; fi
 if [ $fail = 0 ]; then
   has mech && python3 -I scripts/c01-calibration.py mechanism "$BASEKEY" "$M"
-  if has full || has turns; then python3 -I scripts/c01-calibration.py baseline "$BASEKEY" "$B"; fi
+  if has single || has uni || has turns; then python3 -I scripts/c01-calibration.py baseline "$BASEKEY" "$B"; fi
 fi
 exit $fail

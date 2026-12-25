@@ -5,6 +5,10 @@
 #   scripts/c01-prepare.sh <key> [<key> ...]      downloads each missing model, one at a time, smallest first, only while it fits
 #   scripts/c01-prepare.sh --missing              the same for every model that is not on the phone
 #   scripts/c01-prepare.sh --delete <key> ...     deletes ONLY files this step downloaded (ledger build/c01-downloaded.txt), via the app's delete
+#   scripts/c01-prepare.sh --dry-run [<key> ...]  offline (no phone): the download order, each file's size and the app commands that would run,
+#                                                 and which files the ledger would let --delete remove; what is on the phone and its free
+#                                                 space are read when the real run starts (the app's own preflight refuses a download that
+#                                                 does not fit)
 # Needs the device lock (VOLOCAL_LOCK_OWNER). Never deletes a file that was on the phone before.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
@@ -25,6 +29,27 @@ for k,e in cat.items():
 PY
 }
 case "${1:-}" in
+  --dry-run)
+    shift
+    python3 -I - "$LEDGER" "$@" <<'PY'
+import json,sys
+led=open(sys.argv[1]).read().split(); want=sys.argv[2:]
+cat={ (e["model"]+"-"+e["quant"]).lower(): e for e in json.load(open("Volocal/Resources/model-catalog.json"))["entries"]}
+keys=want or list(cat)
+bad=[k for k in keys if k not in cat]
+if bad: sys.exit("unknown key(s): "+", ".join(bad))
+order=sorted(keys,key=lambda k:cat[k]["sizeBytes"]); total=0
+print("DRY RUN (nothing is sent to the phone). A real run skips every model already on the phone and stops at the first that does not fit.")
+print("download order, smallest first:")
+for k in order:
+    e=cat[k]; total+=e["sizeBytes"]
+    print("  %-24s %5.2f GB  download_model {id:%s/%s}, then wait_download (timeout 1500 s)" % (k,e["sizeBytes"]/2**30,e["hfRepo"],e["hfFilename"]))
+print("  at most %.2f GB in total if none is on the phone" % (total/2**30))
+print("--delete would remove only files this step downloaded (delete_model through the app):")
+mine=[k for k in keys if cat[k]["hfFilename"] in led]
+print("  " + (", ".join(mine) if mine else "nothing yet (the ledger build/c01-downloaded.txt is empty for these keys)"))
+PY
+    exit 0 ;;
   --status|"") status; exit 0 ;;
   --delete)
     shift
