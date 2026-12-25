@@ -15,7 +15,9 @@ final class BackgroundWork {
     var exchangesFinal: () -> Bool = { true }
     /// Counts every change of the history; the rendered prompts the jobs poll for are cached on it (and on what else a prompt depends on).
     var revision: () -> Int = { 0 }
-    var targetCache: (key: Int, value: (target: JobTarget, windowStart: Int)?)?
+    var targetCache: (key: Int, value: (target: JobTarget, windowStart: Int, memory: MemoryPart)?)?
+    /// The memory block of the prompt each rendered target holds, by the target's key: the swap makes it the part the live prompt carries (4.4).
+    var boundaryMemory: [Int: MemoryPart] = [:]
     /// `b`: the measured break time per exchange of this conversation (`IdleWork.breaks`).
     var breakSeconds: () -> Double? = { nil }
 
@@ -141,6 +143,9 @@ extension LocalLlamaProvider: BackgroundEngine {
         var free: Int
         var exchange: Double
         var measurements: StepMeasurements?
+        /// The tokens the notes of the exchanges that are covered add to the memory block, on the first covered exchange (the rest 0): the sum is what a
+        /// step moves into the block (4.4: `B` carries the memory block as it will be). Empty with Auto-compact off or no note ready.
+        var notes: [Int] = []
     }
 
     private func stepInputs(_ ctx: LlamaContext, window: Int? = nil) async -> StepInputs? {
@@ -153,7 +158,25 @@ extension LocalLlamaProvider: BackgroundEngine {
         if let v = background.readSpeed, let breakSeconds = background.breakSeconds(), breakSeconds > 0 {
             m = StepMeasurements(exchange: e, readSpeed: v, breakSeconds: breakSeconds)
         }
-        return StepInputs(window: w, budget: b, fixed: b.system + b.rules + b.tools + b.template + b.memory, free: b.historyRoom - w.history, exchange: e, measurements: m)
+        return StepInputs(window: w, budget: b, fixed: b.system + b.rules + b.tools + b.template + b.memory, free: b.historyRoom - w.history, exchange: e, measurements: m,
+                          notes: coveredNotes(w, budget: b))
+    }
+
+    /// The exchanges of the window a note covers (from the oldest), and what their notes add to the memory block when they leave (4.4).
+    private func coveredNotes(_ w: Window, budget b: ContextBudget) -> [Int] {
+        guard let memory, memory.enabled else { return [] }
+        let users = w.starts
+        var lastSeqs: [Int64?] = []
+        for (i, u) in users.enumerated() { lastSeqs.append(w.conversation[(i + 1 < users.count ? users[i + 1] : w.conversation.count) - 1].seq) }
+        let covered = min(ContextAssembler.coveredExchanges(lastSeqs: lastSeqs, coveredThrough: memory.coveredThrough), users.count - 1)
+        guard covered > 0, let seq = w.conversation[users[covered]].seq else { return [] }
+        let rules = Array(alwaysRuleTexts.prefix(ruleSelection(window: b.window)))
+        let cost = memoryCost(persona: persona, rules: rules, tools: promptTools.map(\.forLocal), count: tokenCounter)
+        let roomBase = b.window - b.system - b.rules - b.tools - b.reply - b.template
+        let newest = w.exchangeTokens.last ?? 0
+        let after = ContextAssembler.block(entries: memory.entries, facts: memory.facts, firstVerbatimSeq: seq, allowed: roomBase - newest, cost: cost)
+        let tokens = after.isEmpty ? 0 : cost(after.text)
+        return [max(0, tokens - b.memory)] + Array(repeating: 0, count: covered - 1)
     }
 
     /// Bytes the build's own checkpoints add (4.4: the checkpoints of two sequences are in the fit check): a model that cannot trim takes the system
@@ -168,14 +191,14 @@ extension LocalLlamaProvider: BackgroundEngine {
     private func stepPlan(_ ctx: LlamaContext, _ i: StepInputs, path: StepPath) async -> CompactionStep.Plan? {
         // In place and remote need only `e` (due when `free < e`, `B` is 0); the rebuild paths need `v` and `b` too.
         guard let m = i.measurements ?? (path == .inPlace || path == .remote ? StepMeasurements(exchange: i.exchange, readSpeed: 0, breakSeconds: 0) : nil) else { return nil }
-        var plan = CompactionStep.plan(path: path, free: i.free, fixed: i.fixed, exchanges: i.window.exchangeTokens, notes: [], m)
+        var plan = CompactionStep.plan(path: path, free: i.free, fixed: i.fixed, exchanges: i.window.exchangeTokens, notes: i.notes, m)
         if path == .secondContext {
             let cells = plan.build + Int((plan.k.map { Double($0) * i.exchange } ?? i.exchange).rounded(.up))
             background.secondCells = cells
             let fits = MemoryEstimator.fitsBuild(extraBytes: MemoryEstimator.buildContextBytes(geometry: loadedGeometry, params: loadedParams, cells: cells) + (await buildCheckpointBytes(ctx)),
                                                  footprint: MemoryBudget.footprint())
             background.secondRefused = !fits
-            if !fits { plan = CompactionStep.plan(path: .sharedCells, free: i.free, fixed: i.fixed, exchanges: i.window.exchangeTokens, notes: [], m) }
+            if !fits { plan = CompactionStep.plan(path: .sharedCells, free: i.free, fixed: i.fixed, exchanges: i.window.exchangeTokens, notes: i.notes, m) }
         }
         return plan
     }
@@ -214,8 +237,12 @@ extension LocalLlamaProvider: BackgroundEngine {
             return step
         }
         let path = StepPath(mech)
-        guard let plan = await stepPlan(ctx, i, path: path) else { return nil }
+        guard var plan = await stepPlan(ctx, i, path: path) else { return nil }
         background.notePlan(plan, path: path)
+        if path == .inPlace, !plan.due, memoryIsStale(conversation: w.conversation, start: w.start, window: i.budget.window, newest: w.exchangeTokens.last ?? 0,
+                                                      terms: (i.budget.system, i.budget.rules, i.budget.tools, i.budget.reply, i.budget.template)) {
+            plan = CompactionStep.Plan(due: true, leaving: 0, build: 0, k: nil, threshold: plan.threshold)   // nothing leaves: the new notes join the block
+        }
         guard plan.due, plan.leaving > 0 || path == .inPlace else { return nil }
         let (at, anchor) = keep(plan.leaving)
         let step = BuildStep(path: StepPath(mech), plan: plan, keepFrom: at, anchor: anchor)
@@ -252,7 +279,7 @@ extension LocalLlamaProvider: BackgroundEngine {
 
     /// The prompt the next turn starts with, up to the user's text, for the conversation as it is now (4.4): the next prompt rendered with
     /// two different user texts by the render a real turn uses; the boundary of the two is what a prewarm or a build reads.
-    private func boundaryTarget(hint explicit: Int?, finalOnly: Bool = false) async -> (target: JobTarget, windowStart: Int)? {
+    private func boundaryTarget(hint explicit: Int?, finalOnly: Bool = false) async -> (target: JobTarget, windowStart: Int, memory: MemoryPart)? {
         guard let ctx = llamaContext, let source = background.messages, !isInactive, !isBackgrounded, prefixReuseEnabled else { return nil }
         _ = source
         var h = Hasher()
@@ -260,14 +287,16 @@ extension LocalLlamaProvider: BackgroundEngine {
         h.combine(template.id); h.combine(thinking.rawValue); h.combine(explicit); h.combine(finalOnly); h.combine(finalOnly && !background.exchangesFinal())
         h.combine(historyStart); h.combine(historyAnchor); h.combine(ctx.contextSize); h.combine(sampling.maxTokens); h.combine(lastTemplateTokens)
         h.combine(isVisionLoaded); h.combine(prefixReuseEnabled)
+        h.combine(memory?.version ?? -1); h.combine(memory?.enabled ?? false); h.combine(memoryPart?.firstVerbatimSeq)
         let cacheKey = h.finalize()
         if let c = background.targetCache, c.key == cacheKey { return c.value }
         let value = await renderBoundary(ctx, hint: explicit, finalOnly: finalOnly)
         background.targetCache = (cacheKey, value)
+        if let value { background.boundaryMemory = [value.target.key: value.memory] }
         return value
     }
 
-    private func renderBoundary(_ ctx: LlamaContext, hint explicit: Int?, finalOnly: Bool) async -> (target: JobTarget, windowStart: Int)? {
+    private func renderBoundary(_ ctx: LlamaContext, hint explicit: Int?, finalOnly: Bool) async -> (target: JobTarget, windowStart: Int, memory: MemoryPart)? {
         guard var conversation = liveConversation(), conversation.contains(where: { $0.role == .user }), conversation.last?.role == .assistant else { return nil }
         let template = self.template, thinking = self.thinking
         // The build reads only final exchanges (4.4): the one still being spoken is read after it becomes final.
@@ -300,9 +329,17 @@ extension LocalLlamaProvider: BackgroundEngine {
         let toolTokens = await renderedToolTokens(renderTools, system: sysText, ctx: ctx)
         let params = sampling
         let replyReserve = ContextBudget.replyReserve(params, thinking: thinking)
+        // The window and the memory block it brings settle together, as a turn does; the build adopts the block it was rendered with at the swap.
+        let newestExchange = counts[lastUser..<(conversation.count - 1)].reduce(0, +)
+        let memCost = memoryCost(persona: persona, rules: rulesList, tools: renderTools, count: tokenCounter)
+        var settledMemory = MemoryPart.empty
         func buildPrompt(room: Int) async -> Assembled {
-            await Self.assemble(
-                conversation: conversation, counts: counts, hint: hint, room: room, persona: persona, rules: rulesList, protectedSuffix: protectedSuffix,
+            let settled = settleMemory(conversation: conversation, counts: counts, hint: hint, protectFrom: ImageHistory.newestImageIndex(conversation),
+                                       roomBase: room, newest: newestExchange, snapshot: explicit == nil ? memoryPart : nil, cost: memCost)
+            settledMemory = settled.part
+            return await Self.assemble(
+                conversation: conversation, counts: counts, hint: settled.start, room: max(0, room - settled.part.tokens), persona: persona, rules: rulesList,
+                memory: settled.part.block.part, protectedSuffix: protectedSuffix,
                 renderTools: renderTools, tooling: tooling, template: template, thinking: thinking, onWindow: { _, _ in },
                 reserve: { replyReserve + toolTokens },
                 imageTokens: { costs[$0.id] ?? LlamaContext.imageFallbackTokens },
@@ -320,7 +357,7 @@ extension LocalLlamaProvider: BackgroundEngine {
             var extraTokens = 0
             for t in built.fit.turns where !t.sizeExtra.isEmpty { extraTokens += await ctx.tokenCount(t.sizeExtra) }
             let keptSum = built.fit.turns.map { built.windowStart + $0.source }.filter { counts.indices.contains($0) }.reduce(0) { $0 + counts[$1] }
-            templateTokens = max(0, built.tokens - sysTokens - toolTokens - keptSum - extraTokens)
+            templateTokens = max(0, built.tokens - sysTokens - toolTokens - settledMemory.tokens - keptSum - extraTokens)
             let next = max(0, ctx.contextSize - sysTokens - toolTokens - replyReserve - templateTokens)
             guard next < usedRoom else { break }
             usedRoom = next
@@ -335,7 +372,7 @@ extension LocalLlamaProvider: BackgroundEngine {
         let hints = ctx.trimsInPlace ? PrefixHints() : Self.prefixHints(template: template, rendered: built.rendered, thinking: thinking, tooling: tooling)
         let target = JobTarget(renderA: built.prompt, renderB: promptB, prefixText: prefix, addSpecial: template.addSpecial(forRendered: built.prompt),
                                images: built.rendered.flatMap(\.images), hints: hints, readLimit: finalOnly ? nil : exchangeTokens)
-        return (target, built.windowStart)
+        return (target, built.windowStart, settledMemory)
     }
 
     func prewarmTarget() async -> JobTarget? { await boundaryTarget(hint: nil)?.target }
@@ -378,7 +415,10 @@ extension LocalLlamaProvider: BackgroundEngine {
         guard let ctx = llamaContext, let report = try await ctx.jobSwap(target: target) else { return nil }
         // The next turn's window starts where the build's does, so its prompt is the swapped one plus the new message. A turn that started
         // during the await computed its own window: it is left alone.
-        if turn == turnSeq { historyStart = step.keepFrom; historyAnchor = step.anchor }
+        if turn == turnSeq {
+            historyStart = step.keepFrom; historyAnchor = step.anchor
+            if let part = background.boundaryMemory[target.key] { memoryPart = memory?.enabled == true ? part : nil }
+        }
         background.noteSwap(report)
         if llamaContext === ctx { MemoryBudget.llmCheckpointBytes = UInt64(await ctx.checkpointBytes) }
         logger.info("[bg] swapped way=\(report.way.rawValue) ms=\(String(format: "%.1f", report.ms)) entries=\(report.entries) window_start=\(step.keepFrom)")
@@ -388,7 +428,10 @@ extension LocalLlamaProvider: BackgroundEngine {
     func rewriteInPlace(_ step: BuildStep, _ target: JobTarget) async throws -> Bool {
         let turn = turnSeq
         guard let ctx = llamaContext, try await ctx.jobRewriteInPlace(target: target) != nil else { return false }
-        if turn == turnSeq { historyStart = step.keepFrom; historyAnchor = step.anchor }
+        if turn == turnSeq {
+            historyStart = step.keepFrom; historyAnchor = step.anchor
+            if let part = background.boundaryMemory[target.key] { memoryPart = memory?.enabled == true ? part : nil }
+        }
         background.noteInPlace()
         logger.info("[bg] rewritten in place window_start=\(step.keepFrom)")
         return true

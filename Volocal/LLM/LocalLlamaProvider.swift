@@ -187,6 +187,12 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// Always-kept tail of the system prompt (the mood instruction, M01). Never truncated.
     var protectedSuffix = ""
 
+    /// The saved history the prompt can carry (4.2): notes, summaries and facts; nil in the tests that have no timeline.
+    var memory: MemoryContext?
+    /// The memory block the last prompt carried (4.4): kept while the window's first exchange is the one it was built for, so the bytes in front
+    /// of the window stay the same between steps. Cleared with the cells (a model load, Reset chat).
+    var memoryPart: MemoryPart?
+
     /// Chat template preset and thinking mode for this model (A04; A06/S02 make them settings, A04b adds
     /// GGUF/Jinja). Default: the Qwen3 preset with thinking off (empty think block), the shipped model's mode.
     var template: ChatTemplate = ChatTemplates.qwen3 { didSet { BrainChange.post() } }
@@ -498,7 +504,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     }
 
     /// New conversation: the history-window hint belongs to the old one.
-    func resetConversationState() { historyStart = 0; historyAnchor = nil; lastTemplateTokens = 0; retainedID = nil; conversationStart = Date(); toolFormatCache = nil; dropBackgroundState() }
+    func resetConversationState() { historyStart = 0; historyAnchor = nil; memoryPart = nil; lastTemplateTokens = 0; retainedID = nil; conversationStart = Date(); toolFormatCache = nil; dropBackgroundState() }
 
     func unloadModel() {
         NotificationCenter.default.post(name: .conversationSetupChanged, object: nil)
@@ -613,6 +619,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// on the turn path.
     struct BudgetCapture {
         var systemText: String
+        /// The memory block the prompt carried (with its separator) and what it took of the window.
+        var memory = ""
+        var memoryTokens = 0
         var toolSpecs: [ToolSpec]
         /// Tokens of the kept messages' text, of their images, and the texts of their rendered tool calls.
         var messageTokens: Int
@@ -643,7 +652,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     }
 
     /// The count in use: the loaded tokenizer's, else UTF-8 bytes (never fewer than the tokens).
-    private var tokenCounter: (String) -> Int {
+    var tokenCounter: (String) -> Int {
         { [llamaContext] t in llamaContext?.tokenCountNow(t) ?? ContextBudget.estimate(t, charsPerToken: nil) }
     }
 
@@ -729,12 +738,12 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let total: Int
         if let known = c.promptTokens { total = known } else { total = await ctx.tokenCount(c.prompt) }
         if lastBudgetCapture != nil, lastBudgetCapture?.prompt == c.prompt { lastBudgetCapture?.promptTokens = total }
-        let templateTokens = max(0, total - thenSys - thenTools - c.messageTokens - extras)
+        let templateTokens = max(0, total - thenSys - thenTools - c.memoryTokens - c.messageTokens - extras)
         // The rules in the prompt (the one selection). `rul` is what they add to the system block (tokens with them less without), so
         // `sys + rul` is the block's real size.
         let used = ruleSelection(window: n)
         let rul = used == 0 ? 0 : max(0, ctx.tokenCountNow(currentSystemText(tools: tools, rules: Array(texts[0..<used]))) - sys)
-        let budget = ContextBudget(window: n, system: sys, rules: rul, tools: toolTokens, reply: reply, template: templateTokens,
+        let budget = ContextBudget(window: n, system: sys, rules: rul, tools: toolTokens, memory: c.memoryTokens, reply: reply, template: templateTokens,
                                    history: c.messageTokens + c.imageTokens + extras, incoming: c.incoming, rulesUsed: used, rulesTotal: texts.count)
         return (budget, true)
     }
@@ -1194,6 +1203,12 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
            historyAnchor == "\(conversation[historyStart].role)|\(conversation[historyStart].content)" {
             hint = historyStart
         }
+        // The cells were lost (a launch, a reload, a warning): the first reply reads the step-form prompt, the system block, the memory block and
+        // the exchanges no note covers (4.4). Otherwise the window start stays where the last prompt put it.
+        if memory?.enabled == true, !prefillOnly, prefix == nil, await ctx.jobResident(.live) == 0 {
+            hint = stepFormStart(conversation: conversation, from: hint)
+            memoryPart = nil
+        }
         // The budget terms of this prompt, measured (context plan 4.1): the history room `H` is what is left of the loaded context.
         let sysText = ChatTemplates.sanitize(rulesList.isEmpty ? personaText : personaText + PromptComposer.separator + RulesBlock.render(rulesList))
             + PromptComposer.suffix(protectedSuffix, tools: renderTools)
@@ -1202,9 +1217,18 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let prefixTokens = prefix == nil ? 0 : await ctx.tokenCount(prefix ?? "")
         let replyReserve = ContextBudget.replyReserve(params, thinking: thinking)
         let room = max(0, ctx.contextSize - sysTokens - toolTokens - replyReserve - prefixTokens - lastTemplateTokens)
+        // The newest exchange, which the memory block never takes the room of (4.2).
+        let newestExchange = conversation.lastIndex(where: { $0.role == .user }).map { counts[$0...].reduce(0, +) } ?? 0
+        let memCost = memoryCost(persona: personaText, rules: rulesList, tools: renderTools, count: tokenCounter)
+        var settledMemory = MemoryPart.empty
         func buildPrompt(room: Int) async -> Assembled {
-            await Self.assemble(
-                conversation: conversation, counts: counts, hint: hint, room: room, persona: personaText, rules: rulesList, protectedSuffix: protectedSuffix,
+            // The window and the memory block it brings settle together: `H` takes `mem` out, and `mem` depends on where the window starts.
+            let settled = settleMemory(conversation: conversation, counts: counts, hint: hint, protectFrom: ImageHistory.newestImageIndex(conversation),
+                                       roomBase: room, newest: newestExchange, snapshot: memoryPart, cost: memCost)
+            settledMemory = settled.part
+            return await Self.assemble(
+                conversation: conversation, counts: counts, hint: settled.start, room: max(0, room - settled.part.tokens), persona: personaText, rules: rulesList,
+                memory: settled.part.block.part, protectedSuffix: protectedSuffix,
                 renderTools: renderTools, tooling: tooling, template: template, thinking: thinking,
                 onWindow: { windowStart, kept in
                     // A pre-decode (prefillOnly) leaves the window state alone: the turn that follows computes it itself.
@@ -1242,7 +1266,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             var extraTokens = 0
             for t in built.fit.turns where !t.sizeExtra.isEmpty { extraTokens += await ctx.tokenCount(t.sizeExtra) }
             let keptSum = built.fit.turns.map { built.windowStart + $0.source }.filter { counts.indices.contains($0) }.reduce(0) { $0 + counts[$1] }
-            lastTemplateTokens = max(0, built.tokens - sysTokens - toolTokens - keptSum - extraTokens)
+            lastTemplateTokens = max(0, built.tokens - sysTokens - toolTokens - settledMemory.tokens - keptSum - extraTokens)
             let next = max(0, ctx.contextSize - sysTokens - toolTokens - replyReserve - prefixTokens - lastTemplateTokens)
             guard next < usedRoom else { break }
             usedRoom = next
@@ -1257,9 +1281,12 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             // The template's tokens as this prompt held them: what the next turn's room takes out first.
             var extraTokens = 0
             for t in fit.turns where !t.sizeExtra.isEmpty { extraTokens += await ctx.tokenCount(t.sizeExtra) }
-            lastTemplateTokens = max(0, built.tokens - sysTokens - toolTokens - kept.reduce(0) { $0 + counts[$1] } - extraTokens)
+            // What the memory block really took: the fitter may have cut it below what was settled.
+            let memoryTokens = fit.memory == settledMemory.block.part ? settledMemory.tokens : (fit.memory.isEmpty ? 0 : memCost(String(fit.memory.dropFirst(PromptComposer.separator.count))))
+            lastTemplateTokens = max(0, built.tokens - sysTokens - toolTokens - memoryTokens - kept.reduce(0) { $0 + counts[$1] } - extraTokens)
+            memoryPart = memory?.enabled == true ? settledMemory : nil
             lastBudgetCapture = BudgetCapture(
-                systemText: fit.persona + fit.rules + fit.suffix, toolSpecs: renderTools,
+                systemText: fit.persona + fit.rules + fit.suffix, memory: fit.memory, memoryTokens: memoryTokens, toolSpecs: renderTools,
                 messageTokens: kept.reduce(0) { $0 + counts[$1] - imageTokens(conversation[$1]) }, imageTokens: kept.reduce(0) { $0 + imageTokens(conversation[$1]) },
                 extraTexts: fit.turns.map(\.sizeExtra).filter { !$0.isEmpty },
                 incoming: conversation.last.map { $0.role == .user ? counts[counts.count - 1] : 0 } ?? 0)

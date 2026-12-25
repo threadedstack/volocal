@@ -86,4 +86,23 @@ struct MemoryBlock: Equatable, Sendable {
         while lo < hi { let mid = (lo + hi) / 2; if fits(make(entries.count, mid)) { hi = mid } else { lo = mid + 1 } }
         return make(entries.count, lo)
     }
+
+    /// The block text (with or without its separator) without its oldest line: the first entry line of "Earlier:", else the first fact line.
+    /// A header whose lines are all gone goes with them. nil when nothing is left to drop. The prompt fitter's last resort (4.2).
+    static func droppingOldestLine(of part: String) -> String? {
+        guard !part.isEmpty else { return nil }
+        let lead = part.hasPrefix(PromptComposer.separator) ? PromptComposer.separator : ""
+        var lines = String(part.dropFirst(lead.count)).components(separatedBy: "\n")
+        func isHeader(_ l: String) -> Bool { l == earlierHeader || l == factsHeader }
+        guard let i = lines.firstIndex(where: { !isHeader($0) && !$0.isEmpty }) else { return nil }
+        lines.remove(at: i)
+        // A header with nothing under it goes, and the blank line before the next section with it.
+        var out: [String] = []
+        for (k, l) in lines.enumerated() {
+            if isHeader(l), k + 1 >= lines.count || lines[k + 1].isEmpty || isHeader(lines[k + 1]) { continue }
+            out.append(l)
+        }
+        let text = out.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? "" : lead + text
+    }
 }

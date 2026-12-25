@@ -60,11 +60,11 @@ extension Array where Element == ConversationMessage {
         map { m in
             switch m.role {
             case .user: return ChatMessage(role: .user, content: RecallBlock.prompt(recall: m.recall, text: m.rawText ?? m.text), images: m.images, frameCount: m.frameCount,
-                                            tokens: m.tokens, tokenizer: m.tokenizer, sourceID: m.id)
+                                            tokens: m.tokens, tokenizer: m.tokenizer, sourceID: m.id, seq: m.seq)
             case .assistant: return ChatMessage(role: .assistant, content: m.rawText ?? m.text, images: m.images, toolCalls: m.toolCalls, toolCallText: m.toolCallText,
-                                                tokens: m.tokens, tokenizer: m.tokenizer, sourceID: m.id)
+                                                tokens: m.tokens, tokenizer: m.tokenizer, sourceID: m.id, seq: m.seq)
             case .tool: return ChatMessage(role: .tool, content: m.toolResult?.text ?? m.text, images: m.toolResult?.images ?? m.images,
-                                           toolCallID: m.toolResult?.callID, tokens: m.tokens, tokenizer: m.tokenizer, sourceID: m.id)
+                                           toolCallID: m.toolResult?.callID, tokens: m.tokens, tokenizer: m.tokenizer, sourceID: m.id, seq: m.seq)
             }
         }
     }

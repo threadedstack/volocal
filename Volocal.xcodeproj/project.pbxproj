@@ -87,6 +87,7 @@
 		3FCC20EF503387C91852423B /* unsloth_Qwen3.5-0.8B-GGUF.json in Resources */ = {isa = PBXBuildFile; fileRef = 708F9E6532C85FCB259766DF /* unsloth_Qwen3.5-0.8B-GGUF.json */; };
 		3FF21393CB1FC478D9E7E8BD /* FrameWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 970BB4980AE2B8EF0359720E /* FrameWindow.swift */; };
 		417EE3FD0DE7361E6E104B2B /* SettingsRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65EFE7B9578EA76CEDA12210 /* SettingsRootView.swift */; };
+		4222C83628F0DE5302E78008 /* MemoryContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0493055768E537C551145DA /* MemoryContext.swift */; };
 		4757A4E51BC6595C813BE66D /* ModelSentinel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23D27464A28E8469DC03565 /* ModelSentinel.swift */; };
 		478CAB7CDE78437B13F43B47 /* ModelGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = C16D8AE727B54CBE6AC2C957 /* ModelGeometry.swift */; };
 		48A576236B4FD658D6CE918F /* RouteStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BC2F8F58F05F808F659FB70 /* RouteStatus.swift */; };
@@ -215,6 +216,7 @@
 		9E4EE9F5B101FFBA260F7CB1 /* ModelResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A3C003B5D7F3AE76445FF26 /* ModelResolver.swift */; };
 		9F342F5585260837F1A2F949 /* HarnessCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71A4982EC13E333359B03740 /* HarnessCommands.swift */; };
 		A03EE7D67AD0A63FC7E16072 /* ModelRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 291266CACA92E5C922EAEAD6 /* ModelRegistry.swift */; };
+		A06182230EEC3A0F50968A2A /* LocalLlamaProvider+Memory.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4F05D955D59A6C7B0384696 /* LocalLlamaProvider+Memory.swift */; };
 		A086A50949C15ED7955D3E2B /* EmbedderModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CAFEC9A294C31197A89647F /* EmbedderModel.swift */; };
 		A093396DA053A94813E3FCA1 /* PowerMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74BDF415ACE00F40E85F5D8B /* PowerMonitor.swift */; };
 		A0EC9DA870392AC815B050B0 /* BrainSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4286B139F0E11C9636AA27D /* BrainSettingsView.swift */; };
@@ -562,6 +564,7 @@
 		9DD6980625CE43C39ACE505F /* Utf8StreamDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Utf8StreamDecoder.swift; sourceTree = "<group>"; };
 		9F9F207A7AC8B9C7FB5FBF9F /* HermesToolFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HermesToolFormat.swift; sourceTree = "<group>"; };
 		9FFE3349DE0BC185B497A734 /* GGUFMetadataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GGUFMetadataTests.swift; sourceTree = "<group>"; };
+		A0493055768E537C551145DA /* MemoryContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryContext.swift; sourceTree = "<group>"; };
 		A05A6BC96E0FEF9C7D9D60CC /* MemoryCallThresholdTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryCallThresholdTests.swift; sourceTree = "<group>"; };
 		A24B70B1FC8CE2B5CA8BEAF0 /* LlamaContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LlamaContext.swift; sourceTree = "<group>"; };
 		A39E1C6BA2D68B77FC48407A /* LLMBackgroundTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMBackgroundTests.swift; sourceTree = "<group>"; };
@@ -599,6 +602,7 @@
 		C1F3808A683F3245246A282F /* BackgroundWork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundWork.swift; sourceTree = "<group>"; };
 		C39C0BF37937D7BD73959753 /* LoadEstimateReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadEstimateReport.swift; sourceTree = "<group>"; };
 		C3F119EF4BADF9473129B4B3 /* TurnTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurnTracker.swift; sourceTree = "<group>"; };
+		C4F05D955D59A6C7B0384696 /* LocalLlamaProvider+Memory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LocalLlamaProvider+Memory.swift"; sourceTree = "<group>"; };
 		C623C0A67514B47504437D43 /* SettingsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTab.swift; sourceTree = "<group>"; };
 		C693C87CF4EC258D788DC086 /* ContextBudgetModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextBudgetModelTests.swift; sourceTree = "<group>"; };
 		C792F48B773B8AB7FB665186 /* SystemMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemMetrics.swift; sourceTree = "<group>"; };
@@ -1122,6 +1126,7 @@
 				2315FEB668579CE9B2410109 /* LLMManager.swift */,
 				01A11670FA808E651313DD4A /* LLMRouter.swift */,
 				CCAF921360FBAE1B5DC2DFB9 /* LocalLlamaProvider.swift */,
+				C4F05D955D59A6C7B0384696 /* LocalLlamaProvider+Memory.swift */,
 				B23D27464A28E8469DC03565 /* ModelSentinel.swift */,
 				4A1501C92B8F6B3DAFC0A6CB /* NoteWriters.swift */,
 				F17698CAD8E32C17B7D25E4B /* PromptAssembly.swift */,
@@ -1202,6 +1207,7 @@
 			children = (
 				8CAFEC9A294C31197A89647F /* EmbedderModel.swift */,
 				CCD9E5909FCF3D3FAE2A9A10 /* MemoryBlock.swift */,
+				A0493055768E537C551145DA /* MemoryContext.swift */,
 				87CE61CE036BB105F3EEDD82 /* MemoryEmbedder.swift */,
 				DE3BAF7952E118C67C1C54D4 /* MemoryTypes.swift */,
 				F42C22E91E31F9363DC09169 /* RecallBlock.swift */,
@@ -1651,12 +1657,14 @@
 				5F4DFC520C859FAFDA0A91E2 /* LlamaContext+Notes.swift in Sources */,
 				57CDC8721D4682FA2D0ED0B1 /* LlamaContext.swift in Sources */,
 				3986BC58B25A10F4CA3A04AA /* LoadEstimateReport.swift in Sources */,
+				A06182230EEC3A0F50968A2A /* LocalLlamaProvider+Memory.swift in Sources */,
 				9A5B7347517E90E9A25E8390 /* LocalLlamaProvider.swift in Sources */,
 				5253DB6F4FB7D4AFD8EBCABC /* LocalModelStore.swift in Sources */,
 				7EB53C288ED42D33E1218C44 /* LookTool.swift in Sources */,
 				0750BECBE001790B797D65F3 /* LookToolText.swift in Sources */,
 				542F62C8079AF3F94DE98086 /* MemoryBlock.swift in Sources */,
 				B3013885D43B75DFF4F4D24C /* MemoryBudget.swift in Sources */,
+				4222C83628F0DE5302E78008 /* MemoryContext.swift in Sources */,
 				E592D90E2CAF02424EC4B51B /* MemoryEmbedder.swift in Sources */,
 				6F83CCB8DC4BF54B7472B26E /* MemoryEstimator.swift in Sources */,
 				A1299C7421140424FBCACB94 /* MemorySettingsView.swift in Sources */,

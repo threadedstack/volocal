@@ -40,8 +40,10 @@ enum PromptComposer {
         var instruction: String
         /// The user's always-rules block (`RulesBlock`), "" when there is none. After the persona, before the instruction.
         var rules = ""
-        /// Everything in front of the protected suffix: the persona, then the rules.
-        var personaSide: String { rules.isEmpty ? persona : persona + PromptComposer.separator + rules }
+        /// The memory block of the prompt (`MemoryBlock.part`, with its separator), "" with none (C04). After the rules, before the instruction.
+        var memory = ""
+        /// Everything in front of the protected suffix: the persona, then the rules, then the memory block.
+        var personaSide: String { (rules.isEmpty ? persona : persona + PromptComposer.separator + rules) + memory }
         var full: String { personaSide + suffix }
     }
 
