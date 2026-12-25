@@ -325,6 +325,17 @@ final class RecallTests: XCTestCase {
         XCTAssertNil(RecallBlock.build(hits: [], ceiling: 1_000, count: words, timeZone: utc), "zero hits: no block")
     }
 
+    func testTheFramingLineCountsAgainstTheTimeBoundSoAHitThatFitWithoutItNoLongerFitsOnATightWait() throws {
+        let h = hit(1, "I ran into my old neighbour Zbigniew at the market today and he gave me his new phone number, 555 0142.", cosine: 0.9,
+                    neighbour: turn(2, .assistant, "Nice to catch up with an old neighbour."))
+        let full = try XCTUnwrap(RecallBlock.build(hits: [h], ceiling: 1_000, count: words, timeZone: utc))
+        let withoutLine = words(full.text.replacingOccurrences(of: "\n" + RecallBlock.instruction, with: ""))
+        XCTAssertLessThan(withoutLine, full.tokens)
+        // A ceiling that held the block before the line was added (the wait's v x w on the phone: 107 tokens against 96 and 110) holds no block now.
+        XCTAssertNil(RecallBlock.build(hits: [h], ceiling: full.tokens - 1, count: words, timeZone: utc), "the line is read before the reply: it is inside the bound")
+        XCTAssertEqual(try XCTUnwrap(RecallBlock.build(hits: [h], ceiling: full.tokens, count: words, timeZone: utc)).tokens, full.tokens)
+    }
+
     func testTheBlockFollowsTheCeiling() throws {
         let hits = (0..<8).map { hit(Int64($0 * 2 + 1), "fact number \($0) is something the user said once", cosine: 0.9) }
         var sizes: [Int] = []
