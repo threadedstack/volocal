@@ -1,0 +1,906 @@
+{
+ "saved": 92,
+ "Ns": [
+  92,
+  400,
+  1000,
+  4000,
+  10000,
+  40000
+ ],
+ "queries": {
+  "positives": 61,
+  "unrelated": 69,
+  "relabelled": 22
+ },
+ "variantsCompared": 16,
+ "perN": {},
+ "A_headline": {
+  "statistic": "z of CSLS (k = ceil(sqrt N)), statistics over all rows, union term kind",
+  "cutFittedAt92": 4.7202,
+  "table": [
+   {
+    "N": 92,
+    "cut": 4.72,
+    "positives": "46/61",
+    "unrelatedAccepted": "0/69",
+    "relabelledAccepted": "8/22",
+    "maxUnrelatedZ": 4.72,
+    "refitCut": 4.72,
+    "positivesAtRefit": "46/61",
+    "kindOnlyFalseAccepts": 0
+   },
+   {
+    "N": 400,
+    "cut": 4.72,
+    "positives": "53/61",
+    "unrelatedAccepted": "11/69",
+    "relabelledAccepted": "13/22",
+    "maxUnrelatedZ": 6.126,
+    "refitCut": 6.126,
+    "positivesAtRefit": "47/61",
+    "kindOnlyFalseAccepts": 0
+   },
+   {
+    "N": 1000,
+    "cut": 4.72,
+    "positives": "58/61",
+    "unrelatedAccepted": "21/69",
+    "relabelledAccepted": "14/22",
+    "maxUnrelatedZ": 7.419,
+    "refitCut": 7.419,
+    "positivesAtRefit": "45/61",
+    "kindOnlyFalseAccepts": 0
+   },
+   {
+    "N": 4000,
+    "cut": 4.72,
+    "positives": "61/61",
+    "unrelatedAccepted": "43/69",
+    "relabelledAccepted": "18/22",
+    "maxUnrelatedZ": 8.321,
+    "refitCut": 8.321,
+    "positivesAtRefit": "40/61",
+    "kindOnlyFalseAccepts": 0
+   },
+   {
+    "N": 10000,
+    "cut": 4.72,
+    "positives": "61/61",
+    "unrelatedAccepted": "50/69",
+    "relabelledAccepted": "19/22",
+    "maxUnrelatedZ": 9.29,
+    "refitCut": 9.29,
+    "positivesAtRefit": "29/61",
+    "kindOnlyFalseAccepts": 0
+   },
+   {
+    "N": 40000,
+    "cut": 4.72,
+    "positives": "61/61",
+    "unrelatedAccepted": "54/69",
+    "relabelledAccepted": "20/22",
+    "maxUnrelatedZ": 10.578,
+    "refitCut": 10.578,
+    "positivesAtRefit": "28/61",
+    "kindOnlyFalseAccepts": 0
+   }
+  ]
+ },
+ "A_statistics": {
+  "sqrtN | (i) z >= c*sqrt(2 ln N)": {
+   "params": {
+    "cFittedAt92": 1.5696129853397893,
+    "cStable": 2.297787120394448
+   },
+   "perN": [
+    {
+     "N": 92,
+     "cutFitted92": 4.72,
+     "positives92": 46,
+     "unrelated92": 0,
+     "cutStable": 6.91,
+     "positivesStable": 22,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 400,
+     "cutFitted92": 5.433,
+     "positives92": 49,
+     "unrelated92": 3,
+     "cutStable": 7.954,
+     "positivesStable": 26,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 1000,
+     "cutFitted92": 5.834,
+     "positives92": 49,
+     "unrelated92": 7,
+     "cutStable": 8.541,
+     "positivesStable": 29,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 4000,
+     "cutFitted92": 6.393,
+     "positives92": 49,
+     "unrelated92": 8,
+     "cutStable": 9.359,
+     "positivesStable": 28,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 10000,
+     "cutFitted92": 6.737,
+     "positives92": 49,
+     "unrelated92": 13,
+     "cutStable": 9.862,
+     "positivesStable": 28,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 40000,
+     "cutFitted92": 7.226,
+     "positives92": 48,
+     "unrelated92": 18,
+     "cutStable": 10.578,
+     "positivesStable": 28,
+     "unrelatedStable": 0
+    }
+   ]
+  },
+  "sqrtN | (iii) z >= PhiInv(1 - alpha/N), alpha = expected chance rows": {
+   "params": {
+    "alphaFittedAt92": 0.00010836856178952914,
+    "alphaStable": 0.0
+   },
+   "perN": [
+    {
+     "N": 92,
+     "cutFitted92": 4.72,
+     "positives92": 46,
+     "unrelated92": 0,
+     "cutStable": 8.21,
+     "positivesStable": 22,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 400,
+     "cutFitted92": 5.011,
+     "positives92": 53,
+     "unrelated92": 7,
+     "cutStable": 8.21,
+     "positivesStable": 24,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 1000,
+     "cutFitted92": 5.184,
+     "positives92": 52,
+     "unrelated92": 12,
+     "cutStable": 8.21,
+     "positivesStable": 31,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 4000,
+     "cutFitted92": 5.437,
+     "positives92": 54,
+     "unrelated92": 25,
+     "cutStable": 8.21,
+     "positivesStable": 42,
+     "unrelatedStable": 1
+    },
+    {
+     "N": 10000,
+     "cutFitted92": 5.598,
+     "positives92": 56,
+     "unrelated92": 36,
+     "cutStable": 8.21,
+     "positivesStable": 45,
+     "unrelatedStable": 4
+    },
+    {
+     "N": 40000,
+     "cutFitted92": 5.834,
+     "positives92": 55,
+     "unrelated92": 48,
+     "cutStable": 8.21,
+     "positivesStable": 46,
+     "unrelatedStable": 8
+    }
+   ]
+  },
+  "sqrtN | (ii-a) gap: best minus second, in spreads": {
+   "params": {
+    "cFittedAt92": 2.464561785190087,
+    "cStable": 2.8153964717092648
+   },
+   "perN": [
+    {
+     "N": 92,
+     "cutFitted92": 2.465,
+     "positives92": 40,
+     "unrelated92": 0,
+     "cutStable": 2.815,
+     "positivesStable": 37,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 400,
+     "cutFitted92": 2.465,
+     "positives92": 42,
+     "unrelated92": 0,
+     "cutStable": 2.815,
+     "positivesStable": 39,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 1000,
+     "cutFitted92": 2.465,
+     "positives92": 41,
+     "unrelated92": 0,
+     "cutStable": 2.815,
+     "positivesStable": 40,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 4000,
+     "cutFitted92": 2.465,
+     "positives92": 42,
+     "unrelated92": 0,
+     "cutStable": 2.815,
+     "positivesStable": 41,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 10000,
+     "cutFitted92": 2.465,
+     "positives92": 42,
+     "unrelated92": 1,
+     "cutStable": 2.815,
+     "positivesStable": 40,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 40000,
+     "cutFitted92": 2.465,
+     "positives92": 42,
+     "unrelated92": 1,
+     "cutStable": 2.815,
+     "positivesStable": 39,
+     "unrelatedStable": 0
+    }
+   ]
+  },
+  "sqrtN | (ii-b) gap: best minus mean of next ceil(sqrt N), in spreads": {
+   "params": {
+    "cFittedAt92": 3.0948852639916065,
+    "cStable": 6.357286098601281
+   },
+   "perN": [
+    {
+     "N": 92,
+     "cutFitted92": 3.095,
+     "positives92": 46,
+     "unrelated92": 0,
+     "cutStable": 6.357,
+     "positivesStable": 22,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 400,
+     "cutFitted92": 3.095,
+     "positives92": 51,
+     "unrelated92": 3,
+     "cutStable": 6.357,
+     "positivesStable": 22,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 1000,
+     "cutFitted92": 3.095,
+     "positives92": 52,
+     "unrelated92": 6,
+     "cutStable": 6.357,
+     "positivesStable": 26,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 4000,
+     "cutFitted92": 3.095,
+     "positives92": 53,
+     "unrelated92": 9,
+     "cutStable": 6.357,
+     "positivesStable": 31,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 10000,
+     "cutFitted92": 3.095,
+     "positives92": 53,
+     "unrelated92": 13,
+     "cutStable": 6.357,
+     "positivesStable": 32,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 40000,
+     "cutFitted92": 3.095,
+     "positives92": 53,
+     "unrelated92": 22,
+     "cutStable": 6.357,
+     "positivesStable": 33,
+     "unrelatedStable": 0
+    }
+   ]
+  },
+  "all | (i) z >= c*sqrt(2 ln N)": {
+   "params": {
+    "cFittedAt92": 1.6585315242988699,
+    "cStable": 1.967159649449136
+   },
+   "perN": [
+    {
+     "N": 92,
+     "cutFitted92": 4.988,
+     "positives92": 45,
+     "unrelated92": 0,
+     "cutStable": 5.916,
+     "positivesStable": 26,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 400,
+     "cutFitted92": 5.741,
+     "positives92": 47,
+     "unrelated92": 3,
+     "cutStable": 6.81,
+     "positivesStable": 41,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 1000,
+     "cutFitted92": 6.165,
+     "positives92": 46,
+     "unrelated92": 2,
+     "cutStable": 7.312,
+     "positivesStable": 38,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 4000,
+     "cutFitted92": 6.755,
+     "positives92": 46,
+     "unrelated92": 4,
+     "cutStable": 8.012,
+     "positivesStable": 31,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 10000,
+     "cutFitted92": 7.118,
+     "positives92": 44,
+     "unrelated92": 4,
+     "cutStable": 8.443,
+     "positivesStable": 30,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 40000,
+     "cutFitted92": 7.635,
+     "positives92": 37,
+     "unrelated92": 4,
+     "cutStable": 9.056,
+     "positivesStable": 28,
+     "unrelatedStable": 0
+    }
+   ]
+  },
+  "all | (iii) z >= PhiInv(1 - alpha/N), alpha = expected chance rows": {
+   "params": {
+    "alphaFittedAt92": 0.00010836856178952914,
+    "alphaStable": 0.0
+   },
+   "perN": [
+    {
+     "N": 92,
+     "cutFitted92": 4.72,
+     "positives92": 48,
+     "unrelated92": 2,
+     "cutStable": 8.21,
+     "positivesStable": 22,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 400,
+     "cutFitted92": 5.011,
+     "positives92": 50,
+     "unrelated92": 8,
+     "cutStable": 8.21,
+     "positivesStable": 25,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 1000,
+     "cutFitted92": 5.184,
+     "positives92": 50,
+     "unrelated92": 8,
+     "cutStable": 8.21,
+     "positivesStable": 28,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 4000,
+     "cutFitted92": 5.437,
+     "positives92": 49,
+     "unrelated92": 14,
+     "cutStable": 8.21,
+     "positivesStable": 29,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 10000,
+     "cutFitted92": 5.598,
+     "positives92": 49,
+     "unrelated92": 15,
+     "cutStable": 8.21,
+     "positivesStable": 33,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 40000,
+     "cutFitted92": 5.834,
+     "positives92": 48,
+     "unrelated92": 16,
+     "cutStable": 8.21,
+     "positivesStable": 33,
+     "unrelatedStable": 1
+    }
+   ]
+  },
+  "all | (ii-a) gap: best minus second, in spreads": {
+   "params": {
+    "cFittedAt92": 2.7762807761533446,
+    "cStable": 2.854584673886124
+   },
+   "perN": [
+    {
+     "N": 92,
+     "cutFitted92": 2.776,
+     "positives92": 38,
+     "unrelated92": 0,
+     "cutStable": 2.855,
+     "positivesStable": 38,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 400,
+     "cutFitted92": 2.776,
+     "positives92": 40,
+     "unrelated92": 0,
+     "cutStable": 2.855,
+     "positivesStable": 40,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 1000,
+     "cutFitted92": 2.776,
+     "positives92": 39,
+     "unrelated92": 0,
+     "cutStable": 2.855,
+     "positivesStable": 39,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 4000,
+     "cutFitted92": 2.776,
+     "positives92": 40,
+     "unrelated92": 1,
+     "cutStable": 2.855,
+     "positivesStable": 40,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 10000,
+     "cutFitted92": 2.776,
+     "positives92": 40,
+     "unrelated92": 1,
+     "cutStable": 2.855,
+     "positivesStable": 40,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 40000,
+     "cutFitted92": 2.776,
+     "positives92": 40,
+     "unrelated92": 1,
+     "cutStable": 2.855,
+     "positivesStable": 40,
+     "unrelatedStable": 0
+    }
+   ]
+  },
+  "all | (ii-b) gap: best minus mean of next ceil(sqrt N), in spreads": {
+   "params": {
+    "cFittedAt92": 3.457992766431489,
+    "cStable": 5.154974068257225
+   },
+   "perN": [
+    {
+     "N": 92,
+     "cutFitted92": 3.458,
+     "positives92": 43,
+     "unrelated92": 0,
+     "cutStable": 5.155,
+     "positivesStable": 23,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 400,
+     "cutFitted92": 3.458,
+     "positives92": 48,
+     "unrelated92": 3,
+     "cutStable": 5.155,
+     "positivesStable": 36,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 1000,
+     "cutFitted92": 3.458,
+     "positives92": 48,
+     "unrelated92": 3,
+     "cutStable": 5.155,
+     "positivesStable": 35,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 4000,
+     "cutFitted92": 3.458,
+     "positives92": 48,
+     "unrelated92": 4,
+     "cutStable": 5.155,
+     "positivesStable": 33,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 10000,
+     "cutFitted92": 3.458,
+     "positives92": 47,
+     "unrelated92": 5,
+     "cutStable": 5.155,
+     "positivesStable": 34,
+     "unrelatedStable": 0
+    },
+    {
+     "N": 40000,
+     "cutFitted92": 3.458,
+     "positives92": 46,
+     "unrelated92": 7,
+     "cutStable": 5.155,
+     "positivesStable": 34,
+     "unrelatedStable": 0
+    }
+   ]
+  }
+ },
+ "D_termKind": [
+  {
+   "N": 92,
+   "exact": {
+    "positives": 22,
+    "unrelatedAccepted": 0,
+    "relabelledAccepted": 1,
+    "acceptedUnrelated": []
+   },
+   "prefix": {
+    "positives": 22,
+    "unrelatedAccepted": 0,
+    "relabelledAccepted": 1,
+    "acceptedUnrelated": []
+   }
+  },
+  {
+   "N": 400,
+   "exact": {
+    "positives": 22,
+    "unrelatedAccepted": 0,
+    "relabelledAccepted": 1,
+    "acceptedUnrelated": []
+   },
+   "prefix": {
+    "positives": 22,
+    "unrelatedAccepted": 0,
+    "relabelledAccepted": 1,
+    "acceptedUnrelated": []
+   }
+  },
+  {
+   "N": 1000,
+   "exact": {
+    "positives": 22,
+    "unrelatedAccepted": 0,
+    "relabelledAccepted": 1,
+    "acceptedUnrelated": []
+   },
+   "prefix": {
+    "positives": 22,
+    "unrelatedAccepted": 0,
+    "relabelledAccepted": 1,
+    "acceptedUnrelated": []
+   }
+  },
+  {
+   "N": 4000,
+   "exact": {
+    "positives": 22,
+    "unrelatedAccepted": 0,
+    "relabelledAccepted": 1,
+    "acceptedUnrelated": []
+   },
+   "prefix": {
+    "positives": 22,
+    "unrelatedAccepted": 0,
+    "relabelledAccepted": 1,
+    "acceptedUnrelated": []
+   }
+  },
+  {
+   "N": 10000,
+   "exact": {
+    "positives": 22,
+    "unrelatedAccepted": 0,
+    "relabelledAccepted": 1,
+    "acceptedUnrelated": []
+   },
+   "prefix": {
+    "positives": 22,
+    "unrelatedAccepted": 0,
+    "relabelledAccepted": 1,
+    "acceptedUnrelated": []
+   }
+  },
+  {
+   "N": 40000,
+   "exact": {
+    "positives": 22,
+    "unrelatedAccepted": 0,
+    "relabelledAccepted": 1,
+    "acceptedUnrelated": []
+   },
+   "prefix": {
+    "positives": 22,
+    "unrelatedAccepted": 0,
+    "relabelledAccepted": 1,
+    "acceptedUnrelated": []
+   }
+  }
+ ],
+ "B_kAllVsSqrt": [
+  {
+   "N": 92,
+   "sqrtN": {
+    "cut92": 4.72,
+    "positives": 46,
+    "unrelated": 0,
+    "refitCut": 4.72,
+    "positivesAtRefit": 46
+   },
+   "all": {
+    "cut92": 4.988,
+    "positives": 45,
+    "unrelated": 0,
+    "refitCut": 4.988,
+    "positivesAtRefit": 45
+   }
+  },
+  {
+   "N": 400,
+   "sqrtN": {
+    "cut92": 4.72,
+    "positives": 53,
+    "unrelated": 11,
+    "refitCut": 6.126,
+    "positivesAtRefit": 47
+   },
+   "all": {
+    "cut92": 4.988,
+    "positives": 50,
+    "unrelated": 8,
+    "refitCut": 6.522,
+    "positivesAtRefit": 45
+   }
+  },
+  {
+   "N": 1000,
+   "sqrtN": {
+    "cut92": 4.72,
+    "positives": 58,
+    "unrelated": 21,
+    "refitCut": 7.419,
+    "positivesAtRefit": 45
+   },
+   "all": {
+    "cut92": 4.988,
+    "positives": 50,
+    "unrelated": 10,
+    "refitCut": 7.312,
+    "positivesAtRefit": 38
+   }
+  },
+  {
+   "N": 4000,
+   "sqrtN": {
+    "cut92": 4.72,
+    "positives": 61,
+    "unrelated": 43,
+    "refitCut": 8.321,
+    "positivesAtRefit": 40
+   },
+   "all": {
+    "cut92": 4.988,
+    "positives": 50,
+    "unrelated": 20,
+    "refitCut": 7.304,
+    "positivesAtRefit": 39
+   }
+  },
+  {
+   "N": 10000,
+   "sqrtN": {
+    "cut92": 4.72,
+    "positives": 61,
+    "unrelated": 50,
+    "refitCut": 9.29,
+    "positivesAtRefit": 29
+   },
+   "all": {
+    "cut92": 4.988,
+    "positives": 50,
+    "unrelated": 27,
+    "refitCut": 7.887,
+    "positivesAtRefit": 33
+   }
+  },
+  {
+   "N": 40000,
+   "sqrtN": {
+    "cut92": 4.72,
+    "positives": 61,
+    "unrelated": 54,
+    "refitCut": 10.578,
+    "positivesAtRefit": 28
+   },
+   "all": {
+    "cut92": 4.988,
+    "positives": 52,
+    "unrelated": 37,
+    "refitCut": 8.654,
+    "positivesAtRefit": 31
+   }
+  }
+ ],
+ "C_undefined": {
+  "maxPossibleZ": "sqrt(N - 1) for the population spread, so a cut c can pass nothing below N = 1 + c^2",
+  "smallestNForCut92": 24,
+  "small": {
+   "1": {
+    "hub": "undefined (no other row)",
+    "spread": "undefined"
+   },
+   "2": {
+    "maxZOverQueries": 1.0,
+    "queriesWithZeroSpread": 0,
+    "bound": 1.0,
+    "passAtCut92": 0
+   },
+   "3": {
+    "maxZOverQueries": 1.414,
+    "queriesWithZeroSpread": 0,
+    "bound": 1.414,
+    "passAtCut92": 0
+   },
+   "5": {
+    "maxZOverQueries": 1.989,
+    "queriesWithZeroSpread": 0,
+    "bound": 2.0,
+    "passAtCut92": 0
+   },
+   "25": {
+    "maxZOverQueries": 4.517,
+    "queriesWithZeroSpread": 0,
+    "bound": 4.899,
+    "passAtCut92": 0
+   },
+   "92": {
+    "maxZOverQueries": 6.917,
+    "queriesWithZeroSpread": 0,
+    "bound": 9.539,
+    "passAtCut92": 49
+   },
+   "5 identical rows": {
+    "spreadZeroForAllQueries": true
+   },
+   "hubWithSelf_vs_without_meanDifference": 0.0424
+  }
+ },
+ "E_margin_allRows": {
+  "92": {
+   "highestUnrelatedZ": 4.988,
+   "lowestPositiveZ": 2.267,
+   "positivesNotRescuedByKindSortedLow": [
+    2.605,
+    2.77,
+    2.964,
+    3.199,
+    3.365,
+    3.892
+   ]
+  },
+  "4000": {
+   "highestUnrelatedZ": 7.304,
+   "lowestPositiveZ": 3.407,
+   "positivesNotRescuedByKindSortedLow": [
+    3.853,
+    4.113,
+    4.254,
+    4.284,
+    4.339,
+    4.38
+   ]
+  }
+ },
+ "E_margin_gapAllRows": {
+  "92": {
+   "highestUnrelatedGap": 2.776,
+   "lowestAcceptedPositiveGap": 2.871,
+   "marginInSpreads": 0.095,
+   "positivesAcceptedByGapAlone": 16
+  },
+  "400": {
+   "highestUnrelatedGap": 2.565,
+   "lowestAcceptedPositiveGap": 2.624,
+   "marginInSpreads": 0.059,
+   "positivesAcceptedByGapAlone": 19
+  },
+  "1000": {
+   "highestUnrelatedGap": 2.692,
+   "lowestAcceptedPositiveGap": 2.709,
+   "marginInSpreads": 0.017,
+   "positivesAcceptedByGapAlone": 19
+  },
+  "4000": {
+   "highestUnrelatedGap": 2.779,
+   "lowestAcceptedPositiveGap": 2.975,
+   "marginInSpreads": 0.197,
+   "positivesAcceptedByGapAlone": 18
+  },
+  "10000": {
+   "highestUnrelatedGap": 2.855,
+   "lowestAcceptedPositiveGap": 2.972,
+   "marginInSpreads": 0.118,
+   "positivesAcceptedByGapAlone": 18
+  },
+  "40000": {
+   "highestUnrelatedGap": 2.843,
+   "lowestAcceptedPositiveGap": 2.967,
+   "marginInSpreads": 0.124,
+   "positivesAcceptedByGapAlone": 18
+  }
+ },
+ "F_cost": {
+  "4000": {
+   "per query: scan, CSLS with k = all rows, z, max, ms": 0.068,
+   "per write: scan of the new row against all rows (its hub sum), plus adding that cosine to every row's running sum, ms": 0.045,
+   "per delete: scan of the deleted vector, subtract from every remaining row's running sum, ms": 0.044,
+   "per write, k = ceil(sqrt N): the scan plus a compare with each row's k-th best (their lists then change), ms": 0.047
+  },
+  "40000": {
+   "per query: scan, CSLS with k = all rows, z, max, ms": 1.62,
+   "per write: scan of the new row against all rows (its hub sum), plus adding that cosine to every row's running sum, ms": 1.468,
+   "per delete: scan of the deleted vector, subtract from every remaining row's running sum, ms": 1.514,
+   "per write, k = ceil(sqrt N): the scan plus a compare with each row's k-th best (their lists then change), ms": 1.502
+  }
+ }
+}
