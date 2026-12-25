@@ -247,6 +247,7 @@ def gate(name,c,detail=""):
     global ok; ok&=bool(c); print(("PASS " if c else "FAIL ")+name+(" "+detail if detail else ""))
 gate("normal spoken turns reached first audio",all(t["firstAudioMs"]>0 and t["firstTokenMs"]>0 for t in turns),"; ".join("%.0f/%.0f ms"%(t["firstTokenMs"],t["firstAudioMs"]) for t in turns))
 gate("no audio underruns on the turns (AU03: none inside a sentence)",all(t["underruns"]==0 for t in turns+[extra]),"%s"%[t["underruns"] for t in turns+[extra]])
+gate("every spoken turn starts within the fixed limit of AU03 (first audio within 4000 ms)",all(t["firstAudioMs"]<=4000 for t in turns+[extra]),"%s ms"%[round(t["firstAudioMs"]) for t in turns+[extra]])
 normal=p50([t["firstTokenMs"] for t in turns])
 stop=(b or {}).get("stopLatencyMs")
 print("REPORT the turn that interrupted the build: first token %.0f ms (%.0f ms over a normal turn), job stops %s, measured stop latency of a chunk %s ms"%(extra["firstTokenMs"],extra["firstTokenMs"]-normal,extra["stops"],stop))

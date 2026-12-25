@@ -542,7 +542,7 @@ First-word delay = end of the user's utterance to first audio. First token is re
 checks measure and report, from items 2 and 5 of section 1 (measured at the loaded size, no effect on use of the app);
 they never limit what the model is given. Each row is the pass criterion of a check: the check records the number on the
 new code and on main's build before this work, measured in C01 in the same session with the same turns, and passes when
-the new code is not worse than that baseline. The sizes measured are every size the checks can produce (item 2 of
+the new code is not worse than that baseline. **Times are the exception (the user, 2026-12-25):** a time measured by one run is never the pass line of another, because times do not repeat; the checks hold response time to fixed limits (a spoken turn's first audio within AU03's 4,000 ms) and the harness timeouts, and the measured times are recorded for the report only. The sizes measured are every size the checks can produce (item 2 of
 section 1): the automatic size of each model the checks load and one user-override size.
 
 | Case | Measured and compared with the baseline (pass criterion of the check) |

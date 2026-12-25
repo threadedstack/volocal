@@ -192,6 +192,8 @@ ld=lambda n:(lambda d:d.get("result",d))(json.load(open(f"{ev}/{key}-{n}.json"))
 ts=[ld(f"sp{i}") for i in range(3)]
 ok=all(t["firstAudioMs"]>0 and t["firstTokenMs"]>0 for t in ts) and all(t["underruns"]==0 for t in ts)
 print(("PASS " if ok else "FAIL ")+"spoken turns while the roll-up jobs run reach first audio without underruns: "+"; ".join("%.0f/%.0f ms"%(t["firstTokenMs"],t["firstAudioMs"]) for t in ts))
+gate=all(t["firstAudioMs"]<=4000 for t in ts)
+print(("PASS " if gate else "FAIL ")+"every spoken turn that follows a roll-up job starts within the fixed limit of AU03 (first audio within 4000 ms): %s ms"%[round(t["firstAudioMs"]) for t in ts]); ok&=gate
 sys.exit(0 if ok else 1)
 PY
 exit $fail
