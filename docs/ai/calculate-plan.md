@@ -20,7 +20,7 @@ The task text is the source. Section 2 says what stays exactly as the task gives
 2. The return: one line of JSON, one key (`result` or `error`), a string value, no other fields.
 3. Every result format and the five error texts.
 4. All 39 rows of the test table.
-5. Every expression the task's rules give an answer for returns that answer, with the exceptions section 2.3 lists. None of them touches a text of 1,000 characters or fewer whose numbers stay under about 300 digits.
+5. Every expression the task's rules give an answer for returns that answer. The only exceptions are the four limits of section 2.3.
 
 ### 2.2 Added by the accepted proposals
 
