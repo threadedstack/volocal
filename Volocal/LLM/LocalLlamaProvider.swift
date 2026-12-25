@@ -231,7 +231,15 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private(set) var lastToolCallText: String?
     /// The tools the conversation's prompt always carries (their definitions are written on every pass, so the prompt stays in the model's
     /// trained format and its prefix and checkpoints match); a pass offered no tools still renders them and cannot call one.
-    var promptTools: [ToolSpec] = []
+    var promptTools: [ToolSpec] {
+        // Between turns the next prompt carries the tools on offer now (the registry's enabled ones), so the budget read before the first turn of a
+        // launch, or after the camera was switched, counts them; during a turn it is what that turn was started with.
+        get { (isGenerating ? nil : toolSource?()) ?? storedPromptTools }
+        set { storedPromptTools = newValue }
+    }
+    private var storedPromptTools: [ToolSpec] = []
+    /// The tools the app offers now; set by the pipeline once its registry exists.
+    var toolSource: (@MainActor () -> [ToolSpec])?
     /// What the last tool-enabled pass did (harness `tool_state`, tests).
     struct ToolPassReport: Equatable {
         var format = ""
