@@ -100,7 +100,9 @@ private final class CaptureEngine: NSObject, AVCaptureVideoDataOutputSampleBuffe
         }
     }
     private var targetFPS = CaptureEngine.onRequestFPS
-    static let onRequestFPS = 5
+    static let onRequestFPS = 10
+    /// The lowest sensor rate while continuous frames are delivered (an interval of 200 ms or more).
+    static let continuousMinFPS = 5
 
     /// Runs on `queue`.
     private func applyFrameRate() {
@@ -435,7 +437,7 @@ final class CameraService: ObservableObject {
     /// delivery are skipped). Replaces a running delivery. Does not start the camera: the mode does.
     func startFrames(intervalMs: Int, maxSide: Int) {
         stopFrames()
-        engine.setFrameRate(min(30, max(CaptureEngine.onRequestFPS, 1000 / max(1, intervalMs))))
+        engine.setFrameRate(min(30, max(CaptureEngine.continuousMinFPS, 1000 / max(1, intervalMs))))
         let interval = UInt64(max(10, intervalMs)) * 1_000_000
         deliveredSequence = engine.slot.currentSequence
         frameTask = Task { @MainActor [weak self] in
