@@ -233,6 +233,13 @@ extension LocalLlamaProvider: BackgroundEngine {
         return step
     }
 
+    /// The numbers of the arithmetic now (harness `bg_fill`): `H`, the fixed blocks, the exchanges of the window, `v` and `b`, and the
+    /// path of the loaded model's mechanism.
+    func stepNumbers() async -> (historyRoom: Int, fixed: Int, exchanges: [Int], measurements: StepMeasurements?, path: StepPath)? {
+        guard let ctx = llamaContext, let i = await stepInputs(ctx) else { return nil }
+        return (i.budget.historyRoom, i.fixed, i.window.exchangeTokens, i.measurements, background.mechanism.map(StepPath.init) ?? .remote)
+    }
+
     /// The arithmetic of 4.4 over what is measured now, with nothing changed (harness `step_state`): the inputs, and the plan for `path`
     /// (the loaded model's mechanism by default; `remote` runs it with `B` = 0 over the remote window `window`).
     func stepReport(path: StepPath?, window: Int? = nil) async -> [String: Any] {

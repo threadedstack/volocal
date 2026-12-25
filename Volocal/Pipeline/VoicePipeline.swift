@@ -506,6 +506,15 @@ final class VoicePipeline: ObservableObject {
         }
     }
 
+    /// Harness hook: more messages after what the conversation holds, saved like live turns, with nothing reset (the break measurement stays).
+    func debugAppendHistory(_ messages: [(ConversationMessage.Role, String)]) {
+        for (role, text) in messages {
+            let row = role == .user ? timeline?.recordUser(text) : timeline?.recordAssistant(text, raw: nil, meta: TurnMeta())
+            conversationHistory.append(ConversationMessage(id: row?.id ?? UUID(), role: role, text: text, timestamp: row?.ts ?? Date(), seq: row?.seq))
+            countTokens(rowText: text, seq: row?.seq)
+        }
+    }
+
     /// Harness hook: run a full turn from injected text, bypassing STT.
     func debugInjectUtterance(_ text: String) {
         if state == .idle { tracker.startListening() }

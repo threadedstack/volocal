@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+# C02 (context plan 4.4, 4.6): one full-size compaction step on the iPhone, one model per invocation. The window is seeded at the automatic size up to the
+# trigger (about 28,000 tokens on Qwen3.5, read once by the prewarm), the trigger of 4.4 is reached by real turns, the build is made and swapped. It records
+# B, k, the build time, the footprint with the build in place, and the first-word delay of a spoken turn before, during and after the step.
+# Usage: validation/c02-full.sh <model key>
+# per-model: echo qwen3.5-2b-q4_k_s llama-3.2-1b-q4_k_m qwen3-1.7b-q4_k_m
+# covers: Volocal/LLM/ContextBudget.swift Volocal/LLM/LlamaContext.swift Volocal/LLM/LlamaContext+Jobs.swift Volocal/LLM/BackgroundWork.swift Volocal/LLM/LocalLlamaProvider.swift
+# covers: Volocal/LLM/ContextProbe.swift Volocal/LLM/ContextInitParams.swift Volocal/LLM/ContextSizing.swift Volocal/Pipeline/IdleWork.swift Volocal/Pipeline/VoicePipeline.swift
+# covers: Volocal/Debug/HarnessCommandsBackground.swift Volocal/Debug/HarnessCommandsContext.swift Volocal/Resources/context-calibration.json
+# covers: scripts/c01-model.py scripts/c01-lib.sh scripts/make-utterance.sh
+# serial-audio
+# Needs the device lock (VOLOCAL_LOCK_OWNER). Evidence -> docs/ai/evidence/C02/<key>-full-*.json.
+set -uo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
+EV="$ROOT/docs/ai/evidence/C02"; mkdir -p "$EV" "$ROOT/build/utterances"
+D=scripts/device.sh
+DEV="${VOLOCAL_DEVICE:-3D3E58F9-30DF-581B-8251-D89C9A52B24B}"
+export CONFIG="${CONFIG:-Perf}"
+fail=0
+. scripts/c01-lib.sh
+c01_resolve "${1:-}"
+DEF="$(python3 -I -c "import json;d=json.load(open('Volocal/Resources/model-catalog.json'));print(d['defaultID'].split('/')[-1])")"
+c() { local n="$1"; shift; $D cmd "$@" > "$EV/$KEY-full-$n.json" 2>&1; }
+j() { python3 -I - "$EV/$KEY-full-$1.json" "$2" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1])); r=d.get("result",d)
+print(json.dumps(eval(sys.argv[2])))
+PY
+}
+
+python3 -I - "$BASEKEY" <<'PY' || { echo "FAIL $KEY has no proven build mechanism in Volocal/Resources/context-calibration.json: run C01 for it first"; exit 1; }
+import json,sys
+m=json.load(open("Volocal/Resources/context-calibration.json"))["models"].get(sys.argv[1],{})
+sys.exit(0 if m.get("mechanism") in (1,2,3) else 1)
+PY
+$D deploy > "$EV/$KEY-full-deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
+$D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
+c01_require_installed
+c settings0 get_settings; c saving0 timeline_saving '{}'; c cfg0 llm_config '{}'
+PARSED="$(python3 -I - "$EV/$KEY-full-settings0.json" "$EV/$KEY-full-saving0.json" "$EV/$KEY-full-cfg0.json" "$FILE" <<'PY'
+import json,sys
+s=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
+st,sv,cf,f=s(sys.argv[1]),s(sys.argv[2]),s(sys.argv[3]),sys.argv[4]
+print("MODE0=%s SAVING0=%s CAM0=%s CTX0='%s' TOK0=%s" % (st["llm"]["mode"], "true" if sv["saving"] else "false", st["camera"]["mode"], json.dumps(st.get("ctxByModelID",{}).get(f)), cf["maxTokens"]))
+PY
+)" || { echo "FAIL cannot read the settings to put back: nothing was changed"; exit 1; }
+SAVED=0; eval "$PARSED"
+restore() {
+  local rc=$?
+  $D cmd history_lift '{"on":false}' >/dev/null 2>&1; $D cmd side_build_cancel >/dev/null 2>&1
+  $D cmd reset_chat >/dev/null 2>&1; $D cmd mic_isolate '{"on":false}' >/dev/null 2>&1
+  if [ "$SAVED" = 1 ]; then
+    $D cmd llm_config "{\"maxTokens\":$TOK0}" >/dev/null 2>&1
+    $D cmd timeline_saving "{\"on\":$SAVING0}" >/dev/null 2>&1
+    $D cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAM0\"}" >/dev/null 2>&1
+    $D cmd set_setting "{\"key\":\"llm.mode\",\"value\":\"$MODE0\"}" >/dev/null 2>&1
+    $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":$CTX0}" >/dev/null 2>&1
+    $D cmd select_model "{\"id\":\"$DEF\",\"force\":true}" 300 > "$EV/$KEY-full-restore-select.json" 2>&1
+  fi
+  exit $rc
+}
+trap restore EXIT
+SAVED=1
+
+# The automatic size: no user value for the model.
+$D cmd set_setting '{"key":"llm.mode","value":"localOnly"}' >/dev/null
+$D cmd mic_isolate '{"on":true}' >/dev/null
+$D cmd set_setting '{"key":"camera.mode","value":"off"}' >/dev/null
+$D cmd timeline_saving '{"on":false}' >/dev/null
+$D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":null}" >/dev/null
+c select select_model "{\"id\":\"$FILE\",\"force\":true}" 300
+c llm llm_config '{"maxTokens":64}'
+c lift history_lift '{"on":true}'
+$D cmd reset_chat >/dev/null
+c s0 bg_state
+echo "== full-size step ($BASEKEY)"
+ck "$EV/$KEY-full-s0.json" 'r["mechanism"] is not None' "the model loaded at the automatic size ($(j s0 'r["nCtx"]')) with a proven mechanism: $(j s0 'r["mechanismLabel"]')"
+ck "$EV/$KEY-full-lift.json" 'r["historyCapLifted"]' "the history window and the 80-entry cap are lifted for the run (historyCapLifted)"
+
+Q=("Say hello in one short sentence." "Tell me one small thing about the number two, in one short sentence." "And one more small thing about the number three, in one short sentence." "What about the number four, in one short sentence?" "And the number five, in one short sentence." "Last one, the number six, in one short sentence.")
+for i in 0 1 2 3 4 5; do
+  xcrun devicectl device copy to --device "$DEV" --domain-type appDataContainer --domain-identifier com.threadedstack.volocal \
+    --source "$(scripts/make-utterance.sh "${Q[$i]}" --gap-ms 300 --rate 170 --out build/utterances/c02f-q$i.aiff)" --destination Documents/c02f-q$i.aiff --quiet >/dev/null 2>&1 \
+    || { echo "FAIL copy recording $i"; exit 1; }
+done
+
+# Two spoken turns measure `v` and `b`; then the window is filled by exchanges up to a few short of the trigger, and read once by the prewarm.
+c sp0 bg_turn '{"audio":"c02f-q0.aiff","limitS":300}' 320
+c sp1 bg_turn '{"audio":"c02f-q1.aiff","limitS":300}' 320
+c w0 bg_wait '{"for":"prewarm","timeout":240}' 260
+c fill bg_fill '{"margin":3,"messageTokens":90}' 60
+ck "$EV/$KEY-full-fill.json" 'r.get("added",0)>0 or r.get("alreadyDue")' "the window was filled to $(j fill 'r.get("added")') exchanges short of the trigger"
+c w1 bg_wait '{"for":"prewarm","timeout":400}' 420
+ck "$EV/$KEY-full-w1.json" 'r["reached"]' "the prewarm read the filled window in the break"
+c step0 step_state '{}'
+c st0 bg_state
+WARN0="$(j st0 'r["memoryWarnings"]')"; FP0="$(j st0 'r["footprintMB"]')"
+# Before: a spoken turn with the window full and its prompt reused.
+c before bg_turn '{"audio":"c02f-q2.aiff","limitS":300}' 320
+c w2 bg_wait '{"for":"prewarm","timeout":240}' 260
+# Real turns until the trigger falls due; the build is read in the breaks. A spoken turn during it, then the swap, then one after it.
+for i in 1 2 3 4 5 6 7 8; do
+  c due step_state '{}'
+  [ "$(j due 'r.get("plan",{}).get("due")')" = true ] && break
+  c "t$i" timeline_turn "{\"text\":\"Tell me a small thing about the number $((i+6)), in one short sentence.\",\"timeout\":300}" 320
+  c "wt$i" bg_wait '{"for":"prewarm","timeout":240}' 260
+done
+ck "$EV/$KEY-full-due.json" 'r["plan"]["due"]' "the trigger was reached: free $(j due 'r["free"]') < threshold $(j due 'r["plan"]["threshold"]') (B $(j due 'r["plan"]["build"]'), k $(j due 'r["plan"]["k"]'), e $(j due 'r["e"]'))"
+c st1 bg_state; SW1="$(j st1 'r["swaps"]+r["inPlaceRewrites"]')"
+c w3 bg_wait '{"for":"build","timeout":120}' 140
+c during bg_turn '{"audio":"c02f-q3.aiff","limitS":300}' 320
+c w4 bg_wait "{\"for\":\"swap\",\"after\":$SW1,\"timeout\":400}" 420
+ck "$EV/$KEY-full-w4.json" 'r["reached"]' "the build was swapped in the breaks"
+c st2 bg_state
+c w5 bg_wait '{"for":"prewarm","timeout":240}' 260
+c after bg_turn '{"audio":"c02f-q4.aiff","limitS":300}' 320
+c st3 bg_state
+python3 -I - "$EV" "$KEY" <<'PY' || fail=1
+import json,sys
+ev,key=sys.argv[1:3]
+ld=lambda n:(lambda d:d.get("result",d))(json.load(open(f"{ev}/{key}-full-{n}.json")))
+due,st2,st3=ld("due"),ld("st2"),ld("st3")
+before,during,after=ld("before"),ld("during"),ld("after")
+ok=True
+def gate(name,c,detail=""):
+    global ok; ok&=bool(c); print(("PASS " if c else "FAIL ")+name+(" "+detail if detail else ""))
+lb=st2.get("lastBuild") or {}
+gate("the step is in the evidence: B, k, build time, footprint with the build in place",st2["lastSwap"]["entries"]>0 and lb.get("readMs",0)>0 and lb.get("footprintMB",0)>0,
+     "B=%s k=%s cells read=%s in %.1f s, footprint %.0f MB with the build, swap %.1f ms (%s)"%(due["plan"]["build"],due["plan"]["k"],lb.get("cellsRead"),lb.get("readMs",0)/1000,lb.get("footprintMB",0),st2["lastSwap"]["ms"],st2["lastSwap"]["way"]))
+gate("no memory warning during the step",st3["memoryWarnings"]==ld("st0")["memoryWarnings"],"warnings %s"%st3["memoryWarnings"])
+gate("first-word delay measured before, during and after the step",all(t["firstAudioMs"]>0 and t["firstTokenMs"]>0 for t in (before,during,after)),
+     "first token/audio ms: before %.0f/%.0f, during %.0f/%.0f, after %.0f/%.0f"%(before["firstTokenMs"],before["firstAudioMs"],during["firstTokenMs"],during["firstAudioMs"],after["firstTokenMs"],after["firstAudioMs"]))
+gate("the turn after the swap read only its new message",after["reused"]>=st2["lastSwap"]["entries"]-1,"reused %s of %s (swapped prompt %s)"%(after["reused"],after["promptTokens"],st2["lastSwap"]["entries"]))
+gate("no audio underruns on the turns around the step",all(t["underruns"]==0 for t in (before,during,after)),"%s"%[t["underruns"] for t in (before,during,after)])
+gate("no turn exceeded the window",all(t["promptTokens"]<=st3["nCtx"] for t in (before,during,after)))
+sys.exit(0 if ok else 1)
+PY
+exit $fail

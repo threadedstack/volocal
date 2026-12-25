@@ -421,7 +421,8 @@ protocol BackgroundEngine: AnyObject {
 /// next turn reads only its new message. Models that cannot trim take the exchange-boundary checkpoint there.
 @MainActor
 final class PrewarmJob: IdleJob {
-    let name = "prewarm"
+    nonisolated static let jobName = "prewarm"
+    let name = PrewarmJob.jobName
     let order = 10
     private let engine: BackgroundEngine
     /// Every exchange is final (played to its end or cut by a barge-in, stored text settled).
