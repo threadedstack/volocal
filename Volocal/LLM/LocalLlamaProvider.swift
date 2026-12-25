@@ -1244,9 +1244,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             if let r = text.range(of: marker) { preLast = String(text[..<r.lowerBound]) }
         }
         // T03.1: where the last user message's text ends, for a message that carries a recall block. The turn after it restores
-        // that state and reads the reply only, not the block again. A message with a picture keeps to the frame checkpoints.
+        // that state and reads the reply only, not the block again. A message with pictures ends where its text ends, after its media markers.
         var userEnd: String?
-        if RecallBlock.carriesBlock(lastMsg.content), lastMsg.images.isEmpty {
+        if RecallBlock.carriesBlock(lastMsg.content) {
             var m = Array(rendered[0...last])
             m[last].content += marker
             let text = template.render(m, addGenerationPrompt: false, thinking: thinking, tooling: tooling)

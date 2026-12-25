@@ -61,3 +61,10 @@ struct ReadMeasurements: Equatable, Sendable {
     var speed = ReadSpeed()
     var delays = FirstWordDelays()
 }
+
+/// What the Memory tab shows about the wait: the automatic value now in force (nil until a normal turn has been measured).
+@MainActor
+final class RecallStatus: ObservableObject {
+    static let shared = RecallStatus()
+    @Published var autoWait: Double?
+}

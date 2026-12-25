@@ -229,6 +229,21 @@ final class RecallTests: XCTestCase {
         XCTAssertLessThan(sizes[0], sizes[3])
     }
 
+    func testLinesFollowTheFusedRankAndEachLineIsCountedOnce() throws {
+        // Highest ranked first, even when it is the newer row; inside a hit the exchange reads oldest first.
+        let first = hit(9, "newer but ranked first", cosine: 0.9, neighbour: turn(10, .assistant, "its reply"))
+        let second = hit(1, "older but ranked second", cosine: 0.8)
+        let b = try XCTUnwrap(RecallBlock.build(hits: [first, second], ceiling: 1_000, count: words, timeZone: utc))
+        XCTAssertEqual(b.text.components(separatedBy: "\n").dropFirst().prefix(3).map { String($0.split(separator: ":")[1].prefix(12)) },
+                       [" newer but r", " its reply", " older but r"])
+        // A long list of hits is counted once per line, not once per candidate block.
+        let many = (0..<5_000).map { hit(Int64($0 * 2 + 1), "fact number \($0) said once", cosine: 0.9) }
+        var calls = 0
+        let big = try XCTUnwrap(RecallBlock.build(hits: many, ceiling: 200, count: { calls += 1; return self.words($0) }, timeZone: utc))
+        XCTAssertLessThanOrEqual(big.tokens, 200)
+        XCTAssertLessThanOrEqual(calls, 2 * many.count + 10, "each hit is counted once, never once per candidate block")
+    }
+
     func testTiedHitsAreAllKept() throws {
         let b = try XCTUnwrap(RecallBlock.build(hits: (0..<4).map { hit(Int64($0 + 1), "tied fact \($0)", cosine: RecallGate.cosineThreshold) }, ceiling: 1_000, count: words, timeZone: utc))
         XCTAssertEqual(b.rows, [1, 2, 3, 4])

@@ -881,6 +881,7 @@ final class VoicePipeline: ObservableObject {
     /// is one. `survey`: also lists that many best-ranked hits with their raw scores whether or not they pass (the probe).
     func recallReport(for query: String, newest: TimelineTurn? = nil, survey: Int? = nil) async -> RecallReport {
         var report = RecallReport(query: query, seq: newest?.seq)
+        RecallStatus.shared.autoWait = recallMeasurements().delays.median
         guard let timeline, timeline.isOpen else { report.skipped = "no timeline"; return report }
         let t0 = CACurrentMediaTime()
         let search = TimelineSearch(store: timeline.store, embedder: recallEmbedder)
@@ -896,12 +897,14 @@ final class VoicePipeline: ObservableObject {
             var conversation = conversationHistory.chatMessages
             if newest == nil { conversation.append(ChatMessage(role: .user, content: query)) }
             let m = recallMeasurements()
-            report.freeCells = await llmManager.local.recallFreeCells(conversation: conversation)
+            report.freeCells = await llmManager.local.recallFreeCells(conversation: conversation, remote: SettingsStore.shared.llm.mode != .localOnly)
             report.readSpeed = m.speed.tokensPerSecond
             report.waitSeconds = RecallCeiling.wait(user: recallWaitSetting(), median: m.delays.median)
             report.ceiling = RecallCeiling.tokens(freeCells: report.freeCells, readSpeed: report.readSpeed, wait: report.waitSeconds)
             let tokenizer = llmManager.local.context
-            report.block = RecallBlock.build(hits: out.hits, ceiling: report.ceiling) { tokenizer?.tokenCountNow($0) ?? RecallBlock.estimatedTokens($0) }
+            let hits = out.hits, ceiling = report.ceiling
+            // Thousands of hits are counted off the main actor.
+            report.block = await Task.detached { RecallBlock.build(hits: hits, ceiling: ceiling) { tokenizer?.tokenCountNow($0) ?? RecallBlock.estimatedTokens($0) } }.value
         }
         report.totalMs = (CACurrentMediaTime() - t0) * 1000
         return report

@@ -37,12 +37,18 @@ struct MemorySettingsView: View {
     @ObservedObject private var store: SettingsStore
     @State private var confirming: Bool
     @State private var erasing = false
+    /// The wait is typed in by the user (otherwise it is automatic). Starts from the saved setting.
+    @State private var manualWait: Bool
+    @State private var waitEntry = ""
+    @ObservedObject private var status = RecallStatus.shared
 
     init(timeline: TimelineRecorder = .shared, search: EmbedderModel = .shared, store: SettingsStore = .shared, confirming: Bool = false) {
         self.timeline = timeline
         self.search = search
         self.store = store
         _confirming = State(initialValue: confirming)
+        _manualWait = State(initialValue: store.memory.longestWaitSeconds != nil)
+        _waitEntry = State(initialValue: store.memory.longestWaitSeconds.map { String($0) } ?? "")
     }
 
     private func erase() {
@@ -53,6 +59,21 @@ struct MemorySettingsView: View {
             erasing = false
             confirming = false
         }
+    }
+
+    /// Automatic: the wait follows the model's normal first-word delay. Manual starts from the wait in force now.
+    private func setAutomaticWait(_ automatic: Bool) {
+        manualWait = !automatic
+        if automatic { store.memory.longestWaitSeconds = nil; return }
+        if let now = status.autoWait { store.memory.longestWaitSeconds = now; waitEntry = String(now) } else { waitEntry = "" }
+    }
+
+    /// The typed number of seconds: kept only when it is above zero.
+    private var waitText: Binding<String> {
+        Binding(get: { waitEntry }, set: { text in
+            waitEntry = text
+            if let v = Double(text.replacingOccurrences(of: ",", with: ".")), v > 0, v.isFinite { store.memory.longestWaitSeconds = v }
+        })
     }
 
     var body: some View {
@@ -73,13 +94,13 @@ struct MemorySettingsView: View {
             Section {
                 Toggle("Automatic recall", isOn: Binding(get: { store.memory.autoRecall }, set: { store.memory.autoRecall = $0 }))
                     .harnessControl(id: "memory.recall") { store.memory.autoRecall.toggle() }
-                Toggle("Automatic wait", isOn: Binding(get: { store.memory.longestWaitSeconds == nil },
-                                                       set: { store.memory.longestWaitSeconds = $0 ? nil : 2 }))
-                    .harnessControl(id: "memory.wait.auto") { store.memory.longestWaitSeconds = store.memory.longestWaitSeconds == nil ? 2 : nil }
-                Stepper("Longest wait for memory: \(store.memory.longestWaitSeconds.map { String(format: "%.1f s", $0) } ?? "automatic")",
-                        value: Binding(get: { store.memory.longestWaitSeconds ?? 0.5 }, set: { store.memory.longestWaitSeconds = $0 }), in: 0.5...30, step: 0.5)
-                    .disabled(store.memory.longestWaitSeconds == nil)
-                    .harnessControl(id: "memory.wait.step") { if let wait = store.memory.longestWaitSeconds { store.memory.longestWaitSeconds = wait + 0.5 } }
+                Toggle("Automatic wait", isOn: Binding(get: { !manualWait }, set: { setAutomaticWait($0) }))
+                    .harnessControl(id: "memory.wait.auto") { setAutomaticWait(manualWait) }
+                if manualWait {
+                    TextField("Seconds", text: waitText)
+                        .keyboardType(.decimalPad)
+                        .harnessControl(id: "memory.wait.seconds", text: waitText)
+                }
             } footer: {
                 Text(MemoryCopy.recallDetail + " " + MemoryCopy.waitDetail)
             }

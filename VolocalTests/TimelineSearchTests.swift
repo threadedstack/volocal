@@ -182,12 +182,16 @@ final class TimelineSearchTests: XCTestCase {
 
     func testTheTextScoreIsTheFTS5TermScoreForASingleTermMatch() async throws {
         // In a row of average length the FTS5 term score is its idf: ln((N - df + 0.5) / (df + 0.5)).
-        for (n, df) in [(40, 1), (400, 10)] {
+        for (n, df) in [(40, 1), (4_000, 100)] {   // the same share of rows holds the word
             let s = try await uniformCorpus(rows: n, df: df)
             let out = await TimelineSearch(store: s, embedder: nil).search("zbigniew", mode: .text)
             XCTAssertEqual(out.hits.count, df)
             let expected = log((Double(n - df) + 0.5) / (Double(df) + 0.5))
-            XCTAssertEqual(try XCTUnwrap(out.hits.first?.textScore), expected, accuracy: 1e-6, "corpus of \(n) rows, \(df) with the word")
+            let score = try XCTUnwrap(out.hits.first?.textScore)
+            XCTAssertEqual(score, expected, accuracy: 1e-6, "corpus of \(n) rows, \(df) with the word")
+            XCTAssertEqual(TextScore.idf(df: df, rows: n), expected, accuracy: 1e-12)
+            // The attainable fraction: the score over the most one term can score in a corpus of this size, `idf(df = 1) (k1 + 1)`.
+            XCTAssertEqual(TextScore.fraction(of: score, rows: n), expected / (log((Double(n) - 0.5) / 1.5) * 2.2), accuracy: 1e-9)
         }
     }
 

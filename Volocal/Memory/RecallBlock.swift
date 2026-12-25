@@ -19,8 +19,9 @@ enum RecallBlock {
         var rows: [Int64]
     }
 
-    /// Token count for text when no tokenizer is loaded (a remote-only setup): never below the real count for English.
-    static func estimatedTokens(_ text: String) -> Int { (text.utf8.count + 2) / 3 }
+    /// Token count when no tokenizer is loaded (a remote-only setup): the UTF-8 byte count, since a token is at least one byte, so
+    /// it never counts fewer than the real number (context plan 4.1). The counts of saved rows replace it when C03 stores them.
+    static func estimatedTokens(_ text: String) -> Int { text.utf8.count }
 
     /// True for a user message's prompt text that starts with a recall block.
     static func carriesBlock(_ content: String) -> Bool { content.hasPrefix(header + "\n") }
@@ -52,26 +53,41 @@ enum RecallBlock {
         return t
     }
 
-    private static func render(_ lines: [(seq: Int64, text: String)]) -> String {
-        ([header] + lines.sorted { $0.seq < $1.seq }.map(\.text) + [footer]).joined(separator: "\n")
-    }
+    private static func render(_ lines: [String]) -> String { ([header] + lines + [footer]).joined(separator: "\n") }
 
     /// Builds the block for `hits` (best first, already through the gate) within `ceiling` tokens. A hit is the matched
-    /// turn with the other half of its exchange; only whole hits go in, highest ranked first, and one that does not fit
-    /// is left out and the next, shorter one is tried. Nil when nothing fits.
+    /// turn with the other half of its exchange (oldest first inside the hit); only whole hits go in, in rank order, and one that
+    /// does not fit is left out and the next, shorter one is tried. Each line is counted once; the walk ends when no further line
+    /// can fit. Nil when nothing fits.
     static func build(hits: [MemoryHit], ceiling: Int, count: (String) -> Int, timeZone: TimeZone = .current) -> Built? {
-        guard ceiling > count(render([])) else { return nil }
+        let frame = count(render([]))
+        guard ceiling > frame else { return nil }
         func usable(_ t: TimelineTurn) -> Bool { (t.role == .user || t.role == .assistant) && !clean(t.text).isEmpty }
-        var lines: [(seq: Int64, text: String)] = []
+        var lines: [String] = [], rows: [Int64] = [], seen = Set<Int64>()
+        var used = frame
+        // A line is never shorter than its date and speaker label: when fewer cells than that are left, nothing more can fit.
+        let least = min(count("0000-00-00, \(userLabel): \n"), count("0000-00-00, \(assistantLabel): \n"))
         for hit in hits where usable(hit.turn) {
-            let fresh = ([hit.turn] + [hit.neighbour].compactMap { $0 }).filter { t in usable(t) && !lines.contains(where: { $0.seq == t.seq }) }
-            guard !fresh.isEmpty else { continue }
-            let entry = fresh.map { (seq: $0.seq, text: line($0, timeZone: timeZone)) }
-            if count(render(lines + entry)) <= ceiling { lines += entry }
+            if ceiling - used < least { break }
+            let turns = ([hit.turn] + [hit.neighbour].compactMap { $0 }).filter { usable($0) && !seen.contains($0.seq) }.sorted { $0.seq < $1.seq }
+            guard !turns.isEmpty else { continue }
+            let texts = turns.map { line($0, timeZone: timeZone) }
+            let cost = texts.reduce(0) { $0 + count($1 + "\n") }
+            guard used + cost <= ceiling else { continue }
+            used += cost
+            lines += texts
+            for t in turns { seen.insert(t.seq); rows.append(t.seq) }
         }
         guard !lines.isEmpty else { return nil }
-        let text = render(lines)
-        return Built(text: text, tokens: count(text), rows: lines.map(\.seq).sorted())
+        var text = render(lines)
+        var tokens = count(text)
+        // The per-line counts add up to the block's count to within the joins; the block itself is what must fit.
+        while tokens > ceiling, lines.count > 1 {
+            lines.removeLast(); rows.removeLast()
+            text = render(lines); tokens = count(text)
+        }
+        guard tokens <= ceiling else { return nil }
+        return Built(text: text, tokens: tokens, rows: rows.sorted())
     }
 }
 

@@ -29,7 +29,7 @@ enum SearchQuery {
     /// One FTS5 match expression per search term, in order: the term quoted, the last one with a prefix match. Empty when
     /// the text has no search term.
     static func termMatches(_ text: String) -> [String] {
-        let t = terms(text).prefix(24)
+        let t = terms(text)
         return t.enumerated().map { i, term in i == t.count - 1 ? "\"\(term)\"*" : "\"\(term)\"" }
     }
 
@@ -39,6 +39,17 @@ enum SearchQuery {
         let m = termMatches(text)
         return m.isEmpty ? nil : m.joined(separator: " OR ")
     }
+}
+
+/// The FTS5 term score and what a single matching term can reach in a corpus, for the attainable-fraction form of the text score
+/// (context plan 4.10). FTS5 BM25: `idf = ln((N - df + 0.5) / (df + 0.5))`, times `(k1 + 1) tf / (tf + k1 (1 - b + b dl / avgdl))`
+/// with `k1 = 1.2`, `b = 0.75`; in a row of average length with one occurrence the score is the idf.
+enum TextScore {
+    static let k1 = 1.2
+    static func idf(df: Int, rows: Int) -> Double { max(1e-6, log((Double(rows - df) + 0.5) / (Double(df) + 0.5))) }
+    /// The most one term can score: a term in one row only, many times over (`tf` large).
+    static func attainable(rows: Int) -> Double { idf(df: 1, rows: rows) * (k1 + 1) }
+    static func fraction(of score: Double, rows: Int) -> Double { score / attainable(rows: rows) }
 }
 
 /// One search result (context plan 4.9).
