@@ -33,7 +33,6 @@ enum HarnessCommandsCkpt {
             // After a hold the system may already have warned for it (the handler ran by itself): that warning is the one reported, the
             // handler is not run again on top of it. Otherwise the handler is run here, once, on the state the app is in.
             let natural = atHold.map { llm.warningHistory.count > $0.index } ?? false
-            let settledAfterS: Double = { 0 }()
             if !natural { _ = await MemoryBudget.settledFootprint() }
             let before = natural ? (atHold?.readings ?? readings()) : readings()
             let beforeState = await state(llm)
@@ -54,7 +53,7 @@ enum HarnessCommandsCkpt {
             let t0 = Date()
             while MemoryBudget.mb(MemoryBudget.available()) < a0 + Double(heldMB) + excessMB, Date().timeIntervalSince(t0) < limitS { try await Task.sleep(for: .milliseconds(50)) }
             return ["before": before, "beforeState": beforeState, "after": after, "settled": readings(), "returnedAfterS": (Date().timeIntervalSince(t0) * 10).rounded() / 10,
-                    "warnings": llm.memoryWarnings - n0, "natural": natural, "releasedHeldMB": heldMB, "settledAfterS": settledAfterS, "detail": detail] as [String: Any]
+                    "warnings": llm.memoryWarnings - n0, "natural": natural, "releasedHeldMB": heldMB, "detail": detail] as [String: Any]
         }
         // ckpt_hold {mb}: holds `mb` MB of resident memory (replacing any held); 0 releases it.
         h.register("ckpt_hold") { args in

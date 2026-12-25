@@ -62,7 +62,7 @@ $D cmd ckpt_turn '{"audio":"ckpt-q3.aiff"}' 140 > "$EV/turn3.json" 2>&1 || { ech
 # that draws its own warnings after the projector is gone leaves an excess only the checkpoints can cover, and they are shed for it (correctly).
 X="$(python3 -I -c "import json;d=json.load(open('$EV/warning-a.json'));d=d.get('result',d);print(int(d['detail']['projectorMB']//4))")" || { echo "FAIL cannot read the projector size from case (a)"; exit 1; }
 [ "$X" -gt 0 ] || { echo "FAIL the app reports no projector at the settled state"; exit 1; }
-$D cmd ckpt_hold "{\"mb\":$X,\"timeout\":60}" 60 > "$EV/hold.json" 2>&1 || { echo "FAIL ckpt_hold"; exit 1; }
+$D cmd ckpt_hold "{\"mb\":$X}" 60 > "$EV/hold.json" 2>&1 || { echo "FAIL ckpt_hold"; exit 1; }
 $D cmd ckpt_warning '{"timeout":120}' 120 > "$EV/warning-b.json" 2>&1 || { echo "FAIL ckpt_warning (b)"; exit 1; }
 $D cmd ckpt_hold '{"mb":0}' 60 > "$EV/release.json" 2>&1
 $D cmd ckpt_turn '{"audio":"ckpt-q4.aiff"}' 140 > "$EV/turn4.json" 2>&1 || { echo "FAIL turn 4"; exit 1; }
