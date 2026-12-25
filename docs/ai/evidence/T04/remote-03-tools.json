@@ -1,0 +1,87 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 528375636.092875,
+  "id" : "c179822119515734",
+  "launch" : "20261225-105213-51e6",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 4,
+    "enabled" : [
+      "search_memory"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "What did I tell you earlier about the name of my pet axolotl? It is not in this conversation, so look it up."
+      },
+      {
+        "calls" : [
+          "search_memory"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "22hWLaxeiyqisfkBymNGtzaqFnS71esP",
+          "final" : false,
+          "images" : 0,
+          "kind" : "ok",
+          "name" : "search_memory",
+          "text" : "[2026-12-20, user] The name of my pet axolotl is Gwendolyn Fizzwick.\n[2026-12-20, assistant] Gwendolyn Fizzwick, what a wonderful name for an axolotl."
+        },
+        "role" : "tool",
+        "text" : "search_memory query=pet axolotl name -> ok: [2026-12-20, user] The name of my pet axolotl is Gwendolyn Fizzwick.\n[2026-12-20"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "I remember you told me your axolotl's name is Gwendolyn Fizzwick. It's a lovely name for a small creature."
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : null,
+    "lastSteps" : [
+      {
+        "calls" : [
+          "search_memory"
+        ],
+        "results" : [
+          {
+            "callID" : "22hWLaxeiyqisfkBymNGtzaqFnS71esP",
+            "final" : false,
+            "images" : 0,
+            "kind" : "ok",
+            "name" : "search_memory",
+            "text" : "[2026-12-20, user] The name of my pet axolotl is Gwendolyn Fizzwick.\n[2026-12-20, assistant] Gwendolyn Fizzwick, what a wonderful name for an axolotl."
+          }
+        ]
+      }
+    ],
+    "lookActive" : false,
+    "registered" : [
+      "search_memory",
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 4,
+    "toolTurns" : 1
+  },
+  "startMs" : 528375629.98858303
+}

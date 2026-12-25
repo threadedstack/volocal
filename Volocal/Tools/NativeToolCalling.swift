@@ -37,11 +37,25 @@ enum NativeToolCalling {
     static let openerThreshold = calibratedThreshold
     #endif
 
+    /// The call threshold when the memory tool is the only tool on offer (`look` absent, the app's normal state). `calibratedThreshold` was
+    /// measured on look phrases only; on the memory tool's own phrases (`VolocalTests/Resources/memory-phrases.json`: core 12, calibration 42,
+    /// held-out 36, `tool_decide` on the phone with `search_memory` alone, table in `docs/ai/evidence/T04/call-calibration.json`) it calls 15 of 42
+    /// memory questions. This value is the one that maximises (share of memory questions that call) - (share of unrelated phrases that call) on core +
+    /// calibration, ties to the higher value: 22 of 24 memory questions call and 7 of 30 unrelated phrases call (the emotional statements again);
+    /// held-out, never used to choose it: 16 of 18 and 4 of 18. `MemoryCallThresholdTests` recomputes it from the table and fails when it drifts.
+    static let memoryOnlyThreshold = 0.16578960418701172
+
+    /// The threshold for the tools on offer: the memory tool alone has its own measured value; any other offer (`look`, with or without the memory
+    /// tool, or tools of tests) keeps `openerThreshold`.
+    static func threshold(for tools: [ToolSpec]) -> Double {
+        tools.map(\.name) == ["search_memory"] ? memoryOnlyThreshold : openerThreshold
+    }
+
     /// Whether the first position is a call. A format whose opener shares its first characters with the mood stub (compact `[call:` /
     /// `[mood:`) has no single opener token whose probability means "call": it decides only by the two-step top choice (`startsCall`).
-    static func isCall(p: Double?, piece: String, opener: String, stub: String) -> Bool {
+    static func isCall(p: Double?, piece: String, opener: String, stub: String, threshold: Double? = nil) -> Bool {
         if !sharedHead(opener, stub).isEmpty { return startsCall(piece, opener: opener) }
-        if let p { return p >= openerThreshold }
+        if let p { return p >= (threshold ?? openerThreshold) }
         return startsCall(piece, opener: opener)
     }
 

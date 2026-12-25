@@ -3,7 +3,7 @@ import Foundation
 import QuartzCore
 import UIKit
 
-/// T02/T03 harness commands: `memory_search`, `recall_probe`, `embed_probe`, `embed_backlog`, `embed_model`, `set_low_power`,
+/// T02/T03/T04 harness commands: `memory_search`, `memory_tool_run`, `memory_tool_bounds`, `recall_probe`, `embed_probe`, `embed_backlog`, `embed_model`, `set_low_power`,
 /// `idle_state`, and the `idle` and `search` state sections.
 @MainActor
 enum HarnessCommandsSearch {
@@ -60,6 +60,34 @@ enum HarnessCommandsSearch {
                     "vectorsScanned": out.vectorsScanned, "textMs": out.textMs, "embedMs": out.embedMs, "scanMs": out.scanMs,
                     "totalMs": (CACurrentMediaTime() - t0) * 1000, "fts": SearchQuery.fts(query) ?? NSNull(),
                     "excluded": excluding.map { [$0.lowerBound, $0.upperBound] }] as [String: Any]
+        }
+
+        // memory_tool_run {query, from?, to?, limit?}: one `search_memory` call through the tool loop, as the model's call would
+        // run (the live window left out, the budget bounds on). `from` / `to` are dates like "2026-12-02". Returns the result's kind,
+        // text, its size in characters and tokens, and the bound in force (nil = none).
+        h.register("memory_tool_run") { args in
+            await rec.flush()
+            let call = ToolCall(name: pipeline.memoryTool.name, args: args.keys.sorted().compactMap { key in
+                switch args[key] {
+                case let v as String: return ToolArg(key: key, value: .string(v))
+                case let v as Int: return ToolArg(key: key, value: .int(v))
+                case let v as Double: return ToolArg(key: key, value: v == v.rounded() ? .int(Int(v)) : .number(v))
+                default: return nil
+                }
+            })
+            guard let r = await pipeline.toolLoop.run([call], context: ToolContext()).first else { throw HarnessError("no result") }
+            let text = r.text ?? ""
+            let tokens = pipeline.llmManager.local.context?.tokenCountNow(text) ?? RecallBlock.estimatedTokens(text)
+            return ["kind": r.kind.rawValue, "text": text, "chars": text.count, "tokens": tokens,
+                    "bound": await pipeline.memoryTool.bound().map { $0 as Any } ?? NSNull()] as [String: Any]
+        }
+
+        // memory_tool_bounds: what bounds a `search_memory` result now: the measured read speed, the wait in force and the free cells (nil = not known).
+        h.register("memory_tool_bounds") { _ in
+            let wait = RecallCeiling.wait(user: pipeline.recallWaitSetting(), median: pipeline.recallMeasurements().delays.median)
+            return ["readSpeed": pipeline.recallMeasurements().speed.tokensPerSecond.map { $0 as Any } ?? NSNull(),
+                    "wait": wait.map { $0 as Any } ?? NSNull(),
+                    "bound": await pipeline.memoryTool.bound().map { $0 as Any } ?? NSNull()] as [String: Any]
         }
 
         // embed_probe {texts?: [String], query?: Bool, load?: Bool}: embeds the texts now (loading the model when it

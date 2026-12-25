@@ -1,0 +1,30 @@
+# Tools
+
+You have access to the following functions:
+
+<tools>
+{"type": "function", "function": {"name": "search_memory", "description": "Search what the user and you said in earlier conversations. Call it when the user asks about something said earlier that is not in this conversation (\"what did I tell you about ...\", \"do you remember ...\", \"what was ...\"). It returns dated lines, or \"nothing found\".", "parameters": {"type": "object", "properties": {"query": {"type": "string", "description": "the words to look for, e.g. a name, a number or a topic"}, "from": {"type": "string", "description": "only turns on or after this day, like 2026-12-02"}, "to": {"type": "string", "description": "only turns on or before this day, like 2026-12-02"}, "limit": {"type": "integer", "description": "how many matches to return; leave it out for every relevant match"}}, "required": ["query"]}}}
+</tools>
+
+If you choose to call a function ONLY reply in the following format with NO suffix:
+
+<tool_call>
+<function=example_function_name>
+<parameter=example_parameter_1>
+value_1
+</parameter>
+<parameter=example_parameter_2>
+This is the value for the second parameter
+that can span
+multiple lines
+</parameter>
+</function>
+</tool_call>
+
+<IMPORTANT>
+Reminder:
+- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags
+- Required parameters MUST be specified
+- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after
+- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls
+</IMPORTANT>

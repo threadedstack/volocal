@@ -60,6 +60,8 @@ struct SearchOutcome: Sendable {
     var hits: [MemoryHit] = []
     /// False = the full-text branch answered alone (no embedding model loaded, or no vectors).
     var usedVectors = false
+    /// Set when the search itself failed (the store could not be read): `hits` is then empty because of the failure, not because nothing matched.
+    var error: String?
     var textCandidates = 0
     var vectorCandidates = 0
     var vectorsScanned = 0
@@ -133,6 +135,7 @@ struct TimelineSearch: Sendable {
             out.hits = try await store.resolve(fused, limit: limit, excluding: excluding)
         } catch {
             logger.error("[search] failed: \(String(describing: error))")
+            out.error = String(describing: error)
         }
         return out
     }
@@ -154,7 +157,7 @@ struct TimelineSearch: Sendable {
 
     /// Recall: the gap rule and the term-kind rule over the stored turns outside `excluding`, best first by fused rank. Needs the embedding model
     /// (its vectors and its vocabulary); without it nothing is searched and the turn does not wait.
-    func recall(_ query: String, calibration: RecallCalibration?, excluding: [ClosedRange<Int64>] = [], newest: TimelineTurn? = nil, survey: Int = 0) async -> RecallOutcome {
+    func recall(_ query: String, calibration: RecallCalibration?, from: Date? = nil, to: Date? = nil, excluding: [ClosedRange<Int64>] = [], newest: TimelineTurn? = nil, survey: Int = 0) async -> RecallOutcome {
         defer { if let newest { remember(newest) } }
         var out = RecallOutcome()
         guard let embedder, let calibration else { out.skipped = "no calibration"; return out }
@@ -169,7 +172,7 @@ struct TimelineSearch: Sendable {
             let hub = try await store.hubSum(model: embedder.modelID, dim: q.count)
             let t1 = clock.now
             // Unsorted: the gap rule sorts the rows above the mean itself, and the cosine order is needed only for the few rows that pass.
-            let scan = try await store.vectorCandidates(model: embedder.modelID, query: q, from: nil, to: nil, excluding: excluding, hub: hub, sortedByScore: false)
+            let scan = try await store.vectorCandidates(model: embedder.modelID, query: q, from: from, to: to, excluding: excluding, hub: hub, sortedByScore: false)
             out.scanMs = (clock.now - t1).ms
             try Task.checkCancellation()
             out.rowsSearched = scan.scanned
@@ -187,11 +190,11 @@ struct TimelineSearch: Sendable {
             if let pieces = await embedder.wordPieces(words) {
                 for (i, n) in pieces.enumerated() where n > 1 && i < matches.count { kindMatches.append(matches[i]) }
             }
-            out.termRows = try await store.termRows(matches: kindMatches, excluding: excluding)
+            out.termRows = try await store.termRows(matches: kindMatches, from: from, to: to, excluding: excluding)
             try Task.checkCancellation()
             let passing = out.gapRows.union(out.termRows)
             guard !passing.isEmpty else { return out }
-            let text = try await store.textCandidates(matches: matches, from: nil, to: nil, excluding: excluding)
+            let text = try await store.textCandidates(matches: matches, from: from, to: to, excluding: excluding)
             let byCosine = scan.ranked.sorted { $0.score != $1.score ? $0.score > $1.score : $0.seq > $1.seq }
             let fused = Self.fuse(text: text, vector: byCosine).filter { passing.contains($0.seq) }
             out.hits = try await store.resolve(fused, limit: nil, excluding: excluding)
@@ -287,13 +290,13 @@ extension TimelineStore {
     }
 
     /// The saved turns any of `matches` (one FTS5 expression per term) finds: the rows the term-kind rule looks at.
-    func termRows(matches: [String], excluding: [ClosedRange<Int64>]) throws -> Set<Int64> {
+    func termRows(matches: [String], from: Date? = nil, to: Date? = nil, excluding: [ClosedRange<Int64>]) throws -> Set<Int64> {
         var out = Set<Int64>()
         for m in matches {
             let s = try statement("SELECT CAST(ref AS INTEGER) FROM search WHERE search MATCH ? AND \(turnFilter(excluding))")
             defer { sqlite3_reset(s) }
             bind(s, 1, m)
-            bindTurnFilter(s, from: 2, nil, nil, excluding)
+            bindTurnFilter(s, from: 2, from, to, excluding)
             while true {
                 let rc = sqlite3_step(s)
                 if rc == SQLITE_DONE { break }
@@ -399,10 +402,15 @@ extension TimelineStore {
     func neighbour(of t: TimelineTurn) throws -> TimelineTurn? {
         switch t.role {
         case .user:
-            let next = try turns(fromSeq: t.seq + 1, limit: 1).first
-            return next?.role == .assistant ? next : nil
+            // Tool rows sit between a question and its reply.
+            let s = try statement("SELECT seq FROM turns WHERE seq > ? AND role != 'tool' ORDER BY seq LIMIT 1")
+            sqlite3_bind_int64(s, 1, t.seq)
+            let next: Int64? = sqlite3_step(s) == SQLITE_ROW ? sqlite3_column_int64(s, 0) : nil
+            sqlite3_reset(s)
+            guard let next, let row = try turn(seq: next), row.role == .assistant else { return nil }
+            return row
         case .assistant:
-            let s = try statement("SELECT seq FROM turns WHERE seq < ? ORDER BY seq DESC LIMIT 1")
+            let s = try statement("SELECT seq FROM turns WHERE seq < ? AND role != 'tool' ORDER BY seq DESC LIMIT 1")
             sqlite3_bind_int64(s, 1, t.seq)
             let previous: Int64? = sqlite3_step(s) == SQLITE_ROW ? sqlite3_column_int64(s, 0) : nil
             sqlite3_reset(s)

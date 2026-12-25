@@ -15,6 +15,8 @@ final class TimelineRecorder: ObservableObject {
     @Published private(set) var stats = TimelineStats()
     /// Writes that failed (logged, counted, never surfaced to the turn).
     @Published private(set) var writeErrors = 0
+    /// Tool results saved with no call of their id in their step (logged; never expected).
+    private(set) var toolStepMismatches = 0
     private(set) var isOpen = false
     /// Row number of the next saved turn.
     private(set) var nextSeq: Int64 = 1
@@ -119,6 +121,21 @@ final class TimelineRecorder: ObservableObject {
     func recordTokens(seq: Int64, tokens: Int, tokenizer: String) {
         guard isOpen else { return }
         ops.yield { try await $0.setTokens(seq: seq, tokens: tokens, tokenizer: tokenizer) }
+    }
+
+    /// Saves one tool step: one row of role `tool` per result, in call order, each with its result text exactly as the
+    /// tool returned it (after the loop's own handling). The rows come between the question and the reply.
+    @discardableResult
+    func recordToolStep(calls: [ToolCall], results: [ToolResult], prose: String, rawProse: String?, callText: String?, at ts: Date = Date()) -> [TimelineTurn?] {
+        results.enumerated().map { i, r in
+            var meta = r
+            meta.text = nil
+            // A result with no call of its id is kept (name only) and surfaced, never dropped quietly.
+            let call = calls.first { $0.id == r.callID } ?? { toolStepMismatches += 1; logger.error("[timeline] tool result \(r.callID) has no call in its step"); return ToolCall(id: r.callID, name: r.name) }()
+            let tool = ToolRowMeta(index: i, call: call, result: meta,
+                                   prose: i == 0 ? prose : nil, rawProse: i == 0 ? rawProse : nil, callText: i == 0 ? callText : nil)
+            return record(.tool, text: r.text ?? "", raw: nil, meta: TurnMeta(tool: tool), ts: ts)
+        }
     }
 
     /// Reset chat: the live window starts after this row. One marker is enough for an already empty window.

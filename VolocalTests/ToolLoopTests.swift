@@ -317,6 +317,62 @@ final class ToolLoopTests: XCTestCase {
         while Date() < end, !((p.state == .listening || p.state == .idle) && extra()) { try await Task.sleep(for: .milliseconds(30)) }
     }
 
+    func testPipelineSavesEachToolResultAsARowAndANewLaunchRestoresTheStep() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("toolrows-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let u = dir.appendingPathComponent("timeline.sqlite")
+        let rec = TimelineRecorder(store: TimelineStore(url: u))
+        let c = ToolCall(id: "k1", name: "echo", args: [ToolArg(key: "text", value: .string("hi"))])
+        let backend = MockToolBackend(passes: [[.calls([c])], [.tok("[mood:happy:2]It says hello.")]])
+        let big = String(repeating: "R", count: 3000)
+        let p = pipeline(backend, tools: [TestTool("echo", maxChars: Int.max, text: big)], speaker: FakeSpeaker())
+        await p.attachTimeline(rec)
+        p.debugInjectUtterance("check it")
+        try await finish(p) { p.conversationHistory.count >= 4 && p.conversationHistory.last?.role == .assistant }
+        await rec.flush()
+        let rows = try await rec.store.turns()
+        XCTAssertEqual(rows.map(\.role), [.user, .tool, .assistant])
+        XCTAssertEqual(rows[1].text, big)
+        XCTAssertEqual(rows[1].meta.tool?.call, c)
+        XCTAssertEqual(p.conversationHistory[2].seq, rows[1].seq, "the live tool entry carries its row")
+
+        await rec.store.close()
+        let again = TimelineRecorder(store: TimelineStore(url: u))
+        let second = VoicePipeline()
+        second.llmManager.local.contextParams.nCtx = 36_864   // no model is loaded: the size the active model would get
+        await second.attachTimeline(again)
+        XCTAssertEqual(second.conversationHistory.map(\.role), [.user, .assistant, .tool, .assistant])
+        XCTAssertEqual(second.conversationHistory[1].toolCalls, [c])
+        XCTAssertEqual(second.conversationHistory[2].toolResult?.text, big)
+    }
+
+    func testAParallelStepIsSavedInCallOrderAndRestoredAsOneStep() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("toolrows-par-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let u = dir.appendingPathComponent("timeline.sqlite")
+        let rec = TimelineRecorder(store: TimelineStore(url: u))
+        let a = ToolCall(id: "ka", name: "par_a"), b = ToolCall(id: "kb", name: "par_b")
+        let backend = MockToolBackend(passes: [[.tok("[mood:curious:2]Checking. "), .calls([b, a])], [.tok("[mood:happy:2]Both done.")]])
+        let p = pipeline(backend, tools: [TestTool("par_a", delay: 0.3, text: "A"), TestTool("par_b", delay: 0.1, text: "B")], speaker: FakeSpeaker())
+        await p.attachTimeline(rec)
+        p.debugInjectUtterance("do both")
+        try await finish(p) { p.conversationHistory.count >= 5 && p.conversationHistory.last?.role == .assistant }
+        await rec.flush()
+        let rows = try await rec.store.turns()
+        XCTAssertEqual(rows.map(\.role), [.user, .tool, .tool, .assistant])
+        XCTAssertEqual(rows[1...2].map { $0.meta.tool?.call.id }, ["kb", "ka"], "call order, not finishing order")
+        XCTAssertEqual(rows[1...2].map(\.text), ["B", "A"])
+        await rec.store.close()
+        let second = VoicePipeline()
+        second.llmManager.local.contextParams.nCtx = 36_864   // no model is loaded: the size the active model would get
+        await second.attachTimeline(TimelineRecorder(store: TimelineStore(url: u)))
+        XCTAssertEqual(second.conversationHistory.map(\.role), [.user, .assistant, .tool, .tool, .assistant])
+        XCTAssertEqual(second.conversationHistory[1].toolCalls.map(\.id), ["kb", "ka"])
+        XCTAssertEqual(second.conversationHistory[1].text, "Checking.")
+        XCTAssertEqual(second.conversationHistory[2...3].compactMap { $0.toolResult?.callID }, ["kb", "ka"])
+        XCTAssertEqual(second.conversationHistory.chatMessages.map(\.role), p.conversationHistory.chatMessages.map(\.role))
+    }
+
     func testPipelineRunsTheStepThenContinuesTheReplyAndNothingOfItIsSpoken() async throws {
         let c = ToolCall(id: "k1", name: "echo", args: [ToolArg(key: "text", value: .string("SECRET-ARG"))])
         let backend = MockToolBackend(passes: [[.tok("[mood:curious:2]Let me check. "), .calls([c])], [.tok("[mood:happy:2]It says hello there.")]])
@@ -337,7 +393,7 @@ final class ToolLoopTests: XCTestCase {
         XCTAssertEqual(backend.received[1][2].content, "SECRET-RESULT")
         XCTAssertEqual(backend.received[1][1].toolCallText, "<tool_call>echo SECRET-ARG</tool_call>", "the generated call text travels apart from the spoken text")
         XCTAssertEqual(backend.received[1][1].content, "[mood:curious:2]Let me check. ")
-        XCTAssertEqual(backend.toolsOffered[0], ["echo"], "look is not offered while the camera path cannot see")
+        XCTAssertEqual(backend.toolsOffered[0], ["search_memory", "echo"], "look is not offered while the camera path cannot see; the memory tool always is")
         XCTAssertEqual(p.toolSteps.count, 1)
         XCTAssertEqual(p.conversationHistory.transcriptEntries.map(\.text), ["check it", "Let me check.", "echo text=SECRET-ARG -> ok: SECRET-RESULT", "It says hello there."])
     }

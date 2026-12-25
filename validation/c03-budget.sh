@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
-# covers: validation/c03-prompt-baseline.json Volocal/LLM/ContextBudget.swift Volocal/LLM/ContextBudgetReader.swift Volocal/LLM/RemoteUsage.swift Volocal/LLM/PromptAssembly.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LLMBackend.swift Volocal/LLM/ChatTemplates.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Settings/BrainSettingsModel.swift Volocal/Settings/BrainSettingsView.swift Volocal/Debug/HarnessCommandsBudget.swift Volocal/Debug/HarnessCommandsRules.swift Volocal/Persona
+# covers: validation/c03-prompt-baseline.json VolocalTests/Resources/memory-tool-section.txt VolocalTests/Resources/memory-tool-lead.txt Volocal/LLM/ContextBudget.swift Volocal/LLM/ContextBudgetReader.swift Volocal/LLM/RemoteUsage.swift Volocal/LLM/PromptAssembly.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LLMBackend.swift Volocal/LLM/ChatTemplates.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Settings/BrainSettingsModel.swift Volocal/Settings/BrainSettingsView.swift Volocal/Debug/HarnessCommandsBudget.swift Volocal/Debug/HarnessCommandsRules.swift Volocal/Persona
 # serial-audio
-# C03 part 1 on-device check. The prompts the model reads are unchanged: a seeded conversation that fills the window AND makes the fitter
-# drop turns (a user override of 1024 tokens with a long reply setting; the camera is off, so the turn is one pass with no tool and no sampled reply in any compared prompt), and a tool-bearing prompt; each rendered prompt's sha256 and
-# length equal the baseline produced by the same steps on main's build. Also: `budget_state` equals the arithmetic
+# C03 part 1 on-device check. The prompts the model reads are unchanged: a short seeded conversation (two exchanges and one fixed question,
+# nothing for the fitter to cut) and a tool-bearing prompt; each rendered prompt's sha256 and length equal the baseline produced by the same steps on
+# main's build. Since T04 the memory tool is always on offer (plan 4.11), so the short prompt carries its tool section: that section is cut out
+# (from the system block's start through `</IMPORTANT>` and the blank line after it) and what is left equals main's short prompt byte for byte;
+# the section itself must offer `search_memory` and nothing else. The fitter is proven separately: a seeded conversation that fills the window AND makes
+# it drop turns (a user override of 1024 tokens and a reply setting that leaves room for the persona, the tool section and a few turns; the camera is
+# off, so the turn is one pass with no call and no result). Main's figure for the old fitter case (640-token reply, no tool section) is kept in the baseline
+# file as `_before_t04_full-override` (not compared: no tool section was on offer when it was made). Also: `budget_state` equals the arithmetic
 # H = n - sys - rul - tools - mem - rec - R - T at both sizes; every turn's rows carry meta.tokens and a turn tokenises no text the window
 # already holds; the Brain tab's line shows the terms; the remote window follows the user's value and then the local n.
 #   The baseline (validation/c03-prompt-baseline.json) is committed evidence made once by scripts/c03-baseline.sh from the pinned pre-C03
@@ -113,15 +118,7 @@ c 00-llm llm_config '{"maxTokens":48}'
 c 00-open open_settings '{"tab":"brain"}'
 ARITH='r["H"]==max(0,r["n"]-r["sys"]-r["rul"]-r["tools"]-r["mem"]-r["rec"]-r["R"]-r["T"]) and r["free"]==r["H"]-r["h"]'
 
-# No tool is offered in the turn whose prompt is compared: with the camera off the model has no `look` to call, so the turn is ONE pass
-# and `last_prompt` is the prompt that was sent, never a second pass built on a sampled reply (a call and its result). The prompt of a
-# tool-bearing pass is compared separately below with `tool_pass`, which renders from the user message alone.
-c 01-cam0 state '{}'
-CAMMODE=$(python3 -I -c "import json; d=json.load(open('$EV/01-cam0.json')); print(d.get('result',d)['settings']['camera']['mode'])")
-[ -n "$CAMMODE" ] || { echo "FAIL could not read camera.mode before changing it"; exit 1; }
-CAMCHANGED=1
-c 01-camoff set_setting '{"key":"camera.mode","value":"off"}'
-# 0. A prompt the window does not cut, at the automatic size: two exchanges seeded, one fixed question. Its sha256 equals main's byte for byte.
+# 0. A prompt the window does not cut, at the automatic size: two exchanges seeded, one fixed question.
 SEED2=$(python3 -I - <<'PY'
 import json
 m=[]
@@ -131,17 +128,27 @@ for i in range(2):
 print(json.dumps({"messages":m}))
 PY
 )
+c 00-cam0 state '{}'
+CAMMODE=$(python3 -I -c "import json; d=json.load(open('$EV/00-cam0.json')); print(d.get('result',d)['settings']['camera']['mode'])")
+[ -n "$CAMMODE" ] || { echo "FAIL could not read camera.mode before changing it"; exit 1; }
+CAMCHANGED=1
+c 00-camoff set_setting '{"key":"camera.mode","value":"off"}'
 c short-seed seed_history "$SEED2"
 c short-turn timeline_turn '{"text":"What was the very first question I asked?","until":"firstToken"}' 90
 c short-prompt last_prompt '{}'
 c short-stop reset_chat '{}'
 c tool-pass tool_pass '{"text":"What do you see right now?","tools":["look"],"maxTokens":1,"greedy":true}' 90
+c 00-camback set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}"; CAMCHANGED=0
+HASHFILE="$EV/prompts-$MODE.json"
+hashes "$HASHFILE" || { echo "FAIL could not read the prompts"; exit 1; }
 
 # 1. The window fills and the fitter cuts: a small user-override size and a long reply setting leave the fitter less than the window holds.
 c 01-set ui_set_text '{"id":"brain.nctx.value","text":"1024"}'
 c 01-apply ui_action '{"id":"brain.nctx.apply"}' 200
 loaded 01-wait 1024
-c 01-llm llm_config '{"maxTokens":640}'
+c 01-llm llm_config '{"maxTokens":250}'
+# The turn whose prompt is checked is ONE pass: the camera is off, so `look` is not on offer, and the memory tool's section is the only one in the prompt.
+c 01-camoff set_setting '{"key":"camera.mode","value":"off"}'; CAMCHANGED=1
 c ov-seed seed_history "$SEED"
 c ov-turn timeline_turn '{"text":"What was the very first question I asked?","until":"firstToken"}' 90
 c ov-prompt last_prompt '{}'
@@ -155,10 +162,13 @@ def r(n): d=json.load(open(f"{ev}/{n}.json")); return d.get("result",d)
 kept=r("ov-state")["llm"]["prefix"]["historyKept"]
 prompt=r("ov-prompt")["lastPrompt"]
 inprompt=prompt.count("<|im_start|>")-2
-# One pass, nothing a reply could have left in it: no tool section, no call, no result, and the fixed question is the last message.
+# One pass, nothing a reply could have left in it: only the memory tool on offer, no call, no result, and the fixed question is the last message.
 last=prompt[prompt.rfind("<|im_start|>user"):]
-single="<tools>" not in prompt and "<tool_call>" not in prompt and last.startswith("<|im_start|>user\nWhat was the very first question I asked?<|im_end|>")
-print(("PASS " if single else "FAIL ")+"the compared prompt is the single pass sent for the fixed question")
+# The tool section offers search_memory and nothing else, and the pass holds no call and no result of its own: nothing after the last user message but the opened reply.
+import re
+names=re.findall(r'"function": \{"name": "([^"]+)"',prompt)
+single=names==["search_memory"] and "<tool_call>" not in last and "<tool_response>" not in prompt and last.startswith("<|im_start|>user\nWhat was the very first question I asked?<|im_end|>")
+print(("PASS " if single else "FAIL ")+f"the compared prompt is the single pass sent for the fixed question (tools on offer: {names})")
 # Part 2: the window is the room, so the fitter drops nothing the window kept, and no turn is over n less the reply reserve.
 b=r("ov-budget"); total=r("ov-state")["llm"]["prefix"]["lastTotal"]
 ok=single and inprompt==kept and total<=b["n"]-b["R"]
@@ -167,20 +177,33 @@ sys.exit(0 if ok else 1)
 PY
 c ov-stop reset_chat '{}'
 c 01-camback set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}"; CAMCHANGED=0
-HASHFILE="$EV/prompts-$MODE.json"
-hashes "$HASHFILE" || { echo "FAIL could not read the prompts"; exit 1; }
 if [ $MODE = check ]; then
   c 01-budget budget_state '{}'
   ck "$EV/01-budget.json" 'r["n"]==1024 and r["localN"]==1024' "the budget's window is the override size"
   ck "$EV/01-budget.json" "$ARITH" "H equals the arithmetic at the override size"
 fi
 c 01-llm2 llm_config '{"maxTokens":48}'
-python3 -I - "$BASE" "$HASHFILE" <<'PY' || fail=1
-import json,sys
+python3 -I - "$BASE" "$HASHFILE" "$EV/short-prompt.json" <<'PY' || fail=1
+import json,sys,hashlib
 b=json.load(open(sys.argv[1])); n=json.load(open(sys.argv[2])); ok=True
+d=json.load(open(sys.argv[3])); short=(d.get("result",d)).get("lastPrompt") or d["result"]["prompt"]
+# The memory tool's section (T04, always on offer): from the system block's start through `</IMPORTANT>` and the blank line after it.
+head="<|im_start|>system\n"; end="</IMPORTANT>\n\n"
+assert short.startswith(head+"# Tools"), "the short prompt does not start with the tool section"
+cut=short.index(end)+len(end)
+section=short[len(head):cut-2]   # through </IMPORTANT>, without the blank line after it
+golden=open("VolocalTests/Resources/memory-tool-section.txt").read()
+print(("PASS " if section==golden else "FAIL ")+"the memory tool's section on the phone is the pinned one (VolocalTests/Resources/memory-tool-section.txt)")
+ok&=section==golden
+bare=head+short[cut:]
+# With any tool on offer the mood instruction carries the existing tool lead (PromptComposer.suffix): put the instruction's own wording back, once.
+lead=open("VolocalTests/Resources/memory-tool-lead.txt").read()
+assert bare.count(lead)==1, f"the tool lead occurs {bare.count(lead)} times in the short prompt, not once"
+bare=bare.replace(lead,"Begin every reply with")
+n["short"]={"sha256":hashlib.sha256(bare.encode()).hexdigest(),"chars":len(bare)}
 for k in sorted(k for k in b if not k.startswith("_")):
     same=b[k]==n.get(k); ok&=same
-    print(("PASS " if same else "FAIL ")+f"prompt {k}: {n.get(k,{}).get('chars')} chars, sha256 {'equals main' if same else 'DIFFERS from main (main: '+str(b[k]['chars'])+' chars)'}")
+    print(("PASS " if same else "FAIL ")+f"prompt {k}: {n.get(k,{}).get('chars')} chars, sha256 {'equals main' if same else 'DIFFERS from main (main: '+str(b[k]['chars'])+' chars)'}"+(" (the memory tool's section cut out)" if k=="short" else ""))
 sys.exit(0 if ok and {k for k in b if not k.startswith("_")}==set(n) else 1)
 PY
 
