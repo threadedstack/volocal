@@ -5,12 +5,17 @@
 # a memory-writing rule made in the Rules tab is in the note job's prompt and the note follows it (keeps what it asks for, leaves out what it excludes) with the
 # checks of 4.3 still passing; with the rule switched off the note job's prompt is the fixed one byte for byte and the note does not follow it; the rule is in no
 # turn's prompt. Evidence -> docs/ai/evidence/R01c/.
+# Usage: validation/r01-memory.sh <model key>   (scripts/c01-model.py --list): the model that writes the note on the local path. The remote path (validation/r01-memory-remote.sh) takes none.
+# per-model: python3 scripts/c01-model.py --list
 # When T05's day and period summary jobs exist they are asserted here too (see the end of this script).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 PATHKIND="${R01C_PATH:-local}"
 EV="$ROOT/docs/ai/evidence/R01c"; mkdir -p "$EV"
-PFX="$PATHKIND-"
+D=scripts/device.sh
+. scripts/c01-lib.sh
+if [ "$PATHKIND" = remote ]; then KEY=remote; else c01_resolve "${1:-}"; fi
+PFX="$PATHKIND-$([ "$PATHKIND" = remote ] || echo "$KEY-")"
 BASE=http://100.119.72.125:8080
 fail=0
 ck() { python3 -I - "$1" "$2" "$3" <<'PY' || fail=1
@@ -68,6 +73,7 @@ PY
   scripts/device.sh cmd mic_isolate '{"on":false}' > "$EV/${PFX}exit-mic.json" 2>&1
   scripts/device.sh cmd timeline_saving "{\"on\":$ORIGSAVING}" > "$EV/${PFX}exit-saving.json" 2>&1
   scripts/device.sh cmd reset_chat > "$EV/${PFX}exit-reset.json" 2>&1
+  [ "$PATHKIND" = remote ] || scripts/device.sh cmd select_model "{\"id\":\"${ORIGACTIVE:-$DEF}\",\"force\":true}" 300 > "$EV/${PFX}exit-select.json" 2>&1
   return 0
 }
 trap restore EXIT
@@ -82,6 +88,13 @@ else
   ROUTE=local
 fi
 c 00-clear rules_state '{"op":"clear"}'
+if [ "$PATHKIND" != remote ]; then
+  c01_require_installed
+  DEF="$(python3 -I -c "import json;d=json.load(open('Volocal/Resources/model-catalog.json'));print(d['defaultID'].split('/')[-1])")"
+  ORIGACTIVE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1])); r=r.get("result",r); print(r["activeModelID"])' "$EV/${PFX}00-orig-settings.json")
+  c 00-select select_model "{\"id\":\"$FILE\",\"force\":true}" 300
+  c 00-ready2 wait_ready '{"timeout":240}' 260
+fi
 
 # One pass: erase the memory, say the planted exchange and a closing one, wait for the note of the planted exchange, read the note, its facts and the job's prompt.
 pass() {   # $1 = label
