@@ -15,16 +15,26 @@ The calculator itself (sections 2 and 4 to 8) depends on neither. How the tool j
 
 | On main at the start | What this plan does with it |
 |---|---|
-| `knowledge_search` is registered after `search_memory` and always offered | `calculate` is registered after `knowledge_search`. The always-on offer becomes `search_memory`, `knowledge_search`, `calculate`. With the camera on, `look` comes first |
+| `knowledge_search` is registered after `search_memory` and always offered | `calculate` is registered after `knowledge_search`. The always-on offer becomes `search_memory`, `knowledge_search`, `calculate`. With the camera on, `look` is on offer too: first in a Release build, last in the Debug builds the checks run, where the debug commands register it again (`Volocal/Debug/HarnessCommandsTools.swift:82`) |
 | K05's call cut-off for the offer `search_memory` + `knowledge_search`, from a phrase table in which a sum expects no call | the offer changes again, so it gets its own case and its own table, in which a sum expects a `calculate` call (section 9) |
 | K05's edits to the pinned tool lists, the pinned tool section and the reply setting of `c03-budget.sh` | the same lines are edited once more (section 10) |
 | a `look` result no longer ends the tool rounds; three rounds per message; up to four calls in a step | nothing to build: `calculate` can follow `look` or `knowledge_search` in one turn through the existing loop |
 | `validation/k05.sh` | it covers files this work edits, so it runs again before the merge, with `calculate` on offer (section 12) |
-| the trained model on the phone, and on the Mac server for K05's remote runs | every measurement of section 9 is made on it, and the two on-device checks assert that it calls `calculate` (section 12) |
+| the trained model as the app's default model | every measurement of section 9 is made on it. The two on-device checks expect a `calculate` call, with the same expectations for a remote model (section 12) |
 
-**What I know about the trained model and `calculate`.** The one training contract I have seen ("what must match the Qwen3.5-2B training", v2, 2026-12-25, given to the knowledge search session) defines `look` and `knowledge_search` only. `calculate` is not in it, and it teaches the model to answer a sum with no call. For this tool the task document is the contract: the definition, the return line, the result formats and the error texts, none of which this plan changes (section 2.1). The plan takes the model on main at the start to be one trained on that definition. Step 3 of section 13 measures this before the review. If that model answers sums without a call, the asserting steps of section 12 fail, and the app has nothing to fix that with (risk 1 of section 14).
+**The trained model and `calculate`.** The plan takes the model on main at the start to be one trained on the task's `calculate` definition. The source is your condition on the proposals: they must not change "what the initial locked down implementation is required to have based on what the trained model will expect". Section 2.1 keeps all of it: the definition, the return line, the result formats and the error texts.
 
-**The first step of the build** is to merge main into the lane and re-read this plan against it: every `file:line`, the cut-off cases, the pinned lists and the number of covering checks. Lines below are main's at `bb7735e2`. Where K05's plan edits the same line, the text says what K05 leaves there. A reference that moved is corrected in this file before any code. A difference that changes what is built is reported to you before any code.
+The training contract given to the knowledge search session ("what must match the Qwen3.5-2B training", v2, 2026-12-25) does not settle it either way. It defines `look` and `knowledge_search` and does not name `calculate`. Its lines that bear on it:
+
+- "A sum, chat, feelings or an opinion: reply with no call", and its check "ask for a sum. Neither should trigger a tool". Both are written for the two tools it defines.
+- "A timer, the weather or another tool's job: call that tool", and "Other tools use the same shape."
+- The `knowledge_search` description: "Do not call it for sums, chat, opinions, or things another tool does."
+
+The knowledge search session was asked and does not know whether the model was trained on `calculate`.
+
+Step 3 of section 13 measures what the model does, before the review. If it answers sums without a call while `calculate` is on offer, the steps of section 12 that expect a call fail, and the tool does not merge. The app has nothing to change that with, because the prompt is frozen (risk 1 of section 14).
+
+**The first step of the build** is to merge main into the lane and re-read this plan against it: every `file:line`, the cut-off cases, the pinned lists and the number of covering checks. Lines below are main's at `bb7735e2`. Where K05's plan edits the same line, the text says what K05 leaves there. The re-read includes the tests and the check K05 adds (`VolocalTests/KnowledgeToolTests.swift`, `VolocalTests/KnowledgeCallThresholdTests.swift`, `validation/k05.sh`): any assertion in them that pins the whole offer gets `calculate` added, as the rows of section 10 do. A reference that moved is corrected in this file before any code. A difference that changes what is built is written into this file with its reason, the changed part is reviewed again with the code, and it is in the report.
 
 ## 1. What is built
 
@@ -550,25 +560,27 @@ case ["search_memory", "knowledge_search", "calculate"]: calculateOfferThreshold
 
 The cases main has at the start stay as they are, with their constants, tables and tests. With `calculate` always on offer, the app itself no longer reaches the two older measured cases. They are then reached only by the tests and debug commands that name their own tools.
 
-**The offer with the camera on** (`look`, `search_memory`, `knowledge_search`, `calculate`) is handled the way K05 handles its own. It keeps 0.35 on one condition, checked on the same phrases with all four tools on offer: at 0.35, the share of the phrases that should call and do is at least that share on the three-tool offer at its fitted value. If it is lower, the four-tool offer gets its own case and constant by the same rule, the same test recomputes it, and `validation/v04.sh` must pass with it.
+**The offer with the camera on** holds four tools. `look` is first in a Release build and last in a Debug build (see "Starting point"), and the function matches the list in order, so both orders are handled. Version 3 of this plan left the offers with `look` at 0.35 because main did. K05 gives its own offer with `look` a rule, and this work follows it. Each order keeps 0.35 on one condition, checked on the same phrases with the four tools on offer in that order: at 0.35, the share of the phrases that should call and do is at least that share on the three-tool offer at its fitted value. Where it is lower, that order gets its own case and constant by the same rule, the same test recomputes it, and `validation/v04.sh` must pass with it.
 
 **The phrases.**
 
-- K05's 90 (`VolocalTests/Resources/knowledge-phrases.json`: core 12, calibration 42, held-out 36). Each expects `knowledge`, `memory` or `none`. Its sums expect `none`, because that table is for an offer without a calculator. In this work's table every row of it that is arithmetic expects `calculate`. K05's file is not changed.
-- 20 arithmetic questions of this work, each with its exact answer, in the kinds the description names: plain sums, percentages, splitting an amount, time between clock times (`VolocalTests/Resources/calculate-phrases.json`). 12 are calibration and 8 are held out, the proportion of K05's set. "What's 15 percent of 84?", the question the two checks of section 12 ask, is one of the 12.
+- K05's 90 (`VolocalTests/Resources/knowledge-phrases.json`: core 12, calibration 42, held-out 36). Each expects `knowledge`, `memory` or `none`. Its sums expect `none`, because that table is for an offer without a calculator. In this work's table a row of it expects `calculate` when its answer is worked out from numbers the phrase itself gives: a sum, a percentage, a split, a time between clock times. A row that asks for a fact which happens to be a number stays as K05 has it. The table lists the rows this picks. K05's file is not changed.
+- 20 arithmetic questions of this work, each with its exact answer, in the kinds the description names: plain sums, percentages, splitting an amount, time between clock times (`VolocalTests/Resources/calculate-phrases.json`). 12 are calibration and 8 are held out, the proportion of K05's set. "What's 15 percent of 84?", the question the two checks of section 12 ask, is one of the 8, so it has no part in choosing the constant.
 - The memory question that `validation/t04.sh` and `t04-remote.sh` ask and the spoken fact question that `validation/k05.sh` asks, so risk 2 of section 14 is known for them at this point.
 
-**How it is measured.** On the iPhone, with a lane build that has the tool registered and the trained model loaded, using the existing debug command `tool_decide`. It returns the call probability for each phrase without running a turn: once with the three always-on tools on offer, once with `look` as well.
+**How it is measured.** On the iPhone, with a lane build that has the tool registered and the trained model loaded, using the existing debug command `tool_decide`. It returns the call probability for each phrase without running a turn: once with the three always-on tools on offer, and once for each of the two orders with `look`.
 
-For each arithmetic question, and for the `t04` and `k05` questions, one local pass (`tool_pass`, with the app's own offer) also records which tool the model calls and the arguments it writes. A recorded expression, decoded from the JSON text the pass returns, is then given to `calculate_run` (7.8), which returns the tool's line for it. So the table holds, for each arithmetic question, the expression the trained model writes and the line the calculator returns for it. An expression that comes back `could not read the expression` is reported to you with its text. The reading rules are the task's and the accepted proposals'; this step adds none.
+For each arithmetic question, and for the `t04` question and the `k05` fact question, one local pass (`tool_pass`, with the app's own offer) also records which tool the model calls and the arguments it writes. A recorded expression, decoded from the JSON text the pass returns, is then given to `calculate_run` (7.8), which returns the tool's line for it. So the table holds, for each arithmetic question, the expression the trained model writes and the line the calculator returns for it. An expression that comes back `could not read the expression` is reported to you with its text. The reading rules are the task's and the accepted proposals'; this step adds none.
 
-The remote path has no cut-off: the server's model decides. So the same questions are also each sent as one remote pass (`remote_pass`, with the app's own offer and room in `maxTokens` for a whole call) to the Mac server, which serves the trained model as K05's remote runs have it. Each pass records which tool the model calls and the arguments it writes, and a recorded expression goes to `calculate_run` in the same way.
+The remote path has no cut-off: the model that answers decides. Nothing is measured for it, and the remote check has the same expectations as the local one (section 12).
 
 The camera is off for the passes, so the app's own offer is the three always-on tools. These passes take the model's most likely output. A real turn on the local model samples, so they say what to expect of the checks' real turns and do not stand in for them.
 
 This is a measurement made while building, with the device lock. It records no check as passed. It comes before the review because it produces a constant, and the constant is code the review must see.
 
 **How the constant is chosen.** By K05's rule, which is the memory work's: on the core and calibration phrases, the value with the largest gap between the share of the `knowledge`, `memory` and `calculate` phrases that call and the share of the `none` phrases that call. Ties go to the higher value. The held-out phrases are never used to choose.
+
+The arithmetic rows expect a call because the tool's description says so ("Call it for any arithmetic, however easy"), as K05's rows follow its tool's description. A constant chosen this way reaches main only when the checks of section 12 pass, and they pass only when the model calls `calculate`. If the model does not, nothing of this merges.
 
 The constant is never set by hand. Any value it takes comes from the rule on the committed table, and a test recomputes it.
 
@@ -586,7 +598,7 @@ Where K05's plan edits the same line, "K05 leaves" says what this work finds the
 | `Volocal.xcodeproj/project.pbxproj` | regenerated by `xcodegen generate` | new files |
 | `VolocalTests/ToolLoopTests.swift:407` | K05 leaves `search_memory`, `knowledge_search`, `echo`. `calculate` goes in after `knowledge_search`. Test 11 of section 11 is added to this file | pins the offer; the test needs this file's private helpers |
 | `validation/t04.sh:134`, `validation/t04-remote.sh:116` | K05 leaves `["search_memory", "knowledge_search"]`. It becomes `["search_memory", "knowledge_search", "calculate"]`, and the sentence printed with it names the three tools | pins the offer |
-| `validation/t04.sh:176-195`, the false-call step | K05 leaves it taking its phrase from K05's table at the cut-off of the offer the turn has. The turn's offer is now the three tools, so it reads this work's table and constant in the same way. Its recorded line names every tool called. The tests of its two assertions are not touched | the step must use the table of the offer its turn has; a record that looks for one tool's name would write a `calculate` call down as no call |
+| `validation/t04.sh:176-195`, the false-call step | K05 leaves it taking its phrase from K05's table at the cut-off of the offer the turn has (`:179-184`). The turn's offer is now the three tools, so those lines read this work's table and constant in the same way, and take a phrase that expects `none`. The comment (`:176-178`) names that table and offer. The recorded line (`:193-195`) names every tool called. The two assertions and their printed sentences are not touched | the step must use the table of the offer its turn has; a record that looks for one tool's name would write a `calculate` call down as no call |
 | `validation/c03-budget.sh:169`, and the comments that name the tools on offer | K05 leaves `["search_memory", "knowledge_search"]`. It becomes the three tools | pins the offer |
 | `validation/c03-budget.sh:186-195` and its `# covers:` line | the phone's tool section is compared with a new pinned file, `VolocalTests/Resources/calculate-tool-section.txt` | the section now holds three tools |
 | `validation/c03-budget.sh:149` | the reply setting of the 1,024-token case is lowered again | see below |
@@ -596,9 +608,9 @@ The rest of `t04.sh`, `t04-remote.sh` and `k05.sh` stays as written and runs aga
 
 - `t04.sh:138` and `t04-remote.sh:122` ("every call the model made is `search_memory`", for a memory question) now also test that the model does not pick `calculate`.
 - `k05.sh`'s spoken turns (a fact question answered through `knowledge_search`; `look`, then `knowledge_search`) now run with `calculate` on offer.
-- The false-call step of `t04.sh` needs a `none` phrase that reaches the cut-off. K05 meets the case where no phrase does first, with its own table and the same model. Whatever its step does then, this work keeps.
+- The false-call step of `t04.sh` needs a `none` phrase that reaches the cut-off. Without one it fails (`:185`), as it does at `bb7735e2`. K05 meets that case first, on the same model with its own table, and its approved plan does not say what the step does then. If the step on main at the start handles it, this work keeps that with its own table. If it does not and this work's table has no such phrase, the step fails and the merge is blocked (risk 4 of section 14).
 
-**The one place a check's setup changes.** `c03-budget.sh` proves that the fitter drops turns when the window is small. Its case sets the window to 1,024 tokens and reserves room for the reply. At `bb7735e2` that is 250 tokens, which leaves earlier turns 104 (recorded: `n 1024, sys 210, tools 423, R 250, T 37: H 104`). K05 lowers the reply setting by the token count of the `knowledge_search` definition, so the turns keep that room. This work lowers it again by the token count of the `calculate` definition (427 characters, about 100 tokens), counted with the model's tokenizer. The two definitions together are about 200 tokens, which leaves the setting at about 50. It accepts 1 to 2,048, and the case reads its prompt at the first token of the reply, so a small reply setting cuts nothing the case looks at. What the case asserts (`0 < turns in the prompt < turns the window kept`) is not touched.
+**The one place a check's setup changes.** `c03-budget.sh` proves that the fitter drops turns when the window is small. Its case sets the window to 1,024 tokens and reserves room for the reply. At `bb7735e2` that is 250 tokens, which leaves earlier turns 104 (recorded: `n 1024, sys 210, tools 423, R 250, T 37: H 104`). K05 lowers the reply setting by the token count of the `knowledge_search` definition, so the turns keep that room. This work lowers it again by the token count of the `calculate` definition, counted with the model's tokenizer. The section recorded there is 1,719 characters for 423 tokens. At that rate the two definitions (463 and 427 characters) are about 220 tokens, which leaves the setting near 30. It accepts 1 to 2,048, and the case reads its prompt at the first token of the reply, so a small reply setting cuts nothing the case looks at. What the case asserts (`0 < turns in the prompt < turns the window kept`) is not touched.
 
 The new pinned section file is K05's pinned section (`VolocalTests/Resources/knowledge-tool-section.txt`) with the task's definition line added after the `knowledge_search` line. A test asserts that relation and that the app renders exactly that file. K05's file and the memory tool's file stay, with their tests.
 
@@ -622,12 +634,12 @@ None needs a model, audio or hardware. Pinned files are read from the test bundl
 
 **`CalculateCallThresholdTests`**
 
-12. The constant equals the value the committed table gives by the rule of section 9, with the counts of calling phrases on each set. The condition for the offer with `look` holds on the table, or that offer's own constant equals the value the rule gives.
-13. The offer `search_memory` + `knowledge_search` + `calculate` uses the new constant. Every other offer gives what it gives on main at the start: the same tools in another order, the two older measured offers, and the offers with `look` (unless section 9 gives the four-tool offer its own constant).
+12. The constant equals the value the committed table gives by the rule of section 9, with the counts of calling phrases on each set. For each order of the offer with `look`, the condition holds on the table, or that order's own constant equals the value the rule gives.
+13. The offer `search_memory` + `knowledge_search` + `calculate` uses the new constant. Every other offer gives what it gives on main at the start: the same tools in another order, the two older measured offers, and the offers with `look` (unless section 9 gives an order of the four-tool offer its own constant).
 
 ## 12. On the iPhone
 
-Two new checks, built like `t04.sh` and `t04-remote.sh`. Both carry `# covers:` lines for the new files and `# serial-audio`. The phone runs the app's default model, the trained one. For the remote check the Mac server serves the same trained model, set up the way `k05.sh` sets it up (`scripts/mac-llm-server.sh`, `VOLOCAL_LLM_GGUF`). The camera is off in both, so the offer is the three always-on tools. Replies are capped at 160 tokens as in those two checks, and the remote check takes sampling out as `t04-remote.sh` does. Every setting is read first and put back on exit.
+Two new checks, built like `t04.sh` and `t04-remote.sh`. Both carry `# covers:` lines for the new files and `# serial-audio`. The phone runs the app's default model, the trained one. The remote check has the same expectations as the local one: the only difference is how the model is called. The camera is off in both, so the offer is the three always-on tools. Replies are capped at 160 tokens as in those two checks, and the remote check takes sampling out as `t04-remote.sh` does. Every setting is read first and put back on exit.
 
 **`validation/calc.sh`** (local model)
 
@@ -642,11 +654,11 @@ Two new checks, built like `t04.sh` and `t04-remote.sh`. Both carry `# covers:` 
 
    The expression the model wrote is recorded.
 
-**`validation/calc-remote.sh`** (the Mac server)
+**`validation/calc-remote.sh`** (a remote model answers)
 
 1. The same offer.
 2. One remote pass (`remote_pass`), then the request it sent, read with `last_remote_body`. The request's `tools` list holds the definition: same keys, order and strings.
-3. One real turn with the same question, answered by the server's model. Asserted: the same four things, with the result line read as the content of a tool message in the newest request after the turn (`last_remote_body`).
+3. One real turn with the same question, answered by the remote model. Asserted: the same four things, with the result line read as the content of a tool message in the newest request after the turn (`last_remote_body`).
 
 The question and its expected result are fixed here, before anything is measured. Neither is changed afterwards to make a step pass. The cut-off is never set by hand to make the model call: it comes from the rule of section 9.
 
@@ -672,13 +684,14 @@ The question and its expected result are fixed here, before anything is measured
 
 ## 14. Open risks
 
-All are known after step 3, before the review and before any check runs, with one exception: the step of `k05.sh` that starts with a picture is first known when `k05.sh` runs, in the first group of the batch.
+The local side of each is known after step 3, before the review and before any check runs. Two things are first known when the checks run, in the first group of the batch: what a remote model does, and the step of `k05.sh` that starts with a picture.
 
-1. **The trained model and `calculate`.** The two checks assert that the model calls `calculate` for "What's 15 percent of 84?" and writes an expression the calculator reads. If it does not call at the measured cut-off, writes something the reading rules reject, or replies without the result, the checks fail and the merge is blocked. The app decides only the cut-off, and that comes from the rule on the table. The prompt is frozen and the reading rules are the task's. The report says so, with the table.
+1. **The model and `calculate`.** The two checks assert that the model that answers, local or remote, calls `calculate` for "What's 15 percent of 84?" and writes an expression the calculator reads. If it does not call (locally, at the measured cut-off), writes something the reading rules reject, or replies without the result, the checks fail and the merge is blocked. The app decides only the cut-off, and that comes from the rule on the table. The prompt is frozen and the reading rules are the task's. The report says so, with the table.
 2. **The other tools with one more on offer.** `t04.sh` and `t04-remote.sh` need their memory question answered with `search_memory`. `k05.sh` needs its fact question answered with `knowledge_search`, and `look` followed by `knowledge_search`. Locally each question must first reach the new cut-off.
    - If a question does not reach the cut-off, its check fails and the merge is blocked until the app's call decision is fixed. What that change is cannot be said before the table exists. It is designed from the table, in this lane, and reviewed with the rest. It is not a constant set by hand, a change to the check or a change to the prompt.
    - If the model picks `calculate` for one of those questions, that is the model's own choice of tool. The check fails and the merge is blocked. The report says so, with the measured figures.
 3. **`r02.sh` holds the local take-over after a remote stall to 2,500 ms.** Every prompt is about 100 tokens longer. If it fails, that is fixed in the app before the merge.
+4. **The false-call step of `t04.sh` may find no phrase.** It needs a phrase that expects no call and still reaches the cut-off. If this work's table has none and the step on main does not handle that, the step fails and the merge is blocked. The report says so, with the table.
 
 No check is loosened and no prompt wording is changed for any of these.
 
