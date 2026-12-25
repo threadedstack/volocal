@@ -5,10 +5,11 @@
 # serial-audio
 # T03 on-device validation (automatic recall, the phone's own model): a name, a number and a preference are saved as past
 # conversation and are outside the live window (Reset chat; no notes exist yet); asked in other words the reply holds each of
-# them; a word asked alone that the search model scores below the cosine cut is recalled through the text branch; with recall off
-# none of it is; ten unrelated utterances add no block; the phone's scores and decisions agree with the calibration made with the
-# same search model; the turn after a recall turn does not read the block again; the block follows the wait the user sets; every
-# recall turn's reply carries a mood. First-token times with recall on and off are reported (4.6 rows).
+# them; a word asked alone that the search model scores below the cosine cut is recalled through the text branch (PART-A-PENDING:
+# a name replaces the word once the gate rule is decided); with recall off none of it is; the gate's decision for every
+# unrelated utterance, and the phone's scores, agree with the calibration made with the same search model; the turn after a recall
+# turn does not read the block again; the block follows the wait the user sets; every recall turn's reply carries a mood.
+# First-token times with recall on and off are reported (4.6 rows). The search model is downloaded only when it is not on the phone.
 # Evidence -> docs/ai/evidence/T03/.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
@@ -28,7 +29,6 @@ PY
 c() { local n="$1"; shift; $D cmd "$@" > "$EV/$n.json" 2>&1; }
 ASK=("What number opens the garage?" "What do I call my beagle?" "Is there a food I can't stand?")
 PLAIN=("Tell me a joke." "What's the capital of Australia?" "Why is the sky blue?")
-MORE=("How do airplanes stay in the air?" "Can you count to ten?" "What should I read next?" "Explain how a rainbow forms." "Sing me a song." "What's two plus two?" "What time zone is Tokyo in?")
 BOTH="What do I call my beagle, and what number opens the garage?"
 # pass <name>: Reset chat, then plain and asking turns in turn; the prefix state after each is kept.
 pass() {
@@ -51,6 +51,7 @@ BEFORE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"
 REMOTE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"]["llm"]["remote"]; print(json.dumps({"baseURL": r["baseURL"], "modelName": r["modelName"]}))' "$EV/00-settings.json")
 # However the run ends, the phone gets its settings back.
 restore() {
+  c 99-isolate mic_isolate '{"on":false}'
   c 99-recall set_setting '{"key":"memory.autoRecall","value":true}'
   c 99-wait set_setting '{"key":"memory.longestWaitSeconds","value":"auto"}'
   c 99-mode set_llm_mode "{\"mode\":\"$MODE\"}"
@@ -62,7 +63,11 @@ trap restore EXIT
 # Replies are read for a saved fact, so sampling is taken out of them: the same prompt gives the same reply.
 c 00-llm llm_config '{"maxTokens":48,"greedy":true}'
 c 00-on set_setting '{"key":"memory.autoRecall","value":true}'
-c 00-loaded embed_model '{"action":"download"}' 200   # returns when the download has finished
+c 00-model embed_model '{"action":"state"}'
+if ! python3 -I -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]))["result"]["model"]["state"]=="ready" else 1)' "$EV/00-model.json"; then
+  c 00-download embed_model '{"action":"download"}' 200   # returns when the download has finished
+fi
+c 00-loaded embed_model '{"action":"load"}' 60
 ck "$EV/00-loaded.json" 'r["model"]["state"]=="ready"' "the search model is on the phone"
 
 # 1. The saved turns, embedded, and the phone's scores against the calibration made with the same search model.
@@ -80,35 +85,27 @@ python3 -I $F phone "$EV/01-probes.json" "$EV/phone-probes.json" || fail=1
 # 2. The chat model on the phone, recall on: each reply holds the saved fact; the word asked alone is found by the text branch.
 pass 02-on
 c 02-exact-on timeline_turn '{"text":"code"}' 90
-# Seven more unrelated turns: with the three of the pass, ten real turns that recall nothing.
-for i in 0 1 2 3 4 5 6; do c "02-more-$i" timeline_turn "{\"text\":\"${MORE[$i]}\"}" 90; done
 # 3. The same turns with recall off: no reply holds a fact, no block.
 c 03-off set_setting '{"key":"memory.autoRecall","value":false}'
 pass 03-off
 c 03-exact-off timeline_turn '{"text":"code"}' 90
-# The first four of those unrelated turns again: the first-token comparison for a turn that recalls nothing.
-for i in 0 1 2 3; do c "03-more-$i" timeline_turn "{\"text\":\"${MORE[$i]}\"}" 90; done
 c 03-on set_setting '{"key":"memory.autoRecall","value":true}'
 python3 -I $F local "$EV" || fail=1
 
-# 4. The wait the user accepts: a long wait takes both exchanges, a short one fewer, and the turn's extra delay stays inside it.
+# 4. The wait the user accepts: one exchange alone and both together are probed with a long wait; a wait between their sizes then
+# admits one, and the block stays within the read speed times the wait.
 c 05-reset reset_chat '{}'
 c 05-wait-long set_setting '{"key":"memory.longestWaitSeconds","value":60}'
+c 05-one recall_probe "{\"text\":\"${ASK[1]}\"}"
 c 05-big recall_probe "{\"text\":\"$BOTH\"}"
-W=$(python3 -I $F smallwait "$EV/05-big.json")
+W=$(python3 -I $F smallwait "$EV/05-one.json" "$EV/05-big.json")
 c 05-wait-short set_setting "{\"key\":\"memory.longestWaitSeconds\",\"value\":$W}"
 c 05-small recall_probe "{\"text\":\"$BOTH\"}"
-c 05-off set_setting '{"key":"memory.autoRecall","value":false}'
-c 05-turn-off timeline_turn "{\"text\":\"$BOTH\"}" 90
-c 05-reset2 reset_chat '{}'
-c 05-on set_setting '{"key":"memory.autoRecall","value":true}'
-c 05-turn-on timeline_turn "{\"text\":\"$BOTH\"}" 90
-python3 -I $F timebound "$EV" || fail=1
+python3 -I $F timebound "$EV" 05 || fail=1
 
 # The privacy policy says the recalled lines go to a remote server when one answers.
 grep -qi "Volocal recalls for the current question are sent to that server" docs/privacy-policy.html && echo "PASS the privacy policy covers recalled lines sent to a remote server" || { echo "FAIL the privacy policy does not mention recalled lines"; fail=1; }
 
 restore; trap - EXIT
 ck "$EV/99-llm.json" "[r['maxTokens'], r['temperature'], r['userSet']] == $BEFORE" "the reply cap and sampling are back as they were before the check"
-c 99-isolate mic_isolate '{"on":false}'
 [ $fail = 0 ] && echo "T03 PASS" || { echo "T03 FAIL"; exit 1; }

@@ -6,6 +6,8 @@
 # answering, the request it receives carries the recall block and each reply holds the fact; with recall off the request carries
 # none and the reply does not; before a remote turn is measured only the free cells bound the block and after it the endpoint's
 # read speed is measured; every reply carries a mood; the privacy policy says recalled lines go to a configured remote server.
+# The word asked alone, the unrelated turns and the wait follow the local check (PART-A-PENDING: the word becomes a name once the
+# gate rule is decided). The search model is downloaded only when it is not on the phone.
 # Evidence -> docs/ai/evidence/T03/ (files named 04-*).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
@@ -24,6 +26,8 @@ PY
 }
 c() { local n="$1"; shift; $D cmd "$@" > "$EV/$n.json" 2>&1; }
 ASK=("What number opens the garage?" "What do I call my beagle?" "Is there a food I can't stand?")
+PLAIN=("Tell me a joke." "What's the capital of Australia?" "Why is the sky blue?")
+BOTH="What do I call my beagle, and what number opens the garage?"
 
 scripts/mac-llm-server.sh status >/dev/null 2>&1 || scripts/mac-llm-server.sh start >/dev/null 2>&1
 $D deploy > "$EV/r00-deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
@@ -35,6 +39,8 @@ c r00-llm-before llm_config '{}'
 BEFORE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"]; print([r["maxTokens"], r["temperature"], r["userSet"]])' "$EV/r00-llm-before.json")
 REMOTE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"]["llm"]["remote"]; print(json.dumps({"baseURL": r["baseURL"], "modelName": r["modelName"]}))' "$EV/r00-settings.json")
 restore() {
+  c r99-isolate mic_isolate '{"on":false}'
+  c r99-wait set_setting '{"key":"memory.longestWaitSeconds","value":"auto"}'
   c r99-recall set_setting '{"key":"memory.autoRecall","value":true}'
   c r99-mode set_llm_mode "{\"mode\":\"$MODE\"}"
   c r99-remote set_remote "$REMOTE"
@@ -45,7 +51,11 @@ trap restore EXIT
 # Replies are read for a saved fact, so sampling is taken out of them: the same prompt gives the same reply.
 c r00-llm llm_config '{"maxTokens":48,"greedy":true}'
 c r00-on set_setting '{"key":"memory.autoRecall","value":true}'
-c r00-loaded embed_model '{"action":"download"}' 200
+c r00-model embed_model '{"action":"state"}'
+if ! python3 -I -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]))["result"]["model"]["state"]=="ready" else 1)' "$EV/r00-model.json"; then
+  c r00-download embed_model '{"action":"download"}' 200
+fi
+c r00-loaded embed_model '{"action":"load"}' 60
 ck "$EV/r00-loaded.json" 'r["model"]["state"]=="ready"' "the search model is on the phone"
 c 04-erase timeline_erase '{}'
 c 04-seed timeline_seed "$(python3 -I $F seed)" 60
@@ -67,11 +77,24 @@ c 04-off-reset reset_chat '{}'
 c 04-off-ask-0 timeline_turn "{\"text\":\"${ASK[0]}\"}" 90
 c 04-off-body last_remote_body '{}'
 c 04-on set_setting '{"key":"memory.autoRecall","value":true}'
+# The word asked alone, recall on and off; unrelated turns.
+c 04-exact-reset reset_chat '{}'
+c 04-exact-on timeline_turn '{"text":"code"}' 90
+c 04-exact-off-set set_setting '{"key":"memory.autoRecall","value":false}'
+c 04-exact-off timeline_turn '{"text":"code"}' 90
+c 04-exact-on-set set_setting '{"key":"memory.autoRecall","value":true}'
+for i in 0 1 2; do c "04-plain-$i" timeline_turn "{\"text\":\"${PLAIN[$i]}\"}" 90; done
+# The wait: one exchange alone and both together with a long wait, then a wait between their sizes.
+c 04-t-wait-long set_setting '{"key":"memory.longestWaitSeconds","value":60}'
+c 04-t-one recall_probe "{\"text\":\"${ASK[1]}\"}"
+c 04-t-big recall_probe "{\"text\":\"$BOTH\"}"
+W=$(python3 -I $F smallwait "$EV/04-t-one.json" "$EV/04-t-big.json" 2>/dev/null || echo 1)
+c 04-t-wait-short set_setting "{\"key\":\"memory.longestWaitSeconds\",\"value\":$W}"
+c 04-t-small recall_probe "{\"text\":\"$BOTH\"}"
 python3 -I $F remote "$EV" || fail=1
 
 grep -qi "Volocal recalls for the current question are sent to that server" docs/privacy-policy.html && echo "PASS the privacy policy covers recalled lines sent to a remote server" || { echo "FAIL the privacy policy does not mention recalled lines"; fail=1; }
 
 restore; trap - EXIT
 ck "$EV/r99-llm.json" "[r['maxTokens'], r['temperature'], r['userSet']] == $BEFORE" "the reply cap and sampling are back as they were before the check"
-c r99-isolate mic_isolate '{"on":false}'
 [ $fail = 0 ] && echo "T03 REMOTE PASS" || { echo "T03 REMOTE FAIL"; exit 1; }

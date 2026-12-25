@@ -96,11 +96,10 @@ struct MemorySettingsView: View {
                     .harnessControl(id: "memory.recall") { store.memory.autoRecall.toggle() }
                 Toggle("Automatic wait", isOn: Binding(get: { !manualWait }, set: { setAutomaticWait($0) }))
                     .harnessControl(id: "memory.wait.auto") { setAutomaticWait(manualWait) }
-                if manualWait {
-                    TextField("Seconds", text: waitText)
-                        .keyboardType(.decimalPad)
-                        .harnessControl(id: "memory.wait.seconds", text: waitText)
-                }
+                TextField(manualWait ? "Seconds" : "Automatic", text: waitText)
+                    .keyboardType(.decimalPad)
+                    .disabled(!manualWait)
+                    .harnessControl(id: "memory.wait.seconds", text: waitText)
             } footer: {
                 Text(MemoryCopy.recallDetail + " " + MemoryCopy.waitDetail)
             }
