@@ -18,6 +18,7 @@ Words used below:
 | Question | Decision |
 |---|---|
 | Brave key | **User-supplied key**, typed in Settings, kept in the Keychain. The small-server option and its tradeoffs are in section 4. |
+| Brave endpoint | **LLM Context**, picked on 60 real questions through both endpoints (section 3). |
 | Web timeout | **2 seconds** for the whole request, then offline search. A phone that knows it is offline skips the web with no wait. |
 | Embedding model | The model memory search already loads (`bge-small-en-v1.5`, the same file, settings and query prefix). No second model. It is always on the phone and always loaded (section 6, item K00). |
 | Embedding search in SQLite | The memory search's own way: vectors as float32 blobs in an ordinary table, scanned with Apple's Accelerate maths library. **No SQLite vector extension** (section 11 lists the ones looked at). |
@@ -29,7 +30,7 @@ Words used below:
 
 **Not settled:**
 
-1. **Which Brave endpoint.** The task asks for a comparison on about 30 real questions. It is the first step of item K01 and has not been run yet: the key is not in `~/.config/tdsk` (every file there was searched) and is to be provided. From Brave's documentation alone the pick is LLM Context. That is a reading of the docs, not the comparison; the plan is written so either endpoint drops in.
+1. **Brave never says "no useful match"; the app has to.** Both endpoints returned 3 pages for every one of the 14 questions that have no answer, LLM Context's `strict` filter included. So a web result is sent only if it is close enough to the query, measured with the shared search model, as for the packs. The cut found on the first 30 questions (0.76) held on 30 new ones: all 14 unanswerable questions came back empty and no answer was lost to it (43 of 46 with the cut and without it). Its margin is small: 0.74 let two unanswerable questions through and 0.78 lost 2 answers. K01 bundles the number in a calibration file (section 3).
 2. **The minimum score stops only one kind of unanswerable question.** Measured: a question on a subject the packs do not hold gets an empty list. A question about a subject the packs do hold, asking a fact that is not in the article, cannot be told apart from a good answer by any score tried. A cut strict enough to stop those threw away 9 of 28 right answers. The plan proposes the cut that keeps the right answers (section 7).
 3. **The article stage is new code beside the shared search.** With every pack installed there are about 2 million passages, and the shared scan would take about 2.5 seconds per search. The task itself asks "how the best articles for a query are found". The stage uses the same model, the same table and the same scan, but memory search has no such stage today. Section 6 says exactly what is shared and what is new.
 
@@ -60,8 +61,8 @@ One line of JSON written with `ToolJSON.dumps` (the `", "` and `": "` spacing of
 
 - 1 to 3 results, best first. Only `title` and `text`.
 - `text` is one passage of about 20 to 55 words, copied as it is. Nothing is cut out of a sentence or reworded, and the app does not add years of its own.
-- **The year, and its limit.** A year the source gives in the same passage as the fact ("As of 2025, ...") stays. A year the source gives a few sentences away is not in the result. K01 reports how many of the 6 changing-fact questions keep their year, for the web; K02 reports the same for the packs.
-- A result that does not pass the minimum score is never sent. Fewer than 3, or none, is a normal outcome.
+- **The year, and its limit.** A year the source gives in the same passage as the fact ("As of 2025, ...") stays. A year the source gives a few sentences away is not in the result. On the web, 5 of the 6 changing-fact questions of the comparison kept the year in the answering text (section 3); K02 reports the same for the packs.
+- A result that does not pass the minimum score is never sent (web: section 3; packs: section 7). Fewer than 3, or none, is a normal outcome.
 - No pack names, scores or download hints.
 - The task allows "any short, true message". The example's "no connection" is not used because it would be untrue when the phone is online and no key is set. The task's fifth case also names a broken search: that is a pack search that throws (a database error), not a missing search model, which cannot happen (section 6).
 
@@ -89,12 +90,39 @@ Both send the key in the `X-Subscription-Token` header.
 
 1. Drop text that is JSON or table data (Brave's docs: a snippet "may contain plain text OR JSON-serialized structured data").
 2. Split the rest into passages with the splitter the packs use (section 5). A passage over 55 words is dropped, as for the packs.
-3. Take the passage that holds the most of the query's words (the word rule memory search uses, `SearchQuery.terms`). A page whose best passage holds none is dropped.
-4. `title` is the page title Brave returns.
+3. Take the passage that holds the most of the query's words (the word rule memory search uses, `SearchQuery.terms`). A page whose best passage holds none is dropped. No model is used for this step.
+4. Embed the passages taken (3 at most) with the shared search model, as stored text, and the query as memory search embeds a query. A result whose closeness to the query is under the web cut is dropped. The rest are sent closest first.
+5. `title` is the page title Brave returns.
 
 If nothing is left: `{"source": "web", "results": []}`.
 
-**The comparison.** About 30 real questions through A and B with the same shaping: 20 plain facts, 6 facts that change (is the year still in the text), 4 with no answer (does the list come back empty). Scored per endpoint: answer present in result 1 and in results 1 to 3, empty list on the no-answer questions, share of unusable snippets, words per text, time to answer. `scripts/knowledge/brave-compare.py` runs it; the scores and the recommendation go in `docs/ai/evidence/K01/`. Only scores are kept, not Brave's text (terms, below). The comparison script and the live steps of `k01.sh` and `k05.sh` read the key from `~/.config/tdsk` (the entry whose name contains `BRAVE` in a file's `env:` block) and never write it to a file in the repo. Not run yet (section 1).
+**The comparison, run 2026-12-25.** 60 real questions through A and B, each answer shaped by the steps above. Set 1 (30): 20 plain facts, 6 facts that change, 4 about things that do not exist. Set 2 (30, new questions, used only to check the cut): 20 plain facts, 5 about things that do not exist, 5 about a real subject asking a fact nobody records. All 120 requests answered with status 200.
+
+| | A, LLM Context | B, Web Search |
+|---|---|---|
+| Answer in result 1 (46 questions) | **41** | 39 |
+| Answer in results 1 to 3 (46) | 43 | 43 |
+| Empty list, thing does not exist (9) | 9 | 9 |
+| Empty list, real subject, fact not recorded (5) | **5** | 4 |
+| Year in the answering text (6 changing facts) | 5 | 5 |
+| Answer somewhere in the raw response (set 1, 26) | 26 | 25 |
+| Pages returned for the 14 unanswerable questions | 3 every time | 3 every time |
+| Snippets that are JSON or table data | 84 of 2,508 (3.3%) | 0 of 856 |
+| Passages to choose from per answer, set 1 | about 112 | about 22 |
+| Words per result text, set 1 (lowest / middle / highest) | 5 / 29 / 53 | 8 / 23 / 53 |
+| Response size, middle | 27 to 30 KB | 99 to 102 KB |
+| Time to answer from the Mac, middle / slowest | about 0.8 s / 0.97 s | about 0.7 s / 1.07 s |
+
+What the numbers say:
+
+- **Brave's filter does not produce "no useful match".** With `context_threshold_mode=strict`, A still returned 3 pages for every unanswerable question. Without a cut in the app, both endpoints sent results for all 14 (0 empty lists).
+- **Brave's page order is not "best first".** With the passage that holds the most query words and Brave's page order, the answer was in result 1 for 32 of 46 questions on A and 29 on B. Ordered by closeness from the search model it is 41 and 39. The same number gives the empty list, which is why step 4 exists.
+- **The web cut is 0.76.** On set 1 it was the one value tried (0.60 to 0.84) that emptied all 4 unanswerable questions and lost no answer. On set 2, which played no part in choosing it, it emptied all 10 unanswerable questions and again lost no answer: the 3 questions missed are missed without a cut too. 0.74 let one unanswerable question through in each set; 0.78 lost 2 answers on set 1. The margin is small and rests on 60 questions.
+- **A wider rule was measured and not taken.** Per page, the 5 passages with the most query words are all embedded and the closest is taken, with a cut of 0.78. On A it kept 45 of 46 answers against 43, all 6 years against 5, and the same 14 empty lists. It embeds up to 15 passages a call instead of 3. A query takes the iPhone about 35 ms to embed (section 6) and a passage is longer, so the rule taken adds roughly 0.3 seconds to a web answer and the wider one more than a second, for 2 more answers in 46. `k01.sh` reports the real figure for the rule taken.
+
+**Recommendation: A, LLM Context.** The two are close. A puts the answer first slightly more often (41 against 39), emptied every unanswerable question where B let one through, and its response is a third of the size, which matters on mobile data. A's text also does not depend on the plan, where B's `extra_snippets` do. B has no unusable snippets (A's are dropped by step 1) and answered about 0.1 seconds sooner. The price is the same.
+
+The web cut is kept in `docs/ai/evidence/K01/calibration.json` with the model name and version and the counts above, and the app reads it from that bundled file, as the pack cut is read (section 7). The questions and the scores are in `docs/ai/evidence/K01/brave-compare/`. Only scores are kept, not Brave's text (terms, below); the responses were deleted after scoring. The comparison script and the live steps of `k01.sh` and `k05.sh` read the key from `~/.config/tdsk` (the entry whose name contains `BRAVE` in a file's `env:` block) and never write it to a file in the repo.
 
 **From Brave's documentation, read 2026-12-25:**
 
@@ -108,11 +136,9 @@ If nothing is left: `{"source": "web", "results": []}`.
 
 Sources: [LLM Context](https://api-dashboard.search.brave.com/documentation/services/llm-context) and its [reference](https://api-dashboard.search.brave.com/api-reference/ai/llm_context/get), [Web Search](https://api-dashboard.search.brave.com/documentation/services/web-search) and its [reference](https://api-dashboard.search.brave.com/api-reference/web/search/get), [pricing](https://api-dashboard.search.brave.com/documentation/pricing), [rate limiting](https://api-dashboard.search.brave.com/documentation/guides/rate-limiting), [terms of service](https://api-dashboard.search.brave.com/documentation/resources/terms-of-service), [speed figure](https://brave.com/blog/most-powerful-search-api-for-ai/).
 
-Why the docs point to LLM Context: it is the only one with a relevance filter (which is what "no useful match" needs), and its text does not depend on the plan.
-
 **Storage terms.** Brave's terms: results may not be stored, cached or built into a database "other than transient storage required for operation" of the app, and may not be used to train or evaluate AI models. The tool keeps no cache and no log of result text. A result lives only on the phone, in the conversation like any other tool result, and goes when the app is removed. Results are not used for training.
 
-**Timeout: 2 seconds** for the whole request. Brave states under 600 ms for 9 in 10; a first connection on mobile data adds a few hundred ms. Past 2 seconds the packs answer sooner than more waiting would. One constant, not a setting.
+**Timeout: 2 seconds** for the whole request. Brave states under 600 ms for 9 in 10; the 120 requests of the comparison took 0.34 to 1.07 seconds from the Mac; a first connection on mobile data adds a few hundred ms. Past 2 seconds the packs answer sooner than more waiting would. One constant, not a setting.
 
 **Network gate.** `NetworkGate` (`Volocal/App/NetworkGate.swift:6-11`) knows two kinds of traffic, `download` and `remote`. Web search becomes a third, `search`, with its message in `NetworkGateError` (`:19-25`), so it is counted and refused like the others. The tool checks `isOffline` first and makes no attempt offline, so the app's offline proof (`validation/x01.sh`, zero blocked attempts) stays clean.
 
@@ -391,7 +417,7 @@ Every control carries `.harnessControl(id:)`, as the project requires; the contr
 
 ## 9. Work items
 
-Each item: code, adversarial review, `scripts/review.sh pass`, then its tests and its iPhone check, once. K00, K01, K02 and K03 start together, each in its own lane. K03's first step is the two fixtures (the splitter's inputs and expected passages, and a fixture pack of a few articles); K01's splitter test and K02's tests use them. K02's calibration and its iPhone check wait for K03's General pack and for K00. K04 follows K01, K02 and K03. K05 is last.
+Each item: code, adversarial review, `scripts/review.sh pass`, then its tests and its iPhone check, once. K00, K01, K02 and K03 start together, each in its own lane. K03's first step is the two fixtures (the splitter's inputs and expected passages, and a fixture pack of a few articles); K01's splitter test and K02's tests use them. K02's calibration and its iPhone check wait for K03's General pack and for K00. K01's iPhone check waits for K00, because the web rule uses the search model. K04 follows K01, K02 and K03. K05 is last.
 
 The harness command `knowledge_run` and the stand-in server `brave-stub.py` are test tools: the first runs the tool on the phone without a spoken turn, the second produces the answers Brave cannot be made to give on demand (a used-up quota, a server error, a slow reply).
 
@@ -404,11 +430,11 @@ The harness command `knowledge_run` and the stand-in server `brave-stub.py` are 
 
 ### K01: the tool and the web source
 
-- **Files:** `Volocal/Tools/KnowledgeTool.swift` (N), `Volocal/Knowledge/BraveSearch.swift` (N), `Volocal/Knowledge/PassageSplitter.swift` (N), `Volocal/App/NetworkGate.swift` (M: kind `search`), `Volocal/Debug/HarnessCommandsKnowledge.swift` (N: `knowledge_run {query}`; set the key; point the web address at the stand-in, debug builds only), `Volocal/Debug/HarnessCommands.swift` (M: wire), `scripts/knowledge/brave-compare.py`, `brave-questions.json`, `brave-stub.py` (N), `validation/k01.sh` (N), tests `VolocalTests/KnowledgeToolTests.swift`, `BraveSearchTests.swift`, `PassageSplitterTests.swift` (N).
-- **First step:** the endpoint comparison.
-- **Tests (Simulator):** the rendered definition equals the literal; each of the five cases returns exactly its JSON, with the web and the packs faked; "web works, no match" never touches the packs; every unreachable cause reaches the packs; the line is never truncated; request shape, parsing and shaping (unusable snippets dropped, 20 to 55 words, sentences whole, at most 3); the splitter fixture.
-- **iPhone check (`validation/k01.sh`):** `knowledge_run` against the stand-in: a match, no match, and each unreachable cause (with no pack installed these end in the error line); a reply slower than the timeout falls back within it; with the network cut, no attempt is made. With a real key: one live question returns `web`.
-- **Deps:** K03's splitter fixture.
+- **Files:** `Volocal/Tools/KnowledgeTool.swift` (N), `Volocal/Knowledge/BraveSearch.swift` (N), `Volocal/Knowledge/PassageSplitter.swift` (N), `Volocal/App/NetworkGate.swift` (M: kind `search`), `Volocal/Memory/MemoryEmbedder.swift` and `Volocal/Memory/TimelineSearch.swift` (M: one call on the shared embedder that embeds a passage as stored text with a query's priority; the test fakes follow), `docs/ai/evidence/K01/calibration.json` (N: the web cut) and `project.yml` (M: bundle it), `Volocal/Debug/HarnessCommandsKnowledge.swift` (N: `knowledge_run {query}`; set the key; point the web address at the stand-in, debug builds only), `Volocal/Debug/HarnessCommands.swift` (M: wire), `scripts/knowledge/brave-compare.py`, `brave-questions.json`, `brave-stub.py` (N), `validation/k01.sh` (N), tests `VolocalTests/KnowledgeToolTests.swift`, `BraveSearchTests.swift`, `PassageSplitterTests.swift` (N).
+- **The comparison is done** (section 3). This item commits its script as `scripts/knowledge/brave-compare.py` and writes the calibration file from its scores.
+- **Tests (Simulator):** the rendered definition equals the literal; each of the five cases returns exactly its JSON, with the web and the packs faked; "web works, no match" never touches the packs; every unreachable cause reaches the packs; the line is never truncated; request shape, parsing and shaping (unusable snippets dropped, 20 to 55 words, sentences whole, at most 3); results come closest first and one under the cut is dropped, down to an empty `web` list; the splitter fixture.
+- **iPhone check (`validation/k01.sh`):** `knowledge_run` against the stand-in: a match, no match, and each unreachable cause (with no pack installed these end in the error line); a reply slower than the timeout falls back within it; with the network cut, no attempt is made. With a real key: one live question returns `web` with the answer first, one question about a thing that does not exist returns an empty `web` list, and the time the embedding adds is reported.
+- **Deps:** K03's splitter fixture. K00: the search model is loaded and the embedder's calls have their new form.
 
 ### K02: offline search
 
@@ -468,17 +494,17 @@ The harness command `knowledge_run` and the stand-in server `brave-stub.py` are 
 | File | Change |
 |---|---|
 | `Volocal/Pipeline/VoicePipeline.swift` | register the tool; K00: the load-request listener goes |
-| `Volocal/Memory/TimelineSearch.swift` | three parameters on the two search branches; defaults keep memory search as it is. K00: the "embedder not loaded" result goes |
+| `Volocal/Memory/TimelineSearch.swift` | three parameters on the two search branches; defaults keep memory search as it is. K00: the "embedder not loaded" result goes. K01: the passage call on the embedder's protocol |
 | `Volocal/Memory/TimelineStore.swift` | two options when a file is opened: excluded from backup, incremental vacuum |
 | `Volocal/App/NetworkGate.swift` | network kind `search` and its message |
 | `Volocal/Models/ModelDownloader.swift`, `ModelFileStore.swift` | the pack file kind |
 | `Volocal/Settings/SettingsTab.swift`, `SettingsRootView.swift` | the Knowledge tab |
 | `Volocal/Models/OnboardingView.swift`, `UnifiedModelManager.swift`, `Volocal/App/SettingsStore.swift` | the first-launch offer of General; K00: the search model among the required models |
-| `Volocal/Models/ModelRegistry.swift`, `Volocal/Memory/EmbedderModel.swift`, `Volocal/Memory/MemoryEmbedder.swift`, `Volocal/Memory/RecallBlock.swift`, `Volocal/LLM/LocalLlamaProvider.swift`, `Volocal/Pipeline/IdleWork.swift`, `Volocal/Models/ModelResolver.swift`, `Volocal/App/VolocalApp.swift`, `Volocal/Settings/MemorySettingsView.swift`, `Volocal/Debug/HarnessCommandsSearch.swift` | K00: the search model is required, loaded before the conversation opens and never freed |
+| `Volocal/Models/ModelRegistry.swift`, `Volocal/Memory/EmbedderModel.swift`, `Volocal/Memory/MemoryEmbedder.swift`, `Volocal/Memory/RecallBlock.swift`, `Volocal/LLM/LocalLlamaProvider.swift`, `Volocal/Pipeline/IdleWork.swift`, `Volocal/Models/ModelResolver.swift`, `Volocal/App/VolocalApp.swift`, `Volocal/Settings/MemorySettingsView.swift`, `Volocal/Debug/HarnessCommandsSearch.swift` | K00: the search model is required, loaded before the conversation opens and never freed. `MemoryEmbedder.swift` also gets K01's passage call |
 | `validation/t02.sh`, `validation/t03.sh`, `validation/t03-remote.sh`, `VolocalTests/TimelineSearchTests.swift`, `VolocalTests/RecallTests.swift`, `VolocalTests/WordPieceTests.swift`, `VolocalTests/UIRegistryCompletenessTests.swift`, `docs/ai/context-plan.md` | K00: the steps, cases and text that describe a missing or freed search model |
 | `Volocal/Debug/HarnessCommands.swift` | wire the harness commands |
 | `VolocalTests/SettingsShellTests.swift`, `VolocalTests/Resources/control-manifest.json` | the tab list and the regenerated control list |
-| `project.yml`, `Volocal.xcodeproj/project.pbxproj` | bundle the calibration file; the project file is regenerated when files are added |
+| `project.yml`, `Volocal.xcodeproj/project.pbxproj` | bundle the two calibration files (web cut, pack cut); the project file is regenerated when files are added |
 | `docs/ai/initial-spec.md`, `docs/ai/plan.md`, `docs/ai/gaps.md` | record the feature; K00: `initial-spec.md:225` |
 
 **Outside the repo:** the public repo `threadedstack/volocal-knowledge`.
@@ -519,7 +545,7 @@ Of these sqlite-vec is the strongest candidate, and its exact search is the scan
 
 ## 12. Outside the scope: found, reported, not fixed
 
-1. **One check relies on a turn with no tool on offer.** Today the only tool is `look`. It is offered when all of these hold (`Volocal/Vision/VisionCoordinator.swift:85-89`): the camera mode is "on request", which is the default (`Volocal/App/SettingsStore.swift:118`); nothing blocks vision (`currentGate.blocker`); and the app is set to remote only, or the local model has its vision file. Otherwise (camera off or continuous, vision blocked, a local model without a vision file) no tool is offered and the prompt has no tool block. `knowledge_search` is offered always, so those prompts gain a tool block, and the mood instruction takes its "call it first" opening with it (`Volocal/Persona/PromptComposer.swift:22-31`). Found by reading, not by running:
+1. **One check relies on a turn with no tool on offer.** Today the only tool is `look`. It is offered when all of these hold (`Volocal/Vision/VisionCoordinator.swift:85-89`): the camera mode is "on request", which is the default (`Volocal/App/SettingsStore.swift:118`); nothing blocks vision (`currentGate.blocker`); and the app is set to remote only, or the local model has its vision file (that dependence on the LLM mode is item 4 below). Otherwise (camera off or continuous, vision blocked, a local model without a vision file) no tool is offered and the prompt has no tool block. `knowledge_search` is offered always, so those prompts gain a tool block, and the mood instruction takes its "call it first" opening with it (`Volocal/Persona/PromptComposer.swift:22-31`). Found by reading, not by running:
    - `validation/c03-budget.sh:120-142` switches the camera off to get a turn without a tool and asserts `"<tools>" not in prompt`; `:57-68` and `:160-168` hash that prompt and compare it with `validation/c03-prompt-baseline.json`. With `knowledge_search` registered the phone has no such turn. This check needs new expected values. That is a change to another item's check, so K05 (registration) waits for a yes on it.
    - `validation/v04.sh:164-178` runs a whole spoken turn, which will have two tools on offer where it has one. What it expects does not change; whether it still passes is known when it runs.
    - Not affected: the unit tests (in the test host the tool is off unless a test turns it on, section 2), and the checks that name their tools to the harness commands `tool_pass` and `tool_decide` (`Volocal/Debug/HarnessCommandsTools.swift:69-72`).
