@@ -148,7 +148,8 @@ final class MemoryStoreTests: XCTestCase {
         XCTAssertTrue(out.hits.isEmpty, "the note, the fact and both raw turns of the exchange are in the prompt as the entry shown: \(out.hits.map { $0.entry?.text ?? $0.turn.text })")
         // The other exchange is still found.
         let other = await TimelineSearch(store: s).search("Lisbon", limit: 10, excluding: block.spans)
-        XCTAssertEqual(other.hits.count, 3, "its note and both turns")
+        XCTAssertEqual(other.hits.count, 2, "its note, and the exchange's turn with the reply beside it")
+        XCTAssertEqual(other.hits.filter { $0.entry == nil }.first?.neighbour?.seq, 4)
     }
 
     func testWhatTheCutLeftOutIsFoundAgainWithItsRawTurns() async throws {
@@ -157,7 +158,8 @@ final class MemoryStoreTests: XCTestCase {
         let shownOnlyTheSecond = MemoryBlock(entries: [entries[1]])
         let out = await TimelineSearch(store: s).search("Biscuit", limit: 10, excluding: shownOnlyTheSecond.spans)
         XCTAssertEqual(Set(out.hits.map { $0.entry?.id ?? $0.turn.id }.filter { $0 == entries[0].id || $0 == fact.id }), [entries[0].id, fact.id])
-        XCTAssertEqual(out.hits.filter { $0.entry == nil }.count, 2, "both raw turns")
+        let turnHit = try XCTUnwrap(out.hits.first { $0.entry == nil })
+        XCTAssertEqual([turnHit.turn.seq, turnHit.neighbour?.seq].compactMap { $0 }.sorted(), [1, 2], "both raw turns of the exchange")
     }
 
     func testTheLiveWindowRangeHidesTheNotesInsideIt() async throws {

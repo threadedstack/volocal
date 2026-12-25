@@ -138,7 +138,7 @@ final class MemoryPromptTests: XCTestCase {
         let newest = counts(conv).suffix(1).reduce(0, +)
         let s = settle(p, conv, roomBase: newest + 12)   // after the newest exchange, 12 tokens remain for the block
         XCTAssertLessThanOrEqual(s.part.tokens, 12)
-        XCTAssertEqual(s.part.block.entries.last?.text, "note 18 about the exchange 18", "the newest notes before the cut stay")
+        XCTAssertEqual(s.part.block.entries.last?.text, "note 19 about the exchange 19", "the newest notes before the cut stay")
         XCTAssertGreaterThan(s.part.block.cutEntries, 0)
     }
 
@@ -162,7 +162,7 @@ final class MemoryPromptTests: XCTestCase {
         XCTAssertEqual(s.part, .empty)
         XCTAssertEqual(s.start, HistoryWindow.start(roles: conv.map(\.role), tokens: counts(conv), room: 300))
         let none = settle(provider(), conv, roomBase: 300)
-        XCTAssertEqual(none.part, .empty, "nothing saved: nothing shown")
+        XCTAssertTrue(none.part.block.isEmpty); XCTAssertEqual(none.part.tokens, 0, "nothing saved: nothing shown")
         XCTAssertEqual(none.start, s.start)
     }
 
@@ -200,14 +200,15 @@ final class MemoryPromptTests: XCTestCase {
 
     func testAnEntryWrittenAfterThePromptWasBuiltIsSeenAsStaleOnlyWhenItHasAPlaceInIt() {
         let conv = conversation(10) + [ChatMessage(role: .user, content: "newest", seq: 21)]
-        let p = provider(entries: notes(3))
+        let base = notes(3)
+        let p = provider(entries: base)
         let s = settle(p, conv, hint: 8, roomBase: 100_000)
         p.memoryPart = s.part
         let terms = (system: 0, rules: 0, tools: 0, reply: 0, template: 0)
         XCTAssertFalse(p.memoryIsStale(conversation: conv, start: 8, window: 100_000, newest: 20, terms: terms))
-        p.memory?.set(entries: notes(4), facts: [])   // the note of the exchange that has just left
+        p.memory?.set(entries: base + [note(7, 8, "the exchange that has just left")], facts: [])
         XCTAssertTrue(p.memoryIsStale(conversation: conv, start: 8, window: 100_000, newest: 20, terms: terms))
-        p.memory?.set(entries: notes(3) + [note(19, 20, "reaches into the window")], facts: [])
+        p.memory?.set(entries: base + [note(19, 20, "reaches into the window")], facts: [])
         XCTAssertFalse(p.memoryIsStale(conversation: conv, start: 8, window: 100_000, newest: 20, terms: terms), "a note of verbatim exchanges has no place in it")
     }
 

@@ -3,6 +3,7 @@
 
   scripts/c01-calibration.py mechanism <key> <result.json>   # the `mechanism` part of validation/c01.sh's evidence
   scripts/c01-calibration.py baseline  <key> <result.json>   # {"engine": ..., "turns": ..., "turnsOverride"?: ...}
+  scripts/c01-calibration.py chunk     <key> <result.json>   # C04's planted-fact run: {"noteChunkTokens": c} (the largest source a note of the model passed with)
 
 The keys are the catalog keys of validation/c01.sh (scripts/c01-model.py --list). The file layout is
 `ContextCalibration` in Volocal/LLM/ContextProbe.swift."""
@@ -68,8 +69,13 @@ def main():
         t = r.get("turnsOverride", {})
         cur.setdefault("arch", t.get("arch", ""))
         cur["baselineOverride"] = turns_baseline(t)
+    elif kind == "chunk":
+        c = r.get("noteChunkTokens")
+        if not isinstance(c, int) or c <= 0:
+            sys.exit("no noteChunkTokens in %s" % src)
+        cur["noteChunkTokens"] = c
     else:
-        sys.exit("kind: mechanism | baseline | override")
+        sys.exit("kind: mechanism | baseline | override | chunk")
     cur = {k: v for k, v in cur.items() if v is not None}
     models[key] = cur
     cal["version"] = 1
