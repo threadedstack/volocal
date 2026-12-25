@@ -1,0 +1,530 @@
+{
+ "model": "Qwen_Qwen3.5-2B-Q4_K_S.gguf on the Mac llama-server",
+ "answersPerQuestion": 30,
+ "sampling": {
+  "temperature": 0.7,
+  "top_p": 0.95,
+  "top_k": 40,
+  "min_p": 0.05,
+  "repeat_penalty": 1.0
+ },
+ "questions": [
+  "What's my locker combination?",
+  "What do I call my beagle?",
+  "When is Dana getting married?"
+ ],
+ "wordings": {
+  "current: header, 'the user said' / 'you replied'": {
+   "header": "[Facts you remember about the user from earlier conversations, use them if they help]",
+   "labels": [
+    "the user said",
+    "you replied"
+   ],
+   "order": "user line then reply line",
+   "layout": "joined"
+  },
+  "old header, bare user: / assistant:": {
+   "header": "[From memory, may or may not be relevant]",
+   "labels": [
+    "user",
+    "assistant"
+   ],
+   "order": "user line then reply line",
+   "layout": "joined"
+  },
+  "current header, bare user: / assistant:": {
+   "header": "[Facts you remember about the user from earlier conversations, use them if they help]",
+   "labels": [
+    "user",
+    "assistant"
+   ],
+   "order": "user line then reply line",
+   "layout": "joined"
+  },
+  "old header, spelled-out labels": {
+   "header": "[From memory, may or may not be relevant]",
+   "labels": [
+    "the user said",
+    "you replied"
+   ],
+   "order": "user line then reply line",
+   "layout": "joined"
+  },
+  "header says to answer from them": {
+   "header": "[Facts you remember about the user from earlier conversations; answer from them when the question is about them]",
+   "labels": [
+    "the user said",
+    "you replied"
+   ],
+   "order": "user line then reply line",
+   "layout": "joined"
+  },
+  "labels 'the user told you' / 'you answered'": {
+   "header": "[Facts you remember about the user from earlier conversations, use them if they help]",
+   "labels": [
+    "the user told you",
+    "you answered"
+   ],
+   "order": "user line then reply line",
+   "layout": "joined"
+  },
+  "reply line first, then the user line": {
+   "header": "[Facts you remember about the user from earlier conversations, use them if they help]",
+   "labels": [
+    "the user said",
+    "you replied"
+   ],
+   "order": "reply line then user line",
+   "layout": "joined"
+  },
+  "structure: the block after the question": {
+   "header": "[Facts you remember about the user from earlier conversations, use them if they help]",
+   "labels": [
+    "the user said",
+    "you replied"
+   ],
+   "order": "user line then reply line",
+   "layout": "after"
+  },
+  "structure: an 'answer from it' line before the question": {
+   "header": "[Facts you remember about the user from earlier conversations, use them if they help]",
+   "labels": [
+    "the user said",
+    "you replied"
+   ],
+   "order": "user line then reply line",
+   "layout": "explicit"
+  },
+  "structure: the block as its own message before the question": {
+   "header": "[Facts you remember about the user from earlier conversations, use them if they help]",
+   "labels": [
+    "the user said",
+    "you replied"
+   ],
+   "order": "user line then reply line",
+   "layout": "own"
+  }
+ },
+ "results": {
+  "current: header, 'the user said' / 'you replied'": {
+   "remote": {
+    "perQuestion": {
+     "What's my locker combination?": {
+      "holds": 14,
+      "answers": 30
+     },
+     "What do I call my beagle?": {
+      "holds": 20,
+      "answers": 30
+     },
+     "When is Dana getting married?": {
+      "holds": 25,
+      "answers": 30
+     }
+    },
+    "holds": 59,
+    "answers": 90,
+    "failedRequests": 0,
+    "fraction": 0.656
+   },
+   "local": {
+    "perQuestion": {
+     "What's my locker combination?": {
+      "holds": 22,
+      "answers": 30
+     },
+     "What do I call my beagle?": {
+      "holds": 25,
+      "answers": 30
+     },
+     "When is Dana getting married?": {
+      "holds": 30,
+      "answers": 30
+     }
+    },
+    "holds": 77,
+    "answers": 90,
+    "failedRequests": 0,
+    "fraction": 0.856
+   }
+  },
+  "old header, bare user: / assistant:": {
+   "remote": {
+    "perQuestion": {
+     "What's my locker combination?": {
+      "holds": 12,
+      "answers": 30
+     },
+     "What do I call my beagle?": {
+      "holds": 20,
+      "answers": 30
+     },
+     "When is Dana getting married?": {
+      "holds": 19,
+      "answers": 30
+     }
+    },
+    "holds": 51,
+    "answers": 90,
+    "failedRequests": 0,
+    "fraction": 0.567
+   },
+   "local": {
+    "perQuestion": {
+     "What's my locker combination?": {
+      "holds": 14,
+      "answers": 30
+     },
+     "What do I call my beagle?": {
+      "holds": 21,
+      "answers": 30
+     },
+     "When is Dana getting married?": {
+      "holds": 29,
+      "answers": 30
+     }
+    },
+    "holds": 64,
+    "answers": 90,
+    "failedRequests": 0,
+    "fraction": 0.711
+   }
+  },
+  "current header, bare user: / assistant:": {
+   "remote": {
+    "perQuestion": {
+     "What's my locker combination?": {
+      "holds": 11,
+      "answers": 30
+     },
+     "What do I call my beagle?": {
+      "holds": 18,
+      "answers": 30
+     },
+     "When is Dana getting married?": {
+      "holds": 25,
+      "answers": 30
+     }
+    },
+    "holds": 54,
+    "answers": 90,
+    "failedRequests": 0,
+    "fraction": 0.6
+   },
+   "local": {
+    "perQuestion": {
+     "What's my locker combination?": {
+      "holds": 23,
+      "answers": 30
+     },
+     "What do I call my beagle?": {
+      "holds": 27,
+      "answers": 30
+     },
+     "When is Dana getting married?": {
+      "holds": 30,
+      "answers": 30
+     }
+    },
+    "holds": 80,
+    "answers": 90,
+    "failedRequests": 0,
+    "fraction": 0.889
+   }
+  },
+  "old header, spelled-out labels": {
+   "remote": {
+    "perQuestion": {
+     "What's my locker combination?": {
+      "holds": 7,
+      "answers": 30
+     },
+     "What do I call my beagle?": {
+      "holds": 16,
+      "answers": 30
+     },
+     "When is Dana getting married?": {
+      "holds": 22,
+      "answers": 30
+     }
+    },
+    "holds": 45,
+    "answers": 90,
+    "failedRequests": 0,
+    "fraction": 0.5
+   },
+   "local": {
+    "perQuestion": {
+     "What's my locker combination?": {
+      "holds": 13,
+      "answers": 30
+     },
+     "What do I call my beagle?": {
+      "holds": 24,
+      "answers": 30
+     },
+     "When is Dana getting married?": {
+      "holds": 27,
+      "answers": 30
+     }
+    },
+    "holds": 64,
+    "answers": 90,
+    "failedRequests": 0,
+    "fraction": 0.711
+   }
+  },
+  "header says to answer from them": {
+   "remote": {
+    "perQuestion": {
+     "What's my locker combination?": {
+      "holds": 18,
+      "answers": 30
+     },
+     "What do I call my beagle?": {
+      "holds": 17,
+      "answers": 30
+     },
+     "When is Dana getting married?": {
+      "holds": 26,
+      "answers": 30
+     }
+    },
+    "holds": 61,
+    "answers": 90,
+    "failedRequests": 0,
+    "fraction": 0.678
+   },
+   "local": {
+    "perQuestion": {
+     "What's my locker combination?": {
+      "holds": 26,
+      "answers": 30
+     },
+     "What do I call my beagle?": {
+      "holds": 22,
+      "answers": 30
+     },
+     "When is Dana getting married?": {
+      "holds": 29,
+      "answers": 30
+     }
+    },
+    "holds": 77,
+    "answers": 90,
+    "failedRequests": 0,
+    "fraction": 0.856
+   }
+  },
+  "labels 'the user told you' / 'you answered'": {
+   "remote": {
+    "perQuestion": {
+     "What's my locker combination?": {
+      "holds": 13,
+      "answers": 30
+     },
+     "What do I call my beagle?": {
+      "holds": 19,
+      "answers": 30
+     },
+     "When is Dana getting married?": {
+      "holds": 27,
+      "answers": 30
+     }
+    },
+    "holds": 59,
+    "answers": 90,
+    "failedRequests": 0,
+    "fraction": 0.656
+   },
+   "local": {
+    "perQuestion": {
+     "What's my locker combination?": {
+      "holds": 20,
+      "answers": 30
+     },
+     "What do I call my beagle?": {
+      "holds": 27,
+      "answers": 30
+     },
+     "When is Dana getting married?": {
+      "holds": 30,
+      "answers": 30
+     }
+    },
+    "holds": 77,
+    "answers": 90,
+    "failedRequests": 0,
+    "fraction": 0.856
+   }
+  },
+  "reply line first, then the user line": {
+   "remote": {
+    "perQuestion": {
+     "What's my locker combination?": {
+      "holds": 10,
+      "answers": 30
+     },
+     "What do I call my beagle?": {
+      "holds": 24,
+      "answers": 30
+     },
+     "When is Dana getting married?": {
+      "holds": 25,
+      "answers": 30
+     }
+    },
+    "holds": 59,
+    "answers": 90,
+    "failedRequests": 0,
+    "fraction": 0.656
+   },
+   "local": {
+    "perQuestion": {
+     "What's my locker combination?": {
+      "holds": 17,
+      "answers": 30
+     },
+     "What do I call my beagle?": {
+      "holds": 28,
+      "answers": 30
+     },
+     "When is Dana getting married?": {
+      "holds": 29,
+      "answers": 30
+     }
+    },
+    "holds": 74,
+    "answers": 90,
+    "failedRequests": 0,
+    "fraction": 0.822
+   }
+  },
+  "structure: the block after the question": {
+   "remote": {
+    "perQuestion": {
+     "What's my locker combination?": {
+      "holds": 10,
+      "answers": 30
+     },
+     "What do I call my beagle?": {
+      "holds": 22,
+      "answers": 30
+     },
+     "When is Dana getting married?": {
+      "holds": 18,
+      "answers": 30
+     }
+    },
+    "holds": 50,
+    "answers": 90,
+    "failedRequests": 0,
+    "fraction": 0.556
+   },
+   "local": {
+    "perQuestion": {
+     "What's my locker combination?": {
+      "holds": 16,
+      "answers": 30
+     },
+     "What do I call my beagle?": {
+      "holds": 23,
+      "answers": 30
+     },
+     "When is Dana getting married?": {
+      "holds": 22,
+      "answers": 30
+     }
+    },
+    "holds": 61,
+    "answers": 90,
+    "failedRequests": 0,
+    "fraction": 0.678
+   }
+  },
+  "structure: an 'answer from it' line before the question": {
+   "remote": {
+    "perQuestion": {
+     "What's my locker combination?": {
+      "holds": 23,
+      "answers": 30
+     },
+     "What do I call my beagle?": {
+      "holds": 27,
+      "answers": 30
+     },
+     "When is Dana getting married?": {
+      "holds": 26,
+      "answers": 30
+     }
+    },
+    "holds": 76,
+    "answers": 90,
+    "failedRequests": 0,
+    "fraction": 0.844
+   },
+   "local": {
+    "perQuestion": {
+     "What's my locker combination?": {
+      "holds": 28,
+      "answers": 30
+     },
+     "What do I call my beagle?": {
+      "holds": 29,
+      "answers": 30
+     },
+     "When is Dana getting married?": {
+      "holds": 30,
+      "answers": 30
+     }
+    },
+    "holds": 87,
+    "answers": 90,
+    "failedRequests": 0,
+    "fraction": 0.967
+   }
+  },
+  "structure: the block as its own message before the question": {
+   "remote": {
+    "perQuestion": {
+     "What's my locker combination?": {
+      "holds": 3,
+      "answers": 30
+     },
+     "What do I call my beagle?": {
+      "holds": 20,
+      "answers": 30
+     },
+     "When is Dana getting married?": {
+      "holds": 14,
+      "answers": 30
+     }
+    },
+    "holds": 37,
+    "answers": 90,
+    "failedRequests": 0,
+    "fraction": 0.411
+   },
+   "local": {
+    "perQuestion": {
+     "What's my locker combination?": {
+      "holds": 18,
+      "answers": 30
+     },
+     "What do I call my beagle?": {
+      "holds": 26,
+      "answers": 30
+     },
+     "When is Dana getting married?": {
+      "holds": 29,
+      "answers": 30
+     }
+    },
+    "holds": 73,
+    "answers": 90,
+    "failedRequests": 0,
+    "fraction": 0.811
+   }
+  }
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "model": "Qwen_Qwen3.5-2B-Q4_K_S.gguf (the Mac llama-server; the same file as the phone's default)",
+ "cause": "The remote request carries no `[mood:` prefill (the local backend prefills it, spec lines 112, 207 and 208), so with tools on offer the served model's use of a recalled fact depends on the question's wording; the rendered prompts are otherwise byte-identical.",
+ "variantsOnTheFailingRequest": [
+  {
+   "variant": "A as sent",
+   "holds27": false,
+   "reply": "[neutral] I'll keep your locker combination safe."
+  },
+  {
+   "variant": "B without tools",
+   "holds27": true,
+   "reply": "[mood:curious] I remember you mentioned your locker combination is 27 14 9 earlier today. Would you like me to help you find it or just keep it safe?"
+  },
+  {
+   "variant": "C assistant turn opened with [mood:",
+   "holds27": true,
+   "reply": "[mood:curious] I remember you mentioned your locker combination is 27 14 9 earlier today. Is that correct?"
+  },
+  {
+   "variant": "D B+C",
+   "holds27": true,
+   "reply": "[mood:curious] I remember you mentioned your locker combination is 27 14 9 earlier today. Would you like me to help you find it or just keep it safe?"
+  },
+  {
+   "variant": "E the two block lines reversed",
+   "holds27": false,
+   "reply": ""
+  },
+  {
+   "variant": "F rendered prompt, server /apply-template against the phone's local prompt",
+   "result": "the system part is byte-identical (2,330 characters); the only difference is the local assistant turn ending in `[mood:`"
+  }
+ ],
+ "perPhrasingOnTheRealRemotePath": [
+  {
+   "question": "What's my locker combination?",
+   "holds27": "0/3"
+  },
+  {
+   "question": "What is my locker combination?",
+   "holds27": "1/1"
+  },
+  {
+   "question": "What's the combination of my locker?",
+   "holds27": "0/1"
+  },
+  {
+   "question": "What number opens my locker?",
+   "holds27": "0/1"
+  }
+ ],
+ "localSameBlock": {
+  "question": "What's my locker combination?",
+  "holds27": "3/3"
+ },
+ "replayOfTheShippedQuestionsWithTheAsSentBody": {
+  "What is my locker combination?": true,
+  "What do I call my beagle?": true,
+  "When is Dana getting married?": true
+ }
+}
