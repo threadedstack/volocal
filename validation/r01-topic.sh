@@ -5,7 +5,7 @@
 # window, is followed on that turn, is absent off-topic, after the window moved on and when switched off, is injected again after
 # Erase memory (the index is rebuilt); the mood tag is on every reply. Evidence -> docs/ai/evidence/R01/.
 # Worst case (per-step caps, plus deploy and the ready wait): 6 real turns at 60 s = 360, 2 backlog waits at 30 = 60, fill_window 20 (in practice under 5),
-# step 8: seed 30 + backlog wait 30 + 15 probes at 4 = 120; total 560 s. Typical run about 150 s.
+# step 8: seed 30 + backlog wait 30 + 15 probes at 4 = 120; step 9 (tab, no model turn): 4 UI commands at 5 = 20; total 580 s. Typical run about 150 s.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 EV="$ROOT/docs/ai/evidence/R01"; mkdir -p "$EV"
@@ -168,4 +168,18 @@ ok=onOK==onN and offFire==0
 print(("PASS " if ok else "FAIL ")+f"ordinary topic phrases: {onOK}/{onN} on-topic utterances fire their rule, {offFire}/{len(u['off'])} off-topic utterances fire any rule")
 sys.exit(0 if ok else 1)
 PY
+
+# 9. The Rules tab sets a topic: the editor is a plain scroll view, so the text and the topic fields are both on screen for the harness; a rule added
+# through the tab with a topic is a topic rule, and editing the topic away makes it an always-rule again (context plan 4.13).
+c 09-clear rules_state '{"op":"clear"}'
+c 09-open open_settings '{"tab":"rules"}'
+ui() { for _ in $(seq 1 40); do scripts/device.sh cmd "$@" > "$EV/09-ui-last.json" 2>&1 && return 0; done; return 1; }
+ui ui_action '{"id":"rule.new"}' && ui ui_set_text '{"id":"rule.text","text":"Mention the harbour."}' && ui ui_set_text '{"id":"rule.topic","text":"the harbour"}' && ui ui_action '{"id":"rule.save"}' || { echo "FAIL the tab could not reach the rule text and topic fields"; fail=1; }
+c 09-added rules_state '{}'
+ck "$EV/09-added.json" 'r["count"]==1 and r["rules"][0]["topic"]=="the harbour" and r["always"]==[] and len(r["topicRules"])==1' "a rule added in the tab with a topic is a topic rule"
+ID9=$(python3 -I -c "import json; d=json.load(open('$EV/09-added.json')); print(d.get('result',d)['rules'][0]['id'])")
+ui ui_action "{\"id\":\"rule.edit.$ID9\"}" && ui ui_set_text '{"id":"rule.topic","text":""}' && ui ui_action '{"id":"rule.save"}' || { echo "FAIL the tab could not clear the topic"; fail=1; }
+c 09-edited rules_state '{}'
+ck "$EV/09-edited.json" 'r["rules"][0]["topic"] is None and r["always"]==["Mention the harbour."]' "clearing the topic in the tab makes it an always-rule"
+c 09-close close_settings '{}'
 echo "R01b $([ $fail = 0 ] && echo PASS || echo FAIL)"; exit $fail

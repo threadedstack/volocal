@@ -23,24 +23,32 @@ struct RuleEditorView: View {
     }
 
     var body: some View {
-        Form {
-            if let e = sheet.saveError {
-                Section { Text(e).foregroundStyle(.red).accessibilityIdentifier("rule.saveError") }
-            }
-            Section {
+        // A scroll view of a plain stack, not a lazy form: every field is built, so the text and the topic are both reachable (scrolling) and both
+        // registered for the harness whatever the height of the drawer's view.
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if let e = sheet.saveError {
+                    Text(e).foregroundStyle(.red).accessibilityIdentifier("rule.saveError")
+                }
                 Toggle("On", isOn: $enabled).harnessControl(id: "rule.enabled") { enabled.toggle() }
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Rule").font(.footnote).foregroundStyle(.secondary)
+                    TextEditor(text: $text).frame(minHeight: 160).scrollContentBackground(.hidden)
+                        .padding(6).background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+                        .harnessControl(id: "rule.text", text: $text)
+                    Text(sizeLine).font(.caption.monospacedDigit()).foregroundStyle(.secondary).accessibilityIdentifier("rule.size")
+                    if saved { Text("Saved").foregroundStyle(.secondary).accessibilityIdentifier("rule.saved") }
+                    Text("The model follows this in every reply. It is sent to the remote server when one is set up.").font(.footnote).foregroundStyle(.secondary)
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Topic").font(.footnote).foregroundStyle(.secondary)
+                    TextField("Topic (empty: every reply)", text: $topic).textFieldStyle(.roundedBorder).harnessControl(id: "rule.topic", text: $topic)
+                    Text("With a topic, the rule is added only to a message about it, when the memory search model is on.").font(.footnote).foregroundStyle(.secondary)
+                }
             }
-            Section {
-                TextEditor(text: $text).frame(minHeight: 160).harnessControl(id: "rule.text", text: $text)
-                Text(sizeLine).font(.caption.monospacedDigit()).foregroundStyle(.secondary).accessibilityIdentifier("rule.size")
-                if saved { Text("Saved").foregroundStyle(.secondary).accessibilityIdentifier("rule.saved") }
-            } header: { Text("Rule") }
-              footer: { Text("The model follows this in every reply. It is sent to the remote server when one is set up.") }
-            Section {
-                TextField("Topic (empty: every reply)", text: $topic).harnessControl(id: "rule.topic", text: $topic)
-            } header: { Text("Topic") }
-              footer: { Text("With a topic, the rule is added only to a message about it, when the memory search model is on.") }
+            .padding(16)
         }
+        .background(Color(.systemGroupedBackground))
         .navigationTitle(ruleID == nil ? "New rule" : "Rule")
         // Save and Delete sit in the bar: the form is a lazy list, and a control below the text editor would not exist in the drawer's short view.
         .toolbar {
