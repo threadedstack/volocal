@@ -43,7 +43,9 @@ MODE=$(val 00-settings "r['llm']['mode']")
 REMOTE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"]["llm"]["remote"]; print(json.dumps({"baseURL": r["baseURL"], "modelName": r["modelName"]}))' "$EV/r2-00-settings.json")
 CTXWIN=$(val 00-settings "r['llm']['remote'].get('contextWindow',0)")
 c 00-tok llm_config '{}'; ORIGTOK=$(val 00-tok "r['maxTokens']")
+ORIGRECALL=$(val 00-settings "str(r.get('memory',{}).get('autoRecall',True)).lower()" 2>/dev/null || echo true)
 restore() {
+  c 99-recall set_setting "{\"key\":\"memory.autoRecall\",\"value\":${ORIGRECALL:-true}}"
   c 99-mode set_llm_mode "{\"mode\":\"$MODE\"}"
   c 99-remote set_remote "$REMOTE"
   c 99-win set_setting "{\"key\":\"llm.remote.contextWindow\",\"value\":$CTXWIN}"
@@ -53,6 +55,7 @@ restore() {
 trap restore EXIT
 c 00-llm llm_config '{"maxTokens":48,"greedy":true}'
 c 00-erase timeline_erase '{}'
+c 00-recall set_setting '{"key":"memory.autoRecall","value":false}'   # no recall block: the cut is of the conversation itself
 c 00-win set_setting '{"key":"llm.remote.contextWindow","value":0}'
 c 00-remote set_remote "{\"baseURL\":\"$BASE/v1\",\"modelName\":\"local\"}"
 c 00-mode set_llm_mode '{"mode":"remoteOnly"}'
