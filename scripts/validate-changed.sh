@@ -24,8 +24,12 @@ else
   [ -f "$H" ] && stale=$(for c in $stale; do grep -qx "${c#val:}" "$H" && echo "HELD ${c#val:} (being fixed separately)" >&2 || echo "$c"; done)
 fi
 [ -z "$stale" ] && { echo "VALIDATION ($mode): nothing changed — all checks already passed at current code"; exit 0; }
-# A failure of a check that no longer exists (a key left out by validation/scope.json, a deleted script) is not a failure of anything: dropped here.
-touch build/failed-checks; python3 scripts/checks.py known > build/known-checks.tmp && grep -Fxf build/known-checks.tmp build/failed-checks > build/failed-checks.tmp2; mv build/failed-checks.tmp2 build/failed-checks; rm -f build/known-checks.tmp
+# Keys that validation/scope.json leaves out of a `# per-model:` script do not exist: their old failures are dropped, and only those names (a failing
+# check is never cleared by removing it some other way). No pruning when the list is empty or the command fails.
+touch build/failed-checks
+if excl="$(python3 scripts/checks.py excluded 2>/dev/null)" && [ -n "$excl" ]; then
+  printf '%s\n' "$excl" > build/excluded-checks.tmp; grep -vxFf build/excluded-checks.tmp build/failed-checks > build/failed-checks.tmp2; [ $? -le 1 ] && mv build/failed-checks.tmp2 build/failed-checks; rm -f build/excluded-checks.tmp build/failed-checks.tmp2
+fi
 mkdir -p build/evidence/validation-runs
 # An XCTest run ends the installed app; validations talk to the live app, so make sure it is running first.
 scripts/device.sh ensure >&2 || { echo "VALIDATION: cannot launch the app on the device"; exit 1; }

@@ -212,9 +212,14 @@ def main():
         print(target(a[1]))
     elif a[0] == 'deps':
         print('\n'.join(deps(a[1], g)))
-    elif a[0] == 'known':   # every check name in the form build/failed-checks stores it: test:<Suite> and the validation name without `val:`
-        for n in sorted(suites()): print(n)
-        for n in sorted(validations()): print(n[4:])
+    elif a[0] == 'excluded':   # keys a `# per-model:` command prints that validation/scope.json leaves out, as build/failed-checks names them (`<script>@<key>`)
+        inside = set(validations())
+        for f in files('validation', '.sh'):
+            m = re.search(r'^# per-model:\s*(.+)$', read(f), re.M)
+            if not m: continue
+            name = os.path.basename(f)[:-3]
+            for key in subprocess.check_output(m.group(1), shell=True, cwd=ROOT, text=True).split():
+                if 'val:%s@%s' % (name, key) not in inside: print('%s@%s' % (name, key))
     elif a[0] == 'fp':
         print(fp(a[1], g))
     else:
