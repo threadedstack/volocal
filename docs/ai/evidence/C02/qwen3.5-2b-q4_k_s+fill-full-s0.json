@@ -1,0 +1,85 @@
+{
+  "cmd" : "bg_state",
+  "endMs" : 541743022.11866605,
+  "id" : "c179823456210379",
+  "launch" : "20261225-143209-014a",
+  "ok" : true,
+  "result" : {
+    "build" : {
+      "cellsRead" : 0,
+      "footprintMB" : 0,
+      "readMs" : 0
+    },
+    "exchangesFinal" : true,
+    "footprintMB" : 298.39999999999998,
+    "forced" : null,
+    "historyKept" : 0,
+    "historyMessages" : 0,
+    "historyStart" : 0,
+    "idle" : {
+      "blocker" : null,
+      "break" : true,
+      "breakSamples" : 0,
+      "breakSeconds" : null,
+      "jobs" : [
+        "prewarm",
+        "build-read",
+        "notes",
+        "topics",
+        "embedding",
+        "rollup"
+      ],
+      "lastStop" : null,
+      "maxConcurrent" : 1,
+      "paused" : false,
+      "pending" : false,
+      "running" : null,
+      "runs" : {
+        "embedding" : 1
+      },
+      "stops" : {
+
+      }
+    },
+    "inPlaceRewrites" : 0,
+    "jobs" : {
+      "build-read" : {
+        "restarts" : 0,
+        "swaps" : 0,
+        "tokensRead" : 0
+      },
+      "notes" : {
+        "accepted" : 0,
+        "c" : {
+          "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : null
+        },
+        "facts" : 0,
+        "failures" : 0,
+        "jobs" : [
+
+        ],
+        "lastSystem" : null,
+        "rejections" : {
+
+        },
+        "rulesUsed" : null
+      },
+      "prewarm" : {
+        "doneKey" : null,
+        "reads" : 0,
+        "tokensRead" : 0
+      }
+    },
+    "mechanism" : 2,
+    "mechanismLabel" : "second sequence in shared cells",
+    "memoryWarnings" : 0,
+    "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "nCtx" : 36864,
+    "readCells" : 0,
+    "readTokensPerSecond" : null,
+    "stepInProgress" : false,
+    "swaps" : 0,
+    "swapWay" : 1
+  },
+  "startMs" : 541743011.30137503
+}
