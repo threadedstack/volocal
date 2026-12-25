@@ -14,8 +14,6 @@ enum WarningShedding {
 
     struct Plan: Equatable {
         var dropProjector = false
-        /// The background build: its second context and its checkpoints (the cells it holds in the shared buffer free nothing and are not counted).
-        var dropBuild = false
         var dropCheckpoints: Set<CheckpointKind> = []
         var freedBytes: UInt64 = 0
         /// Seconds the next turn pays to rebuild what is dropped.
@@ -38,31 +36,32 @@ enum WarningShedding {
         plannedAvailableBytes > availableBytes ? plannedAvailableBytes - availableBytes : 0
     }
 
+    /// The excess after the background build was dropped (4.5: on every warning the side sequence and the job's progress go): the bytes it held
+    /// (`buildBytes`: its second context and its checkpoints) are given back, so the cheapest set only has to cover what is left of the excess.
+    static func excess(availableBytes: UInt64, plannedAvailableBytes: UInt64, buildBytesDropped buildBytes: UInt64) -> UInt64 {
+        excess(availableBytes: availableBytes + buildBytes, plannedAvailableBytes: plannedAvailableBytes)
+    }
+
     /// The cheapest set (projector and checkpoints) whose bytes cover `excess`; everything when nothing covers it, nothing when `excess` is 0.
     /// Losing checkpoints costs the tokens between the largest one kept (0 when none) and the largest one held, over `readTokensPerSecond`.
-    /// The background build is one more candidate of the same rule (`buildBytes`: what dropping it frees; `buildRebuildSeconds`: the reading its
-    /// progress costs again, which the next break pays, at the same speed).
     static func plan(excess: UInt64, checkpoints: [Checkpoint], projectorBytes: UInt64, projectorRebuildSeconds: Double,
-                     readTokensPerSecond: Double, buildBytes: UInt64 = 0, buildRebuildSeconds: Double = 0) -> Plan {
+                     readTokensPerSecond: Double) -> Plan {
         guard excess > 0 else { return Plan() }
         let rate = max(readTokensPerSecond, 1e-9)
         let top = checkpoints.map(\.tokens).max() ?? 0
         let n = checkpoints.count
         var best: Plan?
         var fallback = Plan()
-        for mask in 0..<(1 << (n + 2)) {
+        for mask in 0..<(1 << (n + 1)) {
             var p = Plan()
             p.dropProjector = mask & 1 == 1 && projectorBytes > 0
             if mask & 1 == 1 && projectorBytes == 0 { continue }
-            p.dropBuild = mask & 2 == 2 && buildBytes > 0
-            if mask & 2 == 2 && buildBytes == 0 { continue }
             var kept = 0
             for (i, c) in checkpoints.enumerated() {
-                if mask & (4 << i) != 0 { p.dropCheckpoints.insert(c.kind); p.freedBytes += c.bytes } else { kept = max(kept, c.tokens) }
+                if mask & (2 << i) != 0 { p.dropCheckpoints.insert(c.kind); p.freedBytes += c.bytes } else { kept = max(kept, c.tokens) }
             }
             if p.dropProjector { p.freedBytes += projectorBytes }
-            if p.dropBuild { p.freedBytes += buildBytes }
-            p.rebuildSeconds = (p.dropProjector ? projectorRebuildSeconds : 0) + (p.dropBuild ? buildRebuildSeconds : 0) + (p.dropCheckpoints.isEmpty ? 0 : Double(top - kept) / rate)
+            p.rebuildSeconds = (p.dropProjector ? projectorRebuildSeconds : 0) + (p.dropCheckpoints.isEmpty ? 0 : Double(top - kept) / rate)
             if p.freedBytes > fallback.freedBytes { fallback = p }
             guard p.freedBytes >= excess else { continue }
             if let b = best, b.rebuildSeconds < p.rebuildSeconds || (b.rebuildSeconds == p.rebuildSeconds && b.freedBytes <= p.freedBytes) { continue }

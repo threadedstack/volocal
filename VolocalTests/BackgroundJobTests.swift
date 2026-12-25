@@ -306,25 +306,24 @@ final class BackgroundJobTests: XCTestCase {
         XCTAssertFalse(MemoryEstimator.fitsBuild(extraBytes: 1, footprint: 0, limit: ContextSizing.headroomBytes))
     }
 
-    // MARK: The build's bytes are shed candidates of the memory warning (same rule as the checkpoints and the projector)
+    // MARK: A memory warning drops the build every time; what it held counts toward the excess (4.5)
 
-    func testTheBuildIsOneMoreCandidateOfTheCheapestCoveringSet() {
+    func testTheBytesTheDroppedBuildHeldCountTowardTheExcess() {
         let mb: UInt64 = 1_048_576
+        let planned = 1500 * mb
         let cks = [WarningShedding.Checkpoint(kind: .system, tokens: 253, bytes: 56 * mb), WarningShedding.Checkpoint(kind: .rolling, tokens: 30_780, bytes: 357 * mb)]
-        // The system checkpoint (56 MB) alone does not cover 58 MB; the build progress costs 6 s of reading again; the rolling checkpoint 30,527 tokens at 100 tok/s; the projector 8 s.
-        let covered = WarningShedding.plan(excess: 58 * mb, checkpoints: cks, projectorBytes: 684 * mb, projectorRebuildSeconds: 8, readTokensPerSecond: 100,
-                                           buildBytes: 60 * mb, buildRebuildSeconds: 6)
-        XCTAssertTrue(covered.dropBuild, "the build covers the excess for the least reading")
-        XCTAssertTrue(covered.dropCheckpoints.isEmpty); XCTAssertFalse(covered.dropProjector)
-        XCTAssertEqual(covered.freedBytes, 60 * mb)
-        // More than the build frees: the next cheapest member joins it, by the same rule.
-        let more = WarningShedding.plan(excess: 100 * mb, checkpoints: cks, projectorBytes: 684 * mb, projectorRebuildSeconds: 8, readTokensPerSecond: 100,
-                                        buildBytes: 60 * mb, buildRebuildSeconds: 6)
-        XCTAssertTrue(more.freedBytes >= 100 * mb)
-        // Nothing to cover, nothing dropped; a build with no bytes (cells in the shared buffer free nothing) is never a candidate.
-        XCTAssertEqual(WarningShedding.plan(excess: 0, checkpoints: cks, projectorBytes: 0, projectorRebuildSeconds: 0, readTokensPerSecond: 100, buildBytes: 60 * mb, buildRebuildSeconds: 6), WarningShedding.Plan())
-        let none = WarningShedding.plan(excess: 58 * mb, checkpoints: cks, projectorBytes: 0, projectorRebuildSeconds: 0, readTokensPerSecond: 100, buildBytes: 0, buildRebuildSeconds: 6)
-        XCTAssertFalse(none.dropBuild)
+        // 100 MB short of the design point; the build held 100 MB: nothing else has to go.
+        let available = planned - 100 * mb
+        XCTAssertEqual(WarningShedding.excess(availableBytes: available, plannedAvailableBytes: planned), 100 * mb)
+        let left = WarningShedding.excess(availableBytes: available, plannedAvailableBytes: planned, buildBytesDropped: 100 * mb)
+        XCTAssertEqual(left, 0)
+        XCTAssertEqual(WarningShedding.plan(excess: left, checkpoints: cks, projectorBytes: 684 * mb, projectorRebuildSeconds: 8, readTokensPerSecond: 100), WarningShedding.Plan())
+        // The build held 60 MB of the 100: the cheapest set covers the remaining 40 MB, as it would for an excess of 40 MB.
+        let partly = WarningShedding.excess(availableBytes: available, plannedAvailableBytes: planned, buildBytesDropped: 60 * mb)
+        XCTAssertEqual(partly, 40 * mb)
+        XCTAssertGreaterThanOrEqual(WarningShedding.plan(excess: partly, checkpoints: cks, projectorBytes: 684 * mb, projectorRebuildSeconds: 8, readTokensPerSecond: 100).freedBytes, 40 * mb)
+        // No build held, no change.
+        XCTAssertEqual(WarningShedding.excess(availableBytes: available, plannedAvailableBytes: planned, buildBytesDropped: 0), 100 * mb)
     }
 
     func testCalibrationTellsTheMechanismAndASwapWay() throws {

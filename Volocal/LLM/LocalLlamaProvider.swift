@@ -932,25 +932,22 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private func shedForWarning(_ ctx: LlamaContext) async {
         do {
             let held = await ctx.checkpointSummary()
-            // The build's bytes (its second context and its checkpoints) are held like the checkpoints: counted in what is resident, and one more
-            // candidate of the same cheapest-covering-set rule.
+            // The background build goes on every warning (4.5: the side sequence and the job's progress are dropped, through `shedBuild()`); what it held
+            // (its second context and its checkpoints) is given back, so the set below only covers the excess that is left.
             let buildBytes = UInt64(await ctx.buildSheddableBytes)
-            let ckBytes = held.checkpoints.reduce(UInt64(0)) { $0 + $1.bytes } + buildBytes
+            dropBackgroundState()
+            let ckBytes = held.checkpoints.reduce(UInt64(0)) { $0 + $1.bytes }
             let available = MemoryBudget.available(), footprint = MemoryBudget.footprint()
             let recorded = settledExtraKey.flatMap { SettledExtra.read(key: $0, defaults: settledDefaults) }
             let extra = recorded ?? 0
             let plannedAvail = WarningShedding.plannedAvailable(limitBytes: MemoryBudget.launchLimit, plannedFootprintBytes: plannedFootprintBytes, checkpointBytes: ckBytes, extraBytes: extra)
             let pending = pendingReturnBytes()
-            let excess = WarningShedding.excess(availableBytes: available + pending, plannedAvailableBytes: plannedAvail)
+            let excess = WarningShedding.excess(availableBytes: available + pending, plannedAvailableBytes: plannedAvail, buildBytesDropped: buildBytes)
             let projector = isVisionLoaded ? MemoryBudget.visionBytes : 0
             // Losing the projector also loses the images it had encoded: re-encoding them costs their count times the last measured encode.
             let projectorSeconds = ((vision?.loadMs ?? 0) + Double(vision?.cacheStats.count ?? 0) * (vision?.lastEncodeMs ?? 0)) / 1000
-            let buildSeconds = held.readTokensPerSecond > 0 ? Double(await ctx.jobCells(.build)) / held.readTokensPerSecond : 0
             let plan = WarningShedding.plan(excess: excess, checkpoints: held.checkpoints, projectorBytes: projector,
-                                            projectorRebuildSeconds: projectorSeconds, readTokensPerSecond: held.readTokensPerSecond,
-                                            buildBytes: buildBytes, buildRebuildSeconds: buildSeconds)
-            ctx.jobStop.set()   // a running job stops at its next chunk whatever is shed; what it holds goes only when the plan says so
-            if plan.dropBuild { dropBackgroundState() }   // `shedBuild()` through the one entry point: stop, drop the lane and the second context
+                                            projectorRebuildSeconds: projectorSeconds, readTokensPerSecond: held.readTokensPerSecond)
             if !plan.dropCheckpoints.isEmpty {
                 await ctx.discardCheckpoints(plan.dropCheckpoints)
                 if llamaContext === ctx { MemoryBudget.llmCheckpointBytes = UInt64(await ctx.checkpointBytes) }
@@ -959,9 +956,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 visionDropPending = true
                 applyPendingVisionDrop()
             }
-            if plan.freedBytes > 0 { shedAwaitingReturn = PendingReturn(footprintAtShed: footprint, bytes: plan.freedBytes + pending) }
+            if plan.freedBytes + buildBytes > 0 { shedAwaitingReturn = PendingReturn(footprintAtShed: footprint, bytes: plan.freedBytes + buildBytes + pending) }
             lastWarningDroppedMB = MemoryBudget.mb(plan.freedBytes - (plan.dropProjector ? projector : 0))
-            lastWarningShed = (plan.dropProjector ? ["projector"] : []) + (plan.dropBuild ? ["build"] : []) + plan.dropCheckpoints.map(\.rawValue).sorted()
+            lastWarningShed = (plan.dropProjector ? ["projector"] : []) + (buildBytes > 0 ? ["build"] : []) + plan.dropCheckpoints.map(\.rawValue).sorted()
             lastWarningDetail = ["shed": lastWarningShed, "shedMB": MemoryBudget.mb(plan.freedBytes), "excessMB": MemoryBudget.mb(excess),
                                  "limitMB": MemoryBudget.mb(MemoryBudget.launchLimit), "plannedAvailableMB": MemoryBudget.mb(plannedAvail),
                                  "availableMB": MemoryBudget.mb(available), "footprintMB": MemoryBudget.mb(footprint), "pendingReturnMB": MemoryBudget.mb(pending),
