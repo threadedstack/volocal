@@ -149,7 +149,8 @@ final class MemoryStoreTests: XCTestCase {
         // The other exchange is still found.
         let other = await TimelineSearch(store: s).search("Lisbon", limit: 10, excluding: block.spans)
         XCTAssertEqual(other.hits.count, 2, "its note, and the exchange's turn with the reply beside it")
-        XCTAssertEqual(other.hits.filter { $0.entry == nil }.first?.neighbour?.seq, 4)
+        let pair = try XCTUnwrap(other.hits.first { $0.entry == nil })
+        XCTAssertEqual([pair.turn.seq, pair.neighbour?.seq].compactMap { $0 }.sorted(), [3, 4])
     }
 
     func testWhatTheCutLeftOutIsFoundAgainWithItsRawTurns() async throws {
