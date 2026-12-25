@@ -1,11 +1,11 @@
 {
   "cmd" : "memory",
-  "endMs" : 392999801.896083,
-  "id" : "c17980858185701",
-  "launch" : "20261223-211646-de88",
+  "endMs" : 475537630.96749997,
+  "id" : "c179816835724964",
+  "launch" : "20261224-201223-ca76",
   "ok" : true,
   "result" : {
-    "availableMB" : 3149.9000000000001,
+    "availableMB" : 3303.3000000000002,
     "bootCeilingMB" : 4096,
     "bootOrder" : [
       "stt",
@@ -13,9 +13,9 @@
       "llm",
       "embedder"
     ],
-    "bootPeakMB" : 950.89999999999998,
+    "bootPeakMB" : 787.5,
     "bootPeakPass" : true,
-    "bootPeakPctOfCeiling" : 23.199999999999999,
+    "bootPeakPctOfCeiling" : 19.199999999999999,
     "catalogEstimates" : {
       "bartowski\/Llama-3.2-1B-Instruct-GGUF\/Llama-3.2-1B-Instruct-Q4_K_M.gguf" : {
         "ceilingBytes" : 4294967296,
@@ -32,8 +32,8 @@
           "weightsMB" : 770.29999999999995
         },
         "needBytes" : 950300800,
-        "othersBytes" : 271403640,
-        "ratio" : 0.28399999999999997,
+        "othersBytes" : 250530232,
+        "ratio" : 0.28000000000000003,
         "source" : "anchored",
         "verdict" : "fits"
       },
@@ -52,8 +52,8 @@
           "weightsMB" : 1925.8
         },
         "needBytes" : 2399592864,
-        "othersBytes" : 271403640,
-        "ratio" : 0.622,
+        "othersBytes" : 250530232,
+        "ratio" : 0.61699999999999999,
         "source" : "formula",
         "verdict" : "fits"
       },
@@ -72,8 +72,8 @@
           "weightsMB" : 1331.5
         },
         "needBytes" : 1497910368,
-        "othersBytes" : 271403640,
-        "ratio" : 0.41199999999999998,
+        "othersBytes" : 250530232,
+        "ratio" : 0.40699999999999997,
         "source" : "anchored",
         "verdict" : "fits"
       },
@@ -92,8 +92,8 @@
           "weightsMB" : 1266.2
         },
         "needBytes" : 1429408864,
-        "othersBytes" : 271403640,
-        "ratio" : 0.39600000000000002,
+        "othersBytes" : 250530232,
+        "ratio" : 0.39100000000000001,
         "source" : "anchored",
         "verdict" : "fits"
       },
@@ -112,8 +112,8 @@
           "weightsMB" : 768.70000000000005
         },
         "needBytes" : 1008801920,
-        "othersBytes" : 271403640,
-        "ratio" : 0.29799999999999999,
+        "othersBytes" : 250530232,
+        "ratio" : 0.29299999999999998,
         "source" : "formula",
         "verdict" : "fits"
       },
@@ -132,8 +132,8 @@
           "weightsMB" : 1596.9000000000001
         },
         "needBytes" : 1853441920,
-        "othersBytes" : 271403640,
-        "ratio" : 0.495,
+        "othersBytes" : 250530232,
+        "ratio" : 0.48999999999999999,
         "source" : "formula",
         "verdict" : "fits"
       },
@@ -152,18 +152,18 @@
           "weightsMB" : 1056.0999999999999
         },
         "needBytes" : 1434081728,
-        "othersBytes" : 271403640,
-        "ratio" : 0.39700000000000002,
+        "othersBytes" : 250530232,
+        "ratio" : 0.39200000000000002,
         "source" : "formula",
         "verdict" : "fits"
       }
     },
     "ceilingMB" : 4096,
     "components" : {
-      "embedder" : 26.5,
-      "llm" : 687.29999999999995,
-      "stt" : 118.8,
-      "tts" : 89
+      "embedder" : 26.699999999999999,
+      "llm" : 553.79999999999995,
+      "stt" : 101.2,
+      "tts" : 71.400000000000006
     },
     "coreMLFirst" : true,
     "entitled" : true,
@@ -176,7 +176,7 @@
       "LiquidAI\/LFM2.5-2.6B-GGUF\/LFM2.5-2.6B-Q4_K_M.gguf" : "fits",
       "unsloth\/Qwen3-1.7B-GGUF\/Qwen3-1.7B-Q4_K_M.gguf" : "fits"
     },
-    "footprintMB" : 946.10000000000002,
+    "footprintMB" : 792.70000000000005,
     "lifecycle" : {
       "backgroundUnloads" : 0,
       "isInactive" : false,
@@ -190,29 +190,29 @@
     },
     "llm" : {
       "estimate" : {
-        "actualMB" : 699.10000000000002,
+        "actualMB" : 554.60000000000002,
         "arch" : "qwen35",
-        "errorPercent" : -1.3999999999999999,
-        "estMB" : 689.10000000000002,
+        "errorPercent" : -5.5,
+        "estMB" : 524.10000000000002,
         "source" : "anchored"
       },
       "loaded" : true,
-      "measuredResidentMB" : 621.39999999999998,
-      "nCtx" : 50944,
+      "measuredResidentMB" : 481.10000000000002,
+      "nCtx" : 36864,
       "parkedForBackground" : false
     },
     "llmCheckpointMB" : 0,
     "llmModelSizeMB" : 1255.7,
     "noLLMCeilingMB" : 4096,
-    "othersMB" : 258.80000000000001,
+    "othersMB" : 238.90000000000001,
     "perComponent" : {
-      "llm" : 687.29999999999995,
+      "llm" : 553.79999999999995,
       "llmCheckpoint" : 0,
-      "stt" : 118.8,
-      "tts" : 89
+      "stt" : 101.2,
+      "tts" : 71.400000000000006
     },
     "physicalMemoryMB" : 5639.8999999999996,
     "probe" : "all-catalog"
   },
-  "startMs" : 392999796.18366599
+  "startMs" : 475537628.27912498
 }

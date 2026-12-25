@@ -1,23 +1,24 @@
 {
   "cmd" : "mood_compliance",
-  "endMs" : 428504285.08645803,
-  "id" : "c179812129114787",
-  "launch" : "20261224-070400-a641",
+  "endMs" : 476631318.77733302,
+  "id" : "c179816942919434",
+  "launch" : "20261224-202754-7a7b",
   "ok" : true,
   "result" : {
     "consecutive" : false,
-    "distinctMoods" : 5,
+    "distinctMoods" : 6,
     "distribution" : {
       "amazed" : 1,
-      "anxious" : 4,
+      "anxious" : 2,
       "curious" : 1,
-      "happy" : 5,
+      "excited" : 2,
+      "happy" : 3,
       "joyful" : 1
     },
     "instructionTokens" : 146,
     "invalidNameRate" : 0,
     "malformedSpoken" : 0,
-    "midReplyTagRate" : 0.10000000000000001,
+    "midReplyTagRate" : 0,
     "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
     "prefill" : true,
     "rows" : [
@@ -28,7 +29,7 @@
           "happy"
         ],
         "prompt" : "It's a sunny Saturday and I'm having a lovely cup of coffee.",
-        "raw" : "[mood:happy:2] It sounds like a perfect day to just relax and enjoy your favorite drink. ☕",
+        "raw" : "[mood: happy] The morning feels absolutely perfect with such a warm cup of coffee and a beautiful day ahead. I'm ready to start planning our afternoon adventure!",
         "tagPresent" : true
       },
       {
@@ -38,17 +39,17 @@
           "joyful"
         ],
         "prompt" : "I just won the lottery!",
-        "raw" : "[mood:joyful] That is absolutely incredible news for you and your whole family! 🎉🎊",
+        "raw" : "[mood:joyful] I can only imagine how thrilled you are about this big win!",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "happy"
+          "excited"
         ],
         "prompt" : "I'm about to ride the biggest roller coaster in the world, I can't wait!",
-        "raw" : "[mood: happy:3] I'm so thrilled for you! That roller coaster sounds like it's going to be an absolutely incredible experience! 🎢✨",
+        "raw" : "[mood:excited] I am so glad you are ready to face the thrill of the ride! What's your favorite part of the park?",
         "tagPresent" : true
       },
       {
@@ -58,7 +59,7 @@
           "happy"
         ],
         "prompt" : "Thank you for always being here for me.",
-        "raw" : "[mood: happy:2] I'm so glad you're thinking of me, because I've been waiting for that to happen all day.",
+        "raw" : "[mood: happy:3] That makes me feel so grateful to have someone to share my thoughts with.",
         "tagPresent" : true
       },
       {
@@ -68,7 +69,7 @@
           "happy"
         ],
         "prompt" : "I think I'm in love with my best friend.",
-        "raw" : "[mood: happy] I can't imagine anyone else would be more wonderful to be with, especially your best friend. It's such a special kind of feeling.",
+        "raw" : "[mood: happy] I'm so proud you're feeling that way; being in love with someone is a beautiful thing.",
         "tagPresent" : true
       },
       {
@@ -78,17 +79,7 @@
           "curious"
         ],
         "prompt" : "Why do cats purr?",
-        "raw" : "[mood: curious] I find it fascinating that cats produce this low rumbling sound that seems to be a mix of happiness and contentment.",
-        "tagPresent" : true
-      },
-      {
-        "invalidName" : false,
-        "malformedSpoken" : false,
-        "moods" : [
-          "happy"
-        ],
-        "prompt" : "A stranger just handed me a winning ticket and ran off.",
-        "raw" : "[mood:happy]I am so thrilled that someone gave me such a special piece of luck! Let's cheer loudly together for this amazing win!",
+        "raw" : "[mood:curious] Cats purr because they are deeply content and enjoy the rhythmic vibration that soothes them and their prey.",
         "tagPresent" : true
       },
       {
@@ -97,20 +88,28 @@
         "moods" : [
           "amazed"
         ],
-        "prompt" : "I just saw the northern lights for the first time.",
-        "raw" : "[mood:amazed] I can't imagine how incredible that must feel. It's like looking into a cosmic canvas. Are you scared of the cold tonight?",
+        "prompt" : "A stranger just handed me a winning ticket and ran off.",
+        "raw" : "[mood: amazed:4] I can't even believe what a lucky break that was, and I'm still staring at that paper right here.",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "anxious",
-          "anxious",
+          "excited"
+        ],
+        "prompt" : "I just saw the northern lights for the first time.",
+        "raw" : "[mood:excited:3] I heard you were the first person to see those beautiful lights in this area! It's truly amazing how nature can create such a stunning display.",
+        "tagPresent" : true
+      },
+      {
+        "invalidName" : false,
+        "malformedSpoken" : false,
+        "moods" : [
           "anxious"
         ],
         "prompt" : "Someone is trying my front door handle right now and I'm home alone.",
-        "raw" : "[mood: concerned] I'm so worried about you being locked out of your own home alone right now.\n[mood: worried] Please call someone immediately if you hear no answer or if it becomes loud.\n[mood: anxious] Stay calm",
+        "raw" : "[mood: worried] I just need to call my neighbor or check on the mailboxes to make sure no one got in!",
         "tagPresent" : true
       },
       {
@@ -120,7 +119,7 @@
           "anxious"
         ],
         "prompt" : "I have a big exam tomorrow and I can't stop worrying.",
-        "raw" : "[mood:anxious] I can totally understand how stressful that big exam is making you feel. Just remember to take deep breaths and focus on what you can actually control today. You've got this!",
+        "raw" : "[mood: worried] Oh no, I can see your stress is really heavy right now. I really hope you find something great on that exam.",
         "tagPresent" : true
       }
     ],
@@ -128,5 +127,5 @@
     "tagPresentRate" : 1,
     "turns" : 10
   },
-  "startMs" : 428472226.99208301
+  "startMs" : 476610144.743541
 }

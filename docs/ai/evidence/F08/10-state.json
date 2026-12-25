@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 394294549.68020803,
-  "id" : "c179808711314598",
-  "launch" : "20261223-213825-d181",
+  "endMs" : 476328857.98841602,
+  "id" : "c179816914810631",
+  "launch" : "20261224-202539-0f81",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -53,12 +53,12 @@
       "tailKept" : 0
     },
     "camera" : {
-      "blocker" : "Vision is not available",
+      "blocker" : null,
       "deliveringFrames" : false,
       "forced" : false,
       "framesPerSec" : 0,
       "framesProduced" : 0,
-      "intervalMs" : 2000,
+      "intervalMs" : 1000,
       "mode" : "off",
       "permission" : "authorized",
       "position" : "front",
@@ -118,8 +118,8 @@
         "zzz" : 0
       },
       "drift" : {
-        "x" : -0.02270103432238102,
-        "y" : -0.008437037467956543
+        "x" : -0.011947848834097385,
+        "y" : -0.011984709650278091
       },
       "extras" : {
         "angerMark" : 0,
@@ -199,8 +199,8 @@
         "eyeH" : 1,
         "eyeSpacing" : 1,
         "eyeW" : 1,
-        "gazeX" : 0.0073753930628299713,
-        "gazeY" : 0.081044971942901611,
+        "gazeX" : 0.018128577619791031,
+        "gazeY" : 0.077497303485870361,
         "glow" : 0.60000002384185791,
         "hearts" : 0,
         "lidTilt" : 0,
@@ -211,7 +211,7 @@
         "pupil" : 1,
         "question" : 0,
         "sparkles" : 0,
-        "squash" : -0.011338933371007442,
+        "squash" : 0.007098127156496048,
         "sweat" : 0,
         "tears" : 0,
         "tintB" : 1,
@@ -230,7 +230,7 @@
         "x" : 0.030076427385210991,
         "y" : 0.089482009410858154
       },
-      "secondsToSleep" : 111.12075483798981,
+      "secondsToSleep" : 111.06972980499268,
       "settleMs" : 250,
       "sleepAfter" : 120,
       "target" : {
@@ -298,7 +298,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 693,
+        "launches" : 1000,
         "pending" : {
 
         },
@@ -327,7 +327,7 @@
     },
     "launch" : {
       "config" : "Debug",
-      "id" : "20261223-213825-d181",
+      "id" : "20261224-202539-0f81",
       "inflight" : [
         "state"
       ],
@@ -335,7 +335,7 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261223-213825-d181.log",
+        "file" : "20261224-202539-0f81.log",
         "linesWritten" : 29,
         "pending" : 0
       },
@@ -347,8 +347,8 @@
         "jobsHeld" : 0,
         "jobsRunning" : 0,
         "mainBlocked" : false,
-        "mainTickAgeMs" : 155.25783401727676,
-        "monoMs" : 394294549.25587499,
+        "mainTickAgeMs" : 88.884917020797729,
+        "monoMs" : 476328857.51045799,
         "queued" : [
 
         ],
@@ -406,23 +406,24 @@
       "maxTokens" : 160,
       "measuredResident" : {
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 23.699999999999999,
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 52,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 44.100000000000001,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=4096|ub=128|k=q8_0|v=q8_0|fa=true" : 55.399999999999999,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=24576|ub=128|k=f16|v=f16|fa=false" : 0,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=25088|ub=128|k=f16|v=f16|fa=false" : 639.10000000000002,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=25344|ub=128|k=f16|v=f16|fa=false" : 0,
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 835.89999999999998,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 834.89999999999998,
         "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 0,
-        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 0,
-        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 12.9,
+        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 0.20000000000000001,
+        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 12.699999999999999,
         "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 25.699999999999999,
-        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=128000|ub=256|k=f16|v=f16|fa=false" : 1501.5999999999999,
+        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=128000|ub=256|k=f16|v=f16|fa=false" : 1500.9000000000001,
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 32,
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 0,
-        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 34,
-        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 68,
-        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=55808|ub=256|k=f16|v=f16|fa=false" : 1046,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 34.100000000000001,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 68.099999999999994,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=54528|ub=256|k=f16|v=f16|fa=false" : 1705.5999999999999,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=55808|ub=256|k=f16|v=f16|fa=false" : 1748.5,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=256|ub=128|k=f16|v=f16|fa=false" : 24,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=256|ub=128|k=f16|v=q8_0|fa=true" : 3.5,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=256|ub=128|k=q8_0|v=f16|fa=false" : 2.2999999999999998,
@@ -441,12 +442,12 @@
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=false" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=f16|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=false" : 0,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 0.10000000000000001,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=3072|ub=128|k=f16|v=f16|fa=false" : 36,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=4096|ub=128|k=f16|v=f16|fa=false" : 52.700000000000003,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=4096|ub=128|k=q8_0|v=q8_0|fa=true" : 25.600000000000001,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=5632|ub=128|k=q8_0|v=q8_0|fa=true" : 54.399999999999999,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=8192|ub=128|k=f16|v=f16|fa=false" : 120,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=8192|ub=128|k=f16|v=f16|fa=false" : 116,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=10752|ub=128|k=f16|v=f16|fa=false" : 126.09999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=12544|ub=128|k=f16|v=f16|fa=false" : 167.40000000000001,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=13056|ub=128|k=f16|v=f16|fa=false" : 174.19999999999999,
@@ -454,21 +455,25 @@
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=14592|ub=128|k=f16|v=f16|fa=false" : 195.90000000000001,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=19968|ub=128|k=f16|v=f16|fa=false" : 254.09999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=20224|ub=128|k=f16|v=f16|fa=false" : 256.80000000000001,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=20480|ub=128|k=f16|v=f16|fa=false" : 288.19999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=20736|ub=128|k=f16|v=f16|fa=false" : 265.89999999999998,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=20992|ub=128|k=f16|v=f16|fa=false" : 266.19999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=21248|ub=128|k=f16|v=f16|fa=false" : 277.10000000000002,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=23040|ub=128|k=f16|v=f16|fa=false" : 270.30000000000001,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=24576|ub=128|k=f16|v=f16|fa=false" : 308.30000000000001,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=24576|ub=128|k=f16|v=f16|fa=false" : 326.39999999999998,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=24832|ub=128|k=f16|v=f16|fa=false" : 310.5,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=25600|ub=128|k=f16|v=f16|fa=false" : 300.19999999999999,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=28160|ub=128|k=f16|v=f16|fa=false" : 358.69999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=28416|ub=128|k=f16|v=f16|fa=false" : 333.19999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=29184|ub=128|k=f16|v=f16|fa=false" : 342.19999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=29440|ub=128|k=f16|v=f16|fa=false" : 345.19999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=29696|ub=128|k=f16|v=f16|fa=false" : 348.19999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=30208|ub=128|k=f16|v=f16|fa=false" : 354.19999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=31488|ub=128|k=f16|v=f16|fa=false" : 369.19999999999999,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=47872|ub=128|k=f16|v=f16|fa=false" : 581.5,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=50944|ub=128|k=f16|v=f16|fa=false" : 622.20000000000005,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 419.80000000000001,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=36864|ub=128|k=f16|v=f16|fa=false" : 452,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=47872|ub=128|k=f16|v=f16|fa=false" : 608.79999999999995,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=50944|ub=128|k=f16|v=f16|fa=false" : 618.10000000000002,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=75520|ub=128|k=f16|v=f16|fa=false" : 887.79999999999995,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=76032|ub=128|k=f16|v=f16|fa=false" : 891.5,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=76800|ub=128|k=f16|v=f16|fa=false" : 900.5,
@@ -478,6 +483,10 @@
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=80896|ub=128|k=f16|v=f16|fa=false" : 1012.6,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=81152|ub=128|k=f16|v=f16|fa=false" : 973.70000000000005,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=83200|ub=128|k=f16|v=f16|fa=true" : 997.39999999999998,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=86528|ub=128|k=f16|v=f16|fa=false" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=86528|ub=128|k=f16|v=f16|fa=true" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=97536|ub=128|k=f16|v=f16|fa=false" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=97536|ub=128|k=f16|v=f16|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=98304|ub=128|k=q8_0|v=f16|fa=true" : 882.39999999999998,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=98816|ub=128|k=q8_0|v=f16|fa=true" : 887,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=100352|ub=128|k=q8_0|v=f16|fa=true" : 900.79999999999995,
@@ -490,6 +499,16 @@
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=105216|ub=128|k=f16|v=f16|fa=false" : 1253.5,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=105472|ub=128|k=f16|v=q8_0|fa=false" : 946.79999999999995,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=106752|ub=128|k=f16|v=f16|fa=false" : 1275.0999999999999,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=f16|v=f16|fa=false" : 4.2000000000000002,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=f16|v=q8_0|fa=false" : 4.2000000000000002,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=f16|v=q8_0|fa=true" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=q8_0|v=f16|fa=false" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=q8_0|v=f16|fa=true" : 3.3999999999999999,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=127232|ub=128|k=f16|v=f16|fa=false" : 1504.5999999999999,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=127232|ub=128|k=f16|v=q8_0|fa=false" : 4.2000000000000002,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=127232|ub=128|k=f16|v=q8_0|fa=true" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=127232|ub=128|k=q8_0|v=f16|fa=false" : 4.0999999999999996,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=127232|ub=128|k=q8_0|v=f16|fa=true" : 19.699999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=131328|ub=128|k=f16|v=f16|fa=false" : 1538,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=131328|ub=128|k=f16|v=q8_0|fa=false" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=131328|ub=128|k=f16|v=q8_0|fa=true" : 0,
@@ -499,6 +518,12 @@
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=146176|ub=128|k=q8_0|v=q8_0|fa=false" : 911,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=148992|ub=128|k=f16|v=f16|fa=false" : 1770.0999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=148992|ub=128|k=q8_0|v=q8_0|fa=false" : 928.60000000000002,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=162816|ub=128|k=f16|v=f16|fa=false" : 1920.7,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=162816|ub=128|k=q8_0|v=q8_0|fa=false" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=162816|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=183552|ub=128|k=f16|v=f16|fa=false" : 2146.8000000000002,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=183552|ub=128|k=q8_0|v=q8_0|fa=false" : 1176.4000000000001,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=183552|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=189184|ub=128|k=f16|v=f16|fa=false" : 2215.1999999999998,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=189184|ub=128|k=q8_0|v=q8_0|fa=false" : 6.7999999999999998,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=189184|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
@@ -506,9 +531,9 @@
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 10,
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=4096|k=f16|v=f16|fa=false" : 23.100000000000001,
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 9.0999999999999996,
-        "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 859.20000000000005,
+        "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 857.5,
         "models\/local\/stories260K.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 0.10000000000000001,
-        "models\/local\/stories260K.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 2.1000000000000001,
+        "models\/local\/stories260K.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 1.6000000000000001,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 4.2000000000000002,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 0,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 45.700000000000003,
@@ -576,7 +601,7 @@
       "tokensPerSecond" : 0
     },
     "localModels" : {
-      "freeBytes" : 54176317914,
+      "freeBytes" : 57850043847,
       "importing" : false,
       "models" : [
         {
@@ -603,7 +628,7 @@
           "visionCapable" : false
         },
         {
-          "addedAt" : 1797977112.115406,
+          "addedAt" : 1798109644.5692339,
           "displayName" : "Gemma 3 1B",
           "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
           "meta" : {
@@ -671,7 +696,7 @@
       "totalBytes" : 3203061600
     },
     "memory" : {
-      "availableMB" : 4043.4000000000001,
+      "availableMB" : 4043.5,
       "bootCeilingMB" : 0,
       "bootOrder" : [
 
@@ -685,7 +710,7 @@
       },
       "coreMLFirst" : false,
       "entitled" : true,
-      "footprintMB" : 52.600000000000001,
+      "footprintMB" : 52.5,
       "llmCheckpointMB" : 0,
       "llmModelSizeMB" : 0,
       "noLLMCeilingMB" : 0,
@@ -695,10 +720,10 @@
       "components" : {
 
       },
-      "cpuPercent" : 20,
+      "cpuPercent" : 18,
       "gpuMemoryMB" : 65.375,
-      "memoryMB" : 52.564208984375,
-      "thermal" : "Nominal"
+      "memoryMB" : 52.548538208007812,
+      "thermal" : "Serious"
     },
     "model" : {
       "active" : null,
@@ -719,7 +744,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 693,
+        "launches" : 1000,
         "pending" : {
 
         },
@@ -790,7 +815,7 @@
       "names" : [
         "Default"
       ],
-      "nCtx" : 50944,
+      "nCtx" : 36864,
       "personas" : [
         {
           "defaultModelID" : null,
@@ -803,7 +828,7 @@
         }
       ],
       "recoveredFromCorruption" : false,
-      "tokenLimit" : 12736
+      "tokenLimit" : 9216
     },
     "personaUI" : {
       "editing" : null,
@@ -823,7 +848,7 @@
         },
         {
           "role" : "assistant",
-          "text" : "Have you ever wondered why some octopuses can change their color so precisely? It's a superpower they use to hide from predators and find food!"
+          "text" : "Did you know octopuses have three hearts instead of two, and one of them only pumps blood to their gills?"
         },
         {
           "role" : "user",
@@ -831,7 +856,7 @@
         },
         {
           "role" : "assistant",
-          "text" : "Two plus two is simply four! That's the most basic math you'll ever know."
+          "text" : "Of course, two plus two is always four!"
         },
         {
           "role" : "user",
@@ -839,7 +864,7 @@
         },
         {
           "role" : "assistant",
-          "text" : "A sunset paints the sky in shades of orange and purple, turning it into a giant, beautiful canvas for the evening!"
+          "text" : "A beautiful sunset paints the sky with orange and purple hues that slowly fade into a deep blue."
         },
         {
           "role" : "user",
@@ -855,7 +880,7 @@
         },
         {
           "role" : "assistant",
-          "text" : "Blue is a wonderful color that makes the sky look so bright!"
+          "text" : "Red is a vibrant color that makes everything look amazing!"
         },
         {
           "role" : "user",
@@ -863,7 +888,7 @@
         },
         {
           "role" : "assistant",
-          "text" : "The word ready means you are prepared for whatever comes next! Ready when you are!"
+          "text" : "Ready? Let's do that together now! What's the plan?"
         },
         {
           "role" : "user",
@@ -871,7 +896,7 @@
         },
         {
           "role" : "assistant",
-          "text" : "Oh, Dana! That's wonderful to hear! What brings you here today?"
+          "text" : "Oh, Dana! It's so great to meet you. Who are you friends with?"
         },
         {
           "role" : "user",
@@ -879,7 +904,7 @@
         },
         {
           "role" : "assistant",
-          "text" : "I’m a language model, designed to assist with various tasks."
+          "text" : "I'm a language model, designed to assist you."
         },
         {
           "role" : "user",
@@ -895,7 +920,7 @@
         },
         {
           "role" : "assistant",
-          "text" : "The harbour master was carefully counting the fishing boats as they slipped out into the grey water.\nHe kept an eye on the tide and watched the gulls overhead."
+          "text" : "The harbour master was walking along the quay at dawn, counting each fishing boat as it slipped out past the lighthouse into the grey water, while gulls wheeled overhead and the tide pulled at the mooring ropes."
         },
         {
           "role" : "user",
@@ -903,12 +928,12 @@
         },
         {
           "role" : "assistant",
-          "text" : "I just sat here quietly, waiting for the perfect moment to start a new adventure. The world outside seems a bit too loud today, but I'm ready to listen closely."
+          "text" : "I spent the morning organizing some new digital collections I found on the desk.\nI'm wondering what specific collection you found that was so interesting.\nI've been looking for that collection all day and now I think I found the right folder."
         }
       ],
       "isReady" : false,
-      "lastAssistant" : "I just sat here quietly, waiting for the perfect moment to start a new adventure. The world outside seems a bit too loud today, but I'm ready to listen closely.",
-      "lastAssistantRaw" : "[mood:thinking:2]I just sat here quietly, waiting for the perfect moment to start a new adventure. The world outside seems a bit too loud today, but I'm ready to listen closely.",
+      "lastAssistant" : "I spent the morning organizing some new digital collections I found on the desk.\nI'm wondering what specific collection you found that was so interesting.\nI've been looking for that collection all day and now I think I found the right folder.",
+      "lastAssistantRaw" : "[mood:happy:2]I spent the morning organizing some new digital collections I found on the desk.[mood:curious:2]\nI'm wondering what specific collection you found that was so interesting.[mood:curious:2]\nI've been looking for that collection all day and now I think I found the right folder.",
       "lastRawStream" : "",
       "lastTTSInput" : "",
       "loadingStatus" : "",
@@ -943,8 +968,8 @@
         "loaded" : false,
         "measured" : true,
         "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
-        "reserveMB" : 27.399999999999999,
-        "residentMB" : 27.399999999999999,
+        "reserveMB" : 0.69999999999999996,
+        "residentMB" : 0.69999999999999996,
         "sizeBytes" : 36806944,
         "state" : "ready"
       }
@@ -965,7 +990,7 @@
         "preferredIOBufferMs" : 10
       },
       "camera" : {
-        "intervalMs" : 2000,
+        "intervalMs" : 1000,
         "mode" : "off",
         "position" : "front"
       },
@@ -1046,11 +1071,16 @@
         "voiceName" : "alba"
       }
     },
+    "stt" : {
+      "aecActive" : false,
+      "error" : "",
+      "listening" : false
+    },
     "timeline" : {
-      "nextSeq" : 413,
+      "nextSeq" : 1362,
       "open" : true,
       "saving" : true,
-      "turns" : 309,
+      "turns" : 992,
       "writeErrors" : 0
     },
     "tools" : {
@@ -1075,7 +1105,7 @@
           ],
           "result" : null,
           "role" : "assistant",
-          "text" : "Have you ever wondered why some octopuses can change their color so precisely? It's a superpower they use to hide from predators and find food!"
+          "text" : "Did you know octopuses have three hearts instead of two, and one of them only pumps blood to their gills?"
         },
         {
           "calls" : [
@@ -1091,7 +1121,7 @@
           ],
           "result" : null,
           "role" : "assistant",
-          "text" : "Two plus two is simply four! That's the most basic math you'll ever know."
+          "text" : "Of course, two plus two is always four!"
         },
         {
           "calls" : [
@@ -1107,7 +1137,7 @@
           ],
           "result" : null,
           "role" : "assistant",
-          "text" : "A sunset paints the sky in shades of orange and purple, turning it into a giant, beautiful canvas for the evening!"
+          "text" : "A beautiful sunset paints the sky with orange and purple hues that slowly fade into a deep blue."
         },
         {
           "calls" : [
@@ -1139,7 +1169,7 @@
           ],
           "result" : null,
           "role" : "assistant",
-          "text" : "Blue is a wonderful color that makes the sky look so bright!"
+          "text" : "Red is a vibrant color that makes everything look amazing!"
         },
         {
           "calls" : [
@@ -1155,7 +1185,7 @@
           ],
           "result" : null,
           "role" : "assistant",
-          "text" : "The word ready means you are prepared for whatever comes next! Ready when you are!"
+          "text" : "Ready? Let's do that together now! What's the plan?"
         },
         {
           "calls" : [
@@ -1171,7 +1201,7 @@
           ],
           "result" : null,
           "role" : "assistant",
-          "text" : "Oh, Dana! That's wonderful to hear! What brings you here today?"
+          "text" : "Oh, Dana! It's so great to meet you. Who are you friends with?"
         },
         {
           "calls" : [
@@ -1187,7 +1217,7 @@
           ],
           "result" : null,
           "role" : "assistant",
-          "text" : "I’m a language model, designed to assist with various tasks."
+          "text" : "I'm a language model, designed to assist you."
         },
         {
           "calls" : [
@@ -1219,7 +1249,7 @@
           ],
           "result" : null,
           "role" : "assistant",
-          "text" : "The harbour master was carefully counting the fishing boats as they slipped out into the grey water.\nHe kept an eye on the tide and watched the gulls overhead."
+          "text" : "The harbour master was walking along the quay at dawn, counting each fishing boat as it slipped out past the lighthouse into the grey water, while gulls wheeled overhead and the tide pulled at the mooring ropes."
         },
         {
           "calls" : [
@@ -1235,7 +1265,7 @@
           ],
           "result" : null,
           "role" : "assistant",
-          "text" : "I just sat here quietly, waiting for the perfect moment to start a new adventure. The world outside seems a bit too loud today, but I'm ready to listen closely."
+          "text" : "I spent the morning organizing some new digital collections I found on the desk.\nI'm wondering what specific collection you found that was so interesting.\nI've been looking for that collection all day and now I think I found the right folder."
         }
       ],
       "lastCallText" : null,
@@ -1268,7 +1298,7 @@
       "suppressedCount" : 0
     },
     "ui" : {
-      "backgroundCount" : 62,
+      "backgroundCount" : 76,
       "brain" : {
         "activeModel" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
         "backend" : "local",
@@ -1276,8 +1306,8 @@
 
         ],
         "fit" : {
-          "headroomMB" : 4042,
-          "needMB" : 1955.3,
+          "headroomMB" : 4041.8000000000002,
+          "needMB" : 1790.3,
           "verdict" : "fits"
         },
         "hfError" : null,
@@ -1318,12 +1348,12 @@
             "fit" : "fits",
             "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf",
             "name" : "Qwen3.5 2B",
-            "needMB" : 1955.3,
+            "needMB" : 1790.3,
             "uiID" : "bartowski_Qwen_Qwen3.5-2B-GGUF_Qwen_Qwen3.5-2B-Q4_K_S.gguf"
           }
         ],
-        "nCtx" : 50944,
-        "nCtxAuto" : 50944,
+        "nCtx" : 36864,
+        "nCtxAuto" : 36864,
         "nCtxTrained" : 262144,
         "nCtxUser" : 0,
         "nCtxWarning" : null,
@@ -1350,7 +1380,7 @@
           "typicalP" : 1
         },
         "storage" : {
-          "free" : 54176317914,
+          "free" : 57850043847,
           "models" : 3203061600,
           "partial" : 0
         },
@@ -1366,7 +1396,7 @@
         313.19999999999999,
         612.79999999999995
       ],
-      "foregroundCount" : 62,
+      "foregroundCount" : 76,
       "idleTimerDisabled" : true,
       "metricsVisible" : false,
       "orientation" : "landscape",
@@ -1405,13 +1435,13 @@
       ],
       "transcriptVisible" : false
     },
-    "uptime" : 8.9176019430160522,
+    "uptime" : 8.9621069431304932,
     "vision" : {
       "droppedByWarning" : false,
       "encoderBufferBytesConstant" : 16777216,
-      "footprintMB" : 52.600000000000001,
+      "footprintMB" : 52.5,
       "loaded" : false,
-      "marker" : "<__media_90698730ff95d9f6__>",
+      "marker" : "<__media_b8f0e9e90fc98bd0__>",
       "nCtx" : 0,
       "path" : null,
       "pendingImages" : 0
@@ -1437,5 +1467,5 @@
       "speed" : 1
     }
   },
-  "startMs" : 394294463.80495799
+  "startMs" : 476328772.504125
 }

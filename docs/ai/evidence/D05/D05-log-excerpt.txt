@@ -1,67 +1,59 @@
-388869629.6 20261223-200649-c3f1 INFO [llm] [mem] est=689.1 actual=716.2 err=-3.8% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=618.1 weights_mb=1255.7
-389009589.4 20261223-200649-c3f1 WARN [llm] [mem] warning footprint_mb=1884.5 available_mb=2211.5 dropped_checkpoint_mb=25.6 n_ctx=50944
-389045319.3 20261223-200649-c3f1 WARN [llm] [mem] warning footprint_mb=1890.5 available_mb=2205.5 dropped_checkpoint_mb=55.6 n_ctx=50944
-389346754.7 20261223-201442-c6b9 INFO [llm] [mem] est=689.1 actual=708.5 err=-2.7% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=618.1 weights_mb=1255.7
-389397675.1 20261223-201442-c6b9 WARN [llm] [mem] warning footprint_mb=2031.9 available_mb=2064.1 dropped_checkpoint_mb=91.2 n_ctx=50944
-389897420.1 20261223-201442-c6b9 WARN [llm] [mem] warning footprint_mb=2191.9 available_mb=1904.1 dropped_checkpoint_mb=91.1 n_ctx=50944
-389974961.7 20261223-201442-c6b9 WARN [llm] [mem] warning footprint_mb=1949.8 available_mb=2146.2 dropped_checkpoint_mb=77.0 n_ctx=50944
-390256748.9 20261223-202950-8bbd INFO [llm] [mem] est=689.1 actual=726.7 err=-5.2% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=618.1 weights_mb=1255.7
-390396045.0 20261223-202950-8bbd WARN [llm] [mem] warning footprint_mb=1821.8 available_mb=2274.2 dropped_checkpoint_mb=25.6 n_ctx=50944
-390425666.9 20261223-202950-8bbd WARN [llm] [mem] warning footprint_mb=1879.0 available_mb=2217.0 dropped_checkpoint_mb=55.4 n_ctx=50944
-390454040.0 20261223-202950-8bbd WARN [llm] [mem] warning footprint_mb=1870.2 available_mb=2225.8 dropped_checkpoint_mb=25.6 n_ctx=50944
-390648519.4 20261223-203617-fcbe INFO [llm] [mem] est=689.1 actual=721.8 err=-4.5% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=618.1 weights_mb=1255.7
-390910253.1 20261223-204047-9993 INFO [llm] [mem] est=689.1 actual=694.9 err=-0.8% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=619.5 weights_mb=1255.7
-391277523.2 20261223-204804-3fb5 INFO [llm] [mem] est=104.1 actual=35.3 err=194.7% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=32.0 weights_mb=1255.7
-391336508.6 20261223-204830-44fd INFO [llm] [llm.local] reload ms=0 resident=true
-391336508.8 20261223-204830-44fd INFO [llm] [llm.local] reload ms=0 resident=true
-391336509.1 20261223-204830-44fd INFO [llm] [llm.local] reload ms=0 resident=true
-391336509.2 20261223-204830-44fd INFO [llm] [llm.local] reload ms=0 resident=true
-391340214.3 20261223-204830-44fd INFO [llm] [mem] est=104.1 actual=125.5 err=-17.1% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=34.7 weights_mb=1255.7
-391355732.6 20261223-204830-44fd INFO [llm] [mem] est=670.0 actual=593.9 err=12.8% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=597.3 weights_mb=1255.7
-391362659.9 20261223-204830-44fd INFO [llm] [mem] est=85.0 actual=0.6 err=14580.0% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-391367006.5 20261223-204830-44fd INFO [llm] [mem] est=670.0 actual=597.6 err=12.1% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=597.3 weights_mb=1255.7
-391371187.7 20261223-204830-44fd INFO [llm] [mem] est=97.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=2048 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-391373807.4 20261223-204830-44fd INFO [llm] [mem] est=97.0 actual=0.6 err=15397.9% arch=qwen35 n_ctx=2048 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-391405905.0 20261223-205023-e553 INFO [llm] [mem] est=689.1 actual=714.0 err=-3.5% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=618.5 weights_mb=1255.7
-391408011.2 20261223-205023-e553 INFO [llm] [mem] est=670.0 actual=692.8 err=-3.3% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=618.7 weights_mb=1255.7
-391409975.7 20261223-205023-e553 INFO [llm] [mem] est=670.0 actual=613.5 err=9.2% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=598.0 weights_mb=1255.7
-391411683.2 20261223-205023-e553 INFO [llm] [mem] est=670.0 actual=0.6 err=104343.6% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-391414186.5 20261223-205023-e553 INFO [llm] [mem] est=670.0 actual=678.7 err=-1.3% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=640.8 weights_mb=1255.7
-391417000.1 20261223-205023-e553 INFO [llm] [mem] est=670.0 actual=634.5 err=5.6% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=597.9 weights_mb=1255.7
-391420233.3 20261223-205023-e553 INFO [llm] [mem] est=670.0 actual=6.3 err=10512.4% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-391424482.1 20261223-205023-e553 INFO [llm] [mem] est=670.0 actual=0.6 err=112577.1% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-391427788.5 20261223-205023-e553 INFO [llm] [mem] est=670.0 actual=634.4 err=5.6% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=597.4 weights_mb=1255.7
-391433309.8 20261223-205023-e553 INFO [llm] [mem] est=973.4 actual=236.8 err=311.0% arch=gemma3 n_ctx=32768 n_ubatch=128 init_mb=832.4 weights_mb=762.5
-391435487.7 20261223-205023-e553 INFO [llm] [mem] est=670.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=597.3 weights_mb=1255.7
-391437517.1 20261223-205023-e553 INFO [llm] [mem] est=670.0 actual=9.4 err=6998.7% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-391439211.3 20261223-205023-e553 INFO [llm] [mem] est=670.0 actual=0.6 err=112577.1% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-391446058.1 20261223-205023-e553 INFO [llm] [mem] est=973.4 actual=843.6 err=15.4% arch=gemma3 n_ctx=32768 n_ubatch=128 init_mb=838.2 weights_mb=762.5
-391452715.1 20261223-205023-e553 INFO [llm] [mem] est=670.0 actual=9.6 err=6905.9% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-391453861.3 20261223-205023-e553 INFO [llm] [mem] est=973.4 actual=122.6 err=694.1% arch=gemma3 n_ctx=32768 n_ubatch=128 init_mb=127.4 weights_mb=762.5
-391454962.6 20261223-205023-e553 INFO [llm] [mem] est=973.4 actual=0.0 err=n/a% arch=gemma3 n_ctx=32768 n_ubatch=128 init_mb=0.0 weights_mb=762.5
-391456130.3 20261223-205023-e553 INFO [llm] [mem] est=973.4 actual=0.2 err=443699.8% arch=gemma3 n_ctx=32768 n_ubatch=128 init_mb=0.0 weights_mb=762.5
-391458976.2 20261223-205023-e553 INFO [llm] [mem] est=973.4 actual=876.6 err=11.0% arch=gemma3 n_ctx=32768 n_ubatch=128 init_mb=835.9 weights_mb=762.5
-391464631.6 20261223-205023-e553 INFO [llm] [mem] est=670.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=0.1 weights_mb=1255.7
-391467156.9 20261223-205023-e553 INFO [llm] [mem] est=670.0 actual=639.3 err=4.8% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=597.6 weights_mb=1255.7
-391594460.6 20261223-205232-29c8 INFO [llm] [mem] est=653.1 actual=681.4 err=-4.2% arch=qwen35 n_ctx=47872 n_ubatch=128 init_mb=581.5 weights_mb=1255.7
-391694029.5 20261223-205421-abdf WARN [llm] [mem] warning footprint_mb=3897.0 available_mb=199.0 dropped_checkpoint_mb=0.0 n_ctx=0
-391694165.1 20261223-205421-abdf WARN [llm] [mem] warning footprint_mb=3900.1 available_mb=195.9 dropped_checkpoint_mb=0.0 n_ctx=0
-391711266.9 20261223-205421-abdf INFO [llm] [mem] est=670.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
-391922077.6 20261223-205754-7988 INFO [llm] [mem] est=689.1 actual=685.9 err=0.5% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=618.3 weights_mb=1255.7
-391948809.6 20261223-205754-7988 WARN [llm] [mem] warning footprint_mb=1980.2 available_mb=2115.8 dropped_checkpoint_mb=67.6 n_ctx=50944
-392110373.4 20261223-210052-b75a INFO [llm] [mem] est=689.1 actual=709.6 err=-2.9% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=618.1 weights_mb=1255.7
-392447643.8 20261223-210734-17d9 INFO [llm] [mem] est=689.1 actual=708.5 err=-2.7% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=623.6 weights_mb=1255.7
-392579767.6 20261223-210941-b0f2 INFO [llm] [mem] est=689.1 actual=715.3 err=-3.7% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=643.9 weights_mb=1255.7
-392709621.5 20261223-211155-3931 INFO [llm] [mem] est=689.1 actual=712.3 err=-3.3% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=636.5 weights_mb=1255.7
-392717815.7 20261223-211155-3931 INFO [llm] [mem] est=169.0 actual=148.0 err=14.2% arch=qwen35 n_ctx=8192 n_ubatch=128 init_mb=115.8 weights_mb=1255.7
-392734536.0 20261223-211222-27ce INFO [llm] [mem] est=689.1 actual=698.7 err=-1.4% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=623.5 weights_mb=1255.7
-392744512.7 20261223-211222-27ce INFO [llm] [mem] est=169.0 actual=148.0 err=14.2% arch=qwen35 n_ctx=8192 n_ubatch=128 init_mb=115.8 weights_mb=1255.7
-392763242.3 20261223-211252-a595 INFO [llm] [mem] est=188.1 actual=213.6 err=-12.0% arch=qwen35 n_ctx=8192 n_ubatch=128 init_mb=120.0 weights_mb=1255.7
-392964663.5 20261223-211517-483b INFO [llm] [mem] est=689.1 actual=713.2 err=-3.4% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=614.5 weights_mb=1255.7
-392977275.8 20261223-211517-483b INFO [llm] [mem] est=15.1 actual=2.3 err=571.2% arch=llama n_ctx=2048 n_ubatch=256 init_mb=2.1 weights_mb=1.1
-392980039.1 20261223-211517-483b INFO [llm] [mem] est=670.0 actual=649.4 err=3.2% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=616.8 weights_mb=1255.7
-392997781.9 20261223-211646-de88 INFO [llm] [mem] est=689.1 actual=699.1 err=-1.4% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=621.4 weights_mb=1255.7
-393048895.6 20261223-211646-de88 INFO [llm] [mem] background unload freed_weights_mb=1255.7 checkpoint_mb=45.4 footprint_before_mb=1002.4
-393049465.3 20261223-211646-de88 INFO [llm] [mem] background unload settled footprint_mb=265.2
-393053822.0 20261223-211646-de88 INFO [llm] [mem] est=670.0 actual=683.1 err=-1.9% arch=qwen35 n_ctx=50944 n_ubatch=128 init_mb=621.6 weights_mb=1255.7
-393053823.3 20261223-211646-de88 INFO [llm] [llm.local] reload ms=1308 resident=false within_budget=true footprint_mb=909.4
+466776029.6 20261224-174539-50ef INFO [llm] [mem] est=524.1 actual=542.8 err=-3.4% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=454.7 weights_mb=1255.7
+468617956.5 20261224-181623-dc72 INFO [llm] [mem] est=524.1 actual=543.0 err=-3.5% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=455.7 weights_mb=1255.7
+469403120.4 20261224-182928-c54a INFO [llm] [mem] est=524.1 actual=548.7 err=-4.5% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=456.9 weights_mb=1255.7
+470578940.3 20261224-184858-d838 INFO [llm] [mem] est=524.1 actual=538.8 err=-2.7% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=453.2 weights_mb=1255.7
+470985286.2 20261224-185632-a4a3 INFO [llm] [mem] est=524.1 actual=550.6 err=-4.8% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=478.2 weights_mb=1255.7
+471315858.4 20261224-190158-78c8 INFO [llm] [mem] est=524.1 actual=549.3 err=-4.6% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=477.1 weights_mb=1255.7
+471689514.6 20261224-190816-e247 INFO [llm] [mem] est=524.1 actual=522.9 err=0.2% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=452.1 weights_mb=1255.7
+471741213.3 20261224-190909-d748 INFO [llm] [mem] est=524.1 actual=560.7 err=-6.5% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=475.4 weights_mb=1255.7
+472150842.0 20261224-191552-0a39 INFO [llm] [mem] est=524.1 actual=545.5 err=-3.9% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=461.5 weights_mb=1255.7
+472963861.9 20261224-192843-b110 INFO [llm] [mem] est=524.1 actual=510.5 err=2.7% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=446.4 weights_mb=1255.7
+473529122.9 20261224-193808-9a38 INFO [llm] [mem] est=524.1 actual=537.7 err=-2.5% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=452.2 weights_mb=1255.7
+473969113.6 20261224-194617-676f INFO [llm] [mem] est=524.1 actual=520.3 err=0.7% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=452.2 weights_mb=1255.7
+474404544.9 20261224-195329-2564 INFO [llm] [mem] est=104.1 actual=47.8 err=117.5% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=31.7 weights_mb=1255.7
+474407919.5 20261224-195329-2564 INFO [llm] [llm.local] reload ms=0 resident=true
+474407922.7 20261224-195329-2564 INFO [llm] [llm.local] reload ms=0 resident=true
+474407922.8 20261224-195329-2564 INFO [llm] [llm.local] reload ms=0 resident=true
+474407922.8 20261224-195329-2564 INFO [llm] [llm.local] reload ms=0 resident=true
+474408922.4 20261224-195329-2564 INFO [llm] [mem] est=85.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=19.3 weights_mb=1255.7
+474423761.3 20261224-195329-2564 INFO [llm] [mem] est=505.0 actual=432.4 err=16.8% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=432.2 weights_mb=1255.7
+474430678.6 20261224-195329-2564 INFO [llm] [mem] est=85.0 actual=0.6 err=14194.3% arch=qwen35 n_ctx=1024 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+474434961.0 20261224-195329-2564 INFO [llm] [mem] est=505.0 actual=432.9 err=16.7% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=432.2 weights_mb=1255.7
+474439234.2 20261224-195329-2564 INFO [llm] [mem] est=97.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=2048 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+474441782.3 20261224-195329-2564 INFO [llm] [mem] est=97.0 actual=0.7 err=14660.9% arch=qwen35 n_ctx=2048 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+474460393.4 20261224-195329-2564 INFO [llm] [mem] est=505.0 actual=432.4 err=16.8% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=432.2 weights_mb=1255.7
+474462715.8 20261224-195329-2564 INFO [llm] [mem] est=505.0 actual=489.6 err=3.1% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=452.3 weights_mb=1255.7
+474464720.5 20261224-195329-2564 INFO [llm] [mem] est=505.0 actual=5.9 err=8449.0% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+474466490.7 20261224-195329-2564 INFO [llm] [mem] est=505.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+474469096.9 20261224-195329-2564 INFO [llm] [mem] est=505.0 actual=469.3 err=7.6% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=432.3 weights_mb=1255.7
+474471993.9 20261224-195329-2564 INFO [llm] [mem] est=505.0 actual=6.3 err=7938.7% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+474475468.8 20261224-195329-2564 INFO [llm] [mem] est=505.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+474480583.8 20261224-195329-2564 INFO [llm] [mem] est=505.0 actual=0.6 err=84828.2% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+474484338.4 20261224-195329-2564 INFO [llm] [mem] est=505.0 actual=488.6 err=3.4% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=451.6 weights_mb=1255.7
+474489767.6 20261224-195329-2564 INFO [llm] [mem] est=973.4 actual=375.8 err=159.0% arch=gemma3 n_ctx=32768 n_ubatch=128 init_mb=833.4 weights_mb=762.5
+474492491.0 20261224-195329-2564 INFO [llm] [mem] est=505.0 actual=0.3 err=146428.6% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=0.1 weights_mb=1255.7
+474494505.3 20261224-195329-2564 INFO [llm] [mem] est=505.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=451.5 weights_mb=1255.7
+474496178.0 20261224-195329-2564 INFO [llm] [mem] est=505.0 actual=0.6 err=84828.2% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=0.0 weights_mb=1255.7
+474502466.9 20261224-195329-2564 INFO [llm] [mem] est=973.4 actual=750.5 err=29.7% arch=gemma3 n_ctx=32768 n_ubatch=128 init_mb=737.7 weights_mb=762.5
+474508400.0 20261224-195329-2564 INFO [llm] [mem] est=505.0 actual=15.4 err=3187.7% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=4.2 weights_mb=1255.7
+474509532.1 20261224-195329-2564 INFO [llm] [mem] est=973.4 actual=128.2 err=659.4% arch=gemma3 n_ctx=32768 n_ubatch=128 init_mb=127.8 weights_mb=762.5
+474510662.3 20261224-195329-2564 INFO [llm] [mem] est=973.4 actual=0.0 err=n/a% arch=gemma3 n_ctx=32768 n_ubatch=128 init_mb=704.3 weights_mb=762.5
+474511826.1 20261224-195329-2564 INFO [llm] [mem] est=973.4 actual=0.0 err=n/a% arch=gemma3 n_ctx=32768 n_ubatch=128 init_mb=0.0 weights_mb=762.5
+474514576.9 20261224-195329-2564 INFO [llm] [mem] est=973.4 actual=872.0 err=11.6% arch=gemma3 n_ctx=32768 n_ubatch=128 init_mb=834.9 weights_mb=762.5
+474520575.1 20261224-195329-2564 INFO [llm] [mem] est=505.0 actual=0.0 err=n/a% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=451.5 weights_mb=1255.7
+474523120.7 20261224-195329-2564 INFO [llm] [mem] est=505.0 actual=491.0 err=2.9% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=434.0 weights_mb=1255.7
+474550556.1 20261224-195329-2564 WARN [llm] [mem] warning footprint_mb=3411.6 available_mb=684.4 dropped_checkpoint_mb=39.8 n_ctx=0
+474566670.0 20261224-195329-2564 INFO [llm] [mem] est=505.0 actual=435.9 err=15.9% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=429.5 weights_mb=1255.7
+474723487.9 20261224-195755-47b0 INFO [llm] [mem] est=524.1 actual=535.6 err=-2.2% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=455.9 weights_mb=1255.7
+474978700.3 20261224-200306-2246 INFO [llm] [mem] est=524.1 actual=534.5 err=-1.9% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=444.7 weights_mb=1255.7
+475330678.6 20261224-200857-c794 INFO [llm] [mem] est=524.1 actual=557.2 err=-5.9% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=465.1 weights_mb=1255.7
+475459699.0 20261224-201102-e5b2 INFO [llm] [mem] est=524.1 actual=554.6 err=-5.5% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=481.4 weights_mb=1255.7
+475468054.3 20261224-201102-e5b2 INFO [llm] [mem] est=169.0 actual=150.2 err=12.5% arch=qwen35 n_ctx=8192 n_ubatch=128 init_mb=115.6 weights_mb=1255.7
+475484717.3 20261224-201132-dc6f INFO [llm] [mem] est=524.1 actual=553.5 err=-5.3% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=483.0 weights_mb=1255.7
+475493626.2 20261224-201132-dc6f INFO [llm] [mem] est=169.0 actual=147.5 err=14.6% arch=qwen35 n_ctx=8192 n_ubatch=128 init_mb=115.6 weights_mb=1255.7
+475517665.2 20261224-201202-40c1 INFO [llm] [mem] est=188.1 actual=205.0 err=-8.3% arch=qwen35 n_ctx=8192 n_ubatch=128 init_mb=116.0 weights_mb=1255.7
+475536144.9 20261224-201223-ca76 INFO [llm] [mem] est=524.1 actual=554.6 err=-5.5% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=481.1 weights_mb=1255.7
+475580859.4 20261224-201223-ca76 INFO [llm] [mem] background unload freed_weights_mb=1255.7 checkpoint_mb=45.1 footprint_before_mb=833.9
+475581357.4 20261224-201223-ca76 INFO [llm] [mem] background unload settled footprint_mb=275.9
+475585750.2 20261224-201223-ca76 INFO [llm] [mem] est=505.0 actual=515.5 err=-2.0% arch=qwen35 n_ctx=36864 n_ubatch=128 init_mb=454.8 weights_mb=1255.7
+475585750.8 20261224-201223-ca76 INFO [llm] [llm.local] reload ms=1239 resident=false within_budget=true footprint_mb=741.3
