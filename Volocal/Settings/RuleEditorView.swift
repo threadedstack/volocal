@@ -8,6 +8,7 @@ struct RuleEditorView: View {
     @ObservedObject private var sheet = RuleSheetState.shared
     @State private var text: String
     @State private var enabled: Bool
+    @State private var topic: String
     @State private var saved = false
     @State private var sizeLine = ""
 
@@ -18,25 +19,38 @@ struct RuleEditorView: View {
         let saved = ruleID.flatMap { store.rule(id: $0) }
         _text = State(initialValue: saved?.text ?? "")
         _enabled = State(initialValue: saved?.enabled ?? true)
+        _topic = State(initialValue: saved?.topic ?? "")
     }
 
     var body: some View {
-        Form {
-            if let e = sheet.saveError {
-                Section { Text(e).foregroundStyle(.red).accessibilityIdentifier("rule.saveError") }
-            }
-            Section {
+        // A scroll view of a plain stack, not a lazy form: every field is built, so the text and the topic are both reachable (scrolling) and both
+        // registered for the harness whatever the height of the drawer's view.
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if let e = sheet.saveError {
+                    Text(e).foregroundStyle(.red).accessibilityIdentifier("rule.saveError")
+                }
                 Toggle("On", isOn: $enabled).harnessControl(id: "rule.enabled") { enabled.toggle() }
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Rule").font(.footnote).foregroundStyle(.secondary)
+                    TextEditor(text: $text).frame(minHeight: 160).scrollContentBackground(.hidden)
+                        .padding(6).background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+                        .harnessControl(id: "rule.text", text: $text)
+                    Text(sizeLine).font(.caption.monospacedDigit()).foregroundStyle(.secondary).accessibilityIdentifier("rule.size")
+                    if saved { Text("Saved").foregroundStyle(.secondary).accessibilityIdentifier("rule.saved") }
+                    Text("The model follows this in every reply. It is sent to the remote server when one is set up.").font(.footnote).foregroundStyle(.secondary)
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Topic").font(.footnote).foregroundStyle(.secondary)
+                    TextField("Topic (empty: every reply)", text: $topic).textFieldStyle(.roundedBorder).harnessControl(id: "rule.topic", text: $topic)
+                    Text("With a topic, the rule is added only to a message about it, when the memory search model is on.").font(.footnote).foregroundStyle(.secondary)
+                }
             }
-            Section {
-                TextEditor(text: $text).frame(minHeight: 160).harnessControl(id: "rule.text", text: $text)
-                Text(sizeLine).font(.caption.monospacedDigit()).foregroundStyle(.secondary).accessibilityIdentifier("rule.size")
-                if saved { Text("Saved").foregroundStyle(.secondary).accessibilityIdentifier("rule.saved") }
-            } header: { Text("Rule") }
-              footer: { Text("The model follows this in every reply. It is sent to the remote server when one is set up.") }
+            .padding(16)
         }
+        .background(Color(.systemGroupedBackground))
         .navigationTitle(ruleID == nil ? "New rule" : "Rule")
-        // Save and Delete sit in the bar: the form is a lazy list, and a control below the text editor would not exist in the drawer's short view.
+        // Save and Delete sit in the bar, so they are on screen in the drawer's short view without scrolling past the text editor.
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Save") { save() }.harnessControl(id: "rule.save") { save() }
@@ -50,14 +64,19 @@ struct RuleEditorView: View {
         .onAppear { sheet.saveError = nil }
         .onChange(of: text) { _, _ in saved = false }
         .onChange(of: enabled) { _, _ in saved = false }
-        .task(id: text) { await measure() }
+        .onChange(of: topic) { _, _ in saved = false }
+        .task(id: "\(text)\u{0}\(topic.isEmpty)") { await measure() }
     }
 
     private func measure() async {
         let probe = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !probe.isEmpty else { sizeLine = "0 tokens"; return }
-        if let f = await store.fit(text: text, savedID: ruleID) {
-            if !f.inPrompt { sizeLine = "\(f.tokens) tokens, not in use: it does not fit the window next to the persona, the mood instruction, the tools and the reply setting" }
+        let isTopic = !topic.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        if let f = await store.fit(text: text, savedID: ruleID, topic: isTopic) {
+            if isTopic {
+                sizeLine = f.fits ? "\(f.tokens) tokens with its frame, fits (\(f.free) cells free)"
+                                  : "\(f.tokens) tokens with its frame, would not fit: the history leaves \(f.free) cells free, so it is left out of a turn it matches"
+            } else if !f.inPrompt { sizeLine = "\(f.tokens) tokens, not in use: it does not fit the window next to the persona, the mood instruction, the tools and the reply setting" }
             else { sizeLine = f.fits ? "\(f.tokens) tokens, fits (\(f.free) cells free)" : "\(f.tokens) tokens, in use, but the history has no free cells left (\(f.free))" }
         } else {
             sizeLine = "\(store.tokens(of: text)) tokens"
@@ -66,8 +85,8 @@ struct RuleEditorView: View {
 
     private func save() {
         do {
-            if let id = ruleID { _ = try store.update(id: id, text: text, enabled: enabled); saved = true } else {
-                _ = try store.add(text: text, enabled: enabled)
+            if let id = ruleID { _ = try store.update(id: id, text: text, enabled: enabled, topic: .some(topic)); saved = true } else {
+                _ = try store.add(text: text, enabled: enabled, topic: topic)
                 sheet.route = nil
             }
             sheet.saveError = nil

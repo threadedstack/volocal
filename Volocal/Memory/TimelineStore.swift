@@ -174,6 +174,14 @@ actor TimelineStore {
         try step(s)
     }
 
+    /// Records the topic rules put in front of a user utterance in its `meta`, so a restored window renders the same prompt.
+    func setRules(seq: Int64, block: String) throws {
+        let s = try statement("UPDATE turns SET meta = json_set(COALESCE(meta, '{}'), '$.rules', ?) WHERE seq = ?")
+        bind(s, 1, block)
+        sqlite3_bind_int64(s, 2, seq)
+        try step(s)
+    }
+
     /// Records the token count of a row's text in its `meta` (JSON, so every other field stays as it is).
     func setTokens(seq: Int64, tokens: Int, tokenizer: String) throws {
         let s = try statement("UPDATE turns SET meta = json_set(COALESCE(meta, '{}'), '$.tokens', ?, '$.tokenizer', ?) WHERE seq = ?")

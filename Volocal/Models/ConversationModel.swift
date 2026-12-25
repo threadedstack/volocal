@@ -28,10 +28,15 @@ struct ConversationMessage: Identifiable {
     var tokenizer: String? = nil
 
     /// The text the prompt carries for this message (what `chatMessages` sends as content).
-    var promptText: String { role == .tool ? (toolResult?.text ?? text) : role == .user ? RecallBlock.prompt(recall: recall, text: rawText ?? text) : (rawText ?? text) }
+    var promptText: String { role == .tool ? (toolResult?.text ?? text) : role == .user ? RecallBlock.prompt(recall: recall, rules: rules, text: rawText ?? text) : (rawText ?? text) }
     /// Lines recalled from the saved conversation for this user message (context plan 4.10). The prompt shows them in
     /// front of `text`; the transcript does not.
     var recall: String? = nil
+    /// The topic rules injected for this user message (context plan 4.13): in front of the recall block and the words, as `recall` is.
+    var rules: String? = nil
+    /// The message carries an injected block (recall lines or topic rules): its prompt text is more than its words, so the count of the
+    /// words is not the count of the prompt text.
+    var carriesInjection: Bool { recall != nil || rules != nil }
 
     /// Carries a picture anywhere: on the turn itself or on a tool result (`look`).
     var hasImages: Bool { !images.isEmpty || !(toolResult?.images.isEmpty ?? true) }
@@ -85,16 +90,16 @@ extension Array where Element == ConversationMessage {
             let frames = frameCount > 0 ? [VisionImage](images.suffix(frameCount)) : [VisionImage](last.images.suffix(last.frameCount))
             let attached = [VisionImage](last.images.dropLast(last.frameCount)) + [VisionImage](images.dropLast(frameCount))
             var m = ConversationMessage(id: last.id, role: .user, text: last.text + " " + text, images: attached + frames,
-                                        timestamp: last.timestamp, seq: last.seq, recall: last.recall ?? row?.meta.recall)
+                                        timestamp: last.timestamp, seq: last.seq, recall: last.recall ?? row?.meta.recall, rules: last.rules ?? row?.meta.rules)
             m.frameCount = frames.count
             append(m)
         } else {
             var m = ConversationMessage(id: row?.id ?? UUID(), role: .user, text: text, images: images,
-                                        timestamp: row?.ts ?? Date(), seq: row?.seq, recall: row?.meta.recall)
+                                        timestamp: row?.ts ?? Date(), seq: row?.seq, recall: row?.meta.recall, rules: row?.meta.rules)
             m.frameCount = Swift.min(frameCount, images.count)
             // A saved picture restores as the collapsed-image text, which the stored count did not include.
-            // A recalled message restores without it: the stored count is of the words alone, the prompt text has the block in front.
-            if row?.meta.image != true, row?.meta.recall == nil { m.tokens = row?.meta.tokens; m.tokenizer = row?.meta.tokenizer }
+            // A message that carries an injected block restores without it: the stored count is of the words alone, the prompt text has the blocks in front.
+            if row?.meta.image != true, !m.carriesInjection { m.tokens = row?.meta.tokens; m.tokenizer = row?.meta.tokenizer }
             append(m)
         }
     }

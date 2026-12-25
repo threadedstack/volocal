@@ -192,6 +192,11 @@ final class VoicePipeline: ObservableObject {
     func startMemorySearch(model: EmbedderModel = .shared) {
         guard !idle.jobs.contains(where: { $0 is EmbeddingJob }) else { return }
         idle.register(EmbeddingJob(store: TimelineRecorder.shared.store, model: model))
+        // The topic phrases of the rules (context plan 4.13) are indexed in the same breaks: on save, at launch, after Erase memory, with a new embedder.
+        idle.register(TopicIndexJob(store: TimelineRecorder.shared.store, model: model, phrases: { [weak self] in self?.topicPhrasesSource() ?? [] }))
+        NotificationCenter.default.addObserver(forName: .topicPhrasesChanged, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.idle.poke() }
+        }
         model.onChange = { [weak self] in self?.idle.poke() }
         PowerMonitor.shared.onChange = { [weak self] in self?.idle.evaluate() }
         NotificationCenter.default.addObserver(forName: .searchModelWanted, object: nil, queue: .main) { [weak self] _ in
@@ -255,7 +260,13 @@ final class VoicePipeline: ObservableObject {
             guard let self else { return }
             self.timeline = recorder
             recorder.onErase = { [weak self] in self?.clearConversation() }
+            recorder.topicPhrases = self.topicPhrasesSource
+            RuleStore.shared.writeTopicTexts = { [weak recorder] phrases in
+                if let store = recorder?.store { _ = try? await store.syncTopicTexts(phrases) }
+            }
             await recorder.open()
+            // A topic rule whose row is missing at launch is indexed now (its vector follows in a break).
+            if recorder.isOpen { _ = try? await recorder.store.syncTopicTexts(self.topicPhrasesSource()) }
             let restored = await recorder.restoreWindow(tokens: self.llmManager.local.contextTokens)
             // A turn taken while the store was being read comes after the restored ones, and only once.
             let live = Set(self.conversationHistory.map(\.id))
@@ -439,10 +450,11 @@ final class VoicePipeline: ObservableObject {
         let i = conversationHistory.count - 1
         let text = conversationHistory[i].rawText ?? conversationHistory[i].text
         let n = counter.count(text)
-        // A message that carries a recalled block (a merge into one keeps it) is read with the block in front: the provider counts that once.
-        let recalled = conversationHistory[i].recall != nil
-        conversationHistory[i].tokens = recalled ? nil : n
-        conversationHistory[i].tokenizer = recalled ? nil : counter.tokenizer
+        // A message that carries an injected block (a merged one) is counted once, as its full prompt text: no words-only count.
+        if !conversationHistory[i].carriesInjection {
+            conversationHistory[i].tokens = n
+            conversationHistory[i].tokenizer = counter.tokenizer
+        }
         if let seq { timeline?.recordTokens(seq: seq, tokens: rowText == text ? n : counter.count(rowText), tokenizer: counter.tokenizer) }
     }
 
@@ -525,6 +537,27 @@ final class VoicePipeline: ObservableObject {
             conversationHistory.append(ConversationMessage(id: row?.id ?? UUID(), role: role, text: text, timestamp: row?.ts ?? Date(), seq: row?.seq))
             countTokens(rowText: text, seq: row?.seq)
         }
+    }
+
+    /// Harness `fill_window`: appends plain exchanges (saved like live turns, no model, no speech) until no message the prompt window keeps carries
+    /// a topic-rules block, so the carrier is before the window start. The bound is the window arithmetic: the window cannot hold more than
+    /// `H` exchanges (a message is at least one token), so one more than that ends it.
+    func debugFillWindow(filler: String) async -> [String: Any] {
+        let report = await llmManager.budgetReport()
+        let bound = report.budget.historyRoom + 1
+        var added = 0
+        while added < bound, !(await topicBlocksInWindow()).isEmpty {
+            for role in [ConversationMessage.Role.user, .assistant] {
+                let text = "\(filler) \(added)"
+                let row = role == .user ? timeline?.recordUser(text) : timeline?.recordAssistant(text, raw: nil, meta: TurnMeta())
+                conversationHistory.append(ConversationMessage(id: row?.id ?? UUID(), role: role, text: text, timestamp: row?.ts ?? Date(), seq: row?.seq))
+                countTokens(rowText: text, seq: row?.seq)
+            }
+            added += 1
+        }
+        let start = await llmManager.windowStart(conversation: conversationHistory.chatMessages, room: report.budget.historyRoom).start
+        return ["added": added, "bound": bound, "historyRoom": report.budget.historyRoom,
+                "start": start, "messages": conversationHistory.count, "carriedInWindow": await topicBlocksInWindow().count]
     }
 
     /// Harness hook: run a full turn from injected text, bypassing STT.
@@ -993,6 +1026,25 @@ final class VoicePipeline: ObservableObject {
     var recallEmbedder: QueryEmbedding? = MemoryEmbedder.shared
     /// The Memory tab's switch.
     var recallEnabled: () -> Bool = { SettingsStore.shared.memory.autoRecall }
+    /// Every saved topic phrase, on or off, for the search table's rows (context plan 4.13); a test sets its own.
+    var topicPhrasesSource: () -> [TopicPhrase] = { RuleStore.shared.topicPhrases }
+    /// The topic rules that are on (context plan 4.13); a test sets its own.
+    var topicRulesSource: () -> [TopicRule] = { RuleStore.shared.topicRules }
+    /// The topic rules this turn gates: those that are on and whose text is not in a message the prompt window keeps (`HistoryWindow.start`, as
+    /// the free cells are measured). A topic rule is injected once per window; a message the window dropped no longer holds its rule, so it
+    /// is injected again.
+    func topicRulesForTurn() async -> [TopicRule] {
+        let all = topicRulesSource()
+        guard !all.isEmpty else { return [] }
+        let carried = await topicBlocksInWindow()
+        return all.filter { r in !carried.contains { $0.contains(r.text) } }
+    }
+    /// The topic-rules blocks of the messages the prompt window keeps.
+    func topicBlocksInWindow() async -> [String] {
+        let room = await llmManager.budgetReport().budget.historyRoom
+        let start = await llmManager.windowStart(conversation: conversationHistory.chatMessages, room: room).start
+        return conversationHistory.dropFirst(start).compactMap(\.rules)
+    }
     /// What the last user turn's recall did.
     private(set) var lastRecall: RecallReport?
 
@@ -1011,13 +1063,16 @@ final class VoicePipeline: ObservableObject {
     /// Runs recall for `query` (context plan 4.10): the gap rule and the term-kind rule over the saved turns outside what the prompt already
     /// shows, then the block within the ceiling of free cells and wait. `newest` is the saved row of the utterance, when the query is one.
     /// `survey`: also lists that many best rows by corrected score (the probe). Without the search model loaded nothing is searched.
-    func recallReport(for query: String, newest: TimelineTurn? = nil, survey: Int = 0) async -> RecallReport {
+    /// The topic rules (context plan 4.13) ride in the same search: `topics` are the rules to gate with the utterance (on, and not already in the
+    /// window), `memory: false` leaves out the recalled memory (its switch is off). The rules take the ceiling first, whole and in list order;
+    /// the recall block gets what is left.
+    func recallReport(for query: String, newest: TimelineTurn? = nil, survey: Int = 0, memory: Bool = true, topics: [TopicRule] = []) async -> RecallReport {
         var report = RecallReport(query: query, seq: newest?.seq)
         RecallStatus.shared.autoWait = recallMeasurements().delays.median
         guard let timeline, timeline.isOpen else { report.skipped = "no timeline"; return report }
         let t0 = CACurrentMediaTime()
         let out = await TimelineSearch(store: timeline.store, embedder: recallEmbedder)
-            .recall(query, calibration: recallCalibration, excluding: searchExclusions, newest: newest, survey: survey)
+            .recall(query, calibration: recallCalibration, excluding: searchExclusions, newest: newest, survey: survey, memory: memory, topics: topics.map(\.id))
         report.searchMs = (CACurrentMediaTime() - t0) * 1000
         report.skipped = out.skipped
         report.rowsSearched = out.rowsSearched
@@ -1027,7 +1082,10 @@ final class VoicePipeline: ObservableObject {
         report.passed = out.hits.count
         if Task.isCancelled { report.skipped = "cancelled"; return report }
         report.top = out.top.map { ["seq": $0.seq, "cosine": $0.cosine, "hub": $0.hub, "corrected": $0.corrected] }
-        if !out.hits.isEmpty {
+        let matched = topics.filter { out.topicRefs.contains($0.id) }
+        report.topicMatched = matched.map(\.id)
+        report.topicGap = out.topicDecision.gap
+        if !out.hits.isEmpty || !matched.isEmpty {
             var conversation = conversationHistory.chatMessages
             if newest == nil { conversation.append(ChatMessage(role: .user, content: query)) }
             let m = recallMeasurements()
@@ -1039,8 +1097,15 @@ final class VoicePipeline: ObservableObject {
             let hits = out.hits, ceiling = report.ceiling
             // Thousands of hits are counted off the main actor.
             if Task.isCancelled { report.skipped = "cancelled"; return report }
-            RecallPipelineCounters.blocksBuilt += 1
-            report.block = await Task.detached { RecallBlock.build(hits: hits, ceiling: ceiling) { tokenizer?.tokenCountNow($0) ?? RecallBlock.estimatedTokens($0) } }.value
+            let ruleTexts = matched.map(\.text)
+            if !hits.isEmpty { RecallPipelineCounters.blocksBuilt += 1 }
+            let (rules, block): (RulesBlock.TopicBuilt?, RecallBlock.Built?) = await Task.detached {
+                let count: (String) -> Int = { tokenizer?.tokenCountNow($0) ?? RecallBlock.estimatedTokens($0) }
+                let rules = RulesBlock.buildTopic(ruleTexts, ceiling: ceiling, count: count)
+                return (rules, hits.isEmpty ? nil : RecallBlock.build(hits: hits, ceiling: ceiling - (rules?.tokens ?? 0), count: count))
+            }.value
+            report.rules = rules
+            report.block = block
         }
         report.totalMs = (CACurrentMediaTime() - t0) * 1000
         return report
@@ -1050,9 +1115,9 @@ final class VoicePipeline: ObservableObject {
     /// bound the user set: "Longest wait for memory" (4.7), or the model's median first-word delay while none is set. When it passes before
     /// the recall has finished, the turn goes on without recall (the search is cancelled and its result dropped) and nothing is waited for.
     /// With no wait set and none measured yet, no bound applies. The block's own `⌊v × w⌋` ceiling inside it is unchanged.
-    private func recallWithinWait(for query: String, newest: TimelineTurn?) async -> RecallReport? {
+    private func recallWithinWait(for query: String, newest: TimelineTurn?, memory: Bool, topics: [TopicRule]) async -> RecallReport? {
         guard let wait = RecallCeiling.wait(user: recallWaitSetting(), median: recallMeasurements().delays.median) else {
-            return await recallReport(for: query, newest: newest)   // no bound: the calling task's own cancellation reaches it
+            return await recallReport(for: query, newest: newest, memory: memory, topics: topics)   // no bound: the calling task's own cancellation reaches it
         }
         final class Race: @unchecked Sendable {
             var done = false
@@ -1072,7 +1137,7 @@ final class VoicePipeline: ObservableObject {
             await withCheckedContinuation { (cont: CheckedContinuation<RecallReport?, Never>) in
                 race.cont = cont
                 race.work = Task { @MainActor in
-                    let report = await self.recallReport(for: query, newest: newest)
+                    let report = await self.recallReport(for: query, newest: newest, memory: memory, topics: topics)
                     race.finish(Task.isCancelled ? nil : report)
                 }
                 race.timer = Task { @MainActor in
@@ -1090,9 +1155,14 @@ final class VoicePipeline: ObservableObject {
     /// them on the row of the utterance they were searched for. A message that already carries a block keeps it.
     private func recall(for row: TimelineTurn?) async {
         guard let message = conversationHistory.last, message.role == .user else { return }
-        guard recallEnabled() else { lastRecall = RecallReport(skipped: "off", query: message.text, seq: row?.seq); return }
-        guard message.recall == nil else { lastRecall = RecallReport(skipped: "kept", query: message.text, seq: row?.seq); return }
-        guard let report = await recallWithinWait(for: message.text, newest: row) else {
+        let memoryOn = recallEnabled()
+        let topics = await topicRulesForTurn()
+        guard memoryOn || !topics.isEmpty else { lastRecall = RecallReport(skipped: "off", query: message.text, seq: row?.seq); return }
+        // A message that already carries a block keeps it (the first block wins): its recalled lines and its topic rules are decided apart.
+        let memory = memoryOn && message.recall == nil
+        let rules = message.rules == nil ? topics : []
+        guard memory || !rules.isEmpty else { lastRecall = RecallReport(skipped: "kept", query: message.text, seq: row?.seq); return }
+        guard let report = await recallWithinWait(for: message.text, newest: row, memory: memory, topics: rules) else {
             lastRecall = RecallReport(skipped: "wait passed", query: message.text, seq: row?.seq)
             logger.info("[recall] skipped: the longest wait for memory passed before the search finished")
             return
@@ -1101,6 +1171,13 @@ final class VoicePipeline: ObservableObject {
         guard !Task.isCancelled, let i = conversationHistory.indices.last, conversationHistory[i].id == message.id,
               conversationHistory[i].text == message.text else { return }
         lastRecall = report
+        if let r = report.rules {
+            conversationHistory[i].rules = r.text
+            // Its prompt text is more than its words now: counted once, as the whole, when the prompt is measured.
+            conversationHistory[i].tokens = nil; conversationHistory[i].tokenizer = nil
+            if let row { timeline?.attachRules(r.text, to: row) }
+            logger.info("[recall] topic rules=\(r.rules.count) tokens=\(r.tokens)")
+        }
         guard let block = report.block else { return }
         conversationHistory[i].recall = block.text
         // The count made when the message was accepted is of the words alone: what the model reads now has the block in front, and the provider

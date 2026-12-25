@@ -27,12 +27,12 @@ enum RecallBlock {
     static func estimatedTokens(_ text: String) -> Int { text.utf8.count }
 
     /// True for a user message's prompt text that starts with a recall block.
-    static func carriesBlock(_ content: String) -> Bool { content.hasPrefix(header + "\n") }
+    /// A topic-rules block in front (R01b) counts: the message carries an injected block either way.
+    static func carriesBlock(_ content: String) -> Bool { content.hasPrefix(header + "\n") || RulesBlock.carriesTopicBlock(content) }
 
-    /// What the model reads for a user message: the block, when there is one, then the user's words.
-    static func prompt(recall: String?, text: String) -> String {
-        guard let recall, !recall.isEmpty else { return text }
-        return recall + "\n" + text
+    /// What the model reads for a user message: the topic rules and the recall block, when there are any, then the user's words.
+    static func prompt(recall: String?, rules: String? = nil, text: String) -> String {
+        RulesBlock.carrier(rules: rules, recall: recall, text: text)
     }
 
     static func line(_ turn: TimelineTurn, timeZone: TimeZone = .current) -> String {
@@ -126,12 +126,19 @@ struct RecallReport: Sendable {
     var top: [[String: Any]] = []
     var passed = 0
     var block: RecallBlock.Built?
+    /// The topic rules of the turn (context plan 4.13): the rule ids that passed the gate, in list order, the gap over the phrases (nil where
+    /// it does not exist), and the block of those that fit (they take the ceiling before the recall block).
+    var topicMatched: [String] = []
+    var topicGap: Double?
+    var rules: RulesBlock.TopicBuilt?
 
     var json: [String: Any] {
         var d: [String: Any] = ["query": query, "searchMs": searchMs, "totalMs": totalMs, "rowsSearched": rowsSearched, "passed": passed, "cut": cut,
                                 "ceiling": ceiling, "freeCells": freeCells, "gapRows": gapRows, "termRows": termRows, "spread": spread, "embedder": RecallCalibration.shipped?.embedder.id ?? "",
+                                "topicMatched": topicMatched, "rulesUsed": rules?.rules.count ?? 0, "rulesTokens": rules?.tokens ?? 0, "rulesBlock": rules?.text ?? "",
                                 "used": block?.rows.count ?? 0, "tokens": block?.tokens ?? 0, "rows": block?.rows ?? [], "block": block?.text ?? "", "top": top]
         if let gap { d["gap"] = gap }
+        if let topicGap { d["topicGap"] = topicGap }
         if let undefined { d["undefined"] = undefined }
         if let readSpeed { d["readSpeed"] = readSpeed }
         if let waitSeconds { d["waitSeconds"] = waitSeconds }

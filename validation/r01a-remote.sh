@@ -45,7 +45,7 @@ restore() {
   python3 -I - "$EV/remote-00-orig-rules.json" <<'PY' | while IFS= read -r line; do scripts/device.sh cmd rules_state "$line" >> "$EV/remote-exit-rules.json" 2>&1; done
 import json,sys
 d=json.load(open(sys.argv[1])); r=d.get("result",d)
-for x in r["rules"]: print(json.dumps({"op":"add","id":x["id"],"text":x["text"],"enabled":x["enabled"]}))
+for x in r["rules"]: print(json.dumps({"op":"add","id":x["id"],"text":x["text"],"enabled":x["enabled"],"topic":x.get("topic")}))
 PY
   scripts/device.sh cmd set_llm_mode "{\"mode\":\"$ORIGMODE\"}" > "$EV/remote-exit-mode.json" 2>&1
   scripts/device.sh cmd set_remote "{\"baseURL\":\"$ORIGURL\",\"modelName\":\"$ORIGMODEL\"}" > "$EV/remote-exit-remote.json" 2>&1
