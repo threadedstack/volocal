@@ -192,7 +192,7 @@ final class VoicePipeline: ObservableObject {
         guard !idle.jobs.contains(where: { $0 is EmbeddingJob }) else { return }
         idle.register(EmbeddingJob(store: TimelineRecorder.shared.store, model: model))
         // The topic phrases of the rules (context plan 4.13) are indexed in the same breaks: on save, at launch, after Erase memory, with a new embedder.
-        idle.register(TopicIndexJob(store: TimelineRecorder.shared.store, model: model, phrases: { RuleStore.shared.topicPhrases }))
+        idle.register(TopicIndexJob(store: TimelineRecorder.shared.store, model: model, phrases: { [weak self] in self?.topicPhrasesSource() ?? [] }))
         NotificationCenter.default.addObserver(forName: .topicPhrasesChanged, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.idle.poke() }
         }
@@ -241,10 +241,10 @@ final class VoicePipeline: ObservableObject {
             guard let self else { return }
             self.timeline = recorder
             recorder.onErase = { [weak self] in self?.clearConversation() }
-            recorder.topicPhrases = { RuleStore.shared.topicPhrases }
+            recorder.topicPhrases = self.topicPhrasesSource
             await recorder.open()
             // A topic rule whose row is missing at launch is indexed now (its vector follows in a break).
-            if recorder.isOpen { _ = try? await recorder.store.syncTopicTexts(RuleStore.shared.topicPhrases) }
+            if recorder.isOpen { _ = try? await recorder.store.syncTopicTexts(self.topicPhrasesSource()) }
             let restored = await recorder.restoreWindow(limit: self.maxHistoryEntries)
             // A turn taken while the store was being read comes after the restored ones, and only once.
             let live = Set(self.conversationHistory.map(\.id))
@@ -958,6 +958,8 @@ final class VoicePipeline: ObservableObject {
     var recallEmbedder: QueryEmbedding? = MemoryEmbedder.shared
     /// The Memory tab's switch.
     var recallEnabled: () -> Bool = { SettingsStore.shared.memory.autoRecall }
+    /// Every saved topic phrase, on or off, for the search table's rows (context plan 4.13); a test sets its own.
+    var topicPhrasesSource: () -> [TopicPhrase] = { RuleStore.shared.topicPhrases }
     /// The topic rules that are on (context plan 4.13); a test sets its own.
     var topicRulesSource: () -> [TopicRule] = { RuleStore.shared.topicRules }
     /// The topic rules this turn gates: those that are on and whose text is not in a message of the window. A topic rule is injected once per

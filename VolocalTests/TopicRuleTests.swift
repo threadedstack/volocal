@@ -54,6 +54,7 @@ final class TopicRuleTests: XCTestCase {
         p.recallEmbedder = embedder
         p.recallEnabled = { memory }
         p.topicRulesSource = { rules.map(\.0) }
+        p.topicPhrasesSource = { rules.map(\.1) }
         await p.attachTimeline(r)
         let mock = ScriptedBackend(script: ["tok:Okay."])
         p.llmManager.backendOverride = mock
@@ -156,9 +157,9 @@ final class TopicRuleTests: XCTestCase {
 
     func testThePhraseGateIsTheSameUnionGate() async throws {
         let r = await recorder()
-        // 40 phrases: three say what the query says (cosine .9), the rest are far from it.
+        // 333 phrases: three say what the query says (cosine .9), the rest are far from it.
         var phrases: [TopicPhrase] = [], vectors: [String: [Float]] = [:]
-        let cos: [Float] = [0.90, 0.89, 0.88] + (0..<7).map { 0.20 + Float($0) * 0.002 } + (0..<30).map { Float($0 % 17) * 0.005 }
+        let cos: [Float] = [0.90, 0.89, 0.88] + (0..<30).map { 0.20 + Float($0) * 0.002 } + (0..<300).map { Float($0 % 17) * 0.005 }
         for (i, c) in cos.enumerated() {
             let p = TopicPhrase(id: UUID().uuidString, phrase: "phrase number \(i)")
             phrases.append(p); vectors[p.phrase] = at(c, axis: 1 + i % 60)
@@ -260,6 +261,7 @@ final class TopicRuleTests: XCTestCase {
         let p = VoicePipeline()
         p.recallEmbedder = embedder
         p.recallEnabled = { true }
+        p.topicPhrasesSource = { [phrase] }
         await p.attachTimeline(r)
         p.llmManager.local.contextParams.nCtx = 8_192
         var m = ReadMeasurements()
