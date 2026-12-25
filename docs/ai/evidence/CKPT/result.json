@@ -1,24 +1,26 @@
 {
- "elapsedS": 88,
- "heldMB": 356.8,
- "freedMB": 649.4,
+ "elapsedS": 84,
+ "heldMB": 177.8,
+ "freedMB": 463.2,
  "driftMB": 0,
  "shedA": [],
  "shedB": [
   "projector"
  ],
- "excessB": 354.5,
+ "excessB": 170.4,
  "turnA": {
   "mode": "checkpoint",
-  "reused": 619,
-  "promptTokens": 687,
-  "prefillMs": 328.8
+  "reused": 609,
+  "promptTokens": 671,
+  "prefillMs": 341.4
  },
  "turnB": {
-  "mode": "checkpoint",
-  "reused": 663,
-  "promptTokens": 727,
-  "prefillMs": 326.8
+  "mode": "full",
+  "reused": 0,
+  "promptTokens": 712,
+  "prefillMs": 2870
  },
- "failures": []
+ "failures": [
+  "(b) the next turn was not in checkpoint mode: {'mode': 'full', 'reused': 0, 'promptTokens': 712}"
+ ]
 }

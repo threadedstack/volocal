@@ -98,14 +98,15 @@ enum SettledExtra {
 
 
 /// Bytes a shed freed that the system has not handed back yet: the allocator and Metal return memory a while after a free, so the footprint
-/// still counts it. How much has come back is how far the footprint has fallen below its value when the shed was decided. When the footprint is
-/// at or above that value nothing is coming back (the memory was used again, or the shed freed nothing the footprint counted), so nothing is pending.
+/// still counts it. How much has come back is how far the footprint has fallen below its value when the shed was decided; at that very value
+/// nothing has come back yet and all of it is pending (a second warning right behind the first sees exactly this). Above that value the memory was
+/// used again, so nothing is pending.
 struct PendingReturn: Equatable {
     let footprintAtShed: UInt64
     let bytes: UInt64
 
     func pending(footprintNow: UInt64) -> UInt64 {
-        guard footprintNow < footprintAtShed else { return 0 }
+        guard footprintNow <= footprintAtShed else { return 0 }
         let returned = footprintAtShed - footprintNow
         return bytes > returned ? bytes - returned : 0
     }

@@ -152,11 +152,12 @@ final class WarningSheddingTests: XCTestCase {
 final class WarningAccountingTests: XCTestCase {
     private let mb: UInt64 = 1_048_576
 
-    func testPendingReturnShrinksAsTheFootprintFallsAndClearsAtOrAboveTheShed() {
+    func testPendingReturnShrinksAsTheFootprintFallsAndClearsAboveTheShed() {
         let p = PendingReturn(footprintAtShed: 2000 * mb, bytes: 700 * mb)
         XCTAssertEqual(p.pending(footprintNow: 2000 * mb - 200 * mb), 500 * mb)
         XCTAssertEqual(p.pending(footprintNow: 1300 * mb), 0)
-        XCTAssertEqual(p.pending(footprintNow: 2000 * mb), 0)       // at its value at the shed: nothing is coming back
+        XCTAssertEqual(p.pending(footprintNow: 2000 * mb), 700 * mb)   // at its value at the shed: nothing has come back yet, all of it is pending
+        XCTAssertEqual(p.pending(footprintNow: 2000 * mb + 1), 0)       // above it: the memory was used again
         XCTAssertEqual(p.pending(footprintNow: 2300 * mb), 0)       // above it: used again
     }
 
