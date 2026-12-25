@@ -74,11 +74,6 @@ final class VoicePipeline: ObservableObject {
     #endif
     private var cancellables = Set<AnyCancellable>()
 
-    /// Maximum conversation entries kept for the UI/session (system prompt excluded). The prompt itself is
-    /// bounded by the provider's `HistoryWindow` (A07, last 6 turns / ~600 tokens, hysteresis), so this cap is
-    /// only a memory guard and is large enough not to move the prompt's token prefix every turn.
-    private let maxHistoryEntries = 80
-
     // A02b barge-in gate state.
     /// Accepted barge-ins; of which `selfInterrupts` happened while the harness said no user is speaking.
     private(set) var bargeIns = 0
@@ -237,11 +232,10 @@ final class VoicePipeline: ObservableObject {
             self.timeline = recorder
             recorder.onErase = { [weak self] in self?.clearConversation() }
             await recorder.open()
-            let restored = await recorder.restoreWindow(limit: self.maxHistoryEntries)
+            let restored = await recorder.restoreWindow(tokens: self.llmManager.local.contextTokens)
             // A turn taken while the store was being read comes after the restored ones, and only once.
             let live = Set(self.conversationHistory.map(\.id))
             self.conversationHistory = restored.filter { !live.contains($0.id) } + self.conversationHistory
-            self.trimHistory()
         }
         attaching = task
         await task.value
@@ -400,6 +394,7 @@ final class VoicePipeline: ObservableObject {
         llmManager.local.cancelWarm()
         continuousFrames.reset()
         llmManager.local.resetConversationState()
+        llmManager.remoteCut.reset()
         reasoningSignals = 0; restartCount = 0; continueCount = 0; routeLog = []
         utteranceContext = nil
         currentTranscript = ""
@@ -1176,7 +1171,7 @@ final class VoicePipeline: ObservableObject {
                 conversationHistory.append(assistantMessage)
                 countTokens(rowText: raw ?? currentResponse, seq: row?.seq)
                 countFromUsage(replySeq: row?.seq)
-                trimHistory()
+                dropOutsideWindow()
             }
             // Clear so the partial response bubble disappears
             // (the response is now in conversationHistory)
@@ -1484,9 +1479,14 @@ final class VoicePipeline: ObservableObject {
         }
     }
 
-    /// Trim conversation history to prevent context overflow.
-    /// Keeps the most recent exchanges within maxHistoryEntries.
-    private func trimHistory() {
-        conversationHistory.trimEntries(limit: maxHistoryEntries)
+    /// A message leaves RAM when the window that was just used no longer holds it (context plan 4.1): everything in front of the
+    /// message the newest prompt began at, by the providers that answered the last pass. It stays in the saved timeline.
+    private func dropOutsideWindow() {
+        let starts = [llmManager.local.retainedID, llmManager.remoteIfBuilt == nil ? nil : llmManager.remoteCut.retainedID].compactMap { $0 }
+        guard !starts.isEmpty else { return }
+        // The earliest start of the paths that ran: a fallback to the other path must still find its window.
+        let first = starts.compactMap { id in conversationHistory.firstIndex { $0.id == id } }.min()
+        guard let first, first > 0 else { return }
+        conversationHistory.removeFirst(first)
     }
 }

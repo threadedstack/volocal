@@ -205,6 +205,9 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
     /// call, but the prompt still holds the tools): sent when a request offers none.
     var promptTools: [ToolSpec] = []
 
+    /// Cuts the conversation of a request to the remote window (`LLMManager.cutForRemote`); nil sends it whole.
+    var cutHistory: (([ChatMessage]) async -> [ChatMessage])?
+
     // MARK: The call opener's token (llama.cpp)
 
     /// A llama.cpp server's own endpoints (`/props`, `/tokenize`) sit beside `/v1`, not under it.
@@ -293,6 +296,7 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
             // on-device template does (`ToolSpec.forLocal`, `openAIFunction`).
             let toolValues = promptTools.map(\.forLocal).map(\.openAIFunction)   // once per request
             let wired = wireMessages(messages, tools: promptTools)
+            let cut = cutHistory
             let carriedRecall = messages.last(where: { $0.role == .user }).map { RecallBlock.carriesBlock($0.content) } ?? false
             let measurementKey = Self.measurementKey(cfg)
             let thinkingOffNow = thinkingOff()
@@ -310,7 +314,8 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                 let callsAllowed = !tools.isEmpty
                 var openerToken: Int?
                 if !callsAllowed, !toolValues.isEmpty, cfg.serverType == .llamaCpp { openerToken = await self?.openerToken(cfg, timeout: timeout) }
-                let body = Self.requestBody(messages: wired, params: params, config: cfg, thinkingOff: thinkingOffNow, tools: toolValues,
+                let sent = await cut?(wired) ?? wired
+                let body = Self.requestBody(messages: sent, params: params, config: cfg, thinkingOff: thinkingOffNow, tools: toolValues,
                                             callsAllowed: callsAllowed, openerToken: openerToken)
                 guard let data = Self.encode(body, tools: toolValues) else {
                     await MainActor.run {

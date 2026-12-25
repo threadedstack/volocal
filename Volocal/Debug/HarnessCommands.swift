@@ -166,7 +166,6 @@ enum HarnessCommands {
                 } ?? NSNull(),
                 "activeRoute": pipeline.activeRoute,
                 "prefix": prefix,
-                "historyWindow": ["maxTurns": llm.historyWindow.maxTurns, "maxTokens": llm.historyWindow.maxTokens, "slackTurns": llm.historyWindow.slackTurns],
                 "swapCount": llm.swapCount, "liveContexts": LlamaContext.liveContexts, "peakLiveContexts": LlamaContext.peakLiveContexts,
                 "lastLoadMs": llm.lastLoadMs, "lastLoadFootprintMB": llm.lastLoadFootprintMB,
                 "isModelLoaded": llm.isModelLoaded,

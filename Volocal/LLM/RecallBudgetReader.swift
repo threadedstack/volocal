@@ -16,7 +16,7 @@ extension LLMManager {
             if let ctx { return await ctx.tokenCount(text) }
             return ContextBudget.estimate(text, charsPerToken: nil)
         })
-        let start = HistoryWindow.start(roles: conversation.map(\.role), tokens: counts, config: local.historyWindow, startHint: 0,
+        let start = HistoryWindow.start(roles: conversation.map(\.role), tokens: counts, room: budget.historyRoom, startHint: 0,
                                         protectFrom: ImageHistory.newestImageIndex(conversation))
         budget.history = counts[start...].reduce(0, +)
         budget.incoming = counts.last ?? 0

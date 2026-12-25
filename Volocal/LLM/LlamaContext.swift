@@ -622,6 +622,11 @@ actor LlamaContext {
         Self.tokenize(vocab, text, addSpecial: false).count
     }
 
+    /// Tokens the prompt `text` really takes in the context: tokenised exactly as `completionInit` reads it (BOS where the template adds one).
+    func promptTokenCount(_ text: String, addSpecial: Bool) -> Int {
+        Self.tokenize(vocab, text, addSpecial: addSpecial).count
+    }
+
     private static func tokenize(_ vocab: OpaquePointer, _ text: String, addSpecial: Bool) -> [llama_token] {
         let utf8 = text.utf8CString
         let len = Int32(utf8.count - 1)
@@ -639,12 +644,10 @@ actor LlamaContext {
         return Array(tokens.prefix(max(0, Int(actual))))
     }
 
-    static let fitSlackTokens = 8
-
-    /// Fits a ChatML-style prompt into `n_ctx - maxTokens` (see `PromptFitter`), using the loaded tokenizer.
-    func fitPrompt(_ input: PromptFitter.Input, maxTokens: Int) -> PromptFitter.Output {
-        // Slack: the fitter counts parts without BOS/boundary merges, completionInit tokenizes the whole text.
-        let budget = max(8, contextSize - maxTokens - Self.fitSlackTokens)
+    /// Fits a ChatML-style prompt into `n_ctx - reserve` (see `PromptFitter`), using the loaded tokenizer. `reserve` is what the
+    /// turn keeps free: the reply, the thinking allowance, the continuation prefix and the measured tool block.
+    func fitPrompt(_ input: PromptFitter.Input, reserve: Int) -> PromptFitter.Output {
+        let budget = max(8, contextSize - reserve)
         return PromptFitter.fit(input, budget: budget) { [vocab] in Self.tokenize(vocab, $0, addSpecial: false).count }
     }
 

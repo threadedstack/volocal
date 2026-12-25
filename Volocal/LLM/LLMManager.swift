@@ -13,12 +13,15 @@ final class LLMManager: ObservableObject {
     var backendOverride: LLMBackend?
     /// The OpenAI-compatible remote backend (R01). Built on first use, so `.localOnly` never constructs it.
     private(set) var remoteIfBuilt: RemoteOpenAIProvider?
+    /// Where the remote request's window began and what the last request measured (`cutForRemote`).
+    let remoteCut = RemoteHistoryCut()
     var remote: RemoteOpenAIProvider {
         if let r = remoteIfBuilt { return r }
         let r = RemoteOpenAIProvider(
             config: { SettingsStore.shared.llm.remote },
             systemPrompt: { [unowned self] in self.systemPrompt },
             thinkingOff: { [unowned self] in self.local.thinking == .off })
+        r.cutHistory = { [unowned self] in await self.cutForRemote($0) }
         remoteIfBuilt = r
         return r
     }
@@ -170,6 +173,8 @@ final class LLMManager: ObservableObject {
     /// `tools` are the tools this pass may call; `renderTools` are the definitions the on-device prompt always carries.
     func streamResponse(messages: [ChatMessage], tools: [ToolSpec] = [], renderTools: [ToolSpec] = []) -> AsyncThrowingStream<LLMEvent, Error> {
         local.promptTools = renderTools
+        // Each pass starts with no window recorded: the providers that run it set theirs (`retainedID`).
+        local.clearRetained(); remoteCut.retainedID = nil
         if SettingsStore.shared.llm.mode != .localOnly { remote.promptTools = renderTools }
         if backendOverride == nil, SettingsStore.shared.llm.mode == .localOnly { RouteStatus.shared.set(.ok) }
         return backend.streamResponse(messages: messages, params: local.sampling, tools: tools)
