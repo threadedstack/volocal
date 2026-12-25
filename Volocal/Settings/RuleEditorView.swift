@@ -50,7 +50,7 @@ struct RuleEditorView: View {
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle(ruleID == nil ? "New rule" : "Rule")
-        // Save and Delete sit in the bar: the form is a lazy list, and a control below the text editor would not exist in the drawer's short view.
+        // Save and Delete sit in the bar, so they are on screen in the drawer's short view without scrolling past the text editor.
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Save") { save() }.harnessControl(id: "rule.save") { save() }
