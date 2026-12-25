@@ -771,8 +771,9 @@ Shared contract on main: `Volocal/Tools/ToolTypes.swift` (`ToolValue`, `ToolFiel
 - The design, the files, the tests, the on-device validation and the acceptance of each of these items are in
   `docs/ai/context-plan.md` (rev 7), section 5. No hard-coded limits: the history window, the recall size and the
   compaction step come from the loaded context, the user's settings and measured quantities. T01 and T02 are done.
-  Dependencies: C03 (budget), C01 (mechanism proof), T03 and T04 are built in parallel; T03 integrates after C03 (its
-  bound is the free cells) and T04 after C03 and T03 (search without limits); C02 needs C01 and C03; C04 needs C02 and C03; T05 needs C04.
+  Dependencies: C03, C01, T03 and T04 are built in parallel; C03 part 1 (budget) merges first, C03 part 2 (the window)
+  merges together with C02; T03 integrates after C03 part 1 and T04 after C03 part 1 and T03 (search without limits);
+  C02 needs C01 and C03; C04 needs C02 and C03; T05 needs C04.
 - **T01 Timeline store and the saved conversation:** `Volocal/Memory/` (SQLite + FTS5 store, recorder), every turn
   saved by id, the conversation restored at launch, Reset chat as a marker row, Erase memory in the new Memory tab,
   privacy policy. Checks: `VolocalTests/TimelineStoreTests.swift` (sim), `validation/t01.sh` (iPhone).
