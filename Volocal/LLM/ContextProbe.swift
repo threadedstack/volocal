@@ -23,8 +23,6 @@ final class ProbeStop: @unchecked Sendable {
 
 enum ProbeError: LocalizedError {
     case modelLoad, contextCreate, tokenize, decode(Int32)
-    /// A failed `llama_decode`, with what was asked and what the phone had: the return code, the sequence, the positions, the cells, the memory.
-    case decodeAt(rc: Int32, detail: String)
 
     var errorDescription: String? {
         switch self {
@@ -32,7 +30,6 @@ enum ProbeError: LocalizedError {
         case .contextCreate: return "probe: context creation failed"
         case .tokenize: return "probe: tokenize failed"
         case .decode(let rc): return "probe: decode failed rc=\(rc)"
-        case .decodeAt(let rc, let d): return "probe: decode failed rc=\(rc): \(d)"
         }
     }
 }
@@ -244,9 +241,7 @@ final class ProbeContext {
             let c0 = DispatchTime.now().uptimeNanoseconds
             let rc = llama_decode(ctx, batch)
             llama_synchronize(ctx)   // decode returns before the GPU is done: a chunk is timed to its end
-            guard rc == 0 else {
-                throw ProbeError.decodeAt(rc: rc, detail: "read seq \(seq) positions \(pos + i)..<\(pos + end) of \(tokens.count) tokens, sequence position max \(seqPosMax(seq)), n_ctx \(nCtx), n_seq_max \(nSeqMax), unified \(unified), footprint \(MemoryBudget.mb(MemoryBudget.footprint())) MB, available \(MemoryBudget.mb(MemoryBudget.available())) MB")
-            }
+            guard rc == 0 else { throw ProbeError.decode(rc) }
             r.maxChunkMs = max(r.maxChunkMs, Double(DispatchTime.now().uptimeNanoseconds - c0) / 1e6)
             r.chunks += 1
             r.done += end - i
@@ -311,9 +306,7 @@ final class ProbeContext {
             batch.logits[0] = 1
             let rc = llama_decode(ctx, batch)
             llama_synchronize(ctx)
-            guard rc == 0 else {
-                throw ProbeError.decodeAt(rc: rc, detail: "generate seq \(seq) position \(at), sequence position max \(seqPosMax(seq)), n_ctx \(nCtx), n_seq_max \(nSeqMax), unified \(unified), footprint \(MemoryBudget.mb(MemoryBudget.footprint())) MB, available \(MemoryBudget.mb(MemoryBudget.available())) MB")
-            }
+            guard rc == 0 else { throw ProbeError.decode(rc) }
             at += 1
         }
         let decMs = Double(DispatchTime.now().uptimeNanoseconds - tFirst) / 1e6
