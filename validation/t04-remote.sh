@@ -70,6 +70,7 @@ for i in range(12):
 print(json.dumps({"turns":t,"reset":True}))
 PY
 )"
+# The squirrel rows are near-duplicates, so the gate (a clear gap) would pass none: the model's own limit asks for them, and both ceilings still apply.
 # A first turn makes the read speed known. The wait is then derived from it: twice what the larger of one squirrel hit and one axolotl hit
 # takes to read, so the bound fits at least one hit and is far below the whole squirrel result.
 c 02-warm timeline_turn '{"text":"Say hello in one short sentence."}' 90
@@ -90,8 +91,8 @@ echo "wait derived from the measured read speed: ${WAIT}s"
 sset 02-wait-small "{\"key\":\"memory.longestWaitSeconds\",\"value\":$WAIT}"
 c 02-bounds memory_tool_bounds '{}'
 ck2 "$EV/remote-02-bounds.json" "$EV/remote-02-one-s.json" 'a["bound"] is not None and a["bound"]>=b["tokens"]' "the bound in force fits at least one hit"
-c 02-small memory_tool_run '{"query":"squirrel feeder seeds"}'
-ck "$EV/remote-02-small.json" 'r["bound"] is not None and 0<r["tokens"]<=r["bound"]' "with the wait set small the call's result is within the bound (a bound exists on the remote path)"
+c 02-small memory_tool_run '{"query":"squirrel feeder seeds","limit":24}'
+ck "$EV/remote-02-small.json" 'r["bound"] is not None and r["text"]!="nothing found" and 0<r["tokens"]<=r["bound"]' "with the wait set small the call's result is within the bound (a bound exists on the remote path)"
 c 02-bounds-e2e memory_tool_bounds '{}'
 ck "$EV/remote-02-bounds-e2e.json" 'r["bound"] is not None' "the bound is in force for the model turn that follows"
 

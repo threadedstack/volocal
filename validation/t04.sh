@@ -90,6 +90,7 @@ for i in range(12):
 print(json.dumps({"turns":t,"reset":True}))
 PY
 )"
+# The squirrel rows are near-duplicates, so the gate (a clear gap) would pass none: the model's own limit asks for them, and both ceilings still apply.
 # A first turn makes the read speed known. The wait is then derived from it: twice what the larger of one squirrel hit and one axolotl hit
 # takes to read, so the bound fits at least one hit and is far below the whole squirrel result.
 c 03-warm timeline_turn '{"text":"Say hello in one short sentence."}' 90
@@ -110,11 +111,11 @@ echo "wait derived from the measured read speed: ${WAIT}s"
 sset 03-wait-small "{\"key\":\"memory.longestWaitSeconds\",\"value\":$WAIT}"
 c 03-bounds memory_tool_bounds '{}'
 ck2 "$EV/local-03-bounds.json" "$EV/local-03-one-s.json" 'a["bound"] is not None and a["bound"]>=b["tokens"]' "the bound in force fits at least one hit"
-c 03-small memory_tool_run '{"query":"squirrel feeder seeds"}'
+c 03-small memory_tool_run '{"query":"squirrel feeder seeds","limit":24}'
 sset 03-wait-large '{"key":"memory.longestWaitSeconds","value":600}'
-c 03-big memory_tool_run '{"query":"squirrel feeder seeds"}'
-ck "$EV/local-03-small.json" 'r["bound"] is not None and 0<r["tokens"]<=r["bound"]' "with the wait set small the call's result is within the bound"
-ck2 "$EV/local-03-small.json" "$EV/local-03-big.json" 'b["bound"] is not None and b["tokens"]<=b["bound"] and a["tokens"]<b["tokens"] and a["bound"]<b["bound"]' "a longer wait admits more, still within its bound"
+c 03-big memory_tool_run '{"query":"squirrel feeder seeds","limit":24}'
+ck "$EV/local-03-small.json" 'r["bound"] is not None and r["text"]!="nothing found" and 0<r["tokens"]<=r["bound"]' "with the wait set small the call's result is within the bound"
+ck2 "$EV/local-03-small.json" "$EV/local-03-big.json" 'b["bound"] is not None and a["text"]!="nothing found" and b["tokens"]<=b["bound"] and a["tokens"]<b["tokens"] and a["bound"]<b["bound"]' "a longer wait admits more, still within its bound"
 sset 03-wait-e2e "{\"key\":\"memory.longestWaitSeconds\",\"value\":$WAIT}"
 c 03-bounds-e2e memory_tool_bounds '{}'
 ck "$EV/local-03-bounds-e2e.json" 'r["bound"] is not None' "the bound is in force for the model turn that follows"

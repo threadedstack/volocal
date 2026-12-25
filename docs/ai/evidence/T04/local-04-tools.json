@@ -1,0 +1,96 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 518502813.35233301,
+  "id" : "c17982113221869",
+  "launch" : "20261225-080729-e3f7",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 12,
+    "enabled" : [
+      "search_memory",
+      "look"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "What did I tell you earlier about the name of my pet axolotl? It is not in this conversation, so look it up."
+      },
+      {
+        "calls" : [
+          "search_memory"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_df5b23b7",
+          "final" : false,
+          "images" : 0,
+          "kind" : "ok",
+          "name" : "search_memory",
+          "text" : "[2026-12-20, user] The name of my pet axolotl is Gwendolyn Fizzwick.\n[2026-12-20, assistant] Gwendolyn Fizzwick, what a wonderful name for an axolotl."
+        },
+        "role" : "tool",
+        "text" : "search_memory query=pet axolotl name -> ok: [2026-12-20, user] The name of my pet axolotl is Gwendolyn Fizzwick.\n[2026-12-20"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "You've already told me the name of your axolotl, Gwendolyn Fizzwick."
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : {
+      "calls" : 0,
+      "firstTop" : "I",
+      "firstWasCall" : false,
+      "format" : "qwen35",
+      "grammarArmed" : true,
+      "grammarTriggered" : false,
+      "pOpener" : 0.056168146431446075
+    },
+    "lastSteps" : [
+      {
+        "calls" : [
+          "search_memory"
+        ],
+        "results" : [
+          {
+            "callID" : "call_df5b23b7",
+            "final" : false,
+            "images" : 0,
+            "kind" : "ok",
+            "name" : "search_memory",
+            "text" : "[2026-12-20, user] The name of my pet axolotl is Gwendolyn Fizzwick.\n[2026-12-20, assistant] Gwendolyn Fizzwick, what a wonderful name for an axolotl."
+          }
+        ]
+      }
+    ],
+    "lookActive" : true,
+    "registered" : [
+      "search_memory",
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 12,
+    "toolTurns" : 1
+  },
+  "startMs" : 518502800.83762503
+}

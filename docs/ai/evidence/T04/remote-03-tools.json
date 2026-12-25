@@ -1,0 +1,88 @@
+{
+  "cmd" : "tool_state",
+  "endMs" : 518583645.75733298,
+  "id" : "c17982114037826",
+  "launch" : "20261225-080913-7864",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 4,
+    "enabled" : [
+      "search_memory",
+      "look"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "What did I tell you earlier about the name of my pet axolotl? It is not in this conversation, so look it up."
+      },
+      {
+        "calls" : [
+          "search_memory"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "Vy0WSqbyAK4ldEOF0B2sLHUrN9Oakt3L",
+          "final" : false,
+          "images" : 0,
+          "kind" : "ok",
+          "name" : "search_memory",
+          "text" : "[2026-12-20, user] The name of my pet axolotl is Gwendolyn Fizzwick.\n[2026-12-20, assistant] Gwendolyn Fizzwick, what a wonderful name for an axolotl."
+        },
+        "role" : "tool",
+        "text" : "search_memory query=pet axolotl name -> ok: [2026-12-20, user] The name of my pet axolotl is Gwendolyn Fizzwick.\n[2026-12-20"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "You told me your axolotl's name is Gwendolyn Fizzwick."
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : null,
+    "lastSteps" : [
+      {
+        "calls" : [
+          "search_memory"
+        ],
+        "results" : [
+          {
+            "callID" : "Vy0WSqbyAK4ldEOF0B2sLHUrN9Oakt3L",
+            "final" : false,
+            "images" : 0,
+            "kind" : "ok",
+            "name" : "search_memory",
+            "text" : "[2026-12-20, user] The name of my pet axolotl is Gwendolyn Fizzwick.\n[2026-12-20, assistant] Gwendolyn Fizzwick, what a wonderful name for an axolotl."
+          }
+        ]
+      }
+    ],
+    "lookActive" : true,
+    "registered" : [
+      "search_memory",
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 4,
+    "toolTurns" : 1
+  },
+  "startMs" : 518583635.52850002
+}
