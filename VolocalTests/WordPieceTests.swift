@@ -17,7 +17,8 @@ final class WordPieceTests: XCTestCase {
         let expected = try JSONDecoder().decode(Counts.self, from: Data(contentsOf: url))
         XCTAssertEqual(expected.embedder, EmbedderModel.modelID)
         let words = expected.counts.keys.sorted()
-        let got = try XCTUnwrap(await embedder.wordPieces(words))
+        let pieces = await embedder.wordPieces(words)
+        let got = try XCTUnwrap(pieces)
         var differing: [String] = []
         for (w, n) in zip(words, got) where expected.counts[w] != n { differing.append("\(w): app \(n), script \(expected.counts[w] ?? -1)") }
         XCTAssertTrue(differing.isEmpty, "word-piece counts that differ: \(differing)")
