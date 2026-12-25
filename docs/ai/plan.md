@@ -771,13 +771,13 @@ Shared contract on main: `Volocal/Tools/ToolTypes.swift` (`ToolValue`, `ToolFiel
 - The design, the files, the tests, the on-device validation and the acceptance of each of these items are in
   `docs/ai/context-plan.md` (rev 7), section 5. No hard-coded limits: the history window, the recall size and the
   compaction step come from the loaded context, the user's settings and measured quantities. T01 and T02 are done.
-  Dependencies: C03 (budget), C01 (mechanism proof), T03 and T04 are built in parallel; T03 and T04 integrate after
-  C03 (their bound is its free cells); C02 needs C01 and C03; C04 needs C02 and C03; T05 needs C04.
+  Dependencies: C03 (budget), C01 (mechanism proof), T03 and T04 are built in parallel; T03 integrates after C03 (its
+  bound is the free cells) and T04 after C03 and T03 (search without limits); C02 needs C01 and C03; C04 needs C02 and C03; T05 needs C04.
 - **T01 Timeline store and the saved conversation:** `Volocal/Memory/` (SQLite + FTS5 store, recorder), every turn
   saved by id, the conversation restored at launch, Reset chat as a marker row, Erase memory in the new Memory tab,
   privacy policy. Checks: `VolocalTests/TimelineStoreTests.swift` (sim), `validation/t01.sh` (iPhone).
 - **T02 Search (done):** full text and embeddings fused, `IdleWork`. Checks: `validation/t02.sh` (iPhone).
-- **T03 Automatic recall:** `Memory/RecallGate.swift`, `RecallBlock.swift`; every hit the gate passes, within the free cells
+- **T03 Automatic recall (and search without fixed limits):** `Memory/RecallGate.swift`, `RecallBlock.swift`; every hit the gate passes, within the free cells
   of the window; the checkpoint at the end of the user message (gaps T03.1). `validation/t03.sh`.
 - **T04 Memory tool:** `Tools/MemoryTool.swift` on the native tool-calling layer; tool results saved as `tool` rows
   (gaps T01.1). `validation/t04.sh`.
