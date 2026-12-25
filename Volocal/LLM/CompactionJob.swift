@@ -208,6 +208,23 @@ enum CompactionJob {
         return nil
     }
 
+    /// What the writer's output is worth: parsed and checked against its source (4.3). The roll-up jobs (T05) read it with `facts` false: facts
+    /// are carried by code from the notes and never through a summary, so no fact line of a summary is kept or checked.
+    static func verdict(_ output: NoteOutput, source: String, sourceTokens: Int, count: (String) -> Int, facts: Bool = true) -> Result<Parsed, Rejection> {
+        switch parse(output.text, finished: output.finished) {
+        case .failure(let r): return .failure(r)
+        case .success(var p):
+            if !facts { p.facts = [] }
+            if let r = check(p, source: source, sourceTokens: sourceTokens, count: count) { return .failure(r) }
+            return .success(p)
+        }
+    }
+
+    /// The source of a roll-up that reads notes (4.3): only each note's sentence, one line per note, in order. Facts travel separately.
+    static func source(ofNotes notes: [MemoryEntry]) -> String {
+        ChatTemplates.sanitize(notes.map { clean($0.text) }.joined(separator: "\n"))
+    }
+
     /// The source row and date of a fact line: the row whose words hold most of the line's words (the earliest on a tie), else the first row.
     static func factSource(_ line: String, in exchanges: [Exchange]) -> (seq: Int64, ts: Date) {
         func words(_ s: String) -> Set<String> { Set(s.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }) }

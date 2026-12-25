@@ -90,7 +90,8 @@ final class NoteJob: IdleJob {
         var sourceTokens: Int
     }
 
-    private func size(for writer: NoteWriter) async -> NoteChunkSize {
+    /// `c` of a writer's model (4.3), read from the store on first use. The roll-up jobs (T05) size their input with the same value.
+    func size(for writer: NoteWriter) async -> NoteChunkSize {
         guard let id = writer.modelID else { return NoteChunkSize(learned: nil, calibrated: writer.calibratedChunk) }
         if let s = sizes[id] { return s }
         let learned = await store.metaValue(NoteChunkSize.key(model: id)).flatMap(Int.init)
@@ -145,28 +146,17 @@ final class NoteJob: IdleJob {
             let request = NoteRequest(system: CompactionJob.systemPrompt, user: CompactionJob.userMessage(source: plan.source),
                                       maxTokens: CompactionJob.maxOutputTokens(sourceTokens: plan.sourceTokens))
             let t0 = IdleWork.clock()
-            var output: NoteOutput?
-            var by: NoteWriter?
-            for w in ws {
-                switch await w.write(request, stop: stop) {
-                case .written(let o): output = o; by = w
-                case .stopped: return worked
-                case .unavailable(let why): logger.info("[notes] \(w.route) unavailable: \(why)")
-                case .failed(let why): failures += 1; logger.warning("[notes] \(w.route) failed: \(why)")
-                }
-                if output != nil { break }
-            }
-            guard let output, let by else { return worked }   // every writer refused: the next break tries again
+            let attempt = await NoteWriting.attempt(ws, request, stop: stop)
+            failures += attempt.failures
+            guard case .written(let output, let by) = attempt.result else { return worked }   // stopped, or every writer refused: the next break tries again
             let seconds = IdleWork.clock() - t0
             let chunk = plan.chunk
             var record: [String: Any] = ["exchanges": chunk.count, "sourceTokens": plan.sourceTokens, "seconds": seconds, "route": by.route,
                                          "first": chunk[0].firstSeq, "last": chunk[chunk.count - 1].lastSeq, "cut": !output.finished]
-            let verdict = CompactionJob.parse(output.text, finished: output.finished)
             var rejection: CompactionJob.Rejection?
-            switch verdict {
+            switch CompactionJob.verdict(output, source: plan.source, sourceTokens: plan.sourceTokens, count: count) {
             case .failure(let r): rejection = r
             case .success(let parsed):
-                rejection = CompactionJob.check(parsed, source: plan.source, sourceTokens: plan.sourceTokens, count: count)
                 if rejection == nil {
                     let made = CompactionJob.entry(from: parsed, exchanges: chunk, model: by.modelID)
                     do {
@@ -224,5 +214,36 @@ final class NoteJob: IdleJob {
     var json: [String: Any] {
         ["accepted": accepted, "rejections": rejections, "failures": failures, "facts": factsSaved,
          "c": sizes.mapValues { $0.limit ?? NSNull() as Any }, "jobs": jobs]
+    }
+}
+
+/// Hands a request to the writers in order and returns the first answer (4.3: the model that answers writes, the local model when a request
+/// fails). The note job and the roll-up jobs write through it.
+@MainActor
+enum NoteWriting {
+    enum Result {
+        case written(NoteOutput, NoteWriter)
+        /// A stop request ended the job.
+        case stopped
+        /// Every writer was unavailable or failed.
+        case refused
+    }
+    struct Attempt {
+        var result: Result
+        /// Writers that failed (not merely unavailable).
+        var failures: Int
+    }
+
+    static func attempt(_ writers: [NoteWriter], _ request: NoteRequest, stop: IdleStop) async -> Attempt {
+        var failures = 0
+        for w in writers {
+            switch await w.write(request, stop: stop) {
+            case .written(let o): return Attempt(result: .written(o, w), failures: failures)
+            case .stopped: return Attempt(result: .stopped, failures: failures)
+            case .unavailable(let why): logger.info("[notes] \(w.route) unavailable: \(why)")
+            case .failed(let why): failures += 1; logger.warning("[notes] \(w.route) failed: \(why)")
+            }
+        }
+        return Attempt(result: .refused, failures: failures)
     }
 }

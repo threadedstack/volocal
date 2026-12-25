@@ -31,6 +31,7 @@ enum HarnessCommands {
         HarnessCommandsBudget.install(pipeline: pipeline)
         HarnessCommandsBackground.install(pipeline: pipeline)
         HarnessCommandsCompact.install(pipeline: pipeline)
+        HarnessCommandsRollup.install(pipeline: pipeline)
         HarnessCommandsPersona.install(pipeline: pipeline)
         HarnessCommandsRules.install(pipeline: pipeline)
         HarnessCommandsFace.install(pipeline: pipeline)

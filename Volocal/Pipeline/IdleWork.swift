@@ -113,6 +113,8 @@ struct BreakMeter: Equatable, Sendable {
 final class IdleWork {
     /// Jobs that run before the compaction read (order below this) take their time out of the break `b` measures.
     nonisolated static let buildReadOrder = 20
+    /// The day and period summaries run last (4.5 order: prewarm 10, compaction read 20, notes 30, embedding 40, summaries 50).
+    nonisolated static let rollupOrder = 50
     /// The measured break time per exchange (4.4).
     private(set) var breaks = BreakMeter()
     nonisolated static func clock() -> Double { ProcessInfo.processInfo.systemUptime }

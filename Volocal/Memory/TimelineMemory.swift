@@ -94,6 +94,36 @@ extension TimelineStore {
         return sqlite3_column_int64(s, 0)
     }
 
+    // MARK: What the scheduled summaries read (T05)
+
+    /// The date of the first saved turn: the roll-up periods are counted from it (4.3). nil with no turn.
+    func firstTurnDate() throws -> Date? {
+        let s = try statement("SELECT MIN(ts) FROM turns WHERE role != 'reset'")
+        defer { sqlite3_reset(s) }
+        guard sqlite3_step(s) == SQLITE_ROW, sqlite3_column_type(s, 0) != SQLITE_NULL else { return nil }
+        return Date(timeIntervalSince1970: sqlite3_column_double(s, 0))
+    }
+
+    /// The date of the first turn after the last note that has no note yet, nil when every turn has one: a day or period is summarised only
+    /// when no turn of it still waits for its note.
+    func firstUnnotedDate() throws -> Date? {
+        let s = try statement("""
+            SELECT MIN(ts) FROM turns WHERE role != 'reset' AND seq > (SELECT COALESCE(MAX(last_seq), 0) FROM summaries WHERE level = 1)
+            """)
+        defer { sqlite3_reset(s) }
+        guard sqlite3_step(s) == SQLITE_ROW, sqlite3_column_type(s, 0) != SQLITE_NULL else { return nil }
+        return Date(timeIntervalSince1970: sqlite3_column_double(s, 0))
+    }
+
+    /// The route (`local` / `remote`) of the newest reply at or before row `seq`: the model that answered a span writes its summary (4.3).
+    func replyRoute(atOrBefore seq: Int64) throws -> String? {
+        let s = try statement("SELECT meta FROM turns WHERE role = 'assistant' AND seq <= ? ORDER BY seq DESC LIMIT 1")
+        defer { sqlite3_reset(s) }
+        sqlite3_bind_int64(s, 1, seq)
+        guard sqlite3_step(s) == SQLITE_ROW, let json = text(s, 0), let data = json.data(using: .utf8) else { return nil }
+        return (try? JSONDecoder().decode(TurnMeta.self, from: data))?.route
+    }
+
     // MARK: Facts
 
     /// Saves facts from one note job. Returns the facts that were new.
