@@ -1,50 +1,51 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 516171618.205625,
-  "id" : "c179820898225892",
-  "launch" : "20261225-072812-849f",
+  "endMs" : 526840816.858208,
+  "id" : "c179821965326367",
+  "launch" : "20261225-102655-560f",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 2143.4694583294913,
+    "firstTokenMs" : 2649.9576249625534,
     "history" : 2,
     "prefix" : {
       "mode" : "full",
       "recurrent" : true,
       "reused" : 0,
-      "total" : 579
+      "total" : 665
     },
     "recall" : {
-      "block" : "",
-      "ceiling" : 0,
+      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-25, the user said: Say hello in one short sentence.\n2026-12-25, you replied: I'm here, ready to chat with you.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+      "ceiling" : 36469,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
-      "freeCells" : 0,
+      "freeCells" : 36469,
+      "gap" : 4.4582792577581678,
       "gapRows" : [
-
+        95
       ],
-      "passed" : 0,
+      "passed" : 1,
       "query" : "Say hello in one short sentence.",
       "rows" : [
-
+        95,
+        96
       ],
-      "rowsSearched" : 0,
-      "searchMs" : 47.375916677992791,
-      "seq" : 1,
-      "spread" : 0,
+      "rowsSearched" : 88,
+      "searchMs" : 53.60729165840894,
+      "seq" : 102,
+      "spread" : 0.12208177654958093,
       "termRows" : [
 
       ],
-      "tokens" : 0,
+      "tokens" : 85,
       "top" : [
 
       ],
-      "totalMs" : 47.398583323229104,
-      "undefined" : "fewer than two rows",
-      "used" : 0
+      "totalMs" : 63.186833285726607,
+      "used" : 2
     },
-    "reply" : "I am here to chat with you, and I am ready to learn new things. KUMQUAT",
-    "totalMs" : 8919.5060000056401
+    "reply" : "I'm here, ready to chat with you. KUMQUAT",
+    "totalMs" : 7453.7868750048801
   },
-  "startMs" : 516162696.65962499
+  "startMs" : 526833361.94954097
 }

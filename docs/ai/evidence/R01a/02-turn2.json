@@ -1,50 +1,52 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 516184062.72529101,
-  "id" : "c17982089936521",
-  "launch" : "20261225-072812-849f",
+  "endMs" : 526852104.49995798,
+  "id" : "c17982196638813",
+  "launch" : "20261225-102655-560f",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 760.91754162916914,
+    "firstTokenMs" : 1337.3558332677931,
     "history" : 4,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 560,
-      "total" : 628
+      "reused" : 653,
+      "total" : 799
     },
     "recall" : {
-      "block" : "",
-      "ceiling" : 0,
+      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-25, the user said: What is a good name for a pet goldfish?\n2026-12-25, you replied: How about something like \"Bubbles\" or \"Tiny\"?\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+      "ceiling" : 36010,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
-      "freeCells" : 0,
+      "freeCells" : 36010,
+      "gap" : 5.359211606283413,
       "gapRows" : [
-
+        97
       ],
-      "passed" : 0,
+      "passed" : 1,
       "query" : "What is a good name for a pet goldfish?",
+      "readSpeed" : 276.33451469648838,
       "rows" : [
-
+        97,
+        98
       ],
-      "rowsSearched" : 0,
-      "searchMs" : 43.83062495617196,
-      "seq" : 3,
-      "spread" : 0,
+      "rowsSearched" : 88,
+      "searchMs" : 45.456124935299158,
+      "seq" : 104,
+      "spread" : 0.19470117276505999,
       "termRows" : [
-
+        97
       ],
-      "tokens" : 0,
+      "tokens" : 91,
       "top" : [
 
       ],
-      "totalMs" : 43.834958283696324,
-      "undefined" : "fewer than two rows",
-      "used" : 0
+      "totalMs" : 70.518958265893161,
+      "used" : 2
     },
-    "reply" : "Fish like playful names such as \"Bubbles\" or \"Sparkle,\" and I want to hear your favorite. KUMQUAT",
-    "totalMs" : 10097.325874958187
+    "reply" : "I'd love to know! What about \"Bubbles\" or \"Tiny\"? KUMQUAT",
+    "totalMs" : 8207.050749915652
   },
-  "startMs" : 516173964.77445799
+  "startMs" : 526843896.88279098
 }
