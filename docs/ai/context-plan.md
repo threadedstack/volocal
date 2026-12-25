@@ -270,10 +270,11 @@ turns:   the newest whole exchanges that fit H; the newest user message may carr
 - **Checks in code before a note is accepted:** the `NOTE:` line exists; a cut-off output keeps only whole sentences;
   no template tokens or mood tags; every number in the output appears in the source; the output is shorter than the
   source; fact lines de-duplicated. A rejected note is retried at a later break with the chunk split into its single
-  exchanges. Each catalog model must pass the planted-fact check in C04; a model that does not is fixed through its
+  exchanges; a single exchange cannot be split, so the next exchange joins it. Each catalog model must pass the planted-fact check in C04; a model that does not is fixed through its
   prompt, chunk size and checks until it does.
 - **Who writes the note:** the model that is answering. Local turns, the local model. Remote turns, the remote model,
-  with a plain request using the same prompt and checks; if the request fails the local model writes it.
+  with a plain request using the same prompt and checks; if the request fails the local model writes it. A chunk
+  whose exchanges were answered by different models is written by the one that answered its last exchange.
 
 - **Scheduled compaction (the kept history).** Two more jobs use the same prompt shape, checks and writer. Both
   write **span summaries**: a summary covers a run of turns (`first_seq..last_seq`), is written once and is never
