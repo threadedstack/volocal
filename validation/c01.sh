@@ -112,7 +112,8 @@ $D cmd timeline_saving '{"on":false}' >/dev/null
 # The spoken turns: one that reads the window, then the turns that reuse it (3 on the default model, 2 on the others).
 AUD="[]"
 if has turns || has override; then
-  NTURNS=3; [ "$ROLE" = default ] && NTURNS=4
+  NTURNS=3          # the full-read turn and 2 turns that reuse it (the override part adds a third)
+  has override && NTURNS=4
   Q=("What did we talk about most recently? Answer in one short sentence." "Tell me one small thing about the number two, in one short sentence."
      "And one more small thing about the number three, in one short sentence." "Last one: a small thing about the number four, in one short sentence.")
   AUD="["

@@ -808,26 +808,34 @@ enum HarnessCommandsContext {
         defer { llm.historyWindow = savedWindow; pipeline.debugHistoryEntryLimit = nil; pipeline.resetChat() }
         llm.historyWindow.maxTurns = n
         llm.historyWindow.maxTokens = n
-        // Fill the history to what the window holds beside the persona, the reply reserve and one exchange for each turn measured.
+        // Fill the history to what the prompt fitter holds: its budget is `n − maxTokens − slack`, and the prompt carries the system block
+        // (persona and the instruction as sent with the tools), the tool section it reserves (the tools' JSON + 160) and the template's own
+        // markup. All of it is measured here with the loaded tokenizer and template, then one exchange is left for each measured turn: a
+        // seed that the fitter has to cut shifts the prefix on every turn and every turn re-reads the window.
         func tokens(_ s: String) -> Int { ctx.tokenCountNow(s) }
-        let persona = tokens(llm.persona + llm.protectedSuffix)
-        var exchange = 0
+        let tools = pipeline.toolRegistry.enabledSpecs()
+        let sys = llm.persona + PromptComposer.suffix(llm.protectedSuffix, tools: tools)
+        let toolTokens = tools.isEmpty ? 0 : tokens(ToolFormats.toolsJSON(tools).joined(separator: "\n")) + 160
+        func exchangeTexts(_ i: Int) -> (String, String) {
+            (ProbeText.passage("history user \(i)", tokens: exchangeSentenceTokens, count: tokens), ProbeText.passage("history reply \(i)", tokens: exchangeSentenceTokens, count: tokens))
+        }
+        func renderedTokens(_ k: Int) -> Int {
+            var m: [ChatMessage] = [ChatMessage(role: .system, content: sys)]
+            for i in 0..<k { let (u, a) = exchangeTexts(i); m.append(ChatMessage(role: .user, content: u)); m.append(ChatMessage(role: .assistant, content: a)) }
+            m.append(ChatMessage(role: .user, content: "tell me one small thing about the number three in one short sentence"))
+            return tokens(llm.template.render(m, addGenerationPrompt: true, thinking: llm.thinking, continueFinalAssistant: false))
+        }
+        let base = renderedTokens(0)
+        let perExchange = max(1, (renderedTokens(8) - base) / 8)
+        let room = n - llm.maxTokens - LlamaContext.fitSlackTokens - toolTokens - base - perExchange * (audios.count + 1)
+        let i = max(0, room / perExchange)
         var msgs: [(ConversationMessage.Role, String)] = []
         var total = 0
-        var i = 0
-        while true {
-            let u = ProbeText.passage("history user \(i)", tokens: exchangeSentenceTokens, count: tokens)
-            let a = ProbeText.passage("history reply \(i)", tokens: exchangeSentenceTokens, count: tokens)
-            let size = tokens(u) + tokens(a)
-            exchange = max(exchange, size)
-            if total + size > max(0, n - llm.maxTokens - persona - exchange * audios.count) { break }
-            msgs.append((.user, u)); msgs.append((.assistant, a))
-            total += size
-            i += 1
-        }
+        for k in 0..<i { let (u, a) = exchangeTexts(k); msgs.append((.user, u)); msgs.append((.assistant, a)); total += tokens(u) + tokens(a) }
         pipeline.debugSeedHistory(msgs)
         o["seededExchanges"] = i
         o["seededTokens"] = total
+        o["seedPlan"] = ["systemAndQuestionTokens": base, "tokensPerExchange": perExchange, "toolTokens": toolTokens, "room": room]
         var rows: [String: Any] = [:]
         // The first turn starts with nothing resident (sequence 0 lost: memory emptied, checkpoints gone). On this build that reads the
         // whole window, so it is both the "turn that reads the whole window" and the "turn that has lost its state".

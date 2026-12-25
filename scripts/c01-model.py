@@ -19,6 +19,7 @@ import json, os, sys
 # 108 tok/s on the side sequence of the full unified buffer. Other models scale by parameter count (gemma-3-1b measured 285 tok/s over a
 # 32,000-token window read, as 147 x 1.88 / 1.0 predicts).
 FILL_TPS = 147.0      # tokens/s at 1.88 B parameters, averaged over a window fill
+TURN_TPS = 100.0      # the app's own turn reading the whole window (36,347 tokens in 360 s), same scale
 CTX_BUILD = 79.0      # second-context build, same scale
 UNI_BUILD = 108.0     # unified side build, same scale
 LIMIT_S = 520         # one invocation stays under this: the 600 s cap with a minute of margin
@@ -46,11 +47,11 @@ def seconds(e, is_default):
     scale = 1.88e9 / e["params"]
     vf, vc, vu = FILL_TPS * scale, CTX_BUILD * scale, UNI_BUILD * scale
     depth, build = 0.78 * n, 0.165 * n               # the trigger depth and build size measured at the default model's n
-    reuse = 3 if is_default else 2
+    reuse = 2
     return {
         "mech": 5 + (130 if e.get("mmproj") else 90),                                          # weights, mechanism at 2,048 cells (+ image)
         "full": 5 + 10 + depth / vf + 10 + build / vc + build / vu + 45 + 15,                  # fill, ckpt copies, two builds, trials, select
-        "turns": 10 + 15 + (n - 900) / vf + reuse * 25,                                        # seed, select, the window read, reuse turns
+        "turns": 10 + 15 + (n - 900) / (TURN_TPS * scale) + reuse * 25,                         # seed, select, the window read, reuse turns
     }
 
 
