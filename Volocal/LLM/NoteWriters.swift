@@ -12,7 +12,7 @@ final class LocalNoteWriter: NoteWriter {
 
     var modelID: String? { provider.llamaContext == nil ? nil : provider.tokenizerID }
     var calibratedChunk: Int? { provider.background.calibration?.noteChunkTokens }
-    var promptCapacity: Int? { provider.llamaContext?.noteCells }
+    func promptCapacity() async -> Int? { await provider.llamaContext?.noteCells }
 
     /// The sampling of a note job: the lowest temperature the settings allow; every other value as the model's default.
     nonisolated static func sampling(maxTokens: Int) -> SamplingParams {
@@ -59,7 +59,7 @@ final class RemoteNoteWriter: NoteWriter {
     init(config: @escaping () -> RemoteServerConfig, thinkingOff: @escaping () -> Bool, window: @escaping () -> Int) {
         self.config = config; self.thinkingOff = thinkingOff; self.window = window
     }
-    var promptCapacity: Int? { window() }
+    func promptCapacity() async -> Int? { window() }
 
     var modelID: String? { "remote:" + config().modelName }
     var calibratedChunk: Int? { nil }

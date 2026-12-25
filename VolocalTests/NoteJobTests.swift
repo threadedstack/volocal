@@ -269,7 +269,7 @@ final class NoteJobTests: XCTestCase {
                         .send("data: [DONE]\r\n\r\n"), .close]
         var cfg = RemoteServerConfig()
         cfg.baseURL = server.base; cfg.modelName = "big"; cfg.timeoutSeconds = 5
-        let writer = RemoteNoteWriter(config: { cfg }, thinkingOff: { true })
+        let writer = RemoteNoteWriter(config: { cfg }, thinkingOff: { true }, window: { 4096 })
         let result = await writer.write(NoteRequest(system: "SYS", user: "Conversation:\nUser: hi", maxTokens: 77), stop: IdleStop())
         guard case .written(let out) = result else { return XCTFail("\(result)") }
         XCTAssertEqual(out.text, "NOTE: A short note.\nFACTS:\n- none"); XCTAssertTrue(out.finished)
@@ -290,7 +290,7 @@ final class NoteJobTests: XCTestCase {
         defer { server.stop() }
         var cfg = RemoteServerConfig()
         cfg.baseURL = server.base; cfg.timeoutSeconds = 5
-        let writer = RemoteNoteWriter(config: { cfg }, thinkingOff: { true })
+        let writer = RemoteNoteWriter(config: { cfg }, thinkingOff: { true }, window: { 4096 })
         server.steps = [.send(LoopbackServer.head()), .send(LoopbackServer.chunk("NOTE: Cut off", finish: "length")), .send("data: [DONE]\r\n\r\n"), .close]
         if case .written(let out) = await writer.write(NoteRequest(system: "s", user: "u", maxTokens: 3), stop: IdleStop()) { XCTAssertFalse(out.finished) } else { XCTFail("no answer") }
         server.steps = [.send(LoopbackServer.head("503 Service Unavailable", type: "application/json")), .send("{\"error\":{\"message\":\"busy\"}}"), .close]

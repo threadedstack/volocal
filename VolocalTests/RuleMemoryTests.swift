@@ -126,7 +126,7 @@ final class RuleMemoryTests: XCTestCase {
         var modelID: String? = "model.gguf"
         var calibratedChunk: Int?
         var capacity: Int?
-        var promptCapacity: Int? { capacity }
+        func promptCapacity() async -> Int? { capacity }
         var requests: [NoteRequest] = []
         var answer: (NoteRequest) -> NoteWriteResult
         init(route: String, answer: @escaping (NoteRequest) -> NoteWriteResult = { _ in note() }) { self.route = route; self.answer = answer }

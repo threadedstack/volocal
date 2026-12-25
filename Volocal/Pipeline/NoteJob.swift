@@ -38,12 +38,12 @@ protocol NoteWriter: AnyObject {
     var calibratedChunk: Int? { get }
     /// The most tokens a request (its prompt and its bound) may take in this writer now, counted with the tokenizer `NoteJob` is given; nil when
     /// the writer has no limit it can state.
-    var promptCapacity: Int? { get }
+    func promptCapacity() async -> Int?
     func write(_ request: NoteRequest, stop: IdleStop) async -> NoteWriteResult
 }
 
 extension NoteWriter {
-    var promptCapacity: Int? { nil }
+    func promptCapacity() async -> Int? { nil }
 }
 
 /// Order 30 (4.5): writes the notes. At every break the final exchanges that have no note yet are noted, one chunk at a time; a backlog is cut at
@@ -164,19 +164,19 @@ final class NoteJob: IdleJob {
             // chunk that does not fit the first writer with them is retried as single exchanges, as after a rejection.
             let all = rules()
             let single = CompactionJob.source(of: [plan.chunk[0]])
-            func build(for w: NoteWriter, source: String, tokens: Int) -> (NoteRequest, Int) {
-                let used = CompactionJob.fittingRules(all, source: single, capacity: w.promptCapacity, count: count)
+            func build(for w: NoteWriter, source: String, tokens: Int) async -> (NoteRequest, Int) {
+                let used = CompactionJob.fittingRules(all, source: single, capacity: await w.promptCapacity(), count: count)
                 return (CompactionJob.request(source: source, sourceTokens: tokens, rules: Array(all.prefix(used))), used)
             }
-            if plan.chunk.count > 1, let cap = first.promptCapacity {
-                let r = build(for: first, source: plan.source, tokens: plan.sourceTokens).0
+            if plan.chunk.count > 1, let cap = await first.promptCapacity() {
+                let r = await build(for: first, source: plan.source, tokens: plan.sourceTokens).0
                 if count(r.system) + count(r.user) + r.maxTokens >= cap { override = (plan.chunk[0].firstSeq, 1); continue }
             }
             let t0 = IdleWork.clock()
             var output: NoteOutput?
             var by: NoteWriter?
             for w in ws {
-                let (request, used) = build(for: w, source: plan.source, tokens: plan.sourceTokens)
+                let (request, used) = await build(for: w, source: plan.source, tokens: plan.sourceTokens)
                 lastSystem = request.system; rulesUsed = used; onRulesUsed(used)
                 switch await w.write(request, stop: stop) {
                 case .written(let o): output = o; by = w
