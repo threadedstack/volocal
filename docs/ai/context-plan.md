@@ -91,9 +91,9 @@ context is now per model and 36,864 for the default model, so the decisions that
 | Background build | side cells of 63 to 77% of the window at fixed sizes | cells beside the live prompt sized by `B`, three mechanisms proved in C01 (4.4) |
 | What leaves at a step | the tail of 50% of the budget stayed | in place only the fewest oldest exchanges; on the rebuild path every covered exchange, the tail is the uncovered turns |
 | Memory block size | at most 96 to 1,024 tokens, a share of the window | what the notes and summaries produce, thousands of tokens, cut only when the prompt would not fit (4.2) |
-| Recall purpose and size | at most 3 hits and 200 tokens, to replace what a 600-token window forgot | the window holds most of a day or more, so recall serves what is older than the window and the block is the fused ranking cut at its largest score gap, within the free cells (4.10) |
+| Recall purpose and size | at most 3 hits and 200 tokens, to replace what a 600-token window forgot | the window holds most of a day or more, so recall serves what is older than the window and the block holds the hits whose raw score passes the measured relevance threshold, within the free cells (4.10) |
 | Search limits | 30 candidates per branch, a three-word minimum, a default of 5 | none (4.9): at weeks of turns every matching row must be rankable |
-| Lost-sequence rebuild | read the system block and about 600 tokens of history | read the step-form prompt first, then rebuild the raw window in the breaks (4.4) |
+| Lost-sequence rebuild | read the system block and about 600 tokens of history | the step-form prompt (memory block and the turns no note covers) is the state and the window regrows by turns (4.4) |
 | C01 scope | a table of every context step 1,024 to 8,192 | the mechanism proof and the baselines at each model's automatic size and one override size |
 | Check sizes | windows of a few thousand tokens filled in seconds | the override size fills small windows quickly; one full-size step on the device in `c02-full.sh` |
 | Roll-up timing | day and period jobs of 600 and 1,200 input tokens | the input is the model's measured capacity `c`; a day of real size is cut into consecutive parts (T05) |
@@ -348,8 +348,10 @@ rebuild for it.
 *Why the full move on the rebuild path, with the numbers.* A minimal move there is worse. In shared cells a kept tail
 must fit beside the live prompt, so a minimal move would hold raw history near `H/2` (about 18,000 tokens at the default)
 and rebuild about that much, 45 s of reading at 400 tok/s, every few exchanges, more often than breaks give time for
-(`v·b` is 3,200 tokens per exchange). The full move averages about the same raw history, a sawtooth from the uncovered
-tail up to `H − B − 2·k·e`, for one rebuild of `B` (about 17 s of reading in the example) per window. For a second context
+(`v·b` is 3,200 tokens per exchange). The full move carries somewhat less raw history on average, a sawtooth from the uncovered
+tail up to `H − B − 2·k·e` (about 14,500 tokens against about 18,000 in the example), for one rebuild of `B` (about 17 s of
+reading) per window instead of one every few exchanges. That is the trade made against item 4 of section 1: a little raw
+history, which the notes carry, for builds that are affordable. For a second context
 or a remote server a minimal move would re-read nearly the whole window every few exchanges: constant compute on the phone,
 or a long first-word delay on the remote turn. On the in-place path the minimal move costs nothing, so there raw history
 stays at `H`. This squares with item 4 of section 1 (carry as much as possible): a covered exchange stays in the prompt as
@@ -470,14 +472,13 @@ turn reads is whatever the budget leaves it: nothing is added to bound it, and i
   build is swapped in; their notes are in the memory block when they were written before the last swap.
 - *Sequence 0 was lost* (memory warning, return from background, launch, model, persona or context change). Nothing can
   be reused, so the first reply reads the **step-form prompt**: the system block (persona and mood instruction are never
-  cut), the memory block, the turns no note covers, the new message, which is `B` tokens plus the message (17 s at 400
-  tok/s in the example of 4.4, against about 70 s for the whole raw window). The full raw window is then rebuilt in the
-  breaks by the same build mechanism (it fits beside the small live prompt) and swapped in when it has caught up, so the
-  window grows back to `H` without a turn paying for it. Where notes do not cover the old turns (Auto-compact off, notes
-  behind) there is no step-form prompt, and main's fitter behaviour applies: the whole window that fits is read by that
-  first turn. In-place models do the same: the state is gone, so they read the step-form prompt first. After a settings
-  change or a return from background the rebuild starts at once in the break, so a turn only meets this case when it
-  arrives before the rebuild is done.
+  cut), the memory block, the turns no note covers, the new message, which is `B` tokens plus the message. That prompt
+  **is the state**: the window regrows by turns from there, and the turns that left stay in the timeline for recall and the
+  tool. No raw-window rebuild runs: it would not fit beside the live prompt in shared cells and would contradict the full
+  move of a step. The trade, in one sentence: a reply after a loss starts in seconds (17 s at 400 tok/s in the example of
+  4.4) instead of after a read of the whole window (about 70 s at full size). This holds for every mechanism where notes
+  cover the old turns; where they do not (Auto-compact off, notes behind) there is no step-form prompt and main's fitter
+  behaviour applies: the first turn reads the whole window that fits.
 
 ### 4.5 When background work runs
 
@@ -644,25 +645,24 @@ findable, which is how a fact whose note was cut still reaches the model.
 On every user turn, before the prompt is built, the app searches the timeline outside the live window with the
 user's words and adds the relevant hits itself. No decision by the model and no extra model pass.
 
-- **Gate (no model call):** a hit is used when its cosine similarity to the query is at or above the threshold T03
-  measures, or when the utterance refers back (the reference phrases in `RecallGate`, such as "remember", "last
-  time", "did I tell you", "what was", or a question about "my …") and the hit is a full-text match. The threshold is
-  the cosine that best separates two measured sets in T03: questions asked in other words about a saved fact, and
-  unrelated utterances, scored against the saved turns; the value and both score lists are recorded in
-  `docs/ai/evidence/T03/calibration.json` and the code names that file. T05 re-runs the calibration on its five-week seed
-  (`docs/ai/evidence/T05/calibration.json`) and the code names the later file when it differs: a threshold measured on
-  forty turns must hold on weeks of turns. The gate decides relevance, not capacity.
-  Without the embedding model only the second rule applies. Most turns recall nothing and pay only the search.
-- **What is added:** the hits the gate passes, ordered by fused score, cut at the largest score gap, each with the other
-  half of its exchange, as whole dated lines (no line is cut), in a block in front of the user's text in the newest user
-  message. **The cut:** with the scores `s1 ≥ s2 ≥ …` of the gate-passing hits, the gaps `s_i − s_{i+1}` are computed and
-  the list is cut after the largest one; the hits above it are the ones the ranking separates from the rest. It has no
-  parameter. It is needed because an OR-joined full-text match on weeks of turns passes many hits, and the free cells
-  must not be filled by a long tail of weak matches; a single passing hit is kept. The free cells stay the ceiling:
-  hits are added in order while the block fits `free − u` of 4.1; a hit that does not fit is left out and the next,
-  shorter one is tried. T03 records the block-size distribution on its evidence and T05 on the five-week seed. The
-  wording below was chosen in T03 by measurement (about thirty answers per question on the phone's model file; the
-  evidence is recorded in `docs/ai/evidence/T03/`) and lives in `RecallBlock` only:
+- **Gate (no model call):** relevance is decided on the raw score of each branch, not on the fused rank. A hit enters the
+  recall block only if its cosine similarity to the query is at or above the threshold calibrated in T03; a full-text
+  match enters only if its own vector also passes. Where no vectors exist (the embedding model is not downloaded), the same
+  calibration is done on the BM25 score and recorded beside the cosine one, and the BM25 threshold decides. These
+  thresholds are measured calibrations of relevance with their evidence files, not size limits: each is the value that
+  best separates two measured sets, questions asked in other words about a saved fact and unrelated utterances, scored
+  against the saved turns. The values and both score lists are recorded in `docs/ai/evidence/T03/calibration.json`, and
+  T05 re-runs the calibration on its five-week seed and records the block-size distribution
+  (`docs/ai/evidence/T05/calibration.json`); the code names the later file when it differs, because a threshold measured on
+  forty turns must hold on weeks of turns. Most turns recall nothing and pay only the search.
+- **What is added:** every hit that passes the gate, ordered by fused rank, each with the other half of its exchange, as
+  whole dated lines (no line is cut), in a block in front of the user's text in the newest user message. Zero hits: no
+  block and no change to the prompt. One hit: a block of that hit. Equal scores: hits with the same raw score pass or
+  fail together, so all tied hits are kept. Size is bounded only by the free cells: the ceiling is
+  `H₀ − h − u`, where `H₀` is `H` of 4.1 computed with `rec` = 0 (so the ceiling does not depend on the block it limits)
+  and `u` the newest message; hits are added in order while the block fits, a hit that does not fit is left out and the
+  next, shorter one is tried. The wording below was chosen in T03 by measurement (about thirty answers per question on the
+  phone's model file; the evidence is recorded in `docs/ai/evidence/T03/`) and lives in `RecallBlock` only:
 
   ```
   [Facts you remember about the user from earlier conversations, use them if they help]
@@ -699,9 +699,9 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   and a local search is not otherwise open-ended. `Tool.maxResultChars` is required on main (default 1500 characters);
   the tool returns the largest value so the loop's trim never cuts it, because its result is bounded by the budget. It
   runs 4.9 over the whole timeline outside the live window and outside what the memory block shows (the entries shown and
-  everything their spans cover) and returns lines `[date, speaker] text`, best first, as many
-  whole hits as the model's own `limit` asks for, or, when it gives none, the fused ranking cut at its largest score gap
-  as in 4.10, while they fit the free cells of the window (`free − u` of 4.1), or "nothing found". Its one-line description (the new text of this feature, in
+  everything their spans cover) and returns lines `[date, speaker] text`, best first, ordered by fused rank, as many
+  whole hits as the model's own `limit` asks for, or, when it gives none, the hits that pass the gate of 4.10, while they
+  fit the free cells of the window (`H₀ − h − u` of 4.10), or "nothing found". Its one-line description (the new text of this feature, in
   `MemoryTool` only) tells the model to call it when the user asks about something said earlier that is not in the
   conversation.
 - The model calls it through its own family's native format, with parallel calls, tool history and results rendered by
@@ -770,7 +770,8 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
 
 ### T03 Automatic recall
 
-- **Files:** `Memory/RecallGate.swift` (reference phrases and the measured threshold), `Memory/RecallBlock.swift` (the
+- **Files:** `Memory/RecallGate.swift` (the measured cosine threshold and, for a model without vectors, the measured BM25 threshold; the
+  reference-phrase rule is removed because the gate now decides on the raw score alone), `Memory/RecallBlock.swift` (the
   one place of the recall wording; builds whole lines within the free cells of 4.10, no hit count, no character cut);
   changed `Memory/TimelineSearch.swift` (no candidate depth, no default limit) and `Pipeline/IdleWork.swift` (`EmbeddingJob`: every
   saved turn with text is embedded, the backlog of shorter turns is embedded in the breaks), `Models/ConversationModel.swift`
@@ -778,17 +779,18 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
   it), `LLM/LocalLlamaProvider.swift` and `LLM/LlamaContext.swift` (the checkpoint at the end of the user message, with
   its `PrefixHints` field), `Pipeline/VoicePipeline.swift` (search before the reply starts, inside the turn's task),
   `App/SettingsStore.swift` + `Settings/MemorySettingsView.swift` (on / off), harness (`recall_probe`, last recall in
-  `state.timeline`), the cut of 4.10 (`RecallBlock`). It starts from branch `t03-saved` (commit 20792ef2) rebased on main; its
+  `state.timeline`). It starts from branch `t03-saved` (commit 20792ef2) rebased on main; its
   fixed hit count, token cap, line cut and per-hit halving are removed and the free cells of 4.1 bound the block. The
   free cells come from `ContextBudget` (C03), so T03 is built in parallel with C03 and integrates after it.
-- **Tests (sim):** gate decisions for both rules, with and without vectors; the block holds whole lines only and every
+- **Tests (sim):** gate decisions on the cosine and, without vectors, on the BM25 score; the block holds whole lines only and every
   hit the gate passes is in it while the free cells allow; a hit that does not fit is left out and a shorter one is
   tried; the result changes with the free cells; the block is in the prompt form and not in the shown text or the saved
   `text`; it stays on its message on later turns (identical prompt prefix) and through a merge and a restore; nothing
   from the live window is recalled; recall off adds nothing; the remote request body carries the block; a search ranks every
-  matching row and a one-word turn gets a vector (no candidate depth, no minimum, no default limit); the cut at the
-  largest score gap: the gap is found for a ranking with one clear separation, with a smooth tail, with one hit and with
-  equal scores, and an OR-joined match over several weeks of seeded turns yields a block no larger than the cut allows.
+  matching row and a one-word turn gets a vector (no candidate depth, no minimum, no default limit); the gate
+  decides on the raw cosine (a full-text match whose own vector fails is left out), on the BM25 score
+  where no vectors exist, with zero hits (no block), with one hit and with tied scores (all kept); an OR-joined match
+  over several weeks of seeded turns adds only the hits that pass.
 - **On-device validation:** `validation/t03.sh` (serial-audio, local; estimated 6 minutes) and `validation/t03-remote.sh`
   (estimated 4 minutes), both: a name, a number and a
   preference planted, then Reset chat (they are now outside the window); asked in other words: the reply contains
@@ -797,8 +799,9 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
   end of the user message; gaps T03.1); first token for no-recall and recall turns against the same turns with recall
   off in the same session (the 4.6 rows, reported); the mood tag is present on recall turns.
 - **How the fact is put outside the window here:** Reset chat (the compaction that would move it out does not exist
-  yet). Reset chat keeps the notes, so once C04 has landed the script sets the model's Auto-compact off and asserts that
-  `memory_state` shows an empty memory block before it asks; otherwise the fact would be answered from the block. The
+  yet). Before C04 exists the script asserts from the timeline state that no notes exist. Reset chat keeps notes, so once C04
+  has landed the script sets the model's Auto-compact off and asserts that `memory_state` shows an empty memory block
+  before it asks; otherwise the fact would be answered from the block. The
   proof that a fact is found after compaction is C04's and T05's (`c04-lookup.sh`, `t05-lookup.sh`).
 - **Privacy check:** `docs/privacy-policy.html` says that recalled snippets are sent to a configured remote server (4.12);
   a test reads the file for that statement and `t03-remote.sh` shows the block in the remote request body.
@@ -819,8 +822,8 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
   minutes): `memory_tool_run` on the phone returns the planted turn; end to end, the
   model calls the tool in its own native format and answers from its result, on the local path and the remote path
   (a planted fact outside the window, asked with automatic recall off); the tool step is a row in the timeline and is
-  in the restored window after a relaunch. The fact is put outside the window by Reset chat here, with the model's Auto-compact off and an empty memory block
-  asserted before the question (once C04 has landed, as for `t03.sh`); the post-compaction proof is C04's and T05's
+  in the restored window after a relaunch. The fact is put outside the window by Reset chat here, with no notes asserted from the timeline state before C04 exists, and with the model's Auto-compact off and an empty memory
+  block asserted before the question once C04 has landed (as for `t03.sh`); the post-compaction proof is C04's and T05's
   (`c04-lookup.sh`, `t05-lookup.sh`).
 - **Acceptance:** all of the above on the iPhone.
 
@@ -855,7 +858,7 @@ built in C02 and C04. Main never carries a full-window build without the backgro
   template); remote window lookup: server-reported, then the user's value, then the local `n`, then
   `ModelFit.plannedContext`; `meta.tokens` is written and a turn tokenises only the new text; the budget line shows the
   terms; the rendered prompts of a fixed set of conversations are byte-identical to main's (nothing changes what any
-  prompt contains).
+  prompt contains); the set includes a window-full conversation and a conversation with a tool step.
 - **Tests (sim), part 2:** the entry cap is gone and a conversation of several hundred entries stays complete in RAM;
   restore by token counts, including rows with no `meta.tokens`; the window start under `H`, cut only by `H`; image turn
   counted and protected; fitter cut order and the measured tool allowance; the bounded read drops the fewest oldest whole
@@ -949,8 +952,8 @@ rebuilt: the request is cut to the window per request by the fitter, and the ste
   invocation checks (a build is started by a harness command `side_build`):
   - after a prewarm, `reused == promptTokens − new user tokens`;
   - **lost sequence:** after a memory warning and after a background return at a full window, the first reply's prompt is
-    the step-form prompt (the measured prompt tokens equal `B` plus the new message, not the whole window), the full raw
-    window is rebuilt in the breaks and swapped in, and the turn after the swap reads only its new message; with
+    the step-form prompt (the measured prompt tokens equal `B` plus the new message, not the whole window), no raw-window
+    rebuild job runs, the turn after it reads only its new message and the history in use regrows by turns; with
     Auto-compact off the first turn takes the fitter's cut, as on main;
   - a turn injected during the build's prefill and during its decode, sequence 0 is reused in full, and the job later
     finishes from its saved progress;
@@ -999,12 +1002,18 @@ the local path, with the step due when `free < e` (4.4); the note request goes t
     user-override `n` (which exists on main and fills in seconds) the window is filled and a step is forced with the
     harness command `compact_now`, which starts a step now and waits for the notes the step needs; a fact said only
     in a moved-out exchange is asked about three ways: (i) recall on: the reply uses the fact and the prompt contains it
-    once (its note, and no recall block for the same turns); (ii) recall off, tool on: the model calls `search_memory` in
+    once, defined as: the fact text appears in the memory block (its note and its fact line count as that one block) and in no
+    recall block and in no raw turn, asserted by counting occurrences per block in the rendered prompt; (ii) recall off, tool on: the model calls `search_memory` in
     its own native format and the reply uses the fact; (iii) the memory block cut so that the note is dropped by the 4.2
-    order: the scenario holds a known number of notes (`memory_state` reports the measured block and each note's size), and
-    the harness sets the override `n` to `sys + tools + T + (mem − the oldest note) + the newest exchange + R` as
-    measured, so the oldest note, the one covering the fact, no longer fits; changing `n` reloads the model (1.5 to 2.1
-    s measured), which is the second load; the fact comes from the raw turn by recall, and the prompt contains it once.
+    order. The fact is planted in the first exchange, so its note is the oldest and its fact line the oldest fact. The
+    note job also writes the fact line, and facts are cut after all notes (4.2), so `n` must cut both: from `memory_state`
+    (the measured block, each note's and each fact line's size) the harness sets the override `n` to `sys + tools + T +
+    (mem − every note − the fact line holding the fact) + the newest exchange + R`. The override is accepted by
+    `ContextInitParams.normalized` (minimum 256, no rounding) but llama pads the context to a multiple of 256
+    (`ContextSizing.granularity`), so the harness rounds the computed value down to a multiple of 256, reads back
+    `contextTokens`, recomputes from the loaded value and asserts through `memory_state` that the block contains neither
+    the note nor the fact line before the question is asked. Changing `n` reloads the model (1.5 to 2.1 s measured),
+    which is the second load. The fact comes from the raw turn by recall, appears once in the prompt, in the recall block.
   - `validation/c04-remote.sh` (estimated 5 minutes): the compaction criteria above on the remote path with the window
     the Mac server reports; the note request goes to the remote model with the local fallback.
   - `validation/c04-lookup-remote.sh` (estimated 5 minutes): the same three-way lookup on the remote path.
@@ -1042,7 +1051,9 @@ the local path, with the step due when `free < e` (4.4); the note request goes t
   - `validation/t05-lookup.sh <model>` (serial-audio; estimated 7 minutes): **lookup after a day summary and after a
     period summary.** The seed of the first script is reused. For a fact covered only by a day summary, and again for a
     fact covered only by a period summary (the finer entries cut from the block by the 4.2 order, or the window made too
-    small by a harness override of `n`): with recall on the reply uses the fact and the prompt contains it once; with
+    small by a harness override of `n`, computed and rounded to a multiple of 256 as in `c04-lookup.sh`, with `memory_state` asserting that the block does
+    not contain the fact before the question): with recall on the reply uses the fact and the prompt contains it once (the fact text in the memory block and in no
+    recall block and no raw turn, as in `c04-lookup.sh`); with
     recall off and the tool on the model calls `search_memory` and the reply uses the fact; with the summary itself cut
     from the block, the raw turn is found by recall.
   - `validation/t05-remote.sh` (estimated 5 minutes): the remote model writes the notes and the day and period summaries
@@ -1105,8 +1116,8 @@ the local path, with the step due when `free < e` (4.4); the note request goes t
    it. In place, only the fewest oldest exchanges leave. On the rebuild path (a shared-cell build, a second context, a remote
    request whose prefix changes) every covered exchange leaves, because a minimal move there would hold raw history near
    `H/2` and rebuild about that much every few exchanges (45 s of reading against breaks of `v·b` = 3,200 tokens per
-   exchange), while the full move averages about the same raw history for one rebuild of `B` (17 s in the example) per
-   window; a covered exchange stays in the prompt as its note (item 4 of section 1). The default Qwen3.5 2B is hybrid and
+   exchange), while the full move carries somewhat less raw history on average (about 14,500 tokens against about 18,000 in the
+   example) for one rebuild of `B` (17 s) per window instead of one every few exchanges, the trade made against item 4; a covered exchange stays in the prompt as its note (item 4 of section 1). The default Qwen3.5 2B is hybrid and
    on the build path unless C01 proves otherwise. Without notes the physical bound of a shared-cell build applies (4.4).
 3. `e` is the mean size of the exchanges in the window, not the last exchange, so one long or short exchange does not
    move the trigger. The factor 2 in `free < B + 2·k·e` is the landing exchanges counted once in the live sequence and
@@ -1129,8 +1140,8 @@ the local path, with the step due when `free < e` (4.4); the note request goes t
 12. Memories reach the model two ways: automatic recall on every turn (no model decision) and the `search_memory`
     tool. Recalled snippets ride on the newest user message, not the system block, so prompt reuse is kept.
 13. An interrupted reply is saved (flagged) although it is not put back into the live window.
-14. The recall gate's reference phrases are an English wording heuristic for relevance (not a capacity); their hit rate
-    is recorded in the T03 evidence next to the cosine threshold.
+14. The recall thresholds (cosine, and BM25 where no vectors exist) are measured calibrations of relevance with their
+    evidence files (T03, re-run in T05), not size limits; the size of a block is bounded only by the free cells.
 15. `PromptComposer.personaTokenLimit` (a quarter of `n` on main) is left unchanged: it belongs to the persona feature and
     was not named in the instruction (the history window, the entry cap, the recall cap and the budget).
 
