@@ -3,7 +3,8 @@
 # covers: Volocal/Debug/HarnessCommands.swift Volocal/Debug/HarnessCommandsSearch.swift Volocal/Debug/HarnessCommandsTimeline.swift Volocal/App/SettingsStore.swift scripts/fixtures/recall-seed.py docs/privacy-policy.html
 # serial-audio
 # T03 on-device validation (automatic recall, the remote path): the saved facts are outside the live window; with the Mac server
-# answering, the request it receives carries the recall block and each reply holds the fact; with recall off the request carries
+# answering, the request it receives carries the recall block, exactly as RecallBlock rendered it for those hits, in front of the question (what the
+# server's model does with it is recorded here and measured by scripts/fixtures/recall-wording.py); with recall off the request carries
 # none and the reply does not; before a remote turn is measured only the free cells bound the block and after it the endpoint's
 # read speed is measured; every reply carries a mood; the privacy policy says recalled lines go to a configured remote server.
 # The name asked alone, the unrelated turns and the wait follow the local check. The search model is downloaded only when it is not on the phone.
@@ -69,7 +70,7 @@ ck "$EV/04-notes.json" 'r["notes"]==0 and r["summaries"]==0 and r["facts"]==0' "
 c 04-remote set_remote "{\"baseURL\":\"$BASE/v1\",\"modelName\":\"local\"}"
 c 04-mode set_llm_mode '{"mode":"remoteOnly"}'
 c 04-reset reset_chat '{}'
-for i in 0 1 2; do c "04-ask-$i" timeline_turn "{\"text\":\"${ASK[$i]}\"}" 90; done
+for i in 0 1 2; do c "04-ask-$i" timeline_turn "{\"text\":\"${ASK[$i]}\"}" 90; c "04-body-$i" last_remote_body '{}'; done
 c 04-body last_remote_body '{}'
 c 04-state state
 c 04-rows timeline_rows '{"last":6}'
