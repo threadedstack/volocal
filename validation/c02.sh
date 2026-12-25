@@ -32,7 +32,8 @@ DEV="${VOLOCAL_DEVICE:-3D3E58F9-30DF-581B-8251-D89C9A52B24B}"
 export CONFIG="${CONFIG:-Perf}"
 fail=0
 . scripts/c01-lib.sh
-RAW="${1:-}"; PART=main; case "$RAW" in *+spoken) PART=spoken ;; esac
+# `SECTION` is this script's part: c01_resolve below sets its own `PART` (the C01 part of the model), which is another thing and used to overwrite this one.
+RAW="${1:-}"; SECTION=main; case "$RAW" in *+spoken) SECTION=spoken ;; esac
 c01_resolve "${RAW%%+*}"
 KEY="$RAW"
 NCTX="${C02_NCTX:-4096}"            # the user-override size (the one C01 measured its override baseline at)
@@ -110,7 +111,7 @@ PY
 )"
 turn() { c "$1" timeline_turn "{\"text\":\"$2\",\"timeout\":$TURN_LIMIT}" $((TURN_LIMIT+20)); }
 
-if [ $PART = main ]; then
+if [ $SECTION = main ]; then
 c seed bg_seed "{\"exchanges\":$EXCH,\"messageTokens\":60}"
 turn t1 "Say hello in one short sentence."
 turn t2 "Tell me one small thing about the number two, in one short sentence."
@@ -218,7 +219,7 @@ ck "$EV/$KEY-st13.json" 'r["lastPrefix"]["reused"]>0.5*r["lastPrefix"]["total"]'
 
 fi
 
-if [ $PART = spoken ]; then
+if [ $SECTION = spoken ]; then
 # 7. Spoken turns: first token and first audio against the C01 baseline, audio underruns, and the turn that interrupts a build.
 Q=("Say hello in one short sentence." "Tell me one small thing about the number two, in one short sentence." "And one more small thing about the number three, in one short sentence." "What about the number four, in one short sentence?" "And the number five, in one short sentence.")
 for i in 0 1 2 3 4; do

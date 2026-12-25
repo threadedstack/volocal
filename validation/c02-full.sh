@@ -22,8 +22,9 @@ DEV="${VOLOCAL_DEVICE:-3D3E58F9-30DF-581B-8251-D89C9A52B24B}"
 export CONFIG="${CONFIG:-Perf}"
 fail=0
 . scripts/c01-lib.sh
-RAW="${1:-}"; PART=${RAW##*+}
-case "$PART" in fill|step) ;; *) echo "usage: $0 <model key>+fill|+step"; exit 2 ;; esac
+# `SECTION` is this script's part: c01_resolve below sets its own `PART` (the C01 part of the model), which is another thing and used to overwrite this one.
+RAW="${1:-}"; SECTION=${RAW##*+}
+case "$SECTION" in fill|step) ;; *) echo "usage: $0 <model key>+fill|+step"; exit 2 ;; esac
 c01_resolve "${RAW%%+*}"
 KEY="$RAW"
 STATE="$ROOT/build/c02-full"; mkdir -p "$STATE"
@@ -47,7 +48,7 @@ PY
 c01_require_install calibration
 $D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
 c01_require_installed
-if [ $PART = step ]; then
+if [ $SECTION = step ]; then
   # What `fill` left: the settings it saved (the phone now holds the run's), the model at the automatic size, the filled window.
   [ -f "$STATE/pending" ] && [ -f "$STATE/orig.env" ] || { echo "FAIL $KEY needs ${KEY%+step}+fill to have run just before it"; exit 1; }
   PARSED="$(cat "$STATE/orig.env")"
@@ -67,7 +68,7 @@ SAVED=0; eval "$PARSED"
 restore() {
   local rc=$?
   # `fill` that passed leaves the app as it is for `step`; anything else puts the phone back.
-  if [ $PART = fill ] && [ $rc = 0 ]; then touch "$STATE/pending"; echo "left filled for the +step part"; exit 0; fi
+  if [ $SECTION = fill ] && [ $rc = 0 ]; then touch "$STATE/pending"; echo "left filled for the +step part"; exit 0; fi
   rm -f "$STATE/pending"
   $D cmd side_build_cancel >/dev/null 2>&1
   $D cmd reset_chat >/dev/null 2>&1; $D cmd mic_isolate '{"on":false}' >/dev/null 2>&1
@@ -84,7 +85,7 @@ restore() {
 trap restore EXIT
 SAVED=1
 
-if [ $PART = fill ]; then
+if [ $SECTION = fill ]; then
 # The automatic size: no user value for the model.
 $D cmd set_setting '{"key":"llm.mode","value":"localOnly"}' >/dev/null
 $D cmd mic_isolate '{"on":true}' >/dev/null
@@ -104,13 +105,13 @@ ck "$EV/$KEY-full-s0.json" 'r["mechanism"] is not None and r["model"]=="'"$FILE"
 fi
 
 Q=("Say hello in one short sentence." "Tell me one small thing about the number two, in one short sentence." "And one more small thing about the number three, in one short sentence." "What about the number four, in one short sentence?" "And the number five, in one short sentence." "Last one, the number six, in one short sentence.")
-for i in $([ $PART = fill ] && echo "0 1" || echo "2 3 4"); do
+for i in $([ $SECTION = fill ] && echo "0 1" || echo "2 3 4"); do
   xcrun devicectl device copy to --device "$DEV" --domain-type appDataContainer --domain-identifier com.threadedstack.volocal \
     --source "$(scripts/make-utterance.sh "${Q[$i]}" --gap-ms 300 --rate 170 --out build/utterances/c02f-q$i.aiff)" --destination Documents/c02f-q$i.aiff --quiet >/dev/null 2>&1 \
     || { echo "FAIL copy recording $i"; exit 1; }
 done
 
-if [ $PART = fill ]; then
+if [ $SECTION = fill ]; then
 # Two spoken turns measure `v` and `b`; then the window is filled by exchanges up to a few short of the trigger, and read once by the prewarm.
 c sp0 bg_turn '{"audio":"c02f-q0.aiff","limitS":300}' 320
 c sp1 bg_turn '{"audio":"c02f-q1.aiff","limitS":300}' 320
@@ -122,7 +123,7 @@ ck "$EV/$KEY-full-w1.json" 'r["reached"]' "the prewarm read the filled window in
 c st0 bg_state
 python3 -I -c "import json;d=json.load(open('$EV/$KEY-full-st0.json'));r=d.get('result',d);json.dump({'messages':r['historyMessages'],'warnings':r['memoryWarnings']},open('$STATE/fill.json','w'))"
 fi
-if [ $PART = step ]; then
+if [ $SECTION = step ]; then
 c step0 step_state '{}'
 # Before: a spoken turn with the window full and its prompt reused.
 c before bg_turn '{"audio":"c02f-q2.aiff","limitS":300}' 320
