@@ -84,9 +84,21 @@ final class LLMManager: ObservableObject {
 
     /// Installs a composed prompt on the local provider (persona text + protected mood-instruction suffix).
     func applyPrompt(_ c: PromptComposer.Composed) {
+        var c = c
+        c.rules = RulesBlock.render(alwaysRules)
         composed = c
         local.persona = c.persona
+        local.alwaysRules = c.rules
         local.protectedSuffix = c.suffix
+    }
+
+    /// The user's always-rules that are on, in list order (R01a); they sit after the persona in the prompt of both paths.
+    private(set) var alwaysRules: [String] = []
+
+    /// Installs the always-rules on the composed prompt in force (`RuleStore` calls it after every change).
+    func setAlwaysRules(_ texts: [String]) {
+        alwaysRules = texts
+        applyPrompt(composed)
     }
 
     /// Token overhead of the composed prompt with the loaded tokenizer (`[prompt] tokens= instr_tokens=`), nil without a model.

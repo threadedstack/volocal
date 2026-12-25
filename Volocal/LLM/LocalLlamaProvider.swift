@@ -142,6 +142,10 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     You're speaking out loud, so avoid markdown, code blocks, or lists. \
     Be friendly, direct, and natural.
     """
+    /// The user's always-rules block (`RulesBlock`), "" when there is none: it follows the persona in the system prompt (R01a).
+    var alwaysRules = ""
+    /// What the prompt carries in front of the protected suffix: the persona, then the rules.
+    var personaSide: String { alwaysRules.isEmpty ? persona : persona + PromptComposer.separator + alwaysRules }
     /// Always-kept tail of the system prompt (the mood instruction, M01). Never truncated.
     var protectedSuffix = ""
 
@@ -569,8 +573,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private(set) var lastMessageCounts = (tokenized: 0, cached: 0)
 
     /// The system block as the next prompt would carry it, from the current persona and tool settings.
-    private func currentSystemText(tools: [ToolSpec]) -> String {
-        ChatTemplates.sanitize(persona) + PromptComposer.suffix(protectedSuffix, tools: tools)
+    private func currentSystemText(tools: [ToolSpec], withRules: Bool = true) -> String {
+        ChatTemplates.sanitize(withRules ? personaSide : persona) + PromptComposer.suffix(protectedSuffix, tools: tools)
     }
 
     /// Tokens the rendered tool section adds to a prompt with this system block: the template's whole tool section, wrapper
@@ -593,10 +597,16 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         let reply = ContextBudget.replyReserve(sampling, thinking: thinking)
         let tools = promptTools.map(\.forLocal)
         let sysText = currentSystemText(tools: tools)
+        // `rul` is what the always-rules add to the system block: the block's tokens with them less without them, so `sys + rul` is
+        // the system block's real token count (the separator and the joins included).
+        let bareText = alwaysRules.isEmpty ? sysText : currentSystemText(tools: tools, withRules: false)
         guard let ctx = llamaContext else {
-            return (ContextBudget(window: n, system: ContextBudget.estimate(sysText, charsPerToken: nil), reply: reply), false)
+            let bare = ContextBudget.estimate(bareText, charsPerToken: nil)
+            return (ContextBudget(window: n, system: bare, rules: ContextBudget.estimate(sysText, charsPerToken: nil) - bare, reply: reply), false)
         }
-        let sys = await ctx.tokenCount(sysText)
+        let withRules = await ctx.tokenCount(sysText)
+        let sys = alwaysRules.isEmpty ? withRules : await ctx.tokenCount(bareText)
+        let rul = max(0, withRules - sys)
         let toolTokens = await renderedToolTokens(tools, system: sysText, ctx: ctx)
         var c: BudgetCapture
         if let cap = lastBudgetCapture { c = cap } else {
@@ -605,7 +615,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             c = BudgetCapture(systemText: sysText, toolSpecs: tools, messageTokens: 0, imageTokens: 0, extraTexts: [], incoming: 0, prompt: probe)
         }
         // What that prompt held, counted as it was then.
-        let thenSys = c.systemText == sysText ? sys : await ctx.tokenCount(c.systemText)
+        let thenSys = c.systemText == sysText ? withRules : await ctx.tokenCount(c.systemText)
         let thenTools = c.toolSpecs == tools && c.systemText == sysText ? toolTokens : await renderedToolTokens(c.toolSpecs, system: c.systemText, ctx: ctx)
         var extras = 0
         for t in c.extraTexts { extras += await ctx.tokenCount(t) }
@@ -613,7 +623,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         if let known = c.promptTokens { total = known } else { total = await ctx.tokenCount(c.prompt) }
         if lastBudgetCapture != nil, lastBudgetCapture?.prompt == c.prompt { lastBudgetCapture?.promptTokens = total }
         let templateTokens = max(0, total - thenSys - thenTools - c.messageTokens - extras)
-        let budget = ContextBudget(window: n, system: sys, tools: toolTokens, reply: reply, template: templateTokens,
+        let budget = ContextBudget(window: n, system: sys, rules: rul, tools: toolTokens, reply: reply, template: templateTokens,
                                    history: c.messageTokens + c.imageTokens + extras, incoming: c.incoming)
         return (budget, true)
     }
@@ -923,7 +933,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         // A leading system message replaces the persona for this call; the rest is the conversation, cut to
         // the voice history window (whole turns, oldest first, with hysteresis so the prefix stays stable).
         var conversation = messages
-        var personaText = persona
+        var personaText = personaSide
         if let first = conversation.first, first.role == .system {
             personaText = first.content
             conversation.removeFirst()
