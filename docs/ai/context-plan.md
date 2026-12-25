@@ -874,13 +874,13 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   ceilings and come first. The wording below was chosen in T03 by measurement (about thirty answers per question on the
   phone's model file; the evidence is recorded in `docs/ai/evidence/T03/`) and lives in `RecallBlock` only. It was measured again on
   the remote form (the request as the app sends it, tools on offer and no `[mood:` prefill) against the local form (the same prompt with the
-  prefill) with ten candidates, 30 answers per question and path over the three questions, at the app's sampling, on the Mac server (the same
-  GGUF). The wording below holds the fact in 0.656 of the remote answers (14/30, 20/30, 25/30) and 0.856 of the local ones (22/30, 25/30, 30/30).
-  The six candidates that change only the header, the labels or the order of the two lines are within the noise of 90 answers (best 0.678 remote,
-  0.856 local). Of the three that change the structure, the block after the question (0.556 remote, 0.678 local) and the block as its own message
-  (0.411, 0.811) are worse, and an explicit line "Answer the question below from these facts when it is about them." between the block and the
-  question is clearly better: 0.844 remote and 0.967 local. That candidate is not adopted here: it changes the text the user message carries and
-  needs its own decision (plan review). `scripts/fixtures/recall-wording.py` is re-run whenever `RecallBlock` changes
+  prefill), ten candidates, 30 answers per question and path over the three questions, at the app's sampling, on the Mac server (the same GGUF).
+  Without the last line below, the block held the fact in 0.656 of the remote answers (14/30, 20/30, 25/30) and 0.856 of the local ones (22/30,
+  25/30, 30/30). The six candidates that change only the header, the labels or the order of the two lines are within the noise of 90 answers (best
+  0.678 remote, 0.856 local); the block after the question (0.556, 0.678) and as its own message (0.411, 0.811) are worse; the explicit line
+  "Answer the question below from these facts when it is about them." after the block is clearly better and is the form shipped: 0.844 remote
+  (23/30, 27/30, 26/30) and 0.967 local (28/30, 29/30, 30/30). The line is part of the block (its tokens are counted with it in `rec`, the ceiling
+  and the saved block). `scripts/fixtures/recall-wording.py` is re-run whenever `RecallBlock` changes
   (`docs/ai/evidence/T03/wording-results.json`, `remote-phrasing.json`):
 
   ```
@@ -888,6 +888,7 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   2026-12-02, the user said: My sister Dana's wedding is on June 14.
   2026-12-02, you replied: I'll remember that.
   [End of memory]
+  Answer the question below from these facts when it is about them.
   ```
 
 - **Why on the user message and not in the system block:** the system block must not change between compaction
@@ -1104,15 +1105,8 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
   several weeks of seeded turns adds only the hits that pass.
 - **On-device validation:** `validation/t03.sh` (serial-audio, local; estimated 6 minutes) and `validation/t03-remote.sh`
   (estimated 4 minutes), both: a name, a number and a
-  preference planted, then Reset chat (they are now outside the window); asked in other words: on the local path the reply contains
-  each; on the remote path what the phone decides is the request, so for each of the three questions with recall on the request the Mac server
-  receives carries the recall block, in front of the question, exactly as `RecallBlock` rendered it for those hits, and with recall off it carries
-  none and the reply does not hold the fact; the three recall-on replies are recorded with whether each holds its fact, not asserted, because
-  what the server's model does with the block is measured where it runs: 0.656 of the answers hold the fact on the remote form against 0.856 on
-  the local form (the figures of 4.10, `scripts/fixtures/recall-wording.py`, re-run whenever `RecallBlock` changes), recorded as measured, not a target. The cause is that the remote
-  request has no `[mood:` prefill: with tools on offer the prefill decision needs the model's own scores (spec lines 207 and 208), which a
-  server does not give; evidence `docs/ai/evidence/T03/remote-phrasing.json` (the request replayed without the tools, or with the prefill, and
-  the rendered prompts compared). An exact name asked alone, a real name from the committed set that the term-kind rule catches, is recalled; with recall off it does not; `embed_dump` writes the phone's embeddings of the calibration rows and queries; the cut in
+  preference planted, then Reset chat (they are now outside the window); asked in other words: the reply contains
+  each (on both paths, asserted; the request the Mac server receives carries the block exactly as `RecallBlock` rendered it); an exact name asked alone, a real name from the committed set that the term-kind rule catches, is recalled; with recall off it does not; `embed_dump` writes the phone's embeddings of the calibration rows and queries; the cut in
   `docs/ai/evidence/T03/calibration.json` was fitted on those phone vectors (`"vectors": "phone"`), and `t03.sh` computes the set's
   decisions on the phone at the shipped cut, compares them with the committed values and records the phone-against-Mac drift;
   acceptance is that the app's code path reproduces the script's decisions, with zero unrelated queries accepted at every
@@ -1463,7 +1457,7 @@ Runs after T05 and every item before it, because the defaults depend on the fini
 | 8 Search by full text and embeddings; memory tool | 4.9, 4.11 | T02 (done), T03, T04 | paraphrase and exact-name finds; the model calls the tool and answers from it | `t02.sh`, `t04.sh`, `t04-remote.sh` |
 | 9 Rev 5 still applies: budget, rolling window, summarising in the background | 4.1, 4.3, 4.4 | C03, C02, C04 | as items 1, 4 and 5 | as above |
 | 10 No hard-coded limits | whole document | C03 part 2, T03 | the source grep finds none of the removed names; search has no depth, minimum or default limit | sim tests of C03 and T03 |
-| Agreed: automatic recall besides the tool | 4.10 | T03 | planted facts recalled after Reset chat (local: the reply holds each; remote: the request carries the block, the model's use of it measured: 0.656 remote, 0.856 local); none with recall off | `t03.sh`, `t03-remote.sh` |
+| Agreed: automatic recall besides the tool | 4.10 | T03 | planted facts recalled after Reset chat; none with recall off | `t03.sh`, `t03-remote.sh` |
 | Agreed: raw turns never deleted | 4.2, 4.8 | C04, T05 | raw turn and note counts unchanged by compaction | `c04.sh`, `t05.sh` |
 | Agreed: Reset clears the live window only; Erase memory wipes the timeline | 4.8 | T01 (done) | rows remain after Reset; tables empty after Erase | `t01.sh` |
 | Agreed: pictures saved as the text of the exchange | 4.8, 4.3 | T01 (done), C04 | no pixels stored; an image exchange enters a note as text | `t01.sh`, sim tests of C04 |

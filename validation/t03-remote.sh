@@ -3,13 +3,13 @@
 # covers: Volocal/Debug/HarnessCommands.swift Volocal/Debug/HarnessCommandsSearch.swift Volocal/Debug/HarnessCommandsTimeline.swift Volocal/App/SettingsStore.swift scripts/fixtures/recall-seed.py docs/privacy-policy.html
 # serial-audio
 # T03 on-device validation (automatic recall, the remote path): the saved facts are outside the live window; with the Mac server
-# answering, the request it receives carries the recall block, exactly as RecallBlock rendered it for those hits, in front of the question (what the
-# server's model does with it is recorded here and measured by scripts/fixtures/recall-wording.py); with recall off the request carries
+# answering, the request it receives carries the recall block, exactly as RecallBlock rendered it for those hits, in front of the question, and each
+# reply holds the fact; with recall off the request carries
 # none and the reply does not; before a remote turn is measured only the free cells bound the block and after it the endpoint's
 # read speed is measured; every reply carries a mood; the privacy policy says recalled lines go to a configured remote server.
 # The name asked alone, the unrelated turns and the wait follow the local check. The search model is downloaded only when it is not on the phone.
-# Finding: the remote request has no `[mood:` prefill (the spec leaves it to the local backend), so the served model's use of a recalled fact depends on the
-# question's wording (docs/ai/evidence/T03/remote-phrasing.json); the questions are the ones both checks share.
+# The remote request has no `[mood:` prefill (the spec leaves it to the local backend); the block's "Answer the question below from these facts" line is what
+# makes the served model use it (docs/ai/evidence/T03/remote-phrasing.json, wording-results.json).
 # Evidence -> docs/ai/evidence/T03/ (files named 04-*).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"

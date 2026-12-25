@@ -9,6 +9,9 @@ enum RecallBlock {
     /// about two answers in three used the recalled fact, with this header and the spelled-out speakers about five in six.
     static let header = "[Facts you remember about the user from earlier conversations, use them if they help]"
     static let footer = "[End of memory]"
+    /// Between the block and the question (T03, measured on the remote form and the local form: 0.844 and 0.967 of the answers hold the recalled fact,
+    /// against 0.656 and 0.856 without it; `docs/ai/evidence/T03/wording-results.json`). It is part of the block: its tokens are counted with it.
+    static let instruction = "Answer the question below from these facts when it is about them."
     static let userLabel = "the user said"
     static let assistantLabel = "you replied"
 
@@ -46,14 +49,14 @@ enum RecallBlock {
         func oneLine(_ s: String) -> String { s.components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }.joined(separator: " ") }
         var t = oneLine(text)
         // Until nothing is left: removing one marker can join the pieces of another.
-        while let found = [header, footer].lazy.compactMap({ t.range(of: $0, options: .caseInsensitive) }).first {
+        while let found = [header, footer, instruction].lazy.compactMap({ t.range(of: $0, options: .caseInsensitive) }).first {
             t.removeSubrange(found)
             t = oneLine(t)
         }
         return t
     }
 
-    private static func render(_ lines: [String]) -> String { ([header] + lines + [footer]).joined(separator: "\n") }
+    private static func render(_ lines: [String]) -> String { ([header] + lines + [footer, instruction]).joined(separator: "\n") }
 
     /// Builds the block for `hits` (best first, already through the gate) within `ceiling` tokens. A hit is the matched
     /// turn with the other half of its exchange (oldest first inside the hit); only whole hits go in, in rank order, and one that
