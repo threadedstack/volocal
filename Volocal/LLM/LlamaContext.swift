@@ -43,6 +43,8 @@ struct StateCheckpoint: Sendable {
     let data: [UInt8]
     /// `nPast` (positions) at the snapshot: differs from `tokens` once an image precedes it (M-RoPE). 0 = same as `tokens`.
     var positions: Int = 0
+    /// Milliseconds the copy out of the context took (`llama_state_seq_get_data`).
+    var copyMs: Double = 0
     var megabytes: Double { Double(data.count) / 1_048_576 }
 
     /// FNV-1a over the token ids of `tokens[0..<count]`.
@@ -418,6 +420,9 @@ actor LlamaContext {
             c.n_threads_batch = Int32(threads.batch)
             c.type_k = ggml(p.cacheTypeK)
             c.type_v = ggml(p.cacheTypeV)
+            c.n_seq_max = UInt32(p.nSeqMax)
+            c.kv_unified = p.kvUnified
+            if let full = p.swaFull { c.swa_full = full }
             switch p.flashAttn {
             case .auto: c.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_AUTO
             case .enabled: c.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED
@@ -857,7 +862,7 @@ actor LlamaContext {
             guard rc >= 0 else {
                 prefixValid = false
                 cancelState.markFailed()
-                logger.error("[llm.prefill] decode_failed rc=\(rc) chunk=\(chunks) tokens=\(total)")
+                logger.error("[llm.prefill] decode_failed rc=\(rc) chunk=\(chunks) tokens=\(total) footprint_mb=\(MemoryBudget.mb(MemoryBudget.footprint())) available_mb=\(MemoryBudget.mb(MemoryBudget.available()))")
                 throw LlamaContextError.decodeFailed
             }
             if let m = marks.first(where: { $0.entry == e }) { snapshot(context, entries: entries, count: e, positions: nPast, kind: m.kind) }
@@ -919,7 +924,8 @@ actor LlamaContext {
             logger.warning("[llm.prefix] snapshot failed wrote=\(wrote) size=\(size)")
             return
         }
-        let ck = StateCheckpoint(tokens: pos, hash: KVEntries.hash(entries, count: pos), data: data, positions: positions)
+        let copyMs = Double(DispatchTime.now().uptimeNanoseconds - t0) / 1e6
+        let ck = StateCheckpoint(tokens: pos, hash: KVEntries.hash(entries, count: pos), data: data, positions: positions, copyMs: copyMs)
         switch kind {
         case .system: systemCheckpoint = ck
         case .rolling: rollingCheckpoint = ck
@@ -929,6 +935,26 @@ actor LlamaContext {
         snapshotCount += 1
         let ms = Double(DispatchTime.now().uptimeNanoseconds - t0) / 1e6
         logger.info("[llm.prefix] snapshot kind=\(kind.rawValue) tokens=\(pos) mb=\(String(format: "%.1f", ck.megabytes)) ms=\(String(format: "%.1f", ms))")
+    }
+
+    /// C01: the checkpoints the context holds now, each with its size, the time its copy out took when it was snapshotted, and the time
+    /// to restore it into the context (measured here, with the context's own restore call). The live state is gone afterwards.
+    func checkpointCosts() -> [[String: Any]] {
+        guard let context else { return [] }
+        var rows: [[String: Any]] = []
+        let all: [(CheckpointKind, StateCheckpoint?)] = [(.system, systemCheckpoint), (.rolling, rollingCheckpoint), (.turn, turnCheckpoint), (.beforeLastFrame, beforeLastFrameCheckpoint)]
+        for (kind, ck) in all {
+            guard let ck else { continue }
+            resetMemory(context)
+            let t0 = DispatchTime.now().uptimeNanoseconds
+            let wrote = ck.data.withUnsafeBufferPointer { llama_state_seq_set_data(context, $0.baseAddress, $0.count, 0) }
+            let restore = Double(DispatchTime.now().uptimeNanoseconds - t0) / 1e6
+            rows.append(["kind": kind.rawValue, "tokens": ck.tokens, "mb": (ck.megabytes * 10).rounded() / 10, "copyMs": (ck.copyMs * 10).rounded() / 10,
+                         "restoreMs": wrote > 0 ? (restore * 10).rounded() / 10 : NSNull()])
+        }
+        resetMemory(context)
+        prefixValid = false
+        return rows
     }
 
     /// Total bytes held by the snapshots (counts toward phys_footprint and D05).
@@ -1087,7 +1113,7 @@ actor LlamaContext {
         if rc != 0 {
             // Aborted (2) or any failure while a cancel/background abort is pending is a cancel, never decodeFailed.
             if rc == 2 || cancelState.isAborted { stop(.cancel) } else {
-                logger.error("[llm.gen] decode_failed rc=\(rc) n_cur=\(nCur)")
+                logger.error("[llm.gen] decode_failed rc=\(rc) n_cur=\(nCur) footprint_mb=\(MemoryBudget.mb(MemoryBudget.footprint())) available_mb=\(MemoryBudget.mb(MemoryBudget.available()))")
                 cancelState.markFailed()
                 stop(.error)
             }

@@ -20,6 +20,7 @@ enum HarnessCommands {
         HarnessCommandsGGUF.install(pipeline: pipeline)
         HarnessCommandsSampling.install(pipeline: pipeline)
         HarnessCommandsMatrix.install(pipeline: pipeline)
+        HarnessCommandsContext.install(pipeline: pipeline)
         HarnessCommandsCatalog.install()
         HarnessCommandsHF.install()
         HarnessCommandsDownload.install()
@@ -974,7 +975,7 @@ enum HarnessCommands {
     }
 
     /// Feeds a WAV/AIFF from Documents into the live STT input at real-time pace (mic muted meanwhile).
-    private static func injectAudio(pipeline: VoicePipeline, rel: String, gain: Float = 1) async throws -> [String: Any] {
+    static func injectAudio(pipeline: VoicePipeline, rel: String, gain: Float = 1, onStart: (@Sendable () -> Void)? = nil) async throws -> [String: Any] {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let file = try AVAudioFile(forReading: docs.appendingPathComponent(rel))
         pipeline.debugEnsureSTTListening()
@@ -985,6 +986,8 @@ enum HarnessCommands {
         let bridge = pipeline.sharedAudio.bridge
         bridge.micMuted = true
         defer { bridge.micMuted = false }
+        let startedAt = CFAbsoluteTimeGetCurrent()
+        onStart?()
         let format = file.processingFormat
         // A microphone delivers short buffers on a steady clock. 256 ms bursts, each followed by a relative sleep
         // (the recogniser sees a burst, then a gap, and the sleeps' overshoot adds up on a busy phone), are not that
@@ -1005,6 +1008,7 @@ enum HarnessCommands {
             deadline += .seconds(Double(buf.frameLength) / format.sampleRate)
             try await clock.sleep(until: deadline)
         }
+        let speechEndAt = CFAbsoluteTimeGetCurrent()   // the end of the user's utterance (plan 4.6): the last speech frame has played in
         // Trailing silence so end-of-utterance fires.
         if let silence = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: chunk) {
             silence.frameLength = chunk
@@ -1017,7 +1021,7 @@ enum HarnessCommands {
                 try await clock.sleep(until: deadline)
             }
         }
-        return ["frames": frames, "sampleRate": format.sampleRate]
+        return ["frames": frames, "sampleRate": format.sampleRate, "startedAt": startedAt, "speechEndAt": speechEndAt, "endedAt": CFAbsoluteTimeGetCurrent()]
     }
 }
 #endif

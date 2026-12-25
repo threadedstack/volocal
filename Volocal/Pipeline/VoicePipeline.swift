@@ -68,6 +68,11 @@ final class VoicePipeline: ObservableObject {
     #if DEBUG
     /// Turns started so far, for the harness's `wait_turn`.
     var debugTurnsBegun: Int { tracker.turnsBegun }
+    /// C01 harness: the recogniser runs and its final transcripts are dropped (no turn, nothing in the history or the timeline).
+    var debugDropFinals = false
+    /// C01 harness: the live history cap while a baseline holds the window full (main caps it at `maxHistoryEntries`); nil = main's cap.
+    var debugHistoryEntryLimit: Int?
+    private(set) var debugDroppedFinals: [String] = []
     #endif
     private var cancellables = Set<AnyCancellable>()
 
@@ -581,6 +586,15 @@ final class VoicePipeline: ObservableObject {
         sttManager.onSpeechDetected = { [weak self] in self?.speechDetected() ?? true }
         sttManager.onUtteranceCompleted = { [weak self] text in
             Task { @MainActor in
+                #if DEBUG
+                if let self, self.debugDropFinals {
+                    // Dropped like a transcript that starts no turn: the recogniser and the utterance state are made ready for the next one.
+                    self.debugDroppedFinals.append(text)
+                    self.utteranceContext = nil
+                    self.sttManager.resetForNextUtterance()
+                    return
+                }
+                #endif
                 self?.handleUtterance(text, fromASR: true)
             }
         }
@@ -1352,6 +1366,10 @@ final class VoicePipeline: ObservableObject {
     /// Trim conversation history to prevent context overflow.
     /// Keeps the most recent exchanges within maxHistoryEntries.
     private func trimHistory() {
+        #if DEBUG
+        conversationHistory.trimEntries(limit: debugHistoryEntryLimit ?? maxHistoryEntries)
+        #else
         conversationHistory.trimEntries(limit: maxHistoryEntries)
+        #endif
     }
 }
