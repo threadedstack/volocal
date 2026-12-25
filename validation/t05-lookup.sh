@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+# T05 lookup after a day summary and after a period summary (context plan 4.3, 4.9, 4.11), local path, one model per invocation. The seed of
+# validation/t05.sh is reused: it left the five weeks and their summaries on the phone. Two facts have no fact line and are held by one note each:
+# the Madeira ferry gate (said 6 days ago, in the period that is not over, so only its DAY summary stands for it in the memory block) and the bicycle
+# frame number (said 32 days ago, in a finished period, so only the PERIOD summary stands for it). For each of the two:
+#   (i)   recall on, the summary shown: the reply uses the fact and the prompt holds it once, in the memory block, in no recall block and in no raw turn,
+#         counted per block in the rendered prompt;
+#   (ii)  recall off, the tool on, the summary cut from the block: `n` is set from `memory_state` (the measured block) to
+#         `sys + rul + tools + T + (mem - the entries the 4.2 order cuts first, up to and including the summary) + the newest exchange + R`, rounded down
+#         to a multiple of 256 as in c04-lookup.sh (a second load, read back), and `memory_state` (`preview`) must show that the block does not hold the
+#         fact before the question is asked; the model calls `search_memory` in its own native format and the reply uses the fact;
+#   (iii) the summary cut, recall on: the raw turn is found by recall (the fact in the recall block, not in the memory block).
+# Usage: validation/t05-lookup.sh <model key>
+# covers: Volocal/Memory/RollupPlanner.swift Volocal/Memory/RollupJob.swift Volocal/LLM/ContextAssembler.swift Volocal/LLM/LocalLlamaProvider+Memory.swift Volocal/LLM/PromptFitter.swift
+# covers: Volocal/Memory/MemoryBlock.swift Volocal/Memory/TimelineSearch.swift Volocal/Memory/TimelineMemory.swift Volocal/Memory/RecallBlock.swift Volocal/Tools/MemoryTool.swift
+# covers: Volocal/Pipeline/VoicePipeline.swift Volocal/Pipeline/VoicePipeline+MemoryTool.swift Volocal/Debug/HarnessCommandsCompact.swift Volocal/Debug/HarnessCommandsRollup.swift
+# covers: scripts/fixtures/t05-seed.py scripts/c01-model.py scripts/c01-lib.sh
+# serial-audio
+# Needs the device lock (VOLOCAL_LOCK_OWNER). Evidence -> docs/ai/evidence/T05/<key>-lookup-*.json. Every setting the run changes is put back on every path out.
+set -uo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
+EV="$ROOT/docs/ai/evidence/T05"; mkdir -p "$EV"
+D=scripts/device.sh
+export CONFIG="${CONFIG:-Perf}"
+fail=0
+. scripts/c01-lib.sh
+RAW="${1:-}"
+c01_resolve "${RAW%%+*}"
+KEY="$RAW-lookup"
+DEF="$(python3 -I -c "import json;d=json.load(open('Volocal/Resources/model-catalog.json'));print(d['defaultID'].split('/')[-1])")"
+TURN_LIMIT="${T05_TURN_LIMIT_S:-120}"
+c() { local n="$1"; shift; $D cmd "$@" > "$EV/$KEY-$n.json" 2>&1; }
+j() { python3 -I - "$EV/$KEY-$1.json" "$2" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1])); r=d.get("result",d)
+print(json.dumps(eval(sys.argv[2])))
+PY
+}
+turn() { c "$1" timeline_turn "{\"text\":\"$2\",\"timeout\":$TURN_LIMIT}" $((TURN_LIMIT+20)); }
+phone_identity() { $D cmd build_identity 2>/dev/null | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(d.get('result',d)['sha256'])" 2>/dev/null; }
+$D ensure >/dev/null 2>&1
+read -r WANT WANTFP < "$ROOT/build/c01-installed.identity" 2>/dev/null || WANT=""
+[ -n "$WANT" ] && [ "$(phone_identity)" = "$WANT" ] && [ "$(scripts/review.sh fingerprint)" = "$WANTFP" ] || { echo "FAIL the phone does not run this lane's current build: run c01@0-install first"; exit 1; }
+$D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
+c01_require_installed
+c settings0 get_settings; c cfg0 llm_config '{}'; c saving0 timeline_saving '{}'
+PARSED="$(python3 -I - "$EV/$KEY-settings0.json" "$EV/$KEY-saving0.json" "$EV/$KEY-cfg0.json" "$FILE" <<'PY'
+import json,sys
+s=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
+st,sv,cf,f=s(sys.argv[1]),s(sys.argv[2]),s(sys.argv[3]),sys.argv[4]
+print("MODE0=%s SAVING0=%s CAM0=%s RECALL0=%s CTX0='%s' TOK0=%s AUTO0=%s" % (st["llm"]["mode"], "true" if sv["saving"] else "false", st["camera"]["mode"],
+      "true" if st["memory"]["autoRecall"] else "false", json.dumps(st.get("ctxByModelID",{}).get(f)), cf["maxTokens"], "false" if st.get("autoCompactOffByModelID",{}).get(f) else "true"))
+PY
+)" || { echo "FAIL cannot read the settings to put back: nothing was changed"; exit 1; }
+SAVED=0; eval "$PARSED"
+restore() {
+  local rc=$?
+  $D cmd reset_chat >/dev/null 2>&1; $D cmd mic_isolate '{"on":false}' >/dev/null 2>&1
+  if [ "$SAVED" = 1 ]; then
+    $D cmd llm_config "{\"maxTokens\":$TOK0}" >/dev/null 2>&1
+    $D cmd timeline_saving "{\"on\":$SAVING0}" >/dev/null 2>&1
+    $D cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAM0\"}" >/dev/null 2>&1
+    $D cmd set_setting "{\"key\":\"memory.autoRecall\",\"value\":$RECALL0}" >/dev/null 2>&1
+    $D cmd set_setting "{\"key\":\"autoCompactByModelID.$FILE\",\"value\":$AUTO0}" >/dev/null 2>&1
+    $D cmd set_setting "{\"key\":\"llm.mode\",\"value\":\"$MODE0\"}" >/dev/null 2>&1
+    $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":$CTX0}" >/dev/null 2>&1
+    $D cmd select_model "{\"id\":\"$DEF\",\"force\":true}" 300 > "$EV/$KEY-restore-select.json" 2>&1
+  fi
+  exit $rc
+}
+trap restore EXIT
+SAVED=1
+
+# 1. The model at its automatic size, local only, recall on, a short reply; the seed of t05.sh is on the phone with its summaries.
+$D cmd set_setting '{"key":"llm.mode","value":"localOnly"}' >/dev/null
+$D cmd mic_isolate '{"on":true}' >/dev/null
+$D cmd set_setting '{"key":"camera.mode","value":"off"}' >/dev/null
+$D cmd set_setting '{"key":"memory.autoRecall","value":true}' >/dev/null
+$D cmd timeline_saving '{"on":true}' >/dev/null
+$D cmd set_setting "{\"key\":\"autoCompactByModelID.$FILE\",\"value\":true}" >/dev/null
+$D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":null}" >/dev/null
+c select select_model "{\"id\":\"$FILE\",\"force\":true}" 300
+c llm llm_config '{"maxTokens":96}'
+$D cmd reset_chat >/dev/null
+c ru rollup_state
+ck "$EV/$KEY-ru.json" 'r["nothingDue"] and any(s["level"]==2 for s in r["summaries"]) and any(s["level"]==3 for s in r["summaries"])' "the seed of t05.sh is on the phone with its day and period summaries (run validation/t05.sh $RAW first)"
+c eb embed_backlog '{"wait":true,"timeout":240}' 270
+ck "$EV/$KEY-eb.json" 'r["backlog"]==0 and r["embedder"]["loaded"]' "every turn, note and summary has its search vector"
+DAYFACT="3961"; PERFACT="5528"
+Q_DAY="Which gate does the Madeira ferry leave from?"; Q_PER="What is my bicycle frame number?"
+Q_DAY2="Which gate did I say the Madeira ferry leaves from? Look it up in your memory."; Q_PER2="What bicycle frame number did I give you? Look it up in your memory."
+
+# 2. (i) The summaries shown, recall on: the fact is once in the memory block, in no recall block and no raw turn.
+turn d1 "$Q_DAY"; c msd1 memory_state "{\"find\":\"$DAYFACT\"}"
+ck "$EV/$KEY-d1.json" '"'"$DAYFACT"'" in r["reply"]' "(i, day summary) recall on: the reply uses the gate"
+ck "$EV/$KEY-msd1.json" 'r["find"]["memoryBlock"]>=1 and r["find"]["recallBlocks"]==0 and r["find"]["rawTurns"]==0 and not any(e["level"]==1 and "'"$DAYFACT"'" in e["text"] for e in r["local"]["entries"])' "(i, day summary) the gate is in the prompt once, in the block's day summary, with no note under it shown, no recall block and no raw turn"
+turn p1 "$Q_PER"; c msp1 memory_state "{\"find\":\"$PERFACT\"}"
+ck "$EV/$KEY-p1.json" '"'"$PERFACT"'" in r["reply"]' "(i, period summary) recall on: the reply uses the frame number"
+ck "$EV/$KEY-msp1.json" 'r["find"]["memoryBlock"]>=1 and r["find"]["recallBlocks"]==0 and r["find"]["rawTurns"]==0 and any(e["level"]==3 and "'"$PERFACT"'" in e["text"] for e in r["local"]["entries"]) and not any(e["level"]<3 and "'"$PERFACT"'" in e["text"] for e in r["local"]["entries"])' "(i, period summary) the frame number is in the prompt once, in the block's period summary (no day summary or note under it shown), no recall block and no raw turn"
+c msc memory_state
+
+# 3. The window made too small so that the block cuts the summary, for one fact then the other: the second and third load.
+cut_n() {   # $1 = the fact: n for a block that has cut every entry up to and including the one that holds it
+  python3 -I - "$EV/$KEY-msc.json" "$1" <<'PY'
+import json,sys
+r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
+b=r["budget"]; es=sorted(r["local"]["entries"],key=lambda e:(e["first"],e["level"]))
+idx=max(i for i,e in enumerate(es) if sys.argv[2] in e["text"])
+cut=sum(e["tokens"] for e in es[:idx+1])
+print(((b["sys"]+b["rul"]+b["tools"]+b["T"]+(r["mem"]-cut)+r["newestExchange"]+b["R"])//256)*256)
+PY
+}
+ask_cut() {   # $1 label, $2 fact, $3 recall-off question, $4 recall-on question
+  local label="$1" fact="$2" q2="$3" q3="$4" t
+  t="$(cut_n "$fact")"
+  echo "   n for the block that has cut the summary of $label: $t (from memory_state)"
+  $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":{\"nCtx\":$t}}" >/dev/null
+  c sel-$label select_model "{\"id\":\"$FILE\",\"force\":true}" 300
+  c bg-$label bg_state
+  ck "$EV/$KEY-bg-$label.json" 'r["nCtx"]>0' "the model reloaded at n=$(j bg-$label 'r["nCtx"]') (asked $t, the context pads to a multiple of 256)"
+  c pre-$label memory_state "{\"preview\":true}"
+  ck "$EV/$KEY-pre-$label.json" '"'"$fact"'" not in json.dumps(r["preview"].get("entries",[]))' "before the question: the block the next prompt would carry does not hold the fact ($label)"
+  $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
+  turn t2-$label "$q2"
+  c rows-$label timeline_rows '{"last":8}'
+  ck "$EV/$KEY-rows-$label.json" 'any(x["role"]=="tool" and x.get("tool")=="search_memory" for x in r["rows"])' "(ii, $label) recall off: the model called search_memory (a tool row of the exchange)"
+  ck "$EV/$KEY-t2-$label.json" '"'"$fact"'" in r["reply"]' "(ii, $label) the reply uses the fact the tool returned"
+  $D cmd set_setting '{"key":"memory.autoRecall","value":true}' >/dev/null
+  turn t3-$label "$q3"; c ms3-$label memory_state "{\"find\":\"$fact\"}"
+  ck "$EV/$KEY-t3-$label.json" '"'"$fact"'" in r["reply"]' "(iii, $label) the summary cut, recall on: the reply uses the fact from the raw turn"
+  ck "$EV/$KEY-ms3-$label.json" 'r["find"]["memoryBlock"]==0 and r["find"]["recallBlocks"]>=1' "(iii, $label) the fact is in the recall block and not in the memory block"
+}
+ask_cut period "$PERFACT" "$Q_PER2" "$Q_PER"
+# Back to the automatic size for the second measurement of the block, then the day summary (every entry cut).
+$D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":null}" >/dev/null
+c sel-auto select_model "{\"id\":\"$FILE\",\"force\":true}" 300
+c msc memory_state
+ask_cut day "$DAYFACT" "$Q_DAY2" "$Q_DAY"
+exit $fail
