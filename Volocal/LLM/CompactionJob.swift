@@ -63,7 +63,7 @@ enum CompactionJob {
     }
 
     /// The exchanges of `rows` (in order), cut at reset markers: a chunk never crosses one, so each element is a run between markers. A run of
-    /// user rows is one exchange (the live window merges them too); rows before the first user row join the first exchange. An exchange is
+    /// user rows is one exchange (the live window merges them too); reply rows with no user row before them (after a marker) are an exchange of their own. An exchange is
     /// kept only when it is whole: followed by another exchange of its run, or answered (`lastFinal`: the newest reply is final, so the last
     /// exchange of the last run counts when it ends in a reply). The marker rows themselves belong to no exchange.
     static func exchanges(rows: [TimelineTurn], lastFinal: Bool) -> [[Exchange]] {

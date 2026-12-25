@@ -268,6 +268,19 @@ final class MemoryPromptTests: XCTestCase {
         XCTAssertNil(m.remoteCut.memory)
     }
 
+    // MARK: What the search leaves out is what the prompt shows
+
+    func testTheRowsTheLocalPromptsBlockShowsAreWhatTheSearchLeavesOut() {
+        let p = VoicePipeline()
+        let block = MemoryBlock(entries: [note(5, 8, "shown note")], facts: [MemoryFact(id: UUID(), text: "f", sourceSeq: 2, ts: t0)])
+        p.llmManager.local.memoryPart = MemoryPart(firstVerbatimSeq: 9, block: block, tokens: 7)
+        XCTAssertEqual(p.memoryShownRows(), [5...8, 2...2])
+        XCTAssertTrue(p.searchExclusions.contains(5...8))
+        XCTAssertEqual(p.llmManager.shownMemory().entrySpans, [5...8])
+        p.llmManager.local.memoryPart = nil
+        XCTAssertTrue(p.memoryShownRows().isEmpty)
+    }
+
     // MARK: Auto-compact, stored per model
 
     func testAutoCompactIsOnByDefaultStoredPerModelAndSetByKey() throws {
