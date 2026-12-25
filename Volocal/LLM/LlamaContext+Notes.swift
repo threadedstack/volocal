@@ -67,6 +67,9 @@ extension LlamaContext {
         }
     }
 
+    /// The cells a note job may use now; nil with no place for one.
+    var noteCells: Int? { notePlace()?.cells }
+
     private var liveCells: Int { KVEntries.cells(prefixValid ? kvEntries : []) }
 
     /// The second sequence of the shared buffer holds a build or a note job, and the cells they take: a turn with no room beside them takes them (4.4).

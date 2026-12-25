@@ -59,6 +59,21 @@ enum CompactionJob {
                            user: userMessage(source: source), maxTokens: maxOutputTokens(sourceTokens: sourceTokens))
     }
 
+    /// How many of the memory-writing `rules` go into a request: the first, whole, in list order, that fit beside the source (a single exchange of
+    /// the chunk) in `capacity`, the most the writer can take (4.13; the same policy as the always-rules: the first that does not fit and every rule
+    /// after it are left out). Counted with the writing model's tokenizer. nil capacity: every rule.
+    static func fittingRules(_ rules: [String], source: String, capacity: Int?, count: (String) -> Int) -> Int {
+        guard let capacity, !rules.isEmpty else { return rules.count }
+        let tokens = count(source)
+        var used = 0
+        while used < rules.count {
+            let r = request(source: source, sourceTokens: tokens, rules: Array(rules[0...used]))
+            guard count(r.system) + count(r.user) + r.maxTokens < capacity else { break }
+            used += 1
+        }
+        return used
+    }
+
     // MARK: Exchanges and chunks
 
     /// A whole exchange: the user's utterance(s), whatever the model did for them (tool steps) and its reply.

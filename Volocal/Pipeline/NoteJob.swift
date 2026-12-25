@@ -24,8 +24,6 @@ enum NoteWriteResult: Equatable, Sendable {
     case stopped
     /// The writer could not take the request now (no model loaded, no room in the cells): another writer, or a later break.
     case unavailable(String)
-    /// The prompt and its bound do not fit the cells there are (the memory-writing rules count in the prompt): a shorter chunk may.
-    case noRoom
     case failed(String)
 }
 
@@ -38,7 +36,14 @@ protocol NoteWriter: AnyObject {
     var modelID: String? { get }
     /// The calibration file's `c` for this model (the catalog models' planted-fact measurement), when it has one.
     var calibratedChunk: Int? { get }
+    /// The most tokens a request (its prompt and its bound) may take in this writer now, counted with the tokenizer `NoteJob` is given; nil when
+    /// the writer has no limit it can state.
+    var promptCapacity: Int? { get }
     func write(_ request: NoteRequest, stop: IdleStop) async -> NoteWriteResult
+}
+
+extension NoteWriter {
+    var promptCapacity: Int? { nil }
 }
 
 /// Order 30 (4.5): writes the notes. At every break the final exchanges that have no note yet are noted, one chunk at a time; a backlog is cut at
@@ -61,6 +66,8 @@ final class NoteJob: IdleJob {
     private let onWritten: () -> Void
     /// The user's memory-writing rules that are on, in list order (4.13); read at every request, so a change affects the notes written afterwards.
     private let rules: () -> [String]
+    /// Told how many of the memory-writing rules went into the last request (the Rules tab and the harness show the rest as left out).
+    private let onRulesUsed: (Int) -> Void
 
     // What the last passes did, for the harness and the checks.
     private(set) var accepted = 0
@@ -70,6 +77,8 @@ final class NoteJob: IdleJob {
     private(set) var jobs: [[String: Any]] = []
     /// The system prompt of the last request: the harness shows that the memory-writing rules are in it (and, with none on, that it is the fixed prompt).
     private(set) var lastSystem: String?
+    /// How many memory-writing rules the last request carried.
+    private(set) var rulesUsed: Int?
     /// `c` per writer model, read from the store on first use.
     private var sizes: [String: NoteChunkSize] = [:]
     /// After a rejection the next attempt at the same head takes this many exchanges.
@@ -78,8 +87,10 @@ final class NoteJob: IdleJob {
     private var waitingFor: (first: Int64, available: Int)?
 
     init(store: TimelineStore, writers: @escaping (String?) -> [NoteWriter], count: @escaping (String) -> Int, lastFinal: @escaping () -> Bool,
-         stepPending: @escaping () async -> Bool = { false }, onWritten: @escaping () -> Void = {}, rules: @escaping () -> [String] = { [] }) {
+         stepPending: @escaping () async -> Bool = { false }, onWritten: @escaping () -> Void = {}, rules: @escaping () -> [String] = { [] },
+         onRulesUsed: @escaping (Int) -> Void = { _ in }) {
         self.rules = rules
+        self.onRulesUsed = onRulesUsed
         self.store = store
         self.writers = writers
         self.count = count
@@ -149,28 +160,33 @@ final class NoteJob: IdleJob {
             let ws = writers(route)
             guard let first = ws.first else { return worked }
             var size = await size(for: first)
-            let request = CompactionJob.request(source: plan.source, sourceTokens: plan.sourceTokens, rules: rules())
-            lastSystem = request.system
+            // The memory-writing rules that go in are the first, whole, in list order, that fit beside a single exchange of the chunk (4.13); a
+            // chunk that does not fit the first writer with them is retried as single exchanges, as after a rejection.
+            let all = rules()
+            let single = CompactionJob.source(of: [plan.chunk[0]])
+            func build(for w: NoteWriter, source: String, tokens: Int) -> (NoteRequest, Int) {
+                let used = CompactionJob.fittingRules(all, source: single, capacity: w.promptCapacity, count: count)
+                return (CompactionJob.request(source: source, sourceTokens: tokens, rules: Array(all.prefix(used))), used)
+            }
+            if plan.chunk.count > 1, let cap = first.promptCapacity {
+                let r = build(for: first, source: plan.source, tokens: plan.sourceTokens).0
+                if count(r.system) + count(r.user) + r.maxTokens >= cap { override = (plan.chunk[0].firstSeq, 1); continue }
+            }
             let t0 = IdleWork.clock()
             var output: NoteOutput?
             var by: NoteWriter?
-            var short = false
             for w in ws {
+                let (request, used) = build(for: w, source: plan.source, tokens: plan.sourceTokens)
+                lastSystem = request.system; rulesUsed = used; onRulesUsed(used)
                 switch await w.write(request, stop: stop) {
                 case .written(let o): output = o; by = w
                 case .stopped: return worked
                 case .unavailable(let why): logger.info("[notes] \(w.route) unavailable: \(why)")
-                case .noRoom: short = true; logger.info("[notes] \(w.route) has no room for the prompt and its bound")
                 case .failed(let why): failures += 1; logger.warning("[notes] \(w.route) failed: \(why)")
                 }
                 if output != nil { break }
             }
-            // Every writer refused: the next break tries again. Where the cells were too few for a longer chunk, with the rules in the prompt, it
-            // takes the single exchanges, as after a rejection (4.3).
-            guard let output, let by else {
-                if short, plan.chunk.count > 1 { override = (plan.chunk[0].firstSeq, 1) }
-                return worked
-            }
+            guard let output, let by else { return worked }   // every writer refused: the next break tries again
             let seconds = IdleWork.clock() - t0
             let chunk = plan.chunk
             var record: [String: Any] = ["exchanges": chunk.count, "sourceTokens": plan.sourceTokens, "seconds": seconds, "route": by.route,
@@ -237,6 +253,6 @@ final class NoteJob: IdleJob {
 
     var json: [String: Any] {
         ["accepted": accepted, "rejections": rejections, "failures": failures, "facts": factsSaved,
-         "c": sizes.mapValues { $0.limit ?? NSNull() as Any }, "jobs": jobs, "lastSystem": lastSystem ?? NSNull()]
+         "c": sizes.mapValues { $0.limit ?? NSNull() as Any }, "jobs": jobs, "lastSystem": lastSystem ?? NSNull(), "rulesUsed": rulesUsed ?? NSNull()]
     }
 }

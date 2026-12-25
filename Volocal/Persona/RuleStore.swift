@@ -218,6 +218,9 @@ final class RuleStore: ObservableObject {
     /// How many of the rules that are on the prompt carries, whole and in list order (the budget's `rulesUsed`), as of the last refresh;
     /// nil before the first. The rules after those are left out whole because they do not fit the window.
     @Published private(set) var inUse: Int?
+    /// How many of the memory-writing rules that are on the last note request carried (whole, in list order); nil before the first request.
+    /// The rules after those are left out of the note prompt because they do not fit beside a single exchange in what the writer can take.
+    @Published var memoryUsed: Int?
 
     func refreshUse() async {
         guard let llm else { return }
@@ -227,7 +230,10 @@ final class RuleStore: ObservableObject {
     /// Whether the rule is in the prompt: false only when a refresh says the window has no room for it.
     func isInUse(_ id: UUID) -> Bool {
         guard let r = rule(id: id), r.enabled else { return false }
-        if r.memory { return true }   // a memory-writing rule goes to every note prompt
+        if r.memory {   // a memory-writing rule goes to every note prompt that has room for it
+            guard let used = memoryUsed else { return true }
+            return rules.filter { $0.enabled && $0.memory }.firstIndex { $0.id == id }.map { $0 < used } ?? false
+        }
         if r.topic != nil { return true }   // a topic rule is judged per turn against the free cells (the editor shows it)
         guard let used = inUse else { return true }
         return rules.filter { $0.enabled && $0.isAlways }.firstIndex { $0.id == id }.map { $0 < used } ?? false
@@ -315,7 +321,7 @@ final class RuleStore: ObservableObject {
     // MARK: State
 
     func stateJSON() -> [String: Any] {
-        ["count": rules.count, "rules": rules.map(\.json), "always": alwaysTexts, "memoryRules": memoryTexts, "topicRules": topicRules.map { ["id": $0.id, "topic": $0.phrase, "text": $0.text] }, "inUse": inUse ?? NSNull(), "block": RulesBlock.render(alwaysTexts),
+        ["count": rules.count, "rules": rules.map(\.json), "always": alwaysTexts, "memoryRules": memoryTexts, "memoryRulesInPrompt": memoryUsed.map { Array(memoryTexts.prefix($0)) } ?? memoryTexts, "memoryRulesLeftOut": memoryUsed.map { Array(memoryTexts.dropFirst($0)) } ?? [], "topicRules": topicRules.map { ["id": $0.id, "topic": $0.phrase, "text": $0.text] }, "inUse": inUse ?? NSNull(), "block": RulesBlock.render(alwaysTexts),
          "recoveredFromCorruption": recoveredFromCorruption, "file": fileURL.lastPathComponent]
     }
 }

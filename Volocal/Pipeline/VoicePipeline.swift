@@ -172,7 +172,8 @@ final class VoicePipeline: ObservableObject {
     /// The notes, summaries and facts the prompt can carry.
     let memoryContext = MemoryContext(store: TimelineRecorder.shared.store)
     private(set) lazy var localNoteWriter = LocalNoteWriter(provider: llmManager.local)
-    private(set) lazy var remoteNoteWriter = RemoteNoteWriter(config: { SettingsStore.shared.llm.remote }, thinkingOff: { [unowned self] in self.llmManager.local.thinking == .off })
+    private(set) lazy var remoteNoteWriter = RemoteNoteWriter(config: { SettingsStore.shared.llm.remote }, thinkingOff: { [unowned self] in self.llmManager.local.thinking == .off },
+                                                                       window: { [unowned self] in self.llmManager.remoteWindowTokens() })
 
     /// Who writes the next note (4.3): the model that is answering. A remote conversation asks the remote model first and the local one
     /// writes it when the request fails; a local one is the local model's.
@@ -268,7 +269,7 @@ final class VoicePipeline: ObservableObject {
                               count: { [weak self] in self?.noteTokens($0) ?? ContextBudget.estimate($0, charsPerToken: nil) }, lastFinal: final,
                               stepPending: { [weak self] in await self?.stepPending() ?? false },
                               onWritten: { [weak self] in self?.notesWritten() },
-                              rules: { RuleStore.shared.memoryTexts }))
+                              rules: { RuleStore.shared.memoryTexts }, onRulesUsed: { RuleStore.shared.memoryUsed = $0 }))
         llmManager.router.beforeLocalWarm = { [weak self] in await self?.idle.hedgeWarmupSettled() }
     }
 

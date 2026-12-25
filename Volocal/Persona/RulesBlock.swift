@@ -33,7 +33,7 @@ enum RulesBlock {
     // MARK: Memory-writing rules (context plan 4.13)
 
     /// The line in front of the memory-writing rules in a note prompt (the note job and, with the same prompt shape, the day and period
-    /// summary jobs). New prompt text, written here and nowhere else; pinned by `VolocalTests/Resources/rules-memory-lead.txt`. The rules
+    /// summary jobs). The rules that go in are the first, whole, in list order, that fit (`CompactionJob.fittingRules`). New prompt text, written here and nowhere else; pinned by `VolocalTests/Resources/rules-memory-block.txt`. The rules
     /// are the user's text, as for the other kinds.
     static let memoryLead = "The user has set these rules for what to keep in notes and what to leave out. Follow them when you write the note:"
 

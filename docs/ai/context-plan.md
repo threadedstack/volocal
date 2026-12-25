@@ -983,7 +983,12 @@ correction in section 7.
   text is still in a message in the window; it is injected again when that message has left the window.
 - **Memory writing.** The rule text is given to the note job and to the day and period summary jobs, as what to keep and what
   to leave out; the checks in code (4.3) still decide acceptance. A rule change affects notes written afterwards; notes and
-  summaries already written are never rewritten.
+  summaries already written are never rewritten. Memory writing is one *when* of a rule, so a rule is always, topic or memory-writing, never two.
+  The memory-writing rules that go into a request are the first, whole, in list order, that fit beside a single exchange of the chunk in what the
+  writer can take (the cells of the local second place, the remote window), counted with the writing model's tokenizer; a chunk that no longer fits
+  with them is retried as single exchanges, as after a rejection, so a note is always written. A rule that does not fit, and every rule after it, is
+  left out of that request and shown as the always-rules are (`memoryRulesLeftOut` in `rules_state`, "Not in use" in the Rules tab). The bound and
+  the checks of 4.3 use the source alone, never the rules.
 - **Both paths.** Always-rules and topic rules are part of the prompt on the local and the remote path. The note and summary
   requests carry the memory-writing rules on both. When a remote LLM is configured, rule text is sent to that server, and
   `docs/privacy-policy.html` says so (checked in R01, as the recall line is in T03).

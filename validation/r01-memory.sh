@@ -52,7 +52,8 @@ print(r["mode"], r["remote"]["baseURL"], r["remote"]["modelName"])
 PY
 )
 ORIGRECALL=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1])); r=r.get("result",r); print(json.dumps(r["memory"]["autoRecall"]))' "$EV/${PFX}00-orig-settings.json")
-ORIGSAVING=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1])); r=r.get("result",r); print(json.dumps(r.get("memory",{}).get("saveTimeline", True)))' "$EV/${PFX}00-orig-settings.json")
+c 00-orig-saving timeline_saving '{}'
+ORIGSAVING=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1])); r=r.get("result",r); print(json.dumps(r["saving"]))' "$EV/${PFX}00-orig-saving.json")
 [ -n "$ORIGMODE" ] && [ -n "$ORIGRECALL" ] || { echo "FAIL could not read the settings this check changes"; exit 1; }
 restore() {
   scripts/device.sh cmd rules_state '{"op":"clear"}' > "$EV/${PFX}exit-clear.json" 2>&1
@@ -65,6 +66,7 @@ PY
   scripts/device.sh cmd set_llm_mode "{\"mode\":\"$ORIGMODE\"}" > "$EV/${PFX}exit-mode.json" 2>&1
   scripts/device.sh cmd set_remote "{\"baseURL\":\"$ORIGURL\",\"modelName\":\"$ORIGMODEL\"}" > "$EV/${PFX}exit-remote.json" 2>&1
   scripts/device.sh cmd mic_isolate '{"on":false}' > "$EV/${PFX}exit-mic.json" 2>&1
+  scripts/device.sh cmd timeline_saving "{\"on\":$ORIGSAVING}" > "$EV/${PFX}exit-saving.json" 2>&1
   scripts/device.sh cmd reset_chat > "$EV/${PFX}exit-reset.json" 2>&1
   return 0
 }

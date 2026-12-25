@@ -125,6 +125,8 @@ final class RuleMemoryTests: XCTestCase {
         let route: String
         var modelID: String? = "model.gguf"
         var calibratedChunk: Int?
+        var capacity: Int?
+        var promptCapacity: Int? { capacity }
         var requests: [NoteRequest] = []
         var answer: (NoteRequest) -> NoteWriteResult
         init(route: String, answer: @escaping (NoteRequest) -> NoteWriteResult = { _ in note() }) { self.route = route; self.answer = answer }
@@ -188,33 +190,71 @@ final class RuleMemoryTests: XCTestCase {
         XCTAssertTrue(w.requests.last?.system.contains("Keep every price.") == true)
     }
 
-    func testTheRulesCountInTheNotePromptsSizeAndAChunkThatNoLongerFitsIsRetriedAsSingleExchanges() async throws {
+    private func job(_ s: TimelineStore, _ w: Writer, rules: [String], used: @escaping (Int) -> Void = { _ in }) -> NoteJob {
+        NoteJob(store: s, writers: { _ in [w] }, count: { [self] in tokens($0) }, lastFinal: { true }, rules: { rules }, onRulesUsed: used)
+    }
+    private func need(_ r: NoteRequest) -> Int { tokens(r.system) + tokens(r.user) + r.maxTokens }
+
+    func testTheRulesThatFitGoInWholeInListOrderAndTheRestAreLeftOutAndReported() async throws {
+        let rules = store()
+        let words = { (tag: String, n: Int) in (0..<n).map { "\(tag)\($0)" }.joined(separator: " ") }
+        let list = [words("aa", 10), words("bb", 60), words("cc", 5)]
+        for t in list { _ = try rules.add(text: t, memory: true) }
+        // Capacity: one exchange with the first rule fits, the second does not; the third would fit alone but comes after the one left out.
+        let probe = Writer(route: "local")
+        _ = await job(try await timeline(exchanges: 1), probe, rules: [list[0]]).run(stop: IdleStop())
+        let cap = need(try XCTUnwrap(probe.requests.first)) + 20
+        let w = Writer(route: "local"); w.capacity = cap
+        var reported: [Int] = []
+        let s = try await timeline(exchanges: 1)
+        _ = await job(s, w, rules: rules.memoryTexts, used: { reported.append($0) }).run(stop: IdleStop())
+        let r = try XCTUnwrap(w.requests.first)
+        XCTAssertTrue(r.system.hasSuffix(RulesBlock.renderMemory([list[0]])))
+        XCTAssertFalse(r.system.contains("bb0"))
+        XCTAssertFalse(r.system.contains("cc0"), "a rule after the first that does not fit is left out too")
+        XCTAssertLessThan(need(r), cap)
+        XCTAssertEqual(reported, [1])
+        let accepted = try await s.entries().count
+        XCTAssertEqual(accepted, 1, "the note is still written")
+        // The tab and the harness state show the rest as left out.
+        rules.memoryUsed = 1
+        XCTAssertEqual(rules.stateJSON()["memoryRulesLeftOut"] as? [String], [list[1], list[2]])
+        XCTAssertEqual(rules.stateJSON()["memoryRulesInPrompt"] as? [String], [list[0]])
+        XCTAssertTrue(rules.isInUse(rules.rules[0].id))
+        XCTAssertFalse(rules.isInUse(rules.rules[1].id))
+        XCTAssertFalse(rules.isInUse(rules.rules[2].id))
+    }
+
+    func testAChunkThatNoLongerFitsWithTheRulesIsRetriedAsSingleExchangesAndEveryNoteIsWritten() async throws {
         let rules = store()
         _ = try rules.add(text: (0..<50).map { "rulew\($0)" }.joined(separator: " "), memory: true)
-        func need(_ r: NoteRequest) -> Int { tokens(r.system) + tokens(r.user) + r.maxTokens }
-        func job(_ s: TimelineStore, _ w: Writer, rules: [String]) -> NoteJob {
-            NoteJob(store: s, writers: { _ in [w] }, count: { [self] in tokens($0) }, lastFinal: { true }, rules: { rules })
-        }
-        // One exchange's request with the rule: the cells there are leave room for that and a little more, not for three exchanges.
         let probe = Writer(route: "local")
         _ = await job(try await timeline(exchanges: 1), probe, rules: rules.memoryTexts).run(stop: IdleStop())
-        let cells = need(try XCTUnwrap(probe.requests.first)) + 30
-        func writer() -> Writer {
-            let w = Writer(route: "local") { r in need(r) < cells ? Writer.note() : .noRoom }
-            w.calibratedChunk = 1000   // `c` allows all three exchanges in one chunk
-            return w
-        }
-        // Without the rule the three exchanges are one chunk.
+        let cap = need(try XCTUnwrap(probe.requests.first)) + 30   // one exchange with the rule fits; three do not; three without the rule do
+        func writer() -> Writer { let w = Writer(route: "local"); w.calibratedChunk = 1000; w.capacity = cap; return w }
         let s0 = try await timeline(exchanges: 3), w0 = writer()
         _ = await job(s0, w0, rules: []).run(stop: IdleStop())
         let seq0 = try await s0.entries().map(\.firstSeq)
-        XCTAssertEqual(seq0, [1], "one chunk of the three exchanges")
-        // With it the same chunk no longer fits the cells, and each exchange is noted on its own.
+        XCTAssertEqual(seq0, [1], "without the rule the three exchanges are one chunk")
         let s1 = try await timeline(exchanges: 3), w1 = writer()
         let j1 = job(s1, w1, rules: rules.memoryTexts)
         for _ in 0..<3 { _ = await j1.run(stop: IdleStop()) }
         let seq1 = try await s1.entries().map(\.firstSeq)
-        XCTAssertEqual(seq1, [1, 3, 5])
-        XCTAssertGreaterThanOrEqual(need(try XCTUnwrap(w1.requests.first)), cells, "the first request, of the whole chunk, did not fit")
+        XCTAssertEqual(seq1, [1, 3, 5], "with it each exchange is noted on its own")
+        XCTAssertTrue(w1.requests.allSatisfy { need($0) < cap && $0.system.contains("rulew0") }, "no request is above what the writer takes, and the rule is in each")
+    }
+
+    func testTheBoundAndTheChecksUseTheSourceAloneNotTheRules() async throws {
+        let rules = store()
+        _ = try rules.add(text: "Mention 9999 always. " + (0..<80).map { "pad\($0)" }.joined(separator: " "), memory: true)
+        let s = try await timeline(exchanges: 1)
+        let w = Writer(route: "local") { r in .written(NoteOutput(text: "NOTE: It is 9999.\nFACTS:\n- none", finished: true, tokens: nil)) }
+        let j = job(s, w, rules: rules.memoryTexts)
+        _ = await j.run(stop: IdleStop())
+        let r = try XCTUnwrap(w.requests.first)
+        XCTAssertEqual(r.maxTokens, tokens(r.user.replacingOccurrences(of: "Conversation:\n", with: "")), "the bound is the source's")
+        XCTAssertEqual(j.rejections["numberNotInSource"], 1, "a number only the rule holds is not in the source")
+        let n = try await s.entries().count
+        XCTAssertEqual(n, 0)
     }
 }

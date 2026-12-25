@@ -12,6 +12,7 @@ final class LocalNoteWriter: NoteWriter {
 
     var modelID: String? { provider.llamaContext == nil ? nil : provider.tokenizerID }
     var calibratedChunk: Int? { provider.background.calibration?.noteChunkTokens }
+    var promptCapacity: Int? { provider.llamaContext?.noteCells }
 
     /// The sampling of a note job: the lowest temperature the settings allow; every other value as the model's default.
     nonisolated static func sampling(maxTokens: Int) -> SamplingParams {
@@ -40,7 +41,7 @@ final class LocalNoteWriter: NoteWriter {
             catch JobError.noLane { return .unavailable("no proven second place for this model (C01)") }
             catch { return .failed(error.localizedDescription) }
             if step.stopped { return .stopped }
-            if step.noRoom { return .noRoom }
+            if step.noRoom { return .unavailable("no cells for the note job") }
             if step.complete { return .written(NoteOutput(text: step.text, finished: step.finished, tokens: step.generatedTokens)) }
         }
     }
@@ -53,9 +54,12 @@ final class RemoteNoteWriter: NoteWriter {
     let route = "remote"
     private let config: () -> RemoteServerConfig
     private let thinkingOff: () -> Bool
-    init(config: @escaping () -> RemoteServerConfig, thinkingOff: @escaping () -> Bool) {
-        self.config = config; self.thinkingOff = thinkingOff
+    private let window: () -> Int
+    /// `window`: the remote window in force (the same lookup the always-rules and the budget use).
+    init(config: @escaping () -> RemoteServerConfig, thinkingOff: @escaping () -> Bool, window: @escaping () -> Int) {
+        self.config = config; self.thinkingOff = thinkingOff; self.window = window
     }
+    var promptCapacity: Int? { window() }
 
     var modelID: String? { "remote:" + config().modelName }
     var calibratedChunk: Int? { nil }

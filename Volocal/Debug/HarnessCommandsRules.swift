@@ -60,6 +60,7 @@ enum HarnessCommandsRules {
             out["topicIndex"] = ["texts": rows, "vectors": ((try? await TimelineRecorder.shared.store.topicVectorRefs(model: EmbedderModel.modelID)) ?? []).sorted()] as [String: Any]
             out["rulesInPrompt"] = Array(store.alwaysTexts.prefix(report.budget.rulesUsed))
             out["rulesLeftOut"] = Array(store.alwaysTexts.dropFirst(report.budget.rulesUsed))
+            out["memoryRulesLeftOut"] = store.stateJSON()["memoryRulesLeftOut"] ?? []
             out["remoteRulesInPrompt"] = Array(store.alwaysTexts.prefix(llm.remoteRuleCount()))
             return out
         }
