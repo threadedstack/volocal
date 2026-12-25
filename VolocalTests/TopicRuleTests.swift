@@ -411,6 +411,28 @@ final class TopicRuleTests: XCTestCase {
         XCTAssertEqual(restored.chatMessages[0].content, block + "\nfirst second")
     }
 
+    func testARulesMessageCarriesTheCountOfItsPromptTextAndIsCountedOnce() async throws {
+        let (on, phrase) = rule("garage", "Be careful with the door.")
+        let (p, _, _) = try await pipeline(rules: [(on, phrase)])
+        p.debugTokenCounter = ({ $0.utf8.count }, "test-tokenizer")
+        try await say(p, "What was the garage door code?")
+        let message = try XCTUnwrap(p.conversationHistory.first { $0.role == .user })
+        XCTAssertNotNil(message.rules)
+        XCTAssertNil(message.recall)
+        XCTAssertNil(message.tokens, "the count made at acceptance is of the words alone: it is not what the model reads")
+        XCTAssertNil(p.conversationHistory.chatMessages[0].tokens)
+        let prompt = message.promptText
+        XCTAssertEqual(prompt, message.rules! + "\n" + "What was the garage door code?")
+        p.llmManager.local.onTokensCounted?([(id: message.id, tokens: 123, content: prompt)], "test-tokenizer")
+        let carried = p.conversationHistory.chatMessages[0]
+        XCTAssertEqual(carried.tokens, 123, "the count of the prompt text, which the next turn's provider takes as it is")
+        XCTAssertEqual(carried.tokenizer, "test-tokenizer")
+        var counted = 0
+        let counts = await ContextBudget.messageTokens(p.conversationHistory.chatMessages, tokenizer: "test-tokenizer", imageTokens: { _ in 0 }, count: { _ in counted += 1; return 1 })
+        XCTAssertEqual(counts[0], 123)
+        XCTAssertEqual(counted, 0, "no message is counted again: the rules message and the reply carry theirs")
+    }
+
     func testTheWordingOfTheFrameLivesInRulesBlockOnly() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Volocal")
         var holders: [String] = []
