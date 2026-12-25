@@ -73,11 +73,6 @@ def check(ok, what):
     print(("PASS " if ok else "FAIL ") + what)
     if not ok: fails += 1
 
-# The remote check asks the first question as "What is ..." (the Mac server's model, at temperature 0, answered "What's my locker combination?" with
-# "I'll keep your locker combination safe." in 3 of 3 clean runs although the block with 27 14 9 was in the request, and "What is my locker combination?"
-# with the number in 1 of 1; docs/ai/evidence/T03/remote-locker-phrasing.json). The criterion is the same: the reply holds the fact.
-ASK_REMOTE = [("What is my locker combination?", "27")] + ASK[1:]
-
 def load(path):
     d = json.load(open(path))
     return d.get("result", d)
@@ -202,7 +197,7 @@ def timebound(ev, name="05"):
     check(big["tokens"] > small["tokens"], f"{name}: a larger wait gives more ({big['tokens']} tokens against {small['tokens']})")
 
 def remote(ev):
-    for i, (q, fact) in enumerate(ASK_REMOTE):
+    for i, (q, fact) in enumerate(ASK):
         t, s = load(f"{ev}/04-ask-{i}.json"), load(f"{ev}/04-state.json")
         rec = t["recall"]
         check(t["backend"] == "remote" and s["llm"]["remote"]["outcome"] == "ok" and s["llm"]["sampling"]["temperature"] == 0 and fact in t["reply"].lower() and rec["used"] > 0,
@@ -210,7 +205,7 @@ def remote(ev):
     body = load(f"{ev}/04-body.json")["body"]
     check("[Facts you remember about the user from earlier conversations" in body and "[End of memory]" in body, "the request sent to the Mac server carries the recall block")
     off = load(f"{ev}/04-off-ask-0.json")
-    check(ASK_REMOTE[0][1] not in off["reply"].lower(), f"Mac server, recall off, \"{ASK_REMOTE[0][0]}\": the reply does not hold \"{ASK_REMOTE[0][1]}\"")
+    check(ASK[0][1] not in off["reply"].lower(), f"Mac server, recall off, \"{ASK[0][0]}\": the reply does not hold \"{ASK[0][1]}\"")
     off_body = load(f"{ev}/04-off-body.json")["body"]
     check("[Facts you remember" not in off_body, "with recall off the request carries no block")
     first = load(f"{ev}/04-ask-0.json")["recall"]

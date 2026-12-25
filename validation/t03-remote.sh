@@ -24,7 +24,7 @@ print(("PASS " if ok else "FAIL ")+sys.argv[3]); sys.exit(0 if ok else 1)
 PY
 }
 c() { local n="$1"; shift; $D cmd "$@" > "$EV/$n.json" 2>&1; }
-ASK=("What is my locker combination?" "What do I call my beagle?" "When is Dana getting married?")   # the remote model answers "What is ..." (see recall-seed.py ASK_REMOTE)
+ASK=("What's my locker combination?" "What do I call my beagle?" "When is Dana getting married?")
 PLAIN=("Tell me a joke." "What's the capital of Australia?" "What is the speed of light?")
 BOTH="What do I call my beagle and when is Dana getting married?"
 
