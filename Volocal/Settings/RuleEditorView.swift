@@ -9,6 +9,7 @@ struct RuleEditorView: View {
     @State private var text: String
     @State private var enabled: Bool
     @State private var topic: String
+    @State private var memory: Bool
     @State private var saved = false
     @State private var sizeLine = ""
 
@@ -20,6 +21,7 @@ struct RuleEditorView: View {
         _text = State(initialValue: saved?.text ?? "")
         _enabled = State(initialValue: saved?.enabled ?? true)
         _topic = State(initialValue: saved?.topic ?? "")
+        _memory = State(initialValue: saved?.memory ?? false)
     }
 
     var body: some View {
@@ -38,12 +40,16 @@ struct RuleEditorView: View {
                         .harnessControl(id: "rule.text", text: $text)
                     Text(sizeLine).font(.caption.monospacedDigit()).foregroundStyle(.secondary).accessibilityIdentifier("rule.size")
                     if saved { Text("Saved").foregroundStyle(.secondary).accessibilityIdentifier("rule.saved") }
-                    Text("The model follows this in every reply. It is sent to the remote server when one is set up.").font(.footnote).foregroundStyle(.secondary)
+                    Text(memory ? "The model that writes a memory note follows this when it decides what to keep and what to leave out. It is sent to the remote server when one is set up."
+                                : "The model follows this in every reply. It is sent to the remote server when one is set up.").font(.footnote).foregroundStyle(.secondary)
                 }
+                Toggle("For writing memory notes", isOn: $memory).harnessControl(id: "rule.memory") { memory.toggle() }
+                if !memory {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Topic").font(.footnote).foregroundStyle(.secondary)
                     TextField("Topic (empty: every reply)", text: $topic).textFieldStyle(.roundedBorder).harnessControl(id: "rule.topic", text: $topic)
                     Text("With a topic, the rule is added only to a message about it, when the memory search model is on.").font(.footnote).foregroundStyle(.secondary)
+                }
                 }
             }
             .padding(16)
@@ -65,12 +71,14 @@ struct RuleEditorView: View {
         .onChange(of: text) { _, _ in saved = false }
         .onChange(of: enabled) { _, _ in saved = false }
         .onChange(of: topic) { _, _ in saved = false }
-        .task(id: "\(text)\u{0}\(topic.isEmpty)") { await measure() }
+        .onChange(of: memory) { _, _ in saved = false }
+        .task(id: "\(text)\u{0}\(topic.isEmpty)\u{0}\(memory)") { await measure() }
     }
 
     private func measure() async {
         let probe = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !probe.isEmpty else { sizeLine = "0 tokens"; return }
+        if memory { sizeLine = "\(store.tokens(of: text)) tokens, added to the prompt of every memory note"; return }
         let isTopic = !topic.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         if let f = await store.fit(text: text, savedID: ruleID, topic: isTopic) {
             if isTopic {
@@ -85,8 +93,8 @@ struct RuleEditorView: View {
 
     private func save() {
         do {
-            if let id = ruleID { _ = try store.update(id: id, text: text, enabled: enabled, topic: .some(topic)); saved = true } else {
-                _ = try store.add(text: text, enabled: enabled, topic: topic)
+            if let id = ruleID { _ = try store.update(id: id, text: text, enabled: enabled, topic: .some(topic), memory: memory); saved = true } else {
+                _ = try store.add(text: text, enabled: enabled, topic: topic, memory: memory)
                 sheet.route = nil
             }
             sheet.saveError = nil

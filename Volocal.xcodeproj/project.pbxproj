@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		00445B3E8AD19A5E20E9F692 /* ContinuousFramesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5D954EEC2B1C63285C429D1 /* ContinuousFramesTests.swift */; };
 		01354C469FA9D25F726E9E9B /* ConversationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7C45CAC47FAC2077DBF09D6 /* ConversationModel.swift */; };
+		024B6B2F9F855264B1E922D8 /* rules-memory-block.txt in Resources */ = {isa = PBXBuildFile; fileRef = 7BCEDD32A7381AF3230AE2AC /* rules-memory-block.txt */; };
 		0359B23A3DA2A17541A9FF5A /* CompactionJob.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DA0563954607E6BEAD3E178 /* CompactionJob.swift */; };
 		03ADF0841FD591D497D8EA31 /* recall-calibration-vectors.json in Resources */ = {isa = PBXBuildFile; fileRef = 260B3A11C0B7D8728F4ED1E9 /* recall-calibration-vectors.json */; };
 		03B1C06C6F3B5772D9DC9B2E /* control-manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = A4408CC461EA5D401B1481D1 /* control-manifest.json */; };
@@ -156,6 +157,7 @@
 		6E7277A4A8D91109FEBD5F36 /* ThinkFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DBBC3B5ABF8DACAD69522E7 /* ThinkFilter.swift */; };
 		6ECCF13B331E9578D2839705 /* DeviceTier.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9F2305F8B6562D94E8FE01C /* DeviceTier.swift */; };
 		6F39D0F137E5EA14F8F963A7 /* SpokenSegment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66BE43647A1BE93E7496A017 /* SpokenSegment.swift */; };
+		6F5B468F751ED313968BFD5B /* RuleMemoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A781E3107A958B5BED2003C /* RuleMemoryTests.swift */; };
 		6F83CCB8DC4BF54B7472B26E /* MemoryEstimator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 432D5FCFD5DF103303D0BF04 /* MemoryEstimator.swift */; };
 		70029ED236E03CA6E4808420 /* StatefulTTSTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 283D6E4A9DEB5C4969B4021A /* StatefulTTSTests.swift */; };
 		70A1EC53CC5D6DC2883FB64E /* ModelRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56145527C4154E11A68CE15E /* ModelRecord.swift */; };
@@ -448,6 +450,7 @@
 		37F5BBD8DFFDDA0C6521F150 /* ModelSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelSelector.swift; sourceTree = "<group>"; };
 		3824A2FC7D7981D8D8CB4FD0 /* PhaseTraceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhaseTraceTests.swift; sourceTree = "<group>"; };
 		39006C6173D4FBF6105EB5B4 /* ModelListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelListView.swift; sourceTree = "<group>"; };
+		3A781E3107A958B5BED2003C /* RuleMemoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuleMemoryTests.swift; sourceTree = "<group>"; };
 		3B0FFA2A11A5E271066E7971 /* WordPieceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordPieceTests.swift; sourceTree = "<group>"; };
 		3B184454DC14F7D2296E3439 /* GGUFValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GGUFValidator.swift; sourceTree = "<group>"; };
 		3BBF9BD5F45C22152DD7E6D0 /* PromptFitter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptFitter.swift; sourceTree = "<group>"; };
@@ -532,6 +535,7 @@
 		7A5CA92C6399570C25B3BDA6 /* NetworkGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkGateTests.swift; sourceTree = "<group>"; };
 		7AC3A8FAA5BDBC2036829D04 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		7B7E810451224183B0911B81 /* TimelineTopics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineTopics.swift; sourceTree = "<group>"; };
+		7BCEDD32A7381AF3230AE2AC /* rules-memory-block.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "rules-memory-block.txt"; sourceTree = "<group>"; };
 		7BD63D947CFB9934EED68FC0 /* AudioLevels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioLevels.swift; sourceTree = "<group>"; };
 		7C0FFDB2E6D69E7BE1880B5B /* GrammarCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarCheck.swift; sourceTree = "<group>"; };
 		7CB8080AD56FA88355E42DAB /* ModelCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelCatalogTests.swift; sourceTree = "<group>"; };
@@ -943,6 +947,7 @@
 				96E92BB903F809A0738B5F85 /* RemoteSettingsTests.swift */,
 				77B27BB3E9B1CA3ED7E1FD3D /* RemoteToolTests.swift */,
 				DCEE19EE262008D555D0919B /* RemoteVisionTests.swift */,
+				3A781E3107A958B5BED2003C /* RuleMemoryTests.swift */,
 				AD89ECB89E05DC5C10B523D2 /* RuleTests.swift */,
 				8850B4CB649643C8DD4716D5 /* SamplingParamsTests.swift */,
 				AD9F34F5006E637EE9B68D98 /* SegmentTimingTests.swift */,
@@ -1039,6 +1044,7 @@
 				CCF838220E1BFED0C75753DB /* prompt-golden.source.txt */,
 				260B3A11C0B7D8728F4ED1E9 /* recall-calibration-vectors.json */,
 				E7284DD010894A3107C8013F /* recall-wordpieces.json */,
+				7BCEDD32A7381AF3230AE2AC /* rules-memory-block.txt */,
 				5AD0604AA85D306663E6837E /* tool-phrases.json */,
 				0EB099B8AE2392DFF11AE1FF /* x05-templates.json */,
 				29F73D55F84048AF6BFBD421 /* hf-trees */,
@@ -1469,6 +1475,7 @@
 				03ADF0841FD591D497D8EA31 /* recall-calibration-vectors.json in Resources */,
 				E21EDEB26A6133B578FE83D9 /* recall-wordpieces.json in Resources */,
 				2ABCFFA2093A3007F681C4B7 /* red-circle.png in Resources */,
+				024B6B2F9F855264B1E922D8 /* rules-memory-block.txt in Resources */,
 				24E83FD80000A1C0FE11880F /* stop-text.png in Resources */,
 				4B71BE5496F812386CE3D777 /* tool-golden-templates.json in Resources */,
 				93A2CC6AE1E7D496E1538E50 /* tool-golden.json in Resources */,
@@ -1573,6 +1580,7 @@
 				81966CDAC76CEACB0679DCD1 /* RemoteSettingsTests.swift in Sources */,
 				9B3465A0EE6A6D17A75D72EE /* RemoteToolTests.swift in Sources */,
 				5B40D683B8E843460BD5A098 /* RemoteVisionTests.swift in Sources */,
+				6F5B468F751ED313968BFD5B /* RuleMemoryTests.swift in Sources */,
 				1CCF04CAB64F7AED56A415BB /* RuleTests.swift in Sources */,
 				6B62BF3390EFC6CCA6B5A325 /* SSEParserTests.swift in Sources */,
 				7D7F5B8E2460338572F29C4B /* SamplingParamsTests.swift in Sources */,

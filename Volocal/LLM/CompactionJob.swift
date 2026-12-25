@@ -49,6 +49,16 @@ enum CompactionJob {
     /// The user message of a job: the lead, then the source.
     static func userMessage(source: String) -> String { sourceLead + "\n" + source }
 
+    /// THE composition point of every request that writes a memory entry (the note job, and the day and period summary jobs, which use the same
+    /// prompt shape and writer): the fixed system prompt, then the user's memory-writing rules (`RulesBlock.renderMemory`) when there are any,
+    /// the user message of the source, and the output bound. The rules are the user's text with control-token strings neutralised like every
+    /// text the model reads; with none the system prompt is `systemPrompt` byte for byte.
+    static func request(source: String, sourceTokens: Int, rules: [String] = []) -> NoteRequest {
+        let block = RulesBlock.renderMemory(rules.map(ChatTemplates.sanitize))
+        return NoteRequest(system: block.isEmpty ? systemPrompt : systemPrompt + RulesBlock.separator + block,
+                           user: userMessage(source: source), maxTokens: maxOutputTokens(sourceTokens: sourceTokens))
+    }
+
     // MARK: Exchanges and chunks
 
     /// A whole exchange: the user's utterance(s), whatever the model did for them (tool steps) and its reply.

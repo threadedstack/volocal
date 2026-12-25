@@ -36,6 +36,8 @@ enum HarnessCommandsCompact {
                 "summaries": ctx.entries.filter { $0.level != .note }.count, "facts": ctx.facts.count, "coveredThrough": ctx.coveredThrough,
                 "local": blockJSON(local.memoryPart, count: count), "remote": blockJSON(pipeline.llmManager.remoteCut.memory, count: count),
                 "noteJob": (pipeline.idle.jobs.compactMap { $0 as? NoteJob }.first)?.json ?? NSNull(),
+                "noteTexts": ctx.entries.filter { $0.level == .note }.map { ["first": $0.firstSeq, "last": $0.lastSeq, "text": $0.text, "model": $0.model ?? NSNull()] as [String: Any] },
+                "factTexts": ctx.facts.map(\.text),
                 "noteTokens": ctx.entries.map { ["id": $0.id.uuidString, "level": $0.level.rawValue, "first": $0.firstSeq, "last": $0.lastSeq, "tokens": count($0.text)] as [String: Any] },
                 "historyStart": local.historyStart, "nCtx": local.contextTokens,
             ]

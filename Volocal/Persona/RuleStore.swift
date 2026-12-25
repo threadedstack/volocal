@@ -10,12 +10,28 @@ struct Rule: Codable, Identifiable, Equatable, Sendable {
     var enabled: Bool
     /// nil = an always-rule; a phrase = injected beside the user's message only when the message passes the recall gate against it.
     var topic: String?
+    /// A memory-writing rule: given to the note job (and the day and period summary jobs) as what to keep and what to leave out, never to a
+    /// turn's prompt. It has no topic.
+    var memory: Bool
 
-    init(id: UUID = UUID(), text: String, enabled: Bool = true, topic: String? = nil) {
-        self.id = id; self.text = text; self.enabled = enabled; self.topic = topic
+    init(id: UUID = UUID(), text: String, enabled: Bool = true, topic: String? = nil, memory: Bool = false) {
+        self.id = id; self.text = text; self.enabled = enabled; self.memory = memory; self.topic = memory ? nil : topic
     }
 
-    var json: [String: Any] { ["id": id.uuidString, "text": text, "enabled": enabled, "topic": topic ?? NSNull()] }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        text = try c.decode(String.self, forKey: .text)
+        enabled = try c.decode(Bool.self, forKey: .enabled)
+        memory = (try c.decodeIfPresent(Bool.self, forKey: .memory)) ?? false
+        topic = memory ? nil : try c.decodeIfPresent(String.self, forKey: .topic)
+    }
+    enum CodingKeys: String, CodingKey { case id, text, enabled, topic, memory }
+
+    /// An always-rule: on every turn's system prompt (neither a topic rule nor a memory-writing rule).
+    var isAlways: Bool { topic == nil && !memory }
+
+    var json: [String: Any] { ["id": id.uuidString, "text": text, "enabled": enabled, "topic": topic ?? NSNull(), "memory": memory] }
 }
 
 /// A saved topic phrase: what the search table indexes for a topic rule (`TopicIndex`).
@@ -92,13 +108,18 @@ final class RuleStore: ObservableObject {
 
     /// The rules that are on, in list order, as the prompt gets them: marker strip applied, rules left empty by it dropped.
     var alwaysTexts: [String] {
-        rules.filter { $0.enabled && $0.topic == nil }.map { PromptComposer.sanitizePersona($0.text) }.filter { !$0.isEmpty }
+        rules.filter { $0.enabled && $0.isAlways }.map { PromptComposer.sanitizePersona($0.text) }.filter { !$0.isEmpty }
+    }
+
+    /// The memory-writing rules that are on, in list order, as the note prompt gets them (marker strip applied, rules left empty by it dropped).
+    var memoryTexts: [String] {
+        rules.filter { $0.enabled && $0.memory }.map { PromptComposer.sanitizePersona($0.text) }.filter { !$0.isEmpty }
     }
 
     /// The topic rules that are on, in list order. A rule the marker strip leaves empty is dropped, as for the always-rules.
     var topicRules: [TopicRule] {
         rules.compactMap { r in
-            guard r.enabled, let phrase = r.topic else { return nil }
+            guard r.enabled, !r.memory, let phrase = r.topic else { return nil }
             let text = PromptComposer.sanitizePersona(r.text)
             return text.isEmpty ? nil : TopicRule(id: r.id.uuidString, phrase: phrase, text: text)
         }
@@ -110,10 +131,10 @@ final class RuleStore: ObservableObject {
     // MARK: CRUD
 
     @discardableResult
-    func add(text: String, enabled: Bool = true, id: UUID = UUID(), topic: String? = nil) throws -> Rule {
+    func add(text: String, enabled: Bool = true, id: UUID = UUID(), topic: String? = nil, memory: Bool = false) throws -> Rule {
         let t = try Self.cleaned(text)
         guard rule(id: id) == nil else { throw RuleError.duplicateID(id.uuidString) }
-        let r = Rule(id: id, text: t, enabled: enabled, topic: Self.cleanedTopic(topic))
+        let r = Rule(id: id, text: t, enabled: enabled, topic: Self.cleanedTopic(topic), memory: memory)
         rules.append(r)
         changed()
         logger.info("[rules] add id=\(r.id.uuidString) chars=\(t.count)")
@@ -121,12 +142,14 @@ final class RuleStore: ObservableObject {
     }
 
     @discardableResult
-    func update(id: UUID, text: String? = nil, enabled: Bool? = nil, topic: String?? = nil) throws -> Rule {
+    func update(id: UUID, text: String? = nil, enabled: Bool? = nil, topic: String?? = nil, memory: Bool? = nil) throws -> Rule {
         guard let i = rules.firstIndex(where: { $0.id == id }) else { throw RuleError.notFound(id.uuidString) }
         var r = rules[i]
         if let text { r.text = try Self.cleaned(text) }
         if let enabled { r.enabled = enabled }
+        if let memory { r.memory = memory }
         if let topic { r.topic = Self.cleanedTopic(topic) }
+        if r.memory { r.topic = nil }
         rules[i] = r
         changed()
         logger.info("[rules] update id=\(id.uuidString) enabled=\(r.enabled) chars=\(r.text.count)")
@@ -204,9 +227,10 @@ final class RuleStore: ObservableObject {
     /// Whether the rule is in the prompt: false only when a refresh says the window has no room for it.
     func isInUse(_ id: UUID) -> Bool {
         guard let r = rule(id: id), r.enabled else { return false }
+        if r.memory { return true }   // a memory-writing rule goes to every note prompt
         if r.topic != nil { return true }   // a topic rule is judged per turn against the free cells (the editor shows it)
         guard let used = inUse else { return true }
-        return rules.filter { $0.enabled && $0.topic == nil }.firstIndex { $0.id == id }.map { $0 < used } ?? false
+        return rules.filter { $0.enabled && $0.isAlways }.firstIndex { $0.id == id }.map { $0 < used } ?? false
     }
 
     /// The size of `text` and where it stands against the loaded model now: whether it fits the free cells, and whether it would be in the
@@ -227,8 +251,8 @@ final class RuleStore: ObservableObject {
         var room = report.budget.free
         var texts = alwaysTexts
         var position = texts.count   // a new rule is last
-        let enabled = rules.filter { $0.enabled && $0.topic == nil }
-        if let id = savedID, let saved = rule(id: id), saved.enabled, saved.topic == nil, let p = enabled.firstIndex(where: { $0.id == id }) {
+        let enabled = rules.filter { $0.enabled && $0.isAlways }
+        if let id = savedID, let saved = rule(id: id), saved.enabled, saved.isAlways, let p = enabled.firstIndex(where: { $0.id == id }) {
             position = p
             if p < report.budget.rulesUsed { room += tokens(of: saved.text) }
             texts[p] = PromptComposer.sanitizePersona(text)
@@ -291,7 +315,7 @@ final class RuleStore: ObservableObject {
     // MARK: State
 
     func stateJSON() -> [String: Any] {
-        ["count": rules.count, "rules": rules.map(\.json), "always": alwaysTexts, "topicRules": topicRules.map { ["id": $0.id, "topic": $0.phrase, "text": $0.text] }, "inUse": inUse ?? NSNull(), "block": RulesBlock.render(alwaysTexts),
+        ["count": rules.count, "rules": rules.map(\.json), "always": alwaysTexts, "memoryRules": memoryTexts, "topicRules": topicRules.map { ["id": $0.id, "topic": $0.phrase, "text": $0.text] }, "inUse": inUse ?? NSNull(), "block": RulesBlock.render(alwaysTexts),
          "recoveredFromCorruption": recoveredFromCorruption, "file": fileURL.lastPathComponent]
     }
 }

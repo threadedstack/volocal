@@ -37,7 +37,7 @@ enum HarnessCommandsRules {
                 case nil: break
                 case "add":
                     guard let text = args["text"] as? String else { throw HarnessError("missing text") }
-                    _ = try store.add(text: text, enabled: (args["enabled"] as? Bool) ?? true, id: (args["id"] as? String).flatMap(UUID.init(uuidString:)) ?? UUID(), topic: args["topic"] as? String)
+                    _ = try store.add(text: text, enabled: (args["enabled"] as? Bool) ?? true, id: (args["id"] as? String).flatMap(UUID.init(uuidString:)) ?? UUID(), topic: args["topic"] as? String, memory: (args["memory"] as? Bool) ?? false)
                 case "enable": _ = try store.update(id: try target().id, enabled: true)
                 case "disable": _ = try store.update(id: try target().id, enabled: false)
                 case "clear": for r in store.rules { try store.delete(id: r.id) }

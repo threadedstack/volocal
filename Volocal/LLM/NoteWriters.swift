@@ -40,7 +40,7 @@ final class LocalNoteWriter: NoteWriter {
             catch JobError.noLane { return .unavailable("no proven second place for this model (C01)") }
             catch { return .failed(error.localizedDescription) }
             if step.stopped { return .stopped }
-            if step.noRoom { return .unavailable("no cells for the note job") }
+            if step.noRoom { return .noRoom }
             if step.complete { return .written(NoteOutput(text: step.text, finished: step.finished, tokens: step.generatedTokens)) }
         }
     }

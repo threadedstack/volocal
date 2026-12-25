@@ -267,7 +267,8 @@ final class VoicePipeline: ObservableObject {
         idle.register(NoteJob(store: TimelineRecorder.shared.store, writers: { [weak self] in self?.noteWriters(answeredBy: $0) ?? [] },
                               count: { [weak self] in self?.noteTokens($0) ?? ContextBudget.estimate($0, charsPerToken: nil) }, lastFinal: final,
                               stepPending: { [weak self] in await self?.stepPending() ?? false },
-                              onWritten: { [weak self] in self?.notesWritten() }))
+                              onWritten: { [weak self] in self?.notesWritten() },
+                              rules: { RuleStore.shared.memoryTexts }))
         llmManager.router.beforeLocalWarm = { [weak self] in await self?.idle.hedgeWarmupSettled() }
     }
 
