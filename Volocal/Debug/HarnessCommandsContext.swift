@@ -861,7 +861,8 @@ enum HarnessCommandsContext {
         do { inj = try await HarnessCommands.injectAudio(pipeline: pipeline, rel: rel) } catch { _ = a.stopCapture(); throw error }
         let speechEnd = (inj["speechEndAt"] as? Double) ?? CFAbsoluteTimeGetCurrent()
         let start = Date()
-        while Date().timeIntervalSince(start) < 300 {
+        // The turn that reads the whole window takes minutes; the wait ends when the turn does, bounded by the command's own limit.
+        while Date().timeIntervalSince(start) < 540 {
             if pipeline.debugTurnsBegun > before, pipeline.state == .listening || pipeline.state == .idle { break }
             try await Task.sleep(for: .milliseconds(100))
         }
