@@ -77,7 +77,7 @@ enum HarnessCommandsSearch {
             })
             guard let r = await pipeline.toolLoop.run([call], context: ToolContext()).first else { throw HarnessError("no result") }
             let text = r.text ?? ""
-            let tokens = pipeline.llmManager.local.context?.tokenCountNow(text) ?? (text.utf8.count + 2) / 3
+            let tokens = pipeline.llmManager.local.context?.tokenCountNow(text) ?? RecallBlock.estimatedTokens(text)
             return ["kind": r.kind.rawValue, "text": text, "chars": text.count, "tokens": tokens,
                     "bound": await pipeline.memoryTool.bound().map { $0 as Any } ?? NSNull()] as [String: Any]
         }

@@ -645,7 +645,7 @@ findable, which is how a fact whose note was cut still reaches the model.
   three (`TimelineSearch.branchTop`, `EmbeddingJob.minWords`, the default `limit`).
 - **Results:** each hit is `{id, date, speaker or level, text}` with its cosine, its text score (the per-term BM25 above) and both ranks; a turn hit comes with its
   neighbour (the reply to a user turn, the question before a reply). A hit on a summary carries its
-  `first_seq..last_seq`, so the exact turns can be fetched. Date filters (`from`, `to`) apply to both branches.
+  `first_seq..last_seq`, so the exact turns can be fetched. Date filters (`from`, `to`) apply to both branches. With a date range the hub sum stays over all stored rows, while the query mean, the spread and the gap (4.10) are computed over the date-limited candidates; a range holding fewer than two rows above the mean gives "undefined", and the memory tool then answers "nothing found" unless the model passes a `limit`.
 - **The embedding model** is not a chat model. File: `bge-small-en-v1.5-q8_0.gguf` from
   `CompendiumLabs/bge-small-en-v1.5-gguf` on Hugging Face, 36 806 944 bytes, sha256
   `ec38e8da142596baa913124ae50550de284b6916bf59577ef2f0cb9660c2f514`, pinned in code. It is downloaded by the

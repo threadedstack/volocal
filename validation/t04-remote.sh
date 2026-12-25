@@ -83,7 +83,7 @@ import json,sys
 def r(p):
     d=json.load(open(p)); return d.get("result",d)
 t=max(r(sys.argv[1])["tokens"],r(sys.argv[2])["tokens"]); v=r(sys.argv[3])["readSpeed"]
-print(round(max(0.001,2*t/v),3))
+print(round(max(0.001,2*t/v),3))   # the 2 x is a margin of this script only; the bound it gives is asserted against the measured hit sizes below
 PY
 )
 echo "wait derived from the measured read speed: ${WAIT}s"
