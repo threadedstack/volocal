@@ -87,7 +87,7 @@ for i in 0 1 2; do c "04-plain-$i" timeline_turn "{\"text\":\"${PLAIN[$i]}\"}" 9
 c 04-t-wait-long set_setting '{"key":"memory.longestWaitSeconds","value":60}'
 c 04-t-one recall_probe "{\"text\":\"${ASK[1]}\"}"
 c 04-t-big recall_probe "{\"text\":\"$BOTH\"}"
-W=$(python3 -I $F smallwait "$EV/04-t-one.json" "$EV/04-t-big.json" 2>/dev/null || echo 1)
+W=$(python3 -I $F smallwait "$EV/04-t-one.json" "$EV/04-t-big.json") || { echo "FAIL no wait between the sizes of one exchange and both"; exit 1; }
 c 04-t-wait-short set_setting "{\"key\":\"memory.longestWaitSeconds\",\"value\":$W}"
 c 04-t-small recall_probe "{\"text\":\"$BOTH\"}"
 python3 -I $F remote "$EV" || fail=1

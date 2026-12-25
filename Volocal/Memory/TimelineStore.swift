@@ -48,6 +48,10 @@ enum TimelineSchema {
 actor TimelineStore {
     /// The running vector sum of each search model's stored turn vectors (context plan 4.10), see `hubSum`.
     var hubCache: [String: HubSum] = [:]
+    /// The models whose running sum was checked against the stored vectors in this process (see `hubSum`).
+    var hubChecked = Set<String>()
+    /// True inside `atomic`: a row write and its hub sum share one transaction.
+    var inTransaction = false
     static var defaultURL: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("timeline", isDirectory: true).appendingPathComponent("timeline.sqlite")
@@ -232,6 +236,10 @@ actor TimelineStore {
 
     /// Saves one embedding (`kind` = turn / note / summary / fact, `ref` = its seq or id), replacing an older one.
     func putVector(kind: String, ref: String, model: String, vector: [Float], ts: Date, seq: Int64) throws {
+        try atomic { try putVectorRow(kind: kind, ref: ref, model: model, vector: vector, ts: ts, seq: seq) }
+    }
+
+    private func putVectorRow(kind: String, ref: String, model: String, vector: [Float], ts: Date, seq: Int64) throws {
         let old = kind == "turn" ? try self.vector(kind: kind, ref: ref, model: model) : nil
         let s = try statement("INSERT OR REPLACE INTO vectors(kind, ref, model, dim, vec, ts, seq) VALUES(?,?,?,?,?,?,?)")
         bind(s, 1, kind)
@@ -247,6 +255,10 @@ actor TimelineStore {
 
     /// The search vector of a saved turn. A turn erased in the meantime gets none, so a vector never outlives its row.
     func putVector(of turn: TimelineTurn, model: String, vector: [Float]) throws {
+        try atomic { try putTurnVector(of: turn, model: model, vector: vector) }
+    }
+
+    private func putTurnVector(of turn: TimelineTurn, model: String, vector: [Float]) throws {
         let s = try statement("""
             INSERT OR REPLACE INTO vectors(kind, ref, model, dim, vec, ts, seq)
             SELECT 'turn', ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM turns WHERE seq = ? AND id = ?)
@@ -266,6 +278,10 @@ actor TimelineStore {
 
     /// Removes the vector of one saved turn (its hub contribution is taken out of the running sum).
     func deleteVector(seq: Int64, model: String) throws {
+        try atomic { try deleteVectorRow(seq: seq, model: model) }
+    }
+
+    private func deleteVectorRow(seq: Int64, model: String) throws {
         let old = try vector(kind: "turn", ref: String(seq), model: model)
         let s = try statement("DELETE FROM vectors WHERE kind = 'turn' AND ref = ? AND model = ?")
         bind(s, 1, String(seq)); bind(s, 2, model)
@@ -275,12 +291,24 @@ actor TimelineStore {
 
     /// Runs `body` in one transaction (bulk writes).
     func transaction(_ body: (isolated TimelineStore) throws -> Void) throws {
+        try atomic { try body(self) }
+    }
+
+    /// Runs `body` in one transaction, or inside the one already open. A rollback also drops the cached hub sums, which the failed writes had
+    /// already changed in memory: the next read takes the committed ones from `meta`.
+    func atomic<T>(_ body: () throws -> T) throws -> T {
+        if inTransaction { return try body() }
         try run("BEGIN")
+        inTransaction = true
         do {
-            try body(self)
+            let r = try body()
             try run("COMMIT")
+            inTransaction = false
+            return r
         } catch {
+            hubCache = [:]
             try? run("ROLLBACK")
+            inTransaction = false
             throw error
         }
     }
@@ -299,6 +327,7 @@ actor TimelineStore {
             throw error
         }
         hubCache = [:]   // the sums were rows of `meta`: gone with them
+        hubChecked = []
         try run("VACUUM")
         checkpoint()
         logger.info("[timeline] erased")

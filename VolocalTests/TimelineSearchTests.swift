@@ -256,6 +256,26 @@ final class TimelineSearchTests: XCTestCase {
         XCTAssertEqual(empty.sum, [Double](repeating: 0, count: 8))
     }
 
+    func testARolledBackWriteLeavesNoTraceInTheRunningSum() async throws {
+        let s = try await store([(.user, "first turn here", unit(0)), (.assistant, "second turn here", unit(1))])
+        let before = try await s.hubSum(model: "fake", dim: 8)
+        struct Boom: Error {}
+        let (a5, a6, at) = (unit(5), unit(6), base)
+        do {
+            try await s.transaction { st in
+                try st.putVector(kind: "turn", ref: "1", model: "fake", vector: a5, ts: at, seq: 1)   // a replaced vector
+                try st.putVector(kind: "turn", ref: "9", model: "fake", vector: a6, ts: at, seq: 9)
+                throw Boom()
+            }
+            XCTFail("the transaction should have thrown")
+        } catch is Boom {}
+        let after = try await s.hubSum(model: "fake", dim: 8)
+        XCTAssertEqual(after.count, before.count)
+        for (a, b) in zip(after.sum, before.sum) { XCTAssertEqual(a, b, accuracy: 1e-9) }
+        let again = try await s.rebuildHub(model: "fake", dim: 8)
+        for (a, b) in zip(again.sum, after.sum) { XCTAssertEqual(a, b, accuracy: 1e-6) }
+    }
+
     func testARowsHubMeanIsItsMeanCosineToTheOtherRowsAndExcludesTheRowItself() async throws {
         let vs = [unit(0), unit(0, tilt: 0.6), unit(4), unit(5, tilt: 0.2)]
         let s = try await store(vs.enumerated().map { (.user, "turn number \($0.offset)", $0.element) })
