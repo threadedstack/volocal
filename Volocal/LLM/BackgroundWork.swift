@@ -261,11 +261,17 @@ extension LocalLlamaProvider: BackgroundEngine {
 
     /// The prompt the next turn starts with, up to the user's text, for the conversation as it is now (4.4): the next prompt rendered with
     /// two different user texts by the render a real turn uses; the boundary of the two is what a prewarm or a build reads.
-    private func boundaryTarget(hint explicit: Int?) async -> (target: JobTarget, windowStart: Int)? {
+    private func boundaryTarget(hint explicit: Int?, finalOnly: Bool = false) async -> (target: JobTarget, windowStart: Int)? {
         guard let ctx = llamaContext, let source = background.messages, !isInactive, !isBackgrounded, prefixReuseEnabled else { return nil }
         _ = source
         guard var conversation = liveConversation(), conversation.contains(where: { $0.role == .user }), conversation.last?.role == .assistant else { return nil }
         let template = self.template, thinking = self.thinking
+        // The build reads only final exchanges (4.4): the one still being spoken is read after it becomes final.
+        if finalOnly, !background.exchangesFinal() {
+            guard let last = conversation.lastIndex(where: { $0.role == .user }), last > 0 else { return nil }
+            conversation = Array(conversation[..<last])
+            guard conversation.contains(where: { $0.role == .user }), conversation.last?.role == .assistant else { return nil }
+        }
         conversation.append(ChatMessage(role: .user, content: PrewarmBoundary.userTextA))
         let renderTools = promptTools.map(\.forLocal)
         let hasToolHistory = conversation.contains { $0.role == .tool || !$0.toolCalls.isEmpty || $0.toolCallText != nil }
@@ -301,7 +307,7 @@ extension LocalLlamaProvider: BackgroundEngine {
 
     func prewarmTarget() async -> JobTarget? { await boundaryTarget(hint: nil)?.target }
 
-    func buildTarget(_ step: BuildStep) async -> JobTarget? { await boundaryTarget(hint: step.keepFrom)?.target }
+    func buildTarget(_ step: BuildStep) async -> JobTarget? { await boundaryTarget(hint: step.keepFrom, finalOnly: true)?.target }
 
     // MARK: Running
 
