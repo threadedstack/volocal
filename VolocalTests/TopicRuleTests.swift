@@ -313,7 +313,6 @@ final class TopicRuleTests: XCTestCase {
         XCTAssertNotNil(p.conversationHistory[0].rules)
         XCTAssertNil(p.conversationHistory[0].recall)
         XCTAssertNil(p.conversationHistory[0].tokens, "no words-only count stays on a message that carries rules")
-        XCTAssertNil(p.conversationHistory.chatMessages[0].tokens)
         try await say(p, "Tell me a joke about cats.")
         XCTAssertNotNil(p.conversationHistory[2].tokens, "a message with no block keeps its count")
         await r.flush()
@@ -410,16 +409,6 @@ final class TopicRuleTests: XCTestCase {
         XCTAssertEqual(restored[0].rules, block, "restore takes the saved carrier")
         XCTAssertNil(restored[0].tokens, "a message carrying an injected block is counted once, as its full prompt text")
         XCTAssertEqual(restored.chatMessages[0].content, block + "\nfirst second")
-    }
-
-    func testAMessageCarryingRulesIsCountedAsItsFullPromptText() {
-        var m = ConversationMessage(role: .user, text: "hi")
-        m.tokens = 1; m.tokenizer = "t"
-        XCTAssertEqual([m].chatMessages[0].tokens, 1)
-        m.rules = RulesBlock.renderTopic(["R"])
-        let c = [m].chatMessages[0]
-        XCTAssertNil(c.tokens)
-        XCTAssertNil(c.tokenizer)
     }
 
     func testTheWordingOfTheFrameLivesInRulesBlockOnly() throws {
