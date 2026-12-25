@@ -1,29 +1,32 @@
 #!/usr/bin/env python3
-"""Fails when Volocal/Resources/context-calibration.json is not exactly what the recorded C01 evidence produces.
+"""The bundled C01 calibration (Volocal/Resources/context-calibration.json) and the evidence it is built from.
 
-The calibration file is a measurement record. It is written only by validation/c01.sh (through scripts/c01-calibration.py) after a key passed on
-the phone. This check replays that: for every key that has an iPhone pass in validation/passes (val_c01@<key>.fp), in key order, the evidence of
-that key under docs/ai/evidence/C01/ (<key>-mechanism.json, <key>-baseline.json, <key>-override.json) goes through the real
-scripts/c01-calibration.py (a copy of it, writing into a temporary tree), and the result must equal the bundled file. A hand edit, an entry from a
-key that has not passed, or an entry whose evidence changed, fails.
+The calibration is a measurement record. No key writes it: each key leaves its evidence under docs/ai/evidence/C01/ (<key>-mechanism.json,
+<key>-baseline.json, <key>-override.json). This script is the one writer. It replays, in key order, the evidence of every key whose recorded iPhone
+pass equals the key's fingerprint NOW (validation/passes/val_c01@<key>.fp == `scripts/checks.py fp val:c01@<key>`; a pass of changed code does not
+count) through the real scripts/c01-calibration.py (a copy of it, writing into a temporary tree).
 
-  scripts/c01-calibration-verify.py            exit 1 on any difference, printing it
-  scripts/c01-calibration-verify.py --write    writes the replayed file (use after a pass; the check then passes)"""
+  scripts/c01-calibration-verify.py                 verify: exit 1 when the bundled file differs from the replay
+  scripts/c01-calibration-verify.py --apply         write the replay into the bundled file (after the mech keys; the result is committed and reviewed)
+  scripts/c01-calibration-verify.py --file <path>   verify <path> instead of the bundled file (the negative self-test of validation/c01-calibration.sh)"""
 import json, os, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVIDENCE = os.path.join(ROOT, "docs", "ai", "evidence", "C01")
 PASSES = os.path.join(ROOT, "validation", "passes")
-BUNDLED = os.environ.get("C01_CAL_FILE") or os.path.join(ROOT, "Volocal", "Resources", "context-calibration.json")   # the override is for the negative self-test
+BUNDLED = os.path.join(ROOT, "Volocal", "Resources", "context-calibration.json")
 WRITER = os.path.join(ROOT, "scripts", "c01-calibration.py")
 
 
 def passed_keys():
+    """Keys whose iPhone pass record equals the fingerprint the key has now."""
     out = []
     for n in os.listdir(PASSES):
         if n.startswith("val_c01@") and n.endswith(".fp") and not n.endswith(".sim.fp"):
             k = n[len("val_c01@"):-len(".fp")]
-            if k != "0-install": out.append(k)
+            if k == "0-install": continue
+            now = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "scripts", "checks.py"), "fp", "val:c01@" + k], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+            if now and now == open(os.path.join(PASSES, n)).read().strip(): out.append(k)
     return sorted(out)
 
 
@@ -58,11 +61,13 @@ def replay():
 
 
 def main():
+    global BUNDLED
+    if "--file" in sys.argv: BUNDLED = sys.argv[sys.argv.index("--file") + 1]
     want = replay()
-    if "--write" in sys.argv:
+    if "--apply" in sys.argv:
         with open(BUNDLED, "w") as f:
             json.dump(want, f, indent=2, sort_keys=True); f.write("\n")
-        print("wrote", BUNDLED); return 0
+        print("applied the replay of %d passed key(s) to" % len(passed_keys()), BUNDLED); return 0
     have = json.load(open(BUNDLED))
     if have == want:
         print("context-calibration.json equals what the recorded evidence of the passed keys produces (%d key(s))" % len(passed_keys())); return 0

@@ -24,9 +24,9 @@
 # covers: Volocal/LLM/ContextProbe.swift Volocal/LLM/LlamaContext.swift Volocal/LLM/ContextInitParams.swift Volocal/LLM/ContextSizing.swift Volocal/LLM/LocalLlamaProvider.swift
 # covers: Volocal/Vision/VisionContext.swift Volocal/Pipeline/VoicePipeline.swift
 # covers: Volocal/Debug/HarnessCommandsContext.swift Volocal/Debug/HarnessCommands.swift Volocal/Debug/HarnessCommandsModels.swift Volocal/Debug/HarnessCommandsSampling.swift Volocal/Debug/HarnessCommandsTimeline.swift
-# covers: scripts/c01-calibration.py scripts/c01-model.py scripts/c01-keys.json scripts/c01-times.json scripts/c01-lib.sh scripts/make-utterance.sh
+# covers: scripts/c01-calibration.py scripts/c01-model.py scripts/c01-keys.json scripts/c01-times.json scripts/c01-lib.sh scripts/c01-install-check.sh scripts/make-utterance.sh
 # serial-audio
-# Needs the device lock (VOLOCAL_LOCK_OWNER). Evidence -> docs/ai/evidence/C01/<key>-*.json; merged into Volocal/Resources/context-calibration.json.
+# Needs the device lock (VOLOCAL_LOCK_OWNER). Evidence -> docs/ai/evidence/C01/<key>-*.json (the calibration file is built from it, not by a key).
 # Every setting the run changes (mic isolation, LLM mode, timeline saving, the model's context size, the history window, the history cap,
 # the chat) is put back, to the value it had, on every path out; the loaded model is read back and a wrong state FAILs.
 set -uo pipefail
@@ -37,6 +37,7 @@ DEV="${VOLOCAL_DEVICE:-3D3E58F9-30DF-581B-8251-D89C9A52B24B}"
 export CONFIG="${CONFIG:-Perf}"
 fail=0
 . scripts/c01-lib.sh
+. scripts/c01-install-check.sh
 c01_resolve "${1:-}"
 TAG="${PART//+/-}"
 # `full` is `single` + `ctxb` + `uni`: the engine baselines on one sequence, with a second context, and on the unified buffer with the stop trials.
@@ -96,30 +97,27 @@ trap restore EXIT
 # The build is installed once per batch, by `0-install` (the first key). It builds, installs (`install` + `launch`, not `deploy`, whose own
 # per-worktree stamp can skip an install), reads the installed build's identity back (a SHA-256 over every regular file of the .app, sorted by
 # path) and records it with this lane's fingerprint. Every other key installs nothing: it fails unless the phone still runs that build.
-IDENT="$ROOT/build/c01-installed.identity"
-phone_identity() { $D cmd build_identity 2>/dev/null | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(d.get('result',d)['sha256'])" 2>/dev/null; }
 if [ "$PART" = install ]; then
   trap - EXIT
   $D build > "$EV/0-install-build.log" 2>&1 || { echo "FAIL build"; exit 1; }
   APP="$ROOT/build/DerivedData/Build/Products/$CONFIG-iphoneos/Volocal.app"
   LOCAL="$(cd "$APP" && find . -type f | LC_ALL=C sort | while IFS= read -r f; do printf '%s %s\n' "$f" "$(shasum -a 256 < "$f" | cut -d' ' -f1)"; done | shasum -a 256 | cut -d' ' -f1)"
-  PHONE=""; $D ensure >/dev/null 2>&1 && PHONE="$(phone_identity)"
+  PHONE=""; $D ensure >/dev/null 2>&1 && PHONE="$(c01_phone_identity)"
   if [ -n "$PHONE" ] && [ "$PHONE" = "$LOCAL" ]; then echo "install skipped: the phone runs the build just made ($CONFIG)"
   else
     $D install > "$EV/0-install.log" 2>&1 || { echo "FAIL install"; exit 1; }
     $D launch >> "$EV/0-install.log" 2>&1 || { echo "FAIL launch"; exit 1; }
     $D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
-    PHONE="$(phone_identity)"
+    PHONE="$(c01_phone_identity)"
     [ "$PHONE" = "$LOCAL" ] || { echo "FAIL the installed build is not the one just built: built $LOCAL, on the phone ${PHONE:-unreadable}"; exit 1; }
   fi
-  printf '%s %s\n' "$LOCAL" "$(scripts/review.sh fingerprint)" > "$IDENT"
+  c01_install_record "$LOCAL"
   echo "PASS the phone runs this lane's build ($CONFIG, identity ${LOCAL:0:12})"
   exit 0
 fi
-$D ensure >/dev/null 2>&1
-PHONE="$(phone_identity)"
-read -r WANT WANTFP < "$IDENT" 2>/dev/null || WANT=""
-[ -n "$WANT" ] && [ "$PHONE" = "$WANT" ] && [ "$(scripts/review.sh fingerprint)" = "$WANTFP" ] || { echo "FAIL the phone does not run this lane's current build: run c01@0-install first (phone ${PHONE:0:12}, installed by 0-install ${WANT:0:12})"; exit 1; }
+# Every other key installs nothing. All verify the recorded build and fingerprint; a key without a mech part also verifies that the calibration file in
+# the tree is the one bundled in the installed build (the calibration is applied from the mech evidence after the mech keys, then `0-install` runs again).
+if has mech; then c01_require_install; else c01_require_install calibration; fi
 $D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
 c01_require_installed
 $D cmd get_settings > "$EV/$KEY-settings0.json" 2>&1
@@ -189,7 +187,6 @@ PY
   O="$EV/$KEY-override.json"
   echo "== first-word delay at the user-override size ($BASEKEY, n=$NCTX)"
   ck "$O" 'r["turnsOverride"]["nCtx"]==int("'"$NCTX"'") and ('"$TURN"')(r["turnsOverride"]["turns"]["turnFullRead"]) and all(('"$TURN"')(t) for t in r["turnsOverride"]["turns"]["turnReuse"])' "turns at the user-override size: first token and first audio from the end of the spoken utterance"
-  [ $fail = 0 ] && python3 -I scripts/c01-calibration.py override "$BASEKEY" "$O"
   exit $fail
 fi
 
@@ -300,8 +297,6 @@ echo "== turns, first half ($BASEKEY)"
 ck "$EV/$KEY-turns.json" 'r["leftTokens"]>0 and r["a"]["prefillMs"]>0' "the first half of the window was read through the pre-decode and left a rolling checkpoint of the exact token count recorded"
 fi
 if has single && has turns; then ck "$B" 'r["turns"]["nCtx"]==r["engine"]["nCtx"]' "turns and engine ran at the same loaded size"; fi
-if [ $fail = 0 ]; then
-  has mech && python3 -I scripts/c01-calibration.py mechanism "$BASEKEY" "$M"
-  if has single || has uni || has turns || has turnsb; then python3 -I scripts/c01-calibration.py baseline "$BASEKEY" "$B"; fi
-fi
+# What this key measured is its evidence under docs/ai/evidence/C01/; the bundled calibration is built from the evidence of passed keys by
+# scripts/c01-calibration-verify.py --apply (after the mech keys), never by a key.
 exit $fail
