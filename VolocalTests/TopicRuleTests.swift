@@ -70,12 +70,26 @@ final class TopicRuleTests: XCTestCase {
         local.contextParams.nCtx = max(256, 36_864 - h0 + room)
     }
 
-    /// The room that keeps the newest `keep` messages of the conversation with `next` appended, and not the whole exchange before them: their
-    /// counts (UTF-8 bytes with no model) plus half of the message in front of them, which is more than the block the new message will carry.
-    private func roomKeeping(_ p: VoicePipeline, _ keep: Int, next: String) async -> Int {
+    /// Estimated tokens of each message of the conversation with `next` appended (UTF-8 bytes with no model loaded).
+    private func counts(_ p: VoicePipeline, next: String) async -> [Int] {
         let conv = p.conversationHistory.chatMessages + [ChatMessage(role: .user, content: next)]
-        let counts = await ContextBudget.messageTokens(conv, tokenizer: nil, imageTokens: { _ in 0 }, count: { ContextBudget.estimate($0, charsPerToken: nil) })
+        return await ContextBudget.messageTokens(conv, tokenizer: nil, imageTokens: { _ in 0 }, count: { ContextBudget.estimate($0, charsPerToken: nil) })
+    }
+
+    /// The room that keeps the newest `keep` messages of the conversation with `next` appended, and not the whole exchange before them: their
+    /// counts plus half of the message in front of them, which is more than the block the new message will carry. The conversation must hold
+    /// more than `keep` messages: the test fails here, not on an index.
+    private func roomKeeping(_ p: VoicePipeline, _ keep: Int, next: String) async throws -> Int {
+        let counts = await counts(p, next: next)
+        try XCTUnwrap(counts.count > keep ? true : nil, "the conversation holds \(counts.count) messages, keeping \(keep) needs one more in front")
         return counts.suffix(keep).reduce(0, +) + counts[counts.count - keep - 1] / 2
+    }
+
+    /// The room of `n` exchanges the size of the ones the conversation holds (all of it, `exchanges` of them).
+    private func roomOfExchanges(_ p: VoicePipeline, _ n: Int, held exchanges: Int, next: String) async throws -> Int {
+        XCTAssertGreaterThan(exchanges, 0)
+        let counts = await counts(p, next: next).dropLast()
+        return n * counts.reduce(0, +) / max(1, exchanges)
     }
 
     private func say(_ p: VoicePipeline, _ text: String) async throws {
@@ -297,7 +311,7 @@ final class TopicRuleTests: XCTestCase {
         XCTAssertEqual(mock.received.last?.last?.content, "And the garage light?", "its message is still in the window: not again")
         // The third turn pushes the first out of the window (the room keeps its last three messages); the message is still in the conversation, but
         // the model no longer sees it.
-        await setRoom(p, await roomKeeping(p, 3, next: "One more garage question."))
+        await setRoom(p, try await roomKeeping(p, 3, next: "One more garage question."))
         try await say(p, "One more garage question.")
         XCTAssertNotNil(p.conversationHistory[0].rules, "the first message still holds its block in RAM")
         let sent = try XCTUnwrap(mock.received.last?.last?.content)
@@ -310,7 +324,7 @@ final class TopicRuleTests: XCTestCase {
         let (on, phrase) = rule("garage", "Be careful with the door.")
         let (p, _, mock) = try await pipeline(rules: [(on, phrase)])
         try await say(p, "What was the garage door code?")
-        await setRoom(p, await roomKeeping(p, 4, next: "One more garage question."))   // about two exchanges
+        await setRoom(p, try await roomOfExchanges(p, 2, held: 1, next: "One more garage question."))   // two exchanges of the size of the first
         let carried = await p.topicBlocksInWindow()
         XCTAssertEqual(carried.count, 1)
         let r = await p.debugFillWindow(filler: "Plain filler talk.")

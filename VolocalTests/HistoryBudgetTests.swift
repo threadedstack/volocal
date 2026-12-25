@@ -49,6 +49,25 @@ final class HistoryBudgetTests: XCTestCase {
         XCTAssertEqual(built.rendered.last?.content, "newest", "the newest turn is kept")
     }
 
+    /// The remote fit keeps as much as fits: with the framing per message counted, the request is inside the limit and the next older exchange would not fit.
+    func testTheRemoteFitKeepsAsMuchAsFits() {
+        for (perMessage, limit) in [(8, 800), (20, 1_500), (3, 640), (40, 3_000)] {
+            let history = Self.exchanges(60) + [ChatMessage(role: .user, content: "newest")]
+            var input = ChatTemplates.qwen3.fitInput(persona: "persona", protectedSuffix: "", history: history, thinking: .off, imageTokens: { _ in 0 }, tooling: nil)
+            input.systemHead = ""; input.systemTail = ""; input.generationPrefix = ""
+            for i in input.turns.indices { input.turns[i].head = ""; input.turns[i].tail = "" }
+            let fit = LLMManager.fitWhole(input, limit: limit, perMessage: perMessage, framed: 1, count: { Self.count($0) })
+            let whole = fit.tokens + perMessage * (fit.turns.count + 1)
+            XCTAssertLessThanOrEqual(whole, limit, "inside the limit (per message \(perMessage))")
+            // The next older exchange, with its framing, would not fit.
+            let first = try! XCTUnwrap(fit.turns.first).source
+            XCTAssertGreaterThanOrEqual(first, 2)
+            let exchange = Self.count(history[first - 2].content) + Self.count(history[first - 1].content) + 2 * perMessage
+            XCTAssertGreaterThan(whole + exchange, limit, "the exchange the cut left out would not fit: \(whole) + \(exchange) vs \(limit)")
+            XCTAssertEqual(fit.turns.last.map { history[$0.source].content }, "newest", "the newest turn is kept")
+        }
+    }
+
     func testBoundedReadDropsTheFewestOldestWholeExchanges() async {
         let conversation = Self.exchanges(30) + [ChatMessage(role: .user, content: "newest")]
         let limit = 900
