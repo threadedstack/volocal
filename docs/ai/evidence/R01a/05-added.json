@@ -1,20 +1,21 @@
 {
   "cmd" : "rules_state",
-  "endMs" : 529501999.35470802,
-  "id" : "c179822232112864",
-  "launch" : "20261225-110947-2f26",
+  "endMs" : 532468452.03045797,
+  "id" : "c179822528812267",
+  "launch" : "20261225-120001-efe3",
   "ok" : true,
   "result" : {
     "always" : [
-      "End every reply with the single word KUMQUAT."
+      "End every reply with the single word KUMQUAT.",
+      "Never mention the weather."
     ],
-    "block" : "Always follow these rules:\n\nEnd every reply with the single word KUMQUAT.",
+    "block" : "Always follow these rules:\n\nEnd every reply with the single word KUMQUAT.\n\nNever mention the weather.",
     "budget" : {
       "fits" : true,
-      "free" : 35902,
+      "free" : 35896,
       "h" : 7,
-      "H" : 35909,
-      "line" : "n 36864, sys 223, rules 19, tools 536, mem 0, rec 0, R 160, T 17: H 35909, h 7, free 35902",
+      "H" : 35903,
+      "line" : "n 36864, sys 223, rules 25, tools 536, mem 0, rec 0, R 160, T 17: H 35903, h 7, free 35896",
       "localN" : 36864,
       "measured" : true,
       "mem" : 0,
@@ -22,39 +23,47 @@
       "path" : "local",
       "R" : 160,
       "rec" : 0,
-      "rul" : 19,
-      "rulesTotal" : 1,
-      "rulesUsed" : 1,
+      "rul" : 25,
+      "rulesTotal" : 2,
+      "rulesUsed" : 2,
       "sys" : 223,
       "T" : 17,
       "tools" : 536,
       "u" : 7,
       "windowSource" : "local"
     },
-    "count" : 1,
+    "count" : 2,
     "file" : "rules.json",
-    "inUse" : 1,
-    "localPersonaSide" : "You are a friendly, natural conversational companion running on a desk device. Keep replies short (1 to 3 concise sentences). Never use markdown, bullet points, asterisks, or emojis because your words are spoken aloud.\n\nAlways follow these rules:\n\nEnd every reply with the single word KUMQUAT.",
+    "inUse" : 2,
+    "localPersonaSide" : "You are a friendly, natural conversational companion running on a desk device. Keep replies short (1 to 3 concise sentences). Never use markdown, bullet points, asterisks, or emojis because your words are spoken aloud.\n\nAlways follow these rules:\n\nEnd every reply with the single word KUMQUAT.\n\nNever mention the weather.",
     "ok" : true,
     "recoveredFromCorruption" : false,
     "remoteRulesInPrompt" : [
-      "End every reply with the single word KUMQUAT."
+      "End every reply with the single word KUMQUAT.",
+      "Never mention the weather."
     ],
     "rules" : [
       {
         "enabled" : true,
-        "id" : "B5395D36-E498-4ECB-A4A4-BF394EEF19A6",
+        "id" : "B400F471-21E3-4C66-910B-28ED62C97A7F",
         "text" : "End every reply with the single word KUMQUAT.",
+        "topic" : null
+      },
+      {
+        "enabled" : true,
+        "id" : "C8ADAB98-62F3-4C51-AD2D-1F609E8FFE5C",
+        "text" : "Never mention the weather.",
         "topic" : null
       }
     ],
     "rulesInPrompt" : [
-      "End every reply with the single word KUMQUAT."
+      "End every reply with the single word KUMQUAT.",
+      "Never mention the weather."
     ],
     "rulesLeftOut" : [
 
     ],
-    "systemPrompt" : "You are a friendly, natural conversational companion running on a desk device. Keep replies short (1 to 3 concise sentences). Never use markdown, bullet points, asterisks, or emojis because your words are spoken aloud.\n\nAlways follow these rules:\n\nEnd every reply with the single word KUMQUAT.\n\nBegin every reply with a mood tag [mood:NAME] (or [mood:NAME:3] for intensity 1-3) naming the most specific feeling behind it: proud, embarrassed, relieved, anxious, lonely, annoyed, amazed and shy are as valid as happy or sad. NAME is one of: neutral, attentive, thinking, curious, happy, joyful, excited, warm, love, relieved, proud, playful, silly, mischievous, smug, surprised, amazed, sad, disappointed, lonely, angry, annoyed, frustrated, scared, anxious, confused, skeptical, determined, embarrassed, shy, sleepy, tired, bored. Add a new tag mid-reply if your feeling changes.",
+    "systemPrompt" : "You are a friendly, natural conversational companion running on a desk device. Keep replies short (1 to 3 concise sentences). Never use markdown, bullet points, asterisks, or emojis because your words are spoken aloud.\n\nAlways follow these rules:\n\nEnd every reply with the single word KUMQUAT.\n\nNever mention the weather.\n\nBegin every reply with a mood tag [mood:NAME] (or [mood:NAME:3] for intensity 1-3) naming the most specific feeling behind it: proud, embarrassed, relieved, anxious, lonely, annoyed, amazed and shy are as valid as happy or sad. NAME is one of: neutral, attentive, thinking, curious, happy, joyful, excited, warm, love, relieved, proud, playful, silly, mischievous, smug, surprised, amazed, sad, disappointed, lonely, angry, annoyed, frustrated, scared, anxious, confused, skeptical, determined, embarrassed, shy, sleepy, tired, bored. Add a new tag mid-reply if your feeling changes.",
     "topicBlocksInWindow" : [
 
     ],
@@ -71,5 +80,5 @@
 
     ]
   },
-  "startMs" : 529501953.856125
+  "startMs" : 532468400.38024998
 }
