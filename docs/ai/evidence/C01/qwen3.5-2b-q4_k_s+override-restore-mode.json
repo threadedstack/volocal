@@ -1,8 +1,8 @@
 {
   "cmd" : "set_setting",
-  "endMs" : 501033801.64420801,
-  "id" : "c17981938538355",
-  "launch" : "20261225-031433-16a1",
+  "endMs" : 542706594.31358302,
+  "id" : "c179823552616165",
+  "launch" : "20261225-144100-593e",
   "ok" : true,
   "result" : {
     "activeModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
@@ -18,6 +18,9 @@
       "bargeMinWords" : 3,
       "bargeNearEndMs" : 50,
       "preferredIOBufferMs" : 10
+    },
+    "autoCompactOffByModelID" : {
+
     },
     "camera" : {
       "intervalMs" : 1000,
@@ -50,7 +53,7 @@
       }
     },
     "debug" : {
-      "moodPrefill" : false,
+      "moodPrefill" : true,
       "sleepScale" : 1
     },
     "face" : {
@@ -69,6 +72,7 @@
       "mode" : "localOnly",
       "remote" : {
         "baseURL" : "http:\/\/100.119.72.125:8080\/v1",
+        "contextWindow" : 0,
         "modelName" : "local",
         "serverType" : "llamaCpp",
         "timeoutSeconds" : 2.5
@@ -97,6 +101,10 @@
     },
     "loadedVersion" : 4,
     "loadingOverride" : null,
+    "memory" : {
+      "autoRecall" : true,
+      "summariseEvery" : "2weeks"
+    },
     "migratedFrom" : null,
     "recoveredFromCorruption" : false,
     "recoveredOverride" : null,
@@ -104,7 +112,7 @@
     "samplingByModelID" : {
 
     },
-    "saveCount" : 14,
+    "saveCount" : 22,
     "schemaVersion" : 4,
     "staleSentinelAtLaunch" : null,
     "templateOverrideID" : "",
@@ -114,5 +122,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 501033789.342125
+  "startMs" : 542706589.36954105
 }
