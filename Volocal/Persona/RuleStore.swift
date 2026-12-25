@@ -2,17 +2,33 @@ import Foundation
 
 private let logger = VLog.logger("rules")
 
-/// A custom rule: user-written text and an on/off switch. It is a setting like a persona, not memory.
+/// A custom rule: user-written text, an on/off switch and, for a topic rule, the topic phrase it is tied to (4.13). It is a setting like a
+/// persona, not memory.
 struct Rule: Codable, Identifiable, Equatable, Sendable {
     var id: UUID
     var text: String
     var enabled: Bool
+    /// nil = an always-rule; a phrase = injected beside the user's message only when the message passes the recall gate against it.
+    var topic: String?
 
-    init(id: UUID = UUID(), text: String, enabled: Bool = true) {
-        self.id = id; self.text = text; self.enabled = enabled
+    init(id: UUID = UUID(), text: String, enabled: Bool = true, topic: String? = nil) {
+        self.id = id; self.text = text; self.enabled = enabled; self.topic = topic
     }
 
-    var json: [String: Any] { ["id": id.uuidString, "text": text, "enabled": enabled] }
+    var json: [String: Any] { ["id": id.uuidString, "text": text, "enabled": enabled, "topic": topic ?? NSNull()] }
+}
+
+/// A saved topic phrase: what the search table indexes for a topic rule (`TopicIndex`).
+struct TopicPhrase: Equatable, Sendable {
+    var id: String
+    var phrase: String
+}
+
+/// A topic rule that is on, as a turn gets it: its phrase for the gate and its text as the prompt carries it (marker strip applied).
+struct TopicRule: Equatable, Sendable {
+    var id: String
+    var phrase: String
+    var text: String
 }
 
 enum RuleError: Error, Equatable, CustomStringConvertible, LocalizedError {
@@ -76,16 +92,28 @@ final class RuleStore: ObservableObject {
 
     /// The rules that are on, in list order, as the prompt gets them: marker strip applied, rules left empty by it dropped.
     var alwaysTexts: [String] {
-        rules.filter(\.enabled).map { PromptComposer.sanitizePersona($0.text) }.filter { !$0.isEmpty }
+        rules.filter { $0.enabled && $0.topic == nil }.map { PromptComposer.sanitizePersona($0.text) }.filter { !$0.isEmpty }
     }
+
+    /// The topic rules that are on, in list order. A rule the marker strip leaves empty is dropped, as for the always-rules.
+    var topicRules: [TopicRule] {
+        rules.compactMap { r in
+            guard r.enabled, let phrase = r.topic else { return nil }
+            let text = PromptComposer.sanitizePersona(r.text)
+            return text.isEmpty ? nil : TopicRule(id: r.id.uuidString, phrase: phrase, text: text)
+        }
+    }
+
+    /// Every saved topic phrase, on or off: the search table indexes all of them (a rule switched on later is found at once).
+    var topicPhrases: [TopicPhrase] { rules.compactMap { r in r.topic.map { TopicPhrase(id: r.id.uuidString, phrase: $0) } } }
 
     // MARK: CRUD
 
     @discardableResult
-    func add(text: String, enabled: Bool = true, id: UUID = UUID()) throws -> Rule {
+    func add(text: String, enabled: Bool = true, id: UUID = UUID(), topic: String? = nil) throws -> Rule {
         let t = try Self.cleaned(text)
         guard rule(id: id) == nil else { throw RuleError.duplicateID(id.uuidString) }
-        let r = Rule(id: id, text: t, enabled: enabled)
+        let r = Rule(id: id, text: t, enabled: enabled, topic: Self.cleanedTopic(topic))
         rules.append(r)
         changed()
         logger.info("[rules] add id=\(r.id.uuidString) chars=\(t.count)")
@@ -93,11 +121,12 @@ final class RuleStore: ObservableObject {
     }
 
     @discardableResult
-    func update(id: UUID, text: String? = nil, enabled: Bool? = nil) throws -> Rule {
+    func update(id: UUID, text: String? = nil, enabled: Bool? = nil, topic: String?? = nil) throws -> Rule {
         guard let i = rules.firstIndex(where: { $0.id == id }) else { throw RuleError.notFound(id.uuidString) }
         var r = rules[i]
         if let text { r.text = try Self.cleaned(text) }
         if let enabled { r.enabled = enabled }
+        if let topic { r.topic = Self.cleanedTopic(topic) }
         rules[i] = r
         changed()
         logger.info("[rules] update id=\(id.uuidString) enabled=\(r.enabled) chars=\(r.text.count)")
@@ -127,9 +156,16 @@ final class RuleStore: ObservableObject {
         return t
     }
 
+    /// The topic phrase as it is kept: surrounding whitespace trimmed; nothing left = an always-rule.
+    private static func cleanedTopic(_ topic: String?) -> String? {
+        let t = topic?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return t.isEmpty ? nil : t
+    }
+
     private func changed() {
         save()
         push()
+        NotificationCenter.default.post(name: .topicPhrasesChanged, object: nil)
         Task { await refreshUse() }
     }
 
@@ -156,23 +192,31 @@ final class RuleStore: ObservableObject {
     /// Whether the rule is in the prompt: false only when a refresh says the window has no room for it.
     func isInUse(_ id: UUID) -> Bool {
         guard let r = rule(id: id), r.enabled else { return false }
+        if r.topic != nil { return true }   // a topic rule is judged per turn against the free cells (the editor shows it)
         guard let used = inUse else { return true }
-        return rules.filter(\.enabled).firstIndex { $0.id == id }.map { $0 < used } ?? false
+        return rules.filter { $0.enabled && $0.topic == nil }.firstIndex { $0.id == id }.map { $0 < used } ?? false
     }
 
     /// The size of `text` and where it stands against the loaded model now: whether it fits the free cells, and whether it would be in the
     /// prompt (`inPrompt`): the one rule selection (`RulesBlock.select`, through the provider) over the rules that are on with this text in
     /// its place, or last when it is new. A rule that is already on is already inside `rul`, so its saved size is added back to the free
     /// cells first. nil without a budget.
-    func fit(text: String, savedID: UUID?) async -> (tokens: Int, free: Int, fits: Bool, inPrompt: Bool)? {
+    /// A topic rule (`topic`) is not part of the system prompt: it is carried with a message, inside the free cells, so its size is the size
+    /// of the block with it and it fits when that is not above the free cells.
+    func fit(text: String, savedID: UUID?, topic: Bool = false) async -> (tokens: Int, free: Int, fits: Bool, inPrompt: Bool)? {
         guard let llm else { return nil }
         let report = await llm.budgetReport()
         guard report.measured else { return nil }
+        if topic {
+            let n = tokens(of: RulesBlock.renderTopic([PromptComposer.sanitizePersona(text)]))
+            let free = report.budget.free
+            return (n, free, n <= free, n <= free)
+        }
         var room = report.budget.free
         var texts = alwaysTexts
         var position = texts.count   // a new rule is last
-        let enabled = rules.filter(\.enabled)
-        if let id = savedID, let saved = rule(id: id), saved.enabled, let p = enabled.firstIndex(where: { $0.id == id }) {
+        let enabled = rules.filter { $0.enabled && $0.topic == nil }
+        if let id = savedID, let saved = rule(id: id), saved.enabled, saved.topic == nil, let p = enabled.firstIndex(where: { $0.id == id }) {
             position = p
             if p < report.budget.rulesUsed { room += tokens(of: saved.text) }
             texts[p] = PromptComposer.sanitizePersona(text)
@@ -235,7 +279,12 @@ final class RuleStore: ObservableObject {
     // MARK: State
 
     func stateJSON() -> [String: Any] {
-        ["count": rules.count, "rules": rules.map(\.json), "always": alwaysTexts, "inUse": inUse ?? NSNull(), "block": RulesBlock.render(alwaysTexts),
+        ["count": rules.count, "rules": rules.map(\.json), "always": alwaysTexts, "topicRules": topicRules.map { ["id": $0.id, "topic": $0.phrase, "text": $0.text] }, "inUse": inUse ?? NSNull(), "block": RulesBlock.render(alwaysTexts),
          "recoveredFromCorruption": recoveredFromCorruption, "file": fileURL.lastPathComponent]
     }
+}
+
+extension Notification.Name {
+    /// The saved topic phrases changed (a rule was added, edited, deleted or erased from the index): idle work indexes them.
+    static let topicPhrasesChanged = Notification.Name("volocal.topicPhrasesChanged")
 }

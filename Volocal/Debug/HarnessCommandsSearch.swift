@@ -185,11 +185,11 @@ enum HarnessCommandsSearch {
             let survey = (args["survey"] as? Int) ?? 10
             if let texts = args["texts"] as? [String] {
                 var reports: [[String: Any]] = []
-                for text in texts { reports.append(await pipeline.recallReport(for: text, survey: survey).json) }
+                for text in texts { reports.append(await pipeline.recallReport(for: text, survey: survey, topics: pipeline.topicRulesForTurn()).json) }
                 return ["reports": reports]
             }
             guard let text = args["text"] as? String else { throw HarnessError("missing text") }
-            return await pipeline.recallReport(for: text, survey: survey).json
+            return await pipeline.recallReport(for: text, survey: survey, topics: pipeline.topicRulesForTurn()).json
         }
         // hub_cost {rows: N, writes?: 50, dim?: 384}: the cost of the running hub sum on a scratch store of N random unit vectors: one write (a row, its
         // vector and the running sum in one transaction) and one delete, in ms, averaged over `writes`; and one recall scan (`vectorCandidates`

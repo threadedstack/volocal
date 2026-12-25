@@ -31,6 +31,10 @@ struct RuleListView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(r.text).font(.subheadline).lineLimit(3)
                                     .foregroundStyle(r.enabled ? Color.primary : Color.secondary)
+                                if let topic = r.topic {
+                                    Text("Topic: \(topic)").font(.caption).foregroundStyle(.secondary)
+                                        .accessibilityIdentifier("rule.topic.\(r.id.uuidString)")
+                                }
                                 if r.enabled, !store.isInUse(r.id) {
                                     Text("Not in use: it does not fit the window.").font(.caption).foregroundStyle(.orange)
                                         .accessibilityIdentifier("rule.notInUse.\(r.id.uuidString)")
@@ -49,7 +53,7 @@ struct RuleListView: View {
                         }
                     }
                 } footer: {
-                    Text(store.rules.isEmpty ? "No rules yet. A rule is text the model follows in every reply." : "Rules are added to the prompt in this order, after the persona.")
+                    Text(store.rules.isEmpty ? "No rules yet. A rule is text the model follows in every reply, or only when a message is about its topic." : "Rules are added to the prompt in this order, after the persona. A rule with a topic is added only to a message about that topic.")
                 }
                 if let message {
                     Text(message).font(.footnote).foregroundStyle(.red).accessibilityIdentifier("rule.message")

@@ -18,7 +18,7 @@ enum HarnessCommandsRules {
                     "saveError": sheet.saveError ?? NSNull()] as [String: Any]
         }
 
-        // rules_state {op?: add (id? keeps a rule's identity when it is put back)|enable|disable|clear, target (uuid or 1-based position), text, enabled}: the rules, the always-rules block the prompts carry (all that are on, before the fit), which of them
+        // rules_state {op?: add (id? keeps a rule's identity when it is put back; topic? ties it to a topic phrase)|enable|disable|clear|index (writes the topic phrases' rows and vectors now), target (uuid or 1-based position), text, enabled, topic}: the rules, the always-rules block the prompts carry (all that are on, before the fit), which of them
         //              the local and the remote prompt carry, and the budget terms (`rul`, `sys`, `H`).
         h.register("rules_state") { args in
             let store = RuleStore.shared
@@ -31,7 +31,11 @@ enum HarnessCommandsRules {
                 case nil: break
                 case "add":
                     guard let text = args["text"] as? String else { throw HarnessError("missing text") }
-                    _ = try store.add(text: text, enabled: (args["enabled"] as? Bool) ?? true, id: (args["id"] as? String).flatMap(UUID.init(uuidString:)) ?? UUID())
+                    _ = try store.add(text: text, enabled: (args["enabled"] as? Bool) ?? true, id: (args["id"] as? String).flatMap(UUID.init(uuidString:)) ?? UUID(), topic: args["topic"] as? String)
+                case "index":
+                    let embedder = MemoryEmbedder.shared
+                    _ = await EmbedderModel.shared.loadIfPossible()
+                    _ = try await TopicIndex.sync(store: TimelineRecorder.shared.store, phrases: store.topicPhrases, model: embedder.modelID) { try? await embedder.embed($0, query: false) }
                 case "enable": _ = try store.update(id: try target().id, enabled: true)
                 case "disable": _ = try store.update(id: try target().id, enabled: false)
                 case "clear": for r in store.rules { try store.delete(id: r.id) }
@@ -48,6 +52,8 @@ enum HarnessCommandsRules {
             let report = await llm.budgetReport()
             out["budget"] = report.json
             // Which rules are in the prompt: the first `rulesUsed` of those that are on (whole, in list order); the rest do not fit.
+            let rows = (try? await TimelineRecorder.shared.store.topicTexts()) ?? [:]
+            out["topicIndex"] = ["texts": rows, "vectors": ((try? await TimelineRecorder.shared.store.topicVectorRefs(model: EmbedderModel.modelID)) ?? []).sorted()] as [String: Any]
             out["rulesInPrompt"] = Array(store.alwaysTexts.prefix(report.budget.rulesUsed))
             out["rulesLeftOut"] = Array(store.alwaysTexts.dropFirst(report.budget.rulesUsed))
             out["remoteRulesInPrompt"] = Array(store.alwaysTexts.prefix(llm.remoteRuleCount()))
