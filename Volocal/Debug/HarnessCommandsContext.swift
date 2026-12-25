@@ -266,7 +266,12 @@ enum HarnessCommandsContext {
             if removed, c1.canShift {
                 c1.seqAdd(0, from: b, delta: a + seg.notes.count - b)
                 shifted = true
-                _ = try c1.read(seg.notes, seq: 0, from: a)
+                // The notes go in at positions a..<a+m while the sequence's cells already run past them: llama.cpp's decode may refuse a batch that
+                // does not continue the sequence. That refusal is the answer for this model and is recorded (return code and the positions), not thrown.
+                do { _ = try c1.read(seg.notes, seq: 0, from: a) } catch {
+                    return ["removeAccepted": removed, "shiftAccepted": shifted, "insertAccepted": false, "insertError": "\(error)", "replyIdentical": false,
+                            "positionMaxBeforeInsert": c1.seqPosMax(0), "insertFrom": a, "insertTokens": seg.notes.count]
+                }
                 let trimMs = ms(t0)
                 _ = try c1.read(Q, seq: 0, from: N.count)
                 // The criterion of 4.4: the change of sequence 0 is accepted and leaves the positions as the new prompt has them.
@@ -277,7 +282,7 @@ enum HarnessCommandsContext {
                 identical = g.tokens == ref
                 readBack = seg.notes.count + Q.count
                 findings.inPlaceWorks = removed && shifted && positionsOK
-                return ["removeAccepted": removed, "shiftAccepted": shifted, "positionsAsFreshPrompt": positionsOK, "replyIdentical": identical,
+                return ["removeAccepted": removed, "shiftAccepted": shifted, "insertAccepted": true, "positionsAsFreshPrompt": positionsOK, "replyIdentical": identical,
                         "commonTokens": common, "replyTokens": g.tokens.count, "trimShiftInsertMs": rounded(trimMs), "tokensRead": readBack,
                         "positionMin": c1.seqPosMin(0), "positionMax": c1.seqPosMax(0), "expectedPositionMax": N.count + Q.count - 1]
             }
@@ -590,18 +595,27 @@ enum HarnessCommandsContext {
             let stagedOut: URL? = (single && !unified) ? stateFile : nil
             if single {
                 // Copy and restore time of the four checkpoint kinds at the small size, where the buffers surely fit.
-                let phaseA = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<[String: Any]> in
-                    let (pm, seg) = box.value
-                    return UncheckedBox(try runCheckpoints(pm, seg: seg, nCtx: small, system: sysTokens, reply: reply))
-                }.value
-                out["checkpointsSmall"] = phaseA.value
+                do {
+                    let phaseA = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<[String: Any]> in
+                        let (pm, seg) = box.value
+                        return UncheckedBox(try runCheckpoints(pm, seg: seg, nCtx: small, system: sysTokens, reply: reply))
+                    }.value
+                    out["checkpointsSmall"] = phaseA.value
+                } catch { out["checkpointsSmallError"] = "\(error)" }
                 // The full automatic size: reading speed with the window full, footprint at the trigger, the four checkpoint kinds.
-                let phaseB = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<([String: Any], [UInt8]?)> in
-                    let (pm, seg) = box.value
-                    return UncheckedBox(try runFullSingle(pm, seg: seg, nCtx: nCtx, system: sysTokens, reply: reply, gen: gen, allowance: allowance, withCtxB: ctxb, stateFile: stagedOut, modelFile: (path as NSString).lastPathComponent))
-                }.value
-                out.merge(phaseB.value.0) { $1 }
-                saved = UncheckedBox(phaseB.value.1)
+                do {
+                    let phaseB = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<([String: Any], [UInt8]?)> in
+                        let (pm, seg) = box.value
+                        return UncheckedBox(try runFullSingle(pm, seg: seg, nCtx: nCtx, system: sysTokens, reply: reply, gen: gen, allowance: allowance, withCtxB: ctxb, stateFile: stagedOut, modelFile: (path as NSString).lastPathComponent))
+                    }.value
+                    out.merge(phaseB.value.0) { $1 }
+                    saved = UncheckedBox(phaseB.value.1)
+                } catch {
+                    // Everything measured before the failure is kept in the evidence, with the failure's own numbers.
+                    out["singleError"] = "\(error)"
+                    out["availableMB"] = MemoryBudget.mb(MemoryBudget.available()); out["footprintPeakMB"] = MemoryBudget.mb(peak.value)
+                    return out
+                }
             }
             if ctxb && !single {
                 guard let stateFile, expectDepth > 0, expectBuild > 0 else { throw HarnessError("the second-context part needs the staged state and the single part's depth and build") }
@@ -633,7 +647,9 @@ enum HarnessCommandsContext {
             defer { injection.cancel() }
             let phaseC = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<[String: Any]> in
                 let (pm, seg) = box.value
-                return UncheckedBox(try runFullUnified(pm, seg: seg, nCtx: nCtx, depth: depth, build: B, gen: gen, withSTT: audio != nil, saved: saved.value, system: sysTokens, reply: reply, stateFile: stagedIn, modelFile: (path as NSString).lastPathComponent))
+                do {
+                    return UncheckedBox(try runFullUnified(pm, seg: seg, nCtx: nCtx, depth: depth, build: B, gen: gen, withSTT: audio != nil, saved: saved.value, system: sysTokens, reply: reply, stateFile: stagedIn, modelFile: (path as NSString).lastPathComponent))
+                } catch { return UncheckedBox(["unifiedError": "\(error)"]) }
             }.value
             sttRequest.set()
             var inj = await injection.value
