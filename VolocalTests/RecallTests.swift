@@ -596,7 +596,8 @@ final class RecallTests: XCTestCase {
     func testOnARemoteRouteTheWindowIsTheUsersValueAndOnlyTheFreeCellsBoundTheBlockUntilMeasured() async throws {
         let store = SettingsStore.shared
         let (mode, window) = (store.llm.mode, store.llm.remote.contextWindow)
-        defer { store.llm.mode = mode; store.llm.remote.contextWindow = window }
+        defer { store.llm.mode = mode; store.llm.remote.contextWindow = window; RemoteWindowLookup.forget() }   // the lookup of the shared endpoint is not left for other suites
+        RemoteWindowLookup.forget()
         store.llm.mode = .remoteOnly
         store.llm.remote.contextWindow = 5_000
         let q = "When does my sibling get married?"
