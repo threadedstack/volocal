@@ -805,11 +805,17 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private var settledThisLoad: [String: Int64] = [:]
     var settledDefaults: UserDefaults = .standard
 
-    /// After a completed turn: what the process holds beyond the plan and its checkpoints, for the current state (`SettledExtra`).
-    private func recordSettledExtra(checkpointBytes: UInt64) {
-        guard !isGenerating, plannedFootprintBytes > 0, let key = settledExtraKey else { return }
-        let f = MemoryBudget.footprint(), p = pendingReturnBytes()
-        settle(SettledExtra.observed(footprint: f > p ? f - p : 0, plannedFootprint: plannedFootprintBytes, checkpoints: checkpointBytes), key: key)
+    /// After a completed turn: what the process holds beyond the plan and its checkpoints, for the current state (`SettledExtra`). Read once the
+    /// footprint has settled (`MemoryBudget.settledFootprint`: the buffers of the turn and of the speech are let go within seconds of its end, so
+    /// the footprint at the turn's end is a peak, not the state the app settles to); dropped when another turn started or the model changed meanwhile.
+    private func recordSettledExtraAfterSettle(_ ctx: LlamaContext, turn: UInt64) {
+        Task { @MainActor [weak self] in
+            let settled = await MemoryBudget.settledFootprint()
+            guard let self, !self.isGenerating, self.turnSeq == turn, self.llamaContext === ctx, self.plannedFootprintBytes > 0, let key = self.settledExtraKey else { return }
+            let ck = UInt64(await ctx.checkpointBytes)
+            let p = self.pendingReturnBytes()
+            self.settle(SettledExtra.observed(footprint: settled > p ? settled - p : 0, plannedFootprint: self.plannedFootprintBytes, checkpoints: ck), key: key)
+        }
     }
 
     /// Keeps the smallest settled extra of the load for `key` and stores it.
@@ -1335,7 +1341,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             lastReason = reason.rawValue
             lastTokenCount = tokenCount
             lastTurnID = seq
-            if reason != .cancel && reason != .error && llamaContext === ctx { recordSettledExtra(checkpointBytes: UInt64(ckBytes)) }
+            if reason != .cancel && reason != .error && llamaContext === ctx { recordSettledExtraAfterSettle(ctx, turn: seq) }
         }
     }
 

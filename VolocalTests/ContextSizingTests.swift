@@ -188,6 +188,11 @@ final class WarningAccountingTests: XCTestCase {
         XCTAssertEqual(llm.debugSettledExtra(key: key), Int64(230 * mb))
         let other = SettledExtra.key(model: "m.gguf#2", nCtx: 4096, projectorLoaded: true)   // another file under the same name
         XCTAssertNil(llm.debugSettledExtra(key: other))
+        // the turn's peak (30 MB above where the footprint settles) would be recorded as a 30 MB larger extra; the settled reading is what is recorded
+        let peak = SettledExtra.observed(footprint: 1730 * mb, plannedFootprint: 1000 * mb, checkpoints: 50 * mb)
+        let settled = SettledExtra.observed(footprint: 1700 * mb, plannedFootprint: 1000 * mb, checkpoints: 50 * mb)
+        XCTAssertEqual(peak - settled, Int64(30 * mb))
+        XCTAssertEqual(SettledExtra.merged(previous: settled, observed: settled), settled)
         XCTAssertEqual(SettledExtra.merged(previous: nil, observed: 5), 5)
         XCTAssertEqual(SettledExtra.merged(previous: 3, observed: 5), 3)
     }

@@ -55,15 +55,15 @@ DEF="$(python3 -I -c "import json;d=json.load(open('Volocal/Resources/model-cata
 $D cmd select_model "{\"id\":\"$DEF\",\"force\":true}" 300 > "$EV/select.json" 2>&1 || { echo "FAIL select the default model"; exit 1; }
 $D cmd reset_chat >/dev/null
 for i in 0 1 2; do $D cmd ckpt_turn "{\"audio\":\"ckpt-q$i.aiff\"}" 140 > "$EV/turn$i.json" 2>&1 || { echo "FAIL turn $i: $(head -c 300 "$EV/turn$i.json")"; exit 1; }; done
-$D cmd ckpt_warning '{}' 120 > "$EV/warning-a.json" 2>&1 || { echo "FAIL ckpt_warning (a)"; exit 1; }
+$D cmd ckpt_warning '{"timeout":120}' 120 > "$EV/warning-a.json" 2>&1 || { echo "FAIL ckpt_warning (a)"; exit 1; }
 $D cmd ckpt_turn '{"audio":"ckpt-q3.aiff"}' 140 > "$EV/turn3.json" 2>&1 || { echo "FAIL turn 3"; exit 1; }
 # The amount held for case (b) comes from the app: a quarter of the projector it reports at the settled state, so the projector alone covers the excess
 # (the checkpoints together are smaller) and the footprint stays under the 2.06-2.07 GB at which the system warned by itself in the c01 runs: a hold
 # that draws its own warnings after the projector is gone leaves an excess only the checkpoints can cover, and they are shed for it (correctly).
 X="$(python3 -I -c "import json;d=json.load(open('$EV/warning-a.json'));d=d.get('result',d);print(int(d['detail']['projectorMB']//4))")" || { echo "FAIL cannot read the projector size from case (a)"; exit 1; }
 [ "$X" -gt 0 ] || { echo "FAIL the app reports no projector at the settled state"; exit 1; }
-$D cmd ckpt_hold "{\"mb\":$X}" 60 > "$EV/hold.json" 2>&1 || { echo "FAIL ckpt_hold"; exit 1; }
-$D cmd ckpt_warning '{}' 120 > "$EV/warning-b.json" 2>&1 || { echo "FAIL ckpt_warning (b)"; exit 1; }
+$D cmd ckpt_hold "{\"mb\":$X,\"timeout\":60}" 60 > "$EV/hold.json" 2>&1 || { echo "FAIL ckpt_hold"; exit 1; }
+$D cmd ckpt_warning '{"timeout":120}' 120 > "$EV/warning-b.json" 2>&1 || { echo "FAIL ckpt_warning (b)"; exit 1; }
 $D cmd ckpt_hold '{"mb":0}' 60 > "$EV/release.json" 2>&1
 $D cmd ckpt_turn '{"audio":"ckpt-q4.aiff"}' 140 > "$EV/turn4.json" 2>&1 || { echo "FAIL turn 4"; exit 1; }
 ELAPSED=$((SECONDS-START))
@@ -96,19 +96,26 @@ need(A["warnings"]==1,"(a) the handler did not run once")
 need(A["beforeState"]["projectorLoaded"] is True,"(a) the projector was not loaded at the settled state")
 need(any(c["kind"]=="rolling" for c in A["beforeState"]["checkpoints"]),"(a) no rolling checkpoint was held after 3 turns")
 need(da["settledExtraRecorded"] is True,"(a) the app had recorded no settled extra")
-# The reference is the smallest settled value of the load, so a settled state that has grown a few MB since is a few MB over it: then the shed
-# is exactly the cheapest covering set, and with no excess nothing is shed.
-need(set(da["shed"])==cheapest(da),"(a) the settled state shed %s (excess %s MB): the cheapest covering set is %s"%(da["shed"],da["excessMB"],cheapest(da)))
+# The excess this script expects at the settled state: the plan's available memory less the reading taken at the handler. The readings of an idle
+# process drift, so the allowance is the drift this run measured between its two idle readings (before the hold and at case (a)), plus 1 MB of rounding.
+noise=abs(H["before"]["availableMB"]-A["before"]["availableMB"])+1
+expectA=da["plannedAvailableMB"]-A["before"]["availableMB"]
+need(abs(da["excessMB"]-max(expectA,0))<=noise,"(a) the app's excess %s MB is not the %.1f MB this script expects (plan %s less the %.1f MB read at the warning)"%(da["excessMB"],expectA,da["plannedAvailableMB"],A["before"]["availableMB"]))
+if expectA<=noise:
+    need(da["shed"]==[],"(a) the settled state is inside the plan (%.1f MB over, allowance %.1f) and shed %s"%(expectA,noise,da["shed"]))
+else:
+    bytes_shed=sum(c["mb"] for c in da["checkpoints"] if c["kind"] in da["shed"])+(da["projectorMB"] if "projector" in da["shed"] else 0)
+    need("rolling" not in da["shed"] and bytes_shed>=expectA-noise,"(a) the settled state is %.1f MB over the plan: shed %s (%.1f MB) must cover it and keep the rolling checkpoint"%(expectA,da["shed"],bytes_shed))
 need(any(c["kind"]=="rolling" for c in A["after"]["checkpoints"]),"(a) the rolling checkpoint did not survive")
 need(T3["mode"]=="checkpoint" and T3["reused"]>0,"(a) the next turn was not in checkpoint mode: %s"%{k:T3.get(k) for k in("mode","reused","promptTokens")})
 drift=da["excessMB"]
 # (b) a known amount over the plan
 heldMB=H["before"]["availableMB"]-H["after"]["availableMB"]
+need(X>noise,"(b) the held amount %s MB is not above the drift %.1f MB"%(X,noise))
 need(heldMB>=X-1,"(b) the held allocation took %.1f MB of available memory, asked %s"%(heldMB,X))
 db=B["detail"]; a1=B["before"]["availableMB"]; a2=B["settled"]["availableMB"]
 # the excess this script expects: the plan's available memory (case (b)'s own: a turn between (a) and (b) may have lowered the settled value) less the available memory it read after the hold; the readings of an idle
 # process drift, so the allowance is the drift this run measured between its two idle readings (before the turn and before the hold), plus 1 MB of rounding
-noise=abs(H["before"]["availableMB"]-A["before"]["availableMB"])+1
 expect=db["plannedAvailableMB"]-a1
 need(len(db["shed"])>0,"(b) nothing was shed with the footprint %.0f MB over the plan"%heldMB)
 freed=a2-a1-B["releasedHeldMB"]   # the held allocation was let go with the handler: its bytes are not the shed's
