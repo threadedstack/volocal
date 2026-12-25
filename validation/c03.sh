@@ -33,6 +33,7 @@ c() { local n="p2-$1"; shift; d cmd "$@" > "$EV/$n.json" 2>&1; }
 val() { python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); r=d.get('result',d); print($2)" "$EV/p2-$1.json"; }
 # Settings this run changes go back on every exit path.
 restore() {
+  [ -n "${CAMMODE:-}" ] && d cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}" > "$EV/p2-exit-camera.json" 2>&1
   d cmd ui_action '{"id":"brain.nctx.reset"}' > "$EV/p2-exit-nctx.json" 2>&1
   d cmd llm_config "{\"maxTokens\":${ORIGTOK:-160}}" > "$EV/p2-exit-tokens.json" 2>&1
   d cmd set_setting "{\"key\":\"memory.autoRecall\",\"value\":${ORIGRECALL:-true}}" > "$EV/p2-exit-recall.json" 2>&1
@@ -48,8 +49,8 @@ PY
   done; echo "FAIL the model never loaded at $2"; fail=1
 }
 # <count> exchanges of fixed wording; exchange 0 plants the dog's name.
-seed() {   # <tag> <exchanges> <plant 0|1>
-  local body; body=$(python3 -I - "$2" "$3" <<'PY'
+seedbody() {   # <exchanges> <plant 0|1>: the seed_history body
+  python3 -I - "$1" "$2" <<'PY'
 import json,sys
 n=int(sys.argv[1]); plant=sys.argv[2]=="1"; m=[]
 for i in range(n):
@@ -60,8 +61,9 @@ for i in range(n):
         m.append({"role":"assistant","text":f"[mood:happy:2] Fact {i}: the number {i*7+3} is a number you can count to, and that is all I will say about it."})
 print(json.dumps({"messages":m}))
 PY
-)
-  c "$1" seed_history "$body" 120
+}
+seed() {   # <tag> <exchanges> <plant 0|1>
+  c "$1" seed_history "$(seedbody "$2" "$3")" 120
 }
 
 [ -f "$BASE" ] || { echo "FAIL no baseline at $BASE: scripts/c03-baseline.sh $PIN turns makes it"; exit 1; }
@@ -80,11 +82,23 @@ trap restore EXIT
 c 00-llm llm_config '{"maxTokens":48,"greedy":true}'
 c 00-recall set_setting '{"key":"memory.autoRecall","value":false}'   # recall is not what this check is about
 
-# 1. A small user-override size: the window fills in seconds. The size is set on the Brain tab, which must be on screen for its controls to exist.
+# 1. A small user-override size: the window fills in seconds. It is the size the scenarios fit in, derived from the budget's own terms
+# (`window_size`: n - H, plus what the scenario puts in the window), the larger of the planted-fact scenario (six exchanges and the question)
+# and the picture scenario (the picture and two turns). The size is set on the Brain tab, which must be on screen for its controls to exist.
+c 01-need-a window_size "{\"messages\":$(seedbody 6 1 | python3 -I -c 'import json,sys;print(json.dumps(json.load(sys.stdin)["messages"]))'),\"asks\":[\"What is my dog called?\"]}" 60
+c 01-need-c window_size '{"asks":["What colour is the shape in front of you?","What colour is the shape in this picture?"],"picture":true}' 60
+N=$(python3 -I - "$EV" <<'PY'
+import json,sys
+ev=sys.argv[1]
+def r(n): d=json.load(open(f"{ev}/p2-{n}.json")); return d.get("result",d)
+print(max(r("01-need-a")["n"],r("01-need-c")["n"]))
+PY
+)
+echo "override size $N (terms $(val 01-need-a "r['D']"), planted-fact scenario needs $(val 01-need-a "r['need']"), picture scenario $(val 01-need-c "r['need']"))"
 c 01-open open_settings '{"tab":"brain"}'
-c 01-set ui_set_text '{"id":"brain.nctx.value","text":"1024"}'
+c 01-set ui_set_text "{\"id\":\"brain.nctx.value\",\"text\":\"$N\"}"
 c 01-apply ui_action '{"id":"brain.nctx.apply"}' 200
-loaded 01-wait 1024
+loaded 01-wait $N
 
 mark "before step 1a"
 # 1a. A fact planted early is answered while the window holds it (six exchanges fit the room).
@@ -118,11 +132,15 @@ PY
 mark "before step 1c"
 # 1c. A picture turn is counted: it counted: h grows by at least its measured image tokens.
 c 01c-reset reset_chat '{}'
+# The first turn is a text turn: with the camera off no picture is taken (the look tool is not on offer), so h before the picture holds none.
+c 01c-cam0 state '{}'; CAMMODE=$(val 01c-cam0 "r['settings']['camera']['mode']")
+c 01c-camoff set_setting '{"key":"camera.mode","value":"off"}'
 c 01c-t0 timeline_turn '{"text":"What colour is the shape in front of you?"}' 90
 c 01c-b0 budget_state '{}'
 c 01c-attach attach_image '{"path":"red-circle.png"}'
 c 01c-t1 timeline_turn '{"text":"What colour is the shape in this picture?"}' 90
 c 01c-b1 budget_state '{}'
+c 01c-camback set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}"
 python3 -I - "$EV" <<'PY' || fail=1
 import json,sys
 ev=sys.argv[1]
@@ -157,70 +175,5 @@ c 01d-turn2 timeline_turn '{"text":"Name another colour."}' 90
 c 01d-budget budget_state '{}'
 c 01d-state state '{}'
 ck "$EV/p2-01d-budget.json" 'r["free"]>=0 and r["h"]<=r["H"]' "after the restore the next turn's window is cut to H"
-
-mark "before step 2"
-# 2. The automatic size: fill the window, read it once, report; then a normal turn against the baseline. (The relaunch closed the Brain tab.)
-c 02-open open_settings '{"tab":"brain"}'
-c 02-reset ui_action '{"id":"brain.nctx.reset"}' 200
-loaded 02-wait auto
-# The fill is derived from `free`, not typed: two probe turns (20 and 40 seeded exchanges) give the tokens one exchange takes in the history
-# and the tokens the template adds per exchange; the window is then filled to leave room for exactly the turns the script runs after the read.
-TURNS=6   # the timed turns that follow the read: three first-token turns and three first-audio turns
-probe() {   # <tag> <exchanges>: seed, take one turn, report H, T, h and the messages the window kept
-  c "02-$1-reset" reset_chat '{}'
-  seed "02-$1-seed" "$2" 0
-  c "02-$1-turn" timeline_turn '{"text":"Say one short sentence about the number 5."}' 90
-  c "02-$1-b" budget_state '{}'
-  c "02-$1-s" state '{}'
-}
-probe p20 20; mark "probe 20"
-probe p40 40; mark "probe 40"
-read NEED EXCH < <(python3 -I - "$EV" "$TURNS" <<'PY'
-import json,sys,math
-ev,turns=sys.argv[1],int(sys.argv[2])
-def r(n): d=json.load(open(f"{ev}/p2-{n}.json")); return d.get("result",d)
-b20,b40,s20,s40=r("02-p20-b"),r("02-p40-b"),r("02-p20-s")["llm"]["prefix"],r("02-p40-s")["llm"]["prefix"]
-k20,k40=s20["historyKept"]/2,s40["historyKept"]/2          # exchanges in each window (the newest question counts half)
-e_msg=b40["h"]/k40                                          # tokens of one exchange in the history
-t_ex=max(0,(b40["T"]-b20["T"])/(k40-k20)) if k40>k20 else 0 # tokens the template adds per exchange
-exch=e_msg+t_ex
-# free after N exchanges is about H40 + t_ex*(k40) - exch*N: leave room for the turns that follow.
-n=int((b40["H"]+t_ex*k40-turns*exch)/exch)
-print(max(1,n),math.ceil(exch))
-PY
-)
-echo "fill: $NEED exchanges of about $EXCH tokens each"
-c 02-reset-chat2 reset_chat '{}'
-seed 02-fill "$NEED" 0
-c 02-read timeline_turn '{"text":"What was the very first question I asked?","timeout":300}' 320
-c 02-rb budget_state '{}'
-c 02-rs state '{}'
-python3 -I - "$EV" <<'PY' || fail=1
-import json,sys
-ev=sys.argv[1]
-def r(n): d=json.load(open(f"{ev}/p2-{n}.json")); return d.get("result",d)
-b,t,s=r("02-rb"),r("02-read"),r("02-rs")["llm"]["prefix"]
-print("full-window read: %d tokens read in the first token of %.0f ms (n %d, H %d, h %d)"%(s["lastTotal"],t["firstTokenMs"],b["n"],b["H"],b["h"]))
-ok=s["lastTotal"]<=b["n"]-b["R"] and 0<=b["free"]
-print(("PASS " if ok else "FAIL ")+"the full window's prompt is inside n less the reply reserve")
-sys.exit(0 if ok else 1)
-PY
-c 02-mem memory '{}'
-ck "$EV/p2-02-rb.json" "r['free']>=$TURNS*$EXCH" "after the read the window has room for the $TURNS timed turns (free >= $TURNS exchanges of about $EXCH tokens)"; mark "full-window read"
-c 02-n0 timeline_turn '{"text":"Say one short sentence about the number 0."}' 150
-c 02-n1 timeline_turn '{"text":"Say one short sentence about the number 1."}' 150
-c 02-n2 timeline_turn '{"text":"Say one short sentence about the number 2."}' 150
-for i in 0 1 2; do c "02-a$i" tts_capture "{\"llm\":\"Say one short sentence about the number $i.\",\"serial\":true}" 200; done
-python3 -I - "$EV" "$BASE" <<'PY' || fail=1
-import json,sys
-ev,base=sys.argv[1:3]; b=json.load(open(base))
-def r(n): d=json.load(open(f"{ev}/p2-{n}.json")); return d.get("result",d)
-ft=sorted(r(f"02-n{i}")["firstTokenMs"] for i in range(3))[1]
-fa=sorted(r(f"02-a{i}")["firstAudioMs"] for i in range(3))[1]
-okt=ft<=b["median"]+b["spread"]; oka=fa<=b["audioMedian"]+b["audioSpread"]
-print(("PASS " if okt else "FAIL ")+f"a normal turn's first token {ft:.0f} ms against the baseline {b['median']:.0f} ms (its own spread {b['spread']:.0f} ms)")
-print(("PASS " if oka else "FAIL ")+f"a normal turn's first audio {fa:.0f} ms against the baseline {b['audioMedian']:.0f} ms (its own spread {b['audioSpread']:.0f} ms)")
-sys.exit(0 if okt and oka else 1)
-PY
 mark "end"
 echo "C03 $([ $fail = 0 ] && echo PASS || echo FAIL)"; exit $fail

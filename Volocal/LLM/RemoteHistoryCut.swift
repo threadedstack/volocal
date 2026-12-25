@@ -28,6 +28,23 @@ extension RemoteHistoryCut {
 }
 
 extension LLMManager {
+    /// The fit of the remote request: the most turns the fitter keeps so that their text plus the framing of each message (`perMessage`, and the
+    /// `framed` messages that are not turns, the system block) is inside `limit`. The fitter counts text only, so keeping `t` turns leaves
+    /// `limit - perMessage * (t + framed)` for their text; `t` turns fit when the fitter keeps at most `t` of them in that budget. That holds from
+    /// some `t` up (a larger `t` has a smaller budget and keeps fewer), so the smallest such `t` is found by halving, and it keeps the most.
+    static func fitWhole(_ input: PromptFitter.Input, limit: Int, perMessage: Int, framed: Int, count: (String) -> Int) -> PromptFitter.Output {
+        let widest = PromptFitter.fit(input, budget: max(8, limit), count: count)
+        func keeping(_ t: Int) -> PromptFitter.Output { PromptFitter.fit(input, budget: max(8, limit - perMessage * (t + framed)), count: count) }
+        var lo = 1, hi = max(1, widest.turns.count)   // at `hi` the budget is the smallest of the passes, so it keeps at most `hi`
+        var best = keeping(hi)
+        while lo < hi {
+            let mid = (lo + hi) / 2
+            let f = keeping(mid)
+            if f.turns.count <= mid { hi = mid; best = f } else { lo = mid + 1 }
+        }
+        return best.turns.count <= hi ? best : keeping(hi)
+    }
+
     /// The conversation of one remote request, cut to the remote window (context plan 4.1): the newest whole exchanges that fit the
     /// history room `H` of that window, by the same `HistoryWindow` the local prompt uses. The system block stays first. The start only
     /// moves when the room runs out, so the bytes of the request before the cut are the same from turn to turn.
@@ -88,16 +105,7 @@ extension LLMManager {
         for i in input.turns.indices { input.turns[i].head = ""; input.turns[i].tail = "" }
         let counter: (String) -> Int = { text in ctx?.tokenCountNow(text) ?? ContextBudget.estimate(text, charsPerToken: ratio) }
         let limit = window.tokens - budget.reply - budget.tools
-        var over = 0
-        var previous: Int?
-        var fit = PromptFitter.fit(input, budget: max(8, limit), count: counter)
-        while true {
-            let whole = fit.tokens + perMessage * (fit.turns.count + (system == nil ? 0 : 1))
-            let excess = whole - limit
-            if excess <= 0 || fit.turns.count <= 1 || previous.map({ whole >= $0 }) == true { break }
-            previous = whole; over += excess
-            fit = PromptFitter.fit(input, budget: max(8, limit - over), count: counter)
-        }
+        let fit = Self.fitWhole(input, limit: limit, perMessage: perMessage, framed: system == nil ? 0 : 1, count: counter)
         // A message the fitter left whole is sent as it is (its text is not re-written); one it cut carries the cut text.
         let source = kept
         kept = fit.turns.map { t in
