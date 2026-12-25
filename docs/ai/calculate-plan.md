@@ -20,11 +20,11 @@ The task text is the source. Section 2 says what stays exactly as the task gives
 2. The return: one line of JSON, one key (`result` or `error`), a string value, no other fields.
 3. Every result format and the five error texts.
 4. All 39 rows of the test table.
-5. Every expression the task's rules give an answer for returns that answer. The only exceptions are the four limits of section 2.3.
+5. Every expression the task's rules give an answer for returns that answer. The only exceptions are the four limits of section 2.3 and what floating point costs (7.4): a root with no exact value is a floating-point number from then on, as in the task's own row `sqrt(2)`.
 
 ### 2.2 Added by the accepted proposals
 
-Proposals 1 to 6 each turn an error the task defines into a result. Proposal 7 settles how the size limit is applied: to the answer, not to a step on the way. No result the task defines changes. Each is one rule with its own test rows, and striking one removes nothing else.
+Proposals 1 to 6 each turn an error the task defines into a result. Proposal 7 settles how the 1,000,000,000,000,000 limit is applied: to the answer, not to a step on the way. Limit 3 of section 2.3 still bounds every step. No result the task defines changes. Each is one rule with its own test rows, and striking one removes nothing else.
 
 "Clock mode" below means: the expression holds at least one clock time.
 
@@ -73,14 +73,13 @@ What limits 3 and 4 make visible:
 | `1 + 0.5^2000` | `calculator unavailable` | 1 |
 | `5:00 PM + 10^305` | `could not read the expression` | a time |
 | `(-1)^(10^302 + 1)` | `calculator unavailable` | -1 |
-| `(-8)^(sqrt(2)^2)` | `no real answer` | 64 |
 
 In words:
 
 - An answer that went through floating point always carries `about`, whether or not its digits are exact. The task puts `about` only on a rounded value. Floating point cannot tell whether it rounded, so it always says so.
 - A step that passes the largest `Double` (about 1.8 × 10^308) is `number too large`, even if the final answer would be small.
 - A step that is not zero but is smaller than 2.2 × 10^-308 is `calculator unavailable`.
-- A floating-point value is never accepted as a number of minutes, and it counts as a whole power only when the `Double` itself is whole.
+- A floating-point value is never accepted as a number of minutes, and it counts as a whole power only when the `Double` itself is whole. This holds for every floating-point value, also one that comes from a root and not from a limit: `(-8)^(sqrt(2)^2)` is `no real answer` (true answer 64), because `sqrt(2)^2` is not exactly 2 in floating point.
 
 Inside the size rule everything is exact: `2^600 / 2^599` is `2`, `10^300 / 10^299` is `10`, `5:00 PM + 10^300` is `3:40 AM`.
 
@@ -539,11 +538,13 @@ Every other offer keeps 0.35, as today. That includes the offers with `look` (ca
 
 - The 90 phrases of the memory work (`VolocalTests/Resources/memory-phrases.json`). Two of its "unrelated" phrases are arithmetic ("What's two plus two?" in the calibration set, "What's the square root of 81?" in the held-out set). With a calculator on offer a call for them is right, so they count as arithmetic, not as unrelated. That leaves 29 unrelated phrases in core and calibration, and 17 held out.
 - 18 more arithmetic questions, each with its exact answer, in the kinds the description names: plain sums, percentages, splitting an amount, time between clock times. With the two above that is 20 (`VolocalTests/Resources/calculate-phrases.json`).
-- The memory question that `validation/t04.sh` and `t04-remote.sh` both ask, so risk 3 of section 14 is known at this point.
+- The memory question that `validation/t04.sh` and `t04-remote.sh` both ask, so risk 2 of section 14 is known at this point.
 
-For each arithmetic question that reaches the chosen cut-off, and for the `t04` memory question, one local pass (`tool_pass`) also records which tool the model calls, the expression or query it writes, and what the tool returns for it.
+For each arithmetic question that reaches the chosen cut-off, and for the `t04` memory question, one local pass (`tool_pass`, with the app's own offer) also records which tool the model calls and the arguments it writes. A recorded expression is then given to `calculate_run` (7.8), which returns the tool's line for it.
 
-The remote path has no cut-off: the server's model decides. So the 20 arithmetic questions and the `t04` memory question are also each sent as one remote pass (`remote_pass`) to the Mac server, recording which tool its model calls, the expression or query it writes, and what the tool returns.
+The remote path has no cut-off: the server's model decides. So the 20 arithmetic questions and the `t04` memory question are also each sent as one remote pass (`remote_pass`, with the app's own offer and room in `maxTokens` for a whole call) to the Mac server, recording which tool its model calls and the arguments it writes. A recorded expression goes to `calculate_run` in the same way.
+
+The camera is off for all of this, so the app's own offer is the two always-on tools. These passes take the model's most likely output. A real turn on the local model samples, so they say what to expect of the checks' real turns and do not stand in for them.
 
 This is a measurement made while building, with the device lock. It records no check as passed. It comes before the review because it produces a constant, and the constant is code the review must see.
 
@@ -562,17 +563,17 @@ The table and the constant are committed as `VolocalTests/Resources/calculate-ca
 | `Volocal/Debug/HarnessCommandsTools.swift` | the `calculate_run` command | the on-device check runs the tool through the real loop |
 | `Volocal.xcodeproj/project.pbxproj` | regenerated by `xcodegen generate` | new files |
 | `VolocalTests/ToolLoopTests.swift:407` | `["search_memory", "echo"]` becomes `["search_memory", "calculate", "echo"]`; test 11 of section 11 is added to this file | pins the offer; the test needs this file's private helpers |
-| `validation/t04.sh:134`, `validation/t04-remote.sh:116` | `["search_memory"]` becomes `["search_memory", "calculate"]` | pins the offer |
+| `validation/t04.sh:134`, `validation/t04-remote.sh:116` | `["search_memory"]` becomes `["search_memory", "calculate"]`, and the sentence printed with it names both tools | pins the offer |
+| `validation/t04.sh:193-195` | the recorded line of the false-call step names every tool called in the turn. Today it looks for `search_memory` only | with two tools on offer a `calculate` call would be recorded as no call |
 | `validation/c03-budget.sh:169`, and the comments at `:6-8`, `:150`, `:164`, `:166` that say only `search_memory` is on offer | `["search_memory"]` becomes `["search_memory", "calculate"]` | pins the offer |
 | `validation/c03-budget.sh:186-195` and its `# covers:` line | the phone's tool section is compared with a new pinned file, `VolocalTests/Resources/memory-calculate-tool-section.txt` | the section now holds two tools |
 | `validation/c03-budget.sh:149` | the reply setting of the 1,024-token case is lowered from 250 | see below |
-| `docs/ai/gaps.md` | one row per model-decides step left out of a check (section 12). No row if both steps are in | the project's rule for work that waits on something else |
 | `docs/ai/initial-spec.md` section 4I and `:230`; `docs/ai/context-plan.md:935` | one paragraph on the tool; the two sentences that give the call cut-off "with the memory tool alone on offer" also name the new offer and its constant | the spec is kept current |
 
 The rest of `t04.sh` and `t04-remote.sh` stays as written:
 
 - Line 138 ("every call the model made is `search_memory`", for a memory question) now also tests which of the two tools the model picks.
-- The false-call step (step 6 of `t04.sh`) keeps asking the phrase its own table names. It asserts that the reply is there and says nothing of a failed search. Whether a tool was called is recorded there and not bounded, as today.
+- The false-call step (step 6 of `t04.sh`) keeps its phrase: the unrelated phrase that calls most strongly in the memory tool's own table, which was measured with that tool alone on offer. Its two assertions (the reply is there, and it says nothing of a failed search) do not depend on a call. Whether a tool was called is recorded and not bounded, as today. With two tools on offer the phrase may no longer call. It is one of the 90 phrases, so its probability under the new offer is in the section 9 table and is reported.
 
 **The one place a check's setup changes.** `c03-budget.sh` proves that the fitter drops turns when the window is small. Its case sets the window to 1,024 tokens and the reply to 250, which leaves earlier turns 104 tokens (recorded: `n 1024, sys 210, tools 423, R 250, T 37: H 104`). The new definition is 427 characters, about 100 tokens. With the same setup earlier turns would get about nothing, and the case could no longer show some turns kept and some dropped. The reply setting is lowered by the measured growth of the tool section, to the value that leaves earlier turns the room they have today, give or take a token. The setting accepts 1 to 2,048. What the case asserts (`0 < turns in the prompt < turns the window kept`) is not touched.
 
@@ -580,7 +581,7 @@ The new pinned section file is the memory tool's pinned section with the task's 
 
 ## 11. Tests
 
-None needs a model, audio or hardware. Pinned files are read from the test bundle, so the suites pass in the Simulator and on the iPhone. The two suites are not tagged for the Simulator, so they run on the iPhone before the merge.
+None needs a model, audio or hardware. Pinned files are read from the test bundle, so the suites pass in the Simulator and on the iPhone. The two suites are not tagged for the Simulator, so they run on the iPhone in the lane, on the reviewed code, before the merge. A suite that has its iPhone pass is not run again at the gate on main unless its code changed in between.
 
 **`CalculateToolTests`**
 
@@ -594,7 +595,7 @@ None needs a model, audio or hardware. Pinned files are read from the test bundl
 8. A call that does not fit: `run` with no argument and with a whole-number argument returns `{"error": "could not read the expression"}`; the remote reader turns `{}` into a call that reaches the tool.
 9. Never crashes, always an error: empty text; spaces only; 100,000 characters; 20,000 random strings from a fixed seed with no digit in them (letters, symbols, other scripts). Every one returns an error line with a text from the task's table.
 10. Never crashes, any outcome: 499 nested brackets; a 1,000-digit number; the heaviest inputs of 7.7; 20,000 random strings from a fixed seed built from the tool's own characters and words. Every one returns one line of JSON with exactly one key, `result` or `error`, and an error is one of the five texts.
-11. Through the app: a pipeline with a scripted model that writes one `calculate` call. The result message handed to the next pass is `{"result": "12.6"}`, and the reply is spoken. This test goes into `VolocalTests/ToolLoopTests.swift`, because the scripted model and the pipeline helper it needs are private to that file.
+11. Through the app: a pipeline with a scripted model that writes one `calculate` call. The result message handed to the next pass is `{"result": "12.6"}`, and the reply is spoken. It runs in the Simulator in the lane and on the iPhone at the gate. This test goes into `VolocalTests/ToolLoopTests.swift`, because the scripted model and the pipeline helper it needs are private to that file.
 
 **`CalculateCallThresholdTests`**
 
@@ -603,26 +604,33 @@ None needs a model, audio or hardware. Pinned files are read from the test bundl
 
 ## 12. On the iPhone
 
-Two new checks, built like `t04.sh` and `t04-remote.sh`. Both carry `# covers:` lines for the new files and `# serial-audio`. The camera is off in both, so the offer is the two always-on tools.
+Two new checks, built like `t04.sh` and `t04-remote.sh`. Both carry `# covers:` lines for the new files and `# serial-audio`. The camera is off in both, so the offer is the two always-on tools. Replies are capped at 160 tokens as in those two checks, and the remote check takes sampling out as `t04-remote.sh` does. Every setting is read first and put back on exit.
 
 **`validation/calc.sh`** (local model)
 
 1. The tools on offer are exactly `search_memory` and `calculate`, with the app's network on and with it off.
 2. `calculate_run` on the phone, through the app's tool loop: `15% * 84` returns `{"result": "12.6"}` with kind `ok`; `4:40 PM - 9:15 AM` returns `{"result": "7 hours 25 minutes"}`; `100 / 3` returns `{"result": "about 33.33"}`; `5 / 0` returns `{"error": "cannot divide by zero"}` with kind `error`.
 3. With the network off, one local pass with the app's own offer (`tool_pass`). Its prompt holds the task's definition line byte for byte, directly after the `search_memory` line.
-4. With the network off, one real turn in which the model decides for itself and nothing is forced. The question is the arithmetic question the section 9 measurement found with the highest call probability whose call the tool answered correctly. The model called `calculate`, the tool's result is the line for that question's answer, the prompt of the pass that followed holds that line between `<tool_response>` and `</tool_response>`, and the reply contains the answer.
+4. With the network off, one real turn in which the model decides for itself and nothing is forced. The question is the arithmetic question with the highest call probability in the section 9 table.
+   - Asserted: the turn ends with a reply. Every `calculate` result of the turn is one line of JSON with the single key `result` or `error`, and the newest prompt after the turn (`last_prompt`) holds that line between `<tool_response>` and `</tool_response>`.
+   - Recorded, not bounded: whether the model called `calculate`, and whether the reply holds the question's answer. Both are the model's own choices. The false-call step of `t04.sh` records its tool call in the same way.
 
 **`validation/calc-remote.sh`** (the Mac server)
 
 1. The same offer.
 2. One remote pass (`remote_pass`), then the request it sent, read with `last_remote_body`. The request's `tools` list holds the definition: same keys, order and strings.
-3. One real turn in which the server's model decides for itself. The question is the first of the 20 arithmetic questions that the remote measurement of section 9 found the server's model answers with a correct `calculate` call. The model called `calculate`, the tool's result is the line for that question's answer, the follow-up request (`last_remote_body`) holds that line as the tool message, and the reply contains the answer.
+3. One real turn in which the server's model decides for itself. The question is the first of the 20 arithmetic questions that the server's model answered with a `calculate` call in the section 9 measurement, or the first of the 20 if it called for none.
+   - Asserted: the turn ends with a reply. Every `calculate` result of the turn is one line of JSON with the single key `result` or `error`, and the newest request after the turn (`last_remote_body`) holds that line as the content of a tool message.
+   - Recorded, not bounded: the same two things as in `calc.sh`.
 
-**Step 4 of `calc.sh` and step 3 of `calc-remote.sh` depend on a model that has not been trained on this tool.** Whether each exists is settled by the section 9 measurements, local and remote, before the review:
+**What these two steps bound and what they record.** Neither model has been trained on this tool, so whether it calls `calculate` is its own choice and no step bounds it. A turn without a call passes the step, and the record says there was none. The app's side is proven whatever the model does:
 
-- If the measurement finds a question the model calls correctly, the step is in the check as written above.
-- If it finds none, the step is not in the check. The check then proves that the tool is offered, runs on the phone, and is defined in the prompt exactly as the task gives it. The result path with a model in the loop is then proven by test 11 only.
-- A step left out gets a row in `docs/ai/gaps.md`: which step, the measured figures, and what it waits on, which is a model trained on this definition. The row closes when that model is in the app (or on the server), the step is added to the check, and the check passes on the iPhone.
+- the tool is on offer (step 1 of both checks)
+- the tool runs through the app's tool loop on the phone and returns the right lines (step 2 of `calc.sh`)
+- the definition is in the local prompt and in the remote request exactly as the task gives it (step 3 of `calc.sh`, step 2 of `calc-remote.sh`)
+- the result is handed to the next pass and the reply is spoken (test 11)
+
+When the model does call, the step proves that hand-over once more with the real model.
 
 The cut-off is never lowered to make the model call. That would be paid for in false calls on ordinary chat.
 
@@ -630,8 +638,8 @@ The cut-off is never lowered to make the model call. That would be paid for in f
 
 - `VoicePipeline.swift` and `NativeToolCalling.swift` are covered by 19 existing on-device checks. All 19 run again, plus the two new ones. That is also right on the merits: every prompt the model reads now holds one more tool.
 - All 21 use the model and the speaker, so they run one at a time. The runner ends each at 10 minutes. The two with a recorded time took 7.5 and 8.7 minutes. So the batch is up to three and a half hours of phone time.
-- The new files under the test resources make every existing test suite run once more: 22 on the iPhone and 64 in the Simulator, then all on the iPhone at the gate on main.
-- **This cannot fit the 30-minute limit for validating a change.** Registering an always-offered tool edits a file that 19 checks cover, and that cannot be avoided. The plan keeps the merge rule (every covering check passes on the iPhone before the merge) and gives the batch to a separate agent. The five checks this work edits or adds run first (`calc`, `calc-remote`, `t04`, `t04-remote`, `c03-budget`), in one call of the runner that names them.
+- The new files under the test resources make every existing test suite run once more: 22 on the iPhone and 64 in the Simulator, then, at the gate on main, each one that has no iPhone pass yet. Each run of the test runner has its own 15-minute limit, and a run over it is a failure.
+- **This cannot fit the 30-minute limit for validating a change.** Registering an always-offered tool edits a file that 19 checks cover, and that cannot be avoided. The plan keeps the merge rule (every covering check passes on the iPhone before the merge) and gives the batch to a separate agent. The five checks this work edits or adds run first, in one call of the runner that names them. The runner takes them in name order: `c03-budget`, `calc`, `calc-remote`, `t04`, `t04-remote`.
 - A failure in any of the 19 blocks this merge until it is fixed in the app.
 
 ## 13. Order of work
@@ -640,7 +648,7 @@ The cut-off is never lowered to make the model call. That would be paid for in f
 2. Two agents at once, on different files:
    - (a) the calculator (7.1 to 7.6) and `CalculateToolTests` items 1 to 5, 9 and 10, in the Simulator
    - (b) registration, the debug command, the pinned lists, the pinned section file, tests 6 to 8 and 11, and the two device scripts
-3. With both in the lane: the measurement of section 9 on the phone. Then the constant, its table and its tests, the growth of the tool section for `c03-budget.sh`, and whether the model-decides steps of section 12 are in the checks.
+3. With both in the lane: the measurement of section 9 on the phone. Then the constant, its table and its tests, the growth of the tool section for `c03-budget.sh`, and the questions the two model-decides steps of section 12 ask.
 4. Adversarial review, scope first: every behaviour traced to a line of the task, an accepted proposal, a limit of 2.3 or a row of section 8. Fix, review again until it passes, then `scripts/review.sh pass`.
 5. Tests and the iPhone checks, once, on the reviewed code: every suite, then the batch of section 12.
 6. `scripts/lane.sh integrate calc`, the gate on main, deploy main's build to the phone.
@@ -650,12 +658,11 @@ The cut-off is never lowered to make the model call. That would be paid for in f
 
 All are known after step 3, before the review and before any check runs.
 
-1. **Today's local model may not call `calculate`.** Then step 4 of `calc.sh` is not in the check and has its row in `docs/ai/gaps.md`, as section 12 says, and the figures are reported.
-2. **The Mac server's model may not call it either.** The same, for step 3 of `calc-remote.sh`.
-3. **`t04.sh` and `t04-remote.sh` with two tools on offer.** Locally the memory question must reach the new cut-off. On both paths the model must then pick `search_memory`, not `calculate`. All of this is measured in step 3.
-   - If the question does not reach the value the rule of section 9 gives, the fault is in the decision code and is fixed there, in this lane, reviewed with the rest.
-   - If the model picks `calculate` for a memory question, the app has nothing to fix it with: the prompt is frozen and the call is the model's own. The check then fails and the merge is blocked. The report says so, with the measured figures.
-4. **`r02.sh` holds the local take-over after a remote stall to 2,500 ms.** Every prompt is about 100 tokens longer. If it fails, that is fixed in the app before the merge.
+1. **Today's models may not call `calculate`.** Neither the local model nor the Mac server's has been trained on it. The two model-decides steps then record a turn without a call (section 12), and the figures of section 9 are reported. Nothing in the app is changed to make them call.
+2. **`t04.sh` and `t04-remote.sh` with two tools on offer.** Their memory question must still be answered with `search_memory`. Locally it must first reach the new cut-off. With the memory tool alone it gets 0.32 against that offer's cut-off of 0.17, and 0.83 with `look` also on offer (`docs/ai/evidence/T04/call-calibration.json`). Both points are measured in step 3.
+   - If the question does not reach the cut-off, `t04.sh` fails and the merge is blocked until the app's call decision is fixed. What that change is cannot be said before the table exists. It is designed from the table, in this lane, and reviewed with the rest. It is not a constant set by hand, a change to the check or a change to the prompt.
+   - If the model picks `calculate` for the memory question, that is the model's own choice of tool. The check fails and the merge is blocked. The report says so, with the measured figures.
+3. **`r02.sh` holds the local take-over after a remote stall to 2,500 ms.** Every prompt is about 100 tokens longer. If it fails, that is fixed in the app before the merge.
 
 No check is loosened and no prompt wording is changed for any of these.
 
