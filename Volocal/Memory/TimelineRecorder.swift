@@ -24,6 +24,8 @@ final class TimelineRecorder: ObservableObject {
     var onErase: (() -> Void)?
     /// Called once the store has been erased (the notes and facts the prompt held are gone).
     var onErased: (() -> Void)?
+    /// The saved topic phrases of the rules (context plan 4.13): settings, not memory, so Erase memory writes them back into the index.
+    var topicPhrases: () -> [TopicPhrase] = { [] }
     #if DEBUG
     /// Harness `timeline_saving{on}`: off = turns are not saved (the on/off timing comparison of T01).
     var debugSavingOff = false
@@ -119,6 +121,12 @@ final class TimelineRecorder: ObservableObject {
         ops.yield { try await $0.setRecall(seq: row.seq, block: block) }
     }
 
+    /// Saves the topic rules put in front of a user utterance on its row (same carrier as the recalled lines).
+    func attachRules(_ block: String, to row: TimelineTurn) {
+        guard isOpen else { return }
+        ops.yield { try await $0.setRules(seq: row.seq, block: block) }
+    }
+
     /// Writes the token count of a saved row into its `meta` (after the row itself: the queue is in order).
     func recordTokens(seq: Int64, tokens: Int, tokenizer: String) {
         guard isOpen else { return }
@@ -199,6 +207,12 @@ final class TimelineRecorder: ObservableObject {
         guard isOpen else { return }
         lastRole = nil
         ops.yield { try await $0.erase() }
+        // The topic phrases are rows of the search table too: erased with it, written again at once, their vectors in the next break.
+        let phrases = topicPhrases()
+        if !phrases.isEmpty {
+            ops.yield { try await $0.syncTopicTexts(phrases) }
+            NotificationCenter.default.post(name: .topicPhrasesChanged, object: nil)
+        }
         await refreshStats()
         onErased?()
         if stats.turns > 0 { lastRole = (try? await store.lastTurns(limit: 1))?.last?.role }

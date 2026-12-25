@@ -51,6 +51,15 @@ final class CompactionJobTests: XCTestCase {
         XCTAssertEqual(ChatTemplates.sanitize(src), src, "sanitising is idempotent: nothing in it can become a control token")
     }
 
+    func testInjectedRecallAndTopicRuleBlocksNeverEnterTheSource() {
+        var user = row(1, .user, "what is my locker number")
+        user.meta.recall = "[Facts you remember about the user]\nthe user said 4417\n[End of memory]"
+        user.meta.rules = "Always follow these rules: speak like a pirate"
+        let ex = CompactionJob.exchanges(rows: [user, row(2, .assistant, "It is 4417.")], lastFinal: true)[0]
+        let src = CompactionJob.source(of: ex)
+        XCTAssertEqual(src, "User: what is my locker number\nAssistant: It is 4417.")
+    }
+
     // MARK: Exchanges
 
     func testExchangesAreRunsOfUserRowsWithTheirRepliesAndTheNewestWaitsForItsReply() {

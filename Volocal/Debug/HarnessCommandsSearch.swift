@@ -164,7 +164,16 @@ enum HarnessCommandsSearch {
                 let timeout = (args["timeout"] as? Double) ?? 300
                 let t0 = CACurrentMediaTime()
                 pipeline.idle.poke()
-                while await rec.store.vectorBacklog(model: EmbedderModel.modelID) > 0 {
+                // The topic phrases of the rules are indexed by the same breaks: the wait covers them too.
+                func topicsPending() async -> Bool {
+                    let n = await TopicIndex.needsWork(store: rec.store, phrases: pipeline.topicPhrasesSource(), model: EmbedderModel.modelID)
+                    return n.text || n.vectors
+                }
+                func pending() async -> Bool {
+                    if await rec.store.vectorBacklog(model: EmbedderModel.modelID) > 0 { return true }
+                    return await topicsPending()
+                }
+                while await pending() {
                     guard CACurrentMediaTime() - t0 < timeout else { throw HarnessError("timeout: backlog=\(await rec.store.vectorBacklog(model: EmbedderModel.modelID)) idle=\(pipeline.idle.json)") }
                     // Counting the backlog reads every turn, on the store the job writes through: poll slowly.
                     try await Task.sleep(for: .seconds(1))
@@ -213,11 +222,11 @@ enum HarnessCommandsSearch {
             let survey = (args["survey"] as? Int) ?? 10
             if let texts = args["texts"] as? [String] {
                 var reports: [[String: Any]] = []
-                for text in texts { reports.append(await pipeline.recallReport(for: text, survey: survey).json) }
+                for text in texts { reports.append(await pipeline.recallReport(for: text, survey: survey, topics: await pipeline.topicRulesForTurn()).json) }
                 return ["reports": reports]
             }
             guard let text = args["text"] as? String else { throw HarnessError("missing text") }
-            return await pipeline.recallReport(for: text, survey: survey).json
+            return await pipeline.recallReport(for: text, survey: survey, topics: await pipeline.topicRulesForTurn()).json
         }
         // hub_cost {rows: N, writes?: 50, dim?: 384}: the cost of the running hub sum on a scratch store of N random unit vectors: one write (a row, its
         // vector and the running sum in one transaction) and one delete, in ms, averaged over `writes`; and one recall scan (`vectorCandidates`
