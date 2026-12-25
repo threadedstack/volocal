@@ -605,9 +605,8 @@ enum HarnessCommandsContext {
         let alone = try trials(6)
         o["stopAlone"] = ProbeStats.summary(alone).merging(["chunkTokens": uni.chunk, "chunkMs": rounded(rb.maxChunkMs)]) { $1 }
         if expectSTT {
-            sttGate.set()              // the STT injection starts now and runs while the trials do
-            Thread.sleep(forTimeInterval: 1.0)   // the recogniser is already working before the first flag (injection ramp)
-            let withSTT = try trials(6)
+            sttGate.set()              // the STT injection starts now and plays beside the trials
+            let withSTT = try trials(12)
             o["stopWithSTT"] = ProbeStats.summary(withSTT).merging(["chunkTokens": uni.chunk]) { $1 }
         } else {
             o["stopWithSTT"] = ["status": "no audio given"]
