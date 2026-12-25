@@ -796,7 +796,7 @@ Shared contract on main: `Volocal/Tools/ToolTypes.swift` (`ToolValue`, `ToolFiel
 - **R01 Custom rules:** always-rules (after C03 part 1), topic rules (after T03), memory-writing rules (after C04 and T05).
   `validation/r01*.sh`.
 - **Q01 Defaults from measurement:** the nearly full window against a short one, per catalog model; derives the per-model
-  window default, Auto-compact and the wait. `validation/q01-short.sh`, `q01-full.sh`.
+  window default, Auto-compact and the wait. `validation/q01-short.sh`, `q01-full.sh`, `q01-compact.sh`.
 
 #### Z01 Spec/docs sync
 - **Files:** M `docs/ai/initial-spec.md` (decisions: 33-mood vocabulary, ATS decision, fallback mid-turn policy, resume design, NetworkGate), `CLAUDE.md` (harness commands registry link); N `docs/ai/validation-report.md` (Phase 4).

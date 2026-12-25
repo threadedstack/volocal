@@ -169,7 +169,7 @@ History gets everything that is left of the loaded context: `HistoryWindow` keep
 window).
 
 Worked example, the default Qwen3.5 2B with projector: `n` = 36,864. With the default persona, the user's reply
-setting of 160 and thinking off, `H` is 36,864 − 190 − 160 − `tools` − `mem` − `rec` − `T`: about 36,500 tokens before
+setting of 160 and thinking off, `H` is 36,864 − 190 − `rul` (0 without rules) − 160 − `tools` − `mem` − `rec` − `T`: about 36,500 tokens before
 the tool block, the memory block and a recall block are taken out, each at its measured size.
 
 - **Reply and thinking reserve are the user's settings.** The reserve follows the settings of the model in use; when the
@@ -800,7 +800,7 @@ correction in section 7.
   requests carry the memory-writing rules on both. When a remote LLM is configured, rule text is sent to that server, and
   `docs/privacy-policy.html` says so (checked in R01, as the recall line is in T03).
 - **Wording.** The wrapper lines the app puts around injected rules are new prompt text, in `RulesBlock` only (the "one place"
-  list of section 1); the user's rule text itself is user data: apart from the marker strip above it is not altered, shortened or reordered inside. The
+  list of section 1); the user's rule text itself is user data: apart from the marker strip above and the trimming of surrounding whitespace it is not altered, shortened or reordered inside. The
   composer's structural protection of the mood instruction (it is placed last and identified by position, never by its text)
   is unchanged, so a rule cannot remove or move it.
 - **Budget.** No count and no length limit: the always-rules are `rul`, the injected topic rules are part of `rec`, and both
@@ -821,7 +821,7 @@ derived again after any change. The user's override always wins.
   prompts (the mood tag present and valid, the persona kept); generation speed and first-word delay of every turn. The same
   set, without the depths, runs on the short window.
 - **The decision rule.** A window size passes when (a) every quality score is at least the short-window score minus the
-  spread; (b) generation speed at that window is enough for speech to stay real-time, the AU03 criterion already on main (no
+  spread (the evidence records the spread of the 3 short-window runs); (b) generation speed at that window is enough for speech to stay real-time, the AU03 criterion already on main (no
   TTS underrun); (c) the first-word delay of a normal turn is not above the baseline's p95 of 4.6. The per-model default window
   is the automatic size when it passes, otherwise the largest of the successive halves of it (rounded down to
   `ContextSizing.granularity`) that passes; halving stops at the minimum context on main (256, `ContextInitParams.normalized`).
@@ -993,7 +993,7 @@ built in C02 and C04. Main never carries a full-window build without the backgro
   The entry-cap removal, the fitter allowance and the remote cut are in part 2 because each changes what a prompt or a
   remote request contains, and without the step that replaces the fixed slack the remote cut would drop the oldest
   exchange on every turn and defeat the server's prefix cache.
-- **Tests (sim), part 1:** `H` for every term changing (persona, tools, memory, recall, reply and thinking settings,
+- **Tests (sim), part 1:** `H` for every term changing (persona, always-rules (`rul`), tools, memory, recall, reply and thinking settings,
   template); remote window lookup: server-reported, then the user's value, then the local `n`, then
   `ModelFit.plannedContext`; `meta.tokens` is written and a turn tokenises only the new text; the budget line shows the
   terms; the rendered prompts of a fixed set of conversations are byte-identical to main's (nothing changes what any
@@ -1247,7 +1247,9 @@ Runs after T05 and every item before it, because the defaults depend on the fini
 - **On-device validation:** one model per invocation, each under 10 minutes, no thermal loops, each measurement with its own
   seeding: `validation/q01-short.sh <model> <run>` (fresh conversation, one run of the quality set; estimated 3 minutes, invoked
   3 times); `validation/q01-full.sh <model> <run>` (the window seeded to the trigger, about 1.2 minutes at 400 tok/s for about
-  28,000 tokens, then one run of the quality set and the speed and delay measurements; estimated 5 minutes, invoked 3 times);
+  28,000 tokens, then one run of the quality set and the speed and delay measurements; the script re-seeds to the trigger state before each
+  run and holds it during the quality set with that model's Auto-compact off for the measurement, recording any step that
+  fires; estimated 5 minutes, invoked 3 times);
   `validation/q01-compact.sh <model> <on|off>` (the seeding, the continuation past the trigger with a step or with the fitter's
   drop, then the nine fact questions; estimated 6 minutes, invoked twice). A model that fails the rule at the automatic size is
   measured again at the next half with the same scripts and a size argument.
@@ -1274,7 +1276,7 @@ Runs after T05 and every item before it, because the defaults depend on the fini
 | Agreed: pictures saved as the text of the exchange | 4.8, 4.3 | T01 (done), C04 | no pixels stored; an image exchange enters a note as text | `t01.sh`, sim tests of C04 |
 | Agreed: privacy policy rewritten | 4.12 | T01, T02, T03 | the policy states local storage, backup, erase, the embedding download and snippets sent to a remote server | policy test, `t03-remote.sh` |
 | 11 Time bound on what is read before the reply | 4.10, 4.11, 4.7 | T03, T04 | recall block and tool result within `min(free cells, v × wait)`, whole hits, highest ranked first | `t03.sh`, `t04.sh` and the remote ones |
-| 12 Quality and speed with a nearly full window; defaults from evidence | 4.14 | Q01 | derived defaults recorded; the user's override wins | `q01-short.sh`, `q01-full.sh` |
+| 12 Quality and speed with a nearly full window; defaults from evidence | 4.14 | Q01 | derived defaults recorded; the user's override wins | `q01-short.sh`, `q01-full.sh`, `q01-compact.sh` |
 | 13 Custom rules injected at the right times | 4.13 | R01a, R01b, R01c | followed on the turn it applies to, absent when off or off-topic, present in the note job prompt; local and remote | `r01.sh`, `r01-topic.sh`, `r01-memory.sh` and the remote ones |
 | Lookup after compaction | 4.2, 4.9 to 4.11 | C04, T05 | the three-way lookup after a step, a day summary and a period summary, local and remote; the prompt holds the fact once | `c04-lookup.sh`, `c04-lookup-remote.sh`, `t05-lookup.sh`, `t05-lookup-remote.sh` |
 
