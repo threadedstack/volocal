@@ -148,6 +148,7 @@ final class VoicePipeline: ObservableObject {
         setupIdleWork()
         llmManager.local.onTokensCounted = { [weak self] fresh, tokenizer in self?.keepCounts(fresh, tokenizer: tokenizer) }
         toolRegistry.register(lookTool)
+        toolRegistry.register(memoryTool)
         lookTool.enabledProvider = { [weak self] in self?.lookAvailable() ?? false }
         if !Harness.isTestHost {
             lookAvailable = { [weak self] in self?.vision.isLookActive ?? false }
@@ -450,6 +451,8 @@ final class VoicePipeline: ObservableObject {
     #if DEBUG
     /// Unit tests: a tokenizer for the rows, with no model loaded.
     var debugTokenCounter: (count: (String) -> Int, tokenizer: String)?
+    /// Unit tests: the count `handleUtterance` makes for the newest message.
+    func debugCountLastMessage() { countTokens(rowText: conversationHistory.last?.text ?? "", seq: nil) }
     #endif
 
     /// A reply row saved when the reply was cut short gets its count like every other row.
@@ -819,6 +822,8 @@ final class VoicePipeline: ObservableObject {
 
     let toolRegistry = ToolRegistry()
     let lookTool = LookTool()
+    /// `search_memory`: the saved conversation outside the live window (always offered; its sources are in `VoicePipeline+MemoryTool`).
+    private(set) lazy var memoryTool = MemoryTool(sources: memoryToolSources())
     private(set) lazy var toolLoop = ToolLoop(registry: toolRegistry)
     /// Wires the camera mode, the LLM mode and the projector (the vision gate, `look`'s `enabled`, the projector load).
     private(set) lazy var vision = VisionCoordinator(llm: llmManager)
@@ -1139,6 +1144,8 @@ final class VoicePipeline: ObservableObject {
         }
         guard let block = report.block else { return }
         conversationHistory[i].recall = block.text
+        // The count made when the message was accepted is of the words alone: what the model reads now has the block in front, and the provider
+        // counts that once (`keepCounts` stores it against the prompt text).
         conversationHistory[i].tokens = nil; conversationHistory[i].tokenizer = nil
         if let row { timeline?.attachRecall(block.text, to: row) }
         logger.info("[recall] rows=\(block.rows.count) tokens=\(block.tokens) searched=\(report.rowsSearched) gap=\(report.gap.map { String(format: "%.2f", $0) } ?? "none") ms=\(Int(report.totalMs))")
@@ -1362,8 +1369,11 @@ final class VoicePipeline: ObservableObject {
         toolSteps.append((calls, results))
         toolTurns += 1
         // The call markup is stored apart (`toolCallText`); the spoken text keeps its mood tags for the next prompt.
+        // Each result is saved as a row of its own, between the question and the reply, and restored with its exchange.
+        let rows = timeline?.recordToolStep(calls: calls, results: results, prose: prose, rawProse: proseRaw.isEmpty ? nil : proseRaw,
+                                            callText: llmManager.lastToolCallText) ?? []
         conversationHistory.appendToolStep(text: prose, rawText: proseRaw.isEmpty ? nil : proseRaw, calls: calls,
-                                           callText: llmManager.lastToolCallText, results: results)
+                                           callText: llmManager.lastToolCallText, results: results, rows: rows)
         conversationHistory.releaseOlderImagePixels()
         currentResponse = ""
         rawResponse = ""

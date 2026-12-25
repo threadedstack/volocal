@@ -1,50 +1,54 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 516206501.24312502,
-  "id" : "c179820902228116",
-  "launch" : "20261225-072812-849f",
+  "endMs" : 517937971.51099998,
+  "id" : "c17982107506239",
+  "launch" : "20261225-075810-7521",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 2081.9729166687466,
+    "firstTokenMs" : 3043.3702499722131,
     "history" : 2,
     "prefix" : {
       "mode" : "full",
       "recurrent" : true,
       "reused" : 0,
-      "total" : 560
+      "total" : 877
     },
     "recall" : {
-      "block" : "",
-      "ceiling" : 0,
+      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-25, the user said: Say hello in one short sentence.\n2026-12-25, you replied: Hello, I am ready to chat with you today. KUMQUAT\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+      "ceiling" : 109,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
-      "freeCells" : 0,
-      "gap" : 1.8524716554369711,
+      "freeCells" : 35901,
+      "gap" : 3.2754675672278175,
       "gapRows" : [
-
+        117,
+        124
       ],
-      "passed" : 0,
+      "passed" : 2,
       "query" : "Say hello in one short sentence.",
+      "readSpeed" : 290.30070738283928,
       "rows" : [
-
+        124,
+        125
       ],
-      "rowsSearched" : 6,
-      "searchMs" : 37.217541655991226,
-      "seq" : 8,
-      "spread" : 0.35638210342202004,
+      "rowsSearched" : 94,
+      "searchMs" : 34.367208310868591,
+      "seq" : 131,
+      "spread" : 0.15152128612274129,
       "termRows" : [
 
       ],
-      "tokens" : 0,
+      "tokens" : 90,
       "top" : [
 
       ],
-      "totalMs" : 37.222041632048786,
-      "used" : 0
+      "totalMs" : 52.712541655637324,
+      "used" : 2,
+      "waitSeconds" : 0.37567698955535889
     },
-    "reply" : "Hi there!",
-    "totalMs" : 3619.0180833218619
+    "reply" : "Hello, I am ready to chat with you today.",
+    "totalMs" : 7164.2488749930635
   },
-  "startMs" : 516202881.74258298
+  "startMs" : 517930806.67904103
 }

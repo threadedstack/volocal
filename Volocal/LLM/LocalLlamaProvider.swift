@@ -1136,7 +1136,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             if decideOnly, !stats.cancelled {
                 // Harness (`tool_decide`): the first-position decision of this prompt and nothing else.
                 var report = ToolPassReport()
-                if let format, !tools.isEmpty { _ = await decideFirstPosition(ctx: ctx, id: stats.id, format: format, merged: mergedStub != nil, report: &report) }
+                if let format, !tools.isEmpty { _ = await decideFirstPosition(ctx: ctx, id: stats.id, format: format, threshold: NativeToolCalling.threshold(for: tools), merged: mergedStub != nil, report: &report) }
                 lastToolPass = report
                 await ctx.endGeneration(id: stats.id)
                 if seq == turnSeq { isGenerating = false }
@@ -1164,7 +1164,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 }
                 if mergedStub == nil { await armGrammar() }
                 if firstPosition, let format {
-                    let d = await decideFirstPosition(ctx: ctx, id: stats.id, format: format, merged: mergedStub != nil, report: &report)
+                    let d = await decideFirstPosition(ctx: ctx, id: stats.id, format: format, threshold: NativeToolCalling.threshold(for: tools), merged: mergedStub != nil, report: &report)
                     firstDecision = d
                     if d.reprefill {
                         // A call: the stub is not part of this reply. Restore the checkpoint before it (the same mechanism a turn uses for
@@ -1309,7 +1309,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// threshold (`NativeToolCalling.isCall`; the compact format, whose opener shares `[` with the stub, decides by its two-step top
     /// choice). A call returns `reprefill` (the stub prefilled with the prompt is dropped by prefilling again) and the opener is
     /// forced; otherwise `head` is the stub already in the context, or text written for it. Nothing the model generated is undone.
-    private func decideFirstPosition(ctx: LlamaContext, id: UInt64, format: any ToolFormat, merged: Bool = false,
+    private func decideFirstPosition(ctx: LlamaContext, id: UInt64, format: any ToolFormat, threshold: Double, merged: Bool = false,
                                      report: inout ToolPassReport) async -> (isCall: Bool, head: String, reprefill: Bool) {
         let stub = Self.moodPrefillStub, opener = format.callOpener
         let t0 = CFAbsoluteTimeGetCurrent()
@@ -1319,7 +1319,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         report.pOpener = first.pOpener
         if merged {
             // The stub is already in the context (prefilled with the prompt); only a call has to undo it.
-            let call = NativeToolCalling.isCall(p: first.pOpener, piece: first.piece, opener: opener, stub: stub)
+            let call = NativeToolCalling.isCall(p: first.pOpener, piece: first.piece, opener: opener, stub: stub, threshold: threshold)
             report.firstWasCall = call
             logTop(report)
             return call ? (true, "", true) : (false, stub, false)
@@ -1338,7 +1338,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 _ = await ctx.topChoice(id: id, force: true, forceOpener: false)   // the second step of the compact format: its own top choice
                 report.firstWasCall = true; logTop(report); return (true, head, false)
             }
-        } else if NativeToolCalling.isCall(p: first.pOpener, piece: first.piece, opener: opener, stub: stub) {
+        } else if NativeToolCalling.isCall(p: first.pOpener, piece: first.piece, opener: opener, stub: stub, threshold: threshold) {
             _ = await ctx.topChoice(id: id, force: true)   // the model writes the call: the opener, not a sample
             report.firstWasCall = true; logTop(report); return (true, "", false)
         }
