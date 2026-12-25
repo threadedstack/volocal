@@ -80,6 +80,10 @@ enum SettledExtra {
         Int64(clamping: footprint) - Int64(clamping: plannedFootprint) - Int64(clamping: checkpoints)
     }
 
+    /// What to store for a recording: the first recording of a load stands; a later one within the same load can only lower it (the smallest
+    /// settled value is the reference, so a transient peak or slow growth does not become the baseline and hide the excess).
+    static func merged(previous: Int64?, observed: Int64) -> Int64 { previous.map { min($0, observed) } ?? observed }
+
     static func record(_ bytes: Int64, key: String, defaults: UserDefaults = .standard) {
         var d = (defaults.dictionary(forKey: storeKey) as? [String: Double]) ?? [:]
         d[key] = Double(bytes)
@@ -89,5 +93,20 @@ enum SettledExtra {
     /// The recorded value for `key`; nil before the app has measured one.
     static func read(key: String, defaults: UserDefaults = .standard) -> Int64? {
         ((defaults.dictionary(forKey: storeKey) as? [String: Double])?[key]).map { Int64($0) }
+    }
+}
+
+
+/// Bytes a shed freed that the system has not handed back yet: the allocator and Metal return memory a while after a free, so the footprint
+/// still counts it. How much has come back is how far the footprint has fallen below its value when the shed was decided. When the footprint is
+/// at or above that value nothing is coming back (the memory was used again, or the shed freed nothing the footprint counted), so nothing is pending.
+struct PendingReturn: Equatable {
+    let footprintAtShed: UInt64
+    let bytes: UInt64
+
+    func pending(footprintNow: UInt64) -> UInt64 {
+        guard footprintNow < footprintAtShed else { return 0 }
+        let returned = footprintAtShed - footprintNow
+        return bytes > returned ? bytes - returned : 0
     }
 }

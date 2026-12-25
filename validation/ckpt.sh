@@ -40,7 +40,6 @@ restore() {
   $D cmd set_setting "{\"key\":\"llm.mode\",\"value\":\"$MODE0\"}" >/dev/null 2>&1
 }
 trap restore EXIT
-X=300   # MB held for case (b): within what the projector (about 700 MB) covers, so the rolling checkpoint is not the cheapest set
 Q=("Say hello in one short sentence." "Tell me one small thing about the number two, in one short sentence." "And one more small thing about the number three, in one short sentence."
    "Now a small thing about the number four, in one short sentence." "Last one: a small thing about the number five, in one short sentence.")
 for i in 0 1 2 3 4; do
@@ -54,6 +53,10 @@ $D cmd reset_chat >/dev/null
 for i in 0 1 2; do $D cmd ckpt_turn "{\"audio\":\"ckpt-q$i.aiff\"}" 140 > "$EV/turn$i.json" 2>&1 || { echo "FAIL turn $i: $(head -c 300 "$EV/turn$i.json")"; exit 1; }; done
 $D cmd ckpt_warning '{}' 120 > "$EV/warning-a.json" 2>&1 || { echo "FAIL ckpt_warning (a)"; exit 1; }
 $D cmd ckpt_turn '{"audio":"ckpt-q3.aiff"}' 140 > "$EV/turn3.json" 2>&1 || { echo "FAIL turn 3"; exit 1; }
+# The amount held for case (b) comes from the app: half of the projector it reports at the settled state, so the projector alone covers the excess
+# (with room for the margin the settled state sits inside the plan) and the rolling checkpoint is not what has to go.
+X="$(python3 -I -c "import json;d=json.load(open('$EV/warning-a.json'));d=d.get('result',d);print(int(d['detail']['projectorMB']//2))")" || { echo "FAIL cannot read the projector size from case (a)"; exit 1; }
+[ "$X" -gt 0 ] || { echo "FAIL the app reports no projector at the settled state"; exit 1; }
 $D cmd ckpt_hold "{\"mb\":$X}" 60 > "$EV/hold.json" 2>&1 || { echo "FAIL ckpt_hold"; exit 1; }
 $D cmd ckpt_warning '{}' 120 > "$EV/warning-b.json" 2>&1 || { echo "FAIL ckpt_warning (b)"; exit 1; }
 $D cmd ckpt_hold '{"mb":0}' 60 > "$EV/release.json" 2>&1

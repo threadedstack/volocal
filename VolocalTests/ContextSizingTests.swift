@@ -145,3 +145,49 @@ final class WarningSheddingTests: XCTestCase {
         XCTAssertEqual(p.dropCheckpoints, [.system, .rolling])
     }
 }
+
+
+// target: sim
+@MainActor
+final class WarningAccountingTests: XCTestCase {
+    private let mb: UInt64 = 1_048_576
+
+    func testPendingReturnShrinksAsTheFootprintFallsAndClearsAtOrAboveTheShed() {
+        let p = PendingReturn(footprintAtShed: 2000 * mb, bytes: 700 * mb)
+        XCTAssertEqual(p.pending(footprintNow: 2000 * mb - 200 * mb), 500 * mb)
+        XCTAssertEqual(p.pending(footprintNow: 1300 * mb), 0)
+        XCTAssertEqual(p.pending(footprintNow: 2000 * mb), 0)       // at its value at the shed: nothing is coming back
+        XCTAssertEqual(p.pending(footprintNow: 2300 * mb), 0)       // above it: used again
+    }
+
+    func testAShedAwaitingReturnIsClearedWhenATurnStartsAndWhenTheProjectorIsLoaded() async {
+        let llm = LocalLlamaProvider()
+        llm.debugSetShedAwaitingReturn(PendingReturn(footprintAtShed: 2000 * mb, bytes: 700 * mb))
+        llm.turnStarting()
+        XCTAssertNil(llm.shedAwaitingReturn)
+        llm.debugSetShedAwaitingReturn(PendingReturn(footprintAtShed: 2000 * mb, bytes: 700 * mb))
+        _ = await llm.ensureVision()
+        XCTAssertNil(llm.shedAwaitingReturn)
+        llm.debugSetShedAwaitingReturn(PendingReturn(footprintAtShed: 2000 * mb, bytes: 700 * mb))
+        try? await llm.loadVision(mmprojPath: "/nonexistent")
+        XCTAssertNil(llm.shedAwaitingReturn)
+    }
+
+    func testTheSettledExtraOfALoadOnlyLowersAndANewLoadStartsOver() {
+        let llm = LocalLlamaProvider()
+        llm.settledDefaults = UserDefaults(suiteName: "ckpt.settle.\(UUID().uuidString)")!
+        let key = SettledExtra.key(model: "m.gguf#1", nCtx: 4096, projectorLoaded: true)
+        llm.settle(Int64(200 * mb), key: key)
+        llm.settle(Int64(260 * mb), key: key)      // a transient peak does not raise it
+        XCTAssertEqual(llm.debugSettledExtra(key: key), Int64(200 * mb))
+        llm.settle(Int64(150 * mb), key: key)
+        XCTAssertEqual(llm.debugSettledExtra(key: key), Int64(150 * mb))
+        llm.debugStartLoad()                        // a reload
+        llm.settle(Int64(230 * mb), key: key)
+        XCTAssertEqual(llm.debugSettledExtra(key: key), Int64(230 * mb))
+        let other = SettledExtra.key(model: "m.gguf#2", nCtx: 4096, projectorLoaded: true)   // another file under the same name
+        XCTAssertNil(llm.debugSettledExtra(key: other))
+        XCTAssertEqual(SettledExtra.merged(previous: nil, observed: 5), 5)
+        XCTAssertEqual(SettledExtra.merged(previous: 3, observed: 5), 3)
+    }
+}
