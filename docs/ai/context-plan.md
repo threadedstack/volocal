@@ -524,8 +524,8 @@ summaries. While the reply is still playing, 2 to 5 run and prewarm follows when
 - **Low Power Mode** (a new observer): the running job pauses at its next boundary and nothing new starts. The bounded
   read keeps every turn inside the window.
 - **Memory warning:** side sequence, job progress and the embedding model are dropped; the projector and the checkpoints are
-  dropped only for the distance the process is short of the floor the sizing keeps (available memory below the headroom
-  plus the weights), the cheapest to rebuild first (projector, then the checkpoints by the tokens their loss makes the next
+  dropped only for the distance the process is beyond its design point (the plan's footprint, the checkpoints it holds and the
+  measured extra of a settled window; available memory below the limit minus those), the cheapest to rebuild first (projector, then the checkpoints by the tokens their loss makes the next
   turn read again at the measured reading speed; the rolling one last), and nothing when the floor is kept. Everything in
   the timeline store stays. If the memory cap lowers the context size, the model reloads, the budget is recomputed and
   the next turn uses the bounded read.
@@ -1250,7 +1250,7 @@ rebuilt: the request is cut to the window per request by the fitter, and the ste
 
 - **Files:** `LLM/ContextBudget.swift` (adds the step arithmetic of 4.4: `B`, `k`, the trigger, the uncovered tail),
   `LLM/LlamaContext.swift` (the mechanism C01 chose, per-sequence state, job stop flag, swap), `LLM/ContextInitParams.swift`
-  + `Models/MemoryEstimator.swift` (checkpoints and, for mechanism 3, the second context in the fit check), the system and rolling checkpoints for models that cannot trim and are not hybrid (Gemma),
+  + `Models/MemoryEstimator.swift` (for mechanism 3, the second context in the fit check; checkpoints are not in the fit, see 4.5 Memory warning), the system and rolling checkpoints for models that cannot trim and are not hybrid (Gemma),
   `LLM/LocalLlamaProvider.swift` (job entry point, prewarm, build-and-swap with the token-id check), changed
   `Pipeline/IdleWork.swift` (the engine jobs: prewarm, build read; the hedge warm-up stop, closing gaps T02.1),
   `Pipeline/VoicePipeline.swift` (final-exchange signal for the prewarm), `LLM/LLMRouter.swift` (exclusion with hedge
@@ -1473,8 +1473,9 @@ Runs after T05 and every item before it, because the defaults depend on the fini
   They pause in Low Power Mode and under heat, and the bounded read keeps every turn inside `n` meanwhile (a turn on it
   reads more than a normal turn; its time is reported, not limited); C04
   records thermal state over its run.
-- **Memory:** a second context (mechanism 3) or checkpoints of two sequences can lower the automatic size of a heavy-KV
-  model; the fit check and badge show that.
+- **Memory:** a second context (mechanism 3) can lower the automatic size of a heavy-KV
+  model; the fit check and badge show that. Checkpoints are not part of the automatic size: a memory warning frees by the
+  design point (4.5).
 - **Embedding model next to the chat model:** if it does not fit beside a heavy-KV chat model, the fit check shows it
   and search runs on full text for that model.
 - **Recall precision:** a wrong snippet can mislead a small model. The gate's cut is measured in T03, with its limits stated in 4.10, and the block
