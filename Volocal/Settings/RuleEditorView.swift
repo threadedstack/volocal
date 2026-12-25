@@ -31,15 +31,15 @@ struct RuleEditorView: View {
                 Toggle("On", isOn: $enabled).harnessControl(id: "rule.enabled") { enabled.toggle() }
             }
             Section {
-                TextField("Topic (empty: every reply)", text: $topic).harnessControl(id: "rule.topic", text: $topic)
-            } header: { Text("Topic") }
-              footer: { Text("With a topic, the rule is added only to a message about it, when the memory search model is on.") }
-            Section {
                 TextEditor(text: $text).frame(minHeight: 160).harnessControl(id: "rule.text", text: $text)
                 Text(sizeLine).font(.caption.monospacedDigit()).foregroundStyle(.secondary).accessibilityIdentifier("rule.size")
                 if saved { Text("Saved").foregroundStyle(.secondary).accessibilityIdentifier("rule.saved") }
             } header: { Text("Rule") }
               footer: { Text("The model follows this in every reply. It is sent to the remote server when one is set up.") }
+            Section {
+                TextField("Topic (empty: every reply)", text: $topic).harnessControl(id: "rule.topic", text: $topic)
+            } header: { Text("Topic") }
+              footer: { Text("With a topic, the rule is added only to a message about it, when the memory search model is on.") }
         }
         .navigationTitle(ruleID == nil ? "New rule" : "Rule")
         // Save and Delete sit in the bar: the form is a lazy list, and a control below the text editor would not exist in the drawer's short view.
