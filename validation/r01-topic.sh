@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# covers: Volocal/Persona Volocal/Memory/TimelineTopics.swift Volocal/Memory/TimelineSearch.swift Volocal/Memory/TimelineStore.swift Volocal/Memory/TimelineRecorder.swift Volocal/Memory/RecallBlock.swift Volocal/Memory/TimelineTypes.swift Volocal/Models/ConversationModel.swift Volocal/LLM/LLMBackend.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Pipeline/IdleWork.swift Volocal/Settings/RuleListView.swift Volocal/Settings/RuleEditorView.swift Volocal/Debug/HarnessCommandsRules.swift Volocal/Debug/HarnessCommandsSearch.swift
+# covers: Volocal/LLM/RecallBudgetReader.swift scripts/fixtures/recall-seed.py Volocal/Persona Volocal/Memory/TimelineTopics.swift Volocal/Memory/TimelineSearch.swift Volocal/Memory/TimelineStore.swift Volocal/Memory/TimelineRecorder.swift Volocal/Memory/RecallBlock.swift Volocal/Memory/TimelineTypes.swift Volocal/Models/ConversationModel.swift Volocal/LLM/LLMBackend.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Pipeline/IdleWork.swift Volocal/Settings/RuleListView.swift Volocal/Settings/RuleEditorView.swift Volocal/Debug/HarnessCommandsRules.swift Volocal/Debug/HarnessCommandsSearch.swift
 # serial-audio
 # R01b on-device check (context plan 4.13, estimated 5 minutes): a topic rule is injected beside a message about its topic only, once per
 # window, is followed on that turn, is absent off-topic, after the window moved on and when switched off, is injected again after
@@ -65,95 +65,108 @@ ck "$EV/00-loaded.json" 'r["model"]["state"]=="ready"' "the search model is on t
 c 00-reset reset_chat '{}'
 c 00-clear rules_state '{"op":"clear"}'
 
-# 1. A topic rule: stored with its phrase, indexed as a row of its own kind (text and vector), not an always-rule.
+# 1. A topic rule: stored with its phrase, indexed as a row of its own kind (text row at once, vector in an idle break), not an always-rule.
 c 01-add rules_state "$(python3 -I -c 'import json,sys; print(json.dumps({"op":"add","text":sys.argv[1],"topic":sys.argv[2]}))' "$RULE" "$TOPIC")"
-c 01-index rules_state '{"op":"index"}' 60
+c 01-wait embed_backlog '{"wait":true,"timeout":120}' 150   # the idle breaks write the phrase's vector
+c 01-index rules_state '{}'
 ck "$EV/01-index.json" 'r["count"]==1 and r["always"]==[] and r["topicRules"][0]["topic"]=="'"$TOPIC"'" and r["rules"][0]["topic"]=="'"$TOPIC"'"' "the rule is stored with its topic and is not an always-rule"
 ck "$EV/01-index.json" 'r["rules"][0]["id"] in r["topicIndex"]["texts"] and r["rules"][0]["id"] in r["topicIndex"]["vectors"]' "the phrase is indexed: a text row and a vector"
 ck "$EV/01-index.json" 'r["budget"]["rul"]==0' "a topic rule is not in the system prompt: rul is 0"
+HEAD=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("result",d)["topicHeader"])' "$EV/01-index.json")
+[ -n "$HEAD" ] || { echo "FAIL could not read the rules header"; exit 1; }
+say() { c "$1" timeline_turn "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$2")" 120; c "$1-state" state '{}'; c "$1-req" last_prompt '{}'
+  python3 -I - "$EV/$1-req.json" "$HEAD" > "$EV/$1-count.json" <<'PY'
 
-# 2. On the topic: the rule is in the request, the reply follows it, the mood tag is there; the rule is not in the transcript.
-c 02-turn timeline_turn "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$ON")" 120
-c 02-state state '{}'
-c 02-rules rules_state '{}'
-c 02-prompt last_prompt '{}'
-python3 -I - "$EV/02-prompt.json" "$EV/01-index.json" 1 <<'PY' || fail=1
 import json,sys
 def r(p): d=json.load(open(p)); return d.get("result",d)
-prompt=r(sys.argv[1])["lastPrompt"]; head=r(sys.argv[2])["topicHeader"]; want=sys.argv[3]!="0"
-n=prompt.count(head)
-ok=(n==1 and "KUMQUAT" in prompt) if want else (n==0 and "KUMQUAT" not in prompt)
-print(("PASS " if ok else "FAIL ")+("02: the rule block is in the prompt the model read exactly once" if want else "02: no rule block in the prompt")); sys.exit(0 if ok else 1)
+prompt=r(sys.argv[1])["lastPrompt"]; head=sys.argv[2]
+print(json.dumps({"n":prompt.count(head),"rule":"KUMQUAT" in prompt}))
 PY
-ck "$EV/02-turn.json" 'r["reply"].upper().find("KUMQUAT")>=0' "on the topic: the reply follows the rule"
-ck "$EV/02-state.json" 'r["pipeline"]["lastAssistantRaw"].lstrip().lower().startswith("[mood:")' "on the topic: the reply starts with a mood tag"
-# 3. Once per window: its text is still in a message of the window, so the next turn on the topic does not carry it again.
-c 03-turn timeline_turn "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$ON2")" 120
-c 03-prompt last_prompt '{}'
-python3 -I - "$EV/03-prompt.json" "$EV/01-index.json" 2 <<'PY' || fail=1
-import json,sys
-def r(p): d=json.load(open(p)); return d.get("result",d)
-prompt=r(sys.argv[1])["lastPrompt"]; head=r(sys.argv[2])["topicHeader"]; want=sys.argv[3]!="0"
-n=prompt.count(head)
-ok=(n==1 and "KUMQUAT" in prompt) if want else (n==0 and "KUMQUAT" not in prompt)
-print(("PASS " if ok else "FAIL ")+("03: the rule block is in the prompt the model read exactly once" if want else "03: no rule block in the prompt")); sys.exit(0 if ok else 1)
-PY
-# 4. Off the topic (after Reset chat, so the rule's message is no longer in the window): nothing is added and the reply does not follow it.
-c 04-reset reset_chat '{}'
-c 04-turn timeline_turn "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$OFF")" 120
-c 04-state state '{}'
-c 04-prompt last_prompt '{}'
-python3 -I - "$EV/04-prompt.json" "$EV/01-index.json" 0 <<'PY' || fail=1
-import json,sys
-def r(p): d=json.load(open(p)); return d.get("result",d)
-prompt=r(sys.argv[1])["lastPrompt"]; head=r(sys.argv[2])["topicHeader"]; want=sys.argv[3]!="0"
-n=prompt.count(head)
-ok=(n==1 and "KUMQUAT" in prompt) if want else (n==0 and "KUMQUAT" not in prompt)
-print(("PASS " if ok else "FAIL ")+("04: the rule block is in the prompt the model read exactly once" if want else "04: no rule block in the prompt")); sys.exit(0 if ok else 1)
-PY
-ck "$EV/04-turn.json" 'r["reply"].upper().find("KUMQUAT")<0' "off the topic: the reply does not follow the rule"
-ck "$EV/04-state.json" 'r["pipeline"]["lastAssistantRaw"].lstrip().lower().startswith("[mood:")' "off the topic: the reply starts with a mood tag"
-# 5. Injected again once its message has left the window (Reset chat started a new window).
-c 05-turn timeline_turn "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$ON")" 120
-c 05-prompt last_prompt '{}'
-python3 -I - "$EV/05-prompt.json" "$EV/01-index.json" 1 <<'PY' || fail=1
-import json,sys
-def r(p): d=json.load(open(p)); return d.get("result",d)
-prompt=r(sys.argv[1])["lastPrompt"]; head=r(sys.argv[2])["topicHeader"]; want=sys.argv[3]!="0"
-n=prompt.count(head)
-ok=(n==1 and "KUMQUAT" in prompt) if want else (n==0 and "KUMQUAT" not in prompt)
-print(("PASS " if ok else "FAIL ")+("05: the rule block is in the prompt the model read exactly once" if want else "05: no rule block in the prompt")); sys.exit(0 if ok else 1)
-PY
-ck "$EV/05-turn.json" 'r["reply"].upper().find("KUMQUAT")>=0' "after the window moved on: injected and followed again"
+}
+mood() { ck "$EV/$1-state.json" 'r["pipeline"]["lastAssistantRaw"].lstrip().lower().startswith("[mood:")' "$2: the reply starts with a mood tag"; }
+
+# 2. Off the topic, first: no rule block in the request and the reply does not follow the rule.
+say 02 "$OFF"
+ck "$EV/02-count.json" 'r["n"]==0 and not r["rule"]' "off the topic: no rule block in the request"
+ck "$EV/02.json" 'r["reply"].upper().find("KUMQUAT")<0' "off the topic: the reply does not follow the rule"
+mood 02 "off the topic"
+# 3. On the topic: the rule block is in the request once, the reply follows it, the transcript shows only the user's words.
+say 03 "$ON"
+ck "$EV/03-count.json" 'r["n"]==1 and r["rule"]' "on the topic: the rule block is in the request, once"
+ck "$EV/03.json" 'r["reply"].upper().find("KUMQUAT")>=0' "on the topic: the reply follows the rule"
+mood 03 "on the topic"
+# 4. Once per window: its text is still in a message the window keeps, so the next turn on the topic does not carry it again.
+say 04 "$ON2"
+ck "$EV/04-count.json" 'r["n"]==1' "once per window: still one block in the request"
+# 5. A rule whose carrying message has left the prompt window is injected again: plain turns until the harness says no kept message
+# carries it, then a turn on the topic.
+gone=0
+for i in $(seq 1 14); do
+  say 05-fill$i "$OFF"
+  c 05-win$i rules_state '{}'
+  if python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get("result",d)["topicBlocksInWindow"]==[] else 1)' "$EV/05-win$i.json"; then gone=1; break; fi
+done
+[ $gone = 1 ] && echo "PASS the message that carried the rule left the prompt window" || { echo "FAIL the message that carried the rule never left the window"; fail=1; }
+say 05 "$ON"
+ck "$EV/05-count.json" 'r["n"]==1' "after its message left the window: the rule block is injected again (the only one in the request)"
+ck "$EV/05.json" 'r["reply"].upper().find("KUMQUAT")>=0' "after its message left the window: the reply follows the rule"
 # 6. Switched off: kept in the list, never offered.
 c 06-off rules_state '{"op":"disable","target":1}'
 c 06-reset reset_chat '{}'
-c 06-turn timeline_turn "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$ON")" 120
-c 06-prompt last_prompt '{}'
-python3 -I - "$EV/06-prompt.json" "$EV/01-index.json" 0 <<'PY' || fail=1
-import json,sys
-def r(p): d=json.load(open(p)); return d.get("result",d)
-prompt=r(sys.argv[1])["lastPrompt"]; head=r(sys.argv[2])["topicHeader"]; want=sys.argv[3]!="0"
-n=prompt.count(head)
-ok=(n==1 and "KUMQUAT" in prompt) if want else (n==0 and "KUMQUAT" not in prompt)
-print(("PASS " if ok else "FAIL ")+("06: the rule block is in the prompt the model read exactly once" if want else "06: no rule block in the prompt")); sys.exit(0 if ok else 1)
-PY
-ck "$EV/06-turn.json" 'r["reply"].upper().find("KUMQUAT")<0' "switched off: the reply does not follow the rule"
+say 06 "$ON"
+ck "$EV/06-count.json" 'r["n"]==0 and not r["rule"]' "switched off: no rule block in the request"
+ck "$EV/06.json" 'r["reply"].upper().find("KUMQUAT")<0' "switched off: the reply does not follow the rule"
 c 06-on rules_state '{"op":"enable","target":1}'
-# 7. Settings, not memory: Erase memory writes the phrase back, and the rule still fires.
+# 7. Settings, not memory: Erase memory writes the phrase back (the breaks index its vector), and the rule still fires.
 c 07-reset reset_chat '{}'
 c 07-erase timeline_erase '{}'
-c 07-index rules_state '{"op":"index"}' 60
+c 07-wait embed_backlog '{"wait":true,"timeout":120}' 150
+c 07-index rules_state '{}'
 ck "$EV/07-index.json" 'r["rules"][0]["id"] in r["topicIndex"]["texts"] and r["rules"][0]["id"] in r["topicIndex"]["vectors"]' "after Erase memory the phrase is indexed again"
-c 07-turn timeline_turn "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$ON")" 120
-c 07-prompt last_prompt '{}'
-python3 -I - "$EV/07-prompt.json" "$EV/01-index.json" 1 <<'PY' || fail=1
-import json,sys
-def r(p): d=json.load(open(p)); return d.get("result",d)
-prompt=r(sys.argv[1])["lastPrompt"]; head=r(sys.argv[2])["topicHeader"]; want=sys.argv[3]!="0"
-n=prompt.count(head)
-ok=(n==1 and "KUMQUAT" in prompt) if want else (n==0 and "KUMQUAT" not in prompt)
-print(("PASS " if ok else "FAIL ")+("07: the rule block is in the prompt the model read exactly once" if want else "07: no rule block in the prompt")); sys.exit(0 if ok else 1)
+say 07 "$ON"
+ck "$EV/07-count.json" 'r["n"]==1' "after Erase memory the rule block is in the request"
+ck "$EV/07.json" 'r["reply"].upper().find("KUMQUAT")>=0' "after Erase memory the rule is followed again"
+
+# 8. Ordinary phrases (no rare name): a topic rule fires on-topic and stays quiet off-topic against the calibration timeline, and the check
+# is recorded (context plan 4.13: topic-phrase rows added to the calibration set) in docs/ai/evidence/R01/calibration.json.
+c 08-reset reset_chat '{}'
+c 08-erase timeline_erase '{}'
+c 08-seed timeline_seed "$(python3 -I scripts/fixtures/recall-seed.py seed)" 60
+c 08-clear rules_state '{"op":"clear"}'
+for spec in "my dog|Rule dog." "cooking dinner|Rule dinner." "my vacation plans|Rule vacation."; do
+  c 08-add rules_state "$(python3 -I -c 'import json,sys; t=sys.argv[1].split("|"); print(json.dumps({"op":"add","text":t[1],"topic":t[0]}))' "$spec")"
+done
+c 08-embedded embed_backlog '{"wait":true,"timeout":120}' 150
+c 08-rules rules_state '{}'
+python3 -I - "$EV" <<'PY' > "$EV/08-utterances.txt"
+import json
+on={"my dog":["How is my dog doing today?","My dog keeps chewing the sofa, what should I do?","Which dog food is best for a puppy?"],
+    "cooking dinner":["What should I cook for dinner tonight?","Give me an easy dinner recipe.","I am cooking dinner for four people."],
+    "my vacation plans":["Where should I go on my vacation?","Help me plan my summer holiday trip.","What should I pack for my vacation?"]}
+off=["What's the capital of Australia?","Tell me a joke.","What is the speed of light?","Good evening","Should I wear a coat today?","Who won the match last night?"]
+print(json.dumps({"on":on,"off":off}))
 PY
-ck "$EV/07-turn.json" 'r["reply"].upper().find("KUMQUAT")>=0' "after Erase memory the rule is followed again"
+python3 -I - "$EV" <<'PY' || fail=1
+import json,subprocess,sys
+ev=sys.argv[1]
+u=json.load(open(ev+"/08-utterances.txt"))
+d=json.load(open(ev+"/08-rules.json")); rules=d.get("result",d)["rules"]
+ids={r["topic"]:r["id"] for r in rules if r.get("topic")}
+def probe(text):
+    out=subprocess.run(["scripts/device.sh","cmd","recall_probe",json.dumps({"text":text})],capture_output=True,text=True).stdout
+    j=json.loads(out); return j.get("result",j)
+rows=[]; onOK=0; onN=0; offFire=0
+for phrase,texts in u["on"].items():
+    for t in texts:
+        p=probe(t); fired=ids[phrase] in p.get("topicMatched",[]); onN+=1; onOK+=fired
+        rows.append({"kind":"on","phrase":phrase,"text":t,"fired":fired,"matched":len(p.get("topicMatched",[])),"gap":p.get("topicGap")})
+for t in u["off"]:
+    p=probe(t); fired=len(p.get("topicMatched",[]))>0; offFire+=fired
+    rows.append({"kind":"off","text":t,"fired":fired,"matched":len(p.get("topicMatched",[])),"gap":p.get("topicGap")})
+summary={"phrases":list(ids),"onTopic":onN,"onTopicFired":onOK,"offTopic":len(u["off"]),"offTopicFired":offFire,"rows":rows}
+json.dump(summary,open(ev+"/calibration.json","w"),indent=1)
+ok=onOK==onN and offFire==0
+print(("PASS " if ok else "FAIL ")+f"ordinary topic phrases: {onOK}/{onN} on-topic utterances fire their rule, {offFire}/{len(u['off'])} off-topic utterances fire any rule")
+sys.exit(0 if ok else 1)
+PY
 echo "R01b $([ $fail = 0 ] && echo PASS || echo FAIL)"; exit $fail

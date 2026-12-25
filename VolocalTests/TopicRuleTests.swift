@@ -176,6 +176,63 @@ final class TopicRuleTests: XCTestCase {
         XCTAssertTrue(off.topicRefs.isEmpty)
     }
 
+    func testASingleOrdinaryPhraseFiresThroughTheGapAgainstTheStoredTurnsAndStaysQuietOffTopic() async throws {
+        let r = await recorder()
+        // 300 stored turns far from the query; one phrase near it. No word of the query is a rare word: only the gap rule can fire.
+        for i in 0..<300 {
+            try await r.store.putVector(kind: "turn", ref: String(i + 1), model: EmbedderModel.modelID, vector: at(Float(i % 17) * 0.005, axis: 1 + i % 60), ts: day, seq: Int64(i + 1))
+        }
+        let phrase = TopicPhrase(id: UUID().uuidString, phrase: "my dog")
+        var q = [Float](repeating: 0, count: 64); q[0] = 1
+        let near = at(0.9, axis: 61)
+        try await TopicIndex.sync(store: r.store, phrases: [phrase], model: EmbedderModel.modelID) { _ in near }
+        let search = TimelineSearch(store: r.store, embedder: FakeEmbedder(vectors: ["How is the puppy?": q]))
+        let on = await search.recall("How is the puppy?", calibration: RecallCalibration.shipped, memory: false, topics: [phrase.id])
+        XCTAssertEqual(on.topicRefs, [phrase.id], "one ordinary phrase fires: the stored turns are the rows it stands out from")
+        XCTAssertTrue(on.topicTermRefs.isEmpty)
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(on.topicDecision.gap), RecallCalibration.shipped?.cut ?? .infinity)
+        let off = await TimelineSearch(store: r.store, embedder: FakeEmbedder()).recall("Tell me a joke", calibration: RecallCalibration.shipped, memory: false, topics: [phrase.id])
+        XCTAssertTrue(off.topicRefs.isEmpty, "off topic: quiet")
+    }
+
+    func testASaveWritesThePhraseRowAtOnceAndTheJobWritesWhatIsMissing() async throws {
+        let r = await recorder()
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("rules-\(UUID().uuidString)/rules.json")
+        let s = RuleStore(fileURL: url)
+        s.writeTopicTexts = { phrases in _ = try? await r.store.syncTopicTexts(phrases) }
+        let a = try s.add(text: "Careful.", topic: "the garage")
+        await s.topicTextsWritten()
+        var rows = try await r.store.topicTexts()
+        XCTAssertEqual(rows[a.id.uuidString], "the garage", "the text row is written when the rule is saved")
+        _ = try s.update(id: a.id, topic: "the shed")
+        await s.topicTextsWritten()
+        rows = try await r.store.topicTexts()
+        XCTAssertEqual(rows[a.id.uuidString], "the shed")
+        try s.delete(id: a.id)
+        await s.topicTextsWritten()
+        let none = try await r.store.topicTexts()
+        XCTAssertTrue(none.isEmpty)
+
+        // The idle job: a missing row is work, and running it writes the row; with the search model not ready the vector waits for a break.
+        let phrase = TopicPhrase(id: UUID().uuidString, phrase: "the garage")
+        let job = TopicIndexJob(store: r.store, model: EmbedderModel.shared, phrases: { [phrase] })
+        let work = await job.hasWork()
+        XCTAssertTrue(work)
+        let did = await job.run(stop: IdleStop())
+        XCTAssertTrue(did)
+        let written = try await r.store.topicTexts()
+        XCTAssertEqual(written[phrase.id], "the garage")
+        let more = await job.hasWork()
+        XCTAssertFalse(more, "nothing left that this break can do")
+        let again = await job.run(stop: IdleStop())
+        XCTAssertFalse(again)
+        // A turn vector and a phrase vector of one model: the vector count is the turns'.
+        try await r.store.putVector(kind: "turn", ref: "1", model: EmbedderModel.modelID, vector: at(0.5, axis: 1), ts: day, seq: 1)
+        try await r.store.putTopicVector(ref: phrase.id, model: EmbedderModel.modelID, vector: at(0.5, axis: 2))
+        let count = await r.store.vectorCount(model: EmbedderModel.modelID)
+        XCTAssertEqual(count, 1)
+    }
+
     // MARK: Injection
 
     func testATopicRuleIsInjectedForAMessageAboutItAndAbsentOffTopicAndWhenOff() async throws {
@@ -215,16 +272,39 @@ final class TopicRuleTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(mock.received.last?.last?.content).hasPrefix(RulesBlock.topicHeader + "\n"), "the index was rebuilt: the term-kind rule finds the rule again")
     }
 
-    func testARuleIsInjectedOncePerWindowAndAgainWhenItsMessageLeft() async throws {
+    func testARuleIsInjectedOncePerWindowAndAgainWhenItsMessageLeftThePromptWindow() async throws {
         let (on, phrase) = rule("garage", "Be careful with the door.")
         let (p, _, mock) = try await pipeline(rules: [(on, phrase)])
+        // The prompt window keeps two turns.
+        p.llmManager.local.historyWindow = HistoryWindow.Config(maxTurns: 2, maxTokens: 1_000_000, slackTurns: 0)
         try await say(p, "What was the garage door code?")
+        XCTAssertTrue(try XCTUnwrap(mock.received.last?.last?.content).hasPrefix(RulesBlock.topicHeader + "\n"))
         try await say(p, "And the garage light?")
-        XCTAssertEqual(mock.received.last?.last?.content, "And the garage light?", "its text is still in a message of the window: not again")
-        // Its message leaves the window.
-        p.conversationHistory.removeFirst(2)
+        XCTAssertEqual(mock.received.last?.last?.content, "And the garage light?", "its message is still in the window: not again")
+        // The third turn pushes the first out of the window; the message is still in the conversation, but the model no longer sees it.
         try await say(p, "One more garage question.")
-        XCTAssertTrue(try XCTUnwrap(mock.received.last?.last?.content).hasPrefix(RulesBlock.topicHeader + "\n"), "injected again once it left")
+        XCTAssertNotNil(p.conversationHistory[0].rules, "the first message still holds its block in RAM")
+        let sent = try XCTUnwrap(mock.received.last?.last?.content)
+        XCTAssertTrue(sent.hasPrefix(RulesBlock.topicHeader + "\n"), "injected again once its message left the prompt window")
+        XCTAssertEqual(mock.received.last?.filter { $0.content.contains(RulesBlock.topicHeader) }.count, 1, "and the dropped one is not in the prompt")
+    }
+
+    func testAMessageWithRulesAndNoRecallIsCountedAsItsFullPromptTextAndOneWithoutIsCountedAsItsWords() async throws {
+        let (on, phrase) = rule("garage", "Be careful with the door.")
+        let (p, r, _) = try await pipeline(rules: [(on, phrase)])
+        p.debugTokenCounter = ({ $0.utf8.count }, "t")
+        try await say(p, "What was the garage door code?")
+        XCTAssertNotNil(p.conversationHistory[0].rules)
+        XCTAssertNil(p.conversationHistory[0].recall)
+        XCTAssertNil(p.conversationHistory[0].tokens, "no words-only count stays on a message that carries rules")
+        XCTAssertNil(p.conversationHistory.chatMessages[0].tokens)
+        try await say(p, "Tell me a joke about cats.")
+        XCTAssertNotNil(p.conversationHistory[2].tokens, "a message with no block keeps its count")
+        await r.flush()
+        let rows = try await r.store.turnsAfterLastReset(limit: 10)
+        var restored: [ConversationMessage] = []
+        for row in rows { restored.appendRestored(row) }
+        XCTAssertNil(restored[0].tokens, "restore counts it as its full prompt text too")
     }
 
     // MARK: The ceilings

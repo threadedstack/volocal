@@ -242,6 +242,9 @@ final class VoicePipeline: ObservableObject {
             self.timeline = recorder
             recorder.onErase = { [weak self] in self?.clearConversation() }
             recorder.topicPhrases = self.topicPhrasesSource
+            RuleStore.shared.writeTopicTexts = { [weak recorder] phrases in
+                if let store = recorder?.store { _ = try? await store.syncTopicTexts(phrases) }
+            }
             await recorder.open()
             // A topic rule whose row is missing at launch is indexed now (its vector follows in a break).
             if recorder.isOpen { _ = try? await recorder.store.syncTopicTexts(self.topicPhrasesSource()) }
@@ -428,8 +431,11 @@ final class VoicePipeline: ObservableObject {
         let i = conversationHistory.count - 1
         let text = conversationHistory[i].rawText ?? conversationHistory[i].text
         let n = counter.count(text)
-        conversationHistory[i].tokens = n
-        conversationHistory[i].tokenizer = counter.tokenizer
+        // A message that carries an injected block (a merged one) is counted once, as its full prompt text: no words-only count.
+        if !conversationHistory[i].carriesInjection {
+            conversationHistory[i].tokens = n
+            conversationHistory[i].tokenizer = counter.tokenizer
+        }
         if let seq { timeline?.recordTokens(seq: seq, tokens: rowText == text ? n : counter.count(rowText), tokenizer: counter.tokenizer) }
     }
 
@@ -962,11 +968,19 @@ final class VoicePipeline: ObservableObject {
     var topicPhrasesSource: () -> [TopicPhrase] = { RuleStore.shared.topicPhrases }
     /// The topic rules that are on (context plan 4.13); a test sets its own.
     var topicRulesSource: () -> [TopicRule] = { RuleStore.shared.topicRules }
-    /// The topic rules this turn gates: those that are on and whose text is not in a message of the window. A topic rule is injected once per
-    /// window; when that message has left the window it is injected again.
-    func topicRulesForTurn() -> [TopicRule] {
-        let carried = conversationHistory.compactMap(\.rules)
-        return topicRulesSource().filter { r in !carried.contains { $0.contains(r.text) } }
+    /// The topic rules this turn gates: those that are on and whose text is not in a message the prompt window keeps (`HistoryWindow.start`, as
+    /// the free cells are measured). A topic rule is injected once per window; a message the window dropped no longer holds its rule, so it
+    /// is injected again.
+    func topicRulesForTurn() async -> [TopicRule] {
+        let all = topicRulesSource()
+        guard !all.isEmpty else { return [] }
+        let carried = await topicBlocksInWindow()
+        return all.filter { r in !carried.contains { $0.contains(r.text) } }
+    }
+    /// The topic-rules blocks of the messages the prompt window keeps.
+    func topicBlocksInWindow() async -> [String] {
+        let start = await llmManager.windowStart(conversation: conversationHistory.chatMessages).start
+        return conversationHistory.dropFirst(start).compactMap(\.rules)
     }
     /// What the last user turn's recall did.
     private(set) var lastRecall: RecallReport?
@@ -1079,7 +1093,7 @@ final class VoicePipeline: ObservableObject {
     private func recall(for row: TimelineTurn?) async {
         guard let message = conversationHistory.last, message.role == .user else { return }
         let memoryOn = recallEnabled()
-        let topics = topicRulesForTurn()
+        let topics = await topicRulesForTurn()
         guard memoryOn || !topics.isEmpty else { lastRecall = RecallReport(skipped: "off", query: message.text, seq: row?.seq); return }
         // A message that already carries a block keeps it (the first block wins): its recalled lines and its topic rules are decided apart.
         let memory = memoryOn && message.recall == nil
@@ -1096,11 +1110,14 @@ final class VoicePipeline: ObservableObject {
         lastRecall = report
         if let r = report.rules {
             conversationHistory[i].rules = r.text
+            // Its prompt text is more than its words now: counted once, as the whole, when the prompt is measured.
+            conversationHistory[i].tokens = nil; conversationHistory[i].tokenizer = nil
             if let row { timeline?.attachRules(r.text, to: row) }
             logger.info("[recall] topic rules=\(r.rules.count) tokens=\(r.tokens)")
         }
         guard let block = report.block else { return }
         conversationHistory[i].recall = block.text
+        conversationHistory[i].tokens = nil; conversationHistory[i].tokenizer = nil
         if let row { timeline?.attachRecall(block.text, to: row) }
         logger.info("[recall] rows=\(block.rows.count) tokens=\(block.tokens) searched=\(report.rowsSearched) gap=\(report.gap.map { String(format: "%.2f", $0) } ?? "none") ms=\(Int(report.totalMs))")
     }

@@ -175,12 +175,20 @@ struct TimelineSearch: Sendable {
         Self.scansStarted += 1
         do {
             let hub = try await store.hubSum(model: embedder.modelID, dim: q.count)
+            let t1 = clock.now
+            // Unsorted: the gap rule sorts the rows above the mean itself, and the cosine order is needed only for the few rows that pass.
+            let scan = try await store.vectorCandidates(model: embedder.modelID, query: q, from: nil, to: nil, excluding: excluding, hub: hub, sortedByScore: false)
+            out.scanMs = (clock.now - t1).ms
+            try Task.checkCancellation()
             if !topics.isEmpty {
-                // The gate over the phrases of the topic rules: their hub mean is taken against the stored turns, as a row's is.
+                // The gate over the search table's rows with the topic phrases among them (context plan 4.13, 4.10): the stored turns outside the
+                // live window and the phrases of the rules that are on (negative row numbers), each phrase with its hub mean against the stored
+                // turns. A phrase that passes injects its rule; the turns that pass belong to recall, not to this.
                 let rows = try await store.topicCandidates(model: embedder.modelID, query: q, refs: topics, hub: hub)
-                let decision = RecallGate.decide(rows.enumerated().map { TimelineStore.Candidate(seq: Int64($0.offset), score: $0.element.score, hub: $0.element.hub) })
+                let phrases = rows.enumerated().map { TimelineStore.Candidate(seq: -Int64($0.offset + 1), score: $0.element.score, hub: $0.element.hub) }
+                let decision = RecallGate.decide(scan.ranked + phrases)
                 out.topicDecision = decision
-                var passing = Set(decision.rowsAbove(cut: calibration.cut).map { rows[Int($0)].ref })
+                var passing = Set(decision.rowsAbove(cut: calibration.cut).filter { $0 < 0 }.map { rows[Int(-$0 - 1)].ref })
                 let matches = SearchQuery.termMatches(query), words = SearchQuery.terms(query)
                 var kindMatches: [String] = []
                 if let pieces = await embedder.wordPieces(words) {
@@ -192,11 +200,6 @@ struct TimelineSearch: Sendable {
                 try Task.checkCancellation()
             }
             guard memory else { return out }
-            let t1 = clock.now
-            // Unsorted: the gap rule sorts the rows above the mean itself, and the cosine order is needed only for the few rows that pass.
-            let scan = try await store.vectorCandidates(model: embedder.modelID, query: q, from: nil, to: nil, excluding: excluding, hub: hub, sortedByScore: false)
-            out.scanMs = (clock.now - t1).ms
-            try Task.checkCancellation()
             out.rowsSearched = scan.scanned
             out.decision = RecallGate.decide(scan.ranked)
             out.gapRows = Set(out.decision.rowsAbove(cut: calibration.cut))
@@ -467,7 +470,7 @@ extension TimelineStore {
     }
 
     func vectorCount(model: String) -> Int {
-        guard let s = try? statement("SELECT COUNT(*) FROM vectors WHERE model = ?") else { return 0 }
+        guard let s = try? statement("SELECT COUNT(*) FROM vectors WHERE kind = 'turn' AND model = ?") else { return 0 }
         defer { sqlite3_reset(s) }
         bind(s, 1, model)
         return sqlite3_step(s) == SQLITE_ROW ? Int(sqlite3_column_int64(s, 0)) : 0

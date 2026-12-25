@@ -162,9 +162,21 @@ final class RuleStore: ObservableObject {
         return t.isEmpty ? nil : t
     }
 
+    /// Writes the topic phrases' text rows into the search table (set by the pipeline once the timeline is open). A save calls it at once; the
+    /// vectors follow in an idle break (`TopicIndexJob`).
+    var writeTopicTexts: (([TopicPhrase]) async -> Void)?
+    private var topicWrite: Task<Void, Never>?
+
+    /// Returns when every text-row write started by a save has finished.
+    func topicTextsWritten() async { await topicWrite?.value }
+
     private func changed() {
         save()
         push()
+        if let write = writeTopicTexts {
+            let phrases = topicPhrases, before = topicWrite
+            topicWrite = Task { await before?.value; await write(phrases) }
+        }
         NotificationCenter.default.post(name: .topicPhrasesChanged, object: nil)
         Task { await refreshUse() }
     }

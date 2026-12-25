@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# covers: Volocal/Persona Volocal/Memory/TimelineTopics.swift Volocal/Memory/TimelineSearch.swift Volocal/Memory/TimelineStore.swift Volocal/Memory/TimelineRecorder.swift Volocal/Memory/RecallBlock.swift Volocal/Memory/TimelineTypes.swift Volocal/Models/ConversationModel.swift Volocal/LLM/LLMBackend.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Pipeline/IdleWork.swift Volocal/Settings/RuleListView.swift Volocal/Settings/RuleEditorView.swift Volocal/Debug/HarnessCommandsRules.swift Volocal/Debug/HarnessCommandsSearch.swift
+# covers: Volocal/LLM/RecallBudgetReader.swift scripts/fixtures/recall-seed.py Volocal/Persona Volocal/Memory/TimelineTopics.swift Volocal/Memory/TimelineSearch.swift Volocal/Memory/TimelineStore.swift Volocal/Memory/TimelineRecorder.swift Volocal/Memory/RecallBlock.swift Volocal/Memory/TimelineTypes.swift Volocal/Models/ConversationModel.swift Volocal/LLM/LLMBackend.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Pipeline/IdleWork.swift Volocal/Settings/RuleListView.swift Volocal/Settings/RuleEditorView.swift Volocal/Debug/HarnessCommandsRules.swift Volocal/Debug/HarnessCommandsSearch.swift
 # serial-audio
 # R01b on the remote path (context plan 4.13, estimated 4 minutes): a topic rule is in the request the Mac llama-server gets, in the newest user message, for a message about its topic only, once per window, followed, absent off-topic and when switched off, and again after Erase memory; the mood tag is on every reply.
 # Evidence -> docs/ai/evidence/R01/ (files prefixed remote-).
@@ -67,113 +67,67 @@ ck "$EV/remote-00-loaded.json" 'r["model"]["state"]=="ready"' "the search model 
 c 00-reset reset_chat '{}'
 c 00-clear rules_state '{"op":"clear"}'
 
-# 1. A topic rule: stored with its phrase, indexed as a row of its own kind (text and vector), not an always-rule.
+# 1. A topic rule: stored with its phrase, indexed as a row of its own kind (text row at once, vector in an idle break), not an always-rule.
 c 01-add rules_state "$(python3 -I -c 'import json,sys; print(json.dumps({"op":"add","text":sys.argv[1],"topic":sys.argv[2]}))' "$RULE" "$TOPIC")"
-c 01-index rules_state '{"op":"index"}' 60
+c 01-wait embed_backlog '{"wait":true,"timeout":120}' 150   # the idle breaks write the phrase's vector
+c 01-index rules_state '{}'
 ck "$EV/remote-01-index.json" 'r["count"]==1 and r["always"]==[] and r["topicRules"][0]["topic"]=="'"$TOPIC"'" and r["rules"][0]["topic"]=="'"$TOPIC"'"' "the rule is stored with its topic and is not an always-rule"
 ck "$EV/remote-01-index.json" 'r["rules"][0]["id"] in r["topicIndex"]["texts"] and r["rules"][0]["id"] in r["topicIndex"]["vectors"]' "the phrase is indexed: a text row and a vector"
 ck "$EV/remote-01-index.json" 'r["budget"]["rul"]==0' "a topic rule is not in the system prompt: rul is 0"
+HEAD=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("result",d)["topicHeader"])' "$EV/remote-01-index.json")
+[ -n "$HEAD" ] || { echo "FAIL could not read the rules header"; exit 1; }
+say() { c "$1" timeline_turn "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$2")" 120; c "$1-state" state '{}'; c "$1-req" last_remote_body '{}'
+  python3 -I - "$EV/remote-$1-req.json" "$HEAD" > "$EV/remote-$1-count.json" <<'PY'
 
-# 2. On the topic: the rule is in the request, the reply follows it, the mood tag is there; the rule is not in the transcript.
-c 02-turn timeline_turn "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$ON")" 120
-c 02-state state '{}'
-c 02-rules rules_state '{}'
-c 02-body last_remote_body '{}'
-python3 -I - "$EV/remote-02-body.json" "$EV/remote-01-index.json" 1 <<'PY' || fail=1
 import json,sys
 def r(p): d=json.load(open(p)); return d.get("result",d)
-body=json.loads(r(sys.argv[1])["body"]); head=r(sys.argv[2])["topicHeader"]; want=sys.argv[3]!="0"
+body=json.loads(r(sys.argv[1])["body"]); head=sys.argv[2]
 def flat(c): return c if isinstance(c,str) else "".join(x.get("text","") for x in c)
-users=[flat(m["content"]) for m in body["messages"] if m["role"]=="user"]; text=users[-1] if users else ""
-n=sum(u.count(head) for u in users)
-sysm=body["messages"][0]["content"]
-ok=(n==1 and (text.startswith(head) if sys.argv[3]=="1" else head not in text) and "KUMQUAT" in "".join(users) and "KUMQUAT" not in sysm) if want else (n==0 and "KUMQUAT" not in "".join(users))
-print(("PASS " if ok else "FAIL ")+("02: the request carries the rule block once, in a user message" if want else "02: the request carries no rule block")); sys.exit(0 if ok else 1)
+users=[flat(m["content"]) for m in body["messages"] if m["role"]=="user"]
+print(json.dumps({"n":sum(u.count(head) for u in users),"newest":bool(users) and users[-1].startswith(head),"rule":"KUMQUAT" in "".join(users),"inSystem":"KUMQUAT" in body["messages"][0]["content"]}))
 PY
-ck "$EV/remote-02-turn.json" 'r["reply"].upper().find("KUMQUAT")>=0' "on the topic: the reply follows the rule"
-ck "$EV/remote-02-state.json" 'r["pipeline"]["lastAssistantRaw"].lstrip().lower().startswith("[mood:")' "on the topic: the reply starts with a mood tag"
-# 3. Once per window: its text is still in a message of the window, so the next turn on the topic does not carry it again.
-c 03-turn timeline_turn "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$ON2")" 120
-c 03-body last_remote_body '{}'
-python3 -I - "$EV/remote-03-body.json" "$EV/remote-01-index.json" 2 <<'PY' || fail=1
-import json,sys
-def r(p): d=json.load(open(p)); return d.get("result",d)
-body=json.loads(r(sys.argv[1])["body"]); head=r(sys.argv[2])["topicHeader"]; want=sys.argv[3]!="0"
-def flat(c): return c if isinstance(c,str) else "".join(x.get("text","") for x in c)
-users=[flat(m["content"]) for m in body["messages"] if m["role"]=="user"]; text=users[-1] if users else ""
-n=sum(u.count(head) for u in users)
-sysm=body["messages"][0]["content"]
-ok=(n==1 and (text.startswith(head) if sys.argv[3]=="1" else head not in text) and "KUMQUAT" in "".join(users) and "KUMQUAT" not in sysm) if want else (n==0 and "KUMQUAT" not in "".join(users))
-print(("PASS " if ok else "FAIL ")+("03: the request carries the rule block once, in a user message" if want else "03: the request carries no rule block")); sys.exit(0 if ok else 1)
-PY
-# 4. Off the topic (after Reset chat, so the rule's message is no longer in the window): nothing is added and the reply does not follow it.
-c 04-reset reset_chat '{}'
-c 04-turn timeline_turn "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$OFF")" 120
-c 04-state state '{}'
-c 04-body last_remote_body '{}'
-python3 -I - "$EV/remote-04-body.json" "$EV/remote-01-index.json" 0 <<'PY' || fail=1
-import json,sys
-def r(p): d=json.load(open(p)); return d.get("result",d)
-body=json.loads(r(sys.argv[1])["body"]); head=r(sys.argv[2])["topicHeader"]; want=sys.argv[3]!="0"
-def flat(c): return c if isinstance(c,str) else "".join(x.get("text","") for x in c)
-users=[flat(m["content"]) for m in body["messages"] if m["role"]=="user"]; text=users[-1] if users else ""
-n=sum(u.count(head) for u in users)
-sysm=body["messages"][0]["content"]
-ok=(n==1 and (text.startswith(head) if sys.argv[3]=="1" else head not in text) and "KUMQUAT" in "".join(users) and "KUMQUAT" not in sysm) if want else (n==0 and "KUMQUAT" not in "".join(users))
-print(("PASS " if ok else "FAIL ")+("04: the request carries the rule block once, in a user message" if want else "04: the request carries no rule block")); sys.exit(0 if ok else 1)
-PY
-ck "$EV/remote-04-turn.json" 'r["reply"].upper().find("KUMQUAT")<0' "off the topic: the reply does not follow the rule"
-ck "$EV/remote-04-state.json" 'r["pipeline"]["lastAssistantRaw"].lstrip().lower().startswith("[mood:")' "off the topic: the reply starts with a mood tag"
-# 5. Injected again once its message has left the window (Reset chat started a new window).
-c 05-turn timeline_turn "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$ON")" 120
-c 05-body last_remote_body '{}'
-python3 -I - "$EV/remote-05-body.json" "$EV/remote-01-index.json" 1 <<'PY' || fail=1
-import json,sys
-def r(p): d=json.load(open(p)); return d.get("result",d)
-body=json.loads(r(sys.argv[1])["body"]); head=r(sys.argv[2])["topicHeader"]; want=sys.argv[3]!="0"
-def flat(c): return c if isinstance(c,str) else "".join(x.get("text","") for x in c)
-users=[flat(m["content"]) for m in body["messages"] if m["role"]=="user"]; text=users[-1] if users else ""
-n=sum(u.count(head) for u in users)
-sysm=body["messages"][0]["content"]
-ok=(n==1 and (text.startswith(head) if sys.argv[3]=="1" else head not in text) and "KUMQUAT" in "".join(users) and "KUMQUAT" not in sysm) if want else (n==0 and "KUMQUAT" not in "".join(users))
-print(("PASS " if ok else "FAIL ")+("05: the request carries the rule block once, in a user message" if want else "05: the request carries no rule block")); sys.exit(0 if ok else 1)
-PY
-ck "$EV/remote-05-turn.json" 'r["reply"].upper().find("KUMQUAT")>=0' "after the window moved on: injected and followed again"
+}
+mood() { ck "$EV/remote-$1-state.json" 'r["pipeline"]["lastAssistantRaw"].lstrip().lower().startswith("[mood:")' "$2: the reply starts with a mood tag"; }
+
+# 2. Off the topic, first: no rule block in the request and the reply does not follow the rule.
+say 02 "$OFF"
+ck "$EV/remote-02-count.json" 'r["n"]==0 and not r["rule"]' "off the topic: no rule block in the request"
+ck "$EV/remote-02.json" 'r["reply"].upper().find("KUMQUAT")<0' "off the topic: the reply does not follow the rule"
+mood 02 "off the topic"
+# 3. On the topic: the rule block is in the request once, the reply follows it, the transcript shows only the user's words.
+say 03 "$ON"
+ck "$EV/remote-03-count.json" 'r["n"]==1 and r["rule"] and r["newest"] and not r["inSystem"]' "on the topic: the rule block is in the request, once"
+ck "$EV/remote-03.json" 'r["reply"].upper().find("KUMQUAT")>=0' "on the topic: the reply follows the rule"
+mood 03 "on the topic"
+# 4. Once per window: its text is still in a message the window keeps, so the next turn on the topic does not carry it again.
+say 04 "$ON2"
+ck "$EV/remote-04-count.json" 'r["n"]==1' "once per window: still one block in the request"
+# 5. A rule whose carrying message has left the prompt window is injected again: plain turns until the harness says no kept message
+# carries it, then a turn on the topic.
+gone=0
+for i in $(seq 1 14); do
+  say 05-fill$i "$OFF"
+  c 05-win$i rules_state '{}'
+  if python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get("result",d)["topicBlocksInWindow"]==[] else 1)' "$EV/remote-05-win$i.json"; then gone=1; break; fi
+done
+[ $gone = 1 ] && echo "PASS the message that carried the rule left the prompt window" || { echo "FAIL the message that carried the rule never left the window"; fail=1; }
+say 05 "$ON"
+ck "$EV/remote-05-count.json" 'r["n"]==1 and r["newest"] and not r["inSystem"]' "after its message left the window: the rule block is injected again (the only one in the request)"
+ck "$EV/remote-05.json" 'r["reply"].upper().find("KUMQUAT")>=0' "after its message left the window: the reply follows the rule"
 # 6. Switched off: kept in the list, never offered.
 c 06-off rules_state '{"op":"disable","target":1}'
 c 06-reset reset_chat '{}'
-c 06-turn timeline_turn "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$ON")" 120
-c 06-body last_remote_body '{}'
-python3 -I - "$EV/remote-06-body.json" "$EV/remote-01-index.json" 0 <<'PY' || fail=1
-import json,sys
-def r(p): d=json.load(open(p)); return d.get("result",d)
-body=json.loads(r(sys.argv[1])["body"]); head=r(sys.argv[2])["topicHeader"]; want=sys.argv[3]!="0"
-def flat(c): return c if isinstance(c,str) else "".join(x.get("text","") for x in c)
-users=[flat(m["content"]) for m in body["messages"] if m["role"]=="user"]; text=users[-1] if users else ""
-n=sum(u.count(head) for u in users)
-sysm=body["messages"][0]["content"]
-ok=(n==1 and (text.startswith(head) if sys.argv[3]=="1" else head not in text) and "KUMQUAT" in "".join(users) and "KUMQUAT" not in sysm) if want else (n==0 and "KUMQUAT" not in "".join(users))
-print(("PASS " if ok else "FAIL ")+("06: the request carries the rule block once, in a user message" if want else "06: the request carries no rule block")); sys.exit(0 if ok else 1)
-PY
-ck "$EV/remote-06-turn.json" 'r["reply"].upper().find("KUMQUAT")<0' "switched off: the reply does not follow the rule"
+say 06 "$ON"
+ck "$EV/remote-06-count.json" 'r["n"]==0 and not r["rule"]' "switched off: no rule block in the request"
+ck "$EV/remote-06.json" 'r["reply"].upper().find("KUMQUAT")<0' "switched off: the reply does not follow the rule"
 c 06-on rules_state '{"op":"enable","target":1}'
-# 7. Settings, not memory: Erase memory writes the phrase back, and the rule still fires.
+# 7. Settings, not memory: Erase memory writes the phrase back (the breaks index its vector), and the rule still fires.
 c 07-reset reset_chat '{}'
 c 07-erase timeline_erase '{}'
-c 07-index rules_state '{"op":"index"}' 60
+c 07-wait embed_backlog '{"wait":true,"timeout":120}' 150
+c 07-index rules_state '{}'
 ck "$EV/remote-07-index.json" 'r["rules"][0]["id"] in r["topicIndex"]["texts"] and r["rules"][0]["id"] in r["topicIndex"]["vectors"]' "after Erase memory the phrase is indexed again"
-c 07-turn timeline_turn "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$ON")" 120
-c 07-body last_remote_body '{}'
-python3 -I - "$EV/remote-07-body.json" "$EV/remote-01-index.json" 1 <<'PY' || fail=1
-import json,sys
-def r(p): d=json.load(open(p)); return d.get("result",d)
-body=json.loads(r(sys.argv[1])["body"]); head=r(sys.argv[2])["topicHeader"]; want=sys.argv[3]!="0"
-def flat(c): return c if isinstance(c,str) else "".join(x.get("text","") for x in c)
-users=[flat(m["content"]) for m in body["messages"] if m["role"]=="user"]; text=users[-1] if users else ""
-n=sum(u.count(head) for u in users)
-sysm=body["messages"][0]["content"]
-ok=(n==1 and (text.startswith(head) if sys.argv[3]=="1" else head not in text) and "KUMQUAT" in "".join(users) and "KUMQUAT" not in sysm) if want else (n==0 and "KUMQUAT" not in "".join(users))
-print(("PASS " if ok else "FAIL ")+("07: the request carries the rule block once, in a user message" if want else "07: the request carries no rule block")); sys.exit(0 if ok else 1)
-PY
-ck "$EV/remote-07-turn.json" 'r["reply"].upper().find("KUMQUAT")>=0' "after Erase memory the rule is followed again"
+say 07 "$ON"
+ck "$EV/remote-07-count.json" 'r["n"]==1' "after Erase memory the rule block is in the request"
+ck "$EV/remote-07.json" 'r["reply"].upper().find("KUMQUAT")>=0' "after Erase memory the rule is followed again"
 echo "R01b-remote $([ $fail = 0 ] && echo PASS || echo FAIL)"; exit $fail
