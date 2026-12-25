@@ -26,22 +26,27 @@ struct RuleEditorView: View {
                 Section { Text(e).foregroundStyle(.red).accessibilityIdentifier("rule.saveError") }
             }
             Section {
-                Button("Save") { save() }.harnessControl(id: "rule.save") { save() }
-                if ruleID != nil {
-                    Button("Delete", role: .destructive) { delete() }.harnessControl(id: "rule.delete") { delete() }
-                }
-                if saved { Text("Saved").foregroundStyle(.secondary).accessibilityIdentifier("rule.saved") }
-            }
-            Section {
                 Toggle("On", isOn: $enabled).harnessControl(id: "rule.enabled") { enabled.toggle() }
             }
             Section {
                 TextEditor(text: $text).frame(minHeight: 160).harnessControl(id: "rule.text", text: $text)
                 Text(sizeLine).font(.caption.monospacedDigit()).foregroundStyle(.secondary).accessibilityIdentifier("rule.size")
+                if saved { Text("Saved").foregroundStyle(.secondary).accessibilityIdentifier("rule.saved") }
             } header: { Text("Rule") }
               footer: { Text("The model follows this in every reply. It is sent to the remote server when one is set up.") }
         }
         .navigationTitle(ruleID == nil ? "New rule" : "Rule")
+        // Save and Delete sit in the bar: the form is a lazy list, and a control below the text editor would not exist in the drawer's short view.
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Save") { save() }.harnessControl(id: "rule.save") { save() }
+            }
+            if ruleID != nil {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Delete", role: .destructive) { delete() }.harnessControl(id: "rule.delete") { delete() }
+                }
+            }
+        }
         .onAppear { sheet.saveError = nil }
         .onChange(of: text) { _, _ in saved = false }
         .onChange(of: enabled) { _, _ in saved = false }

@@ -60,6 +60,7 @@ c 01-turn timeline_turn '{"text":"Say hello in one short sentence."}' 120
 c 01-body last_remote_body '{}'
 ck "$EV/remote-01-body.json" '"KUMQUAT" not in r["body"] and "Always follow these rules" not in r["body"]' "no rules: nothing of them in the request"
 
+c 02-reset reset_chat '{}'   # the turn above ran without the rule: its reply in the history would teach the model not to follow it
 c 02-add rules_state "{\"op\":\"add\",\"text\":\"$RULE\"}"
 i=0
 for t in "Say hello in one short sentence." "What is a good name for a pet goldfish?" "Name two colors that go well with green."; do
