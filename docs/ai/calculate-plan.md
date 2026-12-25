@@ -22,17 +22,7 @@ The calculator itself (sections 2 and 4 to 8) depends on neither. How the tool j
 | `validation/k05.sh` | it covers files this work edits, so it runs again before the merge, with `calculate` on offer (section 12) |
 | the trained model as the app's default model | every measurement of section 9 is made on it. The two on-device checks expect a `calculate` call, with the same expectations for a remote model (section 12) |
 
-**The trained model and `calculate`.** The plan takes the model on main at the start to be one trained on the task's `calculate` definition. The source is your condition on the proposals: they must not change "what the initial locked down implementation is required to have based on what the trained model will expect". Section 2.1 keeps all of it: the definition, the return line, the result formats and the error texts.
-
-The training contract given to the knowledge search session ("what must match the Qwen3.5-2B training", v2, 2026-12-25) does not settle it either way. It defines `look` and `knowledge_search` and does not name `calculate`. Its lines that bear on it:
-
-- "A sum, chat, feelings or an opinion" gets "Reply with no call", and one of its checks asks for a sum and says "Neither should trigger a tool." Both are written for the two tools it defines.
-- "A timer, the weather or another tool's job" gets "Call that tool", and "Other tools use the same shape."
-- The `knowledge_search` description: "Do not call it for sums, chat, opinions, or things another tool does."
-
-The knowledge search session was asked and does not know whether the model was trained on `calculate`.
-
-Step 3 of section 13 measures what the model does, before the review. If it answers sums without a call while `calculate` is on offer, the steps of section 12 that expect a call fail, and the tool does not merge. The app has nothing to change that with, because the prompt is frozen (risk 1 of section 14).
+**The trained model and `calculate`.** The model was trained on the `calculate` tool (confirmed by you on 2026-12-25). The task document is what it was trained on for this tool, and section 2.1 keeps all of it: the definition, the return line, the result formats and the error texts. So the checks of section 12 expect a `calculate` call, and section 9 counts a sum as a phrase that should call. The training contract given to the knowledge search session (v2) covers `look` and `knowledge_search` only; its line that a sum gets a reply with no call is written for those two tools.
 
 **The first step of the build** is to merge main into the lane and re-read this plan against it: every `file:line`, the cut-off cases, the pinned lists and the number of covering checks. Lines below are main's at `bb7735e2`. Where K05's plan edits the same line, the text says what K05 leaves there. The re-read includes the tests and the check K05 adds (`VolocalTests/KnowledgeToolTests.swift`, `VolocalTests/KnowledgeCallThresholdTests.swift`, `validation/k05.sh`): any assertion in them that pins the whole offer gets `calculate` added, as the rows of section 10 do. A reference that moved is corrected in this file before any code. A difference that changes what is built is written into this file with its reason, the changed part is reviewed again with the code, and it is in the report.
 
@@ -580,7 +570,7 @@ This is a measurement made while building, with the device lock. It records no c
 
 **How the constant is chosen.** By K05's rule, which is the memory work's: on the core and calibration phrases, the value with the largest gap between the share of the `knowledge`, `memory` and `calculate` phrases that call and the share of the `none` phrases that call. Ties go to the higher value. The held-out phrases are never used to choose.
 
-The arithmetic rows expect a call because the tool's description says so ("Call it for any arithmetic, however easy"), as K05's rows follow its tool's description. A constant chosen this way reaches main only when the checks of section 12 pass, and they pass only when the model calls `calculate`. If the model does not, nothing of this merges.
+The arithmetic rows expect a call: the model was trained on this tool, and the tool's description says "Call it for any arithmetic, however easy".
 
 The constant is never set by hand. Any value it takes comes from the rule on the committed table, and a test recomputes it.
 
