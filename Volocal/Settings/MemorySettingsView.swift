@@ -88,6 +88,11 @@ struct MemorySettingsView: View {
         List {
             Section {
                 Text(MemoryCopy.statsLine(timeline.stats)).accessibilityIdentifier("memory.stats")
+                Button { cycleSummariseEvery() } label: {
+                    HStack { Text("Summarise history every"); Spacer(); Text(store.memory.summariseEvery.label).foregroundStyle(.secondary) }
+                }
+                .accessibilityHint(MemoryCopy.summariseDetail)
+                .harnessControl(id: "memory.summariseEvery") { cycleSummariseEvery() }
                 if timeline.writeErrors > 0 {
                     Text("\(timeline.writeErrors) \(timeline.writeErrors == 1 ? "turn" : "turns") could not be saved.")
                         .font(.footnote).foregroundStyle(.red).accessibilityIdentifier("memory.writeErrors")
@@ -110,18 +115,6 @@ struct MemorySettingsView: View {
                     .harnessControl(id: "memory.wait.seconds", text: waitText)
             } footer: {
                 Text(MemoryCopy.recallDetail + " " + MemoryCopy.waitDetail)
-            }
-            .listRowBackground(Color.white.opacity(0.06))
-
-            Section {
-                Button { cycleSummariseEvery() } label: {
-                    HStack { Text("Summarise history every"); Spacer(); Text(store.memory.summariseEvery.label).foregroundStyle(.secondary) }
-                }
-                .harnessControl(id: "memory.summariseEvery") { cycleSummariseEvery() }
-            } header: {
-                Text("History")
-            } footer: {
-                Text(MemoryCopy.summariseDetail)
             }
             .listRowBackground(Color.white.opacity(0.06))
 

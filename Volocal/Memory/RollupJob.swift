@@ -28,6 +28,8 @@ final class RollupJob: IdleJob {
     private let period: () -> RollupPeriod
     /// The row of the first verbatim exchange of the prompt in use when its memory block had to cut entries for room, else nil.
     private let overflow: () -> Int64?
+    /// A compaction step is due or in progress: it uses the second place first (4.5 order), so no summary job starts (as for the note job).
+    private let stepPending: () async -> Bool
     private let onWritten: () -> Void
 
     // What the passes did, for the harness and the checks.
@@ -38,7 +40,7 @@ final class RollupJob: IdleJob {
 
     init(store: TimelineStore, writers: @escaping (String?) -> [NoteWriter], limit: @escaping (NoteWriter) async -> Int?, count: @escaping (String) -> Int,
          now: @escaping () -> Date = { Date() }, calendar: @escaping () -> Calendar = { .current }, period: @escaping () -> RollupPeriod,
-         overflow: @escaping () -> Int64? = { nil }, onWritten: @escaping () -> Void = {}) {
+         overflow: @escaping () -> Int64? = { nil }, stepPending: @escaping () async -> Bool = { false }, onWritten: @escaping () -> Void = {}) {
         self.store = store
         self.writers = writers
         self.limit = limit
@@ -47,6 +49,7 @@ final class RollupJob: IdleJob {
         self.calendar = calendar
         self.period = period
         self.overflow = overflow
+        self.stepPending = stepPending
         self.onWritten = onWritten
     }
 
@@ -62,6 +65,7 @@ final class RollupJob: IdleJob {
     }
 
     func hasWork() async -> Bool {
+        if await stepPending() { return false }
         for d in await due() { if await plan(d) != nil { return true } }
         return false
     }
@@ -119,6 +123,7 @@ final class RollupJob: IdleJob {
         // A due that was rejected or could not be written waits for the next break; the ones after it still run.
         var tried: Set<String> = []
         while !stop.requested {
+            if await stepPending() { return worked }
             var next: Plan?
             for d in await due() where !tried.contains(d.key) {
                 if let p = await plan(d) { next = p; break }

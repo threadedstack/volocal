@@ -173,9 +173,9 @@ final class RollupTests: XCTestCase {
     }
 
     private func job(_ s: TimelineStore, _ writers: [NoteWriter], c: Int? = 10_000, now: Date, period: @escaping () -> RollupPeriod = { .twoWeeks },
-                     overflow: @escaping () -> Int64? = { nil }, route: ((String?) -> Void)? = nil, written: @escaping () -> Void = {}) -> RollupJob {
+                     overflow: @escaping () -> Int64? = { nil }, pending: Bool = false, route: ((String?) -> Void)? = nil, written: @escaping () -> Void = {}) -> RollupJob {
         RollupJob(store: s, writers: { r in route?(r); return writers }, limit: { _ in c }, count: { [self] in tokens($0) }, now: { now }, calendar: { [self] in utc },
-                  period: period, overflow: overflow, onWritten: written)
+                  period: period, overflow: overflow, stepPending: { pending }, onWritten: written)
     }
 
     func testADaySummaryIsWrittenFromTheRawTurnsWhenTheyFitCAndCitesItsSpan() async throws {
@@ -324,6 +324,16 @@ final class RollupTests: XCTestCase {
         let s = try await store(days: 2)
         let w = Writer()
         let j = job(s, [w], c: nil, now: at(day: 1, hour: 12))
+        let has = await j.hasWork()
+        XCTAssertFalse(has)
+        _ = await j.run(stop: IdleStop())
+        XCTAssertTrue(w.requests.isEmpty)
+    }
+
+    func testNothingStartsWhileACompactionStepHoldsTheSecondPlace() async throws {
+        let s = try await store(days: 2)
+        let w = Writer()
+        let j = job(s, [w], now: at(day: 1, hour: 12), pending: true)
         let has = await j.hasWork()
         XCTAssertFalse(has)
         _ = await j.run(stop: IdleStop())

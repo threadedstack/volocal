@@ -287,6 +287,7 @@ final class VoicePipeline: ObservableObject {
                                     count: { [weak self] in self?.noteTokens($0) ?? ContextBudget.estimate($0, charsPerToken: nil) },
                                     now: { [weak self] in self?.rollupNow ?? Date() }, period: { SettingsStore.shared.memory.summariseEvery },
                                     overflow: { [weak self] in self?.llmManager.overflowFirstVerbatimSeq() },
+                                    stepPending: { [weak self] in await self?.stepPending() ?? false },
                                     onWritten: { [weak self] in self?.notesWritten() }))
         }
         llmManager.router.beforeLocalWarm = { [weak self] in await self?.idle.hedgeWarmupSettled() }
