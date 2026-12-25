@@ -50,7 +50,8 @@ final class NoteJob: IdleJob {
     let order = 30
 
     private let store: TimelineStore
-    private let writers: () -> [NoteWriter]
+    /// The writers for a chunk, in order, given the route that answered its exchanges (`local`, `remote`; nil when no reply row says).
+    private let writers: (String?) -> [NoteWriter]
     private let count: (String) -> Int
     private let lastFinal: () -> Bool
     /// A compaction step is due or in progress: it uses the second place first (4.5 order), so no note job starts.
@@ -70,7 +71,7 @@ final class NoteJob: IdleJob {
     /// A chunk that could not be made shorter than its source with every exchange there is: waits for one more.
     private var waitingFor: (first: Int64, available: Int)?
 
-    init(store: TimelineStore, writers: @escaping () -> [NoteWriter], count: @escaping (String) -> Int, lastFinal: @escaping () -> Bool,
+    init(store: TimelineStore, writers: @escaping (String?) -> [NoteWriter], count: @escaping (String) -> Int, lastFinal: @escaping () -> Bool,
          stepPending: @escaping () async -> Bool = { false }, onWritten: @escaping () -> Void = {}) {
         self.store = store
         self.writers = writers
@@ -124,8 +125,8 @@ final class NoteJob: IdleJob {
     }
 
     func hasWork() async -> Bool {
-        guard !writers().isEmpty, !(await stepPending()) else { return false }
-        let limit = await size(for: writers()[0]).limit
+        guard let first = writers(nil).first, !(await stepPending()) else { return false }
+        let limit = await size(for: first).limit
         return await nextPlan(limit: limit) != nil
     }
 
@@ -134,10 +135,13 @@ final class NoteJob: IdleJob {
     func run(stop: IdleStop) async -> Bool {
         var worked = false
         while !stop.requested {
-            let ws = writers()
-            guard let first = ws.first, !(await stepPending()) else { return worked }
+            guard let probe = writers(nil).first, !(await stepPending()) else { return worked }
+            guard let plan = await nextPlan(limit: await size(for: probe).limit) else { return worked }
+            // The model that answered the exchanges writes the note (4.3): its route is the one the reply rows were saved with.
+            let route = plan.chunk.flatMap(\.rows).last(where: { $0.role == .assistant })?.meta.route
+            let ws = writers(route)
+            guard let first = ws.first else { return worked }
             var size = await size(for: first)
-            guard let plan = await nextPlan(limit: size.limit) else { return worked }
             let request = NoteRequest(system: CompactionJob.systemPrompt, user: CompactionJob.userMessage(source: plan.source),
                                       maxTokens: CompactionJob.maxOutputTokens(sourceTokens: plan.sourceTokens))
             let t0 = IdleWork.clock()
@@ -194,11 +198,13 @@ final class NoteJob: IdleJob {
             remember(record)
             let head = chunk[0].firstSeq
             switch r {
+            case _ where chunk.count > 1:
+                override = (head, 1)   // a rejected chunk is retried at a later break split into its single exchanges (4.3)
             case .notShorter, .noWholeSentence:
-                // The source was too short for this model to write a shorter note, or the output was cut: one more exchange joins it.
+                // A single exchange cannot be split: the next exchange joins it at the next break (4.3: one chunk of the exchanges with no note yet).
                 if plan.available > chunk.count { override = (head, chunk.count + 1) } else { waitingFor = (head, plan.available) }
             default:
-                override = (head, 1)   // split into its single exchanges
+                override = (head, 1)
             }
             logger.info("[notes] rejected \(r.rawValue) exchanges=\(chunk.count) source_tokens=\(plan.sourceTokens)")
             return false

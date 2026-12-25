@@ -176,9 +176,12 @@ final class VoicePipeline: ObservableObject {
 
     /// Who writes the next note (4.3): the model that is answering. A remote conversation asks the remote model first and the local one
     /// writes it when the request fails; a local one is the local model's.
-    func noteWriters() -> [NoteWriter] {
+    func noteWriters(answeredBy route: String?) -> [NoteWriter] {
         var out: [NoteWriter] = []
-        if SettingsStore.shared.llm.mode != .localOnly { out.append(remoteNoteWriter) }
+        // The model that answered the exchanges writes the note: a reply the remote model gave goes to the remote model, one the local model gave
+        // (a hedged turn the local answer won included) to the local model. With no reply row to say, the mode does.
+        let remote = route.map { $0 == "remote" } ?? (SettingsStore.shared.llm.mode != .localOnly)
+        if remote { out.append(remoteNoteWriter) }
         if llmManager.local.isReady { out.append(localNoteWriter) }
         return out
     }
@@ -256,7 +259,7 @@ final class VoicePipeline: ObservableObject {
         // compaction read and before the embedding.
         local.memory = memoryContext
         memoryContext.autoCompact = { SettingsStore.shared.autoCompact(forModelID: SettingsStore.shared.activeModelID) }
-        idle.register(NoteJob(store: TimelineRecorder.shared.store, writers: { [weak self] in self?.noteWriters() ?? [] },
+        idle.register(NoteJob(store: TimelineRecorder.shared.store, writers: { [weak self] in self?.noteWriters(answeredBy: $0) ?? [] },
                               count: { [weak self] in self?.noteTokens($0) ?? ContextBudget.estimate($0, charsPerToken: nil) }, lastFinal: final,
                               stepPending: { [weak self] in await self?.stepPending() ?? false },
                               onWritten: { [weak self] in self?.notesWritten() }))

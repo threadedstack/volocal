@@ -195,13 +195,18 @@ final class MemoryStoreTests: XCTestCase {
 
     // MARK: The tool shows a note as a dated line
 
-    func testTheMemoryToolRendersANoteOrAFactAsOneDatedLine() async throws {
-        let (s, _, _) = try await populated()
-        let hits = await TimelineSearch(store: s).search("Lisbon", limit: 10).hits
+    func testTheMemoryToolRendersANoteASummaryAndAFactAsOneDatedLineEach() async throws {
+        func hit(_ kind: String, _ text: String) -> MemoryHit {
+            let e = MemoryEntryHit(id: UUID(), kind: kind, text: text, ts: t0, firstSeq: 1, lastSeq: 2)
+            return MemoryHit(turn: TimelineTurn(seq: 1, id: e.id, ts: t0, role: .assistant, text: text), neighbour: nil, score: 1, entry: e)
+        }
+        let hits = [hit("note", "A trip to Lisbon is planned for spring."), hit("summary", "The week was about travel."), hit("fact", "my locker number is 4417"),
+                    MemoryHit(turn: turn(9, .user, "we plan a trip to Lisbon in spring"), neighbour: turn(10, .assistant, "Lisbon is lovely in spring"), score: 1)]
         let tool = MemoryTool(sources: MemoryTool.Sources(search: { _, _, _, _ in hits }, freeCells: { nil }, readSpeed: { nil }, longestWait: { nil }, tokens: { $0.count }))
         let text = await tool.render(hits, bound: nil)
-        XCTAssertTrue(text.contains("] A trip to Lisbon is planned for spring."))
-        XCTAssertTrue(text.range(of: "\\[\\d{4}-\\d{2}-\\d{2}, note\\] A trip", options: .regularExpression) != nil, text)
-        XCTAssertTrue(text.contains(", user] we plan a trip to Lisbon in spring"))
+        // The lines with their dates made neutral: the pinned wording is `[<day>, note|summary|fact|user] text`.
+        let neutral = text.replacingOccurrences(of: "\\d{4}-\\d{2}-\\d{2}", with: "DAY", options: .regularExpression)
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Resources/memory-tool-entry-lines.txt")
+        XCTAssertEqual(neutral, try String(contentsOf: file, encoding: .utf8))
     }
 }

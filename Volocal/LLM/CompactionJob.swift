@@ -135,9 +135,9 @@ enum CompactionJob {
 
     // MARK: Output bound
 
-    /// The most tokens a job generates: the note must be shorter than its source (4.3) and the fact lines are lines of the user's own words, so
-    /// the whole output is bounded by twice the source. A job that reaches it is cut off and keeps only whole sentences.
-    static func maxOutputTokens(sourceTokens: Int) -> Int { max(1, 2 * sourceTokens) }
+    /// The most tokens a job generates: the output is bounded by the source's own size (4.3). A job that reaches it is cut off and keeps only
+    /// whole sentences; a note with as many tokens as its source or more is rejected.
+    static func maxOutputTokens(sourceTokens: Int) -> Int { max(1, sourceTokens) }
 
     // MARK: Parsing and checks
 

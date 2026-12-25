@@ -102,7 +102,7 @@ final class CompactionJobTests: XCTestCase {
     }
 
     func testTheOutputBoundIsDerivedFromTheSourceAlone() {
-        XCTAssertEqual(CompactionJob.maxOutputTokens(sourceTokens: 40), 80)
+        XCTAssertEqual(CompactionJob.maxOutputTokens(sourceTokens: 40), 40)
         XCTAssertEqual(CompactionJob.maxOutputTokens(sourceTokens: 0), 1)
     }
 

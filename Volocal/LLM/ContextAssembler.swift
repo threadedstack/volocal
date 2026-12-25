@@ -15,9 +15,9 @@ enum ContextAssembler {
         return chosen.sorted { ($0.firstSeq, $0.level) < ($1.firstSeq, $1.level) }
     }
 
-    /// The facts of rows before the first verbatim exchange: a fact said in a verbatim exchange is in the prompt already.
+    /// Every fact, oldest first (4.2: facts come first in the block; only the cut of 4.2 takes any out).
     static func usableFacts(_ facts: [MemoryFact], firstVerbatimSeq seq: Int64) -> [MemoryFact] {
-        facts.filter { $0.sourceSeq < seq }.sorted { ($0.ts, $0.sourceSeq) < ($1.ts, $1.sourceSeq) }
+        facts.sorted { ($0.ts, $0.sourceSeq) < ($1.ts, $1.sourceSeq) }
     }
 
     /// The block for a first verbatim exchange at row `seq`: what the rule selects, cut only to `allowed` (4.2).

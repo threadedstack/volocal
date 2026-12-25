@@ -72,9 +72,9 @@ final class MemoryBlockTests: XCTestCase {
         XCTAssertEqual(block(all, cut: 15).entries.map { $0.text }, ["n0"])
     }
 
-    func testFactsOfVerbatimExchangesAreLeftOut() {
-        let b = block([], [fact("said long ago", seq: 3), fact("said in the window", seq: 12)], cut: 10)
-        XCTAssertEqual(b.facts.map(\.text), ["said long ago"])
+    func testEveryFactIsShownOldestFirst() {
+        let b = block([], [fact("later", seq: 12, d: 2), fact("long ago", seq: 3, d: 1)], cut: 10)
+        XCTAssertEqual(b.facts.map(\.text), ["long ago", "later"])
     }
 
     func testTheSpansAreTheRowsThatSearchLeavesOut() {

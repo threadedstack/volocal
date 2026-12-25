@@ -45,7 +45,7 @@ final class NoteJobTests: XCTestCase {
     }
 
     private func job(_ s: TimelineStore, _ writers: [NoteWriter], final: Bool = true, pending: Bool = false, written: @escaping () -> Void = {}) -> NoteJob {
-        NoteJob(store: s, writers: { writers }, count: { [self] in tokens($0) }, lastFinal: { final }, stepPending: { pending }, onWritten: written)
+        NoteJob(store: s, writers: { _ in writers }, count: { [self] in tokens($0) }, lastFinal: { final }, stepPending: { pending }, onWritten: written)
     }
 
     // MARK: Written in order
@@ -76,7 +76,7 @@ final class NoteJobTests: XCTestCase {
         XCTAssertEqual(r.system, CompactionJob.systemPrompt)
         XCTAssertTrue(r.user.hasPrefix("Conversation:\nUser: question word0x0"))
         let src = r.user.replacingOccurrences(of: "Conversation:\n", with: "")
-        XCTAssertEqual(r.maxTokens, 2 * tokens(src))
+        XCTAssertEqual(r.maxTokens, tokens(src), "the output is bounded by the source's own size")
     }
 
     func testTheNewestExchangeWaitsForItsReplyToBeFinal() async throws {
@@ -238,6 +238,18 @@ final class NoteJobTests: XCTestCase {
         XCTAssertEqual(e.map(\.text), ["Local wrote this."]); XCTAssertEqual(e.first?.model, "model.gguf")
         XCTAssertEqual(remote.requests, local.requests, "the same prompt and source")
         XCTAssertEqual(j.failures, 1)
+    }
+
+    func testTheWriterFollowsTheRouteThatAnsweredTheExchanges() async throws {
+        let s = try await store(rows: 1)
+        try await s.append(TimelineTurn(seq: 3, id: UUID(), ts: t0.addingTimeInterval(3), role: .user, text: "second question words here"))
+        try await s.append(TimelineTurn(seq: 4, id: UUID(), ts: t0.addingTimeInterval(4), role: .assistant, text: "second answer words here", meta: TurnMeta(route: "remote")))
+        var asked: [String?] = []
+        let w = Writer { _ in Writer.note() }
+        let j = NoteJob(store: s, writers: { asked.append($0); return [w] }, count: { [self] in tokens($0) }, lastFinal: { true })
+        _ = await j.run(stop: IdleStop())
+        XCTAssertTrue(asked.contains(where: { $0 == nil }), "the probe for c asks with no route")
+        XCTAssertEqual(asked.compactMap { $0 }, ["remote"], "the exchange whose reply the remote model gave goes to the remote model; the one with no route says nothing")
     }
 
     func testWithNoWriterThereIsNoWork() async throws {
