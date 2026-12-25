@@ -4,13 +4,6 @@ Status: **draft for approval, nothing built.** Lane `ks` (worktree `../volocal-l
 
 Scope, from the task document: the `knowledge_search` tool and its registration, the Brave web search behind it, the offline search behind it, and knowledge packs (format, download, install, remove, the screen for them). Nothing else.
 
-Fixed by the user and not open in this plan:
-
-- The tool definition and the five return shapes, character for character.
-- Offline search uses **the memory search's embedding model, process, search and storage**. No second implementation.
-- The Brave key is not shipped in the app.
-- Prompt and tool wording already on main does not change.
-
 Words used below:
 
 - **Passage**: 20 to 55 words of an article, whole sentences.
@@ -26,17 +19,17 @@ Words used below:
 |---|---|
 | Brave key | **User-supplied key**, typed in Settings, kept in the Keychain. The small-server option and its tradeoffs are in section 4. |
 | Web timeout | **2 seconds** for the whole request, then offline search. A phone that knows it is offline skips the web with no wait. |
-| Embedding model | The model memory search already loads (`bge-small-en-v1.5`, the same file, settings and query prefix). No second model. |
+| Embedding model | The model memory search already loads (`bge-small-en-v1.5`, the same file, settings and query prefix). No second model. It is always on the phone and always loaded (section 6, item K00). |
 | Embedding search in SQLite | The memory search's own way: vectors as float32 blobs in an ordinary table, scanned with Apple's Accelerate maths library. **No SQLite vector extension** (section 11 lists the ones looked at). |
 | Where passages live | A second database file, `knowledge.sqlite`, opened by the same store class, with the same two search tables. |
 | Hybrid search | The memory search's keyword branch, vector branch and rank fusion, reused. One stage is new: candidate articles are picked first and only their passages are scanned (section 6). |
 | Packs | A **General** pack (999 articles) offered at first launch, plus **11 topic packs**. Full article text from Wikipedia's Vital Articles lists. |
 | Hosting | Release assets of a public GitHub repo, with a small catalog file the app reads. |
-| Settings | A new **Knowledge** tab: web key, packs, search over installed packs, credits. |
+| Settings | A new **Knowledge** tab: web key, the list of packs with a filter, credits. |
 
 **Not settled:**
 
-1. **Which Brave endpoint.** The task asks for a comparison on about 30 real questions. It has not been run: it needs a Brave key, a key needs a Brave account with a payment card, and there is none on this Mac. From Brave's documentation alone the pick is LLM Context. That is a reading of the docs, not the comparison. The comparison is the first step of item K01 and the plan is written so either endpoint drops in.
+1. **Which Brave endpoint.** The task asks for a comparison on about 30 real questions. It is the first step of item K01 and has not been run yet: the key is not in `~/.config/tdsk` (every file there was searched) and is to be provided. From Brave's documentation alone the pick is LLM Context. That is a reading of the docs, not the comparison; the plan is written so either endpoint drops in.
 2. **The minimum score stops only one kind of unanswerable question.** Measured: a question on a subject the packs do not hold gets an empty list. A question about a subject the packs do hold, asking a fact that is not in the article, cannot be told apart from a good answer by any score tried. A cut strict enough to stop those threw away 9 of 28 right answers. The plan proposes the cut that keeps the right answers (section 7).
 3. **The article stage is new code beside the shared search.** With every pack installed there are about 2 million passages, and the shared scan would take about 2.5 seconds per search. The task itself asks "how the best articles for a query are found". The stage uses the same model, the same table and the same scan, but memory search has no such stage today. Section 6 says exactly what is shared and what is new.
 
@@ -47,11 +40,11 @@ Words used below:
 `Volocal/Tools/KnowledgeTool.swift`, a `Tool` like `LookTool`.
 
 - `name = "knowledge_search"`, the description from the task document, one required string field `query` with no help text. `ToolJSON.openAIFunction` (`Volocal/Tools/Formats/ToolJSON.swift:349-358`) then renders the definition exactly as given. A test compares the rendered string with the literal, byte for byte.
-- Always offered (`enabled` true, `needsNetwork` false), so it is on offer offline and `ToolLoop.execute` never refuses it.
+- Always offered (`enabled` true, `needsNetwork` false), so it is on offer offline and `ToolLoop.execute` never refuses it. In the unit-test host it is registered but off unless a test turns it on, as `look` is there (`Volocal/Pipeline/VoicePipeline.swift:151-153`), so the existing tests that list the offered tools stay as they are.
 - Not `final`: the model speaks after reading the result.
 - No per-tool timeout. The only time limit is the web timeout inside the tool.
 - `maxResultChars = Int.max`. The default (1500) would append "... (truncated)" and break the JSON. The tool bounds its own output: at most 3 results of one passage each.
-- Registered in `VoicePipeline` next to `lookTool` (`Volocal/Pipeline/VoicePipeline.swift:150`). It runs on the phone on both the local and the remote LLM path, through the existing tool loop. Registration is the last step (item K05), because it changes every prompt (section 12, item 1).
+- Registered in `VoicePipeline` next to `lookTool` (`Volocal/Pipeline/VoicePipeline.swift:150`). It runs on the phone on both the local and the remote LLM path, through the existing tool loop. Registration is the last step (item K05), because it puts a tool block into prompts that have none today (section 12, item 1).
 
 ### What it returns
 
@@ -63,25 +56,21 @@ One line of JSON written with `ToolJSON.dumps` (the `", "` and `": "` spacing of
 | Web works, no useful match | `{"source": "web", "results": []}` |
 | Web unreachable, packs have a match | `{"source": "offline", "results": [{"title": "...", "text": "..."}]}` |
 | Web unreachable, packs have no match | `{"source": "offline", "results": []}` |
-| No web answer, and no pack installed or the search cannot run | `{"error": "web search unavailable, no offline knowledge available"}` |
+| No web answer, and no pack installed or the pack search throws an error | `{"error": "web search unavailable, no offline knowledge available"}` |
 
 - 1 to 3 results, best first. Only `title` and `text`.
 - `text` is one passage of about 20 to 55 words, copied as it is. Nothing is cut out of a sentence or reworded, and the app does not add years of its own.
 - **The year, and its limit.** A year the source gives in the same passage as the fact ("As of 2025, ...") stays. A year the source gives a few sentences away is not in the result. K01 reports how many of the 6 changing-fact questions keep their year, for the web; K02 reports the same for the packs.
 - A result that does not pass the minimum score is never sent. Fewer than 3, or none, is a normal outcome.
 - No pack names, scores or download hints.
-- The task allows "any short, true message". One line is used for every such case. The example's wording is not used because it would be untrue twice: "no connection" when the phone is online and no key is set, and "installed" when packs are installed but the search cannot run (below).
+- The task allows "any short, true message". The example's "no connection" is not used because it would be untrue when the phone is online and no key is set. The task's fifth case also names a broken search: that is a pack search that throws (a database error), not a missing search model, which cannot happen (section 6).
 
 ### Order
 
 1. If the phone knows it is offline (`NetworkGate.shared.isOffline`) or no key is set, skip the web. With no key the answer comes from the packs and says `offline`, also when the phone is online.
 2. Otherwise ask Brave. HTTP 200 with a readable body is "web works": return `web`, with results or an empty list. This does **not** fall through to the packs.
 3. Anything else is "web unreachable": timeout, no route, any status other than 200 (bad key, used-up quota, plan errors, server errors), an unreadable body. Search the packs.
-4. No pack installed, or the search cannot run: the error line.
-
-### When the offline search cannot run
-
-The search needs the search model in memory. The app frees it in the background, on a memory warning, and when a chat model loads (`Volocal/Memory/EmbedderModel.swift:149-190`). The tool asks for it again before searching (`EmbedderModel.shared.loadIfPossible()`, 38 to 75 ms measured). If the model is not on the phone, or the phone has no room for it at that moment, the tool returns the error line. It does not fall back to keyword-only search: the minimum score is a vector score, so without the model nothing could be judged.
+4. No pack installed, or the pack store throws a database error: the error line. The tool has no case for the search model.
 
 ---
 
@@ -105,7 +94,7 @@ Both send the key in the `X-Subscription-Token` header.
 
 If nothing is left: `{"source": "web", "results": []}`.
 
-**The comparison.** About 30 real questions through A and B with the same shaping: 20 plain facts, 6 facts that change (is the year still in the text), 4 with no answer (does the list come back empty). Scored per endpoint: answer present in result 1 and in results 1 to 3, empty list on the no-answer questions, share of unusable snippets, words per text, time to answer. `scripts/knowledge/brave-compare.py` runs it; the scores and the recommendation go in `docs/ai/evidence/K01/`. Only scores are kept, not Brave's text (terms, below). **Not run yet: no key** (section 1).
+**The comparison.** About 30 real questions through A and B with the same shaping: 20 plain facts, 6 facts that change (is the year still in the text), 4 with no answer (does the list come back empty). Scored per endpoint: answer present in result 1 and in results 1 to 3, empty list on the no-answer questions, share of unusable snippets, words per text, time to answer. `scripts/knowledge/brave-compare.py` runs it; the scores and the recommendation go in `docs/ai/evidence/K01/`. Only scores are kept, not Brave's text (terms, below). The comparison script and the live steps of `k01.sh` and `k05.sh` read the key from `~/.config/tdsk` (the entry whose name contains `BRAVE` in a file's `env:` block) and never write it to a file in the repo. Not run yet (section 1).
 
 **From Brave's documentation, read 2026-12-25:**
 
@@ -121,7 +110,7 @@ Sources: [LLM Context](https://api-dashboard.search.brave.com/documentation/serv
 
 Why the docs point to LLM Context: it is the only one with a relevance filter (which is what "no useful match" needs), and its text does not depend on the plan.
 
-**Storage terms.** Results may not be stored, cached or built into a database "other than transient storage required for operation" of the app, and may not be used to train or evaluate AI models. The tool keeps nothing: no cache, no log of result text. What the rest of the app does with tool results is outside this task (section 12, item 4).
+**Storage terms.** Brave's terms: results may not be stored, cached or built into a database "other than transient storage required for operation" of the app, and may not be used to train or evaluate AI models. The tool keeps no cache and no log of result text. A result lives only on the phone, in the conversation like any other tool result, and goes when the app is removed. Results are not used for training.
 
 **Timeout: 2 seconds** for the whole request. Brave states under 600 ms for 9 in 10; a first connection on mobile data adds a few hundred ms. Past 2 seconds the packs answer sooner than more waiting would. One constant, not a setting.
 
@@ -169,7 +158,7 @@ Source: English Wikipedia's Vital Articles lists (editors' ranked lists of the m
 - The 11 topics are the 11 sections of level 4 (10,011 articles).
 - All sizes are **estimates** from two samples of 200 random articles each: level 4 articles average 194 passages (0.34 MB to download, 0.47 MB on the phone); level 3 articles are longer, 236 passages (0.41 MB and 0.57 MB). Topics will differ from the average, and the figures are rounded. The builder writes each pack's true sizes into the catalog; those are the ones that count and the ones the app shows.
 - Level 3's articles are also in level 4. The builder leaves them out of the topic packs so nothing is stored twice; the topic rows above show whole sections, so the real topic packs are about 1,000 articles smaller in total.
-- **General is offered at first launch**, not bundled (0.41 GB is too much inside the app). The first-launch screen gets one row, "Offline knowledge: General", with both sizes and a switch that starts on. It downloads in the background after the core models and the search model, as the search model does today (`Volocal/App/VolocalApp.swift:149`), under the rules model downloads already follow (no rule about Wi-Fi or mobile data is added), and never holds up the first conversation. Anyone who skips it, or already has the app, finds it first in Settings → Knowledge.
+- **General is offered at first launch**, not bundled (0.41 GB is too much inside the app). The first-launch screen gets one row, "Offline knowledge: General", with both sizes and a switch that starts on. It downloads in the background once the required models are on the phone, under the rules model downloads already follow (no rule about Wi-Fi or mobile data is added), and never holds up the first conversation. Anyone who skips it, or already has the app, finds it first in Settings → Knowledge.
 
 ### Size of 10,000 full articles
 
@@ -214,7 +203,6 @@ One SQLite file per pack (`<id>.vkp`), not compressed: vectors do not compress a
 ### Install and remove
 
 - **Size before download**: each row shows download and installed size. The free-space check before download covers both plus a tenth (the pack file and its copy exist together during install).
-- **The search model comes with the first pack.** If it is not on the phone, downloading a pack downloads it too (36.8 MB), so installed packs are never unusable for lack of it.
 - **Install** gives the pack a block of passage numbers and a block of article numbers after the last ones in use, records both in `packs` (with the pack's title, counts, sizes and data date), and copies the rows into `knowledge.sqlite` in batches: text and keyword entries into `search`, passage and article vectors into `vectors`, articles into `articles`. A passage's number is its row id in the keyword table, so reading the text of 3 results and limiting a search to some articles are direct lookups, not scans. Then it deletes the pack file. Progress is shown. A pack is searched only once its `packs` row says `ready`; an install cut off by a kill is cleaned up at the next launch.
 - **Remove** deletes the pack's text, keyword entries and passage vectors by its block of passage numbers, its article rows and article vectors by its block of article numbers, then its `packs` row. The freed space goes back to the phone (SQLite's incremental vacuum, a setting made when the file is created that lets freed pages be released without rewriting the file). From the first moment of removal the pack is no longer searched.
 - Measured on the Mac for 500,000 passages: copy 3.5 s, keyword index 8.5 s, delete 8.7 s. The largest pack is 371,000 passages. There are no phone figures yet; item K04 measures install and remove on the iPhone.
@@ -225,13 +213,28 @@ Wikipedia text is CC BY-SA 4.0: give credit, link the licence, say the text was 
 
 - Each article row keeps its source URL, licence and revision id.
 - Settings → Knowledge → Credits: text from Wikipedia, the licence name with its link, "split into passages", the data date, and per pack a link to its article list in the packs repo.
-- Each result of the Settings search shows the article title with its source link.
 - The packs repo states the same licence.
 - The JSON given to the model carries no credit (only `title` and `text`).
 
 ### Pack builder (Mac)
 
-`scripts/knowledge/build-pack.py`: reads a Vital Articles list, fetches each article's plain text and revision id from Wikipedia's API one request at a time, drops headings and the reference sections, splits the text, embeds the passages with `llama-embedding` and the settings `scripts/fixtures/recall-calibrate.py` uses for the memory calibration (same model file, on the CPU), and writes the pack file and its catalog entry. Passages get no prefix; only queries do, as in memory search. Measured speed: 120 passages a second, so General takes about 33 minutes and all packs about 5 hours of Mac time in the background.
+`scripts/knowledge/build-pack.py`: reads a Vital Articles list, fetches each article's plain text and revision id from Wikipedia's API one request at a time (with a User-Agent that names the project, and waiting as long as Wikipedia asks when it answers "too many requests"), drops headings and the reference sections, splits the text, embeds the passages with `llama-embedding` and the settings `scripts/fixtures/recall-calibrate.py` uses for the memory calibration (same model file, on the CPU), and writes the pack file and its catalog entry. Passages get no prefix; only queries do, as in memory search. Measured speed: 120 passages a second, so General takes about 33 minutes and all packs about 5 hours of Mac time in the background.
+
+### encyclopedia-2000
+
+[sburton0/encyclopedia-2000](https://github.com/sburton0/encyclopedia-2000) is a desktop Wikipedia reader (JavaScript, Electron). Its offline library is a Kiwix library file (ZIM): the pages of a Wikipedia selection in one compressed file, downloaded through Kiwix's mirrors. Read 2026-12-25: `README.md`, `library.js`, `downloads.js`, `src/wiki.js`, `src/parts/download-category.js`.
+
+Its licence is GPL-3.0-or-later and Volocal's is MIT, so its code cannot be copied in. It is also JavaScript, where the pack code here is Python (builder) and Swift (app). What can be taken is how it does things.
+
+| What it has | Where | Use in this plan |
+|---|---|---|
+| Manners toward Wikipedia: few requests at a time, waiting as long as Wikipedia asks on "too many requests" (429) and "unavailable" (503), a User-Agent that names the app | `downloads.js:86-116`, `library.js:22` | **Used** in the pack builder. |
+| Free-space check before a download, with room to spare | `library.js:498-541` | Already in the plan, through `ModelDownloader`. |
+| Download in pieces that resumes, checks each piece and moves between mirrors | `library.js:479-660` | Not needed: `ModelDownloader` already resumes and checks the file's hash, and the packs have one host. |
+| Kiwix library files as the source of article text. Kiwix publishes the English Wikipedia as text only in a "top" selection (about 3.5 GB) and by topic (chemistry 138 MB, physics 321 MB, mathematics 404 MB, geography 615 MB, history 772 MB, medicine 1,048 MB and others; Kiwix's catalog, read 2026-12-25) | `library.js:21-31`, `zim-reader.js` | **Not as the phone's packs:** a library file holds no embeddings and the task asks for ready-made ones. Made on the phone at about 35 ms a text, General's 236,000 passages alone would take over two hours. **A possible text source for the builder,** in place of 10,011 requests to Wikipedia: one download and one data date. **Not chosen:** its pages are HTML, which needs a text-cleaning step that the API's plain text does not, and the sizes in this plan were measured on the API's text. |
+| A topic from a Wikipedia category: every article in it, ranked by page views of the last 30 days | `src/wiki.js:292-311`, `src/parts/download-category.js:73` | Not used: the topics are the Vital Articles sections, which editors have already ranked. |
+| Offline search | `src/wiki.js:273-275` | Nothing to take: offline it matches the start of titles only. It has no full-text or embedding search. |
+| Credit: every article names and links its source, CC BY-SA 4.0 | its `README.md`, "Content and licensing" | The same as the credits above. |
 
 ---
 
@@ -241,7 +244,7 @@ Wikipedia text is CC BY-SA 4.0: give credit, link the licence, say the text was 
 
 | Part | Status |
 |---|---|
-| The search model, how it is loaded, the query prefix (`MemoryEmbedder`, `EmbedderModel`) | Shared as it is. |
+| The search model, its settings, the query prefix (`MemoryEmbedder`, `EmbedderModel`) | Shared as they are. Item K00 changes when the model is loaded and freed (below). |
 | The store class (`TimelineStore`): opening, statements, transactions | Shared. Opened on a second file with a knowledge schema. |
 | The `vectors` table and the `search` keyword table | Same columns and same keyword settings in both files (`Volocal/Memory/TimelineStore.swift:25-28, 33-34`). A test compares the columns of both. |
 | Keyword branch and vector branch (`textCandidates`, `vectorCandidates`, `Volocal/Memory/TimelineSearch.swift:273-375`) | Shared, with three added parameters: which `kind` of row (today fixed to `'turn'`), "only these row ranges" (today the code can only exclude ranges, `:268`), and a limit on the keyword branch. The defaults leave memory search's SQL as it is, and its existing tests must pass untouched. |
@@ -253,6 +256,33 @@ Wikipedia text is CC BY-SA 4.0: give credit, link the licence, say the text was 
 Why a second file and not the timeline file: pack passages in the timeline's keyword table would change the word statistics memory search ranks with and slow it down, and the timeline file is part of the device backup (gigabytes of Wikipedia do not belong there). `knowledge.sqlite` gets its own `knowledge/` directory, excluded from backup; `TimelineStore` marks its directory as backed up today (`:114-122`), so that becomes an option, as does the vacuum setting of section 5. The store's `erase()` is never called on this file.
 
 Why one knowledge file and not one per pack: one keyword index gives scores that compare across packs, which "merged into one ranked list" needs.
+
+### The search model is always on the phone and always loaded
+
+`knowledge_search` has no path for a missing or unloaded search model: the offline search embeds the query and goes on. Item K00 makes that true for the whole app.
+
+It is not true on main today. The memory work built it otherwise, and its check asserts it:
+
+| On main | Where |
+|---|---|
+| The file is fetched in the background after the three core models, one attempt per launch | `Volocal/Models/UnifiedModelManager.swift:94-99`, `Volocal/App/VolocalApp.swift:149` |
+| The user can delete the file (Settings → Memory → Remove) | `Volocal/Settings/MemorySettingsView.swift:114-115`, `Volocal/Memory/EmbedderModel.swift:213` |
+| It is loaded only in a break of the conversation, and only when there is room | `Volocal/Pipeline/IdleWork.swift:288-299`, `EmbedderModel.swift:162` |
+| It is freed on a memory warning, in the background, before a chat model loads, and when memory is tight | `EmbedderModel.swift:85-90, 196-206`, `Volocal/LLM/LocalLlamaProvider.swift:332` |
+| A search that finds it not loaded asks for a load and answers from keywords only | `Volocal/Memory/MemoryEmbedder.swift:155-163`, `Volocal/Pipeline/VoicePipeline.swift:196`, `Volocal/Memory/TimelineSearch.swift:164` |
+| The memory check asserts each of these | `validation/t02.sh`: `:53-68` (the model removed, an offline start without it), `:70-79` (fetched in the background, loaded in a break), `:145-152` (memory warning), `:184` (chat model load), `:217` (background), from `:220` (Remove and Download in Settings) |
+| The recall checks download and load the model when it is not there | `validation/t03.sh:68-73`, `validation/t03-remote.sh:56-61` |
+
+What K00 changes:
+
+- **Always on the phone.** The search model becomes the fourth required model (`Volocal/Models/ModelRegistry.swift:8-11`; `allModelsReady`, the first-launch screen and the download loop all go through that list). First launch downloads it with the other three, and the conversation screen does not open without it. Download and Remove are taken out of Settings → Memory.
+- **Always loaded.** It is loaded while the loading screen is up, ahead of the chat model (`Volocal/App/VolocalApp.swift:140-141`, before `pipeline.configure`), by one call that takes the place of `loadIfPossible()` (`EmbedderModel.swift:145`). The break job (`Volocal/Pipeline/IdleWork.swift:288-299`) and the harness probe (`Volocal/Debug/HarnessCommandsSearch.swift:69`) no longer load it. It is never freed: the four frees and the room test go. The background download (`VolocalApp.swift:149`, `UnifiedModelManager.swift:94-99`) goes, because the file comes with the required models.
+- **No "not loaded" path.** `embedQuery` (`Volocal/Memory/TimelineSearch.swift:76`, `Volocal/Memory/MemoryEmbedder.swift:155-163`) returns a vector or throws; it has no "not loaded" answer and no request for a load. `wordPieces` (`TimelineSearch.swift:77-78`), which answers nothing "when the model is not loaded", returns its value the same way. The listener for that request (`VoicePipeline.swift:196`) and `TimelineSearch`'s "embedder not loaded" result (`:164`) go, with the two unit tests of them (`VolocalTests/RecallTests.swift:475-482`, `VolocalTests/TimelineSearchTests.swift:206-208`). The test stand-ins follow the new signature (`TimelineSearchTests.swift:26`, `RecallTests.swift:37, 178`). When an embedding call itself fails, memory search does what it does today (keywords only). A row that has no vector yet is still found by its words, as today.
+- **Memory.** A chat model is always fitted beside the search model (`Volocal/Models/ModelResolver.swift:55-99` then counts it as held). The app sets 60 MB aside for it (`EmbedderModel.swift:24`); 5.7 to 31.9 MB was measured.
+- **The checks.** The steps of `validation/t02.sh` listed above assert the old behaviour. They are rewritten to assert the new one: the model is loaded after launch, after a memory warning, after the background and after a chat model load, and every search uses vectors. `validation/t03.sh` and `validation/t03-remote.sh` lose their download-and-load step. Of the harness actions (`Volocal/Debug/HarnessCommandsSearch.swift:156-165`), `download`, `remove`, `release` and `load` go; `state`, `start` and `memoryWarning` stay. `validation/x01.sh:53, 60` (the offline start) reads the required-models state, which then counts four models; its steps do not change.
+- **The spec text.** Every place that describes a missing, removable or freed search model is corrected: `docs/ai/context-plan.md` section 4.9 and lines 581, 644, 655, 661, 675, 1488 and 1523-1524, and `docs/ai/initial-spec.md:225`.
+
+These are the memory work's files and checks. They are on the file list (section 10) because the feature rests on them.
 
 ### Why an article stage
 
@@ -291,7 +321,6 @@ The scripts, the 60 questions and the result tables of this sample are in `docs/
 
 | Step | Time | Where the figure comes from |
 |---|---|---|
-| Loading the search model, if it was freed | 38 to 75 ms | measured on the iPhone by the memory work |
 | Query embedding | about 35 ms | measured on the iPhone by the memory work |
 | Article scan (10,000 vectors) and passage scan (up to 5,000) | about 20 ms | worked out from 72 ms per 56,022 vectors, measured on the iPhone |
 | Keyword search | not known | 46 to 160 ms on the Mac at 2 million passages |
@@ -309,10 +338,10 @@ The whole search is measured in K02 on the iPhone with the chat model loaded.
 | | |
 |---|---|
 | Model | `bge-small-en-v1.5`, 33.4 million parameters, 384 numbers per vector, MIT licence. The one memory search uses; nothing is recommended beside it. |
-| File | 8-bit GGUF, 36.8 MB, already downloaded by the app for memory search |
+| File | 8-bit GGUF, 36.8 MB, already downloaded by the app for memory search; a required download with K00 |
 | Memory on the iPhone | 5.7 to 31.9 MB measured by the memory work; the app sets 60 MB aside for it until it has measured a load (`EmbedderModel.swift:24`) |
 | Speed on the iPhone | query embedding about 35 ms, on the CPU with 2 threads, measured inside a memory search |
-| With Qwen loaded | The figures above are the memory work's. The same two numbers are measured again in K02 during a `knowledge_search` call with Qwen3.5-2B loaded. On this 6 GB phone the app often frees the search model when the chat model loads; section 2 says what the tool does then. |
+| With Qwen loaded | The figures above are the memory work's. The same two numbers are measured again in K02 during a `knowledge_search` call with Qwen3.5-2B loaded. |
 
 ---
 
@@ -353,7 +382,7 @@ A new tab `knowledge` after `memory` (`Volocal/Settings/SettingsTab.swift:6`).
 
 1. **Web search.** Brave key field (saved to the Keychain, shown masked, with Remove), and one status line: "On", or "No key: answers come from offline packs only".
 2. **Packs.** General first, then the topics. Each row: title, article count, download and installed size, data date, and Download / progress with Cancel / Remove. A pack that does not match the app's search model is shown as not usable. Without a connection the catalog cannot be read: the list then shows the installed packs from the phone's own `packs` rows, each with Remove.
-3. **Search.** A text field that runs the offline search over the installed packs and lists what the tool would return: title, passage, source link. **A reading to confirm:** the task says "search the available packs there". It is read here as searching the content of the packs on the phone. The other reading, a filter over the list of packs to download, is not built: the list has 12 rows.
+3. **Filter.** A text field above the list of packs. Typing narrows the list to the packs whose title contains the text; clearing it shows them all.
 4. **Credits.** As in section 5.
 
 Every control carries `.harnessControl(id:)`, as the project requires; the control list is regenerated.
@@ -362,24 +391,31 @@ Every control carries `.harnessControl(id:)`, as the project requires; the contr
 
 ## 9. Work items
 
-Each item: code, adversarial review, `scripts/review.sh pass`, then its tests and its iPhone check, once. K01, K02 and K03 start together, each in its own lane. K03's first step is the two fixtures (the splitter's inputs and expected passages, and a fixture pack of a few articles); K01's splitter test and K02's tests use them. K02's calibration and its iPhone check wait for K03's General pack. K04 follows K02 and K03. K05 is last.
+Each item: code, adversarial review, `scripts/review.sh pass`, then its tests and its iPhone check, once. K00, K01, K02 and K03 start together, each in its own lane. K03's first step is the two fixtures (the splitter's inputs and expected passages, and a fixture pack of a few articles); K01's splitter test and K02's tests use them. K02's calibration and its iPhone check wait for K03's General pack and for K00. K04 follows K01, K02 and K03. K05 is last.
 
 The harness command `knowledge_run` and the stand-in server `brave-stub.py` are test tools: the first runs the tool on the phone without a spoken turn, the second produces the answers Brave cannot be made to give on demand (a used-up quota, a server error, a slow reply).
 
+### K00: the search model is always on the phone and always loaded
+
+- **Files:** `Volocal/Models/ModelRegistry.swift`, `Volocal/Models/UnifiedModelManager.swift`, `Volocal/Models/OnboardingView.swift`, `Volocal/App/VolocalApp.swift` (M: the fourth required model, loaded before the conversation opens), `Volocal/Memory/EmbedderModel.swift` (M: the frees, the room test and `remove()` go), `Volocal/LLM/LocalLlamaProvider.swift` (M: line 332), `Volocal/Pipeline/IdleWork.swift` (M: loading is no longer work for a break), `Volocal/Models/ModelResolver.swift` (M: the search model counts as held), `Volocal/Memory/MemoryEmbedder.swift`, `Volocal/Memory/TimelineSearch.swift`, `Volocal/Memory/RecallBlock.swift`, `Volocal/Pipeline/VoicePipeline.swift` (M: the "not loaded" path goes), `Volocal/Settings/MemorySettingsView.swift` (M: Download and Remove go), `Volocal/Debug/HarnessCommandsSearch.swift` (M: `download`, `remove`, `release` and `load` go, and the probe's `load` argument), `validation/t02.sh`, `validation/t03.sh`, `validation/t03-remote.sh` (M: the steps in section 6), `VolocalTests/TimelineSearchTests.swift` (M: lines 26-27, 206-208 and 412-433), `VolocalTests/RecallTests.swift` (M: lines 37-42, 178-179 and 475-482), `VolocalTests/WordPieceTests.swift` (M: lines 20-24, the changed signature), `VolocalTests/UIRegistryCompletenessTests.swift` (M: lines 111-115), `VolocalTests/Resources/control-manifest.json` (M: regenerated), `docs/ai/context-plan.md`, `docs/ai/initial-spec.md` (M: the lines in section 6).
+- **Tests (Simulator):** the search model is among the required models; nothing frees it (memory warning, background, chat model load); a chat model is fitted beside it.
+- **iPhone check (`validation/t02.sh`, the rewritten steps):** after launch, after a memory warning, after the background and after a chat model load the model is loaded and a memory search uses vectors. `validation/t03.sh` and `t03-remote.sh` run again, because their first step changes.
+- **Deps:** none.
+
 ### K01: the tool and the web source
 
-- **Files:** `Volocal/Tools/KnowledgeTool.swift` (N), `Volocal/Knowledge/BraveSearch.swift` (N), `Volocal/Knowledge/PassageSplitter.swift` (N), `Volocal/App/NetworkGate.swift` (M: kind `search`), `Volocal/Debug/HarnessCommandsKnowledge.swift` (N: `knowledge_run {query}`; set the key; point the web address at the stand-in, debug builds only), `Volocal/Debug/HarnessCommands.swift` (M: wire), `scripts/knowledge/brave-compare.py`, `brave-questions.json`, `brave-stub.py` (N), tests `VolocalTests/KnowledgeToolTests.swift`, `BraveSearchTests.swift`, `PassageSplitterTests.swift` (N).
-- **First step:** the endpoint comparison (needs the key).
+- **Files:** `Volocal/Tools/KnowledgeTool.swift` (N), `Volocal/Knowledge/BraveSearch.swift` (N), `Volocal/Knowledge/PassageSplitter.swift` (N), `Volocal/App/NetworkGate.swift` (M: kind `search`), `Volocal/Debug/HarnessCommandsKnowledge.swift` (N: `knowledge_run {query}`; set the key; point the web address at the stand-in, debug builds only), `Volocal/Debug/HarnessCommands.swift` (M: wire), `scripts/knowledge/brave-compare.py`, `brave-questions.json`, `brave-stub.py` (N), `validation/k01.sh` (N), tests `VolocalTests/KnowledgeToolTests.swift`, `BraveSearchTests.swift`, `PassageSplitterTests.swift` (N).
+- **First step:** the endpoint comparison.
 - **Tests (Simulator):** the rendered definition equals the literal; each of the five cases returns exactly its JSON, with the web and the packs faked; "web works, no match" never touches the packs; every unreachable cause reaches the packs; the line is never truncated; request shape, parsing and shaping (unusable snippets dropped, 20 to 55 words, sentences whole, at most 3); the splitter fixture.
 - **iPhone check (`validation/k01.sh`):** `knowledge_run` against the stand-in: a match, no match, and each unreachable cause (with no pack installed these end in the error line); a reply slower than the timeout falls back within it; with the network cut, no attempt is made. With a real key: one live question returns `web`.
-- **Deps:** K03's splitter fixture. The comparison and the live question need a Brave key.
+- **Deps:** K03's splitter fixture.
 
 ### K02: offline search
 
-- **Files:** `Volocal/Knowledge/KnowledgeStore.swift` (N: schema, copying a pack file's rows in and deleting them, articles, results), `Volocal/Knowledge/KnowledgeSearch.swift` (N: article stage, fusion, cut), `Volocal/Memory/TimelineSearch.swift` (M: the three parameters), `Volocal/Memory/TimelineStore.swift` (M: the two open options), `scripts/knowledge/calibrate.py`, `questions.json` (N), `docs/ai/evidence/K02/calibration.json` (N, bundled), `project.yml` (M: bundle it), tests `VolocalTests/KnowledgeSearchTests.swift`, `KnowledgeStoreTests.swift` (N).
+- **Files:** `Volocal/Knowledge/KnowledgeStore.swift` (N: schema, copying a pack file's rows in and deleting them, articles, results), `Volocal/Knowledge/KnowledgeSearch.swift` (N: article stage, fusion, cut), `Volocal/Memory/TimelineSearch.swift` (M: the three parameters), `Volocal/Memory/TimelineStore.swift` (M: the two open options), `scripts/knowledge/calibrate.py`, `questions.json` (N), `docs/ai/evidence/K02/calibration.json` (N, bundled), `project.yml` (M: bundle it), `validation/k02.sh` (N), tests `VolocalTests/KnowledgeSearchTests.swift`, `KnowledgeStoreTests.swift` (N).
 - **Tests (Simulator):** both files have the same search-table columns; order of results, the article stage, fusion and the cut on the fixture pack with a fake embedder; nothing below the cut is returned; the existing memory search tests pass unchanged.
-- **iPhone check (`validation/k02.sh`):** the fixture pack with the real search model, the fitted cut and the chat model loaded: answerable questions return the same top passage as on the Mac; uncovered questions return an empty list; with the search model removed the error line comes back; time per search and the search model's memory.
-- **Deps:** K03: the fixture pack for the tests, the General pack for the calibration and so for the iPhone check.
+- **iPhone check (`validation/k02.sh`):** the fixture pack with the real search model, the fitted cut and the chat model loaded: answerable questions return the same top passage as on the Mac; uncovered questions return an empty list; time per search and the search model's memory.
+- **Deps:** K00. K03: the fixture pack for the tests, the General pack for the calibration and so for the iPhone check.
 
 ### K03: pack builder, packs, hosting
 
@@ -390,15 +426,15 @@ The harness command `knowledge_run` and the stand-in server `brave-stub.py` are 
 
 ### K04: download, install, remove, the Settings screen
 
-- **Files:** `Volocal/Knowledge/KnowledgePacks.swift` (N: catalog, download, starting install and remove in the store, state for the screen), `Volocal/Models/ModelDownloader.swift`, `Volocal/Models/ModelFileStore.swift` (M: the pack file kind), `Volocal/Settings/KnowledgeSettingsView.swift` (N), `Volocal/Settings/SettingsTab.swift`, `Volocal/Settings/SettingsRootView.swift` (M: the tab), `Volocal/Models/OnboardingView.swift`, `Volocal/Models/UnifiedModelManager.swift`, `Volocal/App/SettingsStore.swift` (M: the first-launch offer), tests `VolocalTests/KnowledgePacksTests.swift`, `KnowledgeSettingsTests.swift` (N), `VolocalTests/SettingsShellTests.swift` (M: the tab list at line 8), `VolocalTests/Resources/control-manifest.json` (M: regenerated).
-- **Tests (Simulator):** installing the fixture pack makes its facts searchable and removing it takes them away (no text, keyword or vector row left, file smaller); a pack with another model name, model version, vector size or format is refused; an install cut off is cleaned up; sizes are shown before download; the tab, its controls, the key field and the credits exist.
-- **iPhone check (`validation/k04.sh`):** download General from the real host, install it, search it from the Settings screen, remove it, search again (gone, space returned); install and remove times.
-- **Deps:** K02, K03.
+- **Files:** `Volocal/Knowledge/KnowledgePacks.swift` (N: catalog, download, starting install and remove in the store, state for the screen), `Volocal/Models/ModelDownloader.swift`, `Volocal/Models/ModelFileStore.swift` (M: the pack file kind), `Volocal/Settings/KnowledgeSettingsView.swift` (N), `Volocal/Settings/SettingsTab.swift`, `Volocal/Settings/SettingsRootView.swift` (M: the tab), `Volocal/Models/OnboardingView.swift`, `Volocal/Models/UnifiedModelManager.swift`, `Volocal/App/SettingsStore.swift` (M: the first-launch offer), `validation/k04.sh` (N), tests `VolocalTests/KnowledgePacksTests.swift`, `KnowledgeSettingsTests.swift` (N), `VolocalTests/SettingsShellTests.swift` (M: the tab list at line 8), `VolocalTests/Resources/control-manifest.json` (M: regenerated).
+- **Tests (Simulator):** installing the fixture pack makes its facts searchable and removing it takes them away (no text, keyword or vector row left, file smaller); a pack with another model name, model version, vector size or format is refused; an install cut off is cleaned up; sizes are shown before download; the filter narrows the list of packs; the tab, its controls, the key field and the credits exist.
+- **iPhone check (`validation/k04.sh`):** download General from the real host, install it, ask a question it answers with `knowledge_run` (found), remove it, ask again (gone, space returned); the filter narrows the list on the screen; install and remove times.
+- **Deps:** K01 (`knowledge_run`), K02, K03.
 
 ### K05: registration and the whole thing on the iPhone
 
 - **Files:** `Volocal/Pipeline/VoicePipeline.swift` (M: register the tool), `validation/k05.sh` (N), `docs/ai/initial-spec.md`, `docs/ai/plan.md`, `docs/ai/gaps.md` (M: record the feature, as the project rules require for every decision).
-- **iPhone check:** the same fact question online returns `web` (live Brave, needs the key) and with the network cut returns `offline`, or an empty list when no installed pack covers it. The network is cut with the app's existing offline switch (`OfflineGuard`), which the project's offline proof uses. Airplane Mode itself is not part of the scripted check, because a script cannot switch it. Then one spoken fact question on the local path and one on the remote path: the model calls the tool, the result reaches it, the reply says what the result says.
+- **iPhone check:** the same fact question online returns `web` (live Brave) and with the network cut returns `offline`, or an empty list when no installed pack covers it. The network is cut with the app's existing offline switch (`OfflineGuard`), which the project's offline proof uses. Airplane Mode itself is not part of the scripted check, because a script cannot switch it. Then one spoken fact question on the local path and one on the remote path: the model calls the tool, the result reaches it, the reply says what the result says.
 - **Deps:** K01, K02, K04, and the decision on section 12, item 1.
 
 ### Definition of done, mapped
@@ -406,9 +442,9 @@ The harness command `knowledge_run` and the stand-in server `brave-stub.py` are 
 | # | Done when | Proven by |
 |---|---|---|
 | 1 | Each of the five cases returns exactly the JSON shown, with a test for each | K01 tests (all five); on the iPhone K01 (web cases, error) and K02 (offline cases) |
-| 2 | Online returns `web`; offline returns `offline` or an empty list | K05, with a real Brave key |
+| 2 | Online returns `web`; offline returns `offline` or an empty list | K05 |
 | 3 | Installing a pack makes its facts searchable; removing takes them away | K04 tests and iPhone check |
-| 4 | Settings: install the packs, search them | K04 |
+| 4 | Settings: install the packs, filter the list of packs | K04 |
 | 5 | Existing tests pass; only approved files are touched | `scripts/test-changed.sh`, the list in section 10, and section 12, item 1 |
 
 ---
@@ -431,21 +467,23 @@ The harness command `knowledge_run` and the stand-in server `brave-stub.py` are 
 
 | File | Change |
 |---|---|
-| `Volocal/Pipeline/VoicePipeline.swift` | register the tool |
-| `Volocal/Memory/TimelineSearch.swift` | three parameters on the two search branches; defaults keep memory search as it is |
+| `Volocal/Pipeline/VoicePipeline.swift` | register the tool; K00: the load-request listener goes |
+| `Volocal/Memory/TimelineSearch.swift` | three parameters on the two search branches; defaults keep memory search as it is. K00: the "embedder not loaded" result goes |
 | `Volocal/Memory/TimelineStore.swift` | two options when a file is opened: excluded from backup, incremental vacuum |
 | `Volocal/App/NetworkGate.swift` | network kind `search` and its message |
 | `Volocal/Models/ModelDownloader.swift`, `ModelFileStore.swift` | the pack file kind |
 | `Volocal/Settings/SettingsTab.swift`, `SettingsRootView.swift` | the Knowledge tab |
-| `Volocal/Models/OnboardingView.swift`, `UnifiedModelManager.swift`, `Volocal/App/SettingsStore.swift` | the first-launch offer of General |
+| `Volocal/Models/OnboardingView.swift`, `UnifiedModelManager.swift`, `Volocal/App/SettingsStore.swift` | the first-launch offer of General; K00: the search model among the required models |
+| `Volocal/Models/ModelRegistry.swift`, `Volocal/Memory/EmbedderModel.swift`, `Volocal/Memory/MemoryEmbedder.swift`, `Volocal/Memory/RecallBlock.swift`, `Volocal/LLM/LocalLlamaProvider.swift`, `Volocal/Pipeline/IdleWork.swift`, `Volocal/Models/ModelResolver.swift`, `Volocal/App/VolocalApp.swift`, `Volocal/Settings/MemorySettingsView.swift`, `Volocal/Debug/HarnessCommandsSearch.swift` | K00: the search model is required, loaded before the conversation opens and never freed |
+| `validation/t02.sh`, `validation/t03.sh`, `validation/t03-remote.sh`, `VolocalTests/TimelineSearchTests.swift`, `VolocalTests/RecallTests.swift`, `VolocalTests/WordPieceTests.swift`, `VolocalTests/UIRegistryCompletenessTests.swift`, `docs/ai/context-plan.md` | K00: the steps, cases and text that describe a missing or freed search model |
 | `Volocal/Debug/HarnessCommands.swift` | wire the harness commands |
 | `VolocalTests/SettingsShellTests.swift`, `VolocalTests/Resources/control-manifest.json` | the tab list and the regenerated control list |
 | `project.yml`, `Volocal.xcodeproj/project.pbxproj` | bundle the calibration file; the project file is regenerated when files are added |
-| `docs/ai/initial-spec.md`, `docs/ai/plan.md`, `docs/ai/gaps.md` | record the feature |
+| `docs/ai/initial-spec.md`, `docs/ai/plan.md`, `docs/ai/gaps.md` | record the feature; K00: `initial-spec.md:225` |
 
 **Outside the repo:** the public repo `threadedstack/volocal-knowledge`.
 
-**Not on the list, waiting for a yes or no** (section 12): the other items' checks in item 1, and `docs/privacy-policy.html` in item 5.
+**Not on the list, waiting for a yes or no** (section 12, item 1): `validation/c03-budget.sh` and its baseline `validation/c03-prompt-baseline.json`.
 
 ---
 
@@ -453,8 +491,8 @@ The harness command `knowledge_run` and the stand-in server `brave-stub.py` are 
 
 | Option | Why not |
 |---|---|
-| A SQLite vector extension (the seven looked at are listed under this table) | Each would be a second vector store beside memory search's, which the user ruled out. On their own merits none is ahead either: see the list. |
-| A different embedding model (e5-small-v2 and nomic-embed score about 9 points higher on question answering) | A second model in memory beside the chat model, and a second process. Ruled out by the user. |
+| A SQLite vector extension (the seven looked at are listed under this table) | Each would be a second vector store beside memory search's. On their own merits none is ahead either: see the list. |
+| A different embedding model (e5-small-v2 and nomic-embed score about 9 points higher on question answering) | A second model in memory beside the chat model, and a second process. |
 | Smaller vectors (8-bit, 16-bit, or 1-bit with a second pass) | Would cut a 10,000-article library from about 4.7 GB to about 1.5 to 2.7 GB. It changes the storage memory search shares, and the quality loss for this model is not measured. A separate decision for both features. |
 | Storing vectors 1,024 to a row | 26% smaller and about 3 times faster to scan, but it changes how memory search writes and deletes single rows. Also a decision for both features. |
 | No article stage: the plain shared scan | Fine up to about one General pack (0.3 s); about 2.5 s with every pack. |
@@ -481,17 +519,11 @@ Of these sqlite-vec is the strongest candidate, and its exact search is the scan
 
 ## 12. Outside the scope: found, reported, not fixed
 
-1. **Existing checks assume no tool is offered on an ordinary turn.** `knowledge_search` is always offered, so the system prompt of every turn gains a tool block and the mood instruction takes its "call it first" opening (`Volocal/Persona/PromptComposer.swift:22-31`). Found by reading, not by running:
-   - `validation/c03-budget.sh:138-144` asserts `"<tools>" not in prompt`; `:57-68` compares the prompt's hash with `validation/c03-prompt-baseline.json`.
-   - `validation/p01.sh:96-103` looks for the plain mood instruction in the last prompt.
-   - `validation/v04.sh:130-178` runs whole turns, and `scripts/fixtures/tool-phrases.json` holds fact questions ("who painted the Mona Lisa?") that expect **no** call.
-   - `VolocalTests/ToolLoopTests.swift:353` expects the offered list to be exactly `["echo"]`.
-   - `docs/ai/initial-spec.md:229`: "with no memory and nothing recalled the prompt is byte-identical."
-   - The automatic wait of the memory recall work was measured on prompts without a tool block.
+1. **One check relies on a turn with no tool on offer.** Today the only tool is `look`. It is offered when all of these hold (`Volocal/Vision/VisionCoordinator.swift:85-89`): the camera mode is "on request", which is the default (`Volocal/App/SettingsStore.swift:118`); nothing blocks vision (`currentGate.blocker`); and the app is set to remote only, or the local model has its vision file. Otherwise (camera off or continuous, vision blocked, a local model without a vision file) no tool is offered and the prompt has no tool block. `knowledge_search` is offered always, so those prompts gain a tool block, and the mood instruction takes its "call it first" opening with it (`Volocal/Persona/PromptComposer.swift:22-31`). Found by reading, not by running:
+   - `validation/c03-budget.sh:120-142` switches the camera off to get a turn without a tool and asserts `"<tools>" not in prompt`; `:57-68` and `:160-168` hash that prompt and compare it with `validation/c03-prompt-baseline.json`. With `knowledge_search` registered the phone has no such turn. This check needs new expected values. That is a change to another item's check, so K05 (registration) waits for a yes on it.
+   - `validation/v04.sh:164-178` runs a whole spoken turn, which will have two tools on offer where it has one. What it expects does not change; whether it still passes is known when it runs.
+   - Not affected: the unit tests (in the test host the tool is off unless a test turns it on, section 2), and the checks that name their tools to the harness commands `tool_pass` and `tool_decide` (`Volocal/Debug/HarnessCommandsTools.swift:69-72`).
 
-   These need new expected values. That is a change to other items' checks, so K05 (registration) waits for a yes on those edits. K01 to K04 do not touch any prompt and are not held up.
+   K00 to K04 do not touch any prompt and are not held up.
 2. **`look` ends the turn** (`Volocal/Tools/LookTool.swift`, `final = true`; `Volocal/Tools/ToolLoop.swift`, `Rounds.record`). The trained pattern "look, then knowledge_search" cannot happen while that holds.
-3. **The call-or-reply threshold** (`Volocal/Tools/NativeToolCalling.swift:33`, `calibratedThreshold = 0.35`) was fitted with only `look` on offer. Whether it lets fact questions through to `knowledge_search` shows in K05; if it does not, that is a report, not a fix.
-4. **Brave's storage terms and the conversation history.** `ConversationModel.appendToolStep` (`Volocal/Models/ConversationModel.swift:64-70`) keeps tool result text in the history, and the memory tool work (lane `t04`, not merged) saves tool rows to the timeline database. Saved Brave results may count as storing them. Training on real Brave results would conflict with the terms outright.
-5. **The privacy policy becomes untrue.** `docs/privacy-policy.html` says "Apart from model downloads and the optional remote language model above, the app sends nothing over the network." With this feature the query goes to Brave when a key is set, and packs come from GitHub. One sentence fixes it; it is not on the file list until approved.
-6. **No Brave key on this Mac.** Without one: no endpoint comparison, no live `web` answer on the iPhone, so definition-of-done item 2 cannot be closed. Everything else can be built and proven.
+3. **Two things were set with `look` as the only tool.** With `look` among the tools the mood instruction opens "If the user wants you to look at something, read text aloud, describe or identify something, call the look tool first, with no mood tag. Otherwise begin every reply with" (`Volocal/Persona/PromptComposer.swift:28-30`), which names no other tool. And the call-or-reply threshold (`Volocal/Tools/NativeToolCalling.swift:33`, `calibratedThreshold = 0.35`) was fitted with only `look` on offer. The wording and the number are not changed by this plan. Whether fact questions reach `knowledge_search` with both tools on offer shows in K05; if they do not, that is a report, not a fix.
