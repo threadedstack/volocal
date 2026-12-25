@@ -7,7 +7,7 @@
 # covers: Volocal/Resources/context-calibration.json docs/ai/evidence/C01 scripts/c01-calibration-verify.py scripts/c01-calibration.py scripts/checks.py
 set -uo pipefail
 cd "$(cd "$(dirname "$0")/.." && pwd)"
-python3 -I scripts/c01-calibration-verify.py
+python3 -I scripts/c01-calibration-verify.py || exit 1
 # The check bites: a hand-edited copy of the file must fail it.
 T="$(mktemp)"; trap 'rm -f "$T"' EXIT
 python3 -I - "$T" <<'PY'
