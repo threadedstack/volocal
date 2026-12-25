@@ -179,6 +179,9 @@ BOTH = "What do I call my beagle and when is Dana getting married?"
 def smallwait(one_path, big_path):
     """The wait that fits one exchange but not both: the middle between their measured block sizes, at the measured read speed."""
     one, big = load(one_path), load(big_path)
+    if big["tokens"] <= one["tokens"]:
+        print(f"no wait fits between one exchange ({one['tokens']} tokens) and both ({big['tokens']} tokens): the two blocks are the same size", file=sys.stderr)
+        sys.exit(1)
     print(round((one["tokens"] + big["tokens"]) / 2 / big["readSpeed"], 3))
 
 def timebound(ev, name="05"):
