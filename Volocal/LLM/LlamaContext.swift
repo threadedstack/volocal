@@ -235,12 +235,12 @@ struct LlamaLoadOptions: Sendable {
     var reserveBytes: UInt64 = 0
     /// The catalog's measured load growth for this model (anchors the memory estimate), if it has one.
     var anchorMB: Double?
-    #if DEBUG
-    /// Test hook: skip `ContextInitParams.normalized()` so an illegal KV/FA combination reaches llama.cpp.
-    var skipNormalize = false
     /// What C01 proved for the model (4.4): which mechanism gives a background build its cells, and how the build moves to sequence 0.
     var buildMechanism: BuildMechanism?
     var swapWay: SwapWay = .seqCopy
+    #if DEBUG
+    /// Test hook: skip `ContextInitParams.normalized()` so an illegal KV/FA combination reaches llama.cpp.
+    var skipNormalize = false
     #endif
 
     var contextSize: UInt32 {
