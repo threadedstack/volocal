@@ -793,9 +793,13 @@ enum HarnessCommandsContext {
         try requireIsolatedMic(pipeline)
         let llm = pipeline.llmManager.local
         guard llm.isModelLoaded, let ctx = llm.context, let loaded = llm.loadReport else { throw HarnessError("ctx_matrix turns: model not loaded") }
-        guard let audios = args["audios"] as? [String], audios.count >= 2 else {
-            throw HarnessError("ctx_matrix turns: audios needs at least two recordings (the first reads the window, the rest reuse it)")
+        guard let all = args["audios"] as? [String], all.count >= 3 else {
+            throw HarnessError("ctx_matrix turns: audios needs at least three recordings (a warm-up, the turn that reads the window, the turns that reuse it)")
         }
+        // The first recording is a warm-up turn at an empty history: the speech model loads on first use, and loading it beside a full
+        // window and its checkpoints draws a memory warning that drops them. A phone in use has spoken before; the measured turns are the rest.
+        let warmup = all[0]
+        let audios = Array(all.dropFirst())
         let n = loaded.nCtx
         var o: [String: Any] = ["nCtx": n, "model": pipeline.llmManager.loadedModelID ?? "", "arch": llm.ggufMeta?.arch ?? "", "build": HarnessCommandsSampling.buildConfig,
                                  "recurrent": ctx.isRecurrent]
@@ -832,6 +836,10 @@ enum HarnessCommandsContext {
         var msgs: [(ConversationMessage.Role, String)] = []
         var total = 0
         for k in 0..<i { let (u, a) = exchangeTexts(k); msgs.append((.user, u)); msgs.append((.assistant, a)); total += tokens(u) + tokens(a) }
+        pipeline.resetChat()
+        let warm = try await spokenTurn(pipeline, warmup)
+        o["warmup"] = ["firstAudioMs": warm["firstAudioMs"] ?? 0, "heard": warm["heard"] ?? ""]
+        let warnings0 = llm.memoryWarnings
         pipeline.debugSeedHistory(msgs)
         o["seededExchanges"] = i
         o["seededTokens"] = total
@@ -850,6 +858,7 @@ enum HarnessCommandsContext {
         rows["turnReuseSummary"] = ["firstTokenMs": ProbeStats.summary(reuse.compactMap { $0["firstTokenMs"] as? Double }),
                                     "firstAudioMs": ProbeStats.summary(reuse.compactMap { $0["firstAudioMs"] as? Double })]
         o["turns"] = rows
+        o["memoryWarningsDuringTurns"] = llm.memoryWarnings - warnings0
         // The checkpoints the app itself took at this depth: size, copy time when taken, restore time now.
         o["liveCheckpoints"] = await ctx.checkpointCosts()
         o["checkpointMB"] = Double(await ctx.checkpointBytes) / 1_048_576

@@ -51,17 +51,16 @@ restore() {
     [ -n "$MODE0" ] && $D cmd set_setting "{\"key\":\"llm.mode\",\"value\":\"$MODE0\"}" > "$EV/$KEY-restore-mode.json" 2>&1
     $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":$CTX0}" > "$EV/$KEY-restore-ctx.json" 2>&1
   fi
-  # The default model is loaded again, at its automatic size (forced: after the override part or a probe it may be loaded at another
-  # size, or not at all).
-  $D cmd select_model "{\"id\":\"$DEF\",\"force\":true}" 300 > "$EV/$KEY-restore-select.json" 2>&1
-  # Read back what the phone now holds; a wrong state fails the run loudly (another check would otherwise start on it).
-  $D state > "$EV/$KEY-restore-state.json" 2>&1
-  $D cmd get_settings > "$EV/$KEY-restore-settings.json" 2>&1
-  $D cmd timeline_saving '{}' > "$EV/$KEY-restore-saving-read.json" 2>&1
-  if ! python3 -I - "$EV/$KEY-restore-state.json" "$EV/$KEY-restore-settings.json" "$EV/$KEY-restore-saving-read.json" "$DEF" "$SAVED" "$MODE0" "$SAVING0" <<'PY'
+  # The state the phone must be left in is read back first; the default model is selected again (forced) only when it is not
+  # already loaded at its automatic size (after a probe nothing is loaded; after the override part the size is the override).
+  verify() {
+    $D state > "$EV/$KEY-restore-state.json" 2>&1
+    $D cmd get_settings > "$EV/$KEY-restore-settings.json" 2>&1
+    $D cmd timeline_saving '{}' > "$EV/$KEY-restore-saving-read.json" 2>&1
+    python3 -I - "$EV/$KEY-restore-state.json" "$EV/$KEY-restore-settings.json" "$EV/$KEY-restore-saving-read.json" "$DEF" "$SAVED" "$MODE0" "$SAVING0" "$1" <<'PY'
 import json,sys
 ld=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
-st,se,sv=ld(sys.argv[1]),ld(sys.argv[2]),ld(sys.argv[3]); dflt,saved,mode0,saving0=sys.argv[4:8]
+st,se,sv=ld(sys.argv[1]),ld(sys.argv[2]),ld(sys.argv[3]); dflt,saved,mode0,saving0,final=sys.argv[4:9]
 b=st["ui"]["brain"]; bad=[]
 if b.get("loadState")!="ready": bad.append("model not ready: %s" % b.get("loadState"))
 if st["model"].get("activeModelID")!=dflt: bad.append("active model %s, expected %s" % (st["model"].get("activeModelID"), dflt))
@@ -69,10 +68,15 @@ if b.get("nCtx")!=b.get("nCtxAuto"): bad.append("context size %s is not the auto
 if saved=="1":
     if se["llm"]["mode"]!=mode0: bad.append("llm.mode %s, expected %s" % (se["llm"]["mode"], mode0))
     if str(sv["saving"]).lower()!=saving0: bad.append("timeline saving %s, expected %s" % (sv["saving"], saving0))
-if bad: print("FAIL restore: "+"; ".join(bad)); sys.exit(1)
+if bad:
+    print(("FAIL restore: " if final=="1" else "restore needs a select: ")+"; ".join(bad)); sys.exit(1)
 print("restore verified: %s loaded at its automatic size" % dflt)
 PY
-  then rc=1; fi
+  }
+  if ! verify 0; then
+    $D cmd select_model "{\"id\":\"$DEF\",\"force\":true}" 300 > "$EV/$KEY-restore-select.json" 2>&1
+    verify 1 || rc=1
+  fi
   exit $rc
 }
 trap restore EXIT
@@ -112,9 +116,9 @@ $D cmd timeline_saving '{"on":false}' >/dev/null
 # The spoken turns: one that reads the window, then the turns that reuse it (3 on the default model, 2 on the others).
 AUD="[]"
 if has turns || has override; then
-  NTURNS=3          # the full-read turn and 2 turns that reuse it (the override part adds a third)
-  has override && NTURNS=4
-  Q=("What did we talk about most recently? Answer in one short sentence." "Tell me one small thing about the number two, in one short sentence."
+  NTURNS=4          # a warm-up turn, the full-read turn and 2 turns that reuse it (the override part adds a third)
+  has override && NTURNS=5
+  Q=("Say hello in one short sentence." "What did we talk about most recently and answer in one short sentence" "Tell me one small thing about the number two, in one short sentence."
      "And one more small thing about the number three, in one short sentence." "Last one: a small thing about the number four, in one short sentence.")
   AUD="["
   for ((i=0; i<NTURNS; i++)); do
