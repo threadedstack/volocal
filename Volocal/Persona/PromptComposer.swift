@@ -38,7 +38,11 @@ enum PromptComposer {
         /// separator + mood instruction: handed to the provider as `protectedSuffix`.
         var suffix: String
         var instruction: String
-        var full: String { persona + suffix }
+        /// The user's always-rules block (`RulesBlock`), "" when there is none. After the persona, before the instruction.
+        var rules = ""
+        /// Everything in front of the protected suffix: the persona, then the rules.
+        var personaSide: String { rules.isEmpty ? persona : persona + PromptComposer.separator + rules }
+        var full: String { personaSide + suffix }
     }
 
     /// Persona text without any `<!--mood-->`-style markers or stray mood tags that could imitate the instruction.

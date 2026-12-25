@@ -110,13 +110,15 @@ enum HarnessCommandsTimeline {
         // timeline_window: the live conversation with each message's row identity.
         h.register("timeline_window") { _ in
             let messages = pipeline.conversationHistory.map { m -> [String: Any] in
-                ["id": m.id.uuidString, "seq": m.seq.map { $0 as Any } ?? NSNull(), "role": "\(m.role)", "text": m.text, "ts": m.timestamp.timeIntervalSince1970]
+                ["id": m.id.uuidString, "seq": m.seq.map { $0 as Any } ?? NSNull(), "role": "\(m.role)", "text": m.text, "ts": m.timestamp.timeIntervalSince1970,
+                 "recall": m.recall ?? ""]
             }
             return ["messages": messages, "count": messages.count] as [String: Any]
         }
 
         // timeline_turn {text, timeout?: 60, until?: "firstToken"}: one injected turn through the real LLM; returns the
-        // reply and the time from the utterance to the first visible token. until=firstToken returns as soon as the
+        // reply, the time from the utterance to the first visible token, the route that answered, what recall did and
+        // the phone model's last prompt reuse. until=firstToken returns as soon as the
         // reply has started (the barge-in step cuts it from there).
         h.register("timeline_turn") { args in
             guard let text = args["text"] as? String else { throw HarnessError("missing text") }
@@ -136,6 +138,12 @@ enum HarnessCommandsTimeline {
                 if history.count > before, history.last?.role == .assistant, pipeline.state == .listening || pipeline.state == .idle {
                     var out: [String: Any] = ["reply": history.last?.text ?? "", "totalMs": (CACurrentMediaTime() - t0) * 1000, "history": history.count]
                     if let first { out["firstTokenMs"] = (first - t0) * 1000 }
+                    let llm = pipeline.llmManager.local
+                    out["backend"] = pipeline.activeRoute
+                    out["recall"] = pipeline.lastRecall?.json ?? [:]
+                    if let st = llm.lastPrefix {
+                        out["prefix"] = ["mode": st.mode.rawValue, "reused": st.reused, "total": st.tokens, "recurrent": llm.context?.isRecurrent ?? false] as [String: Any]
+                    }
                     return out
                 }
                 try await Task.sleep(for: .milliseconds(first == nil ? 4 : 100))
@@ -145,7 +153,7 @@ enum HarnessCommandsTimeline {
 
         h.registerState("timeline") {
             ["open": rec.isOpen, "nextSeq": rec.nextSeq, "writeErrors": rec.writeErrors, "saving": !rec.debugSavingOff,
-             "turns": rec.stats.turns] as [String: Any]
+             "turns": rec.stats.turns, "autoRecall": pipeline.recallEnabled(), "recall": pipeline.lastRecall?.json ?? [:]] as [String: Any]
         }
     }
 }

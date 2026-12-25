@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# covers: validation/c03-prompt-baseline.json Volocal/LLM/ContextBudget.swift Volocal/LLM/ContextBudgetReader.swift Volocal/LLM/RemoteUsage.swift Volocal/LLM/PromptAssembly.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LLMBackend.swift Volocal/LLM/ChatTemplates.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Settings/BrainSettingsModel.swift Volocal/Settings/BrainSettingsView.swift Volocal/Debug/HarnessCommandsBudget.swift
+# covers: validation/c03-prompt-baseline.json Volocal/LLM/ContextBudget.swift Volocal/LLM/ContextBudgetReader.swift Volocal/LLM/RemoteUsage.swift Volocal/LLM/PromptAssembly.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LLMBackend.swift Volocal/LLM/ChatTemplates.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Settings/BrainSettingsModel.swift Volocal/Settings/BrainSettingsView.swift Volocal/Debug/HarnessCommandsBudget.swift Volocal/Debug/HarnessCommandsRules.swift Volocal/Persona
 # serial-audio
 # C03 part 1 on-device check. The prompts the model reads are unchanged: a seeded conversation that fills the window AND makes the fitter
 # drop turns (a user override of 1024 tokens with a long reply setting; the camera is off, so the turn is one pass with no tool and no sampled reply in any compared prompt), and a tool-bearing prompt; each rendered prompt's sha256 and
@@ -75,14 +75,39 @@ c 00-erase timeline_erase '{}'
 c 00-tok0 llm_config '{}'
 ORIGTOK=$(python3 -I -c "import json; d=json.load(open('$EV/00-tok0.json')); print(d.get('result',d)['maxTokens'])" 2>/dev/null)
 [ -n "$ORIGTOK" ] || { echo "FAIL could not read the reply setting before changing it"; exit 1; }
-CAMMODE=""; CAMCHANGED=0; TOKCHANGED=1
+# The user's own custom rules would add to every prompt compared with main's: they are set aside for the run (the rule store is emptied)
+# and put back, in order and as they were switched, on every exit. Baseline mode drives main's build, which has no rules.
+RULESCHANGED=0; PREFILLCHANGED=0
+CAMMODE=""; CAMCHANGED=0; TOKCHANGED=1; PREFILL=""
 # On every exit path (a failed step, a signal, the end) the settings this run changed go back to what they were.
 restore() {
   [ "$CAMCHANGED" = 1 ] && [ -n "$CAMMODE" ] && d cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}" > "$EV/exit-camera.json" 2>&1
+  if [ "$RULESCHANGED" = 1 ]; then
+    d cmd rules_state '{"op":"clear"}' > "$EV/exit-rules-clear.json" 2>&1
+    python3 -I - "$EV/00-rules0.json" <<'PY' | while IFS= read -r line; do d cmd rules_state "$line" >> "$EV/exit-rules.json" 2>&1; done
+import json,sys
+d=json.load(open(sys.argv[1])); r=d.get("result",d)
+for x in r["rules"]: print(json.dumps({"op":"add","id":x["id"],"text":x["text"],"enabled":x["enabled"]}))
+PY
+  fi
+  [ "$PREFILLCHANGED" = 1 ] && [ -n "$PREFILL" ] && d cmd set_setting "{\"key\":\"debug.moodPrefill\",\"value\":$PREFILL}" > "$EV/exit-prefill.json" 2>&1
   [ "$TOKCHANGED" = 1 ] && d cmd llm_config "{\"maxTokens\":$ORIGTOK}" > "$EV/exit-tokens.json" 2>&1
   return 0
 }
 trap restore EXIT
+if [ $MODE = check ]; then
+  c 00-rules0 rules_state '{}'
+  python3 -I -c "import json; d=json.load(open('$EV/00-rules0.json')); assert d.get('result',d)['count']>=0" 2>/dev/null || { echo "FAIL could not read the custom rules before setting them aside"; exit 1; }
+  RULESCHANGED=1
+  c 00-rules-off rules_state '{"op":"clear"}'
+fi
+# The compared prompts are the plain ones, with no `[mood:` prefill opened in the assistant turn (main's baseline was taken that way):
+# the setting is read, switched off for the run and put back on every exit, so the comparison never depends on what an earlier check left.
+c 00-st state '{}'
+PREFILL=$(python3 -I -c "import json; d=json.load(open('$EV/00-st.json')); print(str(d.get('result',d)['settings']['debug']['moodPrefill']).lower())" 2>/dev/null)
+[ -n "$PREFILL" ] || { echo "FAIL could not read debug.moodPrefill before changing it"; exit 1; }
+PREFILLCHANGED=1
+c 00-prefill-off set_setting '{"key":"debug.moodPrefill","value":false}'
 c 00-llm llm_config '{"maxTokens":48}'
 c 00-open open_settings '{"tab":"brain"}'
 ARITH='r["H"]==max(0,r["n"]-r["sys"]-r["rul"]-r["tools"]-r["mem"]-r["rec"]-r["R"]-r["T"]) and r["free"]==r["H"]-r["h"]'
@@ -153,7 +178,8 @@ c 03-budget budget_state '{"rows":12}'
 ck "$EV/03-budget.json" 'r["path"]=="local" and r["measured"] and r["windowSource"]=="local" and r["n"]==r["localN"]' "the window is the loaded context"
 ck "$EV/03-budget.json" "$ARITH" "H equals n - sys - rul - tools - mem - rec - R - T, free equals H - h"
 ck "$EV/03-budget.json" 'r["R"]==r["reserve"]["maxTokens"]+(r["reserve"]["thinkBudget"] if r["reserve"]["thinking"]=="on" else 0)' "R is the user's reply setting (and thinking allowance when on)"
-ck "$EV/03-budget.json" 'r["sys"]>0 and r["T"]>0 and r["h"]>0 and r["rul"]==0 and r["mem"]==0 and r["rec"]==0' "sys, T and the history are measured; rules, memory and recall are zero until they exist"
+ck "$EV/03-budget.json" 'r["sys"]>0 and r["T"]>0 and r["h"]>0 and r["mem"]==0 and r["rec"]==0' "sys, T and the history are measured; memory and recall are zero until they exist"
+ck "$EV/03-budget.json" 'r["rul"]==0' "rul is 0 with the rules off"
 # Plan 4.1 (line "Each message's token count is cached (`meta.tokens`...)") and C03 part 1 ("each message's token count is recorded in
 # `meta.tokens`"): the message rows, user and assistant, carry it; a `reset` marker has no text and no count.
 ck "$EV/03-budget.json" 'len([x for x in r["rows"] if x["role"]!="reset"])>=6 and all(x["tokens"] is not None and x["tokens"]>0 and x["tokenizer"]==r["tokenizer"] for x in r["rows"] if x["role"]!="reset")' "every saved message row (user and assistant, a cut reply included) carries meta.tokens counted by the loaded tokenizer"
@@ -166,6 +192,22 @@ sys.exit(0 if r["ui"]["brain"]["budgetLine"].startswith("Budget: n ") else 1)
 PY
 done
 ck "$EV/03-state.json" 'all(t in r["ui"]["brain"]["budgetLine"] for t in ("sys ","rules ","tools ","mem ","rec ","R ","T ","H ","h ","free "))' "the Brain tab's budget line shows every term and h of H"
+
+# 3b. With one rule on, rul is what that rule adds to the system block, measured with the loaded tokenizer (the composed prompt's tokens
+# with the rule less without it).
+c 03b-t0 compose_prompt '{}'
+c 03b-add rules_state '{"op":"add","text":"Keep every reply under twenty words."}'
+c 03b-t1 compose_prompt '{}'
+c 03b-budget budget_state '{}'
+python3 -I - "$EV" <<'PY' || fail=1
+import json,sys
+ev=sys.argv[1]
+def r(n): d=json.load(open(f"{ev}/{n}.json")); return d.get("result",d)
+t0,t1,b=r("03b-t0")["tokens"],r("03b-t1")["tokens"],r("03b-budget")
+ok=b["rul"]>0 and b["rul"]==t1-t0 and b["rulesUsed"]==1
+print(("PASS " if ok else "FAIL ")+f"with one rule on, rul {b['rul']} equals the measured tokens it adds ({t1} - {t0})"); sys.exit(0 if ok else 1)
+PY
+c 03b-off rules_state '{"op":"clear"}'
 
 # 4. The remote window: the user's value, then the local n (no server is asked: the address is closed).
 c 04-url set_setting '{"key":"llm.remote.baseURL","value":"http://127.0.0.1:9/v1"}'

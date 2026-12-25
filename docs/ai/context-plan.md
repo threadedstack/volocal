@@ -575,7 +575,8 @@ proves recall and the mood tag at the loaded size.
   *auto*: until C01 merges, the median first-word delay of the model's own normal turns (turns that carried no recall block and no
   topic rule, so the wait does not feed on itself; per endpoint on the remote path), and only the free cells bound a block until one
   exists; C01 adds the model's baseline first-word delay from its calibration file (gaps row T03.2); Q01 later replaces it by the value it
-  derives (4.14). The user's value wins. The setting is read by recall (4.10), the memory tool (4.11) and the topic rules
+  derives (4.14); T03's iPhone runs give Q01 this input: the automatic wait gave 0.372 to 0.478 s and a bound of 94 to 107 tokens,
+  against about 96 tokens for a block holding one ordinary saved exchange (`docs/ai/evidence/T03/02-exact-on.json`). The user's value wins. The setting is read by recall (4.10), the memory tool (4.11) and the topic rules
   (4.13).
 - **Rules** (item 13): the list of rules, 4.13.
 - **Summarise history every:** 2 weeks / 1 month (default 2 weeks).
@@ -875,13 +876,25 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   calibration entry exists). If the top hit alone exceeds the bound it is skipped and the next is tried; if none fits there is
   no block. The topic rules of 4.13 share these
   ceilings and come first. The wording below was chosen in T03 by measurement (about thirty answers per question on the
-  phone's model file; the evidence is recorded in `docs/ai/evidence/T03/`) and lives in `RecallBlock` only:
+  phone's model file; the evidence is recorded in `docs/ai/evidence/T03/`) and lives in `RecallBlock` only. It was measured again on
+  the remote form (the request as the app sends it, tools on offer and no `[mood:` prefill) against the local form (the same prompt with the
+  prefill), ten candidates, 30 answers per question and path over the three questions, at the app's sampling, on the Mac server (the same GGUF).
+  Without the last line below, the block held the fact in 0.656 of the remote answers (14/30, 20/30, 25/30) and 0.856 of the local ones (22/30,
+  25/30, 30/30). The six candidates that change only the header, the labels or the order of the two lines are within the noise of 90 answers (best
+  0.678 remote, 0.856 local); the block after the question (0.556, 0.678) and as its own message (0.411, 0.811) are worse; the explicit line
+  "Answer the question below from these facts when it is about them." after the block is clearly better and is the form shipped: 0.844 remote
+  (23/30, 27/30, 26/30) and 0.967 local (28/30, 29/30, 30/30). The line is part of the block (its tokens are counted with it in `rec`, the ceiling
+  and the saved block) but it is the first thing given up: the hits are fitted against the ceiling and the free cells as the block was without it, and the line
+  is added only if the block with it still fits both, because a fact without the line is used (0.656 remote, 0.856 local) and no block is not (0);
+  a hit is never dropped to make room for it. `scripts/fixtures/recall-wording.py` is re-run whenever `RecallBlock` changes
+  (`docs/ai/evidence/T03/wording-results.json`, `remote-phrasing.json`):
 
   ```
   [Facts you remember about the user from earlier conversations, use them if they help]
   2026-12-02, the user said: My sister Dana's wedding is on June 14.
   2026-12-02, you replied: I'll remember that.
   [End of memory]
+  Answer the question below from these facts when it is about them.
   ```
 
 - **Why on the user message and not in the system block:** the system block must not change between compaction
@@ -953,6 +966,7 @@ correction in section 7.
   size and whether it fits. Editing an always-rule changes
   the system prompt, so it costs one prefix rebuild like a persona edit (the step-form prompt of 4.4 on a model with notes).
   Its measured size is `rul` in 4.1.
+  When the rules do not all fit the window next to the persona as it would be cut without rules, the mood instruction, the tools and the reply setting, they are included in list order, each whole, while they fit (the same arithmetic as `H`); the first that does not fit and every rule after it are left out of that prompt, never cut, and the mood instruction is never cut because of rules. The list and the editor show which rules are not in use, and `rul` counts only those in the prompt. The remote path selects the same way against the remote window.
 - **Topic.** The user names a topic phrase. The rule is injected beside the newest user message for the turn when that
   message passes the same union gate as recall (4.10) against the topic phrase. The topic phrase is indexed as a row of its
   own kind in the search table (full text and vector, written when the rule is saved) and is never returned by recall or the
@@ -1098,7 +1112,7 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
 - **On-device validation:** `validation/t03.sh` (serial-audio, local; estimated 6 minutes) and `validation/t03-remote.sh`
   (estimated 4 minutes), both: a name, a number and a
   preference planted, then Reset chat (they are now outside the window); asked in other words: the reply contains
-  each; an exact name asked alone, a real name from the committed set that the term-kind rule catches, is recalled; with recall off it does not; `embed_dump` writes the phone's embeddings of the calibration rows and queries; the cut in
+  each (on both paths, asserted; the request the Mac server receives carries the block exactly as `RecallBlock` rendered it); an exact name asked alone, a real name from the committed set that the term-kind rule catches, is recalled; with recall off it does not; `embed_dump` writes the phone's embeddings of the calibration rows and queries; the cut in
   `docs/ai/evidence/T03/calibration.json` was fitted on those phone vectors (`"vectors": "phone"`), and `t03.sh` computes the set's
   decisions on the phone at the shipped cut, compares them with the committed values and records the phone-against-Mac drift;
   acceptance is that the app's code path reproduces the script's decisions, with zero unrelated queries accepted at every
@@ -1405,7 +1419,7 @@ for the summaries. R01b and R01c are parts of R01, not deferrals: R01 stays open
   off-topic one and when switched off; topic phrases never come back from recall or the tool; a topic rule still fires after Erase memory (the index is rebuilt) and after an embedder change; a topic rule is injected once per window and again after its message left it; topic rules and the recall block
   share the two ceilings, rules first, whole only; the carrier survives merge and restore. R01c: the rule text is in the note
   job prompt and in the day and period job prompts, and not in the prompt of a normal turn.
-- **On-device validation:** `validation/r01.sh` (local; estimated 5 minutes) and `validation/r01-remote.sh` (estimated 4):
+- **On-device validation:** `validation/r01a.sh` (local; estimated 5 minutes) and `validation/r01a-remote.sh` (estimated 4):
   an always-rule (a distinctive instruction) is followed on every turn, is absent when off, and the mood tag is present on
   every reply; the privacy policy states that rule text is sent to a configured remote server. After T03:
   `validation/r01-topic.sh` (estimated 5) and `validation/r01-topic-remote.sh` (estimated 4): a topic rule is followed on the
@@ -1458,7 +1472,7 @@ Runs after T05 and every item before it, because the defaults depend on the fini
 | Agreed: privacy policy rewritten | 4.12 | T01, T02, T03 | the policy states local storage, backup, erase, the embedding download and snippets sent to a remote server | policy test, `t03-remote.sh` |
 | 11 Time bound on what is read before the reply | 4.10, 4.11, 4.7 | T03, T04 | recall block and tool result within `min(free cells, v × wait)`, whole hits, highest ranked first | `t03.sh`, `t04.sh` and the remote ones |
 | 12 Quality and speed with a nearly full window; defaults from evidence | 4.14 | Q01 | derived defaults recorded; the user's override wins | `q01-short.sh`, `q01-full.sh`, `q01-compact.sh` |
-| 13 Custom rules injected at the right times | 4.13 | R01a, R01b, R01c | followed on the turn it applies to, absent when off or off-topic, present in the note job prompt; local and remote | `r01.sh`, `r01-topic.sh`, `r01-memory.sh` and the remote ones |
+| 13 Custom rules injected at the right times | 4.13 | R01a, R01b, R01c | followed on the turn it applies to, absent when off or off-topic, present in the note job prompt; local and remote | `r01a.sh`, `r01-topic.sh`, `r01-memory.sh` and the remote ones |
 | Lookup after compaction | 4.2, 4.9 to 4.11 | C04, T05 | the three-way lookup after a step, a day summary and a period summary, local and remote; the prompt holds the fact once | `c04-lookup.sh`, `c04-lookup-remote.sh`, `t05-lookup.sh`, `t05-lookup-remote.sh` |
 
 ## 6. Risks

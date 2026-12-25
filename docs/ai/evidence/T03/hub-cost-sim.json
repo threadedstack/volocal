@@ -1,0 +1,37 @@
+{
+ "what": "harness hub_cost: Swift code as written (the running vector sum updated in the row's transaction), Debug build in the iOS Simulator on the Mac; ms per write, per delete, per recall scan with the hub and the gap decision (includes reading every stored vector from SQLite), and a rebuild of the sum from the vectors",
+ "perRows": {
+  "92": {
+   "count": 92,
+   "deleteMs": 0.27275999658741057,
+   "queryMs": 0.7041416596621275,
+   "rebuildSumsMs": 3.7009583320468664,
+   "rows": 92,
+   "writeMs": 0.15059000230394304
+  },
+  "400": {
+   "count": 400,
+   "deleteMs": 0.14341833302751184,
+   "queryMs": 1.369708334095776,
+   "rebuildSumsMs": 15.16333332983777,
+   "rows": 400,
+   "writeMs": 0.1794566644821316
+  },
+  "4000": {
+   "count": 4000,
+   "deleteMs": 0.27812750078737736,
+   "queryMs": 8.516991685610265,
+   "rebuildSumsMs": 145.22470836527646,
+   "rows": 4000,
+   "writeMs": 0.14546916587278247
+  },
+  "40000": {
+   "count": 40000,
+   "deleteMs": 0.13322083046659827,
+   "queryMs": 79.7128333360888,
+   "rebuildSumsMs": 1491.4519166923128,
+   "rows": 40000,
+   "writeMs": 0.17108833184465766
+  }
+ }
+}

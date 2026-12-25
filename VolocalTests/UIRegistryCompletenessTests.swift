@@ -97,6 +97,12 @@ final class UIRegistryCompletenessTests: XCTestCase {
         let voiceOff = AnyView(VoiceSettingsView(voices: noVoices))
         // S06: the Face tab (accent presets + hex, gallery link, idle toggles, sleep choices, overlays).
         let faceTab = AnyView(FaceSettingsView())
+        // R01a: the Rules list (rows of a temp store) and both editors (new: Save; saved: Save and Delete).
+        let ruleStore = RuleStore(fileURL: FileManager.default.temporaryDirectory.appendingPathComponent("ui-rules-\(UUID().uuidString)/rules.json"))
+        let rule = try! ruleStore.add(text: "UI test rule")
+        let ruleList = AnyView(RuleListView(store: ruleStore))
+        let ruleNew = AnyView(NavigationStack { RuleEditorView(ruleID: nil, store: ruleStore) })
+        let ruleSaved = AnyView(NavigationStack { RuleEditorView(ruleID: rule.id, store: ruleStore) })
         // V03: the Camera tab, continuous with the permission not asked yet (interval, Allow) and denied (Open iOS Settings).
         let cameraTab = AnyView(cameraSettings(permission: .notDetermined, mode: .continuous))
         let cameraDenied = AnyView(cameraSettings(permission: .denied, mode: .onRequest, download: true))
@@ -130,6 +136,9 @@ final class UIRegistryCompletenessTests: XCTestCase {
                 (["Volocal/Settings/BrainSettingsView.swift", "Volocal/Settings/ModelListView.swift"], brainModels),
                 (["Volocal/Settings/HFSearchView.swift"], AnyView(HFSearchView(model: hfResults))),
                 (["Volocal/Settings/HFSearchView.swift"], AnyView(HFSearchView(model: hfFiles))),
+                (["Volocal/Settings/RuleListView.swift"], ruleList),
+                (["Volocal/Settings/RuleEditorView.swift"], ruleNew),
+                (["Volocal/Settings/RuleEditorView.swift"], ruleSaved),
                 (["Volocal/Settings/PersonaListView.swift"], list),
                 (["Volocal/Settings/PersonaEditorView.swift"], editBuiltIn),
                 (["Volocal/Settings/PersonaEditorView.swift"], editUser),

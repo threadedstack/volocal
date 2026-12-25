@@ -101,6 +101,12 @@ final class TimelineRecorder: ObservableObject {
         record(.assistant, text: text, raw: raw == text ? nil : raw, meta: meta, ts: ts)
     }
 
+    /// Saves the lines recalled for a user utterance on its row, so a restored window renders the same prompt.
+    func attachRecall(_ block: String, to row: TimelineTurn) {
+        guard isOpen else { return }
+        ops.yield { try await $0.setRecall(seq: row.seq, block: block) }
+    }
+
     /// Writes the token count of a saved row into its `meta` (after the row itself: the queue is in order).
     func recordTokens(seq: Int64, tokens: Int, tokenizer: String) {
         guard isOpen else { return }
