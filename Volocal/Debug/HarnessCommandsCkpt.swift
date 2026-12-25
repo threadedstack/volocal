@@ -68,6 +68,7 @@ enum HarnessCommandsCkpt {
             guard let a = args["audio"] as? String else { throw HarnessError("ckpt_turn needs audio") }
             var r = try await HarnessCommandsContext.spokenTurn(pipeline, a, limitS: (args["limitS"] as? Double) ?? 120)
             r["state"] = await state(llm)
+            r["warningHistory"] = llm.warningHistory
             return r
         }
     }

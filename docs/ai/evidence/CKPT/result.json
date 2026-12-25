@@ -1,26 +1,26 @@
 {
- "elapsedS": 76,
- "heldMB": 300.4,
- "freedMB": 641.8,
+ "elapsedS": 88,
+ "heldMB": 302.4,
+ "freedMB": 647.7,
  "driftMB": 0,
  "shedA": [],
  "shedB": [
   "projector"
  ],
- "excessB": 263.3,
+ "excessB": 264.1,
  "turnA": {
   "mode": "checkpoint",
-  "reused": 615,
-  "promptTokens": 680,
-  "prefillMs": 327.3
+  "reused": 617,
+  "promptTokens": 693,
+  "prefillMs": 334.9
  },
  "turnB": {
-  "mode": "checkpoint",
-  "reused": 656,
-  "promptTokens": 720,
-  "prefillMs": 324.7
+  "mode": "full",
+  "reused": 0,
+  "promptTokens": 741,
+  "prefillMs": 2388.9
  },
  "failures": [
-  "(b) the app's excess 263.3 MB is not the 300.4 MB held less the 31.8 MB the settled state sat inside the plan"
+  "(b) the next turn was not in checkpoint mode: {'mode': 'full', 'reused': 0, 'promptTokens': 741}"
  ]
 }
