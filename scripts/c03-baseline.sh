@@ -94,7 +94,7 @@ run_turns() {
   c t-reset reset_chat '{}'
   for i in 0 1 2; do c "t-n$i" timeline_turn "{\"text\":\"Say one short sentence about the number $i.\"}" 90; done
   for i in 0 1 2; do c "t-a$i" tts_capture "{\"llm\":\"Say one short sentence about the number $i.\",\"serial\":true}" 150; done
-  seed t-seed 40
+  seed t-seed 30   # under the pinned build's 80-entry cap, so timeline_turn there still sees the history grow
   c t-b timeline_turn '{"text":"Say one short sentence about the number 9."}' 90
   c t-ba tts_capture '{"llm":"Say one short sentence about the number 10.","serial":true}' 150
   c t-off llm_prefix_reuse '{"enabled":false}'
