@@ -1,12 +1,12 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 528053783.06508303,
-  "id" : "c17982208663526",
-  "launch" : "20261225-104542-71a9",
+  "endMs" : 529946525.46237499,
+  "id" : "c179822276012303",
+  "launch" : "20261225-111725-282d",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 1165.6952500343323,
+    "firstTokenMs" : 1039.1666666837409,
     "history" : 12,
     "prefix" : {
       "mode" : "checkpoint",
@@ -16,25 +16,28 @@
     },
     "recall" : {
       "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-05, the user said: My sister Dana's wedding is on June 14.\n2026-12-05, you replied: I'll remember that.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
-      "ceiling" : 15418,
+      "ceiling" : 15840,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
       "freeCells" : 35627,
-      "gap" : 4.1438287305908741,
+      "gap" : 4.1438277190880006,
       "gapRows" : [
-        1
+        14
       ],
       "passed" : 1,
       "query" : "When is Dana getting married?",
-      "readSpeed" : 256.97821895144699,
+      "readSpeed" : 264.00061783829307,
       "rows" : [
-        1,
-        2
+        14,
+        15
       ],
       "rowsSearched" : 94,
-      "searchMs" : 37.92716667521745,
-      "seq" : 107,
-      "spread" : 0.13139856188483476,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 35.696041770279408,
+      "seq" : 120,
+      "spread" : 0.1313985651911338,
       "termRows" : [
 
       ],
@@ -42,12 +45,15 @@
       "top" : [
 
       ],
-      "totalMs" : 52.180625032633543,
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 49.240708351135254,
       "used" : 2,
       "waitSeconds" : 60
     },
     "reply" : "Dana is getting married on June 14, and I'll remember that for you.",
-    "totalMs" : 7048.114416655153
+    "totalMs" : 6271.8754167435691
   },
-  "startMs" : 528046734.44479102
+  "startMs" : 529940252.86037499
 }
