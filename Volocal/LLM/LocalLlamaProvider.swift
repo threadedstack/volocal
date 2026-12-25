@@ -871,18 +871,24 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private(set) var settledLog: [[String: Any]] = []
 
     /// After a completed turn: what the process holds beyond the plan and its checkpoints, for the current state (`SettledExtra`). Read once the
-    /// footprint has settled (`MemoryBudget.settledFootprint`: the buffers of the turn and of the speech are let go within seconds of its end, so
+    /// footprint has settled (`MemoryBudget.settledFootprintIfStable`: the buffers of the turn and of the speech are let go within seconds of its end, so
     /// the footprint at the turn's end is a peak, not the state the app settles to); dropped when another turn started or the model changed meanwhile.
     private func recordSettledExtraAfterSettle(_ ctx: LlamaContext, turn: UInt64) {
         // The context is held weakly: this task outlives the turn by the settle wait, and a swap or unload in that time must free the old context
         // before the new one is created, not when the wait ends.
         Task { @MainActor [weak self, weak ctx] in
-            let settled = await MemoryBudget.settledFootprint()
-            guard let self, let ctx, !self.isGenerating, self.turnSeq == turn, self.llamaContext === ctx, self.plannedFootprintBytes > 0, let key = self.settledExtraKey else { return }
+            let settled = await MemoryBudget.settledFootprintIfStable()   // nil: it never settled, so there is no settled state to record
+            guard let settled, let self, let ctx, !self.isGenerating, self.turnSeq == turn, self.llamaContext === ctx, self.plannedFootprintBytes > 0, let key = self.settledExtraKey else { return }
             let ck = UInt64(await ctx.checkpointBytes)
-            let p = self.pendingReturnBytes()
-            self.settle(SettledExtra.observed(footprint: settled > p ? settled - p : 0, plannedFootprint: self.plannedFootprintBytes, checkpoints: ck), key: key)
+            self.applySettledReading(settled, checkpoints: ck, key: key)
         }
+    }
+
+    /// What the settle task does with its reading: nothing when it never stabilised; otherwise the extra it shows is kept for `key`.
+    func applySettledReading(_ settled: UInt64?, checkpoints: UInt64, key: String) {
+        guard let settled else { return }
+        let p = pendingReturnBytes()
+        settle(SettledExtra.observed(footprint: settled > p ? settled - p : 0, plannedFootprint: plannedFootprintBytes, checkpoints: checkpoints), key: key)
     }
 
     /// Keeps the largest settled extra of the load for `key` and stores it.

@@ -197,4 +197,27 @@ final class WarningAccountingTests: XCTestCase {
         XCTAssertEqual(SettledExtra.merged(previous: nil, observed: 5), 5)
         XCTAssertEqual(SettledExtra.merged(previous: 5, observed: 3), 5)
     }
+
+    func testAnUnsettledReadingIsNotRecordedAndASettledLargerOneReplacesASmallerOne() async {
+        let llm = LocalLlamaProvider()
+        llm.settledDefaults = UserDefaults(suiteName: "ckpt.settled.\(UUID().uuidString)")!
+        let key = SettledExtra.key(model: "m.gguf#1", nCtx: 4096, projectorLoaded: true)
+        llm.applySettledReading(1200 * mb, checkpoints: 0, key: key)
+        let small = llm.debugSettledExtra(key: key)
+        XCTAssertNotNil(small)
+        llm.applySettledReading(nil, checkpoints: 0, key: key)          // never settled: nothing recorded
+        XCTAssertEqual(llm.debugSettledExtra(key: key), small)
+        llm.applySettledReading(1300 * mb, checkpoints: 0, key: key)    // settled and larger: replaces
+        XCTAssertEqual(llm.debugSettledExtra(key: key)!, small! + Int64(100 * mb))
+        // the reading itself: a footprint that keeps moving is not stable, one that holds is
+        let saved = MemoryBudget.footprintProvider
+        defer { MemoryBudget.footprintProvider = saved }
+        var n: UInt64 = 0
+        MemoryBudget.footprintProvider = { n += 10 * 1_048_576; return n }
+        let moving = await MemoryBudget.settledFootprintIfStable(intervalMs: 1, maxMs: 20)
+        XCTAssertNil(moving)
+        MemoryBudget.footprintProvider = { 1000 * 1_048_576 }
+        let held = await MemoryBudget.settledFootprintIfStable(intervalMs: 1, maxMs: 20)
+        XCTAssertEqual(held, 1000 * 1_048_576)
+    }
 }
