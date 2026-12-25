@@ -37,6 +37,7 @@ final class LocalNoteWriter: NoteWriter {
             if stop.requested { return .stopped }
             let step: NoteStep
             do { step = try await ctx.jobWriteStep(prompt: text, addSpecial: addSpecial, maxTokens: request.maxTokens, sampling: params) }
+            catch JobError.noLane { return .unavailable("no proven second place for this model (C01)") }
             catch { return .failed(error.localizedDescription) }
             if step.stopped { return .stopped }
             if step.noRoom { return .unavailable("no cells for the note job") }
