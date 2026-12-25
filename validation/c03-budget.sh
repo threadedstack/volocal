@@ -72,6 +72,17 @@ c 00-ready wait_ready '{"timeout":240}' 260
 c 00-isolate mic_isolate '{"on":true}'
 c 00-mode set_llm_mode '{"mode":"localOnly"}'
 c 00-erase timeline_erase '{}'
+c 00-tok0 llm_config '{}'
+ORIGTOK=$(python3 -I -c "import json; d=json.load(open('$EV/00-tok0.json')); print(d.get('result',d)['maxTokens'])" 2>/dev/null)
+[ -n "$ORIGTOK" ] || { echo "FAIL could not read the reply setting before changing it"; exit 1; }
+CAMMODE=""; CAMCHANGED=0; TOKCHANGED=1
+# On every exit path (a failed step, a signal, the end) the settings this run changed go back to what they were.
+restore() {
+  [ "$CAMCHANGED" = 1 ] && [ -n "$CAMMODE" ] && d cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}" > "$EV/exit-camera.json" 2>&1
+  [ "$TOKCHANGED" = 1 ] && d cmd llm_config "{\"maxTokens\":$ORIGTOK}" > "$EV/exit-tokens.json" 2>&1
+  return 0
+}
+trap restore EXIT
 c 00-llm llm_config '{"maxTokens":48}'
 c 00-open open_settings '{"tab":"brain"}'
 ARITH='r["H"]==max(0,r["n"]-r["sys"]-r["rul"]-r["tools"]-r["mem"]-r["rec"]-r["R"]-r["T"]) and r["free"]==r["H"]-r["h"]'
@@ -86,6 +97,8 @@ c 01-llm llm_config '{"maxTokens":640}'
 # tool-bearing pass is compared separately below with `tool_pass`, which renders from the user message alone.
 c 01-cam0 state '{}'
 CAMMODE=$(python3 -I -c "import json; d=json.load(open('$EV/01-cam0.json')); print(d.get('result',d)['settings']['camera']['mode'])")
+[ -n "$CAMMODE" ] || { echo "FAIL could not read camera.mode before changing it"; exit 1; }
+CAMCHANGED=1
 c 01-camoff set_setting '{"key":"camera.mode","value":"off"}'
 c ov-seed seed_history "$SEED"
 c ov-turn timeline_turn '{"text":"What was the very first question I asked?","until":"firstToken"}' 90
@@ -108,7 +121,7 @@ print(("PASS " if ok else "FAIL ")+f"the fitter dropped turns the window had kep
 sys.exit(0 if ok else 1)
 PY
 c ov-stop reset_chat '{}'
-c 01-camback set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}"
+c 01-camback set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}"; CAMCHANGED=0
 c tool-pass tool_pass '{"text":"What do you see right now?","tools":["look"],"maxTokens":1,"greedy":true}' 90
 HASHFILE="$EV/prompts-$MODE.json"; [ $MODE = baseline ] && HASHFILE="$BASE"
 hashes "$HASHFILE" || { echo "FAIL could not read the prompts"; exit 1; }
