@@ -1,37 +1,37 @@
 {
   "cmd" : "embed_backlog",
-  "endMs" : 405774245.663791,
-  "id" : "c17980985922318",
-  "launch" : "20261224-004413-2245",
+  "endMs" : 481460606.06420797,
+  "id" : "c179817427927947",
+  "launch" : "20261224-214446-e103",
   "ok" : true,
   "result" : {
-    "backlog" : 23196,
+    "backlog" : 23273,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 38.208961486816406,
+      "lastEmbedMs" : 24.183988571166992,
       "loaded" : true,
-      "loadMs" : 54.947972297668457,
+      "loadMs" : 48.568010330200195,
       "maxTokens" : 512,
-      "meanEmbedMs" : 18.810800352264273,
-      "residentMB" : 3.2000000000000002,
-      "texts" : 8245,
+      "meanEmbedMs" : 21.60268739615562,
+      "residentMB" : 0,
+      "texts" : 8169,
       "threads" : 2
     },
-    "footprintMB" : 1795.8,
+    "footprintMB" : 1007.4,
     "idle" : {
       "blocker" : null,
       "break" : true,
       "jobs" : [
         "embedding"
       ],
-      "lastStop" : "synthesising",
+      "lastStop" : "barge-in",
       "maxConcurrent" : 1,
       "paused" : false,
       "pending" : true,
       "running" : "embedding",
       "runs" : {
-        "embedding" : 30
+        "embedding" : 26
       },
       "stops" : {
         "barge-in" : 1,
@@ -40,15 +40,14 @@
         "low-power" : 1,
         "reset" : 4,
         "speech" : 1,
-        "synthesising" : 4,
         "turn" : 5
       }
     },
     "job" : {
-      "cursor" : 58238,
-      "embedded" : 8229,
+      "cursor" : 58162,
+      "embedded" : 8153,
       "failed" : 0,
-      "stoppedMidText" : 16
+      "stoppedMidText" : 13
     },
     "model" : {
       "downloadAttempts" : 1,
@@ -60,7 +59,7 @@
       "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
       "reserveMB" : 0,
-      "residentMB" : 3.2000000000000002,
+      "residentMB" : 0,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -72,8 +71,8 @@
     },
     "seeded" : 5000,
     "seededVectors" : 0,
-    "vectors" : 58231,
+    "vectors" : 58155,
     "waitedMs" : 0
   },
-  "startMs" : 405772732.67500001
+  "startMs" : 481459374.41474998
 }
