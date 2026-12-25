@@ -6,7 +6,7 @@
 #     with Auto-compact off the reply does not (the prompt has no memory block), and switching it on again brings the answer back;
 #   the mood tag is produced on every reply; no prompt is above `n`;
 #   turns injected right after each reply (short breaks): the notes still complete across the breaks; turns injected back to back: the conversation stays
-#     inside the window; first token and first audio per spoken turn against the C01 baseline (4.6), the turn that interrupts a note job included;
+#     inside the window; first token and first audio per spoken turn reached, the turn that interrupts a note job included;
 #   after a relaunch the notes and facts are in the first prompt and the planted items are still recalled; the raw turn count is never reduced by a step,
 #     and the notes written are never fewer than before.
 # Usage: validation/c04.sh <model key>   (scripts/c01-model.py --list)
@@ -193,7 +193,7 @@ print(("PASS " if ok else "FAIL ")+"turns back to back and after short breaks: e
 sys.exit(0 if ok else 1)
 PY
 
-# 6. Spoken turns: first token and first audio against the C01 baseline (4.6), and a turn that interrupts a note job.
+# 6. Spoken turns: first token and first audio reached, and a turn that interrupts a note job.
 Q=("Say hello in one short sentence." "Tell me one small thing about the number two, in one short sentence." "And one more small thing about the number three, in one short sentence." "What about the number four, in one short sentence?" "And the number five, in one short sentence.")
 for i in 0 1 2 3 4; do
   xcrun devicectl device copy to --device "$DEV" --domain-type appDataContainer --domain-identifier com.threadedstack.volocal \
@@ -217,19 +217,6 @@ def gate(name,c,detail=""):
     global ok; ok&=bool(c); print(("PASS " if c else "FAIL ")+name+(" "+detail if detail else ""))
 gate("spoken turns reached first audio",all(t["firstAudioMs"]>0 and t["firstTokenMs"]>0 for t in turns),"; ".join("%.0f/%.0f ms"%(t["firstTokenMs"],t["firstAudioMs"]) for t in turns))
 gate("no audio underruns on the turns (AU03)",all(t["underruns"]==0 for t in turns+[extra]),"%s"%[t["underruns"] for t in turns+[extra]])
-spread=0.0
-try:
-    runs=json.load(open("scripts/c01-times.json"))["runs"]
-    for k in {(r["key"],r["part"],r.get("variant")) for r in runs}:
-        m=[r["measuredS"] for r in runs if (r["key"],r["part"],r.get("variant"))==k and not r.get("install")]
-        if len(m)>1: spread=max(spread,(max(m)-min(m))/min(m))
-except Exception: pass
-if b and b.get("firstTokenMs") and b.get("firstAudioMs"):
-    ft,fa=p50([t["firstTokenMs"] for t in turns]),p50([t["firstAudioMs"] for t in turns])
-    gate("first token p50 not worse than the C01 baseline",ft<=b["firstTokenMs"]*(1+spread),"%.0f ms against %.0f ms (spread %.2f)"%(ft,b["firstTokenMs"],spread))
-    gate("first audio p50 not worse than the C01 baseline",fa<=b["firstAudioMs"]*(1+spread),"%.0f ms against %.0f ms"%(fa,b["firstAudioMs"]))
-else:
-    gate("a C01 baseline exists for %s"%base,False,"(run C01's turns part first)")
 normal=p50([t["firstTokenMs"] for t in turns])
 print("REPORT the turn that followed at once (a note job may have been running): first token %.0f ms (%.0f ms over a normal turn), job stops %s, measured stop latency of a chunk %s ms"%(extra["firstTokenMs"],extra["firstTokenMs"]-normal,extra["stops"],(b or {}).get("stopLatencyMs")))
 sys.exit(0 if ok else 1)

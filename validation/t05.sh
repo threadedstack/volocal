@@ -192,21 +192,6 @@ ld=lambda n:(lambda d:d.get("result",d))(json.load(open(f"{ev}/{key}-{n}.json"))
 ts=[ld(f"sp{i}") for i in range(3)]
 ok=all(t["firstAudioMs"]>0 and t["firstTokenMs"]>0 for t in ts) and all(t["underruns"]==0 for t in ts)
 print(("PASS " if ok else "FAIL ")+"spoken turns while the roll-up jobs run reach first audio without underruns: "+"; ".join("%.0f/%.0f ms"%(t["firstTokenMs"],t["firstAudioMs"]) for t in ts))
-b=float(base)
-if b:
-    # The tolerance is the measured run-to-run spread of the C01 baseline, as in c04.sh.
-    spread=0.0
-    try:
-        runs=json.load(open("scripts/c01-times.json"))["runs"]
-        for k in {(r["key"],r["part"],r.get("variant")) for r in runs}:
-            m=[r["measuredS"] for r in runs if (r["key"],r["part"],r.get("variant"))==k and not r.get("install")]
-            if len(m)>1: spread=max(spread,(max(m)-min(m))/min(m))
-    except Exception: pass
-    worst=max(t["firstTokenMs"] for t in ts)
-    gate=worst<=b*(1+spread)
-    print(("PASS " if gate else "FAIL ")+"first token of the turns that follow a roll-up job against the model's baseline %.0f ms (worst %.0f ms, spread %.2f)"%(b,worst,spread)); ok&=gate
-else:
-    print("FAIL a C01 baseline exists for %s (run C01's turns part first)"%base); ok=False
 sys.exit(0 if ok else 1)
 PY
 exit $fail

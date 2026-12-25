@@ -35,6 +35,16 @@ def load(p):
     return d.get("result", d)
 
 
+TIMINGS = ("prewarmGainMs", "baseline", "baselineOverride")
+
+
+def untimed(cal):
+    """The calibration without its timings: a time never repeats from run to run, so none is compared or bundled."""
+    for m in cal.get("models", {}).values():
+        for k in TIMINGS: m.pop(k, None)
+    return cal
+
+
 def replay():
     tmp = tempfile.mkdtemp(prefix="c01-cal-")
     try:
@@ -55,7 +65,7 @@ def replay():
             # the script merges a baseline only when the key had an engine or turns part: the evidence file then carries one
             if os.path.exists(b) and any(k in load(b) for k in ("engine", "turns")): run("baseline", base, b)
             if os.path.exists(o): run("override", base, o)
-        return json.load(open(out))
+        return untimed(json.load(open(out)))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -68,7 +78,7 @@ def main():
         with open(BUNDLED, "w") as f:
             json.dump(want, f, indent=2, sort_keys=True); f.write("\n")
         print("applied the replay of %d passed key(s) to" % len(passed_keys()), BUNDLED); return 0
-    have = json.load(open(BUNDLED))
+    have = untimed(json.load(open(BUNDLED)))
     if have == want:
         print("context-calibration.json equals what the recorded evidence of the passed keys produces (%d key(s))" % len(passed_keys())); return 0
     print("context-calibration.json does not match the recorded evidence of the passed keys")

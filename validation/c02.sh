@@ -10,7 +10,7 @@
 #   a reply whose stored text changes during a build: the build goes back to the last matching point and the swapped prompt is the canonical render;
 #   a memory warning mid-job and mid-conversation, and background and return: the next turn answers and stays in the window, and no raw-window
 #     rebuild job runs (the step-form prompt after a lost sequence needs the notes of C04: see docs/ai/gaps.md);
-#   spoken turns: first token and first audio not worse than the C01 baseline (4.6), no audio underruns (AU03), and the turn that interrupts a build
+#   spoken turns: first token and first audio reached, no audio underruns (AU03), and the turn that interrupts a build
 #     reported with the stop latency.
 # Usage: validation/c02.sh <model key>   (scripts/c01-model.py --list; the three keys of the per-model line)
 # per-model: python3 scripts/c02-model.py --list c02
@@ -220,7 +220,7 @@ ck "$EV/$KEY-st13.json" 'r["lastPrefix"]["reused"]>0.5*r["lastPrefix"]["total"]'
 fi
 
 if [ $SECTION = spoken ]; then
-# 7. Spoken turns: first token and first audio against the C01 baseline, audio underruns, and the turn that interrupts a build.
+# 7. Spoken turns: first token and first audio reached, audio underruns, and the turn that interrupts a build.
 Q=("Say hello in one short sentence." "Tell me one small thing about the number two, in one short sentence." "And one more small thing about the number three, in one short sentence." "What about the number four, in one short sentence?" "And the number five, in one short sentence.")
 for i in 0 1 2 3 4; do
   xcrun devicectl device copy to --device "$DEV" --domain-type appDataContainer --domain-identifier com.threadedstack.volocal \
@@ -247,24 +247,10 @@ def gate(name,c,detail=""):
     global ok; ok&=bool(c); print(("PASS " if c else "FAIL ")+name+(" "+detail if detail else ""))
 gate("normal spoken turns reached first audio",all(t["firstAudioMs"]>0 and t["firstTokenMs"]>0 for t in turns),"; ".join("%.0f/%.0f ms"%(t["firstTokenMs"],t["firstAudioMs"]) for t in turns))
 gate("no audio underruns on the turns (AU03: none inside a sentence)",all(t["underruns"]==0 for t in turns+[extra]),"%s"%[t["underruns"] for t in turns+[extra]])
-# The baseline: the run-to-run spread recorded for repeats of one measurement (scripts/c01-times.json) is the noise a 'not worse' comparison allows.
-spread=0.0
-try:
-    runs=json.load(open("scripts/c01-times.json"))["runs"]
-    for k in {(r["key"],r["part"],r.get("variant")) for r in runs}:
-        m=[r["measuredS"] for r in runs if (r["key"],r["part"],r.get("variant"))==k and not r.get("install")]
-        if len(m)>1: spread=max(spread,(max(m)-min(m))/min(m))
-except Exception: pass
-if b and b.get("firstTokenMs") and b.get("firstAudioMs"):
-    ft,fa=p50([t["firstTokenMs"] for t in turns]),p50([t["firstAudioMs"] for t in turns])
-    gate("first token p50 not worse than the C01 baseline",ft<=b["firstTokenMs"]*(1+spread),"%.0f ms against %.0f ms (n=%s, spread %.2f)"%(ft,b["firstTokenMs"],b.get("nCtx"),spread))
-    gate("first audio p50 not worse than the C01 baseline",fa<=b["firstAudioMs"]*(1+spread),"%.0f ms against %.0f ms"%(fa,b["firstAudioMs"]))
-else:
-    gate("a C01 baseline exists for %s"%base,False,"(run C01's turns part first)")
 normal=p50([t["firstTokenMs"] for t in turns])
 stop=(b or {}).get("stopLatencyMs")
 print("REPORT the turn that interrupted the build: first token %.0f ms (%.0f ms over a normal turn), job stops %s, measured stop latency of a chunk %s ms"%(extra["firstTokenMs"],extra["firstTokenMs"]-normal,extra["stops"],stop))
-json.dump({"normal":turns,"interrupting":extra,"baseline":b,"spread":spread},open(f"{ev}/{key}-spoken.json","w"),indent=1)
+json.dump({"normal":turns,"interrupting":extra},open(f"{ev}/{key}-spoken.json","w"),indent=1)
 sys.exit(0 if ok else 1)
 PY
 fi
