@@ -290,7 +290,7 @@ Legend: [T] = TDD, tests written first. Tests live in `VolocalTests/` and run vi
 - **Design:** the spec protocol with the R1 typed stream (`isReady`, `streamResponse(messages:params:) -> AsyncThrowingStream<LLMEvent,Error>`, `cancel()`; decision 8). `LocalLlamaProvider` owns `LlamaContext`, template, ThinkFilter, Utf8StreamDecoder; supports `load(modelPath:)`/`unload()` with strict ordering (unload and free before loading another, 100 ms settle, last-one-wins via an actor mutex). `LLMManager` becomes `LLMRouter` (routing in R02). Pipeline consumes only `LLMBackend`. KV prefix reuse (R1): keep the tokenised previous prompt; if the new prompt shares a prefix, try `llama_memory_seq_rm` from the divergence point. The Bool return is checked; on `false`, or when `llama_model_is_recurrent`/hybrid (`supportsPrefixReuse=false` per arch; qwen35 and LFM2.5 are expected false), the provider restores the system-prompt checkpoint (R2, primary) or, only if that is unavailable, does `llama_memory_clear` and a full re-prefill.
 - **Implementation notes / deviations (A07 done, evidence `docs/ai/evidence/A07/`):**
   - Rolling checkpoint is taken ONE TURN LAGGED, during the next turn's own prefill (snapshot at the token boundary where the last user turn begins), instead of a separate post-turn re-prefill of the assistant text: same hit rate (turn N+1 restores the state after turn N-1's reply), zero extra GPU work after a reply. The system checkpoint is taken at the boundary where the first user turn begins. Both are verified by token-prefix hash at restore time; any mismatch degrades to the other snapshot or a full prefill.
-  - `LLMManager` kept its name as the coordinator; the former class body is `LocalLlamaProvider`. The pipeline's own history cap was raised from 8 to 80 entries; the prompt is bounded by `HistoryWindow` (6 turns / 600 tokens, slack 2 turns) in the provider.
+  - `LLMManager` kept its name as the coordinator; the former class body is `LocalLlamaProvider`. The pipeline's own history cap was raised from 8 to 80 entries; the prompt is bounded by `HistoryWindow` in the provider (as built here; C03 of the context plan replaces its fixed limits and the entry cap with the budget).
   - `prefill_ms` in `[llm.prefix]` under-reports in `full` mode (Metal decode returns asynchronously); `ttft_ms` is the metric.
   - `scripts/device.sh test` without `-only-testing:VolocalTests` also launches `VolocalUITests`, whose runner fails with "Timed out while enabling automation mode" on this device (environmental); the full unit suite (227 tests) is run with `-only-testing:VolocalTests`.
 - **Tests [T]:** mock `LLMBackend` drives pipeline logic; real provider streams tokens; swap-model ordering (never two contexts resident, counter).
@@ -769,10 +769,26 @@ Shared contract on main: `Volocal/Tools/ToolTypes.swift` (`ToolValue`, `ToolFiel
 
 #### Tracks T and C: saved conversation, memory, context (items T01–T05, C01–C04)
 - The design, the files, the tests, the on-device validation and the acceptance of each of these items are in
-  `docs/ai/context-plan.md` (rev 6), section 5. Order: T01 → T02 → T03 → T04 → C01 → C02 → C03 → C04 → T05.
+  `docs/ai/context-plan.md` (rev 7), section 5. No hard-coded limits: the history window, the recall size and the
+  compaction step come from the loaded context, the user's settings and measured quantities. T01 and T02 are done.
+  Dependencies: T03, T04 and C01 are independent and run in parallel; C02 needs C01; C03 needs C02; C04 needs C03;
+  T05 needs C04.
 - **T01 Timeline store and the saved conversation:** `Volocal/Memory/` (SQLite + FTS5 store, recorder), every turn
   saved by id, the conversation restored at launch, Reset chat as a marker row, Erase memory in the new Memory tab,
   privacy policy. Checks: `VolocalTests/TimelineStoreTests.swift` (sim), `validation/t01.sh` (iPhone).
+- **T02 Search (done):** full text and embeddings fused, `IdleWork`. Checks: `validation/t02.sh` (iPhone).
+- **T03 Automatic recall:** `Memory/RecallGate.swift`, `RecallBlock.swift`; every hit the gate passes, within the prompt's
+  room and the delay allowance; the checkpoint at the end of the user message (gaps T03.1). `validation/t03.sh`.
+- **T04 Memory tool:** `Tools/MemoryTool.swift` on the native tool-calling layer; tool results saved as `tool` rows
+  (gaps T01.1). `validation/t04.sh`.
+- **C01 Side-sequence proof and baselines:** two sequences in one context, swap ways, prewarm boundary, the baselines of
+  the targets at the loaded size. Evidence `docs/ai/evidence/C01/`.
+- **C02 Side sequence, idle scheduler, prewarm:** `LLM/ContextBudget.swift`, `LlamaContext`, `IdleWork` engine jobs.
+  `validation/c02.sh`.
+- **C03 Budget, scaled window, bounded read:** `HistoryWindow` takes the budget's `H`; the fixed turn and token limits,
+  the entry cap, the persona fraction and the tool margin are deleted. `validation/c03.sh`.
+- **C04 Auto-compaction:** memory block, note jobs, facts. `validation/c04.sh`.
+- **T05 Scheduled compaction:** day and period summaries. `validation/t05.sh`.
 
 #### Z01 Spec/docs sync
 - **Files:** M `docs/ai/initial-spec.md` (decisions: 33-mood vocabulary, ATS decision, fallback mid-turn policy, resume design, NetworkGate), `CLAUDE.md` (harness commands registry link); N `docs/ai/validation-report.md` (Phase 4).
