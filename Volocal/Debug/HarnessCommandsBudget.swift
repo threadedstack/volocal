@@ -16,8 +16,8 @@ enum HarnessCommandsBudget {
             out["lastTurn"] = ["tokenized": counts.tokenized, "cached": counts.cached] as [String: Any]
             out["tokenizer"] = llm.local.tokenizerID ?? NSNull()
             let history = pipeline.conversationHistory
-            let costs = await llm.local.context?.imageCosts(history.flatMap(\.images)) ?? [:]
-            out["history"] = ["imageTokens": history.flatMap(\.images).reduce(0) { $0 + (costs[$1.id] ?? 0) }, "messages": history.count, "counted": history.filter { $0.tokens != nil }.count,
+            // The image tokens the last prompt counted (h holds them at the cost measured when the prompt was built, with the projector loaded).
+            out["history"] = ["imageTokens": llm.local.lastBudgetCapture?.imageTokens ?? 0, "messages": history.count, "counted": history.filter { $0.tokens != nil }.count,
                                 "tokens": history.reduce(0) { $0 + ($1.tokens ?? 0) }]
             out["reserve"] = ["maxTokens": llm.local.sampling.maxTokens, "thinkBudget": llm.local.sampling.thinkBudget, "thinking": llm.local.thinking.rawValue]
             if let n = args["rows"] as? Int, n > 0, let recorder = pipeline.timeline {

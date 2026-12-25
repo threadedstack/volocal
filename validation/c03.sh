@@ -79,7 +79,8 @@ trap restore EXIT
 c 00-llm llm_config '{"maxTokens":48,"greedy":true}'
 c 00-recall set_setting '{"key":"memory.autoRecall","value":false}'   # recall is not what this check is about
 
-# 1. A small user-override size: the window fills in seconds.
+# 1. A small user-override size: the window fills in seconds. The size is set on the Brain tab, which must be on screen for its controls to exist.
+c 01-open open_settings '{"tab":"brain"}'
 c 01-set ui_set_text '{"id":"brain.nctx.value","text":"1024"}'
 c 01-apply ui_action '{"id":"brain.nctx.apply"}' 200
 loaded 01-wait 1024
@@ -152,7 +153,8 @@ c 01d-budget budget_state '{}'
 c 01d-state state '{}'
 ck "$EV/p2-01d-budget.json" 'r["free"]>=0 and r["h"]<=r["H"]' "after the restore the next turn's window is cut to H"
 
-# 2. The automatic size: fill the window, read it once, report; then a normal turn against the baseline.
+# 2. The automatic size: fill the window, read it once, report; then a normal turn against the baseline. (The relaunch closed the Brain tab.)
+c 02-open open_settings '{"tab":"brain"}'
 c 02-reset ui_action '{"id":"brain.nctx.reset"}' 200
 loaded 02-wait auto
 c 02-reset-chat reset_chat '{}'
@@ -162,12 +164,12 @@ NEED=$(python3 -I - "$EV" <<'PY'
 import json,sys,math
 ev=sys.argv[1]; d=json.load(open(f"{ev}/p2-02-pb.json")); b=d.get("result",d)
 per=b["history"]["tokens"]/max(1,b["history"]["messages"])   # measured tokens per seeded message
-print(math.ceil(1.25*b["H"]/(2*per)))                          # exchanges that leave the window full
+print(max(1,int(b["H"]/(2*per))-8))                       # the window as full as it goes with room for the exchanges that follow (the first question and six more): each of those reuses its prefix
 PY
 )
 c 02-reset-chat2 reset_chat '{}'
 seed 02-fill "$NEED" 0
-c 02-read timeline_turn '{"text":"What was the very first question I asked?"}' 400
+c 02-read timeline_turn '{"text":"What was the very first question I asked?","timeout":300}' 320
 c 02-rb budget_state '{}'
 c 02-rs state '{}'
 python3 -I - "$EV" <<'PY' || fail=1
