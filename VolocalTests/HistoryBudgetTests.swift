@@ -130,6 +130,23 @@ final class HistoryBudgetTests: XCTestCase {
         XCTAssertEqual(Array(again.prefix(sent.count)).map(\.content).dropLast(), Array(sent).map(\.content).dropLast())
     }
 
+    func testTheNewestMessageCarryingARecallBlockIsSentWholeAndItsTokensTakeRoom() async {
+        let history = Self.exchanges(40, words: 12)
+        let lines = (0..<12).map { "2026-12-02, the user said: fact number \($0) about their garden and the dog." }.joined(separator: "\n")
+        let block = "[Facts you remember about the user from earlier conversations, use them if they help]\n" + lines + "\n[End of memory]\n" + RecallBlock.instruction
+        let plain = ChatMessage(role: .user, content: "What is my dog called?")
+        let withBlock = ChatMessage(role: .user, content: RecallBlock.prompt(recall: block, text: "What is my dog called?"))
+        let system = ChatMessage(role: .system, content: "sys")
+        let a = remoteSetup(n: 2_000)
+        let without = await a.cutForRemote([system] + history + [plain])
+        let b = remoteSetup(n: 2_000)
+        let with = await b.cutForRemote([system] + history + [withBlock])
+        XCTAssertEqual(with.last?.content, withBlock.content, "the block, its answer line and the question are sent exactly")
+        XCTAssertEqual(without.last?.content, plain.content)
+        XCTAssertLessThan(with.count, without.count, "the block's tokens take room: an older exchange that fits without it is cut with it")
+        XCTAssertEqual(with[1].role, .user, "still on a whole exchange")
+    }
+
     func testARemoteWindowThatHoldsEverythingSendsEverything() async {
         let m = remoteSetup(n: 1_000_000)
         let conversation = Self.exchanges(40, words: 12) + [ChatMessage(role: .user, content: "newest")]
