@@ -26,7 +26,7 @@ def passed_keys():
             k = n[len("val_c01@"):-len(".fp")]
             if k == "0-install": continue
             now = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "scripts", "checks.py"), "fp", "val:c01@" + k], capture_output=True, text=True, cwd=ROOT).stdout.strip()
-            if now and now == open(os.path.join(PASSES, n)).read().strip(): out.append(k)
+            if now and now == open(os.path.join(PASSES, n)).readline().strip(): out.append(k)
     return sorted(out)
 
 
