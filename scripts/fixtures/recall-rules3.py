@@ -7,6 +7,12 @@ The saved set is the 92 rows of recall-rules.py (46 exchanges, the same 61 posit
 relabelled), padded to N = 92 ... 40,000 rows with seeded, varied everyday companion turns (user and reply rows) that share no
 term with any positive query. Rows are nested: the rows of N = 400 are the rows of N = 92 and the first 308 filler rows.
 Rule choice was made on this one set; held-out splits (recall-rules.py, recall-rules2.py) re-fit only the cut.
+
+Reproducible from committed files: the fit for the 92 calibration rows and 152 queries reads their vectors from
+docs/ai/evidence/T03/phone-embeddings.json (RECALL_PHONE_DUMP, the phone's own, from the harness `embed_dump`) or computes the Mac's with the GGUF;
+the filler rows are regenerated from the committed texts (recall-filler2.py and the templates here, seeded) and embedded with `llama-embedding` and
+the same GGUF (cached in the cache directory), so no filler vector is committed. The cost figures here are NumPy on the Mac; the Swift figures are
+`hub-cost-sim.json` (simulator) and the phone's (`validation/t03.sh`, harness `hub_cost`).
 """
 import sys
 sys.dont_write_bytecode = True
@@ -76,6 +82,13 @@ def embed_cached(gguf, texts, path):
                             "-p", sep.join(texts[i:i + 3000]), "-ngl", "0"], capture_output=True, text=True)
         out += json.loads(r.stdout[r.stdout.index("[["):])
     a = np.array(out, dtype=np.float32); np.save(path, a); return a
+
+def clean(o):
+    """NaN and infinities (a gap that does not exist) become null: strict JSON parsers reject them."""
+    if isinstance(o, dict): return {k: clean(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)): return [clean(v) for v in o]
+    if hasattr(o, "item"): o = o.item()
+    return None if isinstance(o, float) and not math.isfinite(o) else o
 
 def main(gguf, dst, cache):
     cache = pathlib.Path(cache); cache.mkdir(parents=True, exist_ok=True)
@@ -352,25 +365,13 @@ def main(gguf, dst, cache):
     extm.run(gguf, cache, results, Rall[:nbase], alltext[:nbase], Q, queries, POS, UNREL, RELABEL, tgt, neg_ids, Rall[nbase:], alltext[nbase:], terms, wordpieces,
              embed_cached, banned, CUT, f2m, NS)
 
-    # ---- F: cost ---------------------------------------------------------------------------------------------------------------------
-    cost = {}
-    d = Rall.shape[1]
-    for n in (4_000, 40_000):
-        M = Rall[:n].astype(np.float32); q = M[0]; sums = np.zeros(n, np.float32)
-        def ms(f, reps=30):
-            t = time.perf_counter()
-            for _ in range(reps): f()
-            return round((time.perf_counter() - t) / reps * 1000, 3)
-        rrs = np.zeros(n, np.float32)
-        def query():
-            c = M @ q; s = 2 * c - c.mean() - rrs; z = (s - s.mean()) / s.std(); return z.max()
-        cost[str(n)] = {
-            "per query: scan, CSLS with k = all rows, z, max, ms": ms(query),
-            "per write: scan of the new row against all rows (its hub sum), plus adding that cosine to every row's running sum, ms": ms(lambda: np.add(sums, M @ q, out=sums)),
-            "per delete: scan of the deleted vector, subtract from every remaining row's running sum, ms": ms(lambda: np.subtract(sums, M @ q, out=sums)),
-            "per write, k = ceil(sqrt N): the scan plus a compare with each row's k-th best (their lists then change), ms": ms(lambda: (M @ q > rrs).sum())}
-    results["F_cost"] = cost
-    json.dump(results, open(dst, "w"), indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o))
+    # ---- F: cost of the design as written: one running vector sum updated in the row's transaction ---------------------------------------
+    hub_cost = pathlib.Path(__file__).resolve().parents[2] / "docs/ai/evidence/T03/hub-cost-sim.json"
+    results["F_cost"] = {"design": "one running d-dimensional sum and a count per model, updated in the row's own transaction; a row's hub mean is (v . sum - 1) / (N - 1)",
+                         "swiftInSimulatorDebugBuildOnTheMac": json.load(open(hub_cost))["perRows"] if hub_cost.exists() else None,
+                         "perQueryNumpyOnMac": results["J_shippedRule"]["figures"]["perQueryMsNumpyOnMac"],
+                         "phone": "recorded by validation/t03.sh (harness hub_cost) in docs/ai/evidence/T03/hub-cost-phone.json"}
+    json.dump(clean(results), open(dst, "w"), indent=1, allow_nan=False, default=lambda o: o.item() if hasattr(o, "item") else str(o))
     print(json.dumps({k: results[k] for k in ("A_headline", "B_kAllVsSqrt", "D_termKind", "C_undefined", "E_margin_allRows", "E_margin_gapAllRows", "H_fairPadding", "I_repeatedFacts", "F_cost")}, indent=1, default=lambda o: o.item())[:9000])
     for k, v in results["A_statistics"].items():
         print(k, v["params"]); [print("   ", r) for r in v["perN"]]

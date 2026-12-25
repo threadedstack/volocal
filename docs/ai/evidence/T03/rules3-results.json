@@ -1359,7 +1359,7 @@
      "positivesWithRowPresent": 2,
      "positivesAccepted": 0,
      "unrelatedAccepted": 0,
-     "maxGap": NaN
+     "maxGap": null
     },
     "3": {
      "positivesWithRowPresent": 5,
@@ -1422,12 +1422,6 @@
      "highestUnrelated": 2.191
     }
    },
-   "perQueryMs": {
-    "92": 0.021,
-    "400": 0.025,
-    "4000": 0.098,
-    "40000": 2.022
-   },
    "heldOutMidpointCut": {
     "base 92": {
      "positivesFraction": 0.727,
@@ -1444,21 +1438,21 @@
      "positivesEligible": 2,
      "positivesFound": 0,
      "unrelatedAccepted": 0,
-     "highestUnrelatedGap": NaN
+     "highestUnrelatedGap": null
     },
     "N=3 K=1": {
      "rowsSearched": 2,
      "positivesEligible": 2,
      "positivesFound": 0,
      "unrelatedAccepted": 0,
-     "highestUnrelatedGap": NaN
+     "highestUnrelatedGap": null
     },
     "N=3 K=2": {
      "rowsSearched": 1,
      "positivesEligible": 2,
      "positivesFound": 0,
      "unrelatedAccepted": 0,
-     "highestUnrelatedGap": NaN
+     "highestUnrelatedGap": null
     },
     "N=5 K=1": {
      "rowsSearched": 4,
@@ -1479,7 +1473,7 @@
      "positivesEligible": 2,
      "positivesFound": 0,
      "unrelatedAccepted": 0,
-     "highestUnrelatedGap": NaN
+     "highestUnrelatedGap": null
     },
     "N=24 K=2": {
      "rowsSearched": 22,
@@ -1565,6 +1559,12 @@
      "unrelatedAccepted": 0,
      "highestUnrelatedGap": 2.362
     }
+   },
+   "perQueryMsNumpyOnMac": {
+    "92": 0.021,
+    "400": 0.025,
+    "4000": 0.098,
+    "40000": 2.022
    }
   }
  },
@@ -2183,17 +2183,47 @@
   }
  },
  "F_cost": {
-  "4000": {
-   "per query: scan, CSLS with k = all rows, z, max, ms": 0.068,
-   "per write: scan of the new row against all rows (its hub sum), plus adding that cosine to every row's running sum, ms": 0.044,
-   "per delete: scan of the deleted vector, subtract from every remaining row's running sum, ms": 0.044,
-   "per write, k = ceil(sqrt N): the scan plus a compare with each row's k-th best (their lists then change), ms": 0.046
+  "design": "one running d-dimensional sum and a count per model, updated in the row's own transaction; a row's hub mean is (v . sum - 1) / (N - 1)",
+  "swiftInSimulatorDebugBuildOnTheMac": {
+   "92": {
+    "count": 92,
+    "deleteMs": 0.27275999658741057,
+    "queryMs": 0.7041416596621275,
+    "rebuildSumsMs": 3.7009583320468664,
+    "rows": 92,
+    "writeMs": 0.15059000230394304
+   },
+   "400": {
+    "count": 400,
+    "deleteMs": 0.14341833302751184,
+    "queryMs": 1.369708334095776,
+    "rebuildSumsMs": 15.16333332983777,
+    "rows": 400,
+    "writeMs": 0.1794566644821316
+   },
+   "4000": {
+    "count": 4000,
+    "deleteMs": 0.27812750078737736,
+    "queryMs": 8.516991685610265,
+    "rebuildSumsMs": 145.22470836527646,
+    "rows": 4000,
+    "writeMs": 0.14546916587278247
+   },
+   "40000": {
+    "count": 40000,
+    "deleteMs": 0.13322083046659827,
+    "queryMs": 79.7128333360888,
+    "rebuildSumsMs": 1491.4519166923128,
+    "rows": 40000,
+    "writeMs": 0.17108833184465766
+   }
   },
-  "40000": {
-   "per query: scan, CSLS with k = all rows, z, max, ms": 1.591,
-   "per write: scan of the new row against all rows (its hub sum), plus adding that cosine to every row's running sum, ms": 1.529,
-   "per delete: scan of the deleted vector, subtract from every remaining row's running sum, ms": 1.466,
-   "per write, k = ceil(sqrt N): the scan plus a compare with each row's k-th best (their lists then change), ms": 1.458
-  }
+  "perQueryNumpyOnMac": {
+   "92": 0.021,
+   "400": 0.025,
+   "4000": 0.098,
+   "40000": 2.022
+  },
+  "phone": "recorded by validation/t03.sh (harness hub_cost) in docs/ai/evidence/T03/hub-cost-phone.json"
  }
 }

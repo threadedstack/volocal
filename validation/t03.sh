@@ -9,12 +9,13 @@
 # phone (no unrelated query accepted, positives found as recorded) and the phone-against-Mac vector drift are recorded; the turn after a recall
 # turn does not read the block again; the block follows the wait the user sets; every recall turn's reply carries a mood.
 # First-token times with recall on and off are reported (4.6 rows). The search model is downloaded only when it is not on the phone.
+# The phone's per-query recall time (phone-probes.json) and the hub-sum write, delete, scan and rebuild cost (hub-cost-phone.json) are recorded.
 # Evidence -> docs/ai/evidence/T03/.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 EV="$ROOT/docs/ai/evidence/T03"; mkdir -p "$EV" "$ROOT/build/evidence"
-# Only this check's own files are replaced; calibration.json is made by scripts/fixtures/recall-calibrate.py.
-find "$EV" -maxdepth 1 -name '*.json' ! -name calibration.json -delete
+# Only this check's own files are replaced; the calibration, its vectors and the rules results are committed evidence.
+find "$EV" -maxdepth 1 \( -name '0[0-5]-*.json' -o -name '99-*.json' -o -name 'phone-probes.json' -o -name 'phone-drift.json' -o -name 'hub-cost-phone.json' -o -name 'local-summary.json' \) -delete
 D=scripts/device.sh
 F=scripts/fixtures/recall-seed.py
 fail=0
@@ -85,6 +86,10 @@ c 01-dump embed_dump "$(python3 $F dumpargs)" 120
 python3 -I $F drift "$EV/01-dump.json" "$EV/phone-drift.json" || fail=1
 c 01-probes recall_probe "$(python3 -I $F probes)" 150
 python3 -I $F phone "$EV/01-probes.json" "$EV/phone-probes.json" || fail=1
+# The cost of the running hub sum on the phone: per write, per delete, per recall scan with the decision, per rebuild.
+c 01-cost-4000 hub_cost '{"rows":4000}' 120
+c 01-cost-40000 hub_cost '{"rows":40000}' 240
+python3 -I $F hubcost "$EV" "$EV/hub-cost-phone.json" || fail=1
 
 # 2. The chat model on the phone, recall on: each reply holds the saved fact; the word asked alone is found by the text branch.
 pass 02-on

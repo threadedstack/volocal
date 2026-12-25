@@ -353,7 +353,7 @@ def run_j(c):
         t = time.perf_counter()
         for _ in range(reps): one()
         cost[str(n)] = round((time.perf_counter() - t) / reps * 1000, 3)
-    G["perQueryMs"] = cost
+    G["perQueryMsNumpyOnMac"] = cost
     # the cut by the midpoint rule fitted on one half and counted on the other (30 random half splits, the cut is the only thing re-fitted)
     hp2, hn2 = [], []
     P92 = get("base", 92); P4 = get("mixed", 4_000)

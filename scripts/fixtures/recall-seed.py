@@ -111,7 +111,10 @@ def phone(src, dst):
     for (q, fact) in ASK:
         r = next(r for r in reports if r["query"] == q)
         check(fact in r["block"].lower() or fact == "27" and "27 14 9" in r["block"], f"asked \"{q}\": the block holds the saved turn ({r['tokens']} tokens, ceiling {r['ceiling']})")
-    json.dump({"embedder": cal["embedder"]["id"], "cut": cal["cut"], "queries": rows, "differing": drift}, open(dst, "w"), indent=1)
+    ms = sorted(r["searchMs"] for r in reports)
+    print(f"REPORT recall search on the phone at {reports[0]['rowsSearched']} rows: median {ms[len(ms) // 2]:.1f} ms, max {ms[-1]:.1f} ms per query")
+    json.dump({"embedder": cal["embedder"]["id"], "cut": cal["cut"], "queries": rows, "differing": drift,
+               "perQueryMsOnThePhone": {"rowsSearched": reports[0]["rowsSearched"], "median": ms[len(ms) // 2], "max": ms[-1]}}, open(dst, "w"), indent=1)
 
 def drift(dump_path, dst):
     """How far the phone's embeddings are from the Mac's that the cut was fitted on: the cosine of each calibration row and query."""
@@ -216,6 +219,15 @@ def remote(ev):
     timebound(ev, "04-t")
     moods(ev, "04", 6)
 
+def hubcost(ev, dst):
+    """The phone's cost of the running hub sum (harness `hub_cost`): per write, per delete, per recall scan with the gap decision, per rebuild."""
+    out = {"what": "harness hub_cost on the iPhone", "perRows": {}}
+    for n in (4000, 40000):
+        r = load(f"{ev}/01-cost-{n}.json")
+        out["perRows"][str(n)] = r
+        print(f"REPORT phone, {n} rows: write {r['writeMs']:.2f} ms, delete {r['deleteMs']:.2f} ms, recall scan and decision {r['queryMs']:.1f} ms, sums rebuilt {r['rebuildSumsMs']:.0f} ms")
+    json.dump(out, open(dst, "w"), indent=1)
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "seed":
@@ -223,6 +235,7 @@ if __name__ == "__main__":
     elif cmd == "probes": print(json.dumps({"texts": [q["text"] for q in fixture()["queries"]], "survey": 5}))
     elif cmd == "dumpargs": print(json.dumps(committed_args()))
     elif cmd == "drift": drift(sys.argv[2], sys.argv[3])
+    elif cmd == "hubcost": hubcost(sys.argv[2], sys.argv[3])
     elif cmd == "phone": phone(sys.argv[2], sys.argv[3])
     elif cmd == "local": local(sys.argv[2])
     elif cmd == "timebound": timebound(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "05")
