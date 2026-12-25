@@ -252,10 +252,6 @@ enum CompactionStep {
         var k: Int?
         /// The `free` the step is due below.
         var threshold: Double
-        /// Cells the build holds (second context: `B + k·e`, or `B + e` with no `k`); 0 for the other paths.
-        var cells = 0
-        /// False when a limit on the second context's cells was given and even the newest exchange alone does not fit it.
-        var fits = true
     }
 
     /// `free` = `H − h`; `fixed` = sys + rul + tools + T + the memory block as it is now; `exchanges` the tokens of each whole exchange in
@@ -267,7 +263,7 @@ enum CompactionStep {
     /// - Rebuild (shared cells, second context): every covered exchange leaves and the tail is the exchanges no note covers, never less
     ///   than the newest. With none covered the tail is the largest run of newest whole exchanges `t` with `free ≥ threshold(B(t))`,
     ///   and the step is due when the build that keeps everything no longer fits.
-    static func plan(path: StepPath, free: Int, fixed: Int, exchanges: [Int], notes: [Int], _ m: StepMeasurements, cellLimit: Int? = nil) -> Plan {
+    static func plan(path: StepPath, free: Int, fixed: Int, exchanges: [Int], notes: [Int], _ m: StepMeasurements) -> Plan {
         let count = exchanges.count
         guard count > 0 else { return Plan(due: false, leaving: 0, build: 0, k: nil, threshold: m.exchange) }
         let covered = min(notes.count, count - 1)
@@ -286,23 +282,15 @@ enum CompactionStep {
             func step(leaving: Int) -> Plan {
                 let B = build(leaving: leaving)
                 let t = threshold(path: path, build: B, m)
-                let k = k(build: B, exchange: m.exchange, readPerBreak: m.readPerBreak)
-                let cells = path == .secondContext ? B + Int((k.map { Double($0) * m.exchange } ?? m.exchange).rounded(.up)) : 0
-                return Plan(due: Double(free) < t, leaving: leaving, build: B, k: k, threshold: t, cells: cells, fits: cellLimit.map { cells <= $0 } ?? true)
+                return Plan(due: Double(free) < t, leaving: leaving, build: B, k: k(build: B, exchange: m.exchange, readPerBreak: m.readPerBreak), threshold: t)
             }
-            // A second context the memory cannot hold at that size holds a shorter tail: the largest run of newest exchanges that fits it.
-            func shrunk(_ p: Plan) -> Plan {
-                guard path == .secondContext, !p.fits else { return p }
-                for l in (p.leaving + 1)..<max(count, p.leaving + 1) { let q = step(leaving: l); if q.fits { var r = q; r.due = true; return r } }
-                var r = step(leaving: count - 1); r.due = true; return r
-            }
-            if covered > 0 { return shrunk(step(leaving: covered)) }
+            if covered > 0 { return step(leaving: covered) }
             let all = step(leaving: 0)
             guard all.due else { return all }
             // The build that keeps everything no longer fits: the largest run of newest exchanges whose build does.
             for leaving in 1..<count {
                 let p = step(leaving: leaving)
-                if !p.due { var r = p; r.due = true; return shrunk(r) }
+                if !p.due { var r = p; r.due = true; return r }
             }
             var newest = step(leaving: count - 1)
             newest.due = true

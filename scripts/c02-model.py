@@ -27,6 +27,33 @@ def scale(e, key):
     return (shallow * DEPTH_FACTOR / FILL_TPS) if shallow else 1.88e9 / e["params"]
 
 
+# The terms of the plan's worked example (4.4, marked there as examples to be replaced by C04's measurements): sys 190, tools 250, T 20, mem 300,
+# R 160, an exchange e = 200 tokens, a break b = 8 s. They fix the arithmetic, not a size: the trigger and B come out of it for the model's window n.
+SYS, TOOLS, T, MEM, R, E, B_SECONDS = 190, 250, 20, 300, 160, 200, 8.0
+
+
+def trigger(n, v):
+    """(h at the trigger, B) of the plan's no-notes case on shared cells (CompactionStep.plan): the step is due at the first h where
+    free = H - h < B(all) + 2*k*e; the build is the largest run of newest exchanges whose own threshold the free cells still meet."""
+    import math
+    fixed = SYS + TOOLS + T + MEM
+    H = n - fixed - R
+    vb = v * B_SECONDS
+
+    def thr(B):
+        if vb <= E: return B
+        return B + 2 * max(1, math.ceil(B / (vb - E))) * E
+
+    count = 1
+    while H - count * E >= thr(fixed + count * E):
+        count += 1
+    free = H - count * E
+    t = count
+    while t > 1 and free < thr(fixed + t * E):
+        t -= 1
+    return count * E, fixed + t * E
+
+
 def estimates(key):
     e = keys[key]; s = scale(e, key)
     v_fill = FILL_TPS * s          # reading with the window full, averaged over a fill (147 tok/s at 1.88 B; 120 tok/s measured full-window read)
@@ -36,8 +63,8 @@ def estimates(key):
     seed = (NCTX * 0.5) / v_small                                            # the conversation of about half the window, read once
     main = SETUP + 15 + seed + TURNS_MAIN * TURN_S + BUILDS_MAIN * (0.4 * NCTX / v_build) + 20
     spoken = SETUP + 15 + seed + SPOKEN * TURN_S + 5 * COPY_S
-    # c02-full.sh: the window filled to the trigger (0.78 n, as c01-model.py's depth) and read once by the prewarm; the build of 0.165 n; the spoken turns.
-    depth, build = 0.78 * n, 0.165 * n
+    # c02-full.sh: the window filled to the trigger and read once by the prewarm, the build of the size the plan's arithmetic gives (below), the spoken turns.
+    depth, build = trigger(n, v_fill)
     fill = SETUP + 15 + 2 * TURN_S + depth / v_fill + 6 * COPY_S
     step = SETUP + 10 + TURN_S + 3 * TURN_S + build / v_build + 3 * TURN_S
     return {"": main, "+spoken": spoken, "+fill": fill, "+step": step}

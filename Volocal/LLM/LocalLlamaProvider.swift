@@ -376,7 +376,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         // What C01 proved for this model: with a second sequence in the unified buffer (mechanism 2) the context holds two sequences in one
         // buffer, so `n_ctx` stays the total the conversation may use (4.4).
         let calibrated = ContextCalibration.bundled.model(forFile: (path as NSString).lastPathComponent)
-        if calibrated?.buildMechanism == .sharedCells { base.params.nSeqMax = 2; base.params.kvUnified = true }
+        // (A second context refused at the trigger falls back to the shared-cell bound, so that mechanism's model holds the second sequence too.)
+        if calibrated?.buildMechanism == .sharedCells || calibrated?.buildMechanism == .secondContext { base.params.nSeqMax = 2; base.params.kvUnified = true }
         base.buildMechanism = calibrated?.buildMechanism; base.swapWay = calibrated?.swapWayProven ?? .seqCopy
         // Automatic context size: decided here with the same plan the settings and the memory gate use, then never changed.
         if base.params.nCtx <= 0 {

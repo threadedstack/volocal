@@ -127,6 +127,7 @@ extension LlamaContext {
     // MARK: Configuration
 
     var jobMechanism: BuildMechanism? { jobs.mechanism }
+    var jobHasSecondContext: Bool { jobs.second != nil }
 
     /// Entries resident in a lane.
     func jobResident(_ lane: JobLane) -> Int { lane == .live ? (prefixValid ? kvEntries.count : 0) : jobs.build.entries.count }
@@ -143,6 +144,7 @@ extension LlamaContext {
         if jobs.second != nil, jobs.secondCells >= want { return jobs.secondMB }
         freeSecondContext()
         jobs.build = BuildLane()   // what the build held lived in the context just freed
+        if let context, let mem = llama_get_memory(context), hasSideSequence { _ = llama_memory_seq_rm(mem, 1, -1, -1) }   // and what a shared-cell build held
         var c = llama_context_default_params()
         let r = loadReport
         c.n_ctx = UInt32(want)
@@ -249,7 +251,7 @@ extension LlamaContext {
         case .build:
             switch jobs.mechanism {
             case .sharedCells: return hasSideSequence ? (context, 1) : nil
-            case .secondContext: return jobs.second.map { ($0, 0) }
+            case .secondContext: return jobs.second.map { ($0, 0) } ?? (hasSideSequence ? (context, 1) : nil)   // refused at the trigger: shared cells
             default: return nil
             }
         }
@@ -490,7 +492,7 @@ extension LlamaContext {
         let started = DispatchTime.now().uptimeNanoseconds
         let positions = KVEntries.positions(rt.entries)
         var way = jobs.swapWay
-        if jobs.mechanism == .secondContext { way = .contextStateCopy }
+        if jobs.mechanism == .secondContext { way = jobs.second != nil ? .contextStateCopy : .stateCopy }
         func copyState() -> Bool {
             let size = llama_state_seq_get_size(src, srcSeq)
             guard size > 0 else { return false }

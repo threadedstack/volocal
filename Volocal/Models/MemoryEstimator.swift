@@ -175,17 +175,4 @@ extension MemoryEstimator {
     static func fitsBuild(extraBytes: UInt64, footprint: UInt64, limit: UInt64 = MemoryBudget.launchLimit) -> Bool {
         footprint + extraBytes <= buildBudget(limit: limit)
     }
-
-    /// The most cells a second context may have at the trigger: what is left under the budget after `extraBytes` (the build's checkpoints),
-    /// less the context's own non-KV memory, over the KV bytes per cell, in the multiples llama pads a context to. 0 when not even that fits.
-    static func maxBuildContextCells(geometry: ModelGeometry?, params: ContextInitParams, extraBytes: UInt64, footprint: UInt64, limit: UInt64 = MemoryBudget.launchLimit) -> Int {
-        let budget = buildBudget(limit: limit)
-        guard budget > footprint + extraBytes else { return 0 }
-        let room = budget - footprint - extraBytes
-        let fixed = buildContextBytes(geometry: geometry, params: params, cells: 0)
-        guard room > fixed, let g = geometry else { return 0 }
-        let perCell = kvBytesPerToken(g, params: params)
-        guard perCell > 0 else { return Int.max }
-        return Int(Double(room - fixed) / perCell) / ContextSizing.granularity * ContextSizing.granularity
-    }
 }

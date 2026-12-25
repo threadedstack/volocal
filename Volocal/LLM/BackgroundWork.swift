@@ -163,17 +163,20 @@ extension LocalLlamaProvider: BackgroundEngine {
         return UInt64(await ctx.liveCheckpointBytes)
     }
 
-    /// The plan for `path` over the inputs. A second context is held to what the fit check allows at this moment (`MemoryEstimator`): a
-    /// shorter tail that fits it is built when the whole one does not.
+    /// The plan for `path` over the inputs. The second context's memory is checked at this moment (`MemoryEstimator`); refused, the trigger
+    /// is the shared-cell bound and the build runs in the second sequence of the same context (4.4).
     private func stepPlan(_ ctx: LlamaContext, _ i: StepInputs, path: StepPath) async -> CompactionStep.Plan? {
         // In place and remote need only `e` (due when `free < e`, `B` is 0); the rebuild paths need `v` and `b` too.
         guard let m = i.measurements ?? (path == .inPlace || path == .remote ? StepMeasurements(exchange: i.exchange, readSpeed: 0, breakSeconds: 0) : nil) else { return nil }
-        var limit: Int?
+        var plan = CompactionStep.plan(path: path, free: i.free, fixed: i.fixed, exchanges: i.window.exchangeTokens, notes: [], m)
         if path == .secondContext {
-            limit = MemoryEstimator.maxBuildContextCells(geometry: loadedGeometry, params: loadedParams, extraBytes: await buildCheckpointBytes(ctx), footprint: MemoryBudget.footprint())
+            let cells = plan.build + Int((plan.k.map { Double($0) * i.exchange } ?? i.exchange).rounded(.up))
+            background.secondCells = cells
+            let fits = MemoryEstimator.fitsBuild(extraBytes: MemoryEstimator.buildContextBytes(geometry: loadedGeometry, params: loadedParams, cells: cells) + (await buildCheckpointBytes(ctx)),
+                                                 footprint: MemoryBudget.footprint())
+            background.secondRefused = !fits
+            if !fits { plan = CompactionStep.plan(path: .sharedCells, free: i.free, fixed: i.fixed, exchanges: i.window.exchangeTokens, notes: [], m) }
         }
-        let plan = CompactionStep.plan(path: path, free: i.free, fixed: i.fixed, exchanges: i.window.exchangeTokens, notes: [], m, cellLimit: limit)
-        if path == .secondContext { background.secondCells = plan.cells; background.secondRefused = !plan.fits }
         return plan
     }
 
@@ -240,7 +243,7 @@ extension LocalLlamaProvider: BackgroundEngine {
             "v": i.measurements?.readSpeed ?? NSNull(), "b": i.measurements?.breakSeconds ?? NSNull(),
         ]
         if let plan = await stepPlan(ctx, i, path: chosen) {
-            o["plan"] = ["due": plan.due, "leaving": plan.leaving, "build": plan.build, "k": plan.k ?? NSNull(), "threshold": plan.threshold, "path": chosen.rawValue, "cells": plan.cells, "fits": plan.fits] as [String: Any]
+            o["plan"] = ["due": plan.due, "leaving": plan.leaving, "build": plan.build, "k": plan.k ?? NSNull(), "threshold": plan.threshold, "path": chosen.rawValue] as [String: Any]
         }
         return o
     }
@@ -287,7 +290,9 @@ extension LocalLlamaProvider: BackgroundEngine {
         // The budget terms exactly as a turn computes them (`run`), with nothing prefixed and no continuation.
         // What the prewarm may read: the newest exchange (measured), never the window.
         let lastUser = conversation.indices.dropLast().last(where: { conversation[$0].role == .user }) ?? 0
-        let exchangeTokens = counts[lastUser..<(conversation.count - 1)].reduce(0, +) + 3 * (await perMessageTemplateTokens() ?? 0)
+        // The newest exchange's own messages and the framing of the user message that follows it, each at the measured framing per message.
+        let exchangeMessages = conversation.count - 1 - lastUser
+        let exchangeTokens = counts[lastUser..<(conversation.count - 1)].reduce(0, +) + (exchangeMessages + 1) * (await perMessageTemplateTokens() ?? 0)
         let rulesList = Array(alwaysRuleTexts.prefix(ruleSelection(window: ctx.contextSize)))
         let sysText = ChatTemplates.sanitize(rulesList.isEmpty ? persona : persona + PromptComposer.separator + RulesBlock.render(rulesList))
             + PromptComposer.suffix(protectedSuffix, tools: renderTools)
@@ -331,12 +336,16 @@ extension LocalLlamaProvider: BackgroundEngine {
     func advance(_ lane: JobLane, _ target: JobTarget) async throws -> JobProgress {
         guard let ctx = llamaContext, !isInactive else { throw JobError.noLane }
         if lane == .build, background.mechanism == .secondContext {
+            // Refused at the trigger, or no longer fitting: the build is read in the second sequence of the same context (shared cells).
             let want = background.secondCells
-            guard want > 0, MemoryEstimator.fitsBuild(extraBytes: MemoryEstimator.buildContextBytes(geometry: loadedGeometry, params: loadedParams, cells: want) + (await buildCheckpointBytes(ctx)),
-                                                      footprint: MemoryBudget.footprint()) else {
-                var p = JobProgress(); p.noRoom = true; return p
+            if !background.secondRefused, want > 0,
+               MemoryEstimator.fitsBuild(extraBytes: MemoryEstimator.buildContextBytes(geometry: loadedGeometry, params: loadedParams, cells: want) + (await buildCheckpointBytes(ctx)),
+                                         footprint: MemoryBudget.footprint()) {
+                _ = try await ctx.jobEnsureSecondContext(cells: want)
+            } else if !(await ctx.jobHasSecondContext) {
+                background.secondRefused = true
+                if !MemoryEstimator.fitsBuild(extraBytes: await buildCheckpointBytes(ctx), footprint: MemoryBudget.footprint()) { var p = JobProgress(); p.noRoom = true; return p }
             }
-            _ = try await ctx.jobEnsureSecondContext(cells: want)
         } else if lane == .build, !MemoryEstimator.fitsBuild(extraBytes: await buildCheckpointBytes(ctx), footprint: MemoryBudget.footprint()) {
             var p = JobProgress(); p.noRoom = true; return p   // the build's checkpoints do not fit beside what the app holds
         }

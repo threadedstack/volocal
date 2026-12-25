@@ -306,39 +306,6 @@ final class BackgroundJobTests: XCTestCase {
         XCTAssertFalse(MemoryEstimator.fitsBuild(extraBytes: 1, footprint: 0, limit: ContextSizing.headroomBytes))
     }
 
-    func testMaxBuildContextCellsFollowsWhatIsLeft() {
-        let g = ModelGeometry(arch: "llama", nLayer: 16, nEmbd: 2048, attnLayers: 16, kvHeads: 8, keyLength: 64, valueLength: 64, nVocab: 128_000, recurrentBytes: 0, contextLength: 8192)
-        let p = ContextInitParams()
-        let limit: UInt64 = 4096 * 1_048_576
-        let budget = MemoryEstimator.buildBudget(limit: limit)
-        let perCell = MemoryEstimator.kvBytesPerToken(g, params: p)
-        let fixed = MemoryEstimator.buildContextBytes(geometry: g, params: p, cells: 0)
-        let room = UInt64(perCell * 4096)
-        let cells = MemoryEstimator.maxBuildContextCells(geometry: g, params: p, extraBytes: 0, footprint: budget - fixed - room, limit: limit)
-        XCTAssertEqual(Double(cells), 4096, accuracy: Double(ContextSizing.granularity))
-        XCTAssertEqual(MemoryEstimator.maxBuildContextCells(geometry: g, params: p, extraBytes: 0, footprint: budget, limit: limit), 0)
-        // The build's checkpoints take from the same room.
-        XCTAssertLessThan(MemoryEstimator.maxBuildContextCells(geometry: g, params: p, extraBytes: room / 2, footprint: budget - fixed - room, limit: limit), cells)
-    }
-
-    func testASecondContextTheMemoryCannotHoldBuildsAShorterTail() {
-        let x = StepMeasurements(exchange: 100, readSpeed: 400, breakSeconds: 8)
-        let ex = Array(repeating: 100, count: 40)
-        let whole = CompactionStep.plan(path: .secondContext, free: 150, fixed: 500, exchanges: ex, notes: [], x)
-        XCTAssertTrue(whole.due); XCTAssertTrue(whole.fits)
-        XCTAssertEqual(whole.cells, whole.build + Int((whole.k.map { Double($0) * 100 } ?? 100).rounded(.up)))
-        // A limit of half of that: the tail shrinks to the largest run whose cells fit, never below the newest exchange.
-        let cut = CompactionStep.plan(path: .secondContext, free: 150, fixed: 500, exchanges: ex, notes: [], x, cellLimit: whole.cells / 2)
-        XCTAssertTrue(cut.due); XCTAssertTrue(cut.fits)
-        XCTAssertGreaterThan(cut.leaving, whole.leaving)
-        XCTAssertLessThanOrEqual(cut.cells, whole.cells / 2)
-        XCTAssertGreaterThan(CompactionStep.plan(path: .secondContext, free: 150, fixed: 500, exchanges: ex, notes: [], x, cellLimit: Int.max).cells, 0)
-        // Not even the newest exchange fits: due, and not buildable.
-        let none = CompactionStep.plan(path: .secondContext, free: 150, fixed: 500, exchanges: ex, notes: [], x, cellLimit: 10)
-        XCTAssertTrue(none.due); XCTAssertFalse(none.fits)
-        XCTAssertEqual(none.leaving, ex.count - 1)
-    }
-
     func testCalibrationTellsTheMechanismAndASwapWay() throws {
         let c = try ContextCalibration.decode(Data(#"{"version":1,"models":{"m":{"arch":"a","mechanism":2,"swapWay":1,"systemTrimAccepted":false},"n":{"arch":"b"}}}"#.utf8))
         XCTAssertEqual(c.models["m"]?.buildMechanism, .sharedCells)

@@ -12,7 +12,7 @@ final class ContextJobTests: XCTestCase {
         var o = LlamaLoadOptions()
         o.contextSize = 2048
         o.buildMechanism = mechanism; o.swapWay = way
-        if mechanism == .sharedCells { o.params.nSeqMax = 2; o.params.kvUnified = true }
+        if mechanism == .sharedCells || mechanism == .secondContext { o.params.nSeqMax = 2; o.params.kvUnified = true }
         return try LlamaContext.create(path: modelPath(), options: o)
     }
 
@@ -40,6 +40,20 @@ final class ContextJobTests: XCTestCase {
         let swap = try await ctx.jobSwap(target: target(6))
         XCTAssertNotNil(swap)
         XCTAssertEqual(swap?.way, .contextStateCopy)
+    }
+
+    func testASecondContextRefusedAtTheTriggerBuildsInSharedCellsAndSwaps() async throws {
+        let ctx = try make(.secondContext)   // the provider never calls jobEnsureSecondContext when the fit check refuses it
+        let t = target(6)
+        try await build(ctx, t)
+        let held = await ctx.jobResident(.build)
+        XCTAssertGreaterThan(held, 0, "the build is read in the second sequence of the same context")
+        let hasSecond = await ctx.jobHasSecondContext
+        XCTAssertFalse(hasSecond)
+        let swap = try await ctx.jobSwap(target: t)
+        XCTAssertEqual(swap?.way, .stateCopy)
+        let live = await ctx.jobResident(.live)
+        XCTAssertEqual(live, held)
     }
 
     func testASwapNeverReplacesSequenceZeroAfterAStopOrASuspend() async throws {
