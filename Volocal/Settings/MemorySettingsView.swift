@@ -76,11 +76,10 @@ struct MemorySettingsView: View {
                 Toggle("Automatic wait", isOn: Binding(get: { store.memory.longestWaitSeconds == nil },
                                                        set: { store.memory.longestWaitSeconds = $0 ? nil : 2 }))
                     .harnessControl(id: "memory.wait.auto") { store.memory.longestWaitSeconds = store.memory.longestWaitSeconds == nil ? 2 : nil }
-                if let wait = store.memory.longestWaitSeconds {
-                    Stepper("Longest wait for memory: \(String(format: "%.1f", wait)) s", value: Binding(get: { wait }, set: { store.memory.longestWaitSeconds = $0 }),
-                            in: 0.5...30, step: 0.5)
-                        .harnessControl(id: "memory.wait.step") { store.memory.longestWaitSeconds = wait + 0.5 }
-                }
+                Stepper("Longest wait for memory: \(store.memory.longestWaitSeconds.map { String(format: "%.1f s", $0) } ?? "automatic")",
+                        value: Binding(get: { store.memory.longestWaitSeconds ?? 0.5 }, set: { store.memory.longestWaitSeconds = $0 }), in: 0.5...30, step: 0.5)
+                    .disabled(store.memory.longestWaitSeconds == nil)
+                    .harnessControl(id: "memory.wait.step") { if let wait = store.memory.longestWaitSeconds { store.memory.longestWaitSeconds = wait + 0.5 } }
             } footer: {
                 Text(MemoryCopy.recallDetail + " " + MemoryCopy.waitDetail)
             }
