@@ -20,11 +20,25 @@ enum WarningShedding {
         var rebuildSeconds = 0.0
     }
 
-    /// How far the process is short of the floor the sizing keeps: `available` should be at least the headroom plus the weights (the weights
-    /// are mapped, so they sit outside the footprint the limit counts, but are part of the total the headroom was measured against).
-    static func excess(availableBytes: UInt64, weightsBytes: UInt64, headroomBytes: UInt64 = ContextSizing.headroomBytes) -> UInt64 {
-        let floor = headroomBytes + weightsBytes
-        return floor > availableBytes ? floor - availableBytes : 0
+    /// What is resident at a settled full window beyond what the sizing counts and beyond the checkpoints, measured on the iPhone 13 Pro Max
+    /// (default model, projector up, camera on, the window full, at the moment the system's own warning arrived, so before anything was
+    /// shed): footprint minus (`otherModelsBytes` + projector and encoder buffer + the estimate's own footprint) minus the checkpoints held.
+    /// Run 1: 2071.2 - (280 + 653.3 + 505.0) - 413.0 = 219.9 MB; run 2: 2069.8 - (280 + 653.3 + 505.0) - 429.1 = 202.4 MB
+    /// (docs/ai/evidence/CKPT/design-point.json). The largest of the runs, rounded up to a whole MB, as `ContextSizing.otherModelsBytes` is.
+    static let settledExtraBytes: UInt64 = 220 * 1_048_576
+
+    /// The available memory of a process at its design point: the limit minus what the plan puts in the footprint (`plannedFootprintBytes` =
+    /// other models + projector and encoder buffer + the estimate's footprint, the terms `ContextSizing.automatic` counts, with the mapped
+    /// weights outside it as the estimate's `footprintBytes` is), the checkpoints it holds, and the measured extra of a settled window.
+    static func plannedAvailable(limitBytes: UInt64, plannedFootprintBytes: UInt64, checkpointBytes: UInt64) -> UInt64 {
+        let used = plannedFootprintBytes + checkpointBytes + settledExtraBytes
+        return limitBytes > used ? limitBytes - used : 0
+    }
+
+    /// How far the process is short of its design point: 0 inside it (a warning at the design point frees nothing), and exactly what it
+    /// exceeds the plan by otherwise.
+    static func excess(availableBytes: UInt64, plannedAvailableBytes: UInt64) -> UInt64 {
+        plannedAvailableBytes > availableBytes ? plannedAvailableBytes - availableBytes : 0
     }
 
     /// The cheapest set (projector and checkpoints) whose bytes cover `excess`; everything when nothing covers it, nothing when `excess` is 0.

@@ -74,11 +74,32 @@ final class WarningSheddingTests: XCTestCase {
         [.init(kind: .system, tokens: 253, bytes: 56 * mb), .init(kind: .rolling, tokens: 30_780, bytes: 357 * mb)]
     }
 
-    func testNoExcessWhenTheFloorIsKept() {
-        // available 2025 MB with the weights 1266 MB: floor 1391 + 1266 = 2657 MB: short by 632 MB
-        XCTAssertEqual(WarningShedding.excess(availableBytes: 2025 * mb, weightsBytes: 1266 * mb), 632 * mb)
-        XCTAssertEqual(WarningShedding.excess(availableBytes: 2700 * mb, weightsBytes: 1266 * mb), 0)
+    func testNothingFreedAtTheDesignPoint() {
+        // the plan: 280 + 653.3 + 505 = 1438.3 MB, checkpoints 413 MB held: planned available = 4096 - (1438.3 + 413 + 220)
+        let plannedFootprint = UInt64(1438.3 * 1_048_576.0)
+        let pa = WarningShedding.plannedAvailable(limitBytes: 4096 * mb, plannedFootprintBytes: plannedFootprint, checkpointBytes: 413 * mb)
+        XCTAssertEqual(Double(pa) / 1_048_576, 4096 - 1438.3 - 413 - 220, accuracy: 0.01)
+        // measured at the warning: available 2024.8 and 2026.2 MB: inside
+        XCTAssertEqual(WarningShedding.excess(availableBytes: UInt64(2024.8 * 1_048_576.0), plannedAvailableBytes: pa), 0)
+        // 100 MB more resident than the design point is short by exactly 100 MB
+        XCTAssertEqual(WarningShedding.excess(availableBytes: pa - 100 * mb, plannedAvailableBytes: pa), 100 * mb)
         XCTAssertEqual(WarningShedding.plan(excess: 0, checkpoints: cks(), projectorBytes: 684 * mb, projectorRebuildSeconds: 2, readTokensPerSecond: 100), WarningShedding.Plan())
+    }
+
+    func testEqualCostFreesFewerBytes() {
+        // two sets with the same rebuild cost (0 s: nothing to re-read, no projector): the one that frees fewer bytes wins
+        let c = [WarningShedding.Checkpoint(kind: .turn, tokens: 100, bytes: 50 * mb), WarningShedding.Checkpoint(kind: .beforeLastFrame, tokens: 100, bytes: 80 * mb)]
+        let p = WarningShedding.plan(excess: 40 * mb, checkpoints: c, projectorBytes: 0, projectorRebuildSeconds: 0, readTokensPerSecond: 100)
+        XCTAssertEqual(p.dropCheckpoints, [.turn])
+    }
+
+    func testTheHandlerSheddsNothingInsideTheDesignPoint() async {
+        // wired through the provider: with no model loaded there is nothing to shed, the warning is counted and the detail stays empty
+        let llm = await MainActor.run { LocalLlamaProvider() }
+        await MainActor.run { llm.handleMemoryWarning() }
+        let (n, shed) = await MainActor.run { (llm.memoryWarnings, llm.lastWarningShed) }
+        XCTAssertEqual(n, 1)
+        XCTAssertTrue(shed.isEmpty)
     }
 
     func testProjectorGoesBeforeAnyCheckpointWhenItCoversTheExcess() {
