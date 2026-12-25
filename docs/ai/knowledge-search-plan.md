@@ -1,6 +1,6 @@
 # knowledge_search: spec and plan
 
-Status: **draft for approval, nothing built.** Lane `ks` (worktree `../volocal-lanes/ks`, branch `lane/ks`, from main).
+Status: **approved 2026-12-25, nothing built.** Lane `ks` (worktree `../volocal-lanes/ks`, branch `lane/ks`, from main). Building starts when main has the trained Qwen3.5-2B as the app's default model and the memory-compaction work. The lane takes main then, and the line references below are checked against it.
 
 Words used below:
 
@@ -27,7 +27,7 @@ Words used below:
 | Hosting | Release assets of a public GitHub repo, with a small catalog file the app reads. |
 | Settings | A **Knowledge** tab: web key, the list of packs with a filter, credits. |
 | `look`, then `knowledge_search` | `look` is not `final`, so after a picture the model can call `knowledge_search` about what it saw (item K05). |
-| When the model calls it | A call threshold for the offer that holds `knowledge_search`, measured with the memory tool's method (item K05). |
+| When the model calls it | A call threshold for the offer that holds `knowledge_search`, measured on the app's default model (the trained Qwen3.5-2B) with the memory tool's method (item K05). |
 
 ---
 
@@ -60,8 +60,8 @@ A question the picture alone answers still ends in one spoken reply; the checks 
 
 The app decides "call or speak" from the model's own probability of the call opener, against a threshold that belongs to the set of tools on offer (`Volocal/Tools/NativeToolCalling.swift:50-53`). Registering `knowledge_search` makes the normal offer `search_memory` + `knowledge_search`. K05 measures that offer's threshold the way the memory work measured its own (`docs/ai/evidence/T04/call-calibration.json`, `VolocalTests/MemoryCallThresholdTests.swift`):
 
-- **Phrases:** `VolocalTests/Resources/knowledge-phrases.json`, in the memory set's three groups and sizes (core 12, calibration 42, held-out 36). Each row expects `knowledge` (a fact question), `memory` (a memory question, taken from `memory-phrases.json`) or `none` (a sum, chat or an opinion: what the description says not to call it for). Fact questions that `memory-phrases.json` lists as unrelated expect `knowledge` here.
-- **Measurement:** the harness command `tool_decide` on the phone gives the opener's probability for each phrase with both tools on offer, and again with all three (`look`, `search_memory`, `knowledge_search`) on offer. The table is committed as `docs/ai/evidence/K05/call-calibration.json` with the model's name.
+- **Phrases:** `VolocalTests/Resources/knowledge-phrases.json`, in the memory set's three groups and sizes (core 12, calibration 42, held-out 36). Each row expects `knowledge` (a fact question), `memory` (a memory question, taken from `memory-phrases.json`) or `none` (a sum, chat, feelings or an opinion). These are the behaviours the model is trained on (the training contract: a fact question, "even an easy one", and "Is it true that...?" call `knowledge_search`; "a sum, chat, feelings or an opinion" gets a reply with no call), and the `knowledge` rows hold both kinds of fact question. Fact questions that `memory-phrases.json` lists as unrelated expect `knowledge` here.
+- **Measurement:** with the app's default model loaded (the trained Qwen3.5-2B), the harness command `tool_decide` on the phone gives the opener's probability for each phrase with both tools on offer, and again with all three (`look`, `search_memory`, `knowledge_search`) on offer. The table is committed as `docs/ai/evidence/K05/call-calibration.json` with the model's name.
 - **Rule:** the memory work's. On core and calibration, the value with the largest gap between the share of `knowledge` and `memory` phrases that call and the share of `none` phrases that call; ties go to the higher value. The held-out phrases are never used to choose.
 - **Code:** one more case in `threshold(for:)` and one constant. A unit test recomputes the constant from the committed table.
 
@@ -251,8 +251,8 @@ Steps 1 and 2 are how the best articles for a query are found; steps 3 and 4 fin
 |---|---|
 | Model | `bge-small-en-v1.5`, 33.4 million parameters, 384 numbers per vector. The one memory search uses. |
 | File | 8-bit GGUF, 36.8 MB; a required download with K00 |
-| Memory on the iPhone | How much the app's memory grows when the model loads: 17.3 MB with Qwen3.5-2B loaded (`docs/ai/evidence/T02/01-state.json`). Over 220 recorded loads: 16.4 MB in the middle, 75.9 MB at the most |
-| Speed on the iPhone, with Qwen3.5-2B loaded | query embedding 33 to 38 ms, on the CPU with 2 threads (`docs/ai/evidence/T02/05-name.json` to `08-query.json`) |
+| Memory on the iPhone | How much the app's memory grows when the model loads: 17.3 MB with the stock Qwen3.5-2B loaded (`docs/ai/evidence/T02/01-state.json`). Over 220 recorded loads: 16.4 MB in the middle, 75.9 MB at the most |
+| Speed on the iPhone, with the stock Qwen3.5-2B loaded | query embedding 33 to 38 ms, on the CPU with 2 threads (`docs/ai/evidence/T02/05-name.json` to `08-query.json`) |
 
 ---
 
@@ -340,7 +340,7 @@ The harness command `knowledge_run` and the stand-in server `brave-stub.py` are 
 - **Order inside the item:** register and change `look`; measure the phrases on the phone and commit the table; set the constant from it; then review, tests and the iPhone check.
 - **Tests (Simulator):** a `look` result does not end the tool rounds and the next pass offers the tools; the request a remote model gets on that pass carries the tools and nothing that forbids a call; after 3 rounds no tools are offered; the constant equals the value the rule gives on the committed table, and the condition for the three-tool offer holds on it; `threshold(for:)` gives it for `search_memory` + `knowledge_search` and gives the other offers what they have today; the tool section of the prompt equals the pinned file; the offered tools include `knowledge_search`.
 - **iPhone check (`validation/k05.sh`):**
-  0. Set up: the fixture pack is copied to the phone and installed (`knowledge_install`), and the key from `~/.config/tdsk` is set through the harness.
+  0. Set up: the fixture pack is copied to the phone and installed (`knowledge_install`), and the key from `~/.config/tdsk` is set through the harness. The phone runs the app's default model, the trained Qwen3.5-2B. For the runs with a remote model answering, the Mac server serves the same trained model with its projector (`scripts/mac-llm-server.sh`: `VOLOCAL_LLM_GGUF`, `VOLOCAL_LLM_MMPROJ`).
   1. A fact question the fixture pack covers returns `web` online (live Brave) and `offline` with results when the network is cut. A question no installed pack covers returns `{"source": "offline", "results": []}` with the network cut. With the network cut, the tools on offer still include `knowledge_search`. The network is cut with the app's existing offline switch (`OfflineGuard`), which the project's offline proof uses.
   2. One spoken fact question: the model calls `knowledge_search`, the result reaches it, and the reply says what the result says. The same turn is run once more with a remote model answering.
   3. The contract's check 4, with its own phrase: with a photo of a tortoise as the camera's source, ask "How long do these live?". Expect `look`, then `knowledge_search`, then one spoken reply. The same turn is run once more with a remote model answering.
