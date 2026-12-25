@@ -22,19 +22,6 @@ print(("PASS " if ok else "FAIL ")+sys.argv[3]); sys.exit(0 if ok else 1)
 PY
 }
 c() { local n="$1"; shift; $D cmd "$@" > "$EV/$n.json" 2>&1; }
-until_state() {
-  local n="$1" expr="$2" end=$(( $(date +%s) + $3 ))
-  while :; do
-    c "$n" idle_state '{}'
-    python3 -I - "$EV/$n.json" "$expr" <<'PY' && return 0
-import json,sys
-d=json.load(open(sys.argv[1])); r=d.get("result",d)
-sys.exit(0 if eval(sys.argv[2]) else 1)
-PY
-    [ "$(date +%s)" -ge "$end" ] && return 1
-    sleep 1
-  done
-}
 # The three questions ask for a saved fact in other words; the three plain ones have nothing to do with anything saved.
 ASK=("What number opens the garage?" "What do I call my beagle?" "Is there a food I can't stand?")
 PLAIN=("Tell me a joke." "What's the capital of Australia?" "Why is the sky blue?")
@@ -77,8 +64,7 @@ trap restore EXIT
 # Replies are read for a saved fact, so sampling is taken out of them: the same prompt gives the same reply.
 c 00-llm llm_config '{"maxTokens":48,"greedy":true}'
 c 00-on set_setting '{"key":"memory.autoRecall","value":true}'
-c 00-model embed_model '{"action":"download"}' 200
-until_state 00-loaded 'r["model"]["state"]=="ready"' 120
+c 00-loaded embed_model '{"action":"download"}' 200   # returns when the download has finished
 ck "$EV/00-loaded.json" 'r["model"]["state"]=="ready"' "the search model is on the phone"
 
 # 1. Gate on the phone: every question about a saved fact gets a block, ten unrelated utterances get none.
