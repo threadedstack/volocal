@@ -311,6 +311,9 @@ final class EmbeddingJob: IdleJob {
     private(set) var embedded = 0
     private(set) var failed = 0
     private(set) var stoppedMidText = 0
+    /// Entries (by id) whose text could not be embedded: left alone, so the job does not ask for them again.
+    private var skipped = Set<String>()
+    private(set) var embeddedEntries = 0
 
     init(store: TimelineStore, model: EmbedderModel, embedder: MemoryEmbedder = .shared) {
         self.store = store
@@ -332,7 +335,13 @@ final class EmbeddingJob: IdleJob {
         // Loading is work too: after launch and after the background, or when a search missed the model. After a
         // memory warning it comes back only for one of those needs or for turns waiting for a vector.
         if !model.isLoaded, !model.freedByMemoryWarning || embedder.wanted.value { return true }
-        return !(await nextRows(1)).isEmpty
+        if !(await nextRows(1)).isEmpty { return true }
+        return !(await nextEntries(1)).isEmpty
+    }
+
+    /// Notes, summaries and facts that wait for a vector (4.9), leaving out the ones that could not be embedded.
+    private func nextEntries(_ limit: Int) async -> [TimelineStore.EntryToEmbed] {
+        ((try? await store.entriesWithoutVector(model: embedder.modelID, limit: limit + skipped.count)) ?? []).filter { !skipped.contains($0.ref) }.prefix(limit).map { $0 }
     }
 
     func run(stop: IdleStop) async -> Bool {
@@ -367,13 +376,37 @@ final class EmbeddingJob: IdleJob {
                 cursor = max(cursor, row.seq)
             }
         }
+        // Then the notes, summaries and facts (4.9), one text at a time, the same way.
+        while !stop.requested {
+            let entries = await nextEntries(16)
+            if entries.isEmpty { break }
+            for e in entries {
+                if stop.requested { return worked }
+                do {
+                    let v = try await embedder.embed(e.text, query: false)
+                    try await store.putEntryVector(e, model: embedder.modelID, vector: v)
+                    embeddedEntries += 1
+                    worked = true
+                } catch let err as EmbedderError where err.description == EmbedderError.stopped.description {
+                    stoppedMidText += 1
+                    if stop.requested || abort.requested || !embedder.loadedFlag.value { return worked }
+                    await Task.yield()
+                    break
+                } catch {
+                    failed += 1
+                    skipped.insert(e.ref)
+                    logger.error("[idle] embedding \(e.kind) \(e.ref) failed: \(String(describing: error))")
+                    if !embedder.loadedFlag.value { return worked }
+                }
+            }
+        }
         return worked
     }
 
     /// Vectors belong to saved turns, which a reset or a model change does not remove: nothing to drop.
     func discardProgress() {}
 
-    var json: [String: Any] { ["embedded": embedded, "failed": failed, "stoppedMidText": stoppedMidText, "cursor": cursor] }
+    var json: [String: Any] { ["embedded": embedded, "embeddedEntries": embeddedEntries, "failed": failed, "stoppedMidText": stoppedMidText, "cursor": cursor] }
 }
 
 // MARK: - Engine jobs (context plan 4.4, 4.5)

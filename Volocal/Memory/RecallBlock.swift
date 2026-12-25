@@ -74,7 +74,7 @@ enum RecallBlock {
         var used = frame
         // A line is never shorter than its date and speaker label: when fewer cells than that are left, nothing more can fit.
         let least = min(count("0000-00-00, \(userLabel): \n"), count("0000-00-00, \(assistantLabel): \n"))
-        for hit in hits where usable(hit.turn) {
+        for hit in hits where hit.entry == nil && usable(hit.turn) {
             if ceiling - used < least { break }
             let turns = ([hit.turn] + [hit.neighbour].compactMap { $0 }).filter { usable($0) && !seen.contains($0.seq) }.sorted { $0.seq < $1.seq }
             guard !turns.isEmpty else { continue }

@@ -14,8 +14,13 @@ final class RemoteHistoryCut {
     /// The last request: tokens its parts counted to (system block, tools, messages) and the messages it carried, to read the
     /// server's reported prompt tokens against.
     var lastCounted: (tokens: Int, messages: Int)?
+    /// The memory block the last request carried (4.4): kept while the window's first exchange is the one it was built for, so the bytes before the
+    /// window stay the same from request to request and the server's prefix cache holds.
+    var memory: MemoryPart?
+    /// A compaction step was asked for now (harness `compact_now`): the next request moves every covered exchange out.
+    var stepNow = false
 
-    func reset() { start = 0; anchor = nil; retainedID = nil; lastCounted = nil }
+    func reset() { start = 0; anchor = nil; retainedID = nil; lastCounted = nil; memory = nil; stepNow = false }
 }
 
 extension RemoteHistoryCut {
@@ -64,16 +69,35 @@ extension LLMManager {
         }
         // Every message carries the template's tokens: they are part of what it costs in the window.
         let sized = counts.map { $0 + perMessage }
-        let room = max(0, budget.historyRoom + budget.template)
-        let hint = remoteCut.start > 0 && remoteCut.start < conversation.count
+        // What the window leaves before the memory block: the window less the system block, the rules, the tools and the reply reserve (each
+        // message carries its own template tokens in `sized`).
+        let roomBase = max(0, window.tokens - budget.system - budget.rules - budget.tools - budget.reply)
+        var hint = remoteCut.start > 0 && remoteCut.start < conversation.count
             && remoteCut.anchor == "\(conversation[remoteCut.start].role)|\(conversation[remoteCut.start].content)" ? remoteCut.start : 0
-        let start = HistoryWindow.start(roles: conversation.map(\.role), tokens: sized, room: room, startHint: hint,
-                                        protectFrom: ImageHistory.newestImageIndex(conversation))
+        // The step (4.4, remote): due when the cells left, `free`, are fewer than `e`, the mean exchange of the window; every exchange a note
+        // covers then leaves at once, so the request's prefix changes once per step.
+        let local = self.local
+        let rules = Array(alwaysRules.prefix(remoteRuleCount()))
+        let memCost = local.memoryCost(persona: local.persona, rules: rules, tools: local.promptTools.map(\.forLocal), count: local.tokenCounter)
+        if local.memory?.enabled == true {
+            let users = conversation.indices.filter { $0 >= hint && conversation[$0].role == .user }
+            let held = sized[hint...].reduce(0, +)
+            let free = roomBase - (remoteCut.memory?.tokens ?? 0) - held
+            if remoteCut.stepNow || (!users.isEmpty && Double(free) < Double(held) / Double(users.count)) {
+                hint = local.stepFormStart(conversation: conversation, from: hint)
+            }
+            remoteCut.stepNow = false
+        }
+        let newest = conversation.lastIndex(where: { $0.role == .user }).map { sized[$0...].reduce(0, +) } ?? 0
+        let settled = local.settleMemory(conversation: conversation, counts: sized, hint: hint, protectFrom: ImageHistory.newestImageIndex(conversation),
+                                         roomBase: roomBase, newest: newest, snapshot: remoteCut.memory, cost: memCost)
+        remoteCut.memory = local.memory?.enabled == true ? settled.part : nil
+        let start = settled.start
         remoteCut.start = start
         remoteCut.anchor = "\(conversation[start].role)|\(conversation[start].content)"
         remoteCut.retainedID = conversation[start].sourceID
         var kept = Array(conversation[start...])
-        remoteCut.lastCounted = (budget.system + budget.tools + counts[start...].reduce(0, +), kept.count + (system == nil ? 0 : 1))
+        remoteCut.lastCounted = (budget.system + budget.tools + settled.part.tokens + counts[start...].reduce(0, +), kept.count + (system == nil ? 0 : 1))
         // The same fitter as the local prompt, over the remote window: the persona is cut and the newest message truncated exactly as
         // locally. The fitter's own framing is taken out (the server's template is what frames its messages); each message instead costs
         // what the template adds per message, found by measuring the whole request and fitting again by what it exceeds the window by.
@@ -82,7 +106,7 @@ extension LLMManager {
         var persona = system?.content ?? "", protected = ""
         if !suffix.isEmpty, persona.hasSuffix(suffix) { persona = String(persona.dropLast(suffix.count)); protected = suffix }
         let hasToolSteps = kept.contains { $0.role == .tool || !$0.toolCalls.isEmpty }
-        var input = local.template.fitInput(persona: persona, protectedSuffix: protected, history: kept, thinking: .off, imageTokens: { costs[$0.id] ?? LlamaContext.imageFallbackTokens },
+        var input = local.template.fitInput(persona: persona, memory: settled.part.block.part, protectedSuffix: protected, history: kept, thinking: .off, imageTokens: { costs[$0.id] ?? LlamaContext.imageFallbackTokens },
                                             tooling: hasToolSteps ? ToolPrompt(format: local.toolFormat(), tools: tools) : nil)
         input.systemHead = ""; input.systemTail = ""; input.generationPrefix = ""
         for i in input.turns.indices { input.turns[i].head = ""; input.turns[i].tail = "" }
@@ -105,9 +129,9 @@ extension LLMManager {
             if t.body == ChatTemplates.sanitize(source[t.source].content) { m.content = source[t.source].content }
             return m
         }
-        let head = system.map { _ in [ChatMessage(role: .system, content: fit.persona + fit.suffix)] } ?? []
+        let head = system.map { _ in [ChatMessage(role: .system, content: fit.persona + fit.memory + fit.suffix)] } ?? []
         if start > 0 || fit.droppedTurns > 0 || fit.newestTurnTruncated {
-            logger.info("[llm.remote] window start=\(start) kept=\(kept.count) of=\(conversation.count) room=\(room) n=\(window.tokens) source=\(window.source.rawValue) fitted_dropped=\(fit.droppedTurns) newest_truncated=\(fit.newestTurnTruncated)")
+            logger.info("[llm.remote] window start=\(start) kept=\(kept.count) of=\(conversation.count) room=\(roomBase - settled.part.tokens) memory=\(settled.part.tokens) n=\(window.tokens) source=\(window.source.rawValue) fitted_dropped=\(fit.droppedTurns) newest_truncated=\(fit.newestTurnTruncated)")
         }
         return head + kept
     }

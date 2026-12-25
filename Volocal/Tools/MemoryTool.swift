@@ -97,10 +97,13 @@ final class MemoryTool: Tool {
         var out = "", seen = Set<Int64>(), used = 0
         // Each block is counted once; the newline between blocks costs what it costs.
         let separator = bound == nil ? 0 : await sources.tokens("\n")
+        func oneLine(_ s: String) -> String { s.split(whereSeparator: \.isNewline).joined(separator: " ").trimmingCharacters(in: .whitespaces) }
         for hit in hits {
-            let turns = [hit.turn, hit.neighbour].compactMap { $0 }.filter { !seen.contains($0.seq) }.sorted { $0.seq < $1.seq }
+            // A note, summary or fact is one dated line, with its kind where a turn has its speaker.
+            let turns = hit.entry != nil ? [hit.turn] : [hit.turn, hit.neighbour].compactMap { $0 }.filter { !seen.contains($0.seq) }.sorted { $0.seq < $1.seq }
             guard !turns.isEmpty else { continue }
-            let block = turns.map { "[\(day($0.ts)), \($0.role.rawValue)] " + $0.text.split(whereSeparator: \.isNewline).joined(separator: " ").trimmingCharacters(in: .whitespaces) }.joined(separator: "\n")
+            let block = hit.entry.map { "[\(day($0.ts)), \($0.kind)] " + oneLine($0.text) }
+                ?? turns.map { "[\(day($0.ts)), \($0.role.rawValue)] " + oneLine($0.text) }.joined(separator: "\n")
             var cost = 0
             if let bound {
                 cost = await sources.tokens(block) + (out.isEmpty ? 0 : separator)
@@ -108,7 +111,7 @@ final class MemoryTool: Tool {
             }
             used += cost
             out = out.isEmpty ? block : out + "\n" + block
-            turns.forEach { seen.insert($0.seq) }
+            if hit.entry == nil { turns.forEach { seen.insert($0.seq) } }
         }
         return out
     }
