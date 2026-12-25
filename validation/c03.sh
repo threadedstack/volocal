@@ -8,19 +8,15 @@
 # relaunch restores the newest whole exchanges that fit n and the next turn's window is H again. At the automatic size: the window is
 # filled and the full-window read is measured and reported with the size of what it read; a normal turn with its prefix reused is not worse
 # than the baseline main's build produced (docs/ai/evidence/C03/baseline.json: first token and first audio, plus the baseline's own spread).
-#   validation/c03.sh baseline <main-checkout>   BUILDS AND INSTALLS MAIN'S CODE (a checkout without the C03 code) and writes
-#                                                 docs/ai/evidence/C03/baseline.json from its normal turns; the lane's code is not installed.
-#   validation/c03.sh                            the check, on the lane's build.
+#   The baseline (docs/ai/evidence/C03/baseline.json: normal, bounded-read and lost-sequence turns) is committed evidence made once by
+#   scripts/c03-baseline.sh from the pinned pre-C03 commit 4dfb9eef. This check asserts the file exists, that its `_commit` is that commit and an
+#   ancestor of main, and compares a normal turn with it.
 # Evidence -> docs/ai/evidence/C03/ (files named p2-*).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 EV="$ROOT/docs/ai/evidence/C03"; mkdir -p "$EV"
 MODE=check; DROOT="$ROOT"
-if [ "${1:-}" = baseline ]; then
-  MODE=baseline; DROOT="$(cd "${2:?baseline needs the main checkout}" && pwd)"
-  [ -x "$DROOT/scripts/device.sh" ] || { echo "FAIL $DROOT is not a checkout of the app"; exit 1; }
-  [ ! -f "$DROOT/Volocal/LLM/ContextBudget.swift" ] || { echo "FAIL $DROOT already has the C03 code: the baseline is main's"; exit 1; }
-fi
+PIN=4dfb9eefb52a26938dea8bc6d5c06a47994acba7
 BASE="$EV/baseline.json"
 d() { (cd "$DROOT" && scripts/device.sh "$@"); }
 fail=0
@@ -66,16 +62,11 @@ PY
   c "$1" seed_history "$body" 120
 }
 
-if [ $MODE = baseline ]; then d deploy > "$EV/p2-deploy-$MODE.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
-else
-# The measuring key installs only this lane's build: main's rows are the committed baseline, made by the key above, from a commit this lane contains.
-[ -f "$BASE" ] || { echo "FAIL no baseline at $BASE: run 'validation/c03.sh baseline <main-checkout>' first"; exit 1; }
-BC=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1]))['commit'])" "$BASE")
-git merge-base --is-ancestor "$BC" HEAD || { echo "FAIL the baseline's commit $BC is not in this build's history"; exit 1; }
-git -C "$ROOT" cat-file -e "$BC:Volocal/LLM/ContextBudget.swift" 2>/dev/null && { echo "FAIL the baseline's commit already has the C03 code"; exit 1; }
+[ -f "$BASE" ] || { echo "FAIL no baseline at $BASE: scripts/c03-baseline.sh $PIN turns makes it"; exit 1; }
+BC=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1])).get('_commit',''))" "$BASE")
+[ "$BC" = "$PIN" ] || { echo "FAIL $BASE was made at '$BC', not at the pinned commit $PIN"; exit 1; }
+git merge-base --is-ancestor "$BC" main || { echo "FAIL the baseline's commit $BC is not an ancestor of main"; exit 1; }
 d deploy > "$EV/p2-deploy-$MODE.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
-
-fi
 c 00-ready wait_ready '{"timeout":240}' 260
 c 00-isolate mic_isolate '{"on":true}'
 c 00-mode set_llm_mode '{"mode":"localOnly"}'
@@ -86,35 +77,6 @@ trap restore EXIT
 c 00-llm llm_config '{"maxTokens":48,"greedy":true}'
 c 00-recall set_setting '{"key":"memory.autoRecall","value":false}'   # recall is not what this check is about
 
-if [ $MODE = baseline ]; then
-  # Three kinds of turn on main's build at its loaded size: a normal turn (prefix reused), a bounded read (the history was replaced, so the
-  # cut prompt is read from the system block) and a lost sequence (prefix reuse off: nothing is reused). Main cannot hold a full window, so
-  # these are its rows of each kind; the new build's full-window read is reported, not compared.
-  loaded 00-auto auto
-  c bt-reset reset_chat '{}'
-  for i in 0 1 2; do c "bt$i" timeline_turn "{\"text\":\"Say one short sentence about the number $i.\"}" 90; done
-  for i in 0 1 2; do c "ba$i" tts_capture "{\"llm\":\"Say one short sentence about the number $i.\",\"serial\":true}" 150; done
-  seed bb-seed 40 0
-  c bb-turn timeline_turn '{"text":"Say one short sentence about the number 9."}' 90
-  c bb-audio tts_capture '{"llm":"Say one short sentence about the number 10.","serial":true}' 150
-  c bl-off llm_prefix_reuse '{"enabled":false}'
-  c bl-turn timeline_turn '{"text":"Say one short sentence about the number 11."}' 90
-  c bl-audio tts_capture '{"llm":"Say one short sentence about the number 12.","serial":true}' 150
-  c bl-on llm_prefix_reuse '{"enabled":true}'
-  COMMIT=$(git -C "$DROOT" rev-parse HEAD)
-  python3 -I - "$EV" "$BASE" "$COMMIT" <<'PY'
-import json,sys
-ev,out,commit=sys.argv[1:4]
-def r(n): d=json.load(open(f"{ev}/p2-{n}.json")); return d.get("result",d)
-ft=[r(f"bt{i}")["firstTokenMs"] for i in range(3)]; fa=[r(f"ba{i}")["firstAudioMs"] for i in range(3)]
-med=lambda v: sorted(v)[1]
-json.dump({"build":"main","commit":commit,"firstTokenMs":ft,"firstAudioMs":fa,"median":med(ft),"spread":max(ft)-min(ft),"audioMedian":med(fa),"audioSpread":max(fa)-min(fa),
-           "boundedRead":{"firstTokenMs":r("bb-turn")["firstTokenMs"],"firstAudioMs":r("bb-audio")["firstAudioMs"],"promptTokens":r("bb-turn")["prefix"]["total"]},
-           "lostSequence":{"firstTokenMs":r("bl-turn")["firstTokenMs"],"firstAudioMs":r("bl-audio")["firstAudioMs"],"promptTokens":r("bl-turn")["prefix"]["total"]}},open(out,"w"),indent=1,sort_keys=True)
-print("baseline",ft,fa)
-PY
-  exit 0
-fi
 # 1. A small user-override size: the window fills in seconds.
 c 01-set ui_set_text '{"id":"brain.nctx.value","text":"1024"}'
 c 01-apply ui_action '{"id":"brain.nctx.apply"}' 200

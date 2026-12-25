@@ -882,14 +882,14 @@ actor LlamaContext {
     /// Prompt tokens each image takes (image tokens plus the begin/end tokens around it), by image id, for
     /// fitting. Falls back to the `image_max_tokens` cap when an image cannot be measured.
     /// What an image costs when it cannot be measured (no projector, or the measure failed): the projector's own `image_max_tokens`
-    /// cap of 256 plus the begin and end tokens around it. The one source of that number: every place that prices an image without
+    /// cap (`VisionContext.imageMaxTokens`) plus the begin and end tokens around it. The one source of that number: every place that prices an image without
     /// a measurement uses this.
-    static let imageFallbackTokens = 256 + 2
+    static let imageFallbackTokens = VisionContext.imageMaxTokens + 2
 
     func imageCosts(_ images: [VisionImage]) -> [UUID: Int] {
         var out: [UUID: Int] = [:]
         for img in images where out[img.id] == nil {
-            out[img.id] = ((try? vision?.measure(img))?.tokens ?? Self.imageFallbackTokens - 2) + 2
+            out[img.id] = ((try? vision?.measure(img))?.tokens ?? VisionContext.imageMaxTokens) + 2
         }
         return out
     }
