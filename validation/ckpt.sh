@@ -31,6 +31,7 @@ fi
 START=$SECONDS
 $D ensure >/dev/null 2>&1
 $D cmd wait_ready '{"timeout":240}' 260 >/dev/null 2>&1
+$D cmd ckpt_hold '{"mb":0}' >/dev/null 2>&1 || { echo "FAIL the phone does not run this lane's build (no ckpt_hold): run validation/ckpt.sh install"; exit 1; }
 $D cmd get_settings > "$EV/settings0.json" 2>&1
 MODE0="$(python3 -I -c "import json;d=json.load(open('$EV/settings0.json'));print(d.get('result',d)['llm']['mode'])")" || { echo "FAIL cannot read llm.mode"; exit 1; }
 restore() {
@@ -104,14 +105,14 @@ drift=da["excessMB"]
 heldMB=H["before"]["availableMB"]-H["after"]["availableMB"]
 need(heldMB>=X-1,"(b) the held allocation took %.1f MB of available memory, asked %s"%(heldMB,X))
 db=B["detail"]; a1=B["before"]["availableMB"]; a2=B["settled"]["availableMB"]
-# the excess this script expects: the plan's available memory (case (a)'s) less the available memory it read after the hold; the readings of an idle
+# the excess this script expects: the plan's available memory (case (b)'s own: a turn between (a) and (b) may have lowered the settled value) less the available memory it read after the hold; the readings of an idle
 # process drift, so the allowance is the drift this run measured between its two idle readings (before the turn and before the hold), plus 1 MB of rounding
 noise=abs(H["before"]["availableMB"]-A["before"]["availableMB"])+1
-expect=da["plannedAvailableMB"]-a1
+expect=db["plannedAvailableMB"]-a1
 need(len(db["shed"])>0,"(b) nothing was shed with the footprint %.0f MB over the plan"%heldMB)
 freed=a2-a1-B["releasedHeldMB"]   # the held allocation was let go with the handler: its bytes are not the shed's
 need(freed>=db["excessMB"]-1,"(b) the readings show %.1f MB freed, the excess was %s MB (returned after %s s)"%(freed,db["excessMB"],B["returnedAfterS"]))
-need(abs(db["excessMB"]-expect)<=noise,"(b) the app's excess %s MB is not the %.1f MB this script expects (plan %s less the %.1f MB read at the warning; allowance %.1f)"%(db["excessMB"],expect,da["plannedAvailableMB"],a1,noise))
+need(abs(db["excessMB"]-expect)<=noise,"(b) the app's excess %s MB is not the %.1f MB this script expects (plan %s less the %.1f MB read at the warning; allowance %.1f)"%(db["excessMB"],expect,db["plannedAvailableMB"],a1,noise))
 need(db["excessMB"]<=heldMB+noise,"(b) the excess %s MB is more than the %.1f MB held"%(db["excessMB"],heldMB))
 need(cheapest(db) is not None and set(db["shed"])==cheapest(db),"(b) shed %s is not the cheapest covering set %s"%(db["shed"],cheapest(db)))
 need(any(c["kind"]=="rolling" for c in B["after"]["checkpoints"]),"(b) the rolling checkpoint did not survive")
