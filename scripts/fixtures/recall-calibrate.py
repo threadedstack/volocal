@@ -11,6 +11,8 @@ A positive is the score the saved turn a question is about gets; a negative is t
 utterance that is about none of them. Each threshold is the middle of the gap between the two when they separate, else
 the value that classifies the most of them correctly.
 """
+import sys
+sys.dont_write_bytecode = True
 import hashlib, importlib.util, json, pathlib, re, sqlite3, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]

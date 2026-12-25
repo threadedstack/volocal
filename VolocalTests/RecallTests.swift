@@ -340,6 +340,17 @@ final class RecallTests: XCTestCase {
         XCTAssertNil(p.lastRecall?.block)
     }
 
+    func testAnExactWordWhoseCosineIsBelowTheThresholdIsRecalledThroughTheTextBranch() async throws {
+        let q = "Garage code 4471"
+        let (p, _, _, mock) = try await pipeline(embedder: FakeEmbedder(vectors: [q: unit(5)]))   // far from the one saved vector
+        try await say(p, q)
+        let top = try XCTUnwrap(p.lastRecall?.candidates.first)
+        XCTAssertEqual(top.reason, .text)
+        XCTAssertLessThan(top.hit.cosine ?? 0, RecallGate.cosineThreshold)
+        XCTAssertTrue(try XCTUnwrap(mock.received.last?.last?.content).contains("The garage door code is 4471."))
+        XCTAssertEqual(p.lastRecall?.usedVectors, true)
+    }
+
     func testWhatTheMemoryBlockShowsIsNotRecalledAgain() async throws {
         let q = "When does my sibling get married?"
         let (p, _, _, mock) = try await pipeline(embedder: FakeEmbedder(vectors: [q: unit(0, tilt: 0.2)]))
@@ -464,5 +475,31 @@ final class RecallTests: XCTestCase {
         try store.set(key: "memory.autoRecall", value: false)
         XCTAssertFalse(SettingsStore(fileURL: file, keychain: kc).memory.autoRecall)
         XCTAssertTrue(SettingsStore.keys.contains("memory.autoRecall"))
+    }
+
+    // MARK: The turn after a recall turn (gaps T03.1)
+
+    func testACheckpointEndsAtTheLastUserMessageThatCarriesABlockAndIsAPrefixOfTheNextTurnsPrompt() {
+        let block = RecallBlock.header + "\n2026-12-02, the user said: The wedding is on June 14.\n" + RecallBlock.footer
+        let recalled = RecallBlock.prompt(recall: block, text: "When is it?")
+        let first: [ChatMessage] = [ChatMessage(role: .system, content: "You are Volo."), ChatMessage(role: .user, content: recalled)]
+        let hints = LocalLlamaProvider.prefixHints(template: ChatTemplates.qwen3, rendered: first, thinking: .off)
+        let end = try? XCTUnwrap(hints.userEndText)
+        XCTAssertTrue(end?.hasSuffix("When is it?") == true, "it ends where the user's words end: block and question are inside it")
+        // The next turn's prompt (the reply, then the next question) starts with that text, so its state is restorable.
+        let next = first + [ChatMessage(role: .assistant, content: "June 14."), ChatMessage(role: .user, content: "Thanks.")]
+        let rendered = ChatTemplates.qwen3.render(next, addGenerationPrompt: true, thinking: .off)
+        XCTAssertTrue(rendered.hasPrefix(end ?? "\u{0}"))
+        XCTAssertNil(LocalLlamaProvider.prefixHints(template: ChatTemplates.qwen3, rendered: [first[0], ChatMessage(role: .user, content: "When is it?")], thinking: .off).userEndText,
+                     "a message without a block takes no extra checkpoint")
+    }
+
+    // MARK: Privacy
+
+    func testThePolicySaysRecalledLinesGoToAConfiguredRemoteServer() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("docs/privacy-policy.html")
+        let html = try String(contentsOf: url, encoding: .utf8)
+        XCTAssertTrue(html.contains("any earlier parts of the conversation that Volocal recalls for the current question are sent to that server"))
+        XCTAssertTrue(html.contains("Nothing is sent to it when the remote model is off"))
     }
 }

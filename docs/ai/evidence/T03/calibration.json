@@ -9,12 +9,12 @@
  "cosineThreshold": 0.596,
  "textThreshold": 3.064,
  "cosine": {
-  "classified": "42/47",
+  "classified": "42/48",
   "positivesMin": 0.557,
   "negativesMax": 0.688
  },
  "text": {
-  "classified": "24/29",
+  "classified": "25/30",
   "positivesMin": 1.745,
   "negativesMax": 3.676,
   "unrelatedAboveCut": [
@@ -27,7 +27,8 @@
    "cilantro"
   ],
   "exactBelowCosineCut": [
-   "Zbigniew?"
+   "Zbigniew?",
+   "code"
   ]
  },
  "unrelatedAboveCosineCut": [
@@ -254,6 +255,14 @@
    "bestTextScore": 2.884,
    "targetCosine": 0.692,
    "targetTextScore": 2.884
+  },
+  {
+   "query": "code",
+   "kind": "exact",
+   "bestCosine": 0.558,
+   "bestTextScore": 3.438,
+   "targetCosine": 0.558,
+   "targetTextScore": 3.438
   },
   {
    "query": "Tell me a joke.",

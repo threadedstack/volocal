@@ -41,7 +41,7 @@ RELATED = [a for a, _ in ASK] + [
     "Can you suggest a recipe without the herb I dislike?", "Should I take Biscuit for a walk?"]
 # Exact names and numbers asked alone: the words are the only thing they share with the saved turn, so the text branch decides.
 EXACT = [("What's Zbigniew's number?", "0142"), ("Zbigniew?", "0142"), ("4471", "4471"), ("Biscuit", "biscuit"), ("Radiohead?", "radiohead"),
-         ("penicillin", "penicillin"), ("Lisbon", "lisbon"), ("Subaru Outback", "subaru"), ("cilantro", "cilantro")]
+         ("penicillin", "penicillin"), ("Lisbon", "lisbon"), ("Subaru Outback", "subaru"), ("cilantro", "cilantro"), ("code", "4471")]
 # The first ten are the "ten unrelated turns" that must recall nothing; the rest are recorded with them.
 UNRELATED = [
     "Tell me a joke.", "What's the capital of Australia?", "How do airplanes stay in the air?", "Can you count to ten?", "What should I read next?",
