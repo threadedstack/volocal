@@ -103,6 +103,15 @@ enum HarnessCommandsBackground {
             return ["reached": ok, "waitedMs": Date().timeIntervalSince(t0) * 1000, "background": local.background.json, "idle": pipeline.idle.json] as [String: Any]
         }
 
+        // Starts listening (the STT stream is up when this returns) so a recording can be injected over a reply: `toggle_listening` returns before it is.
+        h.register("listen_wait") { args in
+            let timeout = (args["timeout"] as? Double) ?? Double((args["timeout"] as? Int) ?? 30)
+            pipeline.debugEnsureSTTListening()
+            let t0 = Date()
+            while !pipeline.sttManager.isListening, Date().timeIntervalSince(t0) < timeout { try await Task.sleep(for: .milliseconds(25)) }
+            return ["listening": pipeline.sttManager.isListening, "waitedMs": Date().timeIntervalSince(t0) * 1000] as [String: Any]
+        }
+
         // Seeds `exchanges` exchanges of `messageTokens` tokens each (measured with the loaded tokenizer) in front of what the conversation
         // holds (`keep`), so a window can be filled to a size the arithmetic names. No LLM, no speech.
         h.register("bg_seed") { args in
@@ -147,6 +156,7 @@ enum HarnessCommandsBackground {
                 msgs.append((.assistant, HarnessCommandsContext.ProbeText.passage("fill reply \(i)", tokens: per, count: { ctx.tokenCountNow($0) })))
             }
             pipeline.debugAppendHistory(msgs)
+            pipeline.idle.poke()   // messages the harness wrote are work for the break, as a saved turn is
             return ["added": count, "untilDue": added, "meanExchangeTokens": e, "messages": pipeline.conversationHistory.count] as [String: Any]
         }
 
@@ -157,7 +167,11 @@ enum HarnessCommandsBackground {
             let prompt = local.lastPrompt
             let pieces = await ctx.pieces(of: prompt).pieces
             let tail = pieces.dropFirst(skip).reduce(into: Data()) { $0.append(contentsOf: $1) }
-            return ["tail": String(decoding: tail, as: UTF8.self), "tokens": max(0, pieces.count - skip), "promptTokens": pieces.count] as [String: Any]
+            let text = String(decoding: tail, as: UTF8.self)
+            // The mood opener is prefilled with the prompt as its own tokens when the pass offers tools (it is not in the prompt text): the turn read it too.
+            let stub = LocalLlamaProvider.moodPrefillStub
+            let stubTokens = (!text.hasSuffix(stub) && local.lastToolPass != nil) ? ctx.tokenCountNow(stub) : 0   // a pass with tools prefilled it
+            return ["tail": text, "tokens": max(0, pieces.count - skip), "promptTokens": pieces.count, "prefilledOpenerTokens": stubTokens] as [String: Any]
         }
 
         // One spoken turn (an injected recording in Documents) timed from the end of the utterance, with what the audio did and the job

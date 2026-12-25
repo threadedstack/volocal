@@ -102,6 +102,7 @@ c s0 bg_state
 echo "== $BASEKEY at n=$NCTX"
 ck "$EV/$KEY-s0.json" 'r["mechanism"] is not None and r["nCtx"]==int("'"$NCTX"'")' "the model loaded at the override size with a proven mechanism: $(j s0 'r["mechanismLabel"]')"
 MECH="$(j s0 'r["mechanism"]')"
+INPLACE=0; [ "$MECH" = 1 ] && INPLACE=1
 
 # A conversation of whole exchanges filling about half of the window, then the turns that follow are real ones through the LLM.
 c budget0 budget_state
@@ -127,14 +128,13 @@ turn t3 "$T3"
 c st2 bg_state
 c tail bg_tail "{\"skip\":$BOUND}"
 ck "$EV/$KEY-st2.json" 'r["lastPrefix"]["reused"]==int("'"$BOUND"'") and int("'"$BOUND"'")>0 and r["lastPrefix"]["total"]>r["lastPrefix"]["reused"]' "after a prewarm the turn reused exactly what the prewarm read ($BOUND of the prompt's tokens)"
-ck "$EV/$KEY-tail.json" 'r["tail"].startswith("'"$T3"'") and r["tokens"]==int("'"$(j st2 'r["lastPrefix"]["total"]-r["lastPrefix"]["reused"]')"'")' "reused == promptTokens - new user tokens: what the turn read is the new user message and what follows it, $(j tail 'r["tokens"]') tokens"
+ck "$EV/$KEY-tail.json" 'r["tail"].startswith("'"$T3"'") and r["tokens"]+r["prefilledOpenerTokens"]==int("'"$(j st2 'r["lastPrefix"]["total"]-r["lastPrefix"]["reused"]')"'")' "reused == promptTokens - new user tokens: what the turn read is the new user message and what follows it ($(j tail 'r["tokens"]') tokens, and the mood opener the turn prefilled with it: $(j tail 'r["prefilledOpenerTokens"]'))"
 
 # 3. A build is started (side_build); a turn injected while it is being read: sequence 0 is reused in full and the job later finishes from its progress.
 c w2 bg_wait '{"for":"prewarm","timeout":120}' 140
 c st3 bg_state
 LIVE3="$(j st3 'r["lanes"]["live"]')"; SWAPS3="$(j st3 'r["swaps"]+r["inPlaceRewrites"]')"
 c sb1 side_build '{"leaving":1}' 30
-INPLACE=0; [ "$MECH" = 1 ] && INPLACE=1
 if [ $INPLACE = 0 ]; then
   c w3 bg_wait '{"for":"build","timeout":60}' 80
   ck "$EV/$KEY-w3.json" 'r["reached"]' "the build is being read (cells in the build lane)"
@@ -167,7 +167,8 @@ if [ $INPLACE = 0 ]; then
   push "$(scripts/make-utterance.sh "Stop wait tell me about the moon" --gap-ms 300 --rate 150 --out build/utterances/c02-stop.aiff)" c02-stop.aiff || { echo "FAIL copy the barge recording"; exit 1; }
   c w6 bg_wait '{"for":"prewarm","timeout":120}' 140
   c st7 bg_state; SWAPS7="$(j st7 'r["swaps"]')"
-  $D cmd toggle_listening >/dev/null
+  c listen listen_wait '{}' 40
+  ck "$EV/$KEY-listen.json" 'r["listening"]' "the speech recogniser is up before the recording is injected"
   $D cmd inject_transcript '{"text":"Tell me a long story about a dragon who learns to bake bread in a mountain village, with at least fifteen sentences."}' >/dev/null
   c wb wait_burst '{"timeout":60,"minBurstMs":1300}' 70
   c sb2 side_build '{"leaving":2}' 30
