@@ -41,13 +41,14 @@ has() { [[ "+$PART+" == *"+$1+"* ]]; }
 DEF="$(python3 -I -c "import json;d=json.load(open('Volocal/Resources/model-catalog.json'));print(d['defaultID'].split('/')[-1])")"
 NCTX="${C01_NCTX:-4096}"          # the user-override size of the override part
 MECH="${C01_MECH_NCTX:-2048}"     # the small size the mechanism probes run at (they prove criteria of mechanism, not of size)
-MODE0=""; SAVING0=""; CTX0="null"; SAVED=0
+MODE0=""; SAVING0=""; CTX0="null"; CAM0=""; SAVED=0
 restore() {
   local rc=$?
   $D cmd reset_chat >/dev/null 2>&1
   $D cmd mic_isolate '{"on":false}' >/dev/null 2>&1
   if [ $SAVED = 1 ]; then
     [ -n "$SAVING0" ] && $D cmd timeline_saving "{\"on\":$SAVING0}" > "$EV/$KEY-restore-saving.json" 2>&1
+    [ -n "$CAM0" ] && $D cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAM0\"}" > "$EV/$KEY-restore-camera.json" 2>&1
     [ -n "$MODE0" ] && $D cmd set_setting "{\"key\":\"llm.mode\",\"value\":\"$MODE0\"}" > "$EV/$KEY-restore-mode.json" 2>&1
     $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":$CTX0}" > "$EV/$KEY-restore-ctx.json" 2>&1
   fi
@@ -57,16 +58,17 @@ restore() {
     $D state > "$EV/$KEY-restore-state.json" 2>&1
     $D cmd get_settings > "$EV/$KEY-restore-settings.json" 2>&1
     $D cmd timeline_saving '{}' > "$EV/$KEY-restore-saving-read.json" 2>&1
-    python3 -I - "$EV/$KEY-restore-state.json" "$EV/$KEY-restore-settings.json" "$EV/$KEY-restore-saving-read.json" "$DEF" "$SAVED" "$MODE0" "$SAVING0" "$1" <<'PY'
+    python3 -I - "$EV/$KEY-restore-state.json" "$EV/$KEY-restore-settings.json" "$EV/$KEY-restore-saving-read.json" "$DEF" "$SAVED" "$MODE0" "$SAVING0" "$1" "$CAM0" <<'PY'
 import json,sys
 ld=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
-st,se,sv=ld(sys.argv[1]),ld(sys.argv[2]),ld(sys.argv[3]); dflt,saved,mode0,saving0,final=sys.argv[4:9]
+st,se,sv=ld(sys.argv[1]),ld(sys.argv[2]),ld(sys.argv[3]); dflt,saved,mode0,saving0,final,cam0=sys.argv[4:10]
 b=st["ui"]["brain"]; bad=[]
 if b.get("loadState")!="ready": bad.append("model not ready: %s" % b.get("loadState"))
 if st["model"].get("activeModelID")!=dflt: bad.append("active model %s, expected %s" % (st["model"].get("activeModelID"), dflt))
 if b.get("nCtx")!=b.get("nCtxAuto"): bad.append("context size %s is not the automatic %s" % (b.get("nCtx"), b.get("nCtxAuto")))
 if saved=="1":
     if se["llm"]["mode"]!=mode0: bad.append("llm.mode %s, expected %s" % (se["llm"]["mode"], mode0))
+    if cam0 and se["camera"]["mode"]!=cam0: bad.append("camera.mode %s, expected %s" % (se["camera"]["mode"], cam0))
     if str(sv["saving"]).lower()!=saving0: bad.append("timeline saving %s, expected %s" % (sv["saving"], saving0))
 if bad:
     print(("FAIL restore: " if final=="1" else "restore needs a select: ")+"; ".join(bad)); sys.exit(1)
@@ -105,12 +107,16 @@ s=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
 st,sv,f=s(sys.argv[1]),s(sys.argv[2]),sys.argv[3]
 mode=st["llm"]["mode"]; saving=sv["saving"]
 assert isinstance(mode,str) and isinstance(saving,bool)
-print("MODE0=%s SAVING0=%s CTX0=%s SAVED=1" % (mode, "true" if saving else "false", "'"+json.dumps(st.get("ctxByModelID",{}).get(f))+"'"))
+cam=st["camera"]["mode"]; assert isinstance(cam,str)
+print("MODE0=%s SAVING0=%s CTX0=%s CAM0=%s SAVED=1" % (mode, "true" if saving else "false", "'"+json.dumps(st.get("ctxByModelID",{}).get(f))+"'", cam))
 PY
 )" || { echo "FAIL cannot read the settings to put back (get_settings / timeline_saving): nothing was changed"; exit 1; }
 eval "$PARSED"
 $D cmd set_setting '{"key":"llm.mode","value":"localOnly"}' >/dev/null
 $D cmd mic_isolate '{"on":true}' >/dev/null
+# The turns are text turns: the camera (and with it the vision projector, 653 MB resident) is off while they run. With it on, the 402 MB
+# rolling checkpoint of a full window draws a memory warning that drops the checkpoint, and the next turn re-reads the window.
+if has turns || has override; then $D cmd set_setting '{"key":"camera.mode","value":"off"}' >/dev/null; fi
 $D cmd timeline_saving '{"on":false}' >/dev/null
 
 # The spoken turns: one that reads the window, then the turns that reuse it (3 on the default model, 2 on the others).
