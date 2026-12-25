@@ -135,6 +135,13 @@ final class ContextBudgetTests: XCTestCase {
 
     // MARK: Message counts
 
+    /// The window and the fitter get the same numbers whether a message carries its count or is tokenised now.
+    func testCachedCountsGiveTheSamePrompts() async {
+        let fresh = await PromptUnchangedTests.prompts()
+        let cached = await PromptUnchangedTests.prompts(prepare: { var m = $0; m.tokens = PromptUnchangedTests.count(m.content); m.tokenizer = "injected"; return m })
+        XCTAssertEqual(fresh, cached)
+    }
+
     func testOnlyNewTextIsTokenised() async {
         var a = ChatMessage(role: .user, content: "one two three"); a.tokens = 3; a.tokenizer = "m.gguf"
         var b = ChatMessage(role: .assistant, content: "four five"); b.tokens = 2; b.tokenizer = "other.gguf"   // counted by another model

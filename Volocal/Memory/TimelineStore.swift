@@ -160,7 +160,6 @@ actor TimelineStore {
         }
     }
 
-    /// The highest row number ever used (0 for an empty timeline).
     /// Records the token count of a row's text in its `meta` (JSON, so every other field stays as it is).
     func setTokens(seq: Int64, tokens: Int, tokenizer: String) throws {
         let s = try statement("UPDATE turns SET meta = json_set(COALESCE(meta, '{}'), '$.tokens', ?, '$.tokenizer', ?) WHERE seq = ?")
@@ -170,6 +169,7 @@ actor TimelineStore {
         try step(s)
     }
 
+    /// The highest row number ever used (0 for an empty timeline).
     func lastSeq() throws -> Int64 {
         let s = try statement("SELECT COALESCE(MAX(seq), 0) FROM turns")
         defer { sqlite3_reset(s) }

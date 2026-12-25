@@ -150,6 +150,7 @@
 		8083CEB1D956105EB4DC82E6 /* ToolFormatSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BAC83BFA792C05E64A90901 /* ToolFormatSupport.swift */; };
 		8114F851E777E7139BCB2485 /* ToolLoop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D8E1EC21FB8DF38CA540342 /* ToolLoop.swift */; };
 		81207194B679358B7412FEC4 /* ToolLoopTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C57749A3C8E8EC086D15611 /* ToolLoopTests.swift */; };
+		81556EA4DACF3744584DBEB0 /* PromptAssembly.swift in Sources */ = {isa = PBXBuildFile; fileRef = F17698CAD8E32C17B7D25E4B /* PromptAssembly.swift */; };
 		81966CDAC76CEACB0679DCD1 /* RemoteSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96E92BB903F809A0738B5F85 /* RemoteSettingsTests.swift */; };
 		81ACEF1BA8F009493D285588 /* VisionContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = E014F3527529C61CC6764717 /* VisionContext.swift */; };
 		82E7DA482C7E0D749A157431 /* AudioLevels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BD63D947CFB9934EED68FC0 /* AudioLevels.swift */; };
@@ -275,6 +276,7 @@
 		F387267D1BD267D810C327BA /* SystemMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = C792F48B773B8AB7FB665186 /* SystemMetrics.swift */; };
 		F3EC34F472CF749B37B85CCB /* TranscriptModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FCB971846F204238F996B03 /* TranscriptModel.swift */; };
 		F42749AF741E80EEBCE6B412 /* IdleWork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 932583EC67BC82B127D2D0B3 /* IdleWork.swift */; };
+		F4F5A8D97F14E7103A494C69 /* prompt-golden.source.txt in Resources */ = {isa = PBXBuildFile; fileRef = CCF838220E1BFED0C75753DB /* prompt-golden.source.txt */; };
 		F6040AE1E3DE693AC81FEB23 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B873CC49B056EFCF5A1E9C7 /* Keychain.swift */; };
 		F6503E52E8CD7CE4777D5DC7 /* FallbackCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7218A5674EF01C2B75812987 /* FallbackCoordinator.swift */; };
 		F8C76CF541FE593B8EF0F3B7 /* VLNetHookCF.c in Sources */ = {isa = PBXBuildFile; fileRef = B6290D4885AB3544F2236D87 /* VLNetHookCF.c */; };
@@ -522,6 +524,7 @@
 		CA2740080E7653F6B3AA1C63 /* UnifiedModelManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedModelManager.swift; sourceTree = "<group>"; };
 		CCAF921360FBAE1B5DC2DFB9 /* LocalLlamaProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalLlamaProvider.swift; sourceTree = "<group>"; };
 		CCDC24CD5200C980F790F626 /* RemoteDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteDiagnostics.swift; sourceTree = "<group>"; };
+		CCF838220E1BFED0C75753DB /* prompt-golden.source.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "prompt-golden.source.txt"; sourceTree = "<group>"; };
 		CD1040D821DB9199C7658293 /* VisionEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisionEngineTests.swift; sourceTree = "<group>"; };
 		CD55CD53C6E932FD238993AA /* MetricsOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricsOverlay.swift; sourceTree = "<group>"; };
 		CDA0C8E7EF430A28DF8478CA /* OpenAIToolFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIToolFormat.swift; sourceTree = "<group>"; };
@@ -573,6 +576,7 @@
 		EFE4C8A9044A10A312674363 /* KVEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KVEntry.swift; sourceTree = "<group>"; };
 		F00A9006F1E3E1FB283DCE59 /* VolocalApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VolocalApp.swift; sourceTree = "<group>"; };
 		F08AAD18FB01BF3AACE3A911 /* ContextBudget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextBudget.swift; sourceTree = "<group>"; };
+		F17698CAD8E32C17B7D25E4B /* PromptAssembly.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptAssembly.swift; sourceTree = "<group>"; };
 		F2C822A452DB2FE6DA5628CA /* PipelinePhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PipelinePhase.swift; sourceTree = "<group>"; };
 		F42124AFAD76D1721B0F69AA /* STTManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = STTManager.swift; sourceTree = "<group>"; };
 		F47F3DB48C0E4495EEF5445E /* SharedAudioEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedAudioEngine.swift; sourceTree = "<group>"; };
@@ -876,6 +880,7 @@
 			children = (
 				A4408CC461EA5D401B1481D1 /* control-manifest.json */,
 				1D3E663DDA3AD86281346160 /* prompt-golden.json */,
+				CCF838220E1BFED0C75753DB /* prompt-golden.source.txt */,
 				5AD0604AA85D306663E6837E /* tool-phrases.json */,
 				0EB099B8AE2392DFF11AE1FF /* x05-templates.json */,
 				29F73D55F84048AF6BFBD421 /* hf-trees */,
@@ -991,6 +996,7 @@
 				01A11670FA808E651313DD4A /* LLMRouter.swift */,
 				CCAF921360FBAE1B5DC2DFB9 /* LocalLlamaProvider.swift */,
 				B23D27464A28E8469DC03565 /* ModelSentinel.swift */,
+				F17698CAD8E32C17B7D25E4B /* PromptAssembly.swift */,
 				3BBF9BD5F45C22152DD7E6D0 /* PromptFitter.swift */,
 				CCDC24CD5200C980F790F626 /* RemoteDiagnostics.swift */,
 				CE03A372F0434EA0AF663D64 /* RemoteOpenAIProvider.swift */,
@@ -1260,6 +1266,7 @@
 				03B1C06C6F3B5772D9DC9B2E /* control-manifest.json in Resources */,
 				34A0DB3ADADC113ACBD1D1B0 /* ggml-org_gemma-3-4b-it-GGUF.json in Resources */,
 				D7A77B1F16894198DC19D13E /* prompt-golden.json in Resources */,
+				F4F5A8D97F14E7103A494C69 /* prompt-golden.source.txt in Resources */,
 				2ABCFFA2093A3007F681C4B7 /* red-circle.png in Resources */,
 				24E83FD80000A1C0FE11880F /* stop-text.png in Resources */,
 				4B71BE5496F812386CE3D777 /* tool-golden-templates.json in Resources */,
@@ -1504,6 +1511,7 @@
 				563EFD14BF95CB9F34832633 /* PipelinePhase.swift in Sources */,
 				95637663A2461440FAF22ABB /* PipelineView.swift in Sources */,
 				A093396DA053A94813E3FCA1 /* PowerMonitor.swift in Sources */,
+				81556EA4DACF3744584DBEB0 /* PromptAssembly.swift in Sources */,
 				57671669B28442ED11BF411E /* PromptComposer.swift in Sources */,
 				289F8C30ED24C336EDE238ED /* PromptFitter.swift in Sources */,
 				31B07FED1D0A739BE7C350B7 /* Qwen35ToolFormat.swift in Sources */,

@@ -933,30 +933,25 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
            historyAnchor == "\(conversation[historyStart].role)|\(conversation[historyStart].content)" {
             hint = historyStart
         }
-        let windowStart = HistoryWindow.start(roles: conversation.map(\.role), tokens: counts, config: historyWindow, startHint: hint,
-                                              protectFrom: ImageHistory.newestImageIndex(conversation))
+        let prefixTokens = prefix == nil ? 0 : await ctx.tokenCount(prefix ?? "")
+        // The tool section the template writes into the system prompt is not part of the persona the fitter counts: reserve it.
+        let toolTokens = renderTools.isEmpty ? 0 : await ctx.tokenCount(ToolFormats.toolsJSON(renderTools).joined(separator: "\n")) + 160
+        let stubWanted = prefix == nil && moodPrefillActive && tools.isEmpty && thinking == .off
+        let built = await Self.assemble(
+            conversation: conversation, counts: counts, hint: hint, historyWindow: historyWindow, persona: personaText, protectedSuffix: protectedSuffix,
+            renderTools: renderTools, tooling: tooling, template: template, thinking: thinking,
+            fitReserve: params.maxTokens + (thinking == .on ? params.thinkBudget : 0) + prefixTokens + toolTokens,
+            imageTokens: { imageCosts[$0.id] ?? 258 }, moodStub: stubWanted ? Self.moodPrefillStub : nil,
+            fit: { await ctx.fitPrompt($0, maxTokens: $1) })
+        let windowStart = built.windowStart, chat = built.chat, fit = built.fit, rendered = built.rendered
         // A pre-decode (prefillOnly) leaves the window state alone: the turn that follows computes it itself.
         if !prefillOnly {
             historyStart = windowStart
             historyAnchor = windowStart < conversation.count ? "\(conversation[windowStart].role)|\(conversation[windowStart].content)" : nil
         }
-        let chat = Array(conversation[windowStart...])
         lastHistoryKept = chat.count
         if windowStart > 0 {
             logger.info("[llm.history] window start=\(windowStart) kept=\(chat.count) of=\(conversation.count) max_turns=\(historyWindow.maxTurns) max_tokens=\(historyWindow.maxTokens)")
-        }
-        let prefixTokens = prefix == nil ? 0 : await ctx.tokenCount(prefix ?? "")
-        // The tool section the template writes into the system prompt is not part of the persona the fitter counts: reserve it.
-        let toolTokens = renderTools.isEmpty ? 0 : await ctx.tokenCount(ToolFormats.toolsJSON(renderTools).joined(separator: "\n")) + 160
-        let fit = await ctx.fitPrompt(
-            template.fitInput(persona: personaText, protectedSuffix: PromptComposer.suffix(protectedSuffix, tools: renderTools), history: chat, thinking: thinking,
-                               imageTokens: { imageCosts[$0.id] ?? 258 }, tooling: tooling),
-            maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0) + prefixTokens + toolTokens)
-        var rendered: [ChatMessage] = [ChatMessage(role: .system, content: fit.persona + fit.suffix)]
-        for t in fit.turns {
-            // The turn keeps its role, tool calls and call id; images stay unless the fitter collapsed them to text.
-            rendered.append(Self.fittedMessage(chat.indices.contains(t.source) ? chat[t.source] : ChatMessage(role: .user, content: ""),
-                                               body: t.body, keepImages: t.imageTokens != 0))
         }
         let promptImages = rendered.flatMap(\.images)
         if !prefillOnly {
@@ -968,7 +963,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 extraTexts: fit.turns.map(\.sizeExtra).filter { !$0.isEmpty },
                 incoming: conversation.last.map { $0.role == .user ? counts[counts.count - 1] : 0 } ?? 0)
         }
-        var prompt = template.render(rendered, addGenerationPrompt: true, thinking: thinking, tooling: tooling)
+        var prompt = built.prompt
         // M03: force the first mood tag. The assistant turn is opened with `[mood:` (R3-21 sentinel cut, after the
         // empty-think block where the template has one) and the model continues it. Thinking ON skips it (the
         // reasoning has to come first); a template that cannot place it disables it (`[tmpl] prefill disabled`).
@@ -992,9 +987,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             firstPosition = true
         } else if moodPrefillActive {
             if thinking == .off {
-                let withStub = template.render(rendered + [ChatMessage(role: .assistant, content: Self.moodPrefillStub)],
-                                               addGenerationPrompt: true, thinking: thinking, continueFinalAssistant: true, tooling: tooling)
-                if withStub.hasSuffix(Self.moodPrefillStub) { prompt = withStub; prefillStub = Self.moodPrefillStub }
+                if let withStub = built.stubbed { prompt = withStub; prefillStub = Self.moodPrefillStub }
                 else { logger.warning("[mood] prefill disabled reason=template") }
             } else {
                 logger.info("[mood] prefill skipped reason=thinking-on")
