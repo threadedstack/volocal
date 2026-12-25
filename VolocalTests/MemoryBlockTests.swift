@@ -51,8 +51,9 @@ final class MemoryBlockTests: XCTestCase {
     }
 
     func testForEveryCutNoShownEntryReachesTheVerbatimRowsAndNoStretchIsShownTwice() {
-        let entries = (0..<8).map { entry(.note, Int64($0 * 5 + 1), Int64($0 * 5 + 5), "note \($0)") }
-            + [entry(.day, 1, 20, "day one"), entry(.day, 21, 40, "day two"), entry(.period, 1, 40, "whole period")]
+        var entries: [MemoryEntry] = []
+        for i in 0..<8 { entries.append(entry(.note, Int64(i * 5 + 1), Int64(i * 5 + 5), "note \(i)")) }
+        entries += [entry(.day, 1, 20, "day one"), entry(.day, 21, 40, "day two"), entry(.period, 1, 40, "whole period")]
         for cut in Int64(1)...45 {
             let shown = block(entries, cut: cut).entries
             for e in shown { XCTAssertLessThan(e.lastSeq, cut, "cut \(cut)") }
@@ -61,12 +62,14 @@ final class MemoryBlockTests: XCTestCase {
     }
 
     func testEachStretchIsShownAtItsHighestFinishedLevelAndTheLowerOnesFillTheRest() {
-        let notes = (0..<4).map { entry(.note, Int64($0 * 10 + 1), Int64($0 * 10 + 10), "n\($0)") }
+        var notes: [MemoryEntry] = []
+        for i in 0..<4 { notes.append(entry(.note, Int64(i * 10 + 1), Int64(i * 10 + 10), "n\(i)")) }
         let day = entry(.day, 1, 20, "day over n0 and n1")
-        let b = block(notes + [day], cut: 41)
-        XCTAssertEqual(b.entries.map(\.text), ["day over n0 and n1", "n2", "n3"])
+        let all = notes + [day]
+        let b = block(all, cut: 41)
+        XCTAssertEqual(b.entries.map { $0.text }, ["day over n0 and n1", "n2", "n3"])
         // The day reaches into the verbatim exchanges at cut 15: its notes that end before it fill in.
-        XCTAssertEqual(block(notes + [day], cut: 15).entries.map(\.text), ["n0"])
+        XCTAssertEqual(block(all, cut: 15).entries.map { $0.text }, ["n0"])
     }
 
     func testFactsOfVerbatimExchangesAreLeftOut() {

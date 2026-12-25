@@ -18,10 +18,14 @@ final class MemoryPromptTests: XCTestCase {
 
     /// `n` exchanges of `per` words per message, rows numbered from 1 (user 2i+1, reply 2i+2).
     private func conversation(_ n: Int, per: Int = 10) -> [ChatMessage] {
-        (0..<n).flatMap { i in
-            [ChatMessage(role: .user, content: (0..<per).map { "u\(i)w\($0)" }.joined(separator: " "), seq: Int64(2 * i + 1)),
-             ChatMessage(role: .assistant, content: (0..<per).map { "a\(i)w\($0)" }.joined(separator: " "), seq: Int64(2 * i + 2))]
+        var out: [ChatMessage] = []
+        for i in 0..<n {
+            let u = (0..<per).map { "u\(i)w\($0)" }.joined(separator: " ")
+            let a = (0..<per).map { "a\(i)w\($0)" }.joined(separator: " ")
+            out.append(ChatMessage(role: .user, content: u, seq: Int64(2 * i + 1)))
+            out.append(ChatMessage(role: .assistant, content: a, seq: Int64(2 * i + 2)))
         }
+        return out
     }
     private func note(_ first: Int64, _ last: Int64, _ text: String) -> MemoryEntry {
         MemoryEntry(id: UUID(), level: .note, startTs: t0.addingTimeInterval(Double(first)), endTs: t0.addingTimeInterval(Double(last)), firstSeq: first, lastSeq: last, text: text)
@@ -213,13 +217,19 @@ final class MemoryPromptTests: XCTestCase {
         let m = LLMManager()
         m.local.memory = { let c = MemoryContext(store: nil); c.set(entries: [note(1, 6, "the first three exchanges")], facts: []); return c }()
         let line = String(repeating: "x", count: 100)
-        func exchange(_ i: Int) -> [ChatMessage] { [ChatMessage(role: .user, content: line, seq: Int64(2 * i + 1)), ChatMessage(role: .assistant, content: line, seq: Int64(2 * i + 2))] }
+        func exchange(_ i: Int) -> [ChatMessage] {
+            let user = ChatMessage(role: .user, content: line, seq: Int64(2 * i + 1))
+            let reply = ChatMessage(role: .assistant, content: line, seq: Int64(2 * i + 2))
+            return [user, reply]
+        }
         let system = ChatMessage(role: .system, content: "sys")
         let terms = await m.local.budgetSnapshot(window: 1_000_000).budget
         let fixed = terms.system + terms.rules + terms.tools + terms.reply
         // Six exchanges and the newest message hold 1300 of a window with 1350 after the fixed terms: a step is due, and the three covered exchanges leave.
         m.local.contextParams.nCtx = fixed + 1350
-        let history = (0..<6).flatMap(exchange) + [ChatMessage(role: .user, content: line, seq: 13)]
+        var history: [ChatMessage] = []
+        for i in 0..<6 { history += exchange(i) }
+        history.append(ChatMessage(role: .user, content: line, seq: 13))
         let sent = await m.cutForRemote([system] + history)
         XCTAssertEqual(m.remoteCut.start, 6, "the three covered exchanges left together, not the fewest")
         XCTAssertEqual(sent.count, 1 + history.count - 6)
@@ -228,8 +238,10 @@ final class MemoryPromptTests: XCTestCase {
         XCTAssertEqual(m.remoteCut.memory?.block.entries.count, 1)
         // With room, the next request keeps the cut and the system block byte for byte: the server's prefix cache holds.
         m.local.contextParams.nCtx = fixed + 5000
-        let more = history.dropLast() + exchange(6)[1...] + [ChatMessage(role: .user, content: line, seq: 15)]
-        let again = await m.cutForRemote([system] + Array(more))
+        var more = Array(history.dropLast())
+        more.append(ChatMessage(role: .assistant, content: line, seq: 14))
+        more.append(ChatMessage(role: .user, content: line, seq: 15))
+        let again = await m.cutForRemote([system] + more)
         XCTAssertEqual(m.remoteCut.start, 6)
         XCTAssertEqual(again[0].content, sent[0].content)
         XCTAssertEqual(Array(again.dropFirst().prefix(sent.count - 2)).map(\.content), Array(sent.dropFirst().dropLast()).map(\.content))
@@ -242,8 +254,12 @@ final class MemoryPromptTests: XCTestCase {
         c.autoCompact = { false }
         m.local.memory = c
         let line = String(repeating: "x", count: 100)
-        let history = (0..<6).flatMap { i in [ChatMessage(role: .user, content: line, seq: Int64(2 * i + 1)), ChatMessage(role: .assistant, content: line, seq: Int64(2 * i + 2))] }
-            + [ChatMessage(role: .user, content: line, seq: 13)]
+        var history: [ChatMessage] = []
+        for i in 0..<6 {
+            history.append(ChatMessage(role: .user, content: line, seq: Int64(2 * i + 1)))
+            history.append(ChatMessage(role: .assistant, content: line, seq: Int64(2 * i + 2)))
+        }
+        history.append(ChatMessage(role: .user, content: line, seq: 13))
         let terms = await m.local.budgetSnapshot(window: 1_000_000).budget
         m.local.contextParams.nCtx = terms.system + terms.rules + terms.tools + terms.reply + 1350
         let sent = await m.cutForRemote([ChatMessage(role: .system, content: "sys")] + history)
