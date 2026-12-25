@@ -103,7 +103,7 @@ context is now per model and 36,864 for the default model, so the decisions that
 | Background build | side cells of 63 to 77% of the window at fixed sizes | cells beside the live prompt sized by `B`, three mechanisms proved in C01 (4.4) |
 | What leaves at a step | the tail of 50% of the budget stayed | in place only the fewest oldest exchanges; on the rebuild path every covered exchange, the tail is the uncovered turns |
 | Memory block size | at most 96 to 1,024 tokens, a share of the window | what the notes and summaries produce, thousands of tokens, cut only when the prompt would not fit (4.2) |
-| Recall purpose and size | at most 3 hits and 200 tokens, to replace what a 600-token window forgot | the window holds most of a day or more, so recall serves what is older than the window and the block holds the rows that pass the hub-corrected cosine z-score or the term-kind rule (4.10), within the free cells and the wait |
+| Recall purpose and size | at most 3 hits and 200 tokens, to replace what a 600-token window forgot | the window holds most of a day or more, so recall serves what is older than the window and the block holds the rows that pass the gap statistic on the hub-corrected cosine or the term-kind rule (4.10), within the free cells and the wait |
 | Search limits | 30 candidates per branch, a three-word minimum, a default of 5 | none (4.9): at weeks of turns every matching row must be rankable |
 | Lost-sequence rebuild | read the system block and about 600 tokens of history | the step-form prompt (memory block and the turns no note covers) is the state and the window regrows by turns (4.4) |
 | C01 scope | a table of every context step 1,024 to 8,192 | the mechanism proof and the baselines at each model's automatic size and one override size |
@@ -546,7 +546,7 @@ section 1): the automatic size of each model the checks load and one user-overri
 | Turn that interrupts a background job | the extra time over a normal turn, next to the measured stop latency of 4.5 |
 | Turn on a bounded read (window full without a ready prompt; sequence 0 lost) | the extra time over a normal turn, next to the measured size of what it read |
 | First turn after returning from background | model reload + the turn above |
-| Turn with automatic recall on, nothing recalled | the extra time over a normal turn (a turn never waits for the embedding model to load: while it is not loaded the turn uses full text only and the model loads in the next break) |
+| Turn with automatic recall on, nothing recalled | the extra time over a normal turn (a turn never waits for the embedding model to load: while it is not loaded recall is skipped for that turn and the model loads in the next break) |
 | Turn that carries a recall block | the extra time over a normal turn, next to the block's measured size over the reading speed |
 
 C01 measures the baseline and the per-model numbers; the checks of C02 to C04 apply the rows to the new code (C03 uses its
@@ -668,66 +668,88 @@ findable, which is how a fact whose note was cut still reaches the model.
 On every user turn, before the prompt is built, the app searches the timeline outside the live window with the
 user's words and adds the relevant hits itself. No decision by the model and no extra model pass.
 
-- **Gate (no model call):** relevance is decided on the raw cosine and on the row's own text, not on the fused rank. A row
-  enters the recall block if either rule passes; the rule was chosen and fitted on measurements (below).
-  1. **Hub-corrected cosine (CSLS), then a z-score.** With `N` stored vectors and `k = ⌈√N⌉` (it follows the row count), a
-     row `r` scores against the query `q` as `csls(q, r) = 2·cos(q, r) − hq − hr`, where `hq` is the mean cosine of `q` to its
-     `k` nearest stored rows and `hr` the mean cosine of `r` to its `k` nearest stored rows. The corrected scores of the query
-     over all rows have a mean and a spread; a row passes when its z-score against that distribution is at or above the
-     fitted cut `z*`. The correction removes the rows that are near everything (hubs), which a plain cosine cannot tell
-     from a real match.
-  2. **The term-kind rule.** A query term that the row's text matches (FTS5, the same tokeniser as 4.9) and that the embedding
-     model's own tokenizer splits into more than one word piece, which is what a name or a rare word looks like. It has no
-     cut.
+- **Gate (no model call):** relevance is decided on the query's own score distribution and on the row's own text, not on the
+  fused rank. A row enters the recall block if either rule passes. Both need the embedding model to be loaded (the first
+  needs the vectors, the second counts word pieces with the model's vocabulary); when it is not loaded recall is skipped for
+  that turn, as search answers from full text only in that case (4.9), the turn does not wait for it (it loads in the next
+  break), and no new mechanism is added.
+  1. **The gap statistic on the hub-corrected cosine.** For the query `q` and each stored row `r` of `N` rows, the corrected
+     score is `s(r) = 2·cos(q, r) − hq − hr`, where `hq` is the mean cosine of `q` to all rows and `hr` the mean cosine of `r`
+     to all the other rows (a row's hub mean excludes the row itself; it is kept as a running sum per row). The correction
+     removes the rows that are near everything (hubs). With `σ` the spread (standard deviation) of the corrected scores over
+     all rows, the gap is `g = (s(best) − s(second best)) / σ`. The best row passes when `g` is at or above the fitted cut
+     `g*`. Only the best row can pass by this rule.
+  2. **The term-kind rule.** A row passes when a query term that its text matches (FTS5, the same tokeniser as 4.9) is split
+     by the embedding model's own tokenizer into more than one word piece, which is what a name or a rare word looks like. It
+     has no cut. Prefix matching gives identical numbers.
+- **Where the statistic does not exist, only the term-kind rule decides.** `N` = 0 or 1 (no second-best row); `N` = 2 or
+  more but `σ` = 0 (all stored rows identical, so every corrected score is equal); the statistic needs two rows and a
+  non-zero spread, by construction. When the best and the second-best row have the same text, the second-best is taken from
+  the next row of different text, so a turn said twice does not suppress itself. The gap statistic's smallest `N` is not
+  measured (the earlier statistic's was 24); T03 measures and records the behaviour at `N` = 2, 3, 5 and 24.
 - **How it was measured.** The calibration set is committed: 92 saved turns, 61 positive queries (exact names and numbers
-  asked alone, a name inside a question, the same in a long turn, paraphrases) and 69 unrelated queries, on bge-small with
-  384 dimensions (`scripts/fixtures/recall-rules.py` and `recall-rules2.py`, results in
-  `docs/ai/evidence/T03/rules-results.json` and `rules2-results.json`, at t03 commit 88476335). A fitted cut is the smallest
-  value that lets no unrelated query through. Measured on this set, accepted positives / accepted unrelated:
+  asked alone, a name inside a question, the same in a long turn, paraphrases) and 69 unrelated queries, on bge-small with 384
+  dimensions, padded to `N` of 92, 400, 1,000, 4,000, 10,000 and 40,000 rows with seeded everyday filler that shares no term
+  with any positive query (nested: the rows of a smaller `N` are a prefix). `scripts/fixtures/recall-rules.py`,
+  `recall-rules2.py` and `recall-rules3.py`, results in `docs/ai/evidence/T03/rules-results.json`, `rules2-results.json`
+  and `rules3-results.json`. The cut is fitted once, at 2.855 (the highest unrelated gap over every `N`), and judged at every
+  `N`. Rule 1 (gap or term-kind), positives of 61 and unrelated accepted of 69, with the lowest accepted positive's margin
+  over the highest unrelated gap in spreads:
 
-  | Rule | Positives | Unrelated |
-  |---|---|---|
-  | Cosine ≥ 0.596 or the per-term BM25 ≥ 3.064 (a union of the two raw scores) | 49/61 | 41/69 |
-  | Cosine alone at 0.596 | 46/61 | 24/69 |
-  | Cosine alone, fitted to accept no unrelated | 4/61 | 0/69 |
-  | Text idf by term without the row length | 0/61 | 0/69 |
-  | Cosine against the best clause of the row | 2/61 (and 2 to 3 times the vectors) | 0/69 |
-  | z-score of the plain cosine | 28/61 | 0/69 |
-  | CSLS z-score alone, `k = √N` | 38/61 | 0/69 |
-  | Term-kind rule alone | 22/61 | 0/69 |
-  | **CSLS z-score or the term-kind rule** | **46/61** | **0/69** |
+  | N | 92 | 400 | 1,000 | 4,000 | 10,000 | 40,000 |
+  |---|---|---|---|---|---|---|
+  | Positives, gap or term-kind | 38 | 40 | 39 | 40 | 40 | 40 |
+  | Unrelated accepted | 0 | 0 | 0 | 0 | 0 | 0 |
+  | Positives by the gap alone | 16 | 19 | 19 | 18 | 18 | 18 |
+  | Margin (spreads) | 0.095 | 0.059 | 0.017 | 0.197 | 0.118 | 0.124 |
 
-  A union of a cosine cut and a BM25 cut cannot separate the classes: no cut on either score accepts the positives
-  without the unrelated queries. Rows of user turns only give the same 46/61 and 0/69, so all rows are used. `k = √N`
-  is better than `k` = all rows (CSLS cut alone 34/61 against 23/61; with the term-kind rule 43/61 against 35/61).
-- **What it finds and misses, by kind** (46 of 61): a name or word alone 11/15, the same in a long turn 5/7, a number alone
-  3/3, a name inside a question 11/11 (6/6 short, 5/5 in a long turn), a paraphrase 16/25. The misses are mainly paraphrases
-  and short names the embedder places near other rows; they are what `search_memory` (4.11) is for, the deliberate lookup.
-- **Held-out leakage, plainly.** Over 30 random half splits (fit the cut on one half of the unrelated queries, count on the
-  other half of both classes) the rule accepts 79% of the positives and **4% of the unrelated queries (3.8%)**: a fitted cut
-  does not guarantee that an unseen unrelated utterance is rejected, and about one in twenty-five can add a block. The cost
-  of a wrong block is a framed, possibly irrelevant snippet (4.10, "may or may not be relevant"), not a wrong answer by
-  construction.
-- **Labels.** 22 queries first labelled unrelated really match a saved turn (for example "I'm bored." against "I'm bored of
-  this show.") and were relabelled as positives, listed in the results file; 8 of them pass. With the strict original labels
-  the same rule gives 25/61 positives and 1/91 unrelated. Both are reported; the fit uses the relabelled set.
-- **Cost.** Per query: one scan of the stored vectors, the z-score and the top-`k` mean, 0.1 ms at 4,000 rows and 1.6 ms at
-  40,000 on the Mac. Each row's mean cosine to its `k` nearest rows is kept at write time (a per-row top-`k` list;
-  comparing the new row costs about 0.02 ms at 40,000 rows); a rebuild from scratch is 23 ms at 4,000 and 1.2 s at 40,000,
-  done as idle work (the T02 idle queue, 4.5), also when `k` has grown with `N`. The phone's numbers are measured in
-  `t03.sh`, not assumed.
-- **No hard-coded limits.** The cut `z*` is a fitted number from the committed set and script (4.72 at 88476335), written to
-  `docs/ai/evidence/T03/calibration.json`, not typed into the code; `k` follows the row count. The calibration evidence
-  records the embedding model's id; a different id fails the T03 check until the fit has been re-run. T05 re-fits the cut on
-  its five-week seed and records the block-size distribution (`docs/ai/evidence/T05/calibration.json`); if it does not hold
-  there, the evidence is what changes. R01b adds topic-phrase rows to the set and records the check in
-  `docs/ai/evidence/R01/calibration.json`. Without the embedding model only the term-kind rule decides (22/61, 0/69 on the
-  set). The gate decides relevance, not capacity: the size of a block is bounded only by the ceilings below. Most turns recall
-  nothing and pay only the search.
-- **What is added:** every hit that passes the gate, ordered by fused rank, each with the other half of its exchange, as
+  The term-kind rule alone accepts 22 of 61 positives, 0 of 69 unrelated and 1 of the 22 relabelled queries at every `N`.
+  **Rejected,** with the numbers:
+
+  | Rule | Result |
+  |---|---|
+  | z-score of the best row's corrected score (hub mean over the `⌈√N⌉` nearest rows), cut 4.72 fitted at 92 rows | unrelated accepted 0, 11, 21, 43, 50, 54 at the six `N` (the unrelated maximum z grows from 4.72 to 10.58): a cut fitted on a small timeline does not hold on a large one |
+  | the same z-score with the hub mean over all rows, cut 4.988 | unrelated accepted 0, 8, 10, 20, 27, 37 |
+  | z against `c·√(2 ln N)` (all rows) | at the cut fitted at 92 rows 0, 3, 2, 4, 4, 4 unrelated; at the cut stable over `N`, 26 to 41 positives |
+  | z against a Gaussian tail (all rows) | at the cut fitted at 92 rows 2, 8, 8, 14, 15, 16 unrelated |
+  | gap against the mean of the next `⌈√N⌉` rows (all rows) | at the cut stable over `N`, 23 to 36 positives, 0 unrelated; fitted at 92 rows, 0, 3, 3, 4, 5, 7 unrelated |
+  | gap with the hub mean over the `⌈√N⌉` nearest rows | 37 to 41 positives at the stable cut, no better than 38 to 40, and it needs a per-row list of nearest rows |
+  | cosine alone at 0.596 | 46/61, 24/69 unrelated (at 92 rows) |
+  | cosine or the per-term BM25 at 3.064 | 49/61, 41/69 unrelated (at 92 rows) |
+  | text idf by term without the row length | 0/61 |
+  | cosine against the best clause of a row | 2/61, and 2 to 3 times the vectors |
+
+  **Honest limits of the measurement.** 16 variants were compared on this one set; the held-out splits of
+  `recall-rules.py` and `recall-rules2.py` re-fit only the cut, not the choice of rule. The relabelling of 22 queries that
+  first looked unrelated and really match a saved turn is partly judgement; the strict-label figures sit beside the relabelled
+  ones. The margin above is small (0.017 spreads at 1,000 rows): the cut separates the committed set and is not a guarantee
+  for an unseen utterance. **Not yet measured for this rule:** the positives found and missed by kind, the held-out leakage
+  over random splits, the relabelled queries that pass, and the strict-label figures; T03 records them in
+  `docs/ai/evidence/T03/` before anything is claimed.
+- **Cost** (on the Mac, from `rules3-results.json`): per query one scan of all stored vectors with the correction, the spread
+  and the two best scores, 0.068 ms at 4,000 rows and 1.62 ms at 40,000. Per write the scan of the new row against all rows
+  (its hub sum) and adding that cosine to every row's running sum, 0.045 ms and 1.47 ms; per delete the scan of the deleted
+  vector and subtracting it from every running sum, 0.044 ms and 1.51 ms. Erase memory zeroes the sums; an embedder change
+  rebuilds them with the re-embedding the plan already has (4.9). The phone's figures are measured in `t03.sh`, not assumed.
+- **No hard-coded limits, and the calibration chain.** `g*` is a fitted number with its evidence, written to
+  `docs/ai/evidence/T03/calibration.json`, not typed into the code. The phone's vectors may drift from the Mac's, so the cut
+  the app ships is fitted by the committed script on the vectors of the embedder build the phone runs: a harness dump
+  (`embed_dump`) writes the embeddings of the calibration set (92 rows, 130 queries, the padded filler) from the phone, the
+  committed script fits the cut on the Mac, and the cut is committed in the calibration file. `t03.sh` then computes the
+  calibration set's statistics with the phone's embedder at the shipped cut and compares them with the Mac's committed
+  values. What is independent in that check and what is not, exactly: the phone's embedder run and the sizes it reaches are
+  independent of the Mac's fit; the 92 rows, the 130 queries and the seeded filler are the same set the cut was fitted on, so
+  the check proves the Mac's fit transfers to the phone's vectors, not that it generalises to new utterances (that is the
+  held-out measurement above, to be recorded). The calibration evidence records the embedding model's id; a different id fails
+  the T03 check until the fit has been re-run. T05 re-fits the cut on its five-week seed and records the block-size
+  distribution (`docs/ai/evidence/T05/calibration.json`); R01b adds topic-phrase rows to the set and records the check in
+  `docs/ai/evidence/R01/calibration.json`. The gate decides relevance, not capacity: the size of a block is bounded only by
+  the ceilings below. Most turns recall nothing and pay only the search.
+- **What is added:** every row that passes the gate (the best row if its gap passes, and the rows the term-kind rule passes), ordered by fused rank, each with the other half of its exchange, as
   whole dated lines (no line is cut), in a block in front of the user's text in the newest user message. Zero hits: no
-  block and no change to the prompt. One hit: a block of that hit. Equal scores: hits with the same raw score pass or
-  fail together, so all tied hits are kept. Size is bounded by two ceilings, both measured: the free cells,
+  block and no change to the prompt. One hit: a block of that hit. Equal scores: when the best two corrected scores
+  are equal the gap is 0 and the best row does not pass by the gap (the term-kind rule is unaffected); rows that pass the
+  term-kind rule are all kept. Size is bounded by two ceilings, both measured: the free cells,
   `H₀ − h − u`, where `H₀` is `H` of 4.1 (with `rul`) computed with `rec` = 0 (so the ceiling does not depend on the block it limits)
   and `u` the newest message; and the time the user accepts, `⌊v × w⌋` tokens, where `v` is the loaded model's measured
   read speed and `w` the setting "Longest wait for memory" (4.7). The ceiling is the smaller of the two. Highest-ranked
@@ -923,11 +945,13 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
 
 ### T03 Automatic recall
 
-- **Files:** `Memory/RecallGate.swift` (the CSLS z-score rule and the term-kind rule of 4.10, the fitted cut read from the
+- **Files:** `Memory/RecallGate.swift` (the gap statistic and the term-kind rule of 4.10, the fitted cut read from the
   calibration file; the term-kind rule gives exact names a path on every message),
-  `Memory/TimelineStore.swift` and `Pipeline/IdleWork.swift` (each row's mean cosine to its `k` nearest rows kept at write time,
-  rebuilt as idle work), `scripts/fixtures/recall-rules.py` and `recall-rules2.py` with `docs/ai/evidence/T03/rules-results.json`
-  and `rules2-results.json` (the committed calibration set, the fit and its results, re-run when the embedder changes),
+  `Memory/TimelineStore.swift` (each row's running sum of cosines to the other rows: added on write, subtracted on delete,
+  zeroed by Erase, rebuilt with the re-embedding), `scripts/fixtures/recall-rules.py`, `recall-rules2.py` and `recall-rules3.py`
+  with `docs/ai/evidence/T03/rules-results.json`, `rules2-results.json` and `rules3-results.json` (the committed calibration
+  set, the fit and its results, re-run when the embedder changes), harness `embed_dump` (the calibration set's embeddings from
+  the phone),
   `Memory/RecallBlock.swift` (the
   one place of the recall wording; builds whole lines within the free cells of 4.10, no hit count, no character cut);
   changed `Memory/TimelineSearch.swift` (no candidate depth, no default limit) and `Pipeline/IdleWork.swift` (`EmbeddingJob`: every
@@ -939,25 +963,31 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
   `state.timeline`). It starts from branch `t03-saved` (commit 20792ef2) rebased on main; its
   fixed hit count, token cap, line cut and per-hit halving are removed and the free cells of 4.1 bound the block. The
   free cells come from `ContextBudget` (C03), so T03 is built in parallel with C03 and integrates after it.
-- **Tests (sim):** the CSLS z-score on a fixture where a hub row has the highest plain cosine and fails while a true match
-  passes; `k = ⌈√N⌉` follows the row count; the per-row neighbour means kept at write time equal a rebuild from scratch;
-  the term-kind rule accepts a multi-piece name that the row's text matches and rejects a one-piece word, with no cut; a
-  message that passes neither adds nothing; without vectors only the term-kind rule decides; the committed set at the fitted
-  cut accepts none of the unrelated queries and the counts of accepted positives equal the evidence file; the calibration
-  evidence names the embedder id and the check fails for another; the block holds whole lines only and every
+- **Tests (sim):** the gap statistic on a fixture where a hub row has the highest plain cosine and fails while a true match
+  passes; a row's hub mean excludes the row itself; the running sums equal a recomputation after writes, deletes and Erase;
+  the statistic does not exist at `N` = 0 and 1, with all rows identical (`σ` = 0), and only the term-kind rule decides then;
+  the best and second-best with the same text take the next row of different text; the behaviour at `N` = 2, 3, 5 and 24 is
+  recorded; the term-kind rule accepts a multi-piece name that the row's text matches and rejects a one-piece word, with no
+  cut, and prefix matching gives the same result; with the embedder not loaded recall is skipped and the turn does not wait;
+  a message that passes neither rule adds nothing; the committed set at the shipped cut accepts none of the unrelated queries
+  at any padded `N`, and the counts of accepted positives equal the evidence file; the calibration evidence names the embedder
+  id and the check fails for another; the block holds whole lines only and every
   hit the gate passes is in it while the free cells allow; a hit that does not fit is left out and a shorter one is
   tried; the result changes with the free cells; the block is in the prompt form and not in the shown text or the saved
   `text`; it stays on its message on later turns (identical prompt prefix) and through a merge and a restore; nothing
   from the live window is recalled; recall off adds nothing; the remote request body carries the block; a search ranks every
   matching row and a one-word turn gets a vector (no candidate depth, no minimum, no default limit); the gate
-  decides with zero hits (no block), with one hit and with tied scores (all kept); an OR-joined match over several weeks of
-  seeded turns adds only the hits that pass.
+  decides with zero hits (no block), with one hit and with the best two scores equal (no gap pass); an OR-joined match over
+  several weeks of seeded turns adds only the hits that pass.
 - **On-device validation:** `validation/t03.sh` (serial-audio, local; estimated 6 minutes) and `validation/t03-remote.sh`
   (estimated 4 minutes), both: a name, a number and a
   preference planted, then Reset chat (they are now outside the window); asked in other words: the reply contains
-  each; an exact name asked alone, a real name from the committed set that the term-kind rule catches, is recalled; with recall off it does not; every unrelated query of the committed calibration set is rejected on the phone's embedder and the positives the
-  fitted rule passes are accepted (the counts recorded as measured, not as targets), the per-query cost and the per-write cost
-  measured on the phone, and the fit written to `docs/ai/evidence/T03/calibration.json`; the turn after a recall turn reuses its prompt in full (the checkpoint at the
+  each; an exact name asked alone, a real name from the committed set that the term-kind rule catches, is recalled; with recall off it does not; with the phone's embedder, `embed_dump` writes the calibration set's embeddings, the committed script fits the cut on the Mac
+  and the cut is committed in `docs/ai/evidence/T03/calibration.json`; `t03.sh` computes the set's statistics on the phone at
+  the shipped cut and compares them with the Mac's committed values (the drift is recorded); acceptance is zero unrelated
+  queries accepted at every padded size `t03.sh` can build in under 10 minutes (the largest size reached is recorded) and the
+  count of positives accepted is recorded as measured, not as a target; the per-query, per-write and per-delete cost are
+  measured on the phone; the turn after a recall turn reuses its prompt in full (the checkpoint at the
   end of the user message; gaps T03.1); first token for no-recall and recall turns against the same turns with recall
   off in the same session (the 4.6 rows, reported); the mood tag is present on recall turns.
 - **How the fact is put outside the window here:** Reset chat (the compaction that would move it out does not exist
@@ -1329,7 +1359,7 @@ Runs after T05 and every item before it, because the defaults depend on the fini
   model; the fit check and badge show that.
 - **Embedding model next to the chat model:** if it does not fit beside a heavy-KV chat model, the fit check shows it
   and search runs on full text for that model.
-- **Recall precision:** a wrong snippet can mislead a small model. The gate threshold is measured in T03 and the block
+- **Recall precision:** a wrong snippet can mislead a small model. The gate's cut is measured in T03, with its limits stated in 4.10, and the block
   is framed as possibly irrelevant to the model.
 - **Tool calling on small local models** is unreliable; automatic recall is the base and the tool an addition.
 - **Shared files with the other sessions:** rebases can conflict; edits there are kept small and the lane rebases at
@@ -1368,11 +1398,13 @@ Runs after T05 and every item before it, because the defaults depend on the fini
 12. Memories reach the model two ways: automatic recall on every turn (no model decision) and the `search_memory`
     tool. Recalled snippets ride on the newest user message, not the system block, so prompt reuse is kept.
 13. An interrupted reply is saved (flagged) although it is not put back into the live window.
-14. The recall gate is the hub-corrected cosine z-score or the term-kind rule (4.10), chosen and fitted on a committed
-    calibration set because a union of a cosine cut and a BM25 cut could not separate the classes (49/61 positives, 41/69
-    unrelated). The cut is a fitted number with its evidence file, re-fitted when the embedder id changes and in T05, not a
-    size limit; the size of a block is bounded only by the ceilings. The held-out leakage (about 4% of unrelated queries) is
-    stated in 4.10. The term-kind rule gives exact names a path on every message and passes only rows that match a name-like term.
+14. The recall gate is the gap statistic on the hub-corrected cosine (hub mean over all rows) or the term-kind rule (4.10), chosen
+    and fitted on a committed calibration set because a z-score of the best row fails as the timeline grows (a cut fitted at 92
+    rows accepts 54 of 69 unrelated queries at 40,000 rows) and a union of a cosine cut and a BM25 cut could not separate the
+    classes (49/61 positives, 41/69 unrelated). The cut is a fitted number with its evidence file, re-fitted when the embedder id
+    changes and in T05, not a size limit; the size of a block is bounded only by the ceilings. The held-out leakage for this
+    rule is not yet measured and is recorded in T03. The term-kind rule gives exact names a path on every message and passes
+    only rows that match a name-like term.
 15. `PromptComposer.personaTokenLimit` (a quarter of `n` on main) is left unchanged: it belongs to the persona feature and
     was not named in the instruction (the history window, the entry cap, the recall cap and the budget).
 
