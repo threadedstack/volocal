@@ -771,22 +771,22 @@ Shared contract on main: `Volocal/Tools/ToolTypes.swift` (`ToolValue`, `ToolFiel
 - The design, the files, the tests, the on-device validation and the acceptance of each of these items are in
   `docs/ai/context-plan.md` (rev 7), section 5. No hard-coded limits: the history window, the recall size and the
   compaction step come from the loaded context, the user's settings and measured quantities. T01 and T02 are done.
-  Dependencies: T03, T04 and C01 are independent and run in parallel; C02 needs C01; C03 needs C02; C04 needs C03;
-  T05 needs C04.
+  Dependencies: C03 (budget), C01 (mechanism proof), T03 and T04 are built in parallel; T03 and T04 integrate after
+  C03 (their bound is its free cells); C02 needs C01 and C03; C04 needs C02 and C03; T05 needs C04.
 - **T01 Timeline store and the saved conversation:** `Volocal/Memory/` (SQLite + FTS5 store, recorder), every turn
   saved by id, the conversation restored at launch, Reset chat as a marker row, Erase memory in the new Memory tab,
   privacy policy. Checks: `VolocalTests/TimelineStoreTests.swift` (sim), `validation/t01.sh` (iPhone).
 - **T02 Search (done):** full text and embeddings fused, `IdleWork`. Checks: `validation/t02.sh` (iPhone).
-- **T03 Automatic recall:** `Memory/RecallGate.swift`, `RecallBlock.swift`; every hit the gate passes, within the prompt's
-  room and the delay allowance; the checkpoint at the end of the user message (gaps T03.1). `validation/t03.sh`.
+- **T03 Automatic recall:** `Memory/RecallGate.swift`, `RecallBlock.swift`; every hit the gate passes, within the free cells
+  of the window; the checkpoint at the end of the user message (gaps T03.1). `validation/t03.sh`.
 - **T04 Memory tool:** `Tools/MemoryTool.swift` on the native tool-calling layer; tool results saved as `tool` rows
   (gaps T01.1). `validation/t04.sh`.
-- **C01 Side-sequence proof and baselines:** two sequences in one context, swap ways, prewarm boundary, the baselines of
-  the targets at the loaded size. Evidence `docs/ai/evidence/C01/`.
-- **C02 Side sequence, idle scheduler, prewarm:** `LLM/ContextBudget.swift`, `LlamaContext`, `IdleWork` engine jobs.
-  `validation/c02.sh`.
-- **C03 Budget, scaled window, bounded read:** `HistoryWindow` takes the budget's `H`; the fixed turn and token limits,
-  the entry cap, the persona fraction and the tool margin are deleted. `validation/c03.sh`.
+- **C01 Background-build mechanism proof and baselines:** unified second sequence, in-place trim, second context; swap
+  ways, prewarm boundary, the baselines of the targets at the loaded size. Evidence `docs/ai/evidence/C01/`.
+- **C02 Background build, idle scheduler, prewarm:** step arithmetic in `LLM/ContextBudget.swift`, `LlamaContext`,
+  `IdleWork` engine jobs. `validation/c02.sh`.
+- **C03 Budget, restore by token count, no fixed limits:** `LLM/ContextBudget.swift`; `HistoryWindow` takes the budget's
+  `H`; the fixed turn and token limits, the entry cap and the tool margin are deleted. `validation/c03.sh`.
 - **C04 Auto-compaction:** memory block, note jobs, facts. `validation/c04.sh`.
 - **T05 Scheduled compaction:** day and period summaries. `validation/t05.sh`.
 
