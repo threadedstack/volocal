@@ -417,6 +417,20 @@ final class RecallTests: XCTestCase {
         XCTAssertNil(restored.tokens)
     }
 
+    func testAnUtteranceMergedIntoARecalledMessageDoesNotCarryTheCountOfTheWordsAlone() async throws {
+        let (p, _, _, _) = try await pipeline()
+        p.debugTokenCounter = ({ $0.split(separator: " ").count }, "test-tokenizer")
+        p.conversationHistory.appendUserMessage("first words")
+        p.conversationHistory[0].recall = "[block]"
+        // The next utterance merges into the dangling recalled message (the interrupted turn left it without a reply).
+        p.conversationHistory.appendUserMessage("and more")
+        p.debugCountLastMessage()
+        XCTAssertEqual(p.conversationHistory.count, 1)
+        XCTAssertNotNil(p.conversationHistory[0].recall)
+        XCTAssertNil(p.conversationHistory[0].tokens, "the words alone are not what the model reads")
+        XCTAssertNil(p.conversationHistory.chatMessages[0].tokens)
+    }
+
     func testTheBlockIsInThePromptFormOnly() {
         var history: [ConversationMessage] = []
         history.appendUserMessage("When is it?")

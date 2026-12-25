@@ -421,8 +421,10 @@ final class VoicePipeline: ObservableObject {
         let i = conversationHistory.count - 1
         let text = conversationHistory[i].rawText ?? conversationHistory[i].text
         let n = counter.count(text)
-        conversationHistory[i].tokens = n
-        conversationHistory[i].tokenizer = counter.tokenizer
+        // A message that carries a recalled block (a merge into one keeps it) is read with the block in front: the provider counts that once.
+        let recalled = conversationHistory[i].recall != nil
+        conversationHistory[i].tokens = recalled ? nil : n
+        conversationHistory[i].tokenizer = recalled ? nil : counter.tokenizer
         if let seq { timeline?.recordTokens(seq: seq, tokens: rowText == text ? n : counter.count(rowText), tokenizer: counter.tokenizer) }
     }
 
@@ -437,6 +439,8 @@ final class VoicePipeline: ObservableObject {
     #if DEBUG
     /// Unit tests: a tokenizer for the rows, with no model loaded.
     var debugTokenCounter: (count: (String) -> Int, tokenizer: String)?
+    /// Unit tests: the count `handleUtterance` makes for the newest message.
+    func debugCountLastMessage() { countTokens(rowText: conversationHistory.last?.text ?? "", seq: nil) }
     #endif
 
     /// A reply row saved when the reply was cut short gets its count like every other row.
