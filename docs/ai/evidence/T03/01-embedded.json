@@ -1,46 +1,41 @@
 {
   "cmd" : "embed_backlog",
-  "endMs" : 534675369.123375,
-  "id" : "c17982274945593",
-  "launch" : "20261225-123712-e221",
+  "endMs" : 537243693.65920806,
+  "id" : "c179823006312089",
+  "launch" : "20261225-132034-9c1b",
   "ok" : true,
   "result" : {
     "backlog" : 0,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 3.6469697952270508,
+      "lastEmbedMs" : 3.4949779510498047,
       "loaded" : true,
-      "loadMs" : 69.78297233581543,
+      "loadMs" : 79.936027526855469,
       "maxTokens" : 512,
-      "meanEmbedMs" : 5.8418382769045625,
-      "residentMB" : 13.5,
+      "meanEmbedMs" : 5.7611309963723887,
+      "residentMB" : 26.199999999999999,
       "texts" : 92,
       "threads" : 2
     },
-    "footprintMB" : 1479.8,
+    "footprintMB" : 793.79999999999995,
     "idle" : {
       "blocker" : null,
       "break" : true,
-      "breakSamples" : 0,
-      "breakSeconds" : null,
       "jobs" : [
-        "prewarm",
-        "build-read",
         "topics",
         "embedding"
       ],
-      "lastStop" : "configuration",
+      "lastStop" : null,
       "maxConcurrent" : 1,
       "paused" : false,
-      "pending" : true,
+      "pending" : false,
       "running" : null,
       "runs" : {
-        "embedding" : 2,
-        "prewarm" : 1
+        "embedding" : 2
       },
       "stops" : {
-        "configuration" : 1
+
       }
     },
     "job" : {
@@ -59,7 +54,7 @@
       "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
       "reserveMB" : 0,
-      "residentMB" : 13.5,
+      "residentMB" : 26.199999999999999,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -72,7 +67,7 @@
     "seeded" : 0,
     "seededVectors" : 0,
     "vectors" : 92,
-    "waitedMs" : 3.2942916732281446
+    "waitedMs" : 3.8468750426545739
   },
-  "startMs" : 534675360.01662499
+  "startMs" : 537243684.49445796
 }

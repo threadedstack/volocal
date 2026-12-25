@@ -1,1 +1,95 @@
-DEVICE LOCKED by 'build-ckpt'. Run: scripts/device-lock.sh acquire <you> and export VOLOCAL_LOCK_OWNER=<you>
+{
+  "cmd" : "tool_state",
+  "endMs" : 537663119.022416,
+  "id" : "c1798230482309",
+  "launch" : "20261225-132734-5523",
+  "ok" : true,
+  "result" : {
+    "blocker" : null,
+    "calls" : 1,
+    "enabled" : [
+      "search_memory"
+    ],
+    "format" : "qwen35",
+    "history" : [
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "user",
+        "text" : "I'm worried about my exam."
+      },
+      {
+        "calls" : [
+          "search_memory"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_d463eeca",
+          "final" : false,
+          "images" : 0,
+          "kind" : "ok",
+          "name" : "search_memory",
+          "text" : "nothing found"
+        },
+        "role" : "tool",
+        "text" : "search_memory query=exam -> ok: nothing found"
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : "I hear you're worried about your exam. Let me know if you need help reviewing or strategizing."
+      }
+    ],
+    "lastCallText" : null,
+    "lastPass" : {
+      "calls" : 0,
+      "firstTop" : "I",
+      "firstWasCall" : false,
+      "format" : "qwen35",
+      "grammarArmed" : true,
+      "grammarTriggered" : false,
+      "pOpener" : 0.087475888431072235
+    },
+    "lastSteps" : [
+      {
+        "calls" : [
+          "search_memory"
+        ],
+        "results" : [
+          {
+            "callID" : "call_d463eeca",
+            "final" : false,
+            "images" : 0,
+            "kind" : "ok",
+            "name" : "search_memory",
+            "text" : "nothing found"
+          }
+        ]
+      }
+    ],
+    "lookActive" : false,
+    "registered" : [
+      "search_memory",
+      "echo_args",
+      "slow_echo",
+      "par_a",
+      "par_b",
+      "look"
+    ],
+    "steps" : 1,
+    "toolTurns" : 1
+  },
+  "startMs" : 537663115.36695802
+}

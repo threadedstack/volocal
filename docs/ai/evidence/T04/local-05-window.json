@@ -1,1 +1,61 @@
-DEVICE LOCKED by 'build-ckpt'. Run: scripts/device-lock.sh acquire <you> and export VOLOCAL_LOCK_OWNER=<you>
+{
+  "cmd" : "timeline_window",
+  "endMs" : 537647971.82987499,
+  "id" : "c179823046727547",
+  "launch" : "20261225-132734-5523",
+  "ok" : true,
+  "result" : {
+    "count" : 4,
+    "messages" : [
+      {
+        "calls" : [
+
+        ],
+        "id" : "AFC5C473-5054-422C-902E-709723817495",
+        "recall" : "",
+        "resultFor" : null,
+        "role" : "user",
+        "seq" : 34,
+        "text" : "What did I tell you earlier about the name of my pet axolotl? It is not in this conversation, so look it up.",
+        "ts" : 1798230437.126786
+      },
+      {
+        "calls" : [
+          "call_b6b8397d"
+        ],
+        "id" : "F3DFDC18-5E2B-4AAA-8A17-E1C0B6FCE499",
+        "recall" : "",
+        "resultFor" : null,
+        "role" : "assistant",
+        "seq" : null,
+        "text" : "",
+        "ts" : 1798230455.0973511
+      },
+      {
+        "calls" : [
+
+        ],
+        "id" : "035BE615-5FA7-49C2-A1DF-20F578CD1185",
+        "recall" : "",
+        "resultFor" : "call_b6b8397d",
+        "role" : "tool",
+        "seq" : 35,
+        "text" : "search_memory query=pet axolotl name -> ok: [2026-12-20, user] The name of my pet axolotl is Gwendolyn Fizzwick.\n[2026-12-20",
+        "ts" : 1798230439.941417
+      },
+      {
+        "calls" : [
+
+        ],
+        "id" : "F8082F1A-C545-4A44-85F1-19BFF6538703",
+        "recall" : "",
+        "resultFor" : null,
+        "role" : "assistant",
+        "seq" : 36,
+        "text" : "I remember you telling me the axolotl's name is Gwendolyn Fizzwick! That's a lovely name for your little friend.",
+        "ts" : 1798230445.325043
+      }
+    ]
+  },
+  "startMs" : 537647970.60433304
+}

@@ -3,6 +3,7 @@
 # before the cut stay identical from turn to turn between steps (the server's prefix cache is kept), and a step is due when `free < e` with `B` = 0.
 # The remote window is what the Mac's llama-server reports (`/props`).
 # covers: Volocal/LLM/ContextBudget.swift Volocal/LLM/ContextBudgetReader.swift Volocal/LLM/BackgroundWork.swift Volocal/LLM/RemoteOpenAIProvider.swift Volocal/LLM/LLMRouter.swift
+# covers: scripts/c01-install-check.sh
 # covers: Volocal/Debug/HarnessCommandsBackground.swift Volocal/Debug/HarnessCommandsBudget.swift scripts/mac-llm-server.sh
 # serial-audio
 # Needs the device lock (VOLOCAL_LOCK_OWNER) and the Mac's llama-server on the tailnet. Evidence -> docs/ai/evidence/C02/remote-*.json.
@@ -21,10 +22,9 @@ PY
 }
 scripts/mac-llm-server.sh status >/dev/null 2>&1 || scripts/mac-llm-server.sh start
 curl -sf "$BASE/v1/models" >/dev/null || { echo "FAIL the Mac's llama-server does not answer"; exit 1; }
-phone_identity() { $D cmd build_identity 2>/dev/null | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(d.get('result',d)['sha256'])" 2>/dev/null; }
-$D ensure >/dev/null 2>&1
-read -r WANT WANTFP < "$ROOT/build/c01-installed.identity" 2>/dev/null || WANT=""
-[ -n "$WANT" ] && [ "$(phone_identity)" = "$WANT" ] && [ "$(scripts/review.sh fingerprint)" = "$WANTFP" ] || { echo "FAIL the phone does not run this lane's current build: run c01@0-install first"; exit 1; }
+# The build and its bundled C01 calibration are installed by c01@0-install; this check fails unless the phone still runs that build.
+. scripts/c01-install-check.sh
+c01_require_install
 $D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
 c settings0 get_settings
 MODE0="$(python3 -I -c "import json;d=json.load(open('$EV/remote-settings0.json'));print(d.get('result',d)['llm']['mode'])")"
