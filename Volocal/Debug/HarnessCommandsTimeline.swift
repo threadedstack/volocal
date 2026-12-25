@@ -102,7 +102,7 @@ enum HarnessCommandsTimeline {
 
         // timeline_saving {on: Bool}: off = turns are not saved (the on/off first-token comparison).
         h.register("timeline_saving") { args in
-            guard let on = args["on"] as? Bool else { throw HarnessError("timeline_saving needs on: Bool") }
+            guard let on = args["on"] as? Bool else { return ["ok": true, "saving": !rec.debugSavingOff] as [String: Any] }   // no `on`: read the state
             rec.debugSavingOff = !on
             return ["ok": true, "saving": on] as [String: Any]
         }

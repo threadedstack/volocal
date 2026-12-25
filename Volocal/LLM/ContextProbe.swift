@@ -475,6 +475,10 @@ struct ContextCalibration: Codable, Equatable, Sendable {
         var trimAccepted: Bool?
         /// `seq_rm` back to the end of the system block accepted.
         var systemTrimAccepted: Bool?
+        /// What mechanism 1 was chosen on besides acceptance: whether the reply after the in-place change equalled a fresh prefill,
+        /// and how many of its greedy tokens agreed.
+        var inPlaceReplyIdentical: Bool?
+        var inPlaceCommonTokens: Int?
         var mechanism: Int?
         var swapWay: Int?
         var prewarmBoundaryExact: Bool?

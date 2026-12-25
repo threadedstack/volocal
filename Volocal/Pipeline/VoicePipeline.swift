@@ -506,7 +506,13 @@ final class VoicePipeline: ObservableObject {
         sttManager.onUtteranceCompleted = { [weak self] text in
             Task { @MainActor in
                 #if DEBUG
-                if let self, self.debugDropFinals { self.debugDroppedFinals.append(text); return }
+                if let self, self.debugDropFinals {
+                    // Dropped like a transcript that starts no turn: the recogniser and the utterance state are made ready for the next one.
+                    self.debugDroppedFinals.append(text)
+                    self.utteranceContext = nil
+                    self.sttManager.resetForNextUtterance()
+                    return
+                }
                 #endif
                 self?.handleUtterance(text, fromASR: true)
             }

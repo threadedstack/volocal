@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Merges what C01 measured for one model into Volocal/Resources/context-calibration.json.
 
-  scripts/c01-calibration.py mechanism <key> <ctx_matrix-mechanism.json>
-  scripts/c01-calibration.py baseline  <key> <baseline.json>      # {"engine": ..., "turns": ...}
+  scripts/c01-calibration.py mechanism <key> <result.json>   # the `mechanism` part of validation/c01.sh's evidence
+  scripts/c01-calibration.py baseline  <key> <result.json>   # {"engine": ..., "turns": ..., "turnsOverride"?: ...}
 
-The keys are the model keys of validation/c01-*.sh (qwen35, gemma3, llama, lfm2). The file layout is
+The keys are the catalog keys of validation/c01.sh (scripts/c01-model.py --list). The file layout is
 `ContextCalibration` in Volocal/LLM/ContextProbe.swift."""
 import json, os, sys
 
@@ -27,10 +27,13 @@ def main():
         v = r.get("verdict", {})
         pb = r.get("prewarmBoundary", {})
         pw = r.get("prewarm", {})
+        ip = r.get("inPlace", {})
         cur.update({
             "arch": r.get("arch", cur.get("arch", "")),
             "trimAccepted": v.get("trimAccepted"),
             "systemTrimAccepted": v.get("systemTrimAccepted"),
+            "inPlaceReplyIdentical": ip.get("replyIdentical"),
+            "inPlaceCommonTokens": ip.get("commonTokens"),
             "mechanism": v.get("mechanism"),
             "swapWay": v.get("swapWay"),
             "prewarmBoundaryExact": pb.get("exact"),

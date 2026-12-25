@@ -5,7 +5,7 @@ A check runs ONLY if the code it depends on changed since its last recorded pass
 
 Checks:
   test:<Suite>   an XCTestCase class in VolocalTests/ (roots = its test file)
-  val:<name>     validation/<name>.sh (roots = the script + paths listed on '# covers:' header lines)
+  val:<name>     validation/<name>.sh (a `# per-model: <cmd>` header makes one check val:<name>@<key> per printed key) (roots = the script + paths listed on '# covers:' header lines)
 
 Dependencies = the code the check itself tests, NOT a transitive closure (user: run only checks whose code
 changed; a closure made every check depend on the whole app, so every feature re-ran every check):
@@ -94,7 +94,19 @@ def suites():
     return out
 
 def validations():
-    return {'val:' + os.path.basename(f)[:-3]: f for f in files('validation', '.sh')}
+    """validation/<name>.sh is check `val:<name>`. A script with a header `# per-model: <command>` runs once per model: the command (run
+    from the repo root) prints the model keys, and each key is its own check `val:<name>@<key>`, passed and recorded separately; the script
+    gets the key as its first argument."""
+    out = {}
+    for f in files('validation', '.sh'):
+        name = os.path.basename(f)[:-3]
+        m = re.search(r'^# per-model:\s*(.+)$', read(f), re.M)
+        if not m:
+            out['val:' + name] = f
+            continue
+        for key in subprocess.check_output(m.group(1), shell=True, cwd=ROOT, text=True).split():
+            out['val:%s@%s' % (name, key)] = f
+    return out
 
 def roots_for(check):
     if check.startswith('test:'):

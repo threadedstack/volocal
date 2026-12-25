@@ -24,11 +24,10 @@ enum HarnessCommandsContext {
     static func install(pipeline: VoicePipeline) {
         Harness.shared.register("ctx_models") { _ in ["models": installedModels()] }
         Harness.shared.register("ctx_matrix") { args in
-            switch (args["part"] as? String) ?? "mechanism" {
-            case "mechanism": return try await mechanism(pipeline, args)
-            case "engine": return try await engine(pipeline, args)
+            switch (args["part"] as? String) ?? "probe" {
+            case "probe": return try await probe(pipeline, args)
             case "turns": return try await turns(pipeline, args)
-            default: throw HarnessError("ctx_matrix part: mechanism | engine | turns")
+            default: throw HarnessError("ctx_matrix part: probe | turns")
             }
         }
     }
@@ -137,50 +136,42 @@ enum HarnessCommandsContext {
         guard pipeline.sharedAudio.bridge.micIsolated else { throw HarnessError("ctx_matrix needs mic_isolate on: room sound must not start a turn during a probe") }
     }
 
-    static func mechanism(_ pipeline: VoicePipeline, _ args: [String: Any]) async throws -> Any {
-        try requireIsolatedMic(pipeline)
-        let m = try resolveModel(args)
-        let path = m.path
-        let nCtx = (args["nCtx"] as? Int) ?? 4096
-        let gen = (args["reply"] as? Int) ?? 24
-        let meta = try GGUFInfoStore.shared.metadata(path: path)
-        let base = SettingsStore.shared.ctxByModelID[m.file] ?? ContextInitParams()
-        return try await HarnessCommandsSampling.withActiveModelParked(pipeline: pipeline) {
-            let pm = try ProbeModel(path: path)
-            let sel = await GGUFTemplateRenderer.select(meta: meta) { pm.tokenize($0).count }
-            var seg = try segments(pm: pm, template: sel.template, nCtx: nCtx)
-            seg.base = base
-            let box = UncheckedBox((pm, seg, sel.template))
-            let vision: String?? = m.hasProjector ? .some(m.projector) : nil
-            let out = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<[String: Any]> in
-                let (pm, seg, template) = box.value
-                var o = runMechanism(pm, seg: seg, template: template, nCtx: nCtx, gen: gen)
-                if let vision {
-                    var v: [String: Any] = [:]
-                    section("vision", &v) {
-                        guard let projector = vision else { throw HarnessError("the projector of this model is not on the phone") }
-                        return try runVision(pm, mmproj: projector, seg: seg, nCtx: nCtx, gen: gen)
-                    }
-                    o["vision"] = v["vision"]
-                } else {
-                    o["vision"] = ["status": "notApplicable", "reason": "the catalog gives this model no projector"]
+    /// Mechanism sections for one model on probe weights already loaded (part of `probe`).
+    static func mechanismBody(_ pm: ProbeModel, meta: GGUFMetadata, m: (path: String, file: String, projector: String?, hasProjector: Bool),
+                              nCtx: Int, gen: Int, base: ContextInitParams) async throws -> [String: Any] {
+        let sel = await GGUFTemplateRenderer.select(meta: meta) { pm.tokenize($0).count }
+        var seg = try segments(pm: pm, template: sel.template, nCtx: nCtx)
+        seg.base = base
+        let box = UncheckedBox((pm, seg, sel.template))
+        let vision: String?? = m.hasProjector ? .some(m.projector) : nil
+        let out = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<[String: Any]> in
+            let (pm, seg, template) = box.value
+            var o = runMechanism(pm, seg: seg, template: template, nCtx: nCtx, gen: gen)
+            if let vision {
+                var v: [String: Any] = [:]
+                section("vision", &v) {
+                    guard let projector = vision else { throw HarnessError("the projector of this model is not on the phone") }
+                    return try runVision(pm, mmproj: projector, seg: seg, nCtx: nCtx, gen: gen)
                 }
-                return UncheckedBox(o)
-            }.value
-            var o = out.value
-            o["model"] = (path as NSString).lastPathComponent
-            o["arch"] = meta.arch
-            o["template"] = sel.template.id
-            o["nCtx"] = nCtx
-            o["contextParams"] = base.json
-            o["segments"] = seg.json
-            o["weightsMB"] = MemoryBudget.mb(pm.weightsBytes)
-            o["swaWindow"] = pm.swaWindow
-            o["recurrent"] = pm.isRecurrent
-            o["build"] = HarnessCommandsSampling.buildConfig
-            o["prewarmBoundary"] = prewarmBoundary(pm, template: sel.template)
-            return o
-        }
+                o["vision"] = v["vision"]
+            } else {
+                o["vision"] = ["status": "notApplicable", "reason": "the catalog gives this model no projector"]
+            }
+            return UncheckedBox(o)
+        }.value
+        var o = out.value
+        o["model"] = (m.path as NSString).lastPathComponent
+        o["arch"] = meta.arch
+        o["template"] = sel.template.id
+        o["nCtx"] = nCtx
+        o["contextParams"] = base.json
+        o["segments"] = seg.json
+        o["weightsMB"] = MemoryBudget.mb(pm.weightsBytes)
+        o["swaWindow"] = pm.swaWindow
+        o["recurrent"] = pm.isRecurrent
+        o["build"] = HarnessCommandsSampling.buildConfig
+        o["prewarmBoundary"] = prewarmBoundary(pm, template: sel.template)
+        return o
     }
 
     /// The projector file next to a model in the container (`hf/<repo>/mmproj-*.gguf`).
@@ -487,32 +478,49 @@ enum HarnessCommandsContext {
         }
     }
 
-    /// The trigger of 4.4 for a window of `n` cells, from the measured system block, reply reserve, exchange size and reading speed.
-    nonisolated static func trigger(n: Int, system: Int, reply: Int, exchange e: Int, tokensPerSecond v: Double) -> BuildTrigger.Result? {
-        BuildTrigger.due(window: n - system - reply, system: system, fixed: 0, exchange: e, note: max(1, e / planExampleNoteDivisor),
+    /// The trigger of 4.4 for a window of `n` cells: `H = n − sys − R − T` with the measured system block, the reply reserve and the
+    /// turn's own tokens `T` (the probe's question). Two terms of the plan's worked example are zero here and say why: `tools`
+    /// (the probe prompt offers no tools; the real tool block is measured with the real prompt in C02/C04) and `mem` (no notes exist
+    /// before C04; the notes of covered exchanges are counted in `B` through `note`).
+    nonisolated static func trigger(n: Int, system: Int, reply: Int, turn: Int, exchange e: Int, tokensPerSecond v: Double) -> BuildTrigger.Result? {
+        BuildTrigger.due(window: n - system - reply - turn, system: system, fixed: 0, exchange: e, note: max(1, e / planExampleNoteDivisor),
                          readPerBreak: v * planExampleBreakSeconds)
     }
 
-    static func engine(_ pipeline: VoicePipeline, _ args: [String: Any]) async throws -> Any {
+    /// `ctx_matrix{part:"probe", file, nCtx?: 4096, audio?}`: the mechanism proof at the small override size, then the baselines at the
+    /// loaded (automatic) size, on ONE load of the weights with the app's LLM parked. The model must be loaded in the app first
+    /// (`select_model`), at its automatic size.
+    static func probe(_ pipeline: VoicePipeline, _ args: [String: Any]) async throws -> Any {
         try requireIsolatedMic(pipeline)
+        let m = try resolveModel(args)
         let llm = pipeline.llmManager.local
-        guard llm.isModelLoaded, let loaded = llm.loadReport, let path = ModelRegistry.llmModelPath, let live = llm.context else {
-            throw HarnessError("ctx_matrix engine: load the model first (select_model)")
+        guard llm.isModelLoaded, let loaded = llm.loadReport, let live = llm.context, (ModelRegistry.llmModelPath.map { ($0 as NSString).lastPathComponent } ?? "") == m.file else {
+            throw HarnessError("ctx_matrix probe: select \(m.file) in the app first (select_model)")
         }
         let nCtx = loaded.nCtx
-        let small = (args["smallCtx"] as? Int) ?? 4096
+        let small = (args["nCtx"] as? Int) ?? 4096
         let gen = (args["reply"] as? Int) ?? 32
         let audio = args["audio"] as? String
-        let meta = try GGUFInfoStore.shared.metadata(path: path)
+        let meta = try GGUFInfoStore.shared.metadata(path: m.path)
         var base = llm.contextParams
         base.nCtx = nCtx
+        let mechBase = SettingsStore.shared.ctxByModelID[m.file] ?? ContextInitParams()
         let sysTokens = live.tokenCountNow(llm.persona + llm.protectedSuffix)
         let reply = llm.maxTokens
         // The recogniser runs and its final transcripts are dropped: no turn starts, nothing reaches the history or the timeline.
         pipeline.debugDropFinals = true
         defer { pipeline.debugDropFinals = false }
         return try await HarnessCommandsSampling.withActiveModelParked(pipeline: pipeline) {
-            let pm = try ProbeModel(path: path)
+            let pm = try ProbeModel(path: m.path)
+            let mech = try await mechanismBody(pm, meta: meta, m: m, nCtx: small, gen: 24, base: mechBase)
+            let eng = try await engineBody(pipeline, pm: pm, meta: meta, path: m.path, nCtx: nCtx, small: small, gen: gen, audio: audio, base: base, sysTokens: sysTokens, reply: reply)
+            return ["mechanism": mech, "engine": eng] as [String: Any]
+        }
+    }
+
+    static func engineBody(_ pipeline: VoicePipeline, pm: ProbeModel, meta: GGUFMetadata, path: String, nCtx: Int, small: Int, gen: Int, audio: String?,
+                           base: ContextInitParams, sysTokens: Int, reply: Int) async throws -> [String: Any] {
+        do {
             let sel = await GGUFTemplateRenderer.select(meta: meta) { pm.tokenize($0).count }
             var seg = try segments(pm: pm, template: sel.template, nCtx: small)
             seg.base = base
@@ -525,18 +533,19 @@ enum HarnessCommandsContext {
                                       "build": HarnessCommandsSampling.buildConfig, "contextParams": base.json, "systemTokens": sysTokens, "replyReserve": reply,
                                       "footprintParkedMB": MemoryBudget.mb(fp0), "weightsMB": MemoryBudget.mb(pm.weightsBytes)]
             for g in [sttRequest, sttStarted, sttEnded] { g.clear() }
-            // The state-copy parts run at the small size, where the buffers fit beside the context.
+            // Copy and restore time of the four checkpoint kinds at the small size, where the buffers surely fit.
             let phaseA = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<[String: Any]> in
                 let (pm, seg) = box.value
                 return UncheckedBox(try runCheckpoints(pm, seg: seg, nCtx: small, system: sysTokens, reply: reply))
             }.value
             out["checkpointsSmall"] = phaseA.value
-            // The full automatic size: reading speed with the window full, footprint at the trigger, sizes of the checkpoints.
-            let phaseB = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<[String: Any]> in
+            // The full automatic size: reading speed with the window full, footprint at the trigger, the four checkpoint kinds.
+            let phaseB = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<([String: Any], [UInt8]?)> in
                 let (pm, seg) = box.value
                 return UncheckedBox(try runFullSingle(pm, seg: seg, nCtx: nCtx, system: sysTokens, reply: reply, gen: gen))
             }.value
-            out.merge(phaseB.value) { $1 }
+            out.merge(phaseB.value.0) { $1 }
+            let saved = UncheckedBox(phaseB.value.1)
             // The unified buffer at the same depth, with the stop trials; the STT injection plays beside the second set.
             let plan = (out["trigger"] as? [String: Any]) ?? [:]
             let depth = (plan["depth"] as? Int) ?? 0, B = (plan["buildTokens"] as? Int) ?? 0
@@ -556,17 +565,15 @@ enum HarnessCommandsContext {
             defer { injection.cancel() }
             let phaseC = try await Task.detached(priority: .userInitiated) { () -> UncheckedBox<[String: Any]> in
                 let (pm, seg) = box.value
-                return UncheckedBox(try runFullUnified(pm, seg: seg, nCtx: nCtx, depth: depth, build: B, gen: gen, withSTT: audio != nil))
+                return UncheckedBox(try runFullUnified(pm, seg: seg, nCtx: nCtx, depth: depth, build: B, gen: gen, withSTT: audio != nil, saved: saved.value))
             }.value
             sttRequest.set()
             var inj = await injection.value
-            var trials = (phaseC.value["stopWithSTT"] as? [String: Any])?["windows"] as? [[Double]] ?? []
+            let trials = (phaseC.value["stopWithSTT"] as? [String: Any])?["windows"] as? [[Double]] ?? []
             let t0 = inj["startedAt"] as? Double ?? .infinity, t1 = inj["speechEndAt"] as? Double ?? 0
-            let inside = trials.filter { $0.count == 2 && $0[0] >= t0 && $0[1] <= t1 }.count
-            inj["trialsInside"] = inside
+            inj["trialsInside"] = trials.filter { $0.count == 2 && $0[0] >= t0 && $0[1] <= t1 }.count
             inj["trialsTotal"] = trials.count
             inj["droppedFinals"] = pipeline.debugDroppedFinals
-            trials = []
             var c = phaseC.value
             if var w = c["stopWithSTT"] as? [String: Any] { w["windows"] = nil; c["stopWithSTT"] = w }
             out.merge(c) { $1 }
@@ -586,7 +593,7 @@ enum HarnessCommandsContext {
         var fill: [Int32] = []
         for u in units { fill += u }
         let warm = try c.read(Array(fill.prefix(e * 4)), seq: 0, from: 0)
-        let plan = trigger(n: nCtx, system: system, reply: reply, exchange: e, tokensPerSecond: warm.tokensPerSecond)
+        let plan = trigger(n: nCtx, system: system, reply: reply, turn: seg.query.count, exchange: e, tokensPerSecond: warm.tokensPerSecond)
         let F = min(plan?.depth ?? (nCtx - system - reply - e), fill.count)
         c.clear()
         let u = max(1, e / 2)                                  // a user turn is half an exchange
@@ -606,8 +613,9 @@ enum HarnessCommandsContext {
 
     /// The single-sequence context at the automatic size, filled to the trigger of 4.4: reading speed by depth, footprint, the sizes
     /// of the four checkpoint kinds (sizes only, no buffer), a turn at the full window, a second context building beside it.
-    nonisolated static func runFullSingle(_ pm: ProbeModel, seg: Segments, nCtx: Int, system: Int, reply: Int, gen: Int) throws -> [String: Any] {
+    nonisolated static func runFullSingle(_ pm: ProbeModel, seg: Segments, nCtx: Int, system: Int, reply: Int, gen: Int) throws -> ([String: Any], [UInt8]?) {
         var o: [String: Any] = [:]
+        var kept: [UInt8]?
         let fp0 = MemoryBudget.footprint()
         let c = try pm.makeContext(contextParams(nCtx: nCtx, base: seg.base))
         o["single"] = ["createdMB": c.createdMB, "nCtx": c.nCtx, "chunk": c.chunk, "footprintAfterCreateMB": MemoryBudget.mb(MemoryBudget.footprint())]
@@ -615,8 +623,8 @@ enum HarnessCommandsContext {
         let e = probeUnits.reduce(0) { $0 + $1.count } / probeUnits.count
         var fill: [Int32] = probeUnits.flatMap { $0 }
         let warm = try c.read(fill, seq: 0, from: 0)          // the first reading speed: the `v` of the trigger
-        guard let plan = trigger(n: nCtx, system: system, reply: reply, exchange: e, tokensPerSecond: warm.tokensPerSecond) else {
-            return ["error": "no trigger depth: the window fills before a step falls due"]
+        guard let plan = trigger(n: nCtx, system: system, reply: reply, turn: seg.query.count, exchange: e, tokensPerSecond: warm.tokensPerSecond) else {
+            return (["error": "no trigger depth: the window fills before a step falls due"], nil)
         }
         var next = probeUnits.count
         while fill.count < plan.depth {
@@ -629,7 +637,8 @@ enum HarnessCommandsContext {
         let marks: [(String, Int)] = [("system", min(system, plan.depth)), ("rolling", plan.depth - 2 * u), ("turn", plan.depth - u), ("beforeLastFrame", plan.depth)]
         var pos = warm.done
         var bands: [[String: Any]] = [["from": 0, "to": pos, "tokensPerSecond": rounded(warm.tokensPerSecond), "maxChunkMs": rounded(warm.maxChunkMs)]]
-        var sizes: [[String: Any]] = []
+        var kinds: [[String: Any]] = []
+        let margin = ContextSizing.headroomBytes      // what the app leaves unused (main's own headroom): a buffer never takes it
         let tFill = DispatchTime.now().uptimeNanoseconds
         for (kind, depth) in marks {
             if depth > pos {
@@ -637,14 +646,27 @@ enum HarnessCommandsContext {
                 bands.append(["from": pos, "to": depth, "tokensPerSecond": rounded(rd.tokensPerSecond), "maxChunkMs": rounded(rd.maxChunkMs)])
                 pos = depth
             }
-            sizes.append(["kind": kind, "tokens": pos, "mb": rounded(Double(c.stateSize(0)) / 1_048_576)])
+            // Size, and copy and restore time whenever the buffer fits in what is available beside the margin; else the refusal with numbers.
+            let size = UInt64(c.stateSize(0))
+            let available = MemoryBudget.available()
+            var row: [String: Any] = ["kind": kind, "tokens": pos, "mb": MemoryBudget.mb(size), "availableMB": MemoryBudget.mb(available), "marginMB": MemoryBudget.mb(margin)]
+            if size + margin <= available, let snap = c.stateGet(0) {
+                row["fits"] = true
+                row["getMs"] = rounded(snap.ms)
+                if let setMs = c.stateSet(snap.data, into: 0) { row["restoreMs"] = rounded(setMs) } else { row["error"] = "set refused" }
+                if kind == "beforeLastFrame" { kept = snap.data }
+            } else {
+                row["fits"] = false
+                row["refused"] = "state \(MemoryBudget.mb(size)) MB + margin \(MemoryBudget.mb(margin)) MB exceeds the \(MemoryBudget.mb(available)) MB available"
+            }
+            kinds.append(row)
         }
         o["trigger"] = ["depth": plan.depth, "buildTokens": plan.buildTokens, "k": plan.k, "coveredExchanges": plan.coveredExchanges, "exchangeTokens": e,
                         "readTokensPerSecondUsed": rounded(warm.tokensPerSecond), "noteTokensPerExchange": max(1, e / planExampleNoteDivisor),
-                        "breakSeconds": planExampleBreakSeconds, "window": nCtx - system - reply]
+                        "breakSeconds": planExampleBreakSeconds, "window": nCtx - system - reply - seg.query.count, "turnTokens": seg.query.count, "toolsTokens": 0, "memTokens": 0]
         o["fill"] = ["tokens": plan.depth, "ms": rounded(ms(tFill)), "bands": bands]
         o["readTokensPerSecondFull"] = bands.last?["tokensPerSecond"] ?? 0
-        o["checkpointSizesAtFull"] = sizes
+        o["checkpointsAtFull"] = kinds
         o["footprintFullSingleMB"] = MemoryBudget.mb(MemoryBudget.footprint())
         o["footprintFullSingleOverParkedMB"] = MemoryBudget.mb(MemoryBudget.footprint() > fp0 ? MemoryBudget.footprint() - fp0 : 0)
         let rq = try c.read(seg.query, seq: 0, from: pos)
@@ -661,12 +683,12 @@ enum HarnessCommandsContext {
         o["secondContextAtFull"] = ["nCtx": cb.nCtx, "createdMB": cb.createdMB, "buildTokens": build.count, "buildMs": rounded(rb.ms),
                                     "readTokensPerSecond": rounded(rb.tokensPerSecond), "footprintMB": MemoryBudget.mb(fpWith),
                                     "growthOverFullSingleMB": MemoryBudget.mb(fpWith > fpBefore ? fpWith - fpBefore : 0)]
-        return o
+        return (o, kept)
     }
 
     /// The unified two-sequence context at the same depth: sequence 0 filled by reading, a build of the trigger's size on sequence 1,
     /// footprint, reply speed, and the stop latency of one prefill chunk alone and with the STT injection running.
-    nonisolated static func runFullUnified(_ pm: ProbeModel, seg: Segments, nCtx: Int, depth: Int, build B: Int, gen: Int, withSTT: Bool) throws -> [String: Any] {
+    nonisolated static func runFullUnified(_ pm: ProbeModel, seg: Segments, nCtx: Int, depth: Int, build B: Int, gen: Int, withSTT: Bool, saved: [UInt8]?) throws -> [String: Any] {
         var o: [String: Any] = [:]
         guard depth > 0, B > 0 else { return ["error": "no trigger depth from the single-sequence phase"] }
         let fp0 = MemoryBudget.footprint()
@@ -675,7 +697,11 @@ enum HarnessCommandsContext {
         var i = 0
         while fill.count < depth { for u in fillExchanges(pm, count: 16, startingAt: i) { fill += u }; i += 16 }
         fill = Array(fill.prefix(depth))
-        _ = try uni.read(fill, seq: 0, from: 0)
+        // Sequence 0 comes from the single context's state where that buffer was kept; else it is read again.
+        var restored = false
+        if let saved, let setMs = uni.stateSet(saved, into: 0), uni.seqPosMax(0) == depth - 1 { restored = true; o["restoreIntoUnifiedMs"] = rounded(setMs) }
+        if !restored { uni.clearSeq(0); _ = try uni.read(fill, seq: 0, from: 0) }
+        o["unifiedFilledFrom"] = restored ? "single context state" : "read again"
         let fpFull = MemoryBudget.footprint()
         o["unifiedCreatedMB"] = uni.createdMB
         o["footprintFullUnifiedMB"] = MemoryBudget.mb(fpFull)
