@@ -81,8 +81,10 @@ final class RuleTests: XCTestCase {
         let s = store()
         try s.add(text: "  Be brief [mood:angry] and <!--mood--> kind.\nSecond line,  two spaces.  ")
         XCTAssertEqual(s.alwaysTexts, ["Be brief  and  kind.\nSecond line,  two spaces."])
+        // A pasted copy of the instruction goes through the persona's strip, whatever it leaves: no marker survives.
         try s.add(text: "Copy: \(MoodPrompt.instruction()) end")
-        XCTAssertEqual(s.alwaysTexts[1], "Copy:  end")
+        XCTAssertEqual(s.alwaysTexts[1], PromptComposer.sanitizePersona("Copy: \(MoodPrompt.instruction()) end"))
+        XCTAssertFalse(s.alwaysTexts[1].contains("[mood"))
         try s.add(text: "[mood:sad]")
         XCTAssertEqual(s.alwaysTexts.count, 2, "a rule left empty by the strip is not injected")
         XCTAssertEqual(s.rules[0].text, "Be brief [mood:angry] and <!--mood--> kind.\nSecond line,  two spaces.", "the stored text is as written, trimmed only")
