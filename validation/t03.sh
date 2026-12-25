@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # covers: Volocal/Memory/RecallGate.swift Volocal/Memory/RecallBlock.swift Volocal/Memory/RecallBudget.swift Volocal/Memory/TimelineSearch.swift Volocal/Memory/TimelineRecorder.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Pipeline/IdleWork.swift Volocal/Models/ConversationModel.swift Volocal/LLM/LLMBackend.swift
-# covers: Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LocalLlamaProvider+Recall.swift Volocal/LLM/LlamaContext.swift Volocal/Debug/HarnessCommands.swift Volocal/Debug/HarnessCommandsSearch.swift Volocal/Debug/HarnessCommandsTimeline.swift
+# covers: Volocal/LLM/LocalLlamaProvider.swift Volocal/Memory/RecallBudgetReader.swift Volocal/Memory/TimelineHub.swift Volocal/LLM/LlamaContext.swift Volocal/Debug/HarnessCommands.swift Volocal/Debug/HarnessCommandsSearch.swift Volocal/Debug/HarnessCommandsTimeline.swift
 # covers: Volocal/App/SettingsStore.swift Volocal/Settings/MemorySettingsView.swift Volocal/Memory/TimelineStore.swift Volocal/Memory/TimelineTypes.swift scripts/fixtures/recall-seed.py docs/ai/evidence/T03/calibration.json
 # serial-audio
 # T03 on-device validation (automatic recall, the phone's own model): a name, a number and a preference are saved as past
