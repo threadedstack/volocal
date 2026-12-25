@@ -958,6 +958,8 @@ final class VoicePipeline: ObservableObject {
     lazy var recallMeasurements: () -> ReadMeasurements = { [unowned self] in
         SettingsStore.shared.llm.mode == .localOnly ? llmManager.local.readMeasurements : (llmManager.remoteIfBuilt?.readMeasurements ?? ReadMeasurements())
     }
+    /// What the remote endpoint reports for its window; nil asks the server. A test sets its own, so no unit test asks the real endpoint.
+    var recallReportedWindow: ((RemoteServerConfig) async -> Int?)?
     /// The calibration the gate runs on (the committed file, in the bundle).
     var recallCalibration: RecallCalibration? = RecallCalibration.shipped
     /// The Memory tab's "Longest wait for memory": nil = automatic.
@@ -986,7 +988,7 @@ final class VoicePipeline: ObservableObject {
             var conversation = conversationHistory.chatMessages
             if newest == nil { conversation.append(ChatMessage(role: .user, content: query)) }
             let m = recallMeasurements()
-            report.freeCells = await llmManager.recallBudget(conversation: conversation).free
+            report.freeCells = await llmManager.recallBudget(conversation: conversation, reportedWindow: recallReportedWindow).free
             report.readSpeed = m.speed.tokensPerSecond
             report.waitSeconds = RecallCeiling.wait(user: recallWaitSetting(), median: m.delays.median)
             report.ceiling = RecallCeiling.tokens(freeCells: report.freeCells, readSpeed: report.readSpeed, wait: report.waitSeconds)

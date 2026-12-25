@@ -596,17 +596,19 @@ final class RecallTests: XCTestCase {
     func testOnARemoteRouteTheWindowIsTheUsersValueAndOnlyTheFreeCellsBoundTheBlockUntilMeasured() async throws {
         let store = SettingsStore.shared
         let (mode, window) = (store.llm.mode, store.llm.remote.contextWindow)
-        defer { store.llm.mode = mode; store.llm.remote.contextWindow = window }
+        defer { store.llm.mode = mode; store.llm.remote.contextWindow = window; RemoteWindowLookup.forget() }   // the lookup of the shared endpoint is not left for other suites
+        RemoteWindowLookup.forget()
         store.llm.mode = .remoteOnly
         store.llm.remote.contextWindow = 5_000
         let q = "When does my sibling get married?"
         let (p, _, _, _) = try await pipeline(embedder: FakeEmbedder(vectors: [q: unit(0, tilt: 0.2)]))
         p.recallWaitSetting = { nil }
+        p.recallReportedWindow = { _ in nil }   // the server reports no window: no network in a unit test
         let report = await p.recallReport(for: q)
-        let budget = await p.llmManager.recallBudget(conversation: [ChatMessage(role: .user, content: q)])
-        // The endpoint's own window, never the local n (8,192 here): what the server reports (the Mac's llama-server, 4,096 per slot, when it is up)
-        // else the user's value.
-        XCTAssertTrue([4_096, 5_000].contains(budget.window), "the remote window, got \(budget.window)")
+        let budget = await p.llmManager.recallBudget(conversation: [ChatMessage(role: .user, content: q)], reportedWindow: { _ in nil })
+        XCTAssertEqual(budget.window, 5_000, "the endpoint's own window (the user's value), never the local n (8,192 here)")
+        let reported = await p.llmManager.recallBudget(conversation: [ChatMessage(role: .user, content: q)], reportedWindow: { _ in 3_000 })
+        XCTAssertEqual(reported.window, 3_000, "what the server reports comes first")
         XCTAssertNil(report.readSpeed, "no remote turn is measured yet")
         XCTAssertEqual(report.ceiling, report.freeCells, "only the free cells bound the block")
         XCTAssertNotNil(report.block)

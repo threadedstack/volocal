@@ -279,7 +279,8 @@ final class RuleTests: XCTestCase {
     func testRemoteOnlyWithNoLocalModelLeavesOutARuleThatDoesNotFitTheRemoteWindow() throws {
         let store = SettingsStore.shared
         let before = store.llm.remote.contextWindow
-        defer { try? store.set(key: "llm.remote.contextWindow", value: before) }
+        defer { try? store.set(key: "llm.remote.contextWindow", value: before); RemoteWindowLookup.forget() }
+        RemoteWindowLookup.forget()   // what an earlier suite's lookup of the shared endpoint cached is not this test's window
         let s = self.store(); let llm = LLMManager(); s.llm = llm
         XCTAssertNil(llm.local.context, "no local model is loaded")
         try s.add(text: String(repeating: "A long rule that will not fit. ", count: 40))
