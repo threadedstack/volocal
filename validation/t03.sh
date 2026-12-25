@@ -45,6 +45,8 @@ c 00-ready wait_ready '{"timeout":240}' 260
 c 00-isolate mic_isolate '{"on":true}'   # this check is not about acoustics: the room stays out of it
 c 00-settings get_settings '{}'
 MODE=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["result"]["llm"]["mode"])' "$EV/00-settings.json")
+# The wait the phone had before this check (a number, or "auto"): put back after the check.
+WAIT0=$(python3 -I -c 'import json,sys; v=json.load(open(sys.argv[1]))["result"].get("memory",{}).get("longestWaitSeconds"); print(json.dumps(v if v else "auto"))' "$EV/00-settings.json")
 c 00-mode set_llm_mode '{"mode":"localOnly"}'
 c 00-llm-before llm_config '{}'
 BEFORE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"]; print([r["maxTokens"], r["temperature"], r["userSet"]])' "$EV/00-llm-before.json")
@@ -53,7 +55,7 @@ REMOTE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"
 restore() {
   c 99-isolate mic_isolate '{"on":false}'
   c 99-recall set_setting '{"key":"memory.autoRecall","value":true}'
-  c 99-wait set_setting '{"key":"memory.longestWaitSeconds","value":"auto"}'
+  c 99-wait set_setting "{\"key\":\"memory.longestWaitSeconds\",\"value\":$WAIT0}"
   c 99-mode set_llm_mode "{\"mode\":\"$MODE\"}"
   c 99-remote set_remote "$REMOTE"
   c 99-llm llm_config '{"greedy":false}'
@@ -91,6 +93,22 @@ c 01-cost-4000 hub_cost '{"rows":4000}' 120
 c 01-cost-40000 hub_cost '{"rows":40000}' 240
 python3 -I $F hubcost "$EV" "$EV/hub-cost-phone.json" || fail=1
 
+# The wait the user accepts, on the calibration rows alone (before any live turn adds rows that restate the same facts, which would make the one-exchange
+# and the two-exchange blocks the same, and after one measured turn): one exchange alone and both together are probed with a long wait; a wait between their measured sizes then admits
+# one, and the block stays within the read speed times the wait.
+# The read speed is the model's measured one, so one turn that recalls nothing is read first (it adds two rows that restate no fact).
+c 05-warm timeline_turn '{"text":"Please say hello."}' 90
+c 05-wait-long set_setting '{"key":"memory.longestWaitSeconds","value":60}'
+c 05-one recall_probe "{\"text\":\"${ASK[1]}\"}"
+c 05-big recall_probe "{\"text\":\"$BOTH\"}"
+W=$(python3 -I $F smallwait "$EV/05-one.json" "$EV/05-big.json") || { echo "FAIL 05: no wait lies between one exchange and both"; fail=1; W=""; }
+if [ -n "$W" ]; then
+c 05-wait-short set_setting "{\"key\":\"memory.longestWaitSeconds\",\"value\":$W}"
+c 05-small recall_probe "{\"text\":\"$BOTH\"}"
+python3 -I $F timebound "$EV" 05 || fail=1
+fi
+c 05-wait-back set_setting "{\"key\":\"memory.longestWaitSeconds\",\"value\":$WAIT0}"
+
 # 2. The chat model on the phone, recall on: each reply holds the saved fact; the word asked alone is found by the text branch.
 pass 02-on
 c 02-exact-on timeline_turn '{"text":"Zbigniew"}' 90
@@ -100,17 +118,6 @@ pass 03-off
 c 03-exact-off timeline_turn '{"text":"Zbigniew"}' 90
 c 03-on set_setting '{"key":"memory.autoRecall","value":true}'
 python3 -I $F local "$EV" || fail=1
-
-# 4. The wait the user accepts: one exchange alone and both together are probed with a long wait; a wait between their sizes then
-# admits one, and the block stays within the read speed times the wait.
-c 05-reset reset_chat '{}'
-c 05-wait-long set_setting '{"key":"memory.longestWaitSeconds","value":60}'
-c 05-one recall_probe "{\"text\":\"${ASK[1]}\"}"
-c 05-big recall_probe "{\"text\":\"$BOTH\"}"
-W=$(python3 -I $F smallwait "$EV/05-one.json" "$EV/05-big.json")
-c 05-wait-short set_setting "{\"key\":\"memory.longestWaitSeconds\",\"value\":$W}"
-c 05-small recall_probe "{\"text\":\"$BOTH\"}"
-python3 -I $F timebound "$EV" 05 || fail=1
 
 # The privacy policy says the recalled lines go to a remote server when one answers.
 grep -qi "that Volocal recalls for the current question" docs/privacy-policy.html && grep -qi "are sent to that server so it can answer" docs/privacy-policy.html && echo "PASS the privacy policy covers recalled lines sent to a remote server" || { echo "FAIL the privacy policy does not mention recalled lines"; fail=1; }
