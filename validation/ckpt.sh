@@ -22,9 +22,9 @@ def need(c,m):
     if not c: bad.append(m)
 n=r.get("memoryWarningsDuringTurns",0)
 need(n>=1,"no memory warning arrived at the full window with the camera on: the shed cannot be asserted")
-lw=r.get("lastWarning",{}); d=lw.get("detail",{})
-need(bool(d),"the app reported no shed detail")
-if d:
+lw=r.get("lastWarning",{}); hist=lw.get("history",[])
+need(len(hist)==n,"the app reported %d warning details for %d warnings"%(len(hist),n))
+for d in hist:
     limit=4096.0
     pa=limit-(d["plannedFootprintMB"]+d["checkpointMB"]+d["settledExtraMB"])
     need(abs(d["plannedAvailableMB"]-pa)<=0.3,"planned available %s is not limit - (plan + checkpoints + extra) = %.1f"%(d["plannedAvailableMB"],pa))
@@ -33,8 +33,9 @@ if d:
     need(d["shedMB"]>=d["excessMB"]-0.3,"shed %s MB does not cover the excess %s MB"%(d["shedMB"],d["excessMB"]))
     need((d["excessMB"]>0.3)==bool(d["shed"]),"shed %s does not match excess %s MB"%(d["shed"],d["excessMB"]))
     if d["excessMB"]<=d["projectorMB"]: need("rolling" not in d["shed"],"the rolling checkpoint was shed while the projector covers the excess")
-    need(any(c["kind"]=="rolling" for c in d["checkpoints"]),"no rolling checkpoint was held at the warning")
-    if "rolling" not in d["shed"]: need(r.get("rollingCheckpointKeptAfterFullRead") is True,"the rolling checkpoint did not survive the warning")
+    if "rolling" not in d["shed"]: need(any(c["kind"]=="rolling" for c in d["checkpoints"]) or d["checkpointMB"]==0,"inconsistent checkpoint report")
+need(r.get("rollingCheckpointKeptAfterFullRead") is True or any("rolling" in d["shed"] for d in hist),"the rolling checkpoint did not survive and was not shed")
+d=hist[-1] if hist else {"shed":[],"excessMB":0,"plannedAvailableMB":0,"availableMB":0}
 t=r.get("turns",{}).get("turnReuse",[])
 need(len(t)>=2,"fewer than 2 follow-up turns ran")
 for x in t:

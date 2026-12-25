@@ -58,6 +58,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private(set) var lastWarningShed: [String] = []
     /// The last warning in numbers (harness `ctx_matrix`, `lifecycle_probe`): what it freed and why, all bytes in MB.
     private(set) var lastWarningDetail: [String: Any] = [:]
+    /// Every warning's detail since launch (at most 16), oldest first.
+    private(set) var warningHistory: [[String: Any]] = []
     /// What the plan puts in the footprint of the loaded model: other models + projector and encoder buffer + the estimate's footprint.
     private(set) var plannedFootprintBytes: UInt64 = 0
     /// Estimator prediction vs the footprint growth measured around the last `llama_init_from_model`.
@@ -789,6 +791,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                                  "projectorMB": MemoryBudget.mb(projector), "rebuildSeconds": (plan.rebuildSeconds * 10).rounded() / 10,
                                  "readTokensPerSecond": held.readTokensPerSecond.rounded(),
                                  "checkpoints": held.checkpoints.map { ["kind": $0.kind.rawValue, "tokens": $0.tokens, "mb": MemoryBudget.mb($0.bytes)] as [String: Any] }]
+            warningHistory.append(lastWarningDetail)
+            if warningHistory.count > 16 { warningHistory.removeFirst() }
             logger.warning("[mem] warning shed excess_mb=\(MemoryBudget.mb(excess)) planned_available_mb=\(MemoryBudget.mb(plannedAvail)) available_mb=\(MemoryBudget.mb(available)) checkpoint_mb=\(MemoryBudget.mb(ckBytes)) observed_extra_mb=\(MemoryBudget.mb(observedExtra)) shed=\(lastWarningShed.joined(separator: ",")) rebuild_s=\(String(format: "%.1f", plan.rebuildSeconds))")
         })
     }
