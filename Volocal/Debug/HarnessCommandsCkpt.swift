@@ -30,7 +30,15 @@ enum HarnessCommandsCkpt {
             let before = await state(llm)
             let n0 = llm.memoryWarnings
             await llm.handleMemoryWarningAndWait()
-            return ["before": before, "after": await state(llm), "warnings": llm.memoryWarnings - n0, "detail": llm.lastWarningDetail] as [String: Any]
+            let after = await state(llm)
+            // What a free hands back reaches `os_proc_available_memory` when the allocator and Metal let go of it: read until the shed bytes are
+            // back (the script's own measure of what the shed freed) or the system has not returned them within 20 s.
+            let shedMB = (llm.lastWarningDetail["shedMB"] as? Double) ?? 0
+            let a0 = (before["availableMB"] as? Double) ?? 0
+            let t0 = Date()
+            while MemoryBudget.mb(MemoryBudget.available()) < a0 + shedMB - 1, Date().timeIntervalSince(t0) < 20 { try await Task.sleep(for: .milliseconds(50)) }
+            return ["before": before, "after": after, "settled": readings(), "returnedAfterS": (Date().timeIntervalSince(t0) * 10).rounded() / 10,
+                    "warnings": llm.memoryWarnings - n0, "detail": llm.lastWarningDetail] as [String: Any]
         }
         // ckpt_hold {mb}: holds `mb` MB of resident memory (replacing any held); 0 releases it.
         h.register("ckpt_hold") { args in

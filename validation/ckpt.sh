@@ -75,16 +75,18 @@ need(da["settledExtraRecorded"] is True,"(a) the app had recorded no settled ext
 need(da["shed"]==[],"(a) the settled state shed %s (excess %s MB)"%(da["shed"],da["excessMB"]))
 need(any(c["kind"]=="rolling" for c in A["after"]["checkpoints"]),"(a) the rolling checkpoint did not survive")
 need(T3["mode"]=="checkpoint" and T3["reused"]>0,"(a) the next turn was not in checkpoint mode: %s"%{k:T3.get(k) for k in("mode","reused","promptTokens")})
-drift=da["excessMB"]   # what the process moved between the recorded state and the warning, measured by the app's own reading
+drift=da["excessMB"]
 # (b) a known amount over the plan
 heldMB=H["before"]["availableMB"]-H["after"]["availableMB"]
 need(heldMB>=X-1,"(b) the held allocation took %.1f MB of available memory, asked %s"%(heldMB,X))
-db=B["detail"]; a1=B["before"]["availableMB"]; a2=B["after"]["availableMB"]
-need(abs(a1-H["after"]["availableMB"])<=drift+1,"(b) available memory moved between the hold and the warning")
+db=B["detail"]; a1=B["before"]["availableMB"]; a2=B["settled"]["availableMB"]
+slack=max(0.0,da["plannedAvailableMB"]-A["before"]["availableMB"])*-1 if da["plannedAvailableMB"]<A["before"]["availableMB"] else 0.0
+slack=abs(slack)   # how far inside the plan the settled state sat before the hold (the app's own planned available vs the reading)
+need(abs(a1-H["after"]["availableMB"])<=3,"(b) available memory moved %.1f MB between the hold and the warning"%abs(a1-H["after"]["availableMB"]))
 need(len(db["shed"])>0,"(b) nothing was shed with the footprint %.0f MB over the plan"%heldMB)
 freed=a2-a1
-need(freed>=heldMB-drift-1,"(b) the readings show %.1f MB freed, %.1f MB were held (drift %.1f)"%(freed,heldMB,drift))
-need(db["excessMB"]>=heldMB-drift-1 and db["excessMB"]<=heldMB+drift+1,"(b) the app's excess %s MB is not the %.1f MB held"%(db["excessMB"],heldMB))
+need(freed>=db["excessMB"]-1,"(b) the readings show %.1f MB freed, the excess was %s MB (returned after %s s)"%(freed,db["excessMB"],B["returnedAfterS"]))
+need(db["excessMB"]<=heldMB+1 and db["excessMB"]>=heldMB-slack-3,"(b) the app's excess %s MB is not the %.1f MB held less the %.1f MB the settled state sat inside the plan"%(db["excessMB"],heldMB,slack))
 # the cheapest set that covers the excess, recomputed here from what the app held and measured
 items=[("projector",db["projectorMB"])]+[(c["kind"],c["mb"]) for c in db["checkpoints"]]
 toks={c["kind"]:c["tokens"] for c in db["checkpoints"]}; top=max(toks.values(),default=0); rate=max(db["readTokensPerSecond"],1e-9)
