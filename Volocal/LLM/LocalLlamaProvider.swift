@@ -149,8 +149,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     var alwaysRules: String { alwaysRuleTexts.isEmpty ? "" : RulesBlock.render(alwaysRuleTexts) }
     /// The persona and every rule that is on, before the fit.
     var personaSide: String { alwaysRuleTexts.isEmpty ? persona : persona + PromptComposer.separator + alwaysRules }
-    /// How many of the rules the last prompt carried.
-    private(set) var lastRulesUsed = 0
 
     /// Always-kept tail of the system prompt (the mood instruction, M01). Never truncated.
     var protectedSuffix = ""
@@ -1039,7 +1037,6 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             imageTokens: { imageCosts[$0.id] ?? 258 },
             fit: { await ctx.fitPrompt($0, maxTokens: $1) })
         let windowStart = built.windowStart, chat = built.chat, fit = built.fit, rendered = built.rendered
-        if !prefillOnly { lastRulesUsed = fit.rulesUsed }
         let promptImages = rendered.flatMap(\.images)
         if !prefillOnly {
             // What the budget measures later (`budgetSnapshot`): the parts of this prompt, counted on demand, never on the turn path.
