@@ -200,7 +200,7 @@ def remote(ev):
     for i, (q, fact) in enumerate(ASK):
         t, s = load(f"{ev}/04-ask-{i}.json"), load(f"{ev}/04-state.json")
         rec = t["recall"]
-        check(t["backend"] == "remote" and s["llm"]["remote"]["outcome"] == "ok" and rec["used"] > 0, f"Mac server, recall on, \"{q}\": answered by the server, with a block")
+        check(t["backend"] == "remote" and s["llm"]["remote"]["outcome"] == "ok" and s["llm"]["sampling"]["temperature"] == 0 and rec["used"] > 0, f"Mac server, recall on, \"{q}\": answered by the server, with a block")
         msgs = json.loads(load(f"{ev}/04-body-{i}.json")["body"])["messages"]
         check(any(m["role"] == "user" and m["content"] == rec["block"] + "\n" + q for m in msgs), f"Mac server, recall on, \"{q}\": the request's user message is the block RecallBlock rendered for those hits, then the question")
         check(fact in t["reply"].lower(), f"Mac server, recall on, \"{q}\": the reply holds \"{fact}\"")
