@@ -92,6 +92,8 @@ $D cmd mic_isolate '{"on":true}' >/dev/null
 $D cmd set_setting '{"key":"camera.mode","value":"off"}' >/dev/null
 $D cmd timeline_saving '{"on":false}' >/dev/null
 $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":null}" >/dev/null
+# The saved conversation of earlier runs is erased: its notes would be written by the background jobs, one after another, ahead of the prewarm this part waits for.
+$D cmd timeline_erase '{}' >/dev/null
 c select select_model "{\"id\":\"$FILE\",\"force\":true}" 300
 c llm llm_config '{"maxTokens":64}'
 $D cmd reset_chat >/dev/null
@@ -116,6 +118,7 @@ if [ $SECTION = fill ]; then
 c sp0 bg_turn '{"audio":"c02f-q0.aiff","limitS":300}' 320
 c sp1 bg_turn '{"audio":"c02f-q1.aiff","limitS":300}' 320
 c w0 bg_wait '{"for":"prewarm","timeout":240}' 260
+ck "$EV/$KEY-full-w0.json" 'r["reached"]' "the prewarm of the spoken turns finished in the break"
 c fill bg_fill '{"margin":3,"messageTokens":90}' 60
 ck "$EV/$KEY-full-fill.json" 'r.get("added",0)>0 or r.get("alreadyDue")' "the window was filled to $(j fill 'r.get("added")') exchanges short of the trigger"
 c w1 bg_wait '{"for":"prewarm","timeout":400}' 420

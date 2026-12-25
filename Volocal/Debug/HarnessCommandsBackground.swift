@@ -128,7 +128,11 @@ enum HarnessCommandsBackground {
             let margin = (args["margin"] as? Int) ?? 3
             let per = max(1, (args["messageTokens"] as? Int) ?? 90)
             guard n.measurements != nil || n.path == .inPlace || n.path == .remote, !n.exchanges.isEmpty else { throw HarnessError("v and b are not measured yet: run a turn first") }
-            let e = Int((Double(n.exchanges.reduce(0, +)) / Double(n.exchanges.count)).rounded())
+            // What one appended exchange takes in the window: its two messages as they will be written, counted, and the template's framing for each.
+            let framing = await local.perMessageTemplateTokens() ?? 0
+            let sampleU = HarnessCommandsContext.ProbeText.passage("fill user 0", tokens: per, count: { ctx.tokenCountNow($0) })
+            let sampleA = HarnessCommandsContext.ProbeText.passage("fill reply 0", tokens: per, count: { ctx.tokenCountNow($0) })
+            let e = ctx.tokenCountNow(sampleU) + ctx.tokenCountNow(sampleA) + 2 * framing
             let m = n.measurements ?? StepMeasurements(exchange: Double(e), readSpeed: 0, breakSeconds: 0)
             var virtual = n.exchanges, added = 0
             func due(_ x: [Int]) -> Bool {

@@ -92,6 +92,8 @@ $D cmd set_setting '{"key":"llm.mode","value":"localOnly"}' >/dev/null
 $D cmd mic_isolate '{"on":true}' >/dev/null
 $D cmd set_setting '{"key":"camera.mode","value":"off"}' >/dev/null
 $D cmd timeline_saving '{"on":false}' >/dev/null
+# The saved conversation of earlier runs is erased: its notes would be written by the background jobs, one after another, ahead of the prewarm the waits below need.
+$D cmd timeline_erase '{}' >/dev/null
 $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":{\"nCtx\":$NCTX}}" >/dev/null
 c select select_model "{\"id\":\"$FILE\",\"force\":true}" 300
 c llm llm_config '{"maxTokens":64}'
