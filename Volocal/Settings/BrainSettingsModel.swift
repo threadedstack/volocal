@@ -570,7 +570,7 @@ final class BrainSettingsModel: ObservableObject {
                                                          "free": ModelFileStore.freeForImportantUsage()],
         ]
         o["fit"] = a.map { ["verdict": $0.fit.rawValue, "needMB": $0.needMB, "headroomMB": $0.headroomMB] as [String: Any] } ?? NSNull()
-        o["nCtxAuto"] = autoNCtx; o["nCtxUser"] = userNCtx; o["nCtxTrained"] = trainedNCtx
+        o["budgetLine"] = budgetLine; o["nCtxAuto"] = autoNCtx; o["nCtxUser"] = userNCtx; o["nCtxTrained"] = trainedNCtx
         o["nCtxWarning"] = contextWarning(userNCtx) ?? NSNull()
         o["models"] = store.records.map { r -> [String: Any] in
             let f = fit(r)
