@@ -274,6 +274,68 @@ def main(gguf, dst, cache):
         G[N] = {"highestUnrelatedGap": round(float(hi), 3), "lowestAcceptedPositiveGap": round(float(accepted[0]), 3) if accepted else None,
                 "marginInSpreads": round(float(accepted[0] - hi), 3) if accepted else None, "positivesAcceptedByGapAlone": len(accepted)}
     results["E_margin_gapAllRows"] = G
+
+    # ---- G: the chosen rule (gap statistic, k = all rows excluding self, cut, union term kind) ---------------------------------
+    CUT = results["A_statistics"]["all | (ii-a) gap: best minus second, in spreads"]["params"]["cStable"]
+    def category(q, kind, word):
+        tw = next(t for s_, r, t in rows if r == "user" and word in t.lower()); long = len(tw.split()) > 20
+        if kind == "paraphrase": return "paraphrase"
+        words = q.rstrip("?").split()
+        if any(c.isdigit() for c in q) and len(words) <= 3: return "number alone"
+        if len(words) == 1 or (len(words) == 2 and "?" not in q and not q.lower().startswith(("what", "who", "where", "when"))): return "name or word alone" + (" (long turn)" if long else "")
+        return "name inside a question" + (" (long turn)" if long else "")
+    cats = [category(q, k, w) for q, k, w in POS]
+    G = {"cut": round(float(CUT), 4)}
+    rng = random.Random(7)
+    for N in (92, 4_000):
+        g = per[N]["all"]["g1"]; pos, unr = g[:npos], g[npos:]
+        kp = kind_pass_pos(N, "exact"); ku = kind_hit_unrel(N, "exact", range(len(UNREL)))
+        passp = [kp[i] or pos[i] >= CUT for i in range(npos)]
+        passu = [ku[j] or unr[j] >= CUT for j in range(len(UNREL))]
+        kinds = {}
+        for c, ok in zip(cats, passp):
+            d = kinds.setdefault(c, {"found": 0, "missed": 0}); d["found" if ok else "missed"] += 1
+        hp, hn = [], []
+        for _ in range(30):
+            ip, ineg = list(range(npos)), neg_ids[:]
+            rng.shuffle(ip); rng.shuffle(ineg)
+            cut = max(unr[j] for j in ineg[:len(ineg) // 2]) + 1e-9
+            test_p, test_n = ip[npos // 2:], ineg[len(ineg) // 2:]
+            hp.append(sum(kp[i] or pos[i] >= cut for i in test_p) / len(test_p)); hn.append(sum(ku[j] or unr[j] >= cut for j in test_n) / len(test_n))
+        scut = max(unr) + 1e-9
+        sp = sum(kp[i] or pos[i] >= scut for i in range(npos))
+        G[str(N)] = {"positivesFound": sum(passp), "positives": npos, "byKind": kinds, "unrelatedAccepted": sum(passu[j] for j in neg_ids),
+                     "heldOutPositivesFraction": round(statistics.mean(hp), 3), "heldOutUnrelatedAcceptedFraction": round(statistics.mean(hn), 3),
+                     "relabelledPassing": sum(passu[j] for j in rel_ids), "relabelled": len(rel_ids),
+                     "strict": {"unrelatedAtCut": sum(passu), "unrelatedTotal": len(UNREL), "refitCut": round(float(scut), 4), "positivesAtRefit": int(sp),
+                                "unrelatedAcceptedAtRefit": sum(ku)}}
+    # the statistic on the first rows of the calibration timeline
+    tiny = {}
+    for N in (2, 3, 5, 24):
+        S, _ = csls(Rall[:N], N, "all")
+        sd = S.std(axis=1); order = np.sort(S, axis=1)[:, ::-1]; a = S.argmax(axis=1)
+        gap = np.where(sd > 0, (order[:, 0] - order[:, 1]) / np.where(sd == 0, 1, sd), 0.0)
+        present = [i for i in range(npos) if all(r < N for r in tgt[i]) or any(r < N for r in tgt[i])]
+        def pos_gap(i):
+            rs = [r for r in tgt[i] if r < N]
+            return max(gap[i] if r == a[i] else (S[i, r] - order[i, 0]) / sd[i] for r in rs)
+        pp = [i for i in present if multi_exact[i, [r for r in tgt[i] if r < N]].any() or pos_gap(i) >= CUT]
+        uu = [j for j in neg_ids if multi_exact[npos + j, :N].any() or gap[npos + j] >= CUT]
+        tiny[str(N)] = {"definedForAllQueries": bool((sd > 0).all()), "maxGap": round(float(gap.max()), 3), "positivesWithRowPresent": len(present), "positivesAccepted": len(pp), "unrelatedAccepted": len(uu)}
+    G["firstRows"] = tiny
+    # sums rebuilt from scratch
+    rebuild = {}
+    import sqlite3 as _sq
+    for n in (4_000, 40_000):
+        M = Rall[:n].astype(np.float32)
+        t = time.perf_counter(); tot = M.sum(axis=0, dtype=np.float64); sums = (M @ tot.astype(np.float32) - 1.0) / (n - 1); compute = (time.perf_counter() - t) * 1000
+        con = _sq.connect(":memory:"); con.execute("CREATE TABLE v(id INTEGER PRIMARY KEY, vec BLOB)")
+        con.executemany("INSERT INTO v VALUES (?, ?)", [(i, M[i].tobytes()) for i in range(n)])
+        t = time.perf_counter(); got = np.frombuffer(b"".join(r[0] for r in con.execute("SELECT vec FROM v")), dtype=np.float32).reshape(n, -1); read = (time.perf_counter() - t) * 1000
+        rebuild[str(n)] = {"computeSumsMs": round(compute, 2), "readVectorsFromSQLiteMs": round(read, 1)}
+    G["sumsRebuildFromScratch"] = rebuild
+    results["G_chosenRule"] = G
+
     # ---- F: cost ---------------------------------------------------------------------------------------------------------------------
     cost = {}
     d = Rall.shape[1]

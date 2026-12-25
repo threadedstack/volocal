@@ -889,18 +889,145 @@
    "positivesAcceptedByGapAlone": 18
   }
  },
+ "G_chosenRule": {
+  "cut": 2.8546,
+  "92": {
+   "positivesFound": 38,
+   "positives": 61,
+   "byKind": {
+    "name or word alone": {
+     "found": 8,
+     "missed": 7
+    },
+    "number alone": {
+     "found": 3,
+     "missed": 0
+    },
+    "name or word alone (long turn)": {
+     "found": 5,
+     "missed": 2
+    },
+    "name inside a question (long turn)": {
+     "found": 5,
+     "missed": 0
+    },
+    "name inside a question": {
+     "found": 5,
+     "missed": 1
+    },
+    "paraphrase": {
+     "found": 12,
+     "missed": 13
+    }
+   },
+   "unrelatedAccepted": 0,
+   "heldOutPositivesFraction": 0.658,
+   "heldOutUnrelatedAcceptedFraction": 0.034,
+   "relabelledPassing": 2,
+   "relabelled": 22,
+   "strict": {
+    "unrelatedAtCut": 2,
+    "unrelatedTotal": 91,
+    "refitCut": 2.9923,
+    "positivesAtRefit": 35,
+    "unrelatedAcceptedAtRefit": 1
+   }
+  },
+  "4000": {
+   "positivesFound": 40,
+   "positives": 61,
+   "byKind": {
+    "name or word alone": {
+     "found": 10,
+     "missed": 5
+    },
+    "number alone": {
+     "found": 3,
+     "missed": 0
+    },
+    "name or word alone (long turn)": {
+     "found": 5,
+     "missed": 2
+    },
+    "name inside a question (long turn)": {
+     "found": 5,
+     "missed": 0
+    },
+    "name inside a question": {
+     "found": 6,
+     "missed": 0
+    },
+    "paraphrase": {
+     "found": 11,
+     "missed": 14
+    }
+   },
+   "unrelatedAccepted": 0,
+   "heldOutPositivesFraction": 0.7,
+   "heldOutUnrelatedAcceptedFraction": 0.036,
+   "relabelledPassing": 4,
+   "relabelled": 22,
+   "strict": {
+    "unrelatedAtCut": 4,
+    "unrelatedTotal": 91,
+    "refitCut": 3.7271,
+    "positivesAtRefit": 33,
+    "unrelatedAcceptedAtRefit": 1
+   }
+  },
+  "firstRows": {
+   "2": {
+    "definedForAllQueries": true,
+    "maxGap": 2.0,
+    "positivesWithRowPresent": 2,
+    "positivesAccepted": 0,
+    "unrelatedAccepted": 0
+   },
+   "3": {
+    "definedForAllQueries": true,
+    "maxGap": 2.121,
+    "positivesWithRowPresent": 5,
+    "positivesAccepted": 1,
+    "unrelatedAccepted": 0
+   },
+   "5": {
+    "definedForAllQueries": true,
+    "maxGap": 2.297,
+    "positivesWithRowPresent": 7,
+    "positivesAccepted": 3,
+    "unrelatedAccepted": 0
+   },
+   "24": {
+    "definedForAllQueries": true,
+    "maxGap": 3.557,
+    "positivesWithRowPresent": 22,
+    "positivesAccepted": 13,
+    "unrelatedAccepted": 0
+   }
+  },
+  "sumsRebuildFromScratch": {
+   "4000": {
+    "computeSumsMs": 0.51,
+    "readVectorsFromSQLiteMs": 3.0
+   },
+   "40000": {
+    "computeSumsMs": 5.61,
+    "readVectorsFromSQLiteMs": 35.5
+   }
+  }
+ },
  "F_cost": {
   "4000": {
-   "per query: scan, CSLS with k = all rows, z, max, ms": 0.068,
-   "per write: scan of the new row against all rows (its hub sum), plus adding that cosine to every row's running sum, ms": 0.045,
+   "per query: scan, CSLS with k = all rows, z, max, ms": 0.069,
+   "per write: scan of the new row against all rows (its hub sum), plus adding that cosine to every row's running sum, ms": 0.044,
    "per delete: scan of the deleted vector, subtract from every remaining row's running sum, ms": 0.044,
-   "per write, k = ceil(sqrt N): the scan plus a compare with each row's k-th best (their lists then change), ms": 0.047
+   "per write, k = ceil(sqrt N): the scan plus a compare with each row's k-th best (their lists then change), ms": 0.066
   },
   "40000": {
-   "per query: scan, CSLS with k = all rows, z, max, ms": 1.62,
-   "per write: scan of the new row against all rows (its hub sum), plus adding that cosine to every row's running sum, ms": 1.468,
-   "per delete: scan of the deleted vector, subtract from every remaining row's running sum, ms": 1.514,
-   "per write, k = ceil(sqrt N): the scan plus a compare with each row's k-th best (their lists then change), ms": 1.502
+   "per query: scan, CSLS with k = all rows, z, max, ms": 1.607,
+   "per write: scan of the new row against all rows (its hub sum), plus adding that cosine to every row's running sum, ms": 1.437,
+   "per delete: scan of the deleted vector, subtract from every remaining row's running sum, ms": 1.425,
+   "per write, k = ceil(sqrt N): the scan plus a compare with each row's k-th best (their lists then change), ms": 1.454
   }
  }
 }
