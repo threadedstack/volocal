@@ -375,7 +375,7 @@ its note, the trigger is as late as the cells allow, and everything older is rea
 *What the step builds (rebuild path).* The build size is
 
 ```
-B = measured( sys + tools + T + the memory block as it will be + the uncovered turns )
+B = measured( sys + rul + tools + T + the memory block as it will be + the uncovered turns )
 ```
 
 with the memory block as it will be being today's `mem` plus the notes of the exchanges the step moves out (or, with
@@ -428,12 +428,13 @@ bounded read. On the in-place path nothing changes: the fewest oldest exchanges 
 
 *Worked example, the default Qwen3.5 2B at `n` = 36,864 (rebuild path).* Measured or set: `sys` = 190 tokens (M03),
 `R` = 160 (the voice default of the `maxTokens` setting), `v` = 400 tok/s (within the measured 327 to 417). Marked
-**example**, to be replaced by the C04 measurements: `tools` = 250, `T` = 20, `mem` = 300, `e` = 200 tokens, `b` = 8 s, the
+**example**, to be replaced by the C04 measurements: `rul` = 0 (no rules), `tools` = 250, `T` = 20, `mem` = 300, `e` = 200 tokens, `b` = 8 s, the
 uncovered tail 400 tokens (two exchanges), a note of 40 tokens per exchange.
 
-- `H` = 36,864 − 190 − 250 − 300 − 160 − 20 = 35,944. `v·b` = 3,200.
+- `H` = 36,864 − 190 − 0 − 250 − 300 − 160 − 20 = 35,944 (`rul` is the always-rules block, 0 here; with rules it is subtracted
+  like the others, and `B` below carries it too). `v·b` = 3,200.
 - Say 138 exchanges are covered by notes when the step is due. The memory block as it will be: 300 + 138 × 40 = 5,820,
-  so `B` = 190 + 250 + 20 + 5,820 + 400 = 6,680.
+  so `B` = 190 + 0 + 250 + 20 + 5,820 + 400 = 6,680.
 - `k = ⌈6,680 / (3,200 − 200)⌉` = 3 (k = 2 needs 2 ≥ 2.21, which fails). Due when
   `free < 6,680 + 2·3·200` = 7,880, that is, when `h` passes 35,944 − 7,880 = 28,064 tokens: 138 covered exchanges and
   the 2 uncovered ones, 140 exchanges of raw history.
@@ -561,7 +562,7 @@ proves recall and the mood tag at the loaded size.
 - **Auto-compact:** on / off (default on). Off = the prompt carries no memory block and the oldest exchanges simply
   leave the window; the timeline's notes and summaries are still written (4.3).
 - **Remote context window** (per endpoint): auto (what the server reports, else the local model's `n`, 4.1) or the user's value.
-- A read-only line with the live budget: `n`, `sys`, `tools`, `mem`, `rec`, `R`, `T`, and `h` of `H`.
+- A read-only line with the live budget: `n`, `sys`, `rul`, `tools`, `mem`, `rec`, `R`, `T`, and `h` of `H`.
 - The sentence "a bigger window remembers more of the conversation" becomes true.
 
 **Memory tab (new, global):**
@@ -569,7 +570,8 @@ proves recall and the mood tag at the loaded size.
 - **Automatic recall:** on / off (default on).
 - **Longest wait for memory** (item 11): the longest the user accepts the model reading memory before it can reply. Default
   *auto*: the model's baseline first-word delay recorded by C01 in the calibration file (for another GGUF, the running
-  median of its own normal turns' first-word delay; until one exists only the free cells bound), replaced by the value Q01
+  median of its own first-word delay on turns that carried no recall block and no topic rule, so the wait does not feed on
+  itself; for the remote path the same median per endpoint; until one exists only the free cells bound), replaced by the value Q01
   derives (4.14). The user's value wins. The setting is read by recall (4.10), the memory tool (4.11) and the topic rules
   (4.13).
 - **Rules** (item 13): the list of rules, 4.13.
@@ -691,12 +693,15 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   whole dated lines (no line is cut), in a block in front of the user's text in the newest user message. Zero hits: no
   block and no change to the prompt. One hit: a block of that hit. Equal scores: hits with the same raw score pass or
   fail together, so all tied hits are kept. Size is bounded by two ceilings, both measured: the free cells,
-  `H₀ − h − u`, where `H₀` is `H` of 4.1 computed with `rec` = 0 (so the ceiling does not depend on the block it limits)
+  `H₀ − h − u`, where `H₀` is `H` of 4.1 (with `rul`) computed with `rec` = 0 (so the ceiling does not depend on the block it limits)
   and `u` the newest message; and the time the user accepts, `⌊v × w⌋` tokens, where `v` is the loaded model's measured
   read speed and `w` the setting "Longest wait for memory" (4.7). The ceiling is the smaller of the two. Highest-ranked
   hits come first and only whole hits are added; a hit that does not fit is left out and the next, shorter one is tried.
   On the remote path `v` is the endpoint's measured read speed (prompt tokens over first-token time of its recent turns);
-  until one remote turn has been measured, only the free cells bound the block. The topic rules of 4.13 share these
+  until one remote turn has been measured, only the free cells bound the block. The same holds locally for a model with no
+  measured read speed yet (one turn is measured first) and for T03 merged before C01 (free cells only until the model's
+  calibration entry exists). If the top hit alone exceeds the bound it is skipped and the next is tried; if none fits there is
+  no block. The topic rules of 4.13 share these
   ceilings and come first. The wording below was chosen in T03 by measurement (about thirty answers per question on the
   phone's model file; the evidence is recorded in `docs/ai/evidence/T03/`) and lives in `RecallBlock` only:
 
@@ -770,17 +775,23 @@ correction in section 7.
   model, whether it fits the free cells.
 - **Always.** The rule is part of the stable system prompt. It is placed in `PromptComposer` after the persona text and
   before the memory block and the mood instruction, as part of the persona side of the composed prompt, so the mood
-  instruction, the tool instructions and every other frozen byte keep their place and bytes. Editing an always-rule changes
+  instruction, the tool instructions and every other frozen byte keep their place and bytes. Rule text passes through the same
+  marker strip as the persona (`PromptComposer.sanitizePersona`: `[mood:` markers and a pasted copy of the mood instruction)
+  and is not otherwise altered. Rules are outside `personaTokenLimit` and bounded by the budget; the editor shows the measured
+  size and whether it fits. Editing an always-rule changes
   the system prompt, so it costs one prefix rebuild like a persona edit (the step-form prompt of 4.4 on a model with notes).
   Its measured size is `rul` in 4.1.
 - **Topic.** The user names a topic phrase. The rule is injected beside the newest user message for the turn when that
   message passes the same union gate as recall (4.10) against the topic phrase. The topic phrase is indexed as a row of its
   own kind in the search table (full text and vector, written when the rule is saved) and is never returned by recall or the
-  memory tool; the utterance is the query. The rule text is carried in front of the user's words with the recall block, in
+  memory tool; the utterance is the query. Topic phrases are settings, not memory, so Erase memory must not stop topic rules:
+  every saved topic phrase is re-indexed at the end of Erase memory, when the embedding model changes (with the re-embed of
+  4.9), and at launch for any rule whose row is missing, from the phrase kept in the rule store. The rule text is carried in front of the user's words with the recall block, in
   the same carrier (`ConversationMessage` and the row's `meta`), so a restored window renders the same prompt. It counts in
   `rec` (4.1), shares the two ceilings of 4.10 (the free cells and `⌊v × w⌋`) with the recall block, and comes first: rules
   are added in list order while they fit, whole rules only, and the recall block gets what is left. A rule that does not fit
-  is left out of that turn and the editor shows it would not fit.
+  is left out of that turn and the editor shows it would not fit. A topic rule is injected once per window: not again while its
+  text is still in a message in the window; it is injected again when that message has left the window.
 - **Memory writing.** The rule text is given to the note job and to the day and period summary jobs, as what to keep and what
   to leave out; the checks in code (4.3) still decide acceptance. A rule change affects notes written afterwards; notes and
   summaries already written are never rewritten.
@@ -788,7 +799,7 @@ correction in section 7.
   requests carry the memory-writing rules on both. When a remote LLM is configured, rule text is sent to that server, and
   `docs/privacy-policy.html` says so (checked in R01, as the recall line is in T03).
 - **Wording.** The wrapper lines the app puts around injected rules are new prompt text, in `RulesBlock` only (the "one place"
-  list of section 1); the user's rule text itself is user data and is never altered, shortened or reordered inside. The
+  list of section 1); the user's rule text itself is user data: apart from the marker strip above it is not altered, shortened or reordered inside. The
   composer's structural protection of the mood instruction (it is placed last and identified by position, never by its text)
   is unchanged, so a rule cannot remove or move it.
 - **Budget.** No count and no length limit: the always-rules are `rul`, the injected topic rules are part of `rec`, and both
@@ -797,25 +808,34 @@ correction in section 7.
 ### 4.14 Defaults from measurement
 
 Item 12 is a work item (Q01) that runs after the rest is implemented, on the iPhone, per catalog model the checks load. It
-measures a nearly full window (the state just before a step, `h` at the trigger of 4.4) against a short window, and sets
-defaults from the evidence by a stated rule, so they can be derived again after any change. The user's override always wins.
+measures a nearly full window against a short window and sets defaults from the evidence by a stated rule, so they can be
+derived again after any change. The user's override always wins.
 
-- **Measured, at both windows:** generation speed; first-word delay; reply quality on a fixed set: facts planted at several
-  depths of the window (the first exchange, the middle, the newest) answered correctly; instruction following (the mood tag
-  present and valid, a tool call made when it should be and not otherwise, the persona kept).
+- **The two states, measured states and not token counts.** *Nearly full:* the conversation seeded until `h` is at the trigger
+  of 4.4, just before a step. *Short:* a fresh conversation, right after Reset chat. Each measurement is repeated 3 times; the
+  run-to-run spread is the range of the 3 runs.
+- **The quality set.** Facts planted at depths derived from the window: three facts in each of the oldest, the middle and the
+  newest third of the nearly full window (nine facts), each asked once and scored present or absent in the reply; instruction
+  following: the 12-phrase core set of `look` (a tool call made when it should be and not otherwise) and twelve mood-and-persona
+  prompts (the mood tag present and valid, the persona kept); generation speed and first-word delay of every turn. The same
+  set, without the depths, runs on the short window.
 - **The decision rule.** A window size passes when (a) every quality score is at least the short-window score minus the
-  run-to-run spread, the spread being the range of the short window's repeated runs; (b) generation speed at the full
-  window is enough for speech to stay real-time, the AU03 criterion already on main (no TTS underrun); (c) the first-word
-  delay of a normal turn is not above the baseline's p95 of 4.6. The per-model default window is the automatic size when it
-  passes, otherwise the largest of the successive halves of it (rounded down to `ContextSizing.granularity`) that passes. It is
-  written to the model's calibration entry and feeds the `automatic` argument of `ContextSizing.effective(userValue:automatic:trained:)`,
-  so the existing per-model machinery is used, no new limit mechanism exists, and a user value still wins.
-- **Auto-compact default:** the setting (on or off) with the higher planted-fact score at the nearly full window; on when
-  they tie.
+  spread; (b) generation speed at that window is enough for speech to stay real-time, the AU03 criterion already on main (no
+  TTS underrun); (c) the first-word delay of a normal turn is not above the baseline's p95 of 4.6. The per-model default window
+  is the automatic size when it passes, otherwise the largest of the successive halves of it (rounded down to
+  `ContextSizing.granularity`) that passes; halving stops at the minimum context on main (256, `ContextInitParams.normalized`).
+  If no size passes, the default is the size with the best quality scores and the evidence records that the model fails the
+  rule; nothing is hidden. The result is written to the model's calibration entry and feeds the `automatic` argument of
+  `ContextSizing.effective(userValue:automatic:trained:)`, so the existing per-model machinery is used, no new limit mechanism
+  exists, and a user value still wins.
+- **Auto-compact default, measured after the trigger.** At the state just before a step Auto-compact on and off are identical,
+  so it is measured past it: the same seeded conversation is continued past the trigger, with a step (on) and with the fitter's
+  drop of the oldest exchanges (off), and then the nine planted-fact questions are asked. The default is the setting with the
+  higher planted-fact score; on when they tie. Each setting has its own seeding.
 - **The wait of item 11:** the smallest wait for which every hit of the calibration set that passes the gate fits (the largest
   block size in the T05 distribution divided by the measured read speed), and not above the model's baseline first-word delay.
 - **Recorded:** the evidence, the rule's inputs and the resulting defaults in `docs/ai/evidence/Q01/<model>.json` and the
-  calibration file; re-running Q01 re-derives them.
+  calibration file, which the Q01 lane commits; re-running Q01 re-derives them.
 
 ## 5. Work items
 
@@ -885,8 +905,9 @@ Power Mode observer and the harness commands are on main; checks `validation/t02
 - **Tests (sim):** gate decisions on the union of the cosine and the text score, and on the text score alone without
   vectors; an exact name whose cosine is below the cosine threshold and whose text score passes is recalled; `textScore`
   is carried through `fuse` and `resolve`; the per-term normalisation: the same single-term match in rows of identical length, in a corpus of 40 rows and one of
-  4,000 rows with identical `df/N`, gives the scores the FTS5 formula predicts (computed in the test), and the
-  attainable-fraction fallback gives equal fractions for them; the calibration evidence names the embedder id and the check fails for
+  4,000 rows with identical `df/N`, gives the scores the FTS5 formula predicts (the test computes the predicted scores and the attainable fractions from the
+  formula, since idf is not scale-invariant, and asserts the implementation equals them; it does not assert the fractions are
+  equal); the calibration evidence names the embedder id and the check fails for
   another; the block holds whole lines only and every
   hit the gate passes is in it while the free cells allow; a hit that does not fit is left out and a shorter one is
   tried; the result changes with the free cells; the block is in the prompt form and not in the shown text or the saved
@@ -1124,7 +1145,7 @@ the local path, with the step due when `free < e` (4.4); the note request goes t
     its own native format and the reply uses the fact; (iii) the memory block cut so that the note is dropped by the 4.2
     order. The fact is planted in the first exchange, so its note is the oldest and its fact line the oldest fact. The
     note job also writes the fact line, and facts are cut after all notes (4.2), so `n` must cut both: from `memory_state`
-    (the measured block, each note's and each fact line's size) the harness sets the override `n` to `sys + tools + T +
+    (the measured block, each note's and each fact line's size) the harness sets the override `n` to `sys + rul + tools + T +
     (mem − every note − the fact line holding the fact) + the newest exchange + R`. The override is accepted by
     `ContextInitParams.normalized` (minimum 256, no rounding) but llama pads the context to a multiple of 256
     (`ContextSizing.granularity`), so the harness rounds the computed value down to a multiple of 256, reads back
@@ -1185,7 +1206,7 @@ the local path, with the step due when `free < e` (4.4); the note request goes t
 
 Split so the independent part merges early. Dependencies: **R01a (always-rules)** needs only C03 part 1's budget term and merges
 after it; **R01b (topic rules)** needs T03's gate and ceilings; **R01c (memory-writing rules)** needs C04 for the note job and T05
-for the summaries. R01b and R01c are dependency rows in `gaps.md` owned by R01.
+for the summaries. R01b and R01c are parts of R01, not deferrals: R01 stays open until both have merged.
 
 - **Files:** new `Persona/RuleStore.swift`, `Persona/RulesBlock.swift` (the wrapper wording, one place),
   `Settings/RuleListView.swift`, `Settings/RuleEditorView.swift`, `Settings/SettingsTab.swift` + `SettingsRootView.swift` (the
@@ -1194,11 +1215,12 @@ for the summaries. R01b and R01c are dependency rows in `gaps.md` owned by R01.
   (the topic-rules carrier, with the recall carrier), `Memory/TimelineSearch.swift` (topic phrases as rows of their own kind,
   never returned by recall or the tool), `LLM/CompactionJob.swift` (the memory-writing rules in the job prompt),
   `Pipeline/VoicePipeline.swift`, `LLM/RemoteOpenAIProvider.swift`, `docs/privacy-policy.html`, harness (`rules_state`).
-- **Tests (sim):** R01a: with no rules the rendered prompts are byte-identical to main's; an always-rule appears after the
+- **Tests (sim):** R01a: with no rules the rendered prompts are byte-identical to main's; an always-rule passes the marker strip (a `[mood:` marker in it is removed, the rest is kept as written), is outside
+  `personaTokenLimit`, and appears after the
   persona and before the memory block and the mood instruction, and the mood instruction's bytes and position are unchanged;
   `rul` is measured and subtracted from `H`; the rule text is kept as written; rules persist and survive Reset chat and Erase
   memory; reorder, edit, delete, off. R01b: a topic rule is injected for a message that passes the gate and absent for an
-  off-topic one and when switched off; topic phrases never come back from recall or the tool; topic rules and the recall block
+  off-topic one and when switched off; topic phrases never come back from recall or the tool; a topic rule still fires after Erase memory (the index is rebuilt) and after an embedder change; a topic rule is injected once per window and again after its message left it; topic rules and the recall block
   share the two ceilings, rules first, whole only; the carrier survives merge and restore. R01c: the rule text is in the note
   job prompt and in the day and period job prompts, and not in the prompt of a normal turn.
 - **On-device validation:** `validation/r01.sh` (local; estimated 5 minutes) and `validation/r01-remote.sh` (estimated 4):
@@ -1221,11 +1243,13 @@ Runs after T05 and every item before it, because the defaults depend on the fini
 - **Tests (sim):** the decision rule on fake measurements: the automatic size passes; one fails on quality, on speed or on
   delay and the half is chosen; the largest passing half; the user's override wins; the Auto-compact tie goes to on; the wait
   rule; the quality scorer on canned replies (mood tag valid, tool call made and not made, persona kept, planted fact present).
-- **On-device validation:** one model per invocation, each under 10 minutes, no thermal loops: `validation/q01-short.sh <model>`
-  (estimated 5 minutes: the short window, the quality set repeated to give the spread) and `validation/q01-full.sh <model>`
-  (estimated 8 minutes: the window seeded once to the trigger, about 1.5 minutes, then the quality set and the speed and delay
-  measurements at the nearly full window, with Auto-compact on and off). A model that fails the rule at the automatic size is
-  measured again at the next half in a further invocation.
+- **On-device validation:** one model per invocation, each under 10 minutes, no thermal loops, each measurement with its own
+  seeding: `validation/q01-short.sh <model> <run>` (fresh conversation, one run of the quality set; estimated 3 minutes, invoked
+  3 times); `validation/q01-full.sh <model> <run>` (the window seeded to the trigger, about 1.2 minutes at 400 tok/s for about
+  28,000 tokens, then one run of the quality set and the speed and delay measurements; estimated 5 minutes, invoked 3 times);
+  `validation/q01-compact.sh <model> <on|off>` (the seeding, the continuation past the trigger with a step or with the fitter's
+  drop, then the nine fact questions; estimated 6 minutes, invoked twice). A model that fails the rule at the automatic size is
+  measured again at the next half with the same scripts and a size argument.
 - **Acceptance:** for every catalog model the evidence file holds both measurements, the rule's inputs and the derived
   defaults; the defaults are in the calibration file and take effect with no user value set; a user value still wins.
 
@@ -1324,7 +1348,9 @@ Runs after T05 and every item before it, because the defaults depend on the fini
     the planted-fact block sizes and the baseline.
 18. Q01's rule turns measurements into defaults: quality within the run-to-run spread of the short window, real-time speech
     speed (AU03), first-word delay not above the baseline; the largest passing half of the automatic size is the model's
-    default window; the user's override wins.
+    default window; the user's override wins. A measured per-model default with the override winning is consistent with
+    request 10: it is derived from measurement and re-derivable, replaces no limit with a typed number, and the user can set
+    any value up to the trained length. The Q01 lane commits the calibration file.
 
 ## 8. Sources
 
