@@ -24,10 +24,19 @@ struct UncheckedBox<T>: @unchecked Sendable {
 enum HarnessCommandsContext {
     static func install(pipeline: VoicePipeline) {
         Harness.shared.register("ctx_models") { _ in ["models": installedModels()] }
-        // The identity of the installed build: SHA-256 of the app's executable, compared by scripts with the one they just built.
+        // The identity of the installed build: SHA-256 over every regular file of the .app (paths sorted, each with its own hash), the
+        // same digest scripts compute over the build they just made.
         Harness.shared.register("build_identity") { _ in
-            guard let url = Bundle.main.executableURL, let data = try? Data(contentsOf: url, options: .mappedIfSafe) else { throw HarnessError("cannot read the executable") }
-            return ["sha256": SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined(), "config": HarnessCommandsSampling.buildConfig] as [String: Any]
+            let root = Bundle.main.bundleURL.resolvingSymlinksInPath()
+            guard let e = FileManager.default.enumerator(at: root, includingPropertiesForKeys: [.isRegularFileKey]) else { throw HarnessError("cannot read the bundle") }
+            var lines: [String] = []
+            for case let u as URL in e where (try? u.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true {
+                guard let data = try? Data(contentsOf: u, options: .mappedIfSafe) else { throw HarnessError("cannot read \(u.path)") }
+                let rel = "." + u.resolvingSymlinksInPath().path.dropFirst(root.path.count)
+                lines.append("\(rel) " + SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined() + "\n")
+            }
+            let all = lines.sorted { Array($0.utf8).lexicographicallyPrecedes(Array($1.utf8)) }.joined()
+            return ["sha256": SHA256.hash(data: Data(all.utf8)).map { String(format: "%02x", $0) }.joined(), "files": lines.count, "config": HarnessCommandsSampling.buildConfig] as [String: Any]
         }
         Harness.shared.register("ctx_matrix") { args in
             switch (args["part"] as? String) ?? "probe" {
@@ -647,9 +656,11 @@ enum HarnessCommandsContext {
         var pos = warm.done
         var bands: [[String: Any]] = [["from": 0, "to": pos, "tokensPerSecond": rounded(warm.tokensPerSecond), "maxChunkMs": rounded(warm.maxChunkMs)]]
         var kinds: [[String: Any]] = []
-        // What the app leaves unused is main's headroom, of which the checkpoints the app itself holds at this depth are already part:
-        // a buffer may use the headroom less that allowance.
-        let margin = ContextSizing.headroomBytes > allowance ? ContextSizing.headroomBytes - allowance : 0
+        // What the app leaves unused is main's headroom, of which the checkpoints the app itself holds are already part (the fit check
+        // counts them as resident): the system and the rolling checkpoint of this depth, or what the app holds now if that is more.
+        // A buffer may use the headroom less that allowance.
+        var held = allowance
+        var seen: UInt64 = 0
         let tFill = DispatchTime.now().uptimeNanoseconds
         for (kind, depth) in marks {
             if depth > pos {
@@ -659,8 +670,10 @@ enum HarnessCommandsContext {
             }
             // Size, and copy and restore time whenever the buffer fits in what is available beside the margin; else the refusal with numbers.
             let size = UInt64(c.stateSize(0))
+            if kind == "system" || kind == "rolling" { seen += size; held = max(held, seen) }
+            let margin = ContextSizing.headroomBytes > held ? ContextSizing.headroomBytes - held : 0
             let available = MemoryBudget.available()
-            var row: [String: Any] = ["kind": kind, "tokens": pos, "mb": MemoryBudget.mb(size), "availableMB": MemoryBudget.mb(available), "marginMB": MemoryBudget.mb(margin), "headroomMB": MemoryBudget.mb(ContextSizing.headroomBytes), "allowanceMB": MemoryBudget.mb(allowance)]
+            var row: [String: Any] = ["kind": kind, "tokens": pos, "mb": MemoryBudget.mb(size), "availableMB": MemoryBudget.mb(available), "marginMB": MemoryBudget.mb(margin), "headroomMB": MemoryBudget.mb(ContextSizing.headroomBytes), "allowanceMB": MemoryBudget.mb(held)]
             if size + margin <= available, let snap = c.stateGet(0) {
                 row["fits"] = true
                 row["getMs"] = rounded(snap.ms)
@@ -774,7 +787,8 @@ enum HarnessCommandsContext {
             throw HarnessError("ctx_matrix turns: audios needs at least two recordings (the first reads the window, the rest reuse it)")
         }
         let n = loaded.nCtx
-        var o: [String: Any] = ["nCtx": n, "model": pipeline.llmManager.loadedModelID ?? "", "arch": llm.ggufMeta?.arch ?? "", "build": HarnessCommandsSampling.buildConfig]
+        var o: [String: Any] = ["nCtx": n, "model": pipeline.llmManager.loadedModelID ?? "", "arch": llm.ggufMeta?.arch ?? "", "build": HarnessCommandsSampling.buildConfig,
+                                 "recurrent": ctx.isRecurrent]
         // Main's history window (a few turns, a few hundred tokens) would hide the window being full: it is opened to the loaded
         // size so the prompt fitter's own cut is the only limit. Put back, with the chat reset, on every path out.
         let savedWindow = llm.historyWindow

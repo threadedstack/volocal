@@ -54,10 +54,16 @@ def main():
             "prewarmGainMs": pw.get("gainMs"),
         })
     elif kind == "baseline":
-        e, t = r.get("engine", {}), r.get("turns", {})
-        cur.setdefault("arch", e.get("arch", t.get("arch", "")))
-
-        cur["baseline"] = turns_baseline(t, e)
+        # An invocation carries the engine part (probe), the turns part, or both; what it lacks keeps its earlier value.
+        e, t = r.get("engine"), r.get("turns")
+        cur.setdefault("arch", (e or t or {}).get("arch", ""))
+        new = {}
+        if t: new.update(turns_baseline(t))
+        if e:
+            new.update(turns_baseline({"nCtx": e.get("nCtx", 0)}, e))
+            if t: new["nCtx"] = t.get("nCtx", new.get("nCtx", 0))
+        old = cur.get("baseline", {})
+        cur["baseline"] = {**old, **new}
     elif kind == "override":
         t = r.get("turnsOverride", {})
         cur.setdefault("arch", t.get("arch", ""))
