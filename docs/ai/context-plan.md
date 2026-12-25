@@ -820,8 +820,8 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   **Limits of the measurement.** 16 variants were compared on one set, and the held-out splits re-fit only the cut, not the
   choice of rule. The relabelling of 22 queries that first looked unrelated and really match a saved turn is partly judgement,
   so the strict-label figures sit beside the relabelled ones. Zero unrelated accepted holds against these two filler
-  families; a real timeline can differ, and T05's seeded run re-measures it. The positive-side margin is small (0.027
-  spreads), so the cut separates the committed set and is not a guarantee for an unseen utterance.
+  families; a real timeline can differ, and T05's seeded run re-measures it. The positive-side margin is small (0.012
+  spreads at the committed vectors, 0.0024 under the measured noise), so the cut separates the committed set and is not a guarantee for an unseen utterance.
 - **Cost.** *NumPy on the Mac* (the measuring script): per query the unsorted scan of all stored vectors with the hub correction,
   the spread and the sort of the rows above the mean, 0.021 ms at 92 rows, 0.023 at 400, 0.098 at 4,000 and 2.051 at 40,000 (`perQueryMsNumpyOnMac`); rebuilding the
   sum from the stored vectors 1.3 ms at 4,000 rows and 5.7 ms at 40,000. *Swift as written, Debug build in the iOS Simulator on the Mac*
@@ -951,7 +951,7 @@ correction in section 7.
   the system prompt, so it costs one prefix rebuild like a persona edit (the step-form prompt of 4.4 on a model with notes).
   Its measured size is `rul` in 4.1.
 - **Topic.** The user names a topic phrase. The rule is injected beside the newest user message for the turn when that
-  message passes the same gate as recall (4.10) against the topic phrase. The topic phrase is indexed as a row of its
+  message passes the same union gate as recall (4.10) against the topic phrase. The topic phrase is indexed as a row of its
   own kind in the search table (full text and vector, written when the rule is saved) and is never returned by recall or the
   memory tool; the utterance is the query. Topic phrases are settings, not memory, so Erase memory must not stop topic rules:
   every saved topic phrase is re-indexed at the end of Erase memory, when the embedding model changes (with the re-embed of
