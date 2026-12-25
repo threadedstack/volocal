@@ -286,6 +286,9 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
             // on-device template does (`ToolSpec.forLocal`, `openAIFunction`).
             let toolValues = promptTools.map(\.forLocal).map(\.openAIFunction)   // once per request
             let wired = wireMessages(messages, tools: promptTools)
+            let promptTokens = messages.reduce(0) { $0 + RecallBlock.estimatedTokens($1.content) }
+            let carriedRecall = messages.last(where: { $0.role == .user }).map { RecallBlock.carriesBlock($0.content) } ?? false
+            let measurementKey = Self.measurementKey(cfg)
             let thinkingOffNow = thinkingOff()
             let timeout = requestTimeout
             let sc = URLSessionConfiguration.ephemeral
@@ -342,6 +345,7 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                     await MainActor.run {
                         guard let self, self.seq == mySeq else { return }
                         self.lastStats = stats
+                        self.record(stats, promptTokens: promptTokens, carriedRecall: carriedRecall, key: measurementKey)
                         self.activeTask = nil
                         self.activeSession = nil
                         logger.info("[llm.remote] connect ms=\(stats.connectMs) ttft_ms=\(stats.ttftMs) tokens=\(stats.tokens) outcome=\(stats.outcome) max_gap_ms=\(stats.maxGapMs)")
@@ -355,6 +359,21 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
                 session.invalidateAndCancel()
             }
         }
+    }
+
+    /// Read speed and first-word delays of the configured endpoint and model (context plan 4.10), by endpoint and model name.
+    private var measured: [String: ReadMeasurements] = [:]
+    var readMeasurements: ReadMeasurements { measured[Self.measurementKey(config())] ?? ReadMeasurements() }
+    private static func measurementKey(_ c: RemoteServerConfig) -> String { c.baseURL + "|" + c.modelName }
+
+    /// A finished request: the prompt's tokens over the time to the first token is the endpoint's read speed; a turn that
+    /// read no recalled memory also counts as a normal turn's first-word delay.
+    private func record(_ stats: RemoteTurnStats, promptTokens: Int, carriedRecall: Bool, key: String) {
+        guard stats.outcome == "ok", stats.ttftMs > 0 else { return }
+        var m = measured[key] ?? ReadMeasurements()
+        m.speed.add(tokens: promptTokens, seconds: Double(stats.ttftMs) / 1000)
+        if !carriedRecall { m.delays.add(Double(stats.ttftMs) / 1000) }
+        measured[key] = m
     }
 
     func cancel() { cancelActive(log: true) }

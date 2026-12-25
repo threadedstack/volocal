@@ -206,7 +206,15 @@ final class VoicePipeline: ObservableObject {
             .sink { [weak self] _ in self?.idle.evaluate() }.store(in: &cancellables)
     }
 
-    /// Row numbers of the live window (the conversation since the last Reset chat): search leaves it out.
+    /// The rows the prompt's memory block shows (the entries it holds and every row their spans cover): context plan 4.9
+    /// leaves them out of search too, since they are in the prompt as that entry. The notes and memory block (C04, T05)
+    /// set this; until they exist nothing is shown and it is empty.
+    var memoryShownRows: () -> [ClosedRange<Int64>] = { [] }
+
+    /// What search leaves out because the prompt already shows it: the live window and the memory block's spans.
+    var searchExclusions: [ClosedRange<Int64>] { liveWindowRows + memoryShownRows() }
+
+    /// Row numbers of the live window: search leaves it out.
     var liveWindowRows: [ClosedRange<Int64>] {
         guard let first = conversationHistory.compactMap(\.seq).min(), let timeline else { return [] }
         return [first...max(first, timeline.nextSeq - 1)]
@@ -860,24 +868,40 @@ final class VoicePipeline: ObservableObject {
     /// What the last user turn's recall did.
     private(set) var lastRecall: RecallReport?
 
-    /// The most tokens a recall block may take: 200, and at most a quarter of the history window.
-    var recallTokenCap: Int { RecallBlock.tokenCap(historyWindowTokens: llmManager.local.historyWindow.maxTokens) }
+    /// The measurements of the model that will answer: the loaded phone model for `localOnly`, the configured endpoint
+    /// otherwise (the remote answers first in `remotePreferredWithLocalFallback`).
+    lazy var recallMeasurements: () -> ReadMeasurements = { [unowned self] in
+        SettingsStore.shared.llm.mode == .localOnly ? llmManager.local.readMeasurements : (llmManager.remoteIfBuilt?.readMeasurements ?? ReadMeasurements())
+    }
+    /// The Memory tab's "Longest wait for memory": nil = automatic.
+    var recallWaitSetting: () -> Double? = { SettingsStore.shared.memory.longestWaitSeconds }
 
-    /// Searches the saved conversation outside the live window for `query` and builds the block the gate lets
-    /// through. `newest` is the saved row of the utterance, when the query is one.
-    func recallReport(for query: String, newest: TimelineTurn? = nil) async -> RecallReport {
-        var report = RecallReport(query: query, seq: newest?.seq, refersBack: RecallGate.refersBack(query), cap: recallTokenCap)
+    /// Searches the saved conversation outside what the prompt already shows for `query` and builds the block the gate lets
+    /// through, within the ceiling of free cells and wait (4.10). `newest` is the saved row of the utterance, when the query
+    /// is one. `survey`: also lists that many best-ranked hits with their raw scores whether or not they pass (the probe).
+    func recallReport(for query: String, newest: TimelineTurn? = nil, survey: Int? = nil) async -> RecallReport {
+        var report = RecallReport(query: query, seq: newest?.seq)
         guard let timeline, timeline.isOpen else { report.skipped = "no timeline"; return report }
         let t0 = CACurrentMediaTime()
-        let out = await TimelineSearch(store: timeline.store, embedder: recallEmbedder)
-            .search(query, limit: RecallGate.candidates, excluding: liveWindowRows, newest: newest)
+        let search = TimelineSearch(store: timeline.store, embedder: recallEmbedder)
+        let exclusions = searchExclusions
+        let out = await search.search(query, gate: RecallGate.passes, excluding: exclusions, newest: newest)
         report.searchMs = (CACurrentMediaTime() - t0) * 1000
         report.usedVectors = out.usedVectors
-        report.candidates = out.hits.map { .init(hit: $0, reason: RecallGate.reason(for: $0, refersBack: report.refersBack)) }
-        let picked = RecallGate.select(out.hits, utterance: query)
-        if !picked.isEmpty {
+        report.ranked = out.ranked
+        report.passed = out.hits.count
+        let listed = survey == nil ? out : await search.search(query, limit: survey, excluding: exclusions)
+        report.candidates = listed.hits.map { .init(hit: $0, reason: RecallGate.reason(for: $0)) }
+        if !out.hits.isEmpty {
+            var conversation = conversationHistory.chatMessages
+            if newest == nil { conversation.append(ChatMessage(role: .user, content: query)) }
+            let m = recallMeasurements()
+            report.freeCells = await llmManager.local.recallFreeCells(conversation: conversation)
+            report.readSpeed = m.speed.tokensPerSecond
+            report.waitSeconds = RecallCeiling.wait(user: recallWaitSetting(), median: m.delays.median)
+            report.ceiling = RecallCeiling.tokens(freeCells: report.freeCells, readSpeed: report.readSpeed, wait: report.waitSeconds)
             let tokenizer = llmManager.local.context
-            report.block = RecallBlock.build(hits: picked, cap: report.cap) { tokenizer?.tokenCountNow($0) ?? RecallBlock.estimatedTokens($0) }
+            report.block = RecallBlock.build(hits: out.hits, ceiling: report.ceiling) { tokenizer?.tokenCountNow($0) ?? RecallBlock.estimatedTokens($0) }
         }
         report.totalMs = (CACurrentMediaTime() - t0) * 1000
         return report

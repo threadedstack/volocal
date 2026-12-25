@@ -11,6 +11,7 @@ import json, statistics, sys
 PAIRS = [
     ("My sister Dana's wedding is on June 14.", "I'll remember that."),
     ("The garage door code is 4471.", "Noted."),
+    ("I ran into my old neighbour Zbigniew at the market today and he gave me his new phone number, 555 0142.", "Nice to catch up with an old neighbour."),
     ("I can't stand cilantro, it tastes like soap to me.", "No cilantro for you, got it."),
     ("My dog is called Biscuit and he is a three year old beagle.", "Biscuit sounds adorable."),
     ("I started a new job at the hospital as a night nurse.", "Congratulations on the new job."),
@@ -31,18 +32,29 @@ PAIRS = [
     ("Do you like jazz?", "I enjoy the improvisation in it."),
 ]
 # The questions of the turns in t03.sh and the word each reply has to hold.
+
 ASK = [("What number opens the garage?", "4471"), ("What do I call my beagle?", "biscuit"), ("Is there a food I can't stand?", "cilantro")]
 RELATED = [a for a, _ in ASK] + [
     "When is Dana getting married?", "What's the code for the garage?", "Which herb do I hate?", "What's my dog's name?", "Where do I work now?",
     "When do I see the dentist?", "Where are we going for our anniversary?", "What race am I training for?", "Which band do I love?",
     "How much is my rent going up?", "What medicine am I allergic to?", "What kind of car do I drive?", "Is my sister's wedding in the summer?",
     "Can you suggest a recipe without the herb I dislike?", "Should I take Biscuit for a walk?"]
+# Exact names and numbers asked alone: the words are the only thing they share with the saved turn, so the text branch decides.
+EXACT = [("What's Zbigniew's number?", "0142"), ("Zbigniew?", "0142"), ("4471", "4471"), ("Biscuit", "biscuit"), ("Radiohead?", "radiohead"),
+         ("penicillin", "penicillin"), ("Lisbon", "lisbon"), ("Subaru Outback", "subaru"), ("cilantro", "cilantro")]
 # The first ten are the "ten unrelated turns" that must recall nothing; the rest are recorded with them.
 UNRELATED = [
     "Tell me a joke.", "What's the capital of Australia?", "How do airplanes stay in the air?", "Can you count to ten?", "What should I read next?",
     "Explain how a rainbow forms.", "Sing me a song.", "What's two plus two?", "Why is the sky blue?", "What time zone is Tokyo in?",
     "I'm bored.", "Good morning!", "How many legs does a spider have?", "I love sunny days.", "Let's play a game.", "Do you ever get lonely?",
     "That's really funny.", "How do you make pancakes?", "What is a black hole?", "I had a long day at work."]
+
+def saved():
+    """Every saved turn, oldest first, as (role, text, daysAgo)."""
+    out = []
+    for i, (u, a) in enumerate(PAIRS):
+        out += [("user", u, 20 - i * 0.5), ("assistant", a, 20 - i * 0.5)]
+    return out
 
 fails = 0
 def check(ok, what):
@@ -64,7 +76,7 @@ def calibration(src, dst):
         check(fact in r["block"].lower() and r["tokens"] <= r["cap"], f"asked \"{q}\": the block holds the saved turn ({r['tokens']} tokens, cap {r['cap']})")
     check(all(r["used"] == 0 for r in unrel[:10]), "ten unrelated utterances: no block")
     check(max(r["totalMs"] for r in reports) <= 100, f"the search and the gate take at most 100 ms (slowest {max(r['totalMs'] for r in reports):.0f} ms)")
-    out = {"threshold": reports[0]["threshold"], "savedTurns": 2 * len(PAIRS),
+    out = {"threshold": reports[0]["threshold"], "savedTurns": len(saved()),
            "related": [{"q": r["query"], "topCosine": round(top(r), 3), "block": r["used"] > 0} for r in rel],
            "unrelated": [{"q": r["query"], "topCosine": round(top(r), 3), "block": r["used"] > 0} for r in unrel],
            "searchMs": {"median": round(statistics.median(r["totalMs"] for r in reports), 1), "max": round(max(r["totalMs"] for r in reports), 1)}}
@@ -134,14 +146,12 @@ def remote(ev):
     check(ASK[0][1] not in off["reply"].lower(), f"Mac server, recall off, \"{ASK[0][0]}\": the reply does not hold \"{ASK[0][1]}\"")
     moods(ev, "04", 6)
 
-cmd = sys.argv[1]
-if cmd == "seed":
-    out = []
-    for i, (u, a) in enumerate(PAIRS):
-        out += [{"role": "user", "text": u, "daysAgo": 20 - i * 0.5}, {"role": "assistant", "text": a, "daysAgo": 20 - i * 0.5}]
-    print(json.dumps({"turns": out}))
-elif cmd == "probes": print(json.dumps({"texts": RELATED + UNRELATED}))
-elif cmd == "calibration": calibration(sys.argv[2], sys.argv[3])
-elif cmd == "local": local(sys.argv[2])
-elif cmd == "remote": remote(sys.argv[2])
-sys.exit(1 if fails else 0)
+if __name__ == "__main__":
+    cmd = sys.argv[1]
+    if cmd == "seed":
+        print(json.dumps({"turns": [{"role": r, "text": t, "daysAgo": d} for r, t, d in saved()]}))
+    elif cmd == "probes": print(json.dumps({"texts": RELATED + UNRELATED}))
+    elif cmd == "calibration": calibration(sys.argv[2], sys.argv[3])
+    elif cmd == "local": local(sys.argv[2])
+    elif cmd == "remote": remote(sys.argv[2])
+    sys.exit(1 if fails else 0)

@@ -125,6 +125,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     /// Facts about the most recent turn's prefix handling (harness `state.llm.prefix`, tests).
     private(set) var lastPrefix: PrefillStats?
     private(set) var lastTTFTms = 0.0
+    /// What was measured of each model file: prompt read speed and its normal turns' first-word delay (context plan 4.10).
+    private var measured: [String: ReadMeasurements] = [:]
+    var readMeasurements: ReadMeasurements { measured[loadedPath ?? ""] ?? ReadMeasurements() }
     private(set) var lastHistoryKept = 0
     private(set) var prefixTurns: [[String: Any]] = []
     /// Last load: wall ms and phys_footprint after (MB).
@@ -804,7 +807,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     static let moodPrefillStub = "[mood:"
     /// Test/harness override of the prefill switch; nil follows `debug.moodPrefill` (always on in Release).
     var moodPrefillOverride: Bool?
-    private var moodPrefillActive: Bool {
+    var moodPrefillActive: Bool {
         if let o = moodPrefillOverride { return o }
         #if DEBUG
         return SettingsStore.shared.debug.moodPrefill
@@ -970,6 +973,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                                           banOpener: (tools.isEmpty && !renderTools.isEmpty) ? format?.callOpener : nil)
             }
             var stats = try await prefill(mergedStub)
+            if !stats.cancelled { measured[loadedPath ?? "", default: ReadMeasurements()].speed.add(tokens: stats.tokens - stats.reused, seconds: stats.ms / 1000) }
             if !prefillOnly { lastPrefix = stats }   // a pre-decode step is not the turn the harness reports on
             turnPrefix = stats
             if prefillOnly, !stats.cancelled {
@@ -1111,6 +1115,9 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         if let st = turnPrefix, seq == turnSeq, !st.cancelled {
             let ttft = ttftMs ?? -1
             lastTTFTms = ttft
+            // A turn that read no recalled memory and answered from the start counts as a normal turn's first-word delay.
+            let carriedRecall = messages.last(where: { $0.role == .user }).map { RecallBlock.carriesBlock($0.content) } ?? false
+            if ttft > 0, prefix == nil, !prefillOnly, !carriedRecall { measured[loadedPath ?? "", default: ReadMeasurements()].delays.add(ttft / 1000) }
             let rec: [String: Any] = ["turn": seq, "mode": st.mode.rawValue, "reused": st.reused, "total": st.tokens,
                                       "prefillMs": st.ms, "ttftMs": ttft, "historyKept": chat.count]
             prefixTurns.append(rec)
@@ -1236,7 +1243,16 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             let text = template.render(m, addGenerationPrompt: false, thinking: thinking)
             if let r = text.range(of: marker) { preLast = String(text[..<r.lowerBound]) }
         }
-        return PrefixHints(systemText: system, historyText: rolling ? boundary(upTo: last) : nil, turnText: turn, beforeLastFrameText: preLast)
+        // T03.1: where the last user message's text ends, for a message that carries a recall block. The turn after it restores
+        // that state and reads the reply only, not the block again. A message with a picture keeps to the frame checkpoints.
+        var userEnd: String?
+        if RecallBlock.carriesBlock(lastMsg.content), lastMsg.images.isEmpty {
+            var m = Array(rendered[0...last])
+            m[last].content += marker
+            let text = template.render(m, addGenerationPrompt: false, thinking: thinking, tooling: tooling)
+            if let r = text.range(of: marker) { userEnd = String(text[..<r.lowerBound]) }
+        }
+        return PrefixHints(systemText: system, historyText: rolling ? boundary(upTo: last) : nil, turnText: turn, beforeLastFrameText: preLast, userEndText: userEnd)
     }
 
     func stopGeneration() {

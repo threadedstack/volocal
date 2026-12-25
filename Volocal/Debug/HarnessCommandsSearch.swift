@@ -42,17 +42,18 @@ enum HarnessCommandsSearch {
             }
             let from = (args["from"] as? Double).map { Date(timeIntervalSince1970: $0) }
             let to = (args["to"] as? Double).map { Date(timeIntervalSince1970: $0) }
-            let excluding = (args["excludeLive"] as? Bool) == true ? pipeline.liveWindowRows : []
+            let excluding = (args["excludeLive"] as? Bool) == true ? pipeline.searchExclusions : []
             let t0 = CACurrentMediaTime()
             var newest: TimelineTurn?
             if let seq = args["newestSeq"] as? Int { newest = try await rec.store.turn(seq: Int64(seq)) }
-            let out = await TimelineSearch.live.search(query, from: from, to: to, limit: (args["limit"] as? Int) ?? 5, excluding: excluding, mode: mode, newest: newest)
+            let out = await TimelineSearch.live.search(query, from: from, to: to, limit: args["limit"] as? Int, excluding: excluding, mode: mode, newest: newest)
             let hits: [[String: Any]] = out.hits.map { hit in
                 var d = turnJSON(hit.turn)
                 d["score"] = hit.score
                 if let r = hit.textRank { d["textRank"] = r }
                 if let r = hit.vectorRank { d["vectorRank"] = r }
                 if let c = hit.cosine { d["cosine"] = Double(c) }
+                if let t = hit.textScore { d["textScore"] = t }
                 if let n = hit.neighbour { d["neighbour"] = turnJSON(n) }
                 return d
             }
@@ -177,17 +178,18 @@ enum HarnessCommandsSearch {
         h.register("idle_state") { _ in await stateJSON() }
 
         h.registerState("idle") { pipeline.idle.json }
-        // recall_probe {text | texts: [String]}: what automatic recall would add for each text as the next utterance
-        // (search outside the live window, the gate's decision per hit, the block and its tokens). Changes nothing.
+        // recall_probe {text | texts: [String], survey?: 10}: what automatic recall would add for each text as the next utterance
+        // (search outside the live window, the raw scores and the gate's decision for the best `survey` hits, the block and
+        // its tokens). Changes nothing.
         h.register("recall_probe") { args in
             await rec.flush()
             if let texts = args["texts"] as? [String] {
                 var reports: [[String: Any]] = []
-                for text in texts { reports.append(await pipeline.recallReport(for: text).json) }
+                for text in texts { reports.append(await pipeline.recallReport(for: text, survey: (args["survey"] as? Int) ?? 10).json) }
                 return ["reports": reports]
             }
             guard let text = args["text"] as? String else { throw HarnessError("missing text") }
-            return await pipeline.recallReport(for: text).json
+            return await pipeline.recallReport(for: text, survey: (args["survey"] as? Int) ?? 10).json
         }
 
         h.registerState("search") { ["model": model.snapshot, "job": job()?.json ?? [:]] as [String: Any] }

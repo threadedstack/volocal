@@ -5,7 +5,9 @@ enum MemoryCopy {
     static let about = "Every turn of the conversation is saved as text on this iPhone, so it continues where it stopped. Volocal never uploads it; only a remote server you set up in Remote receives the conversation it answers. No audio and no pictures are kept."
     static let eraseDetail = "Deletes every saved turn, note and summary, and empties the current conversation. This cannot be undone."
 
-    static let recallDetail = "Before each reply Volocal looks through the saved conversation for what fits your words and shows the AI up to three earlier exchanges. When a remote server answers, it receives those lines too."
+    static let recallDetail = "Before each reply Volocal looks through the saved conversation for what fits your words and shows the AI the earlier exchanges that match, as many as fit in the room the conversation has left and in the wait you accept. When a remote server answers, it receives those lines too."
+
+    static let waitDetail = "The longest you accept the AI reading memory before it starts to reply. Automatic follows how long this AI takes to start answering normally. Recalled memory is cut to what the AI can read in that time."
 
     static let searchDetail = "A 37 MB model that lets search find a past turn by its meaning, not only by its words. It runs on this iPhone. Without it search uses the words alone."
 
@@ -71,8 +73,16 @@ struct MemorySettingsView: View {
             Section {
                 Toggle("Automatic recall", isOn: Binding(get: { store.memory.autoRecall }, set: { store.memory.autoRecall = $0 }))
                     .harnessControl(id: "memory.recall") { store.memory.autoRecall.toggle() }
+                Toggle("Automatic wait", isOn: Binding(get: { store.memory.longestWaitSeconds == nil },
+                                                       set: { store.memory.longestWaitSeconds = $0 ? nil : 2 }))
+                    .harnessControl(id: "memory.wait.auto") { store.memory.longestWaitSeconds = store.memory.longestWaitSeconds == nil ? 2 : nil }
+                if let wait = store.memory.longestWaitSeconds {
+                    Stepper("Longest wait for memory: \(String(format: "%.1f", wait)) s", value: Binding(get: { wait }, set: { store.memory.longestWaitSeconds = $0 }),
+                            in: 0.5...30, step: 0.5)
+                        .harnessControl(id: "memory.wait.step") { store.memory.longestWaitSeconds = wait + 0.5 }
+                }
             } footer: {
-                Text(MemoryCopy.recallDetail)
+                Text(MemoryCopy.recallDetail + " " + MemoryCopy.waitDetail)
             }
             .listRowBackground(Color.white.opacity(0.06))
 

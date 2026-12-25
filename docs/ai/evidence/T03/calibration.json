@@ -1,0 +1,379 @@
+{
+ "source": "llama-embedding (CPU) and SQLite FTS5 on the Mac, the same model file the phone downloads; the phone's own scores are checked against these cuts by validation/t03.sh",
+ "embedder": {
+  "id": "bge-small-en-v1.5-q8_0",
+  "file": "bge-small-en-v1.5-q8_0.gguf",
+  "sha256": "ec38e8da142596baa913124ae50550de284b6916bf59577ef2f0cb9660c2f514"
+ },
+ "savedTurns": 42,
+ "cosineThreshold": 0.596,
+ "textThreshold": 3.064,
+ "cosine": {
+  "classified": "42/47",
+  "positivesMin": 0.557,
+  "negativesMax": 0.688
+ },
+ "text": {
+  "classified": "24/29",
+  "positivesMin": 1.745,
+  "negativesMax": 3.676,
+  "unrelatedAboveCut": [
+   "I love sunny days."
+  ],
+  "exactBelowCut": [
+   "What's Zbigniew's number?",
+   "Zbigniew?",
+   "Subaru Outback",
+   "cilantro"
+  ],
+  "exactBelowCosineCut": [
+   "Zbigniew?"
+  ]
+ },
+ "unrelatedAboveCosineCut": [
+  "I'm bored.",
+  "Good morning!",
+  "I had a long day at work."
+ ],
+ "pairsBelowCosineCut": [
+  "Where do I work now?"
+ ],
+ "queries": [
+  {
+   "query": "What number opens the garage?",
+   "kind": "paraphrase",
+   "bestCosine": 0.765,
+   "bestTextScore": 3.438,
+   "targetCosine": 0.765,
+   "targetTextScore": 3.438
+  },
+  {
+   "query": "What do I call my beagle?",
+   "kind": "paraphrase",
+   "bestCosine": 0.748,
+   "bestTextScore": 2.366,
+   "targetCosine": 0.748,
+   "targetTextScore": 2.366
+  },
+  {
+   "query": "Is there a food I can't stand?",
+   "kind": "paraphrase",
+   "bestCosine": 0.659,
+   "bestTextScore": 2.598,
+   "targetCosine": 0.659,
+   "targetTextScore": 2.598
+  },
+  {
+   "query": "When is Dana getting married?",
+   "kind": "paraphrase",
+   "bestCosine": 0.76,
+   "bestTextScore": 2.879,
+   "targetCosine": 0.76,
+   "targetTextScore": 2.879
+  },
+  {
+   "query": "What's the code for the garage?",
+   "kind": "paraphrase",
+   "bestCosine": 0.751,
+   "bestTextScore": 3.438,
+   "targetCosine": 0.751,
+   "targetTextScore": 3.438
+  },
+  {
+   "query": "Which herb do I hate?",
+   "kind": "paraphrase",
+   "bestCosine": 0.609,
+   "bestTextScore": 0.0,
+   "targetCosine": 0.609,
+   "targetTextScore": 0.0
+  },
+  {
+   "query": "What's my dog's name?",
+   "kind": "paraphrase",
+   "bestCosine": 0.676,
+   "bestTextScore": 2.366,
+   "targetCosine": 0.676,
+   "targetTextScore": 2.366
+  },
+  {
+   "query": "Where do I work now?",
+   "kind": "paraphrase",
+   "bestCosine": 0.557,
+   "bestTextScore": 0.0,
+   "targetCosine": 0.557,
+   "targetTextScore": 0.0
+  },
+  {
+   "query": "When do I see the dentist?",
+   "kind": "paraphrase",
+   "bestCosine": 0.712,
+   "bestTextScore": 3.044,
+   "targetCosine": 0.712,
+   "targetTextScore": 3.044
+  },
+  {
+   "query": "Where are we going for our anniversary?",
+   "kind": "paraphrase",
+   "bestCosine": 0.698,
+   "bestTextScore": 2.731,
+   "targetCosine": 0.698,
+   "targetTextScore": 2.731
+  },
+  {
+   "query": "What race am I training for?",
+   "kind": "paraphrase",
+   "bestCosine": 0.675,
+   "bestTextScore": 2.879,
+   "targetCosine": 0.675,
+   "targetTextScore": 2.879
+  },
+  {
+   "query": "Which band do I love?",
+   "kind": "paraphrase",
+   "bestCosine": 0.709,
+   "bestTextScore": 3.676,
+   "targetCosine": 0.709,
+   "targetTextScore": 3.676
+  },
+  {
+   "query": "How much is my rent going up?",
+   "kind": "paraphrase",
+   "bestCosine": 0.775,
+   "bestTextScore": 2.731,
+   "targetCosine": 0.775,
+   "targetTextScore": 2.731
+  },
+  {
+   "query": "What medicine am I allergic to?",
+   "kind": "paraphrase",
+   "bestCosine": 0.726,
+   "bestTextScore": 3.676,
+   "targetCosine": 0.726,
+   "targetTextScore": 3.676
+  },
+  {
+   "query": "What kind of car do I drive?",
+   "kind": "paraphrase",
+   "bestCosine": 0.65,
+   "bestTextScore": 3.578,
+   "targetCosine": 0.65,
+   "targetTextScore": 3.578
+  },
+  {
+   "query": "Is my sister's wedding in the summer?",
+   "kind": "paraphrase",
+   "bestCosine": 0.749,
+   "bestTextScore": 2.879,
+   "targetCosine": 0.749,
+   "targetTextScore": 2.879
+  },
+  {
+   "query": "Can you suggest a recipe without the herb I dislike?",
+   "kind": "paraphrase",
+   "bestCosine": 0.601,
+   "bestTextScore": 0.0,
+   "targetCosine": 0.601,
+   "targetTextScore": 0.0
+  },
+  {
+   "query": "Should I take Biscuit for a walk?",
+   "kind": "paraphrase",
+   "bestCosine": 0.68,
+   "bestTextScore": 4.266,
+   "targetCosine": 0.68,
+   "targetTextScore": 3.578
+  },
+  {
+   "query": "What's Zbigniew's number?",
+   "kind": "exact",
+   "bestCosine": 0.694,
+   "bestTextScore": 1.745,
+   "targetCosine": 0.694,
+   "targetTextScore": 1.745
+  },
+  {
+   "query": "Zbigniew?",
+   "kind": "exact",
+   "bestCosine": 0.572,
+   "bestTextScore": 1.745,
+   "targetCosine": 0.572,
+   "targetTextScore": 1.745
+  },
+  {
+   "query": "4471",
+   "kind": "exact",
+   "bestCosine": 0.739,
+   "bestTextScore": 3.438,
+   "targetCosine": 0.739,
+   "targetTextScore": 3.438
+  },
+  {
+   "query": "Biscuit",
+   "kind": "exact",
+   "bestCosine": 0.797,
+   "bestTextScore": 3.578,
+   "targetCosine": 0.797,
+   "targetTextScore": 3.578
+  },
+  {
+   "query": "Radiohead?",
+   "kind": "exact",
+   "bestCosine": 0.779,
+   "bestTextScore": 3.676,
+   "targetCosine": 0.779,
+   "targetTextScore": 3.676
+  },
+  {
+   "query": "penicillin",
+   "kind": "exact",
+   "bestCosine": 0.755,
+   "bestTextScore": 3.676,
+   "targetCosine": 0.755,
+   "targetTextScore": 3.676
+  },
+  {
+   "query": "Lisbon",
+   "kind": "exact",
+   "bestCosine": 0.713,
+   "bestTextScore": 3.083,
+   "targetCosine": 0.713,
+   "targetTextScore": 3.083
+  },
+  {
+   "query": "Subaru Outback",
+   "kind": "exact",
+   "bestCosine": 0.753,
+   "bestTextScore": 2.879,
+   "targetCosine": 0.753,
+   "targetTextScore": 2.879
+  },
+  {
+   "query": "cilantro",
+   "kind": "exact",
+   "bestCosine": 0.692,
+   "bestTextScore": 2.884,
+   "targetCosine": 0.692,
+   "targetTextScore": 2.884
+  },
+  {
+   "query": "Tell me a joke.",
+   "kind": "unrelated",
+   "bestCosine": 0.552,
+   "bestTextScore": 0.0
+  },
+  {
+   "query": "What's the capital of Australia?",
+   "kind": "unrelated",
+   "bestCosine": 0.505,
+   "bestTextScore": 0.0
+  },
+  {
+   "query": "How do airplanes stay in the air?",
+   "kind": "unrelated",
+   "bestCosine": 0.507,
+   "bestTextScore": 0.0
+  },
+  {
+   "query": "Can you count to ten?",
+   "kind": "unrelated",
+   "bestCosine": 0.571,
+   "bestTextScore": 0.0
+  },
+  {
+   "query": "What should I read next?",
+   "kind": "unrelated",
+   "bestCosine": 0.485,
+   "bestTextScore": 3.044
+  },
+  {
+   "query": "Explain how a rainbow forms.",
+   "kind": "unrelated",
+   "bestCosine": 0.488,
+   "bestTextScore": 0.0
+  },
+  {
+   "query": "Sing me a song.",
+   "kind": "unrelated",
+   "bestCosine": 0.511,
+   "bestTextScore": 0.0
+  },
+  {
+   "query": "What's two plus two?",
+   "kind": "unrelated",
+   "bestCosine": 0.531,
+   "bestTextScore": 2.731
+  },
+  {
+   "query": "Why is the sky blue?",
+   "kind": "unrelated",
+   "bestCosine": 0.538,
+   "bestTextScore": 2.879
+  },
+  {
+   "query": "What time zone is Tokyo in?",
+   "kind": "unrelated",
+   "bestCosine": 0.467,
+   "bestTextScore": 0.0
+  },
+  {
+   "query": "I'm bored.",
+   "kind": "unrelated",
+   "bestCosine": 0.688,
+   "bestTextScore": 2.683
+  },
+  {
+   "query": "Good morning!",
+   "kind": "unrelated",
+   "bestCosine": 0.629,
+   "bestTextScore": 2.884
+  },
+  {
+   "query": "How many legs does a spider have?",
+   "kind": "unrelated",
+   "bestCosine": 0.591,
+   "bestTextScore": 0.0
+  },
+  {
+   "query": "I love sunny days.",
+   "kind": "unrelated",
+   "bestCosine": 0.549,
+   "bestTextScore": 3.676
+  },
+  {
+   "query": "Let's play a game.",
+   "kind": "unrelated",
+   "bestCosine": 0.544,
+   "bestTextScore": 0.0
+  },
+  {
+   "query": "Do you ever get lonely?",
+   "kind": "unrelated",
+   "bestCosine": 0.514,
+   "bestTextScore": 0.0
+  },
+  {
+   "query": "That's really funny.",
+   "kind": "unrelated",
+   "bestCosine": 0.58,
+   "bestTextScore": 0.0
+  },
+  {
+   "query": "How do you make pancakes?",
+   "kind": "unrelated",
+   "bestCosine": 0.525,
+   "bestTextScore": 3.044
+  },
+  {
+   "query": "What is a black hole?",
+   "kind": "unrelated",
+   "bestCosine": 0.474,
+   "bestTextScore": 0.0
+  },
+  {
+   "query": "I had a long day at work.",
+   "kind": "unrelated",
+   "bestCosine": 0.658,
+   "bestTextScore": 0.0
+  }
+ ]
+}

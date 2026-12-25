@@ -202,13 +202,17 @@ struct OverrideMarker: Codable, Equatable, Sendable {
 struct MemorySettings: Codable, Equatable, Sendable {
     /// Automatic recall: before each reply the saved conversation is searched and the best matches are shown to the model.
     var autoRecall = true
+    /// Longest wait for memory (item 11): the most seconds the user accepts the model reading recalled memory before it can
+    /// reply. nil = auto: the running median of the first-word delay of this model's own normal turns.
+    var longestWaitSeconds: Double?
 
     init() {}
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         autoRecall = c.lenient(Bool.self, .autoRecall, true)
+        longestWaitSeconds = (try? c.decodeIfPresent(Double.self, forKey: .longestWaitSeconds)).flatMap { $0 }.flatMap { $0 > 0 ? $0 : nil }
     }
-    private enum CodingKeys: String, CodingKey { case autoRecall }
+    private enum CodingKeys: String, CodingKey { case autoRecall, longestWaitSeconds }
 }
 
 /// D06 crash-loop guard: written (and flushed) BEFORE a model load, cleared when the load returns. One found
@@ -673,7 +677,7 @@ final class SettingsStore: ObservableObject {
         "face.accentHex", "face.transcript", "face.metricsOverlay", "face.sleepAfterSec", "face.idleMotion", "face.orientation",
         "camera.mode", "camera.position", "camera.intervalMs",
         "audio.preferredIOBufferMs", "audio.bargeMinWords", "audio.bargeInputFloor", "audio.bargeMargin", "audio.bargeGraceMs", "audio.bargeNearEndMs", "audio.bargeDuckGain", "audio.bargeDuckHoldMs", "debug.moodPrefill", "debug.sleepScale",
-        "memory.autoRecall",
+        "memory.autoRecall", "memory.longestWaitSeconds",
         "activeModelID", "activePersonaID", "templateOverrideID", "catalogRefresh",
         "samplingByModelID.<id>", "ctxByModelID.<id>",
     ]
@@ -777,6 +781,11 @@ final class SettingsStore: ObservableObject {
             let n = try num(); guard (1...1000).contains(n) else { throw bad("1...1000") }
             debug.sleepScale = n
         case "memory.autoRecall": memory.autoRecall = try bool()
+        case "memory.longestWaitSeconds":
+            if value is NSNull || (value as? String)?.lowercased() == "auto" { memory.longestWaitSeconds = nil } else {
+                let n = try num(); guard n > 0 else { throw bad("a number of seconds above 0, or \"auto\"") }
+                memory.longestWaitSeconds = n
+            }
         case "activeModelID": activeModelID = try str()
         case "activePersonaID": activePersonaID = try str()
         case "templateOverrideID": activeTemplateOverride(try str())

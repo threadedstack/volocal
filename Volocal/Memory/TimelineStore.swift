@@ -80,7 +80,7 @@ actor TimelineStore {
         }
         db = handle
         sqlite3_busy_timeout(handle, 2000)
-        // words(text): the number of whitespace-separated words, the same count the embedding job uses.
+        // words(text): the number of whitespace-separated words; a turn with none has nothing to embed.
         sqlite3_create_function(handle, "words", 1, SQLITE_UTF8 | SQLITE_DETERMINISTIC, nil, { ctx, _, argv in
             guard let c = argv?[0].flatMap({ sqlite3_value_text($0) }) else { return sqlite3_result_int64(ctx, 0) }
             sqlite3_result_int64(ctx, Int64(EmbeddingJob.wordCount(String(cString: c))))
