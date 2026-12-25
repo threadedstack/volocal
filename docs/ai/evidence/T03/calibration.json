@@ -1824,5 +1824,5 @@
    "firstRunVsCommittedMaxNorm": 6.012130737469201e-06
   }
  },
- "evidenceStatement": "0 of 59 unrelated queries accepted at the committed vectors in all 10 configurations. Under the measured Mac-to-phone noise (5 trials per configuration, 600 decisions each): 0 unrelated accepted, 4 positives lost, 6 gained; the cut sits above the highest unrelated gap seen under that noise. With the filler alone perturbed (an independent draw): 1 unrelated accepted of 6840 decisions."
+ "evidenceStatement": "Measured on this 92-row calibration set with 61 positives and 59 relabelled-unrelated queries, filler seeded as committed, noise 0.00076 per component, 5 trials. The cut was placed above the highest unrelated gap in those trials, so '0 unrelated' holds for that sample by construction, not as a guarantee. An independent filler draw accepted 1 of 6,840 unrelated (a single query shifted by 0.044, against a half-margin of 0.0011). Strict labels: 2/91 and 4/91 accepted. Held-out splits: 0.003 and 0.000 unrelated accepted."
 }

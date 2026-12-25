@@ -112,10 +112,15 @@ cal["phoneVsMacDrift"] = drift
 # The evidence, worded from the recorded counts.
 j = json.load(open(EV / "rules3-results.json"))["J_shippedRule"]
 nf = j["noiseFlipsAtTheCut"]; pad = drift.get("paddedSizesFillerPerturbedByTheMeasuredDifference", {})
+unrel_shift = max([abs(r["gapAfter"] - r["gapBefore"]) for v in pad.values() for r in v["records"] if r["kind"] == "unrelated" and r["direction"] == "accepted"] or [0.0])
 pad_unrel = sum(v["byKindAndDirection"]["unrelated accepted"] for v in pad.values()); pad_dec = sum(v["decisions"] for v in pad.values())
-cal["evidenceStatement"] = (f"0 of {j['positivesAtTheCutPerConfiguration']['base 92']['unrelatedTotal']} unrelated queries accepted at the committed vectors in all {len(j['positivesAtTheCutPerConfiguration'])} configurations. "
-    f"Under the measured Mac-to-phone noise ({nf['trialsPerConfiguration']} trials per configuration, {nf['decisionsPerConfiguration']} decisions each): "
-    f"{nf['byKindAndDirection']['unrelated accepted']} unrelated accepted, {nf['byKindAndDirection']['positive lost']} positives lost, {nf['byKindAndDirection']['positive accepted']} gained; the cut sits above the highest unrelated gap seen under that noise. "
-    f"With the filler alone perturbed (an independent draw): {pad_unrel} unrelated accepted of {pad_dec} decisions.")
+fh = j["figures"]
+stmt = (f"Measured on this {len(texts)}-row calibration set with {len(mac['positives'])} positives and {j['positivesAtTheCutPerConfiguration']['base 92']['unrelatedTotal']} relabelled-unrelated queries, "
+        f"filler seeded as committed, noise {j['cutDerivation']['measuredNoisePerComponent']:.5f} per component, {nf['trialsPerConfiguration']} trials. "
+        f"The cut was placed above the highest unrelated gap in those trials, so '0 unrelated' holds for that sample by construction, not as a guarantee. "
+        f"An independent filler draw accepted {pad_unrel} of {pad_dec:,} unrelated (a single query shifted by {unrel_shift:.3f}, against a half-margin of {j['cutDerivation']['halfMargin']:.4f}). "
+        f"Strict labels: {fh['base 92']['strict']['unrelatedAcceptedAtCut'].split('/')[0]}/91 and {fh['mixed 4000']['strict']['unrelatedAcceptedAtCut'].split('/')[0]}/91 accepted. "
+        f"Held-out splits: {fh['heldOutShippedDerivation']['base 92']['unrelatedAcceptedFraction']:.3f} and {fh['heldOutShippedDerivation']['mixed 4000']['unrelatedAcceptedFraction']:.3f} unrelated accepted.")
+cal["evidenceStatement"] = stmt
 print(cal["evidenceStatement"])
 json.dump(cal, open(EV / "calibration.json", "w"), indent=1, default=lambda o: o.item())

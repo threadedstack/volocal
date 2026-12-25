@@ -561,6 +561,71 @@ final class RecallTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(mock3.received.last?.last?.content).hasPrefix(RecallBlock.header))
     }
 
+    func testLateWorkOfARecallWhoseWaitPassedBuildsNoBlockAndDoesNotDelayTheNextTurn() async throws {
+        let q = "When does my sibling get married?"
+        let (p, _, _, mock) = try await pipeline(embedder: FakeEmbedder(vectors: [q: unit(0, tilt: 0.2)], delayMs: 500))
+        p.recallWaitSetting = { 0.1 }
+        let scans0 = TimelineSearch.scansStarted, blocks0 = RecallPipelineCounters.blocksBuilt
+        try await say(p, q)
+        try await Task.sleep(for: .milliseconds(900))   // longer than the late embedding
+        XCTAssertEqual(TimelineSearch.scansStarted, scans0, "the cancelled recall did not go on to the scan")
+        XCTAssertEqual(RecallPipelineCounters.blocksBuilt, blocks0, "and built no block")
+        XCTAssertNil(p.conversationHistory[0].recall)
+        // The next turn's recall is not queued behind it: a prompt embedder finds the block at once.
+        p.recallEmbedder = FakeEmbedder(vectors: ["Thanks for the date, when is it again?": unit(0, tilt: 0.2)])
+        p.recallWaitSetting = { 5 }
+        let t0 = Date()
+        try await say(p, "Thanks for the date, when is it again?")
+        XCTAssertLessThan(Date().timeIntervalSince(t0), 0.45)
+        XCTAssertTrue(try XCTUnwrap(mock.received.last?.last?.content).hasPrefix(RecallBlock.header))
+        XCTAssertEqual(RecallPipelineCounters.blocksBuilt, blocks0 + 1)
+    }
+
+    func testTheMedianFirstWordDelayBoundsTheRecallWhenNoWaitIsSet() async throws {
+        let q = "When does my sibling get married?"
+        let (p, _, _, mock) = try await pipeline(embedder: FakeEmbedder(vectors: [q: unit(0, tilt: 0.2)], delayMs: 600))
+        var m = ReadMeasurements()
+        m.delays.add(0.1)
+        p.recallMeasurements = { m }
+        p.recallWaitSetting = { nil }
+        try await say(p, q)
+        XCTAssertEqual(mock.received.last?.last?.content, q)
+        XCTAssertEqual(p.lastRecall?.skipped, "wait passed", "the model's median first-word delay (0.1 s) is the wait")
+    }
+
+    func testOnARemoteRouteTheWindowIsTheUsersValueAndOnlyTheFreeCellsBoundTheBlockUntilMeasured() async throws {
+        let store = SettingsStore.shared
+        let (mode, window) = (store.llm.mode, store.llm.remote.contextWindow)
+        defer { store.llm.mode = mode; store.llm.remote.contextWindow = window }
+        store.llm.mode = .remoteOnly
+        store.llm.remote.contextWindow = 5_000
+        let q = "When does my sibling get married?"
+        let (p, _, _, _) = try await pipeline(embedder: FakeEmbedder(vectors: [q: unit(0, tilt: 0.2)]))
+        p.recallWaitSetting = { nil }
+        let report = await p.recallReport(for: q)
+        let budget = await p.llmManager.recallBudget(conversation: [ChatMessage(role: .user, content: q)])
+        // The endpoint's own window, never the local n (8,192 here): what the server reports (the Mac's llama-server, 4,096 per slot, when it is up)
+        // else the user's value.
+        XCTAssertTrue([4_096, 5_000].contains(budget.window), "the remote window, got \(budget.window)")
+        XCTAssertNil(report.readSpeed, "no remote turn is measured yet")
+        XCTAssertEqual(report.ceiling, report.freeCells, "only the free cells bound the block")
+        XCTAssertNotNil(report.block)
+    }
+
+    func testAScanOfManyRowsStopsAtTheNextBatchOnceItsTaskIsCancelled() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("scan-cancel-\(UUID().uuidString)")
+        dirs.append(dir)
+        let s = TimelineStore(url: dir.appendingPathComponent("timeline.sqlite"))
+        try await s.open()
+        let v = unit(0), at = day
+        try await s.transaction { st in
+            for i in 1...3_000 { try st.putVector(kind: "turn", ref: String(i), model: "m", vector: v, ts: at, seq: Int64(i)) }
+        }
+        let task = Task { try await s.vectorCandidates(model: "m", query: v, from: nil, to: nil, excluding: []) }
+        task.cancel()
+        do { _ = try await task.value; XCTFail("the scan should have stopped") } catch is CancellationError {}
+    }
+
     func testASearchOvertakenByTheNextUtteranceAddsNothingOfItsOwn() async throws {
         let (p, r, _, mock) = try await pipeline()
         p.recallEmbedder = FakeEmbedder(delayMs: 200)

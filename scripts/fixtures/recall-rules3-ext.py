@@ -385,7 +385,7 @@ def run_j(c):
         kp = [bool(P["kind"][i, pos_rows[i]].any()) for i in range(npos)]
         acc = [pstat[i] for i in range(npos) if found[i] and not kp[i]]
         margin[f"{f} {n}"] = {"lowestAcceptedPositive": round(float(min(acc)), 3) if acc else None, "highestUnrelated": round(float(max(ustat)), 3)}
-    G["marginAtShippedCut"] = margin
+    G["marginAtShippedCutAtTheCommittedVectors"] = margin
     cost = {}
     for n in (92, 400, 4_000, 40_000):
         M = np.random.default_rng(1).standard_normal((n, Rbase.shape[1])).astype(np.float32); M /= np.linalg.norm(M, axis=1, keepdims=True)
@@ -399,22 +399,33 @@ def run_j(c):
         for _ in range(reps): one()
         cost[str(n)] = round((time.perf_counter() - t) / reps * 1000, 3)
     G["perQueryMsNumpyOnMac"] = cost
-    # the cut by the midpoint rule fitted on one half and counted on the other (30 random half splits, the cut is the only thing re-fitted)
-    hp2, hn2 = [], []
-    P92 = get("base", 92); P4 = get("mixed", 4_000)
-    for P in (P92, P4):
-        _, ps, us, _ = evaluate(P, rname, math.inf, pos_rows, neg_h, npos, npos)
+    # Held out with the shipped derivation: per split the cut is re-fitted on one half of the queries by the same rule as the shipped cut (above the highest
+    # unrelated gap over every configuration and noise trial, then the midpoint to the lowest accepted positive gap above it) and counted on the other half.
+    entries = [v for k, v in stats.items() if k[0] == rname]
+    held = {}
+    for key in (("base", 92), ("mixed", 4_000)):
+        P = get(*key)
+        ps0, us0 = stats[(rname,) + key]
         kp = [bool(P["kind"][i, pos_rows[i]].any()) for i in range(npos)]
+        kn = [bool(P["kind"][npos + neg_h[j]].any()) for j in range(len(neg_h))]
         a_, b_ = [], []
         for _ in range(30):
             ip, ineg = list(range(npos)), list(range(len(neg_h))); rng.shuffle(ip); rng.shuffle(ineg)
-            trn_u = [us[j] for j in ineg[:len(ineg) // 2]]; trn_p = [ps[i] for i in ip[:npos // 2] if np.isfinite(ps[i])]
-            u_ = max(trn_u); l_ = [x for x in trn_p if x > u_]
-            c_ = (u_ + min(l_)) / 2 if l_ else u_ + 1e-9
-            tp, tn = ip[npos // 2:], ineg[len(ineg) // 2:]
-            a_.append(sum(kp[i] or ps[i] >= c_ for i in tp) / len(tp)); b_.append(sum(bool(P["kind"][npos + neg_h[j]].any()) or us[j] >= c_ for j in tn) / len(tn))
-        hp2.append(round(statistics.mean(a_), 3)); hn2.append(round(statistics.mean(b_), 3))
-    G["heldOutMidpointCut"] = {"base 92": {"positivesFraction": hp2[0], "unrelatedAcceptedFraction": hn2[0]}, "mixed 4000": {"positivesFraction": hp2[1], "unrelatedAcceptedFraction": hn2[1]}}
+            trp, trn, tep, ten = ip[:npos // 2], ineg[:len(ineg) // 2], ip[npos // 2:], ineg[len(ineg) // 2:]
+            u_ = max(v[1][j] for v in entries for j in trn)
+            ab_ = [v[0][i] for v in entries for i in trp if np.isfinite(v[0][i]) and v[0][i] > u_]
+            c_ = (u_ + min(ab_)) / 2 if ab_ else u_ + 1e-9
+            a_.append(sum(kp[i] or ps0[i] >= c_ for i in tep) / len(tep)); b_.append(sum(kn[j] or us0[j] >= c_ for j in ten) / len(ten))
+        held[f"{key[0]} {key[1]}"] = {"positivesFraction": round(statistics.mean(a_), 3), "unrelatedAcceptedFraction": round(statistics.mean(b_), 3), "splits": 30}
+    G["heldOutShippedDerivation"] = held
+    # the margin at the shipped cut at the committed vectors and under the measured noise, per configuration
+    mn = {}
+    for f_, n_ in cfgs:
+        runs = [v for k, v in stats.items() if k[0] == rname and k[1] == "noise" and k[2] == f_ and k[3] == n_]
+        if not runs: continue
+        accepted = [x for ps_, _ in runs for x in ps_ if np.isfinite(x) and x >= cut]
+        mn[f"{f_} {n_}"] = {"lowestAcceptedPositive": fin(min(accepted)) if accepted else None, "highestUnrelated": fin(max(max(us_) for _, us_ in runs)), "trials": len(runs)}
+    G["marginAtShippedCutUnderNoise"] = mn
     # the newest K rows are the live window: searched out, but in every row's hub mean
     excl = {}
     plan = [(2, [1]), (3, [1, 2]), (5, [1, 2, 3]), (24, [2, 8, 16]), (92, [2, 10, 40])]

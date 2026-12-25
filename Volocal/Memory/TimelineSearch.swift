@@ -167,12 +167,15 @@ struct TimelineSearch: Sendable {
         let t0 = clock.now
         guard let q = await embedder.embedQuery(query) else { out.skipped = "embedder not loaded"; return out }
         out.embedMs = (clock.now - t0).ms
+        if Task.isCancelled { out.skipped = "cancelled"; return out }
+        Self.scansStarted += 1
         do {
             let hub = try await store.hubSum(model: embedder.modelID, dim: q.count)
             let t1 = clock.now
             // Unsorted: the gap rule sorts the rows above the mean itself, and the cosine order is needed only for the few rows that pass.
             let scan = try await store.vectorCandidates(model: embedder.modelID, query: q, from: nil, to: nil, excluding: excluding, hub: hub, sortedByScore: false)
             out.scanMs = (clock.now - t1).ms
+            try Task.checkCancellation()
             out.rowsSearched = scan.scanned
             out.decision = RecallGate.decide(scan.ranked)
             out.gapRows = Set(out.decision.rowsAbove(cut: calibration.cut))
@@ -183,22 +186,30 @@ struct TimelineSearch: Sendable {
             // The term-kind rule: query terms that split into several word pieces, and the rows their (prefix on the last term) match finds.
             let matches = SearchQuery.termMatches(query)
             let words = SearchQuery.terms(query)
+            try Task.checkCancellation()
             var kindMatches: [String] = []
             if let pieces = await embedder.wordPieces(words) {
                 for (i, n) in pieces.enumerated() where n > 1 && i < matches.count { kindMatches.append(matches[i]) }
             }
             out.termRows = try await store.termRows(matches: kindMatches, excluding: excluding)
+            try Task.checkCancellation()
             let passing = out.gapRows.union(out.termRows)
             guard !passing.isEmpty else { return out }
             let text = try await store.textCandidates(matches: matches, from: nil, to: nil, excluding: excluding)
             let byCosine = scan.ranked.sorted { $0.score != $1.score ? $0.score > $1.score : $0.seq > $1.seq }
             let fused = Self.fuse(text: text, vector: byCosine).filter { passing.contains($0.seq) }
             out.hits = try await store.resolve(fused, limit: nil, excluding: excluding)
+        } catch is CancellationError {
+            out.skipped = "cancelled"
+            out.hits = []
         } catch {
             logger.error("[recall] failed: \(String(describing: error))")
         }
         return out
     }
+
+    /// Scans started by `recall` (a test hook: late work of a recall whose wait passed must not reach the scan).
+    nonisolated(unsafe) static var scansStarted = 0
 
     /// Writes the vector of the newest user turn after its search has answered, so the turn does not wait for it.
     private func remember(_ turn: TimelineTurn) {
@@ -340,7 +351,8 @@ extension TimelineStore {
         var hubDots = [Float](repeating: 0, count: batchRows)
         let others = Double(max(1, (hub?.count ?? 1) - 1))
 
-        func flush() {
+        func flush() throws {
+            try Task.checkCancellation()   // a scan of 40,000 rows stops at the next batch of rows once its turn has moved on
             guard filled > 0 else { return }
             vDSP_mmul(matrix, 1, query, 1, &scores, 1, vDSP_Length(filled), 1, vDSP_Length(dim))
             if let sumF { vDSP_mmul(matrix, 1, sumF, 1, &hubDots, 1, vDSP_Length(filled), 1, vDSP_Length(dim)) }
@@ -357,9 +369,9 @@ extension TimelineStore {
             seqs[filled] = sqlite3_column_int64(s, 0)
             matrix.withUnsafeMutableBytes { $0.baseAddress!.advanced(by: filled * bytes).copyMemory(from: blob, byteCount: bytes) }
             filled += 1
-            if filled == batchRows { flush() }
+            if filled == batchRows { try flush() }
         }
-        flush()
+        try flush()
         if sortedByScore { all.sort { $0.score != $1.score ? $0.score > $1.score : $0.seq > $1.seq } }
         return (all, scanned)
     }

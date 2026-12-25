@@ -9,6 +9,9 @@ private let logger = VLog.logger("pipeline")
 /// Listens for completed utterances from STT, generates LLM responses,
 /// buffers into sentences, and sends to TTS for playback.
 /// Supports barge-in: user can speak while AI is talking to interrupt.
+/// Test hook: how many recall blocks were built.
+enum RecallPipelineCounters { nonisolated(unsafe) static var blocksBuilt = 0 }
+
 @MainActor
 final class VoicePipeline: ObservableObject {
     @Published private(set) var state: PipelineState = .idle
@@ -976,6 +979,7 @@ final class VoicePipeline: ObservableObject {
         report.cut = recallCalibration?.cut ?? 0
         report.gapRows = out.gapRows.sorted(); report.termRows = out.termRows.sorted()
         report.passed = out.hits.count
+        if Task.isCancelled { report.skipped = "cancelled"; return report }
         report.top = out.top.map { ["seq": $0.seq, "cosine": $0.cosine, "hub": $0.hub, "corrected": $0.corrected] }
         if !out.hits.isEmpty {
             var conversation = conversationHistory.chatMessages
@@ -988,6 +992,8 @@ final class VoicePipeline: ObservableObject {
             let tokenizer = llmManager.local.context
             let hits = out.hits, ceiling = report.ceiling
             // Thousands of hits are counted off the main actor.
+            if Task.isCancelled { report.skipped = "cancelled"; return report }
+            RecallPipelineCounters.blocksBuilt += 1
             report.block = await Task.detached { RecallBlock.build(hits: hits, ceiling: ceiling) { tokenizer?.tokenCountNow($0) ?? RecallBlock.estimatedTokens($0) } }.value
         }
         report.totalMs = (CACurrentMediaTime() - t0) * 1000
@@ -1000,19 +1006,37 @@ final class VoicePipeline: ObservableObject {
     /// With no wait set and none measured yet, no bound applies. The block's own `⌊v × w⌋` ceiling inside it is unchanged.
     private func recallWithinWait(for query: String, newest: TimelineTurn?) async -> RecallReport? {
         guard let wait = RecallCeiling.wait(user: recallWaitSetting(), median: recallMeasurements().delays.median) else {
-            return await recallReport(for: query, newest: newest)
+            return await recallReport(for: query, newest: newest)   // no bound: the calling task's own cancellation reaches it
         }
-        final class Once { var done = false }
-        let once = Once()
-        return await withCheckedContinuation { (cont: CheckedContinuation<RecallReport?, Never>) in
-            let work = Task { @MainActor in
-                let report = await self.recallReport(for: query, newest: newest)
-                if !once.done { once.done = true; cont.resume(returning: report) }
+        final class Race: @unchecked Sendable {
+            var done = false
+            var work: Task<Void, Never>?
+            var timer: Task<Void, Never>?
+            var cont: CheckedContinuation<RecallReport?, Never>?
+            /// The first to finish decides; the other is cancelled (a finished search does not leave its timer sleeping, a late search does not go on).
+            @MainActor func finish(_ report: RecallReport?) {
+                guard !done else { return }
+                done = true
+                work?.cancel(); timer?.cancel()
+                cont?.resume(returning: report)
             }
-            Task { @MainActor in
-                try? await Task.sleep(for: .seconds(wait))
-                if !once.done { once.done = true; work.cancel(); cont.resume(returning: nil) }
+        }
+        let race = Race()
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { (cont: CheckedContinuation<RecallReport?, Never>) in
+                race.cont = cont
+                race.work = Task { @MainActor in
+                    let report = await self.recallReport(for: query, newest: newest)
+                    race.finish(Task.isCancelled ? nil : report)
+                }
+                race.timer = Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(wait))
+                    if !Task.isCancelled { race.finish(nil) }
+                }
             }
+        } onCancel: {
+            // The turn was cut (a barge-in, a newer utterance): the recall work goes with it.
+            Task { @MainActor in race.finish(nil) }
         }
     }
 

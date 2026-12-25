@@ -1007,12 +1007,12 @@
   },
   "sumsRebuildFromScratch": {
    "4000": {
-    "computeSumsMs": 0.86,
-    "readVectorsFromSQLiteMs": 2.8
+    "computeSumsMs": 1.3,
+    "readVectorsFromSQLiteMs": 3.3
    },
    "40000": {
-    "computeSumsMs": 5.87,
-    "readVectorsFromSQLiteMs": 38.0
+    "computeSumsMs": 5.7,
+    "readVectorsFromSQLiteMs": 38.8
    }
   }
  },
@@ -1557,7 +1557,7 @@
      "maxGap": 3.537
     }
    },
-   "marginAtShippedCut": {
+   "marginAtShippedCutAtTheCommittedVectors": {
     "base 92": {
      "lowestAcceptedPositive": 3.202,
      "highestUnrelated": 2.794
@@ -1600,19 +1600,73 @@
     }
    },
    "perQueryMsNumpyOnMac": {
-    "92": 0.022,
-    "400": 0.024,
-    "4000": 0.099,
-    "40000": 2.035
+    "92": 0.021,
+    "400": 0.023,
+    "4000": 0.098,
+    "40000": 2.051
    },
-   "heldOutMidpointCut": {
+   "heldOutShippedDerivation": {
     "base 92": {
-     "positivesFraction": 0.727,
-     "unrelatedAcceptedFraction": 0.04
+     "positivesFraction": 0.63,
+     "unrelatedAcceptedFraction": 0.003,
+     "splits": 30
     },
     "mixed 4000": {
-     "positivesFraction": 0.689,
-     "unrelatedAcceptedFraction": 0.052
+     "positivesFraction": 0.57,
+     "unrelatedAcceptedFraction": 0.0,
+     "splits": 30
+    }
+   },
+   "marginAtShippedCutUnderNoise": {
+    "base 92": {
+     "lowestAcceptedPositive": 3.1716,
+     "highestUnrelated": 2.8331,
+     "trials": 5
+    },
+    "household 400": {
+     "lowestAcceptedPositive": 3.1751,
+     "highestUnrelated": 2.7284,
+     "trials": 5
+    },
+    "household 4000": {
+     "lowestAcceptedPositive": 3.204,
+     "highestUnrelated": 2.9706,
+     "trials": 5
+    },
+    "household 40000": {
+     "lowestAcceptedPositive": 3.1574,
+     "highestUnrelated": 2.9609,
+     "trials": 5
+    },
+    "topics 400": {
+     "lowestAcceptedPositive": 3.1636,
+     "highestUnrelated": 2.763,
+     "trials": 5
+    },
+    "topics 4000": {
+     "lowestAcceptedPositive": 3.1624,
+     "highestUnrelated": 3.1539,
+     "trials": 5
+    },
+    "topics 40000": {
+     "lowestAcceptedPositive": 3.1735,
+     "highestUnrelated": 2.795,
+     "trials": 5
+    },
+    "mixed 400": {
+     "lowestAcceptedPositive": 3.1869,
+     "highestUnrelated": 2.32,
+     "trials": 5
+    },
+    "mixed 4000": {
+     "lowestAcceptedPositive": 3.164,
+     "highestUnrelated": 2.3981,
+     "trials": 5
+    },
+    "mixed 40000": {
+     "lowestAcceptedPositive": 3.1624,
+     "highestUnrelated": 2.2059,
+     "trials": 5
     }
    },
    "liveWindowExcluded": {
@@ -2396,10 +2450,10 @@
    }
   },
   "perQueryNumpyOnMac": {
-   "92": 0.022,
-   "400": 0.024,
-   "4000": 0.099,
-   "40000": 2.035
+   "92": 0.021,
+   "400": 0.023,
+   "4000": 0.098,
+   "40000": 2.051
   },
   "phone": "recorded by validation/t03.sh (harness hub_cost) in docs/ai/evidence/T03/hub-cost-phone.json"
  }
