@@ -32,6 +32,9 @@ d=json.load(open(sys.argv[1])); r=d.get("result",d)["settings"]["llm"]
 print(r["mode"], r["remote"]["baseURL"], r["remote"]["modelName"])
 PY
 )
+# Automatic recall is off for the run: the checks here are about the rules, and a recalled earlier reply that followed a rule would put the rule's word
+# in the prompt on its own. The setting is read first and put back.
+ORIGRECALL=$(python3 -I -c "import json; d=json.load(open('$EV/00-orig.json')); print(str(d.get('result',d)['settings']['memory']['autoRecall']).lower())")
 ORIGMIC=false   # the app was just deployed: it starts with the microphone not isolated
 restore() {
   scripts/device.sh cmd rules_state '{"op":"clear"}' > "$EV/exit-clear.json" 2>&1
@@ -42,12 +45,14 @@ for x in r["rules"]: print(json.dumps({"op":"add","id":x["id"],"text":x["text"],
 PY
   scripts/device.sh cmd set_llm_mode "{\"mode\":\"$ORIGMODE\"}" > "$EV/exit-mode.json" 2>&1
   scripts/device.sh cmd set_remote "{\"baseURL\":\"$ORIGURL\",\"modelName\":\"$ORIGMODEL\"}" > "$EV/exit-remote.json" 2>&1
+  scripts/device.sh cmd set_setting "{\"key\":\"memory.autoRecall\",\"value\":$ORIGRECALL}" > "$EV/exit-recall.json" 2>&1
   scripts/device.sh cmd mic_isolate "{\"on\":$ORIGMIC}" > "$EV/exit-mic.json" 2>&1
   return 0
 }
 trap restore EXIT
 c 00-isolate mic_isolate '{"on":true}'
 c 00-mode set_llm_mode '{"mode":"localOnly"}'
+c 00-recall-off set_setting '{"key":"memory.autoRecall","value":false}'
 c 00-reset reset_chat '{}'
 c 00-clear rules_state '{"op":"clear"}'
 ck "$EV/00-clear.json" 'r["count"]==0 and r["block"]==""' "no rules: the block is empty"

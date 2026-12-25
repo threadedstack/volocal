@@ -384,6 +384,19 @@ final class ToolLoopTests: XCTestCase {
         XCTAssertEqual(second.conversationHistory.chatMessages.map(\.role), p.conversationHistory.chatMessages.map(\.role))
     }
 
+    func testEveryLiveMessageCarriesItsCountBeforeEachTurnWithTheMemoryToolOnOffer() async throws {
+        let backend = MockToolBackend(passes: [[.tok("[mood:happy:2]One.")], [.tok("[mood:happy:2]Two.")], [.tok("[mood:happy:2]Three.")]])
+        let p = pipeline(backend, speaker: FakeSpeaker())
+        p.debugTokenCounter = ({ $0.split(separator: " ").count }, "test-tokenizer")
+        for (i, text) in ["Say hello.", "A name for a goldfish?", "Two colors for green?"].enumerated() {
+            p.debugInjectUtterance(text)
+            try await finish(p) { p.conversationHistory.count >= 2 * (i + 1) && p.conversationHistory.last?.role == .assistant }
+            XCTAssertTrue(backend.toolsOffered[i].contains("search_memory"), "the memory tool is on offer")
+            let sent = backend.received[i]
+            XCTAssertTrue(sent.allSatisfy { $0.tokens != nil && $0.tokenizer == "test-tokenizer" }, "turn \(i + 1): every message the model was sent carried its count: \(sent.map { $0.tokens as Any })")
+        }
+    }
+
     func testPipelineRunsTheStepThenContinuesTheReplyAndNothingOfItIsSpoken() async throws {
         let c = ToolCall(id: "k1", name: "echo", args: [ToolArg(key: "text", value: .string("SECRET-ARG"))])
         let backend = MockToolBackend(passes: [[.tok("[mood:curious:2]Let me check. "), .calls([c])], [.tok("[mood:happy:2]It says hello there.")]])
