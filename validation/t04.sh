@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# covers: Volocal/Tools/MemoryTool.swift Volocal/Tools/ToolLoop.swift Volocal/Tools/ToolTypes.swift Volocal/Pipeline/VoicePipeline+MemoryTool.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Debug/HarnessCommandsSearch.swift Volocal/Debug/HarnessCommandsTimeline.swift
+# covers: Volocal/Tools/NativeToolCalling.swift Volocal/Tools/Formats Volocal/Tools/MemoryTool.swift Volocal/Tools/ToolLoop.swift Volocal/Tools/ToolTypes.swift Volocal/Pipeline/VoicePipeline+MemoryTool.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Debug/HarnessCommandsSearch.swift Volocal/Debug/HarnessCommandsTimeline.swift
 # serial-audio
 # T04 on-device validation (the memory tool, local model): turns planted days ago and left outside the live window
 # (`timeline_seed` ends with Reset chat) are found by `memory_tool_run` (dated lines, no cut; date arguments; a bad
 # argument is an error; nothing found; the result within the bound of the user's wait). End to end, with automatic recall off
-# and no note or summary in the timeline: the model on the phone writes the call in its own native format and answers from
+# and no note or summary in the timeline: the model on the phone, with the wait set small, writes the call in its own native format and answers from
 # the result; the step is `tool` rows between the question and the reply, and it is in the restored window after a relaunch.
 # Evidence -> docs/ai/evidence/T04/.
 set -uo pipefail
@@ -27,12 +27,14 @@ print(("PASS " if ok else "FAIL ")+sys.argv[4]); sys.exit(0 if ok else 1)
 PY
 }
 c() { local n="local-$1"; shift; $D cmd "$@" > "$EV/$n.json" 2>&1; }
+# sset <name> <json>: set_setting, and the command must have succeeded: a setting that does not exist fails the check.
+sset() { local n="$1"; c "$n" set_setting "$2"; python3 -I -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("ok") else 1)' "$EV/local-$n.json" && echo "PASS set_setting $2" || { echo "FAIL set_setting $2 ($(head -c 200 "$EV/local-$n.json"))"; fail=1; }; }
 relaunch() { $D terminate > /dev/null; $D launch > "$EV/local-$1-launch.log" 2>&1; c "$1-ready" wait_ready '{"timeout":240}' 260; c "$1-isolate" mic_isolate '{"on":true}'; }
 
 # What this script changes is put back on exit.
 restore() {
-  c 99-recall set_setting '{"key":"memory.autoRecall","value":true}'
-  c 99-wait set_setting '{"key":"memory.longestWait","value":"auto"}'
+  sset 99-recall '{"key":"memory.autoRecall","value":true}'
+  sset 99-wait '{"key":"memory.longestWait","value":"auto"}'
   c 99-mode set_llm_mode '{"mode":"localOnly"}'
   c 99-erase timeline_erase '{}'
 }
@@ -45,7 +47,7 @@ c 00-mode set_llm_mode '{"mode":"localOnly"}'
 c 00-llm llm_config '{"maxTokens":160}'
 c 00-erase timeline_erase '{}'
 # The facts must reach the model through the tool alone: automatic recall off (the setting exists once T03 is in this tree).
-c 00-recall set_setting '{"key":"memory.autoRecall","value":false}'
+sset 00-recall '{"key":"memory.autoRecall","value":false}'
 
 # 1. The tool is registered and offered; the planted turns are outside the live window; no note or summary exists.
 c 01-state tool_state '{}'
@@ -88,16 +90,16 @@ for i in range(12):
 print(json.dumps({"turns":t,"reset":True}))
 PY
 )"
-c 03-wait-small set_setting '{"key":"memory.longestWait","value":0.05}'
-if python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get("ok") else 1)' "$EV/local-03-wait-small.json" 2>/dev/null; then
-  c 03-small memory_tool_run '{"query":"squirrel feeder seeds"}'
-  c 03-large set_setting '{"key":"memory.longestWait","value":600}'
-  c 03-big memory_tool_run '{"query":"squirrel feeder seeds"}'
-  ck2 "$EV/local-03-small.json" "$EV/local-03-big.json" '(a["bound"] is None or a["tokens"]<=a["bound"]) and (b["bound"] is None or b["tokens"]<=b["bound"]) and b["tokens"]>=a["tokens"]' "the result is within the bound and a longer wait admits at least as much"
-  ck "$EV/local-03-small.json" 'r["bound"] is not None and r["tokens"]<=r["bound"]' "with the wait set small the call's result is within it"
-else
-  echo "NOTE the user's wait setting is not in this tree yet (T03/C01 integrate first): the time-bound step runs after them"
-fi
+# A first turn makes the model's read speed known; then the wait is set small (0.25 s) and large (600 s).
+c 03-warm timeline_turn '{"text":"Say hello in one short sentence."}' 90
+c 03-reset reset_chat '{}'
+sset 03-wait-small '{"key":"memory.longestWait","value":0.25}'
+c 03-small memory_tool_run '{"query":"squirrel feeder seeds"}'
+sset 03-wait-large '{"key":"memory.longestWait","value":600}'
+c 03-big memory_tool_run '{"query":"squirrel feeder seeds"}'
+ck "$EV/local-03-small.json" 'r["bound"] is not None and 0<r["tokens"]<=r["bound"]' "with the wait set small the call's result is within the bound (a bound exists)"
+ck2 "$EV/local-03-small.json" "$EV/local-03-big.json" 'b["bound"] is not None and b["tokens"]<=b["bound"] and a["tokens"]<b["tokens"] and a["bound"]<b["bound"]' "a longer wait admits more, still within its bound"
+sset 03-wait-e2e '{"key":"memory.longestWait","value":0.25}'
 
 # 4. End to end on the phone: the model asks for the fact with the tool, in its own native format, and answers from the result.
 c 04-reset reset_chat '{}'
@@ -120,7 +122,26 @@ c 04-window timeline_window '{}'
 # 5. After a relaunch the tool step is in the restored window with its exchange, in order.
 relaunch 05
 c 05-window timeline_window '{}'
-ck2 "$EV/local-04-window.json" "$EV/local-05-window.json" '[(m["id"],m["role"],m["text"]) for m in a["messages"] if m["role"]!="assistant" or m["text"]]==[(m["id"],m["role"],m["text"]) for m in b["messages"] if m["role"]!="assistant" or m["text"]] and "tool" in [m["role"] for m in b["messages"]]' "the restored window holds the tool step with the same entries as before the relaunch"
+python3 -I - "$EV/local-04-window.json" "$EV/local-05-window.json" <<'PY' || fail=1
+import json,sys
+def load(p):
+    d=json.load(open(p)); return d.get("result",d)["messages"]
+a,b=load(sys.argv[1]),load(sys.argv[2])
+def key(m):   # the step's assistant entry gets a new id at restore: it is compared by its text and calls
+    return (m["role"],m["text"],tuple(m["calls"])) if m["calls"] else (m["role"],m["id"],m["text"],m["resultFor"])
+same=[key(m) for m in a if m["role"]!="assistant" or m["text"] or m["calls"]]==[key(m) for m in b if m["role"]!="assistant" or m["text"] or m["calls"]]
+# every result follows its step's assistant entry in the order the calls were made
+order=True; i=0
+while i<len(b):
+    if b[i]["calls"]:
+        j=i+1; res=[]
+        while j<len(b) and b[j]["role"]=="tool": res.append(b[j]["resultFor"]); j+=1
+        order = order and res==b[i]["calls"]
+        i=j
+    else: i+=1
+ok=same and order and any(m["role"]=="tool" for m in b)
+print(("PASS " if ok else "FAIL ")+"the restored window holds the tool step: same ids for the user, result and reply entries, the step by its text and calls, results in call order"); sys.exit(0 if ok else 1)
+PY
 
 restore; trap - EXIT
 [ $fail = 0 ] && echo "T04 on-device validation (local): all steps passed" || { echo "T04 on-device validation (local): FAILED"; exit 1; }

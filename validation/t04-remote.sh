@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# covers: Volocal/Tools/MemoryTool.swift Volocal/Tools/ToolLoop.swift Volocal/Tools/ToolTypes.swift Volocal/Tools/Formats/OpenAIToolFormat.swift Volocal/LLM/RemoteOpenAIProvider.swift Volocal/Pipeline/VoicePipeline+MemoryTool.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Debug/HarnessCommandsSearch.swift Volocal/Debug/HarnessCommandsTimeline.swift scripts/mac-llm-server.sh
+# covers: Volocal/Tools/NativeToolCalling.swift Volocal/Tools/Formats Volocal/Tools/MemoryTool.swift Volocal/Tools/ToolLoop.swift Volocal/Tools/ToolTypes.swift Volocal/Tools/Formats/OpenAIToolFormat.swift Volocal/LLM/RemoteOpenAIProvider.swift Volocal/Pipeline/VoicePipeline+MemoryTool.swift Volocal/Memory Volocal/Models/ConversationModel.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Debug/HarnessCommandsSearch.swift Volocal/Debug/HarnessCommandsTimeline.swift scripts/mac-llm-server.sh
 # serial-audio
 # T04 on-device validation (the memory tool, remote model): a fact planted days ago and left outside the live window is asked
 # about with automatic recall off and no note or summary in the timeline; the Mac server (llama-server, tools adapter) calls
-# `search_memory` and answers from the result; the step is `tool` rows between the question and the reply, it is in the
+# `search_memory` and answers from the result with the wait still small; the step is `tool` rows between the question and the reply, it is in the
 # restored window after a relaunch, and with the user's wait set small the tool's result is within it.
 # Evidence -> docs/ai/evidence/T04/.
 set -uo pipefail
@@ -27,13 +27,15 @@ print(("PASS " if ok else "FAIL ")+sys.argv[4]); sys.exit(0 if ok else 1)
 PY
 }
 c() { local n="remote-$1"; shift; $D cmd "$@" > "$EV/$n.json" 2>&1; }
+# sset <name> <json>: set_setting, and the command must have succeeded: a setting that does not exist fails the check.
+sset() { local n="$1"; c "$n" set_setting "$2"; python3 -I -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("ok") else 1)' "$EV/remote-$n.json" && echo "PASS set_setting $2" || { echo "FAIL set_setting $2 ($(head -c 200 "$EV/remote-$n.json"))"; fail=1; }; }
 relaunch() { $D terminate > /dev/null; $D launch > "$EV/remote-$1-launch.log" 2>&1; c "$1-ready" wait_ready '{"timeout":240}' 260; c "$1-isolate" mic_isolate '{"on":true}'; }
 
 # What this script changes is put back on exit.
 MODE=$($D cmd get_settings '{}' 2>/dev/null | python3 -I -c 'import json,sys; d=json.load(sys.stdin); print(d["result"]["llm"]["mode"])' 2>/dev/null || echo localOnly)
 restore() {
-  c 99-recall set_setting '{"key":"memory.autoRecall","value":true}'
-  c 99-wait set_setting '{"key":"memory.longestWait","value":"auto"}'
+  sset 99-recall '{"key":"memory.autoRecall","value":true}'
+  sset 99-wait '{"key":"memory.longestWait","value":"auto"}'
   c 99-mode set_llm_mode "{\"mode\":\"$MODE\"}"
   c 99-remote set_remote "{\"baseURL\":\"$BASE\"}"
   c 99-erase timeline_erase '{}'
@@ -46,7 +48,7 @@ c 00-ready wait_ready '{"timeout":240}' 260
 c 00-isolate mic_isolate '{"on":true}'   # this check is not about acoustics: the room stays out of it
 c 00-llm llm_config '{"maxTokens":160}'
 c 00-erase timeline_erase '{}'
-c 00-recall set_setting '{"key":"memory.autoRecall","value":false}'
+sset 00-recall '{"key":"memory.autoRecall","value":false}'
 c 00-remote set_remote "{\"baseURL\":\"$BASE\",\"modelName\":\"local\"}"
 c 00-mode set_llm_mode '{"mode":"remoteOnly"}'
 
@@ -58,7 +60,7 @@ ck "$EV/remote-01-seed.json" 'r["ok"] and r["rows"]==2' "the past turns are save
 c 01-tl timeline_state '{}'
 ck "$EV/remote-01-tl.json" 'r["notes"]==0 and r["summaries"]==0' "no note or summary exists: the fact can only come from the saved turns"
 
-# 2. Time bound: the user's wait is set small; the tool's result is within the bound (the setting exists once T03/C01 are in this tree).
+# 2. Time bound: the user's wait is set small; the tool's result is within the bound.
 c 02-seed timeline_seed "$(python3 -I - <<'PY'
 import json
 t=[]
@@ -68,14 +70,12 @@ for i in range(12):
 print(json.dumps({"turns":t,"reset":True}))
 PY
 )"
-c 02-wait set_setting '{"key":"memory.longestWait","value":0.05}'
-if python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get("ok") else 1)' "$EV/remote-02-wait.json" 2>/dev/null; then
-  c 02-small memory_tool_run '{"query":"squirrel feeder seeds"}'
-  ck "$EV/remote-02-small.json" 'r["bound"] is not None and r["tokens"]<=r["bound"]' "with the wait set small the call's result is within it"
-  c 02-big set_setting '{"key":"memory.longestWait","value":600}'
-else
-  echo "NOTE the user's wait setting is not in this tree yet (T03/C01 integrate first): the time-bound step runs after them"
-fi
+# A first turn makes the endpoint's read speed known; then the wait is set small and the call's result is within the bound.
+c 02-warm timeline_turn '{"text":"Say hello in one short sentence."}' 90
+c 02-reset reset_chat '{}'
+sset 02-wait '{"key":"memory.longestWait","value":0.05}'
+c 02-small memory_tool_run '{"query":"squirrel feeder seeds"}'
+ck "$EV/remote-02-small.json" 'r["bound"] is not None and r["tokens"]<=r["bound"]' "with the wait set small the call's result is within the bound (a bound exists on the remote path)"
 
 # 3. End to end through the OpenAI tools adapter: the server's model calls the tool and answers from the result.
 c 03-reset reset_chat '{}'
@@ -99,7 +99,26 @@ c 03-window timeline_window '{}'
 # 4. After a relaunch the tool step is in the restored window with its exchange.
 relaunch 04
 c 04-window timeline_window '{}'
-ck2 "$EV/remote-03-window.json" "$EV/remote-04-window.json" '[(m["id"],m["role"],m["text"]) for m in a["messages"] if m["role"]!="assistant" or m["text"]]==[(m["id"],m["role"],m["text"]) for m in b["messages"] if m["role"]!="assistant" or m["text"]] and "tool" in [m["role"] for m in b["messages"]]' "the restored window holds the tool step with the same entries as before the relaunch"
+python3 -I - "$EV/remote-03-window.json" "$EV/remote-04-window.json" <<'PY' || fail=1
+import json,sys
+def load(p):
+    d=json.load(open(p)); return d.get("result",d)["messages"]
+a,b=load(sys.argv[1]),load(sys.argv[2])
+def key(m):   # the step's assistant entry gets a new id at restore: it is compared by its text and calls
+    return (m["role"],m["text"],tuple(m["calls"])) if m["calls"] else (m["role"],m["id"],m["text"],m["resultFor"])
+same=[key(m) for m in a if m["role"]!="assistant" or m["text"] or m["calls"]]==[key(m) for m in b if m["role"]!="assistant" or m["text"] or m["calls"]]
+# every result follows its step's assistant entry in the order the calls were made
+order=True; i=0
+while i<len(b):
+    if b[i]["calls"]:
+        j=i+1; res=[]
+        while j<len(b) and b[j]["role"]=="tool": res.append(b[j]["resultFor"]); j+=1
+        order = order and res==b[i]["calls"]
+        i=j
+    else: i+=1
+ok=same and order and any(m["role"]=="tool" for m in b)
+print(("PASS " if ok else "FAIL ")+"the restored window holds the tool step: same ids for the user, result and reply entries, the step by its text and calls, results in call order"); sys.exit(0 if ok else 1)
+PY
 
 restore; trap - EXIT
 [ $fail = 0 ] && echo "T04 on-device validation (remote): all steps passed" || { echo "T04 on-device validation (remote): FAILED"; exit 1; }
