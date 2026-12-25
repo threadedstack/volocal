@@ -2,43 +2,33 @@ import Foundation
 
 private let logger = VLog.logger("rules")
 
-/// When a rule applies (context plan 4.13): in every prompt, beside a message about a topic, or when memory is written.
-/// The raw values are what the file stores. R01a injects `always`; the other two are carried so a rule's `when` is never lost.
-enum RuleWhen: String, Codable, CaseIterable, Sendable {
-    case always, topic, memory
-}
-
-/// A custom rule: user-written text, when it applies, and an on/off switch. It is a setting like a persona, not memory.
+/// A custom rule: user-written text and an on/off switch. It is a setting like a persona, not memory.
 struct Rule: Codable, Identifiable, Equatable, Sendable {
     var id: UUID
     var text: String
-    var when: RuleWhen
     var enabled: Bool
 
-    init(id: UUID = UUID(), text: String, when: RuleWhen = .always, enabled: Bool = true) {
-        self.id = id; self.text = text; self.when = when; self.enabled = enabled
+    init(id: UUID = UUID(), text: String, enabled: Bool = true) {
+        self.id = id; self.text = text; self.enabled = enabled
     }
 
-    var json: [String: Any] { ["id": id.uuidString, "text": text, "when": when.rawValue, "enabled": enabled] }
+    var json: [String: Any] { ["id": id.uuidString, "text": text, "enabled": enabled] }
 }
 
 enum RuleError: Error, Equatable, CustomStringConvertible, LocalizedError {
     case emptyText
     case notFound(String)
-    case badOrder
 
     var code: String {
         switch self {
         case .emptyText: return "rule.emptyText"
         case .notFound: return "rule.notFound"
-        case .badOrder: return "rule.badOrder"
         }
     }
     var description: String {
         switch self {
         case .emptyText: return "\(code): the rule has no text"
         case .notFound(let k): return "\(code): no rule '\(k)'"
-        case .badOrder: return "\(code): the order must list every rule once"
         }
     }
     var errorDescription: String? { description }
@@ -81,20 +71,20 @@ final class RuleStore: ObservableObject {
         throw RuleError.notFound(key)
     }
 
-    /// The always-rules that are on, in list order, as the prompt gets them: marker strip applied, rules left empty by it dropped.
+    /// The rules that are on, in list order, as the prompt gets them: marker strip applied, rules left empty by it dropped.
     var alwaysTexts: [String] {
-        rules.filter { $0.enabled && $0.when == .always }.map { PromptComposer.sanitizePersona($0.text) }.filter { !$0.isEmpty }
+        rules.filter(\.enabled).map { PromptComposer.sanitizePersona($0.text) }.filter { !$0.isEmpty }
     }
 
     // MARK: CRUD
 
     @discardableResult
-    func add(text: String, when: RuleWhen = .always, enabled: Bool = true) throws -> Rule {
+    func add(text: String, enabled: Bool = true) throws -> Rule {
         let t = try Self.cleaned(text)
-        let r = Rule(text: t, when: when, enabled: enabled)
+        let r = Rule(text: t, enabled: enabled)
         rules.append(r)
         changed()
-        logger.info("[rules] add id=\(r.id.uuidString) when=\(when.rawValue) chars=\(t.count)")
+        logger.info("[rules] add id=\(r.id.uuidString) chars=\(t.count)")
         return r
     }
 
@@ -126,13 +116,6 @@ final class RuleStore: ObservableObject {
         changed()
     }
 
-    /// The whole order at once (every rule once).
-    func reorder(ids: [UUID]) throws {
-        guard ids.count == rules.count, Set(ids) == Set(rules.map(\.id)) else { throw RuleError.badOrder }
-        rules = ids.compactMap { id in rules.first { $0.id == id } }
-        changed()
-    }
-
     /// The text as it is kept: surrounding whitespace trimmed, nothing else altered.
     private static func cleaned(_ text: String) throws -> String {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -157,15 +140,17 @@ final class RuleStore: ObservableObject {
     }
 
     /// Whether `text` fits the free cells of the loaded model now. A rule that is already on is already inside `rul`, so its
-    /// saved size is added back to the free cells before the new size is compared. nil without a budget to compare to.
-    func fit(text: String, savedID: UUID?) async -> (tokens: Int, free: Int, fits: Bool)? {
+    /// saved size is added back to the free cells before the new size is compared. `systemFits` is whether the system block with the
+    /// rule fits the window at all (before any history); when it does not, the prompt fitter cuts the persona, never the rules.
+    /// nil without a budget to compare to.
+    func fit(text: String, savedID: UUID?) async -> (tokens: Int, free: Int, fits: Bool, systemFits: Bool)? {
         guard let llm else { return nil }
         let report = await llm.budgetReport()
         guard report.measured else { return nil }
-        var room = report.budget.free
-        if let id = savedID, let saved = rule(id: id), saved.enabled, saved.when == .always { room += tokens(of: saved.text) }
+        var room = report.budget.free, allowance = report.budget.roomBeforeHistory
+        if let id = savedID, let saved = rule(id: id), saved.enabled { let t = tokens(of: saved.text); room += t; allowance += t }
         let n = tokens(of: text)
-        return (n, room, n <= room)
+        return (n, room, n <= room, n <= allowance)
     }
 
     // MARK: Persistence

@@ -23,6 +23,29 @@ RULE="End every reply with the single word KUMQUAT."
 
 scripts/device.sh deploy > "$EV/deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
 c 00-ready wait_ready '{"timeout":240}' 260
+# What this run changes is read first and put back on every exit path (a failed step, a signal, the end).
+c 00-orig state '{}'
+c 00-orig-rules rules_state '{}'
+read -r ORIGMODE ORIGURL ORIGMODEL < <(python3 -I - "$EV/00-orig.json" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1])); r=d.get("result",d)["settings"]["llm"]
+print(r["mode"], r["remote"]["baseURL"], r["remote"]["modelName"])
+PY
+)
+ORIGMIC=false   # the app was just deployed: it starts with the microphone not isolated
+restore() {
+  scripts/device.sh cmd rules_state '{"op":"clear"}' > "$EV/exit-clear.json" 2>&1
+  python3 -I - "$EV/00-orig-rules.json" <<'PY' | while IFS= read -r line; do scripts/device.sh cmd rules_state "$line" >> "$EV/exit-rules.json" 2>&1; done
+import json,sys
+d=json.load(open(sys.argv[1])); r=d.get("result",d)
+for x in r["rules"]: print(json.dumps({"op":"add","text":x["text"],"enabled":x["enabled"]}))
+PY
+  scripts/device.sh cmd set_llm_mode "{\"mode\":\"$ORIGMODE\"}" > "$EV/exit-mode.json" 2>&1
+  scripts/device.sh cmd set_remote "{\"baseURL\":\"$ORIGURL\",\"modelName\":\"$ORIGMODEL\"}" > "$EV/exit-remote.json" 2>&1
+  scripts/device.sh cmd mic_isolate "{\"on\":$ORIGMIC}" > "$EV/exit-mic.json" 2>&1
+  return 0
+}
+trap restore EXIT
 c 00-isolate mic_isolate '{"on":true}'
 c 00-mode set_llm_mode '{"mode":"localOnly"}'
 c 00-reset reset_chat '{}'
@@ -105,5 +128,4 @@ ck "$EV/05-edit.json" 'r["rules"][0]["text"]=="Never mention the weather or the 
 ui ui_action '{"id":"rule.delete"}'
 c 05-del rules_state '{}'
 ck "$EV/05-del.json" 'r["count"]==1 and r["rules"][0]["text"]=="'"$RULE"'"' "delete in the tab removes it"
-c 06-clean rules_state '{"op":"clear"}'
 echo "R01a $([ $fail = 0 ] && echo PASS || echo FAIL)"; exit $fail

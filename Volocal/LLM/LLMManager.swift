@@ -18,6 +18,7 @@ final class LLMManager: ObservableObject {
         let r = RemoteOpenAIProvider(
             config: { SettingsStore.shared.llm.remote },
             systemPrompt: { [unowned self] in self.systemPrompt },
+            systemParts: { [unowned self] in (self.composed.persona, self.composed.rules, self.composed.suffix) },
             thinkingOff: { [unowned self] in self.local.thinking == .off })
         remoteIfBuilt = r
         return r

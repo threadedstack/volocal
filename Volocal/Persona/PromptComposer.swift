@@ -22,18 +22,12 @@ enum PromptComposer {
     static func suffix(_ protectedSuffix: String, tools: [ToolSpec]) -> String {
         guard !tools.isEmpty else { return protectedSuffix }
         #if DEBUG
-        if let o = debugLead { return replacingLast("Begin every reply with", in: protectedSuffix, with: o) }
+        if let o = debugLead { return protectedSuffix.replacingOccurrences(of: "Begin every reply with", with: o) }
         #endif
         let lead = tools.contains { $0.name == "look" }
             ? "If the user wants you to look at something, read text aloud, describe or identify something, call the look tool first, with no mood tag. Otherwise begin every reply with"
             : "If a tool is needed to answer, call it first, with no mood tag. Otherwise begin every reply with"
-        return replacingLast("Begin every reply with", in: protectedSuffix, with: lead)
-    }
-    /// The instruction is the last thing in the text, so its phrase is the last occurrence: on the remote path the text also holds
-    /// the persona and the user's rules, which are never rewritten. With one occurrence (the local suffix) the bytes are as before.
-    private static func replacingLast(_ target: String, in text: String, with replacement: String) -> String {
-        guard let r = text.range(of: target, options: .backwards) else { return text }
-        return text.replacingCharacters(in: r, with: replacement)
+        return protectedSuffix.replacingOccurrences(of: "Begin every reply with", with: lead)
     }
     /// Separator between persona and instruction (part of the protected suffix so the fitter never cuts it).
     static let separator = "\n\n"

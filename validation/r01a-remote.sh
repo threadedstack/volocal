@@ -26,6 +26,34 @@ scripts/mac-llm-server.sh status >/dev/null 2>&1 || scripts/mac-llm-server.sh st
 curl -sf "$BASE/v1/models" >/dev/null || { echo "FAIL the Mac server does not answer"; exit 1; }
 scripts/device.sh deploy > "$EV/remote-deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
 c 00-ready wait_ready '{"timeout":240}' 260
+# What this run changes is read first and put back on every exit path (a failed step, a signal, the end).
+c 00-orig state '{}'
+c 00-orig-rules rules_state '{}'
+read -r ORIGMODE ORIGURL ORIGMODEL < <(python3 -I - "$EV/remote-00-orig.json" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1])); r=d.get("result",d)["settings"]["llm"]
+print(r["mode"], r["remote"]["baseURL"], r["remote"]["modelName"])
+PY
+)
+ORIGMIC=false   # the app was just deployed: it starts with the microphone not isolated
+restore() {
+  scripts/device.sh cmd rules_state '{"op":"clear"}' > "$EV/remote-exit-clear.json" 2>&1
+  python3 -I - "$EV/remote-00-orig-rules.json" <<'PY' | while IFS= read -r line; do scripts/device.sh cmd rules_state "$line" >> "$EV/remote-exit-rules.json" 2>&1; done
+import json,sys
+d=json.load(open(sys.argv[1])); r=d.get("result",d)
+for x in r["rules"]: print(json.dumps({"op":"add","text":x["text"],"enabled":x["enabled"]}))
+PY
+  scripts/device.sh cmd set_llm_mode "{\"mode\":\"$ORIGMODE\"}" > "$EV/remote-exit-mode.json" 2>&1
+  scripts/device.sh cmd set_remote "{\"baseURL\":\"$ORIGURL\",\"modelName\":\"$ORIGMODEL\"}" > "$EV/remote-exit-remote.json" 2>&1
+  scripts/device.sh cmd mic_isolate "{\"on\":$ORIGMIC}" > "$EV/remote-exit-mic.json" 2>&1
+  return 0
+}
+trap restore EXIT
+c 00-isolate mic_isolate '{"on":true}'
+c 00-set set_remote "{\"baseURL\":\"$BASE/v1\",\"modelName\":\"local\"}"
+c 00-mode set_llm_mode '{"mode":"remoteOnly"}'
+c 00-reset reset_chat '{}'
+c 00-clear rules_state '{"op":"clear"}'
 c 00-isolate mic_isolate '{"on":true}'
 c 00-set set_remote "{\"baseURL\":\"$BASE/v1\",\"modelName\":\"local\"}"
 c 00-mode set_llm_mode '{"mode":"remoteOnly"}'

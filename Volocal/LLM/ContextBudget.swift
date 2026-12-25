@@ -30,8 +30,13 @@ struct ContextBudget: Equatable, Sendable {
     /// The tokens of the newest user message (already inside `history`; shown on its own).
     var incoming = 0
 
+    /// What the terms leave of the window before the history, below zero when they do not fit together (the system block with the
+    /// always-rules, the tools, the reply reserve and the template are then more than the window).
+    var roomBeforeHistory: Int { window - system - rules - tools - memory - recall - reply - template }
     /// H: what is left of the window for history. Never below zero.
-    var historyRoom: Int { max(0, window - system - rules - tools - memory - recall - reply - template) }
+    var historyRoom: Int { max(0, roomBeforeHistory) }
+    /// The terms fit the window: the always-rules and the rest of the system block are not cut for lack of room.
+    var termsFit: Bool { roomBeforeHistory >= 0 }
     /// The cells left after the history in use; negative when the history in use is larger than the room.
     var free: Int { historyRoom - history }
 
@@ -47,7 +52,7 @@ struct ContextBudget: Equatable, Sendable {
 
     var json: [String: Any] {
         ["n": window, "sys": system, "rul": rules, "tools": tools, "mem": memory, "rec": recall, "R": reply, "T": template,
-         "H": historyRoom, "h": history, "u": incoming, "free": free, "line": line]
+         "H": historyRoom, "fits": termsFit, "h": history, "u": incoming, "free": free, "line": line]
     }
 
     // MARK: Message token counts

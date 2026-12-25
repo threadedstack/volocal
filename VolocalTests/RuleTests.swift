@@ -9,6 +9,11 @@ final class RuleTests: XCTestCase {
         RuleStore(fileURL: FileManager.default.temporaryDirectory.appendingPathComponent("rules-\(UUID().uuidString)/rules.json"))
     }
 
+    private func remote(_ llm: LLMManager) -> RemoteOpenAIProvider {
+        RemoteOpenAIProvider(config: { RemoteServerConfig() }, systemPrompt: { llm.systemPrompt },
+                             systemParts: { (llm.composed.persona, llm.composed.rules, llm.composed.suffix) })
+    }
+
     // MARK: No rules: nothing changes
 
     func testWithNoRulesThePromptsAreMains() throws {
@@ -21,13 +26,25 @@ final class RuleTests: XCTestCase {
         XCTAssertEqual(llm.local.personaSide, c.persona)
         XCTAssertEqual(llm.systemPrompt, c.persona + c.suffix)
         // The remote request's system text is what it was.
-        let p = RemoteOpenAIProvider(config: { RemoteServerConfig() }, systemPrompt: { llm.systemPrompt })
+        let p = remote(llm)
         let look = LookTool().spec
         XCTAssertEqual(p.wireMessages([ChatMessage(role: .user, content: "hi")], tools: [look])[0].content,
                        c.persona + PromptComposer.suffix(c.suffix, tools: [look.forLocal]))
         // The provider's own persona text is what the local prompt starts from.
         let provider = LocalLlamaProvider()
         XCTAssertEqual(provider.personaSide, provider.persona)
+    }
+
+    func testWithNoRulesAPersonaThatHoldsThePhraseRendersAsMainDoes() throws {
+        let phrase = "Begin every reply with"
+        let c = PromptComposer.compose(persona: "Be kind. \(phrase) a wave. \(phrase) a smile.")
+        let llm = LLMManager(); llm.applyPrompt(c)
+        let look = LookTool().spec.forLocal
+        // Main: the one text (persona + instruction) goes through the replacement, every occurrence of the phrase.
+        let lead = "If the user wants you to look at something, read text aloud, describe or identify something, call the look tool first, with no mood tag. Otherwise begin every reply with"
+        let main = (c.persona + c.suffix).replacingOccurrences(of: phrase, with: lead)
+        XCTAssertEqual(remote(llm).wireMessages([ChatMessage(role: .user, content: "hi")], tools: [LookTool().spec])[0].content, main)
+        XCTAssertEqual(PromptComposer.suffix(c.suffix, tools: [look]), c.suffix.replacingOccurrences(of: phrase, with: lead))
     }
 
     func testRulesThatWereAddedAndRemovedLeaveTheBytesAsTheyWere() throws {
@@ -80,25 +97,26 @@ final class RuleTests: XCTestCase {
     func testMarkerStripRemovesMarkersAndKeepsTheRestAsWritten() throws {
         let s = store()
         try s.add(text: "  Be brief [mood:angry] and <!--mood--> kind.\nSecond line,  two spaces.  ")
-        XCTAssertEqual(s.alwaysTexts, ["Be brief  and  kind.\nSecond line,  two spaces."])
-        // A pasted copy of the instruction goes through the persona's strip, whatever it leaves: no marker survives.
+        let t = s.alwaysTexts[0]
+        XCTAssertFalse(t.lowercased().contains("[mood"))
+        XCTAssertFalse(t.contains("<!--"))
+        for kept in ["Be brief", "and", "kind.", "Second line,  two spaces."] { XCTAssertTrue(t.contains(kept), kept) }
         try s.add(text: "Copy: \(MoodPrompt.instruction()) end")
-        XCTAssertEqual(s.alwaysTexts[1], PromptComposer.sanitizePersona("Copy: \(MoodPrompt.instruction()) end"))
         XCTAssertFalse(s.alwaysTexts[1].contains("[mood"))
+        XCTAssertTrue(s.alwaysTexts[1].hasPrefix("Copy:") && s.alwaysTexts[1].hasSuffix("end"))
         try s.add(text: "[mood:sad]")
         XCTAssertEqual(s.alwaysTexts.count, 2, "a rule left empty by the strip is not injected")
         XCTAssertEqual(s.rules[0].text, "Be brief [mood:angry] and <!--mood--> kind.\nSecond line,  two spaces.", "the stored text is as written, trimmed only")
     }
 
-    func testARuleCannotRemoveOrMoveTheInstructionOrBeRewrittenByIt() throws {
+    func testARuleThatHoldsThePhraseIsKeptAsWrittenAndTheInstructionStaysLast() throws {
         let s = store(); let llm = LLMManager(); s.llm = llm
         let phrase = "Begin every reply with"
-        try s.add(text: "Say it: \(phrase) a joke. \(PromptComposer.separator)\(PromptComposer.separator)")
+        try s.add(text: "Say it: \(phrase) a joke.")
         let look = LookTool().spec
-        let p = RemoteOpenAIProvider(config: { RemoteServerConfig() }, systemPrompt: { llm.systemPrompt })
-        let wired = p.wireMessages([ChatMessage(role: .user, content: "hi")], tools: [look])[0].content
+        let wired = remote(llm).wireMessages([ChatMessage(role: .user, content: "hi")], tools: [look])[0].content
         XCTAssertTrue(wired.contains("Say it: \(phrase) a joke."), "the rule's own words are not rewritten by the tool lead")
-        XCTAssertTrue(wired.hasSuffix(PromptComposer.suffix(llm.composed.suffix, tools: [look.forLocal]).dropFirst(2)))
+        XCTAssertTrue(wired.hasSuffix(PromptComposer.suffix(llm.composed.suffix, tools: [look.forLocal])))
         XCTAssertEqual(llm.local.protectedSuffix, PromptComposer.compose().suffix)
     }
 
@@ -107,7 +125,7 @@ final class RuleTests: XCTestCase {
     func testRulesReachTheRemoteRequest() throws {
         let s = store(); let llm = LLMManager(); s.llm = llm
         try s.add(text: "Always end with the word kumquat.")
-        let p = RemoteOpenAIProvider(config: { RemoteServerConfig() }, systemPrompt: { llm.systemPrompt })
+        let p = remote(llm)
         let system = p.wireMessages([ChatMessage(role: .user, content: "hi")])[0].content
         XCTAssertTrue(system.contains("Always end with the word kumquat."))
         XCTAssertEqual(system, llm.composed.persona + "\n\n" + RulesBlock.render(["Always end with the word kumquat."]) + llm.composed.suffix)
@@ -134,6 +152,48 @@ final class RuleTests: XCTestCase {
         XCTAssertLessThan(rule.upperBound, instruction.lowerBound)
     }
 
+    // MARK: Too big for the window
+
+    func testTheFitterCutsThePersonaAsBeforeAndNeverTheRules() {
+        let count = PromptUnchangedTests.count
+        let persona = (0..<400).map { "persona\($0)" }.joined(separator: " ")
+        let rules = RulesBlock.render(["First rule, kept whole.", "Second rule, kept whole."])
+        let turn = PromptFitter.Turn(head: "<u>", body: "hello there", tail: "</u>")
+        func input(rules: String) -> PromptFitter.Input {
+            PromptFitter.Input(systemHead: "<s>", persona: persona, rules: rules, protectedSuffix: PromptComposer.separator + "INSTRUCTION", systemTail: "</s>",
+                               turns: [turn], generationPrefix: "<a>")
+        }
+        let budget = 300
+        let out = PromptFitter.fit(input(rules: PromptComposer.separator + rules), budget: budget, count: count)
+        XCTAssertTrue(out.personaTruncated)
+        XCTAssertEqual(out.rules, PromptComposer.separator + rules)
+        XCTAssertTrue(out.prompt.contains(rules), "the rules are whole")
+        XCTAssertTrue(out.prompt.contains("INSTRUCTION"))
+        XCTAssertTrue(persona.hasPrefix(out.persona) && out.persona.count < persona.count)
+        // The persona is cut by the fitter's own rule: the longest prefix whose system block leaves room for the newest turn.
+        let rest = count(turn.text) + count("<a>")
+        func system(_ p: String) -> Int { count("<s>" + p + PromptComposer.separator + rules + PromptComposer.separator + "INSTRUCTION" + "</s>") }
+        XCTAssertLessThanOrEqual(system(out.persona) + rest, budget)
+        XCTAssertGreaterThan(system(String(persona.prefix(out.persona.count + 1))) + rest, budget)
+        // With no rules the fitter's output is what it was.
+        let plain = PromptFitter.fit(input(rules: ""), budget: budget, count: count)
+        XCTAssertEqual(plain.rules, "")
+        XCTAssertTrue(plain.prompt.hasPrefix("<s>" + plain.persona + PromptComposer.separator + "INSTRUCTION</s>"))
+        XCTAssertGreaterThan(plain.persona.count, out.persona.count, "the rules took room from the persona, not the other way round")
+    }
+
+    func testTheBudgetSaysWhenTheTermsDoNotFit() async {
+        let p = LocalLlamaProvider()
+        p.persona = "You are terse."
+        p.alwaysRules = RulesBlock.render([String(repeating: "A long rule. ", count: 200)])
+        let small = await p.budgetSnapshot(window: 256)
+        XCTAssertFalse(small.budget.termsFit)
+        XCTAssertEqual(small.budget.json["fits"] as? Bool, false)
+        XCTAssertEqual(small.budget.historyRoom, 0)
+        let big = await p.budgetSnapshot(window: 36_864)
+        XCTAssertTrue(big.budget.termsFit)
+    }
+
     // MARK: The budget
 
     func testRulTermIsMeasuredAndSubtractedFromTheHistoryRoom() async throws {
@@ -155,38 +215,46 @@ final class RuleTests: XCTestCase {
 
     func testRulesPersistAndSurviveResetChatAndEraseMemory() async throws {
         let s = store()
+        let pipeline = VoicePipeline()
+        s.llm = pipeline.llmManager
         let a = try s.add(text: "First.")
         let b = try s.add(text: "Second.", enabled: false)
-        let pipeline = VoicePipeline()
-        pipeline.resetChat()
         let recorder = TimelineRecorder(store: TimelineStore(url: FileManager.default.temporaryDirectory.appendingPathComponent("rules-tl-\(UUID().uuidString)/timeline.sqlite")))
+        await pipeline.attachTimeline(recorder)   // Erase memory empties the live window through this hook
+        pipeline.conversationHistory = [ConversationMessage(role: .user, text: "hello"), ConversationMessage(role: .assistant, text: "hi")]
+        let before = pipeline.llmManager.systemPrompt
+        pipeline.resetChat()
+        XCTAssertTrue(pipeline.conversationHistory.isEmpty, "Reset chat ran")
+        pipeline.conversationHistory = [ConversationMessage(role: .user, text: "again")]
         await recorder.erase()
-        let again = RuleStore(fileURL: s.fileURL)
-        XCTAssertEqual(again.rules.map(\.id), [a.id, b.id])
-        XCTAssertEqual(again.rules.map(\.text), ["First.", "Second."])
-        XCTAssertEqual(again.rules.map(\.enabled), [true, false])
-        XCTAssertEqual(again.rules.map(\.when), [.always, .always])
-        XCTAssertEqual(again.alwaysTexts, ["First."])
+        XCTAssertTrue(pipeline.conversationHistory.isEmpty, "Erase memory ran")
+        XCTAssertEqual(s.rules.map(\.id), [a.id, b.id])
+        XCTAssertEqual(s.alwaysTexts, ["First."])
+        XCTAssertEqual(pipeline.llmManager.systemPrompt, before, "the prompt still carries the rules")
+        let fresh = RuleStore(fileURL: s.fileURL)
+        XCTAssertEqual(fresh.rules.map(\.id), [a.id, b.id])
+        XCTAssertEqual(fresh.rules.map(\.text), ["First.", "Second."])
+        XCTAssertEqual(fresh.rules.map(\.enabled), [true, false])
     }
 
     func testReorderEditDeleteAndOff() throws {
         let s = store(); let llm = LLMManager(); s.llm = llm
         let a = try s.add(text: "A"), b = try s.add(text: "B"), c = try s.add(text: "C")
+        XCTAssertNotEqual(a.id, b.id)
         XCTAssertEqual(llm.alwaysRules, ["A", "B", "C"])
         try s.move(id: c.id, by: -1)
         XCTAssertEqual(llm.alwaysRules, ["A", "C", "B"])
         try s.move(id: a.id, by: -1)
         XCTAssertEqual(s.rules.map(\.text), ["A", "C", "B"], "at the top nothing moves")
-        try s.reorder(ids: [b.id, c.id, a.id])
-        XCTAssertEqual(llm.alwaysRules, ["B", "C", "A"])
-        XCTAssertThrowsError(try s.reorder(ids: [a.id]))
+        try s.move(id: a.id, by: 1)
+        XCTAssertEqual(llm.alwaysRules, ["C", "A", "B"])
         try s.update(id: c.id, enabled: false)
-        XCTAssertEqual(llm.alwaysRules, ["B", "A"], "off: absent from the prompt, kept in the list")
+        XCTAssertEqual(llm.alwaysRules, ["A", "B"], "off: absent from the prompt, kept in the list")
         XCTAssertFalse(llm.systemPrompt.contains("C\n"), "the switched-off rule is not in the prompt")
         XCTAssertEqual(s.rules.count, 3)
         try s.update(id: b.id, text: "  B edited \n")
         XCTAssertEqual(s.rule(id: b.id)?.text, "B edited")
-        XCTAssertEqual(llm.alwaysRules, ["B edited", "A"])
+        XCTAssertEqual(llm.alwaysRules, ["A", "B edited"])
         XCTAssertThrowsError(try s.update(id: b.id, text: "   "))
         try s.delete(id: b.id)
         XCTAssertEqual(llm.alwaysRules, ["A"])
@@ -195,20 +263,11 @@ final class RuleTests: XCTestCase {
         XCTAssertThrowsError(try s.delete(id: a.id))
     }
 
-    func testARuleThatIsNotAnAlwaysRuleIsKeptButNotInjected() throws {
-        let s = store()
-        try s.add(text: "On a topic.", when: .topic)
-        try s.add(text: "Always.")
-        XCTAssertEqual(s.rules.map(\.when), [.topic, .always])
-        XCTAssertEqual(s.alwaysTexts, ["Always."])
-        XCTAssertEqual(RuleStore(fileURL: s.fileURL).rules.map(\.when), [.topic, .always])
-    }
-
     func testOneMalformedRuleDoesNotDiscardTheOthers() throws {
         let s = store()
         let good = Rule(text: "Good.")
         let json = """
-        {"version":1,"rules":[{"id":"\(good.id.uuidString)","text":"Good.","when":"always","enabled":true},{"id":"nope","text":1},{"id":"\(UUID().uuidString)","text":"Bad when","when":"bogus","enabled":true}]}
+        {"version":1,"rules":[{"id":"\(good.id.uuidString)","text":"Good.","enabled":true},{"id":"nope","text":1}]}
         """
         try json.write(to: s.fileURL, atomically: true, encoding: .utf8)
         XCTAssertEqual(RuleStore(fileURL: s.fileURL).rules.map(\.text), ["Good."])

@@ -144,8 +144,10 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     """
     /// The user's always-rules block (`RulesBlock`), "" when there is none: it follows the persona in the system prompt (R01a).
     var alwaysRules = ""
+    /// The rules as the fitter gets them, with their separator ("" when there are none): never cut, unlike the persona.
+    var rulesPart: String { alwaysRules.isEmpty ? "" : PromptComposer.separator + alwaysRules }
     /// What the prompt carries in front of the protected suffix: the persona, then the rules.
-    var personaSide: String { alwaysRules.isEmpty ? persona : persona + PromptComposer.separator + alwaysRules }
+    var personaSide: String { persona + rulesPart }
     /// Always-kept tail of the system prompt (the mood instruction, M01). Never truncated.
     var protectedSuffix = ""
 
@@ -933,9 +935,11 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         // A leading system message replaces the persona for this call; the rest is the conversation, cut to
         // the voice history window (whole turns, oldest first, with hysteresis so the prefix stays stable).
         var conversation = messages
-        var personaText = personaSide
+        var personaText = persona
+        var rulesText = rulesPart
         if let first = conversation.first, first.role == .system {
             personaText = first.content
+            rulesText = ""   // that system message is the whole system text, rules (if any) included
             conversation.removeFirst()
         }
         // Images (V02): only the newest image set stays an image; with no projector they become text.
@@ -969,7 +973,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             hint = historyStart
         }
         let built = await Self.assemble(
-            conversation: conversation, counts: counts, hint: hint, historyWindow: historyWindow, persona: personaText, protectedSuffix: protectedSuffix,
+            conversation: conversation, counts: counts, hint: hint, historyWindow: historyWindow, persona: personaText, rules: rulesText, protectedSuffix: protectedSuffix,
             renderTools: renderTools, tooling: tooling, template: template, thinking: thinking,
             onWindow: { windowStart, kept in
                 // A pre-decode (prefillOnly) leaves the window state alone: the turn that follows computes it itself.
@@ -996,7 +1000,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             // What the budget measures later (`budgetSnapshot`): the parts of this prompt, counted on demand, never on the turn path.
             let kept = fit.turns.map { windowStart + $0.source }.filter { counts.indices.contains($0) }
             lastBudgetCapture = BudgetCapture(
-                systemText: fit.persona + fit.suffix, toolSpecs: renderTools,
+                systemText: fit.persona + fit.rules + fit.suffix, toolSpecs: renderTools,
                 messageTokens: kept.reduce(0) { $0 + counts[$1] - imageTokens(conversation[$1]) }, imageTokens: kept.reduce(0) { $0 + imageTokens(conversation[$1]) },
                 extraTexts: fit.turns.map(\.sizeExtra).filter { !$0.isEmpty },
                 incoming: conversation.last.map { $0.role == .user ? counts[counts.count - 1] : 0 } ?? 0)

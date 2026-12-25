@@ -56,7 +56,8 @@ struct RuleEditorView: View {
         let probe = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !probe.isEmpty else { sizeLine = "0 tokens"; return }
         if let f = await store.fit(text: text, savedID: ruleID) {
-            sizeLine = f.fits ? "\(f.tokens) tokens, fits (\(f.free) cells free)" : "\(f.tokens) tokens, does not fit (\(f.free) cells free)"
+            if !f.systemFits { sizeLine = "\(f.tokens) tokens, does not fit the window with the persona, tools and reply (the persona is cut first)" }
+            else { sizeLine = f.fits ? "\(f.tokens) tokens, fits (\(f.free) cells free)" : "\(f.tokens) tokens, does not fit (\(f.free) cells free)" }
         } else {
             sizeLine = "\(store.tokens(of: text)) tokens"
         }

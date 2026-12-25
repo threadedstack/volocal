@@ -33,6 +33,8 @@ enum PromptFitter {
     struct Input {
         var systemHead: String
         var persona: String
+        /// The user's always-rules after the persona, with their separator, or "". Counted in the system block, never cut.
+        var rules = ""
         var protectedSuffix: String
         var systemTail: String
         var turns: [Turn]            // oldest ... newest
@@ -54,6 +56,8 @@ enum PromptFitter {
         /// persona and suffix, and the kept turns (oldest dropped, newest possibly cut).
         var persona = ""
         var suffix = ""
+        /// The always-rules as given (the fitter never cuts them).
+        var rules = ""
         var turns: [Turn] = []
     }
 
@@ -61,7 +65,7 @@ enum PromptFitter {
         var suffix = input.protectedSuffix
         var suffixTruncated = false
         func system(_ persona: String) -> String {
-            input.systemHead + persona + suffix + input.systemTail
+            input.systemHead + persona + input.rules + suffix + input.systemTail
         }
         var turns = input.turns
         var newestTruncated = false
@@ -156,6 +160,6 @@ enum PromptFitter {
         let prompt = systemText + turns.map(\.text).joined() + input.generationPrefix
         return Output(prompt: prompt, tokens: total(), droppedTurns: dropped,
                       personaTruncated: personaTruncated, newestTurnTruncated: newestTruncated,
-                      suffixTruncated: suffixTruncated, imagesCollapsed: imagesCollapsed, persona: persona, suffix: suffix, turns: turns)
+                      suffixTruncated: suffixTruncated, imagesCollapsed: imagesCollapsed, persona: persona, suffix: suffix, rules: input.rules, turns: turns)
     }
 }
