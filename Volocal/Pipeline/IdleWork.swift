@@ -280,7 +280,7 @@ final class IdleWork {
             guard let self else { return }
             self.runner = nil
             self.stop = nil
-            self.runningJob = nil
+            self.runningJob = nil; self.runningUsesChatModel = false
             if self.pending { self.startTicker() }
         }
         startTicker()
@@ -314,7 +314,7 @@ final class IdleWork {
             let worked = await job.run(stop: stop)
             if job.order < Self.buildReadOrder { breaks.higherPriorityJob(seconds: Self.clock() - t0) }
             concurrent -= 1
-            runningJob = nil
+            runningJob = nil; runningUsesChatModel = false
             if !worked { idle.insert(ObjectIdentifier(job)); passIdle = idle }
         }
     }
