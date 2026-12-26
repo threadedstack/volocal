@@ -116,6 +116,10 @@ sys.exit(0 if ok else 1)
 PY
 
 # 3. A step moves every covered exchange at once; the bytes before the cut stay the same between steps.
+# The step is started with every note it needs written (the seeded exchanges are noted at the remote model's pace): the window then has room, so the
+# turns between steps are not cut by the window and only a step moves the start (4.4).
+c cn0 compact_now '{"wait":180}' 220
+ckr cn0 'r["coveredThrough"]>=r["needed"]' "the step was started with every note it needs written ($(jr cn0 'r["how"]'))"
 c m1 timeline_state
 turn t1 "Say one small thing about the number two, in one short sentence."
 c b2 last_remote_body '{}'
