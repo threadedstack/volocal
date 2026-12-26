@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 482820419.39808297,
-  "id" : "c179817563916563",
-  "launch" : "20261224-220931-dc8f",
+  "endMs" : 632215446.36249995,
+  "id" : "c17983250358468",
+  "launch" : "20261226-153906-111b",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -48,7 +48,7 @@
       "outputPeak" : 0,
       "playerTapInstalled" : true,
       "selfInterrupts" : 0,
-      "sinceRestartMs" : 268720.94905376434,
+      "sinceRestartMs" : 288838.6789560318,
       "sinceTTSStartMs" : null,
       "tailKept" : 0
     },
@@ -58,7 +58,7 @@
       "forced" : false,
       "framesPerSec" : 0,
       "framesProduced" : 0,
-      "intervalMs" : 1000,
+      "intervalMs" : 5000,
       "mode" : "off",
       "permission" : "authorized",
       "position" : "front",
@@ -79,7 +79,7 @@
       "current" : {
         "angerMark" : 0,
         "blinkRate" : 0.99999994039535522,
-        "blinkSpeed" : 0.99999994039535522,
+        "blinkSpeed" : 1,
         "blush" : 0,
         "browAngle" : 0,
         "browY" : 1.4012984643248171e-45,
@@ -96,7 +96,7 @@
         "eyeW" : 1,
         "gazeX" : 1.4012984643248171e-45,
         "gazeY" : -1.4012984643248171e-45,
-        "glow" : 0.59999996423721313,
+        "glow" : 0.60000002384185791,
         "hearts" : 0,
         "lidTilt" : 0,
         "lowerLid" : 0,
@@ -118,8 +118,8 @@
         "zzz" : 1.4012984643248171e-45
       },
       "drift" : {
-        "x" : 0.0305327158421278,
-        "y" : 0.027481285855174065
+        "x" : 0.049725167453289032,
+        "y" : 0.018681790679693222
       },
       "extras" : {
         "angerMark" : 0,
@@ -184,7 +184,7 @@
       "output" : {
         "angerMark" : 0,
         "blinkRate" : 0.99999994039535522,
-        "blinkSpeed" : 0.99999994039535522,
+        "blinkSpeed" : 1,
         "blush" : 0,
         "browAngle" : 0,
         "browY" : 1.4012984643248171e-45,
@@ -199,9 +199,9 @@
         "eyeH" : 0.99999994039535522,
         "eyeSpacing" : 1,
         "eyeW" : 1,
-        "gazeX" : -0.04809124767780304,
-        "gazeY" : 0.082422196865081787,
-        "glow" : 0.59999996423721313,
+        "gazeX" : 0.040691249072551727,
+        "gazeY" : 0.0086544277146458626,
+        "glow" : 0.60000002384185791,
         "hearts" : 0,
         "lidTilt" : 0,
         "lowerLid" : 0,
@@ -211,7 +211,7 @@
         "pupil" : 0.99999994039535522,
         "question" : 0,
         "sparkles" : 0,
-        "squash" : 0.0056715612299740314,
+        "squash" : -0.01153490599244833,
         "sweat" : 0,
         "tears" : 0,
         "tintB" : 1,
@@ -227,10 +227,10 @@
 
       ],
       "saccade" : {
-        "x" : -0.078623965382575989,
-        "y" : 0.054940912872552872
+        "x" : -0.0090339174494147301,
+        "y" : -0.010027362965047359
       },
-      "secondsToSleep" : 81.772130250930786,
+      "secondsToSleep" : 70.965770602226257,
       "settleMs" : 250,
       "sleepAfter" : 120,
       "target" : {
@@ -347,7 +347,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 1038,
+        "launches" : 1489,
         "pending" : {
 
         },
@@ -359,8 +359,16 @@
     "idle" : {
       "blocker" : null,
       "break" : true,
+      "breakSamples" : 0,
+      "breakSeconds" : null,
       "jobs" : [
-        "embedding"
+        "prewarm",
+        "build-read",
+        "embedder-load",
+        "notes",
+        "topics",
+        "embedding",
+        "rollup"
       ],
       "lastStop" : "configuration",
       "maxConcurrent" : 1,
@@ -368,15 +376,30 @@
       "pending" : false,
       "running" : null,
       "runs" : {
-        "embedding" : 14
+        "embedder-load" : 14,
+        "embedding" : 1,
+        "notes" : 19
       },
       "stops" : {
-        "configuration" : 1
+        "configuration" : 12,
+        "load" : 1,
+        "reset" : 2
+      },
+      "stopStates" : {
+        "configuration" : {
+          "job" : "notes"
+        },
+        "load" : {
+          "job" : "notes"
+        },
+        "reset" : {
+          "job" : "notes"
+        }
       }
     },
     "launch" : {
-      "config" : "Debug",
-      "id" : "20261224-220931-dc8f",
+      "config" : "Perf",
+      "id" : "20261226-153906-111b",
       "inflight" : [
         "state"
       ],
@@ -384,8 +407,8 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261224-220931-dc8f.log",
-        "linesWritten" : 962,
+        "file" : "20261226-153906-111b.log",
+        "linesWritten" : 1300,
         "pending" : 0
       },
       "offline" : false,
@@ -396,8 +419,8 @@
         "jobsHeld" : 0,
         "jobsRunning" : 0,
         "mainBlocked" : false,
-        "mainTickAgeMs" : 88.866833984851837,
-        "monoMs" : 482820418.92137498,
+        "mainTickAgeMs" : 89.440625071525574,
+        "monoMs" : 632215445.89929104,
         "queued" : [
 
         ],
@@ -416,7 +439,7 @@
         "cacheTypeK" : "f16",
         "cacheTypeV" : "f16",
         "flashAttn" : "auto",
-        "measuredResidentMB" : 854,
+        "measuredResidentMB" : 833.10000000000002,
         "nBatch" : 512,
         "nCtx" : 32768,
         "nGpuLayers" : 99,
@@ -430,29 +453,27 @@
         "cacheTypeK" : "f16",
         "cacheTypeV" : "f16",
         "flashAttn" : "auto",
+        "kvUnified" : false,
         "nBatch" : 512,
         "nCtx" : 0,
         "nGpuLayers" : 99,
+        "nSeqMax" : 1,
         "nThreads" : null,
         "nThreadsBatch" : null,
         "nUBatch" : null,
+        "swaFull" : null,
         "useMmap" : true
       },
       "contextSize" : 32768,
       "error" : "",
-      "historyWindow" : {
-        "maxTokens" : 600,
-        "maxTurns" : 6,
-        "slackTurns" : 2
-      },
       "isGenerating" : false,
       "isInactive" : false,
       "isModelLoaded" : true,
-      "lastLoadFootprintMB" : 1633.0999999999999,
-      "lastLoadMs" : 1883.1861019134521,
-      "lastPromptChars" : 916,
-      "lastPromptHash" : "77d97db2883013d5",
-      "lastPromptTail" : "tical, determined, embarrassed, shy, sleepy, tired, bored. Add a new tag mid-reply if your feeling changes.\n\nMy friend says he can read minds. Do you buy that?<end_of_turn>\n<start_of_turn>model\n[mood:",
+      "lastLoadFootprintMB" : 1631.5999999999999,
+      "lastLoadMs" : 1862.7310991287231,
+      "lastPromptChars" : 2154,
+      "lastPromptHash" : "20996a63ea264f26",
+      "lastPromptTail" : "y, like 2026-12-02\n      limit: how many matches to return; leave it out for every relevant match\n  \"\"\"\n```\n\nMy friend says he can read minds. Do you buy that?<end_of_turn>\n<start_of_turn>model\n[mood:",
       "lastReason" : "max",
       "lastResignIdle" : true,
       "lastResignWaitMs" : 0,
@@ -468,37 +489,38 @@
       "maxTokens" : 160,
       "measuredResident" : {
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 23.699999999999999,
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 52,
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 4.4000000000000004,
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=4096|ub=128|k=q8_0|v=q8_0|fa=true" : 55.399999999999999,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 0,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 0.59999999999999998,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=4096|ub=128|k=q8_0|v=q8_0|fa=true" : 58.100000000000001,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=24576|ub=128|k=f16|v=f16|fa=false" : 0,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=25088|ub=128|k=f16|v=f16|fa=false" : 639.10000000000002,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=25344|ub=128|k=f16|v=f16|fa=false" : 0,
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 834.89999999999998,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 835.39999999999998,
         "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 0,
-        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 24.199999999999999,
-        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 0,
-        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 25.699999999999999,
-        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=128000|ub=256|k=f16|v=f16|fa=false" : 1500.9000000000001,
-        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 32,
-        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 64,
-        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 0,
-        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 67.5,
-        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=50432|ub=256|k=f16|v=f16|fa=false" : 1576.8,
+        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 0.20000000000000001,
+        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 13,
+        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 0.20000000000000001,
+        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=128000|ub=256|k=f16|v=f16|fa=false" : 779.29999999999995,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 33.600000000000001,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 64.200000000000003,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 0.10000000000000001,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 66.900000000000006,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=50432|ub=256|k=f16|v=f16|fa=false" : 1576.5,
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=54528|ub=256|k=f16|v=f16|fa=false" : 1705.5999999999999,
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=55808|ub=256|k=f16|v=f16|fa=false" : 1748.5,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=256|ub=128|k=f16|v=f16|fa=false" : 24,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=256|ub=128|k=f16|v=q8_0|fa=true" : 3.5,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=256|ub=128|k=q8_0|v=f16|fa=false" : 2.2999999999999998,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 25.699999999999999,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 4.2000000000000002,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=768|ub=128|k=f16|v=f16|fa=false" : 9,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=64|k=f16|v=f16|fa=false" : 32.899999999999999,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 31.5,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 50.600000000000001,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=q8_0|v=f16|fa=false" : 9.1999999999999993,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1280|ub=128|k=f16|v=f16|fa=false" : 19.300000000000001,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1536|ub=128|k=f16|v=f16|fa=false" : 38.200000000000003,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1280|ub=128|k=f16|v=f16|fa=false" : 54.100000000000001,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1536|ub=128|k=f16|v=f16|fa=false" : 18,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1792|ub=128|k=f16|v=f16|fa=false" : 21.100000000000001,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 24,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=false" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=q8_0|fa=true" : 0,
@@ -507,10 +529,10 @@
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=false" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=3072|ub=128|k=f16|v=f16|fa=false" : 36,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=4096|ub=128|k=f16|v=f16|fa=false" : 52.700000000000003,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=4096|ub=128|k=q8_0|v=q8_0|fa=true" : 25.5,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=4096|ub=128|k=f16|v=f16|fa=false" : 86.700000000000003,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=4096|ub=128|k=q8_0|v=q8_0|fa=true" : 45.100000000000001,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=5632|ub=128|k=q8_0|v=q8_0|fa=true" : 54.399999999999999,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=8192|ub=128|k=f16|v=f16|fa=false" : 96.099999999999994,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=8192|ub=128|k=f16|v=f16|fa=false" : 134.80000000000001,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=10752|ub=128|k=f16|v=f16|fa=false" : 126.09999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=12544|ub=128|k=f16|v=f16|fa=false" : 167.40000000000001,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=13056|ub=128|k=f16|v=f16|fa=false" : 174.19999999999999,
@@ -562,11 +584,11 @@
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=105216|ub=128|k=f16|v=f16|fa=false" : 1253.5,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=105472|ub=128|k=f16|v=q8_0|fa=false" : 946.79999999999995,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=106752|ub=128|k=f16|v=f16|fa=false" : 1275.0999999999999,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=f16|v=f16|fa=false" : 4.2000000000000002,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=f16|v=q8_0|fa=false" : 4.2000000000000002,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=f16|v=f16|fa=false" : 9.5999999999999996,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=f16|v=q8_0|fa=false" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=f16|v=q8_0|fa=true" : 0,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=q8_0|v=f16|fa=false" : 0,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=q8_0|v=f16|fa=true" : 3.3999999999999999,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=q8_0|v=f16|fa=false" : 2,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=q8_0|v=f16|fa=true" : 1.1000000000000001,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=127232|ub=128|k=f16|v=f16|fa=false" : 1504.5999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=127232|ub=128|k=f16|v=q8_0|fa=false" : 4.2000000000000002,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=127232|ub=128|k=f16|v=q8_0|fa=true" : 0,
@@ -581,8 +603,8 @@
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=146176|ub=128|k=q8_0|v=q8_0|fa=false" : 911,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=148992|ub=128|k=f16|v=f16|fa=false" : 1770.0999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=148992|ub=128|k=q8_0|v=q8_0|fa=false" : 928.60000000000002,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=162816|ub=128|k=f16|v=f16|fa=false" : 1920.7,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=162816|ub=128|k=q8_0|v=q8_0|fa=false" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=162816|ub=128|k=f16|v=f16|fa=false" : 1928.5999999999999,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=162816|ub=128|k=q8_0|v=q8_0|fa=false" : 0.10000000000000001,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=162816|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=183552|ub=128|k=f16|v=f16|fa=false" : 2146.8000000000002,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=183552|ub=128|k=q8_0|v=q8_0|fa=false" : 1176.4000000000001,
@@ -594,7 +616,7 @@
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 10,
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=4096|k=f16|v=f16|fa=false" : 23.100000000000001,
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 9.0999999999999996,
-        "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 854,
+        "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 833.10000000000002,
         "models\/local\/stories260K.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 0.10000000000000001,
         "models\/local\/stories260K.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 1.3,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 4.2000000000000002,
@@ -608,13 +630,13 @@
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=false" : 0,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 19.300000000000001
       },
-      "peakLiveContexts" : 1,
+      "peakLiveContexts" : 2,
       "prefix" : {
         "historyKept" : 1,
         "lastMode" : "seq_rm",
-        "lastReused" : 192,
-        "lastTotal" : 213,
-        "lastTTFTms" : 179.60202693939209,
+        "lastReused" : 507,
+        "lastTotal" : 528,
+        "lastTTFTms" : 201.15602016448975,
         "recurrent" : false,
         "reuseEnabled" : true,
         "supportsPrefixReuse" : true,
@@ -622,325 +644,325 @@
           {
             "historyKept" : 1,
             "mode" : "full",
-            "prefillMs" : 206.32945799999999,
+            "prefillMs" : 760.445291,
             "reused" : 0,
-            "total" : 210,
-            "ttftMs" : 386.01303100585938,
+            "total" : 528,
+            "ttftMs" : 892.94910430908203,
             "turn" : 50
           },
           {
             "historyKept" : 3,
             "mode" : "seq_rm",
-            "prefillMs" : 4.64975,
-            "reused" : 221,
-            "total" : 241,
-            "ttftMs" : 99.236011505126953,
+            "prefillMs" : 2.8213750000000002,
+            "reused" : 541,
+            "total" : 564,
+            "ttftMs" : 130.15806674957275,
             "turn" : 51
           },
           {
             "historyKept" : 5,
             "mode" : "seq_rm",
-            "prefillMs" : 4.726,
-            "reused" : 258,
-            "total" : 277,
-            "ttftMs" : 106.90593719482422,
+            "prefillMs" : 2.8683749999999999,
+            "reused" : 588,
+            "total" : 610,
+            "ttftMs" : 131.9199800491333,
             "turn" : 52
           },
           {
             "historyKept" : 1,
             "mode" : "full",
-            "prefillMs" : 192.94762499999999,
+            "prefillMs" : 1084.8575000000001,
             "reused" : 0,
-            "total" : 210,
-            "ttftMs" : 374.28605556488037,
+            "total" : 528,
+            "ttftMs" : 1250.0840425491333,
             "turn" : 53
           },
           {
             "historyKept" : 3,
             "mode" : "full",
-            "prefillMs" : 208.574916,
+            "prefillMs" : 4745.7099170000001,
             "reused" : 0,
-            "total" : 241,
-            "ttftMs" : 455.46603202819824,
+            "total" : 564,
+            "ttftMs" : 5158.3569049835205,
             "turn" : 54
           },
           {
             "historyKept" : 5,
             "mode" : "full",
-            "prefillMs" : 464.63925,
+            "prefillMs" : 1449.031041,
             "reused" : 0,
-            "total" : 277,
-            "ttftMs" : 580.16502857208252,
+            "total" : 610,
+            "ttftMs" : 1892.5600051879883,
             "turn" : 55
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 4.2036670000000003,
-            "reused" : 192,
-            "total" : 217,
-            "ttftMs" : 116.79303646087646,
+            "prefillMs" : 2.7994159999999999,
+            "reused" : 507,
+            "total" : 532,
+            "ttftMs" : 146.04806900024414,
             "turn" : 56
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 10.764042,
-            "reused" : 192,
-            "total" : 206,
-            "ttftMs" : 119.91000175476074,
+            "prefillMs" : 2.5429580000000001,
+            "reused" : 507,
+            "total" : 521,
+            "ttftMs" : 137.19594478607178,
             "turn" : 57
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 11.241,
-            "reused" : 193,
-            "total" : 220,
-            "ttftMs" : 121.00601196289062,
+            "prefillMs" : 2.6404580000000002,
+            "reused" : 508,
+            "total" : 535,
+            "ttftMs" : 136.6959810256958,
             "turn" : 58
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 12.260790999999999,
-            "reused" : 192,
-            "total" : 209,
-            "ttftMs" : 129.93896007537842,
+            "prefillMs" : 2.5525000000000002,
+            "reused" : 507,
+            "total" : 524,
+            "ttftMs" : 138.88895511627197,
             "turn" : 59
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 19.191375000000001,
-            "reused" : 192,
-            "total" : 212,
-            "ttftMs" : 127.16197967529297,
+            "prefillMs" : 2.7262919999999999,
+            "reused" : 507,
+            "total" : 527,
+            "ttftMs" : 141.0369873046875,
             "turn" : 60
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 16.349125000000001,
-            "reused" : 192,
-            "total" : 206,
-            "ttftMs" : 147.5900411605835,
+            "prefillMs" : 2.5261659999999999,
+            "reused" : 507,
+            "total" : 521,
+            "ttftMs" : 146.42000198364258,
             "turn" : 61
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 21.546582999999998,
-            "reused" : 192,
-            "total" : 212,
-            "ttftMs" : 163.33997249603271,
+            "prefillMs" : 2.5239159999999998,
+            "reused" : 507,
+            "total" : 527,
+            "ttftMs" : 159.02793407440186,
             "turn" : 62
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 28.501874999999998,
-            "reused" : 192,
-            "total" : 211,
-            "ttftMs" : 201.62689685821533,
+            "prefillMs" : 2.5451250000000001,
+            "reused" : 507,
+            "total" : 526,
+            "ttftMs" : 180.59992790222168,
             "turn" : 63
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 45.021332999999998,
-            "reused" : 192,
-            "total" : 216,
-            "ttftMs" : 254.97698783874512,
+            "prefillMs" : 4.8107090000000001,
+            "reused" : 507,
+            "total" : 531,
+            "ttftMs" : 214.0350341796875,
             "turn" : 64
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 57.805042,
-            "reused" : 192,
-            "total" : 214,
-            "ttftMs" : 290.56406021118164,
+            "prefillMs" : 25.740375,
+            "reused" : 507,
+            "total" : 529,
+            "ttftMs" : 304.36408519744873,
             "turn" : 65
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 49.680750000000003,
-            "reused" : 192,
-            "total" : 207,
-            "ttftMs" : 254.78494167327881,
+            "prefillMs" : 41.021290999999998,
+            "reused" : 507,
+            "total" : 522,
+            "ttftMs" : 343.89305114746094,
             "turn" : 66
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 34.805667,
-            "reused" : 192,
-            "total" : 212,
-            "ttftMs" : 209.12003517150879,
+            "prefillMs" : 22.664708999999998,
+            "reused" : 507,
+            "total" : 527,
+            "ttftMs" : 271.98290824890137,
             "turn" : 67
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 25.833417000000001,
-            "reused" : 193,
-            "total" : 211,
-            "ttftMs" : 188.20500373840332,
+            "prefillMs" : 9.3276669999999999,
+            "reused" : 508,
+            "total" : 526,
+            "ttftMs" : 232.57899284362793,
             "turn" : 68
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 22.8325,
-            "reused" : 192,
-            "total" : 209,
-            "ttftMs" : 178.77602577209473,
+            "prefillMs" : 2.3215409999999999,
+            "reused" : 507,
+            "total" : 524,
+            "ttftMs" : 199.6760368347168,
             "turn" : 69
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 22.282292000000002,
-            "reused" : 193,
-            "total" : 213,
-            "ttftMs" : 166.80693626403809,
+            "prefillMs" : 2.4795410000000002,
+            "reused" : 508,
+            "total" : 528,
+            "ttftMs" : 188.47310543060303,
             "turn" : 70
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 22.979333,
-            "reused" : 193,
-            "total" : 212,
-            "ttftMs" : 170.43805122375488,
+            "prefillMs" : 2.458917,
+            "reused" : 508,
+            "total" : 527,
+            "ttftMs" : 184.87405776977539,
             "turn" : 71
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 21.516041999999999,
-            "reused" : 192,
-            "total" : 220,
-            "ttftMs" : 165.47799110412598,
+            "prefillMs" : 2.8338749999999999,
+            "reused" : 507,
+            "total" : 535,
+            "ttftMs" : 186.31196022033691,
             "turn" : 72
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 34.931832999999997,
-            "reused" : 193,
-            "total" : 214,
-            "ttftMs" : 165.87996482849121,
+            "prefillMs" : 2.6053329999999999,
+            "reused" : 508,
+            "total" : 529,
+            "ttftMs" : 184.47601795196533,
             "turn" : 73
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 22.627832999999999,
-            "reused" : 192,
-            "total" : 216,
-            "ttftMs" : 166.41092300415039,
+            "prefillMs" : 2.5194169999999998,
+            "reused" : 507,
+            "total" : 531,
+            "ttftMs" : 185.75501441955566,
             "turn" : 74
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 22.388166999999999,
-            "reused" : 192,
-            "total" : 211,
-            "ttftMs" : 176.8869161605835,
+            "prefillMs" : 2.4906250000000001,
+            "reused" : 507,
+            "total" : 526,
+            "ttftMs" : 198.73809814453125,
             "turn" : 75
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 22.003042000000001,
-            "reused" : 192,
-            "total" : 214,
-            "ttftMs" : 173.50006103515625,
+            "prefillMs" : 2.57775,
+            "reused" : 507,
+            "total" : 529,
+            "ttftMs" : 198.71902465820312,
             "turn" : 76
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 25.104084,
-            "reused" : 193,
-            "total" : 221,
-            "ttftMs" : 180.4119348526001,
+            "prefillMs" : 3.7560419999999999,
+            "reused" : 508,
+            "total" : 536,
+            "ttftMs" : 205.81603050231934,
             "turn" : 77
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 24.580791999999999,
-            "reused" : 192,
-            "total" : 207,
-            "ttftMs" : 179.63993549346924,
+            "prefillMs" : 4.7265829999999998,
+            "reused" : 507,
+            "total" : 522,
+            "ttftMs" : 211.46500110626221,
             "turn" : 78
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 4.7523330000000001,
-            "reused" : 192,
-            "total" : 216,
-            "ttftMs" : 165.04395008087158,
+            "prefillMs" : 8.2346249999999994,
+            "reused" : 507,
+            "total" : 531,
+            "ttftMs" : 214.5850658416748,
             "turn" : 79
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 27.452500000000001,
-            "reused" : 192,
-            "total" : 212,
-            "ttftMs" : 183.80999565124512,
+            "prefillMs" : 5.4327079999999999,
+            "reused" : 507,
+            "total" : 527,
+            "ttftMs" : 216.46404266357422,
             "turn" : 80
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 27.520208,
-            "reused" : 192,
-            "total" : 211,
-            "ttftMs" : 191.98310375213623,
+            "prefillMs" : 5.1061670000000001,
+            "reused" : 507,
+            "total" : 526,
+            "ttftMs" : 219.32792663574219,
             "turn" : 81
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 28.026416000000001,
-            "reused" : 192,
-            "total" : 210,
-            "ttftMs" : 188.44902515411377,
+            "prefillMs" : 3.8806669999999999,
+            "reused" : 507,
+            "total" : 525,
+            "ttftMs" : 213.26100826263428,
             "turn" : 82
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 27.307791999999999,
-            "reused" : 192,
-            "total" : 210,
-            "ttftMs" : 188.92800807952881,
+            "prefillMs" : 3.8955410000000001,
+            "reused" : 507,
+            "total" : 525,
+            "ttftMs" : 207.46195316314697,
             "turn" : 83
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 26.561707999999999,
-            "reused" : 192,
-            "total" : 211,
-            "ttftMs" : 186.07103824615479,
+            "prefillMs" : 2.4155000000000002,
+            "reused" : 507,
+            "total" : 526,
+            "ttftMs" : 207.12900161743164,
             "turn" : 84
           },
           {
             "historyKept" : 1,
             "mode" : "seq_rm",
-            "prefillMs" : 25.983291999999999,
-            "reused" : 192,
-            "total" : 213,
-            "ttftMs" : 179.60202693939209,
+            "prefillMs" : 2.796125,
+            "reused" : 507,
+            "total" : 528,
+            "ttftMs" : 201.15602016448975,
             "turn" : 85
           }
         ]
@@ -987,10 +1009,10 @@
       "templateSource" : "llama_chat_apply",
       "templateVerified" : true,
       "thinking" : "off",
-      "tokensPerSecond" : 16.511907389749332
+      "tokensPerSecond" : 15.42458358468439
     },
     "localModels" : {
-      "freeBytes" : 54748008175,
+      "freeBytes" : 46949690590,
       "importing" : false,
       "models" : [
         {
@@ -1017,7 +1039,7 @@
           "visionCapable" : false
         },
         {
-          "addedAt" : 1798109644.5692339,
+          "addedAt" : 1798197351.0307431,
           "displayName" : "Gemma 3 1B",
           "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
           "meta" : {
@@ -1046,6 +1068,100 @@
           },
           "uiID" : "ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q4_K_M.gguf",
           "visionCapable" : false
+        },
+        {
+          "addedAt" : 1798233136.1968241,
+          "displayName" : "LFM2.5 2.6B",
+          "id" : "LiquidAI\/LFM2.5-2.6B-GGUF\/LFM2.5-2.6B-Q4_K_M.gguf",
+          "meta" : {
+            "arch" : "lfm2",
+            "hasTemplate" : true,
+            "name" : "Ab00687315Bc1298E9D54E9C4B611Dde9867Ccc2",
+            "nCtxTrain" : 131072,
+            "nParams" : 2697198592,
+            "paramsLabel" : "2.7B",
+            "tensorCount" : 266,
+            "version" : 3
+          },
+          "origin" : "preset",
+          "params" : 2697198592,
+          "paramsLabel" : "2.7B",
+          "projectorStatus" : "not_needed",
+          "relativePath" : "hf\/LiquidAI\/LFM2.5-2.6B-GGUF\/LFM2.5-2.6B-Q4_K_M.gguf",
+          "sizeBytes" : 1674455040,
+          "uiID" : "LiquidAI_LFM2.5-2.6B-GGUF_LFM2.5-2.6B-Q4_K_M.gguf",
+          "visionCapable" : false
+        },
+        {
+          "addedAt" : 1798233210.608923,
+          "displayName" : "Llama 3.2 3B",
+          "id" : "bartowski\/Llama-3.2-3B-Instruct-GGUF\/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+          "meta" : {
+            "arch" : "llama",
+            "hasTemplate" : true,
+            "name" : "Llama 3.2 3B Instruct",
+            "nCtxTrain" : 131072,
+            "nParams" : 3212749888,
+            "paramsLabel" : "3.2B",
+            "tensorCount" : 255,
+            "version" : 3
+          },
+          "origin" : "preset",
+          "params" : 3212749888,
+          "paramsLabel" : "3.2B",
+          "projectorStatus" : "not_needed",
+          "relativePath" : "hf\/bartowski\/Llama-3.2-3B-Instruct-GGUF\/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+          "sizeBytes" : 2019377696,
+          "uiID" : "bartowski_Llama-3.2-3B-Instruct-GGUF_Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+          "visionCapable" : false
+        },
+        {
+          "addedAt" : 1798233018.9844298,
+          "displayName" : "Qwen3 1.7B",
+          "id" : "unsloth\/Qwen3-1.7B-GGUF\/Qwen3-1.7B-Q4_K_M.gguf",
+          "meta" : {
+            "arch" : "qwen3",
+            "hasTemplate" : true,
+            "name" : "Qwen3-1.7B",
+            "nCtxTrain" : 40960,
+            "nParams" : 1720574976,
+            "paramsLabel" : "1.7B",
+            "tensorCount" : 310,
+            "version" : 3
+          },
+          "origin" : "preset",
+          "params" : 1720574976,
+          "paramsLabel" : "1.7B",
+          "projectorStatus" : "not_needed",
+          "relativePath" : "hf\/unsloth\/Qwen3-1.7B-GGUF\/Qwen3-1.7B-Q4_K_M.gguf",
+          "sizeBytes" : 1107409472,
+          "uiID" : "unsloth_Qwen3-1.7B-GGUF_Qwen3-1.7B-Q4_K_M.gguf",
+          "visionCapable" : false
+        },
+        {
+          "addedAt" : 1798233072.3118629,
+          "displayName" : "Qwen3.5 2B",
+          "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_M.gguf",
+          "meta" : {
+            "arch" : "qwen35",
+            "hasTemplate" : true,
+            "name" : "Qwen3.5 2B",
+            "nCtxTrain" : 262144,
+            "nParams" : 1942653248,
+            "paramsLabel" : "1.9B",
+            "tensorCount" : 335,
+            "version" : 3
+          },
+          "mmprojRelativePath" : "hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/mmproj-Qwen_Qwen3.5-2B-f16.gguf",
+          "mmprojSizeBytes" : 668227136,
+          "origin" : "preset",
+          "params" : 1942653248,
+          "paramsLabel" : "1.9B",
+          "projectorStatus" : "downloaded",
+          "relativePath" : "hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_M.gguf",
+          "sizeBytes" : 1396198496,
+          "uiID" : "bartowski_Qwen_Qwen3.5-2B-GGUF_Qwen_Qwen3.5-2B-Q4_K_M.gguf",
+          "visionCapable" : true
         },
         {
           "addedAt" : 1797865751.0827169,
@@ -1082,10 +1198,10 @@
         }
       ],
       "partialBytes" : 0,
-      "totalBytes" : 3203061600
+      "totalBytes" : 9400502304
     },
     "memory" : {
-      "availableMB" : 2955.8000000000002,
+      "availableMB" : 2910.3000000000002,
       "bootCeilingMB" : 4096,
       "bootOrder" : [
         "stt",
@@ -1093,19 +1209,19 @@
         "llm",
         "embedder"
       ],
-      "bootPeakMB" : 779.5,
+      "bootPeakMB" : 799.89999999999998,
       "bootPeakPass" : true,
-      "bootPeakPctOfCeiling" : 19,
+      "bootPeakPctOfCeiling" : 19.5,
       "ceilingMB" : 4096,
       "components" : {
-        "embedder" : 1.8,
-        "llm" : 536.39999999999998,
-        "stt" : 129,
-        "tts" : 66.299999999999997
+        "embedder" : 0,
+        "llm" : 557.5,
+        "stt" : 112.09999999999999,
+        "tts" : 79.799999999999997
       },
       "coreMLFirst" : true,
       "entitled" : true,
-      "footprintMB" : 1140.2,
+      "footprintMB" : 1185.7,
       "llmCheckpointMB" : 0,
       "llmModelSizeMB" : 1255.7,
       "noLLMCeilingMB" : 4096,
@@ -1113,13 +1229,13 @@
     },
     "metrics" : {
       "components" : {
-        "LLM (llama.cpp)" : 536.43880462646484,
-        "STT (Parakeet EOU)" : 129.00029754638672
+        "LLM (llama.cpp)" : 557.59507751464844,
+        "STT (Parakeet EOU)" : 112.09404754638672
       },
-      "cpuPercent" : 22.600000000000001,
-      "gpuMemoryMB" : 1756.796875,
-      "memoryMB" : 1140.1912689208984,
-      "thermal" : "Serious"
+      "cpuPercent" : 18.300000000000001,
+      "gpuMemoryMB" : 1756.734375,
+      "memoryMB" : 1185.6600189208984,
+      "thermal" : "Critical"
     },
     "model" : {
       "active" : "gemma-3-1b-it-Q4_K_M.gguf",
@@ -1128,7 +1244,7 @@
       "lastGoodModelID" : "gemma-3-1b-it-Q4_K_M.gguf",
       "loadState" : "ready:gemma-3-1b-it-Q4_K_M.gguf",
       "notice" : null,
-      "peakResidentCount" : 1,
+      "peakResidentCount" : 2,
       "pending" : null,
       "residentCount" : 1,
       "selectCount" : 1,
@@ -1140,7 +1256,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 1038,
+        "launches" : 1489,
         "pending" : {
 
         },
@@ -1273,10 +1389,44 @@
       "segmentsBegun" : 0,
       "state" : "idle"
     },
+    "rules" : {
+      "always" : [
+
+      ],
+      "block" : "",
+      "count" : 0,
+      "file" : "rules.json",
+      "inUse" : null,
+      "memoryRules" : [
+
+      ],
+      "memoryRulesInPrompt" : [
+
+      ],
+      "memoryRulesLeftOut" : [
+
+      ],
+      "recoveredFromCorruption" : false,
+      "rules" : [
+
+      ],
+      "topicRules" : [
+
+      ]
+    },
+    "rulesUI" : {
+      "notInUse" : [
+
+      ],
+      "presented" : false,
+      "route" : null,
+      "saveError" : null
+    },
     "search" : {
       "job" : {
-        "cursor" : 0,
-        "embedded" : 0,
+        "cursor" : 58,
+        "embedded" : 12,
+        "embeddedEntries" : 2,
         "failed" : 0,
         "stoppedMidText" : 0
       },
@@ -1290,7 +1440,7 @@
         "measured" : true,
         "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
         "reserveMB" : 0,
-        "residentMB" : 1.8,
+        "residentMB" : 0,
         "sizeBytes" : 36806944,
         "state" : "ready"
       }
@@ -1310,25 +1460,41 @@
         "bargeNearEndMs" : 50,
         "preferredIOBufferMs" : 10
       },
+      "autoCompactOffByModelID" : {
+
+      },
       "camera" : {
-        "intervalMs" : 1000,
+        "intervalMs" : 5000,
         "mode" : "off",
         "position" : "front"
       },
       "catalogRefresh" : false,
       "ctxByModelID" : {
+        "Llama-3.2-1B-Instruct-Q4_K_M.gguf" : {
+          "cacheTypeK" : "f16",
+          "cacheTypeV" : "f16",
+          "flashAttn" : "auto",
+          "kvUnified" : false,
+          "nBatch" : 512,
+          "nCtx" : 1024,
+          "nGpuLayers" : 99,
+          "nSeqMax" : 1,
+          "useMmap" : true
+        },
         "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : {
           "cacheTypeK" : "f16",
           "cacheTypeV" : "f16",
           "flashAttn" : "auto",
+          "kvUnified" : false,
           "nBatch" : 512,
           "nCtx" : 0,
           "nGpuLayers" : 99,
+          "nSeqMax" : 1,
           "useMmap" : true
         }
       },
       "debug" : {
-        "moodPrefill" : false,
+        "moodPrefill" : true,
         "sleepScale" : 1
       },
       "face" : {
@@ -1347,6 +1513,7 @@
         "mode" : "localOnly",
         "remote" : {
           "baseURL" : "http:\/\/100.119.72.125:8080\/v1",
+          "contextWindow" : 0,
           "modelName" : "local",
           "serverType" : "llamaCpp",
           "timeoutSeconds" : 2.5
@@ -1375,6 +1542,10 @@
       },
       "loadedVersion" : 4,
       "loadingOverride" : null,
+      "memory" : {
+        "autoRecall" : true,
+        "summariseEvery" : "2weeks"
+      },
       "migratedFrom" : null,
       "recoveredFromCorruption" : false,
       "recoveredOverride" : null,
@@ -1398,17 +1569,21 @@
       "listening" : false
     },
     "timeline" : {
-      "nextSeq" : 46,
+      "autoRecall" : true,
+      "nextSeq" : 60,
       "open" : true,
+      "recall" : {
+
+      },
       "saving" : true,
-      "turns" : 37,
+      "turns" : 45,
       "writeErrors" : 0
     },
     "tools" : {
       "blocker" : "Gemma 3 1B cannot see: it has no vision projector",
       "calls" : 0,
       "enabled" : [
-
+        "search_memory"
       ],
       "format" : "gemma3",
       "history" : [
@@ -1421,6 +1596,7 @@
       ],
       "lookActive" : false,
       "registered" : [
+        "search_memory",
         "echo_args",
         "slow_echo",
         "par_a",
@@ -1444,15 +1620,17 @@
       "suppressedCount" : 0
     },
     "ui" : {
-      "backgroundCount" : 80,
+      "backgroundCount" : 91,
       "brain" : {
         "activeModel" : "gemma-3-1b-it-Q4_K_M.gguf",
+        "autoCompact" : true,
         "backend" : "local",
+        "budgetLine" : "Budget: not measured yet",
         "downloads" : [
 
         ],
         "fit" : {
-          "headroomMB" : 3492.1999999999998,
+          "headroomMB" : 3467.9000000000001,
           "needMB" : 1742.0999999999999,
           "verdict" : "fits"
         },
@@ -1487,6 +1665,42 @@
             "name" : "Gemma 3 1B",
             "needMB" : 1742.0999999999999,
             "uiID" : "ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q4_K_M.gguf"
+          },
+          {
+            "active" : false,
+            "bytes" : 1674455040,
+            "fit" : "tight",
+            "id" : "LiquidAI\/LFM2.5-2.6B-GGUF\/LFM2.5-2.6B-Q4_K_M.gguf",
+            "name" : "LFM2.5 2.6B",
+            "needMB" : 2423.5999999999999,
+            "uiID" : "LiquidAI_LFM2.5-2.6B-GGUF_LFM2.5-2.6B-Q4_K_M.gguf"
+          },
+          {
+            "active" : false,
+            "bytes" : 2019377696,
+            "fit" : "tight",
+            "id" : "bartowski\/Llama-3.2-3B-Instruct-GGUF\/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+            "name" : "Llama 3.2 3B",
+            "needMB" : 2400.4000000000001,
+            "uiID" : "bartowski_Llama-3.2-3B-Instruct-GGUF_Llama-3.2-3B-Instruct-Q4_K_M.gguf"
+          },
+          {
+            "active" : false,
+            "bytes" : 1107409472,
+            "fit" : "tight",
+            "id" : "unsloth\/Qwen3-1.7B-GGUF\/Qwen3-1.7B-Q4_K_M.gguf",
+            "name" : "Qwen3 1.7B",
+            "needMB" : 2403.5999999999999,
+            "uiID" : "unsloth_Qwen3-1.7B-GGUF_Qwen3-1.7B-Q4_K_M.gguf"
+          },
+          {
+            "active" : false,
+            "bytes" : 1396198496,
+            "fit" : "fits",
+            "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_M.gguf",
+            "name" : "Qwen3.5 2B",
+            "needMB" : 1770.5,
+            "uiID" : "bartowski_Qwen_Qwen3.5-2B-GGUF_Qwen_Qwen3.5-2B-Q4_K_M.gguf"
           },
           {
             "active" : false,
@@ -1526,8 +1740,8 @@
           "typicalP" : 1
         },
         "storage" : {
-          "free" : 54748008175,
-          "models" : 3203061600,
+          "free" : 46949690590,
+          "models" : 9400502304,
           "partial" : 0
         },
         "template" : "auto",
@@ -1542,7 +1756,7 @@
         34.240000000000009,
         393.75999999999999
       ],
-      "foregroundCount" : 80,
+      "foregroundCount" : 90,
       "idleTimerDisabled" : true,
       "metricsVisible" : false,
       "orientation" : "portrait",
@@ -1582,21 +1796,21 @@
       ],
       "transcriptVisible" : false
     },
-    "uptime" : 269.26868498325348,
+    "uptime" : 289.1055920124054,
     "vision" : {
       "droppedByWarning" : false,
       "encoderBufferBytesConstant" : 16777216,
-      "footprintMB" : 1140.2,
+      "footprintMB" : 1185.7,
       "lastPrefill" : {
         "chunks" : 1,
         "imageTokens" : 0,
         "mode" : "seq_rm",
-        "ms" : 25.983291999999999,
-        "reused" : 192,
-        "tokens" : 213
+        "ms" : 2.796125,
+        "reused" : 507,
+        "tokens" : 528
       },
       "loaded" : false,
-      "marker" : "<__media_11647daa46248881__>",
+      "marker" : "<__media_a053e68241ec62c3__>",
       "nCtx" : 32768,
       "path" : null,
       "pendingImages" : 0
@@ -1622,5 +1836,5 @@
       "speed" : 1
     }
   },
-  "startMs" : 482820333.90091598
+  "startMs" : 632215359.40504098
 }

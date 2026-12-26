@@ -1,0 +1,40 @@
+{
+  "cmd" : "ctx_probe",
+  "endMs" : 631979219.96241605,
+  "id" : "c179832478824471",
+  "launch" : "20261226-153906-111b",
+  "ok" : true,
+  "result" : {
+    "arch" : "qwen35",
+    "decodeTokens" : 48,
+    "decodeTokensPerSecond" : 6.8609953160662966,
+    "footprintAfterGenMB" : 347.5,
+    "footprintAfterMB" : 873.39999999999998,
+    "footprintBeforeMB" : 790.70000000000005,
+    "footprintDeltaMB" : 82.700000000000003,
+    "genOverBeforeMB" : 0,
+    "maxChunkMs" : 755.73741700000005,
+    "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "prefillChunks" : 2,
+    "prefillMs" : 758.91533400000003,
+    "prefillTokensPerSecond" : 187.10914595909324,
+    "promptTokens" : 142,
+    "reply" : "Hello! 🌊🐾\n\nIt sounds like you've been repeating the classic pangram (\"The quick brown fox jumps over the lazy dog\") many times. That phrase is perfect for testing every letter of the alphabet in a single",
+    "report" : {
+      "cacheTypeK" : "q8_0",
+      "cacheTypeV" : "q8_0",
+      "flashAttn" : "enabled",
+      "measuredResidentMB" : 45.100000000000001,
+      "nBatch" : 512,
+      "nCtx" : 4096,
+      "nGpuLayers" : 99,
+      "nThreads" : 2,
+      "nThreadsBatch" : 2,
+      "nUBatch" : 128,
+      "retriedF16" : false,
+      "vocabSize" : 248320
+    },
+    "ttftMs" : 1017.4818750619888
+  },
+  "startMs" : 631968982.84212506
+}

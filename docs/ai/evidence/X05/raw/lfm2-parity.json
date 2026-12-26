@@ -1,126 +1,126 @@
 {
   "cmd" : "llm_parity",
-  "endMs" : 482881279.91020799,
-  "id" : "c179817569012601",
-  "launch" : "20261224-220931-dc8f",
+  "endMs" : 632274636.39024997,
+  "id" : "c17983250782688",
+  "launch" : "20261226-153906-111b",
   "ok" : true,
   "result" : {
-    "arch" : "llama",
+    "arch" : "lfm2",
     "diffs" : [
 
     ],
     "equal" : true,
     "fullPrefill" : {
-      "arch" : "llama",
+      "arch" : "lfm2",
       "checkpointMB" : 0,
-      "footprintMB" : 1994.3,
-      "recurrent" : false,
+      "footprintMB" : 1806.2,
+      "recurrent" : true,
       "reuse" : false,
-      "snapshots" : 0,
-      "supportsPrefixReuse" : true,
+      "snapshots" : 3,
+      "supportsPrefixReuse" : false,
       "turns" : [
         {
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 11.327707999999999,
+          "prefillMs" : 837.54079200000001,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
-          "reply" : "Hello Sam, I'm Sam, and I'm happy to be speaking with you today.",
+          "reply" : "[mood:friendly] Hello Sam, I'm here to help you with any questions you have!",
           "reused" : 0,
-          "thermal" : 2,
-          "thermalLabel" : "serious",
-          "total" : 239,
-          "ttftMs" : 555.84990978240967
+          "thermal" : 3,
+          "thermalLabel" : "critical",
+          "total" : 487,
+          "ttftMs" : 3810.9920024871826
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
           "mode" : "full",
-          "prefillMs" : 612.53966700000001,
+          "prefillMs" : 2519.2772920000002,
           "prompt" : "What is a good name for a pet goldfish?",
-          "reason" : "eog",
-          "reply" : "I think Finley would be a great name for a pet goldfish, it's a playful and fitting choice.",
+          "reason" : "max",
+          "reply" : "[mood:curious] A good name for a pet goldfish could be \"Finley\" or \"Bubbles\"—both",
           "reused" : 0,
-          "thermal" : 2,
-          "thermalLabel" : "serious",
-          "total" : 278,
-          "ttftMs" : 737.01393604278564
+          "thermal" : 3,
+          "thermalLabel" : "critical",
+          "total" : 529,
+          "ttftMs" : 2715.1150703430176
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
           "mode" : "full",
-          "prefillMs" : 2279.0516670000002,
+          "prefillMs" : 2194.9794160000001,
           "prompt" : "Tell me one fun fact about the moon.",
           "reason" : "max",
-          "reply" : "The moon is actually moving away from Earth at a rate of about 1.5 inches per year, which is why",
+          "reply" : "[mood:amazed] Did you know the moon is about 384,400 kilometers away from Earth, and it takes roughly",
           "reused" : 0,
-          "thermal" : 2,
-          "thermalLabel" : "serious",
-          "total" : 320,
-          "ttftMs" : 3549.0289926528931
+          "thermal" : 3,
+          "thermalLabel" : "critical",
+          "total" : 576,
+          "ttftMs" : 2543.9879894256592
         }
       ]
     },
     "modes" : [
       "full",
-      "seq_rm",
-      "seq_rm"
+      "checkpoint",
+      "checkpoint"
     ],
     "withReuse" : {
-      "arch" : "llama",
-      "checkpointMB" : 0,
-      "footprintMB" : 1994.3,
-      "recurrent" : false,
+      "arch" : "lfm2",
+      "checkpointMB" : 12.313304901123047,
+      "footprintMB" : 1825.4000000000001,
+      "recurrent" : true,
       "reuse" : true,
-      "snapshots" : 0,
-      "supportsPrefixReuse" : true,
+      "snapshots" : 3,
+      "supportsPrefixReuse" : false,
       "turns" : [
         {
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 6.0845409999999998,
+          "prefillMs" : 970.348208,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
-          "reply" : "Hello Sam, I'm Sam, and I'm happy to be speaking with you today.",
+          "reply" : "[mood:friendly] Hello Sam, I'm here to help you with any questions you have!",
           "reused" : 0,
-          "thermal" : 2,
-          "thermalLabel" : "serious",
-          "total" : 239,
-          "ttftMs" : 493.44396591186523
+          "thermal" : 3,
+          "thermalLabel" : "critical",
+          "total" : 487,
+          "ttftMs" : 1083.1090211868286
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
-          "mode" : "seq_rm",
-          "prefillMs" : 3.544584,
+          "mode" : "checkpoint",
+          "prefillMs" : 150.25874999999999,
           "prompt" : "What is a good name for a pet goldfish?",
-          "reason" : "eog",
-          "reply" : "I think Finley would be a great name for a pet goldfish, it's a playful and fitting choice.",
-          "reused" : 257,
-          "thermal" : 2,
-          "thermalLabel" : "serious",
-          "total" : 278,
-          "ttftMs" : 98.689079284667969
+          "reason" : "max",
+          "reply" : "[mood:curious] A good name for a pet goldfish could be \"Finley\" or \"Bubbles\"—both",
+          "reused" : 465,
+          "thermal" : 3,
+          "thermalLabel" : "critical",
+          "total" : 529,
+          "ttftMs" : 273.66602420806885
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
-          "mode" : "seq_rm",
-          "prefillMs" : 3.7048329999999998,
+          "mode" : "checkpoint",
+          "prefillMs" : 161.44729100000001,
           "prompt" : "Tell me one fun fact about the moon.",
           "reason" : "max",
-          "reply" : "The moon is actually moving away from Earth at a rate of about 1.5 inches per year, which is why",
-          "reused" : 301,
-          "thermal" : 2,
-          "thermalLabel" : "serious",
-          "total" : 320,
-          "ttftMs" : 115.20504951477051
+          "reply" : "[mood:amazed] Did you know the moon is about 384,400 kilometers away from Earth, and it takes roughly",
+          "reused" : 509,
+          "thermal" : 3,
+          "thermalLabel" : "critical",
+          "total" : 576,
+          "ttftMs" : 297.34599590301514
         }
       ]
     }
   },
-  "startMs" : 482870735.90899998
+  "startMs" : 632258538.19829094
 }
