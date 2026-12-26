@@ -1,0 +1,75 @@
+{
+  "cmd" : "timeline_turn",
+  "endMs" : 572641821.04108298,
+  "id" : "c17982654455201",
+  "launch" : "20261225-222823-99a1",
+  "ok" : true,
+  "result" : {
+    "backend" : "remote",
+    "firstTokenMs" : 10396.703416598029,
+    "history" : 16,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 1868,
+      "total" : 2029
+    },
+    "recall" : {
+      "block" : "",
+      "ceiling" : 0,
+      "cut" : 3.1549872653504707,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 0,
+      "gapRows" : [
+
+      ],
+      "passed" : 0,
+      "query" : "Which gate does the Madeira ferry leave from?",
+      "rows" : [
+
+      ],
+      "rowsSearched" : 0,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 37.22829173784703,
+      "seq" : 548,
+      "spread" : 0,
+      "termRows" : [
+
+      ],
+      "tokens" : 0,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 37.232958362437785,
+      "undefined" : "fewer than two rows",
+      "used" : 0
+    },
+    "reply" : "I can't find specific details about the Madeira ferry gate number in my memory.",
+    "toolCalls" : [
+      "search_memory",
+      "search_memory",
+      "search_memory"
+    ],
+    "toolResults" : [
+      {
+        "name" : "search_memory",
+        "text" : "nothing found"
+      },
+      {
+        "name" : "search_memory",
+        "text" : "nothing found"
+      },
+      {
+        "name" : "search_memory",
+        "text" : "nothing found"
+      }
+    ],
+    "totalMs" : 16493.438041652553
+  },
+  "startMs" : 572625327.14920795
+}

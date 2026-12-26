@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_state",
-  "endMs" : 567117673.10220802,
-  "id" : "c179825993722906",
-  "launch" : "20261225-212314-7f32",
+  "endMs" : 570626418.19916606,
+  "id" : "c179826344623690",
+  "launch" : "20261225-222823-99a1",
   "ok" : true,
   "result" : {
     "build" : {
@@ -11,9 +11,9 @@
       "readMs" : 0
     },
     "exchangesFinal" : true,
-    "footprintMB" : 663.60000000000002,
+    "footprintMB" : 371.30000000000001,
     "forced" : null,
-    "historyKept" : 1,
+    "historyKept" : 0,
     "historyMessages" : 0,
     "historyStart" : 0,
     "idle" : {
@@ -35,28 +35,19 @@
       "pending" : false,
       "running" : null,
       "runs" : {
-        "build-read" : 1123,
-        "embedding" : 26,
-        "notes" : 13,
-        "prewarm" : 1138
+        "build-read" : 1469,
+        "embedding" : 11,
+        "notes" : 5,
+        "prewarm" : 1474,
+        "rollup" : 17
       },
       "stops" : {
-        "configuration" : 4,
-        "inactive" : 1,
-        "speech" : 1,
+        "configuration" : 1,
         "turn" : 2
       },
       "stopStates" : {
-        "configuration" : {
-          "job" : "notes"
-        },
-        "speech" : {
-          "done" : 2305,
-          "job" : "build-read",
-          "total" : 3125
-        },
         "turn" : {
-          "job" : "notes"
+          "job" : "rollup"
         }
       }
     },
@@ -64,508 +55,100 @@
     "jobs" : {
       "build-read" : {
         "restarts" : 0,
-        "swaps" : 3,
-        "tokensRead" : 4832
+        "swaps" : 0,
+        "tokensRead" : 0
       },
       "notes" : {
-        "accepted" : 41,
+        "accepted" : 7,
         "c" : {
-          "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : 139,
-          "remote:local" : 147
+          "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : null,
+          "remote:local" : 46
         },
-        "facts" : 60,
+        "facts" : 6,
         "failures" : 0,
         "jobs" : [
           {
             "accepted" : true,
             "cut" : false,
             "exchanges" : 1,
-            "facts" : 2,
-            "first" : 1659,
-            "last" : 1660,
-            "noteTokens" : 42,
-            "route" : "local",
-            "seconds" : 9.7791925832862034,
-            "sourceTokens" : 139
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
             "facts" : 1,
-            "first" : 1661,
-            "last" : 1662,
-            "noteTokens" : 59,
-            "route" : "local",
-            "seconds" : 8.5219271250534803,
-            "sourceTokens" : 139
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 2,
-            "first" : 1712,
-            "last" : 1713,
-            "noteTokens" : 16,
-            "route" : "remote",
-            "seconds" : 0.60433150001335889,
-            "sourceTokens" : 40
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1714,
-            "last" : 1715,
-            "noteTokens" : 23,
-            "route" : "remote",
-            "seconds" : 0.83917920826934278,
-            "sourceTokens" : 43
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1716,
-            "last" : 1717,
+            "first" : 1,
+            "last" : 2,
             "noteTokens" : 12,
             "route" : "remote",
-            "seconds" : 0.549289874965325,
+            "seconds" : 0.61490033322479576,
+            "sourceTokens" : 28
+          },
+          {
+            "accepted" : true,
+            "cut" : false,
+            "exchanges" : 1,
+            "facts" : 1,
+            "first" : 75,
+            "last" : 76,
+            "noteTokens" : 18,
+            "route" : "remote",
+            "seconds" : 0.605243333382532,
+            "sourceTokens" : 32
+          },
+          {
+            "accepted" : true,
+            "cut" : false,
+            "exchanges" : 1,
+            "facts" : 1,
+            "first" : 77,
+            "last" : 78,
+            "noteTokens" : 16,
+            "route" : "remote",
+            "seconds" : 0.52730837499257177,
+            "sourceTokens" : 35
+          },
+          {
+            "accepted" : true,
+            "cut" : false,
+            "exchanges" : 1,
+            "facts" : 1,
+            "first" : 79,
+            "last" : 80,
+            "noteTokens" : 19,
+            "route" : "remote",
+            "seconds" : 0.80607741663698107,
             "sourceTokens" : 33
           },
           {
             "accepted" : true,
-            "cut" : false,
+            "cut" : true,
             "exchanges" : 1,
-            "facts" : 5,
-            "first" : 1719,
-            "last" : 1720,
-            "noteTokens" : 52,
+            "facts" : 1,
+            "first" : 82,
+            "last" : 83,
+            "noteTokens" : 13,
             "route" : "remote",
-            "seconds" : 1.51464562502224,
-            "sourceTokens" : 139
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 4,
-            "first" : 1721,
-            "last" : 1722,
-            "noteTokens" : 42,
-            "route" : "remote",
-            "seconds" : 1.1707076666643843,
-            "sourceTokens" : 139
+            "seconds" : 0.52999795833602548,
+            "sourceTokens" : 23
           },
           {
             "accepted" : true,
             "cut" : false,
             "exchanges" : 1,
             "facts" : 1,
-            "first" : 1723,
-            "last" : 1724,
-            "noteTokens" : 42,
+            "first" : 84,
+            "last" : 85,
+            "noteTokens" : 14,
             "route" : "remote",
-            "seconds" : 1.1665946666616946,
-            "sourceTokens" : 139
+            "seconds" : 0.48520416673272848,
+            "sourceTokens" : 46
           },
           {
             "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1725,
-            "last" : 1726,
-            "noteTokens" : 42,
-            "route" : "remote",
-            "seconds" : 1.2423445417080075,
-            "sourceTokens" : 139
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 2,
-            "first" : 1727,
-            "last" : 1728,
-            "noteTokens" : 65,
-            "route" : "remote",
-            "seconds" : 1.2297114583197981,
-            "sourceTokens" : 139
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 2,
-            "first" : 1729,
-            "last" : 1730,
-            "noteTokens" : 42,
-            "route" : "remote",
-            "seconds" : 1.3291225000284612,
-            "sourceTokens" : 139
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1731,
-            "last" : 1732,
-            "noteTokens" : 59,
-            "route" : "remote",
-            "seconds" : 1.1667912915581837,
-            "sourceTokens" : 139
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1733,
-            "last" : 1734,
-            "noteTokens" : 42,
-            "route" : "remote",
-            "seconds" : 1.1700573334237561,
-            "sourceTokens" : 139
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1735,
-            "last" : 1736,
-            "noteTokens" : 42,
-            "route" : "remote",
-            "seconds" : 1.2861952083185315,
-            "sourceTokens" : 139
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1737,
-            "last" : 1738,
-            "noteTokens" : 52,
-            "route" : "remote",
-            "seconds" : 1.4718013333622366,
-            "sourceTokens" : 139
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 5,
-            "first" : 1739,
-            "last" : 1740,
-            "noteTokens" : 59,
-            "route" : "remote",
-            "seconds" : 1.5268383750226349,
-            "sourceTokens" : 147
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1741,
-            "last" : 1742,
-            "noteTokens" : 59,
-            "route" : "remote",
-            "seconds" : 1.5373820416862145,
-            "sourceTokens" : 147
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 5,
-            "first" : 1743,
-            "last" : 1744,
-            "noteTokens" : 59,
-            "route" : "remote",
-            "seconds" : 1.5105894583975896,
-            "sourceTokens" : 147
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1745,
-            "last" : 1746,
-            "noteTokens" : 59,
-            "route" : "remote",
-            "seconds" : 1.5175020416500047,
-            "sourceTokens" : 147
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1747,
-            "last" : 1748,
-            "noteTokens" : 59,
-            "route" : "remote",
-            "seconds" : 1.5236396667314693,
-            "sourceTokens" : 147
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1749,
-            "last" : 1750,
-            "noteTokens" : 59,
-            "route" : "remote",
-            "seconds" : 1.5154605415882543,
-            "sourceTokens" : 147
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1751,
-            "last" : 1752,
-            "noteTokens" : 59,
-            "route" : "remote",
-            "seconds" : 1.5223655833397061,
-            "sourceTokens" : 147
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1753,
-            "last" : 1754,
-            "noteTokens" : 59,
-            "route" : "remote",
-            "seconds" : 1.513702291646041,
-            "sourceTokens" : 147
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1755,
-            "last" : 1756,
-            "noteTokens" : 59,
-            "route" : "remote",
-            "seconds" : 1.5365464166970924,
-            "sourceTokens" : 147
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1757,
-            "last" : 1758,
-            "noteTokens" : 59,
-            "route" : "remote",
-            "seconds" : 1.5057356667239219,
-            "sourceTokens" : 147
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1759,
-            "last" : 1760,
-            "noteTokens" : 55,
-            "route" : "remote",
-            "seconds" : 1.5080002916511148,
-            "sourceTokens" : 147
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1761,
-            "last" : 1762,
-            "noteTokens" : 61,
-            "route" : "remote",
-            "seconds" : 1.5389416249236092,
-            "sourceTokens" : 147
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1763,
-            "last" : 1764,
-            "noteTokens" : 59,
-            "route" : "remote",
-            "seconds" : 1.5040699165547267,
-            "sourceTokens" : 147
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1765,
-            "last" : 1766,
-            "noteTokens" : 59,
-            "route" : "remote",
-            "seconds" : 1.5515824584290385,
-            "sourceTokens" : 147
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1767,
-            "last" : 1768,
-            "noteTokens" : 59,
-            "route" : "remote",
-            "seconds" : 1.5185195417143404,
-            "sourceTokens" : 147
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1769,
-            "last" : 1770,
-            "noteTokens" : 59,
-            "route" : "remote",
-            "seconds" : 1.5203956667101011,
-            "sourceTokens" : 147
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1771,
-            "last" : 1772,
-            "noteTokens" : 59,
-            "route" : "remote",
-            "seconds" : 1.5330545415636152,
-            "sourceTokens" : 147
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1773,
-            "last" : 1774,
-            "noteTokens" : 59,
-            "route" : "remote",
-            "seconds" : 1.6146461250027642,
-            "sourceTokens" : 147
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1775,
-            "last" : 1776,
-            "noteTokens" : 55,
-            "route" : "remote",
-            "seconds" : 1.4654281666735187,
-            "sourceTokens" : 147
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
+            "cut" : true,
             "exchanges" : 1,
             "facts" : 0,
-            "first" : 1777,
-            "last" : 1778,
-            "noteTokens" : 16,
-            "route" : "remote",
-            "seconds" : 0.65252274996601045,
-            "sourceTokens" : 25
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 2,
-            "first" : 1779,
-            "last" : 1780,
-            "noteTokens" : 12,
-            "route" : "remote",
-            "seconds" : 0.71317354158964008,
-            "sourceTokens" : 38
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1781,
-            "last" : 1782,
-            "noteTokens" : 12,
-            "route" : "remote",
-            "seconds" : 0.47927133331540972,
-            "sourceTokens" : 41
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1783,
-            "last" : 1784,
-            "noteTokens" : 12,
-            "route" : "remote",
-            "seconds" : 0.66783408331684768,
-            "sourceTokens" : 40
-          },
-          {
-            "accepted" : true,
-            "cut" : false,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1785,
-            "last" : 1786,
-            "noteTokens" : 12,
-            "route" : "remote",
-            "seconds" : 0.50849154172465205,
-            "sourceTokens" : 33
-          },
-          {
-            "accepted" : true,
-            "cut" : true,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1787,
-            "last" : 1788,
+            "first" : 86,
+            "last" : 87,
             "noteTokens" : 15,
             "route" : "remote",
-            "seconds" : 0.57096595840994269,
-            "sourceTokens" : 27
-          },
-          {
-            "accepted" : true,
-            "cut" : true,
-            "exchanges" : 1,
-            "facts" : 1,
-            "first" : 1789,
-            "last" : 1790,
-            "noteTokens" : 15,
-            "route" : "local",
-            "seconds" : 2.8381226250203326,
+            "seconds" : 0.55499133339617401,
             "sourceTokens" : 22
           }
         ],
@@ -573,12 +156,15 @@
         "rejections" : {
 
         },
-        "rulesUsed" : 0
+        "rulesUsed" : 0,
+        "unavailable" : {
+
+        }
       },
       "prewarm" : {
         "doneKey" : null,
-        "reads" : 9,
-        "tokensRead" : 376
+        "reads" : 0,
+        "tokensRead" : 0
       }
     },
     "lanes" : {
@@ -591,25 +177,9 @@
       "sideSequence" : true,
       "trimsInPlace" : false
     },
-    "lastBuild" : {
-      "buildTokens" : 3078,
-      "cellsRead" : 3166,
-      "footprintMB" : 785.60000000000002,
-      "forced" : false,
-      "k" : 4,
-      "leaving" : 7,
-      "readMs" : 14754.948625000001
-    },
-    "lastPrefix" : {
-      "maxChunkMs" : 554.42641600000002,
-      "mode" : "full",
-      "ms" : 11421.46175,
-      "reused" : 0,
-      "total" : 3408
-    },
     "mechanism" : 2,
     "mechanismLabel" : "second sequence in shared cells",
-    "memoryWarnings" : 1,
+    "memoryWarnings" : 0,
     "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
     "nCtx" : 4096,
     "readCells" : 0,
@@ -618,5 +188,5 @@
     "swaps" : 0,
     "swapWay" : 1
   },
-  "startMs" : 567117671.129583
+  "startMs" : 570626416.84804106
 }
