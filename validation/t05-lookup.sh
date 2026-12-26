@@ -93,6 +93,8 @@ DAYFACT="3961"; PERFACT="5528"
 Q_DAY="Which gate does the Madeira ferry leave from?"; Q_PER="What is my bicycle frame number?"
 Q_DAY2="Which gate did I say the Madeira ferry leaves from? Look it up in your memory."; Q_PER2="What bicycle frame number did I give you? Look it up in your memory."
 
+# The prompt changes at a step (4.4): the step is taken, its notes are waited for inside the app, and the next prompt carries the block at its highest levels.
+c cn compact_now '{"wait":300}' 340
 # 2. (i) The summaries shown, recall on: the fact is once in the memory block, in no recall block and no raw turn.
 turn d1 "$Q_DAY"; c msd1 memory_state "{\"find\":\"$DAYFACT\"}"
 ck "$EV/$KEY-d1.json" '"'"$DAYFACT"'" in r["reply"]' "(i, day summary) recall on: the reply uses the gate"
@@ -100,22 +102,25 @@ ck "$EV/$KEY-msd1.json" 'r["find"]["memoryBlock"]>=1 and r["find"]["recallBlocks
 turn p1 "$Q_PER"; c msp1 memory_state "{\"find\":\"$PERFACT\"}"
 ck "$EV/$KEY-p1.json" '"'"$PERFACT"'" in r["reply"]' "(i, period summary) recall on: the reply uses the frame number"
 ck "$EV/$KEY-msp1.json" 'r["find"]["memoryBlock"]>=1 and r["find"]["recallBlocks"]==0 and r["find"]["rawTurns"]==0 and any(e["level"]==3 and "'"$PERFACT"'" in e["text"] for e in r["local"]["entries"]) and not any(e["level"]<3 and "'"$PERFACT"'" in e["text"] for e in r["local"]["entries"])' "(i, period summary) the frame number is in the prompt once, in the block's period summary (no day summary or note under it shown), no recall block and no raw turn"
-c msc memory_state
+c msc memory_state '{"preview":true}'
 
 # 3. The window made too small so that the block cuts the summary, for one fact then the other: the second and third load.
 cut_n() {   # $1 = the fact: n for a block that has cut every entry up to and including the one that holds it
   python3 -I - "$EV/$KEY-msc.json" "$1" <<'PY'
 import json,sys
 r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
-b=r["budget"]; es=sorted(r["local"]["entries"],key=lambda e:(e["first"],e["level"]))
-idx=max(i for i,e in enumerate(es) if sys.argv[2] in e["text"])
+b=r["budget"]; blk=r["preview"]; es=sorted(blk["entries"],key=lambda e:(e["first"],e["level"]))
+held=[i for i,e in enumerate(es) if sys.argv[2] in e["text"]]
+if not held: sys.exit(0)
+idx=max(held)
 cut=sum(e["tokens"] for e in es[:idx+1])
-print(((b["sys"]+b["rul"]+b["tools"]+b["T"]+(r["mem"]-cut)+r["newestExchange"]+b["R"])//256)*256)
+print(((b["sys"]+b["rul"]+b["tools"]+b["T"]+(blk["tokens"]-cut)+r["newestExchange"]+b["R"])//256)*256)
 PY
 }
 ask_cut() {   # $1 label, $2 fact, $3 recall-off question, $4 recall-on question
   local label="$1" fact="$2" q2="$3" q3="$4" t
   t="$(cut_n "$fact")"
+  [ -n "$t" ] || { echo "FAIL ($label) no entry of the measured block holds $fact, so there is nothing to cut"; fail=1; return; }
   echo "   n for the block that has cut the summary of $label: $t (from memory_state)"
   $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":{\"nCtx\":$t}}" >/dev/null
   c sel-$label select_model "{\"id\":\"$FILE\",\"force\":true}" 300
@@ -137,6 +142,6 @@ ask_cut period "$PERFACT" "$Q_PER2" "$Q_PER"
 # Back to the automatic size for the second measurement of the block, then the day summary (every entry cut).
 $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":null}" >/dev/null
 c sel-auto select_model "{\"id\":\"$FILE\",\"force\":true}" 300
-c msc memory_state
+c msc memory_state '{"preview":true}'
 ask_cut day "$DAYFACT" "$Q_DAY2" "$Q_DAY"
 exit $fail
