@@ -251,7 +251,7 @@ final class HistoryBudgetTests: XCTestCase {
     // MARK: No hard-coded limit remains
 
     func testTheRemovedNamesAreGoneFromTheSources() throws {
-        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Volocal")
+        let root = Bundle(for: Self.self).bundleURL   // the app sources are bundled flat (project.yml)
         let names = ["maxHistoryEntries", "trimEntries", "trimHistory", "slackTurns", "fitSlackTokens", "HistoryWindow.Config", "historyWindow", "maxTurns", "restoreWindow(limit"]
         var found: [String] = []
         let files = try XCTUnwrap(FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil))
@@ -262,7 +262,7 @@ final class HistoryBudgetTests: XCTestCase {
         XCTAssertEqual(found, [])
         // The numbers at their former sites: the fixed 600-token and 6-turn caps, the 80-entry cap and restore limit, the fitter's tool
         // allowance of 160 and its slack of 8.
-        func source(_ path: String) throws -> String { try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8) }
+        func source(_ path: String) throws -> String { try String(contentsOf: root.appendingPathComponent((path as NSString).lastPathComponent), encoding: .utf8) }
         let former: [(String, [String])] = [
             ("LLM/LLMBackend.swift", ["= 600", "= 6", "= 2\n"]),
             ("Pipeline/VoicePipeline.swift", ["= 80", "limit: 80"]),

@@ -7,8 +7,7 @@ final class MemoryCallThresholdTests: XCTestCase {
     private struct Table: Decodable { let table: [String: [Row]] }
 
     private func rows() throws -> [Row] {
-        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("docs/ai/evidence/T04/call-calibration.json")
+        let file = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "call-calibration", withExtension: "json"), "call-calibration.json is missing from the test bundle")
         return try XCTUnwrap(JSONDecoder().decode(Table.self, from: Data(contentsOf: file)).table["memory"])
     }
 

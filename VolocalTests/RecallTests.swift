@@ -783,7 +783,7 @@ final class RecallTests: XCTestCase {
     // MARK: Privacy
 
     func testThePolicySaysRecalledLinesGoToAConfiguredRemoteServer() throws {
-        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("docs/privacy-policy.html")
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "privacy-policy", withExtension: "html"), "privacy-policy.html is missing from the test bundle")
         let html = try String(contentsOf: url, encoding: .utf8)
         XCTAssertTrue(html.contains("any earlier parts of the conversation that Volocal recalls for the current question"))
         XCTAssertTrue(html.contains("are sent to that server so it can answer"))

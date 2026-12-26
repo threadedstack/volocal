@@ -603,7 +603,7 @@ final class MemoryToolTests: XCTestCase {
 
     /// The section of the prompt that offers the memory tool, pinned: the file is what `validation/c03-budget.sh` compares the phone's rendered section with.
     func testTheMemoryToolSectionIsPinned() throws {
-        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Resources/memory-tool-section.txt")
+        let file = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "memory-tool-section", withExtension: "txt"), "memory-tool-section.txt is missing from the test bundle")
         let golden = try String(contentsOf: file, encoding: .utf8)
         let p = VoicePipeline()
         XCTAssertEqual(Qwen35ToolFormat().systemBlock([p.memoryTool.spec]), golden)
@@ -612,7 +612,7 @@ final class MemoryToolTests: XCTestCase {
     /// With the memory tool always on offer the mood instruction carries the existing tool lead (V04d's wording, no new text). The file is what
     /// `validation/c03-budget.sh` puts back to the instruction's own wording before comparing with main's prompt.
     func testTheMoodInstructionCarriesTheExistingToolLeadWhenTheMemoryToolIsOnOffer() throws {
-        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Resources/memory-tool-lead.txt")
+        let file = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "memory-tool-lead", withExtension: "txt"), "memory-tool-lead.txt is missing from the test bundle")
         let lead = try String(contentsOf: file, encoding: .utf8)
         let instruction = MoodPrompt.instruction()
         XCTAssertTrue(instruction.contains("Begin every reply with"))
