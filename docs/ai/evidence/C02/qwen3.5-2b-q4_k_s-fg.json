@@ -1,18 +1,18 @@
 {
   "cmd" : "lifecycle_probe",
-  "endMs" : 602534226.86816597,
-  "id" : "c17982953528114",
-  "launch" : "20261226-065823-6f13",
+  "endMs" : 605166990.49749994,
+  "id" : "c179829798513398",
+  "launch" : "20261226-080909-b187",
   "ok" : true,
   "result" : {
     "backgroundUnloads" : 1,
-    "footprintMB" : 631.10000000000002,
+    "footprintMB" : 602.10000000000002,
     "isInactive" : false,
     "lastParkFreedMB" : 1255.7,
-    "lastReloadMs" : 1789.152979850769,
+    "lastReloadMs" : 1442.4459934234619,
     "lastWarningDetail" : {
-      "availableMB" : 3311.9000000000001,
-      "checkpointMB" : 89.299999999999997,
+      "availableMB" : 3377.1999999999998,
+      "checkpointMB" : 83.799999999999997,
       "checkpoints" : [
         {
           "kind" : "system",
@@ -21,30 +21,32 @@
         },
         {
           "kind" : "rolling",
-          "mb" : 62.5,
-          "tokens" : 3685
+          "mb" : 57,
+          "tokens" : 3213
         }
       ],
-      "excessMB" : 0,
-      "footprintMB" : 784.10000000000002,
+      "excessMB" : 4.9000000000000004,
+      "footprintMB" : 718.79999999999995,
       "limitMB" : 4096,
       "pendingReturnMB" : 0,
-      "plannedAvailableMB" : 3331.5,
+      "plannedAvailableMB" : 3408.8000000000002,
       "plannedFootprintMB" : 1102.3,
       "projectorMB" : 0,
       "projectorRebuildSeconds" : 0,
-      "readTokensPerSecond" : 192,
+      "readTokensPerSecond" : 202,
       "rebuildSeconds" : 0,
-      "settledExtraMB" : -427.12329864501953,
+      "settledExtraMB" : -498.86855697631836,
       "settledExtraRecorded" : true,
       "shed" : [
-        "build"
+        "build",
+        "system"
       ],
-      "shedMB" : 0
+      "shedMB" : 26.800000000000001
     },
-    "lastWarningDroppedMB" : 0,
+    "lastWarningDroppedMB" : 26.800000000000001,
     "lastWarningShed" : [
-      "build"
+      "build",
+      "system"
     ],
     "memoryWarnings" : 1,
     "modelLoaded" : true,
@@ -53,5 +55,5 @@
     "reloadBudgetMs" : 3000,
     "reloadCount" : 1
   },
-  "startMs" : 602532396.88287497
+  "startMs" : 605165514.99929094
 }
