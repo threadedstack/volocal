@@ -50,7 +50,8 @@ final class EmbedderModel: ObservableObject {
     /// Loaded right now (mirrors `MemoryEmbedder`).
     @Published private(set) var isLoaded = false
     /// Growth of the app's memory measured at the last load (0 = never loaded in this install).
-    private(set) var measuredResidentBytes: UInt64 = UInt64(max(0, UserDefaults.standard.integer(forKey: "embedder.residentBytes")))
+    private(set) var measuredResidentBytes: UInt64
+    private let defaults: UserDefaults
     /// A memory warning freed the model: it is loaded again only when there is work for it.
     private(set) var freedByMemoryWarning = false
     /// Why the model was last freed (state JSON).
@@ -73,7 +74,10 @@ final class EmbedderModel: ObservableObject {
 
     init(files: ModelFileStore = .shared, embedder: MemoryEmbedder = .shared, observe: Bool = true,
          downloader: @escaping @MainActor () -> ModelDownloader = { .shared },
-         gate: @escaping () throws -> Void = { try NetworkGate.allow(.download) }, state fixed: State? = nil) {
+         gate: @escaping () throws -> Void = { try NetworkGate.allow(.download) }, state fixed: State? = nil,
+         defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        measuredResidentBytes = UInt64(max(0, defaults.integer(forKey: "embedder.residentBytes")))
         self.files = files
         self.embedder = embedder
         self.downloader = downloader
@@ -164,7 +168,7 @@ final class EmbedderModel: ObservableObject {
             try await embedder.load(path: path)
             embedder.wanted.set(false)
             let bytes = await embedder.residentBytes
-            if bytes > 0 { measuredResidentBytes = bytes; UserDefaults.standard.set(Int(bytes), forKey: "embedder.residentBytes") }
+            if bytes > 0 { measuredResidentBytes = bytes; defaults.set(Int(bytes), forKey: "embedder.residentBytes") }
             isLoaded = true
             freedByMemoryWarning = false
             return true

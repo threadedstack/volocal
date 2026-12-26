@@ -187,7 +187,9 @@ final class UIRegistryCompletenessTests: XCTestCase {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first,
                                   "no window scene in the test host")
         let w = UIWindow(windowScene: scene)
-        w.frame = scene.coordinateSpace.bounds
+        // Lists instantiate only the rows inside the window, so the window is tall enough for every row of any screen: which controls
+        // register must not depend on the device's screen height, its orientation or how long a list above them is.
+        w.frame = CGRect(x: 0, y: 0, width: min(scene.coordinateSpace.bounds.width, scene.coordinateSpace.bounds.height), height: 4000)
         w.windowLevel = .alert
         return w
     }

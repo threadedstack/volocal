@@ -329,7 +329,12 @@ final class TimelineSearchTests: XCTestCase {
         let scan = try await s.vectorCandidates(model: "m", query: q, from: nil, to: nil, excluding: [])
         XCTAssertEqual(scan.scanned, n)
         XCTAssertEqual(scan.ranked.count, n, "every scored vector is ranked")
-        XCTAssertEqual(scan.ranked.map(\.seq), reference.map(\.seq))
+        // The scan sums each dot product with vDSP and the reference sums in order, so two scores a few float ulps apart can
+        // trade places (on the iPhone seqs 708 and 1450 did): the order must agree with the reference up to that rounding.
+        let referenceCos = Dictionary(uniqueKeysWithValues: reference.map { ($0.seq, $0.cos) })
+        XCTAssertEqual(Set(scan.ranked.map(\.seq)), Set(referenceCos.keys))
+        for (i, (a, b)) in zip(scan.ranked, reference).enumerated() { XCTAssertEqual(try XCTUnwrap(referenceCos[a.seq]), b.cos, accuracy: 1e-5, "rank \(i + 1)") }
+        XCTAssertEqual(zip(scan.ranked, scan.ranked.dropFirst()).filter { $0.score < $1.score }.count, 0, "most similar first")
         for (a, b) in zip(scan.ranked, reference) { XCTAssertEqual(Float(a.score), b.cos, accuracy: 1e-4) }
         let wrongSize = try await s.vectorCandidates(model: "m", query: Array(q.prefix(8)), from: nil, to: nil, excluding: [])
         XCTAssertTrue(wrongSize.ranked.isEmpty, "a query of another size matches nothing")
@@ -440,7 +445,9 @@ final class TimelineSearchTests: XCTestCase {
     }
 
     func testTheSearchModelGivesWayWhenItDoesNotFitBesideTheChatModel() {
-        let model = EmbedderModel(files: ModelFileStore(root: tempDir()), observe: false, state: .ready)
+        // Its own defaults: a size measured by an earlier load on this device (kept in the app's defaults) must not decide the verdict.
+        let model = EmbedderModel(files: ModelFileStore(root: tempDir()), observe: false, state: .ready,
+                                  defaults: UserDefaults(suiteName: "embedder-fit-\(UUID().uuidString)")!)
         let ceiling: UInt64 = 3_000 * 1_048_576
         XCTAssertTrue(model.fits(beside: 2_000 * 1_048_576, ceilingBytes: ceiling))
         XCTAssertFalse(model.fits(beside: UInt64(Double(ceiling) * 0.85) - 1_048_576, ceilingBytes: ceiling), "past the tight line with the search model added")
