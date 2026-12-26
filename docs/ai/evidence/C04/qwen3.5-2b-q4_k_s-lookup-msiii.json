@@ -1,17 +1,17 @@
 {
   "cmd" : "memory_state",
-  "endMs" : 575430279.61329103,
-  "id" : "c179826824910948",
-  "launch" : "20261225-234751-dfe6",
+  "endMs" : 576552739.88845801,
+  "id" : "c179826937225754",
+  "launch" : "20261226-000637-ffe2",
   "ok" : true,
   "result" : {
     "autoCompact" : true,
     "budget" : {
       "fits" : true,
-      "free" : 83,
+      "free" : 104,
       "h" : 49,
-      "H" : 132,
-      "line" : "n 1024, sys 210, rules 0, tools 423, mem 0, rec 0, R 160, T 99: H 132, h 49, free 83",
+      "H" : 153,
+      "line" : "n 1024, sys 210, rules 0, tools 423, mem 0, rec 0, R 160, T 78: H 153, h 49, free 104",
       "mem" : 0,
       "n" : 1024,
       "R" : 160,
@@ -20,11 +20,11 @@
       "rulesTotal" : 0,
       "rulesUsed" : 0,
       "sys" : 210,
-      "T" : 99,
+      "T" : 78,
       "tools" : 423,
       "u" : 7
     },
-    "coveredThrough" : 900,
+    "coveredThrough" : 5,
     "facts" : 2,
     "factTexts" : [
       "I have a locker number of 4417",
@@ -36,7 +36,7 @@
       "rawTurns" : 1,
       "recallBlocks" : 0
     },
-    "firstMessageSeq" : 928,
+    "firstMessageSeq" : 33,
     "historyStart" : 26,
     "local" : {
       "cutEntries" : 2,
@@ -47,7 +47,7 @@
       "facts" : [
 
       ],
-      "firstVerbatimSeq" : 928,
+      "firstVerbatimSeq" : 33,
       "shown" : false,
       "text" : "",
       "tokens" : 0
@@ -63,7 +63,8 @@
       },
       "exits" : {
         "noPlan" : 1,
-        "writerStopped" : 1646
+        "writerStopped" : 1644,
+        "writerStopped: idleStop" : 2
       },
       "facts" : 1,
       "failures" : 0,
@@ -73,11 +74,11 @@
           "cut" : false,
           "exchanges" : 1,
           "facts" : 1,
-          "first" : 896,
-          "last" : 898,
+          "first" : 1,
+          "last" : 3,
           "noteTokens" : 33,
           "route" : "local",
-          "seconds" : 4.03317070833873,
+          "seconds" : 4.0748595832847059,
           "sourceTokens" : 45
         },
         {
@@ -85,11 +86,11 @@
           "cut" : true,
           "exchanges" : 1,
           "facts" : 0,
-          "first" : 899,
-          "last" : 900,
+          "first" : 4,
+          "last" : 5,
           "noteTokens" : 14,
           "route" : "local",
-          "seconds" : 2.2471161666326225,
+          "seconds" : 2.2458319166908041,
           "sourceTokens" : 15
         }
       ],
@@ -105,30 +106,30 @@
     "notes" : 2,
     "noteTexts" : [
       {
-        "first" : 896,
-        "last" : 898,
+        "first" : 1,
+        "last" : 3,
         "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
         "text" : "The user, who has a locker number of 4417, said their locker number is 4417 and asked the assistant to remember it."
       },
       {
-        "first" : 899,
-        "last" : 900,
+        "first" : 4,
+        "last" : 5,
         "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
         "text" : "The user, A line, said a line for the long fact."
       }
     ],
     "noteTokens" : [
       {
-        "first" : 896,
-        "id" : "9A726E15-6769-49F5-8865-1FE3750650D7",
-        "last" : 898,
+        "first" : 1,
+        "id" : "977639BA-9F4B-4211-9EC5-F14DE4BF0DD7",
+        "last" : 3,
         "level" : 1,
         "tokens" : 33
       },
       {
-        "first" : 899,
-        "id" : "1B7636E4-9D5B-4C14-8BBA-05EC38B8B522",
-        "last" : 900,
+        "first" : 4,
+        "id" : "3E666092-39CF-46D6-9D04-56B5B6945610",
+        "last" : 5,
         "level" : 1,
         "tokens" : 14
       }
@@ -137,7 +138,7 @@
       "shown" : false
     },
     "summaries" : 0,
-    "version" : 5
+    "version" : 3
   },
-  "startMs" : 575430263.08091605
+  "startMs" : 576552719.42433298
 }
