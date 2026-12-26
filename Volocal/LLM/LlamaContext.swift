@@ -366,6 +366,7 @@ actor LlamaContext {
         backendLock.lock()
         defer { backendLock.unlock() }
         if backendRefCount == 0 {
+            LlamaLog.install()
             llama_backend_init()
         }
         backendRefCount += 1

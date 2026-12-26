@@ -56,6 +56,7 @@
 		2617711BCC64347238A10948 /* RollupPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A44A9DFDD3361D70AC4B8EA /* RollupPlanner.swift */; };
 		2641CA1C31825ED3240FFBBF /* MetricsOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD55CD53C6E932FD238993AA /* MetricsOverlay.swift */; };
 		289F8C30ED24C336EDE238ED /* PromptFitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBF9BD5F45C22152DD7E6D0 /* PromptFitter.swift */; };
+		296C24359EDFF05436D42F7E /* LlamaLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = C77C090AF809A46E0D3A8102 /* LlamaLog.swift */; };
 		2ABCFFA2093A3007F681C4B7 /* red-circle.png in Resources */ = {isa = PBXBuildFile; fileRef = 02C823B0F37DD7B7A4E2F548 /* red-circle.png */; };
 		2AC33045AFEF65A7BF155EC7 /* HarnessCommandsGGUF.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD70D1BAECDB261DDC716D9E /* HarnessCommandsGGUF.swift */; };
 		2AFEFC172B0C5D013B589AEC /* ToolGrammar.swift in Sources */ = {isa = PBXBuildFile; fileRef = D92C434CFABFE10F308A4693 /* ToolGrammar.swift */; };
@@ -180,6 +181,7 @@
 		79E135A237C0137A6F171D17 /* ContextBudget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F08AAD18FB01BF3AACE3A911 /* ContextBudget.swift */; };
 		7A8154BE48769A0FFB12CEB7 /* OpenAIToolFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDA0C8E7EF430A28DF8478CA /* OpenAIToolFormat.swift */; };
 		7A872B0DA0C20C74D04F6AA5 /* CompactionStepTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA9B6097FCFFE38CC84E3C97 /* CompactionStepTests.swift */; };
+		7D7DE9D6E8B0D5B7F65D4988 /* LlamaLogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5C16B45EB67C7C86F41B21B /* LlamaLogTests.swift */; };
 		7D7F5B8E2460338572F29C4B /* SamplingParamsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8850B4CB649643C8DD4716D5 /* SamplingParamsTests.swift */; };
 		7DEACE396226FB155E50E1A8 /* UIAutomationProbeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 728AE4A8C18CFD599F586742 /* UIAutomationProbeTests.swift */; };
 		7EB53C288ED42D33E1218C44 /* LookTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22042434006784B5CE488EBF /* LookTool.swift */; };
@@ -641,6 +643,7 @@
 		C4F05D955D59A6C7B0384696 /* LocalLlamaProvider+Memory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LocalLlamaProvider+Memory.swift"; sourceTree = "<group>"; };
 		C623C0A67514B47504437D43 /* SettingsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTab.swift; sourceTree = "<group>"; };
 		C693C87CF4EC258D788DC086 /* ContextBudgetModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContextBudgetModelTests.swift; sourceTree = "<group>"; };
+		C77C090AF809A46E0D3A8102 /* LlamaLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LlamaLog.swift; sourceTree = "<group>"; };
 		C792F48B773B8AB7FB665186 /* SystemMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemMetrics.swift; sourceTree = "<group>"; };
 		C7C45CAC47FAC2077DBF09D6 /* ConversationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationModel.swift; sourceTree = "<group>"; };
 		C9DF19520BBC14961D576A0C /* NoteJob.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteJob.swift; sourceTree = "<group>"; };
@@ -716,6 +719,7 @@
 		F4A73B52594697B3F55ECBB3 /* ReplyRouteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplyRouteTests.swift; sourceTree = "<group>"; };
 		F5A81D33E99E767373723E2A /* SamplingParams.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamplingParams.swift; sourceTree = "<group>"; };
 		F5A949904EB0EA59094FD6C3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		F5C16B45EB67C7C86F41B21B /* LlamaLogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LlamaLogTests.swift; sourceTree = "<group>"; };
 		F6AD57E3322B8BFD3927D579 /* MoodExpressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodExpressionTests.swift; sourceTree = "<group>"; };
 		F728B573721F40CBC025EE7B /* FaceState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceState.swift; sourceTree = "<group>"; };
 		F7C7384DABBD2A2356B73846 /* HarnessCommandsLLM.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessCommandsLLM.swift; sourceTree = "<group>"; };
@@ -925,6 +929,7 @@
 				63442C3D0CF8306006FC790A /* KeepAwakeTests.swift */,
 				E5D3E4CE6F42626F6F29C76F /* LiveMicStartTests.swift */,
 				BD2C00B7B6578B334A33464F /* LlamaContextTests.swift */,
+				F5C16B45EB67C7C86F41B21B /* LlamaLogTests.swift */,
 				A39E1C6BA2D68B77FC48407A /* LLMBackgroundTests.swift */,
 				06E814908C021FDB0D0D3679 /* LocalModelStoreTests.swift */,
 				21899541BA04E0434DC17490 /* LocalProviderTests.swift */,
@@ -1176,6 +1181,7 @@
 				A24B70B1FC8CE2B5CA8BEAF0 /* LlamaContext.swift */,
 				03A68805294161676C02C772 /* LlamaContext+Jobs.swift */,
 				09E2B705CA923DFB89E5C9A2 /* LlamaContext+Notes.swift */,
+				C77C090AF809A46E0D3A8102 /* LlamaLog.swift */,
 				B32F632F5CA8A35F591D7D4A /* LLMBackend.swift */,
 				2315FEB668579CE9B2410109 /* LLMManager.swift */,
 				01A11670FA808E651313DD4A /* LLMRouter.swift */,
@@ -1563,6 +1569,7 @@
 				2534C0AF808CD628E3B5A821 /* LLMBackgroundTests.swift in Sources */,
 				EC44E26747ECD4B285DCC085 /* LiveMicStartTests.swift in Sources */,
 				7832D68A4BEF38383544B1BD /* LlamaContextTests.swift in Sources */,
+				7D7DE9D6E8B0D5B7F65D4988 /* LlamaLogTests.swift in Sources */,
 				9C643C45EC901E7DAB78DEFE /* LocalModelStoreTests.swift in Sources */,
 				97A65F05AE7878272BF3CD61 /* LocalProviderTests.swift in Sources */,
 				ECDF9A8192B920A2C75942B3 /* MemoryBlockTests.swift in Sources */,
@@ -1729,6 +1736,7 @@
 				B0B49F0F83F14CBF08502D9B /* LlamaContext+Jobs.swift in Sources */,
 				5F4DFC520C859FAFDA0A91E2 /* LlamaContext+Notes.swift in Sources */,
 				57CDC8721D4682FA2D0ED0B1 /* LlamaContext.swift in Sources */,
+				296C24359EDFF05436D42F7E /* LlamaLog.swift in Sources */,
 				3986BC58B25A10F4CA3A04AA /* LoadEstimateReport.swift in Sources */,
 				A06182230EEC3A0F50968A2A /* LocalLlamaProvider+Memory.swift in Sources */,
 				9A5B7347517E90E9A25E8390 /* LocalLlamaProvider.swift in Sources */,
