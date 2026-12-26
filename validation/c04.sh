@@ -169,18 +169,20 @@ r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
 print(r["coveredThrough"])
 PY
 )"
-t0=$SECONDS; DONE=0
-while [ $((SECONDS-t0)) -lt "$NOTES_LIMIT" ]; do
-  $D cmd bg_wait '{"for":"idle","timeout":10}' 30 >/dev/null 2>&1
-  c ms6 memory_state; c ts6 timeline_state
-  if python3 -I - "$EV/$KEY-ms6.json" "$EV/$KEY-ts6.json" <<'PY'
+# The note job's own state decides, not a clock: the run goes on while the job is running or has work pending; once it is idle the notes are
+# complete or the line fails at once.
+DONE=0; IDLE=False
+while [ "$IDLE" != True ]; do
+  c w6 bg_wait '{"for":"idle","timeout":10}' 30; IDLE="$(j w6 'r["reached"]')"
+done
+c ms6 memory_state; c ts6 timeline_state
+if python3 -I - "$EV/$KEY-ms6.json" "$EV/$KEY-ts6.json" <<'PY'
 import json,sys
 ld=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
 m,t=ld(sys.argv[1]),ld(sys.argv[2])
 sys.exit(0 if m["coveredThrough"]>=t["nextSeq"]-3 else 1)
 PY
-  then DONE=1; break; fi
-done
+then DONE=1; fi
 ck "$EV/$KEY-ms6.json" '"'"$DONE"'"=="1"' "after turns with short breaks the notes still complete across the breaks (covered through row $(j ms6 'r["coveredThrough"]'))"
 for i in 1 2 3 4 5; do turn k$i "One more small thing about the number $((i+20)), in one short sentence."; done
 python3 -I - "$EV" "$KEY" "$N" <<'PY' || fail=1
