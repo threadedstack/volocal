@@ -192,6 +192,10 @@ final class RollupJob: IdleJob {
                     let attempt = await NoteWriting.attempt([w], stop: stop, build: { await NoteWriting.build(for: $0, source: p.source, sourceTokens: p.sourceTokens, unit: unit, rules: all, count: count) },
                                                             sent: { [self] r, used in sentSystem = r.system; sentRules = used; onRulesUsed(used) })
                     failures += attempt.failures
+                    if case .refused = attempt.result {
+                        decisions.append(["level": d.level.rawValue, "first": d.firstSeq, "last": d.lastSeq, "writer": w.route, "resolution": "refused", "failed": attempt.failures, "unavailable": attempt.unavailable])
+                        if decisions.count > 64 { decisions.removeFirst() }
+                    }
                     switch attempt.result {
                     case .stopped: stopped = true; break findNext
                     case .refused: continue
