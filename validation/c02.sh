@@ -134,13 +134,15 @@ ck "$EV/$KEY-tail.json" 'r["tail"].startswith("'"$T3"'") and r["tokens"]+r["pref
 c w2 bg_wait '{"for":"prewarm","timeout":120}' 140
 c st3 bg_state
 LIVE3="$(j st3 'r["lanes"]["live"]')"; SWAPS3="$(j st3 'r["swaps"]+r["inPlaceRewrites"]')"
-c sb1 side_build '{"leaving":1}' 30
+# The turn is injected while the build is being read (its prefill), and at its first token (its decode) the build still holds its cells. The build is
+# observed running (the job running, cells in its lane) and the turn injected from the app at that moment: the round trip of a command cannot let it end first.
 if [ $INPLACE = 0 ]; then
-  c w3 bg_wait '{"for":"build","timeout":60}' 80
-  ck "$EV/$KEY-w3.json" 'r["reached"]' "the build is being read (cells in the build lane)"
+  c sb1 side_build '{"leaving":1,"timeout":60,"during":{"turn":"Tell me a small thing about the number four, in one short sentence."}}' 140
+  ck "$EV/$KEY-sb1.json" 'r["injected"] and r["during"]["running"]=="build-read" and r["during"]["buildCells"]>0' "the turn arrived while the build was being read ($(j sb1 'r["during"]["buildCells"]') cells in the build lane)"
+else
+  c sb1 side_build '{"leaving":1}' 30
+  c t4 timeline_turn '{"text":"Tell me a small thing about the number four, in one short sentence.","until":"firstToken"}' 140
 fi
-# The turn is injected while the build is being read (its prefill), and at its first token (its decode) the build still holds its cells.
-c t4 timeline_turn '{"text":"Tell me a small thing about the number four, in one short sentence.","until":"firstToken"}' 140
 c st4d bg_state
 if [ $INPLACE = 0 ]; then ck "$EV/$KEY-st4d.json" 'r["lanes"]["build"]>0' "while the turn decodes its reply the build's cells are still resident beside it (the job stopped, its progress kept)"; fi
 c wt4 wait_turn '{"timeout":120}' 140
@@ -171,8 +173,9 @@ if [ $INPLACE = 0 ]; then
   ck "$EV/$KEY-listen.json" 'r["listening"]' "the speech recogniser is up before the recording is injected"
   $D cmd inject_transcript '{"text":"Tell me a long story about a dragon who learns to bake bread in a mountain village, with at least fifteen sentences."}' >/dev/null
   c wb wait_burst '{"timeout":60,"minBurstMs":1300}' 70
-  c sb2 side_build '{"leaving":2}' 30
-  c bargein inject_audio '{"path":"c02-stop.aiff"}' 60
+  # The recording is injected from the app while the build is observed being read: the barge-in arrives with the build in progress.
+  c sb2 side_build '{"leaving":2,"timeout":60,"during":{"audio":"c02-stop.aiff"}}' 140
+  ck "$EV/$KEY-sb2.json" 'r["injected"] and r["during"]["running"]=="build-read" and r["during"]["buildCells"]>0' "the barge-in recording was injected while the build was being read ($(j sb2 'r["during"]["buildCells"]') cells in the build lane)"
   c w9 bg_wait "{\"for\":\"swap\",\"after\":$SWAPS7,\"timeout\":240}" 260
   c st8 bg_state
   ck "$EV/$KEY-w9.json" 'r["reached"]' "the build was swapped after the real barge-in"

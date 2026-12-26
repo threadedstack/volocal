@@ -61,6 +61,28 @@ enum HarnessCommandsBackground {
             let swapsBefore = local.background.swaps + local.background.inPlaceRewrites
             local.background.forcedLeaving = (args["leaving"] as? Int) ?? 1
             pipeline.idle.poke()
+            // `during`: the build is observed being read (the job running with cells in the build lane, a state condition) and the turn (`turn`: text) or the
+            // recording (`audio`: a file in Documents) is injected from here, in the app, at that moment: the command's own round trip cannot let the build end first.
+            if let during = args["during"] as? [String: Any], let ctx = local.context {
+                let limit = (args["timeout"] as? Double) ?? Double((args["timeout"] as? Int) ?? 60)
+                let t0 = Date()
+                var seen = false
+                while Date().timeIntervalSince(t0) < limit {
+                    if pipeline.idle.runningJob == BuildReadJob.jobName, await ctx.jobResident(.build) > 0 { seen = true; break }
+                    try await Task.sleep(for: .milliseconds(2))
+                }
+                let state: [String: Any] = ["running": pipeline.idle.runningJob ?? NSNull(), "buildEntries": await ctx.jobResident(.build), "buildCells": await ctx.jobCells(.build),
+                                            "waitedMs": Date().timeIntervalSince(t0) * 1000]
+                guard seen else { return ["injected": false, "during": state, "background": local.background.json] as [String: Any] }
+                if let text = during["turn"] as? String {
+                    pipeline.debugInjectUtterance(text)
+                    let t1 = Date()
+                    while pipeline.currentResponse.isEmpty, Date().timeIntervalSince(t1) < 60 { try await Task.sleep(for: .milliseconds(5)) }
+                } else if let rel = during["audio"] as? String {
+                    _ = try await HarnessCommands.injectAudio(pipeline: pipeline, rel: rel)
+                }
+                return ["injected": true, "during": state, "background": local.background.json] as [String: Any]
+            }
             if let wait = args["wait"] as? Double ?? (args["wait"] as? Int).map(Double.init), wait > 0 {
                 let t0 = Date()
                 while Date().timeIntervalSince(t0) < wait, local.background.swaps + local.background.inPlaceRewrites == swapsBefore {

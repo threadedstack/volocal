@@ -500,7 +500,8 @@ final class PrewarmJob: IdleJob {
 /// when every exchange is final.
 @MainActor
 final class BuildReadJob: IdleJob {
-    let name = "build-read"
+    nonisolated static let jobName = "build-read"
+    let name = BuildReadJob.jobName
     let order = IdleWork.buildReadOrder
     private let engine: BackgroundEngine
     private let exchangesFinal: () -> Bool
