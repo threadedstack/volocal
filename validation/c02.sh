@@ -222,7 +222,25 @@ turn t9 "Tell me a small thing about the number eight, in one short sentence."
 c st12 bg_state
 ck "$EV/$KEY-t9.json" 'len(r["reply"])>0' "background and return: the next turn answered"
 c bud2 budget_state
-ck "$EV/$KEY-st12.json" 'r["lastPrefix"]["total"]<=r["nCtx"] and r["jobs"]["build-read"]["tokensRead"]==int("'"$READ11"'")' "after the lost sequence no rebuild job read the window"
+# Plan 4.4: "the window regrows by turns from there" (a due step may run after the lost-sequence turn; "No raw-window rebuild runs").
+python3 -I - "$EV/$KEY-st11.json" "$EV/$KEY-st12.json" <<'PY' || fail=1
+import json,sys
+ld=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
+a,b=ld(sys.argv[1]),ld(sys.argv[2])
+rd=lambda r:r["jobs"]["build-read"]
+delta=rd(b)["tokensRead"]-rd(a)["tokensRead"]
+p=b["plan"]; cells=b["build"]["cellsRead"]
+due=bool(b["stepInProgress"] and p["due"])
+inside=b["lastPrefix"]["total"]<=b["nCtx"]
+norebuild=b["lastBuild"]==a["lastBuild"] and rd(b)["restarts"]==rd(a)["restarts"] and rd(b)["swaps"]==rd(a)["swaps"] and b["forced"] is None
+# the step builds the window less the exchanges that leave (plan.build < the live prompt) and reads no more than that; a rebuild of the lost window reads the live prompt whole
+live=b["lanes"]["live"]
+step=(delta==cells and 0<delta<=p["build"]<live and p["leaving"]>0 and p["k"]>=1 and p["threshold"]>0) if due else delta==0
+ok=inside and norebuild and step
+print(("PASS " if ok else "FAIL ")+"after the lost sequence no rebuild job read the window: prompt %d of %d; lastBuild, swaps (%d) and restarts (%d) unchanged, forced %s; build-read read %d tokens since, step %s (build.cellsRead %d, leaving %s, k %s, plan.build %s of the live prompt %d, threshold %.0f)"%(
+  b["lastPrefix"]["total"],b["nCtx"],rd(b)["swaps"],rd(b)["restarts"],b["forced"],delta,"due" if due else "not due",cells,p["leaving"],p["k"],p["build"],live,p["threshold"]))
+sys.exit(0 if ok else 1)
+PY
 python3 -I - "$EV/$KEY-st12.json" "$EV/$KEY-bud2.json" <<'PY' || fail=1
 import json,sys
 ld=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))

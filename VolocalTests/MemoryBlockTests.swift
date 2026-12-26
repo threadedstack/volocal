@@ -19,7 +19,7 @@ final class MemoryBlockTests: XCTestCase {
     }
 
     private func resource(_ name: String) throws -> String {
-        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Resources/\(name)")
+        let file = try XCTUnwrap(Bundle(for: Self.self).url(forResource: (name as NSString).deletingPathExtension, withExtension: (name as NSString).pathExtension), "\(name) is missing from the test bundle")
         return try String(contentsOf: file, encoding: .utf8)
     }
 

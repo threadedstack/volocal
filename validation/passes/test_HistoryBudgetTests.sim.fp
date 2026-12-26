@@ -1,4 +1,4 @@
-a892b15312585ca7323283d8a8052f64cd69287634695b3f30b551922ef43e9f
+a506220759c04c332b39228af02b417205f264da31eea4f60e9af680499cd09d
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -199,7 +199,9 @@ e37d9817265a57a7  Volocal/LLM/LLMBackend.swift :: LLMBackend[hdr]#1
 77b0fb729686fa61  Volocal/LLM/LLMManager.swift :: LLMManager.backendOverride#0
 5c5ee1307b2e2a2a  Volocal/LLM/LLMManager.swift :: LLMManager.cancel#0
 eaeb02e66f745b80  Volocal/LLM/LLMManager.swift :: LLMManager.composed#0
+80fe20bd3193d558  Volocal/LLM/LLMManager.swift :: LLMManager.effectiveBackendID#0
 2d18555cf29e4983  Volocal/LLM/LLMManager.swift :: LLMManager.effectiveModelID#0
+b841d24c40e6a600  Volocal/LLM/LLMManager.swift :: LLMManager.fixedRoute#0
 9e067580aa844aed  Volocal/LLM/LLMManager.swift :: LLMManager.init#0
 b73c63d33b20a26e  Volocal/LLM/LLMManager.swift :: LLMManager.isModelLoaded#0
 1139ecd382ed9726  Volocal/LLM/LLMManager.swift :: LLMManager.lastToolCallText#0
@@ -219,6 +221,7 @@ a3d69ea7c66068b9  Volocal/LLM/LLMManager.swift :: LLMManager.remote#0
 746440fe705643ae  Volocal/LLM/LLMManager.swift :: LLMManager.remoteIfBuilt#0
 75028a257f92a840  Volocal/LLM/LLMManager.swift :: LLMManager.remoteRuleCount#0
 e001cc31ba9d2e84  Volocal/LLM/LLMManager.swift :: LLMManager.remoteWindowTokens#0
+91be063ac9b09d75  Volocal/LLM/LLMManager.swift :: LLMManager.route#0
 eb38d0d30f0c217d  Volocal/LLM/LLMManager.swift :: LLMManager.router#0
 cd88291f1edec6dd  Volocal/LLM/LLMManager.swift :: LLMManager.shownMemory#0
 de65a60bf147d8de  Volocal/LLM/LLMManager.swift :: LLMManager.streamResponse#0
@@ -318,6 +321,7 @@ a71eb7e5dde709d4  Volocal/LLM/LlamaContext+Notes.swift :: NoteStep.complete#0
 c9828e5a83b82d21  Volocal/LLM/LlamaContext+Notes.swift :: NoteStep.prefillTokens#0
 6bd0d97270696c1c  Volocal/LLM/LlamaContext+Notes.swift :: NoteStep.promptTokens#0
 ba306975472e01ab  Volocal/LLM/LlamaContext+Notes.swift :: NoteStep.stopped#0
+fb5842744b937e5e  Volocal/LLM/LlamaContext+Notes.swift :: NoteStep.stoppedBy#0
 c12451a2ccf2f902  Volocal/LLM/LlamaContext+Notes.swift :: NoteStep.text#0
 c791b691becf5569  Volocal/LLM/LlamaContext+Notes.swift :: NoteStep[hdr]#0
 77ae27506e73ac01  Volocal/LLM/LlamaContext.swift :: <rest>
@@ -441,7 +445,7 @@ feec9d901c5c5300  Volocal/LLM/LlamaContext.swift :: LlamaContext.promptTokenCoun
 1eca07726a0a6faf  Volocal/LLM/LlamaContext.swift :: LlamaContext.regexEscape#0
 e69054a67013ff5c  Volocal/LLM/LlamaContext.swift :: LlamaContext.releaseBackend#0
 73349480803402de  Volocal/LLM/LlamaContext.swift :: LlamaContext.resetMemory#0
-5731bc4f66da04ad  Volocal/LLM/LlamaContext.swift :: LlamaContext.retainBackend#0
+d52a67a523687747  Volocal/LLM/LlamaContext.swift :: LlamaContext.retainBackend#0
 5034542c8e4cd41f  Volocal/LLM/LlamaContext.swift :: LlamaContext.rollingCheckpoint#0
 7891358dcb56dc60  Volocal/LLM/LlamaContext.swift :: LlamaContext.sampling#0
 0eb6253bf7ffb6fe  Volocal/LLM/LlamaContext.swift :: LlamaContext.samplingParams#0
@@ -790,18 +794,28 @@ ae818ba22d7d7f60  Volocal/LLM/PromptFitter.swift :: PromptFitter[hdr]#0
 e27703f24cc69834  Volocal/LLM/RecallBudgetReader.swift :: LLMManager.windowStart#0
 ea54d881ffe2387b  Volocal/LLM/RecallBudgetReader.swift :: LLMManager[hdr]#0
 55aac2c2aa641984  Volocal/LLM/RemoteHistoryCut.swift :: <rest>
+f3b5565eb665744e  Volocal/LLM/RemoteHistoryCut.swift :: FramingSample.extra#0
+04aa6fbb3ec1c3e1  Volocal/LLM/RemoteHistoryCut.swift :: FramingSample.messages#0
+cb2c009aec9f6c00  Volocal/LLM/RemoteHistoryCut.swift :: FramingSample[hdr]#0
 cde96b28b169bf40  Volocal/LLM/RemoteHistoryCut.swift :: LLMManager.charsPerToken#0
-01f77b30cb24332f  Volocal/LLM/RemoteHistoryCut.swift :: LLMManager.cutForRemote#0
+90bb6ec67b23303f  Volocal/LLM/RemoteHistoryCut.swift :: LLMManager.cutForRemote#0
 a8e45148d2758059  Volocal/LLM/RemoteHistoryCut.swift :: LLMManager.fitWhole#0
+17fde215d69eca71  Volocal/LLM/RemoteHistoryCut.swift :: LLMManager.nextRemoteMemory#0
+737de84bb7a91f39  Volocal/LLM/RemoteHistoryCut.swift :: LLMManager.remoteWindow#0
 ea54d881ffe2387b  Volocal/LLM/RemoteHistoryCut.swift :: LLMManager[hdr]#0
+3518d9b1376559ad  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.absorb#0
+97b380da402f3be0  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.adopt#0
 3986f3de5b47ad21  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.anchor#0
-bd410b9ced6619b2  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.framing#0
-fa512f3d1e3e84f4  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.framing#1
+ef088ed525c98a48  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.endpoint#0
+c5b9a9d3a8874289  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.framing#0
+bd410b9ced6619b2  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.framing#1
+fa512f3d1e3e84f4  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.framing#2
 404ea8c25793d11b  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.lastCounted#0
 9888a14ed4f9913d  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.memory#0
-0cd91acc6d6e7a07  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.perMessageTokens#0
-0cad2d951a9882f1  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.reset#0
+34dbdc0824816e3a  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.proven#0
+f0ca35da70a8aabe  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.reset#0
 d24af8a893ffba75  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.retainedID#0
+4f179c0b02180e5d  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.samples#0
 e35f4d0017217c7c  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.start#0
 6c5208516bcfc3eb  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.stepNow#0
 2ae09403f3eb0b3d  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut[hdr]#0
@@ -1215,7 +1229,7 @@ b59b1b94f331f3cd  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallCa
 fd39f0f56a17d699  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallEmbedder#0
 faf6b415edd5c9ef  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallEnabled#0
 40abf6bc46cc71d6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallMeasurements#0
-d4c0486ddccb6380  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallReport#0
+75bf14638d5ba02a  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallReport#0
 291e05b48f6c5749  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallReportedWindow#0
 699379bc4803ae8d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallWaitSetting#0
 0ad467489f30656c  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallWithinWait#0
@@ -1223,7 +1237,7 @@ d4c0486ddccb6380  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallRe
 cbd24358c6ed346f  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.remoteNoteWriter#0
 25b1d12fb10b3804  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.replyMeta#0
 313c8f0a3591bdd2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.replyMood#0
-11f68a8ce37748ca  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.replyStream#0
+cca561730ec8dadf  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.replyStream#0
 e1219528f6227de5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.resetMoodForTurn#0
 3ff635b96e530517  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.restartCount#0
 f93af89278957e65  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollKey#0
@@ -1233,6 +1247,7 @@ f93af89278957e65  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollKey#
 70b8b5eb0dbde4ee  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.routeLog#0
 ad3c061bf23738b0  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runToolStep#0
 8ead27be5210c134  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#0
+83b48a5c84de1faf  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#1
 337f203a08ae779e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentBegan#0
 0382c6e7db226981  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentInWork#0
 833a0174600dd586  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentObserver#0
@@ -1376,15 +1391,15 @@ b4eef1823aaf9634  Volocal/Vision/ContinuousFrames.swift :: logger#0
 1a4a9f25fcaf351a  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.assemble#0
 cce46636ce56d325  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.count#0
 9a04e09e1edd3244  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.exchanges#0
-bb106f46f7cf0b89  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.kept#0
 fc10b68cb27e51b5  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.remoteSetup#0
 9b29d7a1f1944506  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.testAFractionalFramingKeepsTheExchangeThatFits#0
 3ba35d05ad1ce425  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.testARemoteWindowThatHoldsEverythingSendsEverything#0
+b02bf3f508be2319  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.testAnotherEndpointClearsTheFramingSamples#0
 6e731275d3a44b36  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.testBoundedReadDropsTheFewestOldestWholeExchanges#0
 b853bdea4ebf1f22  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.testFramingIsRoundedOnceOverTheWholeRequest#0
 58fa88bff9fed4ef  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.testOnlyWhatIsInFrontOfTheWindowLeavesRAM#0
 8523f61f27bd396c  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.testSeveralHundredEntriesStayCompleteInRAM#0
-1944a31df541fbf3  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.testTheFixedTemplateTokensAreNotSpreadOverTheMessagesOfTheRequestMeasured#0
+cacc06c9e75223f9  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.testTheFramingTheServerReportedSurvivesAResetAndKeepsTheExchangeThatFits#0
 87d030acc34b74f7  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.testTheNewestMessageCarryingARecallBlockIsSentWholeAndItsTokensTakeRoom#0
 bc80e0d701ffec51  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.testThePromptIsMeasuredWholeAndRefittedWhenItsPartsUndercount#0
 62016769e1c6cc43  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.testTheRemoteFitKeepsAsMuchAsFits#0

@@ -1,4 +1,4 @@
-ae756cb4e3a960f1a060c3e196090054d502354a63bc349fb142b25c53498752
+62cd2f0c57585aa3b801fdf48d769adec6c90ad1fc22f01b9eeab5763aacc361
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -16,6 +16,7 @@ bbb76ad07b315324  Volocal/Memory/EmbedderModel.swift :: <rest>
 3a5042867414bb07  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.State.label#0
 04f132640cc5e3cf  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.State[hdr]#0
 cf116a6a9457f9bf  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.defaultResidentBytes#0
+fc0fd0e3f99f3d5a  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.defaults#0
 f72314c52b8fda72  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.dims#0
 6b296951b9f34edd  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.download#0
 ecf2c96513f64ed5  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.downloadAttempts#0
@@ -29,11 +30,11 @@ b920e8a99bef71a0  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.file#0
 3a01e9bfecf0d778  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.freedByMemoryWarning#0
 3cdfae9d28a7f272  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.freeing#0
 ee25c7fdb6de782a  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.gate#0
-801fe52583d2c014  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.init#0
+f10eaa02108a93fc  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.init#0
 7bcbe3df4c4a6c89  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.isLoaded#0
 3102e60321cc2a00  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.lastRelease#0
 771bbfcfc1bec6ff  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.loading#0
-da61617f55e5bb79  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.measuredResidentBytes#0
+4a3b4e97742f2b8e  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.measuredResidentBytes#0
 7e0840b636ed99bf  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.modelID#0
 bc07e6ae31e30fb9  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.observers#0
 ad35c2eab7dd8361  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.onChange#0
