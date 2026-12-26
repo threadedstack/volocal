@@ -132,13 +132,17 @@ mark "before step 1c"
 c 01c-reset reset_chat '{}'
 # The first turn is a text turn: with the camera off no picture is taken (the look tool is not on offer), so h before the picture holds none.
 c 01c-cam0 state '{}'; CAMMODE=$(val 01c-cam0 "r['settings']['camera']['mode']")
+# The projector is loaded only while the camera mode is not off (VisionCoordinator): the picture of this step needs it, so its path is read now,
+# while it is loaded, and it is loaded again once the camera is back, before the picture is attached.
+c 01c-vis0 vision_state '{}'; PROJ=$(val 01c-vis0 "r['path']")
 c 01c-camoff set_setting '{"key":"camera.mode","value":"off"}'
 c 01c-t0 timeline_turn '{"text":"What colour is the shape in front of you?"}' 90
 c 01c-b0 budget_state '{}'
+c 01c-camback set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}"
+c 01c-vis1 vision_load "{\"path\":\"$PROJ\"}" 120
 c 01c-attach attach_image '{"path":"red-circle.png"}'
 c 01c-t1 timeline_turn '{"text":"What colour is the shape in this picture?"}' 90
 c 01c-b1 budget_state '{}'
-c 01c-camback set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}"
 python3 -I - "$EV" <<'PY' || fail=1
 import json,sys
 ev=sys.argv[1]
