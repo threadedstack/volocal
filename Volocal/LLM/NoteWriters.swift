@@ -13,6 +13,7 @@ final class LocalNoteWriter: NoteWriter {
     var modelID: String? { provider.llamaContext == nil ? nil : provider.tokenizerID }
     var calibratedChunk: Int? { provider.background.calibration?.noteChunkTokens }
     func promptCapacity() async -> Int? { await provider.llamaContext?.noteCells }
+    private(set) var lastStop: String?
 
     /// The sampling of a note job: the lowest temperature the settings allow; every other value as the model's default.
     nonisolated static func sampling(maxTokens: Int) -> SamplingParams {
@@ -40,7 +41,7 @@ final class LocalNoteWriter: NoteWriter {
             do { step = try await ctx.jobWriteStep(prompt: text, addSpecial: addSpecial, maxTokens: request.maxTokens, sampling: params) }
             catch JobError.noLane { return .unavailable("no proven second place for this model (C01)") }
             catch { return .failed(error.localizedDescription) }
-            if step.stopped { return .stopped }
+            if step.stopped { lastStop = step.stoppedBy; return .stopped }
             if step.noRoom { return .unavailable("no cells for the note job") }
             if step.complete { return .written(NoteOutput(text: step.text, finished: step.finished, tokens: step.generatedTokens)) }
         }

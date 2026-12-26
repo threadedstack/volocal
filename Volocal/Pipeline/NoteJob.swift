@@ -40,7 +40,11 @@ protocol NoteWriter: AnyObject {
     /// the writer has no limit it can state.
     func promptCapacity() async -> Int?
     func write(_ request: NoteRequest, stop: IdleStop) async -> NoteWriteResult
+    /// Which condition ended the last stopped write, when the writer can say.
+    var lastStop: String? { get }
 }
+
+extension NoteWriter { var lastStop: String? { nil } }
 
 extension NoteWriter {
     func promptCapacity() async -> Int? { nil }
@@ -185,7 +189,7 @@ final class NoteJob: IdleJob {
             failures += attempt.failures
             for w in attempt.unavailable { unavailable[w, default: 0] += 1 }
             guard case .written(let output, let by) = attempt.result else {   // stopped, or every writer refused: the next break tries again
-                if case .stopped = attempt.result { ended("writerStopped") } else { ended("refused") }
+                if case .stopped = attempt.result { ended("writerStopped" + (attempt.stoppedBy.map { ": " + $0 } ?? (stop.requested ? ": idleStop" : ""))) } else { ended("refused") }
                 return worked
             }
             let seconds = IdleWork.clock() - t0
@@ -274,6 +278,8 @@ enum NoteWriting {
         var failures: Int
         /// Why each writer that was unavailable could not take the request.
         var unavailable: [String] = []
+        /// The condition that stopped the writer, when it said.
+        var stoppedBy: String?
     }
 
     /// The request one writer gets, and how many of the memory-writing `rules` it carries (4.13): the first, whole, in list order, that fit beside
@@ -293,7 +299,7 @@ enum NoteWriting {
             sent(request, used)
             switch await w.write(request, stop: stop) {
             case .written(let o): return Attempt(result: .written(o, w), failures: failures, unavailable: why)
-            case .stopped: return Attempt(result: .stopped, failures: failures, unavailable: why)
+            case .stopped: return Attempt(result: .stopped, failures: failures, unavailable: why, stoppedBy: w.lastStop)
             case .unavailable(let reason): why.append("\(w.route): \(reason)"); logger.info("[notes] \(w.route) unavailable: \(reason)")
             case .failed(let why): failures += 1; logger.warning("[notes] \(w.route) failed: \(why)")
             }

@@ -33,14 +33,15 @@ curl -sf "$BASE/v1/models" >/dev/null || { echo "FAIL the Mac's llama-server doe
 . scripts/c01-install-check.sh
 c01_require_install 
 $D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
-c settings0 get_settings
-PARSED="$(python3 -I - "$EV/remote-lookup-settings0.json" <<'PY'
+c settings0 get_settings; c cfg0 llm_config '{}'
+PARSED="$(python3 -I - "$EV/remote-lookup-settings0.json" "$EV/remote-lookup-cfg0.json" <<'PY'
 import json,sys
 st=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
 f=st["activeModelID"]
 print("MODE0=%s CAM0=%s RECALL0=%s MODEL0=%s AUTO0=%s" % (st["llm"]["mode"], st["camera"]["mode"], "true" if st["memory"]["autoRecall"] else "false", f,
       "false" if st.get("autoCompactOffByModelID",{}).get(f) else "true"))
 print("REMOTE0='%s'" % json.dumps(st["llm"]["remote"]))
+print("GREEDY0=%s" % ("true" if (lambda d:d.get("result",d))(json.load(open(sys.argv[2])))["temperature"]==0 else "false"))
 PY
 )" || { echo "FAIL cannot read the settings to put back"; exit 1; }
 SAVED=0; eval "$PARSED"
@@ -52,6 +53,7 @@ restore() {
     $D cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAM0\"}" >/dev/null 2>&1
     $D cmd set_setting "{\"key\":\"memory.autoRecall\",\"value\":$RECALL0}" >/dev/null 2>&1
     $D cmd set_setting "{\"key\":\"autoCompactByModelID.$MODEL0\",\"value\":$AUTO0}" >/dev/null 2>&1
+    [ "$GREEDY0" = true ] || $D cmd llm_config '{"greedy":false}' >/dev/null 2>&1   # sampling back as the first llm_config read it
   fi
   exit $rc
 }
@@ -59,6 +61,7 @@ trap restore EXIT
 SAVED=1
 $D cmd set_remote "{\"baseURL\":\"$BASE/v1\",\"modelName\":\"local\"}" >/dev/null
 $D cmd set_llm_mode '{"mode":"remoteOnly"}' >/dev/null
+$D cmd llm_config '{"greedy":true}' >/dev/null   # replies are read for a fact, as t03 does
 $D cmd set_setting '{"key":"camera.mode","value":"off"}' >/dev/null
 $D cmd set_setting '{"key":"memory.autoRecall","value":true}' >/dev/null
 $D cmd set_setting "{\"key\":\"autoCompactByModelID.$MODEL0\",\"value\":true}" >/dev/null
@@ -79,6 +82,9 @@ sys.exit(0 if r["coveredThrough"]>=int(sys.argv[2])-1 and r["facts"]>=1 else 1)
 PY
 done
 ckr ms0 'r["notes"]>=1 and r["facts"]>=1' "the note and the fact line of the first exchange were written"
+# What the cut must leave room for, measured by the app: the planted rows as a tool result, with the window empty and no block shown (so nothing excludes them).
+$D cmd reset_chat >/dev/null
+c tool0 memory_tool_run '{"query":"locker","limit":5}'
 EXCH="$(python3 -I - "$EV/remote-lookup-win0.json" <<'PY'
 import json,sys
 r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
@@ -148,17 +154,21 @@ PY
 fillfile 0 40 > "$EV/remote-lookup-fill.json"
 $D cmd timeline_seed "$(cat "$EV/remote-lookup-fill.json")" 120 > "$EV/remote-lookup-fillres.json" 2>&1
 c pre0 memory_state '{"preview":true}'
-MORE="$(python3 -I - "$EV/remote-lookup-pre0.json" <<'PY'
+MORE="$(python3 -I - "$EV/remote-lookup-pre0.json" "$EV/remote-lookup-tool0.json" <<'PY'
 import json,sys,math
 r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
 b=r["budget"]; pv=r["preview"]
 # What the block may take: the window less system, rules, tools, template tokens and reply reserve, less the question about to be asked (twenty tokens).
 allowed=b["n"]-b["sys"]-b["rul"]-b["tools"]-b["T"]-b["R"]-20
 per=[f["tokens"] for f in pv["facts"] if f["text"].startswith("filler fact")]
-big=400   # words: at least this many tokens
+bigt=[f["tokens"] for f in pv["facts"] if f["text"].startswith("Filler line")]
 t=sum(per)/len(per)
-# Filler up to the room less half of the long line (never less than the lines already written).
-print(max(0, math.ceil((allowed-big/2)/t)-40))
+# The room left over after the cut is what the planted rows need twice, as a recall block and as a tool result: two times the tokens the app measured for the
+# tool result of the planted rows (memory_tool_run before anything was written), which is less than the long line, the line the cut ends on.
+tool=(lambda d:d.get("result",d))(json.load(open(sys.argv[2])))["tokens"]
+left=2*tool
+assert bigt and bigt[0]>left
+print(max(0, math.ceil((allowed-left)/t)-40))
 PY
 )"
 fillfile 40 "$MORE" > "$EV/remote-lookup-fill2.json"
