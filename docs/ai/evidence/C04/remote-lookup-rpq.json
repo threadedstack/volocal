@@ -1,71 +1,79 @@
 {
   "cmd" : "recall_probe",
-  "endMs" : 591642094.51820803,
-  "id" : "c179828446120001",
+  "endMs" : 592689877.96008301,
+  "id" : "c179828550925146",
   "launch" : "20261226-042359-b19d",
   "ok" : true,
   "result" : {
-    "block" : "",
-    "ceiling" : 0,
+    "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-26, the user said: What is my locker number at the Quillfeather gym?\n2026-12-26, you replied: I remember your locker number is 4417 at the Quillfeather gym.\n[End of memory]",
+    "ceiling" : 95,
     "cut" : 3.1549872653504707,
     "embedder" : "bge-small-en-v1.5-q8_0",
-    "freeCells" : 0,
-    "gap" : 2.0290883365000374,
+    "freeCells" : 95,
+    "gap" : 2.746593828908269,
     "gapRows" : [
 
     ],
-    "passed" : 0,
-    "query" : "locker number",
+    "passed" : 3,
+    "query" : "locker number Quillfeather gym",
+    "readSpeed" : 975.64428336589549,
     "rows" : [
-
+      1829,
+      1830
     ],
     "rowsSearched" : 56,
     "rulesBlock" : "",
     "rulesTokens" : 0,
     "rulesUsed" : 0,
-    "searchMs" : 41.210291674360633,
-    "spread" : 0.24516136693507445,
+    "searchMs" : 47.268166672438383,
+    "spread" : 0.30428130142202575,
     "termRows" : [
-
+      1772,
+      1774,
+      1816,
+      1817,
+      1829,
+      1830
     ],
-    "tokens" : 0,
+    "tokens" : 86,
     "top" : [
       {
-        "corrected" : 0.65695948466509213,
-        "cosine" : 0.79085308313369751,
-        "hub" : 0.48258778086879794,
-        "seq" : 1476
+        "corrected" : 0.9410460693738365,
+        "cosine" : 0.92834341526031494,
+        "hub" : 0.48068816201728687,
+        "seq" : 1816
       },
       {
-        "corrected" : 0.65695948466509213,
-        "cosine" : 0.79085308313369751,
-        "hub" : 0.48258778086879794,
-        "seq" : 1489
+        "corrected" : 0.9410460693738365,
+        "cosine" : 0.92834341526031494,
+        "hub" : 0.48068816201728687,
+        "seq" : 1829
       },
       {
-        "corrected" : 0.63249826547981503,
-        "cosine" : 0.79891043901443481,
-        "hub" : 0.52316371181554966,
-        "seq" : 1432
+        "corrected" : 0.76278322077073857,
+        "cosine" : 0.86139059066772461,
+        "hub" : 0.52504536143520419,
+        "seq" : 1772
       },
       {
-        "corrected" : 0.62983096599168054,
-        "cosine" : 0.78471863269805908,
-        "hub" : 0.49744739867093268,
-        "seq" : 1491
+        "corrected" : 0.70462325037011242,
+        "cosine" : 0.81177592277526855,
+        "hub" : 0.48397599605091829,
+        "seq" : 1817
       },
       {
-        "corrected" : 0.51345386747317501,
-        "cosine" : 0.71677350997924805,
-        "hub" : 0.47793425175181609,
-        "seq" : 1434
+        "corrected" : 0.69977798670492986,
+        "cosine" : 0.81201350688934326,
+        "hub" : 0.48929642794425027,
+        "seq" : 1830
       }
     ],
     "topicMatched" : [
 
     ],
-    "totalMs" : 41.217416641302407,
-    "used" : 0
+    "totalMs" : 57.089374982751906,
+    "used" : 2,
+    "waitSeconds" : 60
   },
-  "startMs" : 591642052.63991594
+  "startMs" : 592689820.20416605
 }
