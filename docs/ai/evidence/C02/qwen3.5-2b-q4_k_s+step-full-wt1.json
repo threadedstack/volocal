@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_wait",
-  "endMs" : 549569785.95175004,
-  "id" : "c179824238932571",
-  "launch" : "20261225-164222-e974",
+  "endMs" : 551957643.13066602,
+  "id" : "c17982447772313",
+  "launch" : "20261225-172024-d04f",
   "ok" : true,
   "result" : {
     "background" : {
@@ -13,27 +13,42 @@
       },
       "forced" : null,
       "inPlaceRewrites" : 0,
+      "lastBuild" : {
+        "buildTokens" : 14060,
+        "cellsRead" : 14025,
+        "footprintMB" : 1439.9000000000001,
+        "forced" : false,
+        "k" : 23,
+        "leaving" : 4,
+        "readMs" : 92126.142344999971
+      },
+      "lastSwap" : {
+        "entries" : 14025,
+        "ms" : 2.9637500000000001,
+        "positions" : 14025,
+        "way" : 1
+      },
       "mechanism" : 2,
       "mechanismLabel" : "second sequence in shared cells",
       "plan" : {
-        "build" : 13683,
+        "build" : 14114,
         "due" : false,
-        "k" : 9,
+        "k" : 3,
         "leaving" : 0,
         "path" : "sharedCells",
-        "threshold" : 16797.25
+        "threshold" : 15172.95890410959
       },
-      "readCells" : 13801,
-      "readTokensPerSecond" : 196.59262712834379,
+      "readCells" : 28723,
+      "readTokensPerSecond" : 157.0416881462842,
       "stepInProgress" : false,
-      "swaps" : 0,
+      "swaps" : 1,
       "swapWay" : 1
     },
     "idle" : {
       "blocker" : null,
       "break" : true,
       "breakSamples" : 4,
-      "breakSeconds" : 9.0639767916582059,
+      "breakSeconds" : 33.480478635494364,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -48,15 +63,20 @@
       "pending" : false,
       "running" : null,
       "runs" : {
+        "build-read" : 1,
         "embedding" : 2,
-        "prewarm" : 6
+        "notes" : 1,
+        "prewarm" : 7
       },
       "stops" : {
-        "configuration" : 1
+        "configuration" : 2
+      },
+      "stopStates" : {
+
       }
     },
     "reached" : true,
-    "waitedMs" : 0.51093101501464844
+    "waitedMs" : 1.4470815658569336
   },
-  "startMs" : 549569785.09858298
+  "startMs" : 551957641.01079094
 }

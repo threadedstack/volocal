@@ -1,50 +1,57 @@
 {
   "cmd" : "side_build",
-  "endMs" : 550300676.862625,
-  "id" : "c17982431201887",
-  "launch" : "20261225-164222-e974",
+  "endMs" : 552700546.26354098,
+  "id" : "c179824550817480",
+  "launch" : "20261225-172024-d04f",
   "ok" : true,
   "result" : {
     "background" : {
       "build" : {
-        "cellsRead" : 0,
-        "footprintMB" : 0,
-        "readMs" : 0
+        "cellsRead" : 128,
+        "footprintMB" : 706.20000000000005,
+        "readMs" : 391.85962499999999
       },
       "forced" : 2,
       "inPlaceRewrites" : 0,
       "lastBuild" : {
-        "buildTokens" : 690,
-        "cellsRead" : 681,
-        "footprintMB" : 734,
+        "buildTokens" : 700,
+        "cellsRead" : 745,
+        "footprintMB" : 776.10000000000002,
         "forced" : true,
         "k" : null,
         "leaving" : 1,
-        "readMs" : 2138.3091260000001
+        "readMs" : 2395.4776260000003
       },
       "lastSwap" : {
-        "entries" : 681,
-        "ms" : 0.60258299999999998,
-        "positions" : 681,
+        "entries" : 745,
+        "ms" : 0.63875000000000004,
+        "positions" : 745,
         "way" : 1
       },
       "mechanism" : 2,
       "mechanismLabel" : "second sequence in shared cells",
       "plan" : {
-        "build" : 760,
+        "build" : 794,
         "due" : false,
         "k" : 1,
         "leaving" : 0,
         "path" : "sharedCells",
-        "threshold" : 820
+        "threshold" : 876.66666666666663
       },
-      "readCells" : 4361,
-      "readTokensPerSecond" : 312.77665843132974,
-      "stepInProgress" : false,
+      "readCells" : 7871,
+      "readTokensPerSecond" : 309.61883716089773,
+      "stepInProgress" : true,
       "swaps" : 2,
       "swapWay" : 1
     },
-    "swapped" : false
+    "during" : {
+      "buildCells" : 128,
+      "buildEntries" : 128,
+      "running" : "build-read",
+      "waitedMs" : 7291.1379337310791
+    },
+    "injected" : true,
+    "recordingMs" : 2737.8020286560059
   },
-  "startMs" : 550300676.60429096
+  "startMs" : 552688712.13345802
 }
