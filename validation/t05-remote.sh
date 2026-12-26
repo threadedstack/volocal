@@ -67,7 +67,8 @@ $D cmd set_setting "{\"key\":\"autoCompactByModelID.$MODEL0\",\"value\":true}" >
 $D cmd timeline_erase >/dev/null; $D cmd reset_chat >/dev/null; $D cmd rollup_clock '{}' >/dev/null
 
 # 1. `c` of the remote writer: what one real note of a real exchange passes with (the remote model has no calibration).
-turn w1 "Today I walked for 40 minutes."
+CALTEXT="Today I spent the whole morning walking along the river with my sister, we talked about her new job, the long train trip she is planning for the spring, and what we should cook for dinner on Sunday when our cousins come to visit."
+turn w1 "$CALTEXT"
 for _ in $(seq 1 18); do
   $D cmd bg_wait '{"for":"idle","timeout":10}' 30 >/dev/null 2>&1
   c ms00 memory_state
@@ -121,7 +122,16 @@ sys.exit(0 if ok else 1)
 PY
 ckr ms1 'r["remote"]["shown"] and max(e["level"] for e in r["remote"]["entries"])>=2' "the remote request carries a memory block with summaries (levels $(jr ms1 'sorted({e["level"] for e in r["remote"]["entries"]})'))"
 
-# 4. The remote endpoint fails: the next day's summary is written by the local model and is still written.
+# 4. The remote endpoint fails: the next day's summary is written by the local model and is still written. The local model has no shipped capacity c here, so
+# one real note of a real exchange passes on it first (as for the remote model above): without a known c its writer starts at the smallest unit, one note.
+$D cmd set_llm_mode '{"mode":"localOnly"}' >/dev/null
+turn wl "$CALTEXT"
+for _ in $(seq 1 18); do
+  $D cmd bg_wait '{"for":"idle","timeout":10}' 30 >/dev/null 2>&1
+  c msl memory_state
+  [ "$(jr msl 'max([v for k,v in r["noteJob"]["c"].items() if v and not k.startswith("remote:")] or [0])')" -gt 0 ] 2>/dev/null && break
+done
+ckr msl 'max([v for k,v in r["noteJob"]["c"].items() if v and not k.startswith("remote:")] or [0])>0' "a note passed on the local model, so its capacity c is known ($(jr msl '{k:v for k,v in r["noteJob"]["c"].items() if not k.startswith("remote:")}'))"
 python3 -I $SEED more remote | python3 -I -c "import json,sys;print(json.dumps(json.load(sys.stdin)))" > "$ROOT/build/t05-more.json"
 $D cmd set_remote "{\"baseURL\":\"http://100.119.72.125:9/v1\",\"modelName\":\"local\"}" >/dev/null
 $D cmd set_llm_mode '{"mode":"remotePreferredWithLocalFallback"}' >/dev/null
