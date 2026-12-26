@@ -523,6 +523,10 @@ summaries. While the reply is still playing, 2 to 5 run and prewarm follows when
 - After a confirmed barge-in the interrupting words start a turn, and a turn in progress is not a break, so nothing
   starts under the user's voice.
 - Stopped work keeps its progress. Reset and model/persona/context changes discard it.
+- **Camera pre-decode:** while continuous camera frames are pre-decoded into the chat model (Settings > Camera continuous, local
+  model, vision loaded: V05's rolling decode), the model is that work's. No job that decodes with the chat model (prewarm, the
+  compaction read, notes, summaries) starts or keeps running; a running one stops at its next boundary and the jobs stay pending
+  until the camera stops. Embedding and the topic index use the search model and run as usual.
 - **Low Power Mode** (a new observer): the running job pauses at its next boundary and nothing new starts. The bounded
   read keeps every turn inside the window.
 - **Memory warning:** side sequence, job progress and the embedding model are dropped; the projector and the checkpoints are

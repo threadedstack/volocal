@@ -73,6 +73,40 @@ final class IdleWorkTests: XCTestCase {
         }
     }
 
+    func testChatModelJobsWaitWhileCameraPreDecodeHasTheModel() async {
+        class ModelJob: IdleJob {
+            let name = "notes", order = 30, usesChatModel = true
+            var remaining = 400, done = 0
+            func hasWork() async -> Bool { remaining > 0 }
+            func run(stop: IdleStop) async -> Bool {
+                while remaining > 0, !stop.requested { try? await Task.sleep(for: .milliseconds(2)); remaining -= 1; done += 1 }
+                return true
+            }
+            func discardProgress() {}
+        }
+        signals = IdleSignals()
+        signals.cameraPreDecode = true
+        XCTAssertTrue(signals.isBreak)
+        let w = scheduler()
+        let notes = ModelJob()
+        let embedding = FakeJob("embedding", order: 40, steps: 3)
+        w.register(notes); w.register(embedding)
+        w.poke()
+        await wait("embedding runs") { embedding.remaining == 0 }
+        try? await Task.sleep(for: .milliseconds(60))
+        XCTAssertEqual(notes.done, 0, "the chat-model job does not start while the camera pre-decode has the model")
+        XCTAssertTrue(w.pending)
+        signals.cameraPreDecode = false
+        await wait("notes start") { notes.done >= 3 }
+        signals.cameraPreDecode = true
+        await wait("notes stop") { w.runningJob == nil }
+        XCTAssertEqual(w.lastStopReason, "camera-pre-decode")
+        let kept = notes.done
+        try? await Task.sleep(for: .milliseconds(60))
+        XCTAssertEqual(notes.done, kept)
+        XCTAssertTrue(w.pending)
+    }
+
     func testPlaybackOfSynthesisedAudioIsABreak() {
         // Only synthesis counts: the scheduler is never told about playback, and unconfirmed speech during it is ignored.
         XCTAssertTrue(IdleSignals(appActive: true, llmGenerating: false, ttsSynthesising: false, turnInProgress: false, userSpeaking: false).isBreak)
