@@ -116,7 +116,10 @@ PY
 # is noted through the model for the cut.
 $D cmd reset_chat >/dev/null
 c ts1 timeline_state; LAST1="$(jr ts1 'r["nextSeq"]-1')"
-turn h1 "Say hello in one short sentence."   # a window with one neutral exchange, so the preview has a window to read
+# Two neutral exchanges with recall off (a recall block would make the replies say the number): the window the preview reads, and a step to move one out.
+$D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
+turn h1 "Say hello in one short sentence."
+turn h2 "Say good day in one short sentence."
 for _ in $(seq 1 30); do
   $D cmd bg_wait '{"for":"idle","timeout":10}' 30 >/dev/null 2>&1
   c ms1 memory_state
@@ -169,6 +172,10 @@ p=r.get("preview",{})
 sys.exit(0 if "4417" not in json.dumps(p.get("entries",[])) and "4417" not in json.dumps(p.get("facts",[])) else 1)
 PY
 ckr pre '"'"$CUT"'"=="1"' "the next request's memory block holds neither the note nor the fact line (the 4.2 order cut them)"
+# The block of a request is kept while the window starts at the same exchange (the server's prefix cache holds); a step builds it again over what is saved now.
+c cn2 compact_now '{"wait":180}' 220
+ckr cn2 'r["coveredThrough"]>=r["needed"]' "the step was started with every note it needs written ($(jr cn2 'r.get("how", r.get("error"))'))"
+$D cmd set_setting '{"key":"memory.autoRecall","value":true}' >/dev/null
 turn iii1 "What is my locker number again?"
 c b3 last_remote_body '{}'
 python3 -I - "$EV/remote-lookup-iii1.json" "$EV/remote-lookup-b3.json" <<'PY' || fail=1
@@ -190,6 +197,7 @@ PY
 $D cmd reset_chat >/dev/null   # the (iii) reply said the number: no raw turn of the window may hold it
 $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
 turn ii1 "Which number did I give you for my locker? Look it up in your memory."
+c bii last_remote_body '{}'
 c rowsii timeline_rows '{"last":8}'
 ckr rowsii 'any(x["role"]=="tool" and x.get("tool")=="search_memory" for x in r["rows"][max(i for i,y in enumerate(r["rows"]) if y["role"]=="user" and y["text"].startswith("Which number")):])' "(ii) the model called search_memory (a tool row of the exchange)"
 ckr ii1 '"4417" in r["reply"]' "(ii) the reply uses the fact the tool returned"
