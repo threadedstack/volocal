@@ -173,7 +173,8 @@ PY
 # complete or the line fails at once.
 DONE=0; IDLE=false
 while [ "$IDLE" != true ]; do
-  c w6 bg_wait '{"for":"idle","timeout":10}' 30; IDLE="$(j w6 'r["reached"]')"
+  c w6 bg_wait '{"for":"idle","timeout":10}' 30; IDLE="$(j w6 'r["reached"]' 2>/dev/null)"
+  [ "$IDLE" = true ] || [ "$IDLE" = false ] || { echo "FAIL the idle work's state could not be read: $(head -c 300 "$EV/$KEY-w6.json")"; fail=1; break; }
 done
 c ms6 memory_state; c ts6 timeline_state
 if python3 -I - "$EV/$KEY-ms6.json" "$EV/$KEY-ts6.json" <<'PY'
