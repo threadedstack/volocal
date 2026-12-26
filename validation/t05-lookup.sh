@@ -96,7 +96,10 @@ ck "$EV/$KEY-eb.json" 'r["backlog"]==0 and r["embedder"]["loaded"]' "every turn,
 DAYFACT=""; PERFACT=""; Q_DAY=""; Q_PER=""; DAYCUT=""; PERCUT=""; Q_DAYC=""; Q_PERC=""; Q_DAYC2=""; Q_PERC2=""; DAYCUTSEQ=""; PERCUTSEQ=""
 
 # The prompt changes at a step (4.4): the step is taken, its notes are waited for inside the app, and the next prompt carries the block at its highest levels.
+# A step needs two exchanges in the window.
+turn st1 "Say hello in one short sentence."; turn st2 "Say goodbye in one short sentence."
 c cn compact_now '{"wait":300}' 340
+ck "$EV/$KEY-cn.json" 'r.get("ok", True) is not False and "error" not in r' "the step was taken, so the block carries the summaries"
 # The gate of each lookup: a detail of one seeded exchange (no fact line) that the summary covering it holds, and the question of that exchange.
 c msq0 memory_state '{"preview":true}'
 SEEDPY="$ROOT/scripts/fixtures/t05-seed.py"
@@ -165,7 +168,7 @@ measure_rooms() {   # the room one question needs for the period and the day exc
     if [ "${tok:-0}" -gt 0 ] 2>/dev/null; then printf -v "ROOM_$kind" %d $((2*tok)); else echo "FAIL the room one question needs was not measured ($kind: the tool result for $name is empty or does not hold the name)"; fail=1; fi
   done
   turn sfx "Look it up in your memory."
-  c bsfx budget_state '{"rows":4}'
+  c bsfx budget_state '{"rows":12}'
   us="$(j bsfx 'max([x for x in r["rows"] if x["role"]=="user" and x["tokens"] is not None], key=lambda x: x["seq"])["tokens"]' 2>/dev/null)"
   for kind in period day; do
     if [ "$kind" = period ]; then uq="$(j msp1 'r["budget"]["u"]' 2>/dev/null)"; else uq="$(j msd1 'r["budget"]["u"]' 2>/dev/null)"; fi

@@ -186,15 +186,15 @@ def verify(d, prefix, with_more):
         gate("the %s memory block holds the highest level there is (%d)" % (path, top), top >= 2, "(levels %s)" % sorted({e["level"] for e in es}))
     return 0 if ok else 1
 
-def pick(kind, path):
+def pick(kind, path, block="preview"):
     """The gate of a lookup: a detail of one seeded exchange that the summary covering it holds. The detail is the exchange's minutes (said by no other seeded
-    note) next to its name (an invented word no other note has): the summary holds both, so the question that names the person is answered by the
+    note) next to its name (an invented word no other note has): the summary holds the clause with both, so a question in its words is answered by the
     summary, and the name is what recall's term-kind rule finds the raw rows by. kind: day (the days the block shows by their day summary) or period
     (the days it shows by their period summary). Reads memory_state with `preview`; prints shell assignments, or exits 1 when no seeded detail is in
     the summary that covers it."""
     import re
     mem = json.load(open(path)); mem = mem.get("result", mem)
-    entries = mem["preview"]["entries"]
+    entries = mem[block]["entries"]
     seeded = [n for n in mem["noteTexts"] if n.get("model") == "seed"]
     shape = re.compile(r"spent (\d+) minutes (.+?) with (\w+);")
     parsed = [(n, shape.search(n["text"])) for n in seeded]
@@ -207,7 +207,7 @@ def pick(kind, path):
     for n, m in parsed:
         if not m or count[m.group(1)] != 1 or count[m.group(3)] != 1: continue
         cover = next((e for e in entries if e["level"] == level and e["first"] <= n["first"] and n["last"] <= e["last"]), None)
-        if cover: cands.append((n, m, bool(re.search(r"\b%s\b" % m.group(1), cover["text"])) and bool(re.search(r"\b%s\b" % m.group(3), cover["text"]))))
+        if cover: cands.append((n, m, bool(re.search(r"\b%s minutes %s with %s\b" % (m.group(1), re.escape(m.group(2)), m.group(3)), cover["text"]))))
     held = [c for c in cands if c[2]]
     if not held:
         print("no seeded detail (minutes and name) of the %s is in the %s summary that covers it" % (kind, kind), file=sys.stderr)
@@ -221,8 +221,10 @@ def pick(kind, path):
         print("no second seeded detail (minutes and name) of the %s is in the %s summary that covers it, for the cut lookups" % (kind, kind), file=sys.stderr)
         return 1
     def q(m): return "How many minutes did I spend with %s?" % m.group(3)
+    # (i) asks in the summary's own words (the activity and the name of the clause that holds the minutes); the cut lookups name the person only, which is
+    # what recall's term-kind rule finds the raw rows by.
     print("%sFACT=%s" % (name, first[1].group(1)))
-    print("Q_%s=\"%s\"" % (name, q(first[1])))
+    print("Q_%s=\"How many minutes did I spend %s with %s?\"" % (name, first[1].group(2), first[1].group(3)))
     print("%sCUT=%s" % (name, second[1].group(1)))
     print("Q_%sC=\"%s\"" % (name, q(second[1])))
     print("Q_%sC2=\"%s Look it up in your memory.\"" % (name, q(second[1])))
@@ -234,5 +236,5 @@ if __name__ == "__main__":
     if cmd == "seed": print(json.dumps(batches(seed(int(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else "local"))))
     elif cmd == "more": print(json.dumps(more(sys.argv[2] if len(sys.argv) > 2 else "local")))
     elif cmd == "verify": sys.exit(verify(sys.argv[2], sys.argv[3], len(sys.argv) > 4 and sys.argv[4] == "more"))
-    elif cmd == "pick": sys.exit(pick(sys.argv[2], sys.argv[3]))
+    elif cmd == "pick": sys.exit(pick(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else "preview"))
     else: sys.exit("seed | more | verify | pick")

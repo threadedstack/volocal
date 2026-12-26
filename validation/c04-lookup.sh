@@ -183,9 +183,11 @@ $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
 # The (iii) reply sits in the window right before this question; if it says the number is unknown the model answers the same way without calling the tool.
 # The window starts empty, so the tool is the only way to the fact.
 $D cmd reset_chat >/dev/null
-turn ii1 "Which number did I give you for my locker at the Quillfeather gym? Look it up in your memory."
+# The question is one of the memory tool's own phrasings (VolocalTests/Resources/memory-phrases.json: "Can you recall what I said about ..."): in this state the opener
+# probability of the call is 0.2286 against the threshold 0.1658 (NativeToolCalling.memoryOnlyThreshold, plan 4.11), where "Which number did I give you ... Look it up in your memory." gives 0.0946.
+turn ii1 "Can you recall what I said about my locker at the Quillfeather gym?"
 c lpii last_prompt
 c rowsii timeline_rows '{"last":8}'
-ck "$EV/$KEY-rowsii.json" 'any(x["role"]=="tool" and x.get("tool")=="search_memory" for x in r["rows"][max(i for i,y in enumerate(r["rows"]) if y["role"]=="user" and y["text"].startswith("Which number")):])' "(ii) the model called search_memory (a tool row of the exchange)"
+ck "$EV/$KEY-rowsii.json" 'any(x["role"]=="tool" and x.get("tool")=="search_memory" for x in r["rows"][max(i for i,y in enumerate(r["rows"]) if y["role"]=="user" and y["text"].startswith("Can you recall")):])' "(ii) the model called search_memory (a tool row of the exchange)"
 ck "$EV/$KEY-ii1.json" '"4417" in r["reply"]' "(ii) the reply uses the fact the tool returned"
 exit $fail

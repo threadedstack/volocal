@@ -83,7 +83,10 @@ scripts/mac-llm-server.sh status >/dev/null 2>&1 || scripts/mac-llm-server.sh st
 $D cmd set_llm_mode '{"mode":"remoteOnly"}' >/dev/null
 t05_ensure || fail=1
 # The remote request's block changes at a step (4.4): the step is taken, its notes are waited for inside the app.
+# A step needs two exchanges in the window.
+turn st1 "Say hello in one short sentence."; turn st2 "Say goodbye in one short sentence."
 c cn compact_now '{"wait":300}' 340
+ckr cn 'r.get("ok", True) is not False and "error" not in r' "the step was taken, so the remote block carries the summaries"
 $D cmd set_llm_mode '{"mode":"localOnly"}' >/dev/null
 c ru rollup_state
 ckr ru 'r["nothingDue"] and any(s["level"]==2 for s in r["summaries"]) and any(s["level"]==3 for s in r["summaries"])' "the five-week seed is on the phone with its summaries written by the remote model (seeded here when absent)"
@@ -95,7 +98,7 @@ ckr msc 'r["preview"]["shown"]' "the block of the local prompt is measured ($(jr
 DAYFACT=""; PERFACT=""; Q_DAY=""; Q_PER=""; DAYCUT=""; PERCUT=""; Q_DAYC=""; Q_PERC=""; Q_DAYC2=""; Q_PERC2=""; DAYCUTSEQ=""; PERCUTSEQ=""
 SEEDPY="$ROOT/scripts/fixtures/t05-seed.py"
 for K in day period; do
-  OUT="$(python3 -I "$SEEDPY" pick $K "$EV/remote-lookup-msc.json" 2>"$EV/remote-lookup-pick-$K.txt")" && eval "$OUT" || { echo "FAIL ($K) the gate: $(cat "$EV/remote-lookup-pick-$K.txt")"; fail=1; }
+  OUT="$(python3 -I "$SEEDPY" pick $K "$EV/remote-lookup-msc.json" remote 2>"$EV/remote-lookup-pick-$K.txt")" && eval "$OUT" || { echo "FAIL ($K) the gate: $(cat "$EV/remote-lookup-pick-$K.txt")"; fail=1; }
 done
 echo "   gates: day ${DAYFACT:-none} ($Q_DAY), period ${PERFACT:-none} ($Q_PER); cut lookups: day ${DAYCUT:-none} (in its summary: ${DAYCUTINSUMMARY:-}), period ${PERCUT:-none} (in its summary: ${PERCUTINSUMMARY:-})"
 
@@ -146,7 +149,7 @@ cut_n() {
 import json,sys
 r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
 seq=int(sys.argv[2])
-b=r["budget"]; blk=r["preview"]; es=sorted(blk["entries"],key=lambda e:(e["first"],e["level"]))
+b=r["budget"]; blk=r["remote"]; es=sorted(blk["entries"],key=lambda e:(e["first"],e["level"]))
 held=[i for i,e in enumerate(es) if e["first"]<=seq<=e["last"] and e["level"]>=2]
 if not held: sys.exit(0)
 idx=max(held)
@@ -186,7 +189,7 @@ measure_rooms() {   # the room one question needs for the period and the day exc
     if [ "${tok:-0}" -gt 0 ] 2>/dev/null; then printf -v "ROOM_$kind" %d $((2*tok)); else echo "FAIL the room one question needs was not measured ($kind: the tool result for $name is empty or does not hold the name)"; fail=1; fi
   done
   turn sfx "Look it up in your memory."
-  c bsfx budget_state '{"rows":4}'
+  c bsfx budget_state '{"rows":12}'
   us="$(jr bsfx 'max([x for x in r["rows"] if x["role"]=="user" and x["tokens"] is not None], key=lambda x: x["seq"])["tokens"]' 2>/dev/null)"
   for kind in period day; do
     if [ "$kind" = period ]; then uq="$(jr up1 'r["u"]' 2>/dev/null)"; else uq="$(jr ud1 'r["u"]' 2>/dev/null)"; fi
