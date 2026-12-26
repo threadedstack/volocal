@@ -230,7 +230,7 @@ extension LlamaContext {
         if candidates.count != logits.count {
             candidates = (0..<logits.count).map { llama_token_data(id: llama_token($0), logit: 0, p: 0) }
         }
-        for i in 0..<logits.count { candidates[i].logit = logits[i]; candidates[i].p = 0 }
+        for i in 0..<logits.count { candidates[i].id = llama_token(i); candidates[i].logit = logits[i]; candidates[i].p = 0 }
         return candidates.withUnsafeMutableBufferPointer { buf in
             var arr = llama_token_data_array(data: buf.baseAddress, size: buf.count, selected: -1, sorted: false)
             llama_sampler_apply(sampler, &arr)
