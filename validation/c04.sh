@@ -171,8 +171,8 @@ PY
 )"
 # The note job's own state decides, not a clock: the run goes on while the job is running or has work pending; once it is idle the notes are
 # complete or the line fails at once.
-DONE=0; IDLE=False
-while [ "$IDLE" != True ]; do
+DONE=0; IDLE=false
+while [ "$IDLE" != true ]; do
   c w6 bg_wait '{"for":"idle","timeout":10}' 30; IDLE="$(j w6 'r["reached"]')"
 done
 c ms6 memory_state; c ts6 timeline_state
