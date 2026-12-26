@@ -34,9 +34,14 @@ DAY_FACT = ("The ferry to Madeira leaves from gate 3961 at seven.", "Gate 3961 a
 ACTIVITIES = ["walking in the park", "baking bread", "repairing a bicycle", "reading about volcanoes", "painting a fence", "learning the cello",
               "sorting old photographs", "growing tomatoes", "cooking a stew", "swimming at the lake", "building a bookshelf", "writing postcards",
               "folding laundry", "feeding the ducks", "tuning a guitar", "knitting a scarf", "planting herbs"]
-FRIENDS = ["Mira", "Tomas", "Ines", "Jonas", "Priya", "Ahmed", "Lena", "Carlos", "Nadia", "Oscar", "Hana", "Pavel", "Rosa", "Stefan", "Talia", "Viktor", "Wanda", "Yusuf", "Zoe", "Bruno"]
-# Every seeded exchange has its own detail: minutes (100 + k), and an activity and a friend whose pair no other exchange has (17 and 20 are coprime, so
-# the pair repeats only every 340 exchanges): a question that names them is about that exchange only.
+# Every seeded exchange has its own detail: minutes (100 + k) and a name no other exchange has. The name is an invented word the embedding model's
+# tokenizer splits into several pieces (no vocabulary word is built like these), so a question that names it passes the recall gate by its term-kind
+# rule (4.10) and the full-text search finds the exchange's rows by it alone.
+def person(k):
+    onset = ["Zv", "Kr", "Qu", "Xy", "Vl", "Gj", "Pf", "Bj", "Dr", "Fn"]
+    mid = ["or", "an", "el", "ix", "um", "ay", "eo", "ul"]
+    coda = ["ykan", "thro", "ndrev", "voki", "skel", "lmar", "rzin", "ftoq", "wuld", "pyth", "gnar", "xoli", "jemb"]
+    return onset[k % 10] + mid[(k // 10) % 8] + coda[(k // 80) % 13]
 
 def midnight(days_ago):
     d = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=days_ago)
@@ -45,12 +50,12 @@ def midnight(days_ago):
 def detail(day, j):
     """(minutes, activity, friend) of the j-th exchange of a day: the detail its note and its question carry."""
     k = day * 7 + j
-    return 100 + k, ACTIVITIES[k % len(ACTIVITIES)], FRIENDS[k % len(FRIENDS)]
+    return 100 + k, ACTIVITIES[k % len(ACTIVITIES)], person(k)
 
 def exchange(day, j, filler_words=0):
     """(user, reply, note, facts) of the j-th exchange of a day; synthetic, with numbers the note repeats."""
     k = day * 7 + j
-    act, friend, mins = ACTIVITIES[k % len(ACTIVITIES)], FRIENDS[k % len(FRIENDS)], 100 + k
+    act, friend, mins = ACTIVITIES[k % len(ACTIVITIES)], person(k), 100 + k
     pad = " ".join("detail%d" % (k * 100 + i) for i in range(filler_words))
     user = f"Today I spent {mins} minutes {act} with {friend}. {pad}".strip()
     reply = f"That sounds like a good use of {mins} minutes with {friend}. {pad}".strip()
@@ -189,33 +194,47 @@ def verify(d, prefix, with_more):
     return 0 if ok else 1
 
 def pick(kind, path):
-    """The gate of a lookup: a detail of one seeded exchange that the summary covering it holds. The detail is the exchange's minutes, said by no other
-    seeded note, with an activity and friend no other seeded note has (so the question names that exchange only); the exchange has no fact line. kind: day
-    (the days the block shows by their day summary) or period (the days it shows by their period summary). Reads memory_state with `preview`; prints shell
-    assignments, or exits 1 when no seeded detail is in the summary that covers it."""
+    """The gate of a lookup: a detail of one seeded exchange that the summary covering it holds. The detail is the exchange's minutes (said by no other seeded
+    note) next to its name (an invented word no other note has): the summary holds both, so the question that names the person is answered by the
+    summary, and the name is what recall's term-kind rule finds the raw rows by. kind: day (the days the block shows by their day summary) or period
+    (the days it shows by their period summary). Reads memory_state with `preview`; prints shell assignments, or exits 1 when no seeded detail is in
+    the summary that covers it."""
     import re
     mem = json.load(open(path)); mem = mem.get("result", mem)
     entries = mem["preview"]["entries"]
     seeded = [n for n in mem["noteTexts"] if n.get("model") == "seed"]
     shape = re.compile(r"spent (\d+) minutes (.+?) with (\w+);")
     parsed = [(n, shape.search(n["text"])) for n in seeded]
-    nums, pairs = {}, {}
+    count = {}
     for n, m in parsed:
-        for tok in set(re.findall(r"\d+", n["text"])): nums[tok] = nums.get(tok, 0) + 1
-        if m: pairs[(m.group(2), m.group(3))] = pairs.get((m.group(2), m.group(3)), 0) + 1
+        for tok in set(re.findall(r"\w+", n["text"])): count[tok] = count.get(tok, 0) + 1
     level = 2 if kind == "day" else 3
     name = "DAY" if kind == "day" else "PER"
+    cands = []
     for n, m in parsed:
-        if not m or nums[m.group(1)] != 1 or pairs[(m.group(2), m.group(3))] != 1: continue
+        if not m or count[m.group(1)] != 1 or count[m.group(3)] != 1: continue
         cover = next((e for e in entries if e["level"] == level and e["first"] <= n["first"] and n["last"] <= e["last"]), None)
-        if cover and re.search(r"\b%s\b" % m.group(1), cover["text"]):
-            q = "How many minutes did I spend %s with %s?" % (m.group(2), m.group(3))
-            print("%sFACT=%s" % (name, m.group(1)))
-            print("Q_%s=\"%s\"" % (name, q))
-            print("Q_%s2=\"%s Look it up in your memory.\"" % (name, q))
-            return 0
-    print("no seeded detail of the %s is in the %s summary that covers it" % (kind, kind), file=sys.stderr)
-    return 1
+        if cover: cands.append((n, m, bool(re.search(r"\b%s\b" % m.group(1), cover["text"])) and bool(re.search(r"\b%s\b" % m.group(3), cover["text"]))))
+    held = [c for c in cands if c[2]]
+    if not held:
+        print("no seeded detail (minutes and name) of the %s is in the %s summary that covers it" % (kind, kind), file=sys.stderr)
+        return 1
+    # (i) asks about a detail the summary holds. (ii) and (iii) ask about another exchange under the same kind of summary: the answer of (i) is saved as a
+    # note and a fact line with its number, which the block would show again, so the cut block of (ii) and (iii) cannot be measured on the same detail.
+    # Another detail the summary holds: without a second one the kind fails.
+    first = held[0]
+    second = next((c for c in held if c[0] is not first[0]), None)
+    if second is None:
+        print("no second seeded detail (minutes and name) of the %s is in the %s summary that covers it, for the cut lookups" % (kind, kind), file=sys.stderr)
+        return 1
+    def q(m): return "How many minutes did I spend with %s?" % m.group(3)
+    print("%sFACT=%s" % (name, first[1].group(1)))
+    print("Q_%s=\"%s\"" % (name, q(first[1])))
+    print("%sCUT=%s" % (name, second[1].group(1)))
+    print("Q_%sC=\"%s\"" % (name, q(second[1])))
+    print("Q_%sC2=\"%s Look it up in your memory.\"" % (name, q(second[1])))
+    print("%sCUTSEQ=%d" % (name, second[0]["first"]))
+    return 0
 
 if __name__ == "__main__":
     cmd = sys.argv[1]

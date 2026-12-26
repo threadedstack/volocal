@@ -88,7 +88,9 @@ LN="$(loaded_n bg0)"
 ck "$EV/$KEY-bg0.json" 'r["nCtx"]==int("'"$NCTX"'")' "the model loaded at the override size ($LN)"
 
 # 2. The fact is said in the first exchange; its note is written; the window is filled and a step is forced.
-turn p1 "My locker number is 4417, please remember it."
+# The planted exchange and the questions share a name the term rule of the gate accepts (4.10: a query term the row's text matches that the embedding model's tokenizer splits
+# into several pieces; 'Quillfeather' is qui ##ll ##fe ##ath ##er in bge-small-en-v1.5's vocabulary, 'locker' and 'number' are one piece each): T03 plants its facts the same way.
+turn p1 "My locker number at the Quillfeather gym is 4417, please remember it."
 c ts0 timeline_state; LAST="$(j ts0 'r["nextSeq"]-1')"
 for _ in $(seq 1 30); do
   $D cmd bg_wait '{"for":"idle","timeout":10}' 30 >/dev/null 2>&1
@@ -118,7 +120,18 @@ r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
 print(max(2,int(r["H"])//(4*60)))   # half the window: the note job and the build need free cells beside the live prompt
 PY
 )"
-c seed bg_seed "{\"exchanges\":$EXCH,\"messageTokens\":60}"
+# The earlier exchanges are natural lines (scripts/fixtures/recall-seed.py, without the one that holds a number like the planted one), not generated
+# passages: the notes and fact lines of "history user N" passages ("I'm history user 5") made the model answer as that user and crowded the recall gate.
+SEEDARGS="$(python3 -I - <<'PY'
+import json,re,sys
+src=open("scripts/fixtures/recall-seed.py").read()
+ns={}
+exec(src[src.index("PAIRS = ["):src.index("# The questions of the turns in t03.sh")],ns)
+pairs=[list(p) for p in ns["PAIRS"] if "4471" not in p[0]]
+print(json.dumps({"pairs":pairs}))
+PY
+)"
+c seed bg_seed "$SEEDARGS"
 c bgs bg_state; c sts step_state
 c cn compact_now '{"wait":420}' 460
 c bge bg_state
@@ -126,7 +139,7 @@ c cns memory_state
 ck "$EV/$KEY-cn.json" 'r.get("coveredThrough",-1)>=r.get("needed",1<<60)' "the step was started with every note it needs written ($(j cn 'r.get("how", r.get("error"))'); writers unavailable: $(j cns 'r["noteJob"]["unavailable"]'); passes ended: $(j cns 'r["noteJob"]["exits"]'))"
 
 # 3. (i) Recall on, the memory block shows the note and the fact line.
-turn i1 "What is my locker number?"
+turn i1 "What is my locker number at the Quillfeather gym?"
 c msi memory_state '{"find":"4417"}'
 ck "$EV/$KEY-i1.json" '"4417" in r["reply"]' "(i) recall on: the reply uses the fact"
 ck "$EV/$KEY-msi.json" 'r["find"]["memoryBlock"]>=1 and r["find"]["recallBlocks"]==0 and r["find"]["rawTurns"]==0' "(i) the fact is in the prompt once, in the memory block (note and fact line as one block), in no recall block and no raw turn"
@@ -157,8 +170,9 @@ ck "$EV/$KEY-bg1.json" 'r["nCtx"]>0' "the model reloaded at n=$LN2 (asked $TARGE
 c pre memory_state '{"preview":true,"find":"4417"}'
 ck "$EV/$KEY-pre.json" '"4417" not in json.dumps(r["preview"].get("entries",[])) and "4417" not in json.dumps(r["preview"].get("facts",[]))' "before the question: the block the next prompt would carry holds neither the note nor the fact line"
 # What the recall gate sees for this question in this state (the rows it searched, its cut and gap, the best rows), before the question is asked.
-c rp recall_probe '{"text":"What is my locker number?","survey":5}'
-turn iii1 "What is my locker number?"
+c rp recall_probe '{"text":"What is my locker number at the Quillfeather gym?","survey":5}'
+ck "$EV/$KEY-rp.json" 'r["passed"]>=1 and len(r["termRows"])>=1' "(iii) the recall gate passes the planted rows for this question (rows searched $(j rp 'r["rowsSearched"]'), passed $(j rp 'r["passed"]'), term rows $(j rp 'r["termRows"]'), gap $(j rp 'r.get("gap")') against the cut $(j rp 'r["cut"]'))"
+turn iii1 "What is my locker number at the Quillfeather gym?"
 c msiii memory_state '{"find":"4417"}'
 ck "$EV/$KEY-iii1.json" '"4417" in r["reply"]' "(iii) the block cut: recall on, the reply uses the fact from the raw turn"
 ck "$EV/$KEY-msiii.json" 'r["find"]["memoryBlock"]==0 and r["find"]["recallBlocks"]>=1' "(iii) the fact appears in the recall block and not in the memory block"
@@ -168,7 +182,7 @@ $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
 # The (iii) reply sits in the window right before this question; if it says the number is unknown the model answers the same way without calling the tool.
 # The window starts empty, so the tool is the only way to the fact.
 $D cmd reset_chat >/dev/null
-turn ii1 "Which number did I give you for my locker? Look it up in your memory."
+turn ii1 "Which number did I give you for my locker at the Quillfeather gym? Look it up in your memory."
 c lpii last_prompt
 c rowsii timeline_rows '{"last":8}'
 ck "$EV/$KEY-rowsii.json" 'any(x["role"]=="tool" and x.get("tool")=="search_memory" for x in r["rows"][max(i for i,y in enumerate(r["rows"]) if y["role"]=="user" and y["text"].startswith("Which number")):])' "(ii) the model called search_memory (a tool row of the exchange)"

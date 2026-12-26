@@ -44,6 +44,8 @@ read -r WANT WANTFP _ < "$ROOT/build/c01-installed.identity" 2>/dev/null || WANT
 $D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
 c01_require_installed
 c settings0 get_settings; c cfg0 llm_config '{}'; c saving0 timeline_saving '{}'
+ckr_() { ck "$EV/$KEY-$1.json" "$2" "$3"; }
+jx() { j "$@"; }
 PARSED="$(python3 -I - "$EV/$KEY-settings0.json" "$EV/$KEY-saving0.json" "$EV/$KEY-cfg0.json" "$FILE" <<'PY'
 import json,sys
 s=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
@@ -89,7 +91,7 @@ c ru rollup_state
 ck "$EV/$KEY-ru.json" 'r["nothingDue"] and any(s["level"]==2 for s in r["summaries"]) and any(s["level"]==3 for s in r["summaries"])' "the five-week seed is on the phone with its day and period summaries (seeded here when absent)"
 c eb embed_backlog '{"wait":true,"timeout":240}' 270
 ck "$EV/$KEY-eb.json" 'r["backlog"]==0 and r["embedder"]["loaded"]' "every turn, note and summary has its search vector"
-DAYFACT=""; PERFACT=""; Q_DAY=""; Q_PER=""; Q_DAY2=""; Q_PER2=""
+DAYFACT=""; PERFACT=""; Q_DAY=""; Q_PER=""; DAYCUT=""; PERCUT=""; Q_DAYC=""; Q_PERC=""; Q_DAYC2=""; Q_PERC2=""; DAYCUTSEQ=""; PERCUTSEQ=""
 
 # The prompt changes at a step (4.4): the step is taken, its notes are waited for inside the app, and the next prompt carries the block at its highest levels.
 c cn compact_now '{"wait":300}' 340
@@ -99,7 +101,7 @@ SEEDPY="$ROOT/scripts/fixtures/t05-seed.py"
 for K in day period; do
   OUT="$(python3 -I "$SEEDPY" pick $K "$EV/$KEY-msq0.json" 2>"$EV/$KEY-pick-$K.txt")" && eval "$OUT" || { echo "FAIL ($K) the gate: $(cat "$EV/$KEY-pick-$K.txt")"; fail=1; }
 done
-echo "   gates: day ${DAYFACT:-none} ($Q_DAY), period ${PERFACT:-none} ($Q_PER)"
+echo "   gates: day ${DAYFACT:-none} ($Q_DAY), period ${PERFACT:-none} ($Q_PER); cut lookups: day ${DAYCUT:-none} (in its summary: ${DAYCUTINSUMMARY:-}), period ${PERCUT:-none} (in its summary: ${PERCUTINSUMMARY:-})"
 # 2. (i) The summaries shown, recall on: the fact is once in the memory block, in no recall block and no raw turn.
 if [ -n "$DAYFACT" ]; then
 turn d1 "$Q_DAY"; c msd1 memory_state "{\"find\":\"$DAYFACT\"}"
@@ -117,21 +119,52 @@ c msc memory_state '{"preview":true}'
 
 # 3. The window made too small so that the block cuts the summary, for one fact then the other: the second and third load.
 cut_n() {   # $1 = the fact: n for a block that has cut every entry up to and including the one that holds it
-  python3 -I - "$EV/$KEY-msc.json" "$1" <<'PY'
+  python3 -I - "$EV/$KEY-msc.json" "$1" "$2" <<'PY'
 import json,sys
 r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
+seq=int(sys.argv[2]); need=int(sys.argv[3])
 b=r["budget"]; blk=r["preview"]; es=sorted(blk["entries"],key=lambda e:(e["first"],e["level"]))
-held=[i for i,e in enumerate(es) if sys.argv[2] in e["text"]]
+held=[i for i,e in enumerate(es) if e["first"]<=seq<=e["last"]]
 if not held: sys.exit(0)
 idx=max(held)
 cut=sum(e["tokens"] for e in es[:idx+1])
-print(((b["sys"]+b["rul"]+b["tools"]+b["T"]+(blk["tokens"]-cut)+r["newestExchange"]+b["R"])//256)*256)
+# `need` is the room one question needs after the cut, measured by the app (twice the tool result of the exchange, once as the recall block and once as
+# the tool result). The entries after the summary are cut with it, as many as the room needs (the block is the shortest prefix of the cut order that
+# fits, so without them the room would bring the summary back), and the window is the next multiple of 256 above, which the context pads to.
+gran=256
+rest=[e["tokens"] for e in es[idx+1:]]+[f["tokens"] for f in blk["facts"]]
+base=b["sys"]+b["rul"]+b["tools"]+b["T"]+r["newestExchange"]+b["R"]
+extra=0; k=0
+while True:
+    cutk=cut+extra
+    target=base+(blk["tokens"]-cutk)+need
+    n=-(-target//gran)*gran
+    if extra>need+(n-target): break
+    if k>=len(rest): sys.exit(0)
+    extra+=rest[k]; k+=1
+print(n)
 PY
 }
+ROOMPERIOD=""; ROOMDAY=""
+measure_room() {   # $1 = period | day, $2 = the question of the exchange the cut lookup asks about: the room one question needs, measured by the app
+  # With the chat reset and the window not yet narrowed the app has room (the tool's bound does not bite) and shows no block that would leave the exchange's
+  # rows out: the tool result of the exchange's name, one whole hit. Twice that is the room (the recall block, or the tool result, after the cut). The
+  # result must hold the name, or it is not the exchange that was measured.
+  local name="${2%\?}" tok
+  name="${name##* }"
+  $D cmd reset_chat >/dev/null
+  c room-$1 memory_tool_run "{\"query\":\"$name\",\"limit\":1}"
+  tok="$(j room-$1 'r["tokens"] if "'"$name"'" in r["text"] else 0' 2>/dev/null)"
+  if [ "${tok:-0}" -gt 0 ] 2>/dev/null; then
+    echo "   room one question needs ($1): $((2*tok)) tokens (twice the $tok tokens the tool returned for $name)"
+    if [ "$1" = period ]; then ROOMPERIOD=$((2*tok)); else ROOMDAY=$((2*tok)); fi
+  else echo "FAIL the room one question needs was not measured ($1: the tool result for $name is empty or does not hold the name)"; fail=1; fi
+}
 ask_cut() {   # $1 label, $2 fact, $3 recall-off question, $4 recall-on question
-  local label="$1" fact="$2" q2="$3" q3="$4" t
-  t="$(cut_n "$fact")"
-  [ -n "$t" ] || { echo "FAIL ($label) no entry of the measured block holds $fact, so there is nothing to cut"; fail=1; return; }
+  local label="$1" fact="$2" q2="$3" q3="$4" seq="$5" t
+  local room; [ "$label" = period ] && room="$ROOMPERIOD" || room="$ROOMDAY"
+  t="$(cut_n "$seq" "$room")"
+  [ -n "$t" ] || { echo "FAIL ($label) no summary of the measured block covers the exchange of $fact (seq $seq), or the entries after it are too few to leave the room, so there is nothing to cut"; fail=1; return; }
   echo "   n for the block that has cut the summary of $label: $t (from memory_state)"
   $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":{\"nCtx\":$t}}" >/dev/null
   c sel-$label select_model "{\"id\":\"$FILE\",\"force\":true}" 300
@@ -140,20 +173,26 @@ ask_cut() {   # $1 label, $2 fact, $3 recall-off question, $4 recall-on question
   c pre-$label memory_state "{\"preview\":true}"
   ck "$EV/$KEY-pre-$label.json" '"'"$fact"'" not in json.dumps(r["preview"].get("entries",[]))' "before the question: the block the next prompt would carry does not hold the fact ($label)"
   $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
+  c rp2-$label recall_probe "{\"text\":\"$q2\",\"survey\":5}"
+  ckr_ rp2-$label 'len(r["termRows"])+len(r["gapRows"])>=1' "(ii, $label) the recall gate passes a row for the question (term rows $(jx rp2-$label 'len(r["termRows"])'), gap rows $(jx rp2-$label 'len(r["gapRows"])'), free cells $(jx rp2-$label 'r["freeCells"]'))"
   turn t2-$label "$q2"
   c rows-$label timeline_rows '{"last":8}'
   ck "$EV/$KEY-rows-$label.json" 'any(x["role"]=="tool" and x.get("tool")=="search_memory" for x in r["rows"])' "(ii, $label) recall off: the model called search_memory (a tool row of the exchange)"
   ck "$EV/$KEY-t2-$label.json" '"'"$fact"'" in r["reply"]' "(ii, $label) the reply uses the fact the tool returned"
   $D cmd set_setting '{"key":"memory.autoRecall","value":true}' >/dev/null
+  c rp3-$label recall_probe "{\"text\":\"$q3\",\"survey\":5}"
+  ckr_ rp3-$label 'len(r["termRows"])+len(r["gapRows"])>=1' "(iii, $label) the recall gate passes a row for the question (term rows $(jx rp3-$label 'len(r["termRows"])'), gap rows $(jx rp3-$label 'len(r["gapRows"])'), free cells $(jx rp3-$label 'r["freeCells"]'))"
   turn t3-$label "$q3"; c ms3-$label memory_state "{\"find\":\"$fact\"}"
   ck "$EV/$KEY-t3-$label.json" '"'"$fact"'" in r["reply"]' "(iii, $label) the summary cut, recall on: the reply uses the fact from the raw turn"
   ck "$EV/$KEY-ms3-$label.json" 'r["find"]["memoryBlock"]==0 and r["find"]["recallBlocks"]>=1' "(iii, $label) the fact is in the recall block and not in the memory block"
 }
-[ -n "$PERFACT" ] && ask_cut period "$PERFACT" "$Q_PER2" "$Q_PER"
+[ -n "$PERCUT" ] && measure_room period "$Q_PERC"
+[ -n "$DAYCUT" ] && measure_room day "$Q_DAYC"
+[ -n "$PERCUT" ] && [ -n "$ROOMPERIOD" ] && ask_cut period "$PERCUT" "$Q_PERC2" "$Q_PERC" "$PERCUTSEQ"
 # Back to the automatic size for the second measurement of the block, then the day summary (every entry cut).
 $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":null}" >/dev/null
 c sel-auto select_model "{\"id\":\"$FILE\",\"force\":true}" 300
 $D cmd bg_wait '{"for":"idle","timeout":60}' 80 >/dev/null 2>&1
 c msc memory_state '{"preview":true}'
-[ -n "$DAYFACT" ] && ask_cut day "$DAYFACT" "$Q_DAY2" "$Q_DAY"
+[ -n "$DAYCUT" ] && [ -n "$ROOMDAY" ] && ask_cut day "$DAYCUT" "$Q_DAYC2" "$Q_DAYC" "$DAYCUTSEQ"
 exit $fail

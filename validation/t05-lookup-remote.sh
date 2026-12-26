@@ -41,6 +41,8 @@ read -r WANT WANTFP _ < "$ROOT/build/c01-installed.identity" 2>/dev/null || WANT
 [ -n "$WANT" ] && [ "$(phone_identity)" = "$WANT" ] && [ "$(scripts/review.sh fingerprint)" = "$WANTFP" ] || { echo "FAIL the phone does not run this lane's current build: run c01@0-install first"; exit 1; }
 $D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
 c settings0 get_settings
+ckr_() { ckr "$@"; }
+jx() { jr "$@"; }
 PARSED="$(python3 -I - "$EV/remote-lookup-settings0.json" <<'PY'
 import json,sys
 st=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
@@ -87,12 +89,12 @@ ckr eb 'r["backlog"]==0 and r["embedder"]["loaded"]' "every turn, note and summa
 turn w0 "Say hello in one short sentence."
 c msc memory_state '{"preview":true}'
 ckr msc 'r["preview"]["shown"]' "the block of the local prompt is measured ($(jr msc 'r["mem"]') tokens)"
-DAYFACT=""; PERFACT=""; Q_DAY=""; Q_PER=""; Q_DAY2=""; Q_PER2=""
+DAYFACT=""; PERFACT=""; Q_DAY=""; Q_PER=""; DAYCUT=""; PERCUT=""; Q_DAYC=""; Q_PERC=""; Q_DAYC2=""; Q_PERC2=""; DAYCUTSEQ=""; PERCUTSEQ=""
 SEEDPY="$ROOT/scripts/fixtures/t05-seed.py"
 for K in day period; do
   OUT="$(python3 -I "$SEEDPY" pick $K "$EV/remote-lookup-msc.json" 2>"$EV/remote-lookup-pick-$K.txt")" && eval "$OUT" || { echo "FAIL ($K) the gate: $(cat "$EV/remote-lookup-pick-$K.txt")"; fail=1; }
 done
-echo "   gates: day ${DAYFACT:-none} ($Q_DAY), period ${PERFACT:-none} ($Q_PER)"
+echo "   gates: day ${DAYFACT:-none} ($Q_DAY), period ${PERFACT:-none} ($Q_PER); cut lookups: day ${DAYCUT:-none} (in its summary: ${DAYCUTINSUMMARY:-}), period ${PERCUT:-none} (in its summary: ${PERCUTINSUMMARY:-})"
 
 # (i) The summaries shown, recall on: once in the request's memory block.
 one_request() {   # $1 label, $2 fact, $3 question
@@ -137,26 +139,59 @@ use_window "$FULL"
 
 # (ii) and (iii): the summary cut, at a window the server reports and the measured block sets.
 cut_n() {
-  python3 -I - "$EV/remote-lookup-msc.json" "$1" <<'PY'
+  python3 -I - "$EV/remote-lookup-msc.json" "$1" "$2" <<'PY'
 import json,sys
 r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
+seq=int(sys.argv[2]); need=int(sys.argv[3])
 b=r["budget"]; blk=r["preview"]; es=sorted(blk["entries"],key=lambda e:(e["first"],e["level"]))
-held=[i for i,e in enumerate(es) if sys.argv[2] in e["text"] and e["level"]>=2]
+held=[i for i,e in enumerate(es) if e["first"]<=seq<=e["last"] and e["level"]>=2]
 if not held: sys.exit(0)
 idx=max(held)
 cut=sum(e["tokens"] for e in es[:idx+1])
-print(((b["sys"]+b["rul"]+b["tools"]+b["T"]+(blk["tokens"]-cut)+r["newestExchange"]+b["R"])//256)*256)
+# `need` is the room one question needs after the cut, measured by the app (twice the tool result of the exchange, once as the recall block and once as
+# the tool result). The entries after the summary are cut with it, as many as the room needs (the block is the shortest prefix of the cut order that
+# fits, so without them the room would bring the summary back), and the window is the next multiple of 256 above, which the context pads to.
+gran=256
+rest=[e["tokens"] for e in es[idx+1:]]+[f["tokens"] for f in blk["facts"]]
+base=b["sys"]+b["rul"]+b["tools"]+b["T"]+r["newestExchange"]+b["R"]
+extra=0; k=0
+while True:
+    cutk=cut+extra
+    target=base+(blk["tokens"]-cutk)+need
+    n=-(-target//gran)*gran
+    if extra>need+(n-target): break
+    if k>=len(rest): sys.exit(0)
+    extra+=rest[k]; k+=1
+print(n)
 PY
 }
+ROOMPERIOD=""; ROOMDAY=""
+measure_room() {   # $1 = period | day, $2 = the question of the exchange the cut lookup asks about: the room one question needs, measured by the app
+  # With the chat reset and the window not yet narrowed the app has room (the tool's bound does not bite) and shows no block that would leave the exchange's
+  # rows out: the tool result of the exchange's name, one whole hit. Twice that is the room (the recall block, or the tool result, after the cut). The
+  # result must hold the name, or it is not the exchange that was measured.
+  local name="${2%\?}" tok
+  name="${name##* }"
+  $D cmd reset_chat >/dev/null
+  c room-$1 memory_tool_run "{\"query\":\"$name\",\"limit\":1}"
+  tok="$(jr room-$1 'r["tokens"] if "'"$name"'" in r["text"] else 0' 2>/dev/null)"
+  if [ "${tok:-0}" -gt 0 ] 2>/dev/null; then
+    echo "   room one question needs ($1): $((2*tok)) tokens (twice the $tok tokens the tool returned for $name)"
+    if [ "$1" = period ]; then ROOMPERIOD=$((2*tok)); else ROOMDAY=$((2*tok)); fi
+  else echo "FAIL the room one question needs was not measured ($1: the tool result for $name is empty or does not hold the name)"; fail=1; fi
+}
 ask_cut() {
-  local label="$1" fact="$2" q2="$3" q3="$4" t
-  t="$(cut_n "$fact")"
-  [ -n "$t" ] || { echo "FAIL ($label) no summary in the measured block holds $fact, so there is no summary to cut"; fail=1; return; }
+  local label="$1" fact="$2" q2="$3" q3="$4" seq="$5" t
+  local room; [ "$label" = period ] && room="$ROOMPERIOD" || room="$ROOMDAY"
+  t="$(cut_n "$seq" "$room")"
+  [ -n "$t" ] || { echo "FAIL ($label) no summary of the measured block covers the exchange of $fact (seq $seq), or the entries after it are too few to leave the room, so there is no summary to cut"; fail=1; return; }
   echo "   window for the block that has cut the summary of $label: $t (from memory_state)"
   use_window "$t"
   # The request's block changes at a step (4.4): the step at this window rebuilds it without the cut summary.
   c cnx-$label compact_now '{"wait":300}' 340
   $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
+  c rp2-$label recall_probe "{\"text\":\"$q2\",\"survey\":5}"
+  ckr_ rp2-$label 'len(r["termRows"])+len(r["gapRows"])>=1' "(ii, $label) the recall gate passes a row for the question (term rows $(jx rp2-$label 'len(r["termRows"])'), gap rows $(jx rp2-$label 'len(r["gapRows"])'), free cells $(jx rp2-$label 'r["freeCells"]'))"
   turn t2-$label "$q2"
   c rows-$label timeline_rows '{"last":8}'
   ckr rows-$label 'any(x["role"]=="tool" and x.get("tool")=="search_memory" for x in r["rows"])' "(ii, $label) recall off: the model called search_memory"
@@ -169,6 +204,8 @@ ask_cut() {
   c bt3-$label last_remote_body '{}'
   ckr bt3-$label '"'"$fact"'" not in json.loads(r["body"])["messages"][0]["content"] and any("'"$fact"'" in (m["content"] if isinstance(m["content"],str) else json.dumps(m["content"])) for m in json.loads(r["body"])["messages"][1:])' "(iii, $label) the fact is in the recall block and not in the memory block"
 }
-[ -n "$PERFACT" ] && ask_cut period "$PERFACT" "$Q_PER2" "$Q_PER"
-[ -n "$DAYFACT" ] && ask_cut day "$DAYFACT" "$Q_DAY2" "$Q_DAY"
+[ -n "$PERCUT" ] && measure_room period "$Q_PERC"
+[ -n "$DAYCUT" ] && measure_room day "$Q_DAYC"
+[ -n "$PERCUT" ] && [ -n "$ROOMPERIOD" ] && ask_cut period "$PERCUT" "$Q_PERC2" "$Q_PERC" "$PERCUTSEQ"
+[ -n "$DAYCUT" ] && [ -n "$ROOMDAY" ] && ask_cut day "$DAYCUT" "$Q_DAYC2" "$Q_DAYC" "$DAYCUTSEQ"
 exit $fail

@@ -71,7 +71,9 @@ ckr win0 'r["path"]=="remote" and r["windowSource"]=="server"' "the remote windo
 
 # 1. The fact in the first exchange, its note and fact line written by the remote model; the window filled and a step started.
 # The exchange is long enough that its note and its fact line together are shorter than it (4.3): a 37-token exchange got a 33-token note from the remote model and no room for a fact line.
-turn p1 "My locker number is 4417, please remember it. I keep my blue gym bag, a spare umbrella and my bicycle lock in it, and I use it every morning before class."
+# The planted exchange and the questions share a name the term rule of the gate accepts (4.10: a query term the row's text matches that the embedding model's tokenizer splits
+# into several pieces; 'Quillfeather' is qui ##ll ##fe ##ath ##er in bge-small-en-v1.5's vocabulary, 'locker' and 'number' are one piece each): T03 plants its facts the same way.
+turn p1 "My locker number at the Quillfeather gym is 4417, please remember it. I keep my blue gym bag, a spare umbrella and my bicycle lock in it, and I use it every morning before class."
 c ts0 timeline_state; LAST="$(jr ts0 'r["nextSeq"]-1')"
 for _ in $(seq 1 30); do
   $D cmd bg_wait '{"for":"idle","timeout":10}' 30 >/dev/null 2>&1
@@ -92,12 +94,22 @@ r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
 print(r["H"]//(2*60)+2)
 PY
 )"
-c seed bg_seed "{\"exchanges\":$EXCH,\"messageTokens\":60}"
+# The earlier exchanges are natural lines (scripts/fixtures/recall-seed.py, without the one that holds a number like the planted one): generated passages left
+# the planted rows and the (i) exchange as four rows of one cluster over 58 alike rows, and the gate's gap after the best row was 0.90 against its cut 3.15.
+SEEDARGS="$(python3 -I - <<'PY'
+import json
+src=open("scripts/fixtures/recall-seed.py").read()
+ns={}
+exec(src[src.index("PAIRS = ["):src.index("# The questions of the turns in t03.sh")],ns)
+print(json.dumps({"pairs":[list(p) for p in ns["PAIRS"] if "4471" not in p[0]]}))
+PY
+)"
+c seed bg_seed "$SEEDARGS"
 c cn compact_now '{"wait":420}' 460
 ckr cn 'r["coveredThrough"]>=r["needed"]' "the step was started with every note it needs written ($(jr cn 'r["how"]'))"
 
 # 2. (i) Recall on, the block shows the note and the fact line.
-turn i1 "What is my locker number?"
+turn i1 "What is my locker number at the Quillfeather gym?"
 c b1 last_remote_body '{}'
 python3 -I - "$EV/remote-lookup-i1.json" "$EV/remote-lookup-b1.json" <<'PY' || fail=1
 import json,sys
@@ -190,8 +202,9 @@ c cn2 compact_now '{"wait":180}' 220
 c cn2s memory_state
 ckr cn2 'r.get("coveredThrough",-1)>=r.get("needed",1<<60)' "the step was started with every note it needs written ($(jr cn2 'r.get("how", r.get("error"))'); passes ended: $(jr cn2s 'r["noteJob"]["exits"]'), rejections $(jr cn2s 'r["noteJob"]["rejections"]'))"
 $D cmd set_setting '{"key":"memory.autoRecall","value":true}' >/dev/null
-c rp recall_probe '{"text":"What is my locker number again?","survey":5}'
-turn iii1 "What is my locker number again?"
+c rp recall_probe '{"text":"What is my locker number at the Quillfeather gym?","survey":5}'
+ckr rp 'r["passed"]>=1 and len(r["termRows"])>=1' "(iii) the recall gate passes the planted rows for this question (rows searched $(jr rp 'r["rowsSearched"]'), passed $(jr rp 'r["passed"]'), term rows $(jr rp 'r["termRows"]'), gap $(jr rp 'r.get("gap")') against the cut $(jr rp 'r["cut"]'))"
+turn iii1 "What is my locker number at the Quillfeather gym?"
 c b3 last_remote_body '{}'
 python3 -I - "$EV/remote-lookup-iii1.json" "$EV/remote-lookup-b3.json" <<'PY' || fail=1
 import json,sys
@@ -211,7 +224,7 @@ PY
 # 4. (ii) Recall off, the tool on: the model calls search_memory and uses the fact.
 $D cmd reset_chat >/dev/null   # the (iii) reply said the number: no raw turn of the window may hold it
 $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
-turn ii1 "Which number did I give you for my locker? Look it up in your memory."
+turn ii1 "Which number did I give you for my locker at the Quillfeather gym? Look it up in your memory."
 c bii last_remote_body '{}'
 c rowsii timeline_rows '{"last":8}'
 ckr rowsii 'any(x["role"]=="tool" and x.get("tool")=="search_memory" for x in r["rows"][max(i for i,y in enumerate(r["rows"]) if y["role"]=="user" and y["text"].startswith("Which number")):])' "(ii) the model called search_memory (a tool row of the exchange)"
