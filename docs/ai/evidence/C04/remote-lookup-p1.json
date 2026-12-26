@@ -1,0 +1,65 @@
+{
+  "cmd" : "timeline_turn",
+  "endMs" : 594006690.84070802,
+  "id" : "c179828681317387",
+  "launch" : "20261226-042359-b19d",
+  "ok" : true,
+  "result" : {
+    "backend" : "remote",
+    "firstTokenMs" : 1461.3550833892077,
+    "history" : 4,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 641,
+      "total" : 927
+    },
+    "recall" : {
+      "block" : "",
+      "ceiling" : 0,
+      "cut" : 3.1549872653504707,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 0,
+      "gapRows" : [
+
+      ],
+      "passed" : 0,
+      "query" : "My locker number at the Quillfeather gym is 4417, please remember it. I keep my blue gym bag, a spare umbrella and my bicycle lock in it, and I use it every morning before class.",
+      "rows" : [
+
+      ],
+      "rowsSearched" : 0,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 52.338500041514635,
+      "seq" : 2261,
+      "spread" : 0,
+      "termRows" : [
+
+      ],
+      "tokens" : 0,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 52.340875030495226,
+      "undefined" : "fewer than two rows",
+      "used" : 0
+    },
+    "reply" : "I'll remember that your locker number is 4417 at the Quillfeather gym. You keep your blue gym bag, a spare umbrella, and your bicycle lock in it every morning before class.",
+    "toolCalls" : [
+      "search_memory"
+    ],
+    "toolResults" : [
+      {
+        "name" : "search_memory",
+        "text" : "nothing found"
+      }
+    ],
+    "totalMs" : 12861.026541679166
+  },
+  "startMs" : 593993829.37658298
+}

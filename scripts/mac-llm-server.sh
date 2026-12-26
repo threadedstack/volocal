@@ -41,7 +41,7 @@ HOST="${VOLOCAL_LLM_HOST:-$(tailnet_ip)}"
 # true only if the pidfile pid is alive AND is a llama-server/ollama process (guards against pid reuse)
 is_ours() { ps -p "$1" -o command= 2>/dev/null | grep -Eq 'llama-server|ollama'; }
 running() { [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null && is_ours "$(cat "$PIDFILE")"; }
-port_busy() { lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; }
+port_busy() { nc -z -G 2 "$HOST" "$PORT" >/dev/null 2>&1; }
 
 # verify_sha <path> <sha256>: hashes once; a marker keyed by size+mtime skips the hash on later starts.
 verify_sha() {
@@ -89,8 +89,7 @@ start() {
   local model
   rm -f "$PIDFILE"
   if port_busy; then
-    echo "port $PORT is already in use by an untracked process (pidfile missing); not starting:" >&2
-    lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >&2 || true
+    echo "port $PORT is already in use by an untracked process (pidfile missing); not starting" >&2
     echo "kill it or set VOLOCAL_LLM_PORT" >&2
     exit 1
   fi

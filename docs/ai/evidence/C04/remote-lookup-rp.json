@@ -1,0 +1,79 @@
+{
+  "cmd" : "recall_probe",
+  "endMs" : 594128912.53508306,
+  "id" : "c179828694812558",
+  "launch" : "20261226-042359-b19d",
+  "ok" : true,
+  "result" : {
+    "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-26, the user said: What is my locker number at the Quillfeather gym?\n2026-12-26, you replied: I keep my locker number 4417 at the Quillfeather gym.\n2026-12-26, the user said: My locker number at the Quillfeather gym is 4417, please remember it. I keep my blue gym bag, a spare umbrella and my bicycle lock in it, and I use it every morning before class.\n2026-12-26, you replied: I'll remember that your locker number is 4417 at the Quillfeather gym. You keep your blue gym bag, a spare umbrella, and your bicycle lock in it every morning before class.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+    "ceiling" : 2938,
+    "cut" : 3.1549872653504707,
+    "embedder" : "bge-small-en-v1.5-q8_0",
+    "freeCells" : 2938,
+    "gap" : 2.805982577640953,
+    "gapRows" : [
+
+    ],
+    "passed" : 2,
+    "query" : "What is my locker number at the Quillfeather gym?",
+    "readSpeed" : 939.439247390079,
+    "rows" : [
+      2261,
+      2263,
+      2305,
+      2306
+    ],
+    "rowsSearched" : 44,
+    "rulesBlock" : "",
+    "rulesTokens" : 0,
+    "rulesUsed" : 0,
+    "searchMs" : 55.955499992705882,
+    "spread" : 0.31107861727906611,
+    "termRows" : [
+      2261,
+      2263,
+      2305,
+      2306
+    ],
+    "tokens" : 220,
+    "top" : [
+      {
+        "corrected" : 1.0468389058227174,
+        "cosine" : 0.95989805459976196,
+        "hub" : 0.46085417898077713,
+        "seq" : 2305
+      },
+      {
+        "corrected" : 0.81220331933509793,
+        "cosine" : 0.86576956510543823,
+        "hub" : 0.50723278647974923,
+        "seq" : 2261
+      },
+      {
+        "corrected" : 0.78573235199211888,
+        "cosine" : 0.82609385251998901,
+        "hub" : 0.45435232865182978,
+        "seq" : 2306
+      },
+      {
+        "corrected" : 0.70109344521207673,
+        "cosine" : 0.78789585828781128,
+        "hub" : 0.46259524696751647,
+        "seq" : 2263
+      },
+      {
+        "corrected" : 0.17395772546101995,
+        "cosine" : 0.53273510932922363,
+        "hub" : 0.47940946880139801,
+        "seq" : 2267
+      }
+    ],
+    "topicMatched" : [
+
+    ],
+    "totalMs" : 65.732666640542448,
+    "used" : 4,
+    "waitSeconds" : 60
+  },
+  "startMs" : 594128846.22025001
+}

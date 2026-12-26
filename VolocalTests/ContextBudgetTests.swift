@@ -287,10 +287,18 @@ final class ContextBudgetTests: XCTestCase {
         XCTAssertTrue(body.contains(#""stream_options":{"include_usage":true}"#), "the request asks the server for its token counts")
         // The calibration of the remote cut reads that usage: its prompt tokens less what the request's parts counted to, per message.
         let usage = try XCTUnwrap(remote.lastStats.usage?.promptTokens)
-        XCTAssertEqual(RemoteHistoryCut.perMessageTokens(usagePrompt: usage, counted: (tokens: 47, messages: 10)), 3)
-        XCTAssertEqual(RemoteHistoryCut.perMessageTokens(usagePrompt: 40, counted: (tokens: 47, messages: 10)), 0, "never negative")
-        XCTAssertNil(RemoteHistoryCut.perMessageTokens(usagePrompt: nil, counted: (tokens: 47, messages: 10)), "no usage: the loaded template's markers are used instead")
-        XCTAssertNil(RemoteHistoryCut.perMessageTokens(usagePrompt: 77, counted: nil))
+        XCTAssertNotNil(usage)
+        // Two requests of different sizes give the framing per message and the fixed part; one size gives nothing, and what the reports prove is then their own.
+        let two = try XCTUnwrap(RemoteHistoryCut.framing(samples: [FramingSample(messages: 14, extra: 77), FramingSample(messages: 16, extra: 87)]))
+        XCTAssertEqual(two.perMessage, 5.0, accuracy: 1e-9); XCTAssertEqual(two.fixed, 7)
+        XCTAssertNil(RemoteHistoryCut.framing(samples: [FramingSample(messages: 14, extra: 77)]))
+        XCTAssertEqual(RemoteHistoryCut.proven(samples: [FramingSample(messages: 14, extra: 77)]) ?? 0, 5.5, accuracy: 1e-9)
+        // the widest pair is used, and a fit that would count less than a report held proved is not used
+        let wide = [FramingSample(messages: 14, extra: 77), FramingSample(messages: 16, extra: 87), FramingSample(messages: 80, extra: 407)]
+        let w = try XCTUnwrap(RemoteHistoryCut.framing(samples: wide))
+        XCTAssertEqual(w.perMessage, (407.0 - 77) / 66, accuracy: 1e-9)
+        XCTAssertNil(RemoteHistoryCut.framing(samples: [FramingSample(messages: 14, extra: 77), FramingSample(messages: 40, extra: 400), FramingSample(messages: 80, extra: 407)]),
+                     "the middle report is above the line through the ends: the fit would count less than it proved")
     }
 
     func testAServerThatRejectsStreamOptionsIsAskedAgainWithoutThemAndRemembered() async throws {

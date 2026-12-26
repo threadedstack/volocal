@@ -1,50 +1,57 @@
 {
   "cmd" : "side_build",
-  "endMs" : 546670914.82474995,
-  "id" : "c17982394907795",
-  "launch" : "20261225-154529-4265",
+  "endMs" : 566332191.72462499,
+  "id" : "c17982591501822",
+  "launch" : "20261225-212314-7f32",
   "ok" : true,
   "result" : {
     "background" : {
       "build" : {
-        "cellsRead" : 0,
-        "footprintMB" : 0,
-        "readMs" : 0
+        "cellsRead" : 256,
+        "footprintMB" : 493.5,
+        "readMs" : 761.54208400000005
       },
       "forced" : 1,
       "inPlaceRewrites" : 0,
       "lastBuild" : {
-        "buildTokens" : 1081,
-        "cellsRead" : 994,
-        "footprintMB" : 759.79999999999995,
+        "buildTokens" : 1103,
+        "cellsRead" : 864,
+        "footprintMB" : 605.70000000000005,
         "forced" : false,
-        "k" : 1,
-        "leaving" : 11,
-        "readMs" : 3150.3607489999999
+        "k" : 6,
+        "leaving" : 30,
+        "readMs" : 6194.7807509999993
       },
       "lastSwap" : {
-        "entries" : 994,
-        "ms" : 1.0727500000000001,
-        "positions" : 994,
+        "entries" : 864,
+        "ms" : 3.2960829999999999,
+        "positions" : 864,
         "way" : 1
       },
       "mechanism" : 2,
       "mechanismLabel" : "second sequence in shared cells",
       "plan" : {
-        "build" : 1036,
+        "build" : 907,
         "due" : false,
-        "k" : 1,
+        "k" : 2,
         "leaving" : 0,
         "path" : "sharedCells",
-        "threshold" : 1216
+        "threshold" : 1136
       },
-      "readCells" : 3654,
-      "readTokensPerSecond" : 314.81283562750815,
-      "stepInProgress" : false,
+      "readCells" : 6564,
+      "readTokensPerSecond" : 195.95308857613057,
+      "stepInProgress" : true,
       "swaps" : 1,
       "swapWay" : 1
     },
-    "swapped" : false
+    "during" : {
+      "buildCells" : 128,
+      "buildEntries" : 128,
+      "pipeline" : "listening",
+      "running" : "build-read",
+      "waitedMs" : 436.16509437561035
+    },
+    "injected" : true
   },
-  "startMs" : 546670914.21420801
+  "startMs" : 566330882.579041
 }

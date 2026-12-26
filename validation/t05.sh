@@ -40,7 +40,7 @@ PY
 turn() { c "$1" timeline_turn "{\"text\":\"$2\",\"timeout\":$TURN_LIMIT}" $((TURN_LIMIT+20)); }
 phone_identity() { $D cmd build_identity 2>/dev/null | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(d.get('result',d)['sha256'])" 2>/dev/null; }
 $D ensure >/dev/null 2>&1
-read -r WANT WANTFP < "$ROOT/build/c01-installed.identity" 2>/dev/null || WANT=""
+read -r WANT WANTFP _ < "$ROOT/build/c01-installed.identity" 2>/dev/null || WANT=""
 [ -n "$WANT" ] && [ "$(phone_identity)" = "$WANT" ] && [ "$(scripts/review.sh fingerprint)" = "$WANTFP" ] || { echo "FAIL the phone does not run this lane's current build: run c01@0-install first"; exit 1; }
 $D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
 c01_require_installed
@@ -127,6 +127,8 @@ while [ $((SECONDS-t0)) -lt "$ROLLUP_LIMIT" ]; do
   $D cmd bg_wait '{"for":"idle","timeout":60}' 80 >/dev/null 2>&1
 done
 ck "$EV/$KEY-ru.json" '"'"$DONE"'"=="1"' "the jobs ran until nothing is due ($(j ru 'r["accepted"]') summaries written, rejections $(j ru 'r["rejections"]'), failures $(j ru 'r["failures"]'))"
+# The prompt changes at a step (4.4): the step is taken, its notes are waited for inside the app, and the next prompt carries the block at its highest levels.
+c cn compact_now '{"wait":300}' 340
 c ts1 timeline_state; c ms1 memory_state; c ru2 rollup_state
 cp "$EV/$KEY-ru.json" "$EV/$KEY-rollup.json"; cp "$EV/$KEY-ms1.json" "$EV/$KEY-memory.json"; cp "$EV/$KEY-ts1.json" "$EV/$KEY-timeline-after.json"
 python3 -I $SEED verify "$EV" "$KEY-" 2>&1 | sed "s#^#  #" | tee "$EV/$KEY-verify.txt"

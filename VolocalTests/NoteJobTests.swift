@@ -76,7 +76,7 @@ final class NoteJobTests: XCTestCase {
         XCTAssertEqual(r.system, CompactionJob.systemPrompt)
         XCTAssertTrue(r.user.hasPrefix("Conversation:\nUser: question word0x0"))
         let src = r.user.replacingOccurrences(of: "Conversation:\n", with: "")
-        XCTAssertEqual(r.maxTokens, tokens(src), "the output is bounded by the source's own size")
+        XCTAssertEqual(r.maxTokens, tokens(src) + tokens(CompactionJob.framing), "the generation limit is the source's size plus the form the output is written in")
     }
 
     func testTheNewestExchangeWaitsForItsReplyToBeFinal() async throws {
@@ -112,6 +112,24 @@ final class NoteJobTests: XCTestCase {
         XCTAssertEqual(e.map { [$0.firstSeq, $0.lastSeq] }, [[1, 4], [6, 7]])
     }
 
+    /// c04-lookup (local): an exchange cut inside its fact lines that is the last of its run (a Reset marker follows) has no exchange to join it. It must not wait for ever
+    /// with every note after it blocked: it is noted with its whole sentences.
+    func testAnExchangeCutInsideItsFactLinesAtTheEndOfARunIsNotedAndTheNotesAfterTheMarkerFollow() async throws {
+        let s = try await store(rows: 2)
+        try await s.append(TimelineTurn(seq: 5, id: UUID(), ts: t0.addingTimeInterval(5), role: .reset, text: ""))
+        try await s.append(TimelineTurn(seq: 6, id: UUID(), ts: t0.addingTimeInterval(6), role: .user, text: "after the reset one two three"))
+        try await s.append(TimelineTurn(seq: 7, id: UUID(), ts: t0.addingTimeInterval(7), role: .assistant, text: "reply one two three four"))
+        var n = 0
+        let w = Writer { _ in n += 1; return n == 1 ? .written(NoteOutput(text: "NOTE: One whole sentence.\nFACTS:\n- a fa", finished: false, tokens: nil)) : Writer.note() }
+        let j = job(s, [w])
+        j.discardProgress()
+        try await s.setMetaValue(NoteChunkSize.key(model: "model.gguf"), "100000")
+        _ = await j.run(stop: IdleStop())
+        let e = try await s.entries()
+        XCTAssertEqual(e.map { [$0.firstSeq, $0.lastSeq] }, [[1, 4], [6, 7]], "both runs are noted, the first with its whole sentences")
+        XCTAssertEqual(e.first?.text, "One whole sentence.")
+    }
+
     // MARK: Facts
 
     func testFactsAreSavedWithTheirSourceRowAndDeDuplicated() async throws {
@@ -128,19 +146,15 @@ final class NoteJobTests: XCTestCase {
 
     // MARK: Rejections and their remedies
 
-    func testARejectedNoteSavesNothingAndIsRetriedAtALaterBreakWithOneMoreExchangeWhenItWasTooShort() async throws {
+    func testARejectedNoteSavesNothingAndTheSamePassRetriesWithOneMoreExchangeWhenItWasTooShort() async throws {
         let s = try await store(rows: 4, exchangeWords: 3)
         // A note of ten words is never shorter than an exchange of ten tokens, but is shorter than two.
         let w = Writer { _ in Writer.note("one two three four five six seven eight nine ten") }
         let j = job(s, [w])
-        let first = await j.run(stop: IdleStop())
-        XCTAssertFalse(first, "a rejection ends the pass: it is retried at a later break")
-        var e = try await s.entries()
-        XCTAssertTrue(e.isEmpty)
-        XCTAssertEqual(j.rejections["notShorter"], 1)
         _ = await j.run(stop: IdleStop())
-        e = try await s.entries()
-        XCTAssertEqual(e.map { [$0.firstSeq, $0.lastSeq] }, [[1, 4], [5, 8]], "the next attempt took one more exchange and passed, and c then held two")
+        let e = try await s.entries()
+        XCTAssertEqual(j.rejections["notShorter"], 1, "the single exchange was refused once and nothing was saved for it")
+        XCTAssertEqual(e.map { [$0.firstSeq, $0.lastSeq] }, [[1, 4], [5, 8]], "the same pass took one more exchange and passed, and c then held two, with no new turn")
         XCTAssertEqual(j.chunkSize(model: "model.gguf")?.learned, w.requests.last.map { tokens($0.user.replacingOccurrences(of: "Conversation:\n", with: "")) })
     }
 
@@ -152,12 +166,38 @@ final class NoteJobTests: XCTestCase {
         let j = job(s, [w])
         _ = await j.run(stop: IdleStop())
         XCTAssertEqual(j.rejections["numberNotInSource"], 1)
-        var e = try await s.entries()
-        XCTAssertTrue(e.isEmpty)
-        _ = await j.run(stop: IdleStop())
-        e = try await s.entries()
+        let e = try await s.entries()
         XCTAssertEqual(e.first.map { [$0.firstSeq, $0.lastSeq] }, [1, 2], "split into its single exchanges")
         XCTAssertEqual(e.last?.lastSeq, 6, "and the rest follows")
+    }
+
+    func testARejectionWithNoRemedyLeftEndsThePassAndTheSameRequestIsNotRepeatedInIt() async throws {
+        let s = try await store(rows: 4)
+        try await s.setMetaValue(NoteChunkSize.key(model: "model.gguf"), "100000")
+        let w = Writer { _ in Writer.note("It was 99 degrees.") }
+        let j = job(s, [w])
+        _ = await j.run(stop: IdleStop())
+        // Two exchanges refused, then the first single exchange refused, which would ask for those two again: already refused, so the pass ends.
+        XCTAssertEqual(w.requests.count, 2)
+        XCTAssertEqual(j.rejections["numberNotInSource"], 2)
+        let e = try await s.entries()
+        XCTAssertTrue(e.isEmpty)
+    }
+
+    /// c04-lookup (03:32): rows 310-311 (22 tokens, "A line for the long fact." / "Noted.") and the two exchanges 310-313 (70 tokens) were both refused `notShorter`
+    /// (the output was cut inside its fact lines) and the pass went single, joined, single, joined: 356 passes, 713 rejections, covered through row 308 for
+    /// seven minutes. A refused joined chunk takes one more exchange; the third exchange gives a source the output fits in.
+    func testARefusedJoinedChunkTakesOneMoreExchangeInsteadOfGoingBackToTheSingle() async throws {
+        let s = try await store(rows: 4)
+        let cut = NoteWriteResult.written(NoteOutput(text: "NOTE: A note that runs on.\nFACTS:\n- a fa", finished: false, tokens: nil))
+        let w = Writer { r in r.user.contains("word2x0") ? Writer.note() : cut }
+        let j = job(s, [w])
+        _ = await j.run(stop: IdleStop())
+        _ = await j.run(stop: IdleStop())
+        let e = try await s.entries()
+        XCTAssertEqual(e.first.map { [$0.firstSeq, $0.lastSeq] }, [1, 6], "the single, then two, then three exchanges were asked for")
+        XCTAssertEqual(w.requests.prefix(3).map { tokens($0.user) }.sorted(), w.requests.prefix(3).map { tokens($0.user) }, "each request is longer than the one before")
+        XCTAssertLessThan(w.requests.count, 8, "no pass repeats a refused chunk")
     }
 
     func testAnOutputCutOffByTheBoundKeepsWholeSentencesOrIsRejected() async throws {

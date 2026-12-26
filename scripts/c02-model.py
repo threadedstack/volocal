@@ -15,7 +15,7 @@ src = open(os.path.join(HERE, "c01-model.py")).read()
 exec(compile(src[:src.index("if len(sys.argv) < 2 or sys.argv[1] == \"--list\":")], "c01-model.py", "exec"), globals())
 
 TURN_S = 25.0        # a spoken or injected turn, utterance to the end of the reply (c01-model.py: "a turn is about 25 s")
-NCTX = 4096          # the user-override size of c02.sh
+NCTX = 8192          # the user-override size of c02.sh
 TURNS_MAIN = 10      # injected turns of c02.sh (t1..t10)
 BUILDS_MAIN = 5      # builds of c02.sh
 SPOKEN = 6           # spoken turns of c02.sh's spoken part (warm-up, three normal, one that interrupts a build; one extra recording copy)

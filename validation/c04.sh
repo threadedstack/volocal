@@ -39,7 +39,13 @@ d=json.load(open(sys.argv[1])); r=d.get("result",d)
 print(json.dumps(eval(sys.argv[2])))
 PY
 }
-turn() { c "$1" timeline_turn "{\"text\":\"$2\",\"timeout\":$TURN_LIMIT}" $((TURN_LIMIT+20)); }
+turn() {
+  c "$1" timeline_turn "{\"text\":\"$2\",\"timeout\":$TURN_LIMIT}" $((TURN_LIMIT+20))
+  # A turn that got no reply: the app log of the turn is saved now, before anything relaunches the app (the log reads the current process only).
+  if [ "$(j "$1" 'r.get("ok", True)' 2>/dev/null)" = false ] || ! grep -q '"prefix"' "$EV/$KEY-$1.json" 2>/dev/null; then
+    $D logs "c04-$1" $((TURN_LIMIT+30)) > /dev/null 2>&1 || true
+  fi
+}
 # 0. The phone runs this lane's build, the model is on it, and the settings to put back are read.
 # The build (and its bundled C01 calibration) is installed by c01@0-install; this check fails unless the phone still runs it.
 . scripts/c01-install-check.sh
@@ -51,8 +57,8 @@ PARSED="$(python3 -I - "$EV/$KEY-settings0.json" "$EV/$KEY-saving0.json" "$EV/$K
 import json,sys
 s=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
 st,sv,cf,f=s(sys.argv[1]),s(sys.argv[2]),s(sys.argv[3]),sys.argv[4]
-print("MODE0=%s SAVING0=%s CAM0=%s RECALL0=%s TOK0=%s AUTO0=%s" % (st["llm"]["mode"], "true" if sv["saving"] else "false", st["camera"]["mode"],
-      "true" if st["memory"]["autoRecall"] else "false", cf["maxTokens"], "false" if st.get("autoCompactOffByModelID",{}).get(f) else "true"))
+print("MODE0=%s SAVING0=%s CAM0=%s RECALL0=%s TOK0=%s AUTO0=%s GREEDY0=%s" % (st["llm"]["mode"], "true" if sv["saving"] else "false", st["camera"]["mode"],
+      "true" if st["memory"]["autoRecall"] else "false", cf["maxTokens"], "false" if st.get("autoCompactOffByModelID",{}).get(f) else "true", "true" if cf["temperature"]==0 else "false"))
 PY
 )" || { echo "FAIL cannot read the settings to put back: nothing was changed"; exit 1; }
 SAVED=0; eval "$PARSED"
@@ -61,6 +67,7 @@ restore() {
   $D cmd reset_chat >/dev/null 2>&1; $D cmd mic_isolate '{"on":false}' >/dev/null 2>&1
   if [ "$SAVED" = 1 ]; then
     $D cmd llm_config "{\"maxTokens\":$TOK0}" >/dev/null 2>&1
+    [ "$GREEDY0" = true ] || $D cmd llm_config '{"greedy":false}' >/dev/null 2>&1   # sampling back as the first llm_config read it
     $D cmd timeline_saving "{\"on\":$SAVING0}" >/dev/null 2>&1
     $D cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAM0\"}" >/dev/null 2>&1
     $D cmd set_setting "{\"key\":\"memory.autoRecall\",\"value\":$RECALL0}" >/dev/null 2>&1
@@ -81,7 +88,7 @@ $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
 $D cmd timeline_saving '{"on":true}' >/dev/null
 $D cmd set_setting "{\"key\":\"autoCompactByModelID.$FILE\",\"value\":true}" >/dev/null
 c select select_model "{\"id\":\"$FILE\",\"force\":true}" 300
-c llm llm_config '{"maxTokens":96}'
+c llm llm_config '{"maxTokens":96,"greedy":true}'   # replies are read for a fact: greedy, as t03 and the lookups do (it ran at temperature 0.7)
 $D cmd timeline_erase >/dev/null; $D cmd reset_chat >/dev/null
 c s0 bg_state; c bud0 budget_state
 N="$(j bud0 'r["n"]')"
@@ -135,7 +142,9 @@ r=(lambda d:d.get("result",d))(json.load(open(sys.argv[3])))
 print(max(2,min(int(v*fill)//(2*60), int(r["H"])//(2*60))))
 PY
 )"
-c seed bg_seed "{\"exchanges\":$EXCH,\"messageTokens\":60}"
+# The seeded exchanges come with their notes (the harness writes one note each, as t05-seed does), so the window is filled to what the step needs and the note job owes the
+# check only its own turns (q1..q4 and b1..b3: seven notes) instead of one note for each of the ~83 exchanges nobody said.
+c seed bg_seed "{\"exchanges\":$EXCH,\"messageTokens\":60,\"notes\":true}"
 turn q1 "What is my name and where do I live?"
 c ms1 memory_state '{"find":"Dana"}'
 c lp1 last_prompt
@@ -169,27 +178,35 @@ r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
 print(r["coveredThrough"])
 PY
 )"
-t0=$SECONDS; DONE=0
-while [ $((SECONDS-t0)) -lt "$NOTES_LIMIT" ]; do
-  $D cmd bg_wait '{"for":"idle","timeout":10}' 30 >/dev/null 2>&1
-  c ms6 memory_state; c ts6 timeline_state
-  if python3 -I - "$EV/$KEY-ms6.json" "$EV/$KEY-ts6.json" <<'PY'
+# The note job's own state decides, not a clock: the run goes on while the job is running or has work pending; once it is idle the notes are
+# complete or the line fails at once.
+DONE=0; IDLE=false
+while [ "$IDLE" != true ]; do
+  c w6 bg_wait '{"for":"idle","timeout":10}' 30; IDLE="$(j w6 'r["reached"]' 2>/dev/null)"
+  [ "$IDLE" = true ] || [ "$IDLE" = false ] || { echo "FAIL the idle work's state could not be read: $(head -c 300 "$EV/$KEY-w6.json")"; fail=1; break; }
+done
+c ms6 memory_state; c ts6 timeline_state
+if python3 -I - "$EV/$KEY-ms6.json" "$EV/$KEY-ts6.json" <<'PY'
 import json,sys
 ld=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
 m,t=ld(sys.argv[1]),ld(sys.argv[2])
 sys.exit(0 if m["coveredThrough"]>=t["nextSeq"]-3 else 1)
 PY
-  then DONE=1; break; fi
-done
+then DONE=1; fi
 ck "$EV/$KEY-ms6.json" '"'"$DONE"'"=="1"' "after turns with short breaks the notes still complete across the breaks (covered through row $(j ms6 'r["coveredThrough"]'))"
 for i in 1 2 3 4 5; do turn k$i "One more small thing about the number $((i+20)), in one short sentence."; done
 python3 -I - "$EV" "$KEY" "$N" <<'PY' || fail=1
 import json,sys
 ev,key,n=sys.argv[1:4]
 ld=lambda f:(lambda d:d.get("result",d))(json.load(open(f"{ev}/{key}-{f}.json")))
-ts=[ld(f"k{i}") for i in range(1,6)]+[ld(f"b{i}") for i in (1,2,3)]
-ok=all(t["prefix"]["total"]<=int(n) for t in ts)
-print(("PASS " if ok else "FAIL ")+"turns back to back and after short breaks: every prompt stays inside n=%s (largest %d)"%(n,max(t["prefix"]["total"] for t in ts)))
+names=[f"k{i}" for i in range(1,6)]+[f"b{i}" for i in (1,2,3)]
+ts={f:ld(f) for f in names}
+lost=[f for f in names if "prefix" not in ts[f]]   # an injected turn that got no reply: the harness file holds its error, not a reply
+for f in lost:
+    err=json.load(open(f"{ev}/{key}-{f}.json")).get("error")
+    print(f"FAIL turn {f} produced no reply ({err}); the app log of the turn: build/evidence/c04-{f}.log")
+ok=not lost and all(t["prefix"]["total"]<=int(n) for t in ts.values())
+if not lost: print(("PASS " if ok else "FAIL ")+"turns back to back and after short breaks: every prompt stays inside n=%s (largest %d)"%(n,max(t["prefix"]["total"] for t in ts.values())))
 sys.exit(0 if ok else 1)
 PY
 

@@ -6,15 +6,13 @@
 # budget leaves; the history in use is the room H less less than one exchange, no prompt is over n less the reply reserve, RAM holds exactly the
 # window, a fact planted early is answered while the window holds it, a picture turn is counted (its measured image tokens are in h), a relaunch
 # restores the newest whole exchanges that fit n and the next turn's window is H again. The automatic size (the filled window, its read, and a
-# normal turn against the baseline) is validation/c03-full.sh: that read alone does not fit this part.
+# normal turn within AU03's first-audio limit) is validation/c03-full.sh: that read alone does not fit this part.
 # Time: about 270 s (the last run reached the end of step 1 at 253 s of its own clock: deploy 22 s, setup and load 100 s, steps 1a to 1d 130 s).
 # Evidence -> docs/ai/evidence/C03/ (files named p2-*).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 EV="$ROOT/docs/ai/evidence/C03"; mkdir -p "$EV"
 MODE=check; DROOT="$ROOT"
-PIN="$(cat "$ROOT/scripts/c03-pin")"
-BASE="$EV/baseline.json"
 d() { (cd "$DROOT" && scripts/device.sh "$@"); }
 fail=0
 ck() { python3 -I - "$1" "$2" "$3" <<'PY' || fail=1
@@ -29,6 +27,9 @@ val() { python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); r=d.get(
 # Settings this run changes go back on every exit path.
 restore() {
   [ -n "${CAMMODE:-}" ] && d cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}" > "$EV/p2-exit-camera.json" 2>&1
+  # The Brain tab must be on screen for its reset control to exist (a relaunch closes Settings): without it the override stays on the phone and
+  # every later check starts on a window too small for its terms.
+  d cmd open_settings '{"tab":"brain"}' > "$EV/p2-exit-open.json" 2>&1
   d cmd ui_action '{"id":"brain.nctx.reset"}' > "$EV/p2-exit-nctx.json" 2>&1
   d cmd llm_config "{\"maxTokens\":${ORIGTOK:-160}}" > "$EV/p2-exit-tokens.json" 2>&1
   d cmd set_setting "{\"key\":\"memory.autoRecall\",\"value\":${ORIGRECALL:-true}}" > "$EV/p2-exit-recall.json" 2>&1
@@ -61,10 +62,6 @@ seed() {   # <tag> <exchanges> <plant 0|1>
   c "$1" seed_history "$(seedbody "$2" "$3")" 120
 }
 
-[ -f "$BASE" ] || { echo "FAIL no baseline at $BASE: scripts/c03-baseline.sh $PIN turns makes it"; exit 1; }
-BC=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1])).get('_commit',''))" "$BASE")
-[ "$BC" = "$PIN" ] || { echo "FAIL $BASE was made at '$BC', not at the pinned commit $PIN"; exit 1; }
-git merge-base --is-ancestor "$BC" main || { echo "FAIL the baseline's commit $BC is not an ancestor of main"; exit 1; }
 d deploy > "$EV/p2-deploy-$MODE.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
 mark() { echo "[phone $SECONDS s] $1"; }; mark deploy
 c 00-ready wait_ready '{"timeout":240}' 260
@@ -129,10 +126,27 @@ mark "before step 1c"
 c 01c-reset reset_chat '{}'
 # The first turn is a text turn: with the camera off no picture is taken (the look tool is not on offer), so h before the picture holds none.
 c 01c-cam0 state '{}'; CAMMODE=$(val 01c-cam0 "r['settings']['camera']['mode']")
+# The picture turn is answered from the attached picture alone: with the camera on the model may call `look` and answer from the camera instead, so the
+# camera stays off. The projector is loaded only while the camera mode is not off (VisionCoordinator), and this step needs it: it is loaded once here, from
+# the path the app itself holds for the active model (the state's local models: `mmprojRelativePath`, under Documents/models), after the text turn, long
+# after the coordinator unloaded it when the camera went off. Each is asserted before the turn; the criterion below is unchanged.
+PROJ=$(python3 -I - "$EV/p2-01c-cam0.json" <<'PY'
+import json,sys,os
+d=json.load(open(sys.argv[1])); r=d.get("result",d)
+active=os.path.basename(r["settings"]["activeModelID"])
+for m in r["localModels"]["models"]:
+    if os.path.basename(m["id"])==active and m.get("mmprojRelativePath"): print("models/"+m["mmprojRelativePath"]); break
+PY
+)
+[ -n "$PROJ" ] || { echo "FAIL step 1c: the active model has no projector in the app's model list (p2-01c-cam0.json)"; exit 1; }
+isok() { python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get('ok') is True else 1)" "$EV/p2-$1.json"; }
 c 01c-camoff set_setting '{"key":"camera.mode","value":"off"}'
 c 01c-t0 timeline_turn '{"text":"What colour is the shape in front of you?"}' 90
 c 01c-b0 budget_state '{}'
-c 01c-attach attach_image '{"path":"red-circle.png"}'
+c 01c-vis1 vision_load "{\"path\":\"$PROJ\"}" 120; isok 01c-vis1 || { echo "FAIL step 1c: the projector did not load: $(head -c 300 "$EV/p2-01c-vis1.json")"; exit 1; }
+c 01c-attach attach_image '{"path":"red-circle.png"}'; isok 01c-attach || { echo "FAIL step 1c: the picture was not attached: $(head -c 300 "$EV/p2-01c-attach.json")"; exit 1; }
+c 01c-vis2 vision_state '{}'
+[ "$(val 01c-vis2 "r['loaded'] is True and r['pendingImages'] == 1")" = True ] || { echo "FAIL step 1c: before the picture turn the projector is not loaded or the picture is not pending: $(head -c 300 "$EV/p2-01c-vis2.json")"; exit 1; }
 c 01c-t1 timeline_turn '{"text":"What colour is the shape in this picture?"}' 90
 c 01c-b1 budget_state '{}'
 c 01c-camback set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}"
@@ -143,8 +157,11 @@ def r(n): d=json.load(open(f"{ev}/p2-{n}.json")); return d.get("result",d)
 a,b=r("01c-b0"),r("01c-b1"); grow=b["h"]-a["h"]
 t=r("01c-t1")["reply"].lower()
 image=b["history"]["imageTokens"]   # what the projector measured for the picture
-print(("PASS " if grow>=image>0 else "FAIL ")+f"h grew by {grow}, at least the picture's measured {image} tokens")
-sys.exit(0 if grow>=image>0 and "red" in t else 1)
+ok1=grow>=image>0
+print(("PASS " if ok1 else "FAIL ")+f"h grew by {grow}, at least the picture's measured {image} tokens")
+ok2="red" in t
+print(("PASS " if ok2 else "FAIL ")+f"the reply names the picture's colour: {t[:120]!r}")
+sys.exit(0 if ok1 and ok2 else 1)
 PY
 
 mark "before step 1d"

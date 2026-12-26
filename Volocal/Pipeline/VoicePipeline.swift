@@ -267,6 +267,10 @@ final class VoicePipeline: ObservableObject {
     /// conversation, so they are registered once the pipeline exists and read it through the provider.
     private func setupEngineJobs() {
         let local = llmManager.local
+        idle.stopSnapshot = { [weak local] in
+            guard let p = local?.background.progress else { return [:] }
+            return ["done": p.done, "total": p.total]
+        }
         local.background.messages = { [weak self] in self?.conversationHistory.chatMessages ?? [] }
         local.background.exchangesFinal = { [weak self] in self?.exchangesFinal ?? false }
         local.background.revision = { [weak self] in self?.historyRevision ?? 0 }
@@ -316,6 +320,15 @@ final class VoicePipeline: ObservableObject {
 
     /// What search leaves out because the prompt already shows it: the live window and the memory block's spans.
     var searchExclusions: [ClosedRange<Int64>] { liveWindowRows + memoryShownRows() }
+
+    /// What a search before the next request leaves out (4.9): the live window and the rows of the block THAT request will carry. On the remote path
+    /// the request can rebuild its block (a step), so the rows its block no longer shows are findable for it and the rows it newly shows are not;
+    /// the last request's block says neither. `conversation` is what the request will send (the utterance included).
+    func searchExclusions(forNext conversation: [ChatMessage]) async -> [ClosedRange<Int64>] {
+        guard SettingsStore.shared.llm.mode != .localOnly else { return searchExclusions }
+        let part = await llmManager.nextRemoteMemory(conversation)
+        return liveWindowRows + MemoryShown(parts: [part].compactMap { $0 }).ranges
+    }
 
     /// Row numbers of the live window: search leaves it out.
     var liveWindowRows: [ClosedRange<Int64>] {
@@ -972,7 +985,9 @@ final class VoicePipeline: ObservableObject {
 
     /// The reply stream of the turn: the whole history, with the enabled tools while rounds remain.
     private func replyStream(offerTools: Bool) -> AsyncThrowingStream<LLMEvent, Error> {
-        llmManager.streamResponse(messages: conversationHistory.chatMessages, tools: offerTools ? toolRegistry.enabledSpecs() : [], renderTools: toolRegistry.enabledSpecs())
+        // The route of this reply is the route of the backend that answers it: local only emits no route event, so it is set here, whatever the reply before it took.
+        if let route = llmManager.fixedRoute { activeRoute = route }
+        return llmManager.streamResponse(messages: conversationHistory.chatMessages, tools: offerTools ? toolRegistry.enabledSpecs() : [], renderTools: toolRegistry.enabledSpecs())
     }
 
     /// Images the next user turn carries (spec 4H); consumed by `handleUtterance`.
@@ -1149,8 +1164,11 @@ final class VoicePipeline: ObservableObject {
         RecallStatus.shared.autoWait = recallMeasurements().delays.median
         guard let timeline, timeline.isOpen else { report.skipped = "no timeline"; return report }
         let t0 = CACurrentMediaTime()
+        var next = conversationHistory.chatMessages
+        if newest == nil { next.append(ChatMessage(role: .user, content: query)) }
+        let excluded = await searchExclusions(forNext: next)
         let out = await TimelineSearch(store: timeline.store, embedder: recallEmbedder)
-            .recall(query, calibration: recallCalibration, excluding: searchExclusions, newest: newest, survey: survey, memory: memory, topics: topics.map(\.id))
+            .recall(query, calibration: recallCalibration, excluding: excluded, newest: newest, survey: survey, memory: memory, topics: topics.map(\.id))
         report.searchMs = (CACurrentMediaTime() - t0) * 1000
         report.skipped = out.skipped
         report.rowsSearched = out.rowsSearched

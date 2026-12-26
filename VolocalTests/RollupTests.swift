@@ -195,7 +195,7 @@ final class RollupTests: XCTestCase {
         XCTAssertEqual(e[0].startTs, at(day: 0, hour: 1)); XCTAssertEqual(e[0].endTs, at(day: 0, hour: 3).addingTimeInterval(30))
         XCTAssertEqual(e[0].sourceLevel, 0); XCTAssertEqual(e[0].model, "model.gguf")
         XCTAssertEqual(calls, 1)
-        XCTAssertEqual(r.maxTokens, tokens(r.user.replacingOccurrences(of: "Conversation:\n", with: "")), "bounded by its source")
+        XCTAssertEqual(r.maxTokens, tokens(r.user.replacingOccurrences(of: "Conversation:\n", with: "")) + tokens(CompactionJob.framing), "limit = its source plus the output form")
     }
 
     func testTheInputIsTheNotesWhenTheRawTurnsDoNotFitC() async throws {

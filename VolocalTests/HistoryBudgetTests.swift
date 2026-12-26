@@ -56,7 +56,7 @@ final class HistoryBudgetTests: XCTestCase {
             var input = ChatTemplates.qwen3.fitInput(persona: "persona", protectedSuffix: "", history: history, thinking: .off, imageTokens: { _ in 0 }, tooling: nil)
             input.systemHead = ""; input.systemTail = ""; input.generationPrefix = ""
             for i in input.turns.indices { input.turns[i].head = ""; input.turns[i].tail = "" }
-            let fit = LLMManager.fitWhole(input, limit: limit, perMessage: perMessage, framed: 1, count: { Self.count($0) })
+            let fit = LLMManager.fitWhole(input, limit: limit, perMessage: Double(perMessage), framed: 1, count: { Self.count($0) })
             let whole = fit.tokens + perMessage * (fit.turns.count + 1)
             XCTAssertLessThanOrEqual(whole, limit, "inside the limit (per message \(perMessage))")
             // The next older exchange, with its framing, would not fit.
@@ -66,6 +66,81 @@ final class HistoryBudgetTests: XCTestCase {
             XCTAssertGreaterThan(whole + exchange, limit, "the exchange the cut left out would not fit: \(whole) + \(exchange) vs \(limit)")
             XCTAssertEqual(fit.turns.last.map { history[$0.source].content }, "newest", "the newest turn is kept")
         }
+    }
+
+    /// The framing is rounded once over the whole request, not per message: 5.4 tokens over 80 messages reserve 432, not 480, and the per-message shares add up to the same.
+    func testFramingIsRoundedOnceOverTheWholeRequest() {
+        XCTAssertEqual(RemoteHistoryCut.framing(5.4, messages: 80), 432)
+        XCTAssertEqual(RemoteHistoryCut.framing(5, messages: 80), 400, "a whole framing gives what it gave before")
+        XCTAssertEqual(RemoteHistoryCut.framing(0.4, messages: 80), 32)
+        for pm in [5.4, 0.4, 5.0, 3.75] {
+            for m in [1, 7, 80] {
+                let shares = (0..<m).reduce(0) { $0 + RemoteHistoryCut.framing(pm, messageFromNewest: $1) }
+                XCTAssertEqual(shares, RemoteHistoryCut.framing(pm, messages: m), "pm \(pm) over \(m)")
+            }
+        }
+    }
+
+    /// With a fractional framing the cut keeps the exchange that fits under the exact count and the old per-message ceiling would have dropped.
+    func testAFractionalFramingKeepsTheExchangeThatFits() {
+        let history = Self.exchanges(60) + [ChatMessage(role: .user, content: "newest")]
+        var input = ChatTemplates.qwen3.fitInput(persona: "persona", protectedSuffix: "", history: history, thinking: .off, imageTokens: { _ in 0 }, tooling: nil)
+        input.systemHead = ""; input.systemTail = ""; input.generationPrefix = ""
+        for i in input.turns.indices { input.turns[i].head = ""; input.turns[i].tail = "" }
+        let pm = 5.4
+        let limit = 1_500
+        let exact = LLMManager.fitWhole(input, limit: limit, perMessage: pm, framed: 1, count: { Self.count($0) })
+        let ceiled = LLMManager.fitWhole(input, limit: limit, perMessage: 6, framed: 1, count: { Self.count($0) })
+        XCTAssertGreaterThanOrEqual(exact.turns.count, ceiled.turns.count, "never keeps less than the per-message ceiling did")
+        let used = exact.tokens + RemoteHistoryCut.framing(pm, messages: exact.turns.count + 1)
+        XCTAssertLessThanOrEqual(used, limit, "inside the limit")
+        let first = try! XCTUnwrap(exact.turns.first).source
+        let exchange = Self.count(history[first - 2].content) + Self.count(history[first - 1].content) + RemoteHistoryCut.framing(pm, messages: exact.turns.count + 3) - RemoteHistoryCut.framing(pm, messages: exact.turns.count + 1)
+        XCTAssertGreaterThan(used + exchange, limit, "the next exchange would not fit")
+    }
+
+    /// c03-remote on the phone (app log `[llm.remote] window start=100 kept=79 of=179 room=2825 memory=573 n=4096`, evidence docs/ai/evidence/C03/r2-03-*): window 4096,
+    /// reply 48, system 210, tools 423, memory block 573, so with the request's fixed tokens (7) the room is 4096-210-423-48-7-573 = 2835. The 79 kept messages hold
+    /// 2344 text tokens, the exchange before them 60; the server counted 3957 for the request (783 system, 423 tools, 2344 text, 407 framing: 5 per message and 7
+    /// fixed). The two requests before it (14 messages: 1076 reported, 999 counted; 16: 1115, 1028) give exactly that. With the exchange kept the request is
+    /// 4022, inside 4048. Reset chat cleared those and the cut fell back on a whole 6 per message (the only whole number between the 5.2 the exchange needed and
+    /// the 6.1 the window needed): 81 messages reserved 486 against 405 used, and the exchange that fit was dropped.
+    func testTheFramingTheServerReportedSurvivesAResetAndKeepsTheExchangeThatFits() {
+        let cut = RemoteHistoryCut()
+        cut.lastCounted = (tokens: 999, messages: 14); cut.absorb(usage: 1076)
+        cut.lastCounted = (tokens: 1028, messages: 16); cut.absorb(usage: 1115)
+        cut.start = 40; cut.anchor = "user|x"
+        cut.reset()
+        XCTAssertEqual(cut.start, 0); XCTAssertNil(cut.anchor)
+        let cal = try! XCTUnwrap(RemoteHistoryCut.framing(samples: cut.samples), "the calibration survives a new conversation")
+        XCTAssertEqual(cal.perMessage, 5.0, accuracy: 1e-9); XCTAssertEqual(cal.fixed, 7)
+        let room = 4096 - 210 - 0 - 423 - 48 - cal.fixed - 573
+        XCTAssertEqual(room, 2835)
+        func keptMessages(_ pm: Double) -> Int {
+            let counts = [30, 30] + (0..<79).map { $0 < 70 ? 30 : 29 }   // the exchange before (60) and 79 messages (70 x 30 + 9 x 29 = 2361: the last 17 less, below)
+            var c = counts; c[c.count - 1] -= 17                         // 2344 text tokens in all
+            let roles: [ChatMessage.Role] = [.user, .assistant] + (0..<79).map { $0 % 2 == 0 ? .user : .assistant }
+            let sized = c.enumerated().map { i, t in t + RemoteHistoryCut.framing(pm, messageFromNewest: c.count - 1 - i) }
+            return c.count - HistoryWindow.start(roles: roles, tokens: sized, room: room)
+        }
+        XCTAssertEqual(keptMessages(cal.perMessage), 81, "calibrated by the server's two reports the exchange that fits is kept")
+        XCTAssertEqual(keptMessages(6), 79, "with a whole 6 per message (the fallback after a reset) it was dropped")
+    }
+
+    /// The calibration describes one server's template: another base URL or model name clears it.
+    func testAnotherEndpointClearsTheFramingSamples() {
+        let cut = RemoteHistoryCut()
+        cut.adopt(endpoint: "http://a|m1")
+        cut.lastCounted = (tokens: 999, messages: 14); cut.absorb(usage: 1076)
+        cut.adopt(endpoint: "http://a|m1")
+        XCTAssertEqual(cut.samples.count, 1, "the same endpoint keeps it")
+        cut.lastCounted = (tokens: 1028, messages: 16)
+        cut.adopt(endpoint: "http://a|m2")
+        XCTAssertTrue(cut.samples.isEmpty, "another model: no stale sample mixes into a new fit")
+        XCTAssertNil(cut.lastCounted)
+        cut.lastCounted = (tokens: 1028, messages: 16); cut.absorb(usage: 1115)
+        cut.adopt(endpoint: "http://b|m2")
+        XCTAssertTrue(cut.samples.isEmpty, "another base URL")
     }
 
     func testBoundedReadDropsTheFewestOldestWholeExchanges() async {

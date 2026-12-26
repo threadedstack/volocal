@@ -98,6 +98,9 @@ final class LlamaCancelState: @unchecked Sendable {
         cond.unlock()
     }
 
+    /// Background work begins with no turn in flight: an abort left by an earlier cancel is cleared, a suspend stays.
+    func beginJobs() { rearm() }
+
     /// Aborts and holds the abort until `resume()` (app resigned active).
     func suspend() {
         cond.lock()

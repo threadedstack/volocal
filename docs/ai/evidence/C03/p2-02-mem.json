@@ -1,0 +1,82 @@
+{
+  "cmd" : "memory",
+  "endMs" : 553745396.31354105,
+  "id" : "c179824656521269",
+  "launch" : "20261225-174953-2b3b",
+  "ok" : true,
+  "result" : {
+    "availableMB" : 2782.3000000000002,
+    "bootCeilingMB" : 4096,
+    "bootOrder" : [
+      "stt",
+      "tts",
+      "llm",
+      "embedder"
+    ],
+    "bootPeakMB" : 790.79999999999995,
+    "bootPeakPass" : true,
+    "bootPeakPctOfCeiling" : 19.300000000000001,
+    "ceilingMB" : 4096,
+    "components" : {
+      "embedder" : 5.0999999999999996,
+      "llm" : 536.20000000000005,
+      "stt" : 118.3,
+      "tts" : 78
+    },
+    "coreMLFirst" : true,
+    "entitled" : true,
+    "fit" : {
+      "bartowski\/Llama-3.2-1B-Instruct-GGUF\/Llama-3.2-1B-Instruct-Q4_K_M.gguf" : "fits",
+      "bartowski\/Llama-3.2-3B-Instruct-GGUF\/Llama-3.2-3B-Instruct-Q4_K_M.gguf" : "fits",
+      "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_M.gguf" : "fits",
+      "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf" : "fits",
+      "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf" : "fits",
+      "LiquidAI\/LFM2.5-2.6B-GGUF\/LFM2.5-2.6B-Q4_K_M.gguf" : "fits",
+      "unsloth\/Qwen3-1.7B-GGUF\/Qwen3-1.7B-Q4_K_M.gguf" : "fits"
+    },
+    "footprintMB" : 1313.7,
+    "lifecycle" : {
+      "backgroundUnloads" : 0,
+      "isInactive" : false,
+      "lastParkFreedMB" : 0,
+      "lastReloadMs" : 0,
+      "lastWarningDetail" : {
+
+      },
+      "lastWarningDroppedMB" : 0,
+      "lastWarningShed" : [
+
+      ],
+      "memoryWarnings" : 0,
+      "parked" : false,
+      "plannedFootprintMB" : 1457.3,
+      "reloadBudgetMs" : 3000,
+      "reloadCount" : 0
+    },
+    "llm" : {
+      "estimate" : {
+        "actualMB" : 541.39999999999998,
+        "arch" : "qwen35",
+        "errorPercent" : -3.2000000000000002,
+        "estMB" : 524.10000000000002,
+        "source" : "anchored"
+      },
+      "loaded" : true,
+      "measuredResidentMB" : 472.5,
+      "nCtx" : 36864,
+      "parkedForBackground" : false
+    },
+    "llmCheckpointMB" : 458.10000000000002,
+    "llmModelSizeMB" : 1255.7,
+    "noLLMCeilingMB" : 4096,
+    "othersMB" : 319.39999999999998,
+    "perComponent" : {
+      "llm" : 536.20000000000005,
+      "llmCheckpoint" : 458.10000000000002,
+      "stt" : 118.3,
+      "tts" : 78
+    },
+    "physicalMemoryMB" : 5639.8999999999996
+  },
+  "startMs" : 553745395.17349994
+}

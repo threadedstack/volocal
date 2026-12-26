@@ -1,8 +1,8 @@
 {
   "cmd" : "set_setting",
-  "endMs" : 534196150.51854098,
-  "id" : "c17982270157175",
-  "launch" : "20261225-122939-772a",
+  "endMs" : 587320682.70574999,
+  "id" : "c17982801408899",
+  "launch" : "20261226-031431-1824",
   "ok" : true,
   "result" : {
     "activeModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
@@ -19,9 +19,12 @@
       "bargeNearEndMs" : 50,
       "preferredIOBufferMs" : 10
     },
+    "autoCompactOffByModelID" : {
+
+    },
     "camera" : {
       "intervalMs" : 1000,
-      "mode" : "onRequest",
+      "mode" : "off",
       "position" : "front"
     },
     "catalogRefresh" : false,
@@ -99,7 +102,8 @@
     "loadedVersion" : 4,
     "loadingOverride" : null,
     "memory" : {
-      "autoRecall" : false
+      "autoRecall" : false,
+      "summariseEvery" : "2weeks"
     },
     "migratedFrom" : null,
     "recoveredFromCorruption" : false,
@@ -118,5 +122,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 534196142.279625
+  "startMs" : 587320674.49458301
 }

@@ -59,8 +59,35 @@ enum HarnessCommandsBackground {
         h.register("side_build") { args in
             guard local.background.mechanism != nil else { throw HarnessError("no proven build mechanism for this model (context-calibration.json)") }
             let swapsBefore = local.background.swaps + local.background.inPlaceRewrites
-            local.background.forcedLeaving = (args["leaving"] as? Int) ?? 1
+            // `natural`: the step is the app's own (it is due by its arithmetic); nothing is forced, the call only observes it and injects.
+            if (args["natural"] as? Bool) != true { local.background.forcedLeaving = (args["leaving"] as? Int) ?? 1 }
             pipeline.idle.poke()
+            // `during`: the build is observed being read (the job running with cells in the build lane, a state condition) and the turn (`turn`: text) or the
+            // recording (`audio`: a file in Documents) is injected from here, in the app, at that moment: the command's own round trip cannot let the build end first.
+            if let during = args["during"] as? [String: Any], let ctx = local.context {
+                let limit = (args["timeout"] as? Double) ?? Double((args["timeout"] as? Int) ?? 60)
+                let t0 = Date()
+                var seen = false
+                while Date().timeIntervalSince(t0) < limit {
+                    let playing = (during["whilePlaying"] as? Bool) != true || pipeline.state == .speaking   // optional: a reply still being played
+                    if pipeline.idle.runningJob == BuildReadJob.jobName, await ctx.jobResident(.build) > 0, playing { seen = true; break }
+                    try await Task.sleep(for: .milliseconds(2))
+                }
+                let state: [String: Any] = ["pipeline": "\(pipeline.state)", "running": pipeline.idle.runningJob ?? NSNull(), "buildEntries": await ctx.jobResident(.build), "buildCells": await ctx.jobCells(.build),
+                                            "waitedMs": Date().timeIntervalSince(t0) * 1000]
+                guard seen else { return ["injected": false, "during": state, "background": local.background.json] as [String: Any] }
+                var inj: [String: Any]?
+                if let text = during["turn"] as? String {
+                    pipeline.debugInjectUtterance(text)
+                    let t1 = Date()
+                    while pipeline.currentResponse.isEmpty, Date().timeIntervalSince(t1) < 60 { try await Task.sleep(for: .milliseconds(5)) }
+                } else if let rel = during["audio"] as? String {
+                    inj = try await HarnessCommands.injectAudio(pipeline: pipeline, rel: rel)
+                }
+                var out: [String: Any] = ["injected": true, "during": state, "background": local.background.json]
+                if let inj, let a = inj["startedAt"] as? Double, let b = inj["speechEndAt"] as? Double { out["recordingMs"] = (b - a) * 1000 }
+                return out
+            }
             if let wait = args["wait"] as? Double ?? (args["wait"] as? Int).map(Double.init), wait > 0 {
                 let t0 = Date()
                 while Date().timeIntervalSince(t0) < wait, local.background.swaps + local.background.inPlaceRewrites == swapsBefore {
@@ -121,43 +148,92 @@ enum HarnessCommandsBackground {
             let first = (args["first"] as? Int) ?? 0
             var msgs: [(ConversationMessage.Role, String)] = []
             if (args["keep"] as? Bool) == true { msgs = pipeline.conversationHistory.map { ($0.role, $0.rawText ?? $0.text) } }
-            for i in 0..<n {
-                msgs.append((.user, HarnessCommandsContext.ProbeText.passage("history user \(first + i)", tokens: per, count: { ctx.tokenCountNow($0) })))
-                msgs.append((.assistant, HarnessCommandsContext.ProbeText.passage("history reply \(first + i)", tokens: per, count: { ctx.tokenCountNow($0) })))
+            // `pairs`: [[user, reply]] of natural lines used in order instead of the generated passages (a seed whose notes and fact lines read like a conversation).
+            let pairs = (args["pairs"] as? [[String]])?.filter { $0.count == 2 } ?? []
+            if !pairs.isEmpty {
+                for p in pairs { msgs.append((.user, p[0])); msgs.append((.assistant, p[1])) }
+            } else {
+                for i in 0..<n {
+                    msgs.append((.user, HarnessCommandsContext.ProbeText.passage("history user \(first + i)", tokens: per, count: { ctx.tokenCountNow($0) })))
+                    msgs.append((.assistant, HarnessCommandsContext.ProbeText.passage("history reply \(first + i)", tokens: per, count: { ctx.tokenCountNow($0) })))
+                }
             }
             pipeline.debugSeedHistory(msgs)
+            // `notes: true`: the seeded exchanges get their notes straight away (one level-1 note per exchange, written like `timeline_seed` writes notes), so the
+            // note job owes the check only its own turns and not a backlog of exchanges it never said.
+            if (args["notes"] as? Bool) == true, let store = pipeline.timeline?.store {
+                let seeded = pipeline.conversationHistory
+                var i = 0
+                while i + 1 < seeded.count {
+                    let u = seeded[i], a = seeded[i + 1]
+                    if let first = u.seq, let last = a.seq {
+                        let label = String(u.text.prefix { $0 != ":" })
+                        _ = try await store.putEntry(MemoryEntry(id: UUID(), level: .note, startTs: u.timestamp, endTs: a.timestamp, firstSeq: first, lastSeq: last,
+                                                                 text: "The user and the assistant exchanged lines (\(label)).", model: "seed", sourceLevel: 0))
+                    }
+                    i += 2
+                }
+                await pipeline.memoryContext.refresh()
+            }
             return ["messages": pipeline.conversationHistory.count, "exchanges": pipeline.conversationHistory.filter { $0.role == .user }.count] as [String: Any]
         }
 
-        // Appends exchanges (no reset: the break measurement stays) until the step is `margin` exchanges short of being due, by the arithmetic of 4.4
-        // over what is measured now (an exchange adds the window's mean size). Needs `v` and `b` (a turn or two have run) for the rebuild paths.
+        // Appends exchanges (no reset: the break measurement stays) up to `margin` exchanges short of the step falling due, by the app's own arithmetic of 4.4
+        // over what it measures now. The crossing point moves as the window grows (B is the resident prompt, k follows the measured break), so it is asked of the
+        // app after every batch: each round reads the budget's numbers again (`stepNumbers`, the window as the app counts it), finds how many more exchanges
+        // of the size being appended fall due, and appends half of the distance, until no more than `margin` are left.
         h.register("bg_fill") { args in
             guard let ctx = local.context else { throw HarnessError("no model loaded") }
-            guard let n = await local.stepNumbers() else { throw HarnessError("no window to fill: run a turn first") }
             let margin = (args["margin"] as? Int) ?? 3
             let per = max(1, (args["messageTokens"] as? Int) ?? 90)
-            guard n.measurements != nil || n.path == .inPlace || n.path == .remote, !n.exchanges.isEmpty else { throw HarnessError("v and b are not measured yet: run a turn first") }
-            // What one appended exchange takes in the window: its two messages as they will be written, counted, and the template's framing for each.
-            let framing = await local.perMessageTemplateTokens() ?? 0
+            // What one appended exchange adds to the window's history: its two messages' tokens as the budget counts them (`ContextBudget.messageTokens`:
+            // the text, not the template's framing, which the budget carries in its own term `T`).
             let sampleU = HarnessCommandsContext.ProbeText.passage("fill user 0", tokens: per, count: { ctx.tokenCountNow($0) })
             let sampleA = HarnessCommandsContext.ProbeText.passage("fill reply 0", tokens: per, count: { ctx.tokenCountNow($0) })
-            let e = ctx.tokenCountNow(sampleU) + ctx.tokenCountNow(sampleA) + 2 * framing
-            let m = n.measurements ?? StepMeasurements(exchange: Double(e), readSpeed: 0, breakSeconds: 0)
-            var virtual = n.exchanges, added = 0
-            func due(_ x: [Int]) -> Bool {
-                CompactionStep.plan(path: n.path, free: n.historyRoom - x.reduce(0, +), fixed: n.fixed, exchanges: x, notes: [], StepMeasurements(exchange: Double(x.reduce(0, +)) / Double(x.count), readSpeed: m.readSpeed, breakSeconds: m.breakSeconds)).due
+            let e = ctx.tokenCountNow(sampleU) + ctx.tokenCountNow(sampleA)
+            var total = 0, rounds = 0, left = 0
+            while true {
+                guard let n = await local.stepNumbers() else { throw HarnessError("no window to fill: run a turn first") }
+                guard n.measurements != nil || n.path == .inPlace || n.path == .remote, !n.exchanges.isEmpty else { throw HarnessError("v and b are not measured yet: run a turn first") }
+                let m = n.measurements ?? StepMeasurements(exchange: Double(e), readSpeed: 0, breakSeconds: 0)
+                func due(_ x: [Int]) -> Bool {
+                    CompactionStep.plan(path: n.path, free: n.historyRoom - x.reduce(0, +), fixed: n.fixed, exchanges: x, notes: [], StepMeasurements(exchange: Double(x.reduce(0, +)) / Double(x.count), readSpeed: m.readSpeed, breakSeconds: m.breakSeconds)).due
+                }
+                if due(n.exchanges) { return ["added": total, "rounds": rounds, "alreadyDue": true, "exchangeTokens": e] as [String: Any] }
+                var virtual = n.exchanges, until = 0
+                while !due(virtual + [e]) { virtual.append(e); until += 1; if virtual.reduce(0, +) > n.historyRoom { break } }
+                left = until
+                if until <= margin || rounds >= 64 { break }
+                let batch = max(1, (until - margin + 1) / 2)
+                var msgs: [(ConversationMessage.Role, String)] = []
+                for i in 0..<batch {
+                    msgs.append((.user, HarnessCommandsContext.ProbeText.passage("fill user \(total + i)", tokens: per, count: { ctx.tokenCountNow($0) })))
+                    msgs.append((.assistant, HarnessCommandsContext.ProbeText.passage("fill reply \(total + i)", tokens: per, count: { ctx.tokenCountNow($0) })))
+                }
+                pipeline.debugAppendHistory(msgs)
+                total += batch; rounds += 1
             }
-            guard !due(virtual) else { return ["added": 0, "alreadyDue": true] as [String: Any] }
-            while !due(virtual + [e]) { virtual.append(e); added += 1; if virtual.reduce(0, +) > n.historyRoom { break } }
-            let count = max(0, added - margin)
-            var msgs: [(ConversationMessage.Role, String)] = []
-            for i in 0..<count {
-                msgs.append((.user, HarnessCommandsContext.ProbeText.passage("fill user \(i)", tokens: per, count: { ctx.tokenCountNow($0) })))
-                msgs.append((.assistant, HarnessCommandsContext.ProbeText.passage("fill reply \(i)", tokens: per, count: { ctx.tokenCountNow($0) })))
+            // `cross`: then on past the crossing itself, by the app's own numbers (`stepNumbers`), one exchange beyond it so a small change of what it measures
+            // does not put the step back out of reach; the app then starts the step in the break, from its own arithmetic. Needed when the turns that follow
+            // grow the window by less than an appended exchange does.
+            if (args["cross"] as? Bool) == true {
+                var extra = 0
+                while extra < 4096, let n = await local.stepNumbers() {
+                    let m = n.measurements ?? StepMeasurements(exchange: Double(e), readSpeed: 0, breakSeconds: 0)
+                    let x = n.exchanges
+                    let isDue = CompactionStep.plan(path: n.path, free: n.historyRoom - x.reduce(0, +), fixed: n.fixed, exchanges: x, notes: [],
+                                                    StepMeasurements(exchange: Double(x.reduce(0, +)) / Double(x.count), readSpeed: m.readSpeed, breakSeconds: m.breakSeconds)).due
+                    if isDue { break }
+                    pipeline.debugAppendHistory([(.user, HarnessCommandsContext.ProbeText.passage("cross user \(extra)", tokens: per, count: { ctx.tokenCountNow($0) })),
+                                                 (.assistant, HarnessCommandsContext.ProbeText.passage("cross reply \(extra)", tokens: per, count: { ctx.tokenCountNow($0) }))])
+                    extra += 1; total += 1
+                }
+                pipeline.debugAppendHistory([(.user, HarnessCommandsContext.ProbeText.passage("cross user last", tokens: per, count: { ctx.tokenCountNow($0) })),
+                                             (.assistant, HarnessCommandsContext.ProbeText.passage("cross reply last", tokens: per, count: { ctx.tokenCountNow($0) }))])
+                total += 1
             }
-            pipeline.debugAppendHistory(msgs)
             pipeline.idle.poke()   // messages the harness wrote are work for the break, as a saved turn is
-            return ["added": count, "untilDue": added, "meanExchangeTokens": e, "messages": pipeline.conversationHistory.count] as [String: Any]
+            return ["added": total, "rounds": rounds, "untilDue": left, "exchangeTokens": e, "messages": pipeline.conversationHistory.count] as [String: Any]
         }
 
         // The text of the last prompt from token `skip` on, tokenised as the turn read it: what a turn that reused `skip` tokens read.

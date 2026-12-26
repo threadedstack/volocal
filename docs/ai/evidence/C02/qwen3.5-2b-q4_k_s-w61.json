@@ -1,0 +1,92 @@
+{
+  "cmd" : "bg_wait",
+  "endMs" : 565522548.852458,
+  "id" : "c179825834218859",
+  "launch" : "20261225-201420-1743",
+  "ok" : true,
+  "result" : {
+    "background" : {
+      "build" : {
+        "cellsRead" : 0,
+        "footprintMB" : 0,
+        "readMs" : 0
+      },
+      "forced" : null,
+      "inPlaceRewrites" : 0,
+      "lastBuild" : {
+        "buildTokens" : 1066,
+        "cellsRead" : 1106,
+        "footprintMB" : 587.20000000000005,
+        "forced" : true,
+        "k" : null,
+        "leaving" : 1,
+        "readMs" : 3510.8493760000001
+      },
+      "lastSwap" : {
+        "entries" : 1106,
+        "ms" : 0.86770800000000003,
+        "positions" : 1106,
+        "way" : 1
+      },
+      "mechanism" : 2,
+      "mechanismLabel" : "second sequence in shared cells",
+      "plan" : {
+        "build" : 3494,
+        "due" : false,
+        "k" : 3,
+        "leaving" : 0,
+        "path" : "sharedCells",
+        "threshold" : 4343.4736842105267
+      },
+      "readCells" : 10161,
+      "readTokensPerSecond" : 282.86621784036583,
+      "stepInProgress" : false,
+      "swaps" : 2,
+      "swapWay" : 1
+    },
+    "idle" : {
+      "blocker" : null,
+      "break" : true,
+      "breakSamples" : 5,
+      "breakSeconds" : 5.9860238166758792,
+      "jobs" : [
+        "prewarm",
+        "build-read",
+        "notes",
+        "topics",
+        "embedding",
+        "rollup"
+      ],
+      "lastStop" : "turn",
+      "maxConcurrent" : 1,
+      "paused" : false,
+      "pending" : false,
+      "running" : null,
+      "runs" : {
+        "build-read" : 4285,
+        "embedding" : 37,
+        "notes" : 28,
+        "prewarm" : 4303,
+        "rollup" : 1
+      },
+      "stops" : {
+        "configuration" : 2,
+        "reset" : 1,
+        "turn" : 7
+      },
+      "stopStates" : {
+        "reset" : {
+          "job" : "build-read"
+        },
+        "turn" : {
+          "done" : 128,
+          "job" : "build-read",
+          "total" : 1059
+        }
+      }
+    },
+    "reached" : true,
+    "waitedMs" : 0.27894973754882812
+  },
+  "startMs" : 565522548.17700005
+}

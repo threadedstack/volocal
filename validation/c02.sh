@@ -36,7 +36,7 @@ fail=0
 RAW="${1:-}"; SECTION=main; case "$RAW" in *+spoken) SECTION=spoken ;; esac
 c01_resolve "${RAW%%+*}"
 KEY="$RAW"
-NCTX="${C02_NCTX:-4096}"            # the user-override size (the one C01 measured its override baseline at)
+NCTX="${C02_NCTX:-8192}"            # the user-override size: the build the recording interrupts is about the resident prompt, which must outlast the first words of a recording
 DEF="$(python3 -I -c "import json;d=json.load(open('Volocal/Resources/model-catalog.json'));print(d['defaultID'].split('/')[-1])")"
 TURN_LIMIT="${C02_TURN_LIMIT_S:-120}"
 c() { local n="$1"; shift; $D cmd "$@" > "$EV/$KEY-$n.json" 2>&1; }
@@ -134,13 +134,15 @@ ck "$EV/$KEY-tail.json" 'r["tail"].startswith("'"$T3"'") and r["tokens"]+r["pref
 c w2 bg_wait '{"for":"prewarm","timeout":120}' 140
 c st3 bg_state
 LIVE3="$(j st3 'r["lanes"]["live"]')"; SWAPS3="$(j st3 'r["swaps"]+r["inPlaceRewrites"]')"
-c sb1 side_build '{"leaving":1}' 30
+# The turn is injected while the build is being read (its prefill), and at its first token (its decode) the build still holds its cells. The build is
+# observed running (the job running, cells in its lane) and the turn injected from the app at that moment: the round trip of a command cannot let it end first.
 if [ $INPLACE = 0 ]; then
-  c w3 bg_wait '{"for":"build","timeout":60}' 80
-  ck "$EV/$KEY-w3.json" 'r["reached"]' "the build is being read (cells in the build lane)"
+  c sb1 side_build '{"leaving":1,"timeout":60,"during":{"turn":"Tell me a small thing about the number four, in one short sentence."}}' 140
+  ck "$EV/$KEY-sb1.json" 'r["injected"] and r["during"]["running"]=="build-read" and r["during"]["buildCells"]>0' "the turn arrived while the build was being read ($(j sb1 'r["during"]["buildCells"]') cells in the build lane)"
+else
+  c sb1 side_build '{"leaving":1}' 30
+  c t4 timeline_turn '{"text":"Tell me a small thing about the number four, in one short sentence.","until":"firstToken"}' 140
 fi
-# The turn is injected while the build is being read (its prefill), and at its first token (its decode) the build still holds its cells.
-c t4 timeline_turn '{"text":"Tell me a small thing about the number four, in one short sentence.","until":"firstToken"}' 140
 c st4d bg_state
 if [ $INPLACE = 0 ]; then ck "$EV/$KEY-st4d.json" 'r["lanes"]["build"]>0' "while the turn decodes its reply the build's cells are still resident beside it (the job stopped, its progress kept)"; fi
 c wt4 wait_turn '{"timeout":120}' 140
@@ -160,31 +162,44 @@ turn t5 "Tell me a small thing about the number five, in one short sentence."
 c st6 bg_state
 ck "$EV/$KEY-st6.json" 'r["lastPrefix"]["reused"]>=int("'"$ENT"'")-1 and int("'"$ENT"'")>0' "the next turn after the swap reused the swapped prompt ($ENT tokens)"
 
-# 5. A real barge-in during a build: the reply being spoken is cut by the user's voice (the path validation/a02b.sh drives); the build reads only final
-#    exchanges, so it takes the cut reply as it was stored, and the swapped prompt is the canonical render.
+# 5. The user speaks during a build: speech that starts while nothing is playing stops the job (plan 4.5: a barge-in is a stop only while a reply is playing;
+#    and a job runs only in a break, which begins when the LLM has finished and synthesis has, so it can overlap only the tail of a reply's playback and no
+#    check can place a confirmed barge-in inside a build). The recording is injected from the app while the build is observed being read; the job stops on
+#    `speech` with its progress kept, the recording is the next turn, the job goes on in the break after it from where it stopped and swaps, and the swapped
+#    prompt is the canonical render of the conversation as it then is.
 if [ $INPLACE = 0 ]; then
   push() { xcrun devicectl device copy to --device "$DEV" --domain-type appDataContainer --domain-identifier com.threadedstack.volocal --source "$1" --destination "Documents/$2" --quiet >/dev/null 2>&1; }
-  push "$(scripts/make-utterance.sh "Stop wait tell me about the moon" --gap-ms 300 --rate 150 --out build/utterances/c02-stop.aiff)" c02-stop.aiff || { echo "FAIL copy the barge recording"; exit 1; }
-  c w6 bg_wait '{"for":"prewarm","timeout":120}' 140
-  c st7 bg_state; SWAPS7="$(j st7 'r["swaps"]')"
+  push "$(scripts/make-utterance.sh "Stop wait tell me about the moon" --gap-ms 300 --rate 150 --out build/utterances/c02-stop.aiff)" c02-stop.aiff || { echo "FAIL copy the recording"; exit 1; }
+  # The step the recording interrupts is the app's own, started by its arithmetic: a window filled to the brim could not hold a build beside it (4.4: the
+  # step is due while `free >= B`), so the window is filled up to the crossing the app's budget names (`bg_fill` asks it after every batch) and the turn that
+  # crosses it makes the app start the step. The build is B (about the resident prompt) long: at the size set for this part it outlasts the time from the start
+  # of a recording to its first recognised words, which the stop state below asserts.
+  c sw7 bg_state; SWAPS7="$(j sw7 'r["swaps"]')"
+  # `bg_fill` asks the app's budget for the crossing after every batch and goes on past it (`cross`): the turns of this check grow the window by far less than
+  # the exchange that is left to the crossing, so no count of turns would reach it. The app starts the step itself, in the break, from what it measures.
+  c fillx bg_fill '{"margin":0,"cross":true,"messageTokens":90}' 120
+  c wbld bg_wait '{"for":"build","timeout":60}' 80
+  c st7 bg_state
+  ck "$EV/$KEY-st7.json" 'r["stepInProgress"]' "the app started the step by its own arithmetic (B $(j st7 'r["plan"]["build"]'), threshold $(j st7 'round(r["plan"]["threshold"])'), window of $(j st7 'r["historyMessages"]') messages)"
+  [ $fail = 0 ] || exit 1
+  SPEECH7="$(j st7 'r["idle"]["stops"].get("speech",0)')"
   c listen listen_wait '{}' 40
   ck "$EV/$KEY-listen.json" 'r["listening"]' "the speech recogniser is up before the recording is injected"
-  $D cmd inject_transcript '{"text":"Tell me a long story about a dragon who learns to bake bread in a mountain village, with at least fifteen sentences."}' >/dev/null
-  c wb wait_burst '{"timeout":60,"minBurstMs":1300}' 70
-  c sb2 side_build '{"leaving":2}' 30
-  c bargein inject_audio '{"path":"c02-stop.aiff"}' 60
+  c sb2 side_build '{"natural":true,"timeout":60,"during":{"audio":"c02-stop.aiff"}}' 140
+  ck "$EV/$KEY-sb2.json" 'r["injected"] and r["during"]["running"]=="build-read" and r["during"]["buildCells"]>0' "the recording was injected while the build was being read ($(j sb2 'r["during"]["buildCells"]') cells in the build lane)"
+  c st8a bg_state
+  ck "$EV/$KEY-st8a.json" 'r["idle"]["stops"].get("speech",0)>int("'"$SPEECH7"'") and r["idle"]["stopStates"].get("speech",{}).get("job")=="build-read" and r["idle"]["stopStates"]["speech"]["done"]<r["idle"]["stopStates"]["speech"]["total"]' "the user's speech stopped the job with cells left to read (stops now: $(j st8a 'r["idle"]["stops"]'), at the stop: $(j st8a 'r["idle"]["stopStates"].get("speech")'))"
+  [ $fail = 0 ] || exit 1   # a job that was not stopped by the speech leaves nothing below to wait for
   c w9 bg_wait "{\"for\":\"swap\",\"after\":$SWAPS7,\"timeout\":240}" 260
   c st8 bg_state
-  ck "$EV/$KEY-w9.json" 'r["reached"]' "the build was swapped after the real barge-in"
+  ck "$EV/$KEY-w9.json" 'r["reached"]' "the job went on in the break after the recording's turn, from its saved progress, and swapped"
   c w10 bg_wait '{"for":"prewarm","timeout":120}' 140
   ENT8="$(j st8 'r["lastSwap"]["entries"]')"
-  c st8b bg_state
-  ck "$EV/$KEY-st8b.json" 'r["idle"]["stops"].get("barge-in",0)>=1' "the job was stopped by the confirmed barge-in"
   $D cmd wait_turn '{"timeout":120}' 140 >/dev/null 2>&1
   turn t7 "Tell me a small thing about the number six, in one short sentence."
   c st9 bg_state; c lp last_prompt
-  ck "$EV/$KEY-st9.json" 'r["lastPrefix"]["reused"]>=int("'"$ENT8"'")-1' "the swapped prompt equals the canonical render of the cut reply: the next turn reused all $ENT8 tokens of it"
-  ck "$EV/$KEY-lp.json" '"stop wait tell me about the" in r["lastPrompt"].lower()' "the prompt carries the words that cut the reply"
+  ck "$EV/$KEY-st9.json" 'r["lastPrefix"]["reused"]>=int("'"$ENT8"'")-1' "the swapped prompt equals the canonical render: the next turn reused all $ENT8 tokens of it"
+  ck "$EV/$KEY-lp.json" '"stop wait tell me about the" in r["lastPrompt"].lower()' "the prompt carries the words of the recording"
   $D cmd toggle_listening >/dev/null
 fi
 

@@ -248,6 +248,34 @@ final class MemoryPromptTests: XCTestCase {
         XCTAssertEqual(Array(again.dropFirst().prefix(sent.count - 2)).map(\.content), Array(sent.dropFirst().dropLast()).map(\.content))
     }
 
+    /// c04-lookup-remote: recall ran against the rows the LAST request's block covered (every note), so on the request whose step cut that block it found
+    /// nothing (rowsSearched 0) and the fact was in neither the block nor recall. The block that matters is the one the next request carries.
+    func testARowCutFromTheBlockByTheNextRequestIsEligibleForThatRequestsSearch() async {
+        let m = LLMManager()
+        m.local.memory = { let c = MemoryContext(store: nil); c.set(entries: [note(1, 6, "the first three exchanges")], facts: []); return c }()
+        let line = String(repeating: "x", count: 100)
+        var history: [ChatMessage] = []
+        for i in 0..<6 {
+            history.append(ChatMessage(role: .user, content: line, seq: Int64(2 * i + 1)))
+            history.append(ChatMessage(role: .assistant, content: line, seq: Int64(2 * i + 2)))
+        }
+        history.append(ChatMessage(role: .user, content: line, seq: 13))
+        let system = ChatMessage(role: .system, content: "sys")
+        let terms = await m.local.budgetSnapshot(window: 1_000_000).budget
+        let fixed = terms.system + terms.rules + terms.tools + terms.reply
+        m.local.contextParams.nCtx = fixed + 1350
+        _ = await m.cutForRemote([system] + history)   // the step: the note is shown, rows 1...6 are in the prompt as it
+        XCTAssertTrue(MemoryShown(parts: [m.remoteCut.memory].compactMap { $0 }).ranges.contains { $0.contains(3) }, "the last request shows the note")
+        let before = m.remoteCut.memory, start = m.remoteCut.start
+        // The next request has no room for the block: it cuts the note.
+        m.local.contextParams.nCtx = fixed + 1
+        let next = await m.nextRemoteMemory([system] + history + [ChatMessage(role: .assistant, content: line, seq: 14), ChatMessage(role: .user, content: line, seq: 15)])
+        XCTAssertEqual(next?.block.entries.count ?? 0, 0, "the next request cuts the note")
+        XCTAssertFalse(MemoryShown(parts: [next].compactMap { $0 }).ranges.contains { $0.contains(3) }, "so its rows are findable for that request")
+        XCTAssertEqual(m.remoteCut.memory, before, "looking does not change what the last request carried")
+        XCTAssertEqual(m.remoteCut.start, start)
+    }
+
     func testTheRemoteRequestCarriesNoBlockWithAutoCompactOff() async {
         let m = LLMManager()
         let c = MemoryContext(store: nil)

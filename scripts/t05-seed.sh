@@ -30,13 +30,30 @@ PY
     $D cmd timeline_seed "$(cat "$ROOT/build/t05-seed-$TAG-$i.json")" 300 > "$EV/$TAG-seed$i.json" 2>&1
   done
   # The jobs run in the breaks, between real turns, until nothing is due.
-  local k=0 t0=$SECONDS
-  while [ $((SECONDS-t0)) -lt "${T05_ROLLUP_LIMIT_S:-420}" ]; do
+  t05_rollup_loop "$f"
+}
+
+# The roll-up jobs run in the breaks between real turns. The app's own state decides, not a clock: each round pokes the schedule, asks one more turn, and
+# waits until the idle work has nothing running and nothing pending (as c04.sh waits on the note job); then the state is read. Done when nothing is due; a round
+# that ends with the idle work idle, no summary more written and work still due is the failure (the job did not do what is due). $1 = the file the last
+# rollup_state is written to.
+t05_rollup_loop() {
+  local f="$1" k=0 acc0 acc1 idle
+  while :; do
     $D cmd rollup_state '{"poke":true}' > "$f" 2>&1
     [ "$(t05_json "$f" 'r["nothingDue"] and r["accepted"]>=1')" = true ] && return 0
+    acc0="$(t05_json "$f" 'r["accepted"]')"
     k=$((k+1))
     $D cmd timeline_turn "{\"text\":\"Tell me one small thing about the number $((k+10)), in one short sentence.\",\"timeout\":120}" 140 >/dev/null 2>&1
-    $D cmd bg_wait '{"for":"idle","timeout":60}' 80 >/dev/null 2>&1
+    idle=false
+    while [ "$idle" != true ]; do
+      $D cmd bg_wait '{"for":"idle","timeout":10}' 30 > "$f.idle" 2>&1
+      idle="$(t05_json "$f.idle" 'r["reached"]' 2>/dev/null)"
+      [ "$idle" = true ] || [ "$idle" = false ] || { echo "FAIL the idle work's state could not be read: $(head -c 300 "$f.idle")"; return 1; }
+    done
+    $D cmd rollup_state > "$f" 2>&1
+    [ "$(t05_json "$f" 'r["nothingDue"] and r["accepted"]>=1')" = true ] && return 0
+    acc1="$(t05_json "$f" 'r["accepted"]')"
+    [ "$acc1" != "$acc0" ] || { echo "FAIL the roll-up job is idle with work still due and no summary written in the round (accepted $acc1, due $(t05_json "$f" 'len(r["due"])'))"; return 1; }
   done
-  echo "FAIL the summaries of the seed were not all written"; return 1
 }

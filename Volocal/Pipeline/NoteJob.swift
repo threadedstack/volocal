@@ -40,7 +40,11 @@ protocol NoteWriter: AnyObject {
     /// the writer has no limit it can state.
     func promptCapacity() async -> Int?
     func write(_ request: NoteRequest, stop: IdleStop) async -> NoteWriteResult
+    /// Which condition ended the last stopped write, when the writer can say.
+    var lastStop: String? { get }
 }
+
+extension NoteWriter { var lastStop: String? { nil } }
 
 extension NoteWriter {
     func promptCapacity() async -> Int? { nil }
@@ -73,6 +77,11 @@ final class NoteJob: IdleJob {
     private(set) var accepted = 0
     private(set) var rejections: [String: Int] = [:]
     private(set) var failures = 0
+    /// How often a writer could not take a request, by the reason it gave (the harness shows why no note was written).
+    private(set) var unavailable: [String: Int] = [:]
+    /// How the passes of the job ended without writing a note, by reason (the harness shows where a pass went).
+    private(set) var exits: [String: Int] = [:]
+    private func ended(_ why: String) { exits[why, default: 0] += 1 }
     private(set) var factsSaved = 0
     private(set) var jobs: [[String: Any]] = []
     /// The system prompt of the last request: the harness shows that the memory-writing rules are in it (and, with none on, that it is the fixed prompt).
@@ -153,13 +162,18 @@ final class NoteJob: IdleJob {
 
     func run(stop: IdleStop) async -> Bool {
         var worked = false
+        // The chunks this pass had refused: a remedy of 4.3 (split into single exchanges, or one more exchange) goes on in the same pass while it
+        // changes what is asked; a chunk already refused in this pass is not asked again (the pass ends, the next break retries).
+        var refused = Set<String>()
         while !stop.requested {
-            guard let probe = writers(nil).first, !(await stepPending()) else { return worked }
-            guard let plan = await nextPlan(limit: await size(for: probe).limit) else { return worked }
+            guard let probe = writers(nil).first else { ended("noWriter"); return worked }
+            guard !(await stepPending()) else { ended("stepPending"); return worked }
+            guard let plan = await nextPlan(limit: await size(for: probe).limit) else { ended("noPlan"); return worked }
+            guard !refused.contains("\(plan.chunk[0].firstSeq)/\(plan.chunk.count)") else { ended("refusedChunk"); return worked }
             // The model that answered the exchanges writes the note (4.3): its route is the one the reply rows were saved with.
             let route = plan.chunk.flatMap(\.rows).last(where: { $0.role == .assistant })?.meta.route
             let ws = writers(route)
-            guard let first = ws.first else { return worked }
+            guard let first = ws.first else { ended("noWriterForRoute"); return worked }
             var size = await size(for: first)
             // The memory-writing rules that go in are the first, whole, in list order, that fit beside a single exchange of the chunk (4.13); a
             // chunk that does not fit the first writer with them is retried as single exchanges, as after a rejection.
@@ -173,13 +187,17 @@ final class NoteJob: IdleJob {
             let attempt = await NoteWriting.attempt(ws, stop: stop, build: { await NoteWriting.build(for: $0, source: plan.source, sourceTokens: plan.sourceTokens, unit: single, rules: all, count: count) },
                                                     sent: { [self] r, used in lastSystem = r.system; rulesUsed = used; onRulesUsed(used) })
             failures += attempt.failures
-            guard case .written(let output, let by) = attempt.result else { return worked }   // stopped, or every writer refused: the next break tries again
+            for w in attempt.unavailable { unavailable[w, default: 0] += 1 }
+            guard case .written(let output, let by) = attempt.result else {   // stopped, or every writer refused: the next break tries again
+                if case .stopped = attempt.result { ended("writerStopped" + (attempt.stoppedBy.map { ": " + $0 } ?? (stop.requested ? ": idleStop" : ""))) } else { ended("refused") }
+                return worked
+            }
             let seconds = IdleWork.clock() - t0
             let chunk = plan.chunk
             var record: [String: Any] = ["exchanges": chunk.count, "sourceTokens": plan.sourceTokens, "seconds": seconds, "route": by.route,
                                          "first": chunk[0].firstSeq, "last": chunk[chunk.count - 1].lastSeq, "cut": !output.finished]
             var rejection: CompactionJob.Rejection?
-            switch CompactionJob.verdict(output, source: plan.source, sourceTokens: plan.sourceTokens, count: count) {
+            switch CompactionJob.verdict(output, source: plan.source, sourceTokens: plan.sourceTokens, count: count, joinable: plan.available > chunk.count) {
             case .failure(let r): rejection = r
             case .success(let parsed):
                 if rejection == nil {
@@ -206,23 +224,25 @@ final class NoteJob: IdleJob {
                     }
                 }
             }
-            // Rejected: nothing is saved, and the next break tries again with the remedy of 4.3.
+            // Rejected: nothing is saved; the remedy of 4.3 is tried in this pass, and a request that would repeat one already refused ends it.
             let r = rejection!
             rejections[r.rawValue, default: 0] += 1
             record["accepted"] = false; record["rejection"] = r.rawValue
             remember(record)
             let head = chunk[0].firstSeq
             switch r {
-            case _ where chunk.count > 1:
-                override = (head, 1)   // a rejected chunk is retried at a later break split into its single exchanges (4.3)
             case .notShorter, .noWholeSentence:
-                // A single exchange cannot be split: the next exchange joins it at the next break (4.3: one chunk of the exchanges with no note yet).
+                // A note that is not shorter than its source asks for a longer source: the next exchange joins the chunk, and a joined chunk that is refused
+                // too takes one more, up to the exchanges there are (4.3). Splitting it would ask again for the single exchange that was refused, for ever.
                 if plan.available > chunk.count { override = (head, chunk.count + 1) } else { waitingFor = (head, plan.available) }
+            case _ where chunk.count > 1:
+                override = (head, 1)   // a chunk that fails a content check is retried at a later break split into its single exchanges (4.3)
             default:
                 override = (head, 1)
             }
             logger.info("[notes] rejected \(r.rawValue) exchanges=\(chunk.count) source_tokens=\(plan.sourceTokens)")
-            return false
+            refused.insert("\(head)/\(chunk.count)")
+            continue
         }
         return worked
     }
@@ -237,7 +257,7 @@ final class NoteJob: IdleJob {
     func chunkSize(model: String) -> NoteChunkSize? { sizes[model] }
 
     var json: [String: Any] {
-        ["accepted": accepted, "rejections": rejections, "failures": failures, "facts": factsSaved,
+        ["accepted": accepted, "rejections": rejections, "failures": failures, "unavailable": unavailable, "exits": exits, "facts": factsSaved,
          "c": sizes.mapValues { $0.limit ?? NSNull() as Any }, "jobs": jobs, "lastSystem": lastSystem ?? NSNull(), "rulesUsed": rulesUsed ?? NSNull()]
     }
 }
@@ -257,6 +277,10 @@ enum NoteWriting {
         var result: Result
         /// Writers that failed (not merely unavailable).
         var failures: Int
+        /// Why each writer that was unavailable could not take the request.
+        var unavailable: [String] = []
+        /// The condition that stopped the writer, when it said.
+        var stoppedBy: String?
     }
 
     /// The request one writer gets, and how many of the memory-writing `rules` it carries (4.13): the first, whole, in list order, that fit beside
@@ -264,22 +288,23 @@ enum NoteWriting {
     /// can take, counted with the writing model's tokenizer. THE rule selection of every job that writes a memory entry.
     static func build(for w: NoteWriter, source: String, sourceTokens: Int, unit: String, rules: [String], count: (String) -> Int) async -> (NoteRequest, Int) {
         let used = CompactionJob.fittingRules(rules, source: unit, capacity: await w.promptCapacity(), count: count)
-        return (CompactionJob.request(source: source, sourceTokens: sourceTokens, rules: Array(rules.prefix(used))), used)
+        return (CompactionJob.request(source: source, sourceTokens: sourceTokens, rules: Array(rules.prefix(used)), framingTokens: count(CompactionJob.framing)), used)
     }
 
     /// Tries the writers in order with the request each is given; `sent` sees every request before it is written.
     static func attempt(_ writers: [NoteWriter], stop: IdleStop, build: (NoteWriter) async -> (NoteRequest, Int), sent: (NoteRequest, Int) -> Void = { _, _ in }) async -> Attempt {
         var failures = 0
+        var why: [String] = []
         for w in writers {
             let (request, used) = await build(w)
             sent(request, used)
             switch await w.write(request, stop: stop) {
-            case .written(let o): return Attempt(result: .written(o, w), failures: failures)
-            case .stopped: return Attempt(result: .stopped, failures: failures)
-            case .unavailable(let why): logger.info("[notes] \(w.route) unavailable: \(why)")
+            case .written(let o): return Attempt(result: .written(o, w), failures: failures, unavailable: why)
+            case .stopped: return Attempt(result: .stopped, failures: failures, unavailable: why, stoppedBy: w.lastStop)
+            case .unavailable(let reason): why.append("\(w.route): \(reason)"); logger.info("[notes] \(w.route) unavailable: \(reason)")
             case .failed(let why): failures += 1; logger.warning("[notes] \(w.route) failed: \(why)")
             }
         }
-        return Attempt(result: .refused, failures: failures)
+        return Attempt(result: .refused, failures: failures, unavailable: why)
     }
 }

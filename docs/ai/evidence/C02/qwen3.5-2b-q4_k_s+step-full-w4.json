@@ -1,0 +1,87 @@
+{
+  "cmd" : "bg_wait",
+  "endMs" : 554590632.03083301,
+  "id" : "c179824729230465",
+  "launch" : "20261225-180116-6cd7",
+  "ok" : true,
+  "result" : {
+    "background" : {
+      "build" : {
+        "cellsRead" : 0,
+        "footprintMB" : 0,
+        "readMs" : 0
+      },
+      "forced" : null,
+      "inPlaceRewrites" : 0,
+      "lastBuild" : {
+        "buildTokens" : 17378,
+        "cellsRead" : 17412,
+        "footprintMB" : 1519.5,
+        "forced" : false,
+        "k" : 4,
+        "leaving" : 1,
+        "readMs" : 132621.23504
+      },
+      "lastSwap" : {
+        "entries" : 17412,
+        "ms" : 3.6397910000000002,
+        "positions" : 17412,
+        "way" : 1
+      },
+      "mechanism" : 2,
+      "mechanismLabel" : "second sequence in shared cells",
+      "plan" : {
+        "build" : 17378,
+        "due" : true,
+        "k" : 4,
+        "leaving" : 1,
+        "path" : "sharedCells",
+        "threshold" : 18800.76923076923
+      },
+      "readCells" : 51296,
+      "readTokensPerSecond" : 145.48191817942094,
+      "stepInProgress" : false,
+      "swaps" : 2,
+      "swapWay" : 1
+    },
+    "idle" : {
+      "blocker" : null,
+      "break" : true,
+      "breakSamples" : 5,
+      "breakSeconds" : 26.580341241694988,
+      "jobs" : [
+        "prewarm",
+        "build-read",
+        "notes",
+        "topics",
+        "embedding",
+        "rollup"
+      ],
+      "lastStop" : "speech",
+      "maxConcurrent" : 1,
+      "paused" : false,
+      "pending" : true,
+      "running" : null,
+      "runs" : {
+        "build-read" : 3,
+        "embedding" : 2,
+        "notes" : 1,
+        "prewarm" : 8
+      },
+      "stops" : {
+        "configuration" : 2,
+        "speech" : 1
+      },
+      "stopStates" : {
+        "speech" : {
+          "done" : 1281,
+          "job" : "build-read",
+          "total" : 17371
+        }
+      }
+    },
+    "reached" : true,
+    "waitedMs" : 117950.50191879272
+  },
+  "startMs" : 554472680.66299999
+}

@@ -43,6 +43,8 @@ struct NoteStep: Sendable {
     var generatedTokens = 0
     /// Tokens read by this call (a prefill chunk).
     var prefillTokens = 0
+    /// Which condition ended a stopped step (the harness shows why a job that nobody stopped did not run).
+    var stoppedBy: String?
     var complete: Bool { finished || boundReached }
 }
 
@@ -93,6 +95,11 @@ extension LlamaContext {
         jobs.note = nil
     }
 
+    /// The conditions that refuse or stop a job step, by name.
+    func stopCondition() -> String {
+        [turnLive ? "turnLive" : nil, jobStop.isSet ? "jobStop" : nil, cancelState.isSuspended ? "suspended" : nil].compactMap { $0 }.joined(separator: "+")
+    }
+
     /// Whether a note job is in progress here (tests, harness).
     var noteInProgress: Bool { jobs.note != nil }
 
@@ -106,7 +113,7 @@ extension LlamaContext {
         let key = h.finalize()
         if jobs.note?.key != key { dropNote(keepProgress: false) }
         if jobs.note == nil {
-            guard !turnLive, !jobStop.isSet, !cancelState.isSuspended else { out.stopped = true; return out }
+            guard !turnLive, !jobStop.isSet, !cancelState.isSuspended else { out.stopped = true; out.stoppedBy = stopCondition(); return out }
             let tokens = Self.tokenize(vocab, prompt, addSpecial: addSpecial)
             out.promptTokens = tokens.count
             guard !tokens.isEmpty, tokens.count + maxTokens < cells else { out.noRoom = true; return out }
@@ -127,7 +134,7 @@ extension LlamaContext {
         }
         // A turn in flight, the stop flag or a suspend: a job in its own sequence keeps what it holds; one behind the live prompt gives its cells up.
         if turnLive || jobStop.isSet || cancelState.isSuspended {
-            out.stopped = true
+            out.stopped = true; out.stoppedBy = stopCondition()
             store(); dropNote(keepProgress: true)
             out.text = String(decoding: lane.bytes, as: UTF8.self)
             return out
@@ -145,12 +152,12 @@ extension LlamaContext {
                 batch.logits[k] = i == lane.prompt.count - 1 ? 1 : 0
                 batch.n_tokens += 1
             }
-            guard cancelState.enterDecode() else { out.stopped = true; store(); dropNote(keepProgress: true); return out }
+            guard cancelState.enterDecode() else { out.stopped = true; out.stoppedBy = "aborted"; store(); dropNote(keepProgress: true); return out }
             let rc = llama_decode(ctx, batch)
             llama_synchronize(ctx)
             cancelState.exitDecode()
             if rc == 1 { out.noRoom = true; store(); dropNote(keepProgress: false); return out }
-            if rc == 2 || (rc != 0 && cancelState.isAborted) { out.stopped = true; store(); dropNote(keepProgress: true); return out }
+            if rc == 2 || (rc != 0 && cancelState.isAborted) { out.stopped = true; out.stoppedBy = "decodeAborted"; store(); dropNote(keepProgress: true); return out }
             guard rc == 0 else {
                 dropNote(keepProgress: false)
                 logger.error("[job] note decode_failed rc=\(rc)")
@@ -178,11 +185,11 @@ extension LlamaContext {
         batch.seq_id[0]![0] = seq
         batch.logits[0] = 1
         batch.n_tokens = 1
-        guard cancelState.enterDecode() else { out.stopped = true; store(); dropNote(keepProgress: true); return out }
+        guard cancelState.enterDecode() else { out.stopped = true; out.stoppedBy = "aborted"; store(); dropNote(keepProgress: true); return out }
         let rc = llama_decode(ctx, batch)
         cancelState.exitDecode()
         if rc == 1 { out.noRoom = true; store(); dropNote(keepProgress: false); return out }
-        if rc == 2 || (rc != 0 && cancelState.isAborted) { out.stopped = true; store(); dropNote(keepProgress: true); return out }
+        if rc == 2 || (rc != 0 && cancelState.isAborted) { out.stopped = true; out.stoppedBy = "decodeAborted"; store(); dropNote(keepProgress: true); return out }
         guard rc == 0 else {
             dropNote(keepProgress: false)
             logger.error("[job] note decode_failed rc=\(rc)")

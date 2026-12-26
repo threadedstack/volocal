@@ -82,7 +82,9 @@ r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
 sys.exit(0 if r["coveredThrough"]>=int(sys.argv[2])-2 else 1)
 PY
 done
-ckr ms0 'r["notes"]>=1 and r["facts"]>=1 and all(x["route"]=="remote" for x in r["noteJob"]["jobs"] if x.get("accepted"))' "the notes were written by the remote model ($(jr ms0 'r["notes"]') notes, $(jr ms0 'r["facts"]') fact lines; rejections $(jr ms0 'r["noteJob"]["rejections"]'))"
+# The job log lives as long as the app: only this run's jobs (rows from the first planted turn on) say who wrote this run's notes.
+RUNJ='[x for x in r["noteJob"]["jobs"] if x["first"]>=r["firstMessageSeq"]]'
+ckr ms0 'r["notes"]>=1 and r["facts"]>=1 and all(x["route"]=="remote" for x in '"$RUNJ"' if x.get("accepted"))' "the notes were written by the remote model ($(jr ms0 'r["notes"]') notes, $(jr ms0 'r["facts"]') fact lines; rejections this run $(jr ms0 'sum(1 for x in '"$RUNJ"' if not x.get("accepted"))'))"
 c rows timeline_rows '{"last":6}'
 ckr rows 'all(x.get("raw","").lstrip().startswith("[mood:") for x in r["rows"] if x["role"]=="assistant")' "the mood tag is produced on every reply (raw reply rows)"
 
@@ -90,7 +92,7 @@ ckr rows 'all(x.get("raw","").lstrip().startswith("[mood:") for x in r["rows"] i
 EXCH="$(python3 -I - "$EV/remote-win0.json" <<'PY'
 import json,sys
 r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
-print(int(r["H"]*1.5)//(2*60)+2)
+print(r["H"]//(2*60)+2)
 PY
 )"
 c seed bg_seed "{\"exchanges\":$EXCH,\"messageTokens\":60}"
@@ -114,6 +116,10 @@ sys.exit(0 if ok else 1)
 PY
 
 # 3. A step moves every covered exchange at once; the bytes before the cut stay the same between steps.
+# The step is started with every note it needs written (the seeded exchanges are noted at the remote model's pace): the window then has room, so the
+# turns between steps are not cut by the window and only a step moves the start (4.4).
+c cn0 compact_now '{"wait":180}' 220
+ckr cn0 'r["coveredThrough"]>=r["needed"]' "the step was started with every note it needs written ($(jr cn0 'r["how"]'))"
 c m1 timeline_state
 turn t1 "Say one small thing about the number two, in one short sentence."
 c b2 last_remote_body '{}'
@@ -129,15 +135,18 @@ ok=common>=len(m2)-1 and common>1
 print(("PASS " if ok else "FAIL ")+"between steps the request bytes before the new exchange are identical, the system block with the memory block included (%d of %d messages equal)"%(common,len(m2)))
 sys.exit(0 if ok else 1)
 PY
+# One more turn between steps, so the request before the step holds three exchanges and the step has something to move out.
+turn tx "And one small thing about the number four, in one short sentence."
+c bx last_remote_body '{}'
 c cn compact_now '{"wait":180}' 220
-turn t3 "And one last small thing about the number four, in one short sentence."
+turn t3 "And one last small thing about the number five, in one short sentence."
 c b4 last_remote_body '{}'; c ms2 memory_state
 ckr ms2 'r["remote"]["shown"] and r["remote"]["firstVerbatimSeq"]>int("'"$BEFORE"'")' "after the step the request starts at the first exchange no note covers (its memory block was built for row $(jr ms2 'r["remote"]["firstVerbatimSeq"]'), it was $BEFORE)"
-python3 -I - "$EV/remote-b3.json" "$EV/remote-b4.json" <<'PY' || fail=1
+python3 -I - "$EV/remote-bx.json" "$EV/remote-b4.json" <<'PY' || fail=1
 import json,sys
 ld=lambda p:json.loads((lambda d:d.get("result",d))(json.load(open(p)))["body"])["messages"]
 a,b=ld(sys.argv[1]),ld(sys.argv[2])
-ok=len(b)<len(a)+4 and a[0]!=b[0]
+ok=len(b)<len(a) and a[0]!=b[0]
 print(("PASS " if ok else "FAIL ")+"the step changed the request's start once (system block with the new notes, fewer messages: %d then %d)"%(len(a),len(b)))
 sys.exit(0 if ok else 1)
 PY

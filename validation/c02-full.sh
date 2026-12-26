@@ -135,18 +135,24 @@ c step0 step_state '{}'
 # Before: a spoken turn with the window full and its prompt reused.
 c before bg_turn '{"audio":"c02f-q2.aiff","limitS":300}' 320
 c w2 bg_wait '{"for":"prewarm","timeout":240}' 260
-# Real turns until the trigger falls due; the build is read in the breaks. A spoken turn during it, then the swap, then one after it.
+# The step is due by the app's own arithmetic over what it measures (4.4): `free < B + 2·k·e`, with B the resident prompt itself and k from the measured
+# read speed and break. B grows with the window and k moves with the measured break, so the crossing point is not a number to compute beforehand: before
+# every turn `bg_fill` asks the app's budget for it, after each batch of exchanges, and appends up to it. The turn that crosses it makes the app start the step
+# itself, which is read from the app's state (a step in progress), never from a formula of the script's.
+c sw0 bg_state; SW0="$(j sw0 'r["swaps"]+r["inPlaceRewrites"]')"
+REACHED=0
 for i in 1 2 3 4 5 6 7 8; do
-  c due step_state '{}'
-  [ "$(j due 'r.get("plan",{}).get("due")')" = true ] && break
+  c "fill$i" bg_fill '{"margin":1,"messageTokens":90}' 120
   c "t$i" timeline_turn "{\"text\":\"Tell me a small thing about the number $((i+6)), in one short sentence.\",\"timeout\":300}" 320
   c "wt$i" bg_wait '{"for":"prewarm","timeout":240}' 260
+  c st1 bg_state
+  [ "$(j st1 'r["stepInProgress"] or r["swaps"]+r["inPlaceRewrites"]>'"$SW0")" = true ] && { REACHED=1; break; }
 done
-ck "$EV/$KEY-full-due.json" 'r["plan"]["due"]' "the trigger was reached: free $(j due 'r["free"]') < threshold $(j due 'r["plan"]["threshold"]') (B $(j due 'r["plan"]["build"]'), k $(j due 'r["plan"]["k"]'), e $(j due 'r["e"]'))"
-c st1 bg_state; SW1="$(j st1 'r["swaps"]+r["inPlaceRewrites"]')"
+ck "$EV/$KEY-full-st1.json" 'r["stepInProgress"] and r["plan"]["due"]' "the app started the step: free < threshold by its own arithmetic (B $(j st1 'r["plan"]["build"]'), k $(j st1 'r["plan"]["k"]'), threshold $(j st1 'round(r["plan"]["threshold"])'), after $i turn(s))"
+[ $fail = 0 ] || exit 1   # nothing below can pass without the step in progress: stop here, not after the waits that follow
 c w3 bg_wait '{"for":"build","timeout":120}' 140
 c during bg_turn '{"audio":"c02f-q3.aiff","limitS":300}' 320
-c w4 bg_wait "{\"for\":\"swap\",\"after\":$SW1,\"timeout\":400}" 420
+c w4 bg_wait "{\"for\":\"swap\",\"after\":$SW0,\"timeout\":400}" 420
 ck "$EV/$KEY-full-w4.json" 'r["reached"]' "the build was swapped in the breaks"
 c st2 bg_state
 c w5 bg_wait '{"for":"prewarm","timeout":240}' 260
@@ -156,7 +162,7 @@ python3 -I - "$EV" "$KEY" "$STATE/fill.json" <<'PY' || fail=1
 import json,sys
 ev,key=sys.argv[1:3]
 ld=lambda n:(lambda d:d.get("result",d))(json.load(open(f"{ev}/{key}-full-{n}.json")))
-due,st2,st3=ld("due"),ld("st2"),ld("st3")
+due,st2,st3=ld("st1"),ld("st2"),ld("st3")
 before,during,after=ld("before"),ld("during"),ld("after")
 ok=True
 def gate(name,c,detail=""):

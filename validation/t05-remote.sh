@@ -31,7 +31,7 @@ scripts/mac-llm-server.sh status >/dev/null 2>&1 || scripts/mac-llm-server.sh st
 curl -sf "$BASE/v1/models" >/dev/null || { echo "FAIL the Mac's llama-server does not answer"; exit 1; }
 phone_identity() { $D cmd build_identity 2>/dev/null | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(d.get('result',d)['sha256'])" 2>/dev/null; }
 $D ensure >/dev/null 2>&1
-read -r WANT WANTFP < "$ROOT/build/c01-installed.identity" 2>/dev/null || WANT=""
+read -r WANT WANTFP _ < "$ROOT/build/c01-installed.identity" 2>/dev/null || WANT=""
 [ -n "$WANT" ] && [ "$(phone_identity)" = "$WANT" ] && [ "$(scripts/review.sh fingerprint)" = "$WANTFP" ] || { echo "FAIL the phone does not run this lane's current build: run c01@0-install first"; exit 1; }
 $D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
 c settings0 get_settings
@@ -65,9 +65,12 @@ $D cmd set_setting '{"key":"camera.mode","value":"off"}' >/dev/null
 $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
 $D cmd set_setting "{\"key\":\"autoCompactByModelID.$MODEL0\",\"value\":true}" >/dev/null
 $D cmd timeline_erase >/dev/null; $D cmd reset_chat >/dev/null; $D cmd rollup_clock '{}' >/dev/null
+# The roll-up job keeps its records for the life of the app, not of the timeline: what this run wrote is what comes after these.
+c ru00 rollup_state; J0="$(jr ru00 'len(r["jobs"])')"
 
 # 1. `c` of the remote writer: what one real note of a real exchange passes with (the remote model has no calibration).
-turn w1 "Today I walked for 40 minutes."
+CALTEXT="Today I spent the whole morning walking along the river with my sister, we talked about her new job, the long train trip she is planning for the spring, and what we should cook for dinner on Sunday when our cousins come to visit."
+turn w1 "$CALTEXT"
 for _ in $(seq 1 18); do
   $D cmd bg_wait '{"for":"idle","timeout":10}' 30 >/dev/null 2>&1
   c ms00 memory_state
@@ -99,8 +102,11 @@ while [ $((SECONDS-t0)) -lt "${T05_ROLLUP_LIMIT_S:-300}" ]; do
   $D cmd bg_wait '{"for":"idle","timeout":60}' 80 >/dev/null 2>&1
 done
 ckr ru '"'"$DONE"'"=="1"' "the jobs ran until nothing is due ($(jr ru 'r["accepted"]') summaries written, rejections $(jr ru 'r["rejections"]'), failures $(jr ru 'r["failures"]'))"
-ckr ru 'all(x["route"]=="remote" for x in r["jobs"] if x.get("accepted"))' "every summary was written by the remote model"
+ckr ru 'all(x["route"]=="remote" for x in r["jobs"][int("'"$J0"'"):] if x.get("accepted"))' "every summary was written by the remote model"
 ckr ru 'all(s["model"] is not None and s["model"].startswith("remote:") for s in r["summaries"])' "and each records the remote model that wrote it"
+# The remote request's memory block changes at a step (4.4: the request's prefix changes once per step, so a held block does not follow the summaries
+# written after it was built): the step is taken, its notes are waited for inside the app, and the next request carries the block at its highest levels.
+c cn compact_now '{"wait":300}' 340
 turn m1 "What is my name?"
 c ts1 timeline_state; c ms1 memory_state; c ru2 rollup_state
 cp "$EV/remote-ru2.json" "$EV/remote-rollup.json"; cp "$EV/remote-ms1.json" "$EV/remote-memory.json"; cp "$EV/remote-ts1.json" "$EV/remote-timeline-after.json"
@@ -118,16 +124,25 @@ sys.exit(0 if ok else 1)
 PY
 ckr ms1 'r["remote"]["shown"] and max(e["level"] for e in r["remote"]["entries"])>=2' "the remote request carries a memory block with summaries (levels $(jr ms1 'sorted({e["level"] for e in r["remote"]["entries"]})'))"
 
-# 4. The remote endpoint fails: the next day's summary is written by the local model and is still written.
+# 4. The remote endpoint fails: the next day's summary is written by the local model and is still written. The local model has no shipped capacity c here, so
+# one real note of a real exchange passes on it first (as for the remote model above): without a known c its writer starts at the smallest unit, one note.
+$D cmd set_llm_mode '{"mode":"localOnly"}' >/dev/null
+turn wl "$CALTEXT"
+for _ in $(seq 1 18); do
+  $D cmd bg_wait '{"for":"idle","timeout":10}' 30 >/dev/null 2>&1
+  c msl memory_state
+  [ "$(jr msl 'max([v for k,v in r["noteJob"]["c"].items() if v and not k.startswith("remote:")] or [0])')" -gt 0 ] 2>/dev/null && break
+done
+ckr msl 'max([v for k,v in r["noteJob"]["c"].items() if v and not k.startswith("remote:")] or [0])>0' "a note passed on the local model, so its capacity c is known ($(jr msl '{k:v for k,v in r["noteJob"]["c"].items() if not k.startswith("remote:")}'))"
 python3 -I $SEED more remote | python3 -I -c "import json,sys;print(json.dumps(json.load(sys.stdin)))" > "$ROOT/build/t05-more.json"
 $D cmd set_remote "{\"baseURL\":\"http://100.119.72.125:9/v1\",\"modelName\":\"local\"}" >/dev/null
 $D cmd set_llm_mode '{"mode":"remotePreferredWithLocalFallback"}' >/dev/null
 c more timeline_seed "$(cat "$ROOT/build/t05-more.json")" 120
-BEFORE="$(jr ru4 'r["accepted"]')"
+BEFORE="$(jr ru4 'r["accepted"]')"; JB="$(jr ru4 'len(r["jobs"])')"
 for _ in $(seq 1 12); do
   c ruf rollup_state '{"poke":true}'
   [ "$(jr ruf 'r["accepted"]')" -gt "$BEFORE" ] 2>/dev/null && break
   $D cmd bg_wait '{"for":"idle","timeout":30}' 50 >/dev/null 2>&1
 done
-ckr ruf 'r["accepted"]>int("'"$BEFORE"'") and any(x.get("accepted") and x["route"]=="local" and x["level"]==2 for x in r["jobs"])' "with the remote endpoint failing the day's summary was written by the local model (failures counted: $(jr ruf 'r["failures"]'))"
+ckr ruf 'r["accepted"]>int("'"$BEFORE"'") and any(x.get("accepted") and x["route"]=="local" and x["level"]==2 for x in r["jobs"][int("'"$JB"'"):])' "with the remote endpoint failing the day's summary was written by the local model (failures counted: $(jr ruf 'r["failures"]'))"
 exit $fail

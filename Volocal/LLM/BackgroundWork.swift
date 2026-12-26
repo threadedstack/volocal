@@ -60,7 +60,10 @@ final class BackgroundWork {
         readCells += cells; readMs += ms
     }
 
-    func resetBuild() { current = nil; forcedLeaving = nil; secondCells = 0; secondRefused = false; buildCells = 0; buildReadMs = 0; buildFootprintMB = 0 }
+    /// How far the build's read has come (`done` of `total` cells of its target), nil when none is being read: what a stop request finds the job at.
+    private(set) var progress: (done: Int, total: Int)?
+    func noteProgress(_ p: JobProgress) { progress = p.complete ? nil : (p.done, p.total) }
+    func resetBuild() { progress = nil; current = nil; forcedLeaving = nil; secondCells = 0; secondRefused = false; buildCells = 0; buildReadMs = 0; buildFootprintMB = 0 }
 
     func noteBuildRead(cells: Int, ms: Double, footprintMB: Double) {
         buildCells += cells; buildReadMs += ms; buildFootprintMB = max(buildFootprintMB, footprintMB)
@@ -384,6 +387,9 @@ extension LocalLlamaProvider: BackgroundEngine {
     func attach(stop: IdleStop) {
         guard let ctx = llamaContext else { return }
         ctx.jobStop.clear()
+        // A cancel (Reset, a stopped reply) leaves the abort flag set until the next turn starts; background work starts in a break, with no turn in
+        // flight, so that abort is old news and must not refuse every job step until the next turn (the suspend of an inactive app stays).
+        ctx.cancelState.beginJobs()
         stop.onRequest { ctx.jobStop.set() }
     }
 
@@ -405,7 +411,7 @@ extension LocalLlamaProvider: BackgroundEngine {
         }
         let p = try await ctx.jobAdvance(lane, target: target, maxChunks: 1)
         background.noteRead(cells: p.cellsRead, ms: p.ms)
-        if lane == .build { background.noteBuildRead(cells: p.cellsRead, ms: p.ms, footprintMB: MemoryBudget.mb(MemoryBudget.footprint())) }
+        if lane == .build { background.noteProgress(p); background.noteBuildRead(cells: p.cellsRead, ms: p.ms, footprintMB: MemoryBudget.mb(MemoryBudget.footprint())) }
         if llamaContext === ctx { MemoryBudget.llmCheckpointBytes = UInt64(await ctx.checkpointBytes) }
         return p
     }

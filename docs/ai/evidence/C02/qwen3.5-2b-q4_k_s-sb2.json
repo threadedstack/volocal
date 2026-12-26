@@ -1,50 +1,58 @@
 {
   "cmd" : "side_build",
-  "endMs" : 546706289.41858304,
-  "id" : "c17982395261358",
-  "launch" : "20261225-154529-4265",
+  "endMs" : 566366543.67912495,
+  "id" : "c179825918125968",
+  "launch" : "20261225-212314-7f32",
   "ok" : true,
   "result" : {
     "background" : {
       "build" : {
-        "cellsRead" : 0,
-        "footprintMB" : 0,
-        "readMs" : 0
+        "cellsRead" : 2433,
+        "footprintMB" : 700.10000000000002,
+        "readMs" : 7866.4907090000006
       },
-      "forced" : 2,
+      "forced" : null,
       "inPlaceRewrites" : 0,
       "lastBuild" : {
-        "buildTokens" : 892,
-        "cellsRead" : 933,
-        "footprintMB" : 767.60000000000002,
+        "buildTokens" : 763,
+        "cellsRead" : 802,
+        "footprintMB" : 578.79999999999995,
         "forced" : true,
         "k" : null,
         "leaving" : 1,
-        "readMs" : 2954.1433339999999
+        "readMs" : 2598.9187930000003
       },
       "lastSwap" : {
-        "entries" : 933,
-        "ms" : 1.1485000000000001,
-        "positions" : 933,
+        "entries" : 802,
+        "ms" : 1.3013330000000001,
+        "positions" : 802,
         "way" : 1
       },
       "mechanism" : 2,
       "mechanismLabel" : "second sequence in shared cells",
       "plan" : {
-        "build" : 979,
-        "due" : false,
-        "k" : 1,
-        "leaving" : 0,
+        "build" : 3078,
+        "due" : true,
+        "k" : 4,
+        "leaving" : 7,
         "path" : "sharedCells",
-        "threshold" : 1095.4000000000001
+        "threshold" : 4321.3684210526317
       },
-      "readCells" : 4772,
-      "readTokensPerSecond" : 308.33704982752766,
-      "stepInProgress" : false,
+      "readCells" : 9662,
+      "readTokensPerSecond" : 220.8362122107952,
+      "stepInProgress" : true,
       "swaps" : 2,
       "swapWay" : 1
     },
-    "swapped" : false
+    "during" : {
+      "buildCells" : 1921,
+      "buildEntries" : 1921,
+      "pipeline" : "listening",
+      "running" : "build-read",
+      "waitedMs" : 379.79996204376221
+    },
+    "injected" : true,
+    "recordingMs" : 2737.8199100494385
   },
-  "startMs" : 546706289.23033297
+  "startMs" : 566361609.77750003
 }
