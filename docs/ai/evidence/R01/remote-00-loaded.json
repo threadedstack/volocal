@@ -1,46 +1,58 @@
 {
   "cmd" : "embed_model",
-  "endMs" : 538595878.39666605,
-  "id" : "c17982314153074",
-  "launch" : "20261225-134309-6944",
+  "endMs" : 611474576.07070804,
+  "id" : "c17983042941529",
+  "launch" : "20261226-095747-42e2",
   "ok" : true,
   "result" : {
-    "backlog" : 0,
+    "backlog" : 92,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
       "lastEmbedMs" : 0,
       "loaded" : true,
-      "loadMs" : 74.271082878112793,
+      "loadMs" : 103.08289527893066,
       "maxTokens" : 512,
       "meanEmbedMs" : 0,
-      "residentMB" : 14.699999999999999,
+      "residentMB" : 3.7000000000000002,
       "texts" : 0,
       "threads" : 2
     },
-    "footprintMB" : 827.39999999999998,
+    "footprintMB" : 816.79999999999995,
     "idle" : {
       "blocker" : null,
       "break" : true,
+      "breakSamples" : 0,
+      "breakSeconds" : null,
       "jobs" : [
+        "prewarm",
+        "build-read",
+        "notes",
         "topics",
-        "embedding"
+        "embedding",
+        "rollup"
       ],
-      "lastStop" : null,
+      "lastStop" : "configuration",
       "maxConcurrent" : 1,
       "paused" : false,
-      "pending" : false,
-      "running" : null,
+      "pending" : true,
+      "running" : "notes",
       "runs" : {
-        "embedding" : 1
+        "notes" : 2
       },
       "stops" : {
-
+        "configuration" : 1
+      },
+      "stopStates" : {
+        "configuration" : {
+          "job" : "notes"
+        }
       }
     },
     "job" : {
       "cursor" : 0,
       "embedded" : 0,
+      "embeddedEntries" : 0,
       "failed" : 0,
       "stoppedMidText" : 0
     },
@@ -54,7 +66,7 @@
       "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
       "reserveMB" : 0,
-      "residentMB" : 14.699999999999999,
+      "residentMB" : 3.7000000000000002,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -66,5 +78,5 @@
     },
     "vectors" : 0
   },
-  "startMs" : 538595876.72691596
+  "startMs" : 611474470.59399998
 }

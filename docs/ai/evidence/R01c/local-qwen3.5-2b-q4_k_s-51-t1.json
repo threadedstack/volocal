@@ -1,0 +1,65 @@
+{
+  "cmd" : "timeline_turn",
+  "endMs" : 611119777.06629097,
+  "id" : "c179830392425764",
+  "launch" : "20261226-095008-48d2",
+  "ok" : true,
+  "result" : {
+    "backend" : "local",
+    "firstTokenMs" : 3306.7095000296831,
+    "history" : 4,
+    "prefix" : {
+      "mode" : "checkpoint",
+      "recurrent" : true,
+      "reused" : 641,
+      "total" : 726
+    },
+    "recall" : {
+      "block" : "",
+      "ceiling" : 0,
+      "cut" : 0,
+      "embedder" : "bge-small-en-v1.5-q8_0",
+      "freeCells" : 0,
+      "gapRows" : [
+
+      ],
+      "passed" : 0,
+      "query" : "My name is Dana, my locker number is 4417 and my favourite colour is green.",
+      "rows" : [
+
+      ],
+      "rowsSearched" : 0,
+      "rulesBlock" : "",
+      "rulesTokens" : 0,
+      "rulesUsed" : 0,
+      "searchMs" : 0,
+      "seq" : 1427,
+      "skipped" : "off",
+      "spread" : 0,
+      "termRows" : [
+
+      ],
+      "tokens" : 0,
+      "top" : [
+
+      ],
+      "topicMatched" : [
+
+      ],
+      "totalMs" : 0,
+      "used" : 0
+    },
+    "reply" : "Hey Dana, I'm happy to meet you here! Green is such a vibrant color, and 4417 sounds like a great locker number. Are you here to pick something up or just chat?",
+    "toolCalls" : [
+      "search_memory"
+    ],
+    "toolResults" : [
+      {
+        "name" : "search_memory",
+        "text" : "nothing found"
+      }
+    ],
+    "totalMs" : 15555.732000037096
+  },
+  "startMs" : 611104220.96774995
+}

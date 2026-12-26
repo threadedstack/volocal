@@ -1,8 +1,8 @@
 {
   "cmd" : "embed_model",
-  "endMs" : 538560523.52445805,
-  "id" : "c179823138014286",
-  "launch" : "20261225-134146-571c",
+  "endMs" : 611171986.22683299,
+  "id" : "c179830399125959",
+  "launch" : "20261226-095251-ad13",
   "ok" : true,
   "result" : {
     "backlog" : 0,
@@ -11,36 +11,46 @@
       "dims" : 384,
       "lastEmbedMs" : 0,
       "loaded" : true,
-      "loadMs" : 76.524972915649414,
+      "loadMs" : 104.41207885742188,
       "maxTokens" : 512,
       "meanEmbedMs" : 0,
-      "residentMB" : 25.300000000000001,
+      "residentMB" : 6.0999999999999996,
       "texts" : 0,
       "threads" : 2
     },
-    "footprintMB" : 1470.4000000000001,
+    "footprintMB" : 801.60000000000002,
     "idle" : {
       "blocker" : null,
       "break" : true,
+      "breakSamples" : 0,
+      "breakSeconds" : null,
       "jobs" : [
+        "prewarm",
+        "build-read",
+        "notes",
         "topics",
-        "embedding"
+        "embedding",
+        "rollup"
       ],
       "lastStop" : null,
-      "maxConcurrent" : 1,
+      "maxConcurrent" : 0,
       "paused" : false,
       "pending" : false,
       "running" : null,
       "runs" : {
-        "embedding" : 1
+
       },
       "stops" : {
+
+      },
+      "stopStates" : {
 
       }
     },
     "job" : {
       "cursor" : 0,
       "embedded" : 0,
+      "embeddedEntries" : 0,
       "failed" : 0,
       "stoppedMidText" : 0
     },
@@ -54,7 +64,7 @@
       "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
       "reserveMB" : 0,
-      "residentMB" : 25.300000000000001,
+      "residentMB" : 6.0999999999999996,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -64,7 +74,7 @@
       "lowPower" : false,
       "system" : false
     },
-    "vectors" : 0
+    "vectors" : 4
   },
-  "startMs" : 538560521.80112505
+  "startMs" : 611171878.88470805
 }
