@@ -1,28 +1,28 @@
 {
   "cmd" : "budget_state",
-  "endMs" : 589155545.38404095,
-  "id" : "c179828197515038",
-  "launch" : "20261226-034239-c78e",
+  "endMs" : 590583613.55920804,
+  "id" : "c17982834037067",
+  "launch" : "20261226-040536-ae39",
   "ok" : true,
   "result" : {
     "fits" : true,
-    "free" : 364,
+    "free" : 266,
     "h" : 7,
-    "H" : 371,
+    "H" : 273,
     "history" : {
       "counted" : 2,
       "imageTokens" : 0,
-      "messages" : 2,
-      "tokens" : 51
+      "messages" : 4,
+      "tokens" : 33
     },
     "lastTurn" : {
       "cached" : 3,
       "tokenized" : 0
     },
-    "line" : "n 2304, sys 210, rules 0, tools 423, mem 1123, rec 0, R 160, T 17: H 371, h 7, free 364",
+    "line" : "n 2304, sys 210, rules 0, tools 423, mem 1221, rec 0, R 160, T 17: H 273, h 7, free 266",
     "localN" : 36864,
     "measured" : true,
-    "mem" : 1123,
+    "mem" : 1221,
     "n" : 2304,
     "path" : "remote",
     "R" : 160,
@@ -34,28 +34,28 @@
     },
     "rows" : [
       {
-        "role" : "assistant",
-        "seq" : 450,
-        "tokenizer" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "tokens" : 28
-      },
-      {
         "role" : "reset",
-        "seq" : 451,
+        "seq" : 1100,
         "tokenizer" : null,
         "tokens" : null
       },
       {
         "role" : "user",
-        "seq" : 452,
+        "seq" : 1101,
         "tokenizer" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
         "tokens" : 7
       },
       {
+        "role" : "tool",
+        "seq" : 1102,
+        "tokenizer" : null,
+        "tokens" : null
+      },
+      {
         "role" : "assistant",
-        "seq" : 453,
+        "seq" : 1103,
         "tokenizer" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "tokens" : 44
+        "tokens" : 26
       }
     ],
     "rul" : 0,
@@ -68,5 +68,5 @@
     "u" : 7,
     "windowSource" : "server"
   },
-  "startMs" : 589155532.33691597
+  "startMs" : 590583602.50391603
 }

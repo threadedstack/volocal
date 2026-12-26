@@ -1,24 +1,24 @@
 {
   "cmd" : "embed_backlog",
-  "endMs" : 589099759.035375,
-  "id" : "c179828191928666",
-  "launch" : "20261226-034239-c78e",
+  "endMs" : 590528823.815166,
+  "id" : "c179828334817002",
+  "launch" : "20261226-040536-ae39",
   "ok" : true,
   "result" : {
     "backlog" : 0,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 12.865066528320312,
+      "lastEmbedMs" : 8.1310272216796875,
       "loaded" : true,
-      "loadMs" : 99.298000335693359,
+      "loadMs" : 45.827031135559082,
       "maxTokens" : 512,
-      "meanEmbedMs" : 13.75514923492608,
-      "residentMB" : 7.4000000000000004,
-      "texts" : 173,
+      "meanEmbedMs" : 12.967738024706911,
+      "residentMB" : 0.10000000000000001,
+      "texts" : 203,
       "threads" : 2
     },
-    "footprintMB" : 818.10000000000002,
+    "footprintMB" : 797.29999999999995,
     "idle" : {
       "blocker" : null,
       "break" : true,
@@ -38,18 +38,18 @@
       "pending" : true,
       "running" : null,
       "runs" : {
-        "embedding" : 5,
+        "embedding" : 8,
         "notes" : 7,
-        "prewarm" : 2,
+        "prewarm" : 6,
         "rollup" : 1
       },
       "stops" : {
-        "configuration" : 1,
-        "turn" : 1
+        "configuration" : 4,
+        "turn" : 2
       },
       "stopStates" : {
         "configuration" : {
-          "job" : "notes"
+          "job" : "prewarm"
         },
         "turn" : {
           "job" : "embedding"
@@ -57,9 +57,9 @@
       }
     },
     "job" : {
-      "cursor" : 443,
-      "embedded" : 82,
-      "embeddedEntries" : 87,
+      "cursor" : 1092,
+      "embedded" : 96,
+      "embeddedEntries" : 102,
       "failed" : 0,
       "stoppedMidText" : 1
     },
@@ -68,12 +68,12 @@
       "file" : "bge-small-en-v1.5-q8_0.gguf",
       "fitsNow" : true,
       "freedByMemoryWarning" : false,
-      "lastRelease" : "",
+      "lastRelease" : "chat-load",
       "loaded" : true,
       "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
       "reserveMB" : 0,
-      "residentMB" : 7.4000000000000004,
+      "residentMB" : 0.10000000000000001,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -85,8 +85,8 @@
     },
     "seeded" : 0,
     "seededVectors" : 0,
-    "vectors" : 82,
-    "waitedMs" : 5.4368332494050264
+    "vectors" : 94,
+    "waitedMs" : 5.0832083215937018
   },
-  "startMs" : 589099749.30354095
+  "startMs" : 590528807.02645802
 }
