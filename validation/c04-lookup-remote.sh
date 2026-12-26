@@ -109,28 +109,57 @@ gate("(i) the request holds the fact in the system message's memory block, in no
 sys.exit(0 if ok else 1)
 PY
 
-# 3. The block is cut by the 4.2 order (every note, summary and then the oldest fact lines go first): fact lines are added after the planted ones until the
-# facts alone fill the room of the block (the line count comes from the preview's own room and the least a five-word line costs), so the note, its summaries and the oldest fact lines (the planted one and the one the assistant's reply made) go.
-# The lines are written with the harness's `timeline_seed` (two rows to say they came from, no reset of the chat): no exchange is noted through the model.
-c pre0 memory_state
-FILL="$(python3 -I - "$EV/remote-lookup-pre0.json" <<'PY'
-import json,sys,math
-r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
-b=r["budget"]
-# What the block may take (the terms of the preview: window less system, rules, tools, template tokens and reply reserve, less the newest exchange).
-allowed=b["n"]-b["sys"]-b["rul"]-b["tools"]-b["T"]-b["R"]-r["newestExchange"]
-# A filler line has five words, so it costs at least five tokens: this many lines alone fill the room, and every note and older fact line is cut.
-print(math.ceil(allowed/5)+1)
-PY
-)"
-python3 -I - "$FILL" > "$EV/remote-lookup-fill.json" <<'PY'
+# 3. The block is cut by the 4.2 order (every note, summary and then the oldest fact lines go first). The (i) exchange said the number itself, so it is put
+# outside the window (Reset chat) and noted first: its note and fact line are then older than the lines written below and go with the planted ones.
+# After them a long fact line, then short filler lines up to the room of the block less half of the long line: the cut stops with the long line removed, and
+# the room it held (more than the recall block and a tool result need) is left over. The lines are written with the harness's `timeline_seed`: no exchange
+# is noted through the model for the cut.
+$D cmd reset_chat >/dev/null
+c ts1 timeline_state; LAST1="$(jr ts1 'r["nextSeq"]-1')"
+turn h1 "Say hello in one short sentence."   # a window with one neutral exchange, so the preview has a window to read
+for _ in $(seq 1 30); do
+  $D cmd bg_wait '{"for":"idle","timeout":10}' 30 >/dev/null 2>&1
+  c ms1 memory_state
+  python3 -I - "$EV/remote-lookup-ms1.json" "$LAST1" <<'PY' && break
 import json,sys
-k=int(sys.argv[1])
+r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
+sys.exit(0 if r["coveredThrough"]>=int(sys.argv[2])-1 else 1)
+PY
+done
+ckr ms1 'r["coveredThrough"]>=int("'"$LAST1"'")-1' "the (i) exchange was noted before the lines are written"
+python3 -I - > "$EV/remote-lookup-big.json" <<'PY'
+import json
+words=" ".join("filler%d"%i for i in range(400))
+print(json.dumps({"turns":[{"role":"user","text":"A line for the long fact."},{"role":"assistant","text":"Noted."}],"facts":[{"text":"Filler line "+words,"turn":0}],"reset":False}))
+PY
+$D cmd timeline_seed "$(cat "$EV/remote-lookup-big.json")" 120 > "$EV/remote-lookup-bigres.json" 2>&1
+fillfile() {   # $1 first line number, $2 count
+python3 -I - "$1" "$2" <<'PY'
+import json,sys
+a,k=int(sys.argv[1]),int(sys.argv[2])
 words="amber birch cedar delta ember fjord grove heron islet juniper kelp lagoon meadow nectar orchid pebble quartz ridge sorrel tundra umber valley willow yarrow zephyr".split()
-facts=[{"text":"filler fact %s %s %s"%(words[i%25],words[(i//25)%25],words[(i//625)%25]),"turn":0} for i in range(k)]
+facts=[{"text":"filler fact %s %s %s"%(words[i%25],words[(i//25)%25],words[(i//625)%25]),"turn":0} for i in range(a,a+k)]
 print(json.dumps({"turns":[{"role":"user","text":"A line for the filler facts."},{"role":"assistant","text":"Noted."}],"facts":facts,"reset":False}))
 PY
+}
+fillfile 0 40 > "$EV/remote-lookup-fill.json"
 $D cmd timeline_seed "$(cat "$EV/remote-lookup-fill.json")" 120 > "$EV/remote-lookup-fillres.json" 2>&1
+c pre0 memory_state '{"preview":true}'
+MORE="$(python3 -I - "$EV/remote-lookup-pre0.json" <<'PY'
+import json,sys,math
+r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
+b=r["budget"]; pv=r["preview"]
+# What the block may take: the window less system, rules, tools, template tokens and reply reserve, less the question about to be asked (twenty tokens).
+allowed=b["n"]-b["sys"]-b["rul"]-b["tools"]-b["T"]-b["R"]-20
+per=[f["tokens"] for f in pv["facts"] if f["text"].startswith("filler fact")]
+big=400   # words: at least this many tokens
+t=sum(per)/len(per)
+# Filler up to the room less half of the long line (never less than the lines already written).
+print(max(0, math.ceil((allowed-big/2)/t)-40))
+PY
+)"
+fillfile 40 "$MORE" > "$EV/remote-lookup-fill2.json"
+$D cmd timeline_seed "$(cat "$EV/remote-lookup-fill2.json")" 120 > "$EV/remote-lookup-fillres2.json" 2>&1
 c pre memory_state '{"preview":true}'
 CUT=0
 python3 -I - "$EV/remote-lookup-pre.json" <<'PY' && CUT=1
@@ -158,9 +187,10 @@ sys.exit(0 if ok else 1)
 PY
 
 # 4. (ii) Recall off, the tool on: the model calls search_memory and uses the fact.
+$D cmd reset_chat >/dev/null   # the (iii) reply said the number: no raw turn of the window may hold it
 $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
 turn ii1 "Which number did I give you for my locker? Look it up in your memory."
 c rowsii timeline_rows '{"last":8}'
-ckr rowsii 'any(x["role"]=="tool" and x.get("tool")=="search_memory" for x in r["rows"])' "(ii) the model called search_memory (a tool row of the exchange)"
+ckr rowsii 'any(x["role"]=="tool" and x.get("tool")=="search_memory" for x in r["rows"][max(i for i,y in enumerate(r["rows"]) if y["role"]=="user" and y["text"].startswith("Which number")):])' "(ii) the model called search_memory (a tool row of the exchange)"
 ckr ii1 '"4417" in r["reply"]' "(ii) the reply uses the fact the tool returned"
 exit $fail
