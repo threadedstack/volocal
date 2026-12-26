@@ -463,6 +463,22 @@ final class TopicRuleTests: XCTestCase {
         XCTAssertEqual(counted, 0, "no message is counted again: the rules message and the reply carry theirs")
     }
 
+    func testASavedPhraseGetsItsTextRowAndVectorAtOnceWhenTheSearchModelIsReady() async throws {
+        let r = await recorder()
+        let phrase = TopicPhrase(id: "r1", phrase: "garage doors")
+        await TopicIndex.indexOnSave(store: r.store, phrases: [phrase], model: EmbedderModel.modelID, ready: { true }, embed: { _ in FakeEmbedder.far })
+        let need = await TopicIndex.needsWork(store: r.store, phrases: [phrase], model: EmbedderModel.modelID)
+        XCTAssertFalse(need.text); XCTAssertFalse(need.vectors)
+    }
+
+    func testASavedPhraseKeepsItsTextRowWhenTheSearchModelCannotBeLoadedNow() async throws {
+        let r = await recorder()
+        let phrase = TopicPhrase(id: "r1", phrase: "garage doors")
+        await TopicIndex.indexOnSave(store: r.store, phrases: [phrase], model: EmbedderModel.modelID, ready: { false }, embed: { _ in XCTFail("no vector without the model"); return nil })
+        let need = await TopicIndex.needsWork(store: r.store, phrases: [phrase], model: EmbedderModel.modelID)
+        XCTAssertFalse(need.text); XCTAssertTrue(need.vectors)
+    }
+
     func testTheWordingOfTheFrameLivesInRulesBlockOnly() throws {
         let root = Bundle(for: Self.self).bundleURL   // the app sources are bundled flat (project.yml)
         var holders: [String] = []

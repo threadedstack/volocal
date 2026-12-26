@@ -351,7 +351,11 @@ final class VoicePipeline: ObservableObject {
             recorder.onErased = { [weak self] in Task { @MainActor in await self?.memoryContext.refresh() } }
             recorder.topicPhrases = self.topicPhrasesSource
             RuleStore.shared.writeTopicTexts = { [weak recorder] phrases in
-                if let store = recorder?.store { _ = try? await store.syncTopicTexts(phrases) }
+                guard let store = recorder?.store else { return }
+                let model = EmbedderModel.shared, embedder = MemoryEmbedder.shared
+                await TopicIndex.indexOnSave(store: store, phrases: phrases, model: embedder.modelID,
+                                             ready: { await MainActor.run { model.state == .ready && model.fitsNow } ? await model.loadIfPossible() : false },
+                                             embed: { try? await embedder.embed($0, query: false) })
             }
             await recorder.open()
             await self.memoryContext.refresh()

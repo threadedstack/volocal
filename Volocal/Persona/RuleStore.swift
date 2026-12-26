@@ -185,8 +185,8 @@ final class RuleStore: ObservableObject {
         return t.isEmpty ? nil : t
     }
 
-    /// Writes the topic phrases' text rows into the search table (set by the pipeline once the timeline is open). A save calls it at once; the
-    /// vectors follow in an idle break (`TopicIndexJob`).
+    /// Indexes the topic phrases in the search table, text row and vector (set by the pipeline once the timeline is open). A save calls it at once;
+    /// a vector the search model could not give then follows in an idle break (`TopicIndexJob`).
     var writeTopicTexts: (([TopicPhrase]) async -> Void)?
     private var topicWrite: Task<Void, Never>?
 

@@ -149,6 +149,18 @@ enum TopicIndex {
     }
 }
 
+extension TopicIndex {
+    /// Indexes the phrases when a rule is saved (context plan 4.13): the text rows, then a vector for each phrase that has none. `ready` makes
+    /// the search model available (loads it when it is not loaded yet; false when it cannot be now). A phrase whose vector could not be written
+    /// keeps its text row and gets the vector in a break (`TopicIndexJob`), as at launch and after Erase memory.
+    static func indexOnSave(store: TimelineStore, phrases: [TopicPhrase], model: String, ready: () async -> Bool, embed: (String) async -> [Float]?) async {
+        guard (try? await store.syncTopicTexts(phrases)) != nil,
+              let have = try? await store.topicVectorRefs(model: model), phrases.contains(where: { !have.contains($0.id) }),
+              await ready() else { return }
+        _ = try? await sync(store: store, phrases: phrases, model: model, embed: embed)
+    }
+}
+
 /// Indexes the topic phrases in the breaks (context plan 4.13): written when a rule is saved (the rule store pokes the idle work), at launch
 /// for any rule whose row is missing, after Erase memory, and when the embedding model changes (its vectors are those of another model).
 @MainActor
