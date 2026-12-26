@@ -246,6 +246,7 @@ final class VoicePipeline: ObservableObject {
     /// Search vectors are written in the breaks from here on (called once the models are up).
     func startMemorySearch(model: EmbedderModel = .shared) {
         guard !idle.jobs.contains(where: { $0 is EmbeddingJob }) else { return }
+        idle.register(EmbedderLoadJob(model: model))
         idle.register(EmbeddingJob(store: TimelineRecorder.shared.store, model: model))
         // The topic phrases of the rules (context plan 4.13) are indexed in the same breaks: on save, at launch, after Erase memory, with a new embedder.
         idle.register(TopicIndexJob(store: TimelineRecorder.shared.store, model: model, phrases: { [weak self] in self?.topicPhrasesSource() ?? [] }))

@@ -242,6 +242,30 @@ final class IdleWorkTests: XCTestCase {
         await wait("second try") { stuck.runs == 2 }
     }
 
+    func testASearchThatAskedForTheModelIsServedBeforeTheNotesAndNotByTheEmbeddingBacklog() async {
+        let embedder = MemoryEmbedder()
+        let model = EmbedderModel(files: ModelFileStore(root: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)),
+                                  embedder: embedder, observe: false, state: .ready,
+                                  defaults: UserDefaults(suiteName: "idle-load-\(UUID().uuidString)")!)
+        let load = EmbedderLoadJob(model: model, embedder: embedder)
+        XCTAssertGreaterThan(load.order, IdleWork.buildReadOrder)
+        XCTAssertLessThan(load.order, 30, "ahead of the notes: a note backlog cannot keep the model from a search")
+        XCTAssertLessThan(load.order, 40, "and it is not the embedding backlog job")
+        var work = await load.hasWork()
+        XCTAssertTrue(work, "not loaded: loading is work")
+        model.release(reason: "memory-warning")
+        work = await load.hasWork()
+        XCTAssertFalse(work, "after a memory warning it stays out until a search asks")
+        embedder.wanted.set(true)
+        work = await load.hasWork()
+        XCTAssertTrue(work, "a search asked for it")
+
+        let w = scheduler()
+        let notes = FakeJob("notes", order: 30, steps: 50)
+        w.register(notes); w.register(load)
+        XCTAssertEqual(w.jobs.map(\.name), ["embedder-load", "notes"])
+    }
+
     func testLowPowerModeIsObserved() {
         let monitor = PowerMonitor(observe: false, initialSystemValue: false)
         var changes = 0

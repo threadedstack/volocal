@@ -302,6 +302,43 @@ final class IdleWork {
     }
 }
 
+// MARK: - Search model load
+
+/// Order 25 (4.5: the load a search asked for, and the load after launch or the background, is served at the next break and is not
+/// the embedding backlog): loads the search model when it is on the device, fits now and is needed. It sits ahead of the notes, so a
+/// note backlog that takes every break cannot keep the model away from a search. The vectors themselves stay the embedding job's work (order 40).
+@MainActor
+final class EmbedderLoadJob: IdleJob {
+    nonisolated static let jobOrder = 25
+    let name = "embedder-load"
+    let order = EmbedderLoadJob.jobOrder
+    private let model: EmbedderModel
+    private let embedder: MemoryEmbedder
+    private(set) var loads = 0
+
+    init(model: EmbedderModel, embedder: MemoryEmbedder = .shared) {
+        self.model = model
+        self.embedder = embedder
+    }
+
+    func hasWork() async -> Bool {
+        model.yieldIfTight()
+        guard model.state == .ready, model.fitsNow, !model.isLoaded else { return false }
+        // After a memory warning it comes back only when a search asked for it.
+        return !model.freedByMemoryWarning || embedder.wanted.value
+    }
+
+    func run(stop: IdleStop) async -> Bool {
+        guard await model.loadIfPossible() else { return false }
+        loads += 1
+        return true
+    }
+
+    func discardProgress() {}
+
+    var json: [String: Any] { ["loads": loads] }
+}
+
 // MARK: - Embedding job
 
 /// Writes the search vector of every saved turn that has text (context plan 4.9), one text at a time.
