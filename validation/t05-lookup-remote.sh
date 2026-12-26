@@ -98,7 +98,7 @@ echo "   gates: day ${DAYFACT:-none} ($Q_DAY), period ${PERFACT:-none} ($Q_PER);
 
 # (i) The summaries shown, recall on: once in the request's memory block.
 one_request() {   # $1 label, $2 fact, $3 question
-  turn $1 "$3"; c b$1 last_remote_body '{}'
+  turn $1 "$3"; c b$1 last_remote_body '{}'; c u$1 budget_state
   python3 -I - "$EV/remote-lookup-$1.json" "$EV/remote-lookup-b$1.json" "$2" "$1" <<'PY' || fail=1
 import json,sys
 ld=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
@@ -142,14 +142,15 @@ cut_n() {
   python3 -I - "$EV/remote-lookup-msc.json" "$1" "$2" <<'PY'
 import json,sys
 r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
-seq=int(sys.argv[2]); need=int(sys.argv[3])
+seq=int(sys.argv[2])
 b=r["budget"]; blk=r["preview"]; es=sorted(blk["entries"],key=lambda e:(e["first"],e["level"]))
 held=[i for i,e in enumerate(es) if e["first"]<=seq<=e["last"] and e["level"]>=2]
 if not held: sys.exit(0)
 idx=max(held)
 cut=sum(e["tokens"] for e in es[:idx+1])
-# `need` is the room one question needs after the cut, measured by the app (twice the tool result of the exchange, once as the recall block and once as
-# the tool result). The entries after the summary are cut with it, as many as the room needs (the block is the shortest prefix of the cut order that
+need=int(sys.argv[3])
+# `need` is the room one question needs after the cut, measured by the app: twice the tool result of the exchange (once as the recall block, once as
+# the tool result) and the tokens of the question itself (its own `u`, and the suffix of the recall-off question). The entries after the summary are cut with it, as many as the room needs (the block is the shortest prefix of the cut order that
 # fits, so without them the room would bring the summary back), and the window is the next multiple of 256 above, which the context pads to.
 gran=256
 rest=[e["tokens"] for e in es[idx+1:]]+[f["tokens"] for f in blk["facts"]]
@@ -166,19 +167,33 @@ print(n)
 PY
 }
 ROOMPERIOD=""; ROOMDAY=""
-measure_room() {   # $1 = period | day, $2 = the question of the exchange the cut lookup asks about: the room one question needs, measured by the app
-  # With the chat reset and the window not yet narrowed the app has room (the tool's bound does not bite) and shows no block that would leave the exchange's
-  # rows out: the tool result of the exchange's name, one whole hit. Twice that is the room (the recall block, or the tool result, after the cut). The
-  # result must hold the name, or it is not the exchange that was measured.
-  local name="${2%\?}" tok
-  name="${name##* }"
+measure_rooms() {   # the room one question needs for the period and the day exchanges the cut lookups ask about, measured by the app
+  # With the chat reset and the window not yet narrowed the app has room (the tool's bound does not bite) and shows no block that would leave the exchanges'
+  # rows out: the tool result of each name, one whole hit, run back to back right after the reset. The room is twice a result (the recall block, or the
+  # tool result, after the cut) and the tokens of the question: the (i) question's own `u` (read from the app after it was asked) and the suffix of the
+  # recall-off question (a turn of the suffix alone, its saved row's tokens). A result must hold its name, or it is not the exchange that was measured.
+  local kind q name tok uq us
   $D cmd reset_chat >/dev/null
-  c room-$1 memory_tool_run "{\"query\":\"$name\",\"limit\":1}"
-  tok="$(jr room-$1 'r["tokens"] if "'"$name"'" in r["text"] else 0' 2>/dev/null)"
-  if [ "${tok:-0}" -gt 0 ] 2>/dev/null; then
-    echo "   room one question needs ($1): $((2*tok)) tokens (twice the $tok tokens the tool returned for $name)"
-    if [ "$1" = period ]; then ROOMPERIOD=$((2*tok)); else ROOMDAY=$((2*tok)); fi
-  else echo "FAIL the room one question needs was not measured ($1: the tool result for $name is empty or does not hold the name)"; fail=1; fi
+  for kind in period day; do
+    if [ "$kind" = period ]; then q="$Q_PERC"; else q="$Q_DAYC"; fi
+    [ -n "$q" ] || continue
+    name="${q%\?}"; name="${name##* }"
+    c room-$kind memory_tool_run "{\"query\":\"$name\",\"limit\":1}"
+    tok="$(jr room-$kind 'r["tokens"] if "'"$name"'" in r["text"] else 0' 2>/dev/null)"
+    if [ "${tok:-0}" -gt 0 ] 2>/dev/null; then printf -v "ROOM_$kind" %d $((2*tok)); else echo "FAIL the room one question needs was not measured ($kind: the tool result for $name is empty or does not hold the name)"; fail=1; fi
+  done
+  turn sfx "Look it up in your memory."
+  c bsfx budget_state '{"rows":4}'
+  us="$(jr bsfx 'max([x for x in r["rows"] if x["role"]=="user" and x["tokens"] is not None], key=lambda x: x["seq"])["tokens"]' 2>/dev/null)"
+  for kind in period day; do
+    if [ "$kind" = period ]; then uq="$(jr up1 'r["budget"]["u"]' 2>/dev/null)"; else uq="$(jr ud1 'r["budget"]["u"]' 2>/dev/null)"; fi
+    eval "tok=\${ROOM_$kind:-}"
+    [ -n "$tok" ] || continue
+    if [ "${uq:-0}" -gt 0 ] 2>/dev/null && [ "${us:-0}" -gt 0 ] 2>/dev/null; then
+      echo "   room one question needs ($kind): $((tok+uq+us)) tokens (twice the tool result $((tok/2)), the question $uq, its suffix $us)"
+      if [ "$kind" = period ]; then ROOMPERIOD=$((tok+uq+us)); else ROOMDAY=$((tok+uq+us)); fi
+    else echo "FAIL the tokens of the question were not measured ($kind: question $uq, suffix $us)"; fail=1; fi
+  done
 }
 ask_cut() {
   local label="$1" fact="$2" q2="$3" q3="$4" seq="$5" t
@@ -204,8 +219,7 @@ ask_cut() {
   c bt3-$label last_remote_body '{}'
   ckr bt3-$label '"'"$fact"'" not in json.loads(r["body"])["messages"][0]["content"] and any("'"$fact"'" in (m["content"] if isinstance(m["content"],str) else json.dumps(m["content"])) for m in json.loads(r["body"])["messages"][1:])' "(iii, $label) the fact is in the recall block and not in the memory block"
 }
-[ -n "$PERCUT" ] && measure_room period "$Q_PERC"
-[ -n "$DAYCUT" ] && measure_room day "$Q_DAYC"
+measure_rooms
 [ -n "$PERCUT" ] && [ -n "$ROOMPERIOD" ] && ask_cut period "$PERCUT" "$Q_PERC2" "$Q_PERC" "$PERCUTSEQ"
 [ -n "$DAYCUT" ] && [ -n "$ROOMDAY" ] && ask_cut day "$DAYCUT" "$Q_DAYC2" "$Q_DAYC" "$DAYCUTSEQ"
 exit $fail

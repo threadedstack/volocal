@@ -159,6 +159,22 @@ enum HarnessCommandsBackground {
                 }
             }
             pipeline.debugSeedHistory(msgs)
+            // `notes: true`: the seeded exchanges get their notes straight away (one level-1 note per exchange, written like `timeline_seed` writes notes), so the
+            // note job owes the check only its own turns and not a backlog of exchanges it never said.
+            if (args["notes"] as? Bool) == true, let store = pipeline.timeline?.store {
+                let seeded = pipeline.conversationHistory
+                var i = 0
+                while i + 1 < seeded.count {
+                    let u = seeded[i], a = seeded[i + 1]
+                    if let first = u.seq, let last = a.seq {
+                        let label = String(u.text.prefix { $0 != ":" })
+                        _ = try await store.putEntry(MemoryEntry(id: UUID(), level: .note, startTs: u.timestamp, endTs: a.timestamp, firstSeq: first, lastSeq: last,
+                                                                 text: "The user and the assistant exchanged lines (\(label)).", model: "seed", sourceLevel: 0))
+                    }
+                    i += 2
+                }
+                await pipeline.memoryContext.refresh()
+            }
             return ["messages": pipeline.conversationHistory.count, "exchanges": pipeline.conversationHistory.filter { $0.role == .user }.count] as [String: Any]
         }
 

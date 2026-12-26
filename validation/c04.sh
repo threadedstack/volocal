@@ -141,7 +141,9 @@ r=(lambda d:d.get("result",d))(json.load(open(sys.argv[3])))
 print(max(2,min(int(v*fill)//(2*60), int(r["H"])//(2*60))))
 PY
 )"
-c seed bg_seed "{\"exchanges\":$EXCH,\"messageTokens\":60}"
+# The seeded exchanges come with their notes (the harness writes one note each, as t05-seed does), so the window is filled to what the step needs and the note job owes the
+# check only its own turns (q1..q4 and b1..b3: seven notes) instead of one note for each of the ~83 exchanges nobody said.
+c seed bg_seed "{\"exchanges\":$EXCH,\"messageTokens\":60,\"notes\":true}"
 turn q1 "What is my name and where do I live?"
 c ms1 memory_state '{"find":"Dana"}'
 c lp1 last_prompt

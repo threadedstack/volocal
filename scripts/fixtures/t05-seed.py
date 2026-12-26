@@ -11,10 +11,10 @@ The seed (days counted back from today, every row dated inside its own local cal
     and their fact lines are seeded;
   - one further day, 15 days ago, of real size: so many exchanges, each with its note, that the notes and the raw turns are both over `c`, the
     capacity of the writing model, so the cut into consecutive parts runs on the phone;
-  - one day, 6 days ago, in the period that is not over, with a fact only its note holds (no fact line): its day summary is the only summary of it;
+  - one day, 6 days ago, in the period that is not over, with its notes: its day summary is the only summary of it;
   - one day, 5 days ago, with three exchanges and no notes: the real note job writes them, then the day job and the period jobs run.
-Periods of two weeks from the first turn end 21 and 7 days ago, so both are finished. A fact only its note holds (no fact line) is also said 32 days ago,
-inside the first period: only the period summary stands for it once the block shows that. All text is synthetic.
+Periods of two weeks from the first turn end 21 and 7 days ago, so both are finished. Every seeded exchange has no fact line of its own details
+(minutes, a name): the lookup checks (validation/t05-lookup*.sh) ask for one that its summary holds. All text is synthetic.
 """
 import json, math, sys, time
 sys.dont_write_bytecode = True
@@ -28,9 +28,6 @@ PLANTED = [
     (33, "We are flying to Lisbon in March for our anniversary.", "Lisbon in March sounds wonderful.",
      "The user plans to fly to Lisbon in March for an anniversary.", ["we are flying to Lisbon in March for our anniversary"]),
 ]
-# Said once each, with a note that holds the number and no fact line: what the lookup checks find only through a summary (validation/t05-lookup.sh).
-PERIOD_FACT = ("My bicycle frame number is 5528, please keep it.", "I'll keep the frame number 5528.", "The user gave the frame number of their bicycle: 5528.", "5528", "What is my bicycle frame number?")
-DAY_FACT = ("The ferry to Madeira leaves from gate 3961 at seven.", "Gate 3961 at seven, noted.", "The user said the ferry to Madeira leaves from gate 3961 at seven.", "3961", "Which gate does the Madeira ferry leave from?")
 ACTIVITIES = ["walking in the park", "baking bread", "repairing a bicycle", "reading about volcanoes", "painting a fence", "learning the cello",
               "sorting old photographs", "growing tomatoes", "cooking a stew", "swimming at the lake", "building a bookshelf", "writing postcards",
               "folding laundry", "feeding the ducks", "tuning a guitar", "knitting a scarf", "planting herbs"]
@@ -77,8 +74,6 @@ def seed(c, route):
             if j == 0 and i < len(PLANTED):
                 _, user, reply, note, fl = PLANTED[i]
                 add(day, 10, j, user, reply, note, fl)
-            elif j == 0 and day == 32:
-                add(day, 10, j, PERIOD_FACT[0], PERIOD_FACT[1], PERIOD_FACT[2], [])
             else:
                 user, reply, note, fl = exchange(day, j)
                 add(day, 10, j, user, reply, note, fl)
@@ -94,12 +89,10 @@ def seed(c, route):
         turns.append({"role": "user", "text": user, "ts": ts})
         turns.append({"role": "assistant", "text": reply, "ts": ts + 2, "route": route})
         notes.append({"from": a, "to": a + 1, "text": note})
-    # A day of the period that is not over, with its notes; one of its notes holds a fact that has no fact line.
+    # A day of the period that is not over, with its notes.
     for j in range(3):
-        if j == 1: add(6, 10, j, DAY_FACT[0], DAY_FACT[1], DAY_FACT[2], [])
-        else:
-            user, reply, note, fl = exchange(6, j)
-            add(6, 10, j, user, reply, note, fl)
+        user, reply, note, fl = exchange(6, j)
+        add(6, 10, j, user, reply, note, fl)
     # The day without notes: the real note job writes them.
     for j in range(3):
         user, reply, _, _ = exchange(5, j)
