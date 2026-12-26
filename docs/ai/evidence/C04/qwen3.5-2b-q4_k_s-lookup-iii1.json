@@ -1,62 +1,66 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 582737340.43375003,
-  "id" : "c179827554328354",
-  "launch" : "20261226-015418-4a9e",
+  "endMs" : 586422886.88687503,
+  "id" : "c179827923411417",
+  "launch" : "20261226-025109-6928",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 3643.5763750923797,
+    "firstTokenMs" : 2814.9791667237878,
     "history" : 2,
     "prefix" : {
       "mode" : "full",
       "recurrent" : true,
       "reused" : 0,
-      "total" : 958
+      "total" : 799
     },
     "recall" : {
-      "block" : "",
-      "ceiling" : 0,
+      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-26, the user said: My locker number at the Quillfeather gym is 4417, please remember it.\n2026-12-26, you replied: I'll remember your locker number, 4417, for the Quillfeather gym.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+      "ceiling" : 301,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
-      "freeCells" : 0,
-      "gap" : 3.1267668249693519,
+      "freeCells" : 301,
+      "gap" : 0.27094246814408834,
       "gapRows" : [
 
       ],
-      "passed" : 0,
-      "query" : "What is my locker number?",
+      "passed" : 1,
+      "query" : "What is my locker number at the Quillfeather gym?",
+      "readSpeed" : 306.76693127763525,
       "rows" : [
-
+        941,
+        942
       ],
-      "rowsSearched" : 28,
+      "rowsSearched" : 4,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 32.725249999202788,
-      "seq" : 36,
-      "spread" : 0.26509085142397437,
+      "searchMs" : 45.955916633829474,
+      "seq" : 949,
+      "spread" : 0.34394633404548747,
       "termRows" : [
-
+        941,
+        942
       ],
-      "tokens" : 0,
+      "tokens" : 110,
       "top" : [
 
       ],
       "topicMatched" : [
 
       ],
-      "totalMs" : 32.727374928072095,
-      "used" : 0
+      "totalMs" : 55.935499956831336,
+      "used" : 2,
+      "waitSeconds" : 3.6925604939460754
     },
-    "reply" : "I can't access your locker number. That information is kept for you alone, but I'm here to help with history questions! What did you want to know about?",
+    "reply" : "Your locker number is 4417, and I'll keep it safe for you.",
     "toolCalls" : [
 
     ],
     "toolResults" : [
 
     ],
-    "totalMs" : 13343.102875049226
+    "totalMs" : 8169.013416627422
   },
-  "startMs" : 582723996.853791
+  "startMs" : 586414717.35316598
 }

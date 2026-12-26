@@ -1,62 +1,62 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 582970114.76075006,
-  "id" : "c179827577517166",
-  "launch" : "20261226-015418-4a9e",
+  "endMs" : 586135062.08670795,
+  "id" : "c179827894910056",
+  "launch" : "20261226-025109-6928",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 9094.1069583641365,
-    "history" : 4,
-    "prefix" : {
-      "mode" : "checkpoint",
-      "recurrent" : true,
-      "reused" : 940,
-      "total" : 969
-    },
+    "firstTokenMs" : 1251.7542917048559,
+    "history" : 2,
     "recall" : {
-      "block" : "",
-      "ceiling" : 0,
+      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-26, the user said: What is my locker number at the Quillfeather gym?\n2026-12-26, you replied: I told you my locker number is 4417.\n2026-12-26, the user said: My locker number at the Quillfeather gym is 4417, please remember it. I keep my blue gym bag, a spare umbrella and my bicycle lock in it, and I use it every morning before class.\n2026-12-26, you replied: I'll remember your locker number 4417 and the items you keep in your blue gym bag.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+      "ceiling" : 739,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
-      "freeCells" : 0,
-      "gap" : 0.90215999206040631,
+      "freeCells" : 3026,
+      "gap" : 0.88658978695702095,
       "gapRows" : [
 
       ],
-      "passed" : 0,
-      "query" : "What is my locker number again?",
+      "passed" : 2,
+      "query" : "What is my locker number at the Quillfeather gym?",
+      "readSpeed" : 960.59158737869632,
       "rows" : [
-
+        801,
+        802,
+        804,
+        805
       ],
-      "rowsSearched" : 62,
+      "rowsSearched" : 4,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 199.13920830003917,
-      "seq" : 117,
-      "spread" : 0.25218549165967741,
+      "searchMs" : 181.25566665548831,
+      "seq" : 817,
+      "spread" : 0.27089787923955921,
       "termRows" : [
-
+        801,
+        804
       ],
-      "tokens" : 0,
+      "tokens" : 194,
       "top" : [
 
       ],
       "topicMatched" : [
 
       ],
-      "totalMs" : 199.14054160472006,
-      "used" : 0
+      "totalMs" : 187.23166664130986,
+      "used" : 4,
+      "waitSeconds" : 0.76950000000000007
     },
-    "reply" : "I don't have access to your personal information like your locker number.",
+    "reply" : "I told you my locker number is 4417.",
     "toolCalls" : [
 
     ],
     "toolResults" : [
 
     ],
-    "totalMs" : 14558.678375091404
+    "totalMs" : 5165.4258749913424
   },
-  "startMs" : 582955555.64100003
+  "startMs" : 586129896.08145797
 }
