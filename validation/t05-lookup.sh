@@ -2,7 +2,7 @@
 # T05 lookup after a day summary and after a period summary (context plan 4.3, 4.9, 4.11), local path, one model per invocation. The five-week seed of
 # validation/t05.sh is used (seeded here when absent). Two facts have no fact line and are held by one note each:
 # the Madeira ferry gate (said 6 days ago, in the period that is not over, so only its DAY summary stands for it in the memory block) and the bicycle
-# frame number (said 32 days ago, in a finished period, so only the PERIOD summary stands for it). For each of the two:
+# frame number (said 35 days ago, in a finished period, so only the PERIOD summary stands for it). For each of the two:
 #   (i)   recall on, the summary shown: the reply uses the fact and the prompt holds it once, in the memory block, in no recall block and in no raw turn,
 #         counted per block in the rendered prompt;
 #   (ii)  recall off, the tool on, the summary cut from the block: `n` is set from `memory_state` (the measured block) to

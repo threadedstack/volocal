@@ -11,9 +11,9 @@ The seed (days counted back from today, every row dated inside its own local cal
     and their fact lines are seeded;
   - one further day, 15 days ago, of real size: so many exchanges, each with its note, that the notes and the raw turns are both over `c`, the
     capacity of the writing model, so the cut into consecutive parts runs on the phone;
-  - one day, 6 days ago, in the period that is not over, with a fact only its note holds (no fact line): its day summary is the only summary of it;
+  - one day, 6 days ago, in the period that is not over, with two exchanges, the first holding a fact only its note holds (no fact line): its day summary is the only summary of it;
   - one day, 5 days ago, with three exchanges and no notes: the real note job writes them, then the day job and the period jobs run.
-Periods of two weeks from the first turn end 21 and 7 days ago, so both are finished. A fact only its note holds (no fact line) is also said 32 days ago,
+Periods of two weeks from the first turn end 21 and 7 days ago, so both are finished. A fact only its note holds (no fact line) is also said 35 days ago (the second exchange of the first day, right after the name: what the writer keeps of a part is its first notes),
 inside the first period: only the period summary stands for it once the block shows that. All text is synthetic.
 """
 import json, math, sys, time
@@ -64,7 +64,7 @@ def seed(c, route):
             if j == 0 and i < len(PLANTED):
                 _, user, reply, note, fl = PLANTED[i]
                 add(day, 10, j, user, reply, note, fl)
-            elif j == 0 and day == 32:
+            elif j == 1 and day == 35:
                 add(day, 10, j, PERIOD_FACT[0], PERIOD_FACT[1], PERIOD_FACT[2], [])
             else:
                 user, reply, note, fl = exchange(day, j)
@@ -82,7 +82,7 @@ def seed(c, route):
         turns.append({"role": "assistant", "text": reply, "ts": ts + 2, "route": route})
         notes.append({"from": a, "to": a + 1, "text": note})
     # A day of the period that is not over, with its notes; one of its notes holds a fact that has no fact line.
-    for j in range(3):
+    for j in range(2):
         if j == 0: add(6, 10, j, DAY_FACT[0], DAY_FACT[1], DAY_FACT[2], [])
         else:
             user, reply, note, fl = exchange(6, j)

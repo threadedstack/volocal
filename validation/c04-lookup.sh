@@ -156,6 +156,8 @@ LN2="$(loaded_n bg1)"
 ck "$EV/$KEY-bg1.json" 'r["nCtx"]>0' "the model reloaded at n=$LN2 (asked $TARGET, the context pads to a multiple of 256)"
 c pre memory_state '{"preview":true,"find":"4417"}'
 ck "$EV/$KEY-pre.json" '"4417" not in json.dumps(r["preview"].get("entries",[])) and "4417" not in json.dumps(r["preview"].get("facts",[]))' "before the question: the block the next prompt would carry holds neither the note nor the fact line"
+# What the recall gate sees for this question in this state (the rows it searched, its cut and gap, the best rows), before the question is asked.
+c rp recall_probe '{"text":"What is my locker number again?","survey":5}'
 turn iii1 "What is my locker number again?"
 c msiii memory_state '{"find":"4417"}'
 ck "$EV/$KEY-iii1.json" '"4417" in r["reply"]' "(iii) the block cut: recall on, the reply uses the fact from the raw turn"
@@ -164,6 +166,7 @@ ck "$EV/$KEY-msiii.json" 'r["find"]["memoryBlock"]==0 and r["find"]["recallBlock
 # 5. (ii) Recall off, the tool on, the block still cut: the model calls search_memory in its own format and uses the fact.
 $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
 turn ii1 "Which number did I give you for my locker? Look it up in your memory."
+c lpii last_prompt
 c rowsii timeline_rows '{"last":8}'
 ck "$EV/$KEY-rowsii.json" 'any(x["role"]=="tool" and x.get("tool")=="search_memory" for x in r["rows"][max(i for i,y in enumerate(r["rows"]) if y["role"]=="user" and y["text"].startswith("Which number")):])' "(ii) the model called search_memory (a tool row of the exchange)"
 ck "$EV/$KEY-ii1.json" '"4417" in r["reply"]' "(ii) the reply uses the fact the tool returned"
