@@ -1,7 +1,7 @@
 {
   "cmd" : "embed_backlog",
-  "endMs" : 593044042.40429103,
-  "id" : "c17982858633019",
+  "endMs" : 594330763.975541,
+  "id" : "c1798287150248",
   "launch" : "20261226-042359-b19d",
   "ok" : true,
   "result" : {
@@ -9,21 +9,21 @@
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 4.7050714492797852,
+      "lastEmbedMs" : 12.320041656494141,
       "loaded" : true,
-      "loadMs" : 52.977085113525391,
+      "loadMs" : 46.88107967376709,
       "maxTokens" : 512,
-      "meanEmbedMs" : 10.914275306006871,
+      "meanEmbedMs" : 10.972437732883284,
       "residentMB" : 0,
-      "texts" : 1724,
+      "texts" : 2921,
       "threads" : 2
     },
-    "footprintMB" : 894.60000000000002,
+    "footprintMB" : 969.79999999999995,
     "idle" : {
       "blocker" : null,
       "break" : true,
       "breakSamples" : 3,
-      "breakSeconds" : 17.704447958269157,
+      "breakSeconds" : 17.38726306935617,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -38,23 +38,23 @@
       "pending" : true,
       "running" : null,
       "runs" : {
-        "build-read" : 9,
-        "embedding" : 98,
-        "notes" : 64,
-        "prewarm" : 56,
-        "rollup" : 9
+        "build-read" : 19,
+        "embedding" : 170,
+        "notes" : 106,
+        "prewarm" : 97,
+        "rollup" : 18
       },
       "stops" : {
-        "configuration" : 15,
-        "reset" : 3,
-        "turn" : 6
+        "configuration" : 19,
+        "reset" : 4,
+        "turn" : 12
       },
       "stopStates" : {
         "configuration" : {
           "job" : "notes"
         },
         "reset" : {
-          "job" : "rollup"
+          "job" : "notes"
         },
         "turn" : {
           "job" : "embedding"
@@ -62,11 +62,11 @@
       }
     },
     "job" : {
-      "cursor" : 2007,
-      "embedded" : 518,
-      "embeddedEntries" : 1115,
+      "cursor" : 2487,
+      "embedded" : 953,
+      "embeddedEntries" : 1799,
       "failed" : 0,
-      "stoppedMidText" : 2
+      "stoppedMidText" : 3
     },
     "model" : {
       "downloadAttempts" : 0,
@@ -90,8 +90,8 @@
     },
     "seeded" : 0,
     "seededVectors" : 0,
-    "vectors" : 114,
-    "waitedMs" : 5.2549167303368449
+    "vectors" : 118,
+    "waitedMs" : 7.987666642293334
   },
-  "startMs" : 593044026.17649996
+  "startMs" : 594330753.54554105
 }

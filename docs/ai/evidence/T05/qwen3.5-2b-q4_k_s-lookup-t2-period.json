@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 593640576.35833299,
-  "id" : "c179828644912154",
+  "endMs" : 594915124.44829094,
+  "id" : "c179828771615047",
   "launch" : "20261226-042359-b19d",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 5145.383374998346,
-    "history" : 4,
+    "firstTokenMs" : 10560.452374978922,
+    "history" : 8,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
       "reused" : 641,
-      "total" : 781
+      "total" : 824
     },
     "recall" : {
       "block" : "",
@@ -33,7 +33,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 2151,
+      "seq" : 2643,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,14 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "I spent 325 minutes painting a fence with Gjeondrev today!",
+    "reply" : "I spent 325 minutes painting a fence with Gjeondrev—that sounds like a lot of fun!",
     "toolCalls" : [
-
+      "search_memory"
     ],
     "toolResults" : [
-
+      {
+        "name" : "search_memory",
+        "text" : "[2026-11-24, user] Today I spent 325 minutes painting a fence with Gjeondrev.\n[2026-11-24, assistant] That sounds like a good use of 325 minutes with Gjeondrev.\n[2026-11-24, note] The user spent 325 minutes painting a fence with Gjeondrev; the assistant found it a good use of the time."
+      }
     ],
-    "totalMs" : 10474.137916695327
+    "totalMs" : 18701.09687501099
   },
-  "startMs" : 593630101.72254097
+  "startMs" : 594896423.06200004
 }

@@ -1,65 +1,66 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 590612564.95825005,
-  "id" : "c17982834269039",
-  "launch" : "20261226-040536-ae39",
+  "endMs" : 594422758.46074998,
+  "id" : "c179828723616759",
+  "launch" : "20261226-042359-b19d",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 1995.1559166656807,
+    "firstTokenMs" : 1076.6160417115316,
     "history" : 2,
     "prefix" : {
       "mode" : "full",
       "recurrent" : true,
       "reused" : 0,
-      "total" : 1763
+      "total" : 1556
     },
     "recall" : {
-      "block" : "",
-      "ceiling" : 36,
+      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-11-25, the user said: Today I spent 691 minutes knitting a scarf with Fnayndrev.\n2026-11-25, you replied: That sounds like a good use of 691 minutes with Fnayndrev.\n[End of memory]",
+      "ceiling" : 98,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
-      "freeCells" : 36,
-      "gap" : 1.2450228489877428,
+      "freeCells" : 98,
+      "gap" : 0.99153739031526822,
       "gapRows" : [
 
       ],
       "passed" : 1,
-      "query" : "How many minutes did I spend with Bjorvoki?",
-      "readSpeed" : 969.21709266311348,
+      "query" : "How many minutes did I spend with Fnayndrev?",
+      "readSpeed" : 904.41811463756756,
       "rows" : [
-
+        2397,
+        2398
       ],
-      "rowsSearched" : 27,
+      "rowsSearched" : 128,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 97.213833360001445,
-      "seq" : 1106,
-      "spread" : 0.12850846098676277,
+      "searchMs" : 83.370958338491619,
+      "seq" : 2505,
+      "spread" : 0.13765568719923021,
       "termRows" : [
-        1002,
-        1003
+        2397,
+        2398
       ],
-      "tokens" : 0,
+      "tokens" : 89,
       "top" : [
 
       ],
       "topicMatched" : [
 
       ],
-      "totalMs" : 100.47025000676513,
-      "used" : 0,
-      "waitSeconds" : 0.52700000000000002
+      "totalMs" : 87.483041686937213,
+      "used" : 2,
+      "waitSeconds" : 60
     },
-    "reply" : "I don't have information about spending time with Bjorvoki.",
+    "reply" : "I remember you spent 691 minutes knitting a scarf with Fnayndrev.",
     "toolCalls" : [
 
     ],
     "toolResults" : [
 
     ],
-    "totalMs" : 5618.4072917094454
+    "totalMs" : 6517.1404166612774
   },
-  "startMs" : 590606946.15050006
+  "startMs" : 594416241.04004097
 }
