@@ -153,9 +153,13 @@ final class NoteJob: IdleJob {
 
     func run(stop: IdleStop) async -> Bool {
         var worked = false
+        // The chunks this pass had refused: a remedy of 4.3 (split into single exchanges, or one more exchange) goes on in the same pass while it
+        // changes what is asked; a chunk already refused in this pass is not asked again (the pass ends, the next break retries).
+        var refused = Set<String>()
         while !stop.requested {
             guard let probe = writers(nil).first, !(await stepPending()) else { return worked }
             guard let plan = await nextPlan(limit: await size(for: probe).limit) else { return worked }
+            guard !refused.contains("\(plan.chunk[0].firstSeq)/\(plan.chunk.count)") else { return worked }
             // The model that answered the exchanges writes the note (4.3): its route is the one the reply rows were saved with.
             let route = plan.chunk.flatMap(\.rows).last(where: { $0.role == .assistant })?.meta.route
             let ws = writers(route)
@@ -206,7 +210,7 @@ final class NoteJob: IdleJob {
                     }
                 }
             }
-            // Rejected: nothing is saved, and the next break tries again with the remedy of 4.3.
+            // Rejected: nothing is saved; the remedy of 4.3 is tried in this pass, and a request that would repeat one already refused ends it.
             let r = rejection!
             rejections[r.rawValue, default: 0] += 1
             record["accepted"] = false; record["rejection"] = r.rawValue
@@ -222,7 +226,8 @@ final class NoteJob: IdleJob {
                 override = (head, 1)
             }
             logger.info("[notes] rejected \(r.rawValue) exchanges=\(chunk.count) source_tokens=\(plan.sourceTokens)")
-            return false
+            refused.insert("\(head)/\(chunk.count)")
+            continue
         }
         return worked
     }
