@@ -1,29 +1,29 @@
 {
   "cmd" : "idle_state",
-  "endMs" : 618831967.36237502,
-  "id" : "c179831165127676",
-  "launch" : "20261226-114910-2763",
+  "endMs" : 622118366.52708304,
+  "id" : "c179831493710366",
+  "launch" : "20261226-124410-79f2",
   "ok" : true,
   "result" : {
-    "backlog" : 26408,
+    "backlog" : 26409,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 9.7559690475463867,
+      "lastEmbedMs" : 9.2859268188476562,
       "loaded" : false,
-      "loadMs" : 32.764911651611328,
+      "loadMs" : 33.012986183166504,
       "maxTokens" : 512,
-      "meanEmbedMs" : 15.354486933925696,
-      "residentMB" : 5.7000000000000002,
-      "texts" : 57,
+      "meanEmbedMs" : 14.833955929197113,
+      "residentMB" : 4.7999999999999998,
+      "texts" : 58,
       "threads" : 2
     },
-    "footprintMB" : 1101.8,
+    "footprintMB" : 1116.9000000000001,
     "idle" : {
-      "blocker" : null,
-      "break" : true,
-      "breakSamples" : 2,
-      "breakSeconds" : 232.43439754156861,
+      "blocker" : "synthesising",
+      "break" : false,
+      "breakSamples" : 3,
+      "breakSeconds" : 156.09804591668458,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -38,8 +38,8 @@
       "pending" : true,
       "running" : "notes",
       "runs" : {
-        "embedding" : 3,
-        "notes" : 26,
+        "embedding" : 4,
+        "notes" : 25,
         "prewarm" : 6,
         "rollup" : 1
       },
@@ -47,9 +47,9 @@
         "configuration" : 1,
         "input" : 2,
         "low-power" : 1,
-        "reset" : 9,
+        "reset" : 8,
         "speech" : 1,
-        "turn" : 9
+        "turn" : 10
       },
       "stopStates" : {
         "configuration" : {
@@ -75,7 +75,7 @@
     "job" : {
       "cursor" : 18,
       "embedded" : 9,
-      "embeddedEntries" : 13,
+      "embeddedEntries" : 12,
       "failed" : 0,
       "stoppedMidText" : 0
     },
@@ -88,8 +88,8 @@
       "loaded" : false,
       "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
-      "reserveMB" : 5.7000000000000002,
-      "residentMB" : 5.7000000000000002,
+      "reserveMB" : 4.7999999999999998,
+      "residentMB" : 4.7999999999999998,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -101,5 +101,5 @@
     },
     "vectors" : 50018
   },
-  "startMs" : 618831468.88183296
+  "startMs" : 622117353.342875
 }
