@@ -1,4 +1,4 @@
-a9e9c20f40bf3d38c6e90cb7a0b6ce9921c0e6f02ddd430105d0f063988161ea
+ba490542800e38e30299bb4b1ceb3d8d8b2490344ee2c814ec3d6dcf72fdf0d5
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -638,6 +638,18 @@ d167ce1a183066ef  Volocal/Pipeline/IdleWork.swift :: BuildStep.keepFrom#0
 b6416d658799852e  Volocal/Pipeline/IdleWork.swift :: BuildStep.path#0
 70d074677593c71e  Volocal/Pipeline/IdleWork.swift :: BuildStep.plan#0
 a0eee57d1fde50b6  Volocal/Pipeline/IdleWork.swift :: BuildStep[hdr]#0
+6e5a1154f4e4c570  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.discardProgress#0
+453c0b365ef4f429  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.embedder#0
+ea363855de2305bc  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.hasWork#0
+f2b8877ee5289202  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.init#0
+9e1c7fbc3792dffc  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.jobOrder#0
+aed98b2263ee000c  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.json#0
+a10f3942db15ae31  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.loads#0
+d380dd6123422db9  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.model#0
+18ff33728cafffe7  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.name#0
+c56cc6af8ecc108a  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.order#0
+26d23165fe010498  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.run#0
+ab19e8bc579c5b36  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob[hdr]#0
 99cc2250ef9bde3e  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.cursor#0
 6e5a1154f4e4c570  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.discardProgress#0
 74f203ea05fba9a7  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.embedded#0
