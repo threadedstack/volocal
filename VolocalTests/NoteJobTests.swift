@@ -112,6 +112,24 @@ final class NoteJobTests: XCTestCase {
         XCTAssertEqual(e.map { [$0.firstSeq, $0.lastSeq] }, [[1, 4], [6, 7]])
     }
 
+    /// c04-lookup (local): an exchange cut inside its fact lines that is the last of its run (a Reset marker follows) has no exchange to join it. It must not wait for ever
+    /// with every note after it blocked: it is noted with its whole sentences.
+    func testAnExchangeCutInsideItsFactLinesAtTheEndOfARunIsNotedAndTheNotesAfterTheMarkerFollow() async throws {
+        let s = try await store(rows: 2)
+        try await s.append(TimelineTurn(seq: 5, id: UUID(), ts: t0.addingTimeInterval(5), role: .reset, text: ""))
+        try await s.append(TimelineTurn(seq: 6, id: UUID(), ts: t0.addingTimeInterval(6), role: .user, text: "after the reset one two three"))
+        try await s.append(TimelineTurn(seq: 7, id: UUID(), ts: t0.addingTimeInterval(7), role: .assistant, text: "reply one two three four"))
+        var n = 0
+        let w = Writer { _ in n += 1; return n == 1 ? .written(NoteOutput(text: "NOTE: One whole sentence.\nFACTS:\n- a fa", finished: false, tokens: nil)) : Writer.note() }
+        let j = job(s, [w])
+        j.discardProgress()
+        try await s.setMetaValue(NoteChunkSize.key(model: "model.gguf"), "100000")
+        _ = await j.run(stop: IdleStop())
+        let e = try await s.entries()
+        XCTAssertEqual(e.map { [$0.firstSeq, $0.lastSeq] }, [[1, 4], [6, 7]], "both runs are noted, the first with its whole sentences")
+        XCTAssertEqual(e.first?.text, "One whole sentence.")
+    }
+
     // MARK: Facts
 
     func testFactsAreSavedWithTheirSourceRowAndDeDuplicated() async throws {

@@ -976,7 +976,9 @@ final class VoicePipeline: ObservableObject {
 
     /// The reply stream of the turn: the whole history, with the enabled tools while rounds remain.
     private func replyStream(offerTools: Bool) -> AsyncThrowingStream<LLMEvent, Error> {
-        llmManager.streamResponse(messages: conversationHistory.chatMessages, tools: offerTools ? toolRegistry.enabledSpecs() : [], renderTools: toolRegistry.enabledSpecs())
+        // The route of this reply is the route of the backend that answers it: local only emits no route event, so it is set here, whatever the reply before it took.
+        if let route = llmManager.fixedRoute { activeRoute = route }
+        return llmManager.streamResponse(messages: conversationHistory.chatMessages, tools: offerTools ? toolRegistry.enabledSpecs() : [], renderTools: toolRegistry.enabledSpecs())
     }
 
     /// Images the next user turn carries (spec 4H); consumed by `handleUtterance`.

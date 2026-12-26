@@ -126,6 +126,10 @@ final class CompactionJobTests: XCTestCase {
         let source = "User: My locker number is 4417, please remember it.\nAssistant: I'll remember your locker number, 4417, for our next meeting."
         let cut = NoteOutput(text: "NOTE: The user, who has a locker number of 4417, said their locker number is 4417 and asked the assistant to remember it.\nFACTS:\n- my locker number is", finished: false, tokens: nil)
         XCTAssertEqual(CompactionJob.verdict(cut, source: source, sourceTokens: 37, count: words).failureValue, .notShorter)
+        // c04-lookup (local): the exchange before a Reset marker (15 tokens, cut inside FACTS) had no exchange to join, so it waited for ever and no note after it
+        // could be written. With nothing to join it, the note keeps its whole sentences.
+        guard case .success(let kept) = CompactionJob.verdict(cut, source: source, sourceTokens: 37, count: words, joinable: false) else { return XCTFail("rejected with nothing to join it") }
+        XCTAssertTrue(kept.note.hasSuffix("it."))
         let rollup = CompactionJob.verdict(cut, source: source, sourceTokens: 37, count: words, facts: false)
         if case .failure(.notShorter) = rollup { XCTFail("a summary has no fact lines to lose") }
     }

@@ -48,6 +48,10 @@ final class LLMManager: ObservableObject {
         case .remotePreferredWithLocalFallback: return "router"
         }
     }
+    /// The route a reply takes when the backend alone decides it (local only, remote only); nil when the router decides per reply and says so with
+    /// `.routeChanged`. The pipeline records the route of every reply from this, so a reply never keeps the route of an earlier one.
+    static func route(ofBackend id: String) -> String? { id == "local" || id == "remote" ? id : nil }
+    var fixedRoute: String? { Self.route(ofBackend: effectiveBackendID) }
     /// First STT partial of an utterance: wakes the remote path ahead of the final transcript.
     func prewarmRemote() {
         guard backendOverride == nil, SettingsStore.shared.llm.mode != .localOnly else { return }

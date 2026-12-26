@@ -197,7 +197,7 @@ final class NoteJob: IdleJob {
             var record: [String: Any] = ["exchanges": chunk.count, "sourceTokens": plan.sourceTokens, "seconds": seconds, "route": by.route,
                                          "first": chunk[0].firstSeq, "last": chunk[chunk.count - 1].lastSeq, "cut": !output.finished]
             var rejection: CompactionJob.Rejection?
-            switch CompactionJob.verdict(output, source: plan.source, sourceTokens: plan.sourceTokens, count: count) {
+            switch CompactionJob.verdict(output, source: plan.source, sourceTokens: plan.sourceTokens, count: count, joinable: plan.available > chunk.count) {
             case .failure(let r): rejection = r
             case .success(let parsed):
                 if rejection == nil {
