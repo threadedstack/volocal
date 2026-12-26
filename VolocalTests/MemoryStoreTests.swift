@@ -206,7 +206,7 @@ final class MemoryStoreTests: XCTestCase {
         let text = await tool.render(hits, bound: nil)
         // The lines with their dates made neutral: the pinned wording is `[<day>, note|summary|fact|user] text`.
         let neutral = text.replacingOccurrences(of: "\\d{4}-\\d{2}-\\d{2}", with: "DAY", options: .regularExpression)
-        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Resources/memory-tool-entry-lines.txt")
+        let file = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "memory-tool-entry-lines", withExtension: "txt"), "memory-tool-entry-lines.txt is missing from the test bundle")
         XCTAssertEqual(neutral, try String(contentsOf: file, encoding: .utf8))
     }
 }

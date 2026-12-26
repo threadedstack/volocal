@@ -464,8 +464,9 @@ final class TopicRuleTests: XCTestCase {
     }
 
     func testTheWordingOfTheFrameLivesInRulesBlockOnly() throws {
-        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Volocal")
+        let root = Bundle(for: Self.self).bundleURL   // the app sources are bundled flat (project.yml)
         var holders: [String] = []
+        XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("RulesBlock.swift").path), "the app sources are missing from the test bundle")
         for case let f as URL in FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)! where f.pathExtension == "swift" {
             let s = try String(contentsOf: f, encoding: .utf8)
             if s.contains(RulesBlock.topicHeader) || s.contains(RulesBlock.topicFooter) { holders.append(f.lastPathComponent) }

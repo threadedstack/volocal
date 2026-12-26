@@ -15,7 +15,8 @@ final class RuleMemoryTests: XCTestCase {
     }
 
     private func resource(_ name: String) throws -> String {
-        try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Resources/\(name)"), encoding: .utf8)
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: (name as NSString).deletingPathExtension, withExtension: (name as NSString).pathExtension), "\(name) is missing from the test bundle")
+        return try String(contentsOf: url, encoding: .utf8)
     }
     private func store() -> RuleStore {
         let d = FileManager.default.temporaryDirectory.appendingPathComponent("rules-\(UUID().uuidString)")

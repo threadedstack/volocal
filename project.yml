@@ -96,6 +96,15 @@ targets:
       - path: VolocalTests
       - path: validation/golden/x05-render.json
         buildPhase: resources
+      - path: docs/privacy-policy.html
+        buildPhase: resources
+      - path: docs/ai/evidence/T04/call-calibration.json
+        buildPhase: resources
+      - path: Volocal                      # the app sources, read by tests that pin their wording (bundled flat by file name)
+        includes: ["**/*.swift"]
+        buildPhase:
+          copyFiles:
+            destination: resources
     dependencies:
       - target: Volocal
     settings:
