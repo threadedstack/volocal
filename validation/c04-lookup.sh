@@ -57,7 +57,7 @@ restore() {
   local rc=$?
   $D cmd reset_chat >/dev/null 2>&1; $D cmd mic_isolate '{"on":false}' >/dev/null 2>&1
   if [ "$SAVED" = 1 ]; then
-    $D cmd llm_config "{\"maxTokens\":$TOK0}" >/dev/null 2>&1
+    $D cmd llm_config "{\"maxTokens\":$TOK0,\"greedy\":false}" >/dev/null 2>&1
     $D cmd timeline_saving "{\"on\":$SAVING0}" >/dev/null 2>&1
     $D cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAM0\"}" >/dev/null 2>&1
     $D cmd set_setting "{\"key\":\"memory.autoRecall\",\"value\":$RECALL0}" >/dev/null 2>&1
@@ -80,7 +80,7 @@ $D cmd timeline_saving '{"on":true}' >/dev/null
 $D cmd set_setting "{\"key\":\"autoCompactByModelID.$FILE\",\"value\":true}" >/dev/null
 $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":{\"nCtx\":$NCTX}}" >/dev/null
 c select select_model "{\"id\":\"$FILE\",\"force\":true}" 300
-c llm llm_config '{"maxTokens":96}'
+c llm llm_config '{"maxTokens":96,"greedy":true}'   # greedy, as t03 reads replies
 $D cmd timeline_erase >/dev/null; $D cmd reset_chat >/dev/null
 echo "== $BASEKEY lookup at override n=$NCTX"
 LN="$(loaded_n bg0)"
@@ -99,11 +99,19 @@ sys.exit(0 if r["coveredThrough"]>=int(sys.argv[2])-1 and r["facts"]>=1 else 1)
 PY
 done
 ck "$EV/$KEY-ms0.json" 'r["notes"]>=1 and r["facts"]>=1' "the note and the fact line of the first exchange were written ($(j ms0 'r["notes"]') notes, $(j ms0 'r["facts"]') facts)"
+# A long fact line, written right after the planted one (so it is the second oldest): when the block is cut by the 4.2 order the planted line and this one go
+# together and the room they held is left over, which is the room the recall block (iii) and the tool result (ii) need.
+python3 -I - > "$EV/$KEY-big.json" <<'PY'
+import json
+words=" ".join("filler%d"%i for i in range(220))
+print(json.dumps({"turns":[{"role":"user","text":"A line for the long fact."},{"role":"assistant","text":"Noted."}],"facts":[{"text":"Filler line "+words,"turn":0}],"reset":False}))
+PY
+$D cmd timeline_seed "$(cat "$EV/$KEY-big.json")" 120 > "$EV/$KEY-bigres.json" 2>&1
 c bud0 budget_state
 EXCH="$(python3 -I - "$EV/$KEY-bud0.json" <<'PY'
 import json,sys
 r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
-print(max(2,int(r["H"])//(2*60)))
+print(max(2,int(r["H"])//(4*60)))   # half the window: the note job and the build need free cells beside the live prompt
 PY
 )"
 c seed bg_seed "{\"exchanges\":$EXCH,\"messageTokens\":60}"
@@ -124,7 +132,9 @@ r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
 b=r["budget"]; blk=r["local"]
 notes=sum(e["tokens"] for e in blk["entries"])
 fact=sum(f["tokens"] for f in blk["facts"] if "4417" in f["text"])
-t=b["sys"]+b["rul"]+b["tools"]+b["T"]+(r["mem"]-notes-fact)+r["newestExchange"]+b["R"]
+big=sum(f["tokens"] for f in blk["facts"] if f["text"].startswith("Filler line"))
+P=120   # what the recall block of the planted rows and a tool result need; less than the long line, so the planted line and the long one are both cut
+t=b["sys"]+b["rul"]+b["tools"]+b["T"]+(r["mem"]-notes-fact-big+P)+r["newestExchange"]+b["R"]
 print((t//256)*256)
 PY
 )"
@@ -144,6 +154,6 @@ ck "$EV/$KEY-msiii.json" 'r["find"]["memoryBlock"]==0 and r["find"]["recallBlock
 $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
 turn ii1 "Which number did I give you for my locker? Look it up in your memory."
 c rowsii timeline_rows '{"last":8}'
-ck "$EV/$KEY-rowsii.json" 'any(x["role"]=="tool" and x.get("tool")=="search_memory" for x in r["rows"])' "(ii) the model called search_memory (a tool row of the exchange)"
+ck "$EV/$KEY-rowsii.json" 'any(x["role"]=="tool" and x.get("tool")=="search_memory" for x in r["rows"][max(i for i,y in enumerate(r["rows"]) if y["role"]=="user" and y["text"].startswith("Which number")):])' "(ii) the model called search_memory (a tool row of the exchange)"
 ck "$EV/$KEY-ii1.json" '"4417" in r["reply"]' "(ii) the reply uses the fact the tool returned"
 exit $fail
