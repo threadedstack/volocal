@@ -227,6 +227,18 @@ $D cmd reset_chat >/dev/null   # the (iii) reply said the number: no raw turn of
 $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
 turn ii1 "Which number did I give you for my locker at the Quillfeather gym? Look it up in your memory."
 c bii last_remote_body '{}'
+# What the tool does with the query the model asked, in the state the model asked it in: the hits, the bound and the gate on that query.
+QTOOL="$(python3 -I - "$EV/remote-lookup-bii.json" <<'PY'
+import json,sys
+b=json.loads((lambda d:d.get("result",d))(json.load(open(sys.argv[1])))["body"])
+calls=[json.loads(c["function"]["arguments"])["query"] for m in b["messages"] for c in m.get("tool_calls",[])]
+print(calls[-1] if calls else "locker number")
+PY
+)"
+c toolq memory_tool_run "{\"query\":\"$QTOOL\"}"
+c toolb memory_tool_bounds
+c rpq recall_probe "{\"text\":\"$QTOOL\",\"survey\":5}"
+echo "   (ii) the tool replayed on \"$QTOOL\": $(jr toolq 'r["kind"]') $(jr toolq 'r["tokens"]') tokens, bound $(jr toolb 'r["bound"]'); the gate: rows searched $(jr rpq 'r["rowsSearched"]'), passed $(jr rpq 'r["passed"]'), term rows $(jr rpq 'r["termRows"]'), free cells $(jr rpq 'r["freeCells"]')"
 c rowsii timeline_rows '{"last":8}'
 ckr rowsii 'any(x["role"]=="tool" and x.get("tool")=="search_memory" for x in r["rows"][max(i for i,y in enumerate(r["rows"]) if y["role"]=="user" and y["text"].startswith("Which number")):])' "(ii) the model called search_memory (a tool row of the exchange)"
 python3 -I - "$EV/remote-lookup-rowsii.json" "$EV/remote-lookup-bii.json" <<'PY'

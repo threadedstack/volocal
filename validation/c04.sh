@@ -57,8 +57,8 @@ PARSED="$(python3 -I - "$EV/$KEY-settings0.json" "$EV/$KEY-saving0.json" "$EV/$K
 import json,sys
 s=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
 st,sv,cf,f=s(sys.argv[1]),s(sys.argv[2]),s(sys.argv[3]),sys.argv[4]
-print("MODE0=%s SAVING0=%s CAM0=%s RECALL0=%s TOK0=%s AUTO0=%s" % (st["llm"]["mode"], "true" if sv["saving"] else "false", st["camera"]["mode"],
-      "true" if st["memory"]["autoRecall"] else "false", cf["maxTokens"], "false" if st.get("autoCompactOffByModelID",{}).get(f) else "true"))
+print("MODE0=%s SAVING0=%s CAM0=%s RECALL0=%s TOK0=%s AUTO0=%s GREEDY0=%s" % (st["llm"]["mode"], "true" if sv["saving"] else "false", st["camera"]["mode"],
+      "true" if st["memory"]["autoRecall"] else "false", cf["maxTokens"], "false" if st.get("autoCompactOffByModelID",{}).get(f) else "true", "true" if cf["temperature"]==0 else "false"))
 PY
 )" || { echo "FAIL cannot read the settings to put back: nothing was changed"; exit 1; }
 SAVED=0; eval "$PARSED"
@@ -67,6 +67,7 @@ restore() {
   $D cmd reset_chat >/dev/null 2>&1; $D cmd mic_isolate '{"on":false}' >/dev/null 2>&1
   if [ "$SAVED" = 1 ]; then
     $D cmd llm_config "{\"maxTokens\":$TOK0}" >/dev/null 2>&1
+    [ "$GREEDY0" = true ] || $D cmd llm_config '{"greedy":false}' >/dev/null 2>&1   # sampling back as the first llm_config read it
     $D cmd timeline_saving "{\"on\":$SAVING0}" >/dev/null 2>&1
     $D cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAM0\"}" >/dev/null 2>&1
     $D cmd set_setting "{\"key\":\"memory.autoRecall\",\"value\":$RECALL0}" >/dev/null 2>&1
@@ -87,7 +88,7 @@ $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
 $D cmd timeline_saving '{"on":true}' >/dev/null
 $D cmd set_setting "{\"key\":\"autoCompactByModelID.$FILE\",\"value\":true}" >/dev/null
 c select select_model "{\"id\":\"$FILE\",\"force\":true}" 300
-c llm llm_config '{"maxTokens":96}'
+c llm llm_config '{"maxTokens":96,"greedy":true}'   # replies are read for a fact: greedy, as t03 and the lookups do (it ran at temperature 0.7)
 $D cmd timeline_erase >/dev/null; $D cmd reset_chat >/dev/null
 c s0 bg_state; c bud0 budget_state
 N="$(j bud0 'r["n"]')"
