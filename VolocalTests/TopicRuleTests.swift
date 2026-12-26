@@ -225,6 +225,31 @@ final class TopicRuleTests: XCTestCase {
         XCTAssertTrue(off.topicRefs.isEmpty, "off topic: quiet")
     }
 
+    func testAPhraseUsesItsOwnCutAndTheTurnsCutDoesNotDecideIt() async throws {
+        let r = await recorder()
+        for i in 0..<300 {
+            try await r.store.putVector(kind: "turn", ref: String(i + 1), model: EmbedderModel.modelID, vector: at(Float(i % 17) * 0.005, axis: 1 + i % 60), ts: day, seq: Int64(i + 1))
+        }
+        let phrase = TopicPhrase(id: UUID().uuidString, phrase: "my dog")
+        var q = [Float](repeating: 0, count: 64); q[0] = 1
+        try await TopicIndex.sync(store: r.store, phrases: [phrase], model: EmbedderModel.modelID) { _ in at(0.9, axis: 61) }
+        let search = TimelineSearch(store: r.store, embedder: FakeEmbedder(vectors: ["How is the puppy?": q]))
+        let measured = await search.recall("How is the puppy?", calibration: RecallCalibration.shipped, memory: false, topics: [phrase.id])
+        let gap = try XCTUnwrap(measured.topicDecision.gap)
+        let base = try XCTUnwrap(RecallCalibration.shipped)
+        // A turns cut above the phrase's gap: the phrase leads, and its own cut under the gap fires it; without one the turns cut decides.
+        var own = RecallCalibration(embedder: base.embedder, vectors: base.vectors, depth: base.depth, cut: gap + 1, topicCut: gap - 0.5)
+        var none = own; none.topicCut = nil
+        let fires = await search.recall("How is the puppy?", calibration: own, memory: false, topics: [phrase.id])
+        XCTAssertEqual(fires.topicRefs, [phrase.id], "the phrase leads and its gap is over the phrase cut")
+        let quiet = await search.recall("How is the puppy?", calibration: none, memory: false, topics: [phrase.id])
+        XCTAssertTrue(quiet.topicRefs.isEmpty, "without a phrase cut the turns cut decides")
+        // Off topic: no phrase leads, so the phrase cut fires nothing.
+        own.topicCut = 0
+        let off = await TimelineSearch(store: r.store, embedder: FakeEmbedder()).recall("Tell me a joke", calibration: own, memory: false, topics: [phrase.id])
+        XCTAssertTrue(off.topicRefs.isEmpty, "off topic: quiet")
+    }
+
     func testASaveWritesThePhraseRowAtOnceAndTheJobWritesWhatIsMissing() async throws {
         let r = await recorder()
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("rules-\(UUID().uuidString)/rules.json")

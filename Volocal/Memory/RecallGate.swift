@@ -9,6 +9,12 @@ struct RecallCalibration: Decodable, Equatable, Sendable {
     let vectors: String
     let depth: String
     let cut: Double
+    /// The cut for topic phrases (context plan 4.13), fitted by `scripts/fixtures/topic-calibrate.py` on the calibration timeline with the phrase rows
+    /// among the rows; a phrase is a few words, so its gap on an on-topic utterance is not on the scale of a stored turn's.
+    var topicCut: Double?
+
+    /// The cut a topic phrase has to reach.
+    var phraseCut: Double { topicCut ?? cut }
 
     static func load(from data: Data) -> RecallCalibration? { try? JSONDecoder().decode(RecallCalibration.self, from: data) }
 

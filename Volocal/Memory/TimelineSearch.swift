@@ -245,7 +245,7 @@ struct TimelineSearch: Sendable {
                 let phrases = rows.enumerated().map { TimelineStore.Candidate(seq: -Int64($0.offset + 1), score: $0.element.score, hub: $0.element.hub) }
                 let decision = RecallGate.decide(scan.ranked + phrases)
                 out.topicDecision = decision
-                var passing = Set(decision.rowsAbove(cut: calibration.cut).filter { $0 < 0 }.map { rows[Int(-$0 - 1)].ref })
+                var passing = Set(decision.rowsAbove(cut: calibration.phraseCut).filter { $0 < 0 }.map { rows[Int(-$0 - 1)].ref })
                 let matches = SearchQuery.termMatches(query), words = SearchQuery.terms(query)
                 var kindMatches: [String] = []
                 if let pieces = await embedder.wordPieces(words) {
