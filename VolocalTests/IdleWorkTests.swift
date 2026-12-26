@@ -266,6 +266,33 @@ final class IdleWorkTests: XCTestCase {
         XCTAssertEqual(w.jobs.map(\.name), ["embedder-load", "notes"])
     }
 
+    func testALoadAskedForDuringALongJobIsServedAtItsNextBoundaryAndTheJobKeepsItsProgress() async {
+        final class Load: IdleJob {
+            let name = "load", order = 25
+            var wanted = false, runs = 0
+            var preemptsRunningJob: Bool { true }
+            func hasWork() async -> Bool { wanted }
+            func run(stop: IdleStop) async -> Bool { runs += 1; wanted = false; return true }
+            func discardProgress() {}
+        }
+        let w = scheduler()
+        let notes = FakeJob("notes", order: 30, steps: 400)
+        let load = Load()
+        w.register(notes); w.register(load)
+        w.poke()
+        await wait("notes running") { notes.done > 3 }
+        let before = notes.done
+        load.wanted = true
+        await wait("the load ran") { load.runs == 1 }
+        XCTAssertLessThan(notes.remaining, 400)
+        XCTAssertGreaterThanOrEqual(notes.done, before, "progress kept")
+        XCTAssertGreaterThan(notes.remaining, 0, "served before the backlog was over")
+        XCTAssertEqual(w.stops["load"], 1)
+        await wait("notes go on") { notes.done > before + 3 }
+        XCTAssertEqual(w.maxConcurrent, 1)
+        w.reset()
+    }
+
     func testLowPowerModeIsObserved() {
         let monitor = PowerMonitor(observe: false, initialSystemValue: false)
         var changes = 0

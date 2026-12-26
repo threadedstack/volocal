@@ -1,4 +1,4 @@
-f0dd67ce41db43387d56bf65a6048fe539b1b89e5ba07bf54da835a5ef48d12c
+55009bde059cc9eb38c91debc1fa9055a356c5894e033cf0f6b77e316a58aae9
 v2
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsLLM.swift :: <rest>
 5e4ea1b615ee5140  Volocal/Debug/HarnessCommandsLLM.swift :: HarnessCommandsLLM.conversation#0
@@ -716,6 +716,7 @@ a10f3942db15ae31  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.loads#0
 d380dd6123422db9  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.model#0
 18ff33728cafffe7  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.name#0
 c56cc6af8ecc108a  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.order#0
+e99f9c20956e71d5  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.preemptsRunningJob#0
 26d23165fe010498  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.run#0
 ab19e8bc579c5b36  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob[hdr]#0
 99cc2250ef9bde3e  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.cursor#0
@@ -742,8 +743,11 @@ cc6addc70a84586b  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob[hdr]#0
 a63266e7b3c281c8  Volocal/Pipeline/IdleWork.swift :: IdleJob.hasWork#0
 991e75fe823b4cf5  Volocal/Pipeline/IdleWork.swift :: IdleJob.name#0
 8dfa3c42ea18ebe8  Volocal/Pipeline/IdleWork.swift :: IdleJob.order#0
+67ec847741bb1df9  Volocal/Pipeline/IdleWork.swift :: IdleJob.preemptsRunningJob#0
+60c2085dbc03e02c  Volocal/Pipeline/IdleWork.swift :: IdleJob.preemptsRunningJob#1
 f22e1477c82a404d  Volocal/Pipeline/IdleWork.swift :: IdleJob.run#0
 ac2fbac17e437203  Volocal/Pipeline/IdleWork.swift :: IdleJob[hdr]#0
+7c59158c8def4da5  Volocal/Pipeline/IdleWork.swift :: IdleJob[hdr]#1
 bde548cebcb12162  Volocal/Pipeline/IdleWork.swift :: IdleSignals.appActive#0
 d4711821eae1f4a3  Volocal/Pipeline/IdleWork.swift :: IdleSignals.blocker#0
 c3a7b9dc1acef448  Volocal/Pipeline/IdleWork.swift :: IdleSignals.isBreak#0
@@ -769,24 +773,27 @@ a61eab9aea845272  Volocal/Pipeline/IdleWork.swift :: IdleWork.bargeInAt#0
 7a1536627cd4ae17  Volocal/Pipeline/IdleWork.swift :: IdleWork.bargeInWordsWait#0
 1a58cae8c5468fc0  Volocal/Pipeline/IdleWork.swift :: IdleWork.breaks#0
 3021c8a48f2c3c06  Volocal/Pipeline/IdleWork.swift :: IdleWork.buildReadOrder#0
+d37d030d8101d620  Volocal/Pipeline/IdleWork.swift :: IdleWork.checkPreemption#0
 10caa225d82ef553  Volocal/Pipeline/IdleWork.swift :: IdleWork.clock#0
 b886e0e903a65bdb  Volocal/Pipeline/IdleWork.swift :: IdleWork.concurrent#0
 5d39cb0fe2d6617d  Volocal/Pipeline/IdleWork.swift :: IdleWork.configurationChanged#0
 115b4049164a6ad1  Volocal/Pipeline/IdleWork.swift :: IdleWork.discard#0
-084620dcc5c4b225  Volocal/Pipeline/IdleWork.swift :: IdleWork.evaluate#0
+c928449d6e11a607  Volocal/Pipeline/IdleWork.swift :: IdleWork.evaluate#0
 eb2e6b61b7422207  Volocal/Pipeline/IdleWork.swift :: IdleWork.hedgeWarmup#0
 e4e47fd58c785b0a  Volocal/Pipeline/IdleWork.swift :: IdleWork.hedgeWarmupSettled#0
 49bf7c802f4e6ee0  Volocal/Pipeline/IdleWork.swift :: IdleWork.jobs#0
 a9c4b8724c6493a0  Volocal/Pipeline/IdleWork.swift :: IdleWork.json#0
 0e5468c50899a852  Volocal/Pipeline/IdleWork.swift :: IdleWork.lastStopReason#0
 78e6173700b6d784  Volocal/Pipeline/IdleWork.swift :: IdleWork.maxConcurrent#0
+8623047c3f33fe21  Volocal/Pipeline/IdleWork.swift :: IdleWork.passIdle#0
 68340f3dff0c0e6f  Volocal/Pipeline/IdleWork.swift :: IdleWork.pending#0
 fe2e09a636587f56  Volocal/Pipeline/IdleWork.swift :: IdleWork.poke#0
+54b9e6effd458284  Volocal/Pipeline/IdleWork.swift :: IdleWork.preemptCheck#0
 4143ba391ba40bc6  Volocal/Pipeline/IdleWork.swift :: IdleWork.register#0
 3155e32ad2d5e42f  Volocal/Pipeline/IdleWork.swift :: IdleWork.replyBecameFinal#0
 0d19ad02da8183f7  Volocal/Pipeline/IdleWork.swift :: IdleWork.requestStop#0
 707ecd6f5bff7de2  Volocal/Pipeline/IdleWork.swift :: IdleWork.reset#0
-17413691271f326f  Volocal/Pipeline/IdleWork.swift :: IdleWork.runPass#0
+a471a7b2cd9bc3ca  Volocal/Pipeline/IdleWork.swift :: IdleWork.runPass#0
 9111ca650f75279c  Volocal/Pipeline/IdleWork.swift :: IdleWork.runner#0
 0ad7a4ad78f1381d  Volocal/Pipeline/IdleWork.swift :: IdleWork.runningJob#0
 ea8f464a7b76adcc  Volocal/Pipeline/IdleWork.swift :: IdleWork.runs#0

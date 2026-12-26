@@ -49,7 +49,12 @@ protocol IdleJob: AnyObject {
     func run(stop: IdleStop) async -> Bool
     /// Reset, or a model, persona or context change: partial work that no longer applies is dropped.
     func discardProgress()
+    /// True for a job that is served between the chunks of a running job of a higher order number, because what it does is a load the
+    /// conversation asked for (the search model for a search), not a share of a backlog.
+    var preemptsRunningJob: Bool { get }
 }
+
+extension IdleJob { var preemptsRunningJob: Bool { false } }
 
 /// What the scheduler looks at. All of it is read on the main actor when it evaluates.
 struct IdleSignals: Equatable {
@@ -158,7 +163,7 @@ final class IdleWork {
     func evaluate() {
         let s = signals()
         if runner != nil {
-            if let why = s.blocker { requestStop(why) }
+            if let why = s.blocker { requestStop(why) } else { checkPreemption() }
             return
         }
         guard pending else { stopTicker(); return }
@@ -224,6 +229,29 @@ final class IdleWork {
     var stopSnapshot: () -> [String: Any] = { [:] }
     private(set) var stopStates: [String: [String: Any]] = [:]
 
+    /// Jobs that could not work in the running pass: not asked to preempt again before the next pass.
+    private var passIdle = Set<ObjectIdentifier>()
+    private var preemptCheck: Task<Void, Never>?
+
+    /// A load the conversation asked for (a search found the search model not loaded) is served at the next chunk boundary of the running
+    /// job, not after the whole backlog of a job of a lower order: the running job stops, keeps its progress and the next pass starts with the load.
+    private func checkPreemption() {
+        guard preemptCheck == nil, stop?.requested == false, let running = jobs.first(where: { $0.name == runningJob }) else { return }
+        let candidates = jobs.filter { $0.preemptsRunningJob && $0.order < running.order && !passIdle.contains(ObjectIdentifier($0)) }
+        guard !candidates.isEmpty else { return }
+        preemptCheck = Task { @MainActor [weak self] in
+            defer { self?.preemptCheck = nil }
+            for job in candidates {
+                guard let self, self.stop?.requested == false, self.runningJob == running.name else { return }
+                if await job.hasWork() {
+                    guard self.runningJob == running.name else { return }
+                    self.requestStop("load")
+                    return
+                }
+            }
+        }
+    }
+
     private func requestStop(_ reason: String) {
         guard let stop, !stop.requested else { return }
         stops[reason, default: 0] += 1
@@ -251,6 +279,8 @@ final class IdleWork {
     /// One pass: jobs in order, each until it has nothing left, until all are done or a stop is requested.
     private func runPass(_ stop: IdleStop) async {
         var idle = Set<ObjectIdentifier>()   // jobs that could not work in this pass
+        passIdle = idle
+        defer { passIdle = [] }
         while !stop.requested {
             var next: IdleJob?
             for job in jobs where !idle.contains(ObjectIdentifier(job)) {
@@ -271,7 +301,7 @@ final class IdleWork {
             if job.order < Self.buildReadOrder { breaks.higherPriorityJob(seconds: Self.clock() - t0) }
             concurrent -= 1
             runningJob = nil
-            if !worked { idle.insert(ObjectIdentifier(job)) }
+            if !worked { idle.insert(ObjectIdentifier(job)); passIdle = idle }
         }
     }
 
@@ -312,6 +342,7 @@ final class EmbedderLoadJob: IdleJob {
     nonisolated static let jobOrder = 25
     let name = "embedder-load"
     let order = EmbedderLoadJob.jobOrder
+    var preemptsRunningJob: Bool { true }
     private let model: EmbedderModel
     private let embedder: MemoryEmbedder
     private(set) var loads = 0
