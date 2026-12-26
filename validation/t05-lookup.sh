@@ -51,6 +51,7 @@ import json,sys
 s=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
 st,sv,cf,f=s(sys.argv[1]),s(sys.argv[2]),s(sys.argv[3]),sys.argv[4]
 print("GREEDY0=%s" % ("true" if cf["temperature"]==0 else "false"))
+print("WAIT0='%s'" % json.dumps(st.get("memory",{}).get("longestWaitSeconds") or "auto"))
 print("MODE0=%s SAVING0=%s CAM0=%s RECALL0=%s CTX0='%s' TOK0=%s AUTO0=%s" % (st["llm"]["mode"], "true" if sv["saving"] else "false", st["camera"]["mode"],
       "true" if st["memory"]["autoRecall"] else "false", json.dumps(st.get("ctxByModelID",{}).get(f)), cf["maxTokens"], "false" if st.get("autoCompactOffByModelID",{}).get(f) else "true"))
 PY
@@ -62,6 +63,7 @@ restore() {
   if [ "$SAVED" = 1 ]; then
     $D cmd llm_config "{\"maxTokens\":$TOK0}" >/dev/null 2>&1
     [ "$GREEDY0" = true ] || $D cmd llm_config '{"greedy":false}' >/dev/null 2>&1   # sampling back as the first llm_config read it
+    $D cmd set_setting "{\"key\":\"memory.longestWaitSeconds\",\"value\":$WAIT0}" >/dev/null 2>&1
     $D cmd timeline_saving "{\"on\":$SAVING0}" >/dev/null 2>&1
     $D cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAM0\"}" >/dev/null 2>&1
     $D cmd set_setting "{\"key\":\"memory.autoRecall\",\"value\":$RECALL0}" >/dev/null 2>&1
@@ -74,6 +76,8 @@ restore() {
 }
 trap restore EXIT
 SAVED=1
+# The wait the user accepts bounds what is read before the reply (plan 4.10): the check sets one that does not cut the exchange's rows, as t03 and c04-lookup-remote do.
+$D cmd set_setting '{"key":"memory.longestWaitSeconds","value":60}' >/dev/null
 
 # 1. The model at its automatic size, local only, recall on, a short reply; the seed of t05.sh is on the phone with its summaries.
 $D cmd set_setting '{"key":"llm.mode","value":"localOnly"}' >/dev/null
@@ -185,21 +189,35 @@ ask_cut() {   # $1 label, $2 fact, $3 recall-off question, $4 recall-on question
   t="$(cut_n "$seq" "$room" 2>"$EV/$KEY-cutn-$label.txt")"
   [ -n "$t" ] || { echo "FAIL ($label) the window for the cut could not be set: $(cat "$EV/$KEY-cutn-$label.txt")"; fail=1; return; }
   echo "   n for the block that has cut the summary of $label: $t (from memory_state)"
-  $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":{\"nCtx\":$t}}" >/dev/null
-  c sel-$label select_model "{\"id\":\"$FILE\",\"force\":true}" 300
-  c bg-$label bg_state
-  ck "$EV/$KEY-bg-$label.json" 'r["nCtx"]>0' "the model reloaded at n=$(j bg-$label 'r["nCtx"]') (asked $t, the context pads to a multiple of 256)"
+  # The window is set from the measurement, then the room is read from the app before the question; when it is short the window grows by the deficit (the
+  # filler keeps the block empty) until free cells and the ceiling hold the room the question needs, or the line fails by name.
+  $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
+  local fc ce prev=-1000000
+  while :; do
+    $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":{\"nCtx\":$t}}" >/dev/null
+    c sel-$label select_model "{\"id\":\"$FILE\",\"force\":true}" 300
+    c bg-$label bg_state
+    ck "$EV/$KEY-bg-$label.json" 'r["nCtx"]>0' "the model reloaded at n=$(j bg-$label 'r["nCtx"]') (asked $t, the context pads to a multiple of 256)"
+    c rp2-$label recall_probe "{\"text\":\"$q2\",\"survey\":5}"
+    fc="$(j rp2-$label 'r["freeCells"]' 2>/dev/null)"; ce="$(j rp2-$label 'r["ceiling"]' 2>/dev/null)"
+    [ -n "$fc" ] && [ -n "$ce" ] || { echo "FAIL ($label) the recall probe did not report free cells and a ceiling: $(head -c 200 "$EV/$KEY-rp2-$label.json")"; fail=1; return; }
+    [ "$fc" -ge "$room" ] && [ "$ce" -ge "$room" ] && break
+    [ "$ce" -ge "$room" ] || { echo "FAIL ($label) the recall ceiling $ce is under the room $room one question needs (the wait the user accepts bounds the read)"; fail=1; return; }
+    [ "$fc" -gt "$prev" ] || { echo "FAIL ($label) the free cells did not grow with the window ($fc, was $prev, at n=$t)"; fail=1; return; }
+    prev="$fc"; t=$((t + ((room - fc + 255) / 256) * 256))
+  done
   c pre-$label memory_state "{\"preview\":true}"
   ck "$EV/$KEY-pre-$label.json" '"'"$fact"'" not in json.dumps(r["preview"].get("entries",[]))' "before the question: the block the next prompt would carry does not hold the fact ($label)"
-  $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
-  c rp2-$label recall_probe "{\"text\":\"$q2\",\"survey\":5}"
+  ckr_ rp2-$label 'r["freeCells"]>=int("'"$room"'") and r["ceiling"]>=int("'"$room"'")' "(ii, $label) the room one question needs is there before it is asked (free cells $fc, ceiling $ce, needs $room)"
   ckr_ rp2-$label 'len(r["termRows"])+len(r["gapRows"])>=1' "(ii, $label) the recall gate passes a row for the question (term rows $(jx rp2-$label 'len(r["termRows"])'), gap rows $(jx rp2-$label 'len(r["gapRows"])'), free cells $(jx rp2-$label 'r["freeCells"]'))"
   turn t2-$label "$q2"
   c rows-$label timeline_rows '{"last":8}'
   ck "$EV/$KEY-rows-$label.json" 'any(x["role"]=="tool" and x.get("tool")=="search_memory" for x in r["rows"])' "(ii, $label) recall off: the model called search_memory (a tool row of the exchange)"
   ck "$EV/$KEY-t2-$label.json" '"'"$fact"'" in r["reply"]' "(ii, $label) the reply uses the fact the tool returned"
   $D cmd set_setting '{"key":"memory.autoRecall","value":true}' >/dev/null
+  $D cmd reset_chat >/dev/null   # the window is empty again, as it was for (ii): the room is the room of the first question
   c rp3-$label recall_probe "{\"text\":\"$q3\",\"survey\":5}"
+  ckr_ rp3-$label 'r["freeCells"]>=int("'"$room"'") and r["ceiling"]>=int("'"$room"'")' "(iii, $label) the room one question needs is there before it is asked (free cells $(jx rp3-$label 'r["freeCells"]'), ceiling $(jx rp3-$label 'r["ceiling"]'), needs $room)"
   ckr_ rp3-$label 'len(r["termRows"])+len(r["gapRows"])>=1' "(iii, $label) the recall gate passes a row for the question (term rows $(jx rp3-$label 'len(r["termRows"])'), gap rows $(jx rp3-$label 'len(r["gapRows"])'), free cells $(jx rp3-$label 'r["freeCells"]'))"
   turn t3-$label "$q3"; c ms3-$label memory_state "{\"find\":\"$fact\"}"
   ck "$EV/$KEY-t3-$label.json" '"'"$fact"'" in r["reply"]' "(iii, $label) the summary cut, recall on: the reply uses the fact from the raw turn"

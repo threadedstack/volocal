@@ -50,6 +50,7 @@ f=st["activeModelID"]
 print("MODE0=%s CAM0=%s RECALL0=%s MODEL0=%s AUTO0=%s" % (st["llm"]["mode"], st["camera"]["mode"], "true" if st["memory"]["autoRecall"] else "false", f,
       "false" if st.get("autoCompactOffByModelID",{}).get(f) else "true"))
 print("REMOTE0='%s'" % json.dumps(st["llm"]["remote"]))
+print("WAIT0='%s'" % json.dumps(st.get("memory",{}).get("longestWaitSeconds") or "auto"))
 print("GREEDY0=%s" % ("true" if (lambda d:d.get("result",d))(json.load(open(sys.argv[2])))["temperature"]==0 else "false"))
 PY
 )" || { echo "FAIL cannot read the settings to put back"; exit 1; }
@@ -57,6 +58,7 @@ SAVED=0; eval "$PARSED"
 restore() {
   local rc=$?
   [ "$GREEDY0" = true ] || $D cmd llm_config '{"greedy":false}' >/dev/null 2>&1   # sampling back as the first llm_config read it
+  $D cmd set_setting "{\"key\":\"memory.longestWaitSeconds\",\"value\":$WAIT0}" >/dev/null 2>&1
   $SRV stop >/dev/null 2>&1
   $D cmd timeline_erase >/dev/null 2>&1; $D cmd reset_chat >/dev/null 2>&1
   if [ "$SAVED" = 1 ]; then
@@ -69,6 +71,8 @@ restore() {
 }
 trap restore EXIT
 SAVED=1
+# The wait the user accepts bounds what is read before the reply (plan 4.10): the check sets one that does not cut the exchange's rows, as c04-lookup-remote does.
+$D cmd set_setting '{"key":"memory.longestWaitSeconds","value":60}' >/dev/null
 $D cmd llm_config '{"greedy":true}' >/dev/null   # replies are read for a fact, as t03 and c04-lookup-remote do
 # The measured block, from the local prompt at its automatic size (it shows everything): the terms of the budget and each entry's size.
 $D cmd set_llm_mode '{"mode":"localOnly"}' >/dev/null
@@ -210,12 +214,26 @@ ask_cut() {
   t="$(cut_n "$seq" "$room" 2>"$EV/remote-lookup-cutn-$label.txt")"
   [ -n "$t" ] || { echo "FAIL ($label) the window for the cut could not be set: $(cat "$EV/remote-lookup-cutn-$label.txt")"; fail=1; return; }
   echo "   window for the block that has cut the summary of $label: $t (from memory_state)"
-  use_window "$t"
-  # The request's block changes at a step (4.4): the step at this window rebuilds it without the cut summary.
-  c cnx-$label compact_now '{"wait":300}' 340
+  # The window is set from the measurement, then the room is read from the app before the question; when it is short the window grows by the deficit (the
+  # filler keeps the block empty) until free cells and the ceiling hold the room the question needs, or the line fails by name.
   $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
-  c rp2-$label recall_probe "{\"text\":\"$q2\",\"survey\":5}"
-  ckr_ rp2-$label 'len(r["termRows"])+len(r["gapRows"])>=1' "(ii, $label) the recall gate passes a row for the question (term rows $(jx rp2-$label 'len(r["termRows"])'), gap rows $(jx rp2-$label 'len(r["gapRows"])'), free cells $(jx rp2-$label 'r["freeCells"]'))"
+  local fc ce prev=-1000000
+  turn stx1-$label "Say hi in one short sentence."; turn stx2-$label "Say bye in one short sentence."   # a step needs two exchanges in the window
+  while :; do
+    use_window "$t"
+    # The request's block changes at a step (4.4): the step at this window rebuilds it without the cut summary.
+    c cnx-$label compact_now '{"wait":300}' 340
+    ckr cnx-$label 'r.get("ok", True) is not False and "error" not in r' "($label) the step at this window was taken ($(jr cnx-$label 'r.get("how", r.get("error"))'))"
+    c rp2-$label recall_probe "{\"text\":\"$q2\",\"survey\":5}"
+    fc="$(jr rp2-$label 'r["freeCells"]' 2>/dev/null)"; ce="$(jr rp2-$label 'r["ceiling"]' 2>/dev/null)"
+    [ -n "$fc" ] && [ -n "$ce" ] || { echo "FAIL ($label) the recall probe did not report free cells and a ceiling: $(head -c 200 "$EV/remote-lookup-rp2-$label.json")"; fail=1; return; }
+    [ "$fc" -ge "$room" ] && [ "$ce" -ge "$room" ] && break
+    [ "$ce" -ge "$room" ] || { echo "FAIL ($label) the recall ceiling $ce is under the room $room one question needs (the wait the user accepts bounds the read)"; fail=1; return; }
+    [ "$fc" -gt "$prev" ] || { echo "FAIL ($label) the free cells did not grow with the window ($fc, was $prev, at n=$t)"; fail=1; return; }
+    prev="$fc"; t=$((t + ((room - fc + 255) / 256) * 256))
+  done
+  ckr_ rp2-$label 'r["freeCells"]>=int("'"$room"'") and r["ceiling"]>=int("'"$room"'")' "(ii, $label) the room one question needs is there before it is asked (free cells $fc, ceiling $ce, needs $room)"
+  ckr_ rp2-$label 'len(r["termRows"])+len(r["gapRows"])>=1' "(ii, $label) the recall gate passes a row for the question (term rows $(jx rp2-$label 'len(r["termRows"])'), gap rows $(jx rp2-$label 'len(r["gapRows"])'), free cells $fc)"
   turn t2-$label "$q2"
   c rows-$label timeline_rows '{"last":8}'
   ckr rows-$label 'any(x["role"]=="tool" and x.get("tool")=="search_memory" for x in r["rows"])' "(ii, $label) recall off: the model called search_memory"
@@ -223,6 +241,9 @@ ask_cut() {
   c bt2-$label last_remote_body '{}'
   ckr bt2-$label '"'"$fact"'" not in json.loads(r["body"])["messages"][0]["content"]' "(ii, $label) the request's memory block does not hold the fact"
   $D cmd set_setting '{"key":"memory.autoRecall","value":true}' >/dev/null
+  $D cmd reset_chat >/dev/null   # the window is empty again, as it was for (ii): the room is the room of the first question
+  c rp3-$label recall_probe "{\"text\":\"$q3\",\"survey\":5}"
+  ckr_ rp3-$label 'r["freeCells"]>=int("'"$room"'") and r["ceiling"]>=int("'"$room"'")' "(iii, $label) the room one question needs is there before it is asked (free cells $(jx rp3-$label 'r["freeCells"]'), ceiling $(jx rp3-$label 'r["ceiling"]'), needs $room)"
   turn t3-$label "$q3"
   ckr t3-$label '"'"$fact"'" in r["reply"]' "(iii, $label) the summary cut, recall on: the reply uses the fact from the raw turn"
   c bt3-$label last_remote_body '{}'
