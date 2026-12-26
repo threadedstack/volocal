@@ -1,62 +1,66 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 592489256.946208,
-  "id" : "c17982852872696",
+  "endMs" : 593654635.03570795,
+  "id" : "c1798286466903",
   "launch" : "20261226-042359-b19d",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 14491.656916681677,
-    "history" : 4,
+    "firstTokenMs" : 2752.0964166615158,
+    "history" : 6,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 1282,
-      "total" : 1355
+      "reused" : 641,
+      "total" : 927
     },
     "recall" : {
-      "block" : "",
-      "ceiling" : 0,
-      "cut" : 0,
+      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-11-24, the user said: Today I spent 325 minutes painting a fence with Gjeondrev.\n2026-11-24, you replied: That sounds like a good use of 325 minutes with Gjeondrev.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+      "ceiling" : 306,
+      "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
-      "freeCells" : 0,
+      "freeCells" : 306,
+      "gap" : 1.691735319882657,
       "gapRows" : [
 
       ],
-      "passed" : 0,
-      "query" : "How many minutes did I spend with Xyulndrev?",
+      "passed" : 1,
+      "query" : "How many minutes did I spend with Gjeondrev?",
+      "readSpeed" : 217.9597704041467,
       "rows" : [
-
+        2046,
+        2047
       ],
-      "rowsSearched" : 0,
+      "rowsSearched" : 120,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 0,
-      "seq" : 1769,
-      "skipped" : "wait passed",
-      "spread" : 0,
+      "searchMs" : 42.743750032968819,
+      "seq" : 2154,
+      "spread" : 0.12382928389438294,
       "termRows" : [
-
+        2046,
+        2047
       ],
-      "tokens" : 0,
+      "tokens" : 103,
       "top" : [
 
       ],
       "topicMatched" : [
 
       ],
-      "totalMs" : 0,
-      "used" : 0
+      "totalMs" : 587.11179159581661,
+      "used" : 2,
+      "waitSeconds" : 60
     },
-    "reply" : "I'm sorry, but my memory doesn't have any information about how many minutes you spent with Xyulndrev.",
+    "reply" : "I spent 325 minutes painting a fence with Gjeondrev today!",
     "toolCalls" : [
 
     ],
     "toolResults" : [
 
     ],
-    "totalMs" : 21738.405958283693
+    "totalMs" : 8420.109000056982
   },
-  "startMs" : 592467518.05112505
+  "startMs" : 593646214.451208
 }
