@@ -1,4 +1,4 @@
-8b63a6a3e0ef2c9721e94561fd2a1ab050056b394886d07d178aa47b9db05044
+4092d2523c4ad3c631d0d94b63de77cd3c7011665dc8aa8ec6d9ae91d1651fa7
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -623,6 +623,7 @@ bbb76ad07b315324  Volocal/Memory/EmbedderModel.swift :: <rest>
 3a5042867414bb07  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.State.label#0
 04f132640cc5e3cf  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.State[hdr]#0
 cf116a6a9457f9bf  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.defaultResidentBytes#0
+fc0fd0e3f99f3d5a  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.defaults#0
 f72314c52b8fda72  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.dims#0
 6b296951b9f34edd  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.download#0
 ecf2c96513f64ed5  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.downloadAttempts#0
@@ -638,13 +639,13 @@ dfd848e18db58af8  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.fits#0
 3cdfae9d28a7f272  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.freeing#0
 ee25c7fdb6de782a  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.gate#0
 f0f623409a4bf7ad  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.giveWay#0
-801fe52583d2c014  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.init#0
+f10eaa02108a93fc  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.init#0
 7bcbe3df4c4a6c89  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.isLoaded#0
 3102e60321cc2a00  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.lastRelease#0
-29f7290711962c1d  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.load#0
+94d97ed0948c7c9d  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.load#0
 56b020c9a4438fc8  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.loadIfPossible#0
 771bbfcfc1bec6ff  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.loading#0
-da61617f55e5bb79  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.measuredResidentBytes#0
+4a3b4e97742f2b8e  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.measuredResidentBytes#0
 7e0840b636ed99bf  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.modelID#0
 bc07e6ae31e30fb9  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.observers#0
 ad35c2eab7dd8361  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.onChange#0
