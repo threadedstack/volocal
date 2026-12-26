@@ -169,7 +169,7 @@ base=b["sys"]+b["rul"]+b["tools"]+b["T"]+r["newestExchange"]+b["R"]
 print(-(-(base+need)//gran)*gran)
 PY
 }
-ROOMPERIOD=""; ROOMDAY=""
+ROOMPERIOD=""; ROOMDAY=""; HITPERIOD=""; HITDAY=""
 measure_rooms() {   # the room one question needs for the period and the day exchanges the cut lookups ask about, measured by the app
   # With the chat reset and the window not yet narrowed the app has room (the tool's bound does not bite) and shows no block that would leave the exchanges'
   # rows out: the tool result of each name, one whole hit, run back to back right after the reset. The room is twice a result (the recall block, or the
@@ -183,7 +183,7 @@ measure_rooms() {   # the room one question needs for the period and the day exc
     name="${q%\?}"; name="${name##* }"
     c room-$kind memory_tool_run "{\"query\":\"$name\",\"limit\":1}"
     tok="$(jr room-$kind 'r["tokens"] if "'"$name"'" in r["text"] else 0' 2>/dev/null)"
-    if [ "${tok:-0}" -gt 0 ] 2>/dev/null; then printf -v "ROOM_$kind" %d $((2*tok)); else echo "FAIL the room one question needs was not measured ($kind: the tool result for $name is empty or does not hold the name)"; fail=1; fi
+    if [ "${tok:-0}" -gt 0 ] 2>/dev/null; then printf -v "ROOM_$kind" %d $((2*tok)); printf -v "HIT_$kind" %d "$tok"; else echo "FAIL the room one question needs was not measured ($kind: the tool result for $name is empty or does not hold the name)"; fail=1; fi
   done
   turn sfx "Look it up in your memory."
   c bsfx budget_state '{"rows":12}'
@@ -194,7 +194,7 @@ measure_rooms() {   # the room one question needs for the period and the day exc
     [ -n "$tok" ] || continue
     if [ "${uq:-0}" -gt 0 ] 2>/dev/null && [ "${us:-0}" -gt 0 ] 2>/dev/null; then
       echo "   room one question needs ($kind): $((tok+uq+us)) tokens (twice the tool result $((tok/2)), the question $uq, its suffix $us)"
-      if [ "$kind" = period ]; then ROOMPERIOD=$((tok+uq+us)); else ROOMDAY=$((tok+uq+us)); fi
+      if [ "$kind" = period ]; then ROOMPERIOD=$((tok+uq+us)); HITPERIOD="$HIT_period"; else ROOMDAY=$((tok+uq+us)); HITDAY="$HIT_day"; fi
     else echo "FAIL the tokens of the question were not measured ($kind: question $uq, suffix $us)"; fail=1; fi
   done
 }
@@ -209,7 +209,7 @@ PY
 }
 ask_cut() {
   local label="$1" fact="$2" q2="$3" q3="$4" seq="$5" t
-  local room; [ "$label" = period ] && room="$ROOMPERIOD" || room="$ROOMDAY"
+  local room hit; if [ "$label" = period ]; then room="$ROOMPERIOD"; hit="$HITPERIOD"; else room="$ROOMDAY"; hit="$HITDAY"; fi
   seed_filler
   t="$(cut_n "$seq" "$room" 2>"$EV/remote-lookup-cutn-$label.txt")"
   [ -n "$t" ] || { echo "FAIL ($label) the window for the cut could not be set: $(cat "$EV/remote-lookup-cutn-$label.txt")"; fail=1; return; }
@@ -227,12 +227,16 @@ ask_cut() {
     c rp2-$label recall_probe "{\"text\":\"$q2\",\"survey\":5}"
     fc="$(jr rp2-$label 'r["freeCells"]' 2>/dev/null)"; ce="$(jr rp2-$label 'r["ceiling"]' 2>/dev/null)"
     [ -n "$fc" ] && [ -n "$ce" ] || { echo "FAIL ($label) the recall probe did not report free cells and a ceiling: $(head -c 200 "$EV/remote-lookup-rp2-$label.json")"; fail=1; return; }
-    [ "$fc" -ge "$room" ] && [ "$ce" -ge "$room" ] && break
-    [ "$ce" -ge "$room" ] || { echo "FAIL ($label) the recall ceiling $ce is under the room $room one question needs (the wait the user accepts bounds the read)"; fail=1; return; }
+    # The ceiling is min(free cells, floor(v x w)) (RecallBudget.swift:46): it bounds the recall block only, so it is compared with the recall hit's own tokens;
+    # the free cells carry the larger need of (ii) (twice the tool result and the question).
+    if [ "$fc" -ge "$room" ]; then
+      [ "$ce" -ge "$hit" ] && break
+      echo "FAIL ($label) the recall ceiling $ce is under the $hit tokens of the recall hit although the free cells are $fc: the wait the user accepts (read speed x wait) binds it"; fail=1; return
+    fi
     [ "$fc" -gt "$prev" ] || { echo "FAIL ($label) the free cells did not grow with the window ($fc, was $prev, at n=$t)"; fail=1; return; }
     prev="$fc"; t=$((t + ((room - fc + 255) / 256) * 256))
   done
-  ckr_ rp2-$label 'r["freeCells"]>=int("'"$room"'") and r["ceiling"]>=int("'"$room"'")' "(ii, $label) the room one question needs is there before it is asked (free cells $fc, ceiling $ce, needs $room)"
+  ckr_ rp2-$label 'r["freeCells"]>=int("'"$room"'") and r["ceiling"]>=int("'"$hit"'")' "(ii, $label) the room one question needs is there before it is asked (free cells $fc of $room, recall ceiling $ce of $hit)"
   ckr_ rp2-$label 'len(r["termRows"])+len(r["gapRows"])>=1' "(ii, $label) the recall gate passes a row for the question (term rows $(jx rp2-$label 'len(r["termRows"])'), gap rows $(jx rp2-$label 'len(r["gapRows"])'), free cells $fc)"
   turn t2-$label "$q2"
   c rows-$label timeline_rows '{"last":8}'
@@ -241,9 +245,14 @@ ask_cut() {
   c bt2-$label last_remote_body '{}'
   ckr bt2-$label '"'"$fact"'" not in json.loads(r["body"])["messages"][0]["content"]' "(ii, $label) the request's memory block does not hold the fact"
   $D cmd set_setting '{"key":"memory.autoRecall","value":true}' >/dev/null
+  # The answer of (ii) was saved with its number as a note and a fact line, newer than the filler: a newer filler cuts them too (the block is what follows it),
+  # and the step rebuilds the request's block without them.
+  seed_filler
+  c cny-$label compact_now '{"wait":300}' 340
+  ckr cny-$label 'r.get("ok", True) is not False and "error" not in r' "($label) the step before (iii) was taken ($(jr cny-$label 'r.get("how", r.get("error"))'))"
   $D cmd reset_chat >/dev/null   # the window is empty again, as it was for (ii): the room is the room of the first question
   c rp3-$label recall_probe "{\"text\":\"$q3\",\"survey\":5}"
-  ckr_ rp3-$label 'r["freeCells"]>=int("'"$room"'") and r["ceiling"]>=int("'"$room"'")' "(iii, $label) the room one question needs is there before it is asked (free cells $(jx rp3-$label 'r["freeCells"]'), ceiling $(jx rp3-$label 'r["ceiling"]'), needs $room)"
+  ckr_ rp3-$label 'r["freeCells"]>=int("'"$room"'") and r["ceiling"]>=int("'"$hit"'")' "(iii, $label) the room one question needs is there before it is asked (free cells $(jx rp3-$label 'r["freeCells"]') of $room, recall ceiling $(jx rp3-$label 'r["ceiling"]') of $hit)"
   turn t3-$label "$q3"
   ckr t3-$label '"'"$fact"'" in r["reply"]' "(iii, $label) the summary cut, recall on: the reply uses the fact from the raw turn"
   c bt3-$label last_remote_body '{}'
