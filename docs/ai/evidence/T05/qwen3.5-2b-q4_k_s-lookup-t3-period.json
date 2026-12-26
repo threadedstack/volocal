@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 572539781.02908301,
-  "id" : "c17982653371372",
-  "launch" : "20261225-222823-99a1",
+  "endMs" : 575881855.96737504,
+  "id" : "c17982686831502",
+  "launch" : "20261225-234751-dfe6",
   "ok" : true,
   "result" : {
-    "backend" : "remote",
-    "firstTokenMs" : 15737.311083241366,
-    "history" : 16,
+    "backend" : "local",
+    "firstTokenMs" : 11913.902083295397,
+    "history" : 4,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 1569,
-      "total" : 1727
+      "reused" : 1041,
+      "total" : 1107
     },
     "recall" : {
       "block" : "",
@@ -20,6 +20,7 @@
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
       "freeCells" : 0,
+      "gap" : 2.176798448480465,
       "gapRows" : [
 
       ],
@@ -28,13 +29,13 @@
       "rows" : [
 
       ],
-      "rowsSearched" : 0,
+      "rowsSearched" : 77,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 32.617333345115185,
-      "seq" : 538,
-      "spread" : 0,
+      "searchMs" : 32.60054171551019,
+      "seq" : 1056,
+      "spread" : 0.18378875737766448,
       "termRows" : [
 
       ],
@@ -45,31 +46,17 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 32.61975001078099,
-      "undefined" : "fewer than two rows",
+      "totalMs" : 32.60237502399832,
       "used" : 0
     },
-    "reply" : "I don't have your bicycle frame number, but I did share mine earlier, which is 5528.",
+    "reply" : "I'm sorry, but I don't have your bicycle frame number; you mentioned it isn't in my records.",
     "toolCalls" : [
-      "search_memory",
-      "search_memory",
-      "search_memory"
+
     ],
     "toolResults" : [
-      {
-        "name" : "search_memory",
-        "text" : "nothing found"
-      },
-      {
-        "name" : "search_memory",
-        "text" : "nothing found"
-      },
-      {
-        "name" : "search_memory",
-        "text" : "nothing found"
-      }
+
     ],
-    "totalMs" : 22137.061333283782
+    "totalMs" : 18517.19808334019
   },
-  "startMs" : 572517643.31862497
+  "startMs" : 575863338.40033305
 }

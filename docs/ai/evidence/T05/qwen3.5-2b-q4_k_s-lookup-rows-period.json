@@ -1,90 +1,88 @@
 {
   "cmd" : "timeline_rows",
-  "endMs" : 572514890.04287505,
-  "id" : "c179826533417418",
-  "launch" : "20261225-222823-99a1",
+  "endMs" : 575860691.05083299,
+  "id" : "c179826868013913",
+  "launch" : "20261225-234751-dfe6",
   "ok" : true,
   "result" : {
     "count" : 8,
     "rows" : [
       {
-        "id" : "99CA1C6B-ED4C-46A4-B710-0A89C803FCEF",
-        "model" : "local",
-        "mood" : "excited:3",
-        "raw" : "[mood:excited:3]The ferry leaves from gate 3961 at seven, a special detail to remember for your trip!",
-        "role" : "assistant",
-        "route" : "remote",
-        "seq" : 530,
-        "text" : "The ferry leaves from gate 3961 at seven, a special detail to remember for your trip!",
-        "ts" : 1798265282.638494
-      },
-      {
-        "id" : "EB947C83-F0BD-4AC0-A861-1128B2236436",
-        "role" : "user",
-        "seq" : 531,
-        "text" : "What is my bicycle frame number?",
-        "ts" : 1798265289.8988991
-      },
-      {
-        "id" : "4E40E9D4-4ED9-44C8-8CF4-1F1A044F444C",
-        "model" : "local",
-        "mood" : "happy:2",
-        "raw" : "[mood:happy:2]My bicycle frame number is 5528, a number you can remember whenever you need it.",
-        "role" : "assistant",
-        "route" : "remote",
-        "seq" : 532,
-        "text" : "My bicycle frame number is 5528, a number you can remember whenever you need it.",
-        "ts" : 1798265293.0078731
-      },
-      {
-        "id" : "E8938FD6-7424-4E10-B4A2-0D263E6BB7BA",
-        "role" : "user",
-        "seq" : 533,
-        "text" : "What bicycle frame number did I give you? Look it up in your memory.",
-        "ts" : 1798265308.769556
-      },
-      {
-        "id" : "72066461-6D1B-48D9-8654-CBAD0C54D591",
-        "role" : "tool",
-        "seq" : 534,
-        "text" : "nothing found",
-        "tool" : "search_memory",
-        "toolIndex" : 0,
-        "toolKind" : "ok",
-        "ts" : 1798265316.7013659
-      },
-      {
-        "id" : "FBFE0D0E-4D8C-4DDC-818F-B68C258F6A8C",
-        "role" : "tool",
-        "seq" : 535,
-        "text" : "nothing found",
-        "tool" : "search_memory",
-        "toolIndex" : 0,
-        "toolKind" : "ok",
-        "ts" : 1798265320.0200801
-      },
-      {
-        "id" : "8D4F3DEA-2224-43BF-9687-8152B00D0E5E",
-        "role" : "tool",
-        "seq" : 536,
-        "text" : "nothing found",
-        "tool" : "search_memory",
-        "toolIndex" : 0,
-        "toolKind" : "ok",
-        "ts" : 1798265324.442199
-      },
-      {
-        "id" : "C5E93FEF-8E0C-4C93-B73D-8D36206B3905",
-        "model" : "local",
+        "id" : "8EA4D81D-269E-475B-93FD-238D129CCC43",
+        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
         "mood" : "curious:2",
-        "raw" : "[mood:curious:2]I remember your bicycle frame number is 5528. It's a special number, but I couldn't find it in my memory.",
+        "raw" : "[mood:curious:2]14 is the number of days in a month, and it's the only month with a name starting with the letter 'T'.",
         "role" : "assistant",
-        "route" : "remote",
-        "seq" : 537,
-        "text" : "I remember your bicycle frame number is 5528. It's a special number, but I couldn't find it in my memory.",
-        "ts" : 1798265329.848516
+        "route" : "local",
+        "seq" : 1048,
+        "text" : "14 is the number of days in a month, and it's the only month with a name starting with the letter 'T'.",
+        "ts" : 1798268573.1011419
+      },
+      {
+        "id" : "51683AA9-7A5F-4D10-AB35-A0BBF2E6A122",
+        "role" : "user",
+        "seq" : 1049,
+        "text" : "Which gate does the Madeira ferry leave from?",
+        "ts" : 1798268628.865494
+      },
+      {
+        "id" : "9A9852EE-70C7-4FCC-AA1E-25732C1576C9",
+        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+        "mood" : "curious:1",
+        "raw" : "[mood:curious:1]The Madeira ferry leaves from the port in Lisbon, specifically the São Lourenço area.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 1050,
+        "text" : "The Madeira ferry leaves from the port in Lisbon, specifically the São Lourenço area.",
+        "ts" : 1798268631.8733912
+      },
+      {
+        "id" : "48A52BEE-AAC4-4BD6-BAA9-63F0A0E75C20",
+        "role" : "user",
+        "seq" : 1051,
+        "text" : "What is my bicycle frame number?",
+        "ts" : 1798268639.443459
+      },
+      {
+        "id" : "D2AA5BC1-F4BC-4838-A58C-CD6AC6A7A992",
+        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+        "mood" : "curious:1",
+        "raw" : "[mood:curious:1]My bicycle frame number is 5528.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 1052,
+        "text" : "My bicycle frame number is 5528.",
+        "ts" : 1798268640.974673
+      },
+      {
+        "id" : "B3CE8DC4-3414-48D9-A899-A6FBDDD5D85F",
+        "role" : "user",
+        "seq" : 1053,
+        "text" : "What bicycle frame number did I give you? Look it up in your memory.",
+        "ts" : 1798268656.755331
+      },
+      {
+        "id" : "3A8C2E00-E713-447F-AF16-39350078402B",
+        "role" : "tool",
+        "seq" : 1054,
+        "text" : "nothing found",
+        "tool" : "search_memory",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798268663.0758619
+      },
+      {
+        "id" : "B1A38D46-5D0E-466F-8FB0-4CF8BE59D3F8",
+        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+        "mood" : "curious:2",
+        "raw" : "[mood:curious:2]I don't remember the bicycle frame number you mentioned, but I can help you find it by looking at our conversation history or other records.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 1055,
+        "text" : "I don't remember the bicycle frame number you mentioned, but I can help you find it by looking at our conversation history or other records.",
+        "ts" : 1798268673.1024041
       }
     ]
   },
-  "startMs" : 572514888.91275001
+  "startMs" : 575860690.24524999
 }
