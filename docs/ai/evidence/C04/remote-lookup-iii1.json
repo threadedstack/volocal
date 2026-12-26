@@ -1,16 +1,22 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 589788158.68295801,
-  "id" : "c179828259823305",
-  "launch" : "20261226-035334-984b",
+  "endMs" : 591619934.40337503,
+  "id" : "c17982844253433",
+  "launch" : "20261226-042359-b19d",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 4212.4329999787733,
-    "history" : 2,
+    "firstTokenMs" : 8330.8210832765326,
+    "history" : 4,
+    "prefix" : {
+      "mode" : "full",
+      "recurrent" : true,
+      "reused" : 0,
+      "total" : 3621
+    },
     "recall" : {
-      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-26, the user said: What is my locker number at the Quillfeather gym?\n2026-12-26, you replied: I keep my locker number 4417 at the Quillfeather gym.\n2026-12-26, the user said: My locker number at the Quillfeather gym is 4417, please remember it. I keep my blue gym bag, a spare umbrella and my bicycle lock in it, and I use it every morning before class.\n2026-12-26, you replied: I'll remember that your locker number is 4417 at the Quillfeather gym. You keep your blue gym bag, a spare umbrella, and your bicycle lock in it every morning before class.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
-      "ceiling" : 434,
+      "block" : "",
+      "ceiling" : 17,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
       "freeCells" : 2760,
@@ -20,45 +26,42 @@
       ],
       "passed" : 2,
       "query" : "What is my locker number at the Quillfeather gym?",
-      "readSpeed" : 658.90186325556965,
+      "readSpeed" : 70.984775737403666,
       "rows" : [
-        666,
-        668,
-        710,
-        711
+
       ],
       "rowsSearched" : 44,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 197.25404167547822,
-      "seq" : 723,
+      "searchMs" : 199.75100003648549,
+      "seq" : 1489,
       "spread" : 0.30721749370739054,
       "termRows" : [
-        666,
-        668,
-        710,
-        711
+        1432,
+        1434,
+        1476,
+        1477
       ],
-      "tokens" : 220,
+      "tokens" : 0,
       "top" : [
 
       ],
       "topicMatched" : [
 
       ],
-      "totalMs" : 203.85987497866154,
-      "used" : 4,
-      "waitSeconds" : 0.66000000000000003
+      "totalMs" : 204.54641676042229,
+      "used" : 0,
+      "waitSeconds" : 0.248
     },
-    "reply" : "I remember your locker number is 4417 at the Quillfeather gym.",
+    "reply" : "I don't know your locker number at the Quillfeather gym, but I am happy to help you find it!",
     "toolCalls" : [
 
     ],
     "toolResults" : [
 
     ],
-    "totalMs" : 9367.3021249705926
+    "totalMs" : 14344.715374987572
   },
-  "startMs" : 589778790.82762504
+  "startMs" : 591605589.44491601
 }
