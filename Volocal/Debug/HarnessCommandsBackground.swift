@@ -59,7 +59,8 @@ enum HarnessCommandsBackground {
         h.register("side_build") { args in
             guard local.background.mechanism != nil else { throw HarnessError("no proven build mechanism for this model (context-calibration.json)") }
             let swapsBefore = local.background.swaps + local.background.inPlaceRewrites
-            local.background.forcedLeaving = (args["leaving"] as? Int) ?? 1
+            // `natural`: the step is the app's own (it is due by its arithmetic); nothing is forced, the call only observes it and injects.
+            if (args["natural"] as? Bool) != true { local.background.forcedLeaving = (args["leaving"] as? Int) ?? 1 }
             pipeline.idle.poke()
             // `during`: the build is observed being read (the job running with cells in the build lane, a state condition) and the turn (`turn`: text) or the
             // recording (`audio`: a file in Documents) is injected from here, in the app, at that moment: the command's own round trip cannot let the build end first.

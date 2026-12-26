@@ -36,7 +36,7 @@ fail=0
 RAW="${1:-}"; SECTION=main; case "$RAW" in *+spoken) SECTION=spoken ;; esac
 c01_resolve "${RAW%%+*}"
 KEY="$RAW"
-NCTX="${C02_NCTX:-4096}"            # the user-override size (the one C01 measured its override baseline at)
+NCTX="${C02_NCTX:-8192}"            # the user-override size: the build the recording interrupts is about the resident prompt, which must outlast the first words of a recording
 DEF="$(python3 -I -c "import json;d=json.load(open('Volocal/Resources/model-catalog.json'));print(d['defaultID'].split('/')[-1])")"
 TURN_LIMIT="${C02_TURN_LIMIT_S:-120}"
 c() { local n="$1"; shift; $D cmd "$@" > "$EV/$KEY-$n.json" 2>&1; }
@@ -170,18 +170,27 @@ ck "$EV/$KEY-st6.json" 'r["lastPrefix"]["reused"]>=int("'"$ENT"'")-1 and int("'"
 if [ $INPLACE = 0 ]; then
   push() { xcrun devicectl device copy to --device "$DEV" --domain-type appDataContainer --domain-identifier com.threadedstack.volocal --source "$1" --destination "Documents/$2" --quiet >/dev/null 2>&1; }
   push "$(scripts/make-utterance.sh "Stop wait tell me about the moon" --gap-ms 300 --rate 150 --out build/utterances/c02-stop.aiff)" c02-stop.aiff || { echo "FAIL copy the recording"; exit 1; }
-  # The build is long by construction: the window is filled to the room the budget leaves (`window_fill`: its terms measured, no turn to learn it), so it
-  # reads nearly all of it; a turn reads the window first, and the reply is final (prewarm done) before the build is started.
-  c wfill window_fill '{"turns":1}' 120
-  turn t6 "Say hello once more in one short sentence."
-  c w6 bg_wait '{"for":"prewarm","timeout":120}' 140
-  c st7 bg_state; SWAPS7="$(j st7 'r["swaps"]')"; SPEECH7="$(j st7 'r["idle"]["stops"].get("speech",0)')"
+  # The step the recording interrupts is the app's own, started by its arithmetic: a window filled to the brim could not hold a build beside it (4.4: the
+  # step is due while `free >= B`), so the window is filled up to the crossing the app's budget names (`bg_fill` asks it after every batch) and the turn that
+  # crosses it makes the app start the step. The build is B (about the resident prompt) long: at the size set for this part it outlasts the time from the start
+  # of a recording to its first recognised words, which the stop state below asserts.
+  c sw7 bg_state; SWAPS7="$(j sw7 'r["swaps"]')"
+  for i in 1 2 3 4 5 6; do
+    c "fill$i" bg_fill '{"margin":1,"messageTokens":90}' 120
+    turn "t6$i" "Say hello once more, number $i, in one short sentence."
+    c "w6$i" bg_wait '{"for":"prewarm","timeout":120}' 140
+    c st7 bg_state
+    [ "$(j st7 'r["stepInProgress"]')" = true ] && break
+  done
+  ck "$EV/$KEY-st7.json" 'r["stepInProgress"]' "the app started the step by its own arithmetic (B $(j st7 'r["plan"]["build"]'), threshold $(j st7 'round(r["plan"]["threshold"])'), after $i turn(s))"
+  [ $fail = 0 ] || exit 1
+  SPEECH7="$(j st7 'r["idle"]["stops"].get("speech",0)')"
   c listen listen_wait '{}' 40
   ck "$EV/$KEY-listen.json" 'r["listening"]' "the speech recogniser is up before the recording is injected"
-  c sb2 side_build '{"leaving":2,"timeout":60,"during":{"audio":"c02-stop.aiff"}}' 140
+  c sb2 side_build '{"natural":true,"timeout":60,"during":{"audio":"c02-stop.aiff"}}' 140
   ck "$EV/$KEY-sb2.json" 'r["injected"] and r["during"]["running"]=="build-read" and r["during"]["buildCells"]>0' "the recording was injected while the build was being read ($(j sb2 'r["during"]["buildCells"]') cells in the build lane)"
   c st8a bg_state
-  ck "$EV/$KEY-st8a.json" 'r["idle"]["stops"].get("speech",0)>int("'"$SPEECH7"'") and r["idle"]["stopStates"]["speech"]["job"]=="build-read" and r["idle"]["stopStates"]["speech"]["done"]<r["idle"]["stopStates"]["speech"]["total"]' "the user's speech stopped the job with cells left to read ($(j st8a 'r["idle"]["stopStates"]["speech"]["done"]') of $(j st8a 'r["idle"]["stopStates"]["speech"]["total"]') read)"
+  ck "$EV/$KEY-st8a.json" 'r["idle"]["stops"].get("speech",0)>int("'"$SPEECH7"'") and r["idle"]["stopStates"].get("speech",{}).get("job")=="build-read" and r["idle"]["stopStates"]["speech"]["done"]<r["idle"]["stopStates"]["speech"]["total"]' "the user's speech stopped the job with cells left to read (stops now: $(j st8a 'r["idle"]["stops"]'), at the stop: $(j st8a 'r["idle"]["stopStates"].get("speech")'))"
   [ $fail = 0 ] || exit 1   # a job that was not stopped by the speech leaves nothing below to wait for
   c w9 bg_wait "{\"for\":\"swap\",\"after\":$SWAPS7,\"timeout\":240}" 260
   c st8 bg_state
