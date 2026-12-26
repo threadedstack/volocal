@@ -15,32 +15,26 @@ enum LlamaLog {
         private let emit: (Int32, String) -> Void
         init(emit: @escaping (Int32, String) -> Void) { self.emit = emit }
 
-        /// Decides from the level alone, before any text is made: warnings and errors (and continuations of them) are kept,
-        /// info, debug and continuations of those are dropped. The hot path (llama logs every load and decode step) allocates nothing.
-        func admits(level: Int32) -> Bool {
-            lock.lock(); defer { lock.unlock() }
-            if level != 5 { last = level }
-            return last >= 3
-        }
-
-        /// Text of an admitted line (or part of one); complete lines go out.
-        func feedAdmitted(level: Int32, text: String) {
+        /// One step under one lock: the level decides (warnings and errors and their continuations are kept; info, debug and
+        /// continuations of those are dropped) and only an admitted line has its text made, so the hot path allocates nothing for
+        /// dropped lines and a continuation always takes the level of the line before it. Complete lines go out after the lock.
+        func feed(level: Int32, text: () -> String) {
             var lines: [(Int32, String)] = []
             lock.lock()
-            let lv = level == 5 ? last : level
-            pending += text
-            while let nl = pending.firstIndex(of: "\n") {
-                let line = String(pending[..<nl]).trimmingCharacters(in: .whitespaces)
-                pending.removeSubrange(...nl)
-                if !line.isEmpty { lines.append((lv, line)) }
+            if level != 5 { last = level }
+            if last >= 3 {
+                pending += text()
+                while let nl = pending.firstIndex(of: "\n") {
+                    let line = String(pending[..<nl]).trimmingCharacters(in: .whitespaces)
+                    pending.removeSubrange(...nl)
+                    if !line.isEmpty { lines.append((last, line)) }
+                }
             }
             lock.unlock()
             for (l, line) in lines { emit(l, line) }
         }
 
-        func feed(level: Int32, text: String) {
-            if admits(level: level) { feedAdmitted(level: level, text: text) }
-        }
+        func feed(level: Int32, text: String) { feed(level: level) { text } }
     }
 
     static let sink = Sink { level, line in
@@ -56,9 +50,8 @@ enum LlamaLog {
         guard !installed else { return }
         installed = true
         llama_log_set({ level, text, _ in
-            let lv = Int32(level.rawValue)
-            guard let text, LlamaLog.sink.admits(level: lv) else { return }
-            LlamaLog.sink.feedAdmitted(level: lv, text: String(cString: text))
+            guard let text else { return }
+            LlamaLog.sink.feed(level: Int32(level.rawValue)) { String(cString: text) }
         }, nil)
     }
 }
