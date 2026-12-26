@@ -233,10 +233,12 @@ p=b["plan"]; cells=b["build"]["cellsRead"]
 due=bool(b["stepInProgress"] and p["due"])
 inside=b["lastPrefix"]["total"]<=b["nCtx"]
 norebuild=b["lastBuild"]==a["lastBuild"] and rd(b)["restarts"]==rd(a)["restarts"] and rd(b)["swaps"]==rd(a)["swaps"] and b["forced"] is None
-step=(delta==cells and p["leaving"]>0 and p["k"]>=1 and p["build"]>0 and p["threshold"]>0) if due else delta==0
+# the step builds the window less the exchanges that leave (plan.build < the live prompt) and reads no more than that; a rebuild of the lost window reads the live prompt whole
+live=b["lanes"]["live"]
+step=(delta==cells and 0<delta<=p["build"]<live and p["leaving"]>0 and p["k"]>=1 and p["threshold"]>0) if due else delta==0
 ok=inside and norebuild and step
-print(("PASS " if ok else "FAIL ")+"after the lost sequence no rebuild job read the window: prompt %d of %d; lastBuild, swaps (%d) and restarts (%d) unchanged, forced %s; build-read read %d tokens since, step %s (build.cellsRead %d, leaving %s, k %s, build %s, threshold %.0f)"%(
-  b["lastPrefix"]["total"],b["nCtx"],rd(b)["swaps"],rd(b)["restarts"],b["forced"],delta,"due" if due else "not due",cells,p["leaving"],p["k"],p["build"],p["threshold"]))
+print(("PASS " if ok else "FAIL ")+"after the lost sequence no rebuild job read the window: prompt %d of %d; lastBuild, swaps (%d) and restarts (%d) unchanged, forced %s; build-read read %d tokens since, step %s (build.cellsRead %d, leaving %s, k %s, plan.build %s of the live prompt %d, threshold %.0f)"%(
+  b["lastPrefix"]["total"],b["nCtx"],rd(b)["swaps"],rd(b)["restarts"],b["forced"],delta,"due" if due else "not due",cells,p["leaving"],p["k"],p["build"],live,p["threshold"]))
 sys.exit(0 if ok else 1)
 PY
 python3 -I - "$EV/$KEY-st12.json" "$EV/$KEY-bud2.json" <<'PY' || fail=1
