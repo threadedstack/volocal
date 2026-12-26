@@ -56,7 +56,7 @@ final class HistoryBudgetTests: XCTestCase {
             var input = ChatTemplates.qwen3.fitInput(persona: "persona", protectedSuffix: "", history: history, thinking: .off, imageTokens: { _ in 0 }, tooling: nil)
             input.systemHead = ""; input.systemTail = ""; input.generationPrefix = ""
             for i in input.turns.indices { input.turns[i].head = ""; input.turns[i].tail = "" }
-            let fit = LLMManager.fitWhole(input, limit: limit, perMessage: perMessage, framed: 1, count: { Self.count($0) })
+            let fit = LLMManager.fitWhole(input, limit: limit, perMessage: Double(perMessage), framed: 1, count: { Self.count($0) })
             let whole = fit.tokens + perMessage * (fit.turns.count + 1)
             XCTAssertLessThanOrEqual(whole, limit, "inside the limit (per message \(perMessage))")
             // The next older exchange, with its framing, would not fit.
@@ -66,6 +66,37 @@ final class HistoryBudgetTests: XCTestCase {
             XCTAssertGreaterThan(whole + exchange, limit, "the exchange the cut left out would not fit: \(whole) + \(exchange) vs \(limit)")
             XCTAssertEqual(fit.turns.last.map { history[$0.source].content }, "newest", "the newest turn is kept")
         }
+    }
+
+    /// The framing is rounded once over the whole request, not per message: 5.4 tokens over 80 messages reserve 432, not 480, and the per-message shares add up to the same.
+    func testFramingIsRoundedOnceOverTheWholeRequest() {
+        XCTAssertEqual(RemoteHistoryCut.framing(5.4, messages: 80), 432)
+        XCTAssertEqual(RemoteHistoryCut.framing(5, messages: 80), 400, "a whole framing gives what it gave before")
+        XCTAssertEqual(RemoteHistoryCut.framing(0.4, messages: 80), 32)
+        for pm in [5.4, 0.4, 5.0, 3.75] {
+            for m in [1, 7, 80] {
+                let shares = (0..<m).reduce(0) { $0 + RemoteHistoryCut.framing(pm, messageFromNewest: $1) }
+                XCTAssertEqual(shares, RemoteHistoryCut.framing(pm, messages: m), "pm \(pm) over \(m)")
+            }
+        }
+    }
+
+    /// With a fractional framing the cut keeps the exchange that fits under the exact count and the old per-message ceiling would have dropped.
+    func testAFractionalFramingKeepsTheExchangeThatFits() {
+        let history = Self.exchanges(60) + [ChatMessage(role: .user, content: "newest")]
+        var input = ChatTemplates.qwen3.fitInput(persona: "persona", protectedSuffix: "", history: history, thinking: .off, imageTokens: { _ in 0 }, tooling: nil)
+        input.systemHead = ""; input.systemTail = ""; input.generationPrefix = ""
+        for i in input.turns.indices { input.turns[i].head = ""; input.turns[i].tail = "" }
+        let pm = 5.4
+        let limit = 1_500
+        let exact = LLMManager.fitWhole(input, limit: limit, perMessage: pm, framed: 1, count: { Self.count($0) })
+        let ceiled = LLMManager.fitWhole(input, limit: limit, perMessage: 6, framed: 1, count: { Self.count($0) })
+        XCTAssertGreaterThanOrEqual(exact.turns.count, ceiled.turns.count, "never keeps less than the per-message ceiling did")
+        let used = exact.tokens + RemoteHistoryCut.framing(pm, messages: exact.turns.count + 1)
+        XCTAssertLessThanOrEqual(used, limit, "inside the limit")
+        let first = try! XCTUnwrap(exact.turns.first).source
+        let exchange = Self.count(history[first - 2].content) + Self.count(history[first - 1].content) + RemoteHistoryCut.framing(pm, messages: exact.turns.count + 3) - RemoteHistoryCut.framing(pm, messages: exact.turns.count + 1)
+        XCTAssertGreaterThan(used + exchange, limit, "the next exchange would not fit")
     }
 
     func testBoundedReadDropsTheFewestOldestWholeExchanges() async {

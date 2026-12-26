@@ -6,15 +6,13 @@
 # budget leaves; the history in use is the room H less less than one exchange, no prompt is over n less the reply reserve, RAM holds exactly the
 # window, a fact planted early is answered while the window holds it, a picture turn is counted (its measured image tokens are in h), a relaunch
 # restores the newest whole exchanges that fit n and the next turn's window is H again. The automatic size (the filled window, its read, and a
-# normal turn against the baseline) is validation/c03-full.sh: that read alone does not fit this part.
+# normal turn within AU03's first-audio limit) is validation/c03-full.sh: that read alone does not fit this part.
 # Time: about 270 s (the last run reached the end of step 1 at 253 s of its own clock: deploy 22 s, setup and load 100 s, steps 1a to 1d 130 s).
 # Evidence -> docs/ai/evidence/C03/ (files named p2-*).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 EV="$ROOT/docs/ai/evidence/C03"; mkdir -p "$EV"
 MODE=check; DROOT="$ROOT"
-PIN="$(cat "$ROOT/scripts/c03-pin")"
-BASE="$EV/baseline.json"
 d() { (cd "$DROOT" && scripts/device.sh "$@"); }
 fail=0
 ck() { python3 -I - "$1" "$2" "$3" <<'PY' || fail=1
@@ -64,10 +62,6 @@ seed() {   # <tag> <exchanges> <plant 0|1>
   c "$1" seed_history "$(seedbody "$2" "$3")" 120
 }
 
-[ -f "$BASE" ] || { echo "FAIL no baseline at $BASE: scripts/c03-baseline.sh $PIN turns makes it"; exit 1; }
-BC=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1])).get('_commit',''))" "$BASE")
-[ "$BC" = "$PIN" ] || { echo "FAIL $BASE was made at '$BC', not at the pinned commit $PIN"; exit 1; }
-git merge-base --is-ancestor "$BC" main || { echo "FAIL the baseline's commit $BC is not an ancestor of main"; exit 1; }
 d deploy > "$EV/p2-deploy-$MODE.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
 mark() { echo "[phone $SECONDS s] $1"; }; mark deploy
 c 00-ready wait_ready '{"timeout":240}' 260

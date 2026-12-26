@@ -4,24 +4,17 @@
 # serial-audio
 # C03 part 2 on-device check (local path), the automatic size (the override-size criteria are validation/c03.sh): the window is filled to the room
 # the timed turns leave, derived from the budget (`window_fill`); the full-window read is measured and reported with the size of what it read, no prompt
-# is over n less the reply reserve, and a normal turn with its prefix reused is not worse than the baseline main's build produced
-# (docs/ai/evidence/C03/baseline.json: first token and first audio, plus the baseline's own spread). The read is about 36,000 tokens at the measured
+# is over n less the reply reserve, and a normal turn with its prefix reused answers within AU03's fixed first-audio limit (validation/au03.sh); its first token
+# and first audio are printed and written to evidence for the report, never compared with a time another run measured (context plan 4.6). The read is about 36,000 tokens at the measured
 # 120 tok/s (five minutes), which is why this is a part of its own.
 # Time: about 570 s: deploy 22 s and setup 100 s (as c03.sh's last run measured them), about 300 s for the read (36,000 tokens at the measured
 # 120 tok/s, scripts/c01-times.json), and 6 timed turns at 25 s each (scripts/c01-model.py's figure for a turn). Over 600 s is a failure: the
 # fix is a faster read or fewer relaunches, never fewer criteria.
-#   The baseline (docs/ai/evidence/C03/baseline.json: normal, bounded-read and lost-sequence turns) is committed evidence made once by
-#   scripts/c03-baseline.sh from the pinned pre-C03 commit 4dfb9eef. This check asserts the file exists, that its `_commit` is that commit and an
-#   ancestor of main, and compares a normal turn with it. The baseline's normal turns run on a near-empty chat; the check's run after the
-#   full-window fill. That is the comparison the plan asks for: "a normal turn with its prefix reused is compared with the recorded baseline"
-#   (context plan, C03 validation, line 1195-1196): with the prefix reused a normal turn reads only its new message, whatever the history holds.
 # Evidence -> docs/ai/evidence/C03/ (files named p2-*).
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 EV="$ROOT/docs/ai/evidence/C03"; mkdir -p "$EV"
 MODE=check; DROOT="$ROOT"
-PIN="$(cat "$ROOT/scripts/c03-pin")"
-BASE="$EV/baseline.json"
 d() { (cd "$DROOT" && scripts/device.sh "$@"); }
 fail=0
 ck() { python3 -I - "$1" "$2" "$3" <<'PY' || fail=1
@@ -71,10 +64,6 @@ seed() {   # <tag> <exchanges> <plant 0|1>
   c "$1" seed_history "$(seedbody "$2" "$3")" 120
 }
 
-[ -f "$BASE" ] || { echo "FAIL no baseline at $BASE: scripts/c03-baseline.sh $PIN turns makes it"; exit 1; }
-BC=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1])).get('_commit',''))" "$BASE")
-[ "$BC" = "$PIN" ] || { echo "FAIL $BASE was made at '$BC', not at the pinned commit $PIN"; exit 1; }
-git merge-base --is-ancestor "$BC" main || { echo "FAIL the baseline's commit $BC is not an ancestor of main"; exit 1; }
 d deploy > "$EV/p2-deploy-$MODE.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
 mark() { echo "[phone $SECONDS s] $1"; }; mark deploy
 c 00-ready wait_ready '{"timeout":240}' 260
@@ -88,7 +77,7 @@ c 00-llm llm_config '{"maxTokens":48,"greedy":true}'
 c 00-recall set_setting '{"key":"memory.autoRecall","value":false}'   # recall is not what this check is about
 
 mark "before the full window"
-# 2. The automatic size: fill the window, read it once, report; then a normal turn against the baseline. (The relaunch closed the Brain tab.)
+# 2. The automatic size: fill the window, read it once, report; then a normal turn within AU03's first-audio limit. (The relaunch closed the Brain tab.)
 c 02-open open_settings '{"tab":"brain"}'
 c 02-reset ui_action '{"id":"brain.nctx.reset"}' 200
 loaded 02-wait auto
@@ -118,16 +107,21 @@ c 02-n0 timeline_turn '{"text":"Say one short sentence about the number 0."}' 15
 c 02-n1 timeline_turn '{"text":"Say one short sentence about the number 1."}' 150
 c 02-n2 timeline_turn '{"text":"Say one short sentence about the number 2."}' 150
 for i in 0 1 2; do c "02-a$i" tts_capture "{\"llm\":\"Say one short sentence about the number $i.\",\"serial\":true}" 200; done
-python3 -I - "$EV" "$BASE" <<'PY' || fail=1
+# AU03's fixed limit on a spoken turn's first audio, read from where AU03's check defines it.
+AUMAX=$(sed -n 's/.*firstAudioMs"\] <= \([0-9][0-9]*\).*/\1/p' validation/au03.sh | head -1)
+[ -n "$AUMAX" ] || { echo "FAIL cannot read AU03's first-audio limit from validation/au03.sh"; exit 1; }
+python3 -I - "$EV" "$AUMAX" <<'PY' || fail=1
 import json,sys
-ev,base=sys.argv[1:3]; b=json.load(open(base))
+ev,aumax=sys.argv[1],float(sys.argv[2])
 def r(n): d=json.load(open(f"{ev}/p2-{n}.json")); return d.get("result",d)
-ft=sorted(r(f"02-n{i}")["firstTokenMs"] for i in range(3))[1]
-fa=sorted(r(f"02-a{i}")["firstAudioMs"] for i in range(3))[1]
-okt=ft<=b["median"]+b["spread"]; oka=fa<=b["audioMedian"]+b["audioSpread"]
-print(("PASS " if okt else "FAIL ")+f"a normal turn's first token {ft:.0f} ms against the baseline {b['median']:.0f} ms (its own spread {b['spread']:.0f} ms)")
-print(("PASS " if oka else "FAIL ")+f"a normal turn's first audio {fa:.0f} ms against the baseline {b['audioMedian']:.0f} ms (its own spread {b['audioSpread']:.0f} ms)")
-sys.exit(0 if okt and oka else 1)
+fts=[r(f"02-n{i}")["firstTokenMs"] for i in range(3)]
+fas=[r(f"02-a{i}")["firstAudioMs"] for i in range(3)]
+ft,fa=sorted(fts)[1],sorted(fas)[1]
+json.dump({"firstTokenMs":fts,"firstAudioMs":fas,"median":{"firstTokenMs":ft,"firstAudioMs":fa},"firstAudioLimitMs":aumax,"note":"reported; only the first-audio limit is a pass line"},open(f"{ev}/p2-02-times.json","w"),indent=1)
+print(f"reported: a normal turn's first token {ft:.0f} ms (turns {[round(x) for x in fts]}), first audio {fa:.0f} ms (turns {[round(x) for x in fas]})")
+ok=fa<=aumax
+print(("PASS " if ok else "FAIL ")+f"a normal turn in the full window starts its first audio within AU03's fixed {aumax:.0f} ms ({fa:.0f} ms)")
+sys.exit(0 if ok else 1)
 PY
 mark "end"
 echo "C03 $([ $fail = 0 ] && echo PASS || echo FAIL)"; exit $fail

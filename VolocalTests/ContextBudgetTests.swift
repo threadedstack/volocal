@@ -287,7 +287,7 @@ final class ContextBudgetTests: XCTestCase {
         XCTAssertTrue(body.contains(#""stream_options":{"include_usage":true}"#), "the request asks the server for its token counts")
         // The calibration of the remote cut reads that usage: its prompt tokens less what the request's parts counted to, per message.
         let usage = try XCTUnwrap(remote.lastStats.usage?.promptTokens)
-        XCTAssertEqual(RemoteHistoryCut.perMessageTokens(usagePrompt: usage, counted: (tokens: 47, messages: 10)), 3)
+        XCTAssertEqual(try XCTUnwrap(RemoteHistoryCut.perMessageTokens(usagePrompt: usage, counted: (tokens: 47, messages: 10))), Double(max(0, usage - 47)) / 10, accuracy: 1e-9, "a fraction: never rounded per message")
         XCTAssertEqual(RemoteHistoryCut.perMessageTokens(usagePrompt: 40, counted: (tokens: 47, messages: 10)), 0, "never negative")
         XCTAssertNil(RemoteHistoryCut.perMessageTokens(usagePrompt: nil, counted: (tokens: 47, messages: 10)), "no usage: the loaded template's markers are used instead")
         XCTAssertNil(RemoteHistoryCut.perMessageTokens(usagePrompt: 77, counted: nil))

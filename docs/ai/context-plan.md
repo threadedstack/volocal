@@ -545,7 +545,7 @@ new code and on main's build before this work, measured in C01 in the same sessi
 the new code is not worse than that baseline. **Times are the exception (the user, 2026-12-25):** a time measured by one run is never the pass line of another, because times do not repeat; the checks hold response time to fixed limits (a spoken turn's first audio within AU03's 4,000 ms) and the harness timeouts, and the measured times are recorded for the report only. The sizes measured are every size the checks can produce (item 2 of
 section 1): the automatic size of each model the checks load and one user-override size.
 
-| Case | Measured and compared with the baseline (pass criterion of the check) |
+| Case | Measured and reported (the pass line of a time is the fixed limit: a spoken turn's first audio within AU03's 4,000 ms; never another run's time) |
 |---|---|
 | Normal turn, at the loaded size and with the window full | first token and first audio, p50 and p95 |
 | Turn that interrupts a background job | the extra time over a normal turn, next to the measured stop latency of 4.5 |
@@ -555,9 +555,9 @@ section 1): the automatic size of each model the checks load and one user-overri
 | Turn that carries a recall block | the extra time over a normal turn, next to the block's measured size over the reading speed |
 
 C01 measures the baseline and the per-model numbers; the checks of C02 to C04 apply the rows to the new code (C03 uses its
-own before/after on main's build, see C03). A row that main can produce (a normal turn with its prefix reused) is compared with the baseline; a row main cannot
+own before/after on main's build, see C03). A row that main can produce (a normal turn with its prefix reused) is measured and reported next to the baseline's figures, and its pass line is the fixed limit of AU03, not the baseline's time; a row main cannot
 produce (a bounded read at a full window, a build, a recall block) is a measurement of the new code, reported with the
-size of what it read. A row worse than its baseline is a defect fixed in the app. C04
+size of what it read. A row over its fixed limit is a defect fixed in the app. C04
 proves recall and the mood tag at the loaded size.
 
 ### 4.7 Settings (Brain tab, stored per model)
@@ -1016,7 +1016,7 @@ derived again after any change. The user's override always wins.
   set, without the depths, runs on the short window.
 - **The decision rule.** A window size passes when (a) every quality score is at least the short-window score minus the
   spread (the evidence records the spread of the 3 short-window runs); (b) generation speed at that window is enough for speech to stay real-time, the AU03 criterion already on main (no
-  TTS underrun); (c) the first-word delay of a normal turn is not above the baseline's p95 of 4.6. The per-model default window
+  TTS underrun); (c) the first audio of a normal turn is within AU03's fixed 4,000 ms (measured first-word delays are reported, never the pass line, 4.6). The per-model default window
   is the automatic size when it passes, otherwise the largest of the successive halves of it (rounded down to
   `ContextSizing.granularity`) that passes; halving stops at the minimum context on main (256, `ContextInitParams.normalized`).
   If no size passes, the default is the size with the best quality scores and the evidence records that the model fails the
@@ -1205,20 +1205,18 @@ built in C02 and C04. Main never carries a full-window build without the backgro
   counted and protected; fitter cut order and the measured tool allowance; the bounded read drops the fewest oldest whole
   exchanges; the step-form prompt after a lost sequence; the remote request is cut to its window per request; no
   hard-coded limit remains (a test reads the sources for the removed names and numbers).
-- **On-device validation:** C03 does not wait for C01: its first step, before any code changes, is to run the same turns
-  on main's build and record its own baseline (`docs/ai/evidence/C03/baseline.json`: first token and first audio of a
-  normal turn, of a bounded-read turn and of a lost-sequence turn at the loaded size), and the new code is checked
-  against that. Each script is under 10 minutes:
+- **On-device validation:** first token and first audio of a normal turn, of a bounded-read turn and of a lost-sequence
+  turn at the loaded size are measured and reported (a time is never the pass line, 4.6). Each script is under 10 minutes:
   - `validation/c03-budget.sh` (serial-audio, local; part 1; estimated 3 minutes): `budget_state` equals the arithmetic at
     the automatic size and at one override size; `meta.tokens` is recorded; a normal turn's first token and first audio
-    are not worse than the baseline.
+    are measured and reported; the pass line is AU03's fixed first-audio limit.
   - `validation/c03.sh` (serial-audio, local; part 2; estimated 6 minutes): the window criteria (history equals `H`, a
     fact planted early is recalled, the vision turn, the full-window bounded read, the lost sequence's step-form prompt,
     the restore) are proved at a small user-override size, which exists on main and fills in seconds, so a check loads a
     small context and fills it quickly; only the footprint and one normal turn at the automatic size need the full
     window, read once (about 1.5 minutes at 400 tok/s). Automatic recall off; the full-window bounded read is measured on
     the new code and reported with the size of what it read, since main cannot produce that row; a normal turn with its
-    prefix reused is compared with the recorded baseline.
+    prefix reused is measured and reported, and passes within AU03's fixed first-audio limit.
   - `validation/c03-remote.sh` (serial-audio, remote against the Mac server with its reported window; part 2; estimated
     4 minutes): the conversation is cut to that window per request; with the server's report removed the local `n` is
     used; the request bytes before the cut are identical from turn to turn.
@@ -1304,7 +1302,7 @@ rebuilt: the request is cut to the window per request by the fitter, and the ste
   - a prompt built in the background and swapped is reused in full by the next turn;
   - a barge-in that changes the last reply during a build: the swapped prompt equals the canonical render;
   - memory warning mid-job and mid-conversation; background and return: next turn answers and stays in the window;
-  - TTS underruns no higher than AU03; first token and first audio pass against the C01 baseline (4.6).
+  - TTS underruns no higher than AU03; first token and first audio are reported and a spoken turn's first audio is within AU03's fixed limit (4.6).
 - **Acceptance:** all of the above.
 
 ### C04 Auto-compaction
@@ -1338,7 +1336,7 @@ the local path, with the step due when `free < e` (4.4); the note request goes t
     - prompt tokens never above `n`; notes completed, `c` measured per model, job time and rejections recorded;
     - turns injected right after each reply (short breaks): notes still complete across breaks;
     - turns injected back to back: the conversation stays inside the window and the targets;
-    - first token and first audio per turn against the C01 baseline (pass criterion), including turns that interrupt a job;
+    - first token and first audio per turn reported, first audio within AU03's fixed limit (pass criterion), including turns that interrupt a job;
     - Auto-compact on/off in Settings changes behaviour as described;
     - after a relaunch the notes and facts are in the first prompt and the planted items are still recalled;
     - raw turn and note counts are unchanged by the steps (raw turns are never deleted).
