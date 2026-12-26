@@ -1,74 +1,79 @@
 {
   "cmd" : "recall_probe",
-  "endMs" : 594973558.516541,
-  "id" : "c179828779317968",
+  "endMs" : 597130688.39962494,
+  "id" : "c179828994824656",
   "launch" : "20261226-042359-b19d",
   "ok" : true,
   "result" : {
-    "block" : "",
-    "ceiling" : 29,
+    "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-26, the user said: How many minutes did I spend with Xyumykan? Look it up in your memory.\n2026-12-26, you replied: I found that you spent 627 minutes with Xyumykan at the lake!\n2026-12-20, the user said: Today I spent 627 minutes swimming at the lake with Xyumykan.\n2026-12-20, you replied: That sounds like a good use of 627 minutes with Xyumykan.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+    "ceiling" : 648,
     "cut" : 3.1549872653504707,
     "embedder" : "bge-small-en-v1.5-q8_0",
-    "freeCells" : 29,
-    "gap" : 0.48464431494363958,
+    "freeCells" : 648,
+    "gap" : 1.5393195023276216,
     "gapRows" : [
 
     ],
-    "passed" : 1,
+    "passed" : 2,
     "query" : "How many minutes did I spend with Xyumykan?",
-    "readSpeed" : 222.02549209804317,
+    "readSpeed" : 230.64129441567263,
     "rows" : [
-
+      3201,
+      3202,
+      3240,
+      3242
     ],
-    "rowsSearched" : 129,
+    "rowsSearched" : 134,
     "rulesBlock" : "",
     "rulesTokens" : 0,
     "rulesUsed" : 0,
-    "searchMs" : 45.86287506390363,
-    "spread" : 0.13779895294882688,
+    "searchMs" : 42.0726666925475,
+    "spread" : 0.15608811583819523,
     "termRows" : [
-      2616,
-      2617
+      3201,
+      3202,
+      3240,
+      3242
     ],
-    "tokens" : 0,
+    "tokens" : 173,
     "top" : [
       {
-        "corrected" : 0.36611264006746858,
+        "corrected" : 0.62474136261704005,
+        "cosine" : 0.91978263854980469,
+        "hub" : 0.62750725997121715,
+        "seq" : 3240
+      },
+      {
+        "corrected" : 0.38447188182573322,
+        "cosine" : 0.78769952058792114,
+        "hub" : 0.603610504838757,
+        "seq" : 3242
+      },
+      {
+        "corrected" : 0.37153511852838683,
         "cosine" : 0.79105103015899658,
-        "hub" : 0.62884748619021347,
-        "seq" : 2633
+        "hub" : 0.62325028727825427,
+        "seq" : 3218
       },
       {
-        "corrected" : 0.29932916091563355,
+        "corrected" : 0.30164674904702049,
         "cosine" : 0.74178016185760498,
-        "hub" : 0.59708922873926529,
-        "seq" : 2616
+        "hub" : 0.59459692015683741,
+        "seq" : 3201
       },
       {
-        "corrected" : 0.29779178331791212,
+        "corrected" : 0.29978683674834472,
         "cosine" : 0.78496706485748291,
-        "hub" : 0.68500041233674258,
-        "seq" : 2617
-      },
-      {
-        "corrected" : 0.25578604417867556,
-        "cosine" : 0.742850661277771,
-        "hub" : 0.64277334431655531,
-        "seq" : 2646
-      },
-      {
-        "corrected" : 0.21287611622811498,
-        "cosine" : 0.71609818935394287,
-        "hub" : 0.63217832841945965,
-        "seq" : 2643
+        "hub" : 0.68283063845526903,
+        "seq" : 3202
       }
     ],
     "topicMatched" : [
 
     ],
-    "totalMs" : 52.382374997250736,
-    "used" : 0,
+    "totalMs" : 1511.4102499792352,
+    "used" : 4,
     "waitSeconds" : 60
   },
-  "startMs" : 594973505.44525003
+  "startMs" : 597129176.05949998
 }

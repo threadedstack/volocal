@@ -1,65 +1,70 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 594982572.33512497,
-  "id" : "c17982877948341",
+  "endMs" : 597142769.81075001,
+  "id" : "c179828995210002",
   "launch" : "20261226-042359-b19d",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 1094.1518333274871,
-    "history" : 6,
+    "firstTokenMs" : 1579.6338750515133,
+    "history" : 2,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 658,
-      "total" : 844
+      "reused" : 662,
+      "total" : 860
     },
     "recall" : {
-      "block" : "",
-      "ceiling" : 29,
+      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-26, the user said: How many minutes did I spend with Xyumykan? Look it up in your memory.\n2026-12-26, you replied: I found that you spent 627 minutes with Xyumykan at the lake!\n2026-12-20, the user said: Today I spent 627 minutes swimming at the lake with Xyumykan.\n2026-12-20, you replied: That sounds like a good use of 627 minutes with Xyumykan.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+      "ceiling" : 648,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
-      "freeCells" : 29,
-      "gap" : 0.48464431494363958,
+      "freeCells" : 648,
+      "gap" : 1.5393195023276216,
       "gapRows" : [
 
       ],
-      "passed" : 1,
+      "passed" : 2,
       "query" : "How many minutes did I spend with Xyumykan?",
-      "readSpeed" : 222.02549209804317,
+      "readSpeed" : 230.64129441567263,
       "rows" : [
-
+        3201,
+        3202,
+        3240,
+        3242
       ],
-      "rowsSearched" : 129,
+      "rowsSearched" : 134,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 40.325083304196596,
-      "seq" : 2654,
-      "spread" : 0.13779895294882688,
+      "searchMs" : 40.917749982327223,
+      "seq" : 3246,
+      "spread" : 0.15608811583819523,
       "termRows" : [
-        2616,
-        2617
+        3201,
+        3202,
+        3240,
+        3242
       ],
-      "tokens" : 0,
+      "tokens" : 173,
       "top" : [
 
       ],
       "topicMatched" : [
 
       ],
-      "totalMs" : 47.696999972686172,
-      "used" : 0,
+      "totalMs" : 49.519708380103111,
+      "used" : 4,
       "waitSeconds" : 60
     },
-    "reply" : "I found your memory! You spent 627 minutes swimming with Xyumykan.",
+    "reply" : "I found you spent 627 minutes with Xyumykan at the lake on December 20, 2026!",
     "toolCalls" : [
 
     ],
     "toolResults" : [
 
     ],
-    "totalMs" : 7678.0419165734202
+    "totalMs" : 10132.490499992855
   },
-  "startMs" : 594974893.90866601
+  "startMs" : 597132636.87199998
 }
