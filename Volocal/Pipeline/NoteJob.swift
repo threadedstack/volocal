@@ -264,7 +264,7 @@ enum NoteWriting {
     /// can take, counted with the writing model's tokenizer. THE rule selection of every job that writes a memory entry.
     static func build(for w: NoteWriter, source: String, sourceTokens: Int, unit: String, rules: [String], count: (String) -> Int) async -> (NoteRequest, Int) {
         let used = CompactionJob.fittingRules(rules, source: unit, capacity: await w.promptCapacity(), count: count)
-        return (CompactionJob.request(source: source, sourceTokens: sourceTokens, rules: Array(rules.prefix(used))), used)
+        return (CompactionJob.request(source: source, sourceTokens: sourceTokens, rules: Array(rules.prefix(used)), framingTokens: count(CompactionJob.framing)), used)
     }
 
     /// Tries the writers in order with the request each is given; `sent` sees every request before it is written.

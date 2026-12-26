@@ -76,7 +76,7 @@ final class NoteJobTests: XCTestCase {
         XCTAssertEqual(r.system, CompactionJob.systemPrompt)
         XCTAssertTrue(r.user.hasPrefix("Conversation:\nUser: question word0x0"))
         let src = r.user.replacingOccurrences(of: "Conversation:\n", with: "")
-        XCTAssertEqual(r.maxTokens, tokens(src), "the output is bounded by the source's own size")
+        XCTAssertEqual(r.maxTokens, tokens(src) + tokens(CompactionJob.framing), "the generation limit is the source's size plus the form the output is written in")
     }
 
     func testTheNewestExchangeWaitsForItsReplyToBeFinal() async throws {

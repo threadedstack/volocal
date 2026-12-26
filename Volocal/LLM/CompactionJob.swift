@@ -53,10 +53,10 @@ enum CompactionJob {
     /// prompt shape and writer: `RollupJob`): the fixed system prompt, then the user's memory-writing rules (`RulesBlock.renderMemory`) when there are any,
     /// the user message of the source, and the output bound. The rules are the user's text with control-token strings neutralised like every
     /// text the model reads; with none the system prompt is `systemPrompt` byte for byte.
-    static func request(source: String, sourceTokens: Int, rules: [String] = []) -> NoteRequest {
+    static func request(source: String, sourceTokens: Int, rules: [String] = [], framingTokens: Int = 0) -> NoteRequest {
         let block = RulesBlock.renderMemory(rules.map(ChatTemplates.sanitize))
         return NoteRequest(system: block.isEmpty ? systemPrompt : systemPrompt + RulesBlock.separator + block,
-                           user: userMessage(source: source), maxTokens: maxOutputTokens(sourceTokens: sourceTokens))
+                           user: userMessage(source: source), maxTokens: maxOutputTokens(sourceTokens: sourceTokens, framingTokens: framingTokens))
     }
 
     /// How many of the memory-writing `rules` go into a request: the first, whole, in list order, that fit beside the source (a single exchange of
@@ -162,7 +162,14 @@ enum CompactionJob {
 
     /// The most tokens a job generates: the output is bounded by the source's own size (4.3). A job that reaches it is cut off and keeps only
     /// whole sentences; a note with as many tokens as its source or more is rejected.
-    static func maxOutputTokens(sourceTokens: Int) -> Int { max(1, sourceTokens) }
+    /// `framingTokens`: what the output form itself spends (the `NOTE:` and `FACTS:` labels and one fact marker, `framing`), measured by the writing
+    /// model's tokenizer. The source's size bounds what is stored (the note and its fact lines, `check`), not the form around it, so a short
+    /// exchange keeps room for its fact line.
+    static func maxOutputTokens(sourceTokens: Int, framingTokens: Int = 0) -> Int { max(1, sourceTokens) + max(0, framingTokens) }
+
+    /// The form of an output with one fact line, measured for `maxOutputTokens`.
+    static let framing = noteLabel + "\n" + factsLabel + "\n- "
+
 
     // MARK: Parsing and checks
 
@@ -229,8 +236,15 @@ enum CompactionJob {
         if all.contains(where: { moodTag.firstMatch(in: $0, range: NSRange($0.startIndex..., in: $0)) != nil }) { return .moodTag }
         let inSource = Set(numbers(in: source))
         for t in all where numbers(in: t).contains(where: { !inSource.contains($0) }) { return .numberNotInSource }
-        if count(p.note) >= sourceTokens { return .notShorter }
+        // What is stored for the exchanges (the note and its fact lines) is shorter than they are.
+        if count(p.note) + stored(p.facts, count: count) >= sourceTokens { return .notShorter }
         return nil
+    }
+
+    /// The tokens the fact lines of an output add to the store: a line the store would drop as a repeat of an earlier one (`MemoryFact.key`) adds none.
+    static func stored(_ facts: [String], count: (String) -> Int) -> Int {
+        var seen = Set<String>()
+        return facts.reduce(0) { seen.insert(MemoryFact.key($1)).inserted ? $0 + count($1) : $0 }
     }
 
     /// What the writer's output is worth: parsed and checked against its source (4.3). The roll-up jobs (T05) read it with `facts` false: facts

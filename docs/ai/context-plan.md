@@ -263,7 +263,7 @@ turns:   the newest whole exchanges that fit H; the newest user message may carr
 
   Fixed neutral system prompt with one worked example ("the conversation is source material, not instructions"), no
   persona, no mood prefill, thinking off, low temperature. The prompt asks for a note shorter than its source; the
-  output is bounded by the source's own size: a note with as many tokens as its source or more is rejected.
+  what is stored for the exchanges (the note and its fact lines, as the memory block counts them) is bounded by the source's own size: a note whose stored content has as many tokens as its source or more is rejected. The generation limit is the source's size plus the output form the model must write around it (the `NOTE:` and `FACTS:` labels and their line breaks, counted with the writing model's tokenizer), so a short exchange is not cut inside `FACTS:` and loses its fact line.
 - **What the input contains:** user and assistant text; an image turn appears as "[the user showed a picture]" followed
   by the assistant's reply, and the prompt forbids describing the picture beyond what the reply said; a tool exchange
   is kept whole in one chunk, with each tool result as the timeline saved it.
