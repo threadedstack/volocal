@@ -220,9 +220,14 @@ final class IdleWork {
 
     // MARK: Running
 
+    /// What the running job was at when each stop was requested (set by the pipeline; the checks read it): the job and its progress.
+    var stopSnapshot: () -> [String: Any] = { [:] }
+    private(set) var stopStates: [String: [String: Any]] = [:]
+
     private func requestStop(_ reason: String) {
         guard let stop, !stop.requested else { return }
         stops[reason, default: 0] += 1
+        if let job = runningJob { stopStates[reason] = stopSnapshot().merging(["job": job]) { _, new in new } }
         lastStopReason = reason
         logger.info("[idle] stop job=\(self.runningJob ?? "-") reason=\(reason)")
         stop.request()
@@ -291,7 +296,7 @@ final class IdleWork {
     var json: [String: Any] {
         let s = signals()
         return ["running": runningJob ?? NSNull(), "pending": pending, "break": s.isBreak, "paused": s.isPaused,
-                "blocker": s.blocker ?? NSNull(), "runs": runs, "stops": stops, "lastStop": lastStopReason ?? NSNull(),
+                "blocker": s.blocker ?? NSNull(), "runs": runs, "stops": stops, "stopStates": stopStates, "lastStop": lastStopReason ?? NSNull(),
                 "maxConcurrent": maxConcurrent, "jobs": jobs.map(\.name),
                 "breakSeconds": breaks.mean ?? NSNull(), "breakSamples": breaks.count]
     }

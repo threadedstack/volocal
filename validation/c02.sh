@@ -167,7 +167,10 @@ ck "$EV/$KEY-st6.json" 'r["lastPrefix"]["reused"]>=int("'"$ENT"'")-1 and int("'"
 if [ $INPLACE = 0 ]; then
   push() { xcrun devicectl device copy to --device "$DEV" --domain-type appDataContainer --domain-identifier com.threadedstack.volocal --source "$1" --destination "Documents/$2" --quiet >/dev/null 2>&1; }
   push "$(scripts/make-utterance.sh "Stop wait tell me about the moon" --gap-ms 300 --rate 150 --out build/utterances/c02-stop.aiff)" c02-stop.aiff || { echo "FAIL copy the barge recording"; exit 1; }
-  c w6 bg_wait '{"for":"prewarm","timeout":120}' 140
+  # The build the barge-in interrupts is made long by construction: the window is filled to the room the budget leaves (`window_fill`: its terms measured, no
+  # turn to learn it), so the build reads nearly all of it. The story turn below reads the window; the build then outlasts the recording, which is asserted
+  # from the app's state (cells left when the stop was requested, and the build's read time at the measured rate against the recording's length).
+  c wfill window_fill '{"turns":1}' 120
   c st7 bg_state; SWAPS7="$(j st7 'r["swaps"]')"
   c listen listen_wait '{}' 40
   ck "$EV/$KEY-listen.json" 'r["listening"]' "the speech recogniser is up before the recording is injected"
@@ -183,6 +186,18 @@ if [ $INPLACE = 0 ]; then
   ENT8="$(j st8 'r["lastSwap"]["entries"]')"
   c st8b bg_state
   ck "$EV/$KEY-st8b.json" 'r["idle"]["stops"].get("barge-in",0)>=1' "the job was stopped by the confirmed barge-in"
+  python3 -I - "$EV/$KEY-sb2.json" "$EV/$KEY-st8b.json" <<'PY' || fail=1
+import json,sys
+ld=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
+sb,st=ld(sys.argv[1]),ld(sys.argv[2])
+s=st["idle"]["stopStates"].get("barge-in",{})
+rate=sb["background"]["readTokensPerSecond"]; rec=sb["recordingMs"]
+left=s.get("total",0)-s.get("done",0)
+print(("PASS " if s.get("job")=="build-read" and left>0 else "FAIL ")+"when the barge-in was confirmed the job was still running with cells left to read (%s of %s read)"%(s.get("done"),s.get("total")))
+need=s.get("total",0)/rate*1000 if rate else 0
+print(("PASS " if need>rec else "FAIL ")+"by construction the build outlasts the recording: %d cells at the measured %.0f cells/s take %.0f ms, the recording %.0f ms"%(s.get("total",0),rate or 0,need,rec))
+sys.exit(0 if s.get("job")=="build-read" and left>0 and need>rec else 1)
+PY
   $D cmd wait_turn '{"timeout":120}' 140 >/dev/null 2>&1
   turn t7 "Tell me a small thing about the number six, in one short sentence."
   c st9 bg_state; c lp last_prompt

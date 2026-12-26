@@ -267,6 +267,10 @@ final class VoicePipeline: ObservableObject {
     /// conversation, so they are registered once the pipeline exists and read it through the provider.
     private func setupEngineJobs() {
         let local = llmManager.local
+        idle.stopSnapshot = { [weak local] in
+            guard let p = local?.background.progress else { return [:] }
+            return ["done": p.done, "total": p.total]
+        }
         local.background.messages = { [weak self] in self?.conversationHistory.chatMessages ?? [] }
         local.background.exchangesFinal = { [weak self] in self?.exchangesFinal ?? false }
         local.background.revision = { [weak self] in self?.historyRevision ?? 0 }

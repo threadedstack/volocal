@@ -74,14 +74,17 @@ enum HarnessCommandsBackground {
                 let state: [String: Any] = ["running": pipeline.idle.runningJob ?? NSNull(), "buildEntries": await ctx.jobResident(.build), "buildCells": await ctx.jobCells(.build),
                                             "waitedMs": Date().timeIntervalSince(t0) * 1000]
                 guard seen else { return ["injected": false, "during": state, "background": local.background.json] as [String: Any] }
+                var inj: [String: Any]?
                 if let text = during["turn"] as? String {
                     pipeline.debugInjectUtterance(text)
                     let t1 = Date()
                     while pipeline.currentResponse.isEmpty, Date().timeIntervalSince(t1) < 60 { try await Task.sleep(for: .milliseconds(5)) }
                 } else if let rel = during["audio"] as? String {
-                    _ = try await HarnessCommands.injectAudio(pipeline: pipeline, rel: rel)
+                    inj = try await HarnessCommands.injectAudio(pipeline: pipeline, rel: rel)
                 }
-                return ["injected": true, "during": state, "background": local.background.json] as [String: Any]
+                var out: [String: Any] = ["injected": true, "during": state, "background": local.background.json]
+                if let inj, let a = inj["startedAt"] as? Double, let b = inj["speechEndAt"] as? Double { out["recordingMs"] = (b - a) * 1000 }
+                return out
             }
             if let wait = args["wait"] as? Double ?? (args["wait"] as? Int).map(Double.init), wait > 0 {
                 let t0 = Date()
