@@ -40,21 +40,23 @@ $D ensure >/dev/null 2>&1
 read -r WANT WANTFP _ < "$ROOT/build/c01-installed.identity" 2>/dev/null || WANT=""
 [ -n "$WANT" ] && [ "$(phone_identity)" = "$WANT" ] && [ "$(scripts/review.sh fingerprint)" = "$WANTFP" ] || { echo "FAIL the phone does not run this lane's current build: run c01@0-install first"; exit 1; }
 $D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
-c settings0 get_settings
+c settings0 get_settings; c cfg0 llm_config '{}'
 ckr_() { ckr "$@"; }
 jx() { jr "$@"; }
-PARSED="$(python3 -I - "$EV/remote-lookup-settings0.json" <<'PY'
+PARSED="$(python3 -I - "$EV/remote-lookup-settings0.json" "$EV/remote-lookup-cfg0.json" <<'PY'
 import json,sys
 st=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
 f=st["activeModelID"]
 print("MODE0=%s CAM0=%s RECALL0=%s MODEL0=%s AUTO0=%s" % (st["llm"]["mode"], st["camera"]["mode"], "true" if st["memory"]["autoRecall"] else "false", f,
       "false" if st.get("autoCompactOffByModelID",{}).get(f) else "true"))
 print("REMOTE0='%s'" % json.dumps(st["llm"]["remote"]))
+print("GREEDY0=%s" % ("true" if (lambda d:d.get("result",d))(json.load(open(sys.argv[2])))["temperature"]==0 else "false"))
 PY
 )" || { echo "FAIL cannot read the settings to put back"; exit 1; }
 SAVED=0; eval "$PARSED"
 restore() {
   local rc=$?
+  [ "$GREEDY0" = true ] || $D cmd llm_config '{"greedy":false}' >/dev/null 2>&1   # sampling back as the first llm_config read it
   $SRV stop >/dev/null 2>&1
   $D cmd timeline_erase >/dev/null 2>&1; $D cmd reset_chat >/dev/null 2>&1
   if [ "$SAVED" = 1 ]; then
@@ -67,6 +69,7 @@ restore() {
 }
 trap restore EXIT
 SAVED=1
+$D cmd llm_config '{"greedy":true}' >/dev/null   # replies are read for a fact, as t03 and c04-lookup-remote do
 # The measured block, from the local prompt at its automatic size (it shows everything): the terms of the budget and each entry's size.
 $D cmd set_llm_mode '{"mode":"localOnly"}' >/dev/null
 $D cmd set_setting '{"key":"camera.mode","value":"off"}' >/dev/null
@@ -186,7 +189,7 @@ measure_rooms() {   # the room one question needs for the period and the day exc
   c bsfx budget_state '{"rows":4}'
   us="$(jr bsfx 'max([x for x in r["rows"] if x["role"]=="user" and x["tokens"] is not None], key=lambda x: x["seq"])["tokens"]' 2>/dev/null)"
   for kind in period day; do
-    if [ "$kind" = period ]; then uq="$(jr up1 'r["budget"]["u"]' 2>/dev/null)"; else uq="$(jr ud1 'r["budget"]["u"]' 2>/dev/null)"; fi
+    if [ "$kind" = period ]; then uq="$(jr up1 'r["u"]' 2>/dev/null)"; else uq="$(jr ud1 'r["u"]' 2>/dev/null)"; fi
     eval "tok=\${ROOM_$kind:-}"
     [ -n "$tok" ] || continue
     if [ "${uq:-0}" -gt 0 ] 2>/dev/null && [ "${us:-0}" -gt 0 ] 2>/dev/null; then
