@@ -171,6 +171,8 @@ if [ $INPLACE = 0 ]; then
   # turn to learn it), so the build reads nearly all of it. The story turn below reads the window; the build then outlasts the recording, which is asserted
   # from the app's state (cells left when the stop was requested, and the build's read time at the measured rate against the recording's length).
   c wfill window_fill '{"turns":1}' 120
+  # The story is long enough to be spoken while the build is read: the reply setting the user had (its length is the room `window_fill` left for it).
+  c llmstory llm_config "{\"maxTokens\":$TOK0}"
   c st7 bg_state; SWAPS7="$(j st7 'r["swaps"]')"
   c listen listen_wait '{}' 40
   ck "$EV/$KEY-listen.json" 'r["listening"]' "the speech recogniser is up before the recording is injected"
@@ -179,6 +181,10 @@ if [ $INPLACE = 0 ]; then
   # The recording is injected from the app while the build is observed being read: the barge-in arrives with the build in progress.
   c sb2 side_build '{"leaving":2,"timeout":60,"during":{"audio":"c02-stop.aiff"}}' 140
   ck "$EV/$KEY-sb2.json" 'r["injected"] and r["during"]["running"]=="build-read" and r["during"]["buildCells"]>0' "the barge-in recording was injected while the build was being read ($(j sb2 'r["during"]["buildCells"]') cells in the build lane)"
+  c st8a bg_state
+  ck "$EV/$KEY-st8a.json" 'r["idle"]["stops"].get("barge-in",0)>=1' "the job was stopped by the confirmed barge-in"
+  [ $fail = 0 ] || exit 1   # a barge-in that was not confirmed leaves nothing below to wait for
+  c llmback llm_config '{"maxTokens":64}'
   c w9 bg_wait "{\"for\":\"swap\",\"after\":$SWAPS7,\"timeout\":240}" 260
   c st8 bg_state
   ck "$EV/$KEY-w9.json" 'r["reached"]' "the build was swapped after the real barge-in"

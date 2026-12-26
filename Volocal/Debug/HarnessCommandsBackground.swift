@@ -68,10 +68,12 @@ enum HarnessCommandsBackground {
                 let t0 = Date()
                 var seen = false
                 while Date().timeIntervalSince(t0) < limit {
-                    if pipeline.idle.runningJob == BuildReadJob.jobName, await ctx.jobResident(.build) > 0 { seen = true; break }
+                    // For a recording the reply must still be playing too: a barge-in needs a reply to cut.
+                    let playing = during["audio"] == nil || pipeline.state == .speaking
+                    if pipeline.idle.runningJob == BuildReadJob.jobName, await ctx.jobResident(.build) > 0, playing { seen = true; break }
                     try await Task.sleep(for: .milliseconds(2))
                 }
-                let state: [String: Any] = ["running": pipeline.idle.runningJob ?? NSNull(), "buildEntries": await ctx.jobResident(.build), "buildCells": await ctx.jobCells(.build),
+                let state: [String: Any] = ["pipeline": "\(pipeline.state)", "running": pipeline.idle.runningJob ?? NSNull(), "buildEntries": await ctx.jobResident(.build), "buildCells": await ctx.jobCells(.build),
                                             "waitedMs": Date().timeIntervalSince(t0) * 1000]
                 guard seen else { return ["injected": false, "during": state, "background": local.background.json] as [String: Any] }
                 var inj: [String: Any]?
@@ -154,35 +156,43 @@ enum HarnessCommandsBackground {
             return ["messages": pipeline.conversationHistory.count, "exchanges": pipeline.conversationHistory.filter { $0.role == .user }.count] as [String: Any]
         }
 
-        // Appends exchanges (no reset: the break measurement stays) until the step is `margin` exchanges short of being due, by the arithmetic of 4.4
-        // over what is measured now (an exchange adds the window's mean size). Needs `v` and `b` (a turn or two have run) for the rebuild paths.
+        // Appends exchanges (no reset: the break measurement stays) up to `margin` exchanges short of the step falling due, by the app's own arithmetic of 4.4
+        // over what it measures now. The crossing point moves as the window grows (B is the resident prompt, k follows the measured break), so it is asked of the
+        // app after every batch: each round reads the budget's numbers again (`stepNumbers`, the window as the app counts it), finds how many more exchanges
+        // of the size being appended fall due, and appends half of the distance, until no more than `margin` are left.
         h.register("bg_fill") { args in
             guard let ctx = local.context else { throw HarnessError("no model loaded") }
-            guard let n = await local.stepNumbers() else { throw HarnessError("no window to fill: run a turn first") }
             let margin = (args["margin"] as? Int) ?? 3
             let per = max(1, (args["messageTokens"] as? Int) ?? 90)
-            guard n.measurements != nil || n.path == .inPlace || n.path == .remote, !n.exchanges.isEmpty else { throw HarnessError("v and b are not measured yet: run a turn first") }
             // What one appended exchange adds to the window's history: its two messages' tokens as the budget counts them (`ContextBudget.messageTokens`:
             // the text, not the template's framing, which the budget carries in its own term `T`).
             let sampleU = HarnessCommandsContext.ProbeText.passage("fill user 0", tokens: per, count: { ctx.tokenCountNow($0) })
             let sampleA = HarnessCommandsContext.ProbeText.passage("fill reply 0", tokens: per, count: { ctx.tokenCountNow($0) })
             let e = ctx.tokenCountNow(sampleU) + ctx.tokenCountNow(sampleA)
-            let m = n.measurements ?? StepMeasurements(exchange: Double(e), readSpeed: 0, breakSeconds: 0)
-            var virtual = n.exchanges, added = 0
-            func due(_ x: [Int]) -> Bool {
-                CompactionStep.plan(path: n.path, free: n.historyRoom - x.reduce(0, +), fixed: n.fixed, exchanges: x, notes: [], StepMeasurements(exchange: Double(x.reduce(0, +)) / Double(x.count), readSpeed: m.readSpeed, breakSeconds: m.breakSeconds)).due
+            var total = 0, rounds = 0, left = 0
+            while true {
+                guard let n = await local.stepNumbers() else { throw HarnessError("no window to fill: run a turn first") }
+                guard n.measurements != nil || n.path == .inPlace || n.path == .remote, !n.exchanges.isEmpty else { throw HarnessError("v and b are not measured yet: run a turn first") }
+                let m = n.measurements ?? StepMeasurements(exchange: Double(e), readSpeed: 0, breakSeconds: 0)
+                func due(_ x: [Int]) -> Bool {
+                    CompactionStep.plan(path: n.path, free: n.historyRoom - x.reduce(0, +), fixed: n.fixed, exchanges: x, notes: [], StepMeasurements(exchange: Double(x.reduce(0, +)) / Double(x.count), readSpeed: m.readSpeed, breakSeconds: m.breakSeconds)).due
+                }
+                if due(n.exchanges) { return ["added": total, "rounds": rounds, "alreadyDue": true, "exchangeTokens": e] as [String: Any] }
+                var virtual = n.exchanges, until = 0
+                while !due(virtual + [e]) { virtual.append(e); until += 1; if virtual.reduce(0, +) > n.historyRoom { break } }
+                left = until
+                if until <= margin || rounds >= 64 { break }
+                let batch = max(1, (until - margin + 1) / 2)
+                var msgs: [(ConversationMessage.Role, String)] = []
+                for i in 0..<batch {
+                    msgs.append((.user, HarnessCommandsContext.ProbeText.passage("fill user \(total + i)", tokens: per, count: { ctx.tokenCountNow($0) })))
+                    msgs.append((.assistant, HarnessCommandsContext.ProbeText.passage("fill reply \(total + i)", tokens: per, count: { ctx.tokenCountNow($0) })))
+                }
+                pipeline.debugAppendHistory(msgs)
+                total += batch; rounds += 1
             }
-            guard !due(virtual) else { return ["added": 0, "alreadyDue": true] as [String: Any] }
-            while !due(virtual + [e]) { virtual.append(e); added += 1; if virtual.reduce(0, +) > n.historyRoom { break } }
-            let count = max(0, added - margin)
-            var msgs: [(ConversationMessage.Role, String)] = []
-            for i in 0..<count {
-                msgs.append((.user, HarnessCommandsContext.ProbeText.passage("fill user \(i)", tokens: per, count: { ctx.tokenCountNow($0) })))
-                msgs.append((.assistant, HarnessCommandsContext.ProbeText.passage("fill reply \(i)", tokens: per, count: { ctx.tokenCountNow($0) })))
-            }
-            pipeline.debugAppendHistory(msgs)
             pipeline.idle.poke()   // messages the harness wrote are work for the break, as a saved turn is
-            return ["added": count, "untilDue": added, "meanExchangeTokens": e, "messages": pipeline.conversationHistory.count] as [String: Any]
+            return ["added": total, "rounds": rounds, "untilDue": left, "exchangeTokens": e, "messages": pipeline.conversationHistory.count] as [String: Any]
         }
 
         // The text of the last prompt from token `skip` on, tokenised as the turn read it: what a turn that reused `skip` tokens read.
