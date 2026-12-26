@@ -127,6 +127,8 @@ while [ $((SECONDS-t0)) -lt "$ROLLUP_LIMIT" ]; do
   $D cmd bg_wait '{"for":"idle","timeout":60}' 80 >/dev/null 2>&1
 done
 ck "$EV/$KEY-ru.json" '"'"$DONE"'"=="1"' "the jobs ran until nothing is due ($(j ru 'r["accepted"]') summaries written, rejections $(j ru 'r["rejections"]'), failures $(j ru 'r["failures"]'))"
+# The prompt changes at a step (4.4): the step is taken, its notes are waited for inside the app, and the next prompt carries the block at its highest levels.
+c cn compact_now '{"wait":300}' 340
 c ts1 timeline_state; c ms1 memory_state; c ru2 rollup_state
 cp "$EV/$KEY-ru.json" "$EV/$KEY-rollup.json"; cp "$EV/$KEY-ms1.json" "$EV/$KEY-memory.json"; cp "$EV/$KEY-ts1.json" "$EV/$KEY-timeline-after.json"
 python3 -I $SEED verify "$EV" "$KEY-" 2>&1 | sed "s#^#  #" | tee "$EV/$KEY-verify.txt"
