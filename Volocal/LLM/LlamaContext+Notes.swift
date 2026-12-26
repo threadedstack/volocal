@@ -29,6 +29,10 @@ struct NoteLane {
     /// The logits of the job's own last decode (one row of the vocabulary). The context keeps only its newest decode's output, so a
     /// decode of anyone else between two steps (prewarm, build, a turn) replaces it; the job samples from this copy, never from the context.
     var logits: [Float] = []
+    /// A token the sampler took whose own decode has not run yet.
+    var pending: llama_token?
+    /// The candidate array `sample` fills, kept so a token allocates nothing.
+    var candidates: [llama_token_data] = []
 }
 
 /// What one call of `jobWriteStep` found.
@@ -173,19 +177,21 @@ extension LlamaContext {
             return out
         }
 
-        // One generated token.
-        if lane.generated.count >= lane.maxTokens { out.boundReached = true; return end() }
+        // One generated token. A token sampled by an earlier step whose decode did not run (a stop) is decoded first: the sampler
+        // already took it, so it is neither sampled nor counted again.
+        if lane.generated.count >= lane.maxTokens, lane.pending == nil { out.boundReached = true; return end() }
         guard let sampler = lane.sampler else { throw JobError.noLane }
-        guard lane.logits.count == Int(llama_vocab_n_tokens(vocab)) else { dropNote(keepProgress: false); throw JobError.noLane }
-        let token = Self.sample(sampler, logits: lane.logits)
-        if llama_vocab_is_eog(vocab, token) { lane.finished = true; out.finished = true; return end() }
-        guard let piece = Self.pieceBytes(vocab, token).bytes else { lane.finished = true; out.finished = true; return end() }
-        lane.generated.append(token)
-        lane.bytes.append(contentsOf: piece)
-        if lane.generated.count >= lane.maxTokens { out.boundReached = true; return end() }
-        // A stop before the token's own decode ran leaves the logits the token was sampled from: it is sampled again on resume.
-        let pieceCount = piece.count
-        func undoToken() { lane.generated.removeLast(); lane.bytes.removeLast(pieceCount) }
+        let token: llama_token
+        if let p = lane.pending { token = p } else {
+            guard lane.logits.count == Int(llama_vocab_n_tokens(vocab)) else { dropNote(keepProgress: false); throw JobError.noLane }
+            token = Self.sample(sampler, logits: lane.logits, candidates: &lane.candidates)
+            if llama_vocab_is_eog(vocab, token) { lane.finished = true; out.finished = true; return end() }
+            guard let piece = Self.pieceBytes(vocab, token).bytes else { lane.finished = true; out.finished = true; return end() }
+            lane.generated.append(token)
+            lane.bytes.append(contentsOf: piece)
+            if lane.generated.count >= lane.maxTokens { out.boundReached = true; return end() }
+            lane.pending = token
+        }
         batch.n_tokens = 0
         batch.token[0] = token
         batch.pos[0] = Int32(lane.base + lane.prompt.count + lane.generated.count - 1)
@@ -193,16 +199,17 @@ extension LlamaContext {
         batch.seq_id[0]![0] = seq
         batch.logits[0] = 1
         batch.n_tokens = 1
-        guard cancelState.enterDecode() else { undoToken(); out.stopped = true; out.stoppedBy = "aborted"; store(); dropNote(keepProgress: true); return out }
+        guard cancelState.enterDecode() else { out.stopped = true; out.stoppedBy = "aborted"; store(); dropNote(keepProgress: true); return out }
         let rc = llama_decode(ctx, batch)
         cancelState.exitDecode()
         if rc == 1 { out.noRoom = true; store(); dropNote(keepProgress: false); return out }
-        if rc == 2 || (rc != 0 && cancelState.isAborted) { undoToken(); out.stopped = true; out.stoppedBy = "decodeAborted"; store(); dropNote(keepProgress: true); return out }
+        if rc == 2 || (rc != 0 && cancelState.isAborted) { out.stopped = true; out.stoppedBy = "decodeAborted"; store(); dropNote(keepProgress: true); return out }
         guard rc == 0 else {
             dropNote(keepProgress: false)
             logger.error("[job] note decode_failed rc=\(rc)")
             throw LlamaContextError.decodeFailed
         }
+        lane.pending = nil
         try keepLogits(ctx, in: &lane)
         out.generatedTokens = lane.generated.count
         out.text = String(decoding: lane.bytes, as: UTF8.self)
@@ -219,9 +226,12 @@ extension LlamaContext {
     }
 
     /// `llama_sampler_sample` over saved logits: apply the chain, take the selected token, accept it.
-    static func sample(_ sampler: UnsafeMutablePointer<llama_sampler>, logits: [Float]) -> llama_token {
-        var cands = logits.enumerated().map { llama_token_data(id: llama_token($0.offset), logit: $0.element, p: 0) }
-        return cands.withUnsafeMutableBufferPointer { buf in
+    static func sample(_ sampler: UnsafeMutablePointer<llama_sampler>, logits: [Float], candidates: inout [llama_token_data]) -> llama_token {
+        if candidates.count != logits.count {
+            candidates = (0..<logits.count).map { llama_token_data(id: llama_token($0), logit: 0, p: 0) }
+        }
+        for i in 0..<logits.count { candidates[i].logit = logits[i]; candidates[i].p = 0 }
+        return candidates.withUnsafeMutableBufferPointer { buf in
             var arr = llama_token_data_array(data: buf.baseAddress, size: buf.count, selected: -1, sorted: false)
             llama_sampler_apply(sampler, &arr)
             let token = arr.data[Int(arr.selected)].id
