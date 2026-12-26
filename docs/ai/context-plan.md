@@ -1016,7 +1016,7 @@ derived again after any change. The user's override always wins.
   set, without the depths, runs on the short window.
 - **The decision rule.** A window size passes when (a) every quality score is at least the short-window score minus the
   spread (the evidence records the spread of the 3 short-window runs); (b) generation speed at that window is enough for speech to stay real-time, the AU03 criterion already on main (no
-  TTS underrun); (c) the first-word delay of a normal turn is not above the baseline's p95 of 4.6. The per-model default window
+  TTS underrun); (c) the first audio of a normal turn is within AU03's fixed 4,000 ms (measured first-word delays are reported, never the pass line, 4.6). The per-model default window
   is the automatic size when it passes, otherwise the largest of the successive halves of it (rounded down to
   `ContextSizing.granularity`) that passes; halving stops at the minimum context on main (256, `ContextInitParams.normalized`).
   If no size passes, the default is the size with the best quality scores and the evidence records that the model fails the
