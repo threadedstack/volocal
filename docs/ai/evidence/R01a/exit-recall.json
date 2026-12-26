@@ -1,12 +1,12 @@
 {
   "cmd" : "set_setting",
-  "endMs" : 538710202.06812501,
-  "id" : "c1798231530139",
-  "launch" : "20261225-134344-209c",
+  "endMs" : 611677672.58099997,
+  "id" : "c179830449727361",
+  "launch" : "20261226-100032-e81f",
   "ok" : true,
   "result" : {
     "activeModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-    "activePersonaID" : "00000000-0000-0000-0000-00000000D0F1",
+    "activePersonaID" : "DD63DA02-2A63-443D-BE90-E4E600592044",
     "apiKeyError" : null,
     "apiKeySet" : false,
     "audio" : {
@@ -19,9 +19,12 @@
       "bargeNearEndMs" : 50,
       "preferredIOBufferMs" : 10
     },
+    "autoCompactOffByModelID" : {
+
+    },
     "camera" : {
       "intervalMs" : 1000,
-      "mode" : "onRequest",
+      "mode" : "off",
       "position" : "front"
     },
     "catalogRefresh" : false,
@@ -50,7 +53,7 @@
       }
     },
     "debug" : {
-      "moodPrefill" : true,
+      "moodPrefill" : false,
       "sleepScale" : 1
     },
     "face" : {
@@ -99,7 +102,9 @@
     "loadedVersion" : 4,
     "loadingOverride" : null,
     "memory" : {
-      "autoRecall" : true
+      "autoRecall" : true,
+      "longestWaitSeconds" : 60,
+      "summariseEvery" : "2weeks"
     },
     "migratedFrom" : null,
     "recoveredFromCorruption" : false,
@@ -118,5 +123,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 538710195.56245804
+  "startMs" : 611677663.74604106
 }

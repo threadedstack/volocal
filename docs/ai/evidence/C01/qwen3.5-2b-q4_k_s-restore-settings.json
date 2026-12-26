@@ -1,8 +1,8 @@
 {
   "cmd" : "get_settings",
-  "endMs" : 607096955.41824996,
-  "id" : "c179829991610404",
-  "launch" : "20261226-084450-a30c",
+  "endMs" : 612072995.97975004,
+  "id" : "c179830489216932",
+  "launch" : "20261226-100032-e81f",
   "ok" : true,
   "result" : {
     "activeModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
@@ -39,10 +39,21 @@
         "nGpuLayers" : 99,
         "nSeqMax" : 1,
         "useMmap" : true
+      },
+      "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : {
+        "cacheTypeK" : "f16",
+        "cacheTypeV" : "f16",
+        "flashAttn" : "auto",
+        "kvUnified" : false,
+        "nBatch" : 512,
+        "nCtx" : 0,
+        "nGpuLayers" : 99,
+        "nSeqMax" : 1,
+        "useMmap" : true
       }
     },
     "debug" : {
-      "moodPrefill" : true,
+      "moodPrefill" : false,
       "sleepScale" : 1
     },
     "face" : {
@@ -102,7 +113,7 @@
     "samplingByModelID" : {
 
     },
-    "saveCount" : 6,
+    "saveCount" : 20,
     "schemaVersion" : 4,
     "staleSentinelAtLaunch" : null,
     "templateOverrideID" : "",
@@ -112,5 +123,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 607096954.93533301
+  "startMs" : 612072994.96695805
 }

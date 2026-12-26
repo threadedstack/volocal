@@ -1,0 +1,97 @@
+{
+  "cmd" : "embed_backlog",
+  "endMs" : 611594692.05666602,
+  "id" : "c17983044142961",
+  "launch" : "20261226-095747-42e2",
+  "ok" : true,
+  "result" : {
+    "backlog" : 0,
+    "ceilingMB" : 4096,
+    "embedder" : {
+      "dims" : 384,
+      "lastEmbedMs" : 14.793992042541504,
+      "loaded" : true,
+      "loadMs" : 103.08289527893066,
+      "maxTokens" : 512,
+      "meanEmbedMs" : 9.0826600790023804,
+      "residentMB" : 3.7000000000000002,
+      "texts" : 160,
+      "threads" : 2
+    },
+    "footprintMB" : 816.10000000000002,
+    "idle" : {
+      "blocker" : null,
+      "break" : true,
+      "breakSamples" : 0,
+      "breakSeconds" : null,
+      "jobs" : [
+        "prewarm",
+        "build-read",
+        "notes",
+        "topics",
+        "embedding",
+        "rollup"
+      ],
+      "lastStop" : "reset",
+      "maxConcurrent" : 1,
+      "paused" : false,
+      "pending" : true,
+      "running" : null,
+      "runs" : {
+        "embedding" : 5,
+        "notes" : 8,
+        "prewarm" : 1,
+        "rollup" : 4,
+        "topics" : 2
+      },
+      "stops" : {
+        "configuration" : 1,
+        "reset" : 3,
+        "turn" : 5
+      },
+      "stopStates" : {
+        "configuration" : {
+          "job" : "notes"
+        },
+        "reset" : {
+          "job" : "notes"
+        },
+        "turn" : {
+          "job" : "notes"
+        }
+      }
+    },
+    "job" : {
+      "cursor" : 4473,
+      "embedded" : 96,
+      "embeddedEntries" : 58,
+      "failed" : 0,
+      "stoppedMidText" : 0
+    },
+    "model" : {
+      "downloadAttempts" : 0,
+      "file" : "bge-small-en-v1.5-q8_0.gguf",
+      "fitsNow" : true,
+      "freedByMemoryWarning" : false,
+      "lastRelease" : "",
+      "loaded" : true,
+      "measured" : true,
+      "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
+      "reserveMB" : 0,
+      "residentMB" : 3.7000000000000002,
+      "sizeBytes" : 36806944,
+      "state" : "ready"
+    },
+    "playing" : false,
+    "power" : {
+      "forced" : null,
+      "lowPower" : false,
+      "system" : false
+    },
+    "seeded" : 0,
+    "seededVectors" : 0,
+    "vectors" : 0,
+    "waitedMs" : 1.0102917440235615
+  },
+  "startMs" : 611594687.28366601
+}

@@ -1,0 +1,88 @@
+{
+  "cmd" : "embed_backlog",
+  "endMs" : 611333155.639166,
+  "id" : "c17983041525604",
+  "launch" : "20261226-095251-ad13",
+  "ok" : true,
+  "result" : {
+    "backlog" : 0,
+    "ceilingMB" : 4096,
+    "embedder" : {
+      "dims" : 384,
+      "lastEmbedMs" : 27.368903160095215,
+      "loaded" : true,
+      "loadMs" : 104.41207885742188,
+      "maxTokens" : 512,
+      "meanEmbedMs" : 15.042045537163229,
+      "residentMB" : 6.0999999999999996,
+      "texts" : 17,
+      "threads" : 2
+    },
+    "footprintMB" : 913.10000000000002,
+    "idle" : {
+      "blocker" : null,
+      "break" : true,
+      "breakSamples" : 0,
+      "breakSeconds" : null,
+      "jobs" : [
+        "prewarm",
+        "build-read",
+        "notes",
+        "topics",
+        "embedding",
+        "rollup"
+      ],
+      "lastStop" : "reset",
+      "maxConcurrent" : 1,
+      "paused" : false,
+      "pending" : true,
+      "running" : null,
+      "runs" : {
+        "embedding" : 6,
+        "notes" : 5,
+        "prewarm" : 3,
+        "topics" : 2
+      },
+      "stops" : {
+        "reset" : 1
+      },
+      "stopStates" : {
+        "reset" : {
+          "job" : "notes"
+        }
+      }
+    },
+    "job" : {
+      "cursor" : 1438,
+      "embedded" : 4,
+      "embeddedEntries" : 5,
+      "failed" : 0,
+      "stoppedMidText" : 0
+    },
+    "model" : {
+      "downloadAttempts" : 0,
+      "file" : "bge-small-en-v1.5-q8_0.gguf",
+      "fitsNow" : true,
+      "freedByMemoryWarning" : false,
+      "lastRelease" : "",
+      "loaded" : true,
+      "measured" : true,
+      "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
+      "reserveMB" : 0,
+      "residentMB" : 6.0999999999999996,
+      "sizeBytes" : 36806944,
+      "state" : "ready"
+    },
+    "playing" : false,
+    "power" : {
+      "forced" : null,
+      "lowPower" : false,
+      "system" : false
+    },
+    "seeded" : 0,
+    "seededVectors" : 0,
+    "vectors" : 0,
+    "waitedMs" : 1.2006666511297226
+  },
+  "startMs" : 611333152.58020794
+}

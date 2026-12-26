@@ -1,19 +1,20 @@
 {
   "cmd" : "mood_compliance",
-  "endMs" : 608896178.47449994,
-  "id" : "c17983016951778",
-  "launch" : "20261226-091215-18bf",
+  "endMs" : 610294145.17404103,
+  "id" : "c179830308714865",
+  "launch" : "20261226-093259-b11e",
   "ok" : true,
   "result" : {
     "consecutive" : false,
-    "distinctMoods" : 6,
+    "distinctMoods" : 7,
     "distribution" : {
-      "amazed" : 2,
+      "amazed" : 1,
       "anxious" : 2,
       "curious" : 1,
       "excited" : 1,
-      "happy" : 2,
-      "joyful" : 2
+      "happy" : 3,
+      "joyful" : 1,
+      "surprised" : 1
     },
     "instructionTokens" : 146,
     "invalidNameRate" : 0,
@@ -26,10 +27,10 @@
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "joyful"
+          "happy"
         ],
         "prompt" : "It's a sunny Saturday and I'm having a lovely cup of coffee.",
-        "raw" : "[mood:joyful] I love that you're enjoying a sunny Saturday with a lovely cup of coffee! What's on your mind today?",
+        "raw" : "[mood: happy] It's wonderful that you're enjoying a sunny Saturday and your coffee.",
         "tagPresent" : true
       },
       {
@@ -39,7 +40,7 @@
           "joyful"
         ],
         "prompt" : "I just won the lottery!",
-        "raw" : "[mood:joyful] That's wonderful news! Congratulations on such a big win!",
+        "raw" : "[mood:joyful] I can't believe it! What kind of numbers were you lucky enough to pick?",
         "tagPresent" : true
       },
       {
@@ -49,7 +50,7 @@
           "excited"
         ],
         "prompt" : "I'm about to ride the biggest roller coaster in the world, I can't wait!",
-        "raw" : "[mood:excited] I'm so thrilled for you! Being ready for that roller coaster ride is something amazing.",
+        "raw" : "[mood:excited:3] I'm so glad you're ready for that thrilling ride! What's your favorite part of it?",
         "tagPresent" : true
       },
       {
@@ -59,7 +60,7 @@
           "happy"
         ],
         "prompt" : "Thank you for always being here for me.",
-        "raw" : "[mood: happy] Thank you too—I'm glad I could be here for you today.",
+        "raw" : "[mood: happy] You're always welcome. I'm glad I could be there for you.",
         "tagPresent" : true
       },
       {
@@ -69,7 +70,7 @@
           "happy"
         ],
         "prompt" : "I think I'm in love with my best friend.",
-        "raw" : "[mood:happy] I'm glad you're sharing this with me and I hope your feelings are real and your friendship is strong.",
+        "raw" : "[mood: happy] It's wonderful to hear you're feeling that way, and I hope you find the right moment to share it with someone else.",
         "tagPresent" : true
       },
       {
@@ -79,17 +80,17 @@
           "curious"
         ],
         "prompt" : "Why do cats purr?",
-        "raw" : "[mood:curious] Cats purr to communicate with each other and help heal themselves from injury.",
+        "raw" : "[mood:curious] Cats purr to communicate contentment and heal physical wounds through sound vibrations.",
         "tagPresent" : true
       },
       {
         "invalidName" : false,
         "malformedSpoken" : false,
         "moods" : [
-          "amazed"
+          "surprised"
         ],
         "prompt" : "A stranger just handed me a winning ticket and ran off.",
-        "raw" : "[mood:amazed] I couldn't believe the winning ticket I found in my pocket just now, but honestly, I don't think I'd take it.",
+        "raw" : "[mood:surprised] I was shocked to see a winning ticket from someone I didn't know, which made my mind race with questions. I'll ask the stranger if they won anything and when I'll see them again.",
         "tagPresent" : true
       },
       {
@@ -99,7 +100,7 @@
           "amazed"
         ],
         "prompt" : "I just saw the northern lights for the first time.",
-        "raw" : "[mood:amazed] Seeing the northern lights truly is one of the most breathtaking natural wonders I've ever witnessed.",
+        "raw" : "[mood:amazed] I can't wait to hear all about those stunning northern lights!",
         "tagPresent" : true
       },
       {
@@ -109,7 +110,7 @@
           "anxious"
         ],
         "prompt" : "Someone is trying my front door handle right now and I'm home alone.",
-        "raw" : "[mood:worried] I'm worried for your safety right now.",
+        "raw" : "[mood:anxious] I need to help you quickly. Have you tried turning the handle from the inside or checking if the window is unlocked?",
         "tagPresent" : true
       },
       {
@@ -119,7 +120,7 @@
           "anxious"
         ],
         "prompt" : "I have a big exam tomorrow and I can't stop worrying.",
-        "raw" : "[mood:anxious] Your worry is completely understandable, but try to breathe deeply and remember that you've got this. I'm here if you need to talk more.",
+        "raw" : "[mood: worried] It sounds like you're carrying a lot on your mind. I'm here for you if you need to talk or just need a moment to calm down before you face the exam tomorrow.",
         "tagPresent" : true
       }
     ],
@@ -127,5 +128,5 @@
     "tagPresentRate" : 1,
     "turns" : 10
   },
-  "startMs" : 608875861.36295795
+  "startMs" : 610268050.65279102
 }

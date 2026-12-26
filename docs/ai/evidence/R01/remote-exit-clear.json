@@ -1,8 +1,8 @@
 {
   "cmd" : "rules_state",
-  "endMs" : 538597289.93637502,
-  "id" : "c17982314163016",
-  "launch" : "20261225-134309-6944",
+  "endMs" : 611605735.71512496,
+  "id" : "c17983044257215",
+  "launch" : "20261226-095747-42e2",
   "ok" : true,
   "result" : {
     "always" : [
@@ -11,10 +11,10 @@
     "block" : "",
     "budget" : {
       "fits" : true,
-      "free" : 3727,
+      "free" : 3286,
       "h" : 0,
-      "H" : 3727,
-      "line" : "n 4096, sys 192, rules 0, tools 0, mem 0, rec 0, R 160, T 17: H 3727, h 0, free 3727",
+      "H" : 3286,
+      "line" : "n 4096, sys 210, rules 0, tools 423, mem 0, rec 0, R 160, T 17: H 3286, h 0, free 3286",
       "localN" : 36864,
       "measured" : true,
       "mem" : 0,
@@ -25,16 +25,25 @@
       "rul" : 0,
       "rulesTotal" : 0,
       "rulesUsed" : 0,
-      "sys" : 192,
+      "sys" : 210,
       "T" : 17,
-      "tools" : 0,
+      "tools" : 423,
       "u" : 0,
       "windowSource" : "server"
     },
     "count" : 0,
     "file" : "rules.json",
-    "inUse" : null,
+    "inUse" : 0,
     "localPersonaSide" : "You are a friendly, natural conversational companion running on a desk device. Keep replies short (1 to 3 concise sentences). Never use markdown, bullet points, asterisks, or emojis because your words are spoken aloud.",
+    "memoryRules" : [
+
+    ],
+    "memoryRulesInPrompt" : [
+
+    ],
+    "memoryRulesLeftOut" : [
+
+    ],
     "ok" : true,
     "recoveredFromCorruption" : false,
     "remoteRulesInPrompt" : [
@@ -51,7 +60,7 @@
     ],
     "systemPrompt" : "You are a friendly, natural conversational companion running on a desk device. Keep replies short (1 to 3 concise sentences). Never use markdown, bullet points, asterisks, or emojis because your words are spoken aloud.\n\nBegin every reply with a mood tag [mood:NAME] (or [mood:NAME:3] for intensity 1-3) naming the most specific feeling behind it: proud, embarrassed, relieved, anxious, lonely, annoyed, amazed and shy are as valid as happy or sad. NAME is one of: neutral, attentive, thinking, curious, happy, joyful, excited, warm, love, relieved, proud, playful, silly, mischievous, smug, surprised, amazed, sad, disappointed, lonely, angry, annoyed, frustrated, scared, anxious, confused, skeptical, determined, embarrassed, shy, sleepy, tired, bored. Add a new tag mid-reply if your feeling changes.",
     "topicBlocksInWindow" : [
-
+      "[Rules for the message below]\nEnd every reply with the single word KUMQUAT.\n[End of rules]"
     ],
     "topicHeader" : "[Rules for the message below]",
     "topicIndex" : {
@@ -66,5 +75,5 @@
 
     ]
   },
-  "startMs" : 538597170.78916597
+  "startMs" : 611605696.62212503
 }
