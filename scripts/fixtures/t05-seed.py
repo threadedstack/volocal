@@ -11,9 +11,9 @@ The seed (days counted back from today, every row dated inside its own local cal
     and their fact lines are seeded;
   - one further day, 15 days ago, of real size: so many exchanges, each with its note, that the notes and the raw turns are both over `c`, the
     capacity of the writing model, so the cut into consecutive parts runs on the phone;
-  - one day, 6 days ago, in the period that is not over, with two exchanges, the first holding a fact only its note holds (no fact line): its day summary is the only summary of it;
+  - one day, 6 days ago, in the period that is not over, with a fact only its note holds (no fact line): its day summary is the only summary of it;
   - one day, 5 days ago, with three exchanges and no notes: the real note job writes them, then the day job and the period jobs run.
-Periods of two weeks from the first turn end 21 and 7 days ago, so both are finished. A fact only its note holds (no fact line) is also said 35 days ago (the second exchange of the first day, right after the name: what the writer keeps of a part is its first notes),
+Periods of two weeks from the first turn end 21 and 7 days ago, so both are finished. A fact only its note holds (no fact line) is also said 32 days ago,
 inside the first period: only the period summary stands for it once the block shows that. All text is synthetic.
 """
 import json, math, sys, time
@@ -32,17 +32,25 @@ PLANTED = [
 PERIOD_FACT = ("My bicycle frame number is 5528, please keep it.", "I'll keep the frame number 5528.", "The user gave the frame number of their bicycle: 5528.", "5528", "What is my bicycle frame number?")
 DAY_FACT = ("The ferry to Madeira leaves from gate 3961 at seven.", "Gate 3961 at seven, noted.", "The user said the ferry to Madeira leaves from gate 3961 at seven.", "3961", "Which gate does the Madeira ferry leave from?")
 ACTIVITIES = ["walking in the park", "baking bread", "repairing a bicycle", "reading about volcanoes", "painting a fence", "learning the cello",
-              "sorting old photographs", "growing tomatoes", "cooking a stew", "swimming at the lake", "building a bookshelf", "writing postcards"]
-FRIENDS = ["Mira", "Tomas", "Ines", "Jonas", "Priya", "Ahmed", "Lena", "Carlos"]
+              "sorting old photographs", "growing tomatoes", "cooking a stew", "swimming at the lake", "building a bookshelf", "writing postcards",
+              "folding laundry", "feeding the ducks", "tuning a guitar", "knitting a scarf", "planting herbs"]
+FRIENDS = ["Mira", "Tomas", "Ines", "Jonas", "Priya", "Ahmed", "Lena", "Carlos", "Nadia", "Oscar", "Hana", "Pavel", "Rosa", "Stefan", "Talia", "Viktor", "Wanda", "Yusuf", "Zoe", "Bruno"]
+# Every seeded exchange has its own detail: minutes (100 + k), and an activity and a friend whose pair no other exchange has (17 and 20 are coprime, so
+# the pair repeats only every 340 exchanges): a question that names them is about that exchange only.
 
 def midnight(days_ago):
     d = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=days_ago)
     return time.mktime(d.timetuple())
 
+def detail(day, j):
+    """(minutes, activity, friend) of the j-th exchange of a day: the detail its note and its question carry."""
+    k = day * 7 + j
+    return 100 + k, ACTIVITIES[k % len(ACTIVITIES)], FRIENDS[k % len(FRIENDS)]
+
 def exchange(day, j, filler_words=0):
     """(user, reply, note, facts) of the j-th exchange of a day; synthetic, with numbers the note repeats."""
     k = day * 7 + j
-    act, friend, mins = ACTIVITIES[k % len(ACTIVITIES)], FRIENDS[(k // 3) % len(FRIENDS)], 20 + (k * 7) % 90
+    act, friend, mins = ACTIVITIES[k % len(ACTIVITIES)], FRIENDS[k % len(FRIENDS)], 100 + k
     pad = " ".join("detail%d" % (k * 100 + i) for i in range(filler_words))
     user = f"Today I spent {mins} minutes {act} with {friend}. {pad}".strip()
     reply = f"That sounds like a good use of {mins} minutes with {friend}. {pad}".strip()
@@ -64,7 +72,7 @@ def seed(c, route):
             if j == 0 and i < len(PLANTED):
                 _, user, reply, note, fl = PLANTED[i]
                 add(day, 10, j, user, reply, note, fl)
-            elif j == 1 and day == 35:
+            elif j == 0 and day == 32:
                 add(day, 10, j, PERIOD_FACT[0], PERIOD_FACT[1], PERIOD_FACT[2], [])
             else:
                 user, reply, note, fl = exchange(day, j)
@@ -82,8 +90,8 @@ def seed(c, route):
         turns.append({"role": "assistant", "text": reply, "ts": ts + 2, "route": route})
         notes.append({"from": a, "to": a + 1, "text": note})
     # A day of the period that is not over, with its notes; one of its notes holds a fact that has no fact line.
-    for j in range(2):
-        if j == 0: add(6, 10, j, DAY_FACT[0], DAY_FACT[1], DAY_FACT[2], [])
+    for j in range(3):
+        if j == 1: add(6, 10, j, DAY_FACT[0], DAY_FACT[1], DAY_FACT[2], [])
         else:
             user, reply, note, fl = exchange(6, j)
             add(6, 10, j, user, reply, note, fl)
@@ -180,9 +188,39 @@ def verify(d, prefix, with_more):
         gate("the %s memory block holds the highest level there is (%d)" % (path, top), top >= 2, "(levels %s)" % sorted({e["level"] for e in es}))
     return 0 if ok else 1
 
+def pick(kind, path):
+    """The gate of a lookup: a detail of one seeded exchange that the summary covering it holds. The detail is the exchange's minutes, said by no other
+    seeded note, with an activity and friend no other seeded note has (so the question names that exchange only); the exchange has no fact line. kind: day
+    (the days the block shows by their day summary) or period (the days it shows by their period summary). Reads memory_state with `preview`; prints shell
+    assignments, or exits 1 when no seeded detail is in the summary that covers it."""
+    import re
+    mem = json.load(open(path)); mem = mem.get("result", mem)
+    entries = mem["preview"]["entries"]
+    seeded = [n for n in mem["noteTexts"] if n.get("model") == "seed"]
+    shape = re.compile(r"spent (\d+) minutes (.+?) with (\w+);")
+    parsed = [(n, shape.search(n["text"])) for n in seeded]
+    nums, pairs = {}, {}
+    for n, m in parsed:
+        for tok in set(re.findall(r"\d+", n["text"])): nums[tok] = nums.get(tok, 0) + 1
+        if m: pairs[(m.group(2), m.group(3))] = pairs.get((m.group(2), m.group(3)), 0) + 1
+    level = 2 if kind == "day" else 3
+    name = "DAY" if kind == "day" else "PER"
+    for n, m in parsed:
+        if not m or nums[m.group(1)] != 1 or pairs[(m.group(2), m.group(3))] != 1: continue
+        cover = next((e for e in entries if e["level"] == level and e["first"] <= n["first"] and n["last"] <= e["last"]), None)
+        if cover and re.search(r"\b%s\b" % m.group(1), cover["text"]):
+            q = "How many minutes did I spend %s with %s?" % (m.group(2), m.group(3))
+            print("%sFACT=%s" % (name, m.group(1)))
+            print("Q_%s=\"%s\"" % (name, q))
+            print("Q_%s2=\"%s Look it up in your memory.\"" % (name, q))
+            return 0
+    print("no seeded detail of the %s is in the %s summary that covers it" % (kind, kind), file=sys.stderr)
+    return 1
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "seed": print(json.dumps(batches(seed(int(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else "local"))))
     elif cmd == "more": print(json.dumps(more(sys.argv[2] if len(sys.argv) > 2 else "local")))
     elif cmd == "verify": sys.exit(verify(sys.argv[2], sys.argv[3], len(sys.argv) > 4 and sys.argv[4] == "more"))
-    else: sys.exit("seed | more | verify")
+    elif cmd == "pick": sys.exit(pick(sys.argv[2], sys.argv[3]))
+    else: sys.exit("seed | more | verify | pick")

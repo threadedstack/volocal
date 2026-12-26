@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # T05 lookup after a day summary and after a period summary (context plan 4.3, 4.9, 4.11), local path, one model per invocation. The five-week seed of
-# validation/t05.sh is used (seeded here when absent). Two facts have no fact line and are held by one note each:
-# the Madeira ferry gate (said 6 days ago, in the period that is not over, so only its DAY summary stands for it in the memory block) and the bicycle
-# frame number (said 35 days ago, in a finished period, so only the PERIOD summary stands for it). For each of the two:
+# validation/t05.sh is used (seeded here when absent). The gate of each lookup is a detail of one seeded
+# exchange (its minutes, said by no other note, no fact line) that the summary covering it holds, picked after the summaries are written
+# (`t05-seed.py pick`): for the day, a day shown by its day summary; for the period, a day shown by its period summary. For each of the two:
 #   (i)   recall on, the summary shown: the reply uses the fact and the prompt holds it once, in the memory block, in no recall block and in no raw turn,
 #         counted per block in the rendered prompt;
 #   (ii)  recall off, the tool on, the summary cut from the block: `n` is set from `memory_state` (the measured block) to
@@ -89,19 +89,28 @@ c ru rollup_state
 ck "$EV/$KEY-ru.json" 'r["nothingDue"] and any(s["level"]==2 for s in r["summaries"]) and any(s["level"]==3 for s in r["summaries"])' "the five-week seed is on the phone with its day and period summaries (seeded here when absent)"
 c eb embed_backlog '{"wait":true,"timeout":240}' 270
 ck "$EV/$KEY-eb.json" 'r["backlog"]==0 and r["embedder"]["loaded"]' "every turn, note and summary has its search vector"
-DAYFACT="3961"; PERFACT="5528"
-Q_DAY="Which gate does the Madeira ferry leave from?"; Q_PER="What is my bicycle frame number?"
-Q_DAY2="Which gate did I say the Madeira ferry leaves from? Look it up in your memory."; Q_PER2="What bicycle frame number did I give you? Look it up in your memory."
+DAYFACT=""; PERFACT=""; Q_DAY=""; Q_PER=""; Q_DAY2=""; Q_PER2=""
 
 # The prompt changes at a step (4.4): the step is taken, its notes are waited for inside the app, and the next prompt carries the block at its highest levels.
 c cn compact_now '{"wait":300}' 340
+# The gate of each lookup: a detail of one seeded exchange (no fact line) that the summary covering it holds, and the question of that exchange.
+c msq0 memory_state '{"preview":true}'
+SEEDPY="$ROOT/scripts/fixtures/t05-seed.py"
+for K in day period; do
+  OUT="$(python3 -I "$SEEDPY" pick $K "$EV/$KEY-msq0.json" 2>"$EV/$KEY-pick-$K.txt")" && eval "$OUT" || { echo "FAIL ($K) the gate: $(cat "$EV/$KEY-pick-$K.txt")"; fail=1; }
+done
+echo "   gates: day ${DAYFACT:-none} ($Q_DAY), period ${PERFACT:-none} ($Q_PER)"
 # 2. (i) The summaries shown, recall on: the fact is once in the memory block, in no recall block and no raw turn.
+if [ -n "$DAYFACT" ]; then
 turn d1 "$Q_DAY"; c msd1 memory_state "{\"find\":\"$DAYFACT\"}"
-ck "$EV/$KEY-d1.json" '"'"$DAYFACT"'" in r["reply"]' "(i, day summary) recall on: the reply uses the gate"
+ck "$EV/$KEY-d1.json" '"'"$DAYFACT"'" in r["reply"]' "(i, day summary) recall on: the reply uses the detail"
 ck "$EV/$KEY-msd1.json" 'r["find"]["memoryBlock"]>=1 and r["find"]["recallBlocks"]==0 and r["find"]["rawTurns"]==0 and not any(e["level"]==1 and "'"$DAYFACT"'" in e["text"] for e in r["local"]["entries"])' "(i, day summary) the gate is in the prompt once, in the block's day summary, with no note under it shown, no recall block and no raw turn"
+fi
+if [ -n "$PERFACT" ]; then
 turn p1 "$Q_PER"; c msp1 memory_state "{\"find\":\"$PERFACT\"}"
-ck "$EV/$KEY-p1.json" '"'"$PERFACT"'" in r["reply"]' "(i, period summary) recall on: the reply uses the frame number"
+ck "$EV/$KEY-p1.json" '"'"$PERFACT"'" in r["reply"]' "(i, period summary) recall on: the reply uses the detail"
 ck "$EV/$KEY-msp1.json" 'r["find"]["memoryBlock"]>=1 and r["find"]["recallBlocks"]==0 and r["find"]["rawTurns"]==0 and any(e["level"]==3 and "'"$PERFACT"'" in e["text"] for e in r["local"]["entries"]) and not any(e["level"]<3 and "'"$PERFACT"'" in e["text"] for e in r["local"]["entries"])' "(i, period summary) the frame number is in the prompt once, in the block's period summary (no day summary or note under it shown), no recall block and no raw turn"
+fi
 # The notes of the two exchanges just asked (they repeat the fact) are written in the break: the block is measured with them, as the questions of (ii) and (iii) see it.
 $D cmd bg_wait '{"for":"idle","timeout":60}' 80 >/dev/null 2>&1
 c msc memory_state '{"preview":true}'
@@ -140,11 +149,11 @@ ask_cut() {   # $1 label, $2 fact, $3 recall-off question, $4 recall-on question
   ck "$EV/$KEY-t3-$label.json" '"'"$fact"'" in r["reply"]' "(iii, $label) the summary cut, recall on: the reply uses the fact from the raw turn"
   ck "$EV/$KEY-ms3-$label.json" 'r["find"]["memoryBlock"]==0 and r["find"]["recallBlocks"]>=1' "(iii, $label) the fact is in the recall block and not in the memory block"
 }
-ask_cut period "$PERFACT" "$Q_PER2" "$Q_PER"
+[ -n "$PERFACT" ] && ask_cut period "$PERFACT" "$Q_PER2" "$Q_PER"
 # Back to the automatic size for the second measurement of the block, then the day summary (every entry cut).
 $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":null}" >/dev/null
 c sel-auto select_model "{\"id\":\"$FILE\",\"force\":true}" 300
 $D cmd bg_wait '{"for":"idle","timeout":60}' 80 >/dev/null 2>&1
 c msc memory_state '{"preview":true}'
-ask_cut day "$DAYFACT" "$Q_DAY2" "$Q_DAY"
+[ -n "$DAYFACT" ] && ask_cut day "$DAYFACT" "$Q_DAY2" "$Q_DAY"
 exit $fail

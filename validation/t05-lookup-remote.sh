@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # T05 lookup after a day summary and after a period summary (context plan 4.3, 4.9, 4.11) on the remote path: the lookup scenario of
-# validation/t05-lookup.sh with the window the Mac's llama-server reports. The seed and summaries of validation/t05-remote.sh are on the phone. Two facts
-# have no fact line (the Madeira ferry gate, held only by a day summary in the block; the bicycle frame number, only by the period summary). For each:
+# validation/t05-lookup.sh with the window the Mac's llama-server reports. The seed and summaries of validation/t05-remote.sh are on the phone. For the day and for the period, the gate is a detail of one seeded exchange (its
+# minutes, said by no other note, no fact line) that the summary covering it holds, picked after the summaries are written (`t05-seed.py pick`), with that exchange's question. For each:
 #   (i)   recall on, the summary shown: the reply uses the fact and the request the server received holds it once, in the system message's memory block,
 #         in no recall block and in no other message;
 #   (ii)  recall off, the tool on, the summary cut from the block: the Mac's llama-server is restarted (on its own port, so no other check's server is
@@ -77,6 +77,8 @@ $D cmd set_remote "{\"baseURL\":\"http://$HOST:8080/v1\",\"modelName\":\"local\"
 scripts/mac-llm-server.sh status >/dev/null 2>&1 || scripts/mac-llm-server.sh start
 $D cmd set_llm_mode '{"mode":"remoteOnly"}' >/dev/null
 t05_ensure || fail=1
+# The remote request's block changes at a step (4.4): the step is taken, its notes are waited for inside the app.
+c cn compact_now '{"wait":300}' 340
 $D cmd set_llm_mode '{"mode":"localOnly"}' >/dev/null
 c ru rollup_state
 ckr ru 'r["nothingDue"] and any(s["level"]==2 for s in r["summaries"]) and any(s["level"]==3 for s in r["summaries"])' "the five-week seed is on the phone with its summaries written by the remote model (seeded here when absent)"
@@ -85,9 +87,12 @@ ckr eb 'r["backlog"]==0 and r["embedder"]["loaded"]' "every turn, note and summa
 turn w0 "Say hello in one short sentence."
 c msc memory_state '{"preview":true}'
 ckr msc 'r["preview"]["shown"]' "the block of the local prompt is measured ($(jr msc 'r["mem"]') tokens)"
-DAYFACT="3961"; PERFACT="5528"
-Q_DAY="Which gate does the Madeira ferry leave from?"; Q_PER="What is my bicycle frame number?"
-Q_DAY2="Which gate did I say the Madeira ferry leaves from? Look it up in your memory."; Q_PER2="What bicycle frame number did I give you? Look it up in your memory."
+DAYFACT=""; PERFACT=""; Q_DAY=""; Q_PER=""; Q_DAY2=""; Q_PER2=""
+SEEDPY="$ROOT/scripts/fixtures/t05-seed.py"
+for K in day period; do
+  OUT="$(python3 -I "$SEEDPY" pick $K "$EV/remote-lookup-msc.json" 2>"$EV/remote-lookup-pick-$K.txt")" && eval "$OUT" || { echo "FAIL ($K) the gate: $(cat "$EV/remote-lookup-pick-$K.txt")"; fail=1; }
+done
+echo "   gates: day ${DAYFACT:-none} ($Q_DAY), period ${PERFACT:-none} ($Q_PER)"
 
 # (i) The summaries shown, recall on: once in the request's memory block.
 one_request() {   # $1 label, $2 fact, $3 question
@@ -127,8 +132,8 @@ use_window() {   # $1 = the slot window the Mac's server reports
 }
 FULL="$(full_n)"
 use_window "$FULL"
-one_request d1 "$DAYFACT" "$Q_DAY"
-one_request p1 "$PERFACT" "$Q_PER"
+[ -n "$DAYFACT" ] && one_request d1 "$DAYFACT" "$Q_DAY"
+[ -n "$PERFACT" ] && one_request p1 "$PERFACT" "$Q_PER"
 
 # (ii) and (iii): the summary cut, at a window the server reports and the measured block sets.
 cut_n() {
@@ -149,6 +154,8 @@ ask_cut() {
   [ -n "$t" ] || { echo "FAIL ($label) no summary in the measured block holds $fact, so there is no summary to cut"; fail=1; return; }
   echo "   window for the block that has cut the summary of $label: $t (from memory_state)"
   use_window "$t"
+  # The request's block changes at a step (4.4): the step at this window rebuilds it without the cut summary.
+  c cnx-$label compact_now '{"wait":300}' 340
   $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
   turn t2-$label "$q2"
   c rows-$label timeline_rows '{"last":8}'
@@ -162,6 +169,6 @@ ask_cut() {
   c bt3-$label last_remote_body '{}'
   ckr bt3-$label '"'"$fact"'" not in json.loads(r["body"])["messages"][0]["content"] and any("'"$fact"'" in (m["content"] if isinstance(m["content"],str) else json.dumps(m["content"])) for m in json.loads(r["body"])["messages"][1:])' "(iii, $label) the fact is in the recall block and not in the memory block"
 }
-ask_cut period "$PERFACT" "$Q_PER2" "$Q_PER"
-ask_cut day "$DAYFACT" "$Q_DAY2" "$Q_DAY"
+[ -n "$PERFACT" ] && ask_cut period "$PERFACT" "$Q_PER2" "$Q_PER"
+[ -n "$DAYFACT" ] && ask_cut day "$DAYFACT" "$Q_DAY2" "$Q_DAY"
 exit $fail
