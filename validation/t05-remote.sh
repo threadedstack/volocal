@@ -101,6 +101,9 @@ done
 ckr ru '"'"$DONE"'"=="1"' "the jobs ran until nothing is due ($(jr ru 'r["accepted"]') summaries written, rejections $(jr ru 'r["rejections"]'), failures $(jr ru 'r["failures"]'))"
 ckr ru 'all(x["route"]=="remote" for x in r["jobs"] if x.get("accepted"))' "every summary was written by the remote model"
 ckr ru 'all(s["model"] is not None and s["model"].startswith("remote:") for s in r["summaries"])' "and each records the remote model that wrote it"
+# The remote request's memory block changes at a step (4.4: the request's prefix changes once per step, so a held block does not follow the summaries
+# written after it was built): the step is taken, its notes are waited for inside the app, and the next request carries the block at its highest levels.
+c cn compact_now '{"wait":300}' 340
 turn m1 "What is my name?"
 c ts1 timeline_state; c ms1 memory_state; c ru2 rollup_state
 cp "$EV/remote-ru2.json" "$EV/remote-rollup.json"; cp "$EV/remote-ms1.json" "$EV/remote-memory.json"; cp "$EV/remote-ts1.json" "$EV/remote-timeline-after.json"

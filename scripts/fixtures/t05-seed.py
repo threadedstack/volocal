@@ -131,8 +131,11 @@ def verify(d, prefix, with_more):
     notes = [e for e in entries if e["level"] == 1]
     gate("nothing is due any more", roll["nothingDue"], "(due: %s)" % roll["due"])
     # A day summary for every finished day: every note lies inside a day summary's span, and each seeded day has summaries starting inside it.
-    uncovered = [n["id"] for n in notes if not any(s["first"] <= n["first"] and n["last"] <= s["last"] for s in days)]
-    gate("every note is under a day summary", not uncovered, "(%d notes, %d day summaries)" % (len(notes), len(days)))
+    # The notes of the day that has not finished (the run's own live turns, after the newest day summary) have none yet: nothing is due for them (the gate above).
+    # Every note up to the newest day summary must lie under one.
+    newest = max((s["last"] for s in days), default=0)
+    uncovered = [n["id"] for n in notes if n["first"] <= newest and not any(s["first"] <= n["first"] and n["last"] <= s["last"] for s in days)]
+    gate("every note is under a day summary", not uncovered, "(%d notes, %d day summaries, %d notes of the unfinished day)" % (len(notes), len(days), sum(1 for n in notes if n["first"] > newest)))
     seeded_days = list(range(35, 25, -1)) + [15, 6, 5] + ([3] if with_more else [])
     missing = [x for x in seeded_days if not any(local_day(s["start"]) == (datetime.now().date() - timedelta(days=x)) for s in days)]
     gate("a day summary for every finished day", not missing, "(missing days ago: %s)" % missing)

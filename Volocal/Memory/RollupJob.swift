@@ -39,6 +39,9 @@ final class RollupJob: IdleJob {
     private(set) var accepted = 0
     private(set) var rejections: [String: Int] = [:]
     private(set) var failures = 0
+    /// What each writer's turn at each due came to (`plan`, `stands`, `unavailable`): why a due was or was not written, for the harness.
+    private(set) var decisions: [[String: Any]] = []
+    private static func name(_ r: Resolution) -> String { switch r { case .plan: return "plan"; case .stands: return "stands"; case .unavailable: return "unavailable" } }
     private(set) var jobs: [[String: Any]] = []
 
     init(store: TimelineStore, writers: @escaping (String?) -> [NoteWriter], limit: @escaping (NoteWriter) async -> Int?, count: @escaping (String) -> Int,
@@ -180,7 +183,10 @@ final class RollupJob: IdleJob {
                 tried.insert(d.key)
                 // A part is cut for the writer that writes it: when the first writer fails, the part is cut again for the next one.
                 for w in await writersOf(d) {
-                    guard case .plan(let p) = await resolve(d, for: w) else { continue }
+                    let resolution = await resolve(d, for: w)
+                    decisions.append(["level": d.level.rawValue, "first": d.firstSeq, "last": d.lastSeq, "writer": w.route, "resolution": Self.name(resolution)])
+                    if decisions.count > 64 { decisions.removeFirst() }
+                    guard case .plan(let p) = resolution else { continue }
                     let all = rules(), unit = CompactionJob.source(ofNotes: [p.notes[0]])
                     let t0 = IdleWork.clock()
                     let attempt = await NoteWriting.attempt([w], stop: stop, build: { await NoteWriting.build(for: $0, source: p.source, sourceTokens: p.sourceTokens, unit: unit, rules: all, count: count) },
@@ -232,7 +238,7 @@ final class RollupJob: IdleJob {
     func discardProgress() {}
 
     var json: [String: Any] {
-        ["accepted": accepted, "rejections": rejections, "failures": failures, "jobs": jobs]
+        ["accepted": accepted, "rejections": rejections, "failures": failures, "jobs": jobs, "decisions": decisions]
     }
 
     /// The state the harness reads: what is due now with its input, and what the passes did.
