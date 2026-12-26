@@ -1,54 +1,71 @@
-479182148.2 20261224-211115-6ba5 INFO [pipeline] [turn] begin rev=1
-479182148.4 20261224-211115-6ba5 INFO [stt] [stt] reset applied lag_ms=0.0
-479182150.9 20261224-211115-6ba5 INFO [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
-479182151.2 20261224-211115-6ba5 INFO [tool] [tool] format=qwen35 source=template arch=qwen35
-479182165.0 20261224-211115-6ba5 INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
-479182298.5 20261224-211115-6ba5 INFO [llm] [llm.prefill] chunks=1 tokens=561 ms=128 max_chunk_ms=127.9 n_ubatch=128 mode=checkpoint reused=541
-479182298.6 20261224-211115-6ba5 INFO [llm] [tool] first position top="<tool_call>" p_opener=0.5779 call=true
-479182298.7 20261224-211115-6ba5 INFO [llm] [tool] first position decided ms=0
-479182298.7 20261224-211115-6ba5 INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
-479182309.8 20261224-211115-6ba5 INFO [llm] [llm.prefill] chunks=1 tokens=558 ms=3 max_chunk_ms=2.9 n_ubatch=128 mode=checkpoint reused=541
-479182432.7 20261224-211115-6ba5 INFO [llm] [tool] grammar armed ms=0.0
-479183375.2 20261224-211115-6ba5 INFO [face] [face] blink dt=6.1s
-479183454.3 20261224-211115-6ba5 INFO [llm] [tool] pass format=qwen35 first="<tool_call>" call=true grammar=triggered calls=1 dropped_after_call=0
-479183454.4 20261224-211115-6ba5 INFO [llm] [think] stripped chars=0 blocks=0
-479183454.5 20261224-211115-6ba5 INFO [llm] [llm.prefix] mode=checkpoint reused=541/558 ttft_ms=-1 prefill_ms=3 history=1
-479183454.6 20261224-211115-6ba5 INFO [llm] [llm.gen] done id=77 tokens=13 think_tokens=0 tps=10.08 reason=eog
-479183455.1 20261224-211115-6ba5 INFO [pipeline] [tool] calls=look
-479183500.6 20261224-211115-6ba5 INFO [tool] [tool] look source=fixture image=4FEB372F-990B-4E37-B1D5-5AE5CFD4F984 size=512x512
-479183500.8 20261224-211115-6ba5 INFO [tool] [tool] look -> ok final=true chars=124 images=1
-479183502.6 20261224-211115-6ba5 INFO [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
-479183512.2 20261224-211115-6ba5 INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
-479183513.6 20261224-211115-6ba5 INFO [llm] [vision] prompt tokens=623+256 positions=639 images=1
-479183755.6 20261224-211115-6ba5 INFO [harness] [harness] done id=c17981719986194 cmd=inject_audio ok=true ms=4727.1
-479184486.1 20261224-211115-6ba5 INFO [vision] [vision] encode ms=966 tokens=256 pos=16 footprint_delta_mb=15.7 thermal=2 avail_mb=2354.6 phases tok_ms=0 gpu_ms=965 copy_ms=1 gpu=true n_threads=2 qos=25
-479185289.3 20261224-211115-6ba5 INFO [llm] [llm.prefill] chunks=3 tokens=879 ms=1772 max_chunk_ms=1367.2 n_ubatch=128 mode=checkpoint reused=541
-479185578.8 20261224-211115-6ba5 INFO [pipeline] [mood] event=neutral@2 seg=0
-479185640.0 20261224-211115-6ba5 INFO [harness] [harness] cmd id=c179817200524308 cmd=wait_turn t=479185639.9
-479186280.1 20261224-211115-6ba5 INFO [llm] [think] stripped chars=0 blocks=0
-479186280.7 20261224-211115-6ba5 INFO [llm] [llm.prefix] mode=checkpoint reused=541/879 ttft_ms=2012 prefill_ms=1772 history=3
-479186281.1 20261224-211115-6ba5 INFO [llm] [llm.gen] done id=78 tokens=13 think_tokens=0 tps=4.70 reason=eog
-479186281.9 20261224-211115-6ba5 INFO [face] [face] phase=thinking->speaking
-479186285.1 20261224-211115-6ba5 INFO [tts] [tts.in] raw="The object you're holding is a solid red circle." normalized="The object you're holding is a solid red circle."
-479186291.3 20261224-211115-6ba5 INFO [tts] speak start: "The object you're holding is a solid red circle."
-479186296.5 20261224-211115-6ba5 INFO [metrics] [TTS (PocketTTS)] loading... snapshot: 1738.0 MB
-479186307.6 20261224-211115-6ba5 INFO [tts] [tts.stage] setup_ms=11
-479186958.7 20261224-211115-6ba5 INFO [face] [face] blink dt=3.6s
-479187559.8 20261224-211115-6ba5 INFO [metrics] [TTS (PocketTTS)] loaded. delta: 2.1 MB, total app: 1740.0 MB
-479187561.5 20261224-211115-6ba5 INFO [pipeline] [tts] start seg=0 begun=1
-479188145.0 20261224-211115-6ba5 INFO [pipeline] [mood] fire seg=0 mood=neutral@2 at_ms=479188144 reason=playback
-479189206.3 20261224-211115-6ba5 INFO [tts] [tts.stage] chars=48 frames=46 prefill_ms=1003 flowlm_ms=1203 flowdec_ms=599 mimi_ms=679 wall_ms=2899 llmBusy=false
-479189206.4 20261224-211115-6ba5 INFO [tts] [tts.rt] audioS=3.68 rate=1.26 llmBusy=false
-479189206.5 20261224-211115-6ba5 INFO [tts] speak generation done: 46 chunks
-479189206.7 20261224-211115-6ba5 INFO [tts] speak end
-479189334.8 20261224-211115-6ba5 INFO [idle] [idle] run job=embedding
-479190871.5 20261224-211115-6ba5 INFO [audio] [audio.in] interval_ms=10.0 p95=10.7 max=11.4 level_step_ms=12.1 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
-479191459.5 20261224-211115-6ba5 INFO [face] [face] blink dt=4.5s
-479191549.5 20261224-211115-6ba5 INFO [face] [face] phase=speaking->listening
-479191549.9 20261224-211115-6ba5 INFO [pipeline] [turn] end reason=complete rev=1
-479191651.0 20261224-211115-6ba5 INFO [harness] [harness] done id=c179817200524308 cmd=wait_turn ok=true ms=6010.9
-479193164.7 20261224-211115-6ba5 INFO [harness] [harness] cmd id=c179817201227401 cmd=tool_state t=479193164.6
-479193186.3 20261224-211115-6ba5 INFO [harness] [harness] done id=c179817201227401 cmd=tool_state ok=true ms=21.6
-479194553.4 20261224-211115-6ba5 INFO [harness] [harness] cmd id=c17981720147779 cmd=state t=479194553.3
-479195239.3 20261224-211115-6ba5 INFO [harness] [harness] done id=c17981720147779 cmd=state ok=true ms=686.0
-479195909.7 20261224-211115-6ba5 INFO [face] [face] blink dt=4.5s
+624826565.8 20261226-133840-fde8 INFO [pipeline] [turn] begin rev=1
+624826566.5 20261226-133840-fde8 INFO [stt] [stt] reset applied lag_ms=0.0
+624826587.6 20261226-133840-fde8 INFO [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+624826587.8 20261226-133840-fde8 INFO [tool] [tool] format=qwen35 source=template arch=qwen35
+624826601.4 20261226-133840-fde8 INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+624826602.8 20261226-133840-fde8 WARN [llm] [llm.prefix] checkpoint hash mismatch tokens=541: skipped
+624828021.0 20261226-133840-fde8 INFO [face] [face] blink dt=6.1s
+624828211.8 20261226-133840-fde8 INFO [harness] [harness] done id=c179831764312731 cmd=inject_audio ok=true ms=4763.3
+624829401.6 20261226-133840-fde8 INFO [harness] [harness] cmd id=c1798317649803 cmd=wait_turn t=624829401.5
+624831604.5 20261226-133840-fde8 INFO [face] [face] blink dt=3.6s
+624832798.9 20261226-133840-fde8 INFO [llm] [llm.prefix] snapshot kind=system tokens=822 mb=28.9 ms=622.0
+624833130.5 20261226-133840-fde8 INFO [llm] [llm.prefill] chunks=8 tokens=842 ms=6526 max_chunk_ms=1740.6 n_ubatch=128 mode=full reused=0
+624833131.0 20261226-133840-fde8 INFO [llm] [tool] first position top="<tool_call>" p_opener=0.7410 call=true
+624833131.2 20261226-133840-fde8 INFO [llm] [tool] first position decided ms=0
+624833131.5 20261226-133840-fde8 INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+624833159.1 20261226-133840-fde8 INFO [llm] [llm.prefill] chunks=1 tokens=839 ms=6 max_chunk_ms=6.2 n_ubatch=128 mode=checkpoint reused=822
+624833441.8 20261226-133840-fde8 INFO [llm] [tool] grammar armed ms=0.5
+624834766.3 20261226-133840-fde8 INFO [llm] [tool] pass format=qwen35 first="<tool_call>" call=true grammar=triggered calls=1 dropped_after_call=0
+624834766.5 20261226-133840-fde8 INFO [llm] [think] stripped chars=0 blocks=0
+624834766.6 20261226-133840-fde8 INFO [pipeline] [tool] calls=look
+624834766.6 20261226-133840-fde8 INFO [llm] [llm.prefix] mode=checkpoint reused=822/839 ttft_ms=-1 prefill_ms=6 history=1
+624834766.7 20261226-133840-fde8 INFO [llm] [llm.gen] done id=77 tokens=13 think_tokens=0 tps=1.59 reason=eog
+624834785.9 20261226-133840-fde8 INFO [tool] [tool] look source=fixture image=607DAE39-2E60-4068-A7DA-632729FA8370 size=512x512
+624834786.1 20261226-133840-fde8 INFO [tool] [tool] look -> ok final=true chars=124 images=1
+624834788.4 20261226-133840-fde8 INFO [llm] [tmpl] id=gguf thinking=off stops=[<|im_end|>]
+624834803.7 20261226-133840-fde8 INFO [llm] [sampler] chain=penalties,top_k,top_p,min_p,temp,dist temp=0.7 seed=-1 mirostat=0
+624834805.0 20261226-133840-fde8 INFO [llm] [vision] prompt tokens=904+256 positions=920 images=1
+624835332.4 20261226-133840-fde8 INFO [audio] [audio.in] interval_ms=10.0 p95=10.7 max=11.3 level_step_ms=12.1 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0
+624836104.7 20261226-133840-fde8 INFO [face] [face] blink dt=4.5s
+624836466.0 20261226-133840-fde8 INFO [vision] [vision] encode ms=1654 tokens=256 pos=16 footprint_delta_mb=0.0 thermal=2 avail_mb=2350.3 phases tok_ms=0 gpu_ms=1654 copy_ms=0 gpu=true n_threads=2 qos=25
+624836468.8 20261226-133840-fde8 WARN [llama] [llama] find_slot: non-consecutive token position 860 after 859 for sequence 0 with 128 new tokens
+624836469.5 20261226-133840-fde8 WARN [llama] [llama] find_slot: non-consecutive token position 860 after 859 for sequence 0 with 128 new tokens
+624836482.5 20261226-133840-fde8 WARN [llama] [llama] find_slot: non-consecutive token position 860 after 860 for sequence 0 with 128 new tokens
+624836482.9 20261226-133840-fde8 WARN [llama] [llama] find_slot: non-consecutive token position 860 after 860 for sequence 0 with 128 new tokens
+624837174.8 20261226-133840-fde8 WARN [llama] [llama] find_slot: non-consecutive token position 919 after 860 for sequence 0 with 44 new tokens
+624837175.2 20261226-133840-fde8 WARN [llama] [llama] find_slot: non-consecutive token position 919 after 860 for sequence 0 with 44 new tokens
+624837904.7 20261226-133840-fde8 INFO [llm] [llm.prefill] chunks=3 tokens=1160 ms=3095 max_chunk_ms=2363.0 n_ubatch=128 mode=checkpoint reused=822
+624838463.3 20261226-133840-fde8 INFO [pipeline] [mood] event=curious@2 seg=0
+624839026.4 20261226-133840-fde8 INFO [llm] [think] stripped chars=0 blocks=0
+624839026.9 20261226-133840-fde8 INFO [llm] [llm.prefix] mode=checkpoint reused=822/1160 ttft_ms=3522 prefill_ms=3095 history=3
+624839027.1 20261226-133840-fde8 INFO [llm] [llm.gen] done id=78 tokens=10 think_tokens=0 tps=2.37 reason=eog
+624839027.9 20261226-133840-fde8 INFO [face] [face] phase=thinking->speaking
+624839031.5 20261226-133840-fde8 INFO [tts] [tts.in] raw="You're holding a red circle." normalized="You're holding a red circle."
+624839040.3 20261226-133840-fde8 INFO [tts] speak start: "You're holding a red circle."
+624839042.1 20261226-133840-fde8 INFO [metrics] [TTS (PocketTTS)] loading... snapshot: 1748.4 MB
+624839047.7 20261226-133840-fde8 INFO [tts] [tts.stage] setup_ms=6
+624839448.5 20261226-133840-fde8 INFO [llm] [mem] settled extra_mb=270.7139091491699 observed_mb=270.7139091491699 key=Qwen_Qwen3.5-2B-Q4_K_S.gguf#1327696992|36864|proj
+624840324.2 20261226-133840-fde8 INFO [metrics] [TTS (PocketTTS)] loaded. delta: 4.2 MB, total app: 1752.6 MB
+624840324.8 20261226-133840-fde8 INFO [pipeline] [tts] start seg=0 begun=1
+624840554.8 20261226-133840-fde8 INFO [face] [face] blink dt=4.5s
+624840613.5 20261226-133840-fde8 INFO [pipeline] [mood] fire seg=0 mood=curious@2 at_ms=624840612 reason=playback
+624840995.8 20261226-133840-fde8 INFO [tts] [tts.stage] chars=28 frames=20 prefill_ms=1033 flowlm_ms=517 flowdec_ms=308 mimi_ms=414 wall_ms=1948 llmBusy=false
+624840995.9 20261226-133840-fde8 INFO [tts] [tts.rt] audioS=1.60 rate=0.82 llmBusy=false
+624840996.0 20261226-133840-fde8 INFO [tts] speak generation done: 20 chunks
+624840996.0 20261226-133840-fde8 INFO [tts] speak end
+624841099.7 20261226-133840-fde8 INFO [idle] [idle] run job=embedding
+624842149.3 20261226-133840-fde8 INFO [face] [face] phase=speaking->listening
+624842149.8 20261226-133840-fde8 INFO [pipeline] [turn] end reason=complete rev=1
+624842195.7 20261226-133840-fde8 INFO [idle] [idle] run job=prewarm
+624842277.7 20261226-133840-fde8 INFO [harness] [harness] done id=c1798317649803 cmd=wait_turn ok=true ms=12876.2
+624842448.3 20261226-133840-fde8 WARN [llama] [llama] find_slot: non-consecutive token position 856 after 855 for sequence 0 with 128 new tokens
+624842448.6 20261226-133840-fde8 WARN [llama] [llama] find_slot: non-consecutive token position 856 after 855 for sequence 0 with 128 new tokens
+624842459.4 20261226-133840-fde8 WARN [llama] [llama] find_slot: non-consecutive token position 856 after 856 for sequence 0 with 128 new tokens
+624842459.7 20261226-133840-fde8 WARN [llama] [llama] find_slot: non-consecutive token position 856 after 856 for sequence 0 with 128 new tokens
+624842942.2 20261226-133840-fde8 WARN [llama] [llama] find_slot: non-consecutive token position 928 after 856 for sequence 0 with 57 new tokens
+624842942.4 20261226-133840-fde8 WARN [llama] [llama] find_slot: non-consecutive token position 928 after 856 for sequence 0 with 57 new tokens
+624843271.1 20261226-133840-fde8 INFO [harness] [harness] cmd id=c17983176636564 cmd=tool_state t=624843271.0
+624843280.8 20261226-133840-fde8 INFO [harness] [harness] done id=c17983176636564 cmd=tool_state ok=true ms=9.7
+624844545.8 20261226-133840-fde8 INFO [harness] [harness] cmd id=c17983176646506 cmd=state t=624844545.7
+624844804.6 20261226-133840-fde8 INFO [harness] [harness] done id=c17983176646506 cmd=state ok=true ms=258.8
+624845341.6 20261226-133840-fde8 INFO [audio] [audio.in] interval_ms=10.0 p95=10.8 max=11.4 level_step_ms=11.0 io_ms=10.0 pool=48000Hz/1ch/f32 x12x8192 drops=0 stream_drops=0

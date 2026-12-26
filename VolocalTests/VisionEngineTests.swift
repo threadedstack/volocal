@@ -9,6 +9,19 @@ final class VisionEngineTests: XCTestCase {
         VisionImage(width: 2, height: 2, rgb: Data(repeating: seed, count: 12))
     }
 
+    /// Crash at launch: history keeps pixel-less images; pricing one handed `mtmd_bitmap_init` an empty buffer
+    /// with width*height*3 bytes to copy. The sizing probe must carry the full pixel buffer and the same id and size.
+    func testPixelLessImageIsPricedFromAFullSizeProbe() {
+        let full = VisionImage(width: 16, height: 12, rgb: Data(repeating: 7, count: 16 * 12 * 3))
+        let restored = full.withoutPixels()
+        XCTAssertFalse(restored.hasPixels, "the restored image has no pixels")
+        let probe = VisionContext.sizingProbe(restored)
+        XCTAssertTrue(probe.hasPixels)
+        XCTAssertEqual(probe.rgb.count, 16 * 12 * 3)
+        XCTAssertEqual([probe.id, probe.width, probe.height] as [AnyHashable], [full.id, 16, 12])
+        XCTAssertEqual(VisionContext.sizingProbe(full).rgb, full.rgb, "an image with pixels is used as is")
+    }
+
     // MARK: Media marker
 
     func testMarkerInTranscriptTextIsNeutralised() {
@@ -98,6 +111,19 @@ final class VisionEngineTests: XCTestCase {
         let none = ImageHistory.collapseAll(h)
         XCTAssertTrue(none.allSatisfy { $0.images.isEmpty })
         XCTAssertEqual(none[2].content, "(camera image) and now")
+    }
+
+    /// After a relaunch the newest image is restored pixel-less: it takes the collapsed form, so the turn tokenizes no image.
+    func testPixelLessNewestImageCollapsesInThePrompt() {
+        let h: [ChatMessage] = [ChatMessage(role: .user, content: "old", images: [image(1)]),
+                                ChatMessage(role: .user, content: "newest", images: [image(2).withoutPixels()]),
+                                ChatMessage(role: .user, content: "later")]
+        let c = ImageHistory.collapseOlder(h)
+        XCTAssertTrue(c.allSatisfy { $0.images.isEmpty })
+        XCTAssertEqual(c[1].content, "(camera image) newest")
+        let live = ImageHistory.collapseOlder(h + [ChatMessage(role: .user, content: "see", images: [image(3)])])
+        XCTAssertEqual(live[3].images.count, 1, "a live image after it still stays an image")
+        XCTAssertEqual(ImageHistory.collapseOlder(c), c)
     }
 
     func testCollapsedTurnHasNoMarker() {

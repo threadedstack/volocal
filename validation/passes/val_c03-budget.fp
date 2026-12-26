@@ -1,4 +1,4 @@
-da57b0665bcace42db52d07800cdb29cceeea3e0f58ca8d2321b8fdf49a1d234
+c24144f08a077e7de75cbc2815e7220d44078ce354ec79fe96ff5e43d27346b3
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -846,7 +846,9 @@ a977716cc0664e50  Volocal/Memory/RecallGate.swift :: RecallCalibration.depth#0
 524f07993a3d5671  Volocal/Memory/RecallGate.swift :: RecallCalibration.embedder#0
 63ec9f5ea9f1885a  Volocal/Memory/RecallGate.swift :: RecallCalibration.load#0
 38ff07be84c80916  Volocal/Memory/RecallGate.swift :: RecallCalibration.load#1
+d4178c173083b536  Volocal/Memory/RecallGate.swift :: RecallCalibration.phraseCut#0
 186a7566447f08d6  Volocal/Memory/RecallGate.swift :: RecallCalibration.shipped#0
+19cb2c6b00dfe73e  Volocal/Memory/RecallGate.swift :: RecallCalibration.topicCut#0
 b47a8a8e9ebeb9cc  Volocal/Memory/RecallGate.swift :: RecallCalibration.vectors#0
 2819e421f17a2c6b  Volocal/Memory/RecallGate.swift :: RecallCalibration[hdr]#0
 a1284663d5a5ca9b  Volocal/Memory/RecallGate.swift :: RecallGate.Decision.aboveDrop#0
@@ -1037,7 +1039,7 @@ ec867b72867e4ef9  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.RecallOu
 c1ea7cfe825738ae  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.embedder#0
 dd3094069205eb33  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.fuse#0
 aa67c2fb9248d976  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.live#0
-3eeebcbb5fb83e27  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.recall#0
+711c210a6d953a4e  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.recall#0
 bf57a3696f2748fa  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.remember#0
 a8e0f32d3e69192d  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.rrfK#0
 f6c17f8d98a42128  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.scansStarted#0

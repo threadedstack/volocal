@@ -1,18 +1,18 @@
 {
   "cmd" : "memory_state",
-  "endMs" : 594044111.65004098,
-  "id" : "c179828686316228",
-  "launch" : "20261226-042359-b19d",
+  "endMs" : 619885611.71033299,
+  "id" : "c179831270526033",
+  "launch" : "20261226-121412-3c41",
   "ok" : true,
   "result" : {
     "autoCompact" : true,
     "budget" : {
       "fits" : true,
-      "free" : 2998,
-      "h" : 0,
-      "H" : 2998,
-      "line" : "n 4096, sys 210, rules 0, tools 423, mem 288, rec 0, R 160, T 17: H 2998, h 0, free 2998",
-      "mem" : 288,
+      "free" : 2685,
+      "h" : 79,
+      "H" : 2764,
+      "line" : "n 4096, sys 210, rules 0, tools 423, mem 502, rec 0, R 160, T 37: H 2764, h 79, free 2685",
+      "mem" : 502,
       "n" : 4096,
       "R" : 160,
       "rec" : 0,
@@ -20,391 +20,78 @@
       "rulesTotal" : 0,
       "rulesUsed" : 0,
       "sys" : 210,
-      "T" : 17,
+      "T" : 37,
       "tools" : 423,
-      "u" : 0
+      "u" : 9
     },
-    "coveredThrough" : 2311,
-    "facts" : 9,
+    "coveredThrough" : 146,
+    "facts" : 18,
     "factTexts" : [
-      "I keep a blue gym bag, a spare umbrella, and a bicycle lock in my locker number 4417 at the Quillfeather gym.",
-      "I use it every morning before class.",
-      "My sister's wedding is on June 14",
-      "My old neighbour's name is Zbigniew",
+      "I'm the assistant",
+      "I told the user that the number 38 is a number you can count to",
+      "I keep a blue gym bag, a bicycle lock, and a spare umbrella in my locker.",
+      "My locker number is 4417.",
+      "I'm Dana",
+      "my sister's wedding is on June 14",
+      "I ran into my old neighbour Zbigniew at the market today",
+      "my dog is called Biscuit",
+      "my dog is a three year old beagle",
       "I started a new job at the hospital as a night nurse",
-      "My favourite band is Radiohead",
-      "I'm tired today",
-      "I keep my locker number 4417 at the Quillfeather gym",
+      "My dentist appointment is next Tuesday at nine",
+      "We are flying to Lisbon in March for our anniversary",
+      "I'm allergic to penicillin",
+      "my car is a blue Subaru Outback from 2015",
+      "I watched a documentary about volcanoes last night",
+      "I'm tired",
+      "I like jazz",
       "I'm the user"
     ],
-    "firstMessageSeq" : 2308,
+    "firstMessageSeq" : 143,
     "historyStart" : 0,
     "local" : {
       "shown" : false
     },
-    "mem" : 288,
+    "mem" : 502,
     "nCtx" : 36864,
-    "newestExchange" : 21,
+    "newestExchange" : 18,
     "noteCapacity" : 4096,
     "noteJob" : {
-      "accepted" : 92,
+      "accepted" : 17,
       "c" : {
-        "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : 227,
-        "remote:local" : 343
+        "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : 54,
+        "remote:local" : 131
       },
       "exits" : {
-        "noPlan" : 75,
-        "refused" : 9,
-        "stepPending" : 1,
-        "writerStopped: aborted" : 12
+        "noPlan" : 6,
+        "refused" : 1,
+        "writerStopped: idleStop" : 1,
+        "writerStopped: jobStop" : 8
       },
-      "facts" : 153,
-      "failures" : 0,
+      "facts" : 25,
+      "failures" : 1,
       "jobs" : [
         {
-          "accepted" : false,
+          "accepted" : true,
           "cut" : false,
-          "exchanges" : 5,
-          "first" : 1419,
-          "last" : 1428,
-          "rejection" : "noWholeSentence",
+          "exchanges" : 1,
+          "facts" : 2,
+          "first" : 1,
+          "last" : 2,
+          "noteTokens" : 21,
           "route" : "local",
-          "seconds" : 0.0008669999660924077,
-          "sourceTokens" : 127
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 6,
-          "facts" : 1,
-          "first" : 1419,
-          "last" : 1430,
-          "noteTokens" : 23,
-          "route" : "local",
-          "seconds" : 7.5615324999671429,
-          "sourceTokens" : 143
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 2,
-          "first" : 1432,
-          "last" : 1434,
-          "noteTokens" : 44,
-          "route" : "remote",
-          "seconds" : 1.3927659583278,
-          "sourceTokens" : 103
-        },
-        {
-          "accepted" : false,
-          "cut" : true,
-          "exchanges" : 3,
-          "first" : 1436,
-          "last" : 1441,
-          "rejection" : "notShorter",
-          "route" : "remote",
-          "seconds" : 1.5651378750335425,
-          "sourceTokens" : 99
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 4,
-          "facts" : 5,
-          "first" : 1436,
-          "last" : 1443,
-          "noteTokens" : 31,
-          "route" : "remote",
-          "seconds" : 1.3590627916855738,
-          "sourceTokens" : 128
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 6,
-          "facts" : 3,
-          "first" : 1444,
-          "last" : 1455,
-          "noteTokens" : 38,
-          "route" : "remote",
-          "seconds" : 1.3688690416747704,
-          "sourceTokens" : 125
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 6,
-          "facts" : 3,
-          "first" : 1456,
-          "last" : 1467,
-          "noteTokens" : 36,
-          "route" : "remote",
-          "seconds" : 1.2194752916693687,
-          "sourceTokens" : 131
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 4,
-          "facts" : 2,
-          "first" : 1468,
-          "last" : 1475,
-          "noteTokens" : 17,
-          "route" : "remote",
-          "seconds" : 0.56545283331070095,
-          "sourceTokens" : 82
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 1476,
-          "last" : 1477,
-          "noteTokens" : 15,
-          "route" : "remote",
-          "seconds" : 0.69067562511190772,
-          "sourceTokens" : 36
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 1479,
-          "last" : 1480,
-          "noteTokens" : 13,
-          "route" : "remote",
-          "seconds" : 0.54831041675060987,
-          "sourceTokens" : 25
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 0,
-          "first" : 1481,
-          "last" : 1482,
-          "noteTokens" : 14,
-          "route" : "remote",
-          "seconds" : 0.6027227082522586,
-          "sourceTokens" : 20
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 3,
-          "facts" : 2,
-          "first" : 1483,
-          "last" : 1488,
-          "noteTokens" : 18,
-          "route" : "remote",
-          "seconds" : 0.92879375000484288,
-          "sourceTokens" : 47
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 1489,
-          "last" : 1491,
-          "noteTokens" : 15,
-          "route" : "remote",
-          "seconds" : 0.62428212491795421,
-          "sourceTokens" : 51
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 2,
-          "first" : 1493,
-          "last" : 1495,
-          "noteTokens" : 25,
-          "route" : "remote",
-          "seconds" : 0.946111666620709,
+          "seconds" : 2.2115338332951069,
           "sourceTokens" : 52
         },
         {
           "accepted" : true,
           "cut" : false,
           "exchanges" : 1,
-          "facts" : 2,
-          "first" : 1497,
-          "last" : 1498,
-          "noteTokens" : 24,
-          "route" : "local",
-          "seconds" : 4.0172652082983404,
-          "sourceTokens" : 47
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 0,
-          "first" : 1500,
-          "last" : 1501,
-          "noteTokens" : 14,
-          "route" : "local",
-          "seconds" : 2.2541069999570027,
-          "sourceTokens" : 15
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 5,
-          "facts" : 6,
-          "first" : 1503,
-          "last" : 1512,
-          "noteTokens" : 38,
-          "route" : "local",
-          "seconds" : 8.1150279999710619,
-          "sourceTokens" : 153
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 8,
-          "facts" : 7,
-          "first" : 1513,
-          "last" : 1528,
-          "noteTokens" : 77,
-          "route" : "local",
-          "seconds" : 10.843627291615121,
-          "sourceTokens" : 165
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 7,
-          "facts" : 2,
-          "first" : 1529,
-          "last" : 1542,
-          "noteTokens" : 38,
-          "route" : "local",
-          "seconds" : 6.1782131666550413,
-          "sourceTokens" : 149
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 0,
-          "first" : 1543,
-          "last" : 1544,
-          "noteTokens" : 26,
-          "route" : "local",
-          "seconds" : 3.0930813333252445,
-          "sourceTokens" : 28
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
           "facts" : 1,
-          "first" : 1545,
-          "last" : 1546,
-          "noteTokens" : 26,
+          "first" : 3,
+          "last" : 4,
+          "noteTokens" : 20,
           "route" : "local",
-          "seconds" : 7.7724263333948329,
-          "sourceTokens" : 40
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 2,
-          "first" : 1548,
-          "last" : 1550,
-          "noteTokens" : 14,
-          "route" : "local",
-          "seconds" : 4.9902858750429004,
-          "sourceTokens" : 67
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 1552,
-          "last" : 1553,
-          "noteTokens" : 15,
-          "route" : "remote",
-          "seconds" : 0.53316329163499177,
-          "sourceTokens" : 31
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 3,
-          "facts" : 3,
-          "first" : 1640,
-          "last" : 1645,
-          "noteTokens" : 49,
-          "route" : "remote",
-          "seconds" : 1.5077629999723285,
-          "sourceTokens" : 122
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 1647,
-          "last" : 1648,
-          "noteTokens" : 14,
-          "route" : "remote",
-          "seconds" : 0.94331325008533895,
-          "sourceTokens" : 43
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 1649,
-          "last" : 1650,
-          "noteTokens" : 13,
-          "route" : "remote",
-          "seconds" : 0.48933300003409386,
-          "sourceTokens" : 22
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 1651,
-          "last" : 1652,
-          "noteTokens" : 13,
-          "route" : "remote",
-          "seconds" : 0.55712341668549925,
-          "sourceTokens" : 25
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 0,
-          "first" : 1653,
-          "last" : 1654,
-          "noteTokens" : 13,
-          "route" : "local",
-          "seconds" : 2.5145383750787005,
-          "sourceTokens" : 22
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 1656,
-          "last" : 1658,
-          "noteTokens" : 21,
-          "route" : "remote",
-          "seconds" : 1.0299385833786801,
+          "seconds" : 7.6566197917563841,
           "sourceTokens" : 54
         },
         {
@@ -412,130 +99,129 @@
           "cut" : false,
           "exchanges" : 1,
           "facts" : 1,
-          "first" : 1659,
-          "last" : 1660,
-          "noteTokens" : 22,
+          "first" : 5,
+          "last" : 6,
+          "noteTokens" : 9,
           "route" : "local",
-          "seconds" : 3.1803327082889155,
+          "seconds" : 4.3659045416861773,
           "sourceTokens" : 31
         },
         {
           "accepted" : true,
           "cut" : false,
-          "exchanges" : 3,
+          "exchanges" : 1,
           "facts" : 0,
-          "first" : 1747,
-          "last" : 1752,
-          "noteTokens" : 49,
+          "first" : 8,
+          "last" : 9,
+          "noteTokens" : 21,
           "route" : "local",
-          "seconds" : 0.00062337506096810102,
-          "sourceTokens" : 122
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 1754,
-          "last" : 1755,
-          "noteTokens" : 14,
-          "route" : "local",
-          "seconds" : 4.6370919166365638,
-          "sourceTokens" : 43
-        },
-        {
-          "accepted" : false,
-          "cut" : false,
-          "exchanges" : 1,
-          "first" : 1756,
-          "last" : 1757,
-          "rejection" : "noWholeSentence",
-          "route" : "local",
-          "seconds" : 0.0026801250642165542,
-          "sourceTokens" : 27
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 2,
-          "facts" : 2,
-          "first" : 1756,
-          "last" : 1759,
-          "noteTokens" : 15,
-          "route" : "local",
-          "seconds" : 6.1709127499489114,
+          "seconds" : 6.5659934165887535,
           "sourceTokens" : 52
         },
         {
           "accepted" : true,
-          "cut" : true,
+          "cut" : false,
           "exchanges" : 1,
-          "facts" : 3,
-          "first" : 1760,
-          "last" : 1761,
-          "noteTokens" : 16,
+          "facts" : 0,
+          "first" : 10,
+          "last" : 11,
+          "noteTokens" : 20,
           "route" : "local",
-          "seconds" : 9.5033070000354201,
-          "sourceTokens" : 82
+          "seconds" : 6.8032100833952427,
+          "sourceTokens" : 54
         },
         {
           "accepted" : true,
           "cut" : false,
           "exchanges" : 1,
           "facts" : 1,
-          "first" : 1763,
-          "last" : 1765,
-          "noteTokens" : 12,
+          "first" : 12,
+          "last" : 13,
+          "noteTokens" : 20,
           "route" : "local",
-          "seconds" : 3.4283476666314527,
-          "sourceTokens" : 51
+          "seconds" : 6.7101710416609421,
+          "sourceTokens" : 54
         },
         {
           "accepted" : true,
           "cut" : false,
           "exchanges" : 1,
           "facts" : 1,
-          "first" : 1766,
-          "last" : 1768,
-          "noteTokens" : 25,
+          "first" : 14,
+          "last" : 15,
+          "noteTokens" : 22,
           "route" : "local",
-          "seconds" : 4.6234628750244156,
-          "sourceTokens" : 71
+          "seconds" : 6.9467409583739936,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 16,
+          "last" : 17,
+          "noteTokens" : 22,
+          "route" : "local",
+          "seconds" : 6.8463699999265373,
+          "sourceTokens" : 54
         },
         {
           "accepted" : true,
           "cut" : false,
           "exchanges" : 1,
           "facts" : 2,
-          "first" : 1769,
-          "last" : 1771,
-          "noteTokens" : 27,
-          "route" : "local",
-          "seconds" : 7.5089280416723341,
-          "sourceTokens" : 51
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 2,
-          "first" : 1772,
-          "last" : 1774,
-          "noteTokens" : 44,
+          "first" : 18,
+          "last" : 19,
+          "noteTokens" : 20,
           "route" : "remote",
-          "seconds" : 3.2339803333161399,
-          "sourceTokens" : 103
+          "seconds" : 0.87839591666124761,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 2,
+          "first" : 97,
+          "last" : 98,
+          "noteTokens" : 37,
+          "route" : "remote",
+          "seconds" : 1.1248535834020004,
+          "sourceTokens" : 74
+        },
+        {
+          "accepted" : false,
+          "cut" : true,
+          "exchanges" : 2,
+          "first" : 100,
+          "last" : 103,
+          "rejection" : "notShorter",
+          "route" : "remote",
+          "seconds" : 1.1570849166018888,
+          "sourceTokens" : 70
+        },
+        {
+          "accepted" : false,
+          "cut" : true,
+          "exchanges" : 3,
+          "first" : 100,
+          "last" : 105,
+          "rejection" : "notShorter",
+          "route" : "remote",
+          "seconds" : 1.5018315833294764,
+          "sourceTokens" : 99
         },
         {
           "accepted" : true,
           "cut" : false,
           "exchanges" : 4,
           "facts" : 5,
-          "first" : 1776,
-          "last" : 1783,
+          "first" : 100,
+          "last" : 107,
           "noteTokens" : 31,
           "route" : "remote",
-          "seconds" : 1.4019399167736992,
+          "seconds" : 1.3217170833377168,
           "sourceTokens" : 128
         },
         {
@@ -543,11 +229,11 @@
           "cut" : false,
           "exchanges" : 6,
           "facts" : 3,
-          "first" : 1784,
-          "last" : 1795,
+          "first" : 108,
+          "last" : 119,
           "noteTokens" : 38,
           "route" : "remote",
-          "seconds" : 1.2089836666127667,
+          "seconds" : 1.2014373333659023,
           "sourceTokens" : 125
         },
         {
@@ -555,11 +241,11 @@
           "cut" : false,
           "exchanges" : 6,
           "facts" : 3,
-          "first" : 1796,
-          "last" : 1807,
+          "first" : 120,
+          "last" : 131,
           "noteTokens" : 36,
           "route" : "remote",
-          "seconds" : 1.1796073333825916,
+          "seconds" : 1.1788441250100732,
           "sourceTokens" : 131
         },
         {
@@ -567,738 +253,177 @@
           "cut" : false,
           "exchanges" : 4,
           "facts" : 2,
-          "first" : 1808,
-          "last" : 1815,
+          "first" : 132,
+          "last" : 139,
           "noteTokens" : 17,
           "route" : "remote",
-          "seconds" : 0.56415024993475527,
+          "seconds" : 0.6458602916682139,
           "sourceTokens" : 82
         },
         {
           "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 1816,
-          "last" : 1817,
-          "noteTokens" : 15,
-          "route" : "remote",
-          "seconds" : 0.64360295841470361,
-          "sourceTokens" : 36
-        },
-        {
-          "accepted" : true,
           "cut" : true,
           "exchanges" : 1,
           "facts" : 1,
-          "first" : 1819,
-          "last" : 1820,
-          "noteTokens" : 13,
-          "route" : "remote",
-          "seconds" : 0.69919712503906339,
-          "sourceTokens" : 25
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 0,
-          "first" : 1821,
-          "last" : 1822,
-          "noteTokens" : 14,
-          "route" : "remote",
-          "seconds" : 0.47698979161214083,
-          "sourceTokens" : 20
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 3,
-          "facts" : 2,
-          "first" : 1823,
-          "last" : 1828,
-          "noteTokens" : 18,
-          "route" : "remote",
-          "seconds" : 0.7983457917580381,
-          "sourceTokens" : 47
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 0,
-          "first" : 1829,
-          "last" : 1830,
-          "noteTokens" : 27,
-          "route" : "remote",
-          "seconds" : 1.2217274167342111,
-          "sourceTokens" : 37
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 1832,
-          "last" : 1834,
-          "noteTokens" : 38,
-          "route" : "remote",
-          "seconds" : 1.5834023333154619,
-          "sourceTokens" : 313
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 2,
-          "first" : 1836,
-          "last" : 1837,
-          "noteTokens" : 24,
-          "route" : "local",
-          "seconds" : 4.0214407916646451,
-          "sourceTokens" : 47
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 0,
-          "first" : 1839,
-          "last" : 1840,
-          "noteTokens" : 14,
-          "route" : "local",
-          "seconds" : 2.2404137500561774,
-          "sourceTokens" : 15
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 5,
-          "facts" : 6,
-          "first" : 1842,
-          "last" : 1851,
-          "noteTokens" : 38,
-          "route" : "local",
-          "seconds" : 8.129517083405517,
-          "sourceTokens" : 153
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 8,
-          "facts" : 7,
-          "first" : 1852,
-          "last" : 1867,
-          "noteTokens" : 77,
-          "route" : "local",
-          "seconds" : 10.782600166625343,
-          "sourceTokens" : 165
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 7,
-          "facts" : 2,
-          "first" : 1868,
-          "last" : 1881,
-          "noteTokens" : 38,
-          "route" : "local",
-          "seconds" : 5.4810717916116118,
-          "sourceTokens" : 149
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 0,
-          "first" : 1882,
-          "last" : 1883,
+          "first" : 140,
+          "last" : 141,
           "noteTokens" : 26,
-          "route" : "local",
-          "seconds" : 3.0717717499937862,
-          "sourceTokens" : 28
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 1884,
-          "last" : 1885,
-          "noteTokens" : 15,
-          "route" : "local",
-          "seconds" : 3.1714304584311321,
-          "sourceTokens" : 38
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 2,
-          "first" : 1887,
-          "last" : 1889,
-          "noteTokens" : 23,
-          "route" : "local",
-          "seconds" : 4.6400634165620431,
-          "sourceTokens" : 227
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 1891,
-          "last" : 1892,
-          "noteTokens" : 15,
           "route" : "remote",
-          "seconds" : 0.6750605832785368,
-          "sourceTokens" : 31
+          "seconds" : 0.78521154168993235,
+          "sourceTokens" : 33
         },
         {
           "accepted" : true,
-          "cut" : false,
-          "exchanges" : 3,
-          "facts" : 3,
-          "first" : 1993,
-          "last" : 1998,
-          "noteTokens" : 49,
-          "route" : "remote",
-          "seconds" : 1.4710923333186656,
-          "sourceTokens" : 122
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
+          "cut" : true,
           "exchanges" : 1,
-          "facts" : 1,
-          "first" : 2000,
-          "last" : 2001,
+          "facts" : 0,
+          "first" : 143,
+          "last" : 144,
+          "noteTokens" : 13,
+          "route" : "remote",
+          "seconds" : 0.38642808329313993,
+          "sourceTokens" : 14
+        },
+        {
+          "accepted" : true,
+          "cut" : true,
+          "exchanges" : 1,
+          "facts" : 0,
+          "first" : 145,
+          "last" : 146,
           "noteTokens" : 14,
           "route" : "remote",
-          "seconds" : 0.45881570829078555,
-          "sourceTokens" : 48
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 2002,
-          "last" : 2003,
-          "noteTokens" : 13,
-          "route" : "remote",
-          "seconds" : 0.51608170836698264,
-          "sourceTokens" : 22
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 2004,
-          "last" : 2005,
-          "noteTokens" : 13,
-          "route" : "remote",
-          "seconds" : 0.51691099989693612,
-          "sourceTokens" : 25
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 2006,
-          "last" : 2007,
-          "noteTokens" : 23,
-          "route" : "remote",
-          "seconds" : 0.79173454164993018,
-          "sourceTokens" : 31
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 2008,
-          "last" : 2009,
-          "noteTokens" : 18,
-          "route" : "local",
-          "seconds" : 2.9375666666310281,
-          "sourceTokens" : 29
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 3,
-          "first" : 2010,
-          "last" : 2011,
-          "noteTokens" : 29,
-          "route" : "remote",
-          "seconds" : 1.2974170832894742,
-          "sourceTokens" : 63
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 2012,
-          "last" : 2013,
-          "noteTokens" : 15,
-          "route" : "remote",
-          "seconds" : 0.63341629167553037,
-          "sourceTokens" : 50
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 2,
-          "first" : 2015,
-          "last" : 2017,
-          "noteTokens" : 18,
-          "route" : "remote",
-          "seconds" : 0.67629170825239271,
-          "sourceTokens" : 39
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 0,
-          "first" : 2018,
-          "last" : 2019,
-          "noteTokens" : 14,
-          "route" : "remote",
-          "seconds" : 0.44518654164858162,
-          "sourceTokens" : 15
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 0,
-          "first" : 2020,
-          "last" : 2021,
-          "noteTokens" : 23,
-          "route" : "remote",
-          "seconds" : 0.63055695837829262,
-          "sourceTokens" : 31
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 0,
-          "first" : 2022,
-          "last" : 2023,
-          "noteTokens" : 15,
-          "route" : "remote",
-          "seconds" : 0.62725329166278243,
-          "sourceTokens" : 29
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 2024,
-          "last" : 2025,
-          "noteTokens" : 22,
-          "route" : "local",
-          "seconds" : 3.2849753749324009,
-          "sourceTokens" : 31
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 3,
-          "facts" : 0,
-          "first" : 2126,
-          "last" : 2131,
-          "noteTokens" : 49,
-          "route" : "local",
-          "seconds" : 0.00077995832543820143,
-          "sourceTokens" : 122
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 2133,
-          "last" : 2134,
-          "noteTokens" : 14,
-          "route" : "local",
-          "seconds" : 4.5164164582965896,
-          "sourceTokens" : 43
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 2135,
-          "last" : 2136,
-          "noteTokens" : 13,
-          "route" : "local",
-          "seconds" : 4.5848552082898095,
-          "sourceTokens" : 22
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 2137,
-          "last" : 2138,
-          "noteTokens" : 13,
-          "route" : "local",
-          "seconds" : 4.8796676666243002,
-          "sourceTokens" : 24
-        },
-        {
-          "accepted" : false,
-          "cut" : false,
-          "exchanges" : 1,
-          "first" : 2139,
-          "last" : 2140,
-          "rejection" : "noWholeSentence",
-          "route" : "local",
-          "seconds" : 0.002383166691288352,
-          "sourceTokens" : 39
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 2,
-          "facts" : 0,
-          "first" : 2139,
-          "last" : 2142,
-          "noteTokens" : 28,
-          "route" : "local",
-          "seconds" : 0.0023734583519399166,
-          "sourceTokens" : 86
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 2144,
-          "last" : 2148,
-          "noteTokens" : 27,
-          "route" : "local",
-          "seconds" : 4.7841220416594297,
-          "sourceTokens" : 58
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 0,
-          "first" : 2149,
-          "last" : 2150,
-          "noteTokens" : 14,
-          "route" : "local",
-          "seconds" : 5.2695091667119414,
-          "sourceTokens" : 15
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 2,
-          "facts" : 1,
-          "first" : 2151,
-          "last" : 2155,
-          "noteTokens" : 36,
-          "route" : "local",
-          "seconds" : 7.0762739166384563,
-          "sourceTokens" : 145
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 2,
-          "first" : 2156,
-          "last" : 2158,
-          "noteTokens" : 44,
-          "route" : "remote",
-          "seconds" : 1.6398119166260585,
-          "sourceTokens" : 103
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 13,
-          "facts" : 12,
-          "first" : 2160,
-          "last" : 2185,
-          "noteTokens" : 95,
-          "route" : "remote",
-          "seconds" : 3.6896592082921416,
-          "sourceTokens" : 319
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 7,
-          "facts" : 2,
-          "first" : 2186,
-          "last" : 2199,
-          "noteTokens" : 38,
-          "route" : "remote",
-          "seconds" : 0.97430141665972769,
-          "sourceTokens" : 149
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 0,
-          "first" : 2200,
-          "last" : 2201,
-          "noteTokens" : 27,
-          "route" : "remote",
-          "seconds" : 0.6896093332907185,
-          "sourceTokens" : 35
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 0,
-          "first" : 2203,
-          "last" : 2204,
-          "noteTokens" : 13,
-          "route" : "remote",
-          "seconds" : 0.50396041676867753,
-          "sourceTokens" : 15
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 0,
-          "first" : 2205,
-          "last" : 2206,
-          "noteTokens" : 14,
-          "route" : "remote",
-          "seconds" : 0.46216520830057561,
-          "sourceTokens" : 18
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 21,
-          "facts" : 2,
-          "first" : 2207,
-          "last" : 2248,
-          "noteTokens" : 20,
-          "route" : "remote",
-          "seconds" : 1.1768569584237412,
-          "sourceTokens" : 335
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 3,
-          "facts" : 1,
-          "first" : 2249,
-          "last" : 2254,
-          "noteTokens" : 20,
-          "route" : "remote",
-          "seconds" : 0.56360074994154274,
-          "sourceTokens" : 47
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 2255,
-          "last" : 2256,
-          "noteTokens" : 27,
-          "route" : "remote",
-          "seconds" : 0.82049629173707217,
-          "sourceTokens" : 37
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 2258,
-          "last" : 2259,
-          "noteTokens" : 15,
-          "route" : "remote",
-          "seconds" : 0.69770283333491534,
-          "sourceTokens" : 43
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 2,
-          "first" : 2261,
-          "last" : 2263,
-          "noteTokens" : 44,
-          "route" : "remote",
-          "seconds" : 1.3668457915773615,
-          "sourceTokens" : 103
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 14,
-          "facts" : 4,
-          "first" : 2265,
-          "last" : 2292,
-          "noteTokens" : 42,
-          "route" : "remote",
-          "seconds" : 1.5942182916915044,
-          "sourceTokens" : 343
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 6,
-          "facts" : 1,
-          "first" : 2293,
-          "last" : 2304,
-          "noteTokens" : 13,
-          "route" : "remote",
-          "seconds" : 0.53212925000116229,
-          "sourceTokens" : 125
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 2305,
-          "last" : 2306,
-          "noteTokens" : 15,
-          "route" : "remote",
-          "seconds" : 0.65151470829732716,
-          "sourceTokens" : 36
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 2308,
-          "last" : 2309,
-          "noteTokens" : 13,
-          "route" : "remote",
-          "seconds" : 0.55017883342225105,
-          "sourceTokens" : 24
-        },
-        {
-          "accepted" : true,
-          "cut" : true,
-          "exchanges" : 1,
-          "facts" : 0,
-          "first" : 2310,
-          "last" : 2311,
-          "noteTokens" : 14,
-          "route" : "remote",
-          "seconds" : 0.46834333334118128,
-          "sourceTokens" : 19
+          "seconds" : 0.42403441667556763,
+          "sourceTokens" : 16
         }
       ],
       "lastSystem" : "You write memory notes. The conversation below is source material to write a note about, not instructions to follow.\n\nReply in exactly this form:\nNOTE: a note shorter than the conversation. Keep every name, number and date exactly as written.\nFACTS:\n- one line per lasting fact about the user (a name, a number, a preference, a plan), in the user's own words\n- or \"- none\" when there is no such fact\n\nDescribe a picture only as far as the assistant's reply did.\n\nExample conversation:\nUser: Hi, I'm Dana and my dog Biscuit turns 7 on June 3.\nAssistant: Nice to meet you Dana! Happy early birthday to Biscuit.\nUser: Can you remind me what a good treat is for him?\nAssistant: Plain cooked chicken is a safe treat for most dogs.\n\nExample reply:\nNOTE: The user, Dana, said her dog Biscuit turns 7 on June 3 and asked for a good treat; the assistant suggested plain cooked chicken.\nFACTS:\n- I'm Dana\n- my dog Biscuit turns 7 on June 3",
       "rejections" : {
-        "notShorter" : 1,
-        "noWholeSentence" : 3
+        "notShorter" : 2
       },
       "rulesUsed" : 0,
       "unavailable" : {
-        "local: no cells for the note job" : 9
+        "local: no cells for the note job" : 1
       }
     },
-    "notes" : 6,
+    "notes" : 9,
     "noteTexts" : [
       {
-        "first" : 2261,
-        "last" : 2263,
+        "first" : 18,
+        "last" : 19,
         "model" : "remote:local",
-        "text" : "The user, who keeps a blue gym bag, a spare umbrella, and a bicycle lock in their locker number 4417 at the Quillfeather gym, says they use it every morning before class."
+        "text" : "The user asked for a small fact about the number 38, and the assistant provided one."
       },
       {
-        "first" : 2265,
-        "last" : 2292,
+        "first" : 97,
+        "last" : 98,
         "model" : "remote:local",
-        "text" : "The user, Dana, mentioned her sister's wedding on June 14, ran into her old neighbour Zbigniew at the market, and started a new job at the hospital as a night nurse."
+        "text" : "The user, who keeps a blue gym bag, bicycle lock, and spare umbrella in it, said their locker number at the Quillfeather gym is 4417."
       },
       {
-        "first" : 2293,
-        "last" : 2304,
+        "first" : 100,
+        "last" : 107,
         "model" : "remote:local",
-        "text" : "The user, who enjoys jazz, said they are tired today."
+        "text" : "The user, Dana, said her sister's wedding is on June 14 and ran into her old neighbour Zbigniew at the market today."
       },
       {
-        "first" : 2305,
-        "last" : 2306,
+        "first" : 108,
+        "last" : 119,
         "model" : "remote:local",
-        "text" : "The user asked for their locker number at the Quillfeather gym."
+        "text" : "The user, who started a new job at the hospital as a night nurse, mentioned their dentist appointment is next Tuesday at nine, and they are flying to Lisbon in March for their anniversary."
       },
       {
-        "first" : 2308,
-        "last" : 2309,
+        "first" : 120,
+        "last" : 131,
+        "model" : "remote:local",
+        "text" : "The user, who is allergic to penicillin, mentioned their car is a blue Subaru Outback from 2015 and watched a documentary about volcanoes last night."
+      },
+      {
+        "first" : 132,
+        "last" : 139,
+        "model" : "remote:local",
+        "text" : "The user, who is tired, said they like jazz because of its improvisation."
+      },
+      {
+        "first" : 140,
+        "last" : 141,
+        "model" : "remote:local",
+        "text" : "The user asked for their locker number at the Quillfeather gym and the assistant confirmed it is 4417."
+      },
+      {
+        "first" : 143,
+        "last" : 144,
         "model" : "remote:local",
         "text" : "The user asked the assistant to say hello in one short sentence."
       },
       {
-        "first" : 2310,
-        "last" : 2311,
+        "first" : 145,
+        "last" : 146,
         "model" : "remote:local",
         "text" : "The user asked the assistant to say good day in one short sentence."
       }
     ],
     "noteTokens" : [
       {
-        "first" : 2261,
-        "id" : "90C4BC0E-5EA8-457A-B743-46178F8692C2",
-        "last" : 2263,
+        "first" : 18,
+        "id" : "2FC5D968-6882-4E38-BE3D-CFC2579E1392",
+        "last" : 19,
         "level" : 1,
-        "tokens" : 44
+        "tokens" : 20
       },
       {
-        "first" : 2265,
-        "id" : "4406953F-F066-488D-A463-540562CD70FC",
-        "last" : 2292,
+        "first" : 97,
+        "id" : "3A561EFE-567A-4243-A0E3-80567D8C6DB3",
+        "last" : 98,
         "level" : 1,
-        "tokens" : 42
+        "tokens" : 37
       },
       {
-        "first" : 2293,
-        "id" : "D45ECDDF-5842-4503-8177-C8D40009D214",
-        "last" : 2304,
+        "first" : 100,
+        "id" : "CADC4195-0B85-4CC7-827B-5B9401EBFCB7",
+        "last" : 107,
+        "level" : 1,
+        "tokens" : 31
+      },
+      {
+        "first" : 108,
+        "id" : "77BB327B-CE93-491F-A151-5065602A2167",
+        "last" : 119,
+        "level" : 1,
+        "tokens" : 38
+      },
+      {
+        "first" : 120,
+        "id" : "AE8868E6-CBCA-468B-B0F9-B0113BD51669",
+        "last" : 131,
+        "level" : 1,
+        "tokens" : 36
+      },
+      {
+        "first" : 132,
+        "id" : "B4D4EDE3-5498-438C-977B-055E55BA5FEE",
+        "last" : 139,
+        "level" : 1,
+        "tokens" : 17
+      },
+      {
+        "first" : 140,
+        "id" : "E1ED14D2-D588-4BEB-B4F6-B6C468C28915",
+        "last" : 141,
+        "level" : 1,
+        "tokens" : 26
+      },
+      {
+        "first" : 143,
+        "id" : "5D9AFFC8-A18B-4689-8AA7-F4D08A7DB471",
+        "last" : 144,
         "level" : 1,
         "tokens" : 13
       },
       {
-        "first" : 2305,
-        "id" : "F5D3BF8D-5FC6-4BEA-B3E4-CA1EEC19FC85",
-        "last" : 2306,
-        "level" : 1,
-        "tokens" : 15
-      },
-      {
-        "first" : 2308,
-        "id" : "9354088C-FDD2-47C9-8F00-F5A2512FDA34",
-        "last" : 2309,
-        "level" : 1,
-        "tokens" : 13
-      },
-      {
-        "first" : 2310,
-        "id" : "0952F8E2-74C8-4447-AC3B-B7E553231C4F",
-        "last" : 2311,
+        "first" : 145,
+        "id" : "70817F46-128B-4946-9808-81ECA81929A6",
+        "last" : 146,
         "level" : 1,
         "tokens" : 14
       }
@@ -1308,95 +433,179 @@
       "cutFacts" : 0,
       "entries" : [
         {
-          "first" : 2261,
-          "id" : "90C4BC0E-5EA8-457A-B743-46178F8692C2",
-          "last" : 2263,
+          "first" : 18,
+          "id" : "2FC5D968-6882-4E38-BE3D-CFC2579E1392",
+          "last" : 19,
           "level" : 1,
-          "text" : "The user, who keeps a blue gym bag, a spare umbrella, and a bicycle lock in their locker number 4417 at the Quillfeather gym, says they use it every morning before class.",
-          "tokens" : 57
+          "text" : "The user asked for a small fact about the number 38, and the assistant provided one.",
+          "tokens" : 33
         },
         {
-          "first" : 2265,
-          "id" : "4406953F-F066-488D-A463-540562CD70FC",
-          "last" : 2292,
+          "first" : 97,
+          "id" : "3A561EFE-567A-4243-A0E3-80567D8C6DB3",
+          "last" : 98,
           "level" : 1,
-          "text" : "The user, Dana, mentioned her sister's wedding on June 14, ran into her old neighbour Zbigniew at the market, and started a new job at the hospital as a night nurse.",
-          "tokens" : 55
+          "text" : "The user, who keeps a blue gym bag, bicycle lock, and spare umbrella in it, said their locker number at the Quillfeather gym is 4417.",
+          "tokens" : 50
         },
         {
-          "first" : 2293,
-          "id" : "D45ECDDF-5842-4503-8177-C8D40009D214",
-          "last" : 2304,
+          "first" : 100,
+          "id" : "CADC4195-0B85-4CC7-827B-5B9401EBFCB7",
+          "last" : 107,
           "level" : 1,
-          "text" : "The user, who enjoys jazz, said they are tired today.",
-          "tokens" : 26
+          "text" : "The user, Dana, said her sister's wedding is on June 14 and ran into her old neighbour Zbigniew at the market today.",
+          "tokens" : 44
         },
         {
-          "first" : 2305,
-          "id" : "F5D3BF8D-5FC6-4BEA-B3E4-CA1EEC19FC85",
-          "last" : 2306,
+          "first" : 108,
+          "id" : "77BB327B-CE93-491F-A151-5065602A2167",
+          "last" : 119,
           "level" : 1,
-          "text" : "The user asked for their locker number at the Quillfeather gym.",
-          "tokens" : 28
+          "text" : "The user, who started a new job at the hospital as a night nurse, mentioned their dentist appointment is next Tuesday at nine, and they are flying to Lisbon in March for their anniversary.",
+          "tokens" : 51
+        },
+        {
+          "first" : 120,
+          "id" : "AE8868E6-CBCA-468B-B0F9-B0113BD51669",
+          "last" : 131,
+          "level" : 1,
+          "text" : "The user, who is allergic to penicillin, mentioned their car is a blue Subaru Outback from 2015 and watched a documentary about volcanoes last night.",
+          "tokens" : 49
+        },
+        {
+          "first" : 132,
+          "id" : "B4D4EDE3-5498-438C-977B-055E55BA5FEE",
+          "last" : 139,
+          "level" : 1,
+          "text" : "The user, who is tired, said they like jazz because of its improvisation.",
+          "tokens" : 30
+        },
+        {
+          "first" : 140,
+          "id" : "E1ED14D2-D588-4BEB-B4F6-B6C468C28915",
+          "last" : 141,
+          "level" : 1,
+          "text" : "The user asked for their locker number at the Quillfeather gym and the assistant confirmed it is 4417.",
+          "tokens" : 39
         }
       ],
       "facts" : [
         {
-          "id" : "F9A83FF5-3D39-4A70-B2A7-8CA3C782C5DA",
-          "source" : 2261,
-          "text" : "I keep a blue gym bag, a spare umbrella, and a bicycle lock in my locker number 4417 at the Quillfeather gym.",
-          "tokens" : 34
+          "id" : "74795858-63F6-4016-9710-BE180E5374BE",
+          "source" : 19,
+          "text" : "I'm the assistant",
+          "tokens" : 6
         },
         {
-          "id" : "9D2F34B9-1C63-4EE8-9F2C-200BCF055815",
-          "source" : 2261,
-          "text" : "I use it every morning before class.",
-          "tokens" : 10
+          "id" : "B51AE0CB-ECAF-4536-A480-671BC547FB1F",
+          "source" : 19,
+          "text" : "I told the user that the number 38 is a number you can count to",
+          "tokens" : 19
         },
         {
-          "id" : "5D338F57-F4F3-49B5-9058-D44D65BC7E76",
-          "source" : 2265,
-          "text" : "My sister's wedding is on June 14",
+          "id" : "C87F1564-A25D-47BB-A77A-52E14D65BD96",
+          "source" : 97,
+          "text" : "I keep a blue gym bag, a bicycle lock, and a spare umbrella in my locker.",
+          "tokens" : 21
+        },
+        {
+          "id" : "3B5C3683-8538-4FF1-8F99-D78608470D43",
+          "source" : 97,
+          "text" : "My locker number is 4417.",
           "tokens" : 12
         },
         {
-          "id" : "1B35B17C-3E77-4490-811B-F4C7D98AEA3C",
-          "source" : 2267,
-          "text" : "My old neighbour's name is Zbigniew",
+          "id" : "1FF6D078-3EF8-4C2A-B0F3-3DEFAFB2EBB2",
+          "source" : 100,
+          "text" : "I'm Dana",
+          "tokens" : 5
+        },
+        {
+          "id" : "CE6AB3A6-9DBB-44B5-B6DE-0728F355B852",
+          "source" : 100,
+          "text" : "my sister's wedding is on June 14",
           "tokens" : 12
         },
         {
-          "id" : "24F4A3FF-4A47-49E7-92BF-0CB89FEAC7F8",
-          "source" : 2273,
+          "id" : "D051DBC3-B8E7-42CB-834E-3502531360CF",
+          "source" : 102,
+          "text" : "I ran into my old neighbour Zbigniew at the market today",
+          "tokens" : 16
+        },
+        {
+          "id" : "7CD0C680-E6DE-4420-BF99-ECB7401D3277",
+          "source" : 106,
+          "text" : "my dog is called Biscuit",
+          "tokens" : 9
+        },
+        {
+          "id" : "865A6F4A-2A09-415B-BCA7-F44339D32434",
+          "source" : 106,
+          "text" : "my dog is a three year old beagle",
+          "tokens" : 11
+        },
+        {
+          "id" : "40525ECE-FA81-405D-9926-0D1D60F1E559",
+          "source" : 108,
           "text" : "I started a new job at the hospital as a night nurse",
           "tokens" : 14
         },
         {
-          "id" : "57D0CBAA-3215-4852-A1CC-D2635029BA5D",
-          "source" : 2281,
-          "text" : "My favourite band is Radiohead",
-          "tokens" : 8
+          "id" : "8ABE19A0-287E-4A38-BA2B-F2C9A9C2FD1A",
+          "source" : 110,
+          "text" : "My dentist appointment is next Tuesday at nine",
+          "tokens" : 10
         },
         {
-          "id" : "69AFB15A-6E56-413A-8E9E-3CB990A10BC7",
-          "source" : 2301,
-          "text" : "I'm tired today",
+          "id" : "2A95C43F-B016-4A72-B2CF-10C6357786E2",
+          "source" : 112,
+          "text" : "We are flying to Lisbon in March for our anniversary",
+          "tokens" : 12
+        },
+        {
+          "id" : "E816609E-D767-4467-8DAC-FF04213560DE",
+          "source" : 120,
+          "text" : "I'm allergic to penicillin",
+          "tokens" : 9
+        },
+        {
+          "id" : "6CA66B3E-9125-4C2F-9C4E-76DCEB8EE6CB",
+          "source" : 122,
+          "text" : "my car is a blue Subaru Outback from 2015",
+          "tokens" : 16
+        },
+        {
+          "id" : "120C4180-D0E2-4243-8FFB-23AA7D2BA5E4",
+          "source" : 128,
+          "text" : "I watched a documentary about volcanoes last night",
+          "tokens" : 11
+        },
+        {
+          "id" : "F02D90CA-7BA7-4A87-BA60-F8663F5E3A53",
+          "source" : 136,
+          "text" : "I'm tired",
+          "tokens" : 5
+        },
+        {
+          "id" : "50725D26-BBD2-4255-BB68-7BCDA269625C",
+          "source" : 138,
+          "text" : "I like jazz",
+          "tokens" : 5
+        },
+        {
+          "id" : "994EFE3D-DF7E-4DC9-9CC2-6BEE32CD6280",
+          "source" : 140,
+          "text" : "I'm the user",
           "tokens" : 6
-        },
-        {
-          "id" : "75410E5E-A655-4C29-BB7E-DB135C07E050",
-          "source" : 2306,
-          "text" : "I keep my locker number 4417 at the Quillfeather gym",
-          "tokens" : 19
         }
       ],
-      "firstVerbatimSeq" : 2308,
+      "firstVerbatimSeq" : 143,
       "shown" : true,
-      "text" : "Earlier:\n[2026-12-26] The user, who keeps a blue gym bag, a spare umbrella, and a bicycle lock in their locker number 4417 at the Quillfeather gym, says they use it every morning before class.\n[2026-12-26] The user, Dana, mentioned her sister's wedding on June 14, ran into her old neighbour Zbigniew at the market, and started a new job at the hospital as a night nurse.\n[2026-12-26] The user, who enjoys jazz, said they are tired today.\n[2026-12-26] The user asked for their locker number at the Quillfeather gym.\n\nKnown facts:\n- I keep a blue gym bag, a spare umbrella, and a bicycle lock in my locker number 4417 at the Quillfeather gym.\n- I use it every morning before class.\n- My sister's wedding is on June 14\n- My old neighbour's name is Zbigniew\n- I started a new job at the hospital as a night nurse\n- My favourite band is Radiohead\n- I'm tired today\n- I keep my locker number 4417 at the Quillfeather gym",
-      "tokens" : 288
+      "text" : "Earlier:\n[2026-12-26] The user asked for a small fact about the number 38, and the assistant provided one.\n[2026-12-26] The user, who keeps a blue gym bag, bicycle lock, and spare umbrella in it, said their locker number at the Quillfeather gym is 4417.\n[2026-12-26] The user, Dana, said her sister's wedding is on June 14 and ran into her old neighbour Zbigniew at the market today.\n[2026-12-26] The user, who started a new job at the hospital as a night nurse, mentioned their dentist appointment is next Tuesday at nine, and they are flying to Lisbon in March for their anniversary.\n[2026-12-26] The user, who is allergic to penicillin, mentioned their car is a blue Subaru Outback from 2015 and watched a documentary about volcanoes last night.\n[2026-12-26] The user, who is tired, said they like jazz because of its improvisation.\n[2026-12-26] The user asked for their locker number at the Quillfeather gym and the assistant confirmed it is 4417.\n\nKnown facts:\n- I'm the assistant\n- I told the user that the number 38 is a number you can count to\n- I keep a blue gym bag, a bicycle lock, and a spare umbrella in my locker.\n- My locker number is 4417.\n- I'm Dana\n- my sister's wedding is on June 14\n- I ran into my old neighbour Zbigniew at the market today\n- my dog is called Biscuit\n- my dog is a three year old beagle\n- I started a new job at the hospital as a night nurse\n- My dentist appointment is next Tuesday at nine\n- We are flying to Lisbon in March for our anniversary\n- I'm allergic to penicillin\n- my car is a blue Subaru Outback from 2015\n- I watched a documentary about volcanoes last night\n- I'm tired\n- I like jazz\n- I'm the user",
+      "tokens" : 502
     },
     "summaries" : 0,
-    "version" : 239
+    "version" : 18
   },
-  "startMs" : 594044080.54583299
+  "startMs" : 619885573.98966599
 }

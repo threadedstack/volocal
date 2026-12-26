@@ -1,4 +1,4 @@
-7f4b83a5f5b76c6c4f7fcb6855a476ba8381699da9bef19a973146928808c6b4
+098e7a38ae93a8fa9d5642a5c0e6296cc68627ba4ac6311a1fbdb581dec3a1cf
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -329,18 +329,28 @@ e338dea36ccefc29  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.write#0
 c09f1b62e7a4cf0c  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider.complete#0
 899e84acf85e5835  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider[hdr]#0
 55aac2c2aa641984  Volocal/LLM/RemoteHistoryCut.swift :: <rest>
+f3b5565eb665744e  Volocal/LLM/RemoteHistoryCut.swift :: FramingSample.extra#0
+04aa6fbb3ec1c3e1  Volocal/LLM/RemoteHistoryCut.swift :: FramingSample.messages#0
+cb2c009aec9f6c00  Volocal/LLM/RemoteHistoryCut.swift :: FramingSample[hdr]#0
 cde96b28b169bf40  Volocal/LLM/RemoteHistoryCut.swift :: LLMManager.charsPerToken#0
-01f77b30cb24332f  Volocal/LLM/RemoteHistoryCut.swift :: LLMManager.cutForRemote#0
+90bb6ec67b23303f  Volocal/LLM/RemoteHistoryCut.swift :: LLMManager.cutForRemote#0
 a8e45148d2758059  Volocal/LLM/RemoteHistoryCut.swift :: LLMManager.fitWhole#0
+17fde215d69eca71  Volocal/LLM/RemoteHistoryCut.swift :: LLMManager.nextRemoteMemory#0
+737de84bb7a91f39  Volocal/LLM/RemoteHistoryCut.swift :: LLMManager.remoteWindow#0
 ea54d881ffe2387b  Volocal/LLM/RemoteHistoryCut.swift :: LLMManager[hdr]#0
+3518d9b1376559ad  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.absorb#0
+97b380da402f3be0  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.adopt#0
 3986f3de5b47ad21  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.anchor#0
-bd410b9ced6619b2  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.framing#0
-fa512f3d1e3e84f4  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.framing#1
+ef088ed525c98a48  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.endpoint#0
+c5b9a9d3a8874289  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.framing#0
+bd410b9ced6619b2  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.framing#1
+fa512f3d1e3e84f4  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.framing#2
 404ea8c25793d11b  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.lastCounted#0
 9888a14ed4f9913d  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.memory#0
-0cd91acc6d6e7a07  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.perMessageTokens#0
-0cad2d951a9882f1  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.reset#0
+34dbdc0824816e3a  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.proven#0
+f0ca35da70a8aabe  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.reset#0
 d24af8a893ffba75  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.retainedID#0
+4f179c0b02180e5d  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.samples#0
 e35f4d0017217c7c  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.start#0
 6c5208516bcfc3eb  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.stepNow#0
 2ae09403f3eb0b3d  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut[hdr]#0
@@ -541,7 +551,7 @@ acf7f8f2bca2e71e  Volocal/Pipeline/NoteJob.swift :: NoteJob.onRulesUsed#0
 353433ae407fdbf0  Volocal/Pipeline/NoteJob.swift :: NoteJob.remember#0
 246a36fac1ffc989  Volocal/Pipeline/NoteJob.swift :: NoteJob.rules#0
 0244a492742e858a  Volocal/Pipeline/NoteJob.swift :: NoteJob.rulesUsed#0
-96d2421e5aacdb92  Volocal/Pipeline/NoteJob.swift :: NoteJob.run#0
+deee7064ce2f3159  Volocal/Pipeline/NoteJob.swift :: NoteJob.run#0
 cf15e8508529a580  Volocal/Pipeline/NoteJob.swift :: NoteJob.size#0
 f079b52bdf51e8ab  Volocal/Pipeline/NoteJob.swift :: NoteJob.sizes#0
 bae5c5b6d211766b  Volocal/Pipeline/NoteJob.swift :: NoteJob.stepPending#0
@@ -709,7 +719,7 @@ b59b1b94f331f3cd  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallCa
 fd39f0f56a17d699  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallEmbedder#0
 faf6b415edd5c9ef  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallEnabled#0
 40abf6bc46cc71d6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallMeasurements#0
-d4c0486ddccb6380  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallReport#0
+75bf14638d5ba02a  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallReport#0
 291e05b48f6c5749  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallReportedWindow#0
 699379bc4803ae8d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallWaitSetting#0
 0ad467489f30656c  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallWithinWait#0
@@ -729,6 +739,7 @@ f93af89278957e65  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollKey#
 70b8b5eb0dbde4ee  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.routeLog#0
 ad3c061bf23738b0  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runToolStep#0
 8ead27be5210c134  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#0
+83b48a5c84de1faf  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#1
 337f203a08ae779e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentBegan#0
 0382c6e7db226981  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentInWork#0
 833a0174600dd586  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentObserver#0
@@ -778,7 +789,7 @@ bf63d0a3629799d7  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.vision#0
 89d8544c8c5d9db4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline[hdr]#0
 c0765959b4ffd08f  Volocal/Pipeline/VoicePipeline.swift :: logger#0
 bcbfa31f132a32b4  scripts/c01-lib.sh :: <file>
-27407f16312bd682  scripts/fixtures/t05-seed.py :: <file>
+c1558a47364dbbed  scripts/fixtures/t05-seed.py :: <file>
 650c2f594a7e18c3  scripts/mac-llm-server.sh :: <file>
 04b0d5efc4c01269  scripts/review.sh :: <file>
 c5b3737a2eb3d915  validation/t05-remote.sh :: <file>

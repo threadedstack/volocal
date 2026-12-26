@@ -1,66 +1,66 @@
 {
   "cmd" : "vision_describe",
-  "endMs" : 478552495.805291,
-  "id" : "c179817136729358",
-  "launch" : "20261224-210205-abdc",
+  "endMs" : 624530541.10450006,
+  "id" : "c179831734523261",
+  "launch" : "20261226-133501-6d0b",
   "ok" : true,
   "result" : {
-    "answer" : "Red",
+    "answer" : "The image shows a solid circle, and its color is red.",
     "ceilingMB" : 4096,
     "height" : 512,
     "image" : "red-circle.png",
-    "peakMB" : 1533.4000000000001,
-    "peakPctOfCeiling" : 37.399999999999999,
+    "peakMB" : 1562.4000000000001,
+    "peakPctOfCeiling" : 38.100000000000001,
     "turns" : [
       {
-        "answer" : "Red",
+        "answer" : "The image shows a solid circle, and its color is red.",
         "imageTokens" : 256,
         "mode" : "full",
-        "prefillMs" : 3632.3682920000001,
+        "prefillMs" : 3010.4221659999998,
         "prompt" : "What color is it?",
         "reason" : "eog",
         "reused" : 0,
-        "tokens" : 296
+        "tokens" : 719
       },
       {
-        "answer" : "Circle",
+        "answer" : "The image shows a circle.",
         "imageTokens" : 256,
         "mode" : "checkpoint",
-        "prefillMs" : 310.45316700000001,
+        "prefillMs" : 128.01920799999999,
         "prompt" : "And what shape?",
         "reason" : "eog",
-        "reused" : 282,
-        "tokens" : 311
+        "reused" : 705,
+        "tokens" : 746
       }
     ],
     "vision" : {
       "droppedByWarning" : false,
       "encodeCount" : 4,
       "encoderBufferBytesConstant" : 16777216,
-      "firstEncodeFootprintDeltaMB" : 12.1,
-      "footprintMB" : 1533.4000000000001,
+      "firstEncodeFootprintDeltaMB" : 0,
+      "footprintMB" : 1562.3,
       "gpu" : true,
-      "lastEncodeFootprintDeltaMB" : 5.7000000000000002,
-      "lastEncodeMs" : 1485.3869676589966,
+      "lastEncodeFootprintDeltaMB" : 8.1999999999999993,
+      "lastEncodeMs" : 814.14902210235596,
       "lastEncodeTokens" : 256,
       "lastPrefill" : {
         "chunks" : 2,
         "imageTokens" : 256,
         "mode" : "checkpoint",
-        "ms" : 310.45316700000001,
-        "reused" : 282,
-        "tokens" : 311
+        "ms" : 128.01920799999999,
+        "reused" : 705,
+        "tokens" : 746
       },
       "loaded" : true,
-      "loadFootprintDeltaMB" : 706.29999999999995,
-      "loadMs" : 829.57994937896729,
-      "marker" : "<__media_9b3d979347793528__>",
+      "loadFootprintDeltaMB" : 707.5,
+      "loadMs" : 860.25893688201904,
+      "marker" : "<__media_15f5d735d32b3960__>",
       "mrope" : true,
       "nCtx" : 36864,
-      "path" : "\/var\/mobile\/Containers\/Data\/Application\/ECB6CF49-9BD3-4307-A9B6-F99A9FE9F7AD\/Documents\/models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/mmproj-Qwen_Qwen3.5-2B-f16.gguf",
+      "path" : "\/var\/mobile\/Containers\/Data\/Application\/C7D87605-1481-4083-8643-5B82DB4C7149\/Documents\/models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/mmproj-Qwen_Qwen3.5-2B-f16.gguf",
       "pendingImages" : 0
     },
     "width" : 512
   },
-  "startMs" : 478547614.65866601
+  "startMs" : 624525974.87904096
 }
