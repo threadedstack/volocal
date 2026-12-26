@@ -73,6 +73,8 @@ final class NoteJob: IdleJob {
     private(set) var accepted = 0
     private(set) var rejections: [String: Int] = [:]
     private(set) var failures = 0
+    /// How often a writer could not take a request, by the reason it gave (the harness shows why no note was written).
+    private(set) var unavailable: [String: Int] = [:]
     private(set) var factsSaved = 0
     private(set) var jobs: [[String: Any]] = []
     /// The system prompt of the last request: the harness shows that the memory-writing rules are in it (and, with none on, that it is the fixed prompt).
@@ -177,6 +179,7 @@ final class NoteJob: IdleJob {
             let attempt = await NoteWriting.attempt(ws, stop: stop, build: { await NoteWriting.build(for: $0, source: plan.source, sourceTokens: plan.sourceTokens, unit: single, rules: all, count: count) },
                                                     sent: { [self] r, used in lastSystem = r.system; rulesUsed = used; onRulesUsed(used) })
             failures += attempt.failures
+            for w in attempt.unavailable { unavailable[w, default: 0] += 1 }
             guard case .written(let output, let by) = attempt.result else { return worked }   // stopped, or every writer refused: the next break tries again
             let seconds = IdleWork.clock() - t0
             let chunk = plan.chunk
@@ -242,7 +245,7 @@ final class NoteJob: IdleJob {
     func chunkSize(model: String) -> NoteChunkSize? { sizes[model] }
 
     var json: [String: Any] {
-        ["accepted": accepted, "rejections": rejections, "failures": failures, "facts": factsSaved,
+        ["accepted": accepted, "rejections": rejections, "failures": failures, "unavailable": unavailable, "facts": factsSaved,
          "c": sizes.mapValues { $0.limit ?? NSNull() as Any }, "jobs": jobs, "lastSystem": lastSystem ?? NSNull(), "rulesUsed": rulesUsed ?? NSNull()]
     }
 }
@@ -262,6 +265,8 @@ enum NoteWriting {
         var result: Result
         /// Writers that failed (not merely unavailable).
         var failures: Int
+        /// Why each writer that was unavailable could not take the request.
+        var unavailable: [String] = []
     }
 
     /// The request one writer gets, and how many of the memory-writing `rules` it carries (4.13): the first, whole, in list order, that fit beside
@@ -275,16 +280,17 @@ enum NoteWriting {
     /// Tries the writers in order with the request each is given; `sent` sees every request before it is written.
     static func attempt(_ writers: [NoteWriter], stop: IdleStop, build: (NoteWriter) async -> (NoteRequest, Int), sent: (NoteRequest, Int) -> Void = { _, _ in }) async -> Attempt {
         var failures = 0
+        var why: [String] = []
         for w in writers {
             let (request, used) = await build(w)
             sent(request, used)
             switch await w.write(request, stop: stop) {
-            case .written(let o): return Attempt(result: .written(o, w), failures: failures)
-            case .stopped: return Attempt(result: .stopped, failures: failures)
-            case .unavailable(let why): logger.info("[notes] \(w.route) unavailable: \(why)")
+            case .written(let o): return Attempt(result: .written(o, w), failures: failures, unavailable: why)
+            case .stopped: return Attempt(result: .stopped, failures: failures, unavailable: why)
+            case .unavailable(let reason): why.append("\(w.route): \(reason)"); logger.info("[notes] \(w.route) unavailable: \(reason)")
             case .failed(let why): failures += 1; logger.warning("[notes] \(w.route) failed: \(why)")
             }
         }
-        return Attempt(result: .refused, failures: failures)
+        return Attempt(result: .refused, failures: failures, unavailable: why)
     }
 }

@@ -116,7 +116,8 @@ PY
 )"
 c seed bg_seed "{\"exchanges\":$EXCH,\"messageTokens\":60}"
 c cn compact_now '{"wait":420}' 460
-ck "$EV/$KEY-cn.json" 'r["coveredThrough"]>=r["needed"]' "the step was started with every note it needs written ($(j cn 'r["how"]'))"
+c cns memory_state
+ck "$EV/$KEY-cn.json" 'r["coveredThrough"]>=r["needed"]' "the step was started with every note it needs written ($(j cn 'r.get("how", r.get("error"))'); writers unavailable: $(j cns 'r["noteJob"]["unavailable"]'))"
 
 # 3. (i) Recall on, the memory block shows the note and the fact line.
 turn i1 "What is my locker number?"
