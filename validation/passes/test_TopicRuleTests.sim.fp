@@ -1,4 +1,4 @@
-e404bf878ad51e809852bf68c7c1894099f292a262570636a559732e5a81d750
+f0dd67ce41db43387d56bf65a6048fe539b1b89e5ba07bf54da835a5ef48d12c
 v2
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsLLM.swift :: <rest>
 5e4ea1b615ee5140  Volocal/Debug/HarnessCommandsLLM.swift :: HarnessCommandsLLM.conversation#0
@@ -160,6 +160,7 @@ bbb76ad07b315324  Volocal/Memory/EmbedderModel.swift :: <rest>
 3a5042867414bb07  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.State.label#0
 04f132640cc5e3cf  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.State[hdr]#0
 cf116a6a9457f9bf  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.defaultResidentBytes#0
+fc0fd0e3f99f3d5a  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.defaults#0
 6b296951b9f34edd  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.download#0
 ecf2c96513f64ed5  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.downloadAttempts#0
 9103e02c6dc65e6e  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.downloader#0
@@ -172,13 +173,13 @@ b920e8a99bef71a0  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.file#0
 3a01e9bfecf0d778  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.freedByMemoryWarning#0
 3cdfae9d28a7f272  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.freeing#0
 ee25c7fdb6de782a  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.gate#0
-801fe52583d2c014  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.init#0
+f10eaa02108a93fc  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.init#0
 7bcbe3df4c4a6c89  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.isLoaded#0
 3102e60321cc2a00  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.lastRelease#0
-29f7290711962c1d  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.load#0
+94d97ed0948c7c9d  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.load#0
 56b020c9a4438fc8  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.loadIfPossible#0
 771bbfcfc1bec6ff  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.loading#0
-da61617f55e5bb79  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.measuredResidentBytes#0
+4a3b4e97742f2b8e  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.measuredResidentBytes#0
 7e0840b636ed99bf  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.modelID#0
 bc07e6ae31e30fb9  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.observers#0
 ad35c2eab7dd8361  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.onChange#0
@@ -269,7 +270,9 @@ a977716cc0664e50  Volocal/Memory/RecallGate.swift :: RecallCalibration.depth#0
 524f07993a3d5671  Volocal/Memory/RecallGate.swift :: RecallCalibration.embedder#0
 63ec9f5ea9f1885a  Volocal/Memory/RecallGate.swift :: RecallCalibration.load#0
 38ff07be84c80916  Volocal/Memory/RecallGate.swift :: RecallCalibration.load#1
+d4178c173083b536  Volocal/Memory/RecallGate.swift :: RecallCalibration.phraseCut#0
 186a7566447f08d6  Volocal/Memory/RecallGate.swift :: RecallCalibration.shipped#0
+19cb2c6b00dfe73e  Volocal/Memory/RecallGate.swift :: RecallCalibration.topicCut#0
 b47a8a8e9ebeb9cc  Volocal/Memory/RecallGate.swift :: RecallCalibration.vectors#0
 2819e421f17a2c6b  Volocal/Memory/RecallGate.swift :: RecallCalibration[hdr]#0
 a1284663d5a5ca9b  Volocal/Memory/RecallGate.swift :: RecallGate.Decision.aboveDrop#0
@@ -400,7 +403,7 @@ ec867b72867e4ef9  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.RecallOu
 c1ea7cfe825738ae  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.embedder#0
 dd3094069205eb33  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.fuse#0
 aa67c2fb9248d976  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.live#0
-3eeebcbb5fb83e27  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.recall#0
+711c210a6d953a4e  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.recall#0
 bf57a3696f2748fa  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.remember#0
 a8e0f32d3e69192d  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.rrfK#0
 f6c17f8d98a42128  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.scansStarted#0
@@ -496,6 +499,7 @@ b4f177fc84aa1cc4  Volocal/Memory/TimelineTopics.swift :: TimelineStore.topicTerm
 0a14df131e0c284c  Volocal/Memory/TimelineTopics.swift :: TimelineStore.topicTexts#0
 8c1f1719c4f9bb52  Volocal/Memory/TimelineTopics.swift :: TimelineStore.topicVectorRefs#0
 b512d78f6e4f03c1  Volocal/Memory/TimelineTopics.swift :: TimelineStore[hdr]#0
+d88aedb7bd4bef3b  Volocal/Memory/TimelineTopics.swift :: TopicIndex.indexOnSave#0
 47177db91ae4f0f3  Volocal/Memory/TimelineTopics.swift :: TopicIndex.needsWork#0
 3175aa4a39514b4e  Volocal/Memory/TimelineTopics.swift :: TopicIndex.sync#0
 6e5a1154f4e4c570  Volocal/Memory/TimelineTopics.swift :: TopicIndexJob.discardProgress#0
@@ -512,6 +516,7 @@ f54ee3e4ed735057  Volocal/Memory/TimelineTopics.swift :: TopicIndexJob.order#0
 c4b0ad60b6e6df02  Volocal/Memory/TimelineTopics.swift :: TopicIndexJob.written#0
 9c50d7c4e5ecb9f5  Volocal/Memory/TimelineTopics.swift :: TopicIndexJob[hdr]#0
 c09d61873c310664  Volocal/Memory/TimelineTopics.swift :: TopicIndex[hdr]#0
+6fb0c4436512585d  Volocal/Memory/TimelineTopics.swift :: TopicIndex[hdr]#1
 55aac2c2aa641984  Volocal/Memory/TimelineTypes.swift :: <rest>
 2aced35a91fbc8c3  Volocal/Memory/TimelineTypes.swift :: TimelineError.description#0
 2279d0bb458da08b  Volocal/Memory/TimelineTypes.swift :: TimelineError.init#0
@@ -701,6 +706,18 @@ d167ce1a183066ef  Volocal/Pipeline/IdleWork.swift :: BuildStep.keepFrom#0
 b6416d658799852e  Volocal/Pipeline/IdleWork.swift :: BuildStep.path#0
 70d074677593c71e  Volocal/Pipeline/IdleWork.swift :: BuildStep.plan#0
 a0eee57d1fde50b6  Volocal/Pipeline/IdleWork.swift :: BuildStep[hdr]#0
+6e5a1154f4e4c570  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.discardProgress#0
+453c0b365ef4f429  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.embedder#0
+ea363855de2305bc  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.hasWork#0
+f2b8877ee5289202  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.init#0
+9e1c7fbc3792dffc  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.jobOrder#0
+aed98b2263ee000c  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.json#0
+a10f3942db15ae31  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.loads#0
+d380dd6123422db9  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.model#0
+18ff33728cafffe7  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.name#0
+c56cc6af8ecc108a  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.order#0
+26d23165fe010498  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob.run#0
+ab19e8bc579c5b36  Volocal/Pipeline/IdleWork.swift :: EmbedderLoadJob[hdr]#0
 99cc2250ef9bde3e  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.cursor#0
 6e5a1154f4e4c570  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.discardProgress#0
 74f203ea05fba9a7  Volocal/Pipeline/IdleWork.swift :: EmbeddingJob.embedded#0
@@ -833,7 +850,7 @@ f4f78204679d173b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.MoodFire
 95bb536a838b11b2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.activeRoute#0
 3e7e79500612851b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.appActive#0
 12fdf69e7e45b150  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.apply#0
-a8657e7ed66a372d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.attachTimeline#0
+a00e2963773fe17e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.attachTimeline#0
 a894bb66a172f419  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.attaching#0
 4748e241520ee6b1  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.bargeConfirmed#0
 d25cf68ddb6238a5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.bargeIns#0
@@ -1061,9 +1078,12 @@ f9cbad43c6f5252d  VolocalTests/TopicRuleTests.swift :: TopicRuleTests.setRoom#0
 08896c1d31b428c4  VolocalTests/TopicRuleTests.swift :: TopicRuleTests.tearDown#0
 d343dc95fca79f97  VolocalTests/TopicRuleTests.swift :: TopicRuleTests.testAMessageWithRulesAndNoRecallIsCountedAsItsFullPromptTextAndOneWithoutIsCountedAsItsWords#0
 73db57f02fb72086  VolocalTests/TopicRuleTests.swift :: TopicRuleTests.testAPhraseIsARowOfItsOwnKindAndNeverComesBackFromRecallOrSearch#0
+8c614cfe42794c70  VolocalTests/TopicRuleTests.swift :: TopicRuleTests.testAPhraseUsesItsOwnCutAndTheTurnsCutDoesNotDecideIt#0
 2e401ab260d83182  VolocalTests/TopicRuleTests.swift :: TopicRuleTests.testARuleIsInjectedOncePerWindowAndAgainWhenItsMessageLeftThePromptWindow#0
 ec1010c6e4992a65  VolocalTests/TopicRuleTests.swift :: TopicRuleTests.testARulesMessageCarriesTheCountOfItsPromptTextAndIsCountedOnce#0
 340c0c7661dba6e5  VolocalTests/TopicRuleTests.swift :: TopicRuleTests.testASaveWritesThePhraseRowAtOnceAndTheJobWritesWhatIsMissing#0
+05583eedec550c48  VolocalTests/TopicRuleTests.swift :: TopicRuleTests.testASavedPhraseGetsItsTextRowAndVectorAtOnceWhenTheSearchModelIsReady#0
+ef6c1eb390708e83  VolocalTests/TopicRuleTests.swift :: TopicRuleTests.testASavedPhraseKeepsItsTextRowWhenTheSearchModelCannotBeLoadedNow#0
 af012060447ee47f  VolocalTests/TopicRuleTests.swift :: TopicRuleTests.testASingleOrdinaryPhraseFiresThroughTheGapAgainstTheStoredTurnsAndStaysQuietOffTopic#0
 0b1e333ea3f2312a  VolocalTests/TopicRuleTests.swift :: TopicRuleTests.testATopicRuleIsASettingKeptWithItsPhraseAndIsNotAnAlwaysRule#0
 65c9f6e487734589  VolocalTests/TopicRuleTests.swift :: TopicRuleTests.testATopicRuleIsInjectedForAMessageAboutItAndAbsentOffTopicAndWhenOff#0
@@ -1074,5 +1094,5 @@ c2f9e857f3d0d40b  VolocalTests/TopicRuleTests.swift :: TopicRuleTests.testTheCar
 7e8d4700ad1fd692  VolocalTests/TopicRuleTests.swift :: TopicRuleTests.testTheIndexIsRebuiltAfterEraseMemoryAndForANewEmbedder#0
 e98ba72e8e6f04a7  VolocalTests/TopicRuleTests.swift :: TopicRuleTests.testThePhraseGateIsTheSameUnionGate#0
 77d66710f8c382a9  VolocalTests/TopicRuleTests.swift :: TopicRuleTests.testTheRulesTakeTheSharedCeilingFirstAndTheRecallBlockGetsWhatIsLeft#0
-66775c9f8b2e6f93  VolocalTests/TopicRuleTests.swift :: TopicRuleTests.testTheWordingOfTheFrameLivesInRulesBlockOnly#0
+d523166c8a74a521  VolocalTests/TopicRuleTests.swift :: TopicRuleTests.testTheWordingOfTheFrameLivesInRulesBlockOnly#0
 baa53b74ce850c8b  VolocalTests/TopicRuleTests.swift :: TopicRuleTests[hdr]#0
