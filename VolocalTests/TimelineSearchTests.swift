@@ -57,6 +57,21 @@ final class TimelineSearchTests: XCTestCase {
         (.assistant, "Tomatoes like a lot of sun.", nil),
     ]
 
+    /// c04-lookup-remote (ii): the tool answered "nothing found" for the locker number. The row was covered by a note and by a day summary the block
+    /// showed (plan 4.9: what a shown entry covers is excluded, it is in the prompt as that entry); once the block cuts the summary it is found.
+    func testTheLockerRowIsHiddenWhileASummaryCoveringItIsShownAndFoundOnceTheSummaryIsCut() async throws {
+        let s = try await store([(.user, "My locker number is 4417, please remember it.", nil), (.assistant, "I will remember locker 4417 for you.", nil),
+                                 (.user, "Hello again.", nil), (.assistant, "Hi.", nil)])
+        _ = try await s.putNote(MemoryEntry(id: UUID(), level: .note, startTs: base, endTs: base, firstSeq: 1, lastSeq: 2, text: "The user has locker 4417."), facts: [])
+        let day = MemoryEntry(id: UUID(), level: .day, startTs: base, endTs: base, firstSeq: 1, lastSeq: 4, text: "The user mentioned a locker number of 4417.")
+        _ = try await s.putEntry(day)
+        let search = TimelineSearch(store: s, embedder: nil)
+        let hidden = await search.search("locker number", limit: 10, excluding: MemoryBlock(entries: [day]).spans)
+        XCTAssertTrue(hidden.hits.isEmpty)
+        let found = await search.search("locker number", limit: 10, excluding: [])
+        XCTAssertTrue(found.hits.contains { $0.entry == nil && [$0.turn.seq, $0.neighbour?.seq].contains(1) }, "the raw turn holding 4417")
+    }
+
     // MARK: Query builder
 
     func testQueryDropsStopWordsQuotesTermsAndPrefixesTheLast() {
