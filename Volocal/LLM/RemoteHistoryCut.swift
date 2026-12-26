@@ -26,9 +26,21 @@ final class RemoteHistoryCut {
 extension RemoteHistoryCut {
     /// What the server's template adds per message: its reported prompt tokens less what the request's parts counted to, over the messages
     /// it carried. nil when the server sent no usage (then the loaded template's markers are used) or no request was counted yet.
-    static func perMessageTokens(usagePrompt: Int?, counted: (tokens: Int, messages: Int)?) -> Int? {
+    static func perMessageTokens(usagePrompt: Int?, counted: (tokens: Int, messages: Int)?) -> Double? {
         guard let usagePrompt, let counted, counted.messages > 0 else { return nil }
-        return Int((Double(max(0, usagePrompt - counted.tokens)) / Double(counted.messages)).rounded(.up))
+        return Double(max(0, usagePrompt - counted.tokens)) / Double(counted.messages)
+    }
+
+    /// The framing of `messages` messages at `perMessage` tokens each, rounded up once over the whole (never per message: a fraction of a token
+    /// reserved for each of 80 messages is more than an exchange).
+    static func framing(_ perMessage: Double, messages: Int) -> Int {
+        Int((perMessage * Double(max(0, messages)) - 1e-9).rounded(.up))
+    }
+
+    /// The tokens message `i` of `count` carries for its framing, so that the sum over the newest `m` messages is `framing(perMessage, m)`:
+    /// the whole ceiling over any newest suffix, at most one token above the real cost.
+    static func framing(_ perMessage: Double, messageFromNewest k: Int) -> Int {
+        framing(perMessage, messages: k + 1) - framing(perMessage, messages: k)
     }
 }
 
@@ -37,9 +49,9 @@ extension LLMManager {
     /// `framed` messages that are not turns, the system block) is inside `limit`. The fitter counts text only, so keeping `t` turns leaves
     /// `limit - perMessage * (t + framed)` for their text; `t` turns fit when the fitter keeps at most `t` of them in that budget. That holds from
     /// some `t` up (a larger `t` has a smaller budget and keeps fewer), so the smallest such `t` is found by halving, and it keeps the most.
-    static func fitWhole(_ input: PromptFitter.Input, limit: Int, perMessage: Int, framed: Int, count: (String) -> Int) -> PromptFitter.Output {
+    static func fitWhole(_ input: PromptFitter.Input, limit: Int, perMessage: Double, framed: Int, count: (String) -> Int) -> PromptFitter.Output {
         let widest = PromptFitter.fit(input, budget: max(8, limit), count: count)
-        func keeping(_ t: Int) -> PromptFitter.Output { PromptFitter.fit(input, budget: max(8, limit - perMessage * (t + framed)), count: count) }
+        func keeping(_ t: Int) -> PromptFitter.Output { PromptFitter.fit(input, budget: max(8, limit - RemoteHistoryCut.framing(perMessage, messages: t + framed)), count: count) }
         var lo = 1, hi = max(1, widest.turns.count)   // at `hi` the budget is the smallest of the passes, so it keeps at most `hi`
         var best = keeping(hi)
         while lo < hi {
@@ -78,14 +90,14 @@ extension LLMManager {
         }
         // What the template adds per message: the server's own report when it sent one (its prompt tokens less what the parts counted
         // to), else the loaded template's role markers.
-        let perMessage: Int
+        let perMessage: Double
         if let measured = RemoteHistoryCut.perMessageTokens(usagePrompt: remoteIfBuilt?.lastStats.usage?.promptTokens, counted: remoteCut.lastCounted) {
             perMessage = measured
         } else {
-            perMessage = await local.perMessageTemplateTokens() ?? 0
+            perMessage = Double(await local.perMessageTemplateTokens() ?? 0)
         }
         // Every message carries the template's tokens: they are part of what it costs in the window.
-        let sized = counts.map { $0 + perMessage }
+        let sized = counts.enumerated().map { i, c in c + RemoteHistoryCut.framing(perMessage, messageFromNewest: counts.count - 1 - i) }
         // What the window leaves before the memory block: the window less the system block, the rules, the tools and the reply reserve (each
         // message carries its own template tokens in `sized`).
         let roomBase = max(0, window.tokens - budget.system - budget.rules - budget.tools - budget.reply)
