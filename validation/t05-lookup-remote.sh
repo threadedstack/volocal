@@ -136,7 +136,9 @@ cut_n() {
 import json,sys
 r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
 b=r["budget"]; blk=r["preview"]; es=sorted(blk["entries"],key=lambda e:(e["first"],e["level"]))
-idx=max(i for i,e in enumerate(es) if sys.argv[2] in e["text"])
+held=[i for i,e in enumerate(es) if sys.argv[2] in e["text"] and e["level"]>=2]
+if not held: sys.exit(0)
+idx=max(held)
 cut=sum(e["tokens"] for e in es[:idx+1])
 print(((b["sys"]+b["rul"]+b["tools"]+b["T"]+(blk["tokens"]-cut)+r["newestExchange"]+b["R"])//256)*256)
 PY
@@ -144,6 +146,7 @@ PY
 ask_cut() {
   local label="$1" fact="$2" q2="$3" q3="$4" t
   t="$(cut_n "$fact")"
+  [ -n "$t" ] || { echo "FAIL ($label) no summary in the measured block holds $fact, so there is no summary to cut"; fail=1; return; }
   echo "   window for the block that has cut the summary of $label: $t (from memory_state)"
   use_window "$t"
   $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
