@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_wait",
-  "endMs" : 555491391.15625,
-  "id" : "c179824831124454",
-  "launch" : "20261225-182245-6cbe",
+  "endMs" : 566342701.31612504,
+  "id" : "c179825916224673",
+  "launch" : "20261225-212314-7f32",
   "ok" : true,
   "result" : {
     "background" : {
@@ -14,32 +14,32 @@
       "forced" : null,
       "inPlaceRewrites" : 0,
       "lastBuild" : {
-        "buildTokens" : 692,
-        "cellsRead" : 725,
-        "footprintMB" : 522.10000000000002,
+        "buildTokens" : 763,
+        "cellsRead" : 802,
+        "footprintMB" : 578.79999999999995,
         "forced" : true,
         "k" : null,
         "leaving" : 1,
-        "readMs" : 2508.1663759999997
+        "readMs" : 2598.9187930000003
       },
       "lastSwap" : {
-        "entries" : 725,
-        "ms" : 1.119292,
-        "positions" : 725,
+        "entries" : 802,
+        "ms" : 1.3013330000000001,
+        "positions" : 802,
         "way" : 1
       },
       "mechanism" : 2,
       "mechanismLabel" : "second sequence in shared cells",
       "plan" : {
-        "build" : 734,
+        "build" : 809,
         "due" : false,
         "k" : 1,
         "leaving" : 0,
         "path" : "sharedCells",
-        "threshold" : 798
+        "threshold" : 869.5
       },
-      "readCells" : 4308,
-      "readTokensPerSecond" : 235.63598436661226,
+      "readCells" : 7156,
+      "readTokensPerSecond" : 201.31091848302978,
       "stepInProgress" : false,
       "swaps" : 2,
       "swapWay" : 1
@@ -48,7 +48,7 @@
       "blocker" : null,
       "break" : true,
       "breakSamples" : 3,
-      "breakSeconds" : 3.8459853749567023,
+      "breakSeconds" : 5.1056110972228153,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -65,23 +65,26 @@
       "runs" : {
         "build-read" : 5,
         "embedding" : 2,
-        "notes" : 1,
-        "prewarm" : 7
+        "notes" : 2,
+        "prewarm" : 6
       },
       "stops" : {
         "configuration" : 2,
         "turn" : 1
       },
       "stopStates" : {
+        "configuration" : {
+          "job" : "notes"
+        },
         "turn" : {
           "done" : 128,
           "job" : "build-read",
-          "total" : 683
+          "total" : 756
         }
       }
     },
     "reached" : true,
-    "waitedMs" : 0.27704238891601562
+    "waitedMs" : 0.25403499603271484
   },
-  "startMs" : 555491390.12933302
+  "startMs" : 566342700.40262496
 }

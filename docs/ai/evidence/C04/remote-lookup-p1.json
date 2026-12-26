@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 555569679.08033299,
-  "id" : "c179824838325655",
-  "launch" : "20261225-182245-6cbe",
+  "endMs" : 562478353.20512497,
+  "id" : "c179825529222092",
+  "launch" : "20261225-201420-1743",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 481.48116667289287,
-    "history" : 2,
+    "firstTokenMs" : 877.79829173814505,
+    "history" : 4,
     "prefix" : {
-      "mode" : "checkpoint",
+      "mode" : "full",
       "recurrent" : true,
-      "reused" : 3782,
-      "total" : 3801
+      "reused" : 0,
+      "total" : 4617
     },
     "recall" : {
       "block" : "",
@@ -32,8 +32,8 @@
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 43.675499968230724,
-      "seq" : 429,
+      "searchMs" : 39.523791754618287,
+      "seq" : 590,
       "spread" : 0,
       "termRows" : [
 
@@ -45,18 +45,21 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 43.678541667759418,
+      "totalMs" : 39.526375010609627,
       "undefined" : "fewer than two rows",
       "used" : 0
     },
-    "reply" : "I'll keep your locker number, 4417, safe on my mind.",
+    "reply" : "I won't forget it, so you can check it yourself next time you're at school.",
     "toolCalls" : [
-
+      "search_memory"
     ],
     "toolResults" : [
-
+      {
+        "name" : "search_memory",
+        "text" : "nothing found"
+      }
     ],
-    "totalMs" : 5733.5323749575764
+    "totalMs" : 5305.9692917158827
   },
-  "startMs" : 555563945.18108296
+  "startMs" : 562473046.94520795
 }
