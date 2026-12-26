@@ -170,6 +170,8 @@ expect "$EV/31-compose-after-delete.json" '"friendly" in r["persona"] and r["end
 # --- S03 persona UI: list, select/duplicate/edit via the same closures the taps run, editor, save block message
 persona_cleanup
 $D cmd set_persona '{"name":"Default"}' >/dev/null 2>&1 || true
+# The editor's rows are instantiated by the list only inside the sheet; the sheet is read in portrait (a phone left in landscape shows ~2 rows).
+$D cmd rotate '{"to":"portrait"}' >/dev/null || fail "rotate to portrait"
 c 40-open-persona.json open_persona '{}'
 expect "$EV/40-open-persona.json" 'r["presented"]' "persona sheet presented"
 $D shot S03-list >/dev/null && cp build/evidence/S03-list.png "$EV/S03-list.png" || true
