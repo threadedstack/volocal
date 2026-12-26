@@ -250,6 +250,11 @@ enum CompactionJob {
     /// What the writer's output is worth: parsed and checked against its source (4.3). The roll-up jobs (T05) read it with `facts` false: facts
     /// are carried by code from the notes and never through a summary, so no fact line of a summary is kept or checked.
     static func verdict(_ output: NoteOutput, source: String, sourceTokens: Int, count: (String) -> Int, facts: Bool = true) -> Result<Parsed, Rejection> {
+        // An output the limit cut inside its fact lines needed more than the source's size plus the form: what it would store is longer than the exchange it
+        // replaces. It is not kept without its fact lines; the exchange gets one more beside it, as for any note that is not shorter than its source (4.3).
+        if facts, !output.finished, output.text.components(separatedBy: .newlines).contains(where: { $0.trimmingCharacters(in: .whitespaces).uppercased().hasPrefix(factsLabel) }) {
+            return .failure(.notShorter)
+        }
         switch parse(output.text, finished: output.finished) {
         case .failure(let r): return .failure(r)
         case .success(var p):

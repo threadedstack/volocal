@@ -134,7 +134,16 @@ def verify(d, prefix, with_more):
     # The notes of the day that has not finished (the run's own live turns, after the newest day summary) have none yet: nothing is due for them (the gate above).
     # Every note up to the newest day summary must lie under one.
     newest = max((s["last"] for s in days), default=0)
-    uncovered = [n["id"] for n in notes if n["first"] <= newest and not any(s["first"] <= n["first"] and n["last"] <= s["last"] for s in days)]
+    # A day of real size is cut into parts of up to `c`; the note left alone after its last part is not summarised (4.3: "A span whose only input is a
+    # single note is not summarised: that note stands for the span"): the one note right after the last part of that day, before any other summary.
+    big_day = datetime.now().date() - timedelta(days=15)
+    bigs = [s for s in days if local_day(s["start"]) == big_day]
+    tail_end = max((s["last"] for s in bigs), default=None)
+    def stands(n):
+        if tail_end is None or n["first"] <= tail_end: return False
+        later = [s["first"] for s in days if s["first"] > tail_end]
+        return n["last"] < min(later, default=10 ** 12) and sum(1 for m in notes if tail_end < m["first"] < min(later, default=10 ** 12)) == 1
+    uncovered = [n["id"] for n in notes if n["first"] <= newest and not any(s["first"] <= n["first"] and n["last"] <= s["last"] for s in days) and not stands(n)]
     gate("every note is under a day summary", not uncovered, "(%d notes, %d day summaries, %d notes of the unfinished day)" % (len(notes), len(days), sum(1 for n in notes if n["first"] > newest)))
     seeded_days = list(range(35, 25, -1)) + [15, 6, 5] + ([3] if with_more else [])
     missing = [x for x in seeded_days if not any(local_day(s["start"]) == (datetime.now().date() - timedelta(days=x)) for s in days)]

@@ -70,7 +70,8 @@ c win0 budget_state '{"refresh":true}'
 ckr win0 'r["path"]=="remote" and r["windowSource"]=="server"' "the remote window is the one the server reports ($(jr win0 'r["n"]'))"
 
 # 1. The fact in the first exchange, its note and fact line written by the remote model; the window filled and a step started.
-turn p1 "My locker number is 4417, please remember it."
+# The exchange is long enough that its note and its fact line together are shorter than it (4.3): a 37-token exchange got a 33-token note from the remote model and no room for a fact line.
+turn p1 "My locker number is 4417, please remember it. I keep my blue gym bag, a spare umbrella and my bicycle lock in it, and I use it every morning before class."
 c ts0 timeline_state; LAST="$(jr ts0 'r["nextSeq"]-1')"
 for _ in $(seq 1 30); do
   $D cmd bg_wait '{"for":"idle","timeout":10}' 30 >/dev/null 2>&1
@@ -184,7 +185,8 @@ PY
 ckr pre '"'"$CUT"'"=="1"' "the next request's memory block holds neither the note nor the fact line (the 4.2 order cut them)"
 # The block of a request is kept while the window starts at the same exchange (the server's prefix cache holds); a step builds it again over what is saved now.
 c cn2 compact_now '{"wait":180}' 220
-ckr cn2 'r["coveredThrough"]>=r["needed"]' "the step was started with every note it needs written ($(jr cn2 'r.get("how", r.get("error"))'))"
+c cn2s memory_state
+ckr cn2 'r.get("coveredThrough",-1)>=r.get("needed",1<<60)' "the step was started with every note it needs written ($(jr cn2 'r.get("how", r.get("error"))'); passes ended: $(jr cn2s 'r["noteJob"]["exits"]'), rejections $(jr cn2s 'r["noteJob"]["rejections"]'))"
 $D cmd set_setting '{"key":"memory.autoRecall","value":true}' >/dev/null
 turn iii1 "What is my locker number again?"
 c b3 last_remote_body '{}'
@@ -210,5 +212,12 @@ turn ii1 "Which number did I give you for my locker? Look it up in your memory."
 c bii last_remote_body '{}'
 c rowsii timeline_rows '{"last":8}'
 ckr rowsii 'any(x["role"]=="tool" and x.get("tool")=="search_memory" for x in r["rows"][max(i for i,y in enumerate(r["rows"]) if y["role"]=="user" and y["text"].startswith("Which number")):])' "(ii) the model called search_memory (a tool row of the exchange)"
+python3 -I - "$EV/remote-lookup-rowsii.json" "$EV/remote-lookup-bii.json" <<'PY'
+import json,sys
+ld=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
+rows=ld(sys.argv[1])["rows"]; body=json.loads(ld(sys.argv[2])["body"])
+print("   (ii) raw replies of the exchange:", [x.get("raw") for x in rows[-1:]], "| tool rows:", [x["text"][:80] for x in rows if x["role"]=="tool"][-1:])
+print("   (ii) request tools:", [t["function"]["name"] for t in body.get("tools",[])], "| last messages:", [(m["role"], str(m.get("content"))[:80], [c["function"]["arguments"] for c in m.get("tool_calls",[])]) for m in body["messages"][-3:]])
+PY
 ckr ii1 '"4417" in r["reply"]' "(ii) the reply uses the fact the tool returned"
 exit $fail

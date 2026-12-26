@@ -99,6 +99,9 @@ r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
 sys.exit(0 if r["coveredThrough"]>=int(sys.argv[2])-1 and r["facts"]>=1 else 1)
 PY
 done
+# What the cut must leave room for, measured by the app: the planted rows as a tool result, with the window empty and no block shown (so nothing excludes them).
+$D cmd reset_chat >/dev/null
+c tool0 memory_tool_run '{"query":"locker","limit":5}'
 ck "$EV/$KEY-ms0.json" 'r["notes"]>=1 and r["facts"]>=1' "the note and the fact line of the first exchange were written ($(j ms0 'r["notes"]') notes, $(j ms0 'r["facts"]') facts)"
 # A long fact line, written right after the planted one (so it is the second oldest): when the block is cut by the 4.2 order the planted line and this one go
 # together and the room they held is left over, which is the room the recall block (iii) and the tool result (ii) need.
@@ -130,16 +133,20 @@ ck "$EV/$KEY-msi.json" 'r["find"]["memoryBlock"]>=1 and r["find"]["recallBlocks"
 
 # 4. (iii) The window is set so that the block drops the note and the fact line (the second load), read back and checked before a question is asked.
 c msc memory_state
-TARGET="$(python3 -I - "$EV/$KEY-msc.json" <<'PY'
+TARGET="$(python3 -I - "$EV/$KEY-msc.json" "$EV/$KEY-tool0.json" <<'PY'
 import json,sys
-r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
+ld=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
+r,tool=ld(sys.argv[1]),ld(sys.argv[2])
 b=r["budget"]; blk=r["local"]
-notes=sum(e["tokens"] for e in blk["entries"])
-fact=sum(f["tokens"] for f in blk["facts"] if "4417" in f["text"])
-big=sum(f["tokens"] for f in blk["facts"] if f["text"].startswith("Filler line"))
-P=120   # what the recall block of the planted rows and a tool result need; less than the long line, so the planted line and the long one are both cut
-t=b["sys"]+b["rul"]+b["tools"]+b["T"]+(r["mem"]-notes-fact-big+P)+r["newestExchange"]+b["R"]
-print((t//256)*256)
+facts=blk["facts"]
+bigi=next(i for i,f in enumerate(facts) if f["text"].startswith("Filler line"))
+after=sum(f["tokens"] for f in facts[bigi+1:])                      # the fact lines newer than the long one stay in the block
+head=r["mem"]-sum(e["tokens"] for e in blk["entries"])-sum(f["tokens"] for f in facts)   # what the block spends beside its lines (its headers)
+need=2*tool["tokens"]                                               # the planted rows twice, as a recall block and as a tool result (measured by the app)
+gran=256                                                            # the context pads to this: rounding down takes at most gran-1 of the room, so it is added
+assert need+gran<facts[bigi]["tokens"], "the long line must be larger than the room left, or it would not be the line the cut ends on"
+t=b["sys"]+b["rul"]+b["tools"]+b["T"]+after+head+need+gran+r["newestExchange"]+b["R"]
+print((t//gran)*gran)
 PY
 )"
 echo "   n for the cut block: $TARGET (from memory_state)"

@@ -118,6 +118,18 @@ final class CompactionJobTests: XCTestCase {
 
     /// The remote run of c04-lookup-remote: the first exchange (source 37 tokens) got a 22-token note; the output was cut at 37 tokens inside the form
     /// and the fact line was lost. With the form added to the limit the fact line ends past token 37 and is kept; what is stored (note and fact
+    /// c04-lookup-remote 00:46: the first exchange (source 37 tokens) got a 33-token note and the limit (source plus form) cut the output inside FACTS, so the
+    /// note was saved with no fact line. Note and fact line together are longer than the exchange, so the note is not kept without its fact line: the exchange
+    /// gets the next one beside it.
+    func testAnOutputCutInsideItsFactLinesIsNotKeptWithoutThem() {
+        let words: (String) -> Int = { $0.split(whereSeparator: { " \n".contains($0) }).count }
+        let source = "User: My locker number is 4417, please remember it.\nAssistant: I'll remember your locker number, 4417, for our next meeting."
+        let cut = NoteOutput(text: "NOTE: The user, who has a locker number of 4417, said their locker number is 4417 and asked the assistant to remember it.\nFACTS:\n- my locker number is", finished: false, tokens: nil)
+        XCTAssertEqual(CompactionJob.verdict(cut, source: source, sourceTokens: 37, count: words).failureValue, .notShorter)
+        let rollup = CompactionJob.verdict(cut, source: source, sourceTokens: 37, count: words, facts: false)
+        if case .failure(.notShorter) = rollup { XCTFail("a summary has no fact lines to lose") }
+    }
+
     /// line) is still shorter than the source.
     func testAFactLineThatEndsPastTheSourceSizeIsKeptWhileTheStoredContentStaysShorter() {
         let words: (String) -> Int = { $0.split(whereSeparator: { " \n".contains($0) }).count }
@@ -217,4 +229,8 @@ final class CompactionJobTests: XCTestCase {
         XCTAssertEqual(NoteChunkSize(learned: nil, calibrated: 300).limit, 300, "a catalog model starts at its measurement")
         XCTAssertEqual(NoteChunkSize(learned: 400, calibrated: 300).limit, 400)
     }
+}
+
+private extension Result {
+    var failureValue: Failure? { if case .failure(let e) = self { return e }; return nil }
 }
