@@ -82,7 +82,7 @@ ckr ms0 'r["notes"]>=1 and r["facts"]>=1' "the note and the fact line of the fir
 EXCH="$(python3 -I - "$EV/remote-lookup-win0.json" <<'PY'
 import json,sys
 r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
-print(int(r["H"]*1.5)//(2*60)+2)
+print(r["H"]//(2*60)+2)
 PY
 )"
 c seed bg_seed "{\"exchanges\":$EXCH,\"messageTokens\":60}"
@@ -112,6 +112,7 @@ PY
 # 3. The block is cut: the conversation grows until the next request's block holds neither the note nor the fact line (the oldest notes go first, then the oldest facts).
 CUT=0
 for _ in $(seq 1 40); do
+  $D cmd bg_wait '{"for":"idle","timeout":10}' 30 >/dev/null 2>&1   # the day summaries of the notes just written are part of the next block
   c pre memory_state '{"preview":true}'
   if python3 -I - "$EV/remote-lookup-pre.json" <<'PY'
 import json,sys
