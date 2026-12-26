@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 578205213.23049998,
-  "id" : "c179827101218244",
-  "launch" : "20261226-003819-608f",
+  "endMs" : 580235013.81212497,
+  "id" : "c17982730448852",
+  "launch" : "20261226-010350-e049",
   "ok" : true,
   "result" : {
-    "backend" : "local",
-    "firstTokenMs" : 6760.2959166979417,
-    "history" : 2,
+    "backend" : "remote",
+    "firstTokenMs" : 5030.7066250825301,
+    "history" : 12,
     "prefix" : {
-      "mode" : "full",
+      "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 0,
-      "total" : 849
+      "reused" : 641,
+      "total" : 984
     },
     "recall" : {
       "block" : "",
@@ -33,7 +33,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 265,
+      "seq" : 142,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,14 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "I'm history user 5 and I don't have your locker number in my memory.",
+    "reply" : "I remember your locker number, 4417, from our last conversation.",
     "toolCalls" : [
-
+      "search_memory"
     ],
     "toolResults" : [
-
+      {
+        "name" : "search_memory",
+        "text" : "[2026-12-26, user] My locker number is 4417, please remember it.\n[2026-12-26, assistant] I'll remember your locker number, 4417, for our next meeting."
+      }
     ],
-    "totalMs" : 12840.435333317146
+    "totalMs" : 10686.777166672982
   },
-  "startMs" : 578192372.32983303
+  "startMs" : 580224326.71745801
 }

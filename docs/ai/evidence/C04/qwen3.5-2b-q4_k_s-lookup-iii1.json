@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 578188079.58954096,
-  "id" : "c179827099624894",
-  "launch" : "20261226-003819-608f",
+  "endMs" : 580220478.34279096,
+  "id" : "c179827302713260",
+  "launch" : "20261226-010350-e049",
   "ok" : true,
   "result" : {
-    "backend" : "local",
-    "firstTokenMs" : 3793.0696249241009,
-    "history" : 2,
+    "backend" : "remote",
+    "firstTokenMs" : 7783.5992500185966,
+    "history" : 12,
     "prefix" : {
-      "mode" : "full",
+      "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 0,
-      "total" : 859
+      "reused" : 641,
+      "total" : 972
     },
     "recall" : {
       "block" : "",
@@ -20,7 +20,7 @@
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
       "freeCells" : 0,
-      "gap" : 3.0780581623474057,
+      "gap" : 0.77961347679794457,
       "gapRows" : [
 
       ],
@@ -29,13 +29,13 @@
       "rows" : [
 
       ],
-      "rowsSearched" : 28,
+      "rowsSearched" : 4,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 32.513250014744699,
-      "seq" : 263,
-      "spread" : 0.25672526395818901,
+      "searchMs" : 36.760291666723788,
+      "seq" : 139,
+      "spread" : 0.34342201989142079,
       "termRows" : [
 
       ],
@@ -46,17 +46,20 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 32.51541662029922,
+      "totalMs" : 36.762791685760021,
       "used" : 0
     },
-    "reply" : "I can't see your locker number without your key card, but I'd love to help you find it next time.",
+    "reply" : "I'm sorry, but I can't find your locker number in our conversation history.",
     "toolCalls" : [
-
+      "search_memory"
     ],
     "toolResults" : [
-
+      {
+        "name" : "search_memory",
+        "text" : "nothing found"
+      }
     ],
-    "totalMs" : 11446.108000003733
+    "totalMs" : 13136.687124962918
   },
-  "startMs" : 578176633.138708
+  "startMs" : 580207341.29970801
 }
