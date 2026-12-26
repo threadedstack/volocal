@@ -31,7 +31,7 @@ PLANTED = [
 ACTIVITIES = ["walking in the park", "baking bread", "repairing a bicycle", "reading about volcanoes", "painting a fence", "learning the cello",
               "sorting old photographs", "growing tomatoes", "cooking a stew", "swimming at the lake", "building a bookshelf", "writing postcards",
               "folding laundry", "feeding the ducks", "tuning a guitar", "knitting a scarf", "planting herbs"]
-# Every seeded exchange has its own detail: minutes (100 + k) and a name no other exchange has. The name is an invented word the embedding model's
+# Every seeded exchange has its own detail: minutes (100 + (k * 389) % 900) and a name no other exchange has. The name is an invented word the embedding model's
 # tokenizer splits into several pieces (no vocabulary word is built like these), so a question that names it passes the recall gate by its term-kind
 # rule (4.10) and the full-text search finds the exchange's rows by it alone.
 def person(k):
@@ -47,12 +47,12 @@ def midnight(days_ago):
 def detail(day, j):
     """(minutes, activity, friend) of the j-th exchange of a day: the detail its note and its question carry."""
     k = day * 7 + j
-    return 100 + k, ACTIVITIES[k % len(ACTIVITIES)], person(k)
+    return 100 + (k * 389) % 900, ACTIVITIES[k % len(ACTIVITIES)], person(k)
 
 def exchange(day, j, filler_words=0):
     """(user, reply, note, facts) of the j-th exchange of a day; synthetic, with numbers the note repeats."""
     k = day * 7 + j
-    act, friend, mins = ACTIVITIES[k % len(ACTIVITIES)], person(k), 100 + k
+    act, friend, mins = ACTIVITIES[k % len(ACTIVITIES)], person(k), 100 + (k * 389) % 900
     pad = " ".join("detail%d" % (k * 100 + i) for i in range(filler_words))
     user = f"Today I spent {mins} minutes {act} with {friend}. {pad}".strip()
     reply = f"That sounds like a good use of {mins} minutes with {friend}. {pad}".strip()

@@ -127,13 +127,15 @@ r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
 seq=int(sys.argv[2]); need=int(sys.argv[3])
 b=r["budget"]; blk=r["preview"]
 facts=blk["facts"]
-# Every entry and fact line is cut: the last fact line is the long filler (the newest of the facts, which the cut order reaches last). A block is the part of the
-# cut order after the cut and the filler does not fit the window, so the block holds nothing, the summaries included, and all that is left of the window is room:
+# Every entry and fact line is cut: the last fact line is the long filler (seeded just before, the newest of the facts, which the cut order reaches last, and
+# longer than the room). A block is the part of the cut order after the cut and the filler does not fit the window, so the block holds nothing, the summaries
+# included, and all that is left of the window is room:
 # what the question needs (`need`: twice the tool result of its exchange and the question's own tokens, measured by the app), up to the next multiple of 256,
 # which the context pads to.
 gran=256
-if not facts or facts[-1]["tokens"] <= need+gran: sys.exit(0)
-if not any(e["first"]<=seq<=e["last"] for e in blk["entries"]): sys.exit(0)
+es_=blk["entries"]
+if not any(e["first"]<=seq<=e["last"] for e in es_):
+    sys.exit("no entry of the measured block covers seq %d (the block has %d entries, levels %s, rows %s)" % (seq, len(es_), sorted({e["level"] for e in es_}), (min(e["first"] for e in es_), max(e["last"] for e in es_)) if es_ else None))
 base=b["sys"]+b["rul"]+b["tools"]+b["T"]+r["newestExchange"]+b["R"]
 print(-(-(base+need)//gran)*gran)
 PY
@@ -179,8 +181,9 @@ PY
 ask_cut() {   # $1 label, $2 fact, $3 recall-off question, $4 recall-on question
   local label="$1" fact="$2" q2="$3" q3="$4" seq="$5" t
   local room; [ "$label" = period ] && room="$ROOMPERIOD" || room="$ROOMDAY"
-  t="$(cut_n "$seq" "$room")"
-  [ -n "$t" ] || { echo "FAIL ($label) no summary of the measured block covers the exchange of $fact (seq $seq), or the entries after it are too few to leave the room, so there is nothing to cut"; fail=1; return; }
+  seed_filler
+  t="$(cut_n "$seq" "$room" 2>"$EV/$KEY-cutn-$label.txt")"
+  [ -n "$t" ] || { echo "FAIL ($label) the window for the cut could not be set: $(cat "$EV/$KEY-cutn-$label.txt")"; fail=1; return; }
   echo "   n for the block that has cut the summary of $label: $t (from memory_state)"
   $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":{\"nCtx\":$t}}" >/dev/null
   c sel-$label select_model "{\"id\":\"$FILE\",\"force\":true}" 300
@@ -203,8 +206,7 @@ ask_cut() {   # $1 label, $2 fact, $3 recall-off question, $4 recall-on question
   ck "$EV/$KEY-ms3-$label.json" 'r["find"]["memoryBlock"]==0 and r["find"]["recallBlocks"]>=1' "(iii, $label) the fact is in the recall block and not in the memory block"
 }
 measure_rooms
-seed_filler
-# The notes of the exchanges just asked (they repeat the fact) are written in the break: the block is measured with them and the filler, as the questions of (ii) and (iii) see it.
+# The notes of the exchanges just asked (they repeat the fact) are written in the break: the block is measured with them, as the questions of (ii) and (iii) see it.
 $D cmd bg_wait '{"for":"idle","timeout":60}' 80 >/dev/null 2>&1
 c msc memory_state '{"preview":true}'
 [ -n "$PERCUT" ] && [ -n "$ROOMPERIOD" ] && ask_cut period "$PERCUT" "$Q_PERC2" "$Q_PERC" "$PERCUTSEQ"
