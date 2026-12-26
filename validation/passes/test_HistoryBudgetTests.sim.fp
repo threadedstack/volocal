@@ -1,4 +1,4 @@
-a506220759c04c332b39228af02b417205f264da31eea4f60e9af680499cd09d
+a5e3a7c961c159de779938780a55c44a908c7c120f06baf66a70052d4dff898b
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -304,12 +304,15 @@ c879b3e74e2685f4  Volocal/LLM/LlamaContext+Notes.swift :: LlamaContext.sideInUse
 cc18885486dbb432  Volocal/LLM/LlamaContext+Notes.swift :: LlamaContext[hdr]#0
 0fcd99ade65497ab  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.base#0
 407aa12f331bad46  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.bytes#0
+a6932e83899029f5  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.candidates#0
 cd9ded5c998ef3e9  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.done#0
 53e6f51d22b580c7  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.finished#0
 d420dd54073cc70e  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.generated#0
 3af2495d925ab5b5  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.inLiveSequence#0
 6bee22d73f2afd9d  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.key#0
+bee7f3a371a64075  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.logits#0
 2938947d09ba60e2  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.maxTokens#0
+6f9345c097fd154a  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.pending#0
 eada0ec35548e310  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.prompt#0
 3b2af83cc5807f72  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.sampler#0
 224ee9550a9cfa2d  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane[hdr]#0
@@ -1169,7 +1172,7 @@ af9cc47ddb1950c2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleSe
 2ce0507c7cd2316b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleUtterance#0
 2e7a8915a52e10a4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.historyRevision#0
 713b4e941eb5a311  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idle#0
-d5133e904a10f1bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idleSignals#0
+930fd10a2ffbb4f5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idleSignals#0
 4445a67c9472d167  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
 dd5fd5f4229309bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interrupt#0
 fd65d3e00f44bfc6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interruptEvents#0
@@ -1404,7 +1407,7 @@ cacc06c9e75223f9  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.te
 bc80e0d701ffec51  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.testThePromptIsMeasuredWholeAndRefittedWhenItsPartsUndercount#0
 62016769e1c6cc43  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.testTheRemoteFitKeepsAsMuchAsFits#0
 46cbc1ddfb04f626  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.testTheRemoteRequestIsCutToTheWindowAndKeepsItsBytesFromTurnToTurn#0
-6096162f65245430  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.testTheRemovedNamesAreGoneFromTheSources#0
+97cdd585d50a0c8a  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.testTheRemovedNamesAreGoneFromTheSources#0
 e277fa71bd97ae4b  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.testTheReserveIsTheMeasuredToolBlockNotAFixedAllowance#0
 a932b1d5e6ef2fe3  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.testTheWindowHoldsEverythingTheRoomAllowsAndNothingElse#0
 ed66ab7d2d5ecae3  VolocalTests/HistoryBudgetTests.swift :: HistoryBudgetTests.words#0

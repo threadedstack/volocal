@@ -1,4 +1,4 @@
-80ce8285177d43d55d3bc3c3af5d9e050201a367d205ab59cb75855e15997c93
+bd2c6894f0c592d44ed492a032ebfb132b76ad2d665f349339bcd56159dc1929
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -405,6 +405,7 @@ a5dbcbc32edc7b88  Volocal/Memory/RollupJob.swift :: RollupJob.resolve#0
 6dacf485f4cb6161  Volocal/Memory/RollupJob.swift :: RollupJob.state#0
 bae5c5b6d211766b  Volocal/Memory/RollupJob.swift :: RollupJob.stepPending#0
 7573ef3b5bf284e5  Volocal/Memory/RollupJob.swift :: RollupJob.store#0
+31b2e2690c3c3a00  Volocal/Memory/RollupJob.swift :: RollupJob.usesChatModel#0
 6ca73a2664bf3470  Volocal/Memory/RollupJob.swift :: RollupJob.writers#0
 06dc3c2e2c2e777d  Volocal/Memory/RollupJob.swift :: RollupJob.writersOf#0
 7f2808a70d445468  Volocal/Memory/RollupJob.swift :: RollupJob[hdr]#0
@@ -459,6 +460,7 @@ cf6e901c6af931ef  Volocal/Pipeline/IdleWork.swift :: BuildReadJob.order#0
 026f7eee0c0abbe7  Volocal/Pipeline/IdleWork.swift :: BuildReadJob.run#0
 c3d26e202a89e465  Volocal/Pipeline/IdleWork.swift :: BuildReadJob.swaps#0
 641d259b2434985f  Volocal/Pipeline/IdleWork.swift :: BuildReadJob.tokensRead#0
+31b2e2690c3c3a00  Volocal/Pipeline/IdleWork.swift :: BuildReadJob.usesChatModel#0
 f1c2afc64655b2a3  Volocal/Pipeline/IdleWork.swift :: BuildReadJob[hdr]#0
 3986f3de5b47ad21  Volocal/Pipeline/IdleWork.swift :: BuildStep.anchor#0
 7ec5335570111ab8  Volocal/Pipeline/IdleWork.swift :: BuildStep.forced#0
@@ -490,9 +492,13 @@ a63266e7b3c281c8  Volocal/Pipeline/IdleWork.swift :: IdleJob.hasWork#0
 991e75fe823b4cf5  Volocal/Pipeline/IdleWork.swift :: IdleJob.name#0
 8dfa3c42ea18ebe8  Volocal/Pipeline/IdleWork.swift :: IdleJob.order#0
 f22e1477c82a404d  Volocal/Pipeline/IdleWork.swift :: IdleJob.run#0
+e66609c155b1093c  Volocal/Pipeline/IdleWork.swift :: IdleJob.usesChatModel#0
+acf0ffd62428856d  Volocal/Pipeline/IdleWork.swift :: IdleJob.usesChatModel#1
 ac2fbac17e437203  Volocal/Pipeline/IdleWork.swift :: IdleJob[hdr]#0
+7c59158c8def4da5  Volocal/Pipeline/IdleWork.swift :: IdleJob[hdr]#1
 bde548cebcb12162  Volocal/Pipeline/IdleWork.swift :: IdleSignals.appActive#0
 d4711821eae1f4a3  Volocal/Pipeline/IdleWork.swift :: IdleSignals.blocker#0
+6017a3517b152c1f  Volocal/Pipeline/IdleWork.swift :: IdleSignals.cameraPreDecode#0
 c3a7b9dc1acef448  Volocal/Pipeline/IdleWork.swift :: IdleSignals.isBreak#0
 fbb5abab2b97fa9d  Volocal/Pipeline/IdleWork.swift :: IdleSignals.isPaused#0
 091816e352853f39  Volocal/Pipeline/IdleWork.swift :: IdleSignals.llmGenerating#0
@@ -519,8 +525,9 @@ a61eab9aea845272  Volocal/Pipeline/IdleWork.swift :: IdleWork.bargeInAt#0
 10caa225d82ef553  Volocal/Pipeline/IdleWork.swift :: IdleWork.clock#0
 b886e0e903a65bdb  Volocal/Pipeline/IdleWork.swift :: IdleWork.concurrent#0
 5d39cb0fe2d6617d  Volocal/Pipeline/IdleWork.swift :: IdleWork.configurationChanged#0
+cd1d82718a0c64e8  Volocal/Pipeline/IdleWork.swift :: IdleWork.deferredForCamera#0
 115b4049164a6ad1  Volocal/Pipeline/IdleWork.swift :: IdleWork.discard#0
-084620dcc5c4b225  Volocal/Pipeline/IdleWork.swift :: IdleWork.evaluate#0
+1b79b2999273b93a  Volocal/Pipeline/IdleWork.swift :: IdleWork.evaluate#0
 eb2e6b61b7422207  Volocal/Pipeline/IdleWork.swift :: IdleWork.hedgeWarmup#0
 e4e47fd58c785b0a  Volocal/Pipeline/IdleWork.swift :: IdleWork.hedgeWarmupSettled#0
 49bf7c802f4e6ee0  Volocal/Pipeline/IdleWork.swift :: IdleWork.jobs#0
@@ -534,9 +541,10 @@ fe2e09a636587f56  Volocal/Pipeline/IdleWork.swift :: IdleWork.poke#0
 0d19ad02da8183f7  Volocal/Pipeline/IdleWork.swift :: IdleWork.requestStop#0
 707ecd6f5bff7de2  Volocal/Pipeline/IdleWork.swift :: IdleWork.reset#0
 b0972a61ce9468dc  Volocal/Pipeline/IdleWork.swift :: IdleWork.rollupOrder#0
-17413691271f326f  Volocal/Pipeline/IdleWork.swift :: IdleWork.runPass#0
+1f05493fb297b018  Volocal/Pipeline/IdleWork.swift :: IdleWork.runPass#0
 9111ca650f75279c  Volocal/Pipeline/IdleWork.swift :: IdleWork.runner#0
 0ad7a4ad78f1381d  Volocal/Pipeline/IdleWork.swift :: IdleWork.runningJob#0
+50a1e49a48bfa84a  Volocal/Pipeline/IdleWork.swift :: IdleWork.runningUsesChatModel#0
 ea8f464a7b76adcc  Volocal/Pipeline/IdleWork.swift :: IdleWork.runs#0
 6066e57baf6f8885  Volocal/Pipeline/IdleWork.swift :: IdleWork.settle#0
 96fd2b27b72defa2  Volocal/Pipeline/IdleWork.swift :: IdleWork.signals#0
@@ -566,6 +574,7 @@ c58dc8a57d8c747c  Volocal/Pipeline/IdleWork.swift :: PrewarmJob.json#0
 94d0c931953f916c  Volocal/Pipeline/IdleWork.swift :: PrewarmJob.reads#0
 059a7fad96d53552  Volocal/Pipeline/IdleWork.swift :: PrewarmJob.run#0
 641d259b2434985f  Volocal/Pipeline/IdleWork.swift :: PrewarmJob.tokensRead#0
+31b2e2690c3c3a00  Volocal/Pipeline/IdleWork.swift :: PrewarmJob.usesChatModel#0
 b130dfab555120ba  Volocal/Pipeline/IdleWork.swift :: PrewarmJob[hdr]#0
 0673c13ef477edd4  Volocal/Pipeline/IdleWork.swift :: logger#0
 55aac2c2aa641984  Volocal/Pipeline/NoteJob.swift :: <rest>
@@ -605,6 +614,7 @@ f079b52bdf51e8ab  Volocal/Pipeline/NoteJob.swift :: NoteJob.sizes#0
 bae5c5b6d211766b  Volocal/Pipeline/NoteJob.swift :: NoteJob.stepPending#0
 7573ef3b5bf284e5  Volocal/Pipeline/NoteJob.swift :: NoteJob.store#0
 72b9177360671fb2  Volocal/Pipeline/NoteJob.swift :: NoteJob.unavailable#0
+31b2e2690c3c3a00  Volocal/Pipeline/NoteJob.swift :: NoteJob.usesChatModel#0
 095742a2c739655e  Volocal/Pipeline/NoteJob.swift :: NoteJob.waitingFor#0
 6ca73a2664bf3470  Volocal/Pipeline/NoteJob.swift :: NoteJob.writers#0
 c09131bce1f783f0  Volocal/Pipeline/NoteJob.swift :: NoteJob[hdr]#0
