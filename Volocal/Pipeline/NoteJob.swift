@@ -59,6 +59,7 @@ final class NoteJob: IdleJob {
     nonisolated static let jobName = "notes"
     let name = NoteJob.jobName
     let order = 30
+    let usesChatModel = true
 
     private let store: TimelineStore
     /// The writers for a chunk, in order, given the route that answered its exchanges (`local`, `remote`; nil when no reply row says).

@@ -240,7 +240,8 @@ final class VoicePipeline: ObservableObject {
                     turnInProgress: tracker.phase == .processing,
                     userSpeaking: !sttManager.partialResult.isEmpty && !sharedAudio.isSpeaking,
                     modelLoading: llmManager.local.isLoadingModel,
-                    lowPower: PowerMonitor.shared.isLowPower)
+                    lowPower: PowerMonitor.shared.isLowPower,
+                    cameraPreDecode: continuousFrames.active && SettingsStore.shared.llm.mode == .localOnly && llmManager.local.isVisionLoaded)
     }
 
     /// Search vectors are written in the breaks from here on (called once the models are up).

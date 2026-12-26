@@ -17,6 +17,7 @@ final class RollupJob: IdleJob {
     nonisolated static let jobName = "rollup"
     let name = RollupJob.jobName
     let order = IdleWork.rollupOrder
+    let usesChatModel = true
 
     private let store: TimelineStore
     private let writers: (String?) -> [NoteWriter]

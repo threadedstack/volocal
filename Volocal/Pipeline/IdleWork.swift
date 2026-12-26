@@ -52,7 +52,10 @@ protocol IdleJob: AnyObject {
     /// True for a job that is served between the chunks of a running job of a higher order number, because what it does is a load the
     /// conversation asked for (the search model for a search), not a share of a backlog.
     var preemptsRunningJob: Bool { get }
+    /// The job decodes with the chat model (prewarm, compaction read, notes, summaries). The search-model jobs do not.
+    var usesChatModel: Bool { get }
 }
+extension IdleJob { var usesChatModel: Bool { false } }
 
 extension IdleJob { var preemptsRunningJob: Bool { false } }
 
@@ -68,6 +71,9 @@ struct IdleSignals: Equatable {
     /// A chat model is being loaded: its memory is measured and fitted without the search model beside it.
     var modelLoading = false
     var lowPower = false
+    /// Continuous camera frames are being pre-decoded into the chat model (V05): the model is that work's, so no job that decodes
+    /// with it starts or keeps running; the search-model jobs are not affected.
+    var cameraPreDecode = false
 
     /// A break (plan 4.5): the app is active, the LLM is not generating, TTS has finished synthesising and no turn
     /// is in progress.
@@ -132,6 +138,8 @@ final class IdleWork {
 
     private(set) var jobs: [IdleJob] = []
     private(set) var runningJob: String?
+    private var runningUsesChatModel = false
+    private var deferredForCamera = false
     private var stop: IdleStop?
     private var runner: Task<Void, Never>?
     private var ticker: Task<Void, Never>?
@@ -163,7 +171,9 @@ final class IdleWork {
     func evaluate() {
         let s = signals()
         if runner != nil {
-            if let why = s.blocker { requestStop(why) } else { checkPreemption() }
+            if let why = s.blocker { requestStop(why) }
+            else if s.cameraPreDecode, runningUsesChatModel { requestStop("camera-pre-decode") }
+            else { checkPreemption() }
             return
         }
         guard pending else { stopTicker(); return }
@@ -284,14 +294,18 @@ final class IdleWork {
         while !stop.requested {
             var next: IdleJob?
             for job in jobs where !idle.contains(ObjectIdentifier(job)) {
+                // Camera pre-decode owns the chat model (4.5): its jobs wait, and stay pending for when it stops.
+                if job.usesChatModel, signals().cameraPreDecode { deferredForCamera = true; continue }
                 if await job.hasWork() { next = job; break }
             }
             if stop.requested { return }
             guard let job = next else {
-                pending = false
+                pending = deferredForCamera
+                deferredForCamera = false
                 return
             }
             runningJob = job.name
+            runningUsesChatModel = job.usesChatModel
             runs[job.name, default: 0] += 1
             concurrent += 1
             maxConcurrent = max(maxConcurrent, concurrent)
@@ -526,6 +540,7 @@ final class PrewarmJob: IdleJob {
     nonisolated static let jobName = "prewarm"
     let name = PrewarmJob.jobName
     let order = 10
+    let usesChatModel = true
     private let engine: BackgroundEngine
     /// Every exchange is final (played to its end or cut by a barge-in, stored text settled).
     private let exchangesFinal: () -> Bool
@@ -576,6 +591,7 @@ final class BuildReadJob: IdleJob {
     nonisolated static let jobName = "build-read"
     let name = BuildReadJob.jobName
     let order = IdleWork.buildReadOrder
+    let usesChatModel = true
     private let engine: BackgroundEngine
     private let exchangesFinal: () -> Bool
     private(set) var swaps = 0
