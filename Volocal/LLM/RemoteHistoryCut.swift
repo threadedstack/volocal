@@ -65,10 +65,16 @@ extension LLMManager {
     /// The conversation of one remote request, cut to the remote window (context plan 4.1): the newest whole exchanges that fit the
     /// history room `H` of that window, by the same `HistoryWindow` the local prompt uses. The system block stays first. The start only
     /// moves when the room runs out, so the bytes of the request before the cut are the same from turn to turn.
-    func cutForRemote(_ wired: [ChatMessage]) async -> [ChatMessage] {
+    func cutForRemote(_ wired: [ChatMessage]) async -> [ChatMessage] { await remoteWindow(wired, commit: true).messages }
+
+    /// The memory block the next request over `wired` will carry, worked out the way the request will (a step due now included) and left unchanged:
+    /// what search must leave out for that request (4.9), since the request shows this block and not the last request's.
+    func nextRemoteMemory(_ wired: [ChatMessage]) async -> MemoryPart? { await remoteWindow(wired, commit: false).memory }
+
+    func remoteWindow(_ wired: [ChatMessage], commit: Bool) async -> (messages: [ChatMessage], memory: MemoryPart?) {
         var conversation = wired
         let system = conversation.first?.role == .system ? conversation.removeFirst() : nil
-        guard !conversation.isEmpty else { return wired }
+        guard !conversation.isEmpty else { return (wired, nil) }
         let window = await resolvedWindow()
         let budget = await local.budgetSnapshot(window: window.tokens).budget
         let ctx = local.context
@@ -116,13 +122,14 @@ extension LLMManager {
             if remoteCut.stepNow || (!users.isEmpty && Double(free) < Double(held) / Double(users.count)) {
                 hint = local.stepFormStart(conversation: conversation, from: hint)
             }
-            remoteCut.stepNow = false
+            if commit { remoteCut.stepNow = false }
         }
         let newest = conversation.lastIndex(where: { $0.role == .user }).map { sized[$0...].reduce(0, +) } ?? 0
         let settled = local.settleMemory(conversation: conversation, counts: sized, hint: hint, protectFrom: ImageHistory.newestImageIndex(conversation),
                                          roomBase: roomBase, newest: newest, snapshot: remoteCut.memory, cost: memCost)
-        remoteCut.memory = local.memory?.enabled == true ? settled.part : nil
         let start = settled.start
+        if !commit { return ([], local.memory?.enabled == true ? settled.part : nil) }
+        remoteCut.memory = local.memory?.enabled == true ? settled.part : nil
         remoteCut.start = start
         remoteCut.anchor = "\(conversation[start].role)|\(conversation[start].content)"
         remoteCut.retainedID = conversation[start].sourceID
@@ -154,7 +161,7 @@ extension LLMManager {
         if start > 0 || fit.droppedTurns > 0 || fit.newestTurnTruncated {
             logger.info("[llm.remote] window start=\(start) kept=\(kept.count) of=\(conversation.count) room=\(roomBase - settled.part.tokens) memory=\(settled.part.tokens) n=\(window.tokens) source=\(window.source.rawValue) fitted_dropped=\(fit.droppedTurns) newest_truncated=\(fit.newestTurnTruncated)")
         }
-        return head + kept
+        return (head + kept, remoteCut.memory)
     }
 
     /// Characters per token over the messages that carry a count.

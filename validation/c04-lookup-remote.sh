@@ -180,7 +180,9 @@ python3 -I - "$EV/remote-lookup-pre.json" <<'PY' && CUT=1
 import json,sys
 r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
 p=r.get("preview",{})
-sys.exit(0 if "4417" not in json.dumps(p.get("entries",[])) and "4417" not in json.dumps(p.get("facts",[])) else 1)
+# The text of what the block shows (the ids are UUIDs, which can hold the digits by chance).
+shown=[e["text"] for e in p.get("entries",[])]+[f["text"] for f in p.get("facts",[])]
+sys.exit(0 if not any("4417" in t for t in shown) else 1)
 PY
 ckr pre '"'"$CUT"'"=="1"' "the next request's memory block holds neither the note nor the fact line (the 4.2 order cut them)"
 # The block of a request is kept while the window starts at the same exchange (the server's prefix cache holds); a step builds it again over what is saved now.
@@ -188,6 +190,7 @@ c cn2 compact_now '{"wait":180}' 220
 c cn2s memory_state
 ckr cn2 'r.get("coveredThrough",-1)>=r.get("needed",1<<60)' "the step was started with every note it needs written ($(jr cn2 'r.get("how", r.get("error"))'); passes ended: $(jr cn2s 'r["noteJob"]["exits"]'), rejections $(jr cn2s 'r["noteJob"]["rejections"]'))"
 $D cmd set_setting '{"key":"memory.autoRecall","value":true}' >/dev/null
+c rp recall_probe '{"text":"What is my locker number again?","survey":5}'
 turn iii1 "What is my locker number again?"
 c b3 last_remote_body '{}'
 python3 -I - "$EV/remote-lookup-iii1.json" "$EV/remote-lookup-b3.json" <<'PY' || fail=1

@@ -321,6 +321,15 @@ final class VoicePipeline: ObservableObject {
     /// What search leaves out because the prompt already shows it: the live window and the memory block's spans.
     var searchExclusions: [ClosedRange<Int64>] { liveWindowRows + memoryShownRows() }
 
+    /// What a search before the next request leaves out (4.9): the live window and the rows of the block THAT request will carry. On the remote path
+    /// the request can rebuild its block (a step), so the rows its block no longer shows are findable for it and the rows it newly shows are not;
+    /// the last request's block says neither. `conversation` is what the request will send (the utterance included).
+    func searchExclusions(forNext conversation: [ChatMessage]) async -> [ClosedRange<Int64>] {
+        guard SettingsStore.shared.llm.mode != .localOnly else { return searchExclusions }
+        let part = await llmManager.nextRemoteMemory(conversation)
+        return liveWindowRows + MemoryShown(parts: [part].compactMap { $0 }).ranges
+    }
+
     /// Row numbers of the live window: search leaves it out.
     var liveWindowRows: [ClosedRange<Int64>] {
         guard let first = conversationHistory.compactMap(\.seq).min(), let timeline else { return [] }
@@ -1155,8 +1164,11 @@ final class VoicePipeline: ObservableObject {
         RecallStatus.shared.autoWait = recallMeasurements().delays.median
         guard let timeline, timeline.isOpen else { report.skipped = "no timeline"; return report }
         let t0 = CACurrentMediaTime()
+        var next = conversationHistory.chatMessages
+        if newest == nil { next.append(ChatMessage(role: .user, content: query)) }
+        let excluded = await searchExclusions(forNext: next)
         let out = await TimelineSearch(store: timeline.store, embedder: recallEmbedder)
-            .recall(query, calibration: recallCalibration, excluding: searchExclusions, newest: newest, survey: survey, memory: memory, topics: topics.map(\.id))
+            .recall(query, calibration: recallCalibration, excluding: excluded, newest: newest, survey: survey, memory: memory, topics: topics.map(\.id))
         report.searchMs = (CACurrentMediaTime() - t0) * 1000
         report.skipped = out.skipped
         report.rowsSearched = out.rowsSearched
