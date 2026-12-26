@@ -1,45 +1,45 @@
 {
   "cmd" : "bg_wait",
-  "endMs" : 546921911.29312503,
-  "id" : "c179823968110234",
-  "launch" : "20261225-154529-4265",
+  "endMs" : 550396216.63770795,
+  "id" : "c17982431553686",
+  "launch" : "20261225-164222-e974",
   "ok" : true,
   "result" : {
     "background" : {
       "build" : {
         "cellsRead" : 0,
-        "footprintMB" : 676.70000000000005,
-        "readMs" : 0.0085000000000000006
+        "footprintMB" : 685.20000000000005,
+        "readMs" : 0.007417
       },
       "forced" : 1,
       "inPlaceRewrites" : 0,
       "lastBuild" : {
-        "buildTokens" : 897,
-        "cellsRead" : 880,
-        "footprintMB" : 771.5,
+        "buildTokens" : 779,
+        "cellsRead" : 760,
+        "footprintMB" : 770.29999999999995,
         "forced" : true,
         "k" : null,
         "leaving" : 2,
-        "readMs" : 2883.2517900000003
+        "readMs" : 2439.1858750000001
       },
       "lastSwap" : {
-        "entries" : 880,
-        "ms" : 1.1932499999999999,
-        "positions" : 880,
+        "entries" : 760,
+        "ms" : 0.89895800000000003,
+        "positions" : 760,
         "way" : 1
       },
       "mechanism" : 2,
       "mechanismLabel" : "second sequence in shared cells",
       "plan" : {
-        "build" : 927,
+        "build" : 805,
         "due" : false,
         "k" : 1,
         "leaving" : 0,
         "path" : "sharedCells",
-        "threshold" : 1021.8
+        "threshold" : 895
       },
-      "readCells" : 5828,
-      "readTokensPerSecond" : 304.7367419388973,
+      "readCells" : 5316,
+      "readTokensPerSecond" : 308.28093419055551,
       "stepInProgress" : true,
       "swaps" : 3,
       "swapWay" : 1
@@ -47,8 +47,8 @@
     "idle" : {
       "blocker" : null,
       "break" : true,
-      "breakSamples" : 6,
-      "breakSeconds" : 45.072000201364666,
+      "breakSamples" : 7,
+      "breakSeconds" : 6.0973070892671659,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -57,25 +57,22 @@
         "embedding",
         "rollup"
       ],
-      "lastStop" : "turn",
+      "lastStop" : "configuration",
       "maxConcurrent" : 1,
       "paused" : false,
       "pending" : false,
       "running" : null,
       "runs" : {
-        "build-read" : 8,
-        "embedding" : 5,
-        "notes" : 4,
-        "prewarm" : 12
+        "build-read" : 6,
+        "embedding" : 3,
+        "prewarm" : 24
       },
       "stops" : {
-        "configuration" : 3,
-        "reset" : 1,
-        "turn" : 3
+        "configuration" : 2
       }
     },
     "reached" : false,
-    "waitedMs" : 60010.876059532166
+    "waitedMs" : 60009.047031402588
   },
-  "startMs" : 546861899.33841598
+  "startMs" : 550336206.33754098
 }
