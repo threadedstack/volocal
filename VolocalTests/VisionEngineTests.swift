@@ -113,6 +113,19 @@ final class VisionEngineTests: XCTestCase {
         XCTAssertEqual(none[2].content, "(camera image) and now")
     }
 
+    /// After a relaunch the newest image is restored pixel-less: it takes the collapsed form, so the turn tokenizes no image.
+    func testPixelLessNewestImageCollapsesInThePrompt() {
+        let h: [ChatMessage] = [ChatMessage(role: .user, content: "old", images: [image(1)]),
+                                ChatMessage(role: .user, content: "newest", images: [image(2).withoutPixels()]),
+                                ChatMessage(role: .user, content: "later")]
+        let c = ImageHistory.collapseOlder(h)
+        XCTAssertTrue(c.allSatisfy { $0.images.isEmpty })
+        XCTAssertEqual(c[1].content, "(camera image) newest")
+        let live = ImageHistory.collapseOlder(h + [ChatMessage(role: .user, content: "see", images: [image(3)])])
+        XCTAssertEqual(live[3].images.count, 1, "a live image after it still stays an image")
+        XCTAssertEqual(ImageHistory.collapseOlder(c), c)
+    }
+
     func testCollapsedTurnHasNoMarker() {
         let c = ImageHistory.collapseOlder([ChatMessage(role: .user, content: "a", images: [image()]),
                                             ChatMessage(role: .user, content: "b", images: [image(2)])])

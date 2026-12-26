@@ -1,4 +1,4 @@
-7f85946f53c99407cab29b7b6946486b53e17df01281eab1b8f84cbf36fcc9b6
+4595caa737cb17ab99b8808b733609867fbecde639cd4e9501c859bd764f0e9e
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -687,7 +687,7 @@ d8207e5619cc394a  Volocal/Vision/ContinuousFrames.swift :: FrameEncoder[hdr]#0
 76f603fd4c68b911  Volocal/Vision/ContinuousFrames.swift :: LocalLlamaProvider[hdr]#0
 55aac2c2aa641984  Volocal/Vision/KVEntry.swift :: <rest>
 f3813651759e5817  Volocal/Vision/KVEntry.swift :: ImageHistory.collapseAll#0
-31116f1e5f839b9b  Volocal/Vision/KVEntry.swift :: ImageHistory.collapseOlder#0
+5e72a335f1070bdc  Volocal/Vision/KVEntry.swift :: ImageHistory.collapseOlder#0
 ee6c8a3e3ac064ea  Volocal/Vision/KVEntry.swift :: ImageHistory.collapsedText#0
 5ca2908f4f490894  Volocal/Vision/KVEntry.swift :: ImageHistory.newestImageIndex#0
 5b5ede11b437e3f7  Volocal/Vision/KVEntry.swift :: ImageHistory[hdr]#0
@@ -853,6 +853,7 @@ c600ba7b24f51692  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.test
 8788a9ca429c6f63  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.testOlderImageTurnsCollapseAndNewestKeepsImages#0
 2b58d44d3e7cb94f  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.testOlderTurnsDropBeforeTheNewestImageSet#0
 d777507b8cd0deb6  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.testPixelLessImageIsPricedFromAFullSizeProbe#0
+5ffee71550d29924  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.testPixelLessNewestImageCollapsesInThePrompt#0
 b6fa00657a992e71  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.testPositionsAndCellsDiffer#0
 9b7ea646f5552a9b  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.testQwen35JinjaTemplateRendersImageMarkersAndNeutralisesText#0
 8e4f062b682dcc44  VolocalTests/VisionEngineTests.swift :: VisionEngineTests.testSystemCheckpointHintStopsBeforeTheFirstImage#0

@@ -1,4 +1,4 @@
-b8bd0409c5624e4798a27b0a7e3967ec92cdde84f11e5743a043288727c74a55
+5327a225722e760fe4d4cf35844f4200baec61b26a99e7474c63f6c3878dfbe2
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -1165,7 +1165,8 @@ b3aa6f580ea68e89  Volocal/Vision/CameraService.swift :: PixelBufferBox.buffer#0
 81ddd81f5ffc3fc0  Volocal/Vision/CameraService.swift :: PixelBufferBox[hdr]#0
 a8c49be6b5fd09ec  Volocal/Vision/CameraService.swift :: logger#0
 55aac2c2aa641984  Volocal/Vision/KVEntry.swift :: <rest>
-31116f1e5f839b9b  Volocal/Vision/KVEntry.swift :: ImageHistory.collapseOlder#0
+f3813651759e5817  Volocal/Vision/KVEntry.swift :: ImageHistory.collapseAll#0
+5e72a335f1070bdc  Volocal/Vision/KVEntry.swift :: ImageHistory.collapseOlder#0
 ee6c8a3e3ac064ea  Volocal/Vision/KVEntry.swift :: ImageHistory.collapsedText#0
 5ca2908f4f490894  Volocal/Vision/KVEntry.swift :: ImageHistory.newestImageIndex#0
 5b5ede11b437e3f7  Volocal/Vision/KVEntry.swift :: ImageHistory[hdr]#0

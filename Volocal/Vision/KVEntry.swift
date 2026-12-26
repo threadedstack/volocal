@@ -96,12 +96,14 @@ enum MediaMarker {
 enum ImageHistory {
     static let collapsedText = "(camera image)"
 
-    /// Keeps `images` only on the newest message that has any; every older message that had images loses them
-    /// and gets `(camera image)` in front of its text. Pure; the order of messages is unchanged.
+    /// Keeps `images` only on the newest message that has any, when they still hold their pixels (restored pixel-less after a relaunch,
+    /// the AI can no longer see them, so none stays); every other message that had images loses them and gets `(camera image)`
+    /// in front of its text. Pure; the order of messages is unchanged.
     static func collapseOlder(_ messages: [ChatMessage]) -> [ChatMessage] {
         guard let newest = messages.lastIndex(where: { !$0.images.isEmpty }) else { return messages }
+        guard messages[newest].images.allSatisfy(\.hasPixels) else { return collapseAll(messages) }
         var out = messages
-        for i in 0..<newest where !out[i].images.isEmpty {
+        for i in out.indices where !out[i].images.isEmpty && i != newest {
             out[i].images = []; out[i].frameCount = 0; out[i].tokens = nil; out[i].sourceID = nil
             out[i].content = out[i].content.isEmpty ? collapsedText : collapsedText + " " + out[i].content
         }
