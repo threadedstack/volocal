@@ -1,1 +1,46 @@
-{"ok":false,"error":"timeout waiting for result of budget_state","harnessStatus":{"accepted":14,"duplicates":0,"jobsHeld":0,"jobsRunning":0,"mainBlocked":false,"mainTickAgeMs":87.757750034332275,"monoMs":548242398.21933305,"pid":12356,"queued":[],"seenCapacity":1024,"seenIDs":14,"started":14}}
+{
+  "cmd" : "budget_state",
+  "endMs" : 551366066.995,
+  "id" : "c179824418517318",
+  "launch" : "20261225-171552-4cf0",
+  "ok" : true,
+  "result" : {
+    "fits" : true,
+    "free" : 3398,
+    "h" : 0,
+    "H" : 3398,
+    "history" : {
+      "counted" : 0,
+      "imageTokens" : 0,
+      "messages" : 0,
+      "tokens" : 0
+    },
+    "lastTurn" : {
+      "cached" : 0,
+      "tokenized" : 0
+    },
+    "line" : "n 4096, sys 210, rules 0, tools 423, mem 0, rec 0, R 48, T 17: H 3398, h 0, free 3398",
+    "localN" : 36864,
+    "measured" : true,
+    "mem" : 0,
+    "n" : 4096,
+    "path" : "remote",
+    "R" : 48,
+    "rec" : 0,
+    "reserve" : {
+      "maxTokens" : 48,
+      "thinkBudget" : 512,
+      "thinking" : "off"
+    },
+    "rul" : 0,
+    "rulesTotal" : 0,
+    "rulesUsed" : 0,
+    "sys" : 210,
+    "T" : 17,
+    "tokenizer" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "tools" : 423,
+    "u" : 0,
+    "windowSource" : "server"
+  },
+  "startMs" : 551365745.28591597
+}

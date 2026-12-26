@@ -61,6 +61,31 @@ enum HarnessCommandsBackground {
             let swapsBefore = local.background.swaps + local.background.inPlaceRewrites
             local.background.forcedLeaving = (args["leaving"] as? Int) ?? 1
             pipeline.idle.poke()
+            // `during`: the build is observed being read (the job running with cells in the build lane, a state condition) and the turn (`turn`: text) or the
+            // recording (`audio`: a file in Documents) is injected from here, in the app, at that moment: the command's own round trip cannot let the build end first.
+            if let during = args["during"] as? [String: Any], let ctx = local.context {
+                let limit = (args["timeout"] as? Double) ?? Double((args["timeout"] as? Int) ?? 60)
+                let t0 = Date()
+                var seen = false
+                while Date().timeIntervalSince(t0) < limit {
+                    if pipeline.idle.runningJob == BuildReadJob.jobName, await ctx.jobResident(.build) > 0 { seen = true; break }
+                    try await Task.sleep(for: .milliseconds(2))
+                }
+                let state: [String: Any] = ["running": pipeline.idle.runningJob ?? NSNull(), "buildEntries": await ctx.jobResident(.build), "buildCells": await ctx.jobCells(.build),
+                                            "waitedMs": Date().timeIntervalSince(t0) * 1000]
+                guard seen else { return ["injected": false, "during": state, "background": local.background.json] as [String: Any] }
+                var inj: [String: Any]?
+                if let text = during["turn"] as? String {
+                    pipeline.debugInjectUtterance(text)
+                    let t1 = Date()
+                    while pipeline.currentResponse.isEmpty, Date().timeIntervalSince(t1) < 60 { try await Task.sleep(for: .milliseconds(5)) }
+                } else if let rel = during["audio"] as? String {
+                    inj = try await HarnessCommands.injectAudio(pipeline: pipeline, rel: rel)
+                }
+                var out: [String: Any] = ["injected": true, "during": state, "background": local.background.json]
+                if let inj, let a = inj["startedAt"] as? Double, let b = inj["speechEndAt"] as? Double { out["recordingMs"] = (b - a) * 1000 }
+                return out
+            }
             if let wait = args["wait"] as? Double ?? (args["wait"] as? Int).map(Double.init), wait > 0 {
                 let t0 = Date()
                 while Date().timeIntervalSince(t0) < wait, local.background.swaps + local.background.inPlaceRewrites == swapsBefore {
@@ -137,11 +162,11 @@ enum HarnessCommandsBackground {
             let margin = (args["margin"] as? Int) ?? 3
             let per = max(1, (args["messageTokens"] as? Int) ?? 90)
             guard n.measurements != nil || n.path == .inPlace || n.path == .remote, !n.exchanges.isEmpty else { throw HarnessError("v and b are not measured yet: run a turn first") }
-            // What one appended exchange takes in the window: its two messages as they will be written, counted, and the template's framing for each.
-            let framing = await local.perMessageTemplateTokens() ?? 0
+            // What one appended exchange adds to the window's history: its two messages' tokens as the budget counts them (`ContextBudget.messageTokens`:
+            // the text, not the template's framing, which the budget carries in its own term `T`).
             let sampleU = HarnessCommandsContext.ProbeText.passage("fill user 0", tokens: per, count: { ctx.tokenCountNow($0) })
             let sampleA = HarnessCommandsContext.ProbeText.passage("fill reply 0", tokens: per, count: { ctx.tokenCountNow($0) })
-            let e = ctx.tokenCountNow(sampleU) + ctx.tokenCountNow(sampleA) + 2 * framing
+            let e = ctx.tokenCountNow(sampleU) + ctx.tokenCountNow(sampleA)
             let m = n.measurements ?? StepMeasurements(exchange: Double(e), readSpeed: 0, breakSeconds: 0)
             var virtual = n.exchanges, added = 0
             func due(_ x: [Int]) -> Bool {

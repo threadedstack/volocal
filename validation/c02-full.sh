@@ -142,7 +142,7 @@ for i in 1 2 3 4 5 6 7 8; do
   c "t$i" timeline_turn "{\"text\":\"Tell me a small thing about the number $((i+6)), in one short sentence.\",\"timeout\":300}" 320
   c "wt$i" bg_wait '{"for":"prewarm","timeout":240}' 260
 done
-ck "$EV/$KEY-full-due.json" 'r["plan"]["due"]' "the trigger was reached: free $(j due 'r["free"]') < threshold $(j due 'r["plan"]["threshold"]') (B $(j due 'r["plan"]["build"]'), k $(j due 'r["plan"]["k"]'), e $(j due 'r["e"]'))"
+ck "$EV/$KEY-full-due.json" 'r["plan"]["due"]' "the trigger was reached: free $(j due 'r["free"]') < threshold $(j due 'r["plan"]["threshold"]') (B $(j due 'r["plan"]["build"]'), k $(j due 'r["plan"]["k"]'), e $(j due 'r["e"]'))" || exit 1   # nothing below can pass without the trigger: stop here, not after the waits that follow it
 c st1 bg_state; SW1="$(j st1 'r["swaps"]+r["inPlaceRewrites"]')"
 c w3 bg_wait '{"for":"build","timeout":120}' 140
 c during bg_turn '{"audio":"c02f-q3.aiff","limitS":300}' 320
