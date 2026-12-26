@@ -1,12 +1,12 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 597730489.94466603,
-  "id" : "c179829054421689",
+  "endMs" : 598748681.974208,
+  "id" : "c179829156327680",
   "launch" : "20261226-042359-b19d",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 1135.4291249299422,
+    "firstTokenMs" : 704.5046667335555,
     "history" : 2,
     "prefix" : {
       "mode" : "full",
@@ -15,52 +15,55 @@
       "total" : 1556
     },
     "recall" : {
-      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-11-25, the user said: Today I spent 691 minutes knitting a scarf with Fnayndrev.\n2026-11-25, you replied: That sounds like a good use of 691 minutes with Fnayndrev.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-26, the user said: How many minutes did I spend with Fnayndrev? Look it up in your memory.\n2026-12-26, you replied: I remember spending 691 minutes with you knitting a scarf!\n2026-11-25, the user said: Today I spent 691 minutes knitting a scarf with Fnayndrev.\n2026-11-25, you replied: That sounds like a good use of 691 minutes with Fnayndrev.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
       "ceiling" : 202,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
       "freeCells" : 202,
-      "gap" : 0.91581676397441736,
+      "gap" : 2.0174858398417541,
       "gapRows" : [
 
       ],
-      "passed" : 1,
+      "passed" : 2,
       "query" : "How many minutes did I spend with Fnayndrev?",
-      "readSpeed" : 877.33815903522361,
+      "readSpeed" : 870.98547423333082,
       "rows" : [
-        3278,
-        3279
+        3447,
+        3448,
+        3556,
+        3558
       ],
-      "rowsSearched" : 135,
+      "rowsSearched" : 140,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 84.946541697718203,
-      "seq" : 3397,
-      "spread" : 0.14994007223252295,
+      "searchMs" : 95.289208344183862,
+      "seq" : 3566,
+      "spread" : 0.16185874050276564,
       "termRows" : [
-        3278,
-        3279
+        3447,
+        3448,
+        3556
       ],
-      "tokens" : 103,
+      "tokens" : 167,
       "top" : [
 
       ],
       "topicMatched" : [
 
       ],
-      "totalMs" : 88.752749958075583,
-      "used" : 2,
+      "totalMs" : 99.316000007092953,
+      "used" : 4,
       "waitSeconds" : 60
     },
-    "reply" : "I remember you spent 691 minutes knitting a scarf with Fnayndrev.",
+    "reply" : "I remember spending 691 minutes with you knitting a scarf!",
     "toolCalls" : [
 
     ],
     "toolResults" : [
 
     ],
-    "totalMs" : 6113.3061250438914
+    "totalMs" : 4993.5319167561829
   },
-  "startMs" : 597724376.23399997
+  "startMs" : 598743688.04816604
 }

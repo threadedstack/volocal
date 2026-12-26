@@ -1,7 +1,7 @@
 {
   "cmd" : "bg_wait",
-  "endMs" : 597271916.70612502,
-  "id" : "c179829009126960",
+  "endMs" : 598294110.626333,
+  "id" : "c1798291113126",
   "launch" : "20261226-042359-b19d",
   "ok" : true,
   "result" : {
@@ -14,20 +14,34 @@
       "forced" : null,
       "inPlaceRewrites" : 0,
       "lastBuild" : {
-        "buildTokens" : 2859,
-        "cellsRead" : 1536,
-        "footprintMB" : 1092.4000000000001,
+        "buildTokens" : 1576,
+        "cellsRead" : 3381,
+        "footprintMB" : 1134,
         "forced" : true,
         "k" : null,
-        "leaving" : 2,
-        "readMs" : 9597.6845839999987
+        "leaving" : 1,
+        "readMs" : 11060.124960999996
+      },
+      "lastSwap" : {
+        "entries" : 3381,
+        "ms" : 1.8140419999999999,
+        "positions" : 3381,
+        "way" : 1
       },
       "mechanism" : 2,
       "mechanismLabel" : "second sequence in shared cells",
-      "readCells" : 0,
-      "readTokensPerSecond" : null,
+      "plan" : {
+        "build" : 1576,
+        "due" : false,
+        "k" : 1,
+        "leaving" : 0,
+        "path" : "sharedCells",
+        "threshold" : 1636
+      },
+      "readCells" : 17093,
+      "readTokensPerSecond" : 309.55167858683041,
       "stepInProgress" : false,
-      "swaps" : 0,
+      "swaps" : 5,
       "swapWay" : 1
     },
     "idle" : {
@@ -49,16 +63,16 @@
       "pending" : false,
       "running" : null,
       "runs" : {
-        "build-read" : 36,
-        "embedding" : 326,
-        "notes" : 213,
-        "prewarm" : 191,
-        "rollup" : 42
+        "build-read" : 42,
+        "embedding" : 372,
+        "notes" : 237,
+        "prewarm" : 1680,
+        "rollup" : 50
       },
       "stops" : {
         "configuration" : 36,
         "reset" : 9,
-        "turn" : 32
+        "turn" : 34
       },
       "stopStates" : {
         "configuration" : {
@@ -73,7 +87,7 @@
       }
     },
     "reached" : true,
-    "waitedMs" : 77.179074287414551
+    "waitedMs" : 107.32901096343994
   },
-  "startMs" : 597271839.43283296
+  "startMs" : 598294003.17879105
 }
