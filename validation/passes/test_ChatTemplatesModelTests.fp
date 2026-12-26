@@ -1,4 +1,4 @@
-9a78c0a03c3e6c48389ad904773cccf090f608de71da1613096fd018091f6c05
+294b15a00801de371d62f547b9bcf5e6e9ee54f2e14d1f84d8bb54f49557afbb
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -177,6 +177,7 @@ a71eb7e5dde709d4  Volocal/LLM/LlamaContext+Notes.swift :: NoteStep.complete#0
 c9828e5a83b82d21  Volocal/LLM/LlamaContext+Notes.swift :: NoteStep.prefillTokens#0
 6bd0d97270696c1c  Volocal/LLM/LlamaContext+Notes.swift :: NoteStep.promptTokens#0
 ba306975472e01ab  Volocal/LLM/LlamaContext+Notes.swift :: NoteStep.stopped#0
+fb5842744b937e5e  Volocal/LLM/LlamaContext+Notes.swift :: NoteStep.stoppedBy#0
 c12451a2ccf2f902  Volocal/LLM/LlamaContext+Notes.swift :: NoteStep.text#0
 c791b691becf5569  Volocal/LLM/LlamaContext+Notes.swift :: NoteStep[hdr]#0
 77ae27506e73ac01  Volocal/LLM/LlamaContext.swift :: <rest>

@@ -1,4 +1,4 @@
-5abc05fdf137c7c44933ff2d37006272469ca80c35a9482571776495e535b02a
+21b5c5365faf3883779a6cd9c2d52173d82156d5434d01e091c3c58cd25ff973
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -31,10 +31,11 @@ e8b5055006dd23a1  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.lastStepPat
 69e2982e0194ca9a  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.mechanism#0
 9b0812657f424f3e  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.messages#0
 db2a4e36031f23ad  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.noteRead#0
+703be9552a6e0362  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.progress#0
 e604ca8df3992a56  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.readCells#0
 94bba087231659e1  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.readMs#0
 b5c41026f805ca76  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.readSpeed#0
-8d66cc7a1c60d7a0  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.resetBuild#0
+1e780c314dd5d965  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.resetBuild#0
 6219b73b0d45afbf  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.revision#0
 a44039edc27496ba  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.secondCells#0
 db01b6a1a8314fe2  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.secondRefused#0

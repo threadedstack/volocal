@@ -1,4 +1,4 @@
-09849d628a0caeffb7035920053928bf3fe712bdacbc9974900d6030387d6641
+b945329da4bf447655cc2b5470402dc98f376aa4e3fc8638cef40558be81416d
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -266,15 +266,26 @@ c53f2f6281522d61  Volocal/LLM/LLMManager.swift :: logger#0
 55aac2c2aa641984  Volocal/LLM/RecallBudgetReader.swift :: <rest>
 ea54d881ffe2387b  Volocal/LLM/RecallBudgetReader.swift :: LLMManager[hdr]#0
 55aac2c2aa641984  Volocal/LLM/RemoteHistoryCut.swift :: <rest>
+f3b5565eb665744e  Volocal/LLM/RemoteHistoryCut.swift :: FramingSample.extra#0
+04aa6fbb3ec1c3e1  Volocal/LLM/RemoteHistoryCut.swift :: FramingSample.messages#0
+cb2c009aec9f6c00  Volocal/LLM/RemoteHistoryCut.swift :: FramingSample[hdr]#0
 cde96b28b169bf40  Volocal/LLM/RemoteHistoryCut.swift :: LLMManager.charsPerToken#0
-3f5f92593eba5716  Volocal/LLM/RemoteHistoryCut.swift :: LLMManager.cutForRemote#0
-419b6a315e431979  Volocal/LLM/RemoteHistoryCut.swift :: LLMManager.fitWhole#0
+90bb6ec67b23303f  Volocal/LLM/RemoteHistoryCut.swift :: LLMManager.cutForRemote#0
+a8e45148d2758059  Volocal/LLM/RemoteHistoryCut.swift :: LLMManager.fitWhole#0
+737de84bb7a91f39  Volocal/LLM/RemoteHistoryCut.swift :: LLMManager.remoteWindow#0
 ea54d881ffe2387b  Volocal/LLM/RemoteHistoryCut.swift :: LLMManager[hdr]#0
+3518d9b1376559ad  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.absorb#0
+97b380da402f3be0  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.adopt#0
 3986f3de5b47ad21  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.anchor#0
+ef088ed525c98a48  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.endpoint#0
+c5b9a9d3a8874289  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.framing#0
+bd410b9ced6619b2  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.framing#1
+fa512f3d1e3e84f4  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.framing#2
 404ea8c25793d11b  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.lastCounted#0
 9888a14ed4f9913d  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.memory#0
-c08232de438e125b  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.perMessageTokens#0
+34dbdc0824816e3a  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.proven#0
 d24af8a893ffba75  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.retainedID#0
+4f179c0b02180e5d  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.samples#0
 e35f4d0017217c7c  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.start#0
 6c5208516bcfc3eb  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut.stepNow#0
 2ae09403f3eb0b3d  Volocal/LLM/RemoteHistoryCut.swift :: RemoteHistoryCut[hdr]#0

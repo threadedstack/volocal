@@ -1,4 +1,4 @@
-a59e30ab4d22e7a73b40f1f4546bd59b85db3459f609a365a229386418031242
+8c0524d489a8af4703324587f7eac96cb036116741c331b1700ab171094d84c5
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/Vision/FrameWindow.swift :: <rest>
@@ -78,11 +78,23 @@ e7a0c9892e28f6fb  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.testMa
 4c547d1b91bee5ec  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.testZeroFrames#0
 f1b3a09a6195b125  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.window#0
 2b43ce162ce18f39  VolocalTests/FrameWindowTests.swift :: FrameWindowTests[hdr]#0
-4d2d7f62ee1d4f16  VolocalTests/Resources/control-manifest.json :: <file>
+987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
+a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
+690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
+7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
+e43952d94115fa02  VolocalTests/Resources/memory-phrases.json :: <file>
+7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
+fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
+7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
+4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
+0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
+ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
+5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
+7ac2be4511318c88  VolocalTests/Resources/rules-memory-block.txt :: <file>
 9087f86a8a41bf9e  VolocalTests/Resources/tool-golden/tool-golden-templates.json :: <file>
 0276ae1d7250b121  VolocalTests/Resources/tool-golden/tool-golden.json :: <file>
 44c2f46b715f585c  VolocalTests/Resources/tool-golden/tool-vocab-qwen2.gguf :: <file>

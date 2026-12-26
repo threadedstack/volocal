@@ -1,7 +1,8 @@
-226712b292a52a24756a834f17a5243052cdda929153a08e04e25f3edaa12f7e
+03dc5dbec02c835aefce1f1480a14d0ab42ccdd2eb6dc8228ef11a91b19323b4
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/LLM/ChatTemplates.swift :: <rest>
+16e4b0927292d258  Volocal/LLM/ChatTemplates.swift :: ChatMessage.==#0
 03608a1c67149c7a  Volocal/LLM/ChatTemplates.swift :: ChatMessage.CodingKeys[hdr]#0
 cb9a6983d59fd966  Volocal/LLM/ChatTemplates.swift :: ChatMessage.Role[hdr]#0
 d3cd47ccf165cbe2  Volocal/LLM/ChatTemplates.swift :: ChatMessage.content#0
@@ -9,6 +10,10 @@ c7fabc47525ab196  Volocal/LLM/ChatTemplates.swift :: ChatMessage.frameCount#0
 09bba00cc7bd68bd  Volocal/LLM/ChatTemplates.swift :: ChatMessage.images#0
 a4115334df48dbe6  Volocal/LLM/ChatTemplates.swift :: ChatMessage.init#0
 67a83368a0d4cb11  Volocal/LLM/ChatTemplates.swift :: ChatMessage.role#0
+74bb399a5fe7277a  Volocal/LLM/ChatTemplates.swift :: ChatMessage.seq#0
+6abd09819f579b1a  Volocal/LLM/ChatTemplates.swift :: ChatMessage.sourceID#0
+17619f536c912755  Volocal/LLM/ChatTemplates.swift :: ChatMessage.tokenizer#0
+95884de3a305d024  Volocal/LLM/ChatTemplates.swift :: ChatMessage.tokens#0
 831b875fda330f37  Volocal/LLM/ChatTemplates.swift :: ChatMessage.toolCallID#0
 853926fff6622194  Volocal/LLM/ChatTemplates.swift :: ChatMessage.toolCallText#0
 792495fb22964dd2  Volocal/LLM/ChatTemplates.swift :: ChatMessage.toolCalls#0
@@ -140,11 +145,23 @@ a1c4e66d19001fd0  Volocal/LLM/GGUFTemplateRenderer.swift :: ThinkDerivation.offE
 c8c97f1cb4241f44  Volocal/LLM/GGUFTemplateRenderer.swift :: ThinkDerivation.onEnd#0
 631ee0e8b790d3f3  Volocal/LLM/GGUFTemplateRenderer.swift :: ThinkDerivation.onTail#0
 651e6c49d93674fb  Volocal/LLM/GGUFTemplateRenderer.swift :: ThinkDerivation[hdr]#0
-4d2d7f62ee1d4f16  VolocalTests/Resources/control-manifest.json :: <file>
+987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
+a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
+690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
+7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
+e43952d94115fa02  VolocalTests/Resources/memory-phrases.json :: <file>
+7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
+fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
+7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
+4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
+0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
+ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
+5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
+7ac2be4511318c88  VolocalTests/Resources/rules-memory-block.txt :: <file>
 9087f86a8a41bf9e  VolocalTests/Resources/tool-golden/tool-golden-templates.json :: <file>
 0276ae1d7250b121  VolocalTests/Resources/tool-golden/tool-golden.json :: <file>
 44c2f46b715f585c  VolocalTests/Resources/tool-golden/tool-vocab-qwen2.gguf :: <file>

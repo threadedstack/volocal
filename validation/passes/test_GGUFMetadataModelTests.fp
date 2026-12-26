@@ -1,4 +1,4 @@
-10adbdb0a8dcee9526dd58f89e59a94453041b6ada47b94e44e11391aabd41a8
+c050d68efe98a217e69c112f1cd1ee4745eab07d4f0c3b476a92714c1a656fd6
 v2
 cf9e5b5c17a72cad  Volocal/Debug/GGUFFixtures.swift :: <rest>
 0e444fe7433ecd34  Volocal/Debug/GGUFFixtures.swift :: GGUFBuilder.Tensor.dims#0
@@ -54,10 +54,11 @@ e8b5055006dd23a1  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.lastStepPat
 9b9d3485773cbb48  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.lastSwap#0
 69e2982e0194ca9a  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.mechanism#0
 9b0812657f424f3e  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.messages#0
+703be9552a6e0362  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.progress#0
 e604ca8df3992a56  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.readCells#0
 94bba087231659e1  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.readMs#0
 b5c41026f805ca76  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.readSpeed#0
-8d66cc7a1c60d7a0  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.resetBuild#0
+1e780c314dd5d965  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.resetBuild#0
 6219b73b0d45afbf  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.revision#0
 a44039edc27496ba  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.secondCells#0
 db01b6a1a8314fe2  Volocal/LLM/BackgroundWork.swift :: BackgroundWork.secondRefused#0
@@ -375,6 +376,7 @@ a71eb7e5dde709d4  Volocal/LLM/LlamaContext+Notes.swift :: NoteStep.complete#0
 c9828e5a83b82d21  Volocal/LLM/LlamaContext+Notes.swift :: NoteStep.prefillTokens#0
 6bd0d97270696c1c  Volocal/LLM/LlamaContext+Notes.swift :: NoteStep.promptTokens#0
 ba306975472e01ab  Volocal/LLM/LlamaContext+Notes.swift :: NoteStep.stopped#0
+fb5842744b937e5e  Volocal/LLM/LlamaContext+Notes.swift :: NoteStep.stoppedBy#0
 c12451a2ccf2f902  Volocal/LLM/LlamaContext+Notes.swift :: NoteStep.text#0
 c791b691becf5569  Volocal/LLM/LlamaContext+Notes.swift :: NoteStep[hdr]#0
 77ae27506e73ac01  Volocal/LLM/LlamaContext.swift :: <rest>

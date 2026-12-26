@@ -1,4 +1,4 @@
-49fe61a205bdabddf29ea596bce278aca9bd64b00bd61f12a5f64a05a2b9e7aa
+bef58d5d8cb31eb5a2767d278a50d7152f7617818d6e828674d563ce028631aa
 v2
 3af21863cee00159  Volocal/Debug/HarnessCommandsMemory.swift :: <rest>
 50cac79bd936e7a1  Volocal/Debug/HarnessCommandsMemory.swift :: HarnessCommandsMemory.local:h#0
@@ -23,16 +23,19 @@ c72bf400f313973d  Volocal/Debug/OfflineGuard.swift :: OfflineGuard.record#0
 baa5c7f499f085cf  Volocal/LLM/ContextInitParams.swift :: ContextInitParams.flashAttn#0
 1fde60c6b1a2855f  Volocal/LLM/ContextInitParams.swift :: ContextInitParams.hybridArchitectures#0
 03b89b2f9e0c7a5d  Volocal/LLM/ContextInitParams.swift :: ContextInitParams.init#0
-dda605b928eefa99  Volocal/LLM/ContextInitParams.swift :: ContextInitParams.init#1
-a75509e9cefcca05  Volocal/LLM/ContextInitParams.swift :: ContextInitParams.json#0
+b7b5f75b4b55216e  Volocal/LLM/ContextInitParams.swift :: ContextInitParams.init#1
+d39e73b0f3b8275b  Volocal/LLM/ContextInitParams.swift :: ContextInitParams.json#0
+fc670823b28df86e  Volocal/LLM/ContextInitParams.swift :: ContextInitParams.kvUnified#0
 3670b31d52b18385  Volocal/LLM/ContextInitParams.swift :: ContextInitParams.nBatch#0
 da45d55731f5a4b9  Volocal/LLM/ContextInitParams.swift :: ContextInitParams.nCtx#0
 be6be3b4db59183b  Volocal/LLM/ContextInitParams.swift :: ContextInitParams.nGpuLayers#0
+376abbae3450d569  Volocal/LLM/ContextInitParams.swift :: ContextInitParams.nSeqMax#0
 9dcbeb80489e4865  Volocal/LLM/ContextInitParams.swift :: ContextInitParams.nThreads#0
 b8611227971b2f48  Volocal/LLM/ContextInitParams.swift :: ContextInitParams.nThreadsBatch#0
 f1b3440c0c128cb1  Volocal/LLM/ContextInitParams.swift :: ContextInitParams.nUBatch#0
-92fa54daa1b2675b  Volocal/LLM/ContextInitParams.swift :: ContextInitParams.normalized#0
+bb712a198aa6e714  Volocal/LLM/ContextInitParams.swift :: ContextInitParams.normalized#0
 18ecc7ed40f5164d  Volocal/LLM/ContextInitParams.swift :: ContextInitParams.resolvedNUBatch#0
+ae12177121d5f9c1  Volocal/LLM/ContextInitParams.swift :: ContextInitParams.swaFull#0
 a79cdf28f5ee194e  Volocal/LLM/ContextInitParams.swift :: ContextInitParams.useMmap#0
 4813e3aff17ac988  Volocal/LLM/ContextInitParams.swift :: ContextInitParams.withF16KV#0
 46f56a1ec9a0ddd0  Volocal/LLM/ContextInitParams.swift :: ContextInitParams[hdr]#0
@@ -92,6 +95,7 @@ c59bcf3e71262357  Volocal/Models/MemoryEstimator.swift :: MemoryEstimator.kvByte
 026764362e8b6e4d  Volocal/Models/MemoryEstimator.swift :: MemoryEstimator.metalInitBytes#0
 fde542ea898a68fa  Volocal/Models/MemoryEstimator.swift :: MemoryEstimator.visionEncoderBufferBytes#0
 5fed00314f758519  Volocal/Models/MemoryEstimator.swift :: MemoryEstimator[hdr]#0
+a4b67c5ae16aae23  Volocal/Models/MemoryEstimator.swift :: MemoryEstimator[hdr]#1
 a40b00d5e424b010  Volocal/Models/MemoryEstimator.swift :: MetalRuntime.isWarm#0
 b9c8c5f26dfbf011  Volocal/Models/MemoryEstimator.swift :: MetalRuntime.lock#0
 6152951d006c920e  Volocal/Models/MemoryEstimator.swift :: MetalRuntime.warm#0
@@ -207,11 +211,23 @@ e3106bedb673ef98  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTest
 6edf224bac5f06e6  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testNoGeometryFallsBackToCoarseAllowance#0
 121e13916cb3da81  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testQwen35EstimateIsDominatedByTheLogitReserveNotKV#0
 f87cf6b26251a746  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests[hdr]#0
-4d2d7f62ee1d4f16  VolocalTests/Resources/control-manifest.json :: <file>
+987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
+a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
+690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
+7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
+e43952d94115fa02  VolocalTests/Resources/memory-phrases.json :: <file>
+7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
+fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
+7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
+4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
+0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
+ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
+5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
+7ac2be4511318c88  VolocalTests/Resources/rules-memory-block.txt :: <file>
 9087f86a8a41bf9e  VolocalTests/Resources/tool-golden/tool-golden-templates.json :: <file>
 0276ae1d7250b121  VolocalTests/Resources/tool-golden/tool-golden.json :: <file>
 44c2f46b715f585c  VolocalTests/Resources/tool-golden/tool-vocab-qwen2.gguf :: <file>

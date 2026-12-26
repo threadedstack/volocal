@@ -1,4 +1,4 @@
-38d66f54cca5aaea9b04baa3f5bcadfa29cfbbc8fc01138452fbeaf2df003e42
+4f9c47b7ae33c448104c9dec26f80dee12b0130ec057407dbe9024b5bfbd3cb4
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -33,7 +33,7 @@ dece02a85c965ae5  Volocal/Persona/Persona.swift :: SamplingOverrides[hdr]#0
 96ae740aa2459328  Volocal/Settings/PersonaListView.swift :: PersonaSheetState.shared#0
 f995417360c5b945  Volocal/Settings/PersonaListView.swift :: PersonaSheetState[hdr]#0
 55aac2c2aa641984  Volocal/Settings/SettingsTab.swift :: <rest>
-6220b245192db8c7  Volocal/Settings/SettingsTab.swift :: SettingsSheetState.close#0
+ebfeb8de460a086e  Volocal/Settings/SettingsTab.swift :: SettingsSheetState.close#0
 1a4200f4387fa0b5  Volocal/Settings/SettingsTab.swift :: SettingsSheetState.isPresented#0
 66d873188b5a9eff  Volocal/Settings/SettingsTab.swift :: SettingsSheetState.open#0
 885159d1cbd14cdd  Volocal/Settings/SettingsTab.swift :: SettingsSheetState.shared#0
@@ -41,12 +41,24 @@ f995417360c5b945  Volocal/Settings/PersonaListView.swift :: PersonaSheetState[hd
 4c841dadb933b6b1  Volocal/Settings/SettingsTab.swift :: SettingsSheetState[hdr]#0
 f53728ec3a21f88e  Volocal/Settings/SettingsTab.swift :: SettingsTab.id#0
 89a785a46c509dc9  Volocal/Settings/SettingsTab.swift :: SettingsTab.init#0
-acfa9a36e39f3cba  Volocal/Settings/SettingsTab.swift :: SettingsTab[hdr]#0
-4d2d7f62ee1d4f16  VolocalTests/Resources/control-manifest.json :: <file>
+09a4d4a62903f175  Volocal/Settings/SettingsTab.swift :: SettingsTab[hdr]#0
+987b52b4854064da  VolocalTests/Resources/compaction-prompt.txt :: <file>
+a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
+690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
 e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
+7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
+e43952d94115fa02  VolocalTests/Resources/memory-phrases.json :: <file>
+7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
+fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
+7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
+4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
+0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
+ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
+5e71552742d15ba9  VolocalTests/Resources/recall-wordpieces.json :: <file>
+7ac2be4511318c88  VolocalTests/Resources/rules-memory-block.txt :: <file>
 9087f86a8a41bf9e  VolocalTests/Resources/tool-golden/tool-golden-templates.json :: <file>
 0276ae1d7250b121  VolocalTests/Resources/tool-golden/tool-golden.json :: <file>
 44c2f46b715f585c  VolocalTests/Resources/tool-golden/tool-vocab-qwen2.gguf :: <file>
@@ -59,5 +71,5 @@ ae287d09a8a66328  VolocalTests/Resources/vision/blue-square.png :: <file>
 953ce50acf035895  VolocalTests/SettingsShellTests.swift :: SettingsShellTests.testClosingTheDrawerLeavesThePersonaEditor#0
 74395ac50396aee9  VolocalTests/SettingsShellTests.swift :: SettingsShellTests.testDrawerSettingsControlOpensTheShell#0
 f72c5843335f6c56  VolocalTests/SettingsShellTests.swift :: SettingsShellTests.testOpenSelectsTabAndCloseDismisses#0
-ed34bf99e66283ef  VolocalTests/SettingsShellTests.swift :: SettingsShellTests.testTabsAreTheSettingsTabsInOrder#0
+da67ffa44224ca40  VolocalTests/SettingsShellTests.swift :: SettingsShellTests.testTabsAreTheSettingsTabsInOrder#0
 a67cb8f78ef54753  VolocalTests/SettingsShellTests.swift :: SettingsShellTests[hdr]#0
