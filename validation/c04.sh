@@ -39,7 +39,13 @@ d=json.load(open(sys.argv[1])); r=d.get("result",d)
 print(json.dumps(eval(sys.argv[2])))
 PY
 }
-turn() { c "$1" timeline_turn "{\"text\":\"$2\",\"timeout\":$TURN_LIMIT}" $((TURN_LIMIT+20)); }
+turn() {
+  c "$1" timeline_turn "{\"text\":\"$2\",\"timeout\":$TURN_LIMIT}" $((TURN_LIMIT+20))
+  # A turn that got no reply: the app log of the turn is saved now, before anything relaunches the app (the log reads the current process only).
+  if [ "$(j "$1" 'r.get("ok", True)' 2>/dev/null)" = false ] || ! grep -q '"prefix"' "$EV/$KEY-$1.json" 2>/dev/null; then
+    $D logs "c04-$1" $((TURN_LIMIT+30)) > /dev/null 2>&1 || true
+  fi
+}
 # 0. The phone runs this lane's build, the model is on it, and the settings to put back are read.
 # The build (and its bundled C01 calibration) is installed by c01@0-install; this check fails unless the phone still runs it.
 . scripts/c01-install-check.sh
@@ -190,9 +196,14 @@ python3 -I - "$EV" "$KEY" "$N" <<'PY' || fail=1
 import json,sys
 ev,key,n=sys.argv[1:4]
 ld=lambda f:(lambda d:d.get("result",d))(json.load(open(f"{ev}/{key}-{f}.json")))
-ts=[ld(f"k{i}") for i in range(1,6)]+[ld(f"b{i}") for i in (1,2,3)]
-ok=all(t["prefix"]["total"]<=int(n) for t in ts)
-print(("PASS " if ok else "FAIL ")+"turns back to back and after short breaks: every prompt stays inside n=%s (largest %d)"%(n,max(t["prefix"]["total"] for t in ts)))
+names=[f"k{i}" for i in range(1,6)]+[f"b{i}" for i in (1,2,3)]
+ts={f:ld(f) for f in names}
+lost=[f for f in names if "prefix" not in ts[f]]   # an injected turn that got no reply: the harness file holds its error, not a reply
+for f in lost:
+    err=json.load(open(f"{ev}/{key}-{f}.json")).get("error")
+    print(f"FAIL turn {f} produced no reply ({err}); the app log of the turn: build/evidence/c04-{f}.log")
+ok=not lost and all(t["prefix"]["total"]<=int(n) for t in ts.values())
+if not lost: print(("PASS " if ok else "FAIL ")+"turns back to back and after short breaks: every prompt stays inside n=%s (largest %d)"%(n,max(t["prefix"]["total"] for t in ts.values())))
 sys.exit(0 if ok else 1)
 PY
 

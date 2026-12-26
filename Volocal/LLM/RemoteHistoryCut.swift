@@ -20,15 +20,48 @@ final class RemoteHistoryCut {
     /// A compaction step was asked for now (harness `compact_now`): the next request moves every covered exchange out.
     var stepNow = false
 
-    func reset() { start = 0; anchor = nil; retainedID = nil; lastCounted = nil; memory = nil; stepNow = false }
+    /// What the server's template added to requests, as (messages carried, prompt tokens it reported less what the parts counted to): the latest report of
+    /// each request size seen. They describe one server's template, not the conversation: a new conversation keeps them, another endpoint or model clears them.
+    var samples: [FramingSample] = []
+    private var endpoint: String?
+
+    /// A new conversation: where the window began and the memory block are the conversation's; the calibration is not (cleared with it, the first request
+    /// after a reset fell back on the loaded template's markers).
+    func reset() { start = 0; anchor = nil; retainedID = nil; memory = nil; stepNow = false }
+
+    /// The server the calibration was measured on: another base URL or model name makes it another template.
+    func adopt(endpoint key: String) {
+        guard key != endpoint else { return }
+        endpoint = key; samples = []; lastCounted = nil
+    }
+
+    /// The request counted last meets the usage the server reported for it.
+    func absorb(usage: Int?) {
+        guard let usage, let p = lastCounted, p.messages > 0 else { return }
+        lastCounted = nil
+        samples.removeAll { $0.messages == p.messages }
+        samples.append(FramingSample(messages: p.messages, extra: usage - p.tokens))
+    }
 }
 
+struct FramingSample: Equatable { var messages: Int; var extra: Int }
+
 extension RemoteHistoryCut {
-    /// What the server's template adds per message: its reported prompt tokens less what the request's parts counted to, over the messages
-    /// it carried. nil when the server sent no usage (then the loaded template's markers are used) or no request was counted yet.
-    static func perMessageTokens(usagePrompt: Int?, counted: (tokens: Int, messages: Int)?, fixed: Int = 0) -> Double? {
-        guard let usagePrompt, let counted, counted.messages > 0 else { return nil }
-        return Double(max(0, usagePrompt - counted.tokens - fixed)) / Double(counted.messages)
+    /// The framing per message and the fixed part of a request from the two reports furthest apart in size: the extra tokens grow by the framing for each
+    /// message more, and what is left at no messages is fixed. Used only when it reproduces every report held without counting less than it proved (a
+    /// small spread amplifies a token of tokenizer noise at 80 messages); nil otherwise, and with fewer than two sizes.
+    static func framing(samples: [FramingSample]) -> (perMessage: Double, fixed: Int)? {
+        guard let a = samples.min(by: { $0.messages < $1.messages }), let b = samples.max(by: { $0.messages < $1.messages }), a.messages != b.messages else { return nil }
+        let per = max(0, Double(b.extra - a.extra) / Double(b.messages - a.messages))
+        let fixed = max(0, Int((Double(b.extra) - per * Double(b.messages)).rounded(.up)))
+        for s in samples where fixed + framing(per, messages: s.messages) < s.extra { return nil }
+        return (per, fixed)
+    }
+
+    /// What the reports prove with no fit: the most extra tokens per message any of them showed, the fixed part spread over its messages. Never less
+    /// than a report proved at its own size.
+    static func proven(samples: [FramingSample]) -> Double? {
+        samples.filter { $0.messages > 0 }.map { Double(max(0, $0.extra)) / Double($0.messages) }.max()
     }
 
     /// The framing of `messages` messages at `perMessage` tokens each, rounded up once over the whole (never per message: a fraction of a token
@@ -94,20 +127,23 @@ extension LLMManager {
             let extra = wireText(m).count - m.content.count
             if extra > 0 { counts[i] += ctx != nil ? await ctx!.tokenCount(String(wireText(m).suffix(extra))) : ContextBudget.estimate(String(wireText(m).suffix(extra)), charsPerToken: ratio) }
         }
-        // What the template adds per message: the server's own report when it sent one (its prompt tokens less what the parts counted
-        // to and less the template's fixed tokens `T`, which are taken out of the room instead: left in, they are spread over the messages of
-        // the request measured and over-reserved on a larger one), else the loaded template's role markers.
-        let perMessage: Double
-        if let measured = RemoteHistoryCut.perMessageTokens(usagePrompt: remoteIfBuilt?.lastStats.usage?.promptTokens, counted: remoteCut.lastCounted, fixed: budget.template) {
-            perMessage = measured
+        // What the template adds per message and per request: the server's own reports of two requests of different sizes (its prompt tokens less what
+        // the parts counted to), else of one (the loaded template's fixed `T` taken out), else the loaded template's role markers.
+        remoteCut.adopt(endpoint: SettingsStore.shared.llm.remote.baseURL + "|" + SettingsStore.shared.llm.remote.modelName)
+        remoteCut.absorb(usage: remoteIfBuilt?.lastStats.usage?.promptTokens)
+        let perMessage: Double, fixed: Int
+        if let fit = RemoteHistoryCut.framing(samples: remoteCut.samples) {
+            (perMessage, fixed) = fit
+        } else if let proven = RemoteHistoryCut.proven(samples: remoteCut.samples) {
+            perMessage = proven; fixed = 0
         } else {
-            perMessage = Double(await local.perMessageTemplateTokens() ?? 0)
+            perMessage = Double(await local.perMessageTemplateTokens() ?? 0); fixed = budget.template
         }
         // Every message carries the template's tokens: they are part of what it costs in the window.
         let sized = counts.enumerated().map { i, c in c + RemoteHistoryCut.framing(perMessage, messageFromNewest: counts.count - 1 - i) }
         // What the window leaves before the memory block: the window less the system block, the rules, the tools and the reply reserve (each
         // message carries its own template tokens in `sized`).
-        let roomBase = max(0, window.tokens - budget.system - budget.rules - budget.tools - budget.reply - budget.template)
+        let roomBase = max(0, window.tokens - budget.system - budget.rules - budget.tools - budget.reply - fixed)
         var hint = remoteCut.start > 0 && remoteCut.start < conversation.count
             && remoteCut.anchor == "\(conversation[remoteCut.start].role)|\(conversation[remoteCut.start].content)" ? remoteCut.start : 0
         // The step (4.4, remote): due when the cells left, `free`, are fewer than `e`, the mean exchange of the window; every exchange a note
@@ -148,7 +184,7 @@ extension LLMManager {
         input.systemHead = ""; input.systemTail = ""; input.generationPrefix = ""
         for i in input.turns.indices { input.turns[i].head = ""; input.turns[i].tail = "" }
         let counter: (String) -> Int = { text in ctx?.tokenCountNow(text) ?? ContextBudget.estimate(text, charsPerToken: ratio) }
-        let limit = window.tokens - budget.reply - budget.tools - budget.template
+        let limit = window.tokens - budget.reply - budget.tools - fixed
         let fit = Self.fitWhole(input, limit: limit, perMessage: perMessage, framed: system == nil ? 0 : 1, count: counter)
         // A message the fitter left whole is sent as it is (its text is not re-written); one it cut carries the cut text.
         let source = kept
