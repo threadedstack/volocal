@@ -110,14 +110,17 @@ sys.exit(0 if ok else 1)
 PY
 
 # 3. The block is cut by the 4.2 order (every note, summary and then the oldest fact lines go first): fact lines are added after the planted ones until the
-# facts alone fill the room of the block, so the note, its summaries and the oldest fact lines (the planted one and the one the assistant's reply made) go.
+# facts alone fill the room of the block (the line count comes from the preview's own room and the least a five-word line costs), so the note, its summaries and the oldest fact lines (the planted one and the one the assistant's reply made) go.
 # The lines are written with the harness's `timeline_seed` (two rows to say they came from, no reset of the chat): no exchange is noted through the model.
 c pre0 memory_state
 FILL="$(python3 -I - "$EV/remote-lookup-pre0.json" <<'PY'
-import json,sys
+import json,sys,math
 r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
 b=r["budget"]
-print(b["n"]//4+len(r["factTexts"]))   # at least four tokens a line: more lines than the window has cells
+# What the block may take (the terms of the preview: window less system, rules, tools, template tokens and reply reserve, less the newest exchange).
+allowed=b["n"]-b["sys"]-b["rul"]-b["tools"]-b["T"]-b["R"]-r["newestExchange"]
+# A filler line has five words, so it costs at least five tokens: this many lines alone fill the room, and every note and older fact line is cut.
+print(math.ceil(allowed/5)+1)
 PY
 )"
 python3 -I - "$FILL" > "$EV/remote-lookup-fill.json" <<'PY'
