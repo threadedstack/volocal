@@ -97,6 +97,9 @@ c 03-t0 timeline_turn '{"text":"Name a colour."}' 120
 c 03-b0 last_remote_body '{}'
 c 03-s0 state '{}'
 c 03-budget budget_state '{}'
+# What the notes covered when that request was cut, and the live conversation's sequence numbers (plan 4.4: every exchange a note covers leaves at once).
+c 03-mem memory_state '{}'
+c 03-win timeline_window '{}'
 c 03-t1 timeline_turn '{"text":"Name another colour."}' 120
 c 03-b1 last_remote_body '{}'
 python3 -I - "$EV" "$NEED" "$BASE" <<'PY' || fail=1
@@ -123,7 +126,11 @@ chk("the request was cut: it carries fewer messages than the conversation",len(b
 chk("the server's own token count of the request is inside the window less the reply reserve",used<=n-R,f"{used} of n {n} - R {R}")
 chk("the server reported its usage and it equals its own tokenizer's count of the same request",isinstance(reported,int) and reported==counted,f"reported {reported}, counted {counted}")
 chk("the cut falls on a whole exchange",b0[0]["role"]=="system" and b0[1]["role"]=="user",f"{b0[0]['role']},{b0[1]['role']}")
-chk("the cut keeps as much as fits: one more exchange would not",used+per>n-R,f"{used} + one exchange {per:.0f} > {n-R}")
+# Plan 4.4: every exchange a note covers leaves at once, so the cut keeps as much as fits except the exchanges a note covers. The exchange just before the
+# first one kept is covered when the notes reach its last message (`coveredThrough` of the memory state when the request was cut).
+first=b0[1]["content"]; seq_first=next((m["seq"] for m in r("03-win")["messages"] if m["role"]=="user" and m["text"]==first),None)
+through=r("03-mem")["coveredThrough"]; covered=seq_first is not None and through>=seq_first-1
+chk("the cut keeps as much as fits, except the exchanges a note covers: one more exchange would not fit or a note covers it",covered or used+per>n-R,f"{used} + one exchange {per:.0f} vs {n-R}; first kept message seq {seq_first}, notes cover through {through}")
 # The next request: the cut moved forward by whole exchanges only (what is kept is the newest).
 k0=len([m for m in b0 if m["role"]=="user"]); k1=len([m for m in b1 if m["role"]=="user"])
 chk("the next request keeps the newest turns and is still cut to the window",b1[-1]["role"]=="user" and k1<=k0+1,f"user turns {k0} then {k1}")
