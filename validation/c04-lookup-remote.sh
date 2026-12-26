@@ -41,6 +41,7 @@ f=st["activeModelID"]
 print("MODE0=%s CAM0=%s RECALL0=%s MODEL0=%s AUTO0=%s" % (st["llm"]["mode"], st["camera"]["mode"], "true" if st["memory"]["autoRecall"] else "false", f,
       "false" if st.get("autoCompactOffByModelID",{}).get(f) else "true"))
 print("REMOTE0='%s'" % json.dumps(st["llm"]["remote"]))
+print("WAIT0=%s" % json.dumps(st.get("memory",{}).get("longestWaitSeconds") or "auto"))
 print("GREEDY0=%s" % ("true" if (lambda d:d.get("result",d))(json.load(open(sys.argv[2])))["temperature"]==0 else "false"))
 PY
 )" || { echo "FAIL cannot read the settings to put back"; exit 1; }
@@ -53,6 +54,7 @@ restore() {
     $D cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAM0\"}" >/dev/null 2>&1
     $D cmd set_setting "{\"key\":\"memory.autoRecall\",\"value\":$RECALL0}" >/dev/null 2>&1
     $D cmd set_setting "{\"key\":\"autoCompactByModelID.$MODEL0\",\"value\":$AUTO0}" >/dev/null 2>&1
+    $D cmd set_setting "{\"key\":\"memory.longestWaitSeconds\",\"value\":$WAIT0}" >/dev/null 2>&1
     [ "$GREEDY0" = true ] || $D cmd llm_config '{"greedy":false}' >/dev/null 2>&1   # sampling back as the first llm_config read it
   fi
   exit $rc
@@ -165,24 +167,25 @@ facts=[{"text":"filler fact %s %s %s"%(words[i%25],words[(i//25)%25],words[(i//6
 print(json.dumps({"turns":[{"role":"user","text":"A line for the filler facts."},{"role":"assistant","text":"Noted."}],"facts":facts,"reset":False}))
 PY
 }
+c pre00 memory_state '{"preview":true}'   # the block before the filler lines: its size is what the app counts, line by line, from here
 fillfile 0 40 > "$EV/remote-lookup-fill.json"
 $D cmd timeline_seed "$(cat "$EV/remote-lookup-fill.json")" 120 > "$EV/remote-lookup-fillres.json" 2>&1
 c pre0 memory_state '{"preview":true}'
-MORE="$(python3 -I - "$EV/remote-lookup-pre0.json" "$EV/remote-lookup-tool0.json" <<'PY'
+MORE="$(python3 -I - "$EV/remote-lookup-pre00.json" "$EV/remote-lookup-pre0.json" "$EV/remote-lookup-tool0.json" <<'PY'
 import json,sys,math
-r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
-b=r["budget"]; pv=r["preview"]
+ld=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
+r0,r1,tool=ld(sys.argv[1]),ld(sys.argv[2]),ld(sys.argv[3])
+b=r1["budget"]
 # What the block may take: the window less system, rules, tools, template tokens and reply reserve, less the question about to be asked (twenty tokens).
 allowed=b["n"]-b["sys"]-b["rul"]-b["tools"]-b["T"]-b["R"]-20
-per=[f["tokens"] for f in pv["facts"] if f["text"].startswith("filler fact")]
-bigt=[f["tokens"] for f in pv["facts"] if f["text"].startswith("Filler line")]
-t=sum(per)/len(per)
-# The room left over after the cut is what the planted rows need twice, as a recall block and as a tool result: two times the tokens the app measured for the
-# tool result of the planted rows (memory_tool_run before anything was written), which is less than the long line, the line the cut ends on.
-tool=(lambda d:d.get("result",d))(json.load(open(sys.argv[2])))["tokens"]
-left=2*tool
-assert bigt and bigt[0]>left
-print(max(0, math.ceil((allowed-left)/t)-40))
+# What a filler line costs the block, as the app counts the block of the request (its own tokens, not the lines counted one by one with the local tokenizer: the
+# block of a request is larger than that sum).
+per=(r1["preview"]["tokens"]-r0["preview"]["tokens"])/40
+# The room left after the cut is what the planted rows need twice, as a recall block and as a tool result (the tokens the app measured for the planted rows as a
+# tool result, before anything was written), and a margin for the lines of header of the block.
+left=2*tool["tokens"]+40
+assert per>0
+print(max(0, math.floor((allowed-left)/per)-40))
 PY
 )"
 fillfile 40 "$MORE" > "$EV/remote-lookup-fill2.json"
@@ -198,6 +201,17 @@ shown=[e["text"] for e in p.get("entries",[])]+[f["text"] for f in p.get("facts"
 sys.exit(0 if not any("4417" in t for t in shown) else 1)
 PY
 ckr pre '"'"$CUT"'"=="1"' "the next request's memory block holds neither the note nor the fact line (the 4.2 order cut them)"
+# The room the planted rows need (twice what the tool returned for them) is there: the window less what the block of the request takes.
+NEED="$(jr tool0 '2*r["tokens"]')"
+python3 -I - "$EV/remote-lookup-pre.json" "$NEED" <<'PY' || fail=1
+import json,sys
+r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1]))); b=r["budget"]; need=int(sys.argv[2])
+room=b["n"]-b["sys"]-b["rul"]-b["tools"]-b["T"]-b["R"]-20-r["preview"]["tokens"]
+print(("PASS " if room>=need else "FAIL ")+"the cut block leaves the room recall and the tool need (%d tokens left, %d needed)"%(room,need))
+sys.exit(0 if room>=need else 1)
+PY
+# The wait the user accepts bounds what is read before the reply (plan 4.10): the check sets one that does not cut the planted rows, as t03 does.
+$D cmd set_setting '{"key":"memory.longestWaitSeconds","value":60}' >/dev/null
 # The block of a request is kept while the window starts at the same exchange (the server's prefix cache holds); a step builds it again over what is saved now.
 c cn2 compact_now '{"wait":180}' 220
 c cn2s memory_state
@@ -205,6 +219,7 @@ ckr cn2 'r.get("coveredThrough",-1)>=r.get("needed",1<<60)' "the step was starte
 $D cmd set_setting '{"key":"memory.autoRecall","value":true}' >/dev/null
 c rp recall_probe '{"text":"What is my locker number at the Quillfeather gym?","survey":5}'
 ckr rp 'r["passed"]>=1 and len(r["termRows"])>=1' "(iii) the recall gate passes the planted rows for this question (rows searched $(jr rp 'r["rowsSearched"]'), passed $(jr rp 'r["passed"]'), term rows $(jr rp 'r["termRows"]'), gap $(jr rp 'r.get("gap")') against the cut $(jr rp 'r["cut"]'))"
+ckr rp 'r["freeCells"]>=int("'"$NEED"'") and r["ceiling"]>=int("'"$NEED"'")' "(iii) the recall block has the room it needs before the question is asked (free cells $(jr rp 'r["freeCells"]'), ceiling $(jr rp 'r["ceiling"]') tokens, needed $NEED)"
 turn iii1 "What is my locker number at the Quillfeather gym?"
 c b3 last_remote_body '{}'
 python3 -I - "$EV/remote-lookup-iii1.json" "$EV/remote-lookup-b3.json" <<'PY' || fail=1
