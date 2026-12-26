@@ -1,4 +1,4 @@
-7fc85291fb443d116088566574d1c14bbc545f39ee884a8dd59843776065ccf0
+4848b5b061c4a1491399417b5f08e2476dfe56a9f06eb11395a0dea454f525af
 v2
 6e6828d696424e58  Volocal/App/DrawerOverlay.swift :: <rest>
 85c5655c006b5776  Volocal/App/DrawerOverlay.swift :: DrawerOverlay.body#0
@@ -487,6 +487,7 @@ bbb76ad07b315324  Volocal/Memory/EmbedderModel.swift :: <rest>
 3a5042867414bb07  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.State.label#0
 04f132640cc5e3cf  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.State[hdr]#0
 cf116a6a9457f9bf  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.defaultResidentBytes#0
+fc0fd0e3f99f3d5a  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.defaults#0
 f72314c52b8fda72  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.dims#0
 6b296951b9f34edd  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.download#0
 ecf2c96513f64ed5  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.downloadAttempts#0
@@ -501,14 +502,14 @@ dfd848e18db58af8  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.fits#0
 3a01e9bfecf0d778  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.freedByMemoryWarning#0
 3cdfae9d28a7f272  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.freeing#0
 ee25c7fdb6de782a  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.gate#0
-801fe52583d2c014  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.init#0
+f10eaa02108a93fc  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.init#0
 35eb4d006c490dea  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.isEmbedderFile#0
 7bcbe3df4c4a6c89  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.isLoaded#0
 3102e60321cc2a00  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.lastRelease#0
-29f7290711962c1d  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.load#0
+94d97ed0948c7c9d  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.load#0
 56b020c9a4438fc8  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.loadIfPossible#0
 771bbfcfc1bec6ff  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.loading#0
-da61617f55e5bb79  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.measuredResidentBytes#0
+4a3b4e97742f2b8e  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.measuredResidentBytes#0
 7e0840b636ed99bf  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.modelID#0
 bc07e6ae31e30fb9  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.observers#0
 ad35c2eab7dd8361  Volocal/Memory/EmbedderModel.swift :: EmbedderModel.onChange#0
@@ -644,7 +645,7 @@ ec867b72867e4ef9  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.RecallOu
 c1ea7cfe825738ae  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.embedder#0
 dd3094069205eb33  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.fuse#0
 aa67c2fb9248d976  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.live#0
-3eeebcbb5fb83e27  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.recall#0
+711c210a6d953a4e  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.recall#0
 bf57a3696f2748fa  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.remember#0
 a8e0f32d3e69192d  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.rrfK#0
 f6c17f8d98a42128  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.scansStarted#0
@@ -749,6 +750,7 @@ a5ee86b86f7b055c  Volocal/Memory/TimelineTopics.swift :: TopicIndexJob.name#0
 c4b0ad60b6e6df02  Volocal/Memory/TimelineTopics.swift :: TopicIndexJob.written#0
 9c50d7c4e5ecb9f5  Volocal/Memory/TimelineTopics.swift :: TopicIndexJob[hdr]#0
 c09d61873c310664  Volocal/Memory/TimelineTopics.swift :: TopicIndex[hdr]#0
+6fb0c4436512585d  Volocal/Memory/TimelineTopics.swift :: TopicIndex[hdr]#1
 55aac2c2aa641984  Volocal/Models/HFModels.swift :: <rest>
 92c6741e25039c82  Volocal/Models/HFModels.swift :: HFError.description#0
 9b3e2b0017c21331  Volocal/Models/HFModels.swift :: HFError[hdr]#0
@@ -2205,5 +2207,5 @@ f387486392fb0781  VolocalTests/UIRegistryCompletenessTests.swift :: UIRegistryCo
 3a92dd164155615e  VolocalTests/UIRegistryCompletenessTests.swift :: UIRegistryCompletenessTests.settle#0
 a0ff37a81dccee93  VolocalTests/UIRegistryCompletenessTests.swift :: UIRegistryCompletenessTests.testManifestIsNonTrivialAndWellFormed#0
 c877799d5b5cc9ce  VolocalTests/UIRegistryCompletenessTests.swift :: UIRegistryCompletenessTests.testRegistryMatchesManifestBothWays#0
-cc8477b27d224b71  VolocalTests/UIRegistryCompletenessTests.swift :: UIRegistryCompletenessTests.window#0
+34b69ca8eafd6293  VolocalTests/UIRegistryCompletenessTests.swift :: UIRegistryCompletenessTests.window#0
 f86cfbc9cfbfa12f  VolocalTests/UIRegistryCompletenessTests.swift :: UIRegistryCompletenessTests[hdr]#0

@@ -9,6 +9,19 @@ final class VisionEngineTests: XCTestCase {
         VisionImage(width: 2, height: 2, rgb: Data(repeating: seed, count: 12))
     }
 
+    /// Crash at launch: history keeps pixel-less images; pricing one handed `mtmd_bitmap_init` an empty buffer
+    /// with width*height*3 bytes to copy. The sizing probe must carry the full pixel buffer and the same id and size.
+    func testPixelLessImageIsPricedFromAFullSizeProbe() {
+        let full = VisionImage(width: 16, height: 12, rgb: Data(repeating: 7, count: 16 * 12 * 3))
+        let restored = full.withoutPixels()
+        XCTAssertFalse(restored.hasPixels, "the restored image has no pixels")
+        let probe = VisionContext.sizingProbe(restored)
+        XCTAssertTrue(probe.hasPixels)
+        XCTAssertEqual(probe.rgb.count, 16 * 12 * 3)
+        XCTAssertEqual([probe.id, probe.width, probe.height] as [AnyHashable], [full.id, 16, 12])
+        XCTAssertEqual(VisionContext.sizingProbe(full).rgb, full.rgb, "an image with pixels is used as is")
+    }
+
     // MARK: Media marker
 
     func testMarkerInTranscriptTextIsNeutralised() {

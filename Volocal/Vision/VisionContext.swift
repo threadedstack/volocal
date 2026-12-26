@@ -9,6 +9,8 @@ enum VisionError: LocalizedError {
     case tokenizeFailed(Int32)
     case encodeFailed(Int32)
     case noImageChunk
+    /// The image's pixels were released (history keeps only its size): it cannot be encoded or sent.
+    case noPixels
     /// The model attends over a whole image at once (non-causal) and `n_ubatch` is smaller than an image.
     /// This build refuses the projector (it does not raise `n_ubatch`): reload the model with a larger n_ubatch.
     case ubatchTooSmall(needed: Int, have: Int)
@@ -20,6 +22,7 @@ enum VisionError: LocalizedError {
         case .tokenizeFailed(let rc): return "Image tokenization failed (rc=\(rc))"
         case .encodeFailed(let rc): return "Image encoding failed (rc=\(rc))"
         case .noImageChunk: return "Image tokenization produced no image chunk"
+        case .noPixels: return "The image no longer holds its pixels"
         case .ubatchTooSmall(let n, let h): return "Projector refused: this model decodes an image in one non-causal batch of \(n) tokens but n_ubatch is \(h); reload the model with n_ubatch >= \(n)"
         }
     }
@@ -180,6 +183,8 @@ final class VisionContext: @unchecked Sendable {
         var bitmaps: [OpaquePointer?] = []
         defer { for b in bitmaps { if let b { mtmd_bitmap_free(b) } } }
         for img in images {
+            // `mtmd_bitmap_init` copies width*height*3 bytes: a pixel-less image (history keeps only the size) must never reach it.
+            guard img.hasPixels else { throw VisionError.noPixels }
             let b: OpaquePointer? = img.rgb.withUnsafeBytes { raw in
                 mtmd_bitmap_init(UInt32(img.width), UInt32(img.height), raw.bindMemory(to: UInt8.self).baseAddress)
             }
@@ -221,6 +226,12 @@ final class VisionContext: @unchecked Sendable {
         return PromptChunks(entries: entries, imageChunks: imageChunks, chunks: out)
     }
 
+    /// `image` itself, or for a pixel-less one (history keeps only the size) the same size and id with blank pixels: enough to price it.
+    static func sizingProbe(_ image: VisionImage) -> VisionImage {
+        image.hasPixels ? image : VisionImage(id: image.id, width: image.width, height: image.height,
+                                              rgb: Data(count: image.width * image.height * 3), capturedAt: image.capturedAt)
+    }
+
     /// Image tokens and positions `image` takes, without encoding it (fitting). Cached per image id.
     func measure(_ image: VisionImage) throws -> (tokens: Int, pos: Int) {
         let key = image.id.uuidString
@@ -229,7 +240,9 @@ final class VisionContext: @unchecked Sendable {
         if let s = sizes[key] { lock.unlock(); return s }
         lock.unlock()
         guard let ctx = pointer() else { throw VisionError.notLoaded }
-        let pc = try tokenizeLocked(ctx, text: marker, addSpecial: false, images: [image])
+        // The cost depends only on the size, so an image history stripped of its pixels is measured as same-size placeholder pixels.
+        let probe = Self.sizingProbe(image)
+        let pc = try tokenizeLocked(ctx, text: marker, addSpecial: false, images: [probe])
         guard let (_, e) = pc.entries.enumerated().first(where: { $0.element.isImage }), case .image(_, let t, let p) = e else { throw VisionError.noImageChunk }
         lock.lock()
         sizes[key] = (t, p); sizeOrder.append(key)

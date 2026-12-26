@@ -1,4 +1,4 @@
-7998590e055b19bccf26b14acc4a910a330fb8ab7c648706fd966231b5979e7b
+f76e9709ce225ba0b794f257816d574cf4297fce33045b49a5e1624eed44ea9a
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -261,7 +261,7 @@ ec867b72867e4ef9  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.RecallOu
 420fdd68ed21beea  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.RecallOutcome[hdr]#0
 c1ea7cfe825738ae  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.embedder#0
 dd3094069205eb33  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.fuse#0
-3eeebcbb5fb83e27  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.recall#0
+711c210a6d953a4e  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.recall#0
 bf57a3696f2748fa  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.remember#0
 a8e0f32d3e69192d  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.rrfK#0
 f6c17f8d98a42128  Volocal/Memory/TimelineSearch.swift :: TimelineSearch.scansStarted#0
@@ -363,6 +363,7 @@ a5ee86b86f7b055c  Volocal/Memory/TimelineTopics.swift :: TopicIndexJob.name#0
 c4b0ad60b6e6df02  Volocal/Memory/TimelineTopics.swift :: TopicIndexJob.written#0
 9c50d7c4e5ecb9f5  Volocal/Memory/TimelineTopics.swift :: TopicIndexJob[hdr]#0
 c09d61873c310664  Volocal/Memory/TimelineTopics.swift :: TopicIndex[hdr]#0
+6fb0c4436512585d  Volocal/Memory/TimelineTopics.swift :: TopicIndex[hdr]#1
 55aac2c2aa641984  Volocal/Memory/TimelineTypes.swift :: <rest>
 2aced35a91fbc8c3  Volocal/Memory/TimelineTypes.swift :: TimelineError.description#0
 2279d0bb458da08b  Volocal/Memory/TimelineTypes.swift :: TimelineError.init#0
@@ -476,7 +477,7 @@ a79f93edb6e4e2e6  VolocalTests/MemoryStoreTests.swift :: MemoryStoreTests.testNo
 aac6756889678a84  VolocalTests/MemoryStoreTests.swift :: MemoryStoreTests.testResetChatKeepsTheNotesAndEraseMemoryRemovesEverything#0
 80dded3497105963  VolocalTests/MemoryStoreTests.swift :: MemoryStoreTests.testTheLimitCoversTurnsAndNotesTogether#0
 69a3e191c3214659  VolocalTests/MemoryStoreTests.swift :: MemoryStoreTests.testTheLiveWindowRangeHidesTheNotesInsideIt#0
-59b591e2dbafaefd  VolocalTests/MemoryStoreTests.swift :: MemoryStoreTests.testTheMemoryToolRendersANoteASummaryAndAFactAsOneDatedLineEach#0
+84b7c3aceb659c2b  VolocalTests/MemoryStoreTests.swift :: MemoryStoreTests.testTheMemoryToolRendersANoteASummaryAndAFactAsOneDatedLineEach#0
 c20ce4150b2b6f77  VolocalTests/MemoryStoreTests.swift :: MemoryStoreTests.testWhatTheCutLeftOutIsFoundAgainWithItsRawTurns#0
 1e5d165c8d6f6e9b  VolocalTests/MemoryStoreTests.swift :: MemoryStoreTests.turn#0
 17d635caba10a8a5  VolocalTests/MemoryStoreTests.swift :: MemoryStoreTests.unit#0
