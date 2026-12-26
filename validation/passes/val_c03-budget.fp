@@ -1,4 +1,4 @@
-88e6e05051b920248f6b96bb0ec85f22c70db4abe1f39a4fcb099abe2040114d
+8b63a6a3e0ef2c9721e94561fd2a1ab050056b394886d07d178aa47b9db05044
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -870,14 +870,16 @@ c0dbdc4ca591c818  Volocal/Memory/RollupJob.swift :: RollupJob.Plan[hdr]#0
 40f7435ffa439ef9  Volocal/Memory/RollupJob.swift :: RollupJob.accepted#0
 3dc8bdf9054c57a0  Volocal/Memory/RollupJob.swift :: RollupJob.calendar#0
 06c47771bddd3556  Volocal/Memory/RollupJob.swift :: RollupJob.count#0
+a9b7ef03c8883489  Volocal/Memory/RollupJob.swift :: RollupJob.decisions#0
 bfb952dd174101fd  Volocal/Memory/RollupJob.swift :: RollupJob.due#0
 a868efd71bbe9372  Volocal/Memory/RollupJob.swift :: RollupJob.failures#0
 97729755225dcff6  Volocal/Memory/RollupJob.swift :: RollupJob.init#0
 438c470fa990481e  Volocal/Memory/RollupJob.swift :: RollupJob.jobName#0
 a51b8008e9ba2b40  Volocal/Memory/RollupJob.swift :: RollupJob.jobs#0
-5eea3dc8ee603b59  Volocal/Memory/RollupJob.swift :: RollupJob.json#0
+44a80935dbe1e373  Volocal/Memory/RollupJob.swift :: RollupJob.json#0
 d2899e462707fa78  Volocal/Memory/RollupJob.swift :: RollupJob.limit#0
 1791ffd265c7ef90  Volocal/Memory/RollupJob.swift :: RollupJob.name#0
+06c0745c4c280082  Volocal/Memory/RollupJob.swift :: RollupJob.name#1
 abfc7b71927fdaa0  Volocal/Memory/RollupJob.swift :: RollupJob.now#0
 acf7f8f2bca2e71e  Volocal/Memory/RollupJob.swift :: RollupJob.onRulesUsed#0
 07d7c90105ee4d6d  Volocal/Memory/RollupJob.swift :: RollupJob.onWritten#0
@@ -889,7 +891,7 @@ e0c1aeeff41237cc  Volocal/Memory/RollupJob.swift :: RollupJob.overflow#0
 87bcec70a73084a1  Volocal/Memory/RollupJob.swift :: RollupJob.rejections#0
 a5dbcbc32edc7b88  Volocal/Memory/RollupJob.swift :: RollupJob.resolve#0
 246a36fac1ffc989  Volocal/Memory/RollupJob.swift :: RollupJob.rules#0
-afadb50905db605b  Volocal/Memory/RollupJob.swift :: RollupJob.run#0
+3cf194399fe2d26c  Volocal/Memory/RollupJob.swift :: RollupJob.run#0
 6dacf485f4cb6161  Volocal/Memory/RollupJob.swift :: RollupJob.state#0
 bae5c5b6d211766b  Volocal/Memory/RollupJob.swift :: RollupJob.stepPending#0
 7573ef3b5bf284e5  Volocal/Memory/RollupJob.swift :: RollupJob.store#0
@@ -1533,7 +1535,7 @@ b59b1b94f331f3cd  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallCa
 fd39f0f56a17d699  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallEmbedder#0
 faf6b415edd5c9ef  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallEnabled#0
 40abf6bc46cc71d6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallMeasurements#0
-d4c0486ddccb6380  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallReport#0
+75bf14638d5ba02a  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallReport#0
 291e05b48f6c5749  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallReportedWindow#0
 699379bc4803ae8d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallWaitSetting#0
 0ad467489f30656c  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallWithinWait#0
@@ -1542,7 +1544,7 @@ cbd24358c6ed346f  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.remoteNo
 71432e4ada43595f  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.removeWorkDirectory#0
 25b1d12fb10b3804  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.replyMeta#0
 313c8f0a3591bdd2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.replyMood#0
-11f68a8ce37748ca  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.replyStream#0
+cca561730ec8dadf  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.replyStream#0
 62e0a481020edf48  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.resetChat#0
 e1219528f6227de5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.resetMoodForTurn#0
 3ff635b96e530517  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.restartCount#0
@@ -1553,6 +1555,7 @@ f93af89278957e65  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollKey#
 70b8b5eb0dbde4ee  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.routeLog#0
 ad3c061bf23738b0  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runToolStep#0
 8ead27be5210c134  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#0
+83b48a5c84de1faf  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#1
 337f203a08ae779e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentBegan#0
 0382c6e7db226981  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentInWork#0
 833a0174600dd586  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentObserver#0
@@ -1563,7 +1566,7 @@ a8819edd108239bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentT
 45b0184ee3cfb709  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.selfInterrupts#0
 366309f2f89816af  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.sentenceBuffer#0
 879ebdcf5e6a7845  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupCallbacks#0
-9a86540e31d1837a  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupEngineJobs#0
+ccaf9eeaddd06731  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupEngineJobs#0
 34bbb4bea3a3bb5d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.setupIdleWork#0
 f539614c560853df  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.sharedAudio#0
 7279019bcb2ce373  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.speakingTask#0
