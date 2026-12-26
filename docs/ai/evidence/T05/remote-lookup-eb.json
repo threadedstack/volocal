@@ -1,24 +1,24 @@
 {
   "cmd" : "embed_backlog",
-  "endMs" : 579308948.41133296,
-  "id" : "c17982721283017",
-  "launch" : "20261226-003819-608f",
+  "endMs" : 582297799.93458295,
+  "id" : "c17982751177526",
+  "launch" : "20261226-012653-21c3",
   "ok" : true,
   "result" : {
     "backlog" : 0,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 10.514974594116211,
+      "lastEmbedMs" : 7.4020624160766602,
       "loaded" : true,
-      "loadMs" : 44.072985649108887,
+      "loadMs" : 47.503948211669922,
       "maxTokens" : 512,
-      "meanEmbedMs" : 10.947711715081923,
+      "meanEmbedMs" : 12.337704302246467,
       "residentMB" : 0,
-      "texts" : 1176,
+      "texts" : 1309,
       "threads" : 2
     },
-    "footprintMB" : 869.29999999999995,
+    "footprintMB" : 830.20000000000005,
     "idle" : {
       "blocker" : null,
       "break" : true,
@@ -38,32 +38,35 @@
       "pending" : true,
       "running" : null,
       "runs" : {
-        "build-read" : 4,
-        "embedding" : 52,
-        "notes" : 29,
-        "prewarm" : 721,
-        "rollup" : 11
+        "build-read" : 12,
+        "embedding" : 70,
+        "notes" : 44,
+        "prewarm" : 39,
+        "rollup" : 13
       },
       "stops" : {
-        "configuration" : 6,
+        "configuration" : 11,
         "reset" : 2,
-        "turn" : 7
+        "turn" : 10
       },
       "stopStates" : {
+        "configuration" : {
+          "job" : "notes"
+        },
         "reset" : {
           "job" : "rollup"
         },
         "turn" : {
-          "job" : "rollup"
+          "job" : "embedding"
         }
       }
     },
     "job" : {
-      "cursor" : 655,
-      "embedded" : 396,
-      "embeddedEntries" : 743,
+      "cursor" : 718,
+      "embedded" : 449,
+      "embeddedEntries" : 807,
       "failed" : 0,
-      "stoppedMidText" : 0
+      "stoppedMidText" : 1
     },
     "model" : {
       "downloadAttempts" : 0,
@@ -87,8 +90,8 @@
     },
     "seeded" : 0,
     "seededVectors" : 0,
-    "vectors" : 92,
-    "waitedMs" : 11.010624933987856
+    "vectors" : 98,
+    "waitedMs" : 12.532166671007872
   },
-  "startMs" : 579308932.29100001
+  "startMs" : 582297783.19412506
 }

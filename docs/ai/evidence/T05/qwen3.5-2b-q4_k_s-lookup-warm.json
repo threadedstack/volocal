@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 578937282.30562496,
-  "id" : "c179827171625898",
-  "launch" : "20261226-003819-608f",
+  "endMs" : 581798018.35541606,
+  "id" : "c179827459714689",
+  "launch" : "20261226-012653-21c3",
   "ok" : true,
   "result" : {
-    "backend" : "remote",
-    "firstTokenMs" : 32907.355249975808,
-    "history" : 8,
+    "backend" : "local",
+    "firstTokenMs" : 14189.508208306506,
+    "history" : 2,
     "prefix" : {
-      "mode" : "checkpoint",
+      "mode" : "full",
       "recurrent" : true,
-      "reused" : 7113,
-      "total" : 7269
+      "reused" : 0,
+      "total" : 2721
     },
     "recall" : {
       "block" : "",
@@ -20,7 +20,7 @@
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
       "freeCells" : 0,
-      "gap" : 0.56266740366011592,
+      "gap" : 1.5231242020405193,
       "gapRows" : [
 
       ],
@@ -29,13 +29,13 @@
       "rows" : [
 
       ],
-      "rowsSearched" : 74,
+      "rowsSearched" : 36,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 36.9720000308007,
-      "seq" : 455,
-      "spread" : 0.11546533934504297,
+      "searchMs" : 33.623749972321093,
+      "seq" : 502,
+      "spread" : 0.091326195821962677,
       "termRows" : [
 
       ],
@@ -46,30 +46,17 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 36.974541726522148,
+      "totalMs" : 33.626666641794145,
       "used" : 0
     },
-    "reply" : "I didn't recall seeing a specific 40-minute walk in my memory, though that's a fresh detail you just mentioned today.",
+    "reply" : "I'm glad to hear you walked for 40 minutes! That sounds like a lovely activity.",
     "toolCalls" : [
-      "search_memory",
-      "search_memory",
-      "search_memory"
+
     ],
     "toolResults" : [
-      {
-        "name" : "search_memory",
-        "text" : "nothing found"
-      },
-      {
-        "name" : "search_memory",
-        "text" : "nothing found"
-      },
-      {
-        "name" : "search_memory",
-        "text" : "nothing found"
-      }
+
     ],
-    "totalMs" : 40779.907708289102
+    "totalMs" : 20075.333999935538
   },
-  "startMs" : 578896501.905375
+  "startMs" : 581777942.622666
 }
