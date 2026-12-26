@@ -99,6 +99,31 @@ final class HistoryBudgetTests: XCTestCase {
         XCTAssertGreaterThan(used + exchange, limit, "the next exchange would not fit")
     }
 
+    /// The request of the c03-remote check (docs/ai/evidence/C03/r2-03-*): window 4096, reply 48, system 210, tools 423, memory block 566, template T 17, so the
+    /// history room is 2832; 79 kept messages of 2344 text tokens cost 2751 on the server (3950 in all), and the exchange before them cost 70 (4020 in all).
+    /// The framing per message was measured on the 41-message request before it: 2122 tokens reported, 1900 counted, T 17 of it fixed. Left in the messages,
+    /// T made the framing 5.41 instead of 5.0 and 79 messages reserved 32 tokens too many: the exchange that fit (28 to spare) was dropped.
+    func testTheFixedTemplateTokensAreNotSpreadOverTheMessagesOfTheRequestMeasured() {
+        let spread = try! XCTUnwrap(RemoteHistoryCut.perMessageTokens(usagePrompt: 2122, counted: (tokens: 1900, messages: 41)))
+        let apart = try! XCTUnwrap(RemoteHistoryCut.perMessageTokens(usagePrompt: 2122, counted: (tokens: 1900, messages: 41), fixed: 17))
+        XCTAssertEqual(spread, 222.0 / 41, accuracy: 1e-9)
+        XCTAssertEqual(apart, 5.0, accuracy: 1e-9)
+        let room = 4096 - 210 - 0 - 423 - 48 - 17 - 566
+        XCTAssertEqual(room, 2832)
+        func start(_ pm: Double) -> Int {
+            // the exchange before the window (30 + 29 tokens), then 79 kept messages summing to 2344 text tokens, the newest a user message
+            let before = [30, 29]
+            let kept = (0..<79).map { $0 < 53 ? 30 : 29 }
+            let counts = before + kept
+            let roles: [ChatMessage.Role] = [.user, .assistant] + (0..<79).map { $0 % 2 == 0 ? .user : .assistant }
+            let sized = counts.enumerated().map { i, c in c + RemoteHistoryCut.framing(pm, messageFromNewest: counts.count - 1 - i) }
+            return HistoryWindow.start(roles: roles, tokens: sized, room: room)
+        }
+        XCTAssertEqual(kept(start(apart)), 81, "with the fixed tokens apart the exchange that fits is kept")
+        XCTAssertEqual(kept(start(spread)), 79, "spread over the messages it reserved too much and the exchange was dropped")
+    }
+    private func kept(_ start: Int) -> Int { 81 - start }
+
     func testBoundedReadDropsTheFewestOldestWholeExchanges() async {
         let conversation = Self.exchanges(30) + [ChatMessage(role: .user, content: "newest")]
         let limit = 900
