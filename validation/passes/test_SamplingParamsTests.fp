@@ -1,4 +1,4 @@
-18c4731aeac5fbc4edd9e1824b0be87e14ce836d206c0f58d303f3440774d5d5
+24c00d31c5361e47d1c308312f16e55bbbf328a031adac78435a39ff9a1324b3
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -174,12 +174,15 @@ c879b3e74e2685f4  Volocal/LLM/LlamaContext+Notes.swift :: LlamaContext.sideInUse
 cc18885486dbb432  Volocal/LLM/LlamaContext+Notes.swift :: LlamaContext[hdr]#0
 0fcd99ade65497ab  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.base#0
 407aa12f331bad46  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.bytes#0
+a6932e83899029f5  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.candidates#0
 cd9ded5c998ef3e9  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.done#0
 53e6f51d22b580c7  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.finished#0
 d420dd54073cc70e  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.generated#0
 3af2495d925ab5b5  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.inLiveSequence#0
 6bee22d73f2afd9d  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.key#0
+bee7f3a371a64075  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.logits#0
 2938947d09ba60e2  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.maxTokens#0
+6f9345c097fd154a  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.pending#0
 eada0ec35548e310  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.prompt#0
 3b2af83cc5807f72  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.sampler#0
 224ee9550a9cfa2d  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane[hdr]#0
