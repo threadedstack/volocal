@@ -148,9 +148,15 @@ enum HarnessCommandsBackground {
             let first = (args["first"] as? Int) ?? 0
             var msgs: [(ConversationMessage.Role, String)] = []
             if (args["keep"] as? Bool) == true { msgs = pipeline.conversationHistory.map { ($0.role, $0.rawText ?? $0.text) } }
-            for i in 0..<n {
-                msgs.append((.user, HarnessCommandsContext.ProbeText.passage("history user \(first + i)", tokens: per, count: { ctx.tokenCountNow($0) })))
-                msgs.append((.assistant, HarnessCommandsContext.ProbeText.passage("history reply \(first + i)", tokens: per, count: { ctx.tokenCountNow($0) })))
+            // `pairs`: [[user, reply]] of natural lines used in order instead of the generated passages (a seed whose notes and fact lines read like a conversation).
+            let pairs = (args["pairs"] as? [[String]])?.filter { $0.count == 2 } ?? []
+            if !pairs.isEmpty {
+                for p in pairs { msgs.append((.user, p[0])); msgs.append((.assistant, p[1])) }
+            } else {
+                for i in 0..<n {
+                    msgs.append((.user, HarnessCommandsContext.ProbeText.passage("history user \(first + i)", tokens: per, count: { ctx.tokenCountNow($0) })))
+                    msgs.append((.assistant, HarnessCommandsContext.ProbeText.passage("history reply \(first + i)", tokens: per, count: { ctx.tokenCountNow($0) })))
+                }
             }
             pipeline.debugSeedHistory(msgs)
             return ["messages": pipeline.conversationHistory.count, "exchanges": pipeline.conversationHistory.filter { $0.role == .user }.count] as [String: Any]

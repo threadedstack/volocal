@@ -105,8 +105,9 @@ print(json.dumps({"pairs":[list(p) for p in ns["PAIRS"] if "4471" not in p[0]]})
 PY
 )"
 c seed bg_seed "$SEEDARGS"
+ckr seed 'r.get("exchanges",0)>=2' "the history was seeded with natural exchanges ($(jr seed 'r.get("exchanges",0)') exchanges; a build older than bg_seed pairs seeds none)"
 c cn compact_now '{"wait":420}' 460
-ckr cn 'r["coveredThrough"]>=r["needed"]' "the step was started with every note it needs written ($(jr cn 'r["how"]'))"
+ckr cn 'r.get("coveredThrough",-1)>=r.get("needed",1<<60)' "the step was started with every note it needs written ($(jr cn 'r.get("how", r.get("error"))'))"
 
 # 2. (i) Recall on, the block shows the note and the fact line.
 turn i1 "What is my locker number at the Quillfeather gym?"

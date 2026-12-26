@@ -132,6 +132,7 @@ print(json.dumps({"pairs":pairs}))
 PY
 )"
 c seed bg_seed "$SEEDARGS"
+ck "$EV/$KEY-seed.json" 'r.get("exchanges",0)>=2' "the history was seeded with natural exchanges ($(j seed 'r.get("exchanges",0)') exchanges; a build older than bg_seed pairs seeds none)"
 c bgs bg_state; c sts step_state
 c cn compact_now '{"wait":420}' 460
 c bge bg_state
