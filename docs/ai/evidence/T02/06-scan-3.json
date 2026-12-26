@@ -1,0 +1,68 @@
+{
+  "cmd" : "memory_search",
+  "endMs" : 618477206.73229098,
+  "id" : "c179831129623087",
+  "launch" : "20261226-114910-2763",
+  "ok" : true,
+  "result" : {
+    "embedMs" : 36.919916999999998,
+    "excluded" : [
+
+    ],
+    "fts" : "\"siblings\" OR \"relocated\" OR \"portugal\"*",
+    "hits" : [
+      {
+        "cosine" : 0.65754044055938721,
+        "id" : "69AA044C-6ECF-4B79-9C8E-6E23D4879C26",
+        "neighbour" : {
+          "id" : "31AA99F2-566A-406E-BBFD-A5E63B7EEBDA",
+          "seq" : 4,
+          "speaker" : "assistant",
+          "text" : "That sounds like a big step for her.",
+          "ts" : 1794854979.108695
+        },
+        "score" : 0.016393442622950821,
+        "seq" : 3,
+        "speaker" : "user",
+        "text" : "My sister Maya moved to Lisbon last spring to open a bakery.",
+        "ts" : 1794854979.1085629,
+        "vectorRank" : 1
+      },
+      {
+        "cosine" : 0.73048698902130127,
+        "id" : "6093E56C-CE23-48DE-9620-804B8726AE98",
+        "score" : 0.016393442622950821,
+        "seq" : 3,
+        "speaker" : "assistant",
+        "text" : "my sister Maya moved to Lisbon last spring",
+        "ts" : 1794854979.1085629,
+        "vectorRank" : 1
+      },
+      {
+        "cosine" : 0.43302124738693237,
+        "id" : "71FC0960-53CD-4820-85C0-9451528E22D6",
+        "neighbour" : {
+          "id" : "E684D10F-B48B-4CB0-87F5-57AAE6A7CCE1",
+          "seq" : 17,
+          "speaker" : "user",
+          "text" : "Name a planet.",
+          "ts" : 1798311010.2501659
+        },
+        "score" : 0.016129032258064516,
+        "seq" : 18,
+        "speaker" : "assistant",
+        "text" : "The planet closest to our Sun is called Venus.",
+        "ts" : 1798311013.578963,
+        "vectorRank" : 2
+      }
+    ],
+    "scanMs" : 54.698250000000002,
+    "textCandidates" : 0,
+    "textMs" : 0.66216699999999995,
+    "totalMs" : 115.61562505085021,
+    "usedVectors" : true,
+    "vectorCandidates" : 50018,
+    "vectorsScanned" : 50018
+  },
+  "startMs" : 618477090.60637498
+}

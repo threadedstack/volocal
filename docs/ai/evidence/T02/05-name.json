@@ -1,0 +1,70 @@
+{
+  "cmd" : "memory_search",
+  "endMs" : 618467327.63954103,
+  "id" : "c17983112873813",
+  "launch" : "20261226-114910-2763",
+  "ok" : true,
+  "result" : {
+    "embedMs" : 30.380749999999999,
+    "excluded" : [
+
+    ],
+    "fts" : "\"okonkwo\" OR \"hale\"*",
+    "hits" : [
+      {
+        "cosine" : 0.5494537353515625,
+        "id" : "8A04D5EB-F427-4E41-B732-F9FCF564838B",
+        "neighbour" : {
+          "id" : "C5463D80-4808-43FC-A6A3-4448BCD94335",
+          "seq" : 6,
+          "speaker" : "assistant",
+          "text" : "Good to know.",
+          "ts" : 1797274179.1088171
+        },
+        "score" : 0.032786885245901641,
+        "seq" : 5,
+        "speaker" : "user",
+        "text" : "The dentist I see now is Dr. Okonkwo-Hale on Marsh Street.",
+        "textRank" : 1,
+        "ts" : 1797274179.1087189,
+        "vectorRank" : 1
+      },
+      {
+        "cosine" : 0.54482161998748779,
+        "id" : "FFCF4584-DCA9-4124-8949-CFED74F34785",
+        "score" : 0.032786885245901641,
+        "seq" : 5,
+        "speaker" : "assistant",
+        "text" : "The user, Dr. Okonkwo-Hale, said the dentist is on Marsh Street.",
+        "textRank" : 1,
+        "ts" : 1797274179.1088171,
+        "vectorRank" : 1
+      },
+      {
+        "cosine" : 0.40119299292564392,
+        "id" : "51C2A3A3-0208-4FE5-8075-E76156C5E694",
+        "neighbour" : {
+          "id" : "6FAD75B9-379E-4080-91D9-75478AD58C8C",
+          "seq" : 14,
+          "speaker" : "user",
+          "text" : "Name a city.",
+          "ts" : 1798310997.0359612
+        },
+        "score" : 0.016129032258064516,
+        "seq" : 15,
+        "speaker" : "assistant",
+        "text" : "I can't name a specific city without knowing which one you have in mind, but if you tell me, I'll try to find one!",
+        "ts" : 1798311004.6208692,
+        "vectorRank" : 2
+      }
+    ],
+    "scanMs" : 0.11608300000000001,
+    "textCandidates" : 1,
+    "textMs" : 1.0632919999999999,
+    "totalMs" : 48.226666636765003,
+    "usedVectors" : true,
+    "vectorCandidates" : 18,
+    "vectorsScanned" : 18
+  },
+  "startMs" : 618467279.01800001
+}

@@ -1,4 +1,4 @@
-4092d2523c4ad3c631d0d94b63de77cd3c7011665dc8aa8ec6d9ae91d1651fa7
+da57b0665bcace42db52d07800cdb29cceeea3e0f58ca8d2321b8fdf49a1d234
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -1143,6 +1143,7 @@ f54ee3e4ed735057  Volocal/Memory/TimelineTopics.swift :: TopicIndexJob.order#0
 c4b0ad60b6e6df02  Volocal/Memory/TimelineTopics.swift :: TopicIndexJob.written#0
 9c50d7c4e5ecb9f5  Volocal/Memory/TimelineTopics.swift :: TopicIndexJob[hdr]#0
 c09d61873c310664  Volocal/Memory/TimelineTopics.swift :: TopicIndex[hdr]#0
+6fb0c4436512585d  Volocal/Memory/TimelineTopics.swift :: TopicIndex[hdr]#1
 55aac2c2aa641984  Volocal/Memory/TimelineTypes.swift :: <rest>
 2aced35a91fbc8c3  Volocal/Memory/TimelineTypes.swift :: TimelineError.description#0
 2279d0bb458da08b  Volocal/Memory/TimelineTypes.swift :: TimelineError.init#0

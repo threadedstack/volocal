@@ -1,4 +1,4 @@
-7e12cea5b574385e111e60c542e08e5a171f90ffb4c7d42a23cbb602d58fa40a
+c4d05b12e23ba215df3734774dfde24111def42f8fc6d531f3ddc1a6d6bbd48c
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -819,7 +819,7 @@ feec9d901c5c5300  Volocal/LLM/LlamaContext.swift :: LlamaContext.promptTokenCoun
 1eca07726a0a6faf  Volocal/LLM/LlamaContext.swift :: LlamaContext.regexEscape#0
 e69054a67013ff5c  Volocal/LLM/LlamaContext.swift :: LlamaContext.releaseBackend#0
 73349480803402de  Volocal/LLM/LlamaContext.swift :: LlamaContext.resetMemory#0
-5731bc4f66da04ad  Volocal/LLM/LlamaContext.swift :: LlamaContext.retainBackend#0
+d52a67a523687747  Volocal/LLM/LlamaContext.swift :: LlamaContext.retainBackend#0
 5034542c8e4cd41f  Volocal/LLM/LlamaContext.swift :: LlamaContext.rollingCheckpoint#0
 7891358dcb56dc60  Volocal/LLM/LlamaContext.swift :: LlamaContext.sampling#0
 0eb6253bf7ffb6fe  Volocal/LLM/LlamaContext.swift :: LlamaContext.samplingParams#0
@@ -1471,4 +1471,4 @@ bcbfa31f132a32b4  scripts/c01-lib.sh :: <file>
 e7765d66670aa81c  scripts/c01-model.py :: <file>
 3bd4d6758c830821  scripts/c02-model.py :: <file>
 29c4d75fb982fb0a  scripts/make-utterance.sh :: <file>
-0dcc7ba0f0ba5651  validation/c02.sh :: <file>
+fc9865e802bad033  validation/c02.sh :: <file>
