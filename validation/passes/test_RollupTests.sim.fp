@@ -1,4 +1,4 @@
-3fc8155d727292ddf24a7065a399edd1aae17cf1a65d2422a59a54e716466b0b
+8e05062b35e58dbc6c6360884a118d686f331c307044a9c7207978b50603d087
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -726,13 +726,13 @@ fe2e09a636587f56  Volocal/Pipeline/IdleWork.swift :: IdleWork.poke#0
 0d19ad02da8183f7  Volocal/Pipeline/IdleWork.swift :: IdleWork.requestStop#0
 707ecd6f5bff7de2  Volocal/Pipeline/IdleWork.swift :: IdleWork.reset#0
 b0972a61ce9468dc  Volocal/Pipeline/IdleWork.swift :: IdleWork.rollupOrder#0
-8a43c36423d31e6b  Volocal/Pipeline/IdleWork.swift :: IdleWork.runPass#0
+4f1f09c997110a7b  Volocal/Pipeline/IdleWork.swift :: IdleWork.runPass#0
 9111ca650f75279c  Volocal/Pipeline/IdleWork.swift :: IdleWork.runner#0
 0ad7a4ad78f1381d  Volocal/Pipeline/IdleWork.swift :: IdleWork.runningJob#0
 50a1e49a48bfa84a  Volocal/Pipeline/IdleWork.swift :: IdleWork.runningUsesChatModel#0
 ea8f464a7b76adcc  Volocal/Pipeline/IdleWork.swift :: IdleWork.runs#0
 96fd2b27b72defa2  Volocal/Pipeline/IdleWork.swift :: IdleWork.signals#0
-62485ae0deb4714b  Volocal/Pipeline/IdleWork.swift :: IdleWork.start#0
+645152d32e5a13df  Volocal/Pipeline/IdleWork.swift :: IdleWork.start#0
 be8974739f79b0dd  Volocal/Pipeline/IdleWork.swift :: IdleWork.startTicker#0
 166928f91a1abbaf  Volocal/Pipeline/IdleWork.swift :: IdleWork.stop#0
 29dc7d283ad7b1ec  Volocal/Pipeline/IdleWork.swift :: IdleWork.stopSnapshot#0

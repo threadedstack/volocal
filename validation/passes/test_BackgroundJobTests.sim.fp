@@ -1,4 +1,4 @@
-7c9fc04a305c01f6b96f20ada3bcadcda8b08d348619595353019ce1dd0706de
+da18e9907ff36c1f54a99a8c9e64ada1304394e608558ab17d97b8a1fe0a06a4
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -560,7 +560,7 @@ fe2e09a636587f56  Volocal/Pipeline/IdleWork.swift :: IdleWork.poke#0
 0d19ad02da8183f7  Volocal/Pipeline/IdleWork.swift :: IdleWork.requestStop#0
 707ecd6f5bff7de2  Volocal/Pipeline/IdleWork.swift :: IdleWork.reset#0
 b0972a61ce9468dc  Volocal/Pipeline/IdleWork.swift :: IdleWork.rollupOrder#0
-8a43c36423d31e6b  Volocal/Pipeline/IdleWork.swift :: IdleWork.runPass#0
+4f1f09c997110a7b  Volocal/Pipeline/IdleWork.swift :: IdleWork.runPass#0
 9111ca650f75279c  Volocal/Pipeline/IdleWork.swift :: IdleWork.runner#0
 0ad7a4ad78f1381d  Volocal/Pipeline/IdleWork.swift :: IdleWork.runningJob#0
 50a1e49a48bfa84a  Volocal/Pipeline/IdleWork.swift :: IdleWork.runningUsesChatModel#0
@@ -568,7 +568,7 @@ ea8f464a7b76adcc  Volocal/Pipeline/IdleWork.swift :: IdleWork.runs#0
 6066e57baf6f8885  Volocal/Pipeline/IdleWork.swift :: IdleWork.settle#0
 96fd2b27b72defa2  Volocal/Pipeline/IdleWork.swift :: IdleWork.signals#0
 a8cd3462dfc8e24b  Volocal/Pipeline/IdleWork.swift :: IdleWork.speechStarted#0
-62485ae0deb4714b  Volocal/Pipeline/IdleWork.swift :: IdleWork.start#0
+645152d32e5a13df  Volocal/Pipeline/IdleWork.swift :: IdleWork.start#0
 be8974739f79b0dd  Volocal/Pipeline/IdleWork.swift :: IdleWork.startTicker#0
 166928f91a1abbaf  Volocal/Pipeline/IdleWork.swift :: IdleWork.stop#0
 29dc7d283ad7b1ec  Volocal/Pipeline/IdleWork.swift :: IdleWork.stopSnapshot#0
