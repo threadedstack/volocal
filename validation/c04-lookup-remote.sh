@@ -109,21 +109,33 @@ gate("(i) the request holds the fact in the system message's memory block, in no
 sys.exit(0 if ok else 1)
 PY
 
-# 3. The block is cut: the conversation grows until the next request's block holds neither the note nor the fact line (the oldest notes go first, then the oldest facts).
+# 3. The block is cut by the 4.2 order (every note, summary and then the oldest fact lines go first): fact lines are added after the planted ones until the
+# facts alone fill the room of the block, so the note, its summaries and the oldest fact lines (the planted one and the one the assistant's reply made) go.
+# The lines are written with the harness's `timeline_seed` (two rows to say they came from, no reset of the chat): no exchange is noted through the model.
+c pre0 memory_state
+FILL="$(python3 -I - "$EV/remote-lookup-pre0.json" <<'PY'
+import json,sys
+r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
+b=r["budget"]
+print(b["n"]//4+len(r["factTexts"]))   # at least four tokens a line: more lines than the window has cells
+PY
+)"
+python3 -I - "$FILL" > "$EV/remote-lookup-fill.json" <<'PY'
+import json,sys
+k=int(sys.argv[1])
+words="amber birch cedar delta ember fjord grove heron islet juniper kelp lagoon meadow nectar orchid pebble quartz ridge sorrel tundra umber valley willow yarrow zephyr".split()
+facts=[{"text":"filler fact %s %s %s"%(words[i%25],words[(i//25)%25],words[(i//625)%25]),"turn":0} for i in range(k)]
+print(json.dumps({"turns":[{"role":"user","text":"A line for the filler facts."},{"role":"assistant","text":"Noted."}],"facts":facts,"reset":False}))
+PY
+$D cmd timeline_seed "$(cat "$EV/remote-lookup-fill.json")" 120 > "$EV/remote-lookup-fillres.json" 2>&1
+c pre memory_state '{"preview":true}'
 CUT=0
-for _ in $(seq 1 40); do
-  $D cmd bg_wait '{"for":"idle","timeout":10}' 30 >/dev/null 2>&1   # the day summaries of the notes just written are part of the next block
-  c pre memory_state '{"preview":true}'
-  if python3 -I - "$EV/remote-lookup-pre.json" <<'PY'
+python3 -I - "$EV/remote-lookup-pre.json" <<'PY' && CUT=1
 import json,sys
 r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
 p=r.get("preview",{})
 sys.exit(0 if "4417" not in json.dumps(p.get("entries",[])) and "4417" not in json.dumps(p.get("facts",[])) else 1)
 PY
-  then CUT=1; break; fi
-  c cut bg_seed "{\"exchanges\":$EXCH,\"messageTokens\":60,\"keep\":true}"
-  $D cmd compact_now '{"wait":420}' 460 >/dev/null 2>&1
-done
 ckr pre '"'"$CUT"'"=="1"' "the next request's memory block holds neither the note nor the fact line (the 4.2 order cut them)"
 turn iii1 "What is my locker number again?"
 c b3 last_remote_body '{}'
