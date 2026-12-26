@@ -167,30 +167,28 @@ facts=[{"text":"filler fact %s %s %s"%(words[i%25],words[(i//25)%25],words[(i//6
 print(json.dumps({"turns":[{"role":"user","text":"A line for the filler facts."},{"role":"assistant","text":"Noted."}],"facts":facts,"reset":False}))
 PY
 }
-c pre00 memory_state '{"preview":true}'   # the block before the filler lines: its size is what the app counts, line by line, from here
 fillfile 0 40 > "$EV/remote-lookup-fill.json"
 $D cmd timeline_seed "$(cat "$EV/remote-lookup-fill.json")" 120 > "$EV/remote-lookup-fillres.json" 2>&1
-c pre0 memory_state '{"preview":true}'
-MORE="$(python3 -I - "$EV/remote-lookup-pre00.json" "$EV/remote-lookup-pre0.json" "$EV/remote-lookup-tool0.json" <<'PY'
-import json,sys,math
-ld=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
-r0,r1,tool=ld(sys.argv[1]),ld(sys.argv[2]),ld(sys.argv[3])
-b=r1["budget"]
-# What the block may take: the window less system, rules, tools, template tokens and reply reserve, less the question about to be asked (twenty tokens).
-allowed=b["n"]-b["sys"]-b["rul"]-b["tools"]-b["T"]-b["R"]-20
-# What a filler line costs the block, as the app counts the block of the request (its own tokens, not the lines counted one by one with the local tokenizer: the
-# block of a request is larger than that sum).
-per=(r1["preview"]["tokens"]-r0["preview"]["tokens"])/40
-# The room left after the cut is what the planted rows need twice, as a recall block and as a tool result (the tokens the app measured for the planted rows as a
-# tool result, before anything was written), and a margin for the lines of header of the block.
-left=2*tool["tokens"]+40
-assert per>0
-print(max(0, math.floor((allowed-left)/per)-40))
+# Filler lines are added in small batches, measuring the block of the request after each (the preview, the app's own count), until the 4.2 order has cut the long line:
+# the block is then the filler alone and the room left is what the long line held less the lines added past the crossing (a batch of 8 is a fraction of the long line).
+LINES=40
+for _ in $(seq 1 80); do
+  c pre memory_state '{"preview":true}'
+  python3 -I - "$EV/remote-lookup-pre.json" <<'PY' && break
+import json,sys
+r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
+sys.exit(0 if not any(f["text"].startswith("Filler line") for f in r["preview"]["facts"]) else 1)
 PY
-)"
-fillfile 40 "$MORE" > "$EV/remote-lookup-fill2.json"
-$D cmd timeline_seed "$(cat "$EV/remote-lookup-fill2.json")" 120 > "$EV/remote-lookup-fillres2.json" 2>&1
+  fillfile $LINES 8 > "$EV/remote-lookup-fill2.json"
+  $D cmd timeline_seed "$(cat "$EV/remote-lookup-fill2.json")" 120 > "$EV/remote-lookup-fillres2.json" 2>&1
+  LINES=$((LINES+8))
+done
 c pre memory_state '{"preview":true}'
+python3 -I - "$EV/remote-lookup-pre.json" <<'PY' || { echo "FAIL the long line was not cut after 80 batches of filler lines ($LINES lines): the room the planted rows need cannot be measured"; exit 1; }
+import json,sys
+r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
+sys.exit(0 if not any(f["text"].startswith("Filler line") for f in r["preview"]["facts"]) else 1)
+PY
 CUT=0
 python3 -I - "$EV/remote-lookup-pre.json" <<'PY' && CUT=1
 import json,sys
