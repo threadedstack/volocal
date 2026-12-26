@@ -119,7 +119,7 @@ c bgs bg_state; c sts step_state
 c cn compact_now '{"wait":420}' 460
 c bge bg_state
 c cns memory_state
-ck "$EV/$KEY-cn.json" 'r["coveredThrough"]>=r["needed"]' "the step was started with every note it needs written ($(j cn 'r.get("how", r.get("error"))'); writers unavailable: $(j cns 'r["noteJob"]["unavailable"]'))"
+ck "$EV/$KEY-cn.json" 'r.get("coveredThrough",-1)>=r.get("needed",1<<60)' "the step was started with every note it needs written ($(j cn 'r.get("how", r.get("error"))'); writers unavailable: $(j cns 'r["noteJob"]["unavailable"]'); passes ended: $(j cns 'r["noteJob"]["exits"]'))"
 
 # 3. (i) Recall on, the memory block shows the note and the fact line.
 turn i1 "What is my locker number?"

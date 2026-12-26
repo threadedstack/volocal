@@ -75,6 +75,9 @@ final class NoteJob: IdleJob {
     private(set) var failures = 0
     /// How often a writer could not take a request, by the reason it gave (the harness shows why no note was written).
     private(set) var unavailable: [String: Int] = [:]
+    /// How the passes of the job ended without writing a note, by reason (the harness shows where a pass went).
+    private(set) var exits: [String: Int] = [:]
+    private func ended(_ why: String) { exits[why, default: 0] += 1 }
     private(set) var factsSaved = 0
     private(set) var jobs: [[String: Any]] = []
     /// The system prompt of the last request: the harness shows that the memory-writing rules are in it (and, with none on, that it is the fixed prompt).
@@ -159,13 +162,14 @@ final class NoteJob: IdleJob {
         // changes what is asked; a chunk already refused in this pass is not asked again (the pass ends, the next break retries).
         var refused = Set<String>()
         while !stop.requested {
-            guard let probe = writers(nil).first, !(await stepPending()) else { return worked }
-            guard let plan = await nextPlan(limit: await size(for: probe).limit) else { return worked }
-            guard !refused.contains("\(plan.chunk[0].firstSeq)/\(plan.chunk.count)") else { return worked }
+            guard let probe = writers(nil).first else { ended("noWriter"); return worked }
+            guard !(await stepPending()) else { ended("stepPending"); return worked }
+            guard let plan = await nextPlan(limit: await size(for: probe).limit) else { ended("noPlan"); return worked }
+            guard !refused.contains("\(plan.chunk[0].firstSeq)/\(plan.chunk.count)") else { ended("refusedChunk"); return worked }
             // The model that answered the exchanges writes the note (4.3): its route is the one the reply rows were saved with.
             let route = plan.chunk.flatMap(\.rows).last(where: { $0.role == .assistant })?.meta.route
             let ws = writers(route)
-            guard let first = ws.first else { return worked }
+            guard let first = ws.first else { ended("noWriterForRoute"); return worked }
             var size = await size(for: first)
             // The memory-writing rules that go in are the first, whole, in list order, that fit beside a single exchange of the chunk (4.13); a
             // chunk that does not fit the first writer with them is retried as single exchanges, as after a rejection.
@@ -180,7 +184,10 @@ final class NoteJob: IdleJob {
                                                     sent: { [self] r, used in lastSystem = r.system; rulesUsed = used; onRulesUsed(used) })
             failures += attempt.failures
             for w in attempt.unavailable { unavailable[w, default: 0] += 1 }
-            guard case .written(let output, let by) = attempt.result else { return worked }   // stopped, or every writer refused: the next break tries again
+            guard case .written(let output, let by) = attempt.result else {   // stopped, or every writer refused: the next break tries again
+                if case .stopped = attempt.result { ended("writerStopped") } else { ended("refused") }
+                return worked
+            }
             let seconds = IdleWork.clock() - t0
             let chunk = plan.chunk
             var record: [String: Any] = ["exchanges": chunk.count, "sourceTokens": plan.sourceTokens, "seconds": seconds, "route": by.route,
@@ -245,7 +252,7 @@ final class NoteJob: IdleJob {
     func chunkSize(model: String) -> NoteChunkSize? { sizes[model] }
 
     var json: [String: Any] {
-        ["accepted": accepted, "rejections": rejections, "failures": failures, "unavailable": unavailable, "facts": factsSaved,
+        ["accepted": accepted, "rejections": rejections, "failures": failures, "unavailable": unavailable, "exits": exits, "facts": factsSaved,
          "c": sizes.mapValues { $0.limit ?? NSNull() as Any }, "jobs": jobs, "lastSystem": lastSystem ?? NSNull(), "rulesUsed": rulesUsed ?? NSNull()]
     }
 }
