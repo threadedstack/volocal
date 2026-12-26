@@ -115,7 +115,9 @@ print(max(2,int(r["H"])//(4*60)))   # half the window: the note job and the buil
 PY
 )"
 c seed bg_seed "{\"exchanges\":$EXCH,\"messageTokens\":60}"
+c bgs bg_state; c sts step_state
 c cn compact_now '{"wait":420}' 460
+c bge bg_state
 c cns memory_state
 ck "$EV/$KEY-cn.json" 'r["coveredThrough"]>=r["needed"]' "the step was started with every note it needs written ($(j cn 'r.get("how", r.get("error"))'); writers unavailable: $(j cns 'r["noteJob"]["unavailable"]'))"
 
