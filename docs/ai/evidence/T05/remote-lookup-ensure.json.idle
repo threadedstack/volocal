@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_wait",
-  "endMs" : 590521930.27445805,
-  "id" : "c179828333418258",
-  "launch" : "20261226-040536-ae39",
+  "endMs" : 591944472.81149995,
+  "id" : "c179828476123759",
+  "launch" : "20261226-042359-b19d",
   "ok" : true,
   "result" : {
     "background" : {
@@ -13,6 +13,15 @@
       },
       "forced" : null,
       "inPlaceRewrites" : 0,
+      "lastBuild" : {
+        "buildTokens" : 663,
+        "cellsRead" : 1837,
+        "footprintMB" : 599.39999999999998,
+        "forced" : true,
+        "k" : null,
+        "leaving" : 19,
+        "readMs" : 9050.3482069999991
+      },
       "mechanism" : 2,
       "mechanismLabel" : "second sequence in shared cells",
       "readCells" : 0,
@@ -40,18 +49,23 @@
       "pending" : false,
       "running" : null,
       "runs" : {
-        "embedding" : 8,
-        "notes" : 7,
-        "prewarm" : 6,
-        "rollup" : 1
+        "build-read" : 3,
+        "embedding" : 34,
+        "notes" : 24,
+        "prewarm" : 19,
+        "rollup" : 3
       },
       "stops" : {
-        "configuration" : 4,
+        "configuration" : 7,
+        "reset" : 2,
         "turn" : 2
       },
       "stopStates" : {
         "configuration" : {
-          "job" : "prewarm"
+          "job" : "notes"
+        },
+        "reset" : {
+          "job" : "notes"
         },
         "turn" : {
           "job" : "embedding"
@@ -59,7 +73,7 @@
       }
     },
     "reached" : true,
-    "waitedMs" : 7194.5390701293945
+    "waitedMs" : 2604.2879819869995
   },
-  "startMs" : 590514735.446666
+  "startMs" : 591941868.24970806
 }
