@@ -37,7 +37,7 @@ turn() { c "$1" timeline_turn "{\"text\":\"$2\",\"timeout\":120}" 140; }
 serve() { $SRV stop >/dev/null 2>&1; env VOLOCAL_LLM_PORT=$PORT VOLOCAL_LLM_CTX=$((2*$1)) scripts/mac-llm-server.sh start >/dev/null 2>&1; curl -sf "$BASE/v1/models" >/dev/null; }
 phone_identity() { $D cmd build_identity 2>/dev/null | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(d.get('result',d)['sha256'])" 2>/dev/null; }
 $D ensure >/dev/null 2>&1
-read -r WANT WANTFP < "$ROOT/build/c01-installed.identity" 2>/dev/null || WANT=""
+read -r WANT WANTFP _ < "$ROOT/build/c01-installed.identity" 2>/dev/null || WANT=""
 [ -n "$WANT" ] && [ "$(phone_identity)" = "$WANT" ] && [ "$(scripts/review.sh fingerprint)" = "$WANTFP" ] || { echo "FAIL the phone does not run this lane's current build: run c01@0-install first"; exit 1; }
 $D cmd wait_ready '{"timeout":240}' 260 > /dev/null 2>&1
 c settings0 get_settings
