@@ -184,6 +184,22 @@ final class NoteJobTests: XCTestCase {
         XCTAssertTrue(e.isEmpty)
     }
 
+    /// c04-lookup (03:32): rows 310-311 (22 tokens, "A line for the long fact." / "Noted.") and the two exchanges 310-313 (70 tokens) were both refused `notShorter`
+    /// (the output was cut inside its fact lines) and the pass went single, joined, single, joined: 356 passes, 713 rejections, covered through row 308 for
+    /// seven minutes. A refused joined chunk takes one more exchange; the third exchange gives a source the output fits in.
+    func testARefusedJoinedChunkTakesOneMoreExchangeInsteadOfGoingBackToTheSingle() async throws {
+        let s = try await store(rows: 4)
+        let cut = NoteWriteResult.written(NoteOutput(text: "NOTE: A note that runs on.\nFACTS:\n- a fa", finished: false, tokens: nil))
+        let w = Writer { r in r.user.contains("word2x0") ? Writer.note() : cut }
+        let j = job(s, [w])
+        _ = await j.run(stop: IdleStop())
+        _ = await j.run(stop: IdleStop())
+        let e = try await s.entries()
+        XCTAssertEqual(e.first.map { [$0.firstSeq, $0.lastSeq] }, [1, 6], "the single, then two, then three exchanges were asked for")
+        XCTAssertEqual(w.requests.prefix(3).map { tokens($0.user) }.sorted(), w.requests.prefix(3).map { tokens($0.user) }, "each request is longer than the one before")
+        XCTAssertLessThan(w.requests.count, 8, "no pass repeats a refused chunk")
+    }
+
     func testAnOutputCutOffByTheBoundKeepsWholeSentencesOrIsRejected() async throws {
         let s = try await store(rows: 1)
         let w = Writer { _ in .written(NoteOutput(text: "NOTE: Short one. And a cut", finished: false, tokens: nil)) }

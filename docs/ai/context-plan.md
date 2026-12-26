@@ -269,8 +269,8 @@ turns:   the newest whole exchanges that fit H; the newest user message may carr
   is kept whole in one chunk, with each tool result as the timeline saved it.
 - **Checks in code before a note is accepted:** the `NOTE:` line exists; a cut-off output keeps only whole sentences;
   no template tokens or mood tags; every number in the output appears in the source; the output is shorter than the
-  source; fact lines de-duplicated. A rejected note stays pending: the same pass goes on with the remedy (the chunk split into its single
-  exchanges; a single exchange cannot be split, so the next exchange joins it) as long as the remedy changes what is asked, so the notes finish in the break there is without a new turn; when no remedy changes the input (the identical request would repeat), the pass ends and the next break retries. A turn or speech still stops the job at once. Each catalog model must pass the planted-fact check in C04; a model that does not is fixed through its
+  source; fact lines de-duplicated. A rejected note stays pending: the same pass goes on with the remedy (a chunk that fails a content check split into its single
+  exchanges; a note that is not shorter than its source, single or joined, takes the next exchange beside it, one more each time, up to the exchanges there are, and never goes back to a smaller chunk that was refused) as long as the remedy changes what is asked, so the notes finish in the break there is without a new turn; when no remedy changes the input (the identical request would repeat), the pass ends and the next break retries. A turn or speech still stops the job at once. Each catalog model must pass the planted-fact check in C04; a model that does not is fixed through its
   prompt, chunk size and checks until it does.
 - **Who writes the note:** the model that is answering. Local turns, the local model. Remote turns, the remote model,
   with a plain request using the same prompt and checks; if the request fails the local model writes it. A chunk

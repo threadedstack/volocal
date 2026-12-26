@@ -231,11 +231,12 @@ final class NoteJob: IdleJob {
             remember(record)
             let head = chunk[0].firstSeq
             switch r {
-            case _ where chunk.count > 1:
-                override = (head, 1)   // a rejected chunk is retried at a later break split into its single exchanges (4.3)
             case .notShorter, .noWholeSentence:
-                // A single exchange cannot be split: the next exchange joins it at the next break (4.3: one chunk of the exchanges with no note yet).
+                // A note that is not shorter than its source asks for a longer source: the next exchange joins the chunk, and a joined chunk that is refused
+                // too takes one more, up to the exchanges there are (4.3). Splitting it would ask again for the single exchange that was refused, for ever.
                 if plan.available > chunk.count { override = (head, chunk.count + 1) } else { waitingFor = (head, plan.available) }
+            case _ where chunk.count > 1:
+                override = (head, 1)   // a chunk that fails a content check is retried at a later break split into its single exchanges (4.3)
             default:
                 override = (head, 1)
             }
