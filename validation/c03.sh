@@ -44,6 +44,10 @@ sys.exit(0 if r["nCtx"]==want and r["loadState"]=="ready" else 1)
 PY
   done; echo "FAIL the model never loaded at $2"; fail=1
 }
+# The projector the coordinator loads when the camera is on (polled by state, as `loaded` is): returns 0 once `vision_state.loaded` is true.
+projector_loaded() {   # <tag>
+  for _ in $(seq 1 90); do c "$1" vision_state '{}'; [ "$(val "$1" "r['loaded'] is True")" = True ] && return 0; done; return 1
+}
 # <count> exchanges of fixed wording; exchange 0 plants the dog's name.
 seedbody() {   # <exchanges> <plant 0|1>: the seed_history body
   python3 -I - "$1" "$2" <<'PY'
@@ -126,26 +130,15 @@ mark "before step 1c"
 c 01c-reset reset_chat '{}'
 # The first turn is a text turn: with the camera off no picture is taken (the look tool is not on offer), so h before the picture holds none.
 c 01c-cam0 state '{}'; CAMMODE=$(val 01c-cam0 "r['settings']['camera']['mode']")
-# The projector is loaded only while the camera mode is not off (VisionCoordinator), and the picture of this step needs it. Its path is the one the app
-# itself holds for the active model (the state's local models: `mmprojRelativePath`, under Documents/models), not a path read from a loaded projector:
-# the camera may already be off when this step starts.
-PROJ=$(python3 -I - "$EV/p2-01c-cam0.json" <<'PY'
-import json,sys,os
-d=json.load(open(sys.argv[1])); r=d.get("result",d)
-active=os.path.basename(r["settings"]["activeModelID"])
-for m in r["localModels"]["models"]:
-    if os.path.basename(m["id"])==active and m.get("mmprojRelativePath"): print("models/"+m["mmprojRelativePath"]); break
-PY
-)
-[ -n "$PROJ" ] || { echo "FAIL step 1c: the active model has no projector in the app's model list (p2-01c-cam0.json)"; exit 1; }
+# The projector is loaded only while the camera mode is not off: VisionCoordinator loads it when the camera goes on, and the picture of this step needs it.
 isok() { python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get('ok') is True else 1)" "$EV/p2-$1.json"; }
 c 01c-camoff set_setting '{"key":"camera.mode","value":"off"}'
 c 01c-t0 timeline_turn '{"text":"What colour is the shape in front of you?"}' 90
 c 01c-b0 budget_state '{}'
-# The picture turn: the camera on request (the mode that keeps the projector loaded), the projector loaded, the picture pending. Each is asserted before
+# The picture turn: the camera on request (the coordinator then loads the projector), the projector loaded, the picture pending. Each is asserted before
 # the turn; the criterion below is unchanged.
 c 01c-camon set_setting '{"key":"camera.mode","value":"onRequest"}'; isok 01c-camon || { echo "FAIL step 1c: camera.mode onRequest was not set: $(head -c 300 "$EV/p2-01c-camon.json")"; exit 1; }
-c 01c-vis1 vision_load "{\"path\":\"$PROJ\"}" 120; isok 01c-vis1 || { echo "FAIL step 1c: the projector did not load: $(head -c 300 "$EV/p2-01c-vis1.json")"; exit 1; }
+projector_loaded 01c-vis1 || { echo "FAIL step 1c: the projector did not load after the camera went on request: $(head -c 300 "$EV/p2-01c-vis1.json")"; exit 1; }
 c 01c-attach attach_image '{"path":"red-circle.png"}'; isok 01c-attach || { echo "FAIL step 1c: the picture was not attached: $(head -c 300 "$EV/p2-01c-attach.json")"; exit 1; }
 c 01c-vis2 vision_state '{}'
 [ "$(val 01c-vis2 "r['loaded'] is True and r['pendingImages'] == 1")" = True ] || { echo "FAIL step 1c: before the picture turn the projector is not loaded or the picture is not pending: $(head -c 300 "$EV/p2-01c-vis2.json")"; exit 1; }
