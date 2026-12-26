@@ -248,6 +248,7 @@ ask_cut() {
   # The answer of (ii) was saved with its number as a note and a fact line, newer than the filler: a newer filler cuts them too (the block is what follows it),
   # and the step rebuilds the request's block without them.
   seed_filler
+  turn sty1-$label "Say hi in one short sentence."; turn sty2-$label "Say bye in one short sentence."   # a step needs two exchanges in the window (the earlier step left fewer)
   c cny-$label compact_now '{"wait":300}' 340
   ckr cny-$label 'r.get("ok", True) is not False and "error" not in r' "($label) the step before (iii) was taken ($(jr cny-$label 'r.get("how", r.get("error"))'))"
   $D cmd reset_chat >/dev/null   # the window is empty again, as it was for (ii): the room is the room of the first question
