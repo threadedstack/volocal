@@ -611,6 +611,7 @@ def migrate(g_unused=None):
         p = os.path.join(PASSES, n)
         lines = open(p).read().splitlines()
         if len(lines) > 1 and lines[1] == 'v2': continue
+        if not lines: gone.append(n + ' (empty record)'); continue
         sim = n.endswith('.sim.fp'); base = n[:-(7 if sim else 3)]
         if not base.startswith(('test_', 'val_')): gone.append(n); continue
         check = ('test:' if base.startswith('test_') else 'val:') + base.split('_', 1)[1]
