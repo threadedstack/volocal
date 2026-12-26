@@ -162,53 +162,37 @@ turn t5 "Tell me a small thing about the number five, in one short sentence."
 c st6 bg_state
 ck "$EV/$KEY-st6.json" 'r["lastPrefix"]["reused"]>=int("'"$ENT"'")-1 and int("'"$ENT"'")>0' "the next turn after the swap reused the swapped prompt ($ENT tokens)"
 
-# 5. A real barge-in during a build: the reply being spoken is cut by the user's voice (the path validation/a02b.sh drives); the build reads only final
-#    exchanges, so it takes the cut reply as it was stored, and the swapped prompt is the canonical render.
+# 5. The user speaks during a build: speech that starts while nothing is playing stops the job (plan 4.5: a barge-in is a stop only while a reply is playing;
+#    and a job runs only in a break, which begins when the LLM has finished and synthesis has, so it can overlap only the tail of a reply's playback and no
+#    check can place a confirmed barge-in inside a build). The recording is injected from the app while the build is observed being read; the job stops on
+#    `speech` with its progress kept, the recording is the next turn, the job goes on in the break after it from where it stopped and swaps, and the swapped
+#    prompt is the canonical render of the conversation as it then is.
 if [ $INPLACE = 0 ]; then
   push() { xcrun devicectl device copy to --device "$DEV" --domain-type appDataContainer --domain-identifier com.threadedstack.volocal --source "$1" --destination "Documents/$2" --quiet >/dev/null 2>&1; }
-  push "$(scripts/make-utterance.sh "Stop wait tell me about the moon" --gap-ms 300 --rate 150 --out build/utterances/c02-stop.aiff)" c02-stop.aiff || { echo "FAIL copy the barge recording"; exit 1; }
-  # The build the barge-in interrupts is made long by construction: the window is filled to the room the budget leaves (`window_fill`: its terms measured, no
-  # turn to learn it), so the build reads nearly all of it. The story turn below reads the window; the build then outlasts the recording, which is asserted
-  # from the app's state (cells left when the stop was requested, and the build's read time at the measured rate against the recording's length).
+  push "$(scripts/make-utterance.sh "Stop wait tell me about the moon" --gap-ms 300 --rate 150 --out build/utterances/c02-stop.aiff)" c02-stop.aiff || { echo "FAIL copy the recording"; exit 1; }
+  # The build is long by construction: the window is filled to the room the budget leaves (`window_fill`: its terms measured, no turn to learn it), so it
+  # reads nearly all of it; a turn reads the window first, and the reply is final (prewarm done) before the build is started.
   c wfill window_fill '{"turns":1}' 120
-  # The story is long enough to be spoken while the build is read: the reply setting the user had (its length is the room `window_fill` left for it).
-  c llmstory llm_config "{\"maxTokens\":$TOK0}"
-  c st7 bg_state; SWAPS7="$(j st7 'r["swaps"]')"
+  turn t6 "Say hello once more in one short sentence."
+  c w6 bg_wait '{"for":"prewarm","timeout":120}' 140
+  c st7 bg_state; SWAPS7="$(j st7 'r["swaps"]')"; SPEECH7="$(j st7 'r["idle"]["stops"].get("speech",0)')"
   c listen listen_wait '{}' 40
   ck "$EV/$KEY-listen.json" 'r["listening"]' "the speech recogniser is up before the recording is injected"
-  $D cmd inject_transcript '{"text":"Tell me a long story about a dragon who learns to bake bread in a mountain village, with at least fifteen sentences."}' >/dev/null
-  c wb wait_burst '{"timeout":60,"minBurstMs":1300}' 70
-  # The recording is injected from the app while the build is observed being read: the barge-in arrives with the build in progress.
   c sb2 side_build '{"leaving":2,"timeout":60,"during":{"audio":"c02-stop.aiff"}}' 140
-  ck "$EV/$KEY-sb2.json" 'r["injected"] and r["during"]["running"]=="build-read" and r["during"]["buildCells"]>0' "the barge-in recording was injected while the build was being read ($(j sb2 'r["during"]["buildCells"]') cells in the build lane)"
+  ck "$EV/$KEY-sb2.json" 'r["injected"] and r["during"]["running"]=="build-read" and r["during"]["buildCells"]>0' "the recording was injected while the build was being read ($(j sb2 'r["during"]["buildCells"]') cells in the build lane)"
   c st8a bg_state
-  ck "$EV/$KEY-st8a.json" 'r["idle"]["stops"].get("barge-in",0)>=1' "the job was stopped by the confirmed barge-in"
-  [ $fail = 0 ] || exit 1   # a barge-in that was not confirmed leaves nothing below to wait for
-  c llmback llm_config '{"maxTokens":64}'
+  ck "$EV/$KEY-st8a.json" 'r["idle"]["stops"].get("speech",0)>int("'"$SPEECH7"'") and r["idle"]["stopStates"]["speech"]["job"]=="build-read" and r["idle"]["stopStates"]["speech"]["done"]<r["idle"]["stopStates"]["speech"]["total"]' "the user's speech stopped the job with cells left to read ($(j st8a 'r["idle"]["stopStates"]["speech"]["done"]') of $(j st8a 'r["idle"]["stopStates"]["speech"]["total"]') read)"
+  [ $fail = 0 ] || exit 1   # a job that was not stopped by the speech leaves nothing below to wait for
   c w9 bg_wait "{\"for\":\"swap\",\"after\":$SWAPS7,\"timeout\":240}" 260
   c st8 bg_state
-  ck "$EV/$KEY-w9.json" 'r["reached"]' "the build was swapped after the real barge-in"
+  ck "$EV/$KEY-w9.json" 'r["reached"]' "the job went on in the break after the recording's turn, from its saved progress, and swapped"
   c w10 bg_wait '{"for":"prewarm","timeout":120}' 140
   ENT8="$(j st8 'r["lastSwap"]["entries"]')"
-  c st8b bg_state
-  ck "$EV/$KEY-st8b.json" 'r["idle"]["stops"].get("barge-in",0)>=1' "the job was stopped by the confirmed barge-in"
-  python3 -I - "$EV/$KEY-sb2.json" "$EV/$KEY-st8b.json" <<'PY' || fail=1
-import json,sys
-ld=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
-sb,st=ld(sys.argv[1]),ld(sys.argv[2])
-s=st["idle"]["stopStates"].get("barge-in",{})
-rate=sb["background"]["readTokensPerSecond"]; rec=sb["recordingMs"]
-left=s.get("total",0)-s.get("done",0)
-print(("PASS " if s.get("job")=="build-read" and left>0 else "FAIL ")+"when the barge-in was confirmed the job was still running with cells left to read (%s of %s read)"%(s.get("done"),s.get("total")))
-need=s.get("total",0)/rate*1000 if rate else 0
-print(("PASS " if need>rec else "FAIL ")+"by construction the build outlasts the recording: %d cells at the measured %.0f cells/s take %.0f ms, the recording %.0f ms"%(s.get("total",0),rate or 0,need,rec))
-sys.exit(0 if s.get("job")=="build-read" and left>0 and need>rec else 1)
-PY
   $D cmd wait_turn '{"timeout":120}' 140 >/dev/null 2>&1
   turn t7 "Tell me a small thing about the number six, in one short sentence."
   c st9 bg_state; c lp last_prompt
-  ck "$EV/$KEY-st9.json" 'r["lastPrefix"]["reused"]>=int("'"$ENT8"'")-1' "the swapped prompt equals the canonical render of the cut reply: the next turn reused all $ENT8 tokens of it"
-  ck "$EV/$KEY-lp.json" '"stop wait tell me about the" in r["lastPrompt"].lower()' "the prompt carries the words that cut the reply"
+  ck "$EV/$KEY-st9.json" 'r["lastPrefix"]["reused"]>=int("'"$ENT8"'")-1' "the swapped prompt equals the canonical render: the next turn reused all $ENT8 tokens of it"
+  ck "$EV/$KEY-lp.json" '"stop wait tell me about the" in r["lastPrompt"].lower()' "the prompt carries the words of the recording"
   $D cmd toggle_listening >/dev/null
 fi
 

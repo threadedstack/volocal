@@ -68,8 +68,7 @@ enum HarnessCommandsBackground {
                 let t0 = Date()
                 var seen = false
                 while Date().timeIntervalSince(t0) < limit {
-                    // For a recording the reply must still be playing too: a barge-in needs a reply to cut.
-                    let playing = during["audio"] == nil || pipeline.state == .speaking
+                    let playing = (during["whilePlaying"] as? Bool) != true || pipeline.state == .speaking   // optional: a reply still being played
                     if pipeline.idle.runningJob == BuildReadJob.jobName, await ctx.jobResident(.build) > 0, playing { seen = true; break }
                     try await Task.sleep(for: .milliseconds(2))
                 }

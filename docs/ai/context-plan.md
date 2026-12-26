@@ -1300,7 +1300,9 @@ rebuilt: the request is cut to the window per request by the fitter, and the ste
   - a turn injected during the build's prefill and during its decode, sequence 0 is reused in full, and the job later
     finishes from its saved progress;
   - a prompt built in the background and swapped is reused in full by the next turn;
-  - a barge-in that changes the last reply during a build: the swapped prompt equals the canonical render;
+  - the user speaks during a build: the job is stopped by the speech with its progress kept, the job goes on in the next break and the swapped prompt equals the
+    canonical render (a confirmed barge-in stops a job only while a reply is playing, and a job runs only in a break, which overlaps a reply's playback only at its
+    tail: that coincidence is the sim test's (`BackgroundJobTests`, the barge-in trigger), not a phone check's);
   - memory warning mid-job and mid-conversation; background and return: next turn answers and stays in the window;
   - TTS underruns no higher than AU03; first token and first audio are reported and a spoken turn's first audio is within AU03's fixed limit (4.6).
 - **Acceptance:** all of the above.
