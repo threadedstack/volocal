@@ -62,12 +62,16 @@ def fit(dump):
             if kind == "off" and phrases: neg.append(gap)
     if not pos or not neg:
         sys.exit("cannot fit: %d on-topic utterances have their phrase above the drop, %d unrelated ones have a phrase above the drop (both are needed)" % (len(pos), len(neg)))
-    lo, hi = min(pos), max(neg)
-    if hi >= lo: sys.exit("the sets do not separate: highest unrelated gap %.4f, lowest positive %.4f" % (hi, lo))
+    # As the turns' cut (4.10): the highest unrelated gap, and the lowest accepted positive's gap above it; the cut is their middle, so no unrelated
+    # utterance fires and the positives whose gap is above it are found.
+    hi = max(neg)
+    above = [g for g in pos if g > hi]
+    if not above: sys.exit("no on-topic utterance has a gap above the highest unrelated one (%.4f)" % hi)
+    lo = min(above)
     cal = json.load(open(CAL))
     cal["topicCut"] = (lo + hi) / 2
-    cal["topicRows"] = {"derivation": "middle of the gap between the highest gap at which an unrelated utterance has a phrase above the drop and the lowest at which an on-topic one has its phrase above it (scripts/fixtures/topic-calibrate.py, the phone's vectors)",
-                        "highestUnrelatedGap": hi, "lowestPositiveGap": lo, "positives": len(pos), "unrelatedWithAPhraseAbove": len(neg), "rows": out}
+    cal["topicRows"] = {"derivation": "middle of the gap between the highest gap at which an unrelated utterance has a phrase above the drop and the lowest on-topic gap above it (scripts/fixtures/topic-calibrate.py, the phone's vectors)",
+                        "highestUnrelatedGap": hi, "lowestPositiveGap": lo, "positives": len(pos), "positivesAboveTheCut": len(above) if False else sum(1 for g in pos if g >= (lo + hi) / 2), "unrelatedWithAPhraseAbove": len(neg), "rows": out}
     json.dump(cal, open(CAL, "w"), indent=2)
     print("topicCut %.4f from %.4f..%.4f" % (cal["topicCut"], hi, lo))
 
