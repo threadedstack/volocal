@@ -152,12 +152,12 @@ extension LlamaContext {
                 batch.logits[k] = i == lane.prompt.count - 1 ? 1 : 0
                 batch.n_tokens += 1
             }
-            guard cancelState.enterDecode() else { out.stopped = true; store(); dropNote(keepProgress: true); return out }
+            guard cancelState.enterDecode() else { out.stopped = true; out.stoppedBy = "aborted"; store(); dropNote(keepProgress: true); return out }
             let rc = llama_decode(ctx, batch)
             llama_synchronize(ctx)
             cancelState.exitDecode()
             if rc == 1 { out.noRoom = true; store(); dropNote(keepProgress: false); return out }
-            if rc == 2 || (rc != 0 && cancelState.isAborted) { out.stopped = true; store(); dropNote(keepProgress: true); return out }
+            if rc == 2 || (rc != 0 && cancelState.isAborted) { out.stopped = true; out.stoppedBy = "decodeAborted"; store(); dropNote(keepProgress: true); return out }
             guard rc == 0 else {
                 dropNote(keepProgress: false)
                 logger.error("[job] note decode_failed rc=\(rc)")
@@ -185,11 +185,11 @@ extension LlamaContext {
         batch.seq_id[0]![0] = seq
         batch.logits[0] = 1
         batch.n_tokens = 1
-        guard cancelState.enterDecode() else { out.stopped = true; store(); dropNote(keepProgress: true); return out }
+        guard cancelState.enterDecode() else { out.stopped = true; out.stoppedBy = "aborted"; store(); dropNote(keepProgress: true); return out }
         let rc = llama_decode(ctx, batch)
         cancelState.exitDecode()
         if rc == 1 { out.noRoom = true; store(); dropNote(keepProgress: false); return out }
-        if rc == 2 || (rc != 0 && cancelState.isAborted) { out.stopped = true; store(); dropNote(keepProgress: true); return out }
+        if rc == 2 || (rc != 0 && cancelState.isAborted) { out.stopped = true; out.stoppedBy = "decodeAborted"; store(); dropNote(keepProgress: true); return out }
         guard rc == 0 else {
             dropNote(keepProgress: false)
             logger.error("[job] note decode_failed rc=\(rc)")

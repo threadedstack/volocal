@@ -387,6 +387,9 @@ extension LocalLlamaProvider: BackgroundEngine {
     func attach(stop: IdleStop) {
         guard let ctx = llamaContext else { return }
         ctx.jobStop.clear()
+        // A cancel (Reset, a stopped reply) leaves the abort flag set until the next turn starts; background work starts in a break, with no turn in
+        // flight, so that abort is old news and must not refuse every job step until the next turn (the suspend of an inactive app stays).
+        ctx.cancelState.beginJobs()
         stop.onRequest { ctx.jobStop.set() }
     }
 

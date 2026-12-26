@@ -83,7 +83,7 @@ def seed(c, route):
         notes.append({"from": a, "to": a + 1, "text": note})
     # A day of the period that is not over, with its notes; one of its notes holds a fact that has no fact line.
     for j in range(3):
-        if j == 1: add(6, 10, j, DAY_FACT[0], DAY_FACT[1], DAY_FACT[2], [])
+        if j == 0: add(6, 10, j, DAY_FACT[0], DAY_FACT[1], DAY_FACT[2], [])
         else:
             user, reply, note, fl = exchange(6, j)
             add(6, 10, j, user, reply, note, fl)

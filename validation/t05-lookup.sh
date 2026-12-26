@@ -102,6 +102,8 @@ ck "$EV/$KEY-msd1.json" 'r["find"]["memoryBlock"]>=1 and r["find"]["recallBlocks
 turn p1 "$Q_PER"; c msp1 memory_state "{\"find\":\"$PERFACT\"}"
 ck "$EV/$KEY-p1.json" '"'"$PERFACT"'" in r["reply"]' "(i, period summary) recall on: the reply uses the frame number"
 ck "$EV/$KEY-msp1.json" 'r["find"]["memoryBlock"]>=1 and r["find"]["recallBlocks"]==0 and r["find"]["rawTurns"]==0 and any(e["level"]==3 and "'"$PERFACT"'" in e["text"] for e in r["local"]["entries"]) and not any(e["level"]<3 and "'"$PERFACT"'" in e["text"] for e in r["local"]["entries"])' "(i, period summary) the frame number is in the prompt once, in the block's period summary (no day summary or note under it shown), no recall block and no raw turn"
+# The notes of the two exchanges just asked (they repeat the fact) are written in the break: the block is measured with them, as the questions of (ii) and (iii) see it.
+$D cmd bg_wait '{"for":"idle","timeout":60}' 80 >/dev/null 2>&1
 c msc memory_state '{"preview":true}'
 
 # 3. The window made too small so that the block cuts the summary, for one fact then the other: the second and third load.
@@ -142,6 +144,7 @@ ask_cut period "$PERFACT" "$Q_PER2" "$Q_PER"
 # Back to the automatic size for the second measurement of the block, then the day summary (every entry cut).
 $D cmd set_setting "{\"key\":\"ctxByModelID.$FILE\",\"value\":null}" >/dev/null
 c sel-auto select_model "{\"id\":\"$FILE\",\"force\":true}" 300
+$D cmd bg_wait '{"for":"idle","timeout":60}' 80 >/dev/null 2>&1
 c msc memory_state '{"preview":true}'
 ask_cut day "$DAYFACT" "$Q_DAY2" "$Q_DAY"
 exit $fail
