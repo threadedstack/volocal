@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_wait",
-  "endMs" : 589346308.64004099,
-  "id" : "c179828216310441",
-  "launch" : "20261226-034239-c78e",
+  "endMs" : 590169659.46754098,
+  "id" : "c17982829855472",
+  "launch" : "20261226-035334-984b",
   "ok" : true,
   "result" : {
     "background" : {
@@ -13,18 +13,27 @@
       },
       "forced" : null,
       "inPlaceRewrites" : 0,
+      "lastBuild" : {
+        "buildTokens" : 663,
+        "cellsRead" : 1811,
+        "footprintMB" : 628.5,
+        "forced" : true,
+        "k" : null,
+        "leaving" : 19,
+        "readMs" : 9869.8873329999969
+      },
       "mechanism" : 2,
       "mechanismLabel" : "second sequence in shared cells",
       "plan" : {
-        "build" : 3408,
+        "build" : 3343,
         "due" : false,
         "k" : 7,
-        "leaving" : 2,
+        "leaving" : 6,
         "path" : "sharedCells",
-        "threshold" : 3840
+        "threshold" : 3873
       },
-      "readCells" : 8606,
-      "readTokensPerSecond" : 189.38938072526523,
+      "readCells" : 8516,
+      "readTokensPerSecond" : 167.10215242461996,
       "stepInProgress" : false,
       "swaps" : 0,
       "swapWay" : 1
@@ -33,7 +42,7 @@
       "blocker" : null,
       "break" : true,
       "breakSamples" : 6,
-      "breakSeconds" : 3.0030070833551386,
+      "breakSeconds" : 3.1702798958285712,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -48,17 +57,19 @@
       "pending" : false,
       "running" : null,
       "runs" : {
-        "embedding" : 22,
-        "notes" : 23,
-        "prewarm" : 15,
-        "rollup" : 1
+        "build-read" : 3,
+        "embedding" : 37,
+        "notes" : 28,
+        "prewarm" : 22,
+        "rollup" : 4
       },
       "stops" : {
-        "configuration" : 2,
+        "configuration" : 4,
+        "reset" : 1,
         "turn" : 9
       },
       "stopStates" : {
-        "configuration" : {
+        "reset" : {
           "job" : "notes"
         },
         "turn" : {
@@ -67,7 +78,7 @@
       }
     },
     "reached" : true,
-    "waitedMs" : 2449.2989778518677
+    "waitedMs" : 3477.059006690979
   },
-  "startMs" : 589343859.04649997
+  "startMs" : 590166182.07566595
 }

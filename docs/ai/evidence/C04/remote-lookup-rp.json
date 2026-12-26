@@ -1,74 +1,79 @@
 {
   "cmd" : "recall_probe",
-  "endMs" : 588288955.342291,
-  "id" : "c179828110810558",
-  "launch" : "20261226-031801-7863",
+  "endMs" : 589777362.74733305,
+  "id" : "c17982825973798",
+  "launch" : "20261226-035334-984b",
   "ok" : true,
   "result" : {
-    "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-26, the user said: What is my locker number at the Quillfeather gym?\n2026-12-26, you replied: 4417.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
-    "ceiling" : 572,
+    "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-26, the user said: What is my locker number at the Quillfeather gym?\n2026-12-26, you replied: I keep my locker number 4417 at the Quillfeather gym.\n2026-12-26, the user said: My locker number at the Quillfeather gym is 4417, please remember it. I keep my blue gym bag, a spare umbrella and my bicycle lock in it, and I use it every morning before class.\n2026-12-26, you replied: I'll remember that your locker number is 4417 at the Quillfeather gym. You keep your blue gym bag, a spare umbrella, and your bicycle lock in it every morning before class.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+    "ceiling" : 434,
     "cut" : 3.1549872653504707,
     "embedder" : "bge-small-en-v1.5-q8_0",
-    "freeCells" : 3084,
-    "gap" : 4.1311957437565843,
+    "freeCells" : 2760,
+    "gap" : 2.860612875834676,
     "gapRows" : [
-      284
+
     ],
-    "passed" : 1,
+    "passed" : 2,
     "query" : "What is my locker number at the Quillfeather gym?",
-    "readSpeed" : 937.17098124043764,
+    "readSpeed" : 658.90186325556965,
     "rows" : [
-      284,
-      285
+      666,
+      668,
+      710,
+      711
     ],
-    "rowsSearched" : 42,
+    "rowsSearched" : 44,
     "rulesBlock" : "",
     "rulesTokens" : 0,
     "rulesUsed" : 0,
-    "searchMs" : 53.243208327330649,
-    "spread" : 0.21373868928732134,
+    "searchMs" : 31.602708273567259,
+    "spread" : 0.30721749370739054,
     "termRows" : [
-      284
+      666,
+      668,
+      710,
+      711
     ],
-    "tokens" : 87,
+    "tokens" : 220,
     "top" : [
       {
-        "corrected" : 1.089519093996324,
+        "corrected" : 1.0566073283936517,
         "cosine" : 0.95989805459976196,
-        "hub" : 0.44602289739644752,
-        "seq" : 284
+        "hub" : 0.451085756409843,
+        "seq" : 710
       },
       {
-        "corrected" : 0.20652273053643094,
+        "corrected" : 0.82117208097238703,
+        "cosine" : 0.86576956510543823,
+        "hub" : 0.49826402484246018,
+        "seq" : 666
+      },
+      {
+        "corrected" : 0.7842162655311834,
+        "cosine" : 0.82609385251998901,
+        "hub" : 0.45586841511276532,
+        "seq" : 711
+      },
+      {
+        "corrected" : 0.70938746986421886,
+        "cosine" : 0.78789585828781128,
+        "hub" : 0.4543012223153744,
+        "seq" : 668
+      },
+      {
+        "corrected" : 0.1777770102126317,
         "cosine" : 0.53273510932922363,
-        "hub" : 0.47469337031526387,
-        "seq" : 246
-      },
-      {
-        "corrected" : 0.085644918042908746,
-        "cosine" : 0.4712565541267395,
-        "hub" : 0.47261407240381781,
-        "seq" : 258
-      },
-      {
-        "corrected" : 0.072223854889659878,
-        "cosine" : 0.48589915037155151,
-        "hub" : 0.5153203280466907,
-        "seq" : 285
-      },
-      {
-        "corrected" : 0.017027889032783794,
-        "cosine" : 0.43016034364700317,
-        "hub" : 0.45903868045447005,
-        "seq" : 250
+        "hub" : 0.47559018404978626,
+        "seq" : 672
       }
     ],
     "topicMatched" : [
 
     ],
-    "totalMs" : 61.710708308964968,
-    "used" : 2,
-    "waitSeconds" : 0.61050000000000004
+    "totalMs" : 40.283041656948626,
+    "used" : 4,
+    "waitSeconds" : 0.66000000000000003
   },
-  "startMs" : 588288892.25195801
+  "startMs" : 589777322.13275003
 }
