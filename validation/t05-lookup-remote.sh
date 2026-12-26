@@ -87,6 +87,7 @@ t05_ensure || fail=1
 turn st1 "Say hello in one short sentence."; turn st2 "Say goodbye in one short sentence."
 c cn compact_now '{"wait":300}' 340
 ckr cn 'r.get("ok", True) is not False and "error" not in r' "the step was taken, so the remote block carries the summaries"
+turn st3 "Say thanks in one short sentence."   # the next remote request carries the stepped block
 $D cmd set_llm_mode '{"mode":"localOnly"}' >/dev/null
 c ru rollup_state
 ckr ru 'r["nothingDue"] and any(s["level"]==2 for s in r["summaries"]) and any(s["level"]==3 for s in r["summaries"])' "the five-week seed is on the phone with its summaries written by the remote model (seeded here when absent)"
@@ -148,28 +149,18 @@ cut_n() {
   python3 -I - "$EV/remote-lookup-msc.json" "$1" "$2" <<'PY'
 import json,sys
 r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
-seq=int(sys.argv[2])
-b=r["budget"]; blk=r["remote"]; es=sorted(blk["entries"],key=lambda e:(e["first"],e["level"]))
-held=[i for i,e in enumerate(es) if e["first"]<=seq<=e["last"] and e["level"]>=2]
-if not held: sys.exit(0)
-idx=max(held)
-cut=sum(e["tokens"] for e in es[:idx+1])
-need=int(sys.argv[3])
-# `need` is the room one question needs after the cut, measured by the app: twice the tool result of the exchange (once as the recall block, once as
-# the tool result) and the tokens of the question itself (its own `u`, and the suffix of the recall-off question). The entries after the summary are cut with it, as many as the room needs (the block is the shortest prefix of the cut order that
-# fits, so without them the room would bring the summary back), and the window is the next multiple of 256 above, which the context pads to.
+seq=int(sys.argv[2]); need=int(sys.argv[3])
+b=r["budget"]; blk=r["remote"]
+facts=blk["facts"]
+# Every entry and fact line is cut: the last fact line is the long filler (the newest of the facts, which the cut order reaches last). A block is the part of the
+# cut order after the cut and the filler does not fit the window, so the block holds nothing, the summaries included, and all that is left of the window is room:
+# what the question needs (`need`: twice the tool result of its exchange and the question's own tokens, measured by the app), up to the next multiple of 256,
+# which the context pads to.
 gran=256
-rest=[e["tokens"] for e in es[idx+1:]]+[f["tokens"] for f in blk["facts"]]
+if not facts or facts[-1]["tokens"] <= need+gran: sys.exit(0)
+if not any(e["first"]<=seq<=e["last"] for e in blk["entries"]): sys.exit(0)
 base=b["sys"]+b["rul"]+b["tools"]+b["T"]+r["newestExchange"]+b["R"]
-extra=0; k=0
-while True:
-    cutk=cut+extra
-    target=base+(blk["tokens"]-cutk)+need
-    n=-(-target//gran)*gran
-    if extra>need+(n-target): break
-    if k>=len(rest): sys.exit(0)
-    extra+=rest[k]; k+=1
-print(n)
+print(-(-(base+need)//gran)*gran)
 PY
 }
 ROOMPERIOD=""; ROOMDAY=""
@@ -201,6 +192,15 @@ measure_rooms() {   # the room one question needs for the period and the day exc
     else echo "FAIL the tokens of the question were not measured ($kind: question $uq, suffix $us)"; fail=1; fi
   done
 }
+seed_filler() {   # a fact line longer than the room, the newest of all facts: a window that cannot hold it holds no block, and what is left of it is room
+  local w=$(( (ROOMPERIOD > ROOMDAY ? ROOMPERIOD : ROOMDAY) + 257 ))
+  python3 -I - "$w" > "$EV/remote-lookup-filler.json" <<'PY'
+import json,sys
+words=" ".join("filler%d"%i for i in range(int(sys.argv[1])))
+print(json.dumps({"turns":[{"role":"user","text":"A line for the long fact."},{"role":"assistant","text":"Noted."}],"facts":[{"text":"Filler line "+words,"turn":0}],"reset":False}))
+PY
+  $D cmd timeline_seed "$(cat "$EV/remote-lookup-filler.json")" 120 > "$EV/remote-lookup-fillerres.json" 2>&1
+}
 ask_cut() {
   local label="$1" fact="$2" q2="$3" q3="$4" seq="$5" t
   local room; [ "$label" = period ] && room="$ROOMPERIOD" || room="$ROOMDAY"
@@ -226,6 +226,12 @@ ask_cut() {
   ckr bt3-$label '"'"$fact"'" not in json.loads(r["body"])["messages"][0]["content"] and any("'"$fact"'" in (m["content"] if isinstance(m["content"],str) else json.dumps(m["content"])) for m in json.loads(r["body"])["messages"][1:])' "(iii, $label) the fact is in the recall block and not in the memory block"
 }
 measure_rooms
+seed_filler
+turn stg "Say thanks in one short sentence."
+c cnf compact_now '{"wait":300}' 340
+turn stf "Say thanks once more in one short sentence."   # the remote request after the step carries the block with the filler
+$D cmd bg_wait '{"for":"idle","timeout":60}' 80 >/dev/null 2>&1
+c msc memory_state '{"preview":true}'
 [ -n "$PERCUT" ] && [ -n "$ROOMPERIOD" ] && ask_cut period "$PERCUT" "$Q_PERC2" "$Q_PERC" "$PERCUTSEQ"
 [ -n "$DAYCUT" ] && [ -n "$ROOMDAY" ] && ask_cut day "$DAYCUT" "$Q_DAYC2" "$Q_DAYC" "$DAYCUTSEQ"
 exit $fail
