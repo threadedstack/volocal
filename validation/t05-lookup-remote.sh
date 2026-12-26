@@ -199,11 +199,12 @@ measure_rooms() {   # the room one question needs for the period and the day exc
   done
 }
 seed_filler() {   # a fact line longer than the room, the newest of all facts: a window that cannot hold it holds no block, and what is left of it is room
+  FILLN=$((${FILLN:-0}+1))   # each filler line is its own text: a repeat of an earlier fact line is dropped by the store (MemoryFact.key)
   local w=$(( (ROOMPERIOD > ROOMDAY ? ROOMPERIOD : ROOMDAY) + 257 ))
-  python3 -I - "$w" > "$EV/remote-lookup-filler.json" <<'PY'
+  python3 -I - "$w" "$FILLN" > "$EV/remote-lookup-filler.json" <<'PY'
 import json,sys
 words=" ".join("filler%d"%i for i in range(int(sys.argv[1])))
-print(json.dumps({"turns":[{"role":"user","text":"A line for the long fact."},{"role":"assistant","text":"Noted."}],"facts":[{"text":"Filler line "+words,"turn":0}],"reset":False}))
+print(json.dumps({"turns":[{"role":"user","text":"A line for the long fact."},{"role":"assistant","text":"Noted."}],"facts":[{"text":"Filler line %s "%sys.argv[2]+words,"turn":0}],"reset":False}))
 PY
   $D cmd timeline_seed "$(cat "$EV/remote-lookup-filler.json")" 120 > "$EV/remote-lookup-fillerres.json" 2>&1
 }
