@@ -1,90 +1,81 @@
 {
   "cmd" : "timeline_rows",
-  "endMs" : 580236516.31783295,
-  "id" : "c179827305623216",
-  "launch" : "20261226-010350-e049",
+  "endMs" : 581226140.80412495,
+  "id" : "c179827404513321",
+  "launch" : "20261226-012653-21c3",
   "ok" : true,
   "result" : {
     "count" : 8,
     "rows" : [
       {
-        "id" : "17D9F64E-BEC1-40EB-8908-CEB72B720C42",
-        "role" : "tool",
-        "seq" : 137,
-        "text" : "[2026-12-26, assistant] Noted.",
-        "tool" : "search_memory",
-        "toolIndex" : 0,
-        "toolKind" : "ok",
-        "ts" : 1798273011.7920351
-      },
-      {
-        "id" : "BBF8B615-0303-4B07-BA84-702C7FB51DE1",
-        "model" : "local",
-        "mood" : "happy:2",
-        "raw" : "[mood:happy:2]I have your locker number, 4417.",
-        "role" : "assistant",
-        "route" : "remote",
-        "seq" : 138,
-        "text" : "I have your locker number, 4417.",
-        "ts" : 1798273013.6811628
-      },
-      {
-        "id" : "1222DCD2-9C9E-4B7C-9AA5-D68BF79578A1",
+        "id" : "7B2B3724-1FD1-4FC4-8680-C1D42CC2EAE5",
         "role" : "user",
-        "seq" : 139,
+        "seq" : 368,
+        "text" : "history user 12 0: the heavy lantern was seen near the north gate. history user 12 1: the small garden was seen near a wooden shed. history user 12 2: the heavy market was seen near the old mill. history user 12 3: the small harbor was seen near the station. ",
+        "ts" : 1798273882.827168
+      },
+      {
+        "id" : "C3E781A3-A012-451E-8DF1-0569559657F3",
+        "role" : "assistant",
+        "seq" : 369,
+        "text" : "history reply 12 0: the warm lantern was seen near the north gate. history reply 12 1: the bright garden was seen near a wooden shed. history reply 12 2: the warm market was seen near the old mill. history reply 12 3: the bright harbor was seen near the station. ",
+        "ts" : 1798273882.8274269
+      },
+      {
+        "id" : "F3BF4BE2-C194-4DEC-9602-51735D16E22A",
+        "role" : "user",
+        "seq" : 370,
+        "text" : "What is my locker number?",
+        "ts" : 1798274010.9034472
+      },
+      {
+        "id" : "5F8CBC09-4B67-41CE-A8D5-8CE26E6AEE80",
+        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+        "mood" : "happy:2",
+        "raw" : "[mood:happy:2]Your locker number is 4417.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 371,
+        "text" : "Your locker number is 4417.",
+        "ts" : 1798274011.843713
+      },
+      {
+        "id" : "F2C6FD76-6173-4072-8A80-916639731381",
+        "role" : "user",
+        "seq" : 372,
         "text" : "What is my locker number again?",
-        "ts" : 1798273027.5638089
+        "ts" : 1798274024.9952068
       },
       {
-        "id" : "00747E3F-F9AE-49D3-AA78-AC237F0AEE42",
-        "role" : "tool",
-        "seq" : 140,
-        "text" : "nothing found",
-        "tool" : "search_memory",
-        "toolIndex" : 0,
-        "toolKind" : "ok",
-        "ts" : 1798273034.0524411
-      },
-      {
-        "id" : "21D26D5A-CD79-4803-B353-504550A196D7",
-        "model" : "local",
-        "mood" : "shy:2",
-        "raw" : "[mood:shy:2]I'm sorry, but I can't find your locker number in our conversation history.",
+        "id" : "6E652598-B60A-4665-8F91-86533088FEFD",
+        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+        "mood" : "curious:2",
+        "raw" : "[mood:curious:2]You asked about a locker number, but I don't know that information.",
         "role" : "assistant",
-        "route" : "remote",
-        "seq" : 141,
-        "text" : "I'm sorry, but I can't find your locker number in our conversation history.",
-        "ts" : 1798273036.3337741
+        "route" : "local",
+        "seq" : 373,
+        "text" : "You asked about a locker number, but I don't know that information.",
+        "ts" : 1798274030.1471801
       },
       {
-        "id" : "D2660B09-E118-4492-B9E5-B42D07133F20",
+        "id" : "F9F57C46-2063-404B-9AD3-D089854ABF71",
         "role" : "user",
-        "seq" : 142,
+        "seq" : 374,
         "text" : "Which number did I give you for my locker? Look it up in your memory.",
-        "ts" : 1798273044.549191
+        "ts" : 1798274036.793855
       },
       {
-        "id" : "A9AB6A2D-1DBC-4CF5-92E1-70211E77C887",
-        "role" : "tool",
-        "seq" : 143,
-        "text" : "[2026-12-26, user] My locker number is 4417, please remember it.\n[2026-12-26, assistant] I'll remember your locker number, 4417, for our next meeting.",
-        "tool" : "search_memory",
-        "toolIndex" : 0,
-        "toolKind" : "ok",
-        "ts" : 1798273048.111171
-      },
-      {
-        "id" : "FC502141-106A-43AA-8167-4EB8EF8DBAD6",
-        "model" : "local",
-        "mood" : "happy:2",
-        "raw" : "[mood:happy:2]I remember your locker number, 4417, from our last conversation.",
+        "id" : "B6374D8D-72D9-4561-BBD4-2FDC6C5923BA",
+        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+        "mood" : "confused:2",
+        "raw" : "[mood:confused:2]I can't find a locker number in my memory or in our previous chats. Please check the details we discussed earlier.",
         "role" : "assistant",
-        "route" : "remote",
-        "seq" : 144,
-        "text" : "I remember your locker number, 4417, from our last conversation.",
-        "ts" : 1798273051.2032609
+        "route" : "local",
+        "seq" : 375,
+        "text" : "I can't find a locker number in my memory or in our previous chats. Please check the details we discussed earlier.",
+        "ts" : 1798274040.640033
       }
     ]
   },
-  "startMs" : 580236514.11712503
+  "startMs" : 581226139.26320803
 }
