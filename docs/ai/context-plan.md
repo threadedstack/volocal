@@ -511,6 +511,8 @@ because jobs resume.
 **Order:** 1. prewarm (once the reply is final), 2. read for a pending compaction step or rebuild, 3. note jobs,
 4. embedding of new turns and summaries (4.9; CPU only, it needs no side sequence), 5. day and period
 summaries. While the reply is still playing, 2 to 5 run and prewarm follows when playback ends.
+The load of the search model that a search asked for (4.6) is not embedding work: it runs ahead of the note jobs, so a
+notes backlog never keeps meaning search off.
 
 **Stopping:**
 
