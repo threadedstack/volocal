@@ -1,0 +1,104 @@
+{
+  "cmd" : "embed_backlog",
+  "endMs" : 568427765.58083296,
+  "id" : "c179826124711527",
+  "launch" : "20261225-212314-7f32",
+  "ok" : true,
+  "result" : {
+    "backlog" : 0,
+    "ceilingMB" : 4096,
+    "embedder" : {
+      "dims" : 384,
+      "lastEmbedMs" : 14.189004898071289,
+      "loaded" : true,
+      "loadMs" : 69.375991821289062,
+      "maxTokens" : 512,
+      "meanEmbedMs" : 8.8624610928342538,
+      "residentMB" : 0.69999999999999996,
+      "texts" : 1389,
+      "threads" : 2
+    },
+    "footprintMB" : 996.70000000000005,
+    "idle" : {
+      "blocker" : null,
+      "break" : true,
+      "breakSamples" : 0,
+      "breakSeconds" : null,
+      "jobs" : [
+        "prewarm",
+        "build-read",
+        "notes",
+        "topics",
+        "embedding",
+        "rollup"
+      ],
+      "lastStop" : "turn",
+      "maxConcurrent" : 1,
+      "paused" : false,
+      "pending" : true,
+      "running" : null,
+      "runs" : {
+        "build-read" : 2938,
+        "embedding" : 55,
+        "notes" : 1677,
+        "prewarm" : 4609,
+        "rollup" : 19
+      },
+      "stops" : {
+        "configuration" : 6,
+        "inactive" : 1,
+        "model-load" : 1,
+        "speech" : 1,
+        "turn" : 6
+      },
+      "stopStates" : {
+        "configuration" : {
+          "job" : "notes"
+        },
+        "model-load" : {
+          "job" : "notes"
+        },
+        "speech" : {
+          "done" : 2305,
+          "job" : "build-read",
+          "total" : 3125
+        },
+        "turn" : {
+          "job" : "embedding"
+        }
+      }
+    },
+    "job" : {
+      "cursor" : 2101,
+      "embedded" : 371,
+      "embeddedEntries" : 991,
+      "failed" : 0,
+      "stoppedMidText" : 1
+    },
+    "model" : {
+      "downloadAttempts" : 0,
+      "file" : "bge-small-en-v1.5-q8_0.gguf",
+      "fitsNow" : true,
+      "freedByMemoryWarning" : false,
+      "lastRelease" : "chat-load",
+      "loaded" : true,
+      "measured" : true,
+      "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
+      "reserveMB" : 0,
+      "residentMB" : 0.69999999999999996,
+      "sizeBytes" : 36806944,
+      "state" : "ready"
+    },
+    "playing" : false,
+    "power" : {
+      "forced" : null,
+      "lowPower" : false,
+      "system" : false
+    },
+    "seeded" : 0,
+    "seededVectors" : 0,
+    "vectors" : 92,
+    "waitedMs" : 5.327333346940577
+  },
+  "startMs" : 568427749.20162499
+}
