@@ -1,4 +1,4 @@
-92c8712fb5aee5cbb51ee0921855848c2e8b6d1730763b6cbb2593eb3318393d
+c6977d91afcfe16ff7d0f6ed49097fa6ef88252cee4a30f232e838d5a43c8bda
 v2
 f3bdecaa1fcfb3d5  Volocal/Debug/HarnessCommands.swift :: <rest>
 663c519b5498b74a  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.cmd:get_settings#0
@@ -13,7 +13,7 @@ c23157c90d9e32bc  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.install
 50cac79bd936e7a1  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.local:h#0
 b3578e64edb8f298  Volocal/Debug/HarnessCommands.swift :: HarnessCommands[hdr]#0
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsBackground.swift :: <rest>
-355f9b4f4d4c306d  Volocal/Debug/HarnessCommandsBackground.swift :: HarnessCommandsBackground.cmd:bg_seed#0
+495cdb648efce9b3  Volocal/Debug/HarnessCommandsBackground.swift :: HarnessCommandsBackground.cmd:bg_seed#0
 171b420db0fef313  Volocal/Debug/HarnessCommandsBackground.swift :: HarnessCommandsBackground.cmd:step_state#0
 209e629621c45ddd  Volocal/Debug/HarnessCommandsBackground.swift :: HarnessCommandsBackground.install#0
 50cac79bd936e7a1  Volocal/Debug/HarnessCommandsBackground.swift :: HarnessCommandsBackground.local:h#0
@@ -281,5 +281,5 @@ bc188c26e4499dd0  Volocal/LLM/RemoteOpenAIProvider.swift :: StallClock.lock#0
 c773952117afc220  Volocal/LLM/RemoteOpenAIProvider.swift :: StallClock[hdr]#0
 6d4df360de7cc9fe  Volocal/LLM/RemoteOpenAIProvider.swift :: logger#0
 cf91b5433cabea8f  scripts/c01-install-check.sh :: <file>
-3236164071086d01  scripts/mac-llm-server.sh :: <file>
+650c2f594a7e18c3  scripts/mac-llm-server.sh :: <file>
 c82a882d43f7b613  validation/c02-remote.sh :: <file>
