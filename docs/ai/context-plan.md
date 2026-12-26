@@ -1207,8 +1207,8 @@ built in C02 and C04. Main never carries a full-window build without the backgro
   hard-coded limit remains (a test reads the sources for the removed names and numbers).
 - **On-device validation:** C03 does not wait for C01: its first step, before any code changes, is to run the same turns
   on main's build and record its own figures (`docs/ai/evidence/C03/baseline.json`: first token and first audio of a
-  normal turn, of a bounded-read turn and of a lost-sequence turn at the loaded size), and the new code is checked
-  for the report (a time is never the pass line, 4.6). Each script is under 10 minutes:
+  normal turn, of a bounded-read turn and of a lost-sequence turn at the loaded size), and the new code's figures are
+  reported next to them (a time is never the pass line, 4.6). Each script is under 10 minutes:
   - `validation/c03-budget.sh` (serial-audio, local; part 1; estimated 3 minutes): `budget_state` equals the arithmetic at
     the automatic size and at one override size; `meta.tokens` is recorded; a normal turn's first token and first audio
     are measured and reported; the pass line is AU03's fixed first-audio limit.
