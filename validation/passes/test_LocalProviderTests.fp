@@ -1,7 +1,8 @@
-a8dbd2324ac63d9bdc4b4192e89601538f6968526461a79a0f28e3a8fe3abcaa
+31083639178d82e93edb3a51ef0ebc46f116e1275f4d8abc8f3e790c194f5a43
 v2
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsLLM.swift :: <rest>
 5e4ea1b615ee5140  Volocal/Debug/HarnessCommandsLLM.swift :: HarnessCommandsLLM.conversation#0
+209e629621c45ddd  Volocal/Debug/HarnessCommandsLLM.swift :: HarnessCommandsLLM.install#0
 50cac79bd936e7a1  Volocal/Debug/HarnessCommandsLLM.swift :: HarnessCommandsLLM.local:h#0
 9f73c3c002e03c37  Volocal/Debug/HarnessCommandsLLM.swift :: HarnessCommandsLLM.thermalName#0
 d9dcb0fa076d0d32  Volocal/Debug/HarnessCommandsLLM.swift :: HarnessCommandsLLM[hdr]#0
@@ -407,7 +408,7 @@ feec9d901c5c5300  Volocal/LLM/LlamaContext.swift :: LlamaContext.promptTokenCoun
 e69054a67013ff5c  Volocal/LLM/LlamaContext.swift :: LlamaContext.releaseBackend#0
 73349480803402de  Volocal/LLM/LlamaContext.swift :: LlamaContext.resetMemory#0
 5e0e5374410ced9f  Volocal/LLM/LlamaContext.swift :: LlamaContext.resetPeakLiveContexts#0
-5731bc4f66da04ad  Volocal/LLM/LlamaContext.swift :: LlamaContext.retainBackend#0
+d52a67a523687747  Volocal/LLM/LlamaContext.swift :: LlamaContext.retainBackend#0
 5034542c8e4cd41f  Volocal/LLM/LlamaContext.swift :: LlamaContext.rollingCheckpoint#0
 7891358dcb56dc60  Volocal/LLM/LlamaContext.swift :: LlamaContext.sampling#0
 0eb6253bf7ffb6fe  Volocal/LLM/LlamaContext.swift :: LlamaContext.samplingParams#0
