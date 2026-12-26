@@ -96,4 +96,31 @@ final class ContextJobTests: XCTestCase {
         XCTAssertEqual(held, 0)
         XCTAssertEqual(bytes, 0)
     }
+
+    /// A note job samples only from its own logits: another decode between two of its steps (the prewarm reads the next prompt with no
+    /// output row) used to leave the job nothing to sample from (`get_logits_ith: invalid logits id -1`, an abort in ggml).
+    func testANoteJobResumesAfterAnotherDecodeWithTheSameTextAsAnUninterruptedRun() async throws {
+        let ctx = try make(.sharedCells)
+        var greedy = SamplingParams(); greedy.temperature = 0; greedy.seed = 1
+        let prompt = "<|im_start|>user\nName three fruits.<|im_end|>\n<|im_start|>assistant\n<think>\n</think>\n"
+        func run(interrupt: Bool) async throws -> String {
+            var text = "", wiped = false
+            for _ in 0..<200 {
+                let step = try await ctx.jobWriteStep(prompt: prompt, addSpecial: false, maxTokens: 12, sampling: greedy)
+                XCTAssertFalse(step.noRoom || step.stopped)
+                text = step.text
+                if step.finished || step.boundReached { return text }
+                if interrupt, !wiped, step.generatedTokens >= 3 {
+                    wiped = true
+                    let p = try await ctx.jobAdvance(.live, target: target(3), maxChunks: 8)   // a decode with no output row, in sequence 0
+                    XCTAssertFalse(p.noRoom || p.stopped)
+                }
+            }
+            XCTFail("the note job did not finish"); return text
+        }
+        let plain = try await run(interrupt: false)
+        let after = try await run(interrupt: true)
+        XCTAssertFalse(plain.isEmpty)
+        XCTAssertEqual(after, plain)
+    }
 }
