@@ -175,14 +175,12 @@ if [ $INPLACE = 0 ]; then
   # crosses it makes the app start the step. The build is B (about the resident prompt) long: at the size set for this part it outlasts the time from the start
   # of a recording to its first recognised words, which the stop state below asserts.
   c sw7 bg_state; SWAPS7="$(j sw7 'r["swaps"]')"
-  for i in 1 2 3 4 5 6; do
-    c "fill$i" bg_fill '{"margin":1,"messageTokens":90}' 120
-    turn "t6$i" "Say hello once more, number $i, in one short sentence."
-    c "w6$i" bg_wait '{"for":"prewarm","timeout":120}' 140
-    c st7 bg_state
-    [ "$(j st7 'r["stepInProgress"]')" = true ] && break
-  done
-  ck "$EV/$KEY-st7.json" 'r["stepInProgress"]' "the app started the step by its own arithmetic (B $(j st7 'r["plan"]["build"]'), threshold $(j st7 'round(r["plan"]["threshold"])'), after $i turn(s))"
+  # `bg_fill` asks the app's budget for the crossing after every batch and goes on past it (`cross`): the turns of this check grow the window by far less than
+  # the exchange that is left to the crossing, so no count of turns would reach it. The app starts the step itself, in the break, from what it measures.
+  c fillx bg_fill '{"margin":0,"cross":true,"messageTokens":90}' 120
+  c wbld bg_wait '{"for":"build","timeout":60}' 80
+  c st7 bg_state
+  ck "$EV/$KEY-st7.json" 'r["stepInProgress"]' "the app started the step by its own arithmetic (B $(j st7 'r["plan"]["build"]'), threshold $(j st7 'round(r["plan"]["threshold"])'), window of $(j st7 'r["historyMessages"]') messages)"
   [ $fail = 0 ] || exit 1
   SPEECH7="$(j st7 'r["idle"]["stops"].get("speech",0)')"
   c listen listen_wait '{}' 40

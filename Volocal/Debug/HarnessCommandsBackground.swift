@@ -191,6 +191,25 @@ enum HarnessCommandsBackground {
                 pipeline.debugAppendHistory(msgs)
                 total += batch; rounds += 1
             }
+            // `cross`: then on past the crossing itself, by the app's own numbers (`stepNumbers`), one exchange beyond it so a small change of what it measures
+            // does not put the step back out of reach; the app then starts the step in the break, from its own arithmetic. Needed when the turns that follow
+            // grow the window by less than an appended exchange does.
+            if (args["cross"] as? Bool) == true {
+                var extra = 0
+                while extra < 4096, let n = await local.stepNumbers() {
+                    let m = n.measurements ?? StepMeasurements(exchange: Double(e), readSpeed: 0, breakSeconds: 0)
+                    let x = n.exchanges
+                    let isDue = CompactionStep.plan(path: n.path, free: n.historyRoom - x.reduce(0, +), fixed: n.fixed, exchanges: x, notes: [],
+                                                    StepMeasurements(exchange: Double(x.reduce(0, +)) / Double(x.count), readSpeed: m.readSpeed, breakSeconds: m.breakSeconds)).due
+                    if isDue { break }
+                    pipeline.debugAppendHistory([(.user, HarnessCommandsContext.ProbeText.passage("cross user \(extra)", tokens: per, count: { ctx.tokenCountNow($0) })),
+                                                 (.assistant, HarnessCommandsContext.ProbeText.passage("cross reply \(extra)", tokens: per, count: { ctx.tokenCountNow($0) }))])
+                    extra += 1; total += 1
+                }
+                pipeline.debugAppendHistory([(.user, HarnessCommandsContext.ProbeText.passage("cross user last", tokens: per, count: { ctx.tokenCountNow($0) })),
+                                             (.assistant, HarnessCommandsContext.ProbeText.passage("cross reply last", tokens: per, count: { ctx.tokenCountNow($0) }))])
+                total += 1
+            }
             pipeline.idle.poke()   // messages the harness wrote are work for the break, as a saved turn is
             return ["added": total, "rounds": rounds, "untilDue": left, "exchangeTokens": e, "messages": pipeline.conversationHistory.count] as [String: Any]
         }
