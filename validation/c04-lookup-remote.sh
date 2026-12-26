@@ -238,22 +238,27 @@ PY
 # 4. (ii) Recall off, the tool on: the model calls search_memory and uses the fact.
 $D cmd reset_chat >/dev/null   # the (iii) reply said the number: no raw turn of the window may hold it
 $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
-turn ii1 "Which number did I give you for my locker at the Quillfeather gym? Look it up in your memory."
+# The question the local lookup passes with: it names the gym, so the model's query carries the name the gate accepts for a call without a limit (4.10, 4.11).
+turn ii1 "Can you recall what I said about the Quillfeather gym?"
 c bii last_remote_body '{}'
 # What the tool does with the query the model asked, in the state the model asked it in: the hits, the bound and the gate on that query.
 QTOOL="$(python3 -I - "$EV/remote-lookup-bii.json" <<'PY'
 import json,sys
 b=json.loads((lambda d:d.get("result",d))(json.load(open(sys.argv[1])))["body"])
 calls=[json.loads(c["function"]["arguments"])["query"] for m in b["messages"] for c in m.get("tool_calls",[])]
-print(calls[-1] if calls else "locker number")
+print(calls[-1] if calls else "")
 PY
 )"
-c toolq memory_tool_run "{\"query\":\"$QTOOL\"}"
-c toolb memory_tool_bounds
-c rpq recall_probe "{\"text\":\"$QTOOL\",\"survey\":5}"
-echo "   (ii) the tool replayed on \"$QTOOL\": $(jr toolq 'r["kind"]') $(jr toolq 'r["tokens"]') tokens, bound $(jr toolb 'r["bound"]'); the gate: rows searched $(jr rpq 'r["rowsSearched"]'), passed $(jr rpq 'r["passed"]'), term rows $(jr rpq 'r["termRows"]'), free cells $(jr rpq 'r["freeCells"]')"
+if [ -n "$QTOOL" ]; then
+  c toolq memory_tool_run "{\"query\":\"$QTOOL\"}"
+  c toolb memory_tool_bounds
+  c rpq recall_probe "{\"text\":\"$QTOOL\",\"survey\":5}"
+  echo "   (ii) the tool replayed on \"$QTOOL\": $(jr toolq 'r["kind"]') $(jr toolq 'r["tokens"]') tokens, bound $(jr toolb 'r["bound"]'); the gate: rows searched $(jr rpq 'r["rowsSearched"]'), passed $(jr rpq 'r["passed"]'), term rows $(jr rpq 'r["termRows"]'), free cells $(jr rpq 'r["freeCells"]')"
+else
+  echo "   (ii) the model made no call: nothing to replay"
+fi
 c rowsii timeline_rows '{"last":8}'
-ckr rowsii 'any(x["role"]=="tool" and x.get("tool")=="search_memory" for x in r["rows"][max(i for i,y in enumerate(r["rows"]) if y["role"]=="user" and y["text"].startswith("Which number")):])' "(ii) the model called search_memory (a tool row of the exchange)"
+ckr rowsii 'any(x["role"]=="tool" and x.get("tool")=="search_memory" for x in r["rows"][max(i for i,y in enumerate(r["rows"]) if y["role"]=="user" and y["text"].startswith("Can you recall")):])' "(ii) the model called search_memory (a tool row of the exchange)"
 python3 -I - "$EV/remote-lookup-rowsii.json" "$EV/remote-lookup-bii.json" <<'PY'
 import json,sys
 ld=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
