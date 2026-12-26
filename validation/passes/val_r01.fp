@@ -1,4 +1,4 @@
-f8d5237448ba2c680e601c8f807d2d8169d3f13127c609811535c079cca021ac
+cf9c705ac1fade664969d0f1863c97e0884cf012752a1cff2870797e67248cb2
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -41,6 +41,7 @@ bfb95efcb798c44e  Volocal/Debug/Harness.swift :: Harness.maxFinishedJobs#0
 9396dbc18e355953  Volocal/Debug/Harness.swift :: Harness.register#0
 b4fdef89498e7775  Volocal/Debug/Harness.swift :: Harness.registerBuiltins#0
 ddc0061aa4f0e215  Volocal/Debug/Harness.swift :: Harness.registerState#0
+12bfc27e8e00b0b4  Volocal/Debug/Harness.swift :: Harness.resolve#0
 39b26f0de5b8e095  Volocal/Debug/Harness.swift :: Harness.retryPendingOutbox#0
 7c9fd5c567b0c0b0  Volocal/Debug/Harness.swift :: Harness.root#0
 3f6f4ddc0ed95edf  Volocal/Debug/Harness.swift :: Harness.shared#0
@@ -90,7 +91,7 @@ c23157c90d9e32bc  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.install
 50cac79bd936e7a1  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.local:h#0
 73a7db7ea2ce47a8  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.state:audio#0
 ad8d631cebb27289  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.state:barge#0
-cb9cd9be9b9e60cb  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.state:llm#0
+67c26c7ba012a557  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.state:llm#0
 60dd6b51c23b5f43  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.state:memory#0
 3b5db1e232cb2cd1  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.state:metrics#0
 760ebbb22b1d277f  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.state:models#0
@@ -140,7 +141,8 @@ c23157c90d9e32bc  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore
 84072e67ac216a29  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore[hdr]#0
 12f6d749d3a34ade  Volocal/Debug/HarnessCommandsCore.swift :: logger#0
 55aac2c2aa641984  Volocal/LLM/LLMManager.swift :: <rest>
-38727aba16e88baa  Volocal/LLM/LLMManager.swift :: LLMManager.applyPrompt#0
+0f8cadc73f7f1d7e  Volocal/LLM/LLMManager.swift :: LLMManager.alwaysRules#0
+70f09b9045de942a  Volocal/LLM/LLMManager.swift :: LLMManager.applyPrompt#0
 9e8be14abf692734  Volocal/LLM/LLMManager.swift :: LLMManager.backend#0
 77b0fb729686fa61  Volocal/LLM/LLMManager.swift :: LLMManager.backendOverride#0
 5c5ee1307b2e2a2a  Volocal/LLM/LLMManager.swift :: LLMManager.cancel#0
@@ -151,8 +153,11 @@ b73c63d33b20a26e  Volocal/LLM/LLMManager.swift :: LLMManager.isModelLoaded#0
 1064f7a1f500a755  Volocal/LLM/LLMManager.swift :: LLMManager.loadState#0
 84b50e307be1153a  Volocal/LLM/LLMManager.swift :: LLMManager.loadedModelID#0
 1b466e0a4f186de7  Volocal/LLM/LLMManager.swift :: LLMManager.local#0
-c2268f576f7d4339  Volocal/LLM/LLMManager.swift :: LLMManager.remote#0
+a3d69ea7c66068b9  Volocal/LLM/LLMManager.swift :: LLMManager.remote#0
+202c584632f42999  Volocal/LLM/LLMManager.swift :: LLMManager.remoteCut#0
 746440fe705643ae  Volocal/LLM/LLMManager.swift :: LLMManager.remoteIfBuilt#0
+75028a257f92a840  Volocal/LLM/LLMManager.swift :: LLMManager.remoteRuleCount#0
+e001cc31ba9d2e84  Volocal/LLM/LLMManager.swift :: LLMManager.remoteWindowTokens#0
 eb38d0d30f0c217d  Volocal/LLM/LLMManager.swift :: LLMManager.router#0
 921a118364c4b9d6  Volocal/LLM/LLMManager.swift :: LLMManager.systemPrompt#0
 4b87aaadec974bd6  Volocal/LLM/LLMManager.swift :: LLMManager[hdr]#0
@@ -166,25 +171,30 @@ cc023fa03067d4bd  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider
 1aa39d2d8b19c6cb  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.cancel#0
 2495727c87a21b20  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.cancelActive#0
 59e034ff6efe6b29  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.config#0
+192d236f16384202  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.cutHistory#0
 dee343db8c7ca0d8  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.encode#0
 c3c491b86fc64be0  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.endpoint#0
 39f347138531d10c  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.format#0
-5eb4fbdb8b6571c9  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.init#0
+e1a4f508869406fd  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.init#0
 da7d4c4015a2dd00  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.isReady#0
 ce96a3cf95462300  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.isStreaming#0
 d5c0d069bdce0735  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.lastStats#0
 bcf8501c2765df27  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.liveTokens#0
 d164873677988168  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.normalizeBase#0
 101cc5bca00fdf33  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.requestCount#0
+97df7c0c0e468391  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.systemParts#0
 d6c31fd6bef427c1  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.systemPrompt#0
 a6714bf11b055b66  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.thinkingOff#0
 4889648ad097d250  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider[hdr]#0
 e409612e350dd8ac  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats.connectMs#0
 e6d11faee94f5def  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats.maxGapMs#0
 fddbfe5d59098a5d  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats.outcome#0
+bd535d39666d377a  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats.promptMs#0
+6bd0d97270696c1c  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats.promptTokens#0
 08d19bc2cb463da8  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats.reasoningDeltas#0
 ddaa5108993b84dc  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats.tokens#0
 363e31d36a3f78a5  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats.ttftMs#0
+fe7a8a01599b16f4  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats.usage#0
 b9b34069fded7119  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats[hdr]#0
 07848479a722ab06  Volocal/LLM/RemoteOpenAIProvider.swift :: StallClock.last#0
 bc188c26e4499dd0  Volocal/LLM/RemoteOpenAIProvider.swift :: StallClock.lock#0
@@ -193,5 +203,5 @@ c773952117afc220  Volocal/LLM/RemoteOpenAIProvider.swift :: StallClock[hdr]#0
 55aac2c2aa641984  Volocal/LLM/SSEParser.swift :: <rest>
 b027fd0669d06c6f  Volocal/LLM/SSEParser.swift :: SSEEvent.data#0
 7d618e5c32943ad5  Volocal/LLM/SSEParser.swift :: SSEEvent[hdr]#0
-3236164071086d01  scripts/mac-llm-server.sh :: <file>
+650c2f594a7e18c3  scripts/mac-llm-server.sh :: <file>
 cc23b1b7b1d436a7  validation/r01.sh :: <file>

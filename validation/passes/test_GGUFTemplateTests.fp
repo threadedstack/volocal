@@ -1,4 +1,4 @@
-dd57512953de5b3fb87becaa3c12ca17b38fd7bdd3f54d5459609915fff6a125
+6045e0d9a6344bf8d8b98266a5a53a596fad4406157eecf24a9968bfc6456697
 v2
 cf9e5b5c17a72cad  Volocal/Debug/GGUFFixtures.swift :: <rest>
 0e444fe7433ecd34  Volocal/Debug/GGUFFixtures.swift :: GGUFBuilder.Tensor.dims#0
@@ -359,12 +359,15 @@ a5c497fe1499940c  Volocal/LLM/LlamaContext+Notes.swift :: LlamaContext.notePlace
 cc18885486dbb432  Volocal/LLM/LlamaContext+Notes.swift :: LlamaContext[hdr]#0
 0fcd99ade65497ab  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.base#0
 407aa12f331bad46  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.bytes#0
+a6932e83899029f5  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.candidates#0
 cd9ded5c998ef3e9  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.done#0
 53e6f51d22b580c7  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.finished#0
 d420dd54073cc70e  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.generated#0
 3af2495d925ab5b5  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.inLiveSequence#0
 6bee22d73f2afd9d  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.key#0
+bee7f3a371a64075  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.logits#0
 2938947d09ba60e2  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.maxTokens#0
+6f9345c097fd154a  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.pending#0
 eada0ec35548e310  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.prompt#0
 3b2af83cc5807f72  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane.sampler#0
 224ee9550a9cfa2d  Volocal/LLM/LlamaContext+Notes.swift :: NoteLane[hdr]#0
