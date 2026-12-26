@@ -55,6 +55,8 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
     private(set) var lastWarningAvailableMB = 0.0
     private(set) var lastWarningProjectorLoaded = false
     /// What the last warning freed (projector, checkpoint kinds); empty when the process was inside the floor.
+    /// How long the last turn waited for the context before its prefill began (a background job finishing its chunk, an earlier call).
+    private(set) var lastActorWaitMs = 0.0
     private(set) var lastWarningShed: [String] = []
     /// The last warning in numbers (harness `ctx_matrix`, `lifecycle_probe`): what it freed and why, all bytes in MB.
     private(set) var lastWarningDetail: [String: Any] = [:]
@@ -1376,7 +1378,10 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
                 try await ctx.completionInit(text: prompt, maxTokens: params.maxTokens + (thinking == .on ? params.thinkBudget : 0), addSpecial: addSpecial, sampling: params, reuse: prefixReuseEnabled, hints: hints, images: promptImages, stub: stub, opener: mergedStub != nil ? format?.callOpener : nil,
                                           banOpener: (tools.isEmpty && !renderTools.isEmpty) ? format?.callOpener : nil)
             }
+            let tCall = DispatchTime.now().uptimeNanoseconds
             var stats = try await prefill(mergedStub)
+            let entered = await ctx.lastInitEnteredNs
+            lastActorWaitMs = entered > tCall ? Double(entered - tCall) / 1e6 : 0
             if !stats.cancelled { background.noteRead(cells: stats.tokens - stats.reused, ms: stats.ms) }   // `v` of the step arithmetic: measured from the first read
             if !stats.cancelled { measured[loadedPath ?? "", default: ReadMeasurements()].speed.add(tokens: stats.tokens - stats.reused, seconds: stats.ms / 1000) }
             if !prefillOnly { lastPrefix = stats }   // a pre-decode step is not the turn the harness reports on

@@ -179,7 +179,10 @@ enum HarnessCommandsTimeline {
                     out["toolCalls"] = steps.flatMap { $0.toolCalls.map(\.name) }
                     out["toolResults"] = steps.compactMap { m in m.toolResult.map { ["name": $0.name, "text": $0.text ?? ""] } }
                     if let st = llm.lastPrefix {
-                        out["prefix"] = ["mode": st.mode.rawValue, "reused": st.reused, "total": st.tokens, "recurrent": llm.context?.isRecurrent ?? false] as [String: Any]
+                        var pf: [String: Any] = ["mode": st.mode.rawValue, "reused": st.reused, "total": st.tokens, "recurrent": llm.context?.isRecurrent ?? false,
+                                                 "prefillMs": st.ms, "actorWaitMs": llm.lastActorWaitMs]
+                        if let c = llm.context { pf["snapshotMs"] = await c.lastSnapshotMs; pf["restoreMs"] = await c.lastRestoreMs }
+                        out["prefix"] = pf
                     }
                     return out
                 }

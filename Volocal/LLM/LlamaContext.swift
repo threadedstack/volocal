@@ -353,6 +353,10 @@ actor LlamaContext {
     var userEndCheckpoint: StateCheckpoint?
     /// Last prefill's prefix facts (harness/tests).
     private(set) var lastPrefix: PrefillStats?
+    /// Where the last turn's prefill time went: when the actor became free for it (monotonic ns), and the time its checkpoint copy and restore took.
+    private(set) var lastInitEnteredNs: UInt64 = 0
+    private(set) var lastSnapshotMs = 0.0
+    private(set) var lastRestoreMs = 0.0
     var snapshotCount = 0
 
     // Static ref-counted backend init/free — called once, not per instance
@@ -804,7 +808,9 @@ actor LlamaContext {
                         continue
                     }
                     resetMemory(context)
+                    let tRestore = DispatchTime.now().uptimeNanoseconds
                     var wrote = ck.data.withUnsafeBufferPointer { llama_state_seq_set_data(context, $0.baseAddress, $0.count, 0) }
+                    lastRestoreMs = Double(DispatchTime.now().uptimeNanoseconds - tRestore) / 1e6
                     #if DEBUG
                     if faults.contains(.setDataFails) { wrote = 0 }   // test hook: llama_state_seq_set_data returned 0
                     #endif
@@ -985,6 +991,7 @@ actor LlamaContext {
             return
         }
         let copyMs = Double(DispatchTime.now().uptimeNanoseconds - t0) / 1e6
+        lastSnapshotMs += copyMs
         let ck = StateCheckpoint(tokens: pos, hash: KVEntries.hash(entries, count: pos), data: data, positions: positions, copyMs: copyMs)
         switch kind {
         case .system: systemCheckpoint = ck
