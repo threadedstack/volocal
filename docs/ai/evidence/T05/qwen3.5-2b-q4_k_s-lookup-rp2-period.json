@@ -1,42 +1,75 @@
 {
   "cmd" : "recall_probe",
-  "endMs" : 594895038.77804101,
-  "id" : "c179828771413288",
+  "endMs" : 595861858.45295799,
+  "id" : "c179828868118969",
   "launch" : "20261226-042359-b19d",
   "ok" : true,
   "result" : {
-    "block" : "",
-    "ceiling" : 0,
+    "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-11-25, the user said: Today I spent 691 minutes knitting a scarf with Fnayndrev.\n2026-11-25, you replied: That sounds like a good use of 691 minutes with Fnayndrev.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+    "ceiling" : 146,
     "cut" : 3.1549872653504707,
     "embedder" : "bge-small-en-v1.5-q8_0",
-    "freeCells" : 0,
+    "freeCells" : 146,
+    "gap" : 0.30727654733657578,
     "gapRows" : [
 
     ],
-    "passed" : 0,
-    "query" : "How many minutes did I spend with Gjeondrev? Look it up in your memory.",
+    "passed" : 1,
+    "query" : "How many minutes did I spend with Fnayndrev? Look it up in your memory.",
+    "readSpeed" : 225.32069826180492,
     "rows" : [
-
+      2837,
+      2838
     ],
-    "rowsSearched" : 0,
+    "rowsSearched" : 120,
     "rulesBlock" : "",
     "rulesTokens" : 0,
     "rulesUsed" : 0,
-    "searchMs" : 2.4579584132879972,
-    "skipped" : "embedder not loaded",
-    "spread" : 0,
+    "searchMs" : 50.296374945901334,
+    "spread" : 0.10409363244532406,
     "termRows" : [
-
+      2837,
+      2838
     ],
-    "tokens" : 0,
+    "tokens" : 103,
     "top" : [
-
+      {
+        "corrected" : 0.21249590714772548,
+        "cosine" : 0.73990201950073242,
+        "hub" : 0.68609873453776038,
+        "seq" : 2838
+      },
+      {
+        "corrected" : 0.18051037517020374,
+        "cosine" : 0.69298821687698364,
+        "hub" : 0.62425666126778456,
+        "seq" : 2926
+      },
+      {
+        "corrected" : 0.15565068217797007,
+        "cosine" : 0.66945946216583252,
+        "hub" : 0.60205884483771599,
+        "seq" : 2928
+      },
+      {
+        "corrected" : 0.15339819551483402,
+        "cosine" : 0.71028608083724976,
+        "hub" : 0.68596456884368651,
+        "seq" : 2858
+      },
+      {
+        "corrected" : 0.13259869920528999,
+        "cosine" : 0.68042194843292236,
+        "hub" : 0.64703580034457575,
+        "seq" : 2823
+      }
     ],
     "topicMatched" : [
 
     ],
-    "totalMs" : 2.4660833878442645,
-    "used" : 0
+    "totalMs" : 60.044458252377808,
+    "used" : 2,
+    "waitSeconds" : 60
   },
-  "startMs" : 594895035.84958303
+  "startMs" : 595861797.73074996
 }
