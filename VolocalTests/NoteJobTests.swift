@@ -76,7 +76,7 @@ final class NoteJobTests: XCTestCase {
         XCTAssertEqual(r.system, CompactionJob.systemPrompt)
         XCTAssertTrue(r.user.hasPrefix("Conversation:\nUser: question word0x0"))
         let src = r.user.replacingOccurrences(of: "Conversation:\n", with: "")
-        XCTAssertEqual(r.maxTokens, tokens(src), "the output is bounded by the source's own size")
+        XCTAssertEqual(r.maxTokens, tokens(src) + tokens(CompactionJob.framing), "the generation limit is the source's size plus the form the output is written in")
     }
 
     func testTheNewestExchangeWaitsForItsReplyToBeFinal() async throws {
@@ -128,19 +128,15 @@ final class NoteJobTests: XCTestCase {
 
     // MARK: Rejections and their remedies
 
-    func testARejectedNoteSavesNothingAndIsRetriedAtALaterBreakWithOneMoreExchangeWhenItWasTooShort() async throws {
+    func testARejectedNoteSavesNothingAndTheSamePassRetriesWithOneMoreExchangeWhenItWasTooShort() async throws {
         let s = try await store(rows: 4, exchangeWords: 3)
         // A note of ten words is never shorter than an exchange of ten tokens, but is shorter than two.
         let w = Writer { _ in Writer.note("one two three four five six seven eight nine ten") }
         let j = job(s, [w])
-        let first = await j.run(stop: IdleStop())
-        XCTAssertFalse(first, "a rejection ends the pass: it is retried at a later break")
-        var e = try await s.entries()
-        XCTAssertTrue(e.isEmpty)
-        XCTAssertEqual(j.rejections["notShorter"], 1)
         _ = await j.run(stop: IdleStop())
-        e = try await s.entries()
-        XCTAssertEqual(e.map { [$0.firstSeq, $0.lastSeq] }, [[1, 4], [5, 8]], "the next attempt took one more exchange and passed, and c then held two")
+        let e = try await s.entries()
+        XCTAssertEqual(j.rejections["notShorter"], 1, "the single exchange was refused once and nothing was saved for it")
+        XCTAssertEqual(e.map { [$0.firstSeq, $0.lastSeq] }, [[1, 4], [5, 8]], "the same pass took one more exchange and passed, and c then held two, with no new turn")
         XCTAssertEqual(j.chunkSize(model: "model.gguf")?.learned, w.requests.last.map { tokens($0.user.replacingOccurrences(of: "Conversation:\n", with: "")) })
     }
 
@@ -152,12 +148,22 @@ final class NoteJobTests: XCTestCase {
         let j = job(s, [w])
         _ = await j.run(stop: IdleStop())
         XCTAssertEqual(j.rejections["numberNotInSource"], 1)
-        var e = try await s.entries()
-        XCTAssertTrue(e.isEmpty)
-        _ = await j.run(stop: IdleStop())
-        e = try await s.entries()
+        let e = try await s.entries()
         XCTAssertEqual(e.first.map { [$0.firstSeq, $0.lastSeq] }, [1, 2], "split into its single exchanges")
         XCTAssertEqual(e.last?.lastSeq, 6, "and the rest follows")
+    }
+
+    func testARejectionWithNoRemedyLeftEndsThePassAndTheSameRequestIsNotRepeatedInIt() async throws {
+        let s = try await store(rows: 4)
+        try await s.setMetaValue(NoteChunkSize.key(model: "model.gguf"), "100000")
+        let w = Writer { _ in Writer.note("It was 99 degrees.") }
+        let j = job(s, [w])
+        _ = await j.run(stop: IdleStop())
+        // Two exchanges refused, then the first single exchange refused, which would ask for those two again: already refused, so the pass ends.
+        XCTAssertEqual(w.requests.count, 2)
+        XCTAssertEqual(j.rejections["numberNotInSource"], 2)
+        let e = try await s.entries()
+        XCTAssertTrue(e.isEmpty)
     }
 
     func testAnOutputCutOffByTheBoundKeepsWholeSentencesOrIsRejected() async throws {

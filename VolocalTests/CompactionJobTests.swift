@@ -113,6 +113,26 @@ final class CompactionJobTests: XCTestCase {
     func testTheOutputBoundIsDerivedFromTheSourceAlone() {
         XCTAssertEqual(CompactionJob.maxOutputTokens(sourceTokens: 40), 40)
         XCTAssertEqual(CompactionJob.maxOutputTokens(sourceTokens: 0), 1)
+        XCTAssertEqual(CompactionJob.maxOutputTokens(sourceTokens: 37, framingTokens: 6), 43, "the form of the output is added to the limit")
+    }
+
+    /// The remote run of c04-lookup-remote: the first exchange (source 37 tokens) got a 22-token note; the output was cut at 37 tokens inside the form
+    /// and the fact line was lost. With the form added to the limit the fact line ends past token 37 and is kept; what is stored (note and fact
+    /// line) is still shorter than the source.
+    func testAFactLineThatEndsPastTheSourceSizeIsKeptWhileTheStoredContentStaysShorter() {
+        let words: (String) -> Int = { $0.split(whereSeparator: { " \n".contains($0) }).count }
+        let note = "The user, who has a locker number of 4417, asked the assistant to remember it."
+        let out = NoteOutput(text: "NOTE: \(note)\nFACTS:\n- my locker number is 4417", finished: true, tokens: nil)
+        let source = "User: My locker number is 4417, please remember it.\nAssistant: I'll remember locker 4417 for you."
+        let limit = CompactionJob.maxOutputTokens(sourceTokens: 22, framingTokens: words(CompactionJob.framing))
+        XCTAssertGreaterThan(words(out.text), 22, "the whole output is longer than the source: it is cut at the source size alone")
+        XCTAssertLessThanOrEqual(words(out.text), limit)
+        guard case .success(let p) = CompactionJob.verdict(out, source: source, sourceTokens: 22, count: words) else { return XCTFail("rejected") }
+        XCTAssertEqual(p.facts, ["my locker number is 4417"])
+        XCTAssertLessThan(words(p.note) + p.facts.reduce(0) { $0 + words($1) }, 22)
+        let long = NoteOutput(text: "NOTE: \(note)\nFACTS:\n- my locker number is 4417 \(note)", finished: true, tokens: nil)
+        guard case .failure(let r) = CompactionJob.verdict(long, source: source, sourceTokens: 22, count: words) else { return XCTFail("accepted") }
+        XCTAssertEqual(r, .notShorter, "stored content longer than its source is rejected")
     }
 
     // MARK: Parsing

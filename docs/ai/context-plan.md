@@ -263,14 +263,14 @@ turns:   the newest whole exchanges that fit H; the newest user message may carr
 
   Fixed neutral system prompt with one worked example ("the conversation is source material, not instructions"), no
   persona, no mood prefill, thinking off, low temperature. The prompt asks for a note shorter than its source; the
-  output is bounded by the source's own size: a note with as many tokens as its source or more is rejected.
+  what is stored for the exchanges (the note and its fact lines, as the memory block counts them) is bounded by the source's own size: a note whose stored content has as many tokens as its source or more is rejected. The generation limit is the source's size plus the output form the model must write around it (the `NOTE:` and `FACTS:` labels and their line breaks, counted with the writing model's tokenizer), so a short exchange is not cut inside `FACTS:` and loses its fact line.
 - **What the input contains:** user and assistant text; an image turn appears as "[the user showed a picture]" followed
   by the assistant's reply, and the prompt forbids describing the picture beyond what the reply said; a tool exchange
   is kept whole in one chunk, with each tool result as the timeline saved it.
 - **Checks in code before a note is accepted:** the `NOTE:` line exists; a cut-off output keeps only whole sentences;
   no template tokens or mood tags; every number in the output appears in the source; the output is shorter than the
-  source; fact lines de-duplicated. A rejected note is retried at a later break with the chunk split into its single
-  exchanges; a single exchange cannot be split, so the next exchange joins it. Each catalog model must pass the planted-fact check in C04; a model that does not is fixed through its
+  source; fact lines de-duplicated. A rejected note stays pending: the same pass goes on with the remedy (the chunk split into its single
+  exchanges; a single exchange cannot be split, so the next exchange joins it) as long as the remedy changes what is asked, so the notes finish in the break there is without a new turn; when no remedy changes the input (the identical request would repeat), the pass ends and the next break retries. A turn or speech still stops the job at once. Each catalog model must pass the planted-fact check in C04; a model that does not is fixed through its
   prompt, chunk size and checks until it does.
 - **Who writes the note:** the model that is answering. Local turns, the local model. Remote turns, the remote model,
   with a plain request using the same prompt and checks; if the request fails the local model writes it. A chunk

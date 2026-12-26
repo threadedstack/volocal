@@ -82,7 +82,9 @@ r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
 sys.exit(0 if r["coveredThrough"]>=int(sys.argv[2])-2 else 1)
 PY
 done
-ckr ms0 'r["notes"]>=1 and r["facts"]>=1 and all(x["route"]=="remote" for x in r["noteJob"]["jobs"] if x.get("accepted"))' "the notes were written by the remote model ($(jr ms0 'r["notes"]') notes, $(jr ms0 'r["facts"]') fact lines; rejections $(jr ms0 'r["noteJob"]["rejections"]'))"
+# The job log lives as long as the app: only this run's jobs (rows from the first planted turn on) say who wrote this run's notes.
+RUNJ='[x for x in r["noteJob"]["jobs"] if x["first"]>=r["firstMessageSeq"]]'
+ckr ms0 'r["notes"]>=1 and r["facts"]>=1 and all(x["route"]=="remote" for x in '"$RUNJ"' if x.get("accepted"))' "the notes were written by the remote model ($(jr ms0 'r["notes"]') notes, $(jr ms0 'r["facts"]') fact lines; rejections this run $(jr ms0 'sum(1 for x in '"$RUNJ"' if not x.get("accepted"))'))"
 c rows timeline_rows '{"last":6}'
 ckr rows 'all(x.get("raw","").lstrip().startswith("[mood:") for x in r["rows"] if x["role"]=="assistant")' "the mood tag is produced on every reply (raw reply rows)"
 
