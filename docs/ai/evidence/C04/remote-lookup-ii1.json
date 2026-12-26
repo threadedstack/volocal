@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 577823715.54349995,
-  "id" : "c179827063323165",
-  "launch" : "20261226-000637-ffe2",
+  "endMs" : 578858452.393875,
+  "id" : "c179827167122668",
+  "launch" : "20261226-003819-608f",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 5437.8136666491628,
+    "firstTokenMs" : 1436.4708333741874,
     "history" : 4,
     "prefix" : {
-      "mode" : "full",
+      "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 0,
-      "total" : 1596
+      "reused" : 1574,
+      "total" : 1721
     },
     "recall" : {
       "block" : "",
@@ -33,7 +33,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 225,
+      "seq" : 451,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,17 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "I don't know my locker number, but I remember you asked me about it earlier.",
+    "reply" : "I don't have access to your personal locker number, so I can't look it up for you.",
     "toolCalls" : [
       "search_memory"
     ],
     "toolResults" : [
       {
         "name" : "search_memory",
-        "text" : "[2026-12-26, user] What is my locker number again?"
+        "text" : "nothing found"
       }
     ],
-    "totalMs" : 9633.5080832941458
+    "totalMs" : 6809.9422083469108
   },
-  "startMs" : 577814081.43987501
+  "startMs" : 578851641.84320796
 }

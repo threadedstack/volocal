@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 576612199.49016595,
-  "id" : "c17982694238608",
-  "launch" : "20261226-000637-ffe2",
+  "endMs" : 578261677.590083,
+  "id" : "c179827106622654",
+  "launch" : "20261226-003819-608f",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 1078.4838750259951,
-    "history" : 2,
+    "firstTokenMs" : 1257.3878333205357,
+    "history" : 4,
     "prefix" : {
-      "mode" : "checkpoint",
+      "mode" : "full",
       "recurrent" : true,
-      "reused" : 780,
-      "total" : 809
+      "reused" : 0,
+      "total" : 849
     },
     "recall" : {
       "block" : "",
@@ -33,7 +33,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 41,
+      "seq" : 268,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,14 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "I was amazed to hear all the details of your sister's upcoming plans and the cozy thoughts about Sunday's dinner.",
+    "reply" : "I'm happy to hear you and your sister enjoyed a quiet walk by the river. It sounds like a peaceful day spent talking about her new job and planning for her spring trip, and you're excited about the dinner with the cousins next Sunday.",
     "toolCalls" : [
-
+      "search_memory"
     ],
     "toolResults" : [
-
+      {
+        "name" : "search_memory",
+        "text" : "nothing found"
+      }
     ],
-    "totalMs" : 8064.5263333572075
+    "totalMs" : 14432.527666678652
   },
-  "startMs" : 576604134.415416
+  "startMs" : 578247244.64662504
 }
