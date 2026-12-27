@@ -339,7 +339,7 @@ final class NoteJobTests: XCTestCase {
     func testTheRemoteWriterAsksForTheFactsWhenTheNoteCameWithoutThem() async throws {
         let (writer, server) = try await continuedWriter(first: " A short note.", second: "my locker is 4417")
         defer { server.stop() }
-        let result = await writer.write(NoteRequest(system: "SYS", user: "Conversation:\nUser: hi", maxTokens: 77), stop: IdleStop())
+        let result = await writer.write(NoteRequest(system: "SYS", user: "Conversation:\nUser: hi", maxTokens: 77, facts: true), stop: IdleStop())
         guard case .written(let out) = result else { return XCTFail("\(result)") }
         XCTAssertEqual(out.text, "NOTE: A short note.\nFACTS:\n- my locker is 4417")
         XCTAssertEqual(server.requests.count, 2)
@@ -354,15 +354,23 @@ final class NoteJobTests: XCTestCase {
     func testTheRemoteWriterTakesNoneAsTheFacts() async throws {
         let (writer, server) = try await continuedWriter(first: " A short note.", second: "none")
         defer { server.stop() }
-        guard case .written(let out) = await writer.write(NoteRequest(system: "SYS", user: "u", maxTokens: 77), stop: IdleStop()) else { return XCTFail("no answer") }
+        guard case .written(let out) = await writer.write(NoteRequest(system: "SYS", user: "u", maxTokens: 77, facts: true), stop: IdleStop()) else { return XCTFail("no answer") }
         XCTAssertEqual(try CompactionJob.parse(out.text, finished: out.finished).get().facts, [])
         XCTAssertEqual(try CompactionJob.parse(out.text, finished: out.finished).get().note, "A short note.")
+    }
+
+    func testARequestThatKeepsNoFactsIsNeverContinued() async throws {
+        let (writer, server) = try await continuedWriter(first: " A short summary.", second: "never asked")
+        defer { server.stop() }
+        guard case .written(let out) = await writer.write(NoteRequest(system: "SYS", user: "u", maxTokens: 77), stop: IdleStop()) else { return XCTFail("no answer") }
+        XCTAssertEqual(out.text, "NOTE: A short summary.")
+        XCTAssertEqual(server.requests.count, 1)
     }
 
     func testTheRemoteWriterMakesOneRequestWhenTheFactsAreThere() async throws {
         let (writer, server) = try await continuedWriter(first: " A short note.\nFACTS:\n- a fact", second: "never asked")
         defer { server.stop() }
-        guard case .written(let out) = await writer.write(NoteRequest(system: "SYS", user: "u", maxTokens: 77), stop: IdleStop()) else { return XCTFail("no answer") }
+        guard case .written(let out) = await writer.write(NoteRequest(system: "SYS", user: "u", maxTokens: 77, facts: true), stop: IdleStop()) else { return XCTFail("no answer") }
         XCTAssertEqual(out.text, "NOTE: A short note.\nFACTS:\n- a fact")
         XCTAssertEqual(server.requests.count, 1)
     }

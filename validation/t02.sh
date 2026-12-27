@@ -136,7 +136,9 @@ ck "$EV/05-stored.json" 'r.get("dims")==384 and "error" not in r' "a stored text
 
 # 6. 50 000 more vectors: the scan is timed three times.
 c 06-seed embed_backlog '{"vectors":50000}' 300
+c 06-state-before state '{}'   # evidence: the phone's thermal state and memory footprint around the scan
 for i in 1 2 3; do c "06-scan-$i" memory_search "$PARA"; done
+c 06-state-after state '{}'
 python3 -I - "$EV" <<'PY' || fail=1
 import json,sys
 ev=sys.argv[1]; rs=[]

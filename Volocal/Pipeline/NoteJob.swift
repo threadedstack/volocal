@@ -8,6 +8,8 @@ struct NoteRequest: Equatable, Sendable {
     var user: String
     /// The most tokens the writer may generate: `CompactionJob.maxOutputTokens` of the source.
     var maxTokens: Int
+    /// The request is for a note job: an answer that comes without its `FACTS:` lines is continued once (the roll-up jobs keep no fact lines).
+    var facts = false
 }
 
 struct NoteOutput: Equatable, Sendable {
@@ -181,11 +183,11 @@ final class NoteJob: IdleJob {
             let all = rules()
             let single = CompactionJob.source(of: [plan.chunk[0]])
             if plan.chunk.count > 1, let cap = await first.promptCapacity() {
-                let r = await NoteWriting.build(for: first, source: plan.source, sourceTokens: plan.sourceTokens, unit: single, rules: all, count: count).0
+                let r = await NoteWriting.build(for: first, source: plan.source, sourceTokens: plan.sourceTokens, unit: single, rules: all, facts: true, count: count).0
                 if count(r.system) + count(r.user) + r.maxTokens >= cap { override = (plan.chunk[0].firstSeq, 1); continue }
             }
             let t0 = IdleWork.clock()
-            let attempt = await NoteWriting.attempt(ws, stop: stop, build: { await NoteWriting.build(for: $0, source: plan.source, sourceTokens: plan.sourceTokens, unit: single, rules: all, count: count) },
+            let attempt = await NoteWriting.attempt(ws, stop: stop, build: { await NoteWriting.build(for: $0, source: plan.source, sourceTokens: plan.sourceTokens, unit: single, rules: all, facts: true, count: count) },
                                                     sent: { [self] r, used in lastSystem = r.system; rulesUsed = used; onRulesUsed(used) })
             failures += attempt.failures
             for w in attempt.unavailable { unavailable[w, default: 0] += 1 }
@@ -287,9 +289,11 @@ enum NoteWriting {
     /// The request one writer gets, and how many of the memory-writing `rules` it carries (4.13): the first, whole, in list order, that fit beside
     /// `unit`, the smallest source the job can fall back to (a single exchange for the note job, a single note for a roll-up), in what that writer
     /// can take, counted with the writing model's tokenizer. THE rule selection of every job that writes a memory entry.
-    static func build(for w: NoteWriter, source: String, sourceTokens: Int, unit: String, rules: [String], count: (String) -> Int) async -> (NoteRequest, Int) {
+    static func build(for w: NoteWriter, source: String, sourceTokens: Int, unit: String, rules: [String], facts: Bool = false, count: (String) -> Int) async -> (NoteRequest, Int) {
         let used = CompactionJob.fittingRules(rules, source: unit, capacity: await w.promptCapacity(), count: count)
-        return (CompactionJob.request(source: source, sourceTokens: sourceTokens, rules: Array(rules.prefix(used)), framingTokens: count(CompactionJob.framing)), used)
+        var request = CompactionJob.request(source: source, sourceTokens: sourceTokens, rules: Array(rules.prefix(used)), framingTokens: count(CompactionJob.framing))
+        request.facts = facts
+        return (request, used)
     }
 
     /// Tries the writers in order with the request each is given; `sent` sees every request before it is written.

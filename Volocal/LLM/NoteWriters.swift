@@ -34,7 +34,7 @@ final class LocalNoteWriter: NoteWriter {
         guard let ctx = provider.llamaContext, !provider.isInactive, !provider.isBackgrounded, !provider.isGenerating else { return .unavailable("no local model ready") }
         provider.attach(stop: stop)
         let first = await generate(ctx, request, begun: CompactionJob.noteLabel, stop: stop)
-        guard case .written(let out) = first, let begun = CompactionJob.factsPrefill(for: out) else { return first }
+        guard request.facts, case .written(let out) = first, let begun = CompactionJob.factsPrefill(for: out) else { return first }
         // The note came without its `FACTS:` lines: the answer is continued from the note and the label.
         switch await generate(ctx, request, begun: begun, stop: stop) {
         case .written(let whole): return .written(whole)
@@ -93,7 +93,7 @@ final class RemoteNoteWriter: NoteWriter {
         if let why = RemoteDiagnostics.validate(cfg) { return .unavailable(why) }
         do { try NetworkGate.allow(.remote) } catch { return .unavailable(error.localizedDescription) }
         let first = await generate(request, config: cfg, begun: CompactionJob.noteLabel, stop: stop)
-        guard case .written(let out) = first, Self.prefillsNote(cfg), let begun = CompactionJob.factsPrefill(for: out) else { return first }
+        guard request.facts, case .written(let out) = first, Self.prefillsNote(cfg), let begun = CompactionJob.factsPrefill(for: out) else { return first }
         // The note came without its `FACTS:` lines: the answer is continued from the note and the label.
         switch await generate(request, config: cfg, begun: begun, stop: stop) {
         case .written(let whole): return .written(whole)
