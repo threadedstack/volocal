@@ -207,6 +207,16 @@ final class CompactionJobTests: XCTestCase {
         XCTAssertEqual(RemoteNoteWriter.messages(for: req, config: cfg).map(\.role), [.system, .user])
     }
 
+    func testAContinuationIsUsedOnlyWhenItAddsUsableFacts() {
+        let request = CompactionJob.request(source: "User: my locker is 4417", sourceTokens: 8)
+        let first = NoteOutput(text: "NOTE: The user said the locker is 4417.", finished: true, tokens: nil)
+        func whole(_ fact: String) -> NoteOutput { NoteOutput(text: "NOTE: The user said the locker is 4417.\nFACTS:\n- " + fact, finished: true, tokens: nil) }
+        XCTAssertEqual(CompactionJob.factsContinuation(first: first, whole: whole("my locker is 4417"), request: request), whole("my locker is 4417"), "real facts: used")
+        XCTAssertEqual(CompactionJob.factsContinuation(first: first, whole: whole("none"), request: request), first, "none is no fact line: the first output is kept")
+        XCTAssertEqual(CompactionJob.factsContinuation(first: first, whole: whole(request.system.components(separatedBy: "\n").first { $0.contains("lasting fact") }!.dropFirst(2).description), request: request), first, "an echo of the form line: the first output is kept")
+        XCTAssertEqual(CompactionJob.factsContinuation(first: first, whole: whole("my locker is 9999"), request: request), first, "a number the source does not have: the first output is kept")
+    }
+
     func testACutOffOutputKeepsOnlyWholeSentencesAndDropsTheLastFactLine() throws {
         let cutInNote = try CompactionJob.parse("NOTE: Dana has a dog. The dog turns", finished: false).get()
         XCTAssertEqual(cutInNote.note, "Dana has a dog.")

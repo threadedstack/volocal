@@ -339,7 +339,7 @@ final class NoteJobTests: XCTestCase {
     func testTheRemoteWriterAsksForTheFactsWhenTheNoteCameWithoutThem() async throws {
         let (writer, server) = try await continuedWriter(first: " A short note.", second: "my locker is 4417")
         defer { server.stop() }
-        let result = await writer.write(NoteRequest(system: "SYS", user: "Conversation:\nUser: hi", maxTokens: 77, facts: true), stop: IdleStop())
+        let result = await writer.write(NoteRequest(system: "SYS", user: "Conversation:\nUser: my locker is 4417", maxTokens: 77, facts: true), stop: IdleStop())
         guard case .written(let out) = result else { return XCTFail("\(result)") }
         XCTAssertEqual(out.text, "NOTE: A short note.\nFACTS:\n- my locker is 4417")
         XCTAssertEqual(server.requests.count, 2)

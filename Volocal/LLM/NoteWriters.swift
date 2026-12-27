@@ -37,7 +37,7 @@ final class LocalNoteWriter: NoteWriter {
         guard request.facts, case .written(let out) = first, let begun = CompactionJob.factsPrefill(for: out) else { return first }
         // The note came without its `FACTS:` lines: the answer is continued from the note and the label.
         switch await generate(ctx, request, begun: begun, stop: stop) {
-        case .written(let whole): return .written(whole)
+        case .written(let whole): return .written(CompactionJob.factsContinuation(first: out, whole: whole, request: request))
         case .stopped: return .stopped
         default: return first
         }
@@ -96,7 +96,7 @@ final class RemoteNoteWriter: NoteWriter {
         guard request.facts, case .written(let out) = first, Self.prefillsNote(cfg), let begun = CompactionJob.factsPrefill(for: out) else { return first }
         // The note came without its `FACTS:` lines: the answer is continued from the note and the label.
         switch await generate(request, config: cfg, begun: begun, stop: stop) {
-        case .written(let whole): return .written(whole)
+        case .written(let whole): return .written(CompactionJob.factsContinuation(first: out, whole: whole, request: request))
         case .stopped: return .stopped
         default: return first
         }

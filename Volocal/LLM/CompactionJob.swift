@@ -218,6 +218,24 @@ enum CompactionJob {
         return noteLabel + " " + p.note + "\n" + factsLabel + "\n- "
     }
 
+    /// What a continuation made of `first` is worth: the whole text when it adds fact lines that are usable (every number is in the source, no line repeats
+    /// the form lines of the request's own prompt), else `first`, a note without fact lines.
+    static func factsContinuation(first: NoteOutput, whole: NoteOutput, request: NoteRequest) -> NoteOutput {
+        guard case .success(let p) = parse(whole.text, finished: whole.finished), !p.facts.isEmpty else { return first }
+        let inSource = Set(numbers(in: request.user))
+        guard numbers(in: whole.text).allSatisfy(inSource.contains) else { return first }
+        func words(_ s: String) -> [String] { s.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty } }
+        let form = words(request.system), window = 4
+        let echoes = p.facts.contains { f in
+            let w = words(f)
+            return w.count >= window && (0...(w.count - window)).contains { i in
+                let target = w[i..<(i + window)]
+                return (0...max(0, form.count - window)).contains { j in form.count >= window && Array(form[j..<(j + window)]) == Array(target) }
+            }
+        }
+        return echoes ? first : whole
+    }
+
     private static func endsSentence(_ s: String) -> Bool {
         guard let c = s.last else { return false }
         return ".!?".contains(c) || (c == "\"" && s.dropLast().last.map { ".!?".contains($0) } == true)
