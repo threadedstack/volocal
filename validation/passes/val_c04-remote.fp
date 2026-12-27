@@ -1,4 +1,4 @@
-94267e78496db9568453977ffa13ef5b19347a4403ae3b54b2abf9f52362d471
+4cbce894eb8fee64d9de945a80753c5efa9e61be7ac32d5ecbcc6beb75d1cf87
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -308,7 +308,7 @@ de65a60bf147d8de  Volocal/LLM/LLMManager.swift :: LLMManager.streamResponse#0
 4b87aaadec974bd6  Volocal/LLM/LLMManager.swift :: LLMManager[hdr]#0
 55aac2c2aa641984  Volocal/LLM/LocalLlamaProvider+Memory.swift :: <rest>
 b864e1f761ee38fd  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider.memoryCost#0
-db6fa736c8c86d36  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider.settleMemory#0
+eaa322ea82bff111  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider.settleMemory#0
 ddbc5df6a1cf8071  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider.stepFormStart#0
 94f2e1e1b63f6de6  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider[hdr]#0
 55aac2c2aa641984  Volocal/LLM/NoteWriters.swift :: <rest>
@@ -663,7 +663,7 @@ af9cc47ddb1950c2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleSe
 2ce0507c7cd2316b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleUtterance#0
 2e7a8915a52e10a4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.historyRevision#0
 713b4e941eb5a311  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idle#0
-d5133e904a10f1bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idleSignals#0
+930fd10a2ffbb4f5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idleSignals#0
 4445a67c9472d167  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
 dd5fd5f4229309bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interrupt#0
 fd65d3e00f44bfc6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interruptEvents#0

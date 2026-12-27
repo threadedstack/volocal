@@ -1,4 +1,4 @@
-123ec3a25ef04023c4d7921c17f7b3cf51b0fda6f5c3d10a6b6b1fc6d74fefca
+4cd766ac4563ca657c45e3ccbbdb6cf8be08554455f87b3cde9319c940a74131
 v2
 94bccfe5f9e717b8  Volocal/Audio/SharedAudioEngine.swift :: <rest>
 0764b7948cdf7a89  Volocal/Audio/SharedAudioEngine.swift :: AudioBridge.Guarded.accumulator#0
@@ -309,7 +309,7 @@ af9cc47ddb1950c2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleSe
 2ce0507c7cd2316b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleUtterance#0
 2e7a8915a52e10a4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.historyRevision#0
 713b4e941eb5a311  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idle#0
-d5133e904a10f1bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idleSignals#0
+930fd10a2ffbb4f5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idleSignals#0
 4445a67c9472d167  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
 dd5fd5f4229309bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interrupt#0
 fd65d3e00f44bfc6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interruptEvents#0

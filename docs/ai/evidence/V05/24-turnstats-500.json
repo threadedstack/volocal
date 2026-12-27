@@ -1,50 +1,50 @@
 {
   "cmd" : "frame_stats",
-  "endMs" : 625177590.52450001,
-  "id" : "c179831799628821",
-  "launch" : "20261226-134302-0645",
+  "endMs" : 644747954.15370798,
+  "id" : "c179834122319073",
+  "launch" : "20261226-200932-fe4d",
   "ok" : true,
   "result" : {
     "active" : true,
     "captured" : 2,
     "capturedPerSec" : 2,
-    "checkpointMB" : 56,
+    "checkpointMB" : 64.099999999999994,
     "contextTokens" : 36864,
-    "dropped" : 1,
-    "droppedPerSec" : 1,
+    "dropped" : 0,
+    "droppedPerSec" : 0,
     "embedCache" : {
-      "count" : 43,
-      "mb" : 16.125
+      "count" : 52,
+      "mb" : 19.5
     },
-    "encoded" : 0,
-    "encodedPerSec" : 0,
-    "encodeMsMean" : 0,
-    "encodeMsP50" : 0,
-    "encodeMsP95" : 0,
+    "encoded" : 1,
+    "encodedPerSec" : 1,
+    "encodeMsMean" : 274.02198314666748,
+    "encodeMsP50" : 274.02198314666748,
+    "encodeMsP95" : 274.02198314666748,
     "failed" : 0,
-    "footprintMB" : 1793.8,
+    "footprintMB" : 1869.0999999999999,
     "intervalMs" : 500,
-    "lastTurnFrames" : 2,
-    "lastTurnPinMode" : "fresh",
-    "lastTurnPrefillTokens" : 820,
-    "lastTurnPrefixMode" : "full",
-    "lastTurnReused" : 0,
-    "lastTurnTokens" : 100,
-    "lastTurnTtftMs" : 7646.1930274963379,
+    "lastTurnFrames" : 6,
+    "lastTurnPinMode" : "newestSwapped",
+    "lastTurnPrefillTokens" : 1345,
+    "lastTurnPrefixMode" : "checkpoint",
+    "lastTurnReused" : 1241,
+    "lastTurnTokens" : 300,
+    "lastTurnTtftMs" : 1530.1339626312256,
     "llmMode" : "localOnly",
     "perSecond" : [
       {
         "captured" : 2,
-        "dropped" : 1,
-        "encoded" : 0
+        "dropped" : 0,
+        "encoded" : 1
       }
     ],
-    "preDecodeCount" : 42,
+    "preDecodeCount" : 50,
     "seconds" : 1,
-    "sensorFps" : 4.9882184514083123,
+    "sensorFps" : 4.9911612775170706,
     "source" : "sensor",
     "tokensPerFrame" : 50,
-    "windowFrames" : 2
+    "windowFrames" : 3
   },
-  "startMs" : 625176580.87170804
+  "startMs" : 644746948.62137496
 }

@@ -1,4 +1,4 @@
-683fb6f58ae2b8a43ece357ae5f7c676b2394de31f8f44a4e4d1ad6475f1a8e9
+25fa01ece8887f5013e94225fd3888a0a8e75c2d23319d89df99b62c02d1f678
 v2
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsLLM.swift :: <rest>
 5e4ea1b615ee5140  Volocal/Debug/HarnessCommandsLLM.swift :: HarnessCommandsLLM.conversation#0
@@ -94,7 +94,7 @@ af9cc47ddb1950c2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleSe
 2ce0507c7cd2316b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleUtterance#0
 2e7a8915a52e10a4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.historyRevision#0
 713b4e941eb5a311  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idle#0
-d5133e904a10f1bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idleSignals#0
+930fd10a2ffbb4f5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idleSignals#0
 4445a67c9472d167  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
 dd5fd5f4229309bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interrupt#0
 fd65d3e00f44bfc6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interruptEvents#0

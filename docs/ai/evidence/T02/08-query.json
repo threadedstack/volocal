@@ -1,33 +1,60 @@
 {
   "cmd" : "memory_search",
-  "endMs" : 621858109.52170801,
-  "id" : "c17983146786651",
-  "launch" : "20261226-124410-79f2",
+  "endMs" : 641721714.50083303,
+  "id" : "c179833819819533",
+  "launch" : "20261226-191726-0f63",
   "ok" : true,
   "result" : {
-    "embedMs" : 0.0039160000000000002,
+    "embedMs" : 33.120541000000003,
     "excluded" : [
 
     ],
     "fts" : "\"leave\" OR \"green\" OR \"umbrella\" OR \"yesterday\"*",
     "hits" : [
       {
-        "id" : "06F74C3A-09D2-4EDF-A354-9D55CC900817",
+        "id" : "67AB03A6-9073-4113-932C-32E14BCCBB47",
         "score" : 0.016393442622950821,
         "seq" : 56432,
         "speaker" : "user",
         "text" : "Where did I leave my green umbrella yesterday?",
         "textRank" : 1,
-        "ts" : 1798314677.2618661
+        "ts" : 1798338197.826333
+      },
+      {
+        "cosine" : 0.55280005931854248,
+        "id" : "7D42B2C8-BA92-481C-B15F-6C6BE471DB32",
+        "score" : 0.016393442622950821,
+        "seq" : 16,
+        "speaker" : "assistant",
+        "text" : "I suggested Tokyo",
+        "ts" : 1798337904.157459,
+        "vectorRank" : 1
+      },
+      {
+        "cosine" : 0.54845279455184937,
+        "id" : "63EE068A-74D1-4685-93CF-AC166D156CEA",
+        "neighbour" : {
+          "id" : "B51F7A40-708C-43FB-9A16-CC373B61948C",
+          "seq" : 1,
+          "speaker" : "user",
+          "text" : "Name a colour.",
+          "ts" : 1798337864.264123
+        },
+        "score" : 0.016393442622950821,
+        "seq" : 2,
+        "speaker" : "assistant",
+        "text" : "I don't see any colors in my surroundings yet, but that's okay; I'd love to know which one you have in mind!",
+        "ts" : 1798337871.897876,
+        "vectorRank" : 1
       }
     ],
-    "scanMs" : 0,
+    "scanMs" : 54.563833000000002,
     "textCandidates" : 1,
-    "textMs" : 3.5361669999999998,
-    "totalMs" : 5.6427500676363707,
-    "usedVectors" : false,
-    "vectorCandidates" : 0,
-    "vectorsScanned" : 0
+    "textMs" : 6.6911670000000001,
+    "totalMs" : 119.41862502135336,
+    "usedVectors" : true,
+    "vectorCandidates" : 50018,
+    "vectorsScanned" : 50018
   },
-  "startMs" : 621858103.303666
+  "startMs" : 641721594.54237497
 }

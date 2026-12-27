@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 620328380.28120804,
-  "id" : "c17983131489630",
-  "launch" : "20261226-122257-8f3c",
+  "endMs" : 640228217.21087503,
+  "id" : "c179833670429396",
+  "launch" : "20261226-185557-8b6d",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -48,8 +48,8 @@
       "outputPeak" : 0,
       "playerTapInstalled" : true,
       "selfInterrupts" : 0,
-      "sinceRestartMs" : 170709.55896377563,
-      "sinceTTSStartMs" : 62886.788010597229,
+      "sinceRestartMs" : 146852.87702083588,
+      "sinceTTSStartMs" : 50589.461922645569,
       "tailKept" : 0
     },
     "camera" : {
@@ -118,8 +118,8 @@
         "zzz" : 0
       },
       "drift" : {
-        "x" : 0.036832865327596664,
-        "y" : 0.033080115914344788
+        "x" : -0.036443959921598434,
+        "y" : 0.036351151764392853
       },
       "extras" : {
         "angerMark" : 0,
@@ -134,7 +134,7 @@
       "extrasOff" : false,
       "frozen" : false,
       "idleMotion" : true,
-      "intensity" : 1,
+      "intensity" : 2,
       "layeredTarget" : {
         "angerMark" : 0,
         "blinkRate" : 1,
@@ -199,8 +199,8 @@
         "eyeH" : 1.0800000429153442,
         "eyeSpacing" : 1,
         "eyeW" : 1,
-        "gazeX" : 0.023302547633647919,
-        "gazeY" : 0.046283416450023651,
+        "gazeX" : 0.0013875663280487061,
+        "gazeY" : 0.045270830392837524,
         "glow" : 0.60000002384185791,
         "hearts" : 0,
         "lidTilt" : 0,
@@ -211,7 +211,7 @@
         "pupil" : 1.059999942779541,
         "question" : 0,
         "sparkles" : 0,
-        "squash" : 0.003339685034006834,
+        "squash" : 0.005209644790738821,
         "sweat" : 0,
         "tears" : 0,
         "tintB" : 1,
@@ -227,10 +227,10 @@
 
       ],
       "saccade" : {
-        "x" : -0.045101061463356018,
-        "y" : 0.044010993093252182
+        "x" : 0.12610508501529694,
+        "y" : 0.029732268303632736
       },
-      "secondsToSleep" : 59.754047393798828,
+      "secondsToSleep" : 70.688791990280151,
       "settleMs" : 250,
       "sleepAfter" : 120,
       "target" : {
@@ -346,7 +346,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 1446,
+        "launches" : 1503,
         "pending" : {
 
         },
@@ -359,10 +359,11 @@
       "blocker" : null,
       "break" : true,
       "breakSamples" : 1,
-      "breakSeconds" : 5.6123615417163819,
+      "breakSeconds" : 3.9689681666204706,
       "jobs" : [
         "prewarm",
         "build-read",
+        "embedder-load",
         "notes",
         "topics",
         "embedding",
@@ -374,7 +375,8 @@
       "pending" : false,
       "running" : null,
       "runs" : {
-        "embedding" : 4,
+        "embedder-load" : 3,
+        "embedding" : 3,
         "notes" : 4,
         "prewarm" : 11
       },
@@ -390,7 +392,7 @@
     },
     "launch" : {
       "config" : "Perf",
-      "id" : "20261226-122257-8f3c",
+      "id" : "20261226-185557-8b6d",
       "inflight" : [
         "state"
       ],
@@ -398,8 +400,8 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261226-122257-8f3c.log",
-        "linesWritten" : 421,
+        "file" : "20261226-185557-8b6d.log",
+        "linesWritten" : 410,
         "pending" : 0
       },
       "offline" : false,
@@ -410,8 +412,8 @@
         "jobsHeld" : 0,
         "jobsRunning" : 0,
         "mainBlocked" : false,
-        "mainTickAgeMs" : 142.29141700267792,
-        "monoMs" : 620328379.89258301,
+        "mainTickAgeMs" : 132.6018750667572,
+        "monoMs" : 640228216.83029103,
         "queued" : [
 
         ],
@@ -430,7 +432,7 @@
         "cacheTypeK" : "f16",
         "cacheTypeV" : "f16",
         "flashAttn" : "auto",
-        "measuredResidentMB" : 471.30000000000001,
+        "measuredResidentMB" : 470.80000000000001,
         "nBatch" : 512,
         "nCtx" : 36864,
         "nGpuLayers" : 99,
@@ -460,11 +462,11 @@
       "isGenerating" : false,
       "isInactive" : false,
       "isModelLoaded" : true,
-      "lastLoadFootprintMB" : 929.70000000000005,
-      "lastLoadMs" : 2013.4199857711792,
-      "lastPromptChars" : 16424,
-      "lastPromptHash" : "69aa4dc5f520ea98",
-      "lastPromptTail" : "tart|>user\nSay hello.<|im_end|>\n<|im_start|>assistant\n[mood:neutral:2]Hello there. It’s nice to see you.<|im_end|>\n<|im_start|>user\nSay hello again.<|im_end|>\n<|im_start|>assistant\n<think>\n\n<\/think>\n\n",
+      "lastLoadFootprintMB" : 928.60000000000002,
+      "lastLoadMs" : 2004.3820142745972,
+      "lastPromptChars" : 10132,
+      "lastPromptHash" : "8e74f9c706e6676c",
+      "lastPromptTail" : "|im_start|>user\nSay hello.<|im_end|>\n<|im_start|>assistant\n[mood:neutral:2]Hello. It’s nice to meet you.<|im_end|>\n<|im_start|>user\nSay hello again.<|im_end|>\n<|im_start|>assistant\n<think>\n\n<\/think>\n\n",
       "lastReason" : "eog",
       "lastResignIdle" : true,
       "lastResignWaitMs" : 0,
@@ -472,7 +474,7 @@
       "lastStopMatched" : "",
       "lastTemplateRenderFailure" : "",
       "lastThinkStripped" : 0,
-      "lastTokenCount" : 17,
+      "lastTokenCount" : 10,
       "lastTurnID" : 4,
       "liveContexts" : 1,
       "loadedModel" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
@@ -480,22 +482,22 @@
       "maxTokens" : 160,
       "measuredResident" : {
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 23.699999999999999,
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 52,
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 4.4000000000000004,
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=4096|ub=128|k=q8_0|v=q8_0|fa=true" : 55.399999999999999,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 0,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 0.59999999999999998,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=4096|ub=128|k=q8_0|v=q8_0|fa=true" : 58.100000000000001,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=24576|ub=128|k=f16|v=f16|fa=false" : 0,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=25088|ub=128|k=f16|v=f16|fa=false" : 639.10000000000002,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=25344|ub=128|k=f16|v=f16|fa=false" : 0,
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 835.39999999999998,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 838.5,
         "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 0,
-        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 24.199999999999999,
-        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 0,
-        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 25.699999999999999,
-        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=128000|ub=256|k=f16|v=f16|fa=false" : 779.29999999999995,
-        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 33.600000000000001,
-        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 64,
-        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 0,
-        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 67.5,
+        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 0.20000000000000001,
+        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 13,
+        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 0.20000000000000001,
+        "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=128000|ub=256|k=f16|v=f16|fa=false" : 1502.5,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 32,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 64.200000000000003,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 0.10000000000000001,
+        "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=4096|ub=256|k=q8_0|v=q8_0|fa=true" : 66.900000000000006,
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=50432|ub=256|k=f16|v=f16|fa=false" : 1576.5,
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=54528|ub=256|k=f16|v=f16|fa=false" : 1705.5999999999999,
         "models\/dev\/Llama-3.2-1B-Instruct-Q4_K_M.gguf|ctx=55808|ub=256|k=f16|v=f16|fa=false" : 1748.5,
@@ -506,9 +508,9 @@
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=768|ub=128|k=f16|v=f16|fa=false" : 9,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=64|k=f16|v=f16|fa=false" : 32.899999999999999,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 50.600000000000001,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 51,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1024|ub=128|k=q8_0|v=f16|fa=false" : 9.1999999999999993,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1280|ub=128|k=f16|v=f16|fa=false" : 54.100000000000001,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1280|ub=128|k=f16|v=f16|fa=false" : 78.599999999999994,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1536|ub=128|k=f16|v=f16|fa=false" : 18,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=1792|ub=128|k=f16|v=f16|fa=false" : 21.100000000000001,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 24,
@@ -520,10 +522,10 @@
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=false" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=3072|ub=128|k=f16|v=f16|fa=false" : 36,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=4096|ub=128|k=f16|v=f16|fa=false" : 86.700000000000003,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=4096|ub=128|k=q8_0|v=q8_0|fa=true" : 25.5,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=4096|ub=128|k=f16|v=f16|fa=false" : 87.400000000000006,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=4096|ub=128|k=q8_0|v=q8_0|fa=true" : 45.100000000000001,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=5632|ub=128|k=q8_0|v=q8_0|fa=true" : 54.399999999999999,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=8192|ub=128|k=f16|v=f16|fa=false" : 134.80000000000001,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=8192|ub=128|k=f16|v=f16|fa=false" : 2.1000000000000001,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=10752|ub=128|k=f16|v=f16|fa=false" : 126.09999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=12544|ub=128|k=f16|v=f16|fa=false" : 167.40000000000001,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=13056|ub=128|k=f16|v=f16|fa=false" : 174.19999999999999,
@@ -547,7 +549,7 @@
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=30208|ub=128|k=f16|v=f16|fa=false" : 354.19999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=31488|ub=128|k=f16|v=f16|fa=false" : 369.19999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 419.80000000000001,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=36864|ub=128|k=f16|v=f16|fa=false" : 471.30000000000001,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=36864|ub=128|k=f16|v=f16|fa=false" : 470.80000000000001,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=47872|ub=128|k=f16|v=f16|fa=false" : 608.79999999999995,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=50944|ub=128|k=f16|v=f16|fa=false" : 618.10000000000002,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=75520|ub=128|k=f16|v=f16|fa=false" : 887.79999999999995,
@@ -575,11 +577,11 @@
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=105216|ub=128|k=f16|v=f16|fa=false" : 1253.5,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=105472|ub=128|k=f16|v=q8_0|fa=false" : 946.79999999999995,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=106752|ub=128|k=f16|v=f16|fa=false" : 1275.0999999999999,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=f16|v=f16|fa=false" : 9.5999999999999996,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=f16|v=q8_0|fa=false" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=f16|v=f16|fa=false" : 1323,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=f16|v=q8_0|fa=false" : 4.2000000000000002,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=f16|v=q8_0|fa=true" : 0,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=q8_0|v=f16|fa=false" : 2,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=q8_0|v=f16|fa=true" : 1.1000000000000001,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=q8_0|v=f16|fa=false" : 0,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=112896|ub=128|k=q8_0|v=f16|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=127232|ub=128|k=f16|v=f16|fa=false" : 1504.5999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=127232|ub=128|k=f16|v=q8_0|fa=false" : 4.2000000000000002,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=127232|ub=128|k=f16|v=q8_0|fa=true" : 0,
@@ -594,8 +596,8 @@
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=146176|ub=128|k=q8_0|v=q8_0|fa=false" : 911,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=148992|ub=128|k=f16|v=f16|fa=false" : 1770.0999999999999,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=148992|ub=128|k=q8_0|v=q8_0|fa=false" : 928.60000000000002,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=162816|ub=128|k=f16|v=f16|fa=false" : 1928.5999999999999,
-        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=162816|ub=128|k=q8_0|v=q8_0|fa=false" : 0.10000000000000001,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=162816|ub=128|k=f16|v=f16|fa=false" : 1906.9000000000001,
+        "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=162816|ub=128|k=q8_0|v=q8_0|fa=false" : 1016.6,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=162816|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=183552|ub=128|k=f16|v=f16|fa=false" : 2146.8000000000002,
         "models\/hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=183552|ub=128|k=q8_0|v=q8_0|fa=false" : 1176.4000000000001,
@@ -607,7 +609,7 @@
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 10,
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=4096|k=f16|v=f16|fa=false" : 23.100000000000001,
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 9.0999999999999996,
-        "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 834.10000000000002,
+        "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 832.79999999999995,
         "models\/local\/stories260K.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 0.10000000000000001,
         "models\/local\/stories260K.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 1.3,
         "models\/Qwen_Qwen3.5-2B-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 4.2000000000000002,
@@ -626,8 +628,8 @@
         "historyKept" : 3,
         "lastMode" : "full",
         "lastReused" : 0,
-        "lastTotal" : 4736,
-        "lastTTFTms" : 28790.454983711243,
+        "lastTotal" : 2724,
+        "lastTTFTms" : 22409.253001213074,
         "recurrent" : true,
         "reuseEnabled" : true,
         "supportsPrefixReuse" : false,
@@ -635,10 +637,10 @@
           {
             "historyKept" : 3,
             "mode" : "full",
-            "prefillMs" : 28316.448499999999,
+            "prefillMs" : 21909.626124999999,
             "reused" : 0,
-            "total" : 4736,
-            "ttftMs" : 28790.454983711243,
+            "total" : 2724,
+            "ttftMs" : 22409.253001213074,
             "turn" : 4
           }
         ]
@@ -684,10 +686,10 @@
       "templateSource" : "jinja",
       "templateVerified" : true,
       "thinking" : "off",
-      "tokensPerSecond" : 0.56879363205667188
+      "tokensPerSecond" : 0.43510994360807059
     },
     "localModels" : {
-      "freeBytes" : 47841081968,
+      "freeBytes" : 52159550657,
       "importing" : false,
       "models" : [
         {
@@ -876,7 +878,7 @@
       "totalBytes" : 9400502304
     },
     "memory" : {
-      "availableMB" : 2989.6999999999998,
+      "availableMB" : 3045.5,
       "bootCeilingMB" : 4096,
       "bootOrder" : [
         "stt",
@@ -889,28 +891,28 @@
       "bootPeakPctOfCeiling" : 19.699999999999999,
       "ceilingMB" : 4096,
       "components" : {
-        "embedder" : 1.3999999999999999,
-        "llm" : 573.39999999999998,
-        "stt" : 127.59999999999999,
-        "tts" : 71.900000000000006
+        "embedder" : 2.2999999999999998,
+        "llm" : 564.29999999999995,
+        "stt" : 102.40000000000001,
+        "tts" : 79.099999999999994
       },
       "coreMLFirst" : true,
       "entitled" : true,
-      "footprintMB" : 1106.3,
-      "llmCheckpointMB" : 149.40000000000001,
+      "footprintMB" : 1050.5,
+      "llmCheckpointMB" : 102.09999999999999,
       "llmModelSizeMB" : 1255.7,
       "noLLMCeilingMB" : 4096,
       "physicalMemoryMB" : 5639.8999999999996
     },
     "metrics" : {
       "components" : {
-        "LLM (llama.cpp)" : 573.39190673828125,
-        "STT (Parakeet EOU)" : 115.23467254638672,
-        "TTS (PocketTTS)" : 1.7812728881835938
+        "LLM (llama.cpp)" : 564.29815673828125,
+        "STT (Parakeet EOU)" : 102.42219543457031,
+        "TTS (PocketTTS)" : 1.53125
       },
-      "cpuPercent" : 22.400000000000002,
-      "gpuMemoryMB" : 1822.234375,
-      "memoryMB" : 1106.2697372436523,
+      "cpuPercent" : 23.5,
+      "gpuMemoryMB" : 1822.296875,
+      "memoryMB" : 1050.4728393554688,
       "thermal" : "Serious"
     },
     "model" : {
@@ -932,7 +934,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 1446,
+        "launches" : 1503,
         "pending" : {
 
         },
@@ -995,7 +997,7 @@
     },
     "persona" : {
       "active" : "Default copy",
-      "activeID" : "5FA485B8-CB91-4E65-B5B7-1AB3D3FEB7E4",
+      "activeID" : "CE91F8D3-EC9B-4AEF-A7C8-A09983E91D6C",
       "baseModelID" : null,
       "count" : 2,
       "file" : "personas.json",
@@ -1026,7 +1028,7 @@
         },
         {
           "defaultModelID" : null,
-          "id" : "5FA485B8-CB91-4E65-B5B7-1AB3D3FEB7E4",
+          "id" : "CE91F8D3-EC9B-4AEF-A7C8-A09983E91D6C",
           "isBuiltIn" : false,
           "modified" : false,
           "name" : "Default copy",
@@ -1040,13 +1042,13 @@
       "tokenLimit" : 9216
     },
     "personaUI" : {
-      "editing" : "5FA485B8-CB91-4E65-B5B7-1AB3D3FEB7E4",
+      "editing" : "CE91F8D3-EC9B-4AEF-A7C8-A09983E91D6C",
       "lastSaved" : "Default copy",
       "presented" : true,
       "saveError" : "persona.saveBlocked: prompt is 28248 tokens, limit is 9216 (25% of n_ctx 36864)"
     },
     "pipeline" : {
-      "currentMood" : "neutral:1",
+      "currentMood" : "neutral:2",
       "currentResponse" : "",
       "currentTranscript" : "Say hello again.",
       "error" : "",
@@ -1057,7 +1059,7 @@
         },
         {
           "role" : "assistant",
-          "text" : "Hello there. It’s nice to see you."
+          "text" : "Hello. It’s nice to meet you."
         },
         {
           "role" : "user",
@@ -1065,70 +1067,66 @@
         },
         {
           "role" : "assistant",
-          "text" : "Hello there. It’s nice to see you."
+          "text" : "Hello again."
         }
       ],
       "isReady" : true,
-      "lastAssistant" : "Hello there. It’s nice to see you.",
-      "lastAssistantRaw" : "[mood:neutral:1]Hello there. It’s nice to see you.",
-      "lastRawStream" : "[mood:neutral:1]Hello there. It’s nice to see you.",
-      "lastTTSInput" : "It's nice to see you.",
+      "lastAssistant" : "Hello again.",
+      "lastAssistantRaw" : "[mood:neutral:2]Hello again.",
+      "lastRawStream" : "[mood:neutral:2]Hello again.",
+      "lastTTSInput" : "Hello again.",
       "loadingStatus" : "",
       "moodEvents" : 2,
       "moodFires" : [
         {
-          "atMs" : 620265845.88533294,
-          "mood" : "neutral:1",
+          "atMs" : 640177855.51754105,
+          "mood" : "neutral:2",
           "reason" : "playback",
           "seg" : 0
         }
       ],
       "moodLog" : [
-        "neutral@1 seg=0"
+        "neutral@2 seg=0"
       ],
       "partialTranscript" : "",
       "phaseTrace" : [
         {
           "label" : "listening",
-          "ms" : 620219451.621333
+          "ms" : 640142764.77745795
         },
         {
           "label" : "processing",
-          "ms" : 620219453.15495801
+          "ms" : 640142766.15958297
         },
         {
           "label" : "speaking",
-          "ms" : 620226431.30516601
+          "ms" : 640146839.34408295
         },
         {
           "label" : "listening",
-          "ms" : 620229830.48874998
+          "ms" : 640149980.59104097
         },
         {
           "label" : "processing",
-          "ms" : 620235692.12520802
+          "ms" : 640154125.68370795
         },
         {
           "label" : "speaking",
-          "ms" : 620265325.86091602
+          "ms" : 640177472.90608299
         },
         {
           "label" : "listening",
-          "ms" : 620268037.12016594
+          "ms" : 640178812.98049998
         }
       ],
       "replacementCharCount" : 0,
       "segmentsBegan" : [
         {
-          "atMs" : 620265471.60545802,
+          "atMs" : 640177623.28991604,
           "seg" : 0
-        },
-        {
-          "atMs" : 620266349.28974998,
-          "seg" : 1
         }
       ],
-      "segmentsBegun" : 2,
+      "segmentsBegun" : 1,
       "state" : "listening"
     },
     "rules" : {
@@ -1166,9 +1164,9 @@
     },
     "search" : {
       "job" : {
-        "cursor" : 215,
-        "embedded" : 6,
-        "embeddedEntries" : 14,
+        "cursor" : 1686,
+        "embedded" : 5,
+        "embeddedEntries" : 10,
         "failed" : 0,
         "stoppedMidText" : 0
       },
@@ -1182,14 +1180,14 @@
         "measured" : true,
         "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
         "reserveMB" : 0,
-        "residentMB" : 1.3999999999999999,
+        "residentMB" : 2.2999999999999998,
         "sizeBytes" : 36806944,
         "state" : "ready"
       }
     },
     "settings" : {
       "activeModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-      "activePersonaID" : "5FA485B8-CB91-4E65-B5B7-1AB3D3FEB7E4",
+      "activePersonaID" : "CE91F8D3-EC9B-4AEF-A7C8-A09983E91D6C",
       "apiKeyError" : null,
       "apiKeySet" : false,
       "audio" : {
@@ -1313,7 +1311,7 @@
     },
     "timeline" : {
       "autoRecall" : true,
-      "nextSeq" : 216,
+      "nextSeq" : 1687,
       "open" : true,
       "recall" : {
         "block" : "",
@@ -1321,6 +1319,7 @@
         "cut" : 3.1549872653504707,
         "embedder" : "bge-small-en-v1.5-q8_0",
         "freeCells" : 0,
+        "gap" : 1.253872835717966,
         "gapRows" : [
 
         ],
@@ -1329,14 +1328,13 @@
         "rows" : [
 
         ],
-        "rowsSearched" : 0,
+        "rowsSearched" : 88,
         "rulesBlock" : "",
         "rulesTokens" : 0,
         "rulesUsed" : 0,
-        "searchMs" : 1.9569166470319033,
-        "seq" : 214,
-        "skipped" : "embedder not loaded",
-        "spread" : 0,
+        "searchMs" : 32.02887496445328,
+        "seq" : 1685,
+        "spread" : 0.18314975760917052,
         "termRows" : [
 
         ],
@@ -1347,11 +1345,11 @@
         "topicMatched" : [
 
         ],
-        "totalMs" : 1.9600832602009177,
+        "totalMs" : 32.032124930992723,
         "used" : 0
       },
       "saving" : true,
-      "turns" : 115,
+      "turns" : 95,
       "writeErrors" : 0
     },
     "tools" : {
@@ -1376,7 +1374,7 @@
           ],
           "result" : null,
           "role" : "assistant",
-          "text" : "Hello there. It’s nice to see you."
+          "text" : "Hello. It’s nice to meet you."
         },
         {
           "calls" : [
@@ -1392,7 +1390,7 @@
           ],
           "result" : null,
           "role" : "assistant",
-          "text" : "Hello there. It’s nice to see you."
+          "text" : "Hello again."
         }
       ],
       "lastCallText" : null,
@@ -1434,7 +1432,7 @@
       "suppressedCount" : 0
     },
     "ui" : {
-      "backgroundCount" : 86,
+      "backgroundCount" : 94,
       "brain" : {
         "activeModel" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
         "autoCompact" : true,
@@ -1444,7 +1442,7 @@
 
         ],
         "fit" : {
-          "headroomMB" : 3716,
+          "headroomMB" : 3718.6999999999998,
           "needMB" : 1771.2,
           "verdict" : "fits"
         },
@@ -1554,7 +1552,7 @@
           "typicalP" : 1
         },
         "storage" : {
-          "free" : 47841081968,
+          "free" : 52159550657,
           "models" : 9400502304,
           "partial" : 0
         },
@@ -1570,7 +1568,7 @@
         34.240000000000009,
         393.75999999999999
       ],
-      "foregroundCount" : 86,
+      "foregroundCount" : 91,
       "idleTimerDisabled" : true,
       "metricsVisible" : false,
       "orientation" : "portrait",
@@ -1610,21 +1608,21 @@
       ],
       "transcriptVisible" : false
     },
-    "uptime" : 170.86908710002899,
+    "uptime" : 147.24681401252747,
     "vision" : {
       "droppedByWarning" : false,
       "encoderBufferBytesConstant" : 16777216,
-      "footprintMB" : 1106.3,
+      "footprintMB" : 1050.5,
       "lastPrefill" : {
-        "chunks" : 39,
+        "chunks" : 23,
         "imageTokens" : 0,
         "mode" : "full",
-        "ms" : 28316.448499999999,
+        "ms" : 21909.626124999999,
         "reused" : 0,
-        "tokens" : 4736
+        "tokens" : 2724
       },
       "loaded" : false,
-      "marker" : "<__media_79b18f99f13818fa__>",
+      "marker" : "<__media_766d7865a6d0036b__>",
       "nCtx" : 36864,
       "path" : null,
       "pendingImages" : 0
@@ -1650,5 +1648,5 @@
       "speed" : 1
     }
   },
-  "startMs" : 620328294.93641603
+  "startMs" : 640228134.699
 }

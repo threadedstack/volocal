@@ -1,75 +1,75 @@
 {
   "cmd" : "frame_stats",
-  "endMs" : 625224390.45820796,
-  "id" : "c179831803822133",
-  "launch" : "20261226-134302-0645",
+  "endMs" : 644781980.92670798,
+  "id" : "c179834125210742",
+  "launch" : "20261226-200932-fe4d",
   "ok" : true,
   "result" : {
     "active" : true,
-    "captured" : 60,
-    "capturedPerSec" : 10,
-    "checkpointMB" : 56.5,
+    "captured" : 61,
+    "capturedPerSec" : 10.166666666666666,
+    "checkpointMB" : 63.600000000000001,
     "contextTokens" : 36864,
-    "dropped" : 57,
-    "droppedPerSec" : 9.5,
+    "dropped" : 41,
+    "droppedPerSec" : 6.833333333333333,
     "embedCache" : {
-      "count" : 61,
-      "mb" : 22.875
+      "count" : 107,
+      "mb" : 40.125
     },
-    "encoded" : 4,
-    "encodedPerSec" : 0.66666666666666663,
-    "encodeMsMean" : 626.01402401924133,
-    "encodeMsP50" : 627.00605392456055,
-    "encodeMsP95" : 643.84806156158447,
+    "encoded" : 20,
+    "encodedPerSec" : 3.3333333333333335,
+    "encodeMsMean" : 292.17846393585205,
+    "encodeMsP50" : 292.1600341796875,
+    "encodeMsP95" : 298.71296882629395,
     "failed" : 0,
-    "footprintMB" : 1812.7,
+    "footprintMB" : 1886.0999999999999,
     "intervalMs" : 100,
-    "lastTurnFrames" : 6,
-    "lastTurnPinMode" : "fresh",
-    "lastTurnPrefillTokens" : 1070,
+    "lastTurnFrames" : 5,
+    "lastTurnPinMode" : "newestSwapped",
+    "lastTurnPrefillTokens" : 1215,
     "lastTurnPrefixMode" : "checkpoint",
-    "lastTurnReused" : 996,
-    "lastTurnTokens" : 300,
-    "lastTurnTtftMs" : 1013.3750438690186,
+    "lastTurnReused" : 1191,
+    "lastTurnTokens" : 250,
+    "lastTurnTtftMs" : 360.5949878692627,
     "llmMode" : "localOnly",
     "perSecond" : [
       {
         "captured" : 10,
-        "dropped" : 10,
-        "encoded" : 1
+        "dropped" : 7,
+        "encoded" : 3
       },
       {
         "captured" : 10,
-        "dropped" : 9,
-        "encoded" : 1
+        "dropped" : 7,
+        "encoded" : 4
+      },
+      {
+        "captured" : 11,
+        "dropped" : 7,
+        "encoded" : 3
       },
       {
         "captured" : 10,
-        "dropped" : 9,
-        "encoded" : 0
+        "dropped" : 6,
+        "encoded" : 4
       },
       {
         "captured" : 10,
-        "dropped" : 10,
-        "encoded" : 1
+        "dropped" : 7,
+        "encoded" : 3
       },
       {
         "captured" : 10,
-        "dropped" : 9,
-        "encoded" : 0
-      },
-      {
-        "captured" : 10,
-        "dropped" : 10,
-        "encoded" : 1
+        "dropped" : 7,
+        "encoded" : 3
       }
     ],
-    "preDecodeCount" : 57,
+    "preDecodeCount" : 62,
     "seconds" : 6,
-    "sensorFps" : 9.9718146659908591,
+    "sensorFps" : 9.9955765795647427,
     "source" : "sensor",
     "tokensPerFrame" : 50,
-    "windowFrames" : 6
+    "windowFrames" : 33
   },
-  "startMs" : 625218368.52295804
+  "startMs" : 644775954.07454097
 }

@@ -1,4 +1,4 @@
-55e3c9771ce3a6fb104af5512be4ad3ee7ab76c826ccbad5338a5f4534af5b1e
+c110e9ec10de6dc9f35440dd4c81949b5b2d0604cd63131493eb323f6fb1089f
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -885,7 +885,7 @@ af9cc47ddb1950c2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleSe
 2ce0507c7cd2316b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.handleUtterance#0
 2e7a8915a52e10a4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.historyRevision#0
 713b4e941eb5a311  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idle#0
-d5133e904a10f1bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idleSignals#0
+930fd10a2ffbb4f5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.idleSignals#0
 4445a67c9472d167  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.init#0
 dd5fd5f4229309bc  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interrupt#0
 fd65d3e00f44bfc6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.interruptEvents#0
@@ -1063,7 +1063,7 @@ b6105fd2dc6765a1  Volocal/Vision/VisionContext.swift :: VisionContext.load#0
 aca4cbcad87bb4fa  Volocal/Vision/VisionContext.swift :: VisionContext.loadMs#0
 bc188c26e4499dd0  Volocal/Vision/VisionContext.swift :: VisionContext.lock#0
 246a8035f8f55c9f  Volocal/Vision/VisionContext.swift :: VisionContext.marker#0
-025eca7db0bd5ce8  Volocal/Vision/VisionContext.swift :: VisionContext.measure#0
+a84304ee7919b694  Volocal/Vision/VisionContext.swift :: VisionContext.measure#0
 d1adb933cfbeb6d0  Volocal/Vision/VisionContext.swift :: VisionContext.mmprojPath#0
 134e43b131d9f46e  Volocal/Vision/VisionContext.swift :: VisionContext.mtmd#0
 eb9d63df05267674  Volocal/Vision/VisionContext.swift :: VisionContext.nEmbd#0
@@ -1076,14 +1076,15 @@ eb9d63df05267674  Volocal/Vision/VisionContext.swift :: VisionContext.nEmbd#0
 3de45bc123abdb66  Volocal/Vision/VisionContext.swift :: VisionContext.setNonCausal#0
 b4e573d9a6317a8a  Volocal/Vision/VisionContext.swift :: VisionContext.sizeOrder#0
 3af5d516a0b70145  Volocal/Vision/VisionContext.swift :: VisionContext.sizes#0
+80101b058ee141f6  Volocal/Vision/VisionContext.swift :: VisionContext.sizingProbe#0
 15b5dab0123e0629  Volocal/Vision/VisionContext.swift :: VisionContext.tokenize#0
-a174648d65597ae1  Volocal/Vision/VisionContext.swift :: VisionContext.tokenizeLocked#0
+a5342635d313647f  Volocal/Vision/VisionContext.swift :: VisionContext.tokenizeLocked#0
 7abcc4797cb37230  Volocal/Vision/VisionContext.swift :: VisionContext.tokenizeMs#0
 0276e9f1283d3591  Volocal/Vision/VisionContext.swift :: VisionContext.useGPU#0
 ffb5289b23dec2b5  Volocal/Vision/VisionContext.swift :: VisionContext[hdr]#0
 3690766e4377155f  Volocal/Vision/VisionContext.swift :: VisionContext[hdr]#1
-2b0bcd0253b73192  Volocal/Vision/VisionContext.swift :: VisionError.errorDescription#0
-cb60c84c806ead8a  Volocal/Vision/VisionContext.swift :: VisionError[hdr]#0
+fb6cbacc12286789  Volocal/Vision/VisionContext.swift :: VisionError.errorDescription#0
+216d5ee614bffaa4  Volocal/Vision/VisionContext.swift :: VisionError[hdr]#0
 b4eef1823aaf9634  Volocal/Vision/VisionContext.swift :: logger#0
 df94fe7938b96340  scripts/c01-calibration.py :: <file>
 cf91b5433cabea8f  scripts/c01-install-check.sh :: <file>

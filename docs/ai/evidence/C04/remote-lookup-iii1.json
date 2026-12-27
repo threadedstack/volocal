@@ -1,68 +1,64 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 619978874.80320799,
-  "id" : "c179831279125205",
-  "launch" : "20261226-121412-3c41",
+  "endMs" : 639762573.08445799,
+  "id" : "c179833623115700",
+  "launch" : "20261226-184653-117f",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 2728.0371250817552,
+    "firstTokenMs" : 3003.0821249820292,
     "history" : 2,
-    "prefix" : {
-      "mode" : "checkpoint",
-      "recurrent" : true,
-      "reused" : 675,
-      "total" : 749
-    },
     "recall" : {
-      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-26, the user said: What is my locker number at the Quillfeather gym?\n2026-12-26, you replied: I told you my locker number is 4417 earlier today.\n2026-12-26, the user said: My locker number at the Quillfeather gym is 4417, please remember it. I keep my blue gym bag, a spare umbrella and my bicycle lock in it, and I use it every morning before class.\n2026-12-26, you replied: I'll remember your locker number 4417 and the items you keep in your blue gym bag.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
-      "ceiling" : 2717,
+      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-26, the user said: What is my locker number at the Quillfeather gym?\n2026-12-26, you replied: I keep my locker number 4417 at the Quillfeather gym.\n2026-12-26, the user said: My locker number at the Quillfeather gym is 4417, please remember it. I keep my blue gym bag, a spare umbrella and my bicycle lock in it, and I use it every morning before class.\n2026-12-26, you replied: I'll remember that your locker number is 4417 at the Quillfeather gym. You keep your blue gym bag, a spare umbrella, and your bicycle lock in it every morning before class.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+      "ceiling" : 2760,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
-      "freeCells" : 2717,
-      "gap" : 2.1066954602165548,
+      "freeCells" : 2760,
+      "gap" : 2.806754308425877,
       "gapRows" : [
 
       ],
       "passed" : 2,
       "query" : "What is my locker number at the Quillfeather gym?",
-      "readSpeed" : 884.76937149370133,
+      "readSpeed" : 1015.9825204337559,
       "rows" : [
-        97,
-        98,
-        140,
-        141
+        1484,
+        1486,
+        1528,
+        1529
       ],
       "rowsSearched" : 44,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 132.41937500424683,
-      "seq" : 195,
-      "spread" : 0.27768426337269081,
+      "searchMs" : 145.97908337600529,
+      "seq" : 1583,
+      "spread" : 0.31110315857151732,
       "termRows" : [
-        97,
-        140
+        1484,
+        1486,
+        1528,
+        1529
       ],
-      "tokens" : 196,
+      "tokens" : 220,
       "top" : [
 
       ],
       "topicMatched" : [
 
       ],
-      "totalMs" : 136.70083333272487,
+      "totalMs" : 153.99050002451986,
       "used" : 4,
       "waitSeconds" : 60
     },
-    "reply" : "I told you my locker number is 4417 earlier today.",
+    "reply" : "I keep my locker number 4417 at the Quillfeather gym.",
     "toolCalls" : [
 
     ],
     "toolResults" : [
 
     ],
-    "totalMs" : 7079.5024583349004
+    "totalMs" : 7756.2322500161827
   },
-  "startMs" : 619971794.79287505
+  "startMs" : 639754816.58004105
 }

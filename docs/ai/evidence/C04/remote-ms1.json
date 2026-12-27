@@ -1,18 +1,18 @@
 {
   "cmd" : "memory_state",
-  "endMs" : 616261190.44808304,
-  "id" : "c179830908032277",
-  "launch" : "20261226-111401-ee29",
+  "endMs" : 639865879.35783303,
+  "id" : "c179833634232405",
+  "launch" : "20261226-184653-117f",
   "ok" : true,
   "result" : {
     "autoCompact" : true,
     "budget" : {
       "fits" : true,
-      "free" : 3006,
-      "h" : 69,
-      "H" : 3075,
-      "line" : "n 4096, sys 210, rules 0, tools 423, mem 191, rec 0, R 160, T 37: H 3075, h 69, free 3006",
-      "mem" : 191,
+      "free" : 3159,
+      "h" : 0,
+      "H" : 3159,
+      "line" : "n 4096, sys 210, rules 0, tools 423, mem 127, rec 0, R 160, T 17: H 3159, h 0, free 3159",
+      "mem" : 127,
       "n" : 4096,
       "R" : 160,
       "rec" : 0,
@@ -20,29 +20,17 @@
       "rulesTotal" : 0,
       "rulesUsed" : 0,
       "sys" : 210,
-      "T" : 37,
+      "T" : 17,
       "tools" : 423,
-      "u" : 9
+      "u" : 0
     },
-    "coveredThrough" : 109,
-    "facts" : 16,
+    "coveredThrough" : 1609,
+    "facts" : 4,
     "factTexts" : [
-      "I'm the assistant",
-      "I told the user that the number 52 is a number you can count to",
-      "I'm Dana",
       "I live in Lisbon",
+      "I'm Dana",
       "I have a locker number of 4417",
-      "I like green",
-      "I'm history user 0",
-      "the green lantern was seen near the north gate",
-      "the round garden was seen near a wooden shed",
-      "the green market was seen near the old mill",
-      "the round harbor was seen near the station",
-      "I'm history user 1",
-      "I saw the green lantern near the north gate",
-      "I saw the round garden near a wooden shed",
-      "I saw the green market near the old mill",
-      "I'm history user 2"
+      "I like green"
     ],
     "find" : {
       "memoryBlock" : 0,
@@ -50,39 +38,39 @@
       "rawTurns" : 0,
       "recallBlocks" : 0
     },
-    "firstMessageSeq" : 122,
+    "firstMessageSeq" : 1620,
     "historyStart" : 0,
     "local" : {
       "shown" : false
     },
-    "mem" : 191,
+    "mem" : 127,
     "nCtx" : 36864,
-    "newestExchange" : 28,
+    "newestExchange" : 29,
     "noteCapacity" : 4096,
     "noteJob" : {
-      "accepted" : 17,
+      "accepted" : 47,
       "c" : {
-        "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : 54,
-        "remote:local" : 139
+        "Qwen_Qwen3.5-2B-Q4_K_S.gguf" : 58,
+        "remote:local" : 303
       },
       "exits" : {
-        "noPlan" : 4,
-        "refused" : 2,
-        "writerStopped: idleStop" : 6
+        "noPlan" : 13,
+        "writerStopped: idleStop" : 8,
+        "writerStopped: jobStop" : 2
       },
-      "facts" : 25,
-      "failures" : 0,
+      "facts" : 47,
+      "failures" : 1,
       "jobs" : [
         {
           "accepted" : true,
           "cut" : false,
           "exchanges" : 1,
           "facts" : 2,
-          "first" : 1,
-          "last" : 2,
+          "first" : 1244,
+          "last" : 1245,
           "noteTokens" : 21,
-          "route" : "local",
-          "seconds" : 0.9092314166482538,
+          "route" : "remote",
+          "seconds" : 0.75348241673782468,
           "sourceTokens" : 52
         },
         {
@@ -90,11 +78,11 @@
           "cut" : false,
           "exchanges" : 1,
           "facts" : 1,
-          "first" : 3,
-          "last" : 4,
+          "first" : 1246,
+          "last" : 1247,
           "noteTokens" : 20,
-          "route" : "local",
-          "seconds" : 6.8652217499911785,
+          "route" : "remote",
+          "seconds" : 0.86138725001364946,
           "sourceTokens" : 54
         },
         {
@@ -102,285 +90,643 @@
           "cut" : false,
           "exchanges" : 1,
           "facts" : 1,
-          "first" : 5,
-          "last" : 6,
+          "first" : 1248,
+          "last" : 1249,
+          "noteTokens" : 20,
+          "route" : "remote",
+          "seconds" : 0.7830729583511129,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1250,
+          "last" : 1251,
+          "noteTokens" : 22,
+          "route" : "remote",
+          "seconds" : 0.8091804584255442,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1252,
+          "last" : 1253,
+          "noteTokens" : 22,
+          "route" : "remote",
+          "seconds" : 0.7968026667367667,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1254,
+          "last" : 1255,
+          "noteTokens" : 20,
+          "route" : "remote",
+          "seconds" : 0.77078158338554204,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : true,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1256,
+          "last" : 1257,
+          "noteTokens" : 21,
+          "route" : "remote",
+          "seconds" : 0.70643833337817341,
+          "sourceTokens" : 27
+        },
+        {
+          "accepted" : true,
+          "cut" : true,
+          "exchanges" : 1,
+          "facts" : 0,
+          "first" : 1258,
+          "last" : 1259,
+          "noteTokens" : 20,
+          "route" : "remote",
+          "seconds" : 0.59375595836900175,
+          "sourceTokens" : 27
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 0,
+          "first" : 1261,
+          "last" : 1262,
+          "noteTokens" : 21,
+          "route" : "remote",
+          "seconds" : 0.7717895417008549,
+          "sourceTokens" : 52
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 0,
+          "first" : 1263,
+          "last" : 1264,
+          "noteTokens" : 20,
+          "route" : "remote",
+          "seconds" : 0.8537200833670795,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 0,
+          "first" : 1265,
+          "last" : 1266,
+          "noteTokens" : 20,
+          "route" : "remote",
+          "seconds" : 0.78855716669932008,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 0,
+          "first" : 1267,
+          "last" : 1268,
+          "noteTokens" : 22,
+          "route" : "remote",
+          "seconds" : 0.75070658326148987,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 0,
+          "first" : 1269,
+          "last" : 1270,
+          "noteTokens" : 22,
+          "route" : "remote",
+          "seconds" : 0.81667349999770522,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 0,
+          "first" : 1271,
+          "last" : 1272,
+          "noteTokens" : 20,
+          "route" : "remote",
+          "seconds" : 0.79500245838426054,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1273,
+          "last" : 1274,
+          "noteTokens" : 20,
+          "route" : "remote",
+          "seconds" : 0.84780379163566977,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1275,
+          "last" : 1276,
+          "noteTokens" : 20,
+          "route" : "remote",
+          "seconds" : 0.91596758330706507,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1277,
+          "last" : 1278,
+          "noteTokens" : 20,
+          "route" : "remote",
+          "seconds" : 0.78014837496448308,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1279,
+          "last" : 1280,
+          "noteTokens" : 20,
+          "route" : "remote",
+          "seconds" : 0.86148845823481679,
+          "sourceTokens" : 54
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1281,
+          "last" : 1282,
+          "noteTokens" : 20,
+          "route" : "remote",
+          "seconds" : 0.78667408332694322,
+          "sourceTokens" : 56
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1283,
+          "last" : 1284,
+          "noteTokens" : 20,
+          "route" : "remote",
+          "seconds" : 0.87207583338022232,
+          "sourceTokens" : 56
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1285,
+          "last" : 1286,
+          "noteTokens" : 22,
+          "route" : "remote",
+          "seconds" : 0.80188525002449751,
+          "sourceTokens" : 56
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1287,
+          "last" : 1288,
+          "noteTokens" : 20,
+          "route" : "remote",
+          "seconds" : 0.7797267084242776,
+          "sourceTokens" : 56
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1289,
+          "last" : 1290,
+          "noteTokens" : 21,
+          "route" : "remote",
+          "seconds" : 0.79109558335039765,
+          "sourceTokens" : 58
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1291,
+          "last" : 1292,
+          "noteTokens" : 23,
+          "route" : "remote",
+          "seconds" : 0.79303983331192285,
+          "sourceTokens" : 58
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1293,
+          "last" : 1294,
+          "noteTokens" : 21,
+          "route" : "remote",
+          "seconds" : 0.85717395832762122,
+          "sourceTokens" : 58
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1295,
+          "last" : 1296,
+          "noteTokens" : 21,
+          "route" : "local",
+          "seconds" : 4.2533135834382847,
+          "sourceTokens" : 58
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1297,
+          "last" : 1298,
+          "noteTokens" : 21,
+          "route" : "local",
+          "seconds" : 4.2404491666238755,
+          "sourceTokens" : 58
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1299,
+          "last" : 1300,
+          "noteTokens" : 21,
+          "route" : "local",
+          "seconds" : 4.3261025416431949,
+          "sourceTokens" : 58
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 2,
+          "first" : 1484,
+          "last" : 1486,
+          "noteTokens" : 44,
+          "route" : "remote",
+          "seconds" : 1.5349629166303203,
+          "sourceTokens" : 103
+        },
+        {
+          "accepted" : false,
+          "cut" : true,
+          "exchanges" : 3,
+          "first" : 1488,
+          "last" : 1493,
+          "rejection" : "notShorter",
+          "route" : "remote",
+          "seconds" : 1.7118730415822938,
+          "sourceTokens" : 99
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 4,
+          "facts" : 5,
+          "first" : 1488,
+          "last" : 1495,
+          "noteTokens" : 31,
+          "route" : "remote",
+          "seconds" : 1.3636811666656286,
+          "sourceTokens" : 128
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 6,
+          "facts" : 3,
+          "first" : 1496,
+          "last" : 1507,
+          "noteTokens" : 38,
+          "route" : "remote",
+          "seconds" : 1.2187417083187029,
+          "sourceTokens" : 125
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 6,
+          "facts" : 3,
+          "first" : 1508,
+          "last" : 1519,
+          "noteTokens" : 36,
+          "route" : "remote",
+          "seconds" : 1.181550583220087,
+          "sourceTokens" : 131
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 4,
+          "facts" : 2,
+          "first" : 1520,
+          "last" : 1527,
           "noteTokens" : 17,
-          "route" : "local",
-          "seconds" : 5.9916693749837577,
-          "sourceTokens" : 34
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 0,
-          "first" : 8,
-          "last" : 9,
-          "noteTokens" : 21,
-          "route" : "local",
-          "seconds" : 7.3061623750254512,
-          "sourceTokens" : 52
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 0,
-          "first" : 10,
-          "last" : 11,
-          "noteTokens" : 20,
-          "route" : "local",
-          "seconds" : 7.052759625017643,
-          "sourceTokens" : 54
+          "route" : "remote",
+          "seconds" : 0.65506829170044512,
+          "sourceTokens" : 82
         },
         {
           "accepted" : true,
           "cut" : false,
           "exchanges" : 1,
           "facts" : 1,
-          "first" : 12,
-          "last" : 13,
-          "noteTokens" : 20,
-          "route" : "local",
-          "seconds" : 6.9678384166909382,
-          "sourceTokens" : 54
+          "first" : 1528,
+          "last" : 1529,
+          "noteTokens" : 15,
+          "route" : "remote",
+          "seconds" : 0.62936416664160788,
+          "sourceTokens" : 36
         },
         {
           "accepted" : true,
-          "cut" : false,
+          "cut" : true,
           "exchanges" : 1,
           "facts" : 1,
-          "first" : 14,
-          "last" : 15,
-          "noteTokens" : 22,
-          "route" : "local",
-          "seconds" : 7.1174351250519976,
-          "sourceTokens" : 54
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 16,
-          "last" : 17,
-          "noteTokens" : 22,
+          "first" : 1531,
+          "last" : 1532,
+          "noteTokens" : 13,
           "route" : "remote",
-          "seconds" : 1.6494709583930671,
-          "sourceTokens" : 54
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 18,
-          "last" : 19,
-          "noteTokens" : 20,
-          "route" : "remote",
-          "seconds" : 0.89118799997959286,
-          "sourceTokens" : 54
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 20,
-          "last" : 21,
-          "noteTokens" : 20,
-          "route" : "remote",
-          "seconds" : 0.78481824998743832,
-          "sourceTokens" : 54
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 2,
-          "first" : 22,
-          "last" : 23,
-          "noteTokens" : 20,
-          "route" : "remote",
-          "seconds" : 0.77064524998422712,
-          "sourceTokens" : 54
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 2,
-          "first" : 97,
-          "last" : 98,
-          "noteTokens" : 11,
-          "route" : "remote",
-          "seconds" : 0.49975991668179631,
-          "sourceTokens" : 31
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 99,
-          "last" : 100,
-          "noteTokens" : 33,
-          "route" : "remote",
-          "seconds" : 0.7990257500205189,
-          "sourceTokens" : 45
-        },
-        {
-          "accepted" : true,
-          "cut" : false,
-          "exchanges" : 1,
-          "facts" : 1,
-          "first" : 101,
-          "last" : 102,
-          "noteTokens" : 14,
-          "route" : "remote",
-          "seconds" : 0.44744620833080262,
+          "seconds" : 0.57822175009641796,
           "sourceTokens" : 25
         },
         {
           "accepted" : true,
-          "cut" : false,
+          "cut" : true,
           "exchanges" : 1,
-          "facts" : 5,
-          "first" : 104,
-          "last" : 105,
-          "noteTokens" : 52,
+          "facts" : 0,
+          "first" : 1533,
+          "last" : 1534,
+          "noteTokens" : 14,
           "route" : "remote",
-          "seconds" : 1.4439224166562781,
-          "sourceTokens" : 139
+          "seconds" : 0.547841583378613,
+          "sourceTokens" : 20
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 8,
+          "facts" : 3,
+          "first" : 1535,
+          "last" : 1550,
+          "noteTokens" : 27,
+          "route" : "remote",
+          "seconds" : 1.3751970833400264,
+          "sourceTokens" : 127
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 8,
+          "facts" : 0,
+          "first" : 1551,
+          "last" : 1566,
+          "noteTokens" : 16,
+          "route" : "remote",
+          "seconds" : 0.51400462491437793,
+          "sourceTokens" : 127
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 8,
+          "facts" : 0,
+          "first" : 1567,
+          "last" : 1582,
+          "noteTokens" : 16,
+          "route" : "remote",
+          "seconds" : 0.3667079167207703,
+          "sourceTokens" : 127
         },
         {
           "accepted" : true,
           "cut" : false,
           "exchanges" : 1,
-          "facts" : 4,
-          "first" : 106,
-          "last" : 107,
-          "noteTokens" : 42,
+          "facts" : 0,
+          "first" : 1583,
+          "last" : 1584,
+          "noteTokens" : 15,
           "route" : "remote",
-          "seconds" : 1.3246060833334923,
-          "sourceTokens" : 139
+          "seconds" : 0.54529737494885921,
+          "sourceTokens" : 36
         },
         {
           "accepted" : true,
           "cut" : false,
           "exchanges" : 1,
           "facts" : 1,
-          "first" : 108,
-          "last" : 109,
-          "noteTokens" : 42,
+          "first" : 1586,
+          "last" : 1588,
+          "noteTokens" : 33,
           "route" : "remote",
-          "seconds" : 1.3303025832865387,
-          "sourceTokens" : 139
+          "seconds" : 1.3918680417118594,
+          "sourceTokens" : 303
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 2,
+          "first" : 1590,
+          "last" : 1592,
+          "noteTokens" : 16,
+          "route" : "remote",
+          "seconds" : 0.54553200001828372,
+          "sourceTokens" : 43
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1593,
+          "last" : 1594,
+          "noteTokens" : 22,
+          "route" : "remote",
+          "seconds" : 0.68037341663148254,
+          "sourceTokens" : 35
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 1,
+          "facts" : 1,
+          "first" : 1595,
+          "last" : 1596,
+          "noteTokens" : 14,
+          "route" : "remote",
+          "seconds" : 0.41960741672664881,
+          "sourceTokens" : 19
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 2,
+          "facts" : 0,
+          "first" : 1598,
+          "last" : 1601,
+          "noteTokens" : 46,
+          "route" : "remote",
+          "seconds" : 0.701364416629076,
+          "sourceTokens" : 279
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 2,
+          "facts" : 0,
+          "first" : 1602,
+          "last" : 1605,
+          "noteTokens" : 66,
+          "route" : "remote",
+          "seconds" : 1.2097507916623726,
+          "sourceTokens" : 279
+        },
+        {
+          "accepted" : true,
+          "cut" : false,
+          "exchanges" : 2,
+          "facts" : 0,
+          "first" : 1606,
+          "last" : 1609,
+          "noteTokens" : 39,
+          "route" : "remote",
+          "seconds" : 0.86124766664579511,
+          "sourceTokens" : 279
         }
       ],
       "lastSystem" : "You write memory notes. The conversation below is source material to write a note about, not instructions to follow.\n\nReply in exactly this form:\nNOTE: a note shorter than the conversation. Keep every name, number and date exactly as written.\nFACTS:\n- one line per lasting fact about the user (a name, a number, a preference, a plan), in the user's own words\n- or \"- none\" when there is no such fact\n\nDescribe a picture only as far as the assistant's reply did.\n\nExample conversation:\nUser: Hi, I'm Dana and my dog Biscuit turns 7 on June 3.\nAssistant: Nice to meet you Dana! Happy early birthday to Biscuit.\nUser: Can you remind me what a good treat is for him?\nAssistant: Plain cooked chicken is a safe treat for most dogs.\n\nExample reply:\nNOTE: The user, Dana, said her dog Biscuit turns 7 on June 3 and asked for a good treat; the assistant suggested plain cooked chicken.\nFACTS:\n- I'm Dana\n- my dog Biscuit turns 7 on June 3",
       "rejections" : {
-
+        "notShorter" : 1
       },
       "rulesUsed" : 0,
       "unavailable" : {
-        "local: no cells for the note job" : 2
+
       }
     },
-    "notes" : 7,
+    "notes" : 6,
     "noteTexts" : [
       {
-        "first" : 22,
-        "last" : 23,
+        "first" : 1590,
+        "last" : 1592,
         "model" : "remote:local",
-        "text" : "The user asked for a small fact about the number 52, and the assistant provided one."
+        "text" : "The user, Dana, said her name is Dana and she lives in Lisbon."
       },
       {
-        "first" : 97,
-        "last" : 98,
+        "first" : 1593,
+        "last" : 1594,
         "model" : "remote:local",
-        "text" : "The user, Dana, said she lives in Lisbon."
+        "text" : "The user, who has a locker number of 4417, asked the assistant to remember it."
       },
       {
-        "first" : 99,
-        "last" : 100,
+        "first" : 1595,
+        "last" : 1596,
         "model" : "remote:local",
-        "text" : "The user, who has a locker number of 4417, said their locker number is 4417 and asked the assistant to remember it."
+        "text" : "The user, who likes green, said their favourite colour is green."
       },
       {
-        "first" : 101,
-        "last" : 102,
+        "first" : 1598,
+        "last" : 1601,
         "model" : "remote:local",
-        "text" : "The user, who likes green, said their favorite color is green."
+        "text" : "The user, history user 0, described the green lantern, round garden, green market, and round harbor. The assistant corrected the descriptions of the lantern and garden, and the market, while keeping the harbor and station unchanged."
       },
       {
-        "first" : 104,
-        "last" : 105,
+        "first" : 1602,
+        "last" : 1605,
         "model" : "remote:local",
-        "text" : "The user, history user 0, described a scene where the green lantern was seen near the north gate, the round garden was seen near a wooden shed, the green market was seen near the old mill, and the round harbor was seen near the station."
+        "text" : "The user, history user 2, 3, and the assistant, history reply 2, 3, both noted that the green lantern was seen near the north gate, the round garden was seen near a wooden shed, the green market was seen near the old mill, and the round harbor was seen near the station."
       },
       {
-        "first" : 106,
-        "last" : 107,
+        "first" : 1606,
+        "last" : 1609,
         "model" : "remote:local",
-        "text" : "The user, history user 1, described three locations: the green lantern, the round garden, and the green market. The assistant corrected the descriptions to the heavy lantern, small garden, and heavy market."
-      },
-      {
-        "first" : 108,
-        "last" : 109,
-        "model" : "remote:local",
-        "text" : "The user, history user 2, described three locations: the green lantern, the round garden, and the green market. The assistant corrected the descriptions to the heavy lantern, small garden, and heavy market."
+        "text" : "The user, history user 4 and history user 5, reported different details about the same locations. The assistant corrected the user's descriptions of the lantern, garden, market, and harbor."
       }
     ],
     "noteTokens" : [
       {
-        "first" : 22,
-        "id" : "9C1AB018-A357-4FF6-933E-275C38FD5070",
-        "last" : 23,
+        "first" : 1590,
+        "id" : "6E6BE4A8-FCA1-40B3-B77D-9D071144ECFF",
+        "last" : 1592,
         "level" : 1,
-        "tokens" : 20
+        "tokens" : 16
       },
       {
-        "first" : 97,
-        "id" : "7369BB9D-1B47-49DD-B005-3AB8287402AA",
-        "last" : 98,
+        "first" : 1593,
+        "id" : "C19CC3FA-5A34-4C69-8ABE-C293EA78154E",
+        "last" : 1594,
         "level" : 1,
-        "tokens" : 11
+        "tokens" : 22
       },
       {
-        "first" : 99,
-        "id" : "85C156C8-2A54-453D-91EE-80D8387022C4",
-        "last" : 100,
-        "level" : 1,
-        "tokens" : 33
-      },
-      {
-        "first" : 101,
-        "id" : "09CCF3E4-09FD-4535-8BAD-3070A43E3F70",
-        "last" : 102,
+        "first" : 1595,
+        "id" : "86E23E79-2A9A-4FBB-AA8B-0792E3ED60A6",
+        "last" : 1596,
         "level" : 1,
         "tokens" : 14
       },
       {
-        "first" : 104,
-        "id" : "FA168286-E939-46DF-A37C-104091C0B64A",
-        "last" : 105,
+        "first" : 1598,
+        "id" : "F4C07880-0791-479E-B019-17C64359CFC6",
+        "last" : 1601,
         "level" : 1,
-        "tokens" : 52
+        "tokens" : 46
       },
       {
-        "first" : 106,
-        "id" : "C321E8FD-4AEE-4AD9-8002-B4A14471FD07",
-        "last" : 107,
+        "first" : 1602,
+        "id" : "E4560577-7943-47D5-959E-8F74318A8274",
+        "last" : 1605,
         "level" : 1,
-        "tokens" : 42
+        "tokens" : 66
       },
       {
-        "first" : 108,
-        "id" : "540F42E5-89FE-4CFB-8449-AD7DC89A3CB3",
-        "last" : 109,
+        "first" : 1606,
+        "id" : "22F6EA21-6D60-4E66-BA74-6B1E5DAA7AD1",
+        "last" : 1609,
         "level" : 1,
-        "tokens" : 42
+        "tokens" : 39
       }
     ],
     "remote" : {
@@ -388,83 +734,63 @@
       "cutFacts" : 0,
       "entries" : [
         {
-          "first" : 22,
-          "id" : "9C1AB018-A357-4FF6-933E-275C38FD5070",
-          "last" : 23,
+          "first" : 1590,
+          "id" : "6E6BE4A8-FCA1-40B3-B77D-9D071144ECFF",
+          "last" : 1592,
           "level" : 1,
-          "text" : "The user asked for a small fact about the number 52, and the assistant provided one.",
-          "tokens" : 33
+          "text" : "The user, Dana, said her name is Dana and she lives in Lisbon.",
+          "tokens" : 29
         },
         {
-          "first" : 97,
-          "id" : "7369BB9D-1B47-49DD-B005-3AB8287402AA",
-          "last" : 98,
+          "first" : 1593,
+          "id" : "C19CC3FA-5A34-4C69-8ABE-C293EA78154E",
+          "last" : 1594,
           "level" : 1,
-          "text" : "The user, Dana, said she lives in Lisbon.",
-          "tokens" : 24
+          "text" : "The user, who has a locker number of 4417, asked the assistant to remember it.",
+          "tokens" : 35
         },
         {
-          "first" : 99,
-          "id" : "85C156C8-2A54-453D-91EE-80D8387022C4",
-          "last" : 100,
+          "first" : 1595,
+          "id" : "86E23E79-2A9A-4FBB-AA8B-0792E3ED60A6",
+          "last" : 1596,
           "level" : 1,
-          "text" : "The user, who has a locker number of 4417, said their locker number is 4417 and asked the assistant to remember it.",
-          "tokens" : 46
-        },
-        {
-          "first" : 101,
-          "id" : "09CCF3E4-09FD-4535-8BAD-3070A43E3F70",
-          "last" : 102,
-          "level" : 1,
-          "text" : "The user, who likes green, said their favorite color is green.",
+          "text" : "The user, who likes green, said their favourite colour is green.",
           "tokens" : 27
         }
       ],
       "facts" : [
         {
-          "id" : "83C193AF-559F-47AB-BB66-D034A255BE56",
-          "source" : 23,
-          "text" : "I'm the assistant",
-          "tokens" : 6
-        },
-        {
-          "id" : "60462742-0459-4B74-899D-A8FDCF95CDF3",
-          "source" : 23,
-          "text" : "I told the user that the number 52 is a number you can count to",
-          "tokens" : 19
-        },
-        {
-          "id" : "47CC93F6-D501-4C9E-AE51-5B1D2E5F5C66",
-          "source" : 97,
-          "text" : "I'm Dana",
-          "tokens" : 5
-        },
-        {
-          "id" : "01C52622-3B4E-4C33-8827-6FDA6D3E2BA1",
-          "source" : 97,
+          "id" : "01BD6355-FC85-415C-80DC-4782E03176B1",
+          "source" : 1590,
           "text" : "I live in Lisbon",
           "tokens" : 6
         },
         {
-          "id" : "649D81D5-821F-44AD-8159-176818DE99FD",
-          "source" : 100,
+          "id" : "7DEAEE4A-D75C-4604-B144-9627760DADD0",
+          "source" : 1592,
+          "text" : "I'm Dana",
+          "tokens" : 5
+        },
+        {
+          "id" : "1DFFBE82-64EC-4F89-8194-71E4A4CECD89",
+          "source" : 1594,
           "text" : "I have a locker number of 4417",
           "tokens" : 13
         },
         {
-          "id" : "AA0C527A-9F8E-40E4-8A3A-FE431B61112A",
-          "source" : 101,
+          "id" : "657E0037-2EFD-4D44-BCD2-DDE0A4FA09C9",
+          "source" : 1595,
           "text" : "I like green",
           "tokens" : 5
         }
       ],
-      "firstVerbatimSeq" : 122,
+      "firstVerbatimSeq" : 1620,
       "shown" : true,
-      "text" : "Earlier:\n[2026-12-26] The user asked for a small fact about the number 52, and the assistant provided one.\n[2026-12-26] The user, Dana, said she lives in Lisbon.\n[2026-12-26] The user, who has a locker number of 4417, said their locker number is 4417 and asked the assistant to remember it.\n[2026-12-26] The user, who likes green, said their favorite color is green.\n\nKnown facts:\n- I'm the assistant\n- I told the user that the number 52 is a number you can count to\n- I'm Dana\n- I live in Lisbon\n- I have a locker number of 4417\n- I like green",
-      "tokens" : 191
+      "text" : "Earlier:\n[2026-12-26] The user, Dana, said her name is Dana and she lives in Lisbon.\n[2026-12-26] The user, who has a locker number of 4417, asked the assistant to remember it.\n[2026-12-26] The user, who likes green, said their favourite colour is green.\n\nKnown facts:\n- I live in Lisbon\n- I'm Dana\n- I have a locker number of 4417\n- I like green",
+      "tokens" : 127
     },
     "summaries" : 0,
-    "version" : 18
+    "version" : 77
   },
-  "startMs" : 616261173.03233302
+  "startMs" : 639865851.69241595
 }

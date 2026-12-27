@@ -1,50 +1,50 @@
 {
   "cmd" : "frame_stats",
-  "endMs" : 625284198.43358302,
-  "id" : "c17983181037886",
-  "launch" : "20261226-134302-0645",
+  "endMs" : 644829503.45133305,
+  "id" : "c179834130532220",
+  "launch" : "20261226-200932-fe4d",
   "ok" : true,
   "result" : {
     "active" : true,
-    "captured" : 1,
-    "capturedPerSec" : 1,
-    "checkpointMB" : 60.799999999999997,
+    "captured" : 0,
+    "capturedPerSec" : 0,
+    "checkpointMB" : 64.5,
     "contextTokens" : 36864,
     "dropped" : 0,
     "droppedPerSec" : 0,
     "embedCache" : {
-      "count" : 75,
-      "mb" : 29.125
+      "count" : 122,
+      "mb" : 46.625
     },
-    "encoded" : 0,
-    "encodedPerSec" : 0,
-    "encodeMsMean" : 0,
-    "encodeMsP50" : 0,
-    "encodeMsP95" : 0,
+    "encoded" : 1,
+    "encodedPerSec" : 1,
+    "encodeMsMean" : 218.17398071289062,
+    "encodeMsP50" : 218.17398071289062,
+    "encodeMsP95" : 218.17398071289062,
     "failed" : 0,
-    "footprintMB" : 1850.0999999999999,
+    "footprintMB" : 1928.4000000000001,
     "intervalMs" : 2000,
-    "lastTurnFrames" : 7,
-    "lastTurnPinMode" : "newestSwapped",
-    "lastTurnPrefillTokens" : 1179,
-    "lastTurnPrefixMode" : "full",
-    "lastTurnReused" : 0,
-    "lastTurnTokens" : 462,
-    "lastTurnTtftMs" : 10669.769883155823,
+    "lastTurnFrames" : 5,
+    "lastTurnPinMode" : "same",
+    "lastTurnPrefillTokens" : 1292,
+    "lastTurnPrefixMode" : "checkpoint",
+    "lastTurnReused" : 1271,
+    "lastTurnTokens" : 330,
+    "lastTurnTtftMs" : 198.31204414367676,
     "llmMode" : "localOnly",
     "perSecond" : [
       {
-        "captured" : 1,
+        "captured" : 0,
         "dropped" : 0,
-        "encoded" : 0
+        "encoded" : 1
       }
     ],
-    "preDecodeCount" : 68,
+    "preDecodeCount" : 78,
     "seconds" : 1,
-    "sensorFps" : 4.972672265395115,
+    "sensorFps" : 4.9994881777201599,
     "source" : "files",
     "tokensPerFrame" : 66,
-    "windowFrames" : 1
+    "windowFrames" : 2
   },
-  "startMs" : 625283194.16295803
+  "startMs" : 644828498.75691605
 }

@@ -1,24 +1,24 @@
 {
   "cmd" : "idle_state",
-  "endMs" : 621534928.08883297,
-  "id" : "c1798314354323",
-  "launch" : "20261226-124410-79f2",
+  "endMs" : 641474808.92441595,
+  "id" : "c179833795129602",
+  "launch" : "20261226-191726-0f63",
   "ok" : true,
   "result" : {
     "backlog" : 0,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 6.6789388656616211,
+      "lastEmbedMs" : 6.4039230346679688,
       "loaded" : true,
-      "loadMs" : 33.012986183166504,
+      "loadMs" : 33.274054527282715,
       "maxTokens" : 512,
-      "meanEmbedMs" : 11.579571543513117,
-      "residentMB" : 4.7999999999999998,
-      "texts" : 37,
+      "meanEmbedMs" : 12.534865966209999,
+      "residentMB" : 5.9000000000000004,
+      "texts" : 39,
       "threads" : 2
     },
-    "footprintMB" : 894.89999999999998,
+    "footprintMB" : 899.39999999999998,
     "idle" : {
       "blocker" : null,
       "break" : true,
@@ -27,6 +27,7 @@
       "jobs" : [
         "prewarm",
         "build-read",
+        "embedder-load",
         "notes",
         "topics",
         "embedding",
@@ -38,13 +39,14 @@
       "pending" : true,
       "running" : "rollup",
       "runs" : {
-        "embedding" : 4,
+        "embedder-load" : 1,
+        "embedding" : 2,
         "notes" : 10,
         "prewarm" : 2,
         "rollup" : 1
       },
       "stops" : {
-        "reset" : 4,
+        "reset" : 5,
         "turn" : 4
       },
       "stopStates" : {
@@ -57,9 +59,9 @@
       }
     },
     "job" : {
-      "cursor" : 18,
+      "cursor" : 19,
       "embedded" : 9,
-      "embeddedEntries" : 12,
+      "embeddedEntries" : 13,
       "failed" : 0,
       "stoppedMidText" : 0
     },
@@ -73,7 +75,7 @@
       "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
       "reserveMB" : 0,
-      "residentMB" : 4.7999999999999998,
+      "residentMB" : 5.9000000000000004,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -85,5 +87,5 @@
     },
     "vectors" : 14
   },
-  "startMs" : 621534926.22950006
+  "startMs" : 641474807.19783294
 }

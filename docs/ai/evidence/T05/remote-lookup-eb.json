@@ -1,8 +1,8 @@
 {
   "cmd" : "embed_backlog",
-  "endMs" : 623268444.69408298,
-  "id" : "c179831608810118",
-  "launch" : "20261226-131235-4db4",
+  "endMs" : 642885369.27379096,
+  "id" : "c179833936232678",
+  "launch" : "20261226-194041-a12e",
   "ok" : true,
   "result" : {
     "backlog" : 0,
@@ -11,22 +11,23 @@
       "dims" : 384,
       "lastEmbedMs" : 10.764002799987793,
       "loaded" : true,
-      "loadMs" : 68.678975105285645,
+      "loadMs" : 71.015000343322754,
       "maxTokens" : 512,
-      "meanEmbedMs" : 11.938183517246456,
-      "residentMB" : 7.0999999999999996,
+      "meanEmbedMs" : 12.439998296590952,
+      "residentMB" : 22.800000000000001,
       "texts" : 182,
       "threads" : 2
     },
-    "footprintMB" : 898.20000000000005,
+    "footprintMB" : 900.79999999999995,
     "idle" : {
       "blocker" : null,
       "break" : true,
       "breakSamples" : 3,
-      "breakSeconds" : 16.730430819443427,
+      "breakSeconds" : 17.261519652791321,
       "jobs" : [
         "prewarm",
         "build-read",
+        "embedder-load",
         "notes",
         "topics",
         "embedding",
@@ -39,14 +40,15 @@
       "running" : null,
       "runs" : {
         "build-read" : 1,
-        "embedding" : 12,
+        "embedder-load" : 1,
+        "embedding" : 11,
         "notes" : 6,
-        "prewarm" : 7,
+        "prewarm" : 6,
         "rollup" : 1
       },
       "stops" : {
         "configuration" : 1,
-        "turn" : 1
+        "turn" : 2
       },
       "stopStates" : {
         "turn" : {
@@ -71,7 +73,7 @@
       "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
       "reserveMB" : 0,
-      "residentMB" : 7.0999999999999996,
+      "residentMB" : 22.800000000000001,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -84,7 +86,7 @@
     "seeded" : 0,
     "seededVectors" : 0,
     "vectors" : 92,
-    "waitedMs" : 4.5944999437779188
+    "waitedMs" : 4.5733749866485596
   },
-  "startMs" : 623268434.649333
+  "startMs" : 642885356.74729097
 }

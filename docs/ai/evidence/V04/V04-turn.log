@@ -1,23 +1,19 @@
 == look turn
-624826565.8 20261226-133840-fde8 INFO [pipeline] [turn] begin rev=1
-624826587.8 20261226-133840-fde8 INFO [tool] [tool] format=qwen35 source=template arch=qwen35
-624833131.0 20261226-133840-fde8 INFO [llm] [tool] first position top="<tool_call>" p_opener=0.7410 call=true
-624833131.2 20261226-133840-fde8 INFO [llm] [tool] first position decided ms=0
-624833441.8 20261226-133840-fde8 INFO [llm] [tool] grammar armed ms=0.5
-624834766.3 20261226-133840-fde8 INFO [llm] [tool] pass format=qwen35 first="<tool_call>" call=true grammar=triggered calls=1 dropped_after_call=0
-624834766.6 20261226-133840-fde8 INFO [pipeline] [tool] calls=look
-624834785.9 20261226-133840-fde8 INFO [tool] [tool] look source=fixture image=607DAE39-2E60-4068-A7DA-632729FA8370 size=512x512
-624834786.1 20261226-133840-fde8 INFO [tool] [tool] look -> ok final=true chars=124 images=1
-624834805.0 20261226-133840-fde8 INFO [llm] [vision] prompt tokens=904+256 positions=920 images=1
-624836466.0 20261226-133840-fde8 INFO [vision] [vision] encode ms=1654 tokens=256 pos=16 footprint_delta_mb=0.0 thermal=2 avail_mb=2350.3 phases tok_ms=0 gpu_ms=1654 copy_ms=0 gpu=true n_threads=2 qos=25
-624838463.3 20261226-133840-fde8 INFO [pipeline] [mood] event=curious@2 seg=0
-624840613.5 20261226-133840-fde8 INFO [pipeline] [mood] fire seg=0 mood=curious@2 at_ms=624840612 reason=playback
-624842149.8 20261226-133840-fde8 INFO [pipeline] [turn] end reason=complete rev=1
+644370308.0 20261226-200540-a5f7 INFO [pipeline] [turn] begin rev=3
+644370360.3 20261226-200540-a5f7 INFO [tool] [tool] format=qwen35 source=template arch=qwen35
+644373536.3 20261226-200540-a5f7 INFO [llm] [tool] first position top="[m" p_opener=0.1182 call=false
+644373536.4 20261226-200540-a5f7 INFO [llm] [tool] first position decided ms=0
+644373539.5 20261226-200540-a5f7 INFO [llm] [tool] grammar armed ms=0.4
+644373690.2 20261226-200540-a5f7 INFO [pipeline] [mood] event=curious@2 seg=0
+644376323.4 20261226-200540-a5f7 INFO [pipeline] [mood] fire seg=0 mood=curious@2 at_ms=644376322 reason=playback
+644377469.7 20261226-200540-a5f7 INFO [pipeline] [mood] event=neutral@2 seg=2
+644379111.8 20261226-200540-a5f7 INFO [llm] [tool] pass format=qwen35 first="[m" call=false grammar=armed calls=0 dropped_after_call=0
+644379796.3 20261226-200540-a5f7 INFO [pipeline] [mood] fire seg=2 mood=neutral@2 at_ms=644379796 reason=playback
+644381386.1 20261226-200540-a5f7 INFO [pipeline] [turn] end reason=complete rev=3
 == follow-up
-624850050.2 20261226-133840-fde8 INFO [pipeline] [turn] begin rev=2
-624850074.8 20261226-133840-fde8 INFO [llm] [vision] prompt tokens=930+256 positions=946 images=1
-624850213.6 20261226-133840-fde8 INFO [llm] [tool] first position top="[m" p_opener=0.2159 call=false
-624850213.7 20261226-133840-fde8 INFO [llm] [tool] first position decided ms=0
-624850214.0 20261226-133840-fde8 INFO [llm] [tool] grammar armed ms=0.0
-624850815.0 20261226-133840-fde8 INFO [llm] [tool] pass format=qwen35 first="[m" call=false grammar=armed calls=0 dropped_after_call=0
-624852147.7 20261226-133840-fde8 INFO [pipeline] [turn] end reason=complete rev=2
+644387931.0 20261226-200540-a5f7 INFO [pipeline] [turn] begin rev=4
+644388149.7 20261226-200540-a5f7 INFO [llm] [tool] first position top="[m" p_opener=0.3477 call=false
+644388149.8 20261226-200540-a5f7 INFO [llm] [tool] first position decided ms=0
+644388151.3 20261226-200540-a5f7 INFO [llm] [tool] grammar armed ms=0.0
+644389884.9 20261226-200540-a5f7 INFO [llm] [tool] pass format=qwen35 first="[m" call=false grammar=armed calls=0 dropped_after_call=0
+644392051.6 20261226-200540-a5f7 INFO [pipeline] [turn] end reason=complete rev=4

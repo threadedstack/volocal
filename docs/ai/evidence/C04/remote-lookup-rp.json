@@ -1,77 +1,79 @@
 {
   "cmd" : "recall_probe",
-  "endMs" : 619970370.02491605,
-  "id" : "c17983127903881",
-  "launch" : "20261226-121412-3c41",
+  "endMs" : 639753922.53199995,
+  "id" : "c179833623013941",
+  "launch" : "20261226-184653-117f",
   "ok" : true,
   "result" : {
-    "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-26, the user said: What is my locker number at the Quillfeather gym?\n2026-12-26, you replied: I told you my locker number is 4417 earlier today.\n2026-12-26, the user said: My locker number at the Quillfeather gym is 4417, please remember it. I keep my blue gym bag, a spare umbrella and my bicycle lock in it, and I use it every morning before class.\n2026-12-26, you replied: I'll remember your locker number 4417 and the items you keep in your blue gym bag.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
-    "ceiling" : 2717,
+    "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-26, the user said: What is my locker number at the Quillfeather gym?\n2026-12-26, you replied: I keep my locker number 4417 at the Quillfeather gym.\n2026-12-26, the user said: My locker number at the Quillfeather gym is 4417, please remember it. I keep my blue gym bag, a spare umbrella and my bicycle lock in it, and I use it every morning before class.\n2026-12-26, you replied: I'll remember that your locker number is 4417 at the Quillfeather gym. You keep your blue gym bag, a spare umbrella, and your bicycle lock in it every morning before class.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+    "ceiling" : 2760,
     "cut" : 3.1549872653504707,
     "embedder" : "bge-small-en-v1.5-q8_0",
-    "freeCells" : 2717,
-    "gap" : 2.1066954602165548,
+    "freeCells" : 2760,
+    "gap" : 2.806754308425877,
     "gapRows" : [
 
     ],
     "passed" : 2,
     "query" : "What is my locker number at the Quillfeather gym?",
-    "readSpeed" : 884.76937149370133,
+    "readSpeed" : 1015.9825204337559,
     "rows" : [
-      97,
-      98,
-      140,
-      141
+      1484,
+      1486,
+      1528,
+      1529
     ],
     "rowsSearched" : 44,
     "rulesBlock" : "",
     "rulesTokens" : 0,
     "rulesUsed" : 0,
-    "searchMs" : 50.152374897152185,
-    "spread" : 0.27768426337269081,
+    "searchMs" : 123.94262501038611,
+    "spread" : 0.31110315857151732,
     "termRows" : [
-      97,
-      140
+      1484,
+      1486,
+      1528,
+      1529
     ],
-    "tokens" : 196,
+    "tokens" : 220,
     "top" : [
       {
-        "corrected" : 1.0552801547438333,
+        "corrected" : 1.0471705837112866,
         "cosine" : 0.95989805459976196,
-        "hub" : 0.45932593094675167,
-        "seq" : 140
+        "hub" : 0.46052250109220805,
+        "seq" : 1528
       },
       {
-        "corrected" : 0.82162137168446214,
+        "corrected" : 0.8124690631930338,
         "cosine" : 0.86576956510543823,
-        "hub" : 0.50472773501747537,
-        "seq" : 97
+        "hub" : 0.50696704262181336,
+        "seq" : 1484
       },
       {
-        "corrected" : 0.47028397772300745,
-        "cosine" : 0.68878674507141113,
-        "hub" : 0.50209948891087586,
-        "seq" : 141
+        "corrected" : 0.78559867696898977,
+        "cosine" : 0.82609385251998901,
+        "hub" : 0.45448600367495889,
+        "seq" : 1529
       },
       {
-        "corrected" : 0.38208996633593539,
-        "cosine" : 0.62103092670440674,
-        "hub" : 0.45478186356393913,
-        "seq" : 98
+        "corrected" : 0.70153309911061712,
+        "cosine" : 0.78789585828781128,
+        "hub" : 0.46215559306897613,
+        "seq" : 1486
       },
       {
-        "corrected" : 0.18014942732724271,
+        "corrected" : 0.17398045302578147,
         "cosine" : 0.53273510932922363,
-        "hub" : 0.4801307678222656,
-        "seq" : 102
+        "hub" : 0.47938674123663649,
+        "seq" : 1490
       }
     ],
     "topicMatched" : [
 
     ],
-    "totalMs" : 58.083249954506755,
+    "totalMs" : 132.73154175840318,
     "used" : 4,
     "waitSeconds" : 60
   },
-  "startMs" : 619970311.48699999
+  "startMs" : 639753789.61475003
 }

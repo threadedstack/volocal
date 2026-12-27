@@ -1,19 +1,13 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 619845959.681916,
-  "id" : "c17983126594303",
-  "launch" : "20261226-121412-3c41",
+  "endMs" : 639642835.37037504,
+  "id" : "c179833610829094",
+  "launch" : "20261226-184653-117f",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 673.01612498704344,
-    "history" : 2,
-    "prefix" : {
-      "mode" : "checkpoint",
-      "recurrent" : true,
-      "reused" : 675,
-      "total" : 749
-    },
+    "firstTokenMs" : 794.21199997887015,
+    "history" : 4,
     "recall" : {
       "block" : "",
       "ceiling" : 0,
@@ -32,8 +26,8 @@
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 62.228124937973917,
-      "seq" : 97,
+      "searchMs" : 54.721291642636061,
+      "seq" : 1484,
       "spread" : 0,
       "termRows" : [
 
@@ -45,18 +39,21 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 62.230166629888117,
+      "totalMs" : 54.723708308301866,
       "undefined" : "fewer than two rows",
       "used" : 0
     },
-    "reply" : "I'll remember your locker number 4417 and the items you keep in your blue gym bag.",
+    "reply" : "I'll remember that your locker number is 4417 at the Quillfeather gym. You keep your blue gym bag, a spare umbrella, and your bicycle lock in it every morning before class.",
     "toolCalls" : [
-
+      "search_memory"
     ],
     "toolResults" : [
-
+      {
+        "name" : "search_memory",
+        "text" : "nothing found"
+      }
     ],
-    "totalMs" : 6535.4087083833292
+    "totalMs" : 11704.064958379604
   },
-  "startMs" : 619839423.86912501
+  "startMs" : 639631131.02141595
 }

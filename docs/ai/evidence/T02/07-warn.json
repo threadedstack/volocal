@@ -1,24 +1,24 @@
 {
   "cmd" : "embed_model",
-  "endMs" : 621785768.96829104,
-  "id" : "c179831460527817",
-  "launch" : "20261226-124410-79f2",
+  "endMs" : 641710275.47899997,
+  "id" : "c17983381867702",
+  "launch" : "20261226-191726-0f63",
   "ok" : true,
   "result" : {
     "backlog" : 6004,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 9.2859268188476562,
+      "lastEmbedMs" : 9.4599723815917969,
       "loaded" : false,
-      "loadMs" : 33.012986183166504,
+      "loadMs" : 33.274054527282715,
       "maxTokens" : 512,
-      "meanEmbedMs" : 14.833955929197113,
-      "residentMB" : 4.7999999999999998,
+      "meanEmbedMs" : 15.7552484808297,
+      "residentMB" : 5.9000000000000004,
       "texts" : 58,
       "threads" : 2
     },
-    "footprintMB" : 875,
+    "footprintMB" : 901.60000000000002,
     "idle" : {
       "blocker" : null,
       "break" : true,
@@ -27,6 +27,7 @@
       "jobs" : [
         "prewarm",
         "build-read",
+        "embedder-load",
         "notes",
         "topics",
         "embedding",
@@ -36,15 +37,16 @@
       "maxConcurrent" : 1,
       "paused" : false,
       "pending" : true,
-      "running" : "prewarm",
+      "running" : "notes",
       "runs" : {
-        "embedding" : 4,
+        "embedder-load" : 1,
+        "embedding" : 2,
         "notes" : 19,
-        "prewarm" : 3,
+        "prewarm" : 2,
         "rollup" : 1
       },
       "stops" : {
-        "reset" : 8,
+        "reset" : 9,
         "turn" : 8
       },
       "stopStates" : {
@@ -57,9 +59,9 @@
       }
     },
     "job" : {
-      "cursor" : 18,
+      "cursor" : 19,
       "embedded" : 9,
-      "embeddedEntries" : 12,
+      "embeddedEntries" : 13,
       "failed" : 0,
       "stoppedMidText" : 0
     },
@@ -72,8 +74,8 @@
       "loaded" : false,
       "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
-      "reserveMB" : 4.7999999999999998,
-      "residentMB" : 4.7999999999999998,
+      "reserveMB" : 5.9000000000000004,
+      "residentMB" : 5.9000000000000004,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -85,5 +87,5 @@
     },
     "vectors" : 50018
   },
-  "startMs" : 621785420.94308305
+  "startMs" : 641709885.07612503
 }

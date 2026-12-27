@@ -1,24 +1,24 @@
 {
   "cmd" : "idle_state",
-  "endMs" : 621455312.50858295,
-  "id" : "c17983142755213",
-  "launch" : "20261226-124410-79f2",
+  "endMs" : 641398573.24704099,
+  "id" : "c17983378757059",
+  "launch" : "20261226-191726-0f63",
   "ok" : true,
   "result" : {
     "backlog" : 0,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 4.9229860305786133,
+      "lastEmbedMs" : 40.637016296386719,
       "loaded" : true,
-      "loadMs" : 33.012986183166504,
+      "loadMs" : 33.274054527282715,
       "maxTokens" : 512,
-      "meanEmbedMs" : 13.180865181816948,
-      "residentMB" : 4.7999999999999998,
+      "meanEmbedMs" : 17.487764358520508,
+      "residentMB" : 5.9000000000000004,
       "texts" : 9,
       "threads" : 2
     },
-    "footprintMB" : 877.89999999999998,
+    "footprintMB" : 872.70000000000005,
     "idle" : {
       "blocker" : null,
       "break" : true,
@@ -27,6 +27,7 @@
       "jobs" : [
         "prewarm",
         "build-read",
+        "embedder-load",
         "notes",
         "topics",
         "embedding",
@@ -38,7 +39,8 @@
       "pending" : true,
       "running" : "notes",
       "runs" : {
-        "embedding" : 2,
+        "embedder-load" : 1,
+        "embedding" : 1,
         "notes" : 1,
         "prewarm" : 1
       },
@@ -66,7 +68,7 @@
       "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
       "reserveMB" : 0,
-      "residentMB" : 4.7999999999999998,
+      "residentMB" : 5.9000000000000004,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -78,5 +80,5 @@
     },
     "vectors" : 2
   },
-  "startMs" : 621455311.52045798
+  "startMs" : 641398572.00233305
 }

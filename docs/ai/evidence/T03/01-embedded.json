@@ -1,24 +1,24 @@
 {
   "cmd" : "embed_backlog",
-  "endMs" : 622370995.50229096,
-  "id" : "c17983150734106",
-  "launch" : "20261226-125724-cfa5",
+  "endMs" : 642117750.131791,
+  "id" : "c17983384788112",
+  "launch" : "20261226-192732-25cb",
   "ok" : true,
   "result" : {
     "backlog" : 0,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 30.16197681427002,
+      "lastEmbedMs" : 57.263970375061035,
       "loaded" : true,
-      "loadMs" : 72.265982627868652,
+      "loadMs" : 80.615043640136719,
       "maxTokens" : 512,
-      "meanEmbedMs" : 13.312894154370316,
-      "residentMB" : 28.199999999999999,
-      "texts" : 123,
+      "meanEmbedMs" : 13.742699509575253,
+      "residentMB" : 27.600000000000001,
+      "texts" : 126,
       "threads" : 2
     },
-    "footprintMB" : 819.20000000000005,
+    "footprintMB" : 824.10000000000002,
     "idle" : {
       "blocker" : null,
       "break" : true,
@@ -27,6 +27,7 @@
       "jobs" : [
         "prewarm",
         "build-read",
+        "embedder-load",
         "notes",
         "topics",
         "embedding",
@@ -38,7 +39,8 @@
       "pending" : true,
       "running" : "embedding",
       "runs" : {
-        "embedding" : 2,
+        "embedder-load" : 1,
+        "embedding" : 1,
         "notes" : 1
       },
       "stops" : {
@@ -51,7 +53,7 @@
     "job" : {
       "cursor" : 92,
       "embedded" : 92,
-      "embeddedEntries" : 30,
+      "embeddedEntries" : 33,
       "failed" : 0,
       "stoppedMidText" : 0
     },
@@ -65,7 +67,7 @@
       "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
       "reserveMB" : 0,
-      "residentMB" : 28.199999999999999,
+      "residentMB" : 27.600000000000001,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -78,7 +80,7 @@
     "seeded" : 0,
     "seededVectors" : 0,
     "vectors" : 92,
-    "waitedMs" : 117806.09620839823
+    "waitedMs" : 115844.93050002493
   },
-  "startMs" : 622253177.84041595
+  "startMs" : 642001879.55170798
 }

@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 621035758.89816594,
-  "id" : "c179831384712935",
-  "launch" : "20261226-123711-1baf",
+  "endMs" : 641005513.84375,
+  "id" : "c179833747319734",
+  "launch" : "20261226-191059-7c3f",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 2448.1625832850114,
-    "history" : 2,
+    "firstTokenMs" : 4615.6370416283607,
+    "history" : 4,
     "prefix" : {
-      "mode" : "full",
+      "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 0,
-      "total" : 664
+      "reused" : 641,
+      "total" : 711
     },
     "recall" : {
       "block" : "",
@@ -32,8 +32,8 @@
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 41.194749996066093,
-      "seq" : 235,
+      "searchMs" : 39.433791651390493,
+      "seq" : 36,
       "spread" : 0,
       "termRows" : [
 
@@ -45,18 +45,21 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 41.201916639693081,
+      "totalMs" : 39.441249915398657,
       "undefined" : "fewer than two rows",
       "used" : 0
     },
-    "reply" : "It's so wonderful to hear about Biscuit and the wonderful seven years he's had.",
+    "reply" : "That's a great age for Biscuit to be so lively!",
     "toolCalls" : [
-
+      "search_memory"
     ],
     "toolResults" : [
-
+      {
+        "name" : "search_memory",
+        "text" : "nothing found"
+      }
     ],
-    "totalMs" : 8411.756124929525
+    "totalMs" : 8441.8014166876674
   },
-  "startMs" : 621027346.768291
+  "startMs" : 640997071.36545801
 }

@@ -1,19 +1,13 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 616258228.07995796,
-  "id" : "c179830907122882",
-  "launch" : "20261226-111401-ee29",
+  "endMs" : 639864186.89033306,
+  "id" : "c17983363334779",
+  "launch" : "20261226-184653-117f",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 3826.0407083434984,
-    "history" : 42,
-    "prefix" : {
-      "mode" : "checkpoint",
-      "recurrent" : true,
-      "reused" : 673,
-      "total" : 739
-    },
+    "firstTokenMs" : 4242.6114584086463,
+    "history" : 40,
     "recall" : {
       "block" : "",
       "ceiling" : 0,
@@ -33,7 +27,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 162,
+      "seq" : 1656,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,14 +43,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "My name is Dana, and I live in Lisbon.",
+    "reply" : "I am Dana, and I live in Lisbon.",
     "toolCalls" : [
-
+      "search_memory"
     ],
     "toolResults" : [
-
+      {
+        "name" : "search_memory",
+        "text" : "nothing found"
+      }
     ],
-    "totalMs" : 6928.8275833241642
+    "totalMs" : 7332.1395417442545
   },
-  "startMs" : 616251298.72679102
+  "startMs" : 639856854.33254099
 }
