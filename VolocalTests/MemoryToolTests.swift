@@ -392,7 +392,7 @@ final class MemoryToolTests: XCTestCase {
             XCTAssertEqual(lines(r).count / 2, min(10, cells / each), "as many whole hits as fit")
         }
         let tooSmall = await run(tool(s, free: each - 1), [q("tomato")])
-        XCTAssertEqual(tooSmall.text, "nothing found", "no hit fits")
+        XCTAssertEqual(tooSmall.text, "nothing found", "no hit fits the free cells")
         let none = await run(tool(s, free: 0), [q("tomato")])
         XCTAssertEqual(none.text, "nothing found")
     }
@@ -410,6 +410,14 @@ final class MemoryToolTests: XCTestCase {
         let both2 = await run(tool(s, free: 50 * each, speed: Double(each), wait: 1), [q("tomato")])
         XCTAssertLessThanOrEqual(words(both2.text ?? ""), each)
         XCTAssertEqual(lines(both2).count, 2)
+    }
+
+    func testTheBestHitIsKeptWholeWhenItAloneTakesLongerToReadThanTheWaitAllows() async throws {
+        let s = try await sized()
+        let sizeRun = await run(tool(s), [q("tomato")])
+        let each = words(lines(sizeRun).prefix(2).joined(separator: "\n"))
+        let r = await run(tool(s, free: 50 * each, speed: Double(each) / 4, wait: 1), [q("tomato")])   // a quarter of one hit's worth
+        XCTAssertEqual(lines(r).count, 2, "the best hit, whole, and nothing after it")
     }
 
     func testAQuantityNotMeasuredYetDoesNotBound() async throws {

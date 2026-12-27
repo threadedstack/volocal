@@ -878,7 +878,8 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   the window keeps with the newest message counted as `u`)
   and `u` the newest message; and the time the user accepts, `⌊v × w⌋` tokens, where `v` is the loaded model's measured
   read speed and `w` the setting "Longest wait for memory" (4.7). The ceiling is the smaller of the two. Highest-ranked
-  hits come first and only whole hits are added; a hit that does not fit is left out and the next, shorter one is tried.
+  hits come first and only whole hits are added; a hit that does not fit is left out and the next, shorter one is tried (the memory tool
+  keeps the best hit whole even when it alone takes longer to read than `⌊v × w⌋` allows, if it fits the free cells: a result is never empty because one line is long).
   On the remote path `v` is the endpoint's measured read speed (prompt tokens over first-token time of its recent turns);
   until one remote turn has been measured, only the free cells bound the block. The same holds locally for a model with no
   measured read speed yet (one turn is measured first) and for T03 merged before C01 (free cells only until the model's

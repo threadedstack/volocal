@@ -119,8 +119,9 @@ PY
 # 3. A step moves every covered exchange at once; the bytes before the cut stay the same between steps.
 # The step is started with every note it needs written (the seeded exchanges carry short notes): the window then has room, so the
 # turns between steps are not cut by the window and only a step moves the start (4.4).
+turn q2 "Say one small thing about the number one, in one short sentence."   # the window holds two exchanges: a step needs both
 c cn0 compact_now '{"wait":180}' 220
-ckr cn0 'r["coveredThrough"]>=r["needed"]' "the step was started with every note it needs written ($(jr cn0 'r["how"]'))"
+ckr cn0 'r.get("coveredThrough",-1)>=r.get("needed",1<<60)' "the step was started with every note it needs written ($(jr cn0 'r.get("how", r.get("error"))'))"
 # The setup is valid only when the step left the window room for at least three mean exchanges: the assertions below are about the bytes between steps.
 # The room is the remote budget's history room `H` (the block already taken out of it), the exchange the seeded history's mean.
 c ms2 memory_state; c bud1 budget_state '{}'; failed_before=$fail

@@ -75,8 +75,9 @@ final class MemoryTool: Tool {
         // With a limit the model asked for that many; without one the hits that pass the relevance gate.
         if let limit { hits = Array(hits.prefix(limit)) }
         let bound = await self.bound()
+        let free = await sources.freeCells()
         if Task.isCancelled { return result(.cancelled, "cancelled") }
-        let text = await render(hits, bound: bound)
+        let text = await render(hits, bound: bound, free: free)
         logger.info("[tool] search_memory hits=\(hits.count) limit=\(limit.map(String.init) ?? "none") bound=\(bound.map(String.init) ?? "none") from=\(from != nil) to=\(to != nil) chars=\(text.count)")
         return result(.ok, text.isEmpty ? MemoryToolText.nothingFound : text)
     }
@@ -91,9 +92,9 @@ final class MemoryTool: Tool {
         return bounds.min()
     }
 
-    /// Whole hits, best first, each as its dated lines in the order they were said; a hit that does not fit within `bound`
-    /// tokens is left out and the next, shorter one is tried.
-    func render(_ hits: [MemoryHit], bound: Int?) async -> String {
+    /// Whole hits, best first, each as its dated lines in the order they were said; the best hit is kept even when it alone takes longer to read than the
+    /// wait allows (it still has to fit the free cells, `free`); after it, a hit that does not fit within `bound` tokens is left out and the next, shorter one is tried.
+    func render(_ hits: [MemoryHit], bound: Int?, free: Int? = nil) async -> String {
         var out = "", seen = Set<Int64>(), used = 0
         // Each block is counted once; the newline between blocks costs what it costs.
         let separator = bound == nil ? 0 : await sources.tokens("\n")
@@ -107,7 +108,7 @@ final class MemoryTool: Tool {
             var cost = 0
             if let bound {
                 cost = await sources.tokens(block) + (out.isEmpty ? 0 : separator)
-                if used + cost > bound { continue }
+                if used + cost > bound, !(out.isEmpty && cost <= (free.map { max(0, $0) } ?? Int.max)) { continue }
             }
             used += cost
             out = out.isEmpty ? block : out + "\n" + block
