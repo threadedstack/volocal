@@ -1,77 +1,78 @@
 {
   "cmd" : "recall_probe",
-  "endMs" : 693164439.16337502,
-  "id" : "c179838964113484",
-  "launch" : "20261227-093741-9f0d",
+  "endMs" : 714644831.69204104,
+  "id" : "c179841112117698",
+  "launch" : "20261227-152914-cfab",
   "ok" : true,
   "result" : {
-    "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-27, the user said: What is my locker number at the Quillfeather gym?\n2026-12-27, you replied: I don't know that one. I can search it if you give me a different name or a different gym.\n2026-12-27, the user said: My locker number at the Quillfeather gym is 4417, please remember it. I keep my blue gym bag, a spare umbrella and my bicycle lock in it, and I use it every morning before class.\n2026-12-27, you replied: Got it, 4417. What's inside the bag is a good thing to keep safe, so I'll hold onto it.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
-    "ceiling" : 3050,
+    "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-27, the user said: What is my locker number at the Quillfeather gym?\n2026-12-27, you replied: It's 4417.\n2026-12-27, the user said: My locker number at the Quillfeather gym is 4417, please remember it. I keep my blue gym bag, a spare umbrella and my bicycle lock in it, and I use it every morning before class.\n2026-12-27, you replied: Got it, 4417. What's inside the bag is a good thing to keep safe, so I'll hold onto it.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+    "ceiling" : 1431,
     "cut" : 3.1549872653504707,
     "embedder" : "bge-small-en-v1.5-q8_0",
-    "freeCells" : 3050,
-    "gap" : 2.157653868174549,
+    "freeCells" : 1431,
+    "gap" : 3.4040692558285932,
     "gapRows" : [
-
+      139,
+      182
     ],
     "passed" : 2,
     "query" : "What is my locker number at the Quillfeather gym?",
-    "readSpeed" : 886.75475798254536,
+    "readSpeed" : 983.72807386156694,
     "rows" : [
-      180,
-      181,
-      223,
-      224
+      139,
+      140,
+      182,
+      183
     ],
     "rowsSearched" : 44,
     "rulesBlock" : "",
     "rulesTokens" : 0,
     "rulesUsed" : 0,
-    "searchMs" : 118.12800006009638,
-    "spread" : 0.27111288152121471,
+    "searchMs" : 35.488374996930361,
+    "spread" : 0.25795157611706521,
     "termRows" : [
-      180,
-      223
+      139,
+      182
     ],
-    "tokens" : 211,
+    "tokens" : 196,
     "top" : [
       {
-        "corrected" : 1.0600086805067566,
+        "corrected" : 1.0661707073450089,
         "cosine" : 0.95989805459976196,
-        "hub" : 0.45670455129523024,
-        "seq" : 223
+        "hub" : 0.45485687255859375,
+        "seq" : 182
       },
       {
-        "corrected" : 0.82596437209530882,
+        "corrected" : 0.83213157889090084,
         "cosine" : 0.86576956510543823,
-        "hub" : 0.50249188071803041,
-        "seq" : 180
+        "hub" : 0.5006390220240543,
+        "seq" : 139
       },
       {
-        "corrected" : 0.4750409229805595,
-        "cosine" : 0.67604804039001465,
-        "hub" : 0.47397228040193257,
-        "seq" : 224
-      },
-      {
-        "corrected" : 0.18395017856045776,
+        "corrected" : 0.18808567759237793,
         "cosine" : 0.53273510932922363,
-        "hub" : 0.47843716270045228,
-        "seq" : 185
+        "hub" : 0.47861601177014801,
+        "seq" : 144
       },
       {
-        "corrected" : 0.12299600933727461,
+        "corrected" : 0.12526997625827785,
         "cosine" : 0.54105520248413086,
-        "hub" : 0.55603151823344987,
-        "seq" : 181
+        "hub" : 0.55807189941406254,
+        "seq" : 140
+      },
+      {
+        "corrected" : 0.066368926669421957,
+        "cosine" : 0.47125652432441711,
+        "hub" : 0.47737559268349095,
+        "seq" : 156
       }
     ],
     "topicMatched" : [
 
     ],
-    "totalMs" : 124.2121250834316,
+    "totalMs" : 44.719249941408634,
     "used" : 4,
     "waitSeconds" : 60
   },
-  "startMs" : 693164314.60466599
+  "startMs" : 714644786.642416
 }

@@ -1,70 +1,69 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 643922512.47637498,
-  "id" : "c179834039410649",
-  "launch" : "20261226-194041-a12e",
+  "endMs" : 697442483.07158303,
+  "id" : "c179839391421447",
+  "launch" : "20261227-102655-4b9a",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 566.06874999124557,
+    "firstTokenMs" : 544.45662500802428,
     "history" : 2,
     "prefix" : {
-      "mode" : "full",
+      "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 0,
-      "total" : 1765
+      "reused" : 2408,
+      "total" : 2424
     },
     "recall" : {
-      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-26, the user said: How many minutes did I spend with Xyumykan? Look it up in your memory.\n2026-12-26, you replied: I remember you spent 627 minutes swimming with Xyumykan at the lake!\n2026-12-20, the user said: Today I spent 627 minutes swimming at the lake with Xyumykan.\n2026-12-20, you replied: That sounds like a good use of 627 minutes with Xyumykan.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
-      "ceiling" : 202,
+      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-27, the user said: How many minutes did I spend with Zvorvoki? Look it up in your memory.\n2026-12-27, you replied: You spent 760 minutes with them, fixing a bicycle. That's a lovely way to spend a day.\n2026-11-23, the user said: Today I spent 760 minutes repairing a bicycle with Zvorvoki.\n2026-11-23, you replied: That sounds like a good use of 760 minutes with Zvorvoki.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+      "ceiling" : 438,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
-      "freeCells" : 202,
-      "gap" : 1.8408052277042195,
+      "freeCells" : 438,
+      "gap" : 1.5705105819808509,
       "gapRows" : [
 
       ],
       "passed" : 2,
-      "query" : "How many minutes did I spend with Xyumykan?",
-      "readSpeed" : 888.69950551254237,
+      "query" : "How many minutes did I spend with Zvorvoki?",
+      "readSpeed" : 998.73338180254461,
       "rows" : [
-        110,
-        111,
-        151,
-        153
+        222,
+        223,
+        351,
+        353
       ],
-      "rowsSearched" : 120,
+      "rowsSearched" : 144,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 110.20112503319979,
-      "seq" : 161,
-      "spread" : 0.17898993428948204,
+      "searchMs" : 115.4354166937992,
+      "seq" : 361,
+      "spread" : 0.17732890108425972,
       "termRows" : [
-        110,
-        111,
-        151,
-        153
+        222,
+        223,
+        351
       ],
-      "tokens" : 173,
+      "tokens" : 177,
       "top" : [
 
       ],
       "topicMatched" : [
 
       ],
-      "totalMs" : 114.35704166069627,
+      "totalMs" : 119.57508337218314,
       "used" : 4,
       "waitSeconds" : 60
     },
-    "reply" : "I remember you spent 627 minutes swimming with Xyumykan at the lake!",
+    "reply" : "760 minutes, and I don't even need to look this up.",
     "toolCalls" : [
 
     ],
     "toolResults" : [
 
     ],
-    "totalMs" : 5271.7935416148975
+    "totalMs" : 4413.8269583927467
   },
-  "startMs" : 643917240.44545805
+  "startMs" : 697438068.78445804
 }

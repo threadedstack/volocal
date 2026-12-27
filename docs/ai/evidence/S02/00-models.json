@@ -1,8 +1,8 @@
 {
   "cmd" : "list_models",
-  "endMs" : 678642296.19462502,
-  "id" : "c17983751194501",
-  "launch" : "20261227-053825-2221",
+  "endMs" : 704004381.32108295,
+  "id" : "c17984004817932",
+  "launch" : "20261227-124106-dc85",
   "ok" : true,
   "result" : {
     "active" : "volocal-v3-Q4_K_S.gguf",
@@ -11,7 +11,7 @@
     "deviceTier" : "mid",
     "identifier" : "iPhone14,3",
     "local" : {
-      "freeBytes" : 45947385737,
+      "freeBytes" : 47988810982,
       "importing" : false,
       "models" : [
         {
@@ -35,6 +35,37 @@
           "relativePath" : "hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q8_0.gguf",
           "sizeBytes" : 1069306368,
           "uiID" : "ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q8_0.gguf",
+          "visionCapable" : false
+        },
+        {
+          "addedAt" : 1798378954.4641299,
+          "displayName" : "Gemma 3 1B",
+          "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
+          "meta" : {
+            "arch" : "gemma3",
+            "hasTemplate" : true,
+            "name" : "Gemma 3 1b It",
+            "nCtxTrain" : 32768,
+            "nParams" : 999885952,
+            "paramsLabel" : "1.0B",
+            "tensorCount" : 340,
+            "version" : 3
+          },
+          "origin" : "preset",
+          "params" : 999885952,
+          "paramsLabel" : "1.0B",
+          "projectorStatus" : "not_needed",
+          "relativePath" : "hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
+          "sizeBytes" : 806058240,
+          "templateVerdict" : {
+            "mismatched" : [
+
+            ],
+            "ok" : true,
+            "source" : "llama_chat_apply",
+            "templateID" : "gguf"
+          },
+          "uiID" : "ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q4_K_M.gguf",
           "visionCapable" : false
         },
         {
@@ -198,8 +229,8 @@
           "visionCapable" : true
         }
       ],
-      "partialBytes" : 287087595,
-      "totalBytes" : 9840752992
+      "partialBytes" : 0,
+      "totalBytes" : 10646811232
     },
     "ramBand" : "4-6",
     "ramBytes" : 5913853952,
@@ -214,5 +245,5 @@
     },
     "socClass" : "mid"
   },
-  "startMs" : 678642258.63312495
+  "startMs" : 704004303.03983295
 }

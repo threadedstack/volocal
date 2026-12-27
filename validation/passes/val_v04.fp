@@ -1,4 +1,4 @@
-ff49d7670c765647d080359993024004049462678f830fb0172bab00cee24025
+3e4893bb1c7f1d6d0b62ad3395a9c811784ffb618953235bad6adf63efb70ab9
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -104,7 +104,7 @@ b7a4a74937b2f3ac  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.state:s
 b3578e64edb8f298  Volocal/Debug/HarnessCommands.swift :: HarnessCommands[hdr]#0
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsCamera.swift :: <rest>
 f1771c712d856da7  Volocal/Debug/HarnessCommandsCamera.swift :: HarnessCommandsCamera.cmd:camera#0
-4110d3221bd68377  Volocal/Debug/HarnessCommandsCamera.swift :: HarnessCommandsCamera.cmd:camera_source#0
+a8fb8ab74c7333bc  Volocal/Debug/HarnessCommandsCamera.swift :: HarnessCommandsCamera.cmd:camera_source#0
 0e8e1f4b15042696  Volocal/Debug/HarnessCommandsCamera.swift :: HarnessCommandsCamera.cmd:camera_state#0
 33afa62f0a965169  Volocal/Debug/HarnessCommandsCamera.swift :: HarnessCommandsCamera.install#0
 84157b09838e63a3  Volocal/Debug/HarnessCommandsCamera.swift :: HarnessCommandsCamera.local:cam#0
@@ -590,6 +590,7 @@ f5837c2c880afff7  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.Too
 78c1f06a9473979a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.ToolPassReport.pOpener#0
 cc9be69a0568d005  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.ToolPassReport[hdr]#0
 c0cc44721640c822  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.activeSeq#0
+6a0d4516f0ee6c1d  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.adoptFittedWindow#0
 f8331404a0915b90  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.alwaysRuleTexts#0
 e6d5e87f1354efa9  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.alwaysRules#0
 e18b91949b518886  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.applyPendingVisionDrop#0
@@ -721,7 +722,7 @@ de8bc9b5d2e86ce4  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.ren
 bbd1e10fd650f652  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.response#0
 5f4ede713fdeff9a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.retainedID#0
 40f946142dd178ab  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.ruleSelection#0
-54682a84bf5c215c  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.run#0
+d35754a0c2a6db47  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.run#0
 a0633984101d4090  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.sampling#0
 496518316ceb89c7  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.samplingIsUserSet#0
 cd3ae691fdbde9f9  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.selectGGUFTemplate#0
@@ -875,7 +876,8 @@ b48412647eea0164  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastGate
 51850ad6f206f708  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastRecall#0
 3c86067723743384  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastRouteGapMs#0
 f4eea17d35102209  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastUserRow#0
-15644ef32bab9d70  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.liveWindowRows#0
+888379ff929a26a8  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.liveWindow#0
+482e18bb6932ff6e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.liveWindowRows#0
 82692ef5f535483b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.llmManager#0
 7750a18d3ca6eac5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.llmShouldYieldToSpeech#0
 d9b6497d100c963c  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.loadLLMStage#0
@@ -1329,8 +1331,8 @@ b2f7c26cf2b1d0f4  Volocal/Tools/MemoryTool.swift :: MemoryTool.init#0
 1d51d3d5bb2ddb67  Volocal/Tools/MemoryTool.swift :: MemoryTool.maxResultChars#0
 0c3e64e520386ca2  Volocal/Tools/MemoryTool.swift :: MemoryTool.name#0
 a8ae40b13bd1aa2e  Volocal/Tools/MemoryTool.swift :: MemoryTool.parse#0
-787d6c5780f5b4cb  Volocal/Tools/MemoryTool.swift :: MemoryTool.render#0
-0d774afceca7aff6  Volocal/Tools/MemoryTool.swift :: MemoryTool.run#0
+85df94da3a395039  Volocal/Tools/MemoryTool.swift :: MemoryTool.render#0
+cc7ce876b051081b  Volocal/Tools/MemoryTool.swift :: MemoryTool.run#0
 55d4e72ef8a88b9f  Volocal/Tools/MemoryTool.swift :: MemoryTool.schema#0
 d2d2a4487714e6a6  Volocal/Tools/MemoryTool.swift :: MemoryTool.sources#0
 08baf17ffeab7f2d  Volocal/Tools/MemoryTool.swift :: MemoryToolText.badDate#0

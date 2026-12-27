@@ -1,11 +1,11 @@
 {
   "cmd" : "memory",
-  "endMs" : 654682589.31212497,
-  "id" : "c179835115924568",
-  "launch" : "20261226-225706-c1ba",
+  "endMs" : 703476812.38941598,
+  "id" : "c179839995317974",
+  "launch" : "20261227-123057-7809",
   "ok" : true,
   "result" : {
-    "availableMB" : 3324.9000000000001,
+    "availableMB" : 3316.9000000000001,
     "bootCeilingMB" : 4096,
     "bootOrder" : [
       "stt",
@@ -13,15 +13,15 @@
       "llm",
       "embedder"
     ],
-    "bootPeakMB" : 792.39999999999998,
+    "bootPeakMB" : 773.89999999999998,
     "bootPeakPass" : true,
-    "bootPeakPctOfCeiling" : 19.300000000000001,
+    "bootPeakPctOfCeiling" : 18.899999999999999,
     "ceilingMB" : 4096,
     "components" : {
-      "embedder" : 2.5,
-      "llm" : 530.39999999999998,
-      "stt" : 109.7,
-      "tts" : 93.400000000000006
+      "embedder" : 0.20000000000000001,
+      "llm" : 541.79999999999995,
+      "stt" : 102.8,
+      "tts" : 70.5
     },
     "coreMLFirst" : true,
     "entitled" : true,
@@ -33,39 +33,39 @@
       "threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf" : "fits",
       "unsloth\/Qwen3-1.7B-GGUF\/Qwen3-1.7B-Q4_K_M.gguf" : "fits"
     },
-    "footprintMB" : 771.10000000000002,
+    "footprintMB" : 779.10000000000002,
     "lifecycle" : {
       "backgroundUnloads" : 2,
       "isInactive" : false,
       "lastParkFreedMB" : 1178.0999999999999,
-      "lastReloadMs" : 1435.850977897644,
+      "lastReloadMs" : 1471.7990159988403,
       "lastWarningDetail" : {
-        "availableMB" : 3246.5999999999999,
-        "checkpointMB" : 68.099999999999994,
+        "availableMB" : 3212.4000000000001,
+        "checkpointMB" : 59.899999999999999,
         "checkpoints" : [
           {
             "kind" : "system",
-            "mb" : 32.799999999999997,
-            "tokens" : 1154
+            "mb" : 27.899999999999999,
+            "tokens" : 738
           },
           {
             "kind" : "rolling",
-            "mb" : 35.299999999999997,
-            "tokens" : 1369
+            "mb" : 31.899999999999999,
+            "tokens" : 1080
           }
         ],
         "excessMB" : 0,
-        "footprintMB" : 849.39999999999998,
+        "footprintMB" : 883.60000000000002,
         "limitMB" : 4096,
         "pendingReturnMB" : 0,
-        "plannedAvailableMB" : 3235.6999999999998,
+        "plannedAvailableMB" : 2570.4000000000001,
         "plannedFootprintMB" : 1465.8,
         "projectorMB" : 0,
         "projectorRebuildSeconds" : 0,
-        "readTokensPerSecond" : 181,
+        "readTokensPerSecond" : 128,
         "rebuildSeconds" : 0,
-        "settledExtraMB" : -673.64420318603516,
-        "settledExtraRecorded" : true,
+        "settledExtraMB" : 0,
+        "settledExtraRecorded" : false,
         "shed" : [
 
         ],
@@ -83,28 +83,28 @@
     },
     "llm" : {
       "estimate" : {
-        "actualMB" : 540.5,
+        "actualMB" : 542.5,
         "arch" : "qwen35",
-        "errorPercent" : 2.1000000000000001,
+        "errorPercent" : 1.7,
         "estMB" : 551.60000000000002,
         "source" : "anchored"
       },
       "loaded" : true,
-      "measuredResidentMB" : 432.30000000000001,
+      "measuredResidentMB" : 0.10000000000000001,
       "nCtx" : 36864,
       "parkedForBackground" : false
     },
     "llmCheckpointMB" : 0,
     "llmModelSizeMB" : 1178.0999999999999,
     "noLLMCeilingMB" : 4096,
-    "othersMB" : 240.80000000000001,
+    "othersMB" : 237.30000000000001,
     "perComponent" : {
-      "llm" : 530.39999999999998,
+      "llm" : 541.79999999999995,
       "llmCheckpoint" : 0,
-      "stt" : 109.7,
-      "tts" : 93.400000000000006
+      "stt" : 102.8,
+      "tts" : 70.5
     },
     "physicalMemoryMB" : 5639.8999999999996
   },
-  "startMs" : 654682589.04945803
+  "startMs" : 703476812.15070796
 }

@@ -1,8 +1,8 @@
 {
   "cmd" : "set_setting",
-  "endMs" : 671221212.74620795,
-  "id" : "c179836769718349",
-  "launch" : "20261227-033356-3f61",
+  "endMs" : 702274174.10920799,
+  "id" : "c179839875129565",
+  "launch" : "20261227-121047-ad3f",
   "ok" : true,
   "result" : {
     "activeModelID" : "volocal-v3-Q4_K_S.gguf",
@@ -50,21 +50,10 @@
         "nGpuLayers" : 99,
         "nSeqMax" : 1,
         "useMmap" : true
-      },
-      "volocal-v3-Q4_K_S.gguf" : {
-        "cacheTypeK" : "f16",
-        "cacheTypeV" : "f16",
-        "flashAttn" : "auto",
-        "kvUnified" : false,
-        "nBatch" : 512,
-        "nCtx" : 0,
-        "nGpuLayers" : 99,
-        "nSeqMax" : 1,
-        "useMmap" : true
       }
     },
     "debug" : {
-      "moodPrefill" : true,
+      "moodPrefill" : false,
       "sleepScale" : 1
     },
     "face" : {
@@ -114,6 +103,7 @@
     "loadingOverride" : null,
     "memory" : {
       "autoRecall" : true,
+      "longestWaitSeconds" : 60,
       "summariseEvery" : "2weeks"
     },
     "migratedFrom" : null,
@@ -133,5 +123,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 671221204.23162496
+  "startMs" : 702274172.59837496
 }

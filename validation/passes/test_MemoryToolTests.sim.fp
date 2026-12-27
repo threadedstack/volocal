@@ -1,4 +1,4 @@
-b46533cf6ef1c9631f2e3f9dd7ba5b6c5eb12ea9b708ba152b04ab168c8e6d64
+d008afafe84a74225bffb16f6b3d5c91614f55d7ee5ea553841f264b1c77f5e2
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -818,7 +818,7 @@ e19d1e4a0c8d3c7a  Volocal/Pipeline/PipelineView.swift :: TranscriptOverlay.pipel
 ef24b57453624dc6  Volocal/Pipeline/PipelineView.swift :: TranscriptOverlay.sides#0
 6c1ad0aca55838c1  Volocal/Pipeline/PipelineView.swift :: TranscriptOverlay[hdr]#0
 55aac2c2aa641984  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: <rest>
-8e0dc3a1ad15e9b4  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: VoicePipeline.memoryToolSearch#0
+7d718fc398aa4136  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: VoicePipeline.memoryToolSearch#0
 704ce7303b0d394b  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: VoicePipeline.memoryToolSources#0
 e5c0d813567d18b4  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: VoicePipeline[hdr]#0
 baca626eb337095a  Volocal/Pipeline/VoicePipeline.swift :: <rest>
@@ -834,7 +834,7 @@ f4f78204679d173b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.MoodFire
 95bb536a838b11b2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.activeRoute#0
 3e7e79500612851b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.appActive#0
 2e46a0ba682984c6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.apply#0
-a00e2963773fe17e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.attachTimeline#0
+410ef52a2ef2d43b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.attachTimeline#0
 a894bb66a172f419  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.attaching#0
 4748e241520ee6b1  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.bargeConfirmed#0
 d25cf68ddb6238a5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.bargeIns#0
@@ -874,6 +874,7 @@ cd1d0cd7fcbd47ea  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.echoRetu
 412775683c1c4914  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.fireMood#0
 e12b1120616a1356  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.firedSegments#0
 e782431971fa8c2d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.firstPartialAt#0
+142b121d87af56bd  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.firstVerbatim#0
 ec2fa0b580d82829  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.flushSpeechText#0
 4344817ef2f16805  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.gapPending#0
 6bf4996fdd199cc6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.gate#0
@@ -902,7 +903,8 @@ b48412647eea0164  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastGate
 51850ad6f206f708  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastRecall#0
 3c86067723743384  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastRouteGapMs#0
 f4eea17d35102209  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastUserRow#0
-15644ef32bab9d70  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.liveWindowRows#0
+888379ff929a26a8  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.liveWindow#0
+482e18bb6932ff6e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.liveWindowRows#0
 82692ef5f535483b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.llmManager#0
 7750a18d3ca6eac5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.llmShouldYieldToSpeech#0
 ad5ddeed77167113  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.loadingStatus#0
@@ -1005,6 +1007,7 @@ b26a2489d48b38e3  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.tracker#
 d7d109effd637e6c  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.turnRevision#0
 a13515de4c5ff346  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.updateClauseLimit#0
 86e85a52770e08e5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.utteranceContext#0
+78ca6c728106b59d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.verbatimRowsOfNextRequest#0
 bf63d0a3629799d7  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.vision#0
 062514a9d11f1071  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.workDirectory#0
 d342a4e54996ced5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.writtenReply#0
@@ -1223,8 +1226,8 @@ b2f7c26cf2b1d0f4  Volocal/Tools/MemoryTool.swift :: MemoryTool.init#0
 1d51d3d5bb2ddb67  Volocal/Tools/MemoryTool.swift :: MemoryTool.maxResultChars#0
 0c3e64e520386ca2  Volocal/Tools/MemoryTool.swift :: MemoryTool.name#0
 a8ae40b13bd1aa2e  Volocal/Tools/MemoryTool.swift :: MemoryTool.parse#0
-787d6c5780f5b4cb  Volocal/Tools/MemoryTool.swift :: MemoryTool.render#0
-0d774afceca7aff6  Volocal/Tools/MemoryTool.swift :: MemoryTool.run#0
+85df94da3a395039  Volocal/Tools/MemoryTool.swift :: MemoryTool.render#0
+cc7ce876b051081b  Volocal/Tools/MemoryTool.swift :: MemoryTool.run#0
 55d4e72ef8a88b9f  Volocal/Tools/MemoryTool.swift :: MemoryTool.schema#0
 d2d2a4487714e6a6  Volocal/Tools/MemoryTool.swift :: MemoryTool.sources#0
 08baf17ffeab7f2d  Volocal/Tools/MemoryTool.swift :: MemoryToolText.badDate#0
@@ -1420,6 +1423,7 @@ c4882959d200dd10  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.sources#
 f8e201b13317bb9f  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testACrashThatLeavesOnlyAPrefixOfAStepRestoresThatPrefix#0
 4db7157a505ff4d6  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testACutTurnStopsTheSeamSearch#0
 7999b9772632aa8f  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testAFailedSearchIsAnErrorResultNeverNothingFound#0
+27f1b2f8003bb6e3  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testAGateThatPassesNothingLeavesTheFullTextRankingToAnswer#0
 a0c00a68b589f334  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testAHitThatDoesNotFitIsSkippedAndTheNextShorterOneTried#0
 11eed6d5fe0a9a0f  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testAQuantityNotMeasuredYetDoesNotBound#0
 0a3d540bea5f8fc6  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testAResultWithoutItsCallIsKeptAndSurfaced#0
@@ -1434,9 +1438,10 @@ fcb27969e8b2c240  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testAnUn
 cb787e34585b9144  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testEachBlockIsCountedOnce#0
 e12c8eed50ccc3e6  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testNothingFound#0
 29cb2d5cd02cbfa6  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testSchemaAndSpec#0
+b253f0374ad8d4d3  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testTheBestHitIsKeptWholeWhenItAloneTakesLongerToReadThanTheWaitAllows#0
 ce8d67699b19affd  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testTheDatesNarrowTheScanTheGateIsComputedOver#0
 5281e3d3febeff5c  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testTheEndDayStopsAtTheStartOfTheNextDay#0
-ab0652ea90ebb941  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testTheFreeCellsBoundTheResultInWholeHits#0
+657c4acd75454635  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testTheFreeCellsBoundTheResultInWholeHits#0
 aa48e879ccdff438  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testTheLiveWindowIsLeftOut#0
 c39d825f9bec51a0  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testTheMemoryToolSectionIsPinned#0
 b23e00e86417b325  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testTheModelsLimitSetsHowManyHitsAndSkipsTheGate#0
@@ -1444,6 +1449,8 @@ cab636e7d5c25ff7  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testTheM
 1e3638cbb9171679  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testTheMoodInstructionCarriesTheExistingToolLeadWhenTheMemoryToolIsOnOffer#0
 8a7b118a5ee0a221  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testThePipelinesToolIsBoundedByTheFreeCellsOfTheBudget#0
 077d379adf40db3a  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testTheResultIsNotCutByTheLoopsDefaultTrimAndNoLineIsCut#0
+aefb9d5cb0693151  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testTheRowsARequestCarriesVerbatimStartWhereItsBlockLeavesOff#0
+f7fd2c52c095c196  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testTheSeamReturnsARowANoteCoversAndLeavesOutTheLiveWindow#0
 3feb5ce518f0603f  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testTheSeamWithTheSearchModelReturnsTheRowsThatPassTheGate#0
 747768e8f0ffd16d  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testTheSeamWithoutTheSearchModelAnswersFromFullTextAndALimitReturnsExactlyThatMany#0
 fe5eb81ad6312af3  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testTheSpecIsOfferedThroughTheRegistryAndTheRemoteRequestAndEveryFormat#0

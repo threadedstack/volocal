@@ -1,4 +1,4 @@
-408a935a6a06365c645951d218326e0e732b573e470c6569543a54569013b8aa
+bcaa6df16c6b8c2377f896ade3b5476c3e13520111d742160f648aaeea40ab33
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -731,7 +731,8 @@ b48412647eea0164  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastGate
 51850ad6f206f708  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastRecall#0
 3c86067723743384  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastRouteGapMs#0
 f4eea17d35102209  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastUserRow#0
-15644ef32bab9d70  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.liveWindowRows#0
+888379ff929a26a8  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.liveWindow#0
+482e18bb6932ff6e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.liveWindowRows#0
 82692ef5f535483b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.llmManager#0
 7750a18d3ca6eac5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.llmShouldYieldToSpeech#0
 ad5ddeed77167113  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.loadingStatus#0
@@ -848,4 +849,4 @@ d342a4e54996ced5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.writtenR
 c0765959b4ffd08f  Volocal/Pipeline/VoicePipeline.swift :: logger#0
 3b1d2bc0b57a550d  docs/privacy-policy.html :: <file>
 45d0c4c9f43da1ad  scripts/fixtures/recall-seed.py :: <file>
-f837f59bc7d14b89  validation/t03-remote.sh :: <file>
+b6d8e6c98f385bd1  validation/t03-remote.sh :: <file>

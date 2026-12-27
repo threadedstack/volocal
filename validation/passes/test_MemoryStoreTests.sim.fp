@@ -1,4 +1,4 @@
-4603f358efabae2ae1e3051722f09cd48908e47bf1c429355a601f452e720734
+67186c13a494d4934c5b8e69ee613b240490b2c65e430b69377e600648d8bf4a
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -439,8 +439,8 @@ a7dcec95662207cf  Volocal/Tools/MemoryTool.swift :: MemoryTool.description#0
 b2f7c26cf2b1d0f4  Volocal/Tools/MemoryTool.swift :: MemoryTool.init#0
 0c3e64e520386ca2  Volocal/Tools/MemoryTool.swift :: MemoryTool.name#0
 a8ae40b13bd1aa2e  Volocal/Tools/MemoryTool.swift :: MemoryTool.parse#0
-787d6c5780f5b4cb  Volocal/Tools/MemoryTool.swift :: MemoryTool.render#0
-0d774afceca7aff6  Volocal/Tools/MemoryTool.swift :: MemoryTool.run#0
+85df94da3a395039  Volocal/Tools/MemoryTool.swift :: MemoryTool.render#0
+cc7ce876b051081b  Volocal/Tools/MemoryTool.swift :: MemoryTool.run#0
 55d4e72ef8a88b9f  Volocal/Tools/MemoryTool.swift :: MemoryTool.schema#0
 d2d2a4487714e6a6  Volocal/Tools/MemoryTool.swift :: MemoryTool.sources#0
 08baf17ffeab7f2d  Volocal/Tools/MemoryTool.swift :: MemoryToolText.badDate#0

@@ -1,8 +1,8 @@
 {
   "cmd" : "llm_parity",
-  "endMs" : 667600870.39837503,
-  "id" : "c17983640637124",
-  "launch" : "20261227-023041-8919",
+  "endMs" : 718549645.48841596,
+  "id" : "c17984150125459",
+  "launch" : "20261227-163905-53f7",
   "ok" : true,
   "result" : {
     "arch" : "gemma3",
@@ -13,7 +13,7 @@
     "fullPrefill" : {
       "arch" : "gemma3",
       "checkpointMB" : 0,
-      "footprintMB" : 1820.3,
+      "footprintMB" : 1202.9000000000001,
       "recurrent" : false,
       "reuse" : false,
       "snapshots" : 0,
@@ -23,7 +23,7 @@
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 1132.1277500000001,
+          "prefillMs" : 1185.5136669999999,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
           "reply" : "[mood:neutral]Hello there, it’s nice to meet you.",
@@ -31,13 +31,13 @@
           "thermal" : 2,
           "thermalLabel" : "serious",
           "total" : 528,
-          "ttftMs" : 1303.130030632019
+          "ttftMs" : 1369.1999912261963
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
           "mode" : "full",
-          "prefillMs" : 3615.6349169999999,
+          "prefillMs" : 3977.3538749999998,
           "prompt" : "What is a good name for a pet goldfish?",
           "reason" : "max",
           "reply" : "[mood:playful]That’s a great question! Some fun names for a goldfish include Finny, Bubbles, or",
@@ -45,13 +45,13 @@
           "thermal" : 2,
           "thermalLabel" : "serious",
           "total" : 564,
-          "ttftMs" : 4007.5830221176147
+          "ttftMs" : 4329.882025718689
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
           "mode" : "full",
-          "prefillMs" : 1388.5370419999999,
+          "prefillMs" : 1363.4300410000001,
           "prompt" : "Tell me one fun fact about the moon.",
           "reason" : "max",
           "reply" : "[mood:curious]The moon is actually made of iron! It has a very thin, rocky surface, and it slowly changes",
@@ -59,7 +59,7 @@
           "thermal" : 2,
           "thermalLabel" : "serious",
           "total" : 610,
-          "ttftMs" : 1809.1748952865601
+          "ttftMs" : 1780.0179719924927
         }
       ]
     },
@@ -71,7 +71,7 @@
     "withReuse" : {
       "arch" : "gemma3",
       "checkpointMB" : 0,
-      "footprintMB" : 1820.0999999999999,
+      "footprintMB" : 1212.9000000000001,
       "recurrent" : false,
       "reuse" : true,
       "snapshots" : 0,
@@ -81,7 +81,7 @@
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 759.81600000000003,
+          "prefillMs" : 762.71349999999995,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
           "reply" : "[mood:neutral]Hello there, it’s nice to meet you.",
@@ -89,13 +89,13 @@
           "thermal" : 2,
           "thermalLabel" : "serious",
           "total" : 528,
-          "ttftMs" : 895.95091342926025
+          "ttftMs" : 899.5739221572876
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
           "mode" : "seq_rm",
-          "prefillMs" : 2.6904170000000001,
+          "prefillMs" : 2.7915839999999998,
           "prompt" : "What is a good name for a pet goldfish?",
           "reason" : "max",
           "reply" : "[mood:playful]That’s a great question! Some fun names for a goldfish include Finny, Bubbles, or",
@@ -103,13 +103,13 @@
           "thermal" : 2,
           "thermalLabel" : "serious",
           "total" : 564,
-          "ttftMs" : 130.2419900894165
+          "ttftMs" : 131.05499744415283
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
           "mode" : "seq_rm",
-          "prefillMs" : 2.6055419999999998,
+          "prefillMs" : 2.4524590000000002,
           "prompt" : "Tell me one fun fact about the moon.",
           "reason" : "max",
           "reply" : "[mood:curious]The moon is actually made of iron! It has a very thin, rocky surface, and it slowly changes",
@@ -117,10 +117,10 @@
           "thermal" : 2,
           "thermalLabel" : "serious",
           "total" : 610,
-          "ttftMs" : 137.03000545501709
+          "ttftMs" : 136.39497756958008
         }
       ]
     }
   },
-  "startMs" : 667587173.68029106
+  "startMs" : 718535491.80370796
 }

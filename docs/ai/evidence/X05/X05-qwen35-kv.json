@@ -3,24 +3,24 @@
  "q8_0": {
   "arch": "qwen35",
   "decodeTokens": 31,
-  "decodeTokensPerSecond": 7.714373272566135,
-  "footprintAfterGenMB": 386.5,
-  "footprintAfterMB": 911.6,
-  "footprintBeforeMB": 827.1,
-  "footprintDeltaMB": 84.4,
+  "decodeTokensPerSecond": 7.922166212632008,
+  "footprintAfterGenMB": 349.8,
+  "footprintAfterMB": 874.6,
+  "footprintBeforeMB": 790.6,
+  "footprintDeltaMB": 84.1,
   "genOverBeforeMB": 0,
-  "maxChunkMs": 730.895292,
+  "maxChunkMs": 897.980625,
   "model": "volocal-v3-Q4_K_S.gguf",
   "prefillChunks": 2,
-  "prefillMs": 733.653167,
-  "prefillTokensPerSecond": 193.5519485053896,
+  "prefillMs": 900.748875,
+  "prefillTokensPerSecond": 157.64660266714182,
   "promptTokens": 142,
   "reply": "[mood:playful] Hello! That sentence is so famous it's been used in puzzles, so I'm not even surprised it's on repeat.",
   "report": {
    "cacheTypeK": "q8_0",
    "cacheTypeV": "q8_0",
    "flashAttn": "enabled",
-   "measuredResidentMB": 45.1,
+   "measuredResidentMB": 45.4,
    "nBatch": 512,
    "nCtx": 4096,
    "nGpuLayers": 99,
@@ -30,7 +30,7 @@
    "retriedF16": false,
    "vocabSize": 248320
   },
-  "ttftMs": 984.0297909975052
+  "ttftMs": 1227.9384579658508
  },
  "quality": {
   "arch": "qwen35",
@@ -47,7 +47,7 @@
      "cacheTypeK": "f16",
      "cacheTypeV": "f16",
      "flashAttn": "auto",
-     "measuredResidentMB": 43.8,
+     "measuredResidentMB": 43.7,
      "nBatch": 512,
      "nCtx": 2048,
      "nGpuLayers": 99,
@@ -85,17 +85,17 @@
  "retry": {
   "arch": "qwen35",
   "decodeTokens": 31,
-  "decodeTokensPerSecond": 9.654068446240325,
-  "footprintAfterGenMB": 381.2,
-  "footprintAfterMB": 900.8,
-  "footprintBeforeMB": 820.3,
-  "footprintDeltaMB": 80.5,
+  "decodeTokensPerSecond": 11.667124873105214,
+  "footprintAfterGenMB": 344.1,
+  "footprintAfterMB": 862,
+  "footprintBeforeMB": 781.6,
+  "footprintDeltaMB": 80.3,
   "genOverBeforeMB": 0,
-  "maxChunkMs": 723.482333,
+  "maxChunkMs": 626.620041,
   "model": "volocal-v3-Q4_K_S.gguf",
   "prefillChunks": 2,
-  "prefillMs": 725.581542,
-  "prefillTokensPerSecond": 195.70508865011894,
+  "prefillMs": 628.829416,
+  "prefillTokensPerSecond": 225.81640805429493,
   "promptTokens": 142,
   "reply": "[mood:playful] Hello! That sentence is so famous it's been used in puzzles, so I'm not even surprised it's on repeat.",
   "report": {
@@ -112,6 +112,6 @@
    "retriedF16": true,
    "vocabSize": 248320
   },
-  "ttftMs": 951.9422500133514
+  "ttftMs": 824.2510839700699
  }
 }

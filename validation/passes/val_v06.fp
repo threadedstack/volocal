@@ -1,4 +1,4 @@
-2087410023cef256ac5f32c1e412d3d621dc2963defadbc2221e78c2cd179a6d
+d55a3d22a6b2ab725206b9230b288710dd2cdafe4831dba86cb407091de34de0
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -102,7 +102,7 @@ b7a4a74937b2f3ac  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.state:s
 b3578e64edb8f298  Volocal/Debug/HarnessCommands.swift :: HarnessCommands[hdr]#0
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsCamera.swift :: <rest>
 f1771c712d856da7  Volocal/Debug/HarnessCommandsCamera.swift :: HarnessCommandsCamera.cmd:camera#0
-4110d3221bd68377  Volocal/Debug/HarnessCommandsCamera.swift :: HarnessCommandsCamera.cmd:camera_source#0
+a8fb8ab74c7333bc  Volocal/Debug/HarnessCommandsCamera.swift :: HarnessCommandsCamera.cmd:camera_source#0
 33afa62f0a965169  Volocal/Debug/HarnessCommandsCamera.swift :: HarnessCommandsCamera.install#0
 84157b09838e63a3  Volocal/Debug/HarnessCommandsCamera.swift :: HarnessCommandsCamera.local:cam#0
 50cac79bd936e7a1  Volocal/Debug/HarnessCommandsCamera.swift :: HarnessCommandsCamera.local:h#0

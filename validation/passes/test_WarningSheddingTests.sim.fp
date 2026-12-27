@@ -1,4 +1,4 @@
-3c682c8dc0d1e3b57b6a55ceefb6df526923159ff7d30e449c52c9a4994da8af
+ef64b7007894e251ca2355f292d3d83e7047a16ed4dacf98e1295cbccb1be3ea
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -436,7 +436,7 @@ e0c1aeeff41237cc  Volocal/Memory/RollupJob.swift :: RollupJob.overflow#0
 87bcec70a73084a1  Volocal/Memory/RollupJob.swift :: RollupJob.rejections#0
 8977c512bcf39e9c  Volocal/Memory/RollupJob.swift :: RollupJob.resolve#0
 246a36fac1ffc989  Volocal/Memory/RollupJob.swift :: RollupJob.rules#0
-857ebb6b08011ec7  Volocal/Memory/RollupJob.swift :: RollupJob.run#0
+613251ecd5030330  Volocal/Memory/RollupJob.swift :: RollupJob.run#0
 f2fda523464a8c85  Volocal/Memory/RollupJob.swift :: RollupJob.splitLimit#0
 23cee1d39fe67337  Volocal/Memory/RollupJob.swift :: RollupJob.standing#0
 6dacf485f4cb6161  Volocal/Memory/RollupJob.swift :: RollupJob.state#0
@@ -610,6 +610,7 @@ fa8064f22b29fa2c  Volocal/Models/ModelGeometry.swift :: ModelGeometry.valueLengt
 55aac2c2aa641984  Volocal/Pipeline/NoteJob.swift :: <rest>
 e0de6504f6bc49eb  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.available#0
 079503363c62bf89  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.chunk#0
+e52059ba1272df21  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.closed#0
 7eba5f8bd0c6580c  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.source#0
 75a437bacbea0218  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.sourceTokens#0
 c0dbdc4ca591c818  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan[hdr]#0
@@ -622,11 +623,12 @@ a868efd71bbe9372  Volocal/Pipeline/NoteJob.swift :: NoteJob.failures#0
 185504d661bae52e  Volocal/Pipeline/NoteJob.swift :: NoteJob.init#0
 3f54c98e257c945f  Volocal/Pipeline/NoteJob.swift :: NoteJob.jobName#0
 a51b8008e9ba2b40  Volocal/Pipeline/NoteJob.swift :: NoteJob.jobs#0
+da924b88e28d8eac  Volocal/Pipeline/NoteJob.swift :: NoteJob.joinedThenRefused#0
 e338751ad8255a65  Volocal/Pipeline/NoteJob.swift :: NoteJob.json#0
 950d99f2f9064dbf  Volocal/Pipeline/NoteJob.swift :: NoteJob.lastFinal#0
 920a6b2570db4772  Volocal/Pipeline/NoteJob.swift :: NoteJob.lastSystem#0
 6ff4d42e254e054c  Volocal/Pipeline/NoteJob.swift :: NoteJob.name#0
-5a410a4c14218b44  Volocal/Pipeline/NoteJob.swift :: NoteJob.nextPlan#0
+1f0526f47bdbb155  Volocal/Pipeline/NoteJob.swift :: NoteJob.nextPlan#0
 acf7f8f2bca2e71e  Volocal/Pipeline/NoteJob.swift :: NoteJob.onRulesUsed#0
 07d7c90105ee4d6d  Volocal/Pipeline/NoteJob.swift :: NoteJob.onWritten#0
 22c87ed9240b8b33  Volocal/Pipeline/NoteJob.swift :: NoteJob.order#0
@@ -635,7 +637,7 @@ acf7f8f2bca2e71e  Volocal/Pipeline/NoteJob.swift :: NoteJob.onRulesUsed#0
 353433ae407fdbf0  Volocal/Pipeline/NoteJob.swift :: NoteJob.remember#0
 246a36fac1ffc989  Volocal/Pipeline/NoteJob.swift :: NoteJob.rules#0
 0244a492742e858a  Volocal/Pipeline/NoteJob.swift :: NoteJob.rulesUsed#0
-6c4ace6fe550ac0c  Volocal/Pipeline/NoteJob.swift :: NoteJob.run#0
+635bda2429d250d2  Volocal/Pipeline/NoteJob.swift :: NoteJob.run#0
 cf15e8508529a580  Volocal/Pipeline/NoteJob.swift :: NoteJob.size#0
 f079b52bdf51e8ab  Volocal/Pipeline/NoteJob.swift :: NoteJob.sizes#0
 bae5c5b6d211766b  Volocal/Pipeline/NoteJob.swift :: NoteJob.stepPending#0

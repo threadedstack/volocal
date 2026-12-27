@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 643600046.19508302,
-  "id" : "c17983400715678",
-  "launch" : "20261226-194041-a12e",
+  "endMs" : 697373088.25358295,
+  "id" : "c179839384113462",
+  "launch" : "20261227-102655-4b9a",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 1498.6881249351427,
-    "history" : 4,
+    "firstTokenMs" : 1529.2238749098033,
+    "history" : 6,
     "prefix" : {
-      "mode" : "full",
+      "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 0,
-      "total" : 1765
+      "reused" : 2408,
+      "total" : 2424
     },
     "recall" : {
       "block" : "",
@@ -24,7 +24,7 @@
 
       ],
       "passed" : 0,
-      "query" : "How many minutes did I spend with Xyumykan? Look it up in your memory.",
+      "query" : "How many minutes did I spend with Zvorvoki? Look it up in your memory.",
       "rows" : [
 
       ],
@@ -33,7 +33,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 151,
+      "seq" : 351,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,14 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "I remember you spent 627 minutes swimming with Xyumykan at the lake!",
+    "reply" : "You spent 760 minutes with them, fixing a bicycle. That's a lovely way to spend a day.",
     "toolCalls" : [
-
+      "search_memory"
     ],
     "toolResults" : [
-
+      {
+        "name" : "search_memory",
+        "text" : "[2026-11-23, user] Today I spent 760 minutes repairing a bicycle with Zvorvoki.\n[2026-11-23, assistant] That sounds like a good use of 760 minutes with Zvorvoki."
+      }
     ],
-    "totalMs" : 5883.0431665992364
+    "totalMs" : 8154.1397916153073
   },
-  "startMs" : 643594162.77950001
+  "startMs" : 697364933.53104103
 }

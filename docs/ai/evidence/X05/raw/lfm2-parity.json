@@ -1,126 +1,126 @@
 {
   "cmd" : "llm_parity",
-  "endMs" : 667687025.84658301,
-  "id" : "c179836415015534",
-  "launch" : "20261227-023041-8919",
+  "endMs" : 718631608.15870798,
+  "id" : "c179841509526842",
+  "launch" : "20261227-163905-53f7",
   "ok" : true,
   "result" : {
-    "arch" : "gemma3",
+    "arch" : "lfm2",
     "diffs" : [
 
     ],
     "equal" : true,
     "fullPrefill" : {
-      "arch" : "gemma3",
+      "arch" : "lfm2",
       "checkpointMB" : 0,
-      "footprintMB" : 1820.4000000000001,
-      "recurrent" : false,
+      "footprintMB" : 1812.8,
+      "recurrent" : true,
       "reuse" : false,
-      "snapshots" : 0,
-      "supportsPrefixReuse" : true,
+      "snapshots" : 3,
+      "supportsPrefixReuse" : false,
       "turns" : [
         {
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 1005.8507499999999,
+          "prefillMs" : 625.20037500000001,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
-          "reply" : "[mood:neutral]Hello there, it’s nice to meet you.",
+          "reply" : "[mood:friendly] Hello Sam, I'm here to help you with any questions you have!",
           "reused" : 0,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 528,
-          "ttftMs" : 1162.5329256057739
+          "total" : 487,
+          "ttftMs" : 1389.6430730819702
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
           "mode" : "full",
-          "prefillMs" : 2308.2773339999999,
+          "prefillMs" : 3771.5971669999999,
           "prompt" : "What is a good name for a pet goldfish?",
           "reason" : "max",
-          "reply" : "[mood:playful]That’s a great question! Some fun names for a goldfish include Finny, Bubbles, or",
+          "reply" : "[mood:curious] A good name for a pet goldfish could be \"Finley\" or \"Bubbles\"—both",
           "reused" : 0,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 564,
-          "ttftMs" : 2952.0710706710815
+          "total" : 529,
+          "ttftMs" : 4006.0399770736694
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
           "mode" : "full",
-          "prefillMs" : 1560.081541,
+          "prefillMs" : 1895.8812089999999,
           "prompt" : "Tell me one fun fact about the moon.",
           "reason" : "max",
-          "reply" : "[mood:curious]The moon is actually made of iron! It has a very thin, rocky surface, and it slowly changes",
+          "reply" : "[mood:amazed] Did you know the moon is about 384,400 kilometers away from Earth, and it takes roughly",
           "reused" : 0,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 610,
-          "ttftMs" : 2003.4899711608887
+          "total" : 576,
+          "ttftMs" : 2177.1279573440552
         }
       ]
     },
     "modes" : [
       "full",
-      "seq_rm",
-      "seq_rm"
+      "checkpoint",
+      "checkpoint"
     ],
     "withReuse" : {
-      "arch" : "gemma3",
-      "checkpointMB" : 0,
-      "footprintMB" : 1820,
-      "recurrent" : false,
+      "arch" : "lfm2",
+      "checkpointMB" : 12.313304901123047,
+      "footprintMB" : 1836.8,
+      "recurrent" : true,
       "reuse" : true,
-      "snapshots" : 0,
-      "supportsPrefixReuse" : true,
+      "snapshots" : 3,
+      "supportsPrefixReuse" : false,
       "turns" : [
         {
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 759.89449999999999,
+          "prefillMs" : 920.99979199999996,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
-          "reply" : "[mood:neutral]Hello there, it’s nice to meet you.",
+          "reply" : "[mood:friendly] Hello Sam, I'm here to help you with any questions you have!",
           "reused" : 0,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 528,
-          "ttftMs" : 893.04995536804199
+          "total" : 487,
+          "ttftMs" : 1035.0390672683716
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
-          "mode" : "seq_rm",
-          "prefillMs" : 2.5990000000000002,
+          "mode" : "checkpoint",
+          "prefillMs" : 135.71141700000001,
           "prompt" : "What is a good name for a pet goldfish?",
           "reason" : "max",
-          "reply" : "[mood:playful]That’s a great question! Some fun names for a goldfish include Finny, Bubbles, or",
-          "reused" : 541,
+          "reply" : "[mood:curious] A good name for a pet goldfish could be \"Finley\" or \"Bubbles\"—both",
+          "reused" : 465,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 564,
-          "ttftMs" : 131.99102878570557
+          "total" : 529,
+          "ttftMs" : 260.9260082244873
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
-          "mode" : "seq_rm",
-          "prefillMs" : 2.3856250000000001,
+          "mode" : "checkpoint",
+          "prefillMs" : 154.85400000000001,
           "prompt" : "Tell me one fun fact about the moon.",
           "reason" : "max",
-          "reply" : "[mood:curious]The moon is actually made of iron! It has a very thin, rocky surface, and it slowly changes",
-          "reused" : 588,
+          "reply" : "[mood:amazed] Did you know the moon is about 384,400 kilometers away from Earth, and it takes roughly",
+          "reused" : 509,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 610,
-          "ttftMs" : 129.8530101776123
+          "total" : 576,
+          "ttftMs" : 284.78395938873291
         }
       ]
     }
   },
-  "startMs" : 667673984.41808295
+  "startMs" : 718618334.02337503
 }

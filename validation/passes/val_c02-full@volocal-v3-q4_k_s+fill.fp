@@ -1,4 +1,4 @@
-cc27d7dc087a76cb0fd0f0dd27229ddf608483b30cfe35f6f8dc72486d630be7
+e202dccad6ec48ea8888de25af5443a015e905dfdea49cfcab06a43fa14966c8
 v2
 f3bdecaa1fcfb3d5  Volocal/Debug/HarnessCommands.swift :: <rest>
 663c519b5498b74a  Volocal/Debug/HarnessCommands.swift :: HarnessCommands.cmd:get_settings#0
@@ -18,7 +18,7 @@ cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsBackground.swift :: <rest>
 a1a949fbba5bea14  Volocal/Debug/HarnessCommandsBackground.swift :: HarnessCommandsBackground.cmd:bg_fill#0
 6561451cfc406257  Volocal/Debug/HarnessCommandsBackground.swift :: HarnessCommandsBackground.cmd:bg_state#0
 a9f9edccb886b05c  Volocal/Debug/HarnessCommandsBackground.swift :: HarnessCommandsBackground.cmd:bg_turn#0
-d2767e50f96a3bb1  Volocal/Debug/HarnessCommandsBackground.swift :: HarnessCommandsBackground.cmd:bg_wait#0
+05e3636396eafe9d  Volocal/Debug/HarnessCommandsBackground.swift :: HarnessCommandsBackground.cmd:bg_wait#0
 8f3955dd84c329f1  Volocal/Debug/HarnessCommandsBackground.swift :: HarnessCommandsBackground.cmd:side_build_cancel#0
 171b420db0fef313  Volocal/Debug/HarnessCommandsBackground.swift :: HarnessCommandsBackground.cmd:step_state#0
 209e629621c45ddd  Volocal/Debug/HarnessCommandsBackground.swift :: HarnessCommandsBackground.install#0
@@ -751,6 +751,7 @@ f5837c2c880afff7  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.Too
 78c1f06a9473979a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.ToolPassReport.pOpener#0
 cc9be69a0568d005  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.ToolPassReport[hdr]#0
 c0cc44721640c822  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.activeSeq#0
+6a0d4516f0ee6c1d  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.adoptFittedWindow#0
 f8331404a0915b90  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.alwaysRuleTexts#0
 e6d5e87f1354efa9  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.alwaysRules#0
 e18b91949b518886  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.applyPendingVisionDrop#0
@@ -886,7 +887,7 @@ bbd1e10fd650f652  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.res
 6678ef4915fef760  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.restoreSampling#0
 5f4ede713fdeff9a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.retainedID#0
 40f946142dd178ab  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.ruleSelection#0
-54682a84bf5c215c  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.run#0
+d35754a0c2a6db47  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.run#0
 a0633984101d4090  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.sampling#0
 496518316ceb89c7  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.samplingIsUserSet#0
 cd3ae691fdbde9f9  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.selectGGUFTemplate#0
@@ -1194,7 +1195,8 @@ b48412647eea0164  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastGate
 51850ad6f206f708  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastRecall#0
 3c86067723743384  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastRouteGapMs#0
 f4eea17d35102209  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.lastUserRow#0
-15644ef32bab9d70  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.liveWindowRows#0
+888379ff929a26a8  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.liveWindow#0
+482e18bb6932ff6e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.liveWindowRows#0
 82692ef5f535483b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.llmManager#0
 7750a18d3ca6eac5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.llmShouldYieldToSpeech#0
 d9b6497d100c963c  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.loadLLMStage#0
@@ -1316,4 +1318,4 @@ bcbfa31f132a32b4  scripts/c01-lib.sh :: <file>
 0651cb4d6a551ec3  scripts/c01-model.py :: <file>
 d973b0e6df11ba1a  scripts/c02-model.py :: <file>
 29c4d75fb982fb0a  scripts/make-utterance.sh :: <file>
-df79976c754e3cbe  validation/c02-full.sh :: <file>
+1ee264cc0acaf1a6  validation/c02-full.sh :: <file>

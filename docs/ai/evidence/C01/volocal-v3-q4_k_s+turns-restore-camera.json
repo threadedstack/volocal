@@ -1,8 +1,8 @@
 {
   "cmd" : "set_setting",
-  "endMs" : 669494833.65520799,
-  "id" : "c179836597110938",
-  "launch" : "20261227-025049-08f0",
+  "endMs" : 701744355.21774995,
+  "id" : "c179839822125690",
+  "launch" : "20261227-114216-8651",
   "ok" : true,
   "result" : {
     "activeModelID" : "volocal-v3-Q4_K_S.gguf",
@@ -53,7 +53,7 @@
       }
     },
     "debug" : {
-      "moodPrefill" : true,
+      "moodPrefill" : false,
       "sleepScale" : 1
     },
     "face" : {
@@ -71,7 +71,7 @@
       "localModelID" : "volocal-v3-Q4_K_S.gguf",
       "mode" : "localOnly",
       "remote" : {
-        "baseURL" : "http:\/\/100.119.72.125:8080\/v1",
+        "baseURL" : "http:\/\/100.119.72.125:8081\/v1",
         "contextWindow" : 0,
         "modelName" : "local",
         "serverType" : "llamaCpp",
@@ -103,6 +103,7 @@
     "loadingOverride" : null,
     "memory" : {
       "autoRecall" : true,
+      "longestWaitSeconds" : 60,
       "summariseEvery" : "2weeks"
     },
     "migratedFrom" : null,
@@ -112,7 +113,7 @@
     "samplingByModelID" : {
 
     },
-    "saveCount" : 39,
+    "saveCount" : 111,
     "schemaVersion" : 4,
     "staleSentinelAtLaunch" : null,
     "templateOverrideID" : "",
@@ -122,5 +123,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 669494826.76516604
+  "startMs" : 701744351.59829104
 }

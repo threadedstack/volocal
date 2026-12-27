@@ -1,4 +1,4 @@
-eaca81cf8199e78c54e11644b3b5d1d923518b4f1173af65cbed3ef559211442
+74cbaa53c56313013e50d27bb2be9319fb19a07545bd76b33cfc444ecd682b00
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/LLM/ContextBudget.swift :: <rest>
@@ -95,6 +95,7 @@ bae5c5b6d211766b  Volocal/Memory/RollupJob.swift :: RollupJob.stepPending#0
 55aac2c2aa641984  Volocal/Pipeline/NoteJob.swift :: <rest>
 e0de6504f6bc49eb  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.available#0
 079503363c62bf89  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.chunk#0
+e52059ba1272df21  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.closed#0
 7eba5f8bd0c6580c  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.source#0
 75a437bacbea0218  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.sourceTokens#0
 c0dbdc4ca591c818  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan[hdr]#0

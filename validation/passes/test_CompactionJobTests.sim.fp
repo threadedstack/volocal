@@ -1,4 +1,4 @@
-d5f98ce4ebe4e5951d4ff4ccef60d95dbcbd685ca4cadff94f25851b962148e6
+5eb9a22722d21a7e06eadb29dc612c7c66a93f238c1ce418902496d44b818ef4
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -288,9 +288,11 @@ c477b09c69b00816  Volocal/LLM/CompactionJob.swift :: CompactionJob.Exchange.last
 94ef126557e1c5aa  Volocal/LLM/CompactionJob.swift :: CompactionJob.Parsed.facts#0
 5cf3e5a675464ac2  Volocal/LLM/CompactionJob.swift :: CompactionJob.Parsed.note#0
 15f8b971c7d17ea8  Volocal/LLM/CompactionJob.swift :: CompactionJob.Parsed[hdr]#0
-21685ddb5254f82c  Volocal/LLM/CompactionJob.swift :: CompactionJob.Rejection[hdr]#0
+65723ca34e42246a  Volocal/LLM/CompactionJob.swift :: CompactionJob.Rejection[hdr]#0
 03f66adaef9833ff  Volocal/LLM/CompactionJob.swift :: CompactionJob.assistantLabel#0
-729929b287c1584f  Volocal/LLM/CompactionJob.swift :: CompactionJob.check#0
+a3b2f169d86f53a0  Volocal/LLM/CompactionJob.swift :: CompactionJob.carried#0
+0965fc37acf471d4  Volocal/LLM/CompactionJob.swift :: CompactionJob.carriesOnRejection#0
+7da00e87968d6b3a  Volocal/LLM/CompactionJob.swift :: CompactionJob.check#0
 32b897eec84d3841  Volocal/LLM/CompactionJob.swift :: CompactionJob.clean#0
 385e898ae2981f1d  Volocal/LLM/CompactionJob.swift :: CompactionJob.endsSentence#0
 097f141d5866d82b  Volocal/LLM/CompactionJob.swift :: CompactionJob.entry#0
@@ -303,8 +305,10 @@ fb6625db15b1bf64  Volocal/LLM/CompactionJob.swift :: CompactionJob.fittingRules#
 06fbd85430b457db  Volocal/LLM/CompactionJob.swift :: CompactionJob.framing#0
 63f9f8c8a0944d68  Volocal/LLM/CompactionJob.swift :: CompactionJob.maxOutputTokens#0
 20e6008cdcb65481  Volocal/LLM/CompactionJob.swift :: CompactionJob.moodTag#0
+7b958df28decec05  Volocal/LLM/CompactionJob.swift :: CompactionJob.names#0
 b5435d5d49c7807f  Volocal/LLM/CompactionJob.swift :: CompactionJob.nextChunk#0
 799427a4d3ccd4fe  Volocal/LLM/CompactionJob.swift :: CompactionJob.noFacts#0
+a90db0b9c5a38728  Volocal/LLM/CompactionJob.swift :: CompactionJob.notNames#0
 626e3127bc624678  Volocal/LLM/CompactionJob.swift :: CompactionJob.noteLabel#0
 8116dab96dac1fe9  Volocal/LLM/CompactionJob.swift :: CompactionJob.numberPattern#0
 a57b690a3c493211  Volocal/LLM/CompactionJob.swift :: CompactionJob.numbers#0
@@ -320,7 +324,7 @@ af10bd36222f8a2b  Volocal/LLM/CompactionJob.swift :: CompactionJob.stripMoodTags
 f937c3cd7fb906a5  Volocal/LLM/CompactionJob.swift :: CompactionJob.toolLabel#0
 f3aa5edef0122310  Volocal/LLM/CompactionJob.swift :: CompactionJob.userLabel#0
 e64894060f8c60d2  Volocal/LLM/CompactionJob.swift :: CompactionJob.userMessage#0
-37c020d3120010be  Volocal/LLM/CompactionJob.swift :: CompactionJob.verdict#0
+33539fbf180102b6  Volocal/LLM/CompactionJob.swift :: CompactionJob.verdict#0
 37d5c19a01c21993  Volocal/LLM/CompactionJob.swift :: CompactionJob.wholeSentences#0
 20a9a95687203fca  Volocal/LLM/CompactionJob.swift :: CompactionJob[hdr]#0
 fa64a786b29475a7  Volocal/LLM/CompactionJob.swift :: NoteChunkSize.accepted#0
@@ -508,6 +512,7 @@ e326445f6eb133b9  Volocal/Models/ConversationModel.swift :: ConversationMessage.
 55aac2c2aa641984  Volocal/Pipeline/NoteJob.swift :: <rest>
 e0de6504f6bc49eb  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.available#0
 079503363c62bf89  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.chunk#0
+e52059ba1272df21  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.closed#0
 7eba5f8bd0c6580c  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.source#0
 75a437bacbea0218  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan.sourceTokens#0
 c0dbdc4ca591c818  Volocal/Pipeline/NoteJob.swift :: NoteJob.Plan[hdr]#0
@@ -520,11 +525,12 @@ a868efd71bbe9372  Volocal/Pipeline/NoteJob.swift :: NoteJob.failures#0
 185504d661bae52e  Volocal/Pipeline/NoteJob.swift :: NoteJob.init#0
 3f54c98e257c945f  Volocal/Pipeline/NoteJob.swift :: NoteJob.jobName#0
 a51b8008e9ba2b40  Volocal/Pipeline/NoteJob.swift :: NoteJob.jobs#0
+da924b88e28d8eac  Volocal/Pipeline/NoteJob.swift :: NoteJob.joinedThenRefused#0
 e338751ad8255a65  Volocal/Pipeline/NoteJob.swift :: NoteJob.json#0
 950d99f2f9064dbf  Volocal/Pipeline/NoteJob.swift :: NoteJob.lastFinal#0
 920a6b2570db4772  Volocal/Pipeline/NoteJob.swift :: NoteJob.lastSystem#0
 6ff4d42e254e054c  Volocal/Pipeline/NoteJob.swift :: NoteJob.name#0
-5a410a4c14218b44  Volocal/Pipeline/NoteJob.swift :: NoteJob.nextPlan#0
+1f0526f47bdbb155  Volocal/Pipeline/NoteJob.swift :: NoteJob.nextPlan#0
 acf7f8f2bca2e71e  Volocal/Pipeline/NoteJob.swift :: NoteJob.onRulesUsed#0
 07d7c90105ee4d6d  Volocal/Pipeline/NoteJob.swift :: NoteJob.onWritten#0
 6a7a2b192b097430  Volocal/Pipeline/NoteJob.swift :: NoteJob.override#0
@@ -532,7 +538,7 @@ acf7f8f2bca2e71e  Volocal/Pipeline/NoteJob.swift :: NoteJob.onRulesUsed#0
 353433ae407fdbf0  Volocal/Pipeline/NoteJob.swift :: NoteJob.remember#0
 246a36fac1ffc989  Volocal/Pipeline/NoteJob.swift :: NoteJob.rules#0
 0244a492742e858a  Volocal/Pipeline/NoteJob.swift :: NoteJob.rulesUsed#0
-6c4ace6fe550ac0c  Volocal/Pipeline/NoteJob.swift :: NoteJob.run#0
+635bda2429d250d2  Volocal/Pipeline/NoteJob.swift :: NoteJob.run#0
 cf15e8508529a580  Volocal/Pipeline/NoteJob.swift :: NoteJob.size#0
 f079b52bdf51e8ab  Volocal/Pipeline/NoteJob.swift :: NoteJob.sizes#0
 bae5c5b6d211766b  Volocal/Pipeline/NoteJob.swift :: NoteJob.stepPending#0
@@ -701,21 +707,28 @@ ded959dd1c98a271  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.ro
 ffe679cb0777dab0  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.rows#0
 1493e7989bdd77ac  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.t0#0
 3278d417bbd5d318  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testABacklogIsCutIntoConsecutiveChunksOfAtMostC#0
+bb8059687f11fb84  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testACarriedExchangeKeepsTheUsableFactLinesOfTheOutput#0
 7214becc42eb54dc  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testAChunkIsTheOldestExchangesThatFitCAndNeverFewerThanOne#0
 44ac82d665d65dcc  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testAChunkNeverCrossesAResetMarker#0
 75e8b3aabcaa11e1  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testAContinuationIsUsedOnlyWhenItAddsUsableFacts#0
 20b0b313bb352a1d  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testACutOffOutputKeepsOnlyWholeSentencesAndDropsTheLastFactLine#0
 de4d993a3f0e3b12  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testAFactLineThatEndsPastTheSourceSizeIsKeptWhileTheStoredContentStaysShorter#0
-1f939ec1f7b990ff  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testAGoodNotePasses#0
+60f38eb37afb8862  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testAGoodNotePasses#0
+a4f8a8dbdd4d8031  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testANameMatchesWithoutRegardToCaseOrDiacritics#0
+55352fb027f2a736  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testANoteUnderTheUsersRulesMayLeaveNamesOutAndASummaryIsNotHeldToThem#0
+75a379e4d1e49831  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testASentenceInitialCapitalAndADayOrMonthAreNotNames#0
 09c78afa6c4e0118  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testAnAnswerContinuingTheLabelTheWriterBeganItWithIsTheNote#0
 81e32ec8f3170835  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testAnOutputCutInsideItsFactLinesIsNotKeptWithoutThem#0
 e93c96aab2e16d0f  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testAnOutputWithNoFactsLabelIsContinuedFromItsNote#0
 f7e72ba3b3255a21  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testAnOutputWithNoNoteLineIsRejected#0
 52ff919f2979f34f  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testCStartsAtOneExchangeAndRisesWithTheLargestSourceThatPassed#0
+143e0ae35e3b1257  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testCarriedKeepsTheNoteWithoutTheFactsThatFailTheNumberCheckElseTheExchangesOwnText#0
 8bd6d5efbfcef126  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testControlTokenStringsInTheSourceAreNeutralised#0
-71e10017ee0d219c  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testEveryNumberOfTheOutputMustAppearInTheSource#0
+c943b9179cd01ff5  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testEveryNameOfTheSourceMustAppearInTheOutput#0
+9ba2ab18be1d23a5  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testEveryNumberOfTheOutputMustAppearInTheSource#0
 5454ef1f53f9632b  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testExchangesAreRunsOfUserRowsWithTheirRepliesAndTheNewestWaitsForItsReply#0
 124ff84b6a2b0f75  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testInjectedRecallAndTopicRuleBlocksNeverEnterTheSource#0
+7fb7dbf00ad9db96  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testLabelsMarkersClosingQuotesAndAbbreviationsAreNotNames#0
 bbce22e58e27c356  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testNoContinuationWhenTheFactsLabelIsThereOrThereIsNoWholeNote#0
 10e4477d5b91d6b3  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testNoFactsAndAMultiLineNote#0
 33e0bf69a00acb79  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testParsesTheNoteAndTheFactLines#0

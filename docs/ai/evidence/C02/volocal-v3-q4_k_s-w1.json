@@ -1,8 +1,8 @@
 {
   "cmd" : "bg_wait",
-  "endMs" : 675671374.15541601,
-  "id" : "c17983721486334",
-  "launch" : "20261227-044321-438c",
+  "endMs" : 714248208.31862497,
+  "id" : "c179841072414844",
+  "launch" : "20261227-152914-cfab",
   "ok" : true,
   "result" : {
     "background" : {
@@ -14,32 +14,32 @@
       "forced" : null,
       "inPlaceRewrites" : 0,
       "lastBuild" : {
-        "buildTokens" : 945,
-        "cellsRead" : 688,
-        "footprintMB" : 904,
+        "buildTokens" : 951,
+        "cellsRead" : 694,
+        "footprintMB" : 684.10000000000002,
         "forced" : false,
-        "k" : 24,
+        "k" : 9,
         "leaving" : 32,
-        "readMs" : 2396.7631249999999
+        "readMs" : 3217.5539159999998
       },
       "lastSwap" : {
-        "entries" : 688,
-        "ms" : 0.67041700000000004,
-        "positions" : 688,
+        "entries" : 694,
+        "ms" : 2.3210000000000002,
+        "positions" : 694,
         "way" : 1
       },
       "mechanism" : 2,
       "mechanismLabel" : "second sequence in shared cells",
       "plan" : {
-        "build" : 945,
+        "build" : 951,
         "due" : false,
-        "k" : 7,
+        "k" : 5,
         "leaving" : 0,
         "path" : "sharedCells",
-        "threshold" : 1463
+        "threshold" : 1381
       },
-      "readCells" : 6086,
-      "readTokensPerSecond" : 296.66459017100834,
+      "readCells" : 6098,
+      "readTokensPerSecond" : 223.6246849267726,
       "stepInProgress" : false,
       "swaps" : 1,
       "swapWay" : 1
@@ -48,7 +48,7 @@
       "blocker" : null,
       "break" : true,
       "breakSamples" : 1,
-      "breakSeconds" : 0.58365887508261949,
+      "breakSeconds" : 1.1060301249381155,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -61,30 +61,30 @@
       "lastStop" : "configuration",
       "maxConcurrent" : 1,
       "paused" : false,
-      "pending" : false,
+      "pending" : true,
       "running" : null,
       "runs" : {
-        "build-read" : 4,
-        "embedder-load" : 4,
-        "embedding" : 1,
-        "notes" : 3,
-        "prewarm" : 8
+        "build-read" : 3,
+        "embedder-load" : 2,
+        "notes" : 4,
+        "prewarm" : 5
       },
       "stops" : {
-        "configuration" : 4,
-        "load" : 1
+        "configuration" : 2,
+        "reset" : 2,
+        "turn" : 2
       },
       "stopStates" : {
-        "configuration" : {
-          "job" : "embedder-load"
+        "reset" : {
+          "job" : "notes"
         },
-        "load" : {
+        "turn" : {
           "job" : "notes"
         }
       }
     },
     "reached" : true,
-    "waitedMs" : 0.18799304962158203
+    "waitedMs" : 629.94396686553955
   },
-  "startMs" : 675671373.43708301
+  "startMs" : 714247577.976125
 }

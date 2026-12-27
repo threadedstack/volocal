@@ -1,4 +1,16 @@
-[chaos +6ms] listening on 100.119.72.125:8097 -> http://100.119.72.125:8080 faults={'cut_after_chars': 90}
-[chaos +4412ms] GET /props bytes=0
-[chaos +4532ms] POST /v1/chat/completions bytes=2270
-[chaos +4851ms] fault cut at event boundary chars=90 events=25 abrupt=False
+[chaos +8ms] listening on 100.119.72.125:8097 -> http://100.119.72.125:8080 faults={'cut_after_chars': 90}
+[chaos +3052ms] POST /v1/chat/completions bytes=1507
+[chaos +3482ms] stream complete bytes=6323
+[chaos +3512ms] POST /v1/chat/completions bytes=1601
+[chaos +3629ms] client disconnected
+[chaos +3647ms] POST /v1/chat/completions bytes=1507
+[chaos +3938ms] stream complete bytes=6320
+[chaos +3996ms] POST /v1/chat/completions bytes=1601
+[chaos +4164ms] stream complete bytes=3438
+[chaos +4208ms] POST /v1/chat/completions bytes=1507
+[chaos +4580ms] client disconnected
+[chaos +4586ms] GET /props bytes=0
+[chaos +4732ms] POST /v1/chat/completions bytes=7127
+[chaos +7140ms] fault cut at event boundary chars=91 events=26 abrupt=False
+[chaos +33343ms] POST /v1/chat/completions bytes=1507
+[chaos +33665ms] fault cut at event boundary chars=93 events=22 abrupt=False

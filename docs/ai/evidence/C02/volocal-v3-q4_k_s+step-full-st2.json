@@ -1,26 +1,26 @@
 {
   "cmd" : "bg_state",
-  "endMs" : 686180436.137375,
-  "id" : "c179838265219360",
-  "launch" : "20261227-073607-989c",
+  "endMs" : 710818323.65087497,
+  "id" : "c179840729412169",
+  "launch" : "20261227-142637-260b",
   "ok" : true,
   "result" : {
     "build" : {
-      "cellsRead" : 1888,
-      "footprintMB" : 1519.5,
-      "readMs" : 9739.4531239999978
+      "cellsRead" : 0,
+      "footprintMB" : 0,
+      "readMs" : 0
     },
     "exchangesFinal" : true,
-    "footprintMB" : 1293.7,
+    "footprintMB" : 1268.3,
     "forced" : null,
-    "historyKept" : 183,
-    "historyMessages" : 184,
+    "historyKept" : 185,
+    "historyMessages" : 186,
     "historyStart" : 2,
     "idle" : {
       "blocker" : null,
       "break" : true,
       "breakSamples" : 5,
-      "breakSeconds" : 47.54306328331586,
+      "breakSeconds" : 26.040920183318669,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -49,9 +49,9 @@
           "job" : "embedder-load"
         },
         "speech" : {
-          "done" : 1120,
+          "done" : 1153,
           "job" : "build-read",
-          "total" : 17332
+          "total" : 17557
         }
       }
     },
@@ -60,12 +60,12 @@
       "build-read" : {
         "restarts" : 0,
         "swaps" : 2,
-        "tokensRead" : 31904
+        "tokensRead" : 30507
       },
       "notes" : {
         "accepted" : 0,
         "c" : {
-          "volocal-v3-Q4_K_S.gguf" : null
+          "volocal-v3-Q4_K_S.gguf" : 84
         },
         "exits" : {
 
@@ -85,41 +85,41 @@
         }
       },
       "prewarm" : {
-        "doneKey" : 6052735313504490808,
+        "doneKey" : 8114375850367366859,
         "reads" : 3,
-        "tokensRead" : 114
+        "tokensRead" : 109
       }
     },
     "lanes" : {
-      "build" : 2016,
-      "buildCells" : 2144,
-      "checkpointBytes" : 291208964,
+      "build" : 128,
+      "buildCells" : 256,
+      "checkpointBytes" : 264951336,
       "contextCells" : 36864,
-      "live" : 17557,
-      "liveCells" : 17557,
+      "live" : 17603,
+      "liveCells" : 17603,
       "sideSequence" : true,
       "trimsInPlace" : false
     },
     "lastBuild" : {
-      "buildTokens" : 17527,
-      "cellsRead" : 17520,
-      "footprintMB" : 1523.8,
+      "buildTokens" : 17564,
+      "cellsRead" : 17603,
+      "footprintMB" : 1530.7,
       "forced" : false,
       "k" : 4,
       "leaving" : 1,
-      "readMs" : 115253.25962399997
+      "readMs" : 127722.81641300002
     },
     "lastPrefix" : {
-      "maxChunkMs" : 1.93075,
+      "maxChunkMs" : 205.30766700000001,
       "mode" : "checkpoint",
-      "ms" : 1.968917,
-      "reused" : 17520,
-      "total" : 17538
+      "ms" : 603.78095800000006,
+      "reused" : 17701,
+      "total" : 17766
     },
     "lastSwap" : {
-      "entries" : 17520,
-      "ms" : 3.77725,
-      "positions" : 17520,
+      "entries" : 17603,
+      "ms" : 3.7549999999999999,
+      "positions" : 17603,
       "way" : 1
     },
     "mechanism" : 2,
@@ -128,18 +128,18 @@
     "model" : "volocal-v3-Q4_K_S.gguf",
     "nCtx" : 36864,
     "plan" : {
-      "build" : 17347,
+      "build" : 17250,
       "due" : true,
-      "k" : 4,
-      "leaving" : 1,
+      "k" : 5,
+      "leaving" : 2,
       "path" : "sharedCells",
-      "threshold" : 18769.241758241758
+      "threshold" : 19012.82608695652
     },
-    "readCells" : 53718,
-    "readTokensPerSecond" : 171.18797658258634,
+    "readCells" : 51659,
+    "readTokensPerSecond" : 160.33736829451126,
     "stepInProgress" : true,
     "swaps" : 2,
     "swapWay" : 1
   },
-  "startMs" : 686176014.53799999
+  "startMs" : 710817459.15812504
 }

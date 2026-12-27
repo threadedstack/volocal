@@ -1,19 +1,23 @@
 {
   "cmd" : "llm_parity",
-  "endMs" : 667645262.67758298,
-  "id" : "c179836410911087",
-  "launch" : "20261227-023041-8919",
+  "endMs" : 718596950.64162505,
+  "id" : "c1798415060163",
+  "launch" : "20261227-163905-53f7",
   "ok" : true,
   "result" : {
-    "arch" : "gemma3",
+    "arch" : "llama",
     "diffs" : [
-
+      {
+        "full" : "[mood:curious] The moon is actually moving away from the Earth at a rate of about 1.5 inches per year",
+        "reuse" : "[mood:curious] The moon is actually moving away from the Earth at a rate of about 1.5 inches (3",
+        "turn" : 2
+      }
     ],
-    "equal" : true,
+    "equal" : false,
     "fullPrefill" : {
-      "arch" : "gemma3",
+      "arch" : "llama",
       "checkpointMB" : 0,
-      "footprintMB" : 1819.9000000000001,
+      "footprintMB" : 483.80000000000001,
       "recurrent" : false,
       "reuse" : false,
       "snapshots" : 0,
@@ -23,43 +27,43 @@
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 972.47387500000002,
+          "prefillMs" : 1160.134333,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
-          "reply" : "[mood:neutral]Hello there, it’s nice to meet you.",
+          "reply" : "[mood:friendly] Hello, Sam!",
           "reused" : 0,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 528,
-          "ttftMs" : 1120.6799745559692
+          "total" : 575,
+          "ttftMs" : 1379.8739910125732
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
           "mode" : "full",
-          "prefillMs" : 1729.5690420000001,
+          "prefillMs" : 2728.7800000000002,
           "prompt" : "What is a good name for a pet goldfish?",
-          "reason" : "max",
-          "reply" : "[mood:playful]That’s a great question! Some fun names for a goldfish include Finny, Bubbles, or",
+          "reason" : "eog",
+          "reply" : "[mood:neutral] A good name for a pet goldfish could be Finley, Goldie, or Nemo.",
           "reused" : 0,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 564,
-          "ttftMs" : 2265.1219367980957
+          "total" : 605,
+          "ttftMs" : 3869.439959526062
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
           "mode" : "full",
-          "prefillMs" : 1688.1666250000001,
+          "prefillMs" : 2170.2960410000001,
           "prompt" : "Tell me one fun fact about the moon.",
           "reason" : "max",
-          "reply" : "[mood:curious]The moon is actually made of iron! It has a very thin, rocky surface, and it slowly changes",
+          "reply" : "[mood:curious] The moon is actually moving away from the Earth at a rate of about 1.5 inches per year",
           "reused" : 0,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 610,
-          "ttftMs" : 2139.1229629516602
+          "total" : 649,
+          "ttftMs" : 2831.5639495849609
         }
       ]
     },
@@ -69,9 +73,9 @@
       "seq_rm"
     ],
     "withReuse" : {
-      "arch" : "gemma3",
+      "arch" : "llama",
       "checkpointMB" : 0,
-      "footprintMB" : 1819.9000000000001,
+      "footprintMB" : 481.60000000000002,
       "recurrent" : false,
       "reuse" : true,
       "snapshots" : 0,
@@ -81,46 +85,46 @@
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 754.45766700000001,
+          "prefillMs" : 909.74437499999999,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
-          "reply" : "[mood:neutral]Hello there, it’s nice to meet you.",
+          "reply" : "[mood:friendly] Hello, Sam!",
           "reused" : 0,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 528,
-          "ttftMs" : 884.68194007873535
+          "total" : 575,
+          "ttftMs" : 1082.6809406280518
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
           "mode" : "seq_rm",
-          "prefillMs" : 2.7969580000000001,
+          "prefillMs" : 2.0720830000000001,
           "prompt" : "What is a good name for a pet goldfish?",
-          "reason" : "max",
-          "reply" : "[mood:playful]That’s a great question! Some fun names for a goldfish include Finny, Bubbles, or",
-          "reused" : 541,
+          "reason" : "eog",
+          "reply" : "[mood:neutral] A good name for a pet goldfish could be Finley, Goldie, or Nemo.",
+          "reused" : 581,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 564,
-          "ttftMs" : 129.10795211791992
+          "total" : 605,
+          "ttftMs" : 108.23488235473633
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
           "mode" : "seq_rm",
-          "prefillMs" : 2.496375,
+          "prefillMs" : 1.9317500000000001,
           "prompt" : "Tell me one fun fact about the moon.",
           "reason" : "max",
-          "reply" : "[mood:curious]The moon is actually made of iron! It has a very thin, rocky surface, and it slowly changes",
-          "reused" : 588,
+          "reply" : "[mood:curious] The moon is actually moving away from the Earth at a rate of about 1.5 inches (3",
+          "reused" : 627,
           "thermal" : 2,
           "thermalLabel" : "serious",
-          "total" : 610,
-          "ttftMs" : 129.98700141906738
+          "total" : 649,
+          "ttftMs" : 119.31991577148438
         }
       ]
     }
   },
-  "startMs" : 667632569.94974995
+  "startMs" : 718583407.02004099
 }
