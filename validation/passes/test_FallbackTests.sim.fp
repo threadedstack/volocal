@@ -1,4 +1,4 @@
-017e35a2b173164c0b8214c8113e41d24cc3c1107b78e53ab5a3bae33358d326
+9b9f6bf56a114d5b0a079fcfe5e0b548d7cfc71b70347ad83b78d4459d35914e
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -475,7 +475,7 @@ a45d38de993d7c54  Volocal/LLM/LLMRouter.swift :: Sig[hdr]#0
 55aac2c2aa641984  Volocal/LLM/LocalLlamaProvider+Memory.swift :: <rest>
 b864e1f761ee38fd  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider.memoryCost#0
 1fc6929c9924895b  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider.memoryIsStale#0
-db6fa736c8c86d36  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider.settleMemory#0
+eaa322ea82bff111  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider.settleMemory#0
 ddbc5df6a1cf8071  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider.stepFormStart#0
 94f2e1e1b63f6de6  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider[hdr]#0
 332e947ab5935d49  Volocal/LLM/LocalLlamaProvider.swift :: <rest>

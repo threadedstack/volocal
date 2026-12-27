@@ -25,7 +25,9 @@ extension LocalLlamaProvider {
         }
         guard let memory, memory.enabled else { return (startFor(0), .empty) }
         func partFor(_ start: Int) -> MemoryPart {
-            guard conversation.indices.contains(start), let seq = conversation[start].seq else { return .empty }
+            // A newest user message with no row yet (the camera pre-decode's, built before the turn is saved) is the row the turn will get: after
+            // every note, so it shows the block the turn will show and the state it leaves is the turn's prefix.
+            guard conversation.indices.contains(start), let seq = conversation[start].seq ?? (start == conversation.count - 1 && conversation[start].role == .user ? Int64.max : nil) else { return .empty }
             if let snapshot, snapshot.firstVerbatimSeq == seq { return snapshot }
             let block = ContextAssembler.block(entries: memory.entries, facts: memory.facts, firstVerbatimSeq: seq, allowed: roomBase - newest, cost: cost)
             return MemoryPart(firstVerbatimSeq: seq, block: block, tokens: block.isEmpty ? 0 : cost(block.text))

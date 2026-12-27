@@ -1,4 +1,4 @@
-c553db2f3514534f70c45f9589a0ca18b706f86d2159c3e971c3888ea73d24b3
+3ac6a16830e619d65f2b62bfc2397a8331360fe4db918e1aa7e142867924186a
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -504,7 +504,7 @@ c53f2f6281522d61  Volocal/LLM/LLMManager.swift :: logger#0
 55aac2c2aa641984  Volocal/LLM/LocalLlamaProvider+Memory.swift :: <rest>
 b864e1f761ee38fd  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider.memoryCost#0
 1fc6929c9924895b  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider.memoryIsStale#0
-db6fa736c8c86d36  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider.settleMemory#0
+eaa322ea82bff111  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider.settleMemory#0
 ddbc5df6a1cf8071  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider.stepFormStart#0
 94f2e1e1b63f6de6  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider[hdr]#0
 332e947ab5935d49  Volocal/LLM/LocalLlamaProvider.swift :: <rest>
@@ -1285,6 +1285,7 @@ c8fb4414f9df4070  VolocalTests/MemoryPromptTests.swift :: MemoryPromptTests.sett
 1493e7989bdd77ac  VolocalTests/MemoryPromptTests.swift :: MemoryPromptTests.t0#0
 08896c1d31b428c4  VolocalTests/MemoryPromptTests.swift :: MemoryPromptTests.tearDown#0
 2a416e21bba88bb4  VolocalTests/MemoryPromptTests.swift :: MemoryPromptTests.testAMoreRoomyWindowStartsEarlierAndShowsFewerNotes#0
+974c5bd35c7646de  VolocalTests/MemoryPromptTests.swift :: MemoryPromptTests.testANewestUserMessageWithNoRowYetShowsTheBlockTheSavedTurnWillShow#0
 b6f499b84b45c731  VolocalTests/MemoryPromptTests.swift :: MemoryPromptTests.testARowCutFromTheBlockByTheNextRequestIsEligibleForThatRequestsSearch#0
 8d2a4f4ca55ad8a4  VolocalTests/MemoryPromptTests.swift :: MemoryPromptTests.testARowlessMessageHasNoBlock#0
 57257cf34373eedd  VolocalTests/MemoryPromptTests.swift :: MemoryPromptTests.testAnEntryWrittenAfterThePromptWasBuiltIsSeenAsStaleOnlyWhenItHasAPlaceInIt#0

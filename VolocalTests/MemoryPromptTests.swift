@@ -124,6 +124,14 @@ final class MemoryPromptTests: XCTestCase {
         }
     }
 
+    func testANewestUserMessageWithNoRowYetShowsTheBlockTheSavedTurnWillShow() {
+        let p = provider(entries: notes(20))
+        let unsaved = settle(p, [ChatMessage(role: .user, content: "frames")], roomBase: 400)
+        let saved = settle(p, [ChatMessage(role: .user, content: "what color", seq: 41)], roomBase: 400)
+        XCTAssertFalse(unsaved.part.block.isEmpty, "the pre-decode's system block carries the notes")
+        XCTAssertEqual(unsaved.part.block, saved.part.block, "so the state it leaves is a prefix of the turn's prompt")
+    }
+
     func testAMoreRoomyWindowStartsEarlierAndShowsFewerNotes() {
         let conv = conversation(20) + [ChatMessage(role: .user, content: "newest question", seq: 41)]
         let p = provider(entries: notes(20))
