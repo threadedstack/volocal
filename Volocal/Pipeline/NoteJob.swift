@@ -91,6 +91,8 @@ final class NoteJob: IdleJob {
     private(set) var lastSystem: String?
     /// How many memory-writing rules the last request carried.
     private(set) var rulesUsed: Int?
+    /// The first rows of the exchanges tried joined with the next one and back as a single exchange: one still not shorter than its source is carried (4.3).
+    private var joinedThenRefused: Set<Int64> = []
     /// `c` per writer model, read from the store on first use.
     private var sizes: [String: NoteChunkSize] = [:]
     /// After a rejection the next attempt at the same head takes this many exchanges.
@@ -198,15 +200,15 @@ final class NoteJob: IdleJob {
             let seconds = IdleWork.clock() - t0
             let chunk = plan.chunk
             var record: [String: Any] = ["exchanges": chunk.count, "sourceTokens": plan.sourceTokens, "seconds": seconds, "route": by.route,
-                                         "first": chunk[0].firstSeq, "last": chunk[chunk.count - 1].lastSeq, "cut": !output.finished]
+                                         "first": chunk[0].firstSeq, "last": chunk[chunk.count - 1].lastSeq, "cut": !output.finished, "output": output.text]
             var rejection: CompactionJob.Rejection?
             var kept: CompactionJob.Parsed?
             switch CompactionJob.verdict(output, source: plan.source, sourceTokens: plan.sourceTokens, count: count, joinable: plan.available > chunk.count, names: (rulesUsed ?? 0) == 0) {
             case .failure(let r):
                 // A single exchange cannot be split further and the writer would answer the same again: it keeps what passes of the output, else its own text (4.3).
-                if chunk.count == 1, CompactionJob.carriesOnRejection(r) {
+                if chunk.count == 1, CompactionJob.carriesOnRejection(r) || (r == .notShorter && joinedThenRefused.contains(chunk[0].firstSeq)) {
                     rejections[r.rawValue, default: 0] += 1
-                    record["rejection"] = r.rawValue; record["carried"] = true; record["output"] = output.text
+                    record["rejection"] = r.rawValue; record["carried"] = true
                     kept = CompactionJob.carried(output, source: plan.source, sourceTokens: plan.sourceTokens, count: count, names: (rulesUsed ?? 0) == 0)
                 } else { rejection = r }
             case .success(let parsed): kept = parsed
@@ -248,6 +250,7 @@ final class NoteJob: IdleJob {
                 // too takes one more, up to the exchanges there are (4.3). Splitting it would ask again for the single exchange that was refused, for ever.
                 if plan.available > chunk.count { override = (head, chunk.count + 1) } else { waitingFor = (head, plan.available) }
             case _ where chunk.count > 1:
+                joinedThenRefused.insert(head)   // the exchange was tried with the next one beside it and the pair failed a content check
                 override = (head, 1)   // a chunk that fails a content check is retried at a later break split into its single exchanges (4.3)
             default:
                 override = (head, 1)
@@ -264,7 +267,11 @@ final class NoteJob: IdleJob {
     }
 
     /// Reset chat or a model/persona/context change: the remedies of a rejection were for a conversation or model that is gone.
-    func discardProgress() { override = nil; waitingFor = nil }
+    func discardProgress() {
+        override = nil; waitingFor = nil; joinedThenRefused = []
+        // What the writer wrote came from the conversation that is gone: the counts of the jobs stay, the text does not.
+        jobs = jobs.map { var r = $0; r["output"] = nil; return r }
+    }
 
     func chunkSize(model: String) -> NoteChunkSize? { sizes[model] }
 

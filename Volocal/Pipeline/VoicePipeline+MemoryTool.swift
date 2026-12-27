@@ -29,19 +29,23 @@ extension VoicePipeline {
     }
 
     /// With the model's `limit`: that many of the best-ranked rows. Without one: the rows that pass the recall gate (the gap rule and the
-    /// term-kind rule), computed inside the days asked for. Without the embedding model the gate does not exist (4.10), so the full-text
+    /// term-kind rule), computed inside the days asked for; when the gate passes nothing, the rows that hold the words of the query answer. Without the embedding model the gate does not exist (4.10), so the full-text
     /// ranking answers ungated, as plan 4.9 says.
     func memoryToolSearch(_ query: String, from: Date?, to: Date?, limit: Int?) async throws -> [MemoryHit] {
         guard let timeline, timeline.isOpen else { throw MemorySearchError.timelineUnavailable }
         let search = TimelineSearch(store: timeline.store, embedder: recallEmbedder)
         // Only the live window: a note in the memory block is a summary, the search returns the dated raw lines, so a row a note covers is not a duplicate.
         let excluded = liveWindowRows
+        var mode = TimelineSearch.Mode.hybrid
         if limit == nil {
             let out = await search.recall(query, calibration: recallCalibration, from: from, to: to, excluding: excluded)
             try Task.checkCancellation()
-            if out.skipped == nil { return out.hits }
+            if out.skipped == nil {
+                if !out.hits.isEmpty { return out.hits }
+                mode = .text   // a gate that passes nothing leaves the rows that hold the words of the query
+            }
         }
-        let out = await search.search(query, from: from, to: to, limit: limit ?? Int.max, excluding: excluded)
+        let out = await search.search(query, from: from, to: to, limit: limit ?? Int.max, excluding: excluded, mode: mode)
         try Task.checkCancellation()
         if let error = out.error { throw MemorySearchError.failed(error) }
         return out.hits

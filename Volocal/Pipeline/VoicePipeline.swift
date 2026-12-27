@@ -354,7 +354,7 @@ final class VoicePipeline: ObservableObject {
         let task = Task { [weak self] in
             guard let self else { return }
             self.timeline = recorder
-            recorder.onErase = { [weak self] in self?.clearConversation() }
+            recorder.onErase = { [weak self] in self?.clearConversation(); self?.idle.reset() }
             recorder.onErased = { [weak self] in Task { @MainActor in await self?.memoryContext.refresh() } }
             recorder.topicPhrases = self.topicPhrasesSource
             RuleStore.shared.writeTopicTexts = { [weak recorder] phrases in

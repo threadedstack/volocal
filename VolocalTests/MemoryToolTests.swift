@@ -297,6 +297,12 @@ final class MemoryToolTests: XCTestCase {
         XCTAssertFalse(live.contains { $0.turn.seq == sister.seq })
     }
 
+    func testAGateThatPassesNothingLeavesTheFullTextRankingToAnswer() async throws {
+        let (p, sister) = try await seamPipeline(embedder: SeamEmbedder(vectors: ["wedding": axis(9)]))
+        let hits = try await p.memoryToolSearch("wedding", from: nil, to: nil, limit: nil)
+        XCTAssertTrue(hits.contains { $0.turn.seq == sister.seq }, "the gate found nothing near the query; the words of the query find the row")
+    }
+
     func testTheSeamWithoutTheSearchModelAnswersFromFullTextAndALimitReturnsExactlyThatMany() async throws {
         let (p, _) = try await seamPipeline(embedder: nil)
         let all = try await p.memoryToolSearch("garage door code", from: nil, to: nil, limit: nil)

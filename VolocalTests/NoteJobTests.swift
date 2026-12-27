@@ -185,6 +185,20 @@ final class NoteJobTests: XCTestCase {
         XCTAssertEqual(j.chunkSize(model: "model.gguf")?.learned, nil, "an exchange carried by the job is not a source the writer passed with")
     }
 
+    func testASingleExchangeThatNeverGetsShorterAfterItsPairFailedIsCarriedNotRetried() async throws {
+        let s = try await store(rows: 4, exchangeWords: 3)
+        // Alone the note is longer than the exchange; beside the next exchange it parrots a number the source lacks.
+        let w = Writer { r in r.user.components(separatedBy: "User:").count - 1 >= 2 ? Writer.note("It was 99 degrees.") : Writer.note("one two three four five six seven eight nine ten") }
+        let j = job(s, [w])
+        _ = await j.run(stop: IdleStop())   // the pass ends when the exchange comes back refused; the next break asks once more and carries it
+        _ = await j.run(stop: IdleStop())
+        let before = w.requests.count
+        let e = try await s.entries()
+        XCTAssertTrue(e.contains { $0.firstSeq == 1 && $0.lastSeq == 2 && $0.text.hasPrefix("User:") }, "the first exchange is stored as its own text")
+        _ = await j.run(stop: IdleStop())
+        XCTAssertFalse(w.requests.dropFirst(before).contains { $0.user.contains("word0x0") }, "nothing is asked again for the exchange that was carried")
+    }
+
     func testASingleExchangeWhoseNoteFailsTheNumberCheckIsCarriedAsItsOwnText() async throws {
         let s = try await store(rows: 2)
         let w = Writer { _ in Writer.note("It was 99 degrees.") }

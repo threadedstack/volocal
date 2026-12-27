@@ -935,7 +935,8 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   the tool returns the largest value so the loop's trim never cuts it, because its result is bounded by the budget. It
   runs 4.9 over the whole timeline outside the live window (rows a shown note covers are returned: the block holds
   summaries, the tool returns dated raw lines) and returns lines `[date, speaker] text`, best first, ordered by fused rank, as many
-  whole hits as the model's own `limit` asks for, or, when it gives none, the hits that pass the gate of 4.10, while they
+  whole hits as the model's own `limit` asks for, or, when it gives none, the hits that pass the gate of 4.10 (when the gate passes none,
+  the rows that hold the words of the query), while they
   fit the two ceilings of 4.10 (the free cells and `⌊v × w⌋`), or "nothing found". When the model gives a `limit`, the
   limit sets how many hits it asks for and the two ceilings still apply: the wait is the user's, not the model's to waive. Its one-line description (the new text of this feature, in
   `MemoryTool` only) tells the model to call it when the user asks about something said earlier that is not in the
