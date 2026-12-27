@@ -1,4 +1,4 @@
-41f84d67c3f2725bbadae47870a7bb2ba013040ff495b4a9899483800b83978e
+fc4854619b442026f895ab41df147841fb01302808d625797b29a94043ba22f2
 v2
 0a38dc65e85be386  Volocal/App/SceneTracker.swift :: <rest>
 725c2be504137068  Volocal/App/SceneTracker.swift :: SceneTracker.AwakeHolder[hdr]#0
@@ -29,7 +29,7 @@ cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
-e43952d94115fa02  VolocalTests/Resources/memory-phrases.json :: <file>
+3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>

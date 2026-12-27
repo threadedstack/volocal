@@ -1,4 +1,4 @@
-79559581e70b7d744bd0bfa22fff6e85ce7e2b70ef542586ed500c988bab28d1
+5a17a91371d2f53c46794fad61821ea1e07a6eb4487da1eb267d0833f06bad47
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -728,11 +728,11 @@ d8207e5619cc394a  Volocal/Vision/ContinuousFrames.swift :: FrameEncoder[hdr]#0
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
-e43952d94115fa02  VolocalTests/Resources/memory-phrases.json :: <file>
+3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
@@ -751,7 +751,7 @@ ae287d09a8a66328  VolocalTests/Resources/vision/blue-square.png :: <file>
 3d345ad326ef8ef8  VolocalTests/Resources/x05-templates.json :: <file>
 3427deb3c0f96076  VolocalTests/SamplingParamsTests.swift :: <rest>
 644be44696fe84e1  VolocalTests/SamplingParamsTests.swift :: SamplingParamsTests.chatML#0
-f0b8f3dfbaf0fc65  VolocalTests/SamplingParamsTests.swift :: SamplingParamsTests.modelPath#0
+69596d307cbc66c4  VolocalTests/SamplingParamsTests.swift :: SamplingParamsTests.modelPath#0
 c91cbd6711e1a214  VolocalTests/SamplingParamsTests.swift :: SamplingParamsTests.run#0
 faf0f121a8ebe198  VolocalTests/SamplingParamsTests.swift :: SamplingParamsTests.testAnswerBudgetStops#0
 91039cfc34378fac  VolocalTests/SamplingParamsTests.swift :: SamplingParamsTests.testApplyingRejectsUnknownKeysAndClamps#0

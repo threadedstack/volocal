@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 642700761.65895796,
-  "id" : "c17983391638895",
-  "launch" : "20261226-193905-df7d",
+  "endMs" : 657325849.42508304,
+  "id" : "c17983537853516",
+  "launch" : "20261226-234248-b479",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 9025.0986249884591,
-    "history" : 2,
+    "firstTokenMs" : 10759.022541576996,
+    "history" : 4,
     "prefix" : {
-      "mode" : "full",
+      "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 0,
-      "total" : 820
+      "reused" : 641,
+      "total" : 703
     },
     "recall" : {
       "block" : "",
@@ -24,7 +24,7 @@
 
       ],
       "passed" : 0,
-      "query" : "I'm worried about my exam.",
+      "query" : "Count to ten.",
       "rows" : [
 
       ],
@@ -33,7 +33,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 37,
+      "seq" : 38,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,14 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "I hear you are stressed about your exam. How can I help you prepare?",
+    "reply" : "Nothing's stored in my notes about it, so I don't know. I can do it out loud if you like.",
     "toolCalls" : [
-
+      "search_memory"
     ],
     "toolResults" : [
-
+      {
+        "name" : "search_memory",
+        "text" : "nothing found"
+      }
     ],
-    "totalMs" : 14487.607875023969
+    "totalMs" : 17138.191333273426
   },
-  "startMs" : 642686273.45887494
+  "startMs" : 657308710.57012498
 }

@@ -1,4 +1,4 @@
-13593dca7c132cbabddecbca8b9f84a54bbe14bcff5f36256327b5e68d52509a
+0dfcfeb0c9df3bbc76f50699739577b8eb90348b1727a7cc6e6b438254e77136
 v2
 cf9e5b5c17a72cad  Volocal/Debug/HarnessCommandsLLM.swift :: <rest>
 5e4ea1b615ee5140  Volocal/Debug/HarnessCommandsLLM.swift :: HarnessCommandsLLM.conversation#0
@@ -1106,7 +1106,7 @@ b4eef1823aaf9634  Volocal/Vision/ContinuousFrames.swift :: logger#0
 3427deb3c0f96076  VolocalTests/LocalProviderTests.swift :: <rest>
 5c021f0a9060ecca  VolocalTests/LocalProviderTests.swift :: LocalProviderTests.devModel#0
 c014005a3e032f44  VolocalTests/LocalProviderTests.swift :: LocalProviderTests.faultRun#0
-f0b8f3dfbaf0fc65  VolocalTests/LocalProviderTests.swift :: LocalProviderTests.modelPath#0
+69596d307cbc66c4  VolocalTests/LocalProviderTests.swift :: LocalProviderTests.modelPath#0
 c5ad7d5ed2452997  VolocalTests/LocalProviderTests.swift :: LocalProviderTests.padded#0
 811246292d815ee1  VolocalTests/LocalProviderTests.swift :: LocalProviderTests.prompts#0
 74afca1247687b4e  VolocalTests/LocalProviderTests.swift :: LocalProviderTests.provider#0
@@ -1144,11 +1144,11 @@ adba1db1ba943c2a  VolocalTests/LocalProviderTests.swift :: LocalProviderTests.te
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
-e43952d94115fa02  VolocalTests/Resources/memory-phrases.json :: <file>
+3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>

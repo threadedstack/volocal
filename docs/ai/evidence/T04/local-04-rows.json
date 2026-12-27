@@ -1,77 +1,80 @@
 {
   "cmd" : "timeline_rows",
-  "endMs" : 642665729.57041597,
-  "id" : "c179833914229348",
-  "launch" : "20261226-193739-949c",
+  "endMs" : 657288948.676,
+  "id" : "c179835376517609",
+  "launch" : "20261226-234039-2491",
   "ok" : true,
   "result" : {
     "count" : 8,
     "rows" : [
       {
-        "id" : "676821DA-BC28-4A93-B9B1-C8670CF10CB7",
-        "role" : "user",
-        "seq" : 28,
-        "text" : "Wonderful squirrel number 11 visited the garden feeder this morning and ate a whole lot of seeds.",
-        "ts" : 1798166298.7299781
-      },
-      {
-        "id" : "C3DE6D33-C69E-4691-8350-DF0BAB6B0951",
+        "id" : "1FE38447-1863-41AD-96A1-EF2A88678E70",
         "role" : "assistant",
         "seq" : 29,
         "text" : "Squirrel number 11 sounds like a happy visitor, I hope the feeder had plenty of seeds left.",
-        "ts" : 1798166298.7299881
+        "ts" : 1798180931.142684
       },
       {
-        "id" : "B810D96D-E483-484B-BBF5-B80948A15DAC",
+        "id" : "18B2FC13-2A04-4B01-80F8-D2354C9A282A",
         "role" : "reset",
         "seq" : 30,
         "text" : "",
-        "ts" : 1798339098.742075
+        "ts" : 1798353731.1543741
       },
       {
-        "id" : "BB3582F9-29D5-4571-A261-5AF394975C79",
+        "id" : "6790D685-2C07-483F-8B3E-8A679DE4BB72",
         "role" : "user",
         "seq" : 31,
         "text" : "Say hello in one short sentence.",
-        "ts" : 1798339099.5704432
+        "ts" : 1798353732.1096969
       },
       {
-        "id" : "812CC279-EA04-49CE-B8DD-20643973B24E",
-        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "mood" : "playful:2",
-        "raw" : "[mood:playful:2]Hello there!",
+        "id" : "A0290360-2FC2-47D8-983B-7E8A1AD793F7",
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "excited:2",
+        "raw" : "[mood:excited] Hello, I'm so glad to meet you!",
         "role" : "assistant",
         "route" : "local",
         "seq" : 32,
-        "text" : "Hello there!",
-        "ts" : 1798339106.097476
+        "text" : "Hello, I'm so glad to meet you!",
+        "ts" : 1798353735.0857019
       },
       {
-        "id" : "1A9EA054-D56A-4E1D-9D73-AA430C650E73",
+        "id" : "D664CBA5-F34F-4030-8DF1-BE021458842F",
         "role" : "reset",
         "seq" : 33,
         "text" : "",
-        "ts" : 1798339108.498749
+        "ts" : 1798353738.643544
       },
       {
-        "id" : "4C5477A8-5E35-45B1-A204-2ADF53573877",
+        "id" : "88EBEDFE-60D3-4AD8-956A-3A4F0EBE91B6",
         "role" : "user",
         "seq" : 34,
         "text" : "What did I tell you earlier about the name of my pet axolotl? It is not in this conversation, so look it up.",
-        "ts" : 1798339125.555491
+        "ts" : 1798353755.1367168
       },
       {
-        "id" : "86948BAA-7AD3-4BAF-930B-C3CEC70DBDD4",
-        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "mood" : "neutral:2",
-        "raw" : "[mood:neutral:2]I am looking up the name of your pet axolotl, which is Gwendolyn Fizzwick, from my earlier conversation history.",
+        "id" : "4A65BCC8-4596-4F06-92D9-4EE1E8FAFD51",
+        "role" : "tool",
+        "seq" : 35,
+        "text" : "[2026-12-21, user] The name of my pet axolotl is Gwendolyn Fizzwick.\n[2026-12-21, assistant] Gwendolyn Fizzwick, what a wonderful name for an axolotl.",
+        "tool" : "search_memory",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798353757.9391651
+      },
+      {
+        "id" : "7C7D05E4-647E-48A7-94F2-444FD826B0CE",
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "happy:1",
+        "raw" : "[mood:happy:1] Found it, she's Gwendolyn Fizzwick. Sounds lovely.",
         "role" : "assistant",
         "route" : "local",
-        "seq" : 35,
-        "text" : "I am looking up the name of your pet axolotl, which is Gwendolyn Fizzwick, from my earlier conversation history.",
-        "ts" : 1798339135.554034
+        "seq" : 36,
+        "text" : "Found it, she's Gwendolyn Fizzwick. Sounds lovely.",
+        "ts" : 1798353760.910434
       }
     ]
   },
-  "startMs" : 642665727.96475005
+  "startMs" : 657288943.67391598
 }

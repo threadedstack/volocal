@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 642663347.34020805,
-  "id" : "c1798339125930",
-  "launch" : "20261226-193739-949c",
+  "endMs" : 657286692.57041597,
+  "id" : "c17983537546396",
+  "launch" : "20261226-234039-2491",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 6635.149291716516,
-    "history" : 2,
+    "firstTokenMs" : 3615.1841667015105,
+    "history" : 4,
     "prefix" : {
-      "mode" : "full",
+      "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 0,
-      "total" : 842
+      "reused" : 641,
+      "total" : 795
     },
     "recall" : {
       "block" : "",
@@ -49,14 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "I am looking up the name of your pet axolotl, which is Gwendolyn Fizzwick, from my earlier conversation history.",
+    "reply" : "Found it, she's Gwendolyn Fizzwick. Sounds lovely.",
     "toolCalls" : [
-
+      "search_memory"
     ],
     "toolResults" : [
-
+      {
+        "name" : "search_memory",
+        "text" : "[2026-12-21, user] The name of my pet axolotl is Gwendolyn Fizzwick.\n[2026-12-21, assistant] Gwendolyn Fizzwick, what a wonderful name for an axolotl."
+      }
     ],
-    "totalMs" : 14975.327291642316
+    "totalMs" : 8649.9407916562632
   },
-  "startMs" : 642648371.55608296
+  "startMs" : 657278042.45691597
 }

@@ -1,4 +1,4 @@
-e624597f302ab34105ac59687f226f4480e4ce955734619488d3f09fc4ee024a
+ac1e0342d2a337c413001e223ac7c15412615f44a691ba340ecbcf26fb11ee35
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -675,7 +675,7 @@ a8e17998409c50e7  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.drai
 d06136ed7ae86175  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.filler#0
 3b6632779ed77627  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.g1log#0
 6fa47544ab4c5825  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.makeContext#0
-285e9292f732d9fd  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.modelPath#0
+7270b787a7b29096  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.modelPath#0
 49b9e529014da1e0  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.multiByteSample#0
 d9bb05254a71e5e7  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.test1800TokenPromptDoesNotCrash#0
 61d595fa506a7c89  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.testCancelDuringPrefillReturnsWithinOneChunk#0
@@ -684,7 +684,7 @@ d9bb05254a71e5e7  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.test
 64ce6e65de8c3728  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.testLongPromptChunkedReturnsFirstToken#0
 f3ba452781bf6a43  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.testManagerTruncatesOldHistoryInsteadOfFailing#0
 6e75d4d274151de1  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.testMaxTokensStopsAtEight#0
-f1f29db031c3fa83  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.testModelReplyWithEmojiAndCJKHasNoReplacementChars#0
+1b0166224c87f214  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.testModelReplyWithEmojiAndCJKHasNoReplacementChars#0
 d132c441b696633b  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.testOverlappingGenerateSecondStreamHasNoTokensFromFirst#0
 d9175c78aa5abe53  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.testPieceRetryBranchForcedAndIdentical#0
 d1e4e5963c2f3db9  VolocalTests/LlamaContextTests.swift :: LlamaContextTests.testPromptLargerThanContextThrowsInsteadOfCrashing#0
@@ -701,11 +701,11 @@ b322446ac05bfe6e  VolocalTests/LlamaContextTests.swift :: LlamaContextTests[hdr]
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
-e43952d94115fa02  VolocalTests/Resources/memory-phrases.json :: <file>
+3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
