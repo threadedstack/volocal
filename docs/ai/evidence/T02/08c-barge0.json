@@ -1,29 +1,29 @@
 {
   "cmd" : "idle_state",
-  "endMs" : 687996555.501333,
-  "id" : "c17983844722422",
-  "launch" : "20261227-080517-678d",
+  "endMs" : 695096361.10370803,
+  "id" : "c179839157216421",
+  "launch" : "20261227-100749-0344",
   "ok" : true,
   "result" : {
-    "backlog" : 26411,
+    "backlog" : 18128,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 9.8470449447631836,
+      "lastEmbedMs" : 15.451908111572266,
       "loaded" : true,
-      "loadMs" : 26.49998664855957,
+      "loadMs" : 27.093052864074707,
       "maxTokens" : 512,
-      "meanEmbedMs" : 15.117974508376349,
-      "residentMB" : 0.69999999999999996,
-      "texts" : 42,
+      "meanEmbedMs" : 17.637431965341822,
+      "residentMB" : 1,
+      "texts" : 8322,
       "threads" : 2
     },
-    "footprintMB" : 1802.2,
+    "footprintMB" : 1020.9,
     "idle" : {
       "blocker" : null,
       "break" : true,
-      "breakSamples" : 2,
-      "breakSeconds" : 169.77722962497501,
+      "breakSamples" : 3,
+      "breakSeconds" : 68.460211861063726,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -37,49 +37,47 @@
       "maxConcurrent" : 1,
       "paused" : false,
       "pending" : true,
-      "running" : "notes",
+      "running" : "embedding",
       "runs" : {
         "embedder-load" : 3,
-        "embedding" : 2,
-        "notes" : 25,
-        "prewarm" : 6,
-        "rollup" : 1
+        "embedding" : 24,
+        "prewarm" : 10
       },
       "stops" : {
         "configuration" : 1,
         "input" : 2,
         "low-power" : 1,
-        "reset" : 8,
+        "reset" : 4,
         "speech" : 1,
-        "turn" : 9
+        "turn" : 6
       },
       "stopStates" : {
         "configuration" : {
-          "job" : "notes"
+          "job" : "embedding"
         },
         "input" : {
-          "job" : "notes"
+          "job" : "embedding"
         },
         "low-power" : {
-          "job" : "notes"
+          "job" : "embedding"
         },
         "reset" : {
-          "job" : "notes"
+          "job" : "embedding"
         },
         "speech" : {
-          "job" : "notes"
+          "job" : "embedding"
         },
         "turn" : {
-          "job" : "notes"
+          "job" : "embedding"
         }
       }
     },
     "job" : {
-      "cursor" : 18,
-      "embedded" : 14,
-      "embeddedEntries" : 6,
+      "cursor" : 58309,
+      "embedded" : 8299,
+      "embeddedEntries" : 0,
       "failed" : 0,
-      "stoppedMidText" : 0
+      "stoppedMidText" : 13
     },
     "model" : {
       "downloadAttempts" : 1,
@@ -91,7 +89,7 @@
       "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
       "reserveMB" : 0,
-      "residentMB" : 0.69999999999999996,
+      "residentMB" : 1,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -101,7 +99,7 @@
       "lowPower" : false,
       "system" : false
     },
-    "vectors" : 50015
+    "vectors" : 58301
   },
-  "startMs" : 687995716.41991603
+  "startMs" : 695095751.10816598
 }

@@ -1,4 +1,4 @@
-0a5670781ea6fdc1611adc67d974d3cfe2834678ac1420dd49cf27c93f5ed002
+873edee42961735f091292a243139d8ab72fc498a894f0e18dbef0f651d92deb
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -381,22 +381,24 @@ a134027e2ac5d222  Volocal/LLM/LLMRouter.swift :: RouteRun[hdr]#0
 a45d38de993d7c54  Volocal/LLM/LLMRouter.swift :: Sig[hdr]#0
 5d6d208ed3610c86  Volocal/LLM/LLMRouter.swift :: logger#0
 55aac2c2aa641984  Volocal/LLM/NoteWriters.swift :: <rest>
+7f4b5e2c39e4095c  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.generate#0
 7e50f271a9b8fd3b  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.init#0
 e1e20e815fdba78d  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.lastStop#0
 2962c6d2eb52cdd1  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.modelID#0
-af53ac7e296fd852  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.prompt#0
+5e3c724f0d940356  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.prompt#0
 353881e176db0c66  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.provider#0
 d78e46c48fee309d  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.sampling#0
-c8bee361b3fe47bb  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.write#0
+86f3a950fd62e7e6  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.write#0
 8653b93c7b3c9304  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter[hdr]#0
 59e034ff6efe6b29  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.config#0
+13d82832aceef367  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.generate#0
 5ac50b4a3ae94b42  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.init#0
-9b06b2349770244b  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.messages#0
+0d45c3f3a5ff7527  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.messages#0
 e9e900a24c981573  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.modelID#0
 08dd39bd2c5ba431  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.prefillsNote#0
 a6714bf11b055b66  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.thinkingOff#0
 73aaf42cc4672d12  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.window#0
-1a98940e5c292e41  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.write#0
+34e972a1fd21dbc0  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.write#0
 525ccb307d4a3c44  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter[hdr]#0
 c09f1b62e7a4cf0c  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider.complete#0
 899e84acf85e5835  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider[hdr]#0

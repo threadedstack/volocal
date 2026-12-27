@@ -1,4 +1,4 @@
-3772b91e2e370f3bcbea5fe9611a4363846c566b4bd2b2c6f04f0e82bdb48566
+6349d71cd569dca4a16da9e49f00e7ac781a276b76ec93ceec316f5d9f11643a
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -533,6 +533,7 @@ f5837c2c880afff7  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.Too
 78c1f06a9473979a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.ToolPassReport.pOpener#0
 cc9be69a0568d005  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.ToolPassReport[hdr]#0
 c0cc44721640c822  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.activeSeq#0
+6a0d4516f0ee6c1d  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.adoptFittedWindow#0
 f8331404a0915b90  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.alwaysRuleTexts#0
 e6d5e87f1354efa9  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.alwaysRules#0
 e18b91949b518886  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.applyPendingVisionDrop#0
@@ -669,7 +670,7 @@ de8bc9b5d2e86ce4  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.ren
 bbd1e10fd650f652  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.response#0
 5f4ede713fdeff9a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.retainedID#0
 40f946142dd178ab  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.ruleSelection#0
-54682a84bf5c215c  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.run#0
+d35754a0c2a6db47  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.run#0
 a0633984101d4090  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.sampling#0
 496518316ceb89c7  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.samplingIsUserSet#0
 cd3ae691fdbde9f9  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.selectGGUFTemplate#0

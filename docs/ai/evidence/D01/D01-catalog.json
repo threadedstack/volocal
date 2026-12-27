@@ -1,44 +1,44 @@
 {
   "cmd" : "list_models",
-  "endMs" : 392581613.76720798,
-  "id" : "c179808540011340",
-  "launch" : "20261223-210941-b0f2",
+  "endMs" : 694293257.57291603,
+  "id" : "c17983907702579",
+  "launch" : "20261227-095833-eec9",
   "ok" : true,
   "result" : {
-    "active" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-    "activeModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "active" : "volocal-v3-Q4_K_S.gguf",
+    "activeModelID" : "volocal-v3-Q4_K_S.gguf",
     "ceilingBytes" : 4294967296,
     "chip" : "A15",
-    "defaultID" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "defaultID" : "threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf",
     "deviceTier" : "mid",
     "entries" : [
       {
-        "displayName" : "Qwen3.5 2B",
+        "displayName" : "Volocal v3",
         "fit" : {
           "ceilingBytes" : 4294967296,
           "estimate" : {
-            "computeMB" : 39.299999999999997,
+            "computeMB" : 66.799999999999997,
             "encoderMB" : 0,
             "fixedMB" : 13.4,
-            "footprintMB" : 97,
+            "footprintMB" : 124.5,
             "kvMB" : 24,
             "projectorMB" : 0,
             "recurrentMB" : 20.300000000000001,
             "source" : "anchored",
-            "totalMB" : 1363.2,
-            "weightsMB" : 1266.2
+            "totalMB" : 1313.0999999999999,
+            "weightsMB" : 1188.5999999999999
           },
-          "needBytes" : 1429408864,
+          "needBytes" : 1376856640,
           "othersBytes" : 0,
-          "ratio" : 0.33300000000000002,
+          "ratio" : 0.32100000000000001,
           "source" : "anchored",
           "verdict" : "fits"
         },
-        "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+        "id" : "threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf",
         "minRamGB" : 2.3999999999999999,
         "quant" : "Q4_K_S",
-        "sha256" : "55b574899b75180d084238ffbf5d3d165c568a3d73e1edbd3c826682a986c8d4",
-        "sizeBytes" : 1327696992,
+        "sha256" : "8d65ae3f42b4759190eeb423302a68cdee8f8fea42e00bad9f7a14e03d161d58",
+        "sizeBytes" : 1246308928,
         "tags" : [
           "default",
           "balanced",
@@ -46,42 +46,7 @@
         ],
         "template" : "qwen3",
         "thinking" : true,
-        "url" : "https:\/\/huggingface.co\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/resolve\/main\/Qwen_Qwen3.5-2B-Q4_K_S.gguf"
-      },
-      {
-        "displayName" : "Qwen3.5 2B",
-        "fit" : {
-          "ceilingBytes" : 4294967296,
-          "estimate" : {
-            "computeMB" : 39.299999999999997,
-            "encoderMB" : 0,
-            "fixedMB" : 13.4,
-            "footprintMB" : 97,
-            "kvMB" : 24,
-            "projectorMB" : 0,
-            "recurrentMB" : 20.300000000000001,
-            "source" : "anchored",
-            "totalMB" : 1428.5,
-            "weightsMB" : 1331.5
-          },
-          "needBytes" : 1497910368,
-          "othersBytes" : 0,
-          "ratio" : 0.34899999999999998,
-          "source" : "anchored",
-          "verdict" : "fits"
-        },
-        "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_M.gguf",
-        "minRamGB" : 2.5,
-        "quant" : "Q4_K_M",
-        "sha256" : "57a1085840f497d764a7fc5d346922dbde961efb54cc792ea81d694fd846a1d8",
-        "sizeBytes" : 1396198496,
-        "tags" : [
-          "balanced",
-          "thinking"
-        ],
-        "template" : "qwen3",
-        "thinking" : true,
-        "url" : "https:\/\/huggingface.co\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/resolve\/main\/Qwen_Qwen3.5-2B-Q4_K_M.gguf"
+        "url" : "https:\/\/github.com\/threadedstack\/volocal\/releases\/download\/volocal-v3\/volocal-v3-Q4_K_S.gguf"
       },
       {
         "displayName" : "Qwen3 1.7B",
@@ -259,7 +224,7 @@
     ],
     "identifier" : "iPhone14,3",
     "local" : {
-      "freeBytes" : 46549920522,
+      "freeBytes" : 47948950086,
       "importing" : false,
       "models" : [
         {
@@ -286,7 +251,7 @@
           "visionCapable" : false
         },
         {
-          "addedAt" : 1797977112.115406,
+          "addedAt" : 1798378954.4641299,
           "displayName" : "Gemma 3 1B",
           "id" : "ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf",
           "meta" : {
@@ -315,6 +280,100 @@
           },
           "uiID" : "ggml-org_gemma-3-1b-it-GGUF_gemma-3-1b-it-Q4_K_M.gguf",
           "visionCapable" : false
+        },
+        {
+          "addedAt" : 1798233136.1968241,
+          "displayName" : "LFM2.5 2.6B",
+          "id" : "LiquidAI\/LFM2.5-2.6B-GGUF\/LFM2.5-2.6B-Q4_K_M.gguf",
+          "meta" : {
+            "arch" : "lfm2",
+            "hasTemplate" : true,
+            "name" : "Ab00687315Bc1298E9D54E9C4B611Dde9867Ccc2",
+            "nCtxTrain" : 131072,
+            "nParams" : 2697198592,
+            "paramsLabel" : "2.7B",
+            "tensorCount" : 266,
+            "version" : 3
+          },
+          "origin" : "preset",
+          "params" : 2697198592,
+          "paramsLabel" : "2.7B",
+          "projectorStatus" : "not_needed",
+          "relativePath" : "hf\/LiquidAI\/LFM2.5-2.6B-GGUF\/LFM2.5-2.6B-Q4_K_M.gguf",
+          "sizeBytes" : 1674455040,
+          "uiID" : "LiquidAI_LFM2.5-2.6B-GGUF_LFM2.5-2.6B-Q4_K_M.gguf",
+          "visionCapable" : false
+        },
+        {
+          "addedAt" : 1798233210.608923,
+          "displayName" : "Llama 3.2 3B",
+          "id" : "bartowski\/Llama-3.2-3B-Instruct-GGUF\/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+          "meta" : {
+            "arch" : "llama",
+            "hasTemplate" : true,
+            "name" : "Llama 3.2 3B Instruct",
+            "nCtxTrain" : 131072,
+            "nParams" : 3212749888,
+            "paramsLabel" : "3.2B",
+            "tensorCount" : 255,
+            "version" : 3
+          },
+          "origin" : "preset",
+          "params" : 3212749888,
+          "paramsLabel" : "3.2B",
+          "projectorStatus" : "not_needed",
+          "relativePath" : "hf\/bartowski\/Llama-3.2-3B-Instruct-GGUF\/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+          "sizeBytes" : 2019377696,
+          "uiID" : "bartowski_Llama-3.2-3B-Instruct-GGUF_Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+          "visionCapable" : false
+        },
+        {
+          "addedAt" : 1798233018.9844298,
+          "displayName" : "Qwen3 1.7B",
+          "id" : "unsloth\/Qwen3-1.7B-GGUF\/Qwen3-1.7B-Q4_K_M.gguf",
+          "meta" : {
+            "arch" : "qwen3",
+            "hasTemplate" : true,
+            "name" : "Qwen3-1.7B",
+            "nCtxTrain" : 40960,
+            "nParams" : 1720574976,
+            "paramsLabel" : "1.7B",
+            "tensorCount" : 310,
+            "version" : 3
+          },
+          "origin" : "preset",
+          "params" : 1720574976,
+          "paramsLabel" : "1.7B",
+          "projectorStatus" : "not_needed",
+          "relativePath" : "hf\/unsloth\/Qwen3-1.7B-GGUF\/Qwen3-1.7B-Q4_K_M.gguf",
+          "sizeBytes" : 1107409472,
+          "uiID" : "unsloth_Qwen3-1.7B-GGUF_Qwen3-1.7B-Q4_K_M.gguf",
+          "visionCapable" : false
+        },
+        {
+          "addedAt" : 1798233072.3118629,
+          "displayName" : "Qwen3.5 2B",
+          "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_M.gguf",
+          "meta" : {
+            "arch" : "qwen35",
+            "hasTemplate" : true,
+            "name" : "Qwen3.5 2B",
+            "nCtxTrain" : 262144,
+            "nParams" : 1942653248,
+            "paramsLabel" : "1.9B",
+            "tensorCount" : 335,
+            "version" : 3
+          },
+          "mmprojRelativePath" : "hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/mmproj-Qwen_Qwen3.5-2B-f16.gguf",
+          "mmprojSizeBytes" : 668227136,
+          "origin" : "preset",
+          "params" : 1942653248,
+          "paramsLabel" : "1.9B",
+          "projectorStatus" : "downloaded",
+          "relativePath" : "hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_M.gguf",
+          "sizeBytes" : 1396198496,
+          "uiID" : "bartowski_Qwen_Qwen3.5-2B-GGUF_Qwen_Qwen3.5-2B-Q4_K_M.gguf",
+          "visionCapable" : true
         },
         {
           "addedAt" : 1797865751.0827169,
@@ -348,41 +407,74 @@
           },
           "uiID" : "bartowski_Qwen_Qwen3.5-2B-GGUF_Qwen_Qwen3.5-2B-Q4_K_S.gguf",
           "visionCapable" : true
+        },
+        {
+          "addedAt" : 1798348087.2092462,
+          "displayName" : "Volocal v3",
+          "id" : "threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf",
+          "meta" : {
+            "arch" : "qwen35",
+            "hasTemplate" : true,
+            "name" : "Merged",
+            "nCtxTrain" : 262144,
+            "nParams" : 1942653248,
+            "paramsLabel" : "1.9B",
+            "tensorCount" : 335,
+            "version" : 3
+          },
+          "mmprojRelativePath" : "hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/mmproj-Qwen_Qwen3.5-2B-f16.gguf",
+          "mmprojSizeBytes" : 668227136,
+          "origin" : "preset",
+          "params" : 1942653248,
+          "paramsLabel" : "1.9B",
+          "projectorStatus" : "downloaded",
+          "relativePath" : "hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf",
+          "sizeBytes" : 1246308928,
+          "templateVerdict" : {
+            "mismatched" : [
+
+            ],
+            "ok" : true,
+            "source" : "jinja",
+            "templateID" : "gguf"
+          },
+          "uiID" : "threadedstack_volocal_volocal-v3-Q4_K_S.gguf",
+          "visionCapable" : true
         }
       ],
       "partialBytes" : 0,
-      "totalBytes" : 3203061600
+      "totalBytes" : 10646811232
     },
     "ramBand" : "4-6",
     "ramBytes" : 5913853952,
     "recommended" : [
       {
-        "displayName" : "Qwen3.5 2B",
+        "displayName" : "Volocal v3",
         "fit" : {
           "ceilingBytes" : 4294967296,
           "estimate" : {
-            "computeMB" : 39.299999999999997,
+            "computeMB" : 66.799999999999997,
             "encoderMB" : 0,
             "fixedMB" : 13.4,
-            "footprintMB" : 97,
+            "footprintMB" : 124.5,
             "kvMB" : 24,
             "projectorMB" : 0,
             "recurrentMB" : 20.300000000000001,
             "source" : "anchored",
-            "totalMB" : 1363.2,
-            "weightsMB" : 1266.2
+            "totalMB" : 1313.0999999999999,
+            "weightsMB" : 1188.5999999999999
           },
-          "needBytes" : 1429408864,
+          "needBytes" : 1376856640,
           "othersBytes" : 0,
-          "ratio" : 0.33300000000000002,
+          "ratio" : 0.32100000000000001,
           "source" : "anchored",
           "verdict" : "fits"
         },
-        "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+        "id" : "threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf",
         "minRamGB" : 2.3999999999999999,
         "quant" : "Q4_K_S",
-        "sha256" : "55b574899b75180d084238ffbf5d3d165c568a3d73e1edbd3c826682a986c8d4",
-        "sizeBytes" : 1327696992,
+        "sha256" : "8d65ae3f42b4759190eeb423302a68cdee8f8fea42e00bad9f7a14e03d161d58",
+        "sizeBytes" : 1246308928,
         "tags" : [
           "default",
           "balanced",
@@ -390,7 +482,7 @@
         ],
         "template" : "qwen3",
         "thinking" : true,
-        "url" : "https:\/\/huggingface.co\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/resolve\/main\/Qwen_Qwen3.5-2B-Q4_K_S.gguf"
+        "url" : "https:\/\/github.com\/threadedstack\/volocal\/releases\/download\/volocal-v3\/volocal-v3-Q4_K_S.gguf"
       },
       {
         "displayName" : "Gemma 3 1B",
@@ -498,41 +590,6 @@
         "url" : "https:\/\/huggingface.co\/unsloth\/Qwen3-1.7B-GGUF\/resolve\/main\/Qwen3-1.7B-Q4_K_M.gguf"
       },
       {
-        "displayName" : "Qwen3.5 2B",
-        "fit" : {
-          "ceilingBytes" : 4294967296,
-          "estimate" : {
-            "computeMB" : 39.299999999999997,
-            "encoderMB" : 0,
-            "fixedMB" : 13.4,
-            "footprintMB" : 97,
-            "kvMB" : 24,
-            "projectorMB" : 0,
-            "recurrentMB" : 20.300000000000001,
-            "source" : "anchored",
-            "totalMB" : 1428.5,
-            "weightsMB" : 1331.5
-          },
-          "needBytes" : 1497910368,
-          "othersBytes" : 0,
-          "ratio" : 0.34899999999999998,
-          "source" : "anchored",
-          "verdict" : "fits"
-        },
-        "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/Qwen_Qwen3.5-2B-Q4_K_M.gguf",
-        "minRamGB" : 2.5,
-        "quant" : "Q4_K_M",
-        "sha256" : "57a1085840f497d764a7fc5d346922dbde961efb54cc792ea81d694fd846a1d8",
-        "sizeBytes" : 1396198496,
-        "tags" : [
-          "balanced",
-          "thinking"
-        ],
-        "template" : "qwen3",
-        "thinking" : true,
-        "url" : "https:\/\/huggingface.co\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/resolve\/main\/Qwen_Qwen3.5-2B-Q4_K_M.gguf"
-      },
-      {
         "displayName" : "LFM2.5 2.6B",
         "fit" : {
           "ceilingBytes" : 4294967296,
@@ -603,9 +660,9 @@
     ],
     "refreshed" : false,
     "selector" : {
-      "active" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+      "active" : "volocal-v3-Q4_K_S.gguf",
       "failure" : null,
-      "loadState" : "ready:Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+      "loadState" : "ready:volocal-v3-Q4_K_S.gguf",
       "notice" : null,
       "pending" : null,
       "selectCount" : 0,
@@ -613,5 +670,5 @@
     },
     "socClass" : "mid"
   },
-  "startMs" : 392581539.428083
+  "startMs" : 694293169.69679105
 }

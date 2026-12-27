@@ -1,29 +1,29 @@
 {
   "cmd" : "idle_state",
-  "endMs" : 688040848.78329098,
-  "id" : "c179838451613596",
-  "launch" : "20261227-080517-678d",
+  "endMs" : 695123824.60479105,
+  "id" : "c179839159913173",
+  "launch" : "20261227-100749-0344",
   "ok" : true,
   "result" : {
-    "backlog" : 31413,
+    "backlog" : 22735,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 9.8470449447631836,
+      "lastEmbedMs" : 34.422039985656738,
       "loaded" : true,
-      "loadMs" : 134.60099697113037,
+      "loadMs" : 31.198024749755859,
       "maxTokens" : 512,
-      "meanEmbedMs" : 15.117974508376349,
+      "meanEmbedMs" : 18.33850543980644,
       "residentMB" : 2.7999999999999998,
-      "texts" : 42,
+      "texts" : 8717,
       "threads" : 2
     },
-    "footprintMB" : 1689.2,
+    "footprintMB" : 960.20000000000005,
     "idle" : {
       "blocker" : null,
       "break" : true,
-      "breakSamples" : 3,
-      "breakSeconds" : 113.75392098608427,
+      "breakSamples" : 4,
+      "breakSeconds" : 51.7625894791272,
       "jobs" : [
         "prewarm",
         "build-read",
@@ -37,13 +37,11 @@
       "maxConcurrent" : 1,
       "paused" : false,
       "pending" : true,
-      "running" : "notes",
+      "running" : "embedding",
       "runs" : {
         "embedder-load" : 4,
-        "embedding" : 2,
-        "notes" : 27,
-        "prewarm" : 7,
-        "rollup" : 1
+        "embedding" : 26,
+        "prewarm" : 11
       },
       "stops" : {
         "barge-in" : 1,
@@ -51,43 +49,43 @@
         "inactive" : 1,
         "input" : 2,
         "low-power" : 1,
-        "reset" : 8,
+        "reset" : 4,
         "speech" : 1,
-        "turn" : 9
+        "turn" : 6
       },
       "stopStates" : {
         "barge-in" : {
-          "job" : "notes"
+          "job" : "embedding"
         },
         "configuration" : {
-          "job" : "notes"
+          "job" : "embedding"
         },
         "inactive" : {
-          "job" : "notes"
+          "job" : "embedding"
         },
         "input" : {
-          "job" : "notes"
+          "job" : "embedding"
         },
         "low-power" : {
-          "job" : "notes"
+          "job" : "embedding"
         },
         "reset" : {
-          "job" : "notes"
+          "job" : "embedding"
         },
         "speech" : {
-          "job" : "notes"
+          "job" : "embedding"
         },
         "turn" : {
-          "job" : "notes"
+          "job" : "embedding"
         }
       }
     },
     "job" : {
-      "cursor" : 18,
-      "embedded" : 14,
-      "embeddedEntries" : 6,
+      "cursor" : 58704,
+      "embedded" : 8694,
+      "embeddedEntries" : 0,
       "failed" : 0,
-      "stoppedMidText" : 0
+      "stoppedMidText" : 15
     },
     "model" : {
       "downloadAttempts" : 1,
@@ -109,7 +107,7 @@
       "lowPower" : false,
       "system" : false
     },
-    "vectors" : 50015
+    "vectors" : 58696
   },
-  "startMs" : 688039350.51524997
+  "startMs" : 695122896.27625
 }

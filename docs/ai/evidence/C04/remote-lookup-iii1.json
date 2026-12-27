@@ -1,59 +1,62 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 689510409.60466599,
-  "id" : "c179838598113003",
-  "launch" : "20261227-082454-015c",
+  "endMs" : 693170094.13912499,
+  "id" : "c17983896422040",
+  "launch" : "20261227-093741-9f0d",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 544.07608334440738,
-    "history" : 6,
+    "firstTokenMs" : 730.27295828796923,
+    "history" : 2,
     "recall" : {
-      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-27, the user said: What is my locker number at the Quillfeather gym?\n2026-12-27, you replied: I don't know that.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
-      "ceiling" : 3100,
+      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-27, the user said: What is my locker number at the Quillfeather gym?\n2026-12-27, you replied: I don't know that one. I can search it if you give me a different name or a different gym.\n2026-12-27, the user said: My locker number at the Quillfeather gym is 4417, please remember it. I keep my blue gym bag, a spare umbrella and my bicycle lock in it, and I use it every morning before class.\n2026-12-27, you replied: Got it, 4417. What's inside the bag is a good thing to keep safe, so I'll hold onto it.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+      "ceiling" : 3050,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
-      "freeCells" : 3100,
-      "gap" : 4.4437799963237801,
+      "freeCells" : 3050,
+      "gap" : 2.157653868174549,
       "gapRows" : [
-        67
+
       ],
-      "passed" : 1,
+      "passed" : 2,
       "query" : "What is my locker number at the Quillfeather gym?",
-      "readSpeed" : 949.53310044922341,
+      "readSpeed" : 886.75475798254536,
       "rows" : [
-        67,
-        68
+        180,
+        181,
+        223,
+        224
       ],
-      "rowsSearched" : 36,
+      "rowsSearched" : 44,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 58.93712502438575,
-      "seq" : 122,
-      "spread" : 0.22479106346468528,
+      "searchMs" : 136.01116661448032,
+      "seq" : 278,
+      "spread" : 0.27111288152121471,
       "termRows" : [
-        67
+        180,
+        223
       ],
-      "tokens" : 87,
+      "tokens" : 211,
       "top" : [
 
       ],
       "topicMatched" : [
 
       ],
-      "totalMs" : 66.537583363242447,
-      "used" : 2,
+      "totalMs" : 141.98383328039199,
+      "used" : 4,
       "waitSeconds" : 60
     },
-    "reply" : "I don't know that, and I'm sorry. I can try again with a different word if you like.",
+    "reply" : "4417, and I'll keep it safe for you.",
     "toolCalls" : [
 
     ],
     "toolResults" : [
 
     ],
-    "totalMs" : 5724.2519999854267
+    "totalMs" : 4623.3267916832119
   },
-  "startMs" : 689504684.988083
+  "startMs" : 693165470.26520801
 }

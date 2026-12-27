@@ -1,4 +1,4 @@
-a3b25ad1cb07da82f5de3b6d5d6fc8f064be55af312ae7e50500044fece8e70f
+e2d641c1d730045fe69947f7554771fb4537fbd4dfa1f0fbded21f1f699c8bc8
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -221,7 +221,9 @@ c477b09c69b00816  Volocal/LLM/CompactionJob.swift :: CompactionJob.Exchange.last
 097f141d5866d82b  Volocal/LLM/CompactionJob.swift :: CompactionJob.entry#0
 a3b8cf81b92c18d3  Volocal/LLM/CompactionJob.swift :: CompactionJob.exchanges#0
 6a2dc0f84932c341  Volocal/LLM/CompactionJob.swift :: CompactionJob.factSource#0
+ee22aef811d8033e  Volocal/LLM/CompactionJob.swift :: CompactionJob.factsContinuation#0
 b4ad595d366dff5f  Volocal/LLM/CompactionJob.swift :: CompactionJob.factsLabel#0
+6b3db63d55d6b7ea  Volocal/LLM/CompactionJob.swift :: CompactionJob.factsPrefill#0
 fb6625db15b1bf64  Volocal/LLM/CompactionJob.swift :: CompactionJob.fittingRules#0
 06fbd85430b457db  Volocal/LLM/CompactionJob.swift :: CompactionJob.framing#0
 63f9f8c8a0944d68  Volocal/LLM/CompactionJob.swift :: CompactionJob.maxOutputTokens#0
@@ -254,27 +256,29 @@ aa28bdeddf83d053  Volocal/LLM/CompactionJob.swift :: NoteChunkSize.learned#0
 098d6e0bc89e1b09  Volocal/LLM/CompactionJob.swift :: NoteChunkSize[hdr]#0
 55aac2c2aa641984  Volocal/LLM/NoteWriters.swift :: <rest>
 a279686328dd5a60  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.calibratedChunk#0
+7f4b5e2c39e4095c  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.generate#0
 7e50f271a9b8fd3b  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.init#0
 e1e20e815fdba78d  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.lastStop#0
 2962c6d2eb52cdd1  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.modelID#0
-af53ac7e296fd852  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.prompt#0
+5e3c724f0d940356  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.prompt#0
 ef2efe2b2a84e4b7  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.promptCapacity#0
 353881e176db0c66  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.provider#0
 e12aa64470c4a6b9  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.route#0
 d78e46c48fee309d  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.sampling#0
-c8bee361b3fe47bb  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.write#0
+86f3a950fd62e7e6  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.write#0
 8653b93c7b3c9304  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter[hdr]#0
 161f928abfb5abb1  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.calibratedChunk#0
 59e034ff6efe6b29  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.config#0
+13d82832aceef367  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.generate#0
 5ac50b4a3ae94b42  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.init#0
-9b06b2349770244b  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.messages#0
+0d45c3f3a5ff7527  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.messages#0
 e9e900a24c981573  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.modelID#0
 08dd39bd2c5ba431  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.prefillsNote#0
 3221636d41ee4d2f  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.promptCapacity#0
 ab098ba182428448  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.route#0
 a6714bf11b055b66  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.thinkingOff#0
 73aaf42cc4672d12  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.window#0
-1a98940e5c292e41  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.write#0
+34e972a1fd21dbc0  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.write#0
 525ccb307d4a3c44  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter[hdr]#0
 c09f1b62e7a4cf0c  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider.complete#0
 899e84acf85e5835  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider[hdr]#0
@@ -691,7 +695,7 @@ acf7f8f2bca2e71e  Volocal/Pipeline/NoteJob.swift :: NoteJob.onRulesUsed#0
 353433ae407fdbf0  Volocal/Pipeline/NoteJob.swift :: NoteJob.remember#0
 246a36fac1ffc989  Volocal/Pipeline/NoteJob.swift :: NoteJob.rules#0
 0244a492742e858a  Volocal/Pipeline/NoteJob.swift :: NoteJob.rulesUsed#0
-deee7064ce2f3159  Volocal/Pipeline/NoteJob.swift :: NoteJob.run#0
+6c4ace6fe550ac0c  Volocal/Pipeline/NoteJob.swift :: NoteJob.run#0
 cf15e8508529a580  Volocal/Pipeline/NoteJob.swift :: NoteJob.size#0
 f079b52bdf51e8ab  Volocal/Pipeline/NoteJob.swift :: NoteJob.sizes#0
 bae5c5b6d211766b  Volocal/Pipeline/NoteJob.swift :: NoteJob.stepPending#0
@@ -705,6 +709,7 @@ c09131bce1f783f0  Volocal/Pipeline/NoteJob.swift :: NoteJob[hdr]#0
 e29dae25f09be5eb  Volocal/Pipeline/NoteJob.swift :: NoteOutput.text#0
 4ed1df286956a3d8  Volocal/Pipeline/NoteJob.swift :: NoteOutput.tokens#0
 b5481c40d163eacc  Volocal/Pipeline/NoteJob.swift :: NoteOutput[hdr]#0
+373e1dbdbbabc44c  Volocal/Pipeline/NoteJob.swift :: NoteRequest.facts#0
 2938947d09ba60e2  Volocal/Pipeline/NoteJob.swift :: NoteRequest.maxTokens#0
 9e2ad0a3b565e867  Volocal/Pipeline/NoteJob.swift :: NoteRequest.system#0
 87680bd062001300  Volocal/Pipeline/NoteJob.swift :: NoteRequest.user#0
@@ -728,7 +733,7 @@ fb5842744b937e5e  Volocal/Pipeline/NoteJob.swift :: NoteWriting.Attempt.stoppedB
 bb7199fbfe2e2968  Volocal/Pipeline/NoteJob.swift :: NoteWriting.Attempt[hdr]#0
 883e57eeb7e0e8f3  Volocal/Pipeline/NoteJob.swift :: NoteWriting.Result[hdr]#0
 928e4e17bab42bba  Volocal/Pipeline/NoteJob.swift :: NoteWriting.attempt#0
-f6dab434b25c7545  Volocal/Pipeline/NoteJob.swift :: NoteWriting.build#0
+63dcbc21c4bbbbef  Volocal/Pipeline/NoteJob.swift :: NoteWriting.build#0
 1941b8322e3dd9ca  Volocal/Pipeline/NoteJob.swift :: NoteWriting[hdr]#0
 0673c13ef477edd4  Volocal/Pipeline/NoteJob.swift :: logger#0
 3427deb3c0f96076  VolocalTests/NoteJobTests.swift :: <rest>
@@ -741,6 +746,7 @@ fef2c7b2afc74497  VolocalTests/NoteJobTests.swift :: NoteJobTests.Writer.request
 8ba637903eda1a72  VolocalTests/NoteJobTests.swift :: NoteJobTests.Writer.route#0
 27ae4cdb5e72f0dc  VolocalTests/NoteJobTests.swift :: NoteJobTests.Writer.write#0
 4cd79525940de18d  VolocalTests/NoteJobTests.swift :: NoteJobTests.Writer[hdr]#0
+69fd5085096612a8  VolocalTests/NoteJobTests.swift :: NoteJobTests.continuedWriter#0
 f1c3bede804cdaec  VolocalTests/NoteJobTests.swift :: NoteJobTests.dirs#0
 18390139fed82840  VolocalTests/NoteJobTests.swift :: NoteJobTests.job#0
 0f8b61a4477f7226  VolocalTests/NoteJobTests.swift :: NoteJobTests.store#0
@@ -753,6 +759,7 @@ b78559c996a70738  VolocalTests/NoteJobTests.swift :: NoteJobTests.testAFailedRem
 33b4d0e3f28ef657  VolocalTests/NoteJobTests.swift :: NoteJobTests.testARefusedJoinedChunkTakesOneMoreExchangeInsteadOfGoingBackToTheSingle#0
 9d5c9b4d798f0edc  VolocalTests/NoteJobTests.swift :: NoteJobTests.testARejectedNoteSavesNothingAndTheSamePassRetriesWithOneMoreExchangeWhenItWasTooShort#0
 eb4021d54851ff1f  VolocalTests/NoteJobTests.swift :: NoteJobTests.testARejectionWithNoRemedyLeftEndsThePassAndTheSameRequestIsNotRepeatedInIt#0
+ba09b1fa3a9dbfb0  VolocalTests/NoteJobTests.swift :: NoteJobTests.testARequestThatKeepsNoFactsIsNeverContinued#0
 0a3a18f8e0f26d67  VolocalTests/NoteJobTests.swift :: NoteJobTests.testAStoppedJobSavesNothingAndTheNextBreakStartsAgain#0
 19481ff1431cd95b  VolocalTests/NoteJobTests.swift :: NoteJobTests.testAnExchangeCutInsideItsFactLinesAtTheEndOfARunIsNotedAndTheNotesAfterTheMarkerFollow#0
 8c5c4054a69841ea  VolocalTests/NoteJobTests.swift :: NoteJobTests.testAnOutputCutOffByTheBoundKeepsWholeSentencesOrIsRejected#0
@@ -763,8 +770,11 @@ b8b36dc8f96db473  VolocalTests/NoteJobTests.swift :: NoteJobTests.testEachReques
 ce8337f77b5ff233  VolocalTests/NoteJobTests.swift :: NoteJobTests.testTheNewestExchangeWaitsForItsReplyToBeFinal#0
 3ac20c4fc397e84f  VolocalTests/NoteJobTests.swift :: NoteJobTests.testTheNotesFormAPrefixOfTheTimelineOneExchangeAtATimeWhileCIsUnknown#0
 b67ab3c9bac43b24  VolocalTests/NoteJobTests.swift :: NoteJobTests.testTheRemoteModelWritesTheNoteAndTheLocalOneDoesNotRun#0
+c0444d18d400717a  VolocalTests/NoteJobTests.swift :: NoteJobTests.testTheRemoteWriterAsksForTheFactsWhenTheNoteCameWithoutThem#0
+f0289b006875e2b8  VolocalTests/NoteJobTests.swift :: NoteJobTests.testTheRemoteWriterMakesOneRequestWhenTheFactsAreThere#0
 c792e009532827ed  VolocalTests/NoteJobTests.swift :: NoteJobTests.testTheRemoteWriterReadsTheWholeAnswerAndItsFinishReason#0
 f768795d7a10fe7f  VolocalTests/NoteJobTests.swift :: NoteJobTests.testTheRemoteWriterReportsALengthCutAndAServerError#0
+859dd6ec386eed0c  VolocalTests/NoteJobTests.swift :: NoteJobTests.testTheRemoteWriterTakesNoneAsTheFacts#0
 e7ebd4a3b7efe307  VolocalTests/NoteJobTests.swift :: NoteJobTests.testTheWriterFollowsTheRouteThatAnsweredTheExchanges#0
 b15e6c479e1a76cc  VolocalTests/NoteJobTests.swift :: NoteJobTests.testWithNoWriterThereIsNoWork#0
 19e9aafd43fe6ac2  VolocalTests/NoteJobTests.swift :: NoteJobTests.tokens#0

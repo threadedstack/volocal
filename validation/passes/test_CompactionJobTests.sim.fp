@@ -1,4 +1,4 @@
-65ad9719dba55f9e829a3c79d49b457c327dfaa22e77ba3bf6408ebd3e0512c9
+d5f98ce4ebe4e5951d4ff4ccef60d95dbcbd685ca4cadff94f25851b962148e6
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -296,7 +296,9 @@ c477b09c69b00816  Volocal/LLM/CompactionJob.swift :: CompactionJob.Exchange.last
 097f141d5866d82b  Volocal/LLM/CompactionJob.swift :: CompactionJob.entry#0
 a3b8cf81b92c18d3  Volocal/LLM/CompactionJob.swift :: CompactionJob.exchanges#0
 6a2dc0f84932c341  Volocal/LLM/CompactionJob.swift :: CompactionJob.factSource#0
+ee22aef811d8033e  Volocal/LLM/CompactionJob.swift :: CompactionJob.factsContinuation#0
 b4ad595d366dff5f  Volocal/LLM/CompactionJob.swift :: CompactionJob.factsLabel#0
+6b3db63d55d6b7ea  Volocal/LLM/CompactionJob.swift :: CompactionJob.factsPrefill#0
 fb6625db15b1bf64  Volocal/LLM/CompactionJob.swift :: CompactionJob.fittingRules#0
 06fbd85430b457db  Volocal/LLM/CompactionJob.swift :: CompactionJob.framing#0
 63f9f8c8a0944d68  Volocal/LLM/CompactionJob.swift :: CompactionJob.maxOutputTokens#0
@@ -377,6 +379,7 @@ c1d4852c377dcd15  Volocal/LLM/ContextProbe.swift :: ProbeContext.chunk#0
 f5d1341a8784776f  Volocal/LLM/ContextProbe.swift :: ProbeContext.createdMB#0
 a335cb474dcc140a  Volocal/LLM/ContextProbe.swift :: ProbeContext.ctx#0
 aecd30017d00f886  Volocal/LLM/ContextProbe.swift :: ProbeContext.deinit#0
+019f4b21255be65a  Volocal/LLM/ContextProbe.swift :: ProbeContext.generate#0
 f7e163d9003770b2  Volocal/LLM/ContextProbe.swift :: ProbeContext.init#0
 5d2a0ae69daae4a9  Volocal/LLM/ContextProbe.swift :: ProbeContext.nCtx#0
 1d35447d622a17f1  Volocal/LLM/ContextProbe.swift :: ProbeContext.nSeqMax#0
@@ -391,6 +394,7 @@ ea37f5f12e12b00f  Volocal/LLM/ContextProbe.swift :: ProbeGeneration.firstTokenMs
 266f7d31ce8e0c47  Volocal/LLM/ContextProbe.swift :: ProbeGeneration[hdr]#0
 cdafd5a0d5a802ed  Volocal/LLM/ContextProbe.swift :: ProbeModel.deinit#0
 eb6c388f2f6fc518  Volocal/LLM/ContextProbe.swift :: ProbeModel.init#0
+978e7089c842f382  Volocal/LLM/ContextProbe.swift :: ProbeModel.isEOG#0
 b797c32a5a9c6c76  Volocal/LLM/ContextProbe.swift :: ProbeModel.isRecurrent#0
 5c8c005957f2bd7e  Volocal/LLM/ContextProbe.swift :: ProbeModel.model#0
 2c66aba1d3d3fda1  Volocal/LLM/ContextProbe.swift :: ProbeModel.swaWindow#0
@@ -416,27 +420,29 @@ bab18b1846be578f  Volocal/LLM/ContextProbe.swift :: ProbeStop.setAt#0
 4194e06c46469c1d  Volocal/LLM/ContextProbe.swift :: ProbeStop[hdr]#0
 55aac2c2aa641984  Volocal/LLM/NoteWriters.swift :: <rest>
 a279686328dd5a60  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.calibratedChunk#0
+7f4b5e2c39e4095c  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.generate#0
 7e50f271a9b8fd3b  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.init#0
 e1e20e815fdba78d  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.lastStop#0
 2962c6d2eb52cdd1  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.modelID#0
-af53ac7e296fd852  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.prompt#0
+5e3c724f0d940356  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.prompt#0
 ef2efe2b2a84e4b7  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.promptCapacity#0
 353881e176db0c66  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.provider#0
 e12aa64470c4a6b9  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.route#0
 d78e46c48fee309d  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.sampling#0
-c8bee361b3fe47bb  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.write#0
+86f3a950fd62e7e6  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.write#0
 8653b93c7b3c9304  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter[hdr]#0
 161f928abfb5abb1  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.calibratedChunk#0
 59e034ff6efe6b29  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.config#0
+13d82832aceef367  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.generate#0
 5ac50b4a3ae94b42  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.init#0
-9b06b2349770244b  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.messages#0
+0d45c3f3a5ff7527  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.messages#0
 e9e900a24c981573  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.modelID#0
 08dd39bd2c5ba431  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.prefillsNote#0
 3221636d41ee4d2f  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.promptCapacity#0
 ab098ba182428448  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.route#0
 a6714bf11b055b66  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.thinkingOff#0
 73aaf42cc4672d12  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.window#0
-1a98940e5c292e41  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.write#0
+34e972a1fd21dbc0  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.write#0
 525ccb307d4a3c44  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter[hdr]#0
 c09f1b62e7a4cf0c  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider.complete#0
 899e84acf85e5835  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider[hdr]#0
@@ -526,7 +532,7 @@ acf7f8f2bca2e71e  Volocal/Pipeline/NoteJob.swift :: NoteJob.onRulesUsed#0
 353433ae407fdbf0  Volocal/Pipeline/NoteJob.swift :: NoteJob.remember#0
 246a36fac1ffc989  Volocal/Pipeline/NoteJob.swift :: NoteJob.rules#0
 0244a492742e858a  Volocal/Pipeline/NoteJob.swift :: NoteJob.rulesUsed#0
-deee7064ce2f3159  Volocal/Pipeline/NoteJob.swift :: NoteJob.run#0
+6c4ace6fe550ac0c  Volocal/Pipeline/NoteJob.swift :: NoteJob.run#0
 cf15e8508529a580  Volocal/Pipeline/NoteJob.swift :: NoteJob.size#0
 f079b52bdf51e8ab  Volocal/Pipeline/NoteJob.swift :: NoteJob.sizes#0
 bae5c5b6d211766b  Volocal/Pipeline/NoteJob.swift :: NoteJob.stepPending#0
@@ -539,6 +545,7 @@ c09131bce1f783f0  Volocal/Pipeline/NoteJob.swift :: NoteJob[hdr]#0
 e29dae25f09be5eb  Volocal/Pipeline/NoteJob.swift :: NoteOutput.text#0
 4ed1df286956a3d8  Volocal/Pipeline/NoteJob.swift :: NoteOutput.tokens#0
 b5481c40d163eacc  Volocal/Pipeline/NoteJob.swift :: NoteOutput[hdr]#0
+373e1dbdbbabc44c  Volocal/Pipeline/NoteJob.swift :: NoteRequest.facts#0
 2938947d09ba60e2  Volocal/Pipeline/NoteJob.swift :: NoteRequest.maxTokens#0
 9e2ad0a3b565e867  Volocal/Pipeline/NoteJob.swift :: NoteRequest.system#0
 87680bd062001300  Volocal/Pipeline/NoteJob.swift :: NoteRequest.user#0
@@ -562,7 +569,7 @@ fb5842744b937e5e  Volocal/Pipeline/NoteJob.swift :: NoteWriting.Attempt.stoppedB
 bb7199fbfe2e2968  Volocal/Pipeline/NoteJob.swift :: NoteWriting.Attempt[hdr]#0
 883e57eeb7e0e8f3  Volocal/Pipeline/NoteJob.swift :: NoteWriting.Result[hdr]#0
 928e4e17bab42bba  Volocal/Pipeline/NoteJob.swift :: NoteWriting.attempt#0
-f6dab434b25c7545  Volocal/Pipeline/NoteJob.swift :: NoteWriting.build#0
+63dcbc21c4bbbbef  Volocal/Pipeline/NoteJob.swift :: NoteWriting.build#0
 1941b8322e3dd9ca  Volocal/Pipeline/NoteJob.swift :: NoteWriting[hdr]#0
 0673c13ef477edd4  Volocal/Pipeline/NoteJob.swift :: logger#0
 eff5ebf84f551b71  Volocal/Tools/Formats/GrammarCheck.swift :: <rest>
@@ -696,17 +703,20 @@ ffe679cb0777dab0  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.ro
 3278d417bbd5d318  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testABacklogIsCutIntoConsecutiveChunksOfAtMostC#0
 7214becc42eb54dc  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testAChunkIsTheOldestExchangesThatFitCAndNeverFewerThanOne#0
 44ac82d665d65dcc  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testAChunkNeverCrossesAResetMarker#0
+75e8b3aabcaa11e1  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testAContinuationIsUsedOnlyWhenItAddsUsableFacts#0
 20b0b313bb352a1d  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testACutOffOutputKeepsOnlyWholeSentencesAndDropsTheLastFactLine#0
 de4d993a3f0e3b12  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testAFactLineThatEndsPastTheSourceSizeIsKeptWhileTheStoredContentStaysShorter#0
 1f939ec1f7b990ff  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testAGoodNotePasses#0
 09c78afa6c4e0118  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testAnAnswerContinuingTheLabelTheWriterBeganItWithIsTheNote#0
 81e32ec8f3170835  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testAnOutputCutInsideItsFactLinesIsNotKeptWithoutThem#0
+e93c96aab2e16d0f  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testAnOutputWithNoFactsLabelIsContinuedFromItsNote#0
 f7e72ba3b3255a21  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testAnOutputWithNoNoteLineIsRejected#0
 52ff919f2979f34f  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testCStartsAtOneExchangeAndRisesWithTheLargestSourceThatPassed#0
 8bd6d5efbfcef126  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testControlTokenStringsInTheSourceAreNeutralised#0
 71e10017ee0d219c  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testEveryNumberOfTheOutputMustAppearInTheSource#0
 5454ef1f53f9632b  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testExchangesAreRunsOfUserRowsWithTheirRepliesAndTheNewestWaitsForItsReply#0
 124ff84b6a2b0f75  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testInjectedRecallAndTopicRuleBlocksNeverEnterTheSource#0
+bbce22e58e27c356  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testNoContinuationWhenTheFactsLabelIsThereOrThereIsNoWholeNote#0
 10e4477d5b91d6b3  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testNoFactsAndAMultiLineNote#0
 33e0bf69a00acb79  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testParsesTheNoteAndTheFactLines#0
 58d535c418518536  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.testTemplateTokensAndMoodTagsAreRejected#0

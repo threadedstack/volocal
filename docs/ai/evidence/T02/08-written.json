@@ -1,24 +1,24 @@
 {
   "cmd" : "idle_state",
-  "endMs" : 687789815.62395799,
-  "id" : "c179838426620224",
-  "launch" : "20261227-080517-678d",
+  "endMs" : 695034809.03600001,
+  "id" : "c179839151110233",
+  "launch" : "20261227-100749-0344",
   "ok" : true,
   "result" : {
-    "backlog" : 6408,
+    "backlog" : 348,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 9.8470449447631836,
+      "lastEmbedMs" : 9.1549158096313477,
       "loaded" : true,
-      "loadMs" : 47.163009643554688,
+      "loadMs" : 46.180009841918945,
       "maxTokens" : 512,
-      "meanEmbedMs" : 15.117974508376349,
-      "residentMB" : 2,
-      "texts" : 42,
+      "meanEmbedMs" : 19.539622605218383,
+      "residentMB" : 0.90000000000000002,
+      "texts" : 6098,
       "threads" : 2
     },
-    "footprintMB" : 1550.3,
+    "footprintMB" : 866.89999999999998,
     "idle" : {
       "blocker" : "low-power",
       "break" : true,
@@ -40,34 +40,32 @@
       "running" : null,
       "runs" : {
         "embedder-load" : 2,
-        "embedding" : 2,
-        "notes" : 19,
-        "prewarm" : 3,
-        "rollup" : 1
+        "embedding" : 17,
+        "prewarm" : 7
       },
       "stops" : {
         "low-power" : 1,
-        "reset" : 8,
-        "turn" : 8
+        "reset" : 4,
+        "turn" : 4
       },
       "stopStates" : {
         "low-power" : {
-          "job" : "notes"
+          "job" : "embedding"
         },
         "reset" : {
-          "job" : "notes"
+          "job" : "embedding"
         },
         "turn" : {
-          "job" : "notes"
+          "job" : "embedding"
         }
       }
     },
     "job" : {
-      "cursor" : 18,
-      "embedded" : 14,
-      "embeddedEntries" : 6,
+      "cursor" : 56085,
+      "embedded" : 6076,
+      "embeddedEntries" : 0,
       "failed" : 0,
-      "stoppedMidText" : 0
+      "stoppedMidText" : 9
     },
     "model" : {
       "downloadAttempts" : 1,
@@ -79,7 +77,7 @@
       "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
       "reserveMB" : 0,
-      "residentMB" : 2,
+      "residentMB" : 0.90000000000000002,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -89,7 +87,7 @@
       "lowPower" : true,
       "system" : false
     },
-    "vectors" : 50015
+    "vectors" : 56077
   },
-  "startMs" : 687789600.96562505
+  "startMs" : 695034597.21145797
 }

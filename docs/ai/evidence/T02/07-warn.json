@@ -1,24 +1,24 @@
 {
   "cmd" : "embed_model",
-  "endMs" : 687775718.55258298,
-  "id" : "c17983842523482",
-  "launch" : "20261227-080517-678d",
+  "endMs" : 695019097.991166,
+  "id" : "c179839149524499",
+  "launch" : "20261227-100749-0344",
   "ok" : true,
   "result" : {
-    "backlog" : 6008,
+    "backlog" : 0,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 28.720974922180176,
+      "lastEmbedMs" : 8.46099853515625,
       "loaded" : false,
-      "loadMs" : 33.633947372436523,
+      "loadMs" : 30.908107757568359,
       "maxTokens" : 512,
-      "meanEmbedMs" : 14.459783966476852,
-      "residentMB" : 3.8999999999999999,
-      "texts" : 37,
+      "meanEmbedMs" : 19.621659540770917,
+      "residentMB" : 5.7000000000000002,
+      "texts" : 6041,
       "threads" : 2
     },
-    "footprintMB" : 1596.8,
+    "footprintMB" : 874.29999999999995,
     "idle" : {
       "blocker" : null,
       "break" : true,
@@ -36,34 +36,32 @@
       "lastStop" : "turn",
       "maxConcurrent" : 1,
       "paused" : false,
-      "pending" : true,
-      "running" : "notes",
+      "pending" : false,
+      "running" : null,
       "runs" : {
         "embedder-load" : 1,
-        "embedding" : 2,
-        "notes" : 18,
-        "prewarm" : 2,
-        "rollup" : 1
+        "embedding" : 16,
+        "prewarm" : 7
       },
       "stops" : {
-        "reset" : 8,
-        "turn" : 8
+        "reset" : 4,
+        "turn" : 4
       },
       "stopStates" : {
         "reset" : {
-          "job" : "notes"
+          "job" : "embedding"
         },
         "turn" : {
-          "job" : "notes"
+          "job" : "embedding"
         }
       }
     },
     "job" : {
-      "cursor" : 18,
-      "embedded" : 14,
-      "embeddedEntries" : 6,
+      "cursor" : 6033,
+      "embedded" : 6024,
+      "embeddedEntries" : 0,
       "failed" : 0,
-      "stoppedMidText" : 0
+      "stoppedMidText" : 8
     },
     "model" : {
       "downloadAttempts" : 1,
@@ -74,8 +72,8 @@
       "loaded" : false,
       "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
-      "reserveMB" : 3.8999999999999999,
-      "residentMB" : 3.8999999999999999,
+      "reserveMB" : 5.7000000000000002,
+      "residentMB" : 5.7000000000000002,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -85,7 +83,7 @@
       "lowPower" : false,
       "system" : false
     },
-    "vectors" : 50014
+    "vectors" : 56024
   },
-  "startMs" : 687775158.05004096
+  "startMs" : 695018728.407166
 }

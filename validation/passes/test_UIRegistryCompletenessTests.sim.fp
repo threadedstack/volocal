@@ -1,4 +1,4 @@
-4ec3052679a8788f6d33873fe9aab591d2042d54d641bc25137bc7302d120795
+e688efdb74d45861121a5f01fe2bba4229c18c8ee1326f49e0456d42ba855c00
 v2
 6e6828d696424e58  Volocal/App/DrawerOverlay.swift :: <rest>
 85c5655c006b5776  Volocal/App/DrawerOverlay.swift :: DrawerOverlay.body#0
@@ -2046,15 +2046,23 @@ cbd61f358b59b365  Volocal/Vision/CameraService.swift :: CameraFrameSlot.windowCo
 af8c40d977fe4f87  Volocal/Vision/CameraService.swift :: CameraFrameSlot[hdr]#0
 f248ff38c7bcfaac  Volocal/Vision/CameraService.swift :: CameraPermission.init#0
 d9cbe66771194bfe  Volocal/Vision/CameraService.swift :: CameraPermission[hdr]#0
+8567999718b17e39  Volocal/Vision/CameraService.swift :: CameraService.Fixture.counter#0
 103e06aade85ed0b  Volocal/Vision/CameraService.swift :: CameraService.Fixture.cycleMs#0
-bdab86d296e44745  Volocal/Vision/CameraService.swift :: CameraService.Fixture.frame#0
+7313b9faee5a52ad  Volocal/Vision/CameraService.swift :: CameraService.Fixture.frame#0
 a226a370825ea013  Volocal/Vision/CameraService.swift :: CameraService.Fixture.images#0
+434357730afc7799  Volocal/Vision/CameraService.swift :: CameraService.Fixture.index#0
 7c2ab7110225dccd  Volocal/Vision/CameraService.swift :: CameraService.Fixture.names#0
+eac299a3f1912259  Volocal/Vision/CameraService.swift :: CameraService.Fixture.perFrame#0
 09d8764b41f51673  Volocal/Vision/CameraService.swift :: CameraService.Fixture.started#0
+4a818db92efd33ee  Volocal/Vision/CameraService.swift :: CameraService.FixtureCounter.advance#0
+03fa29fa5248bab1  Volocal/Vision/CameraService.swift :: CameraService.FixtureCounter.latest#0
+bc188c26e4499dd0  Volocal/Vision/CameraService.swift :: CameraService.FixtureCounter.lock#0
+a37fa2eaf01cb0c6  Volocal/Vision/CameraService.swift :: CameraService.FixtureCounter.n#0
+cebb673c22807cb0  Volocal/Vision/CameraService.swift :: CameraService.FixtureCounter[hdr]#0
 eccffc2d7161364e  Volocal/Vision/CameraService.swift :: CameraService.Fixture[hdr]#0
 bdb427b1d9a717ba  Volocal/Vision/CameraService.swift :: CameraService.appliedPosition#0
 5a66c0f05c7ad864  Volocal/Vision/CameraService.swift :: CameraService.cancellables#0
-c0085efd3ee070d5  Volocal/Vision/CameraService.swift :: CameraService.capturedFrame#0
+2d7a4878261ceeb8  Volocal/Vision/CameraService.swift :: CameraService.capturedFrame#0
 9d93507027bdf21f  Volocal/Vision/CameraService.swift :: CameraService.config#0
 1b2c3c731c77089b  Volocal/Vision/CameraService.swift :: CameraService.converter#0
 4d5df7ff8e6c8602  Volocal/Vision/CameraService.swift :: CameraService.engine#0

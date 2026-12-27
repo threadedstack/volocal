@@ -1,24 +1,24 @@
 {
   "cmd" : "embed_backlog",
-  "endMs" : 687780719.77012503,
-  "id" : "c179838425730566",
-  "launch" : "20261227-080517-678d",
+  "endMs" : 695025800.29962504,
+  "id" : "c17983915024220",
+  "launch" : "20261227-100749-0344",
   "ok" : true,
   "result" : {
-    "backlog" : 6408,
+    "backlog" : 400,
     "ceilingMB" : 4096,
     "embedder" : {
       "dims" : 384,
-      "lastEmbedMs" : 8.9979171752929688,
+      "lastEmbedMs" : 8.6460113525390625,
       "loaded" : true,
-      "loadMs" : 47.163009643554688,
+      "loadMs" : 46.180009841918945,
       "maxTokens" : 512,
-      "meanEmbedMs" : 14.926100388551371,
-      "residentMB" : 2,
-      "texts" : 39,
+      "meanEmbedMs" : 19.622656183686257,
+      "residentMB" : 0.90000000000000002,
+      "texts" : 6043,
       "threads" : 2
     },
-    "footprintMB" : 1563.2,
+    "footprintMB" : 877.79999999999995,
     "idle" : {
       "blocker" : null,
       "break" : true,
@@ -37,33 +37,31 @@
       "maxConcurrent" : 1,
       "paused" : false,
       "pending" : true,
-      "running" : "notes",
+      "running" : null,
       "runs" : {
         "embedder-load" : 2,
-        "embedding" : 2,
-        "notes" : 19,
-        "prewarm" : 3,
-        "rollup" : 1
+        "embedding" : 16,
+        "prewarm" : 7
       },
       "stops" : {
-        "reset" : 8,
-        "turn" : 8
+        "reset" : 4,
+        "turn" : 4
       },
       "stopStates" : {
         "reset" : {
-          "job" : "notes"
+          "job" : "embedding"
         },
         "turn" : {
-          "job" : "notes"
+          "job" : "embedding"
         }
       }
     },
     "job" : {
-      "cursor" : 18,
-      "embedded" : 14,
-      "embeddedEntries" : 6,
+      "cursor" : 6033,
+      "embedded" : 6024,
+      "embeddedEntries" : 0,
       "failed" : 0,
-      "stoppedMidText" : 0
+      "stoppedMidText" : 8
     },
     "model" : {
       "downloadAttempts" : 1,
@@ -75,7 +73,7 @@
       "measured" : true,
       "repo" : "CompendiumLabs\/bge-small-en-v1.5-gguf",
       "reserveMB" : 0,
-      "residentMB" : 2,
+      "residentMB" : 0.90000000000000002,
       "sizeBytes" : 36806944,
       "state" : "ready"
     },
@@ -87,8 +85,8 @@
     },
     "seeded" : 400,
     "seededVectors" : 0,
-    "vectors" : 50014,
+    "vectors" : 56024,
     "waitedMs" : 0
   },
-  "startMs" : 687780502.42216599
+  "startMs" : 695025564.31254101
 }

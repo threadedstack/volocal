@@ -1,4 +1,4 @@
-aa429876eabbe4c4a00ed584f2a4494a3e3316b4ff817b74116724093eaac956
+eaca81cf8199e78c54e11644b3b5d1d923518b4f1173af65cbed3ef559211442
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/LLM/ContextBudget.swift :: <rest>
@@ -45,6 +45,8 @@ c66fc915e7a224ab  Volocal/LLM/ContextBudget.swift :: StepPath[hdr]#0
 08129a589427c1ef  Volocal/LLM/WarningShedding.swift :: PendingReturn.bytes#0
 1f0426e2025c23c1  Volocal/LLM/WarningShedding.swift :: PendingReturn.footprintAtShed#0
 63fbcddee03a5730  Volocal/LLM/WarningShedding.swift :: PendingReturn[hdr]#0
+4196b05deb0ac5c3  Volocal/LLM/WarningShedding.swift :: SettledExtra.key#0
+d8fb3a61f8d55958  Volocal/LLM/WarningShedding.swift :: SettledExtra[hdr]#0
 08129a589427c1ef  Volocal/LLM/WarningShedding.swift :: WarningShedding.Checkpoint.bytes#0
 665ccc8d409d913a  Volocal/LLM/WarningShedding.swift :: WarningShedding.Checkpoint.kind#0
 62ccf80365aa5f2a  Volocal/LLM/WarningShedding.swift :: WarningShedding.Checkpoint.tokens#0
@@ -73,6 +75,7 @@ bfb952dd174101fd  Volocal/Memory/RollupJob.swift :: RollupJob.due#0
 a868efd71bbe9372  Volocal/Memory/RollupJob.swift :: RollupJob.failures#0
 97729755225dcff6  Volocal/Memory/RollupJob.swift :: RollupJob.init#0
 d2899e462707fa78  Volocal/Memory/RollupJob.swift :: RollupJob.limit#0
+24b3683f327105a8  Volocal/Memory/RollupJob.swift :: RollupJob.noteKey#0
 abfc7b71927fdaa0  Volocal/Memory/RollupJob.swift :: RollupJob.now#0
 acf7f8f2bca2e71e  Volocal/Memory/RollupJob.swift :: RollupJob.onRulesUsed#0
 07d7c90105ee4d6d  Volocal/Memory/RollupJob.swift :: RollupJob.onWritten#0
@@ -80,8 +83,10 @@ e0c1aeeff41237cc  Volocal/Memory/RollupJob.swift :: RollupJob.overflow#0
 84b352c9e60fead2  Volocal/Memory/RollupJob.swift :: RollupJob.period#0
 75d9b6b20e6aafe4  Volocal/Memory/RollupJob.swift :: RollupJob.plannedDues#0
 6943ac3481fa7d59  Volocal/Memory/RollupJob.swift :: RollupJob.rawSource#0
-a5dbcbc32edc7b88  Volocal/Memory/RollupJob.swift :: RollupJob.resolve#0
+8977c512bcf39e9c  Volocal/Memory/RollupJob.swift :: RollupJob.resolve#0
 246a36fac1ffc989  Volocal/Memory/RollupJob.swift :: RollupJob.rules#0
+f2fda523464a8c85  Volocal/Memory/RollupJob.swift :: RollupJob.splitLimit#0
+23cee1d39fe67337  Volocal/Memory/RollupJob.swift :: RollupJob.standing#0
 bae5c5b6d211766b  Volocal/Memory/RollupJob.swift :: RollupJob.stepPending#0
 7573ef3b5bf284e5  Volocal/Memory/RollupJob.swift :: RollupJob.store#0
 6ca73a2664bf3470  Volocal/Memory/RollupJob.swift :: RollupJob.writers#0
@@ -110,6 +115,7 @@ c09131bce1f783f0  Volocal/Pipeline/NoteJob.swift :: NoteJob[hdr]#0
 e29dae25f09be5eb  Volocal/Pipeline/NoteJob.swift :: NoteOutput.text#0
 4ed1df286956a3d8  Volocal/Pipeline/NoteJob.swift :: NoteOutput.tokens#0
 b5481c40d163eacc  Volocal/Pipeline/NoteJob.swift :: NoteOutput[hdr]#0
+373e1dbdbbabc44c  Volocal/Pipeline/NoteJob.swift :: NoteRequest.facts#0
 2938947d09ba60e2  Volocal/Pipeline/NoteJob.swift :: NoteRequest.maxTokens#0
 9e2ad0a3b565e867  Volocal/Pipeline/NoteJob.swift :: NoteRequest.system#0
 87680bd062001300  Volocal/Pipeline/NoteJob.swift :: NoteRequest.user#0
@@ -126,7 +132,7 @@ fb5842744b937e5e  Volocal/Pipeline/NoteJob.swift :: NoteWriting.Attempt.stoppedB
 54a241dba3c2fe65  Volocal/Pipeline/NoteJob.swift :: NoteWriting.Attempt.unavailable#0
 bb7199fbfe2e2968  Volocal/Pipeline/NoteJob.swift :: NoteWriting.Attempt[hdr]#0
 883e57eeb7e0e8f3  Volocal/Pipeline/NoteJob.swift :: NoteWriting.Result[hdr]#0
-f6dab434b25c7545  Volocal/Pipeline/NoteJob.swift :: NoteWriting.build#0
+63dcbc21c4bbbbef  Volocal/Pipeline/NoteJob.swift :: NoteWriting.build#0
 1941b8322e3dd9ca  Volocal/Pipeline/NoteJob.swift :: NoteWriting[hdr]#0
 3427deb3c0f96076  VolocalTests/CompactionStepTests.swift :: <rest>
 5eb06121d6ca190a  VolocalTests/CompactionStepTests.swift :: CompactionStepTests.m#0
