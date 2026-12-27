@@ -1,266 +1,248 @@
 {
   "cmd" : "hf_files",
-  "endMs" : 203514001.74195799,
-  "id" : "c179789633327305",
-  "launch" : "20261221-163743-6552",
+  "endMs" : 652841135.91795802,
+  "id" : "c179834931710121",
+  "launch" : "20261226-222732-b603",
   "ok" : true,
   "result" : {
     "excluded" : [
       {
         "mmproj" : true,
-        "path" : "mmproj-Qwen_Qwen3.5-2B-bf16.gguf",
+        "path" : "mmproj-BF16.gguf",
         "quant" : "BF16",
         "selectable" : false,
-        "sha256" : "91ea86496a1c02d7cd32fbfa963e103d2a512fa29ca4a22dca1a9c92c3fd30d8",
+        "sha256" : "d312c4d02fd46eea7a16e4f3bbb58840e6222209322ca1e33ca03247ad8935d6",
         "shard" : false,
-        "sizeBytes" : 671372864
+        "sizeBytes" : 207346528
       },
       {
         "mmproj" : true,
-        "path" : "mmproj-Qwen_Qwen3.5-2B-f16.gguf",
+        "path" : "mmproj-F16.gguf",
         "quant" : "F16",
         "selectable" : false,
-        "sha256" : "044a0ea136cca70711ae16e23b24d754b44eab6f2462d187aee4d7c7a9503d36",
+        "sha256" : "56e4c6cfe73b0c82e3e82bc518d7591997e61d81f723fc41a586f4fa69ea2453",
         "shard" : false,
-        "sizeBytes" : 668227136
+        "sizeBytes" : 204987232
+      },
+      {
+        "mmproj" : true,
+        "path" : "mmproj-F32.gguf",
+        "quant" : "F32",
+        "selectable" : false,
+        "sha256" : "2b167b9d9a96bf18c31ece6de70aedca4034d936bd9aba21bd485b9a6dc78da5",
+        "shard" : false,
+        "sizeBytes" : 402381664
       }
     ],
-    "fileCount" : 29,
+    "fileCount" : 28,
     "gguf" : {
       "architecture" : "qwen35",
       "contextLength" : 262144,
       "gated" : false,
       "hasChatTemplate" : true,
-      "totalBytes" : 1942653248
+      "totalBytes" : 752393024
     },
     "models" : [
       {
         "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-IQ2_M.gguf",
-        "quant" : "IQ2_M",
-        "selectable" : true,
-        "sha256" : "dfbc93de1649b15ab98f3b7eceacbc1680e39c09288f159b8b36d9396b7fe41e",
-        "shard" : false,
-        "sizeBytes" : 935046240
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-IQ3_M.gguf",
-        "quant" : "IQ3_M",
-        "selectable" : true,
-        "sha256" : "17a10e2a91e5169d45b70290b3fa5008ed3e4733d8b0ddc983226d2560cf4c40",
-        "shard" : false,
-        "sizeBytes" : 1187859552
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-IQ3_XS.gguf",
-        "quant" : "IQ3_XS",
-        "selectable" : true,
-        "sha256" : "c4ab099f8f4c811bf9638b60558ffa1eb23a3970fcc1e6c4b43403b066c7595c",
-        "shard" : false,
-        "sizeBytes" : 1157483616
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-IQ3_XXS.gguf",
-        "quant" : "IQ3_XXS",
-        "selectable" : true,
-        "sha256" : "46097c6dea388054c52a9684b800e780fc3c2b15ad3e36fad9084f2448b4e53b",
-        "shard" : false,
-        "sizeBytes" : 1061530720
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-IQ4_NL.gguf",
-        "quant" : "IQ4_NL",
-        "selectable" : true,
-        "sha256" : "83f85f1a5f99671a61260b99ef564b74c4bbd30c49076f8a01b6576e5d2e9d7e",
-        "shard" : false,
-        "sizeBytes" : 1296026720
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-IQ4_XS.gguf",
-        "quant" : "IQ4_XS",
-        "selectable" : true,
-        "sha256" : "79093b49cad60069a0fbacc55ac7375bc99b7ca68927201daa391f161d5e4be1",
-        "shard" : false,
-        "sizeBytes" : 1255066720
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-Q2_K.gguf",
-        "quant" : "Q2_K",
-        "selectable" : true,
-        "sha256" : "0720eb3060cccd23fb2e1a8956cb948ce17ffd667ecce411f6b8cf9ff42bba00",
-        "shard" : false,
-        "sizeBytes" : 1073515616
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-Q2_K_L.gguf",
-        "quant" : "Q2_K_L",
-        "selectable" : true,
-        "sha256" : "a8ea1b3f1a0289a2b33a06c7207390f8ba8856876331bdb6816139b684f911de",
-        "shard" : false,
-        "sizeBytes" : 1196682336
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-Q3_K_L.gguf",
-        "quant" : "Q3_K_L",
-        "selectable" : true,
-        "sha256" : "2c77cb09afa2d569fa404b47620614c48c0f5f04a9516ee131341c2e5d202f88",
-        "shard" : false,
-        "sizeBytes" : 1260702816
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-Q3_K_M.gguf",
-        "quant" : "Q3_K_M",
-        "selectable" : true,
-        "sha256" : "f3a0c4bd6cf01797193b97bb171f08cdc25efdbecd3da2fa2a142a953c78cdcb",
-        "shard" : false,
-        "sizeBytes" : 1224002656
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-Q3_K_S.gguf",
-        "quant" : "Q3_K_S",
-        "selectable" : true,
-        "sha256" : "1bad4fe2d09224ab7de9ea5e817dfcb6ee4e9c9f8da82275bdc2526ab65e76fa",
-        "shard" : false,
-        "sizeBytes" : 1177881696
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-Q3_K_XL.gguf",
-        "quant" : "Q3_K_XL",
-        "selectable" : true,
-        "sha256" : "80792d06ad920e42dd4198d4884c2a1f79e72b52a32b77967fd414d360bbcba7",
-        "shard" : false,
-        "sizeBytes" : 1383869536
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-Q4_0.gguf",
-        "quant" : "Q4_0",
-        "selectable" : true,
-        "sha256" : "91c102fc9a86de80e427057ee938e1e34fcaf3bba956b7296e252406e05f36f6",
-        "shard" : false,
-        "sizeBytes" : 1296764000
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-Q4_1.gguf",
-        "quant" : "Q4_1",
-        "selectable" : true,
-        "sha256" : "e6454e62a92e57690ca98efc709ab682cc5db170628936bdb38e3d9a9ef12dd6",
-        "shard" : false,
-        "sizeBytes" : 1376717920
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-Q4_K_L.gguf",
-        "quant" : "Q4_K_L",
-        "selectable" : true,
-        "sha256" : "c3afb5909c1c601daf4ee0c37cc2a1191bf9f2be8c5b04f8b745e6703835d6a0",
-        "shard" : false,
-        "sizeBytes" : 1519365216
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-Q4_K_M.gguf",
-        "quant" : "Q4_K_M",
-        "selectable" : true,
-        "sha256" : "57a1085840f497d764a7fc5d346922dbde961efb54cc792ea81d694fd846a1d8",
-        "shard" : false,
-        "sizeBytes" : 1396198496
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "quant" : "Q4_K_S",
-        "selectable" : true,
-        "sha256" : "55b574899b75180d084238ffbf5d3d165c568a3d73e1edbd3c826682a986c8d4",
-        "shard" : false,
-        "sizeBytes" : 1327696992
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-Q5_K_L.gguf",
-        "quant" : "Q5_K_L",
-        "selectable" : true,
-        "sha256" : "0ca0d2fab7e5a6d7561b1f174f471ff38fe750b1663e95b5c2223042ca63f396",
-        "shard" : false,
-        "sizeBytes" : 1691642976
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-Q5_K_M.gguf",
-        "quant" : "Q5_K_M",
-        "selectable" : true,
-        "sha256" : "3f50d5f830873c22d33558f69eb2c34aa59858f37e7a58a982aae88bb38ebe88",
-        "shard" : false,
-        "sizeBytes" : 1568476256
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-Q5_K_S.gguf",
-        "quant" : "Q5_K_S",
-        "selectable" : true,
-        "sha256" : "349ae2ac6f27bc0b77577f03be943b0f14ae51f32540606df7687f1ccac03eac",
-        "shard" : false,
-        "sizeBytes" : 1489112160
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-Q6_K.gguf",
-        "quant" : "Q6_K",
-        "selectable" : true,
-        "sha256" : "10de944d266877d80281f480b581dc1b9b8d2e72102e4e7e4b30a33f8d07c2de",
-        "shard" : false,
-        "sizeBytes" : 1700990048
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-Q6_K_L.gguf",
-        "quant" : "Q6_K_L",
-        "selectable" : true,
-        "sha256" : "92dc73baff0a825e913c91235874b0c565f030e763a753e68f9ca408f68e52d1",
-        "shard" : false,
-        "sizeBytes" : 1824156768
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-Q8_0.gguf",
-        "quant" : "Q8_0",
-        "selectable" : true,
-        "sha256" : "be647507ce6cde229b838924d47bfff9763171105563f7f908670dae57c4dbe2",
-        "shard" : false,
-        "sizeBytes" : 2080140384
-      },
-      {
-        "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-bf16.gguf",
+        "path" : "Qwen3.5-0.8B-BF16.gguf",
         "quant" : "BF16",
         "selectable" : true,
-        "sha256" : "00ce20ce1f469f92a641305b865b01dbbb521fb1241d6ab4892c08e52f518f01",
+        "sha256" : "cedf89af31c9041b601fa58303285bc46d99c51baee1b13f5e919626ca526ee5",
         "shard" : false,
-        "sizeBytes" : 3897387840
+        "sizeBytes" : 1516744736
       },
       {
         "mmproj" : false,
-        "path" : "Qwen_Qwen3.5-2B-imatrix.gguf",
-        "quant" : null,
+        "path" : "Qwen3.5-0.8B-IQ4_NL.gguf",
+        "quant" : "IQ4_NL",
         "selectable" : true,
-        "sha256" : "6075de3d5d02bab798e7387c22c7eb09b1643d2a54c12f14aba48ab9fd668357",
+        "sha256" : "de9f7f28a4155c1678cbdae54c61ae63aa6326f7fffd2cdacfb765cfeab21670",
         "shard" : false,
-        "sizeBytes" : 1945728
+        "sizeBytes" : 506859776
+      },
+      {
+        "mmproj" : false,
+        "path" : "Qwen3.5-0.8B-IQ4_XS.gguf",
+        "quant" : "IQ4_XS",
+        "selectable" : true,
+        "sha256" : "619917ae92f61eb6515a7070e944a0a7c2b198a2cf6536386f475485188a36ff",
+        "shard" : false,
+        "sizeBytes" : 492605696
+      },
+      {
+        "mmproj" : false,
+        "path" : "Qwen3.5-0.8B-Q3_K_M.gguf",
+        "quant" : "Q3_K_M",
+        "selectable" : true,
+        "sha256" : "c49ad509cd0a3f8584c4eff50d84202336bf9475b8a724c89f4061687c1fb510",
+        "shard" : false,
+        "sizeBytes" : 470167808
+      },
+      {
+        "mmproj" : false,
+        "path" : "Qwen3.5-0.8B-Q3_K_S.gguf",
+        "quant" : "Q3_K_S",
+        "selectable" : true,
+        "sha256" : "4649ee78ff7cbad4e9fe4c0bab3b73a7c70096b51e36ef299469b08989a93c39",
+        "shard" : false,
+        "sizeBytes" : 440750336
+      },
+      {
+        "mmproj" : false,
+        "path" : "Qwen3.5-0.8B-Q4_0.gguf",
+        "quant" : "Q4_0",
+        "selectable" : true,
+        "sha256" : "444406ddd926550c724ec18d5120a9d40ded44908a063b0e66e9a7e5464c652c",
+        "shard" : false,
+        "sizeBytes" : 507154688
+      },
+      {
+        "mmproj" : false,
+        "path" : "Qwen3.5-0.8B-Q4_1.gguf",
+        "quant" : "Q4_1",
+        "selectable" : true,
+        "sha256" : "e5926ccfef0c54aebf5d8bda01b2fb6c12ceff4f02a490bc108c5fabf60b334e",
+        "shard" : false,
+        "sizeBytes" : 535171328
+      },
+      {
+        "mmproj" : false,
+        "path" : "Qwen3.5-0.8B-Q4_K_M.gguf",
+        "quant" : "Q4_K_M",
+        "selectable" : true,
+        "sha256" : "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517",
+        "shard" : false,
+        "sizeBytes" : 532517120
+      },
+      {
+        "mmproj" : false,
+        "path" : "Qwen3.5-0.8B-Q4_K_S.gguf",
+        "quant" : "Q4_K_S",
+        "selectable" : true,
+        "sha256" : "5f7ccfa6e9df0d9ebbaff9ee095b18202bec1e0ac313ca688d2c57c9c80a6bc9",
+        "shard" : false,
+        "sizeBytes" : 508104960
+      },
+      {
+        "mmproj" : false,
+        "path" : "Qwen3.5-0.8B-Q5_K_M.gguf",
+        "quant" : "Q5_K_M",
+        "selectable" : true,
+        "sha256" : "c3ef5827b322c4be08a3a26ce424460d8b37daf593356c2cc1f4e40a7ab0581b",
+        "shard" : false,
+        "sizeBytes" : 590057728
+      },
+      {
+        "mmproj" : false,
+        "path" : "Qwen3.5-0.8B-Q5_K_S.gguf",
+        "quant" : "Q5_K_S",
+        "selectable" : true,
+        "sha256" : "a201a5899049a7f7845f910ad803574787b4474c3daffc0d33e8688f9114880f",
+        "shard" : false,
+        "sizeBytes" : 568889600
+      },
+      {
+        "mmproj" : false,
+        "path" : "Qwen3.5-0.8B-Q6_K.gguf",
+        "quant" : "Q6_K",
+        "selectable" : true,
+        "sha256" : "8408c5c222111cec253682b49eece2a02ed641ded68490001ec4ee160e71098e",
+        "shard" : false,
+        "sizeBytes" : 639029504
+      },
+      {
+        "mmproj" : false,
+        "path" : "Qwen3.5-0.8B-Q8_0.gguf",
+        "quant" : "Q8_0",
+        "selectable" : true,
+        "sha256" : "0ad885ffd4bb022fc4f0d33a3308fa108ef8613159d3b3a67e23abca056b7a6c",
+        "shard" : false,
+        "sizeBytes" : 811843840
+      },
+      {
+        "mmproj" : false,
+        "path" : "Qwen3.5-0.8B-UD-IQ2_M.gguf",
+        "quant" : "IQ2_M",
+        "selectable" : true,
+        "sha256" : "e31519c0ffb8e5bec09f34d7783731c39f9eaee13c0ec5a0f14b191761bb5134",
+        "shard" : false,
+        "sizeBytes" : 371933440
+      },
+      {
+        "mmproj" : false,
+        "path" : "Qwen3.5-0.8B-UD-IQ2_XXS.gguf",
+        "quant" : "IQ2_XXS",
+        "selectable" : true,
+        "sha256" : "a369165c8ec45a92d55cbad98b5377e2c32ca8dfc824c899d9d05b33b6b53e54",
+        "shard" : false,
+        "sizeBytes" : 338227456
+      },
+      {
+        "mmproj" : false,
+        "path" : "Qwen3.5-0.8B-UD-IQ3_XXS.gguf",
+        "quant" : "IQ3_XXS",
+        "selectable" : true,
+        "sha256" : "3dc1f2217751ca270d41f6fc3084160c386465fe09bf4596576dccd7a4565b8a",
+        "shard" : false,
+        "sizeBytes" : 398237952
+      },
+      {
+        "mmproj" : false,
+        "path" : "Qwen3.5-0.8B-UD-Q2_K_XL.gguf",
+        "quant" : "Q2_K_XL",
+        "selectable" : true,
+        "sha256" : "8d992fef3b0bd269eb4ef2ed492b2b02f9027a055d6a764b700f4092593c9909",
+        "shard" : false,
+        "sizeBytes" : 417718528
+      },
+      {
+        "mmproj" : false,
+        "path" : "Qwen3.5-0.8B-UD-Q3_K_XL.gguf",
+        "quant" : "Q3_K_XL",
+        "selectable" : true,
+        "sha256" : "30a1353e67c9795e375dac8a19d25429ace0ec2b6ca55436406ee02d2603a218",
+        "shard" : false,
+        "sizeBytes" : 492216576
+      },
+      {
+        "mmproj" : false,
+        "path" : "Qwen3.5-0.8B-UD-Q4_K_XL.gguf",
+        "quant" : "Q4_K_XL",
+        "selectable" : true,
+        "sha256" : "3177ebd67afe4438374da19e690bc1b98756f7e0fea9240e1be404336156a7b5",
+        "shard" : false,
+        "sizeBytes" : 558772480
+      },
+      {
+        "mmproj" : false,
+        "path" : "Qwen3.5-0.8B-UD-Q5_K_XL.gguf",
+        "quant" : "Q5_K_XL",
+        "selectable" : true,
+        "sha256" : "299824f81e5a1d84bf49db6b603b1c002a4e910c6e9f242a504ddc51e758ee0e",
+        "shard" : false,
+        "sizeBytes" : 606585088
+      },
+      {
+        "mmproj" : false,
+        "path" : "Qwen3.5-0.8B-UD-Q6_K_XL.gguf",
+        "quant" : "Q6_K_XL",
+        "selectable" : true,
+        "sha256" : "8f0cb1e8e058e45c7d9676fcd4da2f08eb62ff537da747a6ffc7157c1f6a5684",
+        "shard" : false,
+        "sizeBytes" : 771092736
+      },
+      {
+        "mmproj" : false,
+        "path" : "Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+        "quant" : "Q8_K_XL",
+        "selectable" : true,
+        "sha256" : "167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805",
+        "shard" : false,
+        "sizeBytes" : 1186443520
       }
     ],
-    "repo" : "bartowski\/Qwen_Qwen3.5-2B-GGUF"
+    "repo" : "unsloth\/Qwen3.5-0.8B-GGUF"
   },
-  "startMs" : 203513670.38725001
+  "startMs" : 652840898.32779098
 }

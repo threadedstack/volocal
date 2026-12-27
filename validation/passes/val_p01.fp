@@ -1,4 +1,4 @@
-1a78042631a80334c8b43fe674d7ef9f652d6934af10ab802e38436b680d6da9
+d9d5b132ddd495277ad83373c6e5c0b6d0604b2a4ee2f5ad5c662267184ee3f2
 v2
 6e6828d696424e58  Volocal/App/VolocalApp.swift :: <rest>
 0a6fbc6a15cd260e  Volocal/App/VolocalApp.swift :: VolocalApp.appDelegate#0
@@ -231,6 +231,7 @@ c53f2f6281522d61  Volocal/LLM/LLMManager.swift :: logger#0
 55aac2c2aa641984  Volocal/Models/ModelCatalog.swift :: <rest>
 4b3619722e2d06a2  Volocal/Models/ModelCatalog.swift :: CatalogEntry.chatTemplateHint#0
 233e71d068c663cb  Volocal/Models/ModelCatalog.swift :: CatalogEntry.displayName#0
+896f08f7c8e881ce  Volocal/Models/ModelCatalog.swift :: CatalogEntry.download#0
 a22dd14e45751d61  Volocal/Models/ModelCatalog.swift :: CatalogEntry.geometry#0
 35fbbd53b30ae191  Volocal/Models/ModelCatalog.swift :: CatalogEntry.hfFilename#0
 beeba51e56978cfe  Volocal/Models/ModelCatalog.swift :: CatalogEntry.hfRepo#0
@@ -277,7 +278,7 @@ c32af5c6784321d3  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entries#2
 4f0cdaf52eb069a0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#0
 dddf3140df2b213f  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#1
 d9c9f1d144a6971e  Volocal/Models/ModelCatalog.swift :: ModelCatalog.estimate#0
-41a2e0e4c11c7401  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
+afd18a925a68d207  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
 7aa0b0fa17869699  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fit#0
 177ddd2f74cf6294  Volocal/Models/ModelCatalog.swift :: ModelCatalog.loadBundled#0
 40901933b685c6d0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.merging#0
@@ -1559,4 +1560,4 @@ c97b9ebedfaa26a2  Volocal/Settings/VoiceSettingsView.swift :: VoiceSettingsView.
 85f41b2bed270a47  Volocal/Settings/VoiceSettingsView.swift :: VoiceSettingsView.store#0
 69713ecf095f8307  Volocal/Settings/VoiceSettingsView.swift :: VoiceSettingsView.voices#0
 e0bd52c64bb847af  Volocal/Settings/VoiceSettingsView.swift :: VoiceSettingsView[hdr]#0
-511138e25c89af94  validation/p01.sh :: <file>
+663e67656648b2e9  validation/p01.sh :: <file>
