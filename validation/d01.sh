@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 EV=docs/ai/evidence/D01; mkdir -p "$EV"
-scripts/verify-catalog.sh "$EV/D01-catalog-verify.txt" > /dev/null
+scripts/verify-catalog.sh "$EV/D01-catalog-verify.txt"
 scripts/device.sh deploy > "$EV/D01-deploy.log" 2>&1
 scripts/device.sh cmd wait_ready '{"timeout":120}' 140 > /dev/null
 scripts/device.sh cmd list_models '{"catalog":true}' | tee "$EV/D01-catalog.json" | python3 -c '

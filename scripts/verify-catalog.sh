@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# D01: HEAD every catalog resolve/main URL; each must be 200 with Content-Length == sizeBytes.
+# D01: HEAD every catalog download URL (the entry's `download` when it has one, else the Hugging Face resolve/main URL), redirects followed; each must be 200 with Content-Length == sizeBytes.
 # Usage: scripts/verify-catalog.sh [out-file]
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -16,7 +16,7 @@ for e in doc["entries"]:
     items.append(e)
     if e.get("mmproj"): items.append(e["mmproj"])
 for e in items:
-    url = f"https://huggingface.co/{e['hfRepo']}/resolve/main/{e['hfFilename']}"
+    url = e.get("download") or f"https://huggingface.co/{e['hfRepo']}/resolve/main/{e['hfFilename']}"
     try:
 
         r = urllib.request.urlopen(urllib.request.Request(url, method="HEAD", headers={"User-Agent": "Volocal/1.0"}), timeout=30)

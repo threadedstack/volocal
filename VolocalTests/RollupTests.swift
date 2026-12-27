@@ -293,6 +293,21 @@ final class RollupTests: XCTestCase {
         XCTAssertEqual(j2.rejections["numberNotInSource"], 1)
     }
 
+    func testARejectedStretchIsCutIntoSmallerPiecesUntilTheDayIsWritten() async throws {
+        let s = try await store(days: 1, perDay: 5)
+        // A writer that fails any source of more than four lines and accepts a smaller one.
+        let w = Writer { r in r.user.components(separatedBy: "\n").count > 4 ? Writer.summary("It was 99 degrees.") : Writer.summary() }
+        let j = job(s, [w], now: at(day: 2, hour: 12))
+        var passes = 0
+        while passes < 8, !(await j.due()).isEmpty { _ = await j.run(stop: IdleStop()); passes += 1 }
+        let due = await j.due()
+        XCTAssertTrue(due.isEmpty, "the day is finished: every note is under a summary or stands for itself")
+        XCTAssertGreaterThan(j.rejections["numberNotInSource"] ?? 0, 0)
+        let e = try await s.entries().filter { $0.level == .day }
+        XCTAssertFalse(e.isEmpty)
+        XCTAssertLessThanOrEqual(passes, 6)
+    }
+
     func testFactsAreNeverTakenFromASummaryAndAFactLineDoesNotFailIt() async throws {
         let s = try await store(days: 2)
         let w = Writer { _ in Writer.summary(facts: ["my number is 99999"]) }

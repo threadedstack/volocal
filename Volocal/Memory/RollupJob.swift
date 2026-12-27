@@ -42,6 +42,13 @@ final class RollupJob: IdleJob {
     private(set) var failures = 0
     /// What each writer's turn at each due came to (`plan`, `stands`, `unavailable`): why a due was or was not written, for the harness.
     private(set) var decisions: [[String: Any]] = []
+    /// After a rejection (4.3: a rejected chunk is retried as smaller pieces): the most notes the next stretch from that note may take, and the notes
+    /// whose own summary was rejected, which stand for themselves. Dropped with the rest of the progress.
+    private var splitLimit: [String: Int] = [:]
+    private var standing: Set<String> = []
+    /// The stretches (level, first note, notes) refused once: the same stretch refused again is cut.
+    private var refusedOnce: Set<String> = []
+    private func noteKey(_ level: MemoryEntry.Level, _ n: MemoryEntry) -> String { "\(level.rawValue)/\(n.firstSeq)" }
     private static func name(_ r: Resolution) -> String { switch r { case .plan: return "plan"; case .stands: return "stands"; case .unavailable: return "unavailable" } }
     private(set) var jobs: [[String: Any]] = []
 
@@ -133,14 +140,17 @@ final class RollupJob: IdleJob {
         }
         var notes = d.notes
         while !notes.isEmpty {
+            let key = noteKey(d.level, notes[0])
+            if standing.contains(key) { notes.removeFirst(); continue }
             var rest = d
             rest.notes = notes
             let unit = CompactionJob.source(ofNotes: [notes[0]])
-            if known != nil, let raw = await rawSource(rest, limit: c), await fits(raw.source, unit: unit) {
+            if known != nil, splitLimit[key] == nil, let raw = await rawSource(rest, limit: c), await fits(raw.source, unit: unit) {
                 return .plan(Plan(due: d, notes: notes, raw: true, source: raw.source, sourceTokens: raw.tokens, limit: c))
             }
             if notes.count == 1 { return .stands }
             var part = RollupPlanner.firstPart(of: notes, limit: c, tokens: count)
+            if let m = splitLimit[key] { part = Array(part.prefix(m)) }
             while part.count > 1, !(await fits(CompactionJob.source(ofNotes: part), unit: unit)) { part.removeLast() }
             if part.count == 1 { notes.removeFirst(); continue }
             let source = CompactionJob.source(ofNotes: part)
@@ -216,6 +226,11 @@ final class RollupJob: IdleJob {
                     rejections[r.rawValue, default: 0] += 1
                     record["accepted"] = false; record["rejection"] = r.rawValue
                     jobs.append(record)
+                    // The same stretch refused again would be refused again: it is cut into halves, down to one note, which then stands for itself.
+                    let key = noteKey(p.due.level, p.notes[0])
+                    if !refusedOnce.insert("\(key)/\(p.notes.count)").inserted {
+                        if p.notes.count > 1 { splitLimit[key] = (p.notes.count + 1) / 2 } else { standing.insert(key) }
+                    }
                     logger.info("[rollup] rejected \(r.rawValue) level=\(p.due.level.rawValue) source_tokens=\(p.sourceTokens)")
                 case .success(let parsed):
                     let first = p.notes[0], last = p.notes[p.notes.count - 1]
@@ -240,7 +255,7 @@ final class RollupJob: IdleJob {
         return worked
     }
 
-    func discardProgress() {}
+    func discardProgress() { splitLimit = [:]; standing = []; refusedOnce = [] }
 
     var json: [String: Any] {
         ["accepted": accepted, "rejections": rejections, "failures": failures, "jobs": jobs, "decisions": decisions]
