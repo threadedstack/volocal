@@ -171,17 +171,33 @@ final class NoteJobTests: XCTestCase {
         XCTAssertEqual(e.last?.lastSeq, 6, "and the rest follows")
     }
 
-    func testARejectionWithNoRemedyLeftEndsThePassAndTheSameRequestIsNotRepeatedInIt() async throws {
-        let s = try await store(rows: 4)
-        try await s.setMetaValue(NoteChunkSize.key(model: "model.gguf"), "100000")
+    func testASingleExchangeWhoseFactLinesFailTheNumberCheckKeepsItsNoteWithoutThoseLines() async throws {
+        let s = try await store(rows: 1)
+        let w = Writer { _ in Writer.note("A short note.", facts: ["It was 99 degrees.", "Dana asked a question"]) }
+        let j = job(s, [w])
+        _ = await j.run(stop: IdleStop())
+        XCTAssertEqual(w.requests.count, 1, "the same answer is not asked for again")
+        XCTAssertEqual(j.rejections["numberNotInSource"], 1)
+        let e = try await s.entries()
+        XCTAssertEqual(e.map(\.text), ["A short note."])
+        let f = try await s.facts()
+        XCTAssertEqual(f.map(\.text), ["Dana asked a question"])
+        XCTAssertEqual(j.chunkSize(model: "model.gguf")?.learned, nil, "an exchange carried by the job is not a source the writer passed with")
+    }
+
+    func testASingleExchangeWhoseNoteFailsTheNumberCheckIsCarriedAsItsOwnText() async throws {
+        let s = try await store(rows: 2)
         let w = Writer { _ in Writer.note("It was 99 degrees.") }
         let j = job(s, [w])
         _ = await j.run(stop: IdleStop())
-        // Two exchanges refused, then the first single exchange refused, which would ask for those two again: already refused, so the pass ends.
-        XCTAssertEqual(w.requests.count, 2)
-        XCTAssertEqual(j.rejections["numberNotInSource"], 2)
+        XCTAssertEqual(w.requests.count, 2, "one request for each exchange, none repeated")
         let e = try await s.entries()
-        XCTAssertTrue(e.isEmpty)
+        XCTAssertEqual(e.map { [$0.firstSeq, $0.lastSeq] }, [[1, 2], [3, 4]])
+        XCTAssertTrue(e[0].text.hasPrefix("User: question word0x0"))
+        XCTAssertTrue(e[0].text.contains("Assistant: answer word0x0") && e[0].text.hasSuffix("word0x5"))
+        XCTAssertFalse(e.contains { $0.text.contains("99") })
+        let more = await j.hasWork()
+        XCTAssertFalse(more)
     }
 
     /// c04-lookup (03:32): rows 310-311 (22 tokens, "A line for the long fact." / "Noted.") and the two exchanges 310-313 (70 tokens) were both refused `notShorter`

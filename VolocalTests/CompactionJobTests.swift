@@ -234,7 +234,7 @@ final class CompactionJobTests: XCTestCase {
     }
 
     func testAGoodNotePasses() {
-        XCTAssertNil(check("Biscuit turns 7 on June 3.", facts: ["my dog Biscuit turns 7 on June 3"]))
+        XCTAssertNil(check("Biscuit turns 7 on June 3 at 12 Oak Road.", facts: ["my dog Biscuit turns 7 on June 3"]))
     }
 
     func testTemplateTokensAndMoodTagsAreRejected() {
@@ -247,8 +247,41 @@ final class CompactionJobTests: XCTestCase {
     func testEveryNumberOfTheOutputMustAppearInTheSource() {
         XCTAssertEqual(check("Biscuit turns 8 on June 3."), .numberNotInSource)
         XCTAssertEqual(check("Biscuit turns 7.", facts: ["lives at 21 Oak Road"]), .numberNotInSource)
-        XCTAssertNil(check("They live at 12 Oak Road."))
+        XCTAssertNil(check("Biscuit lives at 12 Oak Road."))
         XCTAssertEqual(CompactionJob.numbers(in: "3,000 and 7.5 and 10:30 and 12"), ["3,000", "7.5", "10:30", "12"])
+    }
+
+    func testEveryNameOfTheSourceMustAppearInTheOutput() {
+        XCTAssertNil(check("Biscuit lives at 12 Oak Road."))
+        XCTAssertEqual(check("The dog lives at 12 Oak Road."), .nameNotInOutput)
+        XCTAssertNil(check("Biscuit lives at 12 Oak.", facts: ["Road"]), "a name in a fact line counts")
+        XCTAssertEqual(check("Biscuit lives at 12 Oak."), .nameNotInOutput)
+    }
+
+    func testASentenceInitialCapitalAndADayOrMonthAreNotNames() {
+        let source = "User: Today I met Dana in May on Friday. Lovely weather!\nAssistant: Nice. Tell me more."
+        XCTAssertEqual(CompactionJob.names(in: source), ["Dana"])
+        XCTAssertEqual(CompactionJob.names(in: "Dana's dog Biscuit's toy"), ["Biscuit"], "the first word is a sentence start; a possessive is the name")
+        XCTAssertNil(CompactionJob.check(.init(note: "Dana was met.", facts: []), source: source, sourceTokens: tokens(source) + 50, count: tokens))
+        XCTAssertEqual(CompactionJob.check(.init(note: "Someone was met.", facts: []), source: source, sourceTokens: tokens(source) + 50, count: tokens), .nameNotInOutput)
+    }
+
+    func testLabelsMarkersClosingQuotesAndAbbreviationsAreNotNames() {
+        XCTAssertEqual(CompactionJob.names(in: "Tool search_memory returned:\n[2026-12-02, user] My sister is Dana.\n- Apple pie"), ["Dana"])
+        XCTAssertEqual(CompactionJob.names(in: "He said \"go.\u{201D} Then left (really.) Anyway we met Ann."), ["Ann"])
+        XCTAssertEqual(CompactionJob.names(in: "1) Apple pie\nHmm \u{2026} Then Bob"), ["Bob"])
+        XCTAssertEqual(CompactionJob.names(in: "We met on Dec 3 and Mon morning."), [])
+    }
+
+    func testCarriedKeepsTheNoteWithoutTheFactsThatFailTheNumberCheckElseTheExchangesOwnText() {
+        let source = "User: Dana's locker is 4417 at Quillfeather.\nAssistant: Noted, thanks for telling me all of that today."
+        let n = tokens(source)
+        let kept = CompactionJob.carried(NoteOutput(text: "NOTE: Dana has locker 4417 at Quillfeather.\nFACTS:\n- locker 9999\n- Dana locker 4417", finished: true, tokens: nil), source: source, sourceTokens: n, count: tokens)
+        XCTAssertEqual(kept, CompactionJob.Parsed(note: "Dana has locker 4417 at Quillfeather.", facts: ["Dana locker 4417"]))
+        let bad = CompactionJob.carried(NoteOutput(text: "NOTE: Dana has locker 1234.\nFACTS:\n- none", finished: true, tokens: nil), source: source, sourceTokens: n, count: tokens)
+        XCTAssertEqual(bad, CompactionJob.Parsed(note: source, facts: []))
+        let noNote = CompactionJob.carried(NoteOutput(text: "nothing", finished: true, tokens: nil), source: source, sourceTokens: n, count: tokens)
+        XCTAssertEqual(noNote.note, source)
     }
 
     func testTheNoteMustBeShorterThanItsSource() {

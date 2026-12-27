@@ -179,7 +179,7 @@ enum CompactionJob {
     }
 
     enum Rejection: String, Equatable, Sendable, Error {
-        case noNoteLine, noWholeSentence, templateToken, moodTag, numberNotInSource, notShorter
+        case noNoteLine, noWholeSentence, templateToken, moodTag, numberNotInSource, nameNotInOutput, notShorter
     }
 
     /// The note and fact lines of an output. `finished` false: the output was cut off (the bound or a stop), so the note keeps only its whole
@@ -254,6 +254,49 @@ enum CompactionJob {
         numberPattern.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { Range($0.range, in: text).map { String(text[$0]) } }
     }
 
+    private static let notNames: Set<String> = Set(["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "january", "february", "march", "april",
+                                                    "may", "june", "july", "august", "september", "october", "november", "december",
+                                                    "mon", "tue", "tues", "wed", "thu", "thur", "thurs", "fri", "sat", "sun", "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec"])
+
+    /// The names of `text`: every capitalized word that does not begin a sentence (the start of the text, a line, or what follows `.`, `!`, `?` or a
+    /// label's `:`), is longer than one letter, and is not a day or month. A possessive is the name itself.
+    static func names(in text: String) -> [String] {
+        var out: [String] = []
+        for line in text.components(separatedBy: .newlines) {
+            var startsSentence = true
+            for raw in line.components(separatedBy: .whitespaces) where !raw.isEmpty {
+                let word = raw.trimmingCharacters(in: .punctuationCharacters.union(.symbols))
+                // A bare marker ("-", "1)") is not a word: a bullet leaves the position as it was, a numbered marker or a lone `.`, `?` or `…` begins a sentence.
+                if word.isEmpty || (raw.hasSuffix(")") && word.allSatisfy(\.isNumber)) {
+                    if raw.contains(where: { ".!?\u{2026})".contains($0) }) { startsSentence = true }
+                    continue
+                }
+                let begins = startsSentence
+                // A sentence ends with `.`, `!`, `?`, `…` or a label's `:` or `]`, with closing quotes or brackets after it.
+                startsSentence = raw.trimmingCharacters(in: CharacterSet(charactersIn: "\"'\u{201D}\u{2019})")).last.map { ".!?\u{2026}:]".contains($0) } == true
+                guard !begins, let c = word.first, c.isUppercase, word.count > 1 else { continue }
+                var name = word
+                for suffix in ["'s", "\u{2019}s"] where name.hasSuffix(suffix) { name = String(name.dropLast(suffix.count)) }
+                let l = name.lowercased()
+                if l.hasPrefix("i'") || l.hasPrefix("i\u{2019}") || notNames.contains(l) || name.count < 2 { continue }
+                out.append(name)
+            }
+        }
+        return out
+    }
+
+    /// What a one-exchange chunk keeps when its output fails a content check and no smaller piece exists (4.3): the note when it passes with the
+    /// fact lines that carry a number the source lacks left out; otherwise the exchange's own text, which cannot fail its own checks.
+    static func carried(_ output: NoteOutput, source: String, sourceTokens: Int, count: (String) -> Int) -> Parsed {
+        guard case .success(var p) = parse(output.text, finished: output.finished) else { return Parsed(note: source, facts: []) }
+        let inSource = Set(numbers(in: source))
+        p.facts = p.facts.filter { numbers(in: $0).allSatisfy(inSource.contains) }
+        return check(p, source: source, sourceTokens: sourceTokens, count: count) == nil ? p : Parsed(note: source, facts: [])
+    }
+
+    /// The reasons a one-exchange chunk keeps what `carried` returns: the checks on what the output says, not those that ask for a longer source.
+    static func carriesOnRejection(_ r: Rejection) -> Bool { [.templateToken, .moodTag, .numberNotInSource, .nameNotInOutput].contains(r) }
+
     /// The checks of 4.3 on a parsed output: no template tokens or mood tags, every number in the output appears in the source, the note is
     /// shorter than its source. (The `NOTE:` line and whole sentences are `parse`; fact lines are de-duplicated by the store.) `count` is the
     /// writing model's token count; `sourceTokens` the source's.
@@ -263,6 +306,8 @@ enum CompactionJob {
         if all.contains(where: { moodTag.firstMatch(in: $0, range: NSRange($0.startIndex..., in: $0)) != nil }) { return .moodTag }
         let inSource = Set(numbers(in: source))
         for t in all where numbers(in: t).contains(where: { !inSource.contains($0) }) { return .numberNotInSource }
+        let written = all.joined(separator: " ").lowercased()
+        if names(in: source).contains(where: { !written.contains($0.lowercased()) }) { return .nameNotInOutput }
         // What is stored for the exchanges (the note and its fact lines) is shorter than they are.
         if count(p.note) + stored(p.facts, count: count) >= sourceTokens { return .notShorter }
         return nil

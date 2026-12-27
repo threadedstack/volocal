@@ -255,8 +255,9 @@ final class RuleMemoryTests: XCTestCase {
         let r = try XCTUnwrap(w.requests.first)
         XCTAssertEqual(r.maxTokens, tokens(r.user.replacingOccurrences(of: "Conversation:\n", with: "")) + tokens(CompactionJob.framing), "the limit is the source's plus the output form, never the rules'")
         XCTAssertEqual(j.rejections["numberNotInSource"], 1, "a number only the rule holds is not in the source")
-        let n = try await s.entries().count
-        XCTAssertEqual(n, 0)
+        let n = try await s.entries()
+        XCTAssertEqual(n.count, 1, "the single exchange carries its own text")
+        XCTAssertFalse(n.contains { $0.text.contains("9999") })
     }
 
     // MARK: The day and period summary jobs

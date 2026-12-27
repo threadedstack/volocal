@@ -93,7 +93,12 @@ enum HarnessCommandsCompact {
             guard reached else { throw HarnessError("the notes for the step did not complete in \(timeout) s (covered through \(through), needed \(needed))") }
             let remote = SettingsStore.shared.llm.mode != .localOnly
             var how = "none"
-            if remote { pipeline.llmManager.remoteCut.stepNow = true; how = "remote request" }
+            if remote {
+                // The step is taken now, not at the next request: the block is rebuilt with the step committed (nothing is sent), so a probe right after reads it.
+                pipeline.llmManager.remoteCut.stepNow = true
+                _ = await pipeline.llmManager.cutForRemote(pipeline.conversationHistory.chatMessages)
+                how = "remote request"
+            }
             if !remote || local.isReady {
                 if local.background.mechanism != nil {
                     let swaps = local.background.swaps + local.background.inPlaceRewrites
