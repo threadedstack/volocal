@@ -97,7 +97,7 @@ enum HarnessCommandsCompact {
                 // The step is taken now, not at the next request: the block is rebuilt with the step committed (nothing is sent), so a probe right after reads it.
                 pipeline.llmManager.remoteCut.stepNow = true
                 _ = await pipeline.llmManager.cutForRemote(pipeline.conversationHistory.chatMessages)
-                how = "remote request"
+                how = "remote step committed"
             }
             if !remote || local.isReady {
                 if local.background.mechanism != nil {
@@ -107,7 +107,7 @@ enum HarnessCommandsCompact {
                     while Date().timeIntervalSince(t0) < timeout, local.background.swaps + local.background.inPlaceRewrites == swaps {
                         pipeline.idle.poke(); try await Task.sleep(for: .milliseconds(200))
                     }
-                    how = remote ? "remote request and local build" : "build"
+                    how = remote ? "remote step committed and local build" : "build"
                 } else if !remote {
                     await local.context?.invalidateKV()
                     how = "cells lost: the next reply reads the step-form prompt"

@@ -258,6 +258,11 @@ final class CompactionJobTests: XCTestCase {
         XCTAssertEqual(check("Biscuit lives at 12 Oak."), .nameNotInOutput)
     }
 
+    func testANameMatchesWithoutRegardToCaseOrDiacritics() {
+        let source = "User: I met José in Lisbon.\nAssistant: Nice."
+        XCTAssertNil(CompactionJob.check(.init(note: "The user met jose in lisbon.", facts: []), source: source, sourceTokens: tokens(source) + 50, count: tokens))
+    }
+
     func testASentenceInitialCapitalAndADayOrMonthAreNotNames() {
         let source = "User: Today I met Dana in May on Friday. Lovely weather!\nAssistant: Nice. Tell me more."
         XCTAssertEqual(CompactionJob.names(in: source), ["Dana"])

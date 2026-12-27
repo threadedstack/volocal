@@ -1409,7 +1409,7 @@ the local path, with the step due when `free < e` (4.4); the note request goes t
     from the block, the raw turn is found by recall.
   - `validation/t05-remote.sh` (estimated 5 minutes): the remote model writes the notes and the day and period summaries
     for the same seed; each summary is shorter than its source, passes the same checks (whole sentences, every number
-    present in the source, no template tokens), cites its span, is written once; a failed remote request falls back to the
+    present in the source, every name of the source in the summary, no template tokens), cites its span, is written once; a failed remote request falls back to the
     local model and the summary is still written; raw turn and note counts unchanged; the memory block shows each stretch
     once at its highest level.
   - `validation/t05-lookup-remote.sh` (estimated 5 minutes): the lookup scenario of `t05-lookup.sh` on the remote path.

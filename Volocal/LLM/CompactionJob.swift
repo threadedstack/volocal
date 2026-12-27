@@ -306,8 +306,9 @@ enum CompactionJob {
         if all.contains(where: { moodTag.firstMatch(in: $0, range: NSRange($0.startIndex..., in: $0)) != nil }) { return .moodTag }
         let inSource = Set(numbers(in: source))
         for t in all where numbers(in: t).contains(where: { !inSource.contains($0) }) { return .numberNotInSource }
-        let written = all.joined(separator: " ").lowercased()
-        if names(in: source).contains(where: { !written.contains($0.lowercased()) }) { return .nameNotInOutput }
+        func folded(_ s: String) -> String { s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil) }
+        let written = folded(all.joined(separator: " "))
+        if names(in: source).contains(where: { !written.contains(folded($0)) }) { return .nameNotInOutput }
         // What is stored for the exchanges (the note and its fact lines) is shorter than they are.
         if count(p.note) + stored(p.facts, count: count) >= sourceTokens { return .notShorter }
         return nil
