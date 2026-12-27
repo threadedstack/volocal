@@ -47,10 +47,13 @@ PARA='{"query":"Which of my siblings relocated to Portugal?","limit":3}'
 NAME='{"query":"Okonkwo-Hale","limit":3}'
 
 # However the run ends, the notes job is released.
-restore() { c 99-hold idle_hold '{"jobs":[]}'; }
+RECALL0=""
+restore() { c 99-hold idle_hold '{"jobs":[]}'; [ -n "$RECALL0" ] && c 99-recall set_setting "{\"key\":\"memory.autoRecall\",\"value\":$RECALL0}"; }
 trap restore EXIT
 $D deploy > "$EV/deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
 c 00-ready wait_ready '{"timeout":240}' 260
+c 00a-settings get_settings '{}'
+RECALL0="$(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));r=d.get('result',d);print(str(r.get('memory',{}).get('autoRecall',True)).lower())" "$EV/00a-settings.json" 2>/dev/null)"
 c 00-hold idle_hold '{"jobs":["notes"]}'   # no note is written during the run: the search and the first token times are the only idle work measured
 c 00-isolate mic_isolate '{"on":true}'   # this check is not about acoustics: the room stays out of it
 c 00-erase timeline_erase '{}'
@@ -90,6 +93,8 @@ ck2 "$EV/02-turn.json" "$EV/02-after.json" 'len(a["reply"].strip())>0 and b["emb
 
 # 3. The planted turns, then first-token times of four turns before the backlog exists.
 c 03-plant timeline_seed '{"turns":[{"role":"user","text":"My sister Maya moved to Lisbon last spring to open a bakery.","daysAgo":40},{"role":"assistant","text":"That sounds like a big step for her.","daysAgo":40},{"role":"user","text":"The dentist I see now is Dr. Okonkwo-Hale on Marsh Street.","daysAgo":12},{"role":"assistant","text":"Good to know.","daysAgo":12}]}'
+# The first-token comparison is about the backlog: the same question must not match its own earlier saved copies once they are embedded, so recall is off for the run.
+c 03-recall-off set_setting '{"key":"memory.autoRecall","value":false}'
 Q="Say good morning to me."
 c 03-reset reset_chat '{}'; c 03-prime timeline_turn "{\"text\":\"$Q\"}" 90   # one warm turn first: the four timed ones run on a warmed model
 for i in 0 1 2 3; do c 03-reset reset_chat '{}'; c "03-before-$i" timeline_turn "{\"text\":\"$Q\"}" 90; done
@@ -190,8 +195,15 @@ $D put "$(scripts/make-utterance.sh "Stop wait tell me about the moon" --gap-ms 
 # a long reply is synthesised and still playing: the job runs under it, and a confirmed barge-in stops it
 STORY="The keeper climbed the stairs of the lighthouse as the wind began to rise. Far out at sea a dark line of cloud was moving toward the shore. He trimmed the lamp and watched the first rain strike the glass."
 c 08c-reply inject_assistant "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$STORY")"
-until_state 08c-barge0 'r["playing"] and r["idle"]["running"] is not None' 90 || { echo "FAIL no job ran while the synthesised reply was playing"; fail=1; }
-c 08c-interrupt inject_audio '{"path":"t02-stop.aiff"}' 60
+# The interrupt is injected as soon as the reply is playing with the job running; the state at that moment is the sample.
+c 08c-interrupt inject_audio_during_job '{"path":"t02-stop.aiff","timeout":90}' 120
+python3 -I - "$EV" <<'PY' || { echo "FAIL no job ran while the synthesised reply was playing"; fail=1; }
+import json,sys
+ev=sys.argv[1]
+d=json.load(open(f"{ev}/08c-interrupt.json")); r=d.get("result",d)
+a=r["atInject"]; json.dump({"result":a},open(f"{ev}/08c-barge0.json","w"))
+sys.exit(0 if a["playing"] and a["idle"]["running"] is not None else 1)
+PY
 sleep 3
 c 08c-barge1 idle_state '{}'
 ck2 "$EV/08c-barge0.json" "$EV/08c-barge1.json" 'a["playing"] and a["idle"]["running"] is not None and b["idle"]["stops"].get("barge-in",0)>a["idle"]["stops"].get("barge-in",0) and b["idle"]["stops"].get("speech",0)==a["idle"]["stops"].get("speech",0)' "a confirmed barge-in stops the job that ran during playback"

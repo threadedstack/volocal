@@ -213,6 +213,23 @@ enum HarnessCommandsSearch {
 
         h.register("idle_state") { _ in await stateJSON() }
 
+        // inject_audio_during_job {path, timeout?}: waits until a reply is playing while an idle job runs, takes the state at that moment (`atInject`, the shape of
+        // `idle_state`) and injects the audio, so a speech that starts under playback is a barge-in of that playback.
+        h.register("inject_audio_during_job") { args in
+            guard let rel = args["path"] as? String else { throw HarnessError("missing path") }
+            guard pipeline.isReady else { throw HarnessError("pipeline not ready") }
+            let timeout = (args["timeout"] as? Double) ?? Double((args["timeout"] as? Int) ?? 60)
+            let t0 = Date()
+            while !(pipeline.sharedAudio.isSpeaking && pipeline.idle.runningJob != nil) {
+                guard Date().timeIntervalSince(t0) < timeout else { throw HarnessError("no job ran while a reply was playing within \(timeout) s") }
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            let at = await stateJSON()
+            var out = try await HarnessCommands.injectAudio(pipeline: pipeline, rel: rel)
+            out["atInject"] = at
+            return out
+        }
+
         // idle_hold {jobs: [name]}: the idle runner skips the named jobs until the list is changed; an empty list (or none) releases them all.
         h.register("idle_hold") { args in
             pipeline.idle.debugHeld = Set((args["jobs"] as? [String]) ?? [])
