@@ -1,38 +1,43 @@
 {
   "cmd" : "frame_stats",
-  "endMs" : 653754833.49929094,
-  "id" : "c17983502252559",
-  "launch" : "20261226-224217-bfc9",
+  "endMs" : 655860843.66199994,
+  "id" : "c179835233121538",
+  "launch" : "20261226-231731-0fa5",
   "ok" : true,
   "result" : {
     "active" : true,
     "captured" : 1,
     "capturedPerSec" : 0.16666666666666666,
-    "checkpointMB" : 68.400000000000006,
+    "checkpointMB" : 55.600000000000001,
     "contextTokens" : 36864,
     "dropped" : 0,
     "droppedPerSec" : 0,
     "embedCache" : {
-      "count" : 11,
-      "mb" : 4.125
+      "count" : 28,
+      "mb" : 10.5
     },
     "encoded" : 1,
     "encodedPerSec" : 0.16666666666666666,
-    "encodeMsMean" : 132.05993175506592,
-    "encodeMsP50" : 132.05993175506592,
-    "encodeMsP95" : 132.05993175506592,
+    "encodeMsMean" : 141.51096343994141,
+    "encodeMsP50" : 141.51096343994141,
+    "encodeMsP95" : 141.51096343994141,
     "failed" : 0,
-    "footprintMB" : 1587.3,
+    "footprintMB" : 1585.4000000000001,
     "intervalMs" : 5000,
     "lastTurnFrames" : 3,
-    "lastTurnPinMode" : "same",
-    "lastTurnPrefillTokens" : 1424,
+    "lastTurnPinMode" : "newestSwapped",
+    "lastTurnPrefillTokens" : 847,
     "lastTurnPrefixMode" : "checkpoint",
-    "lastTurnReused" : 1391,
+    "lastTurnReused" : 764,
     "lastTurnTokens" : 150,
-    "lastTurnTtftMs" : 266.01505279541016,
+    "lastTurnTtftMs" : 650.08401870727539,
     "llmMode" : "localOnly",
     "perSecond" : [
+      {
+        "captured" : 0,
+        "dropped" : 0,
+        "encoded" : 0
+      },
       {
         "captured" : 0,
         "dropped" : 0,
@@ -57,19 +62,14 @@
         "captured" : 0,
         "dropped" : 0,
         "encoded" : 0
-      },
-      {
-        "captured" : 0,
-        "dropped" : 0,
-        "encoded" : 0
       }
     ],
-    "preDecodeCount" : 11,
+    "preDecodeCount" : 6,
     "seconds" : 6,
-    "sensorFps" : 4.9996973099668569,
+    "sensorFps" : 4.9701359033073347,
     "source" : "sensor",
     "tokensPerFrame" : 50,
     "windowFrames" : 2
   },
-  "startMs" : 653748805.17758298
+  "startMs" : 655854808.50320804
 }

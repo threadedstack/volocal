@@ -1,4 +1,4 @@
-d412060c419bcdbbf24f74710129bb8c059d6bd9dee8979133a608f142991ca9
+9dbcb0b3da65742b2f906dd35501adddacbb6f8ec0e08d05489fe228fff50ca4
 v2
 6798261f7ff1f877  Volocal/App/NetworkGate.swift :: <rest>
 e59dfc90c343edc4  Volocal/App/NetworkGate.swift :: NetworkGate._checks#0
@@ -688,7 +688,7 @@ c590bba5f0dbe39a  Volocal/Settings/MemorySettingsView.swift :: MemorySettingsVie
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>

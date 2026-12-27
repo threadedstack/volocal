@@ -1,4 +1,4 @@
-91ef060897d9c29609d7c6c97fc38c962011b48869d822940275a72274369533
+3c686e376c810fd1829dff571856be60f2447ea0cf77c1d557d42aadd0a08889
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -920,7 +920,7 @@ df3ae25b17e72b10  Volocal/Models/LocalModelStore.swift :: LocalModelStore.record
 6cb6d3f59fa1c4f0  Volocal/Models/LocalModelStore.swift :: LocalModelStore.recordTemplateVerdict#0
 9a66290320087788  Volocal/Models/LocalModelStore.swift :: LocalModelStore.records#0
 7d5e522c1d18cbea  Volocal/Models/LocalModelStore.swift :: LocalModelStore.refresh#0
-db9d4a571283fa2d  Volocal/Models/LocalModelStore.swift :: LocalModelStore.removeUnusedProjector#0
+ac20fb00c6f10bc1  Volocal/Models/LocalModelStore.swift :: LocalModelStore.removeUnusedProjector#0
 18d6e6699aecc6bf  Volocal/Models/LocalModelStore.swift :: LocalModelStore.safeURL#0
 307f157081c33f84  Volocal/Models/LocalModelStore.swift :: LocalModelStore.sanitize#0
 6dc18447c8a81df7  Volocal/Models/LocalModelStore.swift :: LocalModelStore.shared#0
@@ -1313,7 +1313,7 @@ b2295ea18d18c347  VolocalTests/MemoryPromptTests.swift :: MemoryPromptTests.word
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>

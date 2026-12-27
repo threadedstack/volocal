@@ -1,4 +1,4 @@
-a2fef70da149243a9bdc7f5b499795e8cd5b15afdd86158a880812a30497f345
+7e2a76647ce31bed741d7608c82af81d42e9ed1719906a5a3094144fbb3c5f7d
 v2
 6e6828d696424e58  Volocal/App/DrawerOverlay.swift :: <rest>
 85c5655c006b5776  Volocal/App/DrawerOverlay.swift :: DrawerOverlay.body#0
@@ -871,7 +871,7 @@ cd55d029b8bbf2f8  Volocal/Models/LocalModelStore.swift :: LocalModelStore.partia
 df3ae25b17e72b10  Volocal/Models/LocalModelStore.swift :: LocalModelStore.record#1
 9a66290320087788  Volocal/Models/LocalModelStore.swift :: LocalModelStore.records#0
 7d5e522c1d18cbea  Volocal/Models/LocalModelStore.swift :: LocalModelStore.refresh#0
-db9d4a571283fa2d  Volocal/Models/LocalModelStore.swift :: LocalModelStore.removeUnusedProjector#0
+ac20fb00c6f10bc1  Volocal/Models/LocalModelStore.swift :: LocalModelStore.removeUnusedProjector#0
 18d6e6699aecc6bf  Volocal/Models/LocalModelStore.swift :: LocalModelStore.safeURL#0
 307f157081c33f84  Volocal/Models/LocalModelStore.swift :: LocalModelStore.sanitize#0
 7b3e8dc0758cbc32  Volocal/Models/LocalModelStore.swift :: LocalModelStore.seedForTests#0
@@ -946,7 +946,7 @@ d1b8a3a85805e4df  Volocal/Models/ModelDownloader.swift :: ModelDownloader.sessio
 b655b375a788d02d  Volocal/Models/ModelDownloader.swift :: ModelDownloader.setIdleTimerDisabled#0
 f5b30635dff256eb  Volocal/Models/ModelDownloader.swift :: ModelDownloader.shared#0
 faa68c7b9a15e476  Volocal/Models/ModelDownloader.swift :: ModelDownloader.spec#0
-ff4732895aafd1c0  Volocal/Models/ModelDownloader.swift :: ModelDownloader.spec#1
+4f44d4bca8544ef9  Volocal/Models/ModelDownloader.swift :: ModelDownloader.spec#1
 5318b4692f997c42  Volocal/Models/ModelDownloader.swift :: ModelDownloader.startPump#0
 6b660b53be34cb1c  Volocal/Models/ModelDownloader.swift :: ModelDownloader.store#0
 2d74a965f6c11aa7  Volocal/Models/ModelDownloader.swift :: ModelDownloader.tokenProvider#0
@@ -2170,7 +2170,7 @@ be1fbb498ea54e0f  Volocal/Vision/VisionImage.swift :: VisionImage[hdr]#0
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>

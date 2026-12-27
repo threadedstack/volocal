@@ -1,4 +1,4 @@
-1aa0545089b00554eade00560743f5d6a2acb5e9e3a578d99ee772c72792d42c
+e5916fad94822cb364f14447931e82e2dba6786e1e9ec76ee208f8f4ad05a58b
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -162,7 +162,7 @@ df1bce55d5f47b2f  Volocal/LLM/ContextInitParams.swift :: ResidentMeasurements.va
 791fc73115d37d8f  Volocal/LLM/ContextSizing.swift :: ContextSizing.automatic#0
 3036f6d6c113be87  Volocal/LLM/ContextSizing.swift :: ContextSizing.effective#0
 f0741845bbd51443  Volocal/LLM/ContextSizing.swift :: ContextSizing.granularity#0
-e02d6ef0980aabda  Volocal/LLM/ContextSizing.swift :: ContextSizing.headroomBytes#0
+ebed49cd69a235bc  Volocal/LLM/ContextSizing.swift :: ContextSizing.headroomBytes#0
 02ca735427351d74  Volocal/LLM/ContextSizing.swift :: ContextSizing.otherModelsBytes#0
 1e58f4ba552522d9  Volocal/LLM/ContextSizing.swift :: ContextSizing[hdr]#0
 55aac2c2aa641984  Volocal/LLM/LocalLlamaProvider+Memory.swift :: <rest>
@@ -519,6 +519,7 @@ afa1bebfac9f2d6c  Volocal/Models/MemoryEstimator.swift :: ModelFit[hdr]#0
 55aac2c2aa641984  Volocal/Models/ModelCatalog.swift :: <rest>
 4b3619722e2d06a2  Volocal/Models/ModelCatalog.swift :: CatalogEntry.chatTemplateHint#0
 233e71d068c663cb  Volocal/Models/ModelCatalog.swift :: CatalogEntry.displayName#0
+896f08f7c8e881ce  Volocal/Models/ModelCatalog.swift :: CatalogEntry.download#0
 a22dd14e45751d61  Volocal/Models/ModelCatalog.swift :: CatalogEntry.geometry#0
 35fbbd53b30ae191  Volocal/Models/ModelCatalog.swift :: CatalogEntry.hfFilename#0
 beeba51e56978cfe  Volocal/Models/ModelCatalog.swift :: CatalogEntry.hfRepo#0
@@ -564,7 +565,7 @@ c32af5c6784321d3  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entries#2
 4f0cdaf52eb069a0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#0
 dddf3140df2b213f  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#1
 d9c9f1d144a6971e  Volocal/Models/ModelCatalog.swift :: ModelCatalog.estimate#0
-41a2e0e4c11c7401  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
+afd18a925a68d207  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
 7aa0b0fa17869699  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fit#0
 177ddd2f74cf6294  Volocal/Models/ModelCatalog.swift :: ModelCatalog.loadBundled#0
 40901933b685c6d0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.merging#0
@@ -798,7 +799,7 @@ c8b0bcf0b4b88dd2  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.au
 8fe01eba2d594b8a  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.mb#0
 a68454105d1fc7bc  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.qwen#0
 cfeb62a22f45d31d  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.testABiggerLimitGivesABiggerContext#0
-e2858cacdf8094a8  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.testDefaultModelWithItsProjectorLandsOnTheMeasuredPoint#0
+dd7f99cfd02c66a0  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.testDefaultModelWithItsProjectorLandsOnTheMeasuredPoint#0
 c97eebbcb9166851  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.testFewAttentionLayersMakeALongContextCheap#0
 59420c2d39cd1788  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.testGeometryReadsTheTrainedLength#0
 517ff3d1b45361ef  VolocalTests/ContextSizingTests.swift :: ContextSizingTests.testNeverAboveTheTrainedLengthAndNeverBelowOnePaddingUnit#0
@@ -828,7 +829,7 @@ b0447232eaa637c0  VolocalTests/ContextSizingTests.swift :: WarningSheddingTests.
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>

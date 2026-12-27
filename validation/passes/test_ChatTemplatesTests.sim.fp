@@ -1,4 +1,4 @@
-64f411fe35dacac5c850f40e715c21b0668248ba9e0229f52cb593f269707b23
+f6d46b5e8cc05336ce0edbf2ff4b4836d5a7951e4fb26ac287e04d67622848ab
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -357,7 +357,7 @@ f53728ec3a21f88e  Volocal/Models/ModelRegistry.swift :: ModelRegistry.ModelType.
 094565b5e6538420  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#0
 a916254124264b5d  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#1
 3427deb3c0f96076  VolocalTests/ChatTemplatesTests.swift :: <rest>
-c16bbfb0c626dff7  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesModelTests.ctx#0
+d5a57b58ec749e4a  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesModelTests.ctx#0
 f946888c74e060a9  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesModelTests.testRealMarkersAreSingleTokensAndInjectedOnesAreNot#0
 ef7b5d56d70acaa0  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesModelTests[hdr]#0
 e3cfc18b20c3e5b2  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesTests.conv#0
@@ -398,7 +398,7 @@ fc37d7f47dfc968d  VolocalTests/ChatTemplatesTests.swift :: ChatTemplatesTests.te
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>

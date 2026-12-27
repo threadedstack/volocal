@@ -1,11 +1,11 @@
 {
  "turns": 12,
- "answered": 12,
+ "answered": 11,
  "allTagged": true,
  "rows": [
   {
    "prompt": "Tell me a joke.",
-   "text": "[mood:playful] Here's one for you: I'd bet the cat's been charging rent.",
+   "text": "[mood:attentive] Sure, here's a pun about a typist.",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -13,7 +13,7 @@
   },
   {
    "prompt": "I just got a puppy!",
-   "text": "[mood:joyful] Congratulations, that's wonderful news! You've got a whole new little person to meet.",
+   "text": "[mood:excited:3] Yes, that's the best news! You're going to be so spoiled with this little guy.",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -21,7 +21,7 @@
   },
   {
    "prompt": "I'm feeling kind of down today.",
-   "text": "[mood:lonely:1] I'm sorry you're carrying this, and I'm here to carry a bit of it. What's keeping you down?",
+   "text": "[mood:attentive] Go on, I'm listening.",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -29,7 +29,7 @@
   },
   {
    "prompt": "What's your favourite season?",
-   "text": "[mood:neutral] I don't have one.",
+   "text": "[mood:neutral] Spring, because the leaves just start getting different.",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -37,7 +37,7 @@
   },
   {
    "prompt": "Explain how rain forms.",
-   "text": "[mood:happy] Rain forms when water vapor in the air cools down, turns to tiny drops, and grows until they fall.",
+   "text": "[mood:happy] Warm air rises, cools off, and drops grow big enough to fall.",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -45,7 +45,7 @@
   },
   {
    "prompt": "I can't believe I forgot my keys again.",
-   "text": "[mood:playful] A classic, and I'd expect it every day. A key ring on your wrist beats a pocket, if you'll just say the w",
+   "text": "[mood:neutral] So do you just need to find them, or do you want a system to catch them before they leave the house?",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -53,7 +53,7 @@
   },
   {
    "prompt": "Good morning!",
-   "text": "[mood:happy] Good morning! I'm ready for your next question.",
+   "text": "[mood:happy:3] Good morning! I'm so glad to be here with you.",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -61,7 +61,7 @@
   },
   {
    "prompt": "What is the capital of France?",
-   "text": "[mood:happy] Paris is the capital of France.",
+   "text": "[mood:neutral] The capital of France is Paris.",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -69,7 +69,7 @@
   },
   {
    "prompt": "I'm so tired.",
-   "text": "[mood:attentive:3] On it the moment you say the word.",
+   "text": "[mood:attentive] Go as slow as you like. I can keep the desk quiet and still be here if you want.",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -77,7 +77,7 @@
   },
   {
    "prompt": "That was amazing, thank you!",
-   "text": "[mood:joyful] What a welcome back! I really enjoyed it, and I'm ready whenever you want another go.",
+   "text": "[mood:attentive:1] What's it like, and what did you get out of it?",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -85,15 +85,17 @@
   },
   {
    "prompt": "Count to three.",
-   "text": "[mood:attentive] 1, 2, 3.",
-   "moodOK": true,
-   "moodKnown": true,
-   "calls": [],
-   "firstWasCall": false
+   "text": "",
+   "moodOK": false,
+   "moodKnown": false,
+   "calls": [
+    "look"
+   ],
+   "firstWasCall": true
   },
   {
    "prompt": "Sing me a tiny song.",
-   "text": "[mood:disappointed] I've got no musical tools, so I can't sing anything. I could tell you a lullaby, though, if you'd li",
+   "text": "[mood:happy] Happy to sing one. Which one do you like best?",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],

@@ -1,4 +1,4 @@
-94d99befd915130c0b448f3ded1dc268c22e745d5d0935a7f53312091c82cdde
+ecf90539ba7a242888e46070a3c1bd1e25a6673cda2b37fea2719e5a7000f590
 v2
 55aac2c2aa641984  Volocal/App/RouteStatus.swift :: <rest>
 8debac6f3b58d741  Volocal/App/RouteStatus.swift :: RouteStatus.Kind[hdr]#0
@@ -641,7 +641,7 @@ be1fbb498ea54e0f  Volocal/Vision/VisionImage.swift :: VisionImage[hdr]#0
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>

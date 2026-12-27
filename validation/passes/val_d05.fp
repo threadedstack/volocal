@@ -1,4 +1,4 @@
-40676ad32d13d2a660dc5b301fffb0952a31bf7aa1232b4be88bc2c055de76eb
+45e7aa37dba31fe13f12d5d9ba73bcce2c4873095b513c22ae727c450ae63bcc
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -247,7 +247,7 @@ eeb5d6dca2ba7494  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.par
 a5364458142fc993  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.performLoad#0
 1efcfbc4926ef916  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.persona#0
 2ae5cdb8c489c0dc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.plannedFootprintBytes#0
-a0e7b22e7d72f730  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixHints#0
+b624cff2d76bf7ef  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixHints#0
 4b14a39af5301ce5  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixReuseEnabled#0
 0a28dba5886c21b1  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixTurns#0
 dcb4f4c9d6db8c13  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.promptTerms#0
@@ -420,5 +420,5 @@ ac4b126dfa5ceb29  Volocal/Models/ModelResolver.swift :: ModelResolution.projecto
 23db400fe0a7da95  Volocal/Models/ModelResolver.swift :: ModelResolver[hdr]#0
 fdebd18110da53c9  Volocal/Models/ModelResolver.swift :: UInt64.saturatingSub#0
 dad657b47e08d245  Volocal/Models/ModelResolver.swift :: UInt64[hdr]#0
-187ee8b7a4f1ddc2  Volocal/Resources/model-catalog.json :: <file>
-29893401cd9ff75b  validation/d05.sh :: <file>
+c84c0540bf7e23bd  Volocal/Resources/model-catalog.json :: <file>
+5c08e00095f756c0  validation/d05.sh :: <file>

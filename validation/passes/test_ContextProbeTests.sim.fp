@@ -1,4 +1,4 @@
-7d270091e4ffd4390d812003971f8ef2aa486d3165735bc1cb4ed0aa97e127bf
+abb9ba4d2f53f609d2c4c8b0b56a0656871cede83d7e5809684240b17bad2dae
 v2
 a88ebdbb70c9c54f  Volocal/Debug/HarnessCommandsContext.swift :: <rest>
 e49082a8ae0a3b26  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.ProbeText.adjectives#0
@@ -257,7 +257,7 @@ d94a36847dac4652  Volocal/LLM/ContextProbe.swift :: SwapWay.choose#0
 c90fd3b9b5301888  Volocal/LLM/ContextProbe.swift :: SwapWay[hdr]#1
 3427deb3c0f96076  VolocalTests/ContextProbeTests.swift :: <rest>
 be08bd11b3cfbf9d  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testBoundaryMovesBackWhenTheLastPrefixTokenFusesWithTheUserText#0
-5db2c183a3f22325  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testCalibrationEntriesAsTheMergeScriptWritesThem#0
+9f8951a2e30f6165  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testCalibrationEntriesAsTheMergeScriptWritesThem#0
 635523f959366b23  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testCalibrationRoundTripAndMerge#0
 ef41f140ad2a5ee8  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testCommonPrefixOfTextAndTokens#0
 ebb666a29f67cdf6  VolocalTests/ContextProbeTests.swift :: ContextProbeTests.testEveryTemplateSharesTheConversationBeforeTheUserText#0
@@ -277,7 +277,7 @@ f62a050d745b73c1  VolocalTests/ContextProbeTests.swift :: ContextProbeTests[hdr]
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>

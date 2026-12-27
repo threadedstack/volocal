@@ -1,4 +1,4 @@
-b7c5e44b6ebb98475f633cc3e13551b80c11022e1fac488aa3782e6ad04140ab
+8bb2c62c28c7aa57bbabf54b2218645e8ac1d9d39b7d6e06b87e52e6e8886681
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -1118,7 +1118,7 @@ df3ae25b17e72b10  Volocal/Models/LocalModelStore.swift :: LocalModelStore.record
 6cb6d3f59fa1c4f0  Volocal/Models/LocalModelStore.swift :: LocalModelStore.recordTemplateVerdict#0
 9a66290320087788  Volocal/Models/LocalModelStore.swift :: LocalModelStore.records#0
 7d5e522c1d18cbea  Volocal/Models/LocalModelStore.swift :: LocalModelStore.refresh#0
-db9d4a571283fa2d  Volocal/Models/LocalModelStore.swift :: LocalModelStore.removeUnusedProjector#0
+ac20fb00c6f10bc1  Volocal/Models/LocalModelStore.swift :: LocalModelStore.removeUnusedProjector#0
 18d6e6699aecc6bf  Volocal/Models/LocalModelStore.swift :: LocalModelStore.safeURL#0
 307f157081c33f84  Volocal/Models/LocalModelStore.swift :: LocalModelStore.sanitize#0
 6dc18447c8a81df7  Volocal/Models/LocalModelStore.swift :: LocalModelStore.shared#0
@@ -1592,7 +1592,7 @@ b4eef1823aaf9634  Volocal/Vision/ContinuousFrames.swift :: logger#0
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
