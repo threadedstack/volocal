@@ -107,6 +107,7 @@ ckr ru 'all(s["model"] is not None and s["model"].startswith("remote:") for s in
 # The remote request's memory block changes at a step (4.4: the request's prefix changes once per step, so a held block does not follow the summaries
 # written after it was built): the step is taken, its notes are waited for inside the app, and the next request carries the block at its highest levels.
 c cn compact_now '{"wait":300}' 340
+[ "$(jr cn '"error" in r')" = "false" ] || { echo "FAIL compact_now: $(jr cn 'r.get("error")')"; exit 1; }
 turn m1 "What is my name?"
 c ts1 timeline_state; c ms1 memory_state; c ru2 rollup_state
 cp "$EV/remote-ru2.json" "$EV/remote-rollup.json"; cp "$EV/remote-ms1.json" "$EV/remote-memory.json"; cp "$EV/remote-ts1.json" "$EV/remote-timeline-after.json"

@@ -268,8 +268,8 @@ turns:   the newest whole exchanges that fit H; the newest user message may carr
   by the assistant's reply, and the prompt forbids describing the picture beyond what the reply said; a tool exchange
   is kept whole in one chunk, with each tool result as the timeline saved it.
 - **Checks in code before a note is accepted:** the `NOTE:` line exists; a cut-off output keeps only whole sentences;
-  no template tokens or mood tags; every number in the output appears in the source; the output is shorter than the
-  source; fact lines de-duplicated. A rejected note stays pending: the same pass goes on with the remedy (a chunk that fails a content check split into its single
+  no template tokens or mood tags; every number in the output appears in the source; every name of the source (a capitalized word that does not begin a sentence, not a day or month) appears in the output; the output is shorter than the
+  source; fact lines de-duplicated. A single exchange that fails one of those content checks (it cannot be split further) keeps its note with the fact lines that carry a number the source lacks left out, when the note then passes, else the exchange's own text as its note, so the job completes. A rejected note stays pending: the same pass goes on with the remedy (a chunk that fails a content check split into its single
   exchanges; a note that is not shorter than its source, single or joined, takes the next exchange beside it, one more each time, up to the exchanges there are, and never goes back to a smaller chunk that was refused) as long as the remedy changes what is asked, so the notes finish in the break there is without a new turn; when no remedy changes the input (the identical request would repeat), the pass ends and the next break retries. A turn or speech still stops the job at once. Each catalog model must pass the planted-fact check in C04; a model that does not is fixed through its
   prompt, chunk size and checks until it does.
 - **Who writes the note:** the model that is answering. Local turns, the local model. Remote turns, the remote model,
@@ -635,10 +635,11 @@ first break after its load; until they have run, no background work is started f
 ### 4.9 Search
 
 One function, `TimelineSearch.search(query, from, to, limit, excluded ranges)`, used by recall (4.10) and the
-memory tool (4.11). Both exclude (the `excluded ranges` argument, which T02 already has): the live window; the notes,
-summaries and facts the memory block is SHOWING; and every entry (raw turn, note or lower-level summary) whose `first_seq..last_seq` lies inside
-the span of an entry the memory block is showing, because that content is already in the prompt as the entry shown. Nothing appears
-in a prompt twice. What is cut from the memory block (4.2 order) is not excluded: its entries and their raw turns stay
+memory tool (4.11). Both exclude (the `excluded ranges` argument, which T02 already has) the live window. Recall also excludes the notes,
+summaries and facts the memory block is SHOWING, and every entry (raw turn, note or lower-level summary) whose `first_seq..last_seq` lies inside
+the span of an entry the memory block is showing, because that content is already in the prompt as the entry shown. The memory tool
+leaves out only the live window: the block holds summaries and the tool returns dated raw lines, so a row a shown note covers is
+returned to it. Recall puts nothing in a prompt twice. What is cut from the memory block (4.2 order) is not excluded: its entries and their raw turns stay
 findable, which is how a fact whose note was cut still reaches the model.
 
 - **Full text:** FTS5 over turns, notes, summaries and facts, ranked by BM25. The query is built in code from the
@@ -932,8 +933,8 @@ user's words and adds the relevant hits itself. No decision by the model and no 
   a call is the one every tool has: a barge-in or the end of the turn cancels it (`run` is cooperatively cancellable),
   and a local search is not otherwise open-ended. `Tool.maxResultChars` is required on main (default 1500 characters);
   the tool returns the largest value so the loop's trim never cuts it, because its result is bounded by the budget. It
-  runs 4.9 over the whole timeline outside the live window and outside what the memory block shows (the entries shown and
-  everything their spans cover) and returns lines `[date, speaker] text`, best first, ordered by fused rank, as many
+  runs 4.9 over the whole timeline outside the live window (rows a shown note covers are returned: the block holds
+  summaries, the tool returns dated raw lines) and returns lines `[date, speaker] text`, best first, ordered by fused rank, as many
   whole hits as the model's own `limit` asks for, or, when it gives none, the hits that pass the gate of 4.10, while they
   fit the two ceilings of 4.10 (the free cells and `⌊v × w⌋`), or "nothing found". When the model gives a `limit`, the
   limit sets how many hits it asks for and the two ceilings still apply: the wait is the user's, not the model's to waive. Its one-line description (the new text of this feature, in

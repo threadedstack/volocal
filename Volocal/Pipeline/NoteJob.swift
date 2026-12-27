@@ -200,31 +200,40 @@ final class NoteJob: IdleJob {
             var record: [String: Any] = ["exchanges": chunk.count, "sourceTokens": plan.sourceTokens, "seconds": seconds, "route": by.route,
                                          "first": chunk[0].firstSeq, "last": chunk[chunk.count - 1].lastSeq, "cut": !output.finished]
             var rejection: CompactionJob.Rejection?
+            var kept: CompactionJob.Parsed?
             switch CompactionJob.verdict(output, source: plan.source, sourceTokens: plan.sourceTokens, count: count, joinable: plan.available > chunk.count) {
-            case .failure(let r): rejection = r
-            case .success(let parsed):
-                if rejection == nil {
+            case .failure(let r):
+                // A single exchange cannot be split further and the writer would answer the same again: it keeps what passes of the output, else its own text (4.3).
+                if chunk.count == 1, CompactionJob.carriesOnRejection(r) {
+                    rejections[r.rawValue, default: 0] += 1
+                    record["rejection"] = r.rawValue; record["carried"] = true
+                    kept = CompactionJob.carried(output, source: plan.source, sourceTokens: plan.sourceTokens, count: count)
+                } else { rejection = r }
+            case .success(let parsed): kept = parsed
+            }
+            if let parsed = kept {
+                do {
                     let made = CompactionJob.entry(from: parsed, exchanges: chunk, model: by.modelID)
-                    do {
-                        let r = try await store.putNote(made.entry, facts: made.facts)
-                        factsSaved += r.facts.count
-                        accepted += 1
-                        override = nil; waitingFor = nil
+                    let r = try await store.putNote(made.entry, facts: made.facts)
+                    factsSaved += r.facts.count
+                    accepted += 1
+                    override = nil; waitingFor = nil
+                    if record["carried"] == nil {   // `c` is what the writer passed the checks with: a carried exchange is not that
                         size.accepted(sourceTokens: plan.sourceTokens)
                         if let id = by.modelID {
                             sizes[id] = size
                             if let c = size.learned { try? await store.setMetaValue(NoteChunkSize.key(model: id), String(c)) }
                         }
-                        record["noteTokens"] = count(parsed.note); record["facts"] = r.facts.count; record["accepted"] = true
-                        remember(record)
-                        onWritten()
-                        worked = true
-                        continue
-                    } catch {
-                        failures += 1
-                        logger.error("[notes] save failed: \(String(describing: error))")
-                        return worked
                     }
+                    record["noteTokens"] = count(parsed.note); record["facts"] = r.facts.count; record["accepted"] = true
+                    remember(record)
+                    onWritten()
+                    worked = true
+                    continue
+                } catch {
+                    failures += 1
+                    logger.error("[notes] save failed: \(String(describing: error))")
+                    return worked
                 }
             }
             // Rejected: nothing is saved; the remedy of 4.3 is tried in this pass, and a request that would repeat one already refused ends it.

@@ -286,6 +286,17 @@ final class MemoryToolTests: XCTestCase {
         XCTAssertLessThan(hits.count, 5, "the gate, not every ranked row")
     }
 
+    func testTheSeamReturnsARowANoteCoversAndLeavesOutTheLiveWindow() async throws {
+        let q = "what is my sister's wedding date"
+        let (p, sister) = try await seamPipeline(embedder: SeamEmbedder(vectors: [q: axis(0)]))
+        p.memoryShownRows = { [sister.seq...sister.seq] }   // a shown note covers the row
+        let covered = try await p.memoryToolSearch(q, from: nil, to: nil, limit: nil)
+        XCTAssertEqual(covered.first?.turn.seq, sister.seq, "a note summarises the row, the tool returns it")
+        p.conversationHistory.append(ConversationMessage(role: .user, text: "x", seq: sister.seq))   // the row is in the live window
+        let live = try await p.memoryToolSearch(q, from: nil, to: nil, limit: nil)
+        XCTAssertFalse(live.contains { $0.turn.seq == sister.seq })
+    }
+
     func testTheSeamWithoutTheSearchModelAnswersFromFullTextAndALimitReturnsExactlyThatMany() async throws {
         let (p, _) = try await seamPipeline(embedder: nil)
         let all = try await p.memoryToolSearch("garage door code", from: nil, to: nil, limit: nil)
