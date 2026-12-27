@@ -1,4 +1,4 @@
-b61da4225718969f8730927de2beb349a3346a4bb2a2606e71a5a850bd3f3bd0
+31905acde18dbbe793d604f63623c163313a1338e8e82da5d57f766b5fd8a153
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -26,7 +26,7 @@ e9589a74499ee344  Volocal/App/SettingsStore.swift :: AudioSettings.bargeGraceMs#
 fef9bdf978f1b41e  Volocal/App/SettingsStore.swift :: AudioSettings[hdr]#0
 bfddc90e7f15eac9  Volocal/App/SettingsStore.swift :: CameraSettings.CodingKeys[hdr]#0
 06207710008a89cd  Volocal/App/SettingsStore.swift :: CameraSettings.clampedInterval#0
-565a1b7877e6bef3  Volocal/App/SettingsStore.swift :: CameraSettings.defaultIntervalMs#0
+660e8562ff911252  Volocal/App/SettingsStore.swift :: CameraSettings.defaultIntervalMs#0
 03b89b2f9e0c7a5d  Volocal/App/SettingsStore.swift :: CameraSettings.init#0
 f97bd59898a7373d  Volocal/App/SettingsStore.swift :: CameraSettings.init#1
 e0796103e2aed1d1  Volocal/App/SettingsStore.swift :: CameraSettings.intervalMs#0

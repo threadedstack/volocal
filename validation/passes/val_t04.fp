@@ -1,4 +1,4 @@
-28aaf6293cf893043f33e9c80e8a6794e7b52003f6e4d4092ba298a8914ffc1f
+208ff1f1e3bf84f86b99f41062ec0c657a8df76940e3c26f92f00cf2d206b69c
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -1289,8 +1289,8 @@ d254896b490ca49f  Volocal/Tools/MemoryTool.swift :: MemoryToolText.searchFailed#
 18f86d48c5039b41  Volocal/Tools/MemoryTool.swift :: MemoryTool[hdr]#0
 d4e926bd1647e080  Volocal/Tools/MemoryTool.swift :: logger#0
 55aac2c2aa641984  Volocal/Tools/NativeToolCalling.swift :: <rest>
-db897123ff1904b0  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calibratedThreshold#0
-29101e35be3dc40d  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.memoryOnlyThreshold#0
+644f2192b1185a75  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.calibratedThreshold#0
+6b49c9977932b93b  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.memoryOnlyThreshold#0
 22c048edcf1a5f4b  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.openerThreshold#0
 45330d764690db21  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.openerThreshold#1
 5d19b4ac73e14e07  Volocal/Tools/NativeToolCalling.swift :: NativeToolCalling.threshold#0
@@ -1435,5 +1435,5 @@ f0d31d2200dbf90d  Volocal/Tools/ToolTypes.swift :: ToolSpec.localDescription#0
 7a0c7cea898d0f94  Volocal/Tools/ToolTypes.swift :: ToolValue[hdr]#0
 8de673a429dc835c  Volocal/Tools/ToolTypes.swift :: Tool[hdr]#0
 429b8fc10eb8abc5  Volocal/Tools/ToolTypes.swift :: Tool[hdr]#1
-03c34636a335fbd7  docs/ai/evidence/T04/call-calibration.json :: <file>
+ae836106083440a8  docs/ai/evidence/T04/call-calibration.json :: <file>
 24871c1a223d7218  validation/t04.sh :: <file>

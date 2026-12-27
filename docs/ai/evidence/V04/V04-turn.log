@@ -1,23 +1,23 @@
 == look turn
-657447408.6 20261226-234331-1c45 INFO [pipeline] [turn] begin rev=1
-657447444.8 20261226-234331-1c45 INFO [tool] [tool] format=qwen35 source=template arch=qwen35
-657450307.4 20261226-234331-1c45 INFO [llm] [tool] first position top="<tool_call>" p_opener=0.9996 call=true
-657450307.8 20261226-234331-1c45 INFO [llm] [tool] first position decided ms=1
-657450543.6 20261226-234331-1c45 INFO [llm] [tool] grammar armed ms=0.4
-657452511.3 20261226-234331-1c45 INFO [llm] [tool] pass format=qwen35 first="<tool_call>" call=true grammar=triggered calls=1 dropped_after_call=0
-657452512.2 20261226-234331-1c45 INFO [pipeline] [tool] calls=look
-657452570.0 20261226-234331-1c45 INFO [tool] [tool] look source=fixture image=2D813878-1A2C-4148-8E1D-BE5F4906422C size=512x512
-657452570.5 20261226-234331-1c45 INFO [tool] [tool] look -> ok final=true chars=124 images=1
-657452591.7 20261226-234331-1c45 INFO [llm] [vision] prompt tokens=849+256 positions=865 images=1
-657456812.2 20261226-234331-1c45 INFO [vision] [vision] encode ms=4211 tokens=256 pos=16 footprint_delta_mb=0.0 thermal=2 avail_mb=2374.1 phases tok_ms=0 gpu_ms=4211 copy_ms=0 gpu=true n_threads=2 qos=25
-657458995.3 20261226-234331-1c45 INFO [pipeline] [mood] event=smug@2 seg=0
-657461943.0 20261226-234331-1c45 INFO [pipeline] [mood] fire seg=0 mood=smug@2 at_ms=657461942 reason=playback
-657466258.9 20261226-234331-1c45 INFO [pipeline] [turn] end reason=complete rev=1
+661333660.2 20261227-004821-31ee INFO [pipeline] [turn] begin rev=1
+661333687.8 20261227-004821-31ee INFO [tool] [tool] format=qwen35 source=template arch=qwen35
+661336162.2 20261227-004821-31ee INFO [llm] [tool] first position top="<tool_call>" p_opener=0.9996 call=true
+661336162.4 20261227-004821-31ee INFO [llm] [tool] first position decided ms=0
+661336327.7 20261227-004821-31ee INFO [llm] [tool] grammar armed ms=0.5
+661337397.3 20261227-004821-31ee INFO [llm] [tool] pass format=qwen35 first="<tool_call>" call=true grammar=triggered calls=1 dropped_after_call=0
+661337399.0 20261227-004821-31ee INFO [pipeline] [tool] calls=look
+661337441.3 20261227-004821-31ee INFO [tool] [tool] look source=fixture image=26019819-DEF0-433C-9B60-4B9C2283D6EF size=512x512
+661337441.5 20261227-004821-31ee INFO [tool] [tool] look -> ok final=true chars=124 images=1
+661337461.1 20261227-004821-31ee INFO [llm] [vision] prompt tokens=849+256 positions=865 images=1
+661338545.5 20261227-004821-31ee INFO [vision] [vision] encode ms=1078 tokens=256 pos=16 footprint_delta_mb=15.4 thermal=2 avail_mb=2342.8 phases tok_ms=0 gpu_ms=1077 copy_ms=0 gpu=true n_threads=2 qos=25
+661340052.7 20261227-004821-31ee INFO [pipeline] [mood] event=playful@1 seg=0
+661342994.9 20261227-004821-31ee INFO [pipeline] [mood] fire seg=0 mood=playful@1 at_ms=661342994 reason=playback
+661347639.6 20261227-004821-31ee INFO [pipeline] [turn] end reason=complete rev=1
 == follow-up
-657479948.5 20261226-234331-1c45 INFO [pipeline] [turn] begin rev=2
-657479997.7 20261226-234331-1c45 INFO [llm] [vision] prompt tokens=882+256 positions=898 images=1
-657480221.1 20261226-234331-1c45 INFO [llm] [tool] first position top="[m" p_opener=0.1055 call=false
-657480221.2 20261226-234331-1c45 INFO [llm] [tool] first position decided ms=0
-657480225.0 20261226-234331-1c45 INFO [llm] [tool] grammar armed ms=0.1
-657481142.5 20261226-234331-1c45 INFO [llm] [tool] pass format=qwen35 first="[m" call=false grammar=armed calls=0 dropped_after_call=0
-657486589.9 20261226-234331-1c45 INFO [pipeline] [turn] end reason=complete rev=2
+661358553.0 20261227-004821-31ee INFO [pipeline] [turn] begin rev=2
+661358594.8 20261227-004821-31ee INFO [llm] [vision] prompt tokens=885+256 positions=901 images=1
+661358770.3 20261227-004821-31ee INFO [llm] [tool] first position top="[m" p_opener=0.0854 call=false
+661358770.4 20261227-004821-31ee INFO [llm] [tool] first position decided ms=0
+661358772.4 20261227-004821-31ee INFO [llm] [tool] grammar armed ms=0.0
+661359324.6 20261227-004821-31ee INFO [llm] [tool] pass format=qwen35 first="[m" call=false grammar=armed calls=0 dropped_after_call=0
+661361246.0 20261227-004821-31ee INFO [pipeline] [turn] end reason=complete rev=2

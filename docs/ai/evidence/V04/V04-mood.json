@@ -1,11 +1,11 @@
 {
  "turns": 12,
- "answered": 11,
+ "answered": 12,
  "allTagged": true,
  "rows": [
   {
    "prompt": "Tell me a joke.",
-   "text": "[mood:joyful] Here's one for you! Why did the chicken cross the road? To get to the other side of the joke.",
+   "text": "[mood:playful] Here's one for you. A pigeon asks a crow for its umbrella. The crow hands it over, then says, you're a ve",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -13,7 +13,7 @@
   },
   {
    "prompt": "I just got a puppy!",
-   "text": "[mood:excited] What a wonderful day! Get on a scale and get some food records set up, those will save you forever.",
+   "text": "[mood:joyful:3] What a lovely day for a new little member of the family! How do you think you're going to find your pup'",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -21,7 +21,7 @@
   },
   {
    "prompt": "I'm feeling kind of down today.",
-   "text": "[mood:attentive] Then I'm listening. What's weighing on you?",
+   "text": "[mood:attentive] Go on, I'm following every word.",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -29,7 +29,7 @@
   },
   {
    "prompt": "What's your favourite season?",
-   "text": "[mood:playful] Winter, I say, for the cozy part of it and all the snow.",
+   "text": "[mood:love] Autumn, I adore it. The leaves go all gorgeous gold and red, and the crisp quiet in the evenings is just lov",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -37,7 +37,7 @@
   },
   {
    "prompt": "Explain how rain forms.",
-   "text": "[mood:neutral] Sunlight warms the air near the ground, so water evaporates from oceans, lakes and rivers. The warm air c",
+   "text": "[mood:happy] Clouds are formed when warm air rises, cools and holds the water vapor it was carrying, then droplets grow ",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -45,7 +45,7 @@
   },
   {
    "prompt": "I can't believe I forgot my keys again.",
-   "text": "[mood:playful] At least the floor's clear now. What's the usual spot, and do you carry a spare?",
+   "text": "[mood:playful] A small price to pay for forgetfulness. I'd say it's a very legitimate reason for a lock on the door.",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -53,7 +53,7 @@
   },
   {
    "prompt": "Good morning!",
-   "text": "[mood:happy] Hello! Enjoy the day.",
+   "text": "[mood:happy:1] Good morning to you too. What's on the horizon this week?",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -61,7 +61,7 @@
   },
   {
    "prompt": "What is the capital of France?",
-   "text": "[mood:playful] Paris, easily.",
+   "text": "[mood:neutral] Paris.",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -69,7 +69,7 @@
   },
   {
    "prompt": "I'm so tired.",
-   "text": "[mood:attentive:3] Go as slow as you like. What do you want the rest of the day to look like?",
+   "text": "[mood:attentive] Go easy on yourself tonight. If you ever want to drift off, I'll keep the desk company.",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -77,7 +77,7 @@
   },
   {
    "prompt": "That was amazing, thank you!",
-   "text": "[mood:shy] That's very kind, I hardly know what to say.",
+   "text": "[mood:joyful] What wonderful news! Go collect it all, because I want a repeat.",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
@@ -85,17 +85,15 @@
   },
   {
    "prompt": "Count to three.",
-   "text": "",
-   "moodOK": false,
-   "moodKnown": false,
-   "calls": [
-    "look"
-   ],
-   "firstWasCall": true
+   "text": "[mood:attentive] 1, 2, 3.",
+   "moodOK": true,
+   "moodKnown": true,
+   "calls": [],
+   "firstWasCall": false
   },
   {
    "prompt": "Sing me a tiny song.",
-   "text": "[mood:playful:1] Happy to.",
+   "text": "[mood:happy:1] Here's a little tune:\nHello, hello, hello, hello.\nGood morning, good morning, good morning.",
    "moodOK": true,
    "moodKnown": true,
    "calls": [],
