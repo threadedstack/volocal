@@ -406,6 +406,23 @@ final class ContextBudgetTests: XCTestCase {
         XCTAssertEqual(tool.meta.tokenizer, "injected.gguf")
     }
 
+    func testTheWindowIsWhatTheFitterLeftWhenItDroppedTurnsTheWindowKept() {
+        let p = LocalLlamaProvider()
+        var conv: [ChatMessage] = []
+        for i in 0..<8 { conv.append(ChatMessage(role: i % 2 == 0 ? .user : .assistant, content: "m\(i)")) }
+        func turn(_ source: Int) -> PromptFitter.Turn { var t = PromptFitter.Turn(head: "", body: "", tail: ""); t.source = source; return t }
+        // The window started at 2 and held 6 messages; the fitter dropped the oldest exchange (2) and kept the last 4.
+        let fit = PromptFitter.Output(prompt: "", tokens: 0, droppedTurns: 2, personaTruncated: false, newestTurnTruncated: false, turns: (2..<6).map(turn))
+        p.adoptFittedWindow(conversation: conv, windowStart: 2, fit: fit)
+        XCTAssertEqual(p.historyStart, 4, "the window starts at the first message the prompt holds")
+        XCTAssertEqual(p.lastHistoryKept, 4, "kept is the number of messages in the prompt")
+        XCTAssertEqual(p.historyAnchor, "user|m4")
+        // Nothing dropped: the window state is left as it is.
+        let same = PromptFitter.Output(prompt: "", tokens: 0, droppedTurns: 0, personaTruncated: false, newestTurnTruncated: false, turns: (0..<8).map(turn))
+        p.adoptFittedWindow(conversation: conv, windowStart: 0, fit: same)
+        XCTAssertEqual(p.historyStart, 4)
+    }
+
     func testMergedAndPictureMessagesDoNotTakeARowsCount() {
         var rows: [ConversationMessage] = []
         let first = TimelineTurn(seq: 1, id: UUID(), ts: Date(), role: .user, text: "one", raw: nil, meta: TurnMeta(tokens: 1, tokenizer: "m"))

@@ -702,6 +702,18 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
         return max(0, withTokens - withoutTokens)
     }
 
+    /// The window is what the sent prompt holds: when the fitter dropped the oldest turns the window had kept, the window start moves past them, so
+    /// the next prompt starts where this one did and `lastHistoryKept` is the number of messages in the prompt.
+    func adoptFittedWindow(conversation: [ChatMessage], windowStart: Int, fit: PromptFitter.Output) {
+        guard fit.droppedTurns > 0, let first = fit.turns.first else { return }
+        let start = windowStart + first.source
+        guard conversation.indices.contains(start) else { return }
+        historyStart = start
+        historyAnchor = "\(conversation[start].role)|\(conversation[start].content)"
+        retainedID = conversation[start].sourceID
+        lastHistoryKept = fit.turns.count
+    }
+
     /// What the loaded template adds around each message (role markers): three messages' worth of framing over their own text, measured
     /// on the template, per message. nil with no model loaded.
     func perMessageTemplateTokens() async -> Int? {
@@ -1292,6 +1304,7 @@ final class LocalLlamaProvider: ObservableObject, LLMBackend, RoutableLocal {
             built = await buildPrompt(room: next)
         }
         lastFitDropped = built.fit.droppedTurns
+        if !prefillOnly { adoptFittedWindow(conversation: conversation, windowStart: built.windowStart, fit: built.fit) }
         let windowStart = built.windowStart, chat = built.chat, fit = built.fit, rendered = built.rendered
         let promptImages = rendered.flatMap(\.images)
         if !prefillOnly {
