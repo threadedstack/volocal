@@ -185,6 +185,23 @@ final class NoteJobTests: XCTestCase {
         XCTAssertEqual(j.chunkSize(model: "model.gguf")?.learned, nil, "an exchange carried by the job is not a source the writer passed with")
     }
 
+    func testASingleExchangeAtTheHeadOfAClosedRunIsCarriedWhenItsNoteIsNotShorter() async throws {
+        let s = try await store(rows: 1, exchangeWords: 3)
+        // A Reset marker closes the run: no exchange will ever join the first one; two more exchanges follow the marker.
+        try await s.append(TimelineTurn(seq: 3, id: UUID(), ts: t0.addingTimeInterval(3), role: .reset, text: ""))
+        for i in 0..<2 {
+            let seq = Int64(4 + i * 2)
+            try await s.append(TimelineTurn(seq: seq, id: UUID(), ts: t0.addingTimeInterval(Double(seq)), role: .user, text: "question later\(i) one two three"))
+            try await s.append(TimelineTurn(seq: seq + 1, id: UUID(), ts: t0.addingTimeInterval(Double(seq + 1)), role: .assistant, text: "answer later\(i) one two three"))
+        }
+        let w = Writer { r in r.user.contains("word0x0") ? Writer.note("one two three four five six seven eight nine ten") : Writer.note("short.") }
+        let j = job(s, [w])
+        _ = await j.run(stop: IdleStop())
+        let e = try await s.entries()
+        XCTAssertTrue(e.contains { $0.firstSeq == 1 && $0.lastSeq == 2 && $0.text.hasPrefix("User:") }, "the exchange that can never grow is stored as its own text")
+        XCTAssertTrue(e.contains { $0.firstSeq == 4 }, "the exchanges after the marker are noted: the job went on")
+    }
+
     func testASingleExchangeThatNeverGetsShorterAfterItsPairFailedIsCarriedNotRetried() async throws {
         let s = try await store(rows: 4, exchangeWords: 3)
         // Alone the note is longer than the exchange; beside the next exchange it parrots a number the source lacks.

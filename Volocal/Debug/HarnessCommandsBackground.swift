@@ -170,7 +170,7 @@ enum HarnessCommandsBackground {
                     if let first = u.seq, let last = a.seq {
                         let label = String(u.text.prefix { $0 != ":" })
                         _ = try await store.putEntry(MemoryEntry(id: UUID(), level: .note, startTs: u.timestamp, endTs: a.timestamp, firstSeq: first, lastSeq: last,
-                                                                 text: "The user and the assistant exchanged lines (\(label)).", model: "seed", sourceLevel: 0))
+                                                                 text: "Lines were exchanged (\(label)).", model: "seed", sourceLevel: 0))
                     }
                     i += 2
                 }

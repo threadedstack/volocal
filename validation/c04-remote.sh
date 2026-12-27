@@ -96,7 +96,14 @@ print(r["H"]//(2*60)+2)
 PY
 )"
 # The seeded exchanges come with short notes (`notes`): a block whose notes compress leaves the window room for the turns between steps.
-c seed bg_seed "{\"exchanges\":$EXCH,\"messageTokens\":60,\"notes\":true}"
+# The filler is about the weather and holds none of the words a question about the planted facts would use (name, address, user, history).
+PAIRS="$(python3 -I - "$EXCH" <<'PY'
+import json,sys
+n=int(sys.argv[1])*2; body="clouds drifted slowly over the hills while a cool wind moved through the valley and the evening light faded to a soft grey over the water below the old bridge"
+print(json.dumps([[f"Weather report number {i}: {body}.",f"Sky report number {i}: {body}, and the first stars came out."] for i in range(n)]))
+PY
+)"
+c seed bg_seed "{\"pairs\":$PAIRS,\"notes\":true}"
 turn q1 "What is my name and where do I live?"
 c b1 last_remote_body '{}'
 c ms1 memory_state '{"find":"Dana"}'

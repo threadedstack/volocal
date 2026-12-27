@@ -184,6 +184,18 @@ ck "$EV/08-wait.json" 'r["backlog"]==0 and not r["idle"]["paused"]' "it resumes 
 # 8b. The other stop triggers, each through the real pipeline while the embedding job runs.
 running() { until_state "$1" 'r["idle"]["running"] is not None' 40; }
 c 08c-seed embed_backlog '{"seed":20000}'
+# The playback and barge-in step comes first, while the phone is coolest: a short story leaves a playback tail after its first sentence is synthesised.
+$D put "$(scripts/make-utterance.sh "What colour is the sky on a clear day" --gap-ms 300 --out build/utterances/t02-sky.aiff)" Documents/t02-sky.aiff > /dev/null
+$D put "$(scripts/make-utterance.sh "Stop wait tell me about the moon" --gap-ms 300 --out build/utterances/t02-stop.aiff)" Documents/t02-stop.aiff > /dev/null
+# a long reply is synthesised and still playing: the job runs under it, and a confirmed barge-in stops it
+STORY="The keeper climbed the stairs of the lighthouse as the wind began to rise. Far out at sea a dark line of cloud was moving toward the shore. He trimmed the lamp and watched the first rain strike the glass."
+c 08c-reply inject_assistant "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$STORY")"
+until_state 08c-barge0 'r["playing"] and r["idle"]["running"] is not None' 90 || { echo "FAIL no job ran while the synthesised reply was playing"; fail=1; }
+c 08c-interrupt inject_audio '{"path":"t02-stop.aiff"}' 60
+sleep 3
+c 08c-barge1 idle_state '{}'
+ck2 "$EV/08c-barge0.json" "$EV/08c-barge1.json" 'a["playing"] and a["idle"]["running"] is not None and b["idle"]["stops"].get("barge-in",0)>a["idle"]["stops"].get("barge-in",0) and b["idle"]["stops"].get("speech",0)==a["idle"]["stops"].get("speech",0)' "a confirmed barge-in stops the job that ran during playback"
+c 08c-quiet wait_turn '{"timeout":60}' 70
 # a chat model load (a configuration change): the job stops, the search model gives way and comes back in the next break
 running 08c-config0
 c 08c-reload llm_swap '{"models":["default"]}' 240
@@ -197,23 +209,12 @@ c 08c-input1 idle_state '{}'
 grep -q listening "$EV/08c-tap.json" || c 08c-tap2 toggle_listening '{}'   # left listening, so the injected speech below is not a tap
 ck2 "$EV/08c-input0.json" "$EV/08c-input1.json" 'b["idle"]["stops"].get("input",0)>a["idle"]["stops"].get("input",0)' "a tap stops the running job"
 # speech starts while nothing plays
-$D put "$(scripts/make-utterance.sh "What colour is the sky on a clear day" --gap-ms 300 --out build/utterances/t02-sky.aiff)" Documents/t02-sky.aiff > /dev/null
-$D put "$(scripts/make-utterance.sh "Stop wait tell me about the moon" --gap-ms 300 --out build/utterances/t02-stop.aiff)" Documents/t02-stop.aiff > /dev/null
 running 08c-speech0
 c 08c-say inject_audio '{"path":"t02-sky.aiff"}' 60
 c 08c-burst wait_burst '{"timeout":60,"minBurstMs":1300}' 70
 c 08c-speech1 idle_state '{}'
 ck2 "$EV/08c-speech0.json" "$EV/08c-speech1.json" 'b["idle"]["stops"].get("speech",0)>a["idle"]["stops"].get("speech",0)' "speech that starts while nothing plays stops the running job"
 c 08c-quiet0 wait_turn '{"timeout":90}' 100
-# a long reply is synthesised and still playing: the job runs under it, and a confirmed barge-in stops it
-STORY="The keeper climbed the stairs of the lighthouse as the wind began to rise. Far out at sea a dark line of cloud was moving toward the shore. He trimmed the lamp and checked the oil twice before the light faded. The first rain struck the glass like a handful of thrown gravel. A fishing boat was still out beyond the rocks, small against the waves. He turned the great lens so the beam swept over the water again and again. Hour after hour the storm pushed against the tower and the tower held. Near dawn the boat slipped past the reef and into the quiet harbour. The keeper watched its lantern until it reached the dock. Then he sat down by the window and let the morning come."
-c 08c-reply inject_assistant "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$STORY")"
-until_state 08c-barge0 'r["playing"] and r["idle"]["running"] is not None' 90 || { echo "FAIL no job ran while the synthesised reply was playing"; fail=1; }
-c 08c-interrupt inject_audio '{"path":"t02-stop.aiff"}' 60
-sleep 3
-c 08c-barge1 idle_state '{}'
-ck2 "$EV/08c-barge0.json" "$EV/08c-barge1.json" 'a["playing"] and a["idle"]["running"] is not None and b["idle"]["stops"].get("barge-in",0)>a["idle"]["stops"].get("barge-in",0) and b["idle"]["stops"].get("speech",0)==a["idle"]["stops"].get("speech",0)' "a confirmed barge-in stops the job that ran during playback"
-c 08c-quiet wait_turn '{"timeout":60}' 70
 c 08c-llm llm_config '{"maxTokens":48}'
 # the app leaves the foreground: the job stops and the search model is freed; back in front both return
 c 08c-seed2 embed_backlog '{"seed":5000}'

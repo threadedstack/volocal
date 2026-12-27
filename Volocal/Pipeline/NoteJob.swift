@@ -118,6 +118,8 @@ final class NoteJob: IdleJob {
     struct Plan {
         var chunk: [CompactionJob.Exchange]
         var available: Int
+        /// The oldest run is whole (a Reset marker closes it): no exchange will ever join it.
+        var closed = false
         var source: String
         var sourceTokens: Int
     }
@@ -150,7 +152,7 @@ final class NoteJob: IdleJob {
             if !chunk.isEmpty, exhausted || run.count > chunk.count || runs.count > 1 {
                 let source = CompactionJob.source(of: chunk)
                 if let w = waitingFor, w.first == chunk.first?.firstSeq, run.count <= w.available { return nil }
-                return Plan(chunk: chunk, available: run.count, source: source, sourceTokens: count(source))
+                return Plan(chunk: chunk, available: run.count, closed: runs.count > 1, source: source, sourceTokens: count(source))
             }
             if exhausted { return nil }
             asked *= 2
@@ -206,7 +208,7 @@ final class NoteJob: IdleJob {
             switch CompactionJob.verdict(output, source: plan.source, sourceTokens: plan.sourceTokens, count: count, joinable: plan.available > chunk.count, names: (rulesUsed ?? 0) == 0) {
             case .failure(let r):
                 // A single exchange cannot be split further and the writer would answer the same again: it keeps what passes of the output, else its own text (4.3).
-                if chunk.count == 1, CompactionJob.carriesOnRejection(r) || (r == .notShorter && joinedThenRefused.contains(chunk[0].firstSeq)) {
+                if chunk.count == 1, CompactionJob.carriesOnRejection(r) || (r == .notShorter && (joinedThenRefused.contains(chunk[0].firstSeq) || (plan.available == 1 && plan.closed))) {
                     rejections[r.rawValue, default: 0] += 1
                     record["rejection"] = r.rawValue; record["carried"] = true
                     kept = CompactionJob.carried(output, source: plan.source, sourceTokens: plan.sourceTokens, count: count, names: (rulesUsed ?? 0) == 0)
