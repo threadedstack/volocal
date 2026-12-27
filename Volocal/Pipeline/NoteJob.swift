@@ -201,13 +201,13 @@ final class NoteJob: IdleJob {
                                          "first": chunk[0].firstSeq, "last": chunk[chunk.count - 1].lastSeq, "cut": !output.finished]
             var rejection: CompactionJob.Rejection?
             var kept: CompactionJob.Parsed?
-            switch CompactionJob.verdict(output, source: plan.source, sourceTokens: plan.sourceTokens, count: count, joinable: plan.available > chunk.count) {
+            switch CompactionJob.verdict(output, source: plan.source, sourceTokens: plan.sourceTokens, count: count, joinable: plan.available > chunk.count, names: (rulesUsed ?? 0) == 0) {
             case .failure(let r):
                 // A single exchange cannot be split further and the writer would answer the same again: it keeps what passes of the output, else its own text (4.3).
                 if chunk.count == 1, CompactionJob.carriesOnRejection(r) {
                     rejections[r.rawValue, default: 0] += 1
-                    record["rejection"] = r.rawValue; record["carried"] = true
-                    kept = CompactionJob.carried(output, source: plan.source, sourceTokens: plan.sourceTokens, count: count)
+                    record["rejection"] = r.rawValue; record["carried"] = true; record["output"] = output.text
+                    kept = CompactionJob.carried(output, source: plan.source, sourceTokens: plan.sourceTokens, count: count, names: (rulesUsed ?? 0) == 0)
                 } else { rejection = r }
             case .success(let parsed): kept = parsed
             }

@@ -287,11 +287,15 @@ enum CompactionJob {
 
     /// What a one-exchange chunk keeps when its output fails a content check and no smaller piece exists (4.3): the note when it passes with the
     /// fact lines that carry a number the source lacks left out; otherwise the exchange's own text, which cannot fail its own checks.
-    static func carried(_ output: NoteOutput, source: String, sourceTokens: Int, count: (String) -> Int) -> Parsed {
+    static func carried(_ output: NoteOutput, source: String, sourceTokens: Int, count: (String) -> Int, names: Bool = true) -> Parsed {
         guard case .success(var p) = parse(output.text, finished: output.finished) else { return Parsed(note: source, facts: []) }
         let inSource = Set(numbers(in: source))
-        p.facts = p.facts.filter { numbers(in: $0).allSatisfy(inSource.contains) }
-        return check(p, source: source, sourceTokens: sourceTokens, count: count) == nil ? p : Parsed(note: source, facts: [])
+        p.facts = p.facts.filter { f in
+            numbers(in: f).allSatisfy(inSource.contains) && ChatTemplates.sanitize(f) == f && !f.contains("<|") && !f.contains("|>")
+                && moodTag.firstMatch(in: f, range: NSRange(f.startIndex..., in: f)) == nil
+        }
+        // The note that passes is kept; else the exchange's own text, with the usable fact lines of the output beside it.
+        return check(p, source: source, sourceTokens: sourceTokens, count: count, names: names) == nil ? p : Parsed(note: source, facts: p.facts)
     }
 
     /// The reasons a one-exchange chunk keeps what `carried` returns: the checks on what the output says, not those that ask for a longer source.
@@ -300,7 +304,7 @@ enum CompactionJob {
     /// The checks of 4.3 on a parsed output: no template tokens or mood tags, every number in the output appears in the source, the note is
     /// shorter than its source. (The `NOTE:` line and whole sentences are `parse`; fact lines are de-duplicated by the store.) `count` is the
     /// writing model's token count; `sourceTokens` the source's.
-    static func check(_ p: Parsed, source: String, sourceTokens: Int, count: (String) -> Int) -> Rejection? {
+    static func check(_ p: Parsed, source: String, sourceTokens: Int, count: (String) -> Int, names: Bool = true) -> Rejection? {
         let all = [p.note] + p.facts
         if all.contains(where: { ChatTemplates.sanitize($0) != $0 || $0.contains("<|") || $0.contains("|>") }) { return .templateToken }
         if all.contains(where: { moodTag.firstMatch(in: $0, range: NSRange($0.startIndex..., in: $0)) != nil }) { return .moodTag }
@@ -308,7 +312,7 @@ enum CompactionJob {
         for t in all where numbers(in: t).contains(where: { !inSource.contains($0) }) { return .numberNotInSource }
         func folded(_ s: String) -> String { s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil) }
         let written = folded(all.joined(separator: " "))
-        if names(in: source).contains(where: { !written.contains(folded($0)) }) { return .nameNotInOutput }
+        if names, self.names(in: source).contains(where: { !written.contains(folded($0)) }) { return .nameNotInOutput }
         // What is stored for the exchanges (the note and its fact lines) is shorter than they are.
         if count(p.note) + stored(p.facts, count: count) >= sourceTokens { return .notShorter }
         return nil
@@ -322,7 +326,7 @@ enum CompactionJob {
 
     /// What the writer's output is worth: parsed and checked against its source (4.3). The roll-up jobs (T05) read it with `facts` false: facts
     /// are carried by code from the notes and never through a summary, so no fact line of a summary is kept or checked.
-    static func verdict(_ output: NoteOutput, source: String, sourceTokens: Int, count: (String) -> Int, facts: Bool = true, joinable: Bool = true) -> Result<Parsed, Rejection> {
+    static func verdict(_ output: NoteOutput, source: String, sourceTokens: Int, count: (String) -> Int, facts: Bool = true, joinable: Bool = true, names: Bool = true) -> Result<Parsed, Rejection> {
         // An output the limit cut inside its fact lines needed more than the source's size plus the form: what it would store is longer than the exchange it
         // replaces. It is not kept without its fact lines; the exchange gets one more beside it, as for any note that is not shorter than its source (4.3).
         // Only when another exchange can join it: at the end of a run (a Reset marker follows) none ever will, and the note keeps its whole sentences.
@@ -333,7 +337,7 @@ enum CompactionJob {
         case .failure(let r): return .failure(r)
         case .success(var p):
             if !facts { p.facts = [] }
-            if let r = check(p, source: source, sourceTokens: sourceTokens, count: count) { return .failure(r) }
+            if let r = check(p, source: source, sourceTokens: sourceTokens, count: count, names: names) { return .failure(r) }
             return .success(p)
         }
     }

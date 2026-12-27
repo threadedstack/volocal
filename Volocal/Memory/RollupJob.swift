@@ -221,7 +221,7 @@ final class RollupJob: IdleJob {
                                              "sourceTokens": p.sourceTokens, "seconds": seconds, "route": by.route,
                                              "first": p.notes.first?.firstSeq ?? 0, "last": p.notes.last?.lastSeq ?? 0, "cut": !output.finished,
                                              "part": p.notes.count < p.due.notes.count, "rulesUsed": sentRules, "system": sentSystem ?? NSNull()]
-                switch CompactionJob.verdict(output, source: p.source, sourceTokens: p.sourceTokens, count: count, facts: false) {
+                switch CompactionJob.verdict(output, source: p.source, sourceTokens: p.sourceTokens, count: count, facts: false, names: false) {
                 case .failure(let r):
                     rejections[r.rawValue, default: 0] += 1
                     record["accepted"] = false; record["rejection"] = r.rawValue

@@ -258,6 +258,24 @@ final class CompactionJobTests: XCTestCase {
         XCTAssertEqual(check("Biscuit lives at 12 Oak."), .nameNotInOutput)
     }
 
+    func testANoteUnderTheUsersRulesMayLeaveNamesOutAndASummaryIsNotHeldToThem() {
+        let source = "User: Today I met Dana at the gym.\nAssistant: Nice."
+        let out = NoteOutput(text: "NOTE: The user met someone at the gym.\nFACTS:\n- none", finished: true, tokens: nil)
+        func verdict(names: Bool) -> Result<CompactionJob.Parsed, CompactionJob.Rejection> {
+            CompactionJob.verdict(out, source: source, sourceTokens: tokens(source) + 50, count: tokens, names: names)
+        }
+        if case .failure(let r) = verdict(names: true) { XCTAssertEqual(r, .nameNotInOutput) } else { XCTFail("a note without the name is rejected when no rule is set") }
+        if case .failure = verdict(names: false) { XCTFail("with a memory-writing rule (or for a summary) the name is not required") }
+    }
+
+    func testACarriedExchangeKeepsTheUsableFactLinesOfTheOutput() throws {
+        let source = "User: My locker number at the Quillfeather gym is 4417.\nAssistant: Noted."
+        let out = NoteOutput(text: "NOTE: The user's locker is 4417.\nFACTS:\n- my locker number is 4417\n- my locker is 9999", finished: true, tokens: nil)
+        let kept = CompactionJob.carried(out, source: source, sourceTokens: tokens(source) + 50, count: tokens)
+        XCTAssertEqual(kept.note, source, "the note left out the name: the exchange's own text is the note")
+        XCTAssertEqual(kept.facts, ["my locker number is 4417"], "the fact line with a number the source lacks is left out, the other is kept")
+    }
+
     func testANameMatchesWithoutRegardToCaseOrDiacritics() {
         let source = "User: I met José in Lisbon.\nAssistant: Nice."
         XCTAssertNil(CompactionJob.check(.init(note: "The user met jose in lisbon.", facts: []), source: source, sourceTokens: tokens(source) + 50, count: tokens))

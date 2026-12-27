@@ -65,7 +65,7 @@ if [ $SIM = 0 ]; then
   c 40-source camera_source '{}'
   c 40-set camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$SHIPPED}" 240
   c 40-flow wait_frames '{"count":1,"timeout":60}' 70
-  c 41-speech tts_capture '{"llm":"Tell me a story about a lighthouse keeper in exactly five sentences, each at least twelve words long."}' 300
+  c 41-speech tts_capture '{"llm":"Tell me a story about a lighthouse keeper in ten sentences, each at least twelve words long."}' 300
   cp "$EV/41-speech.json" "$EV/V05-tts.json"
   python3 -I - "$EV/V05-tts.json" <<'PY' || fail=1
 import json,sys

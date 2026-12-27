@@ -268,8 +268,8 @@ turns:   the newest whole exchanges that fit H; the newest user message may carr
   by the assistant's reply, and the prompt forbids describing the picture beyond what the reply said; a tool exchange
   is kept whole in one chunk, with each tool result as the timeline saved it.
 - **Checks in code before a note is accepted:** the `NOTE:` line exists; a cut-off output keeps only whole sentences;
-  no template tokens or mood tags; every number in the output appears in the source; every name of the source (a capitalized word that does not begin a sentence, not a day or month) appears in the output; the output is shorter than the
-  source; fact lines de-duplicated. A single exchange that fails one of those content checks (it cannot be split further) keeps its note with the fact lines that carry a number the source lacks left out, when the note then passes, else the exchange's own text as its note, so the job completes. A rejected note stays pending: the same pass goes on with the remedy (a chunk that fails a content check split into its single
+  no template tokens or mood tags; every number in the output appears in the source; every name of the source (a capitalized word that does not begin a sentence, not a day or month) appears in the output (not asked of a note written under the user's memory-writing rules, nor of day and period summaries); the output is shorter than the
+  source; fact lines de-duplicated. A single exchange that fails one of those content checks (it cannot be split further) keeps its note with the fact lines that carry a number the source lacks left out, when the note then passes, else the exchange's own text as its note with the usable fact lines of the output beside it, so the job completes. A rejected note stays pending: the same pass goes on with the remedy (a chunk that fails a content check split into its single
   exchanges; a note that is not shorter than its source, single or joined, takes the next exchange beside it, one more each time, up to the exchanges there are, and never goes back to a smaller chunk that was refused) as long as the remedy changes what is asked, so the notes finish in the break there is without a new turn; when no remedy changes the input (the identical request would repeat), the pass ends and the next break retries. A turn or speech still stops the job at once. Each catalog model must pass the planted-fact check in C04; a model that does not is fixed through its
   prompt, chunk size and checks until it does.
 - **Who writes the note:** the model that is answering. Local turns, the local model. Remote turns, the remote model,
@@ -1409,7 +1409,7 @@ the local path, with the step due when `free < e` (4.4); the note request goes t
     from the block, the raw turn is found by recall.
   - `validation/t05-remote.sh` (estimated 5 minutes): the remote model writes the notes and the day and period summaries
     for the same seed; each summary is shorter than its source, passes the same checks (whole sentences, every number
-    present in the source, every name of the source in the summary, no template tokens), cites its span, is written once; a failed remote request falls back to the
+    present in the source, no template tokens), cites its span, is written once; a failed remote request falls back to the
     local model and the summary is still written; raw turn and note counts unchanged; the memory block shows each stretch
     once at its highest level.
   - `validation/t05-lookup-remote.sh` (estimated 5 minutes): the lookup scenario of `t05-lookup.sh` on the remote path.
