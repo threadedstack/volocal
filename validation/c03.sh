@@ -33,6 +33,7 @@ restore() {
   d cmd ui_action '{"id":"brain.nctx.reset"}' > "$EV/p2-exit-nctx.json" 2>&1
   d cmd llm_config "{\"maxTokens\":${ORIGTOK:-160}}" > "$EV/p2-exit-tokens.json" 2>&1
   d cmd set_setting "{\"key\":\"memory.autoRecall\",\"value\":${ORIGRECALL:-true}}" > "$EV/p2-exit-recall.json" 2>&1
+  [ -n "${PERSONA0:-}" ] && d cmd set_persona "{\"id\":\"$PERSONA0\"}" > "$EV/p2-exit-persona.json" 2>&1
   d cmd mic_isolate '{"on":false}' > "$EV/p2-exit-isolate.json" 2>&1
 }
 loaded() {   # <tag> <nCtx or "auto">
@@ -70,7 +71,9 @@ c 00-mode set_llm_mode '{"mode":"localOnly"}'
 c 00-erase timeline_erase '{}'
 c 00-tok llm_config '{}'; ORIGTOK=$(val 00-tok "r['maxTokens']")
 c 00-settings get_settings '{}'; ORIGRECALL=$(val 00-settings "str(r.get('memory',{}).get('autoRecall',True)).lower()" 2>/dev/null || echo true)
+c 00-persona0 state '{}'; PERSONA0=$(val 00-persona0 "r['persona']['activeID']" 2>/dev/null)
 trap restore EXIT
+c 00-persona set_persona '{"name":"Default"}'   # the system prompt every scenario reads is the Default persona's
 c 00-llm llm_config '{"maxTokens":48,"greedy":true}'
 c 00-recall set_setting '{"key":"memory.autoRecall","value":false}'   # recall is not what this check is about
 

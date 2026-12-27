@@ -32,11 +32,11 @@ sset() { local n="$1"; c "$n" set_setting "$2"; python3 -I -c 'import json,sys; 
 relaunch() { $D terminate > /dev/null; $D launch > "$EV/local-$1-launch.log" 2>&1; c "$1-ready" wait_ready '{"timeout":240}' 260; c "$1-isolate" mic_isolate '{"on":true}'; }
 
 # What this script changes is put back on exit.
-CAMMODE=""; CAMCHANGED=0
+CAMMODE=""; CAMCHANGED=0; RECALL0=""
 restore() {
   c 99-hold idle_hold '{"jobs":[]}'
   [ "$CAMCHANGED" = 1 ] && [ -n "$CAMMODE" ] && c 99-camera set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}"
-  sset 99-recall '{"key":"memory.autoRecall","value":true}'
+  [ -n "$RECALL0" ] && sset 99-recall "{\"key\":\"memory.autoRecall\",\"value\":$RECALL0}"
   sset 99-wait '{"key":"memory.longestWaitSeconds","value":"auto"}'
   c 99-mode set_llm_mode '{"mode":"localOnly"}'
   c 99-erase timeline_erase '{}'
@@ -57,6 +57,8 @@ CAMMODE=$(python3 -I -c "import json; d=json.load(open('$EV/local-00-cam0.json')
 CAMCHANGED=1
 c 00-camoff set_setting '{"key":"camera.mode","value":"off"}'
 # The facts must reach the model through the tool alone: automatic recall off (the setting exists once T03 is in this tree).
+RECALL0=$(python3 -I -c "import json; d=json.load(open('$EV/local-00-cam0.json')); print(json.dumps(d.get('result',d)['settings']['memory']['autoRecall']))" 2>/dev/null)
+[ -n "$RECALL0" ] || { echo "FAIL could not read memory.autoRecall before changing it"; exit 1; }
 sset 00-recall '{"key":"memory.autoRecall","value":false}'
 
 # 1. The tool is registered and offered; the planted turns are outside the live window; no note or summary exists.

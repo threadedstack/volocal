@@ -209,6 +209,15 @@ enum CompactionJob {
         return .success(Parsed(note: note, facts: facts))
     }
 
+    /// The answer begun for a second request when an output that ended itself holds a note and no `FACTS:` line: the note, the label and the
+    /// first fact marker (`framing`'s form). nil for any other output.
+    static func factsPrefill(for output: NoteOutput) -> String? {
+        guard output.finished,
+              !output.text.components(separatedBy: .newlines).contains(where: { $0.trimmingCharacters(in: .whitespaces).uppercased().hasPrefix(factsLabel) }),
+              case .success(let p) = parse(output.text, finished: true) else { return nil }
+        return noteLabel + " " + p.note + "\n" + factsLabel + "\n- "
+    }
+
     private static func endsSentence(_ s: String) -> Bool {
         guard let c = s.last else { return false }
         return ".!?".contains(c) || (c == "\"" && s.dropLast().last.map { ".!?".contains($0) } == true)

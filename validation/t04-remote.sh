@@ -34,10 +34,10 @@ relaunch() { $D terminate > /dev/null; $D launch > "$EV/remote-$1-launch.log" 2>
 # What this script changes is put back on exit.
 MODE=$($D cmd get_settings '{}' 2>/dev/null | python3 -I -c 'import json,sys; d=json.load(sys.stdin); print(d["result"]["llm"]["mode"])' 2>/dev/null)
 [ -n "$MODE" ] || { echo "FAIL could not read the LLM mode before changing it"; exit 1; }
-CAMMODE=""; CAMCHANGED=0
+CAMMODE=""; CAMCHANGED=0; RECALL0=""
 restore() {
   [ "$CAMCHANGED" = 1 ] && [ -n "$CAMMODE" ] && c 99-camera set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}"
-  sset 99-recall '{"key":"memory.autoRecall","value":true}'
+  [ -n "$RECALL0" ] && sset 99-recall "{\"key\":\"memory.autoRecall\",\"value\":$RECALL0}"
   sset 99-wait '{"key":"memory.longestWaitSeconds","value":"auto"}'
   c 99-mode set_llm_mode "{\"mode\":\"$MODE\"}"
   c 99-remote set_remote "{\"baseURL\":\"$BASE\"}"
@@ -62,6 +62,8 @@ CAMMODE=$(python3 -I -c "import json; d=json.load(open('$EV/remote-00-cam0.json'
 [ -n "$CAMMODE" ] || { echo "FAIL could not read camera.mode before changing it"; exit 1; }
 CAMCHANGED=1
 c 00-camoff set_setting '{"key":"camera.mode","value":"off"}'
+RECALL0=$(python3 -I -c "import json; d=json.load(open('$EV/remote-00-cam0.json')); print(json.dumps(d.get('result',d)['settings']['memory']['autoRecall']))" 2>/dev/null)
+[ -n "$RECALL0" ] || { echo "FAIL could not read memory.autoRecall before changing it"; exit 1; }
 sset 00-recall '{"key":"memory.autoRecall","value":false}'
 c 00-remote set_remote "{\"baseURL\":\"$BASE\",\"modelName\":\"local\"}"
 c 00-mode set_llm_mode '{"mode":"remoteOnly"}'

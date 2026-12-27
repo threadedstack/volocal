@@ -127,6 +127,7 @@ c 07-tree ui_tree '{}'
 c 07-before timeline_state '{}'
 ck2 "$EV/07-tree.json" "$EV/07-before.json" '"memory.erase" in json.dumps(a) and "settings.tab.memory" in json.dumps(a) and b["turns"]>0 and b["statsLine"].startswith(str(b["turns"])+" turns since ")' "the Memory tab shows what is saved and Erase memory"
 shot T01-memory-tab
+c 07-scroll0 ui_scroll_to '{"id":"memory.erase"}'
 c 07-erase ui_action '{"id":"memory.erase"}'; sleep 0.5
 c 07-scroll ui_scroll_to '{"id":"memory.erase.cancel"}'; c 07-tree2 ui_tree '{}'
 ck "$EV/07-tree2.json" '"memory.erase.confirm" in json.dumps(r) and "memory.erase.cancel" in json.dumps(r)' "Erase memory asks for confirmation"

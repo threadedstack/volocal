@@ -167,6 +167,23 @@ final class CompactionJobTests: XCTestCase {
         XCTAssertEqual(try CompactionJob.parse("NOTE: x.\nFACTS:\n- None.\n", finished: true).get().facts, [])
     }
 
+    func testAnOutputWithNoFactsLabelIsContinuedFromItsNote() throws {
+        let noteOnly = NoteOutput(text: " NOTE: Dana said her dog\nBiscuit turns 7 on June 3.", finished: true, tokens: 9)
+        let begun = try XCTUnwrap(CompactionJob.factsPrefill(for: noteOnly))
+        XCTAssertEqual(begun, "NOTE: Dana said her dog Biscuit turns 7 on June 3.\nFACTS:\n- ")
+        let whole = NoteOutput(text: begun + "my dog Biscuit turns 7 on June 3\n- I'm Dana", finished: true, tokens: 12)
+        XCTAssertEqual(try CompactionJob.parse(whole.text, finished: whole.finished).get().facts, ["my dog Biscuit turns 7 on June 3", "I'm Dana"])
+        let none = NoteOutput(text: begun + "none", finished: true, tokens: 1)
+        XCTAssertEqual(try CompactionJob.parse(none.text, finished: true).get().facts, [])
+    }
+
+    func testNoContinuationWhenTheFactsLabelIsThereOrThereIsNoWholeNote() {
+        XCTAssertNil(CompactionJob.factsPrefill(for: NoteOutput(text: "NOTE: A note.\nFACTS:\n- none", finished: true, tokens: nil)))
+        XCTAssertNil(CompactionJob.factsPrefill(for: NoteOutput(text: "NOTE: A note.\nfacts:", finished: true, tokens: nil)))
+        XCTAssertNil(CompactionJob.factsPrefill(for: NoteOutput(text: "NOTE: A note.", finished: false, tokens: nil)), "a cut output is not continued")
+        XCTAssertNil(CompactionJob.factsPrefill(for: NoteOutput(text: "no label here.", finished: true, tokens: nil)))
+    }
+
     func testAnOutputWithNoNoteLineIsRejected() {
         XCTAssertEqual(CompactionJob.parse("The user said hello.", finished: true), .failure(.noNoteLine))
         XCTAssertEqual(CompactionJob.parse("NOTE:\nFACTS:\n- none", finished: true), .failure(.noNoteLine))
