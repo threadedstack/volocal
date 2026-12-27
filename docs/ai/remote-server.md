@@ -5,14 +5,18 @@ Mac serves an OpenAI-compatible endpoint with `llama-server` (llama.cpp).
 
 ## `scripts/mac-llm-server.sh start|stop|status|restart`
 - `start`: installs `llama.cpp` with brew if `llama-server` is missing (falls back to `ollama serve` if only ollama exists),
-  downloads `unsloth/Qwen3-1.7B-GGUF` `Qwen3-1.7B-Q4_K_M.gguf` (~1.1 GB, resumable) to `~/.cache/volocal-mac`, then runs
-  `llama-server -m <gguf> --host <tailnet IPv4> --port 8080 --alias local -c 8192 --jinja --parallel 2 --cache-prompt`
+  downloads Volocal v3 (`volocal-v3-Q4_K_S.gguf`, from the GitHub release `volocal-v3`) and its vision projector
+  (`mmproj-Qwen_Qwen3.5-2B-f16.gguf`, from `bartowski/Qwen_Qwen3.5-2B-GGUF`), each from its own URL, resumable and
+  sha256-verified, to `~/.cache/volocal-mac`, then runs
+  `llama-server -m <gguf> --mmproj <projector> --host <tailnet IPv4> --port 8080 --alias local -c 8192 --jinja --parallel 2 --cache-prompt`
   in the background. `-c 8192` over 2 slots gives 4096 tokens per slot. Waits until `/v1/models` answers.
 - Files: pid `build/mac-llm.pid`, log `build/evidence/mac-llm.log`.
 - `stop` sends SIGCONT first so a SIGSTOPped server (first-token-timeout test) still terminates, then TERM, then KILL.
 - `status` prints the `/v1/models` JSON (exit 1 with `{"ok":false,...}` when down).
 - Env: `VOLOCAL_LLM_HOST` (default `tailscale ip -4`, else `100.119.72.125`), `VOLOCAL_LLM_PORT`, `VOLOCAL_LLM_GGUF`,
-  `VOLOCAL_LLM_ALIAS`, `VOLOCAL_LLM_CTX`.
+  `VOLOCAL_LLM_ALIAS`, `VOLOCAL_LLM_CTX`, `VOLOCAL_LLM_MMPROJ` (a projector path, or `none`). The projector is on by
+  default; `VOLOCAL_LLM_GGUF` alone starts without one. The server uses the chat template inside the GGUF (`--jinja`,
+  no template override).
 - Phone settings: base URL `http://100.119.72.125:8080/v1`, model `local`, no API key.
   Cleartext HTTP is permitted by `NSAllowsArbitraryLoads` in `project.yml` (tailnet traffic is WireGuard-encrypted).
 
@@ -30,7 +34,7 @@ Stdlib-only proxy: `--listen-host 100.119.72.125 --listen-port 8081 --upstream h
 | `--reasoning-only` | rewrite `delta.content` to `delta.reasoning_content` | reasoning budget (8 s) |
 
 Faults other than `--status` apply only to streamed chat responses; a non-stream response logs `fault not applicable`.
-Ollama backend (`VOLOCAL_LLM_BACKEND=ollama`, or automatic when llama-server is missing): a separate `ollama serve` binds the tailnet IP:port, pulls `qwen3:1.7b` once and aliases it as `local` (`ollama cp`), so the phone model name `local` works with either backend.
+Ollama backend (`VOLOCAL_LLM_BACKEND=ollama`, or automatic when llama-server is missing): a separate `ollama serve` binds the tailnet IP:port and serves `qwen3:1.7b`, a different, untuned model that takes no pictures; it pulls it once and aliases it as `local` (`ollama cp`), so the phone model name `local` works with either backend.
 
 Point the phone at port 8081 for the chaos run (`set_remote`), port 8080 for the normal case. Case (c) alternative:
 `kill -STOP $(cat build/mac-llm.pid)` then `kill -CONT`. Every request and injected fault is logged to stderr with a monotonic ms stamp.
