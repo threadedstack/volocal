@@ -194,6 +194,7 @@ $D put "$(scripts/make-utterance.sh "What colour is the sky on a clear day" --ga
 $D put "$(scripts/make-utterance.sh "Stop wait tell me about the moon" --gap-ms 300 --out build/utterances/t02-stop.aiff)" Documents/t02-stop.aiff > /dev/null
 # a long reply is synthesised and still playing: the job runs under it, and a confirmed barge-in stops it
 STORY="The keeper climbed the stairs of the lighthouse as the wind began to rise. Far out at sea a dark line of cloud was moving toward the shore. He trimmed the lamp and watched the first rain strike the glass."
+c 08c-listen listen_wait '{"timeout":30}'   # the speech input is up before the reply plays
 c 08c-reply inject_assistant "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$STORY")"
 # The interrupt is injected as soon as the reply is playing with the job running; the state at that moment is the sample.
 c 08c-interrupt inject_audio_during_job '{"path":"t02-stop.aiff","timeout":90}' 120

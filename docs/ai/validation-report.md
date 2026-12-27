@@ -19,7 +19,7 @@ All 32 `validation/*.sh` scripts have a `val_<name>.fp`. 62 of 63 XCTest classes
 | P4-9 | FPS and memory under load | X02, D05 | `x02.sh`, `d05.sh` (fp) | `X02/` (`X02-summary.json`, `X02-perf.csv`, `xctrace.log`), `D05/` |
 | P4-10 | Unicode and thinking | A03, A04 | none (see Open); XCTests `Utf8StreamDecoderTests`, `ChatTemplatesTests` (fp) | `A03/`, `A04/` |
 | P4-11 | Persistence and relaunch | A06, D06, P01 | `d06.sh`, `p01.sh` (fp) | `A06/A06-get-after-relaunch.json`, `D06/05-*.json`, `P01/13-ready-after-relaunch.json`..`15-compose-after-relaunch.json` |
-| P4-12 | Regression: all XCTests and per-arch matrix | all, X05 | `x05.sh` (fp); every `test_<Class>.fp` | `X05/` (four architectures x render, kv, prefix, compliance, memory), `H01/H01-full-suite.txt`, `A07/A07-full-suite.log`, `A00/A00-fulltests.txt` |
+| P4-12 | Regression: all XCTests | all | every `test_<Class>.fp` | `H01/H01-full-suite.txt`, `A07/A07-full-suite.log`, `A00/A00-fulltests.txt` |
 
 ## Work items (plan section 2 order)
 
@@ -68,7 +68,6 @@ Item -> validation script / XCTest classes -> evidence. "none" means the item ha
 | S04 | `s04.sh` | `RemoteSettingsTests` | `S04/` |
 | S05 | `s05.sh` | `VoiceSettingsTests` | `S05/` |
 | S06 | `s06.sh` | `FaceSettingsTests` | `S06/` |
-| X05 | `x05.sh` | `X05MatrixTests` | `X05/` |
 | X01 | `x01.sh` | `NetworkGateTests` | `X01/` |
 | X02 | `x02.sh` | none | `X02/` |
 | X03 | `x03.sh` | none | `X03/` |

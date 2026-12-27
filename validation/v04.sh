@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # covers: Volocal/Tools Volocal/LLM/LlamaContext.swift Volocal/LLM/LocalLlamaProvider.swift Volocal/LLM/LLMRouter.swift Volocal/LLM/ChatTemplates.swift
-# covers: Volocal/Persona/PromptComposer.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Debug/HarnessCommandsTools.swift Volocal/Debug/HarnessCommandsSearch.swift Volocal/Debug/HarnessCommandsTimeline.swift VolocalTests/Resources/tool-phrases.json
+# covers: Volocal/Persona/PromptComposer.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Debug/HarnessCommandsTools.swift VolocalTests/Resources/tool-phrases.json
 # serial-audio
 # V04d on-device validation (iPhone): the local model's own native tool calling and `look`.
 #   (a) decisions    the model's first-position choice on tool-phrases.json: core 12/12, held-out >= 90%, <= 1 false look   -> V04-decisions.json
@@ -23,7 +23,7 @@ PROJ_REL="models/hf/bartowski/Qwen_Qwen3.5-2B-GGUF/$MMPROJ"
 fail=0
 bad() { echo "FAIL: $*" >&2; fail=1; }
 die() { echo "FAIL: $*" >&2; exit 1; }
-cleanup() { $D cmd idle_hold '{"jobs":[]}' >/dev/null 2>&1; $D cmd mic_isolate '{"on":false}' >/dev/null 2>&1; $D cmd tool_debug '{"look":false,"echo":false,"par":false,"slow":false}' >/dev/null 2>&1; }
+cleanup() { $D cmd mic_isolate '{"on":false}' >/dev/null 2>&1; $D cmd tool_debug '{"look":false,"echo":false,"par":false,"slow":false}' >/dev/null 2>&1; }
 trap cleanup EXIT
 
 # ck <file> <python expression over r (the command result)> <description>
@@ -45,8 +45,6 @@ c 00-ready2 wait_ready '{"timeout":240}' 260
 $D cmd set_setting '{"key":"debug.moodPrefill","value":true}' > /dev/null   # the production setting: p01 leaves it off in the persisted settings
 ck "$EV/00-ready.json" 'True' "app ready"
 $D cmd mic_isolate '{"on":true}' >/dev/null
-$D cmd idle_hold '{"jobs":["notes"]}' >/dev/null   # no note is in the prompt: the decisions are calibrated on the prompt without a memory block
-$D cmd timeline_erase '{}' >/dev/null
 
 # --- the projector (V01's download puts it in place; the check pushes it when absent) and the fixtures
 for f in red-circle blue-square; do $D put "VolocalTests/Resources/vision/$f.png" "Documents/harness/vision/$f.png" > /dev/null; done
