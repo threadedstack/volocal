@@ -1,4 +1,4 @@
-9a8018618f9e2ac67aa72e1888a21eb384bf4b072131d4269f137bffdc86fd01
+d412060c419bcdbbf24f74710129bb8c059d6bd9dee8979133a608f142991ca9
 v2
 6798261f7ff1f877  Volocal/App/NetworkGate.swift :: <rest>
 e59dfc90c343edc4  Volocal/App/NetworkGate.swift :: NetworkGate._checks#0
@@ -120,6 +120,8 @@ dabf48067259cd2d  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.stops#0
 43d1c504465d42ee  Volocal/LLM/ChatTemplates.swift :: ChatTemplate[hdr]#0
 55906102f5e25dee  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.all#0
 d6c9d3a87b4ac7df  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.chatml#0
+1676f06bfd35d678  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.frameHint#0
+c028ef31a23faf24  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.frameHintText#0
 1f7a9b90943456d8  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.gemma#0
 f13d8e8f68039e3f  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.literalMarkers#0
 0f899623ad091269  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.llama3#0
@@ -130,7 +132,7 @@ e43555b0e44740ef  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.phi3#0
 1cff8373db4e53b8  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.preset#0
 46218e148cbe6ab5  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.qwen3#0
 e8e70b45d5fcac98  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.renderContinuation#0
-220fec9b5ef60f21  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.renderable#0
+9bf1f5dfee5a0e99  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.renderable#0
 81cd037673f342d6  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.resolve#0
 e3a265250ae333d8  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.sanitize#0
 d437a5ead7753c03  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.sanitized#0

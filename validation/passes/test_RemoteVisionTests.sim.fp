@@ -1,4 +1,4 @@
-2975398af3832158ddda48de322f5959ccf61d5a5058e47f5d6d848318fdccbc
+948bad07678cd9e5b0ea6b311961f70f5e104ebccfc0db9b8a59554a871e1d27
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -246,6 +246,8 @@ dabf48067259cd2d  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.stops#0
 43d1c504465d42ee  Volocal/LLM/ChatTemplates.swift :: ChatTemplate[hdr]#0
 55906102f5e25dee  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.all#0
 d6c9d3a87b4ac7df  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.chatml#0
+1676f06bfd35d678  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.frameHint#0
+c028ef31a23faf24  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.frameHintText#0
 1f7a9b90943456d8  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.gemma#0
 f13d8e8f68039e3f  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.literalMarkers#0
 0f899623ad091269  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.llama3#0
@@ -256,7 +258,7 @@ e43555b0e44740ef  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.phi3#0
 1cff8373db4e53b8  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.preset#0
 46218e148cbe6ab5  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.qwen3#0
 e8e70b45d5fcac98  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.renderContinuation#0
-220fec9b5ef60f21  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.renderable#0
+9bf1f5dfee5a0e99  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.renderable#0
 e3a265250ae333d8  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.sanitize#0
 d437a5ead7753c03  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.sanitized#0
 b623c7372d3a08ad  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.smollm#0
@@ -382,11 +384,12 @@ a45d38de993d7c54  Volocal/LLM/LLMRouter.swift :: Sig[hdr]#0
 5d6d208ed3610c86  Volocal/LLM/LLMRouter.swift :: logger#0
 55aac2c2aa641984  Volocal/LLM/NoteWriters.swift :: <rest>
 7e50f271a9b8fd3b  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.init#0
+e1e20e815fdba78d  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.lastStop#0
 2962c6d2eb52cdd1  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.modelID#0
 28dfc93fb7c501dc  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.prompt#0
 353881e176db0c66  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.provider#0
 d78e46c48fee309d  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.sampling#0
-b96adedf1011af8e  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.write#0
+febb0e60fb037103  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.write#0
 8653b93c7b3c9304  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter[hdr]#0
 59e034ff6efe6b29  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.config#0
 5ac50b4a3ae94b42  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.init#0
@@ -441,7 +444,7 @@ c35ba3dfc7f30d12  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider
 d6c31fd6bef427c1  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.systemPrompt#0
 a6714bf11b055b66  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.thinkingOff#0
 0b19e13c43efc943  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.usageRefused#0
-4256b35d6b3b7a37  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.wireMessage#0
+020eb570ee16fe6f  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.wireMessage#0
 a5f51b115604a33b  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.wireMessages#0
 4889648ad097d250  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider[hdr]#0
 ecd715e56d97916b  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteStall[hdr]#0
@@ -745,10 +748,10 @@ adf1c678efdebd86  VolocalTests/RemoteVisionTests.swift :: RemoteVisionTests.fixt
 78df780770b3292a  VolocalTests/RemoteVisionTests.swift :: RemoteVisionTests.params#0
 918e065575d2b0c2  VolocalTests/RemoteVisionTests.swift :: RemoteVisionTests.remote#0
 f4f4572657dfb0fa  VolocalTests/RemoteVisionTests.swift :: RemoteVisionTests.testBodyShapeOneImageAndSeveralFrames#0
+a09c62525e760ef0  VolocalTests/RemoteVisionTests.swift :: RemoteVisionTests.testFramesGoOutAsTheFrameTextThenTheFramesThenTheUsersWords#0
 b5139534441cc476  VolocalTests/RemoteVisionTests.swift :: RemoteVisionTests.testJPEGIsEncodedOncePerImage#0
 0d8e798bea325850  VolocalTests/RemoteVisionTests.swift :: RemoteVisionTests.testLiveRedCircle#0
 fa3a681a1f97b6d6  VolocalTests/RemoteVisionTests.swift :: RemoteVisionTests.testLiveTwoFramesChange#0
-5097cb465d47cf95  VolocalTests/RemoteVisionTests.swift :: RemoteVisionTests.testMultiFrameTurnCarriesNoTextBeyondTheUsersWords#0
 730059d3ab92e4b2  VolocalTests/RemoteVisionTests.swift :: RemoteVisionTests.testRemoteCarriesTheSameSystemTextAndToolBlockAsTheLocalPrompt#0
 856a645c8806d5cf  VolocalTests/RemoteVisionTests.swift :: RemoteVisionTests.testServerWithoutProjectorFallsBackLocalWithImages#0
 e3ddbaa1f975c2a7  VolocalTests/RemoteVisionTests.swift :: RemoteVisionTests.testWireCollapsesOlderImagesToText#0

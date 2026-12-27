@@ -1,4 +1,4 @@
-b1b23e2244ca96aa5c5e8abc434c70bb5d1d84551ed0c29f8501c43195b8091f
+8370569e4a8959b08081382d8281925f9505e804dc0ea151b8a3e8b3246002f4
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -244,7 +244,7 @@ d0bf32990b81e957  Volocal/LLM/BackgroundWork.swift :: LocalLlamaProvider.StepInp
 19a5de111c538f9a  Volocal/LLM/BackgroundWork.swift :: LocalLlamaProvider.Window.start#0
 97494065fc52e17a  Volocal/LLM/BackgroundWork.swift :: LocalLlamaProvider.Window.starts#0
 d410ee73e96e62e2  Volocal/LLM/BackgroundWork.swift :: LocalLlamaProvider.Window[hdr]#0
-eb0c261363af0d70  Volocal/LLM/BackgroundWork.swift :: LocalLlamaProvider.attach#0
+68ceb0aef55a8aa6  Volocal/LLM/BackgroundWork.swift :: LocalLlamaProvider.attach#0
 2cc3be27c59efa46  Volocal/LLM/BackgroundWork.swift :: LocalLlamaProvider.configureJobs#0
 82c936a45c2882aa  Volocal/LLM/BackgroundWork.swift :: LocalLlamaProvider.dropBackgroundState#0
 6daf48629de887aa  Volocal/LLM/BackgroundWork.swift :: LocalLlamaProvider[hdr]#0
@@ -280,7 +280,7 @@ e0a61abb1d80804c  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.Style[hdr]#0
 eca90b1efdfdb6e9  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.defaultSystemPrompt#0
 e21fd089fc5f3247  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.displayName#0
 5be900b52e3a16d4  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.eos#0
-cc367eaf3aff97bb  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.fitInput#0
+11d62702f6fd6124  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.fitInput#0
 c97a9c0bac2a5271  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.foldSystem#0
 c9015bd512f3f600  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.frame#0
 1a05cef699a77834  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.gguf#0
@@ -297,6 +297,9 @@ db658e9c92513091  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.toolFrames#0
 43d1c504465d42ee  Volocal/LLM/ChatTemplates.swift :: ChatTemplate[hdr]#0
 55906102f5e25dee  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.all#0
 d6c9d3a87b4ac7df  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.chatml#0
+1676f06bfd35d678  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.frameHint#0
+c028ef31a23faf24  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.frameHintText#0
+690c874b326d919d  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.frameHintTokens#0
 1f7a9b90943456d8  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.gemma#0
 f13d8e8f68039e3f  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.literalMarkers#0
 0f899623ad091269  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.llama3#0
@@ -307,7 +310,7 @@ e43555b0e44740ef  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.phi3#0
 1cff8373db4e53b8  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.preset#0
 46218e148cbe6ab5  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.qwen3#0
 e8e70b45d5fcac98  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.renderContinuation#0
-220fec9b5ef60f21  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.renderable#0
+9bf1f5dfee5a0e99  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.renderable#0
 81cd037673f342d6  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.resolve#0
 e3a265250ae333d8  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.sanitize#0
 d437a5ead7753c03  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.sanitized#0
@@ -532,11 +535,12 @@ ef3aefe8050a9afd  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.war
 c53f2f6281522d61  Volocal/LLM/LocalLlamaProvider.swift :: logger#0
 55aac2c2aa641984  Volocal/LLM/NoteWriters.swift :: <rest>
 7e50f271a9b8fd3b  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.init#0
+e1e20e815fdba78d  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.lastStop#0
 2962c6d2eb52cdd1  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.modelID#0
 28dfc93fb7c501dc  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.prompt#0
 353881e176db0c66  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.provider#0
 d78e46c48fee309d  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.sampling#0
-b96adedf1011af8e  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.write#0
+febb0e60fb037103  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.write#0
 8653b93c7b3c9304  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter[hdr]#0
 59e034ff6efe6b29  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.config#0
 5ac50b4a3ae94b42  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.init#0
@@ -620,7 +624,7 @@ a1154d945026f954  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider
 97df7c0c0e468391  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.systemParts#0
 d6c31fd6bef427c1  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.systemPrompt#0
 a6714bf11b055b66  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.thinkingOff#0
-4256b35d6b3b7a37  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.wireMessage#0
+020eb570ee16fe6f  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.wireMessage#0
 4889648ad097d250  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider[hdr]#0
 e409612e350dd8ac  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats.connectMs#0
 e6d11faee94f5def  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteTurnStats.maxGapMs#0

@@ -1,4 +1,4 @@
-8c0524d489a8af4703324587f7eac96cb036116741c331b1700ab171094d84c5
+2d3cf292ea2a9167dba5ed5974fa69649f74cbf444e6c28b5eed00cbd509ca21
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/Vision/FrameWindow.swift :: <rest>
@@ -28,7 +28,7 @@ ac40ffd2170e3f38  Volocal/Vision/FrameWindow.swift :: FrameWindow.images#0
 e565762f5ea07107  Volocal/Vision/FrameWindow.swift :: FrameWindow.isEncoded#0
 c39f6cedae671ac7  Volocal/Vision/FrameWindow.swift :: FrameWindow.markEncoded#0
 fb107121113c1f64  Volocal/Vision/FrameWindow.swift :: FrameWindow.maxFrames#0
-075d3599f5b976c7  Volocal/Vision/FrameWindow.swift :: FrameWindow.maxFramesPerTurn#0
+2ceb90e65872c393  Volocal/Vision/FrameWindow.swift :: FrameWindow.maxFramesPerTurn#0
 4f513ad0ecfe5981  Volocal/Vision/FrameWindow.swift :: FrameWindow.pick#0
 583ec552f250c005  Volocal/Vision/FrameWindow.swift :: FrameWindow.prune#0
 a1e9ae01b1ad5005  Volocal/Vision/FrameWindow.swift :: FrameWindow.select#0
@@ -65,10 +65,9 @@ aa698da40623048f  Volocal/Vision/VisionImage.swift :: VisionImage.init#1
 be1fbb498ea54e0f  Volocal/Vision/VisionImage.swift :: VisionImage[hdr]#0
 3427deb3c0f96076  VolocalTests/FrameWindowTests.swift :: <rest>
 b41b6efaeb8fbd1c  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.img#0
-0fc438ed7e723074  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.testAtMostSixteenFramesAt64Tokens#0
+d739ef7e94334b92  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.testATurnCarriesOneToThreeFramesEvenlySpacedNewestIncluded#0
 3e0ce37d6c12cb18  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.testBudgetCapEvenlySpacedWithNewestIncluded#0
 5881fc02e52ecf1f  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.testBudgetOfOneKeepsOnlyTheNewest#0
-17e85d6935e8a8fc  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.testBudgetOverTokensPerFrameFramesEvenlySpacedNewestIncluded#0
 b8da606ed09c579e  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.testEncodedStateAndPercentile#0
 e7a0c9892e28f6fb  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.testManyFramesUnderBudgetAllKeptInOrder#0
 600ef4c3785e87c4  VolocalTests/FrameWindowTests.swift :: FrameWindowTests.testMemoryIsBounded#0

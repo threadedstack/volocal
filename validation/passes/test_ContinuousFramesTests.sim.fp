@@ -1,4 +1,4 @@
-aa41976b6cd7f5ea33f7a6c7f309967ba54b5ed00111edd4c2d17eb1098ba1e1
+8c01c7f2caa98b206092f04c6c3574a84f0d638ef9118ce83b2235f6f8a0170c
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -421,7 +421,7 @@ ac40ffd2170e3f38  Volocal/Vision/FrameWindow.swift :: FrameWindow.images#0
 e565762f5ea07107  Volocal/Vision/FrameWindow.swift :: FrameWindow.isEncoded#0
 c39f6cedae671ac7  Volocal/Vision/FrameWindow.swift :: FrameWindow.markEncoded#0
 fb107121113c1f64  Volocal/Vision/FrameWindow.swift :: FrameWindow.maxFrames#0
-075d3599f5b976c7  Volocal/Vision/FrameWindow.swift :: FrameWindow.maxFramesPerTurn#0
+2ceb90e65872c393  Volocal/Vision/FrameWindow.swift :: FrameWindow.maxFramesPerTurn#0
 4f513ad0ecfe5981  Volocal/Vision/FrameWindow.swift :: FrameWindow.pick#0
 583ec552f250c005  Volocal/Vision/FrameWindow.swift :: FrameWindow.prune#0
 ea71eedbc681e3c7  Volocal/Vision/FrameWindow.swift :: FrameWindow.rebuildKeepSeconds#0
@@ -524,7 +524,7 @@ b146e8f59a3a59f2  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTe
 b8f4f8439535457e  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testAnotherKeyAMergeOrAnAgedOutFrameStartsTheStateOver#0
 31157c3795a495b7  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testEveryFrameOfTheWindowStaysACacheHit#0
 bf428e7e65f73e08  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testFrameBudgetFollowsTheLoadedContext#0
-9602e7f5d09e3849  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testMergedTurnReselectsOverTheWholeSpan#0
+76f8bce8c4e1284f  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testMergedTurnReselectsOverTheWholeSpan#0
 f3cc92622214fd4d  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testMergingAnInterruptedMessageReplacesItsFramesInsteadOfAddingThem#0
 ddbabad8465b415a  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testNewestFrameIsAddedToTheRolledOnes#0
 fc881854eaf44f0b  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testNewestFrameWinsAndDropsAreCounted#0
@@ -532,15 +532,15 @@ fd88c3f2f828f2a7  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTe
 f1c3e33c6730c9b1  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testNoEncodeWhileTheModelIsBusyAndFramesAreDropped#0
 01bf5c9f4231ab6e  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testNoFrameIsConvertedWhileAReplyIsUnderWay#0
 58c149c37f7733c2  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testOnlyTheFrameTheEncoderTakesIsConverted#0
-67cd301dee639e3f  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testRebuildKeepsTheFramesThatDecodeBeforeASecondFrameArrives#0
-a5418bf8a17a9073  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testRebuiltStateKeepsItsFramesOfTheWindowsNewerHalf#0
+da3585361b2654ff  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testRebuildKeepsTheFramesThatDecodeBeforeASecondFrameArrives#0
+6fabf38b65493f97  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testRebuiltStateKeepsItsFramesOfTheWindowsNewerHalf#0
 1e2274d52d75d84f  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testResetForgetsThePreviousTurn#0
 1aae7e12b9c46c80  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testRollTakesInOneEncodedFrameAtATimeAndStopsOneShortOfTheTurnsFrames#0
 26e45dd96238ec22  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testTurnAfterACutReplyGetsOnlyNewFrames#0
 fee9909c47fd9bdc  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testTurnCarriesTheRolledFramesAndTheNewestOne#0
 18d406e064c998c0  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testTurnFramesFitAMemoryCappedContext#0
 af3834a2dbab60e0  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testTurnReusesRolledFramesThatAgedOutOfTheWindow#0
-70c7dd5ceef99450  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testTurnTakesOnlyEncodedFramesAndTheNewestPendingOne#0
+9ae7d7bff76c8cec  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testTurnTakesOnlyEncodedFramesAndTheNewestPendingOne#0
 e1213f4a3b936be9  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.testTurnTakesTheFramesOfTheWindow#0
 96b017dee2a4e5a6  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests.wait#0
 bf715147fa73d1bb  VolocalTests/ContinuousFramesTests.swift :: ContinuousFramesTests[hdr]#0

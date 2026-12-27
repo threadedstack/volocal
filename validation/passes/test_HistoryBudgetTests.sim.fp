@@ -1,4 +1,4 @@
-b1e4b2fd48eee3b08cd8c407890a2ae4162ad9be38b18c44d913af9cbe9e60d5
+d55c5cf732d82e005bda06da4ce27297d14ab67c77b762171e3ba512e3664012
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -104,7 +104,7 @@ e0a61abb1d80804c  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.Style[hdr]#0
 eca90b1efdfdb6e9  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.defaultSystemPrompt#0
 e21fd089fc5f3247  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.displayName#0
 5be900b52e3a16d4  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.eos#0
-cc367eaf3aff97bb  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.fitInput#0
+11d62702f6fd6124  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.fitInput#0
 c97a9c0bac2a5271  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.foldSystem#0
 c9015bd512f3f600  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.frame#0
 1a05cef699a77834  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.gguf#0
@@ -121,6 +121,9 @@ db658e9c92513091  Volocal/LLM/ChatTemplates.swift :: ChatTemplate.toolFrames#0
 43d1c504465d42ee  Volocal/LLM/ChatTemplates.swift :: ChatTemplate[hdr]#0
 55906102f5e25dee  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.all#0
 d6c9d3a87b4ac7df  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.chatml#0
+1676f06bfd35d678  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.frameHint#0
+c028ef31a23faf24  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.frameHintText#0
+690c874b326d919d  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.frameHintTokens#0
 1f7a9b90943456d8  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.gemma#0
 f13d8e8f68039e3f  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.literalMarkers#0
 0f899623ad091269  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.llama3#0
@@ -131,7 +134,7 @@ e43555b0e44740ef  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.phi3#0
 1cff8373db4e53b8  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.preset#0
 46218e148cbe6ab5  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.qwen3#0
 e8e70b45d5fcac98  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.renderContinuation#0
-220fec9b5ef60f21  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.renderable#0
+9bf1f5dfee5a0e99  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.renderable#0
 81cd037673f342d6  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.resolve#0
 e3a265250ae333d8  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.sanitize#0
 d437a5ead7753c03  Volocal/LLM/ChatTemplates.swift :: ChatTemplates.sanitized#0
@@ -672,7 +675,7 @@ a5364458142fc993  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.per
 2ae5cdb8c489c0dc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.plannedFootprintBytes#0
 3b3f1ae7e5ae502a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.preDecode#0
 0e69401b2301fdd0  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.preDecodeCount#0
-a0e7b22e7d72f730  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixHints#0
+b624cff2d76bf7ef  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixHints#0
 4b14a39af5301ce5  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixReuseEnabled#0
 0a28dba5886c21b1  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixTurns#0
 dcb4f4c9d6db8c13  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.promptTerms#0
@@ -1122,16 +1125,16 @@ f4f78204679d173b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.MoodFire
 879ff7ed0dbd6351  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.actionFilter#0
 95bb536a838b11b2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.activeRoute#0
 3e7e79500612851b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.appActive#0
-12fdf69e7e45b150  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.apply#0
+2e46a0ba682984c6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.apply#0
 4748e241520ee6b1  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.bargeConfirmed#0
 d25cf68ddb6238a5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.bargeIns#0
 ef78d31db19e4b5f  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.beganLog#0
-177659e6a4a42ed4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.beginReply#0
+b0f006422e3084e5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.beginReply#0
 70ed12279a0925ab  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.bootLLM#0
-9c7c2190400b3557  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.cancelTurnWork#0
+907394e61c4d215b  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.cancelTurnWork#0
 5a66c0f05c7ad864  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.cancellables#0
 223994414e9f3dc1  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.configure#0
-77178b1c700c7bd7  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.continuationPrefix#0
+8815f8a232c39444  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.continuationPrefix#0
 6f3f93087bc7239c  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.continueCount#0
 5694b874ffa1a090  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.continuousFrames#0
 1ebe1ea25eb1de50  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.conversationHistory#0
@@ -1226,6 +1229,7 @@ e90e05b589b64ffd  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.noteWrit
 12c9283dd3f98eec  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.phaseTrace#0
 cc1f1b3bfc2f3107  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.processNextSegment#0
 387cd6428441e063  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rawResponse#0
+57e2fa34d31379f1  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rawWire#0
 79491b9c3e4a8675  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.reasoningSignals#0
 a8016c81295e92c3  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recall#0
 b59b1b94f331f3cd  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.recallCalibration#0
@@ -1241,14 +1245,14 @@ cbd24358c6ed346f  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.remoteNo
 25b1d12fb10b3804  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.replyMeta#0
 313c8f0a3591bdd2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.replyMood#0
 cca561730ec8dadf  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.replyStream#0
-e1219528f6227de5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.resetMoodForTurn#0
+15048ec5ece03486  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.resetMoodForTurn#0
 3ff635b96e530517  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.restartCount#0
 f93af89278957e65  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollKey#0
 6cc18e9b0ee1429a  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollTask#0
 76190aa028b9a630  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollTick#0
 4b372b38790d339d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollupNow#0
 70b8b5eb0dbde4ee  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.routeLog#0
-ad3c061bf23738b0  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runToolStep#0
+3853bbafef53c1df  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runToolStep#0
 8ead27be5210c134  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#0
 83b48a5c84de1faf  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#1
 337f203a08ae779e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentBegan#0
@@ -1292,6 +1296,7 @@ a13515de4c5ff346  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.updateCl
 86e85a52770e08e5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.utteranceContext#0
 bf63d0a3629799d7  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.vision#0
 062514a9d11f1071  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.workDirectory#0
+d342a4e54996ced5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.writtenReply#0
 89d8544c8c5d9db4  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline[hdr]#0
 c0765959b4ffd08f  Volocal/Pipeline/VoicePipeline.swift :: logger#0
 55aac2c2aa641984  Volocal/Tools/Formats/HermesToolFormat.swift :: <rest>
