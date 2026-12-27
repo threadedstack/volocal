@@ -1,4 +1,4 @@
-5b7a62e15274f58a6e5d79c87743aa9f02743ab27e128fb28017c3079ced7c0e
+c1853c1baca61e6438e7a18dcd61e0c7526d2b2ccd61af80e8879e3f7fb7d41d
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -140,7 +140,7 @@ f127a34f17e3828e  Volocal/Models/ModelDownloader.swift :: ModelDownloader.init#0
 cb169eeb468a86cf  Volocal/Models/ModelDownloader.swift :: ModelDownloader.item#0
 8e040a52f2eacebb  Volocal/Models/ModelDownloader.swift :: ModelDownloader.keepPartialOnCancel#0
 d4d37509d716a57a  Volocal/Models/ModelDownloader.swift :: ModelDownloader.maxAttempts#0
-a9a5af3adeb3967c  Volocal/Models/ModelDownloader.swift :: ModelDownloader.perform#0
+275acae522b54529  Volocal/Models/ModelDownloader.swift :: ModelDownloader.perform#0
 4fe754cef23ae991  Volocal/Models/ModelDownloader.swift :: ModelDownloader.persist#0
 74aa430838a19e5e  Volocal/Models/ModelDownloader.swift :: ModelDownloader.persistQueue#0
 1863f83ecea6fd68  Volocal/Models/ModelDownloader.swift :: ModelDownloader.progressInterval#0
@@ -201,6 +201,7 @@ a00d001b5d0de167  VolocalTests/DownloaderTests.swift :: DownloaderTests.payload#
 f91d7f0d36c7b4c2  VolocalTests/DownloaderTests.swift :: DownloaderTests.sha#0
 dfc7207e6e2aabfe  VolocalTests/DownloaderTests.swift :: DownloaderTests.spec#0
 8ad7a5b69180ab76  VolocalTests/DownloaderTests.swift :: DownloaderTests.tearDown#0
+b5988b2adc35f2a1  VolocalTests/DownloaderTests.swift :: DownloaderTests.testAResumedDownloadReportsItsStartingBytesFromTheFirstStateChange#0
 20b51024d3d0bdd9  VolocalTests/DownloaderTests.swift :: DownloaderTests.testBitFlippedFileFailsSha256AndIsRemoved#0
 484550cad42cec1a  VolocalTests/DownloaderTests.swift :: DownloaderTests.testCancelRemovesPartUnlessKeepPartial#0
 57ef1112dedb5c83  VolocalTests/DownloaderTests.swift :: DownloaderTests.testHTMLBodyIsRejectedAndNothingInstalled#0
@@ -250,7 +251,7 @@ cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
-e43952d94115fa02  VolocalTests/Resources/memory-phrases.json :: <file>
+3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>

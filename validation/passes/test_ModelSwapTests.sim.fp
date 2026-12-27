@@ -1,4 +1,4 @@
-5992622de523e96a59529504e8389abb25480ecc940971086982c6adc93d9d3b
+1f3948d9006f3a8abcf24e398e7a0acc5b80f457d77b0129ccd9de2ac90d646e
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -666,7 +666,7 @@ cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
-e43952d94115fa02  VolocalTests/Resources/memory-phrases.json :: <file>
+3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>

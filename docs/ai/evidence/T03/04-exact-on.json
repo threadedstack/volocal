@@ -1,59 +1,59 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 642541328.13945794,
-  "id" : "c179833900815387",
-  "launch" : "20261226-193346-9eae",
+  "endMs" : 679823429.40024996,
+  "id" : "c179837629130531",
+  "launch" : "20261227-055710-5cce",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 2105.9917083475739,
-    "history" : 4,
+    "firstTokenMs" : 333.03279173560441,
+    "history" : 2,
     "recall" : {
-      "block" : "",
-      "ceiling" : 0,
+      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-08, the user said: I ran into my old neighbour Zbigniew at the market today and he gave me his new phone number, 555 0142.\n2026-12-08, you replied: Nice to catch up with an old neighbour.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+      "ceiling" : 121,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
-      "freeCells" : 0,
+      "freeCells" : 3394,
+      "gap" : 2.0947238772698902,
       "gapRows" : [
 
       ],
-      "passed" : 0,
+      "passed" : 1,
       "query" : "Zbigniew",
+      "readSpeed" : 604.78949560798947,
       "rows" : [
-
+        5,
+        6
       ],
-      "rowsSearched" : 2,
+      "rowsSearched" : 100,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 70.879583363421261,
+      "searchMs" : 45.828083413653076,
       "seq" : 105,
-      "spread" : 0.044402375064714977,
+      "spread" : 0.084261695954306784,
       "termRows" : [
-
+        5
       ],
-      "tokens" : 0,
+      "tokens" : 110,
       "top" : [
 
       ],
       "topicMatched" : [
 
       ],
-      "totalMs" : 70.881374995224178,
-      "undefined" : "fewer than two rows above the mean",
-      "used" : 0
+      "totalMs" : 57.325458386912942,
+      "used" : 2,
+      "waitSeconds" : 0.20050000000000001
     },
-    "reply" : "I don't know who Zbigniew is, but I remember your neighbour gave you his new phone number, 555 0142.",
+    "reply" : "Nice to catch up with an old neighbour. He gave you his new number, 555 0142, so it's worth ringing him.",
     "toolCalls" : [
-      "search_memory"
+
     ],
     "toolResults" : [
-      {
-        "name" : "search_memory",
-        "text" : "nothing found"
-      }
+
     ],
-    "totalMs" : 9533.4267916623503
+    "totalMs" : 8468.0860000662506
   },
-  "startMs" : 642531794.11995804
+  "startMs" : 679814960.94591606
 }

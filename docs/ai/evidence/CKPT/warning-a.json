@@ -1,74 +1,74 @@
 {
   "cmd" : "ckpt_warning",
-  "endMs" : 608028604.20916605,
-  "id" : "c179830084731124",
-  "launch" : "20261226-085922-12ec",
+  "endMs" : 664208853.26316595,
+  "id" : "c179836068522623",
+  "launch" : "20261227-013648-1bf3",
   "ok" : true,
   "result" : {
     "after" : {
-      "availableMB" : 2407,
+      "availableMB" : 2306.8000000000002,
       "checkpoints" : [
         {
           "kind" : "system",
-          "mb" : 30.300000000000001,
-          "tokens" : 936
+          "mb" : 29.899999999999999,
+          "tokens" : 907
         },
         {
           "kind" : "rolling",
-          "mb" : 31.199999999999999,
-          "tokens" : 1019
+          "mb" : 33,
+          "tokens" : 1169
         }
       ],
-      "footprintMB" : 1689,
+      "footprintMB" : 1789.2,
       "projectorLoaded" : true
     },
     "before" : {
-      "availableMB" : 2407,
-      "footprintMB" : 1689
+      "availableMB" : 2306.8000000000002,
+      "footprintMB" : 1789.2
     },
     "beforeState" : {
-      "availableMB" : 2407,
+      "availableMB" : 2306.8000000000002,
       "checkpoints" : [
         {
           "kind" : "system",
-          "mb" : 30.300000000000001,
-          "tokens" : 936
+          "mb" : 29.899999999999999,
+          "tokens" : 907
         },
         {
           "kind" : "rolling",
-          "mb" : 31.199999999999999,
-          "tokens" : 1019
+          "mb" : 33,
+          "tokens" : 1169
         }
       ],
-      "footprintMB" : 1689,
+      "footprintMB" : 1789.2,
       "projectorLoaded" : true
     },
     "detail" : {
-      "availableMB" : 2407,
-      "checkpointMB" : 61.5,
+      "availableMB" : 2306.8000000000002,
+      "checkpointMB" : 62.899999999999999,
       "checkpoints" : [
         {
           "kind" : "system",
-          "mb" : 30.300000000000001,
-          "tokens" : 936
+          "mb" : 29.899999999999999,
+          "tokens" : 907
         },
         {
           "kind" : "rolling",
-          "mb" : 31.199999999999999,
-          "tokens" : 1019
+          "mb" : 33,
+          "tokens" : 1169
         }
       ],
       "excessMB" : 0,
-      "footprintMB" : 1689,
+      "footprintMB" : 1789.2,
       "limitMB" : 4096,
       "pendingReturnMB" : 0,
-      "plannedAvailableMB" : 2328.1999999999998,
-      "plannedFootprintMB" : 1438.3,
-      "projectorMB" : 703.70000000000005,
-      "projectorRebuildSeconds" : 0.82999999999999996,
-      "readTokensPerSecond" : 159,
+      "plannedAvailableMB" : 2293.6999999999998,
+      "plannedFootprintMB" : 1465.8,
+      "projectorMB" : 705,
+      "projectorRebuildSeconds" : 0.81999999999999995,
+      "readTokensPerSecond" : 96,
       "rebuildSeconds" : 0,
-      "settledExtraMB" : 268.00844192504883,
+      "settledExtraMB" : 273.65914154052734,
       "settledExtraRecorded" : true,
       "shed" : [
 
@@ -79,13 +79,22 @@
     "releasedHeldMB" : 0,
     "returnedAfterS" : 0,
     "settled" : {
-      "availableMB" : 2407,
-      "footprintMB" : 1689
+      "availableMB" : 2306.8000000000002,
+      "footprintMB" : 1789.2
     },
     "settledLog" : [
-
+      {
+        "keptMB" : 229.59730529785156,
+        "key" : "volocal-v3-Q4_K_S.gguf#1246308928|36864|proj",
+        "observedMB" : 229.59730529785156
+      },
+      {
+        "keptMB" : 273.65914154052734,
+        "key" : "volocal-v3-Q4_K_S.gguf#1246308928|36864|proj",
+        "observedMB" : 273.65914154052734
+      }
     ],
     "warnings" : 1
   },
-  "startMs" : 608027336.53416598
+  "startMs" : 664208542.36687505
 }

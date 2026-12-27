@@ -1,53 +1,108 @@
 {
   "cmd" : "recall_probe",
-  "endMs" : 642573673.26258302,
-  "id" : "c179833904921110",
-  "launch" : "20261226-193346-9eae",
+  "endMs" : 679848255.22991598,
+  "id" : "c17983763253544",
+  "launch" : "20261227-055710-5cce",
   "ok" : true,
   "result" : {
-    "block" : "",
-    "ceiling" : 0,
+    "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-27, the user said: What do I call my beagle?\n2026-12-27, you replied: Biscuit, and I adore him.\n2026-12-08, the user said: My dog is called Biscuit and he is a three year old beagle.\n2026-12-09, you replied: Biscuit sounds adorable.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+    "ceiling" : 3129,
     "cut" : 3.1549872653504707,
     "embedder" : "bge-small-en-v1.5-q8_0",
-    "freeCells" : 0,
+    "freeCells" : 3129,
+    "gap" : 5.7150754286112262,
     "gapRows" : [
-
+      9,
+      96
     ],
-    "passed" : 0,
+    "passed" : 2,
     "query" : "What do I call my beagle?",
+    "readSpeed" : 557.39666059309218,
     "rows" : [
-
+      9,
+      10,
+      96,
+      97
     ],
-    "rowsSearched" : 2,
+    "rowsSearched" : 100,
     "rulesBlock" : "",
     "rulesTokens" : 0,
     "rulesUsed" : 0,
-    "searchMs" : 691.72587490174919,
-    "spread" : 0.10347161216473361,
+    "searchMs" : 48.484333325177431,
+    "spread" : 0.17588250235381236,
     "termRows" : [
-
+      9,
+      96
     ],
-    "tokens" : 0,
+    "tokens" : 139,
     "top" : [
       {
-        "corrected" : 0.077219012133572074,
+        "corrected" : 1.1575944114086825,
+        "cosine" : 0.97068393230438232,
+        "hub" : 0.40702851321719108,
+        "seq" : 96
+      },
+      {
+        "corrected" : 0.6639011340321751,
+        "cosine" : 0.74806559085845947,
+        "hub" : 0.4554851077018528,
+        "seq" : 9
+      },
+      {
+        "corrected" : 0.15241264388375331,
+        "cosine" : 0.50781571865081787,
+        "hub" : 0.48647385343499139,
+        "seq" : 27
+      },
+      {
+        "corrected" : 0.13811594596969978,
+        "cosine" : 0.49342381954193115,
+        "hub" : 0.47198675313127147,
+        "seq" : 87
+      },
+      {
+        "corrected" : 0.1326493037867984,
         "cosine" : 0.48648610711097717,
-        "hub" : 0.46718173945715669,
+        "hub" : 0.4635779704522649,
         "seq" : 101
       },
       {
-        "corrected" : -0.12972421219589514,
-        "cosine" : 0.370656818151474,
-        "hub" : 0.44246638586761755,
-        "seq" : 103
+        "corrected" : 0.1326493037867984,
+        "cosine" : 0.48648610711097717,
+        "hub" : 0.4635779704522649,
+        "seq" : 94
+      },
+      {
+        "corrected" : 0.13060832318089427,
+        "cosine" : 0.49985605478286743,
+        "hub" : 0.49235884640194955,
+        "seq" : 10
+      },
+      {
+        "corrected" : 0.11247859383121545,
+        "cosine" : 0.47676783800125122,
+        "hub" : 0.46431214218839595,
+        "seq" : 97
+      },
+      {
+        "corrected" : 0.041200214233420351,
+        "cosine" : 0.44966870546340942,
+        "hub" : 0.48139225671050745,
+        "seq" : 23
+      },
+      {
+        "corrected" : 0.029880165170638906,
+        "cosine" : 0.38998070359230042,
+        "hub" : 0.37333630203107082,
+        "seq" : 46
       }
     ],
     "topicMatched" : [
 
     ],
-    "totalMs" : 691.73158332705498,
-    "undefined" : "fewer than two rows above the mean",
-    "used" : 0
+    "totalMs" : 58.838166645728052,
+    "used" : 4,
+    "waitSeconds" : 60
   },
-  "startMs" : 642572980.77008295
+  "startMs" : 679848195.650666
 }

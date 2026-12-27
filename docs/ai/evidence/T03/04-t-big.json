@@ -1,53 +1,114 @@
 {
   "cmd" : "recall_probe",
-  "endMs" : 642575535.50049996,
-  "id" : "c17983390512397",
-  "launch" : "20261226-193346-9eae",
+  "endMs" : 679849111.52587497,
+  "id" : "c179837632515781",
+  "launch" : "20261227-055710-5cce",
   "ok" : true,
   "result" : {
-    "block" : "",
-    "ceiling" : 0,
+    "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-27, the user said: When is Dana getting married?\n2026-12-27, you replied: June 14, 2026.\n2026-12-27, the user said: What do I call my beagle?\n2026-12-27, you replied: Biscuit, and I adore him.\n2026-12-08, the user said: My dog is called Biscuit and he is a three year old beagle.\n2026-12-09, you replied: Biscuit sounds adorable.\n2026-12-07, the user said: My sister Dana's wedding is on June 14.\n2026-12-07, you replied: I'll remember that.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+    "ceiling" : 3123,
     "cut" : 3.1549872653504707,
     "embedder" : "bge-small-en-v1.5-q8_0",
-    "freeCells" : 0,
+    "freeCells" : 3123,
+    "gap" : 3.5983239788078256,
     "gapRows" : [
-
+      1,
+      9,
+      96,
+      98
     ],
-    "passed" : 0,
+    "passed" : 4,
     "query" : "What do I call my beagle and when is Dana getting married?",
+    "readSpeed" : 557.39666059309218,
     "rows" : [
-
+      1,
+      2,
+      9,
+      10,
+      96,
+      97,
+      98,
+      99
     ],
-    "rowsSearched" : 2,
+    "rowsSearched" : 100,
     "rulesBlock" : "",
     "rulesTokens" : 0,
     "rulesUsed" : 0,
-    "searchMs" : 862.92133328970522,
-    "spread" : 0.053370510766265589,
+    "searchMs" : 54.848208324983716,
+    "spread" : 0.16010877314075009,
     "termRows" : [
-
+      9,
+      96
     ],
-    "tokens" : 0,
+    "tokens" : 235,
     "top" : [
       {
-        "corrected" : -0.0056568654852175992,
-        "cosine" : 0.42866078019142151,
-        "hub" : 0.46718173945715669,
-        "seq" : 101
+        "corrected" : 0.74082189157195055,
+        "cosine" : 0.77169418334960938,
+        "hub" : 0.40211409822516486,
+        "seq" : 98
       },
       {
-        "corrected" : -0.11239788701774878,
-        "cosine" : 0.36293259263038635,
-        "hub" : 0.44246638586761755,
-        "seq" : 103
+        "corrected" : 0.63768426719882076,
+        "cosine" : 0.72258257865905762,
+        "hub" : 0.40702851321719108,
+        "seq" : 96
+      },
+      {
+        "corrected" : 0.49593868675308489,
+        "cosine" : 0.66824483871459961,
+        "hub" : 0.44009861377401088,
+        "seq" : 1
+      },
+      {
+        "corrected" : 0.39853834738151739,
+        "cosine" : 0.62723791599273682,
+        "hub" : 0.4554851077018528,
+        "seq" : 9
+      },
+      {
+        "corrected" : 0.16469865396208716,
+        "cosine" : 0.5162959098815918,
+        "hub" : 0.46744078889899299,
+        "seq" : 99
+      },
+      {
+        "corrected" : 0.075539962564586505,
+        "cosine" : 0.47398954629898071,
+        "hub" : 0.47198675313127147,
+        "seq" : 87
+      },
+      {
+        "corrected" : 0.072356533170293225,
+        "cosine" : 0.49466001987457275,
+        "hub" : 0.51651112967674884,
+        "seq" : 13
+      },
+      {
+        "corrected" : 0.058333710396508531,
+        "cosine" : 0.47557246685028076,
+        "hub" : 0.49235884640194955,
+        "seq" : 10
+      },
+      {
+        "corrected" : 0.048223473760512947,
+        "cosine" : 0.4567018449306488,
+        "hub" : 0.46472783919868121,
+        "seq" : 67
+      },
+      {
+        "corrected" : 0.044162604390481142,
+        "cosine" : 0.47457230091094971,
+        "hub" : 0.50452962052931483,
+        "seq" : 68
       }
     ],
     "topicMatched" : [
 
     ],
-    "totalMs" : 862.92591667734087,
-    "undefined" : "fewer than two rows above the mean",
-    "used" : 0
+    "totalMs" : 65.149041707627475,
+    "used" : 8,
+    "waitSeconds" : 60
   },
-  "startMs" : 642574672.05804098
+  "startMs" : 679849045.65691602
 }

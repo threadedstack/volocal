@@ -1,4 +1,4 @@
-00e7131fbe384d985c5fafe301b7835f3155dd9a4c5cbaa995a1c2f4f6d7ae70
+1a1a8bff6a0732ab1ee2e0a3d051af26968ae55ac8b78dadc0afae7db851b5d8
 v2
 0a38dc65e85be386  Volocal/App/SceneTracker.swift :: <rest>
 725c2be504137068  Volocal/App/SceneTracker.swift :: SceneTracker.AwakeHolder[hdr]#0
@@ -638,13 +638,13 @@ eb9d63df05267674  Volocal/Vision/VisionContext.swift :: VisionContext.nEmbd#0
 36bf9fbfd87e6454  Volocal/Vision/VisionContext.swift :: VisionContext.newCache#0
 6753456897266001  Volocal/Vision/VisionContext.swift :: VisionContext.pointer#0
 3af5d516a0b70145  Volocal/Vision/VisionContext.swift :: VisionContext.sizes#0
-a174648d65597ae1  Volocal/Vision/VisionContext.swift :: VisionContext.tokenizeLocked#0
+a5342635d313647f  Volocal/Vision/VisionContext.swift :: VisionContext.tokenizeLocked#0
 7abcc4797cb37230  Volocal/Vision/VisionContext.swift :: VisionContext.tokenizeMs#0
 0276e9f1283d3591  Volocal/Vision/VisionContext.swift :: VisionContext.useGPU#0
 ffb5289b23dec2b5  Volocal/Vision/VisionContext.swift :: VisionContext[hdr]#0
 3690766e4377155f  Volocal/Vision/VisionContext.swift :: VisionContext[hdr]#1
-2b0bcd0253b73192  Volocal/Vision/VisionContext.swift :: VisionError.errorDescription#0
-cb60c84c806ead8a  Volocal/Vision/VisionContext.swift :: VisionError[hdr]#0
+fb6cbacc12286789  Volocal/Vision/VisionContext.swift :: VisionError.errorDescription#0
+216d5ee614bffaa4  Volocal/Vision/VisionContext.swift :: VisionError[hdr]#0
 b4eef1823aaf9634  Volocal/Vision/VisionContext.swift :: logger#0
 a004f128f15fd761  Volocal/Vision/VisionCoordinator.swift :: <rest>
 5a1f2eb720a708ce  Volocal/Vision/VisionCoordinator.swift :: VisionCoordinator.Gate.blocker#0
@@ -698,6 +698,7 @@ bf8f8e415b01b4a6  Volocal/Vision/VisionImage+JPEG.swift :: VisionImage[hdr]#0
 10f57cad8b739503  Volocal/Vision/VisionImage.swift :: CameraPosition[hdr]#0
 c4d90edbbd9a6e65  Volocal/Vision/VisionImage.swift :: VisionImage.==#0
 cd897d97a9cbb0c2  Volocal/Vision/VisionImage.swift :: VisionImage.capturedAt#0
+6d9880094c8425de  Volocal/Vision/VisionImage.swift :: VisionImage.hasPixels#0
 2d2c2738273c9f19  Volocal/Vision/VisionImage.swift :: VisionImage.hash#0
 09e3b8ddb23090c2  Volocal/Vision/VisionImage.swift :: VisionImage.height#0
 cfb485216810f215  Volocal/Vision/VisionImage.swift :: VisionImage.id#0

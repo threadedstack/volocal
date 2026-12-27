@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 642306830.046,
-  "id" : "c17983387791175",
-  "launch" : "20261226-192732-25cb",
+  "endMs" : 679719548.91279101,
+  "id" : "c179837618921984",
+  "launch" : "20261227-055413-81b3",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 1548.7213333835825,
-    "history" : 8,
+    "firstTokenMs" : 3225.8474166737869,
+    "history" : 12,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 1860,
-      "total" : 1909
+      "reused" : 898,
+      "total" : 1058
     },
     "recall" : {
       "block" : "",
@@ -33,7 +33,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 118,
+      "seq" : 119,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,14 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "You call your beagle Biscuit.",
+    "reply" : "He's Biscuit, and I adore him.",
     "toolCalls" : [
-
+      "search_memory"
     ],
     "toolResults" : [
-
+      {
+        "name" : "search_memory",
+        "text" : "[2026-12-27, user] What do I call my beagle?\n[2026-12-27, assistant] Biscuit, and I adore him.\n[2026-12-08, user] My dog is called Biscuit and he is a three year old beagle.\n[2026-12-09, assistant] Biscuit sounds adorable."
+      }
     ],
-    "totalMs" : 4330.435833428055
+    "totalMs" : 6515.582041698508
   },
-  "startMs" : 642302499.18400002
+  "startMs" : 679713032.528
 }

@@ -1,11 +1,11 @@
 {
   "cmd" : "get_settings",
-  "endMs" : 639828017.97883296,
-  "id" : "c179833630416610",
-  "launch" : "20261226-184653-117f",
+  "endMs" : 689576695.34791601,
+  "id" : "c17983860534111",
+  "launch" : "20261227-082454-015c",
   "ok" : true,
   "result" : {
-    "activeModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "activeModelID" : "volocal-v3-Q4_K_S.gguf",
     "activePersonaID" : "00000000-0000-0000-0000-00000000D0F1",
     "apiKeyError" : null,
     "apiKeySet" : false,
@@ -50,10 +50,21 @@
         "nGpuLayers" : 99,
         "nSeqMax" : 1,
         "useMmap" : true
+      },
+      "volocal-v3-Q4_K_S.gguf" : {
+        "cacheTypeK" : "f16",
+        "cacheTypeV" : "f16",
+        "flashAttn" : "auto",
+        "kvUnified" : false,
+        "nBatch" : 512,
+        "nCtx" : 0,
+        "nGpuLayers" : 99,
+        "nSeqMax" : 1,
+        "useMmap" : true
       }
     },
     "debug" : {
-      "moodPrefill" : true,
+      "moodPrefill" : false,
       "sleepScale" : 1
     },
     "face" : {
@@ -65,10 +76,10 @@
       "transcript" : false
     },
     "file" : "settings.json",
-    "lastGoodModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "lastGoodModelID" : "volocal-v3-Q4_K_S.gguf",
     "lastSaveError" : null,
     "llm" : {
-      "localModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+      "localModelID" : "volocal-v3-Q4_K_S.gguf",
       "mode" : "localOnly",
       "remote" : {
         "baseURL" : "http:\/\/100.119.72.125:8080\/v1",
@@ -113,7 +124,7 @@
     "samplingByModelID" : {
 
     },
-    "saveCount" : 34,
+    "saveCount" : 21,
     "schemaVersion" : 4,
     "staleSentinelAtLaunch" : null,
     "templateOverrideID" : "",
@@ -123,5 +134,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 639828016.45433295
+  "startMs" : 689576693.65987504
 }

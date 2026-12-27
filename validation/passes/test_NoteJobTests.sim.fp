@@ -1,4 +1,4 @@
-b50ed2d237ba6f10e21da89bbafa21797bc2b37fcf9f13c46a31fd18158f769a
+a3b25ad1cb07da82f5de3b6d5d6fc8f064be55af312ae7e50500044fece8e70f
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -257,22 +257,24 @@ a279686328dd5a60  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.calibratedChu
 7e50f271a9b8fd3b  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.init#0
 e1e20e815fdba78d  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.lastStop#0
 2962c6d2eb52cdd1  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.modelID#0
-28dfc93fb7c501dc  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.prompt#0
+af53ac7e296fd852  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.prompt#0
 ef2efe2b2a84e4b7  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.promptCapacity#0
 353881e176db0c66  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.provider#0
 e12aa64470c4a6b9  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.route#0
 d78e46c48fee309d  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.sampling#0
-febb0e60fb037103  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.write#0
+c8bee361b3fe47bb  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.write#0
 8653b93c7b3c9304  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter[hdr]#0
 161f928abfb5abb1  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.calibratedChunk#0
 59e034ff6efe6b29  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.config#0
 5ac50b4a3ae94b42  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.init#0
+9b06b2349770244b  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.messages#0
 e9e900a24c981573  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.modelID#0
+08dd39bd2c5ba431  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.prefillsNote#0
 3221636d41ee4d2f  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.promptCapacity#0
 ab098ba182428448  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.route#0
 a6714bf11b055b66  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.thinkingOff#0
 73aaf42cc4672d12  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.window#0
-e338dea36ccefc29  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.write#0
+1a98940e5c292e41  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.write#0
 525ccb307d4a3c44  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter[hdr]#0
 c09f1b62e7a4cf0c  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider.complete#0
 899e84acf85e5835  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider[hdr]#0
@@ -612,6 +614,7 @@ a61eab9aea845272  Volocal/Pipeline/IdleWork.swift :: IdleWork.bargeInAt#0
 d37d030d8101d620  Volocal/Pipeline/IdleWork.swift :: IdleWork.checkPreemption#0
 10caa225d82ef553  Volocal/Pipeline/IdleWork.swift :: IdleWork.clock#0
 b886e0e903a65bdb  Volocal/Pipeline/IdleWork.swift :: IdleWork.concurrent#0
+d6d7396caf91f517  Volocal/Pipeline/IdleWork.swift :: IdleWork.debugHeld#0
 cd1d82718a0c64e8  Volocal/Pipeline/IdleWork.swift :: IdleWork.deferredForCamera#0
 115b4049164a6ad1  Volocal/Pipeline/IdleWork.swift :: IdleWork.discard#0
 56663914a873074c  Volocal/Pipeline/IdleWork.swift :: IdleWork.evaluate#0
@@ -625,7 +628,7 @@ fe2e09a636587f56  Volocal/Pipeline/IdleWork.swift :: IdleWork.poke#0
 54b9e6effd458284  Volocal/Pipeline/IdleWork.swift :: IdleWork.preemptCheck#0
 0d19ad02da8183f7  Volocal/Pipeline/IdleWork.swift :: IdleWork.requestStop#0
 707ecd6f5bff7de2  Volocal/Pipeline/IdleWork.swift :: IdleWork.reset#0
-4f1f09c997110a7b  Volocal/Pipeline/IdleWork.swift :: IdleWork.runPass#0
+499c3d6283aaa381  Volocal/Pipeline/IdleWork.swift :: IdleWork.runPass#0
 9111ca650f75279c  Volocal/Pipeline/IdleWork.swift :: IdleWork.runner#0
 0ad7a4ad78f1381d  Volocal/Pipeline/IdleWork.swift :: IdleWork.runningJob#0
 50a1e49a48bfa84a  Volocal/Pipeline/IdleWork.swift :: IdleWork.runningUsesChatModel#0
@@ -640,7 +643,7 @@ fe52aea67c520eb5  Volocal/Pipeline/IdleWork.swift :: IdleWork.stopTicker#0
 20ff414f541c7d49  Volocal/Pipeline/IdleWork.swift :: IdleWork.stops#0
 6e5d8e6f17e45993  Volocal/Pipeline/IdleWork.swift :: IdleWork.tick#0
 17aa15741086198f  Volocal/Pipeline/IdleWork.swift :: IdleWork.ticker#0
-2cd06388c72fb3c0  Volocal/Pipeline/IdleWork.swift :: IdleWork[hdr]#0
+6998d03b87e660b7  Volocal/Pipeline/IdleWork.swift :: IdleWork[hdr]#0
 afe42ab6d6d17799  Volocal/Pipeline/IdleWork.swift :: PrewarmJob.discardProgress#0
 aa0a293b5c20f9ff  Volocal/Pipeline/IdleWork.swift :: PrewarmJob.doneKey#0
 5754a154cb8dad1c  Volocal/Pipeline/IdleWork.swift :: PrewarmJob.engine#0
@@ -760,7 +763,7 @@ b8b36dc8f96db473  VolocalTests/NoteJobTests.swift :: NoteJobTests.testEachReques
 ce8337f77b5ff233  VolocalTests/NoteJobTests.swift :: NoteJobTests.testTheNewestExchangeWaitsForItsReplyToBeFinal#0
 3ac20c4fc397e84f  VolocalTests/NoteJobTests.swift :: NoteJobTests.testTheNotesFormAPrefixOfTheTimelineOneExchangeAtATimeWhileCIsUnknown#0
 b67ab3c9bac43b24  VolocalTests/NoteJobTests.swift :: NoteJobTests.testTheRemoteModelWritesTheNoteAndTheLocalOneDoesNotRun#0
-9e9e6ed97476e022  VolocalTests/NoteJobTests.swift :: NoteJobTests.testTheRemoteWriterReadsTheWholeAnswerAndItsFinishReason#0
+c792e009532827ed  VolocalTests/NoteJobTests.swift :: NoteJobTests.testTheRemoteWriterReadsTheWholeAnswerAndItsFinishReason#0
 f768795d7a10fe7f  VolocalTests/NoteJobTests.swift :: NoteJobTests.testTheRemoteWriterReportsALengthCutAndAServerError#0
 e7ebd4a3b7efe307  VolocalTests/NoteJobTests.swift :: NoteJobTests.testTheWriterFollowsTheRouteThatAnsweredTheExchanges#0
 b15e6c479e1a76cc  VolocalTests/NoteJobTests.swift :: NoteJobTests.testWithNoWriterThereIsNoWork#0
@@ -774,7 +777,7 @@ cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
-e43952d94115fa02  VolocalTests/Resources/memory-phrases.json :: <file>
+3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>

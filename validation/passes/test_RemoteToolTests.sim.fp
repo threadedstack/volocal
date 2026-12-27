@@ -1,4 +1,4 @@
-b5eea8c471c44dbe6b31ef7053f9f160595354123423e588cfe1ba8da5534fc5
+0a5670781ea6fdc1611adc67d974d3cfe2834678ac1420dd49cf27c93f5ed002
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -384,17 +384,19 @@ a45d38de993d7c54  Volocal/LLM/LLMRouter.swift :: Sig[hdr]#0
 7e50f271a9b8fd3b  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.init#0
 e1e20e815fdba78d  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.lastStop#0
 2962c6d2eb52cdd1  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.modelID#0
-28dfc93fb7c501dc  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.prompt#0
+af53ac7e296fd852  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.prompt#0
 353881e176db0c66  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.provider#0
 d78e46c48fee309d  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.sampling#0
-febb0e60fb037103  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.write#0
+c8bee361b3fe47bb  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter.write#0
 8653b93c7b3c9304  Volocal/LLM/NoteWriters.swift :: LocalNoteWriter[hdr]#0
 59e034ff6efe6b29  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.config#0
 5ac50b4a3ae94b42  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.init#0
+9b06b2349770244b  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.messages#0
 e9e900a24c981573  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.modelID#0
+08dd39bd2c5ba431  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.prefillsNote#0
 a6714bf11b055b66  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.thinkingOff#0
 73aaf42cc4672d12  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.window#0
-e338dea36ccefc29  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.write#0
+1a98940e5c292e41  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter.write#0
 525ccb307d4a3c44  Volocal/LLM/NoteWriters.swift :: RemoteNoteWriter[hdr]#0
 c09f1b62e7a4cf0c  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider.complete#0
 899e84acf85e5835  Volocal/LLM/NoteWriters.swift :: RemoteOpenAIProvider[hdr]#0
@@ -802,7 +804,7 @@ cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
-e43952d94115fa02  VolocalTests/Resources/memory-phrases.json :: <file>
+3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>

@@ -1,4 +1,4 @@
-e0cf3d95cec00a618128738b1a7220c2231f41b7e9be3f0245e9d566401555b8
+dd851dd19bf3cbacc012235d3724c3c048f8fc5635b7670df0d3ac945c58985e
 v2
 6e6828d696424e58  Volocal/App/VolocalApp.swift :: <rest>
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
@@ -261,7 +261,7 @@ f127a34f17e3828e  Volocal/Models/ModelDownloader.swift :: ModelDownloader.init#0
 cb169eeb468a86cf  Volocal/Models/ModelDownloader.swift :: ModelDownloader.item#0
 8e040a52f2eacebb  Volocal/Models/ModelDownloader.swift :: ModelDownloader.keepPartialOnCancel#0
 d4d37509d716a57a  Volocal/Models/ModelDownloader.swift :: ModelDownloader.maxAttempts#0
-a9a5af3adeb3967c  Volocal/Models/ModelDownloader.swift :: ModelDownloader.perform#0
+275acae522b54529  Volocal/Models/ModelDownloader.swift :: ModelDownloader.perform#0
 4fe754cef23ae991  Volocal/Models/ModelDownloader.swift :: ModelDownloader.persist#0
 74aa430838a19e5e  Volocal/Models/ModelDownloader.swift :: ModelDownloader.persistQueue#0
 1863f83ecea6fd68  Volocal/Models/ModelDownloader.swift :: ModelDownloader.progressInterval#0
@@ -275,7 +275,7 @@ d1b8a3a85805e4df  Volocal/Models/ModelDownloader.swift :: ModelDownloader.sessio
 b655b375a788d02d  Volocal/Models/ModelDownloader.swift :: ModelDownloader.setIdleTimerDisabled#0
 f5b30635dff256eb  Volocal/Models/ModelDownloader.swift :: ModelDownloader.shared#0
 faa68c7b9a15e476  Volocal/Models/ModelDownloader.swift :: ModelDownloader.spec#0
-ff4732895aafd1c0  Volocal/Models/ModelDownloader.swift :: ModelDownloader.spec#1
+4f44d4bca8544ef9  Volocal/Models/ModelDownloader.swift :: ModelDownloader.spec#1
 5318b4692f997c42  Volocal/Models/ModelDownloader.swift :: ModelDownloader.startPump#0
 6b660b53be34cb1c  Volocal/Models/ModelDownloader.swift :: ModelDownloader.store#0
 2d74a965f6c11aa7  Volocal/Models/ModelDownloader.swift :: ModelDownloader.tokenProvider#0
@@ -321,4 +321,4 @@ d4c485d5538b1f06  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManage
 774cbd412b1af09d  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.missingNotice#0
 6ed6255e0b9efce8  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager.modelStates#0
 6d0f66ac110ac1d5  Volocal/Models/UnifiedModelManager.swift :: UnifiedModelManager[hdr]#0
-d1119eb5a82b09c9  validation/d03.sh :: <file>
+691163a4690a9595  validation/d03.sh :: <file>

@@ -2,20 +2,20 @@
  "arch": "qwen35",
  "q8_0": {
   "arch": "qwen35",
-  "decodeTokens": 48,
-  "decodeTokensPerSecond": 6.860995316066297,
-  "footprintAfterGenMB": 347.5,
-  "footprintAfterMB": 873.4,
-  "footprintBeforeMB": 790.7,
-  "footprintDeltaMB": 82.7,
+  "decodeTokens": 31,
+  "decodeTokensPerSecond": 7.714373272566135,
+  "footprintAfterGenMB": 386.5,
+  "footprintAfterMB": 911.6,
+  "footprintBeforeMB": 827.1,
+  "footprintDeltaMB": 84.4,
   "genOverBeforeMB": 0,
-  "maxChunkMs": 755.737417,
-  "model": "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+  "maxChunkMs": 730.895292,
+  "model": "volocal-v3-Q4_K_S.gguf",
   "prefillChunks": 2,
-  "prefillMs": 758.915334,
-  "prefillTokensPerSecond": 187.10914595909324,
+  "prefillMs": 733.653167,
+  "prefillTokensPerSecond": 193.5519485053896,
   "promptTokens": 142,
-  "reply": "Hello! \ud83c\udf0a\ud83d\udc3e\n\nIt sounds like you've been repeating the classic pangram (\"The quick brown fox jumps over the lazy dog\") many times. That phrase is perfect for testing every letter of the alphabet in a single",
+  "reply": "[mood:playful] Hello! That sentence is so famous it's been used in puzzles, so I'm not even surprised it's on repeat.",
   "report": {
    "cacheTypeK": "q8_0",
    "cacheTypeV": "q8_0",
@@ -30,24 +30,24 @@
    "retriedF16": false,
    "vocabSize": 248320
   },
-  "ttftMs": 1017.4818750619888
+  "ttftMs": 984.0297909975052
  },
  "quality": {
   "arch": "qwen35",
-  "commonPrefixChars": 55,
-  "f16Chars": 92,
-  "identical": false,
-  "model": "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-  "q8Chars": 82,
+  "commonPrefixChars": 66,
+  "f16Chars": 66,
+  "identical": true,
+  "model": "volocal-v3-Q4_K_S.gguf",
+  "q8Chars": 66,
   "runs": [
    {
     "kv": "f16",
-    "reply": "Hello! I see you've asked for three colors, so I'll say hello to you in one sentence: \"Hello",
+    "reply": "[mood:happy] Red, blue, and green. Hello, I'm so glad to meet you!",
     "report": {
      "cacheTypeK": "f16",
      "cacheTypeV": "f16",
      "flashAttn": "auto",
-     "measuredResidentMB": 43.4,
+     "measuredResidentMB": 43.8,
      "nBatch": 512,
      "nCtx": 2048,
      "nGpuLayers": 99,
@@ -58,11 +58,11 @@
      "vocabSize": 248320
     },
     "template": "gguf",
-    "tokens": 24
+    "tokens": 22
    },
    {
     "kv": "q8_0",
-    "reply": "Hello! I see you've asked for three colors, so I'll say: **red, blue, and green**.",
+    "reply": "[mood:happy] Red, blue, and green. Hello, I'm so glad to meet you!",
     "report": {
      "cacheTypeK": "q8_0",
      "cacheTypeV": "q8_0",
@@ -78,31 +78,31 @@
      "vocabSize": 248320
     },
     "template": "gguf",
-    "tokens": 24
+    "tokens": 22
    }
   ]
  },
  "retry": {
   "arch": "qwen35",
-  "decodeTokens": 48,
-  "decodeTokensPerSecond": 7.30953571034242,
-  "footprintAfterGenMB": 354.8,
-  "footprintAfterMB": 784.4,
-  "footprintBeforeMB": 783.7,
-  "footprintDeltaMB": 0.6,
+  "decodeTokens": 31,
+  "decodeTokensPerSecond": 9.654068446240325,
+  "footprintAfterGenMB": 381.2,
+  "footprintAfterMB": 900.8,
+  "footprintBeforeMB": 820.3,
+  "footprintDeltaMB": 80.5,
   "genOverBeforeMB": 0,
-  "maxChunkMs": 784.663542,
-  "model": "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+  "maxChunkMs": 723.482333,
+  "model": "volocal-v3-Q4_K_S.gguf",
   "prefillChunks": 2,
-  "prefillMs": 786.628833,
-  "prefillTokensPerSecond": 180.5171563041346,
+  "prefillMs": 725.581542,
+  "prefillTokensPerSecond": 195.70508865011894,
   "promptTokens": 142,
-  "reply": "Hello! \ud83c\udf0a\ud83d\udc3e\n\nIt sounds like you've been repeating the classic pangram (\"The quick brown fox jumps over the lazy dog\") many times. That phrase is a great test for typing speed and accuracy because it contains",
+  "reply": "[mood:playful] Hello! That sentence is so famous it's been used in puzzles, so I'm not even surprised it's on repeat.",
   "report": {
    "cacheTypeK": "f16",
    "cacheTypeV": "f16",
    "flashAttn": "auto",
-   "measuredResidentMB": 0,
+   "measuredResidentMB": 43.4,
    "nBatch": 512,
    "nCtx": 2048,
    "nGpuLayers": 99,
@@ -112,6 +112,6 @@
    "retriedF16": true,
    "vocabSize": 248320
   },
-  "ttftMs": 1042.5331250429153
+  "ttftMs": 951.9422500133514
  }
 }

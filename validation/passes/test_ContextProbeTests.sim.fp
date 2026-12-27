@@ -1,4 +1,4 @@
-abb9ba4d2f53f609d2c4c8b0b56a0656871cede83d7e5809684240b17bad2dae
+cee060a63e63463cf0d4731471b91ea8b3900f2a8970f464c41eb1069b0c71af
 v2
 a88ebdbb70c9c54f  Volocal/Debug/HarnessCommandsContext.swift :: <rest>
 e49082a8ae0a3b26  Volocal/Debug/HarnessCommandsContext.swift :: HarnessCommandsContext.ProbeText.adjectives#0
@@ -281,7 +281,7 @@ cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
-e43952d94115fa02  VolocalTests/Resources/memory-phrases.json :: <file>
+3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>

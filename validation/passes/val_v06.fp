@@ -1,4 +1,4 @@
-2f9f4005efb38d110253cdbee9b306744283f27e972331450558d4eaf86f9ef6
+2087410023cef256ac5f32c1e412d3d621dc2963defadbc2221e78c2cd179a6d
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -281,7 +281,7 @@ c35ba3dfc7f30d12  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider
 d6c31fd6bef427c1  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.systemPrompt#0
 a6714bf11b055b66  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.thinkingOff#0
 0b19e13c43efc943  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.usageRefused#0
-4256b35d6b3b7a37  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.wireMessage#0
+020eb570ee16fe6f  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.wireMessage#0
 a5f51b115604a33b  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider.wireMessages#0
 4889648ad097d250  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteOpenAIProvider[hdr]#0
 ecd715e56d97916b  Volocal/LLM/RemoteOpenAIProvider.swift :: RemoteStall[hdr]#0
@@ -323,6 +323,6 @@ decf93b6adc65e0f  Volocal/Vision/VisionImage+JPEG.swift :: VisionImage.encodeJPE
 2450abab9140b5c8  Volocal/Vision/VisionImage+JPEG.swift :: VisionImage.jpegData#0
 e60a2da7574aeea6  Volocal/Vision/VisionImage+JPEG.swift :: VisionImage.jpegDataURL#0
 bf8f8e415b01b4a6  Volocal/Vision/VisionImage+JPEG.swift :: VisionImage[hdr]#0
-650c2f594a7e18c3  scripts/mac-llm-server.sh :: <file>
+fbcd20e28ed0a151  scripts/mac-llm-server.sh :: <file>
 29c4d75fb982fb0a  scripts/make-utterance.sh :: <file>
 9c9fcd094c31f514  validation/v06.sh :: <file>

@@ -1,4 +1,4 @@
-95f0f7774f23d38d0da32dde4337b725328a0db24e9947165ac967b8c4a23ae5
+ea86b4fa6a458752f2f0f0e2df32fd042aa870e88af7c7db93dd0d22720b4112
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -735,6 +735,7 @@ caa387a5c5c9c051  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.conversa
 768381ab0dc0d56e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.countFromUsage#0
 d6dac346eccd5c0e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.countRow#0
 221d7315346fd266  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.countTokens#0
+682567283f2c73e2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.countToolRows#0
 f8c29d437d32e9ce  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.currentError#0
 564efa32bac42cb5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.currentMood#0
 d8f6f694dadca9f6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.currentResponse#0
@@ -851,7 +852,7 @@ f93af89278957e65  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollKey#
 76190aa028b9a630  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollTick#0
 4b372b38790d339d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollupNow#0
 70b8b5eb0dbde4ee  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.routeLog#0
-3853bbafef53c1df  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runToolStep#0
+dfd7b3f15d3a8384  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runToolStep#0
 8ead27be5210c134  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#0
 83b48a5c84de1faf  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#1
 337f203a08ae779e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentBegan#0
@@ -1230,7 +1231,7 @@ cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
-e43952d94115fa02  VolocalTests/Resources/memory-phrases.json :: <file>
+3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>

@@ -1,121 +1,126 @@
 {
   "cmd" : "timeline_rows",
-  "endMs" : 642326678.075791,
-  "id" : "c179833880321358",
-  "launch" : "20261226-192732-25cb",
+  "endMs" : 679737810.78208303,
+  "id" : "c179837621415759",
+  "launch" : "20261227-055413-81b3",
   "ok" : true,
   "result" : {
     "count" : 12,
     "rows" : [
       {
-        "id" : "1A32AED1-4208-47FB-8640-06E00B2E1F9D",
-        "role" : "user",
-        "seq" : 112,
-        "text" : "Tell me a joke.",
-        "ts" : 1798338743.2304211
-      },
-      {
-        "id" : "EF65D14D-BCCF-4F67-A4F6-BE7ED06131ED",
-        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "mood" : "neutral:2",
-        "raw" : "[mood:neutral:2]I heard a donkey say, \"I'm not a donkey, I'm a horse!\" and it was a funny joke.",
-        "role" : "assistant",
-        "route" : "local",
-        "seq" : 113,
-        "text" : "I heard a donkey say, \"I'm not a donkey, I'm a horse!\" and it was a funny joke.",
-        "ts" : 1798338759.5144601
-      },
-      {
-        "id" : "1597D374-BD6E-4AA7-BBC4-B09027E0906D",
-        "role" : "user",
-        "seq" : 114,
-        "text" : "What's my locker combination?",
-        "ts" : 1798338764.3384662
-      },
-      {
-        "id" : "7BB218C6-701E-4DBE-977C-4255A054A170",
-        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "mood" : "happy:2",
-        "raw" : "[mood:happy:2]Your locker combination is 27 14 9.",
-        "role" : "assistant",
-        "route" : "local",
+        "id" : "BC37059E-78D8-4CE4-9BAA-DB89E1937E42",
+        "role" : "tool",
         "seq" : 115,
-        "text" : "Your locker combination is 27 14 9.",
-        "ts" : 1798338767.975409
+        "text" : "[2026-12-27, user] What's my locker combination?\n[2026-12-27, assistant] 27, 14, 9, and I've got it safe.\n[2026-12-16, user] My locker combination is 27 14 9.\n[2026-12-16, assistant] I'll keep it safe.",
+        "tool" : "search_memory",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798376175.2139192
       },
       {
-        "id" : "E15DBB77-4613-40BB-90A3-EEBB63852090",
-        "role" : "user",
-        "seq" : 116,
-        "text" : "What's the capital of Australia?",
-        "ts" : 1798338772.446322
-      },
-      {
-        "id" : "985A37AA-FFDD-4A5F-96A8-74E1C7534F23",
-        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "mood" : "curious:2",
-        "raw" : "[mood:curious:2]The capital of Australia is Canberra.",
-        "role" : "assistant",
-        "route" : "local",
-        "seq" : 117,
-        "text" : "The capital of Australia is Canberra.",
-        "ts" : 1798338775.704545
-      },
-      {
-        "id" : "1237646D-47BB-4606-AF6F-C0BA71F6892F",
-        "role" : "user",
-        "seq" : 118,
-        "text" : "What do I call my beagle?",
-        "ts" : 1798338779.6806431
-      },
-      {
-        "id" : "F8069912-7297-4706-824D-582EA71A51E6",
-        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+        "id" : "749A780C-A9F3-4D3D-9876-813AAAA5B764",
+        "model" : "volocal-v3-Q4_K_S.gguf",
         "mood" : "happy:2",
-        "raw" : "[mood:happy:2]You call your beagle Biscuit.",
+        "raw" : "[mood:happy] You're 27, 14, 9, and I've got it safe.",
         "role" : "assistant",
         "route" : "local",
-        "seq" : 119,
-        "text" : "You call your beagle Biscuit.",
-        "ts" : 1798338782.1063151
+        "seq" : 116,
+        "text" : "You're 27, 14, 9, and I've got it safe.",
+        "ts" : 1798376181.0644569
       },
       {
-        "id" : "771C888C-2074-4EF6-ACC1-1B89EBB94E1E",
+        "id" : "0F679E31-EA03-46E3-8768-6D7CD82FB043",
         "role" : "user",
-        "seq" : 120,
-        "text" : "What is the speed of light?",
-        "ts" : 1798338785.3378229
+        "seq" : 117,
+        "text" : "What's the capital of Australia?",
+        "ts" : 1798376185.2994099
       },
       {
-        "id" : "5B3B36F1-6BDB-4A51-8352-47FDEAB13453",
-        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "mood" : "curious:2",
-        "raw" : "[mood:curious:2]The speed of light is about 300,000 kilometers per second.",
+        "id" : "A9A4B36E-0186-4CF3-8D8E-D7B603C0574E",
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "neutral:2",
+        "raw" : "[mood:neutral] The capital is Canberra.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 118,
+        "text" : "The capital is Canberra.",
+        "ts" : 1798376186.8399401
+      },
+      {
+        "id" : "551E1DA3-E8AD-46AE-B2A2-10A10EB5472F",
+        "role" : "user",
+        "seq" : 119,
+        "text" : "What do I call my beagle?",
+        "ts" : 1798376190.2197828
+      },
+      {
+        "id" : "5676E876-4EEF-44EE-994A-53A7A3770F1F",
+        "role" : "tool",
+        "seq" : 120,
+        "text" : "[2026-12-27, user] What do I call my beagle?\n[2026-12-27, assistant] Biscuit, and I adore him.\n[2026-12-08, user] My dog is called Biscuit and he is a three year old beagle.\n[2026-12-09, assistant] Biscuit sounds adorable.",
+        "tool" : "search_memory",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798376192.4870992
+      },
+      {
+        "id" : "59C75F1F-0BC0-4C7B-8682-E6DF5F6C384D",
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "love:2",
+        "raw" : "[mood:love] He's Biscuit, and I adore him.",
         "role" : "assistant",
         "route" : "local",
         "seq" : 121,
-        "text" : "The speed of light is about 300,000 kilometers per second.",
-        "ts" : 1798338789.4409781
+        "text" : "He's Biscuit, and I adore him.",
+        "ts" : 1798376194.1072659
       },
       {
-        "id" : "E8593A3A-2ADD-4D83-B804-EA1F3642E500",
+        "id" : "7D30D345-5261-4607-B286-A2D40C31770C",
         "role" : "user",
         "seq" : 122,
-        "text" : "When is Dana getting married?",
-        "ts" : 1798338794.1375041
+        "text" : "What is the speed of light?",
+        "ts" : 1798376197.646632
       },
       {
-        "id" : "61A1A22F-D54E-49AC-AAC4-0589A135A1FE",
-        "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-        "mood" : "excited:2",
-        "raw" : "[mood:excited:2]Dana's sister is getting married on June 14, not you!",
+        "id" : "FA33CABA-06B1-47D8-8051-11DACE3590D1",
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "neutral:2",
+        "raw" : "[mood:neutral] It's about 300,000 kilometres a second.",
         "role" : "assistant",
         "route" : "local",
         "seq" : 123,
-        "text" : "Dana's sister is getting married on June 14, not you!",
-        "ts" : 1798338799.777245
+        "text" : "It's about 300,000 kilometres a second.",
+        "ts" : 1798376201.1840601
+      },
+      {
+        "id" : "AA58C939-B0DB-4403-9064-C310C86D5645",
+        "role" : "user",
+        "seq" : 124,
+        "text" : "When is Dana getting married?",
+        "ts" : 1798376205.058593
+      },
+      {
+        "id" : "01756556-8FE9-4247-99BB-05DB3E987AEA",
+        "role" : "tool",
+        "seq" : 125,
+        "text" : "[2026-12-27, user] When is Dana getting married?\n[2026-12-27, assistant] June 14, 2026.\n[2026-12-07, user] My sister Dana's wedding is on June 14.\n[2026-12-07, assistant] I'll remember that.",
+        "tool" : "search_memory",
+        "toolIndex" : 0,
+        "toolKind" : "ok",
+        "ts" : 1798376207.343605
+      },
+      {
+        "id" : "55923FF4-14E8-4526-88AE-C3C863CAEC04",
+        "model" : "volocal-v3-Q4_K_S.gguf",
+        "mood" : "happy:2",
+        "raw" : "[mood:happy] June 14, 2026, and I'll keep it safe.",
+        "role" : "assistant",
+        "route" : "local",
+        "seq" : 126,
+        "text" : "June 14, 2026, and I'll keep it safe.",
+        "ts" : 1798376209.5746069
       }
     ]
   },
-  "startMs" : 642326676.95220804
+  "startMs" : 679737806.68820798
 }

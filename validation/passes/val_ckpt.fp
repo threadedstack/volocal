@@ -1,4 +1,4 @@
-7119aeb497d3eec0f7901b2cc64fbc4081f8e73cb4f02a6bafdcbcc385d92fc1
+55814db6f95f5b71ba46c6f9312835884c10493ddbff4ac193782b96af012e9d
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -536,7 +536,7 @@ a5364458142fc993  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.per
 2ae5cdb8c489c0dc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.plannedFootprintBytes#0
 3b3f1ae7e5ae502a  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.preDecode#0
 0e69401b2301fdd0  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.preDecodeCount#0
-a0e7b22e7d72f730  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixHints#0
+b624cff2d76bf7ef  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixHints#0
 4b14a39af5301ce5  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixReuseEnabled#0
 0a28dba5886c21b1  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixTurns#0
 dcb4f4c9d6db8c13  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.promptTerms#0

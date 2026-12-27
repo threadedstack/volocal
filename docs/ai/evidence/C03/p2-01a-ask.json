@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 638868069.90383303,
-  "id" : "c179833533414563",
-  "launch" : "20261226-183406-ea05",
+  "endMs" : 686456765.22704101,
+  "id" : "c17983829135038",
+  "launch" : "20261227-074704-b5bf",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 4707.1454166434705,
+    "firstTokenMs" : 9957.9575416864827,
     "history" : 14,
     "prefix" : {
-      "mode" : "full",
+      "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 0,
-      "total" : 1034
+      "reused" : 734,
+      "total" : 1058
     },
     "recall" : {
       "block" : "",
@@ -49,14 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "My dog is called Biscuit, and I remember that name from before.",
+    "reply" : "Sorry matey, my log holds no record of a name, so I don't know. Say it to me again and I'll have another go.",
     "toolCalls" : [
-
+      "search_memory"
     ],
     "toolResults" : [
-
+      {
+        "name" : "search_memory",
+        "text" : "nothing found"
+      }
     ],
-    "totalMs" : 10694.377083331347
+    "totalMs" : 19848.249041591771
   },
-  "startMs" : 638857375.01374996
+  "startMs" : 686436915.81695795
 }

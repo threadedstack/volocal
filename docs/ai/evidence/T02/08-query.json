@@ -1,60 +1,60 @@
 {
   "cmd" : "memory_search",
-  "endMs" : 641721714.50083303,
-  "id" : "c179833819819533",
-  "launch" : "20261226-191726-0f63",
+  "endMs" : 687788935.12241602,
+  "id" : "c17983842656170",
+  "launch" : "20261227-080517-678d",
   "ok" : true,
   "result" : {
-    "embedMs" : 33.120541000000003,
+    "embedMs" : 33.722707999999997,
     "excluded" : [
 
     ],
     "fts" : "\"leave\" OR \"green\" OR \"umbrella\" OR \"yesterday\"*",
     "hits" : [
       {
-        "id" : "67AB03A6-9073-4113-932C-32E14BCCBB47",
+        "id" : "CA3A7C2E-23FF-42A9-BD57-3599D3FC925F",
         "score" : 0.016393442622950821,
         "seq" : 56432,
         "speaker" : "user",
         "text" : "Where did I leave my green umbrella yesterday?",
         "textRank" : 1,
-        "ts" : 1798338197.826333
+        "ts" : 1798384264.9860511
       },
       {
-        "cosine" : 0.55280005931854248,
-        "id" : "7D42B2C8-BA92-481C-B15F-6C6BE471DB32",
+        "cosine" : 0.55344152450561523,
+        "id" : "82A75CD9-3EA5-401A-9027-F56D3DB9D428",
+        "neighbour" : {
+          "id" : "866610D7-E593-40B5-BD8E-3AD71291666C",
+          "seq" : 17,
+          "speaker" : "user",
+          "text" : "Name a planet.",
+          "ts" : 1798383974.8754082
+        },
         "score" : 0.016393442622950821,
-        "seq" : 16,
+        "seq" : 18,
         "speaker" : "assistant",
-        "text" : "I suggested Tokyo",
-        "ts" : 1798337904.157459,
+        "text" : "Earth.",
+        "ts" : 1798383977.5140591,
         "vectorRank" : 1
       },
       {
-        "cosine" : 0.54845279455184937,
-        "id" : "63EE068A-74D1-4685-93CF-AC166D156CEA",
-        "neighbour" : {
-          "id" : "B51F7A40-708C-43FB-9A16-CC373B61948C",
-          "seq" : 1,
-          "speaker" : "user",
-          "text" : "Name a colour.",
-          "ts" : 1798337864.264123
-        },
+        "cosine" : 0.48367509245872498,
+        "id" : "7B35461E-15DB-4915-9C66-5B5AE7483EC2",
         "score" : 0.016393442622950821,
-        "seq" : 2,
+        "seq" : 14,
         "speaker" : "assistant",
-        "text" : "I don't see any colors in my surroundings yet, but that's okay; I'd love to know which one you have in mind!",
-        "ts" : 1798337871.897876,
+        "text" : "Berlin is a city in Germany.",
+        "ts" : 1798383971.7173791,
         "vectorRank" : 1
       }
     ],
-    "scanMs" : 54.563833000000002,
+    "scanMs" : 104.53645899999999,
     "textCandidates" : 1,
-    "textMs" : 6.6911670000000001,
-    "totalMs" : 119.41862502135336,
+    "textMs" : 5.1204999999999998,
+    "totalMs" : 267.33491674531251,
     "usedVectors" : true,
-    "vectorCandidates" : 50018,
-    "vectorsScanned" : 50018
+    "vectorCandidates" : 50014,
+    "vectorsScanned" : 50014
   },
-  "startMs" : 641721594.54237497
+  "startMs" : 687788666.93266594
 }

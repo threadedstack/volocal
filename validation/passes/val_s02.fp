@@ -1,4 +1,4 @@
-d3e9cd5943e3f68a8f6fb000968c561eafc5671522f1c7b2b0623e46fe9717c0
+f365d4f10687034d9d64b16e69a8237cb45f8c9949a404096ad592103f79d8ff
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -517,7 +517,7 @@ eeb5d6dca2ba7494  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.par
 a5364458142fc993  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.performLoad#0
 1efcfbc4926ef916  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.persona#0
 2ae5cdb8c489c0dc  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.plannedFootprintBytes#0
-a0e7b22e7d72f730  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixHints#0
+b624cff2d76bf7ef  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixHints#0
 4b14a39af5301ce5  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixReuseEnabled#0
 0a28dba5886c21b1  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.prefixTurns#0
 dcb4f4c9d6db8c13  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.promptTerms#0
@@ -854,7 +854,7 @@ cd55d029b8bbf2f8  Volocal/Models/LocalModelStore.swift :: LocalModelStore.partia
 df3ae25b17e72b10  Volocal/Models/LocalModelStore.swift :: LocalModelStore.record#1
 9a66290320087788  Volocal/Models/LocalModelStore.swift :: LocalModelStore.records#0
 7d5e522c1d18cbea  Volocal/Models/LocalModelStore.swift :: LocalModelStore.refresh#0
-db9d4a571283fa2d  Volocal/Models/LocalModelStore.swift :: LocalModelStore.removeUnusedProjector#0
+ac20fb00c6f10bc1  Volocal/Models/LocalModelStore.swift :: LocalModelStore.removeUnusedProjector#0
 18d6e6699aecc6bf  Volocal/Models/LocalModelStore.swift :: LocalModelStore.safeURL#0
 307f157081c33f84  Volocal/Models/LocalModelStore.swift :: LocalModelStore.sanitize#0
 6dc18447c8a81df7  Volocal/Models/LocalModelStore.swift :: LocalModelStore.shared#0
@@ -951,7 +951,8 @@ afa1bebfac9f2d6c  Volocal/Models/MemoryEstimator.swift :: ModelFit[hdr]#0
 55aac2c2aa641984  Volocal/Models/ModelCatalog.swift :: <rest>
 4b3619722e2d06a2  Volocal/Models/ModelCatalog.swift :: CatalogEntry.chatTemplateHint#0
 233e71d068c663cb  Volocal/Models/ModelCatalog.swift :: CatalogEntry.displayName#0
-dc07462e7f0e917f  Volocal/Models/ModelCatalog.swift :: CatalogEntry.downloadURL#0
+896f08f7c8e881ce  Volocal/Models/ModelCatalog.swift :: CatalogEntry.download#0
+ec6bcf575714055c  Volocal/Models/ModelCatalog.swift :: CatalogEntry.downloadURL#0
 a22dd14e45751d61  Volocal/Models/ModelCatalog.swift :: CatalogEntry.geometry#0
 35fbbd53b30ae191  Volocal/Models/ModelCatalog.swift :: CatalogEntry.hfFilename#0
 beeba51e56978cfe  Volocal/Models/ModelCatalog.swift :: CatalogEntry.hfRepo#0
@@ -998,7 +999,7 @@ c32af5c6784321d3  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entries#2
 4f0cdaf52eb069a0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#0
 dddf3140df2b213f  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#1
 d9c9f1d144a6971e  Volocal/Models/ModelCatalog.swift :: ModelCatalog.estimate#0
-41a2e0e4c11c7401  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
+afd18a925a68d207  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
 7aa0b0fa17869699  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fit#0
 177ddd2f74cf6294  Volocal/Models/ModelCatalog.swift :: ModelCatalog.loadBundled#0
 40901933b685c6d0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.merging#0
@@ -1066,7 +1067,7 @@ f127a34f17e3828e  Volocal/Models/ModelDownloader.swift :: ModelDownloader.init#0
 cb169eeb468a86cf  Volocal/Models/ModelDownloader.swift :: ModelDownloader.item#0
 8e040a52f2eacebb  Volocal/Models/ModelDownloader.swift :: ModelDownloader.keepPartialOnCancel#0
 d4d37509d716a57a  Volocal/Models/ModelDownloader.swift :: ModelDownloader.maxAttempts#0
-a9a5af3adeb3967c  Volocal/Models/ModelDownloader.swift :: ModelDownloader.perform#0
+275acae522b54529  Volocal/Models/ModelDownloader.swift :: ModelDownloader.perform#0
 4fe754cef23ae991  Volocal/Models/ModelDownloader.swift :: ModelDownloader.persist#0
 74aa430838a19e5e  Volocal/Models/ModelDownloader.swift :: ModelDownloader.persistQueue#0
 1863f83ecea6fd68  Volocal/Models/ModelDownloader.swift :: ModelDownloader.progressInterval#0
@@ -1080,7 +1081,7 @@ d1b8a3a85805e4df  Volocal/Models/ModelDownloader.swift :: ModelDownloader.sessio
 b655b375a788d02d  Volocal/Models/ModelDownloader.swift :: ModelDownloader.setIdleTimerDisabled#0
 f5b30635dff256eb  Volocal/Models/ModelDownloader.swift :: ModelDownloader.shared#0
 faa68c7b9a15e476  Volocal/Models/ModelDownloader.swift :: ModelDownloader.spec#0
-ff4732895aafd1c0  Volocal/Models/ModelDownloader.swift :: ModelDownloader.spec#1
+4f44d4bca8544ef9  Volocal/Models/ModelDownloader.swift :: ModelDownloader.spec#1
 5318b4692f997c42  Volocal/Models/ModelDownloader.swift :: ModelDownloader.startPump#0
 6b660b53be34cb1c  Volocal/Models/ModelDownloader.swift :: ModelDownloader.store#0
 2d74a965f6c11aa7  Volocal/Models/ModelDownloader.swift :: ModelDownloader.tokenProvider#0

@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 642325464.59379101,
-  "id" : "c17983387937362",
-  "launch" : "20261226-192732-25cb",
+  "endMs" : 679736554.73866606,
+  "id" : "c1798376204854",
+  "launch" : "20261227-055413-81b3",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 2738.1057500606403,
-    "history" : 12,
+    "firstTokenMs" : 3279.0782916126773,
+    "history" : 18,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 1926,
-      "total" : 1984
+      "reused" : 1108,
+      "total" : 1260
     },
     "recall" : {
       "block" : "",
@@ -33,7 +33,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 122,
+      "seq" : 124,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,14 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "Dana's sister is getting married on June 14, not you!",
+    "reply" : "June 14, 2026, and I'll keep it safe.",
     "toolCalls" : [
-
+      "search_memory"
     ],
     "toolResults" : [
-
+      {
+        "name" : "search_memory",
+        "text" : "[2026-12-27, user] When is Dana getting married?\n[2026-12-27, assistant] June 14, 2026.\n[2026-12-07, user] My sister Dana's wedding is on June 14.\n[2026-12-07, assistant] I'll remember that."
+      }
     ],
-    "totalMs" : 8508.1781666958705
+    "totalMs" : 8682.9328333260491
   },
-  "startMs" : 642316955.99762499
+  "startMs" : 679727871.31725001
 }

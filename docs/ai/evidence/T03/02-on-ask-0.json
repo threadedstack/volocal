@@ -1,62 +1,65 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 642211027.60670805,
-  "id" : "c179833867729708",
-  "launch" : "20261226-192732-25cb",
+  "endMs" : 679652126.22237504,
+  "id" : "c179837612213883",
+  "launch" : "20261227-055413-81b3",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 1379.5484167058021,
+    "firstTokenMs" : 916.01133334916085,
     "history" : 4,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 1752,
-      "total" : 1767
+      "reused" : 689,
+      "total" : 792
     },
     "recall" : {
-      "block" : "",
-      "ceiling" : 0,
+      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-16, the user said: My locker combination is 27 14 9.\n2026-12-16, you replied: I'll keep it safe.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+      "ceiling" : 20332,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
-      "freeCells" : 0,
+      "freeCells" : 36122,
+      "gap" : 5.0296352836065603,
       "gapRows" : [
-
+        47
       ],
-      "passed" : 0,
+      "passed" : 1,
       "query" : "What's my locker combination?",
+      "readSpeed" : 338.87969099399453,
       "rows" : [
-
+        47,
+        48
       ],
-      "rowsSearched" : 2,
+      "rowsSearched" : 94,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 34.015291603282094,
+      "searchMs" : 35.509333363734186,
       "seq" : 99,
-      "spread" : 0.051990105603870629,
+      "spread" : 0.11693675860772784,
       "termRows" : [
 
       ],
-      "tokens" : 0,
+      "tokens" : 87,
       "top" : [
 
       ],
       "topicMatched" : [
 
       ],
-      "totalMs" : 34.018749953247607,
-      "undefined" : "fewer than two rows above the mean",
-      "used" : 0
+      "totalMs" : 43.582541635259986,
+      "used" : 2,
+      "waitSeconds" : 60
     },
-    "reply" : "Your locker combination is 27 14 9, and your home wifi password is sunflower88.",
+    "reply" : "27, 14, 9, and I've got it safe.",
     "toolCalls" : [
 
     ],
     "toolResults" : [
 
     ],
-    "totalMs" : 10576.664291671477
+    "totalMs" : 5993.9550416311249
   },
-  "startMs" : 642200450.45474994
+  "startMs" : 679646131.73266602
 }

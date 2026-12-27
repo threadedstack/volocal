@@ -1,62 +1,65 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 642248211.74945796,
-  "id" : "c179833871615615",
-  "launch" : "20261226-192732-25cb",
+  "endMs" : 679671522.77870798,
+  "id" : "c179837614419470",
+  "launch" : "20261227-055413-81b3",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 3732.670541619882,
+    "firstTokenMs" : 937.52229167148471,
     "history" : 12,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 1865,
-      "total" : 1927
+      "reused" : 1002,
+      "total" : 1103
     },
     "recall" : {
-      "block" : "",
-      "ceiling" : 0,
+      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-07, the user said: My sister Dana's wedding is on June 14.\n2026-12-07, you replied: I'll remember that.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+      "ceiling" : 20385,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
-      "freeCells" : 0,
+      "freeCells" : 35809,
+      "gap" : 4.1451989101014624,
       "gapRows" : [
-
+        1
       ],
-      "passed" : 0,
+      "passed" : 1,
       "query" : "When is Dana getting married?",
+      "readSpeed" : 339.75954588084818,
       "rows" : [
-
+        1,
+        2
       ],
-      "rowsSearched" : 2,
+      "rowsSearched" : 94,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 31.130041694268584,
+      "searchMs" : 34.874125034548342,
       "seq" : 107,
-      "spread" : 0.012258136212223714,
+      "spread" : 0.13163449719055359,
       "termRows" : [
 
       ],
-      "tokens" : 0,
+      "tokens" : 85,
       "top" : [
 
       ],
       "topicMatched" : [
 
       ],
-      "totalMs" : 31.13245835993439,
-      "undefined" : "fewer than two rows above the mean",
-      "used" : 0
+      "totalMs" : 43.370333383791149,
+      "used" : 2,
+      "waitSeconds" : 60
     },
-    "reply" : "Dana's sister is getting married on June 14, not you!",
+    "reply" : "June 14, 2026.",
     "toolCalls" : [
 
     ],
     "toolResults" : [
 
     ],
-    "totalMs" : 8925.3200417151675
+    "totalMs" : 3937.1220832690597
   },
-  "startMs" : 642239285.90275002
+  "startMs" : 679667584.834916
 }

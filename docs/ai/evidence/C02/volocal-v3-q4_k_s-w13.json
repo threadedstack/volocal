@@ -1,0 +1,102 @@
+{
+  "cmd" : "bg_wait",
+  "endMs" : 675783265.86570799,
+  "id" : "c17983722609951",
+  "launch" : "20261227-044321-438c",
+  "ok" : true,
+  "result" : {
+    "background" : {
+      "build" : {
+        "cellsRead" : 0,
+        "footprintMB" : 0,
+        "readMs" : 0
+      },
+      "forced" : null,
+      "inPlaceRewrites" : 0,
+      "lastBuild" : {
+        "buildTokens" : 3058,
+        "cellsRead" : 3183,
+        "footprintMB" : 831.5,
+        "forced" : false,
+        "k" : 4,
+        "leaving" : 5,
+        "readMs" : 21173.068788999997
+      },
+      "lastSwap" : {
+        "entries" : 3183,
+        "ms" : 1.4644999999999999,
+        "positions" : 3183,
+        "way" : 1
+      },
+      "mechanism" : 2,
+      "mechanismLabel" : "second sequence in shared cells",
+      "plan" : {
+        "build" : 3297,
+        "due" : false,
+        "k" : 3,
+        "leaving" : 0,
+        "path" : "sharedCells",
+        "threshold" : 4309.3999999999996
+      },
+      "readCells" : 13903,
+      "readTokensPerSecond" : 206.4694315976983,
+      "stepInProgress" : false,
+      "swaps" : 3,
+      "swapWay" : 1
+    },
+    "idle" : {
+      "blocker" : null,
+      "break" : true,
+      "breakSamples" : 7,
+      "breakSeconds" : 7.0101885238296484,
+      "jobs" : [
+        "prewarm",
+        "build-read",
+        "embedder-load",
+        "notes",
+        "topics",
+        "embedding",
+        "rollup"
+      ],
+      "lastStop" : "speech",
+      "maxConcurrent" : 1,
+      "paused" : false,
+      "pending" : false,
+      "running" : null,
+      "runs" : {
+        "build-read" : 9,
+        "embedder-load" : 5,
+        "embedding" : 1,
+        "notes" : 3,
+        "prewarm" : 15
+      },
+      "stops" : {
+        "configuration" : 4,
+        "load" : 1,
+        "speech" : 1,
+        "turn" : 1
+      },
+      "stopStates" : {
+        "configuration" : {
+          "job" : "embedder-load"
+        },
+        "load" : {
+          "job" : "notes"
+        },
+        "speech" : {
+          "done" : 1025,
+          "job" : "build-read",
+          "total" : 3125
+        },
+        "turn" : {
+          "done" : 128,
+          "job" : "build-read",
+          "total" : 688
+        }
+      }
+    },
+    "reached" : true,
+    "waitedMs" : 0.0050067901611328125
+  },
+  "startMs" : 675783265.13566601
+}

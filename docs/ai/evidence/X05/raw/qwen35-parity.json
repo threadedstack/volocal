@@ -1,8 +1,8 @@
 {
   "cmd" : "llm_parity",
-  "endMs" : 632108166.06070805,
-  "id" : "c179832489631046",
-  "launch" : "20261226-153906-111b",
+  "endMs" : 667525424.18829095,
+  "id" : "c179836397223555",
+  "launch" : "20261227-023041-8919",
   "ok" : true,
   "result" : {
     "arch" : "qwen35",
@@ -13,7 +13,7 @@
     "fullPrefill" : {
       "arch" : "qwen35",
       "checkpointMB" : 0,
-      "footprintMB" : 770.10000000000002,
+      "footprintMB" : 767.5,
       "recurrent" : true,
       "reuse" : false,
       "snapshots" : 3,
@@ -23,43 +23,43 @@
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 5452.9920419999999,
+          "prefillMs" : 4759.0116250000001,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
-          "reply" : "[mood: happy] Hello Sam, I'm glad to meet you!",
+          "reply" : "[mood:happy] Hello, Sam, it's nice to meet you!",
           "reused" : 0,
-          "thermal" : 3,
-          "thermalLabel" : "critical",
+          "thermal" : 2,
+          "thermalLabel" : "serious",
           "total" : 666,
-          "ttftMs" : 5839.9029970169067
+          "ttftMs" : 5071.226954460144
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
           "mode" : "full",
-          "prefillMs" : 4717.9359169999998,
+          "prefillMs" : 3914.8208749999999,
           "prompt" : "What is a good name for a pet goldfish?",
-          "reason" : "eog",
-          "reply" : "[mood: curious] How about \"Bubbles\" or \"Sparkle\"?",
+          "reason" : "max",
+          "reply" : "[mood:playful] How about Fluffy, or maybe Poppy, since it's a little gold coin in a little pot",
           "reused" : 0,
-          "thermal" : 3,
-          "thermalLabel" : "critical",
-          "total" : 702,
-          "ttftMs" : 5276.6399383544922
+          "thermal" : 2,
+          "thermalLabel" : "serious",
+          "total" : 703,
+          "ttftMs" : 4408.5160493850708
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
           "mode" : "full",
-          "prefillMs" : 4655.185375,
+          "prefillMs" : 4170.0539159999998,
           "prompt" : "Tell me one fun fact about the moon.",
           "reason" : "eog",
-          "reply" : "[mood: curious] Did you know the moon is actually a rocky body orbiting our planet?",
+          "reply" : "[mood:amazed] The moon is so far away that its light takes about two seconds to reach you.",
           "reused" : 0,
-          "thermal" : 3,
-          "thermalLabel" : "critical",
-          "total" : 737,
-          "ttftMs" : 5627.6149749755859
+          "thermal" : 2,
+          "thermalLabel" : "serious",
+          "total" : 749,
+          "ttftMs" : 5075.0539302825928
         }
       ]
     },
@@ -70,8 +70,8 @@
     ],
     "withReuse" : {
       "arch" : "qwen35",
-      "checkpointMB" : 54.460659027099609,
-      "footprintMB" : 851.79999999999995,
+      "checkpointMB" : 54.601512908935547,
+      "footprintMB" : 854.70000000000005,
       "recurrent" : true,
       "reuse" : true,
       "snapshots" : 3,
@@ -81,46 +81,46 @@
           "coolWaitS" : 0,
           "historyKept" : 1,
           "mode" : "full",
-          "prefillMs" : 5726.7411670000001,
+          "prefillMs" : 5028.3958750000002,
           "prompt" : "Hi, my name is Sam. Say hello in one sentence.",
           "reason" : "eog",
-          "reply" : "[mood: happy] Hello Sam, I'm glad to meet you!",
+          "reply" : "[mood:happy] Hello, Sam, it's nice to meet you!",
           "reused" : 0,
-          "thermal" : 3,
-          "thermalLabel" : "critical",
+          "thermal" : 2,
+          "thermalLabel" : "serious",
           "total" : 666,
-          "ttftMs" : 6052.9639720916748
+          "ttftMs" : 5335.352897644043
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 3,
           "mode" : "checkpoint",
-          "prefillMs" : 426.58220799999998,
+          "prefillMs" : 392.49254100000002,
           "prompt" : "What is a good name for a pet goldfish?",
-          "reason" : "eog",
-          "reply" : "[mood: curious] How about \"Bubbles\" or \"Sparkle\"?",
+          "reason" : "max",
+          "reply" : "[mood:playful] How about Fluffy, or maybe Poppy, since it's a little gold coin in a little pot",
           "reused" : 641,
-          "thermal" : 3,
-          "thermalLabel" : "critical",
-          "total" : 702,
-          "ttftMs" : 733.25896263122559
+          "thermal" : 2,
+          "thermalLabel" : "serious",
+          "total" : 703,
+          "ttftMs" : 676.07903480529785
         },
         {
           "coolWaitS" : 0,
           "historyKept" : 5,
           "mode" : "checkpoint",
-          "prefillMs" : 431.10333300000002,
+          "prefillMs" : 403.78224999999998,
           "prompt" : "Tell me one fun fact about the moon.",
           "reason" : "eog",
-          "reply" : "[mood: curious] Did you know the moon is actually a rocky body orbiting our planet?",
-          "reused" : 679,
-          "thermal" : 3,
-          "thermalLabel" : "critical",
-          "total" : 737,
-          "ttftMs" : 741.10996723175049
+          "reply" : "[mood:amazed] The moon is so far away that its light takes about two seconds to reach you.",
+          "reused" : 680,
+          "thermal" : 2,
+          "thermalLabel" : "serious",
+          "total" : 749,
+          "ttftMs" : 698.93097877502441
         }
       ]
     }
   },
-  "startMs" : 632077092.15824997
+  "startMs" : 667496044.373083
 }

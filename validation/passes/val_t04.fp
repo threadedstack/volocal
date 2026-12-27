@@ -1,4 +1,4 @@
-208ff1f1e3bf84f86b99f41062ec0c657a8df76940e3c26f92f00cf2d206b69c
+5ac3287d57713fbb6b73331c6398db130a67f37df0733955174483410e629feb
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -18,6 +18,7 @@ b1b0b12e6aab3315  Volocal/Debug/Harness.swift :: Harness.Job.response#0
 a29764941ee69a75  Volocal/Debug/Harness.swift :: Harness.Job[hdr]#0
 3b1fe5bb3974fbdf  Volocal/Debug/Harness.swift :: Harness.buildConfig#0
 a4ae77610e59b791  Volocal/Debug/Harness.swift :: Harness.cleanOutbox#0
+c955b1a8cf987925  Volocal/Debug/Harness.swift :: Harness.cmd:jobs#0
 30638380ddbecb82  Volocal/Debug/Harness.swift :: Harness.cmd:state#0
 5ab702169a285132  Volocal/Debug/Harness.swift :: Harness.execute#0
 215f6ff519a5743d  Volocal/Debug/Harness.swift :: Harness.finishedJobTTL#0
@@ -27,6 +28,7 @@ b31089b8828731d1  Volocal/Debug/Harness.swift :: Harness.heartbeatTask#0
 e3c43faf3767d5fa  Volocal/Debug/Harness.swift :: Harness.inflight#0
 87488e7253491b2e  Volocal/Debug/Harness.swift :: Harness.init#0
 9dae2a65637a3e5d  Volocal/Debug/Harness.swift :: Harness.isTestHost#0
+46d242b63ed96a8a  Volocal/Debug/Harness.swift :: Harness.jobSummaries#0
 055dc0d7b26f51ea  Volocal/Debug/Harness.swift :: Harness.jobs#0
 02181739d4fa867d  Volocal/Debug/Harness.swift :: Harness.jsonSafe#0
 4b1af8d41aba6032  Volocal/Debug/Harness.swift :: Harness.launchDate#0
@@ -150,6 +152,7 @@ c23157c90d9e32bc  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore
 84072e67ac216a29  Volocal/Debug/HarnessCommandsCore.swift :: HarnessCommandsCore[hdr]#0
 12f6d749d3a34ade  Volocal/Debug/HarnessCommandsCore.swift :: logger#0
 b06b9c43c0cd7e8d  Volocal/Debug/HarnessCommandsSearch.swift :: <rest>
+096d66c5e2fcc9ca  Volocal/Debug/HarnessCommandsSearch.swift :: HarnessCommandsSearch.cmd:idle_hold#0
 94d4027eba570a2a  Volocal/Debug/HarnessCommandsSearch.swift :: HarnessCommandsSearch.cmd:memory_tool_bounds#0
 9037e5492dce75ce  Volocal/Debug/HarnessCommandsSearch.swift :: HarnessCommandsSearch.cmd:memory_tool_run#0
 209e629621c45ddd  Volocal/Debug/HarnessCommandsSearch.swift :: HarnessCommandsSearch.install#0
@@ -827,6 +830,7 @@ caa387a5c5c9c051  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.conversa
 768381ab0dc0d56e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.countFromUsage#0
 d6dac346eccd5c0e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.countRow#0
 221d7315346fd266  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.countTokens#0
+682567283f2c73e2  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.countToolRows#0
 f8c29d437d32e9ce  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.currentError#0
 564efa32bac42cb5  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.currentMood#0
 d8f6f694dadca9f6  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.currentResponse#0
@@ -944,7 +948,7 @@ f93af89278957e65  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollKey#
 76190aa028b9a630  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollTick#0
 4b372b38790d339d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollupNow#0
 70b8b5eb0dbde4ee  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.routeLog#0
-3853bbafef53c1df  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runToolStep#0
+dfd7b3f15d3a8384  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runToolStep#0
 8ead27be5210c134  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#0
 83b48a5c84de1faf  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#1
 337f203a08ae779e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentBegan#0
@@ -1436,4 +1440,4 @@ f0d31d2200dbf90d  Volocal/Tools/ToolTypes.swift :: ToolSpec.localDescription#0
 8de673a429dc835c  Volocal/Tools/ToolTypes.swift :: Tool[hdr]#0
 429b8fc10eb8abc5  Volocal/Tools/ToolTypes.swift :: Tool[hdr]#1
 ae836106083440a8  docs/ai/evidence/T04/call-calibration.json :: <file>
-24871c1a223d7218  validation/t04.sh :: <file>
+e53ac106b87e48f1  validation/t04.sh :: <file>

@@ -1,56 +1,57 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 642497488.51254106,
-  "id" : "c179833896631336",
-  "launch" : "20261226-193346-9eae",
+  "endMs" : 679787753.10129094,
+  "id" : "c179837626017771",
+  "launch" : "20261227-055710-5cce",
   "ok" : true,
   "result" : {
     "backend" : "remote",
-    "firstTokenMs" : 2258.2485000602901,
+    "firstTokenMs" : 606.4689583145082,
     "history" : 2,
     "recall" : {
-      "block" : "",
-      "ceiling" : 0,
+      "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-16, the user said: My locker combination is 27 14 9.\n2026-12-16, you replied: I'll keep it safe.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+      "ceiling" : 3392,
       "cut" : 3.1549872653504707,
       "embedder" : "bge-small-en-v1.5-q8_0",
-      "freeCells" : 0,
+      "freeCells" : 3392,
+      "gap" : 4.9780680897286356,
       "gapRows" : [
-
+        47
       ],
-      "passed" : 0,
+      "passed" : 1,
       "query" : "What's my locker combination?",
       "rows" : [
-
+        47,
+        48
       ],
-      "rowsSearched" : 0,
+      "rowsSearched" : 92,
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 602.9850416816771,
+      "searchMs" : 256.6903333645314,
       "seq" : 94,
-      "spread" : 0,
+      "spread" : 0.11770919330811154,
       "termRows" : [
 
       ],
-      "tokens" : 0,
+      "tokens" : 87,
       "top" : [
 
       ],
       "topicMatched" : [
 
       ],
-      "totalMs" : 602.98666660673916,
-      "undefined" : "fewer than two rows",
-      "used" : 0
+      "totalMs" : 265.49899997189641,
+      "used" : 2
     },
-    "reply" : "Your locker combination is 27 14 9, as you mentioned earlier.",
+    "reply" : "27 14 9, and I'll keep it safe.",
     "toolCalls" : [
 
     ],
     "toolResults" : [
 
     ],
-    "totalMs" : 7505.9885834343731
+    "totalMs" : 4302.3528750054538
   },
-  "startMs" : 642489981.87416601
+  "startMs" : 679783449.63912499
 }

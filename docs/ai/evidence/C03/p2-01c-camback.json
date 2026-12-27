@@ -1,12 +1,12 @@
 {
   "cmd" : "set_setting",
-  "endMs" : 638916146.840083,
-  "id" : "c1798335392258",
-  "launch" : "20261226-183406-ea05",
+  "endMs" : 686520726.13849998,
+  "id" : "c17983829971405",
+  "launch" : "20261227-074704-b5bf",
   "ok" : true,
   "result" : {
-    "activeModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-    "activePersonaID" : "00000000-0000-0000-0000-00000000D0F1",
+    "activeModelID" : "volocal-v3-Q4_K_S.gguf",
+    "activePersonaID" : "3BC5365D-A99A-4DEE-A4DD-39B73E9B84A7",
     "apiKeyError" : null,
     "apiKeySet" : false,
     "audio" : {
@@ -24,7 +24,7 @@
     },
     "camera" : {
       "intervalMs" : 1000,
-      "mode" : "off",
+      "mode" : "onRequest",
       "position" : "front"
     },
     "catalogRefresh" : false,
@@ -46,6 +46,17 @@
         "flashAttn" : "auto",
         "kvUnified" : false,
         "nBatch" : 512,
+        "nCtx" : 0,
+        "nGpuLayers" : 99,
+        "nSeqMax" : 1,
+        "useMmap" : true
+      },
+      "volocal-v3-Q4_K_S.gguf" : {
+        "cacheTypeK" : "f16",
+        "cacheTypeV" : "f16",
+        "flashAttn" : "auto",
+        "kvUnified" : false,
+        "nBatch" : 512,
         "nCtx" : 1280,
         "nGpuLayers" : 99,
         "nSeqMax" : 1,
@@ -53,7 +64,7 @@
       }
     },
     "debug" : {
-      "moodPrefill" : true,
+      "moodPrefill" : false,
       "sleepScale" : 1
     },
     "face" : {
@@ -65,10 +76,10 @@
       "transcript" : false
     },
     "file" : "settings.json",
-    "lastGoodModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+    "lastGoodModelID" : "volocal-v3-Q4_K_S.gguf",
     "lastSaveError" : null,
     "llm" : {
-      "localModelID" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
+      "localModelID" : "volocal-v3-Q4_K_S.gguf",
       "mode" : "localOnly",
       "remote" : {
         "baseURL" : "http:\/\/100.119.72.125:8080\/v1",
@@ -122,5 +133,5 @@
       "voiceName" : "alba"
     }
   },
-  "startMs" : 638916141.80495799
+  "startMs" : 686520717.12041605
 }

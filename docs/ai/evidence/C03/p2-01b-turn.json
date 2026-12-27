@@ -1,18 +1,18 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 638884516.95458305,
-  "id" : "c179833534812514",
-  "launch" : "20261226-183406-ea05",
+  "endMs" : 686478625.87362504,
+  "id" : "c179838293612926",
+  "launch" : "20261227-074704-b5bf",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 4657.1201666956767,
-    "history" : 14,
+    "firstTokenMs" : 12792.255166685209,
+    "history" : 12,
     "prefix" : {
       "mode" : "checkpoint",
       "recurrent" : true,
-      "reused" : 641,
-      "total" : 1082
+      "reused" : 734,
+      "total" : 1078
     },
     "recall" : {
       "block" : "",
@@ -33,7 +33,7 @@
       "rulesTokens" : 0,
       "rulesUsed" : 0,
       "searchMs" : 0,
-      "seq" : 96,
+      "seq" : 97,
       "skipped" : "off",
       "spread" : 0,
       "termRows" : [
@@ -49,14 +49,17 @@
       "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "I asked you what the very first question I asked, but I can only recall the last 39 questions you shared with me.",
+    "reply" : "Nothing was saved, matey, so I don't know. I don't remember what you said before.",
     "toolCalls" : [
-
+      "search_memory"
     ],
     "toolResults" : [
-
+      {
+        "name" : "search_memory",
+        "text" : "nothing found"
+      }
     ],
-    "totalMs" : 13218.682416598313
+    "totalMs" : 19231.0746666044
   },
-  "startMs" : 638871297.84129095
+  "startMs" : 686459394.18970799
 }

@@ -1,0 +1,90 @@
+{
+  "cmd" : "bg_wait",
+  "endMs" : 675682641.33099997,
+  "id" : "c17983721595136",
+  "launch" : "20261227-044321-438c",
+  "ok" : true,
+  "result" : {
+    "background" : {
+      "build" : {
+        "cellsRead" : 0,
+        "footprintMB" : 0,
+        "readMs" : 0
+      },
+      "forced" : null,
+      "inPlaceRewrites" : 0,
+      "lastBuild" : {
+        "buildTokens" : 945,
+        "cellsRead" : 688,
+        "footprintMB" : 904,
+        "forced" : false,
+        "k" : 24,
+        "leaving" : 32,
+        "readMs" : 2396.7631249999999
+      },
+      "lastSwap" : {
+        "entries" : 688,
+        "ms" : 0.67041700000000004,
+        "positions" : 688,
+        "way" : 1
+      },
+      "mechanism" : 2,
+      "mechanismLabel" : "second sequence in shared cells",
+      "plan" : {
+        "build" : 734,
+        "due" : false,
+        "k" : 2,
+        "leaving" : 0,
+        "path" : "sharedCells",
+        "threshold" : 882
+      },
+      "readCells" : 6160,
+      "readTokensPerSecond" : 295.39000560241868,
+      "stepInProgress" : false,
+      "swaps" : 1,
+      "swapWay" : 1
+    },
+    "idle" : {
+      "blocker" : null,
+      "break" : true,
+      "breakSamples" : 2,
+      "breakSeconds" : 1.5797140000504442,
+      "jobs" : [
+        "prewarm",
+        "build-read",
+        "embedder-load",
+        "notes",
+        "topics",
+        "embedding",
+        "rollup"
+      ],
+      "lastStop" : "configuration",
+      "maxConcurrent" : 1,
+      "paused" : false,
+      "pending" : false,
+      "running" : null,
+      "runs" : {
+        "build-read" : 4,
+        "embedder-load" : 4,
+        "embedding" : 1,
+        "notes" : 3,
+        "prewarm" : 9
+      },
+      "stops" : {
+        "configuration" : 4,
+        "load" : 1
+      },
+      "stopStates" : {
+        "configuration" : {
+          "job" : "embedder-load"
+        },
+        "load" : {
+          "job" : "notes"
+        }
+      }
+    },
+    "reached" : true,
+    "waitedMs" : 0.15306472778320312
+  },
+  "startMs" : 675682640.79750001
+}

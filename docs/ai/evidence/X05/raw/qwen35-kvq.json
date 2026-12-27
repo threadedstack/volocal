@@ -1,25 +1,25 @@
 {
   "cmd" : "kv_quality",
-  "endMs" : 631967991.29487503,
-  "id" : "c17983247763689",
-  "launch" : "20261226-153906-111b",
+  "endMs" : 667403711.36454105,
+  "id" : "c179836387210620",
+  "launch" : "20261227-023041-8919",
   "ok" : true,
   "result" : {
     "arch" : "qwen35",
-    "commonPrefixChars" : 55,
-    "f16Chars" : 92,
-    "identical" : false,
-    "model" : "Qwen_Qwen3.5-2B-Q4_K_S.gguf",
-    "q8Chars" : 82,
+    "commonPrefixChars" : 66,
+    "f16Chars" : 66,
+    "identical" : true,
+    "model" : "volocal-v3-Q4_K_S.gguf",
+    "q8Chars" : 66,
     "runs" : [
       {
         "kv" : "f16",
-        "reply" : "Hello! I see you've asked for three colors, so I'll say hello to you in one sentence: \"Hello",
+        "reply" : "[mood:happy] Red, blue, and green. Hello, I'm so glad to meet you!",
         "report" : {
           "cacheTypeK" : "f16",
           "cacheTypeV" : "f16",
           "flashAttn" : "auto",
-          "measuredResidentMB" : 43.399999999999999,
+          "measuredResidentMB" : 43.799999999999997,
           "nBatch" : 512,
           "nCtx" : 2048,
           "nGpuLayers" : 99,
@@ -30,11 +30,11 @@
           "vocabSize" : 248320
         },
         "template" : "gguf",
-        "tokens" : 24
+        "tokens" : 22
       },
       {
         "kv" : "q8_0",
-        "reply" : "Hello! I see you've asked for three colors, so I'll say: **red, blue, and green**.",
+        "reply" : "[mood:happy] Red, blue, and green. Hello, I'm so glad to meet you!",
         "report" : {
           "cacheTypeK" : "q8_0",
           "cacheTypeV" : "q8_0",
@@ -50,9 +50,9 @@
           "vocabSize" : 248320
         },
         "template" : "gguf",
-        "tokens" : 24
+        "tokens" : 22
       }
     ]
   },
-  "startMs" : 631956359.30787504
+  "startMs" : 667395547.52583301
 }

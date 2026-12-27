@@ -1,79 +1,74 @@
 {
   "cmd" : "recall_probe",
-  "endMs" : 639753922.53199995,
-  "id" : "c179833623013941",
-  "launch" : "20261226-184653-117f",
+  "endMs" : 689503713.42179096,
+  "id" : "c17983859808518",
+  "launch" : "20261227-082454-015c",
   "ok" : true,
   "result" : {
-    "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-26, the user said: What is my locker number at the Quillfeather gym?\n2026-12-26, you replied: I keep my locker number 4417 at the Quillfeather gym.\n2026-12-26, the user said: My locker number at the Quillfeather gym is 4417, please remember it. I keep my blue gym bag, a spare umbrella and my bicycle lock in it, and I use it every morning before class.\n2026-12-26, you replied: I'll remember that your locker number is 4417 at the Quillfeather gym. You keep your blue gym bag, a spare umbrella, and your bicycle lock in it every morning before class.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
-    "ceiling" : 2760,
+    "block" : "[Facts you remember about the user from earlier conversations, use them if they help]\n2026-12-27, the user said: What is my locker number at the Quillfeather gym?\n2026-12-27, you replied: I don't know that.\n[End of memory]\nAnswer the question below from these facts when it is about them.",
+    "ceiling" : 3100,
     "cut" : 3.1549872653504707,
     "embedder" : "bge-small-en-v1.5-q8_0",
-    "freeCells" : 2760,
-    "gap" : 2.806754308425877,
+    "freeCells" : 3100,
+    "gap" : 4.4437799963237801,
     "gapRows" : [
-
+      67
     ],
-    "passed" : 2,
+    "passed" : 1,
     "query" : "What is my locker number at the Quillfeather gym?",
-    "readSpeed" : 1015.9825204337559,
+    "readSpeed" : 949.53310044922341,
     "rows" : [
-      1484,
-      1486,
-      1528,
-      1529
+      67,
+      68
     ],
-    "rowsSearched" : 44,
+    "rowsSearched" : 36,
     "rulesBlock" : "",
     "rulesTokens" : 0,
     "rulesUsed" : 0,
-    "searchMs" : 123.94262501038611,
-    "spread" : 0.31110315857151732,
+    "searchMs" : 70.911708287894726,
+    "spread" : 0.22479106346468528,
     "termRows" : [
-      1484,
-      1486,
-      1528,
-      1529
+      67
     ],
-    "tokens" : 220,
+    "tokens" : 87,
     "top" : [
       {
-        "corrected" : 1.0471705837112866,
+        "corrected" : 1.0826319179078292,
         "cosine" : 0.95989805459976196,
-        "hub" : 0.46052250109220805,
-        "seq" : 1528
+        "hub" : 0.45450945402446546,
+        "seq" : 67
       },
       {
-        "corrected" : 0.8124690631930338,
-        "cosine" : 0.86576956510543823,
-        "hub" : 0.50696704262181336,
-        "seq" : 1484
+        "corrected" : 0.083709886731111516,
+        "cosine" : 0.47125652432441711,
+        "hub" : 0.4761484246504934,
+        "seq" : 41
       },
       {
-        "corrected" : 0.78559867696898977,
-        "cosine" : 0.82609385251998901,
-        "hub" : 0.45448600367495889,
-        "seq" : 1529
+        "corrected" : 0.009401259828380637,
+        "cosine" : 0.43016034364700317,
+        "hub" : 0.46826469019839639,
+        "seq" : 33
       },
       {
-        "corrected" : 0.70153309911061712,
-        "cosine" : 0.78789585828781128,
-        "hub" : 0.46215559306897613,
-        "seq" : 1486
+        "corrected" : -0.022912365607699492,
+        "cosine" : 0.4165460467338562,
+        "hub" : 0.47334972180818258,
+        "seq" : 45
       },
       {
-        "corrected" : 0.17398045302578147,
-        "cosine" : 0.53273510932922363,
-        "hub" : 0.47938674123663649,
-        "seq" : 1490
+        "corrected" : -0.026604105392743271,
+        "cosine" : 0.44100189208984375,
+        "hub" : 0.52595315230520145,
+        "seq" : 37
       }
     ],
     "topicMatched" : [
 
     ],
-    "totalMs" : 132.73154175840318,
-    "used" : 4,
+    "totalMs" : 79.035333357751369,
+    "used" : 2,
     "waitSeconds" : 60
   },
-  "startMs" : 639753789.61475003
+  "startMs" : 689503633.66262496
 }

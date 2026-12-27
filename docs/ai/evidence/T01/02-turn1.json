@@ -1,23 +1,23 @@
 {
   "cmd" : "timeline_turn",
-  "endMs" : 641005513.84375,
-  "id" : "c179833747319734",
-  "launch" : "20261226-191059-7c3f",
+  "endMs" : 687110386.15508294,
+  "id" : "c179838358021368",
+  "launch" : "20261227-075921-b5bd",
   "ok" : true,
   "result" : {
     "backend" : "local",
-    "firstTokenMs" : 4615.6370416283607,
-    "history" : 4,
+    "firstTokenMs" : 2892.2710416372865,
+    "history" : 2,
     "prefix" : {
-      "mode" : "checkpoint",
+      "mode" : "full",
       "recurrent" : true,
-      "reused" : 641,
-      "total" : 711
+      "reused" : 0,
+      "total" : 790
     },
     "recall" : {
       "block" : "",
       "ceiling" : 0,
-      "cut" : 3.1549872653504707,
+      "cut" : 0,
       "embedder" : "bge-small-en-v1.5-q8_0",
       "freeCells" : 0,
       "gapRows" : [
@@ -32,8 +32,9 @@
       "rulesBlock" : "",
       "rulesTokens" : 0,
       "rulesUsed" : 0,
-      "searchMs" : 39.433791651390493,
-      "seq" : 36,
+      "searchMs" : 0,
+      "seq" : 1,
+      "skipped" : "off",
       "spread" : 0,
       "termRows" : [
 
@@ -45,21 +46,17 @@
       "topicMatched" : [
 
       ],
-      "totalMs" : 39.441249915398657,
-      "undefined" : "fewer than two rows",
+      "totalMs" : 0,
       "used" : 0
     },
-    "reply" : "That's a great age for Biscuit to be so lively!",
+    "reply" : "How long has he been getting along with his dog days?",
     "toolCalls" : [
-      "search_memory"
+
     ],
     "toolResults" : [
-      {
-        "name" : "search_memory",
-        "text" : "nothing found"
-      }
+
     ],
-    "totalMs" : 8441.8014166876674
+    "totalMs" : 7238.0457082763314
   },
-  "startMs" : 640997071.36545801
+  "startMs" : 687103145.39416599
 }
