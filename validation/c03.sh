@@ -94,6 +94,23 @@ c 01-open open_settings '{"tab":"brain"}'
 c 01-set ui_set_text "{\"id\":\"brain.nctx.value\",\"text\":\"$N\"}"
 c 01-apply ui_action '{"id":"brain.nctx.apply"}' 200
 loaded 01-wait $N
+# The projector loads after the reload, and the `look` tool and its system text come with it: the size is derived again with them in place.
+for _ in $(seq 1 60); do c 01-vision vision_state '{}'; [ "$(val 01-vision "r['loaded']" 2>/dev/null)" = True ] && break; done
+c 01-need-a2 window_size "{\"messages\":$(seedbody 6 1 | python3 -I -c 'import json,sys;print(json.dumps(json.load(sys.stdin)["messages"]))'),\"asks\":[\"What is my dog called?\"]}" 60
+c 01-need-c2 window_size '{"asks":["What colour is the shape in front of you?","What colour is the shape in this picture?"],"picture":true}' 60
+N2=$(python3 -I - "$EV" <<'PY'
+import json,sys
+ev=sys.argv[1]
+def r(n): d=json.load(open(f"{ev}/p2-{n}.json")); return d.get("result",d)
+print(max(r("01-need-a2")["n"],r("01-need-c2")["n"]))
+PY
+)
+if [ "$N2" != "$N" ]; then
+  N=$N2; echo "override size re-derived with the projector loaded: $N"
+  c 01-set2 ui_set_text "{\"id\":\"brain.nctx.value\",\"text\":\"$N\"}"
+  c 01-apply2 ui_action '{"id":"brain.nctx.apply"}' 200
+  loaded 01-wait2 $N
+fi
 
 mark "before step 1a"
 # 1a. A fact planted early is answered while the window holds it (six exchanges fit the room).
@@ -108,7 +125,7 @@ c 01b-reset reset_chat '{}'
 seed 01b-seed 40 0
 ck "$EV/p2-01b-seed.json" 'r["count"]==80' "RAM holds all 80 seeded messages: there is no entry cap"
 c 01b-turn timeline_turn '{"text":"What was the very first question I asked?"}' 90
-c 01b-budget budget_state '{}'
+c 01b-budget budget_state '{"rows":20}'
 c 01b-state state '{}'
 python3 -I - "$EV" <<'PY' || fail=1
 import json,sys

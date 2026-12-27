@@ -106,7 +106,8 @@ import json,sys
 ld=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
 q,b=ld(sys.argv[1]),ld(sys.argv[2])
 body=json.loads(b["body"]); msgs=body["messages"]
-sysmsg=msgs[0]["content"]; others=[m["content"] if isinstance(m["content"],str) else json.dumps(m["content"]) for m in msgs[1:]]
+sysmsg=msgs[0]["content"]; # A tool result may carry rows a note in the block covers (the note is a summary): the rows the request carries verbatim are the live window's messages.
+others=[m["content"] if isinstance(m["content"],str) else json.dumps(m["content"]) for m in msgs[1:] if m.get("role")!="tool"]
 ok=True
 def gate(n,c,d=""):
     global ok; ok&=bool(c); print(("PASS " if c else "FAIL ")+n+(" "+d if d else ""))

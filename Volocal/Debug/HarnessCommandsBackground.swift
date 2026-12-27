@@ -99,7 +99,7 @@ enum HarnessCommandsBackground {
         }
 
         // Waits inside the app (no polling by the script) for `for`: `prewarm` (the last reply is final and its prefix is read; a build may still be running after it), `build` (the build
-        // lane holds cells), `swap` (a step swapped or rewrote in place since `after` = the swap count the caller read) or `idle` (no job runs
+        // lane holds cells), `swap` (a step swapped or rewrote in place since `after` = the swap count the caller read), `step` (a step is running or has swapped since `after`) or `idle` (no job runs
         // and none is waiting). Returns `bg_state`'s background part and the wait.
         h.register("bg_wait") { args in
             let what = (args["for"] as? String) ?? "idle"
@@ -117,11 +117,12 @@ enum HarnessCommandsBackground {
                     guard let ctx = local.context else { return false }
                     return await ctx.jobResident(.build) > 0
                 case "swap": return local.background.swaps + local.background.inPlaceRewrites > after
+                case "step": return local.background.current != nil || local.background.swaps + local.background.inPlaceRewrites > after
                 case "idle": return pipeline.idle.runningJob == nil && !pipeline.idle.pending
                 default: return false
                 }
             }
-            guard ["prewarm", "build", "swap", "idle"].contains(what) else { throw HarnessError("for: prewarm | build | swap | idle") }
+            guard ["prewarm", "build", "swap", "step", "idle"].contains(what) else { throw HarnessError("for: prewarm | build | swap | step | idle") }
             while Date().timeIntervalSince(t0) < timeout {
                 if await reached() { break }
                 try await Task.sleep(for: .milliseconds(25))

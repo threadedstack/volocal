@@ -119,7 +119,9 @@ fi
 # --- free the projector: the footprint returns to where it started (within 50 MB)
 $D cmd vision_load '{"on":false}' > "$EV/V02-unload.json"
 expect "$EV/V02-unload.json" 'not r["loaded"]' "projector freed"
-cp "$EV/V02-unload.json" "$EV/V02-memory-after.json"
+# The same kind of turn as before the baseline is run again, so the rolling checkpoints the image turns left do not count as the projector's footprint.
+$D cmd llm_conversation '{"prompts":["Say hi."],"reuse":true,"maxTokens":8,"greedy":true}' 240 > "$EV/V02-warm-after.json"
+$D cmd vision_load '{"on":false}' > "$EV/V02-memory-after.json"
 python3 -I - "$EV" <<'PY' || fail "footprint after free is not within 50 MB of the start"
 import json,sys
 ev=sys.argv[1]

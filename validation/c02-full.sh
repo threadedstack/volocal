@@ -144,7 +144,7 @@ REACHED=0
 for i in 1 2 3 4 5 6 7 8; do
   c "fill$i" bg_fill '{"margin":1,"messageTokens":90}' 120
   c "t$i" timeline_turn "{\"text\":\"Tell me a small thing about the number $((i+6)), in one short sentence.\",\"timeout\":300}" 320
-  c "wt$i" bg_wait '{"for":"prewarm","timeout":240}' 260
+  c "wt$i" bg_wait '{"for":"step","timeout":30}' 50   # read while the step runs: the prewarm lasts as long as the build
   c st1 bg_state
   [ "$(j st1 'r["stepInProgress"] or r["swaps"]+r["inPlaceRewrites"]>'"$SW0")" = true ] && { REACHED=1; break; }
 done
