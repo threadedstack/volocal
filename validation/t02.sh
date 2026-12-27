@@ -46,8 +46,12 @@ PY
 PARA='{"query":"Which of my siblings relocated to Portugal?","limit":3}'
 NAME='{"query":"Okonkwo-Hale","limit":3}'
 
+# However the run ends, the notes job is released.
+restore() { c 99-hold idle_hold '{"jobs":[]}'; }
+trap restore EXIT
 $D deploy > "$EV/deploy.log" 2>&1 || { echo "FAIL deploy"; exit 1; }
 c 00-ready wait_ready '{"timeout":240}' 260
+c 00-hold idle_hold '{"jobs":["notes"]}'   # no note is written during the run: the search and the first token times are the only idle work measured
 c 00-isolate mic_isolate '{"on":true}'   # this check is not about acoustics: the room stays out of it
 c 00-erase timeline_erase '{}'
 until_state 00-settled 'r["model"]["state"]!="downloading"' 180
@@ -71,6 +75,7 @@ c 01-erase timeline_erase '{}'
 # 2. Normal boot: the model is fetched in the background after the core models, verified, and loaded in a break.
 $D terminate > /dev/null; $D launch > "$EV/02-launch.log" 2>&1
 c 02-ready wait_ready '{"timeout":240}' 260
+c 02-hold idle_hold '{"jobs":["notes"]}'   # the relaunch cleared the hold
 c 02-isolate mic_isolate '{"on":true}'   # this check is not about acoustics: the room stays out of it
 c 02-llm llm_config '{"maxTokens":48}'
 until_state 02-downloaded 'r["model"]["state"]=="ready"' 180
@@ -85,15 +90,16 @@ ck2 "$EV/02-turn.json" "$EV/02-after.json" 'len(a["reply"].strip())>0 and b["emb
 
 # 3. The planted turns, then first-token times of four turns before the backlog exists.
 c 03-plant timeline_seed '{"turns":[{"role":"user","text":"My sister Maya moved to Lisbon last spring to open a bakery.","daysAgo":40},{"role":"assistant","text":"That sounds like a big step for her.","daysAgo":40},{"role":"user","text":"The dentist I see now is Dr. Okonkwo-Hale on Marsh Street.","daysAgo":12},{"role":"assistant","text":"Good to know.","daysAgo":12}]}'
-Q=("Name an animal." "Name a fruit." "Name a city." "Name a planet.")
-for i in 0 1 2 3; do c 03-reset reset_chat '{}'; c "03-before-$i" timeline_turn "{\"text\":\"${Q[$i]}\"}" 90; done
+Q="Say good morning to me."
+c 03-reset reset_chat '{}'; c 03-prime timeline_turn "{\"text\":\"$Q\"}" 90   # one warm turn first: the four timed ones run on a warmed model
+for i in 0 1 2 3; do c 03-reset reset_chat '{}'; c "03-before-$i" timeline_turn "{\"text\":\"$Q\"}" 90; done
 until_state 03-drained 'r["backlog"]==0' 60
 
 # 4. Turns to embed (6000: at about 6 ms a text on this phone, 500 are done before the second turn starts): the same
 # four turns run while the backlog is worked off in the breaks.
 c 04-seed embed_backlog '{"seed":6000}'
 until_state 04-started "r[\"vectors\"]>$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("result",d)["vectors"])' "$EV/04-seed.json")" 30
-for i in 0 1 2 3; do c 04-reset reset_chat '{}'; c "04-during-$i" timeline_turn "{\"text\":\"${Q[$i]}\"}" 90; [ $i = 0 ] && c 04-mid idle_state '{}'; done
+for i in 0 1 2 3; do c 04-reset reset_chat '{}'; c "04-during-$i" timeline_turn "{\"text\":\"$Q\"}" 90; [ $i = 0 ] && c 04-mid idle_state '{}'; done
 c 04-wait embed_backlog '{"wait":true,"timeout":150}' 160
 ck2 "$EV/04-seed.json" "$EV/04-mid.json" 'a["seeded"]==6000 and b["backlog"]>0 and b["vectors"]>a["vectors"] and b["idle"]["stops"].get("turn",0)>a["idle"]["stops"].get("turn",0)' "the backlog is worked on in the breaks around a turn, and the turn stops the running job"
 ck2 "$EV/04-seed.json" "$EV/04-wait.json" 'b["backlog"]==0 and b["vectors"]>=a["vectors"]+6000 and b["idle"]["maxConcurrent"]==1 and b["job"]["failed"]==0 and b["idle"]["stops"].get("reset",0)>a["idle"]["stops"].get("reset",0)' "all 6000 turns are embedded, one job at a time; Reset chat stopped the running job too"
@@ -236,5 +242,6 @@ c 09-close close_settings '{}'
 c 10-erase timeline_erase '{}'
 c 10-state timeline_state '{}'
 ck "$EV/10-state.json" 'all(v==0 for v in r["tables"].values())' "the run's rows and vectors are erased"
+restore; trap - EXIT
 [ $fail = 0 ] && echo "T02 PASS" || echo "T02 FAIL"
 exit $fail

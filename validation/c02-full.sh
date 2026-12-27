@@ -156,13 +156,14 @@ c w4 bg_wait "{\"for\":\"swap\",\"after\":$SW0,\"timeout\":400}" 420
 ck "$EV/$KEY-full-w4.json" 'r["reached"]' "the build was swapped in the breaks"
 c st2 bg_state
 c w5 bg_wait '{"for":"prewarm","timeout":240}' 260
+c st2b bg_state
 c after bg_turn '{"audio":"c02f-q4.aiff","limitS":300}' 320
 c st3 bg_state
 python3 -I - "$EV" "$KEY" "$STATE/fill.json" <<'PY' || fail=1
 import json,sys
 ev,key=sys.argv[1:3]
 ld=lambda n:(lambda d:d.get("result",d))(json.load(open(f"{ev}/{key}-full-{n}.json")))
-due,st2,st3=ld("st1"),ld("st2"),ld("st3")
+due,st2,st2b,st3=ld("st1"),ld("st2"),ld("st2b"),ld("st3")
 before,during,after=ld("before"),ld("during"),ld("after")
 ok=True
 def gate(name,c,detail=""):
@@ -173,7 +174,7 @@ gate("the step is in the evidence: B, k, build time, footprint with the build in
 gate("no memory warning during the step",st3["memoryWarnings"]==json.load(open(sys.argv[3]))["warnings"],"warnings %s"%st3["memoryWarnings"])
 gate("first-word delay measured before, during and after the step",all(t["firstAudioMs"]>0 and t["firstTokenMs"]>0 for t in (before,during,after)),
      "first token/audio ms: before %.0f/%.0f, during %.0f/%.0f, after %.0f/%.0f"%(before["firstTokenMs"],before["firstAudioMs"],during["firstTokenMs"],during["firstAudioMs"],after["firstTokenMs"],after["firstAudioMs"]))
-gate("the turn after the swap read only its new message",after["reused"]>=st2["lastSwap"]["entries"]-1,"reused %s of %s (swapped prompt %s)"%(after["reused"],after["promptTokens"],st2["lastSwap"]["entries"]))
+gate("the turn after the swap read only its new message",after["reused"]>=st2b["lastSwap"]["entries"]-1,"reused %s of %s (swapped prompt %s)"%(after["reused"],after["promptTokens"],st2b["lastSwap"]["entries"]))
 gate("no audio underruns on the turns around the step",all(t["underruns"]==0 for t in (before,during,after)),"%s"%[t["underruns"] for t in (before,during,after)])
 gate("no turn exceeded the window",all(t["promptTokens"]<=st3["nCtx"] for t in (before,during,after)))
 sys.exit(0 if ok else 1)

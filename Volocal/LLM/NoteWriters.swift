@@ -25,15 +25,27 @@ final class LocalNoteWriter: NoteWriter {
 
     /// The prompt as the model reads it: system and user message through its template, no tools, thinking off, no `[mood:` prefill, and the
     /// answer begun with the form's first label (`CompactionJob.noteLabel`), so the model continues the note whatever it was trained to reply with.
-    func prompt(for request: NoteRequest) -> String {
+    func prompt(for request: NoteRequest, begun: String = CompactionJob.noteLabel) -> String {
         provider.template.render([ChatMessage(role: .system, content: request.system), ChatMessage(role: .user, content: request.user)],
-                                 addGenerationPrompt: true, thinking: .off, tooling: nil) + CompactionJob.noteLabel
+                                 addGenerationPrompt: true, thinking: .off, tooling: nil) + begun
     }
 
     func write(_ request: NoteRequest, stop: IdleStop) async -> NoteWriteResult {
         guard let ctx = provider.llamaContext, !provider.isInactive, !provider.isBackgrounded, !provider.isGenerating else { return .unavailable("no local model ready") }
         provider.attach(stop: stop)
-        let text = prompt(for: request)
+        let first = await generate(ctx, request, begun: CompactionJob.noteLabel, stop: stop)
+        guard case .written(let out) = first, let begun = CompactionJob.factsPrefill(for: out) else { return first }
+        // The note came without its `FACTS:` lines: the answer is continued from the note and the label.
+        switch await generate(ctx, request, begun: begun, stop: stop) {
+        case .written(let whole): return .written(whole)
+        case .stopped: return .stopped
+        default: return first
+        }
+    }
+
+    /// One generation of the answer from `begun`: the written text begins with it.
+    private func generate(_ ctx: LlamaContext, _ request: NoteRequest, begun: String, stop: IdleStop) async -> NoteWriteResult {
+        let text = prompt(for: request, begun: begun)
         let addSpecial = provider.template.addSpecial(forRendered: text)
         let params = Self.sampling(maxTokens: request.maxTokens)
         while true {
@@ -44,7 +56,7 @@ final class LocalNoteWriter: NoteWriter {
             catch { return .failed(error.localizedDescription) }
             if step.stopped { lastStop = step.stoppedBy; return .stopped }
             if step.noRoom { return .unavailable("no cells for the note job") }
-            if step.complete { return .written(NoteOutput(text: CompactionJob.noteLabel + step.text, finished: step.finished, tokens: step.generatedTokens)) }
+            if step.complete { return .written(NoteOutput(text: begun + step.text, finished: step.finished, tokens: step.generatedTokens)) }
         }
     }
 }
@@ -67,9 +79,9 @@ final class RemoteNoteWriter: NoteWriter {
     nonisolated static func prefillsNote(_ cfg: RemoteServerConfig) -> Bool { cfg.serverType == .llamaCpp }
 
     /// The request's messages: system and user, then (for a server that continues it) the begun answer.
-    nonisolated static func messages(for request: NoteRequest, config cfg: RemoteServerConfig) -> [ChatMessage] {
+    nonisolated static func messages(for request: NoteRequest, config cfg: RemoteServerConfig, begun: String = CompactionJob.noteLabel) -> [ChatMessage] {
         var m = [ChatMessage(role: .system, content: request.system), ChatMessage(role: .user, content: request.user)]
-        if prefillsNote(cfg) { m.append(ChatMessage(role: .assistant, content: CompactionJob.noteLabel)) }
+        if prefillsNote(cfg) { m.append(ChatMessage(role: .assistant, content: begun)) }
         return m
     }
 
@@ -80,8 +92,20 @@ final class RemoteNoteWriter: NoteWriter {
         let cfg = config()
         if let why = RemoteDiagnostics.validate(cfg) { return .unavailable(why) }
         do { try NetworkGate.allow(.remote) } catch { return .unavailable(error.localizedDescription) }
+        let first = await generate(request, config: cfg, begun: CompactionJob.noteLabel, stop: stop)
+        guard case .written(let out) = first, Self.prefillsNote(cfg), let begun = CompactionJob.factsPrefill(for: out) else { return first }
+        // The note came without its `FACTS:` lines: the answer is continued from the note and the label.
+        switch await generate(request, config: cfg, begun: begun, stop: stop) {
+        case .written(let whole): return .written(whole)
+        case .stopped: return .stopped
+        default: return first
+        }
+    }
+
+    /// One request for the answer from `begun`: the written text begins with it when the server continued it.
+    private func generate(_ request: NoteRequest, config cfg: RemoteServerConfig, begun: String, stop: IdleStop) async -> NoteWriteResult {
         let params = LocalNoteWriter.sampling(maxTokens: request.maxTokens)
-        let messages = Self.messages(for: request, config: cfg)
+        let messages = Self.messages(for: request, config: cfg, begun: begun)
         let prefilled = Self.prefillsNote(cfg)
         let off = thinkingOff()
         let task = Task.detached { () -> Result<NoteOutput, Error> in
@@ -92,7 +116,7 @@ final class RemoteNoteWriter: NoteWriter {
         let result = await task.value
         if stop.requested { return .stopped }
         switch result {
-        case .success(let o): return .written(prefilled ? NoteOutput(text: CompactionJob.noteLabel + o.text, finished: o.finished, tokens: o.tokens) : o)
+        case .success(let o): return .written(prefilled ? NoteOutput(text: begun + o.text, finished: o.finished, tokens: o.tokens) : o)
         case .failure(let e): return .failed(e.localizedDescription)
         }
     }

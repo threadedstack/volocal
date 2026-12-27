@@ -47,6 +47,7 @@ c 00-settings get_settings '{}'
 MODE=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["result"]["llm"]["mode"])' "$EV/00-settings.json")
 # The wait the phone had before this check (a number, or "auto"): put back after the check.
 WAIT0=$(python3 -I -c 'import json,sys; v=json.load(open(sys.argv[1]))["result"].get("memory",{}).get("longestWaitSeconds"); print(json.dumps(v if v else "auto"))' "$EV/00-settings.json")
+RECALL0=$(python3 -I -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))["result"]["memory"]["autoRecall"]))' "$EV/00-settings.json")   # put back after the check
 c 00-mode set_llm_mode '{"mode":"localOnly"}'
 c 00-llm-before llm_config '{}'
 BEFORE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"]; print([r["maxTokens"], r["temperature"], r["userSet"]])' "$EV/00-llm-before.json")
@@ -55,7 +56,7 @@ REMOTE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"
 restore() {
   c 99-hold idle_hold '{"jobs":[]}'
   c 99-isolate mic_isolate '{"on":false}'
-  c 99-recall set_setting '{"key":"memory.autoRecall","value":true}'
+  c 99-recall set_setting "{\"key\":\"memory.autoRecall\",\"value\":$RECALL0}"
   c 99-wait set_setting "{\"key\":\"memory.longestWaitSeconds\",\"value\":$WAIT0}"
   c 99-mode set_llm_mode "{\"mode\":\"$MODE\"}"
   c 99-remote set_remote "$REMOTE"

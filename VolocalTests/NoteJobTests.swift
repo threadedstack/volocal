@@ -325,6 +325,48 @@ final class NoteJobTests: XCTestCase {
         XCTAssertEqual(messages[2]["content"] as? String, "NOTE:")
     }
 
+    private func continuedWriter(first: String, second: String) async throws -> (RemoteNoteWriter, LoopbackServer) {
+        let server = try LoopbackServer()
+        try await server.start()
+        let a: [LoopbackServer.Step] = [.send(LoopbackServer.head()), .send(LoopbackServer.chunk(first, finish: "stop")), .send("data: [DONE]\r\n\r\n"), .close]
+        let b: [LoopbackServer.Step] = [.send(LoopbackServer.head()), .send(LoopbackServer.chunk(second, finish: "stop")), .send("data: [DONE]\r\n\r\n"), .close]
+        server.stepsFor = { $0.contains("FACTS:") ? b : a }
+        var cfg = RemoteServerConfig()
+        cfg.baseURL = server.base; cfg.modelName = "big"; cfg.timeoutSeconds = 5
+        return (RemoteNoteWriter(config: { cfg }, thinkingOff: { true }, window: { 4096 }), server)
+    }
+
+    func testTheRemoteWriterAsksForTheFactsWhenTheNoteCameWithoutThem() async throws {
+        let (writer, server) = try await continuedWriter(first: " A short note.", second: "my locker is 4417")
+        defer { server.stop() }
+        let result = await writer.write(NoteRequest(system: "SYS", user: "Conversation:\nUser: hi", maxTokens: 77), stop: IdleStop())
+        guard case .written(let out) = result else { return XCTFail("\(result)") }
+        XCTAssertEqual(out.text, "NOTE: A short note.\nFACTS:\n- my locker is 4417")
+        XCTAssertEqual(server.requests.count, 2)
+        let body = try XCTUnwrap(server.requests[1].components(separatedBy: "\r\n\r\n").last?.data(using: .utf8))
+        let messages = try XCTUnwrap((try JSONSerialization.jsonObject(with: body) as? [String: Any])?["messages"] as? [[String: Any]])
+        XCTAssertEqual(messages.last?["role"] as? String, "assistant")
+        XCTAssertEqual(messages.last?["content"] as? String, "NOTE: A short note.\nFACTS:\n- ")
+        let parsed = try CompactionJob.parse(out.text, finished: out.finished).get()
+        XCTAssertEqual(parsed.facts, ["my locker is 4417"])
+    }
+
+    func testTheRemoteWriterTakesNoneAsTheFacts() async throws {
+        let (writer, server) = try await continuedWriter(first: " A short note.", second: "none")
+        defer { server.stop() }
+        guard case .written(let out) = await writer.write(NoteRequest(system: "SYS", user: "u", maxTokens: 77), stop: IdleStop()) else { return XCTFail("no answer") }
+        XCTAssertEqual(try CompactionJob.parse(out.text, finished: out.finished).get().facts, [])
+        XCTAssertEqual(try CompactionJob.parse(out.text, finished: out.finished).get().note, "A short note.")
+    }
+
+    func testTheRemoteWriterMakesOneRequestWhenTheFactsAreThere() async throws {
+        let (writer, server) = try await continuedWriter(first: " A short note.\nFACTS:\n- a fact", second: "never asked")
+        defer { server.stop() }
+        guard case .written(let out) = await writer.write(NoteRequest(system: "SYS", user: "u", maxTokens: 77), stop: IdleStop()) else { return XCTFail("no answer") }
+        XCTAssertEqual(out.text, "NOTE: A short note.\nFACTS:\n- a fact")
+        XCTAssertEqual(server.requests.count, 1)
+    }
+
     func testTheRemoteWriterReportsALengthCutAndAServerError() async throws {
         let server = try LoopbackServer()
         try await server.start()

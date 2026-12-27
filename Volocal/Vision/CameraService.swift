@@ -408,12 +408,14 @@ final class CameraService: ObservableObject {
     }
 
     /// A reference to the newest frame; its conversion runs only when `convert` is called.
-    func capturedFrame(maxSide: Int) -> CapturedFrame? {
+    /// `delivery`: the continuous delivery's call; a per-frame fixture source moves to its next image only there.
+    func capturedFrame(maxSide: Int, delivery: Bool = false) -> CapturedFrame? {
         #if DEBUG
         if let f = fixture {
             let seq = engine.slot.currentSequence
+            let index = f.perFrame ? f.index(advancing: delivery) : nil
             return CapturedFrame(sequence: seq) { [weak self] in
-                guard let img = await Task.detached(priority: .userInitiated, operation: { f.frame(maxSide: maxSide) }).value else { return nil }
+                guard let img = await Task.detached(priority: .userInitiated, operation: { f.frame(maxSide: maxSide, index: index) }).value else { return nil }
                 self?.note(img); return img
             }
         }
@@ -456,7 +458,7 @@ final class CameraService: ObservableObject {
                 #endif
                 guard self.wantsFrame() else { continue }
                 guard fromFixture || self.engine.slot.currentSequence != self.deliveredSequence,
-                      let frame = self.capturedFrame(maxSide: maxSide) else { continue }
+                      let frame = self.capturedFrame(maxSide: maxSide, delivery: true) else { continue }
                 self.deliveredSequence = frame.sequence
                 self.onFrame?(frame)
             }
@@ -476,22 +478,39 @@ final class CameraService: ObservableObject {
     // MARK: Debug fixture source
 
     #if DEBUG
+    /// The deliveries a per-frame fixture has made.
+    final class FixtureCounter: @unchecked Sendable {
+        private let lock = NSLock()
+        private var n = 0
+        /// The count before this delivery, which it then adds to.
+        func advance() -> Int { lock.lock(); defer { lock.unlock() }; defer { n += 1 }; return n }
+        /// The last delivery's number (0 before the first).
+        var latest: Int { lock.lock(); defer { lock.unlock() }; return max(0, n - 1) }
+    }
+
     private struct Fixture {
         let names: [String]
         let images: [CGImage]
         let cycleMs: Int
+        /// One image per delivery, in order, instead of by time.
+        var perFrame = false
+        let counter = FixtureCounter()
         let started = ProcessInfo.processInfo.systemUptime
 
-        func frame(maxSide: Int) -> VisionImage? {
+        /// The image number for a call: the next one on a delivery, the last delivered one otherwise.
+        func index(advancing: Bool) -> Int { advancing ? counter.advance() : counter.latest }
+
+        /// `index`: the delivery number of a per-frame source; nil picks by time.
+        func frame(maxSide: Int, index: Int? = nil) -> VisionImage? {
             guard !images.isEmpty else { return nil }
-            let i = cycleMs > 0 ? Int((ProcessInfo.processInfo.systemUptime - started) * 1000) / cycleMs % images.count : 0
+            let i = index.map { $0 % images.count } ?? (cycleMs > 0 ? Int((ProcessInfo.processInfo.systemUptime - started) * 1000) / cycleMs % images.count : 0)
             return VisionImage(cgImage: images[i], maxSide: maxSide)
         }
     }
 
     /// Frames come from image files instead of the sensor (content checks). Empty restores the sensor. Relative paths
-    /// resolve in `Documents/harness/vision/`. With several files they cycle every `cycleMs` (0 = the first only).
-    func useFixtureFrames(_ urls: [URL], cycleMs: Int) throws {
+    /// resolve in `Documents/harness/vision/`. With several files they cycle every `cycleMs` (0 = the first only), or with `perFrame` one image per delivered frame.
+    func useFixtureFrames(_ urls: [URL], cycleMs: Int, perFrame: Bool = false) throws {
         guard !urls.isEmpty else { fixture = nil; logger.info("[camera] source=sensor"); return }
         var images: [CGImage] = []
         for u in urls {
@@ -500,8 +519,8 @@ final class CameraService: ObservableObject {
             }
             images.append(img)
         }
-        fixture = Fixture(names: urls.map(\.lastPathComponent), images: images, cycleMs: cycleMs)
-        logger.info("[camera] source=files files=\(urls.map(\.lastPathComponent).joined(separator: ",")) cycleMs=\(cycleMs)")
+        fixture = Fixture(names: urls.map(\.lastPathComponent), images: images, cycleMs: cycleMs, perFrame: perFrame)
+        logger.info("[camera] source=files files=\(urls.map(\.lastPathComponent).joined(separator: ",")) cycleMs=\(cycleMs) perFrame=\(perFrame)")
     }
 
     var fixtureNames: [String]? { fixture?.names }

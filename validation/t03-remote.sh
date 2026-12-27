@@ -38,13 +38,14 @@ c r00-isolate mic_isolate '{"on":true}'
 c r00-settings get_settings '{}'
 MODE=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["result"]["llm"]["mode"])' "$EV/r00-settings.json")
 c r00-llm-before llm_config '{}'
+RECALL0=$(python3 -I -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))["result"]["memory"]["autoRecall"]))' "$EV/r00-settings.json")   # put back after the check
 BEFORE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"]; print([r["maxTokens"], r["temperature"], r["userSet"]])' "$EV/r00-llm-before.json")
 REMOTE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"]["llm"]["remote"]; print(json.dumps({"baseURL": r["baseURL"], "modelName": r["modelName"]}))' "$EV/r00-settings.json")
 restore() {
   c r99-hold idle_hold '{"jobs":[]}'
   c r99-isolate mic_isolate '{"on":false}'
   c r99-wait set_setting '{"key":"memory.longestWaitSeconds","value":"auto"}'
-  c r99-recall set_setting '{"key":"memory.autoRecall","value":true}'
+  c r99-recall set_setting "{\"key\":\"memory.autoRecall\",\"value\":$RECALL0}"
   c r99-mode set_llm_mode "{\"mode\":\"$MODE\"}"
   c r99-remote set_remote "$REMOTE"
   c r99-llm llm_config '{"greedy":false}'

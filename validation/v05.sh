@@ -134,8 +134,8 @@ CHOSEN=$(python3 -I -c "import json;print(json.load(open('$EV/V05-rates.json'))[
 if [ "$SHIPPED" = "$CHOSEN" ]; then echo "PASS shipped default interval $SHIPPED ms = measured"; else echo "FAIL shipped default interval $SHIPPED ms != measured $CHOSEN ms (set CameraSettings.defaultIntervalMs from docs/ai/evidence/V05/V05-rates.json)"; fail=1; fi
 
 # --- 2. conversation: red then blue
-# the colour changes every 1.5 intervals (never a divisor of the interval, or every sample would land on the same colour)
-c 30-source camera_source "{\"files\":[\"red-circle.png\",\"blue-square.png\"],\"cycleMs\":$((CHOSEN * 3 / 2))}"
+# the colour changes with every delivered frame: one fixture image per delivery, in order
+c 30-source camera_source "{\"files\":[\"red-circle.png\",\"blue-square.png\"],\"perFrame\":true}"
 c 31-reset reset_chat '{}'
 c 32-set camera "{${FORCE}\"mode\":\"continuous\",\"intervalMs\":$CHOSEN}" 240
 c 32-flow wait_frames '{"count":3,"timeout":60}' 70   # camera_source cleared the window: it holds only fixture frames
