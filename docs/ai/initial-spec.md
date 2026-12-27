@@ -171,14 +171,14 @@ The AI can see through the iPhone camera, with the local model or the remote LLM
 <!-- V05-rates:begin -->
 | interval ms | capture fps | encoded fps | drops/s | encode ms p50 | encode ms p95 | frames/turn | ttft ms |
 |---|---|---|---|---|---|---|---|
-| 5000 | 0.17 | 0.17 | 0 | 142 | 142 | 2 | 146 |
-| 2000 | 0.5 | 0.5 | 0 | 133 | 140 | 3 | 444 |
-| 1000 | 1 | 1 | 0 | 134 | 137 | 3 | 445 |
-| 500 | 2 | 2 | 0 | 135 | 219 | 3 | 597 |
-| 200 | 5 | 1.33 | 3.83 | 713 | 1139 | 3 | 950 |
-| 100 | 10.17 | 1.17 | 9 | 483 | 1215 | 3 | 1044 |
+| 5000 | 0.17 | 0.17 | 0 | 130 | 130 | 1 | 155 |
+| 2000 | 0.5 | 0.5 | 0 | 142 | 150 | 3 | 450 |
+| 1000 | 1 | 1 | 0 | 164 | 169 | 3 | 1018 |
+| 500 | 2 | 1.83 | 0.17 | 492 | 679 | 3 | 634 |
+| 200 | 5.17 | 1 | 4.33 | 826 | 1046 | 3 | 1168 |
+| 100 | 10 | 1 | 9 | 623 | 1267 | 3 | 1061 |
 
-Default interval: 500 ms (smallest interval with no drops).
+Default interval: 1000 ms (smallest interval with no drops).
 <!-- V05-rates:end -->
 * **Context:** only the newest image set (the latest on-request image, or the latest turn's frames) stays in the prompt as images; older image turns become the text `(camera image)`. `PromptFitter` counts image tokens; the newest image set is protected like the newest user turn; older history is dropped first.
 * **Vision models (PocketPal port):** a model can see when it has a paired projector (`mmproj` GGUF).
