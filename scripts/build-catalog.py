@@ -110,7 +110,7 @@ def geometry(b):
 # mmap'd and excluded), measured on the iPhone 13 Pro Max by the harness `est_probe` / `[mem] est= actual=` (D05).
 # Quant does not change it (same geometry, same graph). Entries without a measurement use the formula alone.
 MEASURED_LOAD_MB = {
-    "volocal-v3-Q4_K_S.gguf": 97.0,
+    "volocal-v3-Q4_K_S.gguf": 124.5,
     "Llama-3.2-1B-Instruct-Q4_K_M.gguf": 136.0,
 }
 

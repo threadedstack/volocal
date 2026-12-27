@@ -19,9 +19,9 @@ enum ContextSizing {
     /// of the seconds and, after launch, reads the voice model back from disk at the start of a sentence; at 36864 none of 18
     /// sentences started slowly). With the inputs the app really passes for the default model (the weights file
     /// 1188.6 MB), that total is: other models 280 + projector and encoder buffer 653.3 + weights 1188.6 + non-KV
-    /// buffers 73 + KV 432.0 = 2626.9 MB, so the headroom is 4096 - 2626.9 = 1469.1 MB, rounded down to 1469. The default model
+    /// buffers 100.5 + KV 432.0 = 2654.4 MB, so the headroom is 4096 - 2654.4 = 1441.6 MB, rounded down to 1441. The default model
     /// then gets the measured size (evidence file above).
-    static let headroomBytes: UInt64 = 1469 * 1_048_576
+    static let headroomBytes: UInt64 = 1441 * 1_048_576
 
     /// What fits: the KV cache gets what is left of the launch limit after the headroom, the other models, the projector
     /// (`reserveBytes`), the weights and the fixed costs, divided by the KV bytes per token. All of it is a fixed number or comes from
