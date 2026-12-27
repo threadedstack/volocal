@@ -137,6 +137,10 @@ final class IdleWork {
     var tick: Duration = .milliseconds(250)
 
     private(set) var jobs: [IdleJob] = []
+    #if DEBUG
+    /// Harness: the jobs (by name) the runner skips.
+    var debugHeld = Set<String>()
+    #endif
     private(set) var runningJob: String?
     private var runningUsesChatModel = false
     private var deferredForCamera = false
@@ -294,6 +298,9 @@ final class IdleWork {
         while !stop.requested {
             var next: IdleJob?
             for job in jobs where !idle.contains(ObjectIdentifier(job)) {
+                #if DEBUG
+                if debugHeld.contains(job.name) { continue }
+                #endif
                 // Camera pre-decode owns the chat model (4.5): its jobs wait, and stay pending for when it stops.
                 if job.usesChatModel, signals().cameraPreDecode { deferredForCamera = true; continue }
                 if await job.hasWork() { next = job; break }

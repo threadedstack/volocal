@@ -37,7 +37,17 @@ c 01-reset set_remote "{\"baseURL\":\"$BASE\",\"modelName\":\"local\"}"
 c 02-open open_settings '{"tab":"remote"}'; sleep 0.8
 st 02-state
 ck "$EV/02-state.json" "r['ui']['settingsTab']=='remote' and r['settings']['llm']['remote']['baseURL']=='$BASE'" "Remote tab shows the default tailnet URL"
-c 02-tree ui_tree '{}'
+# A lazy list registers the controls of the rows it has built: the top rows are read first, then the list is scrolled to its end, and the two lists are one tree.
+c 02-tree-top ui_tree '{}'
+c 02-scroll ui_scroll_to '{"id":"remote.test"}'
+c 02-tree-bottom ui_tree '{}'
+python3 -I - "$EV" <<'PY'
+import json,sys
+ev=sys.argv[1]
+def r(n): d=json.load(open(f"{ev}/{n}.json")); return d.get("result",d)
+u={e["id"]:e for e in r("02-tree-top")+r("02-tree-bottom")}
+json.dump({"result":sorted(u.values(),key=lambda e:e["id"])},open(f"{ev}/02-tree.json","w"))
+PY
 ck "$EV/02-tree.json" 'all(any(e["id"]==i for e in r) for i in ["remote.baseURL","remote.modelName","remote.apiKey","remote.fetchModels","remote.timeout.inc","remote.test"])' "ui_tree lists the Remote controls"
 shot S04-default
 
@@ -49,6 +59,7 @@ ck "$EV/03-state.json" "r['settings']['llm']['remote']['timeoutSeconds']==3.0 an
 c 03-dec ui_action '{"id":"remote.timeout.dec"}'
 
 # Server up: Test connection succeeds with latency + model count.
+c 04-scroll ui_scroll_to '{"id":"remote.test"}'
 c 04-test ui_action '{"id":"remote.test"}'
 wait_result 04-state || { echo "FAIL test never finished"; fail=1; }
 ck "$EV/04-state.json" "r['ui']['remote']['ok'] is True and r['ui']['remote']['modelCount']>=1 and r['ui']['remote']['latencyMs']>0 and r['ui']['remote']['resultLine'].startswith('Connected in')" "Test connection ok with latency and model count"
@@ -63,6 +74,7 @@ c 04-restore set_remote '{"modelName":"local"}'
 
 # Server down: Test connection fails with a message.
 scripts/mac-llm-server.sh stop > "$EV/server-stop.log" 2>&1
+c 05-scroll ui_scroll_to '{"id":"remote.test"}'
 c 05-test ui_action '{"id":"remote.test"}'
 wait_result 05-state || { echo "FAIL fail-test never finished"; fail=1; }
 ck "$EV/05-state.json" "r['ui']['remote']['ok'] is False and r['ui']['remote']['error'] and r['ui']['remote']['resultLine'].startswith('Failed after')" "Test connection fails with an error after the server stops"

@@ -305,7 +305,7 @@ final class NoteJobTests: XCTestCase {
         let server = try LoopbackServer()
         try await server.start()
         defer { server.stop() }
-        server.steps = [.send(LoopbackServer.head()), .send(LoopbackServer.chunk("NOTE: A short ")), .send(LoopbackServer.chunk("note.\nFACTS:\n- none", finish: "stop")),
+        server.steps = [.send(LoopbackServer.head()), .send(LoopbackServer.chunk(" A short ")), .send(LoopbackServer.chunk("note.\nFACTS:\n- none", finish: "stop")),
                         .send("data: [DONE]\r\n\r\n"), .close]
         var cfg = RemoteServerConfig()
         cfg.baseURL = server.base; cfg.modelName = "big"; cfg.timeoutSeconds = 5
@@ -320,8 +320,9 @@ final class NoteJobTests: XCTestCase {
         XCTAssertEqual(obj["temperature"] as? Double, 0, "the lowest temperature")
         XCTAssertNil(obj["tools"])
         let messages = try XCTUnwrap(obj["messages"] as? [[String: Any]])
-        XCTAssertEqual(messages.map { $0["role"] as? String }, ["system", "user"])
+        XCTAssertEqual(messages.map { $0["role"] as? String }, ["system", "user", "assistant"], "a llama.cpp server continues the begun answer")
         XCTAssertEqual(messages[0]["content"] as? String, "SYS")
+        XCTAssertEqual(messages[2]["content"] as? String, "NOTE:")
     }
 
     func testTheRemoteWriterReportsALengthCutAndAServerError() async throws {

@@ -1519,12 +1519,18 @@ final class VoicePipeline: ObservableObject {
                                             callText: llmManager.lastToolCallText) ?? []
         conversationHistory.appendToolStep(text: prose, rawText: proseRaw, calls: calls,
                                            callText: llmManager.lastToolCallText, results: results, rows: rows)
+        countToolRows(rows)
         conversationHistory.releaseOlderImagePixels()
         currentResponse = ""
         rawResponse = ""; rawWire = ""
         moodParser.resetForNewTurn(expectTag: true)
         actionFilter.reset()
         return true
+    }
+
+    /// Every saved row of a tool step carries its count, like the user and reply rows (context plan 4.1).
+    func countToolRows(_ rows: [TimelineTurn?]) {
+        for row in rows { countRow(row, text: row?.text ?? "") }
     }
 
     // MARK: - Route switches (R02)

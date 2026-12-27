@@ -99,6 +99,7 @@ c select select_model "{\"id\":\"$FILE\",\"force\":true}" 300
 c llm llm_config '{"maxTokens":64}'
 $D cmd reset_chat >/dev/null
 c s0 bg_state
+RESTARTS0="$(j s0 'r["jobs"].get("build-read",{}).get("restarts",0)')"
 echo "== $BASEKEY at n=$NCTX"
 ck "$EV/$KEY-s0.json" 'r["mechanism"] is not None and r["nCtx"]==int("'"$NCTX"'")' "the model loaded at the override size with a proven mechanism: $(j s0 'r["mechanismLabel"]')"
 MECH="$(j s0 'r["mechanism"]')"
@@ -152,7 +153,7 @@ c w4 bg_wait "{\"for\":\"swap\",\"after\":$SWAPS3,\"timeout\":180}" 200
 c st5 bg_state
 ck "$EV/$KEY-w4.json" 'r["reached"]' "the job went on in the breaks and swapped the build"
 if [ $INPLACE = 0 ]; then
-  ck "$EV/$KEY-st5.json" 'r["lastBuild"]["cellsRead"]==r["lastSwap"]["entries"] and r["jobs"]["build-read"]["restarts"]==0' "the job finished from its saved progress: every cell of the swapped prompt ($(j st5 'r["lastSwap"]["entries"]')) was read once"
+  ck "$EV/$KEY-st5.json" 'r["lastBuild"]["cellsRead"]==r["lastSwap"]["entries"] and r["jobs"]["build-read"]["restarts"]==int("'"$RESTARTS0"'")' "the job finished from its saved progress: every cell of the swapped prompt ($(j st5 'r["lastSwap"]["entries"]')) was read once"
 fi
 
 # 4. A prompt built in the background and swapped is reused in full by the next turn.

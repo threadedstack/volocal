@@ -28,7 +28,9 @@ PY
 expect() { local v; v=$(j "$1" "$2"); [ "$v" = "true" ] || fail "$3 ($2 => $v in $1)"; echo "ok: $3"; }
 persona_cleanup() { for n in Pirate Cold Cold-copy Big Tmp Huge "Cold copy" "Default copy"; do $D cmd persona_crud "{\"op\":\"delete\",\"target\":\"$n\",\"timeout\":240}" >/dev/null 2>&1 || true; done; }
 
+trap 'c 99-default.json set_persona "{\"name\":\"Default\"}"; persona_cleanup' EXIT
 $D cmd wait_ready '{}' 180 > "$EV/00-ready.json"
+c 00-reset.json reset_chat '{}'
 $D cmd set_setting '{"key":"debug.moodPrefill","value":false}' > /dev/null
 c 01-select-default-start.json set_persona '{"name":"Default"}'
 persona_cleanup

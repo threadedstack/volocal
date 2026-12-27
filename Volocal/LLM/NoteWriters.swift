@@ -23,10 +23,11 @@ final class LocalNoteWriter: NoteWriter {
         return p
     }
 
-    /// The prompt as the model reads it: system and user message through its template, no tools, thinking off, no `[mood:` prefill.
+    /// The prompt as the model reads it: system and user message through its template, no tools, thinking off, no `[mood:` prefill, and the
+    /// answer begun with the form's first label (`CompactionJob.noteLabel`), so the model continues the note whatever it was trained to reply with.
     func prompt(for request: NoteRequest) -> String {
         provider.template.render([ChatMessage(role: .system, content: request.system), ChatMessage(role: .user, content: request.user)],
-                                 addGenerationPrompt: true, thinking: .off, tooling: nil)
+                                 addGenerationPrompt: true, thinking: .off, tooling: nil) + CompactionJob.noteLabel
     }
 
     func write(_ request: NoteRequest, stop: IdleStop) async -> NoteWriteResult {
@@ -43,7 +44,7 @@ final class LocalNoteWriter: NoteWriter {
             catch { return .failed(error.localizedDescription) }
             if step.stopped { lastStop = step.stoppedBy; return .stopped }
             if step.noRoom { return .unavailable("no cells for the note job") }
-            if step.complete { return .written(NoteOutput(text: step.text, finished: step.finished, tokens: step.generatedTokens)) }
+            if step.complete { return .written(NoteOutput(text: CompactionJob.noteLabel + step.text, finished: step.finished, tokens: step.generatedTokens)) }
         }
     }
 }
@@ -62,6 +63,16 @@ final class RemoteNoteWriter: NoteWriter {
     }
     func promptCapacity() async -> Int? { window() }
 
+    /// A llama.cpp server continues a final assistant message: the answer begins with the form's first label, as the local writer's does.
+    nonisolated static func prefillsNote(_ cfg: RemoteServerConfig) -> Bool { cfg.serverType == .llamaCpp }
+
+    /// The request's messages: system and user, then (for a server that continues it) the begun answer.
+    nonisolated static func messages(for request: NoteRequest, config cfg: RemoteServerConfig) -> [ChatMessage] {
+        var m = [ChatMessage(role: .system, content: request.system), ChatMessage(role: .user, content: request.user)]
+        if prefillsNote(cfg) { m.append(ChatMessage(role: .assistant, content: CompactionJob.noteLabel)) }
+        return m
+    }
+
     var modelID: String? { "remote:" + config().modelName }
     var calibratedChunk: Int? { nil }
 
@@ -70,7 +81,8 @@ final class RemoteNoteWriter: NoteWriter {
         if let why = RemoteDiagnostics.validate(cfg) { return .unavailable(why) }
         do { try NetworkGate.allow(.remote) } catch { return .unavailable(error.localizedDescription) }
         let params = LocalNoteWriter.sampling(maxTokens: request.maxTokens)
-        let messages = [ChatMessage(role: .system, content: request.system), ChatMessage(role: .user, content: request.user)]
+        let messages = Self.messages(for: request, config: cfg)
+        let prefilled = Self.prefillsNote(cfg)
         let off = thinkingOff()
         let task = Task.detached { () -> Result<NoteOutput, Error> in
             do { return .success(try await RemoteOpenAIProvider.complete(messages: messages, params: params, config: cfg, thinkingOff: off)) }
@@ -80,7 +92,7 @@ final class RemoteNoteWriter: NoteWriter {
         let result = await task.value
         if stop.requested { return .stopped }
         switch result {
-        case .success(let o): return .written(o)
+        case .success(let o): return .written(prefilled ? NoteOutput(text: CompactionJob.noteLabel + o.text, finished: o.finished, tokens: o.tokens) : o)
         case .failure(let e): return .failed(e.localizedDescription)
         }
     }

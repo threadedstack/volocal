@@ -83,6 +83,24 @@ enum HarnessCommandsCore {
             return ["id": id, "length": text.count]
         }
         h.register("ui_tree") { _ in UIActionRegistry.shared.tree() }
+        // ui_scroll_to {id}: a control in a lazy list registers only while its row is built, so the lists on screen are scrolled to their end
+        // (the rows below the fold are built) until the control is registered.
+        h.register("ui_scroll_to") { args in
+            guard let id = args["id"] as? String else { throw HarnessError("missing id") }
+            func scrollViews(_ v: UIView) -> [UIScrollView] { ((v as? UIScrollView).map { [$0] } ?? []) + v.subviews.flatMap(scrollViews) }
+            var scrolls = 0
+            while UIActionRegistry.shared.entries[id] == nil, scrolls < 50 {
+                let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+                for sv in windows.flatMap(scrollViews) {
+                    let bottom = sv.contentSize.height + sv.adjustedContentInset.bottom - sv.bounds.height
+                    if bottom > sv.contentOffset.y { sv.setContentOffset(CGPoint(x: sv.contentOffset.x, y: bottom), animated: false); sv.layoutIfNeeded() }
+                }
+                scrolls += 1
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            guard UIActionRegistry.shared.entries[id] != nil else { throw HarnessError("control '\(id)' did not appear after scrolling the lists to their end") }
+            return ["id": id, "scrolls": scrolls]
+        }
 
         // MARK: Readiness / lock
         h.register("wait_ready") { args in

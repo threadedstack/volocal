@@ -53,6 +53,7 @@ BEFORE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"
 REMOTE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"]["llm"]["remote"]; print(json.dumps({"baseURL": r["baseURL"], "modelName": r["modelName"]}))' "$EV/00-settings.json")
 # However the run ends, the phone gets its settings back.
 restore() {
+  c 99-hold idle_hold '{"jobs":[]}'
   c 99-isolate mic_isolate '{"on":false}'
   c 99-recall set_setting '{"key":"memory.autoRecall","value":true}'
   c 99-wait set_setting "{\"key\":\"memory.longestWaitSeconds\",\"value\":$WAIT0}"
@@ -73,6 +74,7 @@ c 00-loaded embed_model '{"action":"load"}' 60
 ck "$EV/00-loaded.json" 'r["model"]["state"]=="ready"' "the search model is on the phone"
 
 # 1. The saved turns, embedded, and the phone's scores against the calibration made with the same search model.
+c 00-hold idle_hold '{"jobs":["notes"]}'   # the saved turns stay the only memory for the whole run
 c 01-erase timeline_erase '{}'
 c 01-seed timeline_seed "$(python3 -I $F seed)" 60
 c 01-embedded embed_backlog '{"wait":true,"timeout":120}' 150

@@ -340,7 +340,7 @@ final class ModelDownloader: ObservableObject {
                                             reserveBytes: Self.reserveBytes, reserveCheckBytes: reserveCheckBytes, freeBytes: freeRaw, sessionConfig: sessionConfig)
             active = (id, transfer)
             userStops[id] = nil
-            update(id) { $0.state = .downloading; $0.bytes = have }
+            update(id) { $0.state = .downloading; $0.bytes = have; if have > 0 { $0.resumedFromBytes = have } }
             updateIdleTimer()
             let t0 = ContinuousClock.now
             let cpu0 = Self.cpuSeconds()

@@ -123,7 +123,7 @@ c fill bg_fill '{"margin":3,"messageTokens":90}' 60
 ck "$EV/$KEY-full-fill.json" 'r.get("added",0)>0 or r.get("alreadyDue")' "the window was filled to $(j fill 'r.get("added")') exchanges short of the trigger"
 # The window is read once, by the first turn after the fill (the prewarm reads only the newest exchange, never the window: 4.4, bounded read); then the prewarm
 # of that turn finishes and the state is left for `+step`.
-c read timeline_turn '{"text":"What was the very first thing I said?","timeout":400}' 420
+c read timeline_turn '{"text":"Say one short sentence about the colour blue.","timeout":400}' 420
 ck "$EV/$KEY-full-read.json" 'r["prefix"]["total"]-r["prefix"]["reused"]>=0.5*r["prefix"]["total"]' "the first turn after the fill read the window: $(j read 'r["prefix"]["total"]-r["prefix"]["reused"]') of its $(j read 'r["prefix"]["total"]') tokens, in a first token of $(j read 'round(r["firstTokenMs"])') ms"
 c w1 bg_wait '{"for":"prewarm","timeout":120}' 140
 ck "$EV/$KEY-full-w1.json" 'r["reached"]' "the prewarm of that turn finished in the break"

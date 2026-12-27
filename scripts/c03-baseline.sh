@@ -71,7 +71,7 @@ phone() {   # <half>: take the phone, deploy, set up, run, put settings back, re
 }
 run_prompts() {
   seed p-seed 2
-  c p-turn timeline_turn '{"text":"What was the very first question I asked?","until":"firstToken"}' 90
+  c p-turn timeline_turn '{"text":"Say hello to me.","until":"firstToken"}' 90
   c p-short last_prompt '{}'
   c p-stop reset_chat '{}'
   c p-tools tool_pass '{"text":"What do you see right now?","tools":["look"],"maxTokens":1,"greedy":true}' 90

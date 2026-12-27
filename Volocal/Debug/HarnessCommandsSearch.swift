@@ -213,6 +213,13 @@ enum HarnessCommandsSearch {
 
         h.register("idle_state") { _ in await stateJSON() }
 
+        // idle_hold {jobs: [name]}: the idle runner skips the named jobs until the list is changed; an empty list (or none) releases them all.
+        h.register("idle_hold") { args in
+            pipeline.idle.debugHeld = Set((args["jobs"] as? [String]) ?? [])
+            pipeline.idle.poke()
+            return ["held": pipeline.idle.debugHeld.sorted()]
+        }
+
         h.registerState("idle") { pipeline.idle.json }
         // recall_probe {text | texts: [String], survey?: 10}: what automatic recall would add for each text as the next utterance
         // (the gate's rows searched, the gap after the largest drop and the cut, the rows each rule passed, the best rows by corrected score, the

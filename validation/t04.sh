@@ -34,6 +34,7 @@ relaunch() { $D terminate > /dev/null; $D launch > "$EV/local-$1-launch.log" 2>&
 # What this script changes is put back on exit.
 CAMMODE=""; CAMCHANGED=0
 restore() {
+  c 99-hold idle_hold '{"jobs":[]}'
   [ "$CAMCHANGED" = 1 ] && [ -n "$CAMMODE" ] && c 99-camera set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}"
   sset 99-recall '{"key":"memory.autoRecall","value":true}'
   sset 99-wait '{"key":"memory.longestWaitSeconds","value":"auto"}'
@@ -47,6 +48,7 @@ c 00-ready wait_ready '{"timeout":240}' 260
 c 00-isolate mic_isolate '{"on":true}'   # this check is not about acoustics: the room stays out of it
 c 00-mode set_llm_mode '{"mode":"localOnly"}'
 c 00-llm llm_config '{"maxTokens":160}'
+c 00-hold idle_hold '{"jobs":["notes"]}'   # no note exists for the run: the planted turns are the only memory
 c 00-erase timeline_erase '{}'
 # The camera is off for the run: `look` is not on offer, so the question's wording cannot send the model to the camera; the setting is read first and put back.
 c 00-cam0 state '{}'

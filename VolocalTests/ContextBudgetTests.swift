@@ -389,6 +389,23 @@ final class ContextBudgetTests: XCTestCase {
         XCTAssertEqual(cut.meta.tokenizer, "injected.gguf")
     }
 
+    func testEveryRowOfAToolStepIsSavedWithItsCount() async throws {
+        let (r, dir) = await recorder()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let p = VoicePipeline()
+        await p.attachTimeline(r)
+        p.debugTokenCounter = ({ $0.split(separator: " ").count }, "injected.gguf")
+        r.recordUser("what did I say")
+        let c = ToolCall(id: "c1", name: "search_memory")
+        let rows = r.recordToolStep(calls: [c], results: [ToolResult(callID: "c1", name: "search_memory", kind: .ok, text: "one two three")], prose: "", rawProse: nil, callText: nil)
+        p.countToolRows(rows)
+        await r.flush()
+        let saved = try await r.store.lastTurns(limit: 3)
+        let tool = try XCTUnwrap(saved.first { $0.role == .tool })
+        XCTAssertEqual(tool.meta.tokens, 3)
+        XCTAssertEqual(tool.meta.tokenizer, "injected.gguf")
+    }
+
     func testMergedAndPictureMessagesDoNotTakeARowsCount() {
         var rows: [ConversationMessage] = []
         let first = TimelineTurn(seq: 1, id: UUID(), ts: Date(), role: .user, text: "one", raw: nil, meta: TurnMeta(tokens: 1, tokenizer: "m"))

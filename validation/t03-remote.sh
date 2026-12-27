@@ -41,6 +41,7 @@ c r00-llm-before llm_config '{}'
 BEFORE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"]; print([r["maxTokens"], r["temperature"], r["userSet"]])' "$EV/r00-llm-before.json")
 REMOTE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"]["llm"]["remote"]; print(json.dumps({"baseURL": r["baseURL"], "modelName": r["modelName"]}))' "$EV/r00-settings.json")
 restore() {
+  c r99-hold idle_hold '{"jobs":[]}'
   c r99-isolate mic_isolate '{"on":false}'
   c r99-wait set_setting '{"key":"memory.longestWaitSeconds","value":"auto"}'
   c r99-recall set_setting '{"key":"memory.autoRecall","value":true}'
@@ -59,6 +60,7 @@ if ! python3 -I -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]))[
 fi
 c r00-loaded embed_model '{"action":"load"}' 60
 ck "$EV/r00-loaded.json" 'r["model"]["state"]=="ready"' "the search model is on the phone"
+c 00-hold idle_hold '{"jobs":["notes"]}'   # the saved turns stay the only memory for the whole run
 c 04-erase timeline_erase '{}'
 c 04-seed timeline_seed "$(python3 -I $F seed)" 60
 c 04-embedded embed_backlog '{"wait":true,"timeout":120}' 150

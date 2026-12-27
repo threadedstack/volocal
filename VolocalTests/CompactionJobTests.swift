@@ -172,6 +172,24 @@ final class CompactionJobTests: XCTestCase {
         XCTAssertEqual(CompactionJob.parse("NOTE:\nFACTS:\n- none", finished: true), .failure(.noNoteLine))
     }
 
+    func testAnAnswerContinuingTheLabelTheWriterBeganItWithIsTheNote() throws {
+        XCTAssertEqual(CompactionJob.parse("[mood:disappointed] I couldn't find it, so I don't know.", finished: true), .failure(.noNoteLine))
+        let continued = try CompactionJob.parse(CompactionJob.noteLabel + " The user, Dana, said her dog is called Biscuit.\nFACTS:\n- my dog is called Biscuit", finished: true).get()
+        XCTAssertEqual(continued.note, "The user, Dana, said her dog is called Biscuit.")
+        XCTAssertEqual(continued.facts, ["my dog is called Biscuit"])
+    }
+
+    func testTheRemoteWriterBeginsTheAnswerWithTheLabelForAServerThatContinuesIt() {
+        let req = CompactionJob.request(source: "User: hi", sourceTokens: 3)
+        var cfg = RemoteServerConfig()
+        cfg.serverType = .llamaCpp
+        let m = RemoteNoteWriter.messages(for: req, config: cfg)
+        XCTAssertEqual(m.map(\.role), [.system, .user, .assistant])
+        XCTAssertEqual(m.last?.content, CompactionJob.noteLabel)
+        cfg.serverType = .openAI
+        XCTAssertEqual(RemoteNoteWriter.messages(for: req, config: cfg).map(\.role), [.system, .user])
+    }
+
     func testACutOffOutputKeepsOnlyWholeSentencesAndDropsTheLastFactLine() throws {
         let cutInNote = try CompactionJob.parse("NOTE: Dana has a dog. The dog turns", finished: false).get()
         XCTAssertEqual(cutInNote.note, "Dana has a dog.")

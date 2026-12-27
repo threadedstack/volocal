@@ -87,6 +87,7 @@ RULESCHANGED=0; PREFILLCHANGED=0
 CAMMODE=""; CAMCHANGED=0; TOKCHANGED=1; PREFILL=""
 # On every exit path (a failed step, a signal, the end) the settings this run changed go back to what they were.
 restore() {
+  d cmd idle_hold '{"jobs":[]}' > "$EV/exit-hold.json" 2>&1
   [ "$CAMCHANGED" = 1 ] && [ -n "$CAMMODE" ] && d cmd set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}" > "$EV/exit-camera.json" 2>&1
   if [ "$RULESCHANGED" = 1 ]; then
     d cmd rules_state '{"op":"clear"}' > "$EV/exit-rules-clear.json" 2>&1
@@ -128,13 +129,16 @@ for i in range(2):
 print(json.dumps({"messages":m}))
 PY
 )
+# No note exists for this step: the saved turns are erased and the note job held, so the memory block is empty until memory exists.
+c 00-hold idle_hold '{"jobs":["notes"]}'
+c 00-erase timeline_erase '{}'
 c 00-cam0 state '{}'
 CAMMODE=$(python3 -I -c "import json; d=json.load(open('$EV/00-cam0.json')); print(d.get('result',d)['settings']['camera']['mode'])")
 [ -n "$CAMMODE" ] || { echo "FAIL could not read camera.mode before changing it"; exit 1; }
 CAMCHANGED=1
 c 00-camoff set_setting '{"key":"camera.mode","value":"off"}'
 c short-seed seed_history "$SEED2"
-c short-turn timeline_turn '{"text":"What was the very first question I asked?","until":"firstToken"}' 90
+c short-turn timeline_turn '{"text":"Say hello to me.","until":"firstToken"}' 90
 c short-prompt last_prompt '{}'
 c short-stop reset_chat '{}'
 c tool-pass tool_pass '{"text":"What do you see right now?","tools":["look"],"maxTokens":1,"greedy":true}' 90
@@ -150,7 +154,7 @@ c 01-llm llm_config '{"maxTokens":250}'
 # The turn whose prompt is checked is ONE pass: the camera is off, so `look` is not on offer, and the memory tool's section is the only one in the prompt.
 c 01-camoff set_setting '{"key":"camera.mode","value":"off"}'; CAMCHANGED=1
 c ov-seed seed_history "$SEED"
-c ov-turn timeline_turn '{"text":"What was the very first question I asked?","until":"firstToken"}' 90
+c ov-turn timeline_turn '{"text":"Say hello to me.","until":"firstToken"}' 90
 c ov-prompt last_prompt '{}'
 c ov-state state '{}'
 # The window kept `historyKept` messages; the prompt holds the ones the fitter left: its role markers less the system block and the open reply.
@@ -167,7 +171,7 @@ last=prompt[prompt.rfind("<|im_start|>user"):]
 # The tool section offers search_memory and nothing else, and the pass holds no call and no result of its own: nothing after the last user message but the opened reply.
 import re
 names=re.findall(r'"function": \{"name": "([^"]+)"',prompt)
-single=names==["search_memory"] and "<tool_call>" not in last and "<tool_response>" not in prompt and last.startswith("<|im_start|>user\nWhat was the very first question I asked?<|im_end|>")
+single=names==["search_memory"] and "<tool_call>" not in last and "<tool_response>" not in prompt and last.startswith("<|im_start|>user\nSay hello to me.<|im_end|>")
 print(("PASS " if single else "FAIL ")+f"the compared prompt is the single pass sent for the fixed question (tools on offer: {names})")
 # Part 2: the window is the room, so the fitter drops nothing the window kept, and no turn is over n less the reply reserve.
 b=r("ov-budget"); total=r("ov-state")["llm"]["prefix"]["lastTotal"]

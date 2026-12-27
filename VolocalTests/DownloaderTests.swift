@@ -249,6 +249,25 @@ final class DownloaderTests: XCTestCase {
         XCTAssertEqual(it2?.resumedFromBytes, size)
     }
 
+    func testAResumedDownloadReportsItsStartingBytesFromTheFirstStateChange() async throws {
+        let d = downloader(raw: { 10 * 1_048_576 })
+        let s = spec()
+        d.enqueue(s, skipPreflight: true)
+        _ = await d.wait(id: s.id)
+        let size = d.store.size(of: d.store.partURL(repo: s.repo, file: s.file))
+        XCTAssertGreaterThan(size, 0)
+        server.slowMs = 50
+        let d2 = ModelDownloader(store: ModelFileStore(root: dir), freeForPreflight: { 10_000_000_000 }, freeRaw: { 10_000_000_000 }, sessionConfig: nil, tokenProvider: { nil },
+                                 setIdleTimerDisabled: { _ in }, persistQueue: true, progressInterval: .seconds(3600), retryDelay: { _ in .milliseconds(10) }, reserveCheckBytes: 256 * 1024)
+        d2.enqueue(s)
+        var seen: DownloadItem?
+        for _ in 0..<5000 where seen == nil {
+            if let it = d2.item(s.id), it.state == .downloading { seen = it } else { try await Task.sleep(for: .milliseconds(1)) }
+        }
+        XCTAssertEqual(seen?.resumedFromBytes, size, "no progress tick has run yet")
+        d2.cancel(id: s.id)
+    }
+
     func testCancelRemovesPartUnlessKeepPartial() async throws {
         server.cutAfter = payload.count / 2
         let s = spec()
