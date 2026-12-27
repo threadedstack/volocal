@@ -339,9 +339,25 @@ final class VoicePipeline: ObservableObject {
 
     /// Row numbers of the live window: search leaves it out.
     var liveWindowRows: [ClosedRange<Int64>] {
-        guard let first = conversationHistory.compactMap(\.seq).min(), let timeline else { return [] }
-        return [first...max(first, timeline.nextSeq - 1)]
+        Self.liveWindow(start: conversationHistory.compactMap(\.seq).min(), nextSeq: timeline?.nextSeq)
     }
+
+    /// The rows from `start` to the newest saved one; none without a start or without a timeline.
+    static func liveWindow(start: Int64?, nextSeq: Int64?) -> [ClosedRange<Int64>] {
+        guard let start, let nextSeq else { return [] }
+        return [start...max(start, nextSeq - 1)]
+    }
+
+    /// The rows the request will carry verbatim (what a search for it leaves out): on the remote path, from the first row its memory block leaves
+    /// verbatim (the RAM history is trimmed only after a request), else the live window.
+    func verbatimRowsOfNextRequest() async -> [ClosedRange<Int64>] {
+        let part = SettingsStore.shared.llm.mode == .localOnly ? nil : await llmManager.nextRemoteMemory(conversationHistory.chatMessages)
+        return Self.liveWindow(start: Self.firstVerbatim(request: part?.firstVerbatimSeq, ram: conversationHistory.compactMap(\.seq).min()), nextSeq: timeline?.nextSeq)
+    }
+
+    /// Where the rows a search leaves out begin: the first row the request carries verbatim when its block says (the RAM history is trimmed only
+    /// after a request, so it can begin earlier), else the first row of the RAM history.
+    static func firstVerbatim(request: Int64?, ram: Int64?) -> Int64? { request ?? ram }
 
     /// The saved conversation (context plan 4.8); nil = nothing is saved or restored.
     private(set) var timeline: TimelineRecorder?

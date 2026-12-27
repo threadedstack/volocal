@@ -9,7 +9,7 @@
 #   with the remote endpoint failing, the note job's next job is written by the local model (route `local`) and the turn is still answered.
 # covers: Volocal/LLM/CompactionJob.swift Volocal/LLM/NoteWriters.swift Volocal/LLM/RemoteHistoryCut.swift Volocal/LLM/RemoteOpenAIProvider.swift Volocal/LLM/LLMManager.swift
 # covers: Volocal/LLM/ContextAssembler.swift Volocal/LLM/LocalLlamaProvider+Memory.swift Volocal/LLM/PromptFitter.swift Volocal/Memory/MemoryBlock.swift Volocal/Memory/MemoryContext.swift
-# covers: Volocal/Memory/TimelineMemory.swift Volocal/Pipeline/NoteJob.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Debug/HarnessCommandsCompact.swift scripts/mac-llm-server.sh
+# covers: Volocal/Memory/TimelineMemory.swift Volocal/Pipeline/NoteJob.swift Volocal/Pipeline/VoicePipeline.swift Volocal/Pipeline/VoicePipeline+MemoryTool.swift Volocal/Debug/HarnessCommandsCompact.swift scripts/mac-llm-server.sh
 # serial-audio
 # Needs the device lock (VOLOCAL_LOCK_OWNER) and the Mac's llama-server on the tailnet. Evidence -> docs/ai/evidence/C04/remote-*.json.
 set -uo pipefail
@@ -95,7 +95,8 @@ r=(lambda d:d.get("result",d))(json.load(open(sys.argv[1])))
 print(r["H"]//(2*60)+2)
 PY
 )"
-c seed bg_seed "{\"exchanges\":$EXCH,\"messageTokens\":60}"
+# The seeded exchanges come with short notes (`notes`): a block whose notes compress leaves the window room for the turns between steps.
+c seed bg_seed "{\"exchanges\":$EXCH,\"messageTokens\":60,\"notes\":true}"
 turn q1 "What is my name and where do I live?"
 c b1 last_remote_body '{}'
 c ms1 memory_state '{"find":"Dana"}'
@@ -116,10 +117,22 @@ sys.exit(0 if ok else 1)
 PY
 
 # 3. A step moves every covered exchange at once; the bytes before the cut stay the same between steps.
-# The step is started with every note it needs written (the seeded exchanges are noted at the remote model's pace): the window then has room, so the
+# The step is started with every note it needs written (the seeded exchanges carry short notes): the window then has room, so the
 # turns between steps are not cut by the window and only a step moves the start (4.4).
 c cn0 compact_now '{"wait":180}' 220
 ckr cn0 'r["coveredThrough"]>=r["needed"]' "the step was started with every note it needs written ($(jr cn0 'r["how"]'))"
+# The setup is valid only when the step left the window room for at least three mean exchanges: the assertions below are about the bytes between steps.
+# The room is the remote budget's history room `H` (the block already taken out of it), the exchange the seeded history's mean.
+c ms2 memory_state; c bud1 budget_state '{}'; failed_before=$fail
+python3 -I - "$EV/remote-ms2.json" "$EV/remote-bud1.json" <<'PY' || fail=1
+import json,sys
+ld=lambda p:(lambda d:d.get("result",d))(json.load(open(p)))
+m,b=ld(sys.argv[1]),ld(sys.argv[2])
+mean=b["history"]["tokens"]/max(1,b["history"]["messages"]//2); room=m["budget"]["H"]
+ok=room>=3*mean
+print(("PASS " if ok else "FAIL ")+"setup: after the step the window has room for three exchanges (history room %d tokens, mean exchange %.0f, memory block %s tokens)"%(room,mean,m["mem"])); sys.exit(0 if ok else 1)
+PY
+[ "$fail" = "$failed_before" ] || { echo "FAIL the memory block leaves no room for the turns between steps: the assertions below need a window with room"; exit 1; }
 c m1 timeline_state
 turn t1 "Say one small thing about the number two, in one short sentence."
 c b2 last_remote_body '{}'

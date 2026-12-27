@@ -34,8 +34,8 @@ extension VoicePipeline {
     func memoryToolSearch(_ query: String, from: Date?, to: Date?, limit: Int?) async throws -> [MemoryHit] {
         guard let timeline, timeline.isOpen else { throw MemorySearchError.timelineUnavailable }
         let search = TimelineSearch(store: timeline.store, embedder: recallEmbedder)
-        // Only the live window: a note in the memory block is a summary, the search returns the dated raw lines, so a row a note covers is not a duplicate.
-        let excluded = liveWindowRows
+        // Only the rows the request carries verbatim: a note in the memory block is a summary, the search returns the dated raw lines, so a row a note covers is not a duplicate.
+        let excluded = await verbatimRowsOfNextRequest()
         var mode = TimelineSearch.Mode.hybrid
         if limit == nil {
             let out = await search.recall(query, calibration: recallCalibration, from: from, to: to, excluding: excluded)

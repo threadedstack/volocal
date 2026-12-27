@@ -297,6 +297,16 @@ final class MemoryToolTests: XCTestCase {
         XCTAssertFalse(live.contains { $0.turn.seq == sister.seq })
     }
 
+    func testTheRowsARequestCarriesVerbatimStartWhereItsBlockLeavesOff() {
+        // The RAM history still begins at row 111; the request's block leaves off before row 142.
+        let start = VoicePipeline.firstVerbatim(request: 142, ram: 111)
+        XCTAssertEqual(start, 142)
+        XCTAssertEqual(VoicePipeline.liveWindow(start: start, nextSeq: 160), [142...159])
+        XCTAssertFalse(VoicePipeline.liveWindow(start: start, nextSeq: 160).contains { $0.contains(111) }, "a row before the request's first verbatim row is searchable")
+        XCTAssertEqual(VoicePipeline.firstVerbatim(request: nil, ram: 111), 111, "with no block of the request, the RAM history")
+        XCTAssertEqual(VoicePipeline.liveWindow(start: nil, nextSeq: 160), [])
+    }
+
     func testAGateThatPassesNothingLeavesTheFullTextRankingToAnswer() async throws {
         let (p, sister) = try await seamPipeline(embedder: SeamEmbedder(vectors: ["wedding": axis(9)]))
         let hits = try await p.memoryToolSearch("wedding", from: nil, to: nil, limit: nil)
