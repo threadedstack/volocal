@@ -114,7 +114,7 @@ python3 -I - "$EV" <<'PY' || fail=1
 import json,sys
 ev=sys.argv[1]
 def r(n): d=json.load(open(f"{ev}/p2-{n}.json")); return d.get("result",d)
-b=r("01b-budget"); s=r("01b-state")["llm"]["prefix"]; kept=s["historyKept"]; one=2*b["h"]/kept
+b=r("01b-budget"); s=r("01b-state")["llm"]["prefix"]; kept=s["historyKept"]; t=r("01b-turn"); hist=kept-2*len(t.get("toolCalls",[])); one=2*(b["h"]/hist+b["T"]/kept)
 ok=[]
 def chk(name,cond,detail): ok.append(cond); print(("PASS " if cond else "FAIL ")+name+" "+detail)
 chk("the window was cut by the room (it holds fewer than the seeded messages)",kept<80,f"kept {kept}")

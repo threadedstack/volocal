@@ -36,6 +36,7 @@ MODE=$($D cmd get_settings '{}' 2>/dev/null | python3 -I -c 'import json,sys; d=
 [ -n "$MODE" ] || { echo "FAIL could not read the LLM mode before changing it"; exit 1; }
 CAMMODE=""; CAMCHANGED=0; RECALL0=""
 restore() {
+  c 99-hold idle_hold '{"jobs":[]}'
   [ "$CAMCHANGED" = 1 ] && [ -n "$CAMMODE" ] && c 99-camera set_setting "{\"key\":\"camera.mode\",\"value\":\"$CAMMODE\"}"
   [ -n "$RECALL0" ] && sset 99-recall "{\"key\":\"memory.autoRecall\",\"value\":$RECALL0}"
   sset 99-wait '{"key":"memory.longestWaitSeconds","value":"auto"}'
@@ -55,6 +56,7 @@ c 00-llm-before llm_config '{}'
 BEFORE=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1]))["result"]; print([r["maxTokens"], r["temperature"], r["userSet"]])' "$EV/remote-00-llm-before.json")
 [ -n "$BEFORE" ] || { echo "FAIL could not read the sampling settings before changing them"; exit 1; }
 c 00-llm llm_config '{"maxTokens":160,"greedy":true}'
+c 00-hold idle_hold '{"jobs":["notes"]}'   # no note exists for the run: the planted turns are the only memory
 c 00-erase timeline_erase '{}'
 # The camera is off for the run: `look` is not on offer, so the question's wording cannot send the model to the camera; the setting is read first and put back.
 c 00-cam0 state '{}'

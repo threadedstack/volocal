@@ -13,7 +13,7 @@ run() {   # tag prompt
   $D cmd reset_chat >/dev/null 2>&1
   $D cmd tts_capture "{\"llm\":\"$2\"}" 150 > "$OUT/$1.json" || { echo "FAIL: tts_capture $1"; cat "$OUT/$1.json"; exit 1; }
 }
-run long 'Tell me a long, detailed story about a friendly dragon who learns to bake bread in a mountain village. Make it at least fifteen sentences.'
+run long 'Tell me a story about a friendly dragon who learns to bake bread in a mountain village in twenty sentences, each at least twelve words long.'
 run short 'Say hello in one short sentence.'
 python3 - "$OUT" <<'PY'
 import json, sys

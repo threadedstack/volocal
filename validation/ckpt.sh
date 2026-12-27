@@ -103,7 +103,7 @@ need(da["settledExtraRecorded"] is True,"(a) the app had recorded no settled ext
 noise=abs(H["before"]["availableMB"]-A["before"]["availableMB"])+1
 expectA=da["plannedAvailableMB"]-A["before"]["availableMB"]
 need(abs(da["excessMB"]-max(expectA,0))<=noise,"(a) the app's excess %s MB is not the %.1f MB this script expects (plan %s less the %.1f MB read at the warning)"%(da["excessMB"],expectA,da["plannedAvailableMB"],A["before"]["availableMB"]))
-if expectA<=noise:
+if expectA<=0.05:
     need(da["shed"]==[],"(a) the settled state is inside the plan (%.1f MB over, allowance %.1f) and shed %s"%(expectA,noise,da["shed"]))
 else:
     bytes_shed=sum(c["mb"] for c in da["checkpoints"] if c["kind"] in da["shed"])+(da["projectorMB"] if "projector" in da["shed"] else 0)
