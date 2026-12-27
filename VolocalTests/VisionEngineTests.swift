@@ -265,9 +265,36 @@ final class VisionEngineTests: XCTestCase {
         XCTAssertNil(text.historyText, "text-only first turn: unchanged")
     }
 
-    func testFramesRenderAsPlainImageMarkersWithNoAddedText() {
+    func testFramesAreIntroducedByTheFrameText() {
         let img = VisionImage(width: 1, height: 1, rgb: Data([1, 2, 3]))
-        let frames = ChatTemplates.renderable(ChatMessage(role: .user, content: "hi", images: [img, img, img], frameCount: 3)).content
-        XCTAssertEqual(frames, MediaMarker.prefix(forImages: 3) + "hi", "frames are image chunks in the user turn, nothing else")
+        let text = "(these are your own camera frames, oldest first, newest last; answer from what you see in them) "
+        func content(_ images: Int, frames: Int) -> String {
+            ChatTemplates.renderable(ChatMessage(role: .user, content: "hi", images: Array(repeating: img, count: images), frameCount: frames)).content
+        }
+        XCTAssertEqual(ChatTemplates.frameHintText, text)
+        XCTAssertEqual(content(1, frames: 1), text + MediaMarker.prefix(forImages: 1) + "hi")
+        XCTAssertEqual(content(3, frames: 3), text + MediaMarker.prefix(forImages: 3) + "hi")
+        XCTAssertEqual(content(3, frames: 2), MediaMarker.prefix(forImages: 1) + text + MediaMarker.prefix(forImages: 2) + "hi", "the text sits in front of the frames only")
+        XCTAssertEqual(content(2, frames: 0), MediaMarker.prefix(forImages: 2) + "hi", "images the user attached are not frames")
+    }
+
+    func testSystemCheckpointStopsBeforeTheFrameText() {
+        let sys = ChatMessage(role: .system, content: "S")
+        let frames = [ChatMessage(role: .user, content: "", images: [image(1)], frameCount: 1)]
+        let plain = [ChatMessage(role: .user, content: "hi")]
+        let a = LocalLlamaProvider.prefixHints(template: ChatTemplates.qwen3, rendered: [sys] + frames, thinking: .off)
+        let b = LocalLlamaProvider.prefixHints(template: ChatTemplates.qwen3, rendered: [sys] + plain, thinking: .off)
+        XCTAssertEqual(a.systemText, b.systemText, "the same system checkpoint with or without frames in the first turn")
+        XCTAssertFalse((a.systemText ?? "").contains("camera frames"))
+    }
+
+    func testFitterCountsTheFrameText() {
+        let img = VisionImage(width: 1, height: 1, rgb: Data([1, 2, 3]))
+        func tokens(_ frames: Int) -> Int {
+            let m = ChatMessage(role: .user, content: "hi", images: Array(repeating: img, count: 3), frameCount: frames)
+            return ChatTemplates.chatml.fitInput(persona: "P", protectedSuffix: "", history: [m], thinking: .off, imageTokens: { _ in 10 }).turns[0].imageTokens
+        }
+        XCTAssertEqual(tokens(0), 30)
+        XCTAssertEqual(tokens(3), 30 + ChatTemplates.frameHintTokens)
     }
 }

@@ -6,7 +6,7 @@ struct ConversationMessage: Identifiable {
     let role: Role
     /// What the UI and TTS show: no mood tags.
     let text: String
-    /// What the LLM prompt re-reads (canonical `[mood:x:n]` tags kept) so tag compliance does not decay; nil = same as `text`.
+    /// What the LLM prompt re-reads: the reply as the model wrote it, mood tags included; nil = same as `text`.
     var rawText: String? = nil
     /// What the AI saw with this user turn (spec 4H): an on-request capture or the turn's camera frames.
     var images: [VisionImage] = []

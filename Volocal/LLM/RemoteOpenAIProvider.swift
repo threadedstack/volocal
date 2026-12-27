@@ -188,8 +188,15 @@ final class RemoteOpenAIProvider: LLMBackend, RoutableRemote {
         }
         let urls = m.images.compactMap { $0.jpegDataURL() }
         guard !urls.isEmpty else { return ["role": m.role.rawValue, "content": m.content] }
-        var parts: [[String: Any]] = [["type": "text", "text": m.content]]
-        for u in urls { parts.append(["type": "image_url", "image_url": ["url": u]]) }
+        func image(_ u: String) -> [String: Any] { ["type": "image_url", "image_url": ["url": u]] }
+        func text(_ t: String) -> [String: Any] { ["type": "text", "text": t] }
+        let frames = min(m.frameCount, urls.count)
+        // Camera frames: the hint, the frames oldest first, then the user's words, as the on-device prompt has them.
+        guard frames > 0 else { return ["role": m.role.rawValue, "content": [text(m.content)] + urls.map(image)] }
+        var parts: [[String: Any]] = urls.dropLast(frames).map(image)
+        parts.append(text(ChatTemplates.frameHintText))
+        parts += urls.suffix(frames).map(image)
+        if !m.content.isEmpty { parts.append(text(m.content)) }
         return ["role": m.role.rawValue, "content": parts]
     }
 

@@ -202,7 +202,7 @@ struct ChatTemplate: Identifiable, Equatable, Codable, Sendable {
             }
             let f = (tooling != nil && m.role == .tool ? probe?.tool : nil) ?? probe?.frame(m.role) ?? frame(for: m.role)
             return .init(head: f.head, body: ChatTemplates.sanitize(m.content), tail: f.tail,
-                         imageTokens: m.images.reduce(0) { $0 + imageTokens($1) },
+                         imageTokens: m.images.reduce(0) { $0 + imageTokens($1) } + (m.frameCount > 0 ? ChatTemplates.frameHintTokens : 0),
                          sizeExtra: m.toolCallText ?? m.toolCalls.map { c in c.name + " " + c.args.map { "\($0.key)=\($0.value.text)" }.joined(separator: " ") + (c.body ?? "") }.joined(separator: "\n"))
         }
         let sys = probe?.frame(.system) ?? frame(for: .system)
@@ -362,10 +362,18 @@ enum ChatTemplates {
     /// A message as the template renders it: one media marker per image in front of the (neutralised) text, as
     /// llama.cpp's `common/chat.cpp` does. The images themselves travel separately, in the same order.
     static func renderable(_ m: ChatMessage) -> ChatMessage {
-        ChatMessage(role: m.role, content: MediaMarker.prefix(forImages: m.images.count) + sanitize(m.content),
+        let frames = min(m.frameCount, m.images.count)
+        return ChatMessage(role: m.role, content: MediaMarker.prefix(forImages: m.images.count - frames) + frameHint(m.frameCount)
+                           + MediaMarker.prefix(forImages: frames) + sanitize(m.content),
                            toolCalls: m.toolCalls.map(sanitized), toolCallID: m.toolCallID, toolCallText: m.toolCallText,
                            frameCount: m.frameCount)
     }
+
+    /// The words that introduce a turn's camera frames; the user message is this text, the frames oldest first, then the user's words.
+    static let frameHintText = "(these are your own camera frames, oldest first, newest last; answer from what you see in them) "
+    static func frameHint(_ n: Int) -> String { n > 0 ? frameHintText : "" }
+    /// Tokens the hint takes (an upper bound), counted by the prompt fitter.
+    static let frameHintTokens = 32
 
     /// A call whose argument text can never become a control token when the history is rendered again.
     static func sanitized(_ c: ToolCall) -> ToolCall {

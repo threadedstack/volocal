@@ -128,8 +128,13 @@ final class VoicePipeline: ObservableObject {
     private(set) var segmentsBegun = 0
     private(set) var beganLog: [(seg: Int, atMs: Double)] = []
     private(set) var moodEventCount = 0
-    /// Canonical raw form of the reply being generated (tags re-rendered as `[mood:x:n]`), kept for the LLM prompt.
+    /// Canonical form of the reply being generated (tags re-rendered as `[mood:x:n]`): the prefix another backend continues from.
     private var rawResponse = ""
+    /// The model's text for the reply in flight, exactly as streamed: it is what the prompt shows for the reply afterwards.
+    private var rawWire = ""
+    private var writtenReply: String? {
+        rawWire.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : rawWire
+    }
     private var segmentsEmitted = 0
     /// What the model actually streamed this turn (before the parser), capped; harness `state.pipeline.lastRawStream`.
     private(set) var lastRawStream = ""
@@ -701,8 +706,8 @@ final class VoicePipeline: ObservableObject {
         remoteLedger.forget()
         // A reply cut while it was being generated is saved with what it had so far (it does not join the live window).
         if !currentResponse.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            let row = timeline?.recordAssistant(currentResponse, raw: rawResponse.isEmpty ? nil : rawResponse, meta: replyMeta(interrupted: true))
-            countRow(row, text: rawResponse.isEmpty ? currentResponse : rawResponse)
+            let row = timeline?.recordAssistant(currentResponse, raw: writtenReply, meta: replyMeta(interrupted: true))
+            countRow(row, text: writtenReply ?? currentResponse)
         }
         speech.stop()
         llmManager.cancel()
@@ -1397,7 +1402,7 @@ final class VoicePipeline: ObservableObject {
 
             // Only append non-empty assistant messages
             if !currentResponse.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                let raw = rawResponse.isEmpty ? nil : rawResponse
+                let raw = writtenReply
                 let row = timeline?.recordAssistant(currentResponse, raw: raw, meta: replyMeta(interrupted: false))
                 let assistantMessage = ConversationMessage(id: row?.id ?? UUID(), role: .assistant, text: currentResponse, rawText: raw,
                                                            timestamp: row?.ts ?? Date(), seq: row?.seq)
@@ -1434,6 +1439,7 @@ final class VoicePipeline: ObservableObject {
             passTokens += 1
             isReasoning = false
             if lastRawStream.count < 4000 { lastRawStream += token }
+            rawWire += token
             handle(moodParser.feed(token))
         case .reasoning:
             reasoningSignals += 1
@@ -1456,7 +1462,7 @@ final class VoicePipeline: ObservableObject {
             isReasoning = false
             currentResponse = ""
             turnReply.reset()
-            rawResponse = ""
+            rawResponse = ""; rawWire = ""
             sentenceBuffer.reset()
             actionFilter.reset()
             pendingMood = nil
@@ -1501,7 +1507,7 @@ final class VoicePipeline: ObservableObject {
         if passTokens > 0 { handle(moodParser.finishForSpeech()) }
         flushSpeechText()
         let prose = currentResponse.trimmingCharacters(in: .whitespacesAndNewlines)
-        let proseRaw = rawResponse
+        let proseRaw = writtenReply
         let results = await toolLoop.run(calls, context: toolContext())
         guard !Task.isCancelled, revision == turnRevision else { logger.info("[tool] turn ended during the tools: step dropped"); return false }
         rounds.record(results)
@@ -1509,13 +1515,13 @@ final class VoicePipeline: ObservableObject {
         toolTurns += 1
         // The call markup is stored apart (`toolCallText`); the spoken text keeps its mood tags for the next prompt.
         // Each result is saved as a row of its own, between the question and the reply, and restored with its exchange.
-        let rows = timeline?.recordToolStep(calls: calls, results: results, prose: prose, rawProse: proseRaw.isEmpty ? nil : proseRaw,
+        let rows = timeline?.recordToolStep(calls: calls, results: results, prose: prose, rawProse: proseRaw,
                                             callText: llmManager.lastToolCallText) ?? []
-        conversationHistory.appendToolStep(text: prose, rawText: proseRaw.isEmpty ? nil : proseRaw, calls: calls,
+        conversationHistory.appendToolStep(text: prose, rawText: proseRaw, calls: calls,
                                            callText: llmManager.lastToolCallText, results: results, rows: rows)
         conversationHistory.releaseOlderImagePixels()
         currentResponse = ""
-        rawResponse = ""
+        rawResponse = ""; rawWire = ""
         moodParser.resetForNewTurn(expectTag: true)
         actionFilter.reset()
         return true
@@ -1550,6 +1556,7 @@ final class VoicePipeline: ObservableObject {
         if !partial.isEmpty { raw.removeLast(partial.count) }
         if commit, !partial.isEmpty {
             rawResponse = raw
+            if let r = rawWire.range(of: partial, options: .backwards) { rawWire.removeSubrange(r.lowerBound...) }
             if currentResponse.hasSuffix(partial) { currentResponse.removeLast(partial.count) }
             if sentenceBuffer.trailingPartialWord == partial { sentenceBuffer.dropTrailingPartialWord() }
         }
@@ -1558,7 +1565,7 @@ final class VoicePipeline: ObservableObject {
 
     private func resetMoodForTurn() {
         moodParser.resetForNewTurn(expectTag: true)
-        rawResponse = ""
+        rawResponse = ""; rawWire = ""
         lastRawStream = ""
         moodLog = []
         replyMood = nil
