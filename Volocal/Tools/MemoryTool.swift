@@ -49,12 +49,12 @@ final class MemoryTool: Tool {
         let query = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         var from: Date?, to: Date?
         if let v = call.arg("from"), v != .null {
-            guard case .string(let s) = v, let d = parse(s, endOfDay: false) else { return result(.error, MemoryToolText.badDate("from")) }
-            from = d
+            guard case .string(let s) = v else { return result(.error, MemoryToolText.badDate("from")) }
+            from = parse(s, endOfDay: false)
         }
         if let v = call.arg("to"), v != .null {
-            guard case .string(let s) = v, let d = parse(s, endOfDay: true) else { return result(.error, MemoryToolText.badDate("to")) }
-            to = d
+            guard case .string(let s) = v else { return result(.error, MemoryToolText.badDate("to")) }
+            to = parse(s, endOfDay: true)
         }
         if let f = from, let t = to, f > t { return result(.error, MemoryToolText.fromAfterTo) }
         var limit: Int?

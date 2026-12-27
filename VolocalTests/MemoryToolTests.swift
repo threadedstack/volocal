@@ -167,14 +167,30 @@ final class MemoryToolTests: XCTestCase {
         XCTAssertEqual(none.text, "nothing found")
     }
 
+    func testAnUnreadableDayIsAbsentAndTheSearchRuns() async throws {
+        let t = tool(try await store(past))
+        func days(_ args: [ToolArg]) async -> Set<String> {
+            let r = await run(t, [q("wedding garage tomatoes code garden")] + args)
+            XCTAssertNotEqual(r.kind, .error, "\(args)")
+            return Set(lines(r).map { String($0.dropFirst().prefix(10)) })
+        }
+        let all = await days([])
+        XCTAssertFalse(all.isEmpty)
+        for text in ["last tuesday", "2026-13-40", "last week"] {
+            let r = await days([ToolArg(key: "from", value: .string(text))])
+            XCTAssertEqual(r, all, "from: \(text) has no lower bound")
+        }
+        for text in ["yesterday", "2026-12-02T23:59:59Z"] {
+            let r = await days([ToolArg(key: "to", value: .string(text))])
+            XCTAssertEqual(r, all, "to: \(text) has no upper bound")
+        }
+    }
+
     func testBadArgumentsGiveAnErrorResult() async throws {
         let t = tool(try await store(past))
         let cases: [[ToolArg]] = [
             [], [q("")], [q("   ")], [ToolArg(key: "query", value: .int(4))],
-            [q("garage"), ToolArg(key: "from", value: .string("last tuesday"))],
-            [q("garage"), ToolArg(key: "from", value: .string("2026-13-40"))],
             [q("garage"), ToolArg(key: "to", value: .int(5))],
-            [q("garage"), ToolArg(key: "to", value: .string("2026-12-02T23:59:59Z"))],
             [q("garage"), ToolArg(key: "limit", value: .number(2))],
             [q("garage"), ToolArg(key: "from", value: .string("2026-12-04")), ToolArg(key: "to", value: .string("2026-12-02"))],
             [q("garage"), ToolArg(key: "limit", value: .string("lots"))],

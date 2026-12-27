@@ -1,4 +1,4 @@
-e407ce7ea035c444dca0dfb04b0c06b7114e81166018163d4c96dfd2f25521e9
+476d8db7c8f624503901f784c804ea05ef9386d80c5f41b8bd4af12ad246b9ca
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -1215,7 +1215,7 @@ b2f7c26cf2b1d0f4  Volocal/Tools/MemoryTool.swift :: MemoryTool.init#0
 0c3e64e520386ca2  Volocal/Tools/MemoryTool.swift :: MemoryTool.name#0
 a8ae40b13bd1aa2e  Volocal/Tools/MemoryTool.swift :: MemoryTool.parse#0
 787d6c5780f5b4cb  Volocal/Tools/MemoryTool.swift :: MemoryTool.render#0
-d43585ebb5c0d2ad  Volocal/Tools/MemoryTool.swift :: MemoryTool.run#0
+0d774afceca7aff6  Volocal/Tools/MemoryTool.swift :: MemoryTool.run#0
 55d4e72ef8a88b9f  Volocal/Tools/MemoryTool.swift :: MemoryTool.schema#0
 d2d2a4487714e6a6  Volocal/Tools/MemoryTool.swift :: MemoryTool.sources#0
 08baf17ffeab7f2d  Volocal/Tools/MemoryTool.swift :: MemoryToolText.badDate#0
@@ -1417,7 +1417,8 @@ a0c00a68b589f334  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testAHit
 fc133d38e7ea88d2  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testARowOfAStepThatStartsBeforeTheRowsReadIsLeftOut#0
 880c9cbc96a0339c  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testAToolStepIsSavedAsRowsAndRestoredWithItsExchangeInOrder#0
 6bad420dfa65a5e7  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testAnInterruptedReplyAfterSavedToolRowsIsNotPartOfTheWindow#0
-43b9f3e1d5e916bc  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testBadArgumentsGiveAnErrorResult#0
+fcb27969e8b2c240  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testAnUnreadableDayIsAbsentAndTheSearchRuns#0
+7359dd2ab61b4d08  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testBadArgumentsGiveAnErrorResult#0
 16c02d7a59e2781d  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testBestHitsComeFirst#0
 988af6604d05afaf  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testCancellingTheCallEndsItWithoutATimeout#0
 83d8f549832f06a0  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.testDateArgumentsFilterByDayInclusive#0
