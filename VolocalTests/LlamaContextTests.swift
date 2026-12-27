@@ -387,10 +387,12 @@ final class LlamaContextTests: XCTestCase {
         g1log("[g1-10] vocab tokens=\(s.tokens) maxPieceBytes=\(s.maxLen) over128=\(s.over128) mismatches=\(s.mismatches)")
     }
 
-    /// The live model is made to reply with multi-byte text through the real sampling loop.
+    /// The live model continues a repeated line of multi-byte text through the real sampling loop (a raw continuation, so the
+    /// model's reply format does not decide whether multi-byte text comes out).
     func testModelReplyWithEmojiAndCJKHasNoReplacementChars() async throws {
         let ctx = try makeContext(seed: 1)
-        let prompt = chatML("Reply with exactly this text and nothing else: 😀 café 你好 🧑🏽‍🚀")
+        let line = "😀 café 你好 🧑🏽‍🚀"
+        let prompt = "\(line)\n\(line)\n\(line)\n\(line)\n😀"
         let stats = try await ctx.completionInit(text: prompt, maxTokens: 48)
         var dec = Utf8StreamDecoder()
         var out = ""

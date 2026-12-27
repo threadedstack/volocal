@@ -1,4 +1,4 @@
-702364262f952cc5d77ee94a58f6ebf3e7b4218f8b089ccae41c8e322cbbb892
+9073c3b976aee7e6719835109456143f6945bea133ccb701fca823f735a4dfa7
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -156,7 +156,7 @@ bab18b1846be578f  Volocal/LLM/ContextProbe.swift :: ProbeStop.setAt#0
 7a1d3d5ed4ea5a3b  Volocal/LLM/ContextProbe.swift :: SwapWay[hdr]#0
 c90fd3b9b5301888  Volocal/LLM/ContextProbe.swift :: SwapWay[hdr]#1
 55aac2c2aa641984  Volocal/LLM/ContextSizing.swift :: <rest>
-1f6eefbd1a694f17  Volocal/LLM/ContextSizing.swift :: ContextSizing.headroomBytes#0
+ebed49cd69a235bc  Volocal/LLM/ContextSizing.swift :: ContextSizing.headroomBytes#0
 1e58f4ba552522d9  Volocal/LLM/ContextSizing.swift :: ContextSizing[hdr]#0
 eff5ebf84f551b71  Volocal/LLM/LlamaContext+Jobs.swift :: <rest>
 aa14a4617dde5aeb  Volocal/LLM/LlamaContext+Jobs.swift :: BuildLane.entries#0

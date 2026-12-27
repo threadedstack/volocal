@@ -1,4 +1,4 @@
-fa0451fd5dbd706123cd70ee8f3f70f32e6249692258cea9c648081a0c7b05c1
+2c28c52a4d2c1ab7e62d1b2e15a92010c95d93f579f39884df1330f2aa37b710
 v2
 3af21863cee00159  Volocal/Debug/HarnessCommandsMemory.swift :: <rest>
 50cac79bd936e7a1  Volocal/Debug/HarnessCommandsMemory.swift :: HarnessCommandsMemory.local:h#0
@@ -206,7 +206,7 @@ e563478c3bc381fe  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTest
 6425c3d57b9c31ef  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testClassifyBoundaries#0
 bb76bc73e4950bcd  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testErrorPercent#0
 e3106bedb673ef98  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testEstimateGrowsWithContextAndUBatch#0
-09299f7956e8fb92  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testFirstMetalUserPaysTheRuntimeInit#0
+006197ac6a2c6a58  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testFirstMetalUserPaysTheRuntimeInit#0
 65e06f09fc63bfdc  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testGeometryOfAHeaderIsReadFromGGUF#0
 96709a306e80f914  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testMeasuredResidentOnlyRaisesTheEstimate#0
 6edf224bac5f06e6  VolocalTests/MemoryEstimatorTests.swift :: MemoryEstimatorTests.testNoGeometryFallsBackToCoarseAllowance#0

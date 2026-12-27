@@ -1,4 +1,4 @@
-ec0642ce150d4fdabf5b00049bf6d9f8c627c1118bd09ef65292cfb65ec3980f
+94fd5e9d7751f985be87841b0b166ac684faa177ad465c62401a61f71be531f5
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -424,7 +424,7 @@ a916254124264b5d  Volocal/Models/ModelRegistry.swift :: ModelRegistry[hdr]#1
 3427deb3c0f96076  VolocalTests/ContextJobTests.swift :: <rest>
 af2c8891f40e4ac8  VolocalTests/ContextJobTests.swift :: ContextJobTests.build#0
 c7c4643ea651c9e8  VolocalTests/ContextJobTests.swift :: ContextJobTests.make#0
-285e9292f732d9fd  VolocalTests/ContextJobTests.swift :: ContextJobTests.modelPath#0
+7270b787a7b29096  VolocalTests/ContextJobTests.swift :: ContextJobTests.modelPath#0
 c419853c84061681  VolocalTests/ContextJobTests.swift :: ContextJobTests.target#0
 2e7cbfc0d24e04c6  VolocalTests/ContextJobTests.swift :: ContextJobTests.testANoteJobResumesAfterAnotherDecodeWithTheSameTextAsAnUninterruptedRun#0
 bd233cb666a87a28  VolocalTests/ContextJobTests.swift :: ContextJobTests.testASecondContextRefusedAtTheTriggerBuildsInSharedCellsAndSwaps#0
@@ -437,7 +437,7 @@ b8c3f019d2f3c0ee  VolocalTests/ContextJobTests.swift :: ContextJobTests.testAnIn
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
