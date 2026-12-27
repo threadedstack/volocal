@@ -51,7 +51,7 @@ Moving STT to [FluidAudio](https://github.com/FluidInference/FluidAudio) (CoreML
 Why these specifically:
 
 - **Parakeet EOU** over Moonshine/Whisper — lower WER (4.87% vs 6.65% Moonshine Medium), half the parameters, and end-of-utterance detection is built into the model so you don't need a separate VAD.
-- **Volocal v3** (a Qwen3.5-2B model tuned for this app) over 0.8B — MMLU-Pro nearly doubles (29.7 → 55.3). Slower (~32 vs ~70 tok/s) but the quality difference is obvious in conversation. Q4_K_S keeps it at 1.25 GB.
+- **Volocal v3** — a Qwen3.5 model tuned for this app: its reply format with mood tags and its tool calls. Q4_K_S keeps it at 1.25 GB.
 - **PocketTTS** — best quality we found at this size (100M params). ~80ms to first audio, supports voice cloning from a 5-second clip.
 
 ### Audio
