@@ -31,8 +31,8 @@ enum NativeToolCalling {
     /// token), not whether it is the single most likely token: the call is made when p(opener) reaches this. Measured on the iPhone with
     /// the model loaded (`tool_decide`, table in `docs/ai/evidence/T04/call-calibration.json`): with `look` and `search_memory` on offer,
     /// all 42 memory questions of `memory-phrases.json` and all 42 look phrases of `tool-phrases.json` are at or above it (lowest 0.991 and
-    /// 0.644), and of the 48 unrelated phrases of each file 1 and 2 are. `MemoryCallThresholdTests` asserts these counts against the table.
-    static let calibratedThreshold = 0.35
+    /// 0.644), and in each file 1 of the 48 unrelated phrases is. `MemoryCallThresholdTests` asserts these counts against the table.
+    static let calibratedThreshold = 0.40
     #if DEBUG
     nonisolated(unsafe) static var openerThreshold = calibratedThreshold   // `tool_decide {threshold}` calibrates with it
     #else
@@ -43,7 +43,7 @@ enum NativeToolCalling {
     /// with `search_memory` alone over `memory-phrases.json`: all 42 memory questions are at or above it (lowest 0.992) and 1 of the 48
     /// unrelated phrases is; of the 4 camera questions (`what am I holding?` and three more, which belong to `look`) 2 are. The same value as
     /// `calibratedThreshold`, from the same table; `MemoryCallThresholdTests` asserts the counts and both values.
-    static let memoryOnlyThreshold = 0.35
+    static let memoryOnlyThreshold = 0.40
 
     /// The threshold for the tools on offer: the memory tool alone has its own measured value; any other offer (`look`, with or without the memory
     /// tool, or tools of tests) keeps `openerThreshold`.
