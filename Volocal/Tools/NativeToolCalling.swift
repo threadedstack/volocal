@@ -28,8 +28,10 @@ enum NativeToolCalling {
     }
 
     /// The first-position decision is the model's own probability of the call opener (softmax of the logits read at the last prompt
-    /// token), not whether it is the single most likely token: the call is made when p(opener) reaches this. Calibrated on `tool-phrases.json`'s
-    /// core and calibration sets (`tool_decide` logs p for every phrase), never on the held-out set.
+    /// token), not whether it is the single most likely token: the call is made when p(opener) reaches this. Measured on the iPhone with
+    /// the model loaded (`tool_decide`, table in `docs/ai/evidence/T04/call-calibration.json`): with `look` and `search_memory` on offer,
+    /// all 42 memory questions of `memory-phrases.json` and all 42 look phrases of `tool-phrases.json` are at or above it (lowest 0.991 and
+    /// 0.644), and of the 48 unrelated phrases of each file 1 and 2 are. `MemoryCallThresholdTests` asserts these counts against the table.
     static let calibratedThreshold = 0.35
     #if DEBUG
     nonisolated(unsafe) static var openerThreshold = calibratedThreshold   // `tool_decide {threshold}` calibrates with it
@@ -37,13 +39,11 @@ enum NativeToolCalling {
     static let openerThreshold = calibratedThreshold
     #endif
 
-    /// The call threshold when the memory tool is the only tool on offer (`look` absent, the app's normal state). `calibratedThreshold` was
-    /// measured on look phrases only; on the memory tool's own phrases (`VolocalTests/Resources/memory-phrases.json`: core 12, calibration 42,
-    /// held-out 36, `tool_decide` on the phone with `search_memory` alone, table in `docs/ai/evidence/T04/call-calibration.json`) it calls 15 of 42
-    /// memory questions. This value is the one that maximises (share of memory questions that call) - (share of unrelated phrases that call) on core +
-    /// calibration, ties to the higher value: 22 of 24 memory questions call and 7 of 30 unrelated phrases call (the emotional statements again);
-    /// held-out, never used to choose it: 16 of 18 and 4 of 18. `MemoryCallThresholdTests` recomputes it from the table and fails when it drifts.
-    static let memoryOnlyThreshold = 0.16578960418701172
+    /// The call threshold when the memory tool is the only tool on offer (`look` absent, the app's normal state). Measured on the iPhone
+    /// with `search_memory` alone over `memory-phrases.json`: all 42 memory questions are at or above it (lowest 0.992) and 1 of the 48
+    /// unrelated phrases is; of the 4 camera questions (`what am I holding?` and three more, which belong to `look`) 2 are. The same value as
+    /// `calibratedThreshold`, from the same table; `MemoryCallThresholdTests` asserts the counts and both values.
+    static let memoryOnlyThreshold = 0.35
 
     /// The threshold for the tools on offer: the memory tool alone has its own measured value; any other offer (`look`, with or without the memory
     /// tool, or tools of tests) keeps `openerThreshold`.

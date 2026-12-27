@@ -81,8 +81,10 @@ c 02-later memory_tool_run "{\"query\":\"axolotl\",\"from\":\"$LATE\"}"
 ck "$EV/local-02-later.json" 'r["kind"]=="ok" and r["text"]=="nothing found"' "a date range without the turn: nothing found"
 c 02-none memory_tool_run '{"query":"submarine periscope"}'
 ck "$EV/local-02-none.json" 'r["kind"]=="ok" and r["text"]=="nothing found"' "an unknown subject: nothing found"
-c 02-bad memory_tool_run '{"query":"axolotl","from":"last tuesday"}'
-ck "$EV/local-02-bad.json" 'r["kind"]=="error" and len(r["text"])>0' "a bad date is an error result the model can read"
+c 02-unreadable memory_tool_run '{"query":"axolotl","from":"last tuesday"}'
+ck "$EV/local-02-unreadable.json" 'r["kind"]=="ok" and "Fizzwick" in r["text"]' "a day that is not readable is absent: the search runs without a lower bound"
+c 02-bad memory_tool_run '{"query":"axolotl","from":5}'
+ck "$EV/local-02-bad.json" 'r["kind"]=="error" and len(r["text"])>0' "a date that is not a string is an error result the model can read"
 c 02-noquery memory_tool_run '{"limit":2}'
 ck "$EV/local-02-noquery.json" 'r["kind"]=="error"' "a missing query is an error result"
 c 02-limit memory_tool_run '{"query":"axolotl garage","limit":1}'
@@ -173,18 +175,18 @@ ok=same and order and any(m["role"]=="tool" for m in b)
 print(("PASS " if ok else "FAIL ")+"the restored window holds the tool step: same ids for the user, result and reply entries, the step by its text and calls, results in call order"); sys.exit(0 if ok else 1)
 PY
 
-# 6. A false call costs a turn but not its answer: the unrelated phrase of the committed calibration table that calls the tool most strongly (read from the
-# table), asked as a real turn against a memory that holds nothing relevant. The reply must be there and say nothing of an empty or failed search; the
-# first-word delay and whether the tool was called are recorded (recorded, not bounded).
+# 6. A false call costs a turn but not its answer: the unrelated phrase of the `memory` set of the committed calibration table with the highest p (whether or
+# not it reaches the threshold), asked as a real turn against a memory that holds nothing relevant. The reply must be there and say nothing of an empty or
+# failed search; the first-word delay and whether the tool was called are recorded (recorded, not bounded).
 PHRASE=$(python3 -I - <<'PY'
 import json
 d=json.load(open("docs/ai/evidence/T04/call-calibration.json"))
-th=d["memoryOnlyThreshold"]["value"]
-rows=[r for r in d["table"]["memory"] if r["set"]!="heldout" and r["expect"]=="none" and r["p"]>=th]
+import sys; sys.stderr.write("memory-only threshold %s\n" % d["memoryOnlyThreshold"]["value"])
+rows=[r for r in d["table"]["memory"] if r["expect"]=="none"]
 print(max(rows,key=lambda r:r["p"])["text"])
 PY
 )
-[ -n "$PHRASE" ] || { echo "FAIL no false-call phrase in the calibration table"; fail=1; }
+[ -n "$PHRASE" ] || { echo "FAIL no unrelated phrase in the calibration table"; fail=1; }
 c 06-reset reset_chat '{}'
 c 06-turn timeline_turn "$(python3 -I -c 'import json,sys; print(json.dumps({"text":sys.argv[1]}))' "$PHRASE")" 150
 c 06-tools tool_state '{}'

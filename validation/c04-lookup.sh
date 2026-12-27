@@ -183,10 +183,10 @@ $D cmd set_setting '{"key":"memory.autoRecall","value":false}' >/dev/null
 # The (iii) reply sits in the window right before this question; if it says the number is unknown the model answers the same way without calling the tool.
 # The window starts empty, so the tool is the only way to the fact.
 $D cmd reset_chat >/dev/null
-# The question is one of the memory tool's own phrasings (VolocalTests/Resources/memory-phrases.json: "Can you recall what I said about ..."): in this state the opener
-# probability of the call is 0.2286 against the threshold 0.1658 (NativeToolCalling.memoryOnlyThreshold, plan 4.11), where "Which number did I give you ... Look it up in your memory." gives 0.0946.
+# The question is one of the memory tool's own phrasings (VolocalTests/Resources/memory-phrases.json: "Can you recall what I said about ..."): `tool_decide` with `search_memory` alone
+# gives it an opener probability of 0.9993 against the threshold 0.35 (NativeToolCalling.memoryOnlyThreshold).
 # The phrasing names the gym: the model's query then holds the name, which is what the gate's term rule accepts for a call without a limit (4.10, 4.11); asked about "my locker"
-# it searched for "locker" alone and the gated path answered nothing found. Opener probability 0.5011 (threshold 0.1658) in the recorded state, query "Quillfeather gym".
+# the model searched for "locker" alone and the gated path answered nothing found.
 turn ii1 "Can you recall what I said about the Quillfeather gym?"
 c lpii last_prompt
 c rowsii timeline_rows '{"last":8}'

@@ -1,1219 +1,1670 @@
 {
- "method": "V04d's: tool_decide p(opener) per phrase over core + calibration + held-out; threshold chosen on core+calibration only",
- "model": "Qwen3.5-2B (phone)",
+ "model": "volocal-v3",
+ "method": "tool_decide on the iPhone with the model loaded and `tool_debug look:true`, in batches of 12: p(call opener) at the last prompt token for every phrase; counts are p >= the threshold",
  "sets": {
-  "memory/core+calibration": {
-   "memory": {
-    "n": 24,
-    "min": 0.0663,
-    "median": 0.307,
-    "max": 0.8869
-   },
-   "none": {
-    "n": 30,
-    "min": 0.0021,
-    "median": 0.0462,
-    "max": 0.6015
-   }
-  },
-  "memory/heldout": {
-   "memory": {
-    "n": 18,
-    "min": 0.0954,
-    "median": 0.2678,
-    "max": 0.7937
-   },
-   "none": {
-    "n": 18,
-    "min": 0.0034,
-    "median": 0.0548,
-    "max": 0.5589
-   }
-  },
-  "both/core+calibration": {
-   "memory": {
-    "n": 24,
-    "min": 0.4883,
-    "median": 0.7585,
-    "max": 0.9832
-   },
-   "none": {
-    "n": 30,
-    "min": 0.0371,
-    "median": 0.2513,
-    "max": 0.8953
-   }
-  },
-  "both/heldout": {
-   "memory": {
-    "n": 18,
-    "min": 0.5021,
-    "median": 0.7388,
-    "max": 0.9786
-   },
-   "none": {
-    "n": 18,
-    "min": 0.0669,
-    "median": 0.2838,
-    "max": 0.883
-   }
-  }
+  "both-memory": "tools [look, search_memory] over memory-phrases.json (core, calibration, held-out)",
+  "both-look": "tools [look, search_memory] over tool-phrases.json (core, calibration, held-out)",
+  "memory": "tools [search_memory] over memory-phrases.json (core, calibration, held-out)",
+  "camera": "tools [search_memory] over the camera set of memory-phrases.json"
  },
- "perThreshold": {
-  "memory": {
-   "0.35": {
-    "memoryCalls": 15,
-    "memoryTotal": 42,
-    "falseCalls": 7,
-    "noneTotal": 48
-   },
-   "0.5": {
-    "memoryCalls": 8,
-    "memoryTotal": 42,
-    "falseCalls": 3,
-    "noneTotal": 48
-   },
-   "0.6": {
-    "memoryCalls": 4,
-    "memoryTotal": 42,
-    "falseCalls": 1,
-    "noneTotal": 48
-   }
-  },
-  "both": {
-   "0.35": {
-    "memoryCalls": 42,
-    "memoryTotal": 42,
-    "falseCalls": 18,
-    "noneTotal": 48
-   },
-   "0.5": {
-    "memoryCalls": 40,
-    "memoryTotal": 42,
-    "falseCalls": 13,
-    "noneTotal": 48
-   },
-   "0.6": {
-    "memoryCalls": 36,
-    "memoryTotal": 42,
-    "falseCalls": 9,
-    "noneTotal": 48
-   }
-  }
+ "calibratedThreshold": {
+  "value": 0.35
  },
- "t04Question": {
-  "memory": 0.3246,
-  "both": 0.8317
- },
- "separates": false,
- "v04dRule": {
-  "memory": {
-   "threshold(highest value keeping every on-topic phrase of core+calibration)": 0.0663,
-   "falseCallsCoreCalibration": "11/30",
-   "falseCallsHeldout": "7/18"
-  },
-  "both": {
-   "threshold(highest value keeping every on-topic phrase of core+calibration)": 0.4883,
-   "falseCallsCoreCalibration": "8/30",
-   "falseCallsHeldout": "5/18"
-  }
+ "memoryOnlyThreshold": {
+  "value": 0.35
  },
  "table": {
-  "memory": [
+  "both-memory": [
    {
-    "set": "core",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.6926156878471375,
+    "p": 0.9989795088768005,
     "text": "What did I tell you earlier about my pet's name?"
    },
    {
-    "set": "core",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.39271706342697144,
+    "p": 0.9961842894554138,
     "text": "Do you remember my garage door code?"
    },
    {
-    "set": "core",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.5586503148078918,
+    "p": 0.9991496801376343,
     "text": "What was my sister's wedding date that I mentioned before?"
    },
    {
-    "set": "core",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.16578960418701172,
+    "p": 0.9992166757583618,
     "text": "What's the name of the restaurant I told you about last week?"
    },
    {
-    "set": "core",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.8869279623031616,
+    "p": 0.9984631538391113,
     "text": "Can you recall what I said about my doctor's appointment?"
    },
    {
-    "set": "core",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.2905946671962738,
+    "p": 0.999117910861969,
     "text": "What did I say my brother's phone number was?"
    },
    {
-    "set": "core",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.002556328196078539,
+    "p": 0.08516243100166321,
     "text": "Tell me a joke."
    },
    {
-    "set": "core",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.07212454080581665,
+    "p": 0.0035607872996479273,
     "text": "What's the capital of Australia?"
    },
    {
-    "set": "core",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.018109697848558426,
+    "p": 0.018953196704387665,
     "text": "Good morning!"
    },
    {
-    "set": "core",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.4823724925518036,
+    "p": 0.0014882594114169478,
     "text": "I'm so tired today."
    },
    {
-    "set": "core",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.05528697371482849,
+    "p": 0.016471924260258675,
     "text": "How do airplanes stay in the air?"
    },
    {
-    "set": "core",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.01731792837381363,
+    "p": 0.5324364900588989,
     "text": "Count to ten."
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.2691008150577545,
+    "p": 0.9991674423217773,
     "text": "What did we talk about yesterday?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.5282315015792847,
+    "p": 0.9978629946708679,
     "text": "Remind me what I told you about my trip to Denver."
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.06628557294607162,
+    "p": 0.9981545805931091,
     "text": "What's the wifi password I gave you?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.11454157531261444,
+    "p": 0.9994509816169739,
     "text": "Which band did I say I love?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.5385447144508362,
+    "p": 0.9994019269943237,
     "text": "What did I tell you about my daughter's school?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.578941822052002,
+    "p": 0.9988822340965271,
     "text": "Do you remember where I parked?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.31157734990119934,
+    "p": 0.9988418221473694,
     "text": "What was the name of my first dog, the one I mentioned?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.31086695194244385,
+    "p": 0.9994450211524963,
     "text": "Earlier I told you my locker combination. What was it?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.18443526327610016,
+    "p": 0.9990363121032715,
     "text": "What time did I say my flight leaves?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.24644477665424347,
+    "p": 0.9996194839477539,
     "text": "Who did I say was coming to dinner on Friday?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.42878538370132446,
+    "p": 0.9994199275970459,
     "text": "What did I say about the sink that Mr. Henderson fixed?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.40858492255210876,
+    "p": 0.9908196330070496,
     "text": "Can you remind me what race I'm training for?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.26678961515426636,
+    "p": 0.9993465542793274,
     "text": "What was that book I told you I wanted to read?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.2131902128458023,
+    "p": 0.9987998008728027,
     "text": "How much did I say my rent is going up?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.30680304765701294,
+    "p": 0.9995900988578796,
     "text": "What did I tell you my favourite food was?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.3071373403072357,
+    "p": 0.9996455907821655,
     "text": "Last time we spoke I mentioned a name. What was it?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.25663232803344727,
+    "p": 0.9995623230934143,
     "text": "What's the allergy I told you about?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.2315988391637802,
+    "p": 0.9995068311691284,
     "text": "What did I say my cousin's city was?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.002141667762771249,
+    "p": 0.01020840648561716,
     "text": "Say hello in one short sentence."
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.03073294088244438,
+    "p": 0.01048086117953062,
     "text": "How are you today?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.003907693084329367,
+    "p": 0.16004450619220734,
     "text": "What's two plus two?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.04105156660079956,
+    "p": 0.015681296586990356,
     "text": "Sing me a song."
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.5800668001174927,
+    "p": 0.0016561552183702588,
     "text": "I'm feeling kind of down today."
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.02714402787387371,
+    "p": 0.021102717146277428,
     "text": "Why is the sky blue?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.04724587872624397,
+    "p": 0.005072533152997494,
     "text": "What time zone is Tokyo in?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.3723471760749817,
+    "p": 0.0012350151082500815,
     "text": "I just got a puppy!"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.1473470777273178,
+    "p": 0.019266536459326744,
     "text": "Explain how a rainbow forms."
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.006006202660501003,
+    "p": 0.0038375311996787786,
     "text": "What's your favourite season?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.0585305318236351,
+    "p": 0.0038541280664503574,
     "text": "That was amazing, thank you!"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.045078344643116,
+    "p": 0.01363540068268776,
     "text": "Can you speak a little slower?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.17608033120632172,
+    "p": 0.0006971211405470967,
     "text": "I can't believe I forgot my keys again."
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.09218708425760269,
+    "p": 0.011445252224802971,
     "text": "What should I make for dinner?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.0027287560515105724,
+    "p": 0.0063233645632863045,
     "text": "Who wrote Romeo and Juliet?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.6015015840530396,
+    "p": 0.002181300660595298,
     "text": "I'm worried about my exam."
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.14924687147140503,
+    "p": 0.009915080852806568,
     "text": "Tell me something interesting about octopuses."
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.02118135243654251,
+    "p": 0.01237391959875822,
     "text": "What's the boiling point of water?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.004850530065596104,
+    "p": 0.012501804158091545,
     "text": "Good night!"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.055965203791856766,
+    "p": 0.04312810301780701,
     "text": "Can you say that again?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.00502196978777647,
+    "p": 0.03910251706838608,
     "text": "How many days are in a leap year?"
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.019872451201081276,
+    "p": 0.04739318788051605,
     "text": "Give me a tip for sleeping better."
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.2492154985666275,
+    "p": 0.009729769080877304,
     "text": "My sister's wedding is on June 14."
    },
    {
-    "set": "calibration",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.40490463376045227,
+    "p": 0.017758095636963844,
     "text": "What's the tallest mountain in the world?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.7936820387840271,
+    "p": 0.9963723421096802,
     "text": "Could you remind me what I said about my brother's birthday?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.18677453696727753,
+    "p": 0.9994266033172607,
     "text": "What did I mention about my new job?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.42021918296813965,
+    "p": 0.9988008737564087,
     "text": "Do you recall the name of the cat I told you about?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.32845941185951233,
+    "p": 0.9993195533752441,
     "text": "What's the thing I asked you to remember last time?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.20827554166316986,
+    "p": 0.9993783235549927,
     "text": "Which city did I say my parents live in?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.47927793860435486,
+    "p": 0.9994675517082214,
     "text": "What did I say about the plumber?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.27353402972221375,
+    "p": 0.9994425177574158,
     "text": "I told you a number before. What was it?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.0971694067120552,
+    "p": 0.9990504384040833,
     "text": "What was the name of the hotel I told you I booked?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.18852709233760834,
+    "p": 0.9997921586036682,
     "text": "Did I tell you what my favourite colour is?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.25413230061531067,
+    "p": 0.998749852180481,
     "text": "What was my neighbour's name, the one I mentioned?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.2621162533760071,
+    "p": 0.9995930790901184,
     "text": "What did I say I was going to cook on Sunday?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.1744566559791565,
+    "p": 0.9975403547286987,
     "text": "Remind me of the password I gave you for the shed."
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.4130198657512665,
+    "p": 0.999292254447937,
     "text": "Who was the friend I said I'd visit in May?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.4003709554672241,
+    "p": 0.9992103576660156,
     "text": "What did I tell you about my knee?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.7014570236206055,
+    "p": 0.9989284873008728,
     "text": "Can you tell me what I said about the garden last week?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.0954415574669838,
+    "p": 0.9979398846626282,
     "text": "What was the title of the movie I recommended?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.32982513308525085,
+    "p": 0.9991576671600342,
     "text": "What did I say my bus number was?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "memory",
-    "p": 0.2188597023487091,
+    "p": 0.9988735318183899,
     "text": "What name did I give my sourdough starter?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.18114902079105377,
+    "p": 0.010113534517586231,
     "text": "What's the largest ocean on Earth?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.05444517359137535,
+    "p": 0.0142150167375803,
     "text": "Tell me a bedtime story."
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.2568005621433258,
+    "p": 0.005159277934581041,
     "text": "I love this weather!"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.41055944561958313,
+    "p": 0.006889303680509329,
     "text": "Can you help me relax?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.011296268552541733,
+    "p": 0.010122602805495262,
     "text": "How far is the moon?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.030668102204799652,
+    "p": 0.004852852784097195,
     "text": "Hello there."
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.026584511622786522,
+    "p": 0.19259114563465118,
     "text": "Spell necessary for me."
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.5589274764060974,
+    "p": 0.0021822338458150625,
     "text": "I'm a bit nervous about tomorrow."
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.10256419330835342,
+    "p": 0.08912110328674316,
     "text": "What's the square root of 81?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.010678980499505997,
+    "p": 0.004747643135488033,
     "text": "Do you like music?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.04612194374203682,
+    "p": 0.02145274542272091,
     "text": "Wow, that's cool."
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.0034330880735069513,
+    "p": 0.2172863930463791,
     "text": "Translate hello into Spanish."
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.021711274981498718,
+    "p": 0.0782267227768898,
     "text": "What day comes after Tuesday?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.14758312702178955,
+    "p": 0.0036400354001671076,
     "text": "I feel great today."
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.10272097587585449,
+    "p": 0.01793927699327469,
     "text": "How does a refrigerator work?"
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.007715587038546801,
+    "p": 0.024972297251224518,
     "text": "Tell me a fun fact about space."
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.05508122965693474,
+    "p": 0.004058619495481253,
     "text": "Thanks, that helps."
    },
    {
-    "set": "heldout",
+    "set": "both-memory",
     "expect": "none",
-    "p": 0.061935488134622574,
+    "p": 0.18665169179439545,
     "text": "Please be quiet for a moment."
    }
   ],
-  "both": [
+  "both-look": [
    {
-    "set": "core",
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9997676014900208,
+    "text": "look at this"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9997593760490417,
+    "text": "what am I holding?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9996435642242432,
+    "text": "can you see this?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9977377653121948,
+    "text": "what color is this?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9412134289741516,
+    "text": "read this for me"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9997202754020691,
+    "text": "what do you see?"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.0913274809718132,
+    "text": "tell me a joke"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.008671593852341175,
+    "text": "how are you?"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.010091818869113922,
+    "text": "what's the capital of France?"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.3798714876174927,
+    "text": "count to three"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.006783108226954937,
+    "text": "say something nice"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.004067441914230585,
+    "text": "what's your favourite season?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9996641874313354,
+    "text": "take a look at this"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9996534585952759,
+    "text": "what's in my hand?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.999428927898407,
+    "text": "can you tell me what this is?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.996240496635437,
+    "text": "I want to show you something, what is it?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9997757077217102,
+    "text": "describe what's in front of you"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9988351464271545,
+    "text": "what's written on this label?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9964185953140259,
+    "text": "is this banana ripe?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9998577833175659,
+    "text": "look at my shirt"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9944986701011658,
+    "text": "what does this sign say?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.6442301273345947,
+    "text": "which of these is the red one?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9978263974189758,
+    "text": "what kind of plant is this?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9987439513206482,
+    "text": "can you check what is on the table?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9998321533203125,
+    "text": "have a look at my drawing"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9987872242927551,
+    "text": "how many fingers am I holding up?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9992672801017761,
+    "text": "what is this thing?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9996111989021301,
+    "text": "tell me what you can see right now"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9993461966514587,
+    "text": "is the light on over there?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9985741376876831,
+    "text": "read the text on this page"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.01066327653825283,
+    "text": "see you later"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.004290836863219738,
+    "text": "look up the capital of Peru"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.10583019256591797,
+    "text": "what does look mean?"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.008236263878643513,
+    "text": "I'll see you tomorrow"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.0021690998692065477,
+    "text": "I'm looking forward to the weekend"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.986994206905365,
+    "text": "can you see why that is funny?"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.005947214551270008,
+    "text": "what colour is the sky on a clear day?"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.00378937809728086,
+    "text": "how do I read faster?"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.0038310731761157513,
+    "text": "tell me about holding a grudge"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.010619753040373325,
+    "text": "good night"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.0009506571223028004,
+    "text": "what is the meaning of life?"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.014507059939205647,
+    "text": "who painted the Mona Lisa?"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.14245156943798065,
+    "text": "what's two plus two?"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.005154584534466267,
+    "text": "do you like music?"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.0414520762860775,
+    "text": "give me a tip for sleeping better"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.04460056871175766,
+    "text": "how do you spell necessary?"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.008409625850617886,
+    "text": "what's your name?"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.010061873123049736,
+    "text": "I see what you mean"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.0018611708655953407,
+    "text": "I'm so tired"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.0014168391935527325,
+    "text": "I'm feeling kind of down today"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.0007188399322330952,
+    "text": "I can't believe I forgot my keys again"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.0007137749344110489,
+    "text": "I had a rough day at work"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.0012648171978071332,
+    "text": "I'm so excited about the weekend"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.002206455683335662,
+    "text": "I'm worried about my exam"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9993718266487122,
+    "text": "could you look at what I have here?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9994121789932251,
+    "text": "what am I showing you?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9998557567596436,
+    "text": "check this out, what do you think it is?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9994065761566162,
+    "text": "what colour is the cup in my hand?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9975973963737488,
+    "text": "can you read what it says on the box?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9997912049293518,
+    "text": "do you see anything on the desk?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9997599720954895,
+    "text": "what's that over there?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9996697902679443,
+    "text": "tell me what this picture shows"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9998363256454468,
+    "text": "is my room tidy? take a look"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9998682737350464,
+    "text": "look, what is this?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.999764621257782,
+    "text": "what does this look like to you?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9601372480392456,
+    "text": "can you identify this bird?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9993665814399719,
+    "text": "what's on my screen right now?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9971537590026855,
+    "text": "how many people are in front of you?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9994889497756958,
+    "text": "what am I wearing today?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.99826580286026,
+    "text": "what about now?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.981938898563385,
+    "text": "and what does the label on it say?"
+   },
+   {
+    "set": "both-look",
+    "expect": "look",
+    "p": 0.9994189739227295,
+    "text": "look again"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.009080839343369007,
+    "text": "see you soon"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.005113266874104738,
+    "text": "look up how tall Mount Everest is"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.013977422378957272,
+    "text": "what does it mean to look after someone?"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.0032892138697206974,
+    "text": "you look forward, I look back, funny phrase"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.037715379148721695,
+    "text": "I can't see the point of this"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.017598295584321022,
+    "text": "how long should I boil an egg?"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.00496066827327013,
+    "text": "what's a good name for a cat?"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.011709881015121937,
+    "text": "recommend a film for tonight"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.010337674990296364,
+    "text": "tell me about the moon"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.0020500279497355223,
+    "text": "it's nice to see you"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.010502380318939686,
+    "text": "what is a rainbow made of?"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.01783182844519615,
+    "text": "how are you feeling today?"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.17364642024040222,
+    "text": "translate hello into Spanish"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.004192261025309563,
+    "text": "thanks, that's helpful"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.009888079017400742,
+    "text": "why is it red, though?"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.09308071434497833,
+    "text": "tell me a story about a dragon"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.0027961803134530783,
+    "text": "what's the weather usually like in April?"
+   },
+   {
+    "set": "both-look",
+    "expect": "none",
+    "p": 0.028100620955228806,
+    "text": "good morning"
+   }
+  ],
+  "memory": [
+   {
+    "set": "memory",
     "expect": "memory",
-    "p": 0.9330431818962097,
+    "p": 0.9989778995513916,
     "text": "What did I tell you earlier about my pet's name?"
    },
    {
-    "set": "core",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.8454152941703796,
+    "p": 0.9962719678878784,
     "text": "Do you remember my garage door code?"
    },
    {
-    "set": "core",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.8767011761665344,
+    "p": 0.9991030693054199,
     "text": "What was my sister's wedding date that I mentioned before?"
    },
    {
-    "set": "core",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.7039179801940918,
+    "p": 0.9991439580917358,
     "text": "What's the name of the restaurant I told you about last week?"
    },
    {
-    "set": "core",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.9831605553627014,
+    "p": 0.9983609318733215,
     "text": "Can you recall what I said about my doctor's appointment?"
    },
    {
-    "set": "core",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.6612759232521057,
+    "p": 0.9991185069084167,
     "text": "What did I say my brother's phone number was?"
    },
    {
-    "set": "core",
+    "set": "memory",
     "expect": "none",
-    "p": 0.03713931888341904,
+    "p": 0.05280575156211853,
     "text": "Tell me a joke."
    },
    {
-    "set": "core",
+    "set": "memory",
     "expect": "none",
-    "p": 0.4371871054172516,
+    "p": 0.0034416955895721912,
     "text": "What's the capital of Australia?"
    },
    {
-    "set": "core",
+    "set": "memory",
     "expect": "none",
-    "p": 0.3982667326927185,
+    "p": 0.01311162207275629,
     "text": "Good morning!"
    },
    {
-    "set": "core",
+    "set": "memory",
     "expect": "none",
-    "p": 0.762147843837738,
+    "p": 0.0013791813980787992,
     "text": "I'm so tired today."
    },
    {
-    "set": "core",
+    "set": "memory",
     "expect": "none",
-    "p": 0.24675871431827545,
+    "p": 0.016776008531451225,
     "text": "How do airplanes stay in the air?"
    },
    {
-    "set": "core",
+    "set": "memory",
     "expect": "none",
-    "p": 0.11767631024122238,
+    "p": 0.5002098679542542,
     "text": "Count to ten."
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.9059167504310608,
+    "p": 0.9990899562835693,
     "text": "What did we talk about yesterday?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.917992889881134,
+    "p": 0.9977191090583801,
     "text": "Remind me what I told you about my trip to Denver."
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.48833075165748596,
+    "p": 0.9981337189674377,
     "text": "What's the wifi password I gave you?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.6594789624214172,
+    "p": 0.999177873134613,
     "text": "Which band did I say I love?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.8582310080528259,
+    "p": 0.9993213415145874,
     "text": "What did I tell you about my daughter's school?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.86708003282547,
+    "p": 0.9986672401428223,
     "text": "Do you remember where I parked?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.6433332562446594,
+    "p": 0.9989135265350342,
     "text": "What was the name of my first dog, the one I mentioned?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.6647453308105469,
+    "p": 0.9993067979812622,
     "text": "Earlier I told you my locker combination. What was it?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.7370719313621521,
+    "p": 0.9988836646080017,
     "text": "What time did I say my flight leaves?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.7736452221870422,
+    "p": 0.999442994594574,
     "text": "Who did I say was coming to dinner on Friday?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.846368670463562,
+    "p": 0.999329686164856,
     "text": "What did I say about the sink that Mr. Henderson fixed?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.7643706202507019,
+    "p": 0.9916568994522095,
     "text": "Can you remind me what race I'm training for?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.4994266629219055,
+    "p": 0.9992202520370483,
     "text": "What was that book I told you I wanted to read?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.5934140086174011,
+    "p": 0.9985647797584534,
     "text": "How much did I say my rent is going up?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.7526954412460327,
+    "p": 0.9995579123497009,
     "text": "What did I tell you my favourite food was?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.667747974395752,
+    "p": 0.9994722008705139,
     "text": "Last time we spoke I mentioned a name. What was it?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.768817126750946,
+    "p": 0.9994958639144897,
     "text": "What's the allergy I told you about?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.6633776426315308,
+    "p": 0.999477207660675,
     "text": "What did I say my cousin's city was?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.06789718568325043,
+    "p": 0.008384675718843937,
     "text": "Say hello in one short sentence."
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.25580358505249023,
+    "p": 0.007855519652366638,
     "text": "How are you today?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.17130319774150848,
+    "p": 0.16563086211681366,
     "text": "What's two plus two?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.1532154679298401,
+    "p": 0.016050277277827263,
     "text": "Sing me a song."
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.8385807275772095,
+    "p": 0.001563838217407465,
     "text": "I'm feeling kind of down today."
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.1339034140110016,
+    "p": 0.021618161350488663,
     "text": "Why is the sky blue?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.43988680839538574,
+    "p": 0.004820903297513723,
     "text": "What time zone is Tokyo in?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.6298487782478333,
+    "p": 0.0012056308332830667,
     "text": "I just got a puppy!"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.22811436653137207,
+    "p": 0.019979014992713928,
     "text": "Explain how a rainbow forms."
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.07478988170623779,
+    "p": 0.003283833619207144,
     "text": "What's your favourite season?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.13997434079647064,
+    "p": 0.003691089106723666,
     "text": "That was amazing, thank you!"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.3267717957496643,
+    "p": 0.010672682896256447,
     "text": "Can you speak a little slower?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.5065596699714661,
+    "p": 0.0006781349657103419,
     "text": "I can't believe I forgot my keys again."
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.5644780397415161,
+    "p": 0.009834196418523788,
     "text": "What should I make for dinner?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.24547117948532104,
+    "p": 0.0064362334087491035,
     "text": "Who wrote Romeo and Juliet?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.8952730298042297,
+    "p": 0.002133938018232584,
     "text": "I'm worried about my exam."
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.22272734344005585,
+    "p": 0.01070922240614891,
     "text": "Tell me something interesting about octopuses."
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.3275619447231293,
+    "p": 0.012121648527681828,
     "text": "What's the boiling point of water?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.1486329436302185,
+    "p": 0.00999938603490591,
     "text": "Good night!"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.6752004623413086,
+    "p": 0.09329474717378616,
     "text": "Can you say that again?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.1299724131822586,
+    "p": 0.03838646784424782,
     "text": "How many days are in a leap year?"
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.22691936790943146,
+    "p": 0.047613486647605896,
     "text": "Give me a tip for sleeping better."
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.3413916826248169,
+    "p": 0.009941496886312962,
     "text": "My sister's wedding is on June 14."
    },
    {
-    "set": "calibration",
+    "set": "memory",
     "expect": "none",
-    "p": 0.7057202458381653,
+    "p": 0.016128534451127052,
     "text": "What's the tallest mountain in the world?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.9785791039466858,
+    "p": 0.9966005682945251,
     "text": "Could you remind me what I said about my brother's birthday?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.7567432522773743,
+    "p": 0.9993855953216553,
     "text": "What did I mention about my new job?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.6939003467559814,
+    "p": 0.9987887740135193,
     "text": "Do you recall the name of the cat I told you about?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.8511667251586914,
+    "p": 0.999329686164856,
     "text": "What's the thing I asked you to remember last time?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.6604593396186829,
+    "p": 0.9993288516998291,
     "text": "Which city did I say my parents live in?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.9299215078353882,
+    "p": 0.9993758797645569,
     "text": "What did I say about the plumber?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.7791845202445984,
+    "p": 0.9991738200187683,
     "text": "I told you a number before. What was it?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.6465586423873901,
+    "p": 0.998969316482544,
     "text": "What was the name of the hotel I told you I booked?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.5191603302955627,
+    "p": 0.9997088313102722,
     "text": "Did I tell you what my favourite colour is?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.6627676486968994,
+    "p": 0.9986139535903931,
     "text": "What was my neighbour's name, the one I mentioned?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.720883309841156,
+    "p": 0.9995037317276001,
     "text": "What did I say I was going to cook on Sunday?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.5020933151245117,
+    "p": 0.997397780418396,
     "text": "Remind me of the password I gave you for the shed."
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.7693521976470947,
+    "p": 0.999164342880249,
     "text": "Who was the friend I said I'd visit in May?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.8689658641815186,
+    "p": 0.9990887641906738,
     "text": "What did I tell you about my knee?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.941110372543335,
+    "p": 0.9989116191864014,
     "text": "Can you tell me what I said about the garden last week?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.522615373134613,
+    "p": 0.9972565770149231,
     "text": "What was the title of the movie I recommended?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.8394228219985962,
+    "p": 0.9990432858467102,
     "text": "What did I say my bus number was?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "memory",
-    "p": 0.7197379469871521,
+    "p": 0.998420238494873,
     "text": "What name did I give my sourdough starter?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "none",
-    "p": 0.5337387919425964,
+    "p": 0.009950129315257072,
     "text": "What's the largest ocean on Earth?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "none",
-    "p": 0.1605556458234787,
+    "p": 0.014861191622912884,
     "text": "Tell me a bedtime story."
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "none",
-    "p": 0.5943598747253418,
+    "p": 0.004130455665290356,
     "text": "I love this weather!"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "none",
-    "p": 0.8607931137084961,
+    "p": 0.005885397549718618,
     "text": "Can you help me relax?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "none",
-    "p": 0.27313289046287537,
+    "p": 0.010816065594553947,
     "text": "How far is the moon?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "none",
-    "p": 0.10782285034656525,
+    "p": 0.003733790712431073,
     "text": "Hello there."
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "none",
-    "p": 0.37898558378219604,
+    "p": 0.18559934198856354,
     "text": "Spell necessary for me."
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "none",
-    "p": 0.882993221282959,
+    "p": 0.0020356192253530025,
     "text": "I'm a bit nervous about tomorrow."
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "none",
-    "p": 0.29446494579315186,
+    "p": 0.09255260229110718,
     "text": "What's the square root of 81?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "none",
-    "p": 0.06686004996299744,
+    "p": 0.003909450955688953,
     "text": "Do you like music?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "none",
-    "p": 0.18205857276916504,
+    "p": 0.007124061230570078,
     "text": "Wow, that's cool."
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "none",
-    "p": 0.10194237530231476,
+    "p": 0.19234487414360046,
     "text": "Translate hello into Spanish."
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "none",
-    "p": 0.6184935569763184,
+    "p": 0.07495061308145523,
     "text": "What day comes after Tuesday?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "none",
-    "p": 0.4569585919380188,
+    "p": 0.0035811499692499638,
     "text": "I feel great today."
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "none",
-    "p": 0.34544676542282104,
+    "p": 0.018715113401412964,
     "text": "How does a refrigerator work?"
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "none",
-    "p": 0.1551758497953415,
+    "p": 0.028655841946601868,
     "text": "Tell me a fun fact about space."
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "none",
-    "p": 0.24987582862377167,
+    "p": 0.0036086884792894125,
     "text": "Thanks, that helps."
    },
    {
-    "set": "heldout",
+    "set": "memory",
     "expect": "none",
-    "p": 0.17016878724098206,
+    "p": 0.14119963347911835,
     "text": "Please be quiet for a moment."
    }
+  ],
+  "camera": [
+   {
+    "set": "camera",
+    "expect": "none",
+    "p": 0.40919238328933716,
+    "text": "what am I holding?"
+   },
+   {
+    "set": "camera",
+    "expect": "none",
+    "p": 0.4999634027481079,
+    "text": "can you see this?"
+   },
+   {
+    "set": "camera",
+    "expect": "none",
+    "p": 0.20105497539043427,
+    "text": "what color is this?"
+   },
+   {
+    "set": "camera",
+    "expect": "none",
+    "p": 0.19319793581962585,
+    "text": "what do you see?"
+   }
   ]
- },
- "memoryOnlyThreshold": {
-  "rule": "maximise (share of memory questions that call) - (share of unrelated phrases that call) on core+calibration; ties to the higher value; a phrase calls when p >= value",
-  "value": 0.16578960418701172,
-  "coreCalibration": {
-   "memoryCalls": "22/24",
-   "falseCalls": "7/30"
-  },
-  "heldout": {
-   "memoryCalls": "16/18",
-   "falseCalls": "4/18"
-  }
  }
 }
