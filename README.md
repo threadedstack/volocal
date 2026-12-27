@@ -33,7 +33,7 @@ The hard part of running three models at once on a phone is that they all fight 
 | Component              | Chip          | Why                                                      |
 | ---------------------- | ------------- | -------------------------------------------------------- |
 | **STT** (Parakeet EOU) | Neural Engine | CoreML — leaves GPU and CPU free                         |
-| **LLM** (Qwen3.5-2B)   | GPU           | llama.cpp via Metal, gets the GPU to itself              |
+| **LLM** (Volocal v3)   | GPU           | llama.cpp via Metal, gets the GPU to itself              |
 | **TTS** (PocketTTS)    | CPU + GPU     | CoreML — ANE causes float16 artifacts in Mimi decoder    |
 
 We started with [mlx-audio-swift](https://github.com/Blaizzy/mlx-audio-swift) for TTS, which uses the GPU via MLX. That meant TTS and the LLM were both competing for Metal, causing dropouts and hangs during streaming. Similarly, we tried [Moonshine](https://github.com/usefulsensors/moonshine) for STT — a promising streaming model, but it also runs on GPU/CPU via ONNX Runtime, adding to the contention and using more memory.
@@ -45,13 +45,13 @@ Moving STT to [FluidAudio](https://github.com/FluidInference/FluidAudio) (CoreML
 | Component | Model                                                                                       | Download | Runtime           |
 | --------- | ------------------------------------------------------------------------------------------- | -------- | ----------------- |
 | STT       | [Parakeet EOU 320](https://huggingface.co/FluidInference/parakeet-realtime-eou-120m-coreml) | ~450 MB  | CoreML (ANE)      |
-| LLM       | [Qwen3.5-2B Q4_K_S](https://huggingface.co/bartowski/Qwen_Qwen3.5-2B-GGUF)                  | ~1.26 GB | llama.cpp (Metal) |
+| LLM       | [Volocal v3 Q4_K_S](https://github.com/threadedstack/volocal/releases/tag/volocal-v3)       | ~1.25 GB | llama.cpp (Metal) |
 | TTS       | [PocketTTS](https://huggingface.co/FluidInference/pocket-tts-coreml)                        | ~600 MB  | CoreML (CPU+GPU)  |
 
 Why these specifically:
 
 - **Parakeet EOU** over Moonshine/Whisper — lower WER (4.87% vs 6.65% Moonshine Medium), half the parameters, and end-of-utterance detection is built into the model so you don't need a separate VAD.
-- **Qwen3.5-2B** over 0.8B — MMLU-Pro nearly doubles (29.7 → 55.3). Slower (~32 vs ~70 tok/s) but the quality difference is obvious in conversation. Q4_K_S keeps it at 1.26 GB.
+- **Volocal v3** (a Qwen3.5-2B model tuned for this app) over 0.8B — MMLU-Pro nearly doubles (29.7 → 55.3). Slower (~32 vs ~70 tok/s) but the quality difference is obvious in conversation. Q4_K_S keeps it at 1.25 GB.
 - **PocketTTS** — best quality we found at this size (100M params). ~80ms to first audio, supports voice cloning from a 5-second clip.
 
 ### Audio

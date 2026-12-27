@@ -4,7 +4,7 @@ import XCTest
 // target: sim
 final class ContextSizingTests: XCTestCase {
     private let mb: UInt64 = 1_048_576
-    /// Qwen3.5 2B: 6 attention layers, 2 KV heads, head 256 (12 KiB of f16 KV per token), trained for 262144.
+    /// Volocal v3: 6 attention layers, 2 KV heads, head 256 (12 KiB of f16 KV per token), trained for 262144.
     private var qwen: ModelGeometry {
         ModelGeometry(arch: "qwen35", nLayer: 25, nEmbd: 2048, attnLayers: 6, kvHeads: 2, keyLength: 256, valueLength: 256,
                       nVocab: 248320, recurrentBytes: 21_323_776, contextLength: 262_144)
@@ -32,7 +32,7 @@ final class ContextSizingTests: XCTestCase {
         // Measured on the phone: 36864 tokens with every model and the projector up is the largest size at which it keeps the voice
         // model in memory while speaking with the camera on (47872 pages all the time).
         // The inputs the app passes for the default model: the catalog's file size and projector (plus the encoder buffer), anchor 97 MB.
-        let e = try XCTUnwrap(ModelCatalog.bundled.entries.first { $0.hfFilename == "Qwen_Qwen3.5-2B-Q4_K_S.gguf" })
+        let e = try XCTUnwrap(ModelCatalog.bundled.entries.first { $0.hfFilename == "volocal-v3-Q4_K_S.gguf" })
         let projector = try XCTUnwrap(e.mmproj).sizeBytes
         let n = auto(try XCTUnwrap(e.geometry), trained: try XCTUnwrap(try XCTUnwrap(e.geometry).contextLength), weights: UInt64(e.sizeBytes),
                      anchor: e.measuredLoadMB, reserve: UInt64(projector) + MemoryEstimator.visionEncoderBufferBytes)

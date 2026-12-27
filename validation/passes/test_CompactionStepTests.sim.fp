@@ -1,4 +1,4 @@
-cc5cfd6d9a5c052d65fae7c7b401dd3192ec1753f18f069c15d32c15b9f971e9
+6320fb34c21b0de326bd35ff95abe5793a08285a1dcee6ce7fc6c02154782b66
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/LLM/ContextBudget.swift :: <rest>
@@ -119,8 +119,10 @@ ef3b5a6ce4f7c7ed  Volocal/Pipeline/NoteJob.swift :: NoteWriter.promptCapacity#0
 b1c0f5019bde5420  Volocal/Pipeline/NoteJob.swift :: NoteWriter.promptCapacity#1
 311e2ebcadf5055c  Volocal/Pipeline/NoteJob.swift :: NoteWriter[hdr]#0
 8141d78d2a4ab381  Volocal/Pipeline/NoteJob.swift :: NoteWriter[hdr]#1
+8141d78d2a4ab381  Volocal/Pipeline/NoteJob.swift :: NoteWriter[hdr]#2
 ffc73e4b8cced892  Volocal/Pipeline/NoteJob.swift :: NoteWriting.Attempt.failures#0
 7fe0e78bd5d9bd67  Volocal/Pipeline/NoteJob.swift :: NoteWriting.Attempt.result#0
+fb5842744b937e5e  Volocal/Pipeline/NoteJob.swift :: NoteWriting.Attempt.stoppedBy#0
 54a241dba3c2fe65  Volocal/Pipeline/NoteJob.swift :: NoteWriting.Attempt.unavailable#0
 bb7199fbfe2e2968  Volocal/Pipeline/NoteJob.swift :: NoteWriting.Attempt[hdr]#0
 883e57eeb7e0e8f3  Volocal/Pipeline/NoteJob.swift :: NoteWriting.Result[hdr]#0
@@ -145,7 +147,7 @@ f8ff1945d3b0b716  VolocalTests/CompactionStepTests.swift :: CompactionStepTests[
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>

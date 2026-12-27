@@ -1,4 +1,4 @@
-8e336709d503fd7ba074ca1c05a2636d9308fcb49c0fbed8e681a329f4c63757
+9063bfb005c562eae7df644cde0edc14d37fa3fa72a2702e49026d86cd968fb5
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -458,7 +458,7 @@ f0d31d2200dbf90d  Volocal/Tools/ToolTypes.swift :: ToolSpec.localDescription#0
 429b8fc10eb8abc5  Volocal/Tools/ToolTypes.swift :: Tool[hdr]#1
 3427deb3c0f96076  VolocalTests/CompactionJobTests.swift :: <rest>
 f4a65df863dfb7d2  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.check#0
-497af58beaf38ada  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.resource#0
+791bb13ead6825e5  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.resource#0
 ded959dd1c98a271  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.row#0
 ffe679cb0777dab0  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.rows#0
 1493e7989bdd77ac  VolocalTests/CompactionJobTests.swift :: CompactionJobTests.t0#0
@@ -491,7 +491,7 @@ a8e6a13d62785f2d  VolocalTests/CompactionJobTests.swift :: Result[hdr]#0
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>

@@ -9,7 +9,7 @@ ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"
 D=scripts/device.sh
 EV=docs/ai/evidence/P01; mkdir -p "$EV"
 GEMMA_FILE="gemma-3-1b-it-Q4_K_M.gguf"
-QWEN_FILE="Qwen_Qwen3.5-2B-Q4_K_S.gguf"
+QWEN_FILE="volocal-v3-Q4_K_S.gguf"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 # c <outfile> <cmd> [json] [timeout]: run a harness command, keep the raw reply as evidence, exit non-zero if ok=false
 c() { local out="$EV/$1"; shift; $D cmd "$@" > "$out" || true; }
@@ -255,7 +255,7 @@ c 68-race-default.json set_persona '{"name":"Default"}' 240
 wait $RACE_PID || true
 $D cmd state > "$EV/69-race-state.json"
 expect "$EV/68-race-default.json" 'r["ok"] and r["apply"]["modelSwitch"]=="reverted"' "race: Default reverted the model while Cold's swap was in flight"
-expect "$EV/69-race-state.json" 'r["persona"]["active"]=="Default" and r["llm"]["loadState"]=="ready:'"$QWEN_FILE"'" and r["persona"]["baseModelID"] is None' "race: final state is Default on qwen, nothing left to revert"
+expect "$EV/69-race-state.json" 'r["persona"]["active"]=="Default" and r["llm"]["loadState"]=="ready:'"$QWEN_FILE"'" and r["persona"]["baseModelID"] is None' "race: final state is Default on the default model, nothing left to revert"
 $D cmd persona_crud '{"op":"delete","target":"Cold"}' 120 >/dev/null 2>&1 || true
 
 # --- Logs + screenshot, then clean up so the phone is left on Default with no test personas

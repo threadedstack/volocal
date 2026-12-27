@@ -1,4 +1,4 @@
-460633fa3e7367b07bc6be398abbdcbbaa6693c5bf02e0b43a96ab3771bb3306
+42b5d8255518d65cd326772dbff7d43a1722fa652988b07915e7f585cc129fbc
 v2
 55aac2c2aa641984  Volocal/Audio/BargeGate.swift :: <rest>
 50573f0890ccaf01  Volocal/Audio/BargeGate.swift :: BargeGate.config#0
@@ -159,7 +159,7 @@ e9b2737d6e0df3f7  Volocal/STT/STTManager.swift :: STTManager.wordCriterion#0
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>

@@ -1,4 +1,4 @@
-e07cce3e2be921844b7a641bfdf8cb0ed7290302fada1ed9e7f2a7695473c9e0
+10ae35af5c7e698cb1c8d9cd20e619657d28925cf8b1b2c99a083af438069680
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 55aac2c2aa641984  Volocal/LLM/ContextAssembler.swift :: <rest>
@@ -66,7 +66,7 @@ b37395e081edac24  VolocalTests/MemoryBlockTests.swift :: MemoryBlockTests.block#
 fa18611be4d4e5a0  VolocalTests/MemoryBlockTests.swift :: MemoryBlockTests.day#0
 92952e6b8a807063  VolocalTests/MemoryBlockTests.swift :: MemoryBlockTests.entry#0
 b2a1a809207da5a6  VolocalTests/MemoryBlockTests.swift :: MemoryBlockTests.fact#0
-f865879bc8a417cd  VolocalTests/MemoryBlockTests.swift :: MemoryBlockTests.resource#0
+5c44946dca3543f3  VolocalTests/MemoryBlockTests.swift :: MemoryBlockTests.resource#0
 d176c476f6b9b464  VolocalTests/MemoryBlockTests.swift :: MemoryBlockTests.testAnEntryEndingExactlyBeforeTheCutIsShownAndOneEndingAtTheCutIsNot#0
 cd8bc1114afa19ae  VolocalTests/MemoryBlockTests.swift :: MemoryBlockTests.testAnEntryReachingIntoTheVerbatimExchangesIsNeverShown#0
 e32281e7e2182652  VolocalTests/MemoryBlockTests.swift :: MemoryBlockTests.testCoveredExchangesAreTheLeadingOnesAtOrBelowTheLastNotedRow#0
@@ -89,7 +89,7 @@ e59ff4077c43d2cf  VolocalTests/MemoryBlockTests.swift :: MemoryBlockTests[hdr]#0
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>

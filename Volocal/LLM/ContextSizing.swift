@@ -17,11 +17,11 @@ enum ContextSizing {
     /// largest context measured that stays out of constant paging while the app speaks with the camera on (36864 tokens on the
     /// 4096 MB limit, every model and the projector up; at 47872 there is no memory warning, but the phone pages in more than half
     /// of the seconds and, after launch, reads the voice model back from disk at the start of a sentence; at 36864 none of 18
-    /// sentences started slowly). With the inputs the app really passes (the weights file 1266.2 MB,
-    /// not llama's 1255.7 MB), that total is: other models 280 + projector and encoder buffer 653.3 + weights 1266.2 + non-KV
-    /// buffers 73 + KV 432.0 = 2704.5 MB, so the headroom is 4096 - 2704.5 = 1391.5 MB, rounded down to 1391. The default model
+    /// sentences started slowly). With the inputs the app really passes for the default model (the weights file
+    /// 1188.6 MB), that total is: other models 280 + projector and encoder buffer 653.3 + weights 1188.6 + non-KV
+    /// buffers 73 + KV 432.0 = 2626.9 MB, so the headroom is 4096 - 2626.9 = 1469.1 MB, rounded down to 1469. The default model
     /// then gets the measured size (evidence file above).
-    static let headroomBytes: UInt64 = 1391 * 1_048_576
+    static let headroomBytes: UInt64 = 1469 * 1_048_576
 
     /// What fits: the KV cache gets what is left of the launch limit after the headroom, the other models, the projector
     /// (`reserveBytes`), the weights and the fixed costs, divided by the KV bytes per token. All of it is a fixed number or comes from

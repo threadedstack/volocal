@@ -1,4 +1,4 @@
-da18e9907ff36c1f54a99a8c9e64ada1304394e608558ab17d97b8a1fe0a06a4
+702364262f952cc5d77ee94a58f6ebf3e7b4218f8b089ccae41c8e322cbbb892
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -156,7 +156,7 @@ bab18b1846be578f  Volocal/LLM/ContextProbe.swift :: ProbeStop.setAt#0
 7a1d3d5ed4ea5a3b  Volocal/LLM/ContextProbe.swift :: SwapWay[hdr]#0
 c90fd3b9b5301888  Volocal/LLM/ContextProbe.swift :: SwapWay[hdr]#1
 55aac2c2aa641984  Volocal/LLM/ContextSizing.swift :: <rest>
-e02d6ef0980aabda  Volocal/LLM/ContextSizing.swift :: ContextSizing.headroomBytes#0
+1f6eefbd1a694f17  Volocal/LLM/ContextSizing.swift :: ContextSizing.headroomBytes#0
 1e58f4ba552522d9  Volocal/LLM/ContextSizing.swift :: ContextSizing[hdr]#0
 eff5ebf84f551b71  Volocal/LLM/LlamaContext+Jobs.swift :: <rest>
 aa14a4617dde5aeb  Volocal/LLM/LlamaContext+Jobs.swift :: BuildLane.entries#0
@@ -718,7 +718,7 @@ f7854dc8e86be773  VolocalTests/BackgroundJobTests.swift :: BackgroundJobTests.te
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>

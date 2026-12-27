@@ -1,4 +1,4 @@
-b2318190667b1df99ace432d2e79e884b4d36b2130e3b5c17bcde4e71d0910ac
+ac9d4ea6308f94539212b11a9c169156d3cea79268ede87027352ddf8b50ce2f
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 92f09ae00ef5e8a3  Volocal/Tools/Formats/ToolJSON.swift :: <rest>
@@ -107,7 +107,7 @@ b01981855e3ac765  VolocalTests/MemoryCallThresholdTests.swift :: MemoryCallThres
 0161d48f320afc24  VolocalTests/MemoryCallThresholdTests.swift :: MemoryCallThresholdTests.Table.table#0
 e22f17aadf6dadbd  VolocalTests/MemoryCallThresholdTests.swift :: MemoryCallThresholdTests.Table[hdr]#0
 b6f420e65bac3b6c  VolocalTests/MemoryCallThresholdTests.swift :: MemoryCallThresholdTests.derived#0
-7d155149dca0e1c7  VolocalTests/MemoryCallThresholdTests.swift :: MemoryCallThresholdTests.rows#0
+af8dc6e2f2cfd7cd  VolocalTests/MemoryCallThresholdTests.swift :: MemoryCallThresholdTests.rows#0
 0f34f45e302c62f9  VolocalTests/MemoryCallThresholdTests.swift :: MemoryCallThresholdTests.share#0
 26fc21ebdd9eaee7  VolocalTests/MemoryCallThresholdTests.swift :: MemoryCallThresholdTests.testTheConstantIsTheValueTheCommittedTableGives#0
 96cc08947ca3debd  VolocalTests/MemoryCallThresholdTests.swift :: MemoryCallThresholdTests.testTheThresholdFollowsTheOfferedTools#0
@@ -116,7 +116,7 @@ b6f420e65bac3b6c  VolocalTests/MemoryCallThresholdTests.swift :: MemoryCallThres
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>

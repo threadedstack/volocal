@@ -1,4 +1,4 @@
-a2c241ce73bbaed03aa906a9383a970912b5a72b37c055d292ff8d3161034af1
+5992622de523e96a59529504e8389abb25480ecc940971086982c6adc93d9d3b
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -381,7 +381,7 @@ df3ae25b17e72b10  Volocal/Models/LocalModelStore.swift :: LocalModelStore.record
 6cb6d3f59fa1c4f0  Volocal/Models/LocalModelStore.swift :: LocalModelStore.recordTemplateVerdict#0
 9a66290320087788  Volocal/Models/LocalModelStore.swift :: LocalModelStore.records#0
 7d5e522c1d18cbea  Volocal/Models/LocalModelStore.swift :: LocalModelStore.refresh#0
-db9d4a571283fa2d  Volocal/Models/LocalModelStore.swift :: LocalModelStore.removeUnusedProjector#0
+ac20fb00c6f10bc1  Volocal/Models/LocalModelStore.swift :: LocalModelStore.removeUnusedProjector#0
 18d6e6699aecc6bf  Volocal/Models/LocalModelStore.swift :: LocalModelStore.safeURL#0
 7b3e8dc0758cbc32  Volocal/Models/LocalModelStore.swift :: LocalModelStore.seedForTests#0
 6dc18447c8a81df7  Volocal/Models/LocalModelStore.swift :: LocalModelStore.shared#0
@@ -431,6 +431,7 @@ afa1bebfac9f2d6c  Volocal/Models/MemoryEstimator.swift :: ModelFit[hdr]#0
 55aac2c2aa641984  Volocal/Models/ModelCatalog.swift :: <rest>
 4b3619722e2d06a2  Volocal/Models/ModelCatalog.swift :: CatalogEntry.chatTemplateHint#0
 233e71d068c663cb  Volocal/Models/ModelCatalog.swift :: CatalogEntry.displayName#0
+896f08f7c8e881ce  Volocal/Models/ModelCatalog.swift :: CatalogEntry.download#0
 a22dd14e45751d61  Volocal/Models/ModelCatalog.swift :: CatalogEntry.geometry#0
 35fbbd53b30ae191  Volocal/Models/ModelCatalog.swift :: CatalogEntry.hfFilename#0
 beeba51e56978cfe  Volocal/Models/ModelCatalog.swift :: CatalogEntry.hfRepo#0
@@ -477,7 +478,7 @@ c32af5c6784321d3  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entries#2
 4f0cdaf52eb069a0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#0
 dddf3140df2b213f  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#1
 d9c9f1d144a6971e  Volocal/Models/ModelCatalog.swift :: ModelCatalog.estimate#0
-41a2e0e4c11c7401  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
+afd18a925a68d207  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
 7aa0b0fa17869699  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fit#0
 177ddd2f74cf6294  Volocal/Models/ModelCatalog.swift :: ModelCatalog.loadBundled#0
 40901933b685c6d0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.merging#0
@@ -661,7 +662,7 @@ bca157fb05c8ab05  VolocalTests/ModelSwapTests.swift :: SwapHost.untrustedLoads#0
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>

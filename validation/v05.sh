@@ -16,7 +16,7 @@ EV="$ROOT/docs/ai/evidence/V05"; [ $SIM = 1 ] && EV="$EV/sim"
 mkdir -p "$EV"
 MMPROJ=mmproj-Qwen_Qwen3.5-2B-f16.gguf
 MMPROJ_LOCAL="${VOLOCAL_MMPROJ:-$HOME/.cache/volocal-mac/$MMPROJ}"
-MODEL=Qwen_Qwen3.5-2B-Q4_K_S.gguf
+MODEL=volocal-v3-Q4_K_S.gguf
 fail=0
 ck() { python3 -I - "$1" "$2" "$3" <<'PY' || fail=1
 import json,sys

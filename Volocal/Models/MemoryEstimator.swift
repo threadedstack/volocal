@@ -56,7 +56,7 @@ enum MetalRuntime {
 
 enum MemoryEstimator {
     /// One-time Metal runtime init charged to the first GPU model load of a process. The settled growth of that
-    /// load (Qwen3.5 2B, first Metal user, iPhone 13 Pro Max) is 102.8 / 109 / 113.5 / 118 / 130.2 / 144.7 MB across
+    /// load (Volocal v3, first Metal user, iPhone 13 Pro Max) is 102.8 / 109 / 113.5 / 118 / 130.2 / 144.7 MB across
     /// six runs (median 115.75 MB, spread +-20 MB from allocator and page-cache state); 97 MB warm anchor + 20 MB
     /// puts the estimate at the median so the spread, not a single run, decides the error.
     static let metalInitBytes: UInt64 = 20_000_000

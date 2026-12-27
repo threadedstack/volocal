@@ -5,7 +5,7 @@ import Darwin
 
 private let logger = VLog.logger("dl")
 
-/// What to download. `sha256` is mandatory (HF tree LFS oid or the bundled catalog); `url` overrides the HF resolve URL (tests).
+/// What to download. `sha256` is mandatory (HF tree LFS oid or the bundled catalog); `url` overrides the HF resolve URL (a catalog entry's own download URL, tests).
 struct DownloadSpec: Codable, Equatable, Sendable {
     var repo: String
     var file: String
@@ -159,7 +159,7 @@ final class ModelDownloader: ObservableObject {
         guard ModelFileStore.validSegments(repo: e.hfRepo, file: e.hfFilename) else { throw DownloadError.invalidSpec(e.id) }
         let projectors = e.mmproj.map { [$0.spec] }
         if let sha = e.sha256 {
-            return DownloadSpec(repo: e.hfRepo, file: e.hfFilename, size: e.sizeBytes, sha256: sha, url: nil, companions: withProjector ? projectors : nil)
+            return DownloadSpec(repo: e.hfRepo, file: e.hfFilename, size: e.sizeBytes, sha256: sha, url: e.download, companions: withProjector ? projectors : nil)
         }
         var s = try await spec(repo: e.hfRepo, file: e.hfFilename, withProjector: false, hf: hf)
         s.companions = withProjector ? projectors : nil

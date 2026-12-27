@@ -7,7 +7,7 @@ import XCTest
 final class ContextBudgetModelTests: XCTestCase {
     private func provider() async throws -> LocalLlamaProvider {
         let p = LocalLlamaProvider()
-        try await p.loadModel(path: try XCTUnwrap(ModelRegistry.llmModelPath, "Qwen3.5-2B GGUF missing from the app container"))
+        try await p.loadModel(path: try XCTUnwrap(ModelRegistry.llmModelPath, "Volocal v3 GGUF missing from the app container"))
         var s = SamplingParams.voiceDefault
         s.temperature = 0; s.topK = 1; s.maxTokens = 8
         p.setSampling(s)

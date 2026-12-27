@@ -35,7 +35,7 @@ final class CompactionStepTests: XCTestCase {
         XCTAssertEqual(CompactionStep.threshold(path: .remote, build: 0, x), 200)
     }
 
-    /// The plan's worked example: Qwen3.5 2B at 36,864, sys 190, R 160, v 400, rul 0, tools 250, T 20, mem 300, e 200, b 8, two uncovered
+    /// The plan's worked example: Volocal v3 at 36,864, sys 190, R 160, v 400, rul 0, tools 250, T 20, mem 300, e 200, b 8, two uncovered
     /// exchanges, a note of 40 tokens per covered exchange.
     func testWorkedExampleOfTheRebuildPath() {
         let H = 36864 - 190 - 0 - 250 - 300 - 160 - 20

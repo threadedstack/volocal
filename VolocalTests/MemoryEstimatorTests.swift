@@ -7,7 +7,7 @@ final class MemoryEstimatorTests: XCTestCase {
     private let mb: UInt64 = 1_048_576
 
     private func qwen35() throws -> CatalogEntry {
-        try XCTUnwrap(ModelCatalog.bundled.entries.first { $0.hfFilename == "Qwen_Qwen3.5-2B-Q4_K_S.gguf" })
+        try XCTUnwrap(ModelCatalog.bundled.entries.first { $0.hfFilename == "volocal-v3-Q4_K_S.gguf" })
     }
 
     func testQwen35EstimateIsDominatedByTheLogitReserveNotKV() throws {

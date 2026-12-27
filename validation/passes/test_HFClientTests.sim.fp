@@ -1,4 +1,4 @@
-9a27f54ad3b331a2cb0e57e3d25e79b7f6c4494e2fd8cc6bcc3e901a0ab42c49
+b9e06680e9f14d0ba73ab0f8ec2c6386117519b5e85d5d80b6dbd33fb4a2ae76
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -109,7 +109,7 @@ d865caa0ec2b4fff  Volocal/Models/HFModels.swift :: HFParse.summary#0
 32d405966811adda  Volocal/Models/HFModels.swift :: HFSearchPage.nextLink#0
 fcd33dfc6c0c5722  Volocal/Models/HFModels.swift :: HFSearchPage[hdr]#0
 f52dc9bc1fda79d6  VolocalTests/HFClientTests.swift :: <rest>
-d1c5ea7bbf75cd20  VolocalTests/HFClientTests.swift :: HFClientLiveTests.testLiveSearchAndTree#0
+3c11273b1f068ba0  VolocalTests/HFClientTests.swift :: HFClientLiveTests.testLiveSearchAndTree#0
 11a5aa6bd230ea6f  VolocalTests/HFClientTests.swift :: HFClientLiveTests[hdr]#0
 665e46ee1f8e8178  VolocalTests/HFClientTests.swift :: HFClientTests.client#0
 d1ab7c228d683800  VolocalTests/HFClientTests.swift :: HFClientTests.json#0
@@ -131,7 +131,7 @@ e54aeeac24cc1b13  VolocalTests/HFClientTests.swift :: HFStubProtocol[hdr]#0
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>

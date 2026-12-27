@@ -60,8 +60,8 @@ prompt is byte-identical to main's.
 | Fact | Value | Source |
 |---|---|---|
 | Context size | decided when the model loads, per model, and nothing lowers it at runtime. Loaded size: `LocalLlamaProvider.contextTokens`. Before load: `ModelFit.plannedContext(forModelID:residentLLMBytes:)`. User value, else automatic, up to the trained length: `ContextSizing.effective(userValue:automatic:trained:)` | `ContextSizing.swift`, `ModelResolver.swift` |
-| Automatic size, default Qwen3.5 2B with projector | 36,864 tokens: the largest size measured that stays out of constant paging with every model, the projector and the camera up. 47,872 draws no memory warning but pages in more than half of the seconds | `docs/ai/evidence/CTX/ctx-fit-measurements.json` |
-| Memory per context token, Qwen3.5 2B | 12,288 bytes (the GGUF number matches the measured slope to 1%); resident total 2,351 MB at 4,096 and 2,870 MB at 47,872 on the 4,096 MB ceiling | same file |
+| Automatic size, default Volocal v3 with projector | 36,864 tokens: the largest size measured that stays out of constant paging with every model, the projector and the camera up. 47,872 draws no memory warning but pages in more than half of the seconds | `docs/ai/evidence/CTX/ctx-fit-measurements.json` |
+| Memory per context token, Volocal v3 | 12,288 bytes (the GGUF number matches the measured slope to 1%); resident total 2,351 MB at 4,096 and 2,870 MB at 47,872 on the 4,096 MB ceiling | same file |
 | What stays resident beside the chat model | 280 MB (app 46, speech recognition 129, speech synthesis 78, search embedder 27) | same file |
 | History the local model sees | a fixed turn and token limit (`HistoryWindow.Config`, `LLMBackend.swift`), cut in whole turns with a fixed turn slack | code; removed in C03 |
 | History kept in RAM | a fixed entry cap (`VoicePipeline.maxHistoryEntries`, also the restore limit) | code; removed in C03 |
@@ -70,8 +70,8 @@ prompt is byte-identical to main's.
 | History the remote model sees | everything in RAM, no token bound (`RemoteOpenAIProvider`) | code |
 | System prompt | about 190 tokens on Qwen3.5 (persona about 45 + mood instruction about 146) | `docs/ai/evidence/M03/README.md` |
 | Reply reserve and thinking allowance | the user's `maxTokens` (voice default 160) and `thinkBudget` (default 512, used only when thinking is on); both per model in Settings | `SamplingParams.swift` |
-| Prompt reading speed | Qwen3.5 2B 327 to 417 tok/s; Gemma 3 1B 769; Llama 3.2 1B 891; LFM2.5 907 | `A05-ctx-*.json` |
-| Reply speed, Qwen3.5 2B | 15 to 18 tok/s (3.5 while TTS is synthesising) | `A05/review`, `SpeechPriority.swift` |
+| Prompt reading speed | Volocal v3 327 to 417 tok/s; Gemma 3 1B 769; Llama 3.2 1B 891; LFM2.5 907 | `A05-ctx-*.json` |
+| Reply speed, Volocal v3 | 15 to 18 tok/s (3.5 while TTS is synthesising) | `A05/review`, `SpeechPriority.swift` |
 | First token with reuse, short prompts | 100 to 345 ms | `A07-parity-*.json` |
 | First audio, short reply | 794 to 1356 ms | `AU03` runs |
 | Reuse mechanism | models that cannot trim (Qwen3.5, LFM2.5) restore state checkpoints, four kinds since V05: `system`, `rolling`, `turn` (start of the last user turn) and `beforeLastFrame`; the others keep a KV prefix | `LlamaContext.swift` (`CheckpointKind`) |
@@ -168,7 +168,7 @@ History gets everything that is left of the loaded context: `HistoryWindow` keep
 `H` instead of its fixed limits (the fixed turn slack goes with them; 4.4 derives how far a compaction step moves the
 window).
 
-Worked example, the default Qwen3.5 2B with projector: `n` = 36,864. With the default persona, the user's reply
+Worked example, Volocal v3 with projector: `n` = 36,864. With the default persona, the user's reply
 setting of 160 and thinking off, `H` is 36,864 − 190 − `rul` (0 without rules) − 160 − `tools` − `mem` − `rec` − `T`: about 36,500 tokens before
 the tool block, the memory block and a recall block are taken out, each at its measured size.
 
@@ -359,7 +359,7 @@ rebuild for it.
 - **A rebuild or a re-read of what stays (mechanism 2, a shared-cell build; mechanism 3, a second context; the remote
   request, whose prefix changes at a step and is read again by the server).** Every covered exchange leaves, and the tail is
   the raw turns no note covers yet (never less than the newest exchange). Everything a note covers is represented by its
-  note in the memory block. The default Qwen3.5 2B is a hybrid model, cannot trim, and is on this path unless C01 proves
+  note in the memory block. The default Volocal v3 is a hybrid model, cannot trim, and is on this path unless C01 proves
   otherwise.
 
 *Why the full move on the rebuild path, with the numbers.* A minimal move there is worse. In shared cells a kept tail
@@ -428,7 +428,7 @@ case, notes are written in every break) the window reaches `H − B − 2·k·e`
 in the breaks it gets until it has caught up, and a turn that arrives with no room meanwhile takes the fitter's cut and the
 bounded read. On the in-place path nothing changes: the fewest oldest exchanges leave.
 
-*Worked example, the default Qwen3.5 2B at `n` = 36,864 (rebuild path).* Measured or set: `sys` = 190 tokens (M03),
+*Worked example, Volocal v3 at `n` = 36,864 (rebuild path).* Measured or set: `sys` = 190 tokens (M03),
 `R` = 160 (the voice default of the `maxTokens` setting), `v` = 400 tok/s (within the measured 327 to 417). Marked
 **example**, to be replaced by the C04 measurements: `rul` = 0 (no rules), `tools` = 250, `T` = 20, `mem` = 300, `e` = 200 tokens, `b` = 8 s, the
 uncovered tail 400 tokens (two exchanges), a note of 40 tokens per exchange.
@@ -1258,7 +1258,7 @@ over context steps. Whatever its outcome, the budget of 4.1 does not change.
   - a job on the second place, then a turn on sequence 0 with unchanged reuse; the swap ways of 4.4 with the time each
     takes; `seq_rm` back to the system boundary; repeated for a vision context, with image encode time;
   - prewarm: boundary found by the two-render method on each template, and first token with and without it.
-- **Scope (user decision 2026-12-25, docs/ai/gaps.md C01.2):** the keys that exist are `0-install` and the default model's (`qwen3.5-2b-q4_k_s`: mech, `+full`, `+turns`, `+override`), listed in `validation/scope.json`; the other catalog models are measured later. The acceptance "for every catalog model" below holds for the default model until then.
+- **Scope (user decision 2026-12-25, docs/ai/gaps.md C01.2):** the keys that exist are `0-install` and the default model's (`volocal-v3-q4_k_s`: mech, `+full`, `+turns`, `+override`), listed in `validation/scope.json`; the other catalog models are measured later. The acceptance "for every catalog model" below holds for the default model until then.
 - **Scripts (one model per invocation):** `validation/c01.sh <model-key>` (estimated 8 minutes: the mechanism, swap, trim and prewarm
   probes run first at a small user-override size, which exists on main and fills in seconds, because they prove criteria of
   mechanism, not of size; then the reading speed, the baselines and the stop latency at the automatic size, on the same load of the
@@ -1524,7 +1524,7 @@ Runs after T05 and every item before it, because the defaults depend on the fini
    request whose prefix changes) every covered exchange leaves, because a minimal move there would hold raw history near
    `H/2` and rebuild about that much every few exchanges (45 s of reading against breaks of `v·b` = 3,200 tokens per
    exchange), while the full move carries somewhat less raw history on average (about 14,500 tokens against about 18,000 in the
-   example) for one rebuild of `B` (17 s) per window instead of one every few exchanges, the trade made against item 4; a covered exchange stays in the prompt as its note (item 4 of section 1). The default Qwen3.5 2B is hybrid and
+   example) for one rebuild of `B` (17 s) per window instead of one every few exchanges, the trade made against item 4; a covered exchange stays in the prompt as its note (item 4 of section 1). The default Volocal v3 is hybrid and
    on the build path unless C01 proves otherwise. Without notes the physical bound of a shared-cell build applies (4.4).
 3. `e` is the mean size of the exchanges in the window, not the last exchange, so one long or short exchange does not
    move the trigger. The factor 2 in `free < B + 2·k·e` is the landing exchanges counted once in the live sequence and

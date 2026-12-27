@@ -1,4 +1,4 @@
-c97280565244ffc943b9f9987a688281105d8360a093d26b555052f2d5bdfb76
+87848996848832322111926f3a44a6eed76c3fb0f226823a73223644bcb0cd24
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -399,7 +399,7 @@ cd55d029b8bbf2f8  Volocal/Models/LocalModelStore.swift :: LocalModelStore.partia
 df3ae25b17e72b10  Volocal/Models/LocalModelStore.swift :: LocalModelStore.record#1
 9a66290320087788  Volocal/Models/LocalModelStore.swift :: LocalModelStore.records#0
 7d5e522c1d18cbea  Volocal/Models/LocalModelStore.swift :: LocalModelStore.refresh#0
-db9d4a571283fa2d  Volocal/Models/LocalModelStore.swift :: LocalModelStore.removeUnusedProjector#0
+ac20fb00c6f10bc1  Volocal/Models/LocalModelStore.swift :: LocalModelStore.removeUnusedProjector#0
 cd37a46881cbc827  Volocal/Models/LocalModelStore.swift :: LocalModelStore.repoAndFile#0
 18d6e6699aecc6bf  Volocal/Models/LocalModelStore.swift :: LocalModelStore.safeURL#0
 307f157081c33f84  Volocal/Models/LocalModelStore.swift :: LocalModelStore.sanitize#0
@@ -488,6 +488,7 @@ afa1bebfac9f2d6c  Volocal/Models/MemoryEstimator.swift :: ModelFit[hdr]#0
 55aac2c2aa641984  Volocal/Models/ModelCatalog.swift :: <rest>
 4b3619722e2d06a2  Volocal/Models/ModelCatalog.swift :: CatalogEntry.chatTemplateHint#0
 233e71d068c663cb  Volocal/Models/ModelCatalog.swift :: CatalogEntry.displayName#0
+896f08f7c8e881ce  Volocal/Models/ModelCatalog.swift :: CatalogEntry.download#0
 a22dd14e45751d61  Volocal/Models/ModelCatalog.swift :: CatalogEntry.geometry#0
 35fbbd53b30ae191  Volocal/Models/ModelCatalog.swift :: CatalogEntry.hfFilename#0
 beeba51e56978cfe  Volocal/Models/ModelCatalog.swift :: CatalogEntry.hfRepo#0
@@ -534,7 +535,7 @@ c32af5c6784321d3  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entries#2
 4f0cdaf52eb069a0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#0
 dddf3140df2b213f  Volocal/Models/ModelCatalog.swift :: ModelCatalog.entry#1
 d9c9f1d144a6971e  Volocal/Models/ModelCatalog.swift :: ModelCatalog.estimate#0
-41a2e0e4c11c7401  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
+afd18a925a68d207  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fallbackEntry#0
 7aa0b0fa17869699  Volocal/Models/ModelCatalog.swift :: ModelCatalog.fit#0
 177ddd2f74cf6294  Volocal/Models/ModelCatalog.swift :: ModelCatalog.loadBundled#0
 40901933b685c6d0  Volocal/Models/ModelCatalog.swift :: ModelCatalog.merging#0
@@ -615,7 +616,7 @@ d1b8a3a85805e4df  Volocal/Models/ModelDownloader.swift :: ModelDownloader.sessio
 b655b375a788d02d  Volocal/Models/ModelDownloader.swift :: ModelDownloader.setIdleTimerDisabled#0
 f5b30635dff256eb  Volocal/Models/ModelDownloader.swift :: ModelDownloader.shared#0
 faa68c7b9a15e476  Volocal/Models/ModelDownloader.swift :: ModelDownloader.spec#0
-ff4732895aafd1c0  Volocal/Models/ModelDownloader.swift :: ModelDownloader.spec#1
+4f44d4bca8544ef9  Volocal/Models/ModelDownloader.swift :: ModelDownloader.spec#1
 5318b4692f997c42  Volocal/Models/ModelDownloader.swift :: ModelDownloader.startPump#0
 6b660b53be34cb1c  Volocal/Models/ModelDownloader.swift :: ModelDownloader.store#0
 2d74a965f6c11aa7  Volocal/Models/ModelDownloader.swift :: ModelDownloader.tokenProvider#0
@@ -799,7 +800,7 @@ c665afe8598c396b  Volocal/Settings/BrainSettingsModel.swift :: SamplingField.tit
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
@@ -825,32 +826,33 @@ ae287d09a8a66328  VolocalTests/Resources/vision/blue-square.png :: <file>
 5f38f0b49afe29c2  VolocalTests/VisionModelTests.swift :: VisionModelTests.gguf#0
 882a831bdd7e654f  VolocalTests/VisionModelTests.swift :: VisionModelTests.makeDownloader#0
 01bcd17ebc0719b5  VolocalTests/VisionModelTests.swift :: VisionModelTests.makeStore#0
+3c9a0e8b98b2d5bd  VolocalTests/VisionModelTests.swift :: VisionModelTests.modelDir#0
+fd70560984e33e61  VolocalTests/VisionModelTests.swift :: VisionModelTests.projDir#0
 7b12cccc27d7ed0c  VolocalTests/VisionModelTests.swift :: VisionModelTests.put#0
-6f4936c92dd27a8c  VolocalTests/VisionModelTests.swift :: VisionModelTests.qwenDir#0
 ab71e2c89e749b3d  VolocalTests/VisionModelTests.swift :: VisionModelTests.root#0
 fa28d16c51af66dd  VolocalTests/VisionModelTests.swift :: VisionModelTests.setUp#0
 f91d7f0d36c7b4c2  VolocalTests/VisionModelTests.swift :: VisionModelTests.sha#0
 119b8eef2ba6a1fb  VolocalTests/VisionModelTests.swift :: VisionModelTests.tearDown#0
 dd2238b6ab97f5a5  VolocalTests/VisionModelTests.swift :: VisionModelTests.testAnMmprojFileIsNeverAModelWhereverItIs#0
-dbd729ca8d6ae0bf  VolocalTests/VisionModelTests.swift :: VisionModelTests.testBundledCatalogPairsTheDefaultQwenEntriesOnly#0
+d2099c71bd49d327  VolocalTests/VisionModelTests.swift :: VisionModelTests.testBundledCatalogPairsVolocalV3Only#0
 14178cb39ebaad52  VolocalTests/VisionModelTests.swift :: VisionModelTests.testCancelledModelDoesNotChainItsProjector#0
 622054e4c6c6d5b6  VolocalTests/VisionModelTests.swift :: VisionModelTests.testCatalogDecodesWithAndWithoutMmproj#0
 b4b5f98703802ca5  VolocalTests/VisionModelTests.swift :: VisionModelTests.testClassifyWithVisionUsesTheResolutionsProjectorSize#0
-b5f3f98ffb538a94  VolocalTests/VisionModelTests.swift :: VisionModelTests.testDeleteCancelsAnInFlightProjectorDownload#0
-e8cd390da2e4ee03  VolocalTests/VisionModelTests.swift :: VisionModelTests.testDeletingAModelDeletesItsProjectorUnlessAnotherModelUsesIt#0
-54e7c51f90d89250  VolocalTests/VisionModelTests.swift :: VisionModelTests.testDownloadSpecOfAVisionModelCarriesItsProjector#0
-265d77741389e13b  VolocalTests/VisionModelTests.swift :: VisionModelTests.testFailedProjectorDownloadShowsFailedAndDownloadProjectorRetriesIt#0
+c6c0af205ec5a5e2  VolocalTests/VisionModelTests.swift :: VisionModelTests.testDeleteCancelsAnInFlightProjectorDownload#0
+3a6f5cf3ce0f62fd  VolocalTests/VisionModelTests.swift :: VisionModelTests.testDeletingAModelDeletesItsProjectorAndPrunesBothFolders#0
+5af6b5f61a0240ac  VolocalTests/VisionModelTests.swift :: VisionModelTests.testDownloadSpecOfAVisionModelCarriesItsProjector#0
+6859bbd53bfd0e88  VolocalTests/VisionModelTests.swift :: VisionModelTests.testFailedProjectorDownloadShowsFailedAndDownloadProjectorRetriesIt#0
 ae077434e656603e  VolocalTests/VisionModelTests.swift :: VisionModelTests.testFitCountsTheProjectorAndEncoderBufferOnlyForVision#0
-730a7c7bd2ae19bc  VolocalTests/VisionModelTests.swift :: VisionModelTests.testHFDownloadFromTheBrowserCarriesTheDefaultProjector#0
+f988a10649ecbce8  VolocalTests/VisionModelTests.swift :: VisionModelTests.testHFDownloadFromTheBrowserCarriesTheDefaultProjector#0
 4de9856d78ee4165  VolocalTests/VisionModelTests.swift :: VisionModelTests.testProjectorDownloadsAfterItsModelAndIsPairedBySha#0
-9331c1c3b2dcad6b  VolocalTests/VisionModelTests.swift :: VisionModelTests.testProjectorFileIsNeverAModelAndPresetsArePaired#0
+b85413408f941893  VolocalTests/VisionModelTests.swift :: VisionModelTests.testProjectorFileIsNeverAModelAndPresetsArePaired#0
 cb19235f6089e9c0  VolocalTests/VisionModelTests.swift :: VisionModelTests.testProjectorFilenamePattern#0
-6cd3d7cc7fdee2ce  VolocalTests/VisionModelTests.swift :: VisionModelTests.testQwen35TwoBPairsWithTheF16ProjectorForEveryQuant#0
 4626f63380f0aac1  VolocalTests/VisionModelTests.swift :: VisionModelTests.testRecordsDecodeWithoutProjectorFields#0
 9267d7364dc5dba5  VolocalTests/VisionModelTests.swift :: VisionModelTests.testRepoWithOneProjectorUsesIt#0
-155f5ab7d32b3bcf  VolocalTests/VisionModelTests.swift :: VisionModelTests.testSeveralProjectorsPickExactThenClosestHigherThenHighest#0
-588ce9b3a5fb894f  VolocalTests/VisionModelTests.swift :: VisionModelTests.testStatusNotNeededMissingAndDownloading#0
+8e2968ab665b986d  VolocalTests/VisionModelTests.swift :: VisionModelTests.testSeveralProjectorsPickExactThenClosestHigherThenHighest#0
+f3d17b1adab1f95d  VolocalTests/VisionModelTests.swift :: VisionModelTests.testStatusNotNeededMissingAndDownloading#0
 d04a8fa33831db75  VolocalTests/VisionModelTests.swift :: VisionModelTests.testTextOnlyRepoIsNotVision#0
+26b36b3f94e5c1ef  VolocalTests/VisionModelTests.swift :: VisionModelTests.testVolocalV3PairsWithTheF16Projector#0
 fc9c1e6d69a59225  VolocalTests/VisionModelTests.swift :: VisionModelTests.tmp#0
 ecdd68ea278a14a1  VolocalTests/VisionModelTests.swift :: VisionModelTests.tree#0
 7c914fadb6cae442  VolocalTests/VisionModelTests.swift :: VisionModelTests[hdr]#0

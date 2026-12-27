@@ -5,7 +5,7 @@
   scripts/c01-model.py --list         prints every key, one per line
   scripts/c01-model.py --times        prints every key with its estimated minutes
 
-A key is `<model>-<quant>` in lower case (qwen3.5-2b-q4_k_s, ...); the catalog file name is accepted too.
+A key is `<model>-<quant>` in lower case (volocal-v3-q4_k_s, ...); the catalog file name is accepted too.
 Parts: mech (mechanism at a small size), single and uni (engine baselines at the automatic size on one sequence and on the unified buffer; `full` = both), turns (the app's own turns), override.
 `<default key>+override` = the default model's turns at the user-override size. `0-install` installs the build (once per batch).
 The parts of a model (mech, full, turns) are grouped into the fewest invocations that each fit LIMIT_S; the first group is `<key>`, the
@@ -14,7 +14,7 @@ token, the 280 MB of other models, 73 MB of buffers, the 653 MB projector and th
 speeds measured on the phone."""
 import json, os, sys
 
-# Speeds measured on the phone (Perf build, qwen3.5-2b-q4_k_s, docs/ai/evidence/C01): filling the window to the trigger depth (28,518
+# Speeds measured on the phone (Perf build, docs/ai/evidence/C01): filling the window to the trigger depth (28,518
 # tokens) read at 147 tok/s on average (187 over the first 3,100, 133 deeper); a 6,090-token build read 79 tok/s in a second context and
 # 108 tok/s on the side sequence of the full unified buffer. Other models scale by parameter count (gemma-3-1b measured 285 tok/s over a
 # 32,000-token window read, as 147 x 1.88 / 1.0 predicts).

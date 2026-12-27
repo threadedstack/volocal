@@ -533,7 +533,7 @@ final class LocalModelStore: ObservableObject {
     }
 
     /// V01 delete cascade: removes `r`'s projector (file, partial download, any queued or running download) unless another record
-    /// still pairs with it. `r` must already be out of `records`. Returns the bytes freed.
+    /// still pairs with it, and prunes the projector's repo folder when it is left empty. `r` must already be out of `records`. Returns the bytes freed.
     private func removeUnusedProjector(of r: ModelRecord) -> Int64 {
         guard let rel = r.mmprojRelativePath, !records.contains(where: { $0.mmprojRelativePath == rel }) else { return 0 }
         if let id = r.mmprojDownloadID, let it = downloader.item(id), !it.state.isTerminal { downloader.cancel(id: id) }
@@ -545,6 +545,7 @@ final class LocalModelStore: ObservableObject {
             GGUFInfoStore.shared.forget(path: url.path)
         }
         for suffix in [".part", ".part.json", ".resume"] { try? fm.removeItem(atPath: target.path + suffix) }
+        pruneEmptyDirectories(from: target.deletingLastPathComponent())
         return bytes
     }
 

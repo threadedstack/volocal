@@ -3,7 +3,7 @@
 # target: sim
 # (sim: needs only the network and storage, no model, audio or phone hardware.)
 # V01: the default model's vision projector (mmproj-Qwen_Qwen3.5-2B-f16.gguf, 668 MB) really downloads from Hugging Face through
-# ModelDownloader with its sha256 verified, next to the model, and `list_models` then reports the default model as visionCapable
+# ModelDownloader with its sha256 verified, in its own repo folder, and `list_models` then reports the default model as visionCapable
 # with projectorStatus downloaded. A fresh download chains the projector after the model; an existing model gets the projector by
 # an explicit download. Evidence -> docs/ai/evidence/V01/.
 set -euo pipefail
@@ -13,6 +13,7 @@ EV=docs/ai/evidence/V01; mkdir -p "$EV"
 REPO=bartowski/Qwen_Qwen3.5-2B-GGUF
 PROJ=mmproj-Qwen_Qwen3.5-2B-f16.gguf
 PID="$REPO/$PROJ"
+MODEL_ID=threadedstack/volocal/volocal-v3-Q4_K_S.gguf
 SIZE=668227136
 SHA=044a0ea136cca70711ae16e23b24d754b44eab6f2462d187aee4d7c7a9503d36
 fail() { echo "FAIL: $*" >&2; exit 1; }
@@ -28,13 +29,13 @@ c() { local out="$EV/$1"; shift; $D cmd "$@" > "$out" || true; }
 
 $D deploy > "$EV/V01-deploy.log" 2>&1 || fail "deploy"
 c V01-models-before.json list_models '{}'
-HAVE_MODEL=$(j "$EV/V01-models-before.json" 'any(m["relativePath"].startswith("hf/'$REPO'/Qwen_Qwen3.5-2B-Q4_K_") for m in r["local"]["models"])')
+HAVE_MODEL=$(j "$EV/V01-models-before.json" 'any(m["relativePath"]=="hf/'$MODEL_ID'" for m in r["local"]["models"])')
 
 if [ "$HAVE_MODEL" != "true" ]; then
   # Fresh container: the model download chains its projector (catalog pairing), nothing else asked for it.
-  $D cmd download_model "{\"id\":\"$REPO/Qwen_Qwen3.5-2B-Q4_K_S.gguf\"}" > "$EV/V01-model-start.json" || true
+  $D cmd download_model "{\"id\":\"$MODEL_ID\"}" > "$EV/V01-model-start.json" || true
   expect "$EV/V01-model-start.json" 'r["state"] in ("queued","preflight","downloading","done")' "model download queued"
-  c V01-model-done.json wait_download "{\"id\":\"$REPO/Qwen_Qwen3.5-2B-Q4_K_S.gguf\",\"timeout\":560}" 580
+  c V01-model-done.json wait_download "{\"id\":\"$MODEL_ID\",\"timeout\":560}" 580
   expect "$EV/V01-model-done.json" 'r["state"]=="done"' "model downloaded"
   # the projector row appears when the model is done
   for _ in $(seq 1 100); do
@@ -53,7 +54,7 @@ expect "$EV/V01-projector.json" 'r["state"]=="done" and r["bytes"]=='$SIZE "proj
 
 # the file is on disk next to the model with the exact size
 c V01-scan.json scan_models '{}'
-expect "$EV/V01-scan.json" 'any(f["path"]=="hf/'$PID'" and f["bytes"]=='$SIZE' and not f["partial"] for f in r["files"])' "projector file beside the model, exact size"
+expect "$EV/V01-scan.json" 'any(f["path"]=="hf/'$PID'" and f["bytes"]=='$SIZE' and not f["partial"] for f in r["files"])' "projector file on disk, exact size"
 
 # sha256 verified by the downloader (log), and independently
 $D logpull V01-logs > /dev/null 2>&1 || true
@@ -68,6 +69,6 @@ fi
 
 # list_models: the default model is vision capable and its projector downloaded; the projector is not a model
 c V01-models.json list_models '{}'
-expect "$EV/V01-models.json" 'any(m["relativePath"].startswith("hf/'$REPO'/Qwen_Qwen3.5-2B-Q4_K_") and m["visionCapable"]==True and m["projectorStatus"]=="downloaded" and m["mmprojRelativePath"]=="hf/'$PID'" for m in r["local"]["models"])' "list_models: visionCapable:true, projectorStatus:downloaded"
+expect "$EV/V01-models.json" 'any(m["relativePath"]=="hf/'$MODEL_ID'" and m["visionCapable"]==True and m["projectorStatus"]=="downloaded" and m["mmprojRelativePath"]=="hf/'$PID'" for m in r["local"]["models"])' "list_models: visionCapable:true, projectorStatus:downloaded"
 expect "$EV/V01-models.json" 'not any(m["relativePath"].endswith("'$PROJ'") for m in r["local"]["models"])' "the projector is not listed as a model"
 echo "PASS V01"

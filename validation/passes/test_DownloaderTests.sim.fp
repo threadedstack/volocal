@@ -1,4 +1,4 @@
-bd957077d2205f1dd22992b2de1cfaa7435655c4172871665fb587a2e8c3362a
+5b7a62e15274f58a6e5d79c87743aa9f02743ab27e128fb28017c3079ced7c0e
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -156,7 +156,7 @@ d1b8a3a85805e4df  Volocal/Models/ModelDownloader.swift :: ModelDownloader.sessio
 b655b375a788d02d  Volocal/Models/ModelDownloader.swift :: ModelDownloader.setIdleTimerDisabled#0
 f5b30635dff256eb  Volocal/Models/ModelDownloader.swift :: ModelDownloader.shared#0
 faa68c7b9a15e476  Volocal/Models/ModelDownloader.swift :: ModelDownloader.spec#0
-ff4732895aafd1c0  Volocal/Models/ModelDownloader.swift :: ModelDownloader.spec#1
+4f44d4bca8544ef9  Volocal/Models/ModelDownloader.swift :: ModelDownloader.spec#1
 5318b4692f997c42  Volocal/Models/ModelDownloader.swift :: ModelDownloader.startPump#0
 6b660b53be34cb1c  Volocal/Models/ModelDownloader.swift :: ModelDownloader.store#0
 2d74a965f6c11aa7  Volocal/Models/ModelDownloader.swift :: ModelDownloader.tokenProvider#0
@@ -204,6 +204,7 @@ dfc7207e6e2aabfe  VolocalTests/DownloaderTests.swift :: DownloaderTests.spec#0
 20b51024d3d0bdd9  VolocalTests/DownloaderTests.swift :: DownloaderTests.testBitFlippedFileFailsSha256AndIsRemoved#0
 484550cad42cec1a  VolocalTests/DownloaderTests.swift :: DownloaderTests.testCancelRemovesPartUnlessKeepPartial#0
 57ef1112dedb5c83  VolocalTests/DownloaderTests.swift :: DownloaderTests.testHTMLBodyIsRejectedAndNothingInstalled#0
+17331d53099ff072  VolocalTests/DownloaderTests.swift :: DownloaderTests.testHuggingFaceTokenIsNotSentToGitHubOrItsRedirect#0
 0558c20209e2d239  VolocalTests/DownloaderTests.swift :: DownloaderTests.testInactiveThenImmediatelyActiveStillFinishes#0
 cb08fccf5a36656b  VolocalTests/DownloaderTests.swift :: DownloaderTests.testInterruptedAt40PercentResumesWithRangeAndHashMatches#0
 096a16033852dbab  VolocalTests/DownloaderTests.swift :: DownloaderTests.testMigrationMovesLegacyDefaultAndLocateFindsIt#0
@@ -215,6 +216,13 @@ b28eff865618a7b8  VolocalTests/DownloaderTests.swift :: DownloaderTests.testPref
 695c25273d0a533d  VolocalTests/DownloaderTests.swift :: DownloaderTests.testServerIgnoringRangeRestartsFromZero#0
 80453fd3cb1274b2  VolocalTests/DownloaderTests.swift :: DownloaderTests.testWrongSizeIsRejected#0
 9eeafbfcd5f29459  VolocalTests/DownloaderTests.swift :: DownloaderTests[hdr]#0
+b991b5561a7956cb  VolocalTests/DownloaderTests.swift :: GitHubRedirectStub.body#0
+158993b5e7b8d8af  VolocalTests/DownloaderTests.swift :: GitHubRedirectStub.canInit#0
+53d28104e4516284  VolocalTests/DownloaderTests.swift :: GitHubRedirectStub.canonicalRequest#0
+c762cf3fb04e0384  VolocalTests/DownloaderTests.swift :: GitHubRedirectStub.seen#0
+3af9359a40e48b4f  VolocalTests/DownloaderTests.swift :: GitHubRedirectStub.startLoading#0
+67d6ddbbaaa4cdf4  VolocalTests/DownloaderTests.swift :: GitHubRedirectStub.stopLoading#0
+2af003cfad737b58  VolocalTests/DownloaderTests.swift :: GitHubRedirectStub[hdr]#0
 fe8b34b551074371  VolocalTests/DownloaderTests.swift :: RangeServer.Mode[hdr]#0
 804bc43250d926b6  VolocalTests/DownloaderTests.swift :: RangeServer.body#0
 02869d9fff5a2451  VolocalTests/DownloaderTests.swift :: RangeServer.cutAfter#0
@@ -238,7 +246,7 @@ ae9ffd2d0107723f  VolocalTests/DownloaderTests.swift :: RangeServer[hdr]#0
 a089bb6ea6affbbb  VolocalTests/Resources/compaction-source.txt :: <file>
 690573b49361825b  VolocalTests/Resources/control-manifest.json :: <file>
 c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruct-GGUF.json :: <file>
-e299f9c9cf713738  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
+cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>

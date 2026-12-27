@@ -17,7 +17,7 @@ mkdir -p "$EV"
 MMPROJ=mmproj-Qwen_Qwen3.5-2B-f16.gguf
 MMPROJ_SHA=044a0ea136cca70711ae16e23b24d754b44eab6f2462d187aee4d7c7a9503d36
 MMPROJ_LOCAL="${VOLOCAL_MMPROJ:-$HOME/.cache/volocal-mac/$MMPROJ}"
-MODEL=Qwen_Qwen3.5-2B-Q4_K_S.gguf
+MODEL=volocal-v3-Q4_K_S.gguf
 PROJ_REL="models/hf/bartowski/Qwen_Qwen3.5-2B-GGUF/$MMPROJ"   # where V01's in-app download puts it
 fail() { echo "FAIL: $*" >&2; exit 1; }
 # expect <file> <python expr over r (= result)> <description>

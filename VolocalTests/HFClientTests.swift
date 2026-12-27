@@ -114,8 +114,8 @@ final class HFClientLiveTests: XCTestCase {
         let c = HFClient()
         let page = try await c.search(query: "qwen3 gguf", limit: 3)
         XCTAssertFalse(page.items.isEmpty)
-        let files = try await c.models(repo: "bartowski/Qwen_Qwen3.5-2B-GGUF")
-        XCTAssertTrue(files.contains { $0.sha256?.count == 64 && $0.size > 1_000_000_000 })
+        let files = try await c.models(repo: "unsloth/Qwen3.5-0.8B-GGUF")
+        XCTAssertTrue(files.contains { $0.sha256?.count == 64 && $0.size > 500_000_000 })
     }
 }
 #endif

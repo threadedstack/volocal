@@ -93,6 +93,33 @@ final class RangeServer: @unchecked Sendable {
     }
 }
 
+/// Answers a GitHub release URL with a redirect to `objects.githubusercontent.com` whose request carries the original request's
+/// headers and an Authorization header, then serves the body there.
+final class GitHubRedirectStub: URLProtocol, @unchecked Sendable {
+    nonisolated(unsafe) static var body = Data()
+    nonisolated(unsafe) static var seen: [URLRequest] = []
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        Self.seen.append(request)
+        let url = request.url!
+        if url.host == "github.com" {
+            var next = URLRequest(url: URL(string: "https://objects.githubusercontent.com/release-asset")!)
+            next.allHTTPHeaderFields = request.allHTTPHeaderFields
+            next.setValue("Bearer hf_secret", forHTTPHeaderField: "Authorization")   // a header the redirect carried over: the delegate must drop it
+            let r = HTTPURLResponse(url: url, statusCode: 302, httpVersion: nil, headerFields: ["Location": next.url!.absoluteString])!
+            client?.urlProtocol(self, wasRedirectedTo: next, redirectResponse: r)
+            return
+        }
+        let r = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil,
+                                headerFields: ["Content-Length": "\(Self.body.count)", "Content-Type": "application/octet-stream"])!
+        client?.urlProtocol(self, didReceive: r, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Self.body)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
+}
+
 // target: sim
 @MainActor
 final class DownloaderTests: XCTestCase {
@@ -283,6 +310,23 @@ final class DownloaderTests: XCTestCase {
         let it = await d.wait(id: s.id)
         XCTAssertEqual(it?.state, .done)
         XCTAssertFalse(FileManager.default.fileExists(atPath: store.queueURL.path), "queue cleared when nothing is left")
+    }
+
+    func testHuggingFaceTokenIsNotSentToGitHubOrItsRedirect() async throws {
+        GitHubRedirectStub.body = payload
+        GitHubRedirectStub.seen = []
+        let cfg = URLSessionConfiguration.ephemeral
+        cfg.protocolClasses = [GitHubRedirectStub.self]
+        let d = ModelDownloader(store: ModelFileStore(root: dir), freeForPreflight: { 10_000_000_000 }, freeRaw: { 10_000_000_000 }, sessionConfig: cfg,
+                                tokenProvider: { "hf_secret" }, setIdleTimerDisabled: { _ in }, persistQueue: false,
+                                progressInterval: .milliseconds(50), retryDelay: { _ in .milliseconds(10) }, reserveCheckBytes: 256 * 1024)
+        let s = DownloadSpec(repo: "acme/tiny-GGUF", file: "tiny-Q4.gguf", size: Int64(payload.count), sha256: sha(payload),
+                             url: URL(string: "https://github.com/threadedstack/volocal/releases/download/volocal-v3/tiny-Q4.gguf")!)
+        d.enqueue(s)
+        let it = await d.wait(id: s.id)
+        XCTAssertEqual(it?.state, .done, "state=\(String(describing: it?.state))")
+        XCTAssertEqual(GitHubRedirectStub.seen.compactMap(\.url?.host), ["github.com", "objects.githubusercontent.com"])
+        XCTAssertTrue(GitHubRedirectStub.seen.allSatisfy { $0.value(forHTTPHeaderField: "Authorization") == nil })
     }
 
     func testMigrationMovesLegacyDefaultAndLocateFindsIt() throws {

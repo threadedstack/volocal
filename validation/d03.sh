@@ -29,10 +29,10 @@ expect() { local v; v=$(j "$1" "$2"); [ "$v" = "true" ] || fail "$3 ($2 => $v in
 trap '$D cmd fill_disk "{\"remove\":true}" >/dev/null 2>&1 || true' EXIT
 c() { local out="$EV/$1"; shift; $D cmd "$@" > "$out" || true; }
 
-# --- deploy the optimised build; the default model must have been migrated to hf/ and the pipeline boot from it
+# --- deploy the optimised build; the default model must live under hf/ and the pipeline boot from it
 CONFIG=Perf $D deploy > "$EV/D03-deploy.log" 2>&1
 c 01-scan-before.json scan_models '{}'
-expect "$EV/01-scan-before.json" 'any(f["path"].startswith("hf/bartowski/Qwen_Qwen3.5-2B-GGUF/") and not f["partial"] for f in r["files"]) and not any("/" not in f["path"] for f in r["files"])' "default model lives under hf/<author>/<repo>/, none left flat"
+expect "$EV/01-scan-before.json" 'any(f["path"].startswith("hf/threadedstack/volocal/") and not f["partial"] for f in r["files"]) and not any("/" not in f["path"] for f in r["files"])' "default model lives under hf/<author>/<repo>/, none left flat"
 
 # a download left over from an earlier run auto-resumed at launch: cancel it so this run starts clean
 $D cmd cancel_download "{\"id\":\"$KEY\"}" > /dev/null 2>&1 || true

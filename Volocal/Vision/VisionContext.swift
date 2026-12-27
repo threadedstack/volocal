@@ -64,7 +64,7 @@ final class PromptChunks: @unchecked Sendable {
 final class VisionContext: @unchecked Sendable {
     /// Encoded images kept for pre-encoding (V05) and re-use across turns. Sized from the frame size so every frame of the 10 s
     /// window (`FrameWindow.maxFrames` = 60) stays a hit: a 256 px frame is up to 64 tokens, so
-    /// 60 x 66 x n_embd x 4 bytes (2048 on Qwen3.5 2B: ~32 MB; 4096: ~65 MB), plus 16 MB for on-request captures.
+    /// 60 x 66 x n_embd x 4 bytes (2048 on Volocal v3: ~32 MB; 4096: ~65 MB), plus 16 MB for on-request captures.
     static let cacheMaxCount = 128
     /// The projector's largest image (a square 512 px on-request image): `image_max_tokens`.
     static let imageMaxTokens = 256

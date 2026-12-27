@@ -6,7 +6,7 @@ import XCTest
 @MainActor
 final class LocalProviderTests: XCTestCase {
     private func modelPath() throws -> String {
-        try XCTUnwrap(ModelRegistry.llmModelPath, "Qwen3.5-2B GGUF missing from the app container")
+        try XCTUnwrap(ModelRegistry.llmModelPath, "Volocal v3 GGUF missing from the app container")
     }
 
     private func devModel(_ file: String) throws -> String {

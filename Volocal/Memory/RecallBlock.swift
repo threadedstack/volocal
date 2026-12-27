@@ -4,7 +4,7 @@ import Foundation
 /// hits only, within the ceiling of free cells and wait. The block rides on its user message for as long as that
 /// message is in the window. The wording of the block lives here and nowhere else.
 enum RecallBlock {
-    /// Wording measured in T03 on Qwen3.5-2B (the same model file on the Mac, thirty answers per question at the
+    /// Wording measured in T03 on Volocal v3 (the same model file on the Mac, thirty answers per question at the
     /// default temperature): with "[From memory, may or may not be relevant]" and bare "user:" / "assistant:" labels
     /// about two answers in three used the recalled fact, with this header and the spelled-out speakers about five in six.
     static let header = "[Facts you remember about the user from earlier conversations, use them if they help]"
@@ -39,7 +39,7 @@ enum RecallBlock {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         let d = calendar.dateComponents([.year, .month, .day], from: turn.ts)
-        // Spelled out for a small model: with a bare "user:" label Qwen3.5-2B took "my dog" as its own.
+        // Spelled out for a small model: with a bare "user:" label Volocal v3 took "my dog" as its own.
         let speaker = turn.role == .user ? userLabel : assistantLabel
         return String(format: "%04d-%02d-%02d, %@: %@", d.year ?? 0, d.month ?? 0, d.day ?? 0, speaker, clean(turn.text))
     }

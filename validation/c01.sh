@@ -260,7 +260,7 @@ else
 fi
 fi
 # The spread bound: a window read's band speeds differ by the depth effect; the recorded ratios of fast to slow band (scripts/c01-times.json,
-# `bandRatios`: 243 against 113 tok/s on qwen3.5-2b, 2.2), widened by the largest run-to-run spread of repeated runs and rounded up, is the bound (`c01-model.py --spread-bound`). The artifact it guards against read 300x apart
+# `bandRatios`: 243 against 113 tok/s on volocal-v3, 2.2), widened by the largest run-to-run spread of repeated runs and rounded up, is the bound (`c01-model.py --spread-bound`). The artifact it guards against read 300x apart
 # (a decode timed before its GPU work ended).
 SPREAD="$(python3 -I scripts/c01-model.py --spread-bound)"
 if has single; then
