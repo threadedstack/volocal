@@ -43,6 +43,7 @@ ORIGRECALL=$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1])); r=r
 [ -n "$ORIGMODE" ] && [ -n "$ORIGRECALL" ] || { echo FAIL "could not read the settings this check changes"; exit 1; }
 ORIGMIC=false   # the app was just deployed: it starts with the microphone not isolated
 restore() {
+  scripts/device.sh cmd idle_hold '{"jobs":[]}' > "$EV/exit-hold.json" 2>&1
   scripts/device.sh cmd rules_state '{"op":"clear"}' > "$EV/exit-clear.json" 2>&1
   python3 -I - "$EV/00-orig-rules.json" <<'PY' | while IFS= read -r line; do scripts/device.sh cmd rules_state "$line" >> "$EV/exit-rules.json" 2>&1; done
 import json,sys
@@ -60,6 +61,7 @@ c 00-isolate mic_isolate '{"on":true}'
 c 00-mode set_llm_mode '{"mode":"localOnly"}'
 # The rule rides with the gate, not with the Memory tab's recall switch: recall is off for this check.
 c 00-recall-off set_setting '{"key":"memory.autoRecall","value":false}'
+c 00-hold idle_hold '{"jobs":["notes"]}'   # the notes job would run ahead of the embedding of the seeded turns and the phrases: no note is written during the run
 c 00-loaded embed_model '{"action":"state"}'   # a required model: on the phone with the others and loaded before the conversation opens
 ck "$EV/00-loaded.json" 'r["model"]["state"]=="ready" and r["embedder"]["loaded"]' "the search model is on the phone and loaded"
 c 00-reset reset_chat '{}'

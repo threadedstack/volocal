@@ -251,8 +251,8 @@ Steps 1 and 2 are how the best articles for a query are found; steps 3 and 4 fin
 |---|---|
 | Model | `bge-small-en-v1.5`, 33.4 million parameters, 384 numbers per vector. The one memory search uses. |
 | File | 8-bit GGUF, 36.8 MB; a required download with K00 |
-| Memory on the iPhone | How much the app's memory grows when the model loads: 17.3 MB with Qwen3.5-2B loaded (`docs/ai/evidence/T02/01-state.json`). Over 220 recorded loads: 16.4 MB in the middle, 75.9 MB at the most |
-| Speed on the iPhone, with Qwen3.5-2B loaded | query embedding 33 to 38 ms, on the CPU with 2 threads (`docs/ai/evidence/T02/05-name.json` to `08-query.json`) |
+| Memory on the iPhone | How much the app's memory grows when the model loads: 22.6 MB, loaded before the chat model and with Volocal v3 loaded after it (`docs/ai/evidence/T02/memory-speed.json`) |
+| Speed on the iPhone, with Volocal v3 loaded | query embedding 33 to 37 ms, on the CPU with 2 threads (`docs/ai/evidence/T02/memory-speed.json`) |
 
 ---
 
