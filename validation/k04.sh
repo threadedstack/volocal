@@ -42,9 +42,18 @@ PY
 KEY0=""
 # The phone is put back as it was: the Brave key, the tab closed, and no pack installed (the check ends with none).
 restore() {
+  c 99-open open_settings '{"tab":"knowledge"}'
   c 99-filter ui_set_text '{"id":"knowledge.filter","text":""}'
+  # Anything still downloading or installing is stopped first (a cancel on a row that is idle does nothing), then both packs are removed until none is left.
+  c 99-cancel-a ui_action '{"id":"knowledge.pack.cancel.general"}'; c 99-cancel-b ui_action '{"id":"knowledge.pack.cancel.mathematics"}'
+  local t0=$SECONDS
+  while :; do
+    c 99-rm-a knowledge_remove '{"id":"general"}'; c 99-rm-b knowledge_remove '{"id":"mathematics"}'
+    c 99-packs knowledge_packs '{}'
+    python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=d.get("result",d); sys.exit(0 if r["packs"]==[] and r["passages"]==0 else 1)' "$EV/k04-99-packs.json" && break
+    [ $((SECONDS - t0)) -ge 60 ] && { echo "FAIL the phone still has a pack installed at exit"; fail=1; break; }
+  done
   c 99-close close_settings '{}'
-  c 99-rm-a knowledge_remove '{"id":"general"}'; c 99-rm-b knowledge_remove '{"id":"mathematics"}'
   if [ -z "$KEY0" ]; then :
   elif [ "$KEY0" = "True" ]; then
     K=$(python3 -I -c 'import json,sys; d=json.loads(sys.argv[1]) if sys.argv[1] else {}; print(json.dumps({"key":d.get("key","")}))' "$(realkey)")
@@ -121,4 +130,5 @@ a,b,c=map(int,sys.argv[1:4])
 sys.exit(0 if b>a+100_000_000 and c<=a+1_000_000 else 1)
 PY
 
+restore; trap - EXIT
 [ "$fail" = 0 ] && echo "K04 PASS" || { echo "K04 FAIL"; exit 1; }
