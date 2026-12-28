@@ -110,7 +110,7 @@ ask() {
   else ck "04-$1" "r['text']=='{\"source\": \"offline\", \"results\": []}'" "$2 -> empty list"; fi
 }
 ask general "When did the Industrial Revolution begin?" "1760"
-ask math "Who proved Fermat's Last Theorem?" "Andrew Wiles"
+ask math "Where do Fibonacci numbers appear in biology?" "pineapple"
 
 # 5. Remove Mathematics: its question returns an empty list, General's is still answered.
 c 05-filter ui_set_text '{"id":"knowledge.filter","text":"math"}'
@@ -118,7 +118,7 @@ until_ok 05-tree ui_tree '{}' "any(e['id']=='knowledge.pack.remove.mathematics' 
 c 05-remove ui_action '{"id":"knowledge.pack.remove.mathematics"}'
 until_ok 05-packs knowledge_packs '{}' "[p['id'] for p in r['packs']]==['general']" 120 || fail=1
 ck 05-packs "[p['id'] for p in r['packs']]==['general']" "Mathematics is removed; General stays"
-ask math-gone "Who proved Fermat's Last Theorem?" ""
+ask math-gone "Where do Fibonacci numbers appear in biology?" ""
 ask general-after "When did the Industrial Revolution begin?" "1760"
 
 # 6. Remove General: no pack, no row left, and the space is returned.
