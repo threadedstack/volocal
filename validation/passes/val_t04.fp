@@ -1,4 +1,4 @@
-a69e8d7b6e0a1aad702f5101e899644f02b219a2adb2cb01c6dacdb6c022f6ac
+6bab8b37f8f02f932d576aff7c4f67422ac572c78ade1a4cf2dd5ee62e4ccb76
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -285,7 +285,7 @@ e6e5f54b5025988a  Volocal/Memory/MemoryEmbedder.swift :: EmbedderError.stopped#0
 fa0d0b2e64cb1989  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.batch#0
 625dd9274180a9cd  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.context#0
 b025e8099a1a61f4  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.dims#0
-9168c14e34d7d49b  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embed#0
+a718a3aa3d292d20  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embed#0
 422f088abaf95dfd  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embedMsTotal#0
 e815876636f9a497  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embedQuery#0
 0c96098fb0ddcc8c  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embedRequestedQuery#0

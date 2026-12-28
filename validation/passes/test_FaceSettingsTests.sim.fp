@@ -1,4 +1,4 @@
-01ba2fa3a1283ffbf3ee8f6d891c5427aa7b8fc7e3324f18bb543a58a7dc7946
+ca4d3f884931448e6aa754761b9fe649c3caf1ea0821a5c5a7912f7aa8927d04
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -292,11 +292,14 @@ c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruc
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
+8065176c2b791bd6  VolocalTests/Resources/knowledge-fixture-b.vkp :: <file>
+e2573b56346d54ab  VolocalTests/Resources/knowledge-fixture.vkp :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
 3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
+9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
 4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>

@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 745343401.16679096,
-  "id" : "c17984418208664",
-  "launch" : "20261228-000938-c198",
+  "endMs" : 758223088.20308304,
+  "id" : "c17984546998330",
+  "launch" : "20261228-034424-4b7a",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -48,7 +48,7 @@
       "outputPeak" : 0,
       "playerTapInstalled" : true,
       "selfInterrupts" : 0,
-      "sinceRestartMs" : 41049.132943153381,
+      "sinceRestartMs" : 35209.683060646057,
       "sinceTTSStartMs" : null,
       "tailKept" : 0
     },
@@ -58,7 +58,7 @@
       "forced" : false,
       "framesPerSec" : 0,
       "framesProduced" : 0,
-      "intervalMs" : 1000,
+      "intervalMs" : 500,
       "mode" : "off",
       "permission" : "authorized",
       "position" : "front",
@@ -118,8 +118,8 @@
         "zzz" : 0
       },
       "drift" : {
-        "x" : 0.01993037573993206,
-        "y" : -0.032950390130281448
+        "x" : -0.020442424342036247,
+        "y" : -0.0020073193591088057
       },
       "extras" : {
         "angerMark" : 0,
@@ -199,8 +199,8 @@
         "eyeH" : 1,
         "eyeSpacing" : 1,
         "eyeW" : 1,
-        "gazeX" : 0.047535192221403122,
-        "gazeY" : 0.0082599744200706482,
+        "gazeX" : -0.053066514432430267,
+        "gazeY" : 0.079089641571044922,
         "glow" : 0.60000002384185791,
         "hearts" : 0,
         "lidTilt" : 0,
@@ -211,7 +211,7 @@
         "pupil" : 1,
         "question" : 0,
         "sparkles" : 0,
-        "squash" : -0.00052745785797014832,
+        "squash" : 0.0028215025085955858,
         "sweat" : 0,
         "tears" : 0,
         "tintB" : 1,
@@ -227,10 +227,10 @@
 
       ],
       "saccade" : {
-        "x" : 0.027604816481471062,
-        "y" : 0.041210364550352097
+        "x" : -0.032624091953039169,
+        "y" : 0.081096962094306946
       },
-      "secondsToSleep" : 92.74012279510498,
+      "secondsToSleep" : 96.95475959777832,
       "settleMs" : 250,
       "sleepAfter" : 120,
       "target" : {
@@ -346,7 +346,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 1865,
+        "launches" : 1916,
         "pending" : {
 
         },
@@ -371,11 +371,11 @@
       "lastStop" : "configuration",
       "maxConcurrent" : 1,
       "paused" : false,
-      "pending" : false,
-      "running" : null,
+      "pending" : true,
+      "running" : "notes",
       "runs" : {
-        "prewarm" : 1,
-        "rollup" : 1
+        "notes" : 1,
+        "prewarm" : 1
       },
       "stops" : {
         "configuration" : 1
@@ -386,7 +386,7 @@
     },
     "launch" : {
       "config" : "Debug",
-      "id" : "20261228-000938-c198",
+      "id" : "20261228-034424-4b7a",
       "inflight" : [
         "state"
       ],
@@ -394,8 +394,8 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261228-000938-c198.log",
-        "linesWritten" : 125,
+        "file" : "20261228-034424-4b7a.log",
+        "linesWritten" : 123,
         "pending" : 0
       },
       "offline" : false,
@@ -406,8 +406,8 @@
         "jobsHeld" : 0,
         "jobsRunning" : 0,
         "mainBlocked" : false,
-        "mainTickAgeMs" : 130.94516706466675,
-        "monoMs" : 745343400.69008303,
+        "mainTickAgeMs" : 114.66558301448822,
+        "monoMs" : 758223087.78320801,
         "queued" : [
 
         ],
@@ -426,7 +426,7 @@
         "cacheTypeK" : "f16",
         "cacheTypeV" : "f16",
         "flashAttn" : "auto",
-        "measuredResidentMB" : 460.60000000000002,
+        "measuredResidentMB" : 475.69999999999999,
         "nBatch" : 512,
         "nCtx" : 36864,
         "nGpuLayers" : 99,
@@ -456,8 +456,8 @@
       "isGenerating" : false,
       "isInactive" : false,
       "isModelLoaded" : true,
-      "lastLoadFootprintMB" : 784.39999999999998,
-      "lastLoadMs" : 1001.6000270843506,
+      "lastLoadFootprintMB" : 805.70000000000005,
+      "lastLoadMs" : 2114.5870685577393,
       "lastPromptChars" : 0,
       "lastPromptHash" : "1505",
       "lastPromptTail" : "",
@@ -482,7 +482,7 @@
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=24576|ub=128|k=f16|v=f16|fa=false" : 0,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=25088|ub=128|k=f16|v=f16|fa=false" : 639.10000000000002,
         "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=25344|ub=128|k=f16|v=f16|fa=false" : 0,
-        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 837.29999999999995,
+        "models\/dev\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 836,
         "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 0,
         "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 24.199999999999999,
         "models\/dev\/LFM2.5-1.2B-Instruct-Q4_K_M.gguf|ctx=2048|ub=256|k=q8_0|v=q8_0|fa=true" : 12.699999999999999,
@@ -603,28 +603,28 @@
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 10,
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=1024|ub=4096|k=f16|v=f16|fa=false" : 23.100000000000001,
         "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 9.0999999999999996,
-        "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 858.60000000000002,
+        "models\/hf\/ggml-org\/gemma-3-1b-it-GGUF\/gemma-3-1b-it-Q4_K_M.gguf|ctx=32768|ub=128|k=f16|v=f16|fa=false" : 833.89999999999998,
         "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=512|ub=128|k=f16|v=f16|fa=false" : 4.2000000000000002,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 50.600000000000001,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=1280|ub=128|k=f16|v=f16|fa=false" : 53.600000000000001,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=1024|ub=128|k=f16|v=f16|fa=false" : 51,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=1280|ub=128|k=f16|v=f16|fa=false" : 15,
         "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=1536|ub=128|k=f16|v=f16|fa=false" : 38.5,
         "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=1792|ub=128|k=f16|v=f16|fa=false" : 64.200000000000003,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 24,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=2048|ub=128|k=f16|v=f16|fa=false" : 43.200000000000003,
         "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=2048|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=4096|ub=128|k=f16|v=f16|fa=false" : 89.299999999999997,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=4096|ub=128|k=f16|v=f16|fa=false" : 86.700000000000003,
         "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=4096|ub=128|k=q8_0|v=q8_0|fa=true" : 45.399999999999999,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=8192|ub=128|k=f16|v=f16|fa=false" : 135.69999999999999,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=8192|ub=128|k=f16|v=f16|fa=false" : 96.099999999999994,
         "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=36352|ub=128|k=f16|v=f16|fa=false" : 448.80000000000001,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=36864|ub=128|k=f16|v=f16|fa=false" : 460.60000000000002,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=36864|ub=128|k=f16|v=f16|fa=false" : 475.69999999999999,
         "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=88832|ub=128|k=f16|v=f16|fa=false" : 0,
         "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=88832|ub=128|k=f16|v=f16|fa=true" : 0,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=115968|ub=128|k=f16|v=f16|fa=false" : 1362.5999999999999,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=115968|ub=128|k=f16|v=f16|fa=false" : 1368.5,
         "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=115968|ub=128|k=f16|v=q8_0|fa=false" : 4.2000000000000002,
         "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=115968|ub=128|k=f16|v=q8_0|fa=true" : 0,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=115968|ub=128|k=q8_0|v=f16|fa=false" : 4.2000000000000002,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=115968|ub=128|k=q8_0|v=f16|fa=true" : 5.5,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=167168|ub=128|k=f16|v=f16|fa=false" : 1961.4000000000001,
-        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=167168|ub=128|k=q8_0|v=q8_0|fa=false" : 1042.5,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=115968|ub=128|k=q8_0|v=f16|fa=false" : 1065.0999999999999,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=115968|ub=128|k=q8_0|v=f16|fa=true" : 1041.3,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=167168|ub=128|k=f16|v=f16|fa=false" : 1982.0999999999999,
+        "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=167168|ub=128|k=q8_0|v=q8_0|fa=false" : 0,
         "models\/hf\/threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf|ctx=167168|ub=128|k=q8_0|v=q8_0|fa=true" : 0,
         "models\/local\/stories260K.gguf|ctx=1024|ub=256|k=f16|v=f16|fa=false" : 0.10000000000000001,
         "models\/local\/stories260K.gguf|ctx=2048|ub=256|k=f16|v=f16|fa=false" : 1.3,
@@ -694,7 +694,7 @@
       "tokensPerSecond" : 0
     },
     "localModels" : {
-      "freeBytes" : 50802238327,
+      "freeBytes" : 48970279229,
       "importing" : false,
       "models" : [
         {
@@ -916,25 +916,25 @@
       "totalBytes" : 10646811232
     },
     "memory" : {
-      "availableMB" : 3308.3000000000002,
+      "availableMB" : 3284.9000000000001,
       "bootCeilingMB" : 4096,
       "bootOrder" : [
         "stt",
         "tts",
         "llm"
       ],
-      "bootPeakMB" : 784.39999999999998,
+      "bootPeakMB" : 805.70000000000005,
       "bootPeakPass" : true,
-      "bootPeakPctOfCeiling" : 19.199999999999999,
+      "bootPeakPctOfCeiling" : 19.699999999999999,
       "ceilingMB" : 4096,
       "components" : {
-        "llm" : 530.89999999999998,
-        "stt" : 104.2,
-        "tts" : 72.599999999999994
+        "llm" : 541.70000000000005,
+        "stt" : 111.2,
+        "tts" : 76.299999999999997
       },
       "coreMLFirst" : true,
       "entitled" : true,
-      "footprintMB" : 787.70000000000005,
+      "footprintMB" : 811.10000000000002,
       "llmCheckpointMB" : 0,
       "llmModelSizeMB" : 1178.0999999999999,
       "noLLMCeilingMB" : 4096,
@@ -942,12 +942,12 @@
     },
     "metrics" : {
       "components" : {
-        "LLM (llama.cpp)" : 530.97000885009766,
-        "STT (Parakeet EOU)" : 104.17217254638672
+        "LLM (llama.cpp)" : 541.72003173828125,
+        "STT (Parakeet EOU)" : 111.21904754638672
       },
-      "cpuPercent" : 23.399999999999999,
-      "gpuMemoryMB" : 1772.921875,
-      "memoryMB" : 787.70689392089844,
+      "cpuPercent" : 44.100000000000009,
+      "gpuMemoryMB" : 1773.9375,
+      "memoryMB" : 811.05064392089844,
       "thermal" : "Serious"
     },
     "model" : {
@@ -969,7 +969,7 @@
 
         },
         "crashAtLaunch" : false,
-        "launches" : 1865,
+        "launches" : 1916,
         "pending" : {
 
         },
@@ -1079,80 +1079,32 @@
       "history" : [
         {
           "role" : "user",
-          "text" : "Tell me a fun fact about octopuses."
+          "text" : "Say hello in one short sentence."
         },
         {
           "role" : "assistant",
-          "text" : "Octopuses have three hearts!"
+          "text" : "Hello, I'm glad to meet you!"
         },
         {
           "role" : "user",
-          "text" : "What is two plus two?"
+          "text" : "What is a good name for a pet goldfish?"
         },
         {
           "role" : "assistant",
-          "text" : "It's 4."
+          "text" : "How about Finley, since he's a fishy little guy?"
         },
         {
           "role" : "user",
-          "text" : "Describe a sunset in one sentence."
+          "text" : "Name two colors that go well with green."
         },
         {
           "role" : "assistant",
-          "text" : "A sunset turns a deep blue into soft orange and then fades into purple."
-        },
-        {
-          "role" : "user",
-          "text" : "Say hello to my friend."
-        },
-        {
-          "role" : "assistant",
-          "text" : "Hello!"
-        },
-        {
-          "role" : "user",
-          "text" : "Name a color."
-        },
-        {
-          "role" : "assistant",
-          "text" : "Blue."
-        },
-        {
-          "role" : "user",
-          "text" : "Say the word ready."
-        },
-        {
-          "role" : "assistant",
-          "text" : "Ready."
-        },
-        {
-          "role" : "user",
-          "text" : "My name is Dana."
-        },
-        {
-          "role" : "assistant",
-          "text" : "Glad to meet you. You've been in my notes a few times already, so I'm keeping you well company."
-        },
-        {
-          "role" : "user",
-          "text" : "Which model are you?"
-        },
-        {
-          "role" : "assistant",
-          "text" : "I'm a large language model, trained by Google."
-        },
-        {
-          "role" : "user",
-          "text" : "Say the word ready."
-        },
-        {
-          "role" : "assistant",
-          "text" : "Ready!"
+          "text" : "White and pale gold both look good with it."
         }
       ],
       "isReady" : true,
-      "lastAssistant" : "Ready!",
-      "lastAssistantRaw" : "[mood:ready] Ready!",
+      "lastAssistant" : "White and pale gold both look good with it.",
+      "lastAssistantRaw" : "[mood:neutral] White and pale gold both look good with it.",
       "lastRawStream" : "",
       "lastTTSInput" : "",
       "loadingStatus" : "",
@@ -1242,7 +1194,7 @@
 
       },
       "camera" : {
-        "intervalMs" : 1000,
+        "intervalMs" : 500,
         "mode" : "off",
         "position" : "front"
       },
@@ -1332,8 +1284,7 @@
       "loadedVersion" : 4,
       "loadingOverride" : null,
       "memory" : {
-        "autoRecall" : false,
-        "longestWaitSeconds" : 60,
+        "autoRecall" : true,
         "summariseEvery" : "2weeks"
       },
       "migratedFrom" : null,
@@ -1359,14 +1310,14 @@
       "listening" : false
     },
     "timeline" : {
-      "autoRecall" : false,
-      "nextSeq" : 1340,
+      "autoRecall" : true,
+      "nextSeq" : 97,
       "open" : true,
       "recall" : {
 
       },
       "saving" : true,
-      "turns" : 88,
+      "turns" : 94,
       "writeErrors" : 0
     },
     "tools" : {
@@ -1383,7 +1334,7 @@
           ],
           "result" : null,
           "role" : "user",
-          "text" : "Tell me a fun fact about octopuses."
+          "text" : "Say hello in one short sentence."
         },
         {
           "calls" : [
@@ -1391,7 +1342,7 @@
           ],
           "result" : null,
           "role" : "assistant",
-          "text" : "Octopuses have three hearts!"
+          "text" : "Hello, I'm glad to meet you!"
         },
         {
           "calls" : [
@@ -1399,7 +1350,7 @@
           ],
           "result" : null,
           "role" : "user",
-          "text" : "What is two plus two?"
+          "text" : "What is a good name for a pet goldfish?"
         },
         {
           "calls" : [
@@ -1407,7 +1358,7 @@
           ],
           "result" : null,
           "role" : "assistant",
-          "text" : "It's 4."
+          "text" : "How about Finley, since he's a fishy little guy?"
         },
         {
           "calls" : [
@@ -1415,7 +1366,7 @@
           ],
           "result" : null,
           "role" : "user",
-          "text" : "Describe a sunset in one sentence."
+          "text" : "Name two colors that go well with green."
         },
         {
           "calls" : [
@@ -1423,103 +1374,7 @@
           ],
           "result" : null,
           "role" : "assistant",
-          "text" : "A sunset turns a deep blue into soft orange and then fades into purple."
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "user",
-          "text" : "Say hello to my friend."
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "assistant",
-          "text" : "Hello!"
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "user",
-          "text" : "Name a color."
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "assistant",
-          "text" : "Blue."
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "user",
-          "text" : "Say the word ready."
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "assistant",
-          "text" : "Ready."
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "user",
-          "text" : "My name is Dana."
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "assistant",
-          "text" : "Glad to meet you. You've been in my notes a few times already, so I'm keeping you well company."
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "user",
-          "text" : "Which model are you?"
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "assistant",
-          "text" : "I'm a large language model, trained by Google."
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "user",
-          "text" : "Say the word ready."
-        },
-        {
-          "calls" : [
-
-          ],
-          "result" : null,
-          "role" : "assistant",
-          "text" : "Ready!"
+          "text" : "White and pale gold both look good with it."
         }
       ],
       "lastCallText" : null,
@@ -1553,7 +1408,7 @@
       "suppressedCount" : 0
     },
     "ui" : {
-      "backgroundCount" : 124,
+      "backgroundCount" : 125,
       "brain" : {
         "activeModel" : "volocal-v3-Q4_K_S.gguf",
         "autoCompact" : true,
@@ -1563,7 +1418,7 @@
 
         ],
         "fit" : {
-          "headroomMB" : 3827.6999999999998,
+          "headroomMB" : 3817.5999999999999,
           "needMB" : 1721.0999999999999,
           "verdict" : "fits"
         },
@@ -1682,7 +1537,7 @@
           "typicalP" : 1
         },
         "storage" : {
-          "free" : 50802238327,
+          "free" : 48970279229,
           "models" : 10646811232,
           "partial" : 0
         },
@@ -1698,7 +1553,7 @@
         34.240000000000009,
         393.75999999999999
       ],
-      "foregroundCount" : 121,
+      "foregroundCount" : 122,
       "idleTimerDisabled" : true,
       "metricsVisible" : true,
       "orientation" : "portrait",
@@ -1738,13 +1593,13 @@
       ],
       "transcriptVisible" : true
     },
-    "uptime" : 41.767909049987793,
+    "uptime" : 35.880052089691162,
     "vision" : {
       "droppedByWarning" : false,
       "encoderBufferBytesConstant" : 16777216,
-      "footprintMB" : 787.70000000000005,
+      "footprintMB" : 811.10000000000002,
       "loaded" : false,
-      "marker" : "<__media_2a3f1e7805bdcdfe__>",
+      "marker" : "<__media_b0e325d10401b99f__>",
       "nCtx" : 36864,
       "path" : null,
       "pendingImages" : 0
@@ -1770,5 +1625,5 @@
       "speed" : 1
     }
   },
-  "startMs" : 745343310.87908304
+  "startMs" : 758223042.50262499
 }

@@ -1,8 +1,8 @@
 {
   "cmd" : "tool_debug",
-  "endMs" : 747783364.28920805,
-  "id" : "c179844426010466",
-  "launch" : "20261228-005036-e9ec",
+  "endMs" : 761307730.36049998,
+  "id" : "c17984577843696",
+  "launch" : "20261228-043455-3f08",
   "ok" : true,
   "result" : {
     "blocker" : null,
@@ -19,7 +19,30 @@
         ],
         "result" : null,
         "role" : "user",
-        "text" : "(camera image) What color is the shape in this picture?"
+        "text" : "Call slow_echo."
+      },
+      {
+        "calls" : [
+          "slow_echo"
+        ],
+        "result" : null,
+        "role" : "assistant",
+        "text" : ""
+      },
+      {
+        "calls" : [
+
+        ],
+        "result" : {
+          "callID" : "call_4315de2c",
+          "final" : false,
+          "images" : 0,
+          "kind" : "timeout",
+          "name" : "slow_echo",
+          "text" : "timed out after 1.5 s"
+        },
+        "role" : "tool",
+        "text" : "slow_echo -> timeout: timed out after 1.5 s"
       },
       {
         "calls" : [
@@ -27,23 +50,7 @@
         ],
         "result" : null,
         "role" : "assistant",
-        "text" : "It's a deep red, a big round one with a soft pale center."
-      },
-      {
-        "calls" : [
-
-        ],
-        "result" : null,
-        "role" : "user",
-        "text" : "And what shape is it?"
-      },
-      {
-        "calls" : [
-
-        ],
-        "result" : null,
-        "role" : "assistant",
-        "text" : "A circle, all the way around, with a soft pale ring right in the middle."
+        "text" : "I timed out after 1.5 seconds, so I'm not answering. Give me a go and I'll take it from."
       }
     ],
     "lastCallText" : null,
@@ -51,7 +58,7 @@
     "lastSteps" : [
 
     ],
-    "lookActive" : false,
+    "lookActive" : true,
     "registered" : [
       "search_memory",
       "echo_args",
@@ -63,5 +70,5 @@
     "steps" : 0,
     "toolTurns" : 0
   },
-  "startMs" : 747783363.30066597
+  "startMs" : 761307726.59595799
 }

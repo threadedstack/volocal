@@ -1,4 +1,4 @@
-950d0c09c2dcc4feeec01c12cb4d8814aad11bbfd47d676b87d318f28f8921fd
+2fcb119e8a19d3b4160acb3b1edb114bbaed214e3ada1b9b3771aa24f2433dbe
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -428,9 +428,11 @@ e6e5f54b5025988a  Volocal/Memory/MemoryEmbedder.swift :: EmbedderError.stopped#0
 fa0d0b2e64cb1989  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.batch#0
 625dd9274180a9cd  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.context#0
 b025e8099a1a61f4  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.dims#0
-9168c14e34d7d49b  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embed#0
+a718a3aa3d292d20  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embed#0
 422f088abaf95dfd  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embedMsTotal#0
+1b2a839470b9a296  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embedPassage#0
 e815876636f9a497  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embedQuery#0
+adef68f12f37eb57  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embedRequestedPassage#0
 0c96098fb0ddcc8c  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embedRequestedQuery#0
 34a33b1e28b4d066  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.isLoaded#0
 02a228a3c4f7f145  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.lastEmbedMs#0
@@ -536,6 +538,7 @@ da50c52cded7822f  Volocal/Memory/TimelineSearch.swift :: MemoryHit.score#0
 2ec223ff4e26b334  Volocal/Memory/TimelineSearch.swift :: MemoryHit.turn#0
 6fdc6eae0e9cf947  Volocal/Memory/TimelineSearch.swift :: MemoryHit.vectorRank#0
 598eee8fc1fdc916  Volocal/Memory/TimelineSearch.swift :: MemoryHit[hdr]#0
+2e98ca5ab2abf63e  Volocal/Memory/TimelineSearch.swift :: QueryEmbedding.embedPassage#0
 aa126d7d40d65078  Volocal/Memory/TimelineSearch.swift :: QueryEmbedding.embedQuery#0
 ee54ead71f3967e4  Volocal/Memory/TimelineSearch.swift :: QueryEmbedding.modelID#0
 a05669de24f5ca89  Volocal/Memory/TimelineSearch.swift :: QueryEmbedding.wordPieces#0
@@ -1157,6 +1160,29 @@ e8e09c85cdfbc5f3  Volocal/Tools/Formats/ToolJSON.swift :: ToolJSON.parse#0
 c29b789ebb74450c  Volocal/Tools/Formats/ToolJSON.swift :: ToolValue.jinja#0
 a6c3cba072156d1b  Volocal/Tools/Formats/ToolJSON.swift :: ToolValue.obj#0
 50cd343269d6be5e  Volocal/Tools/Formats/ToolJSON.swift :: ToolValue[hdr]#0
+55aac2c2aa641984  Volocal/Tools/KnowledgeTool.swift :: <rest>
+5f98366e68e2fc31  Volocal/Tools/KnowledgeTool.swift :: Embedding.live#0
+2faddb8e771267b3  Volocal/Tools/KnowledgeTool.swift :: Embedding[hdr]#0
+dd8493d6982fe485  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.Sources.offline#0
+f440e33f2909c350  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.Sources.web#0
+dcc0e94c744ca14d  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.Sources.webReady#0
+1abb6aeced30c415  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.Sources[hdr]#0
+8c29de575da7eba1  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.description#0
+f720e625be293eef  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.enabled#0
+9cb8b9de117f5367  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.init#0
+393a73960fa8d183  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.line#0
+1d51d3d5bb2ddb67  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.maxResultChars#0
+7db9398e0c63091b  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.maxResults#0
+b6a6bd003ffa3dfb  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.name#0
+a4e0db66e5ad3fdc  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.run#0
+99d61a205d72a388  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.schema#0
+d2d2a4487714e6a6  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.sources#0
+7f9e61d283e73e77  Volocal/Tools/KnowledgeTool.swift :: KnowledgeToolText.description#0
+d39da0c1bd77a6c7  Volocal/Tools/KnowledgeTool.swift :: KnowledgeToolText.noKnowledge#0
+6c949cd424c76393  Volocal/Tools/KnowledgeTool.swift :: KnowledgeToolText[hdr]#0
+28a3ebdd1b105f49  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool[hdr]#0
+4b96ea8c2fc69fec  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool[hdr]#1
+d4e926bd1647e080  Volocal/Tools/KnowledgeTool.swift :: logger#0
 55aac2c2aa641984  Volocal/Tools/LookTool.swift :: <rest>
 59745ddd136c0c1e  Volocal/Tools/LookTool.swift :: LookTool.description#0
 dcaef4a1e8153e73  Volocal/Tools/LookTool.swift :: LookTool.enabled#0
@@ -1356,6 +1382,7 @@ bc188c26e4499dd0  VolocalTests/MemoryToolTests.swift :: Counter.lock#0
 a37fa2eaf01cb0c6  VolocalTests/MemoryToolTests.swift :: Counter.n#0
 6face7303dab0220  VolocalTests/MemoryToolTests.swift :: Counter.value#0
 842b31f770d273b7  VolocalTests/MemoryToolTests.swift :: Counter[hdr]#0
+a03a9c064eb419c0  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.SeamEmbedder.embedPassage#0
 3a2e023280112997  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.SeamEmbedder.embedQuery#0
 c41f032c736b3e13  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.SeamEmbedder.far#0
 d8a53f4c1a0364bc  VolocalTests/MemoryToolTests.swift :: MemoryToolTests.SeamEmbedder.modelID#0
@@ -1431,11 +1458,14 @@ c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruc
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
+8065176c2b791bd6  VolocalTests/Resources/knowledge-fixture-b.vkp :: <file>
+e2573b56346d54ab  VolocalTests/Resources/knowledge-fixture.vkp :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
 3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
+9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
 4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>

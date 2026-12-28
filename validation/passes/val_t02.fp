@@ -1,4 +1,4 @@
-f6d6ff5b3f73c543de848bac1615bacec0c16c433c393d155b1fc299e66c915d
+9425f64aa8aefbff963b25fa94ee1d768a1242305de49ead3cf28130d351cde2
 v2
 55aac2c2aa641984  Volocal/App/PowerMonitor.swift :: <rest>
 cceafed114c67b54  Volocal/App/PowerMonitor.swift :: PowerMonitor.deinit#0
@@ -311,7 +311,7 @@ e6e5f54b5025988a  Volocal/Memory/MemoryEmbedder.swift :: EmbedderError.stopped#0
 fa0d0b2e64cb1989  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.batch#0
 625dd9274180a9cd  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.context#0
 b025e8099a1a61f4  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.dims#0
-9168c14e34d7d49b  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embed#0
+a718a3aa3d292d20  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embed#0
 422f088abaf95dfd  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embedMsTotal#0
 e815876636f9a497  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embedQuery#0
 0c96098fb0ddcc8c  Volocal/Memory/MemoryEmbedder.swift :: MemoryEmbedder.embedRequestedQuery#0

@@ -1,4 +1,4 @@
-dbceb1d4c24671441c88091851fe0d2e4a4b178a6788210ca647a63b21c22245
+30eb80f498a37a0ee13bb18ae9585234b9b4b15d8822ec524d3b61bbc55425ab
 v2
 4bca8c1cb8fb007e  Volocal/Debug/Harness.swift :: <rest>
 475c223b6753cc86  Volocal/Debug/Harness.swift :: BoundedIDSet.capacity#0
@@ -1299,6 +1299,29 @@ f4f144b96d57e2bd  Volocal/Tools/Formats/ToolStreamParsers.swift :: ReasoningTrac
 bc217123684c8fc1  Volocal/Tools/Formats/ToolStreamParsers.swift :: ReasoningTracker.tail#0
 2be0c67db8551629  Volocal/Tools/Formats/ToolStreamParsers.swift :: ReasoningTracker[hdr]#0
 d4e926bd1647e080  Volocal/Tools/Formats/ToolStreamParsers.swift :: logger#0
+55aac2c2aa641984  Volocal/Tools/KnowledgeTool.swift :: <rest>
+5f98366e68e2fc31  Volocal/Tools/KnowledgeTool.swift :: Embedding.live#0
+2faddb8e771267b3  Volocal/Tools/KnowledgeTool.swift :: Embedding[hdr]#0
+dd8493d6982fe485  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.Sources.offline#0
+f440e33f2909c350  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.Sources.web#0
+dcc0e94c744ca14d  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.Sources.webReady#0
+1abb6aeced30c415  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.Sources[hdr]#0
+8c29de575da7eba1  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.description#0
+f720e625be293eef  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.enabled#0
+9cb8b9de117f5367  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.init#0
+393a73960fa8d183  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.line#0
+1d51d3d5bb2ddb67  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.maxResultChars#0
+7db9398e0c63091b  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.maxResults#0
+b6a6bd003ffa3dfb  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.name#0
+a4e0db66e5ad3fdc  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.run#0
+99d61a205d72a388  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.schema#0
+d2d2a4487714e6a6  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.sources#0
+7f9e61d283e73e77  Volocal/Tools/KnowledgeTool.swift :: KnowledgeToolText.description#0
+d39da0c1bd77a6c7  Volocal/Tools/KnowledgeTool.swift :: KnowledgeToolText.noKnowledge#0
+6c949cd424c76393  Volocal/Tools/KnowledgeTool.swift :: KnowledgeToolText[hdr]#0
+28a3ebdd1b105f49  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool[hdr]#0
+4b96ea8c2fc69fec  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool[hdr]#1
+d4e926bd1647e080  Volocal/Tools/KnowledgeTool.swift :: logger#0
 55aac2c2aa641984  Volocal/Tools/LookTool.swift :: <rest>
 59745ddd136c0c1e  Volocal/Tools/LookTool.swift :: LookTool.description#0
 dcaef4a1e8153e73  Volocal/Tools/LookTool.swift :: LookTool.enabled#0

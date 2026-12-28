@@ -1,4 +1,4 @@
-a6a1013caaff16dcfc98843796a3302fb5d0e619b5778622d95c8bc8f4503104
+d1156f899b0029b56acfe17bf6196522031f4189eb796392bc976cd2949e2332
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -223,6 +223,7 @@ da50c52cded7822f  Volocal/Memory/TimelineSearch.swift :: MemoryHit.score#0
 2ec223ff4e26b334  Volocal/Memory/TimelineSearch.swift :: MemoryHit.turn#0
 6fdc6eae0e9cf947  Volocal/Memory/TimelineSearch.swift :: MemoryHit.vectorRank#0
 598eee8fc1fdc916  Volocal/Memory/TimelineSearch.swift :: MemoryHit[hdr]#0
+2e98ca5ab2abf63e  Volocal/Memory/TimelineSearch.swift :: QueryEmbedding.embedPassage#0
 aa126d7d40d65078  Volocal/Memory/TimelineSearch.swift :: QueryEmbedding.embedQuery#0
 ee54ead71f3967e4  Volocal/Memory/TimelineSearch.swift :: QueryEmbedding.modelID#0
 a05669de24f5ca89  Volocal/Memory/TimelineSearch.swift :: QueryEmbedding.wordPieces#0
@@ -425,6 +426,25 @@ c7fabc47525ab196  Volocal/Models/ConversationModel.swift :: ConversationMessage.
 792495fb22964dd2  Volocal/Models/ConversationModel.swift :: ConversationMessage.toolCalls#0
 e326445f6eb133b9  Volocal/Models/ConversationModel.swift :: ConversationMessage.toolResult#0
 2215b15ad0477af8  Volocal/Models/ConversationModel.swift :: ConversationMessage[hdr]#0
+55aac2c2aa641984  Volocal/Tools/KnowledgeTool.swift :: <rest>
+dd8493d6982fe485  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.Sources.offline#0
+f440e33f2909c350  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.Sources.web#0
+dcc0e94c744ca14d  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.Sources.webReady#0
+1abb6aeced30c415  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.Sources[hdr]#0
+8c29de575da7eba1  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.description#0
+9cb8b9de117f5367  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.init#0
+393a73960fa8d183  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.line#0
+7db9398e0c63091b  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.maxResults#0
+b6a6bd003ffa3dfb  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.name#0
+a4e0db66e5ad3fdc  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.run#0
+99d61a205d72a388  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.schema#0
+d2d2a4487714e6a6  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool.sources#0
+7f9e61d283e73e77  Volocal/Tools/KnowledgeTool.swift :: KnowledgeToolText.description#0
+d39da0c1bd77a6c7  Volocal/Tools/KnowledgeTool.swift :: KnowledgeToolText.noKnowledge#0
+6c949cd424c76393  Volocal/Tools/KnowledgeTool.swift :: KnowledgeToolText[hdr]#0
+28a3ebdd1b105f49  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool[hdr]#0
+4b96ea8c2fc69fec  Volocal/Tools/KnowledgeTool.swift :: KnowledgeTool[hdr]#1
+d4e926bd1647e080  Volocal/Tools/KnowledgeTool.swift :: logger#0
 55aac2c2aa641984  Volocal/Tools/MemoryTool.swift :: <rest>
 1d4e028fdf54813c  Volocal/Tools/MemoryTool.swift :: MemoryTool.Sources.freeCells#0
 bfc4157b5455f031  Volocal/Tools/MemoryTool.swift :: MemoryTool.Sources.longestWait#0
@@ -459,6 +479,7 @@ d254896b490ca49f  Volocal/Tools/MemoryTool.swift :: MemoryToolText.searchFailed#
 d4e926bd1647e080  Volocal/Tools/MemoryTool.swift :: logger#0
 3427deb3c0f96076  VolocalTests/MemoryStoreTests.swift :: <rest>
 703c999c998bbf8a  VolocalTests/MemoryStoreTests.swift :: MemoryStoreTests.FakeEmbedder.Failed[hdr]#0
+a03a9c064eb419c0  VolocalTests/MemoryStoreTests.swift :: MemoryStoreTests.FakeEmbedder.embedPassage#0
 8de533d7c52b9509  VolocalTests/MemoryStoreTests.swift :: MemoryStoreTests.FakeEmbedder.embedQuery#0
 fb8bc1576c93eeea  VolocalTests/MemoryStoreTests.swift :: MemoryStoreTests.FakeEmbedder.modelID#0
 cd6b70e495b93baa  VolocalTests/MemoryStoreTests.swift :: MemoryStoreTests.FakeEmbedder.vectors#0
@@ -493,11 +514,14 @@ c19dac95305447de  VolocalTests/Resources/hf-trees/bartowski_Llama-3.2-1B-Instruc
 cb54ca1034872be1  VolocalTests/Resources/hf-trees/bartowski_Qwen_Qwen3.5-2B-GGUF.json :: <file>
 1aedd9133db9a080  VolocalTests/Resources/hf-trees/ggml-org_gemma-3-4b-it-GGUF.json :: <file>
 5c0b4ff3908779cf  VolocalTests/Resources/hf-trees/unsloth_Qwen3.5-0.8B-GGUF.json :: <file>
+8065176c2b791bd6  VolocalTests/Resources/knowledge-fixture-b.vkp :: <file>
+e2573b56346d54ab  VolocalTests/Resources/knowledge-fixture.vkp :: <file>
 7215441faa52f8df  VolocalTests/Resources/memory-block.txt :: <file>
 3a798d77df74d371  VolocalTests/Resources/memory-phrases.json :: <file>
 7e5a8989cd1d5a6b  VolocalTests/Resources/memory-tool-entry-lines.txt :: <file>
 fbc451c2de373a10  VolocalTests/Resources/memory-tool-lead.txt :: <file>
 7f0a83beed1859aa  VolocalTests/Resources/memory-tool-section.txt :: <file>
+9958f587b18030af  VolocalTests/Resources/passage-fixture.json :: <file>
 4a3ad44bc1287452  VolocalTests/Resources/prompt-golden.json :: <file>
 0363e5c8abb54abc  VolocalTests/Resources/prompt-golden.source.txt :: <file>
 ae4bf7bde189146f  VolocalTests/Resources/recall-calibration-vectors.json :: <file>
