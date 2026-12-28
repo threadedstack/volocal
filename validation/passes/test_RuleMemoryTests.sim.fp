@@ -1,4 +1,4 @@
-dd00a5d4940659d7fae85c17e62525c28b01718921c23466d9cac5ffff06d036
+2ff089c73f23f659f9aed16036c66683331ca053a20ef9cb5168922efa041a81
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 68b0dfbdb654b72e  Volocal/Debug/OfflineGuard.swift :: NWStartCounters._denied#0
@@ -232,6 +232,9 @@ ee25182f6b542fca  Volocal/LLM/LLMManager.swift :: LLMManager.trackedLoad#0
 49a6d556275302da  Volocal/LLM/LLMManager.swift :: LLMManager.unloadModel#0
 4b87aaadec974bd6  Volocal/LLM/LLMManager.swift :: LLMManager[hdr]#0
 c53f2f6281522d61  Volocal/LLM/LLMManager.swift :: logger#0
+55aac2c2aa641984  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: <rest>
+ea54d881ffe2387b  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: LLMManager[hdr]#0
+94f2e1e1b63f6de6  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: LocalLlamaProvider[hdr]#0
 55aac2c2aa641984  Volocal/LLM/RecallBudgetReader.swift :: <rest>
 ea54d881ffe2387b  Volocal/LLM/RecallBudgetReader.swift :: LLMManager[hdr]#0
 55aac2c2aa641984  Volocal/LLM/RemoteHistoryCut.swift :: <rest>

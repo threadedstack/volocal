@@ -1,4 +1,4 @@
-8a1196a7c9148309466c9fe7e51a3f9ec5d990886f2c9bd2576aa8dd2f2ff3fb
+35ddb7ce156949b6f069bc82f2a1d3fdb99b5b35dd5d81b197fafcd0350051a3
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -484,6 +484,12 @@ b864e1f761ee38fd  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvi
 eaa322ea82bff111  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider.settleMemory#0
 ddbc5df6a1cf8071  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider.stepFormStart#0
 94f2e1e1b63f6de6  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider[hdr]#0
+55aac2c2aa641984  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: <rest>
+84ffbbf8c6c27f0a  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: LLMManager.toolStepCells#0
+ea54d881ffe2387b  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: LLMManager[hdr]#0
+316bb20fb57d06c2  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: LocalLlamaProvider.toolStepCells#0
+1ef05b62f1e1ef23  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: LocalLlamaProvider.toolStepCells#1
+94f2e1e1b63f6de6  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: LocalLlamaProvider[hdr]#0
 332e947ab5935d49  Volocal/LLM/LocalLlamaProvider.swift :: <rest>
 902d82b55f12ab00  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.BudgetCapture.extraTexts#0
 1cb35e4fa1191663  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.BudgetCapture.imageTokens#0
@@ -815,8 +821,10 @@ efa07b24882c2048  Volocal/LLM/SamplingParams.swift :: SamplingParams.voiceDefaul
 1a0c7dc91066a92b  Volocal/LLM/SamplingParams.swift :: SamplingParams[hdr]#0
 55aac2c2aa641984  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: <rest>
 7d718fc398aa4136  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: VoicePipeline.memoryToolSearch#0
-704ce7303b0d394b  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: VoicePipeline.memoryToolSources#0
+2219563aac064a90  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: VoicePipeline.memoryToolSources#0
+719d5e5e6b3d009e  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: VoicePipeline.runningStepCells#0
 e5c0d813567d18b4  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: VoicePipeline[hdr]#0
+c0765959b4ffd08f  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: logger#0
 baca626eb337095a  Volocal/Pipeline/VoicePipeline.swift :: <rest>
 d59920f58dc2e13c  Volocal/Pipeline/VoicePipeline.swift :: RecallPipelineCounters.blocksBuilt#0
 1ff77af35df0c745  Volocal/Pipeline/VoicePipeline.swift :: RecallPipelineCounters[hdr]#0
@@ -965,7 +973,8 @@ f93af89278957e65  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollKey#
 76190aa028b9a630  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollTick#0
 4b372b38790d339d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollupNow#0
 70b8b5eb0dbde4ee  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.routeLog#0
-dfd7b3f15d3a8384  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runToolStep#0
+16a8d4fe7b47d14e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runToolStep#0
+1790c358ecd661f8  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runningToolStep#0
 8ead27be5210c134  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#0
 83b48a5c84de1faf  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#1
 337f203a08ae779e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentBegan#0

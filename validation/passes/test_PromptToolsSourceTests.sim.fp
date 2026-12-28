@@ -1,4 +1,4 @@
-a27a90461d259536af3849afbe891e304c3dddc553639065fefe2efab6ef54cd
+2b5dcf30aef38681ca03eb612b771dd5d07c1f2faad73ddceac33622dafa37fa
 v2
 72c4bb6f359f888a  Volocal/Debug/OfflineGuard.swift :: <rest>
 bc188c26e4499dd0  Volocal/Debug/OfflineGuard.swift :: NWStartCounters.lock#0
@@ -170,6 +170,8 @@ b864e1f761ee38fd  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvi
 eaa322ea82bff111  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider.settleMemory#0
 ddbc5df6a1cf8071  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider.stepFormStart#0
 94f2e1e1b63f6de6  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider[hdr]#0
+55aac2c2aa641984  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: <rest>
+94f2e1e1b63f6de6  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: LocalLlamaProvider[hdr]#0
 332e947ab5935d49  Volocal/LLM/LocalLlamaProvider.swift :: <rest>
 902d82b55f12ab00  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.BudgetCapture.extraTexts#0
 1cb35e4fa1191663  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.BudgetCapture.imageTokens#0

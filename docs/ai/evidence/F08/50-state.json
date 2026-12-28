@@ -1,8 +1,8 @@
 {
   "cmd" : "state",
-  "endMs" : 127671744.85287499,
-  "id" : "c1798458519678",
-  "launch" : "20261228-044838-4cf9",
+  "endMs" : 159589686.29879099,
+  "id" : "c179849043713600",
+  "launch" : "20261228-134036-44b9",
   "ok" : true,
   "result" : {
     "audio" : {
@@ -119,8 +119,8 @@
         "zzz" : 0
       },
       "drift" : {
-        "x" : -0.035566654056310654,
-        "y" : -0.027508053928613663
+        "x" : 0.04984549805521965,
+        "y" : 0.039198011159896851
       },
       "extras" : {
         "angerMark" : 0,
@@ -200,8 +200,8 @@
         "eyeH" : 1,
         "eyeSpacing" : 1,
         "eyeW" : 1,
-        "gazeX" : -0.035566654056310654,
-        "gazeY" : -0.027508053928613663,
+        "gazeX" : 0.04984549805521965,
+        "gazeY" : 0.039198011159896851,
         "glow" : 0.60000002384185791,
         "hearts" : 0,
         "lidTilt" : 0,
@@ -212,7 +212,7 @@
         "pupil" : 1,
         "question" : 0,
         "sparkles" : 0,
-        "squash" : 0.0039839348755776882,
+        "squash" : -0.011640279553830624,
         "sweat" : 0,
         "tears" : 0,
         "tintB" : 1,
@@ -231,7 +231,7 @@
         "x" : 0,
         "y" : 0
       },
-      "secondsToSleep" : 119.51104009151459,
+      "secondsToSleep" : 119.79983460903168,
       "settleMs" : 250,
       "sleepAfter" : 120,
       "target" : {
@@ -336,7 +336,7 @@
     },
     "launch" : {
       "config" : "Debug",
-      "id" : "20261228-044838-4cf9",
+      "id" : "20261228-134036-44b9",
       "inflight" : [
         "state"
       ],
@@ -344,8 +344,8 @@
       "logSink" : {
         "dropped" : 0,
         "failedWrites" : 0,
-        "file" : "20261228-044838-4cf9.log",
-        "linesWritten" : 21,
+        "file" : "20261228-134036-44b9.log",
+        "linesWritten" : 23,
         "pending" : 0
       },
       "offline" : false,
@@ -356,8 +356,8 @@
         "jobsHeld" : 0,
         "jobsRunning" : 0,
         "mainBlocked" : false,
-        "mainTickAgeMs" : 536.42195799946785,
-        "monoMs" : 127671743.870333,
+        "mainTickAgeMs" : 561.52849999070168,
+        "monoMs" : 159589685.176458,
         "queued" : [
 
         ],
@@ -470,11 +470,11 @@
       "tokensPerSecond" : 0
     },
     "localModels" : {
-      "freeBytes" : 63218700288,
+      "freeBytes" : 64754647040,
       "importing" : false,
       "models" : [
         {
-          "addedAt" : 1798458486.529222,
+          "addedAt" : 1798490418.824651,
           "displayName" : "Volocal v3",
           "id" : "threadedstack\/volocal\/volocal-v3-Q4_K_S.gguf",
           "mmprojRelativePath" : "hf\/bartowski\/Qwen_Qwen3.5-2B-GGUF\/mmproj-Qwen_Qwen3.5-2B-f16.gguf",
@@ -483,7 +483,7 @@
           "params" : 1881825088,
           "paramsLabel" : "1.9B",
           "projectorDownload" : {
-            "progress" : 0.97446760378195718,
+            "progress" : 0.36993677550981707,
             "state" : "downloading"
           },
           "projectorStatus" : "downloading",
@@ -493,7 +493,7 @@
           "visionCapable" : true
         }
       ],
-      "partialBytes" : 651165696,
+      "partialBytes" : 247201792,
       "totalBytes" : 1246308928
     },
     "memory" : {
@@ -511,7 +511,7 @@
       },
       "coreMLFirst" : false,
       "entitled" : true,
-      "footprintMB" : 19,
+      "footprintMB" : 18.899999999999999,
       "llmCheckpointMB" : 0,
       "llmModelSizeMB" : 0,
       "noLLMCeilingMB" : 0,
@@ -521,9 +521,9 @@
       "components" : {
 
       },
-      "cpuPercent" : 74.599999999999852,
+      "cpuPercent" : 74.600000000000009,
       "gpuMemoryMB" : 0,
-      "memoryMB" : 19.095947265625,
+      "memoryMB" : 147.61170959472656,
       "thermal" : "Nominal"
     },
     "model" : {
@@ -564,14 +564,14 @@
         {
           "attempts" : 1,
           "avgMBps" : 0,
-          "bytes" : 651165696,
+          "bytes" : 247201792,
           "cpuPercent" : 0,
           "elapsedMs" : 0,
           "file" : "mmproj-Qwen_Qwen3.5-2B-f16.gguf",
           "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/mmproj-Qwen_Qwen3.5-2B-f16.gguf",
-          "progress" : 0.97446760378195718,
+          "progress" : 0.36993677550981707,
           "repo" : "bartowski\/Qwen_Qwen3.5-2B-GGUF",
-          "resumedFromBytes" : 651165696,
+          "resumedFromBytes" : 247201792,
           "speedMBps" : 0,
           "state" : "downloading",
           "total" : 668227136
@@ -782,6 +782,7 @@
         "transcript" : false
       },
       "file" : "settings.json",
+      "knowledgeOffer" : "on",
       "lastGoodModelID" : "",
       "lastSaveError" : null,
       "llm" : {
@@ -859,7 +860,8 @@
       "blocker" : "No model is loaded yet",
       "calls" : 0,
       "enabled" : [
-        "search_memory"
+        "search_memory",
+        "knowledge_search"
       ],
       "format" : null,
       "history" : [
@@ -880,6 +882,7 @@
       "lookActive" : false,
       "registered" : [
         "search_memory",
+        "knowledge_search",
         "echo_args",
         "slow_echo",
         "par_a",
@@ -903,7 +906,7 @@
       "suppressedCount" : 0
     },
     "ui" : {
-      "backgroundCount" : 0,
+      "backgroundCount" : 1,
       "brain" : {
         "activeModel" : "volocal-v3-Q4_K_S.gguf",
         "autoCompact" : true,
@@ -913,21 +916,21 @@
           {
             "attempts" : 1,
             "avgMBps" : 0,
-            "bytes" : 651165696,
+            "bytes" : 247201792,
             "cpuPercent" : 0,
             "elapsedMs" : 0,
             "file" : "mmproj-Qwen_Qwen3.5-2B-f16.gguf",
             "id" : "bartowski\/Qwen_Qwen3.5-2B-GGUF\/mmproj-Qwen_Qwen3.5-2B-f16.gguf",
-            "progress" : 0.97446760378195718,
+            "progress" : 0.36993677550981707,
             "repo" : "bartowski\/Qwen_Qwen3.5-2B-GGUF",
-            "resumedFromBytes" : 651165696,
+            "resumedFromBytes" : 247201792,
             "speedMBps" : 0,
             "state" : "downloading",
             "total" : 668227136
           }
         ],
         "fit" : {
-          "headroomMB" : 2460.0999999999999,
+          "headroomMB" : 2460.8000000000002,
           "needMB" : 1311.0999999999999,
           "verdict" : "fits"
         },
@@ -983,9 +986,9 @@
           "typicalP" : 1
         },
         "storage" : {
-          "free" : 63218614272,
+          "free" : 64754651136,
           "models" : 1246308928,
-          "partial" : 651165696
+          "partial" : 247201792
         },
         "template" : "auto",
         "templateID" : "qwen3",
@@ -999,7 +1002,7 @@
         324,
         632
       ],
-      "foregroundCount" : 0,
+      "foregroundCount" : 1,
       "idleTimerDisabled" : true,
       "metricsVisible" : false,
       "orientation" : "landscape",
@@ -1038,13 +1041,13 @@
       ],
       "transcriptVisible" : false
     },
-    "uptime" : 0.52622199058532715,
+    "uptime" : 0.21633601188659668,
     "vision" : {
       "droppedByWarning" : false,
       "encoderBufferBytesConstant" : 16777216,
-      "footprintMB" : 19,
+      "footprintMB" : 18.899999999999999,
       "loaded" : false,
-      "marker" : "<__media_966babcfa5806f49__>",
+      "marker" : "<__media_d4265e567649824b__>",
       "nCtx" : 0,
       "path" : null,
       "pendingImages" : 0
@@ -1064,5 +1067,5 @@
       "speed" : 1
     }
   },
-  "startMs" : 127671222.81558301
+  "startMs" : 159589142.64583299
 }

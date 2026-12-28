@@ -1,4 +1,4 @@
-e1fe2421434125c8594924a8e3c9fde075a764868cfe37e72c56d37c55ffd3a5
+8a741b6831d3519598c4b346599c90b7c7430e49d1ef0c959475e936cb4b3edd
 v2
 a004f128f15fd761  Volocal/App/SettingsStore.swift :: <rest>
 effdd7a2e9520814  Volocal/App/SettingsStore.swift :: AudioSettings.CodingKeys[hdr]#0
@@ -393,6 +393,8 @@ b864e1f761ee38fd  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvi
 eaa322ea82bff111  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider.settleMemory#0
 ddbc5df6a1cf8071  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider.stepFormStart#0
 94f2e1e1b63f6de6  Volocal/LLM/LocalLlamaProvider+Memory.swift :: LocalLlamaProvider[hdr]#0
+55aac2c2aa641984  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: <rest>
+94f2e1e1b63f6de6  Volocal/LLM/LocalLlamaProvider+ToolStep.swift :: LocalLlamaProvider[hdr]#0
 332e947ab5935d49  Volocal/LLM/LocalLlamaProvider.swift :: <rest>
 902d82b55f12ab00  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.BudgetCapture.extraTexts#0
 1cb35e4fa1191663  Volocal/LLM/LocalLlamaProvider.swift :: LocalLlamaProvider.BudgetCapture.imageTokens#0

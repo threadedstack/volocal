@@ -1,4 +1,4 @@
-d9c9a77020db7994783c57c77b60cb8fc54e4ad84c0b772485804f3d61012171
+4b186d80a32c3789022befab1d026e5fb4e717850531d5b12d73581745aba8f3
 v2
 88a43bf6be0c9403  Volocal/App/Keychain.swift :: <rest>
 a310180e6b8416d3  Volocal/App/Keychain.swift :: Keychain.KeychainError[hdr]#0
@@ -840,8 +840,10 @@ ef24b57453624dc6  Volocal/Pipeline/PipelineView.swift :: TranscriptOverlay.sides
 6c1ad0aca55838c1  Volocal/Pipeline/PipelineView.swift :: TranscriptOverlay[hdr]#0
 55aac2c2aa641984  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: <rest>
 7d718fc398aa4136  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: VoicePipeline.memoryToolSearch#0
-704ce7303b0d394b  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: VoicePipeline.memoryToolSources#0
+2219563aac064a90  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: VoicePipeline.memoryToolSources#0
+719d5e5e6b3d009e  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: VoicePipeline.runningStepCells#0
 e5c0d813567d18b4  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: VoicePipeline[hdr]#0
+c0765959b4ffd08f  Volocal/Pipeline/VoicePipeline+MemoryTool.swift :: logger#0
 baca626eb337095a  Volocal/Pipeline/VoicePipeline.swift :: <rest>
 d59920f58dc2e13c  Volocal/Pipeline/VoicePipeline.swift :: RecallPipelineCounters.blocksBuilt#0
 1ff77af35df0c745  Volocal/Pipeline/VoicePipeline.swift :: RecallPipelineCounters[hdr]#0
@@ -995,7 +997,8 @@ f93af89278957e65  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollKey#
 76190aa028b9a630  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollTick#0
 4b372b38790d339d  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.rollupNow#0
 70b8b5eb0dbde4ee  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.routeLog#0
-dfd7b3f15d3a8384  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runToolStep#0
+16a8d4fe7b47d14e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runToolStep#0
+1790c358ecd661f8  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.runningToolStep#0
 8ead27be5210c134  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#0
 83b48a5c84de1faf  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.searchExclusions#1
 337f203a08ae779e  Volocal/Pipeline/VoicePipeline.swift :: VoicePipeline.segmentBegan#0
@@ -1401,9 +1404,11 @@ f3813651759e5817  Volocal/Vision/KVEntry.swift :: ImageHistory.collapseAll#0
 ee6c8a3e3ac064ea  Volocal/Vision/KVEntry.swift :: ImageHistory.collapsedText#0
 5ca2908f4f490894  Volocal/Vision/KVEntry.swift :: ImageHistory.newestImageIndex#0
 5b5ede11b437e3f7  Volocal/Vision/KVEntry.swift :: ImageHistory[hdr]#0
+de55245d44250d28  Volocal/Vision/KVEntry.swift :: KVEntries.cells#0
 c99f80cf2f0960b7  Volocal/Vision/KVEntry.swift :: KVEntries.hash#0
 3821de0ee49dbd26  Volocal/Vision/KVEntry.swift :: KVEntries.text#0
 ff9343ba4f860e56  Volocal/Vision/KVEntry.swift :: KVEntries[hdr]#0
+aadbbd15ad125cc3  Volocal/Vision/KVEntry.swift :: KVEntry.cells#0
 37174fcd77e99116  Volocal/Vision/KVEntry.swift :: KVEntry.isImage#0
 abf74b4a7700dfc4  Volocal/Vision/KVEntry.swift :: KVEntry[hdr]#0
 8f0ee9ddccc6b6d7  Volocal/Vision/KVEntry.swift :: MediaMarker.count#0
